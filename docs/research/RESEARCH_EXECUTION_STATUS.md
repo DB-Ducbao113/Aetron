@@ -7,7 +7,9 @@
 **Plan commit:** 57ddea1cbf69d0cf98cceca54c67de08328d8402  
 **Last updated:** 2026-11-30  
 **Active phase:** P0 — Baseline & Full Core Engine Scientific Audit  
-**Overall status:** NOT STARTED against the new gates. Historical research exists and must be reused. No new benchmark has been independently rerun for this tracker.
+**Overall status:** P0 READY FOR REVIEW. Codex submitted the audit, evidence gap matrix, registries and pinned baseline reruns in this ledger. Project-owner scientific verdict pending. P1 remains gated on P0 acceptance.
+**P0 tested checkout:** `149dfb8c34e1a288cbb020846d408cd783fefe0b` (clean at start, runtime identical to the research baseline).
+**Review packet:** [Audit and gaps](P0_CORE_ENGINE_SCIENTIFIC_AUDIT_20261130.md) · [Registry](P0_RESEARCH_REGISTRY_20261130.md) · [Replay record](P0_BASELINE_REPLAY_20261130.md) · [Machine-readable evidence](p0_evidence_20261130.json)
 
 ## 1. Scope lock
 
@@ -21,8 +23,8 @@
 
 | Phase | Work | Dependency | Status | Evidence / next action |
 |---|---|---|---|---|
-| P0 | Baseline, audit, registries and protocol | None | NOT STARTED | Inventory, effective runtime/config, data availability, reproduce decisive baseline |
-| P1 | Sensor input contract | P0 | NOT STARTED | WP-01 |
+| P0 | Baseline, audit, registries and protocol | None | READY FOR REVIEW | Codex submitted the packet. Project owner reviews reproduced results, unresolved P0 checks and scoped claims. |
+| P1 | Sensor input contract | P0 accepted | NOT STARTED | WP-01. Entry requires the P0 scientific verdict. |
 | P2 | GNSS | P1 | NOT STARTED | WP-02–06 |
 | P3 | Step and motion | P1 | NOT STARTED | WP-07–12; coordinate stop/move with P2 |
 | P4 | iOS IOD | P1 | NOT STARTED | WP-13 |
@@ -34,26 +36,26 @@
 
 ## 3. Work package ledger
 
-Historical evidence is reported by the repository and is not a new-gate acceptance. Assign owner and evidence commit before marking IN PROGRESS. Record a scoped decision and reviewer status after each submission.
+P0 audited the baseline of every WP. WP execution under the new gates begins after the corresponding phase dependency. Proposed executor for bench work is Codex for WP-01–16. The project owner confirms assignments, reviews and approves claims, and owns iPhone access. Each row links by WP number to the [evidence gap matrix](P0_CORE_ENGINE_SCIENTIFIC_AUDIT_20261130.md#4-evidence-gap-matrix-and-proposed-evaluation), including evidence scope, remaining gates and proposed acceptance rationale.
 
-| WP | Topic | Existing evidence / immediate gap | Priority | New status |
+| WP | Topic | P0 evidence and first action | Priority | New status |
 |---|---|---|---|---|
-| 01 | Sensor contract | Acquisition exists; verify actual input units/sampling/capabilities | High | NOT STARTED |
-| 02 | GPS preprocessing | P01 no improvement in one on/off run; audit thresholds | High | NOT STARTED |
-| 03 | GNSS correction | NIS 20k parity; simulation discrepancy and adaptive Q/R ablation | High | NOT STARTED |
-| 04 | State estimation | AEKF RMSE worse than raw on three cohorts; evaluate separately from distance | High | NOT STARTED |
-| 05 | GPS distance | 1.14/7.63/14.43% segment errors on reported cohorts; running GNSS coverage gap | Critical | NOT STARTED |
-| 06 | Reconstruction | S2 verified numerically; linear slightly lower RMSE; display-only | Medium | NOT STARTED |
-| 07 | Walking steps | Forest Oak 504/509 parity; PedEval reproduction and adapter gap | High | NOT STARTED |
-| 08 | Running steps | Xu free-hand 86.24% vs 98.35% paper; stationary noise failure | Critical | NOT STARTED |
-| 09 | False motion | Oak 97/290 and Xu 289/290 false-step trials; true-step trade-off | Critical | NOT STARTED |
-| 10 | Cadence | Historical ULISS spectral candidate better; rerun current Oak/OS/window paths | High | NOT STARTED |
-| 11 | Step length | ULISS MAE 10.95 vs 9.54 cm baseline; total distance gap | High | NOT STARTED |
-| 12 | Auto-Pause | No full causal runtime F1/latency; Oak 10s vs 3s fallback condition | Critical | NOT STARTED |
-| 13 | iOS IOD | Domain shift and missing-channel/doorway evidence | High | NOT STARTED |
-| 14 | Fusion/fallback | Candidate PDR replay; no full synchronized evidence, no double counting | High | NOT STARTED |
-| 15 | Metrics/MET | 35 MET codes checked; validate active/total kcal semantics and mode metrics | Medium | NOT STARTED |
-| 16 | Finalization | 24/24 distance preservation; verify audit/Verified and QA vs production | Medium | NOT STARTED |
+| 01 | Sensor contract | Pin iOS units, timestamp/clock domains, accuracy and unavailable sentinels, raw/OS sensor handover and background behavior. | High and prerequisite | NOT STARTED |
+| 02 | GPS preprocessing | P01 changes zero accepted fixes in the matched TU Wien ablation. Justify thresholds and replay streaming/batch separately. | High | NOT STARTED |
+| 03 | GNSS correction | Reuse NIS numerical parity on 20k vectors. Resolve simulation discrepancies and ablate Q/R, course, gating and re-anchor. | High | NOT STARTED |
+| 04 | State estimation | Raw gives lower position RMSE on all three current cohorts. Compare matched complete-input estimators for H1 and report coverage. | High | NOT STARTED |
+| 05 | GPS distance | Pinned 1.14/7.63/14.43% MAPE and residual stationary distances. Establish running ground truth and paired route-level comparison. | Critical | NOT STARTED |
+| 06 | Reconstruction | Reuse scoped S2 parity. Compare linear/S2/Hermite by gap lengths/turns and verify exact metric isolation. | Medium | NOT STARTED |
+| 07 | Walking steps | Oak 504/509 exact author parity. Resolve PedEval preparation and compare adapter latency and carry-mode errors. | High | NOT STARTED |
+| 08 | Running steps | Xu free hand 86.24% vs 98.35% paper and reproducible stationary failure. Diagnose preprocessing and compare causal alternatives with the pin. | Critical | NOT STARTED |
+| 09 | False motion | Standing shakes cause steps in 97/290 Oak and 289/290 Xu trials. Evaluate false steps/meters with genuine slow motion and recovery. | Critical | NOT STARTED |
+| 10 | Cadence | ULISS reproduces the older window/spectral result. Benchmark actual Oak, Core Motion and window branches with timestamps and latency. | High | NOT STARTED |
+| 11 | Step length | Height fallback beats app-window adaptive length on ULISS. Evaluate current fallback total distance and person-held-out comparators. | High | NOT STARTED |
+| 12 | Auto-Pause | Check Oak 10 s vs fallback 3 s in causal Record replay. Acquire labels capable of testing onset, recovery and moving time (H2). | Critical | NOT STARTED |
+| 13 | iOS IOD | Reproduce missing-channel sensitivity. Keep current advisory scope and validate independent transition events before gating GNSS. | High | NOT STARTED |
+| 14 | Fusion/fallback | ULISS PDR displacement improvement accompanies worse distance. Evaluate actual source switching and no duplicate meters with synchronized input (H3/H4). | High | NOT STARTED |
+| 15 | Metrics/MET | Reuse Compendium/specification and unit parity. Verify end-to-end active/time/energy semantics, laps and all modes. | Medium | NOT STARTED |
+| 16 | Finalization | Reuse 24/24 distance preservation and codec parity. Verify transport, queue retries, Verified calibration and production scope. | Medium | NOT STARTED |
 
 Historical sources: [Inventory](AETRON_ALGORITHM_INVENTORY_20261130.md), [Automated validation](AUTOMATED_ALGORITHM_VALIDATION_20261130.md), [Paper audit](APP_PAPER_REPRODUCTION_AUDIT_20261129.md), [Published benchmark](PUBLISHED_METHOD_BENCHMARK_20261128.md), [GPS to saved result](GPS_FROM_SENSOR_TO_SAVED_RESULT.md).
 
@@ -61,26 +63,28 @@ Historical sources: [Inventory](AETRON_ALGORITHM_INVENTORY_20261130.md), [Automa
 
 | ID | Issue | Required resolution |
 |---|---|---|
-| RISK-01 | Benchmark reports may originate from a dirty working tree; some raw logs local only | Recreate decisive runs at pinned commit with manifest |
+| RISK-01 | Historical configs and local-only artifacts vary | P0 baseline rerun and manifest available. Retain independent source-to-cache checks for future runs. |
 | RISK-02 | Xu free-hand regression and false steps | Diagnose reference/port/runtime differences; compare candidates without test-set tuning |
 | RISK-03 | Oak delayed step reporting and Auto-Pause timeout may conflict | Confirm through causal replay and integration regression |
 | RISK-04 | Running GNSS reference dataset and synchronized GNSS/IMU labels not confirmed | Search public alternatives; mark unavailable claims explicitly |
 | RISK-05 | IOD channel mismatch and cross-dataset generalization | Verify actual iOS profile; keep advisory where evidence inadequate |
-| RISK-06 | Existing suite reported 850 pass, 21 skipped, 4 failed | Classify all failures, resolve behavior failures; no blanket pass |
+| RISK-06 | P0 full suite with historical CSVs has 851 pass, 21 skipped, 3 failed | Two depend on unavailable iPhone fixtures. Xu stationary behavior reproducibly fails. WP-08/09 must investigate it. |
 | RISK-07 | Unified Bayesian model differs from current live pipeline | Trace actual runtime; test H1–H4; do not claim full integration prematurely |
 | RISK-08 | Dataset license/label quality and paper artifacts vary | Check source, license, ground truth, split and checksum |
-| RISK-09 | Verified and same-value persistence do not prove measurement accuracy | Separate audit decisions, consistency and ground-truth accuracy |
+| RISK-09 | Verified calibration is open despite 24/24 distance preservation | Evaluate audit decisions, consistency and ground-truth accuracy as distinct outcomes. |
+| RISK-10 | Already scored cohorts are exposed and new final holdouts are unconfirmed | Freeze protected grouped membership, access and source hashes before candidate comparison. |
 
 ## 5. P0 acceptance checklist
 
-- [ ] Record HEAD, working-tree state, platform/tool versions and effective defaults.
-- [ ] Map actual data flow for each of Walking, Running, Cycling, including indoor/outdoor where supported.
-- [ ] Inventory all measurement-affecting functions, equations, constants, rule branches and call sites; classify provenance/fidelity.
-- [ ] Map existing papers and all original benchmark protocols to current results, code and data; distinguish Y, Y', Z1, Z2, Z3.
-- [ ] Verify dataset access, license, version/hash, sensor/label availability, independence and split; identify gaps.
-- [ ] Identify stale benchmarks, missing logs and reproducible commands; run priority baseline/regression cases with current config.
-- [ ] Assign applicable gates and proposed tolerance rationale to every WP; predefine final holdout before candidate comparison.
-- [ ] Submit gap matrix, prioritized WP assignments and unresolved risks for review. No production algorithm changes in P0.
+- [x] Record HEAD, working-tree state, platform/tool versions and effective defaults. [Audit §1](P0_CORE_ENGINE_SCIENTIFIC_AUDIT_20261130.md#1-baseline-and-precedence)
+- [x] Map actual data flow for Walking, Running and Cycling, including supported indoor and outdoor paths. [Audit §2](P0_CORE_ENGINE_SCIENTIFIC_AUDIT_20261130.md#2-actual-data-flow)
+- [x] Inventory measurement-affecting functions, equations, constants, rule branches and call sites with provenance and fidelity. [Audit §3](P0_CORE_ENGINE_SCIENTIFIC_AUDIT_20261130.md#3-measurement-rules-and-parameter-provenance)
+- [x] Audit the paper/protocol map and distinguish Y, Y′, Z1, Z2 and Z3. The registry identifies which original protocols are mapped, partially mapped or blocked, including unconfirmed counts. [Paper index](P0_RESEARCH_REGISTRY_20261130.md#paper-and-protocol-index)
+- [x] Audit access, rights, versions/hashes, label/channel fit, independence and split coverage for the 18 listed sources, with both TU Wien releases tracked. Evidence gaps and unconfirmed terms are recorded. [Dataset registry](P0_RESEARCH_REGISTRY_20261130.md#dataset-registry)
+- [x] Identify historical config and evidence gaps and run priority baseline/regression cases. [Replay record](P0_BASELINE_REPLAY_20261130.md)
+- [ ] Assign applicable gates and tolerance rationale to every WP and predefine the final holdout. Gate applicability, draft margins and split rules are recorded. Eligible unseen membership and exact per-WP thresholds remain open for scientific review before any candidate comparison. [Gap matrix](P0_CORE_ENGINE_SCIENTIFIC_AUDIT_20261130.md#4-evidence-gap-matrix-and-proposed-evaluation) · [Holdout rule](P0_RESEARCH_REGISTRY_20261130.md#holdout-rule)
+- [x] Submit gap matrix, prioritized WP assignments and unresolved risks for scientific review. The packet changes research documents only. Reviewer verdict pending. [Submission](P0_CORE_ENGINE_SCIENTIFIC_AUDIT_20261130.md#6-scientific-review-submission)
+
 
 ## 6. Per-WP review packet (copy for each submission)
 
@@ -137,6 +141,7 @@ Record model, iOS version, build SHA, record IDs, scenario timestamps and observ
 
 | Date | Scope | Verdict | Notes |
 |---|---|---|---|
-| 2026-11-30 | Master Plan and scope | Plan recorded | No new scientific tests executed; baseline read from GitHub. P0 is next. |
+| 2026-11-30 | Master Plan and scope | Plan recorded | Scope approved. Scientific acceptance gates begin at P0. |
+| 2026-11-30 | P0 baseline and audit, tested at `149dfb8` | Submitted for review | 20 public-data tests passed, 24/24 recorded distances preserved, Xu behavioral failure confirmed. Final holdout eligibility, several original protocols and iOS device evidence are open. P1 has not begun. |
 
 Review on demand using the current branch and the evidence ledger. No automated monitoring is activated by this document.
