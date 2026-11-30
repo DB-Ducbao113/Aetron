@@ -85,7 +85,7 @@ reproduction of the publication's algorithm or protocol.
   applied twice to disposable PostgreSQL 17.11 against relevant baseline schema
   with mock JWT auth helpers/roles; scientific_client_result_test.sql passes
   and rolls back. This is not a Supabase HTTP integration test or deployment.
-- Full suite regenerates docs/algorithms/route_points_dump.json visualizer data.
+- Run `AETRON_OSM_ROUTE_DUMP_PATH=/tmp/route_points_dump.json flutter test test/osm_gps_ground_truth_benchmark_test.dart` to export the visualizer data.
 
 ## Open evidence / release gates
 

@@ -721,10 +721,8 @@ void main() {
       // 5. Turn-Adaptive EKF tracks sharp 90-degree corners with lowest apex lag (4.0m vs 7.0m)
       expect(evalAdaptiveEkf.turnApexLagMeters, lessThan(evalCurrent.turnApexLagMeters));
 
-      // -----------------------------------------------------------------------
-      // Export evaluated points to route_points_dump.json for interactive HTML visualizer
-      // -----------------------------------------------------------------------
-      try {
+      final dumpPath = Platform.environment['AETRON_OSM_ROUTE_DUMP_PATH'];
+      if (dumpPath != null && dumpPath.isNotEmpty) {
         final dumpData = {
           'gt': groundTruth.map((p) => {
             'sec': p.second,
@@ -751,11 +749,10 @@ void main() {
           }).toList(),
         };
 
-        final dumpFile = File('docs/algorithms/route_points_dump.json');
+        final dumpFile = File(dumpPath);
+        dumpFile.parent.createSync(recursive: true);
         dumpFile.writeAsStringSync(jsonEncode(dumpData));
-        print('Dumped updated route data to docs/algorithms/route_points_dump.json (${dumpData['gt']!.length} points)');
-      } catch (e) {
-        print('Warning: could not write route_points_dump.json: $e');
+        print('Exported route data to ${dumpFile.path}');
       }
     });
   });
