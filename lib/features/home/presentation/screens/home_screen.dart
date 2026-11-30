@@ -89,17 +89,11 @@ final _weeklyHomeStatsProvider = Provider<_WeeklyHomeStats>((ref) {
       .map((workout) => workout.startedAt.toLocal().weekday)
       .toSet();
 
-  double effectiveDistance(WorkoutSession w) {
-    return w.gpsAnalysis.validDistanceKm > 0
-        ? w.gpsAnalysis.validDistanceKm
-        : w.distanceKm;
-  }
-
   return _WeeklyHomeStats(
     startOfWeek: start,
     weeklyDistanceKm: weeklyWorkouts.fold(
       0.0,
-      (sum, w) => sum + effectiveDistance(w),
+      (sum, w) => sum + w.displayDistanceKm,
     ),
     weeklyCalories: weeklyWorkouts.fold(0.0, (sum, w) => sum + w.caloriesKcal),
     weeklyWorkoutsDurationSec: weeklyWorkouts.fold(

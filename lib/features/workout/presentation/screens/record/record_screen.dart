@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/structured_running_program.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_target.dart';
-import 'package:fitness_exercise_application/features/iod/presentation/widgets/iod_debug_pill.dart';
+import 'package:fitness_exercise_application/features/iod/presentation/widgets/workout_environment_badge.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/guided_program_hud.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/live_lap_hud_toast.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/workout_3d_countdown_overlay.dart';
@@ -577,12 +577,6 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
     if (_navigatedSessionId == sessionId) return;
     _navigatedSessionId = sessionId;
 
-    final effectiveDistanceMeters = finalState.gpsAnalysis.validDistanceKm > 0
-        ? finalState.gpsAnalysis.validDistanceKm * 1000.0
-        : (finalState.gpsAnalysis.totalDistanceKm > 0
-              ? finalState.gpsAnalysis.totalDistanceKm * 1000.0
-              : finalState.distanceMeters);
-
     final routePointCandidates = <List<LatLng>>[
       finalState.filteredRoutePoints,
       finalState.smoothedRoutePoints,
@@ -615,7 +609,7 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
           trackingMode: finalState.trackingMode,
           durationSeconds: finalState.durationSeconds,
           movingTimeSeconds: finalState.movingTimeSeconds,
-          distanceMeters: effectiveDistanceMeters,
+          distanceMeters: finalState.distanceMeters,
           avgSpeedKmh: finalState.avgSpeedKmh,
           calories: finalState.caloriesBurned,
           steps: finalState.stepCount,
@@ -845,7 +839,8 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
                             64, // Space below top bar
                             AetronBottomBar.horizontalPagePaddingOf(context),
                             bottomDockHeight +
-                                16, // Space above fixed bottom dock
+                                KineticTokens.segmentedControlHeight +
+                                KineticTokens.spaceXL,
                           ),
                           children: [
                             _CompactRecordingHud(
@@ -1000,12 +995,21 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
                 ),
               ),
 
-            // 5.1. Real-time Indoor-Outdoor Detection Pill (Observational)
-            if (!_isPreparingWorkout && !_isLargeMetricsMode)
-              Positioned(
-                left: 16,
-                bottom: bottomDockHeight + _kPanelMetricsHeight + 12,
-                child: IodDebugPill(isVi: currentLang == AppLanguage.vi),
+            if (!_isPreparingWorkout)
+              PositionedDirectional(
+                start: KineticTokens.spaceMD,
+                end: KineticTokens.spaceXXL + KineticTokens.spaceXL,
+                bottom:
+                    bottomDockHeight +
+                    (_isLargeMetricsMode ? 0 : _kPanelMetricsHeight) +
+                    KineticTokens.spaceSM,
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: WorkoutEnvironmentBadge(
+                    environmentHint: state.environmentHint,
+                    isVi: currentLang == AppLanguage.vi,
+                  ),
+                ),
               ),
 
             // 6. V5 BOTTOM PANEL — one flat panel (top radius 24) holding the

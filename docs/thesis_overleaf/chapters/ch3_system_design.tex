@@ -18,10 +18,10 @@ Aetron is a Flutter mobile application~\cite{flutter2024framework} engineered to
     \node[stage] (start) {\textbf{User Starts Workout}\\(\texttt{WorkoutSessionStarter})};
     \node[stage, below=of start] (env) {\textbf{Environment Classifier \& Passive IOD Monitor}\\(\texttt{EnvironmentClassifier} + \texttt{IodCompositeClassifier} [Observational])};
 
-    \node[substage, below left=0.85cm and -0.45cm of env] (gps) {\textbf{Outdoor GPS Stream}\\(\texttt{geolocator} $\rightarrow$ \texttt{P01} Gate + 4-State EKF + ZUPT)};
-    \node[substage, below right=0.85cm and -0.45cm of env] (step) {\textbf{Indoor / Fallback Pedometer}\\(OS Counter / Oxford \& Xu + MV-GLRT + \texttt{StepMotionGate})};
+    \node[substage, below left=0.85cm and -0.45cm of env] (gps) {\textbf{Outdoor GPS Stream}\\(\texttt{geolocator} $\rightarrow$ \texttt{P01} Gate + 4-State AEKF + ZUPT)};
+    \node[substage, below right=0.85cm and -0.45cm of env] (step) {\textbf{Indoor / Fallback Pedometer}\\(OS Counter / Oxford \& Xu + magnitude variance + \texttt{StepMotionGate})};
 
-    \node[substage, below=0.6cm of gps] (route) {\textbf{Spatial Post-Processing}\\(P03 PCHIP Display + Polyline Compression)};
+    \node[substage, below=0.6cm of gps] (route) {\textbf{Spatial Post-Processing}\\(P03 Fritsch--Carlson display reconstruction)};
     \node[substage, below=0.6cm of step] (stride) {\textbf{Cadence \& Stride Length}\\(6\,s \texttt{CadenceCalculator} + Renaudin Eq.~8)};
 
     \node[stage, below=0.95cm of $(route.south)!0.5!(stride.south)$] (metrics) {\textbf{Unified Telemetry \& Caloric Accounting}\\(Moving Time, Distance, Pace, Cadence, 2024 Compendium MET)};
@@ -36,7 +36,7 @@ Aetron is a Flutter mobile application~\cite{flutter2024framework} engineered to
     \draw[arrow] (gps) -- (route);
     \draw[arrow] (step) -- (stride);
     \draw[arrow] (route.south) -- ++(0,-0.35) -| ([xshift=-1.4cm]metrics.north);
-    \draw[arrow] (stride.south) -- ++(0,-0.35) -| node[pos=0.25, above, font=\scriptsize]{step fallback} ([xshift=1.4cm]metrics.north);
+    \draw[arrow] (stride.south) -- ++(0,-0.35) -| node[pos=0.22, above=2pt, font=\scriptsize]{step fallback} ([xshift=1.4cm]metrics.north);
     \draw[arrow] (metrics) -- (ui);
     \draw[arrow] (ui) -- (isar);
     \draw[arrow] (isar) -- (views);
@@ -115,9 +115,35 @@ To enforce clear separation of concerns across sensor ingestion, algorithmic com
 \section{Database Schema}
 Aetron separates high-frequency workout telemetry from relational profile and sync-queue state across two complementary local databases~\cite{isar2024database,sqflite2024}:
 \begin{enumerate}
-    \item \textbf{Isar NoSQL Store (\texttt{LocalDB}):} Persists three collections---\texttt{LocalWorkout} (Table~\ref{tab:isar_local_workout}), \texttt{LocalGPSPoint}, and \texttt{LocalStepInterval} (Table~\ref{tab:isar_local_points_steps})---with \texttt{relaxedDurability: false}. Every 5 seconds after meaningful workout progress (and on manual pause), an incremental crash-recovery checkpoint is written with \texttt{recording\_checkpoint: true} inside \texttt{routeMatchMetricsJson}. Checkpoints never upload as completed sessions and remain available for explicit user recovery or discard after unexpected OS termination. Crucially, sign-out and account switching preserve local records on disk while enforcing owner checks across repository reads, writes, deletes, and uploads.
+    \item \textbf{Isar NoSQL Store (\texttt{LocalDB}):} Persists three collections---\texttt{LocalWorkout} (Table~\ref{tab:isar_local_workout}, Listing~\ref{lst:isar_schema}), \texttt{LocalGPSPoint}, and \texttt{LocalStepInterval} (Table~\ref{tab:isar_local_points_steps})---with \texttt{relaxedDurability: false}. Every 5 seconds after meaningful workout progress (and on manual pause), an incremental crash-recovery checkpoint is written with \texttt{recording\_checkpoint: true} inside \texttt{routeMatchMetricsJson}. Checkpoints never upload as completed sessions and remain available for explicit user recovery or discard after unexpected OS termination. Crucially, sign-out and account switching preserve local records on disk while enforcing owner checks across repository reads, writes, deletes, and uploads.
     \item \textbf{SQLite Profile \& Sync Queue (\texttt{DatabaseHelper}, DB version~6):} Maintains \texttt{user\_profile} (body weight, height, date of birth, gender, avatar URL) and \texttt{pending\_workout\_sync\_operations} (\texttt{operation\_key}, \texttt{user\_id}, \texttt{session\_id}, payload metadata) so deferred offline uploads retry safely after connectivity restoration.
 \end{enumerate}
+
+\begin{lstlisting}[caption={Isar \texttt{LocalWorkout} collection schema with unique session indexing and account isolation (\texttt{local\_workout.dart}).},label={lst:isar_schema}]
+@collection
+class LocalWorkout {
+  Id id = Isar.autoIncrement;
+
+  @Index(unique: true, replace: true)
+  late String sessionId; // Client UUID synchronized with Supabase
+  late String userId;    // Authenticated owner UUID for multi-account isolation
+  late String activityType;
+  late DateTime startedAt;
+  late DateTime endedAt;
+
+  int durationSec = 0;
+  int movingTimeSec = 0;
+  double distanceKm = 0;
+  int steps = 0;
+  double avgSpeedKmh = 0;
+  double caloriesKcal = 0;
+  String mode = 'outdoor';
+  String routeMatchStatus = 'pending';
+  String routeDistanceSource = 'filtered';
+  String routeMatchMetricsJson = '{}'; // Holds recording_checkpoint metadata
+  bool isSynced = false;
+}
+\end{lstlisting}
 
 \begin{table}[htbp]
 \centering
@@ -260,14 +286,14 @@ While local Isar ensures uninterrupted offline recording, Supabase PostgreSQL wi
     };
 
     \draw[rel] (users.west) -- node[above, font=\tiny]{1:1} (prof.east);
-    \draw[rel] (users.south west) -- node[above left, font=\tiny]{1:N} (goals.north east);
+    \draw[rel] (users.south) -- ++(0,-0.35) -| node[pos=0.25, above, font=\tiny]{1:N} (goals.north);
     \draw[rel] (users.east) -- node[above, font=\tiny]{1:N} (ws.west);
     \draw[rel] (ws.south west) -| (gps.east);
     \draw[rel] (ws.south west) -| (steps.east);
     \draw[rel] (ws.south) -- (jobs.north);
     \draw[rel] (jobs.south) -- (logs.north);
-    \draw[rel] (ws.south east) -| (audits.north);
-    \draw[rel] (ws.east) -| (ai.north);
+    \draw[rel] (ws.south east) -- ++(0,-0.45) -| (audits.north);
+    \draw[rel] (ws.east) -- (ai.west);
 \end{tikzpicture}%
 }
 \caption{Entity-Relationship Diagram (ERD) of Aetron's Supabase PostgreSQL backend schema synchronizing \texttt{workout\_sessions}, raw telemetry ingestion, AI insights, and worker audit logs.}
@@ -278,7 +304,7 @@ While local Isar ensures uninterrupted offline recording, Supabase PostgreSQL wi
 \label{sec:environment_classifier_design}
 
 \subsection{Probabilistic \texorpdfstring{\texttt{EnvironmentClassifier}}{EnvironmentClassifier} with Path Straightness and Causal HMM}
-Replacing the pre-thesis classifier's ad-hoc weighted linear scores ($0.45/0.30/0.15/0.10$)~\cite{aetron2026prethesis}, Aetron's core \path{EnvironmentClassifier} (\path{lib/core/services/environment_detector.dart}) maintains a causal rolling window of $3$--$10$ GPS fixes alongside incoming pedometer step deltas and executes four scientifically grounded stages:
+To classify indoor and outdoor contexts causally in real time, Aetron's core \path{EnvironmentClassifier} (\path{lib/core/services/environment_detector.dart}) maintains a causal rolling window of $3$--$10$ GPS fixes alongside incoming pedometer step deltas and executes four scientifically grounded stages:
 \begin{enumerate}
     \item \textbf{Continuous Sigmoid GNSS Likelihoods:} Rather than brittle step functions, horizontal accuracy $\bar{\sigma}_{\text{acc}}$, net displacement $d_{\text{net}}$, and speed $\bar{v}$ are transformed into smooth likelihoods $p_{\text{acc}}^{\text{Out}}$, $p_{\text{disp}}^{\text{Out}}$, and $p_{\text{speed}}^{\text{Out}}$ following Bui et al.~\cite{bui2020gpsiod} and DeepIOD~\cite{dastagir2024deepiod}.
     \item \textbf{Benhamou Path Straightness Index ($S$):} Evaluating tortuosity via~\cite{benhamou2004tortuosity}:
@@ -290,7 +316,44 @@ Replacing the pre-thesis classifier's ad-hoc weighted linear scores ($0.45/0.30/
     \item \textbf{Pedometer--GPS Discordance and iPhone Blackout Gate:} Multi-cue fusion combines $(0.45, 0.25, 0.15, 0.15)$ likelihood weights, adding strong indoor emission ($0.05$, weight $0.45$) whenever poor GPS accuracy, small displacement, and increasing steps coincide. Furthermore, because \texttt{CoreLocation} on iPhones often ceases emitting fixes inside steel gyms before $3$ samples arrive, observing $\ge 8$\,s of GPS silence alongside $\ge 10$ verified steps emits an immediate indoor fallback state.
     \item \textbf{Causal 2-State HMM Forward Filter:} Following Zhu et al.~\cite{zhu2019fast}, emission probability $b_t(\text{Out}) \in [0.02, 0.98]$ updates the posterior state belief $\alpha_{\text{Out}}(t)$ with self-transition retention $p_{\text{stay}} = 0.90$ under strong cues ($|b_t - 0.5| \ge 0.30$) and $0.97$ otherwise.
 \end{enumerate}
-Table~\ref{tab:env_classifier_params} summarizes the production parameters verified in code, and Figure~\ref{fig:env_classifier_flow} depicts the decision flow.
+Table~\ref{tab:env_classifier_params} summarizes the production parameters verified in code, Listing~\ref{lst:env_classifier} shows the core Dart emission fusion and causal HMM update, and Figure~\ref{fig:env_classifier_flow} depicts the decision flow.
+
+\begin{lstlisting}[caption={Sigmoid GNSS cue fusion, Benhamou straightness, and causal 2-state HMM filter in \texttt{environment\_detector.dart}.},label={lst:env_classifier}]
+// Continuous sigmoid GNSS likelihoods (Bui 2020 / DeepIOD 2024)
+final pAccOut = _sigmoid(-0.14 * (metrics.avgAccuracy - accMidpoint));
+final pDispOut = _sigmoid(
+  0.35 * (metrics.netDisplacement - 0.5 * (outdoorDisplacement + indoorDisplacement)),
+);
+final pSpeedOut = _sigmoid(2.2 * (metrics.avgSpeed - outdoorSpeed));
+// Benhamou (2004) Path Straightness Index S = d_net / max(d_path, 1.0)
+final pStraightOut = _sigmoid(5.0 * (metrics.straightnessIndex - 0.35));
+
+var weightedSum = 0.45 * pAccOut + 0.25 * pDispOut
+    + 0.15 * pSpeedOut + 0.15 * pStraightOut;
+var totalWeight = 1.0;
+
+final fallbackSuggested = metrics.avgAccuracy >= indoorAccuracy &&
+    metrics.netDisplacement <= indoorDisplacement && metrics.stepsIncreasing;
+if (fallbackSuggested) {
+  weightedSum += 0.45 * 0.05;
+  totalWeight += 0.45;
+}
+final emissionOut = (weightedSum / totalWeight).clamp(0.02, 0.98);
+final pPostOut = _stepHmm(emissionOut, strongSignal: (emissionOut - 0.5).abs() >= 0.30);
+
+double _stepHmm(double emissionOutdoor, {required bool strongSignal}) {
+  final bOut = emissionOutdoor.clamp(0.02, 0.98);
+  final pStay = strongSignal ? 0.90 : 0.97;
+  final predIn = _alphaIndoor * pStay + _alphaOutdoor * (1.0 - pStay);
+  final predOut = _alphaIndoor * (1.0 - pStay) + _alphaOutdoor * pStay;
+  _alphaIndoor = predIn * (1.0 - bOut);
+  _alphaOutdoor = predOut * bOut;
+  final norm = _alphaIndoor + _alphaOutdoor;
+  _alphaIndoor = norm > 0 ? _alphaIndoor / norm : 0.5;
+  _alphaOutdoor = norm > 0 ? _alphaOutdoor / norm : 0.5;
+  return _alphaOutdoor;
+}
+\end{lstlisting}
 
 \begin{table}[htbp]
 \centering
@@ -348,12 +411,45 @@ Causal HMM self-transition & $p_{\text{stay}} = 0.90$ (strong) / $0.97$ (weak) &
 \subsection{Android Model~C-Mobile and iOS-First Light-Free IOD (\texorpdfstring{\texttt{IodCompositeClassifier}}{IodCompositeClassifier})}
 Beyond the core tracker hint, \texttt{IodCompositeClassifier} dispatches multi-sensor context windows (\texttt{IodSensorSnapshot}) according to verified OS sensor hardware:
 \begin{itemize}
-    \item \textbf{Android Path (4-Channel Model~C-Mobile \& Adaptive Transition Engine):} Devices exposing an ambient photodiode run \path{DeepIodNeuralClassifier}, a pure-Dart 2D Depthwise-Separable CNN over $\mathbf{X} \in \mathbb{R}^{4 \times W} = [\text{Light}, \text{Mag}, \text{Acc}, \text{Daytime}]$ ($54.0$\,KB folded weights, $<0.8$\,ms inference)~\cite{dastagir2024deepiod}, fused optionally with Yoo's $30$--$40$\,dB-Hz GNSS $C/N_0$ transition detector~\cite{yoo2025seamless} and stabilized inside \texttt{IndoorOutdoorTransitionEngine} (Algorithm~\ref{alg:transition_engine}).
-    \item \textbf{iOS-First Light-Free Path (\texttt{IosMultiSensorIodClassifier}):} Because Apple iOS blocks ambient light, raw $C/N_0$, and cellular radio APIs, Aetron executes \texttt{IosMultiSensorIodClassifier} inside \path{lib/features/iod/domain/services/}:
-    (1)~extracts 10 distributional MagIO~\cite{ashraf2018magio} features (mean, SD, min, max, range, median, IQR, skewness, kurtosis, mean $|\Delta \|\mathbf{m}\||$) over a causal $10$\,s magnetometer buffer; (2)~appends 3 linear acceleration features~\cite{kelishomi2019activities} (mean, SD, peak-to-peak excursion) plus astronomical daytime into a frozen 14-feature pure-Dart 2-layer MLP ($<4$\,KB, $<50$\,$\mu$s); (3)~fuses runtime \texttt{CoreLocation} accuracy/blackout likelihoods~\cite{bui2020gpsiod} and \texttt{CMAltimeter} $10$\,s pressure deltas ($|\Delta P_{10\text{s}}| \ge 0.35$\,hPa~\cite{feriol2020review}); and (4)~filters predictions via Zhu et al.'s causal 2-state HMM ($A_{ss} = 0.90$)~\cite{zhu2019fast}.
+    \item \textbf{Android Path (4-Channel Model~C-Mobile):} Devices exposing an ambient photodiode run \path{DeepIodNeuralClassifier}, a 2D depthwise-separable CNN using light, magnetometer, linear acceleration, and the daytime flag~\cite{dastagir2024deepiod}. The transition engine is evaluated separately in Chapter~\ref{ch:evaluation}.
+    \item \textbf{iOS-First Light-Free Path (\path{IosMultiSensorIodClassifier}):} Because Apple iOS blocks ambient light, raw $C/N_0$, and cellular radio APIs, Aetron executes \path{IosMultiSensorIodClassifier} inside \path{lib/features/iod/domain/services/}:
+    (1)~extracts ten causal magnetometer features inspired by MagIO~\cite{ashraf2018magio}; (2)~adds linear acceleration mean, standard deviation, maximum and mean absolute change, plus the daytime flag, to a fixed MLP; (3)~uses available \texttt{CoreLocation} accuracy, speed or outage evidence and considers \texttt{CMAltimeter} pressure changes when GPS evidence is weak; and (4)~smooths the resulting emission with a causal two-state HMM~\cite{zhu2019fast}. The daytime flag uses solar elevation where coordinates are available and local time as a fallback.
 \end{itemize}
 
-Crucially, because external benchmarks reveal locomotion confounding on HAR-PMD and modest doorway transition recall (Chapter~\ref{ch:evaluation}), all IOD subsystems hardcode \texttt{isObservationalOnly = true}. In \path{WorkoutEnvironmentController.resolveIodAdvice}, predictions older than $2$\,s are expired and advisory hints can never override active distance tracking or contradict resolved GNSS/step state.
+The recording screen displays the accepted workout hint as \emph{Indoor}, \emph{Outdoor}, or \emph{Determining} in both map and large-metrics views. Tapping the badge opens sensor diagnostics and reference-label tagging. \path{WorkoutEnvironmentController.resolveIodAdvice} accepts fresh, session-matched evidence under its advisory rules. GPS and step-based tracking continue to use the existing routing policy. The experimental \texttt{CapAlstmModel} has pure-Dart and PyTorch inference parity within $10^{-5}$ across four checkpoints (Listing~\ref{lst:cap_alstm_forward}).
+
+\begin{lstlisting}[caption={Pure-Dart CAP-ALSTM forward pass (Conv1D, 4-branch ASPP, LSTM1, Bahdanau Self-Attention + LSTM2, MLP) in \texttt{cap\_alstm\_model.dart}.},label={lst:cap_alstm_forward}]
+double predictLogit(List<List<double>> normalizedWindow) {
+  // Block 1: Conv1D + MaxPool1D
+  var h = _conv1dRelu(xCh, conv1W, conv1B, dilation: 1);
+  if (numPools >= 1) h = _maxPool1d2(h);
+  h = _conv1dRelu(h, conv2W, conv2B, dilation: 1);
+  if (numPools >= 2) h = _maxPool1d2(h);
+
+  // Block 2: Multi-scale Atrous Spatial Pyramid Pooling (r = 1, 2, 3, 4)
+  final a1 = _conv1dRelu(h, aspp1W, aspp1B, dilation: 1);
+  final a2 = _conv1dRelu(h, aspp2W, aspp2B, dilation: 2);
+  final a3 = _conv1dRelu(h, aspp3W, aspp3B, dilation: 3);
+  final a4 = _conv1dRelu(h, aspp4W, aspp4B, dilation: 4);
+  final seqCh = _conv1dRelu(<Float64List>[...a1, ...a2, ...a3, ...a4],
+      asppFuseW, asppFuseB, dilation: 1); // (32, T)
+
+  // Block 3a: Encoder LSTM1 -> hEnc[0..T-1]
+  for (int t = 0; t < seqLen; t++) {
+    for (int k = 0; k < 32; k++) stepIn[k] = seqCh[k][t];
+    _lstmStep(stepIn, h1, c1, lstm1WIh, lstm1WHh, lstm1BIh, lstm1BHh);
+    hEnc[t].setAll(0, h1);
+  }
+  // Block 3b: Decoder LSTM2Cell with Bahdanau Self-Attention
+  for (int step = 0; step < seqLen; step++) {
+    // e_{step,t} = v^T tanh(W_a hDec + U_a hEnc[t]), alpha = softmax(e)
+    _computeBahdanauContext(hDec, uh, hEnc, context);
+    _lstmStep(context, hDec, cDec, lstm2WIh, lstm2WHh, lstm2BIh, lstm2BHh);
+  }
+  // Block 4: MLP (32 -> 32 ReLU -> 1 logit)
+  return _mlpHead(hDec, dense1W, dense1B, outW, outB);
+}
+\end{lstlisting}
 
 \begin{algorithm}[htbp]
 \KwIn{Sensor Snapshot $\mathbf{s}_t$, Prior State $S_{t-1}$, Hysteresis $(\theta_{\text{high}}=0.65, \theta_{\text{low}}=0.35)$, Dwell Epochs $N_{\text{dwell}}=5$}
@@ -399,7 +495,7 @@ Figure~\ref{fig:tracking_engine_detail} illustrates the interaction between the 
     \node[box, below=of start] (clf) {\textbf{EnvironmentClassifier}\\Updates hint: \texttt{outdoor} / \texttt{indoor} / \texttt{detecting}};
     \node[box, below left=0.65cm and 0.4cm of clf] (gps) {\textbf{GPS Primary Stream}\\(\texttt{geolocator} 1\,Hz)};
     \node[box, below right=0.65cm and 0.4cm of clf] (step) {\textbf{Motion Stream}\\(Hardware Pedometer + IMU)};
-    \node[box, below=of gps] (val) {\textbf{P01 Gate + 4-State EKF}\\Accuracy, Deadband, $80$\,m/s Spike,\\Mahalanobis NIS ($\gamma_1,\gamma_2$) + ZUPT};
+    \node[box, below=of gps] (val) {\textbf{P01 Gate + 4-State AEKF}\\Accuracy, Deadband, $80$\,m/s Spike,\\Mahalanobis NIS ($\gamma_1,\gamma_2$) + ZUPT};
     \node[dec, below=0.5cm of step] (gap) {GPS gap $\ge 12$\,s\\\& $\ge 8$ steps?};
     \node[box, below=0.55cm of gap] (fb) {\textbf{Step Fallback Active}\\Renaudin / Static Stride $\times \Delta\text{steps}$};
     \node[sync, below=1.0cm of fb.south -| clf, anchor=north] (notif) {\textbf{WorkoutSessionNotifier} (Live State Update $\le 1$\,s)};
@@ -425,7 +521,47 @@ Each incoming fix passes four gating stages in \texttt{WorkoutTrackingEngine} (T
     p_x &= R_{\text{earth}} (\lambda - \lambda_0) \cos\!\left(\frac{\phi_0\pi}{180}\right)\frac{\pi}{180}, \qquad
     p_y = R_{\text{earth}} (\phi - \phi_0)\frac{\pi}{180}.
 \end{align}
-The EKF resolves the pre-thesis Fixed-Alpha freeze failure via: (1)~heading phase normalization with modality Doppler deadbands ($0.8/1.2/1.8$\,m/s); (2)~flat \texttt{Float64List} Joseph-form covariance updates (Eq.~\ref{eq:joseph_form}) with Cauchy--Schwarz clamping ($|P_{EN}| \le 0.99\sqrt{P_{EE}P_{NN}}$); (3)~Phase~2 2-DOF Mahalanobis NIS gating ($\gamma_1 = 5.991$, $\gamma_2 = 13.816$, consecutive re-anchoring $N_{\text{reanchor}}=4$) and Aetron-adapted centripetal turn-rate scaling ($\mu_\theta = \min(\mu_{\max}, 1 + 0.8(\dot{\psi}_k/\omega_{\text{th}})^2)$)~\cite{groves2013principles,rongli2003survey,sukhenko2025gnss}; and (4)~stationary ZUPT clamping when $v < 0.3$\,m/s for $\ge 3$\,s. Separately, an offline sequential centroid-radius dwell clustering module (\texttt{GpsDbscanService}: $v_k \le 1.0$\,m/s, $\varepsilon = 6.5$\,m, $\mathrm{MinPts} \ge 4$, duration $\ge 10$\,s) is retained for offline stop-detection benchmarks and is not wired into the live tracking loop. Debug overrides and research flags reside cleanly in \path{lib/core/constants/debug_config.dart} (Table~\ref{tab:gps_validation_params}).
+The 4-state AEKF (\texttt{ExtendedKalmanFilter} paired with \texttt{AdaptiveGnssCorrectionEngine}) stabilizes consumer GNSS trajectories via: (1)~heading phase normalization with modality Doppler deadbands ($0.8/1.2/1.8$\,m/s); (2)~flat \texttt{Float64List} covariance stabilization with Cauchy--Schwarz clamping ($|P_{EN}| \le 0.99\sqrt{P_{EE}P_{NN}}$); (3)~Phase~2 2-DOF Mahalanobis NIS gating ($\gamma_1 = 5.991$, $\gamma_2 = 13.816$, consecutive re-anchoring $N_{\text{reanchor}}=4$) and Aetron-adapted centripetal turn-rate scaling ($\mu_\theta = \min(\mu_{\max}, 1 + 0.8(\dot{\psi}_k/\omega_{\text{th}})^2)$)~\cite{groves2013principles,rongli2003survey,sukhenko2025gnss}; and (4)~stationary ZUPT clamping when $v < 0.3$\,m/s for $\ge 3$\,s. Listing~\ref{lst:ekf_predict_update} presents the implemented nonlinear state transition, Jacobian propagation, and Phase~2 NIS gating integration inside \path{extended_kalman_filter.dart}. Separately, an offline sequential centroid-radius dwell clustering module (\texttt{GpsDbscanService}: $v_k \le 1.0$\,m/s, $\varepsilon = 6.5$\,m, $\mathrm{MinPts} \ge 4$, duration $\ge 10$\,s) is retained for offline stop-detection benchmarks and is not wired into the live tracking loop. Debug overrides and research flags reside cleanly in \path{lib/core/constants/debug_config.dart} (Table~\ref{tab:gps_validation_params}).
+
+\begin{lstlisting}[caption={4-state nonlinear EKF prediction Jacobian and Phase~2 NIS gating in \texttt{extended\_kalman\_filter.dart}.},label={lst:ekf_predict_update}]
+void _predict(double dt) {
+  final px = _x[0], py = _x[1], v = _x[2], theta = _x[3];
+  final sinTheta = math.sin(theta), cosTheta = math.cos(theta);
+  // Non-linear state transition f(x, dt)
+  _x[0] = px + v * sinTheta * dt;
+  _x[1] = py + v * cosTheta * dt;
+
+  // Jacobian F = df / dx
+  final f = Matrix4x4.identity();
+  f.set(0, 2, sinTheta * dt);  f.set(0, 3, v * cosTheta * dt);
+  f.set(1, 2, cosTheta * dt);  f.set(1, 3, -v * sinTheta * dt);
+
+  final q = Matrix4x4.diagonal(
+    processPosStd * processPosStd * dt, processPosStd * processPosStd * dt,
+    processSpeedStd * processSpeedStd * dt, processHeadingStd * processHeadingStd * dt,
+  );
+  _p = (f * _p * f.transpose()) + q;
+  _p.symmetrizeAndClamp();
+}
+
+// Inside update(...): Phase 2 NIS gating & maneuver heading noise injection
+final corr = gnssCorrectionEngine!.correctMeasurement(
+  measurementPoint: measurementPoint, reportedAccuracyMeters: accuracyMeters,
+  timeDeltaSec: dt, predictedPosition: _projection!.unproject(_x[0], _x[1]),
+  predictedPosVarianceEast: _p.get(0, 0), predictedPosVarianceNorth: _p.get(1, 1),
+  predictedPosCovarianceEN: _p.get(0, 1), activityType: activityType,
+);
+if (!corr.isAccepted) {
+  shouldApplyMeasurement = false; // Critical multipath jump (d_M^2 > 13.816)
+} else {
+  effectiveAccuracy = corr.effectiveAccuracyMeters;
+  if (corr.headingProcessNoiseMultiplier > 1.0) {
+    final extraQ = (processHeadingStd * processHeadingStd * dt) *
+        (corr.headingProcessNoiseMultiplier - 1.0);
+    _p.set(3, 3, _p.get(3, 3) + extraQ);
+  }
+}
+\end{lstlisting}
 
 \begin{table}[htbp]
 \centering
@@ -441,10 +577,10 @@ Minimum segment & Walk: $0.35$\,m; Run: $0.30$\,m; Cycle: $1.5$\,m & Suppresses 
 Hard GPS spike speed & $80$\,m/s & Physical impossibility ceiling above human speed. \\
 Stale signal gap & $> 5.0$\,s & Breaks live polyline and avoids straight-line gap inflation. \\
 Heading spike check & Bearing $\Delta > 120^\circ$ \& segment $< 20$\,m & Rejects tight GPS zig-zag backtracks. \\ \midrule
-\texttt{FLOWFIT\_GPS\_FILTER\_ALGO} & \texttt{'ekf4State'} (default) & Active 4-state EKF (\texttt{'fixedAlpha'} kept only for replay). \\
-\texttt{FLOWFIT\_ENABLE\_TRAJECTORY\_PREPROCESSING} & \texttt{true} (default) & Phase~1 speed/acceleration/stay-point preprocessing. \\
+\texttt{FLOWFIT\_GPS\_FILTER\_ALGO} & \texttt{'ekf4State'} (default) & Activates the 4-state kinematic filter (\texttt{aekf\_4state} when paired with P02 NIS correction). \\
+\texttt{FLOWFIT\_ENABLE\_TRAJECTORY\_PREPROCESSING} & \texttt{true} (default) & Phase~1 streaming kinematics and batch stay-point handling. \\
 \texttt{FLOWFIT\_ENABLE\_GNSS\_CORRECTION} & \texttt{true} (default) & Phase~2 NIS Mahalanobis gating \& turn-rate scaling. \\
-\texttt{FLOWFIT\_TRAJECTORY\_RECONSTRUCTION\_METHOD} & \texttt{'monotonePchip'} (display-only) & P03 pairwise Hermite gap bridging; never mutates distance. \\
+\texttt{FLOWFIT\_TRAJECTORY\_RECONSTRUCTION\_METHOD} & \texttt{'fritschCarlsonS2'} (display-only) & P03 Fritsch--Carlson S2 display geometry, excluded from distance. \\
 \texttt{FLOWFIT\_DEBUG\_LOCATION} & \texttt{kDebugMode} (\texttt{false} in release) & Relaxes dev mock-GPS gates (default off in production). \\ \bottomrule
 \end{tabular}
 }
@@ -468,16 +604,83 @@ final segmentMeters = rawSegmentMeters;
 \end{lstlisting}
 
 \subsection{Display-Only Outage Reconstruction, Sanitization, and Compression}
-To render smooth visual summaries without fabricating unmeasured mileage, \texttt{WorkoutSessionFinalizer} bridges short $2.0$--$15.0$\,s gaps in display geometry only (via Fritsch--Carlson Monotone PCHIP or Linear Chord), never adding synthetic vertices to saved distance or server raw audits, while \path{route_display_sanitizer.dart} removes residual sharp display artifacts on recap cards. Before cloud persistence, \texttt{PolylineCompressionService} applies Google Encoded Polyline delta zigzag encoding ($10^{-5}$ or $10^{-6}$\,deg).
+To render smooth visual summaries without fabricating unmeasured mileage, \texttt{WorkoutSessionFinalizer} fills eligible GPS gaps above $2.0$ and up to $15.0$\,s with Fritsch--Carlson S2~\cite{fritsch1980pchip} for display. The finalizer excludes these vertices from saved distance and server raw audits. In addition, \path{route_display_sanitizer.dart} removes residual sharp display artifacts on recap cards. Before cloud persistence, \texttt{PolylineCompressionService} applies Google Encoded Polyline delta zigzag encoding ($10^{-5}$ or $10^{-6}$\,deg).
 
 \section{Indoor Step Tracking and Cadence Pipeline}
 \label{sec:indoor_pipeline_design}
 Indoors or during GNSS blackouts, \texttt{StepTrackingService} anchors hardware pedometer counts across device reboots ($N_{\text{steps}} = C_{\text{current}} - C_{\text{baseline}}$), while Aetron's pure-Dart inertial stack prevents idle false steps and stabilizes cadence:
 \begin{enumerate}
     \item \textbf{Causal Accelerometry Detectors:} \texttt{OxfordStepDetector}~\cite{salvi2018oxford} (100\,Hz Gaussian smoothing, Welford online variance, $200$\,ms refractory confirmation) handles walking, while \texttt{XuRunningStepDetector}~\cite{xu2022step} (50\,Hz Hamming LPF, 256-pt real DFT dominant frequency, adaptive window peaks) handles running.
-    \item \textbf{Skog MV-GLRT ZUPT \& Brajdic--Harle \texttt{StepMotionGate}:} Evaluating Eq.~\ref{eq:mv_glrt_lit} over $1.0$\,s sliding windows rejects isolated impulsive shocks ($\gamma_{\text{MV}} = 0.36\text{ (m/s}^2)^2$ walk; $0.64\text{ (m/s}^2)^2$ run)~\cite{skog2010zupt}. Downstream, \texttt{StepMotionGate} (\path{lib/features/workout/domain/services/step_motion_gate.dart}) buffers unconfirmed steps until $N_{\text{bout}} = 5$ consecutive steps occur within $[0.65, 4.5]$\,Hz (max gap $2.2$\,s), expires stale bouts after $3.5$\,s, and purges buffered impulses when outdoor GNSS proves stationary position past a $3.5$\,s onset grace window---eliminating stationary step inflation when users stand still checking their screen~\cite{brajdic2013walk}.
-    \item \textbf{6-Second Cadence Window \& Renaudin Adaptive Stride Length:} \texttt{CadenceCalculatorService} computes live cadence over a $6.0$\,s sliding FIFO buffer with a $4.0$\,s silence timeout, capped at $270$\,spm via $N_{\text{window}}\times 60 / 6.0$. For indoor distance estimation, \texttt{ResearchStepLengthFallback} applies LOSO-validated Renaudin Eq.~\ref{eq:renaudin_lit} coefficients---$(a, b, c) = (0.1328, 0.0217, 0.2755)$ walking and $(0.3211, 0.7253, -1.6810)$ running~\cite{renaudin2012step}---clamping to validated training bounds before invoking deterministic profile height/gender defaults (Listing~\ref{lst:stride_length})~\cite{taborri2016gait}.
+    \item \textbf{Acceleration-Magnitude Variance and \texttt{StepMotionGate}:} The step detectors apply Aetron's scalar Eq.~\ref{eq:aetron_magnitude_variance} over windows of up to $1.0$\,s ($\gamma = 0.36\text{ (m/s}^2)^2$ walking and $0.64\text{ (m/s}^2)^2$ running). Skog's original foot-mounted algorithm uses the variance of the three-axis vector~\cite{skog2010zupt}. Downstream, \texttt{StepMotionGate} (\path{lib/features/workout/domain/services/step_motion_gate.dart}, Listing~\ref{lst:step_motion_gate}) buffers unconfirmed steps until $N_{\text{bout}} = 5$ consecutive steps occur within $[0.65, 4.5]$\,Hz (max gap $2.2$\,s), expires stale bouts after $3.5$\,s, and purges buffered impulses when outdoor GNSS proves stationary position past a $3.5$\,s onset grace window---eliminating stationary step inflation when users stand still checking their screen~\cite{brajdic2013walk}.
+    \item \textbf{6-Second Cadence Window \& Renaudin Adaptive Stride Length:} \path{CadenceCalculatorService} (Listing~\ref{lst:cadence_window}) computes live cadence over a $6.0$\,s sliding FIFO buffer with a $4.0$\,s silence timeout, capped at $270$\,spm via $N_{\text{window}}\times 60 / \Delta t_{\text{window}}$. For indoor distance estimation, the stride fallback module (\texttt{ResearchStepLengthFallback}) applies LOSO-validated Renaudin Eq.~\ref{eq:renaudin_lit} coefficients---$(a, b, c) = (0.1328,\, 0.0217,\, 0.2755)$ for walking and $(0.3211,\, 0.7253,\, -1.6810)$ for running~\cite{renaudin2012step}---clamping to validated training bounds before invoking deterministic profile height/gender defaults (Listing~\ref{lst:stride_length})~\cite{taborri2016gait}.
 \end{enumerate}
+
+\begin{lstlisting}[caption={Causal gait-bout confirmation and stationary GNSS lock in \texttt{step\_motion\_gate.dart} (SDD-04).},label={lst:step_motion_gate}]
+StepMotionGateResult evaluate({
+  required int rawDelta, required DateTime now,
+  required bool isOutdoorGpsStationaryLocked,
+}) {
+  if (rawDelta <= 0) {
+    _expireIfStale(now);
+    return StepMotionGateResult(acceptedDelta: 0, isActivelyStepping: _isBoutActive,
+        blockedByStationaryGps: isOutdoorGpsStationaryLocked);
+  }
+  if (isOutdoorGpsStationaryLocked) {
+    final boutAge = now.difference(_boutStartTime ?? now);
+    if (_isBoutActive || boutAge > kGpsDisplacementGrace) {
+      reset(); // Purge buffered impulses if GNSS proves stationary past 3.5s
+      return const StepMotionGateResult(
+          acceptedDelta: 0, isActivelyStepping: false, blockedByStationaryGps: true);
+    }
+    _pendingBoutSteps = (_pendingBoutSteps + rawDelta).clamp(0, 12);
+    return const StepMotionGateResult(
+        acceptedDelta: 0, isActivelyStepping: false, blockedByStationaryGps: true);
+  }
+  if (_isBoutActive) {
+    _lastAcceptedStepTime = now;
+    return StepMotionGateResult(acceptedDelta: rawDelta, isActivelyStepping: true);
+  }
+  _pendingBoutSteps += rawDelta;
+  if (_pendingBoutSteps >= kMinBoutSteps) { // Confirm rhythmic bout (k = 5)
+    final flushed = _pendingBoutSteps;
+    _pendingBoutSteps = 0; _isBoutActive = true; _lastAcceptedStepTime = now;
+    return StepMotionGateResult(acceptedDelta: flushed, isActivelyStepping: true);
+  }
+  return const StepMotionGateResult(acceptedDelta: 0, isActivelyStepping: false);
+}
+\end{lstlisting}
+
+\begin{lstlisting}[caption={6-second sliding-window cadence estimator with 4\,s inactivity timeout and 270\,spm guard in \texttt{cadence\_calculator\_service.dart} (SDD-05).},label={lst:cadence_window}]
+int computeInstantCadence({
+  required int activeSteps, required DateTime timestamp,
+  double? nativeCadenceStepsPerSec,
+}) {
+  if (nativeCadenceStepsPerSec != null && nativeCadenceStepsPerSec >= 0) {
+    final nativeSpm = nativeCadenceStepsPerSec * 60.0;
+    if (nativeSpm <= kMaxCadenceSpm) {
+      _lastStepTime = timestamp; _lastActiveSteps = activeSteps;
+      return nativeSpm.round();
+    }
+  }
+  _windowQueue.addLast(_StepTimestampEntry(timestamp: timestamp, cumulativeSteps: activeSteps));
+  final cutoff = timestamp.subtract(windowDuration); // default 6s
+  while (_windowQueue.length > 2 && _windowQueue.first.timestamp.isBefore(cutoff)) {
+    _windowQueue.removeFirst();
+  }
+  if (activeSteps > _lastActiveSteps) {
+    _lastStepTime = timestamp; _lastActiveSteps = activeSteps;
+  } else if (_lastStepTime != null && timestamp.difference(_lastStepTime!) > inactivityTimeout) {
+    return 0; // 4s silence timeout
+  }
+  if (_windowQueue.length < 2) return 0;
+  final durationSec = _windowQueue.last.timestamp
+      .difference(_windowQueue.first.timestamp).inMilliseconds / 1000.0;
+  final stepDelta = _windowQueue.last.cumulativeSteps - _windowQueue.first.cumulativeSteps;
+  if (durationSec < kMinWindowDurationSec || stepDelta <= 0) return 0;
+  final rawSpm = (stepDelta * 60.0) / durationSec;
+  return rawSpm > kMaxCadenceSpm ? 0 : rawSpm.round();
+}
+\end{lstlisting}
 
 \begin{lstlisting}[caption={Adaptive stride-length dispatch with height-based fallback in \texttt{record\_providers.dart}.},label={lst:stride_length}]
 double computeStrideLength({
@@ -498,17 +701,81 @@ double computeStrideLength({
 \end{lstlisting}
 
 \section{Calorie Estimation (2024 Adult Compendium)}
-Upgrading the pre-thesis distance-multiplier heuristic ($W \times D_{\text{km}} \times k \times g$)~\cite{aetron2026prethesis}, both \path{UserProfile.calculateCalories} (Dart) and \path{compendium_met.ts} (Supabase Deno edge worker) implement Eq.~\ref{eq:compendium_2024} using exact 5-digit speed-banded lookup tables from the \textbf{2024 Adult Compendium of Physical Activities}~\cite{herrmann2024compendium}: walking (\texttt{17151}--\texttt{17255}, general fallback \texttt{17255} at $4.0$\,MET), running (\texttt{12028}--\texttt{12145}, self-selected \texttt{12145} at $10.5$\,MET), and cycling (\texttt{01010}--\texttt{01060}, general \texttt{01014} at $7.0$\,MET) via $v_{\text{mph}} = v_{\text{km/h}}/1.609344$. Speed values falling in unmapped gaps never interpolate heuristic METs, and ambulatory sessions with zero verified displacement return strictly $0$\,kcal. Non-distance indoor activities (gym, yoga) retain legacy duration MET estimation.
+To avoid arbitrary distance-multiplier approximations, both \path{UserProfile.calculateCalories} (Dart) and \path{compendium_met.ts} (Supabase Deno edge worker, Listing~\ref{lst:compendium_met}) implement Eq.~\ref{eq:compendium_2024} using exact 5-digit speed-banded lookup tables from the \textbf{2024 Adult Compendium of Physical Activities}~\cite{herrmann2024compendium}: walking (\texttt{17151}--\texttt{17255}, general fallback \texttt{17255} at $4.0$\,MET), running (\texttt{12028}--\texttt{12145}, self-selected \texttt{12145} at $10.5$\,MET), and cycling (\texttt{01010}--\texttt{01060}, general \texttt{01014} at $7.0$\,MET) via $v_{\text{mph}} = v_{\text{km/h}}/1.609344$. Speed values map monotonically to the nearest published speed band with zero float-equality traps, and ambulatory sessions with zero verified displacement return strictly $0$\,kcal. Non-distance indoor activities (gym, yoga) use duration-based Compendium MET values.
+
+\begin{lstlisting}[language=TypeScript,caption={2024 Adult Compendium contiguous monotonic MET lookup shared with Dart in \texttt{compendium\_met.ts}.},label={lst:compendium_met}]
+export function compendiumDistanceMet(activityType: string, speedKmh: number) {
+  const mph = Number.isFinite(speedKmh) && speedKmh > 0 ? speedKmh / 1.609344 : 0;
+  switch (activityType.toLowerCase()) {
+    case "walking":
+      if (mph <= 0) return { code: "17255", met: 4.0 };
+      if (mph < 2.0) return { code: "17151", met: 2.3 };
+      if (mph < 2.45) return { code: "17152", met: 2.8 };
+      if (mph < 3.45) return { code: "17190", met: 3.8 };
+      if (mph < 4.45) return { code: "17220", met: 5.5 };
+      if (mph < 4.95) return { code: "17230", met: 7.0 };
+      return { code: "17231", met: 8.5 };
+    case "running":
+      if (mph <= 0) return { code: "12145", met: 10.5 };
+      if (mph < 4.25) return { code: "12028", met: 6.5 };
+      if (mph < 5.35) return { code: "12030", met: 8.5 };
+      if (mph < 6.85) return { code: "12060", met: 10.5 };
+      if (mph < 8.3) return { code: "12090", met: 12.0 };
+      if (mph < 10.5) return { code: "12120", met: 14.8 };
+      return { code: "12135", met: 23.0 };
+    case "cycling":
+      if (mph <= 0) return { code: "01014", met: 7.0 };
+      if (mph < 10.0) return { code: "01010", met: 4.0 };
+      if (mph < 14.0) return { code: "01030", met: 8.0 };
+      if (mph <= 20.0) return { code: "01050", met: 12.0 };
+      return { code: "01060", met: 16.8 };
+    default:
+      return null;
+  }
+}
+\end{lstlisting}
 
 \section{Synchronisation Strategy}
 On session completion, \texttt{WorkoutRepositoryImpl} persists pending raw telemetry and writes the finalized \texttt{LocalWorkout} to Isar (\texttt{isSynced = false}) prior to network transmission. Failed uploads queue in SQLite \texttt{pending\_workout\_sync\_operations}; remote history pulls paginate by stable ID, check active account ownership, protect unsynced local edits, and acknowledge sync via full-snapshot value comparison (\texttt{sameSnapshot}) including UTC instants and serialized splits/routes.
 
 \section{Backend Processing Pipeline}
-Beyond proof-of-concept endpoints established at the pre-thesis stage (\texttt{workouts-start}, \texttt{gps-track}, \texttt{workouts-end}), Supabase Deno edge workers enforce canonical server metrics:
+Alongside session lifecycle endpoints (\texttt{workouts-start}, \texttt{gps-track}, \texttt{workouts-end}), Supabase Deno edge workers enforce canonical server metrics:
 \begin{itemize}
     \item \texttt{deterministic-finalize-worker}: Recomputes canonical distance, moving speed, 2024 Compendium calories (\texttt{METRICS\_VERSION = 2}), and per-segment \texttt{workout\_segment\_audits} from uploaded \texttt{raw\_gps\_points} and \texttt{raw\_step\_intervals}, retaining unverified client-mixed claims in a separate audit archive.
-    \item \texttt{route-correction-worker}: Implements the chunked HMM map-matching contract~\cite{newson2009hidden} while returning \texttt{routeMatchingAvailable() = false} honestly whenever no live OSRM road-graph provider is attached, preventing fake geometry promotion.
+    \item \texttt{route-correction-worker}: Contains Newson--Krumm probability functions and a standalone Viterbi implementation~\cite{newson2009hidden} (Listing~\ref{lst:hmm_map_matcher}). An offline harness evaluated the full Seattle graph; the production worker returns \texttt{routeMatchingAvailable() = false} and uses the filtered route.
 \end{itemize}
+
+\begin{lstlisting}[language=TypeScript,caption={Newson \& Krumm (2009) log-domain HMM emission, transition, MAD estimators, and Viterbi step in \texttt{hmm\_map\_matcher.ts} (SDD-07).},label={lst:hmm_map_matcher}]
+export function logEmissionProb(distM: number, sigmaZ: number): number {
+  const z = distM / sigmaZ;
+  return -Math.log(Math.sqrt(2.0 * Math.PI) * sigmaZ) - 0.5 * z * z;
+}
+
+export function logTransitionProb(gcM: number, routeM: number, beta: number): number {
+  if (!Number.isFinite(routeM)) return -Infinity;
+  return -Math.log(beta) - Math.abs(gcM - routeM) / beta;
+}
+
+export function estimateSigmaZ(gcErrorsM: number[]): number {
+  return 1.4826 * median(gcErrorsM); // Section 4 MAD estimator
+}
+
+export function estimateBeta(routeDiffsM: number[]): number {
+  return median(routeDiffsM) / Math.LN2;
+}
+
+// Log-space Viterbi recurrence over road-graph candidate projections
+for (let j = 0; j < curCands.length; j++) {
+  const emit = logEmissionProb(curCands[j].greatCircleDistM, cfg.sigmaZ);
+  let bestVal = -Infinity, bestIdx = -1;
+  for (let i = 0; i < prevCands.length; i++) {
+    const routeM = routeDistanceMeters(graph, prevCands[i], curCands[j]);
+    const score = dp[t - 1][i] + logTransitionProb(gcStep, routeM, cfg.beta) + emit;
+    if (score > bestVal) { bestVal = score; bestIdx = i; }
+  }
+  curDp.push(bestVal); curBack.push(bestIdx);
+}
+\end{lstlisting}
 
 \section{Cross-Screen Data Consistency}
 All five shell tabs (\texttt{MainShell}: Home, Activity/Record, History/Calendar, Analytics/Stats, Profile) along with Summary and Details screens consume workout streams and entities exclusively through \texttt{WorkoutRepository}. Lap splits, filtered routes, moving duration, steps, and calories are saved once at finalization and rendered identically without view-local recalculation.
@@ -548,27 +815,136 @@ The redesigned Kinetic UI organizes user journeys across a clean 5-tab bar (Figu
 
 \section{Algorithm Provenance: Production Runtime vs.\ Offline Comparators}
 \label{sec:algo_provenance}
-To maintain strict scientific traceability and avoid conflating shipped mobile runtime code with offline research benchmarks, Table~\ref{tab:algo_provenance} explicitly distinguishes \textbf{Live Production} modules from \textbf{Offline Comparator / Future Work} modules. In live mobile execution, Aetron runs: (i)~the 4-state nonlinear kinematic EKF ($[x, y, v, \theta]$) with NIS gating; (ii)~\texttt{IodCompositeClassifier.liveMobile()} (DeepIOD Model~C-Mobile on Android and light-free MagIO + IMU + CoreLocation + barometer + causal HMM on iOS); (iii)~causal adaptations of Oxford WPD, Xu Running, MV-GLRT ZUPT, and Renaudin LOSO stride; and (iv)~contiguous monotonic 2024 Compendium MET tables. Separately, \texttt{CapAlstmModel} (with Python-computed Exact Shapley Eq.~6~\cite{bakirtzis2022ciod} and gitignored JSON checkpoints), the linear constant-velocity ($[e, n, v_e, v_n]$) IGG-III/IAE filter~\cite{yang2001igg3,mohamed1999iae}, the 2-mode IMM and causal Zheng stop detectors~\cite{blom1988imm,zheng2009mining}, the sequential centroid-radius dwell clusterer (\texttt{GpsDbscanService}), and the Deno Viterbi HMM map matcher~\cite{newson2009hidden} exist as standalone offline benchmark and future-work modules rather than live runtime defaults.
+To maintain strict scientific traceability and avoid conflating shipped mobile runtime code with offline research benchmarks, Table~\ref{tab:algo_provenance} explicitly distinguishes \textbf{Live Production} modules from \textbf{Offline Comparator / Future Work} modules. In live mobile execution, Aetron runs: (i)~the 4-state nonlinear kinematic AEKF ($[x, y, v, \theta]$ via \texttt{ExtendedKalmanFilter} + \texttt{AdaptiveGnssCorrectionEngine}) with Phase~1 preprocessing and Phase~2 NIS gating; (ii)~\texttt{IodCompositeClassifier.liveMobile()} (DeepIOD Model~C-Mobile on Android and light-free MagIO + IMU + CoreLocation + barometer + causal HMM on iOS); (iii)~causal adaptations of Oxford WPD, Xu Running, magnitude-variance step gating, and Renaudin LOSO stride; and (iv)~contiguous monotonic 2024 Compendium MET tables. Separately, \texttt{CapAlstmModel} (with Python-computed Exact Shapley Eq.~6~\cite{bakirtzis2022ciod} and gitignored JSON checkpoints), the linear constant-velocity ($[e, n, v_e, v_n]$) IGG-III/IAE filter~\cite{yang2001igg3,mohamed1999iae}, the 2-mode IMM and causal Zheng stop detectors~\cite{blom1988imm,zheng2009mining}, the sequential centroid-radius dwell clusterer (\texttt{GpsDbscanService}), and the Deno Viterbi HMM map matcher~\cite{newson2009hidden} exist as standalone offline benchmark and future-work modules rather than live runtime defaults.
 
 \begin{table}[htbp]
 \centering
 \caption{Algorithm provenance matrix separating shipped live runtime modules from offline research comparators.}
 \label{tab:algo_provenance}
 \resizebox{\textwidth}{!}{
-\begin{tabular}{@{}L{3.0cm}L{3.1cm}L{2.8cm}L{6.5cm}@{}}
+\begin{tabular}{@{}L{2.8cm}L{4.5cm}L{2.9cm}L{6.0cm}@{}}
 \toprule
 \textbf{Subsystem} & \textbf{Code Module} & \textbf{Runtime / Provenance} & \textbf{Published Basis \& Explicit Disclosure} \\ \midrule
-Live IOD (Android/iOS) & \path{iod_composite_classifier.dart} (\texttt{liveMobile}) & \textbf{Live} · Adapted & DeepIOD 4-ch C-Mobile (Android) \& light-free MagIO + IMU + CoreLocation + barometer + causal HMM (iOS); \texttt{isObservationalOnly: true}. \\
-CAP-ALSTM + SHAP & \path{cap_alstm_model.dart}, \path{train_cap_alstm_iod.py} & \textbf{Offline} · Reproduced & Offline CAP-ALSTM + Python Exact Shapley~\cite{bakirtzis2022ciod} on CIOD with Dart parity $\le 10^{-5}$; weights gitignored, not wired as live default. \\
-GNSS Live EKF (P01--P02) & \path{extended_kalman_filter.dart}, \path{adaptive_gnss_correction_engine.dart} & \textbf{Live} · Adapted + Eng. & Shipped 4-state nonlinear EKF $[x, y, v, \theta]$ + NIS gate; turn-rate scaling ($1+0.8r^2$) and $\sqrt{d^2/\gamma}$ inflation are Aetron heuristics. \\
-GNSS IGG-III / IAE & \path{innovation_adaptive_filter.dart}, \path{unified_bayesian_estimator.dart} & \textbf{Offline} · Adapted & Separate linear CV $[e, n, v_e, v_n]$ comparator for IGG-III~\cite{yang2001igg3} and IAE~\cite{mohamed1999iae}; not wired into live app. \\
-Gap Display (P03) & \path{trajectory_reconstruction/} & \textbf{Live (Display)} · Reproduced & Fritsch--Carlson monotone PCHIP for display/archive only; never overrides distance. \\
-Stop / Dwell Comparators & \path{gps_dbscan_service.dart}, \path{stop_detection/} & \textbf{Offline} · Eng. / Adapted & \texttt{GpsDbscanService} is sequential centroid-radius dwell grouping (not Ester 1996 DBSCAN); IMM~\cite{blom1988imm} \& Zheng~\cite{zheng2009mining} are offline STAGA comparators. \\
-Step Detection (Walk/Run) & \path{oxford_step_detector.dart}, \path{xu_running_step_detector.dart} & \textbf{Live} · Adapted & Causal streaming adaptations of Oxford WPD~\cite{salvi2018oxford} and Xu Running~\cite{xu2022step}. \\
-Step Motion Gate & \path{step_motion_gate.dart} & \textbf{Live} · Adapted + Eng. & Skog~\cite{skog2010zupt} foot-IMU MV-GLRT adapted to handheld smartphone ($\gamma=0.36$ from~\cite{brajdic2013walk}) + Aetron bout gate ($k=5$). \\
-Cadence \& Stride & \path{cadence_calculator_service.dart}, \path{research_*_step_length.dart} & \textbf{Live} · Eng. / Adapted & $6$\,s sliding cadence window (A/B verified) + Renaudin Eq.~8 structure with LOSO coefficients on SLEDataset2 \& RBDS. \\
-Calorie Accounting & \path{user_profile.dart}, \path{compendium_met.ts} & \textbf{Live} · Contiguous Lookup & 2024 Adult Compendium MET tables mapped monotonically to nearest speed band (zero float-equality gaps, client--server parity). \\
-Route Map Matching & \path{route-correction-worker/} & \textbf{Live:} Stub · \textbf{Offline:} HMM & Production stub returns \texttt{false}; standalone Newson--Krumm HMM~\cite{newson2009hidden} unit-tested in Deno without OSM graph. \\ \bottomrule
+Live IOD (Android/iOS) & \path{iod_composite_classifier.dart} (\texttt{liveMobile}) & \textbf{Live} $\cdot$ Adapted & DeepIOD 4-ch C-Mobile (Android) \& light-free MagIO + IMU + CoreLocation + barometer + causal HMM (iOS); \texttt{isObservationalOnly: true}. \\
+CAP-ALSTM + SHAP & \path{cap_alstm_model.dart}, \path{train_cap_alstm_iod.py} & \textbf{Offline} $\cdot$ Adapted & Aetron CAP-ALSTM + Python Exact Shapley~\cite{bakirtzis2022ciod} with local Dart/PyTorch parity $\le 10^{-5}$. The authors' six-subset training protocol was not rerun. \\
+GNSS Live AEKF (P01--P02) & \path{extended_kalman_filter.dart}, \path{adaptive_gnss_correction_engine.dart} & \textbf{Live} $\cdot$ Adapted + Eng. & Shipped 4-state nonlinear AEKF (\texttt{aekf\_4state}) $[x, y, v, \theta]$ + NIS gate; turn-rate scaling ($1+0.8r^2$) and $\sqrt{d^2/\gamma}$ inflation are Aetron heuristics. \\
+GNSS IGG-III / IAE & \path{innovation_adaptive_filter.dart}, \path{unified_bayesian_estimator.dart} & \textbf{Offline} $\cdot$ Adapted & Separate linear CV $[e, n, v_e, v_n]$ comparator for IGG-III~\cite{yang2001igg3} and IAE~\cite{mohamed1999iae}; not wired into live app. \\
+Gap Display (P03) & \path{trajectory_reconstruction/} & \textbf{Default (Display)} & Fritsch--Carlson S2 with a shared derivative at each knot. Display geometry is excluded from distance. \\
+Stop / Dwell Comparators & \path{gps_dbscan_service.dart}, \path{stop_detection/} & \textbf{Offline} $\cdot$ Eng. / Adapted & \texttt{GpsDbscanService} is sequential centroid-radius dwell grouping (not Ester 1996 DBSCAN); IMM~\cite{blom1988imm} \& Zheng~\cite{zheng2009mining} are offline STAGA comparators. \\
+Step Detection (Walk/Run) & \path{oxford_step_detector.dart}, \path{xu_running_step_detector.dart} & \textbf{Live} $\cdot$ Adapted & Causal streaming adaptations of Oxford WPD~\cite{salvi2018oxford} and Xu Running~\cite{xu2022step}. \\
+Step Motion Gate & \path{step_motion_gate.dart} & \textbf{Live} $\cdot$ Adapted + Eng. & Scalar acceleration-magnitude variance gates and Aetron bout confirmation ($k=5$). Skog's original uses three-axis variance~\cite{skog2010zupt}. \\
+Cadence \& Stride & \path{cadence_calculator_service.dart}, \path{research_*_step_length.dart} & \textbf{Live} $\cdot$ Eng. / Adapted & $6$\,s sliding cadence window (A/B verified) + Renaudin Eq.~8 structure with LOSO coefficients on SLEDataset2 \& RBDS. \\
+Calorie Accounting & \path{user_profile.dart}, \path{compendium_met.ts} & \textbf{Live} $\cdot$ Contiguous Lookup & 2024 Adult Compendium MET tables mapped monotonically to nearest speed band (zero float-equality gaps, client--server parity). \\
+Route Map Matching & \path{route-correction-worker/} & \textbf{Live:} Stub $\cdot$ \textbf{Offline:} HMM & Production stub returns \texttt{false}; offline Seattle replay measured $1.14\%$ route mismatch at $1$\,s. The published $0\%$ was not reproduced~\cite{newson2009hidden}. \\ \bottomrule
 \end{tabular}%
 }
 \end{table}
+
+To document the exact implementations evaluated in the offline comparator benchmarks (Chapter~\ref{ch:evaluation}), Listings~\ref{lst:igg3_weight}--\ref{lst:unified_pdr_gap} present the pure-Dart code for Yang's IGG-III robust weight (SDD-02), the causal online Zheng stay-point detector (SDD-01), and the Unified Bayesian GNSS+PDR gap-bridging estimator (SDD-08).
+
+\begin{lstlisting}[caption={Yang (2001) three-segment IGG-III robust equivalent weight and 2D normalized residual in \texttt{robust\_igg3\_weight.dart} (SDD-02).},label={lst:igg3_weight}]
+class RobustIgg3Weight {
+  static const double defaultK0 = 1.5;
+  static const double defaultK1 = 3.0;
+
+  static double weight(double vTilde, {double k0 = defaultK0, double k1 = defaultK1}) {
+    if (!vTilde.isFinite) return 0.0;
+    final v = vTilde.abs();
+    if (v <= k0) return 1.0;
+    if (v >= k1) return 0.0; // Gross outlier rejected
+    final ratio = (k1 - v) / (k1 - k0);
+    return (k0 / v) * ratio * ratio;
+  }
+
+  static double normalizedResidual2d({
+    required double ve, required double vn,
+    required double s00, required double s01, required double s11,
+  }) {
+    final det = s00 * s11 - s01 * s01;
+    if (!det.isFinite || det <= 1e-12) return double.infinity;
+    final mahalSq = ve * ((s11 / det) * ve - (s01 / det) * vn)
+                  + vn * (-(s01 / det) * ve + (s00 / det) * vn);
+    return (!mahalSq.isFinite || mahalSq < 0) ? 0.0 : math.sqrt(mahalSq / 2.0);
+  }
+}
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Causal online stay-point detector adapted from Zheng et al.\ (2009) in \texttt{zheng\_stay\_point\_detector.dart} (SDD-01).},label={lst:zheng_stop}]
+StopDetectionUpdate update({
+  required LatLng point, required DateTime timestamp,
+  required double accuracyMeters, double? speedMs,
+}) {
+  if (_anchorPoint == null || _anchorTime == null) {
+    _anchorPoint = point; _anchorTime = timestamp; _wasStopped = false;
+    return const StopDetectionUpdate(isStopped: false, stopProbability: 0.0,
+        transitionedToStop: false, transitionedToMove: false);
+  }
+  final dMeters = _dist.as(LengthUnit.Meter, _anchorPoint!, point);
+  if (dMeters >= thetaDMeters) {
+    final moved = _wasStopped;
+    _anchorPoint = point; _anchorTime = timestamp; _wasStopped = false;
+    return StopDetectionUpdate(isStopped: false, stopProbability: 0.0,
+        transitionedToStop: false, transitionedToMove: moved);
+  }
+  final dwell = timestamp.difference(_anchorTime!);
+  final stoppedNow = dwell >= thetaT;
+  final toStop = stoppedNow && !_wasStopped;
+  _wasStopped = stoppedNow;
+  return StopDetectionUpdate(
+    isStopped: stoppedNow,
+    stopProbability: (dwell.inMilliseconds / thetaT.inMilliseconds).clamp(0.0, 1.0),
+    transitionedToStop: toStop, transitionedToMove: false,
+    stopOnsetTime: stoppedNow ? _anchorTime : null,
+  );
+}
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Unified Bayesian \texttt{StateEstimator} integrating IGG-III/IAE GNSS updates with PDR dead-reckoning gap bridging in \texttt{unified\_bayesian\_estimator.dart} (SDD-08).},label={lst:unified_pdr_gap}]
+@override
+void updateGnss(GnssObs obs) {
+  double effectiveAcc = obs.accuracyMeters;
+  if (enableIodGating && _lastIod != null && _lastIod!.isIndoor) {
+    effectiveAcc *= indoorAccuracyInflation;
+  }
+  final out = _gnssFilter.update(
+      point: obs.point, timestamp: obs.timestamp, accuracyMeters: effectiveAcc);
+  if (enableImm) {
+    _imm.update(point: out.position, timestamp: obs.timestamp,
+        accuracyMeters: effectiveAcc, speedMs: obs.speedMs);
+  }
+  if (out.speedMs > 0.4) {
+    _lastHeadingRad = math.atan2(out.velocityEastMs, out.velocityNorthMs);
+  }
+  _lastEstimate = StateEstimate(
+    position: out.position, velocityEastMs: out.velocityEastMs,
+    velocityNorthMs: out.velocityNorthMs, speedMs: out.speedMs,
+    nis: out.nis, igg3Weight: out.igg3Weight, gnssRejected: out.rejected,
+    timestamp: obs.timestamp,
+  );
+}
+
+@override
+void updatePdr(PdrObs obs) {
+  if (!enablePdrFusion || _lastEstimate == null) return;
+  final prev = _lastEstimate!;
+  final refTime = (_lastPdrTime != null && _lastPdrTime!.isAfter(prev.timestamp))
+      ? _lastPdrTime! : prev.timestamp;
+  final dt = obs.timestamp.difference(refTime).inMilliseconds / 1000.0;
+  _lastPdrTime = obs.timestamp;
+  if (dt <= 0.0 || dt > 5.0) return;
+
+  final heading = obs.headingRad ?? _lastHeadingRad;
+  final ve = obs.speedMs * math.sin(heading);
+  final vn = obs.speedMs * math.cos(heading);
+  final cosLat = math.cos(prev.position.latitude * math.pi / 180.0).clamp(1e-6, 1.0);
+  _lastEstimate = StateEstimate(
+    position: LatLng(
+      prev.position.latitude + (vn * dt) / _metersPerDegLat,
+      prev.position.longitude + (ve * dt) / (_metersPerDegLat * cosLat),
+    ),
+    velocityEastMs: ve, velocityNorthMs: vn, speedMs: obs.speedMs,
+    nis: prev.nis, igg3Weight: prev.igg3Weight, gnssRejected: false,
+    timestamp: obs.timestamp,
+  );
+}
+\end{lstlisting}

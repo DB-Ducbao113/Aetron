@@ -54,12 +54,11 @@ const bool kEnableTrajectoryReconstruction = bool.fromEnvironment(
   defaultValue: true,
 );
 
-/// Selects the research-based pairwise Hermite adaptation by default.
-/// Linear chord remains the comparator and had slightly lower masked-gap
-/// RMSE on TU Wien. This selection is not a claim of superiority.
+/// Selects the display-gap interpolator: Fritsch–Carlson S2 by default,
+/// kinematic Hermite via 'monotonePchip', or 'linearChord'.
 const String kTrajectoryReconstructionMethod = String.fromEnvironment(
   'FLOWFIT_TRAJECTORY_RECONSTRUCTION_METHOD',
-  defaultValue: 'monotonePchip',
+  defaultValue: 'fritschCarlsonS2',
 );
 
 /// Enables shadow comparison logging for Phase 3 Trajectory Reconstruction diagnostics.

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/scientific_result_metadata.dart';
 import 'package:fitness_exercise_application/shared/formatters/workout_formatters.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_card.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_colors.dart';
@@ -113,8 +114,9 @@ class KineticDetailsTelemetryListCard extends StatelessWidget {
         ? rawSpeedKmh
         : WorkoutFormatters.kmToMi(rawSpeedKmh);
 
-    // Calories: fallback to estimated 62 kcal/km if <= 0
-    final effectiveCalories = workout.caloriesKcal > 0
+    final usesRecordedGpsDistance = ScientificResultMetadata
+        .usesRecordedGpsDistance(workout.routeMatchMetricsJson);
+    final effectiveCalories = usesRecordedGpsDistance || workout.caloriesKcal > 0
         ? workout.caloriesKcal.round()
         : (displayDistanceKm * 62).round();
 

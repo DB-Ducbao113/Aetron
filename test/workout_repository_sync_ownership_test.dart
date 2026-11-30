@@ -327,6 +327,89 @@ void main() {
         await temp.delete(recursive: true);
       });
 
+      test('confirmed display routes use a compact local cache', () async {
+        const original =
+            '[[{"lat":10.78123456,"lng":106.70123456},'
+            '{"lat":10.78124456,"lng":106.70124456}],'
+            '[{"lat":10.78234567,"lng":106.70234567}]]';
+        const reconstructed =
+            '[[{"lat":10.78123456,"lng":106.70123456,"interpolated":true}]]';
+        final remote = _session('confirmed-display-route').copyWith(
+          filteredRouteJson: original,
+          matchedRouteJson: reconstructed,
+          routeMatchMetricsJson: jsonEncode({
+            'scientific_server_processing_status': 'client_finalized',
+            'client_scientific_reconciliation': {'selected': true},
+          }),
+        );
+        final pending = remote.copyWith(id: 'pending-display-route');
+        await LocalDB.saveSession(LocalWorkout.fromEntity(pending));
+        await LocalDB.syncRemoteSessions([remote, pending], forUserId: _a);
+
+        final stored = (await LocalDB.getSessionById(remote.id))!;
+        final read = stored.toEntity();
+        expect(stored.filteredRouteJson.length, lessThan(original.length / 2));
+        expect(jsonDecode(read.filteredRouteJson), [
+          [
+            {'lat': 10.781235, 'lng': 106.701235},
+            {'lat': 10.781245, 'lng': 106.701245},
+          ],
+          [
+            {'lat': 10.782346, 'lng': 106.702346},
+          ],
+        ]);
+        expect(read.distanceKm, remote.distanceKm);
+        expect(read.matchedRouteJson, reconstructed);
+        final pendingRow = (await LocalDB.getSessionById(pending.id))!;
+        addTearDown(() => LocalDB.deleteWorkout(pendingRow.id));
+        expect(pendingRow.filteredRouteJson, original);
+
+        await LocalDB.syncRemoteSessions([remote], forUserId: _a);
+        final refreshed = (await LocalDB.getSessionById(remote.id))!;
+        expect(refreshed.filteredRouteJson, stored.filteredRouteJson);
+      });
+
+      test(
+        'stationary server verdict clears stale confirmed metrics in cache',
+        () async {
+          final local = _session('rejected-stationary-workout').copyWith(
+            distanceKm: 0.09,
+            steps: 120,
+            caloriesKcal: 10,
+            filteredRouteJson:
+                '[[{"lat":10,"lng":106},{"lat":10.0001,"lng":106}]]',
+            gpsAnalysis: const WorkoutGpsAnalysis(validDistanceKm: 0.09),
+          );
+          await LocalDB.saveSession(
+            LocalWorkout.fromEntity(local, isSynced: true),
+          );
+          final row = WorkoutSessionModel.fromEntity(local).toJson()
+            ..['processing_status'] = 'client_finalized'
+            ..['metrics_version'] = 2
+            ..['distance_km'] = 0.0
+            ..['steps'] = 0
+            ..['calories_kcal'] = 0.0
+            ..['filtered_route_json'] = []
+            ..['route_match_metrics_json'] = {
+              'workout_validity_status': 'unverified',
+              'workout_validity_reason': 'stationary_gps',
+            };
+          final remote = WorkoutRemoteDataSource.decodeRemoteSession(row);
+          await LocalDB.syncRemoteSessions([remote], forUserId: _a);
+
+          final cached = (await LocalDB.getSessionById(local.id))!.toEntity();
+          expect(cached.distanceKm, 0);
+          expect(cached.steps, 0);
+          expect(cached.caloriesKcal, 0);
+          expect(cached.filteredRouteJson, '[]');
+          expect(cached.gpsAnalysis.validDistanceKm, 0);
+          expect(
+            cached.gpsAnalysis.validityFlag,
+            WorkoutValidityFlag.unverified,
+          );
+        },
+      );
+
       test(
         'foreign cached workout cannot be read, overwritten or deleted',
         () async {

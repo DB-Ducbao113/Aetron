@@ -3,6 +3,7 @@ import 'package:fitness_exercise_application/shared/kinetic/native_liquid_glass.
 import 'package:fitness_exercise_application/features/workout/data/local/local_db.dart';
 import 'package:fitness_exercise_application/core/services/notification_service.dart';
 import 'package:fitness_exercise_application/core/services/notification_state_store.dart';
+import 'package:fitness_exercise_application/core/services/sensor/forest_oak_license.dart';
 import 'package:fitness_exercise_application/core/storage/secure_local_storage.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -12,6 +13,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  registerForestOakLicenses();
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(

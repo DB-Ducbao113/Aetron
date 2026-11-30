@@ -1,5 +1,8 @@
 // Tests for workout metric consistency.
 
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:fitness_exercise_application/features/profile/domain/entities/user_profile.dart';
 import 'package:fitness_exercise_application/features/workout/domain/constants/workout_processing_contract.dart';
 import 'package:fitness_exercise_application/shared/formatters/workout_formatters.dart';
@@ -22,26 +25,24 @@ void main() {
   }
 
   group('2024 Adult Compendium calorie model', () {
-    // Exact codes/MET values from the PACOMPENDIUM 2024 PDF (pages 1, 14, 21).
-    // No source-defined speed interval is widened or interpolated.
-    final table = <({String activity, double mph, String code, double met})>[
-      (activity: 'Walking', mph: 2.2, code: '17152', met: 2.8),
-      (activity: 'Walking', mph: 3.0, code: '17190', met: 3.8),
-      (activity: 'Walking', mph: 3.7, code: '17200', met: 4.8),
-      (activity: 'Walking', mph: 4.2, code: '17220', met: 5.5),
-      (activity: 'Running', mph: 4.1, code: '12028', met: 6.5),
-      (activity: 'Running', mph: 4.5, code: '12029', met: 7.8),
-      (activity: 'Running', mph: 5.1, code: '12030', met: 8.5),
-      (activity: 'Running', mph: 5.6, code: '12045', met: 9.0),
-      (activity: 'Running', mph: 6.2, code: '12050', met: 9.3),
-      (activity: 'Running', mph: 7.5, code: '12080', met: 11.8),
-      (activity: 'Running', mph: 9.5, code: '12115', met: 14.8),
-      (activity: 'Cycling', mph: 9.0, code: '01010', met: 4.0),
-      (activity: 'Cycling', mph: 11.0, code: '01020', met: 6.8),
-      (activity: 'Cycling', mph: 13.0, code: '01030', met: 8.0),
-      (activity: 'Cycling', mph: 15.0, code: '01040', met: 10.0),
-      (activity: 'Cycling', mph: 17.0, code: '01050', met: 12.0),
-      (activity: 'Cycling', mph: 21.0, code: '01060', met: 16.8),
+    // Published values from the official 2024 Walking, Running and
+    // Bicycling tables. Each app-supported row has one representative speed.
+    final published =
+        jsonDecode(
+              File(
+                'test/helpers/benchmark/compendium_2024_rows.json',
+              ).readAsStringSync(),
+            )
+            as Map<String, dynamic>;
+    final table = [
+      for (final activity in published.entries)
+        for (final row in activity.value as List<dynamic>)
+          (
+            activity: activity.key,
+            mph: (row[0] as num).toDouble(),
+            code: row[1] as String,
+            met: (row[2] as num).toDouble(),
+          ),
     ];
 
     for (final row in table) {
@@ -88,48 +89,52 @@ void main() {
       );
     });
 
-    test('intermediate speeds map monotonically to nearest published bands', () {
-      expect(
-        UserProfile.compendiumDistanceMet(
-          activityType: 'Running',
-          speedKmh: 4.9 * 1.609344,
-        ),
-        (code: '12030', met: 8.5),
-      );
-      expect(
-        UserProfile.compendiumDistanceMet(
-          activityType: 'Walking',
-          speedKmh: 2.6 * 1.609344,
-        ),
-        (code: '17170', met: 3.0),
-      );
-      expect(
-        UserProfile.compendiumDistanceMet(
-          activityType: 'Cycling',
-          speedKmh: 19.5 * 1.609344,
-        ),
-        (code: '01050', met: 12.0),
-      );
+    test(
+      'intermediate speeds map monotonically to nearest published bands',
+      () {
+        expect(
+          UserProfile.compendiumDistanceMet(
+            activityType: 'Running',
+            speedKmh: 4.9 * 1.609344,
+          ),
+          (code: '12030', met: 8.5),
+        );
+        expect(
+          UserProfile.compendiumDistanceMet(
+            activityType: 'Walking',
+            speedKmh: 2.6 * 1.609344,
+          ),
+          (code: '17170', met: 3.0),
+        );
+        expect(
+          UserProfile.compendiumDistanceMet(
+            activityType: 'Cycling',
+            speedKmh: 19.5 * 1.609344,
+          ),
+          (code: '01050', met: 12.0),
+        );
 
-      // Strict monotonicity sweep across 0.1..25.0 mph in 0.1 mph increments
-      for (final activity in ['Walking', 'Running', 'Cycling']) {
-        var prevMet = 0.0;
-        for (var tenths = 1; tenths <= 250; tenths++) {
-          final mph = tenths / 10.0;
-          final entry = UserProfile.compendiumDistanceMet(
-            activityType: activity,
-            speedKmh: mph * 1.609344,
-          );
-          expect(entry, isNotNull);
-          expect(
-            entry!.met,
-            greaterThanOrEqualTo(prevMet),
-            reason: '$activity MET inverted at $mph mph: ${entry.met} < $prevMet',
-          );
-          prevMet = entry.met;
+        // Strict monotonicity sweep across 0.1..25.0 mph in 0.1 mph increments
+        for (final activity in ['Walking', 'Running', 'Cycling']) {
+          var prevMet = 0.0;
+          for (var tenths = 1; tenths <= 250; tenths++) {
+            final mph = tenths / 10.0;
+            final entry = UserProfile.compendiumDistanceMet(
+              activityType: activity,
+              speedKmh: mph * 1.609344,
+            );
+            expect(entry, isNotNull);
+            expect(
+              entry!.met,
+              greaterThanOrEqualTo(prevMet),
+              reason:
+                  '$activity MET inverted at $mph mph: ${entry.met} < $prevMet',
+            );
+            prevMet = entry.met;
+          }
         }
-      }
-    });
+      },
+    );
 
     test('1 MET = 1 kcal/kg/hour, duration is moving not elapsed', () {
       final profile = makeProfile(weightKg: 70);
@@ -267,30 +272,27 @@ void main() {
       },
     );
 
-    test(
-      'record screen values match Statistics/Calendar after a 30-min run',
-      () {
-        const durationSec = 1800;
-        const distanceMeters = 5100.0;
-        const weightKg = 70.0;
+    test('record screen values match Statistics/Calendar after a 30-min run', () {
+      const durationSec = 1800;
+      const distanceMeters = 5100.0;
+      const weightKg = 70.0;
 
-        final distKm = distanceMeters / 1000.0;
-        final avgSpeedKmh = distKm / (durationSec / 3600.0);
-        // 6.34 mph maps continuously to nearest published running band: 12050, 9.3 MET.
-        final liveCalories = (9.3 * weightKg * durationSec / 3600).round();
+      final distKm = distanceMeters / 1000.0;
+      final avgSpeedKmh = distKm / (durationSec / 3600.0);
+      // 6.34 mph maps continuously to nearest published running band: 12050, 9.3 MET.
+      final liveCalories = (9.3 * weightKg * durationSec / 3600).round();
 
-        final readBack = simulateStopAndPersist(
-          durationSec: durationSec,
-          distanceMeters: distanceMeters,
-          weightKg: weightKg,
-          isRunning: true,
-        );
+      final readBack = simulateStopAndPersist(
+        durationSec: durationSec,
+        distanceMeters: distanceMeters,
+        weightKg: weightKg,
+        isRunning: true,
+      );
 
-        expect(readBack['distanceKm'], closeTo(distKm, 0.0001));
-        expect(readBack['avgSpeedKmh'], closeTo(avgSpeedKmh, 0.0001));
-        expect(readBack['calories'], liveCalories);
-      },
-    );
+      expect(readBack['distanceKm'], closeTo(distKm, 0.0001));
+      expect(readBack['avgSpeedKmh'], closeTo(avgSpeedKmh, 0.0001));
+      expect(readBack['calories'], liveCalories);
+    });
 
     test('no recalculation changes values between stop and read', () {
       const durationSec = 1200;

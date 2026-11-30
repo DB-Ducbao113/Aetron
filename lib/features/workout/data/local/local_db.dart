@@ -618,10 +618,17 @@ class LocalDB {
             .filter()
             .sessionIdEqualTo(remote.id)
             .findFirst();
+        final hasFinalScienceVerdict =
+            ScientificResultMetadata.hasFinalServerVerdict(
+              remote.routeMatchMetricsJson,
+            );
 
         if (existing == null) {
           // If it doesn't exist locally, add it to the cache
           final newWorkout = LocalWorkout.fromEntity(remote, isSynced: true);
+          if (hasFinalScienceVerdict) {
+            newWorkout.cacheConfirmedFilteredRoute(remote.filteredRouteJson);
+          }
           await isar.localWorkouts.put(newWorkout);
         } else {
           // The server can have a stale shell or an earlier revision. Local
@@ -644,14 +651,14 @@ class LocalDB {
             remote.lapSplits.map((split) => split.toJson()).toList(),
           );
           final shouldPreserveLocalAnalysis =
+              ScientificResultMetadata.movementRejectionReason(
+                    remote.routeMatchMetricsJson,
+                  ) ==
+                  null &&
               remote.gpsAnalysis.totalDistanceKm <= 0 &&
               remote.gpsAnalysis.validDistanceKm <= 0 &&
               existing.gpsAnalysisJson.isNotEmpty &&
               existing.gpsAnalysisJson != '{}';
-          final hasFinalScienceVerdict =
-              ScientificResultMetadata.hasFinalServerVerdict(
-                remote.routeMatchMetricsJson,
-              );
           final shouldPreserveFilteredRoute =
               !hasFinalScienceVerdict &&
               (remote.filteredRouteJson.isEmpty ||
@@ -666,9 +673,22 @@ class LocalDB {
               existing.matchedRouteJson != '[]';
           if (!shouldPreserveLocalAnalysis) {
             existing.gpsAnalysisJson = jsonEncode(remote.gpsAnalysis.toJson());
+          } else if (hasFinalScienceVerdict &&
+              ScientificResultMetadata.usesRecordedGpsDistance(
+                remote.routeMatchMetricsJson,
+              )) {
+            final analysis = ScientificResultMetadata.decode(
+              existing.gpsAnalysisJson,
+            );
+            analysis['validityFlag'] = remote.gpsAnalysis.validityFlag.name;
+            existing.gpsAnalysisJson = jsonEncode(analysis);
           }
           if (!shouldPreserveFilteredRoute) {
-            existing.filteredRouteJson = remote.filteredRouteJson;
+            if (hasFinalScienceVerdict) {
+              existing.cacheConfirmedFilteredRoute(remote.filteredRouteJson);
+            } else {
+              existing.filteredRouteJson = remote.filteredRouteJson;
+            }
           }
           if (!shouldPreserveMatchedRoute) {
             existing.matchedRouteJson = remote.matchedRouteJson;

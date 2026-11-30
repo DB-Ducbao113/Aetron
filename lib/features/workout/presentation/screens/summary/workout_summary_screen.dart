@@ -127,9 +127,6 @@ class WorkoutSummaryScreen extends ConsumerWidget {
     final effectiveRoutePoints = routePreview.points;
 
     final distanceKm = distanceMeters / 1000;
-    final effectiveDistanceKm = gpsAnalysis.validDistanceKm > 0
-        ? gpsAnalysis.validDistanceKm
-        : distanceKm;
 
     final hPad = AetronBottomBar.horizontalPagePaddingOf(context);
     final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
@@ -191,7 +188,7 @@ class WorkoutSummaryScreen extends ConsumerWidget {
                       KineticEntrance(
                         index: 1,
                         child: KineticSummaryHeroDistance(
-                          distanceKm: effectiveDistanceKm,
+                          distanceKm: distanceKm,
                           activityType: activityType,
                           useMetricUnits: useMetricUnits,
                           validityFlag: gpsAnalysis.validityFlag,
@@ -238,7 +235,7 @@ class WorkoutSummaryScreen extends ConsumerWidget {
                           currentLang: currentLang,
                           onShare: () => _openShareSheet(
                             context,
-                            effectiveDistanceKm: effectiveDistanceKm,
+                            effectiveDistanceKm: distanceKm,
                             useMetricUnits: useMetricUnits,
                             currentLang: currentLang,
                           ),

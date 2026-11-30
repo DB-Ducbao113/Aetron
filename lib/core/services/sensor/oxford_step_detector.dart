@@ -2,10 +2,9 @@ import 'dart:collection';
 import 'dart:math' as math;
 
 /// Streaming adaptation of Salvi et al., EMBC 2018,
-/// doi:10.1109/EMBC.2018.8513319, paired with a causal Magnitude-Variance
-/// Zero-Velocity GLRT (Skog et al., IEEE TBME 2010, Eq. 13,
-/// doi:10.1109/TBME.2010.2060723; Brajdic & Harle, ACM UbiComp 2013,
-/// doi:10.1145/2493432.2493449) to reject stationary noise and single-tap spikes.
+/// doi:10.1109/EMBC.2018.8513319, with an acceleration-magnitude variance
+/// gate for handheld use. Skog et al.'s foot-mounted detector
+/// (doi:10.1109/TBME.2010.2060723, Eq. 13) uses three-axis vector variance.
 /// Reference: Oxford-step-counter/Java-Step-Counter, MIT,
 /// dfd079a2678c8d29adbba08de840367f4d4fcd41.
 ///
@@ -15,15 +14,14 @@ import 'dart:math' as math;
 class OxfordStepDetector {
   static const _periodUs = 10000;
   static const _mergeUs = 200000;
-  static const _maxGapUs = 250000;
+  static const maxGapUs = 250000;
 
   /// Minimum peak score floor (m/s²) for Salvi et al. (2018) WPD prominence.
   static const _minPeakThreshold = 0.35;
 
-  /// Skog et al. (2010, Eq. 13) Magnitude-Variance GLRT stationary threshold
-  /// T_MV = (1/W) * sum((||a_k|| - mean)^2) >= gamma_MV.
-  /// Brajdic & Harle (ACM UbiComp 2013, Section 4.1) identify walk-detection
-  /// accelerometer SD floor sigma >= 0.60 m/s² -> gamma_MV = 0.36 (m/s²)².
+  /// Scalar variance threshold (m/s²)², corresponding to a 0.60 m/s²
+  /// standard deviation. See Brajdic & Harle (doi:10.1145/2493432.2493449)
+  /// for the smartphone walking-detection setting.
   static const _zuptMvGamma = 0.36;
   static const _zuptWindowSize = 100;
   static final _weights = List<double>.generate(
@@ -67,7 +65,7 @@ class OxfordStepDetector {
     }
     final previous = _previousTime;
     if (previous != null && timestampUs <= previous) return const [];
-    if (previous == null || timestampUs - previous > _maxGapUs) {
+    if (previous == null || timestampUs - previous > maxGapUs) {
       reset();
       _previousTime = _nextTime = timestampUs;
       _previousMagnitude = magnitude;
@@ -141,9 +139,8 @@ class OxfordStepDetector {
     // losing a terminal peak and delaying a step indefinitely at rest.
     // Confirm the strongest candidate after its 200ms refractory interval
     // instead. This is an explicit live adaptation of its PostProcessStage.
-    // Skog et al. (IEEE TBME 2010, Eq. 13) Magnitude-Variance GLRT:
-    // T_MV = E[||a||^2] - (E[||a||])^2 >= gamma_MV rejects stationary stance
-    // while remaining immune to isolated single-tap accelerometer impulses.
+    // The variance of the scalar acceleration magnitudes screens peak
+    // candidates before the workout's bout gate checks them.
     final zwLen = _zuptWindow.length;
     double mvStat = 0.0;
     if (zwLen >= 35) {

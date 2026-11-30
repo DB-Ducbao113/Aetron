@@ -66,6 +66,9 @@ class _LocationService implements LocationTrackingService {
 
 class _StepService implements StepTrackingService {
   @override
+  Future<void>? flushPendingWalkingSteps() => null;
+
+  @override
   void pauseTracking([DateTime? timestamp]) {}
 
   @override

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:fitness_exercise_application/core/services/sensor/mock_step_sensor_adapter.dart';
+import 'package:fitness_exercise_application/core/services/sensor/oxford_reference_step_detector.dart';
 import 'package:fitness_exercise_application/core/services/sensor/research_walking_step_sensor_adapter.dart';
 import 'package:fitness_exercise_application/core/services/sensor/step_sensor_types.dart';
 import 'package:fitness_exercise_application/core/services/step_tracking_service.dart';
@@ -11,6 +12,54 @@ import 'package:sensors_plus/sensors_plus.dart';
 Future<void> flush() => Future<void>.delayed(Duration.zero);
 
 void main() {
+  test(
+    'walking stream can use the original Oxford detector on workout samples',
+    () async {
+      final os = MockStepSensorAdapter();
+      final raw = StreamController<AccelerometerEvent>();
+      final adapter = ResearchWalkingStepSensorAdapter(
+        fallback: os,
+        rawStream: () => raw.stream,
+        useOxfordReference: true,
+      );
+      final samples = <StepSensorSample>[];
+      final sub = adapter.sampleStream.listen(samples.add);
+      addTearDown(() async {
+        await adapter.stopStream();
+        await sub.cancel();
+        await raw.close();
+        adapter.dispose();
+        os.dispose();
+      });
+      final start = adapter.startStream();
+      await flush();
+      final epoch = DateTime.utc(2026);
+      final reference = OxfordReferenceStepDetector();
+      var expected = 0;
+      for (final offset in [0, 15000]) {
+        reference.reset();
+        for (var i = 0; i < 700; i++) {
+          final acceleration = 9.81 + 3 * math.sin(2 * math.pi * 2 * i / 100);
+          raw.add(
+            AccelerometerEvent(
+              0,
+              0,
+              acceleration,
+              epoch.add(Duration(milliseconds: offset + i * 10)),
+            ),
+          );
+          expected += reference.addSample(i * 10000000, 0, 0, acceleration);
+        }
+      }
+      await start;
+      await flush();
+      expect(expected, greaterThan(0));
+      expect(samples.last.rawSteps, expected);
+      expect(samples.last.source, StepSensorSource.oxfordWpd);
+      expect(os.isStreaming, isFalse);
+    },
+  );
+
   test(
     'raw IMU source owns counts, then OS fallback rebases without duplication',
     () async {
@@ -39,7 +88,7 @@ void main() {
       await flush();
       expect(os.isStreaming, isFalse);
       expect(
-        samples.every((s) => s.source == StepSensorSource.oxfordWpd),
+        samples.every((s) => s.source == StepSensorSource.forestOak),
         isTrue,
       );
       final before = samples.last.rawSteps;
@@ -234,7 +283,7 @@ void main() {
       await flush();
       final initial = service.currentActiveSteps;
       expect(initial, greaterThan(10));
-      expect(updates.last.source, StepSensorSource.oxfordWpd);
+      expect(updates.last.source, StepSensorSource.forestOak);
       service.pauseTracking(epoch.add(const Duration(seconds: 10)));
       feed(1000, 2000);
       await flush();
@@ -244,12 +293,71 @@ void main() {
       feed(2000, 3000);
       await flush();
       expect(service.currentActiveSteps, greaterThan(initial));
-      feed(3000, 3800, stationary: true);
+      feed(3000, 4000, stationary: true);
       await flush();
       expect(updates.last.currentCadenceSpm, 0);
       expect(updates.last.deltaSteps, 0);
       service.stopTracking();
       await flush();
+      await sub.cancel();
+      await raw.close();
+      service.dispose();
+    },
+  );
+
+  test(
+    'partial Forest Oak bout reaches the workout before pause and stop',
+    () async {
+      final os = MockStepSensorAdapter();
+      final raw = StreamController<AccelerometerEvent>();
+      final adapter = ResearchWalkingStepSensorAdapter(
+        fallback: os,
+        rawStream: () => raw.stream,
+      );
+      final service = StepTrackingService(
+        adapter: os,
+        researchAdapter: adapter,
+      );
+      final updates = <WorkoutStepUpdate>[];
+      final sub = service.updateStream.listen(updates.add);
+      final epoch = DateTime.now();
+      void feed(int start, int end) {
+        for (var i = start; i < end; i++) {
+          raw.add(
+            AccelerometerEvent(
+              0,
+              0,
+              9.81 + 3 * math.sin(2 * math.pi * 2 * i / 100),
+              epoch.add(Duration(milliseconds: i * 10)),
+            ),
+          );
+        }
+      }
+
+      final started = service.startTracking(
+        activityType: 'walking',
+        useResearchImu: true,
+      );
+      await flush();
+      feed(0, 600);
+      await started;
+      await flush();
+      expect(service.currentActiveSteps, 0);
+      await service.flushPendingWalkingSteps();
+      final beforePause = updates.last.activeSessionSteps;
+      expect(beforePause, greaterThan(0));
+      expect(updates.last.source, StepSensorSource.forestOak);
+      service.pauseTracking();
+      feed(600, 1800);
+      await flush();
+      expect(service.currentActiveSteps, beforePause);
+      service.resumeTracking();
+      feed(1800, 2400);
+      await flush();
+      expect(service.currentActiveSteps, beforePause);
+      await service.flushPendingWalkingSteps();
+      expect(updates.last.activeSessionSteps, greaterThan(beforePause));
+      service.stopTracking();
       await sub.cancel();
       await raw.close();
       service.dispose();

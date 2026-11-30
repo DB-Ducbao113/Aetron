@@ -2,7 +2,7 @@
 \label{ch:literature_review}
 
 \section{Overview}
-This chapter reviews the technical foundations underpinning Aetron's design as a smartphone-only mobile fitness application for indoor and outdoor activities. Rather than relying on dedicated chest straps or proprietary smartwatch firmware, Aetron derives all motion, location, and metabolic telemetry from consumer smartphone GNSS receivers, micro-electro-mechanical (MEMS) inertial sensors, magnetometers, barometers, and platform OS APIs. The review connects classic mobile systems literature---used to frame our initial pre-thesis baseline---with peer-reviewed research in geodetic Kalman estimation, cross-platform Indoor/Outdoor Detection (IOD), zero-velocity gait gating, adaptive stride biomechanics, and exercise physiology.
+This chapter reviews the technical foundations underpinning Aetron's design as a smartphone-only mobile fitness application for indoor and outdoor activities. Rather than relying on dedicated chest straps or proprietary smartwatch firmware, Aetron derives all motion, location, and metabolic telemetry from consumer smartphone GNSS receivers, micro-electro-mechanical (MEMS) inertial sensors, magnetometers, barometers, and platform OS APIs. The review synthesizes peer-reviewed research in geodetic Kalman estimation, cross-platform Indoor/Outdoor Detection (IOD), zero-velocity gait gating, adaptive stride biomechanics, and exercise physiology.
 
 \section{Mobile Fitness Tracking Applications}
 Smartphone fitness applications transform raw heterogeneous hardware sensor streams into actionable workout metrics---distance, pace, cadence, steps, elevation, routes, and estimated calorie burn---without requiring external sports accessories. Building an academically transparent mobile tracker presents a systems integration challenge as much as an algorithmic one: sensor noise filtering, environment switching, crash-safe storage, server auditability, and reactive multi-screen presentation must operate coherently on battery-constrained phones.
@@ -23,9 +23,9 @@ Consecutive validated WGS84 coordinates $p_k = (\phi_k, \lambda_k)$ and $p_{k+1}
     c &= 2 \arctan2\!\left(\sqrt{a}, \sqrt{1-a}\right), \qquad d_{\text{seg}} = R_{\text{earth}} \cdot c,
     \label{eq:haversine}
 \end{align}
-with mean Earth radius $R_{\text{earth}} \approx 6{,}371{,}000$\,m and total distance $D_{\text{total}} = \sum_{k=1}^{N-1} d_{\text{seg}}(p_k, p_{k+1})$. While Haversine exhibits up to $0.55\%$ oblateness discrepancy versus Vincenty's inverse WGS84 ellipsoidal solution (semi-major axis $a = 6{,}378{,}137$\,m, inverse flattening $1/f = 298.257223563$)~\cite{vincenty1975direct}, offline RTK benchmarks use ellipsoidal/ENU projections for centimeter fidelity.
+with mean Earth radius $R_{\text{earth}} \approx 6{,}371{,}000$\,m and total path length $D_{\text{total}}$ summed across all $N-1$ consecutive segments. While Haversine exhibits up to $0.55\%$ oblateness discrepancy versus Vincenty's inverse WGS84 ellipsoidal solution (semi-major axis $a = 6{,}378{,}137$\,m, inverse flattening $1/f \approx 298.2572$)~\cite{vincenty1975direct}, offline RTK benchmarks employ local ellipsoidal ENU projections for centimeter fidelity.
 
-In sports-science GPS validation, Scott et al.~\cite{scott2016validity} classify cumulative distance Mean Absolute Percentage Error (MAPE) as \textbf{Good} ($<5\%$), \textbf{Moderate} ($5$--$10\%$), or \textbf{Poor} ($>10\%$), consistent with Tierney and Clarke's smartphone-vs.-device comparisons~\cite{tierney2019gps}. Benchmarking eight commercial GNSS sports watches, Gilgen-Ammann et al.~\cite{gilgenammann2020wrist} measured MAPEs of $0.9$--$4.1\%$ in open-track conditions and $3.2$--$8.9\%$ in urban routes, establishing clear empirical reference targets.
+GNSS distance validation depends on the route and the distance definition. Gilgen-Ammann et al.~\cite{gilgenammann2020wrist} reported different cumulative-distance MAPE ranges on open-track and urban routes. In Aetron's RTK replays, each method is scored against the same reference fixes and time intervals.
 
 \section{GPS Noise Handling, Kalman Filtering, and Trajectory Mining}
 \label{sec:filtering_theory}
@@ -33,15 +33,8 @@ In sports-science GPS validation, Scott et al.~\cite{scott2016validity} classify
 \subsection{Validation Gates and Trajectory Preprocessing}
 Deterministic outlier rejection filters raw GNSS streams in negligible CPU time by applying an initial accuracy gate, minimum displacement deadband, and modality-specific speed sanity limits~\cite{harle2013survey}. Zheng~\cite{zheng2015trajectory} and Li et al.~\cite{li2025trajectory} systematize this into four sequential preprocessing stages: physical kinematic outlier pruning, median spike filtering, stay-point dwell consolidation (Zheng et al.~\cite{zheng2009mining}: bounding points within spatial radius $D_{\max}$ for duration $\ge T_{\min}$), and signal-gap partitioning so satellite blackouts never create straight-line distance inflation.
 
-\subsection{Fixed-Alpha Confidence Blending vs.\ 4-State Extended Kalman Filtering}
-Kalman filtering~\cite{kalman1960filter} provides the recursive minimum mean-square error (MMSE) estimator combining noisy measurements with a kinematic state prior. During Aetron's pre-thesis phase~\cite{aetron2026prethesis}, full covariance propagation was initially approximated by a scalar \textbf{confidence-based Fixed-Alpha smoother}:
-\begin{equation}
-    \hat{\mathbf{p}}_k = (1 - \alpha_k)\hat{\mathbf{p}}_{k-1} + \alpha_k \mathbf{z}_k, \qquad
-    \alpha_k \in \{0.72\text{ (High)}, \; 0.52\text{ (Medium)}, \; 0.34\text{ (Low)}\},
-\end{equation}
-coupled with a turn-boost override and stationary freeze gate. While lightweight, Fixed-Alpha maintains neither velocity/heading memory nor continuous covariance uncertainty $\mathbf{P}_k$, causing path lag around curves and premature freezing at $1$\,Hz walking cadences.
-
-The nonlinear \textbf{Extended Kalman Filter (EKF)} overcomes these limits via first-order Taylor linearization~\cite{gelb1974applied,groves2013principles}. Modeling motion on a local Equirectangular East--North tangent plane with state vector $\mathbf{x} = [p_x, p_y, v, \theta]^T \in \mathbb{R}^4$, prediction and analytical Jacobian propagation follow:
+\subsection{4-State Adaptive Extended Kalman Filtering (AEKF) and Robust Estimators}
+Kalman filtering~\cite{kalman1960filter} provides the recursive minimum mean-square error (MMSE) estimator combining noisy measurements with a kinematic state prior. Unlike raw coordinate integration, which accumulates stationary wander and multipath spikes, the nonlinear \textbf{4-State Adaptive Extended Kalman Filter (AEKF)} couples first-order Taylor linearization~\cite{gelb1974applied,groves2013principles} with innovation-based adaptive gating and covariance scaling. Modeling motion on a local Equirectangular East--North tangent plane with state vector $\mathbf{x} = [p_x, p_y, v, \theta]^T \in \mathbb{R}^4$, prediction and analytical Jacobian propagation follow:
 \begin{align}
     \mathbf{x}_k^- &= \mathbf{f}(\mathbf{x}_{k-1}) =
     \begin{bmatrix}
@@ -64,22 +57,21 @@ Using innovation $\boldsymbol{\nu}_k = \mathbf{z}_k - \mathbf{H}_k\mathbf{x}_k^-
     \mathbf{P}_k = (\mathbf{I} - \mathbf{K}_k\mathbf{H}_k)\mathbf{P}_k^-(\mathbf{I} - \mathbf{K}_k\mathbf{H}_k)^T + \mathbf{K}_k\mathbf{R}_k\mathbf{K}_k^T,
     \label{eq:joseph_form}
 \end{equation}
-guarantees symmetry and positive semi-definiteness across finite floating-point arithmetic, while Zero-Velocity Updates (ZUPT) damp velocity drift when stationary. Table~\ref{tab:kalman_vs_blending} contrasts Pre-Thesis confidence blending with the full 4-state EKF/AEKF.
+guarantees symmetry and positive semi-definiteness across finite floating-point arithmetic, while Zero-Velocity Updates (ZUPT) damp velocity drift when stationary. In parallel, geodetic literature establishes linear Constant-Velocity (CV) formulations $[e, n, v_e, v_n]^T$ paired with Yang et al.'s IGG-III three-segment robust M-estimator~\cite{yang2001igg3} and Mohamed \& Schwarz's Innovation-Based Adaptive Estimation (IAE)~\cite{mohamed1999iae} for handling heavy-tailed non-Gaussian outliers when Doppler velocity is absent. Table~\ref{tab:kalman_vs_blending} summarizes the two scientific state-estimation architectures evaluated in Aetron.
 
 \begin{table}[htbp]
 \centering
-\caption{Comparison between Pre-Thesis Confidence-Based Blending and Full Thesis 4-State Kinematic EKF/AEKF.}
+\caption{Comparison between Production 4-State Nonlinear AEKF (P01+P02) and Offline Linear-CV IGG-III/IAE Comparator.}
 \label{tab:kalman_vs_blending}
 \resizebox{\textwidth}{!}{
 \begin{tabular}{@{}lll@{}}
 \toprule
-\textbf{Concept} & \textbf{Pre-Thesis Confidence Blending~\cite{aetron2026prethesis}} & \textbf{Full Thesis 4-State EKF / Phase~2 AEKF} \\ \midrule
-State vector & Position only $(\phi, \lambda)$ & Planar East/North position, speed, heading $[p_x, p_y, v, \theta]^T$ \\
-Measurement noise $\mathbf{R}_k$ & Mapped to 3 discrete confidence tiers & Continuous $\sigma_{\text{acc}, k}^2$ + $\chi_2^2$ NIS adaptive scaling \\
-Filter gain $\mathbf{K}_k$ & Fixed discrete scalar $\alpha \in \{0.34, 0.52, 0.72\}$ & Optimal matrix $\mathbf{K}_k = \mathbf{P}_k^-\mathbf{H}_k^T\mathbf{S}_k^{-1}$ \\
-State uncertainty $\mathbf{P}_k$ & Implicit; no covariance propagation & Explicit $4\times 4$ matrix via Joseph form (Eq.~\ref{eq:joseph_form}) \\
-Stationary & Rule-based freeze ($\Delta d \le 2.2$\,m risk at $1$\,Hz) & ZUPT pseudo-observation ($z_v=0$) + $\mathbf{Q}_k$ damping \\
-Corner turns & Heuristic $\alpha \leftarrow 0.82$ boost above $28^\circ$ & Centripetal heading noise scaling via turn rate $\dot{\psi}_k$~\cite{rongli2003survey} \\ \bottomrule
+\textbf{Concept} & \textbf{Production 4-State AEKF (P01 + P02)} & \textbf{Offline Linear-CV IGG-III / IAE~\cite{yang2001igg3,mohamed1999iae}} \\ \midrule
+State vector & Planar position, speed, heading $[p_x, p_y, v, \theta]^T$ & Planar East/North position \& velocity $[e, n, v_e, v_n]^T$ \\
+Measurement input & WGS84 fix, $\sigma_{\text{acc}, k}$, Doppler speed, heading & WGS84 fix and $\sigma_{\text{acc}, k}$ (no Doppler required) \\
+Outlier \& $\mathbf{R}_k$ & $\chi_2^2$ NIS gating ($\gamma_1=5.991, \gamma_2=13.816$) + inflation & Three-segment IGG-III weight ($k_0=1.5, k_1=3.0$) + window IAE \\
+Process noise $\mathbf{Q}_k$ & Centripetal turn-rate $\dot{\psi}_k$ heading scaling~\cite{rongli2003survey} & Constant-acceleration process covariance \\
+Stability & $4\times 4$ Joseph form (Eq.~\ref{eq:joseph_form}) + ZUPT & $4\times 4$ Joseph form + $[r_{\min}, r_{\max}]$ SPD clamping \\ \bottomrule
 \end{tabular}
 }
 \end{table}
@@ -103,21 +95,20 @@ Inside gymnasiums, residential towers, and underground corridors, attenuated sat
 \subsection{Environment Classification: Rule-Based, DeepIOD, and Light-Free iOS Fusion}
 Automatically deciding between outdoor GNSS and indoor inertial pipelines is termed \textbf{Indoor/Outdoor Detection (IOD)}~\cite{feriol2020review,angelats2024seamless}:
 \begin{itemize}
-    \item \textbf{Heuristic Rule-Based Classifiers:} Pre-thesis Aetron~\cite{aetron2026prethesis} implemented a rolling 10-fix deterministic classifier over GPS accuracy, displacement, speed, jitter ratio, and step-count deltas. While transparent and training-free, ad-hoc linear weights ignore probabilistic calibration and stall on iOS when \texttt{CoreLocation} stops delivering fixes inside steel buildings.
     \item \textbf{Foundational Multi-Sensor \& GNSS IOD:} Li et al.~\cite{li2014iodetector} (\textbf{IODetector}) fused optical, cellular, and magnetic likelihoods with confidence weighting; Radu et al.~\cite{radu2014semisupervised} documented device-shift sensitivity; and Bui et al.~\cite{bui2020gpsiod} demonstrated high indoor discrimination from OS-exposed GNSS quality and fix availability.
     \item \textbf{Deep Learning \& Transition Smoothing (DeepIOD, CIOD, Yoo):} Dastagir et al.~\cite{dastagir2024deepiod} introduced DeepIOD (Model~A/B/C) across 8 channels (\texttt{RSRP}, \texttt{RSRQ}, \texttt{Light}, \texttt{Mag}, \texttt{Acc}, \texttt{Sound}, \texttt{Proximity}, \texttt{Daytime}) evaluated on Cambridge CIOD~\cite{bakirtzis2022ciod} ($>1.47$\,M epochs), while Yoo~\cite{yoo2025seamless} modeled doorway crossings via satellite $C/N_0 \in [30, 40]$\,dB-Hz. However, external audits on HAR-PMD~\cite{harpmd2025dataset} warn that CNNs ingesting raw linear acceleration conflate physical movement with outdoors~\cite{wang2019deep}.
     \item \textbf{Light-Free iOS Multi-Sensor Solution (MagIO + Dynamics + Straightness + Causal HMM):} Because Apple iOS blocks public ambient light, raw $C/N_0$, and cellular radio APIs, three peer-reviewed mechanisms restore cross-platform coverage: (a)~\textbf{MagIO} (Ashraf et al., 2018~\cite{ashraf2018magio}) quantifies indoor ferromagnetic perturbation statistics on magnetic magnitude $\|\mathbf{m}\|$; (b)~Esmaeili Kelishomi et al.~\cite{kelishomi2019activities} extract triaxial inertial activity features; (c)~Zhu et al.~\cite{zhu2019fast} smooth frame posteriors with a causal 2-state HMM forward filter ($\alpha_t(s) \propto b_t(s)\sum_{s'} \alpha_{t-1}(s') A_{s',s}$, responding in $3$--$4$\,s without lookahead); and (d)~Benhamou's (2004) Path Straightness Index $S = d_{\text{net}}/d_{\text{path}} \in [0, 1]$~\cite{benhamou2004tortuosity} separates straight outdoor paths ($S \to 1$) from tortuous indoor multipath jitter ($S \to 0$).
 \end{itemize}
 
-\subsection{Step Counting, MV-GLRT ZUPT, Cadence Trilemma, and Adaptive Stride}
+\subsection{Step Counting, Stationary Rejection, Cadence, and Adaptive Stride}
 Smartphones expose dedicated hardware step-counter co-processors (Android \texttt{TYPE\_STEP\_COUNTER}, iOS \texttt{CMPedometer}) achieving $<5\%$ error in normal walking~\cite{brajdic2013walk}. For cross-platform software fallback and cadence telemetry, causal accelerometry detectors include \textbf{Oxford WPD} (Salvi et al.~\cite{salvi2018oxford}: $100$\,Hz Gaussian smoothing, windowed peaks, online Welford thresholding) and \textbf{Xu Running} (Xu et al.~\cite{xu2022step}: $50$\,Hz Hamming LPF, 256-point DFT dominant gait frequency, adaptive peak detection).
 
-However, naive peak detectors accumulate false steps during stationary smartphone handling or screen taps. \textbf{Skog et al.~\cite{skog2010zupt}} formalized the Magnitude-Variance Generalized Likelihood Ratio Test (\textbf{MV-GLRT ZUPT}, Eq.~13):
+Isolated phone movements can generate false steps. For foot-mounted inertial sensors, Skog et al.~\cite{skog2010zupt} use the acceleration moving variance $T_{\mathrm{Skog}}=\sum_k\|\mathbf{a}_k-\bar{\mathbf a}\|_2^2/(W\sigma_a^2)$ (Eq.~13). Aetron uses a scalar magnitude-variance gate on handheld recordings:
 \begin{equation}
-    T_{\text{MV}}(n) = \frac{1}{W}\sum_{k=n-W+1}^{n} \bigl(\|\mathbf{a}_k\|_2 - \bar{a}_n\bigr)^2 < \gamma_{\text{MV}},
-    \label{eq:mv_glrt_lit}
+    T_{\mathrm{app}}(n) = \frac{1}{W}\sum_{k=n-W+1}^{n} \bigl(m_k - \bar{m}_n\bigr)^2 < \gamma,
+    \label{eq:aetron_magnitude_variance}
 \end{equation}
-allowing transient $50$\,ms impulses to remain cleanly below $\gamma_{\text{MV}}$ while paired with Brajdic \& Harle's~\cite{brajdic2013walk} rhythmic walk-bout confirmation ($[0.65, 4.5]$\,Hz).
+where $m_k$ is the acceleration magnitude for Oxford and the filtered magnitude for Xu. Brajdic and Harle~\cite{brajdic2013walk} motivate checking sustained rhythmic motion; Aetron sets its own bout limits.
 
 Downstream, live cadence $C_W(t) = (\Delta M_{[t-W,t]}/W)\times 60$ faces a three-way trade-off across accuracy (auditable on video-annotated PedEval~\cite{mattfeld2021pedeval} and OxWalk~\cite{oxwalk2022oxford}), visual flutter, and stop-decay latency. Furthermore, converting steps to distance via $D_{\text{indoor}} = N_{\text{steps}} \times L_{\text{step}}$ using fixed stature fractions ($L = 0.43H$ or $0.415H$ walk; $0.67H$ run)~\cite{taborri2016gait,xing2017stride} ignores cadence modulation. \textbf{Renaudin et al.~\cite{renaudin2012step}} (Eq.~8) formulated the linear stature--frequency relationship:
 \begin{equation}
@@ -133,7 +124,7 @@ which can be Leave-One-Subject-Out (LOSO) validated against motion-capture walki
 Total workout duration measures wall-clock span between start and completion, whereas moving time excludes user-triggered pauses and stationary idle intervals, driving moving speed $v_{\text{mov}} = D / t_{\text{mov}}$ and pace $p = t_{\text{mov}} / D$ (min/km).
 
 \subsection{Calorie Estimation and 2024 Adult Compendium}
-Consumer wearables with dedicated optical heart-rate sensors still exhibit substantial caloric error---systematic meta-analyses report $27.96\%$ error for Apple Watch across walking/running/cycling~\cite{choe2025apple} and $>30\%$ across wearable brands~\cite{germini2022wearables}. Earlier distance-only heuristics ($0.63$--$0.75$\,kcal/kg/km net active approximation~\cite{hall2004energy} or fixed $W \times D \times k \times g$~\cite{aetron2026prethesis}) lack activity-intensity adaptation and break alignment with modern exercise physiology. Building on Ainsworth et al.~\cite{ainsworth2011compendium}, Herrmann et al.~\cite{herrmann2024compendium} established the \textbf{2024 Adult Compendium of Physical Activities}, defining exact 5-digit activity codes mapped to speed bands (mph) for gross energy expenditure:
+Consumer wearables with dedicated optical heart-rate sensors still exhibit substantial caloric error---systematic meta-analyses report $27.96\%$ error for Apple Watch across walking/running/cycling~\cite{choe2025apple} and $>30\%$ across wearable brands~\cite{germini2022wearables}. Meanwhile, simplified distance-only approximations ($0.63$--$0.75$\,kcal/kg/km net active energy~\cite{hall2004energy}) lack activity-intensity adaptation across walking, running, and cycling speeds. Building on Ainsworth et al.~\cite{ainsworth2011compendium}, Herrmann et al.~\cite{herrmann2024compendium} established the \textbf{2024 Adult Compendium of Physical Activities}, defining exact 5-digit activity codes mapped to speed bands (mph) for gross energy expenditure:
 \begin{equation}
     E_{\text{kcal}} = \text{MET}(\text{activity}, v_{\text{mph}}) \times W_{\text{kg}} \times \frac{t_{\text{mov}}}{3600}.
     \label{eq:compendium_2024}
@@ -144,7 +135,7 @@ Using deterministic published lookup bands ensures bit-exact client--server pari
 Workout sessions cannot assume continuous connectivity. An offline-first design writes every active checkpoint and completed session to local embedded storage (Isar NoSQL and SQLite~\cite{isar2024database,sqflite2024}) before attempting asynchronous uploads to Supabase PostgreSQL~\cite{supabase2024backend} and background edge workers. To maintain cross-screen consistency across live recording, summaries, calendar, history, and analytics, Aetron follows Clean Architecture~\cite{martin2017clean} paired with reactive Riverpod~\cite{riverpod2024state} providers and immutable Freezed~\cite{freezed2024} domain entities.
 
 \section{Commercial Fitness Application Comparison}
-Table~\ref{tab:commercial_comparison} updates the commercial platform benchmark from Aetron's pre-thesis audit~\cite{aetron2026prethesis}, highlighting publicly documented capabilities relative to our open research pipeline.
+Table~\ref{tab:commercial_comparison} compares commercial fitness platforms' publicly documented tracking and caloric models against Aetron's open research pipeline.
 
 \begin{table}[htbp]
 \centering
@@ -158,7 +149,7 @@ Strava~\cite{strava2026docs} & Outdoor GNSS routes, segments, splits, pace analy
 Nike Run Club~\cite{nrc2024indoor} & Explicit outdoor GNSS and indoor motion modes & BMR/BMI + weight + distance + pace (undisclosed) & Confirms dual-mode UX; no open doorway/IOD transition transparency. \\
 Samsung Health~\cite{samsunghealth2024} & OS hardware step counters, multi-activity tracking & Body profile + optional wearable HR (undisclosed) & Android sensor benchmark; lacks cross-platform iOS light-free IOD documentation. \\
 Google Fit~\cite{googlefit2026docs} & Sensor/recording APIs, step distance, offline sync & Activity + body metrics + BMR (undisclosed formula) & Reference API pattern; omits documented RTK/IMU scientific holdout audits. \\
-\textbf{Aetron (This Work)} & Open Flutter GNSS (4-state EKF/ZUPT), MV-GLRT pedometry, Cross-Platform IOD, Offline Isar + Edge Workers & Published 2024 Adult Compendium~\cite{herrmann2024compendium} speed-banded MET (client--server bit-exact) & Fully documented, DOI-grounded algorithms with open holdout benchmarks and disclosed negative results. \\ \bottomrule
+\textbf{Aetron (This Work)} & Open Flutter GNSS (4-state AEKF/ZUPT), magnitude-variance step gating, Cross-Platform IOD, Offline Isar + Edge Workers & Published 2024 Adult Compendium~\cite{herrmann2024compendium} speed-banded MET (client--server bit-exact) & Fully documented, DOI-grounded algorithms with open holdout benchmarks and disclosed negative results. \\ \bottomrule
 \end{tabular}
 }
 \end{table}
@@ -166,7 +157,7 @@ Google Fit~\cite{googlefit2026docs} & Sensor/recording APIs, step distance, offl
 \section{Research Gaps}
 Synthesizing the literature and commercial survey identifies five research gaps resolved in this full thesis:
 \begin{enumerate}
-    \item \textbf{Lack of Auditable, RTK-Validated Open Trackers:} Student projects use unvalidated coordinates~\cite{aetron2026prethesis}, while complex adaptive Kalman filters in academic papers are rarely audited against both co-located smartphone RTK and snapshot cycling datasets with explicit \textit{NO-GO} negative-result preservation.
+    \item \textbf{Lack of Auditable, RTK-Validated Open Trackers:} Open-source mobile trackers frequently ingest raw coordinates without state-space filtering, while adaptive Kalman filters in academic papers are rarely audited against both co-located smartphone RTK and out-of-domain snapshot cycling datasets with transparent negative-result preservation.
     \item \textbf{The iOS Sandboxing Gap in Cross-Platform IOD:} Deep neural IOD models depend on light, cellular, or raw $C/N_0$ sensors unavailable on iOS, requiring a light-free MagIO + inertial + CoreLocation + barometer + HMM architecture.
     \item \textbf{Uncalibrated Event-Level Transitions and Activity Confounding:} Evaluating only static epoch accuracy hides massive hourly doorway flip-flops and locomotion confounding on active indoor workouts (HAR-PMD).
     \item \textbf{Stationary False Steps and Cadence/Stride Mismatch:} Unguarded mobile step counters leak idle phone-handling steps, and live cadence windows plus height-frequency stride curves require empirical calibration on video-verified cohorts.

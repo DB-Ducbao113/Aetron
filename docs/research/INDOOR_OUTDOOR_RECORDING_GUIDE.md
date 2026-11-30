@@ -18,8 +18,8 @@ Before heading into the field, verify:
    - Location: `Allow all the time` (or `While using the app`) with **Precise Location (Fine Location)** enabled.
    - Physical Activity / Activity Recognition: `Allowed`.
 3. **Sensor Verification:**
-   - When the workout recording begins, inspect the **IOD Debug Pill** positioned at the bottom-left of the screen.
-   - Verify that `GNSS` displays a real-time signal level (e.g., `32dB` outdoors) and `LUX` reflects ambient light (e.g., `> 1000lx` in daylight).
+   - When the workout recording begins, tap the environment badge above the workout controls to open the Ground Truth Sheet.
+   - Check the live `GNSS` and `LUX` readings in the diagnostic card before tagging the route.
 4. **App Build:**
    - Launch via `./run.sh` or build release APK via `./package.sh android`.
 
@@ -32,14 +32,14 @@ To build a balanced, statistically significant evaluation dataset, conduct recor
 ### Trial A: Open Outdoor Baseline
 - **Location:** Open athletic field, university plaza, or unobstructed park.
 - **Duration:** 3–5 minutes.
-- **Ground Truth Action:** Tap the **IOD Debug Pill** and select **`Ngoài trời` (Outdoor)**.
+- **Ground Truth Action:** Tap the **environment badge** and select **`Ngoài trời` (Outdoor)**.
 - **Expected Signals:** Top-4 GNSS $C/N_0 \ge 30\text{ dB-Hz}$, $\ge 6$ satellites used in fix, ambient lux $> 1,000-50,000\text{ lx}$, low magnetic variance ($< 5\ \mu\text{T}^2$).
 
 ### Trial B: Outdoor-to-Indoor Transition (Entrance Doorway)
 - **Location:** Walking from an outdoor courtyard through glass entrance doors into a multi-story building.
 - **Procedure:**
   1. Walk outdoors towards the building for 30 seconds (tagged `Outdoor`).
-  2. At the exact moment your feet cross the doorway threshold, tap the IOD Pill and select **`Điểm chuyển tiếp` (Transition)**.
+  2. At the exact moment your feet cross the doorway threshold, tap the environment badge and select **`Điểm chuyển tiếp` (Transition)**.
   3. Continue walking inside the lobby for 30 seconds, then tap and select **`Trong nhà` (Indoor)**.
 - **Expected Signals:** Sudden $C/N_0$ gradient drop ($\Delta C/N_0 \ge 4-8\text{ dB-Hz}$), satellite count drop, ambient lux dropping below $400\text{ lx}$.
 
@@ -68,7 +68,7 @@ To build a balanced, statistically significant evaluation dataset, conduct recor
 ## 4. Exporting Recorded Experimental Data
 
 1. At any point during or immediately after a workout recording session:
-   - Tap the **IOD Debug Pill** (or open the Ground Truth Sheet).
+   - Tap the **environment badge** (or open the Ground Truth Sheet).
    - Tap the green **`Xuất CSV / JSON` (Export Data)** button.
 2. The system packages:
    - `export_iod_<sessionId>.csv`: Comma-delimited time-series containing all 1 Hz epochs.

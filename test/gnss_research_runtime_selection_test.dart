@@ -18,7 +18,7 @@ void main() {
     expect(kEnableGnssCorrectionShadowMode, false);
     expect(kEnableGpsQualityGate, false);
     expect(kEnableTrajectoryReconstruction, true);
-    expect(kTrajectoryReconstructionMethod, 'monotonePchip');
+    expect(kTrajectoryReconstructionMethod, 'fritschCarlsonS2');
   });
   test(
     'P02 active does not freeze real 1 Hz walking and resets on route break',
@@ -152,7 +152,7 @@ void main() {
     }
   });
   test(
-    'offline P03 default is linear and does not change official distance, energy or speed',
+    'default P03 uses Fritsch–Carlson and preserves official distance, energy and speed',
     () {
       final t = DateTime.utc(2026, 11, 18);
       final raw = [
@@ -201,7 +201,7 @@ void main() {
       );
       final baseline = finish(enabled: false), reconstructed = finish();
       final audit = jsonDecode(reconstructed.session.routeMatchMetricsJson);
-      expect(audit['reconstruction_method'], 'monotonePchip');
+      expect(audit['reconstruction_method'], 'fritschCarlsonS2');
       expect(audit['preprocessing_enabled'], true);
       expect(audit['preprocessing_distance_policy_enabled'], false);
       expect(audit['reconstruction_interpolated_points'], greaterThan(0));

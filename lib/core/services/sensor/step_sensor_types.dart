@@ -14,6 +14,9 @@ enum StepSensorSource {
   /// Steps detected from raw phone acceleration using Oxford WPD adaptation.
   oxfordWpd,
 
+  /// Forest Oak cadence integration from the phone accelerometer.
+  forestOak,
+
   /// Raw acceleration steps from the Xu 2022 Running adaptation.
   xuRunning,
 

@@ -65,7 +65,7 @@
         \begin{itemize}\footnotesize\itemsep 1pt
           \item Smartphone GNSS error physics \& urban multipath
           \item Haversine vs.\ Vincenty \& sports-science MAPE targets
-          \item Pre-Thesis Fixed-Alpha vs.\ 4-State EKF / Phase~2 AEKF
+          \item Production 4-State AEKF (\texttt{P01+P02}) vs.\ IGG-III / IAE
           \item T-DBSCAN, PCHIP reconstruction \& HMM snapping
         \end{itemize}
       \end{block}
@@ -74,7 +74,7 @@
         \begin{itemize}\footnotesize\itemsep 1pt
           \item Rule-based, IODetector, DeepIOD \& Yoo $C/N_0$
           \item Apple iOS sensor sandboxing \& HAR-PMD confounding
-          \item Light-Free iOS fusion: MagIO + Inertial + Straightness + HMM
+          \item Light-free iOS fusion with CoreLocation, pressure, and causal HMM
         \end{itemize}
       \end{block}
     \end{column}
@@ -82,7 +82,7 @@
       \begin{block}{3. Indoor Pedometry, Stride \& Calorimetry}
         \begin{itemize}\footnotesize\itemsep 1pt
           \item Hardware pedometers vs.\ Oxford WPD \& Xu Running
-          \item Skog (2010) MV-GLRT ZUPT stationary rejection
+          \item Skog (2010) foot-IMU moving variance; handheld magnitude gate in Aetron
           \item Cadence trilemma \& Renaudin (2012) adaptive stride
           \item 2024 Adult Compendium speed-banded MET parity
         \end{itemize}
@@ -140,14 +140,9 @@
       \end{block}
     \end{column}
     \begin{column}{0.46\textwidth}
-      \begin{exampleblock}{Sports-Science MAPE Standards}
+      \begin{exampleblock}{GNSS Validation Measures}
         \begin{itemize}\small
-          \item \textbf{Scott et al.\ (2016):} Cumulative distance MAPE classified as:
-            \begin{itemize}\footnotesize
-              \item \textbf{Good:} $<5\%$
-              \item \textbf{Moderate:} $5$--$10\%$
-              \item \textbf{Poor:} $>10\%$
-            \end{itemize}
+          \item Compare raw and filtered outputs against the same RTK epochs. Report position RMSE and path-distance error separately.
           \item \textbf{Gilgen-Ammann et al.\ (2020):} 8 commercial GPS sports watches measured $0.9$--$4.1\%$ MAPE on open tracks and $3.2$--$8.9\%$ in urban routes.
           \item \textbf{Zandbergen \& Barbeau (2011):} Median A-GPS error $5$--$8.5$\,m outdoors degrading to tens of meters indoors.
         \end{itemize}
@@ -157,10 +152,10 @@
 \end{frame}
 
 % SLIDE 5
-\begin{frame}{State Estimation: Fixed-Alpha vs.\ 4-State Kinematic EKF}
+\begin{frame}{State Estimation: 4-State Kinematic AEKF vs.\ IGG-III / IAE}
   \begin{columns}[T]
     \begin{column}{0.47\textwidth}
-      \begin{block}{4-State EKF on Local ENU Plane}
+      \begin{block}{4-State AEKF on Local ENU Plane}
         \footnotesize State $\mathbf{x}_k = [p_x, p_y, v, \theta]^T$ (Gelb 1974; Groves 2013):
         \[
           \mathbf{x}_k^- = \begin{bmatrix} p_{x,k-1} + v\sin\theta\,\Delta t \\ p_{y,k-1} + v\cos\theta\,\Delta t \\ v_{k-1} \\ \theta_{k-1} \end{bmatrix}
@@ -173,22 +168,22 @@
     \end{column}
     \begin{column}{0.51\textwidth}
       \centering\scriptsize
-      \begin{tabular}{@{}p{1.6cm}p{2.3cm}p{2.7cm}@{}}
+      \begin{tabular}{@{}p{1.6cm}p{2.5cm}p{2.5cm}@{}}
         \toprule
-        \textbf{Concept} & \textbf{Fixed-Alpha (Pre-Thesis)} & \textbf{4-State EKF / AEKF} \\ \midrule
-        State & Position $(\phi,\lambda)$ & $[p_x, p_y, v, \theta]^T$ \\
-        Noise $\mathbf{R}_k$ & 3 discrete tiers & Continuous $\sigma_{\text{acc},k}^2 + \text{NIS}$ \\
-        Gain $\mathbf{K}_k$ & $\alpha \in \{0.34, 0.52, 0.72\}$ & Optimal $\mathbf{P}_k^-\mathbf{H}_k^T\mathbf{S}_k^{-1}$ \\
-        Uncertainty & None tracked & $4\times 4$ Joseph-form $\mathbf{P}_k$ \\
-        Stationary & Freeze risk ($1$\,Hz walk) & ZUPT ($z_v=0$) + $\mathbf{Q}_k$ damp \\
-        Turns & Heuristic $\alpha\leftarrow 0.82$ & Centripetal $\dot{\psi}_k$ scaling \\ \bottomrule
+        \textbf{Concept} & \textbf{Live 4-State AEKF} & \textbf{Offline IGG-III / IAE} \\ \midrule
+        State & $[p_x, p_y, v, \theta]^T$ & Linear CV $[e, n, v_e, v_n]^T$ \\
+        Inputs & Fix, $\sigma_{\text{acc}}$, Doppler $v, \theta$ & Fix, $\sigma_{\text{acc}}$ (no Doppler) \\
+        Outlier $\mathbf{R}_k$ & $\chi_2^2$ NIS gate + inflation & IGG-III ($k_0, k_1$) + window IAE \\
+        Uncertainty & $4\times 4$ Joseph-form $\mathbf{P}_k$ & $4\times 4$ Joseph-form $\mathbf{P}_k$ \\
+        Stationary & ZUPT ($z_v=0$) + $\mathbf{Q}_k$ damp & CV velocity damping \\
+        Turns & Centripetal $\dot{\psi}_k$ scaling & Constant accel.\ $\mathbf{Q}_k$ \\ \bottomrule
       \end{tabular}
     \end{column}
   \end{columns}
 \end{frame}
 
 % SLIDE 6
-\begin{frame}{Adaptive NIS Gating, T-DBSCAN \& Trajectory Reconstruction}
+\begin{frame}{Adaptive NIS Gating, Dwell \& Trajectory Reconstruction}
   \begin{columns}[T]
     \begin{column}{0.49\textwidth}
       \begin{block}{Phase 1 \& Phase 2 GNSS Hardening}
@@ -205,13 +200,13 @@
     \begin{column}{0.49\textwidth}
       \begin{block}{Post-Hoc Mining \& Strict Display Boundary}
         \begin{itemize}\small
-          \item \textbf{T-DBSCAN Dwell Clustering} (Ester 1996; STAGA 2022): Collapses traffic-light stops into zero-distance dwell centroids.
-          \item \textbf{Monotone PCHIP} (Fritsch \& Carlson 1980; Czerwi\'nski 2026): Bridges $2$--$15$\,s canopy gaps smoothly for \emph{visual map display only}.
-          \item \textbf{HMM Map-Matching} (Newson \& Krumm 2009) + Google Encoded Polyline delta compression.
+          \item \textbf{Offline dwell:} Groups consecutive slow fixes around a centroid. Evaluated on STAGA.
+          \item \textbf{Gap display:} App default Fritsch--Carlson S2. TU Wien RMSE $2.116$\,m walking and $4.481$\,m cycling.
+          \item \textbf{Seattle HMM, offline:} $1.14\%$ route mismatch at $1$\,s after linking tile boundaries; paper $0\%$ (Newson \& Krumm).
         \end{itemize}
       \end{block}
       \begin{alertblock}{Causal Governance Rule}
-        \footnotesize Offline spline bridging and future-lookahead Stop \& Go methods never mutate live distance or 3\,s Auto-Pause triggers.
+        \footnotesize Gap interpolation is for display. Auto-Pause requires causal inputs.
       \end{alertblock}
     \end{column}
   \end{columns}
@@ -221,11 +216,11 @@
 \begin{frame}{Indoor/Outdoor Detection (IOD): Literature Evolution}
   \begin{columns}[T]
     \begin{column}{0.32\textwidth}
-      \begin{block}{1. Heuristics \& Early Fusion}
+      \begin{block}{1. Multi-Sensor Rules \& Early Fusion}
         \begin{itemize}\footnotesize
           \item \textbf{IODetector} (Li 2014): Optical, cellular, and magnetic likelihoods.
-          \item \textbf{Radu et al.\ (2014):} Exposed device-shift fragility.
-          \item \textbf{Pre-Thesis Aetron:} Deterministic 10-fix score; stalls when iOS drops fixes indoors.
+          \item \textbf{Radu et al.\ (2014):} Exposed cross-device generalization fragility.
+          \item \textbf{iOS Blackout Case:} \texttt{CoreLocation} stops emitting fixes inside steel gyms.
         \end{itemize}
       \end{block}
     \end{column}
@@ -254,7 +249,7 @@
 \end{frame}
 
 % SLIDE 8
-\begin{frame}{Light-Free iOS Multi-Sensor IOD: 4 Peer-Reviewed Pillars}
+\begin{frame}{Light-Free iOS Multi-Sensor IOD}
   \begin{columns}[T]
     \begin{column}{0.48\textwidth}
       \begin{block}{1. MagIO Geomagnetic Stats (Ashraf 2018)}
@@ -271,25 +266,46 @@
       \end{block}
     \end{column}
     \begin{column}{0.48\textwidth}
-      \begin{block}{3. Benhamou Path Straightness (2004)}
-        \[
-          S = \frac{d_{\text{net}}}{\max(d_{\text{path}}, 1.0)} \in [0, 1]
-        \]
-        \footnotesize Separates straight outdoor trajectories ($S\to 1$) from tortuous indoor multipath jitter ($S\to 0$).
+      \begin{block}{3. CoreLocation Evidence}
+        \small Uses current location accuracy and speed when available. A step stream can provide context during a sustained GPS outage.
       \end{block}
       \vspace{0.15cm}
       \begin{block}{4. Causal 2-State HMM (Zhu et al., 2019)}
         \[
           \alpha_t(s) \propto b_t(s)\sum_{s'} \alpha_{t-1}(s')\, A_{s',s}
         \]
-        \footnotesize Stabilizes transitions in $3$--$4$\,s without future lookahead.
+        \footnotesize Smooths context probabilities using only current and past observations.
       \end{block}
     \end{column}
   \end{columns}
 \end{frame}
 
+\begin{frame}{Indoor/Outdoor Detection on Public Recordings}
+  \begin{block}{Comparable app replay on Cambridge CIOD \hfill 201,731 labelled epochs}
+    \centering
+    \small
+    \begin{tabular}{@{}lrrr@{}}
+      \toprule
+      \textbf{App profile} & \textbf{Accuracy} & \textbf{Indoor recall} & \textbf{Outdoor recall} \\
+      \midrule
+      Android C-Mobile & 73.59\% & 93.29\% & 45.27\% \\
+      iOS light-free & 78.14\% & 89.58\% & 61.69\% \\
+      \bottomrule
+    \end{tabular}
+  \end{block}
+  \begin{block}{ADVIO replay \hfill iPhone 6s, 8 routes, 1,619 epochs}
+    \small
+    \textbf{88.63\% accuracy} with location and pressure under the daytime input.
+    The same recordings yield 20.75\% with both signals withheld and
+    61.77\% when the night flag is used with both signals.
+  \end{block}
+  \footnotesize The app retains its current classifiers. Experimental CAP-ALSTM loses Macro-F1 on both HAR-PMD profiles. ADVIO route labels support class accuracy. Physical doorway timing requires a separate test.
+  \par\smallskip
+  \scriptsize Sources: Bakirtzis et al. (CIOD); HAR-PMD; Cort\'es et al. (ADVIO, DOI 10.5281/zenodo.1476931).
+\end{frame}
+
 % SLIDE 9
-\begin{frame}{Indoor Step Detection \& MV-GLRT Stationary Rejection}
+\begin{frame}{Indoor Step Detection \& Stationary Rejection}
   \begin{columns}[T]
     \begin{column}{0.49\textwidth}
       \begin{block}{Causal Step Detectors}
@@ -301,14 +317,14 @@
       \end{block}
     \end{column}
     \begin{column}{0.49\textwidth}
-      \begin{alertblock}{Eliminating Idle Ghost Steps (Skog et al., 2010)}
-        \small Magnitude-Variance Generalized Likelihood Ratio Test (\textbf{MV-GLRT ZUPT}, Eq.~13):
+      \begin{alertblock}{Handheld Magnitude-Variance Gate}
+        \small Aetron uses the variance of acceleration magnitude:
         \[
           T_{\text{MV}}(n) = \frac{1}{W}\sum_{k=n-W+1}^{n}\bigl(\|\mathbf{a}_k\|_2 - \bar{a}_n\bigr)^2 < \gamma_{\text{MV}}
         \]
         \begin{itemize}\small
-          \item Rejects $50$\,ms screen taps and resting phone shakes.
-          \item Paired with Brajdic \& Harle's rhythmic walk-bout confirmation ($[0.65, 4.5]$\,Hz).
+          \item Skog Eq.~13 uses three-axis vector variance. OpenShoe replay: 533 / 8,685 windows gave a different decision.
+          \item Aetron confirms sustained steps with a separate bout gate.
         \end{itemize}
       \end{alertblock}
     \end{column}
@@ -381,7 +397,7 @@
     Nike Run Club (2024) & Explicit outdoor GNSS \& indoor motion modes & BMR/BMI + weight + distance + pace (undisclosed) & Confirms dual-mode UX; no open doorway/IOD transparency. \\
     Samsung Health (2024) & Hardware step counters, multi-activity tracking & Body profile + optional HR (undisclosed) & Android benchmark; lacks iOS light-free IOD docs. \\
     Google Fit (2026) & Sensor/recording APIs, step distance, sync & Activity + body metrics + BMR (undisclosed) & API pattern; omits RTK/IMU holdout audits. \\ \midrule
-    \textbf{Aetron (This Work)} & Open Flutter 4-State EKF/ZUPT, MV-GLRT pedometry, Cross-Platform IOD, Isar + Deno & Published 2024 Adult Compendium speed-banded MET (bit-exact parity) & Fully documented, DOI-grounded pipeline with open holdout benchmarks \& disclosed negative results. \\ \bottomrule
+    \textbf{Aetron (This Work)} & Open Flutter 4-State AEKF/ZUPT, magnitude-variance step gating, Cross-Platform IOD, Isar + Deno & Published 2024 Adult Compendium speed-banded MET (bit-exact parity) & Fully documented, DOI-grounded pipeline with open holdout benchmarks \& disclosed negative results. \\ \bottomrule
   \end{tabular}
 \end{frame}
 
@@ -407,7 +423,7 @@
           \item Kalman (1960); Gelb (1974); Groves (2013)
           \item Rong Li \& Jilkov (2003); Sukhenko et al.\ (2025)
           \item Merry \& Bettinger (2019); Zandbergen \& Barbeau (2011)
-          \item Scott et al.\ (2016); Gilgen-Ammann et al.\ (2020)
+          \item Gilgen-Ammann et al.\ (2020)
           \item Zheng (2009, 2015); Li et al.\ (2025); Ester et al.\ (1996)
           \item Fritsch \& Carlson (1980); Czerwi\'nski et al.\ (2026); Newson \& Krumm (2009)
         \end{itemize}
@@ -420,7 +436,7 @@
           \item Li et al.\ (2014); Bui et al.\ (2020); Bakirtzis et al.\ (2022)
           \item Dastagir et al.\ (2024) DeepIOD; Yoo (2025); HAR-PMD (2025)
           \item Ashraf et al.\ (2018) MagIO; Kelishomi (2019); Benhamou (2004); Zhu et al.\ (2019)
-          \item Skog et al.\ (2010) MV-GLRT; Brajdic \& Harle (2013)
+          \item Skog et al.\ (2010) moving variance; Brajdic \& Harle (2013)
           \item Salvi et al.\ (2018); Xu et al.\ (2022); Renaudin et al.\ (2012)
           \item Herrmann et al.\ (2024) 2024 Adult Compendium; Choe et al.\ (2025)
         \end{itemize}

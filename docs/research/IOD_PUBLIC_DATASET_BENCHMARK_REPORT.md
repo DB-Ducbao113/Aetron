@@ -6,6 +6,8 @@
 **Evaluator:** Aetron Autonomous Research & Verification Harness  
 **Scope:** Ground-truth provenance audit, scientific-fidelity audit of published literature vs Aetron heuristics, multi-session benchmark on Zenodo Android GNSS/IMU (Nantes) and University of Cambridge CIOD, and architectural recommendations for each classifier.
 
+For the later replay of the current Android and iOS classifiers on CIOD, HAR-PMD and ADVIO, see the [cross-platform public benchmark](IOD_CROSS_PLATFORM_PUBLIC_REPLAY_20261128.md).
+
 ---
 
 ## 1. Executive Summary & Root-Cause Diagnosis

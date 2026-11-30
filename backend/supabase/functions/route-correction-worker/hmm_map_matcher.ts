@@ -15,9 +15,9 @@
  *   - Decoding:   Viterbi algorithm in log-space with segment splitting on breaks.
  *
  * Production status:
- *   Standalone verified HMM engine. Production route-correction-worker remains
- *   fail-safe (`routeMatchingAvailable() = false`) until a fixed OSM road graph
- *   and Seattle reference benchmark are connected (NOT REPRODUCED on Seattle).
+ *   The Seattle dataset replay uses these probability functions with a full
+ *   road graph. The published route scores were not reproduced.
+ *   The production worker returns `routeMatchingAvailable() = false`.
  */
 
 export interface GeoPoint {

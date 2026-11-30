@@ -18,6 +18,8 @@ export function compendiumDistanceMet(activityType: string, speedKmh: number) {
       return { code: "17231", met: 8.5 };
     case "running":
       if (mph <= 0) return { code: "12145", met: 10.5 }; // Self-selected running
+      // Gap between published jogging (2.6–3.7 mph) and running (4.0–4.2 mph).
+      if (mph < (3.7 + 4.0) / 2) return { code: "12026", met: 3.3 };
       if (mph < 4.25) return { code: "12028", met: 6.5 };
       if (mph < 4.9) return { code: "12029", met: 7.8 };
       if (mph < 5.35) return { code: "12030", met: 8.5 };

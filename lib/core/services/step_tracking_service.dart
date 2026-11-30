@@ -80,6 +80,7 @@ class StepTrackingService {
   DateTime? _lastEventTime;
   DateTime? _lastReceivedTime;
   DateTime? _lastEmit;
+  Future<void>? _pendingWalkingFlush;
 
   StepTrackingService({
     StepSensorAdapter? adapter,
@@ -228,6 +229,7 @@ class StepTrackingService {
   void pauseTracking([DateTime? timestamp]) {
     if (!_isTracking || _isPaused) return;
 
+    _activeResearchAdapter?.flushWalkingBout();
     final now = timestamp ?? _lastEventTime ?? DateTime.now();
     _isPaused = true;
     _activeResearchAdapter?.resetSegment();
@@ -251,6 +253,7 @@ class StepTrackingService {
 
     _isPaused = false;
     _activeResearchAdapter?.resetSegment();
+    _activeResearchAdapter?.resumeWalkingBouts();
     _lastResumeTime = timestamp;
     _cadenceCalculator.reset();
 
@@ -284,6 +287,20 @@ class StepTrackingService {
     _lastResumeTime = null;
     _accumulatedActiveDurationMs = 0;
     _cadenceCalculator.reset();
+  }
+
+  /// Waits for the last detected steps to reach the workout subscriber before
+  /// the caller pauses or freezes its persisted state.
+  Future<void>? flushPendingWalkingSteps() {
+    if (_pendingWalkingFlush != null) return _pendingWalkingFlush;
+    if (!_isTracking ||
+        _isPaused ||
+        _activeResearchAdapter?.flushWalkingBout() != true) {
+      return null;
+    }
+    return _pendingWalkingFlush = Future<void>.delayed(
+      Duration.zero,
+    ).whenComplete(() => _pendingWalkingFlush = null);
   }
 
   // Sample Processing
@@ -367,13 +384,18 @@ class StepTrackingService {
       return;
     }
 
+    // Native cumulative counters may report stale batched spikes. Research
+    // detectors emit their own confirmed steps.
     // 5. Spike filtering with Batch Burst Awareness:
     // Physical human limit is _kMaxStepsPerSec (4.5 st/s = 270 spm).
     // However, hardware sensor hubs (Android HAL / CoreMotion) deliver batched updates.
     // In low-latency bursts, a normal stride burst of <= 5 steps can arrive within a small interval (< 1s).
     // We only reject if rawDelta > 5 (cannot be a single stride/micro-batch burst)
     // AND the rate over elapsed time exceeds _kMaxStepsPerSec.
-    if (_lastEventTime != null) {
+    if (sample.source != StepSensorSource.forestOak &&
+        sample.source != StepSensorSource.oxfordWpd &&
+        sample.source != StepSensorSource.xuRunning &&
+        _lastEventTime != null) {
       final elapsedSec =
           now.difference(_lastEventTime!).inMilliseconds / 1000.0;
       if (rawDelta > 5 && elapsedSec > 0) {

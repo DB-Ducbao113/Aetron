@@ -322,6 +322,7 @@ void main() {
               durationSeconds: 1920,
               movingTimeSeconds: 1800,
               distanceMeters: 5200,
+              gpsAnalysis: WorkoutGpsAnalysis(validDistanceKm: 4.9),
               avgSpeedKmh: 10.4,
               calories: 360,
               steps: 4320,

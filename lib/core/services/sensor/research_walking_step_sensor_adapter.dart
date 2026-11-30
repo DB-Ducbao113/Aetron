@@ -2,22 +2,30 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 
+import 'forest_oak_step_detector.dart';
+import 'oxford_reference_step_detector.dart';
 import 'oxford_step_detector.dart';
 import 'xu_running_step_detector.dart';
 import 'step_sensor_adapter.dart';
 import 'step_sensor_types.dart';
 
-/// Single-source research step stream (Oxford Walking or Xu Running). At most one source contributes counts.
+/// Single-source research step stream (Forest Oak Walking or Xu Running).
 /// The fallback's first cumulative counter sample establishes a new baseline;
 /// counts during the source handover are unknowable and are not reconstructed.
 class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
+  static const _captureOakBenchmark =
+      !kReleaseMode && bool.fromEnvironment('AETRON_OAK_CAPTURE');
+
   final StepSensorAdapter fallback;
   final Stream<AccelerometerEvent> Function() _rawStream;
   final bool _supported;
   final bool running;
   final _walkingDetector = OxfordStepDetector();
+  final OxfordReferenceStepDetector? _oxfordReference;
+  final ForestOakStepDetector? _forestOak;
   final _runningDetector = XuRunningStepDetector();
   final _controller = StreamController<StepSensorSample>.broadcast(sync: true);
   StreamSubscription<AccelerometerEvent>? _rawSub;
@@ -26,18 +34,27 @@ class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
   Timer? _watchdog;
   DateTime? _lastReceipt, _lastEmit;
   DateTime? _clockAnchor, _lastOsTimestamp;
-  int? _sensorAnchorUs, _lastSensorUs;
+  int? _sensorAnchorUs, _lastSensorUs, _referenceStartUs;
   Duration _osTimeShift = Duration.zero;
   int _slowIntervals = 0;
   int? _fallbackOffset;
   int _count = 0, _generation = 0;
   bool _usingRaw = false;
+  bool _walkingSuspended = false;
+  StringBuffer? _oakBenchmarkCapture;
 
   ResearchWalkingStepSensorAdapter({
     required this.fallback,
     this.running = false,
     Stream<AccelerometerEvent> Function()? rawStream,
-  }) : _rawStream =
+    bool? useOxfordReference,
+  }) : _oxfordReference = useOxfordReference == true && !running
+           ? OxfordReferenceStepDetector()
+           : null,
+       _forestOak = useOxfordReference == null && !running
+           ? ForestOakStepDetector()
+           : null,
+       _rawStream =
            rawStream ??
            (() => accelerometerEventStream(
              samplingPeriod: Duration(milliseconds: running ? 20 : 10),
@@ -55,11 +72,19 @@ class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
   @override
   Future<StepSensorStatus> checkStatus() => fallback.checkStatus();
 
+  StepSensorSource get _rawSource => running
+      ? StepSensorSource.xuRunning
+      : _forestOak != null
+      ? StepSensorSource.forestOak
+      : StepSensorSource.oxfordWpd;
+
   @override
   Future<void> startStream() async {
     await stopStream();
     final generation = _generation;
     _count = 0;
+    _forestOak?.reset();
+    _walkingSuspended = false;
     _lastReceipt = _lastEmit = null;
     _clockAnchor = null;
     _sensorAnchorUs = _lastSensorUs = null;
@@ -70,6 +95,14 @@ class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
     }
     final ready = Completer<void>();
     _usingRaw = true;
+    if (_captureOakBenchmark && !running && Platform.isIOS) {
+      _oakBenchmarkCapture = StringBuffer(
+        'elapsed_us,x,y,z,${_rawSource.name}_steps\n',
+      );
+    }
+    if (_oxfordReference != null) {
+      debugPrint('[Steps] Walking using the Oxford author reference');
+    }
     try {
       _rawSub = _rawStream().listen(
         (event) {
@@ -83,13 +116,14 @@ class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
           final previous = _lastSensorUs;
           if (previous != null && sensorUs <= previous) return;
           _lastSensorUs = sensorUs;
-          // Interpolation cannot restore motion lost by a very sparse
-          // accelerometer. Repeated intervals below the 15 Hz benchmark
-          // rate (with a 5 ms tolerance) select the OS counter instead.
-          // Running requires a denser stream (~25 Hz with 5 ms tolerance)
-          // for the 5 Hz FIR and 50 Hz interpolation; engineering guard.
-          if (previous != null &&
-              sensorUs - previous > (running ? 45000 : 72000)) {
+          // Forest Oak resamples at 10 Hz. Keep the existing sensor-health
+          // tolerance and the previous minimum rates for the other detectors.
+          final maxIntervalUs = running
+              ? 45000
+              : _forestOak != null
+              ? 105000
+              : 72000;
+          if (previous != null && sensorUs - previous > maxIntervalUs) {
             _slowIntervals++;
             if (_slowIntervals >= 15) {
               unawaited(_startFallback(generation));
@@ -104,14 +138,15 @@ class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
             Duration(microseconds: sensorUs - _sensorAnchorUs!),
           );
           _lastReceipt = now;
-          final events = running
-              ? _runningDetector.addSample(sensorUs, event.x, event.y, event.z)
-              : _walkingDetector.addSample(sensorUs, event.x, event.y, event.z);
+          final steps = _countSteps(event, sensorUs, previous);
           if (!ready.isCompleted) {
             ready.complete();
           }
-          _count += events.length;
-          if (events.isNotEmpty ||
+          _count += steps;
+          _oakBenchmarkCapture?.writeln(
+            '${sensorUs - _sensorAnchorUs!},${event.x},${event.y},${event.z},$_count',
+          );
+          if (steps > 0 ||
               _lastEmit == null ||
               sampleTime.difference(_lastEmit!) >= const Duration(seconds: 1)) {
             _emit(
@@ -119,9 +154,8 @@ class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
                 rawSteps: _count,
                 timestamp: sampleTime,
                 receivedTimestamp: now,
-                source: running
-                    ? StepSensorSource.xuRunning
-                    : StepSensorSource.oxfordWpd,
+                nativeCadenceStepsPerSec: _forestOak?.cadence,
+                source: _rawSource,
               ),
             );
           }
@@ -155,11 +189,47 @@ class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
     }
   }
 
+  int _countSteps(AccelerometerEvent event, int sensorUs, int? previousUs) {
+    if (running) {
+      return _runningDetector
+          .addSample(sensorUs, event.x, event.y, event.z)
+          .length;
+    }
+    final forestOak = _forestOak;
+    if (forestOak != null) {
+      if (_walkingSuspended) return 0;
+      var steps = 0;
+      if (previousUs != null &&
+          sensorUs - previousUs > OxfordStepDetector.maxGapUs) {
+        steps += forestOak.finishBout();
+        forestOak.resetSegment();
+      }
+      return steps + forestOak.addSample(sensorUs, event.x, event.y, event.z);
+    }
+    final reference = _oxfordReference;
+    if (reference == null) {
+      return _walkingDetector
+          .addSample(sensorUs, event.x, event.y, event.z)
+          .length;
+    }
+    if (previousUs != null &&
+        sensorUs - previousUs > OxfordStepDetector.maxGapUs) {
+      reference.reset();
+      _referenceStartUs = null;
+    }
+    _referenceStartUs ??= sensorUs;
+    // The reference uses float nanoseconds from a monotonic clock. Rebase
+    // the absolute sensor timestamp before converting it to that format.
+    final elapsedNs = (sensorUs - _referenceStartUs!) * 1000;
+    return reference.addSample(elapsedNs, event.x, event.y, event.z);
+  }
+
   Future<void> _startFallback(
     int generation, {
     bool propagateError = false,
   }) async {
     if (generation != _generation || _osSub != null) return;
+    flushWalkingBout();
     _usingRaw = false;
     _watchdog?.cancel();
     await _rawSub?.cancel();
@@ -218,9 +288,46 @@ class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
     _controller.add(sample);
   }
 
+  /// Finalizes the current Forest Oak bout before freezing workout totals.
+  bool flushWalkingBout() {
+    final detector = _forestOak;
+    final sensorUs = _lastSensorUs;
+    final firstUs = _sensorAnchorUs;
+    final anchor = _clockAnchor;
+    if (detector == null ||
+        !_usingRaw ||
+        _walkingSuspended ||
+        sensorUs == null ||
+        firstUs == null ||
+        anchor == null) {
+      return false;
+    }
+    _walkingSuspended = true;
+    final steps = detector.finishBout();
+    if (steps == 0) return false;
+    _count += steps;
+    _emit(
+      StepSensorSample(
+        rawSteps: _count,
+        timestamp: anchor.add(Duration(microseconds: sensorUs - firstUs)),
+        receivedTimestamp: _lastReceipt,
+        nativeCadenceStepsPerSec: detector.cadence,
+        source: StepSensorSource.forestOak,
+      ),
+    );
+    return true;
+  }
+
+  void resumeWalkingBouts() {
+    _walkingSuspended = false;
+  }
+
   /// Discard delayed evidence across explicit pause/resume; preserve count.
   void resetSegment() {
     _walkingDetector.reset();
+    _oxfordReference?.reset();
+    _forestOak?.resetSegment();
+    _referenceStartUs = null;
     _runningDetector.reset();
   }
 
@@ -233,6 +340,9 @@ class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
     final raw = _rawSub;
     final os = _osSub;
     final startingOs = _osStart;
+    final capture = _oakBenchmarkCapture;
+    final capturedSteps = _count;
+    _oakBenchmarkCapture = null;
     _rawSub = _osSub = null;
     _osStart = null;
     resetSegment();
@@ -246,6 +356,20 @@ class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
       }
     }
     if (os != null || startingOs != null) await fallback.stopStream();
+    if (capture != null) {
+      try {
+        final documents = await getApplicationDocumentsDirectory();
+        final id = DateTime.now().microsecondsSinceEpoch;
+        capture.writeln('# final_steps=$capturedSteps');
+        await File(
+          '${documents.path}/aetron-oak-$id.csv',
+        ).writeAsString(capture.toString());
+      } on Exception catch (error) {
+        debugPrint(
+          '[Oak benchmark] Unable to save accelerometer trace: $error',
+        );
+      }
+    }
   }
 
   @override

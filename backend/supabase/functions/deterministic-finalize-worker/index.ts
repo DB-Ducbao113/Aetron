@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.105.1";
 import { authorizedWorkoutDispatcher } from "../_shared/workout_dispatch_auth.ts";
 
 import { compendiumDistanceMet } from "../_shared/compendium_met.ts";
+import { MAX_WORKOUT_CALORIES_KCAL } from "../_shared/security.ts";
 
 type WorkoutRow = {
   id: string;
@@ -139,21 +140,31 @@ async function handleRequest(req: Request): Promise<Response> {
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ??
       Deno.env.get("AETRON_SERVICE_ROLE_KEY");
     const payload = await authorizedWorkoutDispatcher(
-      req, "deterministic-finalize-worker", Deno.env.get("AETRON_WORKER_DISPATCH_SECRET"),
+      req,
+      "deterministic-finalize-worker",
+      Deno.env.get("AETRON_WORKER_DISPATCH_SECRET"),
     );
     if (!payload) {
       return json({ error: "Unauthorized" }, 401);
     }
     if (!serviceRoleKey) return json({ error: "Worker unavailable" }, 503);
 
-    const { workout_id: workoutId, job_id: jobId, dispatch_nonce: dispatchNonce } = payload;
+    const {
+      workout_id: workoutId,
+      job_id: jobId,
+      dispatch_nonce: dispatchNonce,
+    } = payload;
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
       serviceRoleKey,
     );
 
-    const job = await fetchQueuedJob(supabase, { workoutId, jobId, dispatchNonce });
+    const job = await fetchQueuedJob(supabase, {
+      workoutId,
+      jobId,
+      dispatchNonce,
+    });
     if (!job) {
       return json({ status: "noop", reason: "job_not_found" });
     }
@@ -668,6 +679,15 @@ export function computeCanonicalMetrics(input: {
     : fallbackRoute.length > 0
     ? "client_fallback"
     : "none";
+  const workoutValidityStatus = input.workout.mode === "indoor" ||
+      !hasWorkerRoute || processedGps.distanceKm <= 0 ||
+      processedGps.droppedSegmentCount > 0 ||
+      processedGps.invalidSegmentCount > 0 ||
+      processedGps.suspiciousDistanceRatio > 0.3
+    ? "unverified"
+    : processedGps.suspiciousDistanceRatio > 0.1
+    ? "partial"
+    : "verified";
 
   return reconcileClientResearch(input, {
     durationSec,
@@ -689,6 +709,7 @@ export function computeCanonicalMetrics(input: {
       gps_gap_count: processedGps.gpsGapCount,
       gps_gap_duration_sec: processedGps.gpsGapDurationSec,
       accepted_point_count: processedGps.acceptedPointCount,
+      cycling_spike_point_count: processedGps.cyclingSpikePointCount,
       suspicious_segment_count: processedGps.suspiciousSegmentCount,
       dropped_segment_count: processedGps.droppedSegmentCount,
       invalid_segment_count: processedGps.invalidSegmentCount,
@@ -696,14 +717,7 @@ export function computeCanonicalMetrics(input: {
       suspicious_distance_km: processedGps.suspiciousDistanceKm,
       invalid_distance_km: processedGps.invalidDistanceKm,
       suspicious_distance_ratio: processedGps.suspiciousDistanceRatio,
-      workout_validity_status:
-        !hasWorkerRoute || processedGps.droppedSegmentCount > 0 ||
-          processedGps.invalidSegmentCount > 0 ||
-          processedGps.suspiciousDistanceRatio > 0.3
-          ? "unverified"
-          : processedGps.suspiciousDistanceRatio > 0.1
-          ? "partial"
-          : "verified",
+      workout_validity_status: workoutValidityStatus,
       rest_after_fast_duration_sec: processedGps.restAfterFastDurationSec,
       max_segment_speed_kmh: processedGps.maxSegmentSpeedKmh,
       median_segment_speed_kmh: processedGps.medianSegmentSpeedKmh,
@@ -723,6 +737,7 @@ export function computeCanonicalMetrics(input: {
       steps: stepCount,
       rawGpsPointCount: input.rawGpsPoints.length,
       acceptedPointCount: processedGps.acceptedPointCount,
+      cyclingSpikePointCount: processedGps.cyclingSpikePointCount,
       suspiciousSegmentCount: processedGps.suspiciousSegmentCount,
       droppedSegmentCount: processedGps.droppedSegmentCount,
       invalidSegmentCount: processedGps.invalidSegmentCount,
@@ -730,14 +745,7 @@ export function computeCanonicalMetrics(input: {
       suspiciousDistanceKm: processedGps.suspiciousDistanceKm,
       invalidDistanceKm: processedGps.invalidDistanceKm,
       suspiciousDistanceRatio: processedGps.suspiciousDistanceRatio,
-      workoutValidityStatus:
-        !hasWorkerRoute || processedGps.droppedSegmentCount > 0 ||
-          processedGps.invalidSegmentCount > 0 ||
-          processedGps.suspiciousDistanceRatio > 0.3
-          ? "unverified"
-          : processedGps.suspiciousDistanceRatio > 0.1
-          ? "partial"
-          : "verified",
+      workoutValidityStatus,
       restAfterFastDurationSec: processedGps.restAfterFastDurationSec,
       gpsGapCount: processedGps.gpsGapCount,
       gpsGapDurationSec: processedGps.gpsGapDurationSec,
@@ -803,6 +811,59 @@ function reconcileClientResearch(
     return mark("unsupported_client_contract");
   }
   const policy = audit.distance_selection_policy;
+  // 1% + 1m is an engineering tolerance for distance conventions and rounding.
+  const tolerance = 0.001 + raw.distanceKm * 0.01;
+  if (policy === "recorded_gps_distance") {
+    const activity = input.workout.activity_type.toLowerCase();
+    const distance = record.distance_km;
+    const caloriesKcal = record.calories_kcal;
+    if (
+      !["walking", "running", "cycling"].includes(activity) ||
+      input.rawGpsPoints.length === 0 ||
+      audit.raw_gps_fix_count !== input.rawGpsPoints.length ||
+      typeof distance !== "number" || !Number.isFinite(distance) ||
+      distance < 0 || distance !== audit.live_distance_km ||
+      distance !== input.workout.distance_km ||
+      distance * 1000 > raw.durationSec * maxExpectedSpeedMs(activity) ||
+      typeof caloriesKcal !== "number" || !Number.isSafeInteger(caloriesKcal) ||
+      caloriesKcal < 0 || caloriesKcal > MAX_WORKOUT_CALORIES_KCAL ||
+      caloriesKcal !== input.workout.calories_kcal ||
+      (distance === 0 && caloriesKcal !== 0) ||
+      record.duration_sec !== raw.durationSec ||
+      record.moving_time_sec !== raw.movingTimeSec ||
+      record.steps !== raw.steps
+    ) {
+      return mark("inconsistent_recording_distance");
+    }
+    const selected = mark("client_recording_distance_preserved", true);
+    const validity =
+      raw.routeMatchMetricsJson.workout_validity_status !== "unverified" &&
+        Math.abs(distance - raw.distanceKm) <= tolerance
+        ? "partial"
+        : "unverified";
+    const avgSpeedKmh = raw.durationSec > 0
+      ? round2(distance / (raw.durationSec / 3600))
+      : 0;
+    return {
+      ...selected,
+      distanceKm: distance,
+      avgSpeedKmh,
+      caloriesKcal,
+      lapSplits: validClientLaps(record.lap_splits, distance, raw.durationSec),
+      routeMatchMetricsJson: {
+        ...selected.routeMatchMetricsJson,
+        distance_provenance: "client_recording_unreplayed",
+        workout_validity_status: validity,
+      },
+      logSummary: {
+        ...selected.logSummary,
+        distanceKm: distance,
+        avgSpeedKmh,
+        caloriesKcal,
+        workoutValidityStatus: validity,
+      },
+    };
+  }
   if (
     policy === "segmented_gps_plus_step_distance" ||
     policy === "live_step_distance_only"
@@ -814,7 +875,6 @@ function reconcileClientResearch(
     const route = strictDisplayRoute(record.filtered_route);
     const stepOnly = policy === "live_step_distance_only";
     const gpsDistance = stepOnly ? 0 : route ? routeDistanceKm(route) : NaN;
-    const tolerance = 0.001 + raw.distanceKm * 0.01;
     if (
       !["walking", "running"].includes(activity) ||
       !finitePositive(stepDistance) || !finitePositive(distance) ||
@@ -912,9 +972,6 @@ function reconcileClientResearch(
     return mark("inconsistent_client_metrics");
   }
   const routeDistance = routeDistanceKm(route);
-  // 1% + 1m is a declared engineering tolerance for spherical/ellipsoidal
-  // distance conventions and rounded server kilometres, not a paper threshold.
-  const tolerance = 0.001 + raw.distanceKm * 0.01;
   if (
     Math.abs(routeDistance - distance) > tolerance ||
     distance > raw.distanceKm + tolerance ||
@@ -1190,34 +1247,61 @@ function processRawGpsPoints(rawPoints: RawGpsPoint[], activityType: string) {
   const normalized = rawPoints
     .map((point) => ({
       timestamp: point.timestamp,
-      latitude: Number(point.latitude),
-      longitude: Number(point.longitude),
+      lat: Number(point.latitude),
+      lng: Number(point.longitude),
       accuracy: point.accuracy == null ? null : Number(point.accuracy),
       deviceSource: point.device_source,
     }))
     .filter((point) =>
       Number.isFinite(Date.parse(point.timestamp)) &&
-      Number.isFinite(point.latitude) &&
-      Number.isFinite(point.longitude) &&
-      Math.abs(point.latitude) <= 90 &&
-      Math.abs(point.longitude) <= 180
+      Number.isFinite(point.lat) &&
+      Number.isFinite(point.lng) &&
+      Math.abs(point.lat) <= 90 &&
+      Math.abs(point.lng) <= 180
     )
     .sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp));
 
-  const deduped = normalized.filter((point, index, points) => {
+  const unique = normalized.filter((point, index, points) => {
     if (index === 0) return true;
     const prev = points[index - 1];
     return !(
       prev.timestamp === point.timestamp &&
-      prev.latitude === point.latitude &&
-      prev.longitude === point.longitude
+      prev.lat === point.lat &&
+      prev.lng === point.lng
     );
   });
 
   const maxSpeedMs = maxExpectedSpeedMs(activityType);
+  // Screen the two legs around a cycling fix before auditing whole segments.
+  // https://doi.org/10.1111/1365-2656.13610 (point outliers)
+  const points = activityType.toLowerCase() === "cycling"
+    ? unique.filter((point, index) => {
+      const before = unique[index - 1];
+      const after = unique[index + 1];
+      if (
+        !before || !after ||
+        [before, point, after].some((fix) =>
+          (fix.deviceSource ?? "").includes("recovery")
+        )
+      ) return true;
+
+      const time = Date.parse(point.timestamp);
+      const incomingSec = (time - Date.parse(before.timestamp)) / 1000;
+      const outgoingSec = (Date.parse(after.timestamp) - time) / 1000;
+      const spanSec = incomingSec + outgoingSec;
+      if (
+        incomingSec <= 0 || outgoingSec <= 0 || spanSec > GAP_THRESHOLD_SEC ||
+        averageNullable(before.accuracy, after.accuracy) > MAX_ACCURACY_METERS
+      ) return true;
+
+      return haversineMeters(before, point) / incomingSec <= maxSpeedMs ||
+        haversineMeters(point, after) / outgoingSec <= maxSpeedMs ||
+        haversineMeters(before, after) / spanSec > maxSpeedMs;
+    })
+    : unique;
   const validLegs: MovementLeg[] = [];
   const filteredRoute: RoutePoint[][] = [];
-  let acceptedPointCount = deduped.length > 0 ? 1 : 0;
+  let acceptedPointCount = points.length > 0 ? 1 : 0;
   let suspiciousSegmentCount = 0;
   let invalidSegmentCount = 0;
   let droppedSegmentCount = 0;
@@ -1234,33 +1318,30 @@ function processRawGpsPoints(rawPoints: RawGpsPoint[], activityType: string) {
 
   const rawLegs: MovementLeg[] = [];
 
-  for (let i = 0; i < deduped.length; i += 1) {
-    const point = deduped[i];
+  for (let i = 0; i < points.length; i += 1) {
+    const point = points[i];
     if ((point.accuracy ?? 0) > POOR_ACCURACY_METERS) {
       poorAccuracyPointCount += 1;
     }
 
     const routePoint: RoutePoint = {
-      lat: point.latitude,
-      lng: point.longitude,
+      lat: point.lat,
+      lng: point.lng,
       timestamp: new Date(point.timestamp).toISOString(),
     };
 
     if (i === 0) continue;
 
-    const prev = deduped[i - 1];
+    const prev = points[i - 1];
     const prevRoutePoint = {
-      lat: prev.latitude,
-      lng: prev.longitude,
+      lat: prev.lat,
+      lng: prev.lng,
       timestamp: new Date(prev.timestamp).toISOString(),
     };
     const durationSec =
       (Date.parse(point.timestamp) - Date.parse(prev.timestamp)) /
       1000;
-    const distanceM = haversineMeters(
-      { lat: prev.latitude, lng: prev.longitude },
-      { lat: point.latitude, lng: point.longitude },
-    );
+    const distanceM = haversineMeters(prev, point);
     const avgAccuracy = averageNullable(prev.accuracy, point.accuracy);
     const speedMs = durationSec > 0
       ? distanceM / durationSec
@@ -1362,7 +1443,6 @@ function processRawGpsPoints(rawPoints: RawGpsPoint[], activityType: string) {
     .sort((a, b) => a - b);
   const totalClassifiedDistanceM = validDistanceM + suspiciousDistanceM +
     invalidDistanceM;
-
   return {
     acceptedSegments: validLegs,
     filteredRoute,
@@ -1376,6 +1456,7 @@ function processRawGpsPoints(rawPoints: RawGpsPoint[], activityType: string) {
     restDurationSec: Math.round(restDurationSec >= 60 ? restDurationSec : 0),
     restAfterFastDurationSec,
     acceptedPointCount,
+    cyclingSpikePointCount: unique.length - points.length,
     suspiciousSegmentCount,
     invalidSegmentCount,
     droppedSegmentCount,
@@ -1526,7 +1607,9 @@ function segmentThresholdForActivity(activityType: string) {
       return {
         minPaceSecPerKm: 180,
         maxPaceSecPerKm: 900,
-        maxSpeedKmh: 20,
+        // The 20 m/s cycling GPS screening threshold is documented in
+        // Bergman and Oksanen, section 2.1 (doi:10.1111/tgis.12192).
+        maxSpeedKmh: maxExpectedSpeedMs(activityType) * 3.6,
       };
     case "walking":
       return {

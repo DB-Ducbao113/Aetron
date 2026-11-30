@@ -143,6 +143,30 @@ class WorkoutTrackingEngine {
   /// baseline parity does not itself fix that distinction.
   static const double kStaleSignalGapThresholdSec = 5.0;
 
+  bool hasStationaryDistanceEvidence({
+    required Position position,
+    required bool isStationaryByGps,
+  }) {
+    // Geolocator can surface missing speed metadata as zeros. Require a
+    // reported speed uncertainty and the existing spatial stationary check.
+    return isStationaryByGps &&
+        position.accuracy.isFinite &&
+        position.accuracy > 0 &&
+        position.speed == 0 &&
+        position.speedAccuracy.isFinite &&
+        position.speedAccuracy > 0;
+  }
+
+  bool hasFreshStationaryDistanceEvidence({
+    required DateTime? stationaryFixAt,
+    required DateTime now,
+  }) {
+    if (stationaryFixAt == null) return false;
+    final age = now.difference(stationaryFixAt);
+    return !age.isNegative &&
+        age.inMilliseconds < kStaleSignalGapThresholdSec * 1000;
+  }
+
   TrackingGpsDecision resolveTrajectoryPreprocessingDecision({
     required TrackingGpsDecision legacyDecision,
     required ProcessedTrajectoryPoint processedSample,

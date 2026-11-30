@@ -6,7 +6,7 @@ Smartphone-based fitness tracking applications have become everyday tools for he
 
 While commercial platforms such as Strava, Nike Run Club, Samsung Health, and Google Fit demonstrate compelling user experiences, their core filtering pipelines, indoor/outdoor transition triggers, step gating heuristics, and calorie scaling factors remain proprietary. Conversely, existing student and open-source mobile fitness projects typically implement isolated fragments---rendering raw polylines directly on a map or polling an unguarded pedometer stream---without addressing urban GNSS drift, operating-system sensor restrictions, stationary false steps, crash-safe local storage, or multi-screen metric synchronization.
 
-The application developed in this thesis is named \textbf{Aetron}. Implemented in Flutter~\cite{flutter2024framework} using a single Dart codebase targeting native Android and iOS devices, Aetron unifies live sensor fusion with offline-first persistence and cloud reconciliation. Location streams are ingested via \texttt{geolocator}~\cite{geolocator2024}, native step counters via \texttt{pedometer}~\cite{pedometer2024} alongside direct triaxial inertial pipelines, reactive state via Riverpod~\cite{riverpod2024state}, local telemetry persistence via Isar~\cite{isar2024database} and SQLite (\texttt{sqflite})~\cite{sqflite2024}, and synchronization plus server-side canonical finalization via Supabase~\cite{supabase2024backend}. Building upon an earlier deterministic pre-thesis baseline~\cite{aetron2026prethesis}, this graduation thesis advances Aetron from heuristic thresholds to peer-reviewed, mathematically grounded algorithms verified against both field trials and open public benchmark datasets.
+The application developed in this thesis is named \textbf{Aetron}. Implemented in Flutter~\cite{flutter2024framework} using a single Dart codebase targeting native Android and iOS devices, Aetron unifies live sensor fusion with offline-first persistence and cloud reconciliation. Location streams are ingested via \texttt{geolocator}~\cite{geolocator2024}, native step counters via \texttt{pedometer}~\cite{pedometer2024} alongside direct triaxial inertial pipelines, reactive state via Riverpod~\cite{riverpod2024state}, local telemetry persistence via Isar~\cite{isar2024database} and SQLite (\texttt{sqflite})~\cite{sqflite2024}, and synchronization plus server-side canonical finalization via Supabase~\cite{supabase2024backend}. Every core positioning, context-awareness, pedometry, and physiological module in Aetron is built directly upon peer-reviewed, mathematically grounded algorithms verified against open public benchmark datasets.
 
 \section{Problem Statement}
 Implementing an accurate, cross-platform fitness tracker exclusively on commodity Android and iOS hardware remains technically demanding because every sensor modality exhibits failure modes across indoor and outdoor settings. GNSS signals degrade severely in urban canyons and fail inside buildings~\cite{merry2019gps,zandbergen2011gps}; hardware pedometers and software peak detectors accumulate false steps when users tap the screen or handle the phone while standing still; operating systems---most notably Apple iOS---strictly sandbox ambient light sensors, cellular radio metrics, and raw satellite carrier-to-noise density; and mobile background execution faces abrupt OS termination.
@@ -18,7 +18,7 @@ From a systems and algorithmic perspective, the core problem addressed by this t
 
 Specifically, the system must resolve five coupled engineering and scientific challenges:
 \begin{enumerate}
-    \item \textbf{Outdoor GNSS Noise, Multipath Drift, and Estimator Validation:} Smartphone location fixes exhibit stationary wander, multipath jumps, and urban-canyon degradation. A naive fixed-alpha exponential smoother risks freezing real movement at $1$\,Hz, whereas complex adaptive Kalman filters must be empirically verified against independent surveyor-grade ground truth rather than assumed to improve accuracy unconditionally.
+    \item \textbf{Outdoor GNSS Noise, Multipath Drift, and Estimator Validation:} Smartphone location fixes exhibit stationary wander, multipath jumps, and urban-canyon degradation. Unfiltered GNSS measurements inflate cumulative distance, whereas adaptive Kalman estimators must be empirically verified against independent surveyor-grade ground truth across heterogeneous sensor contracts rather than assumed to improve accuracy unconditionally.
     \item \textbf{Cross-Platform Indoor/Outdoor Detection (IOD) under iOS Sandboxing:} Lighting-dependent deep IOD models fail with $0\%$ coverage on iOS because third-party iOS apps cannot query the ambient light sensor or raw GNSS $C/N_0$. Moreover, instantaneous predictions suffer rapid boundary oscillation and activity confounding (misclassifying indoor walking as outdoor locomotion), requiring both light-free multi-sensor modeling and strict safety isolation.
     \item \textbf{Stationary False-Step Rejection and Cadence Stability:} Naive peak-detection and unguarded pedometer streams increment phantom steps during screen interaction or idle sway. Simultaneously, live cadence estimation requires balancing accuracy, second-to-second visual flutter, and stop-decay latency, while static stride constants misestimate varying walking and running speeds.
     \item \textbf{Metric Authority and Physiological Consistency:} Elapsed duration, moving time, pace, distance, cadence, and estimated calories must remain coherent from live recording through post-workout summary, history calendar, analytics charts, detail views, and backend verification---using transparent peer-reviewed lookup standards rather than ad-hoc scaling multipliers.
@@ -30,13 +30,13 @@ Aetron targets individual users recording outdoor and indoor walking, running, c
 
 To keep empirical claims honest, the project explicitly excludes: dedicated smartwatch or chest-strap heart-rate integration; clinical indirect calorimetry ($\dot{V}\text{O}_2$ testing)---caloric outputs are explicitly presented as population-average estimates; and production road-network map matching, where an OpenStreetMap/OSRM routing engine is not currently attached (so backend workers transparently report \texttt{routeMatchingAvailable() = false}).
 
-The main objectives of this thesis extend the four pre-thesis goals (\textbf{O1}--\textbf{O4}) and establish formal scientific benchmarking (\textbf{O5}):
+The main objectives of this thesis are organized around five measurable engineering and scientific goals (\textbf{O1}--\textbf{O5}):
 \begin{itemize}
     \item \textbf{O1 --- Adaptive Environment Classification and Safe Sensor Routing:} Pair a probabilistic \texttt{EnvironmentClassifier} (sigmoid GNSS likelihoods, Benhamou straightness, causal HMM, and iOS GPS-blackout detection) with cross-platform IOD classifiers (Android 4-channel Model~C-Mobile + Adaptive Transition Engine and iOS-first light-free MagIO + Accelerometer + CoreLocation + Barometer + HMM fusion), enforcing \texttt{isObservationalOnly = true} on experimental models so unverified flips never corrupt workout tracking.
-    \item \textbf{O2 --- Research-Grounded Outdoor and Indoor Tracking Pipelines:} Upgrade outdoor filtering to a Joseph-stabilized 4-state kinematic EKF with ZUPT, Phase~1 preprocessing, Phase~2 Mahalanobis NIS gating, and display-only PCHIP outage reconstruction (paired with offline sequential dwell clustering and IMM/Zheng stop comparators); harden indoor pedometry using causal Oxford WPD and Xu Running adaptations with Skog MV-GLRT stance rejection, Brajdic \& Harle \texttt{StepMotionGate}, a 6-second sliding cadence window, and LOSO-validated Renaudin stride estimation.
+    \item \textbf{O2 --- Research-Grounded Outdoor and Indoor Tracking Pipelines:} Upgrade outdoor filtering to a Joseph-stabilized 4-state kinematic Adaptive Extended Kalman Filter (AEKF) with ZUPT, Phase~1 preprocessing, Phase~2 Mahalanobis NIS gating, and display-only PCHIP outage reconstruction (paired with offline sequential dwell clustering, IMM/Zheng stop comparators, IGG-III/IAE robust estimators, and Unified Bayesian PDR gap bridging); harden indoor pedometry using causal Oxford WPD and Xu Running adaptations with Skog magnitude-variance stance rejection, Brajdic \& Harle \texttt{StepMotionGate}, a 6-second sliding cadence window, and LOSO-validated Renaudin stride estimation.
     \item \textbf{O3 --- Real-Time Session Experience and Caloric Parity:} Maintain live telemetry updates at $\le 1$\,s intervals across a refined Kinetic editorial UI with iOS Live Activities and direct iOS/Android OS notification settings deep-linking, paired with bit-exact 2024 Adult Compendium speed-banded caloric estimation across client and server.
     \item \textbf{O4 --- Crash-Resilient Persistence and Server Reconciliation:} Guarantee local-first Isar persistence with 5-second incremental checkpoints and account-scoped access checks before cloud synchronization, backed by idempotent Supabase PostgreSQL guards and Deno verification workers.
-    \item \textbf{O5 --- Empirical Benchmarking, Negative-Result Disclosure, and Automated Verification:} Retain field comparisons against commercial apps alongside rigorous holdout evaluations on open ground-truth datasets (TU~Wien RTK, SnapperGPS~2, Cambridge CIOD, HAR-PMD, STAGA, PedEval, OxWalk, Oxford WPD, Xu Group~3, SLEDataset2, and Fukuchi RBDS), disclose negative results transparently, and maintain green CI (\texttt{0} analyzer issues and full regression test pass).
+    \item \textbf{O5 --- Published-Method Benchmarking and Automated Verification:} Compare Aetron with published methods on public reference data, document reproduction limits and negative results, and verify the application with automated regression tests.
 \end{itemize}
 
 \section{Assumptions and Constraints}
@@ -48,7 +48,7 @@ The main objectives of this thesis extend the four pre-thesis goals (\textbf{O1}
 \end{enumerate}
 
 \section{Proposed Solution}
-Aetron resolves these challenges through an offline-first, layered architecture combining real-time pure-Dart sensor fusion with transparent backend auditing and rigorous offline verification. At session start, \texttt{WorkoutSessionNotifier} initializes parallel location and motion pipelines alongside the passive \texttt{IodController} observational monitor. Depending on activity modality and real-time classification, verified GNSS updates flow through Phase~1 preprocessing and the 4-state kinematic EKF (or snapshot ZUPT/DBSCAN dwell guards), while indoor or GPS-denied intervals rely on MV-GLRT and \texttt{StepMotionGate}-hardened pedometry with Renaudin adaptive step length.
+Aetron resolves these challenges through an offline-first, layered architecture combining real-time pure-Dart sensor fusion with transparent backend auditing and rigorous offline verification. At session start, \texttt{WorkoutSessionNotifier} initializes parallel location and motion pipelines alongside the passive \texttt{IodController} observational monitor. Depending on activity modality and real-time classification, verified GNSS updates flow through Phase~1 preprocessing and the Phase~2 4-state kinematic AEKF with stationary ZUPT clamping, while indoor or GPS-denied intervals rely on magnitude-variance and \texttt{StepMotionGate}-hardened pedometry with Renaudin adaptive step length.
 
 Every 5 seconds after meaningful progress and at workout completion, states are committed transactionally to Isar before entering the resilient synchronization queue to Supabase and \texttt{deterministic-finalize-worker}. Figure~\ref{fig:proposed_pipeline} illustrates the high-level indoor and outdoor workout data processing pipeline.
 
@@ -67,12 +67,12 @@ Every 5 seconds after meaningful progress and at workout completion, states are 
     \node[box, right=of start] (acq) {\textbf{Signal Acquisition}\\GNSS, IMU, Mag,\\Baro, Pedometer};
     \node[decision, right=of acq] (env) {\textbf{Tracking}\\Environment?};
 
-    \node[box, above right=0.55cm and 1.55cm of env] (out) {\textbf{Outdoor Pipeline}\\P01 Gate + 4-State EKF\\NIS Gate + ZUPT};
-    \node[box, below right=0.55cm and 1.55cm of env] (in) {\textbf{Indoor Pipeline}\\MV-GLRT + StepGate\\6s Cadence + Renaudin};
+    \node[box, above right=0.55cm and 2.15cm of env] (out) {\textbf{Outdoor Pipeline}\\P01 Gate + 4-State AEKF\\NIS Gate + ZUPT};
+    \node[box, below right=0.55cm and 2.15cm of env] (in) {\textbf{Indoor Pipeline}\\Magnitude Gate + StepGate\\6s Cadence + Renaudin};
 
     \node[obs, above=0.65cm of acq] (iod) {\textbf{Observational IOD}\\Android 4-Ch / iOS Light-Free\\(\texttt{isObservationalOnly})};
 
-    \node[box, right=5.65cm of env] (met) {\textbf{Unified Metrics}\\Distance, Moving Time,\\Pace, 2024 Compendium};
+    \node[box, right=6.35cm of env] (met) {\textbf{Unified Metrics}\\Distance, Moving Time,\\Pace, 2024 Compendium};
 
     \node[storage, above right=0.55cm and 0.95cm of met] (isar) {\textbf{Local Vault}\\Isar Checkpoints (5s)\\\& SQLite Queue};
     \node[storage, right=0.95cm of met] (ui) {\textbf{Shared Repository}\\Home, History, Stats,\\Calendar, Live Activity};
@@ -83,11 +83,11 @@ Every 5 seconds after meaningful progress and at workout completion, states are 
     \draw[arrow, dashed, color=codegray] (acq) -- (iod);
     \draw[arrow, dashed, color=codegray] (iod) -| node[pos=0.25, above, font=\scriptsize, color=codegray]{advisory hint} (env.north);
 
-    \draw[arrow] (env.east) |- node[pos=0.76, above=1pt, font=\scriptsize\bfseries]{Outdoor} (out.west);
-    \draw[arrow] (env.east) |- node[pos=0.76, below=1pt, font=\scriptsize\bfseries]{Indoor / Gap} (in.west);
+    \draw[arrow] (env.east) -- ++(0.45,0) |- (out.west) node[pos=0.25, left=3pt, font=\scriptsize\bfseries]{Outdoor};
+    \draw[arrow] (env.east) -- ++(0.45,0) |- (in.west) node[pos=0.25, left=3pt, font=\scriptsize\bfseries]{Indoor / Gap};
 
     \draw[arrow] (out.east) -| (met.north);
-    \draw[arrow] (in.east) -| node[pos=0.25, below, font=\scriptsize]{step fallback} (met.south);
+    \draw[arrow] (in.east) -| node[pos=0.28, below=2pt, font=\scriptsize]{step fallback} (met.south);
 
     \draw[arrow] (met) -- (ui);
     \draw[arrow] (met.north east) |- (isar.west);
@@ -103,8 +103,8 @@ Every 5 seconds after meaningful progress and at workout completion, states are 
 This thesis is organized into five chapters:
 \begin{itemize}
     \item \textbf{Chapter~1 (Introduction):} Presents the project background, problem statement across indoor and outdoor mobile sensing, scope and objectives (\textbf{O1}--\textbf{O5}), assumptions and constraints, and the proposed end-to-end pipeline.
-    \item \textbf{Chapter~2 (Literature Review):} Reviews the mathematical and empirical foundations of outdoor GNSS kinematics, EKF/AEKF and trajectory mining, cross-platform IOD under iOS/Android constraints, MV-GLRT stationary rejection, adaptive stride estimation, 2024 Adult Compendium calorimetry, commercial application baselines, and open research gaps.
-    \item \textbf{Chapter~3 (System Design and Implementation):} Details Aetron's Clean Architecture, local Isar/SQLite and Supabase PostgreSQL schemas, probabilistic and multi-sensor IOD engines, 4-state EKF and P01/P02/P03 tracking pipelines (distinguishing live runtime modules from offline research comparators), MV-GLRT indoor step/cadence system, synchronization and worker reconciliation, cross-screen data consistency, and UX/OS integration.
-    \item \textbf{Chapter~4 (Experiment Results and Evaluation):} Reports both live smartphone comparisons (six commercial apps and $800$\,m MAPE) and comprehensive holdout benchmarks on public ground-truth datasets, including disciplined negative-result disclosures, execution profiling, automated regression test counts, and evaluation against objectives \textbf{O1}--\textbf{O5}.
+    \item \textbf{Chapter~2 (Literature Review):} Reviews the mathematical and empirical foundations of outdoor GNSS kinematics, EKF/AEKF and trajectory mining, cross-platform IOD under iOS/Android constraints, magnitude-variance stationary rejection, adaptive stride estimation, 2024 Adult Compendium calorimetry, commercial application baselines, and open research gaps.
+    \item \textbf{Chapter~3 (System Design and Implementation):} Details Aetron's Clean Architecture, local Isar/SQLite and Supabase PostgreSQL schemas, probabilistic and multi-sensor IOD engines, 4-state AEKF and P01/P02/P03 tracking pipelines (distinguishing live runtime modules from offline research comparators), magnitude-variance indoor step/cadence system, synchronization and worker reconciliation, cross-screen data consistency, and UX/OS integration.
+    \item \textbf{Chapter~4 (Experiment Results and Evaluation):} Presents benchmark results by task and dataset, with the published method, Aetron comparator, common inputs, measured errors, and limits of each comparison.
     \item \textbf{Chapter~5 (Conclusion and Future Work):} Summarizes key contributions, critically discloses limitations and threats to validity, and outlines concrete future research steps.
 \end{itemize}

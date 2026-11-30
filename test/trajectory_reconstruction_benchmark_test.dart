@@ -784,6 +784,25 @@ void main() {
       expect(p03Result.session.routeMatchStatus, equals('reconstructed_pchip'));
       expect(p03Result.session.matchedRouteJson, isNot(equals('[]')));
 
+      final paperResult = finalizer.finalize(
+        state: state,
+        userId: 'test_user_p03',
+        finishedAt: t0.add(const Duration(seconds: 5)),
+        caloriesBurned: 1,
+        fallbackStrideLengthMeters: 1.25,
+        trackingEngine: trackingEngine,
+        rawGpsPositions: rawPositions,
+        filteredRouteSegments: const [],
+        enableTrajectoryPreprocessing: true,
+        enableTrajectoryReconstruction: true,
+      );
+      final paperMetrics = jsonDecode(paperResult.session.routeMatchMetricsJson);
+      expect(paperMetrics['reconstruction_method'], 'fritschCarlsonS2');
+      expect(paperMetrics['reconstruction_interpolated_points'], 4);
+      expect(paperResult.session.routeMatchStatus, 'reconstructed_pchip');
+      expect(paperResult.session.routeDistanceSource, 'filtered');
+      expect(paperResult.session.distanceKm, p03Result.session.distanceKm);
+
       // 3. Blackout splitting verification in Finalizer (Zero fake line across severe outage)
       final blackoutPositions = [
         Position(

@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>So sánh benchmark năm tầng GPS Aetron</title>
+  <meta name="description" content="Bảng đối chiếu kết quả nguồn và kết quả kiểm chứng của năm tầng xử lý GPS Aetron.">
+  <style>
+    :root {
+      color-scheme: light;
+      color: #19282c;
+      background: #fff;
+      font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+      --line: #cfd9dc;
+      --muted: #44585e;
+      --tint: #edf3f3;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    .report { max-width: 84rem; margin-inline: auto; padding: 2.5rem clamp(1rem, 4vw, 3.5rem); }
+    header { padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
+    h1 {
+      max-width: 56rem; margin: 0; font: 700 clamp(2rem, 4vw, 3.5rem)/1.18 Georgia, "Times New Roman", serif;
+      text-wrap: balance;
+    }
+    h2 { margin: 0 0 .7rem; font: 700 1.45rem/1.25 Georgia, "Times New Roman", serif; }
+    section { margin-block: 1.65rem; }
+    .table-frame { border: 1px solid var(--line); }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: .9rem; }
+    caption { text-align: left; padding: .65rem .8rem; color: var(--muted); }
+    th, td { text-align: left; vertical-align: top; padding: .68rem .75rem; overflow-wrap: anywhere; }
+    thead th { background: var(--tint); }
+    .method { width: 15%; }
+    .source { width: 14%; }
+    .published { width: 21%; }
+    .implementation { width: 20%; }
+    .validation { width: 30%; }
+    tbody tr { border-top: 1px solid var(--line); }
+    .layer { display: block; margin-bottom: .18rem; color: var(--muted); font-size: .81rem; }
+    .results { margin: .2rem 0 0; padding: 0; list-style: none; }
+    .excerpts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+    figure { margin: 0; padding: .7rem .8rem; border: 1px solid var(--line); break-inside: avoid; }
+    figure > a { display: block; margin-block: .2rem; }
+    figure img { display: block; max-width: 100%; height: auto; }
+    .source-table { width: 25rem; }
+    figcaption, .source-note { margin-top: .35rem; font-size: .88rem; color: var(--muted); }
+    .measurements { margin: .5rem 0; padding-left: 1.35rem; }
+    .measurements li + li { margin-top: .4rem; }
+    a { color: #164f63; text-underline-offset: .14em; }
+    a:focus-visible { outline: 2px solid #164f63; outline-offset: 3px; }
+    @media (max-width: 800px) {
+      .report { padding-block: 1.35rem; }
+      table, caption, tbody, tbody tr, tbody th, td { display: block; }
+      colgroup, thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      tbody th { background: var(--tint); }
+      td { padding: .45rem .75rem; }
+      td:last-child { padding-bottom: .75rem; }
+      td::before { display: block; content: attr(data-label); font-weight: 700; }
+      .excerpts { grid-template-columns: 1fr; }
+    }
+    @media print {
+      .report { max-width: none; padding: 0; }
+      table { font-size: 9pt; }
+      tr { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <main class="report">
+    <header>
+      <h1>So sánh benchmark năm tầng GPS Aetron</h1>
+    </header>
+
+    <section id="methods" aria-label="Bảng đối chiếu benchmark">
+      <div class="table-frame">
+        <table role="table">
+          <caption>Sáu phương pháp chính trong năm tầng xử lý GPS</caption>
+          <colgroup>
+            <col class="method"><col class="source"><col class="published"><col class="implementation"><col class="validation">
+          </colgroup>
+          <thead role="rowgroup">
+            <tr role="row">
+              <th scope="col" role="columnheader">Tầng và phương pháp</th>
+              <th scope="col" role="columnheader">X · Nguồn</th>
+              <th scope="col" role="columnheader">Y · Kết quả công bố</th>
+              <th scope="col" role="columnheader">Mã Aetron</th>
+              <th scope="col" role="columnheader">Z · Kết quả Aetron</th>
+            </tr>
+          </thead>
+          <tbody role="rowgroup">
+            <tr role="row">
+              <th scope="row" role="rowheader"><span class="layer">Tầng 1 · P01</span>Phát hiện ngoại lệ theo động học</th>
+              <td role="cell" data-label="X · Nguồn"><a href="https://doi.org/10.3390/electronics14234694">Li</a> · <a href="https://doi.org/10.1145/2743025">Zheng</a></td>
+              <td role="cell" data-label="Y · Kết quả công bố">Các bài tổng quan. Chưa có số cho bộ ngưỡng Aetron dùng.</td>
+              <td role="cell" data-label="Mã Aetron"><a href="../../lib/features/workout/domain/services/trajectory_preprocessing/trajectory_outlier_detector.dart">Lọc điểm theo độ chính xác, vận tốc, gia tốc và đổi hướng</a>.</td>
+              <td role="cell" data-label="Z · Kết quả Aetron">Bật và tắt P01, giữ cùng EKF cũ trên <strong>2.694 mốc RTK TU Wien</strong>. RMSE vị trí đều <strong>10,18 m</strong>, P01 loại thêm 0 điểm.</td>
+            </tr>
+            <tr role="row">
+              <th scope="row" role="rowheader"><span class="layer">Tầng 2 · P02</span>Kiểm định phần dư bằng NIS</th>
+              <td role="cell" data-label="X · Nguồn"><a href="https://doi.org/10.1002/acs.2571">Piché, phương trình 7</a></td>
+              <td role="cell" data-label="Y · Kết quả công bố">
+                Bảng 1. Mô phỏng quỹ đạo 100 bước và đo tỷ lệ NIS vượt cận trên.
+                <ul class="results">
+                  <li>Nhiễu đúng mô hình <strong>3%</strong></li>
+                  <li>Nhiễu chuyển động ×10 <strong>27%</strong></li>
+                  <li>Nhiễu đo ×10 <strong>27%</strong></li>
+                </ul>
+              </td>
+              <td role="cell" data-label="Mã Aetron"><a href="../../lib/features/workout/domain/services/gnss_correction/adaptive_gnss_correction_engine.dart">Tính NIS cho vị trí GPS 2D</a>. App dùng ngưỡng riêng để giảm trọng số hoặc loại điểm.</td>
+              <td role="cell" data-label="Z · Kết quả Aetron">
+                Tỷ lệ vượt cận trên khi mô phỏng lại Bảng 1.
+                <ul class="results">
+                  <li>Nhiễu đúng mô hình <strong>2,49%</strong></li>
+                  <li>Nhiễu chuyển động ×10 <strong>26,23%</strong></li>
+                  <li>Nhiễu đo ×10 <strong>39,63%</strong></li>
+                </ul>
+                Mã NIS khớp phép tính độc lập trên 20.000 đầu vào 2D, sai lệch ≤ 10<sup>−10</sup>.
+              </td>
+            </tr>
+            <tr role="row">
+              <th scope="row" role="rowheader"><span class="layer">Tầng 3 · Tọa độ</span>Bộ lọc Kalman mở rộng</th>
+              <td role="cell" data-label="X · Nguồn"><a href="https://doi.org/10.1115/1.3662552">Kalman</a></td>
+              <td role="cell" data-label="Y · Kết quả công bố">Nguồn lý thuyết. Chưa có số tương ứng với mô hình GPS Aetron.</td>
+              <td role="cell" data-label="Mã Aetron"><a href="../../lib/features/workout/domain/services/ekf/extended_kalman_filter.dart">EKF ước lượng vị trí, tốc độ và hướng</a> để vẽ tuyến.</td>
+              <td role="cell" data-label="Z · Kết quả Aetron">RMSE vị trí trên <strong>1.535 mốc RTK TU Wien đi bộ</strong>. Luồng Aetron có EKF <strong>2,61 m</strong>, GPS thô 2,06 m, Fixed Alpha 9,41 m.</td>
+            </tr>
+            <tr role="row">
+              <th scope="row" role="rowheader"><span class="layer">Tầng 4 · P03</span>Nội suy Fritsch–Carlson S2</th>
+              <td role="cell" data-label="X · Nguồn"><a href="https://doi.org/10.1137/0717021">Fritsch–Carlson, §4</a></td>
+              <td role="cell" data-label="Y · Kết quả công bố">Mục 5 so đường nội suy của sáu phương pháp trên cùng bộ điểm AKIMA 3. Hình 4d cho thấy S2 giữ tính đơn điệu của dữ liệu.</td>
+              <td role="cell" data-label="Mã Aetron"><a href="../../lib/features/workout/domain/services/trajectory_reconstruction/fritsch_carlson_spline.dart">Spline S2 nội suy khoảng hở tuyến vẽ</a>.</td>
+              <td role="cell" data-label="Z · Kết quả Aetron">
+                Khớp phép tính độc lập từ Hình 4d. RMSE trên 3.255 mốc RTK bị che, so S2 với nối thẳng.
+                <ul class="results">
+                  <li>Đi bộ <strong>2,116 m</strong> so với 2,108 m</li>
+                  <li>Đạp xe <strong>4,481 m</strong> so với 4,448 m</li>
+                </ul>
+              </td>
+            </tr>
+            <tr role="row">
+              <th scope="row" role="rowheader"><span class="layer">Tầng 5 · Quãng đường</span>Haversine và chặn đứng lắc</th>
+              <td role="cell" data-label="X · Nguồn"><a href="https://pub.dev/documentation/geolocator/latest/geolocator/Geolocator/distanceBetween.html">Haversine</a> · <a href="https://doi.org/10.1080/13658816.2015.1086924">Ranacher</a></td>
+              <td role="cell" data-label="Y · Kết quả công bố">Ranacher chứng minh GPS nhiễu có thể làm dư mét. Chưa có số cho quy tắc chặn của Aetron.</td>
+              <td role="cell" data-label="Mã Aetron"><a href="../../lib/features/workout/presentation/screens/record/record_providers.dart#L1860">Cộng cạnh hợp lệ</a>. Cộng 0 m khi GPS cho dấu hiệu đứng yên và báo tốc độ 0 m/s kèm sai số hợp lệ.</td>
+              <td role="cell" data-label="Z · Kết quả Aetron">
+                Sai số phần trăm tuyệt đối trung bình theo đoạn trước khi bật chặn.
+                <ul class="results">
+                  <li>TU Wien đi bộ <strong>1,14%</strong></li>
+                  <li>PedROAM đi bộ <strong>7,63%</strong></li>
+                  <li>TU Wien đạp xe <strong>14,43%</strong></li>
+                </ul>
+                Bật chặn trên GPS chân máy Hervanta. Số đoạn ghi 0 m tăng từ <strong>2/6 lên 4/6</strong>. Chưa đo ca cầm máy đứng lắc.
+              </td>
+            </tr>
+            <tr role="row">
+              <th scope="row" role="rowheader"><span class="layer">Tầng 5 · Năng lượng</span>Ước tính tiêu hao theo MET</th>
+              <td role="cell" data-label="X · Nguồn"><a href="https://doi.org/10.1016/j.jshs.2023.10.010">Adult Compendium 2024</a></td>
+              <td role="cell" data-label="Y · Kết quả công bố">Ví dụ mã <a href="https://pacompendium.com/running/">12026 = 3,3 MET</a> khi chạy chậm 2,6–3,7 mph.</td>
+              <td role="cell" data-label="Mã Aetron"><a href="../../lib/features/profile/domain/entities/user_profile.dart#L50">Tính kcal theo MET × cân nặng × giờ vận động</a>.</td>
+              <td role="cell" data-label="Z · Kết quả Aetron">Khớp bảng gốc ở <strong>35 mã qua 38 điểm tra</strong>. Chưa đo đối chứng kcal trên người.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="paper-excerpts" aria-labelledby="paper-excerpts-title">
+      <h2 id="paper-excerpts-title">Ảnh trích từ nguồn nghiên cứu</h2>
+      <div class="excerpts">
+        <figure>
+          <strong>Kiểm định NIS · Piché</strong>
+          <a href="figures/algorithm-evidence/piche-acceptance-bounds.png"><img src="figures/algorithm-evidence/piche-acceptance-bounds.png" alt="Cận chấp nhận chi bình phương hai phía 95% là 0,001 và 5,024." loading="lazy"></a>
+          <a href="figures/algorithm-evidence/piche-table-1.png"><img class="source-table" src="figures/algorithm-evidence/piche-table-1.png" alt="Bảng 1 của Piché. Cột tỷ lệ NIS vượt cận trên ghi 3%, 27%, 27%, 0% và 0%." loading="lazy"></a>
+          <figcaption>Trang 7, Bảng 1. Tác giả mô phỏng 100 bước và đếm tỷ lệ NIS ngoài khoảng 95%. Ba số <strong>3%, 27%, 27%</strong> nằm ở ba hàng đầu cột <strong>%{ε₀ &gt; B₂}</strong>. <a href="https://trepo.tuni.fi/bitstream/handle/10024/212922/KFconsistency2015.pdf?isAllowed=y&amp;sequence=1#page=7">Bản tác giả tại Đại học Tampere</a></figcaption>
+        </figure>
+        <figure>
+          <strong>Tổng quãng đường · Salvi và cộng sự</strong>
+          <a href="figures/algorithm-evidence/salvi-reference-distance.png"><img src="figures/algorithm-evidence/salvi-reference-distance.png" alt="Bảng 4 dùng khoảng cách đo bằng bánh xe làm chuẩn." loading="lazy"></a>
+          <a href="figures/algorithm-evidence/salvi-outdoor-mae.png"><img src="figures/algorithm-evidence/salvi-outdoor-mae.png" alt="Dòng sai số tuyệt đối trung bình 13,39 m trong Bảng 4." loading="lazy"></a>
+          <figcaption>Trang 11, Bảng 4. Trên 30 lượt đi bộ ngoài trời với 8 điện thoại, sai số tuyệt đối trung bình so với bánh xe đo là 13,39 m. <a href="https://ora.ox.ac.uk/objects/uuid%3Aba8917a1-a2a1-447c-870b-95e93b9a1ff3/files/m86a5eed28d28f2f838e268202ff3fadd#page=11">Bản PDF của Đại học Oxford</a></figcaption>
+        </figure>
+        <figure>
+          <strong>Quãng đường chuẩn · Ranacher và cộng sự</strong>
+          <a href="figures/algorithm-evidence/ranacher-reference-course.png"><img src="figures/algorithm-evidence/ranacher-reference-course.png" alt="Mục 5.1.1 dùng tuyến có khoảng cách chuẩn đã xác định trước." loading="lazy"></a>
+          <figcaption>Mục 5.1.1. Tác giả theo dõi người đi bộ bằng GPS trên tuyến đã biết độ dài để đánh giá tính chất của sai số GPS. <a href="https://pure.tudelft.nl/ws/files/8330693/Why_GPS_makes_distances_bigger_than_they_are.pdf#page=12">PDF của bài báo</a></figcaption>
+        </figure>
+        <figure>
+          <strong>Lắc điện thoại · Shao và cộng sự</strong>
+          <a href="figures/algorithm-evidence/shao-shaking-protocol.png"><img src="figures/algorithm-evidence/shao-shaking-protocol.png" alt="Mục IV.C mô tả duy trì động tác lắc trong ba phút và đếm số bước báo nhầm." loading="lazy"></a>
+          <figcaption>Trang 6, mục IV.C. Thử lắc ngang, dọc, nhẹ và mạnh. Biến đo của bài là số bước báo nhầm. <a href="https://iris.cnr.it/bitstream/20.500.14243/372966/1/prod_389846-doc_134418.pdf#page=6">Bản tác giả</a></figcaption>
+        </figure>
+        <figure>
+          <strong>Tra MET và đo tiêu hao năng lượng</strong>
+          <a href="figures/algorithm-evidence/adult-compendium-12026.png"><img src="figures/algorithm-evidence/adult-compendium-12026.png" alt="Dòng 12026 trong bảng Adult Compendium ghi chạy chậm 2,6 đến 3,7 mph bằng 3,3 MET." loading="lazy"></a>
+          <a href="figures/algorithm-evidence/shcherbina-energy-reference.png"><img src="figures/algorithm-evidence/shcherbina-energy-reference.png" alt="Shcherbina và cộng sự dùng phương pháp đo nhiệt lượng gián tiếp qua khí thở." loading="lazy"></a>
+          <figcaption>Dòng 12026 kiểm chứng phép tra MET. Shcherbina, trang 3, dùng phân tích khí thở để đối chiếu ước tính tiêu hao trên người. <a href="https://pacompendium.com/wp-content/uploads/2024/01/2024-adult-compendium_1_2024.pdf#page=14">Bảng Adult Compendium</a> · <a href="https://mdpi-res.com/d_attachment/jpm/jpm-07-00003/article_deploy/jpm-07-00003-v2.pdf#page=3">PDF Shcherbina</a></figcaption>
+        </figure>
+      </div>
+      <p class="source-note">Hàng P03 mô tả phép so đường cong của Fritsch–Carlson. Trang Hình 4d chưa tải được để chụp trong lượt này. <a href="https://doi.org/10.1137/0717021">Bài báo tại SIAM</a></p>
+    </section>
+
+    <section id="additional-measurements" aria-labelledby="additional-measurements-title">
+      <h2 id="additional-measurements-title">Phép đo bổ sung cho Aetron</h2>
+      <ol class="measurements">
+        <li><strong>Ưu tiên đo tổng km thực tế với điều kiện chặn đã bật.</strong> Đo trên tuyến có chiều dài chuẩn bằng bánh xe đo như Salvi, hoặc dùng quỹ đạo RTK. Báo sai số tuyệt đối theo mét cho từng môn được đánh giá. <a href="https://mhealth.jmir.org/2020/1/e13756/">Salvi và cộng sự</a> · <a href="https://doi.org/10.48436/y6gxm-6mg51">Bộ dữ liệu RTK TU Wien</a></li>
+        <li><strong>Đo riêng đứng lắc, đi rất chậm và đứng lắc rồi đi tiếp.</strong> Thu GPS và gia tốc đồng bộ. Chạy cùng bản ghi khi bật và tắt chặn. Báo mét dư khi chuẩn bằng 0, số mét hụt khi đi chậm và độ trễ khi đi tiếp. Động tác lắc dựa trên giao thức của Shao. Chỉ số mét và độ trễ là cách đánh giá bổ sung của Aetron. <a href="https://iris.cnr.it/bitstream/20.500.14243/372966/1/prod_389846-doc_134418.pdf#page=6">Shao, mục IV.C</a></li>
+        <li><strong>Đo kcal trên người nếu cần kết luận về độ chính xác năng lượng.</strong> So kcal của app với tiêu hao đo qua phân tích khí thở trên cùng khoảng vận động. Nếu chỉ mô tả kcal là ước tính theo bảng MET, phép đối chiếu mã và công thức đã kiểm tra được cách triển khai. <a href="https://doi.org/10.3390/jpm7020003">Shcherbina và cộng sự</a> · <a href="https://doi.org/10.1016/j.jshs.2023.10.010">Adult Compendium 2024</a></li>
+      </ol>
+      <p class="source-note">Kiểm tra riêng luồng lưu buổi GPS. So cùng cặp km và kcal tại thời điểm chốt ghi, sau khi lưu máy và sau khi đồng bộ cloud.</p>
+      <p class="source-note"><a href="AUTOMATED_ALGORITHM_VALIDATION_20261130.md">Kết quả chạy tự động cho toàn bộ nhóm thuật toán và các ca cần thu trên điện thoại</a></p>
+    </section>
+
+  </main>
+</body>
+</html>

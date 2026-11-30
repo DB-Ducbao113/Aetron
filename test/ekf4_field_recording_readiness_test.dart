@@ -536,7 +536,7 @@ void main() {
         expect(metrics['raw_valid_distance_km'], closeTo(0.03, 0.005));
         expect(
           metrics['distance_selection_policy'],
-          'raw_valid_then_raw_total_then_live',
+          'recorded_gps_distance',
         );
         expect(metrics['raw_gps_fix_count'], 11);
         expect(metrics['live_distance_km'], closeTo(0.03, 0.005));
@@ -544,7 +544,7 @@ void main() {
           metrics['saved_distance_km'],
           closeTo(result.session.distanceKm, 1e-9),
         );
-        expect(metrics['saved_minus_live_distance_km'], closeTo(0.0, 0.005));
+        expect(metrics['saved_minus_live_distance_km'], 0);
       },
     );
 

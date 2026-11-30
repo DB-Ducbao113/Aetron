@@ -1,12 +1,18 @@
 import 'dart:convert';
 
 import 'package:isar/isar.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/polyline_compression_service.dart';
 
 part 'local_workout.g.dart';
 
 @collection
 class LocalWorkout {
+  static const _compressedRoutePrefix = 'polyline6:';
+  static const _polyline = PolylineCompressionService();
+  static const _routePrecision = PolylineCompressionService.kHighPrecision;
+
   Id id = Isar.autoIncrement; // Local ID
 
   @Index(unique: true, replace: true)
@@ -56,7 +62,7 @@ class LocalWorkout {
       createdAt: createdAt.toUtc(),
       lapSplits: _decodeLapSplits(lapSplitsJson),
       gpsAnalysis: _decodeGpsAnalysis(gpsAnalysisJson),
-      filteredRouteJson: filteredRouteJson,
+      filteredRouteJson: _decodeCachedFilteredRoute(filteredRouteJson),
       matchedRouteJson: matchedRouteJson,
       routeMatchStatus: routeMatchStatus,
       routeMatchConfidence: routeMatchConfidence,
@@ -65,6 +71,78 @@ class LocalWorkout {
       routeMatchMetricsJson: routeMatchMetricsJson,
     );
   }
+
+  /// Stores a copy of the server-confirmed display geometry. Pending uploads
+  /// and reconstructed segments with per-point metadata retain their JSON.
+  void cacheConfirmedFilteredRoute(String route) {
+    filteredRouteJson = route;
+    final Object? decoded;
+    try {
+      decoded = jsonDecode(route);
+    } on FormatException {
+      return;
+    }
+    if (decoded is! List || decoded.isEmpty) return;
+
+    final segments = <List<LatLng>>[];
+    for (final segment in decoded) {
+      if (segment is! List || segment.isEmpty) return;
+      final points = <LatLng>[];
+      for (final point in segment) {
+        if (point is! Map<String, dynamic> || point.length != 2) return;
+        final lat = point['lat'];
+        final lng = point['lng'];
+        if (lat is! num || lng is! num || !_validCoordinate(lat, lng)) return;
+        points.add(LatLng(lat.toDouble(), lng.toDouble()));
+      }
+      segments.add(points);
+    }
+    final encoded = _polyline.encodeSegments(
+      segments,
+      precision: _routePrecision,
+    );
+    final compressed = '$_compressedRoutePrefix${jsonEncode(encoded)}';
+    if (compressed.length < route.length) filteredRouteJson = compressed;
+  }
+
+  static String _decodeCachedFilteredRoute(String route) {
+    if (!route.startsWith(_compressedRoutePrefix)) return route;
+    try {
+      final segments = jsonDecode(
+        route.substring(_compressedRoutePrefix.length),
+      );
+      if (segments is! List || segments.any((segment) => segment is! String)) {
+        return '[]';
+      }
+      final points = _polyline.decodeSegments(
+        segments.cast<String>(),
+        precision: _routePrecision,
+      );
+      if (points.length != segments.length ||
+          points.any(
+            (segment) => segment.any(
+              (point) => !_validCoordinate(point.latitude, point.longitude),
+            ),
+          )) {
+        return '[]';
+      }
+      return jsonEncode([
+        for (final segment in points)
+          [
+            for (final point in segment)
+              {'lat': point.latitude, 'lng': point.longitude},
+          ],
+      ]);
+    } on FormatException {
+      return '[]';
+    }
+  }
+
+  static bool _validCoordinate(num latitude, num longitude) =>
+      latitude.isFinite &&
+      longitude.isFinite &&
+      latitude.abs() <= 90 &&
+      longitude.abs() <= 180;
 
   static LocalWorkout fromEntity(
     WorkoutSession session, {

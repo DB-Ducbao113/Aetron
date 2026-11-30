@@ -88,8 +88,8 @@ void main() {
       final metrics = jsonDecode(finalization.session.routeMatchMetricsJson) as Map<String, dynamic>;
 
       expect(metrics['preprocessing_enabled'], isTrue);
-      expect(metrics['distance_selection_policy'], equals('aekf_filtered_then_preprocessed_clean'));
-      expect(metrics['filtered_minus_saved_distance_km'], closeTo(0.0, 1e-6));
+      expect(metrics['distance_selection_policy'], 'recorded_gps_distance');
+      expect(metrics['saved_minus_live_distance_km'], 0);
       expect(metrics.containsKey('preprocessing_clean_distance_km'), isTrue);
       expect(metrics.containsKey('preprocessing_drift_eliminated_m'), isTrue);
       expect(metrics.containsKey('preprocessing_stay_points_count'), isTrue);
@@ -100,7 +100,7 @@ void main() {
       expect(metrics['preprocessing_accepted_count'], greaterThanOrEqualTo(2));
     });
 
-    test('Finalizer falls back to preprocessed clean distance when filteredRouteSegments is empty', () {
+    test('Finalizer keeps live distance when filteredRouteSegments is empty', () {
       const finalizer = WorkoutSessionFinalizer();
       const trackingEngine = WorkoutTrackingEngine();
 
@@ -156,11 +156,12 @@ void main() {
 
       final metrics = jsonDecode(finalization.session.routeMatchMetricsJson) as Map<String, dynamic>;
       expect(metrics['preprocessing_enabled'], isTrue);
-      expect(metrics['distance_selection_policy'], equals('preprocessed_clean_then_raw_valid_then_live'));
-      expect(finalization.session.distanceKm, closeTo(0.011, 0.005));
+      expect(metrics['distance_selection_policy'], 'recorded_gps_distance');
+      expect(metrics['preprocessing_clean_distance_km'], greaterThan(0));
+      expect(finalization.session.distanceKm, state.distanceMeters / 1000);
     });
 
-    test('Finalizer falls back safely to legacy policy when preprocessing flag is disabled', () {
+    test('Finalizer keeps live distance when preprocessing is disabled', () {
       const finalizer = WorkoutSessionFinalizer();
       const trackingEngine = WorkoutTrackingEngine();
 
@@ -205,7 +206,8 @@ void main() {
 
       final metrics = jsonDecode(finalization.session.routeMatchMetricsJson) as Map<String, dynamic>;
       expect(metrics['preprocessing_enabled'], isFalse);
-      expect(metrics['distance_selection_policy'], equals('raw_valid_then_raw_total_then_live'));
+      expect(metrics['distance_selection_policy'], 'recorded_gps_distance');
+      expect(finalization.session.distanceKm, state.distanceMeters / 1000);
     });
 
     test('Streaming preprocessor integration correctly filters acceleration spikes in live pipeline', () {

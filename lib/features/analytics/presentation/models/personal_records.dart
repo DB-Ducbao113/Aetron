@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/scientific_result_metadata.dart';
 
 class SingleRecordItem {
   final String id;
@@ -168,9 +169,7 @@ class DetailedPersonalRecords {
     int maxDurSec = 0;
 
     for (final w in workouts) {
-      final dist = w.gpsAnalysis.validDistanceKm > 0
-          ? w.gpsAnalysis.validDistanceKm
-          : w.distanceKm;
+      final dist = w.displayDistanceKm;
 
       final isRun =
           w.activityType.toLowerCase() == 'running' ||

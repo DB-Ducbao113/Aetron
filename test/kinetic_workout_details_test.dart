@@ -311,6 +311,35 @@ void main() {
   });
 
   group('KineticDetailsTelemetryListCard Widget Tests', () {
+    testWidgets('keeps recorded GPS zero kcal before and after sync', (
+      tester,
+    ) async {
+      for (final (metadata, calories) in [
+        ('{"distance_selection_policy":"recorded_gps_distance"}', '0 kcal'),
+        (
+          '{"client_research_summary":{"audit":{"distance_selection_policy":"recorded_gps_distance"}}}',
+          '0 kcal',
+        ),
+        ('{}', '62 kcal'),
+      ]) {
+        await tester.pumpWidget(
+          buildTestable(
+            KineticDetailsTelemetryListCard(
+              workout: mockWorkoutSession.copyWith(
+                distanceKm: 1,
+                caloriesKcal: 0,
+                routeMatchMetricsJson: metadata,
+              ),
+              useMetricUnits: true,
+              currentLang: AppLanguage.vi,
+            ),
+          ),
+        );
+
+        expect(find.text(calories), findsOneWidget);
+      }
+    });
+
     testWidgets('renders all telemetry rows and excludes environment field', (tester) async {
       await tester.pumpWidget(
         buildTestable(

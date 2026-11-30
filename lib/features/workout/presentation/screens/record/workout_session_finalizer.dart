@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:fitness_exercise_application/core/constants/debug_config.dart';
 import 'package:fitness_exercise_application/features/profile/domain/entities/user_profile.dart';
+import 'package:fitness_exercise_application/features/workout/domain/constants/workout_processing_contract.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/trajectory_preprocessing/batch_trajectory_preprocessor.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/trajectory_preprocessing/kinematic_limits.dart';
@@ -109,9 +110,11 @@ class WorkoutSessionFinalizer {
           activityType: state.activityType,
           method:
               reconstructionMethod ??
-              (kTrajectoryReconstructionMethod == 'monotonePchip'
-                  ? ReconstructionMethod.monotonePchip
-                  : ReconstructionMethod.linearChord),
+              switch (kTrajectoryReconstructionMethod) {
+                'monotonePchip' => ReconstructionMethod.monotonePchip,
+                'fritschCarlsonS2' => ReconstructionMethod.fritschCarlsonS2,
+                _ => ReconstructionMethod.linearChord,
+              },
         );
         // On dense routes prefer the existing validated display geometry.
         if (candidate.interpolatedPointCount > 0 ||
@@ -145,7 +148,15 @@ class WorkoutSessionFinalizer {
 
     final double distanceKm;
     final String distanceSelectionPolicy;
-    if (state.stepDistanceMeters > 0) {
+    if (rawGpsPositions.isNotEmpty &&
+        const ['walking', 'running', 'cycling'].contains(
+          state.activityType.toLowerCase(),
+        )) {
+      distanceKm = WorkoutMetricsCalculator.distanceMetersToKm(
+        state.distanceMeters,
+      );
+      distanceSelectionPolicy = kRecordedGpsDistancePolicy;
+    } else if (state.stepDistanceMeters > 0) {
       // The provider records step-only distance separately and breaks its
       // genuine GNSS route when recovering. Do not re-add the gap or the
       // display-only P03 route, and never discard step-only contributions.
@@ -191,7 +202,9 @@ class WorkoutSessionFinalizer {
     );
 
     var resolvedCalories = caloriesBurned;
-    if (userProfile != null) {
+    if (distanceSelectionPolicy == kRecordedGpsDistancePolicy) {
+      resolvedCalories = distanceKm > 0 ? state.caloriesBurned : 0;
+    } else if (userProfile != null) {
       final recalculated = WorkoutMetricsCalculator.computeCaloriesKcal(
         profile: userProfile,
         activityType: state.activityType,
@@ -237,6 +250,8 @@ class WorkoutSessionFinalizer {
       'step_distance_m': state.stepDistanceMeters,
       'gps_live_distance_m': state.gpsDistanceMeters,
       'oxford_detected_step_count': state.researchDetectedSteps,
+      if (state.activityType.toLowerCase() == 'walking')
+        'forest_oak_detected_step_count': state.forestOakDetectedSteps,
       'xu_detected_step_count': state.xuDetectedSteps,
       if (state.stepDistanceMeters > 0)
         'step_length_fallback':
@@ -266,7 +281,9 @@ class WorkoutSessionFinalizer {
           filteredRouteDistanceM / 1000.0 - distanceKm,
       'raw_valid_distance_km': gpsAnalysis.validDistanceKm,
       'preprocessing_enabled': preprocessorResult != null,
-      'preprocessing_distance_policy_enabled': enableTrajectoryPreprocessing,
+      'preprocessing_distance_policy_enabled':
+          enableTrajectoryPreprocessing &&
+          distanceSelectionPolicy != kRecordedGpsDistancePolicy,
       if (preprocessorResult != null) ...{
         'preprocessing_clean_distance_km':
             preprocessorResult.cleanDistanceMeters / 1000.0,
@@ -330,9 +347,9 @@ class WorkoutSessionFinalizer {
           ? _encodeReconstructedSegments(reconstructionResult.points)
           : '[]',
       routeMatchStatus: reconstructionResult != null
-          ? (reconstructionResult.method == ReconstructionMethod.monotonePchip
-                ? 'reconstructed_pchip'
-                : 'reconstructed_linear')
+          ? (reconstructionResult.method == ReconstructionMethod.linearChord
+                ? 'reconstructed_linear'
+                : 'reconstructed_pchip')
           : 'pending',
       routeDistanceSource: 'filtered',
       routeMatchMetricsJson: jsonEncode(routeMetrics),

@@ -58,10 +58,12 @@ class WorkoutRemoteDataSource {
       ..remove('matched_distance_km')
       ..remove('route_match_metrics_json');
     final research = buildResearchResult(session);
+    if (research != null) {
+      payload['client_research_result_json'] = research;
+    }
     final filtered = _decodeRouteSafely(session.filteredRouteJson);
     await _supabase.from(DbTables.workoutSessions).upsert({
       ...payload,
-      'client_research_result_json': ?research,
       if (filtered.isNotEmpty) 'filtered_route_json': filtered,
       'processing_status': kClientProcessingStatus,
       'metrics_version': kClientMetricsVersion,
@@ -151,8 +153,28 @@ class WorkoutRemoteDataSource {
 
   @visibleForTesting
   static WorkoutSession decodeRemoteSession(Map<String, dynamic> row) {
-    return WorkoutSessionModel.fromJson(row).toEntity().copyWith(
-      routeMatchMetricsJson: ScientificResultMetadata.fromRemote(row),
+    final metadata = ScientificResultMetadata.fromRemote(row);
+    final session = WorkoutSessionModel.fromJson(row).toEntity();
+    final rejection = ScientificResultMetadata.movementRejectionReason(
+      metadata,
+    );
+    final serverAudit = ScientificResultMetadata.decode(metadata);
+    final recordedValidity =
+        row['processing_status'] == kClientFinalizedStatus &&
+            ScientificResultMetadata.usesRecordedGpsDistance(serverAudit)
+        ? serverAudit['workout_validity_status']
+        : null;
+    return session.copyWith(
+      routeMatchMetricsJson: metadata,
+      gpsAnalysis: rejection == null && recordedValidity is! String
+          ? session.gpsAnalysis
+          : WorkoutGpsAnalysis.fromJson({
+              if (rejection != 'stationary_gps')
+                ...session.gpsAnalysis.toJson(),
+              'validityFlag': rejection == null
+                  ? recordedValidity
+                  : WorkoutValidityFlag.unverified.name,
+            }),
     );
   }
 

@@ -40,7 +40,7 @@ final supabaseClientProvider = AutoDisposeProvider<SupabaseClient>.internal(
 );
 
 typedef SupabaseClientRef = AutoDisposeProviderRef<SupabaseClient>;
-String _$currentUserIdHash() => r'988a933ba42f5e2197734a30c2f6e4695c8ceaa2';
+String _$currentUserIdHash() => r'211b2c7bb37ba341f6c9430de39afd0705c3deac';
 
 /// Current User ID Provider
 ///

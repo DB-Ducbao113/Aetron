@@ -20,9 +20,9 @@
 | **[HP25]** | *Human Activity Recognition Dataset for Pedestrians with Mobility Disabilities (HAR-PMD).* Scientific Data 13 (2025) | https://doi.org/10.1038/s41597-025-06527-y | Dataset `10.5281/zenodo.7939223` | **SDD-06 (Kiểm thử tổng quát hoá ngoài phân phối & locomotion confounding)** |
 | **[S18]** | Salvi, Velardo, Brynes, Tarassenko (Oxford). *An optimised algorithm for accurate steps counting from smart-phone accelerometry.* EMBC 2018, pp. 4423–4427 | https://doi.org/10.1109/EMBC.2018.8513319 | [PDF](papers/10_1109_EMBC_2018_8513319.pdf) | **SDD-04, 05 (Đếm bước đi bộ)** |
 | **[X22]** | Xu, Li, Li, Yu. *Smartphone-based unconstrained step detection fusing a variable sliding window and an adaptive threshold.* Remote Sens. 14(12), 2926 (2022) | https://doi.org/10.3390/rs14122926 | Link OA (MDPI) | **SDD-04, 05 (Đếm bước chạy bộ)** |
-| **[Sk10]** | Skog, Händel, Nilsson, Rantakokko. *Zero-velocity detection — an algorithm evaluation.* IEEE TBME 57(11), 2657–2666 (2010) | https://doi.org/10.1109/TBME.2010.2060723 | Link DOI | **SDD-04 (MV-GLRT loại bước giả khi đứng yên)** |
+| **[Sk10]** | Skog, Händel, Nilsson, Rantakokko. *Zero-velocity detection — an algorithm evaluation.* IEEE TBME 57(11), 2657–2666 (2010) | https://doi.org/10.1109/TBME.2010.2060723 | Link DOI | **SDD-04 (Công thức phương sai véc-tơ trên IMU gắn chân, đối chiếu với cổng độ lớn của app)** |
 | **[BH13]** | Brajdic, Harle. *Walk detection and step counting on unconstrained smartphones.* UbiComp 2013, pp. 225–234 | https://doi.org/10.1145/2493432.2493449 | Link DOI | **SDD-04 (Khái niệm walk-bout & benchmark)** |
-| **[R12]** | Renaudin, Susi, Lachapelle. *Step length estimation using handheld inertial sensors.* Sensors 12, 8507–8525 (2012) | https://doi.org/10.3390/s120708507 | Link OA (MDPI) | Độ dài bước Eq.8 (đã nghiệm thu) |
+| **[R12]** | Renaudin, Susi, Lachapelle. *Step length estimation using handheld inertial sensors.* Sensors 12, 8507–8525 (2012) | https://doi.org/10.3390/s120708507 | Link OA (MDPI) | Dạng phương trình 8, fit lại hệ số theo dữ liệu benchmark |
 
 ## B. Nhóm mở rộng / Future Work (Không bắt buộc trước hạn nộp thesis)
 

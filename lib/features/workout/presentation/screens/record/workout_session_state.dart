@@ -48,6 +48,7 @@ class WorkoutSessionState {
   final double stepDistanceMeters;
   final double gpsDistanceMeters;
   final int researchDetectedSteps;
+  final int forestOakDetectedSteps;
   final int xuDetectedSteps;
   final int caloriesBurned;
   final List<LatLng> filteredRoutePoints;
@@ -104,6 +105,7 @@ class WorkoutSessionState {
     this.stepDistanceMeters = 0,
     this.gpsDistanceMeters = 0,
     this.researchDetectedSteps = 0,
+    this.forestOakDetectedSteps = 0,
     this.xuDetectedSteps = 0,
     this.caloriesBurned = 0,
     this.filteredRoutePoints = const [],
@@ -155,6 +157,7 @@ class WorkoutSessionState {
     double? stepDistanceMeters,
     double? gpsDistanceMeters,
     int? researchDetectedSteps,
+    int? forestOakDetectedSteps,
     int? xuDetectedSteps,
     int? caloriesBurned,
     List<LatLng>? filteredRoutePoints,
@@ -206,6 +209,8 @@ class WorkoutSessionState {
       gpsDistanceMeters: gpsDistanceMeters ?? this.gpsDistanceMeters,
       researchDetectedSteps:
           researchDetectedSteps ?? this.researchDetectedSteps,
+      forestOakDetectedSteps:
+          forestOakDetectedSteps ?? this.forestOakDetectedSteps,
       xuDetectedSteps: xuDetectedSteps ?? this.xuDetectedSteps,
       caloriesBurned: caloriesBurned ?? this.caloriesBurned,
       filteredRoutePoints: filteredRoutePoints ?? this.filteredRoutePoints,

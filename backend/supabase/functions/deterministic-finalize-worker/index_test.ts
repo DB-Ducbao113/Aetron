@@ -4,6 +4,10 @@ import {
   incompleteRawEvidence,
   parseClientRoute,
 } from "./index.ts";
+import { compendiumDistanceMet } from "../_shared/compendium_met.ts";
+import publishedMet from "../../../../test/helpers/benchmark/compendium_2024_rows.json" with {
+  type: "json",
+};
 
 function assert(condition: unknown, message = "Assertion failed") {
   if (!condition) throw new Error(message);
@@ -14,6 +18,19 @@ function assertEquals(actual: unknown, expected: unknown) {
     throw new Error(`Expected ${expected}, got ${actual}`);
   }
 }
+
+Deno.test("Compendium matches all 35 published activity codes used by Aetron", () => {
+  const codes = new Set<string>();
+  for (const [activity, rows] of Object.entries(publishedMet)) {
+    for (const [mph, code, met] of rows) {
+      const result = compendiumDistanceMet(activity, Number(mph) * 1.609344);
+      assertEquals(result?.code, code);
+      assertEquals(result?.met, met);
+      codes.add(String(code));
+    }
+  }
+  assertEquals(codes.size, 35);
+});
 
 const workout = {
   id: "00000000-0000-0000-0000-000000000001",
@@ -68,6 +85,204 @@ Deno.test("cycling at allowed 3:00/km or slower remains valid", () => {
     true,
   );
   assertEquals(metrics.routeMatchMetricsJson.suspicious_segment_count, 0);
+});
+
+Deno.test("a brief cycling peak over 20 km/h keeps the surrounding distance", () => {
+  const metrics = computeCanonicalMetrics({
+    workout,
+    rawGpsPoints: Array.from(
+      { length: 31 },
+      (_, second) => gpsPoint(second, second * 4 + (second === 10 ? 3 : 0)),
+    ),
+    rawStepIntervals: [],
+    userProfile: null,
+  });
+
+  assertEquals(metrics.distanceKm, 0.120);
+  assertEquals(metrics.routeMatchMetricsJson.suspicious_segment_count, 0);
+});
+
+Deno.test("an isolated cycling GPS spike is excluded while adjacent motion counts", () => {
+  const metrics = computeCanonicalMetrics({
+    workout,
+    rawGpsPoints: Array.from(
+      { length: 31 },
+      (_, second) => gpsPoint(second, second * 4 + (second === 10 ? 42 : 0)),
+    ),
+    rawStepIntervals: [],
+    userProfile: null,
+  });
+
+  assertEquals(metrics.distanceKm, 0.120);
+  assertEquals(metrics.routeMatchMetricsJson.cycling_spike_point_count, 1);
+  assertEquals(
+    metrics.filteredRouteJson.flat().some((point) =>
+      point.lat === gpsPoint(10, 82).latitude
+    ),
+    false,
+  );
+});
+
+Deno.test("cycling spike screening respects GPS gaps and recovery marks", () => {
+  const cases = [
+    [gpsPoint(0, 0), gpsPoint(1, 4), gpsPoint(2, 80), gpsPoint(7, 8)],
+    [
+      gpsPoint(0, 0),
+      gpsPoint(1, 4),
+      { ...gpsPoint(2, 80), device_source: "gps_recovery" },
+      gpsPoint(3, 8),
+    ],
+  ];
+
+  for (const rawGpsPoints of cases) {
+    const metrics = computeCanonicalMetrics({
+      workout,
+      rawGpsPoints,
+      rawStepIntervals: [],
+      userProfile: null,
+    });
+
+    assertEquals(metrics.distanceKm, 0.004);
+    assertEquals(metrics.routeMatchMetricsJson.cycling_spike_point_count, 0);
+  }
+});
+
+Deno.test("an outdoor step claim without a GPS route remains unverified and preserves steps", () => {
+  const endedAt = gpsPoint(60, 0).timestamp;
+  const result = computeCanonicalMetrics({
+    workout: {
+      ...workout,
+      activity_type: "walking",
+      ended_at: endedAt,
+      duration_sec: 60,
+      moving_time_sec: 60,
+      calories_kcal: 10,
+      steps: 120,
+    },
+    rawGpsPoints: Array.from(
+      { length: 61 },
+      (_, second) => gpsPoint(second, 0),
+    ),
+    rawStepIntervals: [{
+      interval_start: workout.started_at,
+      interval_end: endedAt,
+      steps_count: 120,
+    }],
+    userProfile: { weight_kg: 70, gender: null },
+  });
+
+  assertEquals(
+    result.routeMatchMetricsJson.workout_validity_status,
+    "unverified",
+  );
+  assertEquals(result.routeMatchMetricsJson.workout_validity_reason, undefined);
+  assertEquals(result.distanceKm, 0);
+  assertEquals(result.steps, 120);
+  assertEquals(result.caloriesKcal, 0);
+  assertEquals(result.movingTimeSec, 60);
+});
+
+Deno.test("a stationary indoor GPS trace does not erase treadmill steps", () => {
+  const result = computeCanonicalMetrics({
+    workout: {
+      ...workout,
+      activity_type: "walking",
+      mode: "indoor",
+      distance_km: 0.09,
+      steps: 120,
+    },
+    rawGpsPoints: [gpsPoint(0, 0), gpsPoint(5, 0)].map((fix) => ({
+      ...fix,
+      speed: 0,
+    })),
+    rawStepIntervals: [],
+    userProfile: null,
+  });
+  assertEquals(
+    result.routeMatchMetricsJson.workout_validity_status,
+    "unverified",
+  );
+  assertEquals(result.distanceKm, 0.09);
+  assertEquals(result.steps, 120);
+});
+
+Deno.test("continuous slow displacement cannot erase outdoor walking steps", () => {
+  const speed = 0.2;
+  const latitude = 61.45;
+  const metersPerLongitudeDegree = 2 * Math.PI * 6371000 *
+    Math.cos(latitude * Math.PI / 180) / 360;
+  const rawGpsPoints = Array.from({ length: 61 }, (_, second) => ({
+    ...gpsPoint(second, 0),
+    latitude,
+    longitude: 23.85 + speed * second / metersPerLongitudeDegree,
+    accuracy: 5,
+    speed,
+  }));
+  const result = computeCanonicalMetrics({
+    workout: {
+      ...workout,
+      activity_type: "walking",
+      ended_at: rawGpsPoints.at(-1)!.timestamp,
+      duration_sec: 60,
+      moving_time_sec: 60,
+      distance_km: 0.012,
+      steps: 60,
+    },
+    rawGpsPoints,
+    rawStepIntervals: [],
+    userProfile: null,
+  });
+
+  assert(
+    result.routeMatchMetricsJson.workout_validity_reason !== "stationary_gps",
+  );
+  assertEquals(result.steps, 60);
+  assertEquals(result.movingTimeSec, 60);
+});
+
+Deno.test("a short stationary window cannot invalidate a longer outdoor session", () => {
+  const result = computeCanonicalMetrics({
+    workout: { ...workout, activity_type: "walking", steps: 45 },
+    rawGpsPoints: [gpsPoint(0, 0), gpsPoint(5, 0)].map((fix) => ({
+      ...fix,
+      speed: 0,
+    })),
+    rawStepIntervals: [],
+    userProfile: null,
+  });
+  assertEquals(result.steps, 45);
+  assertEquals(
+    result.routeMatchMetricsJson.workout_validity_status,
+    "unverified",
+  );
+  assertEquals(
+    result.routeMatchMetricsJson.workout_validity_reason,
+    undefined,
+  );
+});
+
+Deno.test("ordinary walking with a corroborated raw route can still be verified", () => {
+  const result = computeCanonicalMetrics({
+    workout: {
+      ...workout,
+      activity_type: "walking",
+      ended_at: gpsPoint(60, 0).timestamp,
+      duration_sec: 60,
+      steps: 45,
+    },
+    rawGpsPoints: Array.from({ length: 61 }, (_, second) => ({
+      ...gpsPoint(second, second * 1.2),
+      speed: 1.2,
+    })),
+    rawStepIntervals: [],
+    userProfile: null,
+  });
+  assertEquals(result.steps, 45);
+  assertEquals(result.distanceKm, 0.072);
+  assertEquals(
+    result.routeMatchMetricsJson.workout_validity_status,
+    "verified",
+  );
 });
 
 Deno.test("cycling at 2:00/km is flagged and excluded from canonical distance", () => {
@@ -223,11 +438,12 @@ Deno.test("Compendium MET preserves zero when known moving time is zero", () => 
   assertEquals(metrics.caloriesKcal, 0);
 });
 
-Deno.test("Compendium walking and cycling use published speed-specific MET", () => {
+Deno.test("Compendium walking, running and cycling use published speed-specific MET", () => {
   for (
     const [activity, mph, met] of [
       ["walking", 3, 3.8],
       ["walking", 3.7, 4.8],
+      ["running", 3.2, 3.3],
       ["running", 5.6, 9],
       ["running", 6.2, 9.3],
       ["cycling", 11, 6.8],
@@ -270,6 +486,7 @@ function scientificResult(overrides: Record<string, unknown> = {}) {
     duration_sec: 300,
     moving_time_sec: 300,
     steps: 0,
+    calories_kcal: 0,
     filtered_route: researchRoute,
     reconstructed_route: researchRoute,
     reconstruction_status: "reconstructed_pchip",
@@ -291,6 +508,7 @@ function replayScientific(claim: unknown, rawGpsPoints = cleanRaw) {
     workout: {
       ...workout,
       distance_km: clientDistance,
+      calories_kcal: 0,
       client_research_result_json: claim,
     },
     rawGpsPoints,
@@ -298,6 +516,83 @@ function replayScientific(claim: unknown, rawGpsPoints = cleanRaw) {
     userProfile: null,
   });
 }
+
+Deno.test("the GPS audit preserves the stored recording distance", () => {
+  const claim = scientificResult({
+    moving_time_sec: 300,
+    audit: {
+      scientific_result_version: 1,
+      distance_selection_policy: "recorded_gps_distance",
+      raw_gps_fix_count: 2,
+      live_distance_km: clientDistance,
+    },
+  });
+  const result = replayScientific(claim, [gpsPoint(0, 0), gpsPoint(1, 0)]);
+  const audit = result.routeMatchMetricsJson
+    .client_scientific_reconciliation as Record<string, unknown>;
+  assertEquals(result.distanceKm, clientDistance);
+  assertEquals(result.routeMatchMetricsJson.workout_validity_status, "unverified");
+  assertEquals(audit.server_raw_distance_km, 0);
+  assertEquals(audit.exact_replay, false);
+
+  const inconsistent = replayScientific({
+    ...claim,
+    distance_km: clientDistance * 2,
+  }, [gpsPoint(0, 0), gpsPoint(1, 0)]);
+  assertEquals(inconsistent.distanceKm, 0);
+  assertEquals(
+    (inconsistent.routeMatchMetricsJson.client_scientific_reconciliation as
+      Record<string, unknown>).selected,
+    false,
+  );
+
+  const inflated = computeCanonicalMetrics({
+    workout: {
+      ...workout,
+      distance_km: 1,
+      calories_kcal: 0,
+      client_research_result_json: {
+        ...claim,
+        distance_km: 1,
+        audit: {
+          ...claim.audit,
+          live_distance_km: 1,
+          raw_gps_fix_count: cleanRaw.length,
+        },
+      },
+    },
+    rawGpsPoints: cleanRaw,
+    rawStepIntervals: [],
+    userProfile: null,
+  });
+  assertEquals(inflated.distanceKm, 1);
+  assertEquals(inflated.routeMatchMetricsJson.workout_validity_status, "unverified");
+});
+
+Deno.test("recorded GPS kcal are carried through sync even when the profile weight changes", () => {
+  const claim = scientificResult({
+    calories_kcal: 7,
+    audit: {
+      scientific_result_version: 1,
+      distance_selection_policy: "recorded_gps_distance",
+      raw_gps_fix_count: cleanRaw.length,
+      live_distance_km: clientDistance,
+    },
+  });
+  const result = computeCanonicalMetrics({
+    workout: {
+      ...workout,
+      distance_km: clientDistance,
+      calories_kcal: 7,
+      client_research_result_json: claim,
+    },
+    rawGpsPoints: cleanRaw,
+    rawStepIntervals: [],
+    userProfile: { weight_kg: 90, gender: null },
+  });
+  assertEquals(result.distanceKm, clientDistance);
+  assertEquals(result.caloriesKcal, 7);
+});
 
 Deno.test("clean bounded client AEKF distance is retained; P03 is archived only", () => {
   const result = replayScientific(scientificResult());

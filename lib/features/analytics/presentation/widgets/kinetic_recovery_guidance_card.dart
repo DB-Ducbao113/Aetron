@@ -1,6 +1,7 @@
 import 'package:fitness_exercise_application/features/analytics/presentation/models/time_period.dart';
 import 'package:fitness_exercise_application/features/shell/presentation/providers/main_tab_controller_provider.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/scientific_result_metadata.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -25,11 +26,7 @@ class KineticRecoveryGuidanceCard extends ConsumerWidget {
     final int sessionCount = workouts.length;
     final double totalKm = workouts.fold(
       0.0,
-      (sum, item) =>
-          sum +
-          (item.gpsAnalysis.validDistanceKm > 0
-              ? item.gpsAnalysis.validDistanceKm
-              : item.distanceKm),
+      (sum, item) => sum + item.displayDistanceKm,
     );
 
     // Scale strain thresholds according to the viewing period
