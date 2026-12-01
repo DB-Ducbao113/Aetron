@@ -38,16 +38,23 @@ const _sha256 =
 const _workerFixture = 'docs/research/wp05_record_worker_fixture_20261201.json';
 const _workerSha256 =
     'ae22fef695783bf0f3e6232d5261ed4066bc00bb6af8b9247d4376d22fa5996d';
+const _contractFixture = 'docs/research/wp14_contract_fixture_20261201.json';
+const _contractSha256 =
+    '226ba957182403ef41932de387affe78132841884915ead940d7edf00bcfaabc';
 const _sensorChannel = 'dev.fluttercommunity.plus/sensors';
 typedef _Row = Map<String, dynamic>;
 
 void main() {
+  final contract = Platform.environment['AETRON_WP14_CONTRACT'] == 'true';
+  final strict = Platform.environment['AETRON_WP14_STRICT'] == 'true';
   final followingLeg =
       Platform.environment['AETRON_WP05_RECORD_FOLLOWING'] == 'true';
   final bytes = File(
-    followingLeg ? _workerFixture : _fixture,
+    contract ? _contractFixture : (followingLeg ? _workerFixture : _fixture),
   ).readAsBytesSync();
-  final expectedDigest = followingLeg ? _workerSha256 : _sha256;
+  final expectedDigest = contract
+      ? _contractSha256
+      : (followingLeg ? _workerSha256 : _sha256);
   if (sha256.convert(bytes).toString() != expectedDigest) {
     throw StateError('Record replay fixture SHA-256 mismatch');
   }
@@ -57,6 +64,9 @@ void main() {
   final sourceCases = (fixture['cases'] as List).cast<_Row>();
   final cadenceControl =
       Platform.environment['AETRON_WP11_CADENCE_CONTROL'] == 'true';
+  if (contract && (followingLeg || cadenceControl)) {
+    throw StateError('WP-14 contracts use their own fixed membership');
+  }
   if (cadenceControl && followingLeg) {
     throw StateError('Cadence and following-leg comparisons are separate');
   }
@@ -67,7 +77,7 @@ void main() {
       : null;
   final captureControl =
       Platform.environment['AETRON_WP12_CAPTURE_CONTROL'] == 'true';
-  if (captureControl && (followingLeg || cadenceControl)) {
+  if (captureControl && (contract || followingLeg || cadenceControl)) {
     throw StateError('Capture-time cases need their own result file');
   }
   final cases = captureControl
@@ -89,7 +99,11 @@ void main() {
     expect(sha256.convert(bytes).toString(), expectedDigest);
     expect(
       cases.length,
-      captureControl ? 3 : (cadenceControl ? 2 : (followingLeg ? 3 : 17)),
+      contract
+          ? 22
+          : (captureControl
+                ? 3
+                : (cadenceControl ? 2 : (followingLeg ? 3 : 17))),
     );
   });
 
@@ -148,6 +162,9 @@ void main() {
         'timers': timers,
         ...observations,
       });
+      if (contract && strict) {
+        expect(observations['contract_failures'], isEmpty);
+      }
     });
   }
   tearDownAll(() {
@@ -251,9 +268,12 @@ Future<_Row> _replay(
   _Row entry,
   DateTime origin,
   _Row defaults,
-  DateTime Function() now,
+  DateTime Function() clock,
   Duration Function() elapsed,
 ) async {
+  var wallOffset = Duration.zero;
+  DateTime now() => clock().add(wallOffset);
+  final isContract = (entry['id'] as String).startsWith('W14-');
   final locations = _Locations();
   final steps = _StepUpdates(entry['synthetic_cadence_spm'] as int?);
   final remote = _NoRemote();
@@ -293,6 +313,7 @@ Future<_Row> _replay(
   final activity = entry['mode'] as String;
   final observed = <_Row>[];
   final transitions = <_Row>[];
+  final contractFailures = <_Row>[];
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   const pressure = '$_sensorChannel/barometer';
@@ -342,6 +363,7 @@ Future<_Row> _replay(
       final kind = event['kind'] as String;
       final capture = event['capture_ms'] as int?;
       final stateBefore = container.read(workoutSessionProvider);
+      final routeBefore = stateBefore.routePoints.length;
       Future<void> completeLifecycle(Future<void> operation) async {
         var completed = false;
         final settled = operation.whenComplete(() => completed = true);
@@ -387,17 +409,22 @@ Future<_Row> _replay(
           steps.deliver(
             event['delta_steps'] as int,
             stamp(capture!),
-            event['source'] == 'xu'
-                ? StepSensorSource.xuRunning
-                : StepSensorSource.forestOak,
-            motionIntervals: [
-              for (final interval in (event['support'] as List? ?? const []))
-                (
-                  start: origin.add(Duration(microseconds: interval.$1 as int)),
-                  end: origin.add(Duration(microseconds: interval.$2 as int)),
-                ),
-            ],
+            _stepSource(event['source']),
+            motionIntervals: _motionSupport(event['support'], origin),
           );
+        case 'step_dto':
+          steps.forwardDto(
+            event['active'] as int,
+            event['delta_steps'] as int,
+            capture == null ? null : stamp(capture),
+            now(),
+            _stepSource(event['source']),
+          );
+        case 'unowned_step_signal':
+          expect(steps.events.hasListener, isFalse);
+          steps.deliver(5, now(), StepSensorSource.forestOak);
+        case 'wall_offset':
+          wallOffset = Duration(milliseconds: event['wall_offset_ms'] as int);
         case 'plugin_cumulative':
           expect(steps.events.hasListener, isTrue);
           steps.plugin(event['count'] as int, stamp(capture!));
@@ -430,6 +457,7 @@ Future<_Row> _replay(
               pending,
               stamp(event['flush_capture_ms'] as int),
               StepSensorSource.forestOak,
+              motionIntervals: _motionSupport(event['flush_support'], origin),
             );
           }
           final done = kind == 'pause'
@@ -469,6 +497,11 @@ Future<_Row> _replay(
         }
         expect(state.status, RecordingState.finished);
         expect(repository.saved, isNotEmpty);
+        if (isContract) {
+          expect(repository.saved.last.distanceKm, state.distanceMeters / 1000);
+          expect(repository.saved.last.steps, state.stepCount);
+          expect(repository.saved.last.movingTimeSec, state.movingTimeSeconds);
+        }
         if ((entry['id'] as String).startsWith('W11-')) {
           expect(state.stepCount, 40);
           final measured = entry['synthetic_cadence_spm'] != null;
@@ -479,6 +512,49 @@ Future<_Row> _replay(
               0.27545807799439775;
           expect(state.stepDistanceMeters, closeTo(40 * expectedStepM, 1e-10));
           expect(repository.saved.last.distanceKm, state.distanceMeters / 1000);
+        }
+      }
+      final distanceDelta = state.distanceMeters - stateBefore.distanceMeters;
+      final stepDelta = state.stepCount - stateBefore.stepCount;
+      final movingDelta =
+          state.movingTimeSeconds - stateBefore.movingTimeSeconds;
+      final gpsDelta = state.gpsDistanceMeters - stateBefore.gpsDistanceMeters;
+      if (isContract) {
+        expect(
+          state.movingTimeSeconds,
+          inInclusiveRange(0, state.durationSeconds),
+        );
+        expect(state.distanceMeters, isNonNegative);
+        if (activity == 'Cycling') expect(state.stepDistanceMeters, 0);
+        final check = event['oracle'];
+        final met = switch (check) {
+          'gps-positive' => gpsDelta > 0,
+          'reseed' => distanceDelta == 0 && state.recordingSource == 'gps',
+          'gps-unchanged' =>
+            gpsDelta == 0 && state.routePoints.length == routeBefore,
+          'no-edge' => distanceDelta == 0,
+          'step-unchanged' => stepDelta == 0 && distanceDelta == 0,
+          'exact-seven' => state.stepCount == 7,
+          'unknown-motion' => movingDelta == 0,
+          'terminal-supported' =>
+            movingDelta == 1 &&
+                stepDelta == 3 &&
+                state.routePoints.isEmpty &&
+                state.currentLatLng == null,
+          null => true,
+          _ => throw StateError('Unknown WP-14 contract: $check'),
+        };
+        if (!met) {
+          contractFailures.add({
+            'receipt_ms': receipt,
+            'check': check,
+            'gps_delta_m': gpsDelta,
+            'distance_delta_m': distanceDelta,
+            'step_delta': stepDelta,
+            'total_steps': state.stepCount,
+            'moving_delta_s': movingDelta,
+            'source': state.recordingSource,
+          });
         }
       }
       observed.add({
@@ -503,7 +579,7 @@ Future<_Row> _replay(
         'kcal': state.caloriesBurned,
         'raw_gps': rawGps.length,
         'raw_steps': rawSteps.fold<int>(0, (sum, row) => sum + row.stepsCount),
-        'current_lat': state.currentLatLng?.latitude,
+        'current_lat': _jsonNumber(state.currentLatLng?.latitude),
         'route_points_in_state': state.routePoints.length,
         'iod_snapshot_receipt_ms': snapshot?.timestamp
             .difference(origin)
@@ -522,11 +598,30 @@ Future<_Row> _replay(
         'last_valid_pressure_capture_age_ms': pressureCaptureMs == null
             ? null
             : receipt - pressureCaptureMs,
+        if (isContract) ...{
+          'gps_distance_m': state.gpsDistanceMeters,
+          'gps_delta_m': gpsDelta,
+          'step_delta': stepDelta,
+          'distance_delta_m': distanceDelta,
+          'moving_delta_s': movingDelta,
+          'stationary_by_gps': state.isStationaryByGps,
+          'has_geographic_position': state.currentLatLng != null,
+          'oracle': event['oracle'],
+          'offered_active_steps': event['active'],
+          'offered_steps': event['delta_steps'],
+          'offered_step_source': event['source'],
+          'wall_offset_ms': wallOffset.inMilliseconds,
+        },
       });
     }
     return {
-      if ((entry['id'] as String).startsWith('W05-'))
-        'worker_input': _workerInput(repository.saved.last, rawGps),
+      if (isContract || (entry['id'] as String).startsWith('W05-'))
+        'worker_input': _workerInput(
+          repository.saved.last,
+          rawGps,
+          isContract ? rawSteps : const [],
+        ),
+      if (isContract) 'contract_failures': contractFailures,
       'observations': observed,
       'state_transitions': transitions,
       'raw_positions': [
@@ -570,7 +665,32 @@ Future<_Row> _replay(
   }
 }
 
-_Row _workerInput(WorkoutSession session, List<LocalGPSPoint> rawGps) {
+StepSensorSource _stepSource(Object? source) => switch (source) {
+  'xu' => StepSensorSource.xuRunning,
+  'plugin' => StepSensorSource.pedometerPlugin,
+  _ => StepSensorSource.forestOak,
+};
+
+List<StepMotionInterval> _motionSupport(Object? input, DateTime origin) => [
+  for (final interval in (input as List? ?? const []))
+    switch (interval) {
+      (final int start, final int end) => (
+        start: origin.add(Duration(microseconds: start)),
+        end: origin.add(Duration(microseconds: end)),
+      ),
+      [final int start, final int end] => (
+        start: origin.add(Duration(microseconds: start)),
+        end: origin.add(Duration(microseconds: end)),
+      ),
+      _ => throw StateError('Invalid timed support'),
+    },
+];
+
+_Row _workerInput(
+  WorkoutSession session,
+  List<LocalGPSPoint> rawGps,
+  List<LocalStepInterval> steps,
+) {
   final claim = WorkoutRemoteDataSource.buildResearchResult(session)!;
   return {
     'workout': {
@@ -602,7 +722,15 @@ _Row _workerInput(WorkoutSession session, List<LocalGPSPoint> rawGps) {
           'device_source': point.deviceSource,
         },
     ],
-    'rawStepIntervals': <_Row>[],
+    'rawStepIntervals': [
+      for (final step in steps)
+        {
+          'interval_start': step.intervalStart.toIso8601String(),
+          'interval_end': step.intervalEnd.toIso8601String(),
+          'steps_count': step.stepsCount,
+          'device_source': step.deviceSource,
+        },
+    ],
     'userProfile': null,
   };
 }
@@ -709,6 +837,29 @@ class _StepUpdates implements StepTrackingService {
       count >= previous ? count - previous : 0,
       capture,
       StepSensorSource.pedometerPlugin,
+    );
+  }
+
+  void forwardDto(
+    int active,
+    int delta,
+    DateTime? capture,
+    DateTime receipt,
+    StepSensorSource source,
+  ) {
+    _total = _active = active;
+    events.add(
+      WorkoutStepUpdate(
+        totalSessionSteps: active,
+        activeSessionSteps: active,
+        deltaSteps: delta,
+        currentCadenceSpm: 0,
+        avgCadenceSpm: 0,
+        timestamp: capture ?? receipt,
+        capturedAt: capture,
+        source: source,
+        isPaused: _paused,
+      ),
     );
   }
 
