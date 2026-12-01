@@ -81,6 +81,19 @@ class _StepService implements StepTrackingService {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  test('unused Record provider can be disposed before the first workout', () {
+    final container = ProviderContainer(
+      overrides: [
+        workoutRecordingCoordinatorProvider.overrideWithValue(
+          _NoStorageCoordinator(),
+        ),
+      ],
+    );
+    final initial = container.read(workoutSessionProvider);
+    expect(initial.status, RecordingState.idle);
+    expect(container.dispose, returnsNormally);
+  });
+
   test(
     'checkpoint failure does not poison the serialized terminal write',
     () async {

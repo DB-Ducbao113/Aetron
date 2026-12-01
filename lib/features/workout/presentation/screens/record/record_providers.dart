@@ -173,7 +173,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
   Future<void>? _pauseOperation;
   KeepAliveLink? _recordingKeepAlive;
 
-  late final _clock = _ref.read(workoutRecordingClockProvider);
+  final ({DateTime Function() now, Stopwatch Function() stopwatch}) _clock;
   late final Stopwatch _stopwatch = _clock.stopwatch();
 
   final _speedSamples = Queue<double>();
@@ -227,7 +227,8 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
   static const int _kMaxGpsDebugEntries = 80;
 
   WorkoutSessionNotifier(this._ref)
-    : _recordingCoordinator = _ref.read(workoutRecordingCoordinatorProvider),
+    : _clock = _ref.read(workoutRecordingClockProvider),
+      _recordingCoordinator = _ref.read(workoutRecordingCoordinatorProvider),
       super(
         WorkoutSessionState(
           status: RecordingState.idle,
