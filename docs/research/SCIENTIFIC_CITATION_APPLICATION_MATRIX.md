@@ -300,6 +300,15 @@ Execution and tested code pin `2b75c282c246f9100769b49591f61375e2a756fc`, runtim
 | CT-WP12-006 | Spang et al. [DOI](https://doi.org/10.5194/isprs-archives-XLVIII-4-W1-2022-435-2022) §§2–3/Figs. 2–4 and Tables 1–2, offline STOP classification and consolidation. | [Paired author runner 17–43 and 104–138](../../test/helpers/benchmark/staga_author_replay.py#L104-L138), pin `2b75c28`; author `8cb9b70`; GPS-only and supplied motion on all 122,808 source epochs. App scoring interval is half-open. | [Results](WP12_RESULTS_20261201.md), Ch. 4 `spang2022classifier`, post-merge F1 97.3992/97.4363%, original reported 97.1/97.5%; reconciliation partial. |
 | CT-WP12-007 | Zheng et al. [DOI](https://doi.org/10.1145/1526709.1526816) §3/§5.1.3, long-duration stay point semantics. | [Stay-scan tests 204–239](../../test/staga_published_stop_benchmark_test.dart#L204-L239), `2b75c28`; fixed 200 m / 20 min and observed exit assertions passed. Separate [Record addendum](WP12_G04_ADDENDUM_20261201.md). | Ch. 2/4 `zheng2009mining`, synthetic radius/dwell scope. No exercise timing evidence. |
 
+### WP-06 scoped execution traces
+
+[Result packet](WP06_RESULTS_20261201.md) · execution pin `2b75c282c246f9100769b49591f61375e2a756fc`
+
+| Trace ID | Source and exact specification | Application, parameters and implementation locator | Evidence and thesis scope |
+|---|---|---|---|
+| CT-WP06-006 | Fritsch & Carlson [DOI](https://doi.org/10.1137/0717021), §4 Step 2A, §5 AKIMA 3/Fig. 4d. | [Figure oracle and masked benchmark 12–222](../../test/fritsch_carlson_paper_benchmark_test.dart#L12-L222), pin 2b75c28; 1e−10 fixture, 1e−5 m comparison and exact 2,150/1,105 scored phases. | [WP-06](WP06_RESULTS_20261201.md), Ch. 3/4 `fritsch1980pchip`; numeric parity scope, three routes without support. |
+| CT-WP06-007 | Aetron display/official metric ownership invariant; no paper DOI for metric ownership. | [Default finalizer assertion from line 154](../../test/gnss_research_runtime_selection_test.dart#L154), pin 2b75c28; checks canonical distance, speed and energy in one synthetic session. | Ch. 3/4 display lineage under `fritsch1980pchip` context. No measured device impact. |
+
 ## 4. Detailed evidence entry template
 
 ```markdown

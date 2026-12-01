@@ -227,6 +227,7 @@ Supervisor scope and exclusions remain recorded in §5.5. Z3 is **BLOCKED** for 
 | WP | Individual results | Recommendation and claim limit |
 |---|---|---|
 | WP-05 | [Scoped result packet](WP05_RESULTS_20261201.md) | KEEP shared saved-distance ownership within tested scope; DEFER candidate efficacy; two full static captures retain false distance. |
+| WP-06 | [Scoped result packet](WP06_RESULTS_20261201.md) | KEEP display-only boundary; DEFER estimator changes; three isolated Cycling tests lacked masked matches. |
 | WP-08 | [Scoped result packet](WP08_RESULTS_20261201.md) | DEFER; free-hand reproduction screen failed under both label versions; Xu stationary failure retained. |
 | WP-09 | [Scoped result packet](WP09_RESULTS_20261201.md) | DEFER; HAPT static emissions and Xu stationary failure persist; fresh ShakeUnlock waits on corrected selector. |
 | WP-12 | [Scoped result packet](WP12_RESULTS_20261201.md) | DEFER; partial offline Spang reproduction; exact causal Record and fixed-config STAGA renewals pending addendum. |
