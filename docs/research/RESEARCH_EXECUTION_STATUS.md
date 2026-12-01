@@ -8,9 +8,9 @@
 
 **Last updated:** 2026-12-01
 
-**Active phase:** P7 — INDEPENDENT VERIFICATION ACCEPTED; LEAD CONSOLIDATION PENDING
+**Active phase:** P7 — CONSOLIDATED CLOSURE SUBMITTED FOR FINAL SUPERVISOR REVIEW
 
-**Overall status:** P0 ACCEPTED; P1–P6 ACCEPTED WITH RESTRICTIONS. P7 independent verification accepted with restrictions (§5.24); lead consolidated packet pending. P8/P9 and release gated; active EC-P6-03 and Xu FAIL, D1/prototype activation deferred, Running owner decision pending, G08 FAIL, Z3/G06 BLOCKED.
+**Overall status:** P0 ACCEPTED. P1–P6 ACCEPTED WITH RESTRICTIONS. P7 independent verification accepted with restrictions (§5.24), and the consolidated submission awaits final review (§5.25). P8/P9 and release remain gated. Active EC-P6-03 and Xu FAIL. D1/prototype activation is deferred and the Running owner decision is pending. G08 FAIL. Z3/G06 BLOCKED.
 **P0 tested checkout:** `149dfb8c34e1a288cbb020846d408cd783fefe0b` (clean at start, runtime identical to the research baseline).
 **Review packet:** [Audit and gaps](P0_CORE_ENGINE_SCIENTIFIC_AUDIT_20261130.md) · [Registry](P0_RESEARCH_REGISTRY_20261130.md) · [Replay record](P0_BASELINE_REPLAY_20261130.md) · [Machine-readable evidence](p0_evidence_20261130.json)
 
@@ -37,7 +37,7 @@
 | P4 | iOS IOD | P1 | ACCEPTED WITH RESTRICTIONS | §5.11; research closure only, unresolved claims/defects retained |
 | P5 | Fusion/orchestration | P2–P4 | ACCEPTED WITH RESTRICTIONS | §5.15; integrated EC-14A/B accepted, fusion/Xu adoption deferred |
 | P6 | Metrics/persistence | P5 | ACCEPTED WITH RESTRICTIONS | §5.23; active provenance FAIL, local prototype deferred |
-| P7 | Final scientific regression | P6 | INDEPENDENT ACCEPTED — LEAD CONSOLIDATION PENDING | §5.24; P8 gated, no Z3 scoring |
+| P7 | Final scientific regression | P6 | CONSOLIDATED CLOSURE SUBMITTED | §5.24 independent verdict and §5.25 lead submission. Final supervisor review pending. |
 | P8 | iPhone functional validation | P7 | NOT STARTED | R01–R03, F01–F14 |
 | P9 | Thesis closure | P7–P8 | NOT STARTED | Final claims/evidence mapping |
 
@@ -671,6 +671,12 @@ Accept [P8 readiness](https://github.com/DB-Ducbao113/Aetron/blob/5cfbbacbc699a5
 
 Codex's authorized independent P7 assignment is COMPLETE; do not request further unchanged regression or research. Antigravity lead work under §5.23 remains outstanding at reviewed ekf. Require its consolidated immutable freeze, WP01–16 evidence/citation matrix, H1–H4 decisions, critical defect and owner decision register, and three-record P8 protocol. Incorporate 5cfbbac links and restrictions without copying unsupported claims or rerunning matching tests. Ensure active provenance FAIL and Xu stationary FAIL remain release blockers; D1/modern-envelope/custody activation and Xu candidates DEFERRED; native/pressure/static drift/Auto-Pause/recovery, full-stack Supabase, missing device DBs, Z3/G06 and unresolved owner Running eligibility separate. Running capability decision remains owner-pending; do not implement a silent change, promote CMPedometer or waive release blockers. Submit one consolidated P7 closure packet for final review. If lead is already executing, send this handoff only, do not duplicate work. P7 remains OPEN pending that packet, P8 and P9 remain gated. Research phase closure may retain negative findings, no release readiness. No main merge, hosted migration/deployment, CI activation, UI redesign or new optimization.
 
+## 5.25 P7 consolidated closure submission, 2026-12-01
+
+**SUBMITTED FOR FINAL SCIENTIFIC SUPERVISOR REVIEW.** The [consolidated closure](P7_CONSOLIDATED_CLOSURE_20261201.md) joins the frozen `6579d87` runtime/config, all 16 WP evidence paths, accepted H1–H4 conclusions, reproducibility limits, negative outcomes and unresolved scope decisions. The [citation matrix](SCIENTIFIC_CITATION_APPLICATION_MATRIX.md#p7-final-consolidation-2026-12-01) incorporates the accepted independent claim review at [`5cfbbac`](https://github.com/DB-Ducbao113/Aetron/commit/5cfbbacbc699a59643e5cb94f261e9e337f2b613). The unmatched SnapperGPS manifest is quarantined from primary evidence and H1 with both checksums preserved. Matched retained evidence was reused. No new benchmark or verification rerun.
+
+Active provenance and shipping Xu stationary remain **FAIL**. Running eligibility is [owner-pending](P7_CONSOLIDATED_CLOSURE_20261201.md#running-metric-eligibility-owner-decision-register), D1 and custody activation and the detector/estimator candidates remain deferred, and G08 and Z3/G06 retain their §5.24 dispositions. The [final P8 protocol](P8_IPHONE_FUNCTIONAL_PROTOCOL_20261201.md) includes the native permission/fallback preflight. All fourteen scenarios are **NOT TESTED**. P7 stays open for this review. P8/P9 and release remain gated.
+
 ## 6. Per-WP review packet (copy for each submission)
 
 ```text
@@ -762,5 +768,7 @@ Record model, iOS version, build SHA, record IDs, scenario timestamps and observ
 | 2026-12-01 | Final independent P6 review, `19c22ac` on `6579d87` | ACCEPTED WITH RESTRICTIONS | §5.23: P6 closed; P7 authorized frozen regression; active EC-P6-03 FAIL, prototype activation deferred, Z3/G06 blocked, G08 FAIL. No supervisor rerun. |
 
 | 2026-12-01 | Independent P7 review, `5cfbbac` on `6579d87` | ACCEPTED WITH RESTRICTIONS — LEAD CONSOLIDATION PENDING | §5.24: Codex complete; SnapperGPS custody restricted; P8/P9 gated, G08 FAIL, Z3 blocked. No supervisor rerun. |
+
+| 2026-12-01 | Consolidated P7 closure on `6579d87` | SUBMITTED FOR FINAL REVIEW | §5.25: WP evidence and citation matrix, custody quarantine, Running decision register and 14-scenario P8 protocol complete for review. No phase gate advanced. |
 
 Review on demand using the current branch and the evidence ledger. No automated monitoring is activated by this document.
