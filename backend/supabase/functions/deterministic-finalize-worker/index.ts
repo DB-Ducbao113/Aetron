@@ -723,6 +723,8 @@ export function computeCanonicalMetrics(input: {
       median_segment_speed_kmh: processedGps.medianSegmentSpeedKmh,
       poor_accuracy_point_count: processedGps.poorAccuracyPointCount,
       recovery_break_count: processedGps.recoveryBreakCount,
+      future_at_receipt_gps_count: processedGps.futureAtReceiptGpsCount,
+      future_at_receipt_break_count: processedGps.futureAtReceiptBreakCount,
       equal_time_duplicate_count: processedGps.equalTimeDuplicateCount,
       equal_time_conflict_count: processedGps.equalTimeConflictCount,
       raw_gps_point_count: input.rawGpsPoints.length,
@@ -752,6 +754,8 @@ export function computeCanonicalMetrics(input: {
       gpsGapCount: processedGps.gpsGapCount,
       gpsGapDurationSec: processedGps.gpsGapDurationSec,
       recoveryBreakCount: processedGps.recoveryBreakCount,
+      futureAtReceiptGpsCount: processedGps.futureAtReceiptGpsCount,
+      futureAtReceiptBreakCount: processedGps.futureAtReceiptBreakCount,
       dataQualityScore,
     },
   });
@@ -1245,8 +1249,59 @@ function resolveMovingTimeSec(input: {
   );
 }
 
+function isFutureAtReceiptSource(
+  deviceSource: string | null | undefined,
+): boolean {
+  const source = (deviceSource ?? "").toLowerCase();
+  return source.endsWith("_future_at_receipt") ||
+    source.includes("future_at_receipt");
+}
+
 function processRawGpsPoints(rawPoints: RawGpsPoint[], activityType: string) {
-  const normalized = rawPoints
+  // D2 Option 2B ordering:
+  // 1. Classify and count _future_at_receipt rows before coordinate
+  //    normalization and equal-instant deduplication. Raw archive count
+  //    (raw_gps_point_count) stays intact while future captures are excluded
+  //    from admissible audit anchors and legs.
+  // 2. Preserve recovery markers from all raw rows and record excluded future
+  //    timestamps so adjacent admissible points never bridge a cross-gap chord
+  //    across an excluded future capture.
+  let futureAtReceiptGpsCount = 0;
+  const excludedFutureTimeSet = new Set<number>();
+  const excludedFutureRecoveryTimeSet = new Set<number>();
+  const eligibleRawPoints: RawGpsPoint[] = [];
+  for (const point of rawPoints) {
+    if (isFutureAtReceiptSource(point.device_source)) {
+      futureAtReceiptGpsCount += 1;
+      const parsedMs = Date.parse(point.timestamp);
+      if (Number.isFinite(parsedMs)) {
+        excludedFutureTimeSet.add(parsedMs);
+        if ((point.device_source ?? "").toLowerCase().includes("recovery")) {
+          excludedFutureRecoveryTimeSet.add(parsedMs);
+        }
+      }
+      continue;
+    }
+    eligibleRawPoints.push(point);
+  }
+  const excludedFutureTimes = Array.from(excludedFutureTimeSet).sort(
+    (a, b) => a - b,
+  );
+  const interveningExcludedFuture = (prevMs: number, nextMs: number) => {
+    let any = false;
+    let hadRecovery = false;
+    for (const ts of excludedFutureTimes) {
+      if (ts <= prevMs) continue;
+      if (ts >= nextMs) break;
+      any = true;
+      if (excludedFutureRecoveryTimeSet.has(ts)) {
+        hadRecovery = true;
+      }
+    }
+    return { any, hadRecovery };
+  };
+
+  const normalized = eligibleRawPoints
     .map((point) => ({
       timestamp: point.timestamp,
       lat: Number(point.latitude),
@@ -1267,7 +1322,7 @@ function processRawGpsPoints(rawPoints: RawGpsPoint[], activityType: string) {
   // A recovery flag survives even when its position cannot supply an anchor.
   const recoveryInstants = new Set(
     rawPoints.filter((point) =>
-      (point.device_source ?? "").includes("recovery")
+      (point.device_source ?? "").toLowerCase().includes("recovery")
     )
       .map((point) => Date.parse(point.timestamp)).filter(Number.isFinite),
   );
@@ -1299,9 +1354,16 @@ function processRawGpsPoints(rawPoints: RawGpsPoint[], activityType: string) {
         [before, point, after].some(recoveryMarked)
       ) return true;
 
+      const beforeMs = Date.parse(before.timestamp);
       const time = Date.parse(point.timestamp);
-      const incomingSec = (time - Date.parse(before.timestamp)) / 1000;
-      const outgoingSec = (Date.parse(after.timestamp) - time) / 1000;
+      const afterMs = Date.parse(after.timestamp);
+      if (
+        interveningExcludedFuture(beforeMs, time).any ||
+        interveningExcludedFuture(time, afterMs).any
+      ) return true;
+
+      const incomingSec = (time - beforeMs) / 1000;
+      const outgoingSec = (afterMs - time) / 1000;
       const spanSec = incomingSec + outgoingSec;
       if (
         incomingSec <= 0 || outgoingSec <= 0 || spanSec > GAP_THRESHOLD_SEC ||
@@ -1323,6 +1385,7 @@ function processRawGpsPoints(rawPoints: RawGpsPoint[], activityType: string) {
   let gpsGapCount = 0;
   let gpsGapDurationSec = 0;
   let recoveryBreakCount = 0;
+  let futureAtReceiptBreakCount = 0;
   let restDurationSec = 0;
   let validDistanceM = 0;
   let suspiciousDistanceM = 0;
@@ -1352,15 +1415,16 @@ function processRawGpsPoints(rawPoints: RawGpsPoint[], activityType: string) {
       lng: prev.lng,
       timestamp: new Date(prev.timestamp).toISOString(),
     };
-    const durationSec =
-      (Date.parse(point.timestamp) - Date.parse(prev.timestamp)) /
-      1000;
+    const prevMs = Date.parse(prev.timestamp);
+    const pointMs = Date.parse(point.timestamp);
+    const durationSec = (pointMs - prevMs) / 1000;
     const distanceM = haversineMeters(prev, point);
     const avgAccuracy = averageNullable(prev.accuracy, point.accuracy);
     const speedMs = durationSec > 0
       ? distanceM / durationSec
       : Number.POSITIVE_INFINITY;
     const deviceRequestedBreak = recoveryMarked(point) || recoveryMarked(prev);
+    const futureBetween = interveningExcludedFuture(prevMs, pointMs);
 
     if (!Number.isFinite(durationSec) || durationSec <= 0) {
       droppedSegmentCount += 1;
@@ -1369,6 +1433,18 @@ function processRawGpsPoints(rawPoints: RawGpsPoint[], activityType: string) {
 
     if (deviceRequestedBreak) {
       recoveryBreakCount += 1;
+      if (futureBetween.any) {
+        futureAtReceiptBreakCount += 1;
+      }
+      acceptedPointCount += 1;
+      continue;
+    }
+
+    if (futureBetween.any) {
+      futureAtReceiptBreakCount += 1;
+      if (futureBetween.hadRecovery) {
+        recoveryBreakCount += 1;
+      }
       acceptedPointCount += 1;
       continue;
     }
@@ -1478,6 +1554,8 @@ function processRawGpsPoints(rawPoints: RawGpsPoint[], activityType: string) {
     gpsGapCount,
     gpsGapDurationSec,
     recoveryBreakCount,
+    futureAtReceiptGpsCount,
+    futureAtReceiptBreakCount,
     maxSegmentSpeedKmh: speedSamplesKmh.length > 0
       ? round2(Math.max(...speedSamplesKmh))
       : 0,
