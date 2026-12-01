@@ -20,7 +20,7 @@ class WorkoutMetricsCalculator {
   const WorkoutMetricsCalculator._();
 
   static double distanceMetersToKm(double distanceMeters) {
-    if (distanceMeters <= 0) return 0.0;
+    if (!distanceMeters.isFinite || distanceMeters <= 0) return 0.0;
     return distanceMeters / 1000.0;
   }
 
@@ -28,7 +28,7 @@ class WorkoutMetricsCalculator {
     required double distanceKm,
     required int durationSec,
   }) {
-    if (distanceKm <= 0 || durationSec <= 0) return 0.0;
+    if (!distanceKm.isFinite || distanceKm <= 0 || durationSec <= 0) return 0.0;
     return distanceKm / (durationSec / 3600.0);
   }
 
@@ -36,8 +36,26 @@ class WorkoutMetricsCalculator {
     required double distanceKm,
     required int durationSec,
   }) {
-    if (distanceKm <= 0 || durationSec <= 0) return 0.0;
+    if (!distanceKm.isFinite || distanceKm <= 0 || durationSec <= 0) return 0.0;
     return durationSec / 60.0 / distanceKm;
+  }
+
+  static double computeAverageSpeedKmhFromMilliseconds({
+    required double distanceKm,
+    required int durationMs,
+  }) {
+    if (!distanceKm.isFinite || distanceKm <= 0 || durationMs <= 0) return 0.0;
+    final speed = distanceKm * Duration.millisecondsPerHour / durationMs;
+    return speed.isFinite ? speed : 0.0;
+  }
+
+  static double computePaceMinPerKmFromMilliseconds({
+    required double distanceKm,
+    required int durationMs,
+  }) {
+    if (!distanceKm.isFinite || distanceKm <= 0 || durationMs <= 0) return 0.0;
+    final pace = durationMs / Duration.millisecondsPerMinute / distanceKm;
+    return pace.isFinite ? pace : 0.0;
   }
 
   static CalorieComputationResult computeCaloriesWithProvenance({
@@ -46,8 +64,47 @@ class WorkoutMetricsCalculator {
     required double distanceMeters,
     required int durationSec,
     int? movingDurationSec,
+    int? elapsedActiveMs,
+    int? supportedMovingMs,
   }) {
     final distanceKm = distanceMetersToKm(distanceMeters);
+    final isCompendiumDistance =
+        UserProfile.compendiumDistanceMet(activityType: activityType) != null;
+    if (isCompendiumDistance &&
+        (elapsedActiveMs != null || supportedMovingMs != null)) {
+      // In versioned measurements the caller must own the numerator and its
+      // matching supported interval. Missing support has no numeric estimate.
+      final activeMs =
+          elapsedActiveMs ?? durationSec * Duration.millisecondsPerSecond;
+      final movingMs = supportedMovingMs ?? 0;
+      final speed = computeAverageSpeedKmhFromMilliseconds(
+        distanceKm: distanceKm,
+        durationMs: movingMs,
+      );
+      final entry =
+          speed > 0 &&
+              movingMs <= activeMs &&
+              profile.weightKg.isFinite &&
+              profile.weightKg > 0
+          ? UserProfile.compendiumDistanceMet(
+              activityType: activityType,
+              speedKmh: speed,
+            )
+          : null;
+      final unrounded = entry == null
+          ? 0.0
+          : entry.met *
+                profile.weightKg *
+                movingMs /
+                Duration.millisecondsPerHour;
+      return CalorieComputationResult(
+        kcal: unrounded.isFinite ? unrounded.round() : 0,
+        unroundedKcal: unrounded.isFinite ? unrounded : 0.0,
+        metCode: unrounded.isFinite ? entry?.code : null,
+        metValue: unrounded.isFinite ? entry?.met : null,
+        speedKmh: speed,
+      );
+    }
     final effectiveMovingSec = movingDurationSec ?? durationSec;
     final avgMovingSpeedKmh = computeAverageSpeedKmh(
       distanceKm: distanceKm,
@@ -61,8 +118,6 @@ class WorkoutMetricsCalculator {
       durationSec: durationSec,
       movingDurationSec: movingDurationSec,
     );
-    final isCompendiumDistance =
-        UserProfile.compendiumDistanceMet(activityType: activityType) != null;
     final hasPositiveCompendiumEnergy =
         isCompendiumDistance &&
         distanceKm > 0 &&
@@ -91,6 +146,8 @@ class WorkoutMetricsCalculator {
     required double distanceMeters,
     required int durationSec,
     int? movingDurationSec,
+    int? elapsedActiveMs,
+    int? supportedMovingMs,
   }) {
     return computeCaloriesWithProvenance(
       profile: profile,
@@ -98,6 +155,8 @@ class WorkoutMetricsCalculator {
       distanceMeters: distanceMeters,
       durationSec: durationSec,
       movingDurationSec: movingDurationSec,
+      elapsedActiveMs: elapsedActiveMs,
+      supportedMovingMs: supportedMovingMs,
     ).kcal;
   }
 }
