@@ -1639,7 +1639,10 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
 
     if (state.status != RecordingState.active) return;
     final resumedAt = _resumedAt;
-    if (resumedAt != null && update.timestamp.isBefore(resumedAt)) {
+    final capturedAt = update.capturedAt;
+    if (resumedAt != null &&
+        capturedAt != null &&
+        capturedAt.isBefore(resumedAt)) {
       // A delayed cumulative observation closed before resume. Consume its
       // baseline so the same steps cannot be reintroduced on a later update.
       _lastObservedActiveSensorSteps = math.max(
@@ -1650,11 +1653,15 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     }
     if (update.source != StepSensorSource.unknown) _stepSource = update.source;
     var movingTime = state.movingTimeSeconds;
+    final stationaryLock =
+        _requiresGpsTracking(state.activityType) &&
+        _hasFreshStationaryDistanceEvidence(update.timestamp);
     if (update.source == StepSensorSource.forestOak &&
+        !stationaryLock &&
         update.motionIntervals.isNotEmpty) {
       final receipt = _clock.now();
       for (final interval in update.motionIntervals) {
-        if (!interval.end.isAfter(update.timestamp)) {
+        if (!interval.end.isAfter(capturedAt ?? update.timestamp)) {
           _motionAccounting.addOakInterval(interval, receipt);
         }
       }

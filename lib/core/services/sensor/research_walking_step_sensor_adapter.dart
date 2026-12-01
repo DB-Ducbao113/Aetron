@@ -156,6 +156,7 @@ class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
               StepSensorSample(
                 rawSteps: _count,
                 timestamp: sampleTime,
+                capturedAt: event.timestamp.toUtc(),
                 receivedTimestamp: now,
                 nativeCadenceStepsPerSec: _forestOak?.cadence,
                 source: _rawSource,
@@ -267,6 +268,7 @@ class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
         StepSensorSample(
           rawSteps: _count,
           timestamp: sample.timestamp.add(_osTimeShift),
+          capturedAt: sample.capturedAt,
           receivedTimestamp: sample.receivedTimestamp,
           nativeCadenceStepsPerSec: sample.nativeCadenceStepsPerSec,
           source: sample.source,
@@ -296,14 +298,13 @@ class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
   }
 
   void _captureOakMotion(ForestOakStepDetector detector) {
-    final origin = _clockAnchor!;
-    final sensorOrigin = _sensorAnchorUs!;
     for (final interval in detector.movingIntervals) {
       _motionIntervals.add((
-        start: origin.add(
-          Duration(microseconds: interval.startUs - sensorOrigin),
+        start: DateTime.fromMicrosecondsSinceEpoch(
+          interval.startUs,
+          isUtc: true,
         ),
-        end: origin.add(Duration(microseconds: interval.endUs - sensorOrigin)),
+        end: DateTime.fromMicrosecondsSinceEpoch(interval.endUs, isUtc: true),
       ));
     }
   }
@@ -332,6 +333,7 @@ class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
       StepSensorSample(
         rawSteps: _count,
         timestamp: anchor.add(Duration(microseconds: sensorUs - firstUs)),
+        capturedAt: DateTime.fromMicrosecondsSinceEpoch(sensorUs, isUtc: true),
         receivedTimestamp: _lastReceipt,
         nativeCadenceStepsPerSec: detector.cadence,
         source: StepSensorSource.forestOak,

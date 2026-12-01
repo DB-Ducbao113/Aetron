@@ -460,6 +460,13 @@ Future<_Row> _replay(
         expect(state.recordingSource, isNot('step_fallback'));
       }
       if (kind == 'stop') {
+        if (entry['id'] == 'C02-manual-pause') {
+          expect(
+            state.stepCount,
+            32,
+            reason: 'The 4 pre-resume steps stay excluded',
+          );
+        }
         expect(state.status, RecordingState.finished);
         expect(repository.saved, isNotEmpty);
         if ((entry['id'] as String).startsWith('W11-')) {
@@ -505,6 +512,13 @@ Future<_Row> _replay(
         'iod_lat': snapshot?.latitude,
         'iod_speed': _jsonNumber(snapshot?.speed),
         'iod_pressure_hpa': snapshot?.pressureHpa,
+        'iod_pressure_sensor_ms': snapshot?.lastValidPressureSensorTime
+            ?.difference(origin)
+            .inMilliseconds,
+        'iod_pressure_receipt_ms': snapshot?.lastValidPressureReceivedAt
+            ?.difference(origin)
+            .inMilliseconds,
+        'avg_cadence_spm': state.avgCadenceSpm,
         'last_valid_pressure_capture_age_ms': pressureCaptureMs == null
             ? null
             : receipt - pressureCaptureMs,
@@ -676,6 +690,7 @@ class _StepUpdates implements StepTrackingService {
         currentCadenceSpm: isCadenceAvailable ? syntheticSpm! : 0,
         avgCadenceSpm: 0,
         timestamp: capture,
+        capturedAt: source == StepSensorSource.pedometerPlugin ? null : capture,
         isPaused: _paused,
         source: source,
         motionIntervals: motionIntervals,

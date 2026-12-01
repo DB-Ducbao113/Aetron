@@ -81,7 +81,9 @@ class NativeStepSensorAdapter implements StepSensorAdapter {
     }
     if (!status.hasPermission) {
       // Request permission natively
-      final granted = await _methodChannel.invokeMethod<bool>('requestPermission');
+      final granted = await _methodChannel.invokeMethod<bool>(
+        'requestPermission',
+      );
       if (granted != true) {
         throw Exception('activity_permission_denied');
       }
@@ -134,6 +136,7 @@ class NativeStepSensorAdapter implements StepSensorAdapter {
         StepSensorSample(
           rawSteps: rawSteps,
           timestamp: timestamp,
+          capturedAt: timestampMs == null ? null : timestamp,
           receivedTimestamp: receivedTimestamp,
           nativeCadenceStepsPerSec: nativeCadence,
           source: source,
@@ -160,18 +163,18 @@ class NativeStepSensorAdapter implements StepSensorAdapter {
     if (kIsWeb) return null;
 
     try {
-      final res = await _methodChannel.invokeMapMethod<String, dynamic>(
-        'queryHistoricalSteps',
-        {
-          'startMs': start.toUtc().millisecondsSinceEpoch,
-          'endMs': end.toUtc().millisecondsSinceEpoch,
-        },
-      );
+      final res = await _methodChannel
+          .invokeMapMethod<String, dynamic>('queryHistoricalSteps', {
+            'startMs': start.toUtc().millisecondsSinceEpoch,
+            'endMs': end.toUtc().millisecondsSinceEpoch,
+          });
 
       if (res == null) return null;
       final steps = (res['steps'] as num?)?.toInt() ?? 0;
-      final startResMs = (res['startMs'] as num?)?.toInt() ?? start.millisecondsSinceEpoch;
-      final endResMs = (res['endMs'] as num?)?.toInt() ?? end.millisecondsSinceEpoch;
+      final startResMs =
+          (res['startMs'] as num?)?.toInt() ?? start.millisecondsSinceEpoch;
+      final endResMs =
+          (res['endMs'] as num?)?.toInt() ?? end.millisecondsSinceEpoch;
 
       return HistoricalStepInterval(
         start: DateTime.fromMillisecondsSinceEpoch(startResMs, isUtc: true),

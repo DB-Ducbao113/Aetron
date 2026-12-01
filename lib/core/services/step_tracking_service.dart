@@ -327,6 +327,7 @@ class StepTrackingService {
         delta: 0,
         timestamp: now,
         source: sample.source,
+        capturedAt: sample.capturedAt,
         motionIntervals: sample.motionIntervals,
       );
       return;
@@ -389,6 +390,7 @@ class StepTrackingService {
           delta: 0,
           timestamp: now,
           source: sample.source,
+          capturedAt: sample.capturedAt,
           motionIntervals: sample.motionIntervals,
         );
       }
@@ -456,6 +458,7 @@ class StepTrackingService {
       delta: rawDelta,
       timestamp: now,
       source: sample.source,
+      capturedAt: sample.capturedAt,
       motionIntervals: sample.motionIntervals,
     );
   }
@@ -492,6 +495,7 @@ class StepTrackingService {
     required StepSensorSource source,
     bool? isCadenceAvailable,
     List<StepMotionInterval> motionIntervals = const [],
+    DateTime? capturedAt,
   }) {
     if (!_updateController.isClosed) {
       _updateController.add(
@@ -505,6 +509,7 @@ class StepTrackingService {
           isPaused: _isPaused,
           source: source,
           motionIntervals: motionIntervals,
+          capturedAt: capturedAt,
           isCadenceAvailable: isCadenceAvailable ?? this.isCadenceAvailable,
         ),
       );

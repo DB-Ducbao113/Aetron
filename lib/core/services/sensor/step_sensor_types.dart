@@ -40,6 +40,9 @@ class StepSensorSample {
   /// Hardware timestamp of the event if supported, or system receipt time.
   final DateTime timestamp;
 
+  /// Source capture clock when exposed. Legacy timestamp may be projected or receipt time.
+  final DateTime? capturedAt;
+
   /// Wall-clock timestamp when the sample was received by the application / plugin.
   /// Used in conjunction with hardware [timestamp] to evaluate batch delivery latency.
   final DateTime? receivedTimestamp;
@@ -54,6 +57,7 @@ class StepSensorSample {
   const StepSensorSample({
     required this.rawSteps,
     required this.timestamp,
+    this.capturedAt,
     this.receivedTimestamp,
     this.nativeCadenceStepsPerSec,
     this.source = StepSensorSource.unknown,
@@ -131,6 +135,7 @@ class WorkoutStepUpdate {
 
   /// Timestamp corresponding to this sample.
   final DateTime timestamp;
+  final DateTime? capturedAt;
 
   /// Whether this update occurred while the workout session was paused.
   final bool isPaused;
@@ -149,6 +154,7 @@ class WorkoutStepUpdate {
     required this.currentCadenceSpm,
     required this.avgCadenceSpm,
     required this.timestamp,
+    this.capturedAt,
     required this.isPaused,
     required this.source,
     this.isCadenceAvailable = true,
