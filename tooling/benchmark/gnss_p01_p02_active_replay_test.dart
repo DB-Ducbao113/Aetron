@@ -37,11 +37,14 @@ Replay replay(
   Map<int, double> speedAccuracyByTime = const {},
   bool applyStationaryDistanceGuard = true,
   AdaptiveGnssCorrectionEngine? correction,
+  KinematicLimits? preprocessingLimits,
 }) {
   const engine = WorkoutTrackingEngine();
-  final pre = TrajectoryPreprocessor.forActivity(
-    activityType,
-  ).createStreamingSession(enableQualityGate: false, enableShadowMode: false);
+  final pre = StreamingTrajectoryPreprocessor(
+    limits: preprocessingLimits ?? KinematicLimits.forActivity(activityType),
+    enableQualityGate: false,
+    enableShadowMode: false,
+  );
   final filter = GpsSmoothingService(
     algorithm: algorithm,
     enableGnssCorrection: p02,
@@ -226,6 +229,24 @@ void main() {
     'without_reanchor',
   ];
   final factorsOutput = Platform.environment['AETRON_P02_FACTORS_REPORT'];
+  final admissionOutput = Platform.environment['AETRON_P01_FACTORS_REPORT'];
+  final walking = KinematicLimits.walking();
+  final admissionFactors = {
+    if (admissionOutput != null) ...{
+      'p01_without_accuracy': walking.copyWith(
+        maxAccuracyMeters: double.infinity,
+      ),
+      'p01_without_acceleration': walking.copyWith(
+        maxAccelerationMs2: double.infinity,
+      ),
+      'p01_without_heading_reversal': walking.copyWith(
+        acuteHeadingReversalThresholdDeg: double.infinity,
+      ),
+      'p01_without_gap': walking.copyWith(
+        outageGapThresholdSeconds: double.infinity,
+      ),
+    },
+  };
   test('P01 and P02 active pipeline replay on TU Wien phase RTK', () {
     final base =
         Platform.environment['TU_WIEN_DATA'] ?? '../../tu_wien_scientific';
@@ -237,6 +258,7 @@ void main() {
         'p01_p02',
         'p01_p02_course',
         if (factorsOutput != null) ...factorNames,
+        ...admissionFactors.keys,
       ])
         k: [],
     };
@@ -257,6 +279,14 @@ void main() {
         final results = {
           'legacy_ekf': replay(rows, p01: false, p02: false, course: false),
           'p01_ekf': replay(rows, p01: true, p02: false, course: false),
+          for (final arm in admissionFactors.entries)
+            arm.key: replay(
+              rows,
+              p01: true,
+              p02: false,
+              course: false,
+              preprocessingLimits: arm.value,
+            ),
           'p01_p02': replay(
             rows,
             p01: true,
@@ -337,6 +367,7 @@ void main() {
     };
     final output = File(
       factorsOutput ??
+          admissionOutput ??
           'tooling/benchmark/results/gnss_p01_p02_active_20261118/manifest.json',
     );
     output.parent.createSync(recursive: true);
