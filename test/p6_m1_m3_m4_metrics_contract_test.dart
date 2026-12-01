@@ -363,30 +363,24 @@ void main() {
           final audit =
               jsonDecode(result.session.routeMatchMetricsJson)
                   as Map<String, dynamic>;
-          final resolution = extractMeasurementCoverage(audit);
-          expect(
-            resolution.isValid,
-            isTrue,
-            reason: '$activity coverage errors: ${resolution.errors}',
+          final resolution = extractMeasurementCoverage(
+            audit,
+            storedDurationSec: result.session.durationSec,
+            storedMovingTimeSec: result.session.movingTimeSec,
           );
-          expect(resolution.coverage!.weightKgUsed, equals(75.0));
+          expect(resolution.isLegacyAbsent, isTrue);
           expect(
-            resolution.coverage!.weightProvenance,
-            equals(WeightProvenance.userProfile),
+            resolution.legacyView!.coverageCompleteness,
+            CoverageCompleteness.legacyUnspecified,
           );
-          expect(
-            resolution.coverage!.energyBasis,
-            equals(EnergyBasis.grossCompendium2024_1kcalPerKgH),
-          );
-          expect(resolution.coverage!.metCodeUsed, isNotNull);
-          expect(resolution.coverage!.metValueUsed, isNotNull);
+          expect(resolution.legacyView!.storedDurationSec, movingSec);
+          expect(resolution.legacyView!.storedMovingTimeSec, movingSec);
 
           final claim = WorkoutRemoteDataSource.buildResearchResult(
             result.session,
           )!;
-          final claimResolution = extractMeasurementCoverage(claim);
-          expect(claimResolution.isValid, isTrue);
-          expect(claimResolution.coverage, equals(resolution.coverage));
+          expect(extractMeasurementCoverage(claim).isLegacyAbsent, isTrue);
+          expect(claim['calories_kcal'], expectedFreshKcal);
         }
       },
     );
@@ -425,11 +419,17 @@ void main() {
         final audit =
             jsonDecode(resZeroMoving.session.routeMatchMetricsJson)
                 as Map<String, dynamic>;
-        final cov = extractMeasurementCoverage(audit);
-        expect(cov.isValid, isTrue);
+        final cov = extractMeasurementCoverage(
+          audit,
+          storedDurationSec: resZeroMoving.session.durationSec,
+          storedMovingTimeSec: resZeroMoving.session.movingTimeSec,
+        );
+        expect(cov.isLegacyAbsent, isTrue);
+        expect(cov.legacyView!.storedDurationSec, 120);
+        expect(cov.legacyView!.storedMovingTimeSec, 0);
         expect(
-          cov.coverage!.metricAvailability.calories,
-          equals(MetricAvailabilityStatus.unavailable),
+          cov.legacyView!.metricAvailability.calories,
+          MetricAvailabilityStatus.legacyUnspecified,
         );
       },
     );
@@ -558,13 +558,15 @@ void main() {
             );
             expect(cov.elapsedActiveMs, equals(10000));
             expect(cov.manualPausedMs, equals(0));
-            expect(cov.supportedMovingMs, equals(10000));
-            expect(cov.unknownActiveMs, equals(0));
+            // The first admitted seed is at 50 ms and the final input
+            // capture at 9,000 ms. The start and silence at stop lack support.
+            expect(cov.supportedMovingMs, equals(8950), reason: mode);
+            expect(cov.unknownActiveMs, equals(1050), reason: mode);
             expect(
               cov.coverageCompleteness,
-              equals(CoverageCompleteness.completePositive),
+              equals(CoverageCompleteness.partial),
             );
-            expect(cov.movingAvailability, equals(MovingAvailability.complete));
+            expect(cov.movingAvailability, equals(MovingAvailability.partial));
             expect(
               cov.movingSupportSources,
               equals([MovingSupportSource.gpsAcceptedEdgeTicks]),
