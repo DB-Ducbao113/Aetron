@@ -26,6 +26,19 @@ Both device builds passed Xcode Profile compilation, embedded extension validati
 
 The field-configured IPA uses the four existing public-client values from the frozen `run.sh`, including the app's default Supabase alias. The decoded Xcode settings matched those values. The build was compiled, signed, and packaged without launching it or contacting that app backend. A physical session requires an authorized test account and confirmation by the project/backend owner that this backend may be used for the bounded field work. Deployed worker/schema identity and existing permission state are unverified. Use the local-only IPA for offline signing and package inspection. With its device-local loopback and a fresh unauthenticated installation, normal sign-in is unavailable without a reachable authorized service.
 
+## Installation preflight when the phone is available
+
+The preparer connects the owner's authorized iPhone, privately confirms that it is the registered device in both embedded profiles, and checks device OS, Developer Mode and the signing window in Xcode. Confirm an approved test account and service before ordinary sign-in. Use the staged field-configured `device/field/Runner.app` from the same verified IPA. Record the result and installed version in the private receipt. Device IDs and device-install JSON stay outside Git. The Mac command was checked against installed Xcode help and awaits a device.
+
+```sh
+xcrun devicectl device install app --device DEVICE_ID \
+  /absolute/path/to/device/field/Runner.app --json-output /private/output/install.json
+xcrun devicectl device info apps --device DEVICE_ID --bundle-id com.aetron.app \
+  --json-output /private/output/installed-app.json
+```
+
+The owner opens Aetron and records the normal permission/fallback observations using the checklist. If the phone is ineligible, the profile has expired, or installation fails, keep the affected physical checks **NOT TESTED** pending an authorized signing preflight. [Owner checklist](P8_OWNER_FIELD_CHECKLIST_20261201.md) · [Evidence collection](../../tooling/verification/p8/README.md)
+
 ## Verification boundary
 
 - Simulator workstream delivery **READY**. The report establishes the artifact and build configuration.

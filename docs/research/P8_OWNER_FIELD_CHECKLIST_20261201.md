@@ -12,7 +12,7 @@
 
 ## Use the same workflow for each record
 
-1. Open **Record**, select the intended activity, confirm the mode and location status, then tap **Start workout** (**Bắt đầu tập**) once. Note when the recording becomes active.
+1. Open **Record**, select the intended activity, confirm the mode and location status, then tap its Start button once (for example, **Start Walking**, **Start Running** or **Start Cycling** in English). Note when the recording becomes active.
 2. During a safe break away from the labeled segments, tap **Pause** (**Tạm dừng**), wait until the paused state is visible, then tap **Resume** (**Tiếp tục**). Note both times. Watch for phantom distance, steps or moving credit during the pause. Display update can lag, so preserve the timestamps and let evidence review distinguish late reports from new work.
 3. Complete the mode’s scenario rows, then tap the flag or **Finish** (**Kết thúc**) and confirm **Finish & save session** (**Kết thúc & lưu bài tập**). Confirm the app reaches **Summary**. Capture one screenshot of the displayed values or note any error. Check **History** (**Lịch sử**) for a single matching record, reopen it and capture one screenshot of Details. If possible, close/reopen the app after saving and check that the same local record is present.
 4. Note visible distance, time, steps, speed/pace, cadence and kcal or unavailable labels when present. Note any duplicate, missing record, crash, lost permission, unexpected mode or route gap. The preparer compares client, local and worker evidence afterward. R03 uses the offline Stop sequence in F13.
@@ -37,5 +37,7 @@
 ## After the three records
 
 Give the preparer the short scenario times, private screenshots, the manually counted 100-step observation, and route reference methods where available. The preparer collects authorized device logs and app data, assigns pseudonymous record IDs, checks source ownership and elapsed/paused/moving/stationary/unknown time, and compares Summary, History, local and cloud where observable. Gross MET kcal is an estimate. Record unavailable values and zero-valued storage sentinels with their availability. Keep precise routes, identifiers and credentials out of the shared packet.
+
+[Evidence tools and preparer instructions](../../tooling/verification/p8/README.md)
 
 **PASS** requires observed evidence for the stated functional invariant. **FAIL** records a violation with the exact evidence and scope. **NOT TESTED** records why a reference, permission state, safe condition, log, source or authorized cloud view could not be observed. Use separate outcomes for subchecks. No passing Walking result closes Running’s stationary regression. Record a critical new failure and the affected scenario for supervisor review before a revised-build retest.
