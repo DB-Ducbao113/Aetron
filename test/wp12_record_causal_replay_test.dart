@@ -198,8 +198,13 @@ Future<_Row> _replay(
       Future<void> completeLifecycle(Future<void> operation) async {
         var completed = false;
         final settled = operation.whenComplete(() => completed = true);
-        for (var turn = 0; turn < 32 && !completed; turn++) {
+        for (var turn = 0; turn < 8 && !completed; turn++) {
           await tester.pump(Duration.zero);
+          if (!completed) {
+            // Let a completed cancellation from the Dart root zone deliver
+            // its continuation while the fixture clock remains fixed.
+            await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+          }
         }
         expect(
           completed,
