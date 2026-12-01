@@ -1,0 +1,2200 @@
+{
+  "manifest": {
+    "utc": "2026-12-01T04:59:19.301061+00:00",
+    "pin": "c78e33b1d08700e3fc993d5191e461be1fbf4e3b",
+    "approval": "c4c9c3115ebc87bb59bc741482cdeb2529684c01",
+    "digests": {
+      "test/wp12_record_causal_replay_test.dart": "a3204d41ddb467fd2cfede5731ef6f1f2d52aba294795f4e197b8c0fd27e58d9",
+      "lib/features/workout/presentation/screens/record/record_providers.dart": "55484a20648339640b027c1b8030a8d1f9d1377c49edbdb84479d25ecd435547",
+      "lib/features/workout/presentation/screens/record/workout_environment_controller.dart": "4a7fd35ee19c301e1b47d3b656515738d104cba3b28470946b40295ef667177e",
+      "lib/features/iod/data/datasources/iod_sensor_acquisition_service.dart": "b7addf7a26e2a8bef14dcba5cbe95c7b96e5d26fcbd8dc1ee07067d0e48a1c5a",
+      "docs/research/wp12_shared_replay_fixture_20261201.json": "f3297d0228aa741cb5456b6c70f6e0fe479fd48db91383b907c4f3ae6dac829e",
+      "docs/research/WP12_RECORD_EXECUTION_MANIFEST_20261201.md": "a09a30246a62aefb721fe55460dd5d5da2ae4f37d5183a9d44602c2735800014",
+      "docs/research/wp05_record_worker_fixture_20261201.json": "ae22fef695783bf0f3e6232d5261ed4066bc00bb6af8b9247d4376d22fa5996d",
+      "tooling/benchmark/wp05_record_worker_replay.ts": "d0ea898abfe5d55688c493c9e9f80fe40b523ad92c93099d03bd0fbf7ab2934e",
+      "backend/supabase/functions/deterministic-finalize-worker/index.ts": "32ddec5dc51133e387699ae02ff0a83406e8f8500c532e387985ec045bd3c036"
+    },
+    "clock_seam_sha256": "bddf1bff0ab4f2c9998f4842457501b47911ac8ec72204c4cff59b2c82afb0e7",
+    "command": [
+      "/Users/baobungbu/development/flutter/bin/flutter",
+      "test",
+      "--no-pub",
+      "--concurrency=1",
+      "--reporter",
+      "expanded",
+      "--dart-define=FLOWFIT_DEBUG_LOCATION=false",
+      "test/wp12_record_causal_replay_test.dart"
+    ],
+    "output": "/tmp/aetron-targeted/record/following/trace.json",
+    "protocol": "docs/research/WP12_RECORD_EXECUTION_MANIFEST_20261201.md",
+    "following_leg": true,
+    "protected": [],
+    "flutter": "Flutter 3.47.1 • channel stable • https://github.com/flutter/flutter.git\nFramework • revision 6655482ec0 (3 months ago) • 2026-08-19 10:07:23 -0700\nEngine • hash 11d79658c444477b06513d32b52c8c4ccb7276b0 (revision 5d53178869) (3 months ago) • 2026-08-18 23:36:01.000Z\nTools • Dart 3.13.1 • DevTools 2.60.0\n"
+  },
+  "manifest_sha256": "2e55ab26308a327d2975b63e3ddb3a38ab129a6559548a508dc425394ee791d8",
+  "log_sha256": "3ade33264952aeb95dae4bd6088ebdb543697092721ac96cf940fb9e25f6c8d8",
+  "rollup": "00:00 +4: All tests passed!",
+  "trace_sha256": "94868ee3d2f1cff0416645d0e9e1fae9a8a1c30712d797bfa98f19855557d0ab",
+  "worker_manifest": [
+    "771630b59d449eb15c93e964eb1cc7bb4a7e0f86",
+    "deno 2.9.7 (stable, release, aarch64-apple-darwin)",
+    "v8 15.0.245.2-rusty",
+    "typescript 6.0.3",
+    "94868ee3d2f1cff0416645d0e9e1fae9a8a1c30712d797bfa98f19855557d0ab  /tmp/aetron-targeted/record/following/trace.json",
+    "d0ea898abfe5d55688c493c9e9f80fe40b523ad92c93099d03bd0fbf7ab2934e  tooling/benchmark/wp05_record_worker_replay.ts",
+    "32ddec5dc51133e387699ae02ff0a83406e8f8500c532e387985ec045bd3c036  backend/supabase/functions/deterministic-finalize-worker/index.ts",
+    "deno run --allow-read=/tmp/aetron-targeted/record tooling/benchmark/wp05_record_worker_replay.ts /tmp/aetron-targeted/record/following/trace.json"
+  ],
+  "trace": [
+    {
+      "id": "W05-conflict-A-B",
+      "mode": "Walking",
+      "timers": [
+        {
+          "registration": 0,
+          "receipt_ms": 0,
+          "interval_ms": 1000,
+          "source": "#3      WorkoutSessionNotifier._startTicker (package:fitness_exercise_application/features/workout/presentation/screens/record/record_providers.dart:2091:23)",
+          "callbacks_ms": [
+            1000,
+            2000,
+            3000,
+            4000,
+            5000,
+            6000
+          ]
+        },
+        {
+          "registration": 1,
+          "receipt_ms": 0,
+          "interval_ms": 5000,
+          "source": "#3      WorkoutSessionNotifier._startCalorieTimer (package:fitness_exercise_application/features/workout/presentation/screens/record/record_providers.dart:1147:27)",
+          "callbacks_ms": [
+            5000
+          ]
+        },
+        {
+          "registration": 2,
+          "receipt_ms": 0,
+          "interval_ms": 5000,
+          "source": "#3      WorkoutSessionNotifier._startCheckpointTimer (package:fitness_exercise_application/features/workout/presentation/screens/record/record_providers.dart:2265:30)",
+          "callbacks_ms": [
+            5000
+          ]
+        },
+        {
+          "registration": 3,
+          "receipt_ms": 0,
+          "interval_ms": 1000,
+          "source": "#3      IodSensorAcquisitionService.start (package:fitness_exercise_application/features/iod/data/datasources/iod_sensor_acquisition_service.dart:179:25)",
+          "callbacks_ms": [
+            1000,
+            2000,
+            3000,
+            4000,
+            5000,
+            6000
+          ]
+        },
+        {
+          "registration": 4,
+          "receipt_ms": 0,
+          "interval_ms": 5000,
+          "source": "#3      WorkoutSessionNotifier._startGpsHealthWatchdog (package:fitness_exercise_application/features/workout/presentation/screens/record/record_providers.dart:526:29)",
+          "callbacks_ms": [
+            5000
+          ]
+        },
+        {
+          "registration": 5,
+          "receipt_ms": 900,
+          "interval_ms": 5000,
+          "source": "#5      WorkoutSessionNotifier._onPosition (package:fitness_exercise_application/features/workout/presentation/screens/record/record_providers.dart:1555:29)",
+          "callbacks_ms": [
+            5900
+          ]
+        }
+      ],
+      "observations": [
+        {
+          "receipt_ms": 0,
+          "capture_ms": null,
+          "kind": "start_gps",
+          "source": "gps",
+          "status": "active",
+          "auto_pause": false,
+          "gps_weak": false,
+          "duration_sec": 0,
+          "moving_sec": 0,
+          "steps": 0,
+          "oak_steps": 0,
+          "xu_steps": 0,
+          "available_cadence": false,
+          "current_cadence_spm": 0,
+          "speed_kmh": 0.0,
+          "distance_m": 0.0,
+          "kcal": 0,
+          "raw_gps": 0,
+          "raw_steps": 0,
+          "current_lat": null,
+          "route_points_in_state": 0,
+          "iod_snapshot_receipt_ms": null,
+          "iod_has_gps": null,
+          "iod_lat": null,
+          "iod_speed": null,
+          "iod_pressure_hpa": null,
+          "last_valid_pressure_capture_age_ms": null
+        },
+        {
+          "receipt_ms": 900,
+          "capture_ms": 900,
+          "kind": "gps",
+          "source": "gps",
+          "status": "active",
+          "auto_pause": false,
+          "gps_weak": false,
+          "duration_sec": 0,
+          "moving_sec": 0,
+          "steps": 0,
+          "oak_steps": 0,
+          "xu_steps": 0,
+          "available_cadence": false,
+          "current_cadence_spm": 0,
+          "speed_kmh": 0.0,
+          "distance_m": 0.0,
+          "kcal": 0,
+          "raw_gps": 1,
+          "raw_steps": 0,
+          "current_lat": 10.0,
+          "route_points_in_state": 1,
+          "iod_snapshot_receipt_ms": null,
+          "iod_has_gps": null,
+          "iod_lat": null,
+          "iod_speed": null,
+          "iod_pressure_hpa": null,
+          "last_valid_pressure_capture_age_ms": null
+        },
+        {
+          "receipt_ms": 1900,
+          "capture_ms": 1900,
+          "kind": "gps",
+          "source": "gps",
+          "status": "active",
+          "auto_pause": false,
+          "gps_weak": false,
+          "duration_sec": 1,
+          "moving_sec": 0,
+          "steps": 0,
+          "oak_steps": 0,
+          "xu_steps": 0,
+          "available_cadence": false,
+          "current_cadence_spm": 0,
+          "speed_kmh": 8.015003336812267,
+          "distance_m": 2.2263898157811854,
+          "kcal": 0,
+          "raw_gps": 2,
+          "raw_steps": 0,
+          "current_lat": 10.00002,
+          "route_points_in_state": 1,
+          "iod_snapshot_receipt_ms": 1000,
+          "iod_has_gps": true,
+          "iod_lat": 10.0,
+          "iod_speed": 2.0,
+          "iod_pressure_hpa": null,
+          "last_valid_pressure_capture_age_ms": null
+        },
+        {
+          "receipt_ms": 2900,
+          "capture_ms": 2900,
+          "kind": "gps",
+          "source": "gps",
+          "status": "active",
+          "auto_pause": false,
+          "gps_weak": false,
+          "duration_sec": 2,
+          "moving_sec": 1,
+          "steps": 0,
+          "oak_steps": 0,
+          "xu_steps": 0,
+          "available_cadence": false,
+          "current_cadence_spm": 0,
+          "speed_kmh": 7.74783655910836,
+          "distance_m": 4.3414601408524085,
+          "kcal": 0,
+          "raw_gps": 3,
+          "raw_steps": 0,
+          "current_lat": 10.000039,
+          "route_points_in_state": 1,
+          "iod_snapshot_receipt_ms": 2000,
+          "iod_has_gps": true,
+          "iod_lat": 10.00002,
+          "iod_speed": 2.0,
+          "iod_pressure_hpa": null,
+          "last_valid_pressure_capture_age_ms": null
+        },
+        {
+          "receipt_ms": 2910,
+          "capture_ms": 2900,
+          "kind": "gps",
+          "source": "gps",
+          "status": "active",
+          "auto_pause": false,
+          "gps_weak": false,
+          "duration_sec": 2,
+          "moving_sec": 1,
+          "steps": 0,
+          "oak_steps": 0,
+          "xu_steps": 0,
+          "available_cadence": false,
+          "current_cadence_spm": 0,
+          "speed_kmh": 7.74783655910836,
+          "distance_m": 4.3414601408524085,
+          "kcal": 0,
+          "raw_gps": 4,
+          "raw_steps": 0,
+          "current_lat": 10.000039,
+          "route_points_in_state": 1,
+          "iod_snapshot_receipt_ms": 2000,
+          "iod_has_gps": true,
+          "iod_lat": 10.00002,
+          "iod_speed": 2.0,
+          "iod_pressure_hpa": null,
+          "last_valid_pressure_capture_age_ms": null
+        },
+        {
+          "receipt_ms": 2911,
+          "capture_ms": null,
+          "kind": "checkpoint",
+          "source": "gps",
+          "status": "active",
+          "auto_pause": false,
+          "gps_weak": false,
+          "duration_sec": 2,
+          "moving_sec": 1,
+          "steps": 0,
+          "oak_steps": 0,
+          "xu_steps": 0,
+          "available_cadence": false,
+          "current_cadence_spm": 0,
+          "speed_kmh": 7.74783655910836,
+          "distance_m": 4.3414601408524085,
+          "kcal": 0,
+          "raw_gps": 4,
+          "raw_steps": 0,
+          "current_lat": 10.000039,
+          "route_points_in_state": 1,
+          "iod_snapshot_receipt_ms": 2000,
+          "iod_has_gps": true,
+          "iod_lat": 10.00002,
+          "iod_speed": 2.0,
+          "iod_pressure_hpa": null,
+          "last_valid_pressure_capture_age_ms": null
+        },
+        {
+          "receipt_ms": 4900,
+          "capture_ms": 4900,
+          "kind": "gps",
+          "source": "gps",
+          "status": "active",
+          "auto_pause": false,
+          "gps_weak": false,
+          "duration_sec": 4,
+          "moving_sec": 3,
+          "steps": 0,
+          "oak_steps": 0,
+          "xu_steps": 0,
+          "available_cadence": false,
+          "current_cadence_spm": 0,
+          "speed_kmh": 6.059555959216273,
+          "distance_m": 6.769946451588067,
+          "kcal": 0,
+          "raw_gps": 5,
+          "raw_steps": 0,
+          "current_lat": 10.00006,
+          "route_points_in_state": 1,
+          "iod_snapshot_receipt_ms": 4000,
+          "iod_has_gps": true,
+          "iod_lat": 10.000039,
+          "iod_speed": 2.0,
+          "iod_pressure_hpa": null,
+          "last_valid_pressure_capture_age_ms": null
+        },
+        {
+          "receipt_ms": 4901,
+          "capture_ms": null,
+          "kind": "checkpoint",
+          "source": "gps",
+          "status": "active",
+          "auto_pause": false,
+          "gps_weak": false,
+          "duration_sec": 4,
+          "moving_sec": 3,
+          "steps": 0,
+          "oak_steps": 0,
+          "xu_steps": 0,
+          "available_cadence": false,
+          "current_cadence_spm": 0,
+          "speed_kmh": 6.059555959216273,
+          "distance_m": 6.769946451588067,
+          "kcal": 0,
+          "raw_gps": 5,
+          "raw_steps": 0,
+          "current_lat": 10.00006,
+          "route_points_in_state": 1,
+          "iod_snapshot_receipt_ms": 4000,
+          "iod_has_gps": true,
+          "iod_lat": 10.000039,
+          "iod_speed": 2.0,
+          "iod_pressure_hpa": null,
+          "last_valid_pressure_capture_age_ms": null
+        },
+        {
+          "receipt_ms": 6000,
+          "capture_ms": null,
+          "kind": "stop",
+          "source": "gps",
+          "status": "finished",
+          "auto_pause": false,
+          "gps_weak": false,
+          "duration_sec": 6,
+          "moving_sec": 5,
+          "steps": 0,
+          "oak_steps": 0,
+          "xu_steps": 0,
+          "available_cadence": false,
+          "current_cadence_spm": 0,
+          "speed_kmh": 0.0,
+          "distance_m": 6.769946451588067,
+          "kcal": 0,
+          "raw_gps": 5,
+          "raw_steps": 0,
+          "current_lat": 10.00006,
+          "route_points_in_state": 4,
+          "iod_snapshot_receipt_ms": 6000,
+          "iod_has_gps": true,
+          "iod_lat": 10.00006,
+          "iod_speed": 2.0,
+          "iod_pressure_hpa": null,
+          "last_valid_pressure_capture_age_ms": null
+        }
+      ],
+      "state_transitions": [
+        {
+          "receipt_ms": 0,
+          "status": "initializing",
+          "source": "gps",
+          "auto_pause": false,
+          "gps_weak": false,
+          "moving_sec": 0
+        },
+        {
+          "receipt_ms": 0,
+          "status": "active",
+          "source": "gps",
+          "auto_pause": false,
+          "gps_weak": false,
+          "moving_sec": 0
+        },
+        {
+          "receipt_ms": 6000,
+          "status": "stopping",
+          "source": "gps",
+          "auto_pause": false,
+          "gps_weak": false,
+          "moving_sec": 5
+        },
+        {
+          "receipt_ms": 6000,
+          "status": "finished",
+          "source": "gps",
+          "auto_pause": false,
+          "gps_weak": false,
+          "moving_sec": 5
+        }
+      ],
+      "raw_positions": [
+        {
+          "capture_ms": 900,
+          "latitude": 10.0,
+          "speed": 2.0,
+          "accuracy": 5.0,
+          "lane": "geolocator_position_stream"
+        },
+        {
+          "capture_ms": 1900,
+          "latitude": 10.00002,
+          "speed": 2.0,
+          "accuracy": 5.0,
+          "lane": "geolocator_position_stream"
+        },
+        {
+          "capture_ms": 2900,
+          "latitude": 10.000039,
+          "speed": 2.0,
+          "accuracy": 5.0,
+          "lane": "geolocator_position_stream"
+        },
+        {
+          "capture_ms": 2900,
+          "latitude": 10.000039,
+          "speed": 2.0,
+          "accuracy": 5.0,
+          "lane": "geolocator_position_stream"
+        },
+        {
+          "capture_ms": 4900,
+          "latitude": 10.00006,
+          "speed": 2.0,
+          "accuracy": 5.0,
+          "lane": "geolocator_position_stream"
+        }
+      ],
+      "persisted": [
+        {
+          "is_checkpoint": true,
+          "distance_km": 0.006769946451588067,
+          "duration_sec": 5,
+          "moving_sec": 4,
+          "steps": 0,
+          "calories": 0.0
+        },
+        {
+          "is_checkpoint": false,
+          "distance_km": 0.006769946451588067,
+          "duration_sec": 6,
+          "moving_sec": 5,
+          "steps": 0,
+          "calories": 0.0
+        }
+      ]
+    },
+    {
+      "id": "W05-conflict-B-A",
+      "mode": "Walking",
+      "timers": [
+        {
+          "registration": 0,
+          "receipt_ms": 0,
+          "interval_ms": 1000,
+          "source": "#3      WorkoutSessionNotifier._startTicker (package:fitness_exercise_application/features/workout/presentation/screens/record/record_providers.dart:2091:23)",
+          "callbacks_ms": [
+            1000,
+            2000,
+            3000,
+            4000,
+            5000,
+            6000
+          ]
+        },
+        {
+          "registration": 1,
+          "receipt_ms": 0,
+          "interval_ms": 5000,
+          "source": "#3      WorkoutSessionNotifier._startCalorieTimer (package:fitness_exercise_application/features/workout/presentation/screens/record/record_providers.dart:1147:27)",
+          "callbacks_ms": [
+            5000
+          ]
+        },
+        {
+          "registration": 2,
+          "receipt_ms": 0,
+          "interval_ms": 5000,
+          "source": "#3      WorkoutSessionNotifier._startCheckpointTimer (package:fitness_exercise_application/features/workout/presentation/screens/record/record_providers.dart:2265:30)",
+          "callbacks_ms": [
+            5000
+          ]
+        },
+        {
+          "registration": 3,
+          "receipt_ms": 0,
+          "interval_ms": 1000,
+          "source": "#3      IodSensorAcquisitionService.start (package:fitness_exercise_application/features/iod/data/datasources/iod_sensor_acquisition_service.dart:179:25)",
+          "callbacks_ms": [
+            1000,
+            2000,
+            3000,
+            4000,
+            5000,
+            6000
+          ]
+        },
+        {
+          "registration": 4,
+          "receipt_ms": 0,
+          "interval_ms": 5000,
+          "source": "#3      WorkoutSessionNotifier._startGpsHealthWatchdog (package:fitness_exercise_application/features/workout/presentation/screens/record/record_providers.dart:526:29)",
+          "callbacks_ms": [
+            5000
+          ]
+        },
+        {
+          "registration": 5,
+          "receipt_ms": 900,
+          "interval_ms": 5000,
+          "source": "#5      WorkoutSessionNotifier._onPosition (package:fitness_exercise_application/features/workout/presentation/screens/record/record_providers.dart:1555:29)",
+          "callbacks_ms": [
+            5900
+          ]
+        }
+      ],
+      "observations": [
+        {
+          "receipt_ms": 0,
+          "capture_ms": null,
+          "kind": "start_gps",
+          "source": "gps",
+          "status": "active",
+          "auto_pause": false,
+          "gps_weak": false,
+          "duration_sec": 0,
+          "moving_sec": 0,
+          "steps": 0,
+          "oak_steps": 0,
+          "xu_steps": 0,
+          "available_cadence": false,
+          "current_cadence_spm": 0,
+          "speed_kmh": 0.0,
+          "distance_m": 0.0,
+          "kcal": 0,
+          "raw_gps": 0,
+          "raw_steps": 0,
+          "current_lat": null,
+          "route_points_in_state": 0,
+          "iod_snapshot_receipt_ms": null,
+          "iod_has_gps": null,
+          "iod_lat": null,
+          "iod_speed": null,
+          "iod_pressure_hpa": null,
+          "last_valid_pressure_capture_age_ms": null
+        },
+        {
+          "receipt_ms": 900,
+          "capture_ms": 900,
+          "kind": "gps",
+          "source": "gps",
+          "status": "active",
+          "auto_pause": false,
+          "gps_weak": false,
+          "duration_sec": 0,
+          "moving_sec": 0,
+          "steps": 0,
+          "oak_steps": 0,
+          "xu_steps": 0,
+          "available_cadence": false,
+          "current_cadence_spm": 0,
+          "speed_kmh": 0.0,
+          "distance_m": 0.0,
+          "kcal": 0,
+          "raw_gps": 1,
+          "raw_steps": 0,
+          "current_lat": 10.0,
+          "route_points_in_state": 1,
+          "iod_snapshot_receipt_ms": null,
+          "iod_has_gps": null,
+          "iod_lat": null,
+          "iod_speed": null,
+          "iod_pressure_hpa": null,
+          "last_valid_pressure_capture_age_ms": null
+        },
+        {
+          "receipt_ms": 1900,
+          "capture_ms": 1900,
+          "kind": "gps",
+          "source": "gps",
+          "status": "active",
+          "auto_pause": false,
+          "gps_weak": false,
+          "duration_sec": 1,
+          "moving_sec": 0,
+          "steps": 0,
+          "oak_steps": 0,
+          "xu_steps": 0,
+          "available_cadence": false,
+          "current_cadence_spm": 0,
+          "speed_kmh": 8.015003336812267,
+          "distance_m": 2.2263898157811854,
+          "kcal": 0,
+          "raw_gps": 2,
+          "raw_steps": 0,
+          "current_lat": 10.00002,
+          "route_points_in_state": 1,
+          "iod_snapshot_receipt_ms": 1000,
+          "iod_has_gps": true,
+          "iod_lat": 10.0,
+          "iod_speed": 2.0,
+          "iod_pressure_hpa": null,
+          "last_valid_pressure_capture_age_ms": null
+        },
+        {
+          "receipt_ms": 2900,
+          "capture_ms": 2900,
+          "kind": "gps",
+          "source": "gps",
+          "status": "active",
+          "auto_pause": false,
+          "gps_weak": false,
+          "duration_sec": 2,
+          "moving_sec": 1,
+          "steps": 0,
+          "oak_steps": 0,
+          "xu_steps": 0,
+          "available_cadence": false,
+          "current_cadence_spm": 0,
+          "speed_kmh": 8.943488791642357,
+          "distance_m": 4.839648571074909,
+          "kcal": 0,
+          "raw_gps": 3,
+          "raw_steps": 0,
+          "current_lat": 10.000039,
+          "route_points_in_state": 1,
+          "iod_snapshot_receipt_ms": 2000,
+          "iod_has_gps": true,
+          "iod_lat": 10.00002,
+          "iod_speed": 2.0,
+          "iod_pressure_hpa": null,
+          "last_valid_pressure_capture_age_ms": null
+        },
+        {
+          "receipt_ms": 2910,
+          "capture_ms": 2900,
+          "kind": "gps",
+          "source": "gps",
+          "status": "active",
+          "auto_pause": false,
+          "gps_weak": false,
+          "duration_sec": 2,
+          "moving_sec": 1,
+          "steps": 0,
+          "oak_steps": 0,
+          "xu_steps": 0,
+          "available_cadence": false,
+          "current_cadence_spm": 0,
+          "speed_kmh": 8.943488791642357,
+          "distance_m": 4.839648571074909,
+          "kcal": 0,
+          "raw_gps": 4,
+          "raw_steps": 0,
+          "current_lat": 10.000039,
+          "route_points_in_state": 1,
+          "iod_snapshot_receipt_ms": 2000,
+          "iod_has_gps": true,
+          "iod_lat": 10.00002,
+          "iod_speed": 2.0,
+          "iod_pressure_hpa": null,
+          "last_valid_pressure_capture_age_ms": null
+        },
+        {
+          "receipt_ms": 2911,
+          "capture_ms": null,
+          "kind": "checkpoint",
+          "source": "gps",
+          "status": "active",
+          "auto_pause": false,
+          "gps_weak": false,
+          "duration_sec": 2,
+          "moving_sec": 1,
+          "steps": 0,
+          "oak_steps": 0,
+          "xu_steps": 0,
+          "available_cadence": false,
+          "current_cadence_spm": 0,
+          "speed_kmh": 8.943488791642357,
+          "distance_m": 4.839648571074909,
+          "kcal": 0,
+          "raw_gps": 4,
+          "raw_steps": 0,
+          "current_lat": 10.000039,
+          "route_points_in_state": 1,
+          "iod_snapshot_receipt_ms": 2000,
+          "iod_has_gps": true,
+          "iod_lat": 10.00002,
+          "iod_speed": 2.0,
+          "iod_pressure_hpa": null,
+          "last_valid_pressure_capture_age_ms": null
+        },
+        {
+          "receipt_ms": 4900,
+          "capture_ms": 4900,
+          "kind": "gps",
+          "source": "gps",
+          "status": "active",
+          "auto_pause": false,
+          "gps_weak": false,
+          "duration_sec": 4,
+          "moving_sec": 3,
+          "steps": 0,
+          "oak_steps": 0,
+          "xu_steps": 0,
+          "available_cadence": false,
+          "current_cadence_spm": 0,
+          "speed_kmh": 6.718873335178416,
+          "distance_m": 7.336458503694061,
+          "kcal": 0,
+          "raw_gps": 5,
+          "raw_steps": 0,
+          "current_lat": 10.00006,
+          "route_points_in_state": 1,
+          "iod_snapshot_receipt_ms": 4000,
+          "iod_has_gps": true,
+          "iod_lat": 10.000039,
+          "iod_speed": 2.0,
+          "iod_pressure_hpa": null,
+          "last_valid_pressure_capture_age_ms": null
+        },
+        {
+          "receipt_ms": 4901,
+          "capture_ms": null,
+          "kind": "checkpoint",
+          "source": "gps",
+          "status": "active",
+          "auto_pause": false,
+          "gps_weak": false,
+          "duration_sec": 4,
+          "moving_sec": 3,
+          "steps": 0,
+          "oak_steps": 0,
+          "xu_steps": 0,
+          "available_cadence": false,
+          "current_cadence_spm": 0,
+          "speed_kmh": 6.718873335178416,
+          "distance_m": 7.336458503694061,
+          "kcal": 0,
+          "raw_gps": 5,
+          "raw_steps": 0,
+          "current_lat": 10.00006,
+          "route_points_in_state": 1,
+          "iod_snapshot_receipt_ms": 4000,
+          "iod_has_gps": true,
+          "iod_lat": 10.000039,
+          "iod_speed": 2.0,
+          "iod_pressure_hpa": null,
+          "last_valid_pressure_capture_age_ms": null
+        },
+        {
+          "receipt_ms": 6000,
+          "capture_ms": null,
+          "kind": "stop",
+          "source": "gps",
+          "status": "finished",
+          "auto_pause": false,
+          "gps_weak": false,
+          "duration_sec": 6,
+          "moving_sec": 5,
+          "steps": 0,
+          "oak_steps": 0,
+          "xu_steps": 0,
+          "available_cadence": false,
+          "current_cadence_spm": 0,
+          "speed_kmh": 0.0,
+          "distance_m": 7.336458503694061,
+          "kcal": 0,
+          "raw_gps": 5,
+          "raw_steps": 0,
+          "current_lat": 10.00006,
+          "route_points_in_state": 4,
+          "iod_snapshot_receipt_ms": 6000,
+          "iod_has_gps": true,
+          "iod_lat": 10.00006,
+          "iod_speed": 2.0,
+          "iod_pressure_hpa": null,
+          "last_valid_pressure_capture_age_ms": null
+        }
+      ],
+      "state_transitions": [
+        {
+          "receipt_ms": 0,
+          "status": "initializing",
+          "source": "gps",
+          "auto_pause": false,
+          "gps_weak": false,
+          "moving_sec": 0
+        },
+        {
+          "receipt_ms": 0,
+          "status": "active",
+          "source": "gps",
+          "auto_pause": false,
+          "gps_weak": false,
+          "moving_sec": 0
+        },
+        {
+          "receipt_ms": 6000,
+          "status": "stopping",
+          "source": "gps",
+          "auto_pause": false,
+          "gps_weak": false,
+          "moving_sec": 5
+        },
+        {
+          "receipt_ms": 6000,
+          "status": "finished",
+          "source": "gps",
+          "auto_pause": false,
+          "gps_weak": false,
+          "moving_sec": 5
+        }
+      ],
+      "raw_positions": [
+        {
+          "capture_ms": 900,
+          "latitude": 10.0,
+          "speed": 2.0,
+          "accuracy": 5.0,
+          "lane": "geolocator_position_stream"
+        },
+        {
+          "capture_ms": 1900,
+          "latitude": 10.00002,
+          "speed": 2.0,
+          "accuracy": 5.0,
+          "lane": "geolocator_position_stream"
+        },
+        {
+          "capture_ms": 2900,
+          "latitude": 10.000039,
+          "speed": 2.0,
+          "accuracy": 5.0,
+          "lane": "geolocator_position_stream"
+        },
+        {
+          "capture_ms": 2900,
+          "latitude": 10.000039,
+          "speed": 2.0,
+          "accuracy": 5.0,
+          "lane": "geolocator_position_stream"
+        },
+        {
+          "capture_ms": 4900,
+          "latitude": 10.00006,
+          "speed": 2.0,
+          "accuracy": 5.0,
+          "lane": "geolocator_position_stream"
+        }
+      ],
+      "persisted": [
+        {
+          "is_checkpoint": true,
+          "distance_km": 0.007336458503694061,
+          "duration_sec": 5,
+          "moving_sec": 4,
+          "steps": 0,
+          "calories": 0.0
+        },
+        {
+          "is_checkpoint": false,
+          "distance_km": 0.007336458503694061,
+          "duration_sec": 6,
+          "moving_sec": 5,
+          "steps": 0,
+          "calories": 0.0
+        }
+      ]
+    },
+    {
+      "id": "W05-pause-resume-anchor",
+      "mode": "Walking",
+      "timers": [
+        {
+          "registration": 0,
+          "receipt_ms": 0,
+          "interval_ms": 1000,
+          "source": "#3      WorkoutSessionNotifier._startTicker (package:fitness_exercise_application/features/workout/presentation/screens/record/record_providers.dart:2091:23)",
+          "callbacks_ms": [
+            1000,
+            2000
+          ]
+        },
+        {
+          "registration": 1,
+          "receipt_ms": 0,
+          "interval_ms": 5000,
+          "source": "#3      WorkoutSessionNotifier._startCalorieTimer (package:fitness_exercise_application/features/workout/presentation/screens/record/record_providers.dart:1147:27)",
+          "callbacks_ms": []
+        },
+        {
+          "registration": 2,
+          "receipt_ms": 0,
+          "interval_ms": 5000,
+          "source": "#3      WorkoutSessionNotifier._startCheckpointTimer (package:fitness_exercise_application/features/workout/presentation/screens/record/record_providers.dart:2265:30)",
+          "callbacks_ms": []
+        },
+        {
+          "registration": 3,
+          "receipt_ms": 0,
+          "interval_ms": 1000,
+          "source": "#3      IodSensorAcquisitionService.start (package:fitness_exercise_application/features/iod/data/datasources/iod_sensor_acquisition_service.dart:179:25)",
+          "callbacks_ms": [
+            1000,
+            2000,
+            3000,
+            4000,
+            5000,
+            6000,
+            7000
+          ]
+        },
+        {
+          "registration": 4,
+          "receipt_ms": 0,
+          "interval_ms": 5000,
+          "source": "#3      WorkoutSessionNotifier._startGpsHealthWatchdog (package:fitness_exercise_application/features/workout/presentation/screens/record/record_providers.dart:526:29)",
+          "callbacks_ms": []
+        },
+        {
+          "registration": 5,
+          "receipt_ms": 900,
+          "interval_ms": 5000,
+          "source": "#5      WorkoutSessionNotifier._onPosition (package:fitness_exercise_application/features/workout/presentation/screens/record/record_providers.dart:1555:29)",
+          "callbacks_ms": [
+            5900
+          ]
+        },
+        {
+          "registration": 6,
+          "receipt_ms": 2900,
+          "interval_ms": 5000,
+          "source": "#3      WorkoutSessionNotifier._startCheckpointTimer (package:fitness_exercise_application/features/workout/presentation/screens/record/record_providers.dart:2265:30)",
+          "callbacks_ms": []
+        },
+        {
+          "registration": 7,
+          "receipt_ms": 2900,
+          "interval_ms": 1000,
+          "source": "#3      WorkoutSessionNotifier._startPauseAutoStopCountdown (package:fitness_exercise_application/features/workout/presentation/screens/record/record_providers.dart:1199:33)",
+          "callbacks_ms": [
+            3900
+          ]
+        },
+        {
+          "registration": 8,
+          "receipt_ms": 4800,
+          "interval_ms": 1000,
+          "source": "#3      WorkoutSessionNotifier._startTicker (package:fitness_exercise_application/features/workout/presentation/screens/record/record_providers.dart:2091:23)",
+          "callbacks_ms": [
+            5800,
+            6800
+          ]
+        },
+        {
+          "registration": 9,
+          "receipt_ms": 4800,
+          "interval_ms": 5000,
+          "source": "#3      WorkoutSessionNotifier._startCalorieTimer (package:fitness_exercise_application/features/workout/presentation/screens/record/record_providers.dart:1147:27)",
+          "callbacks_ms": []
+        },
+        {
+          "registration": 10,
+          "receipt_ms": 4800,
+          "interval_ms": 5000,
+          "source": "#3      WorkoutSessionNotifier._startCheckpointTimer (package:fitness_exercise_application/features/workout/presentation/screens/record/record_providers.dart:2265:30)",
+          "callbacks_ms": []
+        },
+        {
+          "registration": 11,
+          "receipt_ms": 4800,
+          "interval_ms": 5000,
+          "source": "#3      WorkoutSessionNotifier._startGpsHealthWatchdog (package:fitness_exercise_application/features/workout/presentation/screens/record/record_providers.dart:526:29)",
+          "callbacks_ms": []
+        }
+      ],
+      "observations": [
+        {
+          "receipt_ms": 0,
+          "capture_ms": null,
+          "kind": "start_gps",
+          "source": "gps",
+          "status": "active",
+          "auto_pause": false,
+          "gps_weak": false,
+          "duration_sec": 0,
+          "moving_sec": 0,
+          "steps": 0,
+          "oak_steps": 0,
+          "xu_steps": 0,
+          "available_cadence": false,
+          "current_cadence_spm": 0,
+          "speed_kmh": 0.0,
+          "distance_m": 0.0,
+          "kcal": 0,
+          "raw_gps": 0,
+          "raw_steps": 0,
+          "current_lat": null,
+          "route_points_in_state": 0,
+          "iod_snapshot_receipt_ms": null,
+          "iod_has_gps": null,
+          "iod_lat": null,
+          "iod_speed": null,
+          "iod_pressure_hpa": null,
+          "last_valid_pressure_capture_age_ms": null
+        },
+        {
+          "receipt_ms": 900,
+          "capture_ms": 900,
+          "kind": "gps",
+          "source": "gps",
+          "status": "active",
+          "auto_pause": false,
+          "gps_weak": false,
+          "duration_sec": 0,
+          "moving_sec": 0,
+          "steps": 0,
+          "oak_steps": 0,
+          "xu_steps": 0,
+          "available_cadence": false,
+          "current_cadence_spm": 0,
+          "speed_kmh": 0.0,
+          "distance_m": 0.0,
+          "kcal": 0,
+          "raw_gps": 1,
+          "raw_steps": 0,
+          "current_lat": 10.0,
+          "route_points_in_state": 1,
+          "iod_snapshot_receipt_ms": null,
+          "iod_has_gps": null,
+          "iod_lat": null,
+          "iod_speed": null,
+          "iod_pressure_hpa": null,
+          "last_valid_pressure_capture_age_ms": null
+        },
+        {
+          "receipt_ms": 1900,
+          "capture_ms": 1900,
+          "kind": "gps",
+          "source": "gps",
+          "status": "active",
+          "auto_pause": false,
+          "gps_weak": false,
+          "duration_sec": 1,
+          "moving_sec": 0,
+          "steps": 0,
+          "oak_steps": 0,
+          "xu_steps": 0,
+          "available_cadence": false,
+          "current_cadence_spm": 0,
+          "speed_kmh": 8.015003336812267,
+          "distance_m": 2.2263898157811854,
+          "kcal": 0,
+          "raw_gps": 2,
+          "raw_steps": 0,
+          "current_lat": 10.00002,
+          "route_points_in_state": 1,
+          "iod_snapshot_receipt_ms": 1000,
+          "iod_has_gps": true,
+          "iod_lat": 10.0,
+          "iod_speed": 2.0,
+          "iod_pressure_hpa": null,
+          "last_valid_pressure_capture_age_ms": null
+        },
+        {
+          "receipt_ms": 2900,
+          "capture_ms": null,
+          "kind": "pause",
+          "source": "gps",
+          "status": "paused",
+          "auto_pause": false,
+          "gps_weak": false,
+          "duration_sec": 2,
+          "moving_sec": 1,
+          "steps": 0,
+          "oak_steps": 0,
+          "xu_steps": 0,
+          "available_cadence": false,
+          "current_cadence_spm": 0,
+          "speed_kmh": 0.0,
+          "distance_m": 2.2263898157811854,
+          "kcal": 0,
+          "raw_gps": 2,
+          "raw_steps": 0,
+          "current_lat": 10.00002,
+          "route_points_in_state": 2,
+          "iod_snapshot_receipt_ms": 2000,
+          "iod_has_gps": true,
+          "iod_lat": 10.00002,
+          "iod_speed": 2.0,
+          "iod_pressure_hpa": null,
+          "last_valid_pressure_capture_age_ms": null
+        },
+        {
+          "receipt_ms": 2901,
+          "capture_ms": null,
+          "kind": "checkpoint",
+          "source": "gps",
+          "status": "paused",
+          "auto_pause": false,
+          "gps_weak": false,
+          "duration_sec": 2,
+          "moving_sec": 1,
+          "steps": 0,
+          "oak_steps": 0,
+          "xu_steps": 0,
+          "available_cadence": false,
+          "current_cadence_spm": 0,
+          "speed_kmh": 0.0,
+          "distance_m": 2.2263898157811854,
+          "kcal": 0,
+          "raw_gps": 2,
+          "raw_steps": 0,
+          "current_lat": 10.00002,
+          "route_points_in_state": 2,
+          "iod_snapshot_receipt_ms": 2000,
+          "iod_has_gps": true,
+          "iod_lat": 10.00002,
+          "iod_speed": 2.0,
+          "iod_pressure_hpa": null,
+          "last_valid_pressure_capture_age_ms": null
+        },
+        {
+          "receipt_ms": 4800,
+          "capture_ms": null,
+          "kind": "resume",
+          "source": "gps",
+          "status": "active",
+          "auto_pause": false,
+          "gps_weak": false,
+          "duration_sec": 2,
+          "moving_sec": 1,
+          "steps": 0,
+          "oak_steps": 0,
+          "xu_steps": 0,
+          "available_cadence": false,
+          "current_cadence_spm": 0,
+          "speed_kmh": 0.0,
+          "distance_m": 2.2263898157811854,
+          "kcal": 0,
+          "raw_gps": 2,
+          "raw_steps": 0,
+          "current_lat": 10.00002,
+          "route_points_in_state": 2,
+          "iod_snapshot_receipt_ms": 4000,
+          "iod_has_gps": true,
+          "iod_lat": 10.00002,
+          "iod_speed": 2.0,
+          "iod_pressure_hpa": null,
+          "last_valid_pressure_capture_age_ms": null
+        },
+        {
+          "receipt_ms": 4900,
+          "capture_ms": 4900,
+          "kind": "gps",
+          "source": "gps",
+          "status": "active",
+          "auto_pause": false,
+          "gps_weak": false,
+          "duration_sec": 2,
+          "moving_sec": 1,
+          "steps": 0,
+          "oak_steps": 0,
+          "xu_steps": 0,
+          "available_cadence": false,
+          "current_cadence_spm": 0,
+          "speed_kmh": 0.0,
+          "distance_m": 2.2263898157811854,
+          "kcal": 0,
+          "raw_gps": 3,
+          "raw_steps": 0,
+          "current_lat": 10.00011,
+          "route_points_in_state": 3,
+          "iod_snapshot_receipt_ms": 4000,
+          "iod_has_gps": true,
+          "iod_lat": 10.00002,
+          "iod_speed": 2.0,
+          "iod_pressure_hpa": null,
+          "last_valid_pressure_capture_age_ms": null
+        },
+        {
+          "receipt_ms": 4901,
+          "capture_ms": null,
+          "kind": "checkpoint",
+          "source": "gps",
+          "status": "active",
+          "auto_pause": false,
+          "gps_weak": false,
+          "duration_sec": 2,
+          "moving_sec": 1,
+          "steps": 0,
+          "oak_steps": 0,
+          "xu_steps": 0,
+          "available_cadence": false,
+          "current_cadence_spm": 0,
+          "speed_kmh": 0.0,
+          "distance_m": 2.2263898157811854,
+          "kcal": 0,
+          "raw_gps": 3,
+          "raw_steps": 0,
+          "current_lat": 10.00011,
+          "route_points_in_state": 3,
+          "iod_snapshot_receipt_ms": 4000,
+          "iod_has_gps": true,
+          "iod_lat": 10.00002,
+          "iod_speed": 2.0,
+          "iod_pressure_hpa": null,
+          "last_valid_pressure_capture_age_ms": null
+        },
+        {
+          "receipt_ms": 5900,
+          "capture_ms": 5900,
+          "kind": "gps",
+          "source": "gps",
+          "status": "active",
+          "auto_pause": false,
+          "gps_weak": false,
+          "duration_sec": 3,
+          "moving_sec": 1,
+          "steps": 0,
+          "oak_steps": 0,
+          "xu_steps": 0,
+          "available_cadence": false,
+          "current_cadence_spm": 0,
+          "speed_kmh": 8.015003337524142,
+          "distance_m": 4.452779631760114,
+          "kcal": 0,
+          "raw_gps": 4,
+          "raw_steps": 0,
+          "current_lat": 10.00013,
+          "route_points_in_state": 3,
+          "iod_snapshot_receipt_ms": 5000,
+          "iod_has_gps": true,
+          "iod_lat": 10.00011,
+          "iod_speed": 2.0,
+          "iod_pressure_hpa": null,
+          "last_valid_pressure_capture_age_ms": null
+        },
+        {
+          "receipt_ms": 5901,
+          "capture_ms": null,
+          "kind": "checkpoint",
+          "source": "gps",
+          "status": "active",
+          "auto_pause": false,
+          "gps_weak": false,
+          "duration_sec": 3,
+          "moving_sec": 1,
+          "steps": 0,
+          "oak_steps": 0,
+          "xu_steps": 0,
+          "available_cadence": false,
+          "current_cadence_spm": 0,
+          "speed_kmh": 8.015003337524142,
+          "distance_m": 4.452779631760114,
+          "kcal": 0,
+          "raw_gps": 4,
+          "raw_steps": 0,
+          "current_lat": 10.00013,
+          "route_points_in_state": 3,
+          "iod_snapshot_receipt_ms": 5000,
+          "iod_has_gps": true,
+          "iod_lat": 10.00011,
+          "iod_speed": 2.0,
+          "iod_pressure_hpa": null,
+          "last_valid_pressure_capture_age_ms": null
+        },
+        {
+          "receipt_ms": 6900,
+          "capture_ms": 6900,
+          "kind": "gps",
+          "source": "gps",
+          "status": "active",
+          "auto_pause": false,
+          "gps_weak": false,
+          "duration_sec": 4,
+          "moving_sec": 2,
+          "steps": 0,
+          "oak_steps": 0,
+          "xu_steps": 0,
+          "available_cadence": false,
+          "current_cadence_spm": 0,
+          "speed_kmh": 8.015003337049558,
+          "distance_m": 6.6791694475413,
+          "kcal": 0,
+          "raw_gps": 5,
+          "raw_steps": 0,
+          "current_lat": 10.00015,
+          "route_points_in_state": 3,
+          "iod_snapshot_receipt_ms": 6000,
+          "iod_has_gps": true,
+          "iod_lat": 10.00013,
+          "iod_speed": 2.0,
+          "iod_pressure_hpa": null,
+          "last_valid_pressure_capture_age_ms": null
+        },
+        {
+          "receipt_ms": 6901,
+          "capture_ms": null,
+          "kind": "checkpoint",
+          "source": "gps",
+          "status": "active",
+          "auto_pause": false,
+          "gps_weak": false,
+          "duration_sec": 4,
+          "moving_sec": 2,
+          "steps": 0,
+          "oak_steps": 0,
+          "xu_steps": 0,
+          "available_cadence": false,
+          "current_cadence_spm": 0,
+          "speed_kmh": 8.015003337049558,
+          "distance_m": 6.6791694475413,
+          "kcal": 0,
+          "raw_gps": 5,
+          "raw_steps": 0,
+          "current_lat": 10.00015,
+          "route_points_in_state": 3,
+          "iod_snapshot_receipt_ms": 6000,
+          "iod_has_gps": true,
+          "iod_lat": 10.00013,
+          "iod_speed": 2.0,
+          "iod_pressure_hpa": null,
+          "last_valid_pressure_capture_age_ms": null
+        },
+        {
+          "receipt_ms": 7000,
+          "capture_ms": null,
+          "kind": "stop",
+          "source": "gps",
+          "status": "finished",
+          "auto_pause": false,
+          "gps_weak": false,
+          "duration_sec": 5,
+          "moving_sec": 2,
+          "steps": 0,
+          "oak_steps": 0,
+          "xu_steps": 0,
+          "available_cadence": false,
+          "current_cadence_spm": 0,
+          "speed_kmh": 0.0,
+          "distance_m": 6.6791694475413,
+          "kcal": 0,
+          "raw_gps": 5,
+          "raw_steps": 0,
+          "current_lat": 10.00015,
+          "route_points_in_state": 5,
+          "iod_snapshot_receipt_ms": 7000,
+          "iod_has_gps": true,
+          "iod_lat": 10.00015,
+          "iod_speed": 2.0,
+          "iod_pressure_hpa": null,
+          "last_valid_pressure_capture_age_ms": null
+        }
+      ],
+      "state_transitions": [
+        {
+          "receipt_ms": 0,
+          "status": "initializing",
+          "source": "gps",
+          "auto_pause": false,
+          "gps_weak": false,
+          "moving_sec": 0
+        },
+        {
+          "receipt_ms": 0,
+          "status": "active",
+          "source": "gps",
+          "auto_pause": false,
+          "gps_weak": false,
+          "moving_sec": 0
+        },
+        {
+          "receipt_ms": 2900,
+          "status": "paused",
+          "source": "gps",
+          "auto_pause": false,
+          "gps_weak": false,
+          "moving_sec": 1
+        },
+        {
+          "receipt_ms": 4800,
+          "status": "active",
+          "source": "gps",
+          "auto_pause": false,
+          "gps_weak": false,
+          "moving_sec": 1
+        },
+        {
+          "receipt_ms": 7000,
+          "status": "stopping",
+          "source": "gps",
+          "auto_pause": false,
+          "gps_weak": false,
+          "moving_sec": 2
+        },
+        {
+          "receipt_ms": 7000,
+          "status": "finished",
+          "source": "gps",
+          "auto_pause": false,
+          "gps_weak": false,
+          "moving_sec": 2
+        }
+      ],
+      "raw_positions": [
+        {
+          "capture_ms": 900,
+          "latitude": 10.0,
+          "speed": 2.0,
+          "accuracy": 5.0,
+          "lane": "geolocator_position_stream"
+        },
+        {
+          "capture_ms": 1900,
+          "latitude": 10.00002,
+          "speed": 2.0,
+          "accuracy": 5.0,
+          "lane": "geolocator_position_stream"
+        },
+        {
+          "capture_ms": 4900,
+          "latitude": 10.00011,
+          "speed": 2.0,
+          "accuracy": 5.0,
+          "lane": "geolocator_position_stream_recovery"
+        },
+        {
+          "capture_ms": 5900,
+          "latitude": 10.00013,
+          "speed": 2.0,
+          "accuracy": 5.0,
+          "lane": "geolocator_position_stream"
+        },
+        {
+          "capture_ms": 6900,
+          "latitude": 10.00015,
+          "speed": 2.0,
+          "accuracy": 5.0,
+          "lane": "geolocator_position_stream"
+        }
+      ],
+      "persisted": [
+        {
+          "is_checkpoint": true,
+          "distance_km": 0.0022263898157811853,
+          "duration_sec": 2,
+          "moving_sec": 1,
+          "steps": 0,
+          "calories": 0.0
+        },
+        {
+          "is_checkpoint": false,
+          "distance_km": 0.0066791694475413,
+          "duration_sec": 5,
+          "moving_sec": 2,
+          "steps": 0,
+          "calories": 0.0
+        }
+      ]
+    }
+  ],
+  "worker": [
+    {
+      "id": "W05-conflict-A-B",
+      "client_distance_km": 0.006769946451588067,
+      "worker_distance_km": 0.006769946451588067,
+      "exact_client_distance": true,
+      "raw_only_distance_km": 0.007,
+      "raw_only_route": [
+        [
+          {
+            "lat": 10,
+            "lng": 106,
+            "timestamp": "2026-11-30T00:00:00.900Z"
+          },
+          {
+            "lat": 10.00002,
+            "lng": 106,
+            "timestamp": "2026-11-30T00:00:01.900Z"
+          },
+          {
+            "lat": 10.000039,
+            "lng": 106,
+            "timestamp": "2026-11-30T00:00:02.900Z"
+          },
+          {
+            "lat": 10.00006,
+            "lng": 106.000006,
+            "timestamp": "2026-11-30T00:00:04.900Z"
+          }
+        ]
+      ],
+      "raw_only_segment_audits": [
+        {
+          "segmentIndex": 0,
+          "startedAt": "2026-11-30T00:00:00.900Z",
+          "endedAt": "2026-11-30T00:00:04.900Z",
+          "durationSec": 4,
+          "distanceM": 6.83,
+          "paceSecPerKm": 585.6,
+          "avgSpeedKmh": 6.15,
+          "maxSpeedKmh": 8.01,
+          "avgAccuracyM": 5,
+          "status": "valid",
+          "reason": "valid",
+          "features": {
+            "activity_type": "Walking",
+            "start_leg_index": 0,
+            "end_leg_index": 2,
+            "leg_count": 3,
+            "min_pace_sec_per_km": 300,
+            "max_pace_sec_per_km": 1800,
+            "max_speed_kmh_threshold": 9
+          }
+        }
+      ],
+      "client_route": [
+        [
+          {
+            "lat": 10,
+            "lng": 106
+          },
+          {
+            "lat": 10.00002,
+            "lng": 106
+          },
+          {
+            "lat": 10.000038501839134,
+            "lng": 106
+          },
+          {
+            "lat": 10.000068523941982,
+            "lng": 106.00000296765003
+          }
+        ]
+      ],
+      "raw_points": 5,
+      "audit": {
+        "version": 1,
+        "selected": true,
+        "reason": "client_recording_distance_preserved",
+        "server_raw_distance_km": 0.007,
+        "server_raw_validity_status": "unverified",
+        "client_distance_km": 0.006769946451588067,
+        "exact_replay": false,
+        "client_distance_policy": "recorded_gps_distance",
+        "client_step_distance_m": 0,
+        "client_gps_live_distance_m": 6.769946451588067,
+        "reconstruction_archived_only": true
+      },
+      "raw_audit": {
+        "route_source": "raw_gps",
+        "gps_gap_count": 0,
+        "gps_gap_duration_sec": 0,
+        "accepted_point_count": 4,
+        "cycling_spike_point_count": 0,
+        "suspicious_segment_count": 0,
+        "dropped_segment_count": 1,
+        "invalid_segment_count": 0,
+        "valid_distance_km": 0.007,
+        "suspicious_distance_km": 0,
+        "invalid_distance_km": 0,
+        "suspicious_distance_ratio": 0,
+        "workout_validity_status": "unverified",
+        "rest_after_fast_duration_sec": 0,
+        "max_segment_speed_kmh": 6.15,
+        "median_segment_speed_kmh": 6.15,
+        "poor_accuracy_point_count": 0,
+        "recovery_break_count": 0,
+        "raw_gps_point_count": 5,
+        "finalized_by": "deterministic_finalize",
+        "finalized_metrics_version": 2
+      }
+    },
+    {
+      "id": "W05-conflict-B-A",
+      "client_distance_km": 0.007336458503694061,
+      "worker_distance_km": 0.007336458503694061,
+      "exact_client_distance": true,
+      "raw_only_distance_km": 0,
+      "raw_only_route": [],
+      "raw_only_segment_audits": [
+        {
+          "segmentIndex": 0,
+          "startedAt": "2026-11-30T00:00:00.900Z",
+          "endedAt": "2026-11-30T00:00:04.900Z",
+          "durationSec": 4,
+          "distanceM": 7.26,
+          "paceSecPerKm": 550.96,
+          "avgSpeedKmh": 6.53,
+          "maxSpeedKmh": 9.4,
+          "avgAccuracyM": 5,
+          "status": "suspicious",
+          "reason": "speed_too_fast",
+          "features": {
+            "activity_type": "Walking",
+            "start_leg_index": 0,
+            "end_leg_index": 2,
+            "leg_count": 3,
+            "min_pace_sec_per_km": 300,
+            "max_pace_sec_per_km": 1800,
+            "max_speed_kmh_threshold": 9
+          }
+        }
+      ],
+      "client_route": [
+        [
+          {
+            "lat": 10,
+            "lng": 106
+          },
+          {
+            "lat": 10.00002,
+            "lng": 106
+          },
+          {
+            "lat": 10.000038501839134,
+            "lng": 106.00000738442505
+          },
+          {
+            "lat": 10.00006852314455,
+            "lng": 106.00000712547961
+          }
+        ]
+      ],
+      "raw_points": 5,
+      "audit": {
+        "version": 1,
+        "selected": true,
+        "reason": "client_recording_distance_preserved",
+        "server_raw_distance_km": 0,
+        "server_raw_validity_status": "unverified",
+        "client_distance_km": 0.007336458503694061,
+        "exact_replay": false,
+        "client_distance_policy": "recorded_gps_distance",
+        "client_step_distance_m": 0,
+        "client_gps_live_distance_m": 7.336458503694061,
+        "reconstruction_archived_only": true
+      },
+      "raw_audit": {
+        "route_source": "none",
+        "gps_gap_count": 0,
+        "gps_gap_duration_sec": 0,
+        "accepted_point_count": 4,
+        "cycling_spike_point_count": 0,
+        "suspicious_segment_count": 1,
+        "dropped_segment_count": 1,
+        "invalid_segment_count": 0,
+        "valid_distance_km": 0,
+        "suspicious_distance_km": 0.007,
+        "invalid_distance_km": 0,
+        "suspicious_distance_ratio": 1,
+        "workout_validity_status": "unverified",
+        "rest_after_fast_duration_sec": 0,
+        "max_segment_speed_kmh": 6.53,
+        "median_segment_speed_kmh": 6.53,
+        "poor_accuracy_point_count": 0,
+        "recovery_break_count": 0,
+        "raw_gps_point_count": 5,
+        "finalized_by": "deterministic_finalize",
+        "finalized_metrics_version": 2
+      }
+    },
+    {
+      "id": "W05-pause-resume-anchor",
+      "client_distance_km": 0.0066791694475413,
+      "worker_distance_km": 0.0066791694475413,
+      "exact_client_distance": true,
+      "raw_only_distance_km": 0.004,
+      "raw_only_route": [
+        [
+          {
+            "lat": 10,
+            "lng": 106,
+            "timestamp": "2026-11-30T00:00:00.900Z"
+          },
+          {
+            "lat": 10.00002,
+            "lng": 106,
+            "timestamp": "2026-11-30T00:00:01.900Z"
+          }
+        ],
+        [
+          {
+            "lat": 10.00013,
+            "lng": 106,
+            "timestamp": "2026-11-30T00:00:05.900Z"
+          },
+          {
+            "lat": 10.00015,
+            "lng": 106,
+            "timestamp": "2026-11-30T00:00:06.900Z"
+          }
+        ]
+      ],
+      "raw_only_segment_audits": [
+        {
+          "segmentIndex": 0,
+          "startedAt": "2026-11-30T00:00:00.900Z",
+          "endedAt": "2026-11-30T00:00:01.900Z",
+          "durationSec": 1,
+          "distanceM": 2.22,
+          "paceSecPerKm": 449.66,
+          "avgSpeedKmh": 8.01,
+          "maxSpeedKmh": 8.01,
+          "avgAccuracyM": 5,
+          "status": "valid",
+          "reason": "valid",
+          "features": {
+            "activity_type": "Walking",
+            "start_leg_index": 0,
+            "end_leg_index": 0,
+            "leg_count": 1,
+            "min_pace_sec_per_km": 300,
+            "max_pace_sec_per_km": 1800,
+            "max_speed_kmh_threshold": 9
+          }
+        },
+        {
+          "segmentIndex": 1,
+          "startedAt": "2026-11-30T00:00:05.900Z",
+          "endedAt": "2026-11-30T00:00:06.900Z",
+          "durationSec": 1,
+          "distanceM": 2.22,
+          "paceSecPerKm": 449.66,
+          "avgSpeedKmh": 8.01,
+          "maxSpeedKmh": 8.01,
+          "avgAccuracyM": 5,
+          "status": "valid",
+          "reason": "valid",
+          "features": {
+            "activity_type": "Walking",
+            "start_leg_index": 1,
+            "end_leg_index": 1,
+            "leg_count": 1,
+            "min_pace_sec_per_km": 300,
+            "max_pace_sec_per_km": 1800,
+            "max_speed_kmh_threshold": 9
+          }
+        }
+      ],
+      "client_route": [
+        [
+          {
+            "lat": 10,
+            "lng": 106
+          },
+          {
+            "lat": 10.00002,
+            "lng": 106
+          }
+        ],
+        [
+          {
+            "lat": 10.00011,
+            "lng": 106
+          },
+          {
+            "lat": 10.00013,
+            "lng": 106
+          },
+          {
+            "lat": 10.000149019916327,
+            "lng": 106
+          }
+        ]
+      ],
+      "raw_points": 5,
+      "audit": {
+        "version": 1,
+        "selected": true,
+        "reason": "client_recording_distance_preserved",
+        "server_raw_distance_km": 0.004,
+        "server_raw_validity_status": "verified",
+        "client_distance_km": 0.0066791694475413,
+        "exact_replay": false,
+        "client_distance_policy": "recorded_gps_distance",
+        "client_step_distance_m": 0,
+        "client_gps_live_distance_m": 6.6791694475413,
+        "reconstruction_archived_only": true
+      },
+      "raw_audit": {
+        "route_source": "raw_gps",
+        "gps_gap_count": 0,
+        "gps_gap_duration_sec": 0,
+        "accepted_point_count": 5,
+        "cycling_spike_point_count": 0,
+        "suspicious_segment_count": 0,
+        "dropped_segment_count": 0,
+        "invalid_segment_count": 0,
+        "valid_distance_km": 0.004,
+        "suspicious_distance_km": 0,
+        "invalid_distance_km": 0,
+        "suspicious_distance_ratio": 0,
+        "workout_validity_status": "verified",
+        "rest_after_fast_duration_sec": 0,
+        "max_segment_speed_kmh": 8.01,
+        "median_segment_speed_kmh": 8.01,
+        "poor_accuracy_point_count": 0,
+        "recovery_break_count": 2,
+        "raw_gps_point_count": 5,
+        "finalized_by": "deterministic_finalize",
+        "finalized_metrics_version": 2
+      }
+    }
+  ],
+  "worker_proposal": [
+    {
+      "id": "W05-conflict-A-B",
+      "client_distance_km": 0.006769946451588067,
+      "worker_distance_km": 0.006769946451588067,
+      "exact_client_distance": true,
+      "raw_only_distance_km": 0.007,
+      "raw_only_route": [
+        [
+          {
+            "lat": 10,
+            "lng": 106,
+            "timestamp": "2026-11-30T00:00:00.900Z"
+          },
+          {
+            "lat": 10.00002,
+            "lng": 106,
+            "timestamp": "2026-11-30T00:00:01.900Z"
+          },
+          {
+            "lat": 10.000039,
+            "lng": 106,
+            "timestamp": "2026-11-30T00:00:02.900Z"
+          },
+          {
+            "lat": 10.00006,
+            "lng": 106.000006,
+            "timestamp": "2026-11-30T00:00:04.900Z"
+          }
+        ]
+      ],
+      "raw_only_segment_audits": [
+        {
+          "segmentIndex": 0,
+          "startedAt": "2026-11-30T00:00:00.900Z",
+          "endedAt": "2026-11-30T00:00:04.900Z",
+          "durationSec": 4,
+          "distanceM": 6.76,
+          "paceSecPerKm": 591.51,
+          "avgSpeedKmh": 6.09,
+          "maxSpeedKmh": 8.01,
+          "avgAccuracyM": 5,
+          "status": "valid",
+          "reason": "valid",
+          "features": {
+            "activity_type": "Walking",
+            "start_leg_index": 0,
+            "end_leg_index": 2,
+            "leg_count": 3,
+            "min_pace_sec_per_km": 300,
+            "max_pace_sec_per_km": 1800,
+            "max_speed_kmh_threshold": 9
+          }
+        }
+      ],
+      "client_route": [
+        [
+          {
+            "lat": 10,
+            "lng": 106
+          },
+          {
+            "lat": 10.00002,
+            "lng": 106
+          },
+          {
+            "lat": 10.000038501839134,
+            "lng": 106
+          },
+          {
+            "lat": 10.000068523941982,
+            "lng": 106.00000296765003
+          }
+        ]
+      ],
+      "raw_points": 5,
+      "audit": {
+        "version": 1,
+        "selected": true,
+        "reason": "client_recording_distance_preserved",
+        "server_raw_distance_km": 0.007,
+        "server_raw_validity_status": "verified",
+        "client_distance_km": 0.006769946451588067,
+        "exact_replay": false,
+        "client_distance_policy": "recorded_gps_distance",
+        "client_step_distance_m": 0,
+        "client_gps_live_distance_m": 6.769946451588067,
+        "reconstruction_archived_only": true
+      },
+      "raw_audit": {
+        "route_source": "raw_gps",
+        "gps_gap_count": 0,
+        "gps_gap_duration_sec": 0,
+        "accepted_point_count": 4,
+        "cycling_spike_point_count": 0,
+        "suspicious_segment_count": 0,
+        "dropped_segment_count": 0,
+        "invalid_segment_count": 0,
+        "valid_distance_km": 0.007,
+        "suspicious_distance_km": 0,
+        "invalid_distance_km": 0,
+        "suspicious_distance_ratio": 0,
+        "workout_validity_status": "verified",
+        "rest_after_fast_duration_sec": 0,
+        "max_segment_speed_kmh": 6.09,
+        "median_segment_speed_kmh": 6.09,
+        "poor_accuracy_point_count": 0,
+        "recovery_break_count": 0,
+        "raw_gps_point_count": 5,
+        "finalized_by": "deterministic_finalize",
+        "finalized_metrics_version": 2
+      }
+    },
+    {
+      "id": "W05-conflict-B-A",
+      "client_distance_km": 0.007336458503694061,
+      "worker_distance_km": 0.007336458503694061,
+      "exact_client_distance": true,
+      "raw_only_distance_km": 0,
+      "raw_only_route": [],
+      "raw_only_segment_audits": [
+        {
+          "segmentIndex": 0,
+          "startedAt": "2026-11-30T00:00:00.900Z",
+          "endedAt": "2026-11-30T00:00:04.900Z",
+          "durationSec": 4,
+          "distanceM": 7.33,
+          "paceSecPerKm": 545.83,
+          "avgSpeedKmh": 6.6,
+          "maxSpeedKmh": 9.4,
+          "avgAccuracyM": 5,
+          "status": "suspicious",
+          "reason": "speed_too_fast",
+          "features": {
+            "activity_type": "Walking",
+            "start_leg_index": 0,
+            "end_leg_index": 2,
+            "leg_count": 3,
+            "min_pace_sec_per_km": 300,
+            "max_pace_sec_per_km": 1800,
+            "max_speed_kmh_threshold": 9
+          }
+        }
+      ],
+      "client_route": [
+        [
+          {
+            "lat": 10,
+            "lng": 106
+          },
+          {
+            "lat": 10.00002,
+            "lng": 106
+          },
+          {
+            "lat": 10.000038501839134,
+            "lng": 106.00000738442505
+          },
+          {
+            "lat": 10.00006852314455,
+            "lng": 106.00000712547961
+          }
+        ]
+      ],
+      "raw_points": 5,
+      "audit": {
+        "version": 1,
+        "selected": true,
+        "reason": "client_recording_distance_preserved",
+        "server_raw_distance_km": 0,
+        "server_raw_validity_status": "unverified",
+        "client_distance_km": 0.007336458503694061,
+        "exact_replay": false,
+        "client_distance_policy": "recorded_gps_distance",
+        "client_step_distance_m": 0,
+        "client_gps_live_distance_m": 7.336458503694061,
+        "reconstruction_archived_only": true
+      },
+      "raw_audit": {
+        "route_source": "none",
+        "gps_gap_count": 0,
+        "gps_gap_duration_sec": 0,
+        "accepted_point_count": 4,
+        "cycling_spike_point_count": 0,
+        "suspicious_segment_count": 1,
+        "dropped_segment_count": 0,
+        "invalid_segment_count": 0,
+        "valid_distance_km": 0,
+        "suspicious_distance_km": 0.007,
+        "invalid_distance_km": 0,
+        "suspicious_distance_ratio": 1,
+        "workout_validity_status": "unverified",
+        "rest_after_fast_duration_sec": 0,
+        "max_segment_speed_kmh": 6.6,
+        "median_segment_speed_kmh": 6.6,
+        "poor_accuracy_point_count": 0,
+        "recovery_break_count": 0,
+        "raw_gps_point_count": 5,
+        "finalized_by": "deterministic_finalize",
+        "finalized_metrics_version": 2
+      }
+    },
+    {
+      "id": "W05-pause-resume-anchor",
+      "client_distance_km": 0.0066791694475413,
+      "worker_distance_km": 0.0066791694475413,
+      "exact_client_distance": true,
+      "raw_only_distance_km": 0.004,
+      "raw_only_route": [
+        [
+          {
+            "lat": 10,
+            "lng": 106,
+            "timestamp": "2026-11-30T00:00:00.900Z"
+          },
+          {
+            "lat": 10.00002,
+            "lng": 106,
+            "timestamp": "2026-11-30T00:00:01.900Z"
+          }
+        ],
+        [
+          {
+            "lat": 10.00013,
+            "lng": 106,
+            "timestamp": "2026-11-30T00:00:05.900Z"
+          },
+          {
+            "lat": 10.00015,
+            "lng": 106,
+            "timestamp": "2026-11-30T00:00:06.900Z"
+          }
+        ]
+      ],
+      "raw_only_segment_audits": [
+        {
+          "segmentIndex": 0,
+          "startedAt": "2026-11-30T00:00:00.900Z",
+          "endedAt": "2026-11-30T00:00:01.900Z",
+          "durationSec": 1,
+          "distanceM": 2.22,
+          "paceSecPerKm": 449.66,
+          "avgSpeedKmh": 8.01,
+          "maxSpeedKmh": 8.01,
+          "avgAccuracyM": 5,
+          "status": "valid",
+          "reason": "valid",
+          "features": {
+            "activity_type": "Walking",
+            "start_leg_index": 0,
+            "end_leg_index": 0,
+            "leg_count": 1,
+            "min_pace_sec_per_km": 300,
+            "max_pace_sec_per_km": 1800,
+            "max_speed_kmh_threshold": 9
+          }
+        },
+        {
+          "segmentIndex": 1,
+          "startedAt": "2026-11-30T00:00:05.900Z",
+          "endedAt": "2026-11-30T00:00:06.900Z",
+          "durationSec": 1,
+          "distanceM": 2.22,
+          "paceSecPerKm": 449.66,
+          "avgSpeedKmh": 8.01,
+          "maxSpeedKmh": 8.01,
+          "avgAccuracyM": 5,
+          "status": "valid",
+          "reason": "valid",
+          "features": {
+            "activity_type": "Walking",
+            "start_leg_index": 1,
+            "end_leg_index": 1,
+            "leg_count": 1,
+            "min_pace_sec_per_km": 300,
+            "max_pace_sec_per_km": 1800,
+            "max_speed_kmh_threshold": 9
+          }
+        }
+      ],
+      "client_route": [
+        [
+          {
+            "lat": 10,
+            "lng": 106
+          },
+          {
+            "lat": 10.00002,
+            "lng": 106
+          }
+        ],
+        [
+          {
+            "lat": 10.00011,
+            "lng": 106
+          },
+          {
+            "lat": 10.00013,
+            "lng": 106
+          },
+          {
+            "lat": 10.000149019916327,
+            "lng": 106
+          }
+        ]
+      ],
+      "raw_points": 5,
+      "audit": {
+        "version": 1,
+        "selected": true,
+        "reason": "client_recording_distance_preserved",
+        "server_raw_distance_km": 0.004,
+        "server_raw_validity_status": "verified",
+        "client_distance_km": 0.0066791694475413,
+        "exact_replay": false,
+        "client_distance_policy": "recorded_gps_distance",
+        "client_step_distance_m": 0,
+        "client_gps_live_distance_m": 6.6791694475413,
+        "reconstruction_archived_only": true
+      },
+      "raw_audit": {
+        "route_source": "raw_gps",
+        "gps_gap_count": 0,
+        "gps_gap_duration_sec": 0,
+        "accepted_point_count": 5,
+        "cycling_spike_point_count": 0,
+        "suspicious_segment_count": 0,
+        "dropped_segment_count": 0,
+        "invalid_segment_count": 0,
+        "valid_distance_km": 0.004,
+        "suspicious_distance_km": 0,
+        "invalid_distance_km": 0,
+        "suspicious_distance_ratio": 0,
+        "workout_validity_status": "verified",
+        "rest_after_fast_duration_sec": 0,
+        "max_segment_speed_kmh": 8.01,
+        "median_segment_speed_kmh": 8.01,
+        "poor_accuracy_point_count": 0,
+        "recovery_break_count": 2,
+        "raw_gps_point_count": 5,
+        "finalized_by": "deterministic_finalize",
+        "finalized_metrics_version": 2
+      }
+    }
+  ],
+  "proposal_sha256": "3c1428cdb50b0f1372532b150a8a302717260eab26126bb08984c372ccefae46",
+  "regression": {
+    "correction-before": {
+      "sha256": "815f1a08fabb9f03a7b36822a7f8de03eb5c9cc6e6881a88ea0c17f43e04d364",
+      "rollup": "FAILED | 1 passed | 1 failed (3ms)"
+    },
+    "correction-after": {
+      "sha256": "858726ce8ddc4a1793584f18a09197f4ed8b9e3b8e3e83ca13bc59e39284a18c",
+      "rollup": "FAILED | 31 passed | 1 failed (43ms)"
+    },
+    "correction-final-before": {
+      "sha256": "f728ba6634f8a4190469e6b5748b91c7847623319edcd3cd43289eb492087c65",
+      "rollup": "FAILED | 0 passed | 2 failed (2ms)"
+    },
+    "correction-final-after": {
+      "sha256": "bdb193f19643bd55b127cd2b5e3188b98b127ae036fe3c97b1ed83b80af1fcb8",
+      "rollup": "ok | 32 passed | 0 failed (38ms)"
+    }
+  },
+  "proposal_registered_hashes": [
+    "d6d1b402550fc1ba51f54eceea7b4bdba32f57688a40e2b4804ab108e2e95f01  /tmp/aetron-targeted/worker-correction/worker_fix_test.ts",
+    "58784d9188ffe9962ada35c19c5540f14d9fffb980ce56af4df8e37dc89d06cc  /tmp/aetron-targeted/record/following/worker-code.diff",
+    "ae22fef695783bf0f3e6232d5261ed4066bc00bb6af8b9247d4376d22fa5996d  docs/research/wp05_record_worker_fixture_20261201.json"
+  ]
+}

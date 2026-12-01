@@ -287,6 +287,12 @@ Continue citation/application matrix at exact claim, source, code, parameter, be
 |---|---|
 | WP-09 corrected ShakeUnlock | [580 verified memberships, same-parser rates and unchanged legacy counts](WP09_SHAKE_TARGETED_20261201.md). The approved membership supersedes the earlier exposed selector. Genuine-motion retention for a changed gate remains open. |
 | WP-12 fixed STAGA | [Four frozen causal arms, epoch counts and delay](WP12_STAGA_TARGETED_20261201.md). Historical overlapping summaries reconcile. The exposed sparse mobility dataset cannot establish exercise onset. |
+| WP-02 / WP-03 | [New fixed P01 and P02 factors](WP02_WP03_FIXED_FACTORS_TARGETED_20261201.md). Four P01 switches have no observed effect on this mask. P02 diagnostics show two full-policy rejections and retain common support. DEFER changes. |
+| WP-05 following-leg | [Actual Record-to-worker](WP05_RECORD_WORKER_TARGETED_20261201.md). Client km 3/3 exact. Both raw conflict audits fail the first-only control before the proposal, 32 Deno tests pass after. Recovery-edge and hosted order still open. |
+| WP-08 Xu input grid | [Isolated fixed-grid result](WP08_INPUT_GRID_TARGETED_20261201.md). +0.37 pp free-hand, 110 stationary offline false steps in both arms. Runtime stationary failure remains. |
+| WP-10 / WP-11 | [Cadence availability addendum with static-checked executable patch](WP11_CADENCE_AVAILABILITY_ADDENDUM_20261201.md) pending review. No native cadence measurement. |
+| WP-12 causal Record | [17 cases complete](WP12_RECORD_TARGETED_20261201.md), 18 tests including identity. C01 confirms a report-timing behavioral difference in actual host Record. |
+| WP-13 input cache | [GPS cache proposal and pressure observation](WP13_CACHE_TARGETED_20261201.md). Failing-before/passing-after on three GPS cases, advisory isolation preserved. Pressure capture age and device verification open. |
 
 Z3 remains blocked. P5 remains gated.
 
