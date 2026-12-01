@@ -1,6 +1,6 @@
 # WP-14 Core Engine Integration Specification
 
-**2026-12-01 · Scientific review submission.** Runtime audited at [feeda6b](https://github.com/DB-Ducbao113/Aetron/commit/feeda6b396e98bfdf148c79797bc6f5425a85502). Deterministic contracts were exercised through the actual Record notifier, local finalizer and canonical Deno worker on desktop. The two correction patches were exercised in a detached worktree and await integration review. [Supervisor §5.11](RESEARCH_EXECUTION_STATUS.md#511-scientific-supervisor-verdict--p2p4-closure-and-restricted-p5-entry-2026-12-01) · [WP-14 G04](WP14_G04_20261201.md) · [Machine evidence and source ownership logs](wp14_evidence_20261201.json)
+**2026-12-01 · Initial scientific review submission.** The current state and integrated corrections are in the [targeted closure](WP14_TARGETED_CLOSURE_20261201.md). Runtime audited at [feeda6b](https://github.com/DB-Ducbao113/Aetron/commit/feeda6b396e98bfdf148c79797bc6f5425a85502). Deterministic contracts were exercised through the actual Record notifier, local finalizer and canonical Deno worker on desktop. The two correction patches were exercised in a detached worktree and await integration review. [Supervisor §5.11](RESEARCH_EXECUTION_STATUS.md#511-scientific-supervisor-verdict--p2p4-closure-and-restricted-p5-entry-2026-12-01) · [WP-14 G04](WP14_G04_20261201.md) · [Machine evidence and source ownership logs](wp14_evidence_20261201.json)
 
 ## Runtime measurement ownership
 
