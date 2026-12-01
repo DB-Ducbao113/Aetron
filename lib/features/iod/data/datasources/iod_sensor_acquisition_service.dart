@@ -12,9 +12,13 @@ import 'native_sensor_platform_channel.dart';
 /// 1 Hz epoch snapshots as specified by DeepIOD (2024) and Yoo (2025).
 class IodSensorAcquisitionService {
   final NativeSensorPlatformChannel _nativeChannel;
+  final DateTime Function() _now;
 
-  IodSensorAcquisitionService({NativeSensorPlatformChannel? nativeChannel})
-    : _nativeChannel = nativeChannel ?? NativeSensorPlatformChannel();
+  IodSensorAcquisitionService({
+    NativeSensorPlatformChannel? nativeChannel,
+    DateTime Function()? now,
+  }) : _nativeChannel = nativeChannel ?? NativeSensorPlatformChannel(),
+       _now = now ?? DateTime.now;
 
   // Active subscriptions
   StreamSubscription<MagnetometerEvent>? _magSub;
@@ -253,7 +257,7 @@ class IodSensorAcquisitionService {
 
   /// Aggregates readings over the last 1-second interval into an IodSensorSnapshot.
   IodSensorSnapshot snapshotNow({DateTime? timestamp}) {
-    final now = timestamp ?? DateTime.now();
+    final now = timestamp ?? _now();
 
     // Accelerometer stats
     final double? accelMean = _accelMagnitudes.isNotEmpty

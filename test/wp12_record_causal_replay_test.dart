@@ -1,0 +1,513 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:crypto/crypto.dart';
+import 'package:fitness_exercise_application/core/providers/app_providers.dart';
+import 'package:fitness_exercise_application/core/services/environment_detector.dart';
+import 'package:fitness_exercise_application/core/services/location_tracking_service.dart';
+import 'package:fitness_exercise_application/core/services/sensor/step_sensor_types.dart';
+import 'package:fitness_exercise_application/core/services/step_tracking_service.dart';
+import 'package:fitness_exercise_application/features/iod/data/datasources/iod_sensor_acquisition_service.dart';
+import 'package:fitness_exercise_application/features/iod/data/repositories/iod_experiment_storage.dart';
+import 'package:fitness_exercise_application/features/iod/domain/models/iod_record_entry.dart';
+import 'package:fitness_exercise_application/features/iod/presentation/providers/iod_controller.dart';
+import 'package:fitness_exercise_application/features/settings/presentation/providers/settings_preferences_providers.dart';
+import 'package:fitness_exercise_application/features/workout/data/datasources/remote/raw_tracking_remote_datasource.dart';
+import 'package:fitness_exercise_application/features/workout/data/datasources/remote/workout_processing_remote_datasource.dart';
+import 'package:fitness_exercise_application/features/workout/data/datasources/remote/workout_remote_datasource.dart';
+import 'package:fitness_exercise_application/features/workout/data/local/schema/local_gps_point.dart';
+import 'package:fitness_exercise_application/features/workout/data/local/schema/local_step_interval.dart';
+import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
+import 'package:fitness_exercise_application/features/workout/domain/repositories/workout_repository.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_providers.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_recording_coordinator.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_session_state.dart';
+import 'package:fitness_exercise_application/features/workout/providers/workout_providers_infra.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:geolocator/geolocator.dart';
+
+const _fixture = 'docs/research/wp12_shared_replay_fixture_20261201.json';
+const _sha256 =
+    'f3297d0228aa741cb5456b6c70f6e0fe479fd48db91383b907c4f3ae6dac829e';
+const _sensorChannel = 'dev.fluttercommunity.plus/sensors';
+typedef _Row = Map<String, dynamic>;
+
+void main() {
+  final bytes = File(_fixture).readAsBytesSync();
+  if (sha256.convert(bytes).toString() != _sha256) {
+    throw StateError('Record replay fixture SHA-256 mismatch');
+  }
+  final fixture = jsonDecode(utf8.decode(bytes)) as _Row;
+  final origin = DateTime.parse(fixture['origin_utc'] as String);
+  final defaults = (fixture['defaults'] as _Row)['gps'] as _Row;
+  final cases = (fixture['cases'] as List).cast<_Row>();
+  final output = Platform.environment['AETRON_WP12_RECORD_OUTPUT'];
+
+  test('approved Record replay fixture identity', () {
+    expect(sha256.convert(bytes).toString(), _sha256);
+    expect(cases.length, 17);
+  });
+
+  final results = <_Row>[];
+  for (final entry in cases) {
+    testWidgets(entry['id'] as String, (tester) async {
+      final wallStart = tester.binding.clock.now();
+      Duration elapsed() => tester.binding.clock.now().difference(wallStart);
+      DateTime now() => origin.add(elapsed());
+      final timers = <_Row>[];
+      final observations = await runZoned(
+        () => _replay(tester, entry, origin, defaults, now, elapsed),
+        zoneSpecification: ZoneSpecification(
+          createPeriodicTimer: (self, parent, zone, interval, callback) {
+            final site = StackTrace.current
+                .toString()
+                .split('\n')
+                .firstWhere(
+                  (line) =>
+                      line.contains('record_providers.dart') ||
+                      line.contains('iod_sensor_acquisition_service.dart'),
+                  orElse: () => 'other',
+                );
+            final sequence = timers.length;
+            timers.add({
+              'registration': sequence,
+              'receipt_ms': elapsed().inMilliseconds,
+              'interval_ms': interval.inMilliseconds,
+              'source': site.trim(),
+              'callbacks_ms': <int>[],
+            });
+            return parent.createPeriodicTimer(zone, interval, (timer) {
+              (timers[sequence]['callbacks_ms'] as List<int>).add(
+                elapsed().inMilliseconds,
+              );
+              callback(timer);
+            });
+          },
+        ),
+      );
+      results.add({
+        'id': entry['id'],
+        'mode': entry['mode'],
+        'timers': timers,
+        ...observations,
+      });
+    });
+  }
+  tearDownAll(() {
+    if (output != null) {
+      File(
+        output,
+      ).writeAsStringSync(const JsonEncoder.withIndent('  ').convert(results));
+    }
+  });
+}
+
+Future<_Row> _replay(
+  WidgetTester tester,
+  _Row entry,
+  DateTime origin,
+  _Row defaults,
+  DateTime Function() now,
+  Duration Function() elapsed,
+) async {
+  final locations = _Locations();
+  final steps = _StepUpdates();
+  final remote = _NoRemote();
+  final repository = _Sessions();
+  final rawGps = <LocalGPSPoint>[];
+  final rawSteps = <LocalStepInterval>[];
+  final iod = IodSensorAcquisitionService(now: now);
+  final coordinator = WorkoutRecordingCoordinator(
+    rawTracking: remote,
+    workoutRemote: remote,
+    processingRemote: remote,
+    currentUserId: () => null,
+    snapshotClock: now,
+    persistGps: (point) async => rawGps.add(point),
+    persistStep: (interval) async => rawSteps.add(interval),
+  );
+  final container = ProviderContainer(
+    overrides: [
+      currentUserIdProvider.overrideWith((ref) => null),
+      metricUnitsPreferenceProvider.overrideWith((ref) => true),
+      workoutRepositoryProvider.overrideWithValue(repository),
+      workoutRecordingCoordinatorProvider.overrideWithValue(coordinator),
+      locationTrackingServiceProvider.overrideWithValue(locations),
+      stepTrackingServiceProvider.overrideWithValue(steps),
+      workoutRecordingClockProvider.overrideWithValue((
+        now: now,
+        stopwatch: tester.binding.clock.stopwatch,
+      )),
+      iodAcquisitionServiceProvider.overrideWithValue(iod),
+      iodStorageProvider.overrideWithValue(_IodMemory()),
+    ],
+  );
+  final events = (entry['events'] as List).cast<_Row>();
+  final activity = entry['mode'] as String;
+  final observed = <_Row>[];
+  final transitions = <_Row>[];
+  final messenger =
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+  const pressure = '$_sensorChannel/barometer';
+  final channels = [
+    const MethodChannel('$_sensorChannel/method'),
+    for (final channel in [
+      'user_accel',
+      'magnetometer',
+      'gyroscope',
+      'barometer',
+    ])
+      MethodChannel('$_sensorChannel/$channel'),
+  ];
+  for (final channel in channels) {
+    messenger.setMockMethodCallHandler(channel, (_) async => null);
+  }
+
+  final listener = container.listen(workoutSessionProvider, (
+    previous,
+    current,
+  ) {
+    if (previous?.status != current.status ||
+        previous?.recordingSource != current.recordingSource ||
+        previous?.isAutoPaused != current.isAutoPaused ||
+        previous?.isGpsSignalWeak != current.isGpsSignalWeak) {
+      transitions.add({
+        'receipt_ms': elapsed().inMilliseconds,
+        'status': current.status.name,
+        'source': current.recordingSource,
+        'auto_pause': current.isAutoPaused,
+        'gps_weak': current.isGpsSignalWeak,
+        'moving_sec': current.movingTimeSeconds,
+      });
+    }
+  });
+  final notifier = container.read(workoutSessionProvider.notifier);
+  DateTime stamp(int ms) => origin.add(Duration(milliseconds: ms));
+  int? pressureCaptureMs;
+
+  try {
+    for (final event in events) {
+      final receipt = event['receipt_ms'] as int;
+      await tester.pump(Duration(milliseconds: receipt) - elapsed());
+      final kind = event['kind'] as String;
+      final capture = event['capture_ms'] as int?;
+      final stateBefore = container.read(workoutSessionProvider);
+      switch (kind) {
+        case 'start_step_only':
+        case 'start_gps':
+        case 'start':
+          locations.failStartup = kind == 'start_step_only';
+          notifier.startWorkout(activity);
+          await tester.pump();
+          expect(steps.events.hasListener, activity != 'Cycling');
+          expect(locations.fixes.hasListener, !locations.failStartup);
+        case 'fixture_select_step_fallback':
+          notifier.replayEnvironmentEvent(
+            const ClassifierEvent(
+              TrackingEnvironment.indoor,
+              'fixture conditional fallback',
+              confidence: 1,
+              fallbackSuggested: true,
+            ),
+          );
+        case 'step_delivery':
+          expect(steps.events.hasListener, isTrue);
+          steps.deliver(
+            event['delta_steps'] as int,
+            stamp(capture!),
+            event['source'] == 'xu'
+                ? StepSensorSource.xuRunning
+                : StepSensorSource.forestOak,
+          );
+        case 'plugin_cumulative':
+          expect(steps.events.hasListener, isTrue);
+          steps.plugin(event['count'] as int, stamp(capture!));
+        case 'gps':
+          expect(locations.fixes.hasListener, isTrue);
+          locations.fixes.add(_position(event, defaults, stamp(capture!)));
+        case 'pressure':
+          final hpa = (event['hpa'] as num?)?.toDouble() ?? double.nan;
+          if (hpa.isFinite) pressureCaptureMs = capture;
+          await messenger.handlePlatformMessage(
+            pressure,
+            const StandardMethodCodec().encodeSuccessEnvelope([
+              hpa,
+              stamp(capture!).microsecondsSinceEpoch.toDouble(),
+            ]),
+            (_) {},
+          );
+        case 'pause':
+        case 'stop':
+          if (event['flush_returns_steps'] case final int pending) {
+            steps.flush = () => steps.deliver(
+              pending,
+              stamp(event['flush_capture_ms'] as int),
+              StepSensorSource.forestOak,
+            );
+          }
+          final done = kind == 'pause'
+              ? notifier.pauseWorkout()
+              : notifier.stopWorkout();
+          await tester.pump();
+          await done;
+        case 'resume':
+          final done = notifier.resumeWorkout();
+          await tester.pump();
+          await done;
+        case 'checkpoint':
+        case 'batch_pending':
+          break;
+        default:
+          fail('Unregistered event $kind');
+      }
+      await tester.pump();
+      final state = container.read(workoutSessionProvider);
+      final iodState = container.read(iodControllerProvider);
+      final snapshot = iodState.latestSnapshot;
+      if (kind == 'start_step_only') {
+        expect(state.recordingSource, 'step_fallback');
+      }
+      if (kind == 'gps' && stateBefore.status == RecordingState.active) {
+        expect(rawGps.last.timestamp, stamp(capture!));
+      }
+      if (activity == 'Cycling') {
+        expect(state.stepCount, 0);
+        expect(state.recordingSource, isNot('step_fallback'));
+      }
+      if (kind == 'stop') {
+        expect(state.status, RecordingState.finished);
+        expect(repository.saved, isNotEmpty);
+      }
+      observed.add({
+        'receipt_ms': receipt,
+        'capture_ms': capture,
+        'kind': kind,
+        'source': state.recordingSource,
+        'status': state.status.name,
+        'auto_pause': state.isAutoPaused,
+        'gps_weak': state.isGpsSignalWeak,
+        'duration_sec': state.durationSeconds,
+        'moving_sec': state.movingTimeSeconds,
+        'steps': state.stepCount,
+        'oak_steps': state.forestOakDetectedSteps,
+        'xu_steps': state.xuDetectedSteps,
+        'available_cadence': steps.isCadenceAvailable,
+        'current_cadence_spm': state.currentCadenceSpm,
+        'speed_kmh': state.speedKmh,
+        'distance_m': state.distanceMeters,
+        'kcal': state.caloriesBurned,
+        'raw_gps': rawGps.length,
+        'raw_steps': rawSteps.fold<int>(0, (sum, row) => sum + row.stepsCount),
+        'current_lat': state.currentLatLng?.latitude,
+        'route_points_in_state': state.routePoints.length,
+        'iod_snapshot_receipt_ms': snapshot?.timestamp
+            .difference(origin)
+            .inMilliseconds,
+        'iod_has_gps': snapshot?.hasGpsFix,
+        'iod_lat': snapshot?.latitude,
+        'iod_speed': _jsonNumber(snapshot?.speed),
+        'iod_pressure_hpa': snapshot?.pressureHpa,
+        'last_valid_pressure_capture_age_ms': pressureCaptureMs == null
+            ? null
+            : receipt - pressureCaptureMs,
+      });
+    }
+    return {
+      'observations': observed,
+      'state_transitions': transitions,
+      'raw_positions': [
+        for (final point in rawGps)
+          {
+            'capture_ms': point.timestamp.difference(origin).inMilliseconds,
+            'latitude': point.latitude,
+            'speed': point.speed,
+            'accuracy': point.accuracy,
+            'lane': point.deviceSource,
+          },
+      ],
+      'persisted': [
+        for (final row in repository.saved)
+          {
+            'is_checkpoint':
+                (jsonDecode(row.routeMatchMetricsJson)
+                    as Map)['recording_checkpoint'] ==
+                true,
+            'distance_km': row.distanceKm,
+            'duration_sec': row.durationSec,
+            'moving_sec': row.movingTimeSec,
+            'steps': row.steps,
+            'calories': row.caloriesKcal,
+          },
+      ],
+    };
+  } finally {
+    listener.close();
+    container.dispose();
+    iod.dispose();
+    await locations.fixes.close();
+    await steps.events.close();
+    await tester.pump();
+    for (final channel in channels) {
+      messenger.setMockMethodCallHandler(channel, null);
+    }
+  }
+}
+
+Position _position(_Row row, _Row defaults, DateTime timestamp) {
+  final omitted = row['omit_fields'] as List? ?? const [];
+  double value(String key) {
+    final data = row[key] ?? defaults[key];
+    return omitted.contains(key) || data == 'NaN'
+        ? double.nan
+        : (data as num).toDouble();
+  }
+
+  return Position(
+    latitude: value('lat'),
+    longitude: value('lon'),
+    timestamp: timestamp,
+    accuracy: value('hacc_m'),
+    altitude: value('altitude_m'),
+    altitudeAccuracy: value('vacc_m'),
+    heading: value('course_deg'),
+    headingAccuracy: value('course_accuracy_deg'),
+    speed: value('speed_ms'),
+    speedAccuracy: value('speed_accuracy_ms'),
+  );
+}
+
+Object? _jsonNumber(double? x) => x == null || x.isFinite ? x : x.toString();
+
+class _Locations implements LocationTrackingService {
+  final fixes = StreamController<Position>.broadcast(sync: true);
+  bool failStartup = false;
+
+  @override
+  Future<void> startTracking(String activityType) async {
+    if (failStartup) throw StateError('fixture step-only startup');
+  }
+
+  @override
+  Stream<Position> get positionStream => fixes.stream;
+
+  @override
+  Future<Position?> getLastKnownPosition() async => null;
+
+  @override
+  Future<Position?> getCurrentPositionWithTimeout({
+    Position? fallback,
+    Duration timeout = const Duration(seconds: 4),
+  }) async => null;
+
+  @override
+  void stopTracking() {}
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _StepUpdates implements StepTrackingService {
+  final events = StreamController<WorkoutStepUpdate>.broadcast(sync: true);
+  int _active = 0;
+  int _total = 0;
+  int? _pluginBase;
+  DateTime? _pluginCapture;
+  bool _paused = false;
+  void Function()? flush;
+
+  void deliver(int delta, DateTime capture, StepSensorSource source) {
+    _total += delta;
+    if (!_paused) _active += delta;
+    events.add(
+      WorkoutStepUpdate(
+        totalSessionSteps: _total,
+        activeSessionSteps: _active,
+        deltaSteps: _paused ? 0 : delta,
+        currentCadenceSpm: 0,
+        avgCadenceSpm: 0,
+        timestamp: capture,
+        isPaused: _paused,
+        source: source,
+        isCadenceAvailable: false,
+      ),
+    );
+  }
+
+  void plugin(int count, DateTime capture) {
+    final lastCapture = _pluginCapture;
+    if (lastCapture != null && !capture.isAfter(lastCapture)) return;
+    final previous = _pluginBase ?? count;
+    _pluginBase = count;
+    _pluginCapture = capture;
+    deliver(
+      count >= previous ? count - previous : 0,
+      capture,
+      StepSensorSource.pedometerPlugin,
+    );
+  }
+
+  @override
+  bool get isCadenceAvailable => false;
+
+  @override
+  Stream<WorkoutStepUpdate> get updateStream => events.stream;
+
+  @override
+  Future<void> startTracking({
+    String? activityType,
+    bool useResearchImu = false,
+  }) async {}
+
+  @override
+  void pauseTracking([DateTime? timestamp]) => _paused = true;
+
+  @override
+  void resumeTracking([DateTime? timestamp]) => _paused = false;
+
+  @override
+  Future<void>? flushPendingWalkingSteps() {
+    final action = flush;
+    flush = null;
+    if (action == null) return null;
+    action();
+    return Future<void>.value();
+  }
+
+  @override
+  void stopTracking() {}
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _NoRemote
+    implements
+        RawTrackingRemoteDataSource,
+        WorkoutRemoteDataSource,
+        WorkoutProcessingRemoteDataSource {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _IodMemory extends IodExperimentStorage {
+  @override
+  Future<void> appendRecord(IodRecordEntry entry) async {}
+}
+
+class _Sessions implements WorkoutRepository {
+  final saved = <WorkoutSession>[];
+
+  @override
+  Future<void> cacheSessionLocal(
+    WorkoutSession session, {
+    bool isSynced = false,
+  }) async {
+    saved.add(session);
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
