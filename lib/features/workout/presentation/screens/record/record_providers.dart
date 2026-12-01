@@ -1637,6 +1637,9 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
   // Step updates
   void _onStepUpdate(WorkoutStepUpdate update) {
     if (state.activityType.toLowerCase() == 'cycling') return;
+    // StepTrackingService rebases raw counter resets within the same workout.
+    // A lower active-session total is an older or unsupported publication.
+    if (update.activeSessionSteps < _lastObservedActiveSensorSteps) return;
     if (state.status == RecordingState.paused) {
       _lastObservedActiveSensorSteps = update.activeSessionSteps;
       state = state.copyWith(currentCadenceSpm: 0);
@@ -1678,9 +1681,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     }
     final changedMovingTime = movingTime != state.movingTimeSeconds;
 
-    final rawDelta = update.activeSessionSteps >= _lastObservedActiveSensorSteps
-        ? update.activeSessionSteps - _lastObservedActiveSensorSteps
-        : math.max(0, update.deltaSteps);
+    final rawDelta = update.activeSessionSteps - _lastObservedActiveSensorSteps;
     _lastObservedActiveSensorSteps = update.activeSessionSteps;
     _lastSessionSteps = update.totalSessionSteps;
 
