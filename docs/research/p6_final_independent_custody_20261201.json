@@ -1,0 +1,165 @@
+{
+  "date": "2026-12-01",
+  "workstream": "D",
+  "supervisor_sha": "9d2e559c008048c80703bb9621b74fa7d7303efc",
+  "independent_input_sha": "71f553a4eb4e3e3fadfa9ce0068b12dfe7cd101e",
+  "exact_prototype_sha": "a5a66a40c62b1b060ed0545903c5816e9850d1c8",
+  "integrated_active_sha_checked_for_activation": "6579d87ca5a98b16307905926d09b44c44c75d19",
+  "integrated_worker_git_blob": "de1597a5248c540ed4e2d156c82701737d3a6549",
+  "active_protocol_call_site": false,
+  "d1_active": false,
+  "prior_prototype_artifact_hashes_verified": 16,
+  "inputs": {
+    "frozen_pb_wire_sha256": "414b4446a1408664e393ccc7edf4fb840547375dcd8c275e115f7f4d3c0f490a",
+    "frozen_dart_serializer_sha256": "622aa295ca1a80c846499455cc813a2df5a9912d3e4abcab035a8a1dd8e5aedd"
+  },
+  "new_diagnostic_sha256": {
+    "compatibility_readback.sql": "abd5a3c062b291dde8a6b1d5da226be9049119b81b7ade5c19de5049d5a5100c",
+    "legacy_activation_boundary_test.ts": "f16bcbfa199107cfca59224bc198dbf4203a2efe9f37ce2a24770d1931c8d034"
+  },
+  "executions": {
+    "flutter": {
+      "passed": 4,
+      "failed": 0,
+      "log_sha256": "707839bf244a7271c04866891ad0ee80f0eb571ae2e50748153ca0be4bae6e0f"
+    },
+    "deno_unchanged": {
+      "passed": 10,
+      "failed": 0
+    },
+    "deno_new_compatibility": {
+      "passed": 2,
+      "failed": 0
+    },
+    "deno_combined_log_sha256": "6d3188eb55026c38934f86bfdc165236f7c679dbf3ed9b94ab6a87e67804cd1a",
+    "initial_new_harness": {
+      "passed": 11,
+      "failed": 1,
+      "scope": "Legacy positive control initially omitted expected raw step evidence; corrected only test input with four-step interval.",
+      "log_sha256": "b68d9fe4d98dd6c97d625693f2b1a85072275adeedb4dd6c26ca80c5cf4bc091"
+    },
+    "postgresql": {
+      "version": "17.11",
+      "network_disabled": true,
+      "result": "PASS",
+      "snapshot_sha256": "adc1bed70fe0067ad4262bf9970e86525ebe7a58f3b2ebd5fd3e20d4f68867a7"
+    },
+    "http": {
+      "version": "16.4",
+      "result": "PASS",
+      "log_sha256": "2aacb6e18a8acda26d91c4c28d6c8ee28999c9b6346d3af0715f302942974070",
+      "auth_mode": "synthetic JWT and pinned dual-setting auth.uid shim"
+    },
+    "rollback": {
+      "result": "PASS",
+      "raw_rows_unchanged": 28,
+      "ordered_digest_unchanged": true,
+      "prototype_objects_removed": true,
+      "log_sha256": "eaa7e063e2686982703b43e19fd651a2b61a0caf8dcd3e8aab9c0290c3ba0531"
+    },
+    "full_stack": {
+      "status": "BLOCKED",
+      "first_failed_migration": "202603110001_add_avatar_url.sql",
+      "reason": "relation \"storage.buckets\" does not exist",
+      "log_sha256": "a2a66b089bd648a4cab8c547ceb9580a53232166c25bf0ad979e58566f7997cd"
+    }
+  },
+  "pb_outcomes": [
+    {
+      "case": "PB-01-ordinary-first-exact",
+      "observations": 6,
+      "raw": 5,
+      "conflict": 1,
+      "legs": [
+        [
+          0,
+          2000,
+          2.22
+        ],
+        [
+          4000,
+          6000,
+          2.22
+        ]
+      ],
+      "savedKm": 0.007
+    },
+    {
+      "case": "PB-02-flag-first-exact",
+      "observations": 6,
+      "raw": 5,
+      "conflict": 1,
+      "legs": [
+        [
+          0,
+          2000,
+          2.22
+        ],
+        [
+          4000,
+          6000,
+          2.22
+        ]
+      ],
+      "savedKm": 0.007
+    },
+    {
+      "case": "PB-03-flagged-distinct-position",
+      "observations": 6,
+      "raw": 6,
+      "conflict": 0,
+      "legs": [
+        [
+          0,
+          2000,
+          2.22
+        ],
+        [
+          4000,
+          6000,
+          2.22
+        ]
+      ],
+      "savedKm": 0.007
+    },
+    {
+      "case": "PB-04-missing-distinct-upload",
+      "observations": 5,
+      "raw": 4,
+      "status": "deferred",
+      "reason": "awaiting_exact_observation_membership"
+    }
+  ],
+  "compatibility": {
+    "sql_readback_sha256": "4ea43aaf2e14ddb41f842f86c4312025606116dfdae8c75062c853f237f1d345",
+    "prior_row_v1_coverage": {
+      "context": "legacy",
+      "observed": "deferred",
+      "reason": "modern_claim_without_modern_creation",
+      "variants": [
+        "outer and nested",
+        "outer only",
+        "nested only"
+      ],
+      "stock_echo_m": 6.0,
+      "stock_validity": "unverified",
+      "genuine_prior_v1_control_without_coverage": "ready"
+    },
+    "post_trigger_old_client": {
+      "context": "modern",
+      "custody_version": 1,
+      "sealed": false,
+      "observations": 0,
+      "observed": "deferred",
+      "reason": "unsupported_modern_envelope",
+      "variants": [
+        "outer v1 no coverage",
+        "absent claim"
+      ],
+      "stock_echo_m": 6.0,
+      "stock_validity": "unverified"
+    }
+  },
+  "activation": "DEFERRED",
+  "production_or_hosted_edits": false
+}
