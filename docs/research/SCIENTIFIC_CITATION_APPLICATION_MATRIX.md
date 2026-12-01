@@ -344,6 +344,15 @@ Execution and tested code pin `2b75c282c246f9100769b49591f61375e2a756fc`, runtim
 |---|---|---|---|
 | CT-WP02-008 | Zheng [2015 DOI](https://doi.org/10.1145/2743025) §§3.1–3.2 and Li [2025 DOI](https://doi.org/10.3390/electronics14234694) §§3.1.1/3.1.4 for taxonomy. Aetron gating is an engineering adaptation. | [Active replay 216–305](../../tooling/benchmark/gnss_p01_p02_active_replay_test.dart#L216-L305), pin 2b75c28; actual resolver + smoothing with ten paired phase routes, held-last, P01 same downstream EKF. No extra P01 rejects and 10.181 m RMSE both on/off. | [WP-02](WP02_RESULTS_20261201.md) Ch. 3/4 under existing source context. No verified thesis key for app gates. Rule-specific and raw-versus-consumer contracts unresolved. |
 
+### WP-03 scoped execution traces
+
+[Result packet](WP03_RESULTS_20261201.md) · execution pin `2b75c282c246f9100769b49591f61375e2a756fc`
+
+| Trace ID | Source and exact specification | Application, parameters and implementation locator | Evidence and thesis scope |
+|---|---|---|---|
+| CT-WP03-006 | Piché [DOI](https://doi.org/10.1002/acs.2571), §2 Eqs. 7/14 and §3 Eqs. 18–21/Tables 1–3. | [Fixed simulation and Eq. 7 parity](../../test/gnss_piche_consistency_benchmark_test.dart), pin 2b75c28; seed 2571, 500 tracks/setting, 20,000 well-conditioned correlated vectors at 1e−10. Three separately reported Table 2 branches. | Ch. 3/4 `piche2016online`. [WP-03](WP03_RESULTS_20261201.md) retains discrepancy and no assumption of independent overlapping windows. |
+| CT-WP03-007 | Aetron adaptation of the upper tail and correction policy, no paper authority for calibrated iPhone operating thresholds. | [Runtime integration 15–236](../../test/gnss_correction_runtime_integration_test.dart#L15-L236), pin 2b75c28; exact branch behavior and shared P01/02 Walking comparison. | Ch. 3/4 under `piche2016online` mathematical context. Physical covariance and individual correction ablation open. |
+
 ## 4. Detailed evidence entry template
 
 ```markdown
