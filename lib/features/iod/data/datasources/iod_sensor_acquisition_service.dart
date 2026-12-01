@@ -41,6 +41,8 @@ class IodSensorAcquisitionService {
   GnssSatelliteData? _latestGnss;
   double? _latestLux;
   double? _latestPressureHpa;
+  DateTime? _lastValidPressureSensorTime;
+  DateTime? _lastValidPressureReceivedAt;
   WifiScanData? _latestWifiScan;
   BleScanData? _latestBleScan;
   Position? _latestPosition;
@@ -125,11 +127,15 @@ class IodSensorAcquisitionService {
         (event) {
           if (event.pressure.isFinite && event.pressure > 100.0) {
             _latestPressureHpa = event.pressure;
+            _lastValidPressureSensorTime = event.timestamp.toUtc();
+            _lastValidPressureReceivedAt = _now().toUtc();
             _recentPressuresHpa.add(event.pressure);
           }
         },
         onError: (e) {
           _latestPressureHpa = null;
+          _lastValidPressureSensorTime = null;
+          _lastValidPressureReceivedAt = null;
           _recentPressuresHpa.clear();
           debugPrint('[IodAcquisition] Barometer stream unavailable: $e');
         },
@@ -186,6 +192,12 @@ class IodSensorAcquisitionService {
 
   /// Ingests a new GPS Position update from the location provider.
   void updatePosition(Position position) {
+    final capturedAt = position.timestamp;
+    final previous = _latestPosition;
+    if (capturedAt.isAfter(_now()) ||
+        (previous != null && !capturedAt.isAfter(previous.timestamp))) {
+      return;
+    }
     _latestPosition = position;
   }
 
@@ -241,6 +253,8 @@ class IodSensorAcquisitionService {
     _latestGnss = null;
     _latestLux = null;
     _latestPressureHpa = null;
+    _lastValidPressureSensorTime = null;
+    _lastValidPressureReceivedAt = null;
     _pressureEpochHistory.clear();
     _latestWifiScan = null;
     _latestBleScan = null;
@@ -368,6 +382,8 @@ class IodSensorAcquisitionService {
       hasBarometer: pressureHpa != null,
       pressureHpa: pressureHpa,
       pressureDelta10sHpa: pressureDelta10sHpa,
+      lastValidPressureSensorTime: _lastValidPressureSensorTime,
+      lastValidPressureReceivedAt: _lastValidPressureReceivedAt,
       gpsFixAgeSeconds: gpsFixAgeSec,
       isNightTime: isNight,
     );
