@@ -93,7 +93,7 @@ final _weeklyHomeStatsProvider = Provider<_WeeklyHomeStats>((ref) {
     startOfWeek: start,
     weeklyDistanceKm: weeklyWorkouts.fold(
       0.0,
-      (sum, w) => sum + w.displayDistanceKm,
+      (sum, w) => sum + w.distanceKm,
     ),
     weeklyCalories: weeklyWorkouts.fold(0.0, (sum, w) => sum + w.caloriesKcal),
     weeklyWorkoutsDurationSec: weeklyWorkouts.fold(

@@ -1,6 +1,6 @@
-import 'dart:math' as math;
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
+import 'package:fitness_exercise_application/features/workout/domain/models/measurement_coverage_contract.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/scientific_result_metadata.dart';
 import 'package:fitness_exercise_application/shared/formatters/workout_formatters.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_card.dart';
@@ -40,91 +40,179 @@ class KineticDetailsTelemetryListCard extends StatelessWidget {
     final isVi = currentLang == AppLanguage.vi;
 
     final displayDistanceKm = workout.distanceKm;
-    final distanceUnit = WorkoutFormatters.distanceUnitLabel(useMetric: useMetricUnits);
+    final distanceUnit = WorkoutFormatters.distanceUnitLabel(
+      useMetric: useMetricUnits,
+    );
     final formattedDistance = (useMetricUnits
             ? displayDistanceKm
             : WorkoutFormatters.kmToMi(displayDistanceKm))
         .toStringAsFixed(2);
 
     final totalDurationSec = workout.durationSec;
-    final durationFormatted = WorkoutFormatters.formatDurationFromSeconds(totalDurationSec);
+    final durationFormatted = WorkoutFormatters.formatDurationFromSeconds(
+      totalDurationSec,
+    );
 
-    // Calculate effective moving and rest durations robustly
-    final effectiveMovingSec = workout.movingTimeSec > 0
-        ? workout.movingTimeSec
-        : (workout.gpsAnalysis.restDurationSec > 0 &&
-                totalDurationSec > workout.gpsAnalysis.restDurationSec
-            ? totalDurationSec - workout.gpsAnalysis.restDurationSec
-            : totalDurationSec);
+    final coverageResolution = ScientificResultMetadata.resolveCoverage(
+      workout.routeMatchMetricsJson,
+      storedDurationSec: workout.durationSec,
+      storedMovingTimeSec: workout.movingTimeSec,
+      activityType: workout.activityType,
+    );
+    final coverage = coverageResolution.coverage;
+    final isMalformed = coverageResolution.isMalformed;
 
-    final effectiveRestSec = workout.gpsAnalysis.restDurationSec > 0
-        ? workout.gpsAnalysis.restDurationSec
-        : math.max(0, totalDurationSec - effectiveMovingSec);
+    // Honest Moving Time: never substitute totalDurationSec when moving time is 0.
+    final String movingTimeFormatted;
+    final double? supportedMovingSec;
+    if (isMalformed) {
+      movingTimeFormatted = '--';
+      supportedMovingSec = null;
+    } else if (coverage != null) {
+      switch (coverage.movingAvailability) {
+        case MovingAvailability.confirmedZero:
+          movingTimeFormatted = '0:00';
+          supportedMovingSec = null;
+        case MovingAvailability.unavailable:
+        case MovingAvailability.empty:
+        case MovingAvailability.legacyUnspecified:
+          movingTimeFormatted = '--';
+          supportedMovingSec = null;
+        case MovingAvailability.complete:
+        case MovingAvailability.partial:
+          final projectedSec = coverage
+              .toDerivedSeconds(rule: DerivedSecondsRoundingRule.floor)
+              .supportedMovingSec;
+          if (coverage.supportedMovingMs > 0) {
+            movingTimeFormatted = projectedSec > 0
+                ? WorkoutFormatters.formatDurationFromSeconds(projectedSec)
+                : '${coverage.supportedMovingExactSec.toStringAsFixed(1)}s';
+            supportedMovingSec = coverage.supportedMovingExactSec;
+          } else {
+            movingTimeFormatted = '--';
+            supportedMovingSec = null;
+          }
+      }
+    } else if (workout.movingTimeSec > 0) {
+      movingTimeFormatted = WorkoutFormatters.formatDurationFromSeconds(
+        workout.movingTimeSec,
+      );
+      supportedMovingSec = workout.movingTimeSec.toDouble();
+    } else {
+      movingTimeFormatted = '--';
+      supportedMovingSec = null;
+    }
 
-    final movingTimeFormatted =
-        WorkoutFormatters.formatDurationFromSeconds(effectiveMovingSec);
-    final restTimeFormatted =
-        WorkoutFormatters.formatDurationFromSeconds(effectiveRestSec);
+    // Honest Stationary Time: ONLY from confirmed_stationary_ms (never
+    // durationSec - movingSec when unknown coverage exists or on legacy rows).
+    final String stationaryTimeFormatted;
+    if (isMalformed || coverage == null) {
+      stationaryTimeFormatted = '--';
+    } else if (coverage.confirmedStationaryMs > 0) {
+      final projectedStationarySec = coverage
+          .toDerivedSeconds(rule: DerivedSecondsRoundingRule.floor)
+          .confirmedStationarySec;
+      stationaryTimeFormatted = projectedStationarySec > 0
+          ? WorkoutFormatters.formatDurationFromSeconds(projectedStationarySec)
+          : '${coverage.confirmedStationaryExactSec.toStringAsFixed(1)}s';
+    } else if (coverage.unknownActiveMs == 0 && coverage.elapsedActiveMs > 0) {
+      stationaryTimeFormatted = '0s';
+    } else {
+      stationaryTimeFormatted = '--';
+    }
 
     final isCycling = workout.activityType.toLowerCase() == 'cycling';
 
-    // Primary Pace: prioritize effectivePaceSecPerKm from GPS analysis (excluding stops/drift),
-    // then calculate from moving duration, then from avgSpeedKmh.
-    final String avgPace;
-    if (workout.gpsAnalysis.effectivePaceSecPerKm != null &&
-        workout.gpsAnalysis.effectivePaceSecPerKm! > 0) {
-      avgPace = WorkoutFormatters.formatPaceFromSecondsPerKm(
-        workout.gpsAnalysis.effectivePaceSecPerKm!,
-        useMetric: useMetricUnits,
-      );
-    } else if (displayDistanceKm > 0 && effectiveMovingSec > 0) {
-      avgPace = WorkoutFormatters.formatPaceFromDistanceAndDuration(
-        distanceKm: displayDistanceKm,
-        durationSec: effectiveMovingSec,
-        useMetric: useMetricUnits,
-      );
-    } else if (workout.avgSpeedKmh >= 0.1) {
-      avgPace = WorkoutFormatters.formatPaceFromSpeedKmh(
-        workout.avgSpeedKmh,
-        useMetric: useMetricUnits,
-      );
-    } else {
-      avgPace = '--';
-    }
+    // Primary Avg Speed & Avg Pace: canonical official distanceKm / elapsedActiveSec.
+    // Never silently overridden by raw audit effectivePaceSecPerKm.
+    final double? primarySpeedKmh = (isMalformed ||
+            coverage?.metricAvailability.avgSpeed ==
+                MetricAvailabilityStatus.unavailable ||
+            coverage?.metricAvailability.avgSpeed ==
+                MetricAvailabilityStatus.notApplicable)
+        ? null
+        : WorkoutFormatters.computePrimaryAvgSpeedKmh(
+            distanceKm: displayDistanceKm,
+            elapsedActiveSec: totalDurationSec,
+          );
+    final double? primaryPaceMinPerKm = (isMalformed ||
+            coverage?.metricAvailability.avgPace ==
+                MetricAvailabilityStatus.unavailable ||
+            coverage?.metricAvailability.avgPace ==
+                MetricAvailabilityStatus.notApplicable)
+        ? null
+        : WorkoutFormatters.computePrimaryPaceMinPerKm(
+            distanceKm: displayDistanceKm,
+            elapsedActiveSec: totalDurationSec,
+          );
 
-    // Moving pace (matches moving time)
-    final movingPace = WorkoutFormatters.formatPaceFromDistanceAndDuration(
-      distanceKm: displayDistanceKm,
-      durationSec: effectiveMovingSec,
+    final avgPace = primaryPaceMinPerKm != null
+        ? WorkoutFormatters.formatSplitPace(
+            primaryPaceMinPerKm,
+            useMetric: useMetricUnits,
+          )
+        : '--';
+
+    final speedUnit = WorkoutFormatters.speedUnitLabel(
       useMetric: useMetricUnits,
     );
+    final avgSpeedFormatted = primarySpeedKmh != null
+        ? '${(useMetricUnits ? primarySpeedKmh : WorkoutFormatters.kmhToMph(primarySpeedKmh)).toStringAsFixed(1)} $speedUnit'
+        : '--';
 
-    // Speed calculation consistent with distance and moving time
-    final rawSpeedKmh = workout.avgSpeedKmh > 0
-        ? workout.avgSpeedKmh
-        : (effectiveMovingSec > 0 && displayDistanceKm > 0
-            ? WorkoutFormatters.computeAverageSpeedKmh(
-                distanceKm: displayDistanceKm,
-                durationSec: effectiveMovingSec,
-              )
-            : 0.0);
+    // Moving Pace: ONLY when explicitly supported by aligned moving coverage.
+    final bool hasSupportedMovingPace = !isMalformed &&
+        coverage != null &&
+        (coverage.metricAvailability.movingPace ==
+                MetricAvailabilityStatus.available ||
+            coverage.metricAvailability.movingPace ==
+                MetricAvailabilityStatus.partialEstimate) &&
+        coverage.distanceTimeAlignment !=
+            DistanceTimeAlignment.unalignedPartialOrAggregate &&
+        coverage.distanceTimeAlignment != DistanceTimeAlignment.notApplicable &&
+        supportedMovingSec != null &&
+        supportedMovingSec > 0 &&
+        displayDistanceKm > 0;
+    final movingPace = hasSupportedMovingPace
+        ? WorkoutFormatters.formatSplitPace(
+            (supportedMovingSec / 60.0) / displayDistanceKm,
+            useMetric: useMetricUnits,
+          )
+        : '--';
 
-    final speedUnit = useMetricUnits ? 'km/h' : 'mph';
-    final avgSpeed = useMetricUnits
-        ? rawSpeedKmh
-        : WorkoutFormatters.kmToMi(rawSpeedKmh);
-
+    // Honest Calories: NEVER fabricate (displayDistanceKm * 62).round().
     final usesRecordedGpsDistance = ScientificResultMetadata
         .usesRecordedGpsDistance(workout.routeMatchMetricsJson);
-    final effectiveCalories = usesRecordedGpsDistance || workout.caloriesKcal > 0
-        ? workout.caloriesKcal.round()
-        : (displayDistanceKm * 62).round();
+    final String caloriesFormatted;
+    if (isMalformed || !workout.caloriesKcal.isFinite || workout.caloriesKcal < 0) {
+      caloriesFormatted = '--';
+    } else if (coverage != null) {
+      final calAvail = coverage.metricAvailability.calories;
+      if (calAvail == MetricAvailabilityStatus.unavailable ||
+          calAvail == MetricAvailabilityStatus.notApplicable) {
+        caloriesFormatted = '--';
+      } else {
+        caloriesFormatted = '${workout.caloriesKcal.round()} kcal';
+      }
+    } else {
+      if (workout.caloriesKcal > 0) {
+        caloriesFormatted = '${workout.caloriesKcal.round()} kcal';
+      } else if (usesRecordedGpsDistance || displayDistanceKm <= 0) {
+        caloriesFormatted = '0 kcal';
+      } else {
+        caloriesFormatted = '--';
+      }
+    }
 
-    // Steps and Cadence (SPM)
+    // Steps and standardized Cadence (SPM)
     final showSteps = _hasSteps(workout.activityType) && workout.steps > 0;
-    final cadenceSpm = (showSteps && effectiveMovingSec >= 30)
-        ? ((workout.steps / effectiveMovingSec) * 60).round()
-        : 0;
+    final cadenceSpm = WorkoutFormatters.computeAverageCadenceSpm(
+      activityType: workout.activityType,
+      steps: workout.steps,
+      supportedMovingSec: supportedMovingSec,
+      cadenceAvailability: coverage?.metricAvailability.cadence,
+      isCoverageMalformed: isMalformed,
+    );
 
     return KineticCard(
       useLiquidGlass: false,
@@ -176,7 +264,7 @@ class KineticDetailsTelemetryListCard extends StatelessWidget {
             label: isCycling
                 ? (isVi ? 'Tốc độ TB' : 'Avg Speed')
                 : (isVi ? 'Nhịp độ TB' : 'Avg Pace'),
-            value: isCycling ? '${avgSpeed.toStringAsFixed(1)} $speedUnit' : avgPace,
+            value: isCycling ? avgSpeedFormatted : avgPace,
             colors: colors,
             isHighlighted: true,
           ),
@@ -186,7 +274,7 @@ class KineticDetailsTelemetryListCard extends StatelessWidget {
           _TelemetryRow(
             icon: Icons.local_fire_department_outlined,
             label: isVi ? 'Calo' : 'Calories',
-            value: '$effectiveCalories kcal',
+            value: caloriesFormatted,
             colors: colors,
             isHighlighted: true,
           ),
@@ -201,17 +289,13 @@ class KineticDetailsTelemetryListCard extends StatelessWidget {
               colors: colors,
               isHighlighted: true,
             ),
-          ],
-
-          // 5b. Nhịp bước Cadence (nếu có)
-          if (cadenceSpm > 0) ...[
             _divider(colors),
             _TelemetryRow(
               icon: Icons.timer_3_rounded,
               label: isVi ? 'Nhịp bước' : 'Cadence',
-              value: '$cadenceSpm spm',
+              value: cadenceSpm != null ? '$cadenceSpm spm' : '--',
               colors: colors,
-              isHighlighted: true,
+              isHighlighted: cadenceSpm != null,
             ),
           ],
 
@@ -237,11 +321,11 @@ class KineticDetailsTelemetryListCard extends StatelessWidget {
           ),
           _divider(colors),
 
-          // 8. Thời gian nghỉ
+          // 8. Thời gian đứng yên (chỉ từ confirmed_stationary_ms)
           _TelemetryRow(
             icon: Icons.pause_circle_outline_rounded,
-            label: isVi ? 'Thời gian nghỉ' : 'Rest Time',
-            value: restTimeFormatted,
+            label: AppTranslations.get('stationary_time', currentLang),
+            value: stationaryTimeFormatted,
             colors: colors,
           ),
           _divider(colors),

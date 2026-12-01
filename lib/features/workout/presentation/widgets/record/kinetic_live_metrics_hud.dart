@@ -55,13 +55,19 @@ class KineticLiveMetricsHud extends StatelessWidget {
 
     if (isCycling) {
       primarySecondaryLabel = isVi ? 'Tốc độ tức thì' : 'Current Speed';
-      final effectiveSpeed = useMetricUnits ? speedKmh : speedKmh * 0.621371;
+      final effectiveSpeed = useMetricUnits
+          ? speedKmh
+          : WorkoutFormatters.kmhToMph(speedKmh);
       primarySecondaryValue = effectiveSpeed.toStringAsFixed(1);
       primarySecondaryUnit = useMetricUnits ? 'km/h' : 'mph';
 
-      final diff = speedKmh - avgSpeedKmh;
+      final effectiveAvgSpeed = useMetricUnits
+          ? avgSpeedKmh
+          : WorkoutFormatters.kmhToMph(avgSpeedKmh);
+      final diff = effectiveSpeed - effectiveAvgSpeed;
       isSpeedFaster = diff >= 0;
-      final diffText = '${diff >= 0 ? '+' : ''}${diff.toStringAsFixed(1)} ${useMetricUnits ? 'km/h' : 'mph'}';
+      final diffText =
+          '${diff >= 0 ? '+' : ''}${diff.toStringAsFixed(1)} ${useMetricUnits ? 'km/h' : 'mph'}';
       comparisonNote = '$diffText ${isVi ? 'so với trung bình' : 'vs avg'}';
     } else {
       primarySecondaryLabel = isVi ? 'Nhịp độ tức thì' : 'Live Pace';
@@ -183,7 +189,7 @@ class KineticLiveMetricsHud extends StatelessWidget {
                       icon: BladeIconName.chart,
                       value: (useMetricUnits
                               ? avgSpeedKmh
-                              : avgSpeedKmh * 0.621371)
+                              : WorkoutFormatters.kmhToMph(avgSpeedKmh))
                           .toStringAsFixed(1),
                       unit: useMetricUnits ? 'km/h' : 'mph',
                       note: null,
@@ -388,7 +394,9 @@ class KineticMiniMetricsCard extends StatelessWidget {
     final String paceOrSpeedLabel;
     if (isCycling) {
       paceOrSpeedLabel = isVi ? 'Tốc độ' : 'Speed';
-      final effectiveSpeed = useMetricUnits ? speedKmh : speedKmh * 0.621371;
+      final effectiveSpeed = useMetricUnits
+          ? speedKmh
+          : WorkoutFormatters.kmhToMph(speedKmh);
       paceOrSpeedValue = effectiveSpeed.toStringAsFixed(1);
       paceOrSpeedUnit = useMetricUnits ? 'km/h' : 'mph';
     } else {

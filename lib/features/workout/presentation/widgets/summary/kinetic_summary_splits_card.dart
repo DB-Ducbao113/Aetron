@@ -100,24 +100,59 @@ class KineticSummarySplitsCard extends StatelessWidget {
                   ? 1.0 - ((split.paceMinPerKm - minPace) / (maxPace - minPace)).clamp(0.0, 0.7)
                   : 1.0;
 
-              final formattedPace = WorkoutFormatters.formatPaceFromSecondsPerKm(
-                split.paceMinPerKm * 60,
+              final formattedPace = WorkoutFormatters.formatSplitPace(
+                split.paceMinPerKm,
                 useMetric: useMetricUnits,
               );
-              final splitDuration = WorkoutFormatters.formatDurationFromSeconds(split.durationSeconds);
+              final splitDuration = WorkoutFormatters.formatDurationFromSeconds(
+                split.durationSeconds,
+              );
+              final isFullKm = (split.distanceKm - 1.0).abs() < 0.01;
+              final imperialDistanceLabel =
+                  '${WorkoutFormatters.kmToMi(split.distanceKm).toStringAsFixed(2)} mi';
 
               return Row(
                 children: [
-                  // Split Index
+                  // Split Index — preserves 1.0 km split basis in imperial display
                   SizedBox(
-                    width: 44,
-                    child: Text(
-                      '${useMetricUnits ? "Km" : "Mi"} ${split.index}',
-                      style: KineticTypography.bodySmall.copyWith(
-                        color: isFastest ? colors.primary : colors.textSecondary,
-                        fontWeight: isFastest ? FontWeight.w700 : FontWeight.w500,
-                      ),
-                    ),
+                    width: useMetricUnits ? 48 : 60,
+                    child: useMetricUnits
+                        ? Text(
+                            isFullKm
+                                ? 'Km ${split.index}'
+                                : '${split.distanceKm.toStringAsFixed(2)} km',
+                            style: KineticTypography.bodySmall.copyWith(
+                              color: isFastest
+                                  ? colors.primary
+                                  : colors.textSecondary,
+                              fontWeight: isFastest
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
+                            ),
+                          )
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                '${currentLang == AppLanguage.vi ? 'Chặng' : 'Split'} ${split.index}',
+                                style: KineticTypography.caption.copyWith(
+                                  color: isFastest
+                                      ? colors.primary
+                                      : colors.textSecondary,
+                                  fontWeight: isFastest
+                                      ? FontWeight.w700
+                                      : FontWeight.w600,
+                                ),
+                              ),
+                              Text(
+                                imperialDistanceLabel,
+                                style: KineticTypography.caption.copyWith(
+                                  color: colors.textMuted,
+                                ),
+                              ),
+                            ],
+                          ),
                   ),
 
                   // Pace progress bar

@@ -43,6 +43,54 @@ class WorkoutShareCardSheet extends StatefulWidget {
     required this.currentLang,
   });
 
+  static String buildShareCaption({
+    required String activityType,
+    required double distanceKm,
+    required int durationSeconds,
+    required double avgSpeedKmh,
+    required int calories,
+    required bool useMetricUnits,
+    required AppLanguage currentLang,
+  }) {
+    final isVi = currentLang == AppLanguage.vi;
+    final isCycling = activityType.toLowerCase() == 'cycling';
+    final distStr = WorkoutFormatters.formatDistance(
+      distanceKm,
+      useMetric: useMetricUnits,
+      decimals: 2,
+    );
+    final durationStr = WorkoutFormatters.formatDurationFromSeconds(
+      durationSeconds,
+    );
+    final primarySpeedKmh = WorkoutFormatters.computePrimaryAvgSpeedKmh(
+          distanceKm: distanceKm,
+          elapsedActiveSec: durationSeconds,
+        ) ??
+        (avgSpeedKmh.isFinite && avgSpeedKmh > 0 && durationSeconds > 0
+            ? avgSpeedKmh
+            : null);
+
+    if (isCycling) {
+      final speedStr = primarySpeedKmh != null
+          ? '${(useMetricUnits ? primarySpeedKmh : WorkoutFormatters.kmhToMph(primarySpeedKmh)).toStringAsFixed(1)} ${WorkoutFormatters.speedUnitLabel(useMetric: useMetricUnits)}'
+          : '--';
+      if (isVi) {
+        return '🚴 Vừa hoàn thành $distStr trong $durationStr (Tốc độ TB: $speedStr) cùng Aetron! 🔥 $calories kcal\n\n#Aetron #Fitness #DapXe #Workout';
+      }
+      return '🚴 Just completed $distStr in $durationStr (Avg Speed: $speedStr) with Aetron! 🔥 $calories kcal\n\n#Aetron #Fitness #Cycling #Workout';
+    }
+
+    final paceStr = WorkoutFormatters.formatPaceFromDistanceAndDuration(
+      distanceKm: distanceKm,
+      durationSec: durationSeconds,
+      useMetric: useMetricUnits,
+    );
+    if (isVi) {
+      return '🏃 Vừa hoàn thành $distStr trong $durationStr (Nhịp độ: $paceStr) cùng Aetron! 🔥 $calories kcal\n\n#Aetron #Fitness #ChayBo #Workout';
+    }
+    return '🏃 Just crushed $distStr in $durationStr (Avg Pace: $paceStr) with Aetron! 🔥 $calories kcal\n\n#Aetron #Fitness #Running #Workout';
+  }
+
   @override
   State<WorkoutShareCardSheet> createState() => _WorkoutShareCardSheetState();
 }
@@ -76,25 +124,15 @@ class _WorkoutShareCardSheetState extends State<WorkoutShareCardSheet>
   }
 
   String _buildCaption() {
-    final isVi = widget.currentLang == AppLanguage.vi;
-    final distStr = WorkoutFormatters.formatDistance(
-      widget.distanceKm,
-      useMetric: widget.useMetricUnits,
-      decimals: 2,
+    return WorkoutShareCardSheet.buildShareCaption(
+      activityType: widget.activityType,
+      distanceKm: widget.distanceKm,
+      durationSeconds: widget.durationSeconds,
+      avgSpeedKmh: widget.avgSpeedKmh,
+      calories: widget.calories,
+      useMetricUnits: widget.useMetricUnits,
+      currentLang: widget.currentLang,
     );
-    final durationStr = WorkoutFormatters.formatDurationFromSeconds(
-      widget.durationSeconds,
-    );
-    final paceStr = WorkoutFormatters.formatPaceFromSpeedKmh(
-      widget.avgSpeedKmh,
-      useMetric: widget.useMetricUnits,
-    );
-
-    if (isVi) {
-      return '🏃 Vừa hoàn thành $distStr trong $durationStr (Nhịp độ: $paceStr) cùng Aetron! 🔥 ${widget.calories} kcal\n\n#Aetron #Fitness #ChayBo #Workout';
-    } else {
-      return '🏃 Just crushed $distStr in $durationStr (Avg Pace: $paceStr) with Aetron! 🔥 ${widget.calories} kcal\n\n#Aetron #Fitness #Running #Workout';
-    }
   }
 
   Future<Uint8List?> _captureCardBytes() async {
@@ -788,15 +826,31 @@ class _ShareCardContent extends StatelessWidget {
     final now = DateTime.now();
     final dateStr =
         '${now.day.toString().padLeft(2, '0')}.${now.month.toString().padLeft(2, '0')}.${now.year}';
+    final isCycling = activityType.toLowerCase() == 'cycling';
     final distStr = WorkoutFormatters.formatDistance(
       distanceKm,
       useMetric: useMetricUnits,
       decimals: 2,
     );
-    final paceStr = WorkoutFormatters.formatPaceFromSpeedKmh(
-      avgSpeedKmh,
-      useMetric: useMetricUnits,
-    );
+    final primarySpeedKmh = WorkoutFormatters.computePrimaryAvgSpeedKmh(
+          distanceKm: distanceKm,
+          elapsedActiveSec: durationSeconds,
+        ) ??
+        (avgSpeedKmh.isFinite && avgSpeedKmh > 0 && durationSeconds > 0
+            ? avgSpeedKmh
+            : null);
+    final primaryMetricLabel = isCycling
+        ? (isVi ? 'Tốc độ TB' : 'Avg speed')
+        : (isVi ? 'Nhịp độ TB' : 'Avg pace');
+    final primaryMetricValue = isCycling
+        ? (primarySpeedKmh != null
+            ? '${(useMetricUnits ? primarySpeedKmh : WorkoutFormatters.kmhToMph(primarySpeedKmh)).toStringAsFixed(1)} ${WorkoutFormatters.speedUnitLabel(useMetric: useMetricUnits)}'
+            : '--')
+        : WorkoutFormatters.formatPaceFromDistanceAndDuration(
+            distanceKm: distanceKm,
+            durationSec: durationSeconds,
+            useMetric: useMetricUnits,
+          );
     final durationStr = WorkoutFormatters.formatDurationFromSeconds(
       durationSeconds,
     );
@@ -989,8 +1043,8 @@ class _ShareCardContent extends StatelessWidget {
                       Expanded(
                         child: _ShareStat(
                           icon: Icons.speed_rounded,
-                          label: isVi ? 'Nhịp độ TB' : 'Avg pace',
-                          value: paceStr,
+                          label: primaryMetricLabel,
+                          value: primaryMetricValue,
                           valueColor: primaryInk,
                           labelColor: secondaryInk,
                           iconColor: accentColor,

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:fitness_exercise_application/features/workout/domain/constants/workout_processing_contract.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
+import 'package:fitness_exercise_application/features/workout/domain/models/measurement_coverage_contract.dart';
 
 /// Keeps client research evidence separate from server validation. The full
 /// original geometry stays in the cloud client_research_result_json archive;
@@ -38,6 +39,7 @@ class ScientificResultMetadata {
           'calories_kcal',
           'reconstruction_status',
           'audit',
+          kMeasurementCoverageKey,
         ])
           if (client.containsKey(key)) key: client[key],
       };
@@ -54,6 +56,44 @@ class ScientificResultMetadata {
       }
     }
     return jsonEncode(server);
+  }
+
+  /// Resolves the nested `coverage` block from `route_match_metrics_json`
+  /// (checking top-level first, then `client_research_summary.coverage`).
+  ///
+  /// Legacy rows lacking any `coverage` block resolve to
+  /// [CoverageResolutionStatus.legacyAbsent] (`legacy_unspecified`); malformed
+  /// payloads fail closed to [CoverageResolutionStatus.malformed].
+  static MeasurementCoverageResolution resolveCoverage(
+    Object? metadata, {
+    int? storedDurationSec,
+    int? storedMovingTimeSec,
+    String? activityType,
+  }) {
+    final data = decode(metadata);
+    if (data.containsKey(kMeasurementCoverageKey)) {
+      return extractMeasurementCoverage(
+        data,
+        storedDurationSec: storedDurationSec,
+        storedMovingTimeSec: storedMovingTimeSec,
+        activityType: activityType,
+      );
+    }
+    final summary = data['client_research_summary'];
+    if (summary is Map && summary.containsKey(kMeasurementCoverageKey)) {
+      return extractMeasurementCoverage(
+        summary,
+        storedDurationSec: storedDurationSec,
+        storedMovingTimeSec: storedMovingTimeSec,
+        activityType: activityType,
+      );
+    }
+    return extractMeasurementCoverage(
+      data.isEmpty ? null : data,
+      storedDurationSec: storedDurationSec,
+      storedMovingTimeSec: storedMovingTimeSec,
+      activityType: activityType,
+    );
   }
 
   /// A finalized server verdict is authoritative over the cached route.
@@ -109,12 +149,14 @@ class ScientificResultMetadata {
 }
 
 extension WorkoutDistanceDisplay on WorkoutSession {
-  double get displayDistanceKm {
-    final auditDistance = gpsAnalysis.validDistanceKm;
-    if (auditDistance > 0 &&
-        !ScientificResultMetadata.usesRecordedGpsDistance(routeMatchMetricsJson)) {
-      return auditDistance;
-    }
-    return distanceKm;
-  }
+  /// Canonical official workout distance displayed consistently across all screens.
+  ///
+  /// Raw audit [WorkoutGpsAnalysis.validDistanceKm] must never silently override
+  /// canonical [distanceKm].
+  double get displayDistanceKm => distanceKm;
+
+  /// Explicitly labeled raw GPS audit distance, kept strictly separate from
+  /// canonical [distanceKm] / [displayDistanceKm].
+  double? get auditValidDistanceKm =>
+      gpsAnalysis.validDistanceKm > 0 ? gpsAnalysis.validDistanceKm : null;
 }

@@ -1,5 +1,7 @@
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/utils/activity_consistency_feedback.dart';
+import 'package:fitness_exercise_application/shared/formatters/workout_formatters.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_card.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_colors.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_tokens.dart';
@@ -18,7 +20,7 @@ class KineticSummaryHeroDistance extends StatefulWidget {
     required this.distanceKm,
     required this.activityType,
     required this.useMetricUnits,
-    this.validityFlag = WorkoutValidityFlag.verified,
+    this.validityFlag = WorkoutValidityFlag.unverified,
     required this.currentLang,
   });
 
@@ -36,8 +38,9 @@ class _KineticSummaryHeroDistanceState
   late final Animation<double> _entranceScale;
   bool _motionStarted = false;
 
-  double get _displayDistance =>
-      widget.useMetricUnits ? widget.distanceKm : widget.distanceKm * 0.621371;
+  double get _displayDistance => widget.useMetricUnits
+      ? widget.distanceKm
+      : WorkoutFormatters.kmToMi(widget.distanceKm);
 
   @override
   void initState() {
@@ -99,6 +102,15 @@ class _KineticSummaryHeroDistanceState
   Widget build(BuildContext context) {
     final colors = context.kinetic;
     final distanceUnit = widget.useMetricUnits ? 'KM' : 'MI';
+    final validityText = workoutValidityLabel(
+      widget.validityFlag,
+      widget.currentLang,
+    );
+    final validityAccent = switch (widget.validityFlag) {
+      WorkoutValidityFlag.verified => colors.primary,
+      WorkoutValidityFlag.partial => colors.tertiary,
+      WorkoutValidityFlag.unverified => colors.textMuted,
+    };
 
     return ScaleTransition(
       scale: _entranceScale,
@@ -115,7 +127,7 @@ class _KineticSummaryHeroDistanceState
                   width: 7,
                   height: 7,
                   decoration: BoxDecoration(
-                    color: colors.primary,
+                    color: validityAccent,
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -130,6 +142,32 @@ class _KineticSummaryHeroDistanceState
                     style: KineticTypography.unitLabel.copyWith(
                       color: colors.primary,
                       letterSpacing: 1.1,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Container(
+                  key: const ValueKey('summary-hero-validity-badge'),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: validityAccent.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(
+                      KineticTokens.radiusPill,
+                    ),
+                    border: Border.all(
+                      color: validityAccent.withValues(alpha: 0.28),
+                    ),
+                  ),
+                  child: Text(
+                    validityText,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: KineticTypography.caption.copyWith(
+                      color: validityAccent,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),

@@ -67,18 +67,20 @@ class KineticWorkoutHistoryCard extends StatelessWidget {
         ? WorkoutFormatters.formatDurationFromSeconds(workout.durationSec)
         : '0s';
 
+    final primarySpeedKmh = WorkoutFormatters.computePrimaryAvgSpeedKmh(
+      distanceKm: distanceKm,
+      elapsedActiveSec: workout.durationSec,
+    );
+
     final paceSpeedStr = isCycling
-        ? '${(useMetricUnits ? workout.avgSpeedKmh : workout.avgSpeedKmh * 0.621371).toStringAsFixed(1)} ${useMetricUnits ? 'km/h' : 'mph'}'
-        : (workout.gpsAnalysis.effectivePaceSecPerKm != null &&
-                workout.gpsAnalysis.effectivePaceSecPerKm! > 0
-            ? WorkoutFormatters.formatPaceFromSecondsPerKm(
-                workout.gpsAnalysis.effectivePaceSecPerKm!,
-                useMetric: useMetricUnits,
-              )
-            : WorkoutFormatters.formatPaceFromSpeedKmh(
-                workout.avgSpeedKmh,
-                useMetric: useMetricUnits,
-              ));
+        ? (primarySpeedKmh != null
+            ? '${(useMetricUnits ? primarySpeedKmh : WorkoutFormatters.kmhToMph(primarySpeedKmh)).toStringAsFixed(1)} ${WorkoutFormatters.speedUnitLabel(useMetric: useMetricUnits)}'
+            : '--')
+        : WorkoutFormatters.formatPaceFromDistanceAndDuration(
+            distanceKm: distanceKm,
+            durationSec: workout.durationSec,
+            useMetric: useMetricUnits,
+          );
 
     return KineticCard(
       useLiquidGlass: false,

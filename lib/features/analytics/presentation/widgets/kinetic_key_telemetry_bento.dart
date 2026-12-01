@@ -1,3 +1,4 @@
+import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/shared/formatters/workout_formatters.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
@@ -71,7 +72,10 @@ class KineticKeyTelemetryBento extends StatelessWidget {
             const SizedBox(width: KineticTokens.spaceXS),
             Expanded(
               child: _TelemetryCard(
-                label: isVi ? 'Thời gian' : 'Active time',
+                label: AppTranslations.get(
+                  'elapsed_time',
+                  isVi ? AppLanguage.vi : AppLanguage.en,
+                ),
                 value: durationStr,
                 unit: '',
                 icon: Icons.timer_rounded,

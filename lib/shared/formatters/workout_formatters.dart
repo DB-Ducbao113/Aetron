@@ -1,13 +1,26 @@
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
+import 'package:fitness_exercise_application/features/workout/domain/models/measurement_coverage_contract.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/workout_metrics_calculator.dart';
 
 // Shared workout formatters.
 
 class WorkoutFormatters {
-  static double kmToMi(double km) => km * 0.6213711922;
+  /// Exact international mile in kilometers (1 mi = 1,609.344 m).
+  static const double kKmPerMile = 1.609344;
+
+  static double kmToMi(double km) => km / kKmPerMile;
+
+  static double miToKm(double mi) => mi * kKmPerMile;
+
+  static double kmhToMph(double kmh) => kmh / kKmPerMile;
+
+  static double mphToKmh(double mph) => mph * kKmPerMile;
 
   static String distanceUnitLabel({bool useMetric = true}) =>
       useMetric ? 'km' : 'mi';
+
+  static String speedUnitLabel({bool useMetric = true}) =>
+      useMetric ? 'km/h' : 'mph';
 
   /// Format calories.
   static String formatCalories(int calories) {
@@ -57,9 +70,10 @@ class WorkoutFormatters {
 
   /// Format elapsed duration in clock style for workout screens.
   static String formatElapsedClock(int totalSeconds) {
-    final hours = totalSeconds ~/ 3600;
-    final minutes = (totalSeconds % 3600) ~/ 60;
-    final seconds = totalSeconds % 60;
+    final safeSeconds = totalSeconds < 0 ? 0 : totalSeconds;
+    final hours = safeSeconds ~/ 3600;
+    final minutes = (safeSeconds % 3600) ~/ 60;
+    final seconds = safeSeconds % 60;
 
     if (hours > 0) {
       return '$hours:${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}';
@@ -74,6 +88,7 @@ class WorkoutFormatters {
     bool useMetric = true,
     int decimals = 1,
   }) {
+    if (!distanceKm.isFinite) return '--';
     final distance = useMetric ? distanceKm : kmToMi(distanceKm);
     return '${distance.toStringAsFixed(decimals)} ${distanceUnitLabel(useMetric: useMetric)}';
   }
@@ -89,30 +104,90 @@ class WorkoutFormatters {
     );
   }
 
+  /// Canonical primary average speed (km/h): `distanceKm / (elapsedActiveSec / 3600)`.
+  ///
+  /// Returns `null` when either input is non-positive or non-finite.
+  static double? computePrimaryAvgSpeedKmh({
+    required double distanceKm,
+    required int elapsedActiveSec,
+  }) {
+    if (!distanceKm.isFinite || distanceKm <= 0 || elapsedActiveSec <= 0) {
+      return null;
+    }
+    final speedKmh = distanceKm / (elapsedActiveSec / 3600.0);
+    return speedKmh.isFinite && speedKmh > 0 ? speedKmh : null;
+  }
+
+  /// Canonical primary average pace (min/km): `(elapsedActiveSec / 60) / distanceKm`.
+  ///
+  /// Exact reciprocal of [computePrimaryAvgSpeedKmh] (`speedKmh * paceMinPerKm == 60`).
+  /// Returns `null` when either input is non-positive or non-finite.
+  static double? computePrimaryPaceMinPerKm({
+    required double distanceKm,
+    required int elapsedActiveSec,
+  }) {
+    if (!distanceKm.isFinite || distanceKm <= 0 || elapsedActiveSec <= 0) {
+      return null;
+    }
+    final paceMinPerKm = (elapsedActiveSec / 60.0) / distanceKm;
+    return paceMinPerKm.isFinite && paceMinPerKm > 0 ? paceMinPerKm : null;
+  }
+
+  /// Standardized cadence (steps per minute) across Summary and Details.
+  ///
+  /// Returns `null` (unavailable) for Cycling (`not_applicable`), malformed
+  /// coverage, explicit `unavailable`/`not_applicable` cadence availability, or
+  /// non-positive steps/supported moving duration. Never falls back to elapsed
+  /// duration when moving support is absent. Clamped to `[0, 270]` spm.
+  static int? computeAverageCadenceSpm({
+    required String activityType,
+    required int steps,
+    required double? supportedMovingSec,
+    MetricAvailabilityStatus? cadenceAvailability,
+    bool isCoverageMalformed = false,
+  }) {
+    if (activityType.toLowerCase() == 'cycling') return null;
+    if (isCoverageMalformed) return null;
+    if (cadenceAvailability == MetricAvailabilityStatus.unavailable ||
+        cadenceAvailability == MetricAvailabilityStatus.notApplicable) {
+      return null;
+    }
+    if (steps <= 0 ||
+        supportedMovingSec == null ||
+        !supportedMovingSec.isFinite ||
+        supportedMovingSec <= 0) {
+      return null;
+    }
+    final spm = (steps * 60.0 / supportedMovingSec).round();
+    return spm.clamp(0, 270);
+  }
+
   /// Format pace from speed in km/h.
   static String formatPaceFromSpeedKmh(
     double speedKmh, {
     bool useMetric = true,
   }) {
-    if (speedKmh < 0.1) return '--';
-    final effectiveSpeed = useMetric ? speedKmh : speedKmh * 0.6213711922;
+    if (!speedKmh.isFinite || speedKmh < 0.1) return '--';
+    final effectiveSpeed = useMetric ? speedKmh : kmhToMph(speedKmh);
+    if (!effectiveSpeed.isFinite || effectiveSpeed <= 0) return '--';
     final totalSeconds = (3600 / effectiveSpeed).round();
     final minutes = totalSeconds ~/ 60;
     final seconds = totalSeconds % 60;
     return '$minutes:${seconds.toString().padLeft(2, '0')}/${distanceUnitLabel(useMetric: useMetric)}';
   }
 
-  /// Format pace directly from persisted distance and duration.
+  /// Format pace directly from persisted distance and elapsed active duration.
   static String formatPaceFromDistanceAndDuration({
     required double distanceKm,
     required int durationSec,
     bool useMetric = true,
   }) {
-    final speedKmh = computeAverageSpeedKmh(
+    final paceMinPerKm = computePrimaryPaceMinPerKm(
       distanceKm: distanceKm,
-      durationSec: durationSec,
+      elapsedActiveSec: durationSec,
     );
-    return formatPaceFromSpeedKmh(speedKmh, useMetric: useMetric);
+    if (paceMinPerKm == null) return '--';
+    return formatSplitPace(paceMinPerKm, useMetric: useMetric);
   }
 
   /// Format pace directly from elapsed seconds per kilometer.
@@ -120,7 +195,7 @@ class WorkoutFormatters {
     double paceSecPerKm, {
     bool useMetric = true,
   }) {
-    if (paceSecPerKm <= 0) return '--';
+    if (!paceSecPerKm.isFinite || paceSecPerKm <= 0) return '--';
     return formatSplitPace(paceSecPerKm / 60.0, useMetric: useMetric);
   }
 
@@ -141,14 +216,12 @@ class WorkoutFormatters {
   }
 
   static String formatSplitPace(double paceMinPerKm, {bool useMetric = true}) {
-    final effectivePace = useMetric ? paceMinPerKm : paceMinPerKm * 1.609344;
-    final minutes = effectivePace.floor();
-    var paceSeconds = ((effectivePace - minutes) * 60).round();
-    var safeMinutes = minutes;
-    if (paceSeconds == 60) {
-      safeMinutes += 1;
-      paceSeconds = 0;
-    }
+    if (!paceMinPerKm.isFinite || paceMinPerKm <= 0) return '--';
+    final effectivePace = useMetric ? paceMinPerKm : paceMinPerKm * kKmPerMile;
+    if (!effectivePace.isFinite || effectivePace <= 0) return '--';
+    final totalSeconds = (effectivePace * 60.0).round();
+    final safeMinutes = totalSeconds ~/ 60;
+    final paceSeconds = totalSeconds % 60;
     return '$safeMinutes:${paceSeconds.toString().padLeft(2, '0')}/${distanceUnitLabel(useMetric: useMetric)}';
   }
 
@@ -156,12 +229,14 @@ class WorkoutFormatters {
   static String formatSpeedFromDistanceAndDuration({
     required double distanceKm,
     required int durationSec,
+    bool useMetric = true,
   }) {
-    final speed = computeAverageSpeedKmh(
+    final speedKmh = computePrimaryAvgSpeedKmh(
       distanceKm: distanceKm,
-      durationSec: durationSec,
+      elapsedActiveSec: durationSec,
     );
-    if (speed <= 0) return '--';
+    if (speedKmh == null) return '--';
+    final speed = useMetric ? speedKmh : kmhToMph(speedKmh);
     return speed.toStringAsFixed(speed >= 10 ? 0 : 1);
   }
 

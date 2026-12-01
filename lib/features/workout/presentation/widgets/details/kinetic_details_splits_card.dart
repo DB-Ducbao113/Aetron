@@ -42,7 +42,9 @@ class KineticDetailsSplitsCard extends StatelessWidget {
       }
     }
 
-    final unitLabel = WorkoutFormatters.distanceUnitLabel(useMetric: useMetricUnits).toUpperCase();
+    final headerCountLabel = useMetricUnits
+        ? '${lapSplits.length} KM'
+        : '${lapSplits.length} ${currentLang == AppLanguage.vi ? 'chặng' : 'splits'}';
 
     return KineticCard(
       useLiquidGlass: true,
@@ -72,7 +74,7 @@ class KineticDetailsSplitsCard extends StatelessWidget {
                 ],
               ),
               Text(
-                '${lapSplits.length} $unitLabel',
+                headerCountLabel,
                 style: KineticTypography.unitLabel.copyWith(
                   color: colors.textMuted,
                 ),
@@ -123,11 +125,13 @@ class _SplitRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final unitLabel = WorkoutFormatters.distanceUnitLabel(useMetric: useMetricUnits).toUpperCase();
     final paceStr = WorkoutFormatters.formatSplitPace(
       split.paceMinPerKm,
       useMetric: useMetricUnits,
     );
+    final isFullKm = (split.distanceKm - 1.0).abs() < 0.01;
+    final imperialDistanceLabel =
+        '${WorkoutFormatters.kmToMi(split.distanceKm).toStringAsFixed(2)} mi';
 
     // Compute pace bar ratio
     double barRatio = 0.5;
@@ -144,9 +148,9 @@ class _SplitRow extends StatelessWidget {
 
     return Row(
       children: [
-        // Lap Badge
+        // Lap Badge — preserves 1.0 km split basis even in imperial display
         Container(
-          width: 52,
+          width: useMetricUnits ? 52 : 62,
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
           decoration: BoxDecoration(
             color: isFastest
@@ -154,14 +158,38 @@ class _SplitRow extends StatelessWidget {
                 : colors.surface2,
             borderRadius: BorderRadius.circular(KineticTokens.radiusPill),
           ),
-          child: Text(
-            '$unitLabel ${split.index}',
-            style: KineticTypography.unitLabel.copyWith(
-              color: isFastest ? colors.primary : colors.textMuted,
-              fontWeight: FontWeight.w800,
-            ),
-            textAlign: TextAlign.center,
-          ),
+          child: useMetricUnits
+              ? Text(
+                  isFullKm
+                      ? 'KM ${split.index}'
+                      : '${split.distanceKm.toStringAsFixed(2)} KM',
+                  style: KineticTypography.unitLabel.copyWith(
+                    color: isFastest ? colors.primary : colors.textMuted,
+                    fontWeight: FontWeight.w800,
+                  ),
+                  textAlign: TextAlign.center,
+                )
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      '#${split.index}',
+                      style: KineticTypography.caption.copyWith(
+                        color: isFastest ? colors.primary : colors.textSecondary,
+                        fontWeight: FontWeight.w800,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    Text(
+                      imperialDistanceLabel,
+                      style: KineticTypography.caption.copyWith(
+                        color: isFastest ? colors.primary : colors.textMuted,
+                        fontWeight: FontWeight.w700,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
         ),
         const SizedBox(width: 10),
 

@@ -1,4 +1,5 @@
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
+import 'package:fitness_exercise_application/features/workout/domain/models/measurement_coverage_contract.dart';
 import 'package:fitness_exercise_application/shared/formatters/workout_formatters.dart';
 import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
@@ -9,7 +10,11 @@ class KineticSummaryTelemetryGrid extends StatelessWidget {
   final int durationSeconds;
   final int movingTimeSeconds;
   final double avgSpeedKmh;
+  final double? distanceKm;
+  final double? maxSpeedKmh;
   final double? effectivePaceSecPerKm;
+  final MeasurementCoverage? coverage;
+  final bool isCoverageMalformed;
   final int calories;
   final int steps;
   final bool useMetricUnits;
@@ -21,7 +26,11 @@ class KineticSummaryTelemetryGrid extends StatelessWidget {
     required this.durationSeconds,
     required this.movingTimeSeconds,
     required this.avgSpeedKmh,
+    this.distanceKm,
+    this.maxSpeedKmh,
     this.effectivePaceSecPerKm,
+    this.coverage,
+    this.isCoverageMalformed = false,
     required this.calories,
     required this.steps,
     required this.useMetricUnits,
@@ -32,60 +41,199 @@ class KineticSummaryTelemetryGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Moving vs Elapsed Time
-    final effectiveMovingSec = movingTimeSeconds > 0 ? movingTimeSeconds : durationSeconds;
-    final movingTimeFormatted = WorkoutFormatters.formatDurationFromSeconds(effectiveMovingSec);
-    final hasPausedTime = durationSeconds > effectiveMovingSec;
-    final totalTimeFormatted = WorkoutFormatters.formatDurationFromSeconds(durationSeconds);
+    // Honest Moving vs Elapsed Time — never substitute elapsed durationSeconds
+    // when moving support is zero/unavailable.
+    final String movingTimeFormatted;
+    final double? supportedMovingSec;
+    final bool showElapsedSubtitle;
+    final totalTimeFormatted = WorkoutFormatters.formatDurationFromSeconds(
+      durationSeconds,
+    );
 
-    // Pace or Speed
+    if (isCoverageMalformed) {
+      movingTimeFormatted = '--';
+      supportedMovingSec = null;
+      showElapsedSubtitle = durationSeconds > 0;
+    } else if (coverage != null) {
+      switch (coverage!.movingAvailability) {
+        case MovingAvailability.confirmedZero:
+          movingTimeFormatted = '0:00';
+          supportedMovingSec = null;
+          showElapsedSubtitle = durationSeconds > 0;
+        case MovingAvailability.unavailable:
+        case MovingAvailability.empty:
+        case MovingAvailability.legacyUnspecified:
+          movingTimeFormatted = '--';
+          supportedMovingSec = null;
+          showElapsedSubtitle = durationSeconds > 0;
+        case MovingAvailability.complete:
+        case MovingAvailability.partial:
+          final projectedSec = coverage!
+              .toDerivedSeconds(rule: DerivedSecondsRoundingRule.floor)
+              .supportedMovingSec;
+          if (coverage!.supportedMovingMs > 0) {
+            movingTimeFormatted = projectedSec > 0
+                ? WorkoutFormatters.formatDurationFromSeconds(projectedSec)
+                : '${coverage!.supportedMovingExactSec.toStringAsFixed(1)}s';
+            supportedMovingSec = coverage!.supportedMovingExactSec;
+            showElapsedSubtitle = durationSeconds > projectedSec;
+          } else {
+            movingTimeFormatted = '--';
+            supportedMovingSec = null;
+            showElapsedSubtitle = durationSeconds > 0;
+          }
+      }
+    } else if (movingTimeSeconds > 0) {
+      movingTimeFormatted = WorkoutFormatters.formatDurationFromSeconds(
+        movingTimeSeconds,
+      );
+      supportedMovingSec = movingTimeSeconds.toDouble();
+      showElapsedSubtitle = durationSeconds > movingTimeSeconds;
+    } else {
+      movingTimeFormatted = '--';
+      supportedMovingSec = null;
+      showElapsedSubtitle = durationSeconds > 0;
+    }
+
+    // Canonical primary Avg Speed / Avg Pace (elapsed active; never silently
+    // overridden by audit effectivePaceSecPerKm).
+    final double? primarySpeedKmh;
+    if (isCoverageMalformed ||
+        coverage?.metricAvailability.avgSpeed ==
+            MetricAvailabilityStatus.unavailable ||
+        coverage?.metricAvailability.avgSpeed ==
+            MetricAvailabilityStatus.notApplicable) {
+      primarySpeedKmh = null;
+    } else if (distanceKm != null) {
+      primarySpeedKmh = WorkoutFormatters.computePrimaryAvgSpeedKmh(
+        distanceKm: distanceKm!,
+        elapsedActiveSec: durationSeconds,
+      );
+    } else if (avgSpeedKmh.isFinite && avgSpeedKmh > 0 && durationSeconds > 0) {
+      primarySpeedKmh = avgSpeedKmh;
+    } else {
+      primarySpeedKmh = null;
+    }
+
     final String primaryPaceSpeedValue;
-    final String primaryPaceSpeedUnit;
+    final String? primaryPaceSpeedUnit;
     final String paceSpeedLabel;
 
     if (_isCycling) {
       paceSpeedLabel = currentLang == AppLanguage.vi ? 'Tốc độ TB' : 'Avg speed';
-      final speedVal = useMetricUnits ? avgSpeedKmh : avgSpeedKmh * 0.621371;
-      primaryPaceSpeedValue = speedVal.toStringAsFixed(1);
-      primaryPaceSpeedUnit = useMetricUnits ? 'km/h' : 'mph';
+      if (primarySpeedKmh != null) {
+        final speedVal = useMetricUnits
+            ? primarySpeedKmh
+            : WorkoutFormatters.kmhToMph(primarySpeedKmh);
+        primaryPaceSpeedValue = speedVal.toStringAsFixed(1);
+        primaryPaceSpeedUnit = WorkoutFormatters.speedUnitLabel(
+          useMetric: useMetricUnits,
+        );
+      } else {
+        primaryPaceSpeedValue = '--';
+        primaryPaceSpeedUnit = null;
+      }
     } else {
-      paceSpeedLabel = currentLang == AppLanguage.vi ? 'Nhịp độ trung bình' : 'Avg pace';
-      final formattedPace = effectivePaceSecPerKm != null
-          ? WorkoutFormatters.formatPaceFromSecondsPerKm(
-              effectivePaceSecPerKm!,
+      paceSpeedLabel =
+          currentLang == AppLanguage.vi ? 'Nhịp độ trung bình' : 'Avg pace';
+      final double? primaryPaceMinPerKm;
+      if (isCoverageMalformed ||
+          coverage?.metricAvailability.avgPace ==
+              MetricAvailabilityStatus.unavailable ||
+          coverage?.metricAvailability.avgPace ==
+              MetricAvailabilityStatus.notApplicable) {
+        primaryPaceMinPerKm = null;
+      } else if (distanceKm != null) {
+        primaryPaceMinPerKm = WorkoutFormatters.computePrimaryPaceMinPerKm(
+          distanceKm: distanceKm!,
+          elapsedActiveSec: durationSeconds,
+        );
+      } else if (primarySpeedKmh != null) {
+        primaryPaceMinPerKm = 60.0 / primarySpeedKmh;
+      } else {
+        primaryPaceMinPerKm = null;
+      }
+      primaryPaceSpeedValue = primaryPaceMinPerKm != null
+          ? WorkoutFormatters.formatSplitPace(
+              primaryPaceMinPerKm,
               useMetric: useMetricUnits,
             )
-          : WorkoutFormatters.formatPaceFromSpeedKmh(
-              avgSpeedKmh,
-              useMetric: useMetricUnits,
-            );
-      primaryPaceSpeedValue = formattedPace;
-      primaryPaceSpeedUnit = '';
+          : '--';
+      primaryPaceSpeedUnit = null;
     }
 
-    // Fourth Tile: Steps (for Run/Walk) or Cadence/Speed max
+    // Calories: honest gross estimate label and availability gating.
+    final bool caloriesUnavailable = isCoverageMalformed ||
+        calories < 0 ||
+        (coverage != null &&
+            (coverage!.metricAvailability.calories ==
+                    MetricAvailabilityStatus.unavailable ||
+                coverage!.metricAvailability.calories ==
+                    MetricAvailabilityStatus.notApplicable));
+    final caloriesValue = caloriesUnavailable ? '--' : '$calories';
+    final caloriesUnit = caloriesUnavailable ? null : 'kcal';
+    final caloriesSubtitle = AppTranslations.get(
+      'est_calories_gross',
+      currentLang,
+    );
+
+    // Fourth Tile: Steps + standardized Cadence (Run/Walk) or measured Max Speed (Cycling)
     final String fourthLabel;
     final String fourthValue;
-    final String fourthUnit;
+    final String? fourthUnit;
     final BladeIconName fourthIcon;
     final String? fourthSubtitle;
 
     if (_isCycling) {
-      fourthLabel = currentLang == AppLanguage.vi ? 'Vận tốc tối đa' : 'Max speed';
-      final maxSpeed = avgSpeedKmh * 1.35; // Estimated max speed
-      final dispMax = useMetricUnits ? maxSpeed : maxSpeed * 0.621371;
-      fourthValue = dispMax.toStringAsFixed(1);
-      fourthUnit = useMetricUnits ? 'km/h' : 'mph';
+      fourthLabel =
+          currentLang == AppLanguage.vi ? 'Vận tốc tối đa' : 'Max speed';
       fourthIcon = BladeIconName.pulse;
-      fourthSubtitle = currentLang == AppLanguage.vi ? 'Ước tính cao điểm' : 'Peak estimate';
+      final hasMeasuredMaxSpeed = !isCoverageMalformed &&
+          coverage?.metricAvailability.maxSpeed !=
+              MetricAvailabilityStatus.unavailable &&
+          coverage?.metricAvailability.maxSpeed !=
+              MetricAvailabilityStatus.notApplicable &&
+          maxSpeedKmh != null &&
+          maxSpeedKmh!.isFinite &&
+          maxSpeedKmh! > 0;
+      if (hasMeasuredMaxSpeed) {
+        final dispMax = useMetricUnits
+            ? maxSpeedKmh!
+            : WorkoutFormatters.kmhToMph(maxSpeedKmh!);
+        fourthValue = dispMax.toStringAsFixed(1);
+        fourthUnit = WorkoutFormatters.speedUnitLabel(
+          useMetric: useMetricUnits,
+        );
+        fourthSubtitle = null;
+      } else {
+        fourthValue = '--';
+        fourthUnit = null;
+        fourthSubtitle = AppTranslations.get(
+          'metric_unavailable',
+          currentLang,
+        );
+      }
     } else {
-      fourthLabel = currentLang == AppLanguage.vi ? 'Tổng số bước' : 'Total steps';
+      fourthLabel =
+          currentLang == AppLanguage.vi ? 'Tổng số bước' : 'Total steps';
       fourthValue = steps > 0 ? '$steps' : '--';
-      fourthUnit = currentLang == AppLanguage.vi ? 'bước' : 'steps';
+      fourthUnit = steps > 0
+          ? (currentLang == AppLanguage.vi ? 'bước' : 'steps')
+          : null;
       fourthIcon = BladeIconName.walk;
-      if (steps > 0 && effectiveMovingSec > 60) {
-        final cadenceSpm = ((steps / effectiveMovingSec) * 60).round();
-        fourthSubtitle = '$cadenceSpm spm ${currentLang == AppLanguage.vi ? 'nhịp bước' : 'cadence'}';
+      final cadenceSpm = WorkoutFormatters.computeAverageCadenceSpm(
+        activityType: activityType,
+        steps: steps,
+        supportedMovingSec: supportedMovingSec,
+        cadenceAvailability: coverage?.metricAvailability.cadence,
+        isCoverageMalformed: isCoverageMalformed,
+      );
+      if (cadenceSpm != null) {
+        fourthSubtitle =
+            '$cadenceSpm spm ${currentLang == AppLanguage.vi ? 'nhịp bước' : 'cadence'}';
+      } else if (steps > 0) {
+        fourthSubtitle =
+            '${currentLang == AppLanguage.vi ? 'Nhịp bước' : 'Cadence'}: --';
       } else {
         fourthSubtitle = null;
       }
@@ -112,11 +260,13 @@ class KineticSummaryTelemetryGrid extends StatelessWidget {
                 // 1. Moving Time
                 cell(
                   _TelemetryCard(
-                    label: currentLang == AppLanguage.vi ? 'Thời gian di chuyển' : 'Moving time',
+                    label: currentLang == AppLanguage.vi
+                        ? 'Thời gian di chuyển'
+                        : 'Moving time',
                     value: movingTimeFormatted,
                     unit: null,
                     icon: BladeIconName.clock,
-                    subtitle: hasPausedTime
+                    subtitle: showElapsedSubtitle
                         ? (currentLang == AppLanguage.vi
                             ? 'Tổng: $totalTimeFormatted'
                             : 'Elapsed: $totalTimeFormatted')
@@ -143,14 +293,16 @@ class KineticSummaryTelemetryGrid extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // 3. Active Calories
+                // 3. Gross Estimated Calories
                 cell(
                   _TelemetryCard(
-                    label: currentLang == AppLanguage.vi ? 'Năng lượng' : 'Energy burn',
-                    value: '$calories',
-                    unit: 'kcal',
+                    label: currentLang == AppLanguage.vi
+                        ? 'Năng lượng'
+                        : 'Energy burn',
+                    value: caloriesValue,
+                    unit: caloriesUnit,
                     icon: BladeIconName.flame,
-                    subtitle: currentLang == AppLanguage.vi ? 'Calo hoạt động' : 'Active burn',
+                    subtitle: caloriesSubtitle,
                   ),
                 ),
                 vDivider(),
@@ -238,7 +390,7 @@ class _TelemetryCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              if (unit != null) ...[
+              if (unit != null && unit!.isNotEmpty) ...[
                 const SizedBox(width: 4),
                 Text(
                   unit!,

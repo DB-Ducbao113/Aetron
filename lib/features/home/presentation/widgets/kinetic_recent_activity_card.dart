@@ -187,28 +187,27 @@ class _RecentWorkoutItem extends ConsumerWidget {
       workout.durationSec,
     );
 
+    final primarySpeedKmh = WorkoutFormatters.computePrimaryAvgSpeedKmh(
+      distanceKm: effectiveDistanceKm,
+      elapsedActiveSec: workout.durationSec,
+    );
+
     final String secondaryValue;
     if (isCycling) {
-      final spd = useMetricUnits
-          ? workout.avgSpeedKmh
-          : workout.avgSpeedKmh * 0.621371;
-      secondaryValue = spd > 0 ? spd.toStringAsFixed(1) : '--';
-    } else if (workout.gpsAnalysis.effectivePaceSecPerKm != null &&
-        workout.gpsAnalysis.effectivePaceSecPerKm! > 0) {
-      final totalSeconds = workout.gpsAnalysis.effectivePaceSecPerKm!.round();
-      final minutes = totalSeconds ~/ 60;
-      final seconds = totalSeconds % 60;
-      secondaryValue = "$minutes'${seconds.toString().padLeft(2, '0')}”";
-    } else if (workout.avgSpeedKmh >= 0.1) {
-      final effectiveSpeed = useMetricUnits
-          ? workout.avgSpeedKmh
-          : workout.avgSpeedKmh * 0.6213711922;
-      final totalSeconds = (3600 / effectiveSpeed).round();
-      final minutes = totalSeconds ~/ 60;
-      final seconds = totalSeconds % 60;
-      secondaryValue = "$minutes'${seconds.toString().padLeft(2, '0')}”";
+      if (primarySpeedKmh != null) {
+        final spd = useMetricUnits
+            ? primarySpeedKmh
+            : WorkoutFormatters.kmhToMph(primarySpeedKmh);
+        secondaryValue = spd.toStringAsFixed(1);
+      } else {
+        secondaryValue = '--';
+      }
     } else {
-      secondaryValue = '--';
+      secondaryValue = WorkoutFormatters.formatPaceFromDistanceAndDuration(
+        distanceKm: effectiveDistanceKm,
+        durationSec: workout.durationSec,
+        useMetric: useMetricUnits,
+      );
     }
 
     final BladeIconName activityBlade = switch (workout.activityType
