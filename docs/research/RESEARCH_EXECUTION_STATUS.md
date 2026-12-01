@@ -281,6 +281,15 @@ Distinguish deterministic engineering correction (unit/validity/order/accounting
 
 Continue citation/application matrix at exact claim, source, code, parameter, benchmark and thesis level. Fix missing bibliography keys and historical wording only when evidence and selected methods support the final thesis. WP-02–13 scoped results are reviewed, but G06/Z3 remains BLOCKED, G07 scientific adoption not approved, G08 unresolved affected runtime contracts and P8 hardware tests open. P5 remains gated until the cross-stream decisions and critical interaction evidence are reviewed. No production algorithm replacement or claim of all WP completion is authorized.
 
+## 5.8 Targeted G04 execution evidence — 2026-12-01
+
+| Scope | Submitted evidence and remaining decision |
+|---|---|
+| WP-09 corrected ShakeUnlock | [580 verified memberships, same-parser rates and unchanged legacy counts](WP09_SHAKE_TARGETED_20261201.md). The approved membership supersedes the earlier exposed selector. Genuine-motion retention for a changed gate remains open. |
+| WP-12 fixed STAGA | [Four frozen causal arms, epoch counts and delay](WP12_STAGA_TARGETED_20261201.md). Historical overlapping summaries reconcile. The exposed sparse mobility dataset cannot establish exercise onset. |
+
+Z3 remains blocked. P5 remains gated.
+
 ## 6. Per-WP review packet (copy for each submission)
 
 ```text
