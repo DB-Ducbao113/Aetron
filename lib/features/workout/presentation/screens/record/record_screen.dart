@@ -612,6 +612,7 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
           distanceMeters: finalState.distanceMeters,
           avgSpeedKmh: finalState.avgSpeedKmh,
           calories: finalState.caloriesBurned,
+          routeMatchMetricsJson: finalState.finalRouteMatchMetricsJson,
           steps: finalState.stepCount,
           gpsAnalysis: finalState.gpsAnalysis,
           routePoints: summaryRoutePoints,

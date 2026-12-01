@@ -110,12 +110,25 @@ class WorkoutFormatters {
   static double? computePrimaryAvgSpeedKmh({
     required double distanceKm,
     required int elapsedActiveSec,
+    int? elapsedActiveMs,
+    MeasurementCoverage? coverage,
+    bool isCoverageMalformed = false,
   }) {
-    if (!distanceKm.isFinite || distanceKm <= 0 || elapsedActiveSec <= 0) {
+    if (isCoverageMalformed ||
+        !isMetricAvailable(coverage?.metricAvailability.avgSpeed)) {
       return null;
     }
-    final speedKmh = distanceKm / (elapsedActiveSec / 3600.0);
-    return speedKmh.isFinite && speedKmh > 0 ? speedKmh : null;
+    final exactMs = coverage?.elapsedActiveMs ?? elapsedActiveMs;
+    final value = exactMs == null
+        ? WorkoutMetricsCalculator.computeAverageSpeedKmh(
+            distanceKm: distanceKm,
+            durationSec: elapsedActiveSec,
+          )
+        : WorkoutMetricsCalculator.computeAverageSpeedKmhFromMilliseconds(
+            distanceKm: distanceKm,
+            durationMs: exactMs,
+          );
+    return value.isFinite && value > 0 ? value : null;
   }
 
   /// Canonical primary average pace (min/km): `(elapsedActiveSec / 60) / distanceKm`.
@@ -125,13 +138,30 @@ class WorkoutFormatters {
   static double? computePrimaryPaceMinPerKm({
     required double distanceKm,
     required int elapsedActiveSec,
+    int? elapsedActiveMs,
+    MeasurementCoverage? coverage,
+    bool isCoverageMalformed = false,
   }) {
-    if (!distanceKm.isFinite || distanceKm <= 0 || elapsedActiveSec <= 0) {
+    if (isCoverageMalformed ||
+        !isMetricAvailable(coverage?.metricAvailability.avgPace)) {
       return null;
     }
-    final paceMinPerKm = (elapsedActiveSec / 60.0) / distanceKm;
-    return paceMinPerKm.isFinite && paceMinPerKm > 0 ? paceMinPerKm : null;
+    final exactMs = coverage?.elapsedActiveMs ?? elapsedActiveMs;
+    final value = exactMs == null
+        ? WorkoutMetricsCalculator.computePaceMinPerKm(
+            distanceKm: distanceKm,
+            durationSec: elapsedActiveSec,
+          )
+        : WorkoutMetricsCalculator.computePaceMinPerKmFromMilliseconds(
+            distanceKm: distanceKm,
+            durationMs: exactMs,
+          );
+    return value.isFinite && value > 0 ? value : null;
   }
+
+  static bool isMetricAvailable(MetricAvailabilityStatus? availability) =>
+      availability != MetricAvailabilityStatus.unavailable &&
+      availability != MetricAvailabilityStatus.notApplicable;
 
   /// Standardized cadence (steps per minute) across Summary and Details.
   ///
@@ -180,11 +210,17 @@ class WorkoutFormatters {
   static String formatPaceFromDistanceAndDuration({
     required double distanceKm,
     required int durationSec,
+    int? elapsedActiveMs,
+    MeasurementCoverage? coverage,
+    bool isCoverageMalformed = false,
     bool useMetric = true,
   }) {
     final paceMinPerKm = computePrimaryPaceMinPerKm(
       distanceKm: distanceKm,
       elapsedActiveSec: durationSec,
+      elapsedActiveMs: elapsedActiveMs,
+      coverage: coverage,
+      isCoverageMalformed: isCoverageMalformed,
     );
     if (paceMinPerKm == null) return '--';
     return formatSplitPace(paceMinPerKm, useMetric: useMetric);

@@ -1,6 +1,7 @@
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/details/workout_details_screen.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/scientific_result_metadata.dart';
 import 'package:fitness_exercise_application/shared/formatters/workout_formatters.dart';
 import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_card.dart';
@@ -67,18 +68,23 @@ class KineticWorkoutHistoryCard extends StatelessWidget {
         ? WorkoutFormatters.formatDurationFromSeconds(workout.durationSec)
         : '0s';
 
+    final measurement = workout.measurementCoverage;
     final primarySpeedKmh = WorkoutFormatters.computePrimaryAvgSpeedKmh(
       distanceKm: distanceKm,
       elapsedActiveSec: workout.durationSec,
+      coverage: measurement.coverage,
+      isCoverageMalformed: measurement.isMalformed,
     );
 
     final paceSpeedStr = isCycling
         ? (primarySpeedKmh != null
-            ? '${(useMetricUnits ? primarySpeedKmh : WorkoutFormatters.kmhToMph(primarySpeedKmh)).toStringAsFixed(1)} ${WorkoutFormatters.speedUnitLabel(useMetric: useMetricUnits)}'
-            : '--')
+              ? '${(useMetricUnits ? primarySpeedKmh : WorkoutFormatters.kmhToMph(primarySpeedKmh)).toStringAsFixed(1)} ${WorkoutFormatters.speedUnitLabel(useMetric: useMetricUnits)}'
+              : '--')
         : WorkoutFormatters.formatPaceFromDistanceAndDuration(
             distanceKm: distanceKm,
             durationSec: workout.durationSec,
+            coverage: measurement.coverage,
+            isCoverageMalformed: measurement.isMalformed,
             useMetric: useMetricUnits,
           );
 
@@ -104,10 +110,7 @@ class KineticWorkoutHistoryCard extends StatelessWidget {
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 4,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   color: colors.primary.withValues(alpha: 0.11),
                   borderRadius: BorderRadius.circular(KineticTokens.radiusPill),

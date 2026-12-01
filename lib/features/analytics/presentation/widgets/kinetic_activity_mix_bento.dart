@@ -1,4 +1,5 @@
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/scientific_result_metadata.dart';
 import 'package:fitness_exercise_application/shared/formatters/workout_formatters.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
 import 'package:flutter/material.dart';
@@ -23,14 +24,14 @@ class KineticActivityMixBento extends StatelessWidget {
     double cyclingKm = 0.0;
     double runningKm = 0.0;
     double walkingKm = 0.0;
-    int totalActiveSeconds = 0;
+    int totalActiveMs = 0;
 
     int cyclingSessions = 0;
     int runningSessions = 0;
     int walkingSessions = 0;
 
     for (final w in workouts) {
-      totalActiveSeconds += w.durationSec;
+      totalActiveMs += w.elapsedActiveMs;
       switch (w.activityType.toLowerCase()) {
         case 'cycling':
           cyclingKm += w.distanceKm;
@@ -52,12 +53,9 @@ class KineticActivityMixBento extends StatelessWidget {
     }
 
     final double totalKm = cyclingKm + runningKm + walkingKm;
-    final double cyclingPct =
-        totalKm > 0 ? (cyclingKm / totalKm) * 100 : 0.0;
-    final double runningPct =
-        totalKm > 0 ? (runningKm / totalKm) * 100 : 0.0;
-    final double walkingPct =
-        totalKm > 0 ? (walkingKm / totalKm) * 100 : 0.0;
+    final double cyclingPct = totalKm > 0 ? (cyclingKm / totalKm) * 100 : 0.0;
+    final double runningPct = totalKm > 0 ? (runningKm / totalKm) * 100 : 0.0;
+    final double walkingPct = totalKm > 0 ? (walkingKm / totalKm) * 100 : 0.0;
 
     final unit = WorkoutFormatters.distanceUnitLabel(useMetric: useMetricUnits);
     final cyclingDist = useMetricUnits
@@ -70,8 +68,11 @@ class KineticActivityMixBento extends StatelessWidget {
         ? walkingKm
         : WorkoutFormatters.kmToMi(walkingKm);
 
-    final durationFormatted = totalActiveSeconds > 0
-        ? WorkoutFormatters.formatDurationFromSeconds(totalActiveSeconds)
+    final durationFormatted =
+        (totalActiveMs ~/ Duration.millisecondsPerSecond) > 0
+        ? WorkoutFormatters.formatDurationFromSeconds(
+            (totalActiveMs ~/ Duration.millisecondsPerSecond),
+          )
         : '00:00';
 
     return KineticCard(
@@ -111,8 +112,10 @@ class KineticActivityMixBento extends StatelessWidget {
               ),
               const SizedBox(width: KineticTokens.spaceXS),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: colors.surface2,
                   borderRadius: BorderRadius.circular(KineticTokens.radiusMD),
@@ -143,28 +146,20 @@ class KineticActivityMixBento extends StatelessWidget {
                   if (cyclingPct > 0)
                     Expanded(
                       flex: cyclingPct.round().clamp(1, 100),
-                      child: Container(
-                        color: colors.primary,
-                      ),
+                      child: Container(color: colors.primary),
                     ),
                   if (runningPct > 0)
                     Expanded(
                       flex: runningPct.round().clamp(1, 100),
-                      child: Container(
-                        color: colors.secondary,
-                      ),
+                      child: Container(color: colors.secondary),
                     ),
                   if (walkingPct > 0)
                     Expanded(
                       flex: walkingPct.round().clamp(1, 100),
-                      child: Container(
-                        color: colors.tertiary,
-                      ),
+                      child: Container(color: colors.tertiary),
                     ),
                   if (totalKm <= 0)
-                    Expanded(
-                      child: Container(color: colors.surface3),
-                    ),
+                    Expanded(child: Container(color: colors.surface3)),
                 ],
               ),
             ),
@@ -250,9 +245,7 @@ class _SportTile extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.surface2,
         borderRadius: BorderRadius.circular(KineticTokens.radiusLG),
-        border: Border.all(
-          color: colors.borderSubtle,
-        ),
+        border: Border.all(color: colors.borderSubtle),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

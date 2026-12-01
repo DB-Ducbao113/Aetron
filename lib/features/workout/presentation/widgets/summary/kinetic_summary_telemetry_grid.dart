@@ -108,6 +108,7 @@ class KineticSummaryTelemetryGrid extends StatelessWidget {
       primarySpeedKmh = WorkoutFormatters.computePrimaryAvgSpeedKmh(
         distanceKm: distanceKm!,
         elapsedActiveSec: durationSeconds,
+        coverage: coverage,
       );
     } else if (avgSpeedKmh.isFinite && avgSpeedKmh > 0 && durationSeconds > 0) {
       primarySpeedKmh = avgSpeedKmh;
@@ -120,7 +121,9 @@ class KineticSummaryTelemetryGrid extends StatelessWidget {
     final String paceSpeedLabel;
 
     if (_isCycling) {
-      paceSpeedLabel = currentLang == AppLanguage.vi ? 'Tốc độ TB' : 'Avg speed';
+      paceSpeedLabel = currentLang == AppLanguage.vi
+          ? 'Tốc độ TB'
+          : 'Avg speed';
       if (primarySpeedKmh != null) {
         final speedVal = useMetricUnits
             ? primarySpeedKmh
@@ -134,8 +137,9 @@ class KineticSummaryTelemetryGrid extends StatelessWidget {
         primaryPaceSpeedUnit = null;
       }
     } else {
-      paceSpeedLabel =
-          currentLang == AppLanguage.vi ? 'Nhịp độ trung bình' : 'Avg pace';
+      paceSpeedLabel = currentLang == AppLanguage.vi
+          ? 'Nhịp độ trung bình'
+          : 'Avg pace';
       final double? primaryPaceMinPerKm;
       if (isCoverageMalformed ||
           coverage?.metricAvailability.avgPace ==
@@ -147,6 +151,7 @@ class KineticSummaryTelemetryGrid extends StatelessWidget {
         primaryPaceMinPerKm = WorkoutFormatters.computePrimaryPaceMinPerKm(
           distanceKm: distanceKm!,
           elapsedActiveSec: durationSeconds,
+          coverage: coverage,
         );
       } else if (primarySpeedKmh != null) {
         primaryPaceMinPerKm = 60.0 / primarySpeedKmh;
@@ -163,7 +168,8 @@ class KineticSummaryTelemetryGrid extends StatelessWidget {
     }
 
     // Calories: honest gross estimate label and availability gating.
-    final bool caloriesUnavailable = isCoverageMalformed ||
+    final bool caloriesUnavailable =
+        isCoverageMalformed ||
         calories < 0 ||
         (coverage != null &&
             (coverage!.metricAvailability.calories ==
@@ -185,10 +191,12 @@ class KineticSummaryTelemetryGrid extends StatelessWidget {
     final String? fourthSubtitle;
 
     if (_isCycling) {
-      fourthLabel =
-          currentLang == AppLanguage.vi ? 'Vận tốc tối đa' : 'Max speed';
+      fourthLabel = currentLang == AppLanguage.vi
+          ? 'Vận tốc tối đa'
+          : 'Max speed';
       fourthIcon = BladeIconName.pulse;
-      final hasMeasuredMaxSpeed = !isCoverageMalformed &&
+      final hasMeasuredMaxSpeed =
+          !isCoverageMalformed &&
           coverage?.metricAvailability.maxSpeed !=
               MetricAvailabilityStatus.unavailable &&
           coverage?.metricAvailability.maxSpeed !=
@@ -208,14 +216,12 @@ class KineticSummaryTelemetryGrid extends StatelessWidget {
       } else {
         fourthValue = '--';
         fourthUnit = null;
-        fourthSubtitle = AppTranslations.get(
-          'metric_unavailable',
-          currentLang,
-        );
+        fourthSubtitle = AppTranslations.get('metric_unavailable', currentLang);
       }
     } else {
-      fourthLabel =
-          currentLang == AppLanguage.vi ? 'Tổng số bước' : 'Total steps';
+      fourthLabel = currentLang == AppLanguage.vi
+          ? 'Tổng số bước'
+          : 'Total steps';
       fourthValue = steps > 0 ? '$steps' : '--';
       fourthUnit = steps > 0
           ? (currentLang == AppLanguage.vi ? 'bước' : 'steps')
@@ -268,8 +274,8 @@ class KineticSummaryTelemetryGrid extends StatelessWidget {
                     icon: BladeIconName.clock,
                     subtitle: showElapsedSubtitle
                         ? (currentLang == AppLanguage.vi
-                            ? 'Tổng: $totalTimeFormatted'
-                            : 'Elapsed: $totalTimeFormatted')
+                              ? 'Tổng: $totalTimeFormatted'
+                              : 'Elapsed: $totalTimeFormatted')
                         : null,
                   ),
                 ),

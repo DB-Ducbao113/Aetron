@@ -149,6 +149,31 @@ class ScientificResultMetadata {
 }
 
 extension WorkoutDistanceDisplay on WorkoutSession {
+  MeasurementCoverageResolution get measurementCoverage =>
+      ScientificResultMetadata.resolveCoverage(
+        routeMatchMetricsJson,
+        storedDurationSec: durationSec,
+        storedMovingTimeSec: movingTimeSec,
+        activityType: activityType,
+      );
+
+  int get elapsedActiveMs =>
+      measurementCoverage.coverage?.elapsedActiveMs ??
+      durationSec * Duration.millisecondsPerSecond;
+
+  double? get displayCaloriesKcal {
+    final result = measurementCoverage;
+    final availability = result.coverage?.metricAvailability.calories;
+    if (result.isMalformed ||
+        availability == MetricAvailabilityStatus.unavailable ||
+        availability == MetricAvailabilityStatus.notApplicable ||
+        !caloriesKcal.isFinite ||
+        caloriesKcal < 0) {
+      return null;
+    }
+    return caloriesKcal;
+  }
+
   /// Canonical official workout distance displayed consistently across all screens.
   ///
   /// Raw audit [WorkoutGpsAnalysis.validDistanceKm] must never silently override

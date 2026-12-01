@@ -1,5 +1,6 @@
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/scientific_result_metadata.dart';
 import 'package:fitness_exercise_application/shared/formatters/workout_formatters.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
 import 'package:flutter/material.dart';
@@ -22,24 +23,30 @@ class KineticKeyTelemetryBento extends StatelessWidget {
 
     // Aggregate statistics
     double totalDistKm = 0.0;
-    int totalDurationSec = 0;
-    int totalCalories = 0;
+    int totalDurationMs = 0;
+    int? totalCalories = 0;
 
     for (final w in workouts) {
       totalDistKm += w.distanceKm;
-      totalDurationSec += w.durationSec;
-      totalCalories += w.caloriesKcal.round();
+      totalDurationMs += w.elapsedActiveMs;
+      final calories = w.displayCaloriesKcal;
+      totalCalories = calories != null && totalCalories != null
+          ? totalCalories + calories.round()
+          : null;
     }
 
-    final displayDistance =
-        useMetricUnits ? totalDistKm : WorkoutFormatters.kmToMi(totalDistKm);
-    final distanceUnit =
-        WorkoutFormatters.distanceUnitLabel(useMetric: useMetricUnits);
+    final displayDistance = useMetricUnits
+        ? totalDistKm
+        : WorkoutFormatters.kmToMi(totalDistKm);
+    final distanceUnit = WorkoutFormatters.distanceUnitLabel(
+      useMetric: useMetricUnits,
+    );
+    final totalDurationSec = totalDurationMs ~/ Duration.millisecondsPerSecond;
     final durationStr = totalDurationSec > 0
         ? WorkoutFormatters.formatDurationFromSeconds(totalDurationSec)
         : '00:00';
 
-    final caloriesStr = totalCalories > 0
+    final caloriesStr = totalCalories != null && totalCalories > 0
         ? totalCalories.toString().replaceAllMapped(
             RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
             (m) => '${m[1]},',
@@ -91,9 +98,11 @@ class KineticKeyTelemetryBento extends StatelessWidget {
               child: _TelemetryCard(
                 label: isVi ? 'Năng lượng' : 'Calories',
                 value: caloriesStr,
-                numericValue: totalCalories > 0 ? totalCalories : null,
+                numericValue: totalCalories != null && totalCalories > 0
+                    ? totalCalories
+                    : null,
                 decimalPlaces: 0,
-                unit: totalCalories > 0 ? 'kcal' : '',
+                unit: totalCalories != null && totalCalories > 0 ? 'kcal' : '',
                 icon: Icons.local_fire_department_rounded,
                 accentColor: colors.tertiary,
               ),

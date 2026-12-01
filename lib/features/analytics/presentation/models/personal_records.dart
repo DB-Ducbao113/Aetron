@@ -1,3 +1,4 @@
+import 'package:fitness_exercise_application/shared/formatters/workout_formatters.dart';
 import 'dart:math' as math;
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/scientific_result_metadata.dart';
@@ -174,7 +175,15 @@ class DetailedPersonalRecords {
       final isRun =
           w.activityType.toLowerCase() == 'running' ||
           w.activityType.toLowerCase() == 'run';
-      final hasTimedDistance = isRun && dist.isFinite && w.durationSec > 0;
+      final measurement = w.measurementCoverage;
+      final elapsedSec = w.elapsedActiveMs / Duration.millisecondsPerSecond;
+      final pace = WorkoutFormatters.computePrimaryPaceMinPerKm(
+        distanceKm: dist,
+        elapsedActiveSec: w.durationSec,
+        coverage: measurement.coverage,
+        isCoverageMalformed: measurement.isMalformed,
+      );
+      final hasTimedDistance = isRun && pace != null;
 
       // Ignore partial closing laps; they are not one-kilometre records.
       if (hasTimedDistance && dist >= 1.0) {
@@ -183,7 +192,7 @@ class DetailedPersonalRecords {
         );
         final estimated = fullLaps.isEmpty && (dist - 1.0).abs() > .001;
         final time1k = fullLaps.isEmpty
-            ? (w.durationSec / dist).round()
+            ? (elapsedSec / dist).round()
             : fullLaps.map((s) => s.durationSeconds).reduce(math.min);
         if (time1k > 0 && (min1kSec == null || time1k < min1kSec)) {
           min1kSec = time1k;
@@ -205,7 +214,7 @@ class DetailedPersonalRecords {
 
       // Check 5K
       if (hasTimedDistance && dist >= 5.0) {
-        final time5k = (w.durationSec * (5.0 / dist)).round();
+        final time5k = (elapsedSec * (5.0 / dist)).round();
         if (time5k > 0 && (min5kSec == null || time5k < min5kSec)) {
           min5kSec = time5k;
           best5k = SingleRecordItem(
@@ -226,7 +235,7 @@ class DetailedPersonalRecords {
 
       // Check 10K
       if (hasTimedDistance && dist >= 10.0) {
-        final time10k = (w.durationSec * (10.0 / dist)).round();
+        final time10k = (elapsedSec * (10.0 / dist)).round();
         if (time10k > 0 && (min10kSec == null || time10k < min10kSec)) {
           min10kSec = time10k;
           best10k = SingleRecordItem(
@@ -247,7 +256,7 @@ class DetailedPersonalRecords {
 
       // Check 21.1K
       if (hasTimedDistance && dist >= 21.0975) {
-        final time21k = (w.durationSec * (21.0975 / dist)).round();
+        final time21k = (elapsedSec * (21.0975 / dist)).round();
         if (time21k > 0 && (min21kSec == null || time21k < min21kSec)) {
           min21kSec = time21k;
           best21k = SingleRecordItem(
@@ -284,14 +293,22 @@ class DetailedPersonalRecords {
       }
 
       // Fastest Pace (Speed > 0)
-      if (w.avgSpeedKmh > maxSpeedKmh) {
-        maxSpeedKmh = w.avgSpeedKmh;
+      final speed = measurement.coverage == null && !measurement.isMalformed
+          ? w.avgSpeedKmh
+          : WorkoutFormatters.computePrimaryAvgSpeedKmh(
+              distanceKm: dist,
+              elapsedActiveSec: w.durationSec,
+              coverage: measurement.coverage,
+              isCoverageMalformed: measurement.isMalformed,
+            );
+      if (speed != null && speed > maxSpeedKmh) {
+        maxSpeedKmh = speed;
         fastestPace = SingleRecordItem(
           id: 'pr_fastest_pace',
           titleVi: 'Nhịp Độ Nhanh Nhất',
           titleEn: 'Top Pace',
           category: 'speed',
-          numericValue: w.avgSpeedKmh,
+          numericValue: speed,
           achievedAt: w.startedAt,
           workoutId: w.id,
           isUnlocked: true,
@@ -301,14 +318,15 @@ class DetailedPersonalRecords {
       }
 
       // Max Calories
-      if (w.caloriesKcal > maxCal) {
-        maxCal = w.caloriesKcal;
+      final calories = w.displayCaloriesKcal;
+      if (calories != null && calories > maxCal) {
+        maxCal = calories;
         maxCalories = SingleRecordItem(
           id: 'pr_max_cal',
           titleVi: 'Calo Đốt Kỷ Lục',
           titleEn: 'Max Calorie Burn',
           category: 'energy',
-          numericValue: w.caloriesKcal,
+          numericValue: calories,
           achievedAt: w.startedAt,
           workoutId: w.id,
           isUnlocked: true,

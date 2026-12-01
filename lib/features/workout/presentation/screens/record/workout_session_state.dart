@@ -36,6 +36,7 @@ class WorkoutSessionState {
   final bool modeDecisionLocked;
 
   final int durationSeconds;
+  final int? elapsedActiveMs;
   final int movingTimeSeconds;
   final double distanceMeters;
   final double speedKmh;
@@ -51,6 +52,7 @@ class WorkoutSessionState {
   final int forestOakDetectedSteps;
   final int xuDetectedSteps;
   final int caloriesBurned;
+  final String? finalRouteMatchMetricsJson;
   final List<LatLng> filteredRoutePoints;
   final List<LatLng> smoothedRoutePoints;
   final List<LatLng> routePoints;
@@ -93,6 +95,7 @@ class WorkoutSessionState {
     this.gpsFallbackActive = false,
     this.modeDecisionLocked = false,
     this.durationSeconds = 0,
+    this.elapsedActiveMs,
     this.movingTimeSeconds = 0,
     this.distanceMeters = 0,
     this.speedKmh = 0,
@@ -108,6 +111,7 @@ class WorkoutSessionState {
     this.forestOakDetectedSteps = 0,
     this.xuDetectedSteps = 0,
     this.caloriesBurned = 0,
+    this.finalRouteMatchMetricsJson,
     this.filteredRoutePoints = const [],
     this.smoothedRoutePoints = const [],
     this.routePoints = const [],
@@ -145,6 +149,7 @@ class WorkoutSessionState {
     bool? gpsFallbackActive,
     bool? modeDecisionLocked,
     int? durationSeconds,
+    int? elapsedActiveMs,
     int? movingTimeSeconds,
     double? distanceMeters,
     double? speedKmh,
@@ -160,6 +165,7 @@ class WorkoutSessionState {
     int? forestOakDetectedSteps,
     int? xuDetectedSteps,
     int? caloriesBurned,
+    String? finalRouteMatchMetricsJson,
     List<LatLng>? filteredRoutePoints,
     List<LatLng>? smoothedRoutePoints,
     List<LatLng>? routePoints,
@@ -196,6 +202,7 @@ class WorkoutSessionState {
       gpsFallbackActive: gpsFallbackActive ?? this.gpsFallbackActive,
       modeDecisionLocked: modeDecisionLocked ?? this.modeDecisionLocked,
       durationSeconds: durationSeconds ?? this.durationSeconds,
+      elapsedActiveMs: elapsedActiveMs ?? this.elapsedActiveMs,
       movingTimeSeconds: movingTimeSeconds ?? this.movingTimeSeconds,
       distanceMeters: distanceMeters ?? this.distanceMeters,
       speedKmh: speedKmh ?? this.speedKmh,
@@ -213,6 +220,8 @@ class WorkoutSessionState {
           forestOakDetectedSteps ?? this.forestOakDetectedSteps,
       xuDetectedSteps: xuDetectedSteps ?? this.xuDetectedSteps,
       caloriesBurned: caloriesBurned ?? this.caloriesBurned,
+      finalRouteMatchMetricsJson:
+          finalRouteMatchMetricsJson ?? this.finalRouteMatchMetricsJson,
       filteredRoutePoints: filteredRoutePoints ?? this.filteredRoutePoints,
       smoothedRoutePoints: smoothedRoutePoints ?? this.smoothedRoutePoints,
       routePoints: routePoints ?? this.routePoints,

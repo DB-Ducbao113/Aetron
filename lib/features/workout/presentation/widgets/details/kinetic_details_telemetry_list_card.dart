@@ -43,22 +43,18 @@ class KineticDetailsTelemetryListCard extends StatelessWidget {
     final distanceUnit = WorkoutFormatters.distanceUnitLabel(
       useMetric: useMetricUnits,
     );
-    final formattedDistance = (useMetricUnits
-            ? displayDistanceKm
-            : WorkoutFormatters.kmToMi(displayDistanceKm))
-        .toStringAsFixed(2);
+    final formattedDistance =
+        (useMetricUnits
+                ? displayDistanceKm
+                : WorkoutFormatters.kmToMi(displayDistanceKm))
+            .toStringAsFixed(2);
 
     final totalDurationSec = workout.durationSec;
     final durationFormatted = WorkoutFormatters.formatDurationFromSeconds(
       totalDurationSec,
     );
 
-    final coverageResolution = ScientificResultMetadata.resolveCoverage(
-      workout.routeMatchMetricsJson,
-      storedDurationSec: workout.durationSec,
-      storedMovingTimeSec: workout.movingTimeSec,
-      activityType: workout.activityType,
-    );
+    final coverageResolution = workout.measurementCoverage;
     final coverage = coverageResolution.coverage;
     final isMalformed = coverageResolution.isMalformed;
 
@@ -125,7 +121,8 @@ class KineticDetailsTelemetryListCard extends StatelessWidget {
 
     // Primary Avg Speed & Avg Pace: canonical official distanceKm / elapsedActiveSec.
     // Never silently overridden by raw audit effectivePaceSecPerKm.
-    final double? primarySpeedKmh = (isMalformed ||
+    final double? primarySpeedKmh =
+        (isMalformed ||
             coverage?.metricAvailability.avgSpeed ==
                 MetricAvailabilityStatus.unavailable ||
             coverage?.metricAvailability.avgSpeed ==
@@ -134,8 +131,10 @@ class KineticDetailsTelemetryListCard extends StatelessWidget {
         : WorkoutFormatters.computePrimaryAvgSpeedKmh(
             distanceKm: displayDistanceKm,
             elapsedActiveSec: totalDurationSec,
+            coverage: coverage,
           );
-    final double? primaryPaceMinPerKm = (isMalformed ||
+    final double? primaryPaceMinPerKm =
+        (isMalformed ||
             coverage?.metricAvailability.avgPace ==
                 MetricAvailabilityStatus.unavailable ||
             coverage?.metricAvailability.avgPace ==
@@ -144,6 +143,7 @@ class KineticDetailsTelemetryListCard extends StatelessWidget {
         : WorkoutFormatters.computePrimaryPaceMinPerKm(
             distanceKm: displayDistanceKm,
             elapsedActiveSec: totalDurationSec,
+            coverage: coverage,
           );
 
     final avgPace = primaryPaceMinPerKm != null
@@ -161,7 +161,8 @@ class KineticDetailsTelemetryListCard extends StatelessWidget {
         : '--';
 
     // Moving Pace: ONLY when explicitly supported by aligned moving coverage.
-    final bool hasSupportedMovingPace = !isMalformed &&
+    final bool hasSupportedMovingPace =
+        !isMalformed &&
         coverage != null &&
         (coverage.metricAvailability.movingPace ==
                 MetricAvailabilityStatus.available ||
@@ -175,16 +176,24 @@ class KineticDetailsTelemetryListCard extends StatelessWidget {
         displayDistanceKm > 0;
     final movingPace = hasSupportedMovingPace
         ? WorkoutFormatters.formatSplitPace(
-            (supportedMovingSec / 60.0) / displayDistanceKm,
+            WorkoutFormatters.computePrimaryPaceMinPerKm(
+              distanceKm: displayDistanceKm,
+              elapsedActiveSec: 0,
+              elapsedActiveMs: coverage.supportedMovingMs,
+            )!,
             useMetric: useMetricUnits,
           )
         : '--';
 
     // Honest Calories: NEVER fabricate (displayDistanceKm * 62).round().
-    final usesRecordedGpsDistance = ScientificResultMetadata
-        .usesRecordedGpsDistance(workout.routeMatchMetricsJson);
+    final usesRecordedGpsDistance =
+        ScientificResultMetadata.usesRecordedGpsDistance(
+          workout.routeMatchMetricsJson,
+        );
     final String caloriesFormatted;
-    if (isMalformed || !workout.caloriesKcal.isFinite || workout.caloriesKcal < 0) {
+    if (isMalformed ||
+        !workout.caloriesKcal.isFinite ||
+        workout.caloriesKcal < 0) {
       caloriesFormatted = '--';
     } else if (coverage != null) {
       final calAvail = coverage.metricAvailability.calories;
@@ -285,7 +294,8 @@ class KineticDetailsTelemetryListCard extends StatelessWidget {
             _TelemetryRow(
               icon: Icons.directions_walk_rounded,
               label: isVi ? 'Số bước' : 'Steps',
-              value: '${_formatSteps(workout.steps)} ${isVi ? "bước" : "steps"}',
+              value:
+                  '${_formatSteps(workout.steps)} ${isVi ? "bước" : "steps"}',
               colors: colors,
               isHighlighted: true,
             ),
@@ -352,7 +362,9 @@ class KineticDetailsTelemetryListCard extends StatelessWidget {
           _TelemetryRow(
             icon: Icons.save_outlined,
             label: isVi ? 'Đã lưu' : 'Saved',
-            value: DateFormat('dd/MM/yyyy HH:mm').format(workout.createdAt.toLocal()),
+            value: DateFormat(
+              'dd/MM/yyyy HH:mm',
+            ).format(workout.createdAt.toLocal()),
             colors: colors,
           ),
         ],
@@ -361,10 +373,10 @@ class KineticDetailsTelemetryListCard extends StatelessWidget {
   }
 
   Widget _divider(KineticColors colors) => Divider(
-        height: 18,
-        thickness: 0.8,
-        color: colors.borderSubtle.withValues(alpha: 0.6),
-      );
+    height: 18,
+    thickness: 0.8,
+    color: colors.borderSubtle.withValues(alpha: 0.6),
+  );
 }
 
 class _TelemetryRow extends StatelessWidget {

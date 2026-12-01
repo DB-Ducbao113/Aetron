@@ -3,6 +3,7 @@ import 'package:fitness_exercise_application/features/workout/domain/entities/wo
 import 'package:fitness_exercise_application/features/workout/presentation/providers/workout_providers.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/tracking_map_widget.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/workout_route_recap_components.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/scientific_result_metadata.dart';
 import 'package:fitness_exercise_application/shared/formatters/workout_formatters.dart';
 import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
@@ -187,9 +188,12 @@ class _RecentWorkoutItem extends ConsumerWidget {
       workout.durationSec,
     );
 
+    final measurement = workout.measurementCoverage;
     final primarySpeedKmh = WorkoutFormatters.computePrimaryAvgSpeedKmh(
       distanceKm: effectiveDistanceKm,
       elapsedActiveSec: workout.durationSec,
+      coverage: measurement.coverage,
+      isCoverageMalformed: measurement.isMalformed,
     );
 
     final String secondaryValue;
@@ -206,6 +210,8 @@ class _RecentWorkoutItem extends ConsumerWidget {
       secondaryValue = WorkoutFormatters.formatPaceFromDistanceAndDuration(
         distanceKm: effectiveDistanceKm,
         durationSec: workout.durationSec,
+        coverage: measurement.coverage,
+        isCoverageMalformed: measurement.isMalformed,
         useMetric: useMetricUnits,
       );
     }
@@ -466,10 +472,7 @@ class _RecentMetricCell extends StatelessWidget {
   final String value;
   final String label;
 
-  const _RecentMetricCell({
-    required this.value,
-    required this.label,
-  });
+  const _RecentMetricCell({required this.value, required this.label});
 
   @override
   Widget build(BuildContext context) {
@@ -498,9 +501,7 @@ class _RecentMetricCell extends StatelessWidget {
         Text(
           label,
           style: KineticTypography.caption.copyWith(
-            color: colors.isDark
-                ? const Color(0xFF94AAC2)
-                : colors.textMuted,
+            color: colors.isDark ? const Color(0xFF94AAC2) : colors.textMuted,
             fontSize: 10,
             fontWeight: FontWeight.w600,
             letterSpacing: 0.4,
