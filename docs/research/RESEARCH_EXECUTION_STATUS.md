@@ -8,9 +8,9 @@
 
 **Last updated:** 2026-12-01
 
-**Active phase:** P1 — Sensor Input Standardization (WP-01 submitted for scientific review)
+**Active phase:** P2 / P3 / P4 — research authorized, not started
 
-**Overall status:** P0 ACCEPTED for audit and protocol closure. WP-01 review package submitted. G04 approval and physical iPhone observations are pending. Protected empirical evaluation remains BLOCKED. P2–P4 await supervisor disposition.
+**Overall status:** P0 ACCEPTED; P1 / WP-01 ACCEPTED WITH RESTRICTIONS for acquisition audit and host verification. G04 scoped contract protocol approved; global G08 and device restrictions persist. P2–P4 research authorized. Protected empirical evaluation remains BLOCKED. See §5.3.
 **P0 tested checkout:** `149dfb8c34e1a288cbb020846d408cd783fefe0b` (clean at start, runtime identical to the research baseline).
 **Review packet:** [Audit and gaps](P0_CORE_ENGINE_SCIENTIFIC_AUDIT_20261130.md) · [Registry](P0_RESEARCH_REGISTRY_20261130.md) · [Replay record](P0_BASELINE_REPLAY_20261130.md) · [Machine-readable evidence](p0_evidence_20261130.json)
 
@@ -31,10 +31,10 @@
 | Phase | Work | Dependency | Status | Evidence / next action |
 |---|---|---|---|---|
 | P0 | Baseline, audit, registries and protocol | None | ACCEPTED | Reviewed 27eedcd; C01–C03 closed as protocol/evidence submissions, not algorithm validation. See §5.2. |
-| P1 | Sensor input contract | P0 accepted | SUBMITTED FOR REVIEW | WP-01. Scoped host evidence complete. G04 approval, strict ordering gaps and device checks remain open. |
-| P2 | GNSS | P1 | NOT STARTED | WP-02–06 |
-| P3 | Step and motion | P1 | NOT STARTED | WP-07–12; coordinate stop/move with P2 |
-| P4 | iOS IOD | P1 | NOT STARTED | WP-13 |
+| P1 | Sensor input contract | P0 accepted | ACCEPTED WITH RESTRICTIONS | Scoped contract and host evidence reviewed at 0157115. Global G08 FAIL and device checks remain open; see §5.3. |
+| P2 | GNSS | P1 | NOT STARTED — RESEARCH AUTHORIZED | WP-02–06; per-WP G04, affected input gates and citation traceability |
+| P3 | Step and motion | P1 | NOT STARTED — RESEARCH AUTHORIZED | WP-07–12; coordinate stop/move with P2; per-WP G04 and input gates |
+| P4 | iOS IOD | P1 | NOT STARTED — RESEARCH AUTHORIZED | WP-13; channel validity, timing, proxy restrictions and G04 |
 | P5 | Fusion/orchestration | P2–P4 | NOT STARTED | WP-14 |
 | P6 | Metrics/persistence | P5 | NOT STARTED | WP-15–16 |
 | P7 | Final scientific regression | P6 | NOT STARTED | Freeze config; final held-out replay |
@@ -47,7 +47,7 @@ P0 audited the baseline of every WP. WP execution under the new gates begins aft
 
 | WP | Topic | P0 evidence and first action | Priority | New status |
 |---|---|---|---|---|
-| 01 | Sensor contract | Actual iOS acquisition/data-flow trace, three-mode matrix, seven new Dart and two Python contracts. Full Flutter 858 pass / 21 skip / 3 known failures. G04 and device evidence remain open. | High and prerequisite | SUBMITTED FOR REVIEW |
+| 01 | Sensor contract | Actual iOS acquisition/data-flow trace, three-mode matrix, seven new Dart and two Python contracts. Full Flutter 858 pass / 21 skip / 3 known failures. G04 approved for contract fixtures; G08 global FAIL and device checks pending. | High and prerequisite | ACCEPTED WITH RESTRICTIONS |
 | 02 | GPS preprocessing | P01 changes zero accepted fixes in the matched TU Wien ablation. Justify thresholds and replay streaming/batch separately. | High | NOT STARTED |
 | 03 | GNSS correction | Reuse NIS numerical parity on 20k vectors. Full Piché reproduction remains unresolved. Resolve simulation discrepancies and ablate Q/R, course, gating and re-anchor. | High | NOT STARTED |
 | 04 | State estimation | Raw gives lower position RMSE on all three current cohorts. Compare matched complete-input estimators for H1 and report coverage. | High | NOT STARTED |
@@ -118,6 +118,31 @@ Reviewed immutable submission [27eedcd](https://github.com/DB-Ducbao113/Aetron/c
 
 This verdict approves phase entry only; it is not independent algorithm adoption, a release approval, or an approval of the final protected benchmark.
 
+## 5.3 Scientific supervisor verdict — P1 / WP-01, 2026-12-01
+
+**ACCEPTED WITH RESTRICTIONS — sensor input contract audit and scoped host verification. P2, P3, P4 research entry authorized; no production default change or algorithm adoption authorized.**
+
+Reviewed [0157115](https://github.com/DB-Ducbao113/Aetron/commit/01571156f5f887cfe0e9016d8679e1180418166a), the [WP-01 packet](WP01_SENSOR_INPUT_CONTRACT_20261201.md), [evidence manifest](wp01_sensor_evidence_20261201.json), tests, citation matrix CT-WP01-002–032, and sampled production paths (Record GPS fan-out, native step Swift/Dart bridge, IOD pressure acquisition). Seven changed files are documentation/tests only. The reviewer spot-checked Apple CMLogItem timestamp, CMPedometerData cadence, CLLocation speed/course accuracy and the Forest Oak preprocessing source; the full source corpus, third-party native dependencies, local data hashes and execution results were not independently reverified or rerun.
+
+- G01–G03 PASS within the documented acquisition/input-mapping scope. G09 PASS for packet assembly and citation traceability. All later WPs must expand the citation/application matrix at claim level, checking original sections/equations, exact code locators, version, parameter provenance and thesis citation keys. Missing keys/old thesis descriptions must be reconciled when the corresponding method is selected.
+- G04 APPROVED for the specified deterministic synthetic fixtures and exposed regression protocol, exact field/time/availability and grid expectations, and fixture-specific absolute numerical tolerances (1e-12 where specified). Tests already performed are retrospective contract evidence, not prospectively preregistered evaluations. No empirical candidate scoring or independent adoption is authorized by this approval. Each future WP must submit its own G04 before candidate evaluation. Device latency budgets remain PROVISIONAL.
+- G05 N/A for acquisition itself; prior method reproduction gaps remain open. G06 BLOCKED for protected independent empirical evaluation (zero eligible members); G07 NOT RUN. No new population-level or device accuracy claims.
+- G08 PASS only for reported host boundaries and scoped integration. FAIL for global ordering/validity; hardware permission, timing, background, final deliveries and fixture-dependent checks remain PENDING/BLOCKED. Reported scoped Flutter 122 pass/1 skip; full 858 pass/21 skip/3 known failures; Python 2 pass. Xu stationary defect and unavailable device DB fixtures retain their original dispositions.
+
+### Mandatory downstream entry conditions
+
+| Issue | Owner / condition before affected scientific decision |
+|---|---|
+| GPS duplicate/reversed fixes reach raw capture, IOD and legacy environment before route admission; paused marker also follows a separate path | WP-02/05/13/14/16: establish per-consumer event-time/receipt-time and admission contracts. Preserve raw observations for audit, including rejection reason; do not equate raw logging with accepted measurement. Test duplicate/reversed/invalid fix behavior at actual metric, classifier and worker consumers before declaring those paths valid. No blanket dedup that destroys evidence. |
+| Invalid or absent speed/course/altitude metadata may become zero; platform accuracy is an estimate | WP-02–05: preserve validity semantics and test missing versus genuine zero, stale age and heading/uncertainty handling before scoring affected methods. |
+| Native Dart requestPermission has no matching Swift method; absent rawSteps/time default to zero/receipt | WP-07–12/14: verify fallback/permission error path, missing/invalid packets and source baselines; distinguish confirmed source mismatch from device-observed behavior. Resolve affected measurement paths or restrict them before adoption. Native integer-to-Double historical query compatibility needs verification, not assumed failure. |
+| Oak 10 s batch versus 3 s Auto-Pause and 8 s indoor watchdog; Xu/no final drain, native batching | WP-07–12/14: causal replay with actual delivery timing, separate heartbeat from movement/step event, test reset/handoff/flush and no duplicate/lost accounting; no arbitrary timeout fix. |
+| IOD arrival-time buckets, unordered/invalid IMU and stale pressure; unsupported iOS channels and proxy fields in CIOD/Mimir | WP-13/14: per-channel validity, age and availability; distinguish arrival from capture time, exclude or explicitly evaluate proxies and missing channels. Do not claim full-input reproduction or activate unsupported routing. |
+| GNSS replay curation uses truth-valid spans, snapping and datum/time assumptions | WP-02–06: preserve raw/unfiltered input vs reference role, characterize selection/coverage, timestamp quantization, time zone and reference frame assumptions. No inference-time use of reference labels. Do not present retrospective curated replay as field-rate performance. |
+| Device clocks, requested vs delivered rates, permissions, background and late final events | P8: use existing one-iPhone/three-Record/14-scenario outing and existing logs where feasible, not another campaign; report only measured timing where comparable clocks exist. |
+
+P2 WP-02–06, P3 WP-07–12 and P4 WP-13 may begin research, paper/source verification, dataset feasibility and G04 proposals in parallel with separate file ownership. WP-12 coordinates with GNSS results; WP-11 depends on step/cadence decisions. Prioritize WP-05/08/09/12 risks without bypassing dependencies. Do not tune protected data, weaken tests, change UI/production defaults or start P5 before reviewed P2–P4 decisions. An affected unresolved input contract gates that particular candidate/claim, not unrelated literature or development work. Preserve all P0 blockers and negative results. Submit each WP's review packet, citation entries and pinned evidence before adoption.
+
 ## 6. Per-WP review packet (copy for each submission)
 
 ```text
@@ -179,5 +204,7 @@ Record model, iOS version, build SHA, record IDs, scenario timestamps and observ
 | 2026-12-01 | P0-C01–C03 targeted closure | Revised submission for review | Holdout eligibility is blocked for affected claims, G04 criterion approval is required, and pinned evidence and master plan are included. Await supervisor verdict. |
 | 2026-12-01 | Scientific supervisor final review, `27eedcd` | ACCEPTED (P0 only) | P1 authorized; zero protected eligible members and provisional G04 criteria remain restricted; known failures stay open. No independent rerun. |
 | 2026-12-01 | P1 / WP-01, `WP01-9e48dbe-20261201` | SUBMITTED FOR REVIEW | Scope, citation traces and desktop regression published. Timing, first/last step deliveries, strict ordering gaps and protected data remain open. No P2/P3/P4 execution. |
+
+| 2026-12-01 | Scientific supervisor review of WP-01, `0157115` | ACCEPTED WITH RESTRICTIONS | Scoped G04 approved; global ordering/validity FAIL and device/protected gates remain open. P2–P4 research authorized; no adoption/default change. |
 
 Review on demand using the current branch and the evidence ledger. No automated monitoring is activated by this document.
