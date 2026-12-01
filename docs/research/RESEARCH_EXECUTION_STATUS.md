@@ -48,7 +48,7 @@ P0 audited the baseline of every WP. WP execution under the new gates begins aft
 | WP | Topic | P0 evidence and first action | Priority | New status |
 |---|---|---|---|---|
 | 01 | Sensor contract | Actual iOS acquisition/data-flow trace, three-mode matrix, seven new Dart and two Python contracts. Full Flutter 858 pass / 21 skip / 3 known failures. G04 approved for contract fixtures; G08 global FAIL and device checks pending. | High and prerequisite | ACCEPTED WITH RESTRICTIONS |
-| 02 | GPS preprocessing | P01 changes zero accepted fixes in the matched TU Wien ablation. Justify thresholds and replay streaming/batch separately. | High | SOURCE AUDIT / PROTOCOL |
+| 02 | GPS preprocessing | P01 changes zero accepted fixes in the matched TU Wien ablation. Justify thresholds and replay streaming/batch separately. | High | [G04 SUBMITTED](WP02_G04_20261201.md) |
 | 03 | GNSS correction | Reuse NIS numerical parity on 20k vectors. Full Piché reproduction remains unresolved. Resolve simulation discrepancies and ablate Q/R, course, gating and re-anchor. | High | SOURCE AUDIT / PROTOCOL |
 | 04 | State estimation | Raw gives lower position RMSE on all three current cohorts. Compare matched complete-input estimators for H1 and report coverage. | High | SOURCE AUDIT / PROTOCOL |
 | 05 | GPS distance | Pinned 1.14/7.63/14.43% MAPE and residual stationary distances. Establish running ground truth and paired route-level comparison. | Critical | [G04 SUBMITTED](WP05_G04_20261201.md) |
@@ -155,6 +155,7 @@ Membership is anchored to the [P0 exposure index](p0_holdout_membership_20261201
 | WP-05 | [P2 packet](WP05_G04_20261201.md) | Approval pending. Recorded distance and audit accounting are separate from position error. Original 6MWT, protected routes and Running truth remain blocked. |
 | WP-09 | [P3 packet](WP09_G04_20261201.md) | Approval pending. Exposed nuisance and activity proxies, zero-motion guards and true-motion trade-off. DePedo artifacts and independent paired truth remain blocked. |
 | WP-12 | [P3 packet](WP12_G04_20261201.md) | Approval pending. The Oak reporting and Auto-Pause timing conflict requires actual causal Record replay. Protected high-rate exercise labels absent. |
+| WP-02 | [P2 packet](WP02_G04_20261201.md) | Approval pending. Per-consumer validity, P01 on/off and rule ablations. Protected trajectories and exact convex-hull artifacts unresolved. |
 
 ### Shared carry-forward checks
 
