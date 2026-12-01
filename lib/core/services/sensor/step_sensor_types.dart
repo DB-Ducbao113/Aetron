@@ -27,6 +27,10 @@ enum StepSensorSource {
   unknown,
 }
 
+/// Capture support for an existing detector output. Absent intervals are
+/// unknown and do not imply motion or a deliberate stop.
+typedef StepMotionInterval = ({DateTime start, DateTime end});
+
 /// A raw sample emitted by a hardware or synthetic step sensor.
 @immutable
 class StepSensorSample {
@@ -45,6 +49,7 @@ class StepSensorSample {
 
   /// Provenance of this sample.
   final StepSensorSource source;
+  final List<StepMotionInterval> motionIntervals;
 
   const StepSensorSample({
     required this.rawSteps,
@@ -52,6 +57,7 @@ class StepSensorSample {
     this.receivedTimestamp,
     this.nativeCadenceStepsPerSec,
     this.source = StepSensorSource.unknown,
+    this.motionIntervals = const [],
   });
 
   @override
@@ -131,6 +137,7 @@ class WorkoutStepUpdate {
 
   /// Sensor source that generated this update.
   final StepSensorSource source;
+  final List<StepMotionInterval> motionIntervals;
 
   /// Whether real-time cadence is currently available (sensor active and not stale).
   final bool isCadenceAvailable;
@@ -145,6 +152,7 @@ class WorkoutStepUpdate {
     required this.isPaused,
     required this.source,
     this.isCadenceAvailable = true,
+    this.motionIntervals = const [],
   });
 
   @override

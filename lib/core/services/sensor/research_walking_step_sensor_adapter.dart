@@ -26,6 +26,7 @@ class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
   final _walkingDetector = OxfordStepDetector();
   final OxfordReferenceStepDetector? _oxfordReference;
   final ForestOakStepDetector? _forestOak;
+  final _motionIntervals = <StepMotionInterval>[];
   final _runningDetector = XuRunningStepDetector();
   final _controller = StreamController<StepSensorSample>.broadcast(sync: true);
   StreamSubscription<AccelerometerEvent>? _rawSub;
@@ -138,6 +139,7 @@ class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
             Duration(microseconds: sensorUs - _sensorAnchorUs!),
           );
           _lastReceipt = now;
+          _motionIntervals.clear();
           final steps = _countSteps(event, sensorUs, previous);
           if (!ready.isCompleted) {
             ready.complete();
@@ -147,6 +149,7 @@ class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
             '${sensorUs - _sensorAnchorUs!},${event.x},${event.y},${event.z},$_count',
           );
           if (steps > 0 ||
+              _motionIntervals.isNotEmpty ||
               _lastEmit == null ||
               sampleTime.difference(_lastEmit!) >= const Duration(seconds: 1)) {
             _emit(
@@ -156,6 +159,7 @@ class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
                 receivedTimestamp: now,
                 nativeCadenceStepsPerSec: _forestOak?.cadence,
                 source: _rawSource,
+                motionIntervals: List.unmodifiable(_motionIntervals),
               ),
             );
           }
@@ -202,9 +206,12 @@ class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
       if (previousUs != null &&
           sensorUs - previousUs > OxfordStepDetector.maxGapUs) {
         steps += forestOak.finishBout();
+        _captureOakMotion(forestOak);
         forestOak.resetSegment();
       }
-      return steps + forestOak.addSample(sensorUs, event.x, event.y, event.z);
+      steps += forestOak.addSample(sensorUs, event.x, event.y, event.z);
+      _captureOakMotion(forestOak);
+      return steps;
     }
     final reference = _oxfordReference;
     if (reference == null) {
@@ -288,6 +295,19 @@ class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
     _controller.add(sample);
   }
 
+  void _captureOakMotion(ForestOakStepDetector detector) {
+    final origin = _clockAnchor!;
+    final sensorOrigin = _sensorAnchorUs!;
+    for (final interval in detector.movingIntervals) {
+      _motionIntervals.add((
+        start: origin.add(
+          Duration(microseconds: interval.startUs - sensorOrigin),
+        ),
+        end: origin.add(Duration(microseconds: interval.endUs - sensorOrigin)),
+      ));
+    }
+  }
+
   /// Finalizes the current Forest Oak bout before freezing workout totals.
   bool flushWalkingBout() {
     final detector = _forestOak;
@@ -304,7 +324,9 @@ class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
     }
     _walkingSuspended = true;
     final steps = detector.finishBout();
-    if (steps == 0) return false;
+    _motionIntervals.clear();
+    _captureOakMotion(detector);
+    if (steps == 0 && _motionIntervals.isEmpty) return false;
     _count += steps;
     _emit(
       StepSensorSample(
@@ -313,6 +335,7 @@ class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
         receivedTimestamp: _lastReceipt,
         nativeCadenceStepsPerSec: detector.cadence,
         source: StepSensorSource.forestOak,
+        motionIntervals: List.unmodifiable(_motionIntervals),
       ),
     );
     return true;

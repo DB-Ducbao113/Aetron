@@ -18,10 +18,16 @@ class ForestOakStepDetector {
   final _magnitude = <double>[];
   (int, double, double, double)? _previous;
   int? _nextSampleUs;
+  int? _boutStartUs;
+  final _movingIntervals = <({int startUs, int endUs})>[];
+
+  List<({int startUs, int endUs})> get movingIntervals =>
+      List.unmodifiable(_movingIntervals);
   double _totalSteps = 0;
   double? cadence;
 
   int addSample(int timestampUs, double x, double y, double z) {
+    _movingIntervals.clear();
     final previous = _previous;
     _previous = (timestampUs, x, y, z);
     if (previous == null) {
@@ -38,11 +44,12 @@ class ForestOakStepDetector {
       final ax = previous.$2 + (x - previous.$2) * t;
       final ay = previous.$3 + (y - previous.$3) * t;
       final az = previous.$4 + (z - previous.$4) * t;
+      if (_magnitude.isEmpty) _boutStartUs = next;
       _magnitude.add(
         math.sqrt(ax * ax + ay * ay + az * az) / _standardGravity - 1,
       );
       if (_magnitude.length == _boutSamples) {
-        steps += _consumeBout();
+        steps += _consumeBout(timestampUs);
       }
       next += _sampleIntervalUs;
     }
@@ -51,6 +58,7 @@ class ForestOakStepDetector {
   }
 
   int finishBout() {
+    _movingIntervals.clear();
     final remainder = _magnitude.length % _samplesPerSecond;
     if (remainder >= 7) {
       _magnitude.addAll(
@@ -59,7 +67,7 @@ class ForestOakStepDetector {
     } else if (remainder > 0) {
       _magnitude.length -= remainder;
     }
-    return _consumeBout();
+    return _consumeBout(_previous?.$1);
   }
 
   /// Discards buffered input while retaining the fractional count from
@@ -68,6 +76,8 @@ class ForestOakStepDetector {
     _previous = null;
     _nextSampleUs = null;
     _magnitude.clear();
+    _boutStartUs = null;
+    _movingIntervals.clear();
     cadence = null;
   }
 
@@ -76,12 +86,18 @@ class ForestOakStepDetector {
     _totalSteps = 0;
   }
 
-  int _consumeBout() {
+  int _consumeBout(int? observedUntilUs) {
     if (_magnitude.isEmpty) return 0;
     final before = _totalSteps.round();
     final estimates = _detect(_magnitude);
-    for (final estimate in estimates) {
+    for (var i = 0; i < estimates.length; i++) {
+      final estimate = estimates[i];
       _totalSteps += estimate;
+      if (estimate <= 0 || observedUntilUs == null) continue;
+      final startUs = _boutStartUs! + i * 1000000;
+      final endUs = math.min(startUs + 1000000, observedUntilUs);
+      if (endUs > startUs)
+        _movingIntervals.add((startUs: startUs, endUs: endUs));
     }
     cadence = estimates.last;
     _magnitude.clear();

@@ -323,7 +323,12 @@ class StepTrackingService {
         '[Steps] baseline=$_baselineSteps at $now (source=${sample.source})',
       );
       _emit(0, now);
-      _emitUpdate(delta: 0, timestamp: now, source: sample.source);
+      _emitUpdate(
+        delta: 0,
+        timestamp: now,
+        source: sample.source,
+        motionIntervals: sample.motionIntervals,
+      );
       return;
     }
 
@@ -343,6 +348,7 @@ class StepTrackingService {
 
     // 3. Duplicate packet rejection
     if (rawDelta == 0 &&
+        sample.motionIntervals.isEmpty &&
         _lastEventTime != null &&
         now.isAtSameMomentAs(_lastEventTime!)) {
       debugPrint(
@@ -379,7 +385,12 @@ class StepTrackingService {
       // Raw IMU sends periodic heartbeats even when there are no steps.
       // Publish the decay and provenance without manufacturing a step.
       if (_activeResearchAdapter != null) {
-        _emitUpdate(delta: 0, timestamp: now, source: sample.source);
+        _emitUpdate(
+          delta: 0,
+          timestamp: now,
+          source: sample.source,
+          motionIntervals: sample.motionIntervals,
+        );
       }
       return;
     }
@@ -441,7 +452,12 @@ class StepTrackingService {
     );
 
     _emit(_activeWorkoutSteps, now);
-    _emitUpdate(delta: rawDelta, timestamp: now, source: sample.source);
+    _emitUpdate(
+      delta: rawDelta,
+      timestamp: now,
+      source: sample.source,
+      motionIntervals: sample.motionIntervals,
+    );
   }
 
   void _updateAverageCadence(DateTime now) {
@@ -475,6 +491,7 @@ class StepTrackingService {
     required DateTime timestamp,
     required StepSensorSource source,
     bool? isCadenceAvailable,
+    List<StepMotionInterval> motionIntervals = const [],
   }) {
     if (!_updateController.isClosed) {
       _updateController.add(
@@ -487,6 +504,7 @@ class StepTrackingService {
           timestamp: timestamp,
           isPaused: _isPaused,
           source: source,
+          motionIntervals: motionIntervals,
           isCadenceAvailable: isCadenceAvailable ?? this.isCadenceAvailable,
         ),
       );
