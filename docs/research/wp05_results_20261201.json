@@ -1,0 +1,2593 @@
+{
+  "run_id": "WP05-2b75c28-20261201",
+  "manifest_sha256": "c0e575ebc33f334bf888e8d37d127d5abba5b0c9af14c1e3ec29b623ccdad376",
+  "approving_and_executable_commit": "2b75c282c246f9100769b49591f61375e2a756fc",
+  "exposure_role": "descriptive exposed replay and deterministic regression",
+  "exit_codes": {
+    "walk_flutter": 0,
+    "walk_worker": 0,
+    "cycle_flutter": 0,
+    "cycle_worker": 0,
+    "pedroam_flutter": 0,
+    "pedroam_worker": 0,
+    "cycle_phase_only_flutter": 0,
+    "cycle_phase_only_worker": 0,
+    "hervanta": 0,
+    "deterministic": 0
+  },
+  "cohorts": {
+    "walk": {
+      "activity": "walking",
+      "reference_roles": [
+        "GNSSPhaseMeasuredRTK"
+      ],
+      "session_count": 10,
+      "skipped_sessions": [],
+      "worker_selected_client_count": 10,
+      "pooled_position_error": {
+        "raw": {
+          "epochs": 1535,
+          "rmse_m": 2.057446246027255,
+          "mae_m": 1.8671945331945596
+        },
+        "fixed_alpha": {
+          "epochs": 1535,
+          "rmse_m": 9.409102321749586,
+          "mae_m": 6.364176563422371
+        },
+        "aekf": {
+          "epochs": 1535,
+          "rmse_m": 2.609487225596728,
+          "mae_m": 2.2277294689631293
+        }
+      },
+      "mean_session_distance_error_pct": {
+        "raw": 6.050822595184263,
+        "fixed_alpha": 94.27758419692398,
+        "live": 1.1392611505849604,
+        "local_saved": 1.1392611505849604,
+        "worker_final": 1.1392611505849604
+      },
+      "sessions": [
+        {
+          "session": "Pixel_7_Pro/dataset_31",
+          "reference_epochs": 122,
+          "common_position_epochs": 122,
+          "reference_distance_m": 135.36112536154064,
+          "live_gps_distance_m": 134.43290163954114,
+          "local_saved_distance_m": 134.43290163954114,
+          "local_distance_policy": "recorded_gps_distance",
+          "p03_inserted_points": 0,
+          "position_errors": {
+            "raw": {
+              "n": 122,
+              "rmse_m": 2.1789476846935076,
+              "mae_m": 2.094205063903348
+            },
+            "fixed_alpha": {
+              "n": 122,
+              "rmse_m": 5.5662709714065315,
+              "mae_m": 4.3223684464905965
+            },
+            "aekf": {
+              "n": 122,
+              "rmse_m": 2.2067874247906163,
+              "mae_m": 2.100480510459981
+            }
+          },
+          "route_length_m": {
+            "raw": 135.80239511335728,
+            "fixed_alpha": 0
+          },
+          "distance_m": {
+            "raw": 135.80239511335728,
+            "fixed_alpha": 0,
+            "live": 134.43290163954114,
+            "local_saved": 134.43290163954114,
+            "worker_final": 134.43290163954114
+          },
+          "distance_error_pct": {
+            "raw": 0.3259944468088837,
+            "fixed_alpha": 100,
+            "live": 0.6857387743491913,
+            "local_saved": 0.6857387743491913,
+            "worker_final": 0.6857387743491913
+          },
+          "worker_raw_audit_m": 131,
+          "worker_selected_client": true,
+          "worker_reason": "client_recording_distance_preserved",
+          "worker_nonvalid_segment_reasons": [
+            "stationary_or_too_short"
+          ],
+          "coverage": {
+            "full_prepared_phone_rows": 397,
+            "full_eligible_reference_epochs": 290,
+            "full_phone_reference_overlap_epochs": 290,
+            "longest_bookended_reference_epochs": 122,
+            "window_phone_rows": 122
+          },
+          "signed_distance_error_m": {
+            "raw": 0.44126975181663397,
+            "fixed_alpha": -135.36112536154064,
+            "live": -0.9282237219995011,
+            "local_saved": -0.9282237219995011,
+            "worker_final": -0.9282237219995011
+          },
+          "absolute_distance_error_m": {
+            "raw": 0.44126975181663397,
+            "fixed_alpha": 135.36112536154064,
+            "live": 0.9282237219995011,
+            "local_saved": 0.9282237219995011,
+            "worker_final": 0.9282237219995011
+          },
+          "worker_matches_local_exactly": true,
+          "local_matches_live_exactly_m": true
+        },
+        {
+          "session": "Pixel_7_Pro/dataset_32",
+          "reference_epochs": 88,
+          "common_position_epochs": 88,
+          "reference_distance_m": 132.61624892383531,
+          "live_gps_distance_m": 134.1258361582538,
+          "local_saved_distance_m": 134.1258361582538,
+          "local_distance_policy": "recorded_gps_distance",
+          "p03_inserted_points": 0,
+          "position_errors": {
+            "raw": {
+              "n": 88,
+              "rmse_m": 3.507692648908054,
+              "mae_m": 3.3592345442330185
+            },
+            "fixed_alpha": {
+              "n": 88,
+              "rmse_m": 5.847880352706726,
+              "mae_m": 5.3173542504032065
+            },
+            "aekf": {
+              "n": 88,
+              "rmse_m": 3.757322758621876,
+              "mae_m": 3.484844298097535
+            }
+          },
+          "route_length_m": {
+            "raw": 134.15339522240671,
+            "fixed_alpha": 0
+          },
+          "distance_m": {
+            "raw": 134.15339522240671,
+            "fixed_alpha": 0,
+            "live": 134.1258361582538,
+            "local_saved": 134.1258361582538,
+            "worker_final": 134.1258361582538
+          },
+          "distance_error_pct": {
+            "raw": 1.1590934829217046,
+            "fixed_alpha": 100,
+            "live": 1.1383124214932983,
+            "local_saved": 1.1383124214932983,
+            "worker_final": 1.1383124214932983
+          },
+          "worker_raw_audit_m": 134,
+          "worker_selected_client": true,
+          "worker_reason": "client_recording_distance_preserved",
+          "worker_nonvalid_segment_reasons": [],
+          "coverage": {
+            "full_prepared_phone_rows": 275,
+            "full_eligible_reference_epochs": 196,
+            "full_phone_reference_overlap_epochs": 194,
+            "longest_bookended_reference_epochs": 88,
+            "window_phone_rows": 88
+          },
+          "signed_distance_error_m": {
+            "raw": 1.5371462985714004,
+            "fixed_alpha": -132.61624892383531,
+            "live": 1.5095872344184897,
+            "local_saved": 1.5095872344184897,
+            "worker_final": 1.5095872344184897
+          },
+          "absolute_distance_error_m": {
+            "raw": 1.5371462985714004,
+            "fixed_alpha": 132.61624892383531,
+            "live": 1.5095872344184897,
+            "local_saved": 1.5095872344184897,
+            "worker_final": 1.5095872344184897
+          },
+          "worker_matches_local_exactly": true,
+          "local_matches_live_exactly_m": true
+        },
+        {
+          "session": "Pixel_7_Pro/dataset_33",
+          "reference_epochs": 241,
+          "common_position_epochs": 241,
+          "reference_distance_m": 326.8623240183547,
+          "live_gps_distance_m": 331.6236177435287,
+          "local_saved_distance_m": 331.6236177435287,
+          "local_distance_policy": "recorded_gps_distance",
+          "p03_inserted_points": 0,
+          "position_errors": {
+            "raw": {
+              "n": 241,
+              "rmse_m": 2.416008355060768,
+              "mae_m": 2.346502115396109
+            },
+            "fixed_alpha": {
+              "n": 241,
+              "rmse_m": 7.935070492055707,
+              "mae_m": 5.950819445257906
+            },
+            "aekf": {
+              "n": 241,
+              "rmse_m": 2.4617975710277946,
+              "mae_m": 2.3828205534202964
+            }
+          },
+          "route_length_m": {
+            "raw": 332.1848430198471,
+            "fixed_alpha": 0
+          },
+          "distance_m": {
+            "raw": 332.1848430198471,
+            "fixed_alpha": 0,
+            "live": 331.6236177435287,
+            "local_saved": 331.6236177435287,
+            "worker_final": 331.6236177435287
+          },
+          "distance_error_pct": {
+            "raw": 1.6283672391662802,
+            "fixed_alpha": 100,
+            "live": 1.4566664235388174,
+            "local_saved": 1.4566664235388174,
+            "worker_final": 1.4566664235388174
+          },
+          "worker_raw_audit_m": 329,
+          "worker_selected_client": true,
+          "worker_reason": "client_recording_distance_preserved",
+          "worker_nonvalid_segment_reasons": [],
+          "coverage": {
+            "full_prepared_phone_rows": 396,
+            "full_eligible_reference_epochs": 293,
+            "full_phone_reference_overlap_epochs": 293,
+            "longest_bookended_reference_epochs": 241,
+            "window_phone_rows": 241
+          },
+          "signed_distance_error_m": {
+            "raw": 5.322519001492424,
+            "fixed_alpha": -326.8623240183547,
+            "live": 4.761293725174028,
+            "local_saved": 4.761293725174028,
+            "worker_final": 4.761293725174028
+          },
+          "absolute_distance_error_m": {
+            "raw": 5.322519001492424,
+            "fixed_alpha": 326.8623240183547,
+            "live": 4.761293725174028,
+            "local_saved": 4.761293725174028,
+            "worker_final": 4.761293725174028
+          },
+          "worker_matches_local_exactly": true,
+          "local_matches_live_exactly_m": true
+        },
+        {
+          "session": "Pixel_7_Pro/dataset_34",
+          "reference_epochs": 135,
+          "common_position_epochs": 135,
+          "reference_distance_m": 44.7638710498903,
+          "live_gps_distance_m": 45.02202395051977,
+          "local_saved_distance_m": 45.02202395051977,
+          "local_distance_policy": "recorded_gps_distance",
+          "p03_inserted_points": 0,
+          "position_errors": {
+            "raw": {
+              "n": 135,
+              "rmse_m": 2.656870708744304,
+              "mae_m": 2.620847319714985
+            },
+            "fixed_alpha": {
+              "n": 135,
+              "rmse_m": 6.492655101786714,
+              "mae_m": 6.117186925366521
+            },
+            "aekf": {
+              "n": 135,
+              "rmse_m": 2.8632736241878125,
+              "mae_m": 2.741624945320579
+            }
+          },
+          "route_length_m": {
+            "raw": 49.49012575981068,
+            "fixed_alpha": 25.615748310274963
+          },
+          "distance_m": {
+            "raw": 49.49012575981068,
+            "fixed_alpha": 25.615748310274963,
+            "live": 45.02202395051977,
+            "local_saved": 45.02202395051977,
+            "worker_final": 45.02202395051977
+          },
+          "distance_error_pct": {
+            "raw": 10.558190342057037,
+            "fixed_alpha": 42.77584196923975,
+            "live": 0.5766992321592379,
+            "local_saved": 0.5766992321592379,
+            "worker_final": 0.5766992321592379
+          },
+          "worker_raw_audit_m": 35,
+          "worker_selected_client": true,
+          "worker_reason": "client_recording_distance_preserved",
+          "worker_nonvalid_segment_reasons": [
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "pace_too_slow"
+          ],
+          "coverage": {
+            "full_prepared_phone_rows": 278,
+            "full_eligible_reference_epochs": 246,
+            "full_phone_reference_overlap_epochs": 245,
+            "longest_bookended_reference_epochs": 135,
+            "window_phone_rows": 135
+          },
+          "signed_distance_error_m": {
+            "raw": 4.726254709920383,
+            "fixed_alpha": -19.148122739615335,
+            "live": 0.2581529006294687,
+            "local_saved": 0.2581529006294687,
+            "worker_final": 0.2581529006294687
+          },
+          "absolute_distance_error_m": {
+            "raw": 4.726254709920383,
+            "fixed_alpha": 19.148122739615335,
+            "live": 0.2581529006294687,
+            "local_saved": 0.2581529006294687,
+            "worker_final": 0.2581529006294687
+          },
+          "worker_matches_local_exactly": true,
+          "local_matches_live_exactly_m": true
+        },
+        {
+          "session": "Pixel_7_Pro/dataset_35",
+          "reference_epochs": 182,
+          "common_position_epochs": 182,
+          "reference_distance_m": 167.61469583373318,
+          "live_gps_distance_m": 167.54158475484832,
+          "local_saved_distance_m": 167.54158475484832,
+          "local_distance_policy": "recorded_gps_distance",
+          "p03_inserted_points": 0,
+          "position_errors": {
+            "raw": {
+              "n": 182,
+              "rmse_m": 1.570310791310465,
+              "mae_m": 1.4824948292715128
+            },
+            "fixed_alpha": {
+              "n": 182,
+              "rmse_m": 19.385684965627263,
+              "mae_m": 15.049772986707646
+            },
+            "aekf": {
+              "n": 182,
+              "rmse_m": 3.7191090664279973,
+              "mae_m": 2.3558066519436616
+            }
+          },
+          "route_length_m": {
+            "raw": 169.92405807930558,
+            "fixed_alpha": 0
+          },
+          "distance_m": {
+            "raw": 169.92405807930558,
+            "fixed_alpha": 0,
+            "live": 167.54158475484832,
+            "local_saved": 167.54158475484832,
+            "worker_final": 167.54158475484832
+          },
+          "distance_error_pct": {
+            "raw": 1.3777802919280975,
+            "fixed_alpha": 99.99999999999999,
+            "live": 0.043618537456516976,
+            "local_saved": 0.043618537456516976,
+            "worker_final": 0.043618537456516976
+          },
+          "worker_raw_audit_m": 148,
+          "worker_selected_client": true,
+          "worker_reason": "client_recording_distance_preserved",
+          "worker_nonvalid_segment_reasons": [
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "stationary_or_too_short"
+          ],
+          "coverage": {
+            "full_prepared_phone_rows": 351,
+            "full_eligible_reference_epochs": 328,
+            "full_phone_reference_overlap_epochs": 326,
+            "longest_bookended_reference_epochs": 182,
+            "window_phone_rows": 182
+          },
+          "signed_distance_error_m": {
+            "raw": 2.3093622455724017,
+            "fixed_alpha": -167.61469583373318,
+            "live": -0.0731110788848639,
+            "local_saved": -0.0731110788848639,
+            "worker_final": -0.0731110788848639
+          },
+          "absolute_distance_error_m": {
+            "raw": 2.3093622455724017,
+            "fixed_alpha": 167.61469583373318,
+            "live": 0.0731110788848639,
+            "local_saved": 0.0731110788848639,
+            "worker_final": 0.0731110788848639
+          },
+          "worker_matches_local_exactly": true,
+          "local_matches_live_exactly_m": true
+        },
+        {
+          "session": "Pixel_9a/dataset_31",
+          "reference_epochs": 122,
+          "common_position_epochs": 122,
+          "reference_distance_m": 135.36112536154064,
+          "live_gps_distance_m": 138.26505812107985,
+          "local_saved_distance_m": 138.26505812107985,
+          "local_distance_policy": "recorded_gps_distance",
+          "p03_inserted_points": 0,
+          "position_errors": {
+            "raw": {
+              "n": 122,
+              "rmse_m": 1.5679520222153218,
+              "mae_m": 1.388288839893243
+            },
+            "fixed_alpha": {
+              "n": 122,
+              "rmse_m": 3.923975868389439,
+              "mae_m": 3.465436847066687
+            },
+            "aekf": {
+              "n": 122,
+              "rmse_m": 1.793582665913926,
+              "mae_m": 1.6209812193688597
+            }
+          },
+          "route_length_m": {
+            "raw": 140.62092616013203,
+            "fixed_alpha": 0
+          },
+          "distance_m": {
+            "raw": 140.62092616013203,
+            "fixed_alpha": 0,
+            "live": 138.26505812107985,
+            "local_saved": 138.26505812107985,
+            "worker_final": 138.26505812107985
+          },
+          "distance_error_pct": {
+            "raw": 3.885754336440986,
+            "fixed_alpha": 100,
+            "live": 2.1453225597696455,
+            "local_saved": 2.1453225597696455,
+            "worker_final": 2.1453225597696455
+          },
+          "worker_raw_audit_m": 134,
+          "worker_selected_client": true,
+          "worker_reason": "client_recording_distance_preserved",
+          "worker_nonvalid_segment_reasons": [
+            "stationary_or_too_short"
+          ],
+          "coverage": {
+            "full_prepared_phone_rows": 398,
+            "full_eligible_reference_epochs": 290,
+            "full_phone_reference_overlap_epochs": 290,
+            "longest_bookended_reference_epochs": 122,
+            "window_phone_rows": 122
+          },
+          "signed_distance_error_m": {
+            "raw": 5.259800798591385,
+            "fixed_alpha": -135.36112536154064,
+            "live": 2.9039327595392024,
+            "local_saved": 2.9039327595392024,
+            "worker_final": 2.9039327595392024
+          },
+          "absolute_distance_error_m": {
+            "raw": 5.259800798591385,
+            "fixed_alpha": 135.36112536154064,
+            "live": 2.9039327595392024,
+            "local_saved": 2.9039327595392024,
+            "worker_final": 2.9039327595392024
+          },
+          "worker_matches_local_exactly": true,
+          "local_matches_live_exactly_m": true
+        },
+        {
+          "session": "Pixel_9a/dataset_32",
+          "reference_epochs": 88,
+          "common_position_epochs": 88,
+          "reference_distance_m": 132.61624892383531,
+          "live_gps_distance_m": 134.02269552282488,
+          "local_saved_distance_m": 134.02269552282488,
+          "local_distance_policy": "recorded_gps_distance",
+          "p03_inserted_points": 0,
+          "position_errors": {
+            "raw": {
+              "n": 88,
+              "rmse_m": 1.57892203938899,
+              "mae_m": 1.52343837298659
+            },
+            "fixed_alpha": {
+              "n": 88,
+              "rmse_m": 3.1527862814609886,
+              "mae_m": 2.573522446554554
+            },
+            "aekf": {
+              "n": 88,
+              "rmse_m": 1.6265987446118464,
+              "mae_m": 1.5564574597860608
+            }
+          },
+          "route_length_m": {
+            "raw": 134.0532930544223,
+            "fixed_alpha": 0
+          },
+          "distance_m": {
+            "raw": 134.0532930544223,
+            "fixed_alpha": 0,
+            "live": 134.02269552282488,
+            "local_saved": 134.02269552282488,
+            "worker_final": 134.02269552282488
+          },
+          "distance_error_pct": {
+            "raw": 1.0836109015663127,
+            "fixed_alpha": 100,
+            "live": 1.06053866732222,
+            "local_saved": 1.06053866732222,
+            "worker_final": 1.06053866732222
+          },
+          "worker_raw_audit_m": 133,
+          "worker_selected_client": true,
+          "worker_reason": "client_recording_distance_preserved",
+          "worker_nonvalid_segment_reasons": [],
+          "coverage": {
+            "full_prepared_phone_rows": 277,
+            "full_eligible_reference_epochs": 195,
+            "full_phone_reference_overlap_epochs": 194,
+            "longest_bookended_reference_epochs": 88,
+            "window_phone_rows": 88
+          },
+          "signed_distance_error_m": {
+            "raw": 1.4370441305869974,
+            "fixed_alpha": -132.61624892383531,
+            "live": 1.406446598989561,
+            "local_saved": 1.406446598989561,
+            "worker_final": 1.406446598989561
+          },
+          "absolute_distance_error_m": {
+            "raw": 1.4370441305869974,
+            "fixed_alpha": 132.61624892383531,
+            "live": 1.406446598989561,
+            "local_saved": 1.406446598989561,
+            "worker_final": 1.406446598989561
+          },
+          "worker_matches_local_exactly": true,
+          "local_matches_live_exactly_m": true
+        },
+        {
+          "session": "Pixel_9a/dataset_33",
+          "reference_epochs": 241,
+          "common_position_epochs": 241,
+          "reference_distance_m": 326.8623240183547,
+          "live_gps_distance_m": 329.6768350049974,
+          "local_saved_distance_m": 329.6768350049974,
+          "local_distance_policy": "recorded_gps_distance",
+          "p03_inserted_points": 0,
+          "position_errors": {
+            "raw": {
+              "n": 241,
+              "rmse_m": 1.989126865415675,
+              "mae_m": 1.8413605892112508
+            },
+            "fixed_alpha": {
+              "n": 241,
+              "rmse_m": 5.236143292722404,
+              "mae_m": 4.301339224340099
+            },
+            "aekf": {
+              "n": 241,
+              "rmse_m": 2.0129073317583477,
+              "mae_m": 1.866069903935954
+            }
+          },
+          "route_length_m": {
+            "raw": 329.94733967814443,
+            "fixed_alpha": 0
+          },
+          "distance_m": {
+            "raw": 329.94733967814443,
+            "fixed_alpha": 0,
+            "live": 329.6768350049974,
+            "local_saved": 329.6768350049974,
+            "worker_final": 329.6768350049974
+          },
+          "distance_error_pct": {
+            "raw": 0.9438272425721693,
+            "fixed_alpha": 100,
+            "live": 0.8610692575521923,
+            "local_saved": 0.8610692575521923,
+            "worker_final": 0.8610692575521923
+          },
+          "worker_raw_audit_m": 323,
+          "worker_selected_client": true,
+          "worker_reason": "client_recording_distance_preserved",
+          "worker_nonvalid_segment_reasons": [
+            "stationary_or_too_short"
+          ],
+          "coverage": {
+            "full_prepared_phone_rows": 399,
+            "full_eligible_reference_epochs": 293,
+            "full_phone_reference_overlap_epochs": 293,
+            "longest_bookended_reference_epochs": 241,
+            "window_phone_rows": 241
+          },
+          "signed_distance_error_m": {
+            "raw": 3.0850156597897467,
+            "fixed_alpha": -326.8623240183547,
+            "live": 2.814510986642688,
+            "local_saved": 2.814510986642688,
+            "worker_final": 2.814510986642688
+          },
+          "absolute_distance_error_m": {
+            "raw": 3.0850156597897467,
+            "fixed_alpha": 326.8623240183547,
+            "live": 2.814510986642688,
+            "local_saved": 2.814510986642688,
+            "worker_final": 2.814510986642688
+          },
+          "worker_matches_local_exactly": true,
+          "local_matches_live_exactly_m": true
+        },
+        {
+          "session": "Pixel_9a/dataset_34",
+          "reference_epochs": 135,
+          "common_position_epochs": 135,
+          "reference_distance_m": 44.7638710498903,
+          "live_gps_distance_m": 44.80462437844978,
+          "local_saved_distance_m": 44.80462437844978,
+          "local_distance_policy": "recorded_gps_distance",
+          "p03_inserted_points": 0,
+          "position_errors": {
+            "raw": {
+              "n": 135,
+              "rmse_m": 1.3367187975592756,
+              "mae_m": 1.2300474767766467
+            },
+            "fixed_alpha": {
+              "n": 135,
+              "rmse_m": 2.8369316884531672,
+              "mae_m": 2.726430093229871
+            },
+            "aekf": {
+              "n": 135,
+              "rmse_m": 2.923092251001189,
+              "mae_m": 2.8375025489639967
+            }
+          },
+          "route_length_m": {
+            "raw": 59.68320223948079,
+            "fixed_alpha": 0
+          },
+          "distance_m": {
+            "raw": 59.68320223948079,
+            "fixed_alpha": 0,
+            "live": 44.80462437844978,
+            "local_saved": 44.80462437844978,
+            "worker_final": 44.80462437844978
+          },
+          "distance_error_pct": {
+            "raw": 33.32895667794811,
+            "fixed_alpha": 99.99999999999999,
+            "live": 0.09104067097785593,
+            "local_saved": 0.09104067097785593,
+            "worker_final": 0.09104067097785593
+          },
+          "worker_raw_audit_m": 43,
+          "worker_selected_client": true,
+          "worker_reason": "client_recording_distance_preserved",
+          "worker_nonvalid_segment_reasons": [
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "pace_too_slow",
+            "pace_too_slow",
+            "stationary_or_too_short",
+            "stationary_or_too_short"
+          ],
+          "coverage": {
+            "full_prepared_phone_rows": 274,
+            "full_eligible_reference_epochs": 244,
+            "full_phone_reference_overlap_epochs": 243,
+            "longest_bookended_reference_epochs": 135,
+            "window_phone_rows": 135
+          },
+          "signed_distance_error_m": {
+            "raw": 14.919331189590494,
+            "fixed_alpha": -44.7638710498903,
+            "live": 0.04075332855948233,
+            "local_saved": 0.04075332855948233,
+            "worker_final": 0.04075332855948233
+          },
+          "absolute_distance_error_m": {
+            "raw": 14.919331189590494,
+            "fixed_alpha": 44.7638710498903,
+            "live": 0.04075332855948233,
+            "local_saved": 0.04075332855948233,
+            "worker_final": 0.04075332855948233
+          },
+          "worker_matches_local_exactly": true,
+          "local_matches_live_exactly_m": true
+        },
+        {
+          "session": "Pixel_9a/dataset_35",
+          "reference_epochs": 181,
+          "common_position_epochs": 181,
+          "reference_distance_m": 167.60485549313174,
+          "live_gps_distance_m": 173.1921392711142,
+          "local_saved_distance_m": 173.1921392711142,
+          "local_distance_policy": "recorded_gps_distance",
+          "p03_inserted_points": 0,
+          "position_errors": {
+            "raw": {
+              "n": 181,
+              "rmse_m": 1.3155142128820352,
+              "mae_m": 1.1748307580717126
+            },
+            "fixed_alpha": {
+              "n": 181,
+              "rmse_m": 12.744139076159561,
+              "mae_m": 9.507096183661007
+            },
+            "aekf": {
+              "n": 181,
+              "rmse_m": 2.070561386889058,
+              "mae_m": 1.7458023564668945
+            }
+          },
+          "route_length_m": {
+            "raw": 178.0242644021594,
+            "fixed_alpha": 0
+          },
+          "distance_m": {
+            "raw": 178.0242644021594,
+            "fixed_alpha": 0,
+            "live": 173.1921392711142,
+            "local_saved": 173.1921392711142,
+            "worker_final": 173.1921392711142
+          },
+          "distance_error_pct": {
+            "raw": 6.216650990433047,
+            "fixed_alpha": 100,
+            "live": 3.3336049612306273,
+            "local_saved": 3.3336049612306273,
+            "worker_final": 3.3336049612306273
+          },
+          "worker_raw_audit_m": 157,
+          "worker_selected_client": true,
+          "worker_reason": "client_recording_distance_preserved",
+          "worker_nonvalid_segment_reasons": [
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "pace_too_slow",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "stationary_or_too_short"
+          ],
+          "coverage": {
+            "full_prepared_phone_rows": 351,
+            "full_eligible_reference_epochs": 328,
+            "full_phone_reference_overlap_epochs": 326,
+            "longest_bookended_reference_epochs": 181,
+            "window_phone_rows": 181
+          },
+          "signed_distance_error_m": {
+            "raw": 10.419408909027652,
+            "fixed_alpha": -167.60485549313174,
+            "live": 5.587283777982464,
+            "local_saved": 5.587283777982464,
+            "worker_final": 5.587283777982464
+          },
+          "absolute_distance_error_m": {
+            "raw": 10.419408909027652,
+            "fixed_alpha": 167.60485549313174,
+            "live": 5.587283777982464,
+            "local_saved": 5.587283777982464,
+            "worker_final": 5.587283777982464
+          },
+          "worker_matches_local_exactly": true,
+          "local_matches_live_exactly_m": true
+        }
+      ],
+      "exclusions": {},
+      "registered_route_pairs": 10,
+      "full_eligible_reference_epochs": 2703,
+      "full_phone_reference_overlap_epochs": 2694,
+      "window_reference_epochs": 1535,
+      "mean_signed_distance_error_m": {
+        "raw": 4.945715269495952,
+        "fixed_alpha": -158.88109417238317,
+        "live": 1.828062651105102,
+        "local_saved": 1.828062651105102,
+        "worker_final": 1.828062651105102
+      },
+      "mean_absolute_distance_error_m": {
+        "raw": 4.945715269495952,
+        "fixed_alpha": 158.88109417238317,
+        "live": 2.0283296112819746,
+        "local_saved": 2.0283296112819746,
+        "worker_final": 2.0283296112819746
+      },
+      "worker_matches_local_exactly": 10,
+      "local_matches_live_exactly_m": 10,
+      "max_roundtrip_live_local_abs_m": 0.0,
+      "stock_replay_output_sha256": "6980c4d675907022f215e467b7287974306cc1378dbe73e1b8af498d10278fc5",
+      "worker_output_sha256": "9401385c159e3d2c940f95b8b8727e9b19697516951ef7960a76ecf5c10ce5fe"
+    },
+    "cycle": {
+      "activity": "cycling",
+      "reference_roles": [
+        "GNSSPhaseMeasuredRTK",
+        "GNSSCodeMeasuredRTK"
+      ],
+      "session_count": 10,
+      "skipped_sessions": [],
+      "worker_selected_client_count": 10,
+      "pooled_position_error": {
+        "raw": {
+          "epochs": 2113,
+          "rmse_m": 5.15042447382042,
+          "mae_m": 3.8281891364417273
+        },
+        "fixed_alpha": {
+          "epochs": 2113,
+          "rmse_m": 7.298973077486914,
+          "mae_m": 5.890005173872232
+        },
+        "aekf": {
+          "epochs": 2113,
+          "rmse_m": 7.466567349573105,
+          "mae_m": 5.0435640661488526
+        }
+      },
+      "mean_session_distance_error_pct": {
+        "raw": 21.092133535013367,
+        "fixed_alpha": 25.6031332536533,
+        "live": 14.42510355558143,
+        "local_saved": 14.42510355558143,
+        "worker_final": 14.42510355558143
+      },
+      "sessions": [
+        {
+          "session": "Google Pixel 7 Pro/dataset_04",
+          "reference_epochs": 257,
+          "common_position_epochs": 257,
+          "reference_distance_m": 258.54940033351284,
+          "live_gps_distance_m": 257.5584954379661,
+          "local_saved_distance_m": 257.5584954379661,
+          "local_distance_policy": "recorded_gps_distance",
+          "p03_inserted_points": 0,
+          "position_errors": {
+            "raw": {
+              "n": 257,
+              "rmse_m": 1.6442021310811723,
+              "mae_m": 1.4393715981923323
+            },
+            "fixed_alpha": {
+              "n": 257,
+              "rmse_m": 5.350170531585242,
+              "mae_m": 3.7648390800947378
+            },
+            "aekf": {
+              "n": 257,
+              "rmse_m": 1.9687643154783772,
+              "mae_m": 1.636532318760557
+            }
+          },
+          "route_length_m": {
+            "raw": 268.1935348777686,
+            "fixed_alpha": 163.51183209344606
+          },
+          "distance_m": {
+            "raw": 268.1935348777686,
+            "fixed_alpha": 163.51183209344606,
+            "live": 257.5584954379661,
+            "local_saved": 257.5584954379661,
+            "worker_final": 257.5584954379661
+          },
+          "distance_error_pct": {
+            "raw": 3.730093565026819,
+            "fixed_alpha": 36.7579921351487,
+            "live": 0.38325553811710333,
+            "local_saved": 0.38325553811710333,
+            "worker_final": 0.38325553811710333
+          },
+          "worker_raw_audit_m": 247,
+          "worker_selected_client": true,
+          "worker_reason": "client_recording_distance_preserved",
+          "worker_nonvalid_segment_reasons": [
+            "stationary_or_too_short",
+            "pace_too_slow",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "pace_too_slow",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "stationary_or_too_short"
+          ],
+          "coverage": {
+            "full_prepared_phone_rows": 1083,
+            "full_eligible_reference_epochs": 275,
+            "full_phone_reference_overlap_epochs": 275,
+            "longest_bookended_reference_epochs": 257,
+            "window_phone_rows": 257
+          },
+          "signed_distance_error_m": {
+            "raw": 9.644134544255792,
+            "fixed_alpha": -95.03756824006678,
+            "live": -0.9909048955467483,
+            "local_saved": -0.9909048955467483,
+            "worker_final": -0.9909048955467483
+          },
+          "absolute_distance_error_m": {
+            "raw": 9.644134544255792,
+            "fixed_alpha": 95.03756824006678,
+            "live": 0.9909048955467483,
+            "local_saved": 0.9909048955467483,
+            "worker_final": 0.9909048955467483
+          },
+          "worker_matches_local_exactly": true,
+          "local_matches_live_exactly_m": true
+        },
+        {
+          "session": "Google Pixel 7 Pro/dataset_05",
+          "reference_epochs": 136,
+          "common_position_epochs": 136,
+          "reference_distance_m": 97.65893077806734,
+          "live_gps_distance_m": 195.0794128139807,
+          "local_saved_distance_m": 195.0794128139807,
+          "local_distance_policy": "recorded_gps_distance",
+          "p03_inserted_points": 0,
+          "position_errors": {
+            "raw": {
+              "n": 136,
+              "rmse_m": 8.754404510583974,
+              "mae_m": 4.978438343500557
+            },
+            "fixed_alpha": {
+              "n": 136,
+              "rmse_m": 13.584974749503388,
+              "mae_m": 12.488139790262395
+            },
+            "aekf": {
+              "n": 136,
+              "rmse_m": 20.659811132730997,
+              "mae_m": 16.84614539602858
+            }
+          },
+          "route_length_m": {
+            "raw": 259.0964110365685,
+            "fixed_alpha": 141.90838169116913
+          },
+          "distance_m": {
+            "raw": 259.0964110365685,
+            "fixed_alpha": 141.90838169116913,
+            "live": 195.0794128139807,
+            "local_saved": 195.0794128139807,
+            "worker_final": 195.0794128139807
+          },
+          "distance_error_pct": {
+            "raw": 165.30744190244346,
+            "fixed_alpha": 45.31019391729764,
+            "live": 99.75583519064337,
+            "local_saved": 99.75583519064337,
+            "worker_final": 99.75583519064337
+          },
+          "worker_raw_audit_m": 51,
+          "worker_selected_client": true,
+          "worker_reason": "client_recording_distance_preserved",
+          "worker_nonvalid_segment_reasons": [
+            "stationary_or_too_short",
+            "suspicious_fast_for_cycling",
+            "suspicious_fast_for_cycling",
+            "stationary_or_too_short",
+            "pace_too_slow",
+            "pace_too_slow",
+            "pace_too_slow",
+            "stationary_or_too_short",
+            "pace_too_slow",
+            "pace_too_slow",
+            "pace_too_slow",
+            "stationary_or_too_short"
+          ],
+          "coverage": {
+            "full_prepared_phone_rows": 292,
+            "full_eligible_reference_epochs": 231,
+            "full_phone_reference_overlap_epochs": 192,
+            "longest_bookended_reference_epochs": 136,
+            "window_phone_rows": 136
+          },
+          "signed_distance_error_m": {
+            "raw": 161.43748025850115,
+            "fixed_alpha": 44.24945091310178,
+            "live": 97.42048203591335,
+            "local_saved": 97.42048203591335,
+            "worker_final": 97.42048203591335
+          },
+          "absolute_distance_error_m": {
+            "raw": 161.43748025850115,
+            "fixed_alpha": 44.24945091310178,
+            "live": 97.42048203591335,
+            "local_saved": 97.42048203591335,
+            "worker_final": 97.42048203591335
+          },
+          "worker_matches_local_exactly": true,
+          "local_matches_live_exactly_m": true
+        },
+        {
+          "session": "Google Pixel 7 Pro/dataset_06",
+          "reference_epochs": 349,
+          "common_position_epochs": 349,
+          "reference_distance_m": 340.687299171578,
+          "live_gps_distance_m": 336.42916652387987,
+          "local_saved_distance_m": 336.42916652387987,
+          "local_distance_policy": "recorded_gps_distance",
+          "p03_inserted_points": 0,
+          "position_errors": {
+            "raw": {
+              "n": 349,
+              "rmse_m": 2.8413134051364746,
+              "mae_m": 2.5181374447712175
+            },
+            "fixed_alpha": {
+              "n": 349,
+              "rmse_m": 4.075628729309581,
+              "mae_m": 3.4491244972637536
+            },
+            "aekf": {
+              "n": 349,
+              "rmse_m": 4.820760155058751,
+              "mae_m": 3.418447580980931
+            }
+          },
+          "route_length_m": {
+            "raw": 350.8100062134699,
+            "fixed_alpha": 322.6024970103785
+          },
+          "distance_m": {
+            "raw": 350.8100062134699,
+            "fixed_alpha": 322.6024970103785,
+            "live": 336.42916652387987,
+            "local_saved": 336.42916652387987,
+            "worker_final": 336.42916652387987
+          },
+          "distance_error_pct": {
+            "raw": 2.971260468619306,
+            "fixed_alpha": 5.308328841484509,
+            "live": 1.249865392121244,
+            "local_saved": 1.249865392121244,
+            "worker_final": 1.249865392121244
+          },
+          "worker_raw_audit_m": 322,
+          "worker_selected_client": true,
+          "worker_reason": "client_recording_distance_preserved",
+          "worker_nonvalid_segment_reasons": [
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "pace_too_slow",
+            "pace_too_slow",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "pace_too_slow",
+            "stationary_or_too_short",
+            "pace_too_slow",
+            "pace_too_slow"
+          ],
+          "coverage": {
+            "full_prepared_phone_rows": 732,
+            "full_eligible_reference_epochs": 699,
+            "full_phone_reference_overlap_epochs": 696,
+            "longest_bookended_reference_epochs": 349,
+            "window_phone_rows": 349
+          },
+          "signed_distance_error_m": {
+            "raw": 10.122707041891886,
+            "fixed_alpha": -18.08480216119949,
+            "live": -4.258132647698119,
+            "local_saved": -4.258132647698119,
+            "worker_final": -4.258132647698119
+          },
+          "absolute_distance_error_m": {
+            "raw": 10.122707041891886,
+            "fixed_alpha": 18.08480216119949,
+            "live": 4.258132647698119,
+            "local_saved": 4.258132647698119,
+            "worker_final": 4.258132647698119
+          },
+          "worker_matches_local_exactly": true,
+          "local_matches_live_exactly_m": true
+        },
+        {
+          "session": "Google Pixel 7 Pro/dataset_07",
+          "reference_epochs": 146,
+          "common_position_epochs": 146,
+          "reference_distance_m": 624.0288439572957,
+          "live_gps_distance_m": 585.0101489368942,
+          "local_saved_distance_m": 585.0101489368942,
+          "local_distance_policy": "recorded_gps_distance",
+          "p03_inserted_points": 0,
+          "position_errors": {
+            "raw": {
+              "n": 146,
+              "rmse_m": 3.4112620067333244,
+              "mae_m": 2.7271152675297428
+            },
+            "fixed_alpha": {
+              "n": 146,
+              "rmse_m": 4.224196300356795,
+              "mae_m": 3.5566851193914397
+            },
+            "aekf": {
+              "n": 146,
+              "rmse_m": 3.4760549857418375,
+              "mae_m": 2.7395459381191
+            }
+          },
+          "route_length_m": {
+            "raw": 585.3659092070849,
+            "fixed_alpha": 561.1662272947142
+          },
+          "distance_m": {
+            "raw": 585.3659092070849,
+            "fixed_alpha": 561.1662272947142,
+            "live": 585.0101489368942,
+            "local_saved": 585.0101489368942,
+            "worker_final": 585.0101489368942
+          },
+          "distance_error_pct": {
+            "raw": 6.195696741360355,
+            "fixed_alpha": 10.073671637345571,
+            "live": 6.252706969915594,
+            "local_saved": 6.252706969915594,
+            "worker_final": 6.252706969915594
+          },
+          "worker_raw_audit_m": 584,
+          "worker_selected_client": true,
+          "worker_reason": "client_recording_distance_preserved",
+          "worker_nonvalid_segment_reasons": [],
+          "coverage": {
+            "full_prepared_phone_rows": 691,
+            "full_eligible_reference_epochs": 500,
+            "full_phone_reference_overlap_epochs": 500,
+            "longest_bookended_reference_epochs": 146,
+            "window_phone_rows": 146
+          },
+          "signed_distance_error_m": {
+            "raw": -38.662934750210866,
+            "fixed_alpha": -62.86261666258156,
+            "live": -39.01869502040154,
+            "local_saved": -39.01869502040154,
+            "worker_final": -39.01869502040154
+          },
+          "absolute_distance_error_m": {
+            "raw": 38.662934750210866,
+            "fixed_alpha": 62.86261666258156,
+            "live": 39.01869502040154,
+            "local_saved": 39.01869502040154,
+            "worker_final": 39.01869502040154
+          },
+          "worker_matches_local_exactly": true,
+          "local_matches_live_exactly_m": true
+        },
+        {
+          "session": "Google Pixel 9 Pro/dataset_05",
+          "reference_epochs": 144,
+          "common_position_epochs": 121,
+          "reference_distance_m": 96.88095703753818,
+          "live_gps_distance_m": 88.25163834175355,
+          "local_saved_distance_m": 88.25163834175355,
+          "local_distance_policy": "recorded_gps_distance",
+          "p03_inserted_points": 0,
+          "position_errors": {
+            "raw": {
+              "n": 121,
+              "rmse_m": 3.0652451522831283,
+              "mae_m": 2.4748145171284985
+            },
+            "fixed_alpha": {
+              "n": 121,
+              "rmse_m": 6.857503679819109,
+              "mae_m": 6.321549665231553
+            },
+            "aekf": {
+              "n": 121,
+              "rmse_m": 4.34789675572279,
+              "mae_m": 4.101542316855763
+            }
+          },
+          "route_length_m": {
+            "raw": 95.29342651717056,
+            "fixed_alpha": 62.32700645877481
+          },
+          "distance_m": {
+            "raw": 95.29342651717056,
+            "fixed_alpha": 62.32700645877481,
+            "live": 88.25163834175355,
+            "local_saved": 88.25163834175355,
+            "worker_final": 88.25163834175355
+          },
+          "distance_error_pct": {
+            "raw": 1.6386404190376713,
+            "fixed_alpha": 35.66640094747913,
+            "live": 8.907136097387081,
+            "local_saved": 8.907136097387081,
+            "worker_final": 8.907136097387081
+          },
+          "worker_raw_audit_m": 80,
+          "worker_selected_client": true,
+          "worker_reason": "client_recording_distance_preserved",
+          "worker_nonvalid_segment_reasons": [
+            "pace_too_slow",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "pace_too_slow",
+            "pace_too_slow",
+            "stationary_or_too_short",
+            "pace_too_slow"
+          ],
+          "coverage": {
+            "full_prepared_phone_rows": 241,
+            "full_eligible_reference_epochs": 231,
+            "full_phone_reference_overlap_epochs": 166,
+            "longest_bookended_reference_epochs": 144,
+            "window_phone_rows": 121
+          },
+          "signed_distance_error_m": {
+            "raw": -1.587530520367622,
+            "fixed_alpha": -34.55395057876337,
+            "live": -8.629318695784633,
+            "local_saved": -8.629318695784633,
+            "worker_final": -8.629318695784633
+          },
+          "absolute_distance_error_m": {
+            "raw": 1.587530520367622,
+            "fixed_alpha": 34.55395057876337,
+            "live": 8.629318695784633,
+            "local_saved": 8.629318695784633,
+            "worker_final": 8.629318695784633
+          },
+          "worker_matches_local_exactly": true,
+          "local_matches_live_exactly_m": true
+        },
+        {
+          "session": "Google Pixel 9 Pro/dataset_06",
+          "reference_epochs": 349,
+          "common_position_epochs": 308,
+          "reference_distance_m": 340.687299171578,
+          "live_gps_distance_m": 340.34025622351714,
+          "local_saved_distance_m": 340.34025622351714,
+          "local_distance_policy": "recorded_gps_distance",
+          "p03_inserted_points": 0,
+          "position_errors": {
+            "raw": {
+              "n": 308,
+              "rmse_m": 4.648939771750293,
+              "mae_m": 4.029134250348275
+            },
+            "fixed_alpha": {
+              "n": 308,
+              "rmse_m": 7.046807457849815,
+              "mae_m": 5.428929271823298
+            },
+            "aekf": {
+              "n": 308,
+              "rmse_m": 5.384941502006014,
+              "mae_m": 3.7791177043772795
+            }
+          },
+          "route_length_m": {
+            "raw": 361.7291642745694,
+            "fixed_alpha": 320.8835852598364
+          },
+          "distance_m": {
+            "raw": 361.7291642745694,
+            "fixed_alpha": 320.8835852598364,
+            "live": 340.34025622351714,
+            "local_saved": 340.34025622351714,
+            "worker_final": 340.34025622351714
+          },
+          "distance_error_pct": {
+            "raw": 6.176298662778817,
+            "fixed_alpha": 5.81287120473721,
+            "live": 0.10186553737245928,
+            "local_saved": 0.10186553737245928,
+            "worker_final": 0.10186553737245928
+          },
+          "worker_raw_audit_m": 330,
+          "worker_selected_client": true,
+          "worker_reason": "client_recording_distance_preserved",
+          "worker_nonvalid_segment_reasons": [
+            "pace_too_slow",
+            "pace_too_slow",
+            "stationary_or_too_short",
+            "pace_too_slow",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "pace_too_slow",
+            "stationary_or_too_short",
+            "pace_too_slow"
+          ],
+          "coverage": {
+            "full_prepared_phone_rows": 659,
+            "full_eligible_reference_epochs": 699,
+            "full_phone_reference_overlap_epochs": 635,
+            "longest_bookended_reference_epochs": 349,
+            "window_phone_rows": 308
+          },
+          "signed_distance_error_m": {
+            "raw": 21.041865102991437,
+            "fixed_alpha": -19.803713911741568,
+            "live": -0.3470429480608459,
+            "local_saved": -0.3470429480608459,
+            "worker_final": -0.3470429480608459
+          },
+          "absolute_distance_error_m": {
+            "raw": 21.041865102991437,
+            "fixed_alpha": 19.803713911741568,
+            "live": 0.3470429480608459,
+            "local_saved": 0.3470429480608459,
+            "worker_final": 0.3470429480608459
+          },
+          "worker_matches_local_exactly": true,
+          "local_matches_live_exactly_m": true
+        },
+        {
+          "session": "Google Pixel 9 Pro/dataset_07",
+          "reference_epochs": 146,
+          "common_position_epochs": 146,
+          "reference_distance_m": 624.0288439572957,
+          "live_gps_distance_m": 585.8630418252759,
+          "local_saved_distance_m": 585.8630418252759,
+          "local_distance_policy": "recorded_gps_distance",
+          "p03_inserted_points": 0,
+          "position_errors": {
+            "raw": {
+              "n": 146,
+              "rmse_m": 10.538868723843123,
+              "mae_m": 10.024548496603808
+            },
+            "fixed_alpha": {
+              "n": 146,
+              "rmse_m": 12.473782179133616,
+              "mae_m": 12.104098739106892
+            },
+            "aekf": {
+              "n": 146,
+              "rmse_m": 10.776043513881918,
+              "mae_m": 10.238434744780859
+            }
+          },
+          "route_length_m": {
+            "raw": 586.3173285597825,
+            "fixed_alpha": 564.1764371629572
+          },
+          "distance_m": {
+            "raw": 586.3173285597825,
+            "fixed_alpha": 564.1764371629572,
+            "live": 585.8630418252759,
+            "local_saved": 585.8630418252759,
+            "worker_final": 585.8630418252759
+          },
+          "distance_error_pct": {
+            "raw": 6.0432327387889115,
+            "fixed_alpha": 9.591288507560467,
+            "live": 6.116031735006091,
+            "local_saved": 6.116031735006091,
+            "worker_final": 6.116031735006091
+          },
+          "worker_raw_audit_m": 585,
+          "worker_selected_client": true,
+          "worker_reason": "client_recording_distance_preserved",
+          "worker_nonvalid_segment_reasons": [],
+          "coverage": {
+            "full_prepared_phone_rows": 670,
+            "full_eligible_reference_epochs": 500,
+            "full_phone_reference_overlap_epochs": 483,
+            "longest_bookended_reference_epochs": 146,
+            "window_phone_rows": 146
+          },
+          "signed_distance_error_m": {
+            "raw": -37.71151539751327,
+            "fixed_alpha": -59.85240679433855,
+            "live": -38.16580213201985,
+            "local_saved": -38.16580213201985,
+            "worker_final": -38.16580213201985
+          },
+          "absolute_distance_error_m": {
+            "raw": 37.71151539751327,
+            "fixed_alpha": 59.85240679433855,
+            "live": 38.16580213201985,
+            "local_saved": 38.16580213201985,
+            "worker_final": 38.16580213201985
+          },
+          "worker_matches_local_exactly": true,
+          "local_matches_live_exactly_m": true
+        },
+        {
+          "session": "Xiaomi 15T Pro/dataset_05",
+          "reference_epochs": 155,
+          "common_position_epochs": 155,
+          "reference_distance_m": 101.36277963124725,
+          "live_gps_distance_m": 87.01953062811428,
+          "local_saved_distance_m": 87.01953062811428,
+          "local_distance_policy": "recorded_gps_distance",
+          "p03_inserted_points": 0,
+          "position_errors": {
+            "raw": {
+              "n": 155,
+              "rmse_m": 2.1810172418440485,
+              "mae_m": 2.051261846801214
+            },
+            "fixed_alpha": {
+              "n": 155,
+              "rmse_m": 6.595338950565063,
+              "mae_m": 6.001882636787837
+            },
+            "aekf": {
+              "n": 155,
+              "rmse_m": 2.7955208924733954,
+              "mae_m": 2.6345190627468233
+            }
+          },
+          "route_length_m": {
+            "raw": 91.40525188540681,
+            "fixed_alpha": 9.591037906018865
+          },
+          "distance_m": {
+            "raw": 91.40525188540681,
+            "fixed_alpha": 9.591037906018865,
+            "live": 87.01953062811428,
+            "local_saved": 87.01953062811428,
+            "worker_final": 87.01953062811428
+          },
+          "distance_error_pct": {
+            "raw": 9.823653003662121,
+            "fixed_alpha": 90.53790953552124,
+            "live": 14.15041009659857,
+            "local_saved": 14.15041009659857,
+            "worker_final": 14.15041009659857
+          },
+          "worker_raw_audit_m": 53,
+          "worker_selected_client": true,
+          "worker_reason": "client_recording_distance_preserved",
+          "worker_nonvalid_segment_reasons": [
+            "pace_too_slow",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "pace_too_slow",
+            "pace_too_slow",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "stationary_or_too_short"
+          ],
+          "coverage": {
+            "full_prepared_phone_rows": 307,
+            "full_eligible_reference_epochs": 231,
+            "full_phone_reference_overlap_epochs": 211,
+            "longest_bookended_reference_epochs": 155,
+            "window_phone_rows": 155
+          },
+          "signed_distance_error_m": {
+            "raw": -9.957527745840437,
+            "fixed_alpha": -91.77174172522838,
+            "live": -14.343249003132968,
+            "local_saved": -14.343249003132968,
+            "worker_final": -14.343249003132968
+          },
+          "absolute_distance_error_m": {
+            "raw": 9.957527745840437,
+            "fixed_alpha": 91.77174172522838,
+            "live": 14.343249003132968,
+            "local_saved": 14.343249003132968,
+            "worker_final": 14.343249003132968
+          },
+          "worker_matches_local_exactly": true,
+          "local_matches_live_exactly_m": true
+        },
+        {
+          "session": "Xiaomi 15T Pro/dataset_06",
+          "reference_epochs": 349,
+          "common_position_epochs": 349,
+          "reference_distance_m": 340.687299171578,
+          "live_gps_distance_m": 342.7088679209753,
+          "local_saved_distance_m": 342.7088679209753,
+          "local_distance_policy": "recorded_gps_distance",
+          "p03_inserted_points": 0,
+          "position_errors": {
+            "raw": {
+              "n": 349,
+              "rmse_m": 5.934432898449321,
+              "mae_m": 5.267282564093348
+            },
+            "fixed_alpha": {
+              "n": 349,
+              "rmse_m": 6.830172471282689,
+              "mae_m": 6.24890860590686
+            },
+            "aekf": {
+              "n": 349,
+              "rmse_m": 6.785648464913467,
+              "mae_m": 6.238526741987765
+            }
+          },
+          "route_length_m": {
+            "raw": 348.7185934378814,
+            "fixed_alpha": 322.472280426148
+          },
+          "distance_m": {
+            "raw": 348.7185934378814,
+            "fixed_alpha": 322.472280426148,
+            "live": 342.7088679209753,
+            "local_saved": 342.7088679209753,
+            "worker_final": 342.7088679209753
+          },
+          "distance_error_pct": {
+            "raw": 2.357380003842955,
+            "fixed_alpha": 5.346550572833791,
+            "live": 0.5933795460861043,
+            "local_saved": 0.5933795460861043,
+            "worker_final": 0.5933795460861043
+          },
+          "worker_raw_audit_m": 337,
+          "worker_selected_client": true,
+          "worker_reason": "client_recording_distance_preserved",
+          "worker_nonvalid_segment_reasons": [
+            "pace_too_slow",
+            "pace_too_slow",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "pace_too_slow"
+          ],
+          "coverage": {
+            "full_prepared_phone_rows": 712,
+            "full_eligible_reference_epochs": 699,
+            "full_phone_reference_overlap_epochs": 687,
+            "longest_bookended_reference_epochs": 349,
+            "window_phone_rows": 349
+          },
+          "signed_distance_error_m": {
+            "raw": 8.031294266303405,
+            "fixed_alpha": -18.215018745429973,
+            "live": 2.021568749397318,
+            "local_saved": 2.021568749397318,
+            "worker_final": 2.021568749397318
+          },
+          "absolute_distance_error_m": {
+            "raw": 8.031294266303405,
+            "fixed_alpha": 18.215018745429973,
+            "live": 2.021568749397318,
+            "local_saved": 2.021568749397318,
+            "worker_final": 2.021568749397318
+          },
+          "worker_matches_local_exactly": true,
+          "local_matches_live_exactly_m": true
+        },
+        {
+          "session": "Xiaomi 15T Pro/dataset_07",
+          "reference_epochs": 146,
+          "common_position_epochs": 146,
+          "reference_distance_m": 624.0288439572957,
+          "live_gps_distance_m": 581.965871132074,
+          "local_saved_distance_m": 581.965871132074,
+          "local_distance_policy": "recorded_gps_distance",
+          "p03_inserted_points": 0,
+          "position_errors": {
+            "raw": {
+              "n": 146,
+              "rmse_m": 4.811074682121687,
+              "mae_m": 4.1421338716344325
+            },
+            "fixed_alpha": {
+              "n": 146,
+              "rmse_m": 5.844586815054603,
+              "mae_m": 5.076936623753326
+            },
+            "aekf": {
+              "n": 146,
+              "rmse_m": 4.844000840468333,
+              "mae_m": 4.189806476426032
+            }
+          },
+          "route_length_m": {
+            "raw": 582.3584577121502,
+            "fixed_alpha": 551.4784690430388
+          },
+          "distance_m": {
+            "raw": 582.3584577121502,
+            "fixed_alpha": 551.4784690430388,
+            "live": 581.965871132074,
+            "local_saved": 581.965871132074,
+            "worker_final": 581.965871132074
+          },
+          "distance_error_pct": {
+            "raw": 6.677637844573284,
+            "fixed_alpha": 11.626125237124747,
+            "live": 6.740549452566696,
+            "local_saved": 6.740549452566696,
+            "worker_final": 6.740549452566696
+          },
+          "worker_raw_audit_m": 581,
+          "worker_selected_client": true,
+          "worker_reason": "client_recording_distance_preserved",
+          "worker_nonvalid_segment_reasons": [],
+          "coverage": {
+            "full_prepared_phone_rows": 680,
+            "full_eligible_reference_epochs": 500,
+            "full_phone_reference_overlap_epochs": 498,
+            "longest_bookended_reference_epochs": 146,
+            "window_phone_rows": 146
+          },
+          "signed_distance_error_m": {
+            "raw": -41.67038624514555,
+            "fixed_alpha": -72.55037491425696,
+            "live": -42.06297282522178,
+            "local_saved": -42.06297282522178,
+            "worker_final": -42.06297282522178
+          },
+          "absolute_distance_error_m": {
+            "raw": 41.67038624514555,
+            "fixed_alpha": 72.55037491425696,
+            "live": 42.06297282522178,
+            "local_saved": 42.06297282522178,
+            "worker_final": 42.06297282522178
+          },
+          "worker_matches_local_exactly": true,
+          "local_matches_live_exactly_m": true
+        }
+      ],
+      "exclusions": {},
+      "registered_route_pairs": 10,
+      "full_eligible_reference_epochs": 4565,
+      "full_phone_reference_overlap_epochs": 4343,
+      "window_reference_epochs": 2177,
+      "mean_signed_distance_error_m": {
+        "raw": 8.068758655486594,
+        "fixed_alpha": -42.84827428205048,
+        "live": -4.837406738255581,
+        "local_saved": -4.837406738255581,
+        "worker_final": -4.837406738255581
+      },
+      "mean_absolute_distance_error_m": {
+        "raw": 33.986737587302144,
+        "fixed_alpha": 51.69816446467084,
+        "live": 24.725816895317713,
+        "local_saved": 24.725816895317713,
+        "worker_final": 24.725816895317713
+      },
+      "worker_matches_local_exactly": 10,
+      "local_matches_live_exactly_m": 10,
+      "max_roundtrip_live_local_abs_m": 0.0,
+      "stock_replay_output_sha256": "9c69af8829def8df59b065744a9de0e7c84d2206374d33db3988b1138e131b0b",
+      "worker_output_sha256": "8db8e85b88d546fae467507cd61c3fdcdfcb84442b2eca7e109bf0fba720557f"
+    },
+    "pedroam": {
+      "activity": "walking",
+      "reference_roles": [
+        "PedRoamRigGnssIns"
+      ],
+      "session_count": 4,
+      "skipped_sessions": [],
+      "worker_selected_client_count": 4,
+      "pooled_position_error": {
+        "raw": {
+          "epochs": 3066,
+          "rmse_m": 16.089098547425994,
+          "mae_m": 12.649887900752953
+        },
+        "fixed_alpha": {
+          "epochs": 3066,
+          "rmse_m": 56.21366531302203,
+          "mae_m": 40.20035400732308
+        },
+        "aekf": {
+          "epochs": 3066,
+          "rmse_m": 16.453951896153605,
+          "mae_m": 12.81799899907383
+        }
+      },
+      "mean_session_distance_error_pct": {
+        "raw": 8.279344363463558,
+        "fixed_alpha": 59.17602362794642,
+        "live": 7.627963414526967,
+        "local_saved": 7.627963414526965,
+        "worker_final": 7.627963414526965
+      },
+      "sessions": [
+        {
+          "session": "P02/span_01",
+          "reference_epochs": 927,
+          "common_position_epochs": 927,
+          "reference_distance_m": 979.3928108203665,
+          "live_gps_distance_m": 1045.6971686035126,
+          "local_saved_distance_m": 1045.6971686035126,
+          "local_distance_policy": "recorded_gps_distance",
+          "p03_inserted_points": 0,
+          "position_errors": {
+            "raw": {
+              "n": 927,
+              "rmse_m": 11.606065498364769,
+              "mae_m": 10.510380838629436
+            },
+            "fixed_alpha": {
+              "n": 927,
+              "rmse_m": 65.66554150672992,
+              "mae_m": 43.48643970205398
+            },
+            "aekf": {
+              "n": 927,
+              "rmse_m": 11.653362856834073,
+              "mae_m": 10.505449257023239
+            }
+          },
+          "route_length_m": {
+            "raw": 1051.220670995027,
+            "fixed_alpha": 9.283763778626223
+          },
+          "distance_m": {
+            "raw": 1051.220670995027,
+            "fixed_alpha": 9.283763778626223,
+            "live": 1045.6971686035126,
+            "local_saved": 1045.6971686035126,
+            "worker_final": 1045.6971686035126
+          },
+          "distance_error_pct": {
+            "raw": 7.333917441613173,
+            "fixed_alpha": 99.05208985852674,
+            "live": 6.7699453223071675,
+            "local_saved": 6.7699453223071675,
+            "worker_final": 6.7699453223071675
+          },
+          "worker_raw_audit_m": 1016,
+          "worker_selected_client": true,
+          "worker_reason": "client_recording_distance_preserved",
+          "worker_nonvalid_segment_reasons": [
+            "stationary_or_too_short",
+            "pace_too_slow",
+            "pace_too_slow",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "pace_too_slow",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "stationary_or_too_short"
+          ],
+          "coverage": {
+            "full_prepared_phone_rows": 927,
+            "full_eligible_reference_epochs": 927,
+            "full_phone_reference_overlap_epochs": 927,
+            "longest_bookended_reference_epochs": 927,
+            "window_phone_rows": 927
+          },
+          "signed_distance_error_m": {
+            "raw": 71.82786017466037,
+            "fixed_alpha": -970.1090470417403,
+            "live": 66.30435778314609,
+            "local_saved": 66.30435778314609,
+            "worker_final": 66.30435778314609
+          },
+          "absolute_distance_error_m": {
+            "raw": 71.82786017466037,
+            "fixed_alpha": 970.1090470417403,
+            "live": 66.30435778314609,
+            "local_saved": 66.30435778314609,
+            "worker_final": 66.30435778314609
+          },
+          "worker_matches_local_exactly": true,
+          "local_matches_live_exactly_m": true
+        },
+        {
+          "session": "P02/span_02",
+          "reference_epochs": 606,
+          "common_position_epochs": 606,
+          "reference_distance_m": 665.7881602787814,
+          "live_gps_distance_m": 729.0355782458747,
+          "local_saved_distance_m": 729.0355782458747,
+          "local_distance_policy": "recorded_gps_distance",
+          "p03_inserted_points": 0,
+          "position_errors": {
+            "raw": {
+              "n": 606,
+              "rmse_m": 20.305370607863484,
+              "mae_m": 15.873133841624766
+            },
+            "fixed_alpha": {
+              "n": 606,
+              "rmse_m": 52.651558216936316,
+              "mae_m": 41.5916520700507
+            },
+            "aekf": {
+              "n": 606,
+              "rmse_m": 20.676437679714862,
+              "mae_m": 16.12604720851667
+            }
+          },
+          "route_length_m": {
+            "raw": 730.3790858899425,
+            "fixed_alpha": 102.91257636541675
+          },
+          "distance_m": {
+            "raw": 730.3790858899425,
+            "fixed_alpha": 102.91257636541675,
+            "live": 729.0355782458747,
+            "local_saved": 729.0355782458747,
+            "worker_final": 729.0355782458747
+          },
+          "distance_error_pct": {
+            "raw": 9.701422984769707,
+            "fixed_alpha": 84.54274459877377,
+            "live": 9.499630924738893,
+            "local_saved": 9.499630924738893,
+            "worker_final": 9.499630924738893
+          },
+          "worker_raw_audit_m": 664,
+          "worker_selected_client": true,
+          "worker_reason": "client_recording_distance_preserved",
+          "worker_nonvalid_segment_reasons": [
+            "speed_too_fast",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "stationary_or_too_short"
+          ],
+          "coverage": {
+            "full_prepared_phone_rows": 606,
+            "full_eligible_reference_epochs": 606,
+            "full_phone_reference_overlap_epochs": 606,
+            "longest_bookended_reference_epochs": 606,
+            "window_phone_rows": 606
+          },
+          "signed_distance_error_m": {
+            "raw": 64.59092561116108,
+            "fixed_alpha": -562.8755839133647,
+            "live": 63.24741796709327,
+            "local_saved": 63.24741796709327,
+            "worker_final": 63.24741796709327
+          },
+          "absolute_distance_error_m": {
+            "raw": 64.59092561116108,
+            "fixed_alpha": 562.8755839133647,
+            "live": 63.24741796709327,
+            "local_saved": 63.24741796709327,
+            "worker_final": 63.24741796709327
+          },
+          "worker_matches_local_exactly": true,
+          "local_matches_live_exactly_m": true
+        },
+        {
+          "session": "P04/span_01",
+          "reference_epochs": 927,
+          "common_position_epochs": 926,
+          "reference_distance_m": 977.8543947788343,
+          "live_gps_distance_m": 1023.401824549626,
+          "local_saved_distance_m": 1023.4018245496259,
+          "local_distance_policy": "recorded_gps_distance",
+          "p03_inserted_points": 31,
+          "position_errors": {
+            "raw": {
+              "n": 926,
+              "rmse_m": 9.280026529952567,
+              "mae_m": 8.161606429605886
+            },
+            "fixed_alpha": {
+              "n": 926,
+              "rmse_m": 59.59805825083311,
+              "mae_m": 41.946644060934915
+            },
+            "aekf": {
+              "n": 926,
+              "rmse_m": 9.219161794335575,
+              "mae_m": 8.03937145213859
+            }
+          },
+          "route_length_m": {
+            "raw": 1030.2674816660722,
+            "fixed_alpha": 699.564979506019
+          },
+          "distance_m": {
+            "raw": 1030.2674816660722,
+            "fixed_alpha": 699.564979506019,
+            "live": 1023.401824549626,
+            "local_saved": 1023.4018245496259,
+            "worker_final": 1023.4018245496259
+          },
+          "distance_error_pct": {
+            "raw": 5.360009339538983,
+            "fixed_alpha": 28.45918745763343,
+            "live": 4.657894878213785,
+            "local_saved": 4.657894878213773,
+            "worker_final": 4.657894878213773
+          },
+          "worker_raw_audit_m": 961,
+          "worker_selected_client": true,
+          "worker_reason": "client_recording_distance_preserved",
+          "worker_nonvalid_segment_reasons": [
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "speed_too_fast",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "stationary_or_too_short"
+          ],
+          "coverage": {
+            "full_prepared_phone_rows": 926,
+            "full_eligible_reference_epochs": 927,
+            "full_phone_reference_overlap_epochs": 926,
+            "longest_bookended_reference_epochs": 927,
+            "window_phone_rows": 926
+          },
+          "signed_distance_error_m": {
+            "raw": 52.41308688723791,
+            "fixed_alpha": -278.2894152728153,
+            "live": 45.54742977079172,
+            "local_saved": 45.54742977079161,
+            "worker_final": 45.54742977079161
+          },
+          "absolute_distance_error_m": {
+            "raw": 52.41308688723791,
+            "fixed_alpha": 278.2894152728153,
+            "live": 45.54742977079172,
+            "local_saved": 45.54742977079161,
+            "worker_final": 45.54742977079161
+          },
+          "worker_matches_local_exactly": true,
+          "local_matches_live_exactly_m": false
+        },
+        {
+          "session": "P04/span_02",
+          "reference_epochs": 607,
+          "common_position_epochs": 607,
+          "reference_distance_m": 666.265365999003,
+          "live_gps_distance_m": 730.1227873602274,
+          "local_saved_distance_m": 730.1227873602274,
+          "local_distance_policy": "recorded_gps_distance",
+          "p03_inserted_points": 24,
+          "position_errors": {
+            "raw": {
+              "n": 607,
+              "rmse_m": 23.638880762852654,
+              "mae_m": 19.546402972750258
+            },
+            "fixed_alpha": {
+              "n": 607,
+              "rmse_m": 34.49484858834988,
+              "mae_m": 31.12886693207919
+            },
+            "aekf": {
+              "n": 607,
+              "rmse_m": 24.568800002474287,
+              "mae_m": 20.33705254836636
+            }
+          },
+          "route_length_m": {
+            "raw": 737.7025230165201,
+            "fixed_alpha": 502.0304695925689
+          },
+          "distance_m": {
+            "raw": 737.7025230165201,
+            "fixed_alpha": 502.0304695925689,
+            "live": 730.1227873602274,
+            "local_saved": 730.1227873602274,
+            "worker_final": 730.1227873602274
+          },
+          "distance_error_pct": {
+            "raw": 10.722027687932371,
+            "fixed_alpha": 24.65007259685173,
+            "live": 9.584382532848023,
+            "local_saved": 9.584382532848023,
+            "worker_final": 9.584382532848023
+          },
+          "worker_raw_audit_m": 599,
+          "worker_selected_client": true,
+          "worker_reason": "client_recording_distance_preserved",
+          "worker_nonvalid_segment_reasons": [
+            "speed_too_fast",
+            "speed_too_fast",
+            "speed_too_fast",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "stationary_or_too_short"
+          ],
+          "coverage": {
+            "full_prepared_phone_rows": 607,
+            "full_eligible_reference_epochs": 607,
+            "full_phone_reference_overlap_epochs": 607,
+            "longest_bookended_reference_epochs": 607,
+            "window_phone_rows": 607
+          },
+          "signed_distance_error_m": {
+            "raw": 71.43715701751705,
+            "fixed_alpha": -164.23489640643413,
+            "live": 63.8574213612244,
+            "local_saved": 63.8574213612244,
+            "worker_final": 63.8574213612244
+          },
+          "absolute_distance_error_m": {
+            "raw": 71.43715701751705,
+            "fixed_alpha": 164.23489640643413,
+            "live": 63.8574213612244,
+            "local_saved": 63.8574213612244,
+            "worker_final": 63.8574213612244
+          },
+          "worker_matches_local_exactly": true,
+          "local_matches_live_exactly_m": true
+        }
+      ],
+      "exclusions": {},
+      "registered_route_pairs": 4,
+      "full_eligible_reference_epochs": 3067,
+      "full_phone_reference_overlap_epochs": 3066,
+      "window_reference_epochs": 3067,
+      "mean_signed_distance_error_m": {
+        "raw": 65.0672574226441,
+        "fixed_alpha": -493.8772356585886,
+        "live": 59.73915672056387,
+        "local_saved": 59.73915672056384,
+        "worker_final": 59.73915672056384
+      },
+      "mean_absolute_distance_error_m": {
+        "raw": 65.0672574226441,
+        "fixed_alpha": 493.8772356585886,
+        "live": 59.73915672056387,
+        "local_saved": 59.73915672056384,
+        "worker_final": 59.73915672056384
+      },
+      "worker_matches_local_exactly": 4,
+      "local_matches_live_exactly_m": 3,
+      "max_roundtrip_live_local_abs_m": 1.1368683772161603e-13,
+      "stock_replay_output_sha256": "2be4ea3c54056aaa704b259b4c762336b389e1461d6bd7ce261a7a62fb712687",
+      "worker_output_sha256": "0611a7b11de7f51b3829bfc2909a97a460dcb7e68c42828e01c9e1165ba4864c"
+    },
+    "cycle_phase_only": {
+      "activity": "cycling",
+      "reference_roles": [
+        "GNSSPhaseMeasuredRTK"
+      ],
+      "session_count": 4,
+      "skipped_sessions": [
+        "Google Pixel 7 Pro/dataset_05",
+        "Google Pixel 7 Pro/dataset_07",
+        "Google Pixel 9 Pro/dataset_05",
+        "Google Pixel 9 Pro/dataset_07",
+        "Xiaomi 15T Pro/dataset_05",
+        "Xiaomi 15T Pro/dataset_07"
+      ],
+      "worker_selected_client_count": 4,
+      "pooled_position_error": {
+        "raw": {
+          "epochs": 793,
+          "rmse_m": 3.700030540696685,
+          "mae_m": 3.3271734965239963
+        },
+        "fixed_alpha": {
+          "epochs": 793,
+          "rmse_m": 4.765555140989212,
+          "mae_m": 3.915133300765103
+        },
+        "aekf": {
+          "epochs": 793,
+          "rmse_m": 5.129649575571735,
+          "mae_m": 3.8810855753336253
+        }
+      },
+      "mean_session_distance_error_pct": {
+        "raw": 27.85671612724573,
+        "fixed_alpha": 42.32897016714975,
+        "live": 5.1628628463005235,
+        "local_saved": 5.1628628463005235,
+        "worker_final": 5.1628628463005235
+      },
+      "sessions": [
+        {
+          "session": "Google Pixel 7 Pro/dataset_04",
+          "reference_epochs": 78,
+          "common_position_epochs": 78,
+          "reference_distance_m": 43.857766908502796,
+          "live_gps_distance_m": 43.713071587946,
+          "local_saved_distance_m": 43.713071587946,
+          "local_distance_policy": "recorded_gps_distance",
+          "p03_inserted_points": 0,
+          "position_errors": {
+            "raw": {
+              "n": 78,
+              "rmse_m": 1.4187374846591194,
+              "mae_m": 1.32020816898751
+            },
+            "fixed_alpha": {
+              "n": 78,
+              "rmse_m": 1.20901840037642,
+              "mae_m": 0.8585004292415542
+            },
+            "aekf": {
+              "n": 78,
+              "rmse_m": 1.1729474603292656,
+              "mae_m": 0.8776677969949112
+            }
+          },
+          "route_length_m": {
+            "raw": 47.07947903372283,
+            "fixed_alpha": 39.652045601023616
+          },
+          "distance_m": {
+            "raw": 47.07947903372283,
+            "fixed_alpha": 39.652045601023616,
+            "live": 43.713071587946,
+            "local_saved": 43.713071587946,
+            "worker_final": 43.713071587946
+          },
+          "distance_error_pct": {
+            "raw": 7.345818887544493,
+            "fixed_alpha": 9.589456107633717,
+            "live": 0.32991948919484765,
+            "local_saved": 0.32991948919484765,
+            "worker_final": 0.32991948919484765
+          },
+          "worker_raw_audit_m": 41,
+          "worker_selected_client": true,
+          "worker_reason": "client_recording_distance_preserved",
+          "worker_nonvalid_segment_reasons": [
+            "stationary_or_too_short",
+            "pace_too_slow"
+          ],
+          "coverage": {
+            "full_prepared_phone_rows": 1083,
+            "full_eligible_reference_epochs": 202,
+            "full_phone_reference_overlap_epochs": 202,
+            "longest_bookended_reference_epochs": 78,
+            "window_phone_rows": 78
+          },
+          "signed_distance_error_m": {
+            "raw": 3.221712125220037,
+            "fixed_alpha": -4.20572130747918,
+            "live": -0.14469532055679935,
+            "local_saved": -0.14469532055679935,
+            "worker_final": -0.14469532055679935
+          },
+          "absolute_distance_error_m": {
+            "raw": 3.221712125220037,
+            "fixed_alpha": 4.20572130747918,
+            "live": 0.14469532055679935,
+            "local_saved": 0.14469532055679935,
+            "worker_final": 0.14469532055679935
+          },
+          "worker_matches_local_exactly": true,
+          "local_matches_live_exactly_m": true
+        },
+        {
+          "session": "Google Pixel 7 Pro/dataset_06",
+          "reference_epochs": 252,
+          "common_position_epochs": 252,
+          "reference_distance_m": 44.70123707663551,
+          "live_gps_distance_m": 43.506617262386655,
+          "local_saved_distance_m": 43.506617262386655,
+          "local_distance_policy": "recorded_gps_distance",
+          "p03_inserted_points": 0,
+          "position_errors": {
+            "raw": {
+              "n": 252,
+              "rmse_m": 2.9932076506424266,
+              "mae_m": 2.7773562308221686
+            },
+            "fixed_alpha": {
+              "n": 252,
+              "rmse_m": 4.088139074061233,
+              "mae_m": 3.466237874259778
+            },
+            "aekf": {
+              "n": 252,
+              "rmse_m": 5.435011771898035,
+              "mae_m": 3.933007642537519
+            }
+          },
+          "route_length_m": {
+            "raw": 57.726435860652195,
+            "fixed_alpha": 35.40604917456652
+          },
+          "distance_m": {
+            "raw": 57.726435860652195,
+            "fixed_alpha": 35.40604917456652,
+            "live": 43.506617262386655,
+            "local_saved": 43.506617262386655,
+            "worker_final": 43.506617262386655
+          },
+          "distance_error_pct": {
+            "raw": 29.138340761546203,
+            "fixed_alpha": 20.794028331102737,
+            "live": 2.6724535882548492,
+            "local_saved": 2.6724535882548492,
+            "worker_final": 2.6724535882548492
+          },
+          "worker_raw_audit_m": 30,
+          "worker_selected_client": true,
+          "worker_reason": "client_recording_distance_preserved",
+          "worker_nonvalid_segment_reasons": [
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "pace_too_slow",
+            "pace_too_slow",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "pace_too_slow",
+            "stationary_or_too_short",
+            "pace_too_slow",
+            "pace_too_slow"
+          ],
+          "coverage": {
+            "full_prepared_phone_rows": 732,
+            "full_eligible_reference_epochs": 354,
+            "full_phone_reference_overlap_epochs": 354,
+            "longest_bookended_reference_epochs": 252,
+            "window_phone_rows": 252
+          },
+          "signed_distance_error_m": {
+            "raw": 13.025198784016688,
+            "fixed_alpha": -9.295187902068989,
+            "live": -1.1946198142488527,
+            "local_saved": -1.1946198142488527,
+            "worker_final": -1.1946198142488527
+          },
+          "absolute_distance_error_m": {
+            "raw": 13.025198784016688,
+            "fixed_alpha": 9.295187902068989,
+            "live": 1.1946198142488527,
+            "local_saved": 1.1946198142488527,
+            "worker_final": 1.1946198142488527
+          },
+          "worker_matches_local_exactly": true,
+          "local_matches_live_exactly_m": true
+        },
+        {
+          "session": "Google Pixel 9 Pro/dataset_06",
+          "reference_epochs": 252,
+          "common_position_epochs": 211,
+          "reference_distance_m": 44.70123707663551,
+          "live_gps_distance_m": 47.65129146248437,
+          "local_saved_distance_m": 47.65129146248437,
+          "local_distance_policy": "recorded_gps_distance",
+          "p03_inserted_points": 0,
+          "position_errors": {
+            "raw": {
+              "n": 211,
+              "rmse_m": 3.493888022885426,
+              "mae_m": 3.03431338066285
+            },
+            "fixed_alpha": {
+              "n": 211,
+              "rmse_m": 5.115534069293539,
+              "mae_m": 3.5012260682389393
+            },
+            "aekf": {
+              "n": 211,
+              "rmse_m": 4.321562829480205,
+              "mae_m": 2.3637127189607403
+            }
+          },
+          "route_length_m": {
+            "raw": 67.38391065462926,
+            "fixed_alpha": 27.29797433830955
+          },
+          "distance_m": {
+            "raw": 67.38391065462926,
+            "fixed_alpha": 27.29797433830955,
+            "live": 47.65129146248437,
+            "local_saved": 47.65129146248437,
+            "worker_final": 47.65129146248437
+          },
+          "distance_error_pct": {
+            "raw": 50.74283187981292,
+            "fixed_alpha": 38.93239622986254,
+            "live": 6.599491599732041,
+            "local_saved": 6.599491599732041,
+            "worker_final": 6.599491599732041
+          },
+          "worker_raw_audit_m": 36,
+          "worker_selected_client": true,
+          "worker_reason": "client_recording_distance_preserved",
+          "worker_nonvalid_segment_reasons": [
+            "pace_too_slow",
+            "pace_too_slow",
+            "stationary_or_too_short",
+            "pace_too_slow",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "pace_too_slow",
+            "stationary_or_too_short",
+            "pace_too_slow"
+          ],
+          "coverage": {
+            "full_prepared_phone_rows": 659,
+            "full_eligible_reference_epochs": 354,
+            "full_phone_reference_overlap_epochs": 307,
+            "longest_bookended_reference_epochs": 252,
+            "window_phone_rows": 211
+          },
+          "signed_distance_error_m": {
+            "raw": 22.682673577993754,
+            "fixed_alpha": -17.403262738325957,
+            "live": 2.9500543858488655,
+            "local_saved": 2.9500543858488655,
+            "worker_final": 2.9500543858488655
+          },
+          "absolute_distance_error_m": {
+            "raw": 22.682673577993754,
+            "fixed_alpha": 17.403262738325957,
+            "live": 2.9500543858488655,
+            "local_saved": 2.9500543858488655,
+            "worker_final": 2.9500543858488655
+          },
+          "worker_matches_local_exactly": true,
+          "local_matches_live_exactly_m": true
+        },
+        {
+          "session": "Xiaomi 15T Pro/dataset_06",
+          "reference_epochs": 252,
+          "common_position_epochs": 252,
+          "reference_distance_m": 44.70123707663551,
+          "live_gps_distance_m": 49.64053902697609,
+          "local_saved_distance_m": 49.64053902697609,
+          "local_distance_policy": "recorded_gps_distance",
+          "p03_inserted_points": 0,
+          "position_errors": {
+            "raw": {
+              "n": 252,
+              "rmse_m": 4.824654556968425,
+              "mae_m": 4.743406555854982
+            },
+            "fixed_alpha": {
+              "n": 252,
+              "rmse_m": 5.691188213960195,
+              "mae_m": 5.6566945607698615
+            },
+            "aekf": {
+              "n": 252,
+              "rmse_m": 6.0992469190905485,
+              "mae_m": 6.029291521642026
+            }
+          },
+          "route_length_m": {
+            "raw": 55.51887966970541,
+            "fixed_alpha": 0
+          },
+          "distance_m": {
+            "raw": 55.51887966970541,
+            "fixed_alpha": 0,
+            "live": 49.64053902697609,
+            "local_saved": 49.64053902697609,
+            "worker_final": 49.64053902697609
+          },
+          "distance_error_pct": {
+            "raw": 24.199872980079295,
+            "fixed_alpha": 100,
+            "live": 11.049586708020358,
+            "local_saved": 11.049586708020358,
+            "worker_final": 11.049586708020358
+          },
+          "worker_raw_audit_m": 44,
+          "worker_selected_client": true,
+          "worker_reason": "client_recording_distance_preserved",
+          "worker_nonvalid_segment_reasons": [
+            "pace_too_slow",
+            "pace_too_slow",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "stationary_or_too_short",
+            "pace_too_slow"
+          ],
+          "coverage": {
+            "full_prepared_phone_rows": 712,
+            "full_eligible_reference_epochs": 354,
+            "full_phone_reference_overlap_epochs": 354,
+            "longest_bookended_reference_epochs": 252,
+            "window_phone_rows": 252
+          },
+          "signed_distance_error_m": {
+            "raw": 10.817642593069905,
+            "fixed_alpha": -44.70123707663551,
+            "live": 4.939301950340585,
+            "local_saved": 4.939301950340585,
+            "worker_final": 4.939301950340585
+          },
+          "absolute_distance_error_m": {
+            "raw": 10.817642593069905,
+            "fixed_alpha": 44.70123707663551,
+            "live": 4.939301950340585,
+            "local_saved": 4.939301950340585,
+            "worker_final": 4.939301950340585
+          },
+          "worker_matches_local_exactly": true,
+          "local_matches_live_exactly_m": true
+        }
+      ],
+      "exclusions": {
+        "Google Pixel 7 Pro/dataset_05": {
+          "full_prepared_phone_rows": 292,
+          "full_eligible_reference_epochs": 35,
+          "full_phone_reference_overlap_epochs": 35,
+          "longest_bookended_reference_epochs": 35
+        },
+        "Google Pixel 7 Pro/dataset_07": {
+          "full_prepared_phone_rows": 691,
+          "full_eligible_reference_epochs": 0,
+          "full_phone_reference_overlap_epochs": 0,
+          "longest_bookended_reference_epochs": 0
+        },
+        "Google Pixel 9 Pro/dataset_05": {
+          "full_prepared_phone_rows": 241,
+          "full_eligible_reference_epochs": 35,
+          "full_phone_reference_overlap_epochs": 28,
+          "longest_bookended_reference_epochs": 35
+        },
+        "Google Pixel 9 Pro/dataset_07": {
+          "full_prepared_phone_rows": 670,
+          "full_eligible_reference_epochs": 0,
+          "full_phone_reference_overlap_epochs": 0,
+          "longest_bookended_reference_epochs": 0
+        },
+        "Xiaomi 15T Pro/dataset_05": {
+          "full_prepared_phone_rows": 307,
+          "full_eligible_reference_epochs": 35,
+          "full_phone_reference_overlap_epochs": 35,
+          "longest_bookended_reference_epochs": 35
+        },
+        "Xiaomi 15T Pro/dataset_07": {
+          "full_prepared_phone_rows": 680,
+          "full_eligible_reference_epochs": 0,
+          "full_phone_reference_overlap_epochs": 0,
+          "longest_bookended_reference_epochs": 0
+        }
+      },
+      "registered_route_pairs": 10,
+      "full_eligible_reference_epochs": 1369,
+      "full_phone_reference_overlap_epochs": 1315,
+      "window_reference_epochs": 834,
+      "mean_signed_distance_error_m": {
+        "raw": 12.436806770075096,
+        "fixed_alpha": -18.90135225612741,
+        "live": 1.6375103003459497,
+        "local_saved": 1.6375103003459497,
+        "worker_final": 1.6375103003459497
+      },
+      "mean_absolute_distance_error_m": {
+        "raw": 12.436806770075096,
+        "fixed_alpha": 18.90135225612741,
+        "live": 2.3071678677487757,
+        "local_saved": 2.3071678677487757,
+        "worker_final": 2.3071678677487757
+      },
+      "worker_matches_local_exactly": 4,
+      "local_matches_live_exactly_m": 4,
+      "max_roundtrip_live_local_abs_m": 0.0,
+      "stock_replay_output_sha256": "adbb8e172b4e8c046f7833b0f9368f902f36c3cf059ff203ba8f301505aed5d1",
+      "worker_output_sha256": "d6386e7809826463f6de5a6fb957ffa72d751742628754ca96d8c5229e787317"
+    }
+  },
+  "hervanta": [
+    {
+      "case": "S1_static/GooglePixel7/full",
+      "stationary": true,
+      "previous_m": 11.460351629003068,
+      "guarded_m": 10.352501834142245,
+      "observation_count": 2704,
+      "capture_span_ms": 2702999
+    },
+    {
+      "case": "S1_static/GooglePixel7/60s",
+      "stationary": true,
+      "previous_m": 0.38117712478721466,
+      "guarded_m": 0.0,
+      "observation_count": 61,
+      "capture_span_ms": 60000
+    },
+    {
+      "case": "S1_static/OnePlusNord2/full",
+      "stationary": true,
+      "previous_m": 3.04710818596527,
+      "guarded_m": 3.04710818596527,
+      "observation_count": 2700,
+      "capture_span_ms": 2699000
+    },
+    {
+      "case": "S1_static/OnePlusNord2/60s",
+      "stationary": true,
+      "previous_m": 0.0,
+      "guarded_m": 0.0,
+      "observation_count": 61,
+      "capture_span_ms": 60000
+    },
+    {
+      "case": "S1_static/SamsungA52/full",
+      "stationary": true,
+      "previous_m": 0.8104011580563124,
+      "guarded_m": 0.0,
+      "observation_count": 2700,
+      "capture_span_ms": 2699000
+    },
+    {
+      "case": "S1_static/SamsungA52/60s",
+      "stationary": true,
+      "previous_m": 0.0,
+      "guarded_m": 0.0,
+      "observation_count": 61,
+      "capture_span_ms": 60000
+    },
+    {
+      "case": "S2_dynamic_campus/GooglePixel7/full",
+      "stationary": false,
+      "previous_m": 697.2164869102705,
+      "guarded_m": 697.2164869102705,
+      "observation_count": 579,
+      "capture_span_ms": 578060
+    },
+    {
+      "case": "S2_dynamic_campus/OnePlusNord2/full",
+      "stationary": false,
+      "previous_m": 717.1073716318281,
+      "guarded_m": 715.190259121137,
+      "observation_count": 564,
+      "capture_span_ms": 563066
+    },
+    {
+      "case": "S2_dynamic_campus/SamsungA52/full",
+      "stationary": false,
+      "previous_m": 707.432592011183,
+      "guarded_m": 696.9416075518658,
+      "observation_count": 543,
+      "capture_span_ms": 542000
+    }
+  ],
+  "hervanta_log_sha256": "3461818b42a1d5511c936571ddd70c901eae26477f344817fbab1476b038ee79",
+  "deterministic": {
+    "passed": 34,
+    "skipped": 0,
+    "failed": [],
+    "log_sha256": "b26280a7c4fe4605bf9f0e21f628aa4c8c9987c34422a6acc41ff965e4f55b26"
+  }
+}

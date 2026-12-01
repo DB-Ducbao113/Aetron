@@ -253,6 +253,15 @@ The remaining starter rows record scope for WP-02–16. Their exact equation, fe
 | CT-WP11-006 | Fu (2023), ULISS V2.1 dataset Description, 200 Hz hand IMU and foot tracker reference. [Data DOI](https://doi.org/10.57745/ZCBIIB) | [Length and cadence evaluation](../../test/renaudin_uliss_benchmark_test.dart#L28-L160), pin `5982ddf`; stride/2 is average per-step target and historical Oxford/window proxy differs from current sources. | Ch. 4 `fu2023uliss`; two exposed people and 1,502 prior matching strides. |
 | CT-WP11-007 | Engineering adaptation with pilot fit constants. Renaudin Eq. 8 informs the model form only. | [Mean-frequency and mean-length fallback 9–50](../../lib/features/workout/domain/services/research_step_length_fallback.dart#L9-L50) and [distance owner 1734–1779](../../lib/features/workout/presentation/screens/record/record_providers.dart#L1734-L1779), pin `5982ddf`. Positive accepted delta multiplied by inferred meters/step. | Ch. 3/4 planned exact parameters and scope; `renaudin2012step` model context only. Batch/latency and source-specific distance guardrails need approved replay. |
 
+### WP-05 scoped execution traces
+
+[Result packet](WP05_RESULTS_20261201.md) · execution pin `2b75c282c246f9100769b49591f61375e2a756fc`
+
+| Trace ID | Source and exact specification | Application, parameters and implementation locator | Evidence and thesis scope |
+|---|---|---|---|
+| CT-WP05-008 | Engineering distance ownership, no DOI. Salv​i (2020) Methods, Fig. 4, Appendix 2 is a separate algorithm. [DOI](https://doi.org/10.2196/13756) | [Saved replay 155–205](../../tooling/benchmark/gps_saved_distance_replay_test.dart#L155-L205), [worker replay 40–65](../../tooling/benchmark/gps_saved_distance_worker.ts#L40-L65), executable `2b75c28`. Recorded distance in km preserved by selector, separately diagnosed worker audit and position RMSE. | [WP-05 exposed results](WP05_RESULTS_20261201.md), 24/24 primary routes exact saved-km parity, raw position RMSE lower than AEKF. One live-meters conversion roundtrip differs by 1.14e−13 m. Ch. 3 ownership and Ch. 4 evaluation. No thesis key for engineering contract; Salvi key absent. |
+| CT-WP05-009 | Ranacher (2016) §§3–4/Eq. 7 and §5.2.2, uncertainty in distance accumulation. [DOI](https://doi.org/10.1080/13658816.2015.1086924) | [Record accepted-edge and stationary gate 1783–1885](../../lib/features/workout/presentation/screens/record/record_providers.dart#L1783-L1885), executable `2b75c28`; current app policy supplies replayed guard and thresholds. | [WP-05 Hervanta result](WP05_RESULTS_20261201.md#hervanta-and-deterministic-evidence) two remaining static false-distance routes, no moving length reference. Ch. 4 exposed adverse control, Ranacher key absent. |
+
 ## 4. Detailed evidence entry template
 
 ```markdown

@@ -218,6 +218,16 @@ Maintain claim-level SCIENTIFIC_CITATION_APPLICATION_MATRIX entries with immutab
 
 Submit individual WP result packets with frozen run manifests, Y/Y′/Z1/Z2/Z3 dispositions, per-record outputs and exclusions, actual runtime/engineering failures, comparative/ablation results, numerical tolerances, decision recommendation and limitations. Do not wait for every stream to finish. G04 is permission to measure, not authorization to replace defaults or an acceptance of G05–G09. P5 remains gated; P8 is the existing single-iPhone outing only. No production algorithm replacement, UI change, test weakening or protected scoring without the relevant approval.
 
+### 5.6 Scoped G04 execution submissions — 2026-12-01
+
+Supervisor scope and exclusions remain recorded in §5.5. Z3 is **BLOCKED** for all listed WPs. Recommendations are submitted for review. P5 remains gated.
+
+[WP-12 targeted addendum](WP12_G04_ADDENDUM_20261201.md) awaits approval for the fixed historical causal STAGA entry point and synthetic Record replay.
+
+| WP | Individual results | Recommendation and claim limit |
+|---|---|---|
+| WP-05 | [Scoped result packet](WP05_RESULTS_20261201.md) | KEEP shared saved-distance ownership within tested scope; DEFER candidate efficacy; two full static captures retain false distance. |
+
 ## 6. Per-WP review packet (copy for each submission)
 
 ```text
