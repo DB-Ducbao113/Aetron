@@ -9,6 +9,7 @@ import 'package:fitness_exercise_application/core/services/location_tracking_ser
 import 'package:fitness_exercise_application/core/services/sensor/step_sensor_types.dart';
 import 'package:fitness_exercise_application/core/services/step_tracking_service.dart';
 import 'package:fitness_exercise_application/features/iod/data/datasources/iod_sensor_acquisition_service.dart';
+import 'package:fitness_exercise_application/features/iod/data/datasources/native_sensor_platform_channel.dart';
 import 'package:fitness_exercise_application/features/iod/data/repositories/iod_experiment_storage.dart';
 import 'package:fitness_exercise_application/features/iod/domain/models/iod_record_entry.dart';
 import 'package:fitness_exercise_application/features/iod/presentation/providers/iod_controller.dart';
@@ -32,12 +33,20 @@ import 'package:geolocator/geolocator.dart';
 const _fixture = 'docs/research/wp12_shared_replay_fixture_20261201.json';
 const _sha256 =
     'f3297d0228aa741cb5456b6c70f6e0fe479fd48db91383b907c4f3ae6dac829e';
+const _workerFixture = 'docs/research/wp05_record_worker_fixture_20261201.json';
+const _workerSha256 =
+    'ae22fef695783bf0f3e6232d5261ed4066bc00bb6af8b9247d4376d22fa5996d';
 const _sensorChannel = 'dev.fluttercommunity.plus/sensors';
 typedef _Row = Map<String, dynamic>;
 
 void main() {
-  final bytes = File(_fixture).readAsBytesSync();
-  if (sha256.convert(bytes).toString() != _sha256) {
+  final followingLeg =
+      Platform.environment['AETRON_WP05_RECORD_FOLLOWING'] == 'true';
+  final bytes = File(
+    followingLeg ? _workerFixture : _fixture,
+  ).readAsBytesSync();
+  final expectedDigest = followingLeg ? _workerSha256 : _sha256;
+  if (sha256.convert(bytes).toString() != expectedDigest) {
     throw StateError('Record replay fixture SHA-256 mismatch');
   }
   final fixture = jsonDecode(utf8.decode(bytes)) as _Row;
@@ -47,8 +56,8 @@ void main() {
   final output = Platform.environment['AETRON_WP12_RECORD_OUTPUT'];
 
   test('approved Record replay fixture identity', () {
-    expect(sha256.convert(bytes).toString(), _sha256);
-    expect(cases.length, 17);
+    expect(sha256.convert(bytes).toString(), expectedDigest);
+    expect(cases.length, followingLeg ? 3 : 17);
   });
 
   final results = <_Row>[];
@@ -119,7 +128,10 @@ Future<_Row> _replay(
   final repository = _Sessions();
   final rawGps = <LocalGPSPoint>[];
   final rawSteps = <LocalStepInterval>[];
-  final iod = IodSensorAcquisitionService(now: now);
+  final iod = IodSensorAcquisitionService(
+    now: now,
+    nativeChannel: NativeSensorPlatformChannel(isAndroidOverride: false),
+  );
   final coordinator = WorkoutRecordingCoordinator(
     rawTracking: remote,
     workoutRemote: remote,
@@ -248,7 +260,15 @@ Future<_Row> _replay(
           expect(steps.events.hasListener, isTrue);
           steps.plugin(event['count'] as int, stamp(capture!));
         case 'gps':
-          expect(locations.fixes.hasListener, isTrue);
+          for (var turn = 0; turn < 8 && !locations.fixes.hasListener; turn++) {
+            await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+            await tester.pump(Duration.zero);
+          }
+          expect(
+            locations.fixes.hasListener,
+            isTrue,
+            reason: 'GPS service did not resubscribe before $receipt ms',
+          );
           locations.fixes.add(_position(event, defaults, stamp(capture!)));
         case 'pressure':
           final hpa = (event['hpa'] as num?)?.toDouble() ?? double.nan;
@@ -336,6 +356,8 @@ Future<_Row> _replay(
       });
     }
     return {
+      if ((entry['id'] as String).startsWith('W05-'))
+        'worker_input': _workerInput(repository.saved.last, rawGps),
       'observations': observed,
       'state_transitions': transitions,
       'raw_positions': [
@@ -377,6 +399,43 @@ Future<_Row> _replay(
       messenger.setMockMethodCallHandler(channel, null);
     }
   }
+}
+
+_Row _workerInput(WorkoutSession session, List<LocalGPSPoint> rawGps) {
+  final claim = WorkoutRemoteDataSource.buildResearchResult(session)!;
+  return {
+    'workout': {
+      'id': session.id,
+      'user_id': session.userId,
+      'activity_type': session.activityType,
+      'mode': session.mode,
+      'started_at': session.startedAt.toIso8601String(),
+      'ended_at': session.endedAt.toIso8601String(),
+      'duration_sec': session.durationSec,
+      'moving_time_sec': session.movingTimeSec,
+      'distance_km': session.distanceKm,
+      'avg_speed_kmh': session.avgSpeedKmh,
+      'calories_kcal': session.caloriesKcal,
+      'steps': session.steps,
+      'client_research_result_json': claim,
+      'filtered_route_json': claim['filtered_route'],
+    },
+    'rawGpsPoints': [
+      for (final point in rawGps)
+        {
+          'timestamp': point.timestamp.toIso8601String(),
+          'latitude': point.latitude,
+          'longitude': point.longitude,
+          'altitude': point.altitude,
+          'speed': point.speed,
+          'accuracy': point.accuracy,
+          'heading': point.heading,
+          'device_source': point.deviceSource,
+        },
+    ],
+    'rawStepIntervals': <_Row>[],
+    'userProfile': null,
+  };
 }
 
 Position _position(_Row row, _Row defaults, DateTime timestamp) {
