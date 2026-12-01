@@ -353,6 +353,15 @@ Execution and tested code pin `2b75c282c246f9100769b49591f61375e2a756fc`, runtim
 | CT-WP03-006 | Piché [DOI](https://doi.org/10.1002/acs.2571), §2 Eqs. 7/14 and §3 Eqs. 18–21/Tables 1–3. | [Fixed simulation and Eq. 7 parity](../../test/gnss_piche_consistency_benchmark_test.dart), pin 2b75c28; seed 2571, 500 tracks/setting, 20,000 well-conditioned correlated vectors at 1e−10. Three separately reported Table 2 branches. | Ch. 3/4 `piche2016online`. [WP-03](WP03_RESULTS_20261201.md) retains discrepancy and no assumption of independent overlapping windows. |
 | CT-WP03-007 | Aetron adaptation of the upper tail and correction policy, no paper authority for calibrated iPhone operating thresholds. | [Runtime integration 15–236](../../test/gnss_correction_runtime_integration_test.dart#L15-L236), pin 2b75c28; exact branch behavior and shared P01/02 Walking comparison. | Ch. 3/4 under `piche2016online` mathematical context. Physical covariance and individual correction ablation open. |
 
+### WP-04 scoped execution traces
+
+[Result packet](WP04_RESULTS_20261201.md) · execution pin `2b75c282c246f9100769b49591f61375e2a756fc`
+
+| Trace ID | Source and exact specification | Application, parameters and implementation locator | Evidence and thesis scope |
+|---|---|---|---|
+| CT-WP04-007 | Kalman [1960](https://doi.org/10.1115/1.3662552), Theorem 3 Eqs. 21/28–30; app heading model and its covariance update are separate. | [EKF and matrix assertions](../../test/ekf_matrix_math_test.dart), pin 2b75c28. Existing tested arithmetic and projection with a scoped heading-path implementation. | Ch. 3/4 `kalman1960new`. No live claim for research Joseph form or full numerical conditioning. |
+| CT-WP04-008 | Yang et al. [2001](https://doi.org/10.1007/s001900000157) Eqs. 14–15, 22–26, §5/Figs. 1–7 and Mohamed/Schwarz [1999](https://doi.org/10.1007/s001900050236) Eqs. 4/6/11/23 and §4/Tables 1–2. | [Fixed comparison 240–280](../../tooling/benchmark/gps_saved_distance_replay_test.dart#L240-L280), pin 2b75c28. Aetron Cartesian ten-epoch, 2D variance/weight adaptations with separately scored shared P01 support. | Ch. 3/4 `yang2001adaptively` and `mohamed1999adaptive` as source lineage. [WP-04](WP04_RESULTS_20261201.md) preserves reversal of Cycl­ing aggregate advantage with shared admission. Original Y′ blocked. |
+
 ## 4. Detailed evidence entry template
 
 ```markdown
