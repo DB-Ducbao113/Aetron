@@ -8,12 +8,15 @@
 
 **Last updated:** 2026-12-01
 
-**Active phase:** P1 — Sensor Input Standardization (authorized, not started)  
-**Overall status:** P0 ACCEPTED for audit and protocol closure. P1 / WP-01 authorized; not started. Protected empirical benchmarks and provisional G04 criteria retain their blocked/pending dispositions. See §5.2.
+**Active phase:** P1 — Sensor Input Standardization (WP-01 submitted for scientific review)
+
+**Overall status:** P0 ACCEPTED for audit and protocol closure. WP-01 review package submitted. G04 approval and physical iPhone observations are pending. Protected empirical evaluation remains BLOCKED. P2–P4 await supervisor disposition.
 **P0 tested checkout:** `149dfb8c34e1a288cbb020846d408cd783fefe0b` (clean at start, runtime identical to the research baseline).
 **Review packet:** [Audit and gaps](P0_CORE_ENGINE_SCIENTIFIC_AUDIT_20261130.md) · [Registry](P0_RESEARCH_REGISTRY_20261130.md) · [Replay record](P0_BASELINE_REPLAY_20261130.md) · [Machine-readable evidence](p0_evidence_20261130.json)
 
 **Closure packet:** [Holdout protocol](P0_HOLDOUT_PROTOCOL_20261201.md) · [Exposure and membership manifest](p0_holdout_membership_20261201.json) · [Acceptance tolerance matrix](P0_ACCEPTANCE_TOLERANCES_20261201.md)
+
+**WP-01 submission:** [Sensor contracts, replay and gates](WP01_SENSOR_INPUT_CONTRACT_20261201.md) · [Citation application matrix](SCIENTIFIC_CITATION_APPLICATION_MATRIX.md#31-wp-01-input-contract-traces)
 
 ## 1. Scope lock
 
@@ -28,7 +31,7 @@
 | Phase | Work | Dependency | Status | Evidence / next action |
 |---|---|---|---|---|
 | P0 | Baseline, audit, registries and protocol | None | ACCEPTED | Reviewed 27eedcd; C01–C03 closed as protocol/evidence submissions, not algorithm validation. See §5.2. |
-| P1 | Sensor input contract | P0 accepted | NOT STARTED — AUTHORIZED | WP-01. Proceed within the approved contract and test scope; submit for review before P2/P3/P4. |
+| P1 | Sensor input contract | P0 accepted | SUBMITTED FOR REVIEW | WP-01. Scoped host evidence complete. G04 approval, strict ordering gaps and device checks remain open. |
 | P2 | GNSS | P1 | NOT STARTED | WP-02–06 |
 | P3 | Step and motion | P1 | NOT STARTED | WP-07–12; coordinate stop/move with P2 |
 | P4 | iOS IOD | P1 | NOT STARTED | WP-13 |
@@ -44,7 +47,7 @@ P0 audited the baseline of every WP. WP execution under the new gates begins aft
 
 | WP | Topic | P0 evidence and first action | Priority | New status |
 |---|---|---|---|---|
-| 01 | Sensor contract | Pin iOS units, timestamp/clock domains, accuracy and unavailable sentinels, raw/OS sensor handover and background behavior. | High and prerequisite | NOT STARTED |
+| 01 | Sensor contract | Actual iOS acquisition/data-flow trace, three-mode matrix, seven new Dart and two Python contracts. Full Flutter 858 pass / 21 skip / 3 known failures. G04 and device evidence remain open. | High and prerequisite | SUBMITTED FOR REVIEW |
 | 02 | GPS preprocessing | P01 changes zero accepted fixes in the matched TU Wien ablation. Justify thresholds and replay streaming/batch separately. | High | NOT STARTED |
 | 03 | GNSS correction | Reuse NIS numerical parity on 20k vectors. Full Piché reproduction remains unresolved. Resolve simulation discrepancies and ablate Q/R, course, gating and re-anchor. | High | NOT STARTED |
 | 04 | State estimation | Raw gives lower position RMSE on all three current cohorts. Compare matched complete-input estimators for H1 and report coverage. | High | NOT STARTED |
@@ -174,7 +177,7 @@ Record model, iOS version, build SHA, record IDs, scenario timestamps and observ
 | 2026-11-30 | P0 baseline and audit, tested at `149dfb8` | Submitted for review | 20 public-data tests passed, 24/24 recorded distances preserved, Xu behavioral failure confirmed. Final holdout eligibility, several original protocols and iOS device evidence are open. P1 has not begun. |
 | 2026-12-01 | Scientific supervisor review of P0 | CHANGES REQUIRED | Preserve audit and baseline. Submit explicit exposure/holdout protocol, all 16 WP tolerance criteria and a verified GitHub publication. |
 | 2026-12-01 | P0-C01–C03 targeted closure | Revised submission for review | Holdout eligibility is blocked for affected claims, G04 criterion approval is required, and pinned evidence and master plan are included. Await supervisor verdict. |
-
 | 2026-12-01 | Scientific supervisor final review, `27eedcd` | ACCEPTED (P0 only) | P1 authorized; zero protected eligible members and provisional G04 criteria remain restricted; known failures stay open. No independent rerun. |
+| 2026-12-01 | P1 / WP-01, `WP01-9e48dbe-20261201` | SUBMITTED FOR REVIEW | Scope, citation traces and desktop regression published. Timing, first/last step deliveries, strict ordering gaps and protected data remain open. No P2/P3/P4 execution. |
 
 Review on demand using the current branch and the evidence ledger. No automated monitoring is activated by this document.

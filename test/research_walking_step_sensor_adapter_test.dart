@@ -13,6 +13,67 @@ Future<void> flush() => Future<void>.delayed(Duration.zero);
 
 void main() {
   test(
+    'raw timeline keeps ordered relative microseconds and ignores invalid packets',
+    () async {
+      final os = MockStepSensorAdapter();
+      final raw = StreamController<AccelerometerEvent>(sync: true);
+      final adapter = ResearchWalkingStepSensorAdapter(
+        fallback: os,
+        rawStream: () => raw.stream,
+      );
+      final samples = <StepSensorSample>[];
+      final subscription = adapter.sampleStream.listen(samples.add);
+      addTearDown(() async {
+        await adapter.stopStream();
+        await subscription.cancel();
+        await raw.close();
+        adapter.dispose();
+        os.dispose();
+      });
+
+      final origin = DateTime.utc(2026);
+      void feed(int elapsedUs, [double z = 9.81]) {
+        raw.add(
+          AccelerometerEvent(
+            0,
+            0,
+            z,
+            origin.add(Duration(microseconds: elapsedUs)),
+          ),
+        );
+      }
+
+      final start = adapter.startStream();
+      await flush();
+      feed(0);
+      await start;
+      for (var i = 1; i <= 9; i++) {
+        feed(i * 100000);
+      }
+      feed(1600000, double.nan);
+      feed(900000);
+      feed(850000);
+      expect(samples, hasLength(1));
+
+      feed(1000019);
+      expect(samples, hasLength(2));
+      final first = samples.first;
+      final last = samples.last;
+      expect(first.timestamp, first.receivedTimestamp);
+      expect(
+        last.timestamp.difference(first.timestamp).inMicroseconds,
+        1000019,
+      );
+      expect(last.rawSteps, 0);
+      expect(last.source, StepSensorSource.forestOak);
+      expect(os.isStreaming, isFalse);
+      await adapter.stopStream();
+      feed(2100000);
+      expect(samples, hasLength(2));
+    },
+  );
+
+  test(
     'walking stream can use the original Oxford detector on workout samples',
     () async {
       final os = MockStepSensorAdapter();
