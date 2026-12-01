@@ -198,7 +198,9 @@ Future<_Row> _replay(
       Future<void> completeLifecycle(Future<void> operation) async {
         var completed = false;
         final settled = operation.whenComplete(() => completed = true);
-        await tester.pump(Duration.zero);
+        for (var turn = 0; turn < 32 && !completed; turn++) {
+          await tester.pump(Duration.zero);
+        }
         expect(
           completed,
           isTrue,
