@@ -796,7 +796,7 @@ class LocalDB {
       );
     }
     await isar.writeTxn(() async {
-      await isar.localGPSPoints.put(point);
+      point.id = await isar.localGPSPoints.put(point);
     });
   }
 
@@ -879,6 +879,40 @@ class LocalDB {
         }
       }
     });
+  }
+
+  /// Marks only the exact persisted Isar GPS point IDs belonging to
+  /// [sessionId] as synced, preventing out-of-order or in-flight rows and
+  /// other workouts from being prematurely acknowledged.
+  static Future<int> markGpsPointsAsSyncedByIds({
+    required String sessionId,
+    required Iterable<int> pointIds,
+  }) async {
+    if (kIsWeb || sessionId.isEmpty) return 0;
+    final uniqueIds = pointIds
+        .where((id) => id != Isar.autoIncrement)
+        .toSet()
+        .toList(growable: false);
+    if (uniqueIds.isEmpty) return 0;
+    await init();
+    final isar = _isar;
+    if (isar == null) return 0;
+    var updated = 0;
+    await isar.writeTxn(() async {
+      final fetched = await isar.localGPSPoints.getAll(uniqueIds);
+      final matching = <LocalGPSPoint>[];
+      for (final point in fetched) {
+        if (point != null && point.sessionId == sessionId && !point.isSynced) {
+          point.isSynced = true;
+          matching.add(point);
+        }
+      }
+      if (matching.isNotEmpty) {
+        await isar.localGPSPoints.putAll(matching);
+        updated = matching.length;
+      }
+    });
+    return updated;
   }
 
   static Future<void> markGpsPointsAsSyncedForSession(

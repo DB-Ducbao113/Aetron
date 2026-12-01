@@ -14,6 +14,7 @@ import 'package:fitness_exercise_application/features/workout/providers/workout_
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:isar/isar.dart';
 import 'package:latlong2/latlong.dart';
 
 final workoutRecordingCoordinatorProvider =
@@ -79,7 +80,7 @@ class WorkoutRecordingCoordinator {
   int get pendingRawStepIntervalCount => _pendingRawStepIntervals.length;
   bool get hasLocalStorageError => _hasLocalStorageError;
 
-  void _persistRaw(Future<void> Function() write) {
+  Future<void> _persistRaw(Future<void> Function() write) {
     late final Future<void> attempt;
     attempt = Future<void>.sync(write)
         .then<void>(
@@ -94,6 +95,7 @@ class WorkoutRecordingCoordinator {
         )
         .whenComplete(() => _localWrites.remove(attempt));
     _localWrites.add(attempt);
+    return attempt;
   }
 
   /// Before acknowledging a workout, finish in-flight writes and retry any
@@ -176,8 +178,9 @@ class WorkoutRecordingCoordinator {
     required String? workoutId,
     String deviceSource = 'geolocator_position_stream',
   }) {
+    LocalGPSPoint? localPoint;
     if (workoutId != null && workoutId.isNotEmpty) {
-      final localPoint = LocalGPSPoint()
+      localPoint = LocalGPSPoint()
         ..sessionId = workoutId
         ..localWorkoutId = 0
         ..timestamp = position.timestamp.toUtc()
@@ -191,21 +194,29 @@ class WorkoutRecordingCoordinator {
         ..confidence = _trackingEngine.confidenceForAccuracy(
           position.accuracy >= 0 ? position.accuracy : null,
         );
-      _persistRaw(() => _persistGps(localPoint));
     }
 
-    _pendingRawGpsPoints.add(
-      _BufferedRawGpsPoint(
-        timestamp: position.timestamp.toUtc(),
-        latitude: position.latitude,
-        longitude: position.longitude,
-        altitude: position.altitude,
-        speed: position.speed >= 0 ? position.speed : null,
-        accuracy: position.accuracy >= 0 ? position.accuracy : null,
-        heading: position.heading >= 0 ? position.heading : null,
-        deviceSource: deviceSource,
-      ),
+    final buffered = _BufferedRawGpsPoint(
+      workoutId: workoutId,
+      timestamp: position.timestamp.toUtc(),
+      latitude: position.latitude,
+      longitude: position.longitude,
+      altitude: position.altitude,
+      speed: position.speed >= 0 ? position.speed : null,
+      accuracy: position.accuracy >= 0 ? position.accuracy : null,
+      heading: position.heading >= 0 ? position.heading : null,
+      deviceSource: deviceSource,
+      localPoint: localPoint,
     );
+    if (localPoint != null) {
+      final target = localPoint;
+      buffered.localWriteFuture = _persistRaw(() async {
+        await _persistGps(target);
+        buffered.localWriteSucceeded = true;
+      });
+    }
+
+    _pendingRawGpsPoints.add(buffered);
     debugPrint(
       '[Workout][RawTracking] buffered raw fix #$pendingRawGpsPointCount: '
       'lat=${position.latitude.toStringAsFixed(6)}, '
@@ -314,29 +325,30 @@ class WorkoutRecordingCoordinator {
     if ((force || _pendingRawGpsPoints.length >= _kRawGpsFlushThreshold) &&
         !_isFlushingRawGpsPoints) {
       List<RawGpsPointPayload> payloadsToUpload = [];
-      DateTime? maxTimestamp;
+      List<_BufferedRawGpsPoint>? memoryBatch;
       List<int>? localIdsToMark;
-      int memoryBatchCount = 0;
 
-      if (_pendingRawGpsPoints.isNotEmpty) {
-        final memoryBatch = List<_BufferedRawGpsPoint>.from(
-          _pendingRawGpsPoints,
-        );
-        memoryBatchCount = memoryBatch.length;
+      final matchingMemory = _pendingRawGpsPoints
+          .where((p) => p.workoutId == null || p.workoutId == workoutId)
+          .toList(growable: false);
+
+      if (matchingMemory.isNotEmpty) {
+        memoryBatch = matchingMemory;
         payloadsToUpload = memoryBatch
             .map((point) => point.toPayload(workoutId))
             .toList(growable: false);
-        maxTimestamp = memoryBatch.last.timestamp;
       } else if (force) {
         final unsyncedLocal = await LocalDB.getUnsyncedGpsPointsForSession(
           workoutId,
         );
         if (unsyncedLocal.isNotEmpty) {
-          localIdsToMark = unsyncedLocal.map((p) => p.id).toList();
+          localIdsToMark = unsyncedLocal
+              .map((p) => p.id)
+              .where((id) => id != Isar.autoIncrement)
+              .toList(growable: false);
           payloadsToUpload = unsyncedLocal
               .map(LocalDB.rawGpsPointToPayload)
-              .toList();
-          maxTimestamp = unsyncedLocal.last.timestamp;
+              .toList(growable: false);
         }
       }
 
@@ -344,18 +356,34 @@ class WorkoutRecordingCoordinator {
         _isFlushingRawGpsPoints = true;
         try {
           await _rawTracking.saveRawGpsPoints(payloadsToUpload);
-          if (memoryBatchCount > 0) {
-            final removeCount = memoryBatchCount > _pendingRawGpsPoints.length
-                ? _pendingRawGpsPoints.length
-                : memoryBatchCount;
-            _pendingRawGpsPoints.removeRange(0, removeCount);
-          }
-          if (localIdsToMark != null && localIdsToMark.isNotEmpty) {
-            await LocalDB.markGpsPointsAsSynced(localIdsToMark);
-          } else if (maxTimestamp != null) {
-            await LocalDB.markGpsPointsAsSyncedForSession(
-              workoutId,
-              upToTimestamp: maxTimestamp,
+          if (memoryBatch != null) {
+            final pendingWrites = memoryBatch
+                .map((p) => p.localWriteFuture)
+                .whereType<Future<void>>()
+                .toList(growable: false);
+            if (pendingWrites.isNotEmpty) {
+              await Future.wait(pendingWrites);
+            }
+            final persistedIds = <int>[];
+            for (final point in memoryBatch) {
+              final localId = point.persistedLocalId;
+              if (localId != null) {
+                persistedIds.add(localId);
+              }
+            }
+            if (persistedIds.isNotEmpty) {
+              await LocalDB.markGpsPointsAsSyncedByIds(
+                sessionId: workoutId,
+                pointIds: persistedIds,
+              );
+            }
+            final acked = Set<_BufferedRawGpsPoint>.identity()
+              ..addAll(memoryBatch);
+            _pendingRawGpsPoints.removeWhere(acked.contains);
+          } else if (localIdsToMark != null && localIdsToMark.isNotEmpty) {
+            await LocalDB.markGpsPointsAsSyncedByIds(
+              sessionId: workoutId,
+              pointIds: localIdsToMark,
             );
           }
           debugPrint(
@@ -444,7 +472,9 @@ class WorkoutRecordingCoordinator {
     if (_isFlushingRawGpsPoints ||
         _isFlushingRawStepIntervals ||
         _pendingRawGpsPoints.isNotEmpty ||
-        _pendingRawStepIntervals.isNotEmpty) {
+        _pendingRawStepIntervals.isNotEmpty ||
+        _hasLocalStorageError ||
+        _failedLocalWrites.isNotEmpty) {
       return false;
     }
     return (await LocalDB.getUnsyncedGpsPointsForSession(workoutId)).isEmpty &&
@@ -682,6 +712,7 @@ class _RouteSegmentSummary {
 }
 
 class _BufferedRawGpsPoint {
+  final String? workoutId;
   final DateTime timestamp;
   final double latitude;
   final double longitude;
@@ -690,8 +721,12 @@ class _BufferedRawGpsPoint {
   final double? accuracy;
   final double? heading;
   final String? deviceSource;
+  final LocalGPSPoint? localPoint;
+  Future<void>? localWriteFuture;
+  bool localWriteSucceeded = false;
 
-  const _BufferedRawGpsPoint({
+  _BufferedRawGpsPoint({
+    required this.workoutId,
     required this.timestamp,
     required this.latitude,
     required this.longitude,
@@ -700,7 +735,15 @@ class _BufferedRawGpsPoint {
     this.accuracy,
     this.heading,
     this.deviceSource,
+    this.localPoint,
   });
+
+  int? get persistedLocalId {
+    final point = localPoint;
+    if (point == null || !localWriteSucceeded) return null;
+    if (point.id == Isar.autoIncrement) return null;
+    return point.id;
+  }
 
   RawGpsPointPayload toPayload(String workoutId) {
     return RawGpsPointPayload(
