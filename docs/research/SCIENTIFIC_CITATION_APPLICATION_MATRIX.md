@@ -134,6 +134,16 @@ The remaining starter rows record scope for WP-02–16. Their exact equation, fe
 | CT-WP05-006 | Engineering contract, no DOI. WP-01 carry-forward and P0 acceptance matrix. | [Finalizer 130–178](../../lib/features/workout/presentation/screens/record/workout_session_finalizer.dart#L130-L178) selects committed live distance on the recorded GPS W/R/C path. [Worker 645–733](../../backend/supabase/functions/deterministic-finalize-worker/index.ts#L645-L733) keeps audit/result distinction. | P0 worker scoped parity. Same-stamp conflicts and downstream admission unresolved. Ch. 3 ownership and Ch. 4 replay planned. |
 | CT-WP05-007 | Gupte et al. (2022), §5.2/Fig. 3 and Listing 3. Point spikes can yield high speed on both incident edges; prolonged errors require different detection. [DOI](https://doi.org/10.1111/1365-2656.13610) | [`processRawGpsPoints`, 1275–1302](../../backend/supabase/functions/deterministic-finalize-worker/index.ts#L1275-L1302), L3 Cycling post-session audit. Recovery, accuracy and span-speed conditions are app policy. | Author wildlife scenarios do not supply Cycling tolerance. Existing worker coverage and planned matched regression only. Ch. 3/4 scoped citation proposed, key absent. |
 
+### WP-09 pre-G04 traces
+
+[WP-09 source card and G04 packet](WP09_G04_20261201.md)
+
+| Trace ID | Original source and exact locator | Aetron application, source path and fidelity | Evidence and thesis mapping |
+|---|---|---|---|
+| CT-WP09-002 | Shao et al., DePedo 2018, Algorithms 1–2 and §IV C/Figs. 9–10. Synchronized phone/foot training, 20 Hz prediction, six negative cycles and strict >6 re-arm, four three-minute shake conditions. [Original](https://doi.org/10.1109/ICC.2018.8422308) | No DePedo production implementation at `5982ddfdd3d9a10970c7301502139972ea9628a8`. [Shake comparator, 13–88](../../tooling/benchmark/shake_step_detectors_test.dart#L13-L88) tests legacy detector branches under a distinct exposure. | Paper-only comparator, no checkpoint or true/negative source replay. Thesis key missing, Ch. 2/4 nuisance comparator planned. |
+| CT-WP09-003 | Findling et al., ShakeUnlock 2014, §4/Table 1. 29 people, four groups, 20 phone and 20 paired watch sessions per person. [DOI](https://doi.org/10.1145/2684103.2684122) | [Shake metadata/replay selector 13–79](../../tooling/benchmark/shake_step_detectors_test.dart#L13-L79), pin `5982ddfdd3d9a10970c7301502139972ea9628a8`. Standing/seated instructions imply nuisance-role zero locomotion, no observed foot timing. | P0 97/290 Oak vs 289/290 Xu/Oxford trials with false steps; no intact run/transition/distance protocol. No verified BibTeX key, Ch. 4/5 planned. |
+| CT-WP09-004 | Reyes-Ortiz et al., UCI HAPT dataset, dataset description/README, human activity and postural transition intervals and waist-mounted 50 Hz. [Data DOI](https://doi.org/10.24432/C54G7M) | [HAPT exposed branch](../../test/oxford_hapt_held_out_benchmark_test.dart#L20-L148), pin `5982ddfdd3d9a10970c7301502139972ea9628a8`. Test-person selector raw index alignment and activity metric only. | No foot contact reference, no iOS validation, no protected cohort. No verified BibTeX key, Ch. 4 planned. |
+
 ## 4. Detailed evidence entry template
 
 ```markdown
