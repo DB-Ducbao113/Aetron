@@ -26,7 +26,7 @@
     "protocol": "docs/research/WP12_RECORD_EXECUTION_MANIFEST_20261201.md",
     "following_leg": false,
     "protected": [],
-    "flutter": "Flutter 3.47.1 \u2022 channel stable \u2022 https://github.com/flutter/flutter.git\nFramework \u2022 revision 6655482ec0 (3 months ago) \u2022 2026-08-19 10:07:23 -0700\nEngine \u2022 hash 11d79658c444477b06513d32b52c8c4ccb7276b0 (revision 5d53178869) (3 months ago) \u2022 2026-08-18 23:36:01.000Z\nTools \u2022 Dart 3.13.1 \u2022 DevTools 2.60.0\n"
+    "flutter": "Flutter 3.47.1 • channel stable • https://github.com/flutter/flutter.git\nFramework • revision 6655482ec0 (3 months ago) • 2026-08-19 10:07:23 -0700\nEngine • hash 11d79658c444477b06513d32b52c8c4ccb7276b0 (revision 5d53178869) (3 months ago) • 2026-08-18 23:36:01.000Z\nTools • Dart 3.13.1 • DevTools 2.60.0\n"
   },
   "manifest_sha256": "419898bf29726204ff78fef8a3351a35e20c782c4d6339d18971f62bcff78344",
   "log_sha256": "aef11d7fb56189bcf16a5cb0680246d13f58024a89f9b6093cbdd09b4eb0026c",
@@ -12004,11 +12004,11 @@
         "output": "/tmp/aetron-targeted/record/attempt-1/trace.json",
         "protocol": "docs/research/WP12_RECORD_EXECUTION_MANIFEST_20261201.md",
         "protected": [],
-        "flutter": "Flutter 3.47.1 \u2022 channel stable \u2022 https://github.com/flutter/flutter.git\nFramework \u2022 revision 6655482ec0 (3 months ago) \u2022 2026-08-19 10:07:23 -0700\nEngine \u2022 hash 11d79658c444477b06513d32b52c8c4ccb7276b0 (revision 5d53178869) (3 months ago) \u2022 2026-08-18 23:36:01.000Z\nTools \u2022 Dart 3.13.1 \u2022 DevTools 2.60.0\n"
+        "flutter": "Flutter 3.47.1 • channel stable • https://github.com/flutter/flutter.git\nFramework • revision 6655482ec0 (3 months ago) • 2026-08-19 10:07:23 -0700\nEngine • hash 11d79658c444477b06513d32b52c8c4ccb7276b0 (revision 5d53178869) (3 months ago) • 2026-08-18 23:36:01.000Z\nTools • Dart 3.13.1 • DevTools 2.60.0\n"
       },
       "manifest_sha256": "f8c9694f6f139f17dc5663c260a4e8088743ce59d2f470786dd110986ac6c024",
       "log_sha256": "8a47de6fd74ec4e943d86e76cf52941dd8bc9eaa91233c4e3d1157567f443a36",
-      "rollup": "[Calories] 1kcal \u2014 dist=0.03km weight=60.0kg",
+      "rollup": "[Calories] 1kcal — dist=0.03km weight=60.0kg",
       "reason": "Aborted while waiting for root-zone cancellation. No completed cases."
     },
     {
@@ -12039,7 +12039,7 @@
         "output": "/tmp/aetron-targeted/record/attempt-2/trace.json",
         "protocol": "docs/research/WP12_RECORD_EXECUTION_MANIFEST_20261201.md",
         "protected": [],
-        "flutter": "Flutter 3.47.1 \u2022 channel stable \u2022 https://github.com/flutter/flutter.git\nFramework \u2022 revision 6655482ec0 (3 months ago) \u2022 2026-08-19 10:07:23 -0700\nEngine \u2022 hash 11d79658c444477b06513d32b52c8c4ccb7276b0 (revision 5d53178869) (3 months ago) \u2022 2026-08-18 23:36:01.000Z\nTools \u2022 Dart 3.13.1 \u2022 DevTools 2.60.0\n"
+        "flutter": "Flutter 3.47.1 • channel stable • https://github.com/flutter/flutter.git\nFramework • revision 6655482ec0 (3 months ago) • 2026-08-19 10:07:23 -0700\nEngine • hash 11d79658c444477b06513d32b52c8c4ccb7276b0 (revision 5d53178869) (3 months ago) • 2026-08-18 23:36:01.000Z\nTools • Dart 3.13.1 • DevTools 2.60.0\n"
       },
       "manifest_sha256": "70dc09a5d0a604ed0f96378e71f7c20a22ad23de8d4f3a9915f4fc41b5bc524a",
       "log_sha256": "e375c0730cdb05c6798d3ba051e6a405836679282cc4f23f182a2016d73e8f2d",
@@ -12073,7 +12073,7 @@
         "output": "/tmp/aetron-targeted/record/attempt-3/trace.json",
         "protocol": "docs/research/WP12_RECORD_EXECUTION_MANIFEST_20261201.md",
         "protected": [],
-        "flutter": "Flutter 3.47.1 \u2022 channel stable \u2022 https://github.com/flutter/flutter.git\nFramework \u2022 revision 6655482ec0 (3 months ago) \u2022 2026-08-19 10:07:23 -0700\nEngine \u2022 hash 11d79658c444477b06513d32b52c8c4ccb7276b0 (revision 5d53178869) (3 months ago) \u2022 2026-08-18 23:36:01.000Z\nTools \u2022 Dart 3.13.1 \u2022 DevTools 2.60.0\n"
+        "flutter": "Flutter 3.47.1 • channel stable • https://github.com/flutter/flutter.git\nFramework • revision 6655482ec0 (3 months ago) • 2026-08-19 10:07:23 -0700\nEngine • hash 11d79658c444477b06513d32b52c8c4ccb7276b0 (revision 5d53178869) (3 months ago) • 2026-08-18 23:36:01.000Z\nTools • Dart 3.13.1 • DevTools 2.60.0\n"
       },
       "manifest_sha256": "989d992f1db00bb624a3ee742dce462a73fbc6b6efd9d9e263198ff40fa6df6c",
       "log_sha256": "3620c2d4e806a1220f0548264616961083654d49e2093c500986e4bfcb87b85f",
@@ -12109,7 +12109,7 @@
         "output": "/tmp/aetron-targeted/record/attempt-4/trace.json",
         "protocol": "docs/research/WP12_RECORD_EXECUTION_MANIFEST_20261201.md",
         "protected": [],
-        "flutter": "Flutter 3.47.1 \u2022 channel stable \u2022 https://github.com/flutter/flutter.git\nFramework \u2022 revision 6655482ec0 (3 months ago) \u2022 2026-08-19 10:07:23 -0700\nEngine \u2022 hash 11d79658c444477b06513d32b52c8c4ccb7276b0 (revision 5d53178869) (3 months ago) \u2022 2026-08-18 23:36:01.000Z\nTools \u2022 Dart 3.13.1 \u2022 DevTools 2.60.0\n"
+        "flutter": "Flutter 3.47.1 • channel stable • https://github.com/flutter/flutter.git\nFramework • revision 6655482ec0 (3 months ago) • 2026-08-19 10:07:23 -0700\nEngine • hash 11d79658c444477b06513d32b52c8c4ccb7276b0 (revision 5d53178869) (3 months ago) • 2026-08-18 23:36:01.000Z\nTools • Dart 3.13.1 • DevTools 2.60.0\n"
       },
       "manifest_sha256": "837122551de3d3d821a39ec6438e48d44ef57b98b54a88ae439b6223a4e974cf",
       "log_sha256": "fff05e4974f2500627be25f39663b650df643a315a7f1c1be5a850877a2f43e6",
@@ -12143,7 +12143,7 @@
         "output": "/tmp/aetron-targeted/record/guarded-baseline/trace.json",
         "protocol": "docs/research/WP12_RECORD_EXECUTION_MANIFEST_20261201.md",
         "protected": [],
-        "flutter": "Flutter 3.47.1 \u2022 channel stable \u2022 https://github.com/flutter/flutter.git\nFramework \u2022 revision 6655482ec0 (3 months ago) \u2022 2026-08-19 10:07:23 -0700\nEngine \u2022 hash 11d79658c444477b06513d32b52c8c4ccb7276b0 (revision 5d53178869) (3 months ago) \u2022 2026-08-18 23:36:01.000Z\nTools \u2022 Dart 3.13.1 \u2022 DevTools 2.60.0\n"
+        "flutter": "Flutter 3.47.1 • channel stable • https://github.com/flutter/flutter.git\nFramework • revision 6655482ec0 (3 months ago) • 2026-08-19 10:07:23 -0700\nEngine • hash 11d79658c444477b06513d32b52c8c4ccb7276b0 (revision 5d53178869) (3 months ago) • 2026-08-18 23:36:01.000Z\nTools • Dart 3.13.1 • DevTools 2.60.0\n"
       },
       "manifest_sha256": "4c240560a4ed082237fb09430b39f1d54b6dc4fca64442f41ce91e0b29bc5dd2",
       "log_sha256": "3c378abb6553de93becd721052f569c7d96f050d6ae344ea1e331e495bb08233",
@@ -12154,5 +12154,51 @@
     "passed": 91,
     "skipped": 1,
     "sha256": "663428f67246587391e4c1a083b7910becffca1f7e732d37db77358ed0df6a59"
+  },
+  "clock_seam_idle_teardown_regression": {
+    "failing_test": "unused Record provider can be disposed before the first workout",
+    "before_commit": "1e861523f6931387ec6f4cd8b73eefd5cb9ef828",
+    "before_error": "Bad state: Tried to read a provider from a ProviderContainer that was already disposed",
+    "before_log_sha256": "8b1b5e81d6012b6605016edcb884f596e80ffcde76dc1a2cbb57fd75b226c34b",
+    "after_commit": "26bda8d164e8ef70f34fbe44c7c2e70ff4ae5b59",
+    "after_log_sha256": "5f44f22b02ec6174fb9a0c0d6d7cbd7cf7a6a9dfac0f5739ba7580f6234890be",
+    "after_passed": 9,
+    "after_optional_skipped": 1,
+    "batch_checkpoint_preservation": {
+      "manifest": {
+        "utc": "2026-12-01T05:12:50.434286+00:00",
+        "pin": "26bda8d164e8ef70f34fbe44c7c2e70ff4ae5b59",
+        "approval": "c4c9c3115ebc87bb59bc741482cdeb2529684c01",
+        "digests": {
+          "test/wp12_record_causal_replay_test.dart": "a3204d41ddb467fd2cfede5731ef6f1f2d52aba294795f4e197b8c0fd27e58d9",
+          "lib/features/workout/presentation/screens/record/record_providers.dart": "94e1d7a24a38ca95e5997a8f6cfad688aea626db12618f53e28da701e36e5df4",
+          "lib/features/workout/presentation/screens/record/workout_environment_controller.dart": "4a7fd35ee19c301e1b47d3b656515738d104cba3b28470946b40295ef667177e",
+          "lib/features/iod/data/datasources/iod_sensor_acquisition_service.dart": "b7addf7a26e2a8bef14dcba5cbe95c7b96e5d26fcbd8dc1ee07067d0e48a1c5a",
+          "docs/research/wp12_shared_replay_fixture_20261201.json": "f3297d0228aa741cb5456b6c70f6e0fe479fd48db91383b907c4f3ae6dac829e",
+          "docs/research/WP12_RECORD_EXECUTION_MANIFEST_20261201.md": "a09a30246a62aefb721fe55460dd5d5da2ae4f37d5183a9d44602c2735800014"
+        },
+        "clock_seam_sha256": "8d73b5109a77d428bf86018a97d7e51a43cba3e13c53b005e80c8f7bcb13c2db",
+        "command": [
+          "/Users/baobungbu/development/flutter/bin/flutter",
+          "test",
+          "--plain-name",
+          "C01-batch",
+          "--no-pub",
+          "--concurrency=1",
+          "--reporter",
+          "expanded",
+          "--dart-define=FLOWFIT_DEBUG_LOCATION=false",
+          "test/wp12_record_causal_replay_test.dart"
+        ],
+        "output": "/tmp/aetron-targeted/record/clock-dispose-guard/trace.json",
+        "protocol": "docs/research/WP12_RECORD_EXECUTION_MANIFEST_20261201.md",
+        "following_leg": false,
+        "protected": [],
+        "flutter": "Flutter 3.47.1 • channel stable • https://github.com/flutter/flutter.git\nFramework • revision 6655482ec0 (3 months ago) • 2026-08-19 10:07:23 -0700\nEngine • hash 11d79658c444477b06513d32b52c8c4ccb7276b0 (revision 5d53178869) (3 months ago) • 2026-08-18 23:36:01.000Z\nTools • Dart 3.13.1 • DevTools 2.60.0\n"
+      },
+      "log_sha256": "c6951c7c244a4d44bbe0bf51076088e7e9f6ac350b14d6653aeea3a90e84db1b",
+      "trace_sha256": "2720c7e7b64eb9be7e6bb8cfcddb90ce70e714e06aa1e2499d20c11cdb9a9088",
+      "persisted_equal": true
+    }
   }
 }

@@ -28,4 +28,6 @@ The first post-report Auto-Pause transition was the 13 s ticker callback. The wa
 
 Earlier runs exposed harness problems involving root-zone cancellation, unavailable optional mock channels and GPS resubscription. The final test drains root-zone continuations without advancing virtual time, sets non-Android optional channel availability and logs actual timer registration and callbacks. Prior failures are preserved with their hashes. The 91 scoped existing Flutter regressions passed with one optional skip, and Flutter analysis found no issues.
 
+The injected clock was initially resolved lazily. An idle Record provider then tried to resolve it after container disposal, failing the new lifecycle regression. Resolve the clock at notifier construction. The regression and eight related host assertions then passed with one optional skip. A pinned C01-batch check preserved all checkpoint and terminal data after that fix. [Clock fix and regression](https://github.com/DB-Ducbao113/Aetron/commit/26bda8d164e8ef70f34fbe44c7c2e70ff4ae5b59)
+
 **DEFER a timing-policy change.** A nine-second moving-time and two-kcal discrepancy is confirmed for identical delivered C01 totals. Native delivery and protected exercise evaluation remain blocked.
