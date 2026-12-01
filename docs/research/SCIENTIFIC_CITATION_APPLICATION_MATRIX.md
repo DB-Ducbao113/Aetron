@@ -291,6 +291,15 @@ Execution and tested code pin `2b75c282c246f9100769b49591f61375e2a756fc`, runtim
 | CT-WP09-006 | Reyes-Ortiz et al., [UCI HAPT DOI 10.24432/C54G7M](https://doi.org/10.24432/C54G7M), release README/author test subject list and RawData labels. | [Stock HAPT harness](../../test/oxford_hapt_held_out_benchmark_test.dart#L14-L112), pin `2b75c28`. Nine subjects/19 waist-phone captures. Stock 50 Hz projection, evaluative activity intervals and matched current/Salvi counts. | [WP-09](WP09_RESULTS_20261201.md), Ch. 4 with HAPT DOI; no Ch. 4 bibliography key verified; static emissions possible and no true-step sensitivity available. |
 | CT-WP09-007 | Findling et al. [ShakeUnlock](https://doi.org/10.1145/2684103.2684122) §4/Table 1 and source metadata; device pairing and standing/seated task constraints. | [Phone selector and parser](../../tooling/benchmark/shake_step_detectors_test.dart), pin `2b75c28`. 580 frozen archive recordings; registry discrepancy withheld rather than newly scored. | Ch. 4 nuisance proxy, `findling2014shakeunlock` planned tracker key. [Exact selector correction](WP09_G04_ADDENDUM_20261201.md). |
 
+### WP-12 scoped execution traces
+
+[Result packet](WP12_RESULTS_20261201.md) · execution pin `2b75c282c246f9100769b49591f61375e2a756fc`
+
+| Trace ID | Source and exact specification | Application, parameters and implementation locator | Evidence and thesis scope |
+|---|---|---|---|
+| CT-WP12-006 | Spang et al. [DOI](https://doi.org/10.5194/isprs-archives-XLVIII-4-W1-2022-435-2022) §§2–3/Figs. 2–4 and Tables 1–2, offline STOP classification and consolidation. | [Paired author runner 17–43 and 104–138](../../test/helpers/benchmark/staga_author_replay.py#L104-L138), pin `2b75c28`; author `8cb9b70`; GPS-only and supplied motion on all 122,808 source epochs. App scoring interval is half-open. | [Results](WP12_RESULTS_20261201.md), Ch. 4 `spang2022classifier`, post-merge F1 97.3992/97.4363%, original reported 97.1/97.5%; reconciliation partial. |
+| CT-WP12-007 | Zheng et al. [DOI](https://doi.org/10.1145/1526709.1526816) §3/§5.1.3, long-duration stay point semantics. | [Stay-scan tests 204–239](../../test/staga_published_stop_benchmark_test.dart#L204-L239), `2b75c28`; fixed 200 m / 20 min and observed exit assertions passed. Separate [Record addendum](WP12_G04_ADDENDUM_20261201.md). | Ch. 2/4 `zheng2009mining`, synthetic radius/dwell scope. No exercise timing evidence. |
+
 ## 4. Detailed evidence entry template
 
 ```markdown
