@@ -1,0 +1,328 @@
+{
+  "phase": "P7 independent final scientific verification",
+  "frozen_at": "2026-12-01T19:29:19+07:00",
+  "runtime_commit": "6579d87ca5a98b16307905926d09b44c44c75d19",
+  "supervising_commit": "05800dfcf9851b72b5defe51669c77d64d9cfe8f",
+  "independent_closure_commit": "19c22acd91bb040876456fe7082ca4e5a695911f",
+  "prototype_commit": "a5a66a40c62b1b060ed0545903c5816e9850d1c8",
+  "runtime_tree": "5c89e142beefa98ffd8fa5913cb2d58f50b3bf43",
+  "supervisor_tree": "185d98eb728f283155630e135818f2f9e0e57930",
+  "runtime_tracked_porcelain": "",
+  "source_trees_identical_at_runtime_and_supervisor": {
+    "lib": {
+      "git_tree": "638fe488d74888c71ab8ae5c6b767b3eec29e45f"
+    },
+    "ios": {
+      "git_tree": "66ba5f8dbeaa72974d69d1e6761b45a922291aa0"
+    },
+    "android": {
+      "git_tree": "f20e7f46b46c54298f26cd247a86a0a2d092cd7b"
+    },
+    "assets": {
+      "git_tree": "bfc2262fced8649b0d6961c8605ee4c0ff7442af"
+    },
+    "test": {
+      "git_tree": "ec3b9027ae495ae6387e814332b1209e47a2e95f"
+    },
+    "tooling": {
+      "git_tree": "4407d23bc2c060f1c70da38767504d46027a3c2b"
+    },
+    "backend/database": {
+      "git_tree": "b605b6cb9e9c1750c9119b9f03bbfdc3fcd3c576"
+    },
+    "backend/supabase/functions": {
+      "git_tree": "effbf7d8d88710aae6dbcea567678cf625f02fe5"
+    },
+    "backend/supabase/migrations": {
+      "git_tree": "746875836e5b3d771c54b4c8b997e4e1c83b7ce0"
+    },
+    ".github/workflows": {
+      "git_tree": "fc7d873685d25c45ad0f85bd4704d56289aa916f"
+    }
+  },
+  "runtime_config_artifacts": {
+    "pubspec.yaml": {
+      "git_blob": "2e974ac708544306f3e0ad6e52b4906a1a16059e",
+      "sha256": "2c36d445858f1b9a45117cc1ac343fa525e77c06f68bfe9f8e6bbbc3e3a1bacf",
+      "bytes": 5873
+    },
+    "pubspec.lock": {
+      "git_blob": "85528a86c775d953366864ec533c3acf09a9035c",
+      "sha256": "d3f84f2028e728244b963d9e56e761a1c7fbad5098709be40113c8b7a69e7101",
+      "bytes": 53942
+    },
+    "dart_test.yaml": {
+      "git_blob": "df408abf35fe0a363fe6b7dac13784ce0ce57017",
+      "sha256": "09c9adbf46a06815198bf2666b7ac150664fc2fa0f36a1db4e4f56e0d275b5d5",
+      "bytes": 178
+    },
+    "analysis_options.yaml": {
+      "git_blob": "68062a1f843b8716829590d88f3870641dbfae66",
+      "sha256": "4f6449812ffb7cb6230401a64a8d0896aa5d246bc3f74aa7b4de6fb0c63a2b72",
+      "bytes": 1761
+    },
+    "ios/Podfile": {
+      "git_blob": "348c53beb19f9b0d50b4b1dfa1d89479a468966d",
+      "sha256": "ff18ac268271118391f0c90320d116f91efde0b045be9cdbfd13000b2036dee5",
+      "bytes": 1686
+    },
+    "ios/Podfile.lock": {
+      "git_blob": "515db768b448380b8c598f487267b9451ca953d4",
+      "sha256": "e8e8750f87202ecf0df6b6013eb47ffc32f195beb1763829f9c2063dcb126fe2",
+      "bytes": 519
+    },
+    "ios/Runner/Info.plist": {
+      "git_blob": "2e626b41919d78aa156a9bc6a68650bf43006593",
+      "sha256": "963906fd595ab4e490c36f61443262cd28fd2d601065321b55c3f73629b681eb",
+      "bytes": 4210
+    },
+    "ios/Runner/AetronStepSensorPlugin.swift": {
+      "git_blob": "f0b7f6b2b9879e0a1792822eb7269f612028c7a7",
+      "sha256": "9269aad8cfd6e456c757971b75b62cbd643a14c68c22393a18d1f701f85a7f7e",
+      "bytes": 5337
+    },
+    "ios/Runner/AppDelegate.swift": {
+      "git_blob": "616e1dc91c76df9548d5c0edf09080e61ab7715b",
+      "sha256": "9fd83650ffbfd34cb6e02e20b7d91287070c650c88e56041b7e267184c4f173f",
+      "bytes": 5549
+    },
+    "ios/Runner.xcodeproj/project.pbxproj": {
+      "git_blob": "c98d3daf2c5a716fad31089756e4d52860c1a6de",
+      "sha256": "d0169dbf6e6cf30560bfa67273b253a91548f98134d9a0faa16b13365896ffd3",
+      "bytes": 47387
+    },
+    "lib/core/constants/debug_config.dart": {
+      "git_blob": "1f9fdc16825c57a9365cd0a5c9f109216ed7dd53",
+      "sha256": "f25d82de6489d7b8912aad04afc95283a0b16a88c6e83ff43b08fc93c7c75f9e",
+      "bytes": 4128
+    },
+    "backend/deno.json": {
+      "git_blob": "18a75b192f63c8eae6cf2e08fdb5ec614f42463c",
+      "sha256": "9a3642dd2efd773ed10b5cfd6d9fd1e12588c26a329f08018eb44731a54785ba",
+      "bytes": 368
+    },
+    "backend/supabase/config.toml": {
+      "git_blob": "5882ab2367062c1994c1be51de78fb8a5e87d2b5",
+      "sha256": "dae1a8a207d9d1827ac021cf27e9acec49c897d9afa9b2c429d0ad6402484eb7",
+      "bytes": 17207
+    },
+    "backend/database/schema.sql": {
+      "git_blob": "cdb95efb2dcd7c70116fa5b79fed65b3bb7f05dc",
+      "sha256": "faf2cd352a15db89ba02d0be3b682693dfffe071ffdee48d95a3f6f7111654dd",
+      "bytes": 1568
+    },
+    "backend/supabase/functions/deterministic-finalize-worker/deno.json": {
+      "git_blob": "54d2efb0c8686aa733ba62a423b9614a252c999b",
+      "sha256": "9b45639cbadb198483f60d317bbaacf9d9b0ad126b91968971d6584e15f20234",
+      "bytes": 344
+    },
+    "backend/supabase/functions/deterministic-finalize-worker/index.ts": {
+      "git_blob": "de1597a5248c540ed4e2d156c82701737d3a6549",
+      "sha256": "8cf5c8c1914628581a33cb69ffa9938924d62cc874d2242e782934e26768612f",
+      "bytes": 71020
+    },
+    "backend/supabase/functions/_shared/measurement_coverage_contract.ts": {
+      "git_blob": "baa58a2ea9c7def9f78b47251db42ccce0ddbdaf",
+      "sha256": "327665147e182a1c6001a858f4a331cf4911f28df5f39ea2f2e549772ea8b947",
+      "bytes": 51585
+    },
+    "lib/features/workout/data/local/schema/local_workout.g.dart": {
+      "git_blob": "233edbe258260f27374aa3f7e78102efbd4ef9d5",
+      "sha256": "38d7d878bd3eedff54556fbefcc771c8b590a1d1902515fb80e25dca8c0429c2",
+      "bytes": 108396
+    },
+    "lib/features/workout/data/local/schema/local_gps_point.g.dart": {
+      "git_blob": "c48d4dfd5c34cebc734c10b439ed33c212f8b206",
+      "sha256": "d2b8208a3fc42fc0db50a30e9ac85ae2a6bb1bb26403a0ac02d77d680b137c1c",
+      "bytes": 54819
+    },
+    "lib/features/workout/data/local/schema/local_step_interval.g.dart": {
+      "git_blob": "4a4a5c6e8b57ce5c9dfeb00298ac06ea33fdf1bc",
+      "sha256": "b4739c379ea0fc35f5fb118f38fd8a526f2376834fd8b808ad03749c5b15eee1",
+      "bytes": 32294
+    },
+    "assets/models/deepiod_model_c_mobile_weights.json": {
+      "git_blob": "7d0ecd054f67cd0d4136dd2fb73ffbaed7d21e8e",
+      "sha256": "e0ede0de41bd41729e2b192a59462e69f38922ed9ce85ee670d2c0c4fb0232a5",
+      "bytes": 54045
+    },
+    "assets/models/deepiod_model_c_weights.json": {
+      "git_blob": "79054a1043f21ec2099eea16bf49977c4000f8ef",
+      "sha256": "af1354601cf0109dfcf87015a9a277246c8c49fca4f131423a318b055fcc7ce7",
+      "bytes": 54048
+    },
+    "lib/features/iod/domain/services/iod_composite_classifier.dart": {
+      "git_blob": "f40dd4390f27563c3a8559aa49ede35a9f7ac3bb",
+      "sha256": "effcbc1d5eaa34e3dd9742f5c78b03f2bd39207b7fcc16d97f8d71de3b69bcf6",
+      "bytes": 19776
+    },
+    "lib/features/iod/domain/services/ios_multisensor_iod_classifier.dart": {
+      "git_blob": "583f591239f9e499523dad2521e33a951504daec",
+      "sha256": "565506e58d4fc7de934bb94d2e03125b598c0aa767ec3a4b6cc28f2ac268aa74",
+      "bytes": 28132
+    }
+  },
+  "authority_artifacts_at_supervisor_pin": {
+    "docs/research/MASTER_RESEARCH_PLAN.md": {
+      "git_blob": "73376e7e788e6094543dbe78c5007bacf94783f0",
+      "sha256": "fbc4391a666fe2d3cbb11e49e0d0e9e52c0a8a71d0127f8e8418d567f21c00bd",
+      "bytes": 88609
+    },
+    "docs/research/RESEARCH_EXECUTION_STATUS.md": {
+      "git_blob": "9524347d5a74a48861a1ef3cb150a0f38d0289d5",
+      "sha256": "199c51b426cf5a106f499b775d0663c36a0bbfe256ec4809fa9f43a2f4b034fc",
+      "bytes": 214015
+    },
+    "docs/plans/UNIFIED_RESEARCH_DIRECTION.md": {
+      "git_blob": "2dad96398a1f3bd42535649c5221775b1005ffac",
+      "sha256": "e907d60cd70218b8eb7327c5d52ad89ea77cb813d9a9fa6f50ad53dd8d886d90",
+      "bytes": 7996
+    },
+    "docs/research/P0_HOLDOUT_PROTOCOL_20261201.md": {
+      "git_blob": "573d75f1cc51b806188f44b3c5cdf1d9bd5b3c03",
+      "sha256": "7939425028127ce8f071c6658b747196f12c444a401c7cf9ec36b3796edde97e",
+      "bytes": 8969
+    },
+    "docs/research/P0_ACCEPTANCE_TOLERANCES_20261201.md": {
+      "git_blob": "b8152dfc2383c4b105bdb19bb4246c11e3068eb4",
+      "sha256": "6139a6fb78334acef99568b5f3e6928c52711b75c77f19b218922bd12d030b02",
+      "bytes": 27541
+    },
+    "docs/research/p0_holdout_membership_20261201.json": {
+      "git_blob": "bb7fbf3457947c606a98ded71961e5b0c4f72f1c",
+      "sha256": "553ff8e7232c6815fbbed8a377a36f9e4155fd4056c0539348488e3b94615a53",
+      "bytes": 38576
+    },
+    "docs/research/SCIENTIFIC_CITATION_APPLICATION_MATRIX.md": {
+      "git_blob": "db82cd0028278ccc397642f388826ea1d10ae794",
+      "sha256": "104a6c87d57ff8c613cac51c97e9a3a7868f72ce51bc20160de294796cf11b56",
+      "bytes": 155425
+    },
+    "docs/research/SCIENTIFIC_CITATION_VERIFICATION_REPORT.md": {
+      "git_blob": "7a5396bcb0687aae6c5a3749f93e7c9d29955195",
+      "sha256": "2fa5c9b862e62a88bc3207bdd253932fcff50b3ebe93bb7323244696afd23b57",
+      "bytes": 80071
+    },
+    "docs/research/p6_targeted_corrections_20261201.json": {
+      "git_blob": "fb5e032739112d37fc74afac3f7309bd0cee606d",
+      "sha256": "23303cbac8e0e0d451cadcb9aad2599f6cf8a531aec6994002fe22f56b47d472",
+      "bytes": 25871
+    }
+  },
+  "prior_artifacts_at_independent_pin": {
+    "docs/research/P6_FINAL_INDEPENDENT_CLOSURE_20261201.md": {
+      "git_blob": "8d6c8251fab7290416d3bbc0701557aa8bbb5b0a",
+      "sha256": "19574a7e69c8629eb27d2693955e71fef088d066ec619193a07bae4a9469c46e",
+      "bytes": 9988
+    },
+    "docs/research/p6_final_independent_canonical_20261201.json": {
+      "git_blob": "6d334cf09641f696d9f4f1899ea8fa4bbb898ed7",
+      "sha256": "c125cf3ab9199048d06b63e00116201d794d7c30bddcb1d0fa614c56f8eccae3",
+      "bytes": 32362
+    },
+    "docs/research/p6_final_independent_metrics_20261201.json": {
+      "git_blob": "a4d9be00624af483a66ae285924c2a83dffbae50",
+      "sha256": "a1a3f85237ef0669093af3ea74f9618a429266e4f077947c4647a924b444f30f",
+      "bytes": 5846
+    },
+    "docs/research/p6_final_b_ownership_evidence_20261201.json": {
+      "git_blob": "f1b5c88de71213bf52a7789f9b368d9c8241b673",
+      "sha256": "70eaf9de9e14ead72ac1e527212394ff670e30cb5e8f022ef3480bea3404adab",
+      "bytes": 48722
+    },
+    "docs/research/p6_final_independent_custody_20261201.json": {
+      "git_blob": "7662b010cba5caebde6048f5386500d745c6d470",
+      "sha256": "173db25a02a6c7e2395ba6a27d01722f55b2ef05136d05536103fdc03ef4ecb6",
+      "bytes": 4703
+    },
+    "docs/research/p7_independent_readiness_manifest_20261201.json": {
+      "git_blob": "900677c7fa02e39908dc109a12b93d632f3c7716",
+      "sha256": "58b5f68b24753fb82c2dedc344153d49bd93976d59081f0799d34e8020be5bf9",
+      "bytes": 5484
+    },
+    "docs/research/independent_dataset_registry_20261201.json": {
+      "git_blob": "d518e220b68062d41c0624ab6124616cbabc1c53",
+      "sha256": "5a5b01d7701870641467cf0937d16886c826a4903bedb034875deba7162ae76a",
+      "bytes": 27309
+    }
+  },
+  "sdk_observed_on_verification_host": {
+    "frameworkVersion": "3.47.1",
+    "frameworkRevision": "6655482ec06e547f90abf8ae7590466f4415978d",
+    "engineRevision": "5d531788691ec3404cac0cee66ead4007b177363",
+    "engineContentHash": "11d79658c444477b06513d32b52c8c4ccb7276b0",
+    "dartSdkVersion": "3.13.1",
+    "channel": "stable",
+    "deno": "deno 2.9.7 (stable, release, aarch64-apple-darwin)\nv8 15.0.245.2-rusty\ntypescript 6.0.3",
+    "python": "Python 3.15.0",
+    "xcode": "Xcode 27.2\nBuild version 27B52",
+    "os": "ProductName:\t\tmacOS\nProductVersion:\t\t27.0.1\nBuildVersion:\t\t26A434",
+    "arch": "arm64"
+  },
+  "benchmark_defines_and_roles": {
+    "profile_release_default": {
+      "FLOWFIT_DEBUG_LOCATION": false,
+      "FLOWFIT_DEBUG_MOCK_PLAYBACK": false,
+      "FLOWFIT_GPS_FILTER_ALGO": "ekf4State",
+      "FLOWFIT_ENABLE_TRAJECTORY_PREPROCESSING": true,
+      "FLOWFIT_TRAJECTORY_PREPROCESSING_SHADOW": false,
+      "FLOWFIT_ENABLE_GNSS_CORRECTION": true,
+      "FLOWFIT_GNSS_CORRECTION_SHADOW": false,
+      "FLOWFIT_ENABLE_TRAJECTORY_RECONSTRUCTION": true,
+      "FLOWFIT_TRAJECTORY_RECONSTRUCTION_METHOD": "fritschCarlsonS2",
+      "FLOWFIT_TRAJECTORY_RECONSTRUCTION_SHADOW": false,
+      "FLOWFIT_ENABLE_GPS_QUALITY_GATE": false,
+      "FLOWFIT_GPS_QUALITY_GATE_SHADOW": false,
+      "FLOWFIT_DEBUG_BYPASS_AUTH": false
+    },
+    "debug_default_location": true,
+    "explicit_record_capture_replay_define": "FLOWFIT_DEBUG_LOCATION=false",
+    "app_build": "no signed or installed build; compile-time endpoint and OAuth values not verified or published",
+    "working_modes": [
+      "Walking",
+      "Running",
+      "Cycling"
+    ],
+    "clock_policy": "Preserve wall capture, delivery/receipt and monotonic active axes independently; compare within eligible owner/epoch and carry unknown support. ULISS GPS TOW and STAGA UTC analyzed only in their registered roles.",
+    "decision_policy": "Existing approved settings only; reuse matched immutable evidence. Recompute summaries from stored rows only. Check unchanged deterministic work against existing evidence before rerunning. No new numerical threshold or empirical member.",
+    "inference": "Report paired comparable support and offered/abstained coverage, stratify connected acquisition groups, keep position/distance and event/epoch separate. No iid error bars from correlated epochs."
+  },
+  "protected_final": {
+    "status": "BLOCKED",
+    "exact_members": [],
+    "wp_status": {
+      "WP-01": "BLOCKED",
+      "WP-02": "BLOCKED",
+      "WP-03": "BLOCKED",
+      "WP-04": "BLOCKED",
+      "WP-05": "BLOCKED",
+      "WP-06": "BLOCKED",
+      "WP-07": "BLOCKED",
+      "WP-08": "BLOCKED",
+      "WP-09": "BLOCKED",
+      "WP-10": "BLOCKED",
+      "WP-11": "BLOCKED",
+      "WP-12": "BLOCKED",
+      "WP-13": "BLOCKED",
+      "WP-14": "BLOCKED",
+      "WP-15": "N/A",
+      "WP-16": "BLOCKED"
+    },
+    "reason": "No never-scored, rights-cleared, task-compatible connected group with verified person, session and device provenance was available for registration.",
+    "allowed_for_candidate_selection": false,
+    "approved_by": null
+  },
+  "historical_data_roles": [
+    "original_paper_reproduction",
+    "development_calibration",
+    "regression",
+    "protected_final"
+  ],
+  "gate_states": {
+    "G06": "BLOCKED",
+    "G08": "FAIL",
+    "P8": "GATED",
+    "P9": "GATED",
+    "release": "BLOCKED"
+  }
+}
