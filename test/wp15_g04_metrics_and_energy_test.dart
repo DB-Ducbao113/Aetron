@@ -42,6 +42,34 @@ void main() {
   final fixture = jsonDecode(utf8.decode(rawBytes)) as Map<String, dynamic>;
   final kmPerMile = (fixture['km_per_mile'] as num).toDouble();
 
+  test('EC-P6-01 computes a matched Cycling estimate using exact milliseconds', () {
+    final profile = _makeProfile(weightKg: 100, gender: 'male');
+    final exact = WorkoutMetricsCalculator.computeCaloriesWithProvenance(
+      profile: profile,
+      activityType: 'Cycling',
+      distanceMeters: 14.439392,
+      durationSec: 1,
+      movingDurationSec: 1,
+      elapsedActiveMs: 1900,
+      supportedMovingMs: 1900,
+    );
+    expect(exact.speedKmh, closeTo(27.358848, 1e-9));
+    expect(exact.metCode, '01050');
+    expect(exact.unroundedKcal, closeTo(0.6333333333333333, 1e-9));
+    expect(exact.kcal, 1);
+
+    final missingSupport = WorkoutMetricsCalculator.computeCaloriesWithProvenance(
+      profile: profile,
+      activityType: 'Cycling',
+      distanceMeters: 14.439392,
+      durationSec: 1,
+      movingDurationSec: 1,
+      elapsedActiveMs: 1900,
+    );
+    expect(missingSupport.kcal, 0);
+    expect(missingSupport.metCode, isNull);
+  });
+
   group('WP-15 G04 T15-MET-TABLE (Independent Dart Verification)', () {
     test('shared fixture SHA-256 matches pinned digest', () {
       expect(actualSha256, equals(_expectedFixtureSha256));
