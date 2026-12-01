@@ -58,7 +58,7 @@ P0 audited the baseline of every WP. WP execution under the new gates begins aft
 | 09 | False motion | Standing shakes cause steps in 97/290 Oak and 289/290 Xu trials. Evaluate false steps/meters with genuine slow motion and recovery. | Critical | [G04 SUBMITTED](WP09_G04_20261201.md) |
 | 10 | Cadence | ULISS reproduces the older window/spectral result. Benchmark actual Oak, Core Motion and window branches with timestamps and latency. | High | SOURCE AUDIT / PROTOCOL |
 | 11 | Step length | Height fallback beats app-window adaptive length on ULISS. Evaluate current fallback total distance and person-held-out comparators. | High | SOURCE AUDIT / PROTOCOL |
-| 12 | Auto-Pause | Check Oak 10 s vs fallback 3 s in causal Record replay. Acquire labels capable of testing onset, recovery and moving time (H2). | Critical | SOURCE AUDIT / PROTOCOL |
+| 12 | Auto-Pause | Check Oak 10 s vs fallback 3 s in causal Record replay. Acquire labels capable of testing onset, recovery and moving time (H2). | Critical | [G04 SUBMITTED](WP12_G04_20261201.md) |
 | 13 | iOS IOD | Reproduce missing-channel sensitivity. Keep current advisory scope and validate independent transition events before gating GNSS. | High | SOURCE AUDIT / PROTOCOL |
 | 14 | Fusion/fallback | ULISS PDR displacement improvement accompanies worse distance. Evaluate actual source switching and no duplicate meters with synchronized input (H3/H4). | High | NOT STARTED |
 | 15 | Metrics/MET | Reuse Compendium/specification and unit parity. Verify end-to-end active/time/energy semantics, laps and all modes. | Medium | NOT STARTED |
@@ -154,6 +154,7 @@ Membership is anchored to the [P0 exposure index](p0_holdout_membership_20261201
 | WP-08 | [P3 packet](WP08_G04_20261201.md) | Approval pending. Table 5 label sensitivity and matched free-hand diagnosis. Stationary failure remains open. Independent adoption blocked. |
 | WP-05 | [P2 packet](WP05_G04_20261201.md) | Approval pending. Recorded distance and audit accounting are separate from position error. Original 6MWT, protected routes and Running truth remain blocked. |
 | WP-09 | [P3 packet](WP09_G04_20261201.md) | Approval pending. Exposed nuisance and activity proxies, zero-motion guards and true-motion trade-off. DePedo artifacts and independent paired truth remain blocked. |
+| WP-12 | [P3 packet](WP12_G04_20261201.md) | Approval pending. The Oak reporting and Auto-Pause timing conflict requires actual causal Record replay. Protected high-rate exercise labels absent. |
 
 ### Shared carry-forward checks
 
