@@ -2,9 +2,9 @@ name: Pull request quality and security
 
 on:
   pull_request:
-    branches: [main, ekf]
+    branches: [main]
   push:
-    branches: [main, ekf]
+    branches: [main]
   workflow_call:
 
 permissions:
