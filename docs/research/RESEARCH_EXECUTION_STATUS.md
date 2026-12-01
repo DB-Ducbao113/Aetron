@@ -49,7 +49,7 @@ P0 audited the baseline of every WP. WP execution under the new gates begins aft
 |---|---|---|---|---|
 | 01 | Sensor contract | Actual iOS acquisition/data-flow trace, three-mode matrix, seven new Dart and two Python contracts. Full Flutter 858 pass / 21 skip / 3 known failures. G04 approved for contract fixtures; G08 global FAIL and device checks pending. | High and prerequisite | ACCEPTED WITH RESTRICTIONS |
 | 02 | GPS preprocessing | P01 changes zero accepted fixes in the matched TU Wien ablation. Justify thresholds and replay streaming/batch separately. | High | [G04 SUBMITTED](WP02_G04_20261201.md) |
-| 03 | GNSS correction | Reuse NIS numerical parity on 20k vectors. Full Piché reproduction remains unresolved. Resolve simulation discrepancies and ablate Q/R, course, gating and re-anchor. | High | SOURCE AUDIT / PROTOCOL |
+| 03 | GNSS correction | Reuse NIS numerical parity on 20k vectors. Full Piché reproduction remains unresolved. Resolve simulation discrepancies and ablate Q/R, course, gating and re-anchor. | High | [G04 SUBMITTED](WP03_G04_20261201.md) |
 | 04 | State estimation | Raw gives lower position RMSE on all three current cohorts. Compare matched complete-input estimators for H1 and report coverage. | High | SOURCE AUDIT / PROTOCOL |
 | 05 | GPS distance | Pinned 1.14/7.63/14.43% MAPE and residual stationary distances. Establish running ground truth and paired route-level comparison. | Critical | [G04 SUBMITTED](WP05_G04_20261201.md) |
 | 06 | Reconstruction | Reuse scoped S2 parity. Compare linear/S2/Hermite by gap lengths/turns and verify exact metric isolation. | Medium | [G04 SUBMITTED](WP06_G04_20261201.md) |
@@ -158,6 +158,7 @@ Membership is anchored to the [P0 exposure index](p0_holdout_membership_20261201
 | WP-02 | [P2 packet](WP02_G04_20261201.md) | Approval pending. Per-consumer validity, P01 on/off and rule ablations. Protected trajectories and exact convex-hull artifacts unresolved. |
 | WP-06 | [P2 packet](WP06_G04_20261201.md) | Approval pending. Fixed scalar example and exposed matched mask. Display-only scope and metric isolation required; original wearable replay blocked. |
 | WP-13 | [P4 packet](WP13_G04_20261201.md) | Approval pending. Proxy-free iOS scopes, arrival/pressure checks and advisory isolation. Exact model reproduction and protected iOS doorway evaluation blocked. |
+| WP-03 | [P2 packet](WP03_G04_20261201.md) | Approval pending. Preserve NIS parity; original Piché tail and Table 2 discrepancies; review correction, Q/R, heading and re-anchor ablations. |
 
 ### Shared carry-forward checks
 
