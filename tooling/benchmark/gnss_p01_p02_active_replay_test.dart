@@ -5,6 +5,8 @@ import 'dart:math' as math;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/gnss_correction/adaptive_gnss_correction_engine.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/gnss_correction/gnss_correction_models.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gps_raw_signal_continuity.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gps_smoothing_service.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/trajectory_preprocessing/trajectory_preprocessor_interface.dart';
@@ -34,6 +36,7 @@ Replay replay(
       const {},
   Map<int, double> speedAccuracyByTime = const {},
   bool applyStationaryDistanceGuard = true,
+  AdaptiveGnssCorrectionEngine? correction,
 }) {
   const engine = WorkoutTrackingEngine();
   final pre = TrajectoryPreprocessor.forActivity(
@@ -42,6 +45,7 @@ Replay replay(
   final filter = GpsSmoothingService(
     algorithm: algorithm,
     enableGnssCorrection: p02,
+    gnssCorrectionEngine: correction,
     enableShadowMode: false,
   );
   final continuity = GpsRawSignalContinuity(gapThresholdSec: 5);
@@ -213,6 +217,15 @@ void main() {
     );
   }
 
+  const factorNames = [
+    'gated_only',
+    'without_gate',
+    'without_inflation',
+    'without_heading_deadband',
+    'without_turn_scaling',
+    'without_reanchor',
+  ];
+  final factorsOutput = Platform.environment['AETRON_P02_FACTORS_REPORT'];
   test('P01 and P02 active pipeline replay on TU Wien phase RTK', () {
     final base =
         Platform.environment['TU_WIEN_DATA'] ?? '../../tu_wien_scientific';
@@ -223,6 +236,7 @@ void main() {
         'p01_ekf',
         'p01_p02',
         'p01_p02_course',
+        if (factorsOutput != null) ...factorNames,
       ])
         k: [],
     };
@@ -235,10 +249,30 @@ void main() {
         final root = '$base/$device/dataset_$route';
         final rows = data.raw('$root/raw_gps.csv'),
             truth = data.reference('$root/truth.csv');
+        final measured = {
+          if (factorsOutput != null)
+            for (final name in ['p01_p02', ...factorNames])
+              name: _MeasuredCorrection(name),
+        };
         final results = {
           'legacy_ekf': replay(rows, p01: false, p02: false, course: false),
           'p01_ekf': replay(rows, p01: true, p02: false, course: false),
-          'p01_p02': replay(rows, p01: true, p02: true, course: false),
+          'p01_p02': replay(
+            rows,
+            p01: true,
+            p02: true,
+            course: false,
+            correction: measured['p01_p02'],
+          ),
+          if (factorsOutput != null)
+            for (final name in factorNames)
+              name: replay(
+                rows,
+                p01: true,
+                p02: true,
+                course: false,
+                correction: measured[name],
+              ),
           'p01_p02_course': replay(rows, p01: true, p02: true, course: true),
         };
         final positions = {
@@ -274,6 +308,8 @@ void main() {
               'route_breaks': r.breaks,
               'display_path_m': r.pathMeters,
             },
+            if (measured[e.key] case final engine?)
+              'correction_result_dart_calls': engine.outcomes,
           };
         }
         sessions.add({
@@ -300,7 +336,8 @@ void main() {
       'sessions': sessions,
     };
     final output = File(
-      'tooling/benchmark/results/gnss_p01_p02_active_20261118/manifest.json',
+      factorsOutput ??
+          'tooling/benchmark/results/gnss_p01_p02_active_20261118/manifest.json',
     );
     output.parent.createSync(recursive: true);
     output.writeAsStringSync(
@@ -308,4 +345,55 @@ void main() {
     );
     print(jsonEncode({...result}..remove('sessions')));
   });
+}
+
+class _MeasuredCorrection extends AdaptiveGnssCorrectionEngine {
+  _MeasuredCorrection(String arm)
+    : super(
+        enableInnovationGating: arm != 'without_gate',
+        enableAdaptiveCovarianceInflation:
+            arm != 'gated_only' && arm != 'without_inflation',
+        enableTurnRateNoiseScaling:
+            arm != 'gated_only' && arm != 'without_turn_scaling',
+        enableHeadingDeadband:
+            arm != 'gated_only' && arm != 'without_heading_deadband',
+        enableConsecutiveReanchor:
+            arm != 'gated_only' && arm != 'without_reanchor',
+      );
+
+  final outcomes = <String, int>{};
+
+  @override
+  GnssCorrectionResult correctMeasurement({
+    required LatLng measurementPoint,
+    required double reportedAccuracyMeters,
+    required double timeDeltaSec,
+    required double reportedSpeedMs,
+    required double? reportedHeadingDeg,
+    required LatLng? predictedPosition,
+    required double? predictedHeadingDeg,
+    required double predictedPosVariance,
+    double? predictedPosVarianceEast,
+    double? predictedPosVarianceNorth,
+    double? predictedPosCovarianceEN,
+    required String activityType,
+  }) {
+    final result = super.correctMeasurement(
+      measurementPoint: measurementPoint,
+      reportedAccuracyMeters: reportedAccuracyMeters,
+      timeDeltaSec: timeDeltaSec,
+      reportedSpeedMs: reportedSpeedMs,
+      reportedHeadingDeg: reportedHeadingDeg,
+      predictedPosition: predictedPosition,
+      predictedHeadingDeg: predictedHeadingDeg,
+      predictedPosVariance: predictedPosVariance,
+      predictedPosVarianceEast: predictedPosVarianceEast,
+      predictedPosVarianceNorth: predictedPosVarianceNorth,
+      predictedPosCovarianceEN: predictedPosCovarianceEN,
+      activityType: activityType,
+    );
+    final name = result.isAccepted ? result.quality.name : 'rejected';
+    outcomes.update(name, (n) => n + 1, ifAbsent: () => 1);
+    return result;
+  }
 }
