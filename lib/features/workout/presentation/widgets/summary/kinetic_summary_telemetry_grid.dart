@@ -274,8 +274,8 @@ class KineticSummaryTelemetryGrid extends StatelessWidget {
                     icon: BladeIconName.clock,
                     subtitle: showElapsedSubtitle
                         ? (currentLang == AppLanguage.vi
-                              ? 'Tổng: $totalTimeFormatted'
-                              : 'Elapsed: $totalTimeFormatted')
+                            ? 'Tổng: $totalTimeFormatted'
+                            : 'Elapsed: $totalTimeFormatted')
                         : null,
                   ),
                 ),

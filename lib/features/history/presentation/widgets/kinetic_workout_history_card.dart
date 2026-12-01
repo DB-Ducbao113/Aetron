@@ -78,8 +78,8 @@ class KineticWorkoutHistoryCard extends StatelessWidget {
 
     final paceSpeedStr = isCycling
         ? (primarySpeedKmh != null
-              ? '${(useMetricUnits ? primarySpeedKmh : WorkoutFormatters.kmhToMph(primarySpeedKmh)).toStringAsFixed(1)} ${WorkoutFormatters.speedUnitLabel(useMetric: useMetricUnits)}'
-              : '--')
+            ? '${(useMetricUnits ? primarySpeedKmh : WorkoutFormatters.kmhToMph(primarySpeedKmh)).toStringAsFixed(1)} ${WorkoutFormatters.speedUnitLabel(useMetric: useMetricUnits)}'
+            : '--')
         : WorkoutFormatters.formatPaceFromDistanceAndDuration(
             distanceKm: distanceKm,
             durationSec: workout.durationSec,

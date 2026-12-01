@@ -180,93 +180,93 @@ class WorkoutSummaryScreen extends ConsumerWidget {
                       hPad,
                       bottomInset + 24,
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        // 1. Route Map Recap (Outdoor GPS routes) — board order: map first
-                        if (effectiveRoutePoints.length >= 2) ...[
-                          KineticEntrance(
-                            index: 0,
-                            child: KineticSummaryRouteRecap(
-                              routePoints: effectiveRoutePoints,
-                              routeSegments: effectiveRouteSegments,
-                              activityType: activityType,
-                              currentLang: currentLang,
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                        ],
-
-                        // 2. Hero distance
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // 1. Route Map Recap (Outdoor GPS routes) — board order: map first
+                      if (effectiveRoutePoints.length >= 2) ...[
                         KineticEntrance(
-                          index: 1,
-                          child: KineticSummaryHeroDistance(
-                            distanceKm: distanceKm,
+                          index: 0,
+                          child: KineticSummaryRouteRecap(
+                            routePoints: effectiveRoutePoints,
+                            routeSegments: effectiveRouteSegments,
                             activityType: activityType,
-                            useMetricUnits: useMetricUnits,
-                            validityFlag: gpsAnalysis.validityFlag,
                             currentLang: currentLang,
                           ),
                         ),
                         const SizedBox(height: 16),
+                      ],
 
-                        // 3. Telemetry Grid (flat 2x2, hairline dividers)
-                        KineticEntrance(
-                          index: 2,
-                          child: KineticSummaryTelemetryGrid(
-                            activityType: activityType,
-                            durationSeconds: durationSeconds,
-                            movingTimeSeconds: movingTimeSeconds,
-                            avgSpeedKmh: avgSpeedKmh,
+                      // 2. Hero distance
+                      KineticEntrance(
+                        index: 1,
+                        child: KineticSummaryHeroDistance(
+                          distanceKm: distanceKm,
+                          activityType: activityType,
+                          useMetricUnits: useMetricUnits,
+                          validityFlag: gpsAnalysis.validityFlag,
+                          currentLang: currentLang,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+
+                      // 3. Telemetry Grid (flat 2x2, hairline dividers)
+                      KineticEntrance(
+                        index: 2,
+                        child: KineticSummaryTelemetryGrid(
+                          activityType: activityType,
+                          durationSeconds: durationSeconds,
+                          movingTimeSeconds: movingTimeSeconds,
+                          avgSpeedKmh: avgSpeedKmh,
                             distanceKm: distanceKm,
                             coverage: measurement.coverage,
                             isCoverageMalformed: measurement.isMalformed,
-                            effectivePaceSecPerKm:
-                                gpsAnalysis.effectivePaceSecPerKm,
-                            calories: calories,
-                            steps: steps,
+                          effectivePaceSecPerKm:
+                              gpsAnalysis.effectivePaceSecPerKm,
+                          calories: calories,
+                          steps: steps,
+                          useMetricUnits: useMetricUnits,
+                          currentLang: currentLang,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+
+                      // 4. Lap Splits Breakdown (If available)
+                      if (lapSplits.isNotEmpty) ...[
+                        KineticEntrance(
+                          index: 3,
+                          child: KineticSummarySplitsCard(
+                            lapSplits: lapSplits,
                             useMetricUnits: useMetricUnits,
                             currentLang: currentLang,
                           ),
                         ),
-                        const SizedBox(height: 12),
-
-                        // 4. Lap Splits Breakdown (If available)
-                        if (lapSplits.isNotEmpty) ...[
-                          KineticEntrance(
-                            index: 3,
-                            child: KineticSummarySplitsCard(
-                              lapSplits: lapSplits,
-                              useMetricUnits: useMetricUnits,
-                              currentLang: currentLang,
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                        ],
-
-                        // 5. Action Dock (Share, Done, Details)
-                        KineticEntrance(
-                          index: 4,
-                          child: KineticSummaryActionDock(
-                            currentLang: currentLang,
-                            onShare: () => _openShareSheet(
-                              context,
-                              effectiveDistanceKm: distanceKm,
-                              measurement: measurement,
-                              useMetricUnits: useMetricUnits,
-                              currentLang: currentLang,
-                            ),
-                            onDone: () => _navigateToHome(context),
-                            onViewDetails: () => _navigateToDetails(context),
-                          ),
-                        ),
+                        const SizedBox(height: 16),
                       ],
-                    ),
+
+                      // 5. Action Dock (Share, Done, Details)
+                      KineticEntrance(
+                        index: 4,
+                        child: KineticSummaryActionDock(
+                          currentLang: currentLang,
+                          onShare: () => _openShareSheet(
+                            context,
+                            effectiveDistanceKm: distanceKm,
+                              measurement: measurement,
+                            useMetricUnits: useMetricUnits,
+                            currentLang: currentLang,
+                          ),
+                          onDone: () => _navigateToHome(context),
+                          onViewDetails: () => _navigateToDetails(context),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
+        ),
         ),
       ),
     );

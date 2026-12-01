@@ -394,260 +394,260 @@ class _WorkoutShareCardSheetState extends State<WorkoutShareCardSheet>
           mainAxisSize: MainAxisSize.min,
           children: [
             // Title Row
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Row(
-                children: [
-                  Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: colors.primary.withValues(alpha: 0.15),
-                      border: Border.all(
-                        color: colors.primary.withValues(alpha: 0.35),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: colors.primary.withValues(alpha: 0.15),
+                        border: Border.all(
+                          color: colors.primary.withValues(alpha: 0.35),
+                        ),
+                      ),
+                      child: Icon(
+                        Icons.ios_share_rounded,
+                        color: colors.primary,
+                        size: 18,
                       ),
                     ),
-                    child: Icon(
-                      Icons.ios_share_rounded,
-                      color: colors.primary,
-                      size: 18,
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            isVi ? 'Chia sẻ buổi tập' : 'Share workout',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: KineticTypography.pageEyebrow.copyWith(
+                              color: colors.primary,
+                              letterSpacing: 1.2,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          Text(
+                            isVi
+                                ? 'Thẻ Vinh Danh Thành Tích'
+                                : 'Achievement Card',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: KineticTypography.headlineSmall.copyWith(
+                              color: colors.textPrimary,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    KineticGlassIconButton(
+                      size: 37,
+                      visualSize: 37,
+                      label: isVi ? 'Đóng' : 'Close',
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: BladeIcon(
+                        BladeIconName.x,
+                        color: colors.textSecondary,
+                        size: 18,
+                        strokeWidth: 1.7,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+
+              // Theme Selector Chips
+              SizedBox(
+                height: 36,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  children: [
+                    _ThemePill(
+                      label: isVi ? 'Xanh Aetron' : 'Aetron Blue',
+                      color: const Color(0xFF006EE6),
+                      isSelected: _selectedTheme == ShareCardTheme.aetronBlue,
+                      onTap: () => setState(
+                        () => _selectedTheme = ShareCardTheme.aetronBlue,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    _ThemePill(
+                      label: isVi ? 'Trắng Tinh Khôi' : 'Clean White',
+                      color: const Color(0xFFE2E8F0),
+                      isSelected: _selectedTheme == ShareCardTheme.cleanWhite,
+                      onTap: () => setState(
+                        () => _selectedTheme = ShareCardTheme.cleanWhite,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    _ThemePill(
+                      label: isVi ? 'Đá Obsidian' : 'Obsidian',
+                      color: const Color(0xFF38BDF8),
+                      isSelected: _selectedTheme == ShareCardTheme.obsidian,
+                      onTap: () => setState(
+                        () => _selectedTheme = ShareCardTheme.obsidian,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    _ThemePill(
+                      label: isVi ? 'Sương Bắc Cực' : 'Arctic Mist',
+                      color: const Color(0xFF0284C7),
+                      isSelected: _selectedTheme == ShareCardTheme.arcticMist,
+                      onTap: () => setState(
+                        () => _selectedTheme = ShareCardTheme.arcticMist,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              // Capturable Card View
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: ScaleTransition(
+                  scale: _enterAnim,
+                  child: RepaintBoundary(
+                    key: _captureKey,
+                    child: _ShareCardContent(
+                      activityType: widget.activityType,
+                      distanceKm: widget.distanceKm,
+                      durationSeconds: widget.durationSeconds,
+                      avgSpeedKmh: widget.avgSpeedKmh,
+                      calories: widget.calories,
+                    coverage: widget.coverage,
+                    isCoverageMalformed: widget.isCoverageMalformed,
+                      steps: widget.steps,
+                      useMetricUnits: widget.useMetricUnits,
+                      currentLang: widget.currentLang,
+                      theme: _selectedTheme,
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                ),
+              ),
+              const SizedBox(height: 20),
+
+              // Section 1: Social Targets (FB, Zalo, Messenger, Instagram)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      isVi ? 'Chọn mạng xã hội' : 'Share to socials',
+                      style: KineticTypography.unitLabel.copyWith(
+                        color: colors.textSecondary,
+                        letterSpacing: 1.0,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          isVi ? 'Chia sẻ buổi tập' : 'Share workout',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: KineticTypography.pageEyebrow.copyWith(
-                            color: colors.primary,
-                            letterSpacing: 1.2,
-                            fontWeight: FontWeight.w800,
+                        // Facebook
+                        _SocialAppButton(
+                          label: 'Facebook',
+                          color: const Color(0xFF1877F2),
+                          icon: Icons.facebook_rounded,
+                          onTap: () =>
+                              _shareToApp(scheme: 'fb://', appName: 'Facebook'),
+                        ),
+                        // Zalo
+                        _SocialAppButton(
+                          label: 'Zalo',
+                          color: const Color(0xFF0068FF),
+                          customText: 'Zalo',
+                          onTap: () =>
+                              _shareToApp(scheme: 'zalo://', appName: 'Zalo'),
+                        ),
+                        // Messenger
+                        _SocialAppButton(
+                          label: 'Messenger',
+                          color: const Color(0xFF0084FF),
+                          icon: Icons.chat_bubble_rounded,
+                          onTap: () => _shareToApp(
+                            scheme: 'fb-messenger://',
+                            appName: 'Messenger',
                           ),
                         ),
-                        Text(
-                          isVi
-                              ? 'Thẻ Vinh Danh Thành Tích'
-                              : 'Achievement Card',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: KineticTypography.headlineSmall.copyWith(
-                            color: colors.textPrimary,
-                            fontWeight: FontWeight.w900,
+                        // Instagram
+                        _SocialAppButton(
+                          label: 'Instagram',
+                          color: const Color(0xFFE1306C),
+                          icon: Icons.camera_alt_rounded,
+                          onTap: () => _shareToApp(
+                            scheme: 'instagram://',
+                            appName: 'Instagram',
                           ),
                         ),
                       ],
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  KineticGlassIconButton(
-                    size: 37,
-                    visualSize: 37,
-                    label: isVi ? 'Đóng' : 'Close',
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: BladeIcon(
-                      BladeIconName.x,
-                      color: colors.textSecondary,
-                      size: 18,
-                      strokeWidth: 1.7,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 14),
-
-            // Theme Selector Chips
-            SizedBox(
-              height: 36,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                children: [
-                  _ThemePill(
-                    label: isVi ? 'Xanh Aetron' : 'Aetron Blue',
-                    color: const Color(0xFF006EE6),
-                    isSelected: _selectedTheme == ShareCardTheme.aetronBlue,
-                    onTap: () => setState(
-                      () => _selectedTheme = ShareCardTheme.aetronBlue,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  _ThemePill(
-                    label: isVi ? 'Trắng Tinh Khôi' : 'Clean White',
-                    color: const Color(0xFFE2E8F0),
-                    isSelected: _selectedTheme == ShareCardTheme.cleanWhite,
-                    onTap: () => setState(
-                      () => _selectedTheme = ShareCardTheme.cleanWhite,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  _ThemePill(
-                    label: isVi ? 'Đá Obsidian' : 'Obsidian',
-                    color: const Color(0xFF38BDF8),
-                    isSelected: _selectedTheme == ShareCardTheme.obsidian,
-                    onTap: () => setState(
-                      () => _selectedTheme = ShareCardTheme.obsidian,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  _ThemePill(
-                    label: isVi ? 'Sương Bắc Cực' : 'Arctic Mist',
-                    color: const Color(0xFF0284C7),
-                    isSelected: _selectedTheme == ShareCardTheme.arcticMist,
-                    onTap: () => setState(
-                      () => _selectedTheme = ShareCardTheme.arcticMist,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // Capturable Card View
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: ScaleTransition(
-                scale: _enterAnim,
-                child: RepaintBoundary(
-                  key: _captureKey,
-                  child: _ShareCardContent(
-                    activityType: widget.activityType,
-                    distanceKm: widget.distanceKm,
-                    durationSeconds: widget.durationSeconds,
-                    avgSpeedKmh: widget.avgSpeedKmh,
-                    calories: widget.calories,
-                    coverage: widget.coverage,
-                    isCoverageMalformed: widget.isCoverageMalformed,
-                    steps: widget.steps,
-                    useMetricUnits: widget.useMetricUnits,
-                    currentLang: widget.currentLang,
-                    theme: _selectedTheme,
-                  ),
+                  ],
                 ),
               ),
-            ),
-            const SizedBox(height: 20),
-
-            // Section 1: Social Targets (FB, Zalo, Messenger, Instagram)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    isVi ? 'Chọn mạng xã hội' : 'Share to socials',
-                    style: KineticTypography.unitLabel.copyWith(
-                      color: colors.textSecondary,
-                      letterSpacing: 1.0,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      // Facebook
-                      _SocialAppButton(
-                        label: 'Facebook',
-                        color: const Color(0xFF1877F2),
-                        icon: Icons.facebook_rounded,
-                        onTap: () =>
-                            _shareToApp(scheme: 'fb://', appName: 'Facebook'),
-                      ),
-                      // Zalo
-                      _SocialAppButton(
-                        label: 'Zalo',
-                        color: const Color(0xFF0068FF),
-                        customText: 'Zalo',
-                        onTap: () =>
-                            _shareToApp(scheme: 'zalo://', appName: 'Zalo'),
-                      ),
-                      // Messenger
-                      _SocialAppButton(
-                        label: 'Messenger',
-                        color: const Color(0xFF0084FF),
-                        icon: Icons.chat_bubble_rounded,
-                        onTap: () => _shareToApp(
-                          scheme: 'fb-messenger://',
-                          appName: 'Messenger',
-                        ),
-                      ),
-                      // Instagram
-                      _SocialAppButton(
-                        label: 'Instagram',
-                        color: const Color(0xFFE1306C),
-                        icon: Icons.camera_alt_rounded,
-                        onTap: () => _shareToApp(
-                          scheme: 'instagram://',
-                          appName: 'Instagram',
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // Section 2: Quick Utility Actions (Save, Copy, Native Share)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Row(
-                children: [
-                  // Save to Photos
-                  Expanded(
-                    child: _ActionSquareButton(
-                      icon: Icons.save_alt_rounded,
-                      label: isVi ? 'Lưu ảnh' : 'Save Image',
-                      color: const Color(0xFF7DF9A8),
-                      onTap: _saveToPhotos,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  // Copy Caption
-                  Expanded(
-                    child: _ActionSquareButton(
-                      icon: Icons.copy_rounded,
-                      label: isVi ? 'Sao chép' : 'Copy Text',
-                      color: const Color(0xFFF8C15C),
-                      onTap: _copyCaption,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  // Native Share Sheet
-                  Expanded(
-                    child: _ActionSquareButton(
-                      icon: Icons.share_rounded,
-                      label: isVi ? 'Khác...' : 'More...',
-                      color: colors.primary,
-                      onTap: _shareToNative,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            if (_isProcessing) ...[
               const SizedBox(height: 16),
-              Center(
-                child: SizedBox(
-                  width: 24,
-                  height: 24,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.2,
-                    color: colors.primary,
-                  ),
+
+              // Section 2: Quick Utility Actions (Save, Copy, Native Share)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Row(
+                  children: [
+                    // Save to Photos
+                    Expanded(
+                      child: _ActionSquareButton(
+                        icon: Icons.save_alt_rounded,
+                        label: isVi ? 'Lưu ảnh' : 'Save Image',
+                        color: const Color(0xFF7DF9A8),
+                        onTap: _saveToPhotos,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    // Copy Caption
+                    Expanded(
+                      child: _ActionSquareButton(
+                        icon: Icons.copy_rounded,
+                        label: isVi ? 'Sao chép' : 'Copy Text',
+                        color: const Color(0xFFF8C15C),
+                        onTap: _copyCaption,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    // Native Share Sheet
+                    Expanded(
+                      child: _ActionSquareButton(
+                        icon: Icons.share_rounded,
+                        label: isVi ? 'Khác...' : 'More...',
+                        color: colors.primary,
+                        onTap: _shareToNative,
+                      ),
+                    ),
+                  ],
                 ),
               ),
+
+              if (_isProcessing) ...[
+                const SizedBox(height: 16),
+                Center(
+                  child: SizedBox(
+                    width: 24,
+                    height: 24,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.2,
+                      color: colors.primary,
+                    ),
+                  ),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
-      ),
     );
   }
 }
@@ -882,8 +882,8 @@ class _ShareCardContent extends StatelessWidget {
         : (isVi ? 'Nhịp độ TB' : 'Avg pace');
     final primaryMetricValue = isCycling
         ? (primarySpeedKmh != null
-              ? '${(useMetricUnits ? primarySpeedKmh : WorkoutFormatters.kmhToMph(primarySpeedKmh)).toStringAsFixed(1)} ${WorkoutFormatters.speedUnitLabel(useMetric: useMetricUnits)}'
-              : '--')
+            ? '${(useMetricUnits ? primarySpeedKmh : WorkoutFormatters.kmhToMph(primarySpeedKmh)).toStringAsFixed(1)} ${WorkoutFormatters.speedUnitLabel(useMetric: useMetricUnits)}'
+            : '--')
         : WorkoutFormatters.formatPaceFromDistanceAndDuration(
             distanceKm: distanceKm,
             durationSec: durationSeconds,

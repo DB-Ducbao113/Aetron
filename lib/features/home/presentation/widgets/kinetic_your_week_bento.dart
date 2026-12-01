@@ -49,9 +49,9 @@ class KineticYourWeekBento extends StatelessWidget {
     final displayCurrent = goalUnavailable
         ? 0.0
         : goalCurrent ??
-              (useMetricUnits
-                  ? weeklyDistanceKm
-                  : WorkoutFormatters.kmToMi(weeklyDistanceKm));
+        (useMetricUnits
+            ? weeklyDistanceKm
+            : WorkoutFormatters.kmToMi(weeklyDistanceKm));
     final displayTarget =
         goalTarget ??
         (useMetricUnits

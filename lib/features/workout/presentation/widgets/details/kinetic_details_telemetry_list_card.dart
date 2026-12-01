@@ -45,9 +45,9 @@ class KineticDetailsTelemetryListCard extends StatelessWidget {
     );
     final formattedDistance =
         (useMetricUnits
-                ? displayDistanceKm
-                : WorkoutFormatters.kmToMi(displayDistanceKm))
-            .toStringAsFixed(2);
+            ? displayDistanceKm
+            : WorkoutFormatters.kmToMi(displayDistanceKm))
+        .toStringAsFixed(2);
 
     final totalDurationSec = workout.durationSec;
     final durationFormatted = WorkoutFormatters.formatDurationFromSeconds(
@@ -373,10 +373,10 @@ class KineticDetailsTelemetryListCard extends StatelessWidget {
   }
 
   Widget _divider(KineticColors colors) => Divider(
-    height: 18,
-    thickness: 0.8,
-    color: colors.borderSubtle.withValues(alpha: 0.6),
-  );
+        height: 18,
+        thickness: 0.8,
+        color: colors.borderSubtle.withValues(alpha: 0.6),
+      );
 }
 
 class _TelemetryRow extends StatelessWidget {
