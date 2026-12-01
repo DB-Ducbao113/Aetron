@@ -167,6 +167,17 @@ The remaining starter rows record scope for WP-02–16. Their exact equation, fe
 | CT-WP02-006 | Adhinugraha et al. 2021 accessible abstract. Convex-hull spike reduction and granularity reduction. [DOI](https://doi.org/10.1002/cpe.6139) | [Named prototype 31–265](../../lib/features/workout/domain/services/trajectory_preprocessing/adhinugraha_trajectory_filter.dart#L31-L265) uses angle/MAD. No faithful algorithm claim. | Full original and exact data unverified, candidate deferred. Ch. 2 planned if used, key absent. |
 | CT-WP02-007 | Engineering policy, WP-01 contract. | [Record 1344–1415](../../lib/features/workout/presentation/screens/record/record_providers.dart#L1344-L1415), [continuity](../../lib/features/workout/domain/services/gps_raw_signal_continuity.dart#L18-L55) and [worker 1245–1295](../../backend/supabase/functions/deterministic-finalize-worker/index.ts#L1245-L1295) differ in receipt time, event-time checks and raw preservation. | Cross-consumer guardrail unresolved. Ch. 3 planned, no paper key. |
 
+### WP-06 pre-G04 traces
+
+[WP-06 source card and G04 packet](WP06_G04_20261201.md)
+
+| Trace ID | Original source and exact locator | Aetron application, source path and fidelity | Evidence and thesis mapping |
+|---|---|---|---|
+| CT-WP06-002 | Fritsch & Carlson (1980), §4 pp. 241–243, Step 1 and Step 2A, Fig. 2 radius-three S2 region. Bounds normalized secant derivatives and preserves interval monotonicity. [DOI](https://doi.org/10.1137/0717021) | [_buildSlopes/evaluateInterval, 5–100](../../lib/features/workout/domain/services/trajectory_reconstruction/fritsch_carlson_spline.dart#L5-L100), pin `5982ddf`, L2 scalar. Engine uses separate latitude/unwrapped longitude fits, L3 GPS display adaptation. | Scoped P0 example/parity, Ch. 3 `fritsch1980pchip`; field accuracy separate. |
+| CT-WP06-003 | Fritsch & Carlson (1980), §5 pp. 243–244, AKIMA 3 tabulation and Fig. 4d. One of two original numerical examples. [DOI](https://doi.org/10.1137/0717021) | [Independent derivative and fixed example, 12–90](../../test/fritsch_carlson_paper_benchmark_test.dart#L12-L90), pin `5982ddf`, exact trace membership and tolerance 1e−10. | P0 deterministic numerical parity; not an RTK accuracy claim. Ch. 4 `fritsch1980pchip` benchmark scope. |
+| CT-WP06-004 | Czerwiński et al. (2026) §§2.1/2.4/2.5 and Table 2, time-windowed phone points projected to averaged Garmin proxy. Coverage and residual position statistics have different support. [DOI](https://doi.org/10.3390/app16188972) | External methodological comparator. [WorkoutSessionFinalizer.finalize, 65–126](../../lib/features/workout/presentation/screens/record/workout_session_finalizer.dart#L65-L126), pin `5982ddf`, works on same-workout observations. | Original GPX and code unavailable; Ch. 2/4 `czerwinski2026reconstruction`, scope contextual. |
+| CT-WP06-005 | Aetron display and metric contract, no paper DOI for 2/15 s limits or 1 s output step. | [Gap/grid policy](../../lib/features/workout/domain/services/trajectory_reconstruction/kinematic_trajectory_reconstruction_engine.dart#L33-L190), [final distance owner](../../lib/features/workout/presentation/screens/record/workout_session_finalizer.dart#L130-L177), pin `5982ddf`. Offline interpolation uses both anchors and does not own distance. | P0 exposed masked and finalizer scope. Ch. 3/4 application policy under inherited `fritsch1980pchip` method context only; no cited threshold validation. |
+
 ## 4. Detailed evidence entry template
 
 ```markdown

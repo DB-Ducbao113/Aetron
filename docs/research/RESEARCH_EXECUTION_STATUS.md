@@ -52,7 +52,7 @@ P0 audited the baseline of every WP. WP execution under the new gates begins aft
 | 03 | GNSS correction | Reuse NIS numerical parity on 20k vectors. Full Piché reproduction remains unresolved. Resolve simulation discrepancies and ablate Q/R, course, gating and re-anchor. | High | SOURCE AUDIT / PROTOCOL |
 | 04 | State estimation | Raw gives lower position RMSE on all three current cohorts. Compare matched complete-input estimators for H1 and report coverage. | High | SOURCE AUDIT / PROTOCOL |
 | 05 | GPS distance | Pinned 1.14/7.63/14.43% MAPE and residual stationary distances. Establish running ground truth and paired route-level comparison. | Critical | [G04 SUBMITTED](WP05_G04_20261201.md) |
-| 06 | Reconstruction | Reuse scoped S2 parity. Compare linear/S2/Hermite by gap lengths/turns and verify exact metric isolation. | Medium | SOURCE AUDIT / PROTOCOL |
+| 06 | Reconstruction | Reuse scoped S2 parity. Compare linear/S2/Hermite by gap lengths/turns and verify exact metric isolation. | Medium | [G04 SUBMITTED](WP06_G04_20261201.md) |
 | 07 | Walking steps | Oak 504/509 exact author parity. Resolve PedEval preparation and compare adapter latency and carry-mode errors. | High | SOURCE AUDIT / PROTOCOL |
 | 08 | Running steps | Xu free-hand reproduction unresolved in both the offline reference (85.13% on repository labels) and Aetron (86.24%) versus the paper (98.35%). Stationary-noise behavioral failure confirmed. Diagnose preprocessing, disputed labels and causal adaptation. | Critical | [G04 SUBMITTED](WP08_G04_20261201.md) |
 | 09 | False motion | Standing shakes cause steps in 97/290 Oak and 289/290 Xu trials. Evaluate false steps/meters with genuine slow motion and recovery. | Critical | [G04 SUBMITTED](WP09_G04_20261201.md) |
@@ -156,6 +156,7 @@ Membership is anchored to the [P0 exposure index](p0_holdout_membership_20261201
 | WP-09 | [P3 packet](WP09_G04_20261201.md) | Approval pending. Exposed nuisance and activity proxies, zero-motion guards and true-motion trade-off. DePedo artifacts and independent paired truth remain blocked. |
 | WP-12 | [P3 packet](WP12_G04_20261201.md) | Approval pending. The Oak reporting and Auto-Pause timing conflict requires actual causal Record replay. Protected high-rate exercise labels absent. |
 | WP-02 | [P2 packet](WP02_G04_20261201.md) | Approval pending. Per-consumer validity, P01 on/off and rule ablations. Protected trajectories and exact convex-hull artifacts unresolved. |
+| WP-06 | [P2 packet](WP06_G04_20261201.md) | Approval pending. Fixed scalar example and exposed matched mask. Display-only scope and metric isolation required; original wearable replay blocked. |
 
 ### Shared carry-forward checks
 
