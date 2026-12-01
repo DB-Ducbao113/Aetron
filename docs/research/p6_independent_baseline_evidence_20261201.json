@@ -1,0 +1,378 @@
+{
+  "baseline_reviewed_pin": "7185a35b2db60b82feeb4494b21a4fd1f07218cf",
+  "unchanged_shipping_runtime": "965f9c10da79d72a75ccc040bd2b8f1cb9772a81",
+  "scope": "deterministic synthetic/exposed fixture worker boundary, baseline only",
+  "runtime": {
+    "flutter": "3.47.1 framework 6655482ec0",
+    "dart": "3.13.1",
+    "deno": "2.9.7 arm64",
+    "sql": "17.11 aarch64",
+    "sql_image_id": "sha256:06ddc7962e11ab0f4f0334fd05671e97c30ea202f6e6a7113800bd3d6e416108"
+  },
+  "fixture_shas": {
+    "tooling/verification/p6/motion_coverage_test.dart": "48d0855c2ad76a15f08144264c85764706c03ab08cccdc8c88aa286ffbaecc8a",
+    "tooling/verification/p6/raw_gps_ack_test.dart": "1e2e69c365246224c22b6b06923fa749e32f6cc21f9a0634be798172ecf2471b",
+    "tooling/verification/p6/raw_identity.sql": "d75a545227bb97513844d3622e900088461a2dd67f49aef64bcf740a3e8ef706",
+    "tooling/verification/p6/terminal_energy_test.dart": "22b3edb4102e34388dda30ae2870d347ccaf909ec50f6227407884edd1da3aca",
+    "tooling/verification/p6/worker_audit_test.ts": "f753890fe84f7e3cc15e3de817255b9c0de8b83235a0e359e19736290af7d799"
+  },
+  "runs": {
+    "raw-ack-corrected": {
+      "passed": 1,
+      "failed": 3,
+      "exit_code": 1,
+      "log_sha256": "6633a8263ec9173c42c8e34fab3ce58bf5eb7d4f3bb88c464491c3b91c9e5de5"
+    },
+    "worker-audit": {
+      "passed": 6,
+      "failed": 1,
+      "exit_code": 1,
+      "log_sha256": "3d7af6947e887bb3c5ebf0b953fc94997f7627cb04f52abb7d2afc692e1cfbf2"
+    },
+    "raw-sql": {
+      "passed": 1,
+      "failed": 0,
+      "exit_code": 0,
+      "log_sha256": "e785662fca084f23f3d62ad8fb28c8b6de59711c4c129893c0d6f8c10fc67c7b"
+    },
+    "terminal-energy": {
+      "passed": 0,
+      "failed": 3,
+      "exit_code": 1,
+      "log_sha256": "5e4fe3e8f2517f13d05d8047eb92615db6ba0e2b9a50c09ce4105d0eb0ebba00"
+    },
+    "motion-coverage": {
+      "passed": 2,
+      "failed": 0,
+      "exit_code": 0,
+      "log_sha256": "2c97d9b2340f688300e2362aaa89dc858bd698de3f32041fcb39a361a828ea30"
+    }
+  },
+  "s2_cases": {
+    "S2-01": {
+      "expected_synced_ids_in_capture_order": [
+        2,
+        1
+      ],
+      "observed_synced_ids": [
+        2
+      ]
+    },
+    "S2-02": {
+      "expected": {
+        "premature_local_ack": false,
+        "drain_reported_complete": true,
+        "cloud_contains_delayed_point": true
+      },
+      "observed": {
+        "premature_local_ack": true,
+        "drain_reported_complete": true,
+        "cloud_contains_delayed_point": false
+      }
+    },
+    "S2-03": {
+      "expected_same_stamp_unique_pending": true,
+      "observed_same_stamp_unique_pending": false,
+      "observed_other_workout_pending": true
+    },
+    "S2-04": {
+      "observed_attempt_counts": [
+        2,
+        2
+      ],
+      "observed_distinct_cloud_keys": 2,
+      "observed_final_local_acks": 2,
+      "outcome": "PASS_MOCKED_PARTIAL_FAILURE_RETRY"
+    }
+  },
+  "d2_cases": [
+    {
+      "case": "D2-01",
+      "distanceKm": 0.007,
+      "duration": 8,
+      "moving": 6,
+      "rawCount": 5,
+      "admittedCount": 5,
+      "recoveryBreaks": 0,
+      "equalTimeConflicts": 0,
+      "reconciliation": {
+        "version": 1,
+        "selected": true,
+        "reason": "client_recording_distance_preserved",
+        "server_raw_distance_km": 0.007,
+        "server_raw_validity_status": "verified",
+        "client_distance_km": 0.007,
+        "exact_replay": false,
+        "client_distance_policy": "recorded_gps_distance",
+        "client_step_distance_m": null,
+        "client_gps_live_distance_m": null,
+        "reconstruction_archived_only": true
+      },
+      "audits": [
+        [
+          0,
+          6000,
+          6.67
+        ]
+      ],
+      "expected_audit_segments": [
+        [
+          0,
+          2000,
+          2.22
+        ],
+        [
+          4000,
+          6000,
+          2.22
+        ]
+      ],
+      "outcome": "FAIL_BASELINE"
+    },
+    {
+      "case": "W14-future-recovery-walking",
+      "distanceKm": 0.004452779631562371,
+      "duration": 12,
+      "moving": 8,
+      "rawCount": 5,
+      "admittedCount": 5,
+      "recoveryBreaks": 3,
+      "equalTimeConflicts": 0,
+      "reconciliation": {
+        "version": 1,
+        "selected": true,
+        "reason": "client_recording_distance_preserved",
+        "server_raw_distance_km": 0.002,
+        "server_raw_validity_status": "verified",
+        "client_distance_km": 0.004452779631562371,
+        "exact_replay": false,
+        "client_distance_policy": "recorded_gps_distance",
+        "client_step_distance_m": null,
+        "client_gps_live_distance_m": null,
+        "reconstruction_archived_only": true
+      },
+      "audits": [
+        [
+          900,
+          1900,
+          2.22
+        ]
+      ],
+      "outcome": "PASS_FOR_RECORDED_SCALAR_AND_ARCHIVE_COUNT_ASSERTIONS"
+    },
+    {
+      "case": "W14-future-paused-walking",
+      "distanceKm": 0.004452779631562371,
+      "duration": 5,
+      "moving": 3,
+      "rawCount": 4,
+      "admittedCount": 4,
+      "recoveryBreaks": 2,
+      "equalTimeConflicts": 0,
+      "reconciliation": {
+        "version": 1,
+        "selected": true,
+        "reason": "client_recording_distance_preserved",
+        "server_raw_distance_km": 0.002,
+        "server_raw_validity_status": "verified",
+        "client_distance_km": 0.004452779631562371,
+        "exact_replay": false,
+        "client_distance_policy": "recorded_gps_distance",
+        "client_step_distance_m": null,
+        "client_gps_live_distance_m": null,
+        "reconstruction_archived_only": true
+      },
+      "audits": [
+        [
+          900,
+          1900,
+          2.22
+        ]
+      ],
+      "outcome": "PASS_FOR_RECORDED_SCALAR_AND_ARCHIVE_COUNT_ASSERTIONS"
+    },
+    {
+      "case": "W14-future-recovery-running",
+      "distanceKm": 0.004452779631562371,
+      "duration": 12,
+      "moving": 8,
+      "rawCount": 5,
+      "admittedCount": 5,
+      "recoveryBreaks": 3,
+      "equalTimeConflicts": 0,
+      "reconciliation": {
+        "version": 1,
+        "selected": true,
+        "reason": "client_recording_distance_preserved",
+        "server_raw_distance_km": 0.002,
+        "server_raw_validity_status": "verified",
+        "client_distance_km": 0.004452779631562371,
+        "exact_replay": false,
+        "client_distance_policy": "recorded_gps_distance",
+        "client_step_distance_m": null,
+        "client_gps_live_distance_m": null,
+        "reconstruction_archived_only": true
+      },
+      "audits": [
+        [
+          900,
+          1900,
+          2.22
+        ]
+      ],
+      "outcome": "PASS_FOR_RECORDED_SCALAR_AND_ARCHIVE_COUNT_ASSERTIONS"
+    },
+    {
+      "case": "W14-future-paused-running",
+      "distanceKm": 0.004452779631562371,
+      "duration": 5,
+      "moving": 3,
+      "rawCount": 4,
+      "admittedCount": 4,
+      "recoveryBreaks": 2,
+      "equalTimeConflicts": 0,
+      "reconciliation": {
+        "version": 1,
+        "selected": true,
+        "reason": "client_recording_distance_preserved",
+        "server_raw_distance_km": 0.002,
+        "server_raw_validity_status": "verified",
+        "client_distance_km": 0.004452779631562371,
+        "exact_replay": false,
+        "client_distance_policy": "recorded_gps_distance",
+        "client_step_distance_m": null,
+        "client_gps_live_distance_m": null,
+        "reconstruction_archived_only": true
+      },
+      "audits": [
+        [
+          900,
+          1900,
+          2.22
+        ]
+      ],
+      "outcome": "PASS_FOR_RECORDED_SCALAR_AND_ARCHIVE_COUNT_ASSERTIONS"
+    },
+    {
+      "case": "W14-future-recovery-cycling",
+      "distanceKm": 0.004452779631562371,
+      "duration": 12,
+      "moving": 8,
+      "rawCount": 5,
+      "admittedCount": 5,
+      "recoveryBreaks": 3,
+      "equalTimeConflicts": 0,
+      "reconciliation": {
+        "version": 1,
+        "selected": true,
+        "reason": "client_recording_distance_preserved",
+        "server_raw_distance_km": 0.002,
+        "server_raw_validity_status": "verified",
+        "client_distance_km": 0.004452779631562371,
+        "exact_replay": false,
+        "client_distance_policy": "recorded_gps_distance",
+        "client_step_distance_m": null,
+        "client_gps_live_distance_m": null,
+        "reconstruction_archived_only": true
+      },
+      "audits": [
+        [
+          900,
+          1900,
+          2.22
+        ]
+      ],
+      "outcome": "PASS_FOR_RECORDED_SCALAR_AND_ARCHIVE_COUNT_ASSERTIONS"
+    },
+    {
+      "case": "W14-future-paused-cycling",
+      "distanceKm": 0.004452779631562371,
+      "duration": 5,
+      "moving": 3,
+      "rawCount": 4,
+      "admittedCount": 4,
+      "recoveryBreaks": 2,
+      "equalTimeConflicts": 0,
+      "reconciliation": {
+        "version": 1,
+        "selected": true,
+        "reason": "client_recording_distance_preserved",
+        "server_raw_distance_km": 0.002,
+        "server_raw_validity_status": "verified",
+        "client_distance_km": 0.004452779631562371,
+        "exact_replay": false,
+        "client_distance_policy": "recorded_gps_distance",
+        "client_step_distance_m": null,
+        "client_gps_live_distance_m": null,
+        "reconstruction_archived_only": true
+      },
+      "audits": [
+        [
+          900,
+          1900,
+          2.22
+        ]
+      ],
+      "outcome": "PASS_FOR_RECORDED_SCALAR_AND_ARCHIVE_COUNT_ASSERTIONS"
+    }
+  ],
+  "sql": {
+    "loaded_actual_migrations": [
+      "202604130001_raw_tracking_tables.sql",
+      "202607040002_raw_tracking_idempotency.sql"
+    ],
+    "retained_ids": [
+      1,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "retained_sources": [
+      "first-source",
+      "conflict",
+      "late",
+      "other-owner",
+      "geolocator_position_stream",
+      "geolocator_position_stream_recovery_future_at_receipt"
+    ],
+    "owner_11_visible_rows": 5,
+    "metadata_collision": "first stored row wins, opposite source tag remains absent"
+  },
+  "terminal_energy": {
+    "weight_kg": 70,
+    "moving_sec": 1800,
+    "elapsed_active_sec": 3600,
+    "expected_by_mode_kcal": {
+      "walking": 133,
+      "running": 385,
+      "cycling": 420
+    },
+    "observed_calculator_by_mode_kcal": {
+      "walking": 133,
+      "running": 385,
+      "cycling": 420
+    },
+    "observed_finalizer_by_mode_kcal": {
+      "walking": 17,
+      "running": 17,
+      "cycling": 17
+    }
+  },
+  "coverage": {
+    "test_only_partition_ms": {
+      "elapsed_active": 4000,
+      "paused": 1000,
+      "moving": 2600,
+      "stationary": 500,
+      "unknown": 900
+    },
+    "observed_production_projection_sec": 2,
+    "zero_projection_distinct_supported_ms": [
+      999,
+      0
+    ],
+    "versioned_schema_verified": false
+  }
+}
