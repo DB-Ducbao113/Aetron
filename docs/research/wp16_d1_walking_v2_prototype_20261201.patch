@@ -1,10 +1,10 @@
 diff --git a/backend/supabase/functions/deterministic-finalize-worker/index.ts b/backend/supabase/functions/deterministic-finalize-worker/index.ts
-index 264f287..0000000 100644
+index 957d68c..06e72c8 100644
 --- a/backend/supabase/functions/deterministic-finalize-worker/index.ts
 +++ b/backend/supabase/functions/deterministic-finalize-worker/index.ts
-@@ -4,6 +4,10 @@
- 
- import { compendiumDistanceMet } from "../_shared/compendium_met.ts";
+@@ -8,6 +8,10 @@ import {
+   type MeasurementCoverage,
+ } from "../_shared/measurement_coverage_contract.ts";
  import { MAX_WORKOUT_CALORIES_KCAL } from "../_shared/security.ts";
 +import {
 +  evaluateWalkingV2StepOnlyPrototype,
@@ -13,7 +13,7 @@ index 264f287..0000000 100644
  
  type WorkoutRow = {
    id: string;
-@@ -548,7 +552,7 @@
+@@ -579,7 +583,7 @@ export function computeCanonicalMetrics(input: {
          "segmented_gps_plus_step_distance");
    if (
      input.workout.mode === "indoor" && !hasScientificGps &&
@@ -22,7 +22,7 @@ index 264f287..0000000 100644
    ) {
      const indoorDistanceKm = sanitizeNonNegative(input.workout.distance_km);
      const indoorAvgSpeedKmh = durationSec > 0
-@@ -773,6 +777,16 @@
+@@ -815,6 +819,16 @@ function reconcileClientResearch(
  ): CanonicalMetrics {
    const claim = input.workout.client_research_result_json;
    if (claim == null) return raw;
