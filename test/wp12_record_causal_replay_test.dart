@@ -41,18 +41,30 @@ const _workerSha256 =
 const _contractFixture = 'docs/research/wp14_contract_fixture_20261201.json';
 const _contractSha256 =
     '10365e4fde6ae12aa5854d8a11ed557b002080c6e732f0c6152e53d2ea0c08f8';
+const _futureFixture =
+    'docs/research/wp14_future_ingress_fixture_20261201.json';
+const _futureSha256 =
+    '7a0a2f5d9f79a59dade7e68cfa32bf6343b1af38d82d461fcc62031d2150fdf0';
 const _sensorChannel = 'dev.fluttercommunity.plus/sensors';
 typedef _Row = Map<String, dynamic>;
 
 void main() {
-  final contract = Platform.environment['AETRON_WP14_CONTRACT'] == 'true';
+  final futureIngress = Platform.environment['AETRON_WP14_FUTURE'] == 'true';
+  final contract =
+      futureIngress || Platform.environment['AETRON_WP14_CONTRACT'] == 'true';
   final strict = Platform.environment['AETRON_WP14_STRICT'] == 'true';
   final followingLeg =
       Platform.environment['AETRON_WP05_RECORD_FOLLOWING'] == 'true';
   final bytes = File(
-    contract ? _contractFixture : (followingLeg ? _workerFixture : _fixture),
+    futureIngress
+        ? _futureFixture
+        : contract
+        ? _contractFixture
+        : (followingLeg ? _workerFixture : _fixture),
   ).readAsBytesSync();
-  final expectedDigest = contract
+  final expectedDigest = futureIngress
+      ? _futureSha256
+      : contract
       ? _contractSha256
       : (followingLeg ? _workerSha256 : _sha256);
   if (sha256.convert(bytes).toString() != expectedDigest) {
@@ -100,7 +112,7 @@ void main() {
     expect(
       cases.length,
       contract
-          ? 23
+          ? (futureIngress ? 6 : 23)
           : (captureControl
                 ? 3
                 : (cadenceControl ? 2 : (followingLeg ? 3 : 17))),
@@ -284,7 +296,7 @@ Future<_Row> _replay(
     now: now,
     nativeChannel: NativeSensorPlatformChannel(isAndroidOverride: false),
   );
-  final coordinator = WorkoutRecordingCoordinator(
+  final coordinator = _HealthProbe(
     rawTracking: remote,
     workoutRemote: remote,
     processingRemote: remote,
@@ -364,6 +376,8 @@ Future<_Row> _replay(
       final capture = event['capture_ms'] as int?;
       final stateBefore = container.read(workoutSessionProvider);
       final routeBefore = stateBefore.routePoints.length;
+      final recoveryBefore = coordinator.recoveries;
+      final rawBefore = rawGps.length;
       Future<void> completeLifecycle(Future<void> operation) async {
         var completed = false;
         final settled = operation.whenComplete(() => completed = true);
@@ -439,6 +453,12 @@ Future<_Row> _replay(
             reason: 'GPS service did not resubscribe before $receipt ms',
           );
           locations.fixes.add(_position(event, defaults, stamp(capture!)));
+        case 'gps_stream_error':
+          final currentStarts = locations.starts;
+          locations.fixes.addError(StateError('fixture GPS stream error'));
+          await tester.pump(Duration.zero);
+          expect(locations.starts, currentStarts + 1);
+          expect(locations.fixes.hasListener, isTrue);
         case 'pressure':
           final hpa = (event['hpa'] as num?)?.toDouble() ?? double.nan;
           if (hpa.isFinite) pressureCaptureMs = capture;
@@ -452,6 +472,18 @@ Future<_Row> _replay(
           );
         case 'pause':
         case 'stop':
+          if (event['future_capture_ms'] case final int futureCapture) {
+            locations.beforeStop = () {
+              expect(
+                container.read(workoutSessionProvider).status,
+                RecordingState.paused,
+              );
+              expect(locations.fixes.hasListener, isTrue);
+              locations.fixes.add(
+                _position(event, defaults, stamp(futureCapture)),
+              );
+            };
+          }
           if (event['flush_returns_steps'] case final int pending) {
             steps.flush = () => steps.deliver(
               pending,
@@ -532,6 +564,22 @@ Future<_Row> _replay(
           'reseed' => distanceDelta == 0 && state.recordingSource == 'gps',
           'gps-unchanged' =>
             gpsDelta == 0 && state.routePoints.length == routeBefore,
+          'future-while-recovering' =>
+            coordinator.recoveries == recoveryBefore &&
+                gpsDelta == 0 &&
+                state.recordingSource == stateBefore.recordingSource &&
+                state.currentLatLng == stateBefore.currentLatLng &&
+                rawGps.length == rawBefore + 1 &&
+                rawGps.last.deviceSource ==
+                    'geolocator_position_stream_recovery_future_at_receipt',
+          'real-recovery' =>
+            coordinator.recoveries == recoveryBefore + 1 &&
+                state.currentLatLng?.latitude == event['lat'],
+          'paused-future' =>
+            state.currentLatLng == stateBefore.currentLatLng &&
+                coordinator.recoveries == recoveryBefore &&
+                rawGps.length == rawBefore &&
+                gpsDelta == 0,
           'no-edge' => distanceDelta == 0,
           'step-unchanged' => stepDelta == 0 && distanceDelta == 0,
           'exact-seven' => state.stepCount == 7,
@@ -560,6 +608,8 @@ Future<_Row> _replay(
             'total_steps': state.stepCount,
             'moving_delta_s': movingDelta,
             'source': state.recordingSource,
+            'recovery_count': coordinator.recoveries,
+            'raw_gps': rawGps.length,
           });
         }
       }
@@ -613,6 +663,12 @@ Future<_Row> _replay(
           'stationary_by_gps': state.isStationaryByGps,
           'has_geographic_position': state.currentLatLng != null,
           'oracle': event['oracle'],
+          if ((entry['id'] as String).startsWith('W14-future-')) ...{
+            'recovery_count': coordinator.recoveries,
+            'last_raw_source': rawGps.lastOrNull?.deviceSource,
+            'position_changed':
+                state.currentLatLng != stateBefore.currentLatLng,
+          },
           'offered_active_steps': event['active'],
           'offered_steps': event['delta_steps'],
           'offered_step_source': event['source'],
@@ -769,10 +825,13 @@ Object? _jsonNumber(double? x) => x == null || x.isFinite ? x : x.toString();
 class _Locations implements LocationTrackingService {
   final fixes = StreamController<Position>.broadcast(sync: true);
   bool failStartup = false;
+  int starts = 0;
+  void Function()? beforeStop;
 
   @override
   Future<void> startTracking(String activityType) async {
     if (failStartup) throw StateError('fixture step-only startup');
+    starts++;
   }
 
   @override
@@ -788,10 +847,39 @@ class _Locations implements LocationTrackingService {
   }) async => null;
 
   @override
-  void stopTracking() {}
+  void stopTracking() {
+    final callback = beforeStop;
+    beforeStop = null;
+    callback?.call();
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _HealthProbe extends WorkoutRecordingCoordinator {
+  _HealthProbe({
+    required super.rawTracking,
+    required super.workoutRemote,
+    required super.processingRemote,
+    required super.currentUserId,
+    required super.snapshotClock,
+    required super.persistGps,
+    required super.persistStep,
+  });
+
+  int recoveries = 0;
+
+  @override
+  Future<void> logProcessingEvent({
+    required String workoutId,
+    required String eventType,
+    required String message,
+    required Map<String, dynamic> payload,
+    String logLevel = 'info',
+  }) async {
+    if (eventType == 'gps_recovery_succeeded') recoveries++;
+  }
 }
 
 class _StepUpdates implements StepTrackingService {
