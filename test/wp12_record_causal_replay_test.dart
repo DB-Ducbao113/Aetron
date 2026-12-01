@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:crypto/crypto.dart';
 import 'package:fitness_exercise_application/core/providers/app_providers.dart';
 import 'package:fitness_exercise_application/core/services/environment_detector.dart';
 import 'package:fitness_exercise_application/core/services/location_tracking_service.dart';
+import 'package:fitness_exercise_application/core/services/sensor/forest_oak_step_detector.dart';
 import 'package:fitness_exercise_application/core/services/sensor/step_sensor_types.dart';
 import 'package:fitness_exercise_application/core/services/step_tracking_service.dart';
 import 'package:fitness_exercise_application/features/iod/data/datasources/iod_sensor_acquisition_service.dart';
@@ -63,7 +65,14 @@ void main() {
           (caseRow) => caseRow['id'] == 'C01-immediate-control',
         )
       : null;
-  final cases = cadenceBase == null
+  final captureControl =
+      Platform.environment['AETRON_WP12_CAPTURE_CONTROL'] == 'true';
+  if (captureControl && (followingLeg || cadenceControl)) {
+    throw StateError('Capture-time cases need their own result file');
+  }
+  final cases = captureControl
+      ? _captureCases()
+      : cadenceBase == null
       ? sourceCases
       : [
           {...cadenceBase, 'id': 'W11-cadence-absent', 'height_cm': 175.0},
@@ -78,7 +87,10 @@ void main() {
 
   test('approved Record replay fixture identity', () {
     expect(sha256.convert(bytes).toString(), expectedDigest);
-    expect(cases.length, cadenceControl ? 2 : (followingLeg ? 3 : 17));
+    expect(
+      cases.length,
+      captureControl ? 3 : (cadenceControl ? 2 : (followingLeg ? 3 : 17)),
+    );
   });
 
   final results = <_Row>[];
@@ -118,6 +130,18 @@ void main() {
           },
         ),
       );
+      if (captureControl) {
+        final saved = (observations['persisted'] as List).last as _Row;
+        expect(saved['moving_sec'], entry['expected_moving_sec']);
+        expect(saved['steps'], entry['expected_steps']);
+        expect(
+          saved['distance_km'],
+          closeTo(
+            (entry['expected_steps'] as int) * 0.754066389702336 / 1000,
+            1e-12,
+          ),
+        );
+      }
       results.add({
         'id': entry['id'],
         'mode': entry['mode'],
@@ -133,6 +157,93 @@ void main() {
       ).writeAsStringSync(const JsonEncoder.withIndent('  ').convert(results));
     }
   });
+}
+
+// Fixed 100 Hz synthetic input. The candidates transport identical positive
+// intervals from the actual Oak detector. No episode label enters Record.
+List<_Row> _captureCases() {
+  _Row event(int ms, String kind, [Map<String, Object?> data = const {}]) => {
+    'receipt_ms': ms,
+    'kind': kind,
+    'capture_ms': ms,
+    ...data,
+  };
+
+  _Row makeCase(String id, {required bool batch, required bool withStop}) {
+    final detector = ForestOakStepDetector();
+    final reports = <(int, int, List<(int, int)>)>[];
+    const endMs = 20530;
+    for (var ms = 0; ms <= endMs; ms += 10) {
+      final quiet = withStop && ms >= 6000 && ms < 14000;
+      final z = 9.80665 + (quiet ? 0 : 3.2 * math.sin(4 * math.pi * ms / 1000));
+      final count = detector.addSample(ms * 1000, 0, 0, z);
+      final spans = [
+        for (final span in detector.movingIntervals) (span.startUs, span.endUs),
+      ];
+      if (count != 0 || spans.isNotEmpty) reports.add((ms, count, spans));
+    }
+    final count = detector.finishBout();
+    final spans = [
+      for (final span in detector.movingIntervals) (span.startUs, span.endUs),
+    ];
+    if (count != 0 || spans.isNotEmpty) reports.add((endMs, count, spans));
+
+    final events = [event(0, 'start_step_only')];
+    var observedUs = 0;
+    var countTotal = 0;
+    for (final (receipt, count, spans) in reports) {
+      countTotal += count;
+      for (final (start, end) in spans) {
+        observedUs += end - start;
+      }
+      if (batch || spans.isEmpty) {
+        events.add(
+          event(receipt + 5, 'step_delivery', {
+            'capture_ms': receipt,
+            'source': 'oak',
+            'delta_steps': count,
+            'support': spans,
+          }),
+        );
+      } else {
+        for (var i = 0; i < spans.length; i++) {
+          final until = (spans[i].$2 + 999) ~/ 1000;
+          events.add(
+            event(until + 5, 'step_delivery', {
+              'capture_ms': until,
+              'source': 'oak',
+              'delta_steps':
+                  count ~/ spans.length + (i < count % spans.length ? 1 : 0),
+              'support': [spans[i]],
+            }),
+          );
+        }
+      }
+    }
+    events.sort(
+      (a, b) => (a['receipt_ms'] as int).compareTo(b['receipt_ms'] as int),
+    );
+    events.add(event(21550, 'stop'));
+    final observedSeconds = observedUs ~/ 1000000;
+    if (withStop
+        ? (observedSeconds <= 0 || observedSeconds >= 19)
+        : observedSeconds < 18) {
+      throw StateError('Synthetic capture support is outside its fixed guard');
+    }
+    return {
+      'id': id,
+      'mode': 'Walking',
+      'events': events,
+      'expected_moving_sec': observedSeconds,
+      'expected_steps': countTotal,
+    };
+  }
+
+  return [
+    makeCase('capture-control-batch', batch: true, withStop: false),
+    makeCase('capture-control-immediate', batch: false, withStop: false),
+    makeCase('capture-control-stop-restart', batch: true, withStop: true),
+  ];
 }
 
 Future<_Row> _replay(
@@ -279,6 +390,13 @@ Future<_Row> _replay(
             event['source'] == 'xu'
                 ? StepSensorSource.xuRunning
                 : StepSensorSource.forestOak,
+            motionIntervals: [
+              for (final interval in (event['support'] as List? ?? const []))
+                (
+                  start: origin.add(Duration(microseconds: interval.$1 as int)),
+                  end: origin.add(Duration(microseconds: interval.$2 as int)),
+                ),
+            ],
           );
         case 'plugin_cumulative':
           expect(steps.events.hasListener, isTrue);
@@ -541,7 +659,12 @@ class _StepUpdates implements StepTrackingService {
   bool _paused = false;
   void Function()? flush;
 
-  void deliver(int delta, DateTime capture, StepSensorSource source) {
+  void deliver(
+    int delta,
+    DateTime capture,
+    StepSensorSource source, {
+    List<StepMotionInterval> motionIntervals = const [],
+  }) {
     _observedUpdate = true;
     _total += delta;
     if (!_paused) _active += delta;
@@ -555,6 +678,7 @@ class _StepUpdates implements StepTrackingService {
         timestamp: capture,
         isPaused: _paused,
         source: source,
+        motionIntervals: motionIntervals,
         isCadenceAvailable: isCadenceAvailable,
       ),
     );
