@@ -59,7 +59,7 @@ P0 audited the baseline of every WP. WP execution under the new gates begins aft
 | 10 | Cadence | ULISS reproduces the older window/spectral result. Benchmark actual Oak, Core Motion and window branches with timestamps and latency. | High | SOURCE AUDIT / PROTOCOL |
 | 11 | Step length | Height fallback beats app-window adaptive length on ULISS. Evaluate current fallback total distance and person-held-out comparators. | High | SOURCE AUDIT / PROTOCOL |
 | 12 | Auto-Pause | Check Oak 10 s vs fallback 3 s in causal Record replay. Acquire labels capable of testing onset, recovery and moving time (H2). | Critical | [G04 SUBMITTED](WP12_G04_20261201.md) |
-| 13 | iOS IOD | Reproduce missing-channel sensitivity. Keep current advisory scope and validate independent transition events before gating GNSS. | High | SOURCE AUDIT / PROTOCOL |
+| 13 | iOS IOD | Reproduce missing-channel sensitivity. Keep current advisory scope and validate independent transition events before gating GNSS. | High | [G04 SUBMITTED](WP13_G04_20261201.md) |
 | 14 | Fusion/fallback | ULISS PDR displacement improvement accompanies worse distance. Evaluate actual source switching and no duplicate meters with synchronized input (H3/H4). | High | NOT STARTED |
 | 15 | Metrics/MET | Reuse Compendium/specification and unit parity. Verify end-to-end active/time/energy semantics, laps and all modes. | Medium | NOT STARTED |
 | 16 | Finalization | Reuse 24/24 distance preservation and codec parity. Verify transport, queue retries, Verified calibration and production scope. Two unavailable iPhone database fixture checks remain BLOCKED. | Medium | NOT STARTED |
@@ -157,6 +157,7 @@ Membership is anchored to the [P0 exposure index](p0_holdout_membership_20261201
 | WP-12 | [P3 packet](WP12_G04_20261201.md) | Approval pending. The Oak reporting and Auto-Pause timing conflict requires actual causal Record replay. Protected high-rate exercise labels absent. |
 | WP-02 | [P2 packet](WP02_G04_20261201.md) | Approval pending. Per-consumer validity, P01 on/off and rule ablations. Protected trajectories and exact convex-hull artifacts unresolved. |
 | WP-06 | [P2 packet](WP06_G04_20261201.md) | Approval pending. Fixed scalar example and exposed matched mask. Display-only scope and metric isolation required; original wearable replay blocked. |
+| WP-13 | [P4 packet](WP13_G04_20261201.md) | Approval pending. Proxy-free iOS scopes, arrival/pressure checks and advisory isolation. Exact model reproduction and protected iOS doorway evaluation blocked. |
 
 ### Shared carry-forward checks
 
