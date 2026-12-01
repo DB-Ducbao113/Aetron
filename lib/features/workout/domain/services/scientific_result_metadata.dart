@@ -71,6 +71,20 @@ class ScientificResultMetadata {
     String? activityType,
   }) {
     final data = decode(metadata);
+    if (data['client_coverage_status'] == 'malformed') {
+      return MeasurementCoverageResolution.malformed([
+        for (final code in switch (data['client_coverage_errors']) {
+          List codes => codes,
+          _ => const [],
+        })
+          if (code is String)
+            CoverageValidationError(
+              code: code,
+              field: kMeasurementCoverageKey,
+              message: 'Worker rejected the client coverage.',
+            ),
+      ]);
+    }
     if (data.containsKey(kMeasurementCoverageKey)) {
       return extractMeasurementCoverage(
         data,

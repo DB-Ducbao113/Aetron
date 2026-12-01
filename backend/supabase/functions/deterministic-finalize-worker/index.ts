@@ -6,6 +6,7 @@ import { compendiumDistanceMet } from "../_shared/compendium_met.ts";
 import {
   extractMeasurementCoverage,
   type MeasurementCoverage,
+  type MeasurementCoverageResolution,
 } from "../_shared/measurement_coverage_contract.ts";
 import { MAX_WORKOUT_CALORIES_KCAL } from "../_shared/security.ts";
 
@@ -548,6 +549,8 @@ export function computeCanonicalMetrics(input: {
   const declaredAudit = objectRecord(clientRecord?.audit);
   const clientCoverageResolution = resolveClientCoverageMetadata(
     input.workout.client_research_result_json,
+    input.workout.duration_sec,
+    input.workout.moving_time_sec,
   );
   const validClientCoverage: MeasurementCoverage | null =
     clientCoverageResolution.status === "valid"
@@ -591,19 +594,22 @@ export function computeCanonicalMetrics(input: {
       mode: input.workout.mode,
       restDurationSec: 0,
     });
-    const indoorCaloriesKcal = resolveCaloriesKcal({
-      activityType: input.workout.activity_type,
-      weightKg: effectiveWeightSnapshot.weightKg,
-      distanceKm: indoorDistanceKm,
-      activeSeconds: indoorMovingTimeSec,
-      fallbackCalories: input.workout.calories_kcal,
-    });
+    const indoorCaloriesKcal =
+      clientCoverageResolution.status === "legacy_absent"
+        ? resolveCaloriesKcal({
+          activityType: input.workout.activity_type,
+          weightKg: effectiveWeightSnapshot.weightKg,
+          distanceKm: indoorDistanceKm,
+          activeSeconds: indoorMovingTimeSec,
+          fallbackCalories: input.workout.calories_kcal,
+        })
+        : 0;
     const indoorClientLaps = validClientLaps(
       clientRecord?.lap_splits ?? input.workout.lap_splits,
       indoorDistanceKm,
       durationSec,
     );
-    return {
+    return applyVersionedMetrics(input, clientCoverageResolution, {
       durationSec,
       movingTimeSec: indoorMovingTimeSec,
       distanceKm: indoorDistanceKm,
@@ -657,7 +663,7 @@ export function computeCanonicalMetrics(input: {
         rawGpsPointCount: input.rawGpsPoints.length,
         rawStepIntervalCount: input.rawStepIntervals.length,
       },
-    };
+    });
   }
 
   const processedGps = processRawGpsPoints(
@@ -684,13 +690,15 @@ export function computeCanonicalMetrics(input: {
     mode: input.workout.mode,
     restDurationSec: processedGps.restDurationSec,
   });
-  const caloriesKcal = resolveCaloriesKcal({
-    activityType: input.workout.activity_type,
-    weightKg: effectiveWeightSnapshot.weightKg,
-    distanceKm,
-    activeSeconds: movingTimeSec,
-    fallbackCalories: input.workout.calories_kcal,
-  });
+  const caloriesKcal = clientCoverageResolution.status === "legacy_absent"
+    ? resolveCaloriesKcal({
+      activityType: input.workout.activity_type,
+      weightKg: effectiveWeightSnapshot.weightKg,
+      distanceKm,
+      activeSeconds: movingTimeSec,
+      fallbackCalories: input.workout.calories_kcal,
+    })
+    : 0;
   const dataQualityScore = computeDataQualityScore({
     rawPointCount: input.rawGpsPoints.length,
     acceptedPointCount: processedGps.acceptedPointCount,
@@ -729,7 +737,7 @@ export function computeCanonicalMetrics(input: {
     ? "partial"
     : "verified";
 
-  return reconcileClientResearch(input, {
+  const raw: CanonicalMetrics = {
     durationSec,
     movingTimeSec,
     distanceKm,
@@ -800,7 +808,12 @@ export function computeCanonicalMetrics(input: {
       futureAtReceiptBreakCount: processedGps.futureAtReceiptBreakCount,
       dataQualityScore,
     },
-  });
+  };
+  return applyVersionedMetrics(
+    input,
+    clientCoverageResolution,
+    reconcileClientResearch(input, raw, validClientCoverage),
+  );
 }
 
 /**
@@ -812,6 +825,7 @@ export function computeCanonicalMetrics(input: {
 function reconcileClientResearch(
   input: Parameters<typeof computeCanonicalMetrics>[0],
   raw: CanonicalMetrics,
+  coverage: MeasurementCoverage | null,
 ): CanonicalMetrics {
   const claim = input.workout.client_research_result_json;
   if (claim == null) return raw;
@@ -872,7 +886,9 @@ function reconcileClientResearch(
       typeof distance !== "number" || !Number.isFinite(distance) ||
       distance < 0 || distance !== audit.live_distance_km ||
       distance !== input.workout.distance_km ||
-      distance * 1000 > raw.durationSec * maxExpectedSpeedMs(activity) ||
+      distance * 1000 >
+        ((coverage?.elapsed_active_ms ?? raw.durationSec * 1000) / 1000) *
+          maxExpectedSpeedMs(activity) ||
       typeof caloriesKcal !== "number" || !Number.isSafeInteger(caloriesKcal) ||
       caloriesKcal < 0 || caloriesKcal > MAX_WORKOUT_CALORIES_KCAL ||
       caloriesKcal !== input.workout.calories_kcal ||
@@ -1094,14 +1110,160 @@ function reconcileClientResearch(
   };
 }
 
-function resolveClientCoverageMetadata(claim: unknown) {
+function resolveClientCoverageMetadata(
+  claim: unknown,
+  durationSec?: number | null,
+  movingTimeSec?: number | null,
+): MeasurementCoverageResolution {
   const top = extractMeasurementCoverage(claim);
-  if (top.status !== "legacy_absent") return top;
   const audit = objectRecord(objectRecord(claim)?.audit);
-  if (audit != null) {
-    return extractMeasurementCoverage(audit);
+  const nested = audit == null ? null : extractMeasurementCoverage(audit);
+  const resolution = top.status === "legacy_absent" ? nested ?? top : top;
+  if (resolution.status !== "valid") return resolution;
+  if (
+    top.status === "valid" && nested != null &&
+    nested.status !== "legacy_absent" &&
+    (nested.status !== "valid" ||
+      JSON.stringify(nested.coverage) !== JSON.stringify(top.coverage))
+  ) {
+    return malformedCoverage("Coverage copies disagree.");
   }
-  return top;
+  const { elapsed_active_ms, supported_moving_ms } = resolution.coverage;
+  if (
+    (durationSec !== undefined &&
+      durationSec !== Math.floor(elapsed_active_ms / 1000)) ||
+    (movingTimeSec !== undefined &&
+      movingTimeSec !== Math.floor(supported_moving_ms / 1000))
+  ) {
+    return malformedCoverage("Coverage disagrees with compatibility seconds.");
+  }
+  return resolution;
+}
+
+function malformedCoverage(message: string): MeasurementCoverageResolution {
+  return {
+    status: "malformed",
+    coverage: null,
+    legacyView: null,
+    errors: [{ code: "partition_sum_mismatch", field: "coverage", message }],
+    isClaimValidationAllowed: false,
+    canUpgradeToVerified: false,
+  };
+}
+
+function speedKmhFromMilliseconds(
+  distanceKm: number,
+  durationMs: number,
+): number {
+  if (!finitePositive(distanceKm) || !finitePositive(durationMs)) return 0;
+  const speed = distanceKm * 3_600_000 / durationMs;
+  return Number.isFinite(speed) ? speed : 0;
+}
+
+function applyVersionedMetrics(
+  input: Parameters<typeof computeCanonicalMetrics>[0],
+  resolution: MeasurementCoverageResolution,
+  selected: CanonicalMetrics,
+): CanonicalMetrics {
+  if (resolution.status === "legacy_absent") return selected;
+  const coverage = resolution.coverage;
+  const activity = input.workout.activity_type;
+  if (compendiumDistanceMet(activity, 0) == null) return selected;
+
+  if (coverage == null) {
+    // Independent distance custody can survive bad coverage. It cannot support
+    // a versioned calorie estimate or an exact rate.
+    return {
+      ...selected,
+      avgSpeedKmh: 0,
+      caloriesKcal: 0,
+      logSummary: { ...selected.logSummary, avgSpeedKmh: 0, caloriesKcal: 0 },
+    };
+  }
+
+  const metadata = selected.routeMatchMetricsJson;
+  const reconciliation = objectRecord(
+    metadata.client_scientific_reconciliation,
+  );
+  const audit = objectRecord(
+    objectRecord(input.workout.client_research_result_json)?.audit,
+  );
+  const supportedSpeedKmh = speedKmhFromMilliseconds(
+    selected.distanceKm,
+    coverage.supported_moving_ms,
+  );
+  const alignment =
+    reconciliation?.reason === "client_recording_distance_preserved" &&
+    coverage.distance_time_alignment === "aligned_gps_edges" &&
+    coverage.clock_basis.capture_clock_mapping === "compatible_utc_wall" &&
+    !coverage.clock_basis.wall_clock_reversal_observed &&
+    coverage.moving_support_sources.includes("gps_accepted_edge_ticks") &&
+    audit?.step_distance_m === 0 &&
+    typeof audit.gps_live_distance_m === "number" &&
+    audit.gps_live_distance_m / 1000 === selected.distanceKm &&
+    supportedSpeedKmh > 0 &&
+    supportedSpeedKmh / 3.6 <= maxExpectedSpeedMs(activity);
+  const confirmedZero = selected.distanceKm === 0 &&
+    coverage.moving_availability === "confirmed_zero";
+  const caloriesAvailable =
+    coverage.metric_availability.calories === "available" ||
+    coverage.metric_availability.calories === "partial_estimate";
+  const weight = coverage.weight_kg_used;
+  const qualified = caloriesAvailable && weight != null &&
+    coverage.energy_basis === "gross_compendium_2024_1kcal_per_kg_h" &&
+    (alignment || confirmedZero);
+  const entry = qualified && alignment
+    ? compendiumDistanceMet(activity, supportedSpeedKmh)
+    : null;
+  const caloriesKcal = entry != null && weight != null
+    ? Math.round(entry.met * weight * coverage.supported_moving_ms / 3_600_000)
+    : 0;
+  const speedAvailable =
+    coverage.metric_availability.avg_speed === "available" ||
+    coverage.metric_availability.avg_speed === "partial_estimate";
+  const avgSpeedKmh = speedAvailable
+    ? round2(
+      speedKmhFromMilliseconds(selected.distanceKm, coverage.elapsed_active_ms),
+    )
+    : 0;
+  const canonicalCoverage: MeasurementCoverage = {
+    ...coverage,
+    distance_time_alignment: alignment
+      ? "aligned_gps_edges"
+      : selected.distanceKm > 0
+      ? "unaligned_partial_or_aggregate"
+      : "not_applicable",
+    energy_basis: qualified ? coverage.energy_basis : "unavailable",
+    met_code_used: entry?.code ?? null,
+    met_value_used: entry?.met ?? null,
+    metric_availability: {
+      ...coverage.metric_availability,
+      moving_speed: alignment
+        ? coverage.metric_availability.moving_speed
+        : "unavailable",
+      moving_pace: alignment
+        ? coverage.metric_availability.moving_pace
+        : "unavailable",
+      calories: qualified
+        ? coverage.metric_availability.calories
+        : "unavailable",
+    },
+  };
+  return {
+    ...selected,
+    avgSpeedKmh,
+    caloriesKcal,
+    routeMatchMetricsJson: {
+      ...metadata,
+      coverage: canonicalCoverage,
+      energy_provenance: entry != null
+        ? "client_aligned_gps_support_unreplayed"
+        : qualified
+        ? "confirmed_zero_estimate_policy"
+        : "unavailable",
+    },
+    logSummary: { ...selected.logSummary, avgSpeedKmh, caloriesKcal },
+  };
 }
 
 function resolveEffectiveWeightSnapshot(
@@ -1110,14 +1272,10 @@ function resolveEffectiveWeightSnapshot(
 ): { weightKg: number | null; provenance: string } {
   // Preserve historical client user_profile weight snapshots so later profile
   // edits do not silently rewrite archived workout kcal estimates.
-  if (
-    coverage != null &&
-    coverage.weight_provenance === "user_profile" &&
-    coverage.weight_kg_used != null
-  ) {
+  if (coverage != null) {
     return {
       weightKg: coverage.weight_kg_used,
-      provenance: "user_profile",
+      provenance: coverage.weight_provenance,
     };
   }
   if (
@@ -1127,12 +1285,6 @@ function resolveEffectiveWeightSnapshot(
     return {
       weightKg: profileWeightKg,
       provenance: "server_user_profile",
-    };
-  }
-  if (coverage != null && coverage.weight_kg_used != null) {
-    return {
-      weightKg: coverage.weight_kg_used,
-      provenance: coverage.weight_provenance,
     };
   }
   return {
