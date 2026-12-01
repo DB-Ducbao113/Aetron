@@ -309,6 +309,15 @@ Execution and tested code pin `2b75c282c246f9100769b49591f61375e2a756fc`, runtim
 | CT-WP06-006 | Fritsch & Carlson [DOI](https://doi.org/10.1137/0717021), §4 Step 2A, §5 AKIMA 3/Fig. 4d. | [Figure oracle and masked benchmark 12–222](../../test/fritsch_carlson_paper_benchmark_test.dart#L12-L222), pin 2b75c28; 1e−10 fixture, 1e−5 m comparison and exact 2,150/1,105 scored phases. | [WP-06](WP06_RESULTS_20261201.md), Ch. 3/4 `fritsch1980pchip`; numeric parity scope, three routes without support. |
 | CT-WP06-007 | Aetron display/official metric ownership invariant; no paper DOI for metric ownership. | [Default finalizer assertion from line 154](../../test/gnss_research_runtime_selection_test.dart#L154), pin 2b75c28; checks canonical distance, speed and energy in one synthetic session. | Ch. 3/4 display lineage under `fritsch1980pchip` context. No measured device impact. |
 
+### WP-11 scoped execution traces
+
+[Result packet](WP11_RESULTS_20261201.md) · execution pin `2b75c282c246f9100769b49591f61375e2a756fc`
+
+| Trace ID | Source and exact specification | Application, parameters and implementation locator | Evidence and thesis scope |
+|---|---|---|---|
+| CT-WP11-008 | Renaudin et al. [DOI](https://doi.org/10.3390/s120708507), p. 8516 Eq. 8 and §5/Table 2; original online personalization separate. | [Walking fit 22–75](../../tooling/benchmark/renaudin_step_length_replay.py#L22-L75), [Running fit 11–84](../../tooling/benchmark/renaudin_running_rbds.py#L11-L84) and [fallback](../../tooling/benchmark/renaudin_fallback_replay.py), pin 2b75c28. Group exclusion by person and reference units fixed. | Ch. 3/4 `renaudin2012step`, `vezocnik2021sle`, `fukuchi2017public`. [WP-11 results](WP11_RESULTS_20261201.md), poorer normal Walking and 3.5 m/s Running transfer despite pooled gain. |
+| CT-WP11-009 | Fu, [ULISS DOI](https://doi.org/10.57745/ZCBIIB), adjusted hand IMU/foot reference timing. | [ULISS harness 28–160](../../test/renaudin_uliss_benchmark_test.dart#L28-L160), pin 2b75c28; 1,502 strides and historical Oxford window and spectral comparisons. | Ch. 4 `fu2023uliss`, two people and no native cadence. Height fallback lower error than historical adaptive proxy. |
+
 ## 4. Detailed evidence entry template
 
 ```markdown
