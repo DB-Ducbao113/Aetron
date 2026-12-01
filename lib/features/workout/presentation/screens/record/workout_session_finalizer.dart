@@ -65,36 +65,13 @@ class WorkoutSessionFinalizer {
       ),
     );
 
-    final QuantizedCoveragePartition partition;
-    if (motionCoverage != null) {
-      partition = MeasurementCoveragePartitionBuilder.buildFromElapsedMicros(
-        elapsedActiveUs: motionCoverage.elapsedActiveUs,
-        manualPausedUs: motionCoverage.manualPausedUs,
-        movingIntervalsUs: motionCoverage.movingIntervalsUs,
-        stationaryIntervalsUs: motionCoverage.stationaryIntervalsUs,
-      );
-    } else {
-      final fallbackElapsedSec = math.max(0, state.durationSeconds);
-      final fallbackMovingSec = math.max(
-        0,
-        math.min(state.movingTimeSeconds, fallbackElapsedSec),
-      );
-      partition = MeasurementCoveragePartitionBuilder.buildFromElapsedMicros(
-        elapsedActiveUs: fallbackElapsedSec * Duration.microsecondsPerSecond,
-        manualPausedUs: 0,
-        movingIntervalsUs: fallbackMovingSec > 0
-            ? [
-                MicrosecondInterval(
-                  startUs: 0,
-                  endUs: fallbackMovingSec * Duration.microsecondsPerSecond,
-                ),
-              ]
-            : const [],
-      );
-    }
-
-    final durationSec = state.durationSeconds;
-    final movingTimeSec = math.min(state.movingTimeSeconds, durationSec);
+    final partition = motionCoverage?.partition();
+    final durationSec = partition == null
+        ? state.durationSeconds
+        : partition.elapsedActiveMs ~/ Duration.millisecondsPerSecond;
+    final movingTimeSec = partition == null
+        ? math.min(state.movingTimeSeconds, durationSec)
+        : partition.supportedMovingMs ~/ Duration.millisecondsPerSecond;
 
     final canReconstruct =
         enableTrajectoryReconstruction &&
@@ -183,9 +160,11 @@ class WorkoutSessionFinalizer {
     final double distanceKm;
     final String distanceSelectionPolicy;
     if (rawGpsPositions.isNotEmpty &&
-        const ['walking', 'running', 'cycling'].contains(
-          state.activityType.toLowerCase(),
-        )) {
+        const [
+          'walking',
+          'running',
+          'cycling',
+        ].contains(state.activityType.toLowerCase())) {
       distanceKm = WorkoutMetricsCalculator.distanceMetersToKm(
         state.distanceMeters,
       );
@@ -230,145 +209,155 @@ class WorkoutSessionFinalizer {
       distanceSelectionPolicy = 'raw_valid_then_raw_total_then_live';
     }
 
-    final avgSpeedKmh = WorkoutMetricsCalculator.computeAverageSpeedKmh(
-      distanceKm: distanceKm,
-      durationSec: durationSec,
-    );
-
-    // Missing step measurements are not inferred from GPS distance.
+    final avgSpeedKmh = partition == null
+        ? WorkoutMetricsCalculator.computeAverageSpeedKmh(
+            distanceKm: distanceKm,
+            durationSec: durationSec,
+          )
+        : WorkoutMetricsCalculator.computeAverageSpeedKmhFromMilliseconds(
+            distanceKm: distanceKm,
+            durationMs: partition.elapsedActiveMs,
+          );
     final isCycling = state.activityType.toLowerCase() == 'cycling';
     final finalSteps = isCycling ? 0 : math.max(0, state.stepCount);
-
-    // Build canonical coverage_version: 1 metadata and resolve terminal kcal.
-    final movingSupportSources = _resolveMovingSupportSources(
-      partition: partition,
-      motionCoverage: motionCoverage,
-      state: state,
-    );
-    final stationaryEvidenceBasis = partition.confirmedStationaryMs > 0
-        ? StationaryEvidenceBasis.gpsStationarySensorPolicy
-        : StationaryEvidenceBasis.none;
-    final wallReversal = motionCoverage?.wallClockReversalObserved ?? false;
-    final clockBasis = CoverageClockBasis(
-      elapsedClock: ElapsedClockBasis.monotonicStopwatch,
-      captureClockMapping: wallReversal
-          ? CaptureClockMapping.wallReversalObserved
-          : (partition.elapsedActiveMs == 0 ||
-                    (partition.supportedMovingMs == 0 &&
-                        partition.confirmedStationaryMs == 0)
-                ? CaptureClockMapping.unavailable
-                : CaptureClockMapping.compatibleUtcWall),
-      wallClockReversalObserved: wallReversal,
-    );
-    final distanceTimeAlignment = _resolveDistanceTimeAlignment(
-      partition: partition,
-      movingSupportSources: movingSupportSources,
-      state: state,
-      distanceKm: distanceKm,
-      wallReversal: wallReversal,
-      hasUnsupportedAggregateSteps:
-          motionCoverage?.hasUnsupportedAggregateSteps ?? false,
-    );
-
-    final (weightKgUsed, resolvedWeightProvenance) = _resolveWeightProvenance(
-      userProfile: userProfile,
-      weightProvenance: weightProvenance,
-    );
-
     final isCompendiumDistance =
         UserProfile.compendiumDistanceMet(activityType: state.activityType) !=
         null;
 
-    CalorieComputationResult? calorieCalc;
+    MeasurementCoverage? coverage;
     var resolvedCalories = caloriesBurned;
-    if (distanceSelectionPolicy == kRecordedGpsDistancePolicy) {
-      if (distanceKm <= 0 ||
-          movingTimeSec <= 0 ||
-          partition.movingAvailability == MovingAvailability.unavailable) {
+    if (motionCoverage != null && partition != null) {
+      final movingSupportSources = partition.supportedMovingMs == 0
+          ? const [MovingSupportSource.none]
+          : [
+              for (final entry
+                  in motionCoverage.movingIntervalsBySource.entries)
+                if (entry.value.isNotEmpty) entry.key,
+            ];
+      final alignment =
+          partition.elapsedActiveMs == 0 ||
+              (distanceKm <= 0 && partition.supportedMovingMs == 0)
+          ? DistanceTimeAlignment.notApplicable
+          : partition.supportedMovingMs > 0 &&
+                partition.conflictingOverlapUs == 0 &&
+                !motionCoverage.wallClockReversalObserved &&
+                state.stepDistanceMeters == 0 &&
+                movingSupportSources.length == 1 &&
+                movingSupportSources.first ==
+                    MovingSupportSource.gpsAcceptedEdgeTicks &&
+                distanceSelectionPolicy == kRecordedGpsDistancePolicy &&
+                motionCoverage.matchesGpsDistanceKm(distanceKm)
+          ? DistanceTimeAlignment.alignedGpsEdges
+          : DistanceTimeAlignment.unalignedPartialOrAggregate;
+
+      final (weightKgUsed, resolvedWeightProvenance) = _resolveWeightProvenance(
+        userProfile: userProfile,
+        weightProvenance: weightProvenance,
+      );
+      CalorieComputationResult? calorieCalc;
+      if (isCompendiumDistance) {
+        resolvedCalories = 0;
+        if (userProfile != null &&
+            weightKgUsed != null &&
+            alignment == DistanceTimeAlignment.alignedGpsEdges) {
+          calorieCalc = WorkoutMetricsCalculator.computeCaloriesWithProvenance(
+            profile: userProfile,
+            activityType: state.activityType,
+            distanceMeters: distanceKm * 1000,
+            durationSec: durationSec,
+            elapsedActiveMs: partition.elapsedActiveMs,
+            supportedMovingMs: partition.supportedMovingMs,
+          );
+          resolvedCalories = calorieCalc.kcal;
+        }
+      } else if (userProfile != null) {
+        resolvedCalories = math.max(
+          caloriesBurned,
+          WorkoutMetricsCalculator.computeCaloriesKcal(
+            profile: userProfile,
+            activityType: state.activityType,
+            distanceMeters: distanceKm * 1000,
+            durationSec: durationSec,
+            movingDurationSec: movingTimeSec,
+          ),
+        );
+      }
+
+      final (
+        energyBasis,
+        metCodeUsed,
+        metValueUsed,
+        caloriesAvailability,
+      ) = _resolveEnergyProvenance(
+        partition: partition,
+        isCompendiumDistance: isCompendiumDistance,
+        distanceTimeAlignment: alignment,
+        weightKgUsed: weightKgUsed,
+        distanceKm: distanceKm,
+        calorieCalc: calorieCalc,
+      );
+      final wallReversal = motionCoverage.wallClockReversalObserved;
+      coverage = MeasurementCoverage(
+        coverageVersion: kMeasurementCoverageVersion,
+        elapsedActiveMs: partition.elapsedActiveMs,
+        manualPausedMs: partition.manualPausedMs,
+        supportedMovingMs: partition.supportedMovingMs,
+        confirmedStationaryMs: partition.confirmedStationaryMs,
+        unknownActiveMs: partition.unknownActiveMs,
+        coverageCompleteness: partition.coverageCompleteness,
+        movingAvailability: partition.movingAvailability,
+        movingSupportSources: movingSupportSources,
+        stationaryEvidenceBasis: partition.confirmedStationaryMs > 0
+            ? StationaryEvidenceBasis.gpsStationarySensorPolicy
+            : StationaryEvidenceBasis.none,
+        clockBasis: CoverageClockBasis(
+          elapsedClock: ElapsedClockBasis.monotonicStopwatch,
+          captureClockMapping: wallReversal
+              ? CaptureClockMapping.wallReversalObserved
+              : partition.supportedMovingMs == 0 &&
+                    partition.confirmedStationaryMs == 0
+              ? CaptureClockMapping.unavailable
+              : CaptureClockMapping.compatibleUtcWall,
+          wallClockReversalObserved: wallReversal,
+        ),
+        distanceTimeAlignment: alignment,
+        metricAvailability: _resolveMetricAvailability(
+          partition: partition,
+          distanceTimeAlignment: alignment,
+          distanceKm: distanceKm,
+          hasAcceptedGpsDistance:
+              distanceSelectionPolicy == kRecordedGpsDistancePolicy &&
+              state.stepDistanceMeters == 0 &&
+              state.gpsDistanceMeters > 0,
+          isCycling: isCycling,
+          caloriesAvailability: caloriesAvailability,
+        ),
+        weightKgUsed: weightKgUsed,
+        weightProvenance: resolvedWeightProvenance,
+        energyBasis: energyBasis,
+        metCodeUsed: metCodeUsed,
+        metValueUsed: metValueUsed,
+      );
+    } else {
+      // Historical callers supplied only compatibility scalars. Preserve their
+      // calculation and omit the versioned claim rather than invent support.
+      if (isCompendiumDistance && (distanceKm <= 0 || movingTimeSec <= 0)) {
         resolvedCalories = 0;
       } else if (userProfile != null) {
-        calorieCalc = WorkoutMetricsCalculator.computeCaloriesWithProvenance(
+        final estimate = WorkoutMetricsCalculator.computeCaloriesKcal(
           profile: userProfile,
           activityType: state.activityType,
-          distanceMeters: distanceKm * 1000.0,
-          durationSec: durationSec,
-          movingDurationSec: movingTimeSec,
-        );
-        resolvedCalories = calorieCalc.kcal;
-      } else {
-        // Legacy direct-call fallback when no UserProfile snapshot is provided.
-        resolvedCalories = state.caloriesBurned;
-      }
-    } else if (userProfile != null) {
-      if (isCompendiumDistance &&
-          (distanceKm <= 0 ||
-              movingTimeSec <= 0 ||
-              partition.movingAvailability == MovingAvailability.unavailable)) {
-        resolvedCalories = 0;
-      } else {
-        calorieCalc = WorkoutMetricsCalculator.computeCaloriesWithProvenance(
-          profile: userProfile,
-          activityType: state.activityType,
-          distanceMeters: distanceKm * 1000.0,
+          distanceMeters: distanceKm * 1000,
           durationSec: durationSec,
           movingDurationSec: movingTimeSec,
         );
         resolvedCalories = isCompendiumDistance
-            ? calorieCalc.kcal
-            : math.max(caloriesBurned, calorieCalc.kcal);
+            ? estimate
+            : math.max(caloriesBurned, estimate);
+      } else if (distanceSelectionPolicy == kRecordedGpsDistancePolicy) {
+        resolvedCalories = state.caloriesBurned;
       }
     }
-
-    final (
-      energyBasis,
-      metCodeUsed,
-      metValueUsed,
-      caloriesAvailability,
-    ) = _resolveEnergyProvenance(
-      partition: partition,
-      isCompendiumDistance: isCompendiumDistance,
-      distanceTimeAlignment: distanceTimeAlignment,
-      weightKgUsed: weightKgUsed,
-      distanceKm: distanceKm,
-      calorieCalc: calorieCalc,
-    );
-
-    if (isCompendiumDistance &&
-        (partition.movingAvailability == MovingAvailability.unavailable ||
-            distanceKm <= 0)) {
-      resolvedCalories = 0;
-    }
-
-    final metricAvailability = _resolveMetricAvailability(
-      partition: partition,
-      distanceTimeAlignment: distanceTimeAlignment,
-      distanceKm: distanceKm,
-      isCycling: isCycling,
-      finalSteps: finalSteps,
-      caloriesAvailability: caloriesAvailability,
-    );
-
-    final coverage = MeasurementCoverage(
-      coverageVersion: kMeasurementCoverageVersion,
-      elapsedActiveMs: partition.elapsedActiveMs,
-      manualPausedMs: partition.manualPausedMs,
-      supportedMovingMs: partition.supportedMovingMs,
-      confirmedStationaryMs: partition.confirmedStationaryMs,
-      unknownActiveMs: partition.unknownActiveMs,
-      coverageCompleteness: partition.coverageCompleteness,
-      movingAvailability: partition.movingAvailability,
-      movingSupportSources: movingSupportSources,
-      stationaryEvidenceBasis: stationaryEvidenceBasis,
-      clockBasis: clockBasis,
-      distanceTimeAlignment: distanceTimeAlignment,
-      metricAvailability: metricAvailability,
-      weightKgUsed: weightKgUsed,
-      weightProvenance: resolvedWeightProvenance,
-      energyBasis: energyBasis,
-      metCodeUsed: metCodeUsed,
-      metValueUsed: metValueUsed,
-      sourceGeneration: gpsAlgorithm,
-    );
 
     // P6-M4 lap conservation accounting on the exact official distance and
     // elapsed active axis.
@@ -405,7 +394,7 @@ class WorkoutSessionFinalizer {
       if (state.status == RecordingState.stopping ||
           state.status == RecordingState.finished)
         'scientific_result_version': 1,
-      kMeasurementCoverageKey: coverage.toJson(),
+      if (coverage != null) kMeasurementCoverageKey: coverage.toJson(),
       'unallocated_lap_distance_km': unallocatedLapDistanceKm,
       'unallocated_lap_duration_sec': unallocatedLapDurationSec,
       'lap_split_conservation_status': lapConservationStatus,
@@ -537,75 +526,6 @@ class WorkoutSessionFinalizer {
   }
 }
 
-List<MovingSupportSource> _resolveMovingSupportSources({
-  required QuantizedCoveragePartition partition,
-  required MotionCoverageSnapshot? motionCoverage,
-  required WorkoutSessionState state,
-}) {
-  if (partition.supportedMovingMs == 0) {
-    return const [MovingSupportSource.none];
-  }
-  if (motionCoverage != null) {
-    final sources = <MovingSupportSource>[];
-    for (final candidate in const [
-      MovingSupportSource.oakEstimatedPositiveIntervals,
-      MovingSupportSource.gpsAcceptedEdgeTicks,
-      MovingSupportSource.legacyStepTickerHeuristic,
-    ]) {
-      final list = motionCoverage.movingIntervalsBySource[candidate];
-      if (list != null && list.isNotEmpty) {
-        sources.add(candidate);
-      }
-    }
-    if (sources.isNotEmpty) return sources;
-  }
-  if (state.recordingSource == 'gps') {
-    return const [MovingSupportSource.gpsAcceptedEdgeTicks];
-  }
-  if (state.forestOakDetectedSteps > 0) {
-    return const [MovingSupportSource.oakEstimatedPositiveIntervals];
-  }
-  return const [MovingSupportSource.legacyStepTickerHeuristic];
-}
-
-DistanceTimeAlignment _resolveDistanceTimeAlignment({
-  required QuantizedCoveragePartition partition,
-  required List<MovingSupportSource> movingSupportSources,
-  required WorkoutSessionState state,
-  required double distanceKm,
-  required bool wallReversal,
-  required bool hasUnsupportedAggregateSteps,
-}) {
-  if (partition.elapsedActiveMs == 0 ||
-      (distanceKm <= 0 && partition.supportedMovingMs == 0)) {
-    return DistanceTimeAlignment.notApplicable;
-  }
-  if (partition.supportedMovingMs == 0) {
-    return DistanceTimeAlignment.unalignedPartialOrAggregate;
-  }
-  final hasGpsTicks = movingSupportSources.contains(
-    MovingSupportSource.gpsAcceptedEdgeTicks,
-  );
-  final hasStepSupport =
-      movingSupportSources.contains(
-        MovingSupportSource.oakEstimatedPositiveIntervals,
-      ) ||
-      movingSupportSources.contains(
-        MovingSupportSource.legacyStepTickerHeuristic,
-      );
-  if (hasGpsTicks && state.stepDistanceMeters == 0 && !wallReversal) {
-    return DistanceTimeAlignment.alignedGpsEdges;
-  }
-  if (hasStepSupport &&
-      state.gpsDistanceMeters == 0 &&
-      partition.unknownActiveMs == 0 &&
-      !wallReversal &&
-      !hasUnsupportedAggregateSteps) {
-    return DistanceTimeAlignment.alignedSupportedStepIntervals;
-  }
-  return DistanceTimeAlignment.unalignedPartialOrAggregate;
-}
-
 (double?, WeightProvenance) _resolveWeightProvenance({
   required UserProfile? userProfile,
   required WeightProvenance? weightProvenance,
@@ -660,7 +580,8 @@ _resolveEnergyProvenance({
       MetricAvailabilityStatus.unavailable,
     );
   }
-  if (partition.movingAvailability == MovingAvailability.confirmedZero) {
+  if (partition.movingAvailability == MovingAvailability.confirmedZero &&
+      distanceKm == 0) {
     return (
       EnergyBasis.grossCompendium2024_1kcalPerKgH,
       null,
@@ -702,8 +623,8 @@ CoverageMetricAvailability _resolveMetricAvailability({
   required QuantizedCoveragePartition partition,
   required DistanceTimeAlignment distanceTimeAlignment,
   required double distanceKm,
+  required bool hasAcceptedGpsDistance,
   required bool isCycling,
-  required int finalSteps,
   required MetricAvailabilityStatus caloriesAvailability,
 }) {
   if (partition.elapsedActiveMs == 0) {
@@ -722,7 +643,8 @@ CoverageMetricAvailability _resolveMetricAvailability({
   final MetricAvailabilityStatus distanceAvail;
   if (distanceTimeAlignment ==
           DistanceTimeAlignment.unalignedPartialOrAggregate &&
-      distanceKm > 0) {
+      distanceKm > 0 &&
+      !hasAcceptedGpsDistance) {
     distanceAvail = MetricAvailabilityStatus.partialEstimate;
   } else if (partition.coverageCompleteness ==
           CoverageCompleteness.unavailable &&
@@ -750,16 +672,11 @@ CoverageMetricAvailability _resolveMetricAvailability({
             : MetricAvailabilityStatus.partialEstimate)
       : MetricAvailabilityStatus.unavailable;
 
-  final MetricAvailabilityStatus cadenceAvail;
-  if (isCycling) {
-    cadenceAvail = MetricAvailabilityStatus.notApplicable;
-  } else if (finalSteps > 0 && partition.supportedMovingMs > 0) {
-    cadenceAvail = partition.movingAvailability == MovingAvailability.complete
-        ? MetricAvailabilityStatus.available
-        : MetricAvailabilityStatus.partialEstimate;
-  } else {
-    cadenceAvail = MetricAvailabilityStatus.unavailable;
-  }
+  // A cumulative count and moving duration do not establish co-owned
+  // cadence. The durable session has no independent cadence measurement.
+  final cadenceAvail = isCycling
+      ? MetricAvailabilityStatus.notApplicable
+      : MetricAvailabilityStatus.unavailable;
 
   return CoverageMetricAvailability(
     distance: distanceAvail,

@@ -188,7 +188,6 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
   String? _gender;
   DateTime? _lastAcceptedPositionTime;
   DateTime? _stationaryDistanceFixAt;
-  int? _lastStationaryEvidenceActiveUs;
   final GpsRawSignalContinuity _rawSignalContinuity = GpsRawSignalContinuity(
     gapThresholdSec: WorkoutTrackingEngine.kStaleSignalGapThresholdSec,
   );
@@ -197,6 +196,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
   StepSensorSource _stepSource = StepSensorSource.unknown;
   final _motionAccounting = WorkoutMotionAccounting();
   MotionCoverageSnapshot? _frozenCoverageSnapshot;
+  ({double kg, WeightProvenance provenance})? _frozenWeight;
   int _lastSessionSteps = 0;
   int _lastObservedActiveSensorSteps = 0;
   int _pausedStepsOffset = 0;
@@ -258,6 +258,9 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
           _clock.now(),
           elapsedActiveUs: _stopwatch.elapsedMicroseconds,
         );
+        if (lane == 'step_fallback') {
+          _motionAccounting.observeStepSource(_stepSource);
+        }
       }
     }, fireImmediately: false);
   }
@@ -392,10 +395,16 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     _startCalorieTimer();
     _startCheckpointTimer();
 
-    state = _sessionLifecycle.activate(
-      current: state,
-      recordingSource: startPlan.recordingSource,
-    );
+    state = _sessionLifecycle
+        .activate(current: state, recordingSource: startPlan.recordingSource)
+        .copyWith(elapsedActiveMs: 0);
+    if (startupGpsLock != null) {
+      _motionAccounting.recordGpsAnchor(
+        startupGpsLock.timestamp,
+        _clock.now(),
+        elapsedActiveUs: _stopwatch.elapsedMicroseconds,
+      );
+    }
     _syncLiveActivityState();
 
     debugPrint(
@@ -746,7 +755,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     _flushRouteBufferToState(force: true);
     _stopwatch.stop();
     _pauseStopwatch.start();
-    _lastStationaryEvidenceActiveUs = null;
+    _motionAccounting.clearStationaryAnchor();
     _uiTicker?.cancel();
     _indoorDistanceTimer?.cancel();
     _calorieTimer?.cancel();
@@ -756,6 +765,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     state = _sessionLifecycle
         .pause(
           current: state.copyWith(
+            elapsedActiveMs: _stopwatch.elapsedMilliseconds,
             durationSeconds: math.max(
               state.durationSeconds,
               _stopwatch.elapsed.inSeconds,
@@ -808,7 +818,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     _sensorController.resumeStepTracking(stepService);
     _speedSamples.clear();
     _stationaryDistanceFixAt = null;
-    _lastStationaryEvidenceActiveUs = null;
+    _motionAccounting.clearStationaryAnchor();
     _shouldResetGpsAnchorOnResume = true;
     _streamingPreprocessor?.reset();
     _gpsSmoothingService.reset();
@@ -851,7 +861,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       if (_frozenStopState == null) {
         _stopwatch.stop();
         _pauseStopwatch.stop();
-        _lastStationaryEvidenceActiveUs = null;
+        _motionAccounting.clearStationaryAnchor();
         _checkpointTimer?.cancel();
         _uiTicker?.cancel();
         _flushRouteBufferToState(force: true);
@@ -864,8 +874,10 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
           totalDistanceMeters: state.distanceMeters,
           finalDurationSec: finalDurationSec,
         );
+        _frozenWeight = (kg: _weightKg, provenance: _weightProvenance);
         state = _sessionLifecycle.stopping(
           state.copyWith(
+            elapsedActiveMs: _stopwatch.elapsedMilliseconds,
             durationSeconds: finalDurationSec,
             lapSplits: finalSplits,
           ),
@@ -898,10 +910,11 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
         throw StateError('Recording owner changed before save');
       }
 
+      final weight = _frozenWeight!;
       final currentProfile = UserProfile(
         id: 'active-session',
         userId: resolvedUserId,
-        weightKg: _weightKg,
+        weightKg: weight.kg,
         heightCm: (_heightCm ?? 170).clamp(50.0, 250.0),
         legacyAge: 0,
         gender: _gender ?? 'male',
@@ -936,7 +949,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
           enableTrajectoryReconstruction:
               kEnableTrajectoryReconstruction && _allowOfflineReconstruction,
           userProfile: currentProfile,
-          weightProvenance: _weightProvenance,
+          weightProvenance: weight.provenance,
           motionCoverage: _frozenCoverageSnapshot,
           hasUnallocatableLapJump: _hasUnallocatableLapJump,
         ),
@@ -973,8 +986,11 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
             )
             .copyWith(
               distanceMeters: finalization.session.distanceKm * 1000,
+              elapsedActiveMs: frozen.elapsedActiveMs,
               stepCount: finalization.session.steps,
               lapSplits: finalization.session.lapSplits,
+              finalRouteMatchMetricsJson:
+                  finalization.session.routeMatchMetricsJson,
             );
         state = endedState;
         try {
@@ -1143,13 +1159,14 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     _speedSamples.clear();
     _lastAcceptedPositionTime = null;
     _stationaryDistanceFixAt = null;
-    _lastStationaryEvidenceActiveUs = null;
+    _motionAccounting.clearStationaryAnchor();
     _rawSignalContinuity.reset();
     _lastStepTime = null;
     _resumedAt = null;
     _stepSource = StepSensorSource.unknown;
     _motionAccounting.reset();
     _frozenCoverageSnapshot = null;
+    _frozenWeight = null;
     _pauseStopwatch.stop();
     _pauseStopwatch.reset();
     _lastSessionSteps = 0;
@@ -1190,12 +1207,24 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       createdAt: DateTime.fromMillisecondsSinceEpoch(0),
       updatedAt: DateTime.fromMillisecondsSinceEpoch(0),
     );
+    final activeDistanceMeters = distanceMeters ?? state.distanceMeters;
+    final coverage = _motionAccounting.buildSnapshot(
+      elapsedActiveUs: _stopwatch.elapsedMicroseconds,
+      manualPausedUs: _pauseStopwatch.elapsedMicroseconds,
+    );
+    final partition = coverage.partition();
     final calculated = WorkoutMetricsCalculator.computeCaloriesKcal(
       profile: profile,
       activityType: state.activityType,
-      distanceMeters: distanceMeters ?? state.distanceMeters,
+      distanceMeters: activeDistanceMeters,
       durationSec: durationSec ?? state.durationSeconds,
       movingDurationSec: state.movingTimeSeconds,
+      elapsedActiveMs: partition.elapsedActiveMs,
+      supportedMovingMs:
+          coverage.matchesGpsDistanceKm(activeDistanceMeters / 1000.0) &&
+              partition.conflictingOverlapUs == 0
+          ? partition.supportedMovingMs
+          : null,
     );
     // Recompute consistently from the current MET estimate.
     return _requiresGpsTracking(state.activityType)
@@ -1569,7 +1598,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
 
     if (decision.type == TrackingGpsDecisionType.skip) {
       if (decision.reason == GpsRejectReason.lowAccuracy) {
-        _lastStationaryEvidenceActiveUs = null;
+        _motionAccounting.clearStationaryAnchor();
         state = state.copyWith(
           isGpsSignalWeak: true,
           isStationaryByGps: false,
@@ -1596,15 +1625,6 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
 
     if (decision.type == TrackingGpsDecisionType.seedRoute) {
       _stationaryDistanceFixAt = null;
-      _lastStationaryEvidenceActiveUs =
-          (position.accuracy.isFinite &&
-              position.accuracy > 0 &&
-              position.speed.isFinite &&
-              position.speed == 0 &&
-              position.speedAccuracy.isFinite &&
-              position.speedAccuracy > 0)
-          ? _stopwatch.elapsedMicroseconds
-          : null;
       _rawSignalContinuity.acknowledgeRouteAnchor();
       _lastAcceptedPositionTime = position.timestamp;
       _distanceAnchorPoint = decision.livePoint;
@@ -1624,6 +1644,23 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
         isStationaryByGps: false,
         speedKmh: 0,
       );
+      _motionAccounting.recordGpsAnchor(
+        position.timestamp,
+        _clock.now(),
+        elapsedActiveUs: _stopwatch.elapsedMicroseconds,
+      );
+      _motionAccounting.observeStationaryGps(
+        position.timestamp,
+        _clock.now(),
+        elapsedActiveUs: _stopwatch.elapsedMicroseconds,
+        eligible:
+            position.accuracy.isFinite &&
+            position.accuracy > 0 &&
+            position.speed.isFinite &&
+            position.speed == 0 &&
+            position.speedAccuracy.isFinite &&
+            position.speedAccuracy > 0,
+      );
       if (kDebugMode) {
         debugPrint(
           '[Workout][GPS-ACCEPT] first route point seeded; gps pipeline active',
@@ -1640,11 +1677,16 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
 
     if (decision.type == TrackingGpsDecisionType.resetAnchor) {
       _stationaryDistanceFixAt = null;
-      _lastStationaryEvidenceActiveUs = null;
+      _motionAccounting.clearStationaryAnchor();
       _rawSignalContinuity.acknowledgeRouteAnchor();
       _shouldResetGpsAnchorOnResume = false;
       _distanceAnchorPoint = decision.livePoint;
       _lastAcceptedPositionTime = position.timestamp;
+      _motionAccounting.recordGpsAnchor(
+        position.timestamp,
+        _clock.now(),
+        elapsedActiveUs: _stopwatch.elapsedMicroseconds,
+      );
       if (_gpsPipeline.routePoints.isNotEmpty) {
         _gpsPipeline.appendAcceptedSegment(
           routeCandidate: decision.livePoint,
@@ -1714,9 +1756,16 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       );
       return;
     }
-    if (update.source != StepSensorSource.unknown) _stepSource = update.source;
     final receipt = _clock.now();
-    _motionAccounting.observeWallClock(receipt);
+    final elapsedActiveUs = _stopwatch.elapsedMicroseconds;
+    _motionAccounting.observeWallClock(
+      receipt,
+      elapsedActiveUs: elapsedActiveUs,
+    );
+    if (update.source != StepSensorSource.unknown) {
+      _stepSource = update.source;
+      _motionAccounting.observeStepSource(_stepSource);
+    }
     var movingTime = state.movingTimeSeconds;
     final stationaryLock =
         _requiresGpsTracking(state.activityType) &&
@@ -1771,11 +1820,6 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     );
 
     final delta = stepDecision.delta;
-    final effectiveAvgCadenceSpm = _averageCadence(
-      acceptedSteps,
-      movingTime,
-      update.avgCadenceSpm,
-    );
 
     state = state.copyWith(
       stepCount: acceptedSteps,
@@ -1798,8 +1842,10 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
           (update.source == StepSensorSource.xuRunning
               ? math.max(0, delta)
               : 0),
-      currentCadenceSpm: update.currentCadenceSpm,
-      avgCadenceSpm: effectiveAvgCadenceSpm,
+      currentCadenceSpm: update.isCadenceAvailable
+          ? update.currentCadenceSpm
+          : 0,
+      avgCadenceSpm: 0,
     );
 
     if (changedMovingTime) {
@@ -1942,21 +1988,16 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       isStationaryByGps: isStationaryByGps,
     )) {
       _stationaryDistanceFixAt = null;
-      _lastStationaryEvidenceActiveUs = null;
+      _motionAccounting.clearStationaryAnchor();
       return false;
     }
-    final nowActiveUs = _stopwatch.elapsedMicroseconds;
-    final prevActiveUs = _lastStationaryEvidenceActiveUs;
-    if (prevActiveUs != null &&
-        nowActiveUs > prevActiveUs &&
-        (nowActiveUs - prevActiveUs) <= 5 * Duration.microsecondsPerSecond) {
-      _motionAccounting.addStationaryInterval(
-        prevActiveUs,
-        nowActiveUs,
-        observedAt: _clock.now(),
-      );
-    }
-    _lastStationaryEvidenceActiveUs = nowActiveUs;
+    _motionAccounting.observeStationaryGps(
+      position.timestamp,
+      _clock.now(),
+      elapsedActiveUs: _stopwatch.elapsedMicroseconds,
+      eligible: true,
+      maxSpanUs: 5 * Duration.microsecondsPerSecond,
+    );
     _stationaryDistanceFixAt = position.timestamp;
     _speedSamples.clear();
     return true;
@@ -1975,6 +2016,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     required double gpsGapDurationSec,
     double covarianceScale = 1.0,
   }) {
+    final wasGpsLane = _motionAccounting.lane == 'gps';
     final recoveringFromSteps =
         state.gpsFallbackActive && state.stepDistanceMeters > 0;
     if (recoveringFromSteps) {
@@ -2038,6 +2080,18 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     );
 
     final distanceDelta = shouldAddDistance ? segmentMeters : 0.0;
+    final captureReceipt = _clock.now();
+    final activeUs = _stopwatch.elapsedMicroseconds;
+    _motionAccounting.recordGpsAnchor(
+      position.timestamp,
+      captureReceipt,
+      elapsedActiveUs: activeUs,
+      distanceMeters: distanceDelta,
+      canSupportMotion:
+          !shouldBreakRouteForDisplay &&
+          gpsGapDurationSec == 0 &&
+          _isMoving(candidateSpeedKmh, state.activityType),
+    );
     final newDistanceM = state.distanceMeters + distanceDelta;
     final newCalories = _computeCalories(
       distanceMeters: newDistanceM,
@@ -2074,6 +2128,14 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       isGpsSignalWeak: false,
       lastGpsGapDurationSec: gpsGapDurationSec,
     );
+
+    if (!wasGpsLane && _motionAccounting.lane == 'gps') {
+      _motionAccounting.recordGpsAnchor(
+        position.timestamp,
+        _clock.now(),
+        elapsedActiveUs: _stopwatch.elapsedMicroseconds,
+      );
+    }
 
     // Periodic snapshot to state every 5s or on route break
     final now = _clock.now();
@@ -2243,7 +2305,6 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
 
       final elapsedSec = _stopwatch.elapsed.inSeconds;
       var liveSpeedKmh = state.speedKmh;
-      var movingTimeSec = state.movingTimeSeconds;
       var isAutoPaused = state.isAutoPaused;
 
       if (state.recordingSource == 'step_fallback' &&
@@ -2282,43 +2343,35 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       }
 
       final tickNow = _clock.now();
-      _motionAccounting.observeWallClock(tickNow);
-
+      final elapsedUs = _stopwatch.elapsedMicroseconds;
+      _motionAccounting.observeWallClock(tickNow, elapsedActiveUs: elapsedUs);
       if (_isMoving(liveSpeedKmh, state.activityType)) {
-        final oakOwned =
-            state.recordingSource == 'step_fallback' &&
-            _stepSource == StepSensorSource.forestOak;
-        if (!oakOwned) {
-          final supportSource = state.recordingSource == 'gps'
-              ? MovingSupportSource.gpsAcceptedEdgeTicks
-              : MovingSupportSource.legacyStepTickerHeuristic;
-          _motionAccounting.addMovingTick(
+        if (state.recordingSource == 'gps') {
+          _motionAccounting.addGpsMovementTick(
             tickNow,
-            source: supportSource,
-            elapsedActiveUs: _stopwatch.elapsedMicroseconds,
+            elapsedActiveUs: elapsedUs,
           );
-          movingTimeSec = math.min(elapsedSec, _motionAccounting.movingSeconds);
         }
         isAutoPaused = false;
       }
+      final movingTimeSec = math.min(
+        elapsedSec,
+        _motionAccounting.movingSeconds,
+      );
 
       final cadenceAvailable = _ref
           .read(stepTrackingServiceProvider)
           .isCadenceAvailable;
-      final distKm = state.distanceMeters / 1000.0;
-      final elapsedHours = elapsedSec / 3600.0;
-      final avg = elapsedHours > 0 && distKm > 0.001
-          ? (distKm / elapsedHours)
-          : 0.0;
+      final avg =
+          WorkoutMetricsCalculator.computeAverageSpeedKmhFromMilliseconds(
+            distanceKm: state.distanceMeters / 1000.0,
+            durationMs: elapsedUs ~/ Duration.microsecondsPerMillisecond,
+          );
 
       state = state.copyWith(
         durationSeconds: elapsedSec,
+        elapsedActiveMs: elapsedUs ~/ Duration.microsecondsPerMillisecond,
         movingTimeSeconds: movingTimeSec,
-        avgCadenceSpm: _averageCadence(
-          state.stepCount,
-          movingTimeSec,
-          state.avgCadenceSpm,
-        ),
         speedKmh: liveSpeedKmh,
         avgSpeedKmh: avg,
         currentCadenceSpm: cadenceAvailable ? state.currentCadenceSpm : 0,
@@ -2326,12 +2379,6 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       );
       _syncLiveActivityState();
     });
-  }
-
-  int _averageCadence(int steps, int movingSeconds, int whenUnavailable) {
-    if (steps <= 0) return 0;
-    if (movingSeconds == 0) return whenUnavailable;
-    return (steps * 60 / movingSeconds).round().clamp(0, 270);
   }
 
   double _computeSmoothedSpeed() {
