@@ -374,5 +374,24 @@
       0
     ],
     "versioned_schema_verified": false
+  },
+  "additional_cross_runtime_lookup": {
+    "fixture_sha256": "3dc66c5d42695512358f7990cb1af375bde234740e4c53e4495564342d49bbc3",
+    "scope": "source-derived exact code/MET lookup only, no persisted coverage or calorie-availability comparison",
+    "dart": {
+      "passed": 8,
+      "failed": 0,
+      "exit_code": 0,
+      "test_sha256": "f54cf6821f95aa50157a4a1ffcbff141dff0deae497f787aaf91593b44647c22"
+    },
+    "typescript": {
+      "passed": 8,
+      "failed": 0,
+      "exit_code": 0,
+      "test_sha256": "5fdcfb5f3436d9c79a4b96ecafaa9cbe1fd7d758fa4e621e80e504a53951e063"
+    },
+    "scoped_dart_analysis_issues": 0,
+    "combined_dart_typescript_passed": 25,
+    "combined_dart_typescript_failed": 7
   }
 }

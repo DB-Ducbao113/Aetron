@@ -66,3 +66,14 @@ docker exec -u postgres "$instance" psql -X -v ON_ERROR_STOP=1 \
   -d p6verify -f /tmp/tooling/verification/p6/raw_identity.sql
 docker stop "$instance"
 ```
+
+## Cross-runtime lookup oracle
+
+`metric_lookup_controls.json` (SHA-256 `3dc66c5d42695512358f7990cb1af375bde234740e4c53e4495564342d49bbc3`) pins eight checks for both language adapters. The expected code values are from the official 2024 Compendium tables. The exact 1.609344 multiplier derives kilometer input values. The ±0.000001 km/h controls isolate strictness of the approved Cycling 20 mph comparator. These are input probes. Both tests decode the invalid string tags explicitly. Successful lookup is separate from metric availability. The [cross-runtime review](../../../docs/research/P6_INDEPENDENT_BASELINE_VERIFICATION_20261201.md#cross-runtime-checks-and-remaining-semantic-differences) discusses the remaining source and storage differences.
+
+```sh
+flutter test --no-pub --concurrency=1 --reporter expanded tooling/verification/p6/metric_lookup_test.dart
+deno test --cached-only tooling/verification/p6/metric_lookup_test.ts
+```
+
+Verified at baseline source identity, 8/8 per language. Test SHA-256s: Dart `f54cf6821f95aa50157a4a1ffcbff141dff0deae497f787aaf91593b44647c22`, TypeScript `5fdcfb5f3436d9c79a4b96ecafaa9cbe1fd7d758fa4e621e80e504a53951e063`.
