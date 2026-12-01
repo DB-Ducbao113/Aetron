@@ -31,7 +31,7 @@
 +      elapsedActiveUs: activeUs,
 +      manualPausedUs: pauseMs * 1000,
 +    );
-+    if (!snapshot.matchesGpsDistance(c.meters)) {
++    if (!snapshot.matchesGpsDistanceKm(c.meters / 1000.0)) {
 +      throw StateError('Frozen control lacks synthetic co-owned GPS support');
 +    }
 +  }
