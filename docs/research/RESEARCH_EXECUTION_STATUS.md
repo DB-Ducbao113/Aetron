@@ -32,9 +32,9 @@
 |---|---|---|---|---|
 | P0 | Baseline, audit, registries and protocol | None | ACCEPTED | Reviewed 27eedcd; C01–C03 closed as protocol/evidence submissions, not algorithm validation. See §5.2. |
 | P1 | Sensor input contract | P0 accepted | ACCEPTED WITH RESTRICTIONS | Scoped contract and host evidence reviewed at 0157115. Global G08 FAIL and device checks remain open; see §5.3. |
-| P2 | GNSS | P1 | G04 APPROVED WITH RESTRICTIONS | WP-02–06; per-WP G04, affected input gates and citation traceability; see §5.5 |
-| P3 | Step and motion | P1 | G04 APPROVED WITH RESTRICTIONS | WP-07–12; coordinate stop/move with P2; per-WP G04 and input gates; see §5.5 |
-| P4 | iOS IOD | P1 | G04 APPROVED WITH RESTRICTIONS | WP-13; channel validity, timing, proxy restrictions and G04; see §5.5 |
+| P2 | GNSS | P1 | SCOPED RESULTS SUBMITTED | WP-02–06; restrictions in §5.5, individual submissions in §5.6 |
+| P3 | Step and motion | P1 | SCOPED RESULTS SUBMITTED | WP-07–12; cross-stream timing and ShakeUnlock addenda pending, §§5.5–5.6 |
+| P4 | iOS IOD | P1 | SCOPED RESULTS SUBMITTED | WP-13; advisory boundary, channel and timing restrictions in §§5.5–5.6 |
 | P5 | Fusion/orchestration | P2–P4 | NOT STARTED | WP-14 |
 | P6 | Metrics/persistence | P5 | NOT STARTED | WP-15–16 |
 | P7 | Final scientific regression | P6 | NOT STARTED | Freeze config; final held-out replay |
@@ -218,16 +218,16 @@ Maintain claim-level SCIENTIFIC_CITATION_APPLICATION_MATRIX entries with immutab
 
 Submit individual WP result packets with frozen run manifests, Y/Y′/Z1/Z2/Z3 dispositions, per-record outputs and exclusions, actual runtime/engineering failures, comparative/ablation results, numerical tolerances, decision recommendation and limitations. Do not wait for every stream to finish. G04 is permission to measure, not authorization to replace defaults or an acceptance of G05–G09. P5 remains gated; P8 is the existing single-iPhone outing only. No production algorithm replacement, UI change, test weakening or protected scoring without the relevant approval.
 
-### 5.6 Scoped G04 execution submissions — 2026-12-01
+## 5.6 Scoped G04 execution submissions — 2026-12-01
 
 Supervisor scope and exclusions remain recorded in §5.5. Z3 is **BLOCKED** for all listed WPs. Recommendations are submitted for review. P5 remains gated.
 
-[WP-12 targeted addendum](WP12_G04_ADDENDUM_20261201.md) awaits approval for the fixed historical causal STAGA entry point and synthetic Record replay.
+[WP-12 targeted addendum](WP12_G04_ADDENDUM_20261201.md) awaits approval for the fixed historical causal STAGA entry point and synthetic Record replay. [WP-09 targeted addendum](WP09_G04_ADDENDUM_20261201.md) awaits approval of the ShakeUnlock selector correction.
 
 | WP | Individual results | Recommendation and claim limit |
 |---|---|---|
 | WP-02 | [Scoped result packet](WP02_RESULTS_20261201.md) | KEEP scoped continuity checks; DEFER admission changes; identical P01 on/off with fixed legacy EKF on exposed Walking. |
-| WP-03 | [Scoped result packet](WP03_RESULTS_20261201.md) | KEEP scoped NIS parity; DEFER changes; original Piché and pressure-free device calibration unresolved. |
+| WP-03 | [Scoped result packet](WP03_RESULTS_20261201.md) | KEEP scoped NIS parity; DEFER changes; original Piché and physical iPhone covariance calibration unresolved. |
 | WP-04 | [Scoped result packet](WP04_RESULTS_20261201.md) | DEFER estimator selection; raw retains lower positional RMSE than live AEKF across all three exposed cohorts. |
 | WP-05 | [Scoped result packet](WP05_RESULTS_20261201.md) | KEEP shared saved-distance ownership within tested scope; DEFER candidate efficacy; two full static captures retain false distance. |
 | WP-06 | [Scoped result packet](WP06_RESULTS_20261201.md) | KEEP display-only boundary; DEFER estimator changes; three isolated Cycling tests lacked masked matches. |
