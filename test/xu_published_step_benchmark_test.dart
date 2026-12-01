@@ -6,6 +6,8 @@ import 'package:fitness_exercise_application/core/services/sensor/oxford_referen
 import 'package:fitness_exercise_application/core/services/sensor/xu_running_step_detector.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'helpers/benchmark/xu_fixed_table_stream.dart';
+
 // Table 5: labeled steps and authors' reported accuracy.
 const _constrained = [
   [(186, 100.0), (150, 100.0), (170, 98.8), (191, 99.5), (196, 99.5)],
@@ -24,6 +26,7 @@ const _unconstrained = [
 ];
 
 void main() {
+  final streaming = Platform.environment['AETRON_XU_STREAMING_G04'] == 'true';
   final fixedGrid =
       Platform.environment['AETRON_XU_FIXED_GRID_DIAGNOSTIC'] == 'true';
   if (fixedGrid) {
@@ -79,12 +82,21 @@ void main() {
             final samples = _readSamples(files[id]!);
             final oxford = OxfordReferenceStepDetector();
             final xu = XuRunningStepDetector();
+            final stream = streaming ? XuFixedTableStream() : null;
+            var streamingStock = 0, streamingFixed = 0;
             var walking = 0, running = 0;
             for (final (t, x, y, z) in samples) {
               if (mixed || g != 2) {
                 walking += oxford.addSample(t * 1000, x, y, z);
               }
-              if (mixed || g == 2) running += xu.addSample(t, x, y, z).length;
+              if (mixed || g == 2 || stream != null) {
+                final stock = xu.addSample(t, x, y, z).length;
+                if (mixed || g == 2) running += stock;
+                if (stream != null) {
+                  streamingStock += stock;
+                  streamingFixed += stream.addSample(t, x, y, z).length;
+                }
+              }
             }
             final offline = _detectPublishedSteps(samples);
             final app = g == 2 ? running : walking;
@@ -93,6 +105,10 @@ void main() {
               'reference_steps': truth,
               'table5_reference_steps': tableTruth,
               'paper_offline_steps': offline,
+              if (stream != null) ...{
+                'streaming_stock_steps': streamingStock,
+                'streaming_fixed_table_steps': streamingFixed,
+              },
               if (fixedGrid)
                 'offline_fixed_50hz_steps': _detectPublishedSteps(
                   samples,

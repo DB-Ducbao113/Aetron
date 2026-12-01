@@ -7,10 +7,13 @@ import 'package:fitness_exercise_application/core/services/sensor/xu_running_ste
 import 'package:fitness_exercise_application/features/workout/domain/services/step_motion_gate.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../test/helpers/benchmark/xu_fixed_table_stream.dart';
+
 void main() {
   final root = Platform.environment['AETRON_SHAKE_DATA'];
   final trialOutput = Platform.environment['AETRON_SHAKE_TRIAL_OUTPUT'];
   final diagnosticsOutput = Platform.environment['AETRON_SHAKE_DIAGNOSTICS'];
+  final streaming = Platform.environment['AETRON_XU_STREAMING_G04'] == 'true';
 
   test('Replay labeled hand shaking through Aetron step detectors', () {
     final metadata = File('$root/metadata.csv').readAsLinesSync().skip(1);
@@ -35,11 +38,13 @@ void main() {
       final oxford = OxfordStepDetector();
       final oxfordReference = OxfordReferenceStepDetector();
       final xu = XuRunningStepDetector();
+      final stream = streaming ? XuFixedTableStream() : null;
       final oxfordGate = StepMotionGate();
       final xuGate = StepMotionGate();
       var oxfordSteps = 0;
       var oxfordReferenceSteps = 0;
       var xuSteps = 0;
+      var streamingFixed = 0;
       var gatedWalkingSteps = 0;
       var gatedRunningSteps = 0;
       int? firstTimeMs;
@@ -68,6 +73,11 @@ void main() {
         );
         oxfordSteps += walking;
         xuSteps += running;
+        if (stream != null) {
+          streamingFixed += stream
+              .addSample(elapsed.inMicroseconds, x, y, z)
+              .length;
+        }
         gatedWalkingSteps += oxfordGate
             .evaluate(
               rawDelta: walking,
@@ -109,6 +119,7 @@ void main() {
           'oxford_gate': gatedWalkingSteps,
           'xu': xuSteps,
           'xu_gate': gatedRunningSteps,
+          if (stream != null) 'xu_streaming_fixed_table': streamingFixed,
         };
       }
     }
