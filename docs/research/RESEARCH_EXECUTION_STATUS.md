@@ -10,7 +10,7 @@
 
 **Active phase:** P8 — AUTONOMOUS READINESS ACCEPTED; PHYSICAL EXECUTION AWAITING OWNER (all14 NOT TESTED)
 
-**Overall status:** P0 ACCEPTED; P1–P7 ACCEPTED WITH RESTRICTIONS. P8 autonomous readiness accepted (§5.27); physical execution pending owner availability and preflight. Draft-only thesis preparation authorized; final P9 gated. Active EC-P6-03 and Xu FAIL, D1/prototype activation deferred, Running owner decision pending, G08 FAIL, Z3/G06 BLOCKED, release BLOCKED.
+**Overall status:** P0 ACCEPTED; P1–P7 ACCEPTED WITH RESTRICTIONS. P8 autonomous readiness accepted (§5.27), physical execution pending owner availability. Provisional thesis accepted with minor documentation correction (§5.28); final P9 gated. Active EC-P6-03 and Xu FAIL, D1/prototype activation deferred, Running owner decision pending, G08 FAIL, Z3/G06 BLOCKED, release BLOCKED.
 **P0 tested checkout:** `149dfb8c34e1a288cbb020846d408cd783fefe0b` (clean at start, runtime identical to the research baseline).
 **Review packet:** [Audit and gaps](P0_CORE_ENGINE_SCIENTIFIC_AUDIT_20261130.md) · [Registry](P0_RESEARCH_REGISTRY_20261130.md) · [Replay record](P0_BASELINE_REPLAY_20261130.md) · [Machine-readable evidence](p0_evidence_20261130.json)
 
@@ -39,7 +39,7 @@
 | P6 | Metrics/persistence | P5 | ACCEPTED WITH RESTRICTIONS | §5.23; active provenance FAIL, local prototype deferred |
 | P7 | Final scientific regression | P6 | ACCEPTED WITH RESTRICTIONS | §5.26; consolidated + independent evidence, retained negative findings |
 | P8 | iPhone functional validation | P7 | READINESS ACCEPTED — PHYSICAL PENDING | §5.27; R01–R03, all14 NOT TESTED |
-| P9 | Thesis closure | P7–P8 | NOT STARTED | Final claims/evidence mapping |
+| P9 | Thesis closure | P7–P8 | PROVISIONAL DRAFT ACCEPTED — FINAL GATED | §5.28; TH-DRAFT-01, physical P8 pending |
 
 ## 3. Work package ledger
 
@@ -714,6 +714,16 @@ Antigravity owns build/preflight and P8 execution coordination; Codex may indepe
 
 P8 authorized physical scope remains exactly §5.26; final field packet and supervisor review pending. Running capability decision pending, no Xu/CMPedometer promotion, active EC-P6-03 and Xu stationary FAIL, global G08 FAIL, Z3/G06 BLOCKED, D1 and modern envelope activation DEFERRED. P9 formal closure and release gated. No main merge, hosted migration, deployment, CI activation or UI redesign.
 
+## 5.28 Scientific supervisor verdict — provisional thesis accepted; physical P8 pending, 2026-12-01
+
+**PROVISIONAL THESIS ACCEPTED WITH MINOR DOCUMENTATION CORRECTION; no formal P9 freeze.** Reviewed isolated [ba5c516](https://github.com/DB-Ducbao113/Aetron/commit/ba5c516d6f05f3091a03ed970bc02872a16a0257) on research/thesis-draft, one commit and 14 changes from d59d835, all within docs/thesis_overleaf. Verified both branch heads; no frozen production, test, schema, dependency, CI or shared governance change. Reviewed actual main.tex, all five chapter sources at their submitted pin (sampled full content and relevant sections, equations, tables, claims and headings), references.bib, claim/source, mathematics, citation/compilation and architecture reports. Independently parsed 103 unique bibliography entries and 63 used citation keys, all resolved at source level, verified eight reported equation labels exist and all fourteen physical scenario IDs carry NOT TESTED in Ch4 in protocol order. No independent primary-source corpus review, LaTeX compile, visual PDF page inspection or device execution in this review. Codex reports two deterministic Tectonic 0.17.0 builds, 53 A4 pages, no final warnings, and visual checks; these are retained author receipts, not newly executed by supervisor. Retrieved actual committed [PDF](https://github.com/DB-Ducbao113/Aetron/blob/ba5c516d6f05f3091a03ed970bc02872a16a0257/docs/thesis_overleaf/main.pdf) bytes via GitHub connector, 380369 bytes, PDF 1.5, independently computed SHA-256 4d95ce3e0bc512aabda8be1cd35ac5adc3b8244813c673553d2fe8c80305f456 matching receipt (hash implementation checked against SHA-256 of abc). Artifact identity verified, not visual or compilation verification.
+
+Accept five-chapter provisional reconciliation, preserved title/template, actual runtime vs comparator boundaries, H1/H2 DEFER, H3 joint FAIL/original DEFER, H4 limited exposed heading result/system DEFER, WP01–16 and TH-01–10 scope, bibliography and equation trace, exact-ms coverage/energy and archive/canonical distinctions. Original Rehman Table 2 and full Piché simulation unresolved; no complete source reproduction, physiological/field accuracy, protected result or release claim. WP02 P01-on/off with P02 disabled both equal 10.181 m on 2694 shared epochs, not a demonstrated preprocessing improvement; retain explicit distinction in final text. Major Ch3 reduction (187 additions/851 deletions) removes unsupported old exposition and condenses implementation. Draft review does not certify every retained or removed detail or final university formatting. At formal P9 ensure enough reproducible implementation detail, precise parameters and actual architecture/measurement ownership; use trace reports rather than restoring unsupported legacy claims or expanding for page count.
+
+**Minor correction TH-DRAFT-01:** [claim-to-source.md](https://github.com/DB-Ducbao113/Aetron/blob/ba5c516d6f05f3091a03ed970bc02872a16a0257/docs/thesis_overleaf/review/claim-to-source.md) WP09 says "Contrast failed nuisance-motion guards." The approved G04 contrast run met every preregistered guard (including both posture pooled-rate reductions and no participant/posture increase), but 579/580 nuisance trials still emitted steps, 20 individual trials worsened, and adoption was deferred. Fixed-cap candidate failed genuine-motion guards; shipping Xu stationary failed. Correct the WP09 wording to "The noise-contrast candidate passed the preregistered G04 screening guards, but adoption was deferred because substantial residual nuisance detections remained." Preserve the correct distinctions in Chapter 4 and in any future citations. No new experiments or threshold optimization. This is a documentation-only correction, not a new research or code task; may be applied at next draft revision/final P9. Keep original draft pin immutable as reviewed and record correction rather than rewriting prior evidence. [Approved result](https://github.com/DB-Ducbao113/Aetron/blob/76c3c2ff22f06498e0ab6ab12fb94dfaad216d4e/docs/research/WP08_WP09_NOISE_CONTRAST_RESULTS_20261201.md).
+
+P8 host readiness already accepted §5.27. All14 physical cases remain NOT TESTED, no installed phone evidence. Keep draft and readiness branches separate from ekf; no merge or re-run of accepted science. Remaining required work: owner-available physical preflight/install and three-record functional execution, authorized private device evidence extraction, P8 review, then formal P9 claims and LaTeX/PDF freeze on actual field outcome (including explicit missing/failed cases) and final university review. Do not require more broad autonomous benchmarks or unnecessary draft iterations while physical device unavailable. Running owner decision remains pending; active EC-P6-03 and shipping Xu FAIL, global G08 FAIL, Z3/G06 BLOCKED, D1/custody activation DEFERRED, release BLOCKED. No changes to these dispositions; no main merge, hosted migration, deployment or CI activation.
+
 ## 6. Per-WP review packet (copy for each submission)
 
 ```text
@@ -811,5 +821,7 @@ Record model, iOS version, build SHA, record IDs, scenario timestamps and observ
 | 2026-12-01 | Final consolidated P7 review, `7cacb47` on `6579d87` | ACCEPTED WITH RESTRICTIONS | §5.26: P7 closed; P8 authorized restricted functional observation; P9 gated, release BLOCKED, G08 FAIL. No supervisor rerun. |
 
 | 2026-12-01 | P8 autonomous readiness review, `c62fc93` | ACCEPTED WITH RESTRICTIONS — PHYSICAL PENDING | §5.27: signed build/host preparation accepted as reported; physical14 NOT TESTED; draft-only LaTeX authorized, P9 gated. No supervisor rerun. |
+
+| 2026-12-01 | Provisional thesis review, `ba5c516` | ACCEPTED AS DRAFT WITH MINOR CORRECTION | §5.28; PDF digest and source citation checks matched; P8 physical pending, P9 final gated. No supervisor compile or visual inspection. |
 
 Review on demand using the current branch and the evidence ledger. No automated monitoring is activated by this document.
