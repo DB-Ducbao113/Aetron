@@ -987,6 +987,8 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
             .copyWith(
               distanceMeters: finalization.session.distanceKm * 1000,
               elapsedActiveMs: frozen.elapsedActiveMs,
+              durationSeconds: finalization.session.durationSec,
+              movingTimeSeconds: finalization.session.movingTimeSec,
               stepCount: finalization.session.steps,
               lapSplits: finalization.session.lapSplits,
               finalRouteMatchMetricsJson:
