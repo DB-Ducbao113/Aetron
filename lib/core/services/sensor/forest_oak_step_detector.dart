@@ -96,8 +96,9 @@ class ForestOakStepDetector {
       if (estimate <= 0 || observedUntilUs == null) continue;
       final startUs = _boutStartUs! + i * 1000000;
       final endUs = math.min(startUs + 1000000, observedUntilUs);
-      if (endUs > startUs)
+      if (endUs > startUs) {
         _movingIntervals.add((startUs: startUs, endUs: endUs));
+      }
     }
     cadence = estimates.last;
     _magnitude.clear();
