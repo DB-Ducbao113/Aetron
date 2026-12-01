@@ -10,7 +10,7 @@
 
 **Active phase:** P2 / P3 / P4 — source audit and per-WP G04 submissions
 
-**Overall status:** P0 ACCEPTED; P1 / WP-01 ACCEPTED WITH RESTRICTIONS for acquisition audit and host verification. G04 scoped contract protocol approved; global G08 and device restrictions persist. P2–P4 pre-evaluation research is active. Protected empirical evaluation remains BLOCKED. See §5.3 for the supervisor verdict and §5.4 for review submissions.
+**Overall status:** P0 ACCEPTED; P1 / WP-01 ACCEPTED WITH RESTRICTIONS for acquisition audit and host verification. G04 scoped contract protocol approved; global G08 and device restrictions persist. P2–P4 per-WP G04 protocols are submitted. Protected empirical evaluation remains BLOCKED. See §5.3 for the supervisor verdict and §5.4 for review submissions.
 **P0 tested checkout:** `149dfb8c34e1a288cbb020846d408cd783fefe0b` (clean at start, runtime identical to the research baseline).
 **Review packet:** [Audit and gaps](P0_CORE_ENGINE_SCIENTIFIC_AUDIT_20261130.md) · [Registry](P0_RESEARCH_REGISTRY_20261130.md) · [Replay record](P0_BASELINE_REPLAY_20261130.md) · [Machine-readable evidence](p0_evidence_20261130.json)
 
@@ -32,9 +32,9 @@
 |---|---|---|---|---|
 | P0 | Baseline, audit, registries and protocol | None | ACCEPTED | Reviewed 27eedcd; C01–C03 closed as protocol/evidence submissions, not algorithm validation. See §5.2. |
 | P1 | Sensor input contract | P0 accepted | ACCEPTED WITH RESTRICTIONS | Scoped contract and host evidence reviewed at 0157115. Global G08 FAIL and device checks remain open; see §5.3. |
-| P2 | GNSS | P1 | PRE-EVALUATION RESEARCH | WP-02–06; per-WP G04, affected input gates and citation traceability |
-| P3 | Step and motion | P1 | PRE-EVALUATION RESEARCH | WP-07–12; coordinate stop/move with P2; per-WP G04 and input gates |
-| P4 | iOS IOD | P1 | PRE-EVALUATION RESEARCH | WP-13; channel validity, timing, proxy restrictions and G04 |
+| P2 | GNSS | P1 | G04 PROTOCOLS SUBMITTED | WP-02–06; per-WP G04, affected input gates and citation traceability |
+| P3 | Step and motion | P1 | G04 PROTOCOLS SUBMITTED | WP-07–12; coordinate stop/move with P2; per-WP G04 and input gates |
+| P4 | iOS IOD | P1 | G04 PROTOCOLS SUBMITTED | WP-13; channel validity, timing, proxy restrictions and G04 |
 | P5 | Fusion/orchestration | P2–P4 | NOT STARTED | WP-14 |
 | P6 | Metrics/persistence | P5 | NOT STARTED | WP-15–16 |
 | P7 | Final scientific regression | P6 | NOT STARTED | Freeze config; final held-out replay |
@@ -57,7 +57,7 @@ P0 audited the baseline of every WP. WP execution under the new gates begins aft
 | 08 | Running steps | Xu free-hand reproduction unresolved in both the offline reference (85.13% on repository labels) and Aetron (86.24%) versus the paper (98.35%). Stationary-noise behavioral failure confirmed. Diagnose preprocessing, disputed labels and causal adaptation. | Critical | [G04 SUBMITTED](WP08_G04_20261201.md) |
 | 09 | False motion | Standing shakes cause steps in 97/290 Oak and 289/290 Xu trials. Evaluate false steps/meters with genuine slow motion and recovery. | Critical | [G04 SUBMITTED](WP09_G04_20261201.md) |
 | 10 | Cadence | ULISS reproduces the older window/spectral result. Benchmark actual Oak, Core Motion and window branches with timestamps and latency. | High | [G04 SUBMITTED](WP10_G04_20261201.md) |
-| 11 | Step length | Height fallback beats app-window adaptive length on ULISS. Evaluate current fallback total distance and person-held-out comparators. | High | SOURCE AUDIT / PROTOCOL |
+| 11 | Step length | Height fallback beats app-window adaptive length on ULISS. Evaluate current fallback total distance and person-held-out comparators. | High | [G04 SUBMITTED](WP11_G04_20261201.md) |
 | 12 | Auto-Pause | Check Oak 10 s vs fallback 3 s in causal Record replay. Acquire labels capable of testing onset, recovery and moving time (H2). | Critical | [G04 SUBMITTED](WP12_G04_20261201.md) |
 | 13 | iOS IOD | Reproduce missing-channel sensitivity. Keep current advisory scope and validate independent transition events before gating GNSS. | High | [G04 SUBMITTED](WP13_G04_20261201.md) |
 | 14 | Fusion/fallback | ULISS PDR displacement improvement accompanies worse distance. Evaluate actual source switching and no duplicate meters with synchronized input (H3/H4). | High | NOT STARTED |
@@ -164,6 +164,11 @@ Membership is anchored to the [P0 exposure index](p0_holdout_membership_20261201
 
 | WP-07 | [P3 packet](WP07_G04_20261201.md) | Approval pending. Scoped Oak port evidence reusable; complete study cohorts, PedEval mapping and actual latency unresolved. |
 | WP-10 | [P3 packet](WP10_G04_20261201.md) | Approval pending. Live scalar and window cadence versus historical proxy. Native replay and physical timing remain open. |
+| WP-11 | [P3 packet](WP11_G04_20261201.md) | Approval pending. Step-length transfer and distance accounting. Runtime comparison depends on WP-07/08/10; original NavCube and protected inputs blocked. |
+
+All 12 protocols are separately submitted. G04 approval is pending per WP. Candidate reproduction/comparison/ablation and new adoption verdicts remain unrun. P5 requires review of the P2–P4 decisions. Original and protected evidence limitations in each packet still apply.
+
+Byte-identity preflight recomputed all 12 registered local input-tree digests, matching P0 (including prepared TU Wien Walking/Cycling, PedROAM, SnapperGPS, Oxford, PedEval, both Xu conditions, ULISS input/PVT, SLEDataset2 and RBDS). SHA-256 also matched for the three selected GNSS archives: TU Wien Cycling, PedROAM and Hervanta. This checks recorded cache identity, with source-to-cache provenance and rights separately assessed in each packet. [P0 digests and digest construction](p0_evidence_20261130.json)
 
 ### Shared carry-forward checks
 
@@ -239,5 +244,6 @@ Record model, iOS version, build SHA, record IDs, scenario timestamps and observ
 | 2026-12-01 | Scientific supervisor final review, `27eedcd` | ACCEPTED (P0 only) | P1 authorized; zero protected eligible members and provisional G04 criteria remain restricted; known failures stay open. No independent rerun. |
 | 2026-12-01 | P1 / WP-01, `WP01-9e48dbe-20261201` | SUBMITTED FOR REVIEW | Scope, citation traces and desktop regression published. Timing, first/last step deliveries, strict ordering gaps and protected data remain open. No P2/P3/P4 execution. |
 | 2026-12-01 | Scientific supervisor review of WP-01, `0157115` | ACCEPTED WITH RESTRICTIONS | Scoped G04 approved; global ordering/validity FAIL and device/protected gates remain open. P2–P4 research authorized; no adoption/default change. |
+| 2026-12-01 | P2–P4 / WP-02–13 | G04 SUBMITTED INDIVIDUALLY | Runtime and paper evidence reviewed at the stated scope, per-WP protocols await scientific review. Protected evaluation remains blocked. |
 
 Review on demand using the current branch and the evidence ledger. No automated monitoring is activated by this document.
