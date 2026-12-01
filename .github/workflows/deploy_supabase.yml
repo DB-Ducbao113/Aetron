@@ -12,10 +12,11 @@ concurrency:
 
 jobs:
   quality:
-    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/ekf'
+    if: github.ref == 'refs/heads/main'
     uses: ./.github/workflows/ci.yml
 
   deploy:
+    if: github.ref == 'refs/heads/main'
     needs: quality
     runs-on: ubuntu-latest
     timeout-minutes: 20
