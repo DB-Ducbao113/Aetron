@@ -723,6 +723,8 @@ export function computeCanonicalMetrics(input: {
       median_segment_speed_kmh: processedGps.medianSegmentSpeedKmh,
       poor_accuracy_point_count: processedGps.poorAccuracyPointCount,
       recovery_break_count: processedGps.recoveryBreakCount,
+      equal_time_duplicate_count: processedGps.equalTimeDuplicateCount,
+      equal_time_conflict_count: processedGps.equalTimeConflictCount,
       raw_gps_point_count: input.rawGpsPoints.length,
       finalized_by: JOB_TYPE,
       finalized_metrics_version: METRICS_VERSION,
@@ -1250,7 +1252,6 @@ function processRawGpsPoints(rawPoints: RawGpsPoint[], activityType: string) {
       lat: Number(point.latitude),
       lng: Number(point.longitude),
       accuracy: point.accuracy == null ? null : Number(point.accuracy),
-      deviceSource: point.device_source,
     }))
     .filter((point) =>
       Number.isFinite(Date.parse(point.timestamp)) &&
@@ -1261,15 +1262,30 @@ function processRawGpsPoints(rawPoints: RawGpsPoint[], activityType: string) {
     )
     .sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp));
 
-  const unique = normalized.filter((point, index, points) => {
-    if (index === 0) return true;
-    const prev = points[index - 1];
-    return !(
-      prev.timestamp === point.timestamp &&
-      prev.lat === point.lat &&
-      prev.lng === point.lng
-    );
-  });
+  // The database offers timestamp/id order. Preserve the first valid
+  // normalized position at each instant, without claiming device arrival order.
+  // A recovery flag survives even when its position cannot supply an anchor.
+  const recoveryInstants = new Set(
+    rawPoints.filter((point) =>
+      (point.device_source ?? "").includes("recovery")
+    )
+      .map((point) => Date.parse(point.timestamp)).filter(Number.isFinite),
+  );
+  const unique: typeof normalized = [];
+  let equalTimeDuplicateCount = 0;
+  let equalTimeConflictCount = 0;
+  for (const point of normalized) {
+    const first = unique.at(-1);
+    if (!first || Date.parse(first.timestamp) !== Date.parse(point.timestamp)) {
+      unique.push(point);
+    } else if (first.lat === point.lat && first.lng === point.lng) {
+      equalTimeDuplicateCount++;
+    } else {
+      equalTimeConflictCount++;
+    }
+  }
+  const recoveryMarked = (point: typeof normalized[number]) =>
+    recoveryInstants.has(Date.parse(point.timestamp));
 
   const maxSpeedMs = maxExpectedSpeedMs(activityType);
   // Screen the two legs around a cycling fix before auditing whole segments.
@@ -1280,9 +1296,7 @@ function processRawGpsPoints(rawPoints: RawGpsPoint[], activityType: string) {
       const after = unique[index + 1];
       if (
         !before || !after ||
-        [before, point, after].some((fix) =>
-          (fix.deviceSource ?? "").includes("recovery")
-        )
+        [before, point, after].some(recoveryMarked)
       ) return true;
 
       const time = Date.parse(point.timestamp);
@@ -1346,9 +1360,7 @@ function processRawGpsPoints(rawPoints: RawGpsPoint[], activityType: string) {
     const speedMs = durationSec > 0
       ? distanceM / durationSec
       : Number.POSITIVE_INFINITY;
-    const deviceRequestedBreak =
-      (point.deviceSource ?? "").includes("recovery") ||
-      (prev.deviceSource ?? "").includes("recovery");
+    const deviceRequestedBreak = recoveryMarked(point) || recoveryMarked(prev);
 
     if (!Number.isFinite(durationSec) || durationSec <= 0) {
       droppedSegmentCount += 1;
@@ -1457,6 +1469,8 @@ function processRawGpsPoints(rawPoints: RawGpsPoint[], activityType: string) {
     restAfterFastDurationSec,
     acceptedPointCount,
     cyclingSpikePointCount: unique.length - points.length,
+    equalTimeDuplicateCount,
+    equalTimeConflictCount,
     suspiciousSegmentCount,
     invalidSegmentCount,
     droppedSegmentCount,
