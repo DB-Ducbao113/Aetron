@@ -226,6 +226,7 @@ Supervisor scope and exclusions remain recorded in §5.5. Z3 is **BLOCKED** for 
 
 | WP | Individual results | Recommendation and claim limit |
 |---|---|---|
+| WP-02 | [Scoped result packet](WP02_RESULTS_20261201.md) | KEEP scoped continuity checks; DEFER admission changes; identical P01 on/off with fixed legacy EKF on exposed Walking. |
 | WP-05 | [Scoped result packet](WP05_RESULTS_20261201.md) | KEEP shared saved-distance ownership within tested scope; DEFER candidate efficacy; two full static captures retain false distance. |
 | WP-06 | [Scoped result packet](WP06_RESULTS_20261201.md) | KEEP display-only boundary; DEFER estimator changes; three isolated Cycling tests lacked masked matches. |
 | WP-07 | [Scoped result packet](WP07_RESULTS_20261201.md) | KEEP scoped Forest Oak parity; DEFER changes; five ±1 differences and 97/290 adapter-positive nuisance bouts retained. |

@@ -336,6 +336,14 @@ Execution and tested code pin `2b75c282c246f9100769b49591f61375e2a756fc`, runtim
 | CT-WP10-005 | Renaudin et al. [DOI](https://doi.org/10.3390/s120708507), §§3.3/4.1, Eq. 11 and Figs. 4–6, step/stride spectral interpretation. Fu [ULISS](https://doi.org/10.57745/ZCBIIB), data description and separate stride times. | [Historical E1 harness 65–161](../../test/renaudin_uliss_benchmark_test.dart#L65-L161), pin 2b75c28. 512-sample adaptation, paired 1,502-stride MAEs of 19.23/7.64 spm. | Ch. 3/4 `renaudin2012step`, `fu2023uliss`. [WP-10](WP10_RESULTS_20261201.md); reference derived from stride duration and no current native comparison. |
 | CT-WP10-006 | Salvi et al. [DOI](https://doi.org/10.1109/EMBC.2018.8513319), §§III–IV for observed count design; six seconds are Aetron's engineering choice. | [Window and clock conversion 52–115](../../tooling/step_benchmark/run_oxford_author_validation.dart#L52-L115), pin 2b75c28. 12 traces, 2,347 trailing windows, 12.05 spm MAE. | Ch. 4 `salvi2018step` dataset context, separate historical 11.20 spm path. No release latency claim. |
 
+### WP-02 scoped execution traces
+
+[Result packet](WP02_RESULTS_20261201.md) · execution pin `2b75c282c246f9100769b49591f61375e2a756fc`
+
+| Trace ID | Source and exact specification | Application, parameters and implementation locator | Evidence and thesis scope |
+|---|---|---|---|
+| CT-WP02-008 | Zheng [2015 DOI](https://doi.org/10.1145/2743025) §§3.1–3.2 and Li [2025 DOI](https://doi.org/10.3390/electronics14234694) §§3.1.1/3.1.4 for taxonomy. Aetron gating is an engineering adaptation. | [Active replay 216–305](../../tooling/benchmark/gnss_p01_p02_active_replay_test.dart#L216-L305), pin 2b75c28; actual resolver + smoothing with ten paired phase routes, held-last, P01 same downstream EKF. No extra P01 rejects and 10.181 m RMSE both on/off. | [WP-02](WP02_RESULTS_20261201.md) Ch. 3/4 under existing source context. No verified thesis key for app gates. Rule-specific and raw-versus-consumer contracts unresolved. |
+
 ## 4. Detailed evidence entry template
 
 ```markdown
