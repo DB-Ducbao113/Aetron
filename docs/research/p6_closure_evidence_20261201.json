@@ -1,0 +1,207 @@
+{
+  "schema_version": "p6_closure_evidence_v1",
+  "date": "2026-12-01",
+  "repository": "DB-Ducbao113/Aetron",
+  "branch": "ekf",
+  "supervisor_authorization_commit": "7185a35b2db60b82feeb4494b21a4fd1f07218cf",
+  "consolidated_runtime_commit": "4b523f0ecfc1387ca7fe60d7d574590d32917eb3",
+  "consolidated_patch_commit": "285143701cd29782e0cbc54ab0112b00d58ec0ee",
+  "p6_commits": [
+    {
+      "workstream": "A_shared_measurement_contract",
+      "sha": "9274029e50ced60aca37d41df9c36030b86532a1",
+      "title": "feat(p6): add unified millisecond measurement coverage contract and cross-runtime tests"
+    },
+    {
+      "workstream": "E_xu_remediation_proposal",
+      "sha": "7aea793bb648d72fa30c2d817738e01d6b2e81bc",
+      "title": "docs(research): submit bounded WP-08/09 Xu remediation and restricted-path proposal"
+    },
+    {
+      "workstream": "D_bibliography_and_docs",
+      "sha": "1b593d110e201b59e4eea986170d8888ee3a4b09",
+      "title": "docs(research): fix verified bibliography DOIs/metadata, provenance statuses and Compendium model doc"
+    },
+    {
+      "workstream": "C1_wp16_s2_exact_id_ack",
+      "sha": "24f4e7b046bfd9e452d1d537f608b698080efeda",
+      "title": "fix(sync): acknowledge uploaded raw GPS rows by exact persisted ID (WP-16 S2)"
+    },
+    {
+      "workstream": "C1_wp16_d2_option_2b",
+      "sha": "a657f294a293b1ca971eb78d60f9aab508f8deda",
+      "title": "fix(worker): exclude _future_at_receipt captures from raw GPS audit legs while preserving archive (WP-16 D2 Option 2B)"
+    },
+    {
+      "workstream": "C2_d1_prototype_and_wp16_g04",
+      "sha": "72d55204b62630cd1c96fadd684c1e25a5480805",
+      "title": "test(p6): add isolated D1 Walking v2 prototype and WP-16 G04 persistence/polyline suite"
+    },
+    {
+      "workstream": "B2_wp15_m2_d3_display_units",
+      "sha": "d3418eeb7bb5cfec9d3757823a79d78255e8fe58",
+      "title": "fix(metrics): unify display speed/pace/units, remove fabricated estimates and honor coverage availability (P6-M2/D3)"
+    },
+    {
+      "workstream": "B1_wp15_m1_m3_m4_core_metrics",
+      "sha": "4b523f0ecfc1387ca7fe60d7d574590d32917eb3",
+      "title": "feat(metrics): implement P6-M1/M3/M4 kcal/weight snapshot, ms coverage wiring, lap conservation and WP-15 G04 tests"
+    },
+    {
+      "workstream": "D1_patch_refresh",
+      "sha": "285143701cd29782e0cbc54ab0112b00d58ec0ee",
+      "title": "docs(research): refresh isolated D1 Walking v2 review patch against integrated P6 worker"
+    }
+  ],
+  "pinned_artifacts_sha256": {
+    "test/helpers/benchmark/p6_measurement_coverage_fixtures.json": "5149a78af6d3e23f217a58ac8da83afdf25853a6238180164db26c9eb3a2317e",
+    "test/helpers/benchmark/wp15_g04_met_energy_fixtures.json": "07380519948cfea200a76726bb136a4f4ad64434ea663c3742f05da8001ebf8a",
+    "wp15_g04_9000_point_monotonicity_table_canonical_sha256": "ea3a5fb6d1342a1c7f2a67c7c568884d77d80013822edabf39caaf372d6ec8e0",
+    "docs/research/wp16_s2_fixture_20261201.json": "54b8dff07795d8e56e8799469bdd9c071deb5cc4b3854c89cc8a1e22c4d359c4",
+    "docs/research/wp16_d1_walking_v2_prototype_20261201.patch": "c0f056df7c713da387cb7c5f938470b0119903c7f042cf8318907fa8d8ec2f42"
+  },
+  "red_green_transitions": {
+    "shared_coverage_contract": {
+      "dart_pass": 63,
+      "dart_fail": 0,
+      "deno_pass": 60,
+      "deno_fail": 0
+    },
+    "p6_m1_m3_m4_flutter": {
+      "red_baseline_sha": "a657f294a293b1ca971eb78d60f9aab508f8deda",
+      "red_pass": 0,
+      "red_fail": 13,
+      "green_pass": 13,
+      "green_fail": 0
+    },
+    "p6_m1_m4_deno_and_t15": {
+      "red_baseline_sha": "a657f294a293b1ca971eb78d60f9aab508f8deda",
+      "red_pass": 6,
+      "red_fail": 2,
+      "green_pass": 8,
+      "green_fail": 0,
+      "dart_t15_pass": 8,
+      "dart_t15_fail": 0
+    },
+    "p6_m2_d3_display_units": {
+      "red_baseline_sha": "a657f294a293b1ca971eb78d60f9aab508f8deda",
+      "red_pass": 0,
+      "red_fail": 19,
+      "green_pass": 24,
+      "green_fail": 0,
+      "intentional_test_updates": [
+        "test/kinetic_workout_details_test.dart:323",
+        "test/kinetic_workout_details_test.dart:371"
+      ]
+    },
+    "wp16_s2_raw_ack": {
+      "red_baseline_sha": "1b593d110e201b59e4eea986170d8888ee3a4b09",
+      "red_pass": 1,
+      "red_fail": 4,
+      "green_pass": 5,
+      "green_fail": 0
+    },
+    "wp16_d2_future_at_receipt_audit": {
+      "red_baseline_sha": "1b593d110e201b59e4eea986170d8888ee3a4b09",
+      "red_pass": 0,
+      "red_fail": 14,
+      "green_pass": 14,
+      "green_fail": 0
+    }
+  },
+  "consolidated_verification_at_2851437": {
+    "flutter_analyze_issues": 0,
+    "deno_lint_issues": 0,
+    "deno_full_suite": {
+      "passed": 147,
+      "failed": 0
+    },
+    "flutter_p6_six_suite_total": {
+      "passed": 124,
+      "skipped": 0,
+      "failed": 0
+    },
+    "flutter_p6_plus_polyline_suites": {
+      "passed": 130,
+      "skipped": 1,
+      "failed": 0
+    },
+    "wp16_arm1_record_worker": {
+      "strict_23_exact_distance": 20,
+      "strict_23_total": 23,
+      "strict_23_exact_moving_time": 23,
+      "strict_23_exact_steps": 23,
+      "preserved_v1_step_rejections": [
+        "W14-counter-order-walking",
+        "W14-counter-order-running",
+        "W14-wall-reversal-walking"
+      ],
+      "future_6_exact_all": 6,
+      "future_6_total": 6,
+      "step_service_3_pass": 3,
+      "d2_worker_raw_recovery_breaks_before": 3,
+      "d2_worker_raw_recovery_breaks_after": 2,
+      "estimator_state_contract_pass": 1
+    },
+    "wp16_arm2_28_route_custody": {
+      "tu_wien_walking": { "exact": 10, "total": 10 },
+      "tu_wien_cycling_phase_code": { "exact": 10, "total": 10, "max_steps": 0 },
+      "tu_wien_cycling_phase_only": { "exact": 4, "total": 4, "max_steps": 0 },
+      "pedroam_walking": { "exact": 4, "total": 4 },
+      "total_exact": 28,
+      "total_routes": 28,
+      "falsely_verified_count": 0
+    },
+    "wp16_arm4_host_latency_macos_only_ms": {
+      "disclaimer": "Exploratory macOS host-only diagnostic; NOT an iPhone hardware budget",
+      "100_pts": { "finalize_p95": 3.063, "save_p95": 1.727, "cache_p95": 0.512 },
+      "1000_pts": { "finalize_p95": 6.333, "save_p95": 1.813, "cache_p95": 2.054 },
+      "3000_pts": { "finalize_p95": 13.334, "save_p95": 1.753, "cache_p95": 1.61 }
+    },
+    "wp16_arm5b_sql_tests": {
+      "status": "BLOCKED",
+      "reason": "Standalone public.ecr.aws/supabase/postgres:17.11.0.004 passed 202603100000_initial_schema.sql and failed on 202603110001_add_avatar_url.sql with 'ERROR: relation \"storage.buckets\" does not exist'; full local Supabase stack (storage-api + vault) unavailable.",
+      "hosted_db_touched": false
+    },
+    "flutter_full_sequential_suite": {
+      "passed": 1000,
+      "skipped": 23,
+      "failed": 12,
+      "expected_baseline_failures": [
+        "test/xu_running_step_detector_test.dart (1)",
+        "test/isar_device_verification_test.dart (1)",
+        "test/inspect_live_iphone_test.dart (1)",
+        "missing unbundled 5af6f6a historical CSVs across 5 benchmark files (9)"
+      ],
+      "new_regressions": 0
+    },
+    "d1_prototype_isolated": {
+      "active_index_ts_modified": false,
+      "patch_apply_check_exit_code": 0,
+      "prototype_deno_tests": { "passed": 12, "failed": 0 },
+      "recommended_option": "strict_aligned_only"
+    }
+  },
+  "bibliography_remediation": {
+    "bib_entries": 101,
+    "unique_keys": 101,
+    "newly_staged_keys": 24,
+    "broken_cite_keys": 0,
+    "duplicate_keys": 0,
+    "fixed_404_dois": [
+      "bakirtzis2022ciod:10.1109/JIOT.2022.3190555",
+      "mattfeld2021pedeval:10.3390/s21134260"
+    ],
+    "rehman_067_vs_068_status": "UNRESOLVED — FULL ENGLISH/RUSSIAN TABLE 2 INACCESSIBLE",
+    "chapters_tex_modified": false
+  },
+  "gate_dispositions": {
+    "P6": "CLOSURE SUBMITTED — REVIEW PENDING",
+    "Global_G08": "FAIL",
+    "Z3": "BLOCKED",
+    "G06_verified_calibration": "BLOCKED",
+    "P7": "GATED",
+    "P8": "NOT STARTED",
+    "P9": "NOT STARTED"
+  }
+}
