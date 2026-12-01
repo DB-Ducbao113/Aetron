@@ -199,6 +199,7 @@
 % Approval Page (Matching Old Pre-Thesis Structure)
 % ---------------------------------------------------------
 \thispagestyle{plain}
+\phantomsection
 \addcontentsline{toc}{chapter}{Approval}
 {\raggedright
 \vspace*{1.0cm}
@@ -248,10 +249,12 @@ I am grateful to my family for their encouragement and patience, and to my frien
 \tableofcontents
 \clearpage
 
+\phantomsection
 \addcontentsline{toc}{chapter}{List of Figures}
 \listoffigures
 \clearpage
 
+\phantomsection
 \addcontentsline{toc}{chapter}{List of Tables}
 \listoftables
 \clearpage
@@ -263,13 +266,15 @@ I am grateful to my family for their encouragement and patience, and to my frien
 \addcontentsline{toc}{chapter}{Abstract}
 \thispagestyle{plain}
 
-Smartphone workout recording depends on sensor signals that vary with the environment and platform. Satellite positioning degrades indoors, while movement unrelated to walking or running can produce false step counts. This thesis presents \textbf{Aetron}, a Flutter application for Android and iOS that records indoor and outdoor workouts using smartphone sensors. The evaluation examines outdoor distance estimation, step counting, and indoor/outdoor classification on public recordings with reference labels or measurements.
+\noindent\textit{Provisional review draft. Physical iPhone validation and final thesis review are pending.}\par\medskip
 
-Aetron preprocesses location observations and applies a four-state adaptive extended Kalman filter to outdoor trajectories. The app uses motion-gated step counting and cadence-based step-length estimation for step-derived distance. The light-equipped Android path uses the four-channel C-Mobile classifier. The light-free iOS path combines magnetic and motion features with available location and barometric pressure, then smooths predictions with a causal hidden Markov model. The recording interface displays the accepted environment hint. The app saves workouts locally and queues cloud synchronization.
+Smartphone workout recording combines observations whose quality, timing and availability vary across environments. This thesis presents \textbf{Aetron}, a Flutter application for Android and iOS, and evaluates the frozen research configuration for walking, running and cycling. The evaluation separates published evidence, reference and component runs, and Record integration. The evaluated public recordings were previously exposed. Protected independent evaluation remains blocked.
 
-In a TU~Wien walking replay with 2,694 reference-matched epochs, the configuration using coordinate-derived heading reduced mean adjacent-segment distance error from $4.15\%$ to $1.34\%$ relative to raw location fixes. Position root-mean-square error rose from $2.11$\,m to $3.43$\,m. With the motion gate enabled, mean per-recording step-count accuracy was $93.16\%$ on Oxford walking recordings and $98.46\%$ on Xu Group~3 running recordings.
+The application uses a four-state heading extended Kalman filter for eligible location observations, Forest Oak for walking steps, and a causal Xu adaptation for running steps. Pedestrian fallback contributes scalar distance subject to the Record source contract. Indoor/outdoor detection provides an advisory hint. Aetron saves sessions locally before synchronization. Its metric envelope records moving-time support, unavailable values and the provenance of gross energy estimates.
 
-On 201,731 held-out Cambridge CIOD epochs, environment-classification accuracy was $73.59\%$ for Android and $78.14\%$ for iOS. In a separate replay of eight ADVIO routes recorded on an iPhone~6s, the iOS classifier reached $88.63\%$ accuracy with recorded location and pressure under the daytime assumption, and $20.75\%$ with both signals withheld. The experimental CAP-ALSTM models scored lower class-averaged F1 than the app classifiers on both external HAR-PMD profiles under the daytime assumption. The results support retaining the app classifiers for environment hints. The accuracy and timing of automatic handovers during mixed workouts remain open to field validation.
+Across three exposed cohorts, raw location fixes had lower position root-mean-square error on common epochs than the heading filter. The live pipeline reduced mean absolute route-total error on those cohorts. The two outcomes use different estimands. The walking component matched 504 of 509 bout counts in its reference harness. The shipping running detector produced 107 false steps in a stationary synthetic control. The stop comparator improved STOP F1 on exposed diary labels while adding false STOP epochs and delaying matched resumes. In the fusion comparison, gyro propagation improved position RMSE but worsened gap-distance MAE and reduced support. A same-support heading ablation retained a directional improvement with two worsening sessions.
+
+Deterministic tests support scoped time, metric and persistence contracts. Active transport still loses contradictory provenance under exact-key conflict. The physical field protocol retains all fourteen scenarios as \textbf{NOT TESTED}. The evidence supports bounded engineering and exposed benchmark conclusions. It leaves population accuracy, physiological validity and release readiness unresolved.
 
 \vspace{0.6cm}
 \noindent\textbf{Keywords}\quad Mobile fitness tracking, satellite positioning, adaptive Kalman filtering, indoor/outdoor detection, step counting, offline-first storage.
@@ -289,6 +294,7 @@ On 201,731 held-out Cambridge CIOD epochs, environment-classification accuracy w
 % Bibliography
 % ---------------------------------------------------------
 \clearpage
+\phantomsection
 \addcontentsline{toc}{chapter}{Bibliography}
 \bibliographystyle{IEEEtran}
 \bibliography{references}
