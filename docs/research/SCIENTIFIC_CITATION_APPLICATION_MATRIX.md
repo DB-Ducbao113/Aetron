@@ -282,6 +282,15 @@ Execution and tested code pin `2b75c282c246f9100769b49591f61375e2a756fc`, runtim
 | CT-WP13-016 | Aetron locked contextual sensitivity, no benchmark protocol claim from the original method papers. | [Named profile selection, 91–109](../../test/helpers/iod/public_iod_replay.dart#L91-L109) and [mask and loop, 245–331](../../test/helpers/iod/public_iod_replay.dart#L245-L331). ADVIO full vs jointly hidden GPS/pressure, and fixed day vs night bit on otherwise byte-equivalent row values. Same two immutable models; shape and window unchanged. | Ch. 4 exposed context dependence and Ch. 5 limitations. Joint inference-input ablation cannot identify separate pressure or GPS contribution, daytime flag is synthetic, route context lacks doorway timing. |
 | CT-WP13-017 | [WP-01 acceptance](WP01_SENSOR_INPUT_CONTRACT_20261201.md) and existing-app transport guards. Aetron engineering, no paper DOI. | [Existing integration tests](../../test/iod_workout_integration_test.dart) verify scoped advice lifecycle, no handover, and stale/future rejection. [`resolveIodAdvice`, 28–133](../../lib/features/workout/presentation/screens/record/workout_environment_controller.dart#L28-L133). Missing altitude/pressure clocks and GPS admission ordering still open. | Chs. 3 and 5 advisory/authority split, no paper key for app policy. G07 KEEP advisory boundary, DEFER default changes. Any routing claim awaits WP-14; physical verification restricted to P8. |
 
+### WP-09 scoped execution traces
+
+[Result packet](WP09_RESULTS_20261201.md) · execution pin `2b75c282c246f9100769b49591f61375e2a756fc`
+
+| Trace ID | Source and exact specification | Application, parameters and implementation locator | Evidence and thesis scope |
+|---|---|---|---|
+| CT-WP09-006 | Reyes-Ortiz et al., [UCI HAPT DOI 10.24432/C54G7M](https://doi.org/10.24432/C54G7M), release README/author test subject list and RawData labels. | [Stock HAPT harness](../../test/oxford_hapt_held_out_benchmark_test.dart#L14-L112), pin `2b75c28`. Nine subjects/19 waist-phone captures. Stock 50 Hz projection, evaluative activity intervals and matched current/Salvi counts. | [WP-09](WP09_RESULTS_20261201.md), Ch. 4 with HAPT DOI; no Ch. 4 bibliography key verified; static emissions possible and no true-step sensitivity available. |
+| CT-WP09-007 | Findling et al. [ShakeUnlock](https://doi.org/10.1145/2684103.2684122) §4/Table 1 and source metadata; device pairing and standing/seated task constraints. | [Phone selector and parser](../../tooling/benchmark/shake_step_detectors_test.dart), pin `2b75c28`. 580 frozen archive recordings; registry discrepancy withheld rather than newly scored. | Ch. 4 nuisance proxy, `findling2014shakeunlock` planned tracker key. [Exact selector correction](WP09_G04_ADDENDUM_20261201.md). |
+
 ## 4. Detailed evidence entry template
 
 ```markdown
