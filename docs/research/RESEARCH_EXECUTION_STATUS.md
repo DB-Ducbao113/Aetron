@@ -231,6 +231,7 @@ Supervisor scope and exclusions remain recorded in §5.5. Z3 is **BLOCKED** for 
 | WP-07 | [Scoped result packet](WP07_RESULTS_20261201.md) | KEEP scoped Forest Oak parity; DEFER changes; five ±1 differences and 97/290 adapter-positive nuisance bouts retained. |
 | WP-08 | [Scoped result packet](WP08_RESULTS_20261201.md) | DEFER; free-hand reproduction screen failed under both label versions; Xu stationary failure retained. |
 | WP-09 | [Scoped result packet](WP09_RESULTS_20261201.md) | DEFER; HAPT static emissions and Xu stationary failure persist; fresh ShakeUnlock waits on corrected selector. |
+| WP-10 | [Scoped result packet](WP10_RESULTS_20261201.md) | DEFER cadence changes; historical 19.23 vs 7.64 spm on ULISS and 12.05 spm Oxford window; current device timing open. |
 | WP-11 | [Scoped result packet](WP11_RESULTS_20261201.md) | KEEP tested accounting; DEFER step-length changes; worse MAE in key pace strata and no integrated scoring. |
 | WP-12 | [Scoped result packet](WP12_RESULTS_20261201.md) | DEFER; partial offline Spang reproduction; exact causal Record and fixed-config STAGA renewals pending addendum. |
 | WP-13 | [Scoped result packet](WP13_RESULTS_20261201.md) | KEEP advisory-only; DEFER defaults and routing; exact reproduction and physical doorway latency blocked. |

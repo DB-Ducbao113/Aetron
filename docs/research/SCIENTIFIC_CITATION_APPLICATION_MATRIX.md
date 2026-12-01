@@ -327,6 +327,15 @@ Execution and tested code pin `2b75c282c246f9100769b49591f61375e2a756fc`, runtim
 | CT-WP07-007 | Straczkiewicz et al. [DOI](https://doi.org/10.2196/47646), Methods/Fig. 1 and Table 3, visual bias/LoA, scoped author walking definition; Python author revision 45fb410. | [Pinned stock Dart replay 16–101](../../tooling/benchmark/forest_oak_runtime_replay_test.dart#L16-L101), pin 2b75c28. 509 digest-pinned bouts, continuous adapter and partial flush in an independent lane. | Ch. 3/4 `straczkiewicz2023step` planned key if absent. [WP-07](WP07_RESULTS_20261201.md): 504 exact, all five deviations and 97 standing adapter positives retained. |
 | CT-WP07-008 | Salvi et al. [DOI](https://doi.org/10.1109/EMBC.2018.8513319) §III–IV and Table III, benchmark historical comparator, combined with [Cambridge archive](https://doi.org/10.17863/CAM.12982) and [PedEval](https://doi.org/10.3390/s21134260), §4 and Tables 4–5. | [Replay comparison 27–74](../../tooling/benchmark/forest_oak_runtime_replay_test.dart#L27-L74), pin 2b75c28. Same per-record inputs and app count outputs; scoped denominator and error below/above truth. | Ch. 4 `salvi2018step`, `brajdic2013performance`, `mattfeld2021pedeval`; original citation/manifest reconciliation remains as in CT-WP07-006. |
 
+### WP-10 scoped execution traces
+
+[Result packet](WP10_RESULTS_20261201.md) · execution pin `2b75c282c246f9100769b49591f61375e2a756fc`
+
+| Trace ID | Source and exact specification | Application, parameters and implementation locator | Evidence and thesis scope |
+|---|---|---|---|
+| CT-WP10-005 | Renaudin et al. [DOI](https://doi.org/10.3390/s120708507), §§3.3/4.1, Eq. 11 and Figs. 4–6, step/stride spectral interpretation. Fu [ULISS](https://doi.org/10.57745/ZCBIIB), data description and separate stride times. | [Historical E1 harness 65–161](../../test/renaudin_uliss_benchmark_test.dart#L65-L161), pin 2b75c28. 512-sample adaptation, paired 1,502-stride MAEs of 19.23/7.64 spm. | Ch. 3/4 `renaudin2012step`, `fu2023uliss`. [WP-10](WP10_RESULTS_20261201.md); reference derived from stride duration and no current native comparison. |
+| CT-WP10-006 | Salvi et al. [DOI](https://doi.org/10.1109/EMBC.2018.8513319), §§III–IV for observed count design; six seconds are Aetron's engineering choice. | [Window and clock conversion 52–115](../../tooling/step_benchmark/run_oxford_author_validation.dart#L52-L115), pin 2b75c28. 12 traces, 2,347 trailing windows, 12.05 spm MAE. | Ch. 4 `salvi2018step` dataset context, separate historical 11.20 spm path. No release latency claim. |
+
 ## 4. Detailed evidence entry template
 
 ```markdown
