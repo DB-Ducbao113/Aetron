@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:crypto/crypto.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/estimation/state_estimator.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/estimation/unified_bayesian_estimator.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/research_walking_step_length.dart';
@@ -11,6 +12,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 
 import 'helpers/benchmark/uliss_replay.dart';
+
+part 'helpers/benchmark/uliss_fixed_fusion_replay.dart';
 
 const _second = 1000000;
 const _gapSeconds = 10;
@@ -22,6 +25,10 @@ typedef _Fix = ({int time, LatLng point, double accuracy});
 void main() {
   final dataset = Platform.environment['AETRON_ULISS_DATA'];
   final pvt = Platform.environment['AETRON_ULISS_PVT'];
+  if (Platform.environment['AETRON_WP14_FIXED_ULISS'] == 'true') {
+    _registerFixedFusionReplay(dataset!, pvt!);
+    return;
+  }
   test(
     'ULISS masked GNSS gaps use handheld acceleration and independent foot trajectory',
     () {
