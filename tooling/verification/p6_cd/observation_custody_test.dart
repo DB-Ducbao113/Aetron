@@ -57,19 +57,21 @@ Future<Isar> open(String directory) => Isar.open(
   relaxedDurability: false,
 );
 
+Future<void> initializeHostIsar() async {
+  if (Platform.isMacOS) {
+    final cache =
+        Platform.environment['PUB_CACHE'] ??
+        '${Platform.environment['HOME']}/.pub-cache';
+    final lib =
+        '$cache/hosted/pub.dev/isar_flutter_libs-3.1.0+1/macos/libisar.dylib';
+    await Isar.initializeIsarCore(
+      libraries: {Abi.macosArm64: lib, Abi.macosX64: lib},
+    );
+  }
+}
+
 void main() {
-  setUpAll(() async {
-    if (Platform.isMacOS) {
-      final cache =
-          Platform.environment['PUB_CACHE'] ??
-          '${Platform.environment['HOME']}/.pub-cache';
-      final lib =
-          '$cache/hosted/pub.dev/isar_flutter_libs-3.1.0+1/macos/libisar.dylib';
-      await Isar.initializeIsarCore(
-        libraries: {Abi.macosArm64: lib, Abi.macosX64: lib},
-      );
-    }
-  });
+  setUpAll(initializeHostIsar);
 
   test(
     'exact receipt acknowledges only submitted durable event across restart',

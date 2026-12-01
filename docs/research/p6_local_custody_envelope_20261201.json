@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "review_pin": "0d21a17afb9a676e57f9c972168de302ac2a4396",
+  "immutable_independent_fixture_release": "71f553a4eb4e3e3fadfa9ce0068b12dfe7cd101e",
+  "fixture_hashes": {
+    "frozen_pb_wire_sha256": "414b4446a1408664e393ccc7edf4fb840547375dcd8c275e115f7f4d3c0f490a",
+    "frozen_dart_serializer_sha256": "622aa295ca1a80c846499455cc813a2df5a9912d3e4abcab035a8a1dd8e5aedd",
+    "derived_private_sql_snapshot_sha256": "4666616e4ac9b7177c9a1adb1dbad3761f15ac181ad78679cab29b1d72a2e403"
+  },
+  "artifact_sha256": {
+    "README.md": "687d3810f1ef888cbfb60f11030bb068a29b0b2abc6e7ef6bb816a095c4ac1da",
+    "local_http_smoke.py": "1621b98d74ffedc087dcc2aa824a536e69d5c69e812e9944a539beed98810dab",
+    "local_postgrest_prerequisites.sql": "97881e2774eb1714cd9f3b67411cfb8591761c37166784f0b5334328cd53c5ec",
+    "local_prerequisites.sql": "a9887a2f237ba5b883ac7e32707bd51a4c23e922e751f9aeca067c7cd915f54c",
+    "modern_envelope.dart": "48dcd3a0203c4f58a252b0fc5f8958b0dd4b7841ee295b8b12b10138c77ec166",
+    "modern_envelope.ts": "8a357f0bda9c1e356de65f748a54c480769fb0d383ef085bc36e03f6c7e41b57",
+    "modern_envelope_dart_test.dart": "93522486a9aee27b9c65741182bf5ce8f6562914be213e273e760c0a87fd92c8",
+    "modern_envelope_test.ts": "65c263920503bb544201c0fde1dd28c8e6e773e771cf5ceb7477ae38f6077b5d",
+    "observation_custody.dart": "45fb472585eaee7ceeabaa9421a6cc1653003f62a4f55eed7eaabb666feaae40",
+    "observation_custody.g.dart": "35d03f55e00d456115418f06b49f576bd1a9f92abbe2c7ad267a410cc824cc06",
+    "observation_custody_down.sql": "046e0e0ee5f436bf7fd59727497679bf9329268cd2b0de773a7be3fa76d3e953",
+    "observation_custody_test.dart": "ef60bb012c8f6a27866b5e97a4068d08609dd87353c51a165dfe5be3bb648b95",
+    "observation_custody_up.sql": "6d2fcae575e3bdbdb5125cf24cb605127aa25962ead45e83b3fd9c216c541390",
+    "provenance_projection.ts": "d3e6f11e5778a24b73886fe0a378ff323c3dc2cad02ef8c2921e8775464dd403",
+    "sql_replay.py": "5bce98dd5514ccf730ad2c877307b4f90cc133b0617ef46d79725392ea244b01",
+    "worker_custody_test.ts": "73cf4105353cb29a40f3e0d4ed4c43bca5184fa94ca1e8a2b560de405065b12a"
+  },
+  "log_sha256": {
+    "sql": "1d5b92c1d7614d65c2f834df21c54991a61981e6dbc0e9df571c73c12a489eba",
+    "http": "2aacb6e18a8acda26d91c4c28d6c8ee28999c9b6346d3af0715f302942974070",
+    "worker": "c18e54b8cacad8ef06f4e7bb69a1796b1fcfdca313182a698dd7afc6460c2a87",
+    "dart": "eaf2f071ed329907ae24ac0230573ba49e1f5d5f431bf52f1a2a453bc6da5074",
+    "rollback": "1157abe8615865ca4ac0ae07a03392d24816d3a36c6db37b59bf5b60647f85a8",
+    "full-stack": "a2a66b089bd648a4cab8c547ceb9580a53232166c25bf0ad979e58566f7997cd"
+  },
+  "local_postgresql": {
+    "version": "17.11",
+    "permissions": "actual roles with minimal workout/auth prerequisites",
+    "isolated_network": true,
+    "rollback": "PASS",
+    "transaction_injection": [
+      "after raw row write",
+      "deferred commit after both writes"
+    ],
+    "auth_and_identity": "PASS",
+    "complete_same_size_replacement": "REJECTED",
+    "missing_distinct_and_missing_event_only": "DEFERRED"
+  },
+  "minimal_postgrest": {
+    "version": "16.4",
+    "result": "PASS",
+    "scope": "synthetic JWT and test-only auth.uid JSON/singular seam, owner/auth/role/upload/retry/seal/service read"
+  },
+  "flutter": {
+    "pass": 4,
+    "fail": 0,
+    "scope": "real Isar and scoped mocked transport"
+  },
+  "deno": {
+    "pass": 10,
+    "fail": 0,
+    "scope": "actual legacy worker and inactive prototype boundary"
+  },
+  "pb_worker_outcomes": [
+    {
+      "case": "PB-01-ordinary-first-exact",
+      "observations": 6,
+      "raw": 5,
+      "conflict": 1,
+      "legs": [
+        [
+          0,
+          2000,
+          2.22
+        ],
+        [
+          4000,
+          6000,
+          2.22
+        ]
+      ],
+      "savedKm": 0.007
+    },
+    {
+      "case": "PB-02-flag-first-exact",
+      "observations": 6,
+      "raw": 5,
+      "conflict": 1,
+      "legs": [
+        [
+          0,
+          2000,
+          2.22
+        ],
+        [
+          4000,
+          6000,
+          2.22
+        ]
+      ],
+      "savedKm": 0.007
+    },
+    {
+      "case": "PB-03-flagged-distinct-position",
+      "observations": 6,
+      "raw": 6,
+      "conflict": 0,
+      "legs": [
+        [
+          0,
+          2000,
+          2.22
+        ],
+        [
+          4000,
+          6000,
+          2.22
+        ]
+      ],
+      "savedKm": 0.007
+    },
+    {
+      "case": "PB-04-missing-distinct-upload",
+      "observations": 5,
+      "raw": 4,
+      "deferred": "awaiting_exact_observation_membership"
+    }
+  ],
+  "full_stack": {
+    "status": "BLOCKED",
+    "first_probe_failure": "202603110001_add_avatar_url.sql: relation storage.buckets does not exist"
+  },
+  "remaining_scope": {
+    "activation": "PENDING REVIEW",
+    "d1": "DEFER",
+    "p6": "OPEN",
+    "p7": "GATED",
+    "g08": "FAIL",
+    "z3": "BLOCKED"
+  }
+}
