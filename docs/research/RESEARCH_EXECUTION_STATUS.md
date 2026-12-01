@@ -8,9 +8,9 @@
 
 **Last updated:** 2026-12-01
 
-**Active phase:** P2 / P3 / P4 — research authorized, not started
+**Active phase:** P2 / P3 / P4 — source audit and per-WP G04 submissions
 
-**Overall status:** P0 ACCEPTED; P1 / WP-01 ACCEPTED WITH RESTRICTIONS for acquisition audit and host verification. G04 scoped contract protocol approved; global G08 and device restrictions persist. P2–P4 research authorized. Protected empirical evaluation remains BLOCKED. See §5.3.
+**Overall status:** P0 ACCEPTED; P1 / WP-01 ACCEPTED WITH RESTRICTIONS for acquisition audit and host verification. G04 scoped contract protocol approved; global G08 and device restrictions persist. P2–P4 pre-evaluation research is active. Protected empirical evaluation remains BLOCKED. See §5.3 for the supervisor verdict and §5.4 for review submissions.
 **P0 tested checkout:** `149dfb8c34e1a288cbb020846d408cd783fefe0b` (clean at start, runtime identical to the research baseline).
 **Review packet:** [Audit and gaps](P0_CORE_ENGINE_SCIENTIFIC_AUDIT_20261130.md) · [Registry](P0_RESEARCH_REGISTRY_20261130.md) · [Replay record](P0_BASELINE_REPLAY_20261130.md) · [Machine-readable evidence](p0_evidence_20261130.json)
 
@@ -32,9 +32,9 @@
 |---|---|---|---|---|
 | P0 | Baseline, audit, registries and protocol | None | ACCEPTED | Reviewed 27eedcd; C01–C03 closed as protocol/evidence submissions, not algorithm validation. See §5.2. |
 | P1 | Sensor input contract | P0 accepted | ACCEPTED WITH RESTRICTIONS | Scoped contract and host evidence reviewed at 0157115. Global G08 FAIL and device checks remain open; see §5.3. |
-| P2 | GNSS | P1 | NOT STARTED — RESEARCH AUTHORIZED | WP-02–06; per-WP G04, affected input gates and citation traceability |
-| P3 | Step and motion | P1 | NOT STARTED — RESEARCH AUTHORIZED | WP-07–12; coordinate stop/move with P2; per-WP G04 and input gates |
-| P4 | iOS IOD | P1 | NOT STARTED — RESEARCH AUTHORIZED | WP-13; channel validity, timing, proxy restrictions and G04 |
+| P2 | GNSS | P1 | PRE-EVALUATION RESEARCH | WP-02–06; per-WP G04, affected input gates and citation traceability |
+| P3 | Step and motion | P1 | PRE-EVALUATION RESEARCH | WP-07–12; coordinate stop/move with P2; per-WP G04 and input gates |
+| P4 | iOS IOD | P1 | PRE-EVALUATION RESEARCH | WP-13; channel validity, timing, proxy restrictions and G04 |
 | P5 | Fusion/orchestration | P2–P4 | NOT STARTED | WP-14 |
 | P6 | Metrics/persistence | P5 | NOT STARTED | WP-15–16 |
 | P7 | Final scientific regression | P6 | NOT STARTED | Freeze config; final held-out replay |
@@ -48,18 +48,18 @@ P0 audited the baseline of every WP. WP execution under the new gates begins aft
 | WP | Topic | P0 evidence and first action | Priority | New status |
 |---|---|---|---|---|
 | 01 | Sensor contract | Actual iOS acquisition/data-flow trace, three-mode matrix, seven new Dart and two Python contracts. Full Flutter 858 pass / 21 skip / 3 known failures. G04 approved for contract fixtures; G08 global FAIL and device checks pending. | High and prerequisite | ACCEPTED WITH RESTRICTIONS |
-| 02 | GPS preprocessing | P01 changes zero accepted fixes in the matched TU Wien ablation. Justify thresholds and replay streaming/batch separately. | High | NOT STARTED |
-| 03 | GNSS correction | Reuse NIS numerical parity on 20k vectors. Full Piché reproduction remains unresolved. Resolve simulation discrepancies and ablate Q/R, course, gating and re-anchor. | High | NOT STARTED |
-| 04 | State estimation | Raw gives lower position RMSE on all three current cohorts. Compare matched complete-input estimators for H1 and report coverage. | High | NOT STARTED |
-| 05 | GPS distance | Pinned 1.14/7.63/14.43% MAPE and residual stationary distances. Establish running ground truth and paired route-level comparison. | Critical | NOT STARTED |
-| 06 | Reconstruction | Reuse scoped S2 parity. Compare linear/S2/Hermite by gap lengths/turns and verify exact metric isolation. | Medium | NOT STARTED |
-| 07 | Walking steps | Oak 504/509 exact author parity. Resolve PedEval preparation and compare adapter latency and carry-mode errors. | High | NOT STARTED |
-| 08 | Running steps | Xu free-hand reproduction unresolved in both the offline reference (85.13% on repository labels) and Aetron (86.24%) versus the paper (98.35%). Stationary-noise behavioral failure confirmed. Diagnose preprocessing, disputed labels and causal adaptation. | Critical | NOT STARTED |
-| 09 | False motion | Standing shakes cause steps in 97/290 Oak and 289/290 Xu trials. Evaluate false steps/meters with genuine slow motion and recovery. | Critical | NOT STARTED |
-| 10 | Cadence | ULISS reproduces the older window/spectral result. Benchmark actual Oak, Core Motion and window branches with timestamps and latency. | High | NOT STARTED |
-| 11 | Step length | Height fallback beats app-window adaptive length on ULISS. Evaluate current fallback total distance and person-held-out comparators. | High | NOT STARTED |
-| 12 | Auto-Pause | Check Oak 10 s vs fallback 3 s in causal Record replay. Acquire labels capable of testing onset, recovery and moving time (H2). | Critical | NOT STARTED |
-| 13 | iOS IOD | Reproduce missing-channel sensitivity. Keep current advisory scope and validate independent transition events before gating GNSS. | High | NOT STARTED |
+| 02 | GPS preprocessing | P01 changes zero accepted fixes in the matched TU Wien ablation. Justify thresholds and replay streaming/batch separately. | High | SOURCE AUDIT / PROTOCOL |
+| 03 | GNSS correction | Reuse NIS numerical parity on 20k vectors. Full Piché reproduction remains unresolved. Resolve simulation discrepancies and ablate Q/R, course, gating and re-anchor. | High | SOURCE AUDIT / PROTOCOL |
+| 04 | State estimation | Raw gives lower position RMSE on all three current cohorts. Compare matched complete-input estimators for H1 and report coverage. | High | SOURCE AUDIT / PROTOCOL |
+| 05 | GPS distance | Pinned 1.14/7.63/14.43% MAPE and residual stationary distances. Establish running ground truth and paired route-level comparison. | Critical | SOURCE AUDIT / PROTOCOL |
+| 06 | Reconstruction | Reuse scoped S2 parity. Compare linear/S2/Hermite by gap lengths/turns and verify exact metric isolation. | Medium | SOURCE AUDIT / PROTOCOL |
+| 07 | Walking steps | Oak 504/509 exact author parity. Resolve PedEval preparation and compare adapter latency and carry-mode errors. | High | SOURCE AUDIT / PROTOCOL |
+| 08 | Running steps | Xu free-hand reproduction unresolved in both the offline reference (85.13% on repository labels) and Aetron (86.24%) versus the paper (98.35%). Stationary-noise behavioral failure confirmed. Diagnose preprocessing, disputed labels and causal adaptation. | Critical | [G04 SUBMITTED](WP08_G04_20261201.md) |
+| 09 | False motion | Standing shakes cause steps in 97/290 Oak and 289/290 Xu trials. Evaluate false steps/meters with genuine slow motion and recovery. | Critical | SOURCE AUDIT / PROTOCOL |
+| 10 | Cadence | ULISS reproduces the older window/spectral result. Benchmark actual Oak, Core Motion and window branches with timestamps and latency. | High | SOURCE AUDIT / PROTOCOL |
+| 11 | Step length | Height fallback beats app-window adaptive length on ULISS. Evaluate current fallback total distance and person-held-out comparators. | High | SOURCE AUDIT / PROTOCOL |
+| 12 | Auto-Pause | Check Oak 10 s vs fallback 3 s in causal Record replay. Acquire labels capable of testing onset, recovery and moving time (H2). | Critical | SOURCE AUDIT / PROTOCOL |
+| 13 | iOS IOD | Reproduce missing-channel sensitivity. Keep current advisory scope and validate independent transition events before gating GNSS. | High | SOURCE AUDIT / PROTOCOL |
 | 14 | Fusion/fallback | ULISS PDR displacement improvement accompanies worse distance. Evaluate actual source switching and no duplicate meters with synchronized input (H3/H4). | High | NOT STARTED |
 | 15 | Metrics/MET | Reuse Compendium/specification and unit parity. Verify end-to-end active/time/energy semantics, laps and all modes. | Medium | NOT STARTED |
 | 16 | Finalization | Reuse 24/24 distance preservation and codec parity. Verify transport, queue retries, Verified calibration and production scope. Two unavailable iPhone database fixture checks remain BLOCKED. | Medium | NOT STARTED |
@@ -142,6 +142,28 @@ Reviewed [0157115](https://github.com/DB-Ducbao113/Aetron/commit/01571156f5f887c
 | Device clocks, requested vs delivered rates, permissions, background and late final events | P8: use existing one-iPhone/three-Record/14-scenario outing and existing logs where feasible, not another campaign; report only measured timing where comparable clocks exist. |
 
 P2 WP-02–06, P3 WP-07–12 and P4 WP-13 may begin research, paper/source verification, dataset feasibility and G04 proposals in parallel with separate file ownership. WP-12 coordinates with GNSS results; WP-11 depends on step/cadence decisions. Prioritize WP-05/08/09/12 risks without bypassing dependencies. Do not tune protected data, weaken tests, change UI/production defaults or start P5 before reviewed P2–P4 decisions. An affected unresolved input contract gates that particular candidate/claim, not unrelated literature or development work. Preserve all P0 blockers and negative results. Submit each WP's review packet, citation entries and pinned evidence before adoption.
+
+## 5.4 P2–P4 protocol review submissions
+
+**Audit pin:** `5982ddfdd3d9a10970c7301502139972ea9628a8`. §5.3 was read before starting. App and benchmark code match reviewed WP-01 commit `01571156f5f887cfe0e9016d8679e1180418166a`. Refer each submitted protocol to the scientific supervisor individually. Approval may cover a bounded deterministic, reproduction or exposed comparison row while another remains blocked. Record the approved packet commit, precise rows, dated reviewer decision and any restrictions before a new run.
+
+Membership is anchored to the [P0 exposure index](p0_holdout_membership_20261201.json) SHA-256 `553ff8e7232c6815fbbed8a377a36f9e4155fd4056c0539348488e3b94615a53` and [P0 baseline evidence](p0_evidence_20261130.json) SHA-256 `ea9bcec7d92b2a97097ec2e9e21ecef9d74a6756fa8163aa3e984b0da8021612`. Check exact groups, manifest roles and digests before any authorized replay. Retain raw arrival order for runtime input and a separate evaluator reference join. Synthetic traces carry fixture IDs and frozen expected outcomes. All protected memberships remain empty. The 2 pp / 5% screens are provisional. Device and empirical margins require outcome-specific justification and approval. [P0 tolerance matrix](P0_ACCEPTANCE_TOLERANCES_20261201.md)
+
+| WP | Submitted packet | Gate or limiting result for review |
+|---|---|---|
+| WP-08 | [P3 packet](WP08_G04_20261201.md) | Approval pending. Table 5 label sensitivity and matched free-hand diagnosis. Stationary failure remains open. Independent adoption blocked. |
+
+### Shared carry-forward checks
+
+| Boundary | Pinned source finding | Required before the affected scientific claim |
+|---|---|---|
+| Record route versus raw capture | `_onPosition` updates receipt-health and sends IOD the fix before status and event-time ordering. An active fix goes to the raw buffer and legacy environment window before `GpsRawSignalContinuity.observe` can reject equal or reversed time. A paused fix instead resets continuity and updates the marker/anchor. | WP-02/05/13/14/16 must distinguish receipt, accepted event and distance-authority clocks. Demonstrate equal-stamp conflicting coordinates, reversed callback, invalid/stale measurement, and pause/resume at each relevant consumer. Preserve raw evidence and capture rejection reasons in replay. [Record fan-out](../../lib/features/workout/presentation/screens/record/record_providers.dart#L1344-L1417) |
+| Raw upload and worker audit | Raw payload includes source and selected values, without receipt time, admission reason, speed/course accuracy or validity flags. Cloud inserts deduplicate on workout/time/coordinates. Worker sorts by event time and suppresses adjacent exact stamp/coordinate repetitions; a same-stamp position conflict can survive. Dropping a nonpositive-duration edge leaves the immediately previous point in play for the next edge. Route corroboration keys accuracy by timestamp. | WP-05/16 must check both conflict orderings, provenance/ack lengths, accepted/audit edges, and unchanged client-authority rules. A sorted audit cannot reproduce causal Record admission by assumption. [Buffer](../../lib/features/workout/presentation/screens/record/workout_recording_coordinator.dart#L174-L216) · [Cloud key](../../lib/features/workout/data/datasources/remote/raw_tracking_remote_datasource.dart#L84-L90) · [Audit/corroboration](../../backend/supabase/functions/deterministic-finalize-worker/index.ts#L1078-L1118) · [Audit edges](../../backend/supabase/functions/deterministic-finalize-worker/index.ts#L1245-L1396) |
+| Timestamp and metadata contracts | iOS invalid metadata can be omitted and then defaulted to zero by geolocator. Signed accuracy, true zero with positive measurement accuracy, missing speed/course/altitude and fresh receipt are distinct. The IOD cache replaces its last position by arrival before applying the capture-age test. The legacy environment window resets silence and appends each arrival without the route ordering test. | Build per-consumer missing-vs-zero and order fixtures. Record both timestamps, validity and source. Compare simultaneously available compatible data only. [WP-01 mapping](WP01_SENSOR_INPUT_CONTRACT_20261201.md#31-time-units-and-quality-boundaries) · [IOD input and age](../../lib/features/iod/data/datasources/iod_sensor_acquisition_service.dart#L183-L304) · [Legacy environment](../../lib/core/services/environment_detector.dart#L63-L85) |
+| Step reporting versus motion time | The native permission method called by Dart is missing in the Swift switch. Callback totals can be delayed and handoff starts a new baseline. Oak emits zero-delta heartbeats and batches positive counts; Xu has pending confirmations without a final drain. Record returns at zero delta and sets `_lastStepTime` on an indoor contribution with the app wall clock. Its 3 s fallback ticker and 8 s watchdog are separate checks; the latter also observes GNSS recovery. | WP-07–12/14 must model acquisition/arrival/report and pause/stop/handoff clocks separately, with continuous motion, true stop, lost GNSS and late packets. Record callback controls moving time. Device authorization/codec/deliveries remain pending. [Step handling](../../lib/features/workout/presentation/screens/record/record_providers.dart#L1603-L1779) · [Watchdog and ticker](../../lib/features/workout/presentation/screens/record/record_providers.dart#L2000-L2160) · [Swift bridge](../../ios/Runner/AetronStepSensorPlugin.swift#L26-L98) |
+| Label and frame roles | PedROAM truth validity trims reference spans retrospectively. TU Wien UTC snapping, local time, source frame, RTK solution role and datum assumptions matter. IOD annotates a record after the classifier predicts from its snapshot. CIOD/Mimir contain proxy inputs and historical clock adaptations. | Keep a separate versioned raw index, exclusion log and evaluator reference. Test relabeling invariance at the inference boundary, including any feature/window selection. Eligible data–derived gates require approved group, membership and truth provenance. [WP-01 adapter report](WP01_SENSOR_INPUT_CONTRACT_20261201.md#5-dataset-adapter-validation-and-ground-truth-isolation) · [IOD prediction/storage](../../lib/features/iod/presentation/providers/iod_controller.dart#L173-L193) |
+
+Approved WP-01 regression was repeated at the audit pin. Flutter analysis reported no issues, the same scoped suite finished **122 passed / 1 skipped**, and the same two Python adapter fixtures passed. It is host regression evidence. No new candidate evaluation or device trial was included. The original Xu failure and two blocked iPhone fixtures in the preserved full-suite run retain their dispositions. [Approved replay commands](WP01_SENSOR_INPUT_CONTRACT_20261201.md#6-regression-results-and-reproduction-commands)
 
 ## 6. Per-WP review packet (copy for each submission)
 

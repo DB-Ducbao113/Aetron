@@ -111,6 +111,16 @@ Reviewed on 2026-12-01 for source/input alignment. All Aetron paths and line ran
 
 The remaining starter rows record scope for WP-02–16. Their exact equation, feature and benchmark characterization requires the corresponding WP review. WP-01 additional protocol-specific adapter evidence and all open inputs are pinned in the review packet.
 
+### WP-08 pre-G04 traces
+
+[WP-08 source card and G04 packet](WP08_G04_20261201.md)
+
+| Trace ID | Original source and exact locator | Aetron application, source path and fidelity | Evidence and thesis mapping |
+|---|---|---|---|
+| CT-WP08-002 | Xu et al. 2022, §2.1 pp. 4–5/Figs. 2–3. Triaxial gravity-inclusive norm, 11 Hamming taps at observed sample rate, 5 Hz cutoff and 15-point alternate smoothing. [Original](https://doi.org/10.3390/rs14122926) | [XuRunningStepDetector._coefficients/addSample/_process, 8–79](../../lib/core/services/sensor/xu_running_step_detector.dart#L8-L79), pin `5982ddfdd3d9a10970c7301502139972ea9628a8`. Active Running L3, fixed 50 Hz magnitude grid, >250 ms reset, centered FIR; device rate pending. | WP-08 historical parity scope only. `xu2022step`, Ch. 3 detector and Ch. 4 evidence. |
+| CT-WP08-003 | Xu et al. 2022, §2.2 Table 1 and §§3.1–3.2 Figs. 7–9. 256 spectrum points/1 s, 1.8 vs 2 Hz disputed lower running bound, >286 ms separation and 11.6 m/s² empirical cap. [Original](https://doi.org/10.3390/rs14122926) | [XuRunningStepDetector._process/_offer/_dominantFrequency, 70–162](../../lib/core/services/sensor/xu_running_step_detector.dart#L70-L162), pin `5982ddfdd3d9a10970c7301502139972ea9628a8`. Causal pending-peak design and exact gate adaptation, no stop drain. | Stationary failure and unresolved free-hand discrepancy. `xu2022step`, Ch. 3/4. |
+| CT-WP08-004 | Xu et al. 2022, §4.1 Tables 2–4 and §4.2 Table 5/Figs. 14–15, 25 paired participants and 21 devices, trial count accuracy. [Original](https://doi.org/10.3390/rs14122926) | [Xu fixture dispatch and accuracy, 35–145](../../test/xu_published_step_benchmark_test.dart#L35-L145), pin `5982ddfdd3d9a10970c7301502139972ea9628a8`. Historical constrained all-25 dispatch mixes detectors; trial #8 ground truth differs by 9 between sources. | P0 Y/Y′/Z1 mixed cohort or constrained flat IDs 11–15, review gate [WP-08](WP08_G04_20261201.md). `xu2022step`, Ch. 4. |
+
 ## 4. Detailed evidence entry template
 
 ```markdown
