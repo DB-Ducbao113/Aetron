@@ -8,9 +8,9 @@
 
 **Last updated:** 2026-12-01
 
-**Active phase:** P2 / P3 / P4 — targeted correction integration and closure
+**Active phase:** P2 / P3 / P4 — closure submitted for scientific review
 
-**Overall status:** P0 ACCEPTED; P1 ACCEPTED WITH RESTRICTIONS. WP-02–13 scoped results and §5.8 targeted evidence accepted. EC-05/EC-13 research-branch integration and WP-10/11 cadence diagnostic authorized under §5.9. Record accounting and Xu defects remain open. Z3 and P5 remain gated.
+**Overall status:** P0 ACCEPTED. P1 ACCEPTED WITH RESTRICTIONS. P2–P4 closure is submitted in §5.10 with EC-05, EC-13 and bounded Record accounting corrections on `ekf`. Xu stationary detection and live Oak Auto-Pause timing remain open. Z3 is BLOCKED. P5 awaits scientific review.
 **P0 tested checkout:** `149dfb8c34e1a288cbb020846d408cd783fefe0b` (clean at start, runtime identical to the research baseline).
 **Review packet:** [Audit and gaps](P0_CORE_ENGINE_SCIENTIFIC_AUDIT_20261130.md) · [Registry](P0_RESEARCH_REGISTRY_20261130.md) · [Replay record](P0_BASELINE_REPLAY_20261130.md) · [Machine-readable evidence](p0_evidence_20261130.json)
 
@@ -32,9 +32,9 @@
 |---|---|---|---|---|
 | P0 | Baseline, audit, registries and protocol | None | ACCEPTED | Reviewed 27eedcd; C01–C03 closed as protocol/evidence submissions, not algorithm validation. See §5.2. |
 | P1 | Sensor input contract | P0 accepted | ACCEPTED WITH RESTRICTIONS | Scoped contract and host evidence reviewed at 0157115. Global G08 FAIL and device checks remain open; see §5.3. |
-| P2 | GNSS | P1 | TARGETED EVIDENCE ACCEPTED — OPEN | See §5.9; correction integration and closure matrix pending |
-| P3 | Step and motion | P1 | TARGETED EVIDENCE ACCEPTED — OPEN | See §5.9; correction integration and closure matrix pending |
-| P4 | iOS IOD | P1 | TARGETED EVIDENCE ACCEPTED — OPEN | See §5.9; correction integration and closure matrix pending |
+| P2 | GNSS | P1 | CLOSURE SUBMITTED — REVIEW PENDING | [§5.10](#510-p2p4-consolidated-closure-submission-2026-12-01) |
+| P3 | Step and motion | P1 | CLOSURE SUBMITTED — REVIEW PENDING | [§5.10](#510-p2p4-consolidated-closure-submission-2026-12-01) |
+| P4 | iOS IOD | P1 | CLOSURE SUBMITTED — REVIEW PENDING | [§5.10](#510-p2p4-consolidated-closure-submission-2026-12-01) |
 | P5 | Fusion/orchestration | P2–P4 | NOT STARTED | WP-14 |
 | P6 | Metrics/persistence | P5 | NOT STARTED | WP-15–16 |
 | P7 | Final scientific regression | P6 | NOT STARTED | Freeze config; final held-out replay |
@@ -330,6 +330,19 @@ Z3 remains blocked. P5 remains gated.
 
 Z3 remains BLOCKED, physical iPhone P8 pending (existing three Records/14 scenarios only). G06 independent validation and G07 new scientific adoption remain unapproved. The absence of protected data must not stall deterministic engineering correction or force indefinite repetition of paper reproduction. Next review should decide scoped P2–P4 closure and whether P5 can safely enter with explicitly disabled/limited unresolved paths. No P5 execution, production release, main merge or Supabase deployment authorized by this verdict.
 
+## 5.10 P2–P4 consolidated closure submission, 2026-12-01
+
+**Submitted for scientific review.** [Final decisions WP-02–13](P2_P4_CLOSURE_20261201.md#decisions-by-work-package) · [Before/after, limits and commands](P2_P4_CLOSURE_20261201.md) · [Frozen machine evidence](p2_p4_closure_20261201.json) · [Citation trace](SCIENTIFIC_CITATION_APPLICATION_MATRIX.md#p2p4-closure-trace-2026-12-01). Tests pin `24752b4e2e07928dce2d8d2854087d3b37170098`.
+
+| Scope | Closure evidence | Remaining restriction |
+|---|---|---|
+| WP-02–06 | EC-05 integrated at `3c80afb`. Exact client saved-km custody for 24/24 primary + 4/4 sensitivity public routes and all three synthetic following-leg cases. | Raw audit and client km are different estimands. Hosted arrival order, post-recovery raw leg, two full static Hervanta residuals, original Piché and independent GNSS/Running claims remain open. |
+| WP-07–12 | Record integrates existing Oak capture support and separate capture provenance. Matched supported delivery schedules yield 19 moving s, 2 kcal, 40 steps and the same saved meters. The authorized availability overlay preserves steps, expected adaptive length and exact kilometer conversion. | Live Auto-Pause freshness still diverges when Oak reports late. Counts without timing are unknown for moving time. Xu stationary failure confirmed. Fixed Table 1 counterfactual is a research-only threshold interpretation. Shared gating and synchronized native cadence evidence are deferred. |
+| WP-13 | EC-13 integrated at `b041d22`. Future, reversed and equal timestamps cannot replace the IOD cache. Valid pressure now carries available sensor and receipt provenance. | Advisory-only. No pressure TTL, new feature mask, clock tolerance or active source routing. A time-admissible GPS fix still needs field validity guarantees. |
+| Regression | Analyze 0 issues. Affected Flutter 113 passed, 1 optional skip. Record 17 shared + 3 following + 2 cadence + 3 capture cases all executed, with four identity checks. Deno 53/53. | Full Flutter 882 passed, 22 skipped, 4 failed: confirmed Xu, two missing live iPhone database fixtures and no archival backup files. Global G08 remains FAIL. |
+
+Z3 remains BLOCKED, G06/G07 empirical adoption are gated and P8 native evidence remains pending within the existing three Records/14 scenarios. P5 awaits the consolidated review. Automatic CI remains restricted to `main`.
+
 ## 6. Per-WP review packet (copy for each submission)
 
 ```text
@@ -399,5 +412,6 @@ Record model, iOS version, build SHA, record IDs, scenario timestamps and observ
 | 2026-12-01 | Supervisor scoped-results review, `8d21962` | SCOPED RESULTS ACCEPTED | All twelve reviewed; WP-09 and WP-12 bounded addenda authorized; critical defects, Z3 and P5 remain open/gated; see §5.7. |
 
 | 2026-12-01 | Supervisor targeted review, `6063b50` | ACCEPTED — CORRECTION AUTHORIZED | EC-05/13 and cadence overlay authorized; confirmed Record delivery-accounting defect and Xu stationary failure remain open; P5 gated. See §5.9. |
+| 2026-12-01 | Consolidated P2–P4 closure, `24752b4` | SUBMITTED FOR REVIEW | EC-05, EC-13 and bounded Record accounting integrated. Full host regression and restrictions recorded in §5.10. |
 
 Review on demand using the current branch and the evidence ledger. No automated monitoring is activated by this document.
