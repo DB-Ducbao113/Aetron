@@ -262,6 +262,15 @@ The remaining starter rows record scope for WP-02–16. Their exact equation, fe
 | CT-WP05-008 | Engineering distance ownership, no DOI. Salv​i (2020) Methods, Fig. 4, Appendix 2 is a separate algorithm. [DOI](https://doi.org/10.2196/13756) | [Saved replay 155–205](../../tooling/benchmark/gps_saved_distance_replay_test.dart#L155-L205), [worker replay 40–65](../../tooling/benchmark/gps_saved_distance_worker.ts#L40-L65), executable `2b75c28`. Recorded distance in km preserved by selector, separately diagnosed worker audit and position RMSE. | [WP-05 exposed results](WP05_RESULTS_20261201.md), 24/24 primary routes exact saved-km parity, raw position RMSE lower than AEKF. One live-meters conversion roundtrip differs by 1.14e−13 m. Ch. 3 ownership and Ch. 4 evaluation. No thesis key for engineering contract; Salvi key absent. |
 | CT-WP05-009 | Ranacher (2016) §§3–4/Eq. 7 and §5.2.2, uncertainty in distance accumulation. [DOI](https://doi.org/10.1080/13658816.2015.1086924) | [Record accepted-edge and stationary gate 1783–1885](../../lib/features/workout/presentation/screens/record/record_providers.dart#L1783-L1885), executable `2b75c28`; current app policy supplies replayed guard and thresholds. | [WP-05 Hervanta result](WP05_RESULTS_20261201.md#hervanta-and-deterministic-evidence) two remaining static false-distance routes, no moving length reference. Ch. 4 exposed adverse control, Ranacher key absent. |
 
+### WP-08 scoped execution traces
+
+[Result packet](WP08_RESULTS_20261201.md) · execution pin `2b75c282c246f9100769b49591f61375e2a756fc`
+
+| Trace ID | Source and exact specification | Application, parameters and implementation locator | Evidence and thesis scope |
+|---|---|---|---|
+| CT-WP08-005 | Xu et al. 2022, §4.2/Table 5; threshold and window ambiguities in §§2.2, 3.1–3.2. [Original](https://doi.org/10.3390/rs14122926) | [Stock input/scoring harness 13–145](../../test/xu_published_step_benchmark_test.dart#L13-L145), execution pin `2b75c282c246f9100769b49591f61375e2a756fc`. Table 5 count 171 for unconstrained #8 is primary; alternate workbook 180 retained for all available branches. | [WP-08 results](WP08_RESULTS_20261201.md): Y 98.35%, Y′ 84.85%, current Z1 85.97% (Table 5); workbook sensitivity 85.13%/86.24%; constrained 25-trial dispatch mixed. `xu2022step`, Ch. 4. |
+| CT-WP08-006 | Aetron engineering stationary-noise regression; no paper threshold claim. | [Stock Xu deterministic fixture 17–30](../../test/xu_running_step_detector_test.dart#L17-L30), `2b75c282c246f9100769b49591f61375e2a756fc`. Exact zero invariant, positive detections observed. | [WP-08 G08 failure](WP08_RESULTS_20261201.md#runtime-and-negative-evidence); Ch. 5 limitation planned; device pending. |
+
 ## 4. Detailed evidence entry template
 
 ```markdown
