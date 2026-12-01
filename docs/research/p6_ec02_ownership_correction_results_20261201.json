@@ -1,0 +1,1163 @@
+{
+  "baseline_runtime": "0991a8cbbc7175ea598e04c773e14585e4874247",
+  "authorization": "0d21a17afb9a676e57f9c972168de302ac2a4396",
+  "production_commits": [
+    "137caa5f74136a9f67e88aa1b87a008b2b8566ef",
+    "d6514c568079bf50d9dc176b06cd358f3f87679a",
+    "112fcb2d2bdafb3e2bf93f26b1d526d88eae2782"
+  ],
+  "calculator_and_view_dependencies": [
+    "ff6086f",
+    "787d9a5",
+    "b0b5326"
+  ],
+  "sdk": "Flutter 3.47.1 / Dart 3.13.1",
+  "scope": "Synthetic host Record and local entity/serializer test paths; no hosted runtime or device claims.",
+  "adapters": {
+    "frozen_patch_sha256": "5b922a4f838b331a1792da7708415b1902e4bc09e7200d3ae412c9cc84d38019",
+    "frozen_applied_test_sha256": "0ffdbf6868b8c142b6cdeaf42af5948fed8afebc36a69d43097aa1c9357d67e0",
+    "coverage_assertion_adapter_sha256": "da1a441d2d7b5689b285dd90ff29ff3d45c37677ed533bc01f4b6e55997e4103",
+    "strict_assertion_adapter_sha256": "7979c87e9d7106d880a05b3b14352c6d0e2828e39b7969a733f9628c7c6238df"
+  },
+  "tests": {
+    "scoped_analyze": {
+      "source_pin": "112fcb2d2bdafb3e2bf93f26b1d526d88eae2782",
+      "exit": 0,
+      "issues": 0,
+      "log_sha256": "ee12a09cb3d3ca12f48fcbf617aa79555b387047026b8ffa59f0584e565d0a4d"
+    },
+    "frozen_alignment": {
+      "source_pin": "d6514c568079bf50d9dc176b06cd358f3f87679a",
+      "pass": 7,
+      "fail": 2,
+      "skip": 0,
+      "exit": 1,
+      "log_sha256": "dbbcefeb955e997d4e5ba792eae5641d71b9344f288ac37e6d936fd62fac5954"
+    },
+    "source_owned_alignment": {
+      "source_pin": "112fcb2d2bdafb3e2bf93f26b1d526d88eae2782",
+      "pass": 9,
+      "fail": 0,
+      "skip": 0,
+      "exit": 0,
+      "log_sha256": "04fdaffd4f0d69d3d81e8905a89008f2ad4725e75d7ab825c1b9603a59a85876"
+    },
+    "frozen_strict": {
+      "source_pin": "d6514c568079bf50d9dc176b06cd358f3f87679a",
+      "pass": 24,
+      "fail": 1,
+      "skip": 0,
+      "exit": 1,
+      "log_sha256": "362207180dd5ce6d2df1b3c9be0d8877c045f97ee8e5bd653ab4d4e601518d46",
+      "trace_sha256": "5986b8044ae14a26735ffd94db5402c82e472e9176fe74ce44c5ba1d5811d348",
+      "selector": {
+        "AETRON_WP14_CONTRACT": true,
+        "AETRON_WP14_STRICT": true
+      }
+    },
+    "source_owned_strict": {
+      "source_pin": "112fcb2d2bdafb3e2bf93f26b1d526d88eae2782",
+      "pass": 25,
+      "fail": 0,
+      "skip": 0,
+      "exit": 0,
+      "log_sha256": "9b04ea7ecca52ae6010d35087cb969877a020d6b49d1f856c7b6050e0b5d1b25",
+      "trace_sha256": "a041c41c9ae28131431ee7363d41895cf64c28f76412bb6a7fa0b72d901260a4",
+      "selector": {
+        "AETRON_WP14_CONTRACT": true,
+        "AETRON_WP14_STRICT": true
+      }
+    },
+    "p6_default": {
+      "source_pin": "88bf9190b96adac5b10465eeb1edb6a7d1ffb516",
+      "pass": 13,
+      "fail": 0,
+      "skip": 0,
+      "exit": 0,
+      "log_sha256": "1f5def4d7f90c9ac0792db52605d693c1d41b90d122e83f6f387e7e50debc68a"
+    },
+    "shared": {
+      "source_pin": "88bf9190b96adac5b10465eeb1edb6a7d1ffb516",
+      "pass": 18,
+      "fail": 0,
+      "skip": 0,
+      "exit": 0,
+      "log_sha256": "0a72eee75916d56363c353af7b41dfffb33fab097802c6f6f02de58b937f54d5",
+      "trace_sha256": "02af9b50f939442049ab1edd042853cba0e88fa8f44e54cc3d1acfdbfd16429b",
+      "selector": {}
+    },
+    "following": {
+      "source_pin": "88bf9190b96adac5b10465eeb1edb6a7d1ffb516",
+      "pass": 4,
+      "fail": 0,
+      "skip": 0,
+      "exit": 0,
+      "log_sha256": "faf62f5713af7145250f13ab799d377187c9c60bc6899164ae146ae2fe16ebe1",
+      "trace_sha256": "6bee09bfc990d1792a75f5763b28c2ec8561a2a2e4841df6f298b775916d3a1d",
+      "selector": {
+        "AETRON_WP05_RECORD_FOLLOWING": true
+      }
+    },
+    "capture": {
+      "source_pin": "88bf9190b96adac5b10465eeb1edb6a7d1ffb516",
+      "pass": 4,
+      "fail": 0,
+      "skip": 0,
+      "exit": 0,
+      "log_sha256": "9be9f582812fc10bd56a37d0232ab03e0d65749c8bfb48c6e8addc15998f2a40",
+      "trace_sha256": "24a9ba96e73245e6dd8f63077bd865a416e47c3087df7ce3ff38b409c1394f26",
+      "selector": {
+        "AETRON_WP12_CAPTURE_CONTROL": true
+      }
+    },
+    "cadence": {
+      "source_pin": "88bf9190b96adac5b10465eeb1edb6a7d1ffb516",
+      "pass": 3,
+      "fail": 0,
+      "skip": 0,
+      "exit": 0,
+      "log_sha256": "f198264d77c72fda204765c376b59f09575e03de03df34db00f35392a1f8cbf1",
+      "trace_sha256": "50f3178247a90dbc95eea3590e96962a0c09745219f3b5afd092d9abac39c168",
+      "selector": {
+        "AETRON_WP11_CADENCE_CONTROL": true
+      }
+    },
+    "future": {
+      "source_pin": "88bf9190b96adac5b10465eeb1edb6a7d1ffb516",
+      "pass": 7,
+      "fail": 0,
+      "skip": 0,
+      "exit": 0,
+      "log_sha256": "ded7bfa182a7be7cf8038cf60e31e297b9babfe824b5f0087a40cc3192825a62",
+      "trace_sha256": "652930cb56b1a07b3dfe9b1327febe2e4af620380f2ec9d7c556046a11d6f4a7",
+      "selector": {
+        "AETRON_WP14_FUTURE": true,
+        "AETRON_WP14_STRICT": true
+      }
+    },
+    "step-service": {
+      "source_pin": "88bf9190b96adac5b10465eeb1edb6a7d1ffb516",
+      "pass": 3,
+      "fail": 0,
+      "skip": 0,
+      "exit": 0,
+      "log_sha256": "4f61bdba0d46258da3da70cc8fd23af4a33dd84c5181487037112f5add108334",
+      "trace_sha256": "592a062b86f95e4f99a2818126dd0d75d51289ce325b3e5e9008088bc68ea87f",
+      "selector": {
+        "AETRON_WP14_STEP_SERVICE": true,
+        "AETRON_WP14_STRICT": true
+      }
+    }
+  },
+  "independent_record_cases": [
+    {
+      "id": "outside_tick",
+      "activity": "Walking",
+      "distance_km": 0.005549974612929654,
+      "duration_sec": 1,
+      "moving_sec": 0,
+      "steps": 0,
+      "calories_kcal": 0.0,
+      "raw_observation_count": 4,
+      "coverage_status": "valid",
+      "coverage": {
+        "coverage_version": 1,
+        "elapsed_active_ms": 1800,
+        "manual_paused_ms": 0,
+        "supported_moving_ms": 950,
+        "confirmed_stationary_ms": 0,
+        "unknown_active_ms": 850,
+        "coverage_completeness": "partial",
+        "moving_availability": "partial",
+        "moving_support_sources": [
+          "gps_accepted_edge_ticks"
+        ],
+        "stationary_evidence_basis": "none",
+        "clock_basis": {
+          "elapsed_clock": "monotonic_stopwatch",
+          "capture_clock_mapping": "compatible_utc_wall",
+          "wall_clock_reversal_observed": false
+        },
+        "distance_time_alignment": "unaligned_partial_or_aggregate",
+        "metric_availability": {
+          "distance": "available",
+          "avg_speed": "available",
+          "avg_pace": "available",
+          "moving_speed": "unavailable",
+          "moving_pace": "unavailable",
+          "cadence": "unavailable",
+          "calories": "unavailable",
+          "max_speed": "unavailable"
+        },
+        "weight_kg_used": 70.0,
+        "weight_provenance": "user_profile",
+        "energy_basis": "unavailable",
+        "met_code_used": null,
+        "met_value_used": null
+      },
+      "remote_coverage_status": "valid",
+      "fixture": {
+        "last_edge_active_ms": [
+          500,
+          1800
+        ],
+        "rejected_intermediate_fix_active_ms": 1050,
+        "last_positive_tick_end_ms": 1000,
+        "observed_last_edge_m": 4.04998147427864
+      },
+      "before": {
+        "coverage": {
+          "coverage_version": 1,
+          "elapsed_active_ms": 1800,
+          "manual_paused_ms": 0,
+          "supported_moving_ms": 1000,
+          "confirmed_stationary_ms": 0,
+          "unknown_active_ms": 800,
+          "coverage_completeness": "partial",
+          "moving_availability": "partial",
+          "moving_support_sources": [
+            "gps_accepted_edge_ticks"
+          ],
+          "stationary_evidence_basis": "none",
+          "clock_basis": {
+            "elapsed_clock": "monotonic_stopwatch",
+            "capture_clock_mapping": "compatible_utc_wall",
+            "wall_clock_reversal_observed": false
+          },
+          "distance_time_alignment": "aligned_gps_edges",
+          "metric_availability": {
+            "distance": "available",
+            "avg_speed": "available",
+            "avg_pace": "available",
+            "moving_speed": "partial_estimate",
+            "moving_pace": "partial_estimate",
+            "cadence": "unavailable",
+            "calories": "partial_estimate",
+            "max_speed": "unavailable"
+          },
+          "weight_kg_used": 70.0,
+          "weight_provenance": "user_profile",
+          "energy_basis": "gross_compendium_2024_1kcal_per_kg_h",
+          "met_code_used": "17231",
+          "met_value_used": 8.5,
+          "source_generation": "aekf_4state"
+        },
+        "moving_sec": 1,
+        "calories_kcal": 0.0
+      }
+    },
+    {
+      "id": "stale_speed",
+      "activity": "Walking",
+      "distance_km": 0.0014999931386510139,
+      "duration_sec": 6,
+      "moving_sec": 0,
+      "steps": 0,
+      "calories_kcal": 0.0,
+      "raw_observation_count": 2,
+      "coverage_status": "valid",
+      "coverage": {
+        "coverage_version": 1,
+        "elapsed_active_ms": 6500,
+        "manual_paused_ms": 0,
+        "supported_moving_ms": 450,
+        "confirmed_stationary_ms": 0,
+        "unknown_active_ms": 6050,
+        "coverage_completeness": "partial",
+        "moving_availability": "partial",
+        "moving_support_sources": [
+          "gps_accepted_edge_ticks"
+        ],
+        "stationary_evidence_basis": "none",
+        "clock_basis": {
+          "elapsed_clock": "monotonic_stopwatch",
+          "capture_clock_mapping": "compatible_utc_wall",
+          "wall_clock_reversal_observed": false
+        },
+        "distance_time_alignment": "aligned_gps_edges",
+        "metric_availability": {
+          "distance": "available",
+          "avg_speed": "available",
+          "avg_pace": "available",
+          "moving_speed": "partial_estimate",
+          "moving_pace": "partial_estimate",
+          "cadence": "unavailable",
+          "calories": "partial_estimate",
+          "max_speed": "unavailable"
+        },
+        "weight_kg_used": 70.0,
+        "weight_provenance": "user_profile",
+        "energy_basis": "gross_compendium_2024_1kcal_per_kg_h",
+        "met_code_used": "17231",
+        "met_value_used": 8.5
+      },
+      "remote_coverage_status": "valid",
+      "fixture": {
+        "last_gps_capture_active_ms": 500,
+        "distance_live_m": 1.499993138651014
+      },
+      "before": {
+        "coverage": {
+          "coverage_version": 1,
+          "elapsed_active_ms": 6500,
+          "manual_paused_ms": 0,
+          "supported_moving_ms": 6000,
+          "confirmed_stationary_ms": 0,
+          "unknown_active_ms": 500,
+          "coverage_completeness": "partial",
+          "moving_availability": "partial",
+          "moving_support_sources": [
+            "gps_accepted_edge_ticks"
+          ],
+          "stationary_evidence_basis": "none",
+          "clock_basis": {
+            "elapsed_clock": "monotonic_stopwatch",
+            "capture_clock_mapping": "compatible_utc_wall",
+            "wall_clock_reversal_observed": false
+          },
+          "distance_time_alignment": "aligned_gps_edges",
+          "metric_availability": {
+            "distance": "available",
+            "avg_speed": "available",
+            "avg_pace": "available",
+            "moving_speed": "partial_estimate",
+            "moving_pace": "partial_estimate",
+            "cadence": "unavailable",
+            "calories": "partial_estimate",
+            "max_speed": "unavailable"
+          },
+          "weight_kg_used": 70.0,
+          "weight_provenance": "user_profile",
+          "energy_basis": "gross_compendium_2024_1kcal_per_kg_h",
+          "met_code_used": "17151",
+          "met_value_used": 2.3,
+          "source_generation": "aekf_4state"
+        },
+        "moving_sec": 6,
+        "calories_kcal": 0.0
+      }
+    },
+    {
+      "id": "gps_control",
+      "activity": "Walking",
+      "distance_km": 0.0014999931386510139,
+      "duration_sec": 1,
+      "moving_sec": 0,
+      "steps": 0,
+      "calories_kcal": 0.0,
+      "raw_observation_count": 2,
+      "coverage_status": "valid",
+      "coverage": {
+        "coverage_version": 1,
+        "elapsed_active_ms": 1000,
+        "manual_paused_ms": 0,
+        "supported_moving_ms": 450,
+        "confirmed_stationary_ms": 0,
+        "unknown_active_ms": 550,
+        "coverage_completeness": "partial",
+        "moving_availability": "partial",
+        "moving_support_sources": [
+          "gps_accepted_edge_ticks"
+        ],
+        "stationary_evidence_basis": "none",
+        "clock_basis": {
+          "elapsed_clock": "monotonic_stopwatch",
+          "capture_clock_mapping": "compatible_utc_wall",
+          "wall_clock_reversal_observed": false
+        },
+        "distance_time_alignment": "aligned_gps_edges",
+        "metric_availability": {
+          "distance": "available",
+          "avg_speed": "available",
+          "avg_pace": "available",
+          "moving_speed": "partial_estimate",
+          "moving_pace": "partial_estimate",
+          "cadence": "unavailable",
+          "calories": "partial_estimate",
+          "max_speed": "unavailable"
+        },
+        "weight_kg_used": 70.0,
+        "weight_provenance": "user_profile",
+        "energy_basis": "gross_compendium_2024_1kcal_per_kg_h",
+        "met_code_used": "17231",
+        "met_value_used": 8.5
+      },
+      "remote_coverage_status": "valid",
+      "fixture": {},
+      "before": {
+        "coverage": {
+          "coverage_version": 1,
+          "elapsed_active_ms": 1000,
+          "manual_paused_ms": 0,
+          "supported_moving_ms": 1000,
+          "confirmed_stationary_ms": 0,
+          "unknown_active_ms": 0,
+          "coverage_completeness": "complete_positive",
+          "moving_availability": "complete",
+          "moving_support_sources": [
+            "gps_accepted_edge_ticks"
+          ],
+          "stationary_evidence_basis": "none",
+          "clock_basis": {
+            "elapsed_clock": "monotonic_stopwatch",
+            "capture_clock_mapping": "compatible_utc_wall",
+            "wall_clock_reversal_observed": false
+          },
+          "distance_time_alignment": "aligned_gps_edges",
+          "metric_availability": {
+            "distance": "available",
+            "avg_speed": "available",
+            "avg_pace": "available",
+            "moving_speed": "available",
+            "moving_pace": "available",
+            "cadence": "unavailable",
+            "calories": "available",
+            "max_speed": "unavailable"
+          },
+          "weight_kg_used": 70.0,
+          "weight_provenance": "user_profile",
+          "energy_basis": "gross_compendium_2024_1kcal_per_kg_h",
+          "met_code_used": "17190",
+          "met_value_used": 3.8,
+          "source_generation": "aekf_4state"
+        },
+        "moving_sec": 1,
+        "calories_kcal": 0.0
+      }
+    },
+    {
+      "id": "delayed_partial_oak",
+      "activity": "Walking",
+      "distance_km": 0.015019724566059022,
+      "duration_sec": 7,
+      "moving_sec": 4,
+      "steps": 20,
+      "calories_kcal": 0.0,
+      "raw_observation_count": 0,
+      "coverage_status": "valid",
+      "coverage": {
+        "coverage_version": 1,
+        "elapsed_active_ms": 7300,
+        "manual_paused_ms": 0,
+        "supported_moving_ms": 4400,
+        "confirmed_stationary_ms": 0,
+        "unknown_active_ms": 2900,
+        "coverage_completeness": "partial",
+        "moving_availability": "partial",
+        "moving_support_sources": [
+          "oak_estimated_positive_intervals"
+        ],
+        "stationary_evidence_basis": "none",
+        "clock_basis": {
+          "elapsed_clock": "monotonic_stopwatch",
+          "capture_clock_mapping": "compatible_utc_wall",
+          "wall_clock_reversal_observed": false
+        },
+        "distance_time_alignment": "unaligned_partial_or_aggregate",
+        "metric_availability": {
+          "distance": "partial_estimate",
+          "avg_speed": "partial_estimate",
+          "avg_pace": "partial_estimate",
+          "moving_speed": "unavailable",
+          "moving_pace": "unavailable",
+          "cadence": "unavailable",
+          "calories": "unavailable",
+          "max_speed": "unavailable"
+        },
+        "weight_kg_used": 140.0,
+        "weight_provenance": "user_profile",
+        "energy_basis": "unavailable",
+        "met_code_used": null,
+        "met_value_used": null
+      },
+      "remote_coverage_status": "valid",
+      "fixture": {
+        "interval_active_ms": [
+          250,
+          4650
+        ],
+        "publication_active_ms": 7000,
+        "cadence_available_at_input": false
+      },
+      "before": {
+        "coverage": {
+          "coverage_version": 1,
+          "elapsed_active_ms": 7300,
+          "manual_paused_ms": 0,
+          "supported_moving_ms": 4400,
+          "confirmed_stationary_ms": 0,
+          "unknown_active_ms": 2900,
+          "coverage_completeness": "partial",
+          "moving_availability": "partial",
+          "moving_support_sources": [
+            "oak_estimated_positive_intervals"
+          ],
+          "stationary_evidence_basis": "none",
+          "clock_basis": {
+            "elapsed_clock": "monotonic_stopwatch",
+            "capture_clock_mapping": "compatible_utc_wall",
+            "wall_clock_reversal_observed": false
+          },
+          "distance_time_alignment": "unaligned_partial_or_aggregate",
+          "metric_availability": {
+            "distance": "partial_estimate",
+            "avg_speed": "partial_estimate",
+            "avg_pace": "partial_estimate",
+            "moving_speed": "unavailable",
+            "moving_pace": "unavailable",
+            "cadence": "partial_estimate",
+            "calories": "unavailable",
+            "max_speed": "unavailable"
+          },
+          "weight_kg_used": 140.0,
+          "weight_provenance": "user_profile",
+          "energy_basis": "unavailable",
+          "met_code_used": null,
+          "met_value_used": null,
+          "source_generation": "aekf_4state"
+        },
+        "moving_sec": 4,
+        "calories_kcal": 1.0
+      }
+    },
+    {
+      "id": "complete_oak_unmatched",
+      "activity": "Walking",
+      "distance_km": 0.006032531117618688,
+      "duration_sec": 3,
+      "moving_sec": 3,
+      "steps": 8,
+      "calories_kcal": 0.0,
+      "raw_observation_count": 0,
+      "coverage_status": "valid",
+      "coverage": {
+        "coverage_version": 1,
+        "elapsed_active_ms": 3000,
+        "manual_paused_ms": 0,
+        "supported_moving_ms": 3000,
+        "confirmed_stationary_ms": 0,
+        "unknown_active_ms": 0,
+        "coverage_completeness": "complete_positive",
+        "moving_availability": "complete",
+        "moving_support_sources": [
+          "oak_estimated_positive_intervals"
+        ],
+        "stationary_evidence_basis": "none",
+        "clock_basis": {
+          "elapsed_clock": "monotonic_stopwatch",
+          "capture_clock_mapping": "compatible_utc_wall",
+          "wall_clock_reversal_observed": false
+        },
+        "distance_time_alignment": "unaligned_partial_or_aggregate",
+        "metric_availability": {
+          "distance": "partial_estimate",
+          "avg_speed": "partial_estimate",
+          "avg_pace": "partial_estimate",
+          "moving_speed": "unavailable",
+          "moving_pace": "unavailable",
+          "cadence": "unavailable",
+          "calories": "unavailable",
+          "max_speed": "unavailable"
+        },
+        "weight_kg_used": 60.0,
+        "weight_provenance": "default_fallback_60kg",
+        "energy_basis": "unavailable",
+        "met_code_used": null,
+        "met_value_used": null
+      },
+      "remote_coverage_status": "valid",
+      "fixture": {
+        "interval_active_ms": [
+          0,
+          3000
+        ],
+        "publication_active_ms": 3000,
+        "cadence_available_at_input": false
+      },
+      "before": {
+        "coverage": {
+          "coverage_version": 1,
+          "elapsed_active_ms": 3000,
+          "manual_paused_ms": 0,
+          "supported_moving_ms": 3000,
+          "confirmed_stationary_ms": 0,
+          "unknown_active_ms": 0,
+          "coverage_completeness": "complete_positive",
+          "moving_availability": "complete",
+          "moving_support_sources": [
+            "oak_estimated_positive_intervals"
+          ],
+          "stationary_evidence_basis": "none",
+          "clock_basis": {
+            "elapsed_clock": "monotonic_stopwatch",
+            "capture_clock_mapping": "compatible_utc_wall",
+            "wall_clock_reversal_observed": false
+          },
+          "distance_time_alignment": "aligned_supported_step_intervals",
+          "metric_availability": {
+            "distance": "available",
+            "avg_speed": "available",
+            "avg_pace": "available",
+            "moving_speed": "available",
+            "moving_pace": "available",
+            "cadence": "available",
+            "calories": "available",
+            "max_speed": "unavailable"
+          },
+          "weight_kg_used": 60.0,
+          "weight_provenance": "default_fallback_60kg",
+          "energy_basis": "gross_compendium_2024_1kcal_per_kg_h",
+          "met_code_used": "17230",
+          "met_value_used": 7.0,
+          "source_generation": "aekf_4state"
+        },
+        "moving_sec": 3,
+        "calories_kcal": 0.0
+      }
+    },
+    {
+      "id": "wall_epochs",
+      "activity": "Walking",
+      "distance_km": 0.003016265558809344,
+      "duration_sec": 4,
+      "moving_sec": 0,
+      "steps": 4,
+      "calories_kcal": 0.0,
+      "raw_observation_count": 0,
+      "coverage_status": "valid",
+      "coverage": {
+        "coverage_version": 1,
+        "elapsed_active_ms": 4800,
+        "manual_paused_ms": 1000,
+        "supported_moving_ms": 0,
+        "confirmed_stationary_ms": 0,
+        "unknown_active_ms": 4800,
+        "coverage_completeness": "unavailable",
+        "moving_availability": "unavailable",
+        "moving_support_sources": [
+          "none"
+        ],
+        "stationary_evidence_basis": "none",
+        "clock_basis": {
+          "elapsed_clock": "monotonic_stopwatch",
+          "capture_clock_mapping": "wall_reversal_observed",
+          "wall_clock_reversal_observed": true
+        },
+        "distance_time_alignment": "unaligned_partial_or_aggregate",
+        "metric_availability": {
+          "distance": "partial_estimate",
+          "avg_speed": "partial_estimate",
+          "avg_pace": "partial_estimate",
+          "moving_speed": "unavailable",
+          "moving_pace": "unavailable",
+          "cadence": "unavailable",
+          "calories": "unavailable",
+          "max_speed": "unavailable"
+        },
+        "weight_kg_used": 60.0,
+        "weight_provenance": "default_fallback_60kg",
+        "energy_basis": "unavailable",
+        "met_code_used": null,
+        "met_value_used": null
+      },
+      "remote_coverage_status": "valid",
+      "fixture": {
+        "first_lane_wall_ms": [
+          0,
+          3000
+        ],
+        "second_lane_wall_ms": [
+          2000,
+          3800
+        ],
+        "unmapped_report_wall_ms": [
+          2400,
+          2800
+        ]
+      },
+      "before": {
+        "coverage": {
+          "coverage_version": 1,
+          "elapsed_active_ms": 4800,
+          "manual_paused_ms": 1000,
+          "supported_moving_ms": 800,
+          "confirmed_stationary_ms": 0,
+          "unknown_active_ms": 4000,
+          "coverage_completeness": "partial",
+          "moving_availability": "partial",
+          "moving_support_sources": [
+            "oak_estimated_positive_intervals"
+          ],
+          "stationary_evidence_basis": "none",
+          "clock_basis": {
+            "elapsed_clock": "monotonic_stopwatch",
+            "capture_clock_mapping": "wall_reversal_observed",
+            "wall_clock_reversal_observed": true
+          },
+          "distance_time_alignment": "unaligned_partial_or_aggregate",
+          "metric_availability": {
+            "distance": "partial_estimate",
+            "avg_speed": "partial_estimate",
+            "avg_pace": "partial_estimate",
+            "moving_speed": "unavailable",
+            "moving_pace": "unavailable",
+            "cadence": "partial_estimate",
+            "calories": "unavailable",
+            "max_speed": "unavailable"
+          },
+          "weight_kg_used": 60.0,
+          "weight_provenance": "default_fallback_60kg",
+          "energy_basis": "unavailable",
+          "met_code_used": null,
+          "met_value_used": null,
+          "source_generation": "aekf_4state"
+        },
+        "moving_sec": 0,
+        "calories_kcal": 0.0
+      }
+    },
+    {
+      "id": "mixed_handoff",
+      "activity": "Walking",
+      "distance_km": 0.007507882965074623,
+      "duration_sec": 3,
+      "moving_sec": 2,
+      "steps": 8,
+      "calories_kcal": 0.0,
+      "raw_observation_count": 2,
+      "coverage_status": "valid",
+      "coverage": {
+        "coverage_version": 1,
+        "elapsed_active_ms": 3500,
+        "manual_paused_ms": 0,
+        "supported_moving_ms": 2250,
+        "confirmed_stationary_ms": 0,
+        "unknown_active_ms": 1250,
+        "coverage_completeness": "partial",
+        "moving_availability": "partial",
+        "moving_support_sources": [
+          "gps_accepted_edge_ticks",
+          "oak_estimated_positive_intervals"
+        ],
+        "stationary_evidence_basis": "none",
+        "clock_basis": {
+          "elapsed_clock": "monotonic_stopwatch",
+          "capture_clock_mapping": "compatible_utc_wall",
+          "wall_clock_reversal_observed": false
+        },
+        "distance_time_alignment": "unaligned_partial_or_aggregate",
+        "metric_availability": {
+          "distance": "partial_estimate",
+          "avg_speed": "partial_estimate",
+          "avg_pace": "partial_estimate",
+          "moving_speed": "unavailable",
+          "moving_pace": "unavailable",
+          "cadence": "unavailable",
+          "calories": "unavailable",
+          "max_speed": "unavailable"
+        },
+        "weight_kg_used": 70.0,
+        "weight_provenance": "user_profile",
+        "energy_basis": "unavailable",
+        "met_code_used": null,
+        "met_value_used": null
+      },
+      "remote_coverage_status": "valid",
+      "fixture": {
+        "handoff_active_ms": 1000,
+        "step_interval_active_ms": [
+          1350,
+          3150
+        ],
+        "gps_m": 1.499993138651014,
+        "step_m": 6.007889826423609
+      },
+      "before": {
+        "coverage": {
+          "coverage_version": 1,
+          "elapsed_active_ms": 3500,
+          "manual_paused_ms": 0,
+          "supported_moving_ms": 3150,
+          "confirmed_stationary_ms": 0,
+          "unknown_active_ms": 350,
+          "coverage_completeness": "partial",
+          "moving_availability": "partial",
+          "moving_support_sources": [
+            "oak_estimated_positive_intervals",
+            "gps_accepted_edge_ticks",
+            "legacy_step_ticker_heuristic"
+          ],
+          "stationary_evidence_basis": "none",
+          "clock_basis": {
+            "elapsed_clock": "monotonic_stopwatch",
+            "capture_clock_mapping": "compatible_utc_wall",
+            "wall_clock_reversal_observed": false
+          },
+          "distance_time_alignment": "unaligned_partial_or_aggregate",
+          "metric_availability": {
+            "distance": "partial_estimate",
+            "avg_speed": "partial_estimate",
+            "avg_pace": "partial_estimate",
+            "moving_speed": "unavailable",
+            "moving_pace": "unavailable",
+            "cadence": "partial_estimate",
+            "calories": "unavailable",
+            "max_speed": "unavailable"
+          },
+          "weight_kg_used": 70.0,
+          "weight_provenance": "user_profile",
+          "energy_basis": "unavailable",
+          "met_code_used": null,
+          "met_value_used": null,
+          "source_generation": "aekf_4state"
+        },
+        "moving_sec": 3,
+        "calories_kcal": 0.0
+      }
+    },
+    {
+      "id": "no_snapshot_gps",
+      "activity": "Walking",
+      "distance_km": 0.012,
+      "duration_sec": 10,
+      "moving_sec": 6,
+      "steps": 0,
+      "calories_kcal": 17.0,
+      "raw_observation_count": 0,
+      "coverage_status": "legacyAbsent",
+      "coverage": null,
+      "remote_coverage_status": "legacyAbsent",
+      "fixture": {},
+      "before": {
+        "coverage": {
+          "coverage_version": 1,
+          "elapsed_active_ms": 10000,
+          "manual_paused_ms": 0,
+          "supported_moving_ms": 6000,
+          "confirmed_stationary_ms": 0,
+          "unknown_active_ms": 4000,
+          "coverage_completeness": "partial",
+          "moving_availability": "partial",
+          "moving_support_sources": [
+            "gps_accepted_edge_ticks"
+          ],
+          "stationary_evidence_basis": "none",
+          "clock_basis": {
+            "elapsed_clock": "monotonic_stopwatch",
+            "capture_clock_mapping": "compatible_utc_wall",
+            "wall_clock_reversal_observed": false
+          },
+          "distance_time_alignment": "aligned_gps_edges",
+          "metric_availability": {
+            "distance": "available",
+            "avg_speed": "available",
+            "avg_pace": "available",
+            "moving_speed": "partial_estimate",
+            "moving_pace": "partial_estimate",
+            "cadence": "unavailable",
+            "calories": "unavailable",
+            "max_speed": "unavailable"
+          },
+          "weight_kg_used": null,
+          "weight_provenance": "unavailable",
+          "energy_basis": "unavailable",
+          "met_code_used": null,
+          "met_value_used": null,
+          "source_generation": "ekf_4state"
+        },
+        "moving_sec": 6,
+        "calories_kcal": 17.0
+      }
+    },
+    {
+      "id": "no_snapshot_step",
+      "activity": "Walking",
+      "distance_km": 0.012,
+      "duration_sec": 10,
+      "moving_sec": 6,
+      "steps": 16,
+      "calories_kcal": 17.0,
+      "raw_observation_count": 0,
+      "coverage_status": "legacyAbsent",
+      "coverage": null,
+      "remote_coverage_status": "legacyAbsent",
+      "fixture": {},
+      "before": {
+        "coverage": {
+          "coverage_version": 1,
+          "elapsed_active_ms": 10000,
+          "manual_paused_ms": 0,
+          "supported_moving_ms": 6000,
+          "confirmed_stationary_ms": 0,
+          "unknown_active_ms": 4000,
+          "coverage_completeness": "partial",
+          "moving_availability": "partial",
+          "moving_support_sources": [
+            "oak_estimated_positive_intervals"
+          ],
+          "stationary_evidence_basis": "none",
+          "clock_basis": {
+            "elapsed_clock": "monotonic_stopwatch",
+            "capture_clock_mapping": "compatible_utc_wall",
+            "wall_clock_reversal_observed": false
+          },
+          "distance_time_alignment": "unaligned_partial_or_aggregate",
+          "metric_availability": {
+            "distance": "partial_estimate",
+            "avg_speed": "partial_estimate",
+            "avg_pace": "partial_estimate",
+            "moving_speed": "unavailable",
+            "moving_pace": "unavailable",
+            "cadence": "partial_estimate",
+            "calories": "unavailable",
+            "max_speed": "unavailable"
+          },
+          "weight_kg_used": null,
+          "weight_provenance": "unavailable",
+          "energy_basis": "unavailable",
+          "met_code_used": null,
+          "met_value_used": null,
+          "source_generation": "ekf_4state"
+        },
+        "moving_sec": 6,
+        "calories_kcal": 17.0
+      }
+    }
+  ],
+  "historical_client_quantities_strict_23": [
+    {
+      "id": "W14-conflict-A-B-walking",
+      "mode": "Walking",
+      "distance_km": 0.006769946451588067,
+      "steps": 0,
+      "moving_sec_historical": 5,
+      "moving_sec_corrected": 3,
+      "raw_gps_rows": 5,
+      "raw_step_intervals": 0
+    },
+    {
+      "id": "W14-conflict-B-A-walking",
+      "mode": "Walking",
+      "distance_km": 0.007336458503694061,
+      "steps": 0,
+      "moving_sec_historical": 5,
+      "moving_sec_corrected": 3,
+      "raw_gps_rows": 5,
+      "raw_step_intervals": 0
+    },
+    {
+      "id": "W14-pause-resume-anchor-walking",
+      "mode": "Walking",
+      "distance_km": 0.0066791694475413,
+      "steps": 0,
+      "moving_sec_historical": 2,
+      "moving_sec_corrected": 1,
+      "raw_gps_rows": 5,
+      "raw_step_intervals": 0
+    },
+    {
+      "id": "W14-stationary-outage-walking",
+      "mode": "Walking",
+      "distance_km": 0.0022263898157811853,
+      "steps": 0,
+      "moving_sec_historical": 1,
+      "moving_sec_corrected": 0,
+      "raw_gps_rows": 8,
+      "raw_step_intervals": 0
+    },
+    {
+      "id": "W14-admission-walking",
+      "mode": "Walking",
+      "distance_km": 0.0066791694475413,
+      "steps": 0,
+      "moving_sec_historical": 4,
+      "moving_sec_corrected": 4,
+      "raw_gps_rows": 7,
+      "raw_step_intervals": 0
+    },
+    {
+      "id": "W14-fallback-recovery-walking",
+      "mode": "Walking",
+      "distance_km": 0.01795435593975052,
+      "steps": 20,
+      "moving_sec_historical": 10,
+      "moving_sec_corrected": 3,
+      "raw_gps_rows": 6,
+      "raw_step_intervals": 2
+    },
+    {
+      "id": "W14-counter-order-walking",
+      "mode": "Walking",
+      "distance_km": 0.005278464727916351,
+      "steps": 7,
+      "moving_sec_historical": 0,
+      "moving_sec_corrected": 0,
+      "raw_gps_rows": 0,
+      "raw_step_intervals": 2
+    },
+    {
+      "id": "W14-conflict-A-B-running",
+      "mode": "Running",
+      "distance_km": 0.006769946451588067,
+      "steps": 0,
+      "moving_sec_historical": 5,
+      "moving_sec_corrected": 3,
+      "raw_gps_rows": 5,
+      "raw_step_intervals": 0
+    },
+    {
+      "id": "W14-conflict-B-A-running",
+      "mode": "Running",
+      "distance_km": 0.007336458503694061,
+      "steps": 0,
+      "moving_sec_historical": 5,
+      "moving_sec_corrected": 3,
+      "raw_gps_rows": 5,
+      "raw_step_intervals": 0
+    },
+    {
+      "id": "W14-pause-resume-anchor-running",
+      "mode": "Running",
+      "distance_km": 0.0066791694475413,
+      "steps": 0,
+      "moving_sec_historical": 2,
+      "moving_sec_corrected": 1,
+      "raw_gps_rows": 5,
+      "raw_step_intervals": 0
+    },
+    {
+      "id": "W14-stationary-outage-running",
+      "mode": "Running",
+      "distance_km": 0.0022263898157811853,
+      "steps": 0,
+      "moving_sec_historical": 1,
+      "moving_sec_corrected": 0,
+      "raw_gps_rows": 8,
+      "raw_step_intervals": 0
+    },
+    {
+      "id": "W14-admission-running",
+      "mode": "Running",
+      "distance_km": 0.0066791694475413,
+      "steps": 0,
+      "moving_sec_historical": 4,
+      "moving_sec_corrected": 4,
+      "raw_gps_rows": 7,
+      "raw_step_intervals": 0
+    },
+    {
+      "id": "W14-fallback-recovery-running",
+      "mode": "Running",
+      "distance_km": 0.023466940290131445,
+      "steps": 20,
+      "moving_sec_historical": 13,
+      "moving_sec_corrected": 3,
+      "raw_gps_rows": 6,
+      "raw_step_intervals": 2
+    },
+    {
+      "id": "W14-counter-order-running",
+      "mode": "Running",
+      "distance_km": 0.00849413893230523,
+      "steps": 7,
+      "moving_sec_historical": 1,
+      "moving_sec_corrected": 0,
+      "raw_gps_rows": 0,
+      "raw_step_intervals": 2
+    },
+    {
+      "id": "W14-conflict-A-B-cycling",
+      "mode": "Cycling",
+      "distance_km": 0.006769946451588067,
+      "steps": 0,
+      "moving_sec_historical": 5,
+      "moving_sec_corrected": 3,
+      "raw_gps_rows": 5,
+      "raw_step_intervals": 0
+    },
+    {
+      "id": "W14-conflict-B-A-cycling",
+      "mode": "Cycling",
+      "distance_km": 0.007336458503694061,
+      "steps": 0,
+      "moving_sec_historical": 5,
+      "moving_sec_corrected": 3,
+      "raw_gps_rows": 5,
+      "raw_step_intervals": 0
+    },
+    {
+      "id": "W14-pause-resume-anchor-cycling",
+      "mode": "Cycling",
+      "distance_km": 0.0066791694475413,
+      "steps": 0,
+      "moving_sec_historical": 2,
+      "moving_sec_corrected": 1,
+      "raw_gps_rows": 5,
+      "raw_step_intervals": 0
+    },
+    {
+      "id": "W14-stationary-outage-cycling",
+      "mode": "Cycling",
+      "distance_km": 0.0022263898157811853,
+      "steps": 0,
+      "moving_sec_historical": 1,
+      "moving_sec_corrected": 0,
+      "raw_gps_rows": 8,
+      "raw_step_intervals": 0
+    },
+    {
+      "id": "W14-admission-cycling",
+      "mode": "Cycling",
+      "distance_km": 0.0066791694475413,
+      "steps": 0,
+      "moving_sec_historical": 4,
+      "moving_sec_corrected": 4,
+      "raw_gps_rows": 7,
+      "raw_step_intervals": 0
+    },
+    {
+      "id": "W14-walking-signal-excluded-cycling",
+      "mode": "Cycling",
+      "distance_km": 0.0022263898157811853,
+      "steps": 0,
+      "moving_sec_historical": 1,
+      "moving_sec_corrected": 0,
+      "raw_gps_rows": 2,
+      "raw_step_intervals": 0
+    },
+    {
+      "id": "W14-pause-terminal-walking",
+      "mode": "Walking",
+      "distance_km": 0.008294730286725695,
+      "steps": 11,
+      "moving_sec_historical": 4,
+      "moving_sec_corrected": 2,
+      "raw_gps_rows": 0,
+      "raw_step_intervals": 3
+    },
+    {
+      "id": "W14-oak-terminal-walking",
+      "mode": "Walking",
+      "distance_km": 0.006032531117618688,
+      "steps": 8,
+      "moving_sec_historical": 3,
+      "moving_sec_corrected": 3,
+      "raw_gps_rows": 0,
+      "raw_step_intervals": 2
+    },
+    {
+      "id": "W14-wall-reversal-walking",
+      "mode": "Walking",
+      "distance_km": 0.004524398338214016,
+      "steps": 6,
+      "moving_sec_historical": 1,
+      "moving_sec_corrected": 1,
+      "raw_gps_rows": 0,
+      "raw_step_intervals": 2
+    }
+  ],
+  "moving_s_projections_reduced_n": 17,
+  "protected_membership": [],
+  "global_g08": "FAIL",
+  "p7": "GATED"
+}
