@@ -8,8 +8,8 @@
 
 **Last updated:** 2026-12-01
 
-**Active phase:** P0 — Baseline & Full Core Engine Scientific Audit  
-**Overall status:** P0 REVISED SUBMISSION READY FOR REVIEW. The supervisor returned CHANGES REQUIRED on 2026-12-01. P0-C01–C03 address the requested closures below. Scientific acceptance of the revised submission is pending. P1 remains gated.
+**Active phase:** P1 — Sensor Input Standardization (authorized, not started)  
+**Overall status:** P0 ACCEPTED for audit and protocol closure. P1 / WP-01 authorized; not started. Protected empirical benchmarks and provisional G04 criteria retain their blocked/pending dispositions. See §5.2.
 **P0 tested checkout:** `149dfb8c34e1a288cbb020846d408cd783fefe0b` (clean at start, runtime identical to the research baseline).
 **Review packet:** [Audit and gaps](P0_CORE_ENGINE_SCIENTIFIC_AUDIT_20261130.md) · [Registry](P0_RESEARCH_REGISTRY_20261130.md) · [Replay record](P0_BASELINE_REPLAY_20261130.md) · [Machine-readable evidence](p0_evidence_20261130.json)
 
@@ -27,8 +27,8 @@
 
 | Phase | Work | Dependency | Status | Evidence / next action |
 |---|---|---|---|---|
-| P0 | Baseline, audit, registries and protocol | None | READY FOR REVIEW | Revised P0-C01–C03 submission. Supervisor reviews claim restrictions, holdout availability and provisional criteria before acceptance. |
-| P1 | Sensor input contract | P0 accepted | NOT STARTED | WP-01. Entry requires the P0 scientific verdict. |
+| P0 | Baseline, audit, registries and protocol | None | ACCEPTED | Reviewed 27eedcd; C01–C03 closed as protocol/evidence submissions, not algorithm validation. See §5.2. |
+| P1 | Sensor input contract | P0 accepted | NOT STARTED — AUTHORIZED | WP-01. Proceed within the approved contract and test scope; submit for review before P2/P3/P4. |
 | P2 | GNSS | P1 | NOT STARTED | WP-02–06 |
 | P3 | Step and motion | P1 | NOT STARTED | WP-07–12; coordinate stop/move with P2 |
 | P4 | iOS IOD | P1 | NOT STARTED | WP-13 |
@@ -101,6 +101,20 @@ Historical sources: [Inventory](AETRON_ALGORITHM_INVENTORY_20261130.md), [Automa
 
 The P0 findings remain the basis for later work. WP-03 owns full Piché reproduction beyond passing NIS parity. WP-04/05 own the raw-versus-AEKF and recorded-distance questions as separate outcomes. WP-07 owns the scoped Forest Oak port and adapter evidence. WP-08/09 own Xu's offline/streaming differences and confirmed stationary failure. WP-12 owns the Oak batch and Auto-Pause timing conflict. WP-16 owns the two blocked iPhone database checks. Baseline results and test definitions remain at the pinned revision. [Replay record](P0_BASELINE_REPLAY_20261130.md)
 
+## 5.2 Scientific supervisor verdict — 2026-12-01
+
+**ACCEPTED — P0 audit/protocol closure only. P1 / WP-01 is authorized, not yet started.**
+
+Reviewed immutable submission [27eedcd](https://github.com/DB-Ducbao113/Aetron/commit/27eedcd23cf368a62f94ec1b4e0fbb74f1bd62d4). Comparison with plan commit 8cc0fa5 shows eight changed research-document/evidence files only; Master Plan blob identity is unchanged. Reviewed the holdout protocol, membership manifest, all 16 tolerance rows, registry, audit, execution ledger and machine-readable baseline evidence. No benchmark was independently rerun by the supervisor and local dataset hashes were not independently regenerated.
+
+- C01 PASS for the protocol and explicit exposure/claim restrictions: 25 exposure/quarantine entries and zero eligible protected members. This is not a PASS for independent empirical evaluation. Protected evaluation and independent adoption claims remain BLOCKED for affected WPs. Do not relabel historical or exposed observations as independent final evidence. New public-data eligibility and any task-specific grouping amendment must be reviewed before scoring; a narrower claim must be explicit.
+- C02 PASS for submission of per-WP criteria and pre-evaluation approval process. PROVISIONAL margins and runtime budgets are not approved numerical thresholds yet. G04 must approve the specific protocol, membership, primary outcome, comparator, tolerance and guardrails before the applicable candidate evaluation. Where data or evidence remain unavailable, keep BLOCKED rather than invent a threshold.
+- C03 PASS for published evidence and preservation of the plan and prior negative findings.
+- Known Xu stationary failure (WP-08/09), Piché reproduction discrepancy (WP-03), Oak reporting/Auto-Pause conflict (WP-12), positional versus distance evaluation (WP-04/05), and two missing iPhone database fixtures (WP-16) retain their prior dispositions. They are not accepted as resolved.
+- P1 scope: audit actual iOS Core Location/Core Motion and Dart/native bridges for all three modes, define per-consumer sensor contracts (units, timebase, sample rate, validity, unavailable channels, batching, reset/flush), validate dataset adapters, reference separation and deterministic replay. Include exact tests for conversions, missing/duplicate/out-of-order samples, resampling, event timing and mode routing. Separate desktop/fixture results from observed iPhone behavior. Device-only checks that need the final iPhone outing remain pending, not PASS. Do not replace scientific algorithm defaults, change UI or require large-scale new collection. Submit WP-01/G01–G09 review packet, scoped limitations, test results and changed-file diff before P2/P3/P4. Any blocked input contract affecting a downstream method gates that method.
+
+This verdict approves phase entry only; it is not independent algorithm adoption, a release approval, or an approval of the final protected benchmark.
+
 ## 6. Per-WP review packet (copy for each submission)
 
 ```text
@@ -160,5 +174,7 @@ Record model, iOS version, build SHA, record IDs, scenario timestamps and observ
 | 2026-11-30 | P0 baseline and audit, tested at `149dfb8` | Submitted for review | 20 public-data tests passed, 24/24 recorded distances preserved, Xu behavioral failure confirmed. Final holdout eligibility, several original protocols and iOS device evidence are open. P1 has not begun. |
 | 2026-12-01 | Scientific supervisor review of P0 | CHANGES REQUIRED | Preserve audit and baseline. Submit explicit exposure/holdout protocol, all 16 WP tolerance criteria and a verified GitHub publication. |
 | 2026-12-01 | P0-C01–C03 targeted closure | Revised submission for review | Holdout eligibility is blocked for affected claims, G04 criterion approval is required, and pinned evidence and master plan are included. Await supervisor verdict. |
+
+| 2026-12-01 | Scientific supervisor final review, `27eedcd` | ACCEPTED (P0 only) | P1 authorized; zero protected eligible members and provisional G04 criteria remain restricted; known failures stay open. No independent rerun. |
 
 Review on demand using the current branch and the evidence ledger. No automated monitoring is activated by this document.
