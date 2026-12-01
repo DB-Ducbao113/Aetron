@@ -3,6 +3,10 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.105.1";
 import { authorizedWorkoutDispatcher } from "../_shared/workout_dispatch_auth.ts";
 
 import { compendiumDistanceMet } from "../_shared/compendium_met.ts";
+import {
+  extractMeasurementCoverage,
+  type MeasurementCoverage,
+} from "../_shared/measurement_coverage_contract.ts";
 import { MAX_WORKOUT_CALORIES_KCAL } from "../_shared/security.ts";
 
 type WorkoutRow = {
@@ -22,6 +26,7 @@ type WorkoutRow = {
   // fallback route when the worker has no raw GPS points to reprocess.
   filtered_route_json?: unknown;
   client_research_result_json?: unknown;
+  lap_splits?: unknown;
 };
 
 type ProcessingJobRow = {
@@ -275,7 +280,7 @@ async function fetchWorkout(
   const { data, error } = await supabase
     .from("workout_sessions")
     .select(
-      "id, user_id, activity_type, mode, started_at, ended_at, duration_sec, moving_time_sec, distance_km, avg_speed_kmh, calories_kcal, steps, filtered_route_json, client_research_result_json",
+      "id, user_id, activity_type, mode, started_at, ended_at, duration_sec, moving_time_sec, distance_km, avg_speed_kmh, calories_kcal, steps, filtered_route_json, client_research_result_json, lap_splits",
     )
     .eq("id", workoutId)
     .maybeSingle();
@@ -539,9 +544,35 @@ export function computeCanonicalMetrics(input: {
     ? 0
     : resolveSteps(input.rawStepIntervals, input.workout.steps);
 
-  const declaredAudit = objectRecord(
-    objectRecord(input.workout.client_research_result_json)?.audit,
+  const clientRecord = objectRecord(input.workout.client_research_result_json);
+  const declaredAudit = objectRecord(clientRecord?.audit);
+  const clientCoverageResolution = resolveClientCoverageMetadata(
+    input.workout.client_research_result_json,
   );
+  const validClientCoverage: MeasurementCoverage | null =
+    clientCoverageResolution.status === "valid"
+      ? clientCoverageResolution.coverage
+      : null;
+  const effectiveWeightSnapshot = resolveEffectiveWeightSnapshot(
+    validClientCoverage,
+    input.userProfile?.weight_kg ?? null,
+  );
+  const coverageAuditFields: Record<string, unknown> = validClientCoverage !=
+      null
+    ? {
+      coverage: validClientCoverage,
+      weight_kg_used: effectiveWeightSnapshot.weightKg,
+      weight_provenance: effectiveWeightSnapshot.provenance,
+    }
+    : clientCoverageResolution.status === "malformed"
+    ? {
+      client_coverage_status: "malformed",
+      client_coverage_errors: clientCoverageResolution.errors.map((e) =>
+        e.code
+      ),
+    }
+    : {};
+
   const hasScientificGps = input.workout.client_research_result_json != null &&
     (input.rawGpsPoints.length > 0 ||
       declaredAudit?.distance_selection_policy ===
@@ -562,11 +593,16 @@ export function computeCanonicalMetrics(input: {
     });
     const indoorCaloriesKcal = resolveCaloriesKcal({
       activityType: input.workout.activity_type,
-      weightKg: input.userProfile?.weight_kg ?? null,
+      weightKg: effectiveWeightSnapshot.weightKg,
       distanceKm: indoorDistanceKm,
       activeSeconds: indoorMovingTimeSec,
       fallbackCalories: input.workout.calories_kcal,
     });
+    const indoorClientLaps = validClientLaps(
+      clientRecord?.lap_splits ?? input.workout.lap_splits,
+      indoorDistanceKm,
+      durationSec,
+    );
     return {
       durationSec,
       movingTimeSec: indoorMovingTimeSec,
@@ -574,7 +610,7 @@ export function computeCanonicalMetrics(input: {
       avgSpeedKmh: indoorAvgSpeedKmh,
       caloriesKcal: indoorCaloriesKcal,
       steps: stepCount,
-      lapSplits: [],
+      lapSplits: indoorClientLaps,
       filteredRouteJson: [],
       dataQualityScore: round2(stepCount > 0 ? 92 : 72),
       routeMatchStatus: "not_requested",
@@ -584,6 +620,10 @@ export function computeCanonicalMetrics(input: {
         mode: "indoor",
         workout_validity_status: "unverified",
         distance_provenance: "client_reported_indoor_unreplayed",
+        lap_split_policy: indoorClientLaps.length > 0
+          ? "bounded_client_indoor_elapsed_laps"
+          : "none",
+        ...coverageAuditFields,
         ...(input.workout.client_research_result_json != null
           ? {
             client_scientific_reconciliation: {
@@ -646,7 +686,7 @@ export function computeCanonicalMetrics(input: {
   });
   const caloriesKcal = resolveCaloriesKcal({
     activityType: input.workout.activity_type,
-    weightKg: input.userProfile?.weight_kg ?? null,
+    weightKg: effectiveWeightSnapshot.weightKg,
     distanceKm,
     activeSeconds: movingTimeSec,
     fallbackCalories: input.workout.calories_kcal,
@@ -706,6 +746,8 @@ export function computeCanonicalMetrics(input: {
     segmentAudits: processedGps.segmentAudits,
     routeMatchMetricsJson: {
       route_source: routeSource,
+      lap_split_policy: "server_raw_gps_segment_splits",
+      ...coverageAuditFields,
       gps_gap_count: processedGps.gpsGapCount,
       gps_gap_duration_sec: processedGps.gpsGapDurationSec,
       accepted_point_count: processedGps.acceptedPointCount,
@@ -860,6 +902,7 @@ function reconcileClientResearch(
         ...selected.routeMatchMetricsJson,
         distance_provenance: "client_recording_unreplayed",
         workout_validity_status: validity,
+        lap_split_policy: "bounded_client_live_laps_not_replayed",
       },
       logSummary: {
         ...selected.logSummary,
@@ -914,9 +957,16 @@ function reconcileClientResearch(
       true,
     );
     const avgSpeedKmh = round2(distance / (raw.durationSec / 3600));
+    const segmentedCoverageRes = resolveClientCoverageMetadata(claim);
+    const segmentedWeight = resolveEffectiveWeightSnapshot(
+      segmentedCoverageRes.status === "valid"
+        ? segmentedCoverageRes.coverage
+        : null,
+      input.userProfile?.weight_kg ?? null,
+    );
     const caloriesKcal = resolveCaloriesKcal({
       activityType: activity,
-      weightKg: input.userProfile?.weight_kg ?? null,
+      weightKg: segmentedWeight.weightKg,
       distanceKm: distance,
       activeSeconds: raw.movingTimeSec,
       fallbackCalories: input.workout.calories_kcal,
@@ -1000,9 +1050,14 @@ function reconcileClientResearch(
     distance,
     raw.durationSec,
   );
+  const aekfCoverageRes = resolveClientCoverageMetadata(claim);
+  const aekfWeight = resolveEffectiveWeightSnapshot(
+    aekfCoverageRes.status === "valid" ? aekfCoverageRes.coverage : null,
+    input.userProfile?.weight_kg ?? null,
+  );
   const caloriesKcal = resolveCaloriesKcal({
     activityType: input.workout.activity_type,
-    weightKg: input.userProfile?.weight_kg ?? null,
+    weightKg: aekfWeight.weightKg,
     distanceKm: distance,
     activeSeconds: raw.movingTimeSec,
     fallbackCalories: input.workout.calories_kcal,
@@ -1036,6 +1091,53 @@ function reconcileClientResearch(
       caloriesKcal,
       workoutValidityStatus: "partial",
     },
+  };
+}
+
+function resolveClientCoverageMetadata(claim: unknown) {
+  const top = extractMeasurementCoverage(claim);
+  if (top.status !== "legacy_absent") return top;
+  const audit = objectRecord(objectRecord(claim)?.audit);
+  if (audit != null) {
+    return extractMeasurementCoverage(audit);
+  }
+  return top;
+}
+
+function resolveEffectiveWeightSnapshot(
+  coverage: MeasurementCoverage | null,
+  profileWeightKg: number | null,
+): { weightKg: number | null; provenance: string } {
+  // Preserve historical client user_profile weight snapshots so later profile
+  // edits do not silently rewrite archived workout kcal estimates.
+  if (
+    coverage != null &&
+    coverage.weight_provenance === "user_profile" &&
+    coverage.weight_kg_used != null
+  ) {
+    return {
+      weightKg: coverage.weight_kg_used,
+      provenance: "user_profile",
+    };
+  }
+  if (
+    profileWeightKg != null && Number.isFinite(profileWeightKg) &&
+    profileWeightKg > 0
+  ) {
+    return {
+      weightKg: profileWeightKg,
+      provenance: "server_user_profile",
+    };
+  }
+  if (coverage != null && coverage.weight_kg_used != null) {
+    return {
+      weightKg: coverage.weight_kg_used,
+      provenance: coverage.weight_provenance,
+    };
+  }
+  return {
+    weightKg: null,
+    provenance: "unavailable",
   };
 }
 

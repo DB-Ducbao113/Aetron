@@ -6,6 +6,7 @@ import 'package:fitness_exercise_application/features/workout/domain/entities/wo
 import 'package:fitness_exercise_application/core/constants/db_tables.dart';
 import 'package:flutter/foundation.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:fitness_exercise_application/features/workout/domain/models/measurement_coverage_contract.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/scientific_result_metadata.dart';
 
 class WorkoutRemoteDataSource {
@@ -99,6 +100,8 @@ class WorkoutRemoteDataSource {
         'filtered_route': filtered,
         'reconstructed_route': reconstructed,
         'reconstruction_status': session.routeMatchStatus,
+        if (audit.containsKey(kMeasurementCoverageKey))
+          kMeasurementCoverageKey: audit[kMeasurementCoverageKey],
         'audit': audit,
       };
     } on FormatException {

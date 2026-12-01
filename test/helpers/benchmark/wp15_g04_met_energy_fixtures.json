@@ -1,0 +1,1549 @@
+{
+  "fixture_schema_version": 1,
+  "protocol_id": "WP15-G04-v1.0",
+  "source_doi": "10.1016/j.jshs.2023.10.010",
+  "km_per_mile": 1.609344,
+  "tagged_float_tokens": {
+    "nan": "__NAN__",
+    "pos_inf": "__POS_INF__",
+    "neg_inf": "__NEG_INF__"
+  },
+  "expected_counts": {
+    "published_rows": 38,
+    "unique_codes": 35,
+    "walking_codes": 9,
+    "running_codes": 19,
+    "cycling_codes": 7,
+    "monotonicity_points": 9000
+  },
+  "monotonicity_grid": {
+    "modes": [
+      "walking",
+      "running",
+      "cycling"
+    ],
+    "start_hundredths": 1,
+    "end_hundredths": 3000,
+    "step_mph": 0.01,
+    "canonical_table_sha256": "ea3a5fb6d1342a1c7f2a67c7c568884d77d80013822edabf39caaf372d6ec8e0"
+  },
+  "published_rows": [
+    {
+      "activity": "walking",
+      "mph": 0.0,
+      "expected_code": "17255",
+      "expected_met": 4.0
+    },
+    {
+      "activity": "walking",
+      "mph": 1.5,
+      "expected_code": "17151",
+      "expected_met": 2.3
+    },
+    {
+      "activity": "walking",
+      "mph": 2.2,
+      "expected_code": "17152",
+      "expected_met": 2.8
+    },
+    {
+      "activity": "walking",
+      "mph": 2.5,
+      "expected_code": "17170",
+      "expected_met": 3.0
+    },
+    {
+      "activity": "walking",
+      "mph": 3.0,
+      "expected_code": "17190",
+      "expected_met": 3.8
+    },
+    {
+      "activity": "walking",
+      "mph": 3.7,
+      "expected_code": "17200",
+      "expected_met": 4.8
+    },
+    {
+      "activity": "walking",
+      "mph": 4.2,
+      "expected_code": "17220",
+      "expected_met": 5.5
+    },
+    {
+      "activity": "walking",
+      "mph": 4.7,
+      "expected_code": "17230",
+      "expected_met": 7.0
+    },
+    {
+      "activity": "walking",
+      "mph": 5.1,
+      "expected_code": "17231",
+      "expected_met": 8.5
+    },
+    {
+      "activity": "running",
+      "mph": 0.0,
+      "expected_code": "12145",
+      "expected_met": 10.5
+    },
+    {
+      "activity": "running",
+      "mph": 2.6,
+      "expected_code": "12026",
+      "expected_met": 3.3
+    },
+    {
+      "activity": "running",
+      "mph": 3.2,
+      "expected_code": "12026",
+      "expected_met": 3.3
+    },
+    {
+      "activity": "running",
+      "mph": 3.7,
+      "expected_code": "12026",
+      "expected_met": 3.3
+    },
+    {
+      "activity": "running",
+      "mph": 4.0,
+      "expected_code": "12028",
+      "expected_met": 6.5
+    },
+    {
+      "activity": "running",
+      "mph": 4.1,
+      "expected_code": "12028",
+      "expected_met": 6.5
+    },
+    {
+      "activity": "running",
+      "mph": 4.5,
+      "expected_code": "12029",
+      "expected_met": 7.8
+    },
+    {
+      "activity": "running",
+      "mph": 5.1,
+      "expected_code": "12030",
+      "expected_met": 8.5
+    },
+    {
+      "activity": "running",
+      "mph": 5.6,
+      "expected_code": "12045",
+      "expected_met": 9.0
+    },
+    {
+      "activity": "running",
+      "mph": 6.2,
+      "expected_code": "12050",
+      "expected_met": 9.3
+    },
+    {
+      "activity": "running",
+      "mph": 6.7,
+      "expected_code": "12060",
+      "expected_met": 10.5
+    },
+    {
+      "activity": "running",
+      "mph": 7.0,
+      "expected_code": "12070",
+      "expected_met": 11.0
+    },
+    {
+      "activity": "running",
+      "mph": 7.5,
+      "expected_code": "12080",
+      "expected_met": 11.8
+    },
+    {
+      "activity": "running",
+      "mph": 8.0,
+      "expected_code": "12090",
+      "expected_met": 12.0
+    },
+    {
+      "activity": "running",
+      "mph": 8.6,
+      "expected_code": "12100",
+      "expected_met": 12.5
+    },
+    {
+      "activity": "running",
+      "mph": 9.0,
+      "expected_code": "12110",
+      "expected_met": 13.0
+    },
+    {
+      "activity": "running",
+      "mph": 9.5,
+      "expected_code": "12115",
+      "expected_met": 14.8
+    },
+    {
+      "activity": "running",
+      "mph": 10.0,
+      "expected_code": "12120",
+      "expected_met": 14.8
+    },
+    {
+      "activity": "running",
+      "mph": 11.0,
+      "expected_code": "12130",
+      "expected_met": 16.8
+    },
+    {
+      "activity": "running",
+      "mph": 12.0,
+      "expected_code": "12132",
+      "expected_met": 18.5
+    },
+    {
+      "activity": "running",
+      "mph": 13.0,
+      "expected_code": "12134",
+      "expected_met": 19.8
+    },
+    {
+      "activity": "running",
+      "mph": 14.0,
+      "expected_code": "12135",
+      "expected_met": 23.0
+    },
+    {
+      "activity": "cycling",
+      "mph": 0.0,
+      "expected_code": "01014",
+      "expected_met": 7.0
+    },
+    {
+      "activity": "cycling",
+      "mph": 9.0,
+      "expected_code": "01010",
+      "expected_met": 4.0
+    },
+    {
+      "activity": "cycling",
+      "mph": 11.0,
+      "expected_code": "01020",
+      "expected_met": 6.8
+    },
+    {
+      "activity": "cycling",
+      "mph": 13.0,
+      "expected_code": "01030",
+      "expected_met": 8.0
+    },
+    {
+      "activity": "cycling",
+      "mph": 15.0,
+      "expected_code": "01040",
+      "expected_met": 10.0
+    },
+    {
+      "activity": "cycling",
+      "mph": 17.0,
+      "expected_code": "01050",
+      "expected_met": 12.0
+    },
+    {
+      "activity": "cycling",
+      "mph": 21.0,
+      "expected_code": "01060",
+      "expected_met": 16.8
+    }
+  ],
+  "midpoint_boundaries": [
+    {
+      "activity": "walking",
+      "threshold_mph": 2.0,
+      "position": "below_1e-6",
+      "mph": 1.999999,
+      "expected_code": "17151",
+      "expected_met": 2.3
+    },
+    {
+      "activity": "walking",
+      "threshold_mph": 2.0,
+      "position": "exact",
+      "mph": 2.0,
+      "expected_code": "17152",
+      "expected_met": 2.8
+    },
+    {
+      "activity": "walking",
+      "threshold_mph": 2.0,
+      "position": "above_1e-6",
+      "mph": 2.000001,
+      "expected_code": "17152",
+      "expected_met": 2.8
+    },
+    {
+      "activity": "walking",
+      "threshold_mph": 2.45,
+      "position": "below_1e-6",
+      "mph": 2.449999,
+      "expected_code": "17152",
+      "expected_met": 2.8
+    },
+    {
+      "activity": "walking",
+      "threshold_mph": 2.45,
+      "position": "exact",
+      "mph": 2.45,
+      "expected_code": "17170",
+      "expected_met": 3.0
+    },
+    {
+      "activity": "walking",
+      "threshold_mph": 2.45,
+      "position": "above_1e-6",
+      "mph": 2.450001,
+      "expected_code": "17170",
+      "expected_met": 3.0
+    },
+    {
+      "activity": "walking",
+      "threshold_mph": 2.65,
+      "position": "below_1e-6",
+      "mph": 2.649999,
+      "expected_code": "17170",
+      "expected_met": 3.0
+    },
+    {
+      "activity": "walking",
+      "threshold_mph": 2.65,
+      "position": "exact",
+      "mph": 2.65,
+      "expected_code": "17190",
+      "expected_met": 3.8
+    },
+    {
+      "activity": "walking",
+      "threshold_mph": 2.65,
+      "position": "above_1e-6",
+      "mph": 2.650001,
+      "expected_code": "17190",
+      "expected_met": 3.8
+    },
+    {
+      "activity": "walking",
+      "threshold_mph": 3.45,
+      "position": "below_1e-6",
+      "mph": 3.449999,
+      "expected_code": "17190",
+      "expected_met": 3.8
+    },
+    {
+      "activity": "walking",
+      "threshold_mph": 3.45,
+      "position": "exact",
+      "mph": 3.45,
+      "expected_code": "17200",
+      "expected_met": 4.8
+    },
+    {
+      "activity": "walking",
+      "threshold_mph": 3.45,
+      "position": "above_1e-6",
+      "mph": 3.450001,
+      "expected_code": "17200",
+      "expected_met": 4.8
+    },
+    {
+      "activity": "walking",
+      "threshold_mph": 3.95,
+      "position": "below_1e-6",
+      "mph": 3.949999,
+      "expected_code": "17200",
+      "expected_met": 4.8
+    },
+    {
+      "activity": "walking",
+      "threshold_mph": 3.95,
+      "position": "exact",
+      "mph": 3.95,
+      "expected_code": "17220",
+      "expected_met": 5.5
+    },
+    {
+      "activity": "walking",
+      "threshold_mph": 3.95,
+      "position": "above_1e-6",
+      "mph": 3.950001,
+      "expected_code": "17220",
+      "expected_met": 5.5
+    },
+    {
+      "activity": "walking",
+      "threshold_mph": 4.45,
+      "position": "below_1e-6",
+      "mph": 4.449999,
+      "expected_code": "17220",
+      "expected_met": 5.5
+    },
+    {
+      "activity": "walking",
+      "threshold_mph": 4.45,
+      "position": "exact",
+      "mph": 4.45,
+      "expected_code": "17230",
+      "expected_met": 7.0
+    },
+    {
+      "activity": "walking",
+      "threshold_mph": 4.45,
+      "position": "above_1e-6",
+      "mph": 4.450001,
+      "expected_code": "17230",
+      "expected_met": 7.0
+    },
+    {
+      "activity": "walking",
+      "threshold_mph": 4.95,
+      "position": "below_1e-6",
+      "mph": 4.949999,
+      "expected_code": "17230",
+      "expected_met": 7.0
+    },
+    {
+      "activity": "walking",
+      "threshold_mph": 4.95,
+      "position": "exact",
+      "mph": 4.95,
+      "expected_code": "17231",
+      "expected_met": 8.5
+    },
+    {
+      "activity": "walking",
+      "threshold_mph": 4.95,
+      "position": "above_1e-6",
+      "mph": 4.950001,
+      "expected_code": "17231",
+      "expected_met": 8.5
+    },
+    {
+      "activity": "running",
+      "threshold_mph": 3.85,
+      "position": "below_1e-6",
+      "mph": 3.849999,
+      "expected_code": "12026",
+      "expected_met": 3.3
+    },
+    {
+      "activity": "running",
+      "threshold_mph": 3.85,
+      "position": "exact",
+      "mph": 3.85,
+      "expected_code": "12028",
+      "expected_met": 6.5
+    },
+    {
+      "activity": "running",
+      "threshold_mph": 3.85,
+      "position": "above_1e-6",
+      "mph": 3.850001,
+      "expected_code": "12028",
+      "expected_met": 6.5
+    },
+    {
+      "activity": "running",
+      "threshold_mph": 4.25,
+      "position": "below_1e-6",
+      "mph": 4.249999,
+      "expected_code": "12028",
+      "expected_met": 6.5
+    },
+    {
+      "activity": "running",
+      "threshold_mph": 4.25,
+      "position": "exact",
+      "mph": 4.25,
+      "expected_code": "12029",
+      "expected_met": 7.8
+    },
+    {
+      "activity": "running",
+      "threshold_mph": 4.25,
+      "position": "above_1e-6",
+      "mph": 4.250001,
+      "expected_code": "12029",
+      "expected_met": 7.8
+    },
+    {
+      "activity": "running",
+      "threshold_mph": 4.9,
+      "position": "below_1e-6",
+      "mph": 4.899999,
+      "expected_code": "12029",
+      "expected_met": 7.8
+    },
+    {
+      "activity": "running",
+      "threshold_mph": 4.9,
+      "position": "exact",
+      "mph": 4.9,
+      "expected_code": "12030",
+      "expected_met": 8.5
+    },
+    {
+      "activity": "running",
+      "threshold_mph": 4.9,
+      "position": "above_1e-6",
+      "mph": 4.900001,
+      "expected_code": "12030",
+      "expected_met": 8.5
+    },
+    {
+      "activity": "running",
+      "threshold_mph": 5.35,
+      "position": "below_1e-6",
+      "mph": 5.349999,
+      "expected_code": "12030",
+      "expected_met": 8.5
+    },
+    {
+      "activity": "running",
+      "threshold_mph": 5.35,
+      "position": "exact",
+      "mph": 5.35,
+      "expected_code": "12030",
+      "expected_met": 8.5,
+      "note": "IEEE-754 roundtrip (5.35 * 1.609344) / 1.609344 = 5.349999999999999 < 5.35 (1 ULP below threshold in both Dart VM and V8/Deno)"
+    },
+    {
+      "activity": "running",
+      "threshold_mph": 5.35,
+      "position": "above_1e-6",
+      "mph": 5.350001,
+      "expected_code": "12045",
+      "expected_met": 9.0
+    },
+    {
+      "activity": "running",
+      "threshold_mph": 5.9,
+      "position": "below_1e-6",
+      "mph": 5.899999,
+      "expected_code": "12045",
+      "expected_met": 9.0
+    },
+    {
+      "activity": "running",
+      "threshold_mph": 5.9,
+      "position": "exact",
+      "mph": 5.9,
+      "expected_code": "12050",
+      "expected_met": 9.3
+    },
+    {
+      "activity": "running",
+      "threshold_mph": 5.9,
+      "position": "above_1e-6",
+      "mph": 5.900001,
+      "expected_code": "12050",
+      "expected_met": 9.3
+    },
+    {
+      "activity": "running",
+      "threshold_mph": 6.5,
+      "position": "below_1e-6",
+      "mph": 6.499999,
+      "expected_code": "12050",
+      "expected_met": 9.3
+    },
+    {
+      "activity": "running",
+      "threshold_mph": 6.5,
+      "position": "exact",
+      "mph": 6.5,
+      "expected_code": "12060",
+      "expected_met": 10.5
+    },
+    {
+      "activity": "running",
+      "threshold_mph": 6.5,
+      "position": "above_1e-6",
+      "mph": 6.500001,
+      "expected_code": "12060",
+      "expected_met": 10.5
+    },
+    {
+      "activity": "running",
+      "threshold_mph": 6.85,
+      "position": "below_1e-6",
+      "mph": 6.849999,
+      "expected_code": "12060",
+      "expected_met": 10.5
+    },
+    {
+      "activity": "running",
+      "threshold_mph": 6.85,
+      "position": "exact",
+      "mph": 6.85,
+      "expected_code": "12060",
+      "expected_met": 10.5,
+      "note": "IEEE-754 roundtrip (6.85 * 1.609344) / 1.609344 = 6.849999999999999 < 6.85 (1 ULP below threshold in both Dart VM and V8/Deno)"
+    },
+    {
+      "activity": "running",
+      "threshold_mph": 6.85,
+      "position": "above_1e-6",
+      "mph": 6.850001,
+      "expected_code": "12070",
+      "expected_met": 11.0
+    },
+    {
+      "activity": "running",
+      "threshold_mph": 7.25,
+      "position": "below_1e-6",
+      "mph": 7.249999,
+      "expected_code": "12070",
+      "expected_met": 11.0
+    },
+    {
+      "activity": "running",
+      "threshold_mph": 7.25,
+      "position": "exact",
+      "mph": 7.25,
+      "expected_code": "12080",
+      "expected_met": 11.8
+    },
+    {
+      "activity": "running",
+      "threshold_mph": 7.25,
+      "position": "above_1e-6",
+      "mph": 7.250001,
+      "expected_code": "12080",
+      "expected_met": 11.8
+    },
+    {
+      "activity": "running",
+      "threshold_mph": 7.75,
+      "position": "below_1e-6",
+      "mph": 7.749999,
+      "expected_code": "12080",
+      "expected_met": 11.8
+    },
+    {
+      "activity": "running",
+      "threshold_mph": 7.75,
+      "position": "exact",
+      "mph": 7.75,
+      "expected_code": "12090",
+      "expected_met": 12.0
+    },
+    {
+      "activity": "running",
+      "threshold_mph": 7.75,
+      "position": "above_1e-6",
+      "mph": 7.750001,
+      "expected_code": "12090",
+      "expected_met": 12.0
+    },
+    {
+      "activity": "running",
+      "threshold_mph": 8.3,
+      "position": "below_1e-6",
+      "mph": 8.299999,
+      "expected_code": "12090",
+      "expected_met": 12.0
+    },
+    {
+      "activity": "running",
+      "threshold_mph": 8.3,
+      "position": "exact",
+      "mph": 8.3,
+      "expected_code": "12100",
+      "expected_met": 12.5
+    },
+    {
+      "activity": "running",
+      "threshold_mph": 8.3,
+      "position": "above_1e-6",
+      "mph": 8.300001,
+      "expected_code": "12100",
+      "expected_met": 12.5
+    },
+    {
+      "activity": "running",
+      "threshold_mph": 8.8,
+      "position": "below_1e-6",
+      "mph": 8.799999,
+      "expected_code": "12100",
+      "expected_met": 12.5
+    },
+    {
+      "activity": "running",
+      "threshold_mph": 8.8,
+      "position": "exact",
+      "mph": 8.8,
+      "expected_code": "12110",
+      "expected_met": 13.0
+    },
+    {
+      "activity": "running",
+      "threshold_mph": 8.8,
+      "position": "above_1e-6",
+      "mph": 8.800001,
+      "expected_code": "12110",
+      "expected_met": 13.0
+    },
+    {
+      "activity": "running",
+      "threshold_mph": 9.15,
+      "position": "below_1e-6",
+      "mph": 9.149999,
+      "expected_code": "12110",
+      "expected_met": 13.0
+    },
+    {
+      "activity": "running",
+      "threshold_mph": 9.15,
+      "position": "exact",
+      "mph": 9.15,
+      "expected_code": "12115",
+      "expected_met": 14.8
+    },
+    {
+      "activity": "running",
+      "threshold_mph": 9.15,
+      "position": "above_1e-6",
+      "mph": 9.150001,
+      "expected_code": "12115",
+      "expected_met": 14.8
+    },
+    {
+      "activity": "running",
+      "threshold_mph": 9.8,
+      "position": "below_1e-6",
+      "mph": 9.799999,
+      "expected_code": "12115",
+      "expected_met": 14.8
+    },
+    {
+      "activity": "running",
+      "threshold_mph": 9.8,
+      "position": "exact",
+      "mph": 9.8,
+      "expected_code": "12120",
+      "expected_met": 14.8
+    },
+    {
+      "activity": "running",
+      "threshold_mph": 9.8,
+      "position": "above_1e-6",
+      "mph": 9.800001,
+      "expected_code": "12120",
+      "expected_met": 14.8
+    },
+    {
+      "activity": "running",
+      "threshold_mph": 10.5,
+      "position": "below_1e-6",
+      "mph": 10.499999,
+      "expected_code": "12120",
+      "expected_met": 14.8
+    },
+    {
+      "activity": "running",
+      "threshold_mph": 10.5,
+      "position": "exact",
+      "mph": 10.5,
+      "expected_code": "12130",
+      "expected_met": 16.8
+    },
+    {
+      "activity": "running",
+      "threshold_mph": 10.5,
+      "position": "above_1e-6",
+      "mph": 10.500001,
+      "expected_code": "12130",
+      "expected_met": 16.8
+    },
+    {
+      "activity": "running",
+      "threshold_mph": 11.5,
+      "position": "below_1e-6",
+      "mph": 11.499999,
+      "expected_code": "12130",
+      "expected_met": 16.8
+    },
+    {
+      "activity": "running",
+      "threshold_mph": 11.5,
+      "position": "exact",
+      "mph": 11.5,
+      "expected_code": "12132",
+      "expected_met": 18.5
+    },
+    {
+      "activity": "running",
+      "threshold_mph": 11.5,
+      "position": "above_1e-6",
+      "mph": 11.500001,
+      "expected_code": "12132",
+      "expected_met": 18.5
+    },
+    {
+      "activity": "running",
+      "threshold_mph": 12.5,
+      "position": "below_1e-6",
+      "mph": 12.499999,
+      "expected_code": "12132",
+      "expected_met": 18.5
+    },
+    {
+      "activity": "running",
+      "threshold_mph": 12.5,
+      "position": "exact",
+      "mph": 12.5,
+      "expected_code": "12134",
+      "expected_met": 19.8
+    },
+    {
+      "activity": "running",
+      "threshold_mph": 12.5,
+      "position": "above_1e-6",
+      "mph": 12.500001,
+      "expected_code": "12134",
+      "expected_met": 19.8
+    },
+    {
+      "activity": "running",
+      "threshold_mph": 13.5,
+      "position": "below_1e-6",
+      "mph": 13.499999,
+      "expected_code": "12134",
+      "expected_met": 19.8
+    },
+    {
+      "activity": "running",
+      "threshold_mph": 13.5,
+      "position": "exact",
+      "mph": 13.5,
+      "expected_code": "12135",
+      "expected_met": 23.0
+    },
+    {
+      "activity": "running",
+      "threshold_mph": 13.5,
+      "position": "above_1e-6",
+      "mph": 13.500001,
+      "expected_code": "12135",
+      "expected_met": 23.0
+    },
+    {
+      "activity": "cycling",
+      "threshold_mph": 10.0,
+      "position": "below_1e-6",
+      "mph": 9.999999,
+      "expected_code": "01010",
+      "expected_met": 4.0
+    },
+    {
+      "activity": "cycling",
+      "threshold_mph": 10.0,
+      "position": "exact",
+      "mph": 10.0,
+      "expected_code": "01020",
+      "expected_met": 6.8
+    },
+    {
+      "activity": "cycling",
+      "threshold_mph": 10.0,
+      "position": "above_1e-6",
+      "mph": 10.000001,
+      "expected_code": "01020",
+      "expected_met": 6.8
+    },
+    {
+      "activity": "cycling",
+      "threshold_mph": 12.0,
+      "position": "below_1e-6",
+      "mph": 11.999999,
+      "expected_code": "01020",
+      "expected_met": 6.8
+    },
+    {
+      "activity": "cycling",
+      "threshold_mph": 12.0,
+      "position": "exact",
+      "mph": 12.0,
+      "expected_code": "01030",
+      "expected_met": 8.0
+    },
+    {
+      "activity": "cycling",
+      "threshold_mph": 12.0,
+      "position": "above_1e-6",
+      "mph": 12.000001,
+      "expected_code": "01030",
+      "expected_met": 8.0
+    },
+    {
+      "activity": "cycling",
+      "threshold_mph": 14.0,
+      "position": "below_1e-6",
+      "mph": 13.999999,
+      "expected_code": "01030",
+      "expected_met": 8.0
+    },
+    {
+      "activity": "cycling",
+      "threshold_mph": 14.0,
+      "position": "exact",
+      "mph": 14.0,
+      "expected_code": "01040",
+      "expected_met": 10.0
+    },
+    {
+      "activity": "cycling",
+      "threshold_mph": 14.0,
+      "position": "above_1e-6",
+      "mph": 14.000001,
+      "expected_code": "01040",
+      "expected_met": 10.0
+    },
+    {
+      "activity": "cycling",
+      "threshold_mph": 16.0,
+      "position": "below_1e-6",
+      "mph": 15.999999,
+      "expected_code": "01040",
+      "expected_met": 10.0
+    },
+    {
+      "activity": "cycling",
+      "threshold_mph": 16.0,
+      "position": "exact",
+      "mph": 16.0,
+      "expected_code": "01050",
+      "expected_met": 12.0
+    },
+    {
+      "activity": "cycling",
+      "threshold_mph": 16.0,
+      "position": "above_1e-6",
+      "mph": 16.000001,
+      "expected_code": "01050",
+      "expected_met": 12.0
+    },
+    {
+      "activity": "cycling",
+      "threshold_mph": 20.0,
+      "position": "below_1e-6",
+      "mph": 19.999999,
+      "expected_code": "01050",
+      "expected_met": 12.0
+    },
+    {
+      "activity": "cycling",
+      "threshold_mph": 20.0,
+      "position": "exact",
+      "mph": 20.0,
+      "expected_code": "01050",
+      "expected_met": 12.0,
+      "note": "Closed upper bound mph <= 20.0 maps to 01050 (12.0 MET)"
+    },
+    {
+      "activity": "cycling",
+      "threshold_mph": 20.0,
+      "position": "above_1e-6",
+      "mph": 20.000001,
+      "expected_code": "01060",
+      "expected_met": 16.8
+    }
+  ],
+  "extreme_clamping": [
+    {
+      "activity": "walking",
+      "mph": 0.01,
+      "expected_code": "17151",
+      "expected_met": 2.3
+    },
+    {
+      "activity": "walking",
+      "mph": 1.999,
+      "expected_code": "17151",
+      "expected_met": 2.3
+    },
+    {
+      "activity": "walking",
+      "mph": 2.599,
+      "expected_code": "17170",
+      "expected_met": 3.0
+    },
+    {
+      "activity": "walking",
+      "mph": 5.51,
+      "expected_code": "17231",
+      "expected_met": 8.5
+    },
+    {
+      "activity": "walking",
+      "mph": 35.0,
+      "expected_code": "17231",
+      "expected_met": 8.5
+    },
+    {
+      "activity": "running",
+      "mph": 0.01,
+      "expected_code": "12026",
+      "expected_met": 3.3
+    },
+    {
+      "activity": "running",
+      "mph": 1.999,
+      "expected_code": "12026",
+      "expected_met": 3.3
+    },
+    {
+      "activity": "running",
+      "mph": 2.599,
+      "expected_code": "12026",
+      "expected_met": 3.3
+    },
+    {
+      "activity": "running",
+      "mph": 5.51,
+      "expected_code": "12045",
+      "expected_met": 9.0
+    },
+    {
+      "activity": "running",
+      "mph": 14.01,
+      "expected_code": "12135",
+      "expected_met": 23.0
+    },
+    {
+      "activity": "running",
+      "mph": 35.0,
+      "expected_code": "12135",
+      "expected_met": 23.0
+    },
+    {
+      "activity": "cycling",
+      "mph": 0.01,
+      "expected_code": "01010",
+      "expected_met": 4.0
+    },
+    {
+      "activity": "cycling",
+      "mph": 1.999,
+      "expected_code": "01010",
+      "expected_met": 4.0
+    },
+    {
+      "activity": "cycling",
+      "mph": 19.5,
+      "expected_code": "01050",
+      "expected_met": 12.0
+    },
+    {
+      "activity": "cycling",
+      "mph": 20.0,
+      "expected_code": "01050",
+      "expected_met": 12.0
+    },
+    {
+      "activity": "cycling",
+      "mph": 20.001,
+      "expected_code": "01060",
+      "expected_met": 16.8
+    },
+    {
+      "activity": "cycling",
+      "mph": 35.0,
+      "expected_code": "01060",
+      "expected_met": 16.8
+    }
+  ],
+  "case_variants": [
+    {
+      "activity": "Walking",
+      "mph": 3.0,
+      "expected_code": "17190",
+      "expected_met": 3.8
+    },
+    {
+      "activity": "WALKING",
+      "mph": 3.0,
+      "expected_code": "17190",
+      "expected_met": 3.8
+    },
+    {
+      "activity": "wAlKiNg",
+      "mph": 4.7,
+      "expected_code": "17230",
+      "expected_met": 7.0
+    },
+    {
+      "activity": "Running",
+      "mph": 6.2,
+      "expected_code": "12050",
+      "expected_met": 9.3
+    },
+    {
+      "activity": "RUNNING",
+      "mph": 6.2,
+      "expected_code": "12050",
+      "expected_met": 9.3
+    },
+    {
+      "activity": "rUnNiNg",
+      "mph": 10.0,
+      "expected_code": "12120",
+      "expected_met": 14.8
+    },
+    {
+      "activity": "Cycling",
+      "mph": 15.0,
+      "expected_code": "01040",
+      "expected_met": 10.0
+    },
+    {
+      "activity": "CYCLING",
+      "mph": 15.0,
+      "expected_code": "01040",
+      "expected_met": 10.0
+    },
+    {
+      "activity": "cYcLiNg",
+      "mph": 21.0,
+      "expected_code": "01060",
+      "expected_met": 16.8
+    },
+    {
+      "activity": "Yoga",
+      "mph": 3.0,
+      "expected_code": null,
+      "expected_met": null
+    },
+    {
+      "activity": "Swimming",
+      "mph": 2.0,
+      "expected_code": null,
+      "expected_met": null
+    }
+  ],
+  "invalid_speeds": [
+    {
+      "activity": "walking",
+      "speed_kmh_token": "0",
+      "expected_code": "17255",
+      "expected_met": 4.0
+    },
+    {
+      "activity": "walking",
+      "speed_kmh_token": "-1",
+      "expected_code": "17255",
+      "expected_met": 4.0
+    },
+    {
+      "activity": "walking",
+      "speed_kmh_token": "__NAN__",
+      "expected_code": "17255",
+      "expected_met": 4.0
+    },
+    {
+      "activity": "walking",
+      "speed_kmh_token": "__POS_INF__",
+      "expected_code": "17255",
+      "expected_met": 4.0
+    },
+    {
+      "activity": "walking",
+      "speed_kmh_token": "__NEG_INF__",
+      "expected_code": "17255",
+      "expected_met": 4.0
+    },
+    {
+      "activity": "running",
+      "speed_kmh_token": "0",
+      "expected_code": "12145",
+      "expected_met": 10.5
+    },
+    {
+      "activity": "running",
+      "speed_kmh_token": "-1",
+      "expected_code": "12145",
+      "expected_met": 10.5
+    },
+    {
+      "activity": "running",
+      "speed_kmh_token": "__NAN__",
+      "expected_code": "12145",
+      "expected_met": 10.5
+    },
+    {
+      "activity": "running",
+      "speed_kmh_token": "__POS_INF__",
+      "expected_code": "12145",
+      "expected_met": 10.5
+    },
+    {
+      "activity": "running",
+      "speed_kmh_token": "__NEG_INF__",
+      "expected_code": "12145",
+      "expected_met": 10.5
+    },
+    {
+      "activity": "cycling",
+      "speed_kmh_token": "0",
+      "expected_code": "01014",
+      "expected_met": 7.0
+    },
+    {
+      "activity": "cycling",
+      "speed_kmh_token": "-1",
+      "expected_code": "01014",
+      "expected_met": 7.0
+    },
+    {
+      "activity": "cycling",
+      "speed_kmh_token": "__NAN__",
+      "expected_code": "01014",
+      "expected_met": 7.0
+    },
+    {
+      "activity": "cycling",
+      "speed_kmh_token": "__POS_INF__",
+      "expected_code": "01014",
+      "expected_met": 7.0
+    },
+    {
+      "activity": "cycling",
+      "speed_kmh_token": "__NEG_INF__",
+      "expected_code": "01014",
+      "expected_met": 7.0
+    }
+  ],
+  "energy_formula_cases": [
+    {
+      "id": "E01_walk_standard_male",
+      "activity": "Walking",
+      "weight_kg": 70.0,
+      "distance_m": 3000.0,
+      "elapsed_sec": 2400,
+      "moving_sec": 1800,
+      "gender": "male",
+      "expected_code": "17200",
+      "expected_met": 4.8,
+      "expected_unrounded_kcal": 168.0,
+      "expected_rounded_kcal": 168,
+      "valid_weight": true
+    },
+    {
+      "id": "E02_walk_standard_female",
+      "activity": "Walking",
+      "weight_kg": 70.0,
+      "distance_m": 3000.0,
+      "elapsed_sec": 2400,
+      "moving_sec": 1800,
+      "gender": "female",
+      "expected_code": "17200",
+      "expected_met": 4.8,
+      "expected_unrounded_kcal": 168.0,
+      "expected_rounded_kcal": 168,
+      "valid_weight": true
+    },
+    {
+      "id": "E03_run_5k_male",
+      "activity": "Running",
+      "weight_kg": 70.0,
+      "distance_m": 5000.0,
+      "elapsed_sec": 1800,
+      "moving_sec": 1500,
+      "gender": "male",
+      "expected_code": "12080",
+      "expected_met": 11.8,
+      "expected_unrounded_kcal": 344.1666666666667,
+      "expected_rounded_kcal": 344,
+      "valid_weight": true
+    },
+    {
+      "id": "E04_run_5k_female",
+      "activity": "Running",
+      "weight_kg": 70.0,
+      "distance_m": 5000.0,
+      "elapsed_sec": 1800,
+      "moving_sec": 1500,
+      "gender": "female",
+      "expected_code": "12080",
+      "expected_met": 11.8,
+      "expected_unrounded_kcal": 344.1666666666667,
+      "expected_rounded_kcal": 344,
+      "valid_weight": true
+    },
+    {
+      "id": "E05_run_half_marathon_heavy",
+      "activity": "Running",
+      "weight_kg": 110.0,
+      "distance_m": 21097.5,
+      "elapsed_sec": 7200,
+      "moving_sec": 7200,
+      "gender": "male",
+      "expected_code": "12060",
+      "expected_met": 10.5,
+      "expected_unrounded_kcal": 2310.0,
+      "expected_rounded_kcal": 2310,
+      "valid_weight": true
+    },
+    {
+      "id": "E06_run_light_weight",
+      "activity": "Running",
+      "weight_kg": 45.0,
+      "distance_m": 1000.0,
+      "elapsed_sec": 360,
+      "moving_sec": 300,
+      "gender": "female",
+      "expected_code": "12080",
+      "expected_met": 11.8,
+      "expected_unrounded_kcal": 44.25,
+      "expected_rounded_kcal": 44,
+      "valid_weight": true
+    },
+    {
+      "id": "E07_cycle_moderate_85_5kg",
+      "activity": "Cycling",
+      "weight_kg": 85.5,
+      "distance_m": 21097.5,
+      "elapsed_sec": 3600,
+      "moving_sec": 3600,
+      "gender": "male",
+      "expected_code": "01030",
+      "expected_met": 8.0,
+      "expected_unrounded_kcal": 684.0,
+      "expected_rounded_kcal": 684,
+      "valid_weight": true
+    },
+    {
+      "id": "E08_cycle_fast_over_20mph",
+      "activity": "Cycling",
+      "weight_kg": 60.0,
+      "distance_m": 35000.0,
+      "elapsed_sec": 3600,
+      "moving_sec": 3600,
+      "gender": "female",
+      "expected_code": "01060",
+      "expected_met": 16.8,
+      "expected_unrounded_kcal": 1008.0,
+      "expected_rounded_kcal": 1008,
+      "valid_weight": true
+    },
+    {
+      "id": "E09_cycle_exact_20mph",
+      "activity": "Cycling",
+      "weight_kg": 70.0,
+      "distance_m": 32186.88,
+      "elapsed_sec": 3600,
+      "moving_sec": 3600,
+      "gender": "male",
+      "expected_code": "01050",
+      "expected_met": 12.0,
+      "expected_unrounded_kcal": 840.0,
+      "expected_rounded_kcal": 840,
+      "valid_weight": true
+    },
+    {
+      "id": "E10_walk_null_moving_uses_elapsed",
+      "activity": "Walking",
+      "weight_kg": 60.0,
+      "distance_m": 1000.0,
+      "elapsed_sec": 600,
+      "moving_sec": null,
+      "gender": "male",
+      "expected_code": "17200",
+      "expected_met": 4.8,
+      "expected_unrounded_kcal": 48.0,
+      "expected_rounded_kcal": 48,
+      "valid_weight": true
+    },
+    {
+      "id": "E11_run_1m_1s",
+      "activity": "Running",
+      "weight_kg": 70.0,
+      "distance_m": 1.0,
+      "elapsed_sec": 1,
+      "moving_sec": 1,
+      "gender": "male",
+      "expected_code": "12026",
+      "expected_met": 3.3,
+      "expected_unrounded_kcal": 0.06416666666666666,
+      "expected_rounded_kcal": 0,
+      "valid_weight": true
+    },
+    {
+      "id": "E12_walk_500m_300s",
+      "activity": "Walking",
+      "weight_kg": 85.5,
+      "distance_m": 500.0,
+      "elapsed_sec": 600,
+      "moving_sec": 300,
+      "gender": "female",
+      "expected_code": "17200",
+      "expected_met": 4.8,
+      "expected_unrounded_kcal": 34.2,
+      "expected_rounded_kcal": 34,
+      "valid_weight": true
+    },
+    {
+      "id": "E13_walk_zero_distance",
+      "activity": "Walking",
+      "weight_kg": 70.0,
+      "distance_m": 0.0,
+      "elapsed_sec": 1800,
+      "moving_sec": 1800,
+      "gender": "male",
+      "expected_code": "17255",
+      "expected_met": 4.0,
+      "expected_unrounded_kcal": 0.0,
+      "expected_rounded_kcal": 0,
+      "valid_weight": true
+    },
+    {
+      "id": "E14_run_zero_distance",
+      "activity": "Running",
+      "weight_kg": 70.0,
+      "distance_m": 0.0,
+      "elapsed_sec": 1800,
+      "moving_sec": 1800,
+      "gender": "female",
+      "expected_code": "12145",
+      "expected_met": 10.5,
+      "expected_unrounded_kcal": 0.0,
+      "expected_rounded_kcal": 0,
+      "valid_weight": true
+    },
+    {
+      "id": "E15_cycle_zero_distance",
+      "activity": "Cycling",
+      "weight_kg": 70.0,
+      "distance_m": 0.0,
+      "elapsed_sec": 1800,
+      "moving_sec": 1800,
+      "gender": "male",
+      "expected_code": "01014",
+      "expected_met": 7.0,
+      "expected_unrounded_kcal": 0.0,
+      "expected_rounded_kcal": 0,
+      "valid_weight": true
+    },
+    {
+      "id": "E16_walk_zero_moving",
+      "activity": "Walking",
+      "weight_kg": 70.0,
+      "distance_m": 1000.0,
+      "elapsed_sec": 600,
+      "moving_sec": 0,
+      "gender": "male",
+      "expected_code": "17255",
+      "expected_met": 4.0,
+      "expected_unrounded_kcal": 0.0,
+      "expected_rounded_kcal": 0,
+      "valid_weight": true
+    },
+    {
+      "id": "E17_run_zero_moving",
+      "activity": "Running",
+      "weight_kg": 70.0,
+      "distance_m": 5000.0,
+      "elapsed_sec": 1800,
+      "moving_sec": 0,
+      "gender": "female",
+      "expected_code": "12145",
+      "expected_met": 10.5,
+      "expected_unrounded_kcal": 0.0,
+      "expected_rounded_kcal": 0,
+      "valid_weight": true
+    },
+    {
+      "id": "E18_cycle_zero_moving",
+      "activity": "Cycling",
+      "weight_kg": 70.0,
+      "distance_m": 5000.0,
+      "elapsed_sec": 1800,
+      "moving_sec": 0,
+      "gender": "male",
+      "expected_code": "01014",
+      "expected_met": 7.0,
+      "expected_unrounded_kcal": 0.0,
+      "expected_rounded_kcal": 0,
+      "valid_weight": true
+    },
+    {
+      "id": "E19_run_zero_elapsed_null_moving",
+      "activity": "Running",
+      "weight_kg": 70.0,
+      "distance_m": 1000.0,
+      "elapsed_sec": 0,
+      "moving_sec": null,
+      "gender": "male",
+      "expected_code": "12145",
+      "expected_met": 10.5,
+      "expected_unrounded_kcal": 0.0,
+      "expected_rounded_kcal": 0,
+      "valid_weight": true
+    },
+    {
+      "id": "E20_invalid_weight_zero",
+      "activity": "Running",
+      "weight_kg": 0.0,
+      "distance_m": 5000.0,
+      "elapsed_sec": 1500,
+      "moving_sec": 1500,
+      "gender": "male",
+      "expected_code": "12080",
+      "expected_met": 11.8,
+      "expected_unrounded_kcal": 0.0,
+      "expected_rounded_kcal": 0,
+      "valid_weight": false
+    },
+    {
+      "id": "E21_invalid_weight_negative",
+      "activity": "Walking",
+      "weight_kg": -5.0,
+      "distance_m": 1000.0,
+      "elapsed_sec": 600,
+      "moving_sec": 600,
+      "gender": "female",
+      "expected_code": "17200",
+      "expected_met": 4.8,
+      "expected_unrounded_kcal": 0.0,
+      "expected_rounded_kcal": 0,
+      "valid_weight": false
+    },
+    {
+      "id": "E22_invalid_weight_nan",
+      "activity": "Cycling",
+      "weight_kg": "__NAN__",
+      "distance_m": 5000.0,
+      "elapsed_sec": 900,
+      "moving_sec": 900,
+      "gender": "male",
+      "expected_code": "01030",
+      "expected_met": 8.0,
+      "expected_unrounded_kcal": 0.0,
+      "expected_rounded_kcal": 0,
+      "valid_weight": false
+    },
+    {
+      "id": "E23_invalid_weight_pos_inf",
+      "activity": "Running",
+      "weight_kg": "__POS_INF__",
+      "distance_m": 5000.0,
+      "elapsed_sec": 1500,
+      "moving_sec": 1500,
+      "gender": "male",
+      "expected_code": "12080",
+      "expected_met": 11.8,
+      "expected_unrounded_kcal": 0.0,
+      "expected_rounded_kcal": 0,
+      "valid_weight": false
+    }
+  ]
+}
