@@ -1,0 +1,756 @@
+{
+  "approval_sha": "cf651ffdeb4216d568c899cc586958823477673f",
+  "runtime_sha": "0991a8cbbc7175ea598e04c773e14585e4874247",
+  "runtime_code_baseline_sha": "4b523f0ecfc1387ca7fe60d7d574590d32917eb3",
+  "flutter_sdk": "Flutter 3.47.1 / Dart 3.13.1",
+  "deno_sdk": "2.9.7",
+  "deterministic_host_only": true,
+  "candidate_scoring_or_device_testing": false,
+  "production_diff": [],
+  "protected_groups": [],
+  "flutter_results": {
+    "exit": 1,
+    "pass": 1,
+    "fail": 8,
+    "skip": 0,
+    "scoped_static_analysis_exit": 0
+  },
+  "worker_results": {
+    "exit": 0,
+    "rows": 9,
+    "same_structural_coverage": 9,
+    "deno_check_exit": 0
+  },
+  "sha256": {
+    "fixture_patch": "5b922a4f838b331a1792da7708415b1902e4bc09e7200d3ae412c9cc84d38019",
+    "worker_replay": "6c8149d25ad7a11dba51030c64c07533ca3f9abfccd521c81fc6c72ef7fcfa0b",
+    "flutter_log": "d06313f024afe989bfef113a3a51184195f20acd569c79057c1c7be598a8edf0",
+    "worker_output": "b0a95a94df12dc250f381a71cee074f44dd32a31a93b9811e2e543593d3d86b0",
+    "scoped_analysis_log": "4dde4af01caa654075a68a2d330096d1ca8ab53740b5e43c5358434ab8fb0224",
+    "executed_patch_with_context": "7edd235f4285ccd4dddf38caf507052a62723a3e049d4fb15c4134e49cbad3ce"
+  },
+  "development_attempts": [
+    {
+      "log_sha256": "1aa158d4a5ea7c2d8a5fe31a7825aff96fdae2645cd76a1d645695a9bdcd5320",
+      "patch_sha256": "d8c87558435874982780a1d9034a6bfec3ee92847590f2fe91b0d6ccf9e562e7",
+      "why": "Initial compound GPS anchor expectation failed before evaluating alignment. Seven independent red cases and one control reached their respective assertions."
+    },
+    {
+      "log_sha256": "6b048c8b7e50406655cedab501f53fb1a3279b5d949837640c61a0c451d7fe5a",
+      "patch_sha256": "d8c87558435874982780a1d9034a6bfec3ee92847590f2fe91b0d6ccf9e562e7",
+      "why": "Same preliminary patch ran again after an attachment utility aborted before writing. Output was retained as setup evidence."
+    },
+    {
+      "log_sha256": "b54407c7d9814130ab039844f882020a681a3ecbe88c502994d3c4c776219197",
+      "patch_sha256": "f981083c49fbf692af3cdce464f16a1526d66871a054e7fdb39d8bb77b13a295",
+      "why": "Worker export wired. Stronger GPS changes were rejected by the existing kinematic gate. The final fixture treats the intermediate capture as rejected and asserts the actual observed following edge."
+    }
+  ],
+  "cases": [
+    {
+      "id": "outside_tick",
+      "activity": "Walking",
+      "distance_km": 0.005549974612929654,
+      "duration_sec": 1,
+      "moving_sec": 1,
+      "steps": 0,
+      "calories_kcal": 0.0,
+      "raw_observation_count": 4,
+      "coverage_status": "valid",
+      "coverage": {
+        "coverage_version": 1,
+        "elapsed_active_ms": 1800,
+        "manual_paused_ms": 0,
+        "supported_moving_ms": 1000,
+        "confirmed_stationary_ms": 0,
+        "unknown_active_ms": 800,
+        "coverage_completeness": "partial",
+        "moving_availability": "partial",
+        "moving_support_sources": [
+          "gps_accepted_edge_ticks"
+        ],
+        "stationary_evidence_basis": "none",
+        "clock_basis": {
+          "elapsed_clock": "monotonic_stopwatch",
+          "capture_clock_mapping": "compatible_utc_wall",
+          "wall_clock_reversal_observed": false
+        },
+        "distance_time_alignment": "aligned_gps_edges",
+        "metric_availability": {
+          "distance": "available",
+          "avg_speed": "available",
+          "avg_pace": "available",
+          "moving_speed": "partial_estimate",
+          "moving_pace": "partial_estimate",
+          "cadence": "unavailable",
+          "calories": "partial_estimate",
+          "max_speed": "unavailable"
+        },
+        "weight_kg_used": 70.0,
+        "weight_provenance": "user_profile",
+        "energy_basis": "gross_compendium_2024_1kcal_per_kg_h",
+        "met_code_used": "17231",
+        "met_value_used": 8.5,
+        "source_generation": "aekf_4state"
+      },
+      "remote_coverage_status": "valid",
+      "fixture": {
+        "last_edge_active_ms": [
+          500,
+          1800
+        ],
+        "rejected_intermediate_fix_active_ms": 1050,
+        "last_positive_tick_end_ms": 1000,
+        "observed_last_edge_m": 4.04998147427864
+      },
+      "remote_claim_summary": {
+        "version": 1,
+        "duration_sec": 1,
+        "moving_time_sec": 1,
+        "distance_km": 0.005549974612929654,
+        "calories_kcal": 0.0,
+        "steps": 0,
+        "same_coverage_as_local": true
+      },
+      "expected": {
+        "verdict": "FAIL",
+        "expected": "No aligned classification for an accepted terminal edge extending beyond known moving support; preserve the saved distance and raw capture."
+      },
+      "worker": {
+        "id": "outside_tick",
+        "raw_gps_rows": 4,
+        "raw_step_interval_rows": 0,
+        "saw_same_coverage": true,
+        "canonical_distance_km": 0,
+        "canonical_steps": 0,
+        "canonical_moving_sec": 1,
+        "canonical_calories_kcal": 0,
+        "reconciliation_reason": "inconsistent_recording_distance"
+      }
+    },
+    {
+      "id": "stale_speed",
+      "activity": "Walking",
+      "distance_km": 0.0014999931386510139,
+      "duration_sec": 6,
+      "moving_sec": 6,
+      "steps": 0,
+      "calories_kcal": 0.0,
+      "raw_observation_count": 2,
+      "coverage_status": "valid",
+      "coverage": {
+        "coverage_version": 1,
+        "elapsed_active_ms": 6500,
+        "manual_paused_ms": 0,
+        "supported_moving_ms": 6000,
+        "confirmed_stationary_ms": 0,
+        "unknown_active_ms": 500,
+        "coverage_completeness": "partial",
+        "moving_availability": "partial",
+        "moving_support_sources": [
+          "gps_accepted_edge_ticks"
+        ],
+        "stationary_evidence_basis": "none",
+        "clock_basis": {
+          "elapsed_clock": "monotonic_stopwatch",
+          "capture_clock_mapping": "compatible_utc_wall",
+          "wall_clock_reversal_observed": false
+        },
+        "distance_time_alignment": "aligned_gps_edges",
+        "metric_availability": {
+          "distance": "available",
+          "avg_speed": "available",
+          "avg_pace": "available",
+          "moving_speed": "partial_estimate",
+          "moving_pace": "partial_estimate",
+          "cadence": "unavailable",
+          "calories": "partial_estimate",
+          "max_speed": "unavailable"
+        },
+        "weight_kg_used": 70.0,
+        "weight_provenance": "user_profile",
+        "energy_basis": "gross_compendium_2024_1kcal_per_kg_h",
+        "met_code_used": "17151",
+        "met_value_used": 2.3,
+        "source_generation": "aekf_4state"
+      },
+      "remote_coverage_status": "valid",
+      "fixture": {
+        "last_gps_capture_active_ms": 500,
+        "distance_live_m": 1.499993138651014
+      },
+      "remote_claim_summary": {
+        "version": 1,
+        "duration_sec": 6,
+        "moving_time_sec": 6,
+        "distance_km": 0.0014999931386510139,
+        "calories_kcal": 0.0,
+        "steps": 0,
+        "same_coverage_as_local": true
+      },
+      "expected": {
+        "verdict": "FAIL",
+        "expected": "No moving support may rely only on held speed. At most 500 ms can be evidenced by this fixture’s only input interval."
+      },
+      "worker": {
+        "id": "stale_speed",
+        "raw_gps_rows": 2,
+        "raw_step_interval_rows": 0,
+        "saw_same_coverage": true,
+        "canonical_distance_km": 0.0014999931386510139,
+        "canonical_steps": 0,
+        "canonical_moving_sec": 6,
+        "canonical_calories_kcal": 0,
+        "reconciliation_reason": "client_recording_distance_preserved"
+      }
+    },
+    {
+      "id": "gps_control",
+      "activity": "Walking",
+      "distance_km": 0.0014999931386510139,
+      "duration_sec": 1,
+      "moving_sec": 1,
+      "steps": 0,
+      "calories_kcal": 0.0,
+      "raw_observation_count": 2,
+      "coverage_status": "valid",
+      "coverage": {
+        "coverage_version": 1,
+        "elapsed_active_ms": 1000,
+        "manual_paused_ms": 0,
+        "supported_moving_ms": 1000,
+        "confirmed_stationary_ms": 0,
+        "unknown_active_ms": 0,
+        "coverage_completeness": "complete_positive",
+        "moving_availability": "complete",
+        "moving_support_sources": [
+          "gps_accepted_edge_ticks"
+        ],
+        "stationary_evidence_basis": "none",
+        "clock_basis": {
+          "elapsed_clock": "monotonic_stopwatch",
+          "capture_clock_mapping": "compatible_utc_wall",
+          "wall_clock_reversal_observed": false
+        },
+        "distance_time_alignment": "aligned_gps_edges",
+        "metric_availability": {
+          "distance": "available",
+          "avg_speed": "available",
+          "avg_pace": "available",
+          "moving_speed": "available",
+          "moving_pace": "available",
+          "cadence": "unavailable",
+          "calories": "available",
+          "max_speed": "unavailable"
+        },
+        "weight_kg_used": 70.0,
+        "weight_provenance": "user_profile",
+        "energy_basis": "gross_compendium_2024_1kcal_per_kg_h",
+        "met_code_used": "17190",
+        "met_value_used": 3.8,
+        "source_generation": "aekf_4state"
+      },
+      "remote_coverage_status": "valid",
+      "fixture": {},
+      "remote_claim_summary": {
+        "version": 1,
+        "duration_sec": 1,
+        "moving_time_sec": 1,
+        "distance_km": 0.0014999931386510139,
+        "calories_kcal": 0.0,
+        "steps": 0,
+        "same_coverage_as_local": true
+      },
+      "expected": {
+        "verdict": "PASS",
+        "expected": "2 admitted raw rows and approximately 1.5 m retained exactly at the local entity/remote claim and worker projection; no step or cadence fabricated."
+      },
+      "worker": {
+        "id": "gps_control",
+        "raw_gps_rows": 2,
+        "raw_step_interval_rows": 0,
+        "saw_same_coverage": true,
+        "canonical_distance_km": 0.0014999931386510139,
+        "canonical_steps": 0,
+        "canonical_moving_sec": 1,
+        "canonical_calories_kcal": 0,
+        "reconciliation_reason": "client_recording_distance_preserved"
+      }
+    },
+    {
+      "id": "delayed_partial_oak",
+      "activity": "Walking",
+      "distance_km": 0.015019724566059022,
+      "duration_sec": 7,
+      "moving_sec": 4,
+      "steps": 20,
+      "calories_kcal": 1.0,
+      "raw_observation_count": 0,
+      "coverage_status": "valid",
+      "coverage": {
+        "coverage_version": 1,
+        "elapsed_active_ms": 7300,
+        "manual_paused_ms": 0,
+        "supported_moving_ms": 4400,
+        "confirmed_stationary_ms": 0,
+        "unknown_active_ms": 2900,
+        "coverage_completeness": "partial",
+        "moving_availability": "partial",
+        "moving_support_sources": [
+          "oak_estimated_positive_intervals"
+        ],
+        "stationary_evidence_basis": "none",
+        "clock_basis": {
+          "elapsed_clock": "monotonic_stopwatch",
+          "capture_clock_mapping": "compatible_utc_wall",
+          "wall_clock_reversal_observed": false
+        },
+        "distance_time_alignment": "unaligned_partial_or_aggregate",
+        "metric_availability": {
+          "distance": "partial_estimate",
+          "avg_speed": "partial_estimate",
+          "avg_pace": "partial_estimate",
+          "moving_speed": "unavailable",
+          "moving_pace": "unavailable",
+          "cadence": "partial_estimate",
+          "calories": "unavailable",
+          "max_speed": "unavailable"
+        },
+        "weight_kg_used": 140.0,
+        "weight_provenance": "user_profile",
+        "energy_basis": "unavailable",
+        "met_code_used": null,
+        "met_value_used": null,
+        "source_generation": "aekf_4state"
+      },
+      "remote_coverage_status": "valid",
+      "fixture": {
+        "interval_active_ms": [
+          250,
+          4650
+        ],
+        "publication_active_ms": 7000,
+        "cadence_available_at_input": false
+      },
+      "remote_claim_summary": {
+        "version": 1,
+        "duration_sec": 7,
+        "moving_time_sec": 4,
+        "distance_km": 0.015019724566059022,
+        "calories_kcal": 1.0,
+        "steps": 20,
+        "same_coverage_as_local": true
+      },
+      "expected": {
+        "verdict": "FAIL",
+        "expected": "4,400 ms mapped support and 2,900 ms unknown, unaligned meters and no cadence with explicit unavailable input and no count ownership to the supported period."
+      },
+      "worker": {
+        "id": "delayed_partial_oak",
+        "raw_gps_rows": 0,
+        "raw_step_interval_rows": 1,
+        "saw_same_coverage": true,
+        "canonical_distance_km": 0,
+        "canonical_steps": 20,
+        "canonical_moving_sec": 4,
+        "canonical_calories_kcal": 0,
+        "reconciliation_reason": "mixed_or_step_claim_not_corroborated_archive_preserved"
+      }
+    },
+    {
+      "id": "complete_oak_unmatched",
+      "activity": "Walking",
+      "distance_km": 0.006032531117618688,
+      "duration_sec": 3,
+      "moving_sec": 3,
+      "steps": 8,
+      "calories_kcal": 0.0,
+      "raw_observation_count": 0,
+      "coverage_status": "valid",
+      "coverage": {
+        "coverage_version": 1,
+        "elapsed_active_ms": 3000,
+        "manual_paused_ms": 0,
+        "supported_moving_ms": 3000,
+        "confirmed_stationary_ms": 0,
+        "unknown_active_ms": 0,
+        "coverage_completeness": "complete_positive",
+        "moving_availability": "complete",
+        "moving_support_sources": [
+          "oak_estimated_positive_intervals"
+        ],
+        "stationary_evidence_basis": "none",
+        "clock_basis": {
+          "elapsed_clock": "monotonic_stopwatch",
+          "capture_clock_mapping": "compatible_utc_wall",
+          "wall_clock_reversal_observed": false
+        },
+        "distance_time_alignment": "aligned_supported_step_intervals",
+        "metric_availability": {
+          "distance": "available",
+          "avg_speed": "available",
+          "avg_pace": "available",
+          "moving_speed": "available",
+          "moving_pace": "available",
+          "cadence": "available",
+          "calories": "available",
+          "max_speed": "unavailable"
+        },
+        "weight_kg_used": 60.0,
+        "weight_provenance": "default_fallback_60kg",
+        "energy_basis": "gross_compendium_2024_1kcal_per_kg_h",
+        "met_code_used": "17230",
+        "met_value_used": 7.0,
+        "source_generation": "aekf_4state"
+      },
+      "remote_coverage_status": "valid",
+      "fixture": {
+        "interval_active_ms": [
+          0,
+          3000
+        ],
+        "publication_active_ms": 3000,
+        "cadence_available_at_input": false
+      },
+      "remote_claim_summary": {
+        "version": 1,
+        "duration_sec": 3,
+        "moving_time_sec": 3,
+        "distance_km": 0.006032531117618688,
+        "calories_kcal": 0.0,
+        "steps": 8,
+        "same_coverage_as_local": true
+      },
+      "expected": {
+        "verdict": "FAIL",
+        "expected": "3,000 ms estimated time preserved. Cumulative steps have no per-step distance allocation to that interval, so no aligned rate/energy claim."
+      },
+      "worker": {
+        "id": "complete_oak_unmatched",
+        "raw_gps_rows": 0,
+        "raw_step_interval_rows": 1,
+        "saw_same_coverage": true,
+        "canonical_distance_km": 0.006032531117618688,
+        "canonical_steps": 8,
+        "canonical_moving_sec": 3,
+        "canonical_calories_kcal": 0,
+        "reconciliation_reason": "client_reported_segmented_distance_unverified"
+      }
+    },
+    {
+      "id": "wall_epochs",
+      "activity": "Walking",
+      "distance_km": 0.003016265558809344,
+      "duration_sec": 4,
+      "moving_sec": 0,
+      "steps": 4,
+      "calories_kcal": 0.0,
+      "raw_observation_count": 0,
+      "coverage_status": "valid",
+      "coverage": {
+        "coverage_version": 1,
+        "elapsed_active_ms": 4800,
+        "manual_paused_ms": 1000,
+        "supported_moving_ms": 800,
+        "confirmed_stationary_ms": 0,
+        "unknown_active_ms": 4000,
+        "coverage_completeness": "partial",
+        "moving_availability": "partial",
+        "moving_support_sources": [
+          "oak_estimated_positive_intervals"
+        ],
+        "stationary_evidence_basis": "none",
+        "clock_basis": {
+          "elapsed_clock": "monotonic_stopwatch",
+          "capture_clock_mapping": "wall_reversal_observed",
+          "wall_clock_reversal_observed": true
+        },
+        "distance_time_alignment": "unaligned_partial_or_aggregate",
+        "metric_availability": {
+          "distance": "partial_estimate",
+          "avg_speed": "partial_estimate",
+          "avg_pace": "partial_estimate",
+          "moving_speed": "unavailable",
+          "moving_pace": "unavailable",
+          "cadence": "partial_estimate",
+          "calories": "unavailable",
+          "max_speed": "unavailable"
+        },
+        "weight_kg_used": 60.0,
+        "weight_provenance": "default_fallback_60kg",
+        "energy_basis": "unavailable",
+        "met_code_used": null,
+        "met_value_used": null,
+        "source_generation": "aekf_4state"
+      },
+      "remote_coverage_status": "valid",
+      "fixture": {
+        "first_lane_wall_ms": [
+          0,
+          3000
+        ],
+        "second_lane_wall_ms": [
+          2000,
+          3800
+        ],
+        "unmapped_report_wall_ms": [
+          2400,
+          2800
+        ]
+      },
+      "remote_claim_summary": {
+        "version": 1,
+        "duration_sec": 4,
+        "moving_time_sec": 0,
+        "distance_km": 0.003016265558809344,
+        "calories_kcal": 0.0,
+        "steps": 4,
+        "same_coverage_as_local": true
+      },
+      "expected": {
+        "verdict": "FAIL",
+        "expected": "The 400 ms wall interval can map to two active epochs. 0 supported ms until epoch is independently established. 4,800 active and 1,000 ms pause retained."
+      },
+      "worker": {
+        "id": "wall_epochs",
+        "raw_gps_rows": 0,
+        "raw_step_interval_rows": 1,
+        "saw_same_coverage": true,
+        "canonical_distance_km": 0,
+        "canonical_steps": 4,
+        "canonical_moving_sec": 0,
+        "canonical_calories_kcal": 0,
+        "reconciliation_reason": "mixed_or_step_claim_not_corroborated_archive_preserved"
+      }
+    },
+    {
+      "id": "mixed_handoff",
+      "activity": "Walking",
+      "distance_km": 0.007507882965074623,
+      "duration_sec": 3,
+      "moving_sec": 3,
+      "steps": 8,
+      "calories_kcal": 0.0,
+      "raw_observation_count": 2,
+      "coverage_status": "valid",
+      "coverage": {
+        "coverage_version": 1,
+        "elapsed_active_ms": 3500,
+        "manual_paused_ms": 0,
+        "supported_moving_ms": 3150,
+        "confirmed_stationary_ms": 0,
+        "unknown_active_ms": 350,
+        "coverage_completeness": "partial",
+        "moving_availability": "partial",
+        "moving_support_sources": [
+          "oak_estimated_positive_intervals",
+          "gps_accepted_edge_ticks",
+          "legacy_step_ticker_heuristic"
+        ],
+        "stationary_evidence_basis": "none",
+        "clock_basis": {
+          "elapsed_clock": "monotonic_stopwatch",
+          "capture_clock_mapping": "compatible_utc_wall",
+          "wall_clock_reversal_observed": false
+        },
+        "distance_time_alignment": "unaligned_partial_or_aggregate",
+        "metric_availability": {
+          "distance": "partial_estimate",
+          "avg_speed": "partial_estimate",
+          "avg_pace": "partial_estimate",
+          "moving_speed": "unavailable",
+          "moving_pace": "unavailable",
+          "cadence": "partial_estimate",
+          "calories": "unavailable",
+          "max_speed": "unavailable"
+        },
+        "weight_kg_used": 70.0,
+        "weight_provenance": "user_profile",
+        "energy_basis": "unavailable",
+        "met_code_used": null,
+        "met_value_used": null,
+        "source_generation": "aekf_4state"
+      },
+      "remote_coverage_status": "valid",
+      "fixture": {
+        "handoff_active_ms": 1000,
+        "step_interval_active_ms": [
+          1350,
+          3150
+        ],
+        "gps_m": 1.499993138651014,
+        "step_m": 6.007889826423609
+      },
+      "remote_claim_summary": {
+        "version": 1,
+        "duration_sec": 3,
+        "moving_time_sec": 3,
+        "distance_km": 0.007507882965074623,
+        "calories_kcal": 0.0,
+        "steps": 8,
+        "same_coverage_as_local": true
+      },
+      "expected": {
+        "verdict": "FAIL",
+        "expected": "Mixed meters fail alignment. Previously tick-owned GPS support [0,1000] plus Oak [1350,3150] cannot include held speed after lane change: at most 2,800 ms in offered support."
+      },
+      "worker": {
+        "id": "mixed_handoff",
+        "raw_gps_rows": 2,
+        "raw_step_interval_rows": 1,
+        "saw_same_coverage": true,
+        "canonical_distance_km": 0.007507882965074623,
+        "canonical_steps": 8,
+        "canonical_moving_sec": 3,
+        "canonical_calories_kcal": 0,
+        "reconciliation_reason": "client_recording_distance_preserved"
+      }
+    },
+    {
+      "id": "no_snapshot_gps",
+      "activity": "Walking",
+      "distance_km": 0.012,
+      "duration_sec": 10,
+      "moving_sec": 6,
+      "steps": 0,
+      "calories_kcal": 17.0,
+      "raw_observation_count": 0,
+      "coverage_status": "valid",
+      "coverage": {
+        "coverage_version": 1,
+        "elapsed_active_ms": 10000,
+        "manual_paused_ms": 0,
+        "supported_moving_ms": 6000,
+        "confirmed_stationary_ms": 0,
+        "unknown_active_ms": 4000,
+        "coverage_completeness": "partial",
+        "moving_availability": "partial",
+        "moving_support_sources": [
+          "gps_accepted_edge_ticks"
+        ],
+        "stationary_evidence_basis": "none",
+        "clock_basis": {
+          "elapsed_clock": "monotonic_stopwatch",
+          "capture_clock_mapping": "compatible_utc_wall",
+          "wall_clock_reversal_observed": false
+        },
+        "distance_time_alignment": "aligned_gps_edges",
+        "metric_availability": {
+          "distance": "available",
+          "avg_speed": "available",
+          "avg_pace": "available",
+          "moving_speed": "partial_estimate",
+          "moving_pace": "partial_estimate",
+          "cadence": "unavailable",
+          "calories": "unavailable",
+          "max_speed": "unavailable"
+        },
+        "weight_kg_used": null,
+        "weight_provenance": "unavailable",
+        "energy_basis": "unavailable",
+        "met_code_used": null,
+        "met_value_used": null,
+        "source_generation": "ekf_4state"
+      },
+      "remote_coverage_status": "valid",
+      "fixture": {},
+      "remote_claim_summary": {
+        "version": 1,
+        "duration_sec": 10,
+        "moving_time_sec": 6,
+        "distance_km": 0.012,
+        "calories_kcal": 17.0,
+        "steps": 0,
+        "same_coverage_as_local": true
+      },
+      "expected": {
+        "verdict": "FAIL",
+        "expected": "10 s elapsed, 6 s moving and 12 m preserved as legacy scalar evidence. No v1 interval or synthetic compatibility basis."
+      },
+      "worker": {
+        "id": "no_snapshot_gps",
+        "raw_gps_rows": 0,
+        "raw_step_interval_rows": 0,
+        "saw_same_coverage": true,
+        "canonical_distance_km": 0,
+        "canonical_steps": 0,
+        "canonical_moving_sec": 6,
+        "canonical_calories_kcal": 0,
+        "reconciliation_reason": "unsupported_client_contract"
+      }
+    },
+    {
+      "id": "no_snapshot_step",
+      "activity": "Walking",
+      "distance_km": 0.012,
+      "duration_sec": 10,
+      "moving_sec": 6,
+      "steps": 16,
+      "calories_kcal": 17.0,
+      "raw_observation_count": 0,
+      "coverage_status": "valid",
+      "coverage": {
+        "coverage_version": 1,
+        "elapsed_active_ms": 10000,
+        "manual_paused_ms": 0,
+        "supported_moving_ms": 6000,
+        "confirmed_stationary_ms": 0,
+        "unknown_active_ms": 4000,
+        "coverage_completeness": "partial",
+        "moving_availability": "partial",
+        "moving_support_sources": [
+          "oak_estimated_positive_intervals"
+        ],
+        "stationary_evidence_basis": "none",
+        "clock_basis": {
+          "elapsed_clock": "monotonic_stopwatch",
+          "capture_clock_mapping": "compatible_utc_wall",
+          "wall_clock_reversal_observed": false
+        },
+        "distance_time_alignment": "unaligned_partial_or_aggregate",
+        "metric_availability": {
+          "distance": "partial_estimate",
+          "avg_speed": "partial_estimate",
+          "avg_pace": "partial_estimate",
+          "moving_speed": "unavailable",
+          "moving_pace": "unavailable",
+          "cadence": "partial_estimate",
+          "calories": "unavailable",
+          "max_speed": "unavailable"
+        },
+        "weight_kg_used": null,
+        "weight_provenance": "unavailable",
+        "energy_basis": "unavailable",
+        "met_code_used": null,
+        "met_value_used": null,
+        "source_generation": "ekf_4state"
+      },
+      "remote_coverage_status": "valid",
+      "fixture": {},
+      "remote_claim_summary": {
+        "version": 1,
+        "duration_sec": 10,
+        "moving_time_sec": 6,
+        "distance_km": 0.012,
+        "calories_kcal": 17.0,
+        "steps": 16,
+        "same_coverage_as_local": true
+      },
+      "expected": {
+        "verdict": "FAIL",
+        "expected": "10 s elapsed, 6 s moving, 12 m and 16 counts preserved as legacy scalar evidence. No v1 interval or inferred Oak mapping."
+      },
+      "worker": {
+        "id": "no_snapshot_step",
+        "raw_gps_rows": 0,
+        "raw_step_interval_rows": 0,
+        "saw_same_coverage": true,
+        "canonical_distance_km": 0,
+        "canonical_steps": 16,
+        "canonical_moving_sec": 6,
+        "canonical_calories_kcal": 0,
+        "reconciliation_reason": "mixed_or_step_claim_not_corroborated_archive_preserved"
+      }
+    }
+  ]
+}
