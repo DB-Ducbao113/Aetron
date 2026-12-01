@@ -78,6 +78,27 @@ class _StepService implements StepTrackingService {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+// The test injects active Record state directly. Supply the independently
+// authored monotonic duration instead of deriving it from the display scalar.
+class _FixedStopwatch extends Fake implements Stopwatch {
+  _FixedStopwatch(this.elapsed);
+
+  @override
+  final Duration elapsed;
+
+  @override
+  int get elapsedMicroseconds => elapsed.inMicroseconds;
+
+  @override
+  int get elapsedMilliseconds => elapsed.inMilliseconds;
+
+  @override
+  void start() {}
+
+  @override
+  void stop() {}
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -174,8 +195,19 @@ void main() {
         storage: IodExperimentStorage(),
         classifier: IodCompositeClassifier.liveMobile(),
       );
+      var activeClockRequested = false;
       final container = ProviderContainer(
         overrides: [
+          workoutRecordingClockProvider.overrideWithValue((
+            now: DateTime.now,
+            stopwatch: () {
+              final elapsed = activeClockRequested
+                  ? Duration.zero
+                  : const Duration(seconds: 4);
+              activeClockRequested = true;
+              return _FixedStopwatch(elapsed);
+            },
+          )),
           currentUserIdProvider.overrideWith((ref) => null),
           workoutRepositoryProvider.overrideWithValue(repo),
           workoutRecordingCoordinatorProvider.overrideWithValue(
