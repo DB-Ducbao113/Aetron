@@ -1,6 +1,6 @@
 # P0 — Baseline & Full Core Engine Scientific Audit
 
-**Review state** — READY FOR REVIEW, owner verdict pending.
+**Review state** — REVISED SUBMISSION READY FOR REVIEW. See the 2026-12-01 supervisor verdict and closure report in the [execution ledger](RESEARCH_EXECUTION_STATUS.md#51-closure-report-for-the-scientific-supervisor).
 
 **Submission** — 2026-11-30, `ekf`, for the project owner's scientific review.
 
@@ -83,6 +83,8 @@ The evidence symbols and G01–G09 are from the master plan. G01 scope and call-
 
 ## 5. Freeze rules for the next gates
 
+The 2026-12-01 closure registers protected benchmark eligibility, exact known historical membership and separate acceptance criteria for every WP. The following rules summarize the original audit disposition. [Holdout protocol](P0_HOLDOUT_PROTOCOL_20261201.md) · [Tolerance matrix](P0_ACCEPTANCE_TOLERANCES_20261201.md)
+
 1. Use the same observations, timestamps and ground-truth pairing across raw, Fixed Alpha, pinned runtime and candidates. Publish exclusions, common-epoch coverage and end-to-end accounting separately. GNSS accuracy uses meters. STOP classification uses episode/epoch labels. A smaller per-edge error cannot substitute for a total-session result.
 2. Baseline examples already seen in development, previous reports or this P0 run are frozen as **regression/development or original-protocol reproduction only**. Repeated devices on the same route/day, overlapping windows and derived short segments stay in the same group. [Dataset split registry](P0_RESEARCH_REGISTRY_20261130.md#holdout-rule)
 3. For each new test, group by participant and session with device holdout where pooling permits. Register hashes, exact membership, target strata, coverage and failure rules before the first candidate run. Use paired participant/session intervals or exact small-sample ranges. Report device/sample variation even where confidence intervals are weak. The registry identifies cases where protected final members remain blocked.
@@ -93,4 +95,4 @@ The evidence symbols and G01–G09 are from the master plan. G01 scope and call-
 
 **Owner assignment proposal.** Codex is responsible for the P0 evidence package and proposed execution owner for WP-01–16 bench work. The project owner is the scientific reviewer, confirms assignments and owns physical iPhone access. See the ledger for priorities, dependencies and the first action per WP. After P0 acceptance, WP-01 gates all downstream empirical work. Following P1, prioritize GPS distance (05 with 02–04), Xu and false motion (08–09 with 07) and Auto-Pause (12). Then complete reconstruction (06), cadence/length (10–11) and IOD (13) within P2–P4. Evaluate fallback/fusion (14), then metrics and finalization (15–16) under the roadmap dependencies.
 
-Review the metrics and code against the pinned SHA, confirm the known Xu failure and quarantine of exposed datasets, and rule on unresolved high-priority inputs and claim restrictions. The requested verdict is **ACCEPTED**, **CHANGES REQUIRED** or **BLOCKED**, with reasons in the [execution ledger](RESEARCH_EXECUTION_STATUS.md). This is the repository review handoff. P1 has not begun.
+Review the metrics and code against the pinned SHA, confirm the known Xu failure and quarantine of exposed datasets, and rule on unresolved high-priority inputs and claim restrictions. The requested verdict is **ACCEPTED**, **CHANGES REQUIRED** or **BLOCKED**, with reasons in the [execution ledger](RESEARCH_EXECUTION_STATUS.md). The revised P0-C01–C03 packet is submitted with P1 still gated on the scientific verdict. [Closure report](RESEARCH_EXECUTION_STATUS.md#51-closure-report-for-the-scientific-supervisor)
