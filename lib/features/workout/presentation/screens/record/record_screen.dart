@@ -972,7 +972,9 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
                           target: widget.workoutTarget!,
                           distanceMeters: state.distanceMeters,
                           durationSeconds: state.durationSeconds,
-                          calories: state.caloriesBurned,
+                          calories: state.liveCaloriesAvailable == false
+                                    ? null
+                                    : state.caloriesBurned,
                           currentLang: currentLang,
                           accentColor: _activityAccent(widget.activityType),
                         );
@@ -1061,7 +1063,9 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
                                 durationSeconds: state.durationSeconds,
                                 speedKmh: state.speedKmh,
                                 avgSpeedKmh: state.avgSpeedKmh,
-                                calories: state.caloriesBurned,
+                                calories: state.liveCaloriesAvailable == false
+                                    ? null
+                                    : state.caloriesBurned,
                                 activityType: widget.activityType,
                                 useMetricUnits: useMetricUnits,
                                 isVi: currentLang == AppLanguage.vi,
@@ -1293,7 +1297,9 @@ class _CompactRecordingHud extends ConsumerWidget {
             target: workoutTarget!,
             distanceMeters: state.distanceMeters,
             durationSeconds: state.durationSeconds,
-            calories: state.caloriesBurned,
+            calories: state.liveCaloriesAvailable == false
+                                    ? null
+                                    : state.caloriesBurned,
             isVi: isVi,
           ),
           const SizedBox(height: 10),
@@ -1305,7 +1311,9 @@ class _CompactRecordingHud extends ConsumerWidget {
           movingTimeSeconds: state.movingTimeSeconds,
           speedKmh: state.speedKmh,
           avgSpeedKmh: state.avgSpeedKmh,
-          calories: state.caloriesBurned,
+          calories: state.liveCaloriesAvailable == false
+                                    ? null
+                                    : state.caloriesBurned,
           stepCount: state.stepCount,
           cadenceSpm: state.currentCadenceSpm,
           activityType: activityType,
@@ -1385,7 +1393,7 @@ class _IntegratedTargetPill extends StatelessWidget {
   final WorkoutTarget target;
   final double distanceMeters;
   final int durationSeconds;
-  final int calories;
+  final int? calories;
   final bool isVi;
 
   const _IntegratedTargetPill({
@@ -1432,7 +1440,12 @@ class _IntegratedTargetPill extends StatelessWidget {
         targetLabel = isVi
             ? 'Mục tiêu: ${target.value.toInt()} kcal'
             : 'Target: ${target.value.toInt()} kcal';
-        final remKcal = (target.value - calories).clamp(
+        final availableCalories = calories;
+        if (availableCalories == null) {
+          remainingLabel = '—';
+          break;
+        }
+        final remKcal = (target.value - availableCalories).clamp(
           0,
           target.value.toInt(),
         );

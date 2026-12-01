@@ -271,7 +271,7 @@ Deno.test("WP-15 G04 T15-ENERGY-FORMULA: unrounded <= 1e-9 kcal, integer roundin
   }
 });
 
-Deno.test("P6-M1 Worker: client user_profile weight snapshot is preserved across later profile edits", () => {
+Deno.test("P6-M1 Worker: unsupported indoor energy is unavailable; matched GPS uses snapshotted weight", () => {
   const coverageBlock = {
     coverage_version: 1,
     elapsed_active_ms: 1800000,
@@ -310,7 +310,7 @@ Deno.test("P6-M1 Worker: client user_profile weight snapshot is preserved across
   // At snapshotted 70 kg: 3.8 * 70 * 0.5 = 133 kcal.
   // Later profile edit to 100 kg MUST NOT silently rewrite historical kcal to 190 kcal!
   const distanceKm = 3.0 * 1.609344 * 0.5;
-  const result = computeCanonicalMetrics({
+  const input = {
     workout: {
       id: "00000000-0000-0000-0000-000000000201",
       user_id: "00000000-0000-0000-0000-000000000202",
@@ -355,15 +355,64 @@ Deno.test("P6-M1 Worker: client user_profile weight snapshot is preserved across
     rawGpsPoints: [],
     rawStepIntervals: [],
     userProfile: { weight_kg: 100.0, gender: "male" },
-  });
+  };
+  const result = computeCanonicalMetrics(input);
 
-  assertEquals(result.caloriesKcal, 133, "Historical indoor kcal must use snapshotted 70 kg, not later edited 100 kg");
+  // §5.20 keeps the archived estimate but requires a numeric sentinel for
+  // unowned modern step support. This input supplies no raw step observations.
+  assertEquals(result.caloriesKcal, 0);
+  assertEquals(input.workout.client_research_result_json.calories_kcal, 133);
   assertEquals(result.routeMatchMetricsJson.weight_kg_used, 70.0);
   assertEquals(result.routeMatchMetricsJson.weight_provenance, "user_profile");
   const preservedCov = result.routeMatchMetricsJson.coverage as Record<string, unknown> | undefined;
   assert(preservedCov != null, "Validated client coverage block must be preserved in routeMatchMetricsJson");
   assertEquals(preservedCov!["weight_kg_used"], 70.0);
   assertEquals(preservedCov!["weight_provenance"], "user_profile");
+  assertEquals(preservedCov!["energy_basis"], "unavailable");
+  assertEquals((preservedCov!["metric_availability"] as Record<string, unknown>).calories, "unavailable");
+
+  const gpsCoverage = {
+    ...coverageBlock,
+    moving_support_sources: ["gps_accepted_edge_ticks"],
+    distance_time_alignment: "aligned_gps_edges",
+    metric_availability: { ...coverageBlock.metric_availability, cadence: "unavailable" },
+  };
+  const startedAt = Date.parse(input.workout.started_at);
+  const rawGpsPoints = Array.from({ length: 361 }, (_, i) => ({
+    timestamp: new Date(startedAt + i * 5000).toISOString(),
+    latitude: (i / 360) * distanceKm * 1000 / 111194.9266,
+    longitude: 106,
+    altitude: 10,
+    speed: 1.34112,
+    accuracy: 4,
+    heading: 0,
+    device_source: "test",
+  }));
+  const matched = computeCanonicalMetrics({
+    ...input,
+    rawGpsPoints,
+    workout: {
+      ...input.workout,
+      mode: "outdoor",
+      client_research_result_json: {
+        ...input.workout.client_research_result_json,
+        mode: "outdoor",
+        coverage: gpsCoverage,
+        audit: {
+          scientific_result_version: 1,
+          distance_selection_policy: "recorded_gps_distance",
+          raw_gps_fix_count: rawGpsPoints.length,
+          step_distance_m: 0,
+          gps_live_distance_m: distanceKm * 1000,
+          live_distance_km: distanceKm,
+          coverage: gpsCoverage,
+        },
+      },
+    },
+  });
+  assertEquals(matched.distanceKm, distanceKm);
+  assertEquals(matched.caloriesKcal, 133, "Matched GPS support must retain the 70 kg snapshot, not the later 100 kg profile");
+  assertEquals(matched.routeMatchMetricsJson.energy_provenance, "client_aligned_gps_support_unreplayed");
 });
 
 Deno.test("P6-M4 Worker: indoor branch preserves valid client indoor laps instead of wiping to []", () => {

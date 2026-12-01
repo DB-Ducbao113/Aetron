@@ -119,6 +119,10 @@ class WorkoutFormatters {
       return null;
     }
     final exactMs = coverage?.elapsedActiveMs ?? elapsedActiveMs;
+    if (distanceKm == 0 && (exactMs ?? 0) > 0 &&
+        coverage?.movingAvailability == MovingAvailability.confirmedZero) {
+      return 0;
+    }
     final value = exactMs == null
         ? WorkoutMetricsCalculator.computeAverageSpeedKmh(
             distanceKm: distanceKm,

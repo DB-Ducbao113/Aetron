@@ -10,7 +10,7 @@ class KineticLiveMetricsHud extends StatelessWidget {
   final int movingTimeSeconds;
   final double speedKmh;
   final double avgSpeedKmh;
-  final int calories;
+  final int? calories;
   final int stepCount;
   final int cadenceSpm;
   final String activityType;
@@ -173,8 +173,8 @@ class KineticLiveMetricsHud extends StatelessWidget {
               child: _MetricTile(
                 label: isVi ? 'Calo' : 'Calories',
                 icon: BladeIconName.flame,
-                value: '$calories',
-                unit: 'kcal',
+                value: calories?.toString() ?? '—',
+                unit: calories == null ? '' : 'kcal',
                 note: null,
                 isNotePositive: null,
               ),
@@ -349,7 +349,7 @@ class KineticMiniMetricsCard extends StatelessWidget {
   final int durationSeconds;
   final double speedKmh;
   final double avgSpeedKmh;
-  final int calories;
+  final int? calories;
   final String activityType;
   final bool useMetricUnits;
   final bool isVi;
@@ -554,7 +554,7 @@ class KineticMiniMetricsCard extends StatelessWidget {
                         Expanded(
                           child: _MiniMetricColumn(
                             label: caloriesLabel,
-                            value: '$calories',
+                            value: calories?.toString() ?? '—',
                             unit: 'kcal',
                             valueColor: colors.textPrimary,
                           ),

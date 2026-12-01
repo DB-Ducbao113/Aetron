@@ -52,6 +52,7 @@ class WorkoutSessionState {
   final int forestOakDetectedSteps;
   final int xuDetectedSteps;
   final int caloriesBurned;
+  final bool? liveCaloriesAvailable;
   final String? finalRouteMatchMetricsJson;
   final List<LatLng> filteredRoutePoints;
   final List<LatLng> smoothedRoutePoints;
@@ -111,6 +112,7 @@ class WorkoutSessionState {
     this.forestOakDetectedSteps = 0,
     this.xuDetectedSteps = 0,
     this.caloriesBurned = 0,
+    this.liveCaloriesAvailable,
     this.finalRouteMatchMetricsJson,
     this.filteredRoutePoints = const [],
     this.smoothedRoutePoints = const [],
@@ -165,6 +167,7 @@ class WorkoutSessionState {
     int? forestOakDetectedSteps,
     int? xuDetectedSteps,
     int? caloriesBurned,
+    bool? liveCaloriesAvailable,
     String? finalRouteMatchMetricsJson,
     List<LatLng>? filteredRoutePoints,
     List<LatLng>? smoothedRoutePoints,
@@ -220,6 +223,7 @@ class WorkoutSessionState {
           forestOakDetectedSteps ?? this.forestOakDetectedSteps,
       xuDetectedSteps: xuDetectedSteps ?? this.xuDetectedSteps,
       caloriesBurned: caloriesBurned ?? this.caloriesBurned,
+      liveCaloriesAvailable: liveCaloriesAvailable ?? this.liveCaloriesAvailable,
       finalRouteMatchMetricsJson:
           finalRouteMatchMetricsJson ?? this.finalRouteMatchMetricsJson,
       filteredRoutePoints: filteredRoutePoints ?? this.filteredRoutePoints,
