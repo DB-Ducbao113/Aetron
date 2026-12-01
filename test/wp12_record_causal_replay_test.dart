@@ -40,7 +40,7 @@ const _workerSha256 =
     'ae22fef695783bf0f3e6232d5261ed4066bc00bb6af8b9247d4376d22fa5996d';
 const _contractFixture = 'docs/research/wp14_contract_fixture_20261201.json';
 const _contractSha256 =
-    '226ba957182403ef41932de387affe78132841884915ead940d7edf00bcfaabc';
+    '10365e4fde6ae12aa5854d8a11ed557b002080c6e732f0c6152e53d2ea0c08f8';
 const _sensorChannel = 'dev.fluttercommunity.plus/sensors';
 typedef _Row = Map<String, dynamic>;
 
@@ -100,7 +100,7 @@ void main() {
     expect(
       cases.length,
       contract
-          ? 22
+          ? 23
           : (captureControl
                 ? 3
                 : (cadenceControl ? 2 : (followingLeg ? 3 : 17))),
@@ -536,6 +536,12 @@ Future<_Row> _replay(
           'step-unchanged' => stepDelta == 0 && distanceDelta == 0,
           'exact-seven' => state.stepCount == 7,
           'unknown-motion' => movingDelta == 0,
+          'terminal-overlap' =>
+            movingDelta == 0 &&
+                state.movingTimeSeconds == 4 &&
+                stepDelta == 3 &&
+                state.routePoints.isEmpty &&
+                state.currentLatLng == null,
           'terminal-supported' =>
             movingDelta == 1 &&
                 stepDelta == 3 &&
