@@ -8,9 +8,9 @@
 
 **Last updated:** 2026-12-01
 
-**Active phase:** P5 — WP-14 Sensor Fusion & Orchestration (restricted research and bounded integration authorized; not started)
+**Active phase:** P5 — WP-14 deterministic evidence and G04 requests submitted for review
 
-**Overall status:** P0 ACCEPTED; P1–P4 ACCEPTED WITH RESTRICTIONS for reviewed research/host contracts. P5 / WP-14 authorized in §5.11; Running step authority and IOD active routing not accepted. Xu and live Auto-Pause defects, global G08 FAIL, Z3 BLOCKED and physical device evidence remain open. P6 remains gated.
+**Overall status:** P0 ACCEPTED; P1–P4 ACCEPTED WITH RESTRICTIONS for reviewed research/host contracts. P5 / WP-14 deterministic replay and G04 submitted in §5.12. Running step authority and IOD active routing not accepted. Xu and live Auto-Pause defects, global G08 FAIL, Z3 BLOCKED and physical device evidence remain open. P6 remains gated.
 **P0 tested checkout:** `149dfb8c34e1a288cbb020846d408cd783fefe0b` (clean at start, runtime identical to the research baseline).
 **Review packet:** [Audit and gaps](P0_CORE_ENGINE_SCIENTIFIC_AUDIT_20261130.md) · [Registry](P0_RESEARCH_REGISTRY_20261130.md) · [Replay record](P0_BASELINE_REPLAY_20261130.md) · [Machine-readable evidence](p0_evidence_20261130.json)
 
@@ -35,7 +35,7 @@
 | P2 | GNSS | P1 | ACCEPTED WITH RESTRICTIONS | §5.11; research closure only, unresolved claims/defects retained |
 | P3 | Step and motion | P1 | ACCEPTED WITH RESTRICTIONS | §5.11; research closure only, unresolved claims/defects retained |
 | P4 | iOS IOD | P1 | ACCEPTED WITH RESTRICTIONS | §5.11; research closure only, unresolved claims/defects retained |
-| P5 | Fusion/orchestration | P2–P4 | NOT STARTED — RESTRICTED ENTRY AUTHORIZED | WP-14; §5.11, deterministic contracts and per-arm G04 |
+| P5 | Fusion/orchestration | P2–P4 | DETERMINISTIC EVIDENCE SUBMITTED — G04 PENDING | [WP-14 §5.12](#512-wp-14-deterministic-evidence-and-g04-submission-2026-12-01) |
 | P6 | Metrics/persistence | P5 | NOT STARTED | WP-15–16 |
 | P7 | Final scientific regression | P6 | NOT STARTED | Freeze config; final held-out replay |
 | P8 | iPhone functional validation | P7 | NOT STARTED | R01–R03, F01–F14 |
@@ -60,7 +60,7 @@ P0 audited the baseline of every WP. WP execution under the new gates begins aft
 | 11 | Step length | Height fallback beats app-window adaptive length on ULISS. Evaluate current fallback total distance and person-held-out comparators. | High | [SCOPED RESULTS REVIEWED](WP11_RESULTS_20261201.md) |
 | 12 | Auto-Pause | Check Oak 10 s vs fallback 3 s in causal Record replay. Acquire labels capable of testing onset, recovery and moving time (H2). | Critical | [SCOPED RESULTS REVIEWED](WP12_RESULTS_20261201.md) |
 | 13 | iOS IOD | Reproduce missing-channel sensitivity. Keep current advisory scope and validate independent transition events before gating GNSS. | High | [SCOPED RESULTS REVIEWED](WP13_RESULTS_20261201.md) |
-| 14 | Fusion/fallback | ULISS PDR displacement improvement accompanies worse distance. Evaluate actual source switching and no duplicate meters with synchronized input (H3/H4). | High | RESEARCH AUTHORIZED — §5.11 |
+| 14 | Fusion/fallback | ULISS PDR displacement improvement accompanies worse distance. Evaluate actual source switching and no duplicate meters with synchronized input (H3/H4). | High | [Deterministic evidence submitted](WP14_CORE_ENGINE_INTEGRATION_20261201.md). [New empirical G04](WP14_G04_20261201.md) pending. |
 | 15 | Metrics/MET | Reuse Compendium/specification and unit parity. Verify end-to-end active/time/energy semantics, laps and all modes. | Medium | NOT STARTED |
 | 16 | Finalization | Reuse 24/24 distance preservation and codec parity. Verify transport, queue retries, Verified calibration and production scope. Two unavailable iPhone database fixture checks remain BLOCKED. | Medium | NOT STARTED |
 
@@ -382,6 +382,16 @@ Use Master Plan v1.1 WP-14 and P0 acceptance matrix. Current code is the baselin
 
 Reported analyze 0; affected Flutter 113 pass/1 skip; full 882 pass/22 skip/4 fail; Deno 53 pass. Global G08 remains FAIL; one confirmed algorithm defect and three unavailable DB/archive fixture checks (empty archive is not a verified backup). Full-suite pass count is not a release gate pass. P8 still uses one iPhone, three Records, 14 scenarios only. Z3 remains BLOCKED with zero eligible groups; no independent efficacy/adoption claims. P5 entry is authorized with explicitly restricted known-defective/unsupported paths, not a waiver of critical failure closure before P7/release. P6/P7/P8/P9 remain gated under the existing plan. No new primary-data campaign, automatic CI on ekf, main merge or Supabase deployment.
 
+## 5.12 WP-14 deterministic evidence and G04 submission, 2026-12-01
+
+[Core Engine Integration Specification](WP14_CORE_ENGINE_INTEGRATION_20261201.md) · [WP-14 G04 protocol and source cards](WP14_G04_20261201.md) · [Machine evidence](wp14_evidence_20261201.json) · [WP-08/09 streaming Xu G04](WP08_WP09_STREAMING_G04_20261201.md).
+
+- **KEEP** reviewed runtime ownership within fixture scope. Record uses accepted GNSS edges, bounded scalar fallback and separate timing/custody, with no pedestrian meters in Cycling. Multi-sensor IOD remains advisory. Running fallback is a known-defective baseline only.
+- **REVIEW EC-14A/EC-14B.** Strict desktop suite 20 pass / 5 fail on stock, 25/25 with both isolated patches. Raw future rows remain archived, genuine next edges return, and reordered cumulative DTOs preserve seven steps instead of twelve. The changes are separate patch artifacts. Canonical worker matches saved count/time in 23 cases and distance in 20. Step-only corroboration and general capture/clock guarantees remain restricted.
+- **DEFER** H3/H4 adoption. Unchanged ULISS component replay reproduced 28 exposed 10 s gaps. Gyro PDR improves pooled relative position versus CV hold but worsens gap-distance MAE. Experimental PDR egress does not update the internal GNSS state. Rehman exact replay remains blocked. New empirical G04 pending.
+- **REVIEW** the single test-only fixed Table 1 streaming candidate. Exact author and ShakeUnlock membership verified without scoring. Shipping Xu remains unchanged and the stationary-noise failure stands.
+- Analyze clean. Stock affected 114 pass / 1 skip. Full Flutter 883 pass / 24 skip / 4 fail. The failures are the known Xu defect and three unavailable device/archive checks. Deno 53 pass. Global G08 remains FAIL and Z3 remains BLOCKED. P6 awaits review.
+
 ## 6. Per-WP review packet (copy for each submission)
 
 ```text
@@ -452,7 +462,7 @@ Record model, iOS version, build SHA, record IDs, scenario timestamps and observ
 
 | 2026-12-01 | Supervisor targeted review, `6063b50` | ACCEPTED — CORRECTION AUTHORIZED | EC-05/13 and cadence overlay authorized; confirmed Record delivery-accounting defect and Xu stationary failure remain open; P5 gated. See §5.9. |
 | 2026-12-01 | Consolidated P2–P4 closure, `24752b4` | SUBMITTED FOR REVIEW | EC-05, EC-13 and bounded Record accounting integrated. Full host regression and restrictions recorded in §5.10. |
-
 | 2026-12-01 | Supervisor P2–P4 closure review, `f3ff6d2` | ACCEPTED WITH RESTRICTIONS | Reviewed engineering integrations and scoped decisions; P5 authorized within §5.11, unresolved Xu/live timing and global G08 remain open, Z3 blocked. No independent rerun. |
+| 2026-12-01 | WP-14 deterministic submission, `e2730d0` | SUBMITTED — G04 AND ENGINEERING REVIEW PENDING | Mode ownership and EC-14A/B evidence, historical component replay and test-only Xu registration. §5.12. |
 
 Review on demand using the current branch and the evidence ledger. No automated monitoring is activated by this document.
