@@ -56,7 +56,7 @@ P0 audited the baseline of every WP. WP execution under the new gates begins aft
 | 07 | Walking steps | Oak 504/509 exact author parity. Resolve PedEval preparation and compare adapter latency and carry-mode errors. | High | [G04 SUBMITTED](WP07_G04_20261201.md) |
 | 08 | Running steps | Xu free-hand reproduction unresolved in both the offline reference (85.13% on repository labels) and Aetron (86.24%) versus the paper (98.35%). Stationary-noise behavioral failure confirmed. Diagnose preprocessing, disputed labels and causal adaptation. | Critical | [G04 SUBMITTED](WP08_G04_20261201.md) |
 | 09 | False motion | Standing shakes cause steps in 97/290 Oak and 289/290 Xu trials. Evaluate false steps/meters with genuine slow motion and recovery. | Critical | [G04 SUBMITTED](WP09_G04_20261201.md) |
-| 10 | Cadence | ULISS reproduces the older window/spectral result. Benchmark actual Oak, Core Motion and window branches with timestamps and latency. | High | SOURCE AUDIT / PROTOCOL |
+| 10 | Cadence | ULISS reproduces the older window/spectral result. Benchmark actual Oak, Core Motion and window branches with timestamps and latency. | High | [G04 SUBMITTED](WP10_G04_20261201.md) |
 | 11 | Step length | Height fallback beats app-window adaptive length on ULISS. Evaluate current fallback total distance and person-held-out comparators. | High | SOURCE AUDIT / PROTOCOL |
 | 12 | Auto-Pause | Check Oak 10 s vs fallback 3 s in causal Record replay. Acquire labels capable of testing onset, recovery and moving time (H2). | Critical | [G04 SUBMITTED](WP12_G04_20261201.md) |
 | 13 | iOS IOD | Reproduce missing-channel sensitivity. Keep current advisory scope and validate independent transition events before gating GNSS. | High | [G04 SUBMITTED](WP13_G04_20261201.md) |
@@ -163,6 +163,7 @@ Membership is anchored to the [P0 exposure index](p0_holdout_membership_20261201
 
 
 | WP-07 | [P3 packet](WP07_G04_20261201.md) | Approval pending. Scoped Oak port evidence reusable; complete study cohorts, PedEval mapping and actual latency unresolved. |
+| WP-10 | [P3 packet](WP10_G04_20261201.md) | Approval pending. Live scalar and window cadence versus historical proxy. Native replay and physical timing remain open. |
 
 ### Shared carry-forward checks
 

@@ -230,6 +230,16 @@ The remaining starter rows record scope for WP-02–16. Their exact equation, fe
 | CT-WP07-005 | Brajdic & Harle 2013, pp. 228–231, Ground Truths and Figs. 7–9. 80 counted subsets of 130; signed count error. [Original](https://doi.org/10.1145/2493432.2493449) | [Oak mixed-fixture runtime runner](../../tooling/benchmark/forest_oak_runtime_replay_test.dart#L12-L98), pin `5982ddfdd3d9a10970c7301502139972ea9628a8`. Cambridge 117 trace mappings explicitly separate from exact author cohort. | Exposure only, no exact published denominator. `brajdic2013walk`, Ch. 4. |
 | CT-WP07-006 | Mattfeld, Jesch & Hoover, Sensors 2021, §4.1–4.2 and Tables 4–5, three gait conditions and separate locomotor/postural labels. [Original](https://doi.org/10.3390/s21134260) | [PedEval preparation reconciliation](DATASET_RECONCILIATION.md), [Oak runtime runner](../../tooling/benchmark/forest_oak_runtime_replay_test.dart#L12-L98), pin `5982ddfdd3d9a10970c7301502139972ea9628a8`. No reclassification to force aggregate match. | Exposed local 90 sessions, no original label equivalence. `mattfeld2021pedeval` bibliography metadata/DOI mismatch, Ch. 2/4 correction pending. |
 
+### WP-10 pre-G04 traces
+
+[WP-10 source card and G04 packet](WP10_G04_20261201.md)
+
+| Trace ID | Original source and exact locator | Aetron application, source path and fidelity | Evidence and thesis mapping |
+|---|---|---|---|
+| CT-WP10-002 | Renaudin, Susi & Lachapelle 2012, §§3.3/4.1 pp. 8516–8518, Figs. 4–6, Eq. (11). Handheld strongest spectral peak maps to step frequency or doubled stride rate below 1.4 Hz. [Original](https://doi.org/10.3390/s120708507) | [ULISS _spectralSpm, 125–161](../../test/renaudin_uliss_benchmark_test.dart#L125-L161), pin `5982ddfdd3d9a10970c7301502139972ea9628a8`. L3 trailing 512-point DFT at ~200 Hz, summed axis power, limited bins and explicit tie behavior. | Exposed 1,502 strides 7.64 spm MAE vs historical window proxy 19.23. Original hardware/protocol or current live branch not established. `renaudin2012step`, Ch. 3/4. |
+| CT-WP10-003 | Aetron engineering cadence. Definitions from counts/time and Core Motion steps/s conversion; no paper establishes window duration, threshold or timeout. | [CadenceCalculatorService computeInstantCadence, 17–126](../../lib/core/services/cadence_calculator_service.dart#L17-L126), pin `5982ddfdd3d9a10970c7301502139972ea9628a8`. 6 s window, >4 s inactivity, 1.5 s support, 270 spm cap. Active Oak estimate and Core Motion share sps field while true sources differ. | Unit coverage via host tests, device pending. No engineering paper key; Ch. 3 cadence section plus early-window lineage. |
+| CT-WP10-004 | Hanyuan Fu, ULISS dataset v2.1, Description and separate stride file. Simultaneous 200 Hz handheld inertial inputs/5 Hz GNSS, foot-sensor reference. [Author data](https://doi.org/10.57745/ZCBIIB) | [Cadence replay _replay, 19–119](../../test/renaudin_uliss_benchmark_test.dart#L19-L119), pin `5982ddfdd3d9a10970c7301502139972ea9628a8`. Volunteer's stride instants used solely for scoring. | Clinical/device model and participant scope constrained. `fu2023uliss`, Ch. 4/5. |
+
 ## 4. Detailed evidence entry template
 
 ```markdown
