@@ -218,9 +218,11 @@ class WorkoutSummaryScreen extends ConsumerWidget {
                           durationSeconds: durationSeconds,
                           movingTimeSeconds: movingTimeSeconds,
                           avgSpeedKmh: avgSpeedKmh,
-                            distanceKm: distanceKm,
-                            coverage: measurement.coverage,
-                            isCoverageMalformed: measurement.isMalformed,
+                          distanceKm: measurement.coverage == null
+                              ? null
+                              : distanceKm,
+                          coverage: measurement.coverage,
+                          isCoverageMalformed: measurement.isMalformed,
                           effectivePaceSecPerKm:
                               gpsAnalysis.effectivePaceSecPerKm,
                           calories: calories,

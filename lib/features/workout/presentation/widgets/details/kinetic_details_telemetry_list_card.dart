@@ -175,12 +175,10 @@ class KineticDetailsTelemetryListCard extends StatelessWidget {
         supportedMovingSec > 0 &&
         displayDistanceKm > 0;
     final movingPace = hasSupportedMovingPace
-        ? WorkoutFormatters.formatSplitPace(
-            WorkoutFormatters.computePrimaryPaceMinPerKm(
-              distanceKm: displayDistanceKm,
-              elapsedActiveSec: 0,
-              elapsedActiveMs: coverage.supportedMovingMs,
-            )!,
+        ? WorkoutFormatters.formatPaceFromDistanceAndDuration(
+            distanceKm: displayDistanceKm,
+            durationSec: 0,
+            elapsedActiveMs: coverage.supportedMovingMs,
             useMetric: useMetricUnits,
           )
         : '--';
