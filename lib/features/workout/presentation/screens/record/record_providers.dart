@@ -397,7 +397,12 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
 
     state = _sessionLifecycle
         .activate(current: state, recordingSource: startPlan.recordingSource)
-        .copyWith(elapsedActiveMs: 0);
+        .copyWith(
+          elapsedActiveMs: 0,
+          liveCaloriesAvailable:
+              UserProfile.compendiumDistanceMet(activityType: activityType) ==
+              null,
+        );
     if (startupGpsLock != null) {
       _motionAccounting.recordGpsAnchor(
         startupGpsLock.timestamp,
@@ -931,7 +936,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
           caloriesBurned: _computeCalories(
             distanceMeters: frozen.distanceMeters,
             durationSec: frozen.durationSeconds,
-          ),
+          ).value,
           fallbackStrideLengthMeters: _defaultStrideLength(
             frozen.activityType,
             _gender,
@@ -989,6 +994,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
               elapsedActiveMs: frozen.elapsedActiveMs,
               durationSeconds: finalization.session.durationSec,
               movingTimeSeconds: finalization.session.movingTimeSec,
+              liveCaloriesAvailable: finalization.caloriesAvailable,
               stepCount: finalization.session.steps,
               lapSplits: finalization.session.lapSplits,
               finalRouteMatchMetricsJson:
@@ -1198,7 +1204,10 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
 
   // Calories
 
-  int _computeCalories({double? distanceMeters, int? durationSec}) {
+  ({int value, bool available}) _computeCalories({
+    double? distanceMeters,
+    int? durationSec,
+  }) {
     final profile = UserProfile(
       id: 'active-session',
       userId: _ref.read(currentUserIdProvider) ?? 'active-session',
@@ -1215,6 +1224,12 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       manualPausedUs: _pauseStopwatch.elapsedMicroseconds,
     );
     final partition = coverage.partition();
+    final ownedMovingMs =
+        coverage.matchesGpsDistanceKm(activeDistanceMeters / 1000.0) &&
+            partition.conflictingOverlapUs == 0 &&
+            partition.supportedMovingMs > 0
+        ? partition.supportedMovingMs
+        : null;
     final calculated = WorkoutMetricsCalculator.computeCaloriesKcal(
       profile: profile,
       activityType: state.activityType,
@@ -1222,16 +1237,20 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       durationSec: durationSec ?? state.durationSeconds,
       movingDurationSec: state.movingTimeSeconds,
       elapsedActiveMs: partition.elapsedActiveMs,
-      supportedMovingMs:
-          coverage.matchesGpsDistanceKm(activeDistanceMeters / 1000.0) &&
-              partition.conflictingOverlapUs == 0
-          ? partition.supportedMovingMs
-          : null,
+      supportedMovingMs: ownedMovingMs,
     );
-    // Recompute consistently from the current MET estimate.
-    return _requiresGpsTracking(state.activityType)
-        ? calculated
-        : math.max(state.caloriesBurned, calculated);
+    final available =
+        UserProfile.compendiumDistanceMet(activityType: state.activityType) ==
+            null ||
+        ownedMovingMs != null ||
+        (activeDistanceMeters == 0 &&
+            partition.movingAvailability == MovingAvailability.confirmedZero);
+    return (
+      value: _requiresGpsTracking(state.activityType)
+          ? calculated
+          : math.max(state.caloriesBurned, calculated),
+      available: available,
+    );
   }
 
   void _startCalorieTimer() {
@@ -1240,9 +1259,12 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       if (!mounted) return;
       if (state.status != RecordingState.active) return;
       final kcal = _computeCalories();
-      state = state.copyWith(caloriesBurned: kcal);
+      state = state.copyWith(
+        caloriesBurned: kcal.value,
+        liveCaloriesAvailable: kcal.available,
+      );
       debugPrint(
-        '[Calories] ${kcal}kcal — dist=${(state.distanceMeters / 1000).toStringAsFixed(2)}km weight=${_weightKg}kg',
+        '[Calories] ${kcal.value}kcal — dist=${(state.distanceMeters / 1000).toStringAsFixed(2)}km weight=${_weightKg}kg',
       );
     });
   }
@@ -1851,7 +1873,11 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     );
 
     if (changedMovingTime) {
-      state = state.copyWith(caloriesBurned: _computeCalories());
+      final kcal = _computeCalories();
+      state = state.copyWith(
+        caloriesBurned: kcal.value,
+        liveCaloriesAvailable: kcal.available,
+      );
     }
     if (delta <= 0) return;
 
@@ -1967,7 +1993,8 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
           state.adaptiveStepCount + (researchLength != null ? newSteps : 0),
       speedKmh: newSpeedKmh,
       lapSplits: _captureLapSplits(newDistanceM),
-      caloriesBurned: newCalories,
+      caloriesBurned: newCalories.value,
+      liveCaloriesAvailable: newCalories.available,
       isAutoPaused: false,
     );
     // A step length has no measured geographic direction. Keep the last
@@ -2125,7 +2152,8 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       gpsDistanceMeters: state.gpsDistanceMeters + distanceDelta,
       speedKmh: shouldAddDistance ? _computeSmoothedSpeed() : 0,
       lapSplits: _captureLapSplits(newDistanceM),
-      caloriesBurned: newCalories,
+      caloriesBurned: newCalories.value,
+      liveCaloriesAvailable: newCalories.available,
       isAutoPaused: false,
       isGpsSignalWeak: false,
       lastGpsGapDurationSec: gpsGapDurationSec,
@@ -2360,6 +2388,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
         elapsedSec,
         _motionAccounting.movingSeconds,
       );
+      final calories = _computeCalories();
 
       final cadenceAvailable = _ref
           .read(stepTrackingServiceProvider)
@@ -2376,6 +2405,8 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
         movingTimeSeconds: movingTimeSec,
         speedKmh: liveSpeedKmh,
         avgSpeedKmh: avg,
+        caloriesBurned: calories.value,
+        liveCaloriesAvailable: calories.available,
         currentCadenceSpm: cadenceAvailable ? state.currentCadenceSpm : 0,
         isAutoPaused: isAutoPaused,
       );

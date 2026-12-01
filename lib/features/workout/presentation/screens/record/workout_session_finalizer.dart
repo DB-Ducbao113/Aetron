@@ -22,6 +22,7 @@ import 'package:uuid/uuid.dart';
 class WorkoutSessionFinalization {
   final String sessionId;
   final int caloriesBurned;
+  final bool? caloriesAvailable;
   final double avgSpeedKmh;
   final WorkoutGpsAnalysis gpsAnalysis;
   final WorkoutSession session;
@@ -29,6 +30,7 @@ class WorkoutSessionFinalization {
   const WorkoutSessionFinalization({
     required this.sessionId,
     required this.caloriesBurned,
+    this.caloriesAvailable,
     required this.avgSpeedKmh,
     required this.gpsAnalysis,
     required this.session,
@@ -519,6 +521,13 @@ class WorkoutSessionFinalizer {
     return WorkoutSessionFinalization(
       sessionId: sessionId,
       caloriesBurned: resolvedCalories,
+      caloriesAvailable: switch (coverage?.metricAvailability.calories) {
+        MetricAvailabilityStatus.available ||
+        MetricAvailabilityStatus.partialEstimate => true,
+        MetricAvailabilityStatus.unavailable ||
+        MetricAvailabilityStatus.notApplicable => false,
+        _ => null,
+      },
       avgSpeedKmh: avgSpeedKmh,
       gpsAnalysis: gpsAnalysis,
       session: session,
