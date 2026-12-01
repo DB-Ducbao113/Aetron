@@ -53,7 +53,7 @@ P0 audited the baseline of every WP. WP execution under the new gates begins aft
 | 04 | State estimation | Raw gives lower position RMSE on all three current cohorts. Compare matched complete-input estimators for H1 and report coverage. | High | [G04 SUBMITTED](WP04_G04_20261201.md) |
 | 05 | GPS distance | Pinned 1.14/7.63/14.43% MAPE and residual stationary distances. Establish running ground truth and paired route-level comparison. | Critical | [G04 SUBMITTED](WP05_G04_20261201.md) |
 | 06 | Reconstruction | Reuse scoped S2 parity. Compare linear/S2/Hermite by gap lengths/turns and verify exact metric isolation. | Medium | [G04 SUBMITTED](WP06_G04_20261201.md) |
-| 07 | Walking steps | Oak 504/509 exact author parity. Resolve PedEval preparation and compare adapter latency and carry-mode errors. | High | SOURCE AUDIT / PROTOCOL |
+| 07 | Walking steps | Oak 504/509 exact author parity. Resolve PedEval preparation and compare adapter latency and carry-mode errors. | High | [G04 SUBMITTED](WP07_G04_20261201.md) |
 | 08 | Running steps | Xu free-hand reproduction unresolved in both the offline reference (85.13% on repository labels) and Aetron (86.24%) versus the paper (98.35%). Stationary-noise behavioral failure confirmed. Diagnose preprocessing, disputed labels and causal adaptation. | Critical | [G04 SUBMITTED](WP08_G04_20261201.md) |
 | 09 | False motion | Standing shakes cause steps in 97/290 Oak and 289/290 Xu trials. Evaluate false steps/meters with genuine slow motion and recovery. | Critical | [G04 SUBMITTED](WP09_G04_20261201.md) |
 | 10 | Cadence | ULISS reproduces the older window/spectral result. Benchmark actual Oak, Core Motion and window branches with timestamps and latency. | High | SOURCE AUDIT / PROTOCOL |
@@ -161,6 +161,9 @@ Membership is anchored to the [P0 exposure index](p0_holdout_membership_20261201
 | WP-03 | [P2 packet](WP03_G04_20261201.md) | Approval pending. Preserve NIS parity; original Piché tail and Table 2 discrepancies; review correction, Q/R, heading and re-anchor ablations. |
 | WP-04 | [P2 packet](WP04_G04_20261201.md) | Approval pending. Raw positional advantage preserved; live covariance uses simplified update, and original INS/GNSS observations remain unavailable. |
 
+
+| WP-07 | [P3 packet](WP07_G04_20261201.md) | Approval pending. Scoped Oak port evidence reusable; complete study cohorts, PedEval mapping and actual latency unresolved. |
+
 ### Shared carry-forward checks
 
 | Boundary | Pinned source finding | Required before the affected scientific claim |
@@ -234,7 +237,6 @@ Record model, iOS version, build SHA, record IDs, scenario timestamps and observ
 | 2026-12-01 | P0-C01–C03 targeted closure | Revised submission for review | Holdout eligibility is blocked for affected claims, G04 criterion approval is required, and pinned evidence and master plan are included. Await supervisor verdict. |
 | 2026-12-01 | Scientific supervisor final review, `27eedcd` | ACCEPTED (P0 only) | P1 authorized; zero protected eligible members and provisional G04 criteria remain restricted; known failures stay open. No independent rerun. |
 | 2026-12-01 | P1 / WP-01, `WP01-9e48dbe-20261201` | SUBMITTED FOR REVIEW | Scope, citation traces and desktop regression published. Timing, first/last step deliveries, strict ordering gaps and protected data remain open. No P2/P3/P4 execution. |
-
 | 2026-12-01 | Scientific supervisor review of WP-01, `0157115` | ACCEPTED WITH RESTRICTIONS | Scoped G04 approved; global ordering/validity FAIL and device/protected gates remain open. P2–P4 research authorized; no adoption/default change. |
 
 Review on demand using the current branch and the evidence ledger. No automated monitoring is activated by this document.
