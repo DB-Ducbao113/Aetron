@@ -51,7 +51,7 @@ P0 audited the baseline of every WP. WP execution under the new gates begins aft
 | 02 | GPS preprocessing | P01 changes zero accepted fixes in the matched TU Wien ablation. Justify thresholds and replay streaming/batch separately. | High | SOURCE AUDIT / PROTOCOL |
 | 03 | GNSS correction | Reuse NIS numerical parity on 20k vectors. Full Piché reproduction remains unresolved. Resolve simulation discrepancies and ablate Q/R, course, gating and re-anchor. | High | SOURCE AUDIT / PROTOCOL |
 | 04 | State estimation | Raw gives lower position RMSE on all three current cohorts. Compare matched complete-input estimators for H1 and report coverage. | High | SOURCE AUDIT / PROTOCOL |
-| 05 | GPS distance | Pinned 1.14/7.63/14.43% MAPE and residual stationary distances. Establish running ground truth and paired route-level comparison. | Critical | SOURCE AUDIT / PROTOCOL |
+| 05 | GPS distance | Pinned 1.14/7.63/14.43% MAPE and residual stationary distances. Establish running ground truth and paired route-level comparison. | Critical | [G04 SUBMITTED](WP05_G04_20261201.md) |
 | 06 | Reconstruction | Reuse scoped S2 parity. Compare linear/S2/Hermite by gap lengths/turns and verify exact metric isolation. | Medium | SOURCE AUDIT / PROTOCOL |
 | 07 | Walking steps | Oak 504/509 exact author parity. Resolve PedEval preparation and compare adapter latency and carry-mode errors. | High | SOURCE AUDIT / PROTOCOL |
 | 08 | Running steps | Xu free-hand reproduction unresolved in both the offline reference (85.13% on repository labels) and Aetron (86.24%) versus the paper (98.35%). Stationary-noise behavioral failure confirmed. Diagnose preprocessing, disputed labels and causal adaptation. | Critical | [G04 SUBMITTED](WP08_G04_20261201.md) |
@@ -152,6 +152,7 @@ Membership is anchored to the [P0 exposure index](p0_holdout_membership_20261201
 | WP | Submitted packet | Gate or limiting result for review |
 |---|---|---|
 | WP-08 | [P3 packet](WP08_G04_20261201.md) | Approval pending. Table 5 label sensitivity and matched free-hand diagnosis. Stationary failure remains open. Independent adoption blocked. |
+| WP-05 | [P2 packet](WP05_G04_20261201.md) | Approval pending. Recorded distance and audit accounting are separate from position error. Original 6MWT, protected routes and Running truth remain blocked. |
 
 ### Shared carry-forward checks
 
