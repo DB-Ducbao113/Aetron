@@ -24,6 +24,32 @@ const _unconstrained = [
 ];
 
 void main() {
+  final fixedGrid =
+      Platform.environment['AETRON_XU_FIXED_GRID_DIAGNOSTIC'] == 'true';
+  if (fixedGrid) {
+    test('Fixed Xu input-grid stationary control, seed 42', () {
+      final rng = math.Random(42);
+      final samples = <_Sample>[];
+      // Same waveform as the pinned stationary-noise regression.
+      for (var i = 0; i < 3000; i++) {
+        final u1 = rng.nextDouble().clamp(1e-7, 1.0);
+        final u2 = rng.nextDouble();
+        final noise =
+            0.05 *
+            math.sqrt(-2.0 * math.log(u1)) *
+            math.cos(2.0 * math.pi * u2);
+        samples.add((i * 20000, 0.0, 0.0, 9.80665 + noise));
+      }
+      final observed = _detectPublishedSteps(samples);
+      final regular = _detectPublishedSteps(samples, fixedGrid: true);
+      expect(
+        regular,
+        observed,
+        reason: 'Fixture already lies on the 50 Hz grid',
+      );
+      stdout.writeln(jsonEncode({'stationary_control_steps': regular}));
+    });
+  }
   for (final (condition, variable, reference) in [
     ('constrained', 'AETRON_XU_DATA', _constrained),
     ('unconstrained', 'AETRON_XU_UNCONSTRAINED_DATA', _unconstrained),
@@ -67,6 +93,11 @@ void main() {
               'reference_steps': truth,
               'table5_reference_steps': tableTruth,
               'paper_offline_steps': offline,
+              if (fixedGrid)
+                'offline_fixed_50hz_steps': _detectPublishedSteps(
+                  samples,
+                  fixedGrid: true,
+                ),
               'author_accuracy_pct': author,
               'offline_accuracy_pct': _accuracy(offline, truth),
               'offline_table5_accuracy_pct': _accuracy(offline, tableTruth),
@@ -146,14 +177,43 @@ List<_Sample> _readSamples(File file) {
 double _accuracy(int count, int truth) =>
     100 * (1 - (count - truth).abs() / truth);
 
-int _detectPublishedSteps(List<_Sample> samples) {
+List<double> _resampleMagnitude(
+  List<int> times,
+  List<double> values,
+  List<int> grid,
+) {
+  var left = 0;
+  final output = <double>[];
+  for (final t in grid) {
+    while (times[left + 1] < t) {
+      left++;
+    }
+    if (t == times[left + 1]) {
+      output.add(values[left + 1]);
+    } else if (t == times[left]) {
+      output.add(values[left]);
+    } else {
+      final fraction = (t - times[left]) / (times[left + 1] - times[left]);
+      output.add(values[left] + fraction * (values[left + 1] - values[left]));
+    }
+  }
+  return output;
+}
+
+int _detectPublishedSteps(List<_Sample> samples, {bool fixedGrid = false}) {
   const second = 1000000;
   const spectrumLength = 256;
-  final times = [for (final (time, _, _, _) in samples) time];
-  final rate = (times.length - 1) * second / (times.last - times.first);
-  final magnitude = [
+  final sourceTimes = [for (final (time, _, _, _) in samples) time];
+  final sourceMagnitude = [
     for (final (_, x, y, z) in samples) math.sqrt(x * x + y * y + z * z),
   ];
+  final times = fixedGrid
+      ? [for (var t = sourceTimes.first; t <= sourceTimes.last; t += 20000) t]
+      : sourceTimes;
+  final magnitude = fixedGrid
+      ? _resampleMagnitude(sourceTimes, sourceMagnitude, times)
+      : sourceMagnitude;
+  final rate = (times.length - 1) * second / (times.last - times.first);
   final cutoff = 5 / rate;
   final fir = [
     for (var j = -5; j <= 5; j++)
