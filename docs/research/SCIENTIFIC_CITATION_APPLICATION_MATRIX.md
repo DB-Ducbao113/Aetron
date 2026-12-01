@@ -318,6 +318,15 @@ Execution and tested code pin `2b75c282c246f9100769b49591f61375e2a756fc`, runtim
 | CT-WP11-008 | Renaudin et al. [DOI](https://doi.org/10.3390/s120708507), p. 8516 Eq. 8 and §5/Table 2; original online personalization separate. | [Walking fit 22–75](../../tooling/benchmark/renaudin_step_length_replay.py#L22-L75), [Running fit 11–84](../../tooling/benchmark/renaudin_running_rbds.py#L11-L84) and [fallback](../../tooling/benchmark/renaudin_fallback_replay.py), pin 2b75c28. Group exclusion by person and reference units fixed. | Ch. 3/4 `renaudin2012step`, `vezocnik2021sle`, `fukuchi2017public`. [WP-11 results](WP11_RESULTS_20261201.md), poorer normal Walking and 3.5 m/s Running transfer despite pooled gain. |
 | CT-WP11-009 | Fu, [ULISS DOI](https://doi.org/10.57745/ZCBIIB), adjusted hand IMU/foot reference timing. | [ULISS harness 28–160](../../test/renaudin_uliss_benchmark_test.dart#L28-L160), pin 2b75c28; 1,502 strides and historical Oxford window and spectral comparisons. | Ch. 4 `fu2023uliss`, two people and no native cadence. Height fallback lower error than historical adaptive proxy. |
 
+### WP-07 scoped execution traces
+
+[Result packet](WP07_RESULTS_20261201.md) · execution pin `2b75c282c246f9100769b49591f61375e2a756fc`
+
+| Trace ID | Source and exact specification | Application, parameters and implementation locator | Evidence and thesis scope |
+|---|---|---|---|
+| CT-WP07-007 | Straczkiewicz et al. [DOI](https://doi.org/10.2196/47646), Methods/Fig. 1 and Table 3, visual bias/LoA, scoped author walking definition; Python author revision 45fb410. | [Pinned stock Dart replay 16–101](../../tooling/benchmark/forest_oak_runtime_replay_test.dart#L16-L101), pin 2b75c28. 509 digest-pinned bouts, continuous adapter and partial flush in an independent lane. | Ch. 3/4 `straczkiewicz2023step` planned key if absent. [WP-07](WP07_RESULTS_20261201.md): 504 exact, all five deviations and 97 standing adapter positives retained. |
+| CT-WP07-008 | Salvi et al. [DOI](https://doi.org/10.1109/EMBC.2018.8513319) §III–IV and Table III, benchmark historical comparator, combined with [Cambridge archive](https://doi.org/10.17863/CAM.12982) and [PedEval](https://doi.org/10.3390/s21134260), §4 and Tables 4–5. | [Replay comparison 27–74](../../tooling/benchmark/forest_oak_runtime_replay_test.dart#L27-L74), pin 2b75c28. Same per-record inputs and app count outputs; scoped denominator and error below/above truth. | Ch. 4 `salvi2018step`, `brajdic2013performance`, `mattfeld2021pedeval`; original citation/manifest reconciliation remains as in CT-WP07-006. |
+
 ## 4. Detailed evidence entry template
 
 ```markdown

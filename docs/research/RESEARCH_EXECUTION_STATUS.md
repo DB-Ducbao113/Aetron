@@ -228,6 +228,7 @@ Supervisor scope and exclusions remain recorded in §5.5. Z3 is **BLOCKED** for 
 |---|---|---|
 | WP-05 | [Scoped result packet](WP05_RESULTS_20261201.md) | KEEP shared saved-distance ownership within tested scope; DEFER candidate efficacy; two full static captures retain false distance. |
 | WP-06 | [Scoped result packet](WP06_RESULTS_20261201.md) | KEEP display-only boundary; DEFER estimator changes; three isolated Cycling tests lacked masked matches. |
+| WP-07 | [Scoped result packet](WP07_RESULTS_20261201.md) | KEEP scoped Forest Oak parity; DEFER changes; five ±1 differences and 97/290 adapter-positive nuisance bouts retained. |
 | WP-08 | [Scoped result packet](WP08_RESULTS_20261201.md) | DEFER; free-hand reproduction screen failed under both label versions; Xu stationary failure retained. |
 | WP-09 | [Scoped result packet](WP09_RESULTS_20261201.md) | DEFER; HAPT static emissions and Xu stationary failure persist; fresh ShakeUnlock waits on corrected selector. |
 | WP-11 | [Scoped result packet](WP11_RESULTS_20261201.md) | KEEP tested accounting; DEFER step-length changes; worse MAE in key pace strata and no integrated scoring. |
