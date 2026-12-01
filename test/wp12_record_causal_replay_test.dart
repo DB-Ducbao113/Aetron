@@ -195,13 +195,28 @@ Future<_Row> _replay(
       final kind = event['kind'] as String;
       final capture = event['capture_ms'] as int?;
       final stateBefore = container.read(workoutSessionProvider);
+      Future<void> completeLifecycle(Future<void> operation) async {
+        var completed = false;
+        final settled = operation.whenComplete(() => completed = true);
+        await tester.pump(Duration.zero);
+        expect(
+          completed,
+          isTrue,
+          reason:
+              '${entry['id']} $kind did not settle at $receipt ms; '
+              'Record state: ${container.read(workoutSessionProvider).status}, '
+              'saved writes: ${repository.saved.length}',
+        );
+        await settled;
+      }
+
       switch (kind) {
         case 'start_step_only':
         case 'start_gps':
         case 'start':
           locations.failStartup = kind == 'start_step_only';
           notifier.startWorkout(activity);
-          await tester.pump();
+          await tester.pump(Duration.zero);
           expect(steps.events.hasListener, activity != 'Cycling');
           expect(locations.fixes.hasListener, !locations.failStartup);
         case 'fixture_select_step_fallback':
@@ -251,19 +266,17 @@ Future<_Row> _replay(
           final done = kind == 'pause'
               ? notifier.pauseWorkout()
               : notifier.stopWorkout();
-          await tester.pump();
-          await done;
+          await completeLifecycle(done);
         case 'resume':
           final done = notifier.resumeWorkout();
-          await tester.pump();
-          await done;
+          await completeLifecycle(done);
         case 'checkpoint':
         case 'batch_pending':
           break;
         default:
           fail('Unregistered event $kind');
       }
-      await tester.pump();
+      await tester.pump(Duration.zero);
       final state = container.read(workoutSessionProvider);
       final iodState = container.read(iodControllerProvider);
       final snapshot = iodState.latestSnapshot;
@@ -347,9 +360,12 @@ Future<_Row> _replay(
     listener.close();
     container.dispose();
     iod.dispose();
-    await locations.fixes.close();
-    await steps.events.close();
-    await tester.pump();
+    final closing = Future.wait([
+      locations.fixes.close(),
+      steps.events.close(),
+    ]);
+    await tester.pump(Duration.zero);
+    await closing;
     for (final channel in channels) {
       messenger.setMockMethodCallHandler(channel, null);
     }
