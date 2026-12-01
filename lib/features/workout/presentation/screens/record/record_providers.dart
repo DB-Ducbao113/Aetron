@@ -1373,8 +1373,10 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
   void _onPosition(Position position) {
     final isGpsPrimary = _requiresGpsTracking(state.activityType);
     final livePoint = LatLng(position.latitude, position.longitude);
-    _lastGpsEventTime = _clock.now();
-    if (_isAwaitingRecoveryEvidence) {
+    final receivedAt = _clock.now();
+    _lastGpsEventTime = receivedAt;
+    final isFutureCapture = position.timestamp.isAfter(receivedAt);
+    if (_isAwaitingRecoveryEvidence && !isFutureCapture) {
       _isAwaitingRecoveryEvidence = false;
       debugPrint('[Workout] GPS recovery succeeded with verified fix');
       _logGpsHealthEvent(
@@ -1384,10 +1386,12 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       );
       _pendingRecoveryReason = null;
     }
-    final rawGpsDeviceSource =
-        state.isGpsSignalWeak || _shouldResetGpsAnchorOnResume
+    final captureSource = state.isGpsSignalWeak || _shouldResetGpsAnchorOnResume
         ? 'geolocator_position_stream_recovery'
         : 'geolocator_position_stream';
+    final rawGpsDeviceSource = isFutureCapture
+        ? '${captureSource}_future_at_receipt'
+        : captureSource;
 
     // Multi-source IOD acquisition; neural advice is handled separately.
     _ref.read(iodControllerProvider.notifier).onPositionUpdate(position);
@@ -1402,6 +1406,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     }
 
     if (state.status == RecordingState.paused) {
+      if (isFutureCapture) return;
       _rawSignalContinuity.reset();
       _rawSignalContinuity.observe(position.timestamp);
       _distanceAnchorPoint = livePoint;
@@ -1430,6 +1435,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       deviceSource: rawGpsDeviceSource,
     );
     _rawGpsPositions.add(position);
+    if (isFutureCapture) return;
     _environmentController.addPosition(position);
 
     // Compare consecutive raw timestamps; rejected stationary fixes still
