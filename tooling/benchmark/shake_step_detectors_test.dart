@@ -10,11 +10,13 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   final root = Platform.environment['AETRON_SHAKE_DATA'];
   final trialOutput = Platform.environment['AETRON_SHAKE_TRIAL_OUTPUT'];
+  final diagnosticsOutput = Platform.environment['AETRON_SHAKE_DIAGNOSTICS'];
 
   test('Replay labeled hand shaking through Aetron step detectors', () {
     final metadata = File('$root/metadata.csv').readAsLinesSync().skip(1);
     final counts = <String, Map<String, int>>{};
     final trials = <String, Map<String, int>>{};
+    final diagnostics = <String, Map<String, int>>{};
     final start = DateTime.utc(2026);
     for (final line in metadata) {
       final fields = line.split(',');
@@ -97,10 +99,25 @@ void main() {
       if (trialOutput != null) {
         trials[fields.first] = {'oxford': oxfordReferenceSteps, 'xu': xuSteps};
       }
+      if (diagnosticsOutput != null) {
+        expect(firstTimeMs, isNotNull);
+        expect(lastTimeMs, greaterThan(firstTimeMs!));
+        diagnostics[fields.first] = {
+          'duration_ms': lastTimeMs - firstTimeMs,
+          'oxford_reference': oxfordReferenceSteps,
+          'oxford': oxfordSteps,
+          'oxford_gate': gatedWalkingSteps,
+          'xu': xuSteps,
+          'xu_gate': gatedRunningSteps,
+        };
+      }
     }
     expect(counts.values.map((totals) => totals['trials']), [290, 290]);
     if (trialOutput != null)
       File(trialOutput).writeAsStringSync(jsonEncode(trials));
+    if (diagnosticsOutput != null) {
+      File(diagnosticsOutput).writeAsStringSync(jsonEncode(diagnostics));
+    }
     print(jsonEncode(counts));
   }, skip: root == null);
 }

@@ -13,6 +13,8 @@ import 'package:fitness_exercise_application/features/workout/domain/services/tr
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 
+part 'staga_fixed_causal_replay.dart';
+
 typedef StagaRow = ({DateTime ts, LatLng pt, bool isStopGt});
 
 const _dist = Distance(roundResult: false);
@@ -201,6 +203,12 @@ List<bool> _runSequentialDwell(List<StagaRow> rows) {
 }
 
 void main() {
+  final fixedCausalPath = Platform.environment['AETRON_STAGA_FIXED_CSV'];
+  if (fixedCausalPath != null) {
+    _registerFixedCausalReplay(fixedCausalPath);
+    return;
+  }
+
   test('Published stay scan requires an observed exit after 20 minutes', () {
     final t = DateTime.utc(2026);
     StagaRow row(int seconds, double latitude) => (
