@@ -1655,7 +1655,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     var movingTime = state.movingTimeSeconds;
     final stationaryLock =
         _requiresGpsTracking(state.activityType) &&
-        _hasFreshStationaryDistanceEvidence(update.timestamp);
+        _hasFreshStationaryDistanceEvidence(capturedAt ?? update.timestamp);
     if (update.source == StepSensorSource.forestOak &&
         !stationaryLock &&
         update.motionIntervals.isNotEmpty) {

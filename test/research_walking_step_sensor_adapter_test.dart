@@ -66,10 +66,61 @@ void main() {
       );
       expect(last.rawSteps, 0);
       expect(last.source, StepSensorSource.forestOak);
+      expect(
+        last.capturedAt,
+        origin.add(const Duration(microseconds: 1000019)),
+      );
+      expect(samples.every((sample) => sample.motionIntervals.isEmpty), isTrue);
       expect(os.isStreaming, isFalse);
       await adapter.stopStream();
       feed(2100000);
       expect(samples, hasLength(2));
+    },
+  );
+
+  test(
+    'Oak flush reports only observed capture time for a partial bout',
+    () async {
+      final os = MockStepSensorAdapter();
+      final raw = StreamController<AccelerometerEvent>(sync: true);
+      final adapter = ResearchWalkingStepSensorAdapter(
+        fallback: os,
+        rawStream: () => raw.stream,
+      );
+      final samples = <StepSensorSample>[];
+      final subscription = adapter.sampleStream.listen(samples.add);
+      addTearDown(() async {
+        await adapter.stopStream();
+        await subscription.cancel();
+        await raw.close();
+        adapter.dispose();
+        os.dispose();
+      });
+
+      final start = adapter.startStream();
+      await flush();
+      final origin = DateTime.utc(2026);
+      for (var i = 0; i <= 675; i++) {
+        raw.add(
+          AccelerometerEvent(
+            0,
+            0,
+            9.80665 + 3.2 * math.sin(4 * math.pi * i / 100),
+            origin.add(Duration(milliseconds: i * 10)),
+          ),
+        );
+      }
+      await start;
+      expect(samples.every((sample) => sample.motionIntervals.isEmpty), isTrue);
+      expect(adapter.flushWalkingBout(), isTrue);
+      final terminal = samples.last;
+      final observedUntil = origin.add(const Duration(milliseconds: 6750));
+      expect(terminal.capturedAt, observedUntil);
+      expect(terminal.rawSteps, greaterThan(0));
+      expect(terminal.motionIntervals, isNotEmpty);
+      expect(terminal.motionIntervals.first.start, origin);
+      expect(terminal.motionIntervals.last.end, observedUntil);
+      expect(adapter.flushWalkingBout(), isFalse);
     },
   );
 
