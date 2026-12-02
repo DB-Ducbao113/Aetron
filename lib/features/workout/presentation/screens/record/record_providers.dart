@@ -722,19 +722,33 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
 
   Future<void> _startStepCounterBackground() async {
     if (state.activityType.toLowerCase() == 'cycling') return;
+    final sessionId = state.sessionId;
+    bool ownsRecording() =>
+        mounted &&
+        state.sessionId == sessionId &&
+        (state.status == RecordingState.active ||
+            state.status == RecordingState.paused);
     debugPrint('[Workout] pedometer startup begin at ${_clock.now()}');
     try {
       final stepService = _ref.read(stepTrackingServiceProvider);
       await _stepSub?.cancel();
-      _stepSub = await _sensorController.startWorkoutStepTracking(
+      if (!ownsRecording()) return;
+      final subscription = await _sensorController.startWorkoutStepTracking(
         stepService: stepService,
         activityType: state.activityType,
-        onStepUpdate: _onStepUpdate,
+        onStepUpdate: (update) {
+          if (ownsRecording()) _onStepUpdate(update);
+        },
       );
+      if (!ownsRecording()) {
+        await subscription.cancel();
+        return;
+      }
+      _stepSub = subscription;
       debugPrint('[Workout] pedometer subscription active');
     } catch (e) {
       debugPrint('[Workout] pedometer error: $e');
-      if (mounted) {
+      if (ownsRecording()) {
         state = _sensorBootstrapper.applyStepStartupFailure(
           state,
           e.toString().replaceAll('Exception: ', ''),

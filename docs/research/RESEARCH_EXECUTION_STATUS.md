@@ -774,6 +774,12 @@ WP14 strict now checks the two seconds of eligible Oak capture in the terminal-o
 
 Flutter strict and permission-channel tests passed 27/27. The Dart bridge starts tracking after authorization and leaves it stopped on denial. PGlite plus worker passed 2/2, including the actual Record claim and raw rows from the eight-native/eight-observation Running replay, with the same step count and distance after worker reconciliation. Deno suite passed 148/148. The iPhone permission prompt, Core Motion quality and build on Xcode still require P8.
 
+## 5.35 Post-implementation validation · lifecycle checkpoint, 2026-12-03
+
+At `14759a1`, a failure from an earlier native startup could cancel the new sensor subscription after stop and restart. The added regression reproduced an inactive new session. The runtime now scopes each startup and data subscription to its owner, waits for sensor disposal before reuse, and ignores late Record callbacks from a different workout. A second regression verifies that late permission success cannot start an extra listener. A 40-cycle subscription test balances every acquisition and cancellation. It checks host lifecycle cleanup. Native process heap and battery measurements still require a device.
+
+The current sequential regression passed 39/39 over lifecycle, permission, handoff, Record and durability. The initial parallel run flagged one durability failure after asynchronous teardown. The same test file passed 4/4 in isolation and passed in the 39-test rerun. The original failing report remains part of this validation. No expected output was revised. WP14 strict independently passed 25/25 and the PostgreSQL/worker custody pair passed 2/2. [Lifecycle tests](../../test/step_tracking_lifecycle_validation_test.dart)
+
 ## 6. Per-WP review packet (copy for each submission)
 
 ```text

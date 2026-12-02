@@ -49,6 +49,7 @@ class StepTrackingService {
   final _updateController = StreamController<WorkoutStepUpdate>.broadcast();
   StreamSubscription<StepSensorSample>? _sensorSub;
   Future<void>? _pendingStop;
+  int _trackingGeneration = 0;
 
   // Session state
   bool _isTracking = false;
@@ -173,9 +174,11 @@ class StepTrackingService {
             _ => null,
           }
         : null;
+    final generation = ++_trackingGeneration;
+    final adapter = _adapter;
     _isTracking = true;
     await _pendingStop;
-    if (!_isTracking) return;
+    if (generation != _trackingGeneration) return;
     _isPaused = false;
     _baselineSteps = -1;
     _lastRawSteps = -1;
@@ -193,7 +196,7 @@ class StepTrackingService {
 
     _cadenceCalculator.reset();
 
-    if (_adapter.requiresSystemPermissions) {
+    if (adapter.requiresSystemPermissions) {
       if (kIsWeb) {
         debugPrint('[Steps] step tracking hardware skipped on web');
         return;
@@ -202,27 +205,38 @@ class StepTrackingService {
       try {
         await ensurePermissionsOrThrow();
       } catch (e) {
-        _isTracking = false;
+        if (generation == _trackingGeneration) _isTracking = false;
         debugPrint('[Steps] permission error on startTracking: $e');
         rethrow;
       }
     }
 
-    await _sensorSub?.cancel();
-    _sensorSub = null;
-
+    if (generation != _trackingGeneration) return;
+    StreamSubscription<StepSensorSample>? subscription;
     try {
-      _sensorSub = _adapter.sampleStream.listen(
-        _onSensorSample,
-        onError: (err) => debugPrint('[Steps] sensor stream error: $err'),
+      subscription = adapter.sampleStream.listen(
+        (sample) {
+          if (generation == _trackingGeneration) _onSensorSample(sample);
+        },
+        onError: (err) {
+          if (generation == _trackingGeneration) {
+            debugPrint('[Steps] sensor stream error: $err');
+          }
+        },
         cancelOnError: false,
       );
-      await _adapter.startStream();
-      debugPrint('[Steps] step sensor subscription active');
+      _sensorSub = subscription;
+      await adapter.startStream();
+      if (generation == _trackingGeneration) {
+        debugPrint('[Steps] step sensor subscription active');
+      }
     } catch (e) {
-      await _sensorSub?.cancel();
-      _sensorSub = null;
-      _isTracking = false;
+      if (generation == _trackingGeneration) {
+        _sensorSub = null;
+        _isTracking = false;
+        _pendingStop = _releaseSensor(adapter, subscription);
+        await _pendingStop;
+      }
       debugPrint('[Steps] adapter start failed: $e');
       rethrow;
     }
@@ -271,11 +285,12 @@ class StepTrackingService {
     debugPrint(
       '[Steps] stopTracking (final active=$_activeWorkoutSteps, offset=$_pausedStepsOffset)',
     );
+    _trackingGeneration++;
     _isTracking = false;
     _isPaused = false;
-    _sensorSub?.cancel();
+    final subscription = _sensorSub;
     _sensorSub = null;
-    _pendingStop = _adapter.stopStream();
+    _pendingStop = _releaseSensor(_adapter, subscription);
 
     _baselineSteps = -1;
     _lastRawSteps = -1;
@@ -291,6 +306,20 @@ class StepTrackingService {
     _lastResumeTime = null;
     _accumulatedActiveDurationMs = 0;
     _cadenceCalculator.reset();
+  }
+
+  Future<void> _releaseSensor(
+    StepSensorAdapter adapter,
+    StreamSubscription<StepSensorSample>? subscription,
+  ) async {
+    try {
+      await Future.wait<void>([
+        if (subscription != null) subscription.cancel(),
+        adapter.stopStream(),
+      ]);
+    } catch (error) {
+      debugPrint('[Steps] sensor stop failed: $error');
+    }
   }
 
   /// Waits for the last detected steps to reach the workout subscriber before
