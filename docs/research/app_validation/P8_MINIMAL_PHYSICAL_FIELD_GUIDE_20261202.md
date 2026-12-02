@@ -45,12 +45,13 @@ No RTK rover, motion-capture lab, or indirect calorimeter is required. This guid
 
 ## 3. Reference Limitations & Mandatory Metadata
 
-- **Google Maps is a mapped reference, NOT surveyed ground truth.** Always log:
+- **Google Maps is a mapped reference, NOT surveyed ground truth.** Do NOT assign unsupported numerical uncertainty bounds (such as `±10 m` or `±0.5 m`) to Google Maps or an uncalibrated track. Distinguish **measurement display/rounding resolution** (the smallest unit printed by the tool, e.g. `1 m` or `0.01 km`) from **actual reference uncertainty** (which depends on map digitization, lane curvature, start/stop alignment, and path deviation and is uncalibrated without surveying). Always log:
   1. Exact route endpoints and turn-by-turn definition.
-  2. Measurement tool & rounding resolution (e.g., Google Maps web `±10 m` or measured 400 m track Lane 1 `±0.5 m`).
+  2. Measurement tool and its printed **rounding/display resolution** (distinct from actual uncertainty).
   3. Any actual path deviation (crosswalks, lane changes, GPS warm-up walk).
   4. Never confuse a turn-by-turn navigation ETA route estimate with the actual traveled trajectory.
-- **Single-trial APE vs multi-trial MAPE:** With 1 record per mode (`R01`, `R02`, `R03`), report `APE` per trial. Only compute `MAPE` when `>= 2` eligible trials exist for the same metric.
+  5. Do not claim direct equivalence to Gilgen-Ammann et al. (2020) (which used wrist-worn watches and a calibrated trundle wheel).
+- **Single-trial APE vs multi-trial MAPE:** With 1 record per mode (`R01`, `R02`, `R03`), report `SINGLE_TRIAL_APE_ONLY` per trial. Only compute `MAPE` when `>= 2` eligible trials exist in the same mode/protocol group. Never pool Walking, Running, and Cycling to claim a global application PASS.
 
 ---
 

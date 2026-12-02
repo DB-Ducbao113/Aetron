@@ -12,7 +12,7 @@
     "p9_formal_closure": "GATED",
     "global_g08": "FAIL",
     "protected_z3_g06": "BLOCKED",
-    "new_empirical_protocol": "APP-EMP-20261202-01 (AWAITING SUPERVISOR APPROVAL)",
+    "new_empirical_protocol": "APP-EMP-20261202-02 (AWAITING SUPERVISOR APPROVAL)",
     "composite_application_score": null
   },
   "formulas": [
@@ -30,10 +30,10 @@
       "doi": "10.2196/17118",
       "url": "https://doi.org/10.2196/17118",
       "locator": "Methods; Tables 2–4 (Urban, Forest, Track & Field; 3 × 12 trials)",
-      "reference_instrument": "Calibrated trundle wheel (1 cm accuracy)",
+      "reference_instrument": "Calibrated trundle wheel (1 cm calibration resolution)",
       "metrics": "MAE, MAPE, systematic bias, LoA",
       "published_result": "8 sport watches overall MAPE 3.2%–6.1%; only Polar < 5%; urban/forest underestimated (up to ~9%), track overestimated",
-      "limitations": "Wrist watches, not iPhone pocket/hand; trundle wheel ≠ Google Maps mapped route"
+      "limitations": "Wrist watches, not iPhone pocket/hand; not equivalent to RTK or Google Maps mapped-route protocols (different instrument and protocol)"
     },
     {
       "id": "APP-C02",
@@ -44,8 +44,8 @@
       "locator": "Expert Statement & Checklist, Tables 1–2",
       "reference_instrument": "Video-recorded manual step count (gold standard); direct observation",
       "metrics": "MAPE, mean bias, Bland-Altman LoA, least-products regression",
-      "published_result": "Standardized lab/free-living checklist; no single universal MAPE cutoff; warns of slow-walk (< 0.8–1.0 km/h) & placement sensitivity",
-      "limitations": "Validation framework/checklist; requires separate non-locomotion false-step reporting"
+      "published_result": "Recommends MAPE ≤ 5% for stringent clinical/criterion-device use cases; 10–15% may be acceptable for general-population use depending on context; warns of slow-walk (< 0.8–1.0 km/h) & placement sensitivity",
+      "limitations": "Context-dependent criteria; AETRON's controlled Walking < 5% remains a project-specific target; requires separate non-locomotion false-step reporting"
     },
     {
       "id": "APP-C03",
@@ -252,7 +252,7 @@
     },
     {
       "area": "Exact-ms Accounting & Metric Availability",
-      "evidence": "P6 exact-ms partition (elapsed = moving + stationary + unknown) verified at 999/1,900/2,000 ms (26/26 Flutter owned, 52/52 Deno owned, 13/13 unavailable). Workstream D eval tool 7/7 deterministic fixtures PASS.",
+      "evidence": "P6 exact-ms partition (elapsed = moving + stationary + unknown) verified at 999/1,900/2,000 ms (26/26 Flutter owned, 52/52 Deno owned, 13/13 unavailable). Workstream D v2 eval tool 8/8 + AV-07 adapters 3/3 + AV-05 HTML/JS regression suites PASS.",
       "status": "PASS (HOST DETERMINISTIC)"
     }
   ],

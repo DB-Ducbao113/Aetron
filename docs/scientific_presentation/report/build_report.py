@@ -496,7 +496,7 @@ def application_validation():
         rec_id = rec.lower()
         phys_cards.append(
             f'<div class="app-p8-card" data-p8-record="{e(rec)}">'
-            f'<div class="app-p8-head"><strong>{e(rec)} · {e(item["mode"])}</strong> {status(item["status"])}</div>'
+            f'<div class="app-p8-head"><strong>{e(rec)} · {e(item["mode"])}</strong> <span class="app-badge">MANUAL INPUT</span> {status(item["status"])}</div>'
             f'<p class="meta">Scenarios: {e(item["scenarios"])} · {e(item["reference_method"])}</p>'
             f'<p class="meta">{e(item["restrictions"])}</p>'
             f'<div class="app-p8-inputs">'
@@ -504,19 +504,24 @@ def application_validation():
             f'<label for="p8-{rec_id}-aet-dist">AETRON distance (m)<input id="p8-{rec_id}-aet-dist" type="number" min="0" step="any" placeholder="NOT TESTED" data-p8-field="aet_dist"></label>'
             f'<label for="p8-{rec_id}-ref-dur">Ref duration (s)<input id="p8-{rec_id}-ref-dur" type="number" min="0" step="any" placeholder="NOT TESTED" data-p8-field="ref_dur"></label>'
             f'<label for="p8-{rec_id}-ref-steps">Ref steps (matched)<input id="p8-{rec_id}-ref-steps" type="number" min="0" step="1" placeholder="NOT TESTED" data-p8-field="ref_steps"></label>'
-            f'<label for="p8-{rec_id}-aet-steps">AETRON steps<input id="p8-{rec_id}-aet-steps" type="number" min="0" step="1" placeholder="NOT TESTED" data-p8-field="aet_steps"></label>'
+            f'<label for="p8-{rec_id}-aet-steps">AETRON steps (matched)<input id="p8-{rec_id}-aet-steps" type="number" min="0" step="1" placeholder="NOT TESTED" data-p8-field="aet_steps"></label>'
             f'</div>'
             f'<dl class="app-p8-out">'
-            f'<div><dt>Distance AE / APE</dt><dd data-p8-out="dist">NOT TESTED</dd></div>'
-            f'<div><dt>Steps AE / APE</dt><dd data-p8-out="steps">NOT TESTED</dd></div>'
+            f'<div><dt>Distance AE / APE (manual)</dt><dd data-p8-out="dist">NOT TESTED</dd></div>'
+            f'<div><dt>Steps AE / APE (manual)</dt><dd data-p8-out="steps">NOT TESTED</dd></div>'
             f'<div><dt>Derived Ref Speed / Pace</dt><dd data-p8-out="speed">NOT TESTED</dd></div>'
             f'</dl></div>'
         )
     phys_section = (
         '<div class="app-p8-tools">'
-        '<label for="app-p8-import" class="button">Import verified JSON<input id="app-p8-import" type="file" accept=".json,application/json" class="sr-only"></label>'
+        '<label for="app-p8-import" class="button">Import evaluator JSON (v2)<input id="app-p8-import" type="file" accept=".json,application/json" class="sr-only"></label>'
         '<button type="button" class="button" id="app-p8-reset">Reset to NOT TESTED</button>'
-        '<span class="meta" id="app-p8-msg" role="status" aria-live="polite">All physical measurements are NOT TESTED. Local browser calculation only (offline).</span>'
+        '<span class="meta" id="app-p8-msg" role="status" aria-live="polite">All physical measurements are NOT TESTED. Manual inputs stay separate from imported/verified evaluator JSON.</span>'
+        '</div>'
+        '<div id="app-p8-imported-panel" class="app-imported-panel" hidden>'
+        '<h4>Imported Evaluator Results (All Trials · No Same-Mode Overwrite · No Silent Recomputation)</h4>'
+        '<div id="app-p8-mode-summary" class="table-wrap"></div>'
+        '<div id="app-p8-trials-table" class="table-wrap"></div>'
         '</div>'
         f'<div class="app-p8-grid">{"".join(phys_cards)}</div>'
     )
@@ -570,7 +575,7 @@ def application_validation():
   {pub_table}
 
   <h3 id="app-offline">B. AETRON Offline Evaluation</h3>
-  <p class="meta">Reused accepted P0–P7 frozen evidence without unnecessary reruns. New integrated empirical scoring protocol <code>APP-EMP-20261202-01</code> is prepared and awaiting supervisor approval prior to execution.</p>
+  <p class="meta">Reused accepted P0–P7 frozen evidence without unnecessary reruns. Revised integrated empirical scoring protocol <code>APP-EMP-20261202-02</code> (with exact dataset membership, verified checksums &amp; synthetic-tested adapters) is awaiting supervisor approval prior to execution.</p>
   {off_charts}
   {off_table}
 

@@ -91,7 +91,8 @@
   });
   addEventListener("afterprint", () => { printStates.forEach(([detail, open]) => { detail.open = open; }); });
 
-  // Offline P8 physical validation calculator (Workstream E)
+  // Offline P8 physical validation calculator & AV-05 evaluator JSON viewer
+  const escHtml = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const numVal = (el) => {
     if (!el || el.value.trim() === "") return null;
     const n = Number(el.value);
@@ -124,6 +125,79 @@
       speedOut.textContent = "NOT TESTED";
     }
   };
+  const fmtEvalMetric = (m, unit) => {
+    if (!m || typeof m !== "object") return "UNAVAILABLE";
+    if (m.status !== "EVALUATED") return `${m.status || "UNAVAILABLE"}${m.guard_note ? " (" + m.guard_note + ")" : ""}`;
+    const ape = m.absolute_percentage_error_pct !== null && m.absolute_percentage_error_pct !== undefined
+      ? `${Number(m.absolute_percentage_error_pct).toFixed(2)}% APE`
+      : (m.ape_omitted_reason ? `APE omitted: ${m.ape_omitted_reason}` : "APE n/a");
+    const avail = m.availability_state && m.availability_state !== "available" ? ` [${m.availability_state}]` : "";
+    return `ref=${m.reference} · est=${m.estimated} · AE=${m.absolute_error} ${unit} (${ape})${avail}`;
+  };
+  const validateImportedReport = (parsed) => {
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return "Expected JSON object.";
+    if (parsed.schema_version !== "aetron.app_validation.v2") return `Unsupported schema_version: ${parsed.schema_version} (expected aetron.app_validation.v2).`;
+    if (!Array.isArray(parsed.trials) || parsed.trials.length === 0) return "Report must include a non-empty 'trials' array.";
+    const seen = new Set();
+    for (const t of parsed.trials) {
+      if (!t || typeof t !== "object" || !t.trial_id || typeof t.trial_id !== "string") return "Each trial requires a string trial_id.";
+      if (seen.has(t.trial_id)) return `Duplicate trial_id in imported report: ${t.trial_id}`;
+      seen.add(t.trial_id);
+      if (!["walking", "running", "cycling"].includes(String(t.activity_mode || "").toLowerCase())) return `Invalid activity_mode in ${t.trial_id}.`;
+      if (!t.independent_metrics || !t.derived_correlated_metrics || !t.data_integrity) return `Missing metric or integrity blocks in ${t.trial_id}.`;
+    }
+    return null;
+  };
+  const renderImportedReport = (parsed) => {
+    const panel = document.querySelector("#app-p8-imported-panel");
+    const modeBox = document.querySelector("#app-p8-mode-summary");
+    const trialsBox = document.querySelector("#app-p8-trials-table");
+    if (!panel || !modeBox || !trialsBox) return;
+
+    // Mode-specific aggregates + denominators (no global PASS)
+    const byMode = parsed.by_mode || {};
+    const modeRows = ["walking", "running", "cycling"].map((mode) => {
+      const m = byMode[mode];
+      if (!m || !m.n_trials) return `<tr><td><strong>${escHtml(mode)}</strong></td><td>0</td><td colspan="3">NOT TESTED</td></tr>`;
+      const d = m.distance || {};
+      const denoms = `offered=${d.n_offered ?? 0}, eval=${d.n_evaluated ?? 0}, ape=${d.n_ape_eligible ?? 0}, zero_ref=${d.n_excluded_zero_reference ?? 0}, incomp=${d.n_incompatible ?? 0}, unavail=${d.n_unavailable ?? 0}`;
+      const score = d.mape_pct !== null && d.mape_pct !== undefined
+        ? `MAPE ${Number(d.mape_pct).toFixed(2)}% (MAE ${d.mae} m)`
+        : (d.single_trial_ape_pct !== null && d.single_trial_ape_pct !== undefined
+          ? `Single-trial APE ${Number(d.single_trial_ape_pct).toFixed(2)}%`
+          : d.verdict || "NOT_TESTED");
+      return `<tr><td><strong>${escHtml(mode)}</strong></td><td>${escHtml(m.n_trials)}</td><td>${escHtml(score)}</td><td>${escHtml(d.verdict || "NOT_TESTED")}</td><td><span class="meta">${escHtml(denoms)}</span></td></tr>`;
+    }).join("");
+    modeBox.innerHTML = `<table class="app-table"><caption>Mode-specific aggregates (global_application_pass=${escHtml(parsed.global_application_pass)}; EC-P6-03=${escHtml(parsed.ec_p6_03_active_defect || "FAIL")})</caption><thead><tr><th>Mode</th><th>Trials</th><th>Distance Error</th><th>Verdict</th><th>Denominators</th></tr></thead><tbody>${modeRows}</tbody></table>`;
+
+    // All imported trials (never overwrites same-mode trials; displays evaluator results verbatim)
+    const trialRows = parsed.trials.map((t) => {
+      const integ = t.data_integrity || {};
+      const provBadge = integ.complete_verification === true
+        ? '<span class="app-badge verified">INDEPENDENTLY VERIFIED</span>'
+        : (integ.status === "FAIL"
+          ? '<span class="app-badge fail">IMPORTED · INTEGRITY FAIL</span>'
+          : '<span class="app-badge">IMPORTED EVIDENCE</span>');
+      const ind = t.independent_metrics || {};
+      const der = t.derived_correlated_metrics || {};
+      const restr = Array.isArray(t.restrictions) && t.restrictions.length ? t.restrictions.join(" | ") : "None";
+      return `<tr>`
+        + `<td><strong>${escHtml(t.trial_id)}</strong><br>${provBadge}<br><span class="meta">${escHtml(t.activity_mode)} · ${escHtml(t.protocol_identity || "unspecified")}</span></td>`
+        + `<td>${escHtml(fmtEvalMetric(ind.distance, "m"))}</td>`
+        + `<td>${escHtml(fmtEvalMetric(ind.steps, "steps"))}</td>`
+        + `<td>${escHtml(fmtEvalMetric(der.avg_speed, "km/h"))}<br><span class="meta">Cadence: ${escHtml(fmtEvalMetric(der.cadence, "spm"))}</span></td>`
+        + `<td><strong>${escHtml(integ.status || "NOT_AVAILABLE")}</strong><br><span class="meta">EC-P6-03: ${escHtml(integ.ec_p6_03_active_defect || "FAIL")}</span></td>`
+        + `<td><span class="meta">${escHtml(restr)}</span></td>`
+        + `</tr>`;
+    }).join("");
+    trialsBox.innerHTML = `<table class="app-table"><caption>All imported trials (${parsed.trials.length})</caption><thead><tr><th>Trial &amp; Provenance</th><th>Distance</th><th>Steps</th><th>Derived Speed / Cadence</th><th>Integrity</th><th>Restrictions</th></tr></thead><tbody>${trialRows}</tbody></table>`;
+    panel.hidden = false;
+  };
+
+  if (typeof window !== "undefined") {
+    window.__aetronAppValidation = { validateImportedReport, fmtEvalMetric, fmtErr };
+  }
+
   document.querySelectorAll(".app-p8-card").forEach((card) => {
     card.querySelectorAll("input").forEach((inp) => inp.addEventListener("input", () => recomputeCard(card)));
   });
@@ -136,6 +210,8 @@
         card.querySelectorAll("input").forEach((inp) => { inp.value = ""; });
         recomputeCard(card);
       });
+      const panel = document.querySelector("#app-p8-imported-panel");
+      if (panel) panel.hidden = true;
       if (p8Msg) p8Msg.textContent = "Reset complete. All physical measurements are NOT TESTED.";
     });
   }
@@ -145,26 +221,15 @@
       if (!file) return;
       try {
         const parsed = JSON.parse(await file.text());
-        const trials = Array.isArray(parsed.trials) ? parsed.trials : [];
-        let loaded = 0;
-        trials.forEach((t) => {
-          const mode = String(t.activity_mode || "").toLowerCase();
-          const rec = mode === "walking" ? "R01" : mode === "running" ? "R02" : mode === "cycling" ? "R03" : null;
-          const card = rec ? document.querySelector(`.app-p8-card[data-p8-record="${rec}"]`) : null;
-          if (!card) return;
-          const setF = (f, v) => { const el = card.querySelector(`[data-p8-field="${f}"]`); if (el) el.value = (v !== null && v !== undefined) ? String(v) : ""; };
-          const ind = t.independent_metrics || {};
-          setF("ref_dist", ind.distance?.reference ?? t.reference_distance_m);
-          setF("aet_dist", ind.distance?.estimated);
-          setF("ref_dur", ind.elapsed_duration?.reference ?? t.reference_duration_sec);
-          setF("ref_steps", ind.steps?.reference ?? t.reference_steps);
-          setF("aet_steps", ind.steps?.estimated);
-          recomputeCard(card);
-          loaded += 1;
-        });
-        if (p8Msg) p8Msg.textContent = loaded ? `Imported ${loaded} verified trial(s) offline.` : "No matching R01/R02/R03 trials found in JSON.";
+        const err = validateImportedReport(parsed);
+        if (err) {
+          if (p8Msg) p8Msg.textContent = `Rejected import: ${err}`;
+        } else {
+          renderImportedReport(parsed);
+          if (p8Msg) p8Msg.textContent = `Imported ${parsed.trials.length} trial(s) from ${parsed.schema_version} (offline; no silent recomputation).`;
+        }
       } catch {
-        if (p8Msg) p8Msg.textContent = "Invalid JSON file. Physical results unchanged.";
+        if (p8Msg) p8Msg.textContent = "Rejected import: malformed JSON file. Physical results unchanged.";
       }
       p8Import.value = "";
     });
