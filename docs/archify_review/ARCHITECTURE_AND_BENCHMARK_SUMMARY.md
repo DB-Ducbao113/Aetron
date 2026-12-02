@@ -3,7 +3,8 @@
 ## Core Engine `ekf` · 2026-12-02
 
 - GNSS đi qua P01/P02 đến heading EKF. Update vị trí đơn và update đầy đủ đều dùng Joseph. GNSS giữ quyền cộng quãng đường. Finalizer dùng S2 để tạo hình học hiển thị.
-- Walking dùng Forest Oak. Adapter Running chạy Xu có Noise-Contrast. Record lưu raw step interval từ Xu với nguồn `xuRunning_observational`. Count này nằm trong audit, còn các metric và quyết định fallback dùng nguồn đủ điều kiện. Worker đọc cùng provenance khi chốt bước.
+- Walking dùng Forest Oak. Running lấy metric từ nguồn bước hệ điều hành và chạy Xu Noise-Contrast song song. Adapter iOS ưu tiên Core Motion và chuyển sang plugin khi khởi động thất bại hoặc stream báo lỗi. Record lưu quan sát Xu với nguồn `xuRunning_observational`. Worker bỏ nguồn này khi chốt bước.
+- Chặn trôi GNSS chỉ điều chỉnh quyền cộng mét ở các cạnh thưa không có tốc độ chuyển động xác nhận. Worker đọc thêm cờ future-at-receipt theo đúng khóa GPS khi lập audit. Bản ghi gốc tiếp tục giữ nguồn của lần ghi đầu.
 - Bridge iOS xử lý yêu cầu quyền Core Motion khi Dart gọi `requestPermission`. IOD tiếp tục cấp gợi ý môi trường. Phân vùng thời gian đến ms và điều kiện MET vẫn thuộc tầng tính metric. [Quyết định, replay và cổng thiết bị](../research/B04_4_CORE_ENGINE_DECISION_20261202.md)
 
 > Thư mục này (`docs/archify_review/`) đã được thêm vào `.gitignore` theo yêu cầu để bạn thoải mái mở đọc trên trình duyệt hoặc đưa sang Overleaf mà không làm bẩn lịch sử commit của dự án.

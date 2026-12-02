@@ -738,6 +738,8 @@ Host checks passed 51/51. The capture/Record replay sends eight independent nati
 
 The host replay supplies native count and cadence values. A physical iOS build, permission dialog, reported cadence and shake response remain unverified. When both OS sources are unavailable, an accelerometer-only metric path still requires an eligible detector. The tested Xu arm cannot supply that authority on its ShakeUnlock results.
 
+Follow-up runtime handoff. An active native stream error starts the plugin once, ignores duplicate errors, and cannot start fallback after workout stop. The focused adapter, permission and Record suite passed 32/32. In the cross-runtime GPS-loss replay, both the client and worker retain eight metric steps and 9.29137 m. Raw storage carries the eight separate Xu observations. The existing distance policy identifier is `recorded_gps_distance` because a raw GNSS row exists. The actual components in the claim are 0 GNSS metres and 9.29137 step-derived metres.
+
 ## 5.31 Implementation review P1 · GNSS stationary edges and estimator comparison
 
 Record now skips drift-sized distance chords between sparse admitted anchors. An accepted-anchor interval over 5 s inside a continuous raw stream, chord speed under 0.3 m/s, and either reported zero speed with speed accuracy or existing spatial support are required. Positive reported speed bypasses this check. The guard changes meter eligibility and leaves the existing evidence for stationary time and step fallback separate. Joseph remains active.
