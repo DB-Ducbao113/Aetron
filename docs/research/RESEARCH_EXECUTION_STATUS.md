@@ -786,6 +786,10 @@ The exact 35-file migration replay reached 13 applied migrations. The host lacks
 
 With explicitly scoped Supabase service stubs, the same PostgreSQL engine applied 35/35 migrations and ran all six repository SQL test files successfully. The SQL files cover RLS, interrupted sessions, recovery, pending-route lifecycle, scientific client results and server authority. Scheduled execution, HTTP egress, Vault and hosted authentication remain outside this host run. The separate EC-P6-03 PostgreSQL and Worker regression passed 2/2 using actual Dart Record input. Deno passed 148/148. Flutter analyze had zero issues after the lifecycle fix. [Database runner](../../tooling/verification/post_implementation/postgres_migration_replay.ts)
 
+## 5.37 Post-implementation validation ? runtime replay checkpoint, 2026-12-03
+
+WP14 strict passed 25/25 in actual Record with replayed inputs across Walking, Running and Cycling. Future ingress, direct StepTrackingService, GNSS following-leg ownership, cadence control and capture control each passed. Runtime coverage includes admission, source recovery, stationary GPS loss, pause/resume, terminal Walking, no Cycling step distance, and Running native metrics with separate Xu observations. The negative ShakeUnlock control still shows Walking false steps. P8 F01?F14 remain **NOT TESTED**. [Validation report](POST_IMPLEMENTATION_VALIDATION_20261203.md)
+
 ## 6. Per-WP review packet (copy for each submission)
 
 ```text

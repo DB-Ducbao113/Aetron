@@ -10,6 +10,8 @@ typedef _Sample = (int us, double x, double y, double z, int steps);
 
 void main() {
   final root = Platform.environment['AETRON_OXFORD_DATA'];
+  final runtimeOnly =
+      Platform.environment['AETRON_CADENCE_RUNTIME_ONLY'] == 'true';
   test('paired causal spectral and current Walking cadence on Oxford', () {
     final files =
         Directory('$root/validation')
@@ -23,7 +25,9 @@ void main() {
             .toList()
           ..sort((a, b) => a.path.compareTo(b.path));
     expect(files, hasLength(12));
-    final rows = [for (final file in files) _score(file)];
+    final rows = [
+      for (final file in files) _score(file, runtimeOnly: runtimeOnly),
+    ];
     final result = {
       'core_motion':
           'unavailable: no independent native cadence packets in Oxford',
@@ -38,7 +42,7 @@ void main() {
   }, skip: root == null);
 }
 
-Map<String, Object> _score(File file) {
+Map<String, Object> _score(File file, {required bool runtimeOnly}) {
   int? firstNs;
   final samples = <_Sample>[];
   for (final line in file.readAsLinesSync()) {
@@ -59,8 +63,10 @@ Map<String, Object> _score(File file) {
   final window = CadenceCalculatorService();
   final oak = CadenceCalculatorService();
   final scores = {
-    for (final name in ['oak', 'oak_window', 'spectral', 'oak_gated_spectral'])
-      name: _Errors(),
+    'oak': _Errors(),
+    'oak_window': _Errors(),
+    if (!runtimeOnly) 'spectral': _Errors(),
+    if (!runtimeOnly) 'oak_gated_spectral': _Errors(),
   };
   final origin = DateTime.utc(2026);
   var next = 0;
@@ -88,9 +94,10 @@ Map<String, Object> _score(File file) {
       referenceStart++;
     }
     final truth = 10 * (samples[next - 1].$5 - samples[referenceStart].$5);
-    final spectrum = _spectral(samples, referenceStart, next, start);
     scores['oak']!.add(truth, withScalar);
     scores['oak_window']!.add(truth, withoutScalar);
+    if (runtimeOnly) continue;
+    final spectrum = _spectral(samples, referenceStart, next, start);
     scores['spectral']!.add(truth, spectrum);
     scores['oak_gated_spectral']!.add(
       truth,
