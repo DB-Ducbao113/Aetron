@@ -1,0 +1,280 @@
+{
+  "schema_version": "aetron.dataset_provisioning.v1",
+  "generated_date": "2026-12-02",
+  "protocol_id": "APP-EMP-20261202-02",
+  "scoring_executed": false,
+  "note": "Datasets provisioned into gitignored tooling/data/ solely for AV-07 readiness & checksum verification. Zero new empirical scoring executed prior to supervisor approval.",
+  "datasets": [
+    {
+      "id": "OXFORD_WPD_VALIDATION",
+      "license": "CC BY 4.0",
+      "source_url": "https://github.com/Oxford-step-counter/DataSet/tree/922cc0d8511a7189f7a667d173c21e9472729603/validation",
+      "pinned_commit": "922cc0d8511a7189f7a667d173c21e9472729603",
+      "local_path": "tooling/data/oxford_wpd_validation_20261118/validation",
+      "status": "PROVISIONED_AND_VERIFIED",
+      "file_count": 15,
+      "csv_trace_count": 12,
+      "csv_traces": [
+        "user1_armband_1506423438471.csv",
+        "user1_backpocket_1506422470497.csv",
+        "user1_bag_1506423095164.csv",
+        "user1_frontpocket_1506422223341.csv",
+        "user1_hand_1506421989895.csv",
+        "user1_neckpouch_1506422851785.csv",
+        "user2_armband_1506423383401.csv",
+        "user2_backpocket_1506422483834.csv",
+        "user2_bag_1506422838474.csv",
+        "user2_frontpocket_1506422217391.csv",
+        "user2_hand_1506421987098.csv",
+        "user2_neckpouch_1506423094931.csv"
+      ],
+      "tree_sha256": "54503adb4cb8fd22e00ea0c9948404819b572aab3fcda9cef4c38c78df259b2b",
+      "files": [
+        {
+          "name": "README.md",
+          "size_bytes": 1511,
+          "md5": "d658eee9739ceb3a7dbdf6cfa0f5ba6a",
+          "sha256": "584692168aa6cefe95564eede44a154093b0105e5e3c21d1385baa8893ae68bd"
+        },
+        {
+          "name": "analysis.xlsx",
+          "size_bytes": 12058,
+          "md5": "825118bac10653bdcc2cba5d9b3de435",
+          "sha256": "2611a0e6197d6a53e27ef2becb7893c30c917d02ab6a79a57467f1ca42a215b2"
+        },
+        {
+          "name": "user1_armband_1506423438471.csv",
+          "size_bytes": 1040381,
+          "md5": "fafcd6ab7c5f62238c00d0fffea5de9e",
+          "sha256": "b0ff1e5dd5329c7fb36ee8d11823aa1546d034d74dbeede2f6012244082eff2a"
+        },
+        {
+          "name": "user1_backpocket_1506422470497.csv",
+          "size_bytes": 1111587,
+          "md5": "7a813e41bac388a40e04e8ecb9828a46",
+          "sha256": "8a7760343d85db1d67687e8e47b17d99291a05526d64f609395f20723eb181ac"
+        },
+        {
+          "name": "user1_bag_1506423095164.csv",
+          "size_bytes": 1117457,
+          "md5": "11af9aa3c090be1490a856a272175608",
+          "sha256": "14210a6f20d42af4f12d8f8289ad5e28f06afc9f7b78ad449ba77713d3afa4b3"
+        },
+        {
+          "name": "user1_frontpocket_1506422223341.csv",
+          "size_bytes": 1036790,
+          "md5": "3788a1f3fdeb0accd9d7ce9356c12919",
+          "sha256": "4a190a8c0ba02831cb5a9e65b4f7f3a811f0f6afb53fb11da1444eec78681728"
+        },
+        {
+          "name": "user1_hand_1506421989895.csv",
+          "size_bytes": 1029347,
+          "md5": "deafc97443525cdf821407b666181592",
+          "sha256": "698a95734cf601f407a87abfb3bafe64b036f9b1f9a46dca35a918a49f46faa9"
+        },
+        {
+          "name": "user1_neckpouch_1506422851785.csv",
+          "size_bytes": 1079590,
+          "md5": "ca1939276d045fefc3b7e54522b656be",
+          "sha256": "2c8d86aac8e6ec01192a8289e6c03a36f79866820ba02ca683c059517549bef7"
+        },
+        {
+          "name": "user2_armband_1506423383401.csv",
+          "size_bytes": 1145930,
+          "md5": "2057b419d050992b8c7021d296b6d004",
+          "sha256": "4c7b063e1b64baa73df2ca7fa7950e232580269a449f1b5ee3b1a0297dfcabbf"
+        },
+        {
+          "name": "user2_backpocket_1506422483834.csv",
+          "size_bytes": 1091903,
+          "md5": "3ceaa30ca0cdd723e2264615f4895174",
+          "sha256": "8f318842e37f09e4c6c5c81eb6c66aa8fffac2dd6692b4f6f7a6f2cf12a74b8b"
+        },
+        {
+          "name": "user2_bag_1506422838474.csv",
+          "size_bytes": 1240079,
+          "md5": "c8940d37b980e2248035efba9c4cea90",
+          "sha256": "0d45523da03a97ceb5a61dd639733e60ea9d86871beb37a08052b42fbd7b34aa"
+        },
+        {
+          "name": "user2_frontpocket_1506422217391.csv",
+          "size_bytes": 1191055,
+          "md5": "bf123f393758bf9815d3c7b8bf318e08",
+          "sha256": "26806d56ddd9a7a35bccfe22ab3e3c0aaf1c9439f3eae4211cce0cc453201a0c"
+        },
+        {
+          "name": "user2_hand_1506421987098.csv",
+          "size_bytes": 1084833,
+          "md5": "a97738426965e2e757935d7c23f32437",
+          "sha256": "59b82f0b2f52e0286ebd0957e3c96995c872c9326f12478d12cfdbf51dc6c360"
+        },
+        {
+          "name": "user2_neckpouch_1506423094931.csv",
+          "size_bytes": 1116632,
+          "md5": "b6d861595877674ed06799979f167681",
+          "sha256": "6d0e3c72032d47783dbcc50f6807e0014d8cf790885dd12a1f6e16b971842449"
+        },
+        {
+          "name": "~$analysis.xlsx",
+          "size_bytes": 165,
+          "md5": "5232c585840c05fad4ba0929ab07c239",
+          "sha256": "2519b55bfa4959191eb8514015b79025a8147a7bb3c40e4d1d70cc5f9696808c"
+        }
+      ],
+      "exposure_role": "EXPOSED (original_paper_reproduction / development_calibration / regression)",
+      "scoring_executed": false
+    },
+    {
+      "id": "TU_WIEN_WALK",
+      "license": "CC BY 4.0",
+      "doi": "10.48436/y6gxm-6mg51",
+      "source_url": "https://researchdata.tuwien.ac.at/records/y6gxm-6mg51",
+      "local_archive": "tooling/data/tu_wien_walking_raw/collected_data.zip",
+      "status": "PROVISIONED_AND_VERIFIED",
+      "size_bytes": 650971340,
+      "expected_md5": "45f3edeb907137409a3eb4847c6f01ed",
+      "observed_md5": "45f3edeb907137409a3eb4847c6f01ed",
+      "md5_verified": true,
+      "sha256": "ade51c274e79bfd6c63ed3edfe5bd616efc23bfae6a8d69f7975cf0344a2c2a5",
+      "total_zip_entries": 599,
+      "expected_route_membership": [
+        {
+          "route": "dataset_31/Pixel_7pro",
+          "matched_entries": 4,
+          "sample_entry": "collected_data/15_01_2026/dataset_31/Pixel_7pro/"
+        },
+        {
+          "route": "dataset_32/Pixel_7pro",
+          "matched_entries": 4,
+          "sample_entry": "collected_data/15_01_2026/dataset_32/Pixel_7pro/"
+        },
+        {
+          "route": "dataset_33/Pixel_7pro",
+          "matched_entries": 4,
+          "sample_entry": "collected_data/15_01_2026/dataset_33/Pixel_7pro/"
+        },
+        {
+          "route": "dataset_34/Pixel_7pro",
+          "matched_entries": 4,
+          "sample_entry": "collected_data/15_01_2026/dataset_34/Pixel_7pro/"
+        },
+        {
+          "route": "dataset_35/Pixel_7pro",
+          "matched_entries": 4,
+          "sample_entry": "collected_data/15_01_2026/dataset_35/Pixel_7pro/"
+        },
+        {
+          "route": "dataset_31/Pixel_9a",
+          "matched_entries": 4,
+          "sample_entry": "collected_data/15_01_2026/dataset_31/Pixel_9a/"
+        },
+        {
+          "route": "dataset_32/Pixel_9a",
+          "matched_entries": 4,
+          "sample_entry": "collected_data/15_01_2026/dataset_32/Pixel_9a/"
+        },
+        {
+          "route": "dataset_33/Pixel_9a",
+          "matched_entries": 4,
+          "sample_entry": "collected_data/15_01_2026/dataset_33/Pixel_9a/"
+        },
+        {
+          "route": "dataset_34/Pixel_9a",
+          "matched_entries": 4,
+          "sample_entry": "collected_data/15_01_2026/dataset_34/Pixel_9a/"
+        },
+        {
+          "route": "dataset_35/Pixel_9a",
+          "matched_entries": 4,
+          "sample_entry": "collected_data/15_01_2026/dataset_35/Pixel_9a/"
+        }
+      ],
+      "exposure_role": "EXPOSED (development_calibration / regression)",
+      "scoring_executed": false
+    },
+    {
+      "id": "TU_WIEN_CYCLE",
+      "license": "CC BY 4.0",
+      "doi": "10.48436/0g1we-dm372",
+      "source_url": "https://researchdata.tuwien.ac.at/records/0g1we-dm372",
+      "local_archive": "tooling/data/tu_wien_cycling_raw/datasets.zip",
+      "status": "PROVISIONED_AND_VERIFIED",
+      "size_bytes": 423569796,
+      "expected_md5": "5436ed4db6b21d10347bd4c10158ea9e",
+      "observed_md5": "5436ed4db6b21d10347bd4c10158ea9e",
+      "md5_verified": true,
+      "sha256": "05d0bdfb9065087c566a78b6f4e0f27e615ea719fc706d49213718b74cdd91e4",
+      "total_zip_entries": 244,
+      "expected_route_membership": [
+        {
+          "route": "dataset_04/Google Pixel 7 Pro",
+          "matched_entries": 4,
+          "sample_entry": "dataset_bike/dataset_04/Google Pixel 7 Pro/"
+        },
+        {
+          "route": "dataset_05/Google Pixel 7 Pro",
+          "matched_entries": 4,
+          "sample_entry": "dataset_bike/dataset_05/Google Pixel 7 Pro/"
+        },
+        {
+          "route": "dataset_06/Google Pixel 7 Pro",
+          "matched_entries": 4,
+          "sample_entry": "dataset_bike/dataset_06/Google Pixel 7 Pro/"
+        },
+        {
+          "route": "dataset_07/Google Pixel 7 Pro",
+          "matched_entries": 4,
+          "sample_entry": "dataset_bike/dataset_07/Google Pixel 7 Pro/"
+        },
+        {
+          "route": "dataset_05/Google Pixel 9 Pro",
+          "matched_entries": 4,
+          "sample_entry": "dataset_bike/dataset_05/Google Pixel 9 Pro/"
+        },
+        {
+          "route": "dataset_06/Google Pixel 9 Pro",
+          "matched_entries": 4,
+          "sample_entry": "dataset_bike/dataset_06/Google Pixel 9 Pro/"
+        },
+        {
+          "route": "dataset_07/Google Pixel 9 Pro",
+          "matched_entries": 4,
+          "sample_entry": "dataset_bike/dataset_07/Google Pixel 9 Pro/"
+        },
+        {
+          "route": "dataset_05/Xiaomi 15T Pro",
+          "matched_entries": 4,
+          "sample_entry": "dataset_bike/dataset_05/Xiaomi 15T Pro/"
+        },
+        {
+          "route": "dataset_06/Xiaomi 15T Pro",
+          "matched_entries": 4,
+          "sample_entry": "dataset_bike/dataset_06/Xiaomi 15T Pro/"
+        },
+        {
+          "route": "dataset_07/Xiaomi 15T Pro",
+          "matched_entries": 4,
+          "sample_entry": "dataset_bike/dataset_07/Xiaomi 15T Pro/"
+        }
+      ],
+      "exposure_role": "EXPOSED (development_calibration / regression)",
+      "scoring_executed": false
+    },
+    {
+      "id": "PEDEVAL_CLEMSON",
+      "license": "UNRESOLVED (author confirmation required)",
+      "source_url": "https://cecas.clemson.edu/~ahoover/pedometer/",
+      "status": "EXCLUDED_RIGHTS_AND_CUSTODY_UNRESOLVED",
+      "reason": "Release terms/data rights require author confirmation and original source ZIP is unavailable for independent checksum verification (60,801 vs 60,805 count discrepancy).",
+      "scoring_executed": false
+    },
+    {
+      "id": "SHAKEUNLOCK_2014",
+      "license": "CITATION_REQUESTED_REDISTRIBUTION_UNVERIFIED",
+      "source_url": "https://usmile.at/downloads",
+      "status": "DEFERRED_OWNER_LOCAL_PROVISIONING_REQUIRED",
+      "reason": "Author requests citation and redistribution rights are unverified; not auto-mirrored. Owner may provision locally into tooling/data/shakeunlock_2014/ (expected 580 phone trials across 29 participants) if authorized.",
+      "scoring_executed": false
+    }
+  ]
+}

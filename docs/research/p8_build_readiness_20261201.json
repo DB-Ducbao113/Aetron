@@ -1,0 +1,264 @@
+{
+  "source_commit": "6579d87ca5a98b16307905926d09b44c44c75d19",
+  "source_tree": "5c89e142beefa98ffd8fa5913cb2d58f50b3bf43",
+  "supervisor_commit": "60e6380a7ca27fd06857a25ac98cf62e42281c21",
+  "host": {
+    "architecture": "arm64",
+    "xcode": "27.2 (27B52)",
+    "sdk": "27.2",
+    "simulator_runtime_available": "26.5",
+    "cocoapods": "1.15.2",
+    "flutter": "3.47.1 (6655482ec0)",
+    "dart": "3.13.1"
+  },
+  "dependencies_both": {
+    "pubspec_lock": "d3f84f2028e728244b963d9e56e761a1c7fbad5098709be40113c8b7a69e7101",
+    "podfile_lock": "e8e8750f87202ecf0df6b6013eb47ffc32f195beb1763829f9c2063dcb126fe2",
+    "generated_swiftpm_sha256": "26a3d2cf0d81eff6796be6f974f955c4370c4f3bf26843704c0187d422805a22",
+    "generated_swiftpm_pins": [
+      {
+        "identity": "app-check",
+        "revision": "97f7d74dd0e8f3d0fe5fc75cc8957aa73bdc948a",
+        "version": "11.3.2"
+      },
+      {
+        "identity": "appauth-ios",
+        "revision": "2781038865a80e2c425a1da12cc1327bcd56501f",
+        "version": "1.7.6"
+      },
+      {
+        "identity": "googlesignin-ios",
+        "revision": "65fb3f1aa6ffbfdc79c4e22178a55cd91561f5e9",
+        "version": "8.0.0"
+      },
+      {
+        "identity": "googleutilities",
+        "revision": "5459ee5603def3db0fe14ca522185f42c48d978e",
+        "version": "8.1.5"
+      },
+      {
+        "identity": "gtm-session-fetcher",
+        "revision": "a2ab612cb980066ee56d90d60d8462992c07f24b",
+        "version": "3.5.0"
+      },
+      {
+        "identity": "gtmappauth",
+        "revision": "5d7d66f647400952b1758b230e019b07c0b4b22a",
+        "version": "4.1.1"
+      },
+      {
+        "identity": "interop-ios-for-google-sdks",
+        "revision": "040d087ac2267d2ddd4cca36c757d1c6a05fdbfe",
+        "version": "101.0.0"
+      },
+      {
+        "identity": "promises",
+        "revision": "f4a19a3c313dc2616c70bb49d29a799fb16be837",
+        "version": "2.4.1"
+      }
+    ],
+    "pods_manifest_equal": true,
+    "offline_enforced_pub_get_passed": true
+  },
+  "defaults": {
+    "FLOWFIT_GPS_FILTER_ALGO": "ekf4State",
+    "FLOWFIT_ENABLE_TRAJECTORY_PREPROCESSING": true,
+    "FLOWFIT_TRAJECTORY_PREPROCESSING_SHADOW": false,
+    "FLOWFIT_ENABLE_GNSS_CORRECTION": true,
+    "FLOWFIT_GNSS_CORRECTION_SHADOW": false,
+    "FLOWFIT_ENABLE_TRAJECTORY_RECONSTRUCTION": true,
+    "FLOWFIT_TRAJECTORY_RECONSTRUCTION_METHOD": "fritschCarlsonS2",
+    "FLOWFIT_TRAJECTORY_RECONSTRUCTION_SHADOW": false,
+    "FLOWFIT_ENABLE_GPS_QUALITY_GATE": false,
+    "FLOWFIT_GPS_QUALITY_GATE_SHADOW": false,
+    "AETRON_OAK_CAPTURE": false,
+    "ios_model": "aetron-ios-magio-hmm-v1.0",
+    "cap_checkpoints_packaged": false
+  },
+  "physical_install_observed": false,
+  "simulator": {
+    "bundle": {
+      "path": "~/Documents/Aetron-P8/6579d87/simulator/Runner.app",
+      "bundle_id": "com.aetron.app",
+      "version": "1.0.1",
+      "build_number": "2",
+      "minimum_os": "17.0",
+      "mach_platform": "IOSSIMULATOR",
+      "mach_sdk": "27.2",
+      "architectures": [
+        "x86_64",
+        "arm64"
+      ],
+      "main_executable": {
+        "path": "~/Documents/Aetron-P8/6579d87/simulator/Runner.app/Runner",
+        "sha256": "36ec271760a1b8fdd70d15d428fb75201b1a701dc2cf9b2124abb5566b7f9c54",
+        "bytes": 89216
+      },
+      "dart_model_version_literal_present": true,
+      "packaged_models_asset_records": [
+        "assets/models/iod/.gitkeep"
+      ],
+      "deep_strict_signature_valid": true
+    },
+    "config": {
+      "compile_defines": {
+        "GIT_COMMIT_SHA": "6579d87ca5a98b16307905926d09b44c44c75d19",
+        "FLOWFIT_SOURCE_FINGERPRINT": "6579d87ca5a98b16307905926d09b44c44c75d19",
+        "FLOWFIT_DEBUG_LOCATION": "false",
+        "FLOWFIT_DEBUG_MOCK_PLAYBACK": "false",
+        "FLOWFIT_DEBUG_BYPASS_AUTH": "false"
+      },
+      "all_four_client_slots_match_expected": true,
+      "client_config_alias": "http://127.0.0.1:8765",
+      "authorized_account_confirmed": null,
+      "deployed_worker_schema_identity": null,
+      "build_mode_from_command_and_artifact": "debug"
+    },
+    "package": {
+      "path": "~/Documents/Aetron-P8/6579d87/simulator/Aetron-P8-Simulator-Debug.zip",
+      "sha256": "b4730a62bff27c566b1c0f6bf0747f38b6c64b17cb8fa258259aaaf8f79a9190",
+      "bytes": 68260595,
+      "archive_integrity_verified": true
+    }
+  },
+  "device_signed": {
+    "inert": {
+      "bundle": {
+        "path": "~/Documents/Aetron-P8/6579d87/device/inert/Runner.app",
+        "bundle_id": "com.aetron.app",
+        "version": "1.0.1",
+        "build_number": "2",
+        "minimum_os": "17.0",
+        "mach_platform": "IOS",
+        "mach_sdk": "27.2",
+        "architectures": [
+          "arm64"
+        ],
+        "main_executable": {
+          "path": "~/Documents/Aetron-P8/6579d87/device/inert/Runner.app/Runner",
+          "sha256": "df6f39232ebc7beaed2fb77249a939223b7eae0fd17352d4889259f43d1bdd29",
+          "bytes": 3378240
+        },
+        "dart_model_version_literal_present": true,
+        "packaged_models_asset_records": [
+          "assets/models/iod/.gitkeep"
+        ],
+        "deep_strict_signature_valid": true
+      },
+      "package": {
+        "path": "~/Documents/Aetron-P8/6579d87/device/inert/Aetron-P8-Profile-LocalOnly.ipa",
+        "sha256": "b9a0d94154ce389e31d5a4d8eb865b3ca9bac73eea285eb755c840126c96a1ef",
+        "bytes": 16794713,
+        "archive_integrity_verified": true,
+        "roundtrip_extracted_deep_strict_signature_verified": true
+      },
+      "profiles": [
+        {
+          "bundle_id": "com.aetron.app",
+          "version": "1.0.1",
+          "build_number": "2",
+          "app_id_and_leaf_match_embedded_development_profile": true,
+          "registered_device_count": 1,
+          "expires_utc": "2026-12-04T16:22:42+00:00",
+          "expires_asia_ho_chi_minh": "2026-12-04T23:22:42+07:00"
+        },
+        {
+          "bundle_id": "com.aetron.app.WorkoutLiveActivity",
+          "version": "1.0.0",
+          "build_number": "1",
+          "app_id_and_leaf_match_embedded_development_profile": true,
+          "registered_device_count": 1,
+          "expires_utc": "2026-12-04T16:22:40+00:00",
+          "expires_asia_ho_chi_minh": "2026-12-04T23:22:40+07:00"
+        }
+      ],
+      "config": {
+        "compile_defines": {
+          "GIT_COMMIT_SHA": "6579d87ca5a98b16307905926d09b44c44c75d19",
+          "FLOWFIT_SOURCE_FINGERPRINT": "6579d87ca5a98b16307905926d09b44c44c75d19",
+          "FLOWFIT_DEBUG_LOCATION": "false",
+          "FLOWFIT_DEBUG_MOCK_PLAYBACK": "false",
+          "FLOWFIT_DEBUG_BYPASS_AUTH": "false"
+        },
+        "all_four_client_slots_match_expected": true,
+        "client_config_alias": "http://127.0.0.1:8765",
+        "authorized_account_confirmed": null,
+        "deployed_worker_schema_identity": null,
+        "build_mode_from_command_and_artifact": "profile"
+      }
+    },
+    "field": {
+      "bundle": {
+        "path": "~/Documents/Aetron-P8/6579d87/device/field/Runner.app",
+        "bundle_id": "com.aetron.app",
+        "version": "1.0.1",
+        "build_number": "2",
+        "minimum_os": "17.0",
+        "mach_platform": "IOS",
+        "mach_sdk": "27.2",
+        "architectures": [
+          "arm64"
+        ],
+        "main_executable": {
+          "path": "~/Documents/Aetron-P8/6579d87/device/field/Runner.app/Runner",
+          "sha256": "f4aa19bb5a84118038b009622639320711ebb0312e2e7cf3bfaf3ec6d4e306da",
+          "bytes": 3378240
+        },
+        "dart_model_version_literal_present": true,
+        "packaged_models_asset_records": [
+          "assets/models/iod/.gitkeep"
+        ],
+        "deep_strict_signature_valid": true
+      },
+      "package": {
+        "path": "~/Documents/Aetron-P8/6579d87/device/field/Aetron-P8-Profile-FieldConfigured.ipa",
+        "sha256": "5377d0b710a0a160e8e8d75ee085ddf4700ce1ea8fd49a8bad3a0cc93a2ad180",
+        "bytes": 16794995,
+        "archive_integrity_verified": true,
+        "roundtrip_extracted_deep_strict_signature_verified": true
+      },
+      "profiles": [
+        {
+          "bundle_id": "com.aetron.app",
+          "version": "1.0.1",
+          "build_number": "2",
+          "app_id_and_leaf_match_embedded_development_profile": true,
+          "registered_device_count": 1,
+          "expires_utc": "2026-12-04T16:22:42+00:00",
+          "expires_asia_ho_chi_minh": "2026-12-04T23:22:42+07:00"
+        },
+        {
+          "bundle_id": "com.aetron.app.WorkoutLiveActivity",
+          "version": "1.0.0",
+          "build_number": "1",
+          "app_id_and_leaf_match_embedded_development_profile": true,
+          "registered_device_count": 1,
+          "expires_utc": "2026-12-04T16:22:40+00:00",
+          "expires_asia_ho_chi_minh": "2026-12-04T23:22:40+07:00"
+        }
+      ],
+      "config": {
+        "compile_defines": {
+          "GIT_COMMIT_SHA": "6579d87ca5a98b16307905926d09b44c44c75d19",
+          "FLOWFIT_SOURCE_FINGERPRINT": "6579d87ca5a98b16307905926d09b44c44c75d19",
+          "FLOWFIT_DEBUG_LOCATION": "false",
+          "FLOWFIT_DEBUG_MOCK_PLAYBACK": "false",
+          "FLOWFIT_DEBUG_BYPASS_AUTH": "false"
+        },
+        "all_four_client_slots_match_expected": true,
+        "client_config_alias": "Existing Aetron app default Supabase alias from pinned run.sh (values withheld)",
+        "authorized_account_confirmed": false,
+        "deployed_worker_schema_identity": null,
+        "build_mode_from_command_and_artifact": "profile"
+      }
+    }
+  },
+  "app_backend_contacted_by_build_verification": false,
+  "device_development_constraints": {
+    "owner_phone_matched_to_registered_device": false,
+    "provisioning_approval_or_registration_update_requested": false,
+    "device_profile_contains_same_single_registered_device_for_app_and_extension": true,
+    "earliest_expiration_asia_ho_chi_minh": "2026-12-04T23:22:40+07:00",
+    "app_store_or_distribution_artifact": false
+  }
+}
