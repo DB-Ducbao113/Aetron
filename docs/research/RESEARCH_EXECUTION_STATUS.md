@@ -800,6 +800,10 @@ The full suite and a focused parallel run intermittently failed after the final-
 
 Replayed `08b8ae8` and post-integration runtime on matching public references. Walking GNSS RMSE was 2.543 m on both, distance MAPE increased from 1.0361% to 1.0693%, and two previously leaking Hervanta tripod intervals reached 0 m. Cycling remained at 7.467 m position RMSE and 14.4251% distance MAPE. Actual Oak on CiTIUS measured 2.596 steps MAE per 10-second bout, 19.830 spm MAE on Oxford, and a negative ShakeUnlock control of 11.957 and 9.758 false steps/min while standing and sitting. C03 confirmed that the integrated Record preserves Xu observations and excludes them from committed Running steps/distance. Physical coverage and native accuracy remain unmeasured. [Report](POST_IMPLEMENTATION_VALIDATION_20261203.md) ? [Measurement receipt](post_implementation_benchmark_20261203.json)
 
+## 5.40 Post-implementation validation ? final host regression, 2026-12-03
+
+On runtime `10e2980` the standard Flutter suite completed with 976 PASS, 31 SKIP and zero failures. Flutter analyze returned no issues, Deno passed 148/148, WP14 strict re-passed 25/25 and EC-P6-03 re-passed 2/2 with the exported Dart result. The original timing failure (506.273 ?s/fix against 500 ?s/fix) and post-completion durability failure are retained in the report. BENCH-01 measured 172.5 ?s/fix in the final comprehensive standard run. HAPT plus app-policy CIOD replays passed 7/7 with the correct data root, and the Oxford/Brajdic group including author Java parity passed 7/7. The full external tag sweep remains red for unavailable assets and device fixtures as documented. Embedded PostgreSQL applied all 35 migrations only with explicitly simulated managed services. P8 F01?F14 remain NOT TESTED, protected G06/Z3 and production acceptance remain BLOCKED, and Walking's ShakeUnlock negative control is still FAIL. [Validation report](POST_IMPLEMENTATION_VALIDATION_20261203.md)
+
 ## 6. Per-WP review packet (copy for each submission)
 
 ```text
