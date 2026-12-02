@@ -31,8 +31,8 @@
 <body>
 <main>
 <h1>AETRON V2 Walking evaluation</h1>
-<p><span class="pill p-bad">Adoption declined</span><span class="pill p-pend">Protected Z3 blocked</span></p>
-<p class="banner">Both frozen models reduced false steps during standing phone shake. They also dropped genuine Walking counts and worsened step-count error. The current candidate campaign ends with this result.</p>
+<p><strong class="pill p-bad">RESEARCH CLOSED — NEGATIVE ADOPTION DECISION.</strong><span class="pill p-pend">Protected Z3 untouched and unscored</span></p>
+<p class="banner">The scientific supervisor accepted the negative result at <code>45ebdbe</code>, declined production adoption of P17 SVM and C1 RF-40, and closed the current V2 candidate campaign. Both candidates reduced standing-shake false steps and failed the genuine-motion retention check.</p>
 
 <h2>Standing phone shake and genuine Walking</h2>
 <div class="table-wrap"><table>
@@ -43,7 +43,7 @@
 <tr><th scope="row">P17 SVM · primary</th><td>1/290</td><td>0.059</td><td>614</td><td>4.63</td></tr>
 <tr><th scope="row">C1 RF-40 · secondary</th><td>3/290</td><td>0.247</td><td>612</td><td>4.67</td></tr>
 </tbody></table></div>
-<p>Both models left residual false distance. Classification was UNKNOWN for 36.33% of standing time after the first 3.5 seconds. Real shake-to-walk latency and individual step recall remain unavailable. <a href="INTEGRATED_FALSE_MOTION_RESULTS.md">Matched replay results</a></p>
+<p>Residual false step-derived distance in the standing trials was 4.2 m for P17 SVM and 17.5 m for C1 RF-40. After the first 3.5 seconds, both had high UNKNOWN coverage in ShakeUnlock, at 47.45% of sitting time and 36.33% of standing time. Real shake-to-walk latency and individual step recall remain unavailable. <a href="INTEGRATED_FALSE_MOTION_RESULTS.md">Matched replay results</a></p>
 
 <h2>Walking recognition on Validation</h2>
 <div class="table-wrap"><table>
@@ -54,9 +54,15 @@
 </tbody></table></div>
 <p>Stage A adapted the published method on restricted membership. Development loaded 68 of 73 offered entries. Five parent folders account for 35 additional omitted actual recordings. Validation loaded all 13 entries. The protected 5% FPR threshold uses all non-walking windows. No protected payload was opened or scored in this round. <a href="WALKING_EVIDENCE_CORRECTION_REGISTER.md">Evidence corrections</a> · <a href="PROPOSED_PROTECTED_Z3_EVALUATION_PACKET.md">Protected preflight</a></p>
 
-<h2>Application and adoption</h2>
-<p>Dart matched both frozen models on 11,450 feature vectors. The feature-port check covered 15 windows. Seven matched replay outputs round-tripped through Isar. The worker preserved steps, moving seconds and numeric kcal for all seven, and zeroed all five positive step-derived distances on the path without raw intervals. Synchronized GNSS and IMU results, recovery and physical iPhone validation remain outstanding. <a href="WALKING_CAUSAL_PROCESSING_AUDIT.md">Causal audit</a> · <a href="walking_worker_receipt_20261202.json">Worker receipt</a> · <a href="INDEPENDENT_VERIFICATION_REPORT.md">Verification</a></p>
-<p>V1 stays active. Running remains not promoted. P8 NOT TESTED, P9 GATED and Global G08 FAIL. <a href="PRODUCTION_ADOPTION_DECISION.md">Walking adoption decision</a></p>
+<h2>Local persistence</h2>
+<p>All seven selected replay outputs survived Isar save, close, reopen, and readback. <a href="INDEPENDENT_VERIFICATION_REPORT.md">Verification</a></p>
+
+<h2>Separate engineering limitation</h2>
+<p>In the local worker replay with no GPS points or raw step intervals, all five positive step-derived distances became zero. Steps, moving time, and numeric calories were preserved in all seven cases. Hosted production behavior remains unverified. <a href="INTEGRATED_FALSE_MOTION_RESULTS.md#engineering-limitation-no-raw-interval-worker-reconciliation">Engineering limitation</a> · <a href="walking_worker_receipt_20261202.json">Worker receipt</a></p>
+
+<h2>Archive and restrictions</h2>
+<p>The frozen models, reproducibility artifacts, dataset custody records, and scientific references are retained. Dart matched both models on 11,450 feature vectors, and the feature-port check covered 15 windows. <a href="walking_submission_manifest_20261202.json">Evidence manifest</a> · <a href="walking_coverage_receipt_20261202.json">Custody receipt</a> · <a href="SCIENTIFIC_SOURCE_MATRIX.md">Scientific references</a></p>
+<p>Forest Oak, Xu, and the frozen V1 runtime retain their existing status and restrictions. Running remains unpromoted. P8 remains <strong>NOT TESTED</strong>, P9 <strong>GATED</strong>, and Global G08 <strong>FAIL</strong>. <a href="PRODUCTION_ADOPTION_DECISION.md">Final adoption decision</a></p>
 </main>
 </body>
 </html>

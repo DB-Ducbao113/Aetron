@@ -19,9 +19,13 @@ Rates use the sum of observed ACC durations from first to last timestamp (117.74
 
 The test invoked the actual no-fix fallback decision using each authorized count. Standing fallback triggers were 66/290 for the Oak adapter, 0/290 for the SVM and 1/290 for RF-40. Sitting triggers were 64/290, 0/290 and 0/290. The distance and moving-time columns come from the production tracking engine and motion accounting, with a 0.70 m fixture stride in a separate step-owned lane. The frozen finalizer saved the listed distances. None of the inertial-only arms had MET eligibility or reported calories as available. Its stored numeric kcal field was 0 for every arm. UNKNOWN contributed zero confirmed stationary time across the groups. Existing GNSS finalizer tests independently preserved eligible GPS-edge distance and nonzero computed calories on Walking fixtures.
 
-## Local persistence and worker reconciliation
+## Local persistence
 
-Seven selected outputs from the matched replay were saved in a temporary Windows Isar database through `LocalDB.saveSession`. After the database was closed and reopened, steps, distance, moving time, stored calories and coverage JSON matched the finalized values in all seven. The worker then received the production client payload built from those readbacks and computed canonical metrics with no GPS points or raw step intervals. Counts were preserved in all seven. The worker returned zero distance in all five cases where Isar held positive step-derived distance. That included both CiTIUS examples, each stored with 16 steps, 11.2 m and 9 moving seconds, and both ShakeUnlock residual-positive examples, each with 6 steps and 4.2 m. The worker preserved moving seconds and the numeric kcal field in all seven. This is a no-raw-interval reconciliation failure for step-only distance. Hosted queueing, synchronized raw intervals and cloud readback remain unverified. [Observed worker receipt](walking_worker_receipt_20261202.json)
+Seven selected outputs from the matched replay were saved in a temporary Windows Isar database through `LocalDB.saveSession`. After the database was closed and reopened, steps, distance, moving time, stored calories and coverage JSON matched the finalized values in all seven.
+
+## Engineering limitation: no-raw-interval worker reconciliation
+
+The local replay passed client payloads from those seven Isar readbacks to the worker's canonical metrics function with no GPS points or raw step intervals. The worker returned zero distance for all five cases with positive step-derived distance in Isar. That included both CiTIUS examples, each stored with 16 steps, 11.2 m and 9 moving seconds, and both ShakeUnlock residual-positive examples, each with 6 steps and 4.2 m. Steps, moving time, and numeric calories were preserved in all seven cases. This limitation is documented separately from the Walking adoption decision. The evidence covers this local replay configuration. Hosted queueing, reconciliation with synchronized raw intervals, and cloud readback remain unverified. [Observed worker receipt](walking_worker_receipt_20261202.json)
 
 ## Genuine Walking and transition evidence
 

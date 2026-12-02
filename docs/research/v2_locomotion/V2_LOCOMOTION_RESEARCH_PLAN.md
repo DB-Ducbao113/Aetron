@@ -1,7 +1,7 @@
 # AETRON Research V2 — Locomotion Recognition & False Motion Rejection Plan
 
 - **Document ID:** `AETRON-V2-LOCOMOTION-PLAN-20261202`
-- **Status:** `FIRST_REVIEW_PACKET_READY` (Authorized preparation complete; empirical scoring and protected evaluation gated on scientific supervisor approval)
+- **Status:** **RESEARCH CLOSED — NEGATIVE ADOPTION DECISION.** The supervisor accepted the negative result at `45ebdbe9aff1e3f9e7444590cd478f6b4b8d8d73`. Production adoption of P17 SVM and C1 RF-40 was declined. Protected Z3 remains untouched and unscored. [Final decision](PRODUCTION_ADOPTION_DECISION.md)
 - **Research Branch:** `research/v2-locomotion-recognition`
 - **Branch Ancestry:** Branched directly from `ekf` governance baseline `ca18f524b72b4911fe390758a5cc2c425835e168`, which is a verified docs-only descendant of immutable Scientific Baseline V1 `6579d87ca5a98b16307905926d09b44c44c75d19` (0 runtime diffs in `lib/`, `ios/`, `backend/`, `test/`).
 - **Non-Interference Guarantee:** `main`, `ekf`, Scientific Baseline V1 (`6579d87`), and `research/application-level-validation` are untouched. Existing V1 verdicts (`P0–P7` accepted/restricted, `P8 NOT TESTED`, `P9 GATED`, `G08 FAIL`, `Z3/G06 BLOCKED`) remain unchanged.
@@ -9,6 +9,8 @@
 ---
 
 ## 1. Research Problem & Scope
+
+The plan below is the historical research record. The final decision closes the candidate campaign.
 
 A stationary user shaking a smartphone generates false step candidates in AETRON V1's inertial step detectors (`ForestOakStepDetector`: 97/290 standing ShakeUnlock positive trials; `XuRunningStepDetector`: 107 synthetic stationary false steps, 61.46 sitting steps/min, 71.42 standing steps/min). As established in `BASELINE_CAUSAL_PATH_AUDIT.md`, these false steps:
 1. Directly corrupt raw and authoritative step counts (`StepTrackingService` explicitly exempts `forestOak`, `oxfordWpd`, `xuRunning` from spike filtering; `WorkoutSessionNotifier` applies no `StepMotionGate`).
