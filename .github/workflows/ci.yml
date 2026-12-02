@@ -62,7 +62,7 @@ jobs:
         run: |
           find supabase/functions -mindepth 2 -maxdepth 2 -name index.ts -print0 \
             | xargs -0 -n1 deno check
-      - run: deno test --allow-env supabase/functions
+      - run: deno test --allow-env --allow-read=../test/helpers/benchmark supabase/functions
 
   database:
     name: Database migrations, lint and RLS tests
