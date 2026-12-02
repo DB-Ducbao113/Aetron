@@ -1,0 +1,950 @@
+{
+  "implementation_pin": "0991a8cbbc7175ea598e04c773e14585e4874247",
+  "supervisor_pin": "cf651ffdeb4216d568c899cc586958823477673f",
+  "runtime_pin": "4b523f0ecfc1387ca7fe60d7d574590d32917eb3",
+  "status": "FAIL",
+  "scope": "Synthetic matched/unaligned Finalizer input, actual Isar, actual Dart DTO, actual Deno worker, actual widget render; mocked runtime receipt and database-readback transport.",
+  "test_sha256": {
+    "tooling/verification/p6_ms/consumer_test.dart": "b86e6ccdb5ed2cebd197d4ca8069c6d8bfecae3731695aa3af95fa317d44f17e",
+    "tooling/verification/p6_ms/worker_consumer_test.ts": "553b5b38c1a86987ff87fa94f4bdc7e87545c08ff9ee779688d1b190f120962c"
+  },
+  "initial_flutter_fixture_sha256": "ddff3d98366cd79d5cf0d3e783b63013bed2fcc9a9d2c411892e3344e83801f8",
+  "runs": {
+    "flutter": {
+      "passed": 10,
+      "failed": 16,
+      "exit": 1,
+      "raw_log_sha256": "ce4300ca218e0f49e78a0dc515d1514bb8add5689ba6cc5cc412780669413c3f"
+    },
+    "deno": {
+      "passed": 37,
+      "failed": 15,
+      "exit": 1,
+      "raw_log_sha256": "ceccc663dd554bb9d7393cb892ba6b57f4e608f853731d0226f4e1d98f524495"
+    },
+    "flutter_worker_readback": {
+      "passed": 0,
+      "failed": 1,
+      "exit": 1,
+      "raw_log_sha256": "8ab25c329667bad05835928c202f18f5d9cf71a62929444fcb5725835ac4987c"
+    }
+  },
+  "raw_traces_sha256": {
+    "client.json": "dc845de7cd60ae54b6161c6a046f60b5daada054b1dfea944edc46cc2c044a89",
+    "worker.json": "e0cec4bf62f269e411cbb44fb57a202ab74c426e8213f411bb945f4d208271d8"
+  },
+  "cases": [
+    {
+      "case": "walk999",
+      "basis": "matched",
+      "oracle_speed_kmh": 4.504504504504505,
+      "oracle_kcal": 0,
+      "local_dto": {
+        "distance_km": 0.00125,
+        "duration_sec": 0,
+        "moving_time_sec": 0,
+        "avg_speed_kmh": 0.0,
+        "calories_kcal": 0.0
+      },
+      "partition": {
+        "coverage_version": 1,
+        "elapsed_active_ms": 999,
+        "manual_paused_ms": 0,
+        "supported_moving_ms": 999,
+        "confirmed_stationary_ms": 0,
+        "unknown_active_ms": 0,
+        "coverage_completeness": "complete_positive",
+        "moving_availability": "complete",
+        "moving_support_sources": [
+          "gps_accepted_edge_ticks"
+        ],
+        "stationary_evidence_basis": "none",
+        "clock_basis": {
+          "elapsed_clock": "monotonic_stopwatch",
+          "capture_clock_mapping": "compatible_utc_wall",
+          "wall_clock_reversal_observed": false
+        },
+        "distance_time_alignment": "aligned_gps_edges",
+        "metric_availability": {
+          "distance": "available",
+          "avg_speed": "available",
+          "avg_pace": "available",
+          "moving_speed": "available",
+          "moving_pace": "available",
+          "cadence": "unavailable",
+          "calories": "available",
+          "max_speed": "unavailable"
+        },
+        "weight_kg_used": 100.0,
+        "weight_provenance": "user_profile",
+        "energy_basis": "gross_compendium_2024_1kcal_per_kg_h",
+        "met_code_used": null,
+        "met_value_used": null,
+        "source_generation": "ekf_4state"
+      },
+      "worker": {
+        "distance_km": 0.001,
+        "duration_sec": 0,
+        "moving_time_sec": 0,
+        "avg_speed_kmh": 0,
+        "calories_kcal": 0
+      },
+      "worker_reconciliation": {
+        "version": 1,
+        "selected": false,
+        "reason": "inconsistent_recording_distance",
+        "server_raw_distance_km": 0.001,
+        "server_raw_validity_status": "verified",
+        "client_distance_km": 0.00125,
+        "exact_replay": false,
+        "client_distance_policy": "recorded_gps_distance",
+        "client_step_distance_m": 0,
+        "client_gps_live_distance_m": 1.25,
+        "reconstruction_archived_only": true
+      },
+      "worker_effective_weight": 100,
+      "worker_coverage_status": null,
+      "worker_coverage_errors": null,
+      "views": null
+    },
+    {
+      "case": "walk1900",
+      "basis": "matched",
+      "oracle_speed_kmh": 5.715030315789473,
+      "oracle_kcal": 0,
+      "local_dto": {
+        "distance_km": 0.003016266,
+        "duration_sec": 1,
+        "moving_time_sec": 1,
+        "avg_speed_kmh": 10.858557600000001,
+        "calories_kcal": 0.0
+      },
+      "partition": {
+        "coverage_version": 1,
+        "elapsed_active_ms": 1900,
+        "manual_paused_ms": 1100,
+        "supported_moving_ms": 1900,
+        "confirmed_stationary_ms": 0,
+        "unknown_active_ms": 0,
+        "coverage_completeness": "complete_positive",
+        "moving_availability": "complete",
+        "moving_support_sources": [
+          "gps_accepted_edge_ticks"
+        ],
+        "stationary_evidence_basis": "none",
+        "clock_basis": {
+          "elapsed_clock": "monotonic_stopwatch",
+          "capture_clock_mapping": "compatible_utc_wall",
+          "wall_clock_reversal_observed": false
+        },
+        "distance_time_alignment": "aligned_gps_edges",
+        "metric_availability": {
+          "distance": "available",
+          "avg_speed": "available",
+          "avg_pace": "available",
+          "moving_speed": "available",
+          "moving_pace": "available",
+          "cadence": "unavailable",
+          "calories": "available",
+          "max_speed": "unavailable"
+        },
+        "weight_kg_used": 100.0,
+        "weight_provenance": "user_profile",
+        "energy_basis": "gross_compendium_2024_1kcal_per_kg_h",
+        "met_code_used": "17231",
+        "met_value_used": 8.5,
+        "source_generation": "ekf_4state"
+      },
+      "worker": {
+        "distance_km": 0.003,
+        "duration_sec": 1,
+        "moving_time_sec": 1,
+        "avg_speed_kmh": 10.8,
+        "calories_kcal": 0
+      },
+      "worker_reconciliation": {
+        "version": 1,
+        "selected": false,
+        "reason": "inconsistent_recording_distance",
+        "server_raw_distance_km": 0.003,
+        "server_raw_validity_status": "verified",
+        "client_distance_km": 0.003016266,
+        "exact_replay": false,
+        "client_distance_policy": "recorded_gps_distance",
+        "client_step_distance_m": 0,
+        "client_gps_live_distance_m": 3.016266,
+        "reconstruction_archived_only": true
+      },
+      "worker_effective_weight": 100,
+      "worker_coverage_status": null,
+      "worker_coverage_errors": null,
+      "views": {
+        "expected": "10:30/km",
+        "summary": "5:32/km",
+        "details": "5:32/km"
+      }
+    },
+    {
+      "case": "run999",
+      "basis": "matched",
+      "oracle_speed_kmh": 23.063063063063062,
+      "oracle_kcal": 1,
+      "local_dto": {
+        "distance_km": 0.0064,
+        "duration_sec": 0,
+        "moving_time_sec": 0,
+        "avg_speed_kmh": 0.0,
+        "calories_kcal": 0.0
+      },
+      "partition": {
+        "coverage_version": 1,
+        "elapsed_active_ms": 999,
+        "manual_paused_ms": 0,
+        "supported_moving_ms": 999,
+        "confirmed_stationary_ms": 0,
+        "unknown_active_ms": 0,
+        "coverage_completeness": "complete_positive",
+        "moving_availability": "complete",
+        "moving_support_sources": [
+          "gps_accepted_edge_ticks"
+        ],
+        "stationary_evidence_basis": "none",
+        "clock_basis": {
+          "elapsed_clock": "monotonic_stopwatch",
+          "capture_clock_mapping": "compatible_utc_wall",
+          "wall_clock_reversal_observed": false
+        },
+        "distance_time_alignment": "aligned_gps_edges",
+        "metric_availability": {
+          "distance": "available",
+          "avg_speed": "available",
+          "avg_pace": "available",
+          "moving_speed": "available",
+          "moving_pace": "available",
+          "cadence": "unavailable",
+          "calories": "available",
+          "max_speed": "unavailable"
+        },
+        "weight_kg_used": 100.0,
+        "weight_provenance": "user_profile",
+        "energy_basis": "gross_compendium_2024_1kcal_per_kg_h",
+        "met_code_used": null,
+        "met_value_used": null,
+        "source_generation": "ekf_4state"
+      },
+      "worker": {
+        "distance_km": 0.006,
+        "duration_sec": 0,
+        "moving_time_sec": 0,
+        "avg_speed_kmh": 0,
+        "calories_kcal": 0
+      },
+      "worker_reconciliation": {
+        "version": 1,
+        "selected": false,
+        "reason": "inconsistent_recording_distance",
+        "server_raw_distance_km": 0.006,
+        "server_raw_validity_status": "verified",
+        "client_distance_km": 0.0064,
+        "exact_replay": false,
+        "client_distance_policy": "recorded_gps_distance",
+        "client_step_distance_m": 0,
+        "client_gps_live_distance_m": 6.4,
+        "reconstruction_archived_only": true
+      },
+      "worker_effective_weight": 100,
+      "worker_coverage_status": null,
+      "worker_coverage_errors": null,
+      "views": null
+    },
+    {
+      "case": "run1900",
+      "basis": "matched",
+      "oracle_speed_kmh": 11.265408,
+      "oracle_kcal": 1,
+      "local_dto": {
+        "distance_km": 0.005945632,
+        "duration_sec": 1,
+        "moving_time_sec": 1,
+        "avg_speed_kmh": 21.4042752,
+        "calories_kcal": 1.0
+      },
+      "partition": {
+        "coverage_version": 1,
+        "elapsed_active_ms": 1900,
+        "manual_paused_ms": 0,
+        "supported_moving_ms": 1900,
+        "confirmed_stationary_ms": 0,
+        "unknown_active_ms": 0,
+        "coverage_completeness": "complete_positive",
+        "moving_availability": "complete",
+        "moving_support_sources": [
+          "gps_accepted_edge_ticks"
+        ],
+        "stationary_evidence_basis": "none",
+        "clock_basis": {
+          "elapsed_clock": "monotonic_stopwatch",
+          "capture_clock_mapping": "compatible_utc_wall",
+          "wall_clock_reversal_observed": false
+        },
+        "distance_time_alignment": "aligned_gps_edges",
+        "metric_availability": {
+          "distance": "available",
+          "avg_speed": "available",
+          "avg_pace": "available",
+          "moving_speed": "available",
+          "moving_pace": "available",
+          "cadence": "unavailable",
+          "calories": "available",
+          "max_speed": "unavailable"
+        },
+        "weight_kg_used": 100.0,
+        "weight_provenance": "user_profile",
+        "energy_basis": "gross_compendium_2024_1kcal_per_kg_h",
+        "met_code_used": "12134",
+        "met_value_used": 19.8,
+        "source_generation": "ekf_4state"
+      },
+      "worker": {
+        "distance_km": 0.005945632,
+        "duration_sec": 1,
+        "moving_time_sec": 1,
+        "avg_speed_kmh": 21.4,
+        "calories_kcal": 1
+      },
+      "worker_reconciliation": {
+        "version": 1,
+        "selected": true,
+        "reason": "client_recording_distance_preserved",
+        "server_raw_distance_km": 0.006,
+        "server_raw_validity_status": "verified",
+        "client_distance_km": 0.005945632,
+        "exact_replay": false,
+        "client_distance_policy": "recorded_gps_distance",
+        "client_step_distance_m": 0,
+        "client_gps_live_distance_m": 5.945632,
+        "reconstruction_archived_only": true
+      },
+      "worker_effective_weight": 100,
+      "worker_coverage_status": null,
+      "worker_coverage_errors": null,
+      "views": null
+    },
+    {
+      "case": "cycle999",
+      "basis": "matched",
+      "oracle_speed_kmh": 33.873873873873876,
+      "oracle_kcal": 1,
+      "local_dto": {
+        "distance_km": 0.0094,
+        "duration_sec": 0,
+        "moving_time_sec": 0,
+        "avg_speed_kmh": 0.0,
+        "calories_kcal": 0.0
+      },
+      "partition": {
+        "coverage_version": 1,
+        "elapsed_active_ms": 999,
+        "manual_paused_ms": 0,
+        "supported_moving_ms": 999,
+        "confirmed_stationary_ms": 0,
+        "unknown_active_ms": 0,
+        "coverage_completeness": "complete_positive",
+        "moving_availability": "complete",
+        "moving_support_sources": [
+          "gps_accepted_edge_ticks"
+        ],
+        "stationary_evidence_basis": "none",
+        "clock_basis": {
+          "elapsed_clock": "monotonic_stopwatch",
+          "capture_clock_mapping": "compatible_utc_wall",
+          "wall_clock_reversal_observed": false
+        },
+        "distance_time_alignment": "aligned_gps_edges",
+        "metric_availability": {
+          "distance": "available",
+          "avg_speed": "available",
+          "avg_pace": "available",
+          "moving_speed": "available",
+          "moving_pace": "available",
+          "cadence": "not_applicable",
+          "calories": "available",
+          "max_speed": "unavailable"
+        },
+        "weight_kg_used": 120.0,
+        "weight_provenance": "user_profile",
+        "energy_basis": "gross_compendium_2024_1kcal_per_kg_h",
+        "met_code_used": null,
+        "met_value_used": null,
+        "source_generation": "ekf_4state"
+      },
+      "worker": {
+        "distance_km": 0,
+        "duration_sec": 0,
+        "moving_time_sec": 0,
+        "avg_speed_kmh": 0,
+        "calories_kcal": 0
+      },
+      "worker_reconciliation": {
+        "version": 1,
+        "selected": false,
+        "reason": "inconsistent_recording_distance",
+        "server_raw_distance_km": 0,
+        "server_raw_validity_status": "unverified",
+        "client_distance_km": 0.0094,
+        "exact_replay": false,
+        "client_distance_policy": "recorded_gps_distance",
+        "client_step_distance_m": 0,
+        "client_gps_live_distance_m": 9.4,
+        "reconstruction_archived_only": true
+      },
+      "worker_effective_weight": 120,
+      "worker_coverage_status": null,
+      "worker_coverage_errors": null,
+      "views": null
+    },
+    {
+      "case": "cycle1900",
+      "basis": "matched",
+      "oracle_speed_kmh": 27.358848,
+      "oracle_kcal": 1,
+      "local_dto": {
+        "distance_km": 0.014439392,
+        "duration_sec": 1,
+        "moving_time_sec": 1,
+        "avg_speed_kmh": 51.9818112,
+        "calories_kcal": 0.0
+      },
+      "partition": {
+        "coverage_version": 1,
+        "elapsed_active_ms": 1900,
+        "manual_paused_ms": 0,
+        "supported_moving_ms": 1900,
+        "confirmed_stationary_ms": 0,
+        "unknown_active_ms": 0,
+        "coverage_completeness": "complete_positive",
+        "moving_availability": "complete",
+        "moving_support_sources": [
+          "gps_accepted_edge_ticks"
+        ],
+        "stationary_evidence_basis": "none",
+        "clock_basis": {
+          "elapsed_clock": "monotonic_stopwatch",
+          "capture_clock_mapping": "compatible_utc_wall",
+          "wall_clock_reversal_observed": false
+        },
+        "distance_time_alignment": "aligned_gps_edges",
+        "metric_availability": {
+          "distance": "available",
+          "avg_speed": "available",
+          "avg_pace": "available",
+          "moving_speed": "available",
+          "moving_pace": "available",
+          "cadence": "not_applicable",
+          "calories": "available",
+          "max_speed": "unavailable"
+        },
+        "weight_kg_used": 100.0,
+        "weight_provenance": "user_profile",
+        "energy_basis": "gross_compendium_2024_1kcal_per_kg_h",
+        "met_code_used": "01060",
+        "met_value_used": 16.8,
+        "source_generation": "ekf_4state"
+      },
+      "worker": {
+        "distance_km": 0.014439392,
+        "duration_sec": 1,
+        "moving_time_sec": 1,
+        "avg_speed_kmh": 51.98,
+        "calories_kcal": 0
+      },
+      "worker_reconciliation": {
+        "version": 1,
+        "selected": true,
+        "reason": "client_recording_distance_preserved",
+        "server_raw_distance_km": 0,
+        "server_raw_validity_status": "unverified",
+        "client_distance_km": 0.014439392,
+        "exact_replay": false,
+        "client_distance_policy": "recorded_gps_distance",
+        "client_step_distance_m": 0,
+        "client_gps_live_distance_m": 14.439392,
+        "reconstruction_archived_only": true
+      },
+      "worker_effective_weight": 100,
+      "worker_coverage_status": null,
+      "worker_coverage_errors": null,
+      "views": {
+        "expected_summary_kmh": "27.4",
+        "summary": "52.0",
+        "details": "52.0 km/h",
+        "after_worker_summary": "52.0"
+      }
+    },
+    {
+      "case": "walk2000",
+      "basis": "matched",
+      "oracle_speed_kmh": 4.828032,
+      "oracle_kcal": 0,
+      "local_dto": {
+        "distance_km": 0.0026822400000000002,
+        "duration_sec": 2,
+        "moving_time_sec": 2,
+        "avg_speed_kmh": 4.828032,
+        "calories_kcal": 0.0
+      },
+      "partition": {
+        "coverage_version": 1,
+        "elapsed_active_ms": 2000,
+        "manual_paused_ms": 0,
+        "supported_moving_ms": 2000,
+        "confirmed_stationary_ms": 0,
+        "unknown_active_ms": 0,
+        "coverage_completeness": "complete_positive",
+        "moving_availability": "complete",
+        "moving_support_sources": [
+          "gps_accepted_edge_ticks"
+        ],
+        "stationary_evidence_basis": "none",
+        "clock_basis": {
+          "elapsed_clock": "monotonic_stopwatch",
+          "capture_clock_mapping": "compatible_utc_wall",
+          "wall_clock_reversal_observed": false
+        },
+        "distance_time_alignment": "aligned_gps_edges",
+        "metric_availability": {
+          "distance": "available",
+          "avg_speed": "available",
+          "avg_pace": "available",
+          "moving_speed": "available",
+          "moving_pace": "available",
+          "cadence": "unavailable",
+          "calories": "available",
+          "max_speed": "unavailable"
+        },
+        "weight_kg_used": 100.0,
+        "weight_provenance": "user_profile",
+        "energy_basis": "gross_compendium_2024_1kcal_per_kg_h",
+        "met_code_used": "17190",
+        "met_value_used": 3.8,
+        "source_generation": "ekf_4state"
+      },
+      "worker": {
+        "distance_km": 0.0026822400000000002,
+        "duration_sec": 2,
+        "moving_time_sec": 2,
+        "avg_speed_kmh": 4.83,
+        "calories_kcal": 0
+      },
+      "worker_reconciliation": {
+        "version": 1,
+        "selected": true,
+        "reason": "client_recording_distance_preserved",
+        "server_raw_distance_km": 0.003,
+        "server_raw_validity_status": "verified",
+        "client_distance_km": 0.0026822400000000002,
+        "exact_replay": false,
+        "client_distance_policy": "recorded_gps_distance",
+        "client_step_distance_m": 0,
+        "client_gps_live_distance_m": 2.68224,
+        "reconstruction_archived_only": true
+      },
+      "worker_effective_weight": 100,
+      "worker_coverage_status": null,
+      "worker_coverage_errors": null,
+      "views": {
+        "expected": "12:26/km",
+        "summary": "12:26/km",
+        "details": "12:26/km"
+      }
+    },
+    {
+      "case": "mixed-partial",
+      "basis": "mixed",
+      "oracle_speed_kmh": 9.0,
+      "oracle_kcal": 0,
+      "local_dto": {
+        "distance_km": 0.01,
+        "duration_sec": 4,
+        "moving_time_sec": 2,
+        "avg_speed_kmh": 9.0,
+        "calories_kcal": 1.0
+      },
+      "partition": {
+        "coverage_version": 1,
+        "elapsed_active_ms": 4000,
+        "manual_paused_ms": 0,
+        "supported_moving_ms": 2000,
+        "confirmed_stationary_ms": 0,
+        "unknown_active_ms": 2000,
+        "coverage_completeness": "partial",
+        "moving_availability": "partial",
+        "moving_support_sources": [
+          "gps_accepted_edge_ticks"
+        ],
+        "stationary_evidence_basis": "none",
+        "clock_basis": {
+          "elapsed_clock": "monotonic_stopwatch",
+          "capture_clock_mapping": "compatible_utc_wall",
+          "wall_clock_reversal_observed": false
+        },
+        "distance_time_alignment": "unaligned_partial_or_aggregate",
+        "metric_availability": {
+          "distance": "partial_estimate",
+          "avg_speed": "partial_estimate",
+          "avg_pace": "partial_estimate",
+          "moving_speed": "unavailable",
+          "moving_pace": "unavailable",
+          "cadence": "unavailable",
+          "calories": "unavailable",
+          "max_speed": "unavailable"
+        },
+        "weight_kg_used": 120.0,
+        "weight_provenance": "user_profile",
+        "energy_basis": "unavailable",
+        "met_code_used": null,
+        "met_value_used": null,
+        "source_generation": "ekf_4state"
+      },
+      "worker": {
+        "distance_km": 0.01,
+        "duration_sec": 4,
+        "moving_time_sec": 2,
+        "avg_speed_kmh": 9,
+        "calories_kcal": 1
+      },
+      "worker_reconciliation": {
+        "version": 1,
+        "selected": true,
+        "reason": "client_recording_distance_preserved",
+        "server_raw_distance_km": 0.01,
+        "server_raw_validity_status": "verified",
+        "client_distance_km": 0.01,
+        "exact_replay": false,
+        "client_distance_policy": "recorded_gps_distance",
+        "client_step_distance_m": 4,
+        "client_gps_live_distance_m": 6,
+        "reconstruction_archived_only": true
+      },
+      "worker_effective_weight": 120,
+      "worker_coverage_status": null,
+      "worker_coverage_errors": null,
+      "views": {
+        "after_worker_details_calories": "--"
+      }
+    },
+    {
+      "case": "indoor-partial",
+      "basis": "indoor",
+      "oracle_speed_kmh": 7.2,
+      "oracle_kcal": 0,
+      "local_dto": {
+        "distance_km": 0.012,
+        "duration_sec": 6,
+        "moving_time_sec": 3,
+        "avg_speed_kmh": 7.199999999999999,
+        "calories_kcal": 1.0
+      },
+      "partition": {
+        "coverage_version": 1,
+        "elapsed_active_ms": 6000,
+        "manual_paused_ms": 0,
+        "supported_moving_ms": 3000,
+        "confirmed_stationary_ms": 0,
+        "unknown_active_ms": 3000,
+        "coverage_completeness": "partial",
+        "moving_availability": "partial",
+        "moving_support_sources": [
+          "oak_estimated_positive_intervals"
+        ],
+        "stationary_evidence_basis": "none",
+        "clock_basis": {
+          "elapsed_clock": "monotonic_stopwatch",
+          "capture_clock_mapping": "compatible_utc_wall",
+          "wall_clock_reversal_observed": false
+        },
+        "distance_time_alignment": "unaligned_partial_or_aggregate",
+        "metric_availability": {
+          "distance": "partial_estimate",
+          "avg_speed": "partial_estimate",
+          "avg_pace": "partial_estimate",
+          "moving_speed": "unavailable",
+          "moving_pace": "unavailable",
+          "cadence": "unavailable",
+          "calories": "unavailable",
+          "max_speed": "unavailable"
+        },
+        "weight_kg_used": 120.0,
+        "weight_provenance": "user_profile",
+        "energy_basis": "unavailable",
+        "met_code_used": null,
+        "met_value_used": null,
+        "source_generation": "ekf_4state"
+      },
+      "worker": {
+        "distance_km": 0.012,
+        "duration_sec": 6,
+        "moving_time_sec": 3,
+        "avg_speed_kmh": 7.2,
+        "calories_kcal": 1
+      },
+      "worker_reconciliation": {
+        "version": 1,
+        "selected": false,
+        "reason": "indoor_client_distance_unreplayed",
+        "exact_replay": false
+      },
+      "worker_effective_weight": 120,
+      "worker_coverage_status": null,
+      "worker_coverage_errors": null,
+      "views": null
+    },
+    {
+      "case": "missing",
+      "basis": "missing",
+      "oracle_speed_kmh": 0.0,
+      "oracle_kcal": 0,
+      "local_dto": {
+        "distance_km": 0.0,
+        "duration_sec": 1,
+        "moving_time_sec": 0,
+        "avg_speed_kmh": 0.0,
+        "calories_kcal": 0.0
+      },
+      "partition": {
+        "coverage_version": 1,
+        "elapsed_active_ms": 1900,
+        "manual_paused_ms": 0,
+        "supported_moving_ms": 0,
+        "confirmed_stationary_ms": 0,
+        "unknown_active_ms": 1900,
+        "coverage_completeness": "unavailable",
+        "moving_availability": "unavailable",
+        "moving_support_sources": [
+          "none"
+        ],
+        "stationary_evidence_basis": "none",
+        "clock_basis": {
+          "elapsed_clock": "monotonic_stopwatch",
+          "capture_clock_mapping": "unavailable",
+          "wall_clock_reversal_observed": false
+        },
+        "distance_time_alignment": "not_applicable",
+        "metric_availability": {
+          "distance": "unavailable",
+          "avg_speed": "unavailable",
+          "avg_pace": "unavailable",
+          "moving_speed": "unavailable",
+          "moving_pace": "unavailable",
+          "cadence": "not_applicable",
+          "calories": "unavailable",
+          "max_speed": "unavailable"
+        },
+        "weight_kg_used": 100.0,
+        "weight_provenance": "user_profile",
+        "energy_basis": "unavailable",
+        "met_code_used": null,
+        "met_value_used": null,
+        "source_generation": "ekf_4state"
+      },
+      "worker": {
+        "distance_km": 0,
+        "duration_sec": 1,
+        "moving_time_sec": 0,
+        "avg_speed_kmh": 0,
+        "calories_kcal": 0
+      },
+      "worker_reconciliation": {
+        "version": 1,
+        "selected": true,
+        "reason": "client_recording_distance_preserved",
+        "server_raw_distance_km": 0,
+        "server_raw_validity_status": "unverified",
+        "client_distance_km": 0,
+        "exact_replay": false,
+        "client_distance_policy": "recorded_gps_distance",
+        "client_step_distance_m": 0,
+        "client_gps_live_distance_m": 0,
+        "reconstruction_archived_only": true
+      },
+      "worker_effective_weight": 100,
+      "worker_coverage_status": null,
+      "worker_coverage_errors": null,
+      "views": null
+    },
+    {
+      "case": "confirmed-zero",
+      "basis": "stationary",
+      "oracle_speed_kmh": 0.0,
+      "oracle_kcal": 0,
+      "local_dto": {
+        "distance_km": 0.0,
+        "duration_sec": 1,
+        "moving_time_sec": 0,
+        "avg_speed_kmh": 0.0,
+        "calories_kcal": 0.0
+      },
+      "partition": {
+        "coverage_version": 1,
+        "elapsed_active_ms": 1900,
+        "manual_paused_ms": 0,
+        "supported_moving_ms": 0,
+        "confirmed_stationary_ms": 1900,
+        "unknown_active_ms": 0,
+        "coverage_completeness": "confirmed_zero",
+        "moving_availability": "confirmed_zero",
+        "moving_support_sources": [
+          "none"
+        ],
+        "stationary_evidence_basis": "gps_stationary_sensor_policy",
+        "clock_basis": {
+          "elapsed_clock": "monotonic_stopwatch",
+          "capture_clock_mapping": "compatible_utc_wall",
+          "wall_clock_reversal_observed": false
+        },
+        "distance_time_alignment": "not_applicable",
+        "metric_availability": {
+          "distance": "available",
+          "avg_speed": "available",
+          "avg_pace": "unavailable",
+          "moving_speed": "unavailable",
+          "moving_pace": "unavailable",
+          "cadence": "unavailable",
+          "calories": "available",
+          "max_speed": "unavailable"
+        },
+        "weight_kg_used": 100.0,
+        "weight_provenance": "user_profile",
+        "energy_basis": "gross_compendium_2024_1kcal_per_kg_h",
+        "met_code_used": null,
+        "met_value_used": null,
+        "source_generation": "ekf_4state"
+      },
+      "worker": {
+        "distance_km": 0,
+        "duration_sec": 1,
+        "moving_time_sec": 0,
+        "avg_speed_kmh": 0,
+        "calories_kcal": 0
+      },
+      "worker_reconciliation": {
+        "version": 1,
+        "selected": true,
+        "reason": "client_recording_distance_preserved",
+        "server_raw_distance_km": 0,
+        "server_raw_validity_status": "unverified",
+        "client_distance_km": 0,
+        "exact_replay": false,
+        "client_distance_policy": "recorded_gps_distance",
+        "client_step_distance_m": 0,
+        "client_gps_live_distance_m": 0,
+        "reconstruction_archived_only": true
+      },
+      "worker_effective_weight": 100,
+      "worker_coverage_status": null,
+      "worker_coverage_errors": null,
+      "views": null
+    },
+    {
+      "case": "legacy",
+      "basis": "legacy",
+      "oracle_speed_kmh": 4.828032,
+      "oracle_kcal": 17,
+      "local_dto": {
+        "distance_km": 0.0026822400000000002,
+        "duration_sec": 2,
+        "moving_time_sec": 2,
+        "avg_speed_kmh": 4.828032,
+        "calories_kcal": 17.0
+      },
+      "partition": null,
+      "worker": {
+        "distance_km": 0.0026822400000000002,
+        "duration_sec": 2,
+        "moving_time_sec": 2,
+        "avg_speed_kmh": 4.83,
+        "calories_kcal": 17
+      },
+      "worker_reconciliation": null,
+      "worker_effective_weight": null,
+      "worker_coverage_status": null,
+      "worker_coverage_errors": null,
+      "views": null
+    },
+    {
+      "case": "contradictory-partition",
+      "basis": "malformed",
+      "oracle_speed_kmh": null,
+      "oracle_kcal": null,
+      "local_dto": {
+        "distance_km": 0.0026822400000000002,
+        "duration_sec": 2,
+        "moving_time_sec": 2,
+        "avg_speed_kmh": 4.828032,
+        "calories_kcal": 0.0
+      },
+      "partition": {
+        "coverage_version": 1,
+        "elapsed_active_ms": 2000,
+        "manual_paused_ms": 0,
+        "supported_moving_ms": 2000,
+        "confirmed_stationary_ms": 0,
+        "unknown_active_ms": 1,
+        "coverage_completeness": "complete_positive",
+        "moving_availability": "complete",
+        "moving_support_sources": [
+          "gps_accepted_edge_ticks"
+        ],
+        "stationary_evidence_basis": "none",
+        "clock_basis": {
+          "elapsed_clock": "monotonic_stopwatch",
+          "capture_clock_mapping": "compatible_utc_wall",
+          "wall_clock_reversal_observed": false
+        },
+        "distance_time_alignment": "aligned_gps_edges",
+        "metric_availability": {
+          "distance": "available",
+          "avg_speed": "available",
+          "avg_pace": "available",
+          "moving_speed": "available",
+          "moving_pace": "available",
+          "cadence": "unavailable",
+          "calories": "available",
+          "max_speed": "unavailable"
+        },
+        "weight_kg_used": 100.0,
+        "weight_provenance": "user_profile",
+        "energy_basis": "gross_compendium_2024_1kcal_per_kg_h",
+        "met_code_used": "17190",
+        "met_value_used": 3.8,
+        "source_generation": "ekf_4state"
+      },
+      "worker": {
+        "distance_km": 0.0026822400000000002,
+        "duration_sec": 2,
+        "moving_time_sec": 2,
+        "avg_speed_kmh": 4.83,
+        "calories_kcal": 0
+      },
+      "worker_reconciliation": {
+        "version": 1,
+        "selected": true,
+        "reason": "client_recording_distance_preserved",
+        "server_raw_distance_km": 0.003,
+        "server_raw_validity_status": "verified",
+        "client_distance_km": 0.0026822400000000002,
+        "exact_replay": false,
+        "client_distance_policy": "recorded_gps_distance",
+        "client_step_distance_m": 0,
+        "client_gps_live_distance_m": 2.68224,
+        "reconstruction_archived_only": true
+      },
+      "worker_effective_weight": null,
+      "worker_coverage_status": "malformed",
+      "worker_coverage_errors": [
+        "partition_sum_mismatch"
+      ],
+      "views": null
+    }
+  ]
+}

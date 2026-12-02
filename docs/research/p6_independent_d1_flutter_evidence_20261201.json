@@ -1,0 +1,3197 @@
+{
+  "date": "2026-12-01",
+  "scope": "Independent Workstream E routine regression inventory and isolated D1 boundary verification",
+  "implementation": "0991a8cbbc7175ea598e04c773e14585e4874247",
+  "supervisor_ledger": "cf651ffdeb4216d568c899cc586958823477673f",
+  "runtime_and_registered_tests_unchanged_from_2851437": true,
+  "commands": {
+    "full_flutter": "flutter test --no-pub --reporter json --concurrency=1",
+    "csv_absence": "flutter test --no-pub --concurrency=1 --timeout=60s --reporter json test/p01_input_quality_benchmark_test.dart test/gnss_correction_dataset_benchmark_test.dart test/p02_aekf_four_pipeline_benchmark_test.dart test/trajectory_preprocessing_dataset_benchmark_test.dart test/trajectory_reconstruction_benchmark_test.dart",
+    "d1_existing": "deno test --allow-env --allow-net backend/supabase/functions/deterministic-finalize-worker/d1_walking_v2_prototype_test.ts",
+    "dart_envelope": "AETRON_D1_CURRENT_ENVELOPE=<synthetic-output> flutter test --no-pub --reporter expanded tooling/verification/p6/d1_current_envelope_test.dart",
+    "d1_independent": "AETRON_D1_CURRENT_ENVELOPE=<synthetic-output> deno test --allow-env --allow-net --allow-read=<synthetic-output> tooling/verification/p6/d1_independent_contract_test.ts"
+  },
+  "tool_versions": {
+    "flutter": "3.47.1 (6655482ec0)",
+    "dart": "3.13.1",
+    "deno": "2.9.7",
+    "host": "macOS arm64"
+  },
+  "flutter": {
+    "prior_reported_2851437": {
+      "pass": 1000,
+      "skip": 23,
+      "fail": 12
+    },
+    "prior_skip_reconciliation": "Same number of outcomes; prior exact resolved per-case status/env not recorded in published report. Once nine known failures pass, one prior passing case is currently skipped in aggregate; precise prior skip identity is unverified.",
+    "after_csvs_and_archive_before_optional_caches": {
+      "reporter_sha256": "fa0afaf35dd54045b55c625ed152ff7c14b01ad90d498fa11214afafe7fedb3a",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit_status": 1,
+      "runner_elapsed_ms": 116629,
+      "non_json_lines": 4,
+      "result_counts": {
+        "pass": 993,
+        "skip": 24,
+        "failure": 16,
+        "error": 2
+      },
+      "counts_by_suite": {
+        "account_switch_workout_isolation_test.dart": {
+          "pass": 7
+        },
+        "achievement_evaluator_test.dart": {
+          "pass": 5
+        },
+        "achievement_interaction_motion_test.dart": {
+          "pass": 6
+        },
+        "aetron_logo_draw_screen_test.dart": {
+          "pass": 8
+        },
+        "app_translations_audit_test.dart": {
+          "pass": 4
+        },
+        "avatar_storage_security_test.dart": {
+          "pass": 3
+        },
+        "brajdic_harle_paper_benchmark_test.dart": {
+          "skip": 3,
+          "pass": 1
+        },
+        "deepiod_neural_classifier_test.dart": {
+          "pass": 11,
+          "failure": 7
+        },
+        "depedo_result_filter_test.dart": {
+          "pass": 3
+        },
+        "ekf4_field_recording_readiness_test.dart": {
+          "pass": 10
+        },
+        "ekf_matrix_math_test.dart": {
+          "pass": 12
+        },
+        "extended_kalman_filter_test.dart": {
+          "pass": 4
+        },
+        "fritsch_carlson_paper_benchmark_test.dart": {
+          "pass": 1,
+          "skip": 2
+        },
+        "glass_modal_standardization_test.dart": {
+          "pass": 2
+        },
+        "globe_layout_regression_test.dart": {
+          "pass": 6
+        },
+        "gnss_correction_dataset_benchmark_test.dart": {
+          "pass": 5
+        },
+        "gnss_correction_runtime_integration_test.dart": {
+          "pass": 5
+        },
+        "gnss_correction_unit_test.dart": {
+          "pass": 17
+        },
+        "gnss_igg3_iae_test.dart": {
+          "pass": 3
+        },
+        "gnss_piche_consistency_benchmark_test.dart": {
+          "pass": 2
+        },
+        "gnss_research_runtime_selection_test.dart": {
+          "pass": 5
+        },
+        "gps_accuracy_benchmark_test.dart": {
+          "pass": 14
+        },
+        "gps_dbscan_service_test.dart": {
+          "pass": 2
+        },
+        "gps_paired_field_replay_test.dart": {
+          "pass": 2
+        },
+        "gps_pipeline_test.dart": {
+          "pass": 4
+        },
+        "gps_raw_signal_continuity_test.dart": {
+          "pass": 12
+        },
+        "gps_smoothing_service_test.dart": {
+          "pass": 2
+        },
+        "indoor_outdoor_detection_test.dart": {
+          "pass": 12
+        },
+        "inspect_backups_test.dart": {
+          "pass": 1
+        },
+        "inspect_live_iphone_test.dart": {
+          "failure": 1
+        },
+        "iod_benchmark_test.dart": {
+          "pass": 3
+        },
+        "iod_cap_alstm_parity_test.dart": {
+          "failure": 4,
+          "error": 1
+        },
+        "iod_ciod_live_input_benchmark_test.dart": {
+          "skip": 1
+        },
+        "iod_cross_platform_public_benchmark_test.dart": {
+          "pass": 1,
+          "skip": 3
+        },
+        "iod_gps_cache_order_regression_test.dart": {
+          "pass": 4
+        },
+        "iod_live_input_policy_test.dart": {
+          "pass": 6
+        },
+        "iod_native_sensor_lifecycle_test.dart": {
+          "pass": 8
+        },
+        "iod_ui_and_lifecycle_test.dart": {
+          "pass": 3
+        },
+        "iod_workout_integration_test.dart": {
+          "pass": 5,
+          "skip": 1
+        },
+        "ios_multisensor_iod_test.dart": {
+          "pass": 5
+        },
+        "iphone_raw_sync_audit_test.dart": {
+          "skip": 1
+        },
+        "iphone_snapshot_reconciliation_test.dart": {
+          "skip": 1
+        },
+        "iphone_standardization_test.dart": {
+          "pass": 7
+        },
+        "isar_device_verification_test.dart": {
+          "failure": 1
+        },
+        "isar_open_investigation_test.dart": {
+          "pass": 2
+        },
+        "kinetic_achievements_screen_test.dart": {
+          "pass": 3
+        },
+        "kinetic_activity_screen_test.dart": {
+          "pass": 2
+        },
+        "kinetic_analytics_screen_test.dart": {
+          "pass": 6
+        },
+        "kinetic_app_wide_finish_test.dart": {
+          "pass": 5
+        },
+        "kinetic_calendar_screen_test.dart": {
+          "pass": 9
+        },
+        "kinetic_goal_and_orbit_screen_test.dart": {
+          "pass": 7
+        },
+        "kinetic_goal_screen_test.dart": {
+          "pass": 98
+        },
+        "kinetic_home_screen_refinement_test.dart": {
+          "pass": 6
+        },
+        "kinetic_live_recording_test.dart": {
+          "pass": 9
+        },
+        "kinetic_login_screen_test.dart": {
+          "pass": 7
+        },
+        "kinetic_map_satellite_test.dart": {
+          "pass": 9
+        },
+        "kinetic_motion_test.dart": {
+          "pass": 7
+        },
+        "kinetic_notification_settings_test.dart": {
+          "pass": 9
+        },
+        "kinetic_profile_screen_test.dart": {
+          "pass": 10
+        },
+        "kinetic_register_screen_test.dart": {
+          "pass": 5
+        },
+        "kinetic_scroll_behavior_test.dart": {
+          "pass": 4
+        },
+        "kinetic_settings_screen_test.dart": {
+          "pass": 7
+        },
+        "kinetic_shared_press_test.dart": {
+          "pass": 9
+        },
+        "kinetic_streak_details_sheet_test.dart": {
+          "pass": 3
+        },
+        "kinetic_time_input_sheet_test.dart": {
+          "pass": 4
+        },
+        "kinetic_typography_test.dart": {
+          "pass": 4
+        },
+        "kinetic_workout_details_test.dart": {
+          "pass": 13
+        },
+        "kinetic_workout_summary_test.dart": {
+          "pass": 11
+        },
+        "local_db_instance_recovery_test.dart": {
+          "pass": 6
+        },
+        "main_shell_retained_tabs_test.dart": {
+          "pass": 3
+        },
+        "native_liquid_glass_test.dart": {
+          "pass": 3
+        },
+        "notification_os_settings_link_test.dart": {
+          "pass": 4
+        },
+        "osm_gps_ground_truth_benchmark_test.dart": {
+          "pass": 2
+        },
+        "oxford_hapt_held_out_benchmark_test.dart": {
+          "skip": 1
+        },
+        "oxford_reference_step_detector_test.dart": {
+          "pass": 1,
+          "skip": 2
+        },
+        "oxford_step_detector_test.dart": {
+          "pass": 4
+        },
+        "p01_ekf_baseline_integration_test.dart": {
+          "pass": 4
+        },
+        "p01_input_quality_benchmark_test.dart": {
+          "pass": 5
+        },
+        "p02_aekf_four_pipeline_benchmark_test.dart": {
+          "pass": 6
+        },
+        "p6_m1_m3_m4_metrics_contract_test.dart": {
+          "pass": 13
+        },
+        "p6_measurement_coverage_contract_test.dart": {
+          "pass": 63
+        },
+        "password_validator_security_test.dart": {
+          "pass": 12
+        },
+        "pending_workout_sync_store_test.dart": {
+          "pass": 4
+        },
+        "personal_records_test.dart": {
+          "pass": 3
+        },
+        "polyline_compression_service_test.dart": {
+          "pass": 6
+        },
+        "polyline_local_cache_public_benchmark_test.dart": {
+          "skip": 1
+        },
+        "profile_setup_screen_streamline_test.dart": {
+          "pass": 2
+        },
+        "raw_tracking_upload_lifecycle_test.dart": {
+          "pass": 8
+        },
+        "recording_durability_test.dart": {
+          "pass": 4
+        },
+        "refresh_skeleton_screens_test.dart": {
+          "pass": 9
+        },
+        "renaudin_uliss_benchmark_test.dart": {
+          "skip": 1
+        },
+        "research_running_step_length_test.dart": {
+          "pass": 3
+        },
+        "research_walking_step_length_test.dart": {
+          "pass": 5
+        },
+        "research_walking_step_sensor_adapter_test.dart": {
+          "pass": 9
+        },
+        "route_display_sanitizer_test.dart": {
+          "pass": 6
+        },
+        "route_match_quality_service_test.dart": {
+          "pass": 31
+        },
+        "scientific_result_integration_test.dart": {
+          "pass": 7
+        },
+        "small_screen_overflow_test.dart": {
+          "pass": 3
+        },
+        "staga_published_stop_benchmark_test.dart": {
+          "pass": 2,
+          "skip": 1
+        },
+        "startup_globe_gate_test.dart": {
+          "pass": 1
+        },
+        "startup_gps_lock_test.dart": {
+          "pass": 3
+        },
+        "stationary_calories_and_gps_gaps_regression_test.dart": {
+          "pass": 28
+        },
+        "stationary_step_gating_test.dart": {
+          "pass": 8
+        },
+        "step_counting_and_cadence_benchmark_test.dart": {
+          "failure": 2,
+          "error": 1,
+          "pass": 1
+        },
+        "step_counting_and_cadence_test.dart": {
+          "pass": 11
+        },
+        "step_sensor_robustness_test.dart": {
+          "pass": 6
+        },
+        "stop_detection_sdd01_test.dart": {
+          "pass": 2
+        },
+        "structured_running_program_test.dart": {
+          "pass": 3
+        },
+        "tracking_logic_test.dart": {
+          "pass": 5
+        },
+        "trajectory_preprocessing_dataset_benchmark_test.dart": {
+          "pass": 3
+        },
+        "trajectory_preprocessing_runtime_integration_test.dart": {
+          "pass": 9
+        },
+        "trajectory_preprocessing_unit_test.dart": {
+          "pass": 7
+        },
+        "trajectory_reconstruction_benchmark_test.dart": {
+          "pass": 6
+        },
+        "trajectory_reconstruction_unit_test.dart": {
+          "pass": 7
+        },
+        "uliss_pdr_outage_benchmark_test.dart": {
+          "skip": 1
+        },
+        "unified_state_estimator_sdd08_test.dart": {
+          "pass": 1
+        },
+        "user_journey_simulation_test.dart": {
+          "pass": 9
+        },
+        "widget_test.dart": {
+          "skip": 1
+        },
+        "workout_ai_insight_card_test.dart": {
+          "pass": 3
+        },
+        "workout_appears_after_record_test.dart": {
+          "pass": 3
+        },
+        "workout_data_consistency_test.dart": {
+          "pass": 56
+        },
+        "workout_details_after_record_test.dart": {
+          "pass": 3
+        },
+        "workout_motion_accounting_test.dart": {
+          "pass": 2
+        },
+        "workout_recording_architecture_test.dart": {
+          "pass": 22
+        },
+        "workout_repository_sync_ownership_test.dart": {
+          "pass": 16
+        },
+        "workout_signal_extractor_test.dart": {
+          "pass": 9
+        },
+        "workout_stop_resilience_test.dart": {
+          "pass": 4
+        },
+        "wp01_sensor_contract_test.dart": {
+          "pass": 6
+        },
+        "wp12_record_causal_replay_test.dart": {
+          "pass": 18
+        },
+        "wp14_estimator_state_contract_test.dart": {
+          "pass": 1
+        },
+        "wp15_g04_metrics_and_energy_test.dart": {
+          "pass": 8
+        },
+        "wp15_g04_unit_format_and_display_test.dart": {
+          "pass": 24
+        },
+        "wp16_g04_persistence_sync_test.dart": {
+          "pass": 11
+        },
+        "wp16_s2_raw_ack_regression_test.dart": {
+          "pass": 5
+        },
+        "xu_published_step_benchmark_test.dart": {
+          "skip": 2
+        },
+        "xu_running_step_detector_test.dart": {
+          "pass": 4,
+          "failure": 1
+        },
+        "xu_streaming_g04_contract_test.dart": {
+          "skip": 2
+        }
+      },
+      "non_pass_cases": [
+        {
+          "suite": "oxford_reference_step_detector_test.dart",
+          "name": "matches the original Oxford Java implementation on every author trace",
+          "result": "skip",
+          "skip_reason": "Set AETRON_OXFORD_TRACES and AETRON_OXFORD_JAVA_CSV"
+        },
+        {
+          "suite": "oxford_reference_step_detector_test.dart",
+          "name": "real walking adapter on all 12 Oxford phone-validation recordings",
+          "result": "skip",
+          "skip_reason": "Set AETRON_OXFORD_TRACES"
+        },
+        {
+          "suite": "polyline_local_cache_public_benchmark_test.dart",
+          "name": "local cache codec on public GPS replay output",
+          "result": "skip",
+          "skip_reason": null
+        },
+        {
+          "suite": "iod_cap_alstm_parity_test.dart",
+          "name": "CAP-ALSTM Python-Dart Exact Inference Parity Parity <= 1e-5 for cap_alstm_7ch_nosound_w12_wbce (500 held-out CIOD windows)",
+          "result": "failure",
+          "skip_reason": null
+        },
+        {
+          "suite": "iod_cap_alstm_parity_test.dart",
+          "name": "CAP-ALSTM Python-Dart Exact Inference Parity Parity <= 1e-5 for cap_alstm_6ch_android_motionfree_w12_wbce (500 held-out CIOD windows)",
+          "result": "failure",
+          "skip_reason": null
+        },
+        {
+          "suite": "iod_cap_alstm_parity_test.dart",
+          "name": "CAP-ALSTM Python-Dart Exact Inference Parity Parity <= 1e-5 for cap_alstm_4ch_mobile_w12_wbce (500 held-out CIOD windows)",
+          "result": "failure",
+          "skip_reason": null
+        },
+        {
+          "suite": "iod_cap_alstm_parity_test.dart",
+          "name": "CAP-ALSTM Python-Dart Exact Inference Parity Parity <= 1e-5 for cap_alstm_3ch_ios_lightfree_w12_wbce (500 held-out CIOD windows)",
+          "result": "failure",
+          "skip_reason": null
+        },
+        {
+          "suite": "iod_cap_alstm_parity_test.dart",
+          "name": "CapAlstmIodClassifier Safety & Integration Abstains on missing Light and resets on >2.5s timestamp gap",
+          "result": "error",
+          "skip_reason": null
+        },
+        {
+          "suite": "iod_cross_platform_public_benchmark_test.dart",
+          "name": "Public IOD replay on ciod",
+          "result": "skip",
+          "skip_reason": "See the public IOD replay protocol."
+        },
+        {
+          "suite": "iod_cross_platform_public_benchmark_test.dart",
+          "name": "Public IOD replay on har_pmd",
+          "result": "skip",
+          "skip_reason": "See the public IOD replay protocol."
+        },
+        {
+          "suite": "iod_cross_platform_public_benchmark_test.dart",
+          "name": "Public IOD replay on advio",
+          "result": "skip",
+          "skip_reason": "See the public IOD replay protocol."
+        },
+        {
+          "suite": "iphone_snapshot_reconciliation_test.dart",
+          "name": "Inspect copied iPhone Isar and reconcile stale cloud sessions",
+          "result": "skip",
+          "skip_reason": "Requires AETRON_PHONE_AUDIT_DIR"
+        },
+        {
+          "suite": "uliss_pdr_outage_benchmark_test.dart",
+          "name": "ULISS masked GNSS gaps use handheld acceleration and independent foot trajectory",
+          "result": "skip",
+          "skip_reason": "Set AETRON_ULISS_DATA and AETRON_ULISS_PVT after preparing NAV-PVT."
+        },
+        {
+          "suite": "brajdic_harle_paper_benchmark_test.dart",
+          "name": "Brajdic–Harle published traces and parameters versus Aetron step counting",
+          "result": "skip",
+          "skip_reason": "Set AETRON_BRAJDIC_DATA to the extracted Cambridge author dataset"
+        },
+        {
+          "suite": "brajdic_harle_paper_benchmark_test.dart",
+          "name": "same Brajdic–Harle WPD parameters on independent Oxford traces",
+          "result": "skip",
+          "skip_reason": null
+        },
+        {
+          "suite": "brajdic_harle_paper_benchmark_test.dart",
+          "name": "Brajdic–Harle on labeled stationary phone shaking",
+          "result": "skip",
+          "skip_reason": null
+        },
+        {
+          "suite": "staga_published_stop_benchmark_test.dart",
+          "name": "Published and causal stop detection on held-out STAGA",
+          "result": "skip",
+          "skip_reason": "Set AETRON_STAGA_CSV to the STAGA CSV"
+        },
+        {
+          "suite": "xu_published_step_benchmark_test.dart",
+          "name": "Xu Sections 2–3 on all 25 constrained author traces",
+          "result": "skip",
+          "skip_reason": "Set AETRON_XU_DATA to the corresponding author checkout"
+        },
+        {
+          "suite": "xu_published_step_benchmark_test.dart",
+          "name": "Xu Sections 2–3 on all 25 unconstrained author traces",
+          "result": "skip",
+          "skip_reason": "Set AETRON_XU_UNCONSTRAINED_DATA to the corresponding author checkout"
+        },
+        {
+          "suite": "iphone_raw_sync_audit_test.dart",
+          "name": "Compare physical recording GPS sample identities",
+          "result": "skip",
+          "skip_reason": "Requires AETRON_PHONE_AUDIT_DIR"
+        },
+        {
+          "suite": "isar_device_verification_test.dart",
+          "name": "Verify newly initialized phone database schema and write/read capability",
+          "result": "failure",
+          "skip_reason": null
+        },
+        {
+          "suite": "xu_streaming_g04_contract_test.dart",
+          "name": "paired seed-42 stationary control reports counts and demands zero fixed emissions",
+          "result": "skip",
+          "skip_reason": null
+        },
+        {
+          "suite": "xu_streaming_g04_contract_test.dart",
+          "name": "duplicate, reset, gap and terminal frontier preserve capture order",
+          "result": "skip",
+          "skip_reason": null
+        },
+        {
+          "suite": "widget_test.dart",
+          "name": "App widget can be constructed",
+          "result": "skip",
+          "skip_reason": null
+        },
+        {
+          "suite": "xu_running_step_detector_test.dart",
+          "name": "stationary input with sensor noise and hand tremor yields no steps",
+          "result": "failure",
+          "skip_reason": null
+        },
+        {
+          "suite": "renaudin_uliss_benchmark_test.dart",
+          "name": "Renaudin cadence and Aetron indoor step length against ULISS stride labels",
+          "result": "skip",
+          "skip_reason": "Set AETRON_ULISS_DATA to the extracted author archive"
+        },
+        {
+          "suite": "iod_workout_integration_test.dart",
+          "name": "CIOD source labels replay through live classifier and workout hint policy",
+          "result": "skip",
+          "skip_reason": "Set AETRON_CIOD_CSV for original source replay"
+        },
+        {
+          "suite": "deepiod_neural_classifier_test.dart",
+          "name": "DeepIOD Neural Classifier Tests (Sensors 2024 Reproduction) Parity Verification (Model C 8-Sensor): Strict failure if fixtures missing; exact PyTorch agreement",
+          "result": "failure",
+          "skip_reason": null
+        },
+        {
+          "suite": "deepiod_neural_classifier_test.dart",
+          "name": "DeepIOD Neural Classifier Tests (Sensors 2024 Reproduction) Parity Verification (Model C-Mobile 4-Sensor): Strict failure if fixtures missing; exact PyTorch agreement",
+          "result": "failure",
+          "skip_reason": null
+        },
+        {
+          "suite": "deepiod_neural_classifier_test.dart",
+          "name": "DeepIOD Neural Classifier Tests (Sensors 2024 Reproduction) Parity Verification (Retrained Candidate Model C-Mobile): Strict failure if fixtures missing; genuine PyTorch-Dart VM agreement",
+          "result": "failure",
+          "skip_reason": null
+        },
+        {
+          "suite": "deepiod_neural_classifier_test.dart",
+          "name": "DeepIOD Neural Classifier Tests (Sensors 2024 Reproduction) Parity Verification (HAR-PMD External Benchmark): Strict failure if fixtures missing; exact PyTorch agreement on natural smartphone sensor recordings",
+          "result": "failure",
+          "skip_reason": null
+        },
+        {
+          "suite": "deepiod_neural_classifier_test.dart",
+          "name": "DeepIOD Neural Classifier Tests (Sensors 2024 Reproduction) Parity Verification (Model A 8-Sensor CNN-LSTM): Strict failure if fixtures missing; exact PyTorch agreement",
+          "result": "failure",
+          "skip_reason": null
+        },
+        {
+          "suite": "deepiod_neural_classifier_test.dart",
+          "name": "DeepIOD Neural Classifier Tests (Sensors 2024 Reproduction) Parity Verification (Model B 8-Sensor CNN-MHA): Strict failure if fixtures missing; exact PyTorch agreement",
+          "result": "failure",
+          "skip_reason": null
+        },
+        {
+          "suite": "deepiod_neural_classifier_test.dart",
+          "name": "DeepIOD Neural Classifier Tests (Sensors 2024 Reproduction) Parity Verification (AMV Neural Consensus): Strict PyTorch agreement across 500 samples",
+          "result": "failure",
+          "skip_reason": null
+        },
+        {
+          "suite": "oxford_hapt_held_out_benchmark_test.dart",
+          "name": "Oxford step variants on HAPT held-out stationary activities",
+          "result": "skip",
+          "skip_reason": null
+        },
+        {
+          "suite": "step_counting_and_cadence_benchmark_test.dart",
+          "name": "Aetron Step Counting & Cadence Public Dataset Benchmark (PedEval) 1. Verify PedEval Dataset integrity (30 subjects, 90 sessions)",
+          "result": "failure",
+          "skip_reason": null
+        },
+        {
+          "suite": "step_counting_and_cadence_benchmark_test.dart",
+          "name": "Aetron Step Counting & Cadence Public Dataset Benchmark (PedEval) 2. Conservation of Step Totals across all 90 sessions (0 drift)",
+          "result": "error",
+          "skip_reason": null
+        },
+        {
+          "suite": "step_counting_and_cadence_benchmark_test.dart",
+          "name": "Aetron Step Counting & Cadence Public Dataset Benchmark (PedEval) 3. Cadence MAE & RMSE evaluation against video ground truth (6s window)",
+          "result": "failure",
+          "skip_reason": null
+        },
+        {
+          "suite": "iod_ciod_live_input_benchmark_test.dart",
+          "name": "CIOD original labels: legacy DeepIOD adaptations and live input gate",
+          "result": "skip",
+          "skip_reason": "Set AETRON_CIOD_CSV to the original CIOD CSV for opt-in research replay"
+        },
+        {
+          "suite": "inspect_live_iphone_test.dart",
+          "name": "Inspect live iPhone default.isar contents",
+          "result": "failure",
+          "skip_reason": null
+        },
+        {
+          "suite": "fritsch_carlson_paper_benchmark_test.dart",
+          "name": "TU Wien walking shared masked epochs versus Fritsch–Carlson",
+          "result": "skip",
+          "skip_reason": "Set the TU Wien walking data path"
+        },
+        {
+          "suite": "fritsch_carlson_paper_benchmark_test.dart",
+          "name": "TU Wien cycling shared masked epochs versus Fritsch–Carlson",
+          "result": "skip",
+          "skip_reason": "Set the TU Wien cycling data path"
+        }
+      ],
+      "archive_open_error_rows": 0,
+      "archive_started": true
+    },
+    "after_all_available_registered_inputs": {
+      "reporter_sha256": "89509a8bc458002db3d2a9d6969a29e6fc1c223e345a8763f26800f85692c834",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit_status": 1,
+      "runner_elapsed_ms": 113131,
+      "non_json_lines": 4,
+      "result_counts": {
+        "pass": 1008,
+        "skip": 24,
+        "failure": 3
+      },
+      "counts_by_suite": {
+        "account_switch_workout_isolation_test.dart": {
+          "pass": 7
+        },
+        "achievement_evaluator_test.dart": {
+          "pass": 5
+        },
+        "achievement_interaction_motion_test.dart": {
+          "pass": 6
+        },
+        "aetron_logo_draw_screen_test.dart": {
+          "pass": 8
+        },
+        "app_translations_audit_test.dart": {
+          "pass": 4
+        },
+        "avatar_storage_security_test.dart": {
+          "pass": 3
+        },
+        "brajdic_harle_paper_benchmark_test.dart": {
+          "skip": 3,
+          "pass": 1
+        },
+        "deepiod_neural_classifier_test.dart": {
+          "pass": 18
+        },
+        "depedo_result_filter_test.dart": {
+          "pass": 3
+        },
+        "ekf4_field_recording_readiness_test.dart": {
+          "pass": 10
+        },
+        "ekf_matrix_math_test.dart": {
+          "pass": 12
+        },
+        "extended_kalman_filter_test.dart": {
+          "pass": 4
+        },
+        "fritsch_carlson_paper_benchmark_test.dart": {
+          "pass": 1,
+          "skip": 2
+        },
+        "glass_modal_standardization_test.dart": {
+          "pass": 2
+        },
+        "globe_layout_regression_test.dart": {
+          "pass": 6
+        },
+        "gnss_correction_dataset_benchmark_test.dart": {
+          "pass": 5
+        },
+        "gnss_correction_runtime_integration_test.dart": {
+          "pass": 5
+        },
+        "gnss_correction_unit_test.dart": {
+          "pass": 17
+        },
+        "gnss_igg3_iae_test.dart": {
+          "pass": 3
+        },
+        "gnss_piche_consistency_benchmark_test.dart": {
+          "pass": 2
+        },
+        "gnss_research_runtime_selection_test.dart": {
+          "pass": 5
+        },
+        "gps_accuracy_benchmark_test.dart": {
+          "pass": 14
+        },
+        "gps_dbscan_service_test.dart": {
+          "pass": 2
+        },
+        "gps_paired_field_replay_test.dart": {
+          "pass": 2
+        },
+        "gps_pipeline_test.dart": {
+          "pass": 4
+        },
+        "gps_raw_signal_continuity_test.dart": {
+          "pass": 12
+        },
+        "gps_smoothing_service_test.dart": {
+          "pass": 2
+        },
+        "indoor_outdoor_detection_test.dart": {
+          "pass": 12
+        },
+        "inspect_backups_test.dart": {
+          "pass": 1
+        },
+        "inspect_live_iphone_test.dart": {
+          "failure": 1
+        },
+        "iod_benchmark_test.dart": {
+          "pass": 3
+        },
+        "iod_cap_alstm_parity_test.dart": {
+          "pass": 5
+        },
+        "iod_ciod_live_input_benchmark_test.dart": {
+          "skip": 1
+        },
+        "iod_cross_platform_public_benchmark_test.dart": {
+          "pass": 1,
+          "skip": 3
+        },
+        "iod_gps_cache_order_regression_test.dart": {
+          "pass": 4
+        },
+        "iod_live_input_policy_test.dart": {
+          "pass": 6
+        },
+        "iod_native_sensor_lifecycle_test.dart": {
+          "pass": 8
+        },
+        "iod_ui_and_lifecycle_test.dart": {
+          "pass": 3
+        },
+        "iod_workout_integration_test.dart": {
+          "pass": 5,
+          "skip": 1
+        },
+        "ios_multisensor_iod_test.dart": {
+          "pass": 5
+        },
+        "iphone_raw_sync_audit_test.dart": {
+          "skip": 1
+        },
+        "iphone_snapshot_reconciliation_test.dart": {
+          "skip": 1
+        },
+        "iphone_standardization_test.dart": {
+          "pass": 7
+        },
+        "isar_device_verification_test.dart": {
+          "failure": 1
+        },
+        "isar_open_investigation_test.dart": {
+          "pass": 2
+        },
+        "kinetic_achievements_screen_test.dart": {
+          "pass": 3
+        },
+        "kinetic_activity_screen_test.dart": {
+          "pass": 2
+        },
+        "kinetic_analytics_screen_test.dart": {
+          "pass": 6
+        },
+        "kinetic_app_wide_finish_test.dart": {
+          "pass": 5
+        },
+        "kinetic_calendar_screen_test.dart": {
+          "pass": 9
+        },
+        "kinetic_goal_and_orbit_screen_test.dart": {
+          "pass": 7
+        },
+        "kinetic_goal_screen_test.dart": {
+          "pass": 98
+        },
+        "kinetic_home_screen_refinement_test.dart": {
+          "pass": 6
+        },
+        "kinetic_live_recording_test.dart": {
+          "pass": 9
+        },
+        "kinetic_login_screen_test.dart": {
+          "pass": 7
+        },
+        "kinetic_map_satellite_test.dart": {
+          "pass": 9
+        },
+        "kinetic_motion_test.dart": {
+          "pass": 7
+        },
+        "kinetic_notification_settings_test.dart": {
+          "pass": 9
+        },
+        "kinetic_profile_screen_test.dart": {
+          "pass": 10
+        },
+        "kinetic_register_screen_test.dart": {
+          "pass": 5
+        },
+        "kinetic_scroll_behavior_test.dart": {
+          "pass": 4
+        },
+        "kinetic_settings_screen_test.dart": {
+          "pass": 7
+        },
+        "kinetic_shared_press_test.dart": {
+          "pass": 9
+        },
+        "kinetic_streak_details_sheet_test.dart": {
+          "pass": 3
+        },
+        "kinetic_time_input_sheet_test.dart": {
+          "pass": 4
+        },
+        "kinetic_typography_test.dart": {
+          "pass": 4
+        },
+        "kinetic_workout_details_test.dart": {
+          "pass": 13
+        },
+        "kinetic_workout_summary_test.dart": {
+          "pass": 11
+        },
+        "local_db_instance_recovery_test.dart": {
+          "pass": 6
+        },
+        "main_shell_retained_tabs_test.dart": {
+          "pass": 3
+        },
+        "native_liquid_glass_test.dart": {
+          "pass": 3
+        },
+        "notification_os_settings_link_test.dart": {
+          "pass": 4
+        },
+        "osm_gps_ground_truth_benchmark_test.dart": {
+          "pass": 2
+        },
+        "oxford_hapt_held_out_benchmark_test.dart": {
+          "skip": 1
+        },
+        "oxford_reference_step_detector_test.dart": {
+          "pass": 1,
+          "skip": 2
+        },
+        "oxford_step_detector_test.dart": {
+          "pass": 4
+        },
+        "p01_ekf_baseline_integration_test.dart": {
+          "pass": 4
+        },
+        "p01_input_quality_benchmark_test.dart": {
+          "pass": 5
+        },
+        "p02_aekf_four_pipeline_benchmark_test.dart": {
+          "pass": 6
+        },
+        "p6_m1_m3_m4_metrics_contract_test.dart": {
+          "pass": 13
+        },
+        "p6_measurement_coverage_contract_test.dart": {
+          "pass": 63
+        },
+        "password_validator_security_test.dart": {
+          "pass": 12
+        },
+        "pending_workout_sync_store_test.dart": {
+          "pass": 4
+        },
+        "personal_records_test.dart": {
+          "pass": 3
+        },
+        "polyline_compression_service_test.dart": {
+          "pass": 6
+        },
+        "polyline_local_cache_public_benchmark_test.dart": {
+          "skip": 1
+        },
+        "profile_setup_screen_streamline_test.dart": {
+          "pass": 2
+        },
+        "raw_tracking_upload_lifecycle_test.dart": {
+          "pass": 8
+        },
+        "recording_durability_test.dart": {
+          "pass": 4
+        },
+        "refresh_skeleton_screens_test.dart": {
+          "pass": 9
+        },
+        "renaudin_uliss_benchmark_test.dart": {
+          "skip": 1
+        },
+        "research_running_step_length_test.dart": {
+          "pass": 3
+        },
+        "research_walking_step_length_test.dart": {
+          "pass": 5
+        },
+        "research_walking_step_sensor_adapter_test.dart": {
+          "pass": 9
+        },
+        "route_display_sanitizer_test.dart": {
+          "pass": 6
+        },
+        "route_match_quality_service_test.dart": {
+          "pass": 31
+        },
+        "scientific_result_integration_test.dart": {
+          "pass": 7
+        },
+        "small_screen_overflow_test.dart": {
+          "pass": 3
+        },
+        "staga_published_stop_benchmark_test.dart": {
+          "pass": 2,
+          "skip": 1
+        },
+        "startup_globe_gate_test.dart": {
+          "pass": 1
+        },
+        "startup_gps_lock_test.dart": {
+          "pass": 3
+        },
+        "stationary_calories_and_gps_gaps_regression_test.dart": {
+          "pass": 28
+        },
+        "stationary_step_gating_test.dart": {
+          "pass": 8
+        },
+        "step_counting_and_cadence_benchmark_test.dart": {
+          "pass": 4
+        },
+        "step_counting_and_cadence_test.dart": {
+          "pass": 11
+        },
+        "step_sensor_robustness_test.dart": {
+          "pass": 6
+        },
+        "stop_detection_sdd01_test.dart": {
+          "pass": 2
+        },
+        "structured_running_program_test.dart": {
+          "pass": 3
+        },
+        "tracking_logic_test.dart": {
+          "pass": 5
+        },
+        "trajectory_preprocessing_dataset_benchmark_test.dart": {
+          "pass": 3
+        },
+        "trajectory_preprocessing_runtime_integration_test.dart": {
+          "pass": 9
+        },
+        "trajectory_preprocessing_unit_test.dart": {
+          "pass": 7
+        },
+        "trajectory_reconstruction_benchmark_test.dart": {
+          "pass": 6
+        },
+        "trajectory_reconstruction_unit_test.dart": {
+          "pass": 7
+        },
+        "uliss_pdr_outage_benchmark_test.dart": {
+          "skip": 1
+        },
+        "unified_state_estimator_sdd08_test.dart": {
+          "pass": 1
+        },
+        "user_journey_simulation_test.dart": {
+          "pass": 9
+        },
+        "widget_test.dart": {
+          "skip": 1
+        },
+        "workout_ai_insight_card_test.dart": {
+          "pass": 3
+        },
+        "workout_appears_after_record_test.dart": {
+          "pass": 3
+        },
+        "workout_data_consistency_test.dart": {
+          "pass": 56
+        },
+        "workout_details_after_record_test.dart": {
+          "pass": 3
+        },
+        "workout_motion_accounting_test.dart": {
+          "pass": 2
+        },
+        "workout_recording_architecture_test.dart": {
+          "pass": 22
+        },
+        "workout_repository_sync_ownership_test.dart": {
+          "pass": 16
+        },
+        "workout_signal_extractor_test.dart": {
+          "pass": 9
+        },
+        "workout_stop_resilience_test.dart": {
+          "pass": 4
+        },
+        "wp01_sensor_contract_test.dart": {
+          "pass": 6
+        },
+        "wp12_record_causal_replay_test.dart": {
+          "pass": 18
+        },
+        "wp14_estimator_state_contract_test.dart": {
+          "pass": 1
+        },
+        "wp15_g04_metrics_and_energy_test.dart": {
+          "pass": 8
+        },
+        "wp15_g04_unit_format_and_display_test.dart": {
+          "pass": 24
+        },
+        "wp16_g04_persistence_sync_test.dart": {
+          "pass": 11
+        },
+        "wp16_s2_raw_ack_regression_test.dart": {
+          "pass": 5
+        },
+        "xu_published_step_benchmark_test.dart": {
+          "skip": 2
+        },
+        "xu_running_step_detector_test.dart": {
+          "pass": 4,
+          "failure": 1
+        },
+        "xu_streaming_g04_contract_test.dart": {
+          "skip": 2
+        }
+      },
+      "non_pass_cases": [
+        {
+          "suite": "oxford_reference_step_detector_test.dart",
+          "name": "matches the original Oxford Java implementation on every author trace",
+          "result": "skip",
+          "skip_reason": "Set AETRON_OXFORD_TRACES and AETRON_OXFORD_JAVA_CSV"
+        },
+        {
+          "suite": "oxford_reference_step_detector_test.dart",
+          "name": "real walking adapter on all 12 Oxford phone-validation recordings",
+          "result": "skip",
+          "skip_reason": "Set AETRON_OXFORD_TRACES"
+        },
+        {
+          "suite": "polyline_local_cache_public_benchmark_test.dart",
+          "name": "local cache codec on public GPS replay output",
+          "result": "skip",
+          "skip_reason": null
+        },
+        {
+          "suite": "iod_cross_platform_public_benchmark_test.dart",
+          "name": "Public IOD replay on ciod",
+          "result": "skip",
+          "skip_reason": "See the public IOD replay protocol."
+        },
+        {
+          "suite": "iod_cross_platform_public_benchmark_test.dart",
+          "name": "Public IOD replay on har_pmd",
+          "result": "skip",
+          "skip_reason": "See the public IOD replay protocol."
+        },
+        {
+          "suite": "iod_cross_platform_public_benchmark_test.dart",
+          "name": "Public IOD replay on advio",
+          "result": "skip",
+          "skip_reason": "See the public IOD replay protocol."
+        },
+        {
+          "suite": "iphone_snapshot_reconciliation_test.dart",
+          "name": "Inspect copied iPhone Isar and reconcile stale cloud sessions",
+          "result": "skip",
+          "skip_reason": "Requires AETRON_PHONE_AUDIT_DIR"
+        },
+        {
+          "suite": "uliss_pdr_outage_benchmark_test.dart",
+          "name": "ULISS masked GNSS gaps use handheld acceleration and independent foot trajectory",
+          "result": "skip",
+          "skip_reason": "Set AETRON_ULISS_DATA and AETRON_ULISS_PVT after preparing NAV-PVT."
+        },
+        {
+          "suite": "brajdic_harle_paper_benchmark_test.dart",
+          "name": "Brajdic–Harle published traces and parameters versus Aetron step counting",
+          "result": "skip",
+          "skip_reason": "Set AETRON_BRAJDIC_DATA to the extracted Cambridge author dataset"
+        },
+        {
+          "suite": "brajdic_harle_paper_benchmark_test.dart",
+          "name": "same Brajdic–Harle WPD parameters on independent Oxford traces",
+          "result": "skip",
+          "skip_reason": null
+        },
+        {
+          "suite": "brajdic_harle_paper_benchmark_test.dart",
+          "name": "Brajdic–Harle on labeled stationary phone shaking",
+          "result": "skip",
+          "skip_reason": null
+        },
+        {
+          "suite": "staga_published_stop_benchmark_test.dart",
+          "name": "Published and causal stop detection on held-out STAGA",
+          "result": "skip",
+          "skip_reason": "Set AETRON_STAGA_CSV to the STAGA CSV"
+        },
+        {
+          "suite": "xu_published_step_benchmark_test.dart",
+          "name": "Xu Sections 2–3 on all 25 constrained author traces",
+          "result": "skip",
+          "skip_reason": "Set AETRON_XU_DATA to the corresponding author checkout"
+        },
+        {
+          "suite": "xu_published_step_benchmark_test.dart",
+          "name": "Xu Sections 2–3 on all 25 unconstrained author traces",
+          "result": "skip",
+          "skip_reason": "Set AETRON_XU_UNCONSTRAINED_DATA to the corresponding author checkout"
+        },
+        {
+          "suite": "iphone_raw_sync_audit_test.dart",
+          "name": "Compare physical recording GPS sample identities",
+          "result": "skip",
+          "skip_reason": "Requires AETRON_PHONE_AUDIT_DIR"
+        },
+        {
+          "suite": "isar_device_verification_test.dart",
+          "name": "Verify newly initialized phone database schema and write/read capability",
+          "result": "failure",
+          "skip_reason": null
+        },
+        {
+          "suite": "xu_streaming_g04_contract_test.dart",
+          "name": "paired seed-42 stationary control reports counts and demands zero fixed emissions",
+          "result": "skip",
+          "skip_reason": null
+        },
+        {
+          "suite": "xu_streaming_g04_contract_test.dart",
+          "name": "duplicate, reset, gap and terminal frontier preserve capture order",
+          "result": "skip",
+          "skip_reason": null
+        },
+        {
+          "suite": "widget_test.dart",
+          "name": "App widget can be constructed",
+          "result": "skip",
+          "skip_reason": null
+        },
+        {
+          "suite": "xu_running_step_detector_test.dart",
+          "name": "stationary input with sensor noise and hand tremor yields no steps",
+          "result": "failure",
+          "skip_reason": null
+        },
+        {
+          "suite": "renaudin_uliss_benchmark_test.dart",
+          "name": "Renaudin cadence and Aetron indoor step length against ULISS stride labels",
+          "result": "skip",
+          "skip_reason": "Set AETRON_ULISS_DATA to the extracted author archive"
+        },
+        {
+          "suite": "iod_workout_integration_test.dart",
+          "name": "CIOD source labels replay through live classifier and workout hint policy",
+          "result": "skip",
+          "skip_reason": "Set AETRON_CIOD_CSV for original source replay"
+        },
+        {
+          "suite": "oxford_hapt_held_out_benchmark_test.dart",
+          "name": "Oxford step variants on HAPT held-out stationary activities",
+          "result": "skip",
+          "skip_reason": null
+        },
+        {
+          "suite": "iod_ciod_live_input_benchmark_test.dart",
+          "name": "CIOD original labels: legacy DeepIOD adaptations and live input gate",
+          "result": "skip",
+          "skip_reason": "Set AETRON_CIOD_CSV to the original CIOD CSV for opt-in research replay"
+        },
+        {
+          "suite": "inspect_live_iphone_test.dart",
+          "name": "Inspect live iPhone default.isar contents",
+          "result": "failure",
+          "skip_reason": null
+        },
+        {
+          "suite": "fritsch_carlson_paper_benchmark_test.dart",
+          "name": "TU Wien walking shared masked epochs versus Fritsch–Carlson",
+          "result": "skip",
+          "skip_reason": "Set the TU Wien walking data path"
+        },
+        {
+          "suite": "fritsch_carlson_paper_benchmark_test.dart",
+          "name": "TU Wien cycling shared masked epochs versus Fritsch–Carlson",
+          "result": "skip",
+          "skip_reason": "Set the TU Wien cycling data path"
+        }
+      ],
+      "archive_open_error_rows": 0,
+      "archive_started": true
+    },
+    "csv_absence_counterfactual": {
+      "reporter_sha256": "fcc4d624950da463ba7475d31a179ed7790a295ac21b207ccea20cdbf5db85ab",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit_status": 1,
+      "runner_elapsed_ms": 2861,
+      "non_json_lines": 0,
+      "result_counts": {
+        "pass": 16,
+        "failure": 9
+      },
+      "counts_by_suite": {
+        "gnss_correction_dataset_benchmark_test.dart": {
+          "pass": 3,
+          "failure": 2
+        },
+        "p01_input_quality_benchmark_test.dart": {
+          "pass": 3,
+          "failure": 2
+        },
+        "p02_aekf_four_pipeline_benchmark_test.dart": {
+          "pass": 5,
+          "failure": 1
+        },
+        "trajectory_preprocessing_dataset_benchmark_test.dart": {
+          "pass": 1,
+          "failure": 2
+        },
+        "trajectory_reconstruction_benchmark_test.dart": {
+          "pass": 4,
+          "failure": 2
+        }
+      },
+      "non_pass_cases": [
+        {
+          "suite": "p01_input_quality_benchmark_test.dart",
+          "name": "Aetron P01 GPS Input Quality Benchmark & Comparative Research Suite BENCH-02: Authentic 7-Session Field Recording Dataset Replay & Provenance Audit",
+          "result": "failure",
+          "skip_reason": null
+        },
+        {
+          "suite": "p01_input_quality_benchmark_test.dart",
+          "name": "Aetron P01 GPS Input Quality Benchmark & Comparative Research Suite BENCH-03: Historical Large-Scale Dataset Replay (61.98 km Raw vs 56.08 km Clean Audit)",
+          "result": "failure",
+          "skip_reason": null
+        },
+        {
+          "suite": "gnss_correction_dataset_benchmark_test.dart",
+          "name": "Aetron P02 GNSS Correction Full Ablation Benchmark Suite (6 Pipelines x 4 Datasets) DATASET 2: Authentic 7 Smartphone Sessions (595 Raw Fixes) - 6-Pipeline Ablation Matrix",
+          "result": "failure",
+          "skip_reason": null
+        },
+        {
+          "suite": "gnss_correction_dataset_benchmark_test.dart",
+          "name": "Aetron P02 GNSS Correction Full Ablation Benchmark Suite (6 Pipelines x 4 Datasets) DATASET 3: Historical Extended Cycling Dataset (10,779 Raw Fixes) - 6-Pipeline Ablation Matrix",
+          "result": "failure",
+          "skip_reason": null
+        },
+        {
+          "suite": "p02_aekf_four_pipeline_benchmark_test.dart",
+          "name": "Aetron P02 — Research-Driven AEKF Four-Pipeline Benchmark Suite BENCH-FIELD: 4-Pipeline Evaluation on Authentic Smartphone Dataset (595 Raw Fixes)",
+          "result": "failure",
+          "skip_reason": null
+        },
+        {
+          "suite": "trajectory_preprocessing_dataset_benchmark_test.dart",
+          "name": "Aetron Trajectory Preprocessing Dataset Benchmark Suite BENCH-02: Authentic Aetron 7-Session Field Recording Dataset Benchmark",
+          "result": "failure",
+          "skip_reason": null
+        },
+        {
+          "suite": "trajectory_preprocessing_dataset_benchmark_test.dart",
+          "name": "Aetron Trajectory Preprocessing Dataset Benchmark Suite BENCH-03: Historical Large-Scale Field Dataset Benchmark (10,779 Raw Fixes)",
+          "result": "failure",
+          "skip_reason": null
+        },
+        {
+          "suite": "trajectory_reconstruction_benchmark_test.dart",
+          "name": "Aetron P03 Trajectory Reconstruction Benchmark Suite BENCHMARK 2: Authentic 7 Smartphone Sessions (595 Raw Fixes)",
+          "result": "failure",
+          "skip_reason": null
+        },
+        {
+          "suite": "trajectory_reconstruction_benchmark_test.dart",
+          "name": "Aetron P03 Trajectory Reconstruction Benchmark Suite BENCHMARK 3: Historical Cycling Dataset (10,779 Raw Fixes across 7 Sessions)",
+          "result": "failure",
+          "skip_reason": null
+        }
+      ],
+      "archive_open_error_rows": 0,
+      "archive_started": false
+    },
+    "csv_fail_to_pass_cases": [
+      {
+        "suite": "p01_input_quality_benchmark_test.dart",
+        "name": "Aetron P01 GPS Input Quality Benchmark & Comparative Research Suite BENCH-02: Authentic 7-Session Field Recording Dataset Replay & Provenance Audit",
+        "without_csvs": "failure",
+        "with_verified_csvs": "pass"
+      },
+      {
+        "suite": "p01_input_quality_benchmark_test.dart",
+        "name": "Aetron P01 GPS Input Quality Benchmark & Comparative Research Suite BENCH-03: Historical Large-Scale Dataset Replay (61.98 km Raw vs 56.08 km Clean Audit)",
+        "without_csvs": "failure",
+        "with_verified_csvs": "pass"
+      },
+      {
+        "suite": "gnss_correction_dataset_benchmark_test.dart",
+        "name": "Aetron P02 GNSS Correction Full Ablation Benchmark Suite (6 Pipelines x 4 Datasets) DATASET 2: Authentic 7 Smartphone Sessions (595 Raw Fixes) - 6-Pipeline Ablation Matrix",
+        "without_csvs": "failure",
+        "with_verified_csvs": "pass"
+      },
+      {
+        "suite": "gnss_correction_dataset_benchmark_test.dart",
+        "name": "Aetron P02 GNSS Correction Full Ablation Benchmark Suite (6 Pipelines x 4 Datasets) DATASET 3: Historical Extended Cycling Dataset (10,779 Raw Fixes) - 6-Pipeline Ablation Matrix",
+        "without_csvs": "failure",
+        "with_verified_csvs": "pass"
+      },
+      {
+        "suite": "p02_aekf_four_pipeline_benchmark_test.dart",
+        "name": "Aetron P02 — Research-Driven AEKF Four-Pipeline Benchmark Suite BENCH-FIELD: 4-Pipeline Evaluation on Authentic Smartphone Dataset (595 Raw Fixes)",
+        "without_csvs": "failure",
+        "with_verified_csvs": "pass"
+      },
+      {
+        "suite": "trajectory_preprocessing_dataset_benchmark_test.dart",
+        "name": "Aetron Trajectory Preprocessing Dataset Benchmark Suite BENCH-02: Authentic Aetron 7-Session Field Recording Dataset Benchmark",
+        "without_csvs": "failure",
+        "with_verified_csvs": "pass"
+      },
+      {
+        "suite": "trajectory_preprocessing_dataset_benchmark_test.dart",
+        "name": "Aetron Trajectory Preprocessing Dataset Benchmark Suite BENCH-03: Historical Large-Scale Field Dataset Benchmark (10,779 Raw Fixes)",
+        "without_csvs": "failure",
+        "with_verified_csvs": "pass"
+      },
+      {
+        "suite": "trajectory_reconstruction_benchmark_test.dart",
+        "name": "Aetron P03 Trajectory Reconstruction Benchmark Suite BENCHMARK 2: Authentic 7 Smartphone Sessions (595 Raw Fixes)",
+        "without_csvs": "failure",
+        "with_verified_csvs": "pass"
+      },
+      {
+        "suite": "trajectory_reconstruction_benchmark_test.dart",
+        "name": "Aetron P03 Trajectory Reconstruction Benchmark Suite BENCHMARK 3: Historical Cycling Dataset (10,779 Raw Fixes across 7 Sessions)",
+        "without_csvs": "failure",
+        "with_verified_csvs": "pass"
+      }
+    ],
+    "historical_input_release": "5af6f6a5e6b1dcd889d99d32703911ea8112bcaa",
+    "historical_csvs": {
+      "exports/research_7_sessions/aetron_7_new_sessions_raw.csv": {
+        "sha256": "f167931a9d9e6a33c6e9a6c59c66b59adc1f04ca8e773be3b34a0a72aa9ce111",
+        "bytes": 114944
+      },
+      "exports/aetron_raw_gps_combined.csv": {
+        "sha256": "4352aaf43356ab1e7b5e0f4acd3ca8f20259417bde2b3f5bfbabf9c956d2a9c5",
+        "bytes": 2214282
+      }
+    },
+    "historical_archive": {
+      "source_commit": "5af6f6a5e6b1dcd889d99d32703911ea8112bcaa",
+      "source_path": "exports/research_7_sessions/ios_device_backup_20261105",
+      "selection": "regular archived .isar and .bak files under the prior test's exact relative directory",
+      "fixture_identity": {
+        "count": 34,
+        "sha256": "afaa24ea9623bc9edb9e5a6f03a49bb957345944b3a38469840b048a14077e0e"
+      },
+      "actual_old_inputs_only": true,
+      "is_current_physical_validation": false,
+      "source_coordinates_or_identifiers_published": false,
+      "tested_by": "test/inspect_backups_test.dart",
+      "fixture_inventory_observed": true,
+      "logged_file_open_errors": 0
+    },
+    "p2_p4_checkpoint_sha256": {
+      "assets/models/iod/cap_alstm_3ch_ios_lightfree_w12_wbce.json": "39d9f0c67ef48e8fbb270426ba4eaede1b40e72999e5b0dce37009d720622c91",
+      "assets/models/iod/cap_alstm_4ch_mobile_w12_wbce.json": "02a9a1b0f012634a4de828f62a57c63df043874c49ec23a1a7270676be84c3d8",
+      "assets/models/iod/cap_alstm_6ch_android_motionfree_w12_wbce.json": "301596cb5f5817ca24601c3cf3bc47410f1985b13c6f36b73be24ccb42c7f7e0",
+      "assets/models/iod/cap_alstm_7ch_nosound_w12_wbce.json": "7585780fd15fa17e39207a5ab04ce808342cbe6de23d5c6eff9b6fd51de032df"
+    },
+    "p2_p4_cache_identity": {
+      "tooling/data/cap_alstm_weights": {
+        "count": 16,
+        "sha256": "a61cae97258869599934633d515469ba3ef17fedce2d24d688de1357230f8163"
+      },
+      "tooling/data/deepiod_weights": {
+        "count": 14,
+        "sha256": "97ef32f441cda0878fd7cc5c63aed183dc3c76d02d0c1709c34532b17bc9208e"
+      },
+      "tooling/step_benchmark/pedeval": {
+        "count": 181,
+        "sha256": "77081bbd11abd7433f06ad34885c5d168f50110253601d2b779afd9197db0623"
+      }
+    },
+    "negative_fixture_limits": [
+      "Two physical iPhone Isar inputs absent. Archive not substituted.",
+      "Shipping stationary Xu failure observed through default suite; no candidate or threshold flag was set.",
+      "Protected holdout remained empty."
+    ]
+  },
+  "d1": {
+    "patch_sha256": "c0f056df7c713da387cb7c5f938470b0119903c7f042cf8318907fa8d8ec2f42",
+    "stock_worker_git_blob": "957d68c9caa6116e7c502ed3d6c890ccedbac063",
+    "temporary_patched_worker_git_blob": "06e72c8f9d57e9acf50c70f36ace01d9964ab009",
+    "prototype_module_sha256": "e6d3816407ec6272d64bbb1b41a68e7b4f90cfe2a28d7c45650ddb465065286c",
+    "independent_fixture_sha256": "7ae1acfbd12ea655f36c09ec284f2e2f8dccafbeb94269e5aa334d19d44ad193",
+    "uploader_fixture_code_sha256": "da1b277c1e4fe2b63ba2398458d65afdd84e318f07b1ef12a78e5e1192f8e02e",
+    "uploader_dart_test_passed": 1,
+    "uploader_dart_log_sha256": "07d78166b187372feb9bb2bde7d05a5171b905bfa7c75ab961ea44512c75c0a7",
+    "synthetic_dart_serialized_json_sha256": "622aa295ca1a80c846499455cc813a2df5a9912d3e4abcab035a8a1dd8e5aedd",
+    "original_suite_stock": {
+      "log_sha256": "84563aa1e4b39d7342f12c701eb8ac5a7bc86e491c02469bb1792d2b433dcbb6",
+      "passed": 12,
+      "failed": 0
+    },
+    "original_suite_hooked": {
+      "log_sha256": "e0d460373dc75236065cbad5270b07385e9134eb2937617dc7427f87dbf942e8",
+      "passed": 12,
+      "failed": 0
+    },
+    "independent_suite_stock": {
+      "log_sha256": "a2f4a205c8bf76c042369ac97770bbadbf53f38a67facf94238fa288397c5636",
+      "passed": 42,
+      "failed": 7,
+      "exit_status": 1,
+      "observations": [
+        {
+          "id": "v1-counter-walking",
+          "gate": "legacy_v1_passthrough",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 7,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "mixed_or_step_claim_not_corroborated_archive_preserved",
+          "provenance": null,
+          "archivedClientM": 5.278464727916351,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v1-counter-running",
+          "gate": "legacy_v1_passthrough",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 7,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "mixed_or_step_claim_not_corroborated_archive_preserved",
+          "provenance": null,
+          "archivedClientM": 8.49413893230523,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v1-wall-reversal-walking",
+          "gate": "legacy_v1_passthrough",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 6,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "mixed_or_step_claim_not_corroborated_archive_preserved",
+          "provenance": null,
+          "archivedClientM": 4.524398338214016,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "legacy-absent",
+          "gate": "legacy_absent",
+          "coverageErrors": [],
+          "distanceM": 6,
+          "avgSpeedKmh": 3.6,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": null,
+          "reason": "client_reported_indoor_unreplayed",
+          "provenance": "client_reported_indoor_unreplayed",
+          "archivedClientM": null,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "stripped-v1",
+          "gate": "legacy_v1_passthrough",
+          "coverageErrors": [],
+          "distanceM": 6,
+          "avgSpeedKmh": 3.6,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "indoor_client_distance_unreplayed",
+          "provenance": "client_reported_indoor_unreplayed",
+          "archivedClientM": null,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-missing-unknown-policy",
+          "gate": "modern_v2_fail_closed",
+          "coverageErrors": [],
+          "distanceM": 6,
+          "avgSpeedKmh": 3.6,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "indoor_client_distance_unreplayed",
+          "provenance": "client_reported_indoor_unreplayed",
+          "archivedClientM": null,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-null-unknown-policy",
+          "gate": "modern_v2_fail_closed",
+          "coverageErrors": [
+            "coverage_not_object"
+          ],
+          "distanceM": 6,
+          "avgSpeedKmh": 3.6,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "indoor_client_distance_unreplayed",
+          "provenance": "client_reported_indoor_unreplayed",
+          "archivedClientM": null,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-missing-before-policy",
+          "gate": "modern_v2_fail_closed",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "unsupported_client_contract",
+          "provenance": null,
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-missing-outer-nested-only",
+          "gate": "modern_v2_fail_closed",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "unsupported_client_contract",
+          "provenance": null,
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-bad-partition",
+          "gate": "modern_v2_fail_closed",
+          "coverageErrors": [
+            "partition_sum_mismatch"
+          ],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "unsupported_client_contract",
+          "provenance": null,
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-unsupported-outer-version",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "unsupported_client_contract",
+          "provenance": null,
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-unsupported-coverage-version",
+          "gate": "modern_v2_fail_closed",
+          "coverageErrors": [
+            "unsupported_coverage_version"
+          ],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "unsupported_client_contract",
+          "provenance": null,
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-mixed-policy",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "unsupported_client_contract",
+          "provenance": null,
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-unknown-policy",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 6,
+          "avgSpeedKmh": 3.6,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "indoor_client_distance_unreplayed",
+          "provenance": "client_reported_indoor_unreplayed",
+          "archivedClientM": null,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-invalid-audit",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 6,
+          "avgSpeedKmh": 3.6,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "indoor_client_distance_unreplayed",
+          "provenance": "client_reported_indoor_unreplayed",
+          "archivedClientM": null,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-wrong-session",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "unsupported_client_contract",
+          "provenance": null,
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-wrong-mode",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "unsupported_client_contract",
+          "provenance": null,
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-raw-step-count",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "unsupported_client_contract",
+          "provenance": null,
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-raw-gps-count",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "unsupported_client_contract",
+          "provenance": null,
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-fabricated-route",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "unsupported_client_contract",
+          "provenance": null,
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-conflicting-epoch",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "unsupported_client_contract",
+          "provenance": null,
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-inconsistent-duration",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "unsupported_client_contract",
+          "provenance": null,
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-inconsistent-distance",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "unsupported_client_contract",
+          "provenance": null,
+          "archivedClientM": 20,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-invalid-interval-time",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "unsupported_client_contract",
+          "provenance": null,
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-negative-gps-meters",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "unsupported_client_contract",
+          "provenance": null,
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-nonnumeric-gps-meters",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "unsupported_client_contract",
+          "provenance": null,
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-duplicate-raw-interval",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "unsupported_client_contract",
+          "provenance": null,
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-overlapping-raw-interval",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "unsupported_client_contract",
+          "provenance": null,
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-outside-workout-interval",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "unsupported_client_contract",
+          "provenance": null,
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-incompatible-clock",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "unsupported_client_contract",
+          "provenance": null,
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-wall-reversal",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "unsupported_client_contract",
+          "provenance": null,
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-no-epoch-evidence",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "unsupported_client_contract",
+          "provenance": null,
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-gps-support-flag-on-step-policy",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "unsupported_client_contract",
+          "provenance": null,
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-inconsistent-moving-seconds",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "unsupported_client_contract",
+          "provenance": null,
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-contradictory-nested-coverage",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "unsupported_client_contract",
+          "provenance": null,
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-malformed-nested-coverage",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "unsupported_client_contract",
+          "provenance": null,
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-confirmed-zero",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "unsupported_client_contract",
+          "provenance": null,
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-restrict-running",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "unsupported_client_contract",
+          "provenance": null,
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-restrict-cycling",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 0,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "unsupported_client_contract",
+          "provenance": null,
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-restrict-rowing",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "unsupported_client_contract",
+          "provenance": null,
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-999ms-below-cap",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "unsupported_client_contract",
+          "provenance": null,
+          "archivedClientM": 2.996,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-999ms-above-cap",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "unsupported_client_contract",
+          "provenance": null,
+          "archivedClientM": 2.998,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-1900ms-below-cap",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "unsupported_client_contract",
+          "provenance": null,
+          "archivedClientM": 3.016266,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-exact-cap",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "unsupported_client_contract",
+          "provenance": null,
+          "archivedClientM": 9,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-elapsed-cap-exceeded",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "unsupported_client_contract",
+          "provenance": null,
+          "archivedClientM": 9.001,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-support-cap-exceeded",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "unsupported_client_contract",
+          "provenance": null,
+          "archivedClientM": 9.001,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v1-identical-coverage",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 6,
+          "avgSpeedKmh": 3.6,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": true,
+          "reason": "client_reported_segmented_distance_unverified",
+          "provenance": "client_reported_segmented_unverified",
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v1-gps-valid",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 6,
+          "avgSpeedKmh": 3.6,
+          "calories": 0,
+          "steps": 0,
+          "validity": "unverified",
+          "selected": true,
+          "reason": "client_recording_distance_preserved",
+          "provenance": "client_recording_unreplayed",
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "dart-modern-envelope",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 6,
+          "avgSpeedKmh": 3.6,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "indoor_client_distance_unreplayed",
+          "provenance": "client_reported_indoor_unreplayed",
+          "archivedClientM": null,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "dart-stripped-envelope",
+          "gate": "legacy_v1_passthrough",
+          "coverageErrors": [],
+          "distanceM": 6,
+          "avgSpeedKmh": 3.6,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "indoor_client_distance_unreplayed",
+          "provenance": "client_reported_indoor_unreplayed",
+          "archivedClientM": null,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        }
+      ],
+      "failed_contract_tests": [
+        "v2-missing-unknown-policy",
+        "v2-null-unknown-policy",
+        "v2-unknown-policy",
+        "v2-invalid-audit",
+        "v2-999ms-below-cap",
+        "v2-1900ms-below-cap",
+        "v2-exact-cap"
+      ]
+    },
+    "independent_suite_hooked": {
+      "log_sha256": "9c6305b7497f80b7c416be8d20cd3eb83d9191ff31fdb748cccec6ceab15a65a",
+      "passed": 38,
+      "failed": 11,
+      "exit_status": 1,
+      "observations": [
+        {
+          "id": "v1-counter-walking",
+          "gate": "legacy_v1_passthrough",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 7,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "mixed_or_step_claim_not_corroborated_archive_preserved",
+          "provenance": null,
+          "archivedClientM": 5.278464727916351,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v1-counter-running",
+          "gate": "legacy_v1_passthrough",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 7,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "mixed_or_step_claim_not_corroborated_archive_preserved",
+          "provenance": null,
+          "archivedClientM": 8.49413893230523,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v1-wall-reversal-walking",
+          "gate": "legacy_v1_passthrough",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 6,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "mixed_or_step_claim_not_corroborated_archive_preserved",
+          "provenance": null,
+          "archivedClientM": 4.524398338214016,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "legacy-absent",
+          "gate": "legacy_absent",
+          "coverageErrors": [],
+          "distanceM": 6,
+          "avgSpeedKmh": 3.6,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": null,
+          "reason": "client_reported_indoor_unreplayed",
+          "provenance": "client_reported_indoor_unreplayed",
+          "archivedClientM": null,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "stripped-v1",
+          "gate": "legacy_v1_passthrough",
+          "coverageErrors": [],
+          "distanceM": 6,
+          "avgSpeedKmh": 3.6,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "indoor_client_distance_unreplayed",
+          "provenance": "client_reported_indoor_unreplayed",
+          "archivedClientM": null,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-missing-unknown-policy",
+          "gate": "modern_v2_fail_closed",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "v2_coverage_missing_archive_preserved",
+          "provenance": "v2_step_claim_rejected_archive_preserved",
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-null-unknown-policy",
+          "gate": "modern_v2_fail_closed",
+          "coverageErrors": [
+            "coverage_not_object"
+          ],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "v2_coverage_malformed_archive_preserved",
+          "provenance": "v2_step_claim_rejected_archive_preserved",
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-missing-before-policy",
+          "gate": "modern_v2_fail_closed",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "v2_coverage_missing_archive_preserved",
+          "provenance": "v2_step_claim_rejected_archive_preserved",
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-missing-outer-nested-only",
+          "gate": "modern_v2_fail_closed",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "v2_coverage_missing_archive_preserved",
+          "provenance": "v2_step_claim_rejected_archive_preserved",
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-bad-partition",
+          "gate": "modern_v2_fail_closed",
+          "coverageErrors": [
+            "partition_sum_mismatch"
+          ],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "v2_coverage_malformed_archive_preserved",
+          "provenance": "v2_step_claim_rejected_archive_preserved",
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-unsupported-outer-version",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "v2_contract_identity_mismatch_archive_preserved",
+          "provenance": "v2_step_claim_rejected_archive_preserved",
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-unsupported-coverage-version",
+          "gate": "modern_v2_fail_closed",
+          "coverageErrors": [
+            "unsupported_coverage_version"
+          ],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "v2_coverage_malformed_archive_preserved",
+          "provenance": "v2_step_claim_rejected_archive_preserved",
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-mixed-policy",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "mixed_source_rejected_by_step_only_branch",
+          "provenance": "v2_step_claim_rejected_archive_preserved",
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-unknown-policy",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "unsupported_policy_for_walking_v2_step_only",
+          "provenance": "v2_step_claim_rejected_archive_preserved",
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-invalid-audit",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "v2_contract_identity_mismatch_archive_preserved",
+          "provenance": "v2_step_claim_rejected_archive_preserved",
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-wrong-session",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "v2_contract_identity_mismatch_archive_preserved",
+          "provenance": "v2_step_claim_rejected_archive_preserved",
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-wrong-mode",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "v2_contract_identity_mismatch_archive_preserved",
+          "provenance": "v2_step_claim_rejected_archive_preserved",
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-raw-step-count",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "raw_step_custody_mismatch",
+          "provenance": "v2_step_claim_rejected_archive_preserved",
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-raw-gps-count",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "raw_gps_count_mismatch",
+          "provenance": "v2_step_claim_rejected_archive_preserved",
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-fabricated-route",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "fabricated_route_on_step_only",
+          "provenance": "v2_step_claim_rejected_archive_preserved",
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-conflicting-epoch",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "source_epoch_mismatch",
+          "provenance": "v2_step_claim_rejected_archive_preserved",
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-inconsistent-duration",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "duration_coverage_mismatch",
+          "provenance": "v2_step_claim_rejected_archive_preserved",
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-inconsistent-distance",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "inconsistent_step_distance_components",
+          "provenance": "v2_step_claim_rejected_archive_preserved",
+          "archivedClientM": 20,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-invalid-interval-time",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "raw_step_custody_mismatch",
+          "provenance": "v2_step_claim_rejected_archive_preserved",
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-negative-gps-meters",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 6,
+          "avgSpeedKmh": 3.6,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": true,
+          "reason": "walking_v2_step_aligned_supported_unverified",
+          "provenance": "client_reported_walking_v2_step_aligned_unverified",
+          "archivedClientM": 6,
+          "elapsedSpeedMs": 1,
+          "supportedSpeedMs": 2
+        },
+        {
+          "id": "v2-nonnumeric-gps-meters",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 6,
+          "avgSpeedKmh": 3.6,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": true,
+          "reason": "walking_v2_step_aligned_supported_unverified",
+          "provenance": "client_reported_walking_v2_step_aligned_unverified",
+          "archivedClientM": 6,
+          "elapsedSpeedMs": 1,
+          "supportedSpeedMs": 2
+        },
+        {
+          "id": "v2-duplicate-raw-interval",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 6,
+          "avgSpeedKmh": 3.6,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": true,
+          "reason": "walking_v2_step_aligned_supported_unverified",
+          "provenance": "client_reported_walking_v2_step_aligned_unverified",
+          "archivedClientM": 6,
+          "elapsedSpeedMs": 1,
+          "supportedSpeedMs": 2
+        },
+        {
+          "id": "v2-overlapping-raw-interval",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 6,
+          "avgSpeedKmh": 3.6,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": true,
+          "reason": "walking_v2_step_aligned_supported_unverified",
+          "provenance": "client_reported_walking_v2_step_aligned_unverified",
+          "archivedClientM": 6,
+          "elapsedSpeedMs": 1,
+          "supportedSpeedMs": 2
+        },
+        {
+          "id": "v2-outside-workout-interval",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 6,
+          "avgSpeedKmh": 3.6,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": true,
+          "reason": "walking_v2_step_aligned_supported_unverified",
+          "provenance": "client_reported_walking_v2_step_aligned_unverified",
+          "archivedClientM": 6,
+          "elapsedSpeedMs": 1,
+          "supportedSpeedMs": 2
+        },
+        {
+          "id": "v2-incompatible-clock",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 6,
+          "avgSpeedKmh": 3.6,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": true,
+          "reason": "walking_v2_step_aligned_supported_unverified",
+          "provenance": "client_reported_walking_v2_step_aligned_unverified",
+          "archivedClientM": 6,
+          "elapsedSpeedMs": 1,
+          "supportedSpeedMs": 2
+        },
+        {
+          "id": "v2-wall-reversal",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 6,
+          "avgSpeedKmh": 3.6,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": true,
+          "reason": "walking_v2_step_aligned_supported_unverified",
+          "provenance": "client_reported_walking_v2_step_aligned_unverified",
+          "archivedClientM": 6,
+          "elapsedSpeedMs": 1,
+          "supportedSpeedMs": 2
+        },
+        {
+          "id": "v2-no-epoch-evidence",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 6,
+          "avgSpeedKmh": 3.6,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": true,
+          "reason": "walking_v2_step_aligned_supported_unverified",
+          "provenance": "client_reported_walking_v2_step_aligned_unverified",
+          "archivedClientM": 6,
+          "elapsedSpeedMs": 1,
+          "supportedSpeedMs": 2
+        },
+        {
+          "id": "v2-gps-support-flag-on-step-policy",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "mixed_source_rejected_by_step_only_branch",
+          "provenance": "v2_step_claim_rejected_archive_preserved",
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-inconsistent-moving-seconds",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 6,
+          "avgSpeedKmh": 3.6,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": true,
+          "reason": "walking_v2_step_aligned_supported_unverified",
+          "provenance": "client_reported_walking_v2_step_aligned_unverified",
+          "archivedClientM": 6,
+          "elapsedSpeedMs": 1,
+          "supportedSpeedMs": 2
+        },
+        {
+          "id": "v2-contradictory-nested-coverage",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 6,
+          "avgSpeedKmh": 3.6,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": true,
+          "reason": "walking_v2_step_aligned_supported_unverified",
+          "provenance": "client_reported_walking_v2_step_aligned_unverified",
+          "archivedClientM": 6,
+          "elapsedSpeedMs": 1,
+          "supportedSpeedMs": 2
+        },
+        {
+          "id": "v2-malformed-nested-coverage",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 6,
+          "avgSpeedKmh": 3.6,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": true,
+          "reason": "walking_v2_step_aligned_supported_unverified",
+          "provenance": "client_reported_walking_v2_step_aligned_unverified",
+          "archivedClientM": 6,
+          "elapsedSpeedMs": 1,
+          "supportedSpeedMs": 2
+        },
+        {
+          "id": "v2-confirmed-zero",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "walking_v2_contradicts_confirmed_zero_stationarity",
+          "provenance": "v2_step_claim_rejected_archive_preserved",
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-restrict-running",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "running_step_baseline_restricted",
+          "provenance": "v2_step_claim_rejected_archive_preserved",
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-restrict-cycling",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 0,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "cycling_no_step_distance",
+          "provenance": "v2_step_claim_rejected_archive_preserved",
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-restrict-rowing",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "unsupported_activity_for_walking_v2_step_only",
+          "provenance": "v2_step_claim_rejected_archive_preserved",
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-999ms-below-cap",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 2.996,
+          "avgSpeedKmh": 10.8,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": true,
+          "reason": "walking_v2_step_aligned_supported_unverified",
+          "provenance": "client_reported_walking_v2_step_aligned_unverified",
+          "archivedClientM": 2.996,
+          "elapsedSpeedMs": 2.999,
+          "supportedSpeedMs": 2.999
+        },
+        {
+          "id": "v2-999ms-above-cap",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "elapsed_speed_exceeds_walking_ceiling",
+          "provenance": "v2_step_claim_rejected_archive_preserved",
+          "archivedClientM": 2.998,
+          "elapsedSpeedMs": 3.001,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-1900ms-below-cap",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 3.016266,
+          "avgSpeedKmh": 5.72,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": true,
+          "reason": "walking_v2_step_aligned_supported_unverified",
+          "provenance": "client_reported_walking_v2_step_aligned_unverified",
+          "archivedClientM": 3.016266,
+          "elapsedSpeedMs": 1.5875,
+          "supportedSpeedMs": 1.5875
+        },
+        {
+          "id": "v2-exact-cap",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 9,
+          "avgSpeedKmh": 10.8,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": true,
+          "reason": "walking_v2_step_aligned_supported_unverified",
+          "provenance": "client_reported_walking_v2_step_aligned_unverified",
+          "archivedClientM": 9,
+          "elapsedSpeedMs": 3,
+          "supportedSpeedMs": 3
+        },
+        {
+          "id": "v2-elapsed-cap-exceeded",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "elapsed_speed_exceeds_walking_ceiling",
+          "provenance": "v2_step_claim_rejected_archive_preserved",
+          "archivedClientM": 9.001,
+          "elapsedSpeedMs": 3.0003,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "v2-support-cap-exceeded",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "supported_speed_exceeds_walking_ceiling",
+          "provenance": "v2_step_claim_rejected_archive_preserved",
+          "archivedClientM": 9.001,
+          "elapsedSpeedMs": 1.5002,
+          "supportedSpeedMs": 3.0003
+        },
+        {
+          "id": "v1-identical-coverage",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 6,
+          "avgSpeedKmh": 3.6,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": true,
+          "reason": "walking_v2_step_aligned_supported_unverified",
+          "provenance": "client_reported_walking_v2_step_aligned_unverified",
+          "archivedClientM": 6,
+          "elapsedSpeedMs": 1,
+          "supportedSpeedMs": 2
+        },
+        {
+          "id": "v1-gps-valid",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 6,
+          "avgSpeedKmh": 3.6,
+          "calories": 0,
+          "steps": 0,
+          "validity": "unverified",
+          "selected": true,
+          "reason": "client_recording_distance_preserved",
+          "provenance": "client_recording_unreplayed",
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "dart-modern-envelope",
+          "gate": "modern_v2_candidate",
+          "coverageErrors": [],
+          "distanceM": 0,
+          "avgSpeedKmh": 0,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "unsupported_policy_for_walking_v2_step_only",
+          "provenance": "v2_step_claim_rejected_archive_preserved",
+          "archivedClientM": 6,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        },
+        {
+          "id": "dart-stripped-envelope",
+          "gate": "legacy_v1_passthrough",
+          "coverageErrors": [],
+          "distanceM": 6,
+          "avgSpeedKmh": 3.6,
+          "calories": 0,
+          "steps": 4,
+          "validity": "unverified",
+          "selected": false,
+          "reason": "indoor_client_distance_unreplayed",
+          "provenance": "client_reported_indoor_unreplayed",
+          "archivedClientM": null,
+          "elapsedSpeedMs": null,
+          "supportedSpeedMs": null
+        }
+      ],
+      "failed_contract_tests": [
+        "v2-negative-gps-meters",
+        "v2-nonnumeric-gps-meters",
+        "v2-duplicate-raw-interval",
+        "v2-overlapping-raw-interval",
+        "v2-outside-workout-interval",
+        "v2-incompatible-clock",
+        "v2-wall-reversal",
+        "v2-no-epoch-evidence",
+        "v2-inconsistent-moving-seconds",
+        "v2-contradictory-nested-coverage",
+        "v2-malformed-nested-coverage"
+      ]
+    },
+    "recommendation": "DEFER; revise authority and modern-envelope discrimination independently of step-distance policy",
+    "shipping_code_modified": false
+  },
+  "gates": {
+    "global_g08": "FAIL",
+    "z3": "BLOCKED",
+    "p7": "GATED",
+    "d1_promotion": "DEFER",
+    "p6_exit": "OPEN"
+  }
+}

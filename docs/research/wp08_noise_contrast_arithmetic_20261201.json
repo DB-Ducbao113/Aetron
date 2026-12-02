@@ -1,0 +1,13 @@
+{
+  "residual_weight_sum": -4.163336342344337e-17,
+  "squared_residual_norm": 0.10596321430075867,
+  "declared_squared_residual_norm": 0.10596321430075867,
+  "contrast_sd_ms2": 0.016275995691566666,
+  "verified_cutoff_ms2": 0.08174224971368502,
+  "declared_cutoff_ms2": 0.08174224971368503,
+  "absolute_error_ms2": 1.3877787807814457e-17,
+  "tolerance_ms2": 1e-12,
+  "opportunity_limit": 3000,
+  "model_exceedance_bound": 0.01,
+  "arithmetic_within_tolerance": true
+}

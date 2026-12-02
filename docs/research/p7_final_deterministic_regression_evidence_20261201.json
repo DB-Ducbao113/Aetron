@@ -1,0 +1,633 @@
+{
+  "authorization": "05800dfcf9851b72b5defe51669c77d64d9cfe8f",
+  "runtime": "6579d87ca5a98b16307905926d09b44c44c75d19",
+  "reviewed_p6_evidence": "19c22acd91bb040876456fe7082ca4e5a695911f",
+  "reviewed_p6_submission": "6b28356e78fcd68ea4dd2c99a3781ded1f21ec3f",
+  "freeze_role": "Deterministic host regression baseline",
+  "fresh_test_executions": 0,
+  "audit_completed_at_utc": "2026-12-01T12:32:31.400323+00:00",
+  "production_and_test_path_changes_from_runtime_to_authorization": [],
+  "p6_evidence_is_separate_branch": true,
+  "protected_membership": [],
+  "runtime_git_objects_and_file_identities": {
+    "lib": {
+      "git_object_id": "638fe488d74888c71ab8ae5c6b767b3eec29e45f",
+      "type": "tree"
+    },
+    "ios": {
+      "git_object_id": "66ba5f8dbeaa72974d69d1e6761b45a922291aa0",
+      "type": "tree"
+    },
+    "android": {
+      "git_object_id": "f20e7f46b46c54298f26cd247a86a0a2d092cd7b",
+      "type": "tree"
+    },
+    "assets": {
+      "git_object_id": "bfc2262fced8649b0d6961c8605ee4c0ff7442af",
+      "type": "tree"
+    },
+    "backend": {
+      "git_object_id": "102d966302ecb7edf0518d38c1c651deb176b1e8",
+      "type": "tree"
+    },
+    "test": {
+      "git_object_id": "ec3b9027ae495ae6387e814332b1209e47a2e95f",
+      "type": "tree"
+    },
+    "tooling": {
+      "git_object_id": "4407d23bc2c060f1c70da38767504d46027a3c2b",
+      "type": "tree"
+    },
+    "pubspec.yaml": {
+      "git_object_id": "2e974ac708544306f3e0ad6e52b4906a1a16059e",
+      "type": "blob",
+      "sha256": "2c36d445858f1b9a45117cc1ac343fa525e77c06f68bfe9f8e6bbbc3e3a1bacf"
+    },
+    "pubspec.lock": {
+      "git_object_id": "85528a86c775d953366864ec533c3acf09a9035c",
+      "type": "blob",
+      "sha256": "d3f84f2028e728244b963d9e56e761a1c7fbad5098709be40113c8b7a69e7101"
+    },
+    "analysis_options.yaml": {
+      "git_object_id": "68062a1f843b8716829590d88f3870641dbfae66",
+      "type": "blob",
+      "sha256": "4f6449812ffb7cb6230401a64a8d0896aa5d246bc3f74aa7b4de6fb0c63a2b72"
+    },
+    "dart_test.yaml": {
+      "git_object_id": "df408abf35fe0a363fe6b7dac13784ce0ce57017",
+      "type": "blob",
+      "sha256": "09c9adbf46a06815198bf2666b7ac150664fc2fa0f36a1db4e4f56e0d275b5d5"
+    },
+    ".github": {
+      "git_object_id": "19a232eb7dc8a3c9632bac414393e3c1760e655e",
+      "type": "tree"
+    },
+    "ios/Podfile.lock": {
+      "git_object_id": "515db768b448380b8c598f487267b9451ca953d4",
+      "type": "blob",
+      "sha256": "e8e8750f87202ecf0df6b6013eb47ffc32f195beb1763829f9c2063dcb126fe2"
+    },
+    "lib/core/constants/debug_config.dart": {
+      "git_object_id": "1f9fdc16825c57a9365cd0a5c9f109216ed7dd53",
+      "type": "blob",
+      "sha256": "f25d82de6489d7b8912aad04afc95283a0b16a88c6e83ff43b08fc93c7c75f9e"
+    },
+    "lib/features/workout/presentation/screens/record/record_providers.dart": {
+      "git_object_id": "93d76e75e3a9c285c963aa8731d4fc4f3b691b36",
+      "type": "blob",
+      "sha256": "9f8684164a172727b7268800827c0c9e6fb2e8927509f75f0a419ba217b5b8c5"
+    },
+    "lib/features/workout/presentation/screens/record/workout_motion_accounting.dart": {
+      "git_object_id": "5e607b9a79924a40f8281d43ecb9083508263d08",
+      "type": "blob",
+      "sha256": "dd9b0d237fa0949c1d5af364d96b290de1b75c0cf965374801a9ba79ce9d0aff"
+    },
+    "lib/features/workout/presentation/screens/record/workout_session_finalizer.dart": {
+      "git_object_id": "227eafb015ade0d4ed7946117a394dd47cc4da74",
+      "type": "blob",
+      "sha256": "6c433680a4dedd8be631fde25a955867273b5bdb340d37490a7c99308a3b6817"
+    },
+    "backend/supabase/functions/deterministic-finalize-worker/index.ts": {
+      "git_object_id": "de1597a5248c540ed4e2d156c82701737d3a6549",
+      "type": "blob",
+      "sha256": "8cf5c8c1914628581a33cb69ffa9938924d62cc874d2242e782934e26768612f"
+    },
+    "lib/core/services/sensor/xu_running_step_detector.dart": {
+      "git_object_id": "417c06a0b69755f245c753418ee23f9c168debf1",
+      "type": "blob",
+      "sha256": "d2b4c6732cde3570c9d5fa156c12e58d4a32f170c51e41681c4ff782b5143b42"
+    },
+    "test/xu_running_step_detector_test.dart": {
+      "git_object_id": "d6ab1d60131bea345f6dafa4c777847d315aed85",
+      "type": "blob",
+      "sha256": "e270e6176b0087bde18a3f2a6269423ef9b20f129040a216ccd2ee83069cd250"
+    }
+  },
+  "key_frozen_test_files": {
+    "docs/research/wp12_shared_replay_fixture_20261201.json": "f3297d0228aa741cb5456b6c70f6e0fe479fd48db91383b907c4f3ae6dac829e",
+    "docs/research/wp05_record_worker_fixture_20261201.json": "ae22fef695783bf0f3e6232d5261ed4066bc00bb6af8b9247d4376d22fa5996d",
+    "docs/research/wp14_contract_fixture_20261201.json": "10365e4fde6ae12aa5854d8a11ed557b002080c6e732f0c6152e53d2ea0c08f8",
+    "docs/research/wp14_future_ingress_fixture_20261201.json": "7a0a2f5d9f79a59dade7e68cfa32bf6343b1af38d82d461fcc62031d2150fdf0",
+    "docs/research/wp14_step_service_fixture_20261201.json": "80c7f24c2d71096c2c15b9248186b4b3f038a0b1a1f5f27eb4c5c95c696d034b",
+    "test/wp12_record_causal_replay_test.dart": "adaaf4ce7bb6c67752d3eb21054bc7f37a9a34427f36dc26183725e7c9a14c2e",
+    "tooling/verification/p6/raw_gps_ack_test.dart": "1e2e69c365246224c22b6b06923fa749e32f6cc21f9a0634be798172ecf2471b",
+    "tooling/verification/p6_ad/raw_gps_ack_instant_seam_test.dart": "65e9ab6af8731b64087a7baa7b7a56aadaba64ceed79d579096802762025d0ba",
+    "tooling/verification/p6/worker_audit_test.ts": "f753890fe84f7e3cc15e3de817255b9c0de8b83235a0e359e19736290af7d799",
+    "tooling/verification/p6/terminal_energy_test.dart": "22b3edb4102e34388dda30ae2870d347ccaf909ec50f6227407884edd1da3aca",
+    "tooling/verification/p6_transport/raw_upload_provenance_test.dart": "c3768f45cfabeaf4a81669192d5ec65772c8a7641060a53aeb7520b86d83ca4b",
+    "tooling/verification/p6_ad/provenance_correction_test.ts": "c6c059892182720a375acf03fbd2b833ad8773da921541a346ac0f2c76ce994f"
+  },
+  "restored_full_inputs": {
+    "exports/research_7_sessions/aetron_7_new_sessions_raw.csv": {
+      "sha256": "f167931a9d9e6a33c6e9a6c59c66b59adc1f04ca8e773be3b34a0a72aa9ce111",
+      "bytes": 114944
+    },
+    "exports/aetron_raw_gps_combined.csv": {
+      "sha256": "4352aaf43356ab1e7b5e0f4acd3ca8f20259417bde2b3f5bfbabf9c956d2a9c5",
+      "bytes": 2214282
+    },
+    "assets/models/iod/cap_alstm_3ch_ios_lightfree_w12_wbce.json": {
+      "sha256": "39d9f0c67ef48e8fbb270426ba4eaede1b40e72999e5b0dce37009d720622c91"
+    },
+    "assets/models/iod/cap_alstm_4ch_mobile_w12_wbce.json": {
+      "sha256": "02a9a1b0f012634a4de828f62a57c63df043874c49ec23a1a7270676be84c3d8"
+    },
+    "assets/models/iod/cap_alstm_6ch_android_motionfree_w12_wbce.json": {
+      "sha256": "301596cb5f5817ca24601c3cf3bc47410f1985b13c6f36b73be24ccb42c7f7e0"
+    },
+    "assets/models/iod/cap_alstm_7ch_nosound_w12_wbce.json": {
+      "sha256": "7585780fd15fa17e39207a5ab04ce808342cbe6de23d5c6eff9b6fd51de032df"
+    },
+    "tooling/data/cap_alstm_weights": {
+      "count": 16,
+      "sha256": "a61cae97258869599934633d515469ba3ef17fedce2d24d688de1357230f8163"
+    },
+    "tooling/data/deepiod_weights": {
+      "count": 14,
+      "sha256": "97ef32f441cda0878fd7cc5c63aed183dc3c76d02d0c1709c34532b17bc9208e"
+    },
+    "tooling/step_benchmark/pedeval": {
+      "count": 181,
+      "sha256": "77081bbd11abd7433f06ad34885c5d168f50110253601d2b779afd9197db0623"
+    },
+    "exports/research_7_sessions/ios_device_backup_20261105": {
+      "count": 34,
+      "sha256": "afaa24ea9623bc9edb9e5a6f03a49bb957345944b3a38469840b048a14077e0e"
+    }
+  },
+  "retained_full_run": {
+    "full-flutter": {
+      "exit": 1,
+      "passed": 1009,
+      "skipped": 24,
+      "failed": 3,
+      "failed_names": [
+        "Verify newly initialized phone database schema and write/read capability",
+        "stationary input with sensor noise and hand tremor yields no steps",
+        "Inspect live iPhone default.isar contents"
+      ],
+      "skip_names": [
+        "matches the original Oxford Java implementation on every author trace",
+        "real walking adapter on all 12 Oxford phone-validation recordings",
+        "local cache codec on public GPS replay output",
+        "Public IOD replay on ciod",
+        "Public IOD replay on har_pmd",
+        "Public IOD replay on advio",
+        "Inspect copied iPhone Isar and reconcile stale cloud sessions",
+        "ULISS masked GNSS gaps use handheld acceleration and independent foot trajectory",
+        "Brajdic–Harle published traces and parameters versus Aetron step counting",
+        "same Brajdic–Harle WPD parameters on independent Oxford traces",
+        "Brajdic–Harle on labeled stationary phone shaking",
+        "Published and causal stop detection on held-out STAGA",
+        "Xu Sections 2–3 on all 25 constrained author traces",
+        "Xu Sections 2–3 on all 25 unconstrained author traces",
+        "Compare physical recording GPS sample identities",
+        "paired seed-42 stationary control reports counts and demands zero fixed emissions",
+        "duplicate, reset, gap and terminal frontier preserve capture order",
+        "App widget can be constructed",
+        "Renaudin cadence and Aetron indoor step length against ULISS stride labels",
+        "CIOD source labels replay through live classifier and workout hint policy",
+        "Oxford step variants on HAPT held-out stationary activities",
+        "CIOD original labels: legacy DeepIOD adaptations and live input gate",
+        "TU Wien walking shared masked epochs versus Fritsch–Carlson",
+        "TU Wien cycling shared masked epochs versus Fritsch–Carlson"
+      ],
+      "reporter_sha256": "e1de91c2196cdb8d2ac6535a7391fdddcccba9a6e685c9c85002f6fb50a44b19",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "full-analyze": {
+      "exit": 0,
+      "log_sha256": "b3ceb2259fceeada61c98d0e8470648e45692b129c5e06aeaf1cb681da082d72"
+    },
+    "deno-full": {
+      "exit": 0,
+      "log_sha256": "6a9f3a274c0f820ef1363bc7d4420a61804fa0542ead963e70f98cf53691b93c",
+      "passed": 147,
+      "failed": 0
+    }
+  },
+  "published_full_host_commands": {
+    "source": "6b28356e78fcd68ea4dd2c99a3781ded1f21ec3f:docs/research/P6_TARGETED_CORRECTION_SUBMISSION_20261201.md:45",
+    "setup": "flutter pub get --offline",
+    "analysis": "flutter analyze --no-pub",
+    "flutter": "flutter test --no-pub --reporter json --concurrency=1",
+    "worker": "deno test --cached-only --allow-env --allow-read supabase/functions/ (cwd backend/)",
+    "provenance": "Published procedure. Raw reporter/exit/source pins verified; process argv and full environment are not recorded in JSON reporter."
+  },
+  "canonical_strict_client_full_raw_payload_and_scalars_exact": 23,
+  "explicit_record_command_template": "[one recorded selector] AETRON_WP12_RECORD_OUTPUT=/tmp/selected-trace.json flutter test --no-pub --concurrency=1 --reporter expanded --dart-define=FLOWFIT_DEBUG_LOCATION=false test/wp12_record_causal_replay_test.dart",
+  "indexed_record_overlays": {
+    "shared": {
+      "selector": {},
+      "pass": 18,
+      "fail": 0,
+      "skip": 0,
+      "exit": 0,
+      "log_sha256": "5630c7fb0e732e2a33d0ff35d9a8ed3ae05d495e42e274b8d19e229c34b61b60",
+      "trace_sha256": "02af9b50f939442049ab1edd042853cba0e88fa8f44e54cc3d1acfdbfd16429b",
+      "case_ids": [
+        "C01-batch",
+        "C01-immediate-control",
+        "C02-real-stop",
+        "C02-manual-pause",
+        "C03-running-xu",
+        "C03-running-native-plugin",
+        "C04-walking-A-B",
+        "C04-walking-B-A",
+        "C04-walking-stationary-versus-outage",
+        "C04-running-A-B",
+        "C04-running-B-A",
+        "C04-running-stationary-versus-outage",
+        "C04-cycling-A-B",
+        "C04-cycling-B-A",
+        "C04-cycling-stationary-versus-outage",
+        "C05-gps-recovery",
+        "X01-pressure-freshness"
+      ]
+    },
+    "following": {
+      "selector": {
+        "AETRON_WP05_RECORD_FOLLOWING": "true"
+      },
+      "pass": 4,
+      "fail": 0,
+      "skip": 0,
+      "exit": 0,
+      "log_sha256": "7b94175427e19d35b2568c53982a9495e73fa5360675ab258a27563081ff4f74",
+      "trace_sha256": "b680bb1737658f2260f9e42fbf13581380a012748ce081009dae45912d22a2a2",
+      "case_ids": [
+        "W05-conflict-A-B",
+        "W05-conflict-B-A",
+        "W05-pause-resume-anchor"
+      ]
+    },
+    "capture": {
+      "selector": {
+        "AETRON_WP12_CAPTURE_CONTROL": "true"
+      },
+      "pass": 4,
+      "fail": 0,
+      "skip": 0,
+      "exit": 0,
+      "log_sha256": "422a465b7c2d458ca9ef9ba80036d036b715e0313c0fd598850698ddf30a835c",
+      "trace_sha256": "24a9ba96e73245e6dd8f63077bd865a416e47c3087df7ce3ff38b409c1394f26",
+      "case_ids": [
+        "capture-control-batch",
+        "capture-control-immediate",
+        "capture-control-stop-restart"
+      ]
+    },
+    "cadence": {
+      "selector": {
+        "AETRON_WP11_CADENCE_CONTROL": "true"
+      },
+      "pass": 3,
+      "fail": 0,
+      "skip": 0,
+      "exit": 0,
+      "log_sha256": "6887e585d6d5ce2c5e64fb540310476307fccfc0c5aab1919e47598edd54f3a7",
+      "trace_sha256": "50f3178247a90dbc95eea3590e96962a0c09745219f3b5afd092d9abac39c168",
+      "case_ids": [
+        "W11-cadence-absent",
+        "W11-cadence-120spm"
+      ]
+    },
+    "future": {
+      "selector": {
+        "AETRON_WP14_FUTURE": "true",
+        "AETRON_WP14_STRICT": "true"
+      },
+      "pass": 7,
+      "fail": 0,
+      "skip": 0,
+      "exit": 0,
+      "log_sha256": "089f3037a57e50d8eb3a98d5bc305c8e8fd2309ceedac20b080baf36b8d2dcf2",
+      "trace_sha256": "15e26834ac6cd9c8dcc1fbf9715ecfe4de3e83ae0b6de27c142ca1d6106e9c80",
+      "case_ids": [
+        "W14-future-recovery-walking",
+        "W14-future-paused-walking",
+        "W14-future-recovery-running",
+        "W14-future-paused-running",
+        "W14-future-recovery-cycling",
+        "W14-future-paused-cycling"
+      ]
+    },
+    "service": {
+      "selector": {
+        "AETRON_WP14_STEP_SERVICE": "true",
+        "AETRON_WP14_STRICT": "true"
+      },
+      "pass": 3,
+      "fail": 0,
+      "skip": 0,
+      "exit": 0,
+      "log_sha256": "dff704a1028ba1424747aa9c12d955b94764c58b55bf6d8de547dd1604602c1d",
+      "trace_sha256": "592a062b86f95e4f99a2818126dd0d75d51289ce325b3e5e9008088bc68ea87f",
+      "case_ids": [
+        "W14-service-reset-pause",
+        "W14-service-oak-handoff"
+      ]
+    }
+  },
+  "p6_independent_ownership_runs": {
+    "original-ownership": {
+      "pass": 7,
+      "fail": 2,
+      "exit": 1,
+      "skip": 0,
+      "log_sha256": "7a58a69a5d4beecbe293a7845310fae5025b4f5b5b78a2501942a693ddce00e3",
+      "failure_labels": [
+        "independent EC-P6-02 admitted terminal GPS edge extends beyond positive ticks",
+        "independent EC-P6-02 mixed GPS-to-Oak handoff preserves meters without aligned rates"
+      ]
+    },
+    "adapted-ownership": {
+      "pass": 9,
+      "fail": 0,
+      "exit": 0,
+      "skip": 0,
+      "log_sha256": "750fdcb96087612278bd9327877c668075a5cf72e222eb52270f2e0213094c4d"
+    },
+    "original-strict": {
+      "pass": 24,
+      "fail": 1,
+      "exit": 1,
+      "skip": 0,
+      "log_sha256": "6a1b85e9713422a88d1d3e974c13d3899ad6f99cc633e573da7935f0dac6f936",
+      "trace_sha256": "a70bf6d38d01ec8ff0d0cc8fc7d33f30ed1786923bcd0dfff686cfef0dd31365",
+      "failure_labels": [
+        "W14-pause-terminal-walking"
+      ]
+    },
+    "adapted-strict": {
+      "pass": 25,
+      "fail": 0,
+      "exit": 0,
+      "skip": 0,
+      "log_sha256": "d61ed06a675da119d6cd882a427d6ca56bea130bdcfc5240faf195a1093b9629",
+      "trace_sha256": "717e16317cb0fe03b37c0b933f70a5fe234f0dc8c30aa2fe06a8303217130272"
+    }
+  },
+  "p6_independent_metrics_runs": {
+    "original": {
+      "flutter": {
+        "pass": 19,
+        "fail": 7,
+        "exit": 1,
+        "sha256": "416d6ffb5e5930619f9ce987a3ab9d68aae7a1a8a36cc4ca4ec9f9a2886effe3"
+      },
+      "deno": {
+        "pass": 48,
+        "fail": 4,
+        "exit": 1,
+        "sha256": "bc19e5c4b820b481b2004104cde0fd1fd00ee815e9cb35646842c22b767b9150"
+      },
+      "view": {
+        "pass": 1,
+        "fail": 0,
+        "exit": 0,
+        "sha256": "1dc7f9f7756e982d095613c2cca02b70e5cde3293efcaa29b135839b29dee626"
+      },
+      "traces": {
+        "client.json": "58f9eabf1a99db31d5fa437f596f4367c750f92deb14ecb175be76a439568c1e",
+        "worker.json": "2673a1289ec79e1d5fccff2f6997127f6e05c35e8937e47c192bf1ed5b86e7d2"
+      }
+    },
+    "owned": {
+      "flutter": {
+        "pass": 26,
+        "fail": 0,
+        "exit": 0,
+        "sha256": "3172c9ac857e491a01970560e652e258aa2dd0c247e1a4504d9f55d49c1bb836"
+      },
+      "deno": {
+        "pass": 52,
+        "fail": 0,
+        "exit": 0,
+        "sha256": "14e41daf7ae2b08f563b9d0705674e63d648444d5bbb0334bb1b35afa22e1385"
+      },
+      "view": {
+        "pass": 1,
+        "fail": 0,
+        "exit": 0,
+        "sha256": "fab9da85a16b825500a828c36a9849e51669afd17685eb6a6038073be83bb3ca"
+      },
+      "traces": {
+        "client.json": "e3c093951d256483f7b1ebcb4d51c8385828bb9f8091ceb90b2dc9e26144b0e2",
+        "worker.json": "89216e500967853444f2c70df59664d623ec5a42a3dfcde478805e4dc1d7c43d"
+      }
+    }
+  },
+  "p6_independent_canonical_runs": {
+    "s2_original": {
+      "passed": 3,
+      "failed": 1,
+      "exit": 1,
+      "log_sha256": "6239e514aa03b7cec448dcf266c3693b80fad8ac5edb88967ffe6cec76fac549"
+    },
+    "s2_mock_normalized": {
+      "passed": 4,
+      "failed": 0,
+      "exit": 0,
+      "log_sha256": "af174a0ee40b80a5c849b50e65ec1d2b1b2ac2f39855330a2b9d9c85ad3cddb1"
+    },
+    "m1_historical": {
+      "passed": 3,
+      "failed": 0,
+      "exit": 0,
+      "log_sha256": "46f1c5d3e8ca1efc9a5e4dc7b5ba4fbb5b1e4307684bed5bad68f0f861b42b89"
+    },
+    "d2_frozen": {
+      "passed": 7,
+      "failed": 0,
+      "exit": 0,
+      "log_sha256": "876a642ef84bd02f5912f0e5fd4e07d43143b43b4a051d04a2fc05f12a2c3eac"
+    },
+    "d2_equal_stamp": {
+      "passed": 18,
+      "failed": 0,
+      "exit": 0,
+      "log_sha256": "cd78b8ce8b42726922efaa50aae4dbf89c84ceca47316d873b17b5621e329583"
+    },
+    "pb_dart": {
+      "passed": 4,
+      "failed": 0,
+      "exit": 0,
+      "log_sha256": "4b412a96bf25a28a61ae011032e1bdfcbf0e7f42e17ddc942643aa284a1edff9"
+    },
+    "pb_frozen_worker": {
+      "passed": 2,
+      "failed": 2,
+      "exit": 1,
+      "log_sha256": "d9ecf76de5c91951c979c43e53a4b3f0575819f2c4c590ba8f7b628dfd6555c8"
+    },
+    "pb_active_worker": {
+      "passed": 6,
+      "failed": 1,
+      "exit": 1,
+      "log_sha256": "803ff1b305d4ff9d876681af5194417bacebb738fb1df2f51ee7e5cf5ace87ee"
+    },
+    "strict_original": {
+      "passed": 24,
+      "failed": 1,
+      "exit": 1,
+      "log_sha256": "aa4838e52530c449fb062da72e5ba04b870a2b1391c615b50e1d9109eea66533"
+    },
+    "strict_adapted": {
+      "passed": 25,
+      "failed": 0,
+      "exit": 0,
+      "log_sha256": "6a287a48ffe5be371f55864aa93f8eae60439b61e482b059a84f488bdcd9597f"
+    }
+  },
+  "p6_independent_worker_routes": {
+    "cycle": {
+      "members": 10,
+      "exact_distance": 10,
+      "selected": 10,
+      "output_sha256": "8db8e85b88d546fae467507cd61c3fdcdfcb84442b2eca7e109bf0fba720557f",
+      "input_sha256": "9c69af8829def8df59b065744a9de0e7c84d2206374d33db3988b1138e131b0b",
+      "byte_identical_to_submitted_receipt": true
+    },
+    "cycle_phase_only": {
+      "members": 4,
+      "exact_distance": 4,
+      "selected": 4,
+      "output_sha256": "d6386e7809826463f6de5a6fb957ffa72d751742628754ca96d8c5229e787317",
+      "input_sha256": "adbb8e172b4e8c046f7833b0f9368f902f36c3cf059ff203ba8f301505aed5d1",
+      "byte_identical_to_submitted_receipt": true
+    },
+    "pedroam": {
+      "members": 4,
+      "exact_distance": 4,
+      "selected": 4,
+      "output_sha256": "0611a7b11de7f51b3829bfc2909a97a460dcb7e68c42828e01c9e1165ba4864c",
+      "input_sha256": "2be4ea3c54056aaa704b259b4c762336b389e1461d6bd7ce261a7a62fb712687",
+      "byte_identical_to_submitted_receipt": true
+    },
+    "walk": {
+      "members": 10,
+      "exact_distance": 10,
+      "selected": 10,
+      "output_sha256": "9401385c159e3d2c940f95b8b8727e9b19697516951ef7960a76ecf5c10ce5fe",
+      "input_sha256": "6980c4d675907022f215e467b7287974306cc1378dbe73e1b8af498d10278fc5",
+      "byte_identical_to_submitted_receipt": true
+    }
+  },
+  "historical_test_only_component_identities": {
+    "WP14_ULISS_component": {
+      "original_source_pin": "965f9c1",
+      "path": "lib/features/workout/domain/services/estimation/unified_bayesian_estimator.dart",
+      "sha256": "c05889ae831f2cabb6167eadfb213946dc5196418d27cf6ba4733a733356d80b"
+    },
+    "Xu_shipping_core_and_negative_assertion": {
+      "original_source_pin": "965f9c1",
+      "path": "lib/core/services/sensor/xu_running_step_detector.dart",
+      "sha256": "d2b4c6732cde3570c9d5fa156c12e58d4a32f170c51e41681c4ff782b5143b42"
+    },
+    "Xu_shipping_test": {
+      "original_source_pin": "965f9c1",
+      "path": "test/xu_running_step_detector_test.dart",
+      "sha256": "e270e6176b0087bde18a3f2a6269423ef9b20f129040a216ccd2ee83069cd250"
+    }
+  },
+  "historical_replays_reused": {
+    "ULISS": {
+      "input_manifest_sha256": "2fb050528233ddcb783fba85fd027dc75f9943777451539c9eac3e2c90613330",
+      "output_sha256": "48029c519d65c515646673eafd156eda1030c641c8d22c52659ed9d7a57a7a21",
+      "test_output_sha256": "3734d45aeb9287f3962527b361a0ce2169c08cd5234421475922ac0ae034b0cc",
+      "test_files_sha256": {
+        "test/uliss_pdr_outage_benchmark_test.dart": "55e0372d5159acae2b607b1415f2dbc094f341d3a6b52da1598ff49a76b38ead",
+        "test/helpers/benchmark/uliss_fixed_fusion_replay.dart": "1909650aaf04e3a18d0b83bf0f4d3f0716084189db5ca63bfe265daeaae2d6a6",
+        "test/helpers/benchmark/uliss_replay.dart": "d5e5d386da22d1509cb74e31aba03fac2bbac79f181520bab9e60bbc7c76a02b",
+        "lib/features/workout/domain/services/estimation/unified_bayesian_estimator.dart": "c05889ae831f2cabb6167eadfb213946dc5196418d27cf6ba4733a733356d80b",
+        "lib/features/workout/domain/services/research_walking_step_length.dart": "06c2ef447e7de9097b8c6882f52f24e921e4e0ddcf421d331c89c0272960aa22"
+      },
+      "execution_pin": "2807160e59ab09ba8509b3da37017ced0e1055f6",
+      "role": "already exposed research-only replay",
+      "h3": "FAIL exposed joint screen; DEFER adoption",
+      "h4": "Exposed component directional screen met; system-level H4 and physical latency unresolved"
+    },
+    "Xu_contrast": {
+      "execution_pin": "1e37ddf625d15c47d7f57f36f6ae4d688ea9dd1b",
+      "receipt": {
+        "sdk": "Flutter 3.47.1 • channel stable • https://github.com/flutter/flutter.git\nFramework • revision 6655482ec0 (3 months ago) • 2026-08-19 10:07:23 -0700\nEngine • hash 11d79658c444477b06513d32b52c8c4ccb7276b0 (revision 5d53178869) (3 months ago) • 2026-08-18 23:36:01.000Z\nTools • Dart 3.13.1 • DevTools 2.60.0\n",
+        "tracked_status_before_patch": [],
+        "preflight_sha256": "979cf902e5eec296e4bef45da000a152487c1a787cd8cf54d33c22dbe18536de",
+        "commands": [
+          {
+            "label": "apply-check",
+            "command": "git apply --check docs/research/wp08_noise_contrast_g04_harness.patch",
+            "command_sha256": "ee1026869a7420200d16b8520b3965d142286d1f17073542ed09d57974d94e23",
+            "started_utc": "2026-12-01T08:54:05.056176+00:00",
+            "ended_utc": "2026-12-01T08:54:05.067924+00:00",
+            "exit": 0,
+            "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "label": "apply",
+            "command": "git apply docs/research/wp08_noise_contrast_g04_harness.patch",
+            "command_sha256": "ed1f84520e57f790d1c3ae41683a8e7fbf0bb37f717de9dc6d53bd951b5ce6e3",
+            "started_utc": "2026-12-01T08:54:05.068199+00:00",
+            "ended_utc": "2026-12-01T08:54:05.078662+00:00",
+            "exit": 0,
+            "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "label": "author",
+            "command": "AETRON_XU_NOISE_CONTRAST_G04=true AETRON_XU_DATA=tooling/data/xu_step_counting_20261118 AETRON_XU_UNCONSTRAINED_DATA=tooling/data/xu_step_counting_unconstrain flutter test --no-pub --reporter expanded --concurrency=1 test/xu_streaming_g04_contract_test.dart test/xu_published_step_benchmark_test.dart",
+            "command_sha256": "6c9e978cd395f249c922efde021d57f14c9e1533bfeab2c196b973a29a40fd5a",
+            "started_utc": "2026-12-01T08:54:05.141599+00:00",
+            "ended_utc": "2026-12-01T08:54:15.266786+00:00",
+            "exit": 0,
+            "log_sha256": "50d31bff8b9a184170f8f81cf226207069f0f4ed8f45741b0493cfbe8cd3f88e"
+          },
+          {
+            "label": "shake",
+            "command": "AETRON_XU_NOISE_CONTRAST_G04=true AETRON_SHAKE_DATA=tooling/data/shakeunlock_2014 AETRON_SHAKE_DIAGNOSTICS=/tmp/aetron-xu-noise-contrast-reviewed/shake.json flutter test --no-pub --reporter expanded --concurrency=1 tooling/benchmark/shake_step_detectors_test.dart",
+            "command_sha256": "a74db8c74e81e28907d47b8bb082695f8a2f19860ee48a81bd5818ff5218aa85",
+            "started_utc": "2026-12-01T08:54:15.267078+00:00",
+            "ended_utc": "2026-12-01T08:54:20.269541+00:00",
+            "exit": 0,
+            "log_sha256": "740bb48ae017fc9ef37081e6b4bcdaf4a3dce4c5a8b2fdb94d73e780cf2d0f8e"
+          }
+        ],
+        "tracked_status_after_patch": [
+          " M test/xu_published_step_benchmark_test.dart",
+          " M test/xu_streaming_g04_contract_test.dart",
+          " M tooling/benchmark/shake_step_detectors_test.dart"
+        ],
+        "wiring_diff_sha256": "2cdcb13ce48f7ae91637010d3b5a154f28f638f894d34257edfcb03e02a2dfc8",
+        "tracked_status_after_evaluation": [
+          " M test/xu_published_step_benchmark_test.dart",
+          " M test/xu_streaming_g04_contract_test.dart",
+          " M tooling/benchmark/shake_step_detectors_test.dart"
+        ],
+        "shake_raw_json_sha256": "3d5ae17205f7d208aad8e922180cc46dfe81347bf65e3f23ef090119e6ed2513"
+      },
+      "result": "DEFER adoption; exposed and synthetic guards met",
+      "candidate_has_shipping_caller": false,
+      "role": "prior exposed comparison, no new scored run"
+    }
+  },
+  "wp01_python_unchanged": {
+    "receipt": {
+      "passed": 2,
+      "failed": 0
+    },
+    "files": {
+      "tooling/benchmark/test_wp01_gnss_inputs.py": "8002b7d44c1a913232f522eb8750115121babdc3db7a9734240c3e2796378b8f",
+      "tooling/benchmark/prepare_pedroam_reference.py": "5a8a15c5c44b4086416ca4c08692d1170f470e18208939eb685496ae9c534546",
+      "tooling/benchmark/prepare_tu_wien_bike_reference.py": "7a277bb0fb05230b3059ce7f6f396ac1b02c585c50f9ca45e77ad3bc2c5a059a"
+    }
+  },
+  "remaining_boundaries": {
+    "global_g08": "FAIL",
+    "g06_z3": "BLOCKED",
+    "p8": "GATED",
+    "full_stack": "BLOCKED",
+    "active_ec_p6_03": "FAIL",
+    "prototype_activation": "DEFERRED",
+    "running_owner_policy": "PENDING"
+  }
+}

@@ -1,0 +1,157 @@
+{
+  "supervisor_pin": "2403771ff3315c2aba9a106f2fc12ea1d34cd2e2",
+  "baseline_pin": "7185a35b2db60b82feeb4494b21a4fd1f07218cf",
+  "no_runtime_diff_between_supervisor_and_baseline": true,
+  "remote_check": {
+    "checked_at_utc": "2026-12-01T08:54:43Z",
+    "recorded_remote_ekf": "7185a35b2db60b82feeb4494b21a4fd1f07218cf",
+    "other_matching_remote_heads": [],
+    "commit_lookup_http_status": {
+      "7185a35b2db60b82feeb4494b21a4fd1f07218cf": 200,
+      "9274029e50ced60aca37d41df9c36030b86532a1": 422,
+      "24f4e7b046bfd9e452d1d537f608b698080efeda": 422,
+      "a657f294a293b1ca971eb78d60f9aab508f8deda": 422
+    },
+    "integrated_verification": "BLOCKED_NO_PUBLISHED_IMPLEMENTATION_PIN"
+  },
+  "fixture_only": true,
+  "fixture_shas": {
+    "tooling/verification/p6_transport/raw_upload_provenance_test.dart": "c3768f45cfabeaf4a81669192d5ec65772c8a7641060a53aeb7520b86d83ca4b",
+    "tooling/verification/p6_transport/worker_transport_provenance_test.ts": "073d21202030808ffe0d0f29fad75af0feb87614b99a4bc456e80803de1a113e"
+  },
+  "runtime": {
+    "flutter": "3.47.1 framework 6655482ec0",
+    "dart": "3.13.1",
+    "deno": "2.9.7 arm64"
+  },
+  "initial_run": {
+    "dart_pass": 4,
+    "deno_pass": 4,
+    "fail": 0,
+    "dart_trace_sha256": "f385fcbeba1b57a004ad6ab875d9b5824827f93d1c0d1ba851dfb0cf3f6e4369",
+    "flutter_log_sha256": "df40da139fbaedeb45dfeeeab4fe429874744c149420ce84f516f61bb62926b9",
+    "deno_log_sha256": "d1ff606b25efe6d92fb24f5746c9740b24f0d7aae273d4fe7500a484b03a0b54"
+  },
+  "comment_only_rerun": {
+    "dart_pass": 4,
+    "deno_pass": 4,
+    "fail": 0,
+    "analyzer_issues": 0,
+    "dart_trace_sha256": "f385fcbeba1b57a004ad6ab875d9b5824827f93d1c0d1ba851dfb0cf3f6e4369",
+    "flutter_log_sha256": "df40da139fbaedeb45dfeeeab4fe429874744c149420ce84f516f61bb62926b9",
+    "deno_log_sha256": "881c8635c90c8fe37f5e66d1404ce832bdcda01f9ac769f6aac9f7b104080acb",
+    "analyze_log_sha256": "7ce1d9a5abd5d90da8c3802137262c4258e089545e85fdb7e5fdfce578d54d5b",
+    "per_case_semantic_identity": true
+  },
+  "storage_layer": "first-write conflict mock validated in earlier independent PostgreSQL fixture; not rerun",
+  "worker_boundary": "actual baseline exported raw evidence precheck and canonical calculation",
+  "cases": [
+    {
+      "case": "PB-01-ordinary-first-exact",
+      "posted_observations": 6,
+      "attempted_center_tags": [
+        "geolocator_position_stream",
+        "geolocator_position_stream_recovery_future_at_receipt"
+      ],
+      "declared_observations": 6,
+      "declared_unique_raw_keys": 5,
+      "stored_rows": 5,
+      "center_tags": [
+        "geolocator_position_stream"
+      ],
+      "incomplete_reason": null,
+      "audits": [
+        [
+          0,
+          6000,
+          6.67
+        ]
+      ],
+      "recovery_breaks": 0,
+      "equal_time_conflicts": 0,
+      "raw_audit_km": 0.007,
+      "saved_client_km": 0.007,
+      "saved_client_reason": "client_recording_distance_preserved"
+    },
+    {
+      "case": "PB-02-flag-first-exact",
+      "posted_observations": 6,
+      "attempted_center_tags": [
+        "geolocator_position_stream_recovery_future_at_receipt",
+        "geolocator_position_stream"
+      ],
+      "declared_observations": 6,
+      "declared_unique_raw_keys": 5,
+      "stored_rows": 5,
+      "center_tags": [
+        "geolocator_position_stream_recovery_future_at_receipt"
+      ],
+      "incomplete_reason": null,
+      "audits": [
+        [
+          0,
+          2000,
+          2.22
+        ],
+        [
+          4000,
+          6000,
+          2.22
+        ]
+      ],
+      "recovery_breaks": 2,
+      "equal_time_conflicts": 0,
+      "raw_audit_km": 0.004,
+      "saved_client_km": 0.007,
+      "saved_client_reason": "client_recording_distance_preserved"
+    },
+    {
+      "case": "PB-03-flagged-distinct-position",
+      "posted_observations": 6,
+      "attempted_center_tags": [
+        "geolocator_position_stream",
+        "geolocator_position_stream_recovery_future_at_receipt"
+      ],
+      "declared_observations": 6,
+      "declared_unique_raw_keys": 6,
+      "stored_rows": 6,
+      "center_tags": [
+        "geolocator_position_stream",
+        "geolocator_position_stream_recovery_future_at_receipt"
+      ],
+      "incomplete_reason": null,
+      "audits": [
+        [
+          0,
+          2000,
+          2.22
+        ],
+        [
+          4000,
+          6000,
+          2.22
+        ]
+      ],
+      "recovery_breaks": 2,
+      "equal_time_conflicts": 1,
+      "raw_audit_km": 0.004,
+      "saved_client_km": 0.007,
+      "saved_client_reason": "client_recording_distance_preserved"
+    },
+    {
+      "case": "PB-04-missing-distinct-upload",
+      "posted_observations": 5,
+      "attempted_center_tags": [
+        "geolocator_position_stream",
+        "geolocator_position_stream_recovery_future_at_receipt"
+      ],
+      "declared_observations": 6,
+      "declared_unique_raw_keys": 5,
+      "stored_rows": 4,
+      "center_tags": [
+        "geolocator_position_stream"
+      ],
+      "incomplete_reason": "awaiting_raw_gps_upload"
+    }
+  ]
+}
