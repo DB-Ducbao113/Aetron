@@ -780,6 +780,12 @@ At `14759a1`, a failure from an earlier native startup could cancel the new sens
 
 The current sequential regression passed 39/39 over lifecycle, permission, handoff, Record and durability. The initial parallel run flagged one durability failure after asynchronous teardown. The same test file passed 4/4 in isolation and passed in the 39-test rerun. The original failing report remains part of this validation. No expected output was revised. WP14 strict independently passed 25/25 and the PostgreSQL/worker custody pair passed 2/2. [Lifecycle tests](../../test/step_tracking_lifecycle_validation_test.dart)
 
+## 5.36 Post-implementation validation ? database checkpoint, 2026-12-03
+
+The exact 35-file migration replay reached 13 applied migrations. The host lacks the managed PostgreSQL extension `pg_cron` required by `202607040001_schedule_workout_processing_workers.sql`, so the exact full-chain run is **BLOCKED**. The host also returned `HCS_E_SERVICE_NOT_AVAILABLE` when starting Ubuntu through WSL.
+
+With explicitly scoped Supabase service stubs, the same PostgreSQL engine applied 35/35 migrations and ran all six repository SQL test files successfully. The SQL files cover RLS, interrupted sessions, recovery, pending-route lifecycle, scientific client results and server authority. Scheduled execution, HTTP egress, Vault and hosted authentication remain outside this host run. The separate EC-P6-03 PostgreSQL and Worker regression passed 2/2 using actual Dart Record input. Deno passed 148/148. Flutter analyze had zero issues after the lifecycle fix. [Database runner](../../tooling/verification/post_implementation/postgres_migration_replay.ts)
+
 ## 6. Per-WP review packet (copy for each submission)
 
 ```text
