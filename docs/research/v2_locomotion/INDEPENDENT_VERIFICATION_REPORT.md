@@ -1,4 +1,21 @@
-# Independent Scientific Verification Report — AETRON Research V2 (Empirical Dev/Val Packet)
+# Walking verification and independent-review status
+
+## Supervisor follow-up
+
+The **independent protected review remains BLOCKED**. This follow-up supplies reproducible check outputs for an independent custodian. It records no independently signed protected payload receipt, access log or score. The independent review below concerns the historical Development and Validation submission.
+
+| Verification | Follow-up result |
+|---|---|
+| Recompute coverage from pinned source tree and scoped files | 103 canonical Development recording directories, 73 offered entries, 68 loaded and eligible, five excluded parent entries. Validation 13/13 eligible. All 696 cached CiTIUS files checked against pinned Git blob IDs matched. The scoped cache omits 929 other source files. Protected membership metadata matched 20 participants, 26 recording paths and 364 file entries. Zero protected payloads read. |
+| Check source provenance and immutable artifacts | MotionSense's three archive hashes, the Oxford acceleration-only tree, ShakeUnlock acceleration and metadata against the V1 receipt, and both Walking model files and the historical RF reference passed byte-level checks. New gyro archive and metadata hashes are recorded from the author's site. The two historical scoring source hashes match the submitted manifest. |
+| Check historical recognition denominators | Both frozen candidates have all-window FPR 20/222 (9.01%). The preserved pure-75% figures are 5/185 and 4/185. Published and Stage A adapted comparisons have separate cohorts. |
+| Replay recorded inputs through frozen seams | ShakeUnlock reproduced 97/290 standing Oak positives. Both candidate adapters had residual false steps. Matched CiTIUS bouts showed worse retention and MAE for both gates. The replay examined 11,450 Python/Dart inference vectors and 15 feature-parity windows. |
+| Check application seam controls | Python unit suite 7 passed. Targeted Flutter GNSS, finalization and save suites 56 passed and one iPhone snapshot skipped. Worker regressions 48 passed. Windows Isar and the actual worker were also exercised on selected results from the matched replay. See the [integration record](INTEGRATED_FALSE_MOTION_RESULTS.md) and [worker receipt](walking_worker_receipt_20261202.json). |
+| Account for verification limits | A broader Flutter run recorded 59 passes, nine skips and one MET fixture SHA failure. The Windows checkout used CRLF and hashed to `36e2ba24abe82cb9d58ebdd90988be7399a2769be78eaa3c3724b0968dbf7ea2`. The committed bytes match the expected `07380519948cfea200a76726bb136a4f4ad64434ea663c3742f05da8001ebf8a`. The skips include macOS-specific Isar fault injection and the unavailable iPhone snapshot. No physical-device or deployed-worker pass is claimed. |
+
+[Dataset and freeze receipt](walking_coverage_receipt_20261202.json) · [Replay totals](walking_oak_results_20261202.json) · [Protected preflight](PROPOSED_PROTECTED_Z3_EVALUATION_PACKET.md)
+
+## Historical independent review of submission 177723d4
 
 - **Reviewer Role:** Independent Empirical Verification Reviewer (Read-Only Subagent Audit)
 - **Audit Date:** `2026-12-02`

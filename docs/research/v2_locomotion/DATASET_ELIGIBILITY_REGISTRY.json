@@ -106,8 +106,11 @@
       "priority": "EXPOSED_V1_DIAGNOSTIC",
       "prior_v1_exposure": true,
       "v1_role": "WP-09 false-motion benchmark (29 participants, 580 files: 290 sitting + 290 standing)",
-      "independent_step_annotations_available": true,
-      "eligibility_verdict": "DEV_AND_DIAGNOSTIC_ONLY_NOT_INDEPENDENT_EVIDENCE"
+      "independent_step_annotations_available": false,
+      "eligibility_verdict": "DEV_AND_DIAGNOSTIC_ONLY_NOT_INDEPENDENT_EVIDENCE",
+      "local_provisioned": true,
+      "local_path": "tooling/data/shakeunlock_2014/",
+      "walking_round_scope": "Stationary labeled shake negative control, 580 phone ACC files and 520 available phone GYRO streams. Raw files excluded from the repository."
     },
     {
       "dataset_id": "UCI_HAPT",
@@ -125,7 +128,8 @@
       "local_path": "tooling/data/oxford_wpd_validation_20261118/validation/",
       "v1_role": "WP-07 walking step benchmark (12 files, 2 users x 6 carry modes)",
       "independent_step_annotations_available": true,
-      "eligibility_verdict": "DEV_AND_DIAGNOSTIC_ONLY_NOT_INDEPENDENT_EVIDENCE"
+      "eligibility_verdict": "DEV_AND_DIAGNOSTIC_ONLY_NOT_INDEPENDENT_EVIDENCE",
+      "walking_round_scope": "The local 12-record benchmark is acceleration-only and incompatible with both frozen Walking candidates."
     },
     {
       "dataset_id": "CAMBRIDGE_BRAJDIC_HARLE",

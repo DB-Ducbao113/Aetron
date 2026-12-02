@@ -1,34 +1,21 @@
-# Proposed Protected Z3 Evaluation Packet — AETRON Research V2
+# Protected Z3 Walking evaluation preflight
 
-- **Packet Status:** **`LOCKED_PENDING_SCIENTIFIC_SUPERVISOR_AND_INDEPENDENT_REVIEWER_AUTHORIZATION`**
-- **Protected Z3 Access Status:** **`ZERO ACCESS — 100% UNEXTRACTED AND UNSCORED`**
-- **Scope Restriction:** **WALKING ONLY.** Running is explicitly **EXCLUDED** from Protected Z3 evaluation (no Running candidate passed Dev/Val retention guards; MotionSense & KU-HAR lack step-count ground truth).
+**BLOCKED · no protected payload opened or scored in this round.** The supervisor gave conditional authorization for one independent Walking-only pass. The local preflight verified tree metadata and the historical freeze. The independent research custodian has yet to verify protected payloads and attest historical isolation. The recorded Development and Validation input path also has unresolved mobile causality and the batch diagnostic has unresolved adoption guards.
 
----
+| Frozen rank | Artifact | SHA-256 |
+|---|---|---|
+| Primary | `P17_TRANSFER_DISJOINT_SVM` (`p17_transfer_disjoint_svm.joblib`) | `8576fa1e15d02c8cd5d62e51e9c2d4a6bd5f9777eba1e2a21c2d094c1794b044` |
+| Secondary | `C1_AETRON_ADAPT` (`c1_aetron_adapt_rf40.joblib`) | `585d26e80c40094fab7ab28801fef5cc5496746d3e31b5d4d9322926de938526` |
 
-## 1. Frozen Candidate Models Proposed for Single-Pass Protected Z3 Scoring
+## Frozen denominator interpretation
 
-Only the two Walking candidates that satisfied all H5a/H5b Dev/Val guards on CiTIUS (`45 Dev -> 12 Val`) are proposed for independent Protected Z3 scoring (`C3_KANG_P19` and `C5_PROTO` were **REJECTED** on Val and are excluded from promotion):
+Preregistration §4.1 says **at most 5.0% of non-walking windows**. The confirmatory gate therefore uses **all** eligible majority non-walking windows, including mixed windows. FPR is predicted Walking divided by this entire reference-negative group. A reference-negative UNKNOWN remains in that denominator, is recorded in a third prediction column and is independently guarded by the preregistered UNKNOWN criterion. For the two historical frozen binary estimators, eligible feature rows have no UNKNOWN. Input failures must be reported separately by file and participant. An unexplained unavailable protected recording leaves the pass incomplete.
 
-| Rank | Frozen Model Identity | Model File | Size | SHA-256 Fingerprint | CiTIUS Val Pure-75% Acc / Spec / FPR | CiTIUS Val Worst User Acc |
-|---:|---|---|---:|---|---|---:|
-| **1 (Primary)** | **`P17_TRANSFER_DISJOINT_SVM`** (21 features, RBF SVM) | `tooling/data/v2_models/p17_transfer_disjoint_svm.joblib` | `70.9 KB` | `8576fa1e15d02c8cd5d62e51e9c2d4a6bd5f9777eba1e2a21c2d094c1794b044` | `94.89%` / `97.30%` / `2.70%` | **`81.05%`** (`user23`) |
-| **2 (Lightweight RF)** | **`C1_AETRON_ADAPT`** (21 features, RF 40 trees, depth 10) | `tooling/data/v2_models/c1_aetron_adapt_rf40.joblib` | `135.8 KB` | `585d26e80c40094fab7ab28801fef5cc5496746d3e31b5d4d9322926de938526` | `93.92%` / `97.84%` / `2.16%` | `75.38%` (`user53`) |
+Report a separate pure-75% result on windows with at least 75% of samples in the majority class, using the same weighting, and retain both confusion matrices. Labels follow the historical implementation with 50/50 ties assigned to Walking. Report per-participant counts, both denominator tables, their pooled and participant-level UNKNOWN coverage, and the lowest accuracy, sensitivity and specificity among participants with the corresponding class support. Use participant-cluster percentile bootstrap intervals from 1,000 participant resamples with replacement and fixed seed 20261202. Retained per-record failure and window denominator logs must account for every protected recording. On Validation both shortlisted all-window FPR values were 20/222 = **9.01%**. The pure-75% FPR values were 5/185 (SVM) and 4/185 (RF-40).
 
----
+## Custody and implementation receipt
 
-## 2. Locked Protected Z3 Membership
-
-- **Dataset:** CiTIUS Walking Recognition Dataset (`CC BY 4.0`, pinned commit `2878087e552c48ee867bb5bf78c2998929496f96`).
-- **Manifest:** `docs/research/v2_locomotion/CITIUS_SPLIT_CUSTODY_MANIFEST_20261202.json`
-- **Protected Z3 Cohort:** **`20` unseen participants**, **`26` recordings**, **`364` files** stratified across all 6 building groups (`building1: 4, building2: 4, building3: 3, building4: 3, building5: 3, other_buildings: 3`).
-- **Custody Guarantee:** Zero files from these 20 participants have been extracted to `tooling/data/v2_datasets/citius_dev_val/` or read by any script.
-
----
-
-## 3. Single-Pass Independent Scoring Protocol (Upon Authorization)
-
-1. Independent reviewer verifies model SHA-256 hashes against Section 1 and manifest commit `2878087e552c48ee867bb5bf78c2998929496f96`.
-2. Independent reviewer extracts the 20 Protected Z3 participants into a reviewer-controlled directory and executes single-pass inference using `tooling/v2_locomotion/p17_faithful_reproduction.py` (exact 10th-order 3 Hz Butterworth, N=250 DC bias removal, 21 features, zero retraining/retuning).
-3. Report both `all_windows` and `pure75_windows` denominators, `UNKNOWN` rate, per-participant metrics, 1,000-resample participant cluster bootstrap 95% CIs, and worst-case participant.
-4. **Adoption Decision Gate:** Even after Protected Z3 PASS, production adoption remains gated on physical iPhone Stage F validation (`P8`), background gyroscope power/throttling measurement, and separate production authorization.
+- The immutable membership is the protected list in [the submitted CiTIUS manifest](CITIUS_SPLIT_CUSTODY_MANIFEST_20261202.json). Its 20 participant IDs, 26 actual recording paths and 364 file tree entries were matched to Git tree metadata at `2878087e552c48ee867bb5bf78c2998929496f96`. The scoped local Dev/Val cache has zero protected participant directories. These checks leave protected file content integrity and historical non-exposure for the independent custodian to attest.
+- Preflight must identify a reviewer-controlled source and verify every required file/blob against the pinned source plus the two model files against the immutable hashes above. Record archive and file receipts, the final code fingerprint, version lock and finalized scoring implementation before any inference.
+- The historical feature inputs are generated by `load_citius_windows_for_recording` in `run_empirical_dev_val.py` using `preprocess_p17_9d` and `extract_p17_21_features` in `p17_faithful_reproduction.py`. The historical runner's CLI trains models and is unsuitable as the protected entry point. A reviewer must verify an inference-only scorer using the frozen offline feature behavior and serialized `predict` path, without invoking any trainer, alternate classifier, diagnostic adapter or corrective preprocessing. An independent executable scorer and receipt were not completed in this blocked round.
+- If a custodian and supervisor close the applicable preflight conditions, score both artifacts in one pass with the primary designation intact. Protected recognition outcomes provide no measurement of shake rejection, step validity, or application accuracy. Persist an adverse outcome without changing models, ranks, denominators or thresholds.
