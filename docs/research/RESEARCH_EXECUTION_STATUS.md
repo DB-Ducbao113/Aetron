@@ -748,6 +748,12 @@ The paired runner now injects the frozen Cartesian estimators through the same G
 
 Host regression 37/37. Stationary replay and both RTK replay commands passed. To run the same estimator comparison, set `GPS_REPLAY_RUNTIME_VARIANTS=true` with the matched input and reference roles registered in the [B04.4 decision](B04_4_CORE_ENGINE_DECISION_20261202.md).
 
+## 5.32 Implementation review P2 · matched cadence replay
+
+The Oxford replay evaluated 2,347 causal endpoints at a one-second hop across 12 exposed Walking recordings from two people. Each arm used six-second count truth and the same offered endpoints. The current Oak scalar with runtime count fallback had 19.830 spm MAE. The same Oak increments fed to the current window alone had 84.227 spm MAE because the detector delivers its counts in bouts. The three-axis spectral candidate had 7.856 spm MAE. On the 17 zero-reference windows, scalar/window/spectral emitted positive cadence on 1/4/17. An Oak-authorized spectral arm emitted positive cadence on 1/17 and had 19.609 spm MAE. Its aggregate false export on that one window was 72 spm versus 99 for Oak. Neither arm meets adoption for an authority change. The gated improvement is 0.220 spm with only two participants and no evidence for downstream distance, stop transitions, native cadence or Running.
+
+The tested candidate resamples each six-second window at 10 Hz, sums detrended Hann-weighted power over three axes in 0.6–3.0 Hz, and applies the WP10 stride-to-step conversion below 1.4 Hz. These choices describe an engineering adaptation. No Core Motion packets are present in the Oxford source. The runner reports that arm unavailable and does not substitute generated native data. Command passed 1/1 with `AETRON_OXFORD_DATA` set. [Paired replay](../../tooling/step_benchmark/paired_runtime_cadence_test.dart)
+
 ## 6. Per-WP review packet (copy for each submission)
 
 ```text
