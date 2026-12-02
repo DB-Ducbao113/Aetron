@@ -803,10 +803,52 @@ h1 {
   font-size:clamp(1.58rem,2.8vw,2.7rem)
 }
 .overview {
-  max-width:920px
+  max-width:1040px
 }
 .overview h2 {
   font-size:clamp(1.45rem,2.4vw,2.25rem)
+}
+.topic-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:0 22px;
+  margin-top:8px
+}
+.topic-reading {
+  border-top:1px solid var(--line);
+  padding:12px 0 13px;
+  font-size:.86rem
+}
+.topic-reading h3 {
+  font-size:1rem;
+  color:var(--navy);
+  margin-bottom:3px
+}
+.topic-reading p+p {
+  margin-top:3px
+}
+.topic-headline {
+  font-weight:650
+}
+.area-hero+.topic-reading {
+  border:0;
+  border-left:3px solid var(--accent);
+  background:var(--soft);
+  padding:11px 13px;
+  margin:0 0 14px
+}
+.area-hero+.topic-reading h3 {
+  display:none
+}
+.metric-reading {
+  background:var(--soft);
+  border-radius:4px;
+  padding:8px 10px;
+  margin-top:9px;
+  font-size:.84rem
+}
+.metric-reading p+p {
+  margin-top:3px
 }
 .summary-results {
   background:var(--paper);
@@ -869,40 +911,12 @@ h1 {
   font-size:.82rem;
   margin-top:10px
 }
-.overview-status {
-  margin:19px 0 13px;
-  padding:12px 14px;
-  background:var(--soft);
-  border-left:3px solid var(--accent)
-}
-.overview-status h3 {
-  font-size:1rem
-}
-.overview-status ul {
-  margin:5px 0;
-  padding-left:19px;
-  font-size:.88rem
-}
-.overview-status li+li {
-  margin-top:4px
+.overview-topics {
+  border-top:1px solid var(--line);
+  padding-top:11px
 }
 .overview-topics>summary {
   font-size:.9rem
-}
-.overview-topics>div {
-  padding:8px 0;
-  border-top:1px solid var(--line)
-}
-.overview-topics button {
-  background:transparent;
-  border:0;
-  padding:1px 0;
-  color:var(--link);
-  text-decoration:underline;
-  text-underline-offset:3px
-}
-.overview-topics p {
-  font-size:.85rem
 }
 .decision-group>summary {
   font-size:.97rem
@@ -913,6 +927,9 @@ h1 {
   margin-top:3px
 }
 @media(max-width:740px) {
+  .topic-grid {
+    grid-template-columns:1fr
+  }
   .summary-results {
     padding:9px
   }
@@ -922,7 +939,7 @@ h1 {
   .summary-table th,.summary-table td {
     padding:5px
   }
-  .read-results,.overview-status ul {
+  .read-results {
     font-size:.82rem
   }
 }
@@ -938,6 +955,11 @@ h1 {
 @media print {
   .jump {
     display:none
+  }
+}
+@media print {
+  .topic-reading {
+    break-inside:avoid
   }
 }
 @media print {
@@ -1027,6 +1049,288 @@ const groups = data.groups;
 const areas = data.areas;
 const fields = ['activity', 'dataset', 'metric', 'role', 'status'];
 const get = id => document.getElementById(id);
+const metricGuide = {
+  "Position RMSE": ["Sai số vị trí RMSE","Đo khoảng cách từ điểm ước tính đến vị trí tham chiếu. RMSE nhấn mạnh những lần lệch xa."],
+  "Position MAE": ["Sai số vị trí trung bình","Trung bình mỗi điểm ước tính cách vị trí tham chiếu bao xa."],
+  "Adjacent distance error": ["Sai số quãng đường giữa hai điểm liên tiếp","So chiều dài từng đoạn ngắn giữa hai mẫu liền kề với chiều dài tham chiếu, rồi tổng hợp mức sai lệch."],
+  "Route-distance MAE": ["Sai số quãng đường trung bình mỗi tuyến","Trung bình mỗi tuyến bị tính lệch bao nhiêu mét so với tổng quãng đường tham chiếu."],
+  "Route-distance MAPE": ["Sai số quãng đường theo phần trăm","Tính độ lệch của từng tuyến theo tỷ lệ phần trăm quãng đường tham chiếu rồi lấy trung bình."],
+  "Route-distance bias": ["Đếm dư hoặc thiếu quãng đường","Lấy quãng đường ước tính trừ quãng đường tham chiếu. Số dương là tính dư, số âm là tính thiếu."],
+  "Scored route coverage": ["Số tuyến đủ dữ liệu để chấm","Đếm hoặc tính tỷ lệ tuyến có đủ thông tin để tính sai số. Tuyến không đủ thông tin đứng ngoài phép tính."],
+  "Reference-window coverage": ["Độ phủ trong khoảng có tham chiếu","Cho biết bao nhiêu cơ hội đo trong khoảng tham chiếu có kết quả sử dụng được."],
+  "Stationary GPS leakage": ["Quãng đường GPS phát sinh khi đứng yên","Đo quãng đường ứng dụng cộng thêm do tọa độ dao động khi người và thiết bị ở nguyên chỗ."],
+  "Recorded distance": ["Quãng đường ghi được","Cho biết pipeline đã ghi bao nhiêu quãng đường cho tình huống này. Cần một mốc tham chiếu để đánh giá sai số."],
+  "Common epoch coverage": ["Độ phủ ở các mốc chung","Đếm hoặc tính tỷ lệ các mốc thời gian cùng có dữ liệu để so sánh trên cùng điểm."],
+  "Median position error": ["Sai số vị trí ở giữa","Một nửa các điểm có sai số không lớn hơn mức này."],
+  "P95 position error": ["Sai số vị trí ở phân vị 95","Khoảng 95% điểm có sai số không lớn hơn mức này. Chỉ số cho thấy mức lệch ở nhóm điểm sai nhiều."],
+  "Mean adjacent-distance error": ["Sai số trung bình của các đoạn liền kề","Đo mức lệch quãng đường giữa từng cặp mẫu liên tiếp, rồi lấy trung bình theo cách tính của bài thử."],
+  "Coverage": ["Độ phủ kết quả","Cho biết bao nhiêu mẫu, mốc hoặc trường hợp có kết quả đủ điều kiện. Đọc kèm cỡ mẫu để biết đơn vị được đếm."],
+  "Pooled path distance error": ["Sai số quãng đường trên tập gộp","Đo mức lệch quãng đường trên các tuyến được gộp trong bài thử. Số gộp có thể che khác biệt giữa các tuyến."],
+  "Route mismatch": ["Tỷ lệ ghép nhầm tuyến","Cho biết bao nhiêu trường hợp bị gán sai đoạn đường khi so với tuyến tham chiếu."],
+  "Maximum position error": ["Sai số vị trí lớn nhất","Cho biết điểm lệch xa nhất so với vị trí tham chiếu trong tập đo."],
+  "Distance error": ["Sai số quãng đường","Đo chênh lệch giữa quãng đường ước tính và tham chiếu. Quy ước lấy trị tuyệt đối hay giữ dấu nằm trong cách thử."],
+  "Outlier F1": ["Điểm F1 khi tìm điểm bất thường","Gộp khả năng phát hiện các điểm bất thường với độ đáng tin của các lần báo bất thường."],
+  "Host latency per point": ["Thời gian xử lý một điểm trên máy tính","Đo thời gian xử lý mỗi điểm trong môi trường chạy thử. Cấu hình phần cứng quyết định phạm vi áp dụng."],
+  "Turn apex lag": ["Độ trễ khi nhận ra đỉnh chuyển hướng","Đo độ lệch thời điểm đổi hướng rõ nhất giữa tín hiệu xử lý và mốc tham chiếu."],
+  "Pause jitter": ["Dao động tọa độ trong lúc dừng","Cho biết tọa độ xử lý còn dao động bao nhiêu khi bài thử đang tạm dừng."],
+  "Blackout recoveries": ["Số lần khôi phục sau khi mất tín hiệu","Đếm số tình huống hệ thống khôi phục đầu ra theo tiêu chí của bài thử."],
+  "Diagnostic rejections": ["Số mẫu bị bộ kiểm tra loại","Đếm các quan sát bộ kiểm tra chất lượng từ chối. Cần nhãn bất thường để biết loại đúng hay sai."],
+  "Rejection rate": ["Tỷ lệ mẫu bị loại","Lấy số quan sát bị từ chối chia cho số quan sát đưa vào kiểm tra."],
+  "Maximum lateral error": ["Sai số ngang lớn nhất","Đo điểm lệch ngang xa nhất khỏi tuyến tham chiếu."],
+  "Multipath rejections": ["Số mẫu đa đường bị loại","Đếm các mẫu trong tình huống GPS bị tín hiệu phản xạ mà bộ lọc từ chối."],
+  "False turn rejections": ["Số mẫu hợp lệ khi rẽ bị loại nhầm","Đếm các lần bộ lọc loại mẫu khi thiết bị thực sự đang đổi hướng."],
+  "Reconstructed distance": ["Quãng đường tái dựng","Tổng độ dài của đường được dựng lại từ các mẫu và giả định của bài thử."],
+  "Overshoot loops": ["Số vòng thừa khi dựng đường","Đếm những vòng xuất hiện thêm do đường tái dựng vượt ra ngoài hướng nối dự kiến."],
+  "Lateral centerline RMSE": ["Sai số ngang so với tim đường","Đo khoảng cách ngang với tim đường. RMSE đặt trọng số lớn hơn lên chỗ lệch xa."],
+  "Maximum lateral deviation": ["Độ lệch ngang lớn nhất","Cho biết độ văng xa nhất về một bên so với đường tham chiếu."],
+  "Reported position error": ["Sai số vị trí do nguồn công bố","Số đo theo định nghĩa và cách chấm của nguồn gốc. Đọc phương pháp trước khi đối chiếu với bài thử khác."],
+  "Segment audit distance": ["Quãng đường tính lại từng đoạn","Quãng đường được tính lại từ đoạn và thứ tự bản ghi theo quy tắc kiểm tra."],
+  "Prior below": ["Tỷ lệ trước cập nhật nằm dưới ngưỡng","Tỷ lệ giá trị kiểm tra nhất quán nằm dưới cận dưới trước khi bộ lọc cập nhật."],
+  "Prior above": ["Tỷ lệ trước cập nhật vượt ngưỡng","Tỷ lệ giá trị kiểm tra nhất quán vượt cận trên trước khi bộ lọc cập nhật."],
+  "Posterior below": ["Tỷ lệ sau cập nhật nằm dưới ngưỡng","Tỷ lệ giá trị kiểm tra nhất quán nằm dưới cận dưới sau khi bộ lọc cập nhật."],
+  "Posterior above": ["Tỷ lệ sau cập nhật vượt ngưỡng","Tỷ lệ giá trị kiểm tra nhất quán vượt cận trên sau khi bộ lọc cập nhật."],
+  "Prior upper tail": ["Tỷ lệ vượt cận trên trước cập nhật","Cho biết tần suất giá trị kiểm tra vượt ngưỡng trên ở bước trước cập nhật của mô phỏng."],
+  "Threshold exceedances": ["Số trường hợp qua ngưỡng kiểm tra","Đếm bao nhiêu véc-tơ hoặc mẫu nằm ngoài giới hạn của phép kiểm tương ứng. Quy tắc ngưỡng nằm trong nguồn."],
+  "Nominal two-coordinate gate": ["Ngưỡng kiểm tra thường cho hai tọa độ","Ngưỡng của phép kiểm độ nhất quán khi có hai tọa độ. Đây là tham số dùng để xét mẫu."],
+  "Critical two-coordinate gate": ["Ngưỡng kiểm tra nghiêm trọng cho hai tọa độ","Giá trị vượt ngưỡng này được xem là bất thường nghiêm trọng theo cấu hình của bài thử."],
+  "Common-position RMSE": ["Sai số vị trí RMSE ở các mốc chung","Chỉ tính sai số ở các thời điểm cùng có đủ dữ liệu. Sai số lớn có ảnh hưởng mạnh hơn."],
+  "Route-total distance MAE": ["Sai số tuyệt đối trung bình của tổng tuyến","So tổng quãng đường của từng tuyến với tổng tham chiếu, lấy độ lệch tuyệt đối rồi tính trung bình."],
+  "Routes with smaller absolute total error": ["Số tuyến có sai số tổng nhỏ hơn","Đếm số tuyến mà phương án đang xét tính tổng quãng đường sát tham chiếu hơn phương án đối chiếu."],
+  "Routes with eligible shared support": ["Số tuyến có thể chấm trên mẫu chung","Đếm tuyến có đủ dữ liệu ở cả phương án và tham chiếu để so sánh công bằng."],
+  "NIS quadratic reference": ["Giá trị tham chiếu của phép tính NIS","Giá trị đối chiếu cho phép tính chuẩn hóa phần chênh giữa dự đoán và đo thực tế theo độ bất định."],
+  "2D numeric tolerance": ["Dung sai số học hai chiều","Mức chênh cho phép khi đối chiếu kết quả tính hai tọa độ giữa hai cách triển khai."],
+  "Scoped GNSS correction checks": ["Các kiểm tra bộ hiệu chỉnh GPS","Đếm kiểm tra kỹ thuật trong đúng bộ ca đã chạy. Dùng để xác nhận hành vi theo kịch bản đã định."],
+  "Common masked-position RMSE": ["RMSE vị trí trên các mẫu ẩn chung","Ẩn một số mẫu GPS rồi chấm sai số tái dựng ở các mốc chung có tham chiếu. RMSE nhạy với lệch lớn."],
+  "Absolute numerical tolerance": ["Dung sai tuyệt đối của phép tính","Khoảng chênh số học tối đa mà phép kiểm chấp nhận giữa kết quả tính và giá trị tham chiếu."],
+  "Original reproduction": ["Tình trạng chạy lại phương pháp gốc","Cho biết việc tái hiện đúng điều kiện bài báo đã thực hiện được đến đâu."],
+  "Independent accuracy": ["Độ chính xác theo nguồn kiểm chứng độc lập","Cần phép đo độc lập đúng điều kiện để chấm độ chính xác. Trạng thái cho biết ngưỡng bằng chứng đã đạt đến đâu."],
+  "Position innovation degrees of freedom": ["Bậc tự do của phép kiểm vị trí","Số chiều có ý nghĩa trong phép kiểm phần chênh vị trí, dùng để xác định ngưỡng thống kê."],
+  "Consecutive critical outliers before recovery": ["Số điểm bất thường liên tiếp trước khi phục hồi","Số mẫu vượt ngưỡng nghiêm trọng cần xuất hiện liên tiếp để kích hoạt quy tắc khôi phục."],
+  "Heading EKF measurement position variance floor": ["Mức phương sai vị trí tối thiểu của EKF theo hướng","Giới hạn dưới cho độ bất định mà bộ lọc gán cho phép đo vị trí."],
+  "Scientific disposition": ["Quyết định theo bằng chứng hiện có","Ghi nhận quyết định nghiên cứu như giữ, loại hoặc hoãn cho giả thuyết hay cấu hình này."],
+  "Step-count MAE": ["Số bước lệch trung bình","Lấy độ lệch mỗi lượt so với số bước tham chiếu rồi tính trung bình. Đếm thiếu và đếm dư đều góp vào sai số."],
+  "Exact implementation parity": ["Số bản ghi khớp giữa hai bản cài đặt","Đếm các bản ghi mà hai bản cài đặt cho đúng cùng một số bước. Tỷ lệ khớp đo tính nhất quán của hai bản."],
+  "Mean signed count error": ["Số bước dư hoặc thiếu trung bình","Lấy số bước đếm được trừ số bước tham chiếu từng lượt rồi lấy trung bình. Dư và thiếu có thể triệt tiêu nhau."],
+  "Non-Locomotion recall": ["Tỷ lệ nhận đúng lúc không di chuyển","Trong các mẫu thực sự không di chuyển theo nhãn, đo tỷ lệ thuật toán nhận đúng nhóm đó."],
+  "Walking recall": ["Tỷ lệ nhận ra lúc đi bộ","Trong các mẫu có nhãn đi bộ, đo tỷ lệ được thuật toán nhận đúng là đi bộ."],
+  "Mean signed bias": ["Độ lệch có dấu trung bình","Số dương chỉ hướng tính dư và số âm chỉ hướng tính thiếu theo phép trừ ghi trong nguồn."],
+  "Lower agreement limit": ["Giới hạn thấp của độ khớp","Cận thấp của mức chênh giữa hai cách đo trong phân tích độ khớp. Đọc cùng cận cao để hiểu độ phân tán."],
+  "Upper agreement limit": ["Giới hạn cao của độ khớp","Cận cao của mức chênh giữa hai cách đo trong phân tích độ khớp. Đọc cùng cận thấp để hiểu độ phân tán."],
+  "Macro count accuracy": ["Độ chính xác đếm bước trung bình theo lượt","Tính điểm chính xác cho từng lượt theo công thức trong nguồn, rồi cho mỗi lượt trọng số bằng nhau."],
+  "Walking precision": ["Độ tin cậy khi báo đi bộ","Trong các mẫu thuật toán báo đi bộ, đo tỷ lệ có nhãn tham chiếu thực sự là đi bộ."],
+  "Step-count accuracy": ["Độ chính xác đếm bước","Mức gần với số bước tham chiếu theo công thức bài thử. Đọc cỡ mẫu và cách tính trước khi so giữa các nguồn."],
+  "Original-method reproduced accuracy": ["Độ chính xác khi chạy lại phương pháp gốc","Điểm đo được từ bản xây dựng lại trong điều kiện ghi ở nguồn điện tử. Đối chiếu điều kiện trước khi so với bài báo."],
+  "Oak internal sample grid": ["Khoảng thời gian giữa các mẫu nội bộ của Oak","Nhịp chuẩn hóa tín hiệu bên trong Forest Oak trước khi xử lý. Đây là thông số của thuật toán."],
+  "Oak nominal processing bout": ["Độ dài đoạn xử lý danh nghĩa của Oak","Khoảng thời gian mục tiêu dùng để gom tín hiệu thành một đoạn xử lý."],
+  "One-step undercounts against code reference": ["Số bản ghi đếm thiếu đúng một bước so với mã gốc","Đếm bản ghi mà bản kiểm tra cho kết quả thấp hơn bản tham chiếu đúng một bước."],
+  "Maximum count discrepancy": ["Chênh lệch lớn nhất về số bước","Chênh lệch tuyệt đối lớn nhất giữa các kết quả đếm đang được đối chiếu."],
+  "Author-reference count agreement": ["Mức khớp số bước với mã tác giả","Tỷ lệ hoặc số lần cho cùng tổng bước với bản tác giả trên cùng đầu vào."],
+  "Trials with a positive step count": ["Lượt tạo ra ít nhất một bước","Đếm lượt có đầu ra từ một bước trở lên. Với bài thử lắc tại chỗ, các lượt này là đếm nhầm."],
+  "Positive trials": ["Lượt có bước bị đếm nhầm","Đếm lượt lắc máy mà thuật toán phát ra ít nhất một bước. Một lượt có thể có nhiều bước đếm nhầm."],
+  "Step total in qualified bouts": ["Tổng số bước trong các lượt đủ điều kiện","Cộng số bước của các lượt có tham chiếu hợp lệ. Có thể đối chiếu tổng này với tổng số bước tham chiếu."],
+  "False steps per observed minute": ["Số bước đếm nhầm mỗi phút quan sát","Lấy tổng bước đếm nhầm chia cho tổng thời gian quan sát tính theo phút."],
+  "Accumulated false distance": ["Tổng quãng đường bị tính nhầm","Quãng đường do các bước đếm nhầm tạo ra theo độ dài bước giả định. Giá trị cộng dồn qua tập thử."],
+  "Estimated/reference count": ["Tổng bước ước tính so với tổng tham chiếu","Tính tỷ lệ tổng bước ước tính trên tổng bước tham chiếu. Một trăm phần trăm nghĩa là hai tổng bằng nhau."],
+  "Accumulated transition spillover": ["Tổng thời gian nhãn cũ còn sót sau chuyển trạng thái","Cộng thời gian thuật toán còn gán nhãn cũ sau mốc chuyển đã biết trong các đoạn được thử."],
+  "Share of time labelled UNKNOWN": ["Tỷ lệ thời gian chưa xác định được hoạt động","Phần thời gian thuật toán trả về UNKNOWN trong phạm vi ghi trên thẻ. Tỷ lệ này cho biết mức bỏ trống kết quả."],
+  "No-fix fallback activations": ["Số lần kích hoạt chế độ dự phòng khi thiếu GPS","Đếm lần nhánh dự phòng được bật trong tình huống thiếu vị trí GPS. Xem nhãn bài thử để biết bật đúng hay nhầm."],
+  "Prediction-eligible positive trials": ["Lượt lắc đếm nhầm trong phần đủ điều kiện dự đoán","Đếm lượt phát sinh bước đếm nhầm khi chỉ xét dữ liệu đủ điều kiện tạo dự đoán."],
+  "Prediction-eligible false steps per minute": ["Bước nhầm mỗi phút đủ điều kiện dự đoán","Lấy số bước đếm nhầm chia cho số phút của phần dữ liệu đủ điều kiện dự đoán."],
+  "Classification accuracy": ["Tỷ lệ phân loại đúng","Tỷ lệ mẫu có nhãn dự đoán khớp nhãn tham chiếu trong tập thử. Cách tính trường hợp bỏ qua tùy giao thức."],
+  "False-positive rate": ["Tỷ lệ báo nhầm khi sự kiện vắng mặt","Trong các mẫu thực sự âm tính, tính phần bị thuật toán báo là dương tính."],
+  "Walking sensitivity": ["Tỷ lệ phát hiện được lúc đi bộ","Trong các cửa sổ thực sự là đi bộ, tính phần được nhận ra. Mẫu số là các cửa sổ có nhãn đi bộ."],
+  "Non-walking specificity": ["Tỷ lệ nhận đúng lúc không đi bộ","Trong các cửa sổ thực sự không đi bộ, tính phần được nhận đúng cần loại khỏi nhóm đi bộ."],
+  "F1": ["Điểm tổng hợp F1","Kết hợp tỷ lệ báo đúng trong các lần báo và tỷ lệ phát hiện trong các trường hợp đúng. Điểm giảm khi một trong hai thấp."],
+  "UNKNOWN windows": ["Số cửa sổ chưa xác định","Đếm các đoạn thời gian mà thuật toán trả về UNKNOWN thay vì chọn một nhãn hoạt động."],
+  "Emissions per observed minute": ["Số đầu ra mỗi phút quan sát","Số lần thuật toán phát ra đầu ra được tính trong bài thử, chia cho số phút quan sát."],
+  "False positive steps": ["Số bước báo nhầm","Đếm số bước thuật toán tạo ra ở phần dữ liệu có nhãn không có bước thật theo quy tắc bài thử."],
+  "Missed genuine steps": ["Số bước thật bị bỏ sót","Đếm mức thiếu so với số bước tham chiếu trong các phần đánh giá bước thật. Kiểm tra nguồn để biết cách đối chiếu theo tổng hay từng sự kiện."],
+  "Transition spillover": ["Nhãn còn sót khi chuyển hoạt động","Đo phần đầu ra vẫn thuộc hoạt động trước sau khi tham chiếu đã chuyển hoạt động."],
+  "Recovery latency": ["Độ trễ phục hồi","Thời gian từ mốc cần phục hồi theo kịch bản đến lúc có đầu ra hợp lệ trở lại."],
+  "Event recall": ["Tỷ lệ phát hiện từng sự kiện","Đo phần sự kiện tham chiếu có đầu ra đúng mốc theo quy tắc ghép. Cần nhãn theo thời gian để tính."],
+  "Running recall": ["Tỷ lệ nhận ra lúc chạy","Trong các mẫu có nhãn chạy, đo tỷ lệ được thuật toán nhận đúng là chạy."],
+  "Count WAPE": ["Sai số đếm bước theo tổng số bước","Lấy tổng độ lệch tuyệt đối chia cho tổng số bước tham chiếu. Lượt có nhiều bước góp nhiều hơn vào mẫu số."],
+  "Positive nuisance trials": ["Lượt nhiễu có bước đếm nhầm","Đếm lượt lắc hoặc gây nhiễu làm phát ra ít nhất một bước theo kịch bản không di chuyển."],
+  "Stationary false steps": ["Số bước đếm nhầm khi đứng yên","Đếm các bước thuật toán báo trong phần tín hiệu đã biết là đứng yên."],
+  "Shipping Xu internal grid": ["Nhịp lấy mẫu nội bộ của Xu đang dùng","Khoảng thời gian hoặc tần số mà bản Xu trong ứng dụng dùng để đưa tín hiệu về lưới đều."],
+  "Recorded source step-count label": ["Số bước tham chiếu do nguồn ghi","Số bước được ghi vào dữ liệu gốc của ca thử. Nếu hai nguồn ghi khác nhau, mỗi nhãn tạo một điều kiện chấm riêng."],
+  "Cases with >1 extra absolute count error": ["Số lượt tăng sai số trên một bước","Đếm lượt mà độ lệch tuyệt đối của ứng viên lớn hơn mốc đối chiếu trên một bước."],
+  "Individual nuisance trials with increased counts": ["Số lượt nhiễu đếm nhiều hơn","Đếm lượt nhiễu mà ứng viên báo nhiều bước hơn phương án đối chiếu."],
+  "Preregistered screening guard disposition": ["Kết quả qua điều kiện sàng lọc đã định","Ghi nhận ứng viên có đạt các điều kiện định trước cho vòng thử này hay không."],
+  "Xu internal resample period": ["Khoảng lấy mẫu lại của Xu","Khoảng thời gian giữa hai mẫu sau khi bản Xu đưa tín hiệu về lưới đều."],
+  "Xu grid reset gap limit": ["Ngưỡng khoảng trống để đặt lại lưới Xu","Khoảng gián đoạn tín hiệu đủ lớn để quy tắc lấy mẫu lại phải bắt đầu đoạn mới."],
+  "Xu adaptation FIR tap count": ["Số hệ số lọc FIR của bản Xu chỉnh sửa","Số trọng số được dùng để trộn các mẫu trong phép lọc tín hiệu. Đây là cấu hình xử lý."],
+  "Cadence MAE": ["Sai số nhịp bước trung bình","Số bước mỗi phút lệch trung bình bao nhiêu so với nhịp tham chiếu."],
+  "Cadence RMSE": ["Sai số nhịp bước RMSE","Đo độ lệch nhịp bước so với nhịp tham chiếu, nhấn mạnh những lần lệch nhiều."],
+  "Cadence jitter": ["Mức dao động của nhịp bước","Đo nhịp hiển thị thay đổi nhanh đến đâu giữa các mốc. Dao động thấp có thể làm hiển thị ổn định hơn."],
+  "Active cadence MAE": ["Sai số nhịp bước khi đang hoạt động","Số bước mỗi phút lệch trung bình trong phần có hoạt động theo tham chiếu."],
+  "Active cadence RMSE": ["RMSE nhịp bước khi đang hoạt động","Sai số nhịp bước trong phần đang di chuyển. RMSE làm các chênh lệch lớn ảnh hưởng nhiều hơn."],
+  "Active cadence bias": ["Nhịp bước tính dư hoặc thiếu khi đang hoạt động","Nhịp ước tính trừ nhịp tham chiếu. Dương là tính nhanh hơn, âm là chậm hơn tham chiếu."],
+  "P90 absolute cadence error": ["Sai số nhịp bước ở phân vị 90","Khoảng 90% điểm đo lệch không lớn hơn mức này."],
+  "P95 absolute cadence error": ["Sai số nhịp bước ở phân vị 95","Khoảng 95% điểm đo lệch không lớn hơn mức này."],
+  "Stop decay latency": ["Độ trễ giảm nhịp sau khi dừng","Đo từ lúc dừng đến lúc nhịp hiển thị giảm tới mức quy định của bài thử."],
+  "Stationary mean cadence": ["Nhịp bước trung bình khi đứng yên","Nhịp trung bình thuật toán vẫn báo ở phần tham chiếu đứng yên. Gần 0 nghĩa là ít báo nhịp dư."],
+  "Displayed cadence": ["Nhịp bước hiển thị","Số bước mỗi phút mà ứng dụng hiển thị trong tình huống được đưa vào bài thử."],
+  "Sensor-to-display latency": ["Độ trễ từ cảm biến tới màn hình","Đo thời gian từ khi cảm biến ghi tín hiệu tới lúc người dùng thấy kết quả."],
+  "Cadence nominal window": ["Độ dài cửa sổ tính nhịp","Khoảng thời gian danh nghĩa dùng để gom bước và tính nhịp."],
+  "Cadence inactivity timeout": ["Thời gian chờ khi không còn bước","Thời gian thuật toán đợi trước khi xử lý tình huống tín hiệu bước ngừng xuất hiện."],
+  "Cadence minimum supported window": ["Cửa sổ ngắn nhất để tính nhịp","Khoảng thời gian tối thiểu cần đủ bằng chứng trước khi ước tính nhịp."],
+  "Cadence upper guard": ["Giới hạn nhịp tối đa","Ngưỡng cấu hình dùng để nhận diện hoặc chặn nhịp cao bất thường."],
+  "Step-length MAE": ["Sai số độ dài bước trung bình","Trung bình mỗi bước được ước tính dài hoặc ngắn hơn số tham chiếu bao nhiêu."],
+  "Adaptive length coverage": ["Tỷ lệ ước tính được độ dài bước thích ứng","Trong các cơ hội đánh giá, cho biết bao nhiêu có đủ dữ liệu để áp dụng công thức thích ứng."],
+  "Step-length RMSE": ["Sai số độ dài bước RMSE","Đo độ lệch độ dài bước và nhấn mạnh những lần ước tính sai nhiều."],
+  "Session MAPE": ["Sai số phần trăm trung bình theo phiên","Tính độ lệch theo phần trăm giá trị tham chiếu cho từng phiên rồi lấy trung bình."],
+  "Training-fit step-length MAE": ["Sai số độ dài bước trên dữ liệu dùng để khớp mô hình","Mức khớp của mô hình với dữ liệu dùng để ước tính hệ số. Dùng ca giữ lại để đánh giá khả năng áp dụng sang người khác."],
+  "Total travelled-distance error": ["Sai số tổng quãng đường di chuyển","So quãng đường cộng dồn từ các bước với tổng quãng đường tham chiếu."],
+  "Walking full-cohort coefficient a": ["Hệ số a khi khớp mô hình đi bộ","Hệ số trong công thức độ dài bước được khớp với toàn bộ nhóm đi bộ. Phương trình gốc cho biết hệ số nhân với biến nào."],
+  "Walking full-cohort coefficient b": ["Hệ số b khi khớp mô hình đi bộ","Hệ số trong công thức độ dài bước được khớp với toàn bộ nhóm đi bộ. Phương trình gốc cho biết hệ số nhân với biến nào."],
+  "Walking full-cohort coefficient c": ["Hệ số c khi khớp mô hình đi bộ","Hệ số trong công thức độ dài bước được khớp với toàn bộ nhóm đi bộ. Phương trình gốc cho biết hệ số nhân với biến nào."],
+  "Walking height min": ["Cận dưới chiều cao của mô hình đi bộ","Chiều cao tối thiểu được nêu cho phạm vi áp dụng công thức đi bộ."],
+  "Walking height max": ["Cận trên chiều cao của mô hình đi bộ","Chiều cao tối đa được nêu cho phạm vi áp dụng công thức đi bộ."],
+  "Walking cadence min": ["Cận dưới nhịp bước đi bộ","Nhịp thấp nhất được nêu cho phạm vi áp dụng công thức đi bộ."],
+  "Walking cadence max": ["Cận trên nhịp bước đi bộ","Nhịp cao nhất được nêu cho phạm vi áp dụng công thức đi bộ."],
+  "Running full-cohort coefficient a": ["Hệ số a khi khớp mô hình chạy","Hệ số trong công thức độ dài bước được khớp với toàn bộ nhóm chạy. Phương trình gốc cho biết hệ số nhân với biến nào."],
+  "Running full-cohort coefficient b": ["Hệ số b khi khớp mô hình chạy","Hệ số trong công thức độ dài bước được khớp với toàn bộ nhóm chạy. Phương trình gốc cho biết hệ số nhân với biến nào."],
+  "Running full-cohort coefficient c": ["Hệ số c khi khớp mô hình chạy","Hệ số trong công thức độ dài bước được khớp với toàn bộ nhóm chạy. Phương trình gốc cho biết hệ số nhân với biến nào."],
+  "Running height min": ["Cận dưới chiều cao của mô hình chạy","Chiều cao tối thiểu được nêu cho phạm vi áp dụng công thức chạy."],
+  "Running height max": ["Cận trên chiều cao của mô hình chạy","Chiều cao tối đa được nêu cho phạm vi áp dụng công thức chạy."],
+  "Running cadence min": ["Cận dưới nhịp bước chạy","Nhịp thấp nhất được nêu cho phạm vi áp dụng công thức chạy."],
+  "Running cadence max": ["Cận trên nhịp bước chạy","Nhịp cao nhất được nêu cho phạm vi áp dụng công thức chạy."],
+  "Macro-F1": ["Điểm F1 trung bình giữa các lớp","Tính F1 riêng từng lớp rồi lấy trung bình, mỗi lớp có trọng số bằng nhau dù số mẫu khác nhau."],
+  "Classification coverage": ["Tỷ lệ mẫu được gán nhãn","Tỷ lệ mẫu mà hệ thống trả về một nhãn dự đoán đủ điều kiện. Mẫu bỏ qua làm giảm độ phủ."],
+  "Indoor recall": ["Tỷ lệ nhận ra môi trường trong nhà","Trong số mẫu tham chiếu là trong nhà, tính phần được dự đoán đúng là trong nhà."],
+  "Outdoor recall": ["Tỷ lệ nhận ra môi trường ngoài trời","Trong số mẫu tham chiếu là ngoài trời, tính phần được dự đoán đúng là ngoài trời."],
+  "Indoor precision": ["Độ tin cậy khi báo trong nhà","Trong số mẫu được dự đoán trong nhà, tính phần thực sự có nhãn trong nhà."],
+  "Outdoor precision": ["Độ tin cậy khi báo ngoài trời","Trong số mẫu được dự đoán ngoài trời, tính phần thực sự có nhãn ngoài trời."],
+  "Confusion matrix": ["Bảng phân loại đúng, nhầm và bỏ qua","Hàng là môi trường thực tế, cột là nhãn dự đoán. Đọc ô cùng nhãn để biết số đúng, ô khác nhãn để biết số nhầm, cột cuối để biết số bỏ qua hoặc đang chuyển trạng thái."],
+  "Median transition delay": ["Độ trễ chuyển trạng thái ở giữa","Một nửa các chuyển trạng thái ghép được có độ trễ không lớn hơn mức này, theo quy ước thời gian của bài thử."],
+  "Overall macro-F1": ["Điểm F1 trung bình trên cả tập","Tính F1 riêng từng lớp rồi lấy trung bình trên toàn bộ phần dữ liệu được báo cáo."],
+  "Walking macro-F1": ["Điểm F1 trung bình khi đang đi bộ","Tính trung bình F1 của các lớp phân loại trong phần dữ liệu đi bộ."],
+  "Still macro-F1": ["Điểm F1 trung bình khi đứng yên","Tính trung bình F1 của các lớp phân loại trong phần dữ liệu đứng yên."],
+  "Indoor F1": ["Điểm F1 cho nhãn trong nhà","Gộp độ tin cậy của nhãn trong nhà với khả năng nhận ra các mẫu thật sự trong nhà."],
+  "Outdoor F1": ["Điểm F1 cho nhãn ngoài trời","Gộp độ tin cậy của nhãn ngoài trời với khả năng nhận ra các mẫu thật sự ngoài trời."],
+  "Accuracy among evaluated": ["Tỷ lệ đúng trong số mẫu được chấm","Tính tỷ lệ dự đoán đúng trên các mẫu đủ điều kiện đánh giá của giao thức."],
+  "Macro-F1 including abstention": ["Điểm F1 trung bình có tính mẫu bỏ qua","Cho mỗi lớp trọng số bằng nhau và tính đến mẫu bỏ qua theo quy tắc chấm của giao thức."],
+  "F1 (reported)": ["Điểm F1 do nguồn công bố","Gộp độ tin cậy và tỷ lệ phát hiện theo định nghĩa và tập mẫu của bài báo hay báo cáo gốc."],
+  "Synthetic classification accuracy": ["Tỷ lệ đúng khi phân loại dữ liệu giả lập","Tỷ lệ khớp nhãn đã đặt sẵn trong kịch bản giả lập."],
+  "Synthetic macro-F1": ["Điểm F1 trung bình trên dữ liệu giả lập","Tính F1 riêng từng lớp của kịch bản giả lập rồi lấy trung bình."],
+  "Transition detection delay": ["Độ trễ báo chuyển môi trường","Chênh lệch thời điểm thuật toán báo chuyển và thời điểm chuyển đã ghi trong tham chiếu."],
+  "Handover events logged": ["Số lần bàn giao được ghi nhận","Đếm các chuyển đổi mà hệ thống ghi lại giữa hai trạng thái hoặc đường xử lý."],
+  "Accuracy": ["Tỷ lệ kết quả đúng","Số trường hợp khớp tham chiếu chia cho số trường hợp được chấm theo giao thức ghi trên thẻ."],
+  "Precision": ["Tỷ lệ báo đúng trong các lần báo","Trong số trường hợp thuật toán gán nhãn đang xét, đo phần đúng theo tham chiếu."],
+  "Recall": ["Tỷ lệ phát hiện trong các trường hợp đúng","Trong số trường hợp thực sự thuộc nhãn đang xét, đo phần được phát hiện."],
+  "Transition detection accuracy": ["Tỷ lệ phát hiện đúng lần chuyển","Đo phần lần chuyển được nhận ra theo quy tắc và dung sai của nghiên cứu."],
+  "Mean transition delay": ["Độ trễ chuyển môi trường trung bình","Lấy trung bình chênh lệch thời điểm báo chuyển và mốc tham chiếu cho các lần được đánh giá."],
+  "Average accuracy": ["Tỷ lệ đúng trung bình","Lấy trung bình các điểm chính xác theo cách gộp mà nguồn nêu. Mỗi nhóm có thể được tính riêng trước khi gộp."],
+  "Reduced-input parity fixture windows": ["Số cửa sổ đối chiếu với đầu vào rút gọn","Đếm cửa sổ của bài kiểm tra dùng để xác nhận hai bản cho kết quả khớp khi thiếu bớt kênh."],
+  "Conflict fixtures passed": ["Số ca xung đột vượt qua kiểm tra","Đếm các ca đầu vào xung đột cho kết quả đúng theo hành vi đã định."],
+  "Suite checks passed": ["Số kiểm tra trong bộ đạt","Đếm phép kiểm có kết quả trùng với kỳ vọng đã định trong bộ đã chạy."],
+  "Suite checks skipped": ["Số kiểm tra trong bộ bị bỏ qua","Đếm phép kiểm đã liệt kê nhưng không được chạy trong đợt này."],
+  "IOD GPS cache capture age upper bound, exclusive": ["Cận tuổi tối đa của vị trí GPS lưu tạm dùng cho phân loại","Vị trí phải mới hơn ngưỡng thời gian này mới được dùng. Mẫu đúng bằng ngưỡng nằm ngoài phạm vi."],
+  "STOP precision": ["Độ tin cậy khi báo đã dừng","Trong các mốc thuật toán báo dừng, tính phần thực sự dừng theo nhãn."],
+  "STOP recall": ["Tỷ lệ nhận ra lúc dừng","Trong các mốc tham chiếu thật sự dừng, tính phần được nhận diện đúng."],
+  "STOP F1": ["Điểm tổng hợp nhận diện dừng","Kết hợp độ tin cậy khi báo dừng với tỷ lệ phát hiện tình huống thực sự dừng."],
+  "Epoch accuracy": ["Tỷ lệ gán đúng trạng thái từng mốc","Đếm phần mốc thời gian dự đoán có nhãn khớp tham chiếu trong tập đánh giá."],
+  "False STOP onsets": ["Số lần bắt đầu dừng giả","Đếm lần thuật toán chuyển sang trạng thái dừng trong khi tham chiếu cho biết vẫn di chuyển."],
+  "False onset rate": ["Số lần báo bắt đầu dừng nhầm theo thời gian","Lấy tổng số lần báo bắt đầu dừng giả chia theo thời lượng quan sát."],
+  "False STOP epochs": ["Số mốc báo dừng nhầm","Đếm các mốc có dự đoán dừng trong phần tham chiếu đang di chuyển. Một lần dừng giả có thể kéo dài nhiều mốc."],
+  "STOP bouts containing TRIP": ["Đoạn báo dừng có chứa di chuyển","Đếm các đoạn dừng dự đoán chồng lên hoạt động di chuyển trong tham chiếu."],
+  "Median paired stop delay": ["Độ trễ phát hiện dừng ở giữa","Một nửa mốc dừng ghép được có độ trễ không lớn hơn mức này. Chỉ xét những sự kiện ghép thành công."],
+  "Stop transition coverage": ["Tỷ lệ ghép được mốc dừng","Phần mốc dừng tham chiếu có dự đoán ghép được theo cửa sổ thời gian quy định."],
+  "Median paired resume delay": ["Độ trễ phát hiện đi tiếp ở giữa","Một nửa mốc đi tiếp ghép được có độ trễ không lớn hơn mức này."],
+  "Resume transition coverage": ["Tỷ lệ ghép được mốc đi tiếp","Phần mốc tiếp tục di chuyển tham chiếu có lần chuyển dự đoán khớp trong dung sai."],
+  "Balanced accuracy": ["Tỷ lệ phát hiện trung bình giữa các lớp","Lấy trung bình tỷ lệ phát hiện của từng lớp, cho lớp ít mẫu trọng số ngang lớp nhiều mẫu."],
+  "Final moving time": ["Thời gian di chuyển cuối cùng","Tổng thời gian kết quả cuối ghi nhận đang di chuyển trong bài thử."],
+  "Final energy estimate": ["Năng lượng ước tính cuối cùng","Số kcal đầu ra được tính từ thời gian và cấu hình bài thử. Độ chính xác sinh lý cần nguồn đo độc lập."],
+  "Final distance": ["Quãng đường cuối cùng","Tổng cự ly đầu ra ở cuối quy trình của bài thử."],
+  "Step-lane ticker inactivity threshold": ["Ngưỡng chờ khi không có tín hiệu bước","Thời gian không có cập nhật mà đường xử lý bước chấp nhận trước khi áp dụng quy tắc không hoạt động."],
+  "Indoor watchdog inactivity threshold": ["Ngưỡng chờ của bộ giám sát trong nhà","Thời gian thiếu cập nhật khiến cơ chế giám sát trong nhà áp dụng quy tắc hết hạn."],
+  "STOP epoch F1": ["Điểm F1 về dừng ở từng mốc","Tính F1 từ các nhãn dừng dự đoán và tham chiếu tính theo từng mốc thời gian."],
+  "Predicted STOP bouts overlapping TRIP": ["Đoạn báo dừng chồng với đoạn di chuyển","Đếm các khoảng được báo là dừng có giao với thời gian đang đi theo tham chiếu."],
+  "Median matched-resume delay": ["Độ trễ đi tiếp ở giữa trong các mốc ghép được","Một nửa sự kiện đi tiếp ghép được có độ trễ không lớn hơn mức này. Tỷ lệ ghép có thể khác giữa các phương án."],
+  "Matched resume transitions": ["Số mốc đi tiếp ghép được","Đếm mốc tham chiếu có lần chuyển dự đoán tương ứng theo quy tắc ghép thời gian."],
+  "Elapsed assessment span": ["Tổng khoảng thời gian đánh giá","Thời lượng của phần dữ liệu được đưa vào bài chấm."],
+  "Transition timing": ["Đo thời điểm chuyển trạng thái","Đánh giá ứng dụng báo dừng hoặc đi tiếp sớm hay muộn so với mốc quan sát độc lập."],
+  "Relative position RMSE": ["Sai số vị trí tương đối RMSE","Đo độ lệch của đường di chuyển so với tham chiếu quanh cùng điểm bắt đầu. RMSE nhấn mạnh những điểm lệch nhiều."],
+  "Endpoint RMSE": ["Sai số điểm cuối RMSE","Đo vị trí ở cuối đoạn mất tín hiệu lệch bao xa. Phép gộp RMSE làm những đoạn lệch lớn ảnh hưởng nhiều hơn."],
+  "Gap-distance MAE": ["Sai số quãng đường trung bình trong một đoạn mất GPS","Lấy độ lệch chiều dài từng đoạn mô phỏng mất GPS, rồi lấy trung bình trên các đoạn đủ dữ liệu."],
+  "Gap-distance bias": ["Quãng đường dư hoặc thiếu trong đoạn mất GPS","Giá trị có dấu của quãng đường ước tính trừ quãng đường tham chiếu trên các đoạn mất GPS."],
+  "Position coverage": ["Độ phủ ước tính vị trí","Số hoặc tỷ lệ mốc mất GPS vẫn có một tọa độ đầu ra. Xem mẫu số để phân biệt tập chung và tập được đưa vào thử."],
+  "Scalar coverage": ["Độ phủ ước tính bằng một giá trị","Số hoặc tỷ lệ mốc có đầu ra dạng độ dài hay quãng đường, kể cả khi phương pháp thiếu tọa độ."],
+  "Distance coverage": ["Độ phủ ước tính quãng đường","Số hoặc tỷ lệ đoạn có đủ kết quả để tính quãng đường."],
+  "Relative position MAE": ["Sai số vị trí tương đối trung bình","Trung bình mức lệch đường di chuyển so với tham chiếu khi đặt cùng điểm bắt đầu."],
+  "Paired gaps": ["Số đoạn mất GPS được so theo cặp","Đếm đoạn có cả hai đầu ra cần thiết để đối chiếu trong cùng điều kiện."],
+  "Relative-position RMSE": ["Sai số vị trí tương đối RMSE","Ước tính và tham chiếu dùng chung điểm đầu, sau đó đo sai số vị trí. RMSE nhấn mạnh chênh lệch lớn."],
+  "Position epochs available across all offered gaps": ["Số mốc vị trí trong tất cả đoạn đưa vào thử","Đếm mốc có đầu ra tọa độ trên toàn bộ các đoạn, gồm cả đoạn mà phương pháp bỏ trống."],
+  "Gyro worse for individual gap position": ["Số đoạn dùng con quay cho vị trí kém hơn","Đếm đoạn riêng mà phương án dùng con quay có sai số vị trí lớn hơn phương án đối chiếu."],
+  "Gyro worse for individual gap distance": ["Số đoạn dùng con quay cho quãng đường kém hơn","Đếm đoạn riêng mà phương án dùng con quay có sai số quãng đường lớn hơn phương án đối chiếu."],
+  "Gyro position improves by gap": ["Số đoạn có vị trí tốt hơn khi dùng con quay","Đếm đoạn mà sai số vị trí của phương án con quay giảm so với mốc so sánh."],
+  "Gyro position worsens by gap": ["Số đoạn có vị trí kém hơn khi dùng con quay","Đếm đoạn mà sai số vị trí của phương án con quay tăng so với mốc so sánh."],
+  "Gyro position ties by gap": ["Số đoạn có sai số vị trí ngang nhau","Đếm đoạn mà hai kết quả có mức sai số bằng nhau theo phép kiểm."],
+  "Worsened session aggregates": ["Số phiên có kết quả tổng hợp kém hơn","Đếm phiên mà kết quả gộp của phương án đang xét kém đi so với phương án đối chiếu."],
+  "Distinct activity codes verified": ["Số mã hoạt động đã đối chiếu","Đếm mã hoạt động riêng biệt được kiểm tra trong bảng MET."],
+  "Reference rows verified": ["Số dòng tham chiếu đã đối chiếu","Đếm dòng trong bảng tham chiếu đã được kiểm tra với dữ liệu dùng trong ứng dụng."],
+  "Exact Dart/Deno lookup matches": ["Số lần tra bảng khớp giữa Dart và Deno","Đếm lần hai môi trường trả về cùng giá trị MET trên các đầu vào kiểm tra."],
+  "Assertions passed": ["Số điều kiện kiểm tra đạt","Đếm từng điều kiện kỹ thuật đạt theo đầu ra mong đợi của bộ thử."],
+  "Paired readback assertions": ["Số kiểm tra đối chiếu dữ liệu đọc lại","Đếm các kiểm tra so dữ liệu đã lưu với kết quả đọc lại theo cặp."],
+  "Independent validation": ["Kiểm chứng với phép đo độc lập","Ghi tình trạng đánh giá dựa trên nguồn tham chiếu độc lập. Giá trị trống cho biết chưa có kết quả phù hợp."],
+  "MET-eligible trials": ["Số lượt đủ dữ liệu áp dụng MET","Đếm các lượt có đủ điều kiện đầu vào để áp dụng hệ số cường độ hoạt động MET."],
+  "Returned calorie scalar": ["Số calo được trả về","Giá trị kcal mà quy trình ghi hoặc trả về. Đọc kèm trạng thái có dữ liệu để biết đó là ước tính khả dụng hay giá trị lưu tương thích."],
+  "Trials with calorie available": ["Số lượt có ước tính calo khả dụng","Đếm các lượt có ước tính hợp lệ theo quy tắc dữ liệu và thời gian của bài thử."],
+  "Supported moving time": ["Thời gian di chuyển có đủ bằng chứng","Cộng các khoảng hệ thống có đủ tín hiệu để xác nhận đang di chuyển."],
+  "Unknown active time": ["Thời gian đang ghi nhưng chưa rõ có di chuyển","Cộng thời gian buổi tập còn ghi mà chưa đủ bằng chứng để gán đang đi hay đứng yên."],
+  "Speed": ["Tốc độ tính được","Quãng đường chia cho thời gian theo quy tắc của bài thử. Đọc nguồn để biết dùng thời gian di chuyển hay thời gian đã trôi qua."],
+  "Calorie scalar": ["Giá trị calo trong kết quả","Số kcal do công thức trả về hoặc số được lưu theo quy ước tương thích. Kiểm tra trạng thái có dữ liệu trước khi diễn giải số 0."],
+  "Compendium distinct activity codes": ["Số mã hoạt động riêng trong bảng Compendium","Đếm mã tham chiếu duy nhất dùng khi tra hệ số cường độ hoạt động."],
+  "Compendium reference rows": ["Số dòng tham chiếu trong bảng Compendium","Đếm số hàng đã đưa vào phạm vi kiểm tra, gồm các hàng có thể dùng chung mã."],
+  "Dart/Deno lookup grid checks": ["Số tổ hợp tra bảng được đối chiếu giữa Dart và Deno","Đếm ca đầu vào trên lưới kiểm tra dùng để xác nhận kết quả tra bảng nhất quán."],
+  "Elapsed active": ["Tổng thời gian đang ghi","Số thời gian buổi tập ở trạng thái đang ghi theo bài thử, có thể gồm nhiều trạng thái di chuyển."],
+  "Supported moving": ["Thời gian ghi nhận có di chuyển","Phần thời gian đang ghi có đủ dữ liệu để xác nhận di chuyển."],
+  "Confirmed stationary": ["Thời gian xác nhận đứng yên","Phần thời gian đang ghi có đủ bằng chứng cho trạng thái đứng yên."],
+  "Unknown active": ["Thời gian chưa xác định chuyển động","Phần thời gian đang ghi mà tín hiệu chưa đủ để xác định di chuyển hay đứng yên."],
+  "Manual pause": ["Thời gian tạm dừng do người dùng","Khoảng thời gian ứng dụng ở trạng thái tạm dừng thủ công trong kịch bản này."],
+  "Elapsed average speed": ["Tốc độ trung bình theo thời gian đã trôi qua","Lấy quãng đường chia thời gian đã trôi qua theo quy tắc của kịch bản."],
+  "Elapsed average pace": ["Nhịp độ trung bình theo thời gian đã trôi qua","Số phút trung bình để đi hết một kilomet theo quãng đường và thời gian của kết quả."],
+  "Pending GPS rows": ["Số dòng GPS đang chờ xử lý","Đếm dòng dữ liệu GPS chưa được xác nhận xử lý tại thời điểm kiểm tra."],
+  "Pending step rows": ["Số dòng bước đang chờ xử lý","Đếm dòng dữ liệu bước chưa được xác nhận xử lý tại thời điểm kiểm tra."],
+  "Unavailable calories compatibility scalar": ["Giá trị lưu tương thích khi thiếu ước tính calo","Ứng dụng có thể lưu số 0 để tương thích trong tình huống thiếu ước tính. Trạng thái khả dụng cho biết dữ liệu calo có được đo hay tính hợp lệ."],
+  "Exact unit conversion, milliseconds per hour": ["Số mili giây trong một giờ","Hệ số chuyển đơn vị dùng để đổi thời lượng sang giờ."],
+  "Exact unit conversion, milliseconds per minute": ["Số mili giây trong một phút","Hệ số chuyển đơn vị dùng để đổi thời lượng sang phút."],
+  "Canonical distance passes": ["Số ca đạt khi xử lý lại quãng đường","Đếm ca mà giá trị quãng đường do hệ thống xử lý lại khớp kỳ vọng của bài kiểm tra."],
+  "Exact recorded-distance preservation": ["Số ca giữ nguyên quãng đường đã ghi","Đếm trường hợp kết quả qua lưu hoặc xử lý lại vẫn giữ đúng giá trị quãng đường gốc."],
+  "Exact client/archive/raw preservation": ["Số ca giữ nguyên dữ liệu cục bộ, lưu trữ và dữ liệu thô","Đếm trường hợp các bản sao và dữ liệu thô vẫn khớp theo quy tắc kiểm tra."],
+  "Outputs preserved": ["Số đầu ra được giữ khi đọc lại","Đếm kết quả còn giữ nguyên sau chu trình lưu và mở lại trong bài thử."],
+  "Positive step distances zeroed": ["Số quãng đường từ bước bị đưa về 0","Đếm ca mà quãng đường cục bộ lớn hơn 0 trở thành 0 sau khi quy trình xử lý lại với đầu vào thiếu dữ liệu gốc."],
+  "P95 wall-clock latency": ["Thời gian xử lý ở phân vị 95","Khoảng 95% lượt chạy có thời gian thực không lớn hơn mức này trong môi trường thử."],
+  "Passed": ["Số ca đạt","Đếm ca đã chạy và đạt điều kiện kỳ vọng của bộ kiểm tra."],
+  "Skipped": ["Số ca bị bỏ qua","Đếm ca đã liệt kê mà đợt kiểm tra này không thực thi."],
+  "Failed": ["Số ca không đạt","Đếm ca đã được ghi nhận là lỗi hoặc không đạt. Kiểm tra nguồn để xem nguyên nhân."],
+  "Scoped assertions passed": ["Số điều kiện đạt trong phạm vi thử","Đếm phép kiểm đạt trong nhóm chức năng và điều kiện đã ghi nhận."],
+  "Exact recorded distance": ["Quãng đường ghi lại trong bài thử","Số mét hoặc kilomet ghi được tại đường xử lý đang kiểm tra, giữ độ chính xác theo nguồn."],
+  "Prospective checks passed": ["Số điều kiện đạt trong bài kiểm tra đề xuất","Đếm điều kiện đạt theo tiêu chí của ca kiểm tra dùng để đánh giá thay đổi hoặc giới hạn dự kiến."],
+  "Checkpoint timer period after eligible progress": ["Chu kỳ lưu điểm kiểm tra sau khi đủ điều kiện","Khoảng thời gian bộ hẹn giờ dùng để lưu trạng thái khi hoạt động đã đạt điều kiện tiến trình."],
+  "FAR/FRR calibration": ["Hiệu chỉnh tỷ lệ chấp nhận nhầm và từ chối nhầm","Đánh giá cân bằng giữa việc nhận sai và loại sai. Chỉ có thể chấm khi bộ kiểm có nhãn tham chiếu phù hợp."],
+  "AI-assisted functional walkthroughs": ["Số lượt thử thao tác có AI hỗ trợ","Đếm lượt quan sát tính năng trên ứng dụng hoặc giả lập với hỗ trợ của AI. Đây là số lượt quan sát."],
+  "Independent human forms received": ["Số phiếu đánh giá độc lập của người đã nhận","Đếm phiếu đánh giá trực tiếp từ người đánh giá. Đọc mẫu số để biết cần bao nhiêu phiếu theo quy trình."],
+  "Criterion result": ["Kết quả đối chiếu theo tiêu chí","Cho biết bài thử có kết quả so với mốc tham chiếu đủ điều kiện hay còn chờ thực hiện."],
+  "Issues": ["Số vấn đề được công cụ phát hiện","Đếm lỗi hoặc cảnh báo theo phạm vi và cấu hình của công cụ phân tích được báo cáo."],
+  "Passed assertions": ["Số phép kiểm có kết quả mong đợi","Đếm điều kiện đạt trong bộ kiểm thử được nêu, trong môi trường ghi kèm."],
+  "Elapsed time held in manual pause": ["Thời gian kiểm tra đồng hồ khi tạm dừng","Độ dài quan sát trong đó đồng hồ đã trôi qua được kiểm tra phải đứng yên khi tạm dừng thủ công."],
+  "Session rows while offline": ["Số bản ghi của buổi tập khi offline","Đếm số hàng đại diện cho buổi tập khi ứng dụng đang hoạt động thiếu kết nối."],
+  "Session rows after restart": ["Số bản ghi của buổi tập sau khi khởi động lại","Đếm số hàng của buổi tập tìm thấy khi mở lại ứng dụng."],
+  "MARS Functionality domain score": ["Điểm MARS cho tính năng","Điểm đánh giá lĩnh vực Tính năng theo quy trình MARS, cần các phiếu đánh giá đủ điều kiện."],
+  "Host checks passed": ["Số kiểm tra đạt trên máy tính","Đếm ca xác nhận hành vi phần mềm trong môi trường chạy thử máy tính."],
+  "Host checks errored": ["Số kiểm tra gặp lỗi trên máy tính","Đếm ca gặp lỗi thực thi hoặc môi trường. Đọc nguyên nhân trước khi quy lỗi cho thuật toán."],
+  "Criterion error": ["Sai số so với mốc tham chiếu","Chênh lệch giữa kết quả ứng dụng và nguồn đo độc lập phù hợp. Đơn vị thay đổi tùy kết quả được kiểm chứng."],
+  "Test outcomes": ["Kết quả thực thi bộ kiểm tra","Đếm riêng ca đạt, lỗi và bị bỏ qua trong lần chạy được ghi."],
+  "Physical observation": ["Quan sát trên thiết bị thật","Trạng thái kịch bản đo hoặc quan sát trực tiếp khi dùng thiết bị thật."],
+  "Walking raw IMU requested period": ["Khoảng lấy mẫu cảm biến yêu cầu khi đi bộ","Khoảng thời gian ứng dụng yêu cầu giữa hai mẫu quán tính khi đi bộ. Tần suất thực nhận cần đo riêng."],
+  "Running raw IMU requested period": ["Khoảng lấy mẫu cảm biến yêu cầu khi chạy","Khoảng thời gian ứng dụng yêu cầu giữa hai mẫu quán tính khi chạy. Tần suất thực nhận cần đo riêng."],
+  "Course metadata admission cap": ["Cận chấp nhận thông tin hướng chuyển động","Giới hạn độ bất định của dữ liệu hướng để được xem là đủ điều kiện theo cấu hình."],
+  "Nominal Dart IOD aggregation tick": ["Chu kỳ gom dữ liệu trong nhà–ngoài trời của Dart","Khoảng thời gian cấu hình mà Dart dùng để gom đầu vào cho phân loại môi trường."],
+  "Protected members": ["Số phần tử của tập kiểm chứng được bảo vệ","Đếm phần tử đã đủ điều kiện vào tập chấm được bảo vệ. Đọc cùng trạng thái phê duyệt và chấm điểm."],
+  "Status": ["Trạng thái bằng chứng","Ghi nhận mốc thực hiện hoặc quyết định của bài thử. Trạng thái chờ hay chưa thử tương ứng với kết quả đo còn trống."]
+};
 const state = {area:'all', view:'overview', page:0};
 const areaNames = {
   all:'Tất cả chủ đề', A:'GPS và quãng đường', B:'Đếm bước khi đi bộ', C:'Lọc chuyển động giả',
@@ -1058,6 +1362,7 @@ const translations = {
   'DEFERRED':'Hoãn','BLOCKED':'Đang bị chặn','NOT TESTED':'Chưa thử',
   'COMPARATOR':'Mốc so sánh','REFERENCE':'Tham chiếu','PUBLISHED REFERENCE':'Tham chiếu từ bài báo',
   'KNOWN FAILURE · local reconciliation':'Lỗi đã biết khi xử lý cục bộ',
+  'PASS':'Đạt','FAIL':'Không đạt','SKIPPED':'Bỏ qua','UNRESOLVED':'Chưa xác định','GATED':'Chờ đủ điều kiện',
   'Forest Oak vs Oxford':'So sánh Forest Oak và Oxford',
   'Forest Oak implementation parity':'Đối chiếu hai bản Forest Oak',
   'Shaking mistaken for Walking':'Số lượt lắc máy bị đếm nhầm',
@@ -1096,29 +1401,116 @@ const translations = {
   'CiTIUS · Validation':'CiTIUS · Tập kiểm tra','CiTIUS · Development':'CiTIUS · Tập phát triển',
   'All four cohorts':'Cả bốn nhóm'
 };
-const shortFindings = {
-  A:'Trong bài thử đi bộ, GPS thô cho vị trí sát tham chiếu hơn. Bộ hiệu chỉnh giảm sai số quãng đường giữa các điểm liền kề.',
-  B:'Bản Dart và bản Python gốc của Forest Oak cho cùng số bước ở 504/509 bản ghi.',
-  D:'AETRON vẫn dùng Xu để đếm bước chạy. Bài thử đứng yên còn ghi nhận bước đếm nhầm.',
-  E:'Trên dữ liệu ULISS, phương pháp phân tích tần số cho sai số nhịp bước thấp hơn cách đếm theo cửa sổ thời gian đã thử.',
-  F:'Mô hình tự điều chỉnh có lúc kém hơn cách ước tính theo chiều cao, gồm đi bộ tốc độ bình thường và chạy ở 3,5 m/s.',
-  G:'Cảm biến và bộ dữ liệu ảnh hưởng đáng kể đến kết quả phân loại trong nhà hay ngoài trời.',
-  H:'Trên STAGA, phương pháp Zheng nhận diện lúc dừng tốt hơn theo điểm F1. Thời gian nhận ra lúc tiếp tục dài hơn.',
-  I:'Trong các đoạn mất GPS cùng được chấm, dùng con quay hồi chuyển giảm sai số vị trí và tăng sai số quãng đường.',
-  J:'Đã đối chiếu bảng MET và công thức tính calo. Chưa có phép đo độc lập lượng calo cơ thể thực sự tiêu hao.',
-  K:'Lưu và đọc lại được 7/7 trường hợp. Ở bài thử worker thiếu dữ liệu thô, cả 5 quãng đường dương đều về 0.',
-  L:'Đã quan sát một lượt trên trình giả lập. Độ chính xác trên thiết bị thật chưa được thử và chưa có điểm MARS.'
+const units = {
+  'steps/trial':'bước/lượt thử','events':'sự kiện','gaps':'đoạn mất GPS','routes':'tuyến','rows':'dòng',
+  'loops':'vòng','vectors':'véc-tơ','ratio':'tỷ lệ','dimensionless':'không có đơn vị','absolute NIS':'độ lệch NIS',
+  'absolute':'độ lệch tuyệt đối','df':'bậc tự do','step':'bước','taps':'hệ số lọc','windows':'cửa sổ',
+  'events/h':'sự kiện/giờ','sessions':'phiên','codes':'mã','cases':'trường hợp','bouts':'lượt',
+  'recoveries':'lần khôi phục','forms':'phiếu','members':'phần tử','steps/min/s':'bước/phút mỗi giây',
+  'kcal storage sentinel':'giá trị kcal lưu tương thích','unavailable':'chưa đo'
 };
 
 const translate = value => Object.hasOwn(translations,value) ? translations[value] : value;
+const metricName = value => metricGuide[value]?.[0] ?? translate(value);
+const unitName = value => units[value] ?? translate(value);
 function groupTitle(group) {
   const title = translate(group.title);
   if (title !== group.title) return title;
   if (group.metric === 'Confusion matrix') return 'Bảng kết quả phân loại · '+group.title.split(' · ').slice(1).join(' · ');
-  return title.split(' · ').map(translate).join(' · ');
+  return title.split(' · ').map(metricName).join(' · ');
 }
-const supportLabel = value => value?.replace(/\b(bouts|recordings|trials|observed s|windows|checks)\b/g, word =>
-  ({bouts:'lượt đi',recordings:'bản ghi',trials:'lượt thử','observed s':'giây quan sát',windows:'cửa sổ',checks:'phép kiểm'})[word]);
+const supportWords = {
+  bouts:'lượt đi',recordings:'bản ghi',trials:'lượt thử','observed s':'giây quan sát',windows:'cửa sổ',
+  checks:'phép kiểm','matched epochs':'mốc cùng có dữ liệu','assessment epochs':'mốc được chấm',
+  epochs:'mốc đo',routes:'tuyến',sessions:'phiên',people:'người','matched strides':'sải có tham chiếu',
+  strides:'sải',trace:'chuỗi tín hiệu',samples:'mẫu',gaps:'đoạn mất GPS','transitions matched':'lần chuyển ghép được',
+  'required forms':'phiếu cần có','human forms':'phiếu từ người đánh giá','local emulator pilot':'lượt dùng giả lập cục bộ',
+  'eligible completed evaluations':'lượt đánh giá đủ điều kiện'
+};
+const supportPattern = new RegExp('\\b('+Object.keys(supportWords).sort((a,b)=>b.length-a.length).join('|')+')\\b','g');
+const supportLabel = value => value?.replace(supportPattern,word=>supportWords[word]);
+const readings = {
+  A:{
+    headline:'Tọa độ sát hơn và quãng đường sát hơn là hai kết quả khác nhau',
+    explain:() => `Trên 10 tuyến đi bộ TU Wien, GPS thô có sai số vị trí RMSE <strong>${result('a-tu-phase-rmse-m','Raw GNSS')} m</strong>, thấp hơn ${result('a-tu-phase-rmse-m','P01 + P02 heading-aware AEKF')} m của bộ hiệu chỉnh. Khi tính chiều dài từng đoạn giữa hai điểm liền kề, bộ hiệu chỉnh giảm sai số từ <strong>${result('a-tu-phase-mean-adjacent-distance-error-pct','Raw GNSS')}% xuống ${result('a-tu-phase-mean-adjacent-distance-error-pct','P01 + P02 heading-aware AEKF')}%</strong>. Một đường đi có thể lệch vị trí nhưng vẫn gần đúng độ dài từng đoạn.`,
+    links:[['a-tu-phase-rmse-m','Sai số vị trí'],['a-tu-phase-mean-adjacent-distance-error-pct','Sai số từng đoạn']]
+  },
+  B:{
+    headline:'Hai bản Forest Oak cho cùng số bước ở hầu hết bản ghi',
+    explain:() => `<strong>${result('oak-parity','Forest Oak Dart core',null,'All four cohorts')}</strong> nghĩa là bản Dart và bản Python gốc cho cùng số bước ở 504 trong 509 bản ghi. Muốn biết bộ đếm sai bao nhiêu bước, xem biểu đồ sai số có số bước tham chiếu theo từng bộ dữ liệu.`,
+    links:[['oak-parity','Đối chiếu hai bản'],['oak-oxford-mae','Sai số đếm bước']]
+  },
+  C:{
+    headline:'Forest Oak đếm sát hơn khi đi bộ, hai ứng viên lọc lắc máy tốt hơn',
+    explain:() => `Khi đứng yên lắc máy, Forest Oak báo có bước trong <strong>${result('shake-positive','Forest Oak',null,'ShakeUnlock · Standing')}</strong> lượt. Trên 52 lượt đi bộ, Forest Oak lệch <strong>${result('genuine-mae-citius_validation','Forest Oak',2)} bước/lượt</strong>. P17 SVM lệch ${result('genuine-mae-citius_validation','P17 SVM',2)}, C1 RF-40 lệch ${result('genuine-mae-citius_validation','C1 RF-40',2)}. AETRON giữ Forest Oak vì ưu tiên đếm đúng khi đi bộ.`,
+    links:[['shake-positive','Lượt lắc đếm nhầm'],['genuine-mae-citius_validation','Sai số đi bộ']]
+  },
+  D:{
+    headline:'Bộ đếm bước chạy Xu có thể báo bước khi đứng yên',
+    explain:() => `Bản Xu đang dùng báo <strong>${result('xu-stationary','Shipping Xu',0)} bước</strong> trên một tín hiệu đứng yên giả lập. Hai bản thử trả về 0 trên tín hiệu đó, nhưng vẫn báo bước nhầm khi chạy lại dữ liệu lắc máy. Bản Xu hiện tại được giữ và lỗi này vẫn cần kiểm chứng ngoài thực tế.`,
+    links:[['xu-stationary','Ca đứng yên giả lập'],['xu-shake-rate','Số bước nhầm khi lắc']]
+  },
+  E:{
+    headline:'Nhịp bước càng gần tham chiếu thì số bước/phút hiển thị càng sát',
+    explain:() => `Trên 1.502 sải có tham chiếu ở ULISS, cách phân tích tần số lệch trung bình <strong>${result('uliss-cadence-pool','Renaudin spectral')} bước/phút</strong>, so với ${result('uliss-cadence-pool','Historical Oxford count window')} của phương pháp đếm theo khoảng thời gian. Kết quả áp dụng cho dữ liệu chạy lại này.`,
+    links:[['uliss-cadence-pool','Sai số nhịp bước']]
+  },
+  F:{
+    headline:'Mô hình ước tính độ dài bước có thể tốt hơn trung bình và kém hơn ở một nhóm',
+    explain:() => `Trên 114 phiên đi bộ, mô hình tự điều chỉnh giảm sai số trung bình từ ${result('length-walking-all-mae_cm','Height-ratio baseline')} xuống <strong>${result('length-walking-all-mae_cm','Adaptive height–frequency · LOSO')} cm mỗi bước</strong>. Riêng 40 phiên đi bộ tốc độ bình thường, sai số tăng từ ${result('length-walking-speed-mae_cm','Height-ratio baseline',2,'SLEDataset2 · normal')} lên <strong>${result('length-walking-speed-mae_cm','Adaptive height–frequency · LOSO',2,'SLEDataset2 · normal')} cm</strong>.`,
+    links:[['length-walking-all-mae_cm','Toàn nhóm đi bộ'],['length-walking-speed-mae_cm','Theo tốc độ']]
+  },
+  G:{
+    headline:'Độ chính xác cho biết bao nhiêu mốc được gán đúng trong nhà hoặc ngoài trời',
+    explain:() => `Trên 201.731 mốc của CIOD, C-Mobile trên Android gán đúng <strong>${result('g-ciod-day-all-matched-accuracy','C-Mobile · Android',1,null,100)}%</strong>, còn CAP-ALSTM trên cùng cấu hình so sánh Android đạt ${result('g-ciod-day-all-matched-accuracy','CAP-ALSTM · Android',1,null,100)}%. Mở bảng phân loại để xem nhầm theo hướng nào và bao nhiêu mốc bị bỏ qua.`,
+    links:[['g-ciod-day-all-matched-accuracy','Tỷ lệ đúng'],['g-ciod-day-all-matched-confusion','Số mốc đúng, nhầm và bỏ qua']]
+  },
+  H:{
+    headline:'Nhận ra lúc dừng tốt hơn có thể đi kèm phát hiện đi tiếp muộn hơn',
+    explain:() => `Trên STAGA, điểm F1 nhận diện dừng tăng từ <strong>${result('h-staga-f1','Legacy Auto-Pause · speed gate')}% lên ${result('h-staga-f1','Causal Zheng · 100 m / 120 s')}%</strong> với phương án Zheng. Trong các lần đi tiếp ghép được với tham chiếu của từng phương án, độ trễ ở giữa tăng từ ${result('h-staga-resume-timing','Legacy Auto-Pause · speed gate',0)} lên <strong>${result('h-staga-resume-timing','Causal Zheng · 100 m / 120 s',0)} giây</strong>. Hai phép đo trả lời hai câu hỏi khác nhau.`,
+    links:[['h-staga-f1','Nhận diện dừng'],['h-staga-resume-timing','Độ trễ khi đi tiếp']]
+  },
+  I:{
+    headline:'Khi mất GPS, cùng một cách tính cho vị trí sát hơn và quãng đường lệch hơn',
+    explain:() => `Trên 27 đoạn chung, dùng con quay hồi chuyển giảm sai số vị trí từ ${result('i-matched-position-rmse-m','Constant velocity')} xuống <strong>${result('i-matched-position-rmse-m','Gyroscope-assisted PDR')} m</strong>, so với giữ vận tốc. Sai số quãng đường trung bình lại tăng từ ${result('i-matched-gap-distance-mae-m','Constant velocity')} lên <strong>${result('i-matched-gap-distance-mae-m','Gyroscope-assisted PDR')} m mỗi đoạn</strong>.`,
+    links:[['i-matched-position-rmse-m','Vị trí'],['i-matched-gap-distance-mae-m','Quãng đường']]
+  },
+  J:{
+    headline:'Khớp bảng tính calo chỉ xác nhận cách tính',
+    explain:() => `<strong>${result('j-wp15-compendium-lookup','Compendium MET lookup')}</strong> lần tra khớp nghĩa là Dart và Deno trả về cùng hệ số cường độ hoạt động trên các đầu vào đã thử. Muốn biết số kcal gần mức cơ thể thực sự tiêu hao đến đâu, cần phép đo năng lượng độc lập.`,
+    links:[['j-wp15-compendium-lookup','Đối chiếu bảng hệ số']]
+  },
+  K:{
+    headline:'Lưu trên máy thành công và xử lý lại có thể cho kết quả khác nhau',
+    explain:() => `<strong>${result('k-v2-isar','Isar save → close → reopen')}</strong> trường hợp giữ nguyên kết quả sau lưu, đóng và mở lại. Trong bài thử xử lý lại thiếu dữ liệu GPS và khoảng bước gốc, <strong>${result('k-v2-worker','Canonical worker')}</strong> quãng đường dương về 0. Đồng bộ trên máy chủ thật vẫn cần kiểm chứng.`,
+    links:[['k-v2-isar','Lưu và mở lại'],['k-v2-worker','Quãng đường sau xử lý lại']]
+  },
+  L:{
+    headline:'Một lượt dùng giả lập cho biết hành vi tính năng trong kịch bản đã thử',
+    explain:() => `Có <strong>${result('l-pilot-ai-assisted-functional-walkthroughs','MARS Functionality walkthrough',0)} lượt</strong> thao tác có AI hỗ trợ trên giả lập và <strong>${result('l-pilot-independent-human-forms-received','MARS Functionality walkthrough',0)}/2 phiếu</strong> từ người đánh giá. Chưa có điểm MARS và chưa đo độ chính xác trên điện thoại thật.`,
+    links:[['l-pilot-ai-assisted-functional-walkthroughs','Lượt dùng giả lập'],['l-gate-physical-device-accuracy','Thiết bị thật']]
+  }
+};
+
+function result(group, algorithm, decimals=2, dataset, scale=1) {
+  const row = items.find(item => item.group===group && item.algorithm===algorithm && (!dataset || item.dataset===dataset));
+  if (!row || typeof row.value!=='number') return '—';
+  if (ratio(row)) return valueLabel(row);
+  const value = row.value * scale;
+  return number(value,decimals ?? undefined);
+}
+
+function topicReading(section, tag='h3') {
+  const topic=readings[section];
+  if (!topic) return '';
+  return `<section class="topic-reading" data-reading="${section}">
+    <${tag}>${escapeHtml(areaNames[section])}</${tag}>
+    <p class="topic-headline">${escapeHtml(topic.headline)}</p>
+    <p>${topic.explain()}</p>
+    <div class="overview-links">${topic.links.map(([id,label]) => `<a href="#${id}" data-benchmark-link="${id}">${escapeHtml(label)}</a>`).join('')}</div>
+  </section>`;
+}
+
 
 const pageSize = 6;
 let displayedRows = [];
@@ -1136,7 +1528,7 @@ function options(id, values, placeholder) {
   const select = get(id);
   const selected = select.value;
   select.innerHTML = '<option value="">' + escapeHtml(placeholder) + '</option>' + values
-    .map(value => '<option value="'+escapeHtml(value)+'">' + escapeHtml(translate(value)) + '</option>').join('');
+    .map(value => '<option value="'+escapeHtml(value)+'">' + escapeHtml(id==='metric' ? metricName(value) : translate(value)) + '</option>').join('');
   if (values.includes(selected)) select.value = selected;
 }
 
@@ -1149,7 +1541,7 @@ function filtered() {
   return items.filter(row => {
     if (!tokens.length && state.area !== 'all' && row.section !== state.area) return false;
     if (tokens.length) {
-      const search = [row.search,areaNames[row.section],translate(row.metric),translate(row.activity)].join(' ').toLocaleLowerCase('vi');
+      const search = [row.search,areaNames[row.section],metricName(row.metric),translate(row.activity)].join(' ').toLocaleLowerCase('vi');
       if (!tokens.every(token => search.includes(token))) return false;
     }
     return fields.every(key => {
@@ -1195,6 +1587,36 @@ function ratio(row) {
 
 function valueLabel(row) {
   return ratio(row) ? number(row.numerator) + '/' + number(row.denominator) : number(row.value, row.display_decimals);
+}
+
+function readBenchmark(group, rows) {
+  const [label, meaning] = metricGuide[group.metric];
+  const main = rows.find(row => typeof row.value==='number' && row.role==='production')
+    ?? rows.find(row => typeof row.value==='number');
+  const missing = rows.filter(row => row.value==null).length;
+  let example = '';
+  if (group.metric === 'Confusion matrix') {
+    const cell = rows.find(row => row.matrix_cell==='indoor → outdoor');
+    if (cell) {
+      example = `Ví dụ, ${escapeHtml(cell.algorithm)} gán nhãn ngoài trời cho <strong>${number(cell.value)}</strong> mốc thực tế ở trong nhà.`;
+    }
+  } else if (main) {
+    const name = escapeHtml(translate(main.chart_series || main.algorithm));
+    const raw = valueLabel(main);
+    const amount = main.unit==='fraction'
+      ? `${number(main.value*100,2)}% (giá trị gốc ${raw})`
+      : `${raw}${main.unit==='%' ? '%' : ' '+unitName(main.unit)}`;
+    const sample = supportLabel(main.sample_count);
+    const note = sample && /^\d+$/.test(sample)
+      ? number(Number(sample))+' '+(ratio(main) ? unitName(main.unit) : 'mẫu')
+      : sample;
+    example = `Ví dụ, ${name} có kết quả <strong>${escapeHtml(amount)}</strong>${note ? ' trên '+escapeHtml(note) : ''}.`;
+  } else {
+    const category = rows.find(row => typeof row.value==='string' && row.value);
+    if (category) example = `Trạng thái ghi nhận <strong>${escapeHtml(translate(category.value))}</strong>.`;
+  }
+  const unavailable = missing ? `<p>Dấu — cho biết ${missing === rows.length ? 'nhóm này chưa có kết quả đo' : 'có '+number(missing)+' dòng chưa có số đo dùng được'}.</p>` : '';
+  return `<div class="metric-reading"><p><strong>${escapeHtml(label)}.</strong> ${escapeHtml(meaning)}</p>${example ? '<p>'+example+'</p>' : ''}${unavailable}</div>`;
 }
 
 function nicerScale(maxValue) {
@@ -1246,7 +1668,7 @@ function draw(rows, group, width) {
       y += rowHeight;
     }
   }
-  return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${escapeHtml(groupTitle(group)+' · '+translate(group.metric)+' · '+translate(group.unit))}" width="${width}" height="${plotHeight+24}" viewBox="0 0 ${width} ${plotHeight+24}" font-family="system-ui, Segoe UI, sans-serif">${nodes.join('')}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${escapeHtml(groupTitle(group)+' · '+metricName(group.metric)+' · '+unitName(group.unit))}" width="${width}" height="${plotHeight+24}" viewBox="0 0 ${width} ${plotHeight+24}" font-family="system-ui, Segoe UI, sans-serif">${nodes.join('')}</svg>`;
 }
 
 function shorten(value, availableWidth, charSize) {
@@ -1314,11 +1736,11 @@ function renderCard(group, rows) {
   const direction = {lower:'Thấp hơn tốt hơn',higher:'Cao hơn tốt hơn',descriptive:'Số liệu mô tả'}[group.direction];
   const cohorts = unique(rows.map(row => translate(row.dataset))).join(' / ');
   const support = unique(rows.map(row => supportLabel(row.sample_count))).join(' / ');
-  const unitLabel = group.id === 'oak-parity' ? '% bản ghi khớp' : translate(group.unit);
-  const header = `<div class="chart-head"><div><h3>${escapeHtml(groupTitle(group))}</h3><p class="byline">${escapeHtml(translate(group.metric))} · ${escapeHtml(unitLabel)} · ${direction}</p></div>${hasNumbers ? '<button class="export-chart" data-svg="'+group.id+'" aria-label="Tải SVG cho '+escapeHtml(groupTitle(group))+'">Tải SVG</button>' : ''}</div>`;
+  const unitLabel = group.id === 'oak-parity' ? '% bản ghi khớp' : unitName(group.unit);
+  const header = `<div class="chart-head"><div><h3>${escapeHtml(groupTitle(group))}</h3><p class="byline">${escapeHtml(metricName(group.metric))} · ${escapeHtml(unitLabel)} · ${direction}</p></div>${hasNumbers ? '<button class="export-chart" data-svg="'+group.id+'" aria-label="Tải SVG cho '+escapeHtml(groupTitle(group))+'">Tải SVG</button>' : ''}</div>`;
   const tableRows = rows.map(row => `<tr><td>${escapeHtml(translate(row.chart_series || row.algorithm))}</td><td>${escapeHtml(translate(row.chart_label || row.dataset))}</td><td>${escapeHtml(supportLabel(row.sample_count) || 'Chưa ghi nhận')}</td><td class="num">${escapeHtml(valueLabel(row))}</td></tr>`).join('');
   const table = `<div class="table-scroll"><table class="compact"><thead><tr><th scope="col">Thuật toán / chuỗi đo</th><th scope="col">Nhóm thử</th><th scope="col">Cỡ mẫu</th><th scope="col" class="num">Kết quả</th></tr></thead><tbody>${tableRows}</tbody></table></div>`;
-  const plot = hasNumbers ? '<figure class="plot" data-plot="'+group.id+'"></figure>' : '<p class="unavailable">Nhóm này chưa có kết quả đo bằng số.</p>';
+  const plot = hasNumbers ? '<figure class="plot" data-plot="'+group.id+'"></figure>' : '';
   const notes = {
     'oak-oxford-mae':'Oxford có sai số thấp hơn trên ba nhóm đi bộ. Forest Oak đếm ít bước nhầm hơn khi lắc máy lúc đứng.',
     'oak-parity':'Hai bản Forest Oak cho cùng số bước ở 504/509 bản ghi. Phép thử này đo mức độ khớp giữa hai bản cài đặt.',
@@ -1328,7 +1750,7 @@ function renderCard(group, rows) {
     'shake-rate':'Chỉ số cho biết mỗi phút lắc máy tạo ra trung bình bao nhiêu bước đếm nhầm.',
     'shake-distance':'Đây là quãng đường ước tính từ số bước đếm nhầm, tính mỗi bước dài 0,70 m và cộng dồn qua 290 lượt lắc ở mỗi tư thế.'
   };
-  return `<article class="chart-card" id="${group.id}" data-group="${group.id}">${header}<p class="scope">${escapeHtml(shorten(cohorts,1000,6.5))} · ${escapeHtml(shorten(support || 'Chưa rõ cỡ mẫu',1150,6.5))}</p><p class="scope">${escapeHtml(shorten(scope,950,6.5))}</p>${matrix ? renderMatrix(rows) : plot}${notes[group.id] ? '<p class="conclusion">'+escapeHtml(notes[group.id])+'</p>' : ''}${!matrix ? '<details><summary>Xem bảng số liệu</summary>'+table+'</details>' : ''}<details class="source-details"><summary>Nguồn và cách thử</summary><p class="source-ref">Nguồn · ${sourceSummary(rows)}</p>${group.conclusion ? '<p class="subcopy" lang="en">'+escapeHtml(group.conclusion)+'</p>' : ''}<div class="detail-rows"></div></details></article>`;
+  return `<article class="chart-card" id="${group.id}" data-group="${group.id}" data-metric="${escapeHtml(group.metric)}">${header}<p class="scope">${escapeHtml(shorten(cohorts,1000,6.5))} · ${escapeHtml(shorten(support || 'Chưa rõ cỡ mẫu',1150,6.5))}</p><p class="scope">${escapeHtml(shorten(scope,950,6.5))}</p>${readBenchmark(group,rows)}${matrix ? renderMatrix(rows) : plot}${notes[group.id] ? '<p class="conclusion">'+escapeHtml(notes[group.id])+'</p>' : ''}${!matrix ? '<details><summary>Xem bảng số liệu</summary>'+table+'</details>' : ''}<details class="source-details"><summary>Nguồn và cách thử</summary><p class="source-ref">Nguồn · ${sourceSummary(rows)}</p>${group.conclusion ? '<p class="subcopy" lang="en">'+escapeHtml(group.conclusion)+'</p>' : ''}<div class="detail-rows"></div></details></article>`;
 }
 
 const v2DecisionUrl = 'https://github.com/DB-Ducbao113/Aetron/blob/'+data.source_snapshots.v2_final_decision+'/docs/research/v2_locomotion/PRODUCTION_ADOPTION_DECISION.md';
@@ -1343,11 +1765,13 @@ function renderOverview() {
     const error = walking.get(row.algorithm);
     return `<tr><th scope="row">${escapeHtml(row.algorithm)}<span>${escapeHtml(translate(row.adoption_decision))}</span></th><td class="num">${valueLabel(row)}</td><td class="num">${valueLabel(error)} bước</td></tr>`;
   }).join('');
-  const topics = Object.entries(shortFindings).map(([id,finding]) =>
-    `<div><button data-area="${id}">${escapeHtml(areaNames[id])}</button><p>${escapeHtml(finding)}</p></div>`).join('');
+  const topics = Object.keys(readings).map(id=>topicReading(id)).join('');
   get('screen').innerHTML = `
-    <section class="overview" aria-labelledby="main-result">
-      <h2 id="main-result">AETRON giữ Forest Oak để đếm bước đi bộ</h2>
+    <section class="overview" aria-labelledby="overview-title">
+      <h2 id="overview-title">Ý nghĩa các kết quả theo chủ đề</h2>
+      <div class="topic-grid">${topics}</div>
+      <details class="overview-topics" id="walking-example">
+      <summary>Đọc kỹ hơn bảng chọn thuật toán đi bộ</summary>
       <div class="summary-results">
         <table class="compact summary-table">
           <caption>So sánh qua 290 lượt lắc máy khi đứng và 52 lượt đi bộ</caption>
@@ -1364,13 +1788,7 @@ function renderOverview() {
         <p>AETRON ưu tiên đếm đúng hơn khi người dùng thực sự đi bộ, nên giữ Forest Oak. Việc đếm nhầm khi lắc máy vẫn còn.</p>
       </div>
       <div class="overview-links"><a href="#shake-positive">Biểu đồ đếm nhầm</a><a href="#genuine-mae-citius_validation">Biểu đồ đi bộ</a><a href="${v2DecisionUrl}">Nguồn quyết định</a></div>
-      <section class="overview-status" aria-labelledby="outstanding">
-        <h3 id="outstanding">Những gì còn cần kiểm chứng</h3>
-        <ul><li>Chưa đo độ chính xác trên điện thoại thật. Đã thử thao tác một lần trên giả lập và chưa có điểm đánh giá chất lượng ứng dụng (MARS).</li>
-        <li>Lưu và mở lại được 7/7 trường hợp trên máy. Khi xử lý lại mà thiếu dữ liệu gốc, cả 5 quãng đường lớn hơn 0 đều bị đưa về 0. Đồng bộ lên máy chủ vẫn cần kiểm tra.</li></ul>
-        <div class="overview-links"><a href="#l-gate-physical-device-accuracy">Thiết bị thật</a><a href="#k-v2-worker">Bài thử lưu và đồng bộ</a></div>
-      </section>
-      <details class="overview-topics"><summary>Tóm tắt các chủ đề khác</summary>${topics}</details>
+      </details>
     </section>`;
 }
 
@@ -1389,8 +1807,9 @@ function renderCharts(rows) {
   const finding = !searching && state.area === 'C' ? '<p class="finding"><span><b>Giữ</b> Forest Oak</span><span><b>Không áp dụng</b> P17 SVM và C1 RF-40</span>'+link(v2DecisionUrl,'Nguồn quyết định')+'</p>' : '';
   const head = `<div class="area-hero" id="results-start"><div><h2>${escapeHtml(areaTitle)}</h2>${!searching && areaNotes[state.area] ? '<p>'+escapeHtml(areaNotes[state.area])+'</p>' : ''}</div><div class="status-count">${number(visible.length)} nhóm số liệu</div></div>`;
   const nav = total > 1 ? `<div class="page-controls"><button data-page="-1" ${state.page===0?'disabled':''}>Trang trước</button><span>Trang ${number(state.page+1)} / ${number(total)}</span><button data-page="1" ${state.page===total-1?'disabled':''}>Trang sau</button></div>` : '';
-  const jump = total > 1 ? `<label class="jump">Đến biểu đồ<select id="jump"><option value="">Chọn biểu đồ</option>${visible.map((group,index) => '<option value="'+index+'">'+escapeHtml(groupTitle(group)+' · '+translate(group.metric))+'</option>').join('')}</select></label>` : '';
-  get('screen').innerHTML = printTitle()+head+finding+(slice.length ? slice.map(group => renderCard(group,selection.get(group.id))).join('') : '<p class="empty muted">Không tìm thấy số liệu phù hợp.</p>')+nav+jump;
+  const jump = total > 1 ? `<label class="jump">Đến biểu đồ<select id="jump"><option value="">Chọn biểu đồ</option>${visible.map((group,index) => '<option value="'+index+'">'+escapeHtml(groupTitle(group)+' · '+metricName(group.metric))+'</option>').join('')}</select></label>` : '';
+  const introduction = searching || activeFilters().length ? '' : topicReading(state.area);
+  get('screen').innerHTML = printTitle()+head+introduction+finding+(slice.length ? slice.map(group => renderCard(group,selection.get(group.id))).join('') : '<p class="empty muted">Không tìm thấy số liệu phù hợp.</p>')+nav+jump;
   get('jump')?.addEventListener('change', event => {
     if (!event.target.value) return;
     const position = Number(event.target.value);
@@ -1628,9 +2047,22 @@ function openHash() {
     reset();
     state.page=Math.floor(groups.filter(group=>group.section===focus.section).indexOf(focus)/pageSize);
     render();
-    requestAnimationFrame(() => document.getElementById(hash)?.scrollIntoView({block:'start'}));
+    focusBenchmark(hash);
   }
 }
+function focusBenchmark(id) {
+  requestAnimationFrame(() => {
+    const target = get(id);
+    if (!target) return;
+    target.tabIndex=-1;
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'start'});
+  });
+}
+document.addEventListener('click',event => {
+  const link = event.target.closest('a[data-benchmark-link]');
+  if (link?.hash === location.hash) focusBenchmark(link.dataset.benchmarkLink);
+});
 window.addEventListener('hashchange',openHash);
 const observer = new ResizeObserver(() => {
   const width = get('screen').clientWidth;
