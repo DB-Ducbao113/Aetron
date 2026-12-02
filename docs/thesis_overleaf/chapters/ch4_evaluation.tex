@@ -2,382 +2,294 @@
 \label{ch:evaluation}
 
 \section{Evaluation Methodology}
-For each task, we identify the published algorithm, the inputs it requires, the reference labels or measurements, and the quantities used to score it. We compare Aetron and locally executable methods on shared samples, using the same scoring rule and disclosing any difference in sensor inputs. Where a study's original experiment cannot be reproduced, we report the published result separately from any local adaptation. Tables distinguish replays of app components, offline experiments, and tests on physical devices.
+\label{sec:eval_methodology}
 
-\begin{table}[htbp]
-\centering
-\caption{Complete Scientific Evidence Provenance Chain across All Evaluated Modules (Live Production \& SDD-01--08 Comparators).}
-\label{tab:evidence_chain}
-\resizebox{\textwidth}{!}{
-\begin{tabular}{@{}llllll@{}}
-\toprule
-\textbf{Module} & \textbf{Published Basis} & \textbf{Public Dataset} & \textbf{Ground Truth} & \textbf{Code / Benchmark Target} & \textbf{Primary Metrics} \\ \midrule
-\textbf{1. Outdoor GNSS / EKF} & Groves~\cite{groves2013principles}; Yang~\cite{yang2001igg3}; & TU Wien RTK~\cite{tuwien2026gnss}; & Leica GS18 RTK; & \texttt{ExtendedKalmanFilter}; & Shared-mask RMSE, P95, \\
-\textbf{\& IGG-III / IAE / PDR} & Mohamed~\cite{mohamed1999iae}; Li~\cite{li2025trajectory} & SnapperGPS~2~\cite{beuchert2023snappergps} & u-blox ZED-F9P RTK & \texttt{RobustIgg3Weight}; \texttt{UnifiedBayesian} & Dist.\ Err., Gap RMSE \\ \midrule
-\textbf{2. Cross-Platform IOD} & Bakirtzis~\cite{bakirtzis2022ciod}; Dastagir~\cite{dastagir2024deepiod}; & Cambridge CIOD~\cite{bakirtzis2022ciod}; & Session-disjoint labels & \texttt{CapAlstmModel}; \texttt{DeepIod}; & Acc, Macro-F1, In/Out Rec, \\
-\textbf{(CAP-ALSTM \& Mobile)} & Ashraf~\cite{ashraf2018magio}; Zhu~\cite{zhu2019fast} & HAR-PMD~\cite{harpmd2025dataset} & \& $46$ doorway transits & \texttt{IosMultiSensorIodClassifier} & Shapley, FT/hr, Parity \\ \midrule
-\textbf{3. Step / Gate / Cadence} & Salvi~\cite{salvi2018oxford}; Xu~\cite{xu2022step}; & Oxford WPD; Xu G3; & Tally \& $60$\,fps video & \texttt{OxfordStepDetector}; \texttt{XuStep}; & Count Acc, WAPE, False \\
-\textbf{(SDD-04 \& SDD-05)} & Skog~\cite{skog2010zupt}; Brajdic~\cite{brajdic2013walk} & PedEval; OxWalk~\cite{oxwalk2022oxford} & ($119{,}572$ steps) & \texttt{StepMotionGate} / \texttt{Cadence} & Shocks, MAE, Flutter \\ \midrule
-\textbf{4. Adaptive Stride} & Renaudin~\cite{renaudin2012step}; & SLEDataset2~\cite{vezocnik2021sle} ($114$); & Optical MoCap \& & \texttt{ResearchStepLengthFallback} & Strict LOSO MAE (cm), \\
- & Fukuchi~\cite{fukuchi2017public} & Fukuchi RBDS ($84$ run) & Force-Plate Treadmill & \texttt{stride\_length\_benchmark\_test} & RMSE (cm), MAPE (\%) \\ \midrule
-\textbf{5. Stop Detection \&} & Zheng~\cite{zheng2009mining}; Blom~\cite{blom1988imm}; & STAGA~\cite{spang2022staga} ($122{,}808$); & Mobility stop diary; & \texttt{ZhengStayPoint}; \texttt{ImmStop}; & Stop Prec/F1, False/h, \\
-\textbf{P03 / Polyline / HMM} & Fritsch~\cite{fritsch1980pchip}; Newson~\cite{newson2009hidden} & TU Wien; Seattle & Held-out RTK \& directed road graph & S2 / Hermite / Linear; offline HMM & Gap RMSE, bytes saved, route mismatch \\ \midrule
-\textbf{6. Calorimetry (MET)} & Herrmann~\cite{herrmann2024compendium} & 2024 Adult Compendium & Published MET codes & \texttt{user\_profile.dart}; \texttt{compendium\_met.ts} & Client--Server Bit Parity \\ \bottomrule
-\end{tabular}
-}
-\end{table}
+The application baseline is commit \texttt{6579d87}, with the heading-based four-state EKF, trajectory preprocessing and GNSS correction enabled. Trajectory reconstruction is enabled for display. The enhanced GPS quality gate, shadow comparisons, mock playback, and authentication bypass are disabled in the frozen research configuration. Retained component experiments and historical baselines keep their own input profiles, flags, and execution pins. Named host Record controls explicitly disabled relaxed debug location filtering.\footnote{\href{https://github.com/DB-Ducbao113/Aetron/blob/5cfbbacbc699a59643e5cb94f261e9e337f2b613/docs/research/p7_independent_freeze_20261201.json}{Frozen source, configuration, models, and dependencies}.}
+
+The evaluation distinguishes the original paper or specification ($Y$), author or independent reference replay ($Y'$), Aetron component evidence (Z1), and production-path or scoped host integration evidence (Z2). Protected independent evaluation (Z3/G06) is blocked with zero eligible members. Registered source reproductions, previously exposed development or regression data, and synthetic fixtures retain their separate roles. Scoring uses the stated reference after inference, with input membership, missing output, and configuration recorded. Participant, device, session, and overlapping-window links are preserved when determining which observations belong to a common group. The available groups do not support new population-level intervals.
+
+The per-work-package G04 protocol fixes the outcome, membership, comparison arms, and thresholds before scoring. Exact fixture contracts use their specified tolerance. For same-protocol empirical reproduction, the provisional P0 screens were 2 percentage points for accuracy or F1 and 5\% relative deviation for RMSE or MAE when applicable. The screens guide review. Equivalence and independent adoption require their own justified margins and eligible data. This chapter reuses reviewed evidence without running a new benchmark.\footnote{\href{https://github.com/DB-Ducbao113/Aetron/blob/60e6380a7ca27fd06857a25ac98cf62e42281c21/docs/research/P0_ACCEPTANCE_TOLERANCES_20261201.md}{Per-package tolerances} and \href{https://github.com/DB-Ducbao113/Aetron/blob/60e6380a7ca27fd06857a25ac98cf62e42281c21/docs/research/P0_HOLDOUT_PROTOCOL_20261201.md}{holdout and exposure rules}.}
 
 \section{Benchmark Results by Task}
 \label{sec:eval_paper_benchmarks}
-Tables~\ref{tab:paper_tracking_benchmarks} and~\ref{tab:paper_sensor_benchmarks} give the reference methods and measured results. Paired results use one dataset and scoring rule per comparison. The published CAP-ALSTM and Newson--Krumm figures have their own protocols.
 
-The original Stop \& Go Classifier~\cite{spang2022classifier} was rerun without source edits at the author's public July 2022 revision. On all $122{,}808$ STAGA samples, the finalized intervals yielded $97.40\%$ F1 using GPS features and $97.44\%$ with the provided motion score. The paper reported $97.10\%$ and $97.50\%$, respectively. The original classifier uses two-sided windows and filters short dwells, so the replay evaluates offline stop segmentation.
+Tables~\ref{tab:evidence_chain}--\ref{tab:paper_sensor_benchmarks} summarize the accepted outcomes of the sixteen work packages. Keep applies to the stated implementation or engineering contract. Candidate changes and claims beyond that scope remain deferred where indicated. The primary numeric comparisons are developed in the following sections.\footnote{\href{https://github.com/DB-Ducbao113/Aetron/blob/60e6380a7ca27fd06857a25ac98cf62e42281c21/docs/research/P7_CONSOLIDATED_CLOSURE_20261201.md}{P7 work-package synthesis} and \href{https://github.com/DB-Ducbao113/Aetron/blob/5cfbbacbc699a59643e5cb94f261e9e337f2b613/docs/research/P7_FINAL_INDEPENDENT_VERIFICATION_20261201.md}{independent verification}.}
 
 \begin{table}[htbp]
 \centering
-\caption{Tracking, Stop Detection, and Workout Metric Benchmarks.}
+\small
+\caption{Acquisition, GNSS, and reconstruction evidence (WP-01--06).}
+\label{tab:evidence_chain}
+\begin{tabular}{@{}L{.19\linewidth}L{.44\linewidth}L{.30\linewidth}@{}}
+\toprule
+\textbf{Work package} & \textbf{Retained evidence} & \textbf{Decision and limits} \\
+\midrule
+01 Acquisition & Inspected Swift bridges and host-tested Dart ingress, units, clocks, validity, and lifecycle contracts. & Keep the scoped contracts. Native permissions, timing, and delivery require physical observation. \\
+02 Preprocessing & Separate on/off replay on 2,694 phase-RTK Walking epochs and host admission and continuity fixtures. & Keep the admission contracts. Defer changes. Original convex-hull comparison blocked. \\
+03 Correction & Pich\'e's NIS statistic verified on 20,000 fixed two-dimensional vectors at $10^{-10}$ absolute tolerance~\cite{piche2016online}. & Keep numerical parity. Original simulation reproduction and physical covariance calibration remain unresolved. \\
+04 State estimation & Raw GNSS has lower common-position RMSE on all three primary cohorts. Cartesian comparator ranks depend on admission. & Keep the heading EKF baseline. Defer superiority and estimator selection. \\
+05 GPS distance & Live route totals had lower MAE in the three primary cohorts. Static GPS leakage remained on two Hervanta captures. & Keep bounded GNSS-first distance custody. Static control failed. Protected Running truth unavailable. \\
+06 Reconstruction & Fritsch--Carlson Fig.~4d parity at $10^{-10}$. Linear had slightly lower masked position RMSE in both cohorts~\cite{fritsch1980pchip}. & Keep S2 for display only. Original empirical Czerwi\'nski replay and adoption remain unresolved~\cite{czerwinski2026reconstruction}. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Step, motion, and environment evidence (WP-07--13).}
 \label{tab:paper_tracking_benchmarks}
-\resizebox{\textwidth}{!}{
-\begin{tabular}{@{}L{3.2cm}L{2.9cm}L{3.8cm}L{3.8cm}L{2.8cm}@{}}
+\begin{tabular}{@{}L{.19\linewidth}L{.44\linewidth}L{.30\linewidth}@{}}
 \toprule
-\textbf{Reference} & \textbf{Task / Dataset} & \textbf{Comparator / Published Result} & \textbf{Local Benchmark Result} & \textbf{Scope} \\ \midrule
-Yang et al.~\cite{yang2001igg3} \& Mohamed~\cite{mohamed1999iae} & GNSS on TU~Wien and SnapperGPS~2 & Snapper raw $29.50$\,m RMSE; Aetron smoothing stage $15.46$\,m & IGG-III-only constant-velocity filter $14.86$\,m RMSE / $43.20\%$ distance error & Position-fix adaptation; original geodetic experiments not reproduced \\ \midrule
-Zheng~\cite{zheng2009mining} \& Blom~\cite{blom1988imm} & STAGA stop/trip (same $20$k test samples) & Speed gate $82.81\%$ F1; Aetron offline dwell $78.43\%$ F1 & Published offline stay-point scan $94.66\%$ F1; causal Zheng $95.68\%$; two-mode IMM $93.74\%$ & Local benchmark of the published scan and causal adaptations \\ \midrule
-Salvi~\cite{salvi2018oxford} & Walking steps (Oxford, 12 traces, $4{,}107$ reference steps) & Authors' Java, rerun: $93.12\%$ accuracy / $6.89\%$ WAPE & Aetron gate off: $93.09\%$; gate on: $93.16\%$ accuracy / $6.84\%$ WAPE & Identical recordings; separately, gate rejects 20 synthetic impulses \\ \midrule
-Xu et al.~\cite{xu2022step} & Constrained running (Xu Group 3, $1{,}280$ reference steps) & Paper Table~5: $98.94\%$ mean count accuracy & Aetron component A/B: $98.46\%$ accuracy / $1.48\%$ WAPE with either gate setting & Both author datasets available; original code unavailable \\ \midrule
-Renaudin et al.~\cite{renaudin2012step} (MDPI Sensors 2012) & Adaptive Stride Length (SLEDataset2 \& Fukuchi RBDS) & Static height-ratio baseline: Walk $9.51$\,cm, Run $20.42$\,cm MAE & Strict LOSO Renaudin Eq.~8: \textbf{Walk 8.61\,cm MAE}, \textbf{Run 17.80\,cm MAE} & Live formula adaptation; original NavCube experiment not reproduced \\ \midrule
-Newson \& Krumm~\cite{newson2009hidden} & HMM / authors' Seattle road graph & Published route mismatch: $0\%$ at $1$\,s, $0.11\%$ at $30$\,s & Corrected replay with fixed $\beta=6$\,m: $1.14\%$ at $1$\,s and $2.78\%$ at $30$\,s & Published score not reproduced; offline \\ \midrule
-Herrmann et al.~\cite{herrmann2024compendium} & Speed-Banded MET Lookup & Adult Compendium activity codes & All 34 used entries verified in both Dart and Deno & Live table lookup \\
+\textbf{Work package} & \textbf{Retained evidence} & \textbf{Decision and limits} \\
+\midrule
+07 Walking steps & Forest Oak count agreement in 504/509 frozen bouts and 97/290 derived standing nuisance bouts positive at the adapter boundary. & Keep the scoped parity. Original full cohorts, native superiority, and delay remain open. \\
+08 Running steps & Xu free-hand reproduction screen failed. The shipped detector emits 107 steps in the named stationary fixture. & Keep the failure visible and defer both corrective candidates. Running authority remains owner-pending. \\
+09 False motion & Separate raw ShakeUnlock and HAPT nuisance controls, with persistent false step emissions. & Stationary guard failed. Original DePedo reproduction blocked. Defer suppression changes. \\
+10 Cadence & Exposed ULISS count-window and spectral comparison with distinct Oxford arrival and historical proxies. & Keep arithmetic in scope. Native availability and response remain open. \\
+11 Step length & Exposed leave-one-subject-out refits and a separate ULISS height-ratio comparison. & Keep scoped fallback arithmetic. Original NavCube trial reproduction blocked. Defer selection. \\
+12 Stop and Auto-Pause & Fixed STAGA diagnostic and distinct host Record timing controls. & Keep bookkeeping in scope. Defer IMM and live timing efficacy. \\
+13 Indoor/outdoor & Exposed CIOD, HAR-PMD, and ADVIO profile scores. CAP-ALSTM parity is scoped to a 500-window reduced-input reference. & Keep IOD advisory. Native pressure freshness, timed doorway truth, and exact original iOS-profile replay remain open. \\
 \bottomrule
 \end{tabular}
-}
 \end{table}
 
 \begin{table}[htbp]
 \centering
-\caption{Indoor/Outdoor Classifier Benchmarks.}
+\small
+\caption{Fusion, metrics, and persistence evidence (WP-14--16).}
 \label{tab:paper_sensor_benchmarks}
-\resizebox{\textwidth}{!}{
-\begin{tabular}{@{}L{3.2cm}L{2.9cm}L{3.8cm}L{3.8cm}L{2.8cm}@{}}
+\begin{tabular}{@{}L{.19\linewidth}L{.44\linewidth}L{.30\linewidth}@{}}
 \toprule
-\textbf{Reference} & \textbf{Task / Dataset} & \textbf{Comparator / Published Result} & \textbf{Local Benchmark Result} & \textbf{Scope} \\ \midrule
-Bakirtzis et al.~\cite{bakirtzis2022ciod} & CAP-ALSTM (CIOD, $201{,}731$ samples) & Authors' six subsets, six-sample windows: $89.36\%$ accuracy (Table I) & Local 4-ch and 3-ch models: $78.65\%$ and $75.56\%$ Macro-F1 & Adaptation with a separate session split, feature sets and HMM \\ \midrule
-Dastagir et al.~\cite{dastagir2024deepiod} (MDPI Sensors 2024) & Android IOD (CIOD $72..84$) & App C-Mobile: $73.59\%$ accuracy / $69.57\%$ Macro-F1 & CAP-ALSTM 4-ch: $78.81\%$ accuracy / $78.65\%$ Macro-F1; lower indoor recall & CIOD gain; app retained \\ \midrule
-Ashraf~\cite{ashraf2018magio} \& Zhu~\cite{zhu2019fast} & Light-free iOS IOD (CIOD $72..84$) & iOS app: $78.14\%$ accuracy / $76.36\%$ Macro-F1 & CAP-ALSTM 3-ch: $76.13\%$ accuracy / $75.56\%$ Macro-F1 & iOS app retained \\ \midrule
-Cort\'es et al.~\cite{cortes2018advio,advio2018dataset} (ECCV 2018) & iPhone~6s (ADVIO, 8 routes) & App without location or pressure: $20.75\%$ accuracy & App with both signals: $88.63\%$ accuracy under daytime input & Descriptive external replay \\ \midrule
-HAR-PMD~\cite{harpmd2025dataset} & External IOD on 52 Android recordings & App profiles: $54.42\%$ Android and $48.46\%$ light-free Macro-F1 & CAP-ALSTM: $41.55\%$ Android and $36.71\%$ light-free Macro-F1 & Daytime replay; app classifiers retained \\
+\textbf{Work package} & \textbf{Retained evidence} & \textbf{Decision and limits} \\
+\midrule
+14 Fusion and fallback & ULISS masked-gap propagation and host ownership controls. & Keep GNSS-first ownership. Joint diagnostic failed. Defer shared-posterior adoption. \\
+15 Metrics and energy & 35 MET codes, 38 table rows, and a 9,000-point Dart/Deno lookup grid, with supported and unavailable exact-ms controls. & Keep scoped accounting and availability. Gross MET energy is an estimate. Physiology was outside scope. \\
+16 Result validation & Scoped exact-ID acknowledgment and saved GPS custody. Active first-write provenance fails its prospective invariant. & Keep bounded storage checks. Defer custody activation. Hosted worker identity and Verified calibration blocked. \\
 \bottomrule
 \end{tabular}
-}
 \end{table}
 
-\section{Outdoor GNSS Filtering, IGG-III/IAE, and Unified PDR Gap Bridging}
+\section{Outdoor GNSS Filtering and Experimental PDR Gap Bridging}
 \label{sec:eval_gps_aekf}
-In the TU~Wien Multi-GNSS dataset~\cite{tuwien2026gnss}, Google Pixel~9a, Pixel~7~Pro, and a Leica GS18 dual-frequency RTK antenna ($99.70\%$ fixed integer phase resolution) were rigidly co-located on a collinear test stand across five physical walking routes in Vienna. Timestamps were aligned to UTC and scored strictly on shared common epoch masks so outlier trimming could not bias RMSE or distance error.
 
-\subsection{Live Production \texttt{P01+P02} 4-State AEKF vs.\ Raw GNSS Ground Truth}
-Evaluating Aetron's integrated production Dart pipeline (\texttt{P01} kinematic preprocessing + \texttt{P02} Mahalanobis NIS gating + centripetal turn-rate scaling, \texttt{aekf\_4state}) against unfiltered raw fixes on $2{,}694$ common phase-RTK epochs (Table~\ref{tab:gnss_p01_p02_snapper}) establishes both operational accuracy and physical sensor boundaries:
-\begin{itemize}
-    \item \textbf{TU~Wien Smartphone Phase-RTK Walks ($2{,}694$ common epochs):} Activating the production \texttt{P01 + P02 (4-State AEKF)} pipeline achieves $3.432$\,m position RMSE ($2.514$\,m MAE, $4.746$\,m P95) and lowers adjacent path-distance error by \textbf{67.8\%} relative to raw smartphone GNSS ($4.15\% \to \mathbf{1.34\%}$). Position RMSE increases from $2.113$\,m for raw fixes to $3.432$\,m for AEKF.
-    \item \textbf{Oxford SnapperGPS~2 Cycling Stress Test ($20{,}770$ common epochs vs.\ u-blox ZED-F9P RTK~\cite{beuchert2023snappergps}):} Replaying 12 external cycling rides preserves a critical \textbf{negative result} for the live nonlinear AEKF: raw snapshot multipath inflates adjacent distance by $360.34\%$, and while \texttt{P01+P02 AEKF} reduces distance error to $15.18\%$, Phase~2 NIS gating rejects $75.36\%$ of fixes because SnapperGPS~2 lacks Doppler speed/course and emits CEP50 ($50\%$ radial confidence) rather than native OS $1\sigma$ radii, inflating position RMSE to $138.226$\,m. Preserving this failure delineates the exact sensor-contract boundaries required for safe AEKF deployment.
-\end{itemize}
+\subsection{Sampled position and recorded distance (H1)}
+
+WP-04 scores horizontal position error on common emitted epochs with reference positions. If $e_{r,t}$ is the horizontal separation in metres on epoch $t$ for route stream $r$, pooled RMSE takes the square root of the mean of $e_{r,t}^{2}$ over that common mask. WP-05 scores recorded totals on the corresponding approved reference windows. If $\widehat D_r$ is the estimated total and $D_r$ the reference total in metres, route MAE takes the mean of $|\widehat D_r-D_r|$ with equal weight per route stream. Raw totals use horizontal chords, Fixed Alpha totals use its filtered display route, and live totals use the admitted metres retained by finalization. These distinct distance owners preclude attribution of route-total differences solely to the estimator.
 
 \begin{table}[htbp]
 \centering
-\caption{Production \texttt{P01+P02 (4-State AEKF)} vs.\ Raw GNSS on TU Wien Walks and SnapperGPS~2 Cycling.}
+\small
+\caption{Primary H1 replays and the narrower Cycling phase-only sensitivity. All error values are in metres.}
 \label{tab:gnss_p01_p02_snapper}
-\resizebox{\textwidth}{!}{
-\begin{tabular}{@{}llrrrrrr@{}}
+\begin{tabular}{@{}L{.22\linewidth}C{.16\linewidth}C{.17\linewidth}C{.20\linewidth}C{.12\linewidth}@{}}
 \toprule
-\textbf{Dataset \& Ground Truth} & \textbf{Pipeline Variant} & \textbf{Common $N$} & \textbf{RMSE (m)} & \textbf{MAE (m)} & \textbf{P95 (m)} & \textbf{Adj.\ Dist.\ Err.\ (\%)} \\ \midrule
-\multirow{2}{*}{TU Wien RTK~\cite{tuwien2026gnss} (Walk)}
- & Raw Smartphone GNSS & 2,694 & \textbf{2.113} & \textbf{1.886} & \textbf{3.429} & 4.15\% \\
- & \textbf{Production \texttt{P01 + P02 (4-State AEKF)}} & \textbf{2,694} & 3.432 & 2.514 & 4.746 & \textbf{1.34\%} \\ \midrule
-\multirow{2}{*}{SnapperGPS~2~\cite{beuchert2023snappergps} (Cycling$^\dagger$)}
- & Raw Snapshot Fixes & 20,770 & \textbf{27.670} & \textbf{18.380} & \textbf{46.462} & 360.34\% \\
- & \texttt{P01 + P02 (4-State AEKF)} \textit{(Neg.\ Result)} & 20,770 & 138.226 & 63.778 & 373.104 & \textbf{15.18\%} \\ \bottomrule
+& & \textbf{Position RMSE} & \textbf{Route MAE} & \textbf{Smaller live} \\
+\textbf{Reference cohort} & \textbf{Common / selected / eligible} & \textbf{Raw / Alpha / AEKF} & \textbf{Raw / Alpha / live} & \textbf{route error} \\
+\midrule
+TU Wien Walking, phase RTK & 1535 / 1535 / 2703 & 2.057 / 9.409 / 2.609 & 4.946 / 158.881 / 2.028 & 9/10 \\
+TU Wien Cycling, phase and code RTK & 2113 / 2177 / 4565 & 5.150 / 7.299 / 7.467 & 33.987 / 51.698 / 24.726 & 5/10 \\
+PedROAM, GNSS/INS & 3066 / 3067 / 3067 & 16.089 / 56.214 / 16.454 & 65.067 / 493.877 / 59.739 & 4/4 \\
+\midrule
+Cycling phase-only sensitivity & 793 / 834 / 1369 & 3.700 / 4.766 / 5.130 & 12.437 / 18.901 / 2.307 & 4/4 \\
+\bottomrule
 \end{tabular}
-}
-\vspace{0.1cm}
-\parbox{\textwidth}{\footnotesize $^\dagger$Low-cost snapshot logger lacking Doppler velocity and emitting CEP50 rather than OS $1\sigma$ horizontal accuracy.}
 \end{table}
 
-\subsection{Offline Research Comparators: IGG-III + IAE (SDD-02/03) and Unified PDR Gap Bridging (SDD-08)}
-To evaluate whether peer-reviewed robust weighting~\cite{yang2001igg3} and innovation-adaptive estimation~\cite{mohamed1999iae} resolve the heavy-tailed cycling noise and outage drift observed above, Table~\ref{tab:gnss_igg3_pdr_benchmark} benchmarks the standalone linear constant-velocity filter (\path{innovation_adaptive_filter.dart}, Listing~\ref{lst:igg3_weight}) and the Unified Bayesian PDR estimator (\path{unified_bayesian_estimator.dart}, Listing~\ref{lst:unified_pdr_gap}):
-\begin{itemize}
-    \item \textbf{TU~Wien Held-Out Pixel~9a ($1{,}346$ epochs, $m=10$ tuned on Pixel~7~Pro):} Linear-CV \texttt{IGG-III + IAE} achieves lower horizontal RMSE (\textbf{1.859\,m} vs.\ $2.285$\,m for live AEKF-NIS), while live AEKF-NIS retains substantially lower cumulative path-distance error (\textbf{0.36\%} vs.\ $3.37\%$), justifying keeping AEKF-NIS as the shipped walking default.
-    \item \textbf{Oxford SnapperGPS~2 Cycling ($12$ recordings, $26{,}171$ RTK-matched epochs):} Standalone \textbf{IGG-III Only} achieves the \#1 overall accuracy across every metric (\textbf{14.86\,m RMSE}, $11.97$\,m MAE, $9.88$\,m median, $28.61$\,m P95, \textbf{43.20\%} distance error---outperforming AEKF-NIS at $15.46$\,m / $48.31\%$ and raw fixes at $29.50$\,m / $397.61\%$). Conversely, un-gated IAE degrades to $26.93$\,m RMSE on fast cycling dynamics, confirming that robust M-estimation (IGG-III) outperforms blind covariance scaling under heavy-tailed non-Doppler noise.
-    \item \textbf{PedROAM urban walking replay ($3{,}066$ matched epochs):} The $0423$-PM session contains Android system locations from two Pixel~10 Pro phones and a camera-matched GNSS/INS reference at each pedestrian's board center~\cite{pedroam2026dataset}. Raw, active P01+P02, and the standalone CV filter with IGG-III gave position RMSE of $16.09$, $16.45$, and $16.19$\,m. IGG-III matched the CV baseline, and CV with IAE gave $16.10$\,m RMSE. The mean absolute error in distance along the common sampled positions was $6.40\%$ for P01+P02, $8.78\%$ for CV with IGG-III, and $8.37\%$ for CV with IAE. When replaying the GPS-only workout components, the mean absolute distance error across four spans was $8.28\%$ for the raw path, $7.63\%$ for the live accumulator, $6.42\%$ after local finalization and $3.96\%$ after worker finalization. The worker reduced error versus local finalization in three spans. The four spans share one field outing, and the replay ran on the development machine.
-    \item \textbf{GNSS outage replay (SDD-08):} On $224$ masked TU~Wien epochs, holding position, coasting at the last velocity, and continuing along the last heading at a fixed $1.35$\,m/s gave position RMSE of $8.11$, $4.46$, and $5.52$\,m. This replaces an earlier proxy that read speed from masked GPS fixes. An independent ULISS replay~\cite{fu2023uliss} used six recordings from two volunteers with synchronized handheld acceleration and a foot-mounted reference. Across $28$ artificial ten-second gaps, the Aetron PDR code reduced relative-displacement RMSE from $5.91$ to $4.80$\,m versus coasting. The distance MAE increased from $2.53$ to $2.77$\,m. The PDR replay used the last GNSS heading and withheld the position, speed and heading of all fixes inside each mask.
-\end{itemize}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/provisional-h1-error.pdf}
+\caption{Raw GNSS and frozen application outputs on the three primary exposed cohorts. Panel (a) compares sampled positions on shared epochs. Panel (b) compares one distance total per route stream. Panel scales differ. Marks show descriptive pooled or route-mean point estimates. Table~\ref{tab:gnss_p01_p02_snapper} provides Fixed Alpha and the narrower Cycling sensitivity.}
+\label{fig:h1_error_estimands}
+\end{figure}
+
+Raw position RMSE is lower in each primary cohort, while live recorded route MAE is lower in each. The 24 primary streams comprise ten Walking phone-route pairs from five shared routes, ten Cycling phone-ride pairs from four rides, and four PedROAM spans from one acquisition covering two people~\cite{tuwien2026gnss,tuwien2025cycling,pedroam2026dataset}. In the phase-only Cycling sensitivity, six of the ten registered pairs fail the fixed minimum of 61 epochs. The altered selection precludes attributing the change in average error to reference fix class. Two Hervanta static captures still show 10.353 and 3.047~m of recorded drift~\cite{grenier2023hervanta}.
+
+IGG-III and innovation-based adaptive estimation provide distinct reference methods~\cite{yang2001igg3,mohamed1999iae}. In the exposed Cartesian Cycling comparison, combined IGG/IAE versus constant velocity gives 5.210 to 4.993~m position RMSE with standalone admission, and 6.609 to 6.866~m under shared preprocessing admission. Separately, on a different 2,694-epoch phase-RTK Walking mask, the P01-on/P02-off comparison gives 10.181~m versus 3.432~m when full P02 is on and 2.113~m for raw. The historical service replay on that mask gives 4.150\% raw versus 1.336\% P01/P02 mean adjacent-pair distance error under its held-output policy. These segments and the WP-04 common-lattice chords use sampled reference denominators. The common lattice can also skip omitted epochs. The original H1 integrated IGG/IAE route-length hypothesis is deferred. The historical SnapperGPS dedicated-receiver report used a confidence-radius proxy and scored 20,770 common epochs from 26,171 matched raw epochs. It records 138.226 versus 64.337~m position RMSE and 15.180\% versus 13.412\% mean adjacent-distance error for P01+AEKF versus P01+legacy EKF~\cite{beuchert2023snappergps}. This is historical stress evidence. The local score checksum differs from the archived report and the reconstruction outputs also differ, so SnapperGPS contributes no primary H1 evidence.\footnote{\href{https://github.com/DB-Ducbao113/Aetron/blob/5cfbbacbc699a59643e5cb94f261e9e337f2b613/docs/research/P7_INDEPENDENT_HYPOTHESIS_VERIFICATION_20261201.md}{Independent H1 arithmetic, admitted windows, and checksum reconciliation}.}
+
+\subsection{Open-loop propagation and heading (H3 and H4)}
+
+The original H3 concerns shared-estimator PDR pseudo-measurements during artificial TU Wien gaps. The accepted diagnostic tests experimental output propagation on six exposed ULISS V2.1 Walking sessions from two participants, with separate foot-tracker positions for scoring~\cite{fu2023uliss,rehman2020gnsspdr}. Each of 28 ten-epoch masks uses an admitted start anchor, with the next ten GNSS epochs withheld. One window has no eligible heading for either PDR arm. Relative east/north position RMSE pools squared error on the common 270 epochs in 27 full windows. Gap-distance MAE gives each complete matched gap equal weight. Offered position support is counted over all 280 masked epochs.
 
 \begin{table}[htbp]
 \centering
-\caption{Offline Bayesian Comparator Benchmarks: IGG-III + IAE (SDD-02/03) and Unified PDR Gap Bridging (SDD-08).}
+\small
+\caption{ULISS open-loop propagation under artificial GNSS gaps. The matched error pool uses 27 complete windows and 270 epochs.}
 \label{tab:gnss_igg3_pdr_benchmark}
-\resizebox{\textwidth}{!}{
-\begin{tabular}{@{}llrrrr@{}}
+\begin{tabular}{@{}L{.36\linewidth}C{.19\linewidth}C{.20\linewidth}C{.17\linewidth}@{}}
 \toprule
-\textbf{Dataset \& Split} & \textbf{Comparator / Reference} & \textbf{RMSE (m)} & \textbf{MAE (m)} & \textbf{P95 (m)} & \textbf{Dist.\ Err.\ / Gain} \\ \midrule
-\multirow{2}{*}{TU Wien Pixel~9a ($1{,}346$ held-out)}
- & Production AEKF-NIS & 2.285 & -- & -- & \textbf{0.36\%} \\
- & \textbf{SDD-02/03 IGG-III + IAE ($m=10$)} & \textbf{1.859} & \textbf{1.627} & -- & 3.37\% \\ \midrule
-\multirow{4}{*}{SnapperGPS~2 Cycling ($26{,}171$ RTK)}
- & Raw Snapshot Fixes & 29.50 & -- & -- & 397.61\% \\
- & Un-gated IAE (Negative Result) & 26.93 & -- & -- & -- \\
- & Live AEKF-NIS & 15.46 & -- & -- & 48.31\% \\
- & \textbf{SDD-02 IGG-III Only (\#1 Best)} & \textbf{14.86} & \textbf{11.97} & \textbf{28.61} & \textbf{43.20\%} \\ \midrule
-\multirow{3}{*}{TU Wien 10\,s Gaps ($224$ epochs)}
- & Hold last position & 8.11 & 6.80 & -- & -- \\
- & Continue at last estimated velocity & 4.46 & 3.39 & -- & -- \\
- & Fixed walking pace, $1.35$\,m/s & 5.52 & 4.41 & -- & -- \\ \midrule
-\multirow{3}{*}{ULISS 10\,s Gaps ($280$ relative epochs)}
- & Hold last position & 8.01 & 6.93 & -- & 12.76\,m distance MAE \\
- & Continue at last estimated velocity & 5.91 & 3.16 & -- & 2.53\,m distance MAE \\
- & Aetron PDR using handheld IMU & 4.80 & 3.22 & -- & 2.77\,m distance MAE \\ \bottomrule
-\end{tabular}%
-}
+\textbf{Arm} & \textbf{Offered position support} & \textbf{Matched relative position RMSE (m)} & \textbf{Matched gap-distance MAE (m)} \\
+\midrule
+GNSS-only & 0/280 & --- & --- \\
+Last-anchor hold & 280/280 & 8.159 & 13.236 \\
+Velocity hold & 280/280 & 6.020 & 2.611 \\
+Scalar step-only & 0/280 & --- & 2.877 \\
+PDR inherited heading & 270/280 & 4.889 & 2.877 \\
+PDR gyro heading & 270/280 & 4.183 & 2.877 \\
+\bottomrule
+\end{tabular}
 \end{table}
+
+\textbf{H3 fails the approved joint diagnostic.} Gyro versus velocity hold lowers pooled relative-position RMSE, increases gap-distance MAE, and reduces offered position support. Gyro position RMSE is worse in 17/27 matched gaps and absolute distance error is worse in 20/27. GNSS-only abstains throughout the masked interiors. The exported first returning position, velocity, and NIS agree across the compared propagation and GNSS-only arms. The check leaves full internal state and covariance unresolved. Shared-posterior testing and adoption remain deferred.
+
+\textbf{H4 retains a scoped heading-component result.} Gyro versus inherited heading lowers matched relative-position RMSE from 4.889 to 4.183~m at the same 270/280 support. Gap-distance MAE agrees to six decimals and two session aggregates worsen. The evidence supports a directional component result on this configuration. The system-wide ablation hypothesis and adoption remain deferred.
 
 \section{Cross-Platform IOD on CIOD, HAR-PMD, and ADVIO}
 \label{sec:eval_iod_benchmark}
-Evaluating strict session-disjoint generalization on Cambridge CIOD~\cite{bakirtzis2022ciod} (Train Sessions~00--59, Validation~60--71, Held-Out Test Sessions~72--84, $N = 201{,}731$ epochs; Table~\ref{tab:cap_alstm_ciod}) demonstrates two core results:
-\begin{enumerate}
-    \item \textbf{App classifier replay (\texttt{IodCompositeClassifier.liveMobile()}):} The Android path reaches $73.59\%$ accuracy and $69.57\%$ Macro-F1. The light-free iOS path reaches $78.14\%$ accuracy and $76.36\%$ Macro-F1 using the recorded CIOD inputs. CIOD lacks the location and barometer signals used by the iOS path when available. Both scores include warm-up abstentions in the denominator.
-    \item \textbf{Experimental CAP-ALSTM (SDD-06):} We evaluated frozen Aetron checkpoints based on Bakirtzis et al.~\cite{bakirtzis2022ciod}, with scaling fitted on training sessions and operating points selected on validation sessions. On the same Dart replay, 4-channel CAP-ALSTM improves Android Macro-F1 by $9.08$ percentage points (paired $95\%$ session-bootstrap interval $[-1.37,18.44]$ points), while indoor recall falls from $93.29\%$ to $74.72\%$. Three-channel CAP-ALSTM reaches $75.56\%$ Macro-F1 on iOS, a change of $-0.80$ points (interval $[-4.23,2.31]$). Separately, the 7-channel offline experiment reaches $94.07\%$ accuracy with LTE and proximity inputs. Pure-Dart inference matches PyTorch within $10^{-5}$ across $2{,}000$ parity windows (Listing~\ref{lst:cap_alstm_forward}).
-\end{enumerate}
+
+Indoor/outdoor detection (IOD) remains advisory in Record. Methods with incompatible channels or different trained feature sets are assessed at their documented boundary~\cite{dastagir2024deepiod,ashraf2018magio,bakirtzis2022ciod}. The reduced-input CAP-ALSTM parity check verifies fixed numerical outputs on 500 exposed windows. Its scope is distinct from both the paper's original experiment and physical doorway behavior. Native freshness and observation-timing claims remain open.
 
 \begin{table}[htbp]
 \centering
-\caption{Dart App Replay and Offline IOD References on Cambridge CIOD (Sessions~$72..84$, $N=201{,}731$).}
-\label{tab:cap_alstm_ciod}
-\resizebox{\textwidth}{!}{
-\begin{tabular}{@{}L{5.2cm}C{1.2cm}C{1.9cm}C{1.9cm}C{1.8cm}C{1.8cm}C{1.8cm}@{}}
-\toprule
-\textbf{Model / Sensor Tier} & \textbf{$w$ (s)} & \textbf{Accuracy} & \textbf{Macro-F1} & \textbf{In Rec} & \textbf{Out Rec} & \textbf{Med.\ Delay} \\ \midrule
-Always-Indoor Majority & -- & 58.97\% & 37.10\% & 100.00\% & 0.00\% & -- \\
-DeepIOD Model~C-Mobile (Android app replay) & 10 & 73.59\% & 69.57\% & 93.29\% & 45.27\% & -- \\
-MagIO GNB + Causal HMM (Mag-Only) & 10 & 73.38\% & 70.67\% & 87.98\% & 52.40\% & -- \\
-iOS \texttt{[MagIO+Acc+Day]} MLP (Raw) & 10 & 77.07\% & 74.97\% & 89.94\% & 58.57\% & -- \\
-iOS app replay (available CIOD inputs) & 10 & 78.14\% & 76.36\% & 89.58\% & 61.69\% & -- \\
-iOS \texttt{[MagIO+Acc+Day]} MLP+HMM (offline reference) & 10 & 75.65\% & 74.77\% & 79.94\% & 69.48\% & -- \\
-DeepIOD Model~C (8ch Privileged Oracle) & 10 & 90.59\% & 90.17\% & 94.33\% & 85.20\% & -- \\ \midrule
-\textbf{CAP-ALSTM 8ch Full} (raw) & 25 & 93.75\% & 93.54\% & -- & -- & 8.0\,s \\
-\textbf{CAP-ALSTM 7ch No-Sound + HMM} & \textbf{12} & \textbf{94.07\%} & \textbf{93.87\%} & \textbf{95.14\%} & \textbf{92.53\%} & \textbf{7.0\,s} \\
-\textbf{CAP-ALSTM 6ch Motion-Free} (raw) & 12 & 92.77\% & 92.34\% & 92.16\% & 89.74\% & 9.0\,s \\
-CAP-ALSTM 4ch + HMM (Dart replay) & 12 & 78.81\% & 78.65\% & 74.72\% & 84.68\% & -- \\
-CAP-ALSTM 3ch + HMM (Dart replay) & 12 & 76.13\% & 75.56\% & 77.83\% & 73.69\% & -- \\ \bottomrule
-\end{tabular}%
-}
-\end{table}
-
-\subsection{External Android and iPhone Sensor Replays}
-The app classifier and CAP-ALSTM were replayed in Dart on chronologically ordered recordings using both public datasets in Table~\ref{tab:iod_external_live}. The HAR-PMD subset contains 31,250 labelled epochs from 52 Android recordings by 13 participants~\cite{harpmd2025dataset}. The iOS profile on those recordings withholds light. ADVIO contributes 1,619 epochs from eight indoor or outdoor routes recorded on an iPhone~6s~\cite{cortes2018advio,advio2018dataset}. The replay uses published route labels, an estimated gravity-subtracted acceleration vector, the recorded CoreLocation accuracy and ten-second barometric change.
-
-\begin{table}[htbp]
-\centering
-\caption{External IOD Results under the Daytime Input. Accuracy and recall include abstentions.}
+\small
+\caption{Exposed app-profile classification diagnostics for indoor/outdoor advice.}
 \label{tab:iod_external_live}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}lrrrr@{}}
+\begin{tabular}{@{}L{.26\linewidth}L{.51\linewidth}C{.15\linewidth}@{}}
 \toprule
-\textbf{Dataset and IOD configuration} & \textbf{Indoor recall} & \textbf{Outdoor recall} & \textbf{Accuracy} & \textbf{Macro-F1} \\ \midrule
-HAR-PMD Android, app & 49.33\% & 58.88\% & 54.11\% & 54.42\% \\
-HAR-PMD Android, CAP-ALSTM & 9.48\% & 93.82\% & 51.65\% & 41.55\% \\
-HAR-PMD iOS sensor profile, app & 42.10\% & 54.91\% & 48.51\% & 48.46\% \\
-HAR-PMD iOS sensor profile, CAP-ALSTM & 5.26\% & 90.91\% & 48.09\% & 36.71\% \\
-ADVIO iPhone~6s, app with location and pressure & 86.95\% & 89.20\% & 88.63\% & 85.79\% \\
-ADVIO iPhone~6s, app without location and pressure & 63.55\% & 6.43\% & 20.75\% & 19.95\% \\
-ADVIO iPhone~6s, CAP-ALSTM & 0.00\% & 96.37\% & 72.21\% & 42.60\% \\
+\textbf{Cohort} & \textbf{Input and comparison scope} & \textbf{Macro-F1} \\
+\midrule
+Cambridge CIOD~\cite{bakirtzis2022ciod,bakirtzis2022cioddata} & Matched daytime app profile & 76.36\% \\
+HAR-PMD~\cite{harpmd2025dataset,harpmd2024zenodo} & Matched daytime profile on exposed Android recordings & 48.46\% \\
+ADVIO~\cite{cortes2018advio,advio2018dataset} & Full app input, assumed day, unmatched profile & 85.79\% \\
+ADVIO~\cite{advio2018dataset} & Matched profile with GPS and pressure withheld together, assumed day & 19.95\% \\
 \bottomrule
-\end{tabular}}
-\end{table}
-
-On ADVIO, the app correctly classifies $353/406$ indoor and $1{,}082/1{,}213$ outdoor epochs when location and pressure are available. The daytime flag is assumed because the recordings use relative time. Setting the night flag on the same inputs yields $61.77\%$ app accuracy. The route pairs describe the effect of making the two signals available to this classifier on one iPhone configuration. A fresh on-device campaign is needed to assess transfer across devices and the timing of physical doorway crossings. Aetron retains the light-free iOS fusion path and uses its accepted environment hint in the recording interface. CAP-ALSTM remains an offline comparator.
-
-\subsection{Exact Shapley Attribution, Doorway Smoothing, and HAR-PMD Negative Result}
-Exact Shapley evaluation over all $2^8=256$ feature coalitions (Eq.~6 of~\cite{bakirtzis2022ciod}) ranks channel importance as: \texttt{RSRP} ($0.1956$) $>$ \texttt{Acc} ($0.1268$) $>$ \texttt{Daytime} ($0.1099$) $>$ \texttt{Mag} ($0.0833$) $>$ \texttt{Proximity} ($0.0828$) $>$ \texttt{Sound} ($0.0697$) $>$ \texttt{RSRQ} ($0.0389$) $>$ \texttt{Light} ($0.0344$). This explains why removing cellular RSRP causes a $\approx 15$\,pp drop between 7-channel and 4-channel/3-channel mobile tiers.
-
-At CIOD label changes ($46$ proxy transitions over $56.04$\,hours, Table~\ref{tab:ciod_comprehensive_benchmark}), wrapping Model~C-Mobile in \texttt{IndoorOutdoorTransitionEngine} slashes false transitions by \textbf{78.22\%} ($51.04 \to 11.12$\,FT/hr), yet event F1 reaches only $4.39\%$ ($15/46$ transits matched). Evaluating our new CAP-ALSTM + causal HMM checkpoints under the same 1-to-1 same-direction doorway matching protocol ($\pm 30$\,s tolerance; $\pm 15$\,s reported in \path{cap_alstm_doorway_transitions.json}) reveals a striking physical distinction: with cellular RSRP present, \textbf{CAP-ALSTM 7ch + HMM} raises doorway Event F1 to \textbf{13.07\%} ($30/46$ matched, $6.83$\,FT/hr), and removing accelerometer noise in \textbf{CAP-ALSTM 6ch Motion-Free + HMM} achieves the highest doorway fidelity at \textbf{22.51\% Event F1} ($35/46$ matched, \textbf{4.10\,FT/hr}---$5.1\times$ higher F1 and $2.7\times$ fewer false flips than Model~C-Mobile). Conversely, once cellular RSRP is unavailable (\texttt{4ch\_mobile} and \texttt{3ch\_ios\_lightfree}), doorway Event F1 collapses to $1.55\%$--$1.71\%$ ($19.83$--$26.54$\,FT/hr) despite strong epoch-level accuracy. Furthermore, an external zero-shot HAR-PMD audit~\cite{harpmd2025dataset} ($12$ device-diverse subjects, $48$ CRC32/SHA-256 verified recordings, $28{,}846$ epochs without cellular RSRP) exposes severe cross-device domain shift: DeepIOD Model~C-Mobile drops to $55.26\%$ Macro-F1 (Walking $33.49\%$) and CAP-ALSTM without RSRP drops to $35.29\%$--$42.47\%$ Macro-F1 because HAR-PMD exhibits a $46\times$ higher median acceleration ($1.42$ vs.\ $0.031$\,m/s$^2$), shifted magnetometer baseline ($50.46$ vs.\ $40.90$\,$\mu$T), and up to $291{,}031$\,lux light readings that saturate CIOD's min-max scaler. Together, these negative results scientifically mandate keeping \texttt{isObservationalOnly = true}.
-
-\begin{table}[htbp]
-\centering
-\caption{Epoch-Level and Label-Transition Detection on Cambridge CIOD ($46$ Proxy Events, $56.04$\,h, $\pm 30$\,s 1-to-1 Matching for CAP-ALSTM).}
-\label{tab:ciod_comprehensive_benchmark}
-\resizebox{\textwidth}{!}{
-\begin{tabular}{@{}lccccccc@{}}
-\toprule
-\textbf{Model \& Smoothing Policy} & \textbf{Epoch Acc} & \textbf{Macro-F1} & \textbf{Total Det.} & \textbf{Matched Labels} & \textbf{Trans.\ Prec.} & \textbf{Event F1} & \textbf{FT / Hour} \\ \midrule
-1. Model~C-Mobile Raw ($\theta=0.50$) & 73.64\% & 69.60\% & 2,890 & 30 / 46 & 1.04\% & 2.04\% & 51.04 / hr \\
-2. Model~C-Mobile Majority Vote ($W=7$) & 73.73\% & 69.70\% & 1,464 & 23 / 46 & 1.57\% & 3.05\% & 25.72 / hr \\
-3. Model~C-Mobile Dual Hysteresis ($[0.65, 0.35]$) & 73.97\% & 70.00\% & 1,042 & 21 / 46 & 2.02\% & 3.86\% & 18.22 / hr \\
-4. Model~C-Mobile Probabilistic EMA ($\alpha=0.30$) & 74.22\% & 70.16\% & 689 & 15 / 46 & 2.18\% & 4.08\% & 12.03 / hr \\
-5. Model~C-Mobile + Adaptive Engine (offline replay) & 74.26\% & 70.22\% & 638 & 15 / 46 & 2.35\% & 4.39\% & 11.12 / hr \\ \midrule
-6. CAP-ALSTM 4ch Mobile + HMM (No RSRP) & 78.82\% & 78.63\% & 1,499 & 12 / 46 & 0.80\% & 1.55\% & 26.54 / hr \\
-7. CAP-ALSTM 3ch iOS Light-Free + HMM (No RSRP) & 76.14\% & 75.54\% & 1,121 & 10 / 46 & 0.89\% & 1.71\% & 19.83 / hr \\
-8. \textbf{CAP-ALSTM 7ch No-Sound + HMM (RSRP)} & \textbf{94.07\%} & \textbf{93.87\%} & 413 & 30 / 46 & 7.26\% & 13.07\% & 6.83 / hr \\
-9. \textbf{CAP-ALSTM 6ch Motion-Free + HMM (RSRP)} & 91.17\% & 90.89\% & \textbf{265} & \textbf{35 / 46} & \textbf{13.21\%} & \textbf{22.51\%} & \textbf{4.10 / hr} \\ \bottomrule
 \end{tabular}
-}
 \end{table}
 
-\section{Indoor Step Counting, Motion Gate A/B, Cadence A/B, and Adaptive Stride}
+The ADVIO rows report joint-input sensitivity. Their difference does not isolate one channel or verify a physical indoor/outdoor transition. Changes in available channels and source support restrict cross-cohort interpretation. Incompatible inputs, native pressure freshness, and timed doorway truth remain unresolved. Active routing based on the classifier remains deferred.\footnote{\href{https://github.com/DB-Ducbao113/Aetron/blob/60e6380a7ca27fd06857a25ac98cf62e42281c21/docs/research/WP13_RESULTS_20261201.md}{WP-13 support profiles, model parity, and class-wise outcomes}.}
+
+\section{Indoor Step Counting, Motion, Cadence, and Step Length}
 \label{sec:eval_cadence_benchmark}
-Aetron's inertial step, cadence, and stride pipelines are validated strictly on open accelerometry, video-annotated, and optical motion-capture cohorts (Tables~\ref{tab:step_mvglrt_benchmark}--\ref{tab:stride_loso_benchmark}):
-\begin{itemize}
-    \item \textbf{Oxford Author Code and \texttt{StepMotionGate} A/B (SDD-04):} The original author-distributed Java implementation scores $93.12\%$ mean per-recording count accuracy ($6.89\%$ WAPE) on the same 12 traces. On Oxford WPD walking ($12$ traces, $4{,}107$ reference steps~\cite{salvi2018oxford}), enabling \texttt{StepMotionGate} (Listing~\ref{lst:step_motion_gate}) slightly improves accuracy from $93.09\%$ to \textbf{93.16\%} ($6.84\%$ WAPE). On Xu Group~3 constrained running ($5$ traces, $1{,}280$ reference steps~\cite{xu2022step}), \texttt{StepMotionGate} preserves \textbf{98.46\%} accuracy ($1.48\%$ WAPE) with unchanged counts. In separate synthetic tests, the magnitude gate and \texttt{StepMotionGate} reject \textbf{100\%} ($20/20$) of sporadic non-locomotor shocks (vs.\ $20/20$ false accepts when Gate OFF) and $100\%$ of $60$\,s idle hand-sway and $2.2$\,m/s$^2$ screen taps.
-    \item \textbf{Xu replay on both author datasets:} Across $25$ constrained recordings in Xu et al.~\cite{xu2022step}, an offline reconstruction of Sections~2--3 scored $95.85\%$ mean count accuracy, compared with $98.99\%$ reported in the paper and $93.73\%$ for the activity-specific Aetron detectors. On the $25$ unconstrained recordings, the local reconstruction scored $85.13\%$ using the workbook counts ($84.85\%$ using Table~5), compared with the reported $98.35\%$. The Aetron Running detector scored $96.87\%$ over these complete mixed recordings. The public release contains both datasets and lacks the authors' implementation.
-    \item \textbf{Independent walking comparison:} A replay of Brajdic--Harle's WPD~\cite{brajdic2013walk} yielded $4.13\%$ WAPE on $117$ labeled walking traces in their public archive and $3.70\%$ on $12$ Oxford traces. The Aetron detector before its outer motion gate yielded $17.02\%$ and $6.92\%$ on these respective tests. The archival replay could not identify the original $80$-trace scoring subset. WPD registered $115$ false steps during a separate $60$\,s simulated standing trial. An offline combination of published STD TH and WPD registered $2{,}065$ peaks outside labeled walking intervals in the full Cambridge records, compared with $1{,}717$ for the Aetron detector. Both comparisons include start/end movements in the public recordings. The current app retains its walking detector.
-    \item \textbf{Cadence Sliding-Window A/B (SDD-05):} Across $129$ video-annotated sessions ($54.39$\,hours, $119{,}572$ steps) from PedEval~\cite{mattfeld2021pedeval} and OxWalk~\cite{oxwalk2022oxford} (Table~\ref{tab:cadence_trilemma_matrix}), Aetron's $6$-second sliding window (Listing~\ref{lst:cadence_window}) cuts visual flutter by \textbf{50.0\%} ($5.68 \to 2.84$\,spm/s) while keeping regular-walking MAE at \textbf{8.41\,spm} and pause/resume drift at $0.00\%$. On an independent SDD-05 A/B comparison across $2{,}347$ Oxford walking windows, the $6$\,s window (\textbf{11.20\,spm MAE}) consistently outperforms instantaneous step-interval medians ($60/\Delta t_{\text{step}}$ over $N\in\{3,5,8\}$ steps: $15.55$--$23.45$\,spm MAE).
-    \item \textbf{Strict LOSO Adaptive Stride Length:} Cross-validating Renaudin Eq.~8~\cite{renaudin2012step} (Table~\ref{tab:stride_loso_benchmark}) reduces walking stride MAE from $9.51$ to \textbf{8.61\,cm} on \texttt{SLEDataset2}~\cite{vezocnik2021sle} and running MAE from $20.42$ to \textbf{17.80\,cm} on Fukuchi RBDS~\cite{fukuchi2017public}.
-    \item \textbf{Synchronized ULISS stride replay:} Across $1{,}502$ strides with a separate foot-mounted reference~\cite{fu2023uliss}, the app cadence replay yielded $19.23$\,spm MAE, and a spectral replay using Renaudin's stride/step rule yielded $7.64$\,spm. With the same app step-length coefficients and fallback, the corresponding per-step MAE was $10.95$ and $10.12$\,cm. The height-based fallback yielded $9.54$\,cm. This dataset contains six sessions from two volunteers.
 
-\end{itemize}
+\subsection{Walking and Running counts and false motion}
 
-
-A numerical replay of Skog's Eq.~13~\cite{skog2010zupt} on the authors' OpenShoe foot-IMU record compared the vector statistic with Aetron's scalar magnitude statistic. With the same three-sample window and raw variance threshold, 533 of 8,685 decisions differed. The record lacks a per-sample stance label, so the comparison reports disagreement rather than classification accuracy.
+The frozen Walking runtime uses Forest Oak, with a conditional OS fallback. On 509 frozen bouts, the Dart core agrees exactly with the Forest author reference on 504, and is one step lower on each of the other five~\cite{straczkiewicz2023walking,straczkiewicz2023step}. In a separate comparison, all 219 positive-motion fixture counts agree between the Dart core and the host adapter. The adapter emits positive counts on 97/290 derived standing ShakeUnlock bouts. This reports the derived harness boundary. It does not establish results for the raw WP-09 cohort or native iPhone accuracy. The Oxford detector and StepMotionGate belong to historical comparisons. StepMotionGate has no live Record caller.
 
 \begin{table}[htbp]
 \centering
-\caption{Causal Step Counting \& \texttt{StepMotionGate} A/B Ablation (SDD-04: Oxford WPD, Xu Group~3, Adversarial Shocks).}
+\small
+\caption{Xu free-hand count accuracy on the 25 released unconstrained recordings~\cite{xu2022step}.}
 \label{tab:step_mvglrt_benchmark}
-\resizebox{\textwidth}{!}{
-\begin{tabular}{@{}llccc@{}}
+\begin{tabular}{@{}L{.47\linewidth}C{.22\linewidth}C{.23\linewidth}@{}}
 \toprule
-\textbf{Dataset / Stress Protocol} & \textbf{Detector Configuration (SDD-04 A/B)} & \textbf{Sessions / GT} & \textbf{Gate OFF} & \textbf{Gate ON (Production)} \\ \midrule
-Oxford WPD~\cite{salvi2018oxford} (Walking) & \texttt{OxfordStepDetector} + magnitude variance ($\gamma=0.36$) & 12 / 4,107 & 93.09\% Acc (6.91\% WAPE) & \textbf{93.16\% Acc (6.84\% WAPE)} \\
-Xu Group~3~\cite{xu2022step} (Running) & \texttt{XuRunningStepDetector} + magnitude variance ($\gamma=0.64$) & 5 / 1,280 & 98.46\% Acc (1.48\% WAPE) & \textbf{98.46\% Acc (same counts)} \\
-Sporadic Impulse Stress Test & 20 isolated non-locomotor impulses & 20 / 0 & 20 / 20 accepted (Fail) & \textbf{0 / 20 accepted (100\% Blocked)} \\
-Stationary Adversarial Suite & 60\,s Hand-Sway ($\pm 0.4$\,m/s$^2$) \& $2.2$\,m/s$^2$ Taps & 2 / 0 & False triggers & \textbf{0 steps (100\% Rejected)} \\ \bottomrule
+\textbf{Result} & \textbf{Paper Table 5 labels} & \textbf{Workbook sensitivity} \\
+\midrule
+Paper's reported original result & 98.35\% & --- \\
+Independent offline reconstruction & 84.85\% & 85.13\% \\
+Frozen Aetron Running detector & 85.97\% & 86.24\% \\
+\bottomrule
 \end{tabular}
-}
 \end{table}
+
+Xu trial~8 contributes 171 steps under Table~5 and 180 under the workbook. Count accuracy summarizes per-recording counts and cannot establish event recall. The free-hand replay fails the provisional 2-percentage-point screen. Missing author executable and preprocessing details prevent exact original execution. The causal shipping Xu detector produces 107 false steps in the fixed seed-42 stationary test. A fixed cap failed genuine-motion controls. A research noise-contrast variant reduced exposed count MAE from 29.44 to 22.72 steps and the seed-42 count to zero, while 579/580 ShakeUnlock trials still emitted at least one false step. Both variants remain deferred. Raw ShakeUnlock nuisance evidence spans 29 participants and 580 trials, with sitting and standing kept separate. HAPT and ShakeUnlock supply nuisance evidence with their own acquisition and label contracts~\cite{findling2014shakeunlock,reyesortiz2015hapt}. The original DePedo protocol remains blocked~\cite{shao2018depedo}.\footnote{\href{https://github.com/DB-Ducbao113/Aetron/blob/60e6380a7ca27fd06857a25ac98cf62e42281c21/docs/research/WP08_RESULTS_20261201.md}{Xu label and reproduction evidence} and \href{https://github.com/DB-Ducbao113/Aetron/blob/5cfbbacbc699a59643e5cb94f261e9e337f2b613/docs/research/WP08_WP09_NOISE_CONTRAST_RESULTS_20261201.md}{stationary and nuisance remediation evidence}.}
+
+\subsection{Cadence and step-length estimands}
+
+On 1,502 matched ULISS strides across six tracks and two people, the historical count-window replay gives 19.23~steps/min MAE and the fixed spectral replay gives 7.64~steps/min. The reference is derived from same-foot stride timing. This uses a common support and a spectral method informed by Renaudin et al.~\cite{fu2023uliss,renaudin2012step}. The Oxford replay uses 12 recordings, 2,347 one-second evaluation endpoints, and six-second trailing windows. A causal detector-arrival proxy gives 12.05~steps/min MAE. The historical 11.20~steps/min value uses a different event and cadence pipeline with the same offered windows~\cite{salvi2018oxford}. These distinct pipelines do not isolate the effect of one cadence rule. Unavailable cadence remains an explicit runtime state. Device onset and settling delay remain unmeasured.
 
 \begin{table}[htbp]
 \centering
-\caption{Cadence Multi-Cohort Matrix across Sliding Windows ($129$ Sessions, $119{,}572$ Ground-Truth Steps) \& SDD-05 Oxford A/B.}
-\label{tab:cadence_trilemma_matrix}
-\resizebox{\textwidth}{!}{
-\begin{tabular}{@{}lccc@{}}
-\toprule
-\textbf{Evaluation Dimension \& Cohort} & \textbf{3-Second} & \textbf{6-Second (Aetron)} & \textbf{10-Second} \\ \midrule
-PedEval Regular Walking MAE ($30$ sess., $31{,}435$ steps) & 10.75\,spm & \textbf{8.41\,spm} & 7.95\,spm \\
-OxWalk Continuous Walking P13 MAE ($39$\,min, $4{,}064$ steps) & 8.48\,spm & \textbf{8.52\,spm} & 9.38\,spm \\
-Oxford SDD-05 A/B ($2{,}347$ windows vs.\ $60/\Delta t$ median $15.55$--$23.45$\,spm) & -- & \textbf{11.20\,spm} & -- \\
-Display Flutter in Regular Walking (spm/s) & $5.68 \pm 9.79$ & $\mathbf{2.84 \pm 6.19}$ \textbf{(-50.0\%)} & $1.67 \pm 5.18$ \\
-True Stop Decay / Max Observed Transition Lag & 1.00\,s / 1.00\,s & \textbf{3.0--4.0\,s / 4.52\,s} & 4.0--5.0\,s / 5.93\,s \\ \bottomrule
-\end{tabular}
-}
-\end{table}
-
-\begin{table}[htbp]
-\centering
-\caption{Strict Leave-One-Subject-Out (LOSO) Step-Length Benchmark (SLEDataset2 \& Fukuchi RBDS).}
+\small
+\caption{Exposed step-length evaluation with separate cohort fits and ULISS reference. Lower per-step MAE is better.}
 \label{tab:stride_loso_benchmark}
-\resizebox{\textwidth}{!}{
-\begin{tabular}{@{}llrrr@{}}
+\begin{tabular}{@{}L{.45\linewidth}C{.23\linewidth}C{.24\linewidth}@{}}
 \toprule
-\textbf{Cohort ($N$ Sessions)} & \textbf{Estimator (Strict LOSO)} & \textbf{MAE (cm)} & \textbf{RMSE (cm)} & \textbf{MAPE (\%)} \\ \midrule
-\multirow{3}{*}{Walking ($114$ sessions)}
- & Literature Static Ratio ($0.415 H$)~\cite{taborri2016gait} & 9.51 & 11.73 & 12.99\% \\
- & \textbf{Renaudin Eq.~8 LOSO}~\cite{renaudin2012step} & \textbf{8.61} & \textbf{10.88} & \textbf{12.01\%} \\
- & Cohort Fallback (Known $H$ / Missing $H$) & 9.05 / 9.23 & 11.16 / 11.09 & 12.73\% / 12.92\% \\ \midrule
-\multirow{3}{*}{Running ($84$ trials)}
- & Literature Static Ratio ($0.65 H$)~\cite{xing2017stride} & 20.42 & 23.65 & 17.30\% \\
- & \textbf{Renaudin Eq.~8 LOSO}~\cite{renaudin2012step} & \textbf{17.80} & \textbf{20.94} & \textbf{15.29\%} \\
- & Cohort Fallback (Known $H$ / Missing $H$) & 20.89 / 20.41 & 24.49 / 23.78 & 18.22\% / 17.83\% \\ \bottomrule
+\textbf{Matched cohort and analysis} & \textbf{Height ratio MAE (cm)} & \textbf{Adaptive MAE (cm)} \\
+\midrule
+Walking, 114 sessions / 10 people, LOSO refit~\cite{vezocnik2021sle} & 9.51 & 8.61 \\
+Running, 84 trials / 28 people, LOSO refit~\cite{fukuchi2017public} & 20.42 & 17.80 \\
+ULISS, historical count-window adaptation~\cite{fu2023uliss} & 9.54 & 10.95 \\
+ULISS, historical spectral adaptation~\cite{fu2023uliss} & 9.54 & 10.12 \\
+\bottomrule
 \end{tabular}
-}
 \end{table}
 
-\section{Stop Detection (SDD-01), Reconstruction, Compression, HMM Matching, and MET Parity}
+LOSO denotes leave-one-subject-out. The refits assess the functional form of Renaudin Eq.~8 at per-step scale, with adverse strata retained. Its published 5.7\% and 4.2\% outcomes are total-distance errors under the NavCube protocol and are not estimates of the per-step error used here~\cite{renaudin2012step}. The ULISS length reference divides the foot-tracker stride by two. Its height ratio has lower MAE than both adaptive versions, which retain fallback outside their supported intervals. These replays leave indoor total-route efficacy and Running step-derived authority unresolved.
+
+\section{Stop Detection, Reconstruction, and Workout Metrics}
 \label{sec:eval_calorie_drift}
-On the published Figure~4d data, the Fritsch--Carlson S2 implementation~\cite{fritsch1980pchip} interpolated the knots without overshoot and with shared derivatives. In a separate replay with the same gap endpoints and 2,150 held-out TU~Wien RTK samples from ten walks, RMSE was $2.116$\,m for S2, $2.125$\,m for the earlier kinematic Hermite segments, and $2.108$\,m for Linear Chord. On 1,105 held-out cycling RTK samples, the same methods had RMSE of $4.481$, $4.488$, and $4.448$\,m, respectively. The app engine and an independent S2 calculation agreed within $10^{-5}$\,m at all walking and cycling epochs. S2 is the default for display in the current build configuration. Table~\ref{tab:reconstruction_per_session} reports the earlier per-session protocol. Display interpolation is excluded from recorded distance.
 
-On the STAGA mobility diary~\cite{spang2022staga} (Table~\ref{tab:staga_dbscan_benchmark}), both offline post-workout and causal online stop detectors are evaluated cleanly:
-\begin{itemize}
-    \item \textbf{Full-Dataset Offline Dwell ($122{,}808$ epochs):} \texttt{GpsDbscanService} achieves \textbf{98.97\%} \textsc{Stop} precision and only \textbf{122} false pause bouts ($9.2\times$ fewer than speed gating at $1{,}117$) and suppresses $60$-minute courtyard stationary drift from $150$--$284.6$\,m down to \textbf{4.2\,m} ($98.5\%$ reduction).
-    \item \textbf{Published Offline Stay Points (same $20$k held-out samples):} We implement the batch scan specified in Li et al.~\cite{li2008miningsimilarity}, Fig.~2, with the $200$\,m / $20$\,min settings of Zheng et al.~\cite{zheng2009mining}, Sec.~5.1.3. On STAGA it reaches $94.66\%$ F1 and labels $1{,}201$ trip samples as stopped. The Aetron sequential dwell comparator reaches $78.43\%$ F1 with $112$ trip samples labelled as stopped. The scan examines the first radius exit for each anchor and requires this future observation. Aetron's batch P01 walking defaults score $0.04\%$ F1 on the same split, where $19{,}879$ of $19{,}999$ intervals exceed its $5$\,s gap limit. These are offline results.
-    \item \textbf{Causal Online Stop Detection (SDD-01, $20$k Val / $20$k Held-Out Test):} Validation-tuned causal Zheng~\cite{zheng2009mining} ($100$\,m / $120$\,s, Listing~\ref{lst:zheng_stop}) achieves \textbf{95.68\% F1} with only \textbf{0.23} false stops/h, and the 2-mode IMM detector~\cite{blom1988imm} achieves \textbf{93.74\% F1}---both exceed the speed-gate F1 ($82.81\%$). Among matched stop and resume transitions, the respective median delays are $120$\,s and $50$\,s for causal Zheng, $20$\,s and $20$\,s for IMM, and $20$\,s and $5$\,s for speed gating. They are measured from the first reference sample with the new label.
-    \item \textbf{Compression, HMM Map Matching (SDD-07), \& 2024 Compendium Parity:} Over $30{,}381$ coordinates ($1.42$\,MB JSON), Google Encoded Polyline achieves \textbf{94.18\%} compression ($17.19\times$, $0.375$\,m RMSE) at precision~5 in an offline benchmark. The local cache encodes server-confirmed display routes at precision~6. Replays on TU~Wien and PedROAM reduce the cached route strings from $36{,}641$ and $77{,}463$ bytes to $2{,}330$ and $4{,}357$ bytes, respectively, with maximum point error of $0.074$\,m. Workout sync sends JSON coordinate segments. An offline replay on the authors' public Seattle dataset~\cite{newson2009hidden} used the Aetron probability functions (Listing~\ref{lst:hmm_map_matcher}), directed road geometry, and fixed $\beta=6$\,m. The published $\beta$ estimator needs manually assigned observation-to-road pairs, whereas the supplied reference lists route edges. Connecting coincident exported endpoints across tile boundaries removed the $14$ graph breaks. The corrected replay measured $1.14\%$ and $2.78\%$ route mismatch at $1$\,s and $30$\,s, respectively. A separate replay used $\beta\approx0.1544$\,m digitized from Figure~5 and yielded $0.54\%$ at $1$\,s. The production worker returns \texttt{routeMatchingAvailable() = false}. Dart and Deno independently match the 35 tested 2024 Adult Compendium entries~\cite{herrmann2024compendium} (Listing~\ref{lst:compendium_met}).
-\end{itemize}
+\subsection{STOP epoch classification and transition timing (H2)}
+
+The fixed STAGA replay uses the exposed chronological slice $[20{,}000,40{,}000)$ with 13,910 diary-labeled STOP epochs and 6,090 TRIP epochs~\cite{spang2022staga}. STOP is the positive class. The epoch F1 is $2\mathrm{TP}/(2\mathrm{TP}+\mathrm{FP}+\mathrm{FN})$. A false onset enters predicted STOP while truth is TRIP. False-onset rates use 262.935 elapsed hours including gaps. Matched transition delay is conditional on the matches for each comparator. Coarse diary labels and different matched sets limit paired latency interpretation.
 
 \begin{table}[htbp]
 \centering
-\caption{Per-Session Outage Reconstruction vs.\ Leica RTK Truth ($5$\,s Gaps, Display-Only Isolation).}
-\label{tab:reconstruction_per_session}
-\resizebox{\textwidth}{!}{
-\begin{tabular}{@{}lcccc@{}}
-\toprule
-\textbf{Aggregate Summary ($10$ TU Wien Walks)} & \textbf{Epochs} & \textbf{Linear Chord RMSE (P95)} & \textbf{Monotone PCHIP RMSE (P95)} & \textbf{$\Delta$ RMSE (PCHIP $-$ Lin)} \\ \midrule
-Unweighted Session Mean ($10$ Runs) & $86.1$\,avg & $3.148$\,m ($4.98$\,m) & $3.157$\,m ($4.98$\,m) & $+9.5$\,mm ($<3$\,cm max) \\
-Pooled Pointwise Across All Epochs & $3{,}286$ & $3.456$\,m ($6.43$\,m) & $3.468$\,m ($6.49$\,m) & $+12.1$\,mm (Display-Only) \\ \bottomrule
-\end{tabular}
-}
-\end{table}
-
-\begin{table}[htbp]
-\centering
-\caption{Unified STAGA Stop-Detection (Full Offline \& SDD-01 50/50 Causal Split) and Polyline Compression Benchmarks.}
+\small
+\caption{H2 fixed STAGA replay. The columns are the legacy speed gate and the fixed causal IMM research comparator.}
 \label{tab:staga_dbscan_benchmark}
-\resizebox{\textwidth}{!}{
-\begin{tabular}{@{}lcccc@{}}
+\begin{tabular}{@{}L{.54\linewidth}C{.18\linewidth}C{.18\linewidth}@{}}
 \toprule
-\textbf{Benchmark / Configuration} & \textbf{Primary Accuracy / Savings} & \textbf{Secondary Metric} & \textbf{Trade-Off / Error} & \textbf{Key Finding} \\ \midrule
-STAGA Full ($122$k): \textbf{Sequential Dwell ($6.5$\,m)} & \textbf{98.97\% Precision} & 68.52\% F1 (52.39\% Rec.) & \textbf{122 False Stops} & $9.2\times$ fewer false pauses \\
-STAGA ($20$k Test): Published offline stay scan~\cite{zheng2009mining,li2008miningsimilarity} & $94.66\%$ F1 & $91.87\%$ Prec. & $1{,}201$ false STOP samples & Uses a future exit fix \\
-STAGA ($20$k Test): Aetron Sequential Dwell & $78.43\%$ F1 & $98.78\%$ Prec. & $112$ false STOP samples & Batch comparator \\
-STAGA SDD-01 ($20$k Test): Speed Gate ($<0.5$\,m/s) & 82.81\% F1 & -- & 1.05 False Stops/h & High false-pause rate \\
-STAGA SDD-01 ($20$k Test): \textbf{2-Mode IMM}~\cite{blom1988imm} & \textbf{93.74\% F1} & $20$\,s median stop delay & $1.03$ false stops/h & $+10.93$\,pp F1 vs.\ Speed Gate \\
-STAGA SDD-01 ($20$k Test): \textbf{Causal Zheng}~\cite{zheng2009mining} & \textbf{95.68\% F1} & $100$\,m / $120$\,s (Val) & \textbf{0.23 False Stops/h} & $120$\,s median stop delay \\ \midrule
-Polyline Precision $5$ ($10^{-5}$\,deg) & \textbf{94.18\% Saved} ($17.19\times$) & $82{,}523$\,B (vs.\ $1.42$\,MB) & $0.375$\,m RMSE ($0.669$\,m max) & Offline precision-5 test \\
-Polyline Precision $6$ ($10^{-6}$\,deg) & 91.89\% Saved ($12.34\times$) & $114{,}972$\,B & \textbf{0.023\,m RMSE} & Offline precision-6 test \\ \bottomrule
+\textbf{Measure} & \textbf{Legacy} & \textbf{IMM} \\
+\midrule
+STOP epoch F1 (\%) & 82.8084 & 93.7438 \\
+False STOP epochs & 453 & 1,087 \\
+False onsets (per elapsed hour) & 277 (1.0535) & 270 (1.0269) \\
+Predicted STOP bouts overlapping TRIP & 289 & 312 \\
+STOP matched / median delay & 78/81 / 20 s & 74/81 / 20 s \\
+Resume matched / median delay & 70/81 / 5 s & 79/81 / 20 s \\
+\bottomrule
 \end{tabular}
-}
 \end{table}
 
-\section{Runtime Latency, Usability Walkthrough, and Software Verification}
+The higher IMM epoch F1 coexists with more falsely labeled STOP epochs and slower matched resume estimates on different sets. H2 is deferred for its original RTK-labeled claim and live exercise adoption. The separate offline Spang author pipeline returns 97.3992\% GPS-only STOP epoch F1 after merging versus 97.10\% reported by the paper. Window and interval differences leave original reproduction partial. Offline mobility STOP segmentation, the causal Zheng and IMM research comparisons, and exercise Auto-Pause use different protocols~\cite{spang2022classifier,zheng2009mining,blom1988imm}. Synthetic Record controls document the conflict between Forest Oak's nominal 10~s publication interval and the 3~s step-fallback inactivity and 8~s watchdog policies. These settings are not observed user-facing detection times.\footnote{\href{https://github.com/DB-Ducbao113/Aetron/blob/60e6380a7ca27fd06857a25ac98cf62e42281c21/docs/research/WP12_RECORD_TARGETED_20261201.md}{Causal Record timing fixtures} and \href{https://github.com/DB-Ducbao113/Aetron/blob/5cfbbacbc699a59643e5cb94f261e9e337f2b613/docs/research/P7_INDEPENDENT_HYPOTHESIS_VERIFICATION_20261201.md}{H2 metric and event arithmetic}.}
+
+\subsection{Display reconstruction and local cache}
+
+The S2 shape-preserving display interpolation matches the Fritsch--Carlson numerical example within $10^{-10}$ on the pinned fixture~\cite{fritsch1980pchip}. In the retained common masked-RTK comparison, its position RMSE is 2.116~m versus 2.108~m for linear on 2,150 Walking epochs, and 4.481~m versus 4.448~m on 1,105 Cycling epochs. Three Cycling routes have zero masked matches. The Czerwi\'nski end-to-end wearable protocol remains unreproduced~\cite{czerwinski2026reconstruction}. The app retains S2 for display. Synthetic geometry contributes zero recorded distance. Google Polyline encoding at precision 6 applies to the local cache of backend-confirmed display routes. Cloud geometry is represented by coordinate arrays~\cite{google2024polyline}.
+
+\subsection{Metric availability and gross energy}
+
+Dart and Deno lookup tests reconcile 35 Compendium codes and 38 table rows, including slow-running code 12026 (3.3 MET), plus the 9,000-point boundary grid~\cite{herrmann2024compendium}. The profile uses engineering speed bands and a gross energy estimate. Applicable controls at 999, 1,900, and 2,000~ms exercise exact elapsed rates and coverage-aware metrics across storage, synchronization data, worker and readers. Elapsed average speed and pace use recorded metres and eligible active elapsed time. Moving rate and gross estimated kcal require their own matched support and applicable weight. A stored zero sentinel paired with unavailable energy is distinct from a measured zero. Table and cross-runtime arithmetic establish engineering parity. Physiological validation is outside the approved scope.\footnote{\href{https://github.com/DB-Ducbao113/Aetron/blob/19c22acd91bb040876456fe7082ca4e5a695911f/docs/research/P6_FINAL_INDEPENDENT_METRICS_20261201.md}{Accepted exact-millisecond and availability evidence}.}
+
+\section{Runtime Verification and Reserved iPhone Observations}
 \label{sec:eval_verification}
-A structured walkthrough confirms visual clarity across Kinetic V4/V5 light and dark cards, tabular numeric metrics, iOS Live Activities, direct OS notification settings deep-linking, and clean removal of cluttering debug overlays from \texttt{RecordScreen}. On ARM64 hardware, pure-Dart inference runs in \textbf{12.4\,$\mu$s} per epoch for the 4-state AEKF, \textbf{0.61\,ms} for CAP-ALSTM, \textbf{0.78\,ms} for Model~C-Mobile ($54.0$\,KB), $<50$\,$\mu$s for the iOS MagIO MLP ($<4$\,KB), and $<1.8$\,MB total RAM.
 
-Local verification reports \textbf{0 issues} from \texttt{flutter analyze} and \textbf{808 passing tests} ($3$ skipped) from \texttt{flutter test --exclude-tags external-data}. The unfiltered run requires private field traces and device backups that were unavailable. Public dataset runs with supplied inputs are reported separately in the relevant sections. Battery drain, long background sessions and physical doorway timing require measurements on devices.
+\subsection{Frozen software regression and persistence}
 
-\section{Consolidated SDD Decision Matrix and Evaluation Summary}
-\label{sec:eval_summary}
-Table~\ref{tab:sdd_ablations} consolidates the final architectural decision for each of the eight scientific design studies (\textbf{SDD-01}--\textbf{SDD-08}), and Table~\ref{tab:eval_summary} maps all thesis objectives (\textbf{O1}--\textbf{O5}) against their acceptance criteria and verified empirical status.
+The verified P7 reuse comprises 1,009 Flutter passes, 24 skips, and three failures, 147/147 Deno passes, and zero analyzer issues. The three failures are the shipping Xu stationary control and two tests with unavailable live iPhone database fixtures. The historical skip discrepancy remains unattributed. The independent audit matched ten Git trees, 24 file identities, 245 named digests, 580 individual ShakeUnlock files, and 34 P6 receipts. The Flutter reporter lacks complete process arguments and environment. The cached Deno run lacks a tracked transitive lock. These checks establish retained evidence identity within scope.\footnote{\href{https://github.com/DB-Ducbao113/Aetron/blob/5cfbbacbc699a59643e5cb94f261e9e337f2b613/docs/research/P7_FINAL_DETERMINISTIC_REGRESSION_20261201.md}{Independent regression verification and retained commands}.}
 
-\begin{table}[htbp]
+Original and separately normalized fixture outcomes stay visible. Exact-ID acknowledgment S2 was 3/4 on the original fixtures and 4/4 under the reviewed adapter. Motion ownership was 7/9 original and 9/9 adapted. Retained numerical metrics results were 19/26 and 48/52 original versus 26/26 and 52/52 after explicit support ownership was supplied. These pairs use separate test assumptions. Saved GPS custody passes 28/28 checked totals. Historical and corrected worker selection preserve canonical distance in 20/23 and 19/23 cases, respectively. Both preserve canonical time and count for all 23 cases. All 23 client distance/count and raw-payload locks remain intact. The additional rejection applies the existing worker Walking speed cap to the two-second compatibility moving-time value. The client archive retains 8.295~m, 11 steps, and three intervals. The active exact-key first-write provenance invariant EC-P6-03 fails, with 6/7 cases passing and audit legs dependent on arrival order. The separate local custody prototype remains inactive. Hosted deployment and Verified false-accept and false-reject calibration remain blocked.
+
+\subsection{Simulator preparation and physical status}
+
+The P8 preparation review accepted one synthetic Walking control on a frozen iPhone 17 Pro Simulator Debug build. The ordinary first Start showed a location permission blocker. After simulator-only grants, the app exercised Start, manual Pause/Resume, Finish, Summary and History. A single unsynced local workout survived mock endpoint errors and a relaunch, with byte-identical copied Isar snapshots. Backend writes returned HTTP 503; successful retry evidence came from separate host mock tests. This control describes simulator UI and durability only. Running and Cycling were visible mode selections. Physical sensor delivery, first-use behavior, timing, hosted processing and field efficacy remain unobserved.\footnote{\href{https://github.com/DB-Ducbao113/Aetron/blob/c62fc93c7135407cc69169b752083d6f1999775b/docs/research/P8_SIMULATOR_FUNCTIONAL_VERIFICATION_20261201.md}{Simulator scope and verified readback}.}
+
+The physical protocol reserves three workouts on one identified iPhone. Actual installed artifact, version and full fingerprint, device and iOS, and permission state are pending field preflight. Per-run observations also require the reference method, device and app timestamps, source and metric availability, and evidence locators. Start, manual Pause/Resume, Stop, Summary, History, local persistence, and authorized cloud readback require separate observations for each workout. The native permission and fallback contract, screen-lock continuity, and deployed worker and schema identities remain unverified on the intended deployment. Running metric authority remains subject to the owner decision.\footnote{\href{https://github.com/DB-Ducbao113/Aetron/blob/d59d835977553752bd14a9755ffdaf3208fcb832/docs/research/RESEARCH_EXECUTION_STATUS.md}{Controlling supervisor verdict} and \href{https://github.com/DB-Ducbao113/Aetron/blob/60e6380a7ca27fd06857a25ac98cf62e42281c21/docs/research/P8_IPHONE_FUNCTIONAL_PROTOCOL_20261201.md}{physical protocol}.}
+
+\begin{center}
+\begin{minipage}{\linewidth}
 \centering
-\caption{Consolidated Scientific Comparator and Ablation Decisions (SDD-01 through SDD-08).}
-\label{tab:sdd_ablations}
-\resizebox{\textwidth}{!}{
-\begin{tabular}{@{}L{3.1cm}L{3.6cm}L{5.0cm}L{2.8cm}@{}}
+\small
+\captionsetup{hypcap=false}
+\captionof{table}{Reserved P8 physical observations, grouped by the prescribed workout.}
+\label{tab:p8_physical_scenarios}
+\begin{tabular}{@{}L{.17\linewidth}C{.07\linewidth}L{.48\linewidth}L{.18\linewidth}@{}}
 \toprule
-\textbf{Study (SDD)} & \textbf{Dataset / Split} & \textbf{Key Measured Outcome} & \textbf{Decision} \\ \midrule
-SDD-01 Stop Detection & STAGA ($20$k Val / $20$k Test) & Zheng $95.68\%$ F1, IMM $93.74\%$ F1 vs.\ Speed Gate $82.81\%$ F1 & Offline comparators (not wired live) \\
-SDD-02/03 IGG-III+IAE & TU~Wien P9a + SnapperGPS~2 & TU~Wien $1.859$\,m; Snapper \textbf{IGG-III \#1: $14.86$\,m} (IAE $26.93$\,m) & Keep live AEKF-NIS; CV filter is offline comparator \\
-SDD-04 Step Gate A/B & Oxford (12) + Xu (5) + Impulse & Gate ON: $93.16\%$ / $98.46\%$ Acc; $0/20$ false impulses & \textbf{Keep ON} (live, adapted) \\
-SDD-05 Cadence A/B & Oxford ($2{,}347$) + PedEval ($129$) & $6$\,s window $11.20$\,spm (Oxford) / $8.41$\,spm (PedEval, $-50\%$ flutter) & \textbf{Keep 6s} (live) \\
-SDD-06 IOD & CIOD, HAR-PMD, ADVIO & CIOD app accuracy $73.59\%$ Android and $78.14\%$ iOS; ADVIO iOS daytime $88.63\%$ & App fusion retained; CAP-ALSTM offline \\
-SDD-07 HMM Matcher & Seattle road graph & $1.14\%$ mismatch at $1$\,s and $2.78\%$ at $30$\,s & Published route score not reproduced \\
-SDD-08 Unified PDR & ULISS ($28$ gaps, $280$ epochs) & PDR drift $4.80$\,m RMSE vs.\ $5.91$\,m for coasting. Distance MAE $2.77$ vs.\ $2.53$\,m. & Offline comparator \\ \bottomrule
-\end{tabular}%
-}
-\end{table}
-
-\begin{table}[htbp]
-\centering
-\caption{Evaluation Summary Mapping Thesis Objectives (\textbf{O1}--\textbf{O5}) to Acceptance Criteria and Verified Results.}
-\label{tab:eval_summary}
-\resizebox{\textwidth}{!}{
-\begin{tabular}{@{}L{0.9cm}L{3.5cm}L{5.1cm}L{2.1cm}L{4.6cm}@{}}
-\toprule
-\textbf{Obj.} & \textbf{Criterion} & \textbf{Measured Result} & \textbf{Status} & \textbf{Notes \& Boundary Disclosure} \\ \midrule
-\textbf{O1} & Cross-platform IOD and safe sensor routing & CIOD app accuracy $73.59\%$ Android and $78.14\%$ iOS; ADVIO iOS daytime $88.63\%$ & \textbf{Verified (replay)} & Observational hints in the workout UI; physical handover requires dedicated field trials. \\
-\textbf{O2} & Outdoor GNSS error against RTK; indoor step gating \& stride improvement & TU Wien \texttt{P01+P02} \textbf{1.34\%} dist.\ err.\ ($-67.8\%$ vs.\ raw; $3.432$\,m RMSE); Snapper IGG-III \textbf{14.86\,m}; \textbf{0/20} false shocks; LOSO $8.61$\,cm / $17.80$\,cm & \textbf{Measured (replay)} & SnapperGPS AEKF-NIS divergence ($138.2$\,m) and un-gated IAE ($26.93$\,m) negative results disclosed. \\
-\textbf{O3} & $\le 1$\,s live updates; 2024 Compendium client--server parity & Kinetic UI + iOS Live Activity verified; \textbf{6s} cadence $50\%$ less flutter; MET $100\%$ bit-exact parity & \textbf{Pass} & Gross MET is population-average; formal SUS \& $\dot{V}\text{O}_2$ lab testing remain future work. \\
-\textbf{O4} & Crash-safe offline persistence; server worker reconciliation & Isar $5$\,s checkpoints, account isolation, SQLite sync queue, Deno \texttt{METRICS\_VERSION=2} pass & \textbf{Pass} (core) / \textbf{Partial} (OSRM) & Map-matching stub cleanly reports \texttt{false} until a live OSRM road graph is attached. \\
-\textbf{O5} & Published methods on public data, negative-result disclosure, regression checks & Benchmarks on public datasets including PedROAM and ULISS; \textbf{0} lint issues; \textbf{808} Flutter tests pass without external-data tests & \textbf{Pass} & Private field and device fixtures required by the unfiltered suite were unavailable. \\ \bottomrule
+\textbf{Workout} & \textbf{ID} & \textbf{Physical observation reserved} & \textbf{Status} \\
+\midrule
+R01 Walking & F01 & Stand still, check false steps and metres and stationary support. & NOT TESTED \\
+& F02 & Shake while stationary, inspect counts and pause transitions. & NOT TESTED \\
+& F03 & Walk slowly for 100 manually counted steps. & NOT TESTED \\
+& F04 & Walk a known-length route if feasible. & NOT TESTED \\
+& F05 & Change Walking speed, observe pace, cadence and delay. & NOT TESTED \\
+& F06 & Walk, stop and resume, observe Auto-Pause/Resume. & NOT TESTED \\
+& F07 & Shake then walk, observe recovery and false steps. & NOT TESTED \\
+& F10 & Go outdoors, indoors, then outdoors, inspect advice and source recovery. & NOT TESTED \\
+\midrule
+R02 Running & F08 & Run a known-length segment, record GNSS and step-source status. & NOT TESTED \\
+& F11 & Observe natural weak GNSS and recovery if available. & NOT TESTED \\
+& F12 & Lock the screen while recording, check continuity and flush. & NOT TESTED \\
+\midrule
+R03 Cycling & F09 & Cycle a known-length route, check speed and zero pedestrian metres. & NOT TESTED \\
+& F13 & Disconnect/reconnect while safely stopped, inspect offline save and retry. & NOT TESTED \\
+& F14 & Ride continuously, record continuity and measured resources if available. & NOT TESTED \\
+\bottomrule
 \end{tabular}
-}
-\end{table}
+\end{minipage}
+\end{center}
+
+\section{Consolidated Evaluation Summary}
+\label{sec:eval_summary}
+
+The evidence supports GNSS-first ownership, advisory IOD and scoped metric and custody contracts. H1 and H2 remain deferred. H3 fails its joint screen and H4 retains only its exposed heading result. Xu stationary noise, first-write provenance and G08 remain failed. Z3/G06 remain blocked. All fourteen physical scenarios are untested. Formal P9 closure and release remain gated.
