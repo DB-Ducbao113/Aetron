@@ -1,0 +1,276 @@
+{
+  "date": "2026-12-03",
+  "branch": "ekf",
+  "baseline_commit": "08b8ae876cadff499b6887a70a4e5d9c91b7dd5d",
+  "runtime_pin": "df3d64c7aa6599b77622a93800f5b7f76cc6669f",
+  "input_sha256": {
+    "hervanta_normalized_fixes": "7af50c57fa07f08c8910d49bdc07ca3f6ae22808b49fa96852f9a63c707b438d",
+    "v2_walking_records": "20894d7080acb26b09f16a87241206e4d37d814a6331eaae6c4d667c40076f6f",
+    "ciod_author_csv": "46da63af4ee24190f7db0524a1ae3b8d685a11078548c8ece4489b1a751abfe1",
+    "brajdic_author_archive": "cf022e37597a6805bf73b909ad87dcdb43dd4423518e0538dfe1c11c67772ff3",
+    "hapt_author_archive": "4ac4ae064227c07045a99551876b54d204837e995e298b6488559e209b3deb09",
+    "uliss_2_1_author_archive": "4c8915b835707ba70c412241ecba212f80e595316d53f2593e94c823dedfcab1",
+    "staga_aggregated_gps_author_csv": "7a712216959121a31c3cbd144e5b389a2303be34f97491bada3f12eaaf9105df"
+  },
+  "paired_output_sha256": {
+    "walking_adapter_baseline": "d6d6a3c9504f768355a5e733e5125bb48a7b8449fea14f07fc423101336712b8",
+    "walking_adapter_current": "d6d6a3c9504f768355a5e733e5125bb48a7b8449fea14f07fc423101336712b8",
+    "cadence_baseline": "28800eecd8be2b7c1665681a947a30fa4d5bffce01f377c03b831c30a4e5e2c0",
+    "cadence_current": "28800eecd8be2b7c1665681a947a30fa4d5bffce01f377c03b831c30a4e5e2c0"
+  },
+  "baseline": {
+    "gnss": {
+      "walking": {
+        "route_count": 10,
+        "skipped_routes": 0,
+        "reference_roles": [
+          "GNSSPhaseMeasuredRTK"
+        ],
+        "reference_epochs": 1535,
+        "covered_epochs": 1535,
+        "coverage": 1.0,
+        "position_rmse_m": 2.542532210390872,
+        "client_distance_mape_pct": 1.0361175674393037,
+        "worker_distance_mape_pct": 1.0361175674393037
+      },
+      "cycling": {
+        "route_count": 10,
+        "skipped_routes": 0,
+        "reference_roles": [
+          "GNSSPhaseMeasuredRTK",
+          "GNSSCodeMeasuredRTK"
+        ],
+        "reference_epochs": 2177,
+        "covered_epochs": 2113,
+        "coverage": 0.9706017455213597,
+        "position_rmse_m": 7.466567349502463,
+        "client_distance_mape_pct": 14.425103554397301,
+        "worker_distance_mape_pct": 14.425103554397301
+      }
+    },
+    "hervanta": [
+      {
+        "case": "S1_static/GooglePixel7/full",
+        "stationary": true,
+        "guarded_m": 10.352501834142245
+      },
+      {
+        "case": "S1_static/GooglePixel7/60s",
+        "stationary": true,
+        "guarded_m": 0.0
+      },
+      {
+        "case": "S1_static/OnePlusNord2/full",
+        "stationary": true,
+        "guarded_m": 3.04710818596527
+      },
+      {
+        "case": "S1_static/OnePlusNord2/60s",
+        "stationary": true,
+        "guarded_m": 0.0
+      },
+      {
+        "case": "S1_static/SamsungA52/full",
+        "stationary": true,
+        "guarded_m": 0.0
+      },
+      {
+        "case": "S1_static/SamsungA52/60s",
+        "stationary": true,
+        "guarded_m": 0.0
+      },
+      {
+        "case": "S2_dynamic_campus/GooglePixel7/full",
+        "stationary": false,
+        "guarded_m": 697.2164869102705
+      },
+      {
+        "case": "S2_dynamic_campus/OnePlusNord2/full",
+        "stationary": false,
+        "guarded_m": 715.190259121137
+      },
+      {
+        "case": "S2_dynamic_campus/SamsungA52/full",
+        "stationary": false,
+        "guarded_m": 696.9416075518658
+      }
+    ],
+    "walking": {
+      "citius_walking_bouts_scored": 52,
+      "steps_predicted": 720,
+      "steps_reference": 833,
+      "step_mae_per_10s_bout": 2.5961538461538463,
+      "shakeunlock": {
+        "standing": {
+          "trials": 290,
+          "trials_with_false_steps": 97,
+          "false_steps": 1208,
+          "exposure_min": 101.03061666666666,
+          "false_steps_per_min": 11.956771519920448
+        },
+        "sitting": {
+          "trials": 290,
+          "trials_with_false_steps": 90,
+          "false_steps": 1149,
+          "exposure_min": 117.7454,
+          "false_steps_per_min": 9.758343001085393
+        }
+      },
+      "cadence_endpoints_covered": 2347,
+      "cadence_endpoints_offered": 2347,
+      "cadence_mae_spm": 19.829569663400086,
+      "cadence_zero_truth_endpoints": 17,
+      "cadence_positive_on_zero_truth": 1,
+      "support_to_publication_lag_count": 835,
+      "support_to_publication_lag_ms": {
+        "p50": 3905.0,
+        "p95": 8903.0,
+        "max": 8909.0
+      }
+    },
+    "xu_research_observations": {
+      "running_trace_count": 5,
+      "running_step_mae": 3,
+      "mixed_trace_count": 25,
+      "mixed_step_mae": 29.08
+    },
+    "host_hcmc_preprocessing_ekf_us_per_fix": 227.0
+  },
+  "current": {
+    "gnss": {
+      "walking": {
+        "route_count": 10,
+        "skipped_routes": 0,
+        "reference_roles": [
+          "GNSSPhaseMeasuredRTK"
+        ],
+        "reference_epochs": 1535,
+        "covered_epochs": 1535,
+        "coverage": 1.0,
+        "position_rmse_m": 2.542532210390872,
+        "client_distance_mape_pct": 1.0693128465855626,
+        "worker_distance_mape_pct": 1.0693128465855626
+      },
+      "cycling": {
+        "route_count": 10,
+        "skipped_routes": 0,
+        "reference_roles": [
+          "GNSSPhaseMeasuredRTK",
+          "GNSSCodeMeasuredRTK"
+        ],
+        "reference_epochs": 2177,
+        "covered_epochs": 2113,
+        "coverage": 0.9706017455213597,
+        "position_rmse_m": 7.466567349502463,
+        "client_distance_mape_pct": 14.425103554397301,
+        "worker_distance_mape_pct": 14.425103554397301
+      }
+    },
+    "hervanta": [
+      {
+        "case": "S1_static/GooglePixel7/full",
+        "stationary": true,
+        "guarded_m": 0.0
+      },
+      {
+        "case": "S1_static/GooglePixel7/60s",
+        "stationary": true,
+        "guarded_m": 0.0
+      },
+      {
+        "case": "S1_static/OnePlusNord2/full",
+        "stationary": true,
+        "guarded_m": 0.0
+      },
+      {
+        "case": "S1_static/OnePlusNord2/60s",
+        "stationary": true,
+        "guarded_m": 0.0
+      },
+      {
+        "case": "S1_static/SamsungA52/full",
+        "stationary": true,
+        "guarded_m": 0.0
+      },
+      {
+        "case": "S1_static/SamsungA52/60s",
+        "stationary": true,
+        "guarded_m": 0.0
+      },
+      {
+        "case": "S2_dynamic_campus/GooglePixel7/full",
+        "stationary": false,
+        "guarded_m": 697.2164869102705
+      },
+      {
+        "case": "S2_dynamic_campus/OnePlusNord2/full",
+        "stationary": false,
+        "guarded_m": 715.190259121137
+      },
+      {
+        "case": "S2_dynamic_campus/SamsungA52/full",
+        "stationary": false,
+        "guarded_m": 696.9416075518658
+      }
+    ],
+    "walking": {
+      "citius_walking_bouts_scored": 52,
+      "steps_predicted": 720,
+      "steps_reference": 833,
+      "step_mae_per_10s_bout": 2.5961538461538463,
+      "shakeunlock": {
+        "standing": {
+          "trials": 290,
+          "trials_with_false_steps": 97,
+          "false_steps": 1208,
+          "exposure_min": 101.03061666666666,
+          "false_steps_per_min": 11.956771519920448
+        },
+        "sitting": {
+          "trials": 290,
+          "trials_with_false_steps": 90,
+          "false_steps": 1149,
+          "exposure_min": 117.7454,
+          "false_steps_per_min": 9.758343001085393
+        }
+      },
+      "cadence_endpoints_covered": 2347,
+      "cadence_endpoints_offered": 2347,
+      "cadence_mae_spm": 19.829569663400086,
+      "cadence_zero_truth_endpoints": 17,
+      "cadence_positive_on_zero_truth": 1,
+      "support_to_publication_lag_count": 835,
+      "support_to_publication_lag_ms": {
+        "p50": 3905.0,
+        "p95": 8903.0,
+        "max": 8909.0
+      }
+    },
+    "xu_research_observations": {
+      "running_trace_count": 5,
+      "running_step_mae": 3,
+      "mixed_trace_count": 25,
+      "mixed_step_mae": 22.36
+    },
+    "host_hcmc_preprocessing_ekf_us_per_fix": 170.7
+  },
+  "blocked_metrics": [
+    "Independent Running route distance, native steps, false steps, cadence, latency and coverage",
+    "Cycling pedal cadence",
+    "On-device latency, permissions, battery/heap and background continuity"
+  ],
+  "running_record_source_contract": {
+    "case": "C03-running-xu",
+    "paired_semantics_fixture": "same injected Xu events in actual Record, no independent running distance reference",
+    "baseline": {
+      "xu_steps_at_packet": 5,
+      "committed_steps": 5,
+      "committed_m": 6.067242094503735
+    },
+    "current": {
+      "xu_steps_at_packet": 5,
+      "committed_steps": 0,
+      "committed_m": 0.0
+    }
+  }
+}

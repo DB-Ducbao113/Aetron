@@ -796,6 +796,10 @@ A second overlap regression showed that a restart acquired the adapter while an 
 
 The full suite and a focused parallel run intermittently failed after the final-save assertions completed. The GitHub test reporter exposed `MissingPluginException(getAll)` from the unit-preference provider created for iOS Live Activities on Windows. Record now checks Live Activity platform support before creating the settings providers. The deterministic regression changed from one unsupported preference read to zero. Existing persistence expectations were preserved. [Lifecycle tests](../../test/step_tracking_lifecycle_validation_test.dart) ? [Durability regression](../../test/recording_durability_test.dart)
 
+## 5.39 Post-implementation validation ? paired measurement checkpoint, 2026-12-03
+
+Replayed `08b8ae8` and post-integration runtime on matching public references. Walking GNSS RMSE was 2.543 m on both, distance MAPE increased from 1.0361% to 1.0693%, and two previously leaking Hervanta tripod intervals reached 0 m. Cycling remained at 7.467 m position RMSE and 14.4251% distance MAPE. Actual Oak on CiTIUS measured 2.596 steps MAE per 10-second bout, 19.830 spm MAE on Oxford, and a negative ShakeUnlock control of 11.957 and 9.758 false steps/min while standing and sitting. C03 confirmed that the integrated Record preserves Xu observations and excludes them from committed Running steps/distance. Physical coverage and native accuracy remain unmeasured. [Report](POST_IMPLEMENTATION_VALIDATION_20261203.md) ? [Measurement receipt](post_implementation_benchmark_20261203.json)
+
 ## 6. Per-WP review packet (copy for each submission)
 
 ```text
