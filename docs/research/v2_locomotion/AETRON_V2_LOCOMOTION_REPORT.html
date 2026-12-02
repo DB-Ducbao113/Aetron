@@ -6,26 +6,27 @@
 <title>AETRON Scientific Report — Locomotion Recognition &amp; False Motion Rejection — V2</title>
 <style>
   :root { --bg:#fafafa; --card:#fff; --ink:#111827; --muted:#4b5563; --line:#e5e7eb; --accent:#1d4ed8; --ok:#047857; --warn:#b45309; --bad:#b91c1c; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--ink); max-width:1080px; margin:0 auto; padding:24px; line-height:1.55; }
-  h1,h2,h3 { margin-top:1.4em; letter-spacing:-0.01em; }
-  .banner { background:#eff6ff; border-left:4px solid var(--accent); padding:12px 16px; margin:16px 0; font-size:0.94rem; }
-  .pill { display:inline-block; padding:2px 8px; border-radius:999px; font-size:0.78rem; font-weight:600; margin-right:6px; }
+  body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); max-width:1080px; margin:0 auto; padding:24px; line-height:1.55; }
+  h1,h2,h3 { margin-top:1.35em; letter-spacing:-0.01em; }
+  .banner { background:#eff6ff; border-left:4px solid var(--accent); padding:12px 16px; margin:14px 0; font-size:0.93rem; }
+  .pill { display:inline-block; padding:2px 8px; border-radius:999px; font-size:0.77rem; font-weight:600; margin:0 6px 4px 0; }
   .p-v1 { background:#e5e7eb; color:#1f2937; }
   .p-v2 { background:#dbeafe; color:#1e40af; }
+  .p-ok { background:#d1fae5; color:#065f46; }
   .p-pend { background:#fef3c7; color:#92400e; }
-  .p-pass { background:#d1fae5; color:#065f46; }
+  .p-bad { background:#fee2e2; color:#991b1b; }
   .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin:16px 0; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px; }
-  .metric { font-size:1.4rem; font-weight:700; margin:4px 0; }
-  .sub { font-size:0.82rem; color:var(--muted); }
-  table { width:100%; border-collapse:collapse; background:var(--card); margin:12px 0; font-size:0.88rem; }
-  th,td { border:1px solid var(--line); padding:8px 10px; text-align:left; }
+  .metric { font-size:1.35rem; font-weight:700; margin:4px 0; }
+  .sub { font-size:0.81rem; color:var(--muted); }
+  table { width:100%; border-collapse:collapse; background:var(--card); margin:12px 0; font-size:0.86rem; }
+  th,td { border:1px solid var(--line); padding:7px 9px; text-align:left; }
   th { background:#f3f4f6; font-weight:600; }
   details { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin:10px 0; }
   summary { cursor:pointer; font-weight:600; }
-  code { background:#f3f4f6; padding:1px 5px; border-radius:4px; font-size:0.86em; }
+  code { background:#f3f4f6; padding:1px 5px; border-radius:4px; font-size:0.85em; }
   .bar-row { display:flex; align-items:center; gap:10px; margin:6px 0; font-size:0.85rem; }
-  .bar-label { width:170px; }
+  .bar-label { width:215px; }
   .bar-track { flex:1; background:#e5e7eb; height:14px; border-radius:4px; overflow:hidden; }
   .bar-fill { height:100%; }
 </style>
@@ -34,63 +35,50 @@
 <h1>Locomotion Recognition &amp; False Motion Rejection — V2</h1>
 <div>
   <span class="pill p-v1">V1 Active Production: 6579d87 (IMMUTABLE)</span>
-  <span class="pill p-v2">V2 Experimental Branch: research/v2-locomotion-recognition</span>
-  <span class="pill p-pend">Empirical Scoring: PENDING SUPERVISOR</span>
-  <span class="pill p-pend">Production Adoption: DEFERRED</span>
+  <span class="pill p-v2">Branch: research/v2-locomotion-recognition</span>
+  <span class="pill p-ok">Dev/Val Empirical: COMPLETE (Z3 UNTOUCHED)</span>
+  <span class="pill p-ok">Flutter 3.50.1 Seam Tests: 13/13 PASS</span>
+  <span class="pill p-pend">Protected Z3 &amp; Adoption: GATED / DEFERRED</span>
 </div>
 
 <div class="banner">
-  <strong>Research-Only Revision Notice:</strong> V1 (<code>6579d87</code>) remains the sole active production baseline. All V2 candidates (<code>C1–C5</code>) are experimental, test-only artifacts. Synthetic S01–S14 checks verify engineering invariants only and do <em>not</em> constitute empirical human-motion evidence.
+  <strong>Research-Only Revision:</strong> Frozen V1 (<code>6579d87</code>) remains active in production. Empirical Dev/Val results below strictly excluded the 20 Protected Z3 CiTIUS users and 5 Protected Z3 MotionSense users. Running remains unvalidated and is <strong>not promoted</strong>.
 </div>
 
-<h2>Keywords &amp; Core Formulas</h2>
-<p><code>locomotion recognition</code> · <code>false motion rejection</code> · <code>measurement authorization</code> · <code>causal FFT</code> · <code>gyroscope spectral gait</code> · <code>alignedGpsEdges</code> · <code>UNKNOWN abstention</code></p>
-<ul>
-  <li><strong>P19 Kang et al. (2018)</strong> [<code>10.3390/s18010297</code>]: Dominant axis <code>k* = argmax_k sum(|w_k|)</code>, 64-pt rFFT @ 20 Hz (3.2 s, hop 1.2 s), <code>walk &lt;=&gt; (mean(0.6..2.0 Hz) &gt; mean(&lt;0.6 Hz)) &amp;&amp; (mean(0.6..2.0 Hz) &gt; 10.0)</code>.</li>
-  <li><strong>P18 Rodríguez et al. (2018)</strong> [<code>10.3390/s18093157</code>]: Recursive Bayes state filter <code>p(x_t | y_{1:t}) = alpha * p(y_t | x_t) * p(x_t | y_{1:t-1})</code> fusing std-logistic + SVM ensemble.</li>
-  <li><strong>P17 Casado et al. (2020)</strong> [<code>10.3390/s20041189</code>]: Causal <code>N=250</code> (2.5 s @ 100 Hz), 50% overlap (1.25 s hop) inertial statistical + spectral feature vector on CiTIUS (CC BY 4.0, 77 users).</li>
-</ul>
-
-<h2>V1 Historical Baseline vs. V2 Deterministic Smoke Comparison</h2>
+<h2>1. Stage A &amp; Stage B Empirical Results — CiTIUS Walking (CC BY 4.0, 57 Authorized Users)</h2>
 <div class="grid">
-  <div class="card"><div class="sub">V1 Oak Standing-Shake Positive</div><div class="metric">97 / 290</div><div class="sub">Historical WP-07 · V2 Empirical: PENDING</div></div>
-  <div class="card"><div class="sub">V1 Xu Shake False Rate (Sit / Stand)</div><div class="metric">61.5 / 71.4 /min</div><div class="sub">Historical WP-09 · V2 Empirical: PENDING</div></div>
-  <div class="card"><div class="sub">S01–S03 Synthetic Step Distance</div><div class="metric">15.8–23.1 m &rarr; 0.0 m</div><div class="sub">B0 vs C3/C5_PROTO (Synthetic Check)</div></div>
-  <div class="card"><div class="sub">S11 Outage Calorie Protection</div><div class="metric">0.000 &rarr; 1.293 kcal</div><div class="sub">Preserves alignedGpsEdges (Synthetic Check)</div></div>
+  <div class="card"><div class="sub">P17 Stage A Repro (RF / SVM, 57 users)</div><div class="metric">93.41% / 93.82%</div><div class="sub">vs Published Table 3: 95.31% / 95.22%</div></div>
+  <div class="card"><div class="sub">P17 Disjoint Val SVM (12 unseen users)</div><div class="metric">94.89% Acc · 2.70% FPR</div><div class="sub">Pure-75% (n=1,037) · 70.9 KB · Worst: 81.1%</div></div>
+  <div class="card"><div class="sub">C1 AETRON Adapt RF-40 (12 unseen users)</div><div class="metric">93.92% Acc · 2.16% FPR</div><div class="sub">Pure-75% (n=1,037) · 135.8 KB · Worst: 75.4%</div></div>
+  <div class="card"><div class="sub">C3 Kang (CiTIUS) &amp; C5_PROTO (MotionSense)</div><div class="metric">REJECTED (H5b)</div><div class="sub">C3 walk recall 46.4% · C5 walk 1.5% / run 14.9%</div></div>
 </div>
 
-<h3>Synthetic False Step-Derived Distance (B0 vs C3 / C5_PROTO)</h3>
+<h3>CiTIUS Participant-Disjoint Validation Sensitivity (12 Unseen Users, Pure-75%)</h3>
 <div class="card">
-  <div class="bar-row"><div class="bar-label">S01 Stationary (B0)</div><div class="bar-track"><div class="bar-fill" style="width:80%;background:var(--bad);"></div></div><div>23.1 m</div></div>
-  <div class="bar-row"><div class="bar-label">S01 Stationary (C3/C5)</div><div class="bar-track"><div class="bar-fill" style="width:0%;background:var(--ok);"></div></div><div>0.0 m</div></div>
-  <div class="bar-row"><div class="bar-label">S02 Standing Shake (B0)</div><div class="bar-track"><div class="bar-fill" style="width:65%;background:var(--bad);"></div></div><div>18.7 m</div></div>
-  <div class="bar-row"><div class="bar-label">S02 Standing Shake (C3/C5)</div><div class="bar-track"><div class="bar-fill" style="width:0%;background:var(--ok);"></div></div><div>0.0 m</div></div>
-  <div class="bar-row"><div class="bar-label">S03 Sitting Shake (B0)</div><div class="bar-track"><div class="bar-fill" style="width:55%;background:var(--bad);"></div></div><div>15.8 m</div></div>
-  <div class="bar-row"><div class="bar-label">S03 Sitting Shake (C3/C5)</div><div class="bar-track"><div class="bar-fill" style="width:0%;background:var(--ok);"></div></div><div>0.0 m</div></div>
+  <div class="bar-row"><div class="bar-label">P17_TRANSFER_DISJOINT_SVM</div><div class="bar-track"><div class="bar-fill" style="width:94.4%;background:var(--ok);"></div></div><div>94.37% (FPR 2.70%)</div></div>
+  <div class="bar-row"><div class="bar-label">C1_AETRON_ADAPT (RF-40)</div><div class="bar-track"><div class="bar-fill" style="width:93.1%;background:var(--ok);"></div></div><div>93.08% (FPR 2.16%)</div></div>
+  <div class="bar-row"><div class="bar-label">P17_TRANSFER_DISJOINT_RF (400)</div><div class="bar-track"><div class="bar-fill" style="width:93.1%;background:var(--accent);"></div></div><div>93.08% (FPR 2.16%)</div></div>
+  <div class="bar-row"><div class="bar-label">C3_KANG_P19 (REJECTED)</div><div class="bar-track"><div class="bar-fill" style="width:46.4%;background:var(--bad);"></div></div><div>46.35% (Worst user 1.45%)</div></div>
 </div>
 
-<h2>Selection Decision &amp; Status</h2>
+<h2>2. Candidate Selection &amp; Gate Summary</h2>
 <table>
-  <thead><tr><th>Dimension</th><th>Status</th><th>Evidence</th></tr></thead>
+  <thead><tr><th>Candidate</th><th>Scope</th><th>CiTIUS Disjoint Val (Pure-75%)</th><th>MotionSense Val (Activity Only)</th><th>Decision</th></tr></thead>
   <tbody>
-    <tr><td>Scientific Provenance (P17–P19, R01–R05)</td><td><span class="pill p-pass">VERIFIED</span></td><td><code>SCIENTIFIC_SOURCE_MATRIX.md</code></td></tr>
-    <tr><td>Baseline Causal-Path Audit (10 Effects + iOS)</td><td><span class="pill p-pass">COMPLETE</span></td><td><code>BASELINE_CAUSAL_PATH_AUDIT.md</code></td></tr>
-    <tr><td>Deterministic S01–S14 Integrated Smoke Suite</td><td><span class="pill p-pass">15/15 PASS (Synthetic)</span></td><td><code>deterministic_smoke_results_20261202.json</code></td></tr>
-    <tr><td>Empirical Component &amp; Protected Z3 Scoring</td><td><span class="pill p-pend">PENDING / BLOCKED</span></td><td>Requires supervisor approval of <code>PREREGISTERED_BENCHMARK_PROTOCOL.md</code></td></tr>
-    <tr><td>Physical iPhone &amp; Core Motion (C4)</td><td><span class="pill p-pend">NOT TESTED</span></td><td><code>MOBILE_FEASIBILITY_REPORT.md</code></td></tr>
-    <tr><td><strong>Production Adoption</strong></td><td><span class="pill p-pend">DEFERRED</span></td><td>Frozen V1 (<code>6579d87</code>) preserved unchanged.</td></tr>
+    <tr><td><code>P17_TRANSFER_DISJOINT_SVM</code></td><td>Walking only</td><td>Acc 94.89%, Sens 94.37%, Spec 97.30%</td><td>N/A (Walk-only)</td><td><span class="pill p-ok">PROPOSED FOR Z3 (WALKING)</span></td></tr>
+    <tr><td><code>C1_AETRON_ADAPT</code> (RF-40)</td><td>Walking only</td><td>Acc 93.92%, Sens 93.08%, Spec 97.84%</td><td>N/A (Walk-only)</td><td><span class="pill p-ok">PROPOSED FOR Z3 (WALKING)</span></td></tr>
+    <tr><td><code>C3_KANG_P19</code></td><td>Walking only</td><td>Acc 55.31%, Sens 46.35%, Spec 98.31%</td><td>Walk 97.7%, Spec 100%, Run&rarr;Walk 96.0%</td><td><span class="pill p-bad">REJECTED (H5b Unconstrained)</span></td></tr>
+    <tr><td><code>C5_PROTO</code></td><td>Walk + Run</td><td>Not promoted</td><td>Spec 99.7%, Walk 1.5%, Run 14.9%</td><td><span class="pill p-bad">REJECTED (H5b Recall Fail)</span></td></tr>
+    <tr><td><code>C4</code> Apple Core Motion</td><td>Observational</td><td>N/A</td><td>N/A</td><td><span class="pill p-pend">NOT TESTED (iPhone Required)</span></td></tr>
   </tbody>
 </table>
 
 <details>
-  <summary>Expand Technical Details — Implementation References &amp; Citations</summary>
+  <summary>Expand Technical Details — Essential Formulas, Real Flutter Receipt &amp; Frozen Hashes</summary>
   <ul>
-    <li><code>tooling/v2_locomotion/p19_kang_gyro_walking.py</code> — Faithful P19 reproduction (1.691 ms/hop host pure-Python).</li>
-    <li><code>tooling/v2_locomotion/p17_casado_walking.py</code> — P17 feature extractor &amp; CiTIUS loader (10.530 ms/hop host pure-Python).</li>
-    <li><code>tooling/v2_locomotion/p18_rodriguez_step_gate.py</code> — P18 recursive Bayesian filter scaffold (0.113 ms/hop).</li>
-    <li><code>tooling/v2_locomotion/measurement_authorization.py</code> — MotionEvidenceState &amp; authorization layer.</li>
-    <li><code>tooling/v2_locomotion/s01_s14_smoke_harness.py</code> — Deterministic S01–S14 replay harness.</li>
-    <li><code>test/research/v2_locomotion/v2_locomotion_authorization_test.dart</code> — Dart production-seam test suite (ready for Flutter host).</li>
+    <li><strong>P17 Preprocessing (Casado et al. 2020, <code>10.3390/s20041189</code>):</strong> 100 Hz 9D <code>[a_t, a_{E,t}, w_t]</code> &rarr; 10th-order causal Butterworth low-pass at 3 Hz &rarr; causal N=250 moving-average DC-bias removal (Eq. 12) &rarr; 21 RFE+CFS features on N=250 (2.5 s), 50% overlap.</li>
+    <li><strong>Flutter 3.50.1 Real Production-Seam Receipt:</strong> <code>13/13 PASS</code> (<code>v2_locomotion_authorization_test.dart</code> + <code>stationary_step_gating_test.dart</code> + <code>workout_motion_accounting_test.dart</code>).</li>
+    <li><strong>Frozen Model SHA-256:</strong> SVM <code>8576fa1e...1794b044</code> (70.9 KB) · RF-40 <code>585d26e8...938526</code> (135.8 KB) · RF-400 <code>933a5c53...bbae739f</code> (1.73 MB).</li>
   </ul>
 </details>
 </body>

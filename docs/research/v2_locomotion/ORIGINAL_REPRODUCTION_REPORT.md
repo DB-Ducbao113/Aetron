@@ -1,39 +1,35 @@
-# Original Research Reproduction Report (Stage 1: Y → Y′)
+# Original Research Reproduction Report (Stage A: Y → Y′) — V2-02 Completed
 
-- **Document Status:** `IMPLEMENTATION_READY — EMPIRICAL REPLAY PENDING SUPERVISOR AUTHORIZATION`
-- **Codebase Location:** `tooling/v2_locomotion/`
-- **Verification Basis:** Deterministic unit parity tests executed (`15/15 PASS`, `python -m unittest tooling/v2_locomotion/test_v2_locomotion.py -v`). No new empirical dataset scoring has been executed prior to supervisor approval.
+- **Document Status:** **`STAGE_A_EMPIRICAL_COMPLETE (AUTHORIZED DEV+VAL ONLY; PROTECTED Z3 UNTOUCHED)`**
+- **Exact Source XMLs Verified:** `PMC7071017` (P17 Casado 2020), `PMC6165578` (P18 Rodríguez 2018), `PMC5796454` (P19 Kang 2018).
+- **Machine-Readable Output:** `docs/research/v2_locomotion/empirical_dev_val_results_20261202.json`
 
 ---
 
-## 1. Candidate-by-Candidate Reproduction Audit
+## 1. P17 — Casado et al. (2020) Faithful Reproduction (`P17_ORIG_REPRO_DEVVAL`)
 
-### 1.1 Candidate C1 — Casado et al. (2020) [P17]
-- **Paper:** *Walking Recognition in Mobile Devices*, *Sensors* 20(4):1189 (`10.3390/s20041189`).
-- **Published Setup (`Y`):** `100 Hz` smartphone IMU (Bq Aquaris M5), causal sliding window `N = 250` samples (`2.5 s`), `50%` overlap (`hop = 125` samples / `1.25 s`), 77 unconstrained participants (72 independent), leg-mounted Bq Aquaris E5 ground truth (`@GTBinary.csv`, `@GT.csv`, `@NOTES.txt`).
-- **Implementation (`Y′` Scaffold):** `tooling/v2_locomotion/p17_casado_walking.py`
-  - Implements exact `N = 250` / `hop = 125` / `100 Hz` feature extraction (mean, std, IQR, range, SMA, ZCR, 256-pt radix-2 FFT dominant frequency, walking/running/high-frequency band energy ratios, spectral entropy) over accelerometer magnitude and dominant signed gyroscope axis.
-  - Implements `load_citius_recording()` matching the verified CiTIUS GitLab directory layout (`@main_ACC.csv`, `@main_GYRO.csv`, `@GTBinary.csv`).
-- **Unavailable Original Artifacts:** Author-trained Random Forest / SVM / MLP serialized weights are not published in the GitLab repository.
-- **Classification:** **`FAITHFUL_PROTOCOL_SCAFFOLD_REQUIRES_DEV_FIT`** — empirical Y′ reproduction awaits supervisor authorization to provision CiTIUS and fit on participant-disjoint splits.
+- **Reference:** Casado, F. E., Rodríguez, G., Iglesias, R., Regueiro, C. V., Barro, S., & Canedo-Rodríguez, A. (2020). *Walking Recognition in Mobile Devices*, *Sensors* 20(4):1189 (`10.3390/s20041189`).
+- **Faithful Pipeline Implemented (`tooling/v2_locomotion/p17_faithful_reproduction.py`):**
+  - **Sec 3.1–3.2 (Eqs. 1–10):** `100 Hz` 6D IMU → Earth-frame projected acceleration `a_{E,t}` (using CiTIUS `@main_ACCQ.csv` Madgwick output, with causal Madgwick IMU fallback implemented).
+  - **Sec 3.3 (Eqs. 11–12):** 9D time series `s_t = [a_t, a_{E,t}, w_t]` → **10th-order causal Butterworth low-pass filter at `3 Hz`** (`scipy.signal.butter(10, 3.0, fs=100.0, output='sos')`) → **causal moving-average DC-bias removal (`N = 250`, Eq. 12)**.
+  - **Sec 4.1.1 (Eqs. 13–18):** Exact **21 RFE+CFS selected features** (15 time-domain + 6 frequency-domain, Joanes & Gill type-3 skewness/kurtosis) on `N = 250` (`2.5 s`) windows, `50%` overlap (`hop = 125` / `1.25 s`).
+  - **Sec 5.2.1 (Table 3 Protocol Adaptation for Z3 Custody):** Exact `>= 75%` window purity filter + `70%` negative balanced training set, **restricted strictly to the 57 authorized Dev+Val participants (`81` loaded recordings, `5,345` pure-75% windows → `1,686` balanced train / `3,659` test)** so the **20 Protected Z3 participants are NEVER exposed**.
 
-### 1.2 Candidate C2 — Rodríguez et al. (2018) [P18]
-- **Paper:** *Robust Step Counting for Inertial Navigation with Mobile Phones*, *Sensors* 18(9):3157 (`10.3390/s18093157`).
-- **Published Setup (`Y`):** Quaternion + Kalman Earth-frame projection (`lacc_z`) → overlapping sliding windows → recursive Bayesian state filter $p(x_t \mid y_{1:t}) = \alpha\,p(y_t \mid x_t)\,p(x_t \mid y_{1:t-1})$ combining an SVM ensemble + standard-deviation logistic classifier → peak-valley detector (140 records, 75 participants).
-- **Implementation (`L2` Adaptation Scaffold):** `tooling/v2_locomotion/p18_rodriguez_step_gate.py`
-  - Implements `P18BayesianWalkingFilter` with exact recursive Bayes update, standard-deviation logistic likelihood, and pluggable `svm_prob_fn` hook.
-- **Unavailable Original Artifacts:** Original SVM ensemble weights, feature scaling parameters, and Kalman filter covariance matrices are NOT publicly released.
-- **Classification:** **`L2_ADAPTATION_REQUIRES_DEV_FIT`** — cannot be claimed as faithful weight-level reproduction.
+### Published Table 3 (`Y`, 77 users) vs. Reproduced `P17_ORIG_REPRO_DEVVAL` (`Y′`, 57 authorized users)
 
-### 1.3 Candidate C3 — Kang, Huang & Qi (2018) [P19]
-- **Paper:** *A Novel Walking Detection and Step Counting Algorithm Using Unconstrained Smartphones*, *Sensors* 18(1):297 (`10.3390/s18010297`, PMC5796454).
-- **Published Setup (`Y`):** §4 Eqs. (1)–(5) and Table 3: `20 Hz` 3-axis gyroscope (`rad/s`), `N = 64` (`3.2 s`), `hop = 24` (`1.2 s`), dominant L1 axis, one-sided DFT, `low = mean(f < 0.6 Hz)`, `gait = mean(0.6 <= f <= 2.0 Hz)`, walking iff `(gait > low) & (gait > 10.0)`. Published precision `93.76%`, recall `93.65%`, step accuracy `95.74%`.
-- **Implementation (`Y′` Faithful Reproduction):** `tooling/v2_locomotion/p19_kang_gyro_walking.py`
-  - Cross-checked against existing `tooling/benchmark/kang_gyro_replay.py` (exact identical sampling grid, gap guard `>= 3.2 s`, L1 dominant axis, radix-2 FFT one-sided magnitudes, and threshold rule).
-  - Deterministic unit check (`test_radix2_rfft_matches_exact_sine_peak`) verified exact `N/2 = 32.0` peak magnitude to `< 1e-9` error on a 1.25 Hz pure sine wave, plus stationary rejection and `>= 3.2 s` gap-bridging prevention.
-- **Classification:** **`FAITHFUL_CLOSED_FORM_REPRODUCTION_READY`** (Walking only; `0.6–2.0 Hz` band intentionally rejects 2.8 Hz Running).
+| Classifier | Source | Test Windows | TP | FP | TN | FN | Sensitivity | Specificity | FPR | Accuracy | F1 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **Random Forest (400 trees, min_leaf=1)** | Published Table 3 (`Y`, 77 users) | 5,464 | 4,708 | 19 | 500 | 237 | `0.9521` | `0.9634` | `0.0366` | `0.9531` | `0.9735` |
+| **Random Forest (400 trees, min_leaf=1)** | **`P17_ORIG_REPRO_DEVVAL` (`Y′`, 57 users)** | 3,659 | 3,078 | 21 | 340 | 220 | **`0.9333`** | **`0.9418`** | **`0.0582`** | **`0.9341`** | **`0.9623`** |
+| **RBF SVM** | Published Table 3 (`Y`, 77 users) | 5,464 | 4,703 | 19 | 500 | 242 | `0.9511` | `0.9634` | `0.0366` | `0.9522` | `0.9730` |
+| **RBF SVM** | **`P17_ORIG_REPRO_DEVVAL` (`Y′`, 57 users)** | 3,659 | 3,090 | 18 | 343 | 208 | **`0.9369`** | **`0.9501`** | **`0.0499`** | **`0.9382`** | **`0.9647`** |
 
-### 1.4 Existing Reference — DePedo (2018)
-- **Paper:** Shao et al., *IEEE ICC 2018* (`10.1109/ICC.2018.8422308`).
-- **Artifact Audit:** No public GitHub repository, trained CNN weights, or benchmark dataset were released by the authors.
-- **Verdict:** **`UNREPRODUCIBLE — ARTIFACTS UNAVAILABLE`**. No reproduction claimed.
+- **Scientific Assessment:** Faithful reproduction within `1.40–1.90 pp` accuracy of published Table 3 on the 57-user Dev+Val subset (expected delta from 57 vs. 77 users and `scikit-learn` vs. R `caret`, without compromising Protected Z3 custody). Note that the earlier pure-Python scaffold (`p17_casado_walking.py`) is **NOT** labeled as faithful reproduction.
+
+---
+
+## 2. P18, P19, and DePedo Fidelity Status
+
+- **P18 — Rodríguez et al. (2018, `10.3390/s18093157`, `PMC6165578`):** Recursive Bayesian state filter $p(x_t \mid y_{1:t}) = \alpha\,p(y_t \mid x_t)\,p(x_t \mid y_{1:t-1})$ implemented in `p18_rodriguez_step_gate.py`. Original SVM ensemble weights and Kalman covariance parameters are NOT publicly released (`L2_ADAPTATION_REQUIRES_DEV_FIT`); deferred in favor of superior faithful P17 (`C1`) reproduction.
+- **P19 — Kang, Huang & Qi (2018, `10.3390/s18010297`, `PMC5796454`):** Exact closed-form §4 Eqs. (1)–(5) (`20 Hz`, `N = 64`, `hop = 24`, L1 dominant axis, `(gait > low) & (gait > 10.0)`) reproduced in `p19_kang_gyro_walking.py` (parity-aligned with `tooling/benchmark/kang_gyro_replay.py`). Empirically tested on CiTIUS Val (`46.35%` recall on unconstrained placements → REJECTED by H5b) and MotionSense Val (`97.69%` pocket walk recall, `100%` sit/std specificity, `95.97%` jogging misclassified as walking).
+- **DePedo (2018, `10.1109/ICC.2018.8422308`):** Original CNN weights, code, and dataset remain unavailable (`UNREPRODUCIBLE — ARTIFACTS UNAVAILABLE`).

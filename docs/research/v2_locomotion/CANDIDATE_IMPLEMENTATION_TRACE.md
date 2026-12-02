@@ -22,7 +22,7 @@
 
 | File | Role | Actual Production Seams Exercised | Host Execution Status |
 |---|---|---|---|
-| `test/research/v2_locomotion/v2_locomotion_authorization_test.dart` | Dart test-only authorization & S01/S12/S13/S14/B1 production-seam checks | `ForestOakStepDetector`, `XuRunningStepDetector`, `StepMotionGate`, `WorkoutTrackingEngine.supportsStepFallback`, `WorkoutMotionAccounting` | **NOT RUN ON THIS WINDOWS HOST** (Flutter SDK absent on this host; ready for `flutter test test/research/v2_locomotion/v2_locomotion_authorization_test.dart` on macOS/CI). |
+| `test/research/v2_locomotion/v2_locomotion_authorization_test.dart` | Dart test-only authorization & S01/S11/S12/S13/S14/V2-05/B1 production-seam checks | `ForestOakStepDetector`, `XuRunningStepDetector`, `StepMotionGate`, `WorkoutTrackingEngine`, `WorkoutMotionAccounting`, `WorkoutMetricsCalculator` | **`3/3 PASS` (`13/13 PASS` with V1 regression suites)** compiled & executed live on Flutter `3.50.1` (Dart `3.14.0`). |
 
 ---
 

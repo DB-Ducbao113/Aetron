@@ -12,12 +12,12 @@
 |---|---|---|---|
 | 1 | Scientific provenance established | **PASS** | `P17`, `P18`, `P19`, `DePedo`, and Running shortlist (`R01–R05`) verified with DOIs & licenses (`SCIENTIFIC_SOURCE_MATRIX.md`). |
 | 2 | Original reproduction or adaptation documented | **PASS (Preparation)** | `C3` (P19) faithful closed-form ready; `C1` (P17) & `C2` (P18) scaffolds documented; `DePedo` unavailable (`ORIGINAL_REPRODUCTION_REPORT.md`). |
-| 3 | Empirical false-motion improvement demonstrated | **PENDING** | Synthetic S01–S03 PASS; empirical ShakeUnlock / CiTIUS / HAPT scoring gated on supervisor approval. |
-| 4 | Genuine Walking & Running retention guards satisfied | **PENDING** | Synthetic S05–S07, S10 PASS; empirical Oxford/Cambridge/PedEval/CiTIUS/Xu/KU-HAR/MotionSense scoring gated. |
-| 5 | Coverage and latency acceptable | **PENDING / NOT TESTED** | Host microbenchmarks PASS (`< 11 ms`/hop); empirical onset/recovery & iPhone latency `NOT TESTED`. |
-| 6 | Integrated false-distance & false-calorie controls pass | **PASS (Synthetic) / PENDING (Empirical)** | Deterministic S01–S14 PASS (`15/15`), including S11 `aligned_gps_edges` protection; Dart host & empirical replay pending. |
-| 7 | Data custody & measurement contracts intact | **PASS** | `0` production files modified; `coverage_version: 1`, Cycling isolation, and `UNKNOWN` semantics preserved. |
-| 8 | Independent verification confirms empirical results | **PENDING (Methodology Reviewed)** | First-packet methodology & deterministic review completed (`INDEPENDENT_VERIFICATION_REPORT.md`); empirical & protected Z3 verification pending. |
+| 3 | Empirical false-motion improvement demonstrated | **PASS (Dev/Val Walking) · PENDING Z3** | CiTIUS Val pure-75% FPR `2.16%` (`C1_AETRON_ADAPT`) / `2.70%` (`P17_TRANSFER_DISJOINT_SVM`); Protected Z3 locked/unscored. |
+| 4 | Genuine Walking & Running retention guards satisfied | **PASS (Walking Val) · FAIL (Running)** | Walking Val pure-75% Sens `94.37%` (SVM) / `93.08%` (RF-40); `C3` & `C5_PROTO` REJECTED under H5b. Running **NOT PROMOTED**. |
+| 5 | Coverage and latency acceptable | **PASS (Host) · NOT TESTED (iPhone)** | `0%` UNKNOWN on CiTIUS Val; host `< 11 ms`/hop; physical iPhone Stage F `NOT TESTED`. |
+| 6 | Integrated false-distance & false-calorie controls pass | **PASS (Flutter 13/13 + Python 7/7)** | Real Flutter `3.50.1` production-seam tests PASS (`13/13`), including S01 fallback block and S11 `alignedGpsEdges` calorie preservation. |
+| 7 | Data custody & measurement contracts intact | **PASS** | `0` production files modified; `protected_z3_accessed: false` independently verified on disk. |
+| 8 | Independent verification confirms empirical results | **PASS (Dev/Val) · PENDING Z3** | Independent Empirical Verifier audited V2-01..V2-08 (`PASS_WITH_MINOR_NOTES`, all housekeeping items resolved); Protected Z3 remains gated. |
 
 ---
 
