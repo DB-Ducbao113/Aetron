@@ -198,6 +198,10 @@ void main() {
     final saved = (observations['persisted'] as List).last as _Row;
     expect(saved['steps'], 8);
     expect(saved['distance_km'], greaterThan(0));
+    final workerPath = Platform.environment['AETRON_P0_WORKER_INPUT'];
+    if (workerPath != null) {
+      File(workerPath).writeAsStringSync(jsonEncode(observations['worker_input']));
+    }
   });
 
   final results = <_Row>[];
@@ -727,9 +731,11 @@ Future<_Row> _replay(
                 rawSteps.fold(0, (sum, step) => sum + step.stepsCount) == 7,
           'exact-seven' => state.stepCount == 7,
           'unknown-motion' => movingDelta == 0,
+          // The 2 s Oak epoch is the only supported moving time. The
+          // terminal capture belongs to the earlier plugin epoch at receipt.
           'terminal-overlap' =>
             movingDelta == 0 &&
-                state.movingTimeSeconds == 4 &&
+                state.movingTimeSeconds == 2 &&
                 stepDelta == 3 &&
                 state.routePoints.isEmpty &&
                 state.currentLatLng == null,
@@ -831,11 +837,15 @@ Future<_Row> _replay(
     }
     return {
       if (sensors == null &&
-          (isContract || (entry['id'] as String).startsWith('W05-')))
+          (isContract ||
+              (entry['id'] as String).startsWith('W05-') ||
+              entry['id'] == 'running-native-with-xu-observations'))
         'worker_input': _workerInput(
           repository.saved.last,
           rawGps,
-          isContract ? rawSteps : const [],
+          isContract || entry['id'] == 'running-native-with-xu-observations'
+              ? rawSteps
+              : const [],
         ),
       if (isContract) 'contract_failures': contractFailures,
       'observations': observed,

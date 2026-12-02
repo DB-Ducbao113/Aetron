@@ -46,6 +46,8 @@ type RawGpsPoint = {
   accuracy: number | null;
   heading: number | null;
   device_source: string | null;
+  has_future_at_receipt?: boolean;
+  has_future_recovery_at_receipt?: boolean;
 };
 
 type RawStepInterval = {
@@ -310,9 +312,9 @@ async function fetchRawGpsPoints(
 ): Promise<RawGpsPoint[]> {
   return collectRawPages<RawGpsPoint>(async (from, to) => {
     const { data, error } = await supabase
-      .from("raw_gps_points")
+      .from("raw_gps_points_for_audit")
       .select(
-        "timestamp, latitude, longitude, altitude, speed, accuracy, heading, device_source",
+        "timestamp, latitude, longitude, altitude, speed, accuracy, heading, device_source, has_future_at_receipt, has_future_recovery_at_receipt",
       )
       .eq("workout_id", workoutId)
       .order("timestamp", { ascending: true })
@@ -1527,12 +1529,13 @@ function processRawGpsPoints(rawPoints: RawGpsPoint[], activityType: string) {
   const excludedFutureRecoveryTimeSet = new Set<number>();
   const eligibleRawPoints: RawGpsPoint[] = [];
   for (const point of rawPoints) {
-    if (isFutureAtReceiptSource(point.device_source)) {
+    if (point.has_future_at_receipt || isFutureAtReceiptSource(point.device_source)) {
       futureAtReceiptGpsCount += 1;
       const parsedMs = Date.parse(point.timestamp);
       if (Number.isFinite(parsedMs)) {
         excludedFutureTimeSet.add(parsedMs);
-        if ((point.device_source ?? "").toLowerCase().includes("recovery")) {
+        if (point.has_future_recovery_at_receipt ||
+          (point.device_source ?? "").toLowerCase().includes("recovery")) {
           excludedFutureRecoveryTimeSet.add(parsedMs);
         }
       }

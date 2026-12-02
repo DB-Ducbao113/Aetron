@@ -760,6 +760,16 @@ The matched Walking replay now scores a simpler causal alternative to the frozen
 
 ShakeUnlock standing positive trials moved from 97/290 to 92/290 and false steps from 1,208 to 1,164. Sitting moved from 90/290 to 89/290 and false steps from 1,149 to 1,142. Across the same 52 annotation-qualified genuine Walking bouts, both arms count 720 against 833 labels, at 2.596 steps/bout MAE. Across all 13 CiTIUS replay records the arm counts four fewer steps. The standing nuisance gate of at most 24/290 remains unmet. Neither this duration gate nor the frozen SVM/RF is adopted. Both replay tests passed, including actual adapter delivery and marked Isar persistence. [Replay](../../test/research/v2_locomotion/walking_oak_replay_test.dart)
 
+## 5.34 Implementation review P4 · custody, terminal Walking and native permission
+
+The additive migration records future-at-receipt admission evidence before an exact-key duplicate can be ignored. It preserves the originally stored raw row and separately records whether the contradictory observation came from recovery. The worker now reads the joined evidence through its service-role view. No client payload or uniqueness change is required. The migration must precede the worker release. Server observations lost before the migration cannot be reconstructed from a single surviving row.
+
+Local PostgreSQL and the actual worker agree across both write orders. Raw provenance still records the respective first writer. Both audits now produce two 2.22 m legs. Exact retry does not add flags. An authenticated attempt to mark a different owner's existing point and an attempt to write the evidence table directly are denied. This validated the raw-storage and new migration subset with a minimal workout/auth schema. Hosted PostgREST, queue dispatch and rollout remain unverified. [Database and worker replay](../../tooling/verification/p6_ad/ec_p6_03_postgres_test.ts)
+
+WP14 strict now checks the two seconds of eligible Oak capture in the terminal-overlap case. The frozen timestamps show the additional 1.5 s terminal capture in an earlier plugin epoch. Its steps remain conserved, while the existing causal time owner rejects that interval. The prior four-second assertion was incompatible with the exact-ms fixture and is preserved as a historical failure in §5.29. The separate same-source terminal case continues to test positive final flush support.
+
+Flutter strict and permission-channel tests passed 27/27. The Dart bridge starts tracking after authorization and leaves it stopped on denial. PGlite plus worker passed 2/2, including the actual Record claim and raw rows from the eight-native/eight-observation Running replay, with the same step count and distance after worker reconciliation. Deno suite passed 148/148. The iPhone permission prompt, Core Motion quality and build on Xcode still require P8.
+
 ## 6. Per-WP review packet (copy for each submission)
 
 ```text
