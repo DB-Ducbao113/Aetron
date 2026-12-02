@@ -1,0 +1,471 @@
+{
+  "schema_version": "aetron.application_validation_registry.v1",
+  "generated_date": "2026-12-02",
+  "branch": "research/application-level-validation",
+  "frozen_runtime_commit": "6579d87ca5a98b16307905926d09b44c44c75d19",
+  "governance_commit": "ca18f524b72b4911fe390758a5cc2c425835e168",
+  "p8_readiness_commit": "c62fc93c7135407cc69169b752083d6f1999775b",
+  "governance_states": {
+    "p0_to_p7": "ACCEPTED WITH RESTRICTIONS",
+    "p8_autonomous_readiness": "ACCEPTED",
+    "p8_physical_iphone": "NOT TESTED",
+    "p9_formal_closure": "GATED",
+    "global_g08": "FAIL",
+    "protected_z3_g06": "BLOCKED",
+    "new_empirical_protocol": "APP-EMP-20261202-01 (AWAITING SUPERVISOR APPROVAL)",
+    "composite_application_score": null
+  },
+  "formulas": [
+    {"name": "Absolute Error (AE)", "expr": "|estimated - reference|"},
+    {"name": "Absolute Percentage Error (APE)", "expr": "100 × |estimated - reference| / reference (omitted when reference = 0)"},
+    {"name": "MAPE (multi-trial)", "expr": "(1 / N) × Σ APE_i across N ≥ 2 eligible trials (single trial = APE only)"},
+    {"name": "MAE & RMSE", "expr": "MAE = mean(|e_i|); RMSE = sqrt(mean(e_i²)); Signed Bias = mean(est_i - ref_i)"},
+    {"name": "Derived Reference Speed / Pace", "expr": "Speed = ref_dist / ref_time; Pace = ref_time / ref_dist (correlated with parent metrics)"}
+  ],
+  "published_validation_methods": [
+    {
+      "id": "APP-C01",
+      "domain": "Distance (GNSS)",
+      "paper": "Gilgen-Ammann et al. (2020) — JMIR mHealth uHealth 8(6):e17118",
+      "doi": "10.2196/17118",
+      "url": "https://doi.org/10.2196/17118",
+      "locator": "Methods; Tables 2–4 (Urban, Forest, Track & Field; 3 × 12 trials)",
+      "reference_instrument": "Calibrated trundle wheel (1 cm accuracy)",
+      "metrics": "MAE, MAPE, systematic bias, LoA",
+      "published_result": "8 sport watches overall MAPE 3.2%–6.1%; only Polar < 5%; urban/forest underestimated (up to ~9%), track overestimated",
+      "limitations": "Wrist watches, not iPhone pocket/hand; trundle wheel ≠ Google Maps mapped route"
+    },
+    {
+      "id": "APP-C02",
+      "domain": "Step Count",
+      "paper": "Johnston et al. (2021) — INTERLIVE, Br J Sports Med 55(14):780–793",
+      "doi": "10.1136/bjsports-2020-103147",
+      "url": "https://doi.org/10.1136/bjsports-2020-103147",
+      "locator": "Expert Statement & Checklist, Tables 1–2",
+      "reference_instrument": "Video-recorded manual step count (gold standard); direct observation",
+      "metrics": "MAPE, mean bias, Bland-Altman LoA, least-products regression",
+      "published_result": "Standardized lab/free-living checklist; no single universal MAPE cutoff; warns of slow-walk (< 0.8–1.0 km/h) & placement sensitivity",
+      "limitations": "Validation framework/checklist; requires separate non-locomotion false-step reporting"
+    },
+    {
+      "id": "APP-C03",
+      "domain": "Energy Expenditure (Physiology)",
+      "paper": "Argent et al. (2022) — INTERLIVE, Sports Med 52(8):1817–1832",
+      "doi": "10.1007/s40279-022-01665-4",
+      "url": "https://doi.org/10.1007/s40279-022-01665-4",
+      "locator": "Six Validation Domains & Reporting Checklist",
+      "reference_instrument": "Indirect calorimetry (metabolic cart/portable; room calorimeter / DLW)",
+      "metrics": "Mean bias, Bland-Altman LoA, MAPE, RMSE",
+      "published_result": "Predictive equations cannot validate physiological EE without calorimetric criterion",
+      "limitations": "Establishes that AETRON calorie verification is computational only (physiology N/A)"
+    },
+    {
+      "id": "APP-C04",
+      "domain": "Energy Expenditure (Computation)",
+      "paper": "Herrmann et al. (2024) — J Sport Health Sci 13(1):6–12",
+      "doi": "10.1016/j.jshs.2023.10.010",
+      "url": "https://doi.org/10.1016/j.jshs.2023.10.010",
+      "locator": "Main text & 2024 Adult Compendium (19–59 y, 1,114 codes, 1 MET = 3.5 mL/kg/min)",
+      "reference_instrument": "2024 Adult Compendium MET lookup tables (pacompendium.com)",
+      "metrics": "Exact lookup parity & arithmetic error",
+      "published_result": "Standardized speed-banded MET codes for adult Walking, Running, Cycling",
+      "limitations": "Population-average MET values; gross MET kcal is not individual physiological expenditure"
+    },
+    {
+      "id": "APP-C05",
+      "domain": "GPS Distance Inflation",
+      "paper": "Ranacher et al. (2016) — Int J Geogr Inf Sci 30(2):316–333",
+      "doi": "10.1080/13658816.2015.1086924",
+      "url": "https://doi.org/10.1080/13658816.2015.1086924",
+      "locator": "§§3–4, Eq. (7); §5.1, §5.2.2, §6",
+      "reference_instrument": "Analytical error model & empirical GPS trajectories",
+      "metrics": "Distance bias vs sampling interval & spatial autocorrelation",
+      "published_result": "Naive chord summation systematically overestimates distance under low speed / stationary jitter",
+      "limitations": "Explains stationary leakage mechanism; does not prescribe universal cutoffs"
+    },
+    {
+      "id": "APP-C08",
+      "domain": "Cadence & Step Length",
+      "paper": "Renaudin et al. (2012) — Sensors 12(7):8507–8525",
+      "doi": "10.3390/s120708507",
+      "url": "https://doi.org/10.3390/s120708507",
+      "locator": "Eq. (8) step length model; Eq. (11) spectral step frequency",
+      "reference_instrument": "NavCube / optical & known-length reference",
+      "metrics": "Total-distance error (%), per-step MAE (cm), cadence MAE (spm)",
+      "published_result": "5.7% universal / 4.2% personalized total-distance error (n=10)",
+      "limitations": "Original NavCube Y′ blocked; ULISS height ratio (9.54 cm) beats adaptive (10.95 cm)"
+    },
+    {
+      "id": "APP-C09",
+      "domain": "Stop / Auto-Pause",
+      "paper": "Spang, R. P., et al. (2022) — STAGA benchmark, ISPRS Archives (OSF 34sft, CC BY 4.0)",
+      "doi": "10.5194/isprs-archives-XLVIII-4-W1-2022-435-2022",
+      "url": "https://doi.org/10.5194/isprs-archives-XLVIII-4-W1-2022-435-2022",
+      "locator": "STAGA GPS-only stop pipeline (122,808 rows; < 63 s stops excluded; companion 10.5194/isprs-archives-XLVIII-4-W1-2022-443-2022)",
+      "reference_instrument": "Travel-diary STOP / TRIP labels",
+      "metrics": "STOP F1, false onsets, false epochs, resume delay",
+      "published_result": "97.10% offline GPS-only STOP F1",
+      "limitations": "Coarse travel-diary stops cannot validate 3 s exercise Auto-Pause"
+    }
+  ],
+  "offline_evaluations": [
+    {
+      "dataset": "TU Wien Walking RTK (n=10 routes, EXPOSED)",
+      "reference": "1 Hz Leica phase-RTK route length",
+      "app_output": "Z2 live recorded distance (MAE 2.028 m vs raw 4.946 m; 9/10 improved)",
+      "error": "2.028 m MAE (position AEKF 2.609 vs raw 2.057 m RMSE)",
+      "status": "EXPOSED Z2 PASS (H1 DEFER)"
+    },
+    {
+      "dataset": "TU Wien Cycling RTK (n=10 routes, EXPOSED)",
+      "reference": "Leica phase+code RTK (phase-only 4/10)",
+      "app_output": "Z2 live recorded distance (MAE 24.726 m vs raw 33.987 m; 5/10 improved)",
+      "error": "24.726 m MAE (position AEKF 7.467 vs raw 5.150 m RMSE)",
+      "status": "EXPOSED Z2 PASS (H1 DEFER)"
+    },
+    {
+      "dataset": "PedROAM Walking (n=4 spans, 1 session, EXPOSED)",
+      "reference": "CPT7 GNSS/INS trajectory",
+      "app_output": "Z2 live recorded distance (MAE 59.739 m vs raw 65.067 m; 4/4 improved)",
+      "error": "59.739 m MAE (position AEKF 16.454 vs raw 16.089 m RMSE)",
+      "status": "EXPOSED Z2 PASS (1 GROUP)"
+    },
+    {
+      "dataset": "Hervanta S1 Static Tripod (EXPOSED)",
+      "reference": "Known stationary (0 m)",
+      "app_output": "Z2 live recorded stationary distance",
+      "error": "10.353 m and 3.047 m false leakage (APE omitted: ref=0)",
+      "status": "FAIL"
+    },
+    {
+      "dataset": "Forest Oak Parity Suite (n=509 bouts, EXPOSED)",
+      "reference": "Pinned Forest Python reference counts",
+      "app_output": "Z1 core + Z2 adapter (219/219 positive bouts preserved)",
+      "error": "504/509 exact (99.02%; max diff 1 step)",
+      "status": "EXPOSED PARITY PASS"
+    },
+    {
+      "dataset": "Xu Unconstrained & Seed-42 Stationary (EXPOSED + Synth)",
+      "reference": "Table 5 counts (n=25) & stationary noise (0 steps)",
+      "app_output": "Shipping Xu streaming detector",
+      "error": "85.97% vs 98.35% published; 107 false stationary steps",
+      "status": "FAIL"
+    },
+    {
+      "dataset": "ShakeUnlock Non-Locomotion (n=580 trials, EXPOSED)",
+      "reference": "Structural 0 steps (290 sit + 290 stand)",
+      "app_output": "Shipping Xu & Forest Oak adapter",
+      "error": "Xu 579/580 positive (61.5–71.4 spm); Oak 97/290 standing",
+      "status": "FAIL (NUISANCE)"
+    },
+    {
+      "dataset": "STAGA Causal Split (n=20,000 epochs, EXPOSED)",
+      "reference": "Travel-diary STOP/TRIP labels",
+      "app_output": "Legacy vs IMM (deferred) causal replay",
+      "error": "F1 82.81→93.74%, false STOP 453→1,087, resume 5→20 s",
+      "status": "DEFER (H2)"
+    },
+    {
+      "dataset": "CIOD / HAR-PMD / ADVIO (EXPOSED)",
+      "reference": "Route/session indoor/outdoor labels",
+      "app_output": "Advisory iOS light-free IOD classifier",
+      "error": "Macro-F1: CIOD 76.36%, HAR-PMD 48.46%, ADVIO 85.79% → 19.95% masked",
+      "status": "ADVISORY ONLY"
+    },
+    {
+      "dataset": "Compendium 2024 & P6 Exact-ms Suite (Deterministic)",
+      "reference": "35 codes / 38 rows / 9,000-pt grid & exact-ms contracts",
+      "app_output": "Dart WorkoutMetricsCalculator & Deno worker",
+      "error": "0.0 lookup error; 26/26 Flutter owned & 52/52 Deno owned PASS",
+      "status": "PASS (COMPUTATIONAL)"
+    }
+  ],
+  "charts": [
+    {
+      "id": "app-distance-mae-chart",
+      "title": "Exposed Z2 Route-Total Distance MAE: Raw GPS vs AETRON Live Recorded",
+      "caption": "Lower is better (metres). Reused from P7 frozen Z2 replay on exposed cohorts (TU Wien Walk n=10, TU Wien Cycle n=10, PedROAM n=4). Running RTK and unseen Z3 remain BLOCKED.",
+      "unit": "m",
+      "bars": [
+        {"label": "TU Wien Walk — Raw GPS", "value": 4.946, "alt": true},
+        {"label": "TU Wien Walk — AETRON Live", "value": 2.028, "alt": false},
+        {"label": "TU Wien Cycle — Raw GPS", "value": 33.987, "alt": true},
+        {"label": "TU Wien Cycle — AETRON Live", "value": 24.726, "alt": false},
+        {"label": "PedROAM Walk — Raw GPS", "value": 65.067, "alt": true},
+        {"label": "PedROAM Walk — AETRON Live", "value": 59.739, "alt": false}
+      ]
+    },
+    {
+      "id": "app-iod-f1-chart",
+      "title": "Exposed Advisory iOS IOD Macro-F1 Across Public Cohorts & Channel Masking",
+      "caption": "Higher is better (%). Demonstrates severe degradation (85.79% → 19.95%) when GPS and barometer pressure are withheld simultaneously on ADVIO. IOD remains strictly advisory.",
+      "unit": "%",
+      "bars": [
+        {"label": "ADVIO Full (iPhone 6s, n=1,619)", "value": 85.79, "alt": false},
+        {"label": "CIOD App Profile (n=201,731)", "value": 76.36, "alt": false},
+        {"label": "HAR-PMD App Profile (n=31,250)", "value": 48.46, "alt": true},
+        {"label": "ADVIO GPS+Pressure Masked", "value": 19.95, "alt": true}
+      ]
+    }
+  ],
+  "physical_validation": [
+    {
+      "record": "R01",
+      "mode": "Walking",
+      "scenarios": "F01–F07, F10",
+      "reference_method": "Measured athletics track (preferred) or Google Maps mapped route + stopwatch + 100-step manual bout",
+      "status": "NOT TESTED",
+      "restrictions": "Google Maps is a mapped reference, not surveyed ground truth. Keep 100-step bout interval separate from total workout duration."
+    },
+    {
+      "record": "R02",
+      "mode": "Running",
+      "scenarios": "F08, F11, F12",
+      "reference_method": "Measured track or Google Maps mapped route + stopwatch (+ optional counted/video steps)",
+      "status": "NOT TESTED",
+      "restrictions": "Retains shipping Xu stationary defect (107 false steps) and pending RUN-01/RUN-02 owner eligibility decisions."
+    },
+    {
+      "record": "R03",
+      "mode": "Cycling",
+      "scenarios": "F09, F13, F14",
+      "reference_method": "Google Maps mapped route + stopwatch + zero pedestrian distance check (step_distance_m == 0)",
+      "status": "NOT TESTED",
+      "restrictions": "SAFETY: All iPhone interaction must occur while completely stopped. Offline save & reconnect tested while stationary."
+    }
+  ],
+  "reliability": [
+    {
+      "area": "Local Persistence (Isar & Polyline-6)",
+      "evidence": "SIM-W01 byte-identical Isar across kill/relaunch; inspect_copied_isar_test 1/1 PASS; Polyline-6 parity PASS; 2 live iPhone DB fixtures missing on host.",
+      "status": "SIM PASS / 2 LIVE FIXTURES FAIL / P8 NOT TESTED"
+    },
+    {
+      "area": "Synchronization & Custody (EC-P6-03)",
+      "evidence": "Worker 23/23 client archive/count/time & 28/28 GPS custody PASS; S2 4/4 norm; D2 7/7 & 18/18. Active EC-P6-03 provenance suite 6/7 FAIL (arrival-order alters raw legs 6.67 vs 2.22+2.22 m). Hosted stack BLOCKED.",
+      "status": "FAIL (EC-P6-03) / HOSTED BLOCKED"
+    },
+    {
+      "area": "Background & Lock-Screen Continuity",
+      "evidence": "P8 F12 lock-screen continuity and native Core Location/Core Motion background delivery have not been observed on physical iPhone.",
+      "status": "NOT TESTED"
+    },
+    {
+      "area": "Exact-ms Accounting & Metric Availability",
+      "evidence": "P6 exact-ms partition (elapsed = moving + stationary + unknown) verified at 999/1,900/2,000 ms (26/26 Flutter owned, 52/52 Deno owned, 13/13 unavailable). Workstream D eval tool 7/7 deterministic fixtures PASS.",
+      "status": "PASS (HOST DETERMINISTIC)"
+    }
+  ],
+  "final_benchmark_matrix": [
+    {
+      "metric": "Distance",
+      "metric_class": "Independent",
+      "citation": "Gilgen-Ammann et al. (2020)",
+      "doi": "10.2196/17118",
+      "locator": "Tables 2–4",
+      "reference_value": "RTK routes (Walk 10, Cycle 10, PedROAM 4); P8 track/Maps",
+      "aetron": "Z2 MAE 2.028 / 24.726 / 59.739 m; P8 NOT TESTED",
+      "error": "2.03–59.74 m MAE (exposed); P8 NOT TESTED",
+      "criterion": "< 5% MAPE (project target, multi-trial)",
+      "status": "EXPOSED Z2 / P8 NOT TESTED",
+      "source_path": "lib/features/workout/presentation/screens/record/record_providers.dart",
+      "command": "GPS_REPLAY_DATA=tooling/data/tu_wien_scientific flutter test --no-pub --dart-define=FLOWFIT_DEBUG_LOCATION=false tooling/benchmark/gps_saved_distance_replay_test.dart"
+    },
+    {
+      "metric": "Position",
+      "metric_class": "Independent",
+      "citation": "Piché (2016); Fritsch–Carlson (1980)",
+      "doi": "10.1002/acs.2571",
+      "locator": "Eq. (7); Fig. 4d",
+      "reference_value": "RTK / CPT7 epochs (1,535 / 2,113 / 3,066)",
+      "aetron": "AEKF RMSE 2.609 / 7.467 / 16.454 m (raw 2.057 / 5.150 / 16.089 m)",
+      "error": "Raw beats AEKF on all 3 cohorts",
+      "criterion": "Descriptive RMSE; math parity ≤1e-10",
+      "status": "DEFER (H1)",
+      "source_path": "lib/features/workout/domain/services/ekf/extended_kalman_filter.dart",
+      "command": "flutter test --no-pub --dart-define=FLOWFIT_DEBUG_LOCATION=false test/gnss_piche_consistency_benchmark_test.dart"
+    },
+    {
+      "metric": "Steps",
+      "metric_class": "Independent",
+      "citation": "INTERLIVE (2021); Straczkiewicz (2023); Xu (2022)",
+      "doi": "10.1136/bjsports-2020-103147",
+      "locator": "Tables 1–2; Xu Table 5",
+      "reference_value": "Oak 509 bouts; Xu 25 free-hand (98.35%); P8 F03",
+      "aetron": "Oak 504/509 exact; Xu Z1 85.97%; P8 NOT TESTED",
+      "error": "Oak max 1 step; Xu -12.38 pp; P8 NOT TESTED",
+      "criterion": "< 5% MAPE (controlled Walk target); Run restricted",
+      "status": "WALK PASS / RUN FAIL",
+      "source_path": "lib/core/services/sensor/forest_oak_step_detector.dart",
+      "command": "flutter test --no-pub --dart-define=FLOWFIT_DEBUG_LOCATION=false test/research_walking_step_sensor_adapter_test.dart test/xu_running_step_detector_test.dart"
+    },
+    {
+      "metric": "Cadence",
+      "metric_class": "Derived & Correlated",
+      "citation": "Renaudin et al. (2012); INTERLIVE (2021)",
+      "doi": "10.3390/s120708507",
+      "locator": "Eq. (11)",
+      "reference_value": "ULISS 1,502 strides; Oxford 2,347 timestamps",
+      "aetron": "6 s window: 19.23 spm (ULISS), 12.05 spm (Oxford)",
+      "error": "12.05–19.23 spm MAE (exposed); P8 NOT TESTED",
+      "criterion": "Descriptive spm; matched-interval guard",
+      "status": "EXPOSED Z1 / P8 NOT TESTED",
+      "source_path": "lib/core/services/cadence_calculator_service.dart",
+      "command": "flutter test --no-pub --dart-define=FLOWFIT_DEBUG_LOCATION=false test/step_counting_and_cadence_test.dart"
+    },
+    {
+      "metric": "Step length",
+      "metric_class": "Derived & Correlated",
+      "citation": "Renaudin et al. (2012)",
+      "doi": "10.3390/s120708507",
+      "locator": "Eq. (8)",
+      "reference_value": "SLE 114, RBDS 84, ULISS 1,502 strides",
+      "aetron": "LOSO 8.61 cm (Walk), 17.80 cm (Run); ULISS 10.95 vs 9.54 cm height",
+      "error": "8.61–17.80 cm MAE (exposed); height beats adaptive on ULISS",
+      "criterion": "Descriptive cm; matched-interval guard",
+      "status": "EXPOSED Z1 / P8 NOT TESTED",
+      "source_path": "lib/features/workout/domain/services/research_walking_step_length.dart",
+      "command": "flutter test --no-pub --dart-define=FLOWFIT_DEBUG_LOCATION=false test/research_walking_step_length_test.dart"
+    },
+    {
+      "metric": "Duration",
+      "metric_class": "Independent",
+      "citation": "P6 Exact-ms Coverage Contract",
+      "doi": null,
+      "locator": "P0_ACCEPTANCE_TOLERANCES",
+      "reference_value": "999/1,900/2,000 ms fixtures; SIM-W01 24,063 ms",
+      "aetron": "26/26 Flutter owned; 52/52 Deno owned; SIM delta 0 ms",
+      "error": "0 ms partition error (host); P8 NOT TESTED",
+      "criterion": "Exact partition delta = 0 ms; descriptive stopwatch AE",
+      "status": "HOST PASS / P8 NOT TESTED",
+      "source_path": "lib/features/workout/domain/models/measurement_coverage_contract.dart",
+      "command": "flutter test --no-pub tooling/verification/p6_ms/consumer_test.dart"
+    },
+    {
+      "metric": "Average speed",
+      "metric_class": "Derived & Correlated",
+      "citation": "Gilgen-Ammann (2020); P6 Exact-ms",
+      "doi": "10.2196/17118",
+      "locator": "Methods; P6 exact-ms",
+      "reference_value": "Ref distance / matched time (never elapsed for moving)",
+      "aetron": "Exact-ms formula PASS; SIM-W01 3.58 km/h; P8 NOT TESTED",
+      "error": "0.0 arithmetic error (host); P8 NOT TESTED",
+      "criterion": "Exact arithmetic; descriptive MAE/MAPE",
+      "status": "HOST PASS / P8 NOT TESTED",
+      "source_path": "lib/features/workout/domain/services/workout_metrics_calculator.dart",
+      "command": "flutter test --no-pub tooling/verification/p6_ms/consumer_test.dart"
+    },
+    {
+      "metric": "Average pace",
+      "metric_class": "Derived & Correlated",
+      "citation": "Gilgen-Ammann (2020); P6 Exact-ms",
+      "doi": "10.2196/17118",
+      "locator": "Methods; commit 6579d87",
+      "reference_value": "Matched time / ref distance (omitted if dist=0)",
+      "aetron": "Exact-ms & invalid-pace guard PASS; SIM 16.76 min/km",
+      "error": "0.0 arithmetic error (host); P8 NOT TESTED",
+      "criterion": "Exact arithmetic; descriptive MAE/MAPE",
+      "status": "HOST PASS / P8 NOT TESTED",
+      "source_path": "lib/features/workout/domain/services/workout_metrics_calculator.dart",
+      "command": "flutter test --no-pub tooling/verification/p6_ms/consumer_test.dart"
+    },
+    {
+      "metric": "Stationary distance",
+      "metric_class": "Independent",
+      "citation": "Ranacher et al. (2016)",
+      "doi": "10.1080/13658816.2015.1086924",
+      "locator": "§§3–4, Eq. (7)",
+      "reference_value": "Known stationary (0 m) — Hervanta S1 & P8 F01",
+      "aetron": "10.353 m and 3.047 m residual leakage (Hervanta)",
+      "error": "3.05–10.35 m false distance (APE omitted: ref=0)",
+      "criterion": "Minimize false metres; 0 m synthetic",
+      "status": "FAIL",
+      "source_path": "lib/features/workout/presentation/screens/record/record_providers.dart",
+      "command": "HERVANTA_GPS_FIXES_JSON=\"$h\" flutter test --no-pub --dart-define=FLOWFIT_DEBUG_LOCATION=false tooling/benchmark/gnss_p01_p02_active_replay_test.dart"
+    },
+    {
+      "metric": "False steps",
+      "metric_class": "Independent",
+      "citation": "INTERLIVE (2021); Xu (2022)",
+      "doi": "10.1136/bjsports-2020-103147",
+      "locator": "Tables 1–2; WP-08/09",
+      "reference_value": "0 steps (Xu seed-42; ShakeUnlock n=580; P8 F02)",
+      "aetron": "Xu seed-42: 107 steps; ShakeUnlock Xu 579/580, Oak 97/290",
+      "error": "107 false steps (Xu); 61.5–71.4 spm shake",
+      "criterion": "0 false steps on stationary noise; descriptive shake rate",
+      "status": "FAIL",
+      "source_path": "lib/core/services/sensor/xu_running_step_detector.dart",
+      "command": "flutter test --no-pub --dart-define=FLOWFIT_DEBUG_LOCATION=false test/xu_running_step_detector_test.dart"
+    },
+    {
+      "metric": "Auto-Pause",
+      "metric_class": "Independent",
+      "citation": "Spang, R. P., et al. (2022) — STAGA",
+      "doi": "10.5194/isprs-archives-XLVIII-4-W1-2022-435-2022",
+      "locator": "STAGA causal 20k split",
+      "reference_value": "STAGA diary STOP/TRIP; P8 F06 stop/resume",
+      "aetron": "Legacy F1 82.81%, resume 5 s; IMM 93.74%, resume 20 s (deferred)",
+      "error": "IMM false STOP 453→1,087; P8 NOT TESTED",
+      "criterion": "Descriptive F1, false triggers, matched-clock delay",
+      "status": "DEFER (H2)",
+      "source_path": "lib/features/workout/presentation/screens/record/record_providers.dart",
+      "command": "AETRON_STAGA_FIXED_CSV=tooling/data/staga/staga_gps_aggregated.csv flutter test --no-pub test/staga_published_stop_benchmark_test.dart"
+    },
+    {
+      "metric": "Indoor/outdoor",
+      "metric_class": "Independent",
+      "citation": "CAP-ALSTM / ADVIO v3 / CIOD / HAR-PMD",
+      "doi": "10.5281/zenodo.1476931",
+      "locator": "WP-13 app-profile replay",
+      "reference_value": "CIOD, HAR-PMD, ADVIO labels; P8 F10 doorway",
+      "aetron": "Macro-F1: 76.36% CIOD, 48.46% HAR-PMD, 85.79% ADVIO",
+      "error": "Drops to 19.95% on ADVIO when GPS+pressure masked",
+      "criterion": "Descriptive Macro-F1; keep advisory only",
+      "status": "ADVISORY",
+      "source_path": "lib/features/workout/presentation/screens/record/workout_environment_controller.dart",
+      "command": "flutter test --no-pub --dart-define=FLOWFIT_DEBUG_LOCATION=false test/ios_multisensor_iod_test.dart test/iod_workout_integration_test.dart"
+    },
+    {
+      "metric": "Calories",
+      "metric_class": "Derived & Correlated",
+      "citation": "Herrmann (2024); INTERLIVE EE (2022)",
+      "doi": "10.1016/j.jshs.2023.10.010",
+      "locator": "2024 Compendium; Sports Med 52:1817",
+      "reference_value": "35 W/R/C codes, 38 rows, 9,000-pt grid",
+      "aetron": "35/35 codes, 38/38 rows, 9,000/9,000 Dart/Deno PASS",
+      "error": "0.0 computational error; physiology N/A",
+      "criterion": "Exact Compendium parity (computational only)",
+      "status": "PASS (COMP) / PHYS N/A",
+      "source_path": "lib/features/workout/domain/services/workout_metrics_calculator.dart",
+      "command": "flutter test --no-pub tooling/verification/p6_ms/consumer_test.dart"
+    },
+    {
+      "metric": "Persistence",
+      "metric_class": "Engineering Integrity",
+      "citation": "Google Polyline; P6/P8 Isar Contract",
+      "doi": null,
+      "locator": "WP-16 & P8 readiness",
+      "reference_value": "Pre-save vs post-load Isar & Polyline-6",
+      "aetron": "SIM-W01 byte-identical; synth 1/1 PASS; 2 iPhone DBs missing",
+      "error": "0 B drift (SIM/synth); 2 host fixtures FAIL",
+      "criterion": "Exact deterministic invariant (delta = 0)",
+      "status": "SIM PASS / 2 FIXTURES FAIL",
+      "source_path": "lib/features/workout/data/local/local_db.dart",
+      "command": "flutter test --no-pub tooling/verification/p8/inspect_copied_isar_test.dart -r expanded"
+    },
+    {
+      "metric": "Synchronization",
+      "metric_class": "Engineering Integrity",
+      "citation": "P6 Custody & Reconciliation Contract",
+      "doi": null,
+      "locator": "EC-P6-03 & P6 closure",
+      "reference_value": "Client archive, raw rows & worker output",
+      "aetron": "Worker 23/23 archive & 28/28 GPS PASS; EC-P6-03 6/7 FAIL",
+      "error": "Arrival-order raw overwrite (6.67 vs 2.22+2.22 m)",
+      "criterion": "Exact lossless custody & reconciliation (delta = 0)",
+      "status": "FAIL",
+      "source_path": "lib/features/workout/data/datasources/remote/raw_tracking_remote_datasource.dart",
+      "command": "python -m unittest discover -s tooling/verification/app_validation -v && python -m unittest discover -s tooling/verification/p8 -v"
+    }
+  ]
+}

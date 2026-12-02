@@ -1,0 +1,66 @@
+{
+  "schema_version": "aetron.app_validation.input.v1",
+  "note": "Owner-minimal P8 physical validation template. Leave unobserved measurements as null (NOT_TESTED). Never fabricate physical values.",
+  "trials": [
+    {
+      "trial_id": "R01-walking",
+      "activity_mode": "walking",
+      "route_reference_method": "google_maps_mapped_route",
+      "reference_distance_m": null,
+      "reference_steps": null,
+      "reference_duration_sec": null,
+      "reference_moving_duration_sec": null,
+      "step_interval_duration_sec": null,
+      "step_interval_distance_m": null,
+      "step_interval_matches_full_route": false,
+      "stationary_interval": {
+        "duration_sec": null,
+        "aetron_distance_m": null,
+        "aetron_steps": null
+      },
+      "stop_resume_events": [],
+      "device_evidence_ids": [],
+      "aetron_source": {
+        "kind": "p8_private_dir",
+        "private_dir": "REPLACE_WITH_PRIVATE_P8_DIR",
+        "record_id": "R01",
+        "approved_worker": false
+      }
+    },
+    {
+      "trial_id": "R02-running",
+      "activity_mode": "running",
+      "route_reference_method": "google_maps_mapped_route",
+      "reference_distance_m": null,
+      "reference_steps": null,
+      "reference_duration_sec": null,
+      "reference_moving_duration_sec": null,
+      "step_interval_duration_sec": null,
+      "step_interval_distance_m": null,
+      "step_interval_matches_full_route": false,
+      "device_evidence_ids": [],
+      "aetron_source": {
+        "kind": "p8_private_dir",
+        "private_dir": "REPLACE_WITH_PRIVATE_P8_DIR",
+        "record_id": "R02",
+        "approved_worker": false
+      }
+    },
+    {
+      "trial_id": "R03-cycling",
+      "activity_mode": "cycling",
+      "route_reference_method": "google_maps_mapped_route",
+      "reference_distance_m": null,
+      "reference_steps": null,
+      "reference_duration_sec": null,
+      "reference_moving_duration_sec": null,
+      "device_evidence_ids": [],
+      "aetron_source": {
+        "kind": "p8_private_dir",
+        "private_dir": "REPLACE_WITH_PRIVATE_P8_DIR",
+        "record_id": "R03",
+        "approved_worker": false
+      }
+    }
+  ]
+}

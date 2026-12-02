@@ -445,6 +445,158 @@ def conclusions(charts, entries):
 </section>"""
 
 
+def app_chart(figure):
+    peak = max((bar["value"] for bar in figure["bars"]), default=1.0) or 1.0
+    unit = figure["unit"]
+    rows = []
+    for bar in figure["bars"]:
+        val = bar["value"]
+        pct = max(2.0, min(100.0, (val / peak) * 100.0))
+        shown = f"{val:.2f}%" if unit == "%" else f"{val:.3f} {unit}"
+        mark_cls = "bar-mark alt" if bar.get("alt") else "bar-mark"
+        rows.append(
+            f'<div class="bar-row"><span>{e(bar["label"])}</span><strong>{e(shown)}</strong>'
+            f'<div class="bar-track" aria-hidden="true"><span class="{mark_cls}" style="--length:{pct:.1f}%"></span></div></div>'
+        )
+    return (
+        f'<figure id="{e(figure["id"])}" class="app-chart">'
+        f'<h4>{e(figure["title"])}</h4>'
+        f'<div class="bars">{"".join(rows)}</div>'
+        f'<figcaption>{e(figure["caption"])}</figcaption></figure>'
+    )
+
+
+def application_validation():
+    reg = read("application-validation-registry")
+
+    # A. Published Validation Methods
+    pub_rows = []
+    for item in reg["published_validation_methods"]:
+        doi_cell = link(item["url"], item["doi"]) if item.get("doi") else e(item["locator"])
+        pub_rows.append([
+            f'<strong>{e(item["domain"])}</strong><br><span class="meta">{e(item["paper"])}</span>',
+            f'{e(item["reference_instrument"])}<br><span class="meta">{e(item["locator"])}</span>',
+            f'{e(item["metrics"])}<br><span class="meta">{doi_cell}</span>',
+            f'{e(item["published_result"])}<br><span class="meta">{e(item["limitations"])}</span>',
+        ])
+    pub_table = table(["Paper & Domain", "Reference Instrument & Locator", "Metrics & DOI", "Published Result & Limit"], pub_rows, "Published application validation methods", "app-table")
+
+    # B. AETRON Offline Evaluation
+    off_rows = [
+        [e(r["dataset"]), e(r["reference"]), e(r["app_output"]), e(r["error"]), status(r["status"])]
+        for r in reg["offline_evaluations"]
+    ]
+    off_table = table(["Dataset", "Reference", "Final App Output", "Error", "Status"], off_rows, "AETRON offline application evaluation", "app-table")
+    off_charts = '<div class="chartset">' + "".join(app_chart(c) for c in reg["charts"]) + "</div>"
+
+    # C. Physical Validation (P8 — NOT TESTED, editable inputs + verified JSON import)
+    phys_cards = []
+    for item in reg["physical_validation"]:
+        rec = item["record"]
+        rec_id = rec.lower()
+        phys_cards.append(
+            f'<div class="app-p8-card" data-p8-record="{e(rec)}">'
+            f'<div class="app-p8-head"><strong>{e(rec)} · {e(item["mode"])}</strong> {status(item["status"])}</div>'
+            f'<p class="meta">Scenarios: {e(item["scenarios"])} · {e(item["reference_method"])}</p>'
+            f'<p class="meta">{e(item["restrictions"])}</p>'
+            f'<div class="app-p8-inputs">'
+            f'<label for="p8-{rec_id}-ref-dist">Ref distance (m)<input id="p8-{rec_id}-ref-dist" type="number" min="0" step="any" placeholder="NOT TESTED" data-p8-field="ref_dist"></label>'
+            f'<label for="p8-{rec_id}-aet-dist">AETRON distance (m)<input id="p8-{rec_id}-aet-dist" type="number" min="0" step="any" placeholder="NOT TESTED" data-p8-field="aet_dist"></label>'
+            f'<label for="p8-{rec_id}-ref-dur">Ref duration (s)<input id="p8-{rec_id}-ref-dur" type="number" min="0" step="any" placeholder="NOT TESTED" data-p8-field="ref_dur"></label>'
+            f'<label for="p8-{rec_id}-ref-steps">Ref steps (matched)<input id="p8-{rec_id}-ref-steps" type="number" min="0" step="1" placeholder="NOT TESTED" data-p8-field="ref_steps"></label>'
+            f'<label for="p8-{rec_id}-aet-steps">AETRON steps<input id="p8-{rec_id}-aet-steps" type="number" min="0" step="1" placeholder="NOT TESTED" data-p8-field="aet_steps"></label>'
+            f'</div>'
+            f'<dl class="app-p8-out">'
+            f'<div><dt>Distance AE / APE</dt><dd data-p8-out="dist">NOT TESTED</dd></div>'
+            f'<div><dt>Steps AE / APE</dt><dd data-p8-out="steps">NOT TESTED</dd></div>'
+            f'<div><dt>Derived Ref Speed / Pace</dt><dd data-p8-out="speed">NOT TESTED</dd></div>'
+            f'</dl></div>'
+        )
+    phys_section = (
+        '<div class="app-p8-tools">'
+        '<label for="app-p8-import" class="button">Import verified JSON<input id="app-p8-import" type="file" accept=".json,application/json" class="sr-only"></label>'
+        '<button type="button" class="button" id="app-p8-reset">Reset to NOT TESTED</button>'
+        '<span class="meta" id="app-p8-msg" role="status" aria-live="polite">All physical measurements are NOT TESTED. Local browser calculation only (offline).</span>'
+        '</div>'
+        f'<div class="app-p8-grid">{"".join(phys_cards)}</div>'
+    )
+
+    # D. Reliability
+    rel_rows = [[f'<strong>{e(r["area"])}</strong>', e(r["evidence"]), status(r["status"])] for r in reg["reliability"]]
+    rel_table = table(["Reliability Domain", "Verified Evidence & Active Defects", "Status"], rel_rows, "Application reliability and integrity", "app-table")
+
+    # E. Final Benchmark Matrix (7 compact columns + expandable technical details)
+    mat_rows = []
+    tech_details = []
+    for idx, row in enumerate(reg["final_benchmark_matrix"], start=1):
+        doi_part = f' · {link("https://doi.org/" + row["doi"], row["doi"])}' if row.get("doi") else ""
+        ref_cell = f'{e(row["citation"])}<br><span class="meta">{e(row["locator"])}{doi_part}</span>'
+        badge_cls = "app-badge derived" if "Derived" in row["metric_class"] else "app-badge"
+        metric_cell = f'<strong>{e(row["metric"])}</strong><br><span class="{badge_cls}">{e(row["metric_class"])}</span>'
+        mat_rows.append([
+            metric_cell,
+            ref_cell,
+            e(row["reference_value"]),
+            e(row["aetron"]),
+            e(row["error"]),
+            e(row["criterion"]),
+            status(row["status"]),
+        ])
+        cmd_id = f"app-cmd-{idx:02d}"
+        src_link = link(source(RUNTIME, row["source_path"]), row["source_path"])
+        tech_details.append(
+            f'<li><strong>{e(row["metric"])}</strong> ({e(row["metric_class"])}) — Source: {src_link}'
+            f'<div class="command"><code id="{cmd_id}">{e(row["command"])}</code>'
+            f'<button type="button" class="button copy" data-copy="{cmd_id}">Copy command</button></div></li>'
+        )
+    mat_table = table(
+        ["Metric", "Scientific reference", "Reference value", "AETRON", "Error", "Criterion", "Status"],
+        mat_rows,
+        "Final application-level benchmark matrix",
+        "app-table",
+    )
+
+    formula_items = "".join(f'<li><strong>{e(f["name"])}:</strong> <code>{e(f["expr"])}</code></li>' for f in reg["formulas"])
+
+    return f"""
+<section id="application-validation" class="category">
+  <div class="section-head">
+    <h2>Application-Level Accuracy &amp; Reliability</h2>
+    <p>Final AETRON workout output versus reference measurements · Frozen runtime <code>{e(RUNTIME[:7])}</code> · No artificial composite score.</p>
+  </div>
+  <p class="meta">Independent measurements and mathematically derived metrics are strictly separated. Project-specific &lt;5% MAPE targets apply only to justified multi-trial distance and controlled walking step protocols (not universal standards). Physical P8 remains <strong>NOT TESTED</strong>; Z3/G06 remains <strong>BLOCKED</strong>; Global G08 remains <strong>FAIL</strong>.</p>
+
+  <h3 id="app-methods">A. Published Validation Methods</h3>
+  {pub_table}
+
+  <h3 id="app-offline">B. AETRON Offline Evaluation</h3>
+  <p class="meta">Reused accepted P0–P7 frozen evidence without unnecessary reruns. New integrated empirical scoring protocol <code>APP-EMP-20261202-01</code> is prepared and awaiting supervisor approval prior to execution.</p>
+  {off_charts}
+  {off_table}
+
+  <h3 id="app-physical">C. Physical Validation (P8 — Walking, Running, Cycling)</h3>
+  <p class="meta">Compatible with the existing 3-record P8 protocol (1 iPhone, Google Maps mapped reference, stopwatch, manual step counting). Google Maps is a mapped reference, not surveyed ground truth. Single-trial results report APE, not multi-trial MAPE.</p>
+  {phys_section}
+
+  <h3 id="app-reliability">D. Reliability</h3>
+  {rel_table}
+
+  <h3 id="app-matrix">E. Final Benchmark Matrix</h3>
+  {mat_table}
+
+  <details class="app-details">
+    <summary>Expandable technical details: formulas, production links &amp; copyable commands</summary>
+    <div class="app-details-body">
+      <h4>Statistical Definitions &amp; Guards</h4>
+      <ul>{formula_items}</ul>
+      <p class="meta">Guards: omit APE when reference = 0; never substitute elapsed duration for supported moving time; never infer cadence/step length across incompatible intervals; treat unavailable results as unavailable, never zero.</p>
+      <h4>Production Source Links &amp; Reproduction Commands (Pinned to <code>{e(RUNTIME[:7])}</code>)</h4>
+      <ol class="app-cmd-list">{"".join(tech_details)}</ol>
+    </div>
+  </details>
+</section>"""
+
+
 def future():
     return """
 <section id="future" class="category">
@@ -535,13 +687,14 @@ def main():
   <aside class="nav">
     <div class="nav-inner"><details id="toc" open><summary>Contents</summary>
       <nav class="toc" aria-label="Report sections"><ul>{nav}</ul>
-      <ul class="secondary"><li>{link("#selection-matrix", "Selection matrix")}</li><li>{link("#future", "Optional future research")}</li></ul></nav>
+      <ul class="secondary"><li>{link("#application-validation", "Application-level validation")}</li><li>{link("#selection-matrix", "Selection matrix")}</li><li>{link("#future", "Optional future research")}</li></ul></nav>
     </details><button type="button" class="button theme-button" id="theme" aria-pressed="false">Dark mode</button></div>
   </aside>
   <main id="main" tabindex="-1">
     {methodology(wps, entries)}
     {"".join(sections)}
     {conclusions(figures("conclusions"), entries)}
+    {application_validation()}
     {future()}
     <footer class="bottom">Context-Aware Recursive Bayesian Estimation for Indoor and Outdoor Activity Tracking ·
     {link(source(GOVERNANCE, "docs/research/P7_CONSOLIDATED_CLOSURE_20261201.md"), "P7 evidence synthesis")} ·

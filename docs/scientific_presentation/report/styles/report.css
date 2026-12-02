@@ -216,6 +216,31 @@ figure.chart h3 { min-height: 1.25rem; margin-bottom: .3rem; }
 #selection-matrix { margin-top: .65rem; }
 #regression, #p8, #defense { margin-top: 1.1rem; }
 #p8 + p { max-width: 67ch; }
+.app-chart { margin: 0; padding: .75rem .85rem; background: var(--paper); border: 1px solid var(--line); }
+.app-chart h4 { margin: 0 0 .55rem; font-size: .86rem; color: var(--navy); }
+.app-chart figcaption { border-top: 1px solid var(--line); padding-top: .52rem; margin-top: .55rem; color: var(--muted); font-size: .77rem; }
+.app-badge { display: inline-block; font-size: .7rem; padding: .08rem .35rem; border: 1px solid var(--line); background: var(--soft); color: var(--ink); margin-top: .2rem; }
+.app-badge.derived { border-style: dashed; color: var(--amber); }
+.app-p8-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; margin: .65rem 0 .8rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.app-p8-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin-bottom: .9rem; }
+.app-p8-card { background: var(--paper); border: 1px solid var(--line); padding: .75rem; }
+.app-p8-head { display: flex; justify-content: space-between; align-items: center; gap: .4rem; margin-bottom: .35rem; }
+.app-p8-inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; margin: .55rem 0; }
+.app-p8-inputs label { display: grid; gap: .18rem; font-size: .74rem; color: var(--muted); }
+.app-p8-inputs input { width: 100%; min-width: 0; box-sizing: border-box; padding: .3rem .4rem; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font-size: .8rem; }
+.app-p8-out { margin: .5rem 0 0; border-top: 1px solid var(--line); padding-top: .45rem; font-size: .78rem; }
+.app-p8-out div { display: flex; justify-content: space-between; gap: .5rem; padding: .16rem 0; }
+.app-p8-out dt { color: var(--muted); }
+.app-p8-out dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+.app-details { margin-top: .9rem; border: 1px solid var(--line); background: var(--paper); padding: .55rem .8rem; }
+.app-details > summary { cursor: pointer; font-weight: 650; font-size: .86rem; color: var(--navy); }
+.app-details-body { margin-top: .65rem; font-size: .82rem; }
+.app-cmd-list { padding-left: 1.2rem; display: grid; gap: .55rem; }
+.app-cmd-list .command { margin-top: .25rem; }
+@media (max-width: 960px) { .app-p8-grid { grid-template-columns: 1fr; } }
 @media (max-width: 470px) {
   .mini-matrix div { grid-template-columns: 1fr; gap: .2rem; }
+  .app-p8-inputs { grid-template-columns: 1fr; }
 }
+@media print { .app-p8-tools, .app-p8-inputs { display: none !important; } }
