@@ -50,7 +50,7 @@ def adapt_tu_wien_gnss_replay(records: list[dict[str, Any]], *, activity_mode: s
                 "outputs": {
                     "distance_m": aet_dist_m,
                     "elapsed_duration_sec": float(aet_dur_s) if aet_dur_s is not None else None,
-                    "step_distance_m": 0.0 if activity_mode == "cycling" else None,
+                    "step_distance_m": rec.get("aetron_step_distance_m"),
                     "metric_availability": {
                         "distance": "available",
                         "cadence": "unavailable",
