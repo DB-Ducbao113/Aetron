@@ -12,9 +12,8 @@ import 'xu_running_step_detector.dart';
 import 'step_sensor_adapter.dart';
 import 'step_sensor_types.dart';
 
-/// Single-source research step stream (Forest Oak Walking or Xu Running).
-/// The fallback's first cumulative counter sample establishes a new baseline;
-/// counts during the source handover are unknowable and are not reconstructed.
+/// Forest Oak Walking or Xu Running observations alongside OS metrics.
+/// A newly selected OS counter establishes its own cumulative baseline.
 class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
   static const _captureOakBenchmark =
       !kReleaseMode && bool.fromEnvironment('AETRON_OAK_CAPTURE');
@@ -23,6 +22,7 @@ class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
   final Stream<AccelerometerEvent> Function() _rawStream;
   final bool _supported;
   final bool running;
+  final bool preferOperatingSystem;
   final _walkingDetector = OxfordStepDetector();
   final OxfordReferenceStepDetector? _oxfordReference;
   final ForestOakStepDetector? _forestOak;
@@ -35,6 +35,7 @@ class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
   Timer? _watchdog;
   DateTime? _lastReceipt, _lastEmit;
   DateTime? _clockAnchor, _lastOsTimestamp;
+  StepSensorSource? _lastOsSource;
   int? _sensorAnchorUs, _lastSensorUs, _referenceStartUs;
   Duration _osTimeShift = Duration.zero;
   int _slowIntervals = 0;
@@ -47,6 +48,7 @@ class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
   ResearchWalkingStepSensorAdapter({
     required this.fallback,
     this.running = false,
+    this.preferOperatingSystem = false,
     Stream<AccelerometerEvent> Function()? rawStream,
     bool? useOxfordReference,
   }) : _oxfordReference = useOxfordReference == true && !running
@@ -62,10 +64,12 @@ class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
            )),
        _supported =
            rawStream != null ||
-           (!kIsWeb && (Platform.isAndroid || Platform.isIOS));
+           (!kIsWeb && (Platform.isAndroid || Platform.isIOS)),
+       assert(!preferOperatingSystem || running);
 
   @override
-  bool get requiresSystemPermissions => fallback.requiresSystemPermissions;
+  bool get requiresSystemPermissions =>
+      !preferOperatingSystem && fallback.requiresSystemPermissions;
 
   @override
   Stream<StepSensorSample> get sampleStream => _controller.stream;
@@ -90,8 +94,11 @@ class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
     _clockAnchor = null;
     _sensorAnchorUs = _lastSensorUs = null;
     _slowIntervals = 0;
+    final metricStart = preferOperatingSystem
+        ? _startFallback(generation, keepRaw: true)
+        : null;
     if (!_supported) {
-      await _startFallback(generation, propagateError: true);
+      await (metricStart ?? _startFallback(generation, propagateError: true));
       return;
     }
     final ready = Completer<void>();
@@ -127,7 +134,7 @@ class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
           if (previous != null && sensorUs - previous > maxIntervalUs) {
             _slowIntervals++;
             if (_slowIntervals >= 15) {
-              unawaited(_startFallback(generation));
+              unawaited(_handleRawFailure(generation));
               return;
             }
           } else {
@@ -143,6 +150,21 @@ class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
           final steps = _countSteps(event, sensorUs, previous);
           if (!ready.isCompleted) {
             ready.complete();
+          }
+          if (preferOperatingSystem) {
+            if (steps > 0 && !_controller.isClosed) {
+              _controller.add(
+                StepSensorSample(
+                  rawSteps: 0,
+                  timestamp: sampleTime,
+                  capturedAt: event.timestamp.toUtc(),
+                  receivedTimestamp: now,
+                  source: StepSensorSource.xuRunning,
+                  observedXuSteps: steps,
+                ),
+              );
+            }
+            return;
           }
           _count += steps;
           _oakBenchmarkCapture?.writeln(
@@ -169,14 +191,14 @@ class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
           if (!ready.isCompleted) {
             ready.completeError(error);
           } else {
-            unawaited(_startFallback(generation));
+            unawaited(_handleRawFailure(generation));
           }
         },
         onDone: () {
           if (!ready.isCompleted) {
             ready.completeError(StateError('Raw accelerometer unavailable'));
           } else {
-            unawaited(_startFallback(generation));
+            unawaited(_handleRawFailure(generation));
           }
         },
       );
@@ -186,12 +208,13 @@ class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
         final receipt = _lastReceipt;
         if (receipt != null &&
             DateTime.now().difference(receipt) > const Duration(seconds: 2)) {
-          unawaited(_startFallback(generation));
+          unawaited(_handleRawFailure(generation));
         }
       });
     } catch (_) {
-      await _startFallback(generation, propagateError: true);
+      await _handleRawFailure(generation, propagateError: true);
     }
+    await metricStart;
   }
 
   int _countSteps(AccelerometerEvent event, int sensorUs, int? previousUs) {
@@ -235,20 +258,26 @@ class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
   Future<void> _startFallback(
     int generation, {
     bool propagateError = false,
+    bool keepRaw = false,
   }) async {
     if (generation != _generation || _osSub != null) return;
-    flushWalkingBout();
-    _usingRaw = false;
-    _watchdog?.cancel();
-    await _rawSub?.cancel();
-    _rawSub = null;
-    resetSegment();
+    if (!keepRaw) {
+      flushWalkingBout();
+      await _stopRaw();
+    }
     if (generation != _generation || _osSub != null) return;
     _fallbackOffset = null;
     _lastOsTimestamp = null;
+    _lastOsSource = null;
     _osTimeShift = Duration.zero;
     _osSub = fallback.sampleStream.listen((sample) {
       if (generation != _generation) return;
+      if (_lastOsSource != sample.source) {
+        _lastOsSource = sample.source;
+        _lastOsTimestamp = null;
+        _fallbackOffset = null;
+        _osTimeShift = Duration.zero;
+      }
       if (_lastOsTimestamp != null &&
           sample.timestamp.isBefore(_lastOsTimestamp!)) {
         return;
@@ -289,6 +318,27 @@ class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
         _controller.addError(error, stack);
       }
     }
+  }
+
+  Future<void> _handleRawFailure(
+    int generation, {
+    bool propagateError = false,
+  }) async {
+    if (generation != _generation) return;
+    if (preferOperatingSystem) {
+      await _stopRaw();
+    } else {
+      await _startFallback(generation, propagateError: propagateError);
+    }
+  }
+
+  Future<void> _stopRaw() async {
+    _usingRaw = false;
+    _watchdog?.cancel();
+    final raw = _rawSub;
+    _rawSub = null;
+    resetSegment();
+    await raw?.cancel();
   }
 
   void _emit(StepSensorSample sample) {

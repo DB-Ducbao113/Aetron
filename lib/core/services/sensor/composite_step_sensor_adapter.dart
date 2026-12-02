@@ -67,21 +67,26 @@ class CompositeStepSensorAdapter implements StepSensorAdapter {
 
     if (useNative) {
       try {
-        await _nativeAdapter.startStream();
-        _activeAdapter = _nativeAdapter;
+        await _startAdapter(_nativeAdapter);
+        return;
       } catch (e) {
         debugPrint(
           '[CompositeStepSensorAdapter] Native start failed ($e), falling back',
         );
-        await _fallbackAdapter.startStream();
-        _activeAdapter = _fallbackAdapter;
+        await stopStream();
       }
-    } else {
-      await _fallbackAdapter.startStream();
-      _activeAdapter = _fallbackAdapter;
     }
+    try {
+      await _startAdapter(_fallbackAdapter);
+    } catch (_) {
+      await stopStream();
+      rethrow;
+    }
+  }
 
-    _activeSub = _activeAdapter!.sampleStream.listen(
+  Future<void> _startAdapter(StepSensorAdapter adapter) async {
+    _activeAdapter = adapter;
+    _activeSub = adapter.sampleStream.listen(
       (sample) {
         if (!_controller.isClosed) {
           _controller.add(sample);
@@ -93,6 +98,7 @@ class CompositeStepSensorAdapter implements StepSensorAdapter {
         }
       },
     );
+    await adapter.startStream();
   }
 
   @override

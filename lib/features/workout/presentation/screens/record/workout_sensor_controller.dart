@@ -52,11 +52,17 @@ class WorkoutSensorController {
     String? activityType,
   }) async {
     final activity = activityType?.toLowerCase();
-    await stepService.startTracking(
-      activityType: activity,
-      useResearchImu: activity == 'walking' || activity == 'running',
-    );
-    return stepService.updateStream.listen(onStepUpdate);
+    final subscription = stepService.updateStream.listen(onStepUpdate);
+    try {
+      await stepService.startTracking(
+        activityType: activity,
+        useResearchImu: activity == 'walking' || activity == 'running',
+      );
+      return subscription;
+    } catch (_) {
+      await subscription.cancel();
+      rethrow;
+    }
   }
 
   void pauseStepTracking(StepTrackingService stepService) {

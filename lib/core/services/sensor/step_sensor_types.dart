@@ -56,6 +56,7 @@ class StepSensorSample {
   /// Provenance of this sample.
   final StepSensorSource source;
   final List<StepMotionInterval> motionIntervals;
+  final int observedXuSteps;
 
   const StepSensorSample({
     required this.rawSteps,
@@ -65,6 +66,7 @@ class StepSensorSample {
     this.nativeCadenceStepsPerSec,
     this.source = StepSensorSource.unknown,
     this.motionIntervals = const [],
+    this.observedXuSteps = 0,
   });
 
   @override
@@ -146,6 +148,7 @@ class WorkoutStepUpdate {
   /// Sensor source that generated this update.
   final StepSensorSource source;
   final List<StepMotionInterval> motionIntervals;
+  final int observedXuSteps;
 
   /// Whether real-time cadence is currently available (sensor active and not stale).
   final bool isCadenceAvailable;
@@ -162,6 +165,7 @@ class WorkoutStepUpdate {
     required this.source,
     this.isCadenceAvailable = true,
     this.motionIntervals = const [],
+    this.observedXuSteps = 0,
   });
 
   @override

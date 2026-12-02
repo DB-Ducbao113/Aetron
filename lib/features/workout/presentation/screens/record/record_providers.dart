@@ -1757,6 +1757,17 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
   // Step updates
   void _onStepUpdate(WorkoutStepUpdate update) {
     if (state.activityType.toLowerCase() == 'cycling') return;
+    if (update.observedXuSteps > 0) {
+      final capture = update.capturedAt ?? update.timestamp;
+      final resumed = _resumedAt;
+      if (state.status == RecordingState.active &&
+          !update.isPaused &&
+          !capture.isAfter(_clock.now()) &&
+          (resumed == null || !capture.isBefore(resumed))) {
+        _recordXuObservation(update.observedXuSteps, update.timestamp);
+      }
+      return;
+    }
     // StepTrackingService rebases raw counter resets within the same workout.
     // A lower active-session total is an older or unsupported publication.
     if (update.activeSessionSteps < _lastObservedActiveSensorSteps) return;
@@ -1797,17 +1808,8 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     if (update.source == StepSensorSource.xuRunning) {
       // Phone shake still produces Xu detections. Keep their evidence while
       // excluding this source from workout steps, cadence and GPS fallback.
-      if (rawDelta > 0) {
-        _recordingCoordinator.bufferRawStepInterval(
-          rawDelta,
-          startedAt: state.startedAt,
-          workoutId: state.sessionId,
-          observationTime: update.timestamp,
-          deviceSource: xuRunningObservationSource,
-        );
-      }
+      _recordXuObservation(rawDelta, update.timestamp);
       state = state.copyWith(
-        xuDetectedSteps: state.xuDetectedSteps + rawDelta,
         currentCadenceSpm: 0,
         avgCadenceSpm: 0,
       );
@@ -1927,6 +1929,18 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
         cadenceSpm: update.isCadenceAvailable ? update.currentCadenceSpm : null,
       );
     }
+  }
+
+  void _recordXuObservation(int steps, DateTime timestamp) {
+    if (steps <= 0) return;
+    _recordingCoordinator.bufferRawStepInterval(
+      steps,
+      startedAt: state.startedAt,
+      workoutId: state.sessionId,
+      observationTime: timestamp,
+      deviceSource: xuRunningObservationSource,
+    );
+    state = state.copyWith(xuDetectedSteps: state.xuDetectedSteps + steps);
   }
 
   @visibleForTesting

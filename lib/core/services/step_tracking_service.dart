@@ -94,7 +94,11 @@ class StepTrackingService {
         ResearchWalkingStepSensorAdapter(fallback: _osAdapter);
     _runningResearchAdapter =
         runningResearchAdapter ??
-        ResearchWalkingStepSensorAdapter(fallback: _osAdapter, running: true);
+        ResearchWalkingStepSensorAdapter(
+          fallback: _osAdapter,
+          running: true,
+          preferOperatingSystem: true,
+        );
   }
 
   /// Stream emitting active workout step counts (backward compatible).
@@ -307,6 +311,18 @@ class StepTrackingService {
 
   void _onSensorSample(StepSensorSample sample) {
     if (!_isTracking) return;
+    if (sample.observedXuSteps > 0) {
+      if (!_isPaused) {
+        _emitUpdate(
+          delta: 0,
+          timestamp: sample.timestamp,
+          capturedAt: sample.capturedAt,
+          source: StepSensorSource.xuRunning,
+          observedXuSteps: sample.observedXuSteps,
+        );
+      }
+      return;
+    }
 
     final rawSteps = sample.rawSteps;
     final now = sample.timestamp;
@@ -496,6 +512,7 @@ class StepTrackingService {
     bool? isCadenceAvailable,
     List<StepMotionInterval> motionIntervals = const [],
     DateTime? capturedAt,
+    int observedXuSteps = 0,
   }) {
     if (!_updateController.isClosed) {
       _updateController.add(
@@ -510,6 +527,7 @@ class StepTrackingService {
           source: source,
           motionIntervals: motionIntervals,
           capturedAt: capturedAt,
+          observedXuSteps: observedXuSteps,
           isCadenceAvailable: isCadenceAvailable ?? this.isCadenceAvailable,
         ),
       );

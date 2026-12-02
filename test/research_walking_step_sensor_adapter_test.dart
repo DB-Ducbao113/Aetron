@@ -12,6 +12,69 @@ import 'package:sensors_plus/sensors_plus.dart';
 Future<void> flush() => Future<void>.delayed(Duration.zero);
 
 void main() {
+  test('Running counts OS steps and cadence while preserving independent Xu', () async {
+    final os = MockStepSensorAdapter();
+    final raw = StreamController<AccelerometerEvent>.broadcast();
+    final adapter = ResearchWalkingStepSensorAdapter(
+      fallback: os,
+      running: true,
+      preferOperatingSystem: true,
+      rawStream: () => raw.stream,
+    );
+    final service = StepTrackingService(adapter: os, runningResearchAdapter: adapter);
+    final updates = <WorkoutStepUpdate>[];
+    final sub = service.updateStream.listen(updates.add);
+    addTearDown(() async {
+      await sub.cancel();
+      await adapter.stopStream();
+      service.dispose();
+      await raw.close();
+    });
+
+    final started = service.startTracking(activityType: 'Running', useResearchImu: true);
+    await flush();
+    final time = DateTime.now();
+    for (var i = 0; i < 500; i++) {
+      raw.add(AccelerometerEvent(
+        0,
+        0,
+        9.81 + 4 * math.sin(2 * math.pi * 2.5 * i / 50),
+        time.add(Duration(milliseconds: i * 20)),
+      ));
+    }
+    await started;
+    await flush();
+    expect(os.isStreaming, isTrue);
+    expect(updates.fold(0, (sum, update) => sum + update.observedXuSteps),
+        inInclusiveRange(20, 25));
+    expect(service.currentActiveSteps, 0);
+
+    void send(int count, int second, StepSensorSource source) {
+      os.emitSample(
+        rawSteps: count,
+        timestamp: time.add(Duration(seconds: second)),
+        nativeCadenceStepsPerSec: 2.8,
+        source: source,
+      );
+    }
+
+    send(1000, 0, StepSensorSource.iosCoreMotion);
+    send(1005, 2, StepSensorSource.iosCoreMotion);
+    await flush();
+    expect(service.currentActiveSteps, 5);
+    expect(service.currentCadenceSpm, 168);
+
+    send(9000, 3, StepSensorSource.pedometerPlugin);
+    send(9003, 4, StepSensorSource.pedometerPlugin);
+    await flush();
+    expect(service.currentActiveSteps, 8);
+    raw.addError(StateError('raw observation stream lost'));
+    await flush();
+    send(9005, 5, StepSensorSource.pedometerPlugin);
+    await flush();
+    expect(service.currentActiveSteps, 10);
+  });
+
   test(
     'raw timeline keeps ordered relative microseconds and ignores invalid packets',
     () async {

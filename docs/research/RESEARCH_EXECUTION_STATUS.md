@@ -730,6 +730,14 @@ Owner-authorized `ekf` runtime changes apply Joseph covariance to both heading E
 
 Standard host suites returned Flutter 965 pass, 31 skip, zero fail and Deno 148 pass, zero fail. G08 remains **FAIL**. The active EC-P6-03 first-write exact-key provenance case reproduces at 6/7. Hervanta retains static drift and the strict WP14 Walking terminal handoff remains red at 23/24. P8 physical testing, Running reference distance, protected Z3/G06 and production acceptance remain **BLOCKED**. [Algorithm decision and paired evidence](B04_4_CORE_ENGINE_DECISION_20261202.md)
 
+## 5.30 Implementation review P0 · Running source authority, 2026-12-02
+
+The Record entry point now starts the OS pedometer and Xu together for Running. The composite adapter tries Core Motion on iOS and uses the established plugin fallback if native startup fails. The source counter rebases on handoff. Xu observations travel beside the metric counter and retain their distinct raw provenance. They never overwrite OS cadence or advance the authorized step frontier. A raw accelerometer stream failure leaves a working OS source active.
+
+Host checks passed 51/51. The capture/Record replay sends eight independent native steps with 168 spm after GPS loss. Eight interleaved Xu observations remain in raw telemetry. The workout saves eight steps and a positive indoor distance. A service replay retains counts through a Core Motion to plugin counter change and loss of the raw stream. The Xu recheck passed seven tests with one skipped unconstrained author replay. The constrained dataset includes five Running trials with 1,280 annotated steps. ShakeUnlock still has 579/580 positive Xu trials.
+
+The host replay supplies native count and cadence values. A physical iOS build, permission dialog, reported cadence and shake response remain unverified. When both OS sources are unavailable, an accelerometer-only metric path still requires an eligible detector. The tested Xu arm cannot supply that authority on its ShakeUnlock results.
+
 ## 6. Per-WP review packet (copy for each submission)
 
 ```text

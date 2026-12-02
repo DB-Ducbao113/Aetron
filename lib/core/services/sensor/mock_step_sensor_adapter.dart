@@ -65,6 +65,7 @@ class MockStepSensorAdapter implements StepSensorAdapter {
     DateTime? timestamp,
     DateTime? receivedTimestamp,
     double? nativeCadenceStepsPerSec,
+    StepSensorSource source = StepSensorSource.mock,
   }) {
     _currentRawSteps = rawSteps;
     final time = timestamp ?? DateTime.now();
@@ -75,7 +76,7 @@ class MockStepSensorAdapter implements StepSensorAdapter {
           timestamp: time,
           receivedTimestamp: receivedTimestamp,
           nativeCadenceStepsPerSec: nativeCadenceStepsPerSec,
-          source: StepSensorSource.mock,
+          source: source,
         ),
       );
     }

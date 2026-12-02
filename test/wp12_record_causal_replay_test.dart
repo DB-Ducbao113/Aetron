@@ -135,6 +135,71 @@ void main() {
     );
   });
 
+  testWidgets('Running uses native count and cadence during GPS loss', (tester) async {
+    final wallStart = tester.binding.clock.now();
+    Duration elapsed() => tester.binding.clock.now().difference(wallStart);
+    DateTime now() => origin.add(elapsed());
+    final observations = await _replay(
+      tester,
+      {
+        'id': 'running-native-with-xu-observations',
+        'mode': 'Running',
+        'height_cm': 175.0,
+        'synthetic_cadence_spm': 168,
+        'events': [
+          {'kind': 'start_gps', 'receipt_ms': 0},
+          {'kind': 'gps', 'receipt_ms': 100, 'capture_ms': 100},
+          {
+            'kind': 'step_delivery',
+            'receipt_ms': 1500,
+            'capture_ms': 1400,
+            'delta_steps': 0,
+            'observed_xu_steps': 5,
+            'source': 'xu',
+          },
+          {
+            'kind': 'step_delivery',
+            'receipt_ms': 13000,
+            'capture_ms': 12900,
+            'delta_steps': 8,
+            'source': 'native',
+          },
+          {
+            'kind': 'step_delivery',
+            'receipt_ms': 13300,
+            'capture_ms': 13200,
+            'delta_steps': 0,
+            'observed_xu_steps': 3,
+            'source': 'xu',
+          },
+          {'kind': 'stop', 'receipt_ms': 14500},
+        ],
+      },
+      origin,
+      defaults,
+      now,
+      elapsed,
+    );
+    final rows = (observations['observations'] as List).cast<_Row>();
+    final firstXu = rows[2];
+    final native = rows[3];
+    final secondXu = rows[4];
+    expect(firstXu['steps'], 0);
+    expect(firstXu['source'], 'gps');
+    expect(native['steps'], 8);
+    expect(native['current_cadence_spm'], 168);
+    expect(native['source'], 'step_fallback');
+    expect(native['step_distance_m'], greaterThan(0));
+    expect(secondXu['xu_steps'], 8);
+    expect(secondXu['steps'], 8);
+    expect(secondXu['current_cadence_spm'], 168);
+    expect(secondXu['step_distance_m'], native['step_distance_m']);
+    expect(secondXu['raw_steps'], 16);
+    final saved = (observations['persisted'] as List).last as _Row;
+    expect(saved['steps'], 8);
+    expect(saved['distance_km'], greaterThan(0));
+  });
+
   final results = <_Row>[];
   for (final entry in cases) {
     testWidgets(entry['id'] as String, (tester) async {
@@ -471,6 +536,7 @@ Future<_Row> _replay(
             stamp(capture!),
             _stepSource(event['source']),
             motionIntervals: _motionSupport(event['support'], origin),
+            observedXuSteps: event['observed_xu_steps'] as int? ?? 0,
           );
         case 'step_dto':
           steps.forwardDto(
@@ -897,6 +963,7 @@ class _CaptureStepAdapter extends MockStepSensorAdapter {
 
 StepSensorSource _stepSource(Object? source) => switch (source) {
   'xu' => StepSensorSource.xuRunning,
+  'native' => StepSensorSource.iosCoreMotion,
   'plugin' => StepSensorSource.pedometerPlugin,
   _ => StepSensorSource.forestOak,
 };
@@ -1068,6 +1135,7 @@ class _StepUpdates implements StepTrackingService {
     DateTime capture,
     StepSensorSource source, {
     List<StepMotionInterval> motionIntervals = const [],
+    int observedXuSteps = 0,
   }) {
     _observedUpdate = true;
     _total += delta;
@@ -1085,6 +1153,7 @@ class _StepUpdates implements StepTrackingService {
         source: source,
         motionIntervals: motionIntervals,
         isCadenceAvailable: isCadenceAvailable,
+        observedXuSteps: observedXuSteps,
       ),
     );
   }
