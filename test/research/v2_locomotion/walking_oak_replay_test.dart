@@ -270,7 +270,9 @@ Future<({Map<String, Object?> row, List<WorkoutSession> sessions})> _replay(
   var previous = 0, positiveBatches = 0, rawSteps = 0;
   final completedBoutSteps = <List<int>>[];
   final completedDurationGuard = <int>[];
+  final completedConsensusVeto = <int>[];
   var durationGuardSteps = 0, boutDurationGuardSteps = 0;
+  var consensusVetoSteps = 0, boutConsensusVetoSteps = 0;
   var boutSteps = [0, 0, 0];
   var nextBoutLastGridSample = 9900000;
   var lastStamp = 0;
@@ -296,6 +298,7 @@ Future<({Map<String, Object?> row, List<WorkoutSession> sessions})> _replay(
       }
     }
     if (delta > 0) positiveBatches++;
+    var consensusNonWalking = intervals.isNotEmpty;
     for (var i = 0; i < spans.length; i++) {
       var walking = intervals.isNotEmpty;
       var unknown = intervals.isEmpty;
@@ -303,6 +306,7 @@ Future<({Map<String, Object?> row, List<WorkoutSession> sessions})> _replay(
         final a = _us(interval.start), b = _us(interval.end);
         expect(b, lessThanOrEqualTo(delivered));
         final state = _cover(a, b, spans[i]);
+        consensusNonWalking &= state.walking == 0 && state.unknown == 0;
         walking &= state.walking == b - a;
         unknown |= state.unknown > 0;
       }
@@ -311,6 +315,10 @@ Future<({Map<String, Object?> row, List<WorkoutSession> sessions})> _replay(
         lanes[i + 1].add(delta, intervals, delivered);
         boutSteps[i + 1] += delta;
       }
+    }
+    if (!consensusNonWalking) {
+      consensusVetoSteps += delta;
+      boutConsensusVetoSteps += delta;
     }
   });
   try {
@@ -326,7 +334,9 @@ Future<({Map<String, Object?> row, List<WorkoutSession> sessions})> _replay(
       if (!oakReset && now > nextBoutLastGridSample) {
         completedBoutSteps.add(boutSteps);
         completedDurationGuard.add(boutDurationGuardSteps);
+        completedConsensusVeto.add(boutConsensusVetoSteps);
         boutDurationGuardSteps = 0;
+        boutConsensusVetoSteps = 0;
         boutSteps = [0, 0, 0];
         nextBoutLastGridSample += 10000000;
       }
@@ -372,6 +382,7 @@ Future<({Map<String, Object?> row, List<WorkoutSession> sessions})> _replay(
         'reference': count,
         'steps': completedBoutSteps[i],
         'continuous_support_steps': completedDurationGuard[i],
+        'consensus_veto_steps': completedConsensusVeto[i],
       });
     }
   }
@@ -389,6 +400,7 @@ Future<({Map<String, Object?> row, List<WorkoutSession> sessions})> _replay(
       'gyro_samples': row['gyro_samples'],
       'raw_oak_steps': rawSteps,
       'three_second_support_steps': durationGuardSteps,
+      'consensus_veto_steps': consensusVetoSteps,
       'positive_oak_batches': positiveBatches,
       'window_count': windows.length,
       'prediction_windows': predictionWindows,
