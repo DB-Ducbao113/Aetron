@@ -1,0 +1,5 @@
+# CPython 3.11.15 (Windows x64 for the observed replay)
+numpy==2.4.6
+scipy==1.17.1
+scikit-learn==1.9.1
+joblib==1.6.0

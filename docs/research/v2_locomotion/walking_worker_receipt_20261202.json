@@ -1,0 +1,121 @@
+[
+  {
+    "fixture": "standing_oak",
+    "local": {
+      "steps": 9,
+      "distance_km": 0.0063,
+      "moving_s": 4,
+      "calories_kcal": 0
+    },
+    "worker": {
+      "steps": 9,
+      "distance_km": 0,
+      "moving_s": 4,
+      "calories_kcal": 0,
+      "route_status": "not_requested",
+      "distance_source": "filtered"
+    }
+  },
+  {
+    "fixture": "standing_svm_denied",
+    "local": {
+      "steps": 0,
+      "distance_km": 0,
+      "moving_s": 0,
+      "calories_kcal": 0
+    },
+    "worker": {
+      "steps": 0,
+      "distance_km": 0,
+      "moving_s": 0,
+      "calories_kcal": 0,
+      "route_status": "not_requested",
+      "distance_source": "filtered"
+    }
+  },
+  {
+    "fixture": "standing_rf_denied",
+    "local": {
+      "steps": 0,
+      "distance_km": 0,
+      "moving_s": 0,
+      "calories_kcal": 0
+    },
+    "worker": {
+      "steps": 0,
+      "distance_km": 0,
+      "moving_s": 0,
+      "calories_kcal": 0,
+      "route_status": "not_requested",
+      "distance_source": "filtered"
+    }
+  },
+  {
+    "fixture": "standing_rf_residual",
+    "local": {
+      "steps": 6,
+      "distance_km": 0.004199999999999999,
+      "moving_s": 2,
+      "calories_kcal": 0
+    },
+    "worker": {
+      "steps": 6,
+      "distance_km": 0,
+      "moving_s": 2,
+      "calories_kcal": 0,
+      "route_status": "not_requested",
+      "distance_source": "filtered"
+    }
+  },
+  {
+    "fixture": "standing_svm_residual",
+    "local": {
+      "steps": 6,
+      "distance_km": 0.004199999999999999,
+      "moving_s": 2,
+      "calories_kcal": 0
+    },
+    "worker": {
+      "steps": 6,
+      "distance_km": 0,
+      "moving_s": 2,
+      "calories_kcal": 0,
+      "route_status": "not_requested",
+      "distance_source": "filtered"
+    }
+  },
+  {
+    "fixture": "citius_svm",
+    "local": {
+      "steps": 16,
+      "distance_km": 0.0112,
+      "moving_s": 9,
+      "calories_kcal": 0
+    },
+    "worker": {
+      "steps": 16,
+      "distance_km": 0,
+      "moving_s": 9,
+      "calories_kcal": 0,
+      "route_status": "not_requested",
+      "distance_source": "filtered"
+    }
+  },
+  {
+    "fixture": "citius_rf",
+    "local": {
+      "steps": 16,
+      "distance_km": 0.0112,
+      "moving_s": 9,
+      "calories_kcal": 0
+    },
+    "worker": {
+      "steps": 16,
+      "distance_km": 0,
+      "moving_s": 9,
+      "calories_kcal": 0,
+      "route_status": "not_requested",
+      "distance_source": "filtered"
+    }
+  }
+]

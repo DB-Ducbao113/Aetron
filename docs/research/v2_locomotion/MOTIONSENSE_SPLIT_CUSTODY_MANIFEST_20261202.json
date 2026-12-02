@@ -1,0 +1,66 @@
+{
+  "dataset_id": "MOTIONSENSE",
+  "repository_url": "https://github.com/mmalekzadeh/motion-sense",
+  "pinned_git_commit": "261cb0d60611a049ab38127738e42cc510ed50f4",
+  "license_audit": "Repository LICENSE file is MIT License (Copyright 2018 Mohammad Malekzadeh); README cites Malekzadeh et al. IoTDI 2019 (10.1145/3302505.3310068). No separate restrictive dataset license present.",
+  "scope_restriction": "ACTIVITY_RECOGNITION_ONLY_NOT_STEP_COUNT_GROUND_TRUTH",
+  "prior_v1_exposure": false,
+  "archive_checksums": {
+    "A_DeviceMotion_data.zip": {
+      "bytes": 73696396,
+      "sha256": "bc632abddbb1e92db31daa7b740710bc8f756f90febe385e6f1dc32ff8d92285"
+    },
+    "B_Accelerometer_data.zip": {
+      "bytes": 20665167,
+      "sha256": "0bf7446dd2e6aca6f7a6ea55012c7e3d7a43887c34c6d05d480473f3216ee07b"
+    },
+    "C_Gyroscope_data.zip": {
+      "bytes": 20681440,
+      "sha256": "792d71fe4e164a6993ea0416dbbf5ef913b7c82eb368c34544e4a0403f269ea8"
+    }
+  },
+  "participant_count": 24,
+  "split_seed": 20261202,
+  "protected_z3_custody": "LOCKED_UNSCORED",
+  "splits": {
+    "development": {
+      "participant_count": 14,
+      "participants": [
+        1,
+        5,
+        6,
+        8,
+        9,
+        10,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        23,
+        24
+      ]
+    },
+    "validation": {
+      "participant_count": 5,
+      "participants": [
+        2,
+        3,
+        12,
+        15,
+        22
+      ]
+    },
+    "protected_z3": {
+      "participant_count": 5,
+      "participants": [
+        4,
+        7,
+        11,
+        13,
+        14
+      ]
+    }
+  }
+}

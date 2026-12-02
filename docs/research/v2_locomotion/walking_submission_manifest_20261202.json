@@ -1,0 +1,93 @@
+{
+  "submission_under_review": "177723d4c8bbab5c2256a2c66fc1d3ec3e015776",
+  "branch": "research/v2-locomotion-recognition",
+  "frozen_v1": "6579d87ca5a98b16307905926d09b44c44c75d19",
+  "historical_empirical_data_or_parameters_changed": false,
+  "production_runtime_changed": false,
+  "protected_payload_accessed": false,
+  "protected_evaluation": "BLOCKED",
+  "walking_decision": "DECLINE_ADOPTION_AND_STOP_CURRENT_CAMPAIGN",
+  "primary": "P17_TRANSFER_DISJOINT_SVM",
+  "secondary": "C1_AETRON_ADAPT",
+  "frozen_model_fingerprints": {
+    "p17_transfer_disjoint_rf": {
+      "bytes": 1731914,
+      "sha256": "933a5c53989d4224bd10289f487d21cd0e46fed32ce2dd98f1d5b350bbae739f"
+    },
+    "p17_transfer_disjoint_svm": {
+      "bytes": 70996,
+      "sha256": "8576fa1e15d02c8cd5d62e51e9c2d4a6bd5f9777eba1e2a21c2d094c1794b044"
+    },
+    "c1_aetron_adapt_rf40": {
+      "bytes": 135772,
+      "sha256": "585d26e80c40094fab7ab28801fef5cc5496746d3e31b5d4d9322926de938526"
+    }
+  },
+  "python_environment": {
+    "python": "3.11.15",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "sklearn": "1.9.1",
+    "joblib": "1.6.0"
+  },
+  "flutter_environment": {
+    "flutter": "3.50.1",
+    "flutter_revision": "ae9b586f34",
+    "dart": "3.14.0",
+    "deno": "2.9.6"
+  },
+  "historical_offline_config": {
+    "hz": 100,
+    "samples_per_window": 250,
+    "hop_samples": 125,
+    "butterworth_order": 10,
+    "butterworth_cutoff_hz": 3,
+    "dc_prior_samples": 250,
+    "pure_window_fraction": 0.75
+  },
+  "separate_exposed_replay_config": {
+    "sensor_clock_grid_hz": 100,
+    "window_feature_port_tolerance": 1e-08,
+    "sensor_gap_reject_us": 500000,
+    "classification_freshness_us": 3000000,
+    "abstention_startup_allowance_us": 3500000,
+    "test_stride_m": 0.7,
+    "freeze_effect": "Read-only. Replay configuration is not an authorization to replace historical preprocessing."
+  },
+  "preregistered_z3_fpr": {
+    "limit": 0.05,
+    "eligible_window_denominator": "all reference-negative majority windows",
+    "pure75_secondary_reporting": true
+  },
+  "verification": {
+    "python_passed": 7,
+    "matched_flutter_passed": 2,
+    "targeted_flutter_passed": 56,
+    "targeted_flutter_skipped": 1,
+    "worker_regression_passed": 48,
+    "matched_worker_distance_mismatch_cases": 5
+  },
+  "submitted_git_blob_sha256": {
+    "docs/research/v2_locomotion/AETRON_V2_LOCOMOTION_REPORT.html": "177f1735eb9590e75f9256a6bef8c3a47f1c090b4b027f4d272b78bf4ed13a5f",
+    "docs/research/v2_locomotion/COMPONENT_BENCHMARK_RESULTS.md": "466d6662a94e27e20eb5aec2becb8947d0a6119bfaa7f5c7da417b0ae119aafd",
+    "docs/research/v2_locomotion/CORRECTION_REGISTER_V201_V207.md": "604c1e5c049634650beeeb55d71fe2a587078c63bf0a3caeceab4ec453c4031f",
+    "docs/research/v2_locomotion/DATASET_ELIGIBILITY_REGISTRY.json": "c5ee46e0ed8063bab381676ab6c047fe8760be7661553570ae2037b083f1a27a",
+    "docs/research/v2_locomotion/INDEPENDENT_VERIFICATION_REPORT.md": "2f07b17cf90d3575af80df81361413067fa58123016593850c0b47cda10f6055",
+    "docs/research/v2_locomotion/INTEGRATED_FALSE_MOTION_RESULTS.md": "2af714caa76a5fd32a88c9478388d3af37a25fa215a4f70a23ad21685d57a2d5",
+    "docs/research/v2_locomotion/ORIGINAL_REPRODUCTION_REPORT.md": "1e96843dc61459e51bd9f396ed4d57d8566a918175191860e80f9d91b468c20f",
+    "docs/research/v2_locomotion/PRODUCTION_ADOPTION_DECISION.md": "0d64ddd8e25d93bb309360f6384f36172cca3446e4c4717bd6ee3097ff3e2b45",
+    "docs/research/v2_locomotion/PROPOSED_PROTECTED_Z3_EVALUATION_PACKET.md": "21a84aed94d4a621c24e3b9708121a8ec869c37a215f24b5e70e0e68dce4d1c0",
+    "docs/research/v2_locomotion/WALKING_CAUSAL_PROCESSING_AUDIT.md": "db41c73fd71440a07b60d8e03e8b6ab3bc42141324b7ffedd0b92de9fb9091b7",
+    "docs/research/v2_locomotion/WALKING_EVIDENCE_CORRECTION_REGISTER.md": "5918abc43756b4db6b190c99785417f7d84fd2f3e4bcfc6054037df792e0a014",
+    "docs/research/v2_locomotion/walking_coverage_receipt_20261202.json": "73351eb0f2387144fefee8ebd7e8dd724d37ef9f99fbfb551d0dddfa4ba4e6d1",
+    "docs/research/v2_locomotion/walking_oak_results_20261202.json": "c878f317939ec2bb1088a6824c0cf0178b6fec01770bee76a79ccaf7d7a2f547",
+    "docs/research/v2_locomotion/walking_worker_receipt_20261202.json": "4fcf9e4cdfdd736a0b1ace4c6eb99f5b652a6190d012ecd4bac9d7c1c80d86fd",
+    "test/research/v2_locomotion/replay_walking_worker.ts": "f67ee5377a929842fa18b99e05893a6ff213f914c6fcde7f31be0afa2d551251",
+    "test/research/v2_locomotion/walking_frozen_adapter.dart": "bc01998590660c1c6e165b8fff10d18d2f217f7c5e1ef1b91b0459107ef97666",
+    "test/research/v2_locomotion/walking_oak_replay_test.dart": "eb849b7b8ea2ca5b9c780d8adbe22ab1fb268776ecaafbaad6d4052db41b0be5",
+    "tooling/v2_locomotion/requirements-walking-frozen.txt": "a5935f7b79f088a032e4e3b294b19b3eafe94958ebf4e004add169b3f39fdc34",
+    "tooling/v2_locomotion/summarize_walking_oak.py": "924b6564fc80561ca01f5ea6b6c53d26d6784e3f16d0635e65355e9b86bd858b",
+    "tooling/v2_locomotion/walking_coverage.py": "f831223e88f3061ad361158450c13f6a71971e121426de2f6fe1194f090c708b",
+    "tooling/v2_locomotion/walking_oak_fixture.py": "e31e4dad5440cf41b080efbfc086b0a84e09c410a11f87b68e79734d0f2b0f2e"
+  }
+}

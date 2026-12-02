@@ -1,0 +1,2014 @@
+{
+  "generated_at": "2026-12-02",
+  "elapsed_sec": 244.03,
+  "protected_z3_accessed": false,
+  "citius_pinned_commit": "2878087e552c48ee867bb5bf78c2998929496f96",
+  "stage_a_p17_original_repro_devval": {
+    "identity": "P17_ORIG_REPRO_DEVVAL",
+    "protocol_note": "Exact Casado et al. (2020) Sec 3/4.1.1/5.2.1 (10th-order 3 Hz Butterworth, N=250 DC bias removal, 21 RFE+CFS features, 75%-purity, 70%-neg balanced train) restricted strictly to 57 authorized Dev+Val users so Protected Z3 (20 users) is never compromised.",
+    "devval_recordings_used": 81,
+    "pure75_total_windows": 5345,
+    "train_windows_balanced": 1686,
+    "test_windows": 3659,
+    "published_table3_rf": {
+      "accuracy": 0.9531,
+      "sensitivity": 0.9521,
+      "specificity": 0.9634
+    },
+    "published_table3_svm_rbf": {
+      "accuracy": 0.9522,
+      "sensitivity": 0.9511,
+      "specificity": 0.9634
+    },
+    "reproduced_rf": {
+      "total_windows": 3659,
+      "covered_windows": 3659,
+      "unknown_windows": 0,
+      "unknown_rate": 0.0,
+      "tp": 3078,
+      "fp": 21,
+      "tn": 340,
+      "fn": 220,
+      "sensitivity": 0.9333,
+      "specificity": 0.9418,
+      "fpr": 0.0582,
+      "accuracy": 0.9341,
+      "f1": 0.9623
+    },
+    "reproduced_svm_rbf": {
+      "total_windows": 3659,
+      "covered_windows": 3659,
+      "unknown_windows": 0,
+      "unknown_rate": 0.0,
+      "tp": 3090,
+      "fp": 18,
+      "tn": 343,
+      "fn": 208,
+      "sensitivity": 0.9369,
+      "specificity": 0.9501,
+      "fpr": 0.0499,
+      "accuracy": 0.9382,
+      "f1": 0.9647
+    }
+  },
+  "stage_b_citius_participant_disjoint_val": {
+    "dev_users": 45,
+    "val_users": 12,
+    "dev_recordings_loaded": 68,
+    "val_recordings_loaded": 13,
+    "dev_balanced_train_windows": 2038,
+    "candidates": {
+      "P17_TRANSFER_DISJOINT_RF": {
+        "pooled_all_windows": {
+          "total_windows": 1131,
+          "covered_windows": 1131,
+          "unknown_windows": 0,
+          "unknown_rate": 0.0,
+          "tp": 827,
+          "fp": 19,
+          "tn": 203,
+          "fn": 82,
+          "sensitivity": 0.9098,
+          "specificity": 0.9144,
+          "fpr": 0.0856,
+          "accuracy": 0.9107,
+          "f1": 0.9425
+        },
+        "pooled_pure75_windows": {
+          "total_windows": 1037,
+          "covered_windows": 1037,
+          "unknown_windows": 0,
+          "unknown_rate": 0.0,
+          "tp": 793,
+          "fp": 4,
+          "tn": 181,
+          "fn": 59,
+          "sensitivity": 0.9308,
+          "specificity": 0.9784,
+          "fpr": 0.0216,
+          "accuracy": 0.9392,
+          "f1": 0.9618
+        },
+        "participant_bootstrap_ci95_all": {
+          "accuracy_ci95": [
+            0.8578,
+            0.9479
+          ],
+          "sensitivity_ci95": [
+            0.8387,
+            0.95
+          ],
+          "specificity_ci95": [
+            0.8039,
+            0.9822
+          ]
+        },
+        "participant_bootstrap_ci95_pure75": {
+          "accuracy_ci95": [
+            0.893,
+            0.9667
+          ],
+          "sensitivity_ci95": [
+            0.8666,
+            0.9645
+          ],
+          "specificity_ci95": [
+            0.9439,
+            1.0
+          ]
+        },
+        "participant_median_accuracy_all": 0.9151,
+        "worst_case_participant": {
+          "user_id": "user53",
+          "metrics": {
+            "total_windows": 65,
+            "covered_windows": 65,
+            "unknown_windows": 0,
+            "unknown_rate": 0.0,
+            "tp": 42,
+            "fp": 1,
+            "tn": 2,
+            "fn": 20,
+            "sensitivity": 0.6774,
+            "specificity": 0.6667,
+            "fpr": 0.3333,
+            "accuracy": 0.6769,
+            "f1": 0.8
+          }
+        },
+        "per_participant": {
+          "user16": {
+            "all_windows": {
+              "total_windows": 135,
+              "covered_windows": 135,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 120,
+              "fp": 0,
+              "tn": 10,
+              "fn": 5,
+              "sensitivity": 0.96,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.963,
+              "f1": 0.9796
+            },
+            "pure75_windows": {
+              "total_windows": 128,
+              "covered_windows": 128,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 114,
+              "fp": 0,
+              "tn": 10,
+              "fn": 4,
+              "sensitivity": 0.9661,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.9688,
+              "f1": 0.9828
+            }
+          },
+          "user23": {
+            "all_windows": {
+              "total_windows": 95,
+              "covered_windows": 95,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 45,
+              "fp": 6,
+              "tn": 35,
+              "fn": 9,
+              "sensitivity": 0.8333,
+              "specificity": 0.8537,
+              "fpr": 0.1463,
+              "accuracy": 0.8421,
+              "f1": 0.8571
+            },
+            "pure75_windows": {
+              "total_windows": 69,
+              "covered_windows": 69,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 40,
+              "fp": 1,
+              "tn": 27,
+              "fn": 1,
+              "sensitivity": 0.9756,
+              "specificity": 0.9643,
+              "fpr": 0.0357,
+              "accuracy": 0.971,
+              "f1": 0.9756
+            }
+          },
+          "user33": {
+            "all_windows": {
+              "total_windows": 85,
+              "covered_windows": 85,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 1,
+              "fp": 0,
+              "tn": 77,
+              "fn": 7,
+              "sensitivity": 0.125,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.9176,
+              "f1": 0.2222
+            },
+            "pure75_windows": {
+              "total_windows": 79,
+              "covered_windows": 79,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 1,
+              "fp": 0,
+              "tn": 74,
+              "fn": 4,
+              "sensitivity": 0.2,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.9494,
+              "f1": 0.3333
+            }
+          },
+          "user39": {
+            "all_windows": {
+              "total_windows": 60,
+              "covered_windows": 60,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 41,
+              "fp": 1,
+              "tn": 8,
+              "fn": 10,
+              "sensitivity": 0.8039,
+              "specificity": 0.8889,
+              "fpr": 0.1111,
+              "accuracy": 0.8167,
+              "f1": 0.8817
+            },
+            "pure75_windows": {
+              "total_windows": 53,
+              "covered_windows": 53,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 38,
+              "fp": 0,
+              "tn": 7,
+              "fn": 8,
+              "sensitivity": 0.8261,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.8491,
+              "f1": 0.9048
+            }
+          },
+          "user46": {
+            "all_windows": {
+              "total_windows": 41,
+              "covered_windows": 41,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 34,
+              "fp": 2,
+              "tn": 0,
+              "fn": 5,
+              "sensitivity": 0.8718,
+              "specificity": 0.0,
+              "fpr": 1.0,
+              "accuracy": 0.8293,
+              "f1": 0.9067
+            },
+            "pure75_windows": {
+              "total_windows": 39,
+              "covered_windows": 39,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 34,
+              "fp": 0,
+              "tn": 0,
+              "fn": 5,
+              "sensitivity": 0.8718,
+              "specificity": null,
+              "fpr": null,
+              "accuracy": 0.8718,
+              "f1": 0.9315
+            }
+          },
+          "user49": {
+            "all_windows": {
+              "total_windows": 70,
+              "covered_windows": 70,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 67,
+              "fp": 0,
+              "tn": 2,
+              "fn": 1,
+              "sensitivity": 0.9853,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.9857,
+              "f1": 0.9926
+            },
+            "pure75_windows": {
+              "total_windows": 68,
+              "covered_windows": 68,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 67,
+              "fp": 0,
+              "tn": 1,
+              "fn": 0,
+              "sensitivity": 1.0,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 1.0,
+              "f1": 1.0
+            }
+          },
+          "user53": {
+            "all_windows": {
+              "total_windows": 65,
+              "covered_windows": 65,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 42,
+              "fp": 1,
+              "tn": 2,
+              "fn": 20,
+              "sensitivity": 0.6774,
+              "specificity": 0.6667,
+              "fpr": 0.3333,
+              "accuracy": 0.6769,
+              "f1": 0.8
+            },
+            "pure75_windows": {
+              "total_windows": 62,
+              "covered_windows": 62,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 41,
+              "fp": 0,
+              "tn": 2,
+              "fn": 19,
+              "sensitivity": 0.6833,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.6935,
+              "f1": 0.8119
+            }
+          },
+          "user59": {
+            "all_windows": {
+              "total_windows": 61,
+              "covered_windows": 61,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 40,
+              "fp": 1,
+              "tn": 16,
+              "fn": 4,
+              "sensitivity": 0.9091,
+              "specificity": 0.9412,
+              "fpr": 0.0588,
+              "accuracy": 0.918,
+              "f1": 0.9412
+            },
+            "pure75_windows": {
+              "total_windows": 58,
+              "covered_windows": 58,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 39,
+              "fp": 1,
+              "tn": 15,
+              "fn": 3,
+              "sensitivity": 0.9286,
+              "specificity": 0.9375,
+              "fpr": 0.0625,
+              "accuracy": 0.931,
+              "f1": 0.9512
+            }
+          },
+          "user6": {
+            "all_windows": {
+              "total_windows": 202,
+              "covered_windows": 202,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 185,
+              "fp": 0,
+              "tn": 13,
+              "fn": 4,
+              "sensitivity": 0.9788,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.9802,
+              "f1": 0.9893
+            },
+            "pure75_windows": {
+              "total_windows": 195,
+              "covered_windows": 195,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 181,
+              "fp": 0,
+              "tn": 11,
+              "fn": 3,
+              "sensitivity": 0.9837,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.9846,
+              "f1": 0.9918
+            }
+          },
+          "user62": {
+            "all_windows": {
+              "total_windows": 132,
+              "covered_windows": 132,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 126,
+              "fp": 0,
+              "tn": 1,
+              "fn": 5,
+              "sensitivity": 0.9618,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.9621,
+              "f1": 0.9805
+            },
+            "pure75_windows": {
+              "total_windows": 129,
+              "covered_windows": 129,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 124,
+              "fp": 0,
+              "tn": 0,
+              "fn": 5,
+              "sensitivity": 0.9612,
+              "specificity": null,
+              "fpr": null,
+              "accuracy": 0.9612,
+              "f1": 0.9802
+            }
+          },
+          "user72": {
+            "all_windows": {
+              "total_windows": 103,
+              "covered_windows": 103,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 73,
+              "fp": 0,
+              "tn": 21,
+              "fn": 9,
+              "sensitivity": 0.8902,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.9126,
+              "f1": 0.9419
+            },
+            "pure75_windows": {
+              "total_windows": 87,
+              "covered_windows": 87,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 65,
+              "fp": 0,
+              "tn": 17,
+              "fn": 5,
+              "sensitivity": 0.9286,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.9425,
+              "f1": 0.963
+            }
+          },
+          "user76": {
+            "all_windows": {
+              "total_windows": 82,
+              "covered_windows": 82,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 53,
+              "fp": 8,
+              "tn": 18,
+              "fn": 3,
+              "sensitivity": 0.9464,
+              "specificity": 0.6923,
+              "fpr": 0.3077,
+              "accuracy": 0.8659,
+              "f1": 0.906
+            },
+            "pure75_windows": {
+              "total_windows": 70,
+              "covered_windows": 70,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 49,
+              "fp": 2,
+              "tn": 17,
+              "fn": 2,
+              "sensitivity": 0.9608,
+              "specificity": 0.8947,
+              "fpr": 0.1053,
+              "accuracy": 0.9429,
+              "f1": 0.9608
+            }
+          }
+        }
+      },
+      "P17_TRANSFER_DISJOINT_SVM": {
+        "pooled_all_windows": {
+          "total_windows": 1131,
+          "covered_windows": 1131,
+          "unknown_windows": 0,
+          "unknown_rate": 0.0,
+          "tp": 838,
+          "fp": 20,
+          "tn": 202,
+          "fn": 71,
+          "sensitivity": 0.9219,
+          "specificity": 0.9099,
+          "fpr": 0.0901,
+          "accuracy": 0.9195,
+          "f1": 0.9485
+        },
+        "pooled_pure75_windows": {
+          "total_windows": 1037,
+          "covered_windows": 1037,
+          "unknown_windows": 0,
+          "unknown_rate": 0.0,
+          "tp": 804,
+          "fp": 5,
+          "tn": 180,
+          "fn": 48,
+          "sensitivity": 0.9437,
+          "specificity": 0.973,
+          "fpr": 0.027,
+          "accuracy": 0.9489,
+          "f1": 0.9681
+        },
+        "participant_bootstrap_ci95_all": {
+          "accuracy_ci95": [
+            0.8834,
+            0.945
+          ],
+          "sensitivity_ci95": [
+            0.8754,
+            0.9504
+          ],
+          "specificity_ci95": [
+            0.7955,
+            0.9894
+          ]
+        },
+        "participant_bootstrap_ci95_pure75": {
+          "accuracy_ci95": [
+            0.9298,
+            0.9637
+          ],
+          "sensitivity_ci95": [
+            0.9121,
+            0.9649
+          ],
+          "specificity_ci95": [
+            0.924,
+            1.0
+          ]
+        },
+        "participant_median_accuracy_all": 0.9161,
+        "worst_case_participant": {
+          "user_id": "user23",
+          "metrics": {
+            "total_windows": 95,
+            "covered_windows": 95,
+            "unknown_windows": 0,
+            "unknown_rate": 0.0,
+            "tp": 46,
+            "fp": 10,
+            "tn": 31,
+            "fn": 8,
+            "sensitivity": 0.8519,
+            "specificity": 0.7561,
+            "fpr": 0.2439,
+            "accuracy": 0.8105,
+            "f1": 0.8364
+          }
+        },
+        "per_participant": {
+          "user16": {
+            "all_windows": {
+              "total_windows": 135,
+              "covered_windows": 135,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 117,
+              "fp": 0,
+              "tn": 10,
+              "fn": 8,
+              "sensitivity": 0.936,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.9407,
+              "f1": 0.9669
+            },
+            "pure75_windows": {
+              "total_windows": 128,
+              "covered_windows": 128,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 111,
+              "fp": 0,
+              "tn": 10,
+              "fn": 7,
+              "sensitivity": 0.9407,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.9453,
+              "f1": 0.9694
+            }
+          },
+          "user23": {
+            "all_windows": {
+              "total_windows": 95,
+              "covered_windows": 95,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 46,
+              "fp": 10,
+              "tn": 31,
+              "fn": 8,
+              "sensitivity": 0.8519,
+              "specificity": 0.7561,
+              "fpr": 0.2439,
+              "accuracy": 0.8105,
+              "f1": 0.8364
+            },
+            "pure75_windows": {
+              "total_windows": 69,
+              "covered_windows": 69,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 40,
+              "fp": 3,
+              "tn": 25,
+              "fn": 1,
+              "sensitivity": 0.9756,
+              "specificity": 0.8929,
+              "fpr": 0.1071,
+              "accuracy": 0.942,
+              "f1": 0.9524
+            }
+          },
+          "user33": {
+            "all_windows": {
+              "total_windows": 85,
+              "covered_windows": 85,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 1,
+              "fp": 0,
+              "tn": 77,
+              "fn": 7,
+              "sensitivity": 0.125,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.9176,
+              "f1": 0.2222
+            },
+            "pure75_windows": {
+              "total_windows": 79,
+              "covered_windows": 79,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 1,
+              "fp": 0,
+              "tn": 74,
+              "fn": 4,
+              "sensitivity": 0.2,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.9494,
+              "f1": 0.3333
+            }
+          },
+          "user39": {
+            "all_windows": {
+              "total_windows": 60,
+              "covered_windows": 60,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 44,
+              "fp": 1,
+              "tn": 8,
+              "fn": 7,
+              "sensitivity": 0.8627,
+              "specificity": 0.8889,
+              "fpr": 0.1111,
+              "accuracy": 0.8667,
+              "f1": 0.9167
+            },
+            "pure75_windows": {
+              "total_windows": 53,
+              "covered_windows": 53,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 42,
+              "fp": 0,
+              "tn": 7,
+              "fn": 4,
+              "sensitivity": 0.913,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.9245,
+              "f1": 0.9545
+            }
+          },
+          "user46": {
+            "all_windows": {
+              "total_windows": 41,
+              "covered_windows": 41,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 35,
+              "fp": 1,
+              "tn": 1,
+              "fn": 4,
+              "sensitivity": 0.8974,
+              "specificity": 0.5,
+              "fpr": 0.5,
+              "accuracy": 0.878,
+              "f1": 0.9333
+            },
+            "pure75_windows": {
+              "total_windows": 39,
+              "covered_windows": 39,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 35,
+              "fp": 0,
+              "tn": 0,
+              "fn": 4,
+              "sensitivity": 0.8974,
+              "specificity": null,
+              "fpr": null,
+              "accuracy": 0.8974,
+              "f1": 0.9459
+            }
+          },
+          "user49": {
+            "all_windows": {
+              "total_windows": 70,
+              "covered_windows": 70,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 67,
+              "fp": 0,
+              "tn": 2,
+              "fn": 1,
+              "sensitivity": 0.9853,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.9857,
+              "f1": 0.9926
+            },
+            "pure75_windows": {
+              "total_windows": 68,
+              "covered_windows": 68,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 67,
+              "fp": 0,
+              "tn": 1,
+              "fn": 0,
+              "sensitivity": 1.0,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 1.0,
+              "f1": 1.0
+            }
+          },
+          "user53": {
+            "all_windows": {
+              "total_windows": 65,
+              "covered_windows": 65,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 53,
+              "fp": 1,
+              "tn": 2,
+              "fn": 9,
+              "sensitivity": 0.8548,
+              "specificity": 0.6667,
+              "fpr": 0.3333,
+              "accuracy": 0.8462,
+              "f1": 0.9138
+            },
+            "pure75_windows": {
+              "total_windows": 62,
+              "covered_windows": 62,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 52,
+              "fp": 0,
+              "tn": 2,
+              "fn": 8,
+              "sensitivity": 0.8667,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.871,
+              "f1": 0.9286
+            }
+          },
+          "user59": {
+            "all_windows": {
+              "total_windows": 61,
+              "covered_windows": 61,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 39,
+              "fp": 0,
+              "tn": 17,
+              "fn": 5,
+              "sensitivity": 0.8864,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.918,
+              "f1": 0.9398
+            },
+            "pure75_windows": {
+              "total_windows": 58,
+              "covered_windows": 58,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 38,
+              "fp": 0,
+              "tn": 16,
+              "fn": 4,
+              "sensitivity": 0.9048,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.931,
+              "f1": 0.95
+            }
+          },
+          "user6": {
+            "all_windows": {
+              "total_windows": 202,
+              "covered_windows": 202,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 182,
+              "fp": 0,
+              "tn": 13,
+              "fn": 7,
+              "sensitivity": 0.963,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.9653,
+              "f1": 0.9811
+            },
+            "pure75_windows": {
+              "total_windows": 195,
+              "covered_windows": 195,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 179,
+              "fp": 0,
+              "tn": 11,
+              "fn": 5,
+              "sensitivity": 0.9728,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.9744,
+              "f1": 0.9862
+            }
+          },
+          "user62": {
+            "all_windows": {
+              "total_windows": 132,
+              "covered_windows": 132,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 127,
+              "fp": 0,
+              "tn": 1,
+              "fn": 4,
+              "sensitivity": 0.9695,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.9697,
+              "f1": 0.9845
+            },
+            "pure75_windows": {
+              "total_windows": 129,
+              "covered_windows": 129,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 125,
+              "fp": 0,
+              "tn": 0,
+              "fn": 4,
+              "sensitivity": 0.969,
+              "specificity": null,
+              "fpr": null,
+              "accuracy": 0.969,
+              "f1": 0.9843
+            }
+          },
+          "user72": {
+            "all_windows": {
+              "total_windows": 103,
+              "covered_windows": 103,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 71,
+              "fp": 0,
+              "tn": 21,
+              "fn": 11,
+              "sensitivity": 0.8659,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.8932,
+              "f1": 0.9281
+            },
+            "pure75_windows": {
+              "total_windows": 87,
+              "covered_windows": 87,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 63,
+              "fp": 0,
+              "tn": 17,
+              "fn": 7,
+              "sensitivity": 0.9,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.9195,
+              "f1": 0.9474
+            }
+          },
+          "user76": {
+            "all_windows": {
+              "total_windows": 82,
+              "covered_windows": 82,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 56,
+              "fp": 7,
+              "tn": 19,
+              "fn": 0,
+              "sensitivity": 1.0,
+              "specificity": 0.7308,
+              "fpr": 0.2692,
+              "accuracy": 0.9146,
+              "f1": 0.9412
+            },
+            "pure75_windows": {
+              "total_windows": 70,
+              "covered_windows": 70,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 51,
+              "fp": 2,
+              "tn": 17,
+              "fn": 0,
+              "sensitivity": 1.0,
+              "specificity": 0.8947,
+              "fpr": 0.1053,
+              "accuracy": 0.9714,
+              "f1": 0.9808
+            }
+          }
+        }
+      },
+      "C1_AETRON_ADAPT": {
+        "pooled_all_windows": {
+          "total_windows": 1131,
+          "covered_windows": 1131,
+          "unknown_windows": 0,
+          "unknown_rate": 0.0,
+          "tp": 828,
+          "fp": 20,
+          "tn": 202,
+          "fn": 81,
+          "sensitivity": 0.9109,
+          "specificity": 0.9099,
+          "fpr": 0.0901,
+          "accuracy": 0.9107,
+          "f1": 0.9425
+        },
+        "pooled_pure75_windows": {
+          "total_windows": 1037,
+          "covered_windows": 1037,
+          "unknown_windows": 0,
+          "unknown_rate": 0.0,
+          "tp": 793,
+          "fp": 4,
+          "tn": 181,
+          "fn": 59,
+          "sensitivity": 0.9308,
+          "specificity": 0.9784,
+          "fpr": 0.0216,
+          "accuracy": 0.9392,
+          "f1": 0.9618
+        },
+        "participant_bootstrap_ci95_all": {
+          "accuracy_ci95": [
+            0.8662,
+            0.9417
+          ],
+          "sensitivity_ci95": [
+            0.8539,
+            0.9428
+          ],
+          "specificity_ci95": [
+            0.798,
+            0.9822
+          ]
+        },
+        "participant_bootstrap_ci95_pure75": {
+          "accuracy_ci95": [
+            0.9048,
+            0.9605
+          ],
+          "sensitivity_ci95": [
+            0.8802,
+            0.9575
+          ],
+          "specificity_ci95": [
+            0.9439,
+            1.0
+          ]
+        },
+        "participant_median_accuracy_all": 0.9178,
+        "worst_case_participant": {
+          "user_id": "user53",
+          "metrics": {
+            "total_windows": 65,
+            "covered_windows": 65,
+            "unknown_windows": 0,
+            "unknown_rate": 0.0,
+            "tp": 47,
+            "fp": 1,
+            "tn": 2,
+            "fn": 15,
+            "sensitivity": 0.7581,
+            "specificity": 0.6667,
+            "fpr": 0.3333,
+            "accuracy": 0.7538,
+            "f1": 0.8545
+          }
+        },
+        "per_participant": {
+          "user16": {
+            "all_windows": {
+              "total_windows": 135,
+              "covered_windows": 135,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 118,
+              "fp": 0,
+              "tn": 10,
+              "fn": 7,
+              "sensitivity": 0.944,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.9481,
+              "f1": 0.9712
+            },
+            "pure75_windows": {
+              "total_windows": 128,
+              "covered_windows": 128,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 112,
+              "fp": 0,
+              "tn": 10,
+              "fn": 6,
+              "sensitivity": 0.9492,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.9531,
+              "f1": 0.9739
+            }
+          },
+          "user23": {
+            "all_windows": {
+              "total_windows": 95,
+              "covered_windows": 95,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 43,
+              "fp": 7,
+              "tn": 34,
+              "fn": 11,
+              "sensitivity": 0.7963,
+              "specificity": 0.8293,
+              "fpr": 0.1707,
+              "accuracy": 0.8105,
+              "f1": 0.8269
+            },
+            "pure75_windows": {
+              "total_windows": 69,
+              "covered_windows": 69,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 38,
+              "fp": 1,
+              "tn": 27,
+              "fn": 3,
+              "sensitivity": 0.9268,
+              "specificity": 0.9643,
+              "fpr": 0.0357,
+              "accuracy": 0.942,
+              "f1": 0.95
+            }
+          },
+          "user33": {
+            "all_windows": {
+              "total_windows": 85,
+              "covered_windows": 85,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 1,
+              "fp": 0,
+              "tn": 77,
+              "fn": 7,
+              "sensitivity": 0.125,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.9176,
+              "f1": 0.2222
+            },
+            "pure75_windows": {
+              "total_windows": 79,
+              "covered_windows": 79,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 1,
+              "fp": 0,
+              "tn": 74,
+              "fn": 4,
+              "sensitivity": 0.2,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.9494,
+              "f1": 0.3333
+            }
+          },
+          "user39": {
+            "all_windows": {
+              "total_windows": 60,
+              "covered_windows": 60,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 41,
+              "fp": 1,
+              "tn": 8,
+              "fn": 10,
+              "sensitivity": 0.8039,
+              "specificity": 0.8889,
+              "fpr": 0.1111,
+              "accuracy": 0.8167,
+              "f1": 0.8817
+            },
+            "pure75_windows": {
+              "total_windows": 53,
+              "covered_windows": 53,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 39,
+              "fp": 0,
+              "tn": 7,
+              "fn": 7,
+              "sensitivity": 0.8478,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.8679,
+              "f1": 0.9176
+            }
+          },
+          "user46": {
+            "all_windows": {
+              "total_windows": 41,
+              "covered_windows": 41,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 35,
+              "fp": 2,
+              "tn": 0,
+              "fn": 4,
+              "sensitivity": 0.8974,
+              "specificity": 0.0,
+              "fpr": 1.0,
+              "accuracy": 0.8537,
+              "f1": 0.9211
+            },
+            "pure75_windows": {
+              "total_windows": 39,
+              "covered_windows": 39,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 35,
+              "fp": 0,
+              "tn": 0,
+              "fn": 4,
+              "sensitivity": 0.8974,
+              "specificity": null,
+              "fpr": null,
+              "accuracy": 0.8974,
+              "f1": 0.9459
+            }
+          },
+          "user49": {
+            "all_windows": {
+              "total_windows": 70,
+              "covered_windows": 70,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 67,
+              "fp": 0,
+              "tn": 2,
+              "fn": 1,
+              "sensitivity": 0.9853,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.9857,
+              "f1": 0.9926
+            },
+            "pure75_windows": {
+              "total_windows": 68,
+              "covered_windows": 68,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 67,
+              "fp": 0,
+              "tn": 1,
+              "fn": 0,
+              "sensitivity": 1.0,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 1.0,
+              "f1": 1.0
+            }
+          },
+          "user53": {
+            "all_windows": {
+              "total_windows": 65,
+              "covered_windows": 65,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 47,
+              "fp": 1,
+              "tn": 2,
+              "fn": 15,
+              "sensitivity": 0.7581,
+              "specificity": 0.6667,
+              "fpr": 0.3333,
+              "accuracy": 0.7538,
+              "f1": 0.8545
+            },
+            "pure75_windows": {
+              "total_windows": 62,
+              "covered_windows": 62,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 45,
+              "fp": 0,
+              "tn": 2,
+              "fn": 15,
+              "sensitivity": 0.75,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.7581,
+              "f1": 0.8571
+            }
+          },
+          "user59": {
+            "all_windows": {
+              "total_windows": 61,
+              "covered_windows": 61,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 40,
+              "fp": 1,
+              "tn": 16,
+              "fn": 4,
+              "sensitivity": 0.9091,
+              "specificity": 0.9412,
+              "fpr": 0.0588,
+              "accuracy": 0.918,
+              "f1": 0.9412
+            },
+            "pure75_windows": {
+              "total_windows": 58,
+              "covered_windows": 58,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 38,
+              "fp": 1,
+              "tn": 15,
+              "fn": 4,
+              "sensitivity": 0.9048,
+              "specificity": 0.9375,
+              "fpr": 0.0625,
+              "accuracy": 0.9138,
+              "f1": 0.9383
+            }
+          },
+          "user6": {
+            "all_windows": {
+              "total_windows": 202,
+              "covered_windows": 202,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 182,
+              "fp": 0,
+              "tn": 13,
+              "fn": 7,
+              "sensitivity": 0.963,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.9653,
+              "f1": 0.9811
+            },
+            "pure75_windows": {
+              "total_windows": 195,
+              "covered_windows": 195,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 179,
+              "fp": 0,
+              "tn": 11,
+              "fn": 5,
+              "sensitivity": 0.9728,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.9744,
+              "f1": 0.9862
+            }
+          },
+          "user62": {
+            "all_windows": {
+              "total_windows": 132,
+              "covered_windows": 132,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 125,
+              "fp": 0,
+              "tn": 1,
+              "fn": 6,
+              "sensitivity": 0.9542,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.9545,
+              "f1": 0.9766
+            },
+            "pure75_windows": {
+              "total_windows": 129,
+              "covered_windows": 129,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 123,
+              "fp": 0,
+              "tn": 0,
+              "fn": 6,
+              "sensitivity": 0.9535,
+              "specificity": null,
+              "fpr": null,
+              "accuracy": 0.9535,
+              "f1": 0.9762
+            }
+          },
+          "user72": {
+            "all_windows": {
+              "total_windows": 103,
+              "covered_windows": 103,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 75,
+              "fp": 0,
+              "tn": 21,
+              "fn": 7,
+              "sensitivity": 0.9146,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.932,
+              "f1": 0.9554
+            },
+            "pure75_windows": {
+              "total_windows": 87,
+              "covered_windows": 87,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 67,
+              "fp": 0,
+              "tn": 17,
+              "fn": 3,
+              "sensitivity": 0.9571,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.9655,
+              "f1": 0.9781
+            }
+          },
+          "user76": {
+            "all_windows": {
+              "total_windows": 82,
+              "covered_windows": 82,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 54,
+              "fp": 8,
+              "tn": 18,
+              "fn": 2,
+              "sensitivity": 0.9643,
+              "specificity": 0.6923,
+              "fpr": 0.3077,
+              "accuracy": 0.878,
+              "f1": 0.9153
+            },
+            "pure75_windows": {
+              "total_windows": 70,
+              "covered_windows": 70,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 49,
+              "fp": 2,
+              "tn": 17,
+              "fn": 2,
+              "sensitivity": 0.9608,
+              "specificity": 0.8947,
+              "fpr": 0.1053,
+              "accuracy": 0.9429,
+              "f1": 0.9608
+            }
+          }
+        }
+      },
+      "C3_KANG_P19": {
+        "pooled_all_windows": {
+          "total_windows": 1131,
+          "covered_windows": 1118,
+          "unknown_windows": 13,
+          "unknown_rate": 0.0115,
+          "tp": 409,
+          "fp": 6,
+          "tn": 206,
+          "fn": 497,
+          "sensitivity": 0.4514,
+          "specificity": 0.9717,
+          "fpr": 0.0283,
+          "accuracy": 0.5501,
+          "f1": 0.6192
+        },
+        "pooled_pure75_windows": {
+          "total_windows": 1037,
+          "covered_windows": 1027,
+          "unknown_windows": 10,
+          "unknown_rate": 0.0096,
+          "tp": 394,
+          "fp": 3,
+          "tn": 174,
+          "fn": 456,
+          "sensitivity": 0.4635,
+          "specificity": 0.9831,
+          "fpr": 0.0169,
+          "accuracy": 0.5531,
+          "f1": 0.6319
+        },
+        "participant_bootstrap_ci95_all": {
+          "accuracy_ci95": [
+            0.4239,
+            0.6708
+          ],
+          "sensitivity_ci95": [
+            0.311,
+            0.5689
+          ],
+          "specificity_ci95": [
+            0.95,
+            0.9915
+          ]
+        },
+        "participant_bootstrap_ci95_pure75": {
+          "accuracy_ci95": [
+            0.4207,
+            0.6809
+          ],
+          "sensitivity_ci95": [
+            0.3292,
+            0.5802
+          ],
+          "specificity_ci95": [
+            0.9531,
+            1.0
+          ]
+        },
+        "participant_median_accuracy_all": 0.5042,
+        "worst_case_participant": {
+          "user_id": "user49",
+          "metrics": {
+            "total_windows": 70,
+            "covered_windows": 69,
+            "unknown_windows": 1,
+            "unknown_rate": 0.0143,
+            "tp": 0,
+            "fp": 0,
+            "tn": 1,
+            "fn": 68,
+            "sensitivity": 0.0,
+            "specificity": 1.0,
+            "fpr": 0.0,
+            "accuracy": 0.0145,
+            "f1": 0.0
+          }
+        },
+        "per_participant": {
+          "user16": {
+            "all_windows": {
+              "total_windows": 135,
+              "covered_windows": 134,
+              "unknown_windows": 1,
+              "unknown_rate": 0.0074,
+              "tp": 56,
+              "fp": 0,
+              "tn": 9,
+              "fn": 69,
+              "sensitivity": 0.448,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.4851,
+              "f1": 0.6188
+            },
+            "pure75_windows": {
+              "total_windows": 128,
+              "covered_windows": 127,
+              "unknown_windows": 1,
+              "unknown_rate": 0.0078,
+              "tp": 52,
+              "fp": 0,
+              "tn": 9,
+              "fn": 66,
+              "sensitivity": 0.4407,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.4803,
+              "f1": 0.6118
+            }
+          },
+          "user23": {
+            "all_windows": {
+              "total_windows": 95,
+              "covered_windows": 94,
+              "unknown_windows": 1,
+              "unknown_rate": 0.0105,
+              "tp": 6,
+              "fp": 2,
+              "tn": 38,
+              "fn": 48,
+              "sensitivity": 0.1111,
+              "specificity": 0.95,
+              "fpr": 0.05,
+              "accuracy": 0.4681,
+              "f1": 0.1935
+            },
+            "pure75_windows": {
+              "total_windows": 69,
+              "covered_windows": 68,
+              "unknown_windows": 1,
+              "unknown_rate": 0.0145,
+              "tp": 6,
+              "fp": 0,
+              "tn": 27,
+              "fn": 35,
+              "sensitivity": 0.1463,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.4853,
+              "f1": 0.2553
+            }
+          },
+          "user33": {
+            "all_windows": {
+              "total_windows": 85,
+              "covered_windows": 84,
+              "unknown_windows": 1,
+              "unknown_rate": 0.0118,
+              "tp": 0,
+              "fp": 1,
+              "tn": 76,
+              "fn": 7,
+              "sensitivity": 0.0,
+              "specificity": 0.987,
+              "fpr": 0.013,
+              "accuracy": 0.9048,
+              "f1": 0.0
+            },
+            "pure75_windows": {
+              "total_windows": 79,
+              "covered_windows": 79,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 0,
+              "fp": 1,
+              "tn": 73,
+              "fn": 5,
+              "sensitivity": 0.0,
+              "specificity": 0.9865,
+              "fpr": 0.0135,
+              "accuracy": 0.9241,
+              "f1": 0.0
+            }
+          },
+          "user39": {
+            "all_windows": {
+              "total_windows": 60,
+              "covered_windows": 59,
+              "unknown_windows": 1,
+              "unknown_rate": 0.0167,
+              "tp": 22,
+              "fp": 0,
+              "tn": 8,
+              "fn": 29,
+              "sensitivity": 0.4314,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.5085,
+              "f1": 0.6027
+            },
+            "pure75_windows": {
+              "total_windows": 53,
+              "covered_windows": 52,
+              "unknown_windows": 1,
+              "unknown_rate": 0.0189,
+              "tp": 22,
+              "fp": 0,
+              "tn": 6,
+              "fn": 24,
+              "sensitivity": 0.4783,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.5385,
+              "f1": 0.6471
+            }
+          },
+          "user46": {
+            "all_windows": {
+              "total_windows": 41,
+              "covered_windows": 40,
+              "unknown_windows": 1,
+              "unknown_rate": 0.0244,
+              "tp": 0,
+              "fp": 0,
+              "tn": 2,
+              "fn": 38,
+              "sensitivity": 0.0,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.05,
+              "f1": 0.0
+            },
+            "pure75_windows": {
+              "total_windows": 39,
+              "covered_windows": 38,
+              "unknown_windows": 1,
+              "unknown_rate": 0.0256,
+              "tp": 0,
+              "fp": 0,
+              "tn": 0,
+              "fn": 38,
+              "sensitivity": 0.0,
+              "specificity": null,
+              "fpr": null,
+              "accuracy": 0.0,
+              "f1": 0.0
+            }
+          },
+          "user49": {
+            "all_windows": {
+              "total_windows": 70,
+              "covered_windows": 69,
+              "unknown_windows": 1,
+              "unknown_rate": 0.0143,
+              "tp": 0,
+              "fp": 0,
+              "tn": 1,
+              "fn": 68,
+              "sensitivity": 0.0,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.0145,
+              "f1": 0.0
+            },
+            "pure75_windows": {
+              "total_windows": 68,
+              "covered_windows": 67,
+              "unknown_windows": 1,
+              "unknown_rate": 0.0147,
+              "tp": 0,
+              "fp": 0,
+              "tn": 0,
+              "fn": 67,
+              "sensitivity": 0.0,
+              "specificity": null,
+              "fpr": null,
+              "accuracy": 0.0,
+              "f1": 0.0
+            }
+          },
+          "user53": {
+            "all_windows": {
+              "total_windows": 65,
+              "covered_windows": 64,
+              "unknown_windows": 1,
+              "unknown_rate": 0.0154,
+              "tp": 30,
+              "fp": 0,
+              "tn": 2,
+              "fn": 32,
+              "sensitivity": 0.4839,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.5,
+              "f1": 0.6522
+            },
+            "pure75_windows": {
+              "total_windows": 62,
+              "covered_windows": 61,
+              "unknown_windows": 1,
+              "unknown_rate": 0.0161,
+              "tp": 30,
+              "fp": 0,
+              "tn": 1,
+              "fn": 30,
+              "sensitivity": 0.5,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.5082,
+              "f1": 0.6667
+            }
+          },
+          "user59": {
+            "all_windows": {
+              "total_windows": 61,
+              "covered_windows": 60,
+              "unknown_windows": 1,
+              "unknown_rate": 0.0164,
+              "tp": 36,
+              "fp": 0,
+              "tn": 17,
+              "fn": 7,
+              "sensitivity": 0.8372,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.8833,
+              "f1": 0.9114
+            },
+            "pure75_windows": {
+              "total_windows": 58,
+              "covered_windows": 57,
+              "unknown_windows": 1,
+              "unknown_rate": 0.0172,
+              "tp": 35,
+              "fp": 0,
+              "tn": 16,
+              "fn": 6,
+              "sensitivity": 0.8537,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.8947,
+              "f1": 0.9211
+            }
+          },
+          "user6": {
+            "all_windows": {
+              "total_windows": 202,
+              "covered_windows": 200,
+              "unknown_windows": 2,
+              "unknown_rate": 0.0099,
+              "tp": 81,
+              "fp": 0,
+              "tn": 11,
+              "fn": 108,
+              "sensitivity": 0.4286,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.46,
+              "f1": 0.6
+            },
+            "pure75_windows": {
+              "total_windows": 195,
+              "covered_windows": 193,
+              "unknown_windows": 2,
+              "unknown_rate": 0.0103,
+              "tp": 81,
+              "fp": 0,
+              "tn": 9,
+              "fn": 103,
+              "sensitivity": 0.4402,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.4663,
+              "f1": 0.6113
+            }
+          },
+          "user62": {
+            "all_windows": {
+              "total_windows": 132,
+              "covered_windows": 131,
+              "unknown_windows": 1,
+              "unknown_rate": 0.0076,
+              "tp": 81,
+              "fp": 0,
+              "tn": 0,
+              "fn": 50,
+              "sensitivity": 0.6183,
+              "specificity": null,
+              "fpr": null,
+              "accuracy": 0.6183,
+              "f1": 0.7642
+            },
+            "pure75_windows": {
+              "total_windows": 129,
+              "covered_windows": 129,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 80,
+              "fp": 0,
+              "tn": 0,
+              "fn": 49,
+              "sensitivity": 0.6202,
+              "specificity": null,
+              "fpr": null,
+              "accuracy": 0.6202,
+              "f1": 0.7656
+            }
+          },
+          "user72": {
+            "all_windows": {
+              "total_windows": 103,
+              "covered_windows": 102,
+              "unknown_windows": 1,
+              "unknown_rate": 0.0097,
+              "tp": 53,
+              "fp": 2,
+              "tn": 18,
+              "fn": 29,
+              "sensitivity": 0.6463,
+              "specificity": 0.9,
+              "fpr": 0.1,
+              "accuracy": 0.6961,
+              "f1": 0.7737
+            },
+            "pure75_windows": {
+              "total_windows": 87,
+              "covered_windows": 86,
+              "unknown_windows": 1,
+              "unknown_rate": 0.0115,
+              "tp": 47,
+              "fp": 2,
+              "tn": 14,
+              "fn": 23,
+              "sensitivity": 0.6714,
+              "specificity": 0.875,
+              "fpr": 0.125,
+              "accuracy": 0.7093,
+              "f1": 0.7899
+            }
+          },
+          "user76": {
+            "all_windows": {
+              "total_windows": 82,
+              "covered_windows": 81,
+              "unknown_windows": 1,
+              "unknown_rate": 0.0122,
+              "tp": 44,
+              "fp": 1,
+              "tn": 24,
+              "fn": 12,
+              "sensitivity": 0.7857,
+              "specificity": 0.96,
+              "fpr": 0.04,
+              "accuracy": 0.8395,
+              "f1": 0.8713
+            },
+            "pure75_windows": {
+              "total_windows": 70,
+              "covered_windows": 70,
+              "unknown_windows": 0,
+              "unknown_rate": 0.0,
+              "tp": 41,
+              "fp": 0,
+              "tn": 19,
+              "fn": 10,
+              "sensitivity": 0.8039,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "accuracy": 0.8571,
+              "f1": 0.8913
+            }
+          }
+        }
+      }
+    }
+  },
+  "stage_b_motionsense_running_activity_val": {
+    "dataset_id": "MOTIONSENSE",
+    "scope": "ACTIVITY_RECOGNITION_ONLY_NOT_STEP_COUNT_GT",
+    "validation_participants": [
+      2,
+      3,
+      12,
+      15,
+      22
+    ],
+    "protected_z3_accessed": false,
+    "c3_kang_confusion": {
+      "RUNNING": {
+        "WALKING": 452,
+        "NON_LOCOMOTION": 19
+      },
+      "NON_LOCOMOTION": {
+        "NON_LOCOMOTION": 2097
+      },
+      "WALKING": {
+        "WALKING": 1224,
+        "NON_LOCOMOTION": 29
+      }
+    },
+    "c5_proto_confusion": {
+      "RUNNING": {
+        "NON_LOCOMOTION": 486,
+        "RUNNING": 85
+      },
+      "NON_LOCOMOTION": {
+        "NON_LOCOMOTION": 2517,
+        "WALKING": 8
+      },
+      "WALKING": {
+        "NON_LOCOMOTION": 1491,
+        "WALKING": 23
+      }
+    }
+  },
+  "stage_c_local_exposed_audit": {
+    "oxford_wpd_file_count": 12,
+    "oxford_wpd_header": "2461035888559,2.292448,6.7708025,6.649895,0,0,0",
+    "gyroscope_present_in_oxford_wpd": false,
+    "missing_local_exposed_archives": [
+      "ShakeUnlock",
+      "Cambridge",
+      "UCI_HAPT",
+      "Xu_2022"
+    ],
+    "note": "Only Oxford WPD (accel-only) is present locally in tooling/data/; historical V1 B0/B1 results for ShakeUnlock, Cambridge, HAPT, and Xu are reused from frozen WP07/WP08/WP09 JSONs without fabrication."
+  },
+  "frozen_model_hashes": {
+    "p17_transfer_disjoint_rf": {
+      "path": "tooling/data/v2_models/p17_transfer_disjoint_rf.joblib",
+      "bytes": 1731914,
+      "sha256": "933a5c53989d4224bd10289f487d21cd0e46fed32ce2dd98f1d5b350bbae739f"
+    },
+    "p17_transfer_disjoint_svm": {
+      "path": "tooling/data/v2_models/p17_transfer_disjoint_svm.joblib",
+      "bytes": 70996,
+      "sha256": "8576fa1e15d02c8cd5d62e51e9c2d4a6bd5f9777eba1e2a21c2d094c1794b044"
+    },
+    "c1_aetron_adapt_rf40": {
+      "path": "tooling/data/v2_models/c1_aetron_adapt_rf40.joblib",
+      "bytes": 135772,
+      "sha256": "585d26e80c40094fab7ab28801fef5cc5496746d3e31b5d4d9322926de938526"
+    }
+  },
+  "feature_names_21": [
+    "E_aEz",
+    "E_w",
+    "var_w",
+    "std_ax",
+    "std_ay",
+    "std_az",
+    "std_aEx",
+    "std_aEy",
+    "std_aEz",
+    "ZCR_a",
+    "P_a",
+    "P_aEz",
+    "skew_aEz",
+    "skew_w",
+    "kurt_aEz",
+    "mu_fE",
+    "sigma_fE",
+    "Md_fE",
+    "Mo_fE",
+    "Mo_f",
+    "kurt_fE"
+  ]
+}
