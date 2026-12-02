@@ -40,7 +40,18 @@ class OfflineReplayAdapterSyntheticSmokeTest(unittest.TestCase):
             protocol_id="APP-EMP-20261202-02:TU_WIEN_CYCLE_SYNTH",
         )
         rep_c = ave.evaluate_suite(cycle_suite)
-        self.assertEqual(rep_c["trials"][0]["independent_metrics"]["cycling_pedestrian_guard"]["status"], "PASS")
+        self.assertEqual(rep_c["trials"][0]["independent_metrics"]["cycling_pedestrian_guard"]["status"], "NOT_AVAILABLE")
+
+        for observed, expected in [(0.0, "PASS"), (2.0, "FAIL")]:
+            with self.subTest(observed=observed):
+                observed_suite = ora.adapt_tu_wien_gnss_replay(
+                    [{"route_id": "synth_cycle_observed", "reference_distance_m": 5000.0,
+                      "aetron_recorded_distance_m": 5050.0,
+                      "aetron_step_distance_m": observed}],
+                    activity_mode="cycling", protocol_id="cycling_observed",
+                )
+                observed_report = ave.evaluate_suite(observed_suite)
+                self.assertEqual(observed_report["trials"][0]["independent_metrics"]["cycling_pedestrian_guard"]["status"], expected)
 
     def test_oxford_imu_synthetic_smoke(self):
         suite = ora.adapt_oxford_step_replay(
