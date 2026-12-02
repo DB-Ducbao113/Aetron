@@ -1,5 +1,7 @@
 # Nguồn gốc và benchmark thuật toán Aetron
 
+**B04.4 · 2026-12-02 · `ekf`.** Heading EKF dùng Joseph ở cả hai nhánh sửa covariance. Xu Running dùng ngưỡng Noise-Contrast đã kiểm chứng số học và chỉ cấp quan sát thô. Core Motion đã có đường xử lý lệnh xin quyền từ Dart. Bảng dưới giữ pin lịch sử; trạng thái và nguồn dẫn thực thi mới nằm trong [quyết định B04.4](../research/B04_4_CORE_ENGINE_DECISION_20261202.md).
+
 > **Cập nhật đối chiếu kiểm định nguồn & mã nguồn (`965f9c1`):** Đã hiệu chỉnh các mục trạng thái triển khai live và DOI bị sai lệch theo `SCIENTIFIC_CITATION_VERIFICATION_REPORT.md` và `RESEARCH_EXECUTION_STATUS.md` §5.17 (giữ nguyên toàn bộ bối cảnh lịch sử benchmark P0–P5; không tuyên bố trước các bản vá P6 chưa hợp nhất).
 
 Đối chiếu các thuật toán được nêu cho app và luận văn. Số trong bài báo, số chạy lại trên dữ liệu của tác giả và số đo trên dữ liệu khác được ghi riêng. Giao thức, giới hạn và lệnh chạy có trong [báo cáo benchmark](../research/PUBLISHED_METHOD_BENCHMARK_20261128.md). Các bài dùng để giải thích nền tảng có trong [danh mục nguồn](PAPERS.md). Riêng GPS có [đường đi từ cảm biến đến số km app và backend lưu](../research/GPS_FROM_SENSOR_TO_SAVED_RESULT.md).

@@ -15,7 +15,7 @@ void main() {
     () {
       final random = math.Random(42);
       final candidate = XuFixedTableStream();
-      final stock = XuRunningStepDetector();
+      final stock = XuRunningStepDetector.legacyReplay();
       var baseline = 0, fixed = 0;
       for (var i = 0; i < 3000; i++) {
         final u1 = random.nextDouble().clamp(1e-7, 1.0);

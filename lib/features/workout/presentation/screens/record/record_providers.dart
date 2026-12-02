@@ -1790,11 +1790,34 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       _stepSource = update.source;
       _motionAccounting.observeStepSource(_stepSource);
     }
+    final rawDelta = update.activeSessionSteps - _lastObservedActiveSensorSteps;
+    _lastObservedActiveSensorSteps = update.activeSessionSteps;
+    _lastSessionSteps = update.totalSessionSteps;
+
+    if (update.source == StepSensorSource.xuRunning) {
+      // Phone shake still produces Xu detections. Keep their evidence while
+      // excluding this source from workout steps, cadence and GPS fallback.
+      if (rawDelta > 0) {
+        _recordingCoordinator.bufferRawStepInterval(
+          rawDelta,
+          startedAt: state.startedAt,
+          workoutId: state.sessionId,
+          observationTime: update.timestamp,
+          deviceSource: xuRunningObservationSource,
+        );
+      }
+      state = state.copyWith(
+        xuDetectedSteps: state.xuDetectedSteps + rawDelta,
+        currentCadenceSpm: 0,
+        avgCadenceSpm: 0,
+      );
+      return;
+    }
+
     var movingTime = state.movingTimeSeconds;
     final stationaryLock =
         _requiresGpsTracking(state.activityType) &&
         _hasFreshStationaryDistanceEvidence(capturedAt ?? update.timestamp);
-    final rawDelta = update.activeSessionSteps - _lastObservedActiveSensorSteps;
     if (update.source == StepSensorSource.forestOak &&
         !stationaryLock &&
         update.motionIntervals.isNotEmpty) {
@@ -1827,9 +1850,6 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     }
     final changedMovingTime = movingTime != state.movingTimeSeconds;
 
-    _lastObservedActiveSensorSteps = update.activeSessionSteps;
-    _lastSessionSteps = update.totalSessionSteps;
-
     final requiresGps = _requiresGpsTracking(state.activityType);
     final acceptedSteps = state.stepCount + rawDelta;
     final stepDecision = _trackingEngine.evaluateStepUpdate(
@@ -1859,11 +1879,6 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       forestOakDetectedSteps:
           state.forestOakDetectedSteps +
           (update.source == StepSensorSource.forestOak
-              ? math.max(0, delta)
-              : 0),
-      xuDetectedSteps:
-          state.xuDetectedSteps +
-          (update.source == StepSensorSource.xuRunning
               ? math.max(0, delta)
               : 0),
       currentCadenceSpm: update.isCadenceAvailable

@@ -1,5 +1,7 @@
 # AETRON — Scientific Citation & Application Traceability Matrix
 
+**B04.4 runtime delta, 2026-12-02.** The `ekf` heading EKF now applies the Joseph covariance update for position-only and full observations. The Xu/Lee provenance covers signal method lineage. The fixed noise contrast bound is Aetron engineering and runs only in an observational channel. The pinned historical rows retain their original scope. [Current source paths, arithmetic and paired evidence](B04_4_CORE_ENGINE_DECISION_20261202.md#đường-thực-thi-và-giới-hạn-phát-hành)
+
 **Research direction:** Context-Aware Recursive Bayesian Estimation for Indoor and Outdoor Activity Tracking  
 **Thesis:** A Mobile Fitness Tracking Application for Indoor and Outdoor Activities  
 **Established:** 2026-12-01  

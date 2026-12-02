@@ -55,10 +55,12 @@ void main() {
     );
 
     test(
-      'records the Xu false positives on the 60s stationary sway fixture',
+      'compares legacy and runtime Xu on the 60s stationary sway fixture',
       () {
+        final legacy = XuRunningStepDetector.legacyReplay();
         final detector = XuRunningStepDetector();
         final rng = math.Random(7);
+        var legacySteps = 0;
         var detectedSteps = 0;
 
         for (var i = 0; i < 3000; i++) {
@@ -73,18 +75,24 @@ void main() {
           detectedSteps += detector
               .addSample(i * 20000, 0.4, 2.0, 9.58 + sway)
               .length;
+          legacySteps += legacy
+              .addSample(i * 20000, 0.4, 2.0, 9.58 + sway)
+              .length;
         }
 
-        expect(detectedSteps, 111);
+        expect(legacySteps, 111);
+        expect(detectedSteps, 105);
       },
     );
 
     test(
-      'compares the historical Oxford detector and Xu on the screen tap fixture',
+      'compares Oxford, legacy Xu and runtime Xu on the screen tap fixture',
       () {
         final oxford = OxfordStepDetector();
+        final legacy = XuRunningStepDetector.legacyReplay();
         final xu = XuRunningStepDetector();
         var oxSteps = 0;
+        var legacySteps = 0;
         var xuSteps = 0;
 
         for (var i = 0; i < 3000; i++) {
@@ -96,12 +104,14 @@ void main() {
           }
           oxSteps += oxford.addSample(i * 10000, 0.0, 0.0, az).length;
           if (i.isEven) {
+            legacySteps += legacy.addSample(i * 10000, 0.0, 0.0, az).length;
             xuSteps += xu.addSample(i * 10000, 0.0, 0.0, az).length;
           }
         }
 
         expect(oxSteps, 0);
-        expect(xuSteps, 42);
+        expect(legacySteps, 42);
+        expect(xuSteps, 6);
       },
     );
   });

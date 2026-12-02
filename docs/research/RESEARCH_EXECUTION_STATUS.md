@@ -724,6 +724,12 @@ Accept five-chapter provisional reconciliation, preserved title/template, actual
 
 P8 host readiness already accepted §5.27. All14 physical cases remain NOT TESTED, no installed phone evidence. Keep draft and readiness branches separate from ekf; no merge or re-run of accepted science. Remaining required work: owner-available physical preflight/install and three-record functional execution, authorized private device evidence extraction, P8 review, then formal P9 claims and LaTeX/PDF freeze on actual field outcome (including explicit missing/failed cases) and final university review. Do not require more broad autonomous benchmarks or unnecessary draft iterations while physical device unavailable. Running owner decision remains pending; active EC-P6-03 and shipping Xu FAIL, global G08 FAIL, Z3/G06 BLOCKED, D1/custody activation DEFERRED, release BLOCKED. No changes to these dispositions; no main merge, hosted migration, deployment or CI activation.
 
+## 5.29 B04.4 research-branch algorithm execution, 2026-12-02
+
+Owner-authorized `ekf` runtime changes apply Joseph covariance to both heading EKF update paths and admit Noise-Contrast Xu observations to raw telemetry with their own provenance. Record and worker exclude those observations from authoritative step and step-derived metric paths. The Swift bridge now implements the existing Dart permission request. The decision record maps these changes and retained/rejected candidates across WP01–16, with matched Walking, Running and Cycling replays.
+
+Standard host suites returned Flutter 965 pass, 31 skip, zero fail and Deno 148 pass, zero fail. G08 remains **FAIL**. The active EC-P6-03 first-write exact-key provenance case reproduces at 6/7. Hervanta retains static drift and the strict WP14 Walking terminal handoff remains red at 23/24. P8 physical testing, Running reference distance, protected Z3/G06 and production acceptance remain **BLOCKED**. [Algorithm decision and paired evidence](B04_4_CORE_ENGINE_DECISION_20261202.md)
+
 ## 6. Per-WP review packet (copy for each submission)
 
 ```text

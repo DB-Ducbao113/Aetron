@@ -52,6 +52,7 @@ type RawStepInterval = {
   interval_start: string;
   interval_end: string;
   steps_count: number;
+  device_source?: string | null;
 };
 
 type UserProfileRow = {
@@ -329,7 +330,7 @@ async function fetchRawStepIntervals(
   return collectRawPages<RawStepInterval>(async (from, to) => {
     const { data, error } = await supabase
       .from("raw_step_intervals")
-      .select("interval_start, interval_end, steps_count")
+      .select("interval_start, interval_end, steps_count, device_source")
       .eq("workout_id", workoutId)
       .order("interval_start", { ascending: true })
       .order("id", { ascending: true })
@@ -1469,6 +1470,7 @@ function resolveSteps(
   fallbackSteps: number | null,
 ): number {
   const rawSteps = rawStepIntervals.reduce((sum, interval) => {
+    if (interval.device_source === "xuRunning_observational") return sum;
     const safeSteps = Number(interval.steps_count);
     return sum + (Number.isFinite(safeSteps) && safeSteps > 0 ? safeSteps : 0);
   }, 0);

@@ -141,7 +141,7 @@ V2AuthorizationDecision authorizeV2Step({
 void main() {
   group('V2-03 & V2-05 Real Frozen Production-Seam Verification', () {
     test('S01: Frozen XuRunningStepDetector emits stationary false steps; V2 blocks authority & GPS fallback', () {
-      final xu = XuRunningStepDetector();
+      final xu = XuRunningStepDetector.legacyReplay();
       final engine = WorkoutTrackingEngine();
       final rng = math.Random(42);
       final t0 = DateTime.utc(2026, 12, 2);

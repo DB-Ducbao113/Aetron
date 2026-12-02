@@ -10,8 +10,11 @@ class XuRunningStepDetector {
   static const periodUs = 20000;
   static const _maxGapUs = 250000;
   static const _window = 50;
+  // WP08/WP09 fixed FIR-minus-mean bound for low-amplitude sensor noise.
+  static const _minNoiseContrastMs2 = 0.08174224971368503;
 
   static final _fir = _coefficients();
+  final bool _filterLowContrast;
   final _raw = ListQueue<double>(15);
   final _spectrum = ListQueue<double>(256);
   final _points = <({int time, double fir, double mean})>[];
@@ -20,6 +23,11 @@ class XuRunningStepDetector {
   int _pendingInterval = 286000;
   int _lastSpectrumTime = -1000000000;
   double? _frequency;
+
+  XuRunningStepDetector() : _filterLowContrast = true;
+
+  /// Pre-B04.4 comparator for the existing historical replay protocols.
+  XuRunningStepDetector.legacyReplay() : _filterLowContrast = false;
 
   static List<double> _coefficients() {
     final taps = List.generate(11, (i) {
@@ -117,8 +125,11 @@ class XuRunningStepDetector {
           p.fir > threshold + 1e-6 &&
           p.fir > _points[i - 1].fir &&
           p.fir >= _points[i + 1].fir) {
-        _offer(p.time, p.fir, interval, events);
         last = i;
+        // Keep the scan frontier even when a peak is too weak to be offered.
+        if (!_filterLowContrast || p.fir - p.mean >= _minNoiseContrastMs2) {
+          _offer(p.time, p.fir, interval, events);
+        }
       }
     }
     final advance = last == 0 ? 2 : last;

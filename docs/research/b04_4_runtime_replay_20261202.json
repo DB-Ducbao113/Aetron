@@ -1,0 +1,488 @@
+{
+  "date": "2026-12-02",
+  "baseline_commit": "08b8ae876cadff499b6887a70a4e5d9c91b7dd5d",
+  "scope": "exposed host replay; protected membership and iPhone unavailable",
+  "gnss": {
+    "walking": {
+      "reference_roles": [
+        "GNSSPhaseMeasuredRTK"
+      ],
+      "input_csv_tree_sha256": "29ce827c56ea4f25a80eda364f0a06de9686a9a7bb2fda90a9dcf65bce52101c",
+      "baseline_dart_receipt_sha256": "90c3c52a6295fcf517decce129380234cc50da25f13e8137f777a7c44d5d3b08",
+      "runtime_dart_receipt_sha256": "39872d8b3b1d0d75b8e0513a02f0b2aebdffd88ad58d910173e022936958f776",
+      "pairs": [
+        {
+          "session": "Pixel_7_Pro/dataset_31",
+          "reference_epochs": 122,
+          "reference_distance_m": 135.36112535581398,
+          "common_position_epochs": 122,
+          "baseline": {
+            "canonical_worker_m": 134.4335657226904,
+            "worker_selected_client": true,
+            "recorded_local_m": 134.4335657226904,
+            "aekf_position_rmse_m": 2.197950810461481
+          },
+          "runtime": {
+            "canonical_worker_m": 134.4335657226904,
+            "worker_selected_client": true,
+            "recorded_local_m": 134.4335657226904,
+            "aekf_position_rmse_m": 2.197950810461481
+          }
+        },
+        {
+          "session": "Pixel_7_Pro/dataset_32",
+          "reference_epochs": 88,
+          "reference_distance_m": 132.6162489224587,
+          "common_position_epochs": 88,
+          "baseline": {
+            "canonical_worker_m": 134.12707260244633,
+            "worker_selected_client": true,
+            "recorded_local_m": 134.12707260244633,
+            "aekf_position_rmse_m": 3.7246016824483794
+          },
+          "runtime": {
+            "canonical_worker_m": 134.12707260244633,
+            "worker_selected_client": true,
+            "recorded_local_m": 134.12707260244633,
+            "aekf_position_rmse_m": 3.7246016824483794
+          }
+        },
+        {
+          "session": "Pixel_7_Pro/dataset_33",
+          "reference_epochs": 241,
+          "reference_distance_m": 326.8623240145324,
+          "common_position_epochs": 241,
+          "baseline": {
+            "canonical_worker_m": 331.6250164193262,
+            "worker_selected_client": true,
+            "recorded_local_m": 331.6250164193262,
+            "aekf_position_rmse_m": 2.4394982287603786
+          },
+          "runtime": {
+            "canonical_worker_m": 331.6250164193262,
+            "worker_selected_client": true,
+            "recorded_local_m": 331.6250164193262,
+            "aekf_position_rmse_m": 2.4394982287603786
+          }
+        },
+        {
+          "session": "Pixel_7_Pro/dataset_34",
+          "reference_epochs": 135,
+          "reference_distance_m": 44.76387105230209,
+          "common_position_epochs": 135,
+          "baseline": {
+            "canonical_worker_m": 45.011393143319694,
+            "worker_selected_client": true,
+            "recorded_local_m": 45.011393143319694,
+            "aekf_position_rmse_m": 2.32933728428013
+          },
+          "runtime": {
+            "canonical_worker_m": 45.011393143319694,
+            "worker_selected_client": true,
+            "recorded_local_m": 45.011393143319694,
+            "aekf_position_rmse_m": 2.32933728428013
+          }
+        },
+        {
+          "session": "Pixel_7_Pro/dataset_35",
+          "reference_epochs": 182,
+          "reference_distance_m": 167.6146958328336,
+          "common_position_epochs": 182,
+          "baseline": {
+            "canonical_worker_m": 167.54312459394345,
+            "worker_selected_client": true,
+            "recorded_local_m": 167.54312459394345,
+            "aekf_position_rmse_m": 3.6531400271653194
+          },
+          "runtime": {
+            "canonical_worker_m": 167.54312459394345,
+            "worker_selected_client": true,
+            "recorded_local_m": 167.54312459394345,
+            "aekf_position_rmse_m": 3.6531400271653194
+          }
+        },
+        {
+          "session": "Pixel_9a/dataset_31",
+          "reference_epochs": 122,
+          "reference_distance_m": 135.36112535581398,
+          "common_position_epochs": 122,
+          "baseline": {
+            "canonical_worker_m": 137.6253845475403,
+            "worker_selected_client": true,
+            "recorded_local_m": 137.6253845475403,
+            "aekf_position_rmse_m": 1.6936377276636223
+          },
+          "runtime": {
+            "canonical_worker_m": 137.6253845475403,
+            "worker_selected_client": true,
+            "recorded_local_m": 137.6253845475403,
+            "aekf_position_rmse_m": 1.6936377276636223
+          }
+        },
+        {
+          "session": "Pixel_9a/dataset_32",
+          "reference_epochs": 88,
+          "reference_distance_m": 132.6162489224587,
+          "common_position_epochs": 88,
+          "baseline": {
+            "canonical_worker_m": 133.83742600427584,
+            "worker_selected_client": true,
+            "recorded_local_m": 133.83742600427584,
+            "aekf_position_rmse_m": 1.547887596501724
+          },
+          "runtime": {
+            "canonical_worker_m": 133.83742600427584,
+            "worker_selected_client": true,
+            "recorded_local_m": 133.83742600427584,
+            "aekf_position_rmse_m": 1.547887596501724
+          }
+        },
+        {
+          "session": "Pixel_9a/dataset_33",
+          "reference_epochs": 241,
+          "reference_distance_m": 326.8623240145324,
+          "common_position_epochs": 241,
+          "baseline": {
+            "canonical_worker_m": 329.1261504517979,
+            "worker_selected_client": true,
+            "recorded_local_m": 329.1261504517979,
+            "aekf_position_rmse_m": 1.9439354275642942
+          },
+          "runtime": {
+            "canonical_worker_m": 329.1261504517979,
+            "worker_selected_client": true,
+            "recorded_local_m": 329.1261504517979,
+            "aekf_position_rmse_m": 1.9439354275642942
+          }
+        },
+        {
+          "session": "Pixel_9a/dataset_34",
+          "reference_epochs": 135,
+          "reference_distance_m": 44.76387105230209,
+          "common_position_epochs": 135,
+          "baseline": {
+            "canonical_worker_m": 44.56510804094439,
+            "worker_selected_client": true,
+            "recorded_local_m": 44.56510804094439,
+            "aekf_position_rmse_m": 3.0149161682380696
+          },
+          "runtime": {
+            "canonical_worker_m": 44.56510804094439,
+            "worker_selected_client": true,
+            "recorded_local_m": 44.56510804094439,
+            "aekf_position_rmse_m": 3.0149161682380696
+          }
+        },
+        {
+          "session": "Pixel_9a/dataset_35",
+          "reference_epochs": 181,
+          "reference_distance_m": 167.6048554919914,
+          "common_position_epochs": 181,
+          "baseline": {
+            "canonical_worker_m": 172.22023995777698,
+            "worker_selected_client": true,
+            "recorded_local_m": 172.22023995777698,
+            "aekf_position_rmse_m": 2.126643543573548
+          },
+          "runtime": {
+            "canonical_worker_m": 172.22023995777698,
+            "worker_selected_client": true,
+            "recorded_local_m": 172.22023995777698,
+            "aekf_position_rmse_m": 2.126643543573548
+          }
+        }
+      ]
+    },
+    "cycling": {
+      "reference_roles": [
+        "GNSSPhaseMeasuredRTK",
+        "GNSSCodeMeasuredRTK"
+      ],
+      "input_csv_tree_sha256": "200fe9ecaa1a424e0342a006a9112f6ebc85fb8b7a2591706d634370ba8158c1",
+      "baseline_dart_receipt_sha256": "1a10ac6caa123dea139492f1b9c9d60ae0c57620f4f0038fa1e601009ffe23b2",
+      "runtime_dart_receipt_sha256": "f34f822ed366cf0aa139db688c05f181e8ee933ebcb3f0ad03ab82eb7b036385",
+      "pairs": [
+        {
+          "session": "Google Pixel 7 Pro/dataset_04",
+          "reference_epochs": 257,
+          "reference_distance_m": 258.5494003229401,
+          "common_position_epochs": 257,
+          "baseline": {
+            "canonical_worker_m": 257.5584954379661,
+            "worker_selected_client": true,
+            "recorded_local_m": 257.5584954379661,
+            "aekf_position_rmse_m": 1.9687643154314378
+          },
+          "runtime": {
+            "canonical_worker_m": 257.5584954379661,
+            "worker_selected_client": true,
+            "recorded_local_m": 257.5584954379661,
+            "aekf_position_rmse_m": 1.9687643154314378
+          }
+        },
+        {
+          "session": "Google Pixel 7 Pro/dataset_05",
+          "reference_epochs": 136,
+          "reference_distance_m": 97.65893078363604,
+          "common_position_epochs": 136,
+          "baseline": {
+            "canonical_worker_m": 195.0794128139807,
+            "worker_selected_client": true,
+            "recorded_local_m": 195.0794128139807,
+            "aekf_position_rmse_m": 20.659811132495776
+          },
+          "runtime": {
+            "canonical_worker_m": 195.0794128139807,
+            "worker_selected_client": true,
+            "recorded_local_m": 195.0794128139807,
+            "aekf_position_rmse_m": 20.659811132495776
+          }
+        },
+        {
+          "session": "Google Pixel 7 Pro/dataset_06",
+          "reference_epochs": 349,
+          "reference_distance_m": 340.6872991675273,
+          "common_position_epochs": 349,
+          "baseline": {
+            "canonical_worker_m": 336.42916652387987,
+            "worker_selected_client": true,
+            "recorded_local_m": 336.42916652387987,
+            "aekf_position_rmse_m": 4.8207601549301415
+          },
+          "runtime": {
+            "canonical_worker_m": 336.42916652387987,
+            "worker_selected_client": true,
+            "recorded_local_m": 336.42916652387987,
+            "aekf_position_rmse_m": 4.8207601549301415
+          }
+        },
+        {
+          "session": "Google Pixel 7 Pro/dataset_07",
+          "reference_epochs": 146,
+          "reference_distance_m": 624.0288439551797,
+          "common_position_epochs": 146,
+          "baseline": {
+            "canonical_worker_m": 585.0101489368942,
+            "worker_selected_client": true,
+            "recorded_local_m": 585.0101489368942,
+            "aekf_position_rmse_m": 3.4760549857304484
+          },
+          "runtime": {
+            "canonical_worker_m": 585.0101489368942,
+            "worker_selected_client": true,
+            "recorded_local_m": 585.0101489368942,
+            "aekf_position_rmse_m": 3.4760549857304484
+          }
+        },
+        {
+          "session": "Google Pixel 9 Pro/dataset_05",
+          "reference_epochs": 144,
+          "reference_distance_m": 96.88095704161167,
+          "common_position_epochs": 121,
+          "baseline": {
+            "canonical_worker_m": 88.25163834175355,
+            "worker_selected_client": true,
+            "recorded_local_m": 88.25163834175355,
+            "aekf_position_rmse_m": 4.347896755661561
+          },
+          "runtime": {
+            "canonical_worker_m": 88.25163834175355,
+            "worker_selected_client": true,
+            "recorded_local_m": 88.25163834175355,
+            "aekf_position_rmse_m": 4.347896755661561
+          }
+        },
+        {
+          "session": "Google Pixel 9 Pro/dataset_06",
+          "reference_epochs": 349,
+          "reference_distance_m": 340.6872991675273,
+          "common_position_epochs": 308,
+          "baseline": {
+            "canonical_worker_m": 340.34025622351714,
+            "worker_selected_client": true,
+            "recorded_local_m": 340.34025622351714,
+            "aekf_position_rmse_m": 5.3849415019407525
+          },
+          "runtime": {
+            "canonical_worker_m": 340.34025622351714,
+            "worker_selected_client": true,
+            "recorded_local_m": 340.34025622351714,
+            "aekf_position_rmse_m": 5.3849415019407525
+          }
+        },
+        {
+          "session": "Google Pixel 9 Pro/dataset_07",
+          "reference_epochs": 146,
+          "reference_distance_m": 624.0288439551797,
+          "common_position_epochs": 146,
+          "baseline": {
+            "canonical_worker_m": 585.8630418252759,
+            "worker_selected_client": true,
+            "recorded_local_m": 585.8630418252759,
+            "aekf_position_rmse_m": 10.776043513927553
+          },
+          "runtime": {
+            "canonical_worker_m": 585.8630418252759,
+            "worker_selected_client": true,
+            "recorded_local_m": 585.8630418252759,
+            "aekf_position_rmse_m": 10.776043513927553
+          }
+        },
+        {
+          "session": "Xiaomi 15T Pro/dataset_05",
+          "reference_epochs": 155,
+          "reference_distance_m": 101.36277963350351,
+          "common_position_epochs": 155,
+          "baseline": {
+            "canonical_worker_m": 87.01953062811428,
+            "worker_selected_client": true,
+            "recorded_local_m": 87.01953062811428,
+            "aekf_position_rmse_m": 2.795520892421631
+          },
+          "runtime": {
+            "canonical_worker_m": 87.01953062811428,
+            "worker_selected_client": true,
+            "recorded_local_m": 87.01953062811428,
+            "aekf_position_rmse_m": 2.795520892421631
+          }
+        },
+        {
+          "session": "Xiaomi 15T Pro/dataset_06",
+          "reference_epochs": 349,
+          "reference_distance_m": 340.6872991675273,
+          "common_position_epochs": 349,
+          "baseline": {
+            "canonical_worker_m": 342.7088679209753,
+            "worker_selected_client": true,
+            "recorded_local_m": 342.7088679209753,
+            "aekf_position_rmse_m": 6.78564846486489
+          },
+          "runtime": {
+            "canonical_worker_m": 342.7088679209753,
+            "worker_selected_client": true,
+            "recorded_local_m": 342.7088679209753,
+            "aekf_position_rmse_m": 6.78564846486489
+          }
+        },
+        {
+          "session": "Xiaomi 15T Pro/dataset_07",
+          "reference_epochs": 146,
+          "reference_distance_m": 624.0288439551797,
+          "common_position_epochs": 146,
+          "baseline": {
+            "canonical_worker_m": 581.965871132074,
+            "worker_selected_client": true,
+            "recorded_local_m": 581.965871132074,
+            "aekf_position_rmse_m": 4.844000840466099
+          },
+          "runtime": {
+            "canonical_worker_m": 581.965871132074,
+            "worker_selected_client": true,
+            "recorded_local_m": 581.965871132074,
+            "aekf_position_rmse_m": 4.844000840466099
+          }
+        }
+      ]
+    }
+  },
+  "xu_running_group3_pairs": [
+    {
+      "id": 11,
+      "reference_steps": 240,
+      "baseline_steps": 236,
+      "runtime_steps": 236
+    },
+    {
+      "id": 12,
+      "reference_steps": 343,
+      "baseline_steps": 339,
+      "runtime_steps": 339
+    },
+    {
+      "id": 13,
+      "reference_steps": 230,
+      "baseline_steps": 231,
+      "runtime_steps": 231
+    },
+    {
+      "id": 14,
+      "reference_steps": 183,
+      "baseline_steps": 189,
+      "runtime_steps": 189
+    },
+    {
+      "id": 15,
+      "reference_steps": 284,
+      "baseline_steps": 284,
+      "runtime_steps": 284
+    }
+  ],
+  "hervanta": {
+    "input_sha256": "7af50c57fa07f08c8910d49bdc07ca3f6ae22808b49fa96852f9a63c707b438d",
+    "matched_results": [
+      {
+        "case": "S1_static/GooglePixel7/full",
+        "stationary_ground_truth": true,
+        "baseline_m": 10.352501834142245,
+        "runtime_m": 10.352501834142245,
+        "rejected_speed_accuracy_arm_m": 10.352501834142245
+      },
+      {
+        "case": "S1_static/GooglePixel7/60s",
+        "stationary_ground_truth": true,
+        "baseline_m": 0.0,
+        "runtime_m": 0.0,
+        "rejected_speed_accuracy_arm_m": 0.0
+      },
+      {
+        "case": "S1_static/OnePlusNord2/full",
+        "stationary_ground_truth": true,
+        "baseline_m": 3.04710818596527,
+        "runtime_m": 3.04710818596527,
+        "rejected_speed_accuracy_arm_m": 3.04710818596527
+      },
+      {
+        "case": "S1_static/OnePlusNord2/60s",
+        "stationary_ground_truth": true,
+        "baseline_m": 0.0,
+        "runtime_m": 0.0,
+        "rejected_speed_accuracy_arm_m": 0.0
+      },
+      {
+        "case": "S1_static/SamsungA52/full",
+        "stationary_ground_truth": true,
+        "baseline_m": 0.0,
+        "runtime_m": 0.0,
+        "rejected_speed_accuracy_arm_m": 0.0
+      },
+      {
+        "case": "S1_static/SamsungA52/60s",
+        "stationary_ground_truth": true,
+        "baseline_m": 0.0,
+        "runtime_m": 0.0,
+        "rejected_speed_accuracy_arm_m": 0.0
+      },
+      {
+        "case": "S2_dynamic_campus/GooglePixel7/full",
+        "stationary_ground_truth": false,
+        "baseline_m": 697.2164869102705,
+        "runtime_m": 697.2164869102705,
+        "rejected_speed_accuracy_arm_m": 697.2164869102705
+      },
+      {
+        "case": "S2_dynamic_campus/OnePlusNord2/full",
+        "stationary_ground_truth": false,
+        "baseline_m": 715.190259121137,
+        "runtime_m": 715.190259121137,
+        "rejected_speed_accuracy_arm_m": 715.190259121137
+      },
+      {
+        "case": "S2_dynamic_campus/SamsungA52/full",
+        "stationary_ground_truth": false,
+        "baseline_m": 696.9416075518658,
+        "runtime_m": 696.9416075518658,
+        "rejected_speed_accuracy_arm_m": 694.6768329322165
+      }
+    ]
+  }
+}

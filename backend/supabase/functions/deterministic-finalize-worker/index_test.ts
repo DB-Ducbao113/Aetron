@@ -61,6 +61,40 @@ function gpsPoint(seconds: number, northMeters: number) {
   };
 }
 
+Deno.test("Running Xu observations cannot add canonical steps", () => {
+  const input = {
+    workout: { ...workout, activity_type: "running", steps: 0 },
+    rawGpsPoints: [],
+    userProfile: null,
+  };
+  const interval = {
+    interval_start: workout.started_at,
+    interval_end: "2026-04-26T00:00:05.000Z",
+    steps_count: 5,
+    device_source: "xuRunning_observational",
+  };
+  const observationOnly = computeCanonicalMetrics({
+    ...input,
+    rawStepIntervals: [interval],
+  });
+  assertEquals(observationOnly.steps, 0);
+  assertEquals(observationOnly.distanceKm, 0);
+
+  const mixed = computeCanonicalMetrics({
+    ...input,
+    rawStepIntervals: [
+      interval,
+      {
+        interval_start: interval.interval_end,
+        interval_end: "2026-04-26T00:00:10.000Z",
+        steps_count: 3,
+        device_source: "iosCoreMotion",
+      },
+    ],
+  });
+  assertEquals(mixed.steps, 3);
+});
+
 Deno.test("cycling at allowed 3:00/km or slower remains valid", () => {
   const metrics = computeCanonicalMetrics({
     workout,

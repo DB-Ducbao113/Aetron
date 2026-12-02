@@ -184,6 +184,17 @@ void main() {
           ),
         );
       }
+      if (entry['id'] == 'C03-running-xu') {
+        final records = (observations['observations'] as List).cast<_Row>();
+        final delivery = records.firstWhere((r) => r['receipt_ms'] == 1990);
+        expect(delivery['xu_steps'], 5, reason: 'keep detector evidence');
+        expect(delivery['steps'], 0);
+        expect(delivery['current_cadence_spm'], 0);
+        expect(delivery['step_distance_m'], 0);
+        final saved = (observations['persisted'] as List).last as _Row;
+        expect(saved['steps'], 0);
+        expect(saved['distance_km'], 0);
+      }
       results.add({
         'id': entry['id'],
         'mode': entry['mode'],
@@ -639,6 +650,15 @@ Future<_Row> _replay(
                 gpsDelta == 0,
           'no-edge' => distanceDelta == 0,
           'step-unchanged' => stepDelta == 0 && distanceDelta == 0,
+          // Keep the original seven-count frontier for Xu observations.
+          'exact-seven' when event['source'] == 'xu' =>
+            state.xuDetectedSteps == 7 &&
+                state.stepCount == 0 &&
+                state.stepDistanceMeters == 0 &&
+                rawSteps.every(
+                  (step) => step.deviceSource == xuRunningObservationSource,
+                ) &&
+                rawSteps.fold(0, (sum, step) => sum + step.stepsCount) == 7,
           'exact-seven' => state.stepCount == 7,
           'unknown-motion' => movingDelta == 0,
           'terminal-overlap' =>
@@ -736,6 +756,12 @@ Future<_Row> _replay(
           },
         },
       });
+    }
+    if (entry['id'] == 'C03-running-xu') {
+      final xu = rawSteps.singleWhere(
+        (row) => row.deviceSource == xuRunningObservationSource,
+      );
+      expect(xu.stepsCount, 5);
     }
     return {
       if (sensors == null &&
