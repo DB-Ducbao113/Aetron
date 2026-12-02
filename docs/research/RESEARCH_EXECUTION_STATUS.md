@@ -754,6 +754,12 @@ The Oxford replay evaluated 2,347 causal endpoints at a one-second hop across 12
 
 The tested candidate resamples each six-second window at 10 Hz, sums detrended Hann-weighted power over three axes in 0.6–3.0 Hz, and applies the WP10 stride-to-step conversion below 1.4 Hz. These choices describe an engineering adaptation. No Core Motion packets are present in the Oxford source. The runner reports that arm unavailable and does not substitute generated native data. Command passed 1/1 with `AETRON_OXFORD_DATA` set. [Paired replay](../../tooling/step_benchmark/paired_runtime_cadence_test.dart)
 
+## 5.33 Implementation review P3 · Walking false-motion alternative
+
+The matched Walking replay now scores a simpler causal alternative to the frozen SVM/RF. A completed Forest Oak batch retains its steps only if its existing observed motion intervals include a continuous three-second span. The replay counts prediction and timestamps as delivered by the actual adapter. The gate is an isolated engineering comparator.
+
+ShakeUnlock standing positive trials moved from 97/290 to 92/290 and false steps from 1,208 to 1,164. Sitting moved from 90/290 to 89/290 and false steps from 1,149 to 1,142. Across the same 52 annotation-qualified genuine Walking bouts, both arms count 720 against 833 labels, at 2.596 steps/bout MAE. Across all 13 CiTIUS replay records the arm counts four fewer steps. The standing nuisance gate of at most 24/290 remains unmet. Neither this duration gate nor the frozen SVM/RF is adopted. Both replay tests passed, including actual adapter delivery and marked Isar persistence. [Replay](../../test/research/v2_locomotion/walking_oak_replay_test.dart)
+
 ## 6. Per-WP review packet (copy for each submission)
 
 ```text

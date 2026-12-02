@@ -269,6 +269,8 @@ Future<({Map<String, Object?> row, List<WorkoutSession> sessions})> _replay(
   final lanes = List.generate(3, (_) => _ReplayLane());
   var previous = 0, positiveBatches = 0, rawSteps = 0;
   final completedBoutSteps = <List<int>>[];
+  final completedDurationGuard = <int>[];
+  var durationGuardSteps = 0, boutDurationGuardSteps = 0;
   var boutSteps = [0, 0, 0];
   var nextBoutLastGridSample = 9900000;
   var lastStamp = 0;
@@ -282,6 +284,17 @@ Future<({Map<String, Object?> row, List<WorkoutSession> sessions})> _replay(
     final intervals = sample.motionIntervals;
     lanes[0].add(delta, intervals, delivered);
     boutSteps[0] += delta;
+    DateTime? continuousStart;
+    DateTime? previousEnd;
+    for (final interval in intervals) {
+      if (interval.start != previousEnd) continuousStart = interval.start;
+      previousEnd = interval.end;
+      if (previousEnd.difference(continuousStart!).inSeconds >= 3) {
+        durationGuardSteps += delta;
+        boutDurationGuardSteps += delta;
+        break;
+      }
+    }
     if (delta > 0) positiveBatches++;
     for (var i = 0; i < spans.length; i++) {
       var walking = intervals.isNotEmpty;
@@ -312,6 +325,8 @@ Future<({Map<String, Object?> row, List<WorkoutSession> sessions})> _replay(
       raw.add(AccelerometerEvent(x, y, z, _date(now)));
       if (!oakReset && now > nextBoutLastGridSample) {
         completedBoutSteps.add(boutSteps);
+        completedDurationGuard.add(boutDurationGuardSteps);
+        boutDurationGuardSteps = 0;
         boutSteps = [0, 0, 0];
         nextBoutLastGridSample += 10000000;
       }
@@ -356,6 +371,7 @@ Future<({Map<String, Object?> row, List<WorkoutSession> sessions})> _replay(
         'start_us': start,
         'reference': count,
         'steps': completedBoutSteps[i],
+        'continuous_support_steps': completedDurationGuard[i],
       });
     }
   }
@@ -372,6 +388,7 @@ Future<({Map<String, Object?> row, List<WorkoutSession> sessions})> _replay(
       'elapsed_us': elapsed,
       'gyro_samples': row['gyro_samples'],
       'raw_oak_steps': rawSteps,
+      'three_second_support_steps': durationGuardSteps,
       'positive_oak_batches': positiveBatches,
       'window_count': windows.length,
       'prediction_windows': predictionWindows,
