@@ -48,7 +48,7 @@ class StepTrackingService {
   final _stepController = StreamController<int>.broadcast();
   final _updateController = StreamController<WorkoutStepUpdate>.broadcast();
   StreamSubscription<StepSensorSample>? _sensorSub;
-  Future<void>? _pendingStop;
+  Future<void> _pendingStop = Future<void>.value();
   int _trackingGeneration = 0;
 
   // Session state
@@ -290,7 +290,11 @@ class StepTrackingService {
     _isPaused = false;
     final subscription = _sensorSub;
     _sensorSub = null;
-    _pendingStop = _releaseSensor(_adapter, subscription);
+    final adapter = _adapter;
+    // An older stop can still own this adapter when stop is called again.
+    _pendingStop = _pendingStop.then(
+      (_) => _releaseSensor(adapter, subscription),
+    );
 
     _baselineSteps = -1;
     _lastRawSteps = -1;

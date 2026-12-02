@@ -790,6 +790,12 @@ With explicitly scoped Supabase service stubs, the same PostgreSQL engine applie
 
 WP14 strict passed 25/25 in actual Record with replayed inputs across Walking, Running and Cycling. Future ingress, direct StepTrackingService, GNSS following-leg ownership, cadence control and capture control each passed. Runtime coverage includes admission, source recovery, stationary GPS loss, pause/resume, terminal Walking, no Cycling step distance, and Running native metrics with separate Xu observations. The negative ShakeUnlock control still shows Walking false steps. P8 F01?F14 remain **NOT TESTED**. [Validation report](POST_IMPLEMENTATION_VALIDATION_20261203.md)
 
+## 5.38 Post-implementation validation ? teardown and platform dispatch, 2026-12-03
+
+A second overlap regression showed that a restart acquired the adapter while an earlier stop still owned it. Sensor release now drains in order before a restart. Idle IOD teardown also issued two BLE stop calls in the regression. Only an active acquisition dispatches the native stop.
+
+The full suite and a focused parallel run intermittently failed after the final-save assertions completed. The GitHub test reporter exposed `MissingPluginException(getAll)` from the unit-preference provider created for iOS Live Activities on Windows. Record now checks Live Activity platform support before creating the settings providers. The deterministic regression changed from one unsupported preference read to zero. Existing persistence expectations were preserved. [Lifecycle tests](../../test/step_tracking_lifecycle_validation_test.dart) ? [Durability regression](../../test/recording_durability_test.dart)
+
 ## 6. Per-WP review packet (copy for each submission)
 
 ```text

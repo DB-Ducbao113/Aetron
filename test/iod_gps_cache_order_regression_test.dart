@@ -7,6 +7,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
 
 void main() {
+  test('disposing idle IOD leaves the native scanner alone', () {
+    final native = _BleStopCounter();
+    final service = IodSensorAcquisitionService(nativeChannel: native);
+
+    service.stop();
+    service.dispose();
+
+    expect(native.stops, 0);
+  });
+
   final fixture =
       jsonDecode(
             File(
@@ -86,4 +96,14 @@ void main() {
       expect(service.snapshotNow().latitude, first.latitude);
     },
   );
+}
+
+class _BleStopCounter extends NativeSensorPlatformChannel {
+  var stops = 0;
+
+  @override
+  Future<bool> stopBleScan() async {
+    stops++;
+    return true;
+  }
 }

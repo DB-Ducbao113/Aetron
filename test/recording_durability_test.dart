@@ -10,6 +10,7 @@ import 'package:fitness_exercise_application/features/iod/data/datasources/iod_s
 import 'package:fitness_exercise_application/features/iod/data/repositories/iod_experiment_storage.dart';
 import 'package:fitness_exercise_application/features/iod/domain/services/iod_composite_classifier.dart';
 import 'package:fitness_exercise_application/features/iod/presentation/providers/iod_controller.dart';
+import 'package:fitness_exercise_application/features/settings/presentation/providers/settings_preferences_providers.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/features/workout/domain/repositories/workout_repository.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_providers.dart';
@@ -196,6 +197,7 @@ void main() {
         classifier: IodCompositeClassifier.liveMobile(),
       );
       var activeClockRequested = false;
+      var unitPreferenceReads = 0;
       final container = ProviderContainer(
         overrides: [
           workoutRecordingClockProvider.overrideWithValue((
@@ -209,6 +211,10 @@ void main() {
             },
           )),
           currentUserIdProvider.overrideWith((ref) => null),
+          metricUnitsPreferenceProvider.overrideWith((ref) async {
+            unitPreferenceReads++;
+            return true;
+          }),
           workoutRepositoryProvider.overrideWithValue(repo),
           workoutRecordingCoordinatorProvider.overrideWithValue(
             _NoStorageCoordinator(),
@@ -287,6 +293,7 @@ void main() {
       expect(repo.attempts, hasLength(3));
       expect(repo.attempts.last, same(frozen));
       expect(repo.persisted[sessionId], same(frozen));
+      expect(unitPreferenceReads, 0, reason: 'Live Activities are iOS-only');
       expect(
         container.read(workoutSessionProvider).durationSeconds,
         frozen.durationSec,

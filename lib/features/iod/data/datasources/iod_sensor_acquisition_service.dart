@@ -210,6 +210,7 @@ class IodSensorAcquisitionService {
 
   /// Stops acquisition and releases all sensor listeners.
   void stop() {
+    final wasRunning = _isRunning;
     _isRunning = false;
     _sessionGeneration++;
     _epochTimer?.cancel();
@@ -229,7 +230,7 @@ class IodSensorAcquisitionService {
     _lightSub = null;
 
     // Release native BLE scanning and clear volatile cache
-    _nativeChannel.stopBleScan();
+    if (wasRunning) unawaited(_nativeChannel.stopBleScan());
 
     _clearBuffers();
     _clearHardwareCache();

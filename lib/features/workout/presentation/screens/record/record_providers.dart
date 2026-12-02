@@ -1285,6 +1285,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
 
   void _syncLiveActivityState() {
     final liveActivity = _ref.read(iosLiveActivityServiceProvider);
+    if (!liveActivity.isSupportedPlatform) return;
     final useMetricUnits =
         _ref.read(metricUnitsPreferenceProvider).value ?? true;
     final lang = _ref.read(appLanguageProvider);
@@ -1306,6 +1307,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
 
   Future<void> _endLiveActivity(WorkoutSessionState finalState) {
     final liveActivity = _ref.read(iosLiveActivityServiceProvider);
+    if (!liveActivity.isSupportedPlatform) return Future<void>.value();
     final useMetricUnits =
         _ref.read(metricUnitsPreferenceProvider).value ?? true;
     final lang = _ref.read(appLanguageProvider);

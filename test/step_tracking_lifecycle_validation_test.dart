@@ -44,6 +44,27 @@ void main() {
     expect(service.isTracking, isTrue);
   });
 
+  test('restart waits for all earlier sensor releases', () async {
+    final adapter = _SlowStopAdapter();
+    final service = StepTrackingService(adapter: adapter);
+    addTearDown(service.dispose);
+
+    await service.startTracking();
+    service.stopTracking();
+    await adapter.stopEntered.future;
+    service.stopTracking();
+    final restart = service.startTracking();
+    try {
+      await Future<void>.delayed(Duration.zero);
+      expect(adapter.starts, 1);
+    } finally {
+      adapter.releaseFirstStop.complete();
+      await restart;
+    }
+    expect(adapter.starts, 2);
+    expect(adapter.isStreaming, isTrue);
+  });
+
   test('repeated start and stop release each sensor subscription', () async {
     final adapter = _CountingAdapter();
     final service = StepTrackingService(adapter: adapter);
@@ -115,4 +136,25 @@ class _CountingAdapter extends MockStepSensorAdapter {
       listeners--;
     };
   });
+}
+
+class _SlowStopAdapter extends MockStepSensorAdapter {
+  final stopEntered = Completer<void>();
+  final releaseFirstStop = Completer<void>();
+  var starts = 0;
+
+  @override
+  Future<void> startStream() {
+    starts++;
+    return super.startStream();
+  }
+
+  @override
+  Future<void> stopStream() async {
+    if (!stopEntered.isCompleted) {
+      stopEntered.complete();
+      await releaseFirstStop.future;
+    }
+    await super.stopStream();
+  }
 }
