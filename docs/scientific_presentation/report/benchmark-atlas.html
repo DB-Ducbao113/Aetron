@@ -808,16 +808,12 @@ h1 {
 .overview h2 {
   font-size:clamp(1.45rem,2.4vw,2.25rem)
 }
-.overview .lead {
-  font-size:1rem;
-  line-height:1.45;
-  margin:8px 0 15px
-}
 .summary-results {
   background:var(--paper);
   border:1px solid var(--line);
   border-radius:8px;
-  padding:13px 15px
+  padding:13px 15px;
+  margin-top:12px
 }
 .summary-table {
   table-layout:fixed;
@@ -851,6 +847,20 @@ h1 {
 .summary-table tbody tr:first-child td:last-child {
   font-weight:680;
   color:var(--link)
+}
+.read-results {
+  margin:14px 0;
+  font-size:.88rem
+}
+.read-results h3 {
+  font-size:1rem
+}
+.read-results ul {
+  padding-left:19px;
+  margin:5px 0 8px
+}
+.read-results li+li {
+  margin-top:5px
 }
 .overview-links {
   display:flex;
@@ -912,10 +922,7 @@ h1 {
   .summary-table th,.summary-table td {
     padding:5px
   }
-  .overview .lead {
-    font-size:.88rem
-  }
-  .overview-status ul {
+  .read-results,.overview-status ul {
     font-size:.82rem
   }
 }
@@ -1315,8 +1322,11 @@ function renderCard(group, rows) {
   const notes = {
     'oak-oxford-mae':'Oxford có sai số thấp hơn trên ba nhóm đi bộ. Forest Oak đếm ít bước nhầm hơn khi lắc máy lúc đứng.',
     'oak-parity':'Hai bản Forest Oak cho cùng số bước ở 504/509 bản ghi. Phép thử này đo mức độ khớp giữa hai bản cài đặt.',
-    'retention-citius_validation':'Số tham chiếu là 833 bước. Forest Oak đếm 720, P17 SVM đếm 614 và C1 RF-40 đếm 612 bước.',
-    'shake-distance':'Cộng dồn qua 290 lượt lắc ở mỗi tư thế, dùng bước giả định dài 0,70 m.'
+    'shake-positive':'Một lượt được tính là đếm nhầm nếu thuật toán báo ít nhất một bước trong lúc lắc điện thoại. 97/290 nghĩa là Forest Oak đếm nhầm trong 97 lượt lắc khi đứng.',
+    'genuine-mae-citius_validation':'Con số cho biết mỗi lượt đi bị đếm lệch trung bình bao nhiêu bước. Nếu đi 15 bước, đếm thành 12 hay 18 đều lệch 3 bước.',
+    'retention-citius_validation':'Trong 52 lượt đi, số tham chiếu cộng lại là 833 bước. Forest Oak đếm 720, P17 SVM đếm 614 và C1 RF-40 đếm 612. Đây là tổng số bước đếm được qua cả nhóm.',
+    'shake-rate':'Chỉ số cho biết mỗi phút lắc máy tạo ra trung bình bao nhiêu bước đếm nhầm.',
+    'shake-distance':'Đây là quãng đường ước tính từ số bước đếm nhầm, tính mỗi bước dài 0,70 m và cộng dồn qua 290 lượt lắc ở mỗi tư thế.'
   };
   return `<article class="chart-card" id="${group.id}" data-group="${group.id}">${header}<p class="scope">${escapeHtml(shorten(cohorts,1000,6.5))} · ${escapeHtml(shorten(support || 'Chưa rõ cỡ mẫu',1150,6.5))}</p><p class="scope">${escapeHtml(shorten(scope,950,6.5))}</p>${matrix ? renderMatrix(rows) : plot}${notes[group.id] ? '<p class="conclusion">'+escapeHtml(notes[group.id])+'</p>' : ''}${!matrix ? '<details><summary>Xem bảng số liệu</summary>'+table+'</details>' : ''}<details class="source-details"><summary>Nguồn và cách thử</summary><p class="source-ref">Nguồn · ${sourceSummary(rows)}</p>${group.conclusion ? '<p class="subcopy" lang="en">'+escapeHtml(group.conclusion)+'</p>' : ''}<div class="detail-rows"></div></details></article>`;
 }
@@ -1326,6 +1336,9 @@ const v2DecisionUrl = 'https://github.com/DB-Ducbao113/Aetron/blob/'+data.source
 function renderOverview() {
   const standing = items.filter(row => row.group==='shake-positive' && row.dataset==='ShakeUnlock · Standing');
   const walking = new Map(items.filter(row => row.group==='genuine-mae-citius_validation').map(row => [row.algorithm,row]));
+  const oak = standing.find(row => row.algorithm==='Forest Oak');
+  const candidates = standing.filter(row => row!==oak);
+  const extraError = unique(candidates.map(row => number(walking.get(row.algorithm).value-walking.get(oak.algorithm).value,0))).join('–');
   const choices = standing.map(row => {
     const error = walking.get(row.algorithm);
     return `<tr><th scope="row">${escapeHtml(row.algorithm)}<span>${escapeHtml(translate(row.adoption_decision))}</span></th><td class="num">${valueLabel(row)}</td><td class="num">${valueLabel(error)} bước</td></tr>`;
@@ -1335,14 +1348,20 @@ function renderOverview() {
   get('screen').innerHTML = `
     <section class="overview" aria-labelledby="main-result">
       <h2 id="main-result">AETRON giữ Forest Oak để đếm bước đi bộ</h2>
-      <p class="lead">P17 SVM và C1 RF-40 giảm đếm nhầm khi lắc điện thoại, nhưng sai số khi đi bộ thật tăng.</p>
       <div class="summary-results">
         <table class="compact summary-table">
-          <caption>Hai bài thử quyết định việc chọn thuật toán</caption>
-          <thead><tr><th scope="col">Thuật toán</th><th scope="col" class="num">Lượt lắc khi đứng bị đếm nhầm</th><th scope="col" class="num">Sai số khi đi bộ thật</th></tr></thead>
+          <caption>So sánh qua 290 lượt lắc máy khi đứng và 52 lượt đi bộ</caption>
+          <thead><tr><th scope="col">Thuật toán</th><th scope="col" class="num">Lượt lắc bị đếm nhầm</th><th scope="col" class="num">Số bước lệch trung bình mỗi lượt đi</th></tr></thead>
           <tbody>${choices}</tbody>
         </table>
-        <p class="scope">Thử trên 290 lượt lắc khi đứng và 52 lượt đi bộ có số bước tham chiếu. Sai số là số bước lệch trung bình mỗi lượt đi. Cả hai cột đều càng thấp càng tốt.</p>
+      </div>
+      <div class="read-results">
+        <h3>Cách đọc hai cột</h3>
+        <ul>
+          <li><strong>Lắc khi đứng.</strong> <strong>${valueLabel(oak)}</strong> nghĩa là Forest Oak báo ít nhất một bước trong ${number(oak.value)} lượt lắc, dù người thử đứng tại chỗ. Tức khoảng ${number(100*oak.numerator/oak.denominator,0)}%, gần một phần ba số lượt. Hai ứng viên chỉ đếm nhầm ở ${candidates.map(row => number(row.value)).join(' và ')} lượt.</li>
+          <li><strong>Đi bộ thật.</strong> <strong>${valueLabel(walking.get(oak.algorithm))} bước</strong> là độ lệch trung bình mỗi lượt. Ví dụ, đi 15 bước mà máy đếm 12 hoặc 18 thì đều lệch 3 bước. Hai ứng viên lệch thêm khoảng ${extraError} bước mỗi lượt so với Forest Oak.</li>
+        </ul>
+        <p>AETRON ưu tiên đếm đúng hơn khi người dùng thực sự đi bộ, nên giữ Forest Oak. Việc đếm nhầm khi lắc máy vẫn còn.</p>
       </div>
       <div class="overview-links"><a href="#shake-positive">Biểu đồ đếm nhầm</a><a href="#genuine-mae-citius_validation">Biểu đồ đi bộ</a><a href="${v2DecisionUrl}">Nguồn quyết định</a></div>
       <section class="overview-status" aria-labelledby="outstanding">
