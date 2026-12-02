@@ -1,0 +1,162 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-12-02",
+  "research_stream": "AETRON-V2-LOCOMOTION-RECOGNITION",
+  "v1_holdout_registry_checked": "docs/research/p0_holdout_membership_20261201.json",
+  "protected_scoring_status": "BLOCKED_AWAITING_SUPERVISOR_AND_INDEPENDENT_REVIEWER",
+  "datasets": [
+    {
+      "dataset_id": "CITIUS_WALKING_RECOGNITION",
+      "priority": "HIGH_PRIMARY_NEW",
+      "canonical_url": "https://citius.gal/en/transfer/datasets/walking-recognition-dataset/",
+      "repository_url": "https://gitlab.citius.gal/fernando.estevez/walking-recognition-dataset",
+      "associated_paper": "P17 (Casado et al., Sensors 2020, 10.3390/s20041189)",
+      "license": "CC BY 4.0",
+      "license_verified_live": true,
+      "authorized_commercial_and_research_use": true,
+      "prior_v1_exposure": false,
+      "reported_size_gb": 1.5,
+      "reported_participants": 77,
+      "independent_volunteers": 72,
+      "sensors": [
+        "accelerometer (m/s^2)",
+        "gyroscope (rad/s)",
+        "magnetometer (uT)"
+      ],
+      "sampling_rate_hz": 100,
+      "ground_truth_mechanism": "Two leg-mounted Bq Aquaris E5 smartphones; provides @GTBinary.csv (walking/non-walking), @GT.csv (combined left+right leg step peak/valley), and @NOTES.txt (definitive step count).",
+      "independent_step_annotations_available": true,
+      "phone_placements": [
+        "hand",
+        "pocket",
+        "bag",
+        "ear",
+        "hybrid"
+      ],
+      "local_provisioned": false,
+      "sha256_manifest": "PENDING_AUTHORIZED_PROVISIONING",
+      "proposed_split_policy": "Participant-disjoint split across 77 users: 45 Dev / 12 Val / 20 Protected Z3 (locked by independent reviewer before any model/threshold selection).",
+      "eligibility_verdict": "ELIGIBLE_FOR_DEV_VAL_AND_PROTECTED_Z3_WALKING",
+      "running_eligible": false
+    },
+    {
+      "dataset_id": "KU_HAR",
+      "priority": "HIGH_NEW_RUNNING_ACTIVITY",
+      "canonical_url": "https://doi.org/10.17632/45f952y38r.5",
+      "associated_paper": "R02 (Sikder & Nahid, Pattern Recognition Letters 2021, 10.1016/j.patrec.2021.02.024)",
+      "license": "CC BY 4.0",
+      "license_verified_live": false,
+      "authorized_commercial_and_research_use": true,
+      "prior_v1_exposure": false,
+      "reported_participants": 90,
+      "sensors": [
+        "accelerometer",
+        "gyroscope"
+      ],
+      "sampling_rate_hz": 100,
+      "independent_step_annotations_available": false,
+      "eligibility_verdict": "ELIGIBLE_FOR_RUNNING_VS_NONLOCOMOTION_ACTIVITY_ONLY_NOT_STEP_COUNT_GT",
+      "running_eligible": true
+    },
+    {
+      "dataset_id": "MOTIONSENSE",
+      "priority": "MEDIUM_NEW_RUNNING_ACTIVITY",
+      "canonical_url": "https://github.com/mmalekzadeh/motion-sense",
+      "associated_paper": "R01 (Malekzadeh et al., ACM IoTDI 2019, 10.1145/3302505.3310068)",
+      "license": "MIT",
+      "license_verified_live": false,
+      "authorized_commercial_and_research_use": true,
+      "prior_v1_exposure": false,
+      "reported_participants": 24,
+      "sensors": [
+        "iPhone 6s accelerometer",
+        "gyroscope",
+        "attitude",
+        "gravity"
+      ],
+      "sampling_rate_hz": 50,
+      "independent_step_annotations_available": false,
+      "eligibility_verdict": "ELIGIBLE_FOR_IPHONE_RUNNING_WALKING_ACTIVITY_ONLY_NOT_STEP_COUNT_GT",
+      "running_eligible": true
+    },
+    {
+      "dataset_id": "SHL_SUSSEX_HUAWEI",
+      "priority": "LOW_RESTRICTED_LICENSE",
+      "canonical_url": "http://www.shl-dataset.org/",
+      "associated_paper": "R04 (Gjoreski et al., IEEE Access 2018, 10.1109/ACCESS.2018.2858933)",
+      "license": "CC BY-NC-ND 4.0",
+      "authorized_commercial_and_research_use": false,
+      "prior_v1_exposure": false,
+      "reported_participants": 3,
+      "independent_step_annotations_available": false,
+      "eligibility_verdict": "NON_COMMERCIAL_DIAGNOSTIC_ONLY_EXCLUDED_FROM_MODEL_TRAINING",
+      "running_eligible": false
+    },
+    {
+      "dataset_id": "SHAKEUNLOCK",
+      "priority": "EXPOSED_V1_DIAGNOSTIC",
+      "prior_v1_exposure": true,
+      "v1_role": "WP-09 false-motion benchmark (29 participants, 580 files: 290 sitting + 290 standing)",
+      "independent_step_annotations_available": true,
+      "eligibility_verdict": "DEV_AND_DIAGNOSTIC_ONLY_NOT_INDEPENDENT_EVIDENCE"
+    },
+    {
+      "dataset_id": "UCI_HAPT",
+      "priority": "EXPOSED_V1_DIAGNOSTIC",
+      "prior_v1_exposure": true,
+      "v1_role": "WP-09 / Kang replay (9 official test subjects, 19 experiments)",
+      "independent_step_annotations_available": false,
+      "eligibility_verdict": "DEV_AND_DIAGNOSTIC_ONLY_NOT_INDEPENDENT_EVIDENCE"
+    },
+    {
+      "dataset_id": "OXFORD_WPD",
+      "priority": "EXPOSED_V1_DIAGNOSTIC",
+      "prior_v1_exposure": true,
+      "local_provisioned": true,
+      "local_path": "tooling/data/oxford_wpd_validation_20261118/validation/",
+      "v1_role": "WP-07 walking step benchmark (12 files, 2 users x 6 carry modes)",
+      "independent_step_annotations_available": true,
+      "eligibility_verdict": "DEV_AND_DIAGNOSTIC_ONLY_NOT_INDEPENDENT_EVIDENCE"
+    },
+    {
+      "dataset_id": "CAMBRIDGE_BRAJDIC_HARLE",
+      "priority": "EXPOSED_V1_DIAGNOSTIC",
+      "prior_v1_exposure": true,
+      "v1_role": "WP-07 walking step benchmark (117 trials)",
+      "independent_step_annotations_available": true,
+      "eligibility_verdict": "DEV_AND_DIAGNOSTIC_ONLY_NOT_INDEPENDENT_EVIDENCE"
+    },
+    {
+      "dataset_id": "PEDEVAL",
+      "priority": "EXPOSED_V1_DIAGNOSTIC",
+      "prior_v1_exposure": true,
+      "v1_role": "WP-07 walking step benchmark (90 trials: 30 Regular, 30 Irregular, 30 SemiRegular); subject to rights/custody",
+      "independent_step_annotations_available": true,
+      "eligibility_verdict": "DEV_AND_DIAGNOSTIC_ONLY_SUBJECT_TO_CUSTODY"
+    },
+    {
+      "dataset_id": "XU_RUNNING_2022",
+      "priority": "EXPOSED_V1_DIAGNOSTIC",
+      "prior_v1_exposure": true,
+      "v1_role": "WP-08 running step benchmark (25 constrained incl. IDs 11-15 flat running & IDs 01-05 stroll; 25 unconstrained free-hand)",
+      "independent_step_annotations_available": true,
+      "eligibility_verdict": "DEV_AND_REGRESSION_GUARD_ONLY_NOT_INDEPENDENT_EVIDENCE"
+    },
+    {
+      "dataset_id": "ULISS",
+      "priority": "EXPOSED_V1_DIAGNOSTIC",
+      "prior_v1_exposure": true,
+      "v1_role": "WP-11 / WP-14 historical transfer & Kang gyro replay",
+      "independent_step_annotations_available": true,
+      "eligibility_verdict": "DEV_AND_DIAGNOSTIC_ONLY_NOT_INDEPENDENT_EVIDENCE"
+    },
+    {
+      "dataset_id": "SYNTHETIC_S01_S14_V2",
+      "priority": "DETERMINISTIC_ENGINEERING_SMOKE",
+      "prior_v1_exposure": false,
+      "local_provisioned": true,
+      "local_path": "tooling/v2_locomotion/s01_s14_smoke_harness.py",
+      "eligibility_verdict": "SYNTHETIC_ENGINEERING_CHECK_ONLY_NEVER_EMPIRICAL_HUMAN_EVIDENCE"
+    }
+  ]
+}
