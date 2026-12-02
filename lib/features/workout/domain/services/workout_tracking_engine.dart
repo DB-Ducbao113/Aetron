@@ -167,6 +167,29 @@ class WorkoutTrackingEngine {
         age.inMilliseconds < kStaleSignalGapThresholdSec * 1000;
   }
 
+  /// Suppress drift-sized chords without declaring a stationary time interval.
+  /// Apply the Pedrelli et al. supplement A.3 geometric speed threshold only
+  /// to sparse admitted anchors, when the ordinary raw stream has no blackout.
+  bool shouldSuppressUnresolvedGpsEdge({
+    required Position position,
+    required double rawSegmentMeters,
+    required double captureDeltaSec,
+    required bool isStationaryByGps,
+  }) {
+    if (!captureDeltaSec.isFinite ||
+        captureDeltaSec <= kStaleSignalGapThresholdSec ||
+        !rawSegmentMeters.isFinite ||
+        rawSegmentMeters < 0 ||
+        rawSegmentMeters / captureDeltaSec >= 0.3) {
+      return false;
+    }
+    if (position.speed.isFinite && position.speed > 0) return false;
+    final hasReportedZero = position.speed == 0 &&
+        position.speedAccuracy.isFinite &&
+        position.speedAccuracy > 0;
+    return hasReportedZero || isStationaryByGps;
+  }
+
   TrackingGpsDecision resolveTrajectoryPreprocessingDecision({
     required TrackingGpsDecision legacyDecision,
     required ProcessedTrajectoryPoint processedSample,

@@ -36,6 +36,29 @@ void main() {
   }
 
   group('Aetron EKF 4-State Field Recording Readiness Audit', () {
+    test('drift-sized sparse edges respect observed and unknown motion', () {
+      bool suppress(double speed, double meters, double seconds, bool spatial) {
+        return engine.shouldSuppressUnresolvedGpsEdge(
+          position: buildPosition(
+            latitude: 10,
+            longitude: 106,
+            timestamp: DateTime.utc(2026),
+            speed: speed,
+          ),
+          rawSegmentMeters: meters,
+          captureDeltaSec: seconds,
+          isStationaryByGps: spatial,
+        );
+      }
+
+      expect(suppress(0, 3, 20, false), isTrue);
+      expect(suppress(-1, 0.4, 10, true), isTrue);
+      expect(suppress(-1, 0.4, 10, false), isFalse);
+      expect(suppress(0.2, 2, 10, true), isFalse);
+      expect(suppress(0, 1, 2, true), isFalse);
+      expect(suppress(0, 6, 10, false), isFalse);
+    });
+
     test(
       'Gate 1: Starting immediately after GPS becomes available & first sample initialization',
       () {

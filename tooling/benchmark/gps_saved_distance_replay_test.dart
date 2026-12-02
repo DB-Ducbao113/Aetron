@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:fitness_exercise_application/features/workout/data/datasources/remote/workout_remote_datasource.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/ekf/extended_kalman_filter.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/ekf/innovation_adaptive_filter.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gps_smoothing_service.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/workout_tracking_engine.dart';
@@ -53,6 +54,8 @@ void main() {
       final referenceRole = Platform.environment['GPS_REPLAY_REFERENCE_ROLE'];
       final compareVariants =
           Platform.environment['GPS_REPLAY_COMPARE_VARIANTS'] == 'true';
+      final compareRuntime =
+          Platform.environment['GPS_REPLAY_RUNTIME_VARIANTS'] == 'true';
       final roles = {
         if (referenceRole != null)
           referenceRole
@@ -110,12 +113,34 @@ void main() {
           nativeFixMetadata: native,
           algorithm: GpsFilterAlgorithm.fixedAlpha,
         );
+        final runtimeVariants = {
+          if (compareRuntime)
+            for (final entry in _cartesianVariants.entries)
+              entry.key: active.replay(
+                input,
+                p01: true,
+                p02: true,
+                course: false,
+                activityType: activity,
+                nativeFixMetadata: native,
+                estimator: _CartesianReplayFilter(
+                  igg3: entry.value.igg3,
+                  iae: entry.value.iae,
+                ),
+              ),
+        };
+        for (final arm in runtimeVariants.values) {
+          expect(arm.acceptedMeasurements, aekf.acceptedMeasurements, reason: id);
+          expect(arm.liveDistanceMeters, aekf.liveDistanceMeters, reason: id);
+        }
         final positions = {
           'raw': raw,
           'fixed_alpha': fixedAlpha.positions,
           'aekf': aekf.positions,
           if (compareVariants) ...replayPositionVariants(input),
           if (compareVariants) ...replayPositionVariants(input, shared: aekf),
+          for (final entry in runtimeVariants.entries)
+            'runtime_${entry.key}': entry.value.positions,
         };
         final common = window
             .where(
@@ -175,7 +200,7 @@ void main() {
             for (final entry in positions.entries)
               entry.key: scorePosition(common, entry.value, truth),
           },
-          if (compareVariants)
+          if (compareVariants || compareRuntime)
             'sampled_position_path_distance_error_pct': {
               for (final entry in positions.entries)
                 entry.key: sampledPathDistanceError(common, entry.value, truth),
@@ -241,13 +266,7 @@ Map<String, Map<int, LatLng>> replayPositionVariants(
   List<data.Fix> input, {
   active.Replay? shared,
 }) {
-  const variants = {
-    'kalman_cv': (igg3: false, iae: false),
-    'igg3': (igg3: true, iae: false),
-    'iae': (igg3: false, iae: true),
-    'igg3_iae': (igg3: true, iae: true),
-  };
-  return variants.map((name, settings) {
+  return _cartesianVariants.map((name, settings) {
     final filter = InnovationAdaptiveKalmanFilter(
       // Selected on TU Wien Pixel 7 Pro before replaying PedROAM.
       windowSize: 10,
@@ -278,6 +297,68 @@ Map<String, Map<int, LatLng>> replayPositionVariants(
       expect(output.keys, orderedEquals(shared.positions.keys));
     return MapEntry(shared == null ? name : 'p01_$name', output);
   });
+}
+
+const _cartesianVariants = {
+  'kalman_cv': (igg3: false, iae: false),
+  'igg3': (igg3: true, iae: false),
+  'iae': (igg3: false, iae: true),
+  'igg3_iae': (igg3: true, iae: true),
+};
+
+// Test-only substitution through the same service, retaining its display gate.
+class _CartesianReplayFilter extends ExtendedKalmanFilter {
+  _CartesianReplayFilter({required bool igg3, required bool iae})
+    : _filter = InnovationAdaptiveKalmanFilter(
+        windowSize: 10,
+        enableIae: iae,
+        enableIgg3: igg3,
+      );
+
+  final InnovationAdaptiveKalmanFilter _filter;
+  DateTime _time = DateTime.utc(2026);
+
+  @override
+  void reset() => _filter.reset();
+
+  @override
+  void init({
+    required LatLng initialPoint,
+    double initialAccuracyMeters = 5,
+    double initialSpeedMs = 0,
+    double? initialHeadingDeg,
+  }) {
+    _time = DateTime.utc(2026);
+    _filter.update(
+      point: initialPoint,
+      timestamp: _time,
+      accuracyMeters: initialAccuracyMeters,
+    );
+  }
+
+  @override
+  EkfEstimate update({
+    required LatLng measurementPoint,
+    required double accuracyMeters,
+    required double timeDeltaSec,
+    double? speedMs,
+    double? headingDeg,
+    String? activityType,
+  }) {
+    _time = _time.add(Duration(microseconds: (timeDeltaSec * 1e6).round()));
+    final result = _filter.update(
+      point: measurementPoint,
+      timestamp: _time,
+      accuracyMeters: accuracyMeters,
+    );
+    return EkfEstimate(
+      position: result.position,
+      speedMs: result.speedMs,
+      headingDeg: 0,
+      positionVariance: (result.posVarEast + result.posVarNorth) / 2,
+      isMeasurementApplied: !result.rejected,
+    );
+  }
 }
 
 double sampledPathDistanceError(

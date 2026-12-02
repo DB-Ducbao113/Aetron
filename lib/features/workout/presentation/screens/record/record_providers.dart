@@ -2120,7 +2120,14 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       position,
       isStationaryByGps: smoothingUpdate.isStationary,
     );
-    shouldAddDistance = shouldAddDistance && !freezeMetrics;
+    shouldAddDistance = shouldAddDistance &&
+        !freezeMetrics &&
+        !_trackingEngine.shouldSuppressUnresolvedGpsEdge(
+          position: position,
+          rawSegmentMeters: rawSegmentMeters,
+          captureDeltaSec: timeDeltaSec,
+          isStationaryByGps: smoothingUpdate.isStationary,
+        );
     if (shouldAddDistance && candidateSpeedKmh > 0) {
       _addSpeedSample(candidateSpeedKmh);
     }

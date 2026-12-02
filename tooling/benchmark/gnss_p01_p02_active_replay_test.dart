@@ -2,6 +2,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
+import 'package:fitness_exercise_application/features/workout/domain/services/ekf/extended_kalman_filter.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
@@ -36,6 +37,7 @@ Replay replay(
       const {},
   Map<int, double> speedAccuracyByTime = const {},
   bool applyStationaryDistanceGuard = true,
+  ExtendedKalmanFilter? estimator,
   AdaptiveGnssCorrectionEngine? correction,
   KinematicLimits? preprocessingLimits,
 }) {
@@ -46,6 +48,7 @@ Replay replay(
     enableShadowMode: false,
   );
   final filter = GpsSmoothingService(
+    ekf: estimator,
     algorithm: algorithm,
     enableGnssCorrection: p02,
     gnssCorrectionEngine: correction,
@@ -140,10 +143,16 @@ Replay replay(
     }
     final freezeMetrics =
         applyStationaryDistanceGuard &&
-        engine.hasStationaryDistanceEvidence(
-          position: p,
-          isStationaryByGps: result.isStationary,
-        );
+        (engine.hasStationaryDistanceEvidence(
+              position: p,
+              isStationaryByGps: result.isStationary,
+            ) ||
+            engine.shouldSuppressUnresolvedGpsEdge(
+              position: p,
+              rawSegmentMeters: decision.rawSegmentMeters,
+              captureDeltaSec: dt,
+              isStationaryByGps: result.isStationary,
+            ));
     if (decision.shouldAddDistance && !freezeMetrics) {
       liveDistance += decision.segmentMeters;
     }
@@ -207,6 +216,11 @@ void main() {
               ).liveDistanceMeters,
           ];
           expect(distances.last, inInclusiveRange(0, distances.first));
+          if (row['stationary'] == true) {
+            expect(distances.last, closeTo(0, 1e-9), reason: row['case'] as String);
+          } else {
+            expect(distances.last, isPositive, reason: row['case'] as String);
+          }
           print(
             jsonEncode({
               'case': row['case'],

@@ -738,6 +738,16 @@ Host checks passed 51/51. The capture/Record replay sends eight independent nati
 
 The host replay supplies native count and cadence values. A physical iOS build, permission dialog, reported cadence and shake response remain unverified. When both OS sources are unavailable, an accelerometer-only metric path still requires an eligible detector. The tested Xu arm cannot supply that authority on its ShakeUnlock results.
 
+## 5.31 Implementation review P1 · GNSS stationary edges and estimator comparison
+
+Record now skips drift-sized distance chords between sparse admitted anchors. An accepted-anchor interval over 5 s inside a continuous raw stream, chord speed under 0.3 m/s, and either reported zero speed with speed accuracy or existing spatial support are required. Positive reported speed bypasses this check. The guard changes meter eligibility and leaves the existing evidence for stationary time and step fallback separate. Joseph remains active.
+
+Same hashed Hervanta input as WP05. The two full tripod sessions changed from 10.35250 m and 3.04711 m to zero. All six static windows now reach zero. All three dynamic totals were exactly the same as the prechange guard. On the ten Walking RTK routes, distance MAE was 1.80836 → 1.85329 m. One route lost 0.44934 m. Ten Cycling routes retained distance MAE of 24.72582 m. This is a scoped host fix. Very slow genuine motion with missing speed and sparse admitted anchors still needs field coverage.
+
+The paired runner now injects the frozen Cartesian estimators through the same GpsSmoothingService. It checks equal admitted measurements, timestamp support and exact live meters. At the same evaluated epochs Walking position RMSE for heading/CV/IGG/IAE/both was 2.5425/2.4928/2.4928/2.4511/2.4511 m. Cycling was 7.4666/6.4333/6.4333/8.5730/6.7042 m. Sampled geometry MAPE for heading/CV/IAE was 3.186/2.644/2.568% Walking and 12.286/8.972/10.635% Cycling. CV had worse positional RMSE on 2/10 Walking and 4/10 Cycling routes. IAE worsened one Cycling route by 6.052 m. Canonical accepted-edge totals agree for every estimator within a route. The frozen arms remain comparators while the field and Running references needed for adoption are missing.
+
+Host regression 37/37. Stationary replay and both RTK replay commands passed. To run the same estimator comparison, set `GPS_REPLAY_RUNTIME_VARIANTS=true` with the matched input and reference roles registered in the [B04.4 decision](B04_4_CORE_ENGINE_DECISION_20261202.md).
+
 ## 6. Per-WP review packet (copy for each submission)
 
 ```text
