@@ -1,8 +1,8 @@
 {
   "protocol": "ARCHITECTURE-FACTORIAL-v1",
   "registration_sha256": "d54cc925c6696a9230c241e38b29478c1c21958332dd8adf017746736b3b151e",
-  "verified_report_sha256": "34a5a79a11a15935b406b6d90293196134ef63ec53d9894a9b83a3492f3ed587",
-  "snapshot_time": "2026-12-03T15:56:50+07:00",
+  "verified_report_sha256": "c318d29d9e03fc7ebbdfd911435d07a9308b17313597051079ae521bf3d42a8c",
+  "snapshot_time": "2026-12-03T15:59:45+07:00",
   "historical_drain": {
     "walking_physical": 100,
     "running_physical": 16,
@@ -17,18 +17,20 @@
       "registered": 648,
       "control": "ex-w-15552",
       "sessions_per_configuration": 203,
-      "physical_results": 16,
+      "physical_results": 24,
       "exact_reused_results": 0,
-      "physical_workout_replays": 3248,
+      "physical_workout_replays": 4872,
       "exact_reused_workout_results": 0,
       "blockers": [
         "pending_registered_replays"
       ],
       "development_selection": null,
-      "pending_configurations": 632,
+      "pending_configurations": 624,
       "execution_failures": 0,
       "registered_interactions": 165,
-      "verified_interactions": 0
+      "verified_interactions": 3,
+      "observed_dependency_signals": 0,
+      "observed_expansion_signals": 0
     },
     "running": {
       "registered": 270,
@@ -45,24 +47,28 @@
       "pending_configurations": 265,
       "execution_failures": 0,
       "registered_interactions": 67,
-      "verified_interactions": 1
+      "verified_interactions": 1,
+      "observed_dependency_signals": 0,
+      "observed_expansion_signals": 0
     },
     "cycling": {
       "registered": 1440,
       "control": "ex-c-00162",
       "sessions_per_configuration": 28,
-      "physical_results": 1108,
+      "physical_results": 1156,
       "exact_reused_results": 0,
-      "physical_workout_replays": 31024,
+      "physical_workout_replays": 32368,
       "exact_reused_workout_results": 0,
       "blockers": [
         "pending_registered_replays"
       ],
       "development_selection": null,
-      "pending_configurations": 332,
+      "pending_configurations": 284,
       "execution_failures": 0,
       "registered_interactions": 129,
-      "verified_interactions": 112
+      "verified_interactions": 112,
+      "observed_dependency_signals": 0,
+      "observed_expansion_signals": 0
     }
   }
 }
