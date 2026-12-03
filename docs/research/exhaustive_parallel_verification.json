@@ -1,0 +1,170 @@
+{
+  "checkpoint": "bad5157c3bb9e7f455a5177a80281a7f7b1b7747",
+  "runtime": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+  "registered": 105120,
+  "verified_configurations": 326,
+  "verified_workouts": 11828,
+  "rescored_configurations": 326,
+  "historical_recoveries": [
+    {
+      "configurations": [
+        "ex-r-00000",
+        "ex-r-00001"
+      ],
+      "all_recovered": true
+    },
+    {
+      "configurations": [
+        "ex-w-00000",
+        "ex-w-00001",
+        "ex-w-00002",
+        "ex-w-00003"
+      ],
+      "all_recovered": true
+    }
+  ],
+  "modes": {
+    "walking": {
+      "verified_batches": 3,
+      "verified_configurations": 12,
+      "verified_workouts": 2436,
+      "rescored_configurations": 12,
+      "unscored_verified_configurations": 0,
+      "terminal_execution_failures": 0,
+      "witnessed_cells": {
+        "legacy_offered": 1,
+        "motion_current_fix": 9,
+        "motion_zheng_fix": 3,
+        "native_counter_selected": 2,
+        "oak_sample": 10,
+        "p01_offered": 11,
+        "p02_adaptive": 10,
+        "quality_adaptive": 1,
+        "quality_stock": 11,
+        "research_step_adapter_selected": 10,
+        "state_fixed_alpha_update": 1,
+        "state_heading_joseph_update": 10,
+        "state_raw_update": 1,
+        "stock_gate_applied": 11
+      },
+      "unobserved_witness_cells": {},
+      "partition_crossing_batches": [
+        {
+          "receipt": "ex-w-00099_ex-w-67391.json",
+          "sha256": "b650cfbb0f521a31301d3a57134ffe4dbcf8b258d6136fa6d39419f2aa7b277b",
+          "ids": [
+            "ex-w-00099",
+            "ex-w-00430",
+            "ex-w-15552",
+            "ex-w-67391"
+          ]
+        }
+      ],
+      "partitions": [
+        {
+          "range": "00000-23039",
+          "registered": 23040,
+          "verified": 11,
+          "remaining": 23029
+        },
+        {
+          "range": "23040-46079",
+          "registered": 23040,
+          "verified": 0,
+          "remaining": 23040
+        },
+        {
+          "range": "46080-69119",
+          "registered": 23040,
+          "verified": 1,
+          "remaining": 23039
+        }
+      ]
+    },
+    "running": {
+      "verified_batches": 5,
+      "verified_configurations": 10,
+      "verified_workouts": 880,
+      "rescored_configurations": 10,
+      "unscored_verified_configurations": 0,
+      "terminal_execution_failures": 0,
+      "witnessed_cells": {
+        "legacy_offered": 1,
+        "motion_current_fix": 9,
+        "motion_zheng_fix": 1,
+        "native_counter_selected": 9,
+        "p01_offered": 9,
+        "p02_adaptive": 9,
+        "quality_adaptive": 1,
+        "quality_stock": 9,
+        "research_step_adapter_selected": 1,
+        "state_fixed_alpha_update": 1,
+        "state_heading_joseph_update": 9,
+        "stock_gate_applied": 9,
+        "xu_observer_sample": 1
+      },
+      "unobserved_witness_cells": {},
+      "partition_crossing_batches": [
+        {
+          "receipt": "ex-r-00108_ex-r-33587.json",
+          "sha256": "2d6d20a12aff24ea25677d7cb73c650636fa27286befb5f119f2194b7180f8e7",
+          "ids": [
+            "ex-r-00108",
+            "ex-r-33587"
+          ]
+        }
+      ],
+      "partitions": [
+        {
+          "range": "00000-17279",
+          "registered": 17280,
+          "verified": 9,
+          "remaining": 17271
+        },
+        {
+          "range": "17280-34559",
+          "registered": 17280,
+          "verified": 1,
+          "remaining": 17279
+        }
+      ]
+    },
+    "cycling": {
+      "verified_batches": 26,
+      "verified_configurations": 304,
+      "verified_workouts": 8512,
+      "rescored_configurations": 304,
+      "unscored_verified_configurations": 0,
+      "terminal_execution_failures": 0,
+      "witnessed_cells": {
+        "iae_window": 72,
+        "igg3_weight": 72,
+        "legacy_offered": 1,
+        "motion_current_fix": 103,
+        "motion_imm_fix": 101,
+        "motion_zheng_fix": 100,
+        "p01_offered": 303,
+        "p02_adaptive": 72,
+        "p02_fixed": 72,
+        "quality_adaptive": 1,
+        "quality_stock": 303,
+        "state_cartesian_update": 144,
+        "state_fixed_alpha_update": 15,
+        "state_heading_joseph_update": 72,
+        "state_heading_simplified_update": 72,
+        "state_raw_update": 1,
+        "stock_gate_applied": 303
+      },
+      "unobserved_witness_cells": {},
+      "partition_crossing_batches": [],
+      "partitions": [
+        {
+          "range": "00000-01439",
+          "registered": 1440,
+          "verified": 304,
+          "remaining": 1136
+        }
+      ]
+    }
+  }
+}

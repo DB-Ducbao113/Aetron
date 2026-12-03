@@ -4,10 +4,10 @@ The register contains **105,120** configurations and **17,112,960** planned conf
 
 | Mode | Verified configurations | Logical replays complete | Remaining unexecuted |
 | --- | ---: | ---: | ---: |
-| Walking | 8 | 1,624 | 14,029,736 |
-| Running | 4 | 352 | 3,040,928 |
-| Cycling | 160 | 4,480 | 35,840 |
-| Total | 172 | 6,456 | 17,106,504 |
+| Walking | 12 | 2,436 | 14,028,924 |
+| Running | 10 | 880 | 3,040,400 |
+| Cycling | 304 | 8,512 | 31,808 |
+| Total | 326 | 11,828 | 17,101,132 |
 
 ## Completed runtime evidence
 
@@ -23,7 +23,7 @@ The Running native-only adapter was exercised on all 88 SHL windows as part of s
 
 ## Execution and remaining work
 
-Three detached workers use the frozen experimental runtime. Batched Record execution shares an immutable input cache and streams worker output. Full output receipts and trajectory arrays stay in the ignored local store. The public artifacts contain scores, support, statuses and digests. The scheduler continues in registry order independent of observed scores, with restart by verified IDs. Recompute the local snapshot with the scorer, interaction exporter and scalar publisher after new receipts are written. The tracked snapshot is the evidence cutoff for this commit.
+Each of the six disjoint partitions uses a detached checkout of the frozen runtime. The coordinator admits at most two replay workers at a time within the measured host budget. The independent audit checked all 326 scored configurations against their receipts, session membership and runtime activation witnesses. It found zero duplicate configuration IDs or terminal execution failures. Batched Record execution shares immutable inputs and streams results to the local receipt store. The scheduler advances within each partition in registry order and resumes from verified IDs. [Partition and capacity evidence](PARALLEL_EXHAUSTIVE_EXECUTION.md) · [Independent verification snapshot](exhaustive_parallel_verification.json)
 
 | Engineering batch | Configurations | Host time | Peak RSS | Compressed full output |
 | --- | ---: | ---: | ---: | ---: |

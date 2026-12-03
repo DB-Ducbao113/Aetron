@@ -4,17 +4,17 @@
     "walking": {
       "registered": 69120,
       "control": "ex-w-15552",
-      "physically_executed_configurations": 8,
+      "physically_executed_configurations": 12,
       "exact_reused_logical_evaluations": 0,
-      "physical_primary_evaluations": 1624,
-      "logical_replays_completed": 1624,
+      "physical_primary_evaluations": 2436,
+      "logical_replays_completed": 2436,
       "statuses": {
-        "PARTIALLY_IDENTIFIABLE": 6,
-        "FAILED_GUARD": 2,
-        "PENDING": 69112
+        "PARTIALLY_IDENTIFIABLE": 8,
+        "FAILED_GUARD": 4,
+        "PENDING": 69108
       },
       "planned_replays": 14031360,
-      "remaining_unexecuted": 14029736,
+      "remaining_unexecuted": 14028924,
       "execution_or_replay_failures": 0,
       "production_eligible": 0,
       "ranking_released": false
@@ -22,16 +22,16 @@
     "running": {
       "registered": 34560,
       "control": "ex-r-00108",
-      "physically_executed_configurations": 4,
+      "physically_executed_configurations": 10,
       "exact_reused_logical_evaluations": 0,
-      "physical_primary_evaluations": 352,
-      "logical_replays_completed": 352,
+      "physical_primary_evaluations": 880,
+      "logical_replays_completed": 880,
       "statuses": {
-        "PARTIALLY_IDENTIFIABLE": 4,
-        "PENDING": 34556
+        "PARTIALLY_IDENTIFIABLE": 10,
+        "PENDING": 34550
       },
       "planned_replays": 3041280,
-      "remaining_unexecuted": 3040928,
+      "remaining_unexecuted": 3040400,
       "execution_or_replay_failures": 0,
       "production_eligible": 0,
       "ranking_released": false
@@ -39,27 +39,27 @@
     "cycling": {
       "registered": 1440,
       "control": "ex-c-00162",
-      "physically_executed_configurations": 160,
+      "physically_executed_configurations": 304,
       "exact_reused_logical_evaluations": 0,
-      "physical_primary_evaluations": 4480,
-      "logical_replays_completed": 4480,
+      "physical_primary_evaluations": 8512,
+      "logical_replays_completed": 8512,
       "statuses": {
-        "COMPLETE": 123,
-        "FAILED_GUARD": 37,
-        "PENDING": 1280
+        "COMPLETE": 231,
+        "FAILED_GUARD": 73,
+        "PENDING": 1136
       },
       "planned_replays": 40320,
-      "remaining_unexecuted": 35840,
+      "remaining_unexecuted": 31808,
       "execution_or_replay_failures": 0,
       "production_eligible": 0,
       "ranking_released": false
     }
   },
   "statuses": {
-    "PARTIALLY_IDENTIFIABLE": 10,
-    "FAILED_GUARD": 39,
-    "PENDING": 104948,
-    "COMPLETE": 123
+    "PARTIALLY_IDENTIFIABLE": 18,
+    "FAILED_GUARD": 77,
+    "PENDING": 104794,
+    "COMPLETE": 231
   },
   "registration_sha256": "c38356d7543640f32e561264daebf2b6da6d78bc12975f802867c1a8ab7d6c55",
   "input_manifest_sha256": "d1bffe7f6e4b4464c2660185fd4e74167743995b3ad6efb5fe165bb62b77da3e",
@@ -67,12 +67,12 @@
   "adapter_sha256": "61e7295f2b7e808b9d9a0642798b73c3df88fdf505bf9cff0f7649f90b410374",
   "scorer_sha256": "b7d5edd2a4e4b593555376a373d99d51394a2a22fb30e723b3217b0c2630a157",
   "registered": 105120,
-  "physically_executed_configurations": 172,
-  "physical_primary_evaluations": 6456,
+  "physically_executed_configurations": 326,
+  "physical_primary_evaluations": 11828,
   "exact_reused_logical_evaluations": 0,
-  "logical_replays_completed": 6456,
+  "logical_replays_completed": 11828,
   "planned_replays": 17112960,
-  "remaining_unexecuted": 17106504,
+  "remaining_unexecuted": 17101132,
   "execution_or_replay_failures": 0,
   "production_eligible": 0
 }
