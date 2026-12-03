@@ -23,6 +23,7 @@ class Sensors {
   final rotation = StreamController<GyroscopeEvent>.broadcast(sync: true);
   final CounterAdapter counter;
   late final StepTrackingService service;
+  int osDeliveries = 0;
   void imu(List? raw, List? linear, List? gyro, DateTime at) {
     if (raw != null) accel.add(AccelerometerEvent(raw[0], raw[1], raw[2], at));
     if (linear != null) linearAccel.add(UserAccelerometerEvent(linear[0], linear[1], linear[2], at));
@@ -30,6 +31,7 @@ class Sensors {
   }
   void count(int value, DateTime at, DateTime? capture) {
     if (!counter.isStreaming) return;
+    osDeliveries++;
     counter.samples.add(StepSensorSample(rawSteps: value, timestamp: capture ?? at,
       capturedAt: capture, receivedTimestamp: at, source: StepSensorSource.pedometerPlugin));
   }

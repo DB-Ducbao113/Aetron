@@ -55,6 +55,8 @@ def harness(post):
                       "\niodAcquisitionServiceProvider.overrideWithValue(iod),"
                       "\niodStorageProvider.overrideWithValue(MemoryIod()),") if post else "",
         "REQUIRE_ISAR": "true" if post else "false",
+        "CHECK_FALLBACK": ("if (hasCounter && !hasRawAccel) "
+                           "expect(sensors.osDeliveries, isPositive, reason: 'Missing IMU must reach OS fallback');") if post else "",
         "DRAIN": "" if post else "await integratedRemoteSync;",
         "CLEANUP": "iod.dispose();" if post else "integratedPersistGps = null; integratedPersistStep = null;",
         "CLIENT": "'coverage': (jsonDecode(row.routeMatchMetricsJson) as Map)['coverage']," if post else "",

@@ -148,11 +148,12 @@ def write_sessions(output, rows):
     metrics = ["mode", "distance_m", "duration_s", "moving_s", "steps", "calories_kcal"]
     output_fields = fields + [f"{method}_{metric}" for method in METHODS[:4] for metric in metrics]
     diagnostics = ["storage", "sources", "auto_pause_entries", "failure", "worker_failure", "worker_delta_m", "worker_reconciliation"]
+    recording = ("gps_raw_count", "step_raw_count", "step_sources")
     support = ("elapsed_active_ms", "supported_moving_ms", "confirmed_stationary_ms",
                "unknown_active_ms", "coverage_completeness", "moving_availability", "metric_availability")
-    output_fields += [f"{arm}_{key}" for arm in ("pre", "post") for key in diagnostics + list(support)]
+    output_fields += [f"{arm}_{key}" for arm in ("pre", "post") for key in diagnostics + list(recording + support)]
     with output.open("w", newline="", encoding="utf-8") as stream:
-        writer = csv.DictWriter(stream, fieldnames=output_fields)
+        writer = csv.DictWriter(stream, fieldnames=output_fields, lineterminator="\n")
         writer.writeheader()
         for row in rows:
             t = row["track"]
@@ -164,6 +165,9 @@ def write_sessions(output, rows):
                     values.update({f"{arm}_{stage}_{key}": value.get(stage, {}).get(key) for key in metrics})
                 client = value.get("client", {})
                 values[f"{arm}_storage"] = client.get("storage")
+                for key in recording:
+                    datum = client.get(key)
+                    values[f"{arm}_{key}"] = "|".join(datum) if isinstance(datum, list) else datum
                 coverage = client.get("coverage") or {}
                 for key in support:
                     datum = coverage.get(key)

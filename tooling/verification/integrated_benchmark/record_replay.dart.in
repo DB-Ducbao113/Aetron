@@ -91,7 +91,9 @@ double? finite(double? n) => n != null && n.isFinite ? n : null;
 Future<Row> replay(Row track, FakeAsync clockZone, Zone storageZone, WorkoutRepositoryImpl? disk) async {
   final events = (track['events'] as List).cast<List>();
   final locations = Locations();
-  final sensors = Sensors(events.any((e) => e[1] == 'steps'));
+  final hasCounter = events.any((e) => e[1] == 'steps');
+  final hasRawAccel = events.any((e) => e[1] == 'imu' && e[2] != null);
+  final sensors = Sensors(hasCounter);
   final repo = LocalSessions();
   final remote = OfflineRemote();
   final gps = <LocalGPSPoint>[];
@@ -125,9 +127,25 @@ Future<Row> replay(Row track, FakeAsync clockZone, Zone storageZone, WorkoutRepo
     notifier.startWorkout('Walking');
     clockZone.flushMicrotasks();
     expect(locations.fixes.hasListener, isTrue, reason: 'Record GNSS subscription');
+    const platformQuantum = Duration(seconds: 1);
+    var platformTurn = platformQuantum;
+    Future<void> pollPlatform() => storageZone.run(() => Future<void>.delayed(Duration.zero));
+    Future<void> advance(Duration target) async {
+      while (platformTurn <= target) {
+        clockZone.elapse(platformTurn - clockZone.elapsed);
+        await pollPlatform();
+        platformTurn += platformQuantum;
+      }
+      if (target > clockZone.elapsed) clockZone.elapse(target - clockZone.elapsed);
+    }
+    await pollPlatform();
     for (final row in events) {
       final elapsed = Duration(microseconds: row[0] as int);
-      if (elapsed > clockZone.elapsed) clockZone.elapse(elapsed - clockZone.elapsed);
+      if (platformTurn <= elapsed) {
+        await advance(elapsed);
+      } else if (elapsed > clockZone.elapsed) {
+        clockZone.elapse(elapsed - clockZone.elapsed);
+      }
       final at = stamp(row[0] as int);
       switch (row[1]) {
         case 'gps':
@@ -148,7 +166,8 @@ Future<Row> replay(Row track, FakeAsync clockZone, Zone storageZone, WorkoutRepo
       clockZone.flushMicrotasks();
     }
     final end = Duration(microseconds: track['end_us'] as int);
-    clockZone.elapse(end - clockZone.elapsed);
+    await advance(end);
+    @@CHECK_FALLBACK@@
     await notifier.stopWorkout();
     @@DRAIN@@
     final state = container.read(workoutSessionProvider);
@@ -187,7 +206,8 @@ Future<Row> replay(Row track, FakeAsync clockZone, Zone storageZone, WorkoutRepo
         'mode': row.mode, 'distance_m': row.distanceKm * 1000,
         'duration_s': row.durationSec, 'moving_s': row.movingTimeSec,
         'steps': row.steps, 'calories_kcal': row.caloriesKcal,
-        'gps_raw_count': gps.length, 'step_raw_count': steps.length,
+        'gps_raw_count': storedGps.length, 'step_raw_count': storedSteps.length,
+        'step_sources': storedSteps.map((step) => step.deviceSource).toSet().toList(),
         @@CLIENT@@
       },
       'worker_input': {
@@ -236,7 +256,9 @@ void main() {
     final debug = debugPrint;
     final diagnostics = <String>[];
     debugPrint = (message, {wrapWidth}) {
-      if (message != null && message.startsWith('[LocalDB]')) print(message);
+      if (message != null && (message.startsWith('[LocalDB]') ||
+          (Platform.environment['AETRON_INTEGRATED_TRACE_STEPS'] == 'true' &&
+              message.contains('[Steps]')))) print(message);
       if (message != null && (message.contains('Error stopping workout') || message.contains('startup failed'))) {
         diagnostics.add(message.split('\n').first);
       }
@@ -270,11 +292,12 @@ void main() {
             failureStack = stack;
           });
         });
-        for (var turn = 0; turn < 2000 && result == null && error == null; turn++) {
+        final wall = Stopwatch()..start();
+        while (wall.elapsed < const Duration(seconds: 20) && result == null && error == null) {
           scheduler.elapse(Duration.zero);
           // A dependency may finish a platform-independent cancellation from
           // the root event loop. The playback clock stays fixed at testEnd.
-          if (result == null && error == null) await Future<void>.delayed(const Duration(milliseconds: 1));
+          if (result == null && error == null) await Future<void>.delayed(Duration.zero);
         }
         if (error != null) Error.throwWithStackTrace(error!, failureStack!);
         if (result == null) throw StateError('${track['id']}: terminal replay did not settle');

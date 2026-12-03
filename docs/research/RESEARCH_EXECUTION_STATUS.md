@@ -804,6 +804,10 @@ Replayed `08b8ae8` and post-integration runtime on matching public references. W
 
 On runtime `10e2980` the standard Flutter suite completed with 976 PASS, 31 SKIP and zero failures. Flutter analyze returned no issues, Deno passed 148/148, WP14 strict re-passed 25/25 and EC-P6-03 re-passed 2/2 with the exported Dart result. The original timing failure (506.273 ?s/fix against 500 ?s/fix) and post-completion durability failure are retained in the report. BENCH-01 measured 172.5 ?s/fix in the final comprehensive standard run. HAPT plus app-policy CIOD replays passed 7/7 with the correct data root, and the Oxford/Brajdic group including author Java parity passed 7/7. The full external tag sweep remains red for unavailable assets and device fixtures as documented. Embedded PostgreSQL applied all 35 migrations only with explicitly simulated managed services. P8 F01?F14 remain NOT TESTED, protected G06/Z3 and production acceptance remain BLOCKED, and Walking's ShakeUnlock negative control is still FAIL. [Validation report](POST_IMPLEMENTATION_VALIDATION_20261203.md)
 
+## 5.41 Integrated Walking Core Engine replay, 2026-12-03
+
+Submitted host benchmark on Dryad v6 protocol `CAR24-PAIR-v1`. The 146 complete-channel tracks had PRE/POST terminal client MAE of 57.40/44.72 m and MAPE of 15.49/12.69%. Both pins yielded 203/203 terminal records and 203/203 canonical worker outputs. PRE native Isar coverage was 0/203 due to its historical collection IDs. POST Isar readback was 203/203. POST client–worker agreement was 197/203 to 1 mm, with zero claims of exact raw replay. Archived Timed Walk had lower wheel error on the 131 matched complete-channel tracks. P8 device gates and protected G06/Z3 remain open. [Integrated report](INTEGRATED_SYSTEM_BENCHMARK_20261203.md)
+
 ## 6. Per-WP review packet (copy for each submission)
 
 ```text
