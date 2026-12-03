@@ -1,0 +1,27 @@
+import 'dart:convert';
+import 'dart:io';
+
+final factorialCell = jsonDecode(Platform.environment['AETRON_FACTORIAL_CELL']!) as Map<String, dynamic>;
+final factorialCalls = <String, int>{};
+List<List<Object>> factorialReconstruction = [];
+late DateTime factorialOrigin;
+
+bool factorialIs(String factor, String choice) => factorialCell[factor] == choice;
+
+void factorialHit(String key) => factorialCalls.update(key, (count) => count + 1, ifAbsent: () => 1);
+
+void factorialStart(DateTime now) {
+  factorialOrigin = now;
+  factorialCalls.clear();
+  factorialReconstruction = [];
+}
+
+double? factorialCadence(double? sourceCadence) {
+  if (sourceCadence != null) factorialHit('source_cadence_available');
+  if (sourceCadence == null || factorialIs('cadence', 'window')) {
+    factorialHit('count_window_called');
+    return null;
+  }
+  factorialHit('source_cadence_selected');
+  return sourceCadence;
+}

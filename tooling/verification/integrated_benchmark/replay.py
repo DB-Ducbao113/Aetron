@@ -157,8 +157,8 @@ def edit(stack, checkout, name, transform):
     path.write_text(transform(original.decode() if original else ""), encoding="utf-8")
 
 
-def run(checkout, arm, flutter, deno, source, out, isar_library):
-    pin = POST if arm == "post" else PRE
+def run(checkout, arm, flutter, deno, source, out, isar_library, *, experiment=None):
+    pin = experiment.pin if experiment else POST if arm == "post" else PRE
     if git(checkout, "rev-parse", "HEAD") != pin or git(checkout, "status", "--porcelain"):
         raise ValueError(f"{arm} requires a clean checkout of {pin}")
     if subprocess.run(["git", "symbolic-ref", "-q", "HEAD"], cwd=checkout).returncode == 0:
@@ -188,7 +188,10 @@ def run(checkout, arm, flutter, deno, source, out, isar_library):
         for name in (TEST, WORKER):
             if (checkout / name).exists():
                 raise ValueError(f"Instrumentation file already exists: {name}")
-        edit(stack, checkout, TEST, lambda _: harness(arm == "post"))
+        test_source = harness(arm == "post")
+        if experiment:
+            test_source = experiment.install(stack, checkout, test_source, env)
+        edit(stack, checkout, TEST, lambda _: test_source)
         print(f"{arm} Record {pin}", flush=True)
         with (out / f"{arm}-flutter.log").open("w") as log:
             subprocess.run([flutter, "test", "--no-pub", "--concurrency=1", "--reporter=expanded",
@@ -204,7 +207,8 @@ def run(checkout, arm, flutter, deno, source, out, isar_library):
         raise RuntimeError(f"Unexpected modifications in {checkout}")
     (out / f"{arm}-receipt.json").write_text(json.dumps({"runtime_sha": pin, "input_sha256": sha256(source),
                                                         "debug_location": False, "debug_mock_playback": False,
-                                                        "host_result_sha256": sha256(out / f"{arm}-results.jsonl")},
+                                                        "host_result_sha256": sha256(out / f"{arm}-results.jsonl"),
+                                                        **(experiment.receipt if experiment else {})},
                                                        indent=2) + "\n")
 
 

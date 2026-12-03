@@ -7,7 +7,7 @@ from pathlib import Path
 
 from dataset import sha256
 
-CONTROL = "661f85e"
+CONTROL = "661f85e33d2cb1dfb6f2cb720879072d46142a67"
 CLOSED = "e595ff1e5e73261fb936e01d85b53a6487e49dea"
 ESTIMATORS = ("heading_joseph", "heading_simplified", "cartesian_cv", "cartesian_igg3",
               "cartesian_iae", "cartesian_igg3_iae")
