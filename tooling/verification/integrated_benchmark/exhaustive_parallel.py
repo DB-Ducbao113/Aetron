@@ -16,6 +16,7 @@ import subprocess
 import sys
 from time import monotonic, sleep
 
+from architecture_factorial import registered as factorial_registration
 from exhaustive_campaign import PARTITIONS
 from exhaustive_primary import EXPERIMENT_RUNTIME, PRIMARY, load
 
@@ -23,6 +24,7 @@ GIB = 1024 ** 3
 # The verified batches stay at 4/2/12. Reservations round up their replay
 # high-water measurements and include room for the Flutter and Deno wrappers.
 BATCH_SIZE = {"walking": 4, "running": 2, "cycling": 12}
+RUNNING_PROBES = ("ex-r-00027", "ex-r-00054", "ex-r-00109", "ex-r-00110", "ex-r-00135", "ex-r-00162")
 RESERVATION_GIB = {"walking": 9.0, "running": 14.0, "cycling": 8.0}
 PRIORITY = ("running-a", "running-b", "cycling", "walking-a", "walking-b", "walking-c")
 SCRIPT = Path(__file__).with_name("exhaustive_campaign.py")
@@ -155,15 +157,20 @@ def capacity_to_release(host, resident, name, swap_growth, swapout_growth):
 class ReceiptIndex:
     """Track terminal membership. The campaign and scorer verify receipt bytes."""
 
-    def __init__(self, root):
+    def __init__(self, root, rosters=None):
         self.root = root
+        self.rosters = rosters
         self._receipts = {}
         self._failures = {}
+        self._aliases = {}
+        self.reused = {}
 
     def refresh(self):
         complete = defaultdict(set)
         failed = defaultdict(set)
+        reused = defaultdict(set)
         for mode in ("walking", "running", "cycling"):
+            aliases = list((self.root / "reuse" / mode).glob("*.json"))
             for path in sorted((self.root / "receipts" / mode).glob("*.json")):
                 if path not in self._receipts:
                     self._receipts[path] = [cell["id"] for cell in load(path)["batch"]]
@@ -178,12 +185,25 @@ class ReceiptIndex:
                         raise ValueError(f"Unrecognized failure receipt at {path}")
                     self._failures[path] = failure["configuration_id"]
                 failed[mode].add(self._failures[path])
+            for path in aliases:
+                if path not in self._aliases:
+                    value = load(path)
+                    if value["kind"] != "EXACT_REUSE" or value["target_configuration_id"] != path.stem:
+                        raise ValueError(f"Unrecognized exact reuse receipt at {path}")
+                    self._aliases[path] = value["donor_configuration_id"]
+                if self._aliases[path] not in complete[mode] or path.stem in complete[mode] | failed[mode]:
+                    raise ValueError(f"Exact reuse conflicts with physical receipt membership at {path}")
+                reused[mode].add(path.stem)
         completed, settled = {}, {}
         for name, (mode, first, last) in PARTITIONS.items():
             identifiers = (f"ex-{mode[0]}-{number:05d}" for number in range(first, last + 1))
-            matched = {uid for uid in identifiers if uid in complete[mode] or uid in failed[mode]}
+            if self.rosters is not None:
+                identifiers = self.rosters[name]
+            terminal = complete[mode] | failed[mode] | reused[mode]
+            matched = {uid for uid in identifiers if uid in terminal}
             settled[name] = len(matched)
             completed[name] = len(matched & complete[mode])
+            self.reused[name] = len(matched & reused[mode])
         return settled, completed
 
 
@@ -217,15 +237,22 @@ def hold_legacy_locks(primary, stack, partitions):
             raise ValueError(f"Wait for the legacy {mode} campaign to drain before repartitioning") from error
 
 
-def start_worker(name, primary, worktree, state, quantum_minutes, lock_fd):
+def start_worker(name, primary, worktree, state, quantum_minutes, lock_fd, exact_reuse=False,
+                 architecture_factorial=False):
     mode = PARTITIONS[name][0]
     drain = state / f"{name}.drain"
     drain.unlink(missing_ok=True)
+    args = ["--architecture-factorial"] if architecture_factorial else []
+    if exact_reuse:
+        args.append("--exact-reuse")
+        if name == "running-a" and not architecture_factorial:
+            for probe in RUNNING_PROBES:
+                args.extend(("--priority-cell", probe))
     with (state / f"{name}.log").open("ab") as worker_log:
         process = subprocess.Popen(
             [sys.executable, str(SCRIPT), str(primary), str(worktree), mode,
              "--partition", name, "--batch-size", str(BATCH_SIZE[mode]),
-             "--hours", str(quantum_minutes / 60), "--drain-file", str(drain)],
+             "--hours", str(quantum_minutes / 60), "--drain-file", str(drain), *args],
             stdout=worker_log, stderr=subprocess.STDOUT, start_new_session=True,
             # Keep the capacity lease until admitted workers exit, even if the
             # coordinator crashes and another instance tries to take its place.
@@ -243,12 +270,13 @@ def drain_worker(name, worker):
 
 
 def write_state(path, host, resident, accounted, waiting, blocked, swap_growth, swapout_growth,
-                reasons, draining, reserved_next, throughput):
+                reasons, draining, reserved_next, throughput, physical, reused):
     info = {"host": vars(host), "swap_growth_gib": swap_growth, "swapout_growth_gib": swapout_growth,
             "memory_budget_gib": host.benchmark_budget, "system_memory_reserve_gib": SYSTEM_RESERVE_GIB,
             "reserved_gib": reserved(resident), "actual_process_tree_gib": resident,
             "actual_aggregate_rss_gib": sum(resident.values()),
             "terminal_configuration_counts": accounted, "queued_partitions": list(waiting),
+            "physical_configuration_counts": physical, "exact_reused_configuration_counts": reused,
             "process_failures": blocked, "draining_partitions": draining, "drain_reasons": reasons,
             "reserved_next_partition": reserved_next,
             "throughput": throughput,
@@ -259,12 +287,15 @@ def write_state(path, host, resident, accounted, waiting, blocked, swap_growth, 
     pending.replace(path)
 
 
-def schedule(primary, worktrees, state, stop_file, quantum_minutes, poll_seconds, lease):
+def schedule(primary, worktrees, state, stop_file, quantum_minutes, poll_seconds, lease, exact_reuse=False,
+             rosters=None):
     queue = deque(worktrees)
-    index = ReceiptIndex(primary)
+    index = ReceiptIndex(primary, rosters)
     active = {}
     blocked = {}
-    target = {name: last - first + 1 for name, (_, first, last) in PARTITIONS.items()}
+    target = ({name: len(ids) for name, ids in rosters.items()} if rosters is not None else
+              {name: last - first + 1 for name, (_, first, last) in PARTITIONS.items()})
+    status_name = "architecture-factorial-status.json" if rosters is not None else "scheduler-status.json"
     stopping = False
     started = monotonic()
     queued_since = dict.fromkeys(queue, started)
@@ -340,7 +371,8 @@ def schedule(primary, worktrees, state, stop_file, quantum_minutes, poll_seconds
                     if not admission_blocks(host, resident, name, swap_growth, swapout_growth):
                         queue.remove(name)
                         active[name] = start_worker(name, primary, worktrees[name], state,
-                                                    quantum_minutes, lease.fileno())
+                                                    quantum_minutes, lease.fileno(), exact_reuse,
+                                                    architecture_factorial=rosters is not None)
                         resident[name] = 0.0
                         if name == reserved_next:
                             reserved_next = None
@@ -349,9 +381,10 @@ def schedule(primary, worktrees, state, stop_file, quantum_minutes, poll_seconds
                           "replay_sessions_per_minute": total_sessions * 60 / elapsed,
                           "recent_replay_sessions_per_minute": (total_sessions - oldest_total) * 60
                           / max(now - oldest_time, 1)}
-            write_state(state / "scheduler-status.json", host, resident, accounted, queue, blocked,
+            write_state(state / status_name, host, resident, accounted, queue, blocked,
                         swap_growth, swapout_growth, reasons,
-                        [name for name, worker in active.items() if worker.draining], reserved_next, throughput)
+                        [name for name, worker in active.items() if worker.draining], reserved_next, throughput,
+                        completed, index.reused)
             if active or queue:
                 sleep(poll_seconds)
     finally:
@@ -369,6 +402,8 @@ def main():
     parser.add_argument("--quantum-minutes", type=float, default=60)
     parser.add_argument("--poll-seconds", type=int, default=5)
     parser.add_argument("--mode", choices=tuple(BATCH_SIZE), help="Admit only partitions for this activity")
+    parser.add_argument("--architecture-factorial", action="store_true", help="Admit only the frozen factorial cells")
+    parser.add_argument("--exact-reuse", action="store_true", help="Admit workers with proven exact reuse")
     args = parser.parse_args()
     if args.quantum_minutes <= 0 or not 2 <= args.poll_seconds <= 60:
         parser.error("Invalid timing limits")
@@ -388,8 +423,14 @@ def main():
         partitions = tuple(name for name in PRIORITY if args.mode in (None, PARTITIONS[name][0]))
         hold_legacy_locks(primary, stack, partitions)
         worktrees = verify_worktrees(args.worktrees, partitions)
+        rosters = None
+        if args.architecture_factorial:
+            scopes = factorial_registration(primary)
+            rosters = {name: frozenset(uid for uid in scopes[mode]["configurations"]
+                                       if first <= int(uid.rsplit("-", 1)[1]) <= last)
+                       for name, (mode, first, last) in PARTITIONS.items()}
         return schedule(primary, worktrees, state, state / "stop", args.quantum_minutes,
-                        args.poll_seconds, lease)
+                        args.poll_seconds, lease, args.exact_reuse, rosters=rosters)
 
 
 if __name__ == "__main__":

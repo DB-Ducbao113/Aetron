@@ -1,6 +1,7 @@
 """Resume a deterministic exhaustive replay worker on a dedicated worktree."""
 
 import argparse
+from collections import deque
 from contextlib import contextmanager
 import fcntl
 import json
@@ -11,7 +12,9 @@ import shutil
 import subprocess
 from time import monotonic
 
+from architecture_factorial import registered as factorial_registration
 from exhaustive_primary import EXPERIMENT_RUNTIME, RESEARCH, digest, load
+from exhaustive_reuse import RULES, ReuseStore, group_key
 from exhaustive_run import partition, registry, save_batch, source_hash
 
 PARTITIONS = {
@@ -81,6 +84,25 @@ def recorded_failures(directory, registered, owned, implementation, frozen):
     return failed
 
 
+def eligible_batches(cells, size, reuse, failed, draining):
+    pending = deque(cells)
+    while pending and not draining():
+        batch, deferred, groups = [], [], set()
+        while pending and len(batch) < size and not draining():
+            cell = pending.popleft()
+            key = group_key(cell)
+            if cell["id"] not in failed and reuse.accept(cell):
+                print(f"REUSED {cell['id']}", flush=True)
+            elif key in groups:
+                deferred.append(cell)
+            else:
+                batch.append(cell)
+                groups.add(key)
+        pending.extendleft(reversed(deferred))
+        if batch:
+            yield batch
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("primary", type=Path)
@@ -91,9 +113,12 @@ def main():
     parser.add_argument("--minimum-free-gib", type=float, default=50)
     parser.add_argument("--wait-lock", action="store_true")
     parser.add_argument("--partition", choices=tuple(PARTITIONS))
+    parser.add_argument("--architecture-factorial", action="store_true", help="Use the frozen reduced activity roster")
     parser.add_argument("--drain-file", type=Path, help="Finish the current batch and release the worktree")
     parser.add_argument("--limit-batches", type=int, help="Maximum number of batches to start")
     parser.add_argument("--retry-failures", action="store_true", help="Retry failed cells from earlier runs once")
+    parser.add_argument("--exact-reuse", action="store_true", help="Use verified frozen-cohort donor receipts")
+    parser.add_argument("--priority-cell", action="append", default=[], help="Pending registered proof probe")
     args = parser.parse_args()
     if (args.batch_size < 1 or args.minimum_free_gib < 0 or (args.hours is not None and args.hours <= 0)
             or (args.limit_batches is not None and args.limit_batches < 1)):
@@ -121,8 +146,26 @@ def main():
           campaign_lock(scope_lock, args.wait_lock)):
         all_cells = {row["id"]: row for row in registry(root, mode)}
         owned = partition_cells(all_cells, args.partition)
+        priority = []
+        if args.architecture_factorial:
+            scope = factorial_registration(root)[mode]
+            selected = set(scope["configurations"])
+            if not selected <= all_cells.keys():
+                raise ValueError("Factorial IDs must belong to the historical registry")
+            owned = {uid: cell for uid, cell in owned.items() if uid in selected}
+            if mode != "cycling":
+                priority = [uid for uid in (scope["control"], *(uid for entry in scope["interactions"]
+                            for uid in entry["cells"])) if uid in owned]
+        if not set(args.priority_cell) <= owned.keys():
+            parser.error("Priority probes must belong to the active partition")
         done = canonical_state(root, mode, all_cells, frozen, implementation, owned)
         failed = recorded_failures(fail_dir, all_cells, owned, implementation, frozen)
+        reuse = None
+        if mode in RULES and (args.exact_reuse or (root / "reuse" / mode).is_dir()):
+            reuse = ReuseStore(root, mode, all_cells, input_verified=True)
+            done.update(reuse.validated(owned))
+        if mode not in RULES and any((root / "reuse" / mode).glob("*.json")):
+            raise ValueError(f"No approved exact reuse rule for {mode}")
         deadline = monotonic() + args.hours * 3600 if args.hours else float("inf")
 
         def draining():
@@ -156,9 +199,12 @@ def main():
                     os.replace(temp, fail_dir / f"{uid}.json")
             else:
                 name = batch[0]["id"] + "_" + batch[-1]["id"]
-                if (root / "receipts" / mode / f"{name}.json").exists():
+                receipt = root / "receipts" / mode / f"{name}.json"
+                if receipt.exists():
                     for cell in batch:
                         archive_failure(cell["id"])
+                    if reuse:
+                        reuse.add_batch(receipt)
 
         def archive_failure(uid):
             current = fail_dir / f"{uid}.json"
@@ -171,8 +217,12 @@ def main():
         for uid in done & failed:
             archive_failure(uid)
         pending = owned.keys() - (done if args.retry_failures else done | failed)
-        remaining = (cell for uid, cell in owned.items() if uid in pending)
-        for index, batch in enumerate(partition(remaining, args.batch_size)):
+        ordered = dict.fromkeys((*args.priority_cell, *priority, *owned))
+        remaining = (owned[uid] for uid in ordered if uid in pending)
+        batches = (eligible_batches(remaining, args.batch_size, reuse, failed, draining)
+                   if args.exact_reuse and reuse else partition(remaining, args.batch_size))
+        index = 0
+        while True:
             if draining():
                 print(f"DRAINED {args.partition or mode} at batch boundary", flush=True)
                 return
@@ -186,11 +236,16 @@ def main():
             if free < args.minimum_free_gib:
                 print(f"STOP {free:.1f} GiB free; resume after freeing disk", flush=True)
                 return
+            batch = next(batches, None)
+            if batch is None:
+                break
             execute(batch)
+            index += 1
             if draining():
                 print(f"DRAINED {args.partition or mode} at batch boundary", flush=True)
                 return
-        print(f"{args.partition or mode} roster accounted for", flush=True)
+        status = "DRAINED at batch boundary" if draining() else "roster accounted for"
+        print(f"{args.partition or mode} {status}", flush=True)
 
 
 if __name__ == "__main__":

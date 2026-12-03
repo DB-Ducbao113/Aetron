@@ -82,6 +82,11 @@ class ExhaustiveParallelTest(unittest.TestCase):
             settled, completed = ledger.refresh()
             self.assertEqual([settled[name] for name in ("walking-a", "walking-b", "walking-c")], [1, 1, 1])
             self.assertEqual([completed[name] for name in ("walking-a", "walking-b", "walking-c")], [1, 1, 0])
+            rosters = {name: set() for name in settled}
+            rosters["walking-b"].add("ex-w-23040")
+            reduced, physical = ReceiptIndex(root, rosters).refresh()
+            self.assertEqual(sum(reduced.values()), 1)
+            self.assertEqual(physical["walking-b"], 1)
             (receipts / "duplicate.json").write_text(json.dumps(payload))
             with self.assertRaisesRegex(ValueError, "Duplicate successful receipt"):
                 ledger.refresh()

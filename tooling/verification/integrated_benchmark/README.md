@@ -194,10 +194,26 @@ uses reference support from the separate reference file.
 
 ### Exhaustive primary study
 
+The active [architecture-aware factorial protocol](../../../docs/research/ARCHITECTURE_AWARE_FACTORIAL_PROTOCOL.md)
+uses 648 Walking, 270 Running and the full 1,440 Cycling configurations. The
+commands below still prepare the full historical registry and primary inputs.
+After any existing coordinator drains, resume the revised scope with
+
+```sh
+python3 "$bench/exhaustive_parallel.py" "$primary" "$worktrees" \
+  --architecture-factorial --exact-reuse --quantum-minutes 30
+```
+
+Use the `bench`, `primary` and `worktrees` values below. The revised coordinator
+shares the existing verified raw receipts and writes live scope counts to
+`parallel/architecture-factorial-status.json`. Cycling resumes in historical
+ID order. Walking and Running start from the applicable control and registered
+contrasts. The `--exact-reuse` option checks proven Walking length aliases
+against their original physical receipts.
+
 Prepare the registered primary selection cohorts from the exact confirmation
 cache. The receipt and the scorer verify the tracked plan and source digests.
-The 105,120 cells stay in play. The registry sorts compatible choices without
-consulting outcomes.
+The historical registry preserves all 105,120 cells in stable order.
 
 ```sh
 bench=tooling/verification/integrated_benchmark
