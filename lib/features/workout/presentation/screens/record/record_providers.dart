@@ -142,7 +142,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
   final Ref _ref;
   final WorkoutRecordingCoordinator _recordingCoordinator;
   final WorkoutTrackingEngine _trackingEngine = const WorkoutTrackingEngine();
-  final GpsSmoothingService _gpsSmoothingService = GpsSmoothingService();
+  GpsSmoothingService _gpsSmoothingService = GpsSmoothingService();
   final WorkoutSessionFinalizer _sessionFinalizer =
       const WorkoutSessionFinalizer();
   final WorkoutSessionLifecycle _sessionLifecycle =
@@ -338,6 +338,9 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       recordingSource: _defaultRecordingSource(activityType),
     );
     _resetRuntimeTrackingState();
+    _gpsSmoothingService = GpsSmoothingService.forActivity(
+      startPlan.activityType,
+    );
     _recordingOwnerId = _ref.read(currentUserIdProvider) ?? 'local_user';
     LocalDB.registerRecording(sessionId);
     _legacyEnvironmentHint = startPlan.environmentHint;
@@ -1825,10 +1828,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       // Phone shake still produces Xu detections. Keep their evidence while
       // excluding this source from workout steps, cadence and GPS fallback.
       _recordXuObservation(rawDelta, update.timestamp);
-      state = state.copyWith(
-        currentCadenceSpm: 0,
-        avgCadenceSpm: 0,
-      );
+      state = state.copyWith(currentCadenceSpm: 0, avgCadenceSpm: 0);
       return;
     }
 
@@ -2136,7 +2136,8 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       position,
       isStationaryByGps: smoothingUpdate.isStationary,
     );
-    shouldAddDistance = shouldAddDistance &&
+    shouldAddDistance =
+        shouldAddDistance &&
         !freezeMetrics &&
         !_trackingEngine.shouldSuppressUnresolvedGpsEdge(
           position: position,

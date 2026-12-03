@@ -4,6 +4,7 @@ import 'package:fitness_exercise_application/features/workout/domain/services/gn
 
 import 'package:fitness_exercise_application/core/constants/debug_config.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/ekf/extended_kalman_filter.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/ekf/innovation_adaptive_filter.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gnss_correction/adaptive_gnss_correction_engine.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gnss_correction/gnss_correction_interface.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gps_validation_models.dart';
@@ -33,6 +34,12 @@ enum GpsFilterAlgorithm {
 
   /// Original Fixed Alpha with turn-boost filter (Historical baseline).
   fixedAlpha,
+
+  /// Accepted GNSS coordinates with the shared stationary marker hold.
+  acceptedGnss,
+
+  /// Cartesian constant-velocity Kalman filter with fixed observation model.
+  cartesianCv,
 }
 
 class GpsSmoothingService {
@@ -41,6 +48,15 @@ class GpsSmoothingService {
   final IGnssCorrectionEngine? _gnssCorrectionEngine;
   final bool enableGnssCorrection;
   final bool enableShadowMode;
+  late final _cartesian = InnovationAdaptiveKalmanFilter(
+    enableIae: false,
+    enableIgg3: false,
+  );
+  static final _cartesianOrigin = DateTime.fromMillisecondsSinceEpoch(
+    0,
+    isUtc: true,
+  );
+  DateTime _cartesianTime = _cartesianOrigin;
 
   /// Duration after which a GPS absence is treated as a major blackout gap.
   static const double kGpsGapThresholdSec = 5.0;
@@ -82,13 +98,36 @@ class GpsSmoothingService {
                  enableShadowMode ?? kEnableGnssCorrectionShadowMode,
            );
 
+  /// Selects a fresh live display estimator for one Record session.
+  factory GpsSmoothingService.forActivity(String activityType) {
+    if (const bool.hasEnvironment('FLOWFIT_GPS_FILTER_ALGO')) {
+      return GpsSmoothingService();
+    }
+    return GpsSmoothingService(
+      algorithm: switch (activityType.toLowerCase()) {
+        'walking' => GpsFilterAlgorithm.acceptedGnss,
+        'cycling' => GpsFilterAlgorithm.cartesianCv,
+        _ => GpsFilterAlgorithm.ekf4State,
+      },
+    );
+  }
+
   /// Human-readable identifier of the active smoothing algorithm.
-  String get algorithmName => algorithm == GpsFilterAlgorithm.ekf4State
-      ? (enableGnssCorrection ? 'aekf_4state' : 'ekf_4state')
-      : 'fixed_alpha';
+  String get algorithmName => switch (algorithm) {
+    GpsFilterAlgorithm.ekf4State =>
+      enableGnssCorrection ? 'aekf_4state' : 'ekf_4state',
+    GpsFilterAlgorithm.fixedAlpha => 'fixed_alpha',
+    GpsFilterAlgorithm.acceptedGnss => 'accepted_gnss',
+    GpsFilterAlgorithm.cartesianCv => 'cartesian_cv',
+  };
 
   /// Resets filter state (e.g. at workout start, mode flip, or after long GPS blackout)
   void reset() {
+    if (algorithm == GpsFilterAlgorithm.cartesianCv) {
+      _cartesian.reset();
+      _cartesianTime = _cartesianOrigin;
+      return;
+    }
     _ekf.reset();
     _gnssCorrectionEngine?.reset();
   }
@@ -107,7 +146,7 @@ class GpsSmoothingService {
     bool resetAnchor = false,
   }) {
     final researchMotion =
-        algorithm == GpsFilterAlgorithm.ekf4State && enableGnssCorrection;
+        algorithm != GpsFilterAlgorithm.fixedAlpha && enableGnssCorrection;
     final confidence = _confidenceFor(
       accuracyMeters: accuracyMeters,
       speedMs: speedMs,
@@ -208,13 +247,22 @@ class GpsSmoothingService {
     if (resetAnchor ||
         previousSmoothedPoint == null ||
         gpsGapDurationSec > kGpsGapThresholdSec) {
-      _ekf.reset();
-      _ekf.init(
-        initialPoint: acceptedPoint,
-        initialAccuracyMeters: accuracyMeters,
-        initialSpeedMs: speedMs.isFinite && speedMs >= 0 ? speedMs : 0,
-        initialHeadingDeg: researchMotion ? validHeading : null,
-      );
+      if (algorithm == GpsFilterAlgorithm.cartesianCv) {
+        reset();
+        _cartesian.update(
+          point: acceptedPoint,
+          timestamp: _cartesianTime,
+          accuracyMeters: accuracyMeters,
+        );
+      } else if (algorithm != GpsFilterAlgorithm.acceptedGnss) {
+        _ekf.reset();
+        _ekf.init(
+          initialPoint: acceptedPoint,
+          initialAccuracyMeters: accuracyMeters,
+          initialSpeedMs: speedMs.isFinite && speedMs >= 0 ? speedMs : 0,
+          initialHeadingDeg: researchMotion ? validHeading : null,
+        );
+      }
       return acceptedPoint;
     }
 
@@ -222,6 +270,21 @@ class GpsSmoothingService {
         isStationary && acceptedDelta < _stationaryFreezeMeters(activityType);
     if (freezeMarker && !researchMotion) {
       return previousSmoothedPoint;
+    }
+
+    if (algorithm == GpsFilterAlgorithm.acceptedGnss) {
+      return freezeMarker ? previousSmoothedPoint : acceptedPoint;
+    }
+    if (algorithm == GpsFilterAlgorithm.cartesianCv) {
+      _cartesianTime = _cartesianTime.add(
+        Duration(microseconds: (timeDeltaSec * 1e6).round()),
+      );
+      final estimate = _cartesian.update(
+        point: acceptedPoint,
+        timestamp: _cartesianTime,
+        accuracyMeters: accuracyMeters,
+      );
+      return freezeMarker ? previousSmoothedPoint : estimate.position;
     }
 
     if (algorithm == GpsFilterAlgorithm.fixedAlpha) {
