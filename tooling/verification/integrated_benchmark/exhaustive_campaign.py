@@ -11,37 +11,74 @@ import shutil
 import subprocess
 from time import monotonic
 
-from exhaustive_primary import RESEARCH, digest, load
+from exhaustive_primary import EXPERIMENT_RUNTIME, RESEARCH, digest, load
 from exhaustive_run import partition, registry, save_batch, source_hash
+
+PARTITIONS = {
+    "walking-a": ("walking", 0, 23039),
+    "walking-b": ("walking", 23040, 46079),
+    "walking-c": ("walking", 46080, 69119),
+    "running-a": ("running", 0, 17279),
+    "running-b": ("running", 17280, 34559),
+    "cycling": ("cycling", 0, 1439),
+}
 
 
 @contextmanager
-def campaign_lock(path, wait):
+def campaign_lock(path, wait, *, shared=False):
     with path.open("a") as handle:
-        flag = 0 if wait else fcntl.LOCK_NB
+        mode = fcntl.LOCK_SH if shared else fcntl.LOCK_EX
         try:
-            fcntl.flock(handle, fcntl.LOCK_EX | flag)
+            fcntl.flock(handle, mode if wait else mode | fcntl.LOCK_NB)
         except BlockingIOError as error:
             raise ValueError(f"Another campaign owns {path.stem}") from error
         yield
 
 
-def canonical_state(root, mode, registered, manifest, implementation):
+def partition_cells(registered, name):
+    if name is None:
+        return registered
+    mode, first, last = PARTITIONS[name]
+    expected = [f"ex-{mode[0]}-{index:05d}" for index in range(first, last + 1)]
+    if any(uid not in registered for uid in expected):
+        raise ValueError(f"Registered IDs do not cover {name}")
+    return {uid: registered[uid] for uid in expected}
+
+
+def canonical_state(root, mode, registered, manifest, implementation, owned=None):
     done = set()
     for receipt in sorted((root / "receipts" / mode).glob("*.json")):
         value = load(receipt)
-        if value["adapter_sha256"] != implementation:
+        cells = value["batch"]
+        if owned is not None and not any(cell["id"] in owned for cell in cells):
+            continue
+        if value["adapter_sha256"] != implementation or value["runtime_sha"] != EXPERIMENT_RUNTIME:
             raise ValueError(f"Run directory contains another adapter revision: {receipt}")
         if value["input_sha256"] != manifest["input_sha256"]:
             raise ValueError(f"Run directory contains another sensor cohort: {receipt}")
         if digest(receipt.with_suffix(".jsonl.gz")) != value["compressed_output_sha256"]:
             raise ValueError(f"Replay digest mismatch: {receipt}")
-        for cell in value["batch"]:
+        for cell in cells:
             uid = cell["id"]
             if registered.get(uid) != cell or uid in done:
                 raise ValueError(f"Invalid or duplicate completed configuration: {uid}")
             done.add(uid)
     return done
+
+
+def recorded_failures(directory, registered, owned, implementation, frozen):
+    failed = set()
+    for path in directory.glob("*.json"):
+        if path.stem not in registered:
+            raise ValueError(f"Unregistered failed cell: {path}")
+        if path.stem not in owned:
+            continue
+        record = load(path)
+        if (record["adapter_sha256"] != implementation or record["input_sha256"] != frozen["input_sha256"]
+                or record["configuration_id"] != path.stem):
+            raise ValueError(f"Unrecognized failure receipt: {path}")
+        failed.add(path.stem)
+    return failed
 
 
 def main():
@@ -53,9 +90,16 @@ def main():
     parser.add_argument("--hours", type=float, help="Optional elapsed time budget")
     parser.add_argument("--minimum-free-gib", type=float, default=50)
     parser.add_argument("--wait-lock", action="store_true")
+    parser.add_argument("--partition", choices=tuple(PARTITIONS))
+    parser.add_argument("--drain-file", type=Path, help="Finish the current batch and release the worktree")
+    parser.add_argument("--limit-batches", type=int, help="Maximum number of batches to start")
+    parser.add_argument("--retry-failures", action="store_true", help="Retry failed cells from earlier runs once")
     args = parser.parse_args()
-    if args.batch_size < 1 or args.minimum_free_gib < 0 or (args.hours is not None and args.hours <= 0):
+    if (args.batch_size < 1 or args.minimum_free_gib < 0 or (args.hours is not None and args.hours <= 0)
+            or (args.limit_batches is not None and args.limit_batches < 1)):
         parser.error("Invalid resource budget")
+    if args.partition and PARTITIONS[args.partition][0] != args.mode:
+        parser.error("Partition does not belong to the requested mode")
     files, ceiling = resource.getrlimit(resource.RLIMIT_NOFILE)
     preferred = 8192 if ceiling == resource.RLIM_INFINITY else min(8192, ceiling)
     if files < preferred:
@@ -72,23 +116,29 @@ def main():
     implementation = source_hash()
     fail_dir = root / "failures" / mode
     fail_dir.mkdir(parents=True, exist_ok=True)
-    with campaign_lock(root / f"{mode}-campaign.lock", args.wait_lock):
+    scope_lock = root / f"{args.partition}-partition.lock" if args.partition else root / f"{mode}-legacy.lock"
+    with (campaign_lock(root / f"{mode}-campaign.lock", args.wait_lock, shared=args.partition is not None),
+          campaign_lock(scope_lock, args.wait_lock)):
         all_cells = {row["id"]: row for row in registry(root, mode)}
-        done = canonical_state(root, mode, all_cells, frozen, implementation)
-        failed = set()
-        for path in fail_dir.glob("*.json"):
-            if load(path)["adapter_sha256"] != implementation or path.stem not in all_cells:
-                raise ValueError(f"Unrecognized failure receipt: {path}")
-            failed.add(path.stem)
+        owned = partition_cells(all_cells, args.partition)
+        done = canonical_state(root, mode, all_cells, frozen, implementation, owned)
+        failed = recorded_failures(fail_dir, all_cells, owned, implementation, frozen)
         deadline = monotonic() + args.hours * 3600 if args.hours else float("inf")
 
+        def draining():
+            return args.drain_file is not None and args.drain_file.exists()
+
         def execute(batch):
+            if draining():
+                return
             if source_hash() != implementation:
                 raise ValueError("Batch runner changed during campaign")
             try:
                 save_batch(root, checkout, mode, batch, frozen)
             except subprocess.CalledProcessError as exc:
                 if len(batch) > 1:
+                    if draining():
+                        return
                     center = len(batch) // 2
                     execute(batch[:center])
                     execute(batch[center:])
@@ -102,10 +152,33 @@ def main():
                                              for x in p.glob("*.log")}}
                     temp = fail_dir / f".{uid}.json"
                     temp.write_text(json.dumps(record, indent=2) + "\n")
+                    archive_failure(uid)
                     os.replace(temp, fail_dir / f"{uid}.json")
+            else:
+                name = batch[0]["id"] + "_" + batch[-1]["id"]
+                if (root / "receipts" / mode / f"{name}.json").exists():
+                    for cell in batch:
+                        archive_failure(cell["id"])
 
-        remaining = (cell for uid, cell in all_cells.items() if uid not in done | failed)
-        for batch in partition(remaining, args.batch_size):
+        def archive_failure(uid):
+            current = fail_dir / f"{uid}.json"
+            if current.exists():
+                history = fail_dir / "history"
+                history.mkdir(exist_ok=True)
+                os.replace(current, history / f"{uid}-{digest(current)}.json")
+
+        # Clean up an old failure marker if a crash followed the success receipt.
+        for uid in done & failed:
+            archive_failure(uid)
+        pending = owned.keys() - (done if args.retry_failures else done | failed)
+        remaining = (cell for uid, cell in owned.items() if uid in pending)
+        for index, batch in enumerate(partition(remaining, args.batch_size)):
+            if draining():
+                print(f"DRAINED {args.partition or mode} at batch boundary", flush=True)
+                return
+            if args.limit_batches is not None and index >= args.limit_batches:
+                print(f"STOP batch limit for {args.partition or mode}", flush=True)
+                return
             if monotonic() >= deadline:
                 print("STOP elapsed resource budget; resume with the same command", flush=True)
                 return
@@ -114,7 +187,10 @@ def main():
                 print(f"STOP {free:.1f} GiB free; resume after freeing disk", flush=True)
                 return
             execute(batch)
-        print(f"{mode} roster accounted for", flush=True)
+            if draining():
+                print(f"DRAINED {args.partition or mode} at batch boundary", flush=True)
+                return
+        print(f"{args.partition or mode} roster accounted for", flush=True)
 
 
 if __name__ == "__main__":
