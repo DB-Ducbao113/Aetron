@@ -1,0 +1,620 @@
+{
+  "walking": {
+    "Oxford detector × fallback length": {
+      "cells": [
+        "ex-w-15552",
+        "ex-w-15660",
+        "ex-w-15579",
+        "ex-w-15687"
+      ],
+      "pending_cells": [
+        "ex-w-15660",
+        "ex-w-15579",
+        "ex-w-15687"
+      ],
+      "effects": null
+    },
+    "Window cadence × fallback length": {
+      "cells": [
+        "ex-w-15552",
+        "ex-w-15606",
+        "ex-w-15579",
+        "ex-w-15633"
+      ],
+      "pending_cells": [
+        "ex-w-15606",
+        "ex-w-15579",
+        "ex-w-15633"
+      ],
+      "effects": null
+    },
+    "Window cadence × environment preference": {
+      "cells": [
+        "ex-w-15552",
+        "ex-w-15606",
+        "ex-w-15553",
+        "ex-w-15607"
+      ],
+      "pending_cells": [
+        "ex-w-15606",
+        "ex-w-15553",
+        "ex-w-15607"
+      ],
+      "effects": null
+    },
+    "Fallback length × environment preference": {
+      "cells": [
+        "ex-w-15552",
+        "ex-w-15579",
+        "ex-w-15553",
+        "ex-w-15580"
+      ],
+      "pending_cells": [
+        "ex-w-15579",
+        "ex-w-15553",
+        "ex-w-15580"
+      ],
+      "effects": null
+    }
+  },
+  "running": {
+    "IMM stopping × MagIO": {
+      "cells": [
+        "ex-r-00108",
+        "ex-r-00117",
+        "ex-r-00111",
+        "ex-r-00120"
+      ],
+      "pending_cells": [
+        "ex-r-00117",
+        "ex-r-00111",
+        "ex-r-00120"
+      ],
+      "effects": null
+    },
+    "Zheng dwell × direct iOS HMM": {
+      "cells": [
+        "ex-r-00108",
+        "ex-r-00126",
+        "ex-r-00114",
+        "ex-r-00132"
+      ],
+      "pending_cells": [
+        "ex-r-00126",
+        "ex-r-00114",
+        "ex-r-00132"
+      ],
+      "effects": null
+    }
+  },
+  "cycling": {
+    "Heading correction × covariance update": {
+      "cells": [
+        "ex-c-00018",
+        "ex-c-00090",
+        "ex-c-00054",
+        "ex-c-00126"
+      ],
+      "pending_cells": [],
+      "effects": {
+        "TuWienBike:phase_native": {
+          "distance_absolute": {
+            "main_first": {
+              "effect": 0.0,
+              "groups": 2,
+              "bootstrap_95": null
+            },
+            "main_second": {
+              "effect": 0.0,
+              "groups": 2,
+              "bootstrap_95": null
+            },
+            "interaction": {
+              "effect": 0.0,
+              "groups": 2,
+              "bootstrap_95": null
+            }
+          },
+          "position_mse": {
+            "main_first": {
+              "effect": -5.369328419740049,
+              "groups": 2,
+              "bootstrap_95": null
+            },
+            "main_second": {
+              "effect": 0.0,
+              "groups": 2,
+              "bootstrap_95": null
+            },
+            "interaction": {
+              "effect": 0.0,
+              "groups": 2,
+              "bootstrap_95": null
+            }
+          },
+          "speed_mae": {
+            "main_first": {
+              "effect": 0.0,
+              "groups": 2,
+              "bootstrap_95": null
+            },
+            "main_second": {
+              "effect": 0.0,
+              "groups": 2,
+              "bootstrap_95": null
+            },
+            "interaction": {
+              "effect": 0.0,
+              "groups": 2,
+              "bootstrap_95": null
+            }
+          }
+        },
+        "TuWienBike:phase_masked": {
+          "distance_absolute": {
+            "main_first": {
+              "effect": 0.0,
+              "groups": 2,
+              "bootstrap_95": null
+            },
+            "main_second": {
+              "effect": 0.0,
+              "groups": 2,
+              "bootstrap_95": null
+            },
+            "interaction": {
+              "effect": 0.0,
+              "groups": 2,
+              "bootstrap_95": null
+            }
+          },
+          "position_mse": {
+            "main_first": {
+              "effect": -5.416475186530059,
+              "groups": 2,
+              "bootstrap_95": null
+            },
+            "main_second": {
+              "effect": 0.0,
+              "groups": 2,
+              "bootstrap_95": null
+            },
+            "interaction": {
+              "effect": 0.0,
+              "groups": 2,
+              "bootstrap_95": null
+            }
+          },
+          "reconstruction_mse": {
+            "main_first": {
+              "effect": 0.0,
+              "groups": 2,
+              "bootstrap_95": null
+            },
+            "main_second": {
+              "effect": 0.0,
+              "groups": 2,
+              "bootstrap_95": null
+            },
+            "interaction": {
+              "effect": 0.0,
+              "groups": 2,
+              "bootstrap_95": null
+            }
+          },
+          "speed_mae": {
+            "main_first": {
+              "effect": 0.0,
+              "groups": 2,
+              "bootstrap_95": null
+            },
+            "main_second": {
+              "effect": 0.0,
+              "groups": 2,
+              "bootstrap_95": null
+            },
+            "interaction": {
+              "effect": 0.0,
+              "groups": 2,
+              "bootstrap_95": null
+            }
+          }
+        },
+        "TuWienBike:phase_code_native": {
+          "distance_absolute": {
+            "main_first": {
+              "effect": 0.0,
+              "groups": 4,
+              "bootstrap_95": null
+            },
+            "main_second": {
+              "effect": 0.0,
+              "groups": 4,
+              "bootstrap_95": null
+            },
+            "interaction": {
+              "effect": 0.0,
+              "groups": 4,
+              "bootstrap_95": null
+            }
+          },
+          "position_mse": {
+            "main_first": {
+              "effect": 56.66269925207808,
+              "groups": 4,
+              "bootstrap_95": null
+            },
+            "main_second": {
+              "effect": 0.0,
+              "groups": 4,
+              "bootstrap_95": null
+            },
+            "interaction": {
+              "effect": 0.0,
+              "groups": 4,
+              "bootstrap_95": null
+            }
+          },
+          "speed_mae": {
+            "main_first": {
+              "effect": 0.0,
+              "groups": 4,
+              "bootstrap_95": null
+            },
+            "main_second": {
+              "effect": 0.0,
+              "groups": 4,
+              "bootstrap_95": null
+            },
+            "interaction": {
+              "effect": 0.0,
+              "groups": 4,
+              "bootstrap_95": null
+            }
+          }
+        },
+        "TuWienBike:phase_code_masked": {
+          "distance_absolute": {
+            "main_first": {
+              "effect": 0.0,
+              "groups": 4,
+              "bootstrap_95": null
+            },
+            "main_second": {
+              "effect": 0.0,
+              "groups": 4,
+              "bootstrap_95": null
+            },
+            "interaction": {
+              "effect": 0.0,
+              "groups": 4,
+              "bootstrap_95": null
+            }
+          },
+          "position_mse": {
+            "main_first": {
+              "effect": 32.09145203159772,
+              "groups": 4,
+              "bootstrap_95": null
+            },
+            "main_second": {
+              "effect": 0.0,
+              "groups": 4,
+              "bootstrap_95": null
+            },
+            "interaction": {
+              "effect": 0.0,
+              "groups": 4,
+              "bootstrap_95": null
+            }
+          },
+          "reconstruction_mse": {
+            "main_first": {
+              "effect": 0.0,
+              "groups": 4,
+              "bootstrap_95": null
+            },
+            "main_second": {
+              "effect": 0.0,
+              "groups": 4,
+              "bootstrap_95": null
+            },
+            "interaction": {
+              "effect": 0.0,
+              "groups": 4,
+              "bootstrap_95": null
+            }
+          },
+          "speed_mae": {
+            "main_first": {
+              "effect": 0.0,
+              "groups": 4,
+              "bootstrap_95": null
+            },
+            "main_second": {
+              "effect": 0.0,
+              "groups": 4,
+              "bootstrap_95": null
+            },
+            "interaction": {
+              "effect": 0.0,
+              "groups": 4,
+              "bootstrap_95": null
+            }
+          }
+        }
+      }
+    },
+    "Estimator × route reconstruction": {
+      "cells": [
+        "ex-c-00162",
+        "ex-c-00018",
+        "ex-c-00144",
+        "ex-c-00000"
+      ],
+      "pending_cells": [],
+      "effects": {
+        "TuWienBike:phase_native": {
+          "distance_absolute": {
+            "main_first": {
+              "effect": 0.0,
+              "groups": 2,
+              "bootstrap_95": null
+            },
+            "main_second": {
+              "effect": 0.0,
+              "groups": 2,
+              "bootstrap_95": null
+            },
+            "interaction": {
+              "effect": 0.0,
+              "groups": 2,
+              "bootstrap_95": null
+            }
+          },
+          "position_mse": {
+            "main_first": {
+              "effect": 6.211800451886824,
+              "groups": 2,
+              "bootstrap_95": null
+            },
+            "main_second": {
+              "effect": 0.0,
+              "groups": 2,
+              "bootstrap_95": null
+            },
+            "interaction": {
+              "effect": 0.0,
+              "groups": 2,
+              "bootstrap_95": null
+            }
+          },
+          "speed_mae": {
+            "main_first": {
+              "effect": 0.0,
+              "groups": 2,
+              "bootstrap_95": null
+            },
+            "main_second": {
+              "effect": 0.0,
+              "groups": 2,
+              "bootstrap_95": null
+            },
+            "interaction": {
+              "effect": 0.0,
+              "groups": 2,
+              "bootstrap_95": null
+            }
+          }
+        },
+        "TuWienBike:phase_masked": {
+          "distance_absolute": {
+            "main_first": {
+              "effect": 0.0,
+              "groups": 2,
+              "bootstrap_95": null
+            },
+            "main_second": {
+              "effect": 0.0,
+              "groups": 2,
+              "bootstrap_95": null
+            },
+            "interaction": {
+              "effect": 0.0,
+              "groups": 2,
+              "bootstrap_95": null
+            }
+          },
+          "position_mse": {
+            "main_first": {
+              "effect": 6.26303436896603,
+              "groups": 2,
+              "bootstrap_95": null
+            },
+            "main_second": {
+              "effect": 0.0,
+              "groups": 2,
+              "bootstrap_95": null
+            },
+            "interaction": {
+              "effect": 0.0,
+              "groups": 2,
+              "bootstrap_95": null
+            }
+          },
+          "reconstruction_mse": {
+            "main_first": {
+              "effect": 0.0,
+              "groups": 2,
+              "bootstrap_95": null
+            },
+            "main_second": {
+              "effect": 0.01712994969201298,
+              "groups": 2,
+              "bootstrap_95": null
+            },
+            "interaction": {
+              "effect": 0.0,
+              "groups": 2,
+              "bootstrap_95": null
+            }
+          },
+          "speed_mae": {
+            "main_first": {
+              "effect": 0.0,
+              "groups": 2,
+              "bootstrap_95": null
+            },
+            "main_second": {
+              "effect": 0.0,
+              "groups": 2,
+              "bootstrap_95": null
+            },
+            "interaction": {
+              "effect": 0.0,
+              "groups": 2,
+              "bootstrap_95": null
+            }
+          }
+        },
+        "TuWienBike:phase_code_native": {
+          "distance_absolute": {
+            "main_first": {
+              "effect": 0.0,
+              "groups": 4,
+              "bootstrap_95": null
+            },
+            "main_second": {
+              "effect": 0.0,
+              "groups": 4,
+              "bootstrap_95": null
+            },
+            "interaction": {
+              "effect": 0.0,
+              "groups": 4,
+              "bootstrap_95": null
+            }
+          },
+          "position_mse": {
+            "main_first": {
+              "effect": 23.284907810573458,
+              "groups": 4,
+              "bootstrap_95": null
+            },
+            "main_second": {
+              "effect": 0.0,
+              "groups": 4,
+              "bootstrap_95": null
+            },
+            "interaction": {
+              "effect": 0.0,
+              "groups": 4,
+              "bootstrap_95": null
+            }
+          },
+          "speed_mae": {
+            "main_first": {
+              "effect": 0.0,
+              "groups": 4,
+              "bootstrap_95": null
+            },
+            "main_second": {
+              "effect": 0.0,
+              "groups": 4,
+              "bootstrap_95": null
+            },
+            "interaction": {
+              "effect": 0.0,
+              "groups": 4,
+              "bootstrap_95": null
+            }
+          }
+        },
+        "TuWienBike:phase_code_masked": {
+          "distance_absolute": {
+            "main_first": {
+              "effect": 0.0,
+              "groups": 4,
+              "bootstrap_95": null
+            },
+            "main_second": {
+              "effect": 0.0,
+              "groups": 4,
+              "bootstrap_95": null
+            },
+            "interaction": {
+              "effect": 0.0,
+              "groups": 4,
+              "bootstrap_95": null
+            }
+          },
+          "position_mse": {
+            "main_first": {
+              "effect": 6.9346886816999485,
+              "groups": 4,
+              "bootstrap_95": null
+            },
+            "main_second": {
+              "effect": 0.0,
+              "groups": 4,
+              "bootstrap_95": null
+            },
+            "interaction": {
+              "effect": 0.0,
+              "groups": 4,
+              "bootstrap_95": null
+            }
+          },
+          "reconstruction_mse": {
+            "main_first": {
+              "effect": 0.0,
+              "groups": 4,
+              "bootstrap_95": null
+            },
+            "main_second": {
+              "effect": 0.7117468061393571,
+              "groups": 4,
+              "bootstrap_95": null
+            },
+            "interaction": {
+              "effect": 0.0,
+              "groups": 4,
+              "bootstrap_95": null
+            }
+          },
+          "speed_mae": {
+            "main_first": {
+              "effect": 0.0,
+              "groups": 4,
+              "bootstrap_95": null
+            },
+            "main_second": {
+              "effect": 0.0,
+              "groups": 4,
+              "bootstrap_95": null
+            },
+            "interaction": {
+              "effect": 0.0,
+              "groups": 4,
+              "bootstrap_95": null
+            }
+          }
+        }
+      }
+    },
+    "Preprocessing × quality gate": {
+      "cells": [
+        "ex-c-00162",
+        "ex-c-00882",
+        "ex-c-00522",
+        "ex-c-01242"
+      ],
+      "pending_cells": [
+        "ex-c-00882",
+        "ex-c-00522",
+        "ex-c-01242"
+      ],
+      "effects": null
+    }
+  }
+}

@@ -21,3 +21,19 @@ Within the guard-eligible complete mode-level matrix, report the Pareto front on
 Compile the research harness per activity and use runtime factor switches within batches in detached worktrees pinned to `661f85e`. Compute the canonical worker from the captured native Isar readback. Maintain per-cell receipts and compact streamed session scores separately from restricted/large local full traces. Classify successful but empirically unsupported arms as partially identifiable, retaining numerical outputs for any observable endpoints. Blockers and failures stay registered. Measure engineering throughput, peak memory and disk per activity before scaling. Resume from verified cell receipts and record completed, remaining and reused work without duplicating counts.
 
 The existing application remains the reference until complete mode-level evidence and guard outcomes support another configuration. This task neither authorizes an early default replacement nor exempts physical-device or independent production gates. [Current release evidence](FINAL_INTEGRATED_SYSTEM_BENCHMARK.md)
+
+## Compatibility audit boundary
+
+The declared product counts the compatible integrated treatment levels. It does not treat literature baselines, historical whole-engine versions, or isolated historical fixture toggles as independent factors. Retained benchmark failures are pressures on selection, never grounds for removing an existing runnable level. The old inventory's component-only and incompatible rows remain visible with the following integration distinctions.
+
+| Existing evidence class | Disposition |
+| --- | --- |
+| Median/MAD batch, offline Zheng and historical Adhinugraha experiments | Existing code either needs symmetric future context or does not reproduce the original causal algorithm. A replacement would need an executable causal candidate. |
+| Single-rule GNSS ablations | The registered study has full and disabled Heading correction alongside Cartesian-native and display-only paths. Separate predicate changes in the fixed-factor harness are component evidence. An audit of how to carry each individual historical configuration into the complete runtime remains open. They are outside the numeric claim for this registry until individually frozen and verified. |
+| Unified Bayesian and Rehman PDR | Existing component estimators have a different observation/ownership contract. No defensible full runtime adapter or joint step reference is present. |
+| Oak duration, causal recognition vetoes, Kang, alternatives from author algorithms | Component and archived results are preserved. The exposed artifacts are isolated tests, restricted models or activity classifications without a compatible deployed count/coverage contract. Both deployable Oxford paths remain included despite their nuisance results. |
+| DeepIOD full profiles/CAP/transition families | The existing light-free classifier, MagIO and direct iOS HMM are reachable. Alternative offline input profiles or absent model rights are not emulated by manufacturing Lux, satellite or pressure observations. |
+| Road-map and server reconstruction | A verified exercise-route graph and aligned reference path are absent. Existing hosted correction is a separate service and authority. |
+| Native-only Running variations | Registered and executed where observable. Lack of native observations makes the count path unidentifiable, while the Xu observer and the native-only dispatch can be witnessed. |
+
+No count change has been applied to the published 105,120-shard registry. A finding of complete runtime compatibility for another legacy variant would require a revised freeze and explicit difference count before scoring that extension. [Candidate and evidence ledger](global_system_candidates.tsv) · [Fixed-factor history](WP02_WP03_FIXED_FACTORS_TARGETED_20261201.md)

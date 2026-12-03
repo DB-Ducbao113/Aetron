@@ -1,5 +1,7 @@
 # Final integrated Aetron system benchmark
 
+These adopted defaults are the controls for the subsequent exhaustive search. Its [execution checkpoint](EXHAUSTIVE_CONFIGURATION_RESULTS.md) preserves this build and report while new selection is unresolved.
+
 The application build and Record replay use runtime [`b2f2a97`](https://github.com/DB-Ducbao113/Aetron/commit/b2f2a972561ffb97a9bed2b18cd6db1f09c5a34a). Walking uses accepted GNSS positions for display. Running keeps the heading adaptive extended Kalman filter and native pedometer ownership. Cycling uses Cartesian constant-velocity Kalman filtering and Monotone PCHIP. These are the activity defaults in the application and appear in the persisted measurement audit. [Selected algorithms and architecture](FINAL_SELECTED_ALGORITHMS.md)
 
 The iOS Simulator build completed on Xcode 27.2 and Flutter 3.47.1. Its universal Runner supports arm64 and x86_64. The local simulator archive is `tooling/data/final_integrated_app/Aetron-b2f2a97-ios-simulator.zip`, SHA-256 `34883a10933bdf4e09654ef0c45074efe2732e3fc695c9c2b6fceae2f68ccde5`. The Flutter kernel blob SHA-256 is `21e9d71d191f43161f50560b09c2a0824b17cc06c57ea0118da5076110ff39e9`. The build stamped the Git revision and fingerprint and disabled relaxed-location and mock-playback modes. The benchmark compiles the same application source with host sensor and clock boundaries. The simulator build and host replay are separate artifacts. Neither exercises physical sensor delivery or hosted job dispatch.

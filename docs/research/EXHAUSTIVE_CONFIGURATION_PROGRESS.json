@@ -1,0 +1,78 @@
+{
+  "protocol": "EXHAUSTIVE-PRIMARY-3-v1",
+  "modes": {
+    "walking": {
+      "registered": 69120,
+      "control": "ex-w-15552",
+      "physically_executed_configurations": 8,
+      "exact_reused_logical_evaluations": 0,
+      "physical_primary_evaluations": 1624,
+      "logical_replays_completed": 1624,
+      "statuses": {
+        "PARTIALLY_IDENTIFIABLE": 6,
+        "FAILED_GUARD": 2,
+        "PENDING": 69112
+      },
+      "planned_replays": 14031360,
+      "remaining_unexecuted": 14029736,
+      "execution_or_replay_failures": 0,
+      "production_eligible": 0,
+      "ranking_released": false
+    },
+    "running": {
+      "registered": 34560,
+      "control": "ex-r-00108",
+      "physically_executed_configurations": 4,
+      "exact_reused_logical_evaluations": 0,
+      "physical_primary_evaluations": 352,
+      "logical_replays_completed": 352,
+      "statuses": {
+        "PARTIALLY_IDENTIFIABLE": 4,
+        "PENDING": 34556
+      },
+      "planned_replays": 3041280,
+      "remaining_unexecuted": 3040928,
+      "execution_or_replay_failures": 0,
+      "production_eligible": 0,
+      "ranking_released": false
+    },
+    "cycling": {
+      "registered": 1440,
+      "control": "ex-c-00162",
+      "physically_executed_configurations": 160,
+      "exact_reused_logical_evaluations": 0,
+      "physical_primary_evaluations": 4480,
+      "logical_replays_completed": 4480,
+      "statuses": {
+        "COMPLETE": 123,
+        "FAILED_GUARD": 37,
+        "PENDING": 1280
+      },
+      "planned_replays": 40320,
+      "remaining_unexecuted": 35840,
+      "execution_or_replay_failures": 0,
+      "production_eligible": 0,
+      "ranking_released": false
+    }
+  },
+  "statuses": {
+    "PARTIALLY_IDENTIFIABLE": 10,
+    "FAILED_GUARD": 39,
+    "PENDING": 104948,
+    "COMPLETE": 123
+  },
+  "registration_sha256": "c38356d7543640f32e561264daebf2b6da6d78bc12975f802867c1a8ab7d6c55",
+  "input_manifest_sha256": "d1bffe7f6e4b4464c2660185fd4e74167743995b3ad6efb5fe165bb62b77da3e",
+  "runtime": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+  "adapter_sha256": "61e7295f2b7e808b9d9a0642798b73c3df88fdf505bf9cff0f7649f90b410374",
+  "scorer_sha256": "b7d5edd2a4e4b593555376a373d99d51394a2a22fb30e723b3217b0c2630a157",
+  "registered": 105120,
+  "physically_executed_configurations": 172,
+  "physical_primary_evaluations": 6456,
+  "exact_reused_logical_evaluations": 0,
+  "logical_replays_completed": 6456,
+  "planned_replays": 17112960,
+  "remaining_unexecuted": 17106504,
+  "execution_or_replay_failures": 0,
+  "production_eligible": 0
+}
