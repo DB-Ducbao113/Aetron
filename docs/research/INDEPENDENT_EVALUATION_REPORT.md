@@ -32,6 +32,17 @@ The checked intake is `EMPTY_NOT_AUTHORIZED`. A custodian must attest access, fi
 
 **2026-12-03 · Checked against `b41d6d16496f9ec4e763128ab9f3ec3797c37476`.** The public raw description (Synapse wiki `622818`, ETag `47683100-8030-4665-a00f-a3f12fa3827d`) and the raw folder `syn51723171` identify 20 subject folders. The listing request used `POST /repo/v1/entity/children` with that exact parent and `includeTypes: ["folder"]`. It returned 20 exact pseudonymous folder IDs. The three existing access, aligned-schema and synchronization wiki ETags matched the frozen registration. The prior 374-file versioned nomination remains the offered set. Approved members, protected payload access, empirical reference masks, and protected scores remained at zero. [Publisher raw description](https://www.synapse.org/Synapse:syn51664250/wiki/622818) · [Raw folder](https://www.synapse.org/Synapse:syn51723171) · [Offered membership](closure_independent_membership_20261203.json)
 
+### Exact public source metadata
+
+The versioned listing matched all 374 aligned offerings to their 191 raw acquisition folders using participant, paired placements and orientation. Of those groups, **182** expose all six required raw file references, accounting for **362 of the 374** aligned offerings. The other nine groups all belong to `S004` and each lists the walkway Contact file with no corresponding Sensors file. Their 12 aligned offerings lack support for the specified plate/pass mask. The separate `S007` iPhone-back, Android-thigh 45° folder has both files under lowercase names, with a space before the Sensors extension.
+
+The partial and complete groups together list **1,137** raw versioned file references. The local metadata receipt at `/private/tmp/aetron-system-verification/independent/fda-walking-source-metadata-final.json` records exact `synID@version` pairs and unmatched file roles. Its SHA-256 is `f8ee9bdc7983e7c703a3385ae17e371ab7eb368597f8680f8f3e5540f2592260`. The discovery tool reads public listing metadata and preserves the nine observed exceptions. It produces the receipt from the frozen aligned source membership and the public raw folders. File contents, reference timing, masks and replay eligibility still require custody and review. [Metadata-only discovery](../../tooling/verification/app_validation/discover_fda_walking_sources.py) · [Public metadata API](https://rest-docs.synapse.org/rest/POST/entity/children.html)
+
+```sh
+python3 tooling/verification/app_validation/discover_fda_walking_sources.py \
+  --output /path/to/private/fda-walking-source-metadata.json
+```
+
 ### Reference and replay inputs
 
 | Input | Evidence required from the designated custodian |

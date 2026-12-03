@@ -444,6 +444,11 @@
     },
     "independent": {
       "g06_z3": "BLOCKED",
+      "fda_offered_acquisition_groups": 191,
+      "fda_complete_public_raw_metadata_groups": 182,
+      "fda_aligned_offers_with_complete_raw_metadata": 362,
+      "fda_raw_file_versions_identified": 1137,
+      "fda_groups_missing_walkway_sensor_metadata": 9,
       "approved_members": 0,
       "protected_payloads_opened": 0,
       "protected_scores": 0
