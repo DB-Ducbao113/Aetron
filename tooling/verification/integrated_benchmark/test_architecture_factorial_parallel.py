@@ -6,7 +6,9 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import Mock
 
-from architecture_factorial_parallel import Batch, RunningBatch, choose_batch, pending_cells, resource_blocks, shed_one
+from architecture_factorial_parallel import (
+    Batch, RunningBatch, choose_batch, pending_cells, recent_admission_swapping, resource_blocks, shed_one,
+)
 from exhaustive_campaign import campaign_lock
 from exhaustive_parallel import Host, Worker
 
@@ -48,6 +50,13 @@ class DynamicFactorialTest(unittest.TestCase):
         self.assertEqual(pending["walking"], ("interrupted", "failed"))
         self.assertEqual(pending_cells(scopes, {"done", "interrupted"}, {"leased"}, set(), set())["walking"],
                          ("failed", "failed-twice"))
+
+    def test_earlier_swapout_burst_does_not_block_recovered_host(self):
+        host = replace(self.host, swapout_gib=0.31)
+        samples = [(0, 0, 0, 0), (16, 0, 0.31, 0), (22, 0, 0.31, 0)]
+        growth, swapouts = recent_admission_swapping(samples, 22, host)
+        self.assertEqual((growth, swapouts), (0, 0))
+        self.assertEqual(resource_blocks(host, 9, 5, 4, 0, growth, swapouts, Batch("running", ("next",), 14)), [])
 
     def test_over_budget_drains_one_worker_without_signalling_its_process(self):
         with TemporaryDirectory() as folder:

@@ -224,7 +224,9 @@ estimates derived from the existing replay probes.
 The coordinator checks pressure again before each launch. When sampled RSS
 exceeds 30 GiB or macOS reports critical pressure, the largest resident job
 drains at its next batch boundary and retains its lease through process-group
-exit. The scheduler offers unfinished work again as resources become available.
+exit. The coordinator's own RSS is included. Admission uses swap activity
+from the most recent 20 seconds, and the drain guard uses the two-minute trend.
+The scheduler offers unfinished work again as resources become available.
 `--quantum-minutes` is the time an activity can wait before it gets first claim
 on newly available capacity. The supervisor and per-activity file leases
 exclude other campaign coordinators and standalone campaign workers. Use a

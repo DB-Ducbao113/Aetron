@@ -4,6 +4,7 @@ from collections import Counter, defaultdict, deque
 from dataclasses import asdict, dataclass
 import fcntl
 import json
+import os
 from pathlib import Path
 import signal
 import subprocess
@@ -18,11 +19,12 @@ from exhaustive_parallel import (
 )
 from exhaustive_primary import EXPERIMENT_RUNTIME, PRIMARY, ROOT
 
-# Prefer the established production-size replay batches. When they cannot fit,
+# Prefer the measured full-size replay batches. When they cannot fit,
 # the full-cohort Walking and Cycling probes support smaller dispatches.
 BATCH_PROFILES = {"walking": ((4, RESERVATION_GIB["walking"]), (1, 6.0)),
                   "running": ((2, RESERVATION_GIB["running"]),),
                   "cycling": ((12, RESERVATION_GIB["cycling"]), (4, 4.0), (2, 3.0))}
+ADMISSION_WINDOW_SECONDS = 20
 
 
 @dataclass(frozen=True)
@@ -44,13 +46,22 @@ class RunningBatch:
 def process_usage():
     groups = defaultdict(lambda: [0.0, 0.0])
     cpu = 0.0
-    for line in read_command("ps", "-ax", "-o", "pgid=,rss=,pcpu=").splitlines():
-        group, kib, percent = line.split()
+    coordinator_rss = 0.0
+    for line in read_command("ps", "-ax", "-o", "pid=,pgid=,rss=,pcpu=").splitlines():
+        pid, group, kib, percent = line.split()
+        rss = int(kib) / 1024 ** 2
         usage = groups[int(group)]
-        usage[0] += int(kib) / 1024 ** 2
+        usage[0] += rss
         usage[1] += float(percent) / 100
         cpu += float(percent) / 100
-    return groups, cpu
+        if int(pid) == os.getpid():
+            coordinator_rss = rss
+    return groups, cpu, coordinator_rss
+
+
+def recent_admission_swapping(samples, now, host):
+    window = [sample for sample in samples if sample[0] >= now - ADMISSION_WINDOW_SECONDS]
+    return host.swap_gib - min(sample[1] for sample in window), host.swapout_gib - window[0][2]
 
 
 def resource_blocks(host, reserved, resident, host_cpu, unmet_cpu, swap_growth, swapouts, task):
@@ -102,7 +113,7 @@ def activity_order(mode, scope):
 def checkout_for(worktrees, busy, mode):
     existing = sorted(worktrees.iterdir(), key=lambda p: (not p.name.startswith(mode), p.name))
     for path in existing:
-        if path in busy or not path.is_dir() or (path.name not in PRIORITY and not path.name.startswith("dynamic-")):
+        if path.resolve() in busy or not path.is_dir() or (path.name not in PRIORITY and not path.name.startswith("dynamic-")):
             continue
         try:
             return verify_worktrees(worktrees, (path.name,))[path.name]
@@ -156,7 +167,7 @@ def schedule_factorial(primary, worktrees, state, stack, lease, args):
         activity = stack.enter_context((primary / f"{mode}-campaign.lock").open("a"))
         fcntl.flock(activity, fcntl.LOCK_EX | fcntl.LOCK_NB)
         activity_leases[mode] = activity
-    groups, _ = process_usage()
+    groups, _, _ = process_usage()
     for record in state.glob("factorial-group-*.pid"):
         pid = int(record.stem.rsplit("-", 1)[1])
         if pid in groups:
@@ -186,7 +197,7 @@ def schedule_factorial(primary, worktrees, state, stack, lease, args):
             stopping = stopping or (state / "stop").exists()
             host = measure(primary)
             exited = {pid: batch.worker.process.poll() for pid, batch in active.items()}
-            groups, cpu = process_usage()
+            groups, cpu, coordinator_rss = process_usage()
             # Keep owning a batch through the end of its entire process group.
             # Refresh receipts after polling exits, before offering IDs again.
             accounted, physical = index.refresh()
@@ -217,9 +228,11 @@ def schedule_factorial(primary, worktrees, state, stack, lease, args):
             since, _, previous_swapouts, previous_total = samples[0]
             swap_growth = host.swap_gib - min(sample[1] for sample in samples)
             swapouts = host.swapout_gib - previous_swapouts
-            resident = sum(groups[pid][0] for pid in active)
-            reserved = sum(max(groups[pid][0], batch.task.peak_gib,
-                               peaks[(batch.task.mode, len(batch.task.ids))]) for pid, batch in active.items())
+            admission_growth, admission_swapouts = recent_admission_swapping(samples, now, host)
+            resident = coordinator_rss + sum(groups[pid][0] for pid in active)
+            reserved = coordinator_rss + sum(
+                max(groups[pid][0], batch.task.peak_gib, peaks[(batch.task.mode, len(batch.task.ids))])
+                for pid, batch in active.items())
             unmet_cpu = sum(max(0.0, 1.0 - groups[pid][1]) for pid in active)
             reasons = [reason for reason, hit in (
                 ("actual_ram", resident > MAX_BENCHMARK_GIB),
@@ -242,7 +255,8 @@ def schedule_factorial(primary, worktrees, state, stack, lease, args):
             host_cpu = max(cpu, host.load_one)
 
             def blocks(task):
-                return resource_blocks(host, reserved, resident, host_cpu, unmet_cpu, swap_growth, swapouts, task)
+                return resource_blocks(host, reserved, resident, host_cpu, unmet_cpu,
+                                       admission_growth, admission_swapouts, task)
 
             while not stopping and not reasons and not any(batch.worker.draining for batch in active.values()):
                 task = choose_batch(pending, peaks, blocks, preferred if active else None)
@@ -265,6 +279,7 @@ def schedule_factorial(primary, worktrees, state, stack, lease, args):
             status = {"host": asdict(host), "memory_budget_gib": MAX_BENCHMARK_GIB,
                       "actual_aggregate_rss_gib": resident, "reserved_gib": reserved, "host_cpu_cores": host_cpu,
                       "swap_growth_gib": swap_growth, "swapout_growth_gib": swapouts,
+                      "admission_swap_growth_gib": admission_growth, "admission_swapout_growth_gib": admission_swapouts,
                       "terminal_configuration_counts": accounted, "physical_configuration_counts": physical,
                       "exact_reused_configuration_counts": index.reused, "process_failures": blocked,
                       "failed_configurations": sorted(index.failed_ids & selected_ids),
@@ -285,7 +300,7 @@ def schedule_factorial(primary, worktrees, state, stack, lease, args):
         for pid, batch in active.items():
             drain_worker(str(pid), batch.worker)
         while active:
-            groups, _ = process_usage()
+            groups, _, _ = process_usage()
             for pid, batch in list(active.items()):
                 if batch.worker.process.poll() is not None and pid not in groups:
                     batch.group_record.unlink(missing_ok=True)
