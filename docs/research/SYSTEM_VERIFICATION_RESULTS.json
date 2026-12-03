@@ -404,5 +404,59 @@
     "welcome_screens_observed": 4,
     "password_upgrade_observed": true,
     "athlete_profile_save_http_status": 201
+  },
+  "targeted_closure": {
+    "baseline": "b41d6d16496f9ec4e763128ab9f3ec3797c37476",
+    "integrated_runtime": "4adfec12008919d428333a23974d861a504029a1",
+    "checkpoints": {
+      "hosted_cycling_drift": "b54a39d69a5bf30b3d63a627936857a534b8b50f",
+      "walking_motion": "fc52df2808240b8ee628dced3a44b09d41a7ebcf",
+      "independent_mask_preparation": "77aee9a7008c3827d94251c9101cfcbc6361fc0f",
+      "staging_preflight": "15f5908757dcd8a2ee7606d07d3cda87677a7cb1",
+      "native_permission_test_and_receipts": "965a9de62c7fb8dc1082c9b0b9ea2af15f2fc603"
+    },
+    "regression": {
+      "flutter_passed": 68,
+      "independent_widget_passed": 2,
+      "analyzer_issues": 0,
+      "native_permission_xcuitest_passed": 1,
+      "deployed_contract_deno_passed": 4,
+      "walking_timing_controls_passed": 6,
+      "independent_mask_suite_passed": 26
+    },
+    "walking_exposed_replay": {
+      "sessions": 1398,
+      "changed_scored_fields": 0,
+      "seated_nuisance_trials_positive": 77,
+      "standing_nuisance_trials_positive": 78,
+      "trials_per_posture": 290,
+      "batched_continuous_walking_false_pauses": 2,
+      "g08": "FAIL"
+    },
+    "hosted": {
+      "deployed_worker_version": 15,
+      "missing_migration": "202612020001",
+      "hosted_distance_m": 75,
+      "selected_worker_distance_m": 90.562254879,
+      "isolated_stage": "BLOCKED_FREE_PROJECT_QUOTA",
+      "hosted_custody_cases_verified": 0,
+      "hosted_two_account_rls_retry_idempotency": "NOT_RUN"
+    },
+    "independent": {
+      "g06_z3": "BLOCKED",
+      "approved_members": 0,
+      "protected_payloads_opened": 0,
+      "protected_scores": 0
+    },
+    "physical_device_tested": false,
+    "voiceover_announcement_tested": false,
+    "reports": {
+      "hosted": "HOSTED_SUPABASE_TARGETED_CLOSURE.md",
+      "walking": "WALKING_MOTION_TARGETED_CLOSURE_20261203.md",
+      "simulator": "SIMULATOR_TARGETED_CLOSURE_20261203.md",
+      "independent": "INDEPENDENT_EVALUATION_REPORT.md",
+      "simulator_receipt": "system_verification_evidence/targeted-simulator.json",
+      "signed_build_receipt": "system_verification_evidence/targeted-field-profile.json"
+    }
   }
 }

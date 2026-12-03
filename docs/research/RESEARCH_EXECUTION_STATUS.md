@@ -60,6 +60,8 @@ The unchanged scorer verified 214 Walking, 28 Running and 1,440 Cycling configur
 
 **Final system verification, 2026-12-03.** On real iOS simulators, the owner-provided test account signed in and all three recording modes saved. Isar snapshots verified local durability, raw GPS and checkpoint handling. Hosted accepted the synthetic test UUID and all 16 GPS observations, then selected 75 m where the matching local worker diagnostic preserved 90.562 m. G08 reproduced missing-GNSS Walking nuisance credit and G06/Z3 remains blocked on protected custody and authorization. The Settings version fix passed 21 scoped tests, the actual UI check and standard Flutter with 1,004 passes. The full run retained two physical Isar fixture failures. [Verification report](SYSTEM_VERIFICATION_FINAL.md) · [Defects](FINAL_DEFECT_REGISTER.md) · [Results](SYSTEM_VERIFICATION_RESULTS.json)
 
+**Targeted verification follow-up, 2026-12-03.** Published runtime `4adfec1` passed native iOS Location/Motion acceptance and 68 affected Flutter checks, and produced a signed arm64 Profile IPA. The hosted source comparison confirmed deterministic worker v15 and a separate audit-view migration dependency. The organization has no spare Free project slot for the authorized staged rollout. Affected benchmark replay confirmed the unresolved Walking trade-off and captured false live Auto-Pause with batched reports. FDA evaluator preparation passed synthetic checks, with zero protected payloads opened. [Final verification](SYSTEM_VERIFICATION_FINAL.md) · [Defects](FINAL_DEFECT_REGISTER.md)
+
 ## 1. Scope lock
 
 - iOS only; Walking, Running, Cycling.
