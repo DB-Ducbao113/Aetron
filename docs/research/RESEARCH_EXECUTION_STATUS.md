@@ -36,6 +36,8 @@ The frozen Cycling comparison finished all 1,440 configurations and 40,320 worko
 | Final integrated benchmark | Paired application comparisons use common support and participant or ride clusters. The harness verifies complete selection, archived controls and host Isar/Deno custody, and documents the isolated PostgreSQL check. All 63 tooling tests passed. The selected-build replay and PostgreSQL checks await execution. [Final benchmark preparation](CLOSURE_FINAL_BENCHMARK_20261203.md) |
 | Documentation | The comparison tables distinguish published, reproduced, component and application results. They preserve the architecture-aware design, measured Cycling closure and pending Walking and Running cells. [Research comparison tables and evidence flow](CLOSURE_RESEARCH_DOCUMENTATION_20261203.md) |
 
+**Automated regression baseline, 2026-12-03.** At `da6338f`, the cached backend Deno suite passed 149 tests. Python verification passed 63 integrated-benchmark tests and 19 application-validation tests. Both historical GNSS export files were located in local research worktrees. Multiple copies matched the Git blob bytes referenced by the old checkout. The fixtures stay private. The nine GNSS assertions still require a rerun, and two iPhone Isar fixture assertions remain blocked on owner evidence. These checks concern the current baseline. The selected-build regression, integrated replay and iOS artifact await Walking and Running selection. [Original failure inventory](PRODUCTION_RELEASE_VALIDATION.md) · [Final benchmark commands](CLOSURE_FINAL_BENCHMARK_20261203.md)
+
 ## 1. Scope lock
 
 - iOS only; Walking, Running, Cycling.
