@@ -16,7 +16,6 @@ import subprocess
 import sys
 from time import monotonic, sleep
 
-from architecture_factorial import registered as factorial_registration
 from exhaustive_campaign import PARTITIONS
 from exhaustive_primary import EXPERIMENT_RUNTIME, PRIMARY, load
 
@@ -164,6 +163,8 @@ class ReceiptIndex:
         self._failures = {}
         self._aliases = {}
         self.reused = {}
+        self.successful_ids = set()
+        self.failed_ids = set()
 
     def refresh(self):
         complete = defaultdict(set)
@@ -204,6 +205,8 @@ class ReceiptIndex:
             settled[name] = len(matched)
             completed[name] = len(matched & complete[mode])
             self.reused[name] = len(matched & reused[mode])
+        self.successful_ids = set().union(*complete.values(), *reused.values())
+        self.failed_ids = set().union(*failed.values()) - self.successful_ids
         return settled, completed
 
 
@@ -237,15 +240,14 @@ def hold_legacy_locks(primary, stack, partitions):
             raise ValueError(f"Wait for the legacy {mode} campaign to drain before repartitioning") from error
 
 
-def start_worker(name, primary, worktree, state, quantum_minutes, lock_fd, exact_reuse=False,
-                 architecture_factorial=False):
+def start_worker(name, primary, worktree, state, quantum_minutes, lock_fd, exact_reuse=False):
     mode = PARTITIONS[name][0]
     drain = state / f"{name}.drain"
     drain.unlink(missing_ok=True)
-    args = ["--architecture-factorial"] if architecture_factorial else []
+    args = []
     if exact_reuse:
         args.append("--exact-reuse")
-        if name == "running-a" and not architecture_factorial:
+        if name == "running-a":
             for probe in RUNNING_PROBES:
                 args.extend(("--priority-cell", probe))
     with (state / f"{name}.log").open("ab") as worker_log:
@@ -287,15 +289,12 @@ def write_state(path, host, resident, accounted, waiting, blocked, swap_growth, 
     pending.replace(path)
 
 
-def schedule(primary, worktrees, state, stop_file, quantum_minutes, poll_seconds, lease, exact_reuse=False,
-             rosters=None):
+def schedule(primary, worktrees, state, stop_file, quantum_minutes, poll_seconds, lease, exact_reuse=False):
     queue = deque(worktrees)
-    index = ReceiptIndex(primary, rosters)
+    index = ReceiptIndex(primary)
     active = {}
     blocked = {}
-    target = ({name: len(ids) for name, ids in rosters.items()} if rosters is not None else
-              {name: last - first + 1 for name, (_, first, last) in PARTITIONS.items()})
-    status_name = "architecture-factorial-status.json" if rosters is not None else "scheduler-status.json"
+    target = {name: last - first + 1 for name, (_, first, last) in PARTITIONS.items()}
     stopping = False
     started = monotonic()
     queued_since = dict.fromkeys(queue, started)
@@ -371,8 +370,7 @@ def schedule(primary, worktrees, state, stop_file, quantum_minutes, poll_seconds
                     if not admission_blocks(host, resident, name, swap_growth, swapout_growth):
                         queue.remove(name)
                         active[name] = start_worker(name, primary, worktrees[name], state,
-                                                    quantum_minutes, lease.fileno(), exact_reuse,
-                                                    architecture_factorial=rosters is not None)
+                                                    quantum_minutes, lease.fileno(), exact_reuse)
                         resident[name] = 0.0
                         if name == reserved_next:
                             reserved_next = None
@@ -381,7 +379,7 @@ def schedule(primary, worktrees, state, stop_file, quantum_minutes, poll_seconds
                           "replay_sessions_per_minute": total_sessions * 60 / elapsed,
                           "recent_replay_sessions_per_minute": (total_sessions - oldest_total) * 60
                           / max(now - oldest_time, 1)}
-            write_state(state / status_name, host, resident, accounted, queue, blocked,
+            write_state(state / "scheduler-status.json", host, resident, accounted, queue, blocked,
                         swap_growth, swapout_growth, reasons,
                         [name for name, worker in active.items() if worker.draining], reserved_next, throughput,
                         completed, index.reused)
@@ -398,7 +396,7 @@ def schedule(primary, worktrees, state, stop_file, quantum_minutes, poll_seconds
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("primary", type=Path)
-    parser.add_argument("worktrees", type=Path, help="Parent directory of the six named detached worktrees")
+    parser.add_argument("worktrees", type=Path, help="Parent directory of the detached replay worktrees")
     parser.add_argument("--quantum-minutes", type=float, default=60)
     parser.add_argument("--poll-seconds", type=int, default=5)
     parser.add_argument("--mode", choices=tuple(BATCH_SIZE), help="Admit only partitions for this activity")
@@ -418,19 +416,16 @@ def main():
             fcntl.flock(lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError as error:
             raise ValueError("A resource coordinator or one of its workers is still active") from error
+        if args.architecture_factorial:
+            from architecture_factorial_parallel import schedule_factorial
+            return schedule_factorial(primary, args.worktrees, state, stack, lease, args)
         if set(PRIORITY) != set(PARTITIONS):
             raise ValueError("Coordinator priorities do not match the frozen partitions")
         partitions = tuple(name for name in PRIORITY if args.mode in (None, PARTITIONS[name][0]))
         hold_legacy_locks(primary, stack, partitions)
         worktrees = verify_worktrees(args.worktrees, partitions)
-        rosters = None
-        if args.architecture_factorial:
-            scopes = factorial_registration(primary)
-            rosters = {name: frozenset(uid for uid in scopes[mode]["configurations"]
-                                       if first <= int(uid.rsplit("-", 1)[1]) <= last)
-                       for name, (mode, first, last) in PARTITIONS.items()}
         return schedule(primary, worktrees, state, state / "stop", args.quantum_minutes,
-                        args.poll_seconds, lease, args.exact_reuse, rosters=rosters)
+                        args.poll_seconds, lease, args.exact_reuse)
 
 
 if __name__ == "__main__":

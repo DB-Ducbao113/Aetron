@@ -2,7 +2,7 @@
 
 import argparse
 from collections import deque
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 import fcntl
 import json
 import os
@@ -46,6 +46,14 @@ def partition_cells(registered, name):
     if any(uid not in registered for uid in expected):
         raise ValueError(f"Registered IDs do not cover {name}")
     return {uid: registered[uid] for uid in expected}
+
+
+def check_inherited_lease(path, fd):
+    if not os.path.samestat(path.stat(), os.fstat(fd)):
+        raise ValueError("Batch worker did not inherit its activity lease")
+    # The coordinator and worker share the open file description. Acquiring
+    # the same exclusive lock also rejects a separately opened descriptor.
+    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
 
 
 def canonical_state(root, mode, registered, manifest, implementation, owned=None):
@@ -114,6 +122,8 @@ def main():
     parser.add_argument("--wait-lock", action="store_true")
     parser.add_argument("--partition", choices=tuple(PARTITIONS))
     parser.add_argument("--architecture-factorial", action="store_true", help="Use the frozen reduced activity roster")
+    parser.add_argument("--assigned-cell", action="append", default=[], help=argparse.SUPPRESS)
+    parser.add_argument("--campaign-fd", type=int, help=argparse.SUPPRESS)
     parser.add_argument("--drain-file", type=Path, help="Finish the current batch and release the worktree")
     parser.add_argument("--limit-batches", type=int, help="Maximum number of batches to start")
     parser.add_argument("--retry-failures", action="store_true", help="Retry failed cells from earlier runs once")
@@ -125,6 +135,10 @@ def main():
         parser.error("Invalid resource budget")
     if args.partition and PARTITIONS[args.partition][0] != args.mode:
         parser.error("Partition does not belong to the requested mode")
+    assigned = args.assigned_cell
+    if bool(assigned) != (args.campaign_fd is not None) or (assigned and (
+            not args.architecture_factorial or args.partition or len(set(assigned)) != len(assigned))):
+        parser.error("Dynamic assignment requires unique factorial cells and a coordinator lease")
     files, ceiling = resource.getrlimit(resource.RLIMIT_NOFILE)
     preferred = 8192 if ceiling == resource.RLIM_INFINITY else min(8192, ceiling)
     if files < preferred:
@@ -141,9 +155,12 @@ def main():
     implementation = source_hash()
     fail_dir = root / "failures" / mode
     fail_dir.mkdir(parents=True, exist_ok=True)
+    campaign = root / f"{mode}-campaign.lock"
     scope_lock = root / f"{args.partition}-partition.lock" if args.partition else root / f"{mode}-legacy.lock"
-    with (campaign_lock(root / f"{mode}-campaign.lock", args.wait_lock, shared=args.partition is not None),
-          campaign_lock(scope_lock, args.wait_lock)):
+    if assigned:
+        check_inherited_lease(campaign, args.campaign_fd)
+    with (nullcontext() if assigned else campaign_lock(campaign, args.wait_lock, shared=args.partition is not None),
+          nullcontext() if assigned else campaign_lock(scope_lock, args.wait_lock)):
         all_cells = {row["id"]: row for row in registry(root, mode)}
         owned = partition_cells(all_cells, args.partition)
         priority = []
@@ -156,6 +173,11 @@ def main():
             if mode != "cycling":
                 priority = [uid for uid in (scope["control"], *(uid for entry in scope["interactions"]
                             for uid in entry["cells"])) if uid in owned]
+        if assigned:
+            if not set(assigned) <= owned.keys():
+                parser.error("Assigned IDs must belong to the frozen factorial activity")
+            owned = {uid: owned[uid] for uid in assigned}
+            priority = []
         if not set(args.priority_cell) <= owned.keys():
             parser.error("Priority probes must belong to the active partition")
         done = canonical_state(root, mode, all_cells, frozen, implementation, owned)

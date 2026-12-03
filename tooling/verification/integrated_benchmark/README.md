@@ -201,7 +201,7 @@ After any existing coordinator drains, resume the revised scope with
 
 ```sh
 python3 "$bench/exhaustive_parallel.py" "$primary" "$worktrees" \
-  --architecture-factorial --exact-reuse --quantum-minutes 30
+  --architecture-factorial --exact-reuse --quantum-minutes 30 --poll-seconds 2
 ```
 
 Use the `bench`, `primary` and `worktrees` values below. The revised coordinator
@@ -210,6 +210,26 @@ shares the existing verified raw receipts and writes live scope counts to
 ID order. Walking and Running start from the applicable control and registered
 contrasts. The `--exact-reuse` option checks proven Walking length aliases
 against their original physical receipts.
+
+The factorial scheduler offers each available detached checkout a new batch
+lease drawn from unfinished registered IDs. It can create additional detached
+checkouts when admitted work exceeds the warm checkout pool. Its aggregate
+budget is 30 GiB. It reserves the larger of recent process-group RSS and the
+profile peak, checks effective available memory and accounts for measured host
+CPU plus startup headroom before admitting work. The initial full-batch peaks
+are 9 GiB for Walking, 14 GiB for Running and 8 GiB for Cycling. Smaller
+full-cohort assignments can use available capacity with conservative peak
+estimates derived from the existing replay probes.
+
+The coordinator checks pressure again before each launch. When sampled RSS
+exceeds 30 GiB or macOS reports critical pressure, the largest resident job
+drains at its next batch boundary and retains its lease through process-group
+exit. The scheduler offers unfinished work again as resources become available.
+`--quantum-minutes` is the time an activity can wait before it gets first claim
+on newly available capacity. The supervisor and per-activity file leases
+exclude other campaign coordinators and standalone campaign workers. Use a
+separate study root for the low-level engineering replay command during a live
+campaign. [Peak memory and replay probes](../../../docs/research/EXHAUSTIVE_THROUGHPUT_VALIDATION.md)
 
 Verify the results against the frozen activity roster and publish the progress
 counts, observed interactions and blockers. Retain the per-session cache and
