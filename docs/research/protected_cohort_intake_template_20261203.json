@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "protocol_id": "AETRON-INDEPENDENT-CLOSURE-20261203-v1",
+  "role": "custodian_completed_intake",
+  "status": "EMPTY_NOT_AUTHORIZED",
+  "source_registration": "closure_independent_membership_20261203.json",
+  "cohort": null,
+  "claim_scope": null,
+  "source_version": null,
+  "authorization": {
+    "custodian": null,
+    "reviewer": null,
+    "owner_access_approval_reference": null,
+    "g04_scoring_approval_reference": null,
+    "applicable_terms_url_and_version": null,
+    "publication_permissions_reference": null
+  },
+  "restricted_receipts": {
+    "custody_access_log_sha256": null,
+    "immutable_source_asset_receipt_sha256": null,
+    "prespecified_member_and_exclusion_manifest_sha256": null,
+    "connected_group_and_exposure_attestation_sha256": null,
+    "observation_only_input_manifest_sha256": null,
+    "evaluator_only_reference_and_masks_manifest_sha256": null,
+    "clock_frame_units_and_gap_validation_receipt_sha256": null,
+    "match_window_and_error_budget_reference": null,
+    "adapter_scoring_and_environment_sha256": null
+  },
+  "fixed_comparison": {
+    "candidate_revision": null,
+    "candidate_configuration_sha256": null,
+    "application_comparator_revision": null,
+    "comparator_configuration_sha256": null,
+    "primary_metric_and_guardrails_reference": null,
+    "frozen_criteria_and_decision_reference": null,
+    "approved_exact_member_count": 0,
+    "score_receipt_sha256": null
+  }
+}
