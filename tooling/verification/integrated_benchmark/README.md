@@ -162,3 +162,32 @@ python3 "$bench/global_aux.py" <aux-directory> --score <aux-scored-directory>
 Compare every generated manifest to the tracked one before running Record.
 Worktree instrumentation is temporary. Keep raw inputs and intermediate
 sensor outputs local. The published tables and CSVs contain derived outcomes.
+
+### Final application defaults
+
+The final replay uses one pinned checkout of the adopted application and one
+sensor stream containing all three activities. The CLI supplies native sensor
+and clock seams for the host, and reads the algorithm identity from the saved
+Isar audit. It never passes selection flags for the individual workouts.
+
+```sh
+bench=tooling/verification/integrated_benchmark
+research=docs/research
+runtime=b2f2a972561ffb97a9bed2b18cd6db1f09c5a34a
+git worktree add --detach <clean-runner-worktree> "$runtime"
+python3 "$bench/final_replay.py" prepare <expanded-development-directory> \
+  <auxiliary-Walking-directory> <unified-run-directory> --data <prepared-data-directory>
+python3 "$bench/final_replay.py" run <unified-run-directory> <clean-runner-worktree> "$runtime" \
+  --manifest "$research/final_integrated_system_input_manifest.json"
+python3 "$bench/final_score.py" <unified-run-directory> <expanded-development-directory> \
+  <auxiliary-Walking-directory> <scored-directory> "$runtime"
+```
+
+The scope contains the full expanded development inputs. Cambridge and
+PedEval add their earlier normalized IMU samples. The HAPT cohort is the
+frozen set of 19 author test experiments from the motion work package.
+The five Xu flat-running files use their original timestamps and author
+counts, with counts available only to scoring. Keep the development replay
+receipts and intermediate raw data local. Exact SHA-256 matches are required
+for both the prior phase artifacts and the new benchmark input. The report
+uses reference support from the separate reference file.

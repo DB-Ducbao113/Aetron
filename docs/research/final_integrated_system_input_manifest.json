@@ -1,0 +1,67 @@
+{
+  "confirmation": {
+    "walking": {
+      "input_sha256": "a50abc5e0a726426783b8cd3b40ce9d556cec2f19b081daff3bf7c437aa750c1",
+      "reference_sha256": "003e8503487a2264b7051b96d408110a811ce87e308b74aabb0969e1e6017c93",
+      "windows": {
+        "Caramaschi": 203,
+        "TuWienWalk": 10,
+        "PedROAM": 4,
+        "Hervanta": 3,
+        "ULISS": 6,
+        "OxfordWPD": 12,
+        "ShakeUnlock": 580
+      },
+      "ids_sha256": "a33a461be0ee59736f29310554700296ebd18f7cc91b2a75f1a1788774113941"
+    },
+    "running": {
+      "input_sha256": "a8af6f9c3b07ba05ef22810a83e999a62b5aabcea0bf4ee69a25f9cda7042b51",
+      "reference_sha256": "a83df5e86b0b2ecf023700920a9984f4c7f6d6c88382467c987faef21e8db9a6",
+      "windows": {
+        "SHL": 88,
+        "OxIOD": 7,
+        "ShakeUnlock": 580
+      },
+      "ids_sha256": "5ff8986bdf99f4e7f45bb01e37a2077ef805db42a63fb830f634e7630606c55b"
+    },
+    "cycling": {
+      "input_sha256": "2eb38cc6c3bc0a50a19d7f6991e32e3ee48db6b83fde4e82098a0c9c514257d1",
+      "reference_sha256": "1a11e13ba4f18cc2c77f4faae207ed7282134cab7e3941908587147fc2dcace6",
+      "windows": {
+        "TuWienBike": 28
+      },
+      "ids_sha256": "d8edeaddcc9f1563863e0083b8ab884c8c0466d72ba5db803243ff875f15c711"
+    }
+  },
+  "auxiliary": {
+    "walking": {
+      "input_sha256": "e3d733598d393035a712d9e298bc5a4bcbf366621e100a0ece1aa783356022ab",
+      "reference_sha256": "aa42e9f8fe824896c06e92aa371db12d1e247ddd4726a8e2da1de4c6639557f9",
+      "windows": {
+        "OxfordWPD": 12,
+        "Cambridge": 117,
+        "PedEval": 90,
+        "ShakeUnlock": 580
+      }
+    }
+  },
+  "input_sha256": "a54e3668b2ccc08591a2025292ab676b2cabbe685be832b333b126352aa33aac",
+  "reference_sha256": "1ba807774baa64d649e76da5e0c2bfeba4eed38b24aa3e57427bb307f5f111ff",
+  "windows": {
+    "walking/Caramaschi": 203,
+    "walking/TuWienWalk": 10,
+    "walking/PedROAM": 4,
+    "walking/Hervanta": 3,
+    "walking/ULISS": 6,
+    "walking/OxfordWPD": 12,
+    "walking/ShakeUnlock": 580,
+    "running/SHL": 88,
+    "running/OxIOD": 7,
+    "running/ShakeUnlock": 580,
+    "cycling/TuWienBike": 28,
+    "walking/Cambridge": 117,
+    "walking/PedEval": 90,
+    "walking/HAPT": 19,
+    "running/XuFlatRunning": 5
+  }
+}

@@ -13,3 +13,44 @@ All three activities share kinematic GNSS admission and the existing GPS station
 Record derives saved distance from accepted edges and authorized fallback, and it keeps elapsed and moving time, coverage, provenance and raw observation storage under the existing contract. The finalizer's interpolated coordinates are display-only. The persisted scientific audit identifies the live estimator and the interpolation method when reconstruction contributes geometry. The worker continues to apply the existing recorded-distance and coverage validation rules to the canonical client and raw observations. The historical heading-filter and interpolation compile-time switches and explicit finalizer override remain available for diagnostic callers. The selected app uses the mode defaults.
 
 The evidence used to choose these algorithms remains development evidence. Walking's stationary nuisance failure, unsupported Running accuracy, independent validation and the physical-device release gates remain open. See the [development results](GLOBAL_SYSTEM_CONFIGURATION_SEARCH.md) and [release gates](RESEARCH_EXECUTION_STATUS.md).
+
+## Runtime and authority diagrams
+
+```mermaid
+flowchart LR
+    Sensors["GNSS fixes, IMU, native pedometer"]
+    Admission["Record capture and kinematic admission"]
+    Activity{"Activity"}
+    Walk["Walking · accepted GNSS display"]
+    Run["Running · heading AEKF"]
+    Bike["Cycling · Cartesian CV"]
+    HUD["Record position and route"]
+    Sensors --> Admission --> Activity
+    Activity --> Walk --> HUD
+    Activity --> Run --> HUD
+    Activity --> Bike --> HUD
+    Admission --> Edges["Accepted GNSS edges and stationary evidence"]
+    Sensors --> Steps["Forest Oak / native count by activity"]
+    Steps --> Metrics["Record metric and coverage ownership"]
+    Edges --> Metrics
+    Sensors --> IOD["Indoor/outdoor advice"]
+    IOD --> HUD
+```
+
+```mermaid
+flowchart LR
+    Clock["Recorded distance, time, steps and coverage"] --> Final["Workout finalization"]
+    Geometry["Batch-preprocessed raw GNSS geometry"] --> Split{"Activity"}
+    Split --> S2["Walking / Running · Fritsch–Carlson S2"]
+    Split --> PCHIP["Cycling · Monotone PCHIP"]
+    S2 --> Display["Display reconstruction and provenance"]
+    PCHIP --> Display
+    Final --> Local["Isar terminal workout"]
+    Display --> Local
+    Observations["Raw observations with admission provenance and source intervals"] --> Raw["Isar raw GPS and steps"]
+    Local --> Claim["Versioned client claim"]
+    Raw --> Worker["Deterministic backend worker"]
+    Claim --> Worker --> Canonical["Reconciled metrics and audit reason"]
+```
+
+The [interactive runtime and GNSS diagrams](../archify_review/aetron_archify.html) and [Core Engine floorplan](../archify_review/aetron_floorplan.html) show the same activity routing.

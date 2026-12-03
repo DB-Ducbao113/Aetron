@@ -2,6 +2,8 @@
 
 ## Core Engine `ekf` · 2026-12-02
 
+Sơ đồ thực thi đã cập nhật cấu hình theo môn. Xem [thuật toán đã chọn và luồng đo](../research/FINAL_SELECTED_ALGORITHMS.md) cùng [benchmark tích hợp](../research/FINAL_INTEGRATED_SYSTEM_BENCHMARK.md). Các kết quả học thuật bên dưới giữ nguyên giao thức lịch sử.
+
 - GNSS đi qua P01/P02 đến heading EKF. Update vị trí đơn và update đầy đủ đều dùng Joseph. GNSS giữ quyền cộng quãng đường. Finalizer dùng S2 để tạo hình học hiển thị.
 - Walking dùng Forest Oak. Running lấy metric từ nguồn bước hệ điều hành và chạy Xu Noise-Contrast song song. Adapter iOS ưu tiên Core Motion và chuyển sang plugin khi khởi động thất bại hoặc stream báo lỗi. Record lưu quan sát Xu với nguồn `xuRunning_observational`. Worker bỏ nguồn này khi chốt bước.
 - Chặn trôi GNSS chỉ điều chỉnh quyền cộng mét ở các cạnh thưa không có tốc độ chuyển động xác nhận. Worker đọc thêm cờ future-at-receipt theo đúng khóa GPS khi lập audit. Bản ghi gốc tiếp tục giữ nguồn của lần ghi đầu.
