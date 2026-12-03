@@ -603,6 +603,60 @@ Deno.test("the GPS audit preserves the stored recording distance", () => {
   assertEquals(inflated.routeMatchMetricsJson.workout_validity_status, "unverified");
 });
 
+Deno.test("Walking recording reconciliation follows distinct persisted GPS keys", () => {
+  const first = gpsPoint(0, 0);
+  const second = gpsPoint(1, 0);
+  const claim = scientificResult({
+    activity_type: "walking",
+    audit: {
+      scientific_result_version: 1,
+      distance_selection_policy: "recorded_gps_distance",
+      raw_gps_observation_count: 3,
+      raw_gps_fix_count: 2,
+      live_distance_km: clientDistance,
+    },
+  });
+  const stored = {
+    ...workout,
+    activity_type: "walking",
+    distance_km: clientDistance,
+    moving_time_sec: 300,
+    steps: 0,
+    calories_kcal: 0,
+    client_research_result_json: claim,
+  };
+  const compute = (rawGpsPoints: ReturnType<typeof gpsPoint>[]) =>
+    computeCanonicalMetrics({
+      workout: stored,
+      rawGpsPoints,
+      rawStepIntervals: [],
+      userProfile: null,
+    });
+
+  const local = compute([first, { ...first }, second]);
+  const transported = compute([first, second]);
+  const localAudit = local.routeMatchMetricsJson
+    .client_scientific_reconciliation as Record<string, unknown>;
+  const transportedAudit = transported.routeMatchMetricsJson
+    .client_scientific_reconciliation as Record<string, unknown>;
+
+  assertEquals(localAudit.reason, "inconsistent_recording_distance");
+  assertEquals(localAudit.selected, false);
+  assertEquals(transportedAudit.reason, "client_recording_distance_preserved");
+  assertEquals(transported.distanceKm, clientDistance);
+  assertEquals(transportedAudit.server_raw_distance_km, local.distanceKm);
+  assertEquals(transportedAudit.exact_replay, false);
+  assertEquals(
+    transported.routeMatchMetricsJson.workout_validity_status,
+    "unverified",
+  );
+  assertEquals(incompleteRawEvidence(stored, [first, second], []), null);
+  assertEquals(
+    incompleteRawEvidence(stored, [first], []),
+    "awaiting_raw_gps_upload",
+  );
+});
+
 Deno.test("recorded GPS kcal are carried through sync even when the profile weight changes", () => {
   const claim = scientificResult({
     calories_kcal: 7,
