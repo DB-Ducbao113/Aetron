@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "protocol_id": "AETRON-INDEPENDENT-CLOSURE-20261203-v1",
+  "verified_against_origin_ekf": "2b36e7e",
+  "protected_evaluation": {
+    "state": "BLOCKED_PENDING_CUSTODY_AND_G04",
+    "approved_exact_members": [],
+    "results_generated": 0
+  },
+  "immutable_reserved_metadata": [
+    {
+      "dataset": "CiTIUS Walking Recognition",
+      "role": "V2 reserved Walking recognition and labelled steps only",
+      "version": "2878087e552c48ee867bb5bf78c2998929496f96",
+      "participants": 20,
+      "recordings": 26,
+      "file_entries": 364,
+      "membership": "v2_locomotion/CITIUS_SPLIT_CUSTODY_MANIFEST_20261202.json#/splits/protected_z3"
+    },
+    {
+      "dataset": "MotionSense",
+      "role": "V2 reserved Walking and jogging activity only",
+      "version": "261cb0d60611a049ab38127738e42cc510ed50f4",
+      "participants": 5,
+      "membership": "v2_locomotion/MOTIONSENSE_SPLIT_CUSTODY_MANIFEST_20261202.json#/splits/protected_z3"
+    }
+  ],
+  "fda_gait_walking_component_candidate": {
+    "state": "METADATA_FROZEN_PAYLOAD_UNREAD_PROTECTED_APPROVAL_PENDING",
+    "catalog_id": "RST24HD01.01",
+    "synapse_project": "syn51664250",
+    "aligned_file_source": "syn51850495",
+    "folder_metadata_etag": "bafa6995-d775-43ed-80b0-2e8437a6421b",
+    "catalog_url": "https://cdrh-rst.fda.gov/open-access-wearables-dataset-evaluate-factors-impacting-accuracy-smartphone-gait-metrics",
+    "publisher_metadata_snapshots": {
+      "access_wiki_623160_etag": "6b7bec89-aed4-40ab-8072-64b69785b8d9",
+      "fields_wiki_623161_etag": "310bd20a-df22-437e-a5ca-a58e608d961c",
+      "synchronization_wiki_622611_etag": "cb5aa0fb-b79e-4e41-a5df-f09ce88d2c31"
+    },
+    "publisher_listing_api": "https://repo-prod.prod.sagebase.org/repo/v1/entity/children",
+    "source_entity_versions": 374,
+    "publisher_participant_groups": 20,
+    "stratum_counts": {
+      "back_curve": 93,
+      "back_straight": 97,
+      "thigh_curve": 91,
+      "thigh_straight": 93
+    },
+    "canonical_source_metadata_sha256": "65f96ac983ee33badc5b2f228f894d7c8d5e119c306ae9e2f028a322598e1df7",
+    "canonical_source_metadata_definition": "Sort records lexicographically by source_entity; JSON array of source_entity, version, participant_group, ios_placement, orientation_deg, bout with sorted keys and separators comma/colon, UTF-8, no newline",
+    "capture_dependency": "Treat the source collection as a single hardware/acquisition block until physical serial and acquisition independence are established. The pseudonymous groups support within-apparatus participant summaries only.",
+    "participant_to_entity_versions": {
+      "S001": ["syn51850496@1", "syn51850498@1", "syn51850500@1", "syn51850502@1", "syn51850503@1", "syn51850504@1", "syn51850506@1", "syn51850508@1", "syn51850510@1", "syn51850511@1", "syn51850512@1", "syn51850515@1", "syn51850516@1", "syn51850518@1", "syn51850519@1", "syn51850521@1", "syn51850523@1", "syn51850525@1", "syn51850526@1", "syn51850528@1"],
+      "S002": ["syn51850530@1", "syn51850532@1", "syn51850533@1", "syn51850534@1", "syn51850536@1", "syn51850538@1", "syn51850540@1", "syn51850541@1", "syn51850543@1", "syn51850545@1", "syn51850547@1", "syn51850548@1", "syn51850550@1", "syn51850552@1", "syn51850554@1", "syn51850555@1", "syn51850557@1", "syn51850559@1", "syn51850561@1", "syn51850562@1"],
+      "S003": ["syn51850563@1", "syn51850566@1", "syn51850568@1", "syn51850569@1", "syn51850571@1", "syn51850573@1", "syn51850576@1", "syn51850577@1", "syn51850580@1", "syn51850581@1", "syn51850583@1", "syn51850587@1", "syn51850589@1", "syn51850590@1", "syn51850593@1", "syn51850595@1", "syn51850597@1", "syn51850600@1", "syn51850602@1", "syn51850604@1"],
+      "S004": ["syn51850608@1", "syn51850610@1", "syn51850611@1", "syn51850614@1", "syn51850616@1", "syn51850617@1", "syn51850620@1", "syn51850622@1", "syn51850623@1", "syn51850625@1", "syn51850627@1", "syn51850629@1"],
+      "S005": ["syn51850630@1", "syn51850632@1", "syn51850634@1", "syn51850636@1", "syn51850637@1", "syn51850638@1", "syn51850641@1", "syn51850643@1", "syn51850644@1", "syn51850645@1", "syn51850648@1", "syn51850650@1", "syn51850651@1", "syn51850653@1", "syn51850655@1", "syn51850657@1", "syn51850658@1", "syn51850659@1", "syn51850662@1", "syn51850663@1"],
+      "S006": ["syn51850665@1", "syn51850666@1", "syn51850668@1", "syn51850670@1", "syn51850672@1", "syn51850673@1", "syn51850674@1", "syn51850677@1", "syn51850678@1", "syn51850680@1", "syn51850681@1", "syn51850683@1", "syn51850685@1", "syn51850687@1", "syn51850688@1", "syn51850689@1", "syn51850692@1", "syn51850693@1", "syn51850695@1", "syn51850699@1"],
+      "S007": ["syn51850701@1", "syn51850703@1", "syn51850704@1", "syn51850706@1", "syn51850707@1", "syn51850709@1", "syn51850711@1", "syn51850713@1", "syn51850714@1", "syn51850716@1", "syn51850718@1", "syn51850720@1"],
+      "S008": ["syn51850721@1", "syn51850723@1", "syn51850725@1", "syn51850727@1", "syn51850728@1", "syn51850730@1", "syn51850732@1", "syn51850734@1", "syn51850736@1", "syn51850737@1", "syn51850738@1", "syn51850740@1", "syn51850742@1", "syn51850744@1", "syn51850745@1", "syn51850747@1", "syn51850749@1", "syn51850750@1"],
+      "S009": ["syn51850752@1", "syn51850753@1", "syn51850755@1", "syn51850757@1", "syn51850759@1", "syn51850760@1", "syn51850761@1", "syn51850764@1", "syn51850766@1", "syn51850767@1", "syn51850768@1", "syn51850771@1", "syn51850773@1", "syn51850774@1", "syn51850776@1", "syn51850778@1", "syn51850780@1", "syn51850781@1"],
+      "S010": ["syn51850782@1", "syn51850783@1", "syn51850784@1", "syn51850785@1", "syn51850787@1", "syn51850788@1", "syn51850789@1", "syn51850791@1", "syn51850792@1", "syn51850793@1", "syn51850794@1", "syn51850796@1", "syn51850797@1", "syn51850798@1", "syn51850799@1", "syn51850800@1", "syn51850801@1", "syn51850802@1", "syn51850803@1"],
+      "S011": ["syn51850805@1", "syn51850806@1", "syn51850807@1", "syn51850809@1", "syn51850810@1", "syn51850811@1", "syn51850812@1", "syn51850813@1", "syn51850815@1", "syn51850816@1", "syn51850817@1", "syn51850818@1", "syn51850819@1", "syn51850820@1", "syn51850821@1", "syn51850822@1", "syn51850824@1", "syn51850825@1", "syn51850826@1", "syn51850828@1"],
+      "S012": ["syn51850829@1", "syn51850830@1", "syn51850831@1", "syn51850832@1", "syn51850834@1", "syn51850835@1", "syn51850836@1", "syn51850837@1", "syn51850838@1", "syn51850839@1", "syn51850840@1", "syn51850841@1", "syn51850843@1", "syn51850844@1", "syn51850846@1", "syn51850847@1", "syn51850848@1", "syn51850849@1", "syn51850850@1"],
+      "S013": ["syn51850852@1", "syn51850853@1", "syn51850854@1", "syn51850855@1", "syn51850856@1", "syn51850857@1", "syn51850858@1", "syn51850860@1", "syn51850861@1", "syn51850862@1", "syn51850864@1", "syn51850865@1", "syn51850866@1", "syn51850867@1", "syn51850869@1", "syn51850870@1", "syn51850871@1", "syn51850872@1", "syn51850873@1", "syn51850874@1"],
+      "S014": ["syn51850875@1", "syn51850876@1", "syn51850877@1", "syn51850878@1", "syn51850880@1", "syn51850881@1", "syn51850883@1", "syn51850884@1", "syn51850885@1", "syn51850886@1", "syn51850887@1", "syn51850889@1", "syn51850890@1", "syn51850891@1", "syn51850892@1", "syn51850893@1", "syn51850894@1", "syn51850895@1", "syn51850896@1", "syn51850897@1"],
+      "S015": ["syn51850899@1", "syn51850900@1", "syn51850902@1", "syn51850903@1", "syn51850904@1", "syn51850905@1", "syn51850906@1", "syn51850908@1", "syn51850909@1", "syn51850910@1", "syn51850911@1", "syn51850912@1", "syn51850913@1", "syn51850914@1", "syn51850915@1", "syn51850916@1", "syn51850918@1", "syn51850919@1", "syn51850921@1", "syn51850922@1"],
+      "S016": ["syn51850923@1", "syn51850924@1", "syn51850925@1", "syn51850927@1", "syn51850928@1", "syn51850929@1", "syn51850930@1", "syn51850931@1", "syn51850932@1", "syn51850933@1", "syn51850934@1", "syn51850936@1", "syn51850937@1", "syn51850939@1", "syn51850940@1", "syn51850941@1", "syn51850942@1", "syn51850943@1", "syn51850945@1", "syn51850946@1"],
+      "S017": ["syn51850947@1", "syn51850948@1", "syn51850949@1", "syn51850950@1", "syn51850951@1", "syn51850952@1", "syn51850953@1", "syn51850955@1", "syn51850956@1", "syn51850958@1", "syn51850959@1", "syn51850960@1", "syn51850961@1", "syn51850962@1", "syn51850964@1", "syn51850965@1", "syn51850966@1", "syn51850967@1"],
+      "S018": ["syn51850968@1", "syn51850969@1", "syn51850970@1", "syn51850971@1", "syn51850973@1", "syn51850974@1", "syn51850975@1", "syn51850977@1", "syn51850978@1", "syn51850979@1", "syn51850980@1", "syn51850982@1", "syn51850983@1", "syn51850984@1", "syn51850985@1", "syn51850986@1", "syn51850987@1", "syn51850988@1", "syn51850989@1", "syn51850990@1"],
+      "S019": ["syn51850992@1", "syn51850993@1", "syn51850995@1", "syn51850996@1", "syn51850997@1", "syn51850998@1", "syn51850999@1", "syn51851001@1", "syn51851002@1", "syn51851003@1", "syn51851004@1", "syn51851005@1", "syn51851006@1", "syn51851007@1", "syn51851008@1", "syn51851010@1", "syn51851011@1", "syn51851012@1", "syn51851014@1", "syn51851015@1"],
+      "S020": ["syn51851016@1", "syn51851017@1", "syn51851019@1", "syn51851020@1", "syn51851021@1", "syn51851022@1", "syn51851023@1", "syn51851024@1", "syn51851025@1", "syn51851026@1", "syn51851027@1", "syn51851029@1", "syn51851030@1", "syn51851032@1", "syn51851033@1", "syn51851034@1", "syn51851035@1", "syn51851036@1"]
+    }
+  }
+}
