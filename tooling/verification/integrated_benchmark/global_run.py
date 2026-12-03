@@ -118,6 +118,17 @@ class _AcceptedRawDisplayFilter extends ExtendedKalmanFilter {
         test = replace(test, "      'factorial_calls': factorialCalls,", """      'factorial_calls': factorialCalls,
       'host_record_save_us': hostTimer.elapsedMicroseconds,
       'offered_events': events.length,""")
+        if self.cell.get("cadence_probe"):
+            test = replace(test, "  final states = <List<Object?>>[];",
+                           "  final states = <List<Object?>>[];\n  final cadenceEpochs = <List<Object?>>[];")
+            test = replace(test, "        if (captureStates) {", """        if ((track['id'] as String).startsWith('OxfordWPD/')) {
+          final state = container.read(workoutSessionProvider);
+          cadenceEpochs.add([platformTurn.inMicroseconds,
+            sensors.service.isCadenceAvailable ? state.currentCadenceSpm : null]);
+        }
+        if (captureStates) {""")
+            test = replace(test, "      'factorial_calls': factorialCalls,",
+                           "      'factorial_calls': factorialCalls,\n      'cadence_epochs': cadenceEpochs,")
         self.receipt["instrumented_sources"].update(changed)
         from hashlib import sha256 as digest
         self.receipt["instrumented_sources"][TEST] = digest(test.encode()).hexdigest()

@@ -140,14 +140,16 @@ def uliss(root, membership):
         }
 
 
-def shake(root, mode):
+def shake(root, mode, all_trials=False):
     records = rows(root / "metadata.csv")
     for posture in ("standing", "sitting"):
-        eligible = [r for r in records if r["device_Model"] == "GTI9505" and r["experimentalPosture"] == posture]
+        phones = {"GTI9505", "XT1032"} if all_trials else {"GTI9505"}
+        eligible = [r for r in records if r["device_Model"] in phones and r["experimentalPosture"] == posture]
         selected = {}
         for row in sorted(eligible, key=lambda r: key_order(r["file_Name"])):
             selected.setdefault(row["subject_ID"], row)
-        for i, row in enumerate(list(selected.values())[:6], 1):
+        trials = sorted(eligible, key=lambda r: r["file_Name"]) if all_trials else list(selected.values())[:6]
+        for i, row in enumerate(trials, 1):
             values = [(int(c[0]) * 1000, list(map(float, c[1:4])))
                       for line in (root / "acceleration" / row["file_Name"]).read_text().splitlines() if (c := line.split())]
             yield workout(f"ShakeUnlock/{posture}/{i:02d}", mode,
