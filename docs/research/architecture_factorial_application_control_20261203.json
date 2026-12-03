@@ -1,0 +1,304 @@
+{
+  "runtime_sha": "b2f2a972561ffb97a9bed2b18cd6db1f09c5a34a",
+  "application_result_sha256": "3977e80f0186b8c2aa8bde6321bcc0c02c28154df7a2577283e7a963a088ba82",
+  "factorial_registry_sha256": "d54cc925c6696a9230c241e38b29478c1c21958332dd8adf017746736b3b151e",
+  "scope": "exposed_primary_development",
+  "role": "application_control",
+  "modes": {
+    "walking": {
+      "configuration_id": "ex-w-15552",
+      "experimental_receipt_sha256": "b650cfbb0f521a31301d3a57134ffe4dbcf8b258d6136fa6d39419f2aa7b277b",
+      "workouts": 203,
+      "parity_workouts": 203,
+      "different_fields": {},
+      "tiers": {
+        "Caramaschi:integrated": {
+          "distance_mae_m": 44.7170924872429,
+          "distance_rmse_m": 70.06904898851226,
+          "distance_mape_pct": 12.693594211261187,
+          "bias_m": -16.2850772146152,
+          "agreement_95_m": [
+            -150.31954070495667,
+            117.74938627572627
+          ],
+          "sessions": 146,
+          "worker_agreement": 0.9931506849315068,
+          "distance_scored_coverage": 1.0,
+          "distance_available_coverage": 0.7534246575342466,
+          "availability": {
+            "available": 110,
+            "partial_estimate": 36
+          },
+          "host_mean_ms": 180.46192465753424,
+          "isar_readback_n": 146,
+          "position_rmse_m": null,
+          "position_coverage": null,
+          "position_available": 0,
+          "speed_mae_mps": null,
+          "speed_coverage": null,
+          "speed_available": 0,
+          "reconstructed_rmse_m": null,
+          "reconstructed_coverage": null,
+          "reconstructed_available": 0,
+          "timed_walk_comparison": {
+            "sessions": 131,
+            "archive_mae_m": 36.94174534061069,
+            "client_mae_m": 47.19878420791511
+          }
+        },
+        "Caramaschi:partial": {
+          "distance_mae_m": 93.75793603575904,
+          "distance_rmse_m": 135.56455641122457,
+          "distance_mape_pct": 18.615456785669917,
+          "bias_m": -92.02644230587858,
+          "agreement_95_m": [
+            -288.8657519066779,
+            104.81286729492071
+          ],
+          "sessions": 57,
+          "worker_agreement": 0.9122807017543859,
+          "distance_scored_coverage": 1.0,
+          "distance_available_coverage": 0.7017543859649122,
+          "availability": {
+            "available": 40,
+            "partial_estimate": 17
+          },
+          "host_mean_ms": 53.04264912280702,
+          "isar_readback_n": 57,
+          "position_rmse_m": null,
+          "position_coverage": null,
+          "position_available": 0,
+          "speed_mae_mps": null,
+          "speed_coverage": null,
+          "speed_available": 0,
+          "reconstructed_rmse_m": null,
+          "reconstructed_coverage": null,
+          "reconstructed_available": 0,
+          "timed_walk_comparison": {
+            "sessions": 52,
+            "archive_mae_m": 60.665475359615385,
+            "client_mae_m": 99.87249180415814
+          }
+        }
+      }
+    },
+    "running": {
+      "configuration_id": "ex-r-00108",
+      "experimental_receipt_sha256": "2d6d20a12aff24ea25677d7cb73c650636fa27286befb5f119f2194b7180f8e7",
+      "workouts": 88,
+      "parity_workouts": 88,
+      "different_fields": {},
+      "tiers": {
+        "SHL": {
+          "distance_mae_m": null,
+          "distance_rmse_m": null,
+          "distance_mape_pct": null,
+          "bias_m": null,
+          "agreement_95_m": null,
+          "sessions": 88,
+          "worker_agreement": 1.0,
+          "distance_scored_coverage": null,
+          "distance_available_coverage": 1.0,
+          "availability": {
+            "available": 88
+          },
+          "host_mean_ms": 827.415,
+          "isar_readback_n": 88,
+          "position_rmse_m": null,
+          "position_coverage": null,
+          "position_available": 0,
+          "speed_mae_mps": null,
+          "speed_coverage": null,
+          "speed_available": 0,
+          "reconstructed_rmse_m": null,
+          "reconstructed_coverage": null,
+          "reconstructed_available": 0,
+          "still": {
+            "tp": 164,
+            "fp": 1562,
+            "fn": 17,
+            "tn": 78521,
+            "unknown_positive": 0,
+            "unknown_negative": 730,
+            "eligible": 80994,
+            "decided": 80264,
+            "coverage": 0.9909869866903721,
+            "precision": 0.09501738122827347,
+            "recall": 0.9060773480662984,
+            "f1": 0.17199790246460409,
+            "decided_recall": 0.9060773480662984,
+            "decided_f1": 0.17199790246460409
+          },
+          "still_f1_loss": 0.8280020975353959,
+          "still_recall_loss": 0.09392265193370164,
+          "still_precision_loss": 0.9049826187717265,
+          "still_coverage": 0.9909869866903721,
+          "still_false_rate": 0.019328573373095913,
+          "indoor": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 169,
+            "tn": 2026,
+            "unknown_positive": 0,
+            "unknown_negative": 0,
+            "eligible": 2195,
+            "decided": 2195,
+            "coverage": 1.0,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "decided_recall": 0.0,
+            "decided_f1": 0.0
+          },
+          "indoor_f1_loss": 1.0,
+          "indoor_recall_loss": 1.0,
+          "indoor_precision_loss": null,
+          "indoor_coverage": 1.0,
+          "indoor_false_rate": 0.0,
+          "moving": {
+            "tp": 79833,
+            "fp": 62,
+            "fn": 0,
+            "tn": 0,
+            "unknown_positive": 932,
+            "unknown_negative": 114,
+            "eligible": 80941,
+            "decided": 79895,
+            "coverage": 0.9870770067085902,
+            "precision": 0.9992239814756868,
+            "recall": 0.9884603479229864,
+            "f1": 0.9938130212871903,
+            "decided_recall": 1.0,
+            "decided_f1": 0.999611840128218
+          },
+          "moving_f1_loss": 0.00618697871280971,
+          "moving_recall_loss": 0.011539652077013574,
+          "moving_precision_loss": 0.0007760185243131934,
+          "moving_coverage": 0.9870770067085902,
+          "moving_false_rate": 0.3522727272727273
+        }
+      }
+    },
+    "cycling": {
+      "configuration_id": "ex-c-00162",
+      "experimental_receipt_sha256": "6f08536a0bf7537f68ddd5a39c14840bbcecc5b4e79afdd182f346ddbb755212",
+      "workouts": 28,
+      "parity_workouts": 28,
+      "different_fields": {},
+      "tiers": {
+        "TuWienBike:phase_code_masked": {
+          "distance_mae_m": 26.956559579081514,
+          "distance_rmse_m": 44.55807642114469,
+          "distance_mape_pct": 16.991318116187315,
+          "bias_m": -1.6876430038745796,
+          "agreement_95_m": [
+            -93.67952920744654,
+            90.30424319969737
+          ],
+          "sessions": 10,
+          "worker_agreement": 1.0,
+          "distance_scored_coverage": 1.0,
+          "distance_available_coverage": 1.0,
+          "availability": {
+            "available": 10
+          },
+          "host_mean_ms": 155.1101,
+          "isar_readback_n": 10,
+          "position_rmse_m": 5.775670698185107,
+          "position_coverage": 1.0,
+          "position_available": 2093,
+          "speed_mae_mps": 0.5045237544025972,
+          "speed_coverage": 1.0,
+          "speed_available": 2083,
+          "reconstructed_rmse_m": 5.572482576630756,
+          "reconstructed_coverage": 1.0,
+          "reconstructed_available": 20
+        },
+        "TuWienBike:phase_code_native": {
+          "distance_mae_m": 24.4849694065421,
+          "distance_rmse_m": 37.963542754745994,
+          "distance_mape_pct": 14.459499259031292,
+          "bias_m": -4.14729273046501,
+          "agreement_95_m": [
+            -82.11135659056485,
+            73.81677112963483
+          ],
+          "sessions": 10,
+          "worker_agreement": 1.0,
+          "distance_scored_coverage": 1.0,
+          "distance_available_coverage": 1.0,
+          "availability": {
+            "available": 10
+          },
+          "host_mean_ms": 146.2201,
+          "isar_readback_n": 10,
+          "position_rmse_m": 6.291727184225934,
+          "position_coverage": 1.0,
+          "position_available": 2113,
+          "speed_mae_mps": 0.47829879279254517,
+          "speed_coverage": 1.0,
+          "speed_available": 2103,
+          "reconstructed_rmse_m": null,
+          "reconstructed_coverage": null,
+          "reconstructed_available": 0
+        },
+        "TuWienBike:phase_masked": {
+          "distance_mae_m": 2.4653239846857424,
+          "distance_rmse_m": 3.3080095061183585,
+          "distance_mape_pct": 5.529297799700955,
+          "bias_m": 1.9132657371374506,
+          "agreement_95_m": [
+            -4.194198724712869,
+            8.02073019898777
+          ],
+          "sessions": 4,
+          "worker_agreement": 1.0,
+          "distance_scored_coverage": 1.0,
+          "distance_available_coverage": 1.0,
+          "availability": {
+            "available": 4
+          },
+          "host_mean_ms": 158.92225,
+          "isar_readback_n": 4,
+          "position_rmse_m": 4.949546173159137,
+          "position_coverage": 1.0,
+          "position_available": 785,
+          "speed_mae_mps": 0.13119111976065953,
+          "speed_coverage": 1.0,
+          "speed_available": 781,
+          "reconstructed_rmse_m": 3.5611235578040104,
+          "reconstructed_coverage": 1.0,
+          "reconstructed_available": 8
+        },
+        "TuWienBike:phase_native": {
+          "distance_mae_m": 2.4653239846857424,
+          "distance_rmse_m": 3.3080095061183585,
+          "distance_mape_pct": 5.529297799700955,
+          "bias_m": 1.9132657371374506,
+          "agreement_95_m": [
+            -4.194198724712869,
+            8.02073019898777
+          ],
+          "sessions": 4,
+          "worker_agreement": 1.0,
+          "distance_scored_coverage": 1.0,
+          "distance_available_coverage": 1.0,
+          "availability": {
+            "available": 4
+          },
+          "host_mean_ms": 168.5885,
+          "isar_readback_n": 4,
+          "position_rmse_m": 4.941543751086163,
+          "position_coverage": 1.0,
+          "position_available": 793,
+          "speed_mae_mps": 0.12996624948987365,
+          "speed_coverage": 1.0,
+          "speed_available": 789,
+          "reconstructed_rmse_m": null,
+          "reconstructed_coverage": null,
+          "reconstructed_available": 0
+        }
+      }
+    }
+  }
+}

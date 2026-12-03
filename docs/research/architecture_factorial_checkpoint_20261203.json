@@ -1,8 +1,8 @@
 {
   "protocol": "ARCHITECTURE-FACTORIAL-v1",
   "registration_sha256": "d54cc925c6696a9230c241e38b29478c1c21958332dd8adf017746736b3b151e",
-  "verified_report_sha256": "08658be43bcab456918e3fe71979d168a5099ff9bf08eda47d3b0468534f8270",
-  "snapshot_time": "2026-12-03T15:52:06+07:00",
+  "verified_report_sha256": "34a5a79a11a15935b406b6d90293196134ef63ec53d9894a9b83a3492f3ed587",
+  "snapshot_time": "2026-12-03T15:56:50+07:00",
   "historical_drain": {
     "walking_physical": 100,
     "running_physical": 16,
@@ -34,35 +34,35 @@
       "registered": 270,
       "control": "ex-r-00108",
       "sessions_per_configuration": 88,
-      "physical_results": 1,
+      "physical_results": 5,
       "exact_reused_results": 0,
-      "physical_workout_replays": 88,
+      "physical_workout_replays": 440,
       "exact_reused_workout_results": 0,
       "blockers": [
         "pending_registered_replays"
       ],
       "development_selection": null,
-      "pending_configurations": 269,
+      "pending_configurations": 265,
       "execution_failures": 0,
       "registered_interactions": 67,
-      "verified_interactions": 0
+      "verified_interactions": 1
     },
     "cycling": {
       "registered": 1440,
       "control": "ex-c-00162",
       "sessions_per_configuration": 28,
-      "physical_results": 1024,
+      "physical_results": 1108,
       "exact_reused_results": 0,
-      "physical_workout_replays": 28672,
+      "physical_workout_replays": 31024,
       "exact_reused_workout_results": 0,
       "blockers": [
         "pending_registered_replays"
       ],
       "development_selection": null,
-      "pending_configurations": 416,
+      "pending_configurations": 332,
       "execution_failures": 0,
       "registered_interactions": 129,
-      "verified_interactions": 110
+      "verified_interactions": 112
     }
   }
 }

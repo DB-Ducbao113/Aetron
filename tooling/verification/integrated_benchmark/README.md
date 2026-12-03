@@ -224,6 +224,24 @@ python3 "$bench/architecture_factorial_score.py" "$primary" "$primary/scores" \
 support, a valid control and a closed expansion check. The cell score files
 identify physical receipts and any proven exact aliases.
 
+The [application control checkpoint](../../../docs/research/architecture_factorial_application_control_20261203.json)
+compares all 319 primary workouts against their three registered controls.
+The parity checker verifies the preserved mixed-activity input and the saved
+Record/worker outputs. After selection, use the same mixed input in a new
+output directory and run the implementation through `final_replay.py run`.
+Then compare the selected application and experimental profiles with
+
+```sh
+python3 "$bench/architecture_factorial_application.py" "$primary" \
+  <selected-application-run-directory> <application-parity-report.json> \
+  --rtk-source <pinned-cycling-references.json> --runtime <application-commit-sha> \
+  --selection "$primary/architecture_factorial_scores/factorial-results.json"
+```
+
+Omit `--selection` to recheck the archived application control. The comparison
+records any differences in trajectory, time, distance, step authority, energy,
+terminal availability and worker reconciliation.
+
 Prepare the registered primary selection cohorts from the exact confirmation
 cache. The receipt and the scorer verify the tracked plan and source digests.
 The historical registry preserves all 105,120 cells in stable order.

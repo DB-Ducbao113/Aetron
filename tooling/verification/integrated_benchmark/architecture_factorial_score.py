@@ -11,7 +11,7 @@ from exhaustive_effects import effects
 from exhaustive_primary import digest, load
 from exhaustive_reuse import ReuseStore
 from exhaustive_reuse_snapshot import project
-from exhaustive_run import registry, source_hash
+from exhaustive_run import claim, registry, source_hash
 from exhaustive_score import COVERAGE, atomic_json, compare, cycling_support, matched_accuracy, pareto, read_compact, verify_batch
 
 IOD_MODELS = {
@@ -180,7 +180,10 @@ def score(root, physical, output, rtk_source):
     physical.mkdir(parents=True, exist_ok=True)
     output.mkdir(parents=True, exist_ok=True)
     reports = {}
-    with TemporaryDirectory(prefix="aetron-factorial-scores-", dir=output) as stage:
+    with (claim(physical / ".architecture-factorial-score.lock") as acquired,
+          TemporaryDirectory(prefix="aetron-factorial-scores-", dir=output) as stage):
+        if not acquired:
+            raise ValueError("Another factorial scorer owns the physical score cache")
         work = Path(stage)
 
         @lru_cache(maxsize=16)
@@ -195,8 +198,8 @@ def score(root, physical, output, rtk_source):
                 reports[mode]["matched_support"] = {uid: matched_accuracy(rows(uid), baseline) for uid in results}
             atomic_json(output / f"{mode}-cell-scores.json", results)
         rows.cache_clear()
-    report = {"protocol": PROTOCOL, "registration_sha256": digest(MANIFEST), "modes": reports}
-    atomic_json(output / "factorial-results.json", report)
+        report = {"protocol": PROTOCOL, "registration_sha256": digest(MANIFEST), "modes": reports}
+        atomic_json(output / "factorial-results.json", report)
     return report
 
 
