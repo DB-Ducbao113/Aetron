@@ -68,6 +68,26 @@
     "har_pmd_advio_retry": {
       "private_locator": "regression/flutter-optin-har-advio.jsonl",
       "sha256": "9e3f60ee6c90271e91c40e2bd8d122291189a066f097aa551c600551fba72a46"
+    },
+    "disposable_transport": {
+      "private_locator": "logs/disposable-transport-sealed.jsonl",
+      "sha256": "058ba8f9c4f52f1f2e91f019e81ce7fc8ef07a4a4ad0df3cf22e2877324b2bf2"
+    },
+    "disposable_before_retry": {
+      "private_locator": "logs/isar-disposable-offline.jsonl",
+      "sha256": "7085bf2564d6c301d906acbb4aef8b056140dcecdb867c65a5dc9d025de46bca"
+    },
+    "disposable_after_retry": {
+      "private_locator": "logs/isar-disposable-restored.jsonl",
+      "sha256": "c8ad2da33679f908bbf58adb49bc46e458b1308a47b9b5db01a65fa5dc69295d"
+    },
+    "disposable_canonical": {
+      "private_locator": "logs/isar-disposable-canonical.jsonl",
+      "sha256": "e167667143a9f7bdf29ff7085341235ea87764bf1162c71fafe972d799371ba3"
+    },
+    "disposable_sync_result": {
+      "private_locator": "logs/disposable-sync-comparison.jsonl",
+      "sha256": "f42f654e2cfc4bd860c18e6118d6b35c6d76f7881a76729cbf06677bef7496d6"
     }
   },
   "synthetic_screenshot_sha256": {
@@ -88,6 +108,12 @@
     "50-app-screen-lock.jpg": "35f7287fb856a4a4297ac67136d5344094b8be444e456e7b3e4489c0c6dff490",
     "52-cycling-continuity-late.jpg": "7c161adfec8c9f5a0c8ca8bf7b120b71c696b0601e4f4781c11b4e3b1d2d24e4",
     "53-recover-prompt.jpg": "58bf9d4ff1596a4c5966b429bea8903d06ac6a919b5720bc36ef112c931b5592",
-    "54-recovered-home.jpg": "736eb389df7583c96c33654e1589543cf6fbfbc3da1e10dd7f889ecb53e9809f"
+    "54-recovered-home.jpg": "736eb389df7583c96c33654e1589543cf6fbfbc3da1e10dd7f889ecb53e9809f",
+    "sync01-login.jpg": "bac27e837eac7b63de7cb512b199bea36efa89fea5b175643b0bbb77bcd75aaf",
+    "sync04a-onboarding-1.jpg": "a91344b1ec111486779cda1af102bd24816aa876959a652f70c7e13742ec815c",
+    "sync04d-onboarding-4.jpg": "5c0358d5b13c23b49ec2ed834bfc3fdcb22fbef395ad67f7851871201548a54f",
+    "sync04f-athlete-step2.jpg": "18c179a910df1d0040f567462db25807bc4058bedf5f80ecce7019445cf5d307",
+    "sync06-offline-summary.jpg": "3614d82645d6d2906a80ff5f3c96cd56bfa3eb30a146797325b07d1df398d4be",
+    "sync09-post-canonical-history.jpg": "c680d6e9d8e228e464968a14d5b031e359b7f6d97917d3351e3fa5dda08c01e6"
   }
 }

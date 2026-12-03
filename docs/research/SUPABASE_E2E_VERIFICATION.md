@@ -14,6 +14,14 @@
 
 The private aggregate at `logs/hosted-diagnostic.jsonl` and local computation receipt are evidence for the fixed case. No test used existing workouts on the test account as a write target. The local computation recombines the archived metrics and audits with the hosted-readback GPS observations. Its input is an explicitly reconstructed control. [Simulator workflow](SIMULATOR_FUNCTIONAL_TEST_REPORT.md) · [Isar readback](ISAR_PERSISTENCE_VERIFICATION.md)
 
+## Simulator-to-disposable offline-to-online
+
+**SIMULATOR PASS / HOST INTEGRATION PASS.** The updated application (`853640c` candidate source, `7a9b83a` equivalent on `ekf`) used a loopback forwarding gateway to real disposable GoTrue and PostgREST. A new synthetic account completed the app's mandatory password upgrade and a second sign-in. The profile save returned 201. The gateway then returned HTTP 503 before Start and through Finish. Summary and History displayed the locally saved Cycling workout.
+
+On restoring the gateway and relaunching, the app itself uploaded the workout and 16 raw GPS rows with HTTP 201. Snapshot comparison confirmed the same UUID, 16 pending rows before restoration and zero after. Account-scoped remote readback returned one workout, 16 GPS rows and one deterministic job. The fixture dispatched that job over the actual Deno HTTP handler. It completed at metrics version 2 and returned noop on repeated dispatch. The canonical and client distances both equaled 0.09060371631384216 km, with `client_recording_distance_preserved`. A post-worker History refresh and third Isar snapshot matched this canonical distance and GPS count.
+
+The disposable case tested complete application retry with real local transport and database. The forced outage was at the service gateway. Radio disconnection and hosted conformance retain their own status. [Offline Summary](system_verification_evidence/sync06-offline-summary.jpg) · [Post-worker History](system_verification_evidence/sync09-post-canonical-history.jpg) · [Aggregate receipt](system_verification_evidence/disposable-sync-result.json)
+
 ## Disposable PostgreSQL, PostgREST, GoTrue and Deno
 
 The local fixture used Supabase PostgreSQL 17.11, PostgREST 16.4, GoTrue 2.197.0 and Deno 2.9.7. Images were run on a disposable loopback-only network namespace. Two fresh disposable GoTrue accounts both obtained password sessions and read their own identity. PostgREST using those actual sessions showed one synthetic row to its owner and zero to the second account. The first fixture configuration emitted an empty role and returned HTTP 401 for the REST insertion. Setting the fixture's default JWT role to `authenticated` corrected the handshake.

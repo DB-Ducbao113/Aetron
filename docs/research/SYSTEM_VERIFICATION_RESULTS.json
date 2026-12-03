@@ -121,7 +121,24 @@
       "round_trip_postgrest_passed": 6,
       "real_worker_http_stock_passed": 6,
       "real_worker_http_round_trip_passed": 1,
-      "local_gotrue_accounts_verified": 2
+      "local_gotrue_accounts_verified": 2,
+      "simulator_offline_to_online": {
+        "status": "HOST INTEGRATION PASS",
+        "same_uuid": true,
+        "session_rows": 1,
+        "local_gps_rows": 16,
+        "offline_queued_gps": 16,
+        "after_retry_queued_gps": 0,
+        "remote_gps_rows": 16,
+        "deterministic_jobs": 1,
+        "repeat_dispatch": "noop",
+        "worker_status": "completed",
+        "metrics_version": 2,
+        "client_distance_km": 0.09060371631384216,
+        "canonical_distance_km": 0.09060371631384216,
+        "reconciliation": "client_recording_distance_preserved",
+        "post_worker_simulator_readback_matched": true
+      }
     },
     "hosted": {
       "simulator_sign_in": "SIMULATOR PASS",
@@ -331,7 +348,7 @@
         },
         {
           "status": "HOST INTEGRATION PASS",
-          "observation": "disposable retry and idempotency"
+          "observation": "Disposable application retry verified same UUID, 16 raw GPS rows, one deterministic job and canonical Isar readback"
         },
         {
           "status": "BLOCKED",
@@ -381,5 +398,11 @@
     "raw_gps_rows": 70,
     "same_uuid_after_recovery": true,
     "in_app_touch_lock_observed": true
+  },
+  "simulator_onboarding": {
+    "status": "SIMULATOR PASS",
+    "welcome_screens_observed": 4,
+    "password_upgrade_observed": true,
+    "athlete_profile_save_http_status": 201
   }
 }

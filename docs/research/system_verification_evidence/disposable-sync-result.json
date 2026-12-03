@@ -1,0 +1,16 @@
+{
+  "same_uuid": true,
+  "session_rows": 1,
+  "local_gps_rows": 16,
+  "offline_queued_gps": 16,
+  "after_retry_queued_gps": 0,
+  "remote_gps_rows": 16,
+  "deterministic_jobs": 1,
+  "repeat_dispatch": "noop",
+  "worker_status": "completed",
+  "metrics_version": 2,
+  "client_distance_km": 0.09060371631384216,
+  "canonical_distance_km": 0.09060371631384216,
+  "reconciliation": "client_recording_distance_preserved",
+  "post_worker_simulator_readback_matched": true
+}
