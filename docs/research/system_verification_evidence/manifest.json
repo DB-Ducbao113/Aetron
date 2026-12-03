@@ -60,6 +60,14 @@
     "recovery_after": {
       "private_locator": "logs/isar-recovery-after.jsonl",
       "sha256": "dfde9fb51797dcf1cb36c157e28893f397eb428d8fb239514798da9f59b50935"
+    },
+    "exposed_iod_retry": {
+      "private_locator": "regression/flutter-optin-retry.jsonl",
+      "sha256": "80232c57649288458c7363307450789be71dd4c3bf203d76ed015cc20c8ce0a0"
+    },
+    "har_pmd_advio_retry": {
+      "private_locator": "regression/flutter-optin-har-advio.jsonl",
+      "sha256": "9e3f60ee6c90271e91c40e2bd8d122291189a066f097aa551c600551fba72a46"
     }
   },
   "synthetic_screenshot_sha256": {

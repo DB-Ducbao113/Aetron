@@ -68,7 +68,18 @@
     "mixed_score_reproduced_sessions": 1752,
     "cycling_registered_speed_rescored_sessions": 28,
     "factorial_manifest_pairs_verified": 759,
-    "factorial_configurations_covered": 2358
+    "factorial_configurations_covered": 2358,
+    "flutter_exposed_iod_opt_in": {
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "elapsed_s": 363.999,
+      "epochs": {
+        "ciod": 201731,
+        "har_pmd": 31250,
+        "advio": 1619
+      }
+    }
   },
   "motion_replay": {
     "status": "FAIL",
