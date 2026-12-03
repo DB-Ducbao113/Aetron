@@ -23,9 +23,12 @@ GIB = 1024 ** 3
 # high-water measurements and include room for the Flutter and Deno wrappers.
 BATCH_SIZE = {"walking": 4, "running": 2, "cycling": 12}
 RESERVATION_GIB = {"walking": 9.0, "running": 14.0, "cycling": 8.0}
-PRIORITY = ("cycling", "running-a", "walking-a", "running-b", "walking-b", "walking-c")
+PRIORITY = ("cycling", "walking-a", "running-a", "running-b", "walking-b", "walking-c")
 SCRIPT = Path(__file__).with_name("exhaustive_campaign.py")
 MIN_FREE_DISK_GIB = 50.0
+MAX_BENCHMARK_GIB = 30.0
+SYSTEM_RESERVE_GIB = 2.0
+MONITOR_WINDOW_SECONDS = 120
 ADMISSION_SWAP_GROWTH_GIB = 0.25
 DRAIN_SWAP_GROWTH_GIB = 0.5
 WORKER_CORES = 2
@@ -39,10 +42,12 @@ class Host:
     disk_gib: float
     cores: int
     load_one: float
+    pressure_level: int
+    swapout_gib: float
 
     @property
-    def host_reserve(self):
-        return max(8.0, self.total_gib / 4)
+    def benchmark_budget(self):
+        return min(MAX_BENCHMARK_GIB, max(0.0, self.total_gib - SYSTEM_RESERVE_GIB))
 
 
 @dataclass
@@ -57,7 +62,8 @@ def read_command(*command):
 
 
 def measure(root):
-    total, cores = map(int, read_command("sysctl", "-n", "hw.memsize", "hw.logicalcpu").split())
+    total, cores, level = map(int, read_command(
+        "sysctl", "-n", "hw.memsize", "hw.logicalcpu", "kern.memorystatus_vm_pressure_level").split())
     pressure = read_command("memory_pressure", "-Q")
     free = re.search(r"System-wide memory free percentage: (\d+)%", pressure)
     swap = re.search(r"used\s*=\s*([\d.]+)([KMG])", read_command("sysctl", "-n", "vm.swapusage"))
@@ -65,8 +71,14 @@ def measure(root):
         raise ValueError("Could not verify host memory capacity")
     total_gib = total / GIB
     swap_gib = float(swap[1]) * {"K": 1 / 1024 ** 2, "M": 1 / 1024, "G": 1}[swap[2]]
+    vm_stats = read_command("vm_stat")
+    page_size = re.search(r"page size of (\d+) bytes", vm_stats)
+    swapouts = re.search(r"^Swapouts:\s+(\d+)\.", vm_stats, re.MULTILINE)
+    if not page_size or not swapouts:
+        raise ValueError("Could not verify host swap-out activity")
     return Host(total_gib, total_gib * int(free[1]) / 100, swap_gib,
-                shutil.disk_usage(root).free / GIB, cores, os.getloadavg()[0])
+                shutil.disk_usage(root).free / GIB, cores, os.getloadavg()[0], level,
+                int(page_size[1]) * int(swapouts[1]) / GIB)
 
 
 def process_tree_gib(pids):
@@ -84,10 +96,14 @@ def process_tree_gib(pids):
 
 
 def reserved(resident):
-    return sum(max(size, RESERVATION_GIB[PARTITIONS[name][0]]) for name, size in resident.items())
+    return sum(worker_charge(name, size) for name, size in resident.items())
 
 
-def admission_blocks(host, resident, name, swap_growth, max_workers):
+def worker_charge(name, size):
+    return max(size, RESERVATION_GIB[PARTITIONS[name][0]])
+
+
+def admission_blocks(host, resident, name, swap_growth, swapout_growth):
     ram = RESERVATION_GIB[PARTITIONS[name][0]]
     # Effective free RAM from memory_pressure is supplementary. The summed
     # worker reservation has to fit even if every worker reaches its peak.
@@ -96,22 +112,27 @@ def admission_blocks(host, resident, name, swap_growth, max_workers):
     future_rss = reserved(resident) - sum(resident.values())
     return [
         reason for reason, blocked in (
-            ("worker_limit", len(resident) >= max_workers),
             ("cpu", (len(resident) + 1) * WORKER_CORES > max(2, host.cores - 2)
              or host.load_one > 0.9 * host.cores),
-            ("reserved_ram", reserved(resident) + ram > host.total_gib - host.host_reserve),
-            ("available_ram", host.free_gib < ram + future_rss + host.host_reserve / 2),
+            ("reserved_ram", reserved(resident) + ram > host.benchmark_budget),
+            ("available_ram", host.free_gib < ram + future_rss + SYSTEM_RESERVE_GIB),
+            ("memory_pressure", host.pressure_level > 1),
             ("swap_growth", swap_growth > ADMISSION_SWAP_GROWTH_GIB),
+            ("swap_out", swapout_growth > ADMISSION_SWAP_GROWTH_GIB),
             ("disk_floor", host.disk_gib < MIN_FREE_DISK_GIB),
         ) if blocked
     ]
 
 
-def needs_drain(host, resident, swap_growth):
-    return (reserved(resident) > host.total_gib - host.host_reserve
-            or host.free_gib < host.host_reserve / 2
-            or swap_growth >= DRAIN_SWAP_GROWTH_GIB
-            or host.disk_gib < MIN_FREE_DISK_GIB)
+def drain_reasons(host, resident, swap_growth, swapout_growth):
+    return [reason for reason, blocked in (
+        ("reserved_ram", reserved(resident) > host.benchmark_budget),
+        ("available_ram", host.free_gib < SYSTEM_RESERVE_GIB),
+        ("memory_pressure", host.pressure_level > 1),
+        ("swap_growth", swap_growth >= DRAIN_SWAP_GROWTH_GIB),
+        ("swap_out", swapout_growth >= DRAIN_SWAP_GROWTH_GIB),
+        ("disk_floor", host.disk_gib < MIN_FREE_DISK_GIB),
+    ) if blocked]
 
 
 class ReceiptIndex:
@@ -204,20 +225,23 @@ def drain_worker(name, worker):
         log(f"Requested {name} to stop after its in-flight batch")
 
 
-def write_state(path, host, resident, accounted, waiting, blocked, swap_growth, max_workers, throughput):
-    info = {"host": vars(host), "swap_growth_gib": swap_growth,
+def write_state(path, host, resident, accounted, waiting, blocked, swap_growth, swapout_growth,
+                reasons, draining, throughput):
+    info = {"host": vars(host), "swap_growth_gib": swap_growth, "swapout_growth_gib": swapout_growth,
+            "memory_budget_gib": host.benchmark_budget, "system_memory_reserve_gib": SYSTEM_RESERVE_GIB,
             "reserved_gib": reserved(resident), "actual_process_tree_gib": resident,
+            "actual_aggregate_rss_gib": sum(resident.values()),
             "terminal_configuration_counts": accounted, "queued_partitions": list(waiting),
-            "process_failures": blocked,
+            "process_failures": blocked, "draining_partitions": draining, "drain_reasons": reasons,
             "throughput": throughput,
-            "admission_blocks": {name: admission_blocks(host, resident, name, swap_growth, max_workers)
+            "admission_blocks": {name: admission_blocks(host, resident, name, swap_growth, swapout_growth)
                                  for name in waiting}}
     pending = path.with_suffix(".tmp")
     pending.write_text(json.dumps(info, indent=2) + "\n")
     pending.replace(path)
 
 
-def schedule(primary, worktrees, state, stop_file, quantum_minutes, max_workers, poll_seconds, lease):
+def schedule(primary, worktrees, state, stop_file, quantum_minutes, poll_seconds, lease):
     queue = deque(PRIORITY)
     index = ReceiptIndex(primary)
     active = {}
@@ -226,7 +250,7 @@ def schedule(primary, worktrees, state, stop_file, quantum_minutes, max_workers,
     stopping = False
     started = monotonic()
     _, baseline = index.refresh()
-    swap_window = deque([(started, measure(primary).swap_gib)])
+    samples = deque()
     quiet_until = 0.0
 
     def stop(_signal, _frame):
@@ -256,32 +280,38 @@ def schedule(primary, worktrees, state, stop_file, quantum_minutes, max_workers,
 
             host = measure(primary)
             now = monotonic()
-            swap_window.append((now, host.swap_gib))
-            while swap_window[0][0] < now - 120:
-                swap_window.popleft()
-            # Charge growth in the recent window, including slow paging. Swap
-            # inherited from prior workloads does not itself block admission.
-            swap_growth = host.swap_gib - min(sample for _, sample in swap_window)
+            sessions = {name: (completed[name] - baseline[name]) * PRIMARY[PARTITIONS[name][0]][1]
+                        for name in completed}
+            total_sessions = sum(sessions.values())
+            samples.append((now, host.swap_gib, host.swapout_gib, total_sessions))
+            while samples[0][0] < now - MONITOR_WINDOW_SECONDS:
+                samples.popleft()
+            oldest_time, _, oldest_swapout, oldest_total = samples[0]
+            swap_growth = host.swap_gib - min(sample[1] for sample in samples)
+            swapout_growth = host.swapout_gib - oldest_swapout
             resident = process_tree_gib({name: worker.process.pid for name, worker in active.items()})
-            if not stopping and needs_drain(host, resident, swap_growth):
+            reasons = drain_reasons(host, resident, swap_growth, swapout_growth)
+            if not stopping and reasons:
                 quiet_until = monotonic() + 60
                 if active and not any(w.draining for w in active.values()):
-                    name = max(active, key=PRIORITY.index)
+                    name = max(active, key=lambda key: (worker_charge(key, resident[key]), PRIORITY.index(key)))
+                    log(f"Reducing concurrency for {', '.join(reasons)}")
                     drain_worker(name, active[name])
             if not stopping and monotonic() >= quiet_until and not any(w.draining for w in active.values()):
                 for name in tuple(queue):
-                    if not admission_blocks(host, resident, name, swap_growth, max_workers):
+                    if not admission_blocks(host, resident, name, swap_growth, swapout_growth):
                         queue.remove(name)
                         active[name] = start_worker(name, primary, worktrees[name], state,
                                                     quantum_minutes, lease.fileno())
                         resident[name] = 0.0
             elapsed = max(now - started, 1)
-            sessions = {name: (completed[name] - baseline[name]) * PRIMARY[PARTITIONS[name][0]][1]
-                        for name in completed}
             throughput = {"elapsed_seconds": elapsed, "replay_sessions_since_start": sessions,
-                          "replay_sessions_per_minute": sum(sessions.values()) * 60 / elapsed}
+                          "replay_sessions_per_minute": total_sessions * 60 / elapsed,
+                          "recent_replay_sessions_per_minute": (total_sessions - oldest_total) * 60
+                          / max(now - oldest_time, 1)}
             write_state(state / "scheduler-status.json", host, resident, accounted, queue, blocked,
-                        swap_growth, max_workers, throughput)
+                        swap_growth, swapout_growth, reasons,
+                        [name for name, worker in active.items() if worker.draining], throughput)
             if active or queue:
                 sleep(poll_seconds)
     finally:
@@ -296,12 +326,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("primary", type=Path)
     parser.add_argument("worktrees", type=Path, help="Parent directory of the six named detached worktrees")
-    parser.add_argument("--max-workers", type=int, default=2)
     parser.add_argument("--quantum-minutes", type=float, default=60)
-    parser.add_argument("--poll-seconds", type=int, default=15)
+    parser.add_argument("--poll-seconds", type=int, default=5)
     args = parser.parse_args()
-    if not 1 <= args.max_workers <= len(PRIORITY) or args.quantum_minutes <= 0 or not 2 <= args.poll_seconds <= 60:
-        parser.error("Invalid worker or timing limits")
+    if args.quantum_minutes <= 0 or not 2 <= args.poll_seconds <= 60:
+        parser.error("Invalid timing limits")
     if sys.platform != "darwin":
         parser.error("This replay supervisor requires macOS memory measurements and native Isar")
     primary = args.primary.resolve()
@@ -318,7 +347,7 @@ def main():
         hold_legacy_locks(primary, stack)
         worktrees = verify_worktrees(args.worktrees)
         return schedule(primary, worktrees, state, state / "stop", args.quantum_minutes,
-                        args.max_workers, args.poll_seconds, lease)
+                        args.poll_seconds, lease)
 
 
 if __name__ == "__main__":

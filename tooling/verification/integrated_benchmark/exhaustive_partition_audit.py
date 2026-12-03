@@ -1,7 +1,7 @@
 """Read-only verification of registered partitions, runtime receipts and scores."""
 
 import argparse
-from collections import Counter
+from collections import Counter, defaultdict
 import csv
 import gzip
 from hashlib import sha256
@@ -22,6 +22,13 @@ REQUESTED_RANGES = {
     "walking": ((0, 23039), (23040, 46079), (46080, 69119)),
     "running": ((0, 17279), (17280, 34559)),
     "cycling": ((0, 1439),),
+}
+ACTIVATION_COUNTERS = {
+    "cadence": ("source_cadence_", "count_window_called"),
+    "length": ("step_length_",),
+    "reconstruction": ("reconstruction_",),
+    "iod": ("iod_model:",),
+    "lane": ("arbitration_",),
 }
 
 
@@ -59,6 +66,23 @@ def validate_witnesses(cell, calls):
     return sorted(name for name in expected_witnesses(cell) if not calls.get(name))
 
 
+def count_activation(activation, cell, calls, sources, route_status):
+    for axis, prefixes in ACTIVATION_COUNTERS.items():
+        if axis not in cell:
+            continue
+        level = activation[axis].setdefault(cell[axis], {
+            "verified_configurations": 0, "configurations_without_counter": 0, "witnessed_cells": Counter(),
+        })
+        observed = [key for key, count in calls.items() if count and key.startswith(prefixes)]
+        level["verified_configurations"] += 1
+        level["configurations_without_counter"] += not observed
+        level["witnessed_cells"].update(observed)
+        if axis == "lane":
+            level.setdefault("workouts_by_record_source", Counter()).update(sources)
+        if axis == "reconstruction":
+            level.setdefault("workouts_by_saved_route_status", Counter()).update(route_status)
+
+
 def verify_score(path, expected, scoring_sha, compact):
     scored = load(path)
     require(scored.get("scorer_sha256") == scoring_sha, f"{path.name}: scorer differs from freeze")
@@ -77,6 +101,7 @@ def verify_score(path, expected, scoring_sha, compact):
 def audit_mode(root, mode, registered, reference, speeds, freeze, published):
     receipt_paths = sorted((root / "receipts" / mode).glob("*.json"))
     present_witnesses, missing_witnesses = Counter(), Counter()
+    activation = defaultdict(dict)
     completed, verified_score_ids = {}, set()
     ranges = REQUESTED_RANGES[mode]
     partition_crossing_batches = []
@@ -127,6 +152,7 @@ def audit_mode(root, mode, registered, reference, speeds, freeze, published):
                         f"{receipt_path.name}: duplicate or unregistered replay {uid}")
                 seen.append(uid)
                 calls, observed_sessions, compact = Counter(), set(), []
+                sources, route_status = Counter(), Counter()
                 score_path = root / "scores" / f"{uid}.json"
                 check_score = score_path.is_file()
                 for row in group:
@@ -138,12 +164,16 @@ def audit_mode(root, mode, registered, reference, speeds, freeze, published):
                     require(all(type(value) is int and value >= 0 for value in counts.values()),
                             f"{uid}: invalid activation counter")
                     calls.update(counts)
+                    sources.update(sorted(set(row.get("sources", ()))))
+                    if row.get("saved_route_status") is not None:
+                        route_status[row["saved_route_status"]] += 1
                     if check_score:
                         compact.append(compress_scores(row, reference[session], by_id[uid], speeds.get(session, {})))
                 require(observed_sessions == reference.keys(), f"{uid}: primary workout coverage differs")
                 missing = validate_witnesses(by_id[uid], calls)
                 missing_witnesses.update(missing)
                 present_witnesses.update(expected_witnesses(by_id[uid]) - set(missing))
+                count_activation(activation, by_id[uid], calls, sources, route_status)
                 if check_score:
                     rebuilt = cell_result(by_id[uid], compact, receipt_sha)
                     verify_score(score_path, rebuilt, freeze["scorer_sha256"], compact)
@@ -165,7 +195,7 @@ def audit_mode(root, mode, registered, reference, speeds, freeze, published):
                 f"{path.name}: invalid terminal failure receipt")
         failures.add(uid)
     return (completed, verified_score_ids, sessions, failures, present_witnesses, missing_witnesses,
-            len(receipt_paths), partition_crossing_batches)
+            len(receipt_paths), partition_crossing_batches, activation)
 
 
 def audit(root, rtk_source, checkpoint=CHECKPOINT):
@@ -211,7 +241,7 @@ def audit(root, rtk_source, checkpoint=CHECKPOINT):
             registered[uid] = cell
         partitions = approved_partitions(mode, registered)
         speeds = cycling_support(rtk_source, reference) if mode == "cycling" else {}
-        completed, scored, sessions, failures, witnessed, missing, receipts, crossing = audit_mode(
+        completed, scored, sessions, failures, witnessed, missing, receipts, crossing, activation = audit_mode(
             root, mode, registered, reference, speeds, {**sources, **{key: progress[key] for key in
             ("adapter_sha256", "scorer_sha256")}}, published,
         )
@@ -225,6 +255,7 @@ def audit(root, rtk_source, checkpoint=CHECKPOINT):
             "terminal_execution_failures": len(failures - completed.keys()),
             "witnessed_cells": dict(sorted(witnessed.items())),
             "unobserved_witness_cells": dict(sorted(missing.items())),
+            "activation_by_selected_level": activation,
             "partition_crossing_batches": crossing,
             "partitions": [
                 {"range": f"{start:05d}-{end:05d}", "registered": len(ids),

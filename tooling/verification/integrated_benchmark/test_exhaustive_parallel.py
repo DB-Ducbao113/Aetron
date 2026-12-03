@@ -1,36 +1,45 @@
+from dataclasses import replace
 import json
 from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import Mock
 
-from exhaustive_parallel import Host, ReceiptIndex, Worker, admission_blocks, drain_worker, needs_drain
+from exhaustive_parallel import Host, ReceiptIndex, Worker, admission_blocks, drain_reasons, drain_worker
 
 
 class ExhaustiveParallelTest(unittest.TestCase):
-    healthy = Host(32, 25, 12.5, 500, 10, 3)
+    healthy = Host(32, 25, 12.5, 500, 10, 3, 1, 62)
 
-    def test_measured_headroom_can_schedule_cycling_and_running_but_not_walking_too(self):
-        self.assertEqual(admission_blocks(self.healthy, {"cycling": 3}, "running-a", 0, 6), [])
+    def test_30_gib_budget_can_admit_a_third_worker(self):
+        self.assertEqual(self.healthy.benchmark_budget, 30)
+        self.assertEqual(replace(self.healthy, total_gib=24).benchmark_budget, 22)
+        self.assertEqual(admission_blocks(
+            self.healthy, {"cycling": 3, "walking-a": 5}, "walking-b", 0, 0), [])
         self.assertIn("reserved_ram", admission_blocks(
-            self.healthy, {"cycling": 3, "running-a": 12}, "walking-a", 0, 6))
-        self.assertEqual(admission_blocks(self.healthy, {"running-a": 12}, "walking-a", 0, 2), [])
-        self.assertIn("reserved_ram", admission_blocks(self.healthy, {"walking-a": 10.1}, "running-a", 0, 2))
+            self.healthy, {"cycling": 3, "running-a": 12}, "walking-a", 0, 0))
+        self.assertEqual(admission_blocks(self.healthy, {"running-a": 12}, "running-b", 0, 0), [])
+        self.assertIn("reserved_ram", admission_blocks(self.healthy, {"walking-a": 16.1}, "running-a", 0, 0))
 
     def test_pending_reservations_cannot_spend_free_ram_twice(self):
-        host = Host(32, 20, 12.5, 500, 10, 3)
-        self.assertIn("available_ram", admission_blocks(host, {"cycling": 0}, "running-a", 0, 6))
-        self.assertIn("available_ram", admission_blocks(host, {"cycling": 4}, "running-a", 0, 6))
-        self.assertEqual(admission_blocks(host, {"cycling": 6}, "running-a", 0, 6), [])
-        self.assertIn("worker_limit", admission_blocks(
-            self.healthy, {"walking-a": 4, "cycling": 3}, "walking-b", 0, 2))
+        host = replace(self.healthy, free_gib=20)
+        self.assertIn("available_ram", admission_blocks(host, {"cycling": 0}, "running-a", 0, 0))
+        self.assertEqual(admission_blocks(host, {"cycling": 4}, "running-a", 0, 0), [])
+        self.assertIn("cpu", admission_blocks(replace(host, load_one=9.2), {}, "walking-a", 0, 0))
+        self.assertIn("cpu", admission_blocks(replace(host, cores=6),
+                                              {"walking-a": 4, "cycling": 3}, "walking-b", 0, 0))
 
     def test_existing_swap_is_distinct_from_new_growth(self):
-        self.assertEqual(admission_blocks(self.healthy, {}, "running-a", 0.2, 2), [])
-        self.assertIn("swap_growth", admission_blocks(self.healthy, {}, "running-a", 0.3, 2))
-        self.assertFalse(needs_drain(self.healthy, {"running-a": 12}, 0.2))
-        self.assertTrue(needs_drain(self.healthy, {"running-a": 12}, 0.6))
-        self.assertTrue(needs_drain(self.healthy, {"running-a": 26}, 0))
+        self.assertEqual(admission_blocks(self.healthy, {}, "running-a", 0.2, 0.2), [])
+        self.assertIn("swap_growth", admission_blocks(self.healthy, {}, "running-a", 0.3, 0))
+        self.assertIn("swap_out", admission_blocks(self.healthy, {}, "running-a", 0, 0.3))
+        self.assertEqual(drain_reasons(self.healthy, {"running-a": 12}, 0.2, 0.2), [])
+        self.assertEqual(drain_reasons(self.healthy, {"running-a": 12}, 0.6, 0), ["swap_growth"])
+        self.assertEqual(drain_reasons(self.healthy, {"running-a": 12}, 0, 0.6), ["swap_out"])
+        self.assertEqual(drain_reasons(self.healthy, {"running-a": 31}, 0, 0), ["reserved_ram"])
+        pressure = replace(self.healthy, pressure_level=2)
+        self.assertIn("memory_pressure", admission_blocks(pressure, {}, "running-a", 0, 0))
+        self.assertEqual(drain_reasons(pressure, {"running-a": 12}, 0, 0), ["memory_pressure"])
 
     def test_stop_requests_drain_without_signalling_child(self):
         with tempfile.TemporaryDirectory() as folder:

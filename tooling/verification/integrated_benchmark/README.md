@@ -209,7 +209,7 @@ mkdir -p "$worktrees"
 for partition in walking-a walking-b walking-c running-a running-b cycling; do
   git worktree add --detach "$worktrees/$partition" "$pin"
 done
-python3 "$bench/exhaustive_parallel.py" "$primary" "$worktrees" --max-workers 2 --quantum-minutes 30
+python3 "$bench/exhaustive_parallel.py" "$primary" "$worktrees" --quantum-minutes 30
 python3 "$bench/exhaustive_score.py" "$primary" "$primary/scores" --rtk-source <pinned-cycling-references.json>
 python3 "$bench/exhaustive_effects.py" "$primary" "$primary/scores"
 python3 "$bench/exhaustive_partition_audit.py" "$primary" --rtk-source <pinned-cycling-references.json>
@@ -221,8 +221,12 @@ reuse one compile for four Walking, two Running or twelve Cycling
 configurations. Workers share immutable inputs and the local dependency cache.
 The mode lock is shared across partitions and remains exclusive for the
 legacy mode-wide runner. Use the coordinator as the only launcher for a
-live shared study root. Its current resource and throughput values are
-written under `parallel/scheduler-status.json` in the study root. A
+live shared study root. Worker admission uses CPU load, available memory
+and the larger of each worker's reservation and observed process-tree RSS.
+The aggregate budget is at most 30 GiB with 2 GiB reserved on the 32 GiB
+host. Memory pressure or paging can trigger a cooperative drain at a batch
+boundary. See process-tree RSS, swap growth, swap-outs and recent throughput
+under `parallel/scheduler-status.json` in the study root. A
 `parallel/stop` file requests a drain and allows all in-flight batches to
 publish before exit.
 

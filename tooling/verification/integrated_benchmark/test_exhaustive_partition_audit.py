@@ -1,3 +1,4 @@
+from collections import defaultdict
 import gzip
 from hashlib import sha256
 import json
@@ -5,11 +6,24 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from exhaustive_partition_audit import audit_mode
+from exhaustive_partition_audit import audit_mode, count_activation
 from exhaustive_primary import EXPERIMENT_RUNTIME, digest
 
 
 class ExhaustivePartitionAuditTest(unittest.TestCase):
+    def test_activation_keeps_runtime_evidence_under_the_registered_level(self):
+        activation = defaultdict(dict)
+        cell = {"cadence": "source", "length": "renaudin", "reconstruction": "disabled",
+                "iod": "live_hmm", "lane": "gnss_only"}
+        count_activation(activation, cell, {"count_window_called": 80, "source_cadence_selected": 0,
+                                           "step_length_fallback": 5, "arbitration_capability_checked": 7},
+                         {"gps": 8}, {"pending": 8})
+        self.assertEqual(activation["cadence"]["source"]["witnessed_cells"], {"count_window_called": 1})
+        self.assertEqual(activation["length"]["renaudin"]["witnessed_cells"], {"step_length_fallback": 1})
+        self.assertEqual(activation["reconstruction"]["disabled"]["workouts_by_saved_route_status"], {"pending": 8})
+        self.assertEqual(activation["iod"]["live_hmm"]["configurations_without_counter"], 1)
+        self.assertEqual(activation["lane"]["gnss_only"]["workouts_by_record_source"], {"gps": 8})
+
     def test_verified_transport_cannot_hide_an_incorrect_replay(self):
         uid = "ex-c-00000"
         cell = {
@@ -46,7 +60,7 @@ class ExhaustivePartitionAuditTest(unittest.TestCase):
                 return audit_mode(root, "cycling", {uid: cell}, {"workout": {}}, {}, freeze, {})
 
             write([row])
-            completed, _, sessions, _, witnessed, missing, _, crossing = audit()
+            completed, _, sessions, _, witnessed, missing, _, crossing, _ = audit()
             self.assertEqual(set(completed), {uid})
             self.assertEqual(sessions, 1)
             self.assertEqual(witnessed, calls)
