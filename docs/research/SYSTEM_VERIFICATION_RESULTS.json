@@ -463,5 +463,67 @@
       "simulator_receipt": "system_verification_evidence/targeted-simulator.json",
       "signed_build_receipt": "system_verification_evidence/targeted-field-profile.json"
     }
+  },
+  "final_targeted_defect_closure": {
+    "baseline": "732789d5b305f9ae746f67174b5dc4acb6d2855a",
+    "checkpoints": {
+      "oak_capture_time": "2bdc6bf810f3317a11a997e202ad66fc1fec63c7",
+      "oak_capture_loss_and_gps_seed": "ce54e9b31d12f3632b8d580108598a4ba907fd6c",
+      "isolated_field_mode": "9ad3ea4ecbb0db1d81d03e6757433ba8c44a243e",
+      "field_simulator_evidence": "19565092fe5aa12487818fb1ca89769845f3e8b3",
+      "disposable_backend_rollout": "d11a8cb3b920ff271122bee89b23b7a710905d34",
+      "independent_sealed_handoff": "b8bab862b26d527a67b29fc9029ab89f5673dfa9"
+    },
+    "autopause": {
+      "status": "FIXED_FOR_REPRODUCED_BATCH_DELIVERY",
+      "capture_replay_passed": 12,
+      "independent_followup_passed": 2,
+      "original_wp12_cases_compared": 17,
+      "persisted_metric_differences": 0,
+      "strict_wp14_passed": 26,
+      "strict_wp14_step_ingress_passed": 5,
+      "adapter_sensor_lifecycle_and_integration_passed": 32,
+      "analyzer_issues": 0,
+      "physical_autopause_evidence": "NOT_TESTED"
+    },
+    "walking_false_steps": {
+      "g08": "FAIL",
+      "seated_positive": 77,
+      "standing_positive": 78,
+      "trials_per_posture": 290
+    },
+    "supabase": {
+      "disposable_rollout": "PASS",
+      "disposable_rollback": "PASS",
+      "migrations_applied": 35,
+      "sql_suites_passed": 6,
+      "focused_deno_passed": 7,
+      "hosted_status": "BLOCKED_ISOLATED_TARGET",
+      "package_sha256": "99e578fb21685d9c661437343c056e7d0854d67907b59df74513bd6d6e51cb9c"
+    },
+    "field_benchmark": {
+      "field_mode_flutter_passed": 3,
+      "default_mode_integration_passed": 31,
+      "p8_python_passed": 4,
+      "simulator_original_and_raw_export": "PASS",
+      "physical_ipa_install_and_reachability": "NOT_TESTED",
+      "physical_measuring_wheel": "OWNER_PENDING"
+    },
+    "independent": {
+      "metadata_handoff_validation_passed": 31,
+      "fda_metadata_complete_groups": 182,
+      "fda_metadata_incomplete_groups": 9,
+      "approved_members": 0,
+      "protected_payloads_opened": 0,
+      "empirical_masks_generated": 0,
+      "protected_scores": 0,
+      "g06_z3": "BLOCKED"
+    },
+    "reports": {
+      "autopause": "AUTO_PAUSE_CAPTURE_TIME_CLOSURE.md",
+      "supabase": "DISPOSABLE_SUPABASE_ROLLOUT.md",
+      "field": "app_validation/FIELD_BENCHMARK_ISOLATED_CUSTODY.md",
+      "independent": "INDEPENDENT_EVALUATION_REPORT.md"
+    }
   }
 }

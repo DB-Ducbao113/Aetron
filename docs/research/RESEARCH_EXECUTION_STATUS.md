@@ -62,6 +62,8 @@ The unchanged scorer verified 214 Walking, 28 Running and 1,440 Cycling configur
 
 **Targeted verification follow-up, 2026-12-03.** Published runtime `4adfec1` passed native iOS Location/Motion acceptance and 68 affected Flutter checks, and produced a signed arm64 Profile IPA. The hosted source comparison confirmed deterministic worker v15 and a separate audit-view migration dependency. The organization has no spare Free project slot for the authorized staged rollout. Affected benchmark replay confirmed the unresolved Walking trade-off and captured false live Auto-Pause with batched reports. FDA evaluator preparation passed synthetic checks, with zero protected payloads opened. [Final verification](SYSTEM_VERIFICATION_FINAL.md) · [Defects](FINAL_DEFECT_REGISTER.md)
 
+**Final targeted defect closure.** Record now uses captured Oak activity for live Auto-Pause. The fixed replays preserved all 17 existing saved results, and scoped dropout and GPS recovery controls passed. The v15-to-selected local worker rollout restored the archived Cycling distance, verified transport and tested a paused-dispatch rollback. Isolated field exports preserve the original client result. The FDA metadata handoff is reproducible with protected membership still sealed. G08 remains FAIL, hosted verification and G06/Z3 remain BLOCKED, and physical experiments await the owner. [Final targeted results](SYSTEM_VERIFICATION_FINAL.md#final-targeted-defect-closure)
+
 ## 1. Scope lock
 
 - iOS only; Walking, Running, Cycling.
