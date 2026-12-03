@@ -1,8 +1,8 @@
 {
   "protocol": "ARCHITECTURE-FACTORIAL-v1",
   "registration_sha256": "d54cc925c6696a9230c241e38b29478c1c21958332dd8adf017746736b3b151e",
-  "verified_report_sha256": "d60ce765477ad7143cf2f2b552d2c5168dacb8c491075c0e5ae65ff6b1627406",
-  "snapshot_time": "2026-12-03T17:16:11+07:00",
+  "verified_report_sha256": "3ba35f5d6641c25cd82b2ef1cf97df211e991e339967b8a1d09562a5af7333c4",
+  "snapshot_time": "2026-12-03T21:05:49+07:00",
   "historical_drain": {
     "walking_physical": 100,
     "running_physical": 16,
@@ -10,46 +10,95 @@
   },
   "verification": {
     "python_unit_tests_passed": 63,
-    "unit_test_failures": 0
+    "unit_test_failures": 0,
+    "independent_audit": "PASSED",
+    "secondary_promotions": 292,
+    "duplicate_configurations": 0,
+    "unresolved_failures": 0
   },
   "modes": {
     "walking": {
       "registered": 648,
       "control": "ex-w-15552",
       "sessions_per_configuration": 203,
-      "physical_results": 214,
+      "physical_results": 648,
       "exact_reused_results": 0,
-      "physical_workout_replays": 43442,
+      "physical_workout_replays": 131544,
       "exact_reused_workout_results": 0,
-      "blockers": [
-        "pending_registered_replays"
-      ],
-      "development_selection": null,
-      "pending_configurations": 434,
+      "blockers": [],
+      "development_selection": {
+        "id": "ex-w-15552",
+        "mode": "walking",
+        "preprocess": "p01",
+        "quality": "stock",
+        "correction": "none",
+        "estimator": "raw",
+        "reconstruction": "fritsch_carlson_s2",
+        "detector": "oak",
+        "cadence": "source",
+        "length": "renaudin",
+        "motion": "gps_stationary",
+        "iod": "live_hmm",
+        "lane": "gnss",
+        "previous_cell": null
+      },
+      "pending_configurations": 0,
       "execution_failures": 0,
       "registered_interactions": 165,
-      "verified_interactions": 135,
+      "verified_interactions": 165,
       "observed_dependency_signals": 0,
-      "observed_expansion_signals": 0
+      "observed_expansion_signals": 0,
+      "eligible_configurations": 270,
+      "ineligible_configurations": 378,
+      "ineligible_reasons": {
+        "distance_available_coverage": 243,
+        "custody_failure:worker_distance_mismatch": 135
+      },
+      "nondominated_configurations": 162,
+      "zero_loss_ties": 75,
+      "rank_ledger_sha256": "85f34bfa3b7ba53d5b497b1f9ed31b503624964869a7499bb06b7d16e392fd83",
+      "archived_unified_application_parity_workouts": 203
     },
     "running": {
       "registered": 270,
       "control": "ex-r-00108",
       "sessions_per_configuration": 88,
-      "physical_results": 28,
+      "physical_results": 270,
       "exact_reused_results": 0,
-      "physical_workout_replays": 2464,
+      "physical_workout_replays": 23760,
       "exact_reused_workout_results": 0,
-      "blockers": [
-        "pending_registered_replays"
-      ],
-      "development_selection": null,
-      "pending_configurations": 242,
+      "blockers": [],
+      "development_selection": {
+        "id": "ex-r-00108",
+        "mode": "running",
+        "preprocess": "p01",
+        "quality": "stock",
+        "correction": "adaptive_p02",
+        "estimator": "heading_joseph",
+        "reconstruction": "fritsch_carlson_s2",
+        "detector": "xu_observational",
+        "cadence": "source",
+        "length": "renaudin",
+        "motion": "gps_stationary",
+        "iod": "live_hmm",
+        "lane": "gnss",
+        "previous_cell": null
+      },
+      "pending_configurations": 0,
       "execution_failures": 0,
       "registered_interactions": 67,
-      "verified_interactions": 6,
+      "verified_interactions": 67,
       "observed_dependency_signals": 0,
-      "observed_expansion_signals": 0
+      "observed_expansion_signals": 0,
+      "eligible_configurations": 240,
+      "ineligible_configurations": 30,
+      "ineligible_reasons": {
+        "moving_coverage": 30
+      },
+      "nondominated_configurations": 180,
+      "zero_loss_ties": 18,
+      "rank_ledger_sha256": "f970b5b350780795425c11c9e97df2f171ecae745f0efb39cd911e09c5cef163",
+      "archived_unified_application_parity_workouts": 88
     },
     "cycling": {
       "registered": 1440,
@@ -82,7 +131,12 @@
       "eligible_configurations": 1080,
       "nondominated_configurations": 66,
       "rank_ledger_sha256": "a10002df34433c96d207d8e8859e6dc4bb770f7171775d3a29cb49099a35bfc4",
-      "archived_unified_application_parity_workouts": 28
+      "archived_unified_application_parity_workouts": 28,
+      "ineligible_configurations": 360,
+      "ineligible_reasons": {
+        "masked_reconstruction_coverage": 360
+      },
+      "zero_loss_ties": 6
     }
   },
   "scheduler_live_sample": {
@@ -162,5 +216,12 @@
     "reserved_gib_at_sample": 27.017074584960938,
     "aggregate_rss_gib_at_sample": 8.182815551757812,
     "process_failures": {}
-  }
+  },
+  "final_evidence_sha256": "6681567c13796b3fb528c2a41e4b96ea9ccb8f891b4a2147baf53908da8e7f0a",
+  "interactions_sha256": "30ea365ce4e3f038d939ef0deb5a217c36be845519092839c4c35afcfc67a102",
+  "campaign_status": "COMPLETE",
+  "total_registered": 2358,
+  "total_completed": 2358,
+  "total_workout_replays": 195624,
+  "total_interactions": 361
 }
