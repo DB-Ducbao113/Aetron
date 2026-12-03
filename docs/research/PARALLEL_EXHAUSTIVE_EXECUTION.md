@@ -34,6 +34,8 @@ The scheduler now reserves the next admission for a runnable partition that has 
 
 The first verified batches after the scheduler migration added 176 Running workouts and 1,344 Cycling workouts. The checkpoint contains 796 physical configurations and 35,608 workouts across 84 batches, with exact rescoring and no duplicate configuration IDs or terminal execution failures. Running A and Cycling remained admitted at a combined 22 GiB reservation. [Current evidence](exhaustive_parallel_verification.json)
 
+Running B completed IDs `17280–17281`, producing 176 workout replays. Both Running workers left at batch boundaries under memory pressure and retained their receipts. Cycling continued, and Walking A and B were admitted when headroom returned. The verification cutoff contains 884 physical configurations and 38,312 workout replays across 93 batches. Rescoring matched the saved scores and the audit found zero duplicate IDs or terminal execution failures. [Verification cutoff](exhaustive_parallel_verification.json)
+
 ## Algorithm activation at the first 30 GiB checkpoint
 
 | Component | Observed evidence |
