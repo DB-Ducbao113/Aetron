@@ -1,121 +1,110 @@
-## 1. Selected Algorithms
+# Aetron Core Engine — Historical Algorithm Audit
 
-Verified runtime snapshot [`0d58fc9`](https://github.com/DB-Ducbao113/Aetron/commit/0d58fc96e79688ec0bf278958c30136e7929760e).
+## Baselines
 
-| Component | Selected Algorithm | Research Reference |
+| Milestone | Pinned commit | What ran |
 | --- | --- | --- |
-| Sensor Input & Timing | OS Location and IMU Acquisition with Capture, Receipt, and Active-Clock Tracking | [Sensor input contract](WP01_SENSOR_INPUT_CONTRACT_20261201.md) · [Apple CLLocation](https://developer.apple.com/documentation/corelocation/cllocation) |
-| GNSS Preprocessing | Live Kinematic Filtering and Gap Segmentation. Batch Sliding Median and Stay-Point Detection | [Zheng et al.](https://doi.org/10.1145/1526709.1526816) · [Li et al.](https://doi.org/10.3390/electronics14234694) · [Preprocessing evidence](WP02_RESULTS_20261201.md) |
-| GNSS Correction | NIS-Based Innovation Gating, Adaptive Measurement and Process Noise, Re-Anchoring | [Piché](https://doi.org/10.1002/acs.2571) · [Correction evidence](WP03_RESULTS_20261201.md) |
-| State Estimation | Four-State Heading-Based Extended Kalman Filter with Joseph-Form Covariance Update | [Kalman](https://doi.org/10.1115/1.3662552) · [Heading EKF implementation](../../lib/features/workout/domain/services/ekf/extended_kalman_filter.dart) |
-| GNSS Distance | **Metric** · Haversine Distance Accumulation with Stationary Drift Suppression | [Ranacher et al.](https://doi.org/10.1080/13658816.2015.1086924) · [Runtime validation](POST_IMPLEMENTATION_VALIDATION_20261203.md) |
-| Route Reconstruction | **Display** · Fritsch–Carlson Monotone Cubic Interpolation after Batch Filtering on Eligible Outdoor Routes | [Fritsch & Carlson](https://doi.org/10.1137/0717021) · [Display geometry benchmark](WP06_RESULTS_20261201.md) |
-| Walking | **Metric** · Forest Oak Continuous Wavelet Transform, with OS Pedometer Fallback | [Straczkiewicz et al.](https://doi.org/10.2196/47646) · [Adapter implementation](../../lib/core/services/sensor/research_walking_step_sensor_adapter.dart) |
-| Running | **Metric** · Core Motion Pedometer (iOS) or Native Step Counter (Android), with Plugin Fallback and Counter Rebasing | [Apple CMPedometer](https://developer.apple.com/documentation/coremotion/cmpedometer) · [Source handover](RESEARCH_EXECUTION_STATUS.md#530-implementation-review-p0--running-source-authority-2026-12-02) |
-| Running Observation | **Observation** · Xu-Inspired Noise-Contrast Peak Detection with Separate Raw Provenance | [Xu et al.](https://doi.org/10.3390/rs14122926) · [Noise-Contrast evaluation](WP08_WP09_NOISE_CONTRAST_RESULTS_20261201.md) |
-| Cycling | **Metric** · GNSS Distance and Speed | [Runtime validation](POST_IMPLEMENTATION_VALIDATION_20261203.md) |
-| Cadence | **Metric** · Forest Oak or Native Cadence with a Six-Second Step-Count Fallback | [Apple cadence](https://developer.apple.com/documentation/coremotion/cmpedometerdata/currentcadence) · [Cadence implementation](../../lib/core/services/cadence_calculator_service.dart) |
-| Step Length | **Metric** · Renaudin Height–Frequency Model Refitted on SLEDataset2 (Walking) and RBDS (Running), with Height-Based or Default Fallback | [Renaudin et al.](https://doi.org/10.3390/s120708507) · [Fukuchi et al.](https://doi.org/10.7717/peerj.3298) |
-| Auto-Pause & Motion Time | Timer-Based Motion Rules and Millisecond-Level Moving, Stationary, and Unknown Time Accounting | [Measurement contract](P6_SHARED_MEASUREMENT_CONTRACT.md) |
-| Indoor/Outdoor Advisory | **Advisory** · DeepIOD C-Mobile (Android) or MagIO-Based Multisensor HMM (iOS) | [DeepIOD](https://doi.org/10.3390/s24165125) · [MagIO](https://doi.org/10.3390/mi9100534) · [Advisory policy](../../lib/features/workout/presentation/screens/record/workout_environment_controller.dart) |
-| Distance Source Selection | **Metric** · GNSS-First Edge Ownership and Scalar Step-Distance Fallback for Walking and Running. GPS/Step Evidence and a Causal Two-State HMM Inform Switching | [Zhu et al.](https://doi.org/10.3390/s19040786) · [Runtime validation](POST_IMPLEMENTATION_VALIDATION_20261203.md) |
-| Workout Metrics & Energy | **Metric** · Distance, Steps, Cadence, Speed, Pace, Splits, and MET-Based Gross Energy Estimation | [Herrmann et al.](https://doi.org/10.1016/j.jshs.2023.10.010) · [Measurement contract](P6_SHARED_MEASUREMENT_CONTRACT.md) |
-| Storage & Reconciliation | Isar Checkpoints, Encoded Polyline Display Cache, Supabase Exact-ID Acknowledgement, and Deterministic Finalization | [Google Polyline specification](https://developers.google.com/maps/documentation/utilities/polylinealgorithm) · [Reconciliation contract](P6_SHARED_MEASUREMENT_CONTRACT.md) |
+| Earliest source lineage | [`dc3c555`](https://github.com/DB-Ducbao113/Aetron/commit/dc3c55565a460960c5e4b994a5657a4d5f662479), 2026-03-02 | GPS and OS pedometer acquisition, GPS/step mode routing, and local/cloud workout storage are already present in this initial main lineage. Git reports a second history root, `cb50f32`. |
+| PRE | [`52b774a`](https://github.com/DB-Ducbao113/Aetron/commit/52b774a877fb0898836e82a51ec6a774a5af9246), 2026-10-13 | Confidence-based Fixed Alpha + Turn-Boost is active. The EKF class exists and the calls in the smoothing service are commented out. |
+| TRANSITION | [`1184c55`](https://github.com/DB-Ducbao113/Aetron/commit/1184c55f22a9a496a2f9026638dc77baea73efe3), 2026-10-26 | Direct child of PRE. Activates the four-state heading EKF in the recorder. The active covariance update at this pin is the simplified `(I−KH)P` update. |
+| POST | [`0d58fc9`](https://github.com/DB-Ducbao113/Aetron/commit/0d58fc96e79688ec0bf278958c30136e7929760e), 2026-12-03 | Research-enhanced implementation. Verified against `ekf` at [`5dcadf3`](https://github.com/DB-Ducbao113/Aetron/commit/5dcadf3e324ce2c2cd88eb469932ff805cc374b4). The difference at audit start was documentation only. |
 
-## 2. Core Engine Architecture
+The audit followed the whole reachable history on `ekf` and inspected the files that select and call each algorithm. Main runtime changes include [blackout tracking](https://github.com/DB-Ducbao113/Aetron/commit/6dc3ea9), [kinematic preprocessing](https://github.com/DB-Ducbao113/Aetron/commit/250ab75), [innovation-based correction](https://github.com/DB-Ducbao113/Aetron/commit/d9a13fd), [route reconstruction](https://github.com/DB-Ducbao113/Aetron/commit/8b2792b), [step and cadence integration](https://github.com/DB-Ducbao113/Aetron/commit/1ca6625), [iOS environment and sensor research](https://github.com/DB-Ducbao113/Aetron/commit/ef9d1b9), [unified GPS results](https://github.com/DB-Ducbao113/Aetron/commit/ebd215d), [metric ownership](https://github.com/DB-Ducbao113/Aetron/commit/4b523f0), [Joseph covariance and Running source authority](https://github.com/DB-Ducbao113/Aetron/commit/c9c2815), and [stationary GNSS suppression](https://github.com/DB-Ducbao113/Aetron/commit/83ff40b). The dated research documentation characterizes those changes. The pinned runtime source establishes which paths are active.
+
+The local author report *Aetron: Dual-Mode Mobile Fitness Tracking* (Pre-Thesis, 54-page PDF, SHA-256 `1279396a2a3eb40d5b9d3fe8d09c0d50083cfb1b614724c8baf9616671c89a36`) describes Haversine distance, confidence blending, OS pedometry, height-based step length, energy, and offline-first storage. PDF pages 15–22 cover the methods and pages 35–39 the implementation. Its evaluation chapter describes its own trials. Table B uses a new controlled replay. The PDF remains in the author's workspace.
+
+## Table 1 — Algorithm Evolution
+
+**SM** Standard Method · **RIH** Research-Inspired Heuristic · **PBI** Paper-Based Implementation · **RBA** Research-Based Adaptation · **CE** Custom Engineering. A row can use several categories where the mathematical method and its integration have different origins.
+
+| Component | PRE-EKF Method | POST-EKF Method | Research Reference |
+| --- | --- | --- | --- |
+| Sensor input and timing | **CE.** Geolocator solved fixes. OS step plugin. Recording timestamps and sensor lifecycle. | **CE.** OS fixes and platform step/IMU adapters with separate capture, receipt and active-clock handling. | [PRE location](https://github.com/DB-Ducbao113/Aetron/blob/52b774a/lib/core/services/location_tracking_service.dart) · [POST contracts](WP01_SENSOR_INPUT_CONTRACT_20261201.md) |
+| GNSS preprocessing | **CE.** Per-activity accuracy thresholds, minimum displacement, plausible movement, bearing and gap checks in the recorder and GPS analysis. | **RBA + CE.** Adds live kinematic screening and independent raw-fix continuity. Batch path uses sliding median and stay-point handling with project thresholds. | [PRE GPS policy](https://github.com/DB-Ducbao113/Aetron/blob/52b774a/lib/features/workout/domain/services/workout_tracking_engine.dart) · [Zheng stay-point method](https://doi.org/10.1145/1526709.1526816) · [Runtime and source evidence](WP02_RESULTS_20261201.md) |
+| GNSS correction | **CE.** Observation rejection and display confidence. Adaptive innovation correction is absent from the active path. | **SM + RBA.** Normalized Innovation Squared (NIS) gating with adaptive observation covariance, turn-dependent process noise, low-speed heading handling and re-anchoring. | [Piché](https://doi.org/10.1002/acs.2571) · [Correction implementation](../../lib/features/workout/domain/services/gnss_correction/adaptive_gnss_correction_engine.dart) · [Reproduction scope](WP03_RESULTS_20261201.md) |
+| State estimation | **RIH.** Confidence-weighted Fixed Alpha (0.72, 0.52, 0.34), boosted to at least 0.82 on qualifying turns. Pre-Thesis uses Kalman concepts to explain the blend. | **SM + RBA.** Four-state heading EKF with adaptive correction and Joseph-form covariance. TRANSITION enables the heading EKF before the later research corrections and Joseph update. Cartesian CV/IGG-III/IAE remain comparators. | [PRE smoothing](https://github.com/DB-Ducbao113/Aetron/blob/52b774a/lib/features/workout/domain/services/gps_smoothing_service.dart) · [Kalman (1960), linear filter foundation](https://doi.org/10.1115/1.3662552) · [POST EKF](../../lib/features/workout/domain/services/ekf/extended_kalman_filter.dart) · [Comparators](WP04_RESULTS_20261201.md) |
+| Distance accumulation | **SM + CE.** Geographic lengths between accepted raw fixes for live metrics. At save, the finalizer can replace the live total with validated GPS replay distance. | **SM + CE.** Geographic lengths from admitted GPS edges with stationary suppression and gap handling. GPS-led Walking, Running and Cycling retain recorded meters at finalization. Step-owned fallback contributes separately when eligible. | [PRE finalizer](https://github.com/DB-Ducbao113/Aetron/blob/52b774a/lib/features/workout/presentation/screens/record/workout_session_finalizer.dart) · [Ranacher GPS-error evidence](https://doi.org/10.1080/13658816.2015.1086924) · [POST metrics](P6_SHARED_MEASUREMENT_CONTRACT.md) |
+| Route reconstruction | **CE.** Smoothed and segmented client route with an existing server route-correction worker. Offline client spline reconstruction is absent. | **PBI + RBA.** Fritsch–Carlson monotone cubic interpolation in the finalizer for eligible outdoor display routes. Estimated points and unresolved gaps are tagged. Recorded meters retain their own path. | [PRE worker](https://github.com/DB-Ducbao113/Aetron/blob/52b774a/backend/supabase/functions/route-correction-worker/index.ts) · [Fritsch & Carlson](https://doi.org/10.1137/0717021) · [Bench and client boundaries](WP06_RESULTS_20261201.md) |
+| Walking step detection | **CE.** Pedometer package supplies cumulative OS count. Aetron rebases it and applies rate and spike guards. The OS detection algorithm is opaque. | **PBI + RBA + CE.** Forest Oak wavelet core via a streaming smartphone adapter, with conditional native/OS fallback. The V2 recognition gates and later agreement veto were evaluated separately from the selected count path. | [PRE step service](https://github.com/DB-Ducbao113/Aetron/blob/52b774a/lib/core/services/step_tracking_service.dart) · [Straczkiewicz et al.](https://doi.org/10.2196/47646) · [Core parity](WP07_RESULTS_20261201.md) · [POST decision](POST_IMPLEMENTATION_VALIDATION_20261203.md) |
+| Running step detection | **CE.** Same cumulative OS pedometer source and rebasing with Running thresholds. Finalization can estimate count from distance and step length in its fallback case. | **CE + RBA.** Native platform counter is the metric authority, with plugin fallback. Xu-inspired noise-contrast peak detection is a separate observation path. | [PRE finalizer](https://github.com/DB-Ducbao113/Aetron/blob/52b774a/lib/features/workout/presentation/screens/record/workout_session_finalizer.dart) · [Apple CMPedometer](https://developer.apple.com/documentation/coremotion/cmpedometer) · [Xu et al.](https://doi.org/10.3390/rs14122926) · [POST source authority](POST_IMPLEMENTATION_VALIDATION_20261203.md) |
+| Cadence | **CE.** Uses step-event timing and rate limits for count validation. A dedicated cadence output is absent from PRE Record state. | **SM + CE.** Prefers available Forest Oak or native cadence. Six-second count-window fallback and stale-source handling. Spectral cadence remains an experimental comparator. | [PRE Record state](https://github.com/DB-Ducbao113/Aetron/blob/52b774a/lib/features/workout/presentation/screens/record/workout_session_state.dart) · [POST cadence service](../../lib/core/services/cadence_calculator_service.dart) · [Cadence evidence](WP10_RESULTS_20261201.md) |
+| Step length | **RIH + CE.** Height times a project activity/sex coefficient, bounded with fixed fallbacks. Walking 0.43/0.40 and Running 0.67/0.62. | **RBA + CE.** Renaudin height–frequency form refitted on SLEDataset2 for Walking and RBDS for Running. Domain checks and fallbacks for missing or out-of-domain inputs. | [Pre-Thesis PDF pp. 20, 37](#baselines) · [Renaudin et al.](https://doi.org/10.3390/s120708507) · [Refits](WP11_RESULTS_20261201.md) |
+| Indoor/Outdoor detection | **CE.** Weighted GPS accuracy, displacement, speed, jitter and step evidence with threshold and hold rules. | **RBA + CE.** Legacy evidence with a causal two-state HMM. Android DeepIOD C-Mobile and iOS MagIO-derived multisensor HMM provide advisory evidence under Record policy. | [PRE detector](https://github.com/DB-Ducbao113/Aetron/blob/52b774a/lib/core/services/environment_detector.dart) · [DeepIOD](https://doi.org/10.3390/s24165125) · [MagIO](https://doi.org/10.3390/mi9100534) · [Platform evaluation](WP13_RESULTS_20261201.md) |
+| Auto-Pause and motion time | **CE.** Speed, step inactivity and GPS watchdog timers, with pause and resume state. | **CE.** Timers plus source-supported moving, stationary and unknown intervals in integer milliseconds. STOP research comparators were evaluated separately. | [PRE Record](https://github.com/DB-Ducbao113/Aetron/blob/52b774a/lib/features/workout/presentation/screens/record/record_providers.dart) · [Motion-state replay](WP12_RESULTS_20261201.md) · [Time contract](P6_SHARED_MEASUREMENT_CONTRACT.md) |
+| Sensor fusion and fallback | **CE.** Selects GPS outdoors and scalar pedometer distance in indoor/fallback states, with mode-flip rules. | **RBA + CE.** GNSS-first ownership with supported scalar step fallback for Walking/Running and separate path treatment at reacquisition. Cycling uses GNSS and zero pedestrian meters. A shared posterior and PDR remain research comparators. | [PRE Record](https://github.com/DB-Ducbao113/Aetron/blob/52b774a/lib/features/workout/presentation/screens/record/record_providers.dart) · [Causal HMM reference](https://doi.org/10.3390/s19040786) · [Fusion scope](WP14_TARGETED_CLOSURE_20261201.md) |
+| Energy estimation | **RIH + SM.** Prefers project per-kilometer weight/speed factors for distance activities, with 0.95 modifier for female profiles. Uses generic MET × kg × hours as the time fallback. | **SM + CE.** Compendium-based gross MET estimates with qualified support, consistent session weight and Dart/worker parity. Calorimetry remains unavailable. | [PRE energy source](https://github.com/DB-Ducbao113/Aetron/blob/52b774a/lib/features/profile/domain/entities/user_profile.dart) · [2024 Adult Compendium](https://doi.org/10.1016/j.jshs.2023.10.010) · [Measurement contract](P6_SHARED_MEASUREMENT_CONTRACT.md) |
+| Storage and reconciliation | **CE.** Isar local-first workout/raw records, Supabase sync, server deterministic recomputation with raw-data preference and client fallback. | **SM + CE.** Local checkpoints, exact-ID ack and retry, encoded polyline display cache, client metric ownership and server raw/provenance reconciliation. | [PRE worker](https://github.com/DB-Ducbao113/Aetron/blob/52b774a/backend/supabase/functions/deterministic-finalize-worker/index.ts) · [Google Encoded Polyline](https://developers.google.com/maps/documentation/utilities/polylinealgorithm) · [POST evidence](POST_IMPLEMENTATION_VALIDATION_20261203.md) |
+
+## Architecture
+
+### PRE — Original Aetron Core Engine
 
 ```mermaid
-%%{init: {"theme":"base","themeVariables":{"darkMode":false,"background":"#ffffff","primaryColor":"#ffffff","primaryTextColor":"#000000","primaryBorderColor":"#000000","secondaryColor":"#ffffff","tertiaryColor":"#ffffff","lineColor":"#000000","textColor":"#000000","edgeLabelBackground":"#ffffff","clusterBkg":"#ffffff","clusterBorder":"#000000"},"themeCSS":"svg { background-color: #ffffff; }"}}%%
-flowchart TB
-    subgraph OBSERVATION["Running Observation"]
-        direction TB
-        RIMU["Running Accelerometer"] --> XU["Xu Noise-Contrast"]
-        XU --> OBS["Raw Observation"]
-        OBS --> RAW["Isar / Supabase Raw Storage"]
-    end
-
-    subgraph ADVICE["Environmental Advisory"]
-        direction TB
-        ENV["Environmental Sensors"] --> IOD["IOD Advisory<br/>C-Mobile / MagIO-HMM"]
-        IOD -.-> HINT["Environment Hint"]
-    end
-
-    subgraph DISPLAY["Display Geometry"]
-        direction TB
-        OUTDOOR["Eligible Outdoor GNSS Fixes"] --> BATCH["Batch Trajectory Filtering<br/>Sliding Median · Stay Points"]
-        BATCH --> INTERP["Fritsch–Carlson Monotone Cubic Interpolation"]
-        INTERP --> MAP["Display Route Cache<br/>Encoded Polyline · Isar"]
-    end
-
-    subgraph MEAS["Workout Measurement"]
-        direction TB
-        GNSS["GNSS Fixes"] --> FILTER["Live Kinematic Filtering<br/>Gap Segmentation"]
-        FILTER --> EKF["Heading EKF<br/>NIS Gating · Joseph Update"]
-        EKF --> DIST["Haversine Distance<br/>Stationary Drift Suppression"]
-        DIST --> CYCLE["Cycling<br/>GNSS Distance &amp; Speed"]
-        DIST --> SELECT["GNSS-First Source Selection<br/>Walking / Running"]
-
-        IMU["Accelerometer"] --> WALK["Walking<br/>Forest Oak CWT"]
-        PED["OS Step Counters"] --> RUN["Running<br/>Core Motion / Android Step Counter<br/>Plugin Fallback"]
-        PED -. Fallback .-> WALK
-        WALK --> CAD["Step Count &amp; Cadence<br/>Native / CWT · Six-Second Fallback"]
-        RUN --> CAD
-        CAD --> STRIDE["Height–Frequency Step Length"]
-        STRIDE -->|Step Distance| SELECT
-        HMM["GPS &amp; Step Evidence<br/>Causal HMM"] -. Fallback Signal .-> SELECT
-
-        SELECT --> TIME["Edge Ownership · Auto-Pause<br/>Motion Time Accounting"]
-        CYCLE --> TIME
-        TIME --> METRICS["Workout Metrics<br/>Distance · Pace · Splits · MET"]
-        CAD -->|Steps &amp; Cadence| METRICS
-        METRICS --> SAVE["Isar / Supabase Workout Storage"]
-        SAVE --> SYNC["Exact-ID Sync · Deterministic Finalization"]
-    end
-
-    classDef default fill:#ffffff,stroke:#000000,color:#000000
-    linkStyle default stroke:#000000,color:#000000
+%%{init: {"theme":"base","themeVariables":{"darkMode":false,"background":"#ffffff","primaryColor":"#ffffff","primaryTextColor":"#000000","primaryBorderColor":"#000000","secondaryColor":"#ffffff","tertiaryColor":"#ffffff","lineColor":"#000000","textColor":"#000000","edgeLabelBackground":"#ffffff"},"themeCSS":"svg { background-color: #ffffff; }"}}%%
+flowchart LR
+    GPS["OS Location"] --> Gate["Fix Validation and Gap Rules"]
+    Gate --> Blend["Confidence-Based Fixed Alpha and Turn Boost"]
+    Blend --> Map["Segmented Display Route"]
+    Gate --> Meters["Live GPS Distance"]
+    Steps["OS Pedometer"] --> Counts["Rebased Step Count"]
+    Counts --> Fallback["Height-Based Step Distance"]
+    GPS --> Mode["Window-Based Environment Detection"]
+    Counts --> Mode
+    Mode --> Fallback
+    Meters --> Metrics["Workout Metrics and Energy"]
+    Fallback --> Metrics
+    Map --> Save["Client Finalization and Local Storage"]
+    Metrics --> Save
+    Save --> Cloud["Supabase Sync and Server Recalculation"]
 ```
 
-## 3. Research & Implementation Benchmark
+### POST — Research-Enhanced Core Engine
 
-### Table A — Algorithm Benchmark
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"darkMode":false,"background":"#ffffff","primaryColor":"#ffffff","primaryTextColor":"#000000","primaryBorderColor":"#000000","secondaryColor":"#ffffff","tertiaryColor":"#ffffff","lineColor":"#000000","textColor":"#000000","edgeLabelBackground":"#ffffff"},"themeCSS":"svg { background-color: #ffffff; }"}}%%
+flowchart LR
+    GPS["OS Location"] --> Gate["Kinematic Screening and Signal Continuity"]
+    Gate --> Filter["Heading EKF with Adaptive Correction and Joseph Covariance"]
+    Filter --> Map["Live Display Route"]
+    GPS --> Batch["Batch Screening"]
+    Batch --> Spline["Monotone Cubic Display Reconstruction"]
+    Gate --> Meters["Admitted GPS Distance"]
+    Sensors["Accelerometer and Native Step Counter"] --> Steps["Forest Oak Walking and Native Running"]
+    Sensors --> IOD["Platform Environment Advisory"]
+    GPS --> IOD
+    IOD --> Mode["Causal Mode and Source Selection"]
+    Steps --> Cadence["Cadence and Adaptive Step Length"]
+    Cadence --> Mode
+    Mode --> Fallback["Scalar Step Distance"]
+    Meters --> Metrics["Motion Coverage and MET Metrics"]
+    Fallback --> Metrics
+    Metrics --> Save["Finalization and Local Checkpoints"]
+    Map --> Save
+    Spline --> Save
+    Save --> Cloud["Exact-ID Sync and Provenance Reconciliation"]
+```
 
-| Algorithm | Published Benchmark | Reproduced Benchmark | Aetron Benchmark |
+## Table A — Scientific Benchmark
+
+Each cell identifies its own protocol. Published paper results, method reproduction and integrated app measurements describe distinct evidence. `—` indicates an unavailable result for that column.
+
+| Selected Algorithm | Published Benchmark | Reproduced Benchmark | Aetron Benchmark |
 | --- | --- | --- | --- |
-| [GNSS Kinematic Filtering](WP02_WP03_FIXED_FACTORS_TARGETED_20261201.md) | — | — | 10.181 m position RMSE, TU Wien Walking, 2,694 shared epochs with adaptive correction disabled |
-| NIS-Based Innovation Gating and Adaptive Covariance | — | — | — |
-| [Heading-Based EKF with Joseph Update](post_implementation_benchmark_20261203.json) | — | — | 2.543 m position RMSE, TU Wien Walking<br/>7.467 m position RMSE, TU Wien Cycling |
-| [Fritsch–Carlson Monotone Cubic Interpolation](WP06_RESULTS_20261201.md) | — | 2.116 m position RMSE, Walking (2,150 epochs)<br/>4.481 m, Cycling (1,105 epochs)<br/>TU Wien masked RTK, independent implementation | 2.116 m position RMSE, Walking (2,150 epochs)<br/>4.481 m, Cycling (1,105 epochs)<br/>Same TU Wien masked RTK epochs |
-| [Forest Oak CWT](POST_IMPLEMENTATION_VALIDATION_20261203.md) | −0.4 steps mean bias (limits of agreement −75.2 to +74.3 steps), WalkRec + PedEval, 167 comparisons. [Paper](https://doi.org/10.2196/47646) | — | 504/509 exact count agreement on mixed traces. [Python/Dart replay](WP07_RESULTS_20261201.md)<br/>2.596 steps/10 s bout MAE, CiTIUS Walking<br/>11.957 standing / 9.758 seated false steps/min, ShakeUnlock **FAIL** |
-| [Native Pedometer and Plugin](POST_IMPLEMENTATION_VALIDATION_20261203.md) | — | — | — |
-| [Xu Noise-Contrast (Observation)](WP08_WP09_NOISE_CONTRAST_RESULTS_20261201.md) | 98.35% step-count macro accuracy, 25 Xu free-hand trials, Table 5 | 84.85% step-count macro accuracy, same trials and labels. [Offline reproduction](WP08_RESULTS_20261201.md) | 89.116% step-count macro accuracy and 22.72 steps/trial MAE, same trials and labels |
-| [Source Cadence with Step-Count Fallback](post_implementation_benchmark_20261203.json) | — | — | 19.830 spm MAE, Oxford Walking, 2,347 endpoints |
-| [Renaudin Height–Frequency Step Length](WP11_RESULTS_20261201.md) | 5.7% universal / 4.2% personalized total distance error, NavCube | 8.61 cm/step MAE, SLEDataset2 Walking<br/>17.80 cm/step MAE, RBDS Running<br/>Leave-one-person-out refit | 10.95 cm/step MAE (adaptive) / 9.54 cm/step (height ratio), ULISS Walking |
-| Auto-Pause and Distance Source Selection | — | — | — |
-| [Indoor/Outdoor Advisory](WP13_RESULTS_20261201.md) | — | — | 98.88% coverage, 10,400 CIOD Android samples. [Validation](POST_IMPLEMENTATION_VALIDATION_20261203.md)<br/>85.79% Macro-F1, ADVIO iOS input<br/>19.95% Macro-F1, ADVIO with GPS and pressure masked |
-| MET-Based Energy Estimation | — | — | — |
-| [Encoded Polyline Display Cache](../../test/polyline_local_cache_public_benchmark_test.dart) | — | — | 0.066 m maximum round-trip position error, 724 Walking RTK replay points. [Run evidence](POST_IMPLEMENTATION_VALIDATION_20261203.md) |
-| [GNSS Filtering and EKF Host Timing](POST_IMPLEMENTATION_VALIDATION_20261203.md) | — | — | 506.273 µs/fix with concurrent workloads, HCMC synthetic route **FAIL** (limit <500 µs/fix)<br/>172.5 µs/fix, final host run |
+| Kinematic GNSS preprocessing | — | — | 10.181 m position RMSE with adaptive correction disabled, unchanged for the P01 on/off Walking arm, 2,694 shared TU Wien epochs. [Evidence](WP02_RESULTS_20261201.md) |
+| NIS adaptive correction | — | Piché Eq. 7 numerical agreement ≤10⁻¹⁰ on 20,000 fixed vectors. Published simulation tables remain unresolved. [Evidence](WP03_RESULTS_20261201.md) | — |
+| Heading AEKF with Joseph update | — | — | 2.543 m Walking and 7.467 m Cycling position RMSE in the earlier paired engineering suite. Its before pin was already post-EKF. [Engineering suite](POST_IMPLEMENTATION_VALIDATION_20261203.md) |
+| Fritsch–Carlson interpolation | — | Independent S2 2.116 m RMSE Walking and 4.481 m Cycling. | App S2 2.116 m and 4.481 m on 2,150 Walking and 1,105 Cycling shared masked TU Wien epochs. Linear 2.108 m and 4.448 m. [Evidence](WP06_RESULTS_20261201.md) |
+| Forest Oak | Mean count bias −0.4 steps, limits of agreement −75.2 to +74.3, 167 WalkRec/PedEval comparisons. [Article](https://cancer.jmir.org/2023/1/e47646) | 504/509 exact packaged reference Python/Dart counts across mixed traces. [Evidence](WP07_RESULTS_20261201.md) | 2.596 steps/10 s bout MAE, CiTIUS Walking. ShakeUnlock **FAIL**, 11.957 standing and 9.758 seated false steps/min. [Evidence](POST_IMPLEMENTATION_VALIDATION_20261203.md) |
+| Native Running pedometry | — | — | — |
+| Xu noise-contrast observation | About 98.4% mean count accuracy in 25 unconstrained trials, Table 5. [Article](https://www.mdpi.com/2072-4292/14/12/2926) | 84.85% macro count accuracy, offline reconstruction with the same trial labels. [Evidence](WP08_RESULTS_20261201.md) | 89.116% macro accuracy in the selected noise-contrast research experiment. Native Running metrics use the platform counter. [Evidence](WP08_WP09_NOISE_CONTRAST_RESULTS_20261201.md) |
+| Source cadence with count fallback | — | — | 19.830 spm MAE on 2,347 Oxford Walking endpoints in the current-source replay. [Evidence](POST_IMPLEMENTATION_VALIDATION_20261203.md) |
+| Renaudin height–frequency step length | 5.7% universal and 4.2% fitted total-distance error, NavCube Table 2. [Article](https://www.mdpi.com/1424-8220/12/7/8507) | — | Leave-one-person-out refits yield 8.61 cm/step MAE on SLEDataset2 Walking and 17.80 cm/step on RBDS Running. ULISS adaptive 10.95 cm/step vs height ratio 9.54 cm/step. [Evidence](WP11_RESULTS_20261201.md) |
+| Indoor/Outdoor advisory | — | — | iOS profile 85.79% Macro-F1 on ADVIO, 19.95% with GPS and pressure masked. Android capture coverage 98.88% on 10,400 CIOD samples. [Evidence](WP13_RESULTS_20261201.md) · [Host receipt](POST_IMPLEMENTATION_VALIDATION_20261203.md) |
+| Auto-Pause and GPS/step fallback | — | — | — |
+| Compendium energy | — | — | — for calorimetry. Dart/worker validation establishes computational behavior. [Evidence](POST_IMPLEMENTATION_VALIDATION_20261203.md) |
+| Encoded polyline cache | — | — | 0.066 m maximum round-trip coordinate error on 724 Walking RTK points. [Evidence](POST_IMPLEMENTATION_VALIDATION_20261203.md) |
+| GNSS host timing | — | — | 506.273 µs/fix under concurrent workloads **FAIL** against 500 µs/fix. 172.5 µs/fix in the separate final host run. [Evidence](POST_IMPLEMENTATION_VALIDATION_20261203.md) |
 
-Dashes indicate unavailable benchmarks. Published, reproduced, and Aetron cells retain their own datasets and protocols. NIS and Joseph fixture checks establish numerical behavior. Physical iPhone validation, native Running accuracy, Cycling pedal cadence, and metabolic accuracy remain unmeasured. [Validation scope](POST_IMPLEMENTATION_VALIDATION_20261203.md)
+## Table B — PRE-EKF vs. POST-EKF Benchmark
 
-### Table B — Aetron Before vs. After
-
-Paired replay pins `08b8ae8` (before) and `df3d64c` (after). Each row uses matched inputs, reference data, and scoring. [Paired benchmark receipt](post_implementation_benchmark_20261203.json)
-
-| Metric | Before | After | Improvement |
-| --- | ---: | ---: | --- |
-| Position RMSE · TU Wien Walking (1,535/1,535 epochs) | 2.543 m | 2.543 m | No change |
-| Position RMSE · TU Wien Cycling (2,113/2,177 epochs) | 7.467 m | 7.467 m | No change |
-| Distance MAPE · TU Wien Walking (10 routes, client and worker) | 1.0361% | 1.0693% | **0.0332 percentage points worse** |
-| Distance MAPE · TU Wien Cycling (10 routes, client and worker) | 14.4251% | 14.4251% | No change |
-| Stationary Drift · Hervanta Pixel 7 / OnePlus Nord 2 full recordings | 10.353 / 3.047 m | 0 / 0 m | All 6 stationary windows reach 0 m. Three moving traces unchanged |
-| Step-Count MAE · CiTIUS Walking (52 ten-second bouts) | 2.596 steps/bout | 2.596 steps/bout | No change. 720/833 steps |
-| False Steps per Minute · ShakeUnlock (290 standing / 290 seated trials) | 11.957 / 9.758 | 11.957 / 9.758 | **FAIL** in both runs |
-| Cadence MAE · Oxford Walking (2,347/2,347 endpoints) | 19.830 spm | 19.830 spm | No change |
-| Xu Observation MAE · 25 free-hand trials (workbook labels) | 29.08 steps/trial | 22.36 steps/trial | 6.72 fewer steps/trial in absolute error |
-| Xu Observation MAE · 5 constrained Running trials | 3.00 steps/trial | 3.00 steps/trial | No change |
-| Support-to-Report Latency · CiTIUS replay (835 windows, p50 / p95) | 3.905 / 8.903 s | 3.905 / 8.903 s | No change |
-| GNSS Processing Time · HCMC synthetic route (isolated host runs) | 227.0 µs/fix | 170.7 µs/fix | 56.3 µs/fix lower, descriptive |
-| Native Running Step and Cadence MAE, False Steps per Minute, and Distance MAPE | — | — | — |
-| Cycling Pedal Cadence | — | — | — |
+The exact-history replay is in progress at this checkpoint. The existing `08b8ae8` comparison measures an engineering increment after EKF adoption. Its numbers belong to the [previous paired engineering report](POST_IMPLEMENTATION_VALIDATION_20261203.md).
