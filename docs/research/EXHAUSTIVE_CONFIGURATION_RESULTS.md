@@ -4,10 +4,10 @@ The register contains **105,120** configurations and **17,112,960** planned conf
 
 | Mode | Verified configurations | Logical replays complete | Remaining unexecuted |
 | --- | ---: | ---: | ---: |
-| Walking | 60 | 12,180 | 14,019,180 |
+| Walking | 72 | 14,616 | 14,016,744 |
 | Running | 10 | 880 | 3,040,400 |
-| Cycling | 616 | 17,248 | 23,072 |
-| Total | 686 | 30,308 | 17,082,652 |
+| Cycling | 664 | 18,592 | 21,728 |
+| Total | 746 | 34,088 | 17,078,872 |
 
 ## Completed runtime evidence
 
@@ -23,7 +23,7 @@ The Running native-only adapter was exercised on all 88 SHL windows as part of s
 
 ## Execution and remaining work
 
-Each of the six disjoint partitions uses a detached checkout of the frozen runtime. The coordinator sets concurrency from measured resources within a 30 GiB benchmark memory budget. The independent audit checked all 686 scored configurations against their receipts, session membership and runtime activation witnesses. It found zero duplicate configuration IDs or terminal execution failures. Batched Record execution shares immutable inputs and streams results to the local receipt store. The scheduler advances within each partition in registry order and resumes from verified IDs. [Partition and capacity evidence](PARALLEL_EXHAUSTIVE_EXECUTION.md) · [Independent verification snapshot](exhaustive_parallel_verification.json)
+Each of the six disjoint partitions uses a detached checkout of the frozen runtime. The coordinator sets concurrency from measured resources within a 30 GiB benchmark memory budget. The independent audit checked all 746 scored configurations against their receipts, session membership and runtime activation witnesses. It found zero duplicate configuration IDs or terminal execution failures. Batched Record execution shares immutable inputs and streams results to the local receipt store. The scheduler advances within each partition in registry order and resumes from verified IDs. [Partition and capacity evidence](PARALLEL_EXHAUSTIVE_EXECUTION.md) · [Independent verification snapshot](exhaustive_parallel_verification.json)
 
 | Engineering batch | Configurations | Host time | Peak RSS | Compressed full output |
 | --- | ---: | ---: | ---: | ---: |

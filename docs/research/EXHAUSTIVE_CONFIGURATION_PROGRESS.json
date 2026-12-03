@@ -4,17 +4,17 @@
     "walking": {
       "registered": 69120,
       "control": "ex-w-15552",
-      "physically_executed_configurations": 60,
+      "physically_executed_configurations": 72,
       "exact_reused_logical_evaluations": 0,
-      "physical_primary_evaluations": 12180,
-      "logical_replays_completed": 12180,
+      "physical_primary_evaluations": 14616,
+      "logical_replays_completed": 14616,
       "statuses": {
-        "PARTIALLY_IDENTIFIABLE": 33,
-        "FAILED_GUARD": 27,
-        "PENDING": 69060
+        "PARTIALLY_IDENTIFIABLE": 38,
+        "FAILED_GUARD": 34,
+        "PENDING": 69048
       },
       "planned_replays": 14031360,
-      "remaining_unexecuted": 14019180,
+      "remaining_unexecuted": 14016744,
       "execution_or_replay_failures": 0,
       "production_eligible": 0,
       "ranking_released": false
@@ -39,27 +39,27 @@
     "cycling": {
       "registered": 1440,
       "control": "ex-c-00162",
-      "physically_executed_configurations": 616,
+      "physically_executed_configurations": 664,
       "exact_reused_logical_evaluations": 0,
-      "physical_primary_evaluations": 17248,
-      "logical_replays_completed": 17248,
+      "physical_primary_evaluations": 18592,
+      "logical_replays_completed": 18592,
       "statuses": {
-        "COMPLETE": 462,
-        "FAILED_GUARD": 154,
-        "PENDING": 824
+        "COMPLETE": 501,
+        "FAILED_GUARD": 163,
+        "PENDING": 776
       },
       "planned_replays": 40320,
-      "remaining_unexecuted": 23072,
+      "remaining_unexecuted": 21728,
       "execution_or_replay_failures": 0,
       "production_eligible": 0,
       "ranking_released": false
     }
   },
   "statuses": {
-    "PARTIALLY_IDENTIFIABLE": 43,
-    "FAILED_GUARD": 181,
-    "PENDING": 104434,
-    "COMPLETE": 462
+    "PARTIALLY_IDENTIFIABLE": 48,
+    "FAILED_GUARD": 197,
+    "PENDING": 104374,
+    "COMPLETE": 501
   },
   "registration_sha256": "c38356d7543640f32e561264daebf2b6da6d78bc12975f802867c1a8ab7d6c55",
   "input_manifest_sha256": "d1bffe7f6e4b4464c2660185fd4e74167743995b3ad6efb5fe165bb62b77da3e",
@@ -67,12 +67,12 @@
   "adapter_sha256": "61e7295f2b7e808b9d9a0642798b73c3df88fdf505bf9cff0f7649f90b410374",
   "scorer_sha256": "b7d5edd2a4e4b593555376a373d99d51394a2a22fb30e723b3217b0c2630a157",
   "registered": 105120,
-  "physically_executed_configurations": 686,
-  "physical_primary_evaluations": 30308,
+  "physically_executed_configurations": 746,
+  "physical_primary_evaluations": 34088,
   "exact_reused_logical_evaluations": 0,
-  "logical_replays_completed": 30308,
+  "logical_replays_completed": 34088,
   "planned_replays": 17112960,
-  "remaining_unexecuted": 17082652,
+  "remaining_unexecuted": 17078872,
   "execution_or_replay_failures": 0,
   "production_eligible": 0
 }

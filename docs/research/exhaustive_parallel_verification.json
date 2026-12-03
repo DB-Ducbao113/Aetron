@@ -1,10 +1,10 @@
 {
-  "checkpoint": "fe8fd92bd723f46c19b8c8ed5c03280942f3615d",
+  "checkpoint": "245e0c6ce77fb5183b7a98c05258e5471a221cb4",
   "runtime": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
   "registered": 105120,
-  "verified_configurations": 686,
-  "verified_workouts": 30308,
-  "rescored_configurations": 686,
+  "verified_configurations": 746,
+  "verified_workouts": 34088,
+  "rescored_configurations": 746,
   "historical_recoveries": [
     {
       "configurations": [
@@ -25,81 +25,84 @@
   ],
   "modes": {
     "walking": {
-      "verified_batches": 15,
-      "verified_configurations": 60,
-      "verified_workouts": 12180,
-      "rescored_configurations": 60,
+      "verified_batches": 18,
+      "verified_configurations": 72,
+      "verified_workouts": 14616,
+      "rescored_configurations": 72,
       "unscored_verified_configurations": 0,
       "terminal_execution_failures": 0,
       "witnessed_cells": {
         "adaptive_gate_applied": 20,
-        "legacy_offered": 1,
+        "iae_window": 8,
+        "legacy_offered": 9,
         "motion_current_fix": 21,
-        "motion_imm_fix": 18,
-        "motion_zheng_fix": 21,
+        "motion_imm_fix": 22,
+        "motion_zheng_fix": 29,
         "native_counter_selected": 2,
-        "oak_sample": 38,
+        "oak_sample": 42,
         "oxford_dispatch": 20,
-        "p01_offered": 59,
-        "p02_adaptive": 38,
+        "oxford_stream_sample": 8,
+        "p01_offered": 63,
+        "p02_adaptive": 42,
         "p02_fixed": 20,
         "quality_adaptive": 21,
-        "quality_stock": 39,
-        "research_step_adapter_selected": 58,
+        "quality_stock": 51,
+        "research_step_adapter_selected": 70,
+        "state_cartesian_update": 8,
         "state_fixed_alpha_update": 1,
-        "state_heading_joseph_update": 38,
+        "state_heading_joseph_update": 42,
         "state_heading_simplified_update": 20,
         "state_raw_update": 1,
-        "stock_gate_applied": 39
+        "stock_gate_applied": 43
       },
       "unobserved_witness_cells": {},
       "activation_by_selected_level": {
         "cadence": {
           "source": {
-            "verified_configurations": 55,
+            "verified_configurations": 59,
             "configurations_without_counter": 0,
             "witnessed_cells": {
-              "count_window_called": 55,
-              "source_cadence_available": 37,
-              "source_cadence_selected": 37
+              "count_window_called": 59,
+              "source_cadence_available": 41,
+              "source_cadence_selected": 41
             }
           },
           "window": {
-            "verified_configurations": 5,
+            "verified_configurations": 13,
             "configurations_without_counter": 0,
             "witnessed_cells": {
-              "count_window_called": 5,
+              "count_window_called": 13,
               "source_cadence_available": 1
             }
           }
         },
         "length": {
           "renaudin": {
-            "verified_configurations": 30,
-            "configurations_without_counter": 9,
+            "verified_configurations": 38,
+            "configurations_without_counter": 11,
             "witnessed_cells": {
-              "step_length_fallback": 21
+              "step_length_fallback": 27
             }
           },
           "fallback": {
-            "verified_configurations": 30,
-            "configurations_without_counter": 10,
+            "verified_configurations": 34,
+            "configurations_without_counter": 11,
             "witnessed_cells": {
-              "step_length_fallback": 20
+              "step_length_fallback": 23
             }
           }
         },
         "reconstruction": {
           "fritsch_carlson_s2": {
-            "verified_configurations": 39,
+            "verified_configurations": 43,
             "configurations_without_counter": 0,
             "witnessed_cells": {
-              "reconstruction_called": 39,
-              "reconstruction_persisted": 39
+              "reconstruction_called": 43,
+              "reconstruction_persisted": 43
             },
             "workouts_by_saved_route_status": {
-              "reconstructed_pchip": 1873,
-              "pending": 6044
+              "reconstructed_pchip": 2063,
+              "pending": 6666
             }
           },
           "disabled": {
@@ -121,67 +124,79 @@
               "reconstructed_linear": 907,
               "pending": 3153
             }
+          },
+          "monotone_pchip": {
+            "verified_configurations": 8,
+            "configurations_without_counter": 0,
+            "witnessed_cells": {
+              "reconstruction_called": 8,
+              "reconstruction_persisted": 8
+            },
+            "workouts_by_saved_route_status": {
+              "reconstructed_pchip": 367,
+              "pending": 1257
+            }
           }
         },
         "iod": {
           "live_hmm": {
-            "verified_configurations": 22,
+            "verified_configurations": 28,
             "configurations_without_counter": 0,
             "witnessed_cells": {
-              "iod_model:aetron-deepiod-c-mobile-live-v1.0": 22,
-              "iod_model:aetron-deepiod-gps-table4-adapted-v1.0": 22
+              "iod_model:aetron-deepiod-c-mobile-live-v1.0": 28,
+              "iod_model:aetron-deepiod-gps-table4-adapted-v1.0": 28
             }
           },
           "magio": {
-            "verified_configurations": 18,
+            "verified_configurations": 22,
             "configurations_without_counter": 0,
             "witnessed_cells": {
-              "iod_model:magio-gnb-hmm-ciod-v1.0": 18
+              "iod_model:magio-gnb-hmm-ciod-v1.0": 22
             }
           },
           "ios_hmm": {
-            "verified_configurations": 20,
+            "verified_configurations": 22,
             "configurations_without_counter": 0,
             "witnessed_cells": {
-              "iod_model:aetron-ios-magio-hmm-v1.0": 20
+              "iod_model:aetron-ios-magio-hmm-v1.0": 22
             }
           }
         },
         "lane": {
           "gnss": {
-            "verified_configurations": 21,
+            "verified_configurations": 26,
             "configurations_without_counter": 0,
             "witnessed_cells": {
-              "arbitration_capability_checked": 21,
-              "arbitration_supported_step": 21
+              "arbitration_capability_checked": 26,
+              "arbitration_supported_step": 26
             },
             "workouts_by_record_source": {
-              "gps": 4263,
-              "step_fallback": 1519
+              "gps": 5278,
+              "step_fallback": 1890
             }
           },
           "environment": {
-            "verified_configurations": 20,
+            "verified_configurations": 24,
             "configurations_without_counter": 0,
             "witnessed_cells": {
-              "arbitration_capability_checked": 20,
-              "arbitration_supported_step": 20,
-              "arbitration_environment_only": 20
+              "arbitration_capability_checked": 24,
+              "arbitration_supported_step": 24,
+              "arbitration_environment_only": 24
             },
             "workouts_by_record_source": {
-              "gps": 4060,
-              "step_fallback": 1591
+              "gps": 4872,
+              "step_fallback": 1938
             }
           },
           "gnss_only": {
-            "verified_configurations": 19,
+            "verified_configurations": 22,
             "configurations_without_counter": 0,
             "witnessed_cells": {
-              "arbitration_capability_checked": 19,
-              "arbitration_supported_step": 19
+              "arbitration_capability_checked": 22,
+              "arbitration_supported_step": 22
             },
             "workouts_by_record_source": {
-              "gps": 3857
+              "gps": 4466
             }
           }
         }
@@ -202,8 +217,8 @@
         {
           "range": "00000-23039",
           "registered": 23040,
-          "verified": 39,
-          "remaining": 23001
+          "verified": 43,
+          "remaining": 22997
         },
         {
           "range": "23040-46079",
@@ -214,8 +229,8 @@
         {
           "range": "46080-69119",
           "registered": 23040,
-          "verified": 1,
-          "remaining": 23039
+          "verified": 9,
+          "remaining": 23031
         }
       ]
     },
@@ -367,27 +382,27 @@
       ]
     },
     "cycling": {
-      "verified_batches": 52,
-      "verified_configurations": 616,
-      "verified_workouts": 17248,
-      "rescored_configurations": 616,
+      "verified_batches": 56,
+      "verified_configurations": 664,
+      "verified_workouts": 18592,
+      "rescored_configurations": 664,
       "unscored_verified_configurations": 0,
       "terminal_execution_failures": 0,
       "witnessed_cells": {
-        "adaptive_gate_applied": 255,
-        "iae_window": 111,
-        "igg3_weight": 111,
+        "adaptive_gate_applied": 303,
+        "iae_window": 144,
+        "igg3_weight": 144,
         "legacy_offered": 1,
-        "motion_current_fix": 207,
-        "motion_imm_fix": 204,
-        "motion_zheng_fix": 205,
-        "p01_offered": 615,
+        "motion_current_fix": 222,
+        "motion_imm_fix": 222,
+        "motion_zheng_fix": 220,
+        "p01_offered": 663,
         "p02_adaptive": 144,
         "p02_fixed": 144,
-        "quality_adaptive": 256,
+        "quality_adaptive": 304,
         "quality_stock": 360,
-        "state_cartesian_update": 255,
-        "state_fixed_alpha_update": 37,
+        "state_cartesian_update": 288,
+        "state_fixed_alpha_update": 52,
         "state_heading_joseph_update": 144,
         "state_heading_simplified_update": 144,
         "state_raw_update": 36,
@@ -397,80 +412,80 @@
       "activation_by_selected_level": {
         "reconstruction": {
           "fritsch_carlson_s2": {
-            "verified_configurations": 156,
+            "verified_configurations": 171,
             "configurations_without_counter": 0,
             "witnessed_cells": {
-              "reconstruction_called": 156,
-              "reconstruction_persisted": 156
+              "reconstruction_called": 171,
+              "reconstruction_persisted": 171
             },
             "workouts_by_saved_route_status": {
-              "pending": 1872,
-              "reconstructed_pchip": 2496
+              "pending": 2052,
+              "reconstructed_pchip": 2736
             }
           },
           "monotone_pchip": {
-            "verified_configurations": 153,
+            "verified_configurations": 162,
             "configurations_without_counter": 0,
             "witnessed_cells": {
-              "reconstruction_called": 153,
-              "reconstruction_persisted": 153
+              "reconstruction_called": 162,
+              "reconstruction_persisted": 162
             },
             "workouts_by_saved_route_status": {
-              "pending": 1836,
-              "reconstructed_pchip": 2448
+              "pending": 1944,
+              "reconstructed_pchip": 2592
             }
           },
           "disabled": {
-            "verified_configurations": 154,
-            "configurations_without_counter": 154,
+            "verified_configurations": 163,
+            "configurations_without_counter": 163,
             "witnessed_cells": {},
             "workouts_by_saved_route_status": {
-              "pending": 4312
+              "pending": 4564
             }
           },
           "linear_chord": {
-            "verified_configurations": 153,
+            "verified_configurations": 168,
             "configurations_without_counter": 0,
             "witnessed_cells": {
-              "reconstruction_called": 153,
-              "reconstruction_persisted": 153
+              "reconstruction_called": 168,
+              "reconstruction_persisted": 168
             },
             "workouts_by_saved_route_status": {
-              "pending": 1836,
-              "reconstructed_linear": 2448
+              "pending": 2016,
+              "reconstructed_linear": 2688
             }
           }
         },
         "iod": {
           "live_hmm": {
-            "verified_configurations": 205,
+            "verified_configurations": 221,
             "configurations_without_counter": 0,
             "witnessed_cells": {
-              "iod_model:aetron-deepiod-gps-table4-adapted-v1.0": 205
+              "iod_model:aetron-deepiod-gps-table4-adapted-v1.0": 221
             }
           },
           "ios_hmm": {
-            "verified_configurations": 206,
+            "verified_configurations": 222,
             "configurations_without_counter": 0,
             "witnessed_cells": {
-              "iod_model:aetron-ios-magio-hmm-v1.0": 206
+              "iod_model:aetron-ios-magio-hmm-v1.0": 222
             }
           },
           "magio": {
-            "verified_configurations": 205,
+            "verified_configurations": 221,
             "configurations_without_counter": 0,
             "witnessed_cells": {
-              "iod_model:magio-gnb-hmm-ciod-v1.0": 205
+              "iod_model:magio-gnb-hmm-ciod-v1.0": 221
             }
           }
         },
         "lane": {
           "gnss_only": {
-            "verified_configurations": 616,
-            "configurations_without_counter": 616,
+            "verified_configurations": 664,
+            "configurations_without_counter": 664,
             "witnessed_cells": {},
             "workouts_by_record_source": {
-              "gps": 17248
+              "gps": 18592
             }
           }
         }
@@ -480,8 +495,8 @@
         {
           "range": "00000-01439",
           "registered": 1440,
-          "verified": 616,
-          "remaining": 824
+          "verified": 664,
+          "remaining": 776
         }
       ]
     }

@@ -5,7 +5,9 @@ import tempfile
 import unittest
 from unittest.mock import Mock
 
-from exhaustive_parallel import Host, ReceiptIndex, Worker, admission_blocks, drain_reasons, drain_worker
+from exhaustive_parallel import (
+    Host, ReceiptIndex, Worker, admission_blocks, capacity_to_release, drain_reasons, drain_worker,
+)
 
 
 class ExhaustiveParallelTest(unittest.TestCase):
@@ -49,6 +51,21 @@ class ExhaustiveParallelTest(unittest.TestCase):
             self.assertTrue(worker.drain_file.exists())
             self.assertTrue(worker.draining)
             self.assertEqual(process.mock_calls, [])
+
+    def test_old_running_partition_can_displace_the_minimum_number_of_workers(self):
+        current = {"walking-a": 7.4, "walking-c": 6.9, "cycling": 3.5}
+        self.assertIn("reserved_ram", admission_blocks(self.healthy, current, "running-a", 0, 0))
+        self.assertEqual(capacity_to_release(self.healthy, current, "running-a", 0, 0),
+                         ("walking-c", "walking-a"))
+        low_free = replace(self.healthy, free_gib=15)
+        self.assertEqual(capacity_to_release(low_free, current, "running-a", 0, 0),
+                         ("walking-c", "walking-a"))
+        current.pop("walking-c")
+        self.assertEqual(capacity_to_release(self.healthy, current, "running-a", 0, 0), ("walking-a",))
+        current.pop("walking-a")
+        self.assertEqual(capacity_to_release(self.healthy, current, "running-a", 0, 0), ())
+        emergency = replace(self.healthy, pressure_level=2)
+        self.assertEqual(capacity_to_release(emergency, current, "running-a", 0, 0), ())
 
     def test_legacy_receipt_crossing_a_partition_counts_once_for_each_id(self):
         with tempfile.TemporaryDirectory() as folder:

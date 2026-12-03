@@ -230,6 +230,12 @@ under `parallel/scheduler-status.json` in the study root. A
 `parallel/stop` file requests a drain and allows all in-flight batches to
 publish before exit.
 
+When the oldest queued partition waits a full scheduling turn, the coordinator
+can reserve its next admission. It selects the smallest set of active workers
+that can release enough capacity to run that partition, lets those workers
+finish their current batches and checks actual host measurements again before
+starting it. Cycling leaves the queue as soon as its receipt roster is complete.
+
 The campaign verifies finished receipts by exact configuration ID, including
 legacy receipts containing IDs from multiple partitions. An interrupted
 checkout that still contains probe files should be replaced with a clean

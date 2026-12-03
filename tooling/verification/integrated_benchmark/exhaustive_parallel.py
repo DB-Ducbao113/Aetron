@@ -3,8 +3,9 @@
 import argparse
 from collections import defaultdict, deque
 from contextlib import ExitStack
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import fcntl
+from itertools import combinations
 import json
 import os
 from pathlib import Path
@@ -23,7 +24,7 @@ GIB = 1024 ** 3
 # high-water measurements and include room for the Flutter and Deno wrappers.
 BATCH_SIZE = {"walking": 4, "running": 2, "cycling": 12}
 RESERVATION_GIB = {"walking": 9.0, "running": 14.0, "cycling": 8.0}
-PRIORITY = ("cycling", "walking-a", "running-a", "running-b", "walking-b", "walking-c")
+PRIORITY = ("running-a", "running-b", "cycling", "walking-a", "walking-b", "walking-c")
 SCRIPT = Path(__file__).with_name("exhaustive_campaign.py")
 MIN_FREE_DISK_GIB = 50.0
 MAX_BENCHMARK_GIB = 30.0
@@ -135,6 +136,22 @@ def drain_reasons(host, resident, swap_growth, swapout_growth):
     ) if blocked]
 
 
+def capacity_to_release(host, resident, name, swap_growth, swapout_growth):
+    """Find the smallest set that can release capacity for an overdue partition."""
+    if not admission_blocks(host, resident, name, swap_growth, swapout_growth):
+        return ()
+    if set(admission_blocks(host, {}, name, swap_growth, swapout_growth)) - {"available_ram"}:
+        return ()
+    ordered = sorted(resident, key=PRIORITY.index, reverse=True)
+    for count in range(1, len(ordered) + 1):
+        for released in combinations(ordered, count):
+            remaining = {key: value for key, value in resident.items() if key not in released}
+            free = min(host.total_gib, host.free_gib + sum(resident[key] for key in released))
+            if not admission_blocks(replace(host, free_gib=free), remaining, name, swap_growth, swapout_growth):
+                return released
+    return ()
+
+
 class ReceiptIndex:
     """Track terminal membership. The campaign and scorer verify receipt bytes."""
 
@@ -226,13 +243,14 @@ def drain_worker(name, worker):
 
 
 def write_state(path, host, resident, accounted, waiting, blocked, swap_growth, swapout_growth,
-                reasons, draining, throughput):
+                reasons, draining, reserved_next, throughput):
     info = {"host": vars(host), "swap_growth_gib": swap_growth, "swapout_growth_gib": swapout_growth,
             "memory_budget_gib": host.benchmark_budget, "system_memory_reserve_gib": SYSTEM_RESERVE_GIB,
             "reserved_gib": reserved(resident), "actual_process_tree_gib": resident,
             "actual_aggregate_rss_gib": sum(resident.values()),
             "terminal_configuration_counts": accounted, "queued_partitions": list(waiting),
             "process_failures": blocked, "draining_partitions": draining, "drain_reasons": reasons,
+            "reserved_next_partition": reserved_next,
             "throughput": throughput,
             "admission_blocks": {name: admission_blocks(host, resident, name, swap_growth, swapout_growth)
                                  for name in waiting}}
@@ -249,9 +267,11 @@ def schedule(primary, worktrees, state, stop_file, quantum_minutes, poll_seconds
     target = {name: last - first + 1 for name, (_, first, last) in PARTITIONS.items()}
     stopping = False
     started = monotonic()
+    queued_since = dict.fromkeys(queue, started)
     _, baseline = index.refresh()
     samples = deque()
     quiet_until = 0.0
+    reserved_next = None
 
     def stop(_signal, _frame):
         nonlocal stopping
@@ -272,11 +292,14 @@ def schedule(primary, worktrees, state, stop_file, quantum_minutes, poll_seconds
                     blocked[name] = code
                 elif not stopping and accounted[name] < target[name]:
                     queue.append(name)
+                    queued_since[name] = monotonic()
             queue = deque(name for name in queue if accounted[name] < target[name])
             if stopping:
                 queue.clear()
                 for name, worker in active.items():
                     drain_worker(name, worker)
+            if reserved_next not in queue:
+                reserved_next = None
 
             host = measure(primary)
             now = monotonic()
@@ -298,12 +321,29 @@ def schedule(primary, worktrees, state, stop_file, quantum_minutes, poll_seconds
                     log(f"Reducing concurrency for {', '.join(reasons)}")
                     drain_worker(name, active[name])
             if not stopping and monotonic() >= quiet_until and not any(w.draining for w in active.values()):
-                for name in tuple(queue):
+                if reserved_next and not active and admission_blocks(host, {}, reserved_next,
+                                                                      swap_growth, swapout_growth):
+                    queued_since[reserved_next] = now
+                    reserved_next = None
+                head = queue[0] if queue else None
+                if head and now - queued_since[head] >= quantum_minutes * 60:
+                    release = capacity_to_release(host, resident, head, swap_growth, swapout_growth)
+                    if release:
+                        reserved_next = head
+                        log(f"Reserving next admission for {head}, which waited a full scheduling turn")
+                        for name in release:
+                            drain_worker(name, active[name])
+                may_admit = (reserved_next,) if reserved_next else tuple(queue)
+                if any(w.draining for w in active.values()):
+                    may_admit = ()
+                for name in may_admit:
                     if not admission_blocks(host, resident, name, swap_growth, swapout_growth):
                         queue.remove(name)
                         active[name] = start_worker(name, primary, worktrees[name], state,
                                                     quantum_minutes, lease.fileno())
                         resident[name] = 0.0
+                        if name == reserved_next:
+                            reserved_next = None
             elapsed = max(now - started, 1)
             throughput = {"elapsed_seconds": elapsed, "replay_sessions_since_start": sessions,
                           "replay_sessions_per_minute": total_sessions * 60 / elapsed,
@@ -311,7 +351,7 @@ def schedule(primary, worktrees, state, stop_file, quantum_minutes, poll_seconds
                           / max(now - oldest_time, 1)}
             write_state(state / "scheduler-status.json", host, resident, accounted, queue, blocked,
                         swap_growth, swapout_growth, reasons,
-                        [name for name, worker in active.items() if worker.draining], throughput)
+                        [name for name, worker in active.items() if worker.draining], reserved_next, throughput)
             if active or queue:
                 sleep(poll_seconds)
     finally:
