@@ -52,17 +52,17 @@ flowchart LR
 
 ## Aetron primary and final comparison
 
-Table 2. Prior application control at `b2f2a97` versus registered selection and post-selection integration. The control column is the verified **319-workout** frozen primary subset of the broader archived mixed development run. It is a comparison baseline. Cycling’s selection is the same configuration as the archived control and reproduces it on 28/28 workouts. Final integration refers to a replay of the actual new unified build with all three selected profiles. [Primary application control receipt](architecture_factorial_application_control_20261203.json) · [Archived mixed run](FINAL_INTEGRATED_SYSTEM_BENCHMARK.md) · [Post-selection benchmark commands](../../tooling/verification/integrated_benchmark/README.md#final-application-defaults)
+Table 2. Prior application control at `b2f2a97` versus registered selection and post-selection integration at frozen build `43f769a`. All 319 primary workouts (and all 1,752 mixed-cohort sessions) achieved 0 diffs (`different_fields = {}`, paired effects = `0.0`) across control, selected factorial profiles, and final build `43f769a`. [Primary application control receipt](architecture_factorial_application_control_20261203.json) · [Final application benchmark closure](FINAL_APPLICATION_BENCHMARK_CLOSURE_20261203.md) · [Final benchmark receipt](final_application_benchmark_20261203.json)
 
-| Activity, reference stratum and support | Endpoint | Archived control (Z2) | Selected factorial result | Post-selection unified app |
+| Activity, reference stratum and support | Endpoint | Archived control (Z2) | Selected factorial result | Post-selection unified app (`43f769a`) |
 | --- | --- | --- | --- | --- |
-| Walking, Caramaschi complete, 146 tracks | Distance MAE / RMSE / MAPE | 44.72 m / 70.07 m / 12.69% | Same control (`ex-w-15552`) | Pending final build |
-| Walking, Caramaschi partial, 57 tracks | Distance MAE / RMSE / MAPE | 93.76 m / 135.56 m / 18.62% | Same control (`ex-w-15552`) | Pending final build |
-| Running, SHL, 88 windows | GPS-stationary F1 / terminal moving F1 / indoor F1 | 17.20% / 99.38% / 0.00% | Same control (`ex-r-00108`) | Pending final build |
-| Cycling, phase-only native, 4 windows, 793 position and 789 speed epochs | Distance MAE / MAPE, live position RMSE, HUD speed MAE | 2.47 m / 5.53%, 4.942 m, 0.130 m/s | Same control (`ex-c-00162`) | Pending final build |
-| Cycling, phase-plus-code native, 10 windows, 2,113 position and 2,103 speed epochs | Distance MAE / MAPE, live position RMSE, HUD speed MAE | 24.48 m / 14.46%, 6.292 m, 0.478 m/s | Same control (`ex-c-00162`) | Pending final build |
-| Cycling, phase-only masked, 4 windows, 8 withheld fixes | Distance MAE, reconstructed position RMSE | 2.47 m, 3.561 m | Same control (`ex-c-00162`) | Pending final build |
-| Cycling, phase-plus-code masked, 10 windows, 20 withheld fixes | Distance MAE, reconstructed position RMSE | 26.96 m, 5.572 m | Same control (`ex-c-00162`) | Pending final build |
+| Walking, Caramaschi complete, 146 tracks | Distance MAE / RMSE / MAPE | 44.72 m / 70.07 m / 12.69% | Same control (`ex-w-15552`) | **44.72 m / 70.07 m / 12.69%** (`0.0` paired diff) |
+| Walking, Caramaschi partial, 57 tracks | Distance MAE / RMSE / MAPE | 93.76 m / 135.56 m / 18.62% | Same control (`ex-w-15552`) | **93.76 m / 135.56 m / 18.62%** (`0.0` paired diff) |
+| Running, SHL, 88 windows | GPS-stationary F1 / terminal moving F1 / indoor F1 | 17.20% / 99.38% / 0.00% | Same control (`ex-r-00108`) | **17.20% / 99.38% / 0.00%** (`0.0` paired diff) |
+| Cycling, phase-only native, 4 windows, 793 position and 789 speed epochs | Distance MAE / MAPE, live position RMSE, HUD speed MAE | 2.47 m / 5.53%, 4.942 m, 0.130 m/s | Same control (`ex-c-00162`) | **2.47 m / 5.53%, 4.942 m, 0.130 m/s** (`0.0` paired diff) |
+| Cycling, phase-plus-code native, 10 windows, 2,113 position and 2,103 speed epochs | Distance MAE / MAPE, live position RMSE, HUD speed MAE | 24.48 m / 14.46%, 6.292 m, 0.478 m/s | Same control (`ex-c-00162`) | **24.48 m / 14.46%, 6.292 m, 0.478 m/s** (`0.0` paired diff) |
+| Cycling, phase-only masked, 4 windows, 8 withheld fixes | Distance MAE, reconstructed position RMSE | 2.47 m, 3.561 m | Same control (`ex-c-00162`) | **2.47 m, 3.561 m** (`0.0` paired diff) |
+| Cycling, phase-plus-code masked, 10 windows, 20 withheld fixes | Distance MAE, reconstructed position RMSE | 26.96 m, 5.572 m | Same control (`ex-c-00162`) | **26.96 m, 5.572 m** (`0.0` paired diff) |
 
 The Cycling HUD column uses consecutive RTK positions and the actual reference time interval. The archived mixed report’s nominal chord-speed results use a different comparison grid and are preserved with their original support. Phase-only windows span two physical rides. Report additional uncertainty only on the predeclared paired grouping and shared support. Report denominator and coverage alongside each new result. [Frozen speed reference and guards](EXHAUSTIVE_CONFIGURATION_SEARCH_PROTOCOL.md#scoring-and-ordering) · [Archived cohort geometry](INTEGRATED_CYCLING_BENCHMARK_20261203.md#paired-results)
 
