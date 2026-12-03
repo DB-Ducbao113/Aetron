@@ -6,174 +6,66 @@
 <meta name="color-scheme" content="light">
 <title>Aetron | Research Methodology &amp; Experimental Evidence</title>
 <style>
-  :root {
-    color: #111;
-    background: #fff;
-    font-family: Arial, sans-serif;
-    font-size: 16px;
-    line-height: 1.56;
-    --rule: #c7c7c7;
-    --quiet: #555;
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; }
-  header, main, footer { max-width: 82rem; margin: auto; padding-inline: clamp(1rem, 4vw, 4rem); }
-  header { padding-top: clamp(2rem, 7vw, 5.5rem); }
-  .overline, .status {
-    font-size: .8rem;
-    letter-spacing: .09em;
-    text-transform: uppercase;
-    font-weight: bold;
-  }
-  h1, h2, h3, p { margin: 0; }
-  h1 {
-    max-width: 20ch;
-    margin-block: .6rem 1rem;
-    font-size: clamp(2.5rem, 6vw, 5rem);
-    line-height: 1.04;
-    letter-spacing: -.055em;
-  }
-  h2 { font-size: clamp(1.8rem, 3.6vw, 2.75rem); line-height: 1.14; letter-spacing: -.03em; }
-  h3 { font-size: 1.11rem; line-height: 1.3; margin-top: 1.5rem; }
-  p { max-width: 85ch; margin-top: .8rem; }
-  .lead { font-size: 1.18rem; }
-  nav { border-block: 1px solid #111; margin-top: clamp(2rem, 5vw, 3.8rem); }
-  nav ul { display: flex; flex-wrap: wrap; gap: .35rem 1.35rem; margin: 0; padding: .7rem 0; list-style: none; }
-  nav a { display: inline-block; padding: .2rem 0; font-size: .87rem; }
-  a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .19em; }
-  a:hover { text-decoration-thickness: 2px; }
-  :focus-visible { outline: 2px solid #111; outline-offset: 3px; }
-  .skip { position: absolute; top: .8rem; left: 1rem; transform: translateY(-200%); padding: .4rem; background: #fff; }
-  .skip:focus { transform: translateY(0); }
-  section { padding-block: 2.3rem 2.65rem; border-bottom: 1px solid var(--rule); scroll-margin-top: 1rem; }
-  section:first-child { padding-top: 2rem; }
-  footer { padding-block: 1.4rem 2.4rem; font-size: .86rem; }
-  .sources, .secondary { color: var(--quiet); font-size: .86rem; }
-  .definitions { display: grid; grid-template-columns: minmax(10rem, 15rem) 1fr; margin: .8rem 0 0; }
-  .definitions dt, .definitions dd { padding: .48rem 0; border-top: 1px solid var(--rule); }
-  .definitions dt { font-weight: bold; padding-right: 1rem; }
-  .definitions dd { margin: 0; }
-  .flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: .5rem; padding: 0; margin: .75rem 0; list-style: none; }
-  .flow li { display: flex; gap: .4rem; align-items: center; padding: .42rem .7rem; border: 1px solid var(--rule); font-size: .88rem; }
-  .flow li:not(:last-child)::after { content: '→'; padding-left: .3rem; }
-  .architecture { margin: .7rem 0; }
-  .architecture figcaption { padding: .5rem 0; font-weight: bold; }
-  blockquote { margin: 1.25rem 0 0; border-left: 2px solid #111; padding: .35rem 1rem; font-weight: bold; }
-  .table-scroll { overflow-x: auto; margin: .9rem 0; }
-  table { width: 100%; border-collapse: collapse; text-align: left; font-size: .91rem; }
-  caption { text-align: left; font-weight: bold; padding: .3rem 0 .5rem; }
-  th, td { padding: .52rem .58rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
-  thead th { border-block: 1px solid #111; }
-  tbody th { font-weight: bold; }
-  .matrix { min-width: 40rem; }
-  .matrix th { width: 23%; }
-  .totals { min-width: 39rem; font-variant-numeric: tabular-nums; }
-  .totals tbody tr:last-child { border-top: 2px solid #111; font-weight: bold; }
-  .benchmark { min-width: 67rem; }
-  .evidence { min-width: 57rem; }
-  .evidence td:nth-child(3) { min-width: 11rem; }
-  .benchmark td:nth-child(8) { min-width: 10rem; }
-  details { border-top: 1px solid var(--rule); }
-  details:last-of-type { border-bottom: 1px solid var(--rule); }
-  details:first-of-type { margin-top: .9rem; }
-  details[open] { padding-bottom: .65rem; }
-  summary { cursor: pointer; padding: .65rem .15rem; font-weight: bold; }
-  summary small { margin-left: .4rem; color: var(--quiet); font-weight: normal; }
-  .algorithm { scroll-margin-top: 1rem; }
-  .limits, .bibliography { padding-left: 1.4rem; max-width: 95ch; }
-  li + li { margin-top: .3rem; }
-  .flow li + li, nav li + li { margin-top: 0; }
-  code { font: inherit; font-variant-numeric: tabular-nums; font-weight: bold; }
-  .status { border-left: 3px solid #841c1c; padding-left: .6rem; }
-  .field-labels th { min-width: 7.2rem; }
-  .field-summary { min-width: 43rem; }
-  .field-table { min-width: 91rem; }
-  .field-meta td { min-width: 11rem; }
-  .field-meta textarea { width: 100%; min-height: 4rem; resize: vertical; }
-  .field-meta .course-id { min-width: 7rem; }
-  label { display: inline-block; font-weight: bold; }
-  input, select, textarea, button { font: inherit; color: #111; background: #fff; border: 1px solid #767676; border-radius: 0; }
-  input, select, textarea { padding: .34rem .38rem; }
-  input[type="number"] { width: 6.9rem; }
-  .trial-id { width: 5.6rem; }
-  .trial-note { width: 10rem; }
-  .field-date { max-width: 100%; }
-  .field-date label { margin-right: .5rem; }
-  .field-actions { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .8rem; }
-  button { cursor: pointer; padding: .42rem .75rem; }
-  button:hover { border-color: #111; text-decoration: underline; }
-  .numeric { white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .print-value { display: none; }
-  @media (max-width: 38rem) {
-    .definitions { display: block; }
-    .definitions dt { padding-bottom: .1rem; }
-    .definitions dd { border: 0; padding-top: 0; }
-    summary small { display: block; margin-left: 1.04rem; }
-  }
-  @page { size: A4 landscape; margin: 12mm; }
-  @media print {
-    body, header, main, footer { max-width: none; margin: 0; padding: 0; }
-    body { font-size: 9pt; line-height: 1.33; }
-    header { padding-bottom: .9rem; }
-    h1 { max-width: none; font-size: 29pt; }
-    h2 { font-size: 20pt; }
-    h3 { font-size: 12pt; }
-    h2, h3, caption, summary { break-after: avoid; }
-    section { padding-block: 1rem; }
-    nav, footer, .skip, .field-actions, .trial-actions, .field-live { display: none; }
-    .table-scroll { overflow: visible; }
-    table, .matrix, .totals, .benchmark, .evidence, .field-summary, .field-table { min-width: 0; font-size: 7.8pt; }
-    .field-meta td, .field-meta .course-id, .field-labels th, .benchmark td:nth-child(8), .evidence td:nth-child(3) { min-width: 0; }
-    td, th { padding: 3pt; overflow-wrap: anywhere; }
-    tr { break-inside: avoid; }
-    thead { display: table-header-group; }
-    input, select, textarea { display: none; }
-    .print-value { display: inline; white-space: pre-wrap; overflow-wrap: anywhere; }
-    .sources, .secondary { font-size: 8pt; }
-  }
+
+:root{color:#161616;background:#fff;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.45;--ink:#151515;--muted:#676767;--line:#dedede;--soft:#f5f5f5;--rule:#dedede;--quiet:#676767}
+*{box-sizing:border-box}html{scroll-behavior:auto}body{margin:0;display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}a:hover{color:#000;text-decoration-thickness:2px}:focus-visible{outline:2px solid #111;outline-offset:3px}button,input,select,textarea{font:inherit;color:inherit}button,a{-webkit-tap-highlight-color:transparent}
+.skip{position:fixed;top:8px;left:8px;z-index:100;background:#fff;padding:10px;transform:translateY(-180%)}.skip:focus{transform:none}
+header{position:sticky;top:0;height:100vh;min-height:0;align-self:start;border-right:1px solid var(--line);padding:32px 22px 20px;display:flex;flex-direction:column;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.18em;font-size:14px}.brand svg{width:28px;height:28px;flex-shrink:0}.sidebar-title{font-size:20px;line-height:1.18;letter-spacing:-.035em;margin:28px 0 9px;font-weight:700}.sidebar-meta{font-size:11px;line-height:1.55;color:var(--muted);margin:0}.nav-label{font-size:10px;letter-spacing:.12em;font-weight:700;text-transform:uppercase;color:var(--muted);margin:34px 0 9px}
+nav ul{margin:0;padding:0;list-style:none;display:grid;gap:3px}nav li{margin:0}nav a{display:flex;align-items:baseline;gap:11px;text-decoration:none;padding:10px 10px;border-left:2px solid transparent;border-radius:0 4px 4px 0;font-size:13px;line-height:1.3;color:#545454}nav a span{font-size:10px;font-variant-numeric:tabular-nums;color:#777;flex-shrink:0}nav a:hover{background:#f5f5f5}nav a[aria-current=page]{background:#f1f1f1;border-left-color:#111;color:#111;font-weight:700}nav a[aria-current=page] span{color:#111}.sidebar-end{margin-top:auto;padding-top:24px;font-size:11px;color:var(--muted);border-top:0}
+main{min-width:0;width:100%;max-width:1490px;margin:0 auto;padding:34px clamp(28px,4vw,64px) 18px}.chapter-top{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--ink);padding:0 0 14px;margin:0 0 29px;gap:16px;font-size:10px;text-transform:uppercase;letter-spacing:.14em;font-weight:700;color:#555}.chapter-top span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}.chapter-nav{display:flex;justify-content:space-between;align-items:center;gap:14px;border-top:1px solid var(--line);margin-top:32px;padding:16px 0 12px;font-size:13px}.chapter-nav a{text-decoration:none;font-weight:700}.chapter-nav a:hover{text-decoration:underline}.chapter-nav a[hidden]{display:none}
+section{min-width:0;scroll-margin-top:16px}section[hidden]{display:none!important}section>h2{font-size:clamp(28px,3.2vw,42px);line-height:1.08;letter-spacing:-.045em;margin:0 0 13px;font-weight:700}h1,h2,h3,p{margin:0}h3{font-size:17px;line-height:1.3;letter-spacing:-.015em;margin:25px 0 9px}p{margin:9px 0;max-width:90ch;font-size:14px}.lead{font-size:17px;line-height:1.5}.secondary,.sources{font-size:12px;color:#5c5c5c;line-height:1.5}.sources{margin:9px 0 16px;overflow-wrap:anywhere}.sources a{font-weight:500}.section-intro{font-size:14px;color:#555;max-width:76ch}.eyebrow{font-size:10px;font-weight:700;letter-spacing:.13em;color:#666;text-transform:uppercase}.research-hero{padding:14px 0 21px;border-bottom:1px solid var(--line);margin-bottom:22px}.research-hero h3{font-size:clamp(32px,4vw,52px);letter-spacing:-.055em;line-height:1.04;margin:8px 0 9px;max-width:24ch}.research-hero .hero-sub{font-size:clamp(18px,2.2vw,27px);font-weight:400;letter-spacing:-.025em;color:#373737;margin:0 0 13px;max-width:40ch}.research-hero p{max-width:74ch}.research-hero .sources{margin:12px 0 0}
+.definitions{display:grid;grid-template-columns:minmax(130px,210px) 1fr;gap:0;margin:10px 0 14px}.definitions dt,.definitions dd{border-top:1px solid var(--line);padding:10px 0;font-size:13px}.definitions dt{font-weight:700;padding-right:16px}.definitions dd{margin:0;color:#4c4c4c}.rationale-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:8px 0 24px}.rationale-grid div{border-top:2px solid #151515;padding:12px 0}.rationale-grid h3{margin:0 0 7px;font-size:16px}.rationale-grid p{margin:0;color:#4e4e4e;font-size:13px}
+.flow{counter-reset:stage;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;margin:12px 0 19px;padding:0;list-style:none;border-top:1px solid #222;border-bottom:1px solid var(--line)}.flow li{counter-increment:stage;position:relative;display:flex;flex-direction:column;justify-content:flex-start;padding:13px 11px 13px 0;margin:0;gap:8px;min-height:84px;font-size:12px;line-height:1.35;font-weight:700}.flow li:not(:first-child){border-left:1px solid var(--line);padding-left:11px}.flow li::before{content:counter(stage,decimal-leading-zero);font-size:10px;letter-spacing:.06em;color:#777;font-weight:400}.flow li small{font-size:10px;color:#666;font-weight:400}.flow.adapted{grid-template-columns:repeat(5,minmax(0,1fr))}.flow.adapted li:nth-child(6){border-left:0;padding-left:0}.flow.adapted li:nth-child(n+6){border-top:1px solid var(--line)}.flow.adapted li{min-height:76px}.flow.adapted li:last-child{color:#78401d}
+.table-scroll{overflow:auto;max-width:100%;margin:12px 0 17px;scrollbar-width:thin;scrollbar-color:#bbb #fff}table{border-collapse:collapse;width:100%;font-size:13px;line-height:1.38;text-align:left;table-layout:auto}caption{text-align:left;font-weight:700;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:#555;padding:0 0 10px}th,td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:break-word}thead th{background:#f3f3f3;border-top:1px solid #222;border-bottom:1px solid #aaa;font-size:11px;letter-spacing:.025em;font-weight:700;text-align:left}tbody th{font-weight:700;color:#222}tbody td{color:#333}tbody tr:hover{background:#fafafa}.matrix{min-width:720px;table-layout:fixed}.matrix th:first-child{width:21%}.matrix td{padding:10px 10px;font-size:13px;line-height:1.35}.matrix tbody th{font-size:12px;padding:10px 10px}.matrix thead th:not(:first-child){width:26.33%;font-size:13px;color:#111}.matrix a{font-weight:500;text-decoration:none;border-bottom:1px dotted #a0a0a0}.matrix a:hover{border-bottom:1px solid #111}.matrix a:focus-visible{border-bottom-color:transparent}.matrix tr.group-start>*{border-top:2px solid #b5b5b5}.matrix .method-short{font-weight:600}.matrix .method-expanded{display:block;color:#5d5d5d;font-size:11px;margin-top:3px;font-weight:400}.matrix .dash{color:#999}.totals{min-width:620px;font-variant-numeric:tabular-nums}.totals tbody tr:last-child{font-weight:700;border-top:2px solid #111}.totals td:not(:last-child){font-variant-numeric:tabular-nums}.benchmark{min-width:980px;font-size:12px}.benchmark td:nth-child(8){min-width:135px}.evidence{min-width:860px;font-size:12px}.evidence td:nth-child(3){min-width:155px}.evidence td:nth-child(6),.benchmark td:nth-child(7){font-weight:700;color:#111}.evidence td,.evidence th,.benchmark td,.benchmark th{padding:10px 9px}.summary-table{min-width:650px}.summary-table td:last-child{font-size:12px;color:#555}.summary-table .value{font-weight:700;font-variant-numeric:tabular-nums;color:#111}.summary-table .negative{color:#8a321e;font-weight:700}.summary-table td:first-of-type{min-width:100px}.summary-table thead th{white-space:normal}
+details{border-top:1px solid var(--line);margin:0;scroll-margin-top:16px}details:last-of-type{border-bottom:1px solid var(--line)}details[open]{padding-bottom:13px}summary{cursor:pointer;padding:13px 2px;font-size:14px;font-weight:700;list-style:none;display:flex;align-items:baseline;gap:12px}summary::-webkit-details-marker{display:none}summary::before{content:'+';width:15px;flex:0 0 15px;font-weight:400;color:#666;font-size:18px;line-height:1}details[open]>summary::before{content:'−'}summary small{font-size:11px;font-weight:400;color:#777;margin-left:auto;max-width:42%;text-align:right}details[open]>summary{color:#111}details.algorithm[open]{border-top:2px solid #111}details.algorithm p{margin-left:0}.detail-search{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:18px 0 12px}.detail-search input{width:min(100%,320px);padding:10px 12px;border:1px solid #c8c8c8;border-radius:4px;background:white}.detail-search a{font-size:12px}.detail-search label{font-size:12px}.detail-search .search-wrap{display:flex;align-items:center;gap:10px}.algorithm[hidden]{display:none!important}.subdetail{margin:14px 0 18px}.subdetail summary{font-size:13px}.subdetail[open]{padding-bottom:8px}.subdetail .table-scroll{margin-top:5px}.archive-note{padding-left:12px;border-left:2px solid #aaa;font-size:12px;color:#555;margin:15px 0}
+.metric-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid #111;margin:22px 0 19px}.metric-strip div{padding:15px 18px 13px 0;min-width:0}.metric-strip div+div{padding-left:20px;border-left:1px solid var(--line)}.metric-strip strong{display:block;font-size:clamp(28px,3.8vw,46px);letter-spacing:-.05em;line-height:1.05;font-variant-numeric:tabular-nums}.metric-strip span{font-size:11px;color:#555;display:block;margin-top:6px}.architecture{margin:16px 0}.architecture figcaption{font-size:12px;font-weight:700;padding:0 0 11px}.data-flow{display:grid;grid-template-columns:1fr 32px 1.1fr 32px 1.1fr;align-items:center;margin:8px 0 16px;gap:4px}.data-flow .flow-node{border:1px solid #c9c9c9;padding:14px;font-size:12px;line-height:1.4}.flow-node b{display:block;font-size:13px;margin-bottom:4px}.flow-arrow{font-size:18px;text-align:center;color:#666}.branch-stack{display:grid;gap:7px}.data-flow .terminal{border:1px solid #222}.data-flow .flow-node em{font-style:normal;color:#5e5e5e}blockquote{margin:22px 0 9px;padding:11px 0 11px 15px;border-left:3px solid #222;font-weight:700;font-size:15px;line-height:1.4}
+.status{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#82411f;font-weight:700;padding-left:9px;border-left:2px solid #82411f;margin:15px 0}.field-visual{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid #222;margin:19px 0 16px}.field-visual>div{padding:15px 17px 15px 0}.field-visual>div+div{border-left:1px solid var(--line);padding-left:18px}.field-visual .index{font-size:10px;color:#666;text-transform:uppercase;letter-spacing:.08em}.field-visual h3{margin:5px 0;font-size:19px}.field-visual p{font-size:12px;color:#555;margin:0}.course-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:14px 0 21px}.course-strip>div{padding-top:10px;border-top:1px solid var(--line);font-size:13px}.course-strip strong{display:block;font-size:24px;letter-spacing:-.035em}.course-strip span{color:#666;font-size:12px}
+.field-meta{min-width:780px}.field-meta td{min-width:150px}.field-meta .course-id{min-width:110px}.field-meta textarea{width:100%;min-height:64px;resize:vertical}.field-summary{min-width:800px}.field-table{min-width:1280px}.field-labels th{min-width:96px}.field-table td,.field-table th{padding:8px}.field-table thead th{position:static}.field-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:15px 0}.field-actions label,label{font-weight:700;font-size:12px}input,select,textarea,button{background:white;border:1px solid #b6b6b6;border-radius:4px;font-size:13px}input,select,textarea{padding:7px 8px}input[type=number]{width:94px}.trial-id{width:68px}.trial-note{width:140px}.field-date label{margin-right:8px}.field-date{margin:10px 0 15px}button{cursor:pointer;padding:8px 12px;font-weight:600}button:hover{border-color:#111;background:#f5f5f5}#export-csv{background:#111;color:#fff;border-color:#111}#export-csv:hover{background:#333}.numeric{white-space:nowrap;font-variant-numeric:tabular-nums}.limits,.bibliography{padding-left:22px;font-size:13px;max-width:95ch}.limits li,.bibliography li{margin:8px 0;overflow-wrap:anywhere}code{font:inherit;font-weight:600;font-variant-numeric:tabular-nums}.print-value{display:none}footer{display:none}
+@media(min-width:1500px){main{padding-top:44px}header{padding-top:42px}}@media(max-width:1000px){body{grid-template-columns:196px minmax(0,1fr)}header{padding-inline:16px}main{padding-inline:24px}.flow{grid-template-columns:repeat(3,minmax(0,1fr))}.flow li:nth-child(4){border-left:0;padding-left:0}.flow:not(.adapted) li:nth-child(n+4){border-top:1px solid var(--line)}.flow.adapted{grid-template-columns:repeat(5,minmax(0,1fr))}.data-flow{grid-template-columns:1fr 18px 1fr 18px 1fr}.data-flow .flow-node{padding:10px}}
+@media(max-width:720px){body{display:block}header{position:sticky;top:0;z-index:5;height:auto;overflow:visible;padding:13px 16px 0;border-right:0;border-bottom:1px solid #bbb;background:#fff}.brand{font-size:12px}.brand svg{width:22px;height:22px}.sidebar-title,.sidebar-meta,.nav-label,.sidebar-end{display:none}nav ul{display:flex;overflow-x:auto;gap:2px;margin-top:9px;scrollbar-width:none}nav a{white-space:nowrap;padding:9px 8px;border-left:0;border-bottom:2px solid transparent;border-radius:0;font-size:12px;gap:5px}nav a[aria-current=page]{border-bottom-color:#111;background:white}main{padding:22px 16px 16px}.chapter-top{margin-bottom:22px;font-size:9px}.rationale-grid{grid-template-columns:1fr;gap:6px}.rationale-grid div{border-top:1px solid var(--line)}.flow.adapted{grid-template-columns:repeat(2,minmax(0,1fr))}.flow.adapted li:nth-child(n){border-left:0;padding-left:0}.flow.adapted li:nth-child(even){border-left:1px solid var(--line);padding-left:10px}.flow.adapted li:nth-child(n+3){border-top:1px solid var(--line)}.flow li{min-height:70px}.definitions{display:block}.definitions dt{padding-bottom:3px}.definitions dd{border:0;padding-top:0}.detail-search{flex-wrap:wrap}.detail-search .search-wrap{width:100%}.detail-search input{width:100%}summary small{max-width:35%;font-size:10px}.metric-strip div{padding-right:7px}.metric-strip div+div{padding-left:10px}.metric-strip strong{font-size:27px}.metric-strip span{font-size:10px}.field-visual{grid-template-columns:1fr}.field-visual>div+div{border-left:0;border-top:1px solid var(--line);padding-left:0}.course-strip{gap:10px}.course-strip strong{font-size:20px}.data-flow{display:flex;flex-direction:column;align-items:stretch}.flow-arrow{transform:rotate(90deg)}.chapter-nav{font-size:12px}}
+@page{size:A4 landscape;margin:12mm}@media print{body{display:block;font-size:9pt}header{height:auto;position:static;border:0;padding:0 0 8mm;display:block}.brand svg{width:20px;height:20px}.sidebar-title{display:block;margin:6px 0 2px;font-size:16pt}.sidebar-meta{display:block}nav,.nav-label,.sidebar-end,.chapter-top,.chapter-nav,.detail-search,.skip,.field-actions,.trial-actions,.field-live,footer{display:none!important}main{max-width:none;padding:0;margin:0}section,section[hidden]{display:block!important;break-before:page;padding:0}section:first-of-type{break-before:auto}.algorithm[hidden]{display:block!important}section>h2{font-size:22pt}h3{font-size:12pt}p,.definitions dt,.definitions dd{font-size:9pt}.sources,.secondary{font-size:8pt}.research-hero h3{font-size:25pt}.research-hero .hero-sub{font-size:15pt}.table-scroll{overflow:visible}table,.matrix,.totals,.benchmark,.evidence,.field-summary,.field-table,.field-meta,.summary-table{min-width:0!important;font-size:7.5pt!important}.field-meta td,.field-meta .course-id,.field-labels th,.benchmark td:nth-child(8),.evidence td:nth-child(3){min-width:0}td,th,.matrix td,.matrix tbody th,.benchmark td,.benchmark th,.evidence td,.evidence th{padding:3pt!important;font-size:7.5pt;overflow-wrap:anywhere}thead{display:table-header-group}tr{break-inside:avoid}h2,h3,caption,summary{break-after:avoid}input,select,textarea{display:none}.print-value{display:inline;white-space:pre-wrap;overflow-wrap:anywhere}.metric-strip strong{font-size:23pt}.flow li{min-height:0;font-size:9pt}.flow{grid-template-columns:repeat(6,minmax(0,1fr))}.flow.adapted{grid-template-columns:repeat(5,minmax(0,1fr))}.rationale-grid,.field-visual,.course-strip{grid-template-columns:repeat(3,minmax(0,1fr))}.detail-search,.screen-only{display:none!important}}
+
 </style>
 </head>
 <body id="top">
 <a href="#content" class="skip">Skip to research content</a>
 <header>
-  <div class="overline">Aetron · Research presentation</div>
-  <h1 lang="en">Research Methodology &amp; Experimental Evidence</h1>
-  <p class="lead">Phương pháp nghiên cứu, cấu hình đã chọn và kết quả kiểm chứng cho Walking, Running và Cycling.</p>
-  <p class="secondary">Thesis supervisor review · 03 Dec 2026 · Field evaluation planned</p>
-  <nav aria-label="Research sections">
-    <ul>
-      <li><a href="#methodology">Methodology</a></li>
-      <li><a href="#architecture">Architecture</a></li>
-      <li><a href="#algorithms">Algorithm evidence</a></li>
-      <li><a href="#selection">Selection</a></li>
-      <li><a href="#benchmark">System benchmark</a></li>
-      <li><a href="#field">Field evaluation</a></li>
-      <li><a href="#references">References</a></li>
-    </ul>
-  </nav>
+<div class="brand"><svg viewBox="0 0 30 30" fill="none" aria-hidden="true"><path d="M4 25 15 4 26 25M9 19h12" stroke="currentColor" stroke-width="2.1" stroke-linecap="square"/></svg><span>AETRON</span></div>
+<h1 class="sidebar-title">Research<br>methodology &amp;<br>experimental evidence</h1>
+<p class="sidebar-meta">Thesis supervisor review<br>03 Dec 2026 · Research branch</p>
+<div class="nav-label">Research chapters</div>
+<nav aria-label="Research sections"><ul><li><a href="#methodology" aria-current="page"><span>01</span>Methodology</a></li><li><a href="#architecture"><span>02</span>Selected architecture</a></li><li><a href="#algorithms"><span>03</span>Algorithm evidence</a></li><li><a href="#selection"><span>04</span>Combination selection</a></li><li><a href="#benchmark"><span>05</span>System benchmark</a></li><li><a href="#field"><span>06</span>Field evaluation</a></li><li><a href="#references"><span>07</span>References &amp; limits</a></li></ul></nav>
+<div class="sidebar-end">Aetron Core Engine<br>Walking / Running / Cycling</div>
 </header>
 <main id="content" tabindex="-1">
+<div class="chapter-top" aria-hidden="true"><span>Research presentation / Aetron</span><span id="chapter-indicator">01 / 07</span></div>
 
 <section id="methodology" aria-labelledby="methodology-title">
 <h2 id="methodology-title">Research Methodology</h2>
-<p class="lead"><strong>Design Science Research (DSR) combined with Comparative Experimental Evaluation</strong></p>
-<p>DSR phù hợp vì câu hỏi nghiên cứu được trả lời bằng việc xây dựng và đánh giá một hiện vật hoạt động được. Hiện vật là ứng dụng Aetron cho iOS, tích hợp GNSS, cảm biến quán tính và bộ đếm bước theo Walking, Running và Cycling.</p>
-<dl class="definitions">
-  <dt>Design and adaptation</dt><dd>Tái hiện các phương pháp đã công bố khi có dữ liệu, rồi điều chỉnh cho tín hiệu điện thoại, xử lý nhân quả và chính sách từng môn.</dd>
-  <dt>Comparative evaluation</dt><dd>Dùng cùng đầu vào, đối chứng và tiêu chí đã đăng ký để kiểm tra tương tác giữa các thuật toán tương thích.</dd>
-  <dt>Research contribution</dt><dd>Kiến trúc tích hợp theo môn, quy trình đối chiếu từ công thức đến ứng dụng, và bằng chứng thực nghiệm có thể truy vết, gồm cả kết quả bất lợi.</dd>
-</dl>
+<div class="research-hero">
+<div class="eyebrow">Research direction · Methodological foundation</div>
+<h3>Design Science Research (DSR)</h3><p class="hero-sub">combined with Comparative Experimental Evaluation</p>
+<p>Thiết kế Aetron như một artifact nghiên cứu; lựa chọn và kết hợp các thuật toán đã công bố bằng thực nghiệm có kiểm soát.</p>
+<p class="sources"><strong>Peffers et al. (2007)</strong> · <a href="https://www.tandfonline.com/doi/abs/10.2753/MIS0742-1222240302">A Design Science Research Methodology for Information Systems Research</a> · <a href="https://doi.org/10.2753/MIS0742-1222240302">DOI</a></p>
+</div>
+<div class="rationale-grid">
+<div><h3>Artifact</h3><p>Aetron iOS · GNSS · IMU · native pedometer.</p></div>
+<div><h3>Experimental design</h3><p>Reimplementation · same inputs · interaction contrasts.</p></div>
+<div><h3>Contribution</h3><p>Activity-specific architecture · evidence-based integration · reproducible evaluation.</p></div>
+</div>
+<details class="subdetail"><summary>Research rationale &amp; methodological scope</summary><p>DSR phù hợp vì câu hỏi nghiên cứu được trả lời bằng việc xây dựng và đánh giá một hiện vật hoạt động được. Hiện vật là ứng dụng Aetron cho iOS, tích hợp GNSS, cảm biến quán tính và bộ đếm bước theo Walking, Running và Cycling.</p><p>Design and adaptation: tái hiện các phương pháp đã công bố khi có dữ liệu, điều chỉnh cho tín hiệu điện thoại, xử lý nhân quả và chính sách từng môn.</p><p>Comparative evaluation: cùng đầu vào, đối chứng và tiêu chí đã đăng ký để kiểm tra tương tác. Contribution: kiến trúc tích hợp theo môn, đối chiếu từ công thức đến ứng dụng, và bằng chứng có thể truy vết, gồm cả kết quả bất lợi.</p></details>
 <h3>Original DSRM activities</h3>
 <ol class="flow"><li>Problem Identification and Motivation</li><li>Objectives of a Solution</li><li>Design and Development</li><li>Demonstration</li><li>Evaluation</li><li>Communication</li></ol>
 <p class="sources"><a href="https://doi.org/10.2753/MIS0742-1222240302">10.2753/MIS0742-1222240302</a> · <a href="https://www.tandfonline.com/doi/abs/10.2753/MIS0742-1222240302">Journal article</a></p>
 <h3>Aetron’s adapted experimental workflow</h3>
-<ol class="flow"><li>Problem Identification</li><li>Literature Review</li><li>Algorithm Reimplementation and Adaptation</li><li>Reproduction and Verification</li><li>Component Benchmark</li><li>Algorithm Combination Evaluation</li><li>Algorithm Selection</li><li>System Integration</li><li>System Verification</li><li>Field Evaluation <small>Planned</small></li></ol>
+<ol class="flow adapted"><li>Problem Identification</li><li>Literature Review</li><li>Algorithm Reimplementation and Adaptation</li><li>Reproduction and Verification</li><li>Component Benchmark</li><li>Algorithm Combination Evaluation</li><li>Algorithm Selection</li><li>System Integration</li><li>System Verification</li><li>Field Evaluation <small>Planned</small></li></ol>
 <p>Chuỗi dưới là triển khai riêng của Aetron. Bản trình bày này phục vụ hoạt động Communication của DSRM.</p>
 <p class="sources"><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/MASTER_RESEARCH_PLAN.md">Master Research Plan</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/RESEARCH_EXECUTION_STATUS.md">Research execution status</a></p>
 </section>
 <section id="architecture" aria-labelledby="architecture-title">
 <h2 id="architecture-title">Selected Algorithm Architecture</h2>
-<p>Mở từng phương pháp trong bảng để xem nguồn, cách áp dụng và phép đo. Các tên đầy đủ và loại nguồn được ghi trong phần bằng chứng.</p>
+<p class="section-intro">Ba cấu hình theo hoạt động. Chọn tên phương pháp để mở mục đích, benchmark và nguồn khoa học.</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Selected components by activity">
 <table class="matrix">
 <caption>Selected components by activity</caption>
@@ -188,69 +80,67 @@
 <tbody>
 <tr>
   <th scope="row">GNSS Preprocessing</th>
-  <td><a href="#algorithm-screening">Kinematic GNSS Screening</a></td>
-  <td><a href="#algorithm-screening">Kinematic GNSS Screening</a></td>
-  <td><a href="#algorithm-screening">Kinematic GNSS Screening</a></td>
+  <td><a href="#algorithm-screening" aria-label="Kinematic GNSS Screening — view evidence" title="Kinematic GNSS Screening"><span class="method-short">Kinematic GNSS Screening</span></a></td>
+  <td><a href="#algorithm-screening" aria-label="Kinematic GNSS Screening — view evidence" title="Kinematic GNSS Screening"><span class="method-short">Kinematic GNSS Screening</span></a></td>
+  <td><a href="#algorithm-screening" aria-label="Kinematic GNSS Screening — view evidence" title="Kinematic GNSS Screening"><span class="method-short">Kinematic GNSS Screening</span></a></td>
 </tr>
 <tr>
   <th scope="row">GNSS Correction</th>
-  <td>—</td>
-  <td><a href="#algorithm-nis">Piché-style Normalized Innovation Squared (NIS)</a></td>
-  <td><a href="#algorithm-cartesian-observation">Cartesian Position/Velocity Observation Update</a></td>
+  <td class="dash">—</td>
+  <td><a href="#algorithm-nis" aria-label="Piché-style Normalized Innovation Squared (NIS) — view evidence" title="Piché-style Normalized Innovation Squared (NIS)"><span class="method-short">Piché-style NIS</span><span class="method-expanded">Normalized Innovation Squared</span></a></td>
+  <td><a href="#algorithm-cartesian-observation" aria-label="Cartesian Position/Velocity Observation Update — view evidence" title="Cartesian Position/Velocity Observation Update"><span class="method-short">Cartesian observation update</span><span class="method-expanded">Position / velocity</span></a></td>
 </tr>
 <tr>
   <th scope="row">State Estimation</th>
-  <td><a href="#algorithm-accepted">Accepted GNSS Coordinates</a></td>
-  <td><a href="#algorithm-heading">Heading Adaptive Extended Kalman Filter</a></td>
-  <td><a href="#algorithm-cartesian">Cartesian Constant-Velocity Kalman Filter</a></td>
+  <td><a href="#algorithm-accepted" aria-label="Accepted GNSS Coordinates — view evidence" title="Accepted GNSS Coordinates"><span class="method-short">Accepted GNSS</span></a></td>
+  <td><a href="#algorithm-heading" aria-label="Heading Adaptive Extended Kalman Filter — view evidence" title="Heading Adaptive Extended Kalman Filter"><span class="method-short">Heading AEKF</span><span class="method-expanded">Adaptive Extended Kalman Filter</span></a></td>
+  <td><a href="#algorithm-cartesian" aria-label="Cartesian Constant-Velocity Kalman Filter — view evidence" title="Cartesian Constant-Velocity Kalman Filter"><span class="method-short">Cartesian CV Kalman Filter</span><span class="method-expanded">Constant-velocity model</span></a></td>
 </tr>
 <tr>
   <th scope="row">Covariance Update</th>
-  <td>—</td>
-  <td><a href="#algorithm-joseph">Joseph-form Covariance Update</a></td>
-  <td><a href="#algorithm-joseph">Joseph-form Covariance Update</a></td>
+  <td class="dash">—</td>
+  <td><a href="#algorithm-joseph" aria-label="Joseph-form Covariance Update — view evidence" title="Joseph-form Covariance Update"><span class="method-short">Joseph form</span><span class="method-expanded">Covariance update</span></a></td>
+  <td><a href="#algorithm-joseph" aria-label="Joseph-form Covariance Update — view evidence" title="Joseph-form Covariance Update"><span class="method-short">Joseph form</span><span class="method-expanded">Covariance update</span></a></td>
 </tr>
 <tr>
   <th scope="row">Route Reconstruction</th>
-  <td><a href="#algorithm-s2">Fritsch–Carlson S2 Monotone Cubic Interpolation</a></td>
-  <td><a href="#algorithm-s2">Fritsch–Carlson S2 Monotone Cubic Interpolation</a></td>
-  <td><a href="#algorithm-pchip">Monotone Piecewise Cubic Hermite Interpolation (PCHIP)</a></td>
+  <td><a href="#algorithm-s2" aria-label="Fritsch–Carlson S2 Monotone Cubic Interpolation — view evidence" title="Fritsch–Carlson S2 Monotone Cubic Interpolation"><span class="method-short">Fritsch–Carlson S2</span><span class="method-expanded">Monotone cubic interpolation</span></a></td>
+  <td><a href="#algorithm-s2" aria-label="Fritsch–Carlson S2 Monotone Cubic Interpolation — view evidence" title="Fritsch–Carlson S2 Monotone Cubic Interpolation"><span class="method-short">Fritsch–Carlson S2</span><span class="method-expanded">Monotone cubic interpolation</span></a></td>
+  <td><a href="#algorithm-pchip" aria-label="Monotone Piecewise Cubic Hermite Interpolation (PCHIP) — view evidence" title="Monotone Piecewise Cubic Hermite Interpolation (PCHIP)"><span class="method-short">Monotone PCHIP</span><span class="method-expanded">Piecewise Cubic Hermite</span></a></td>
 </tr>
-<tr>
-  <th scope="row">Step Counting</th>
-  <td><a href="#algorithm-oak">Forest Oak with OS Pedometer Fallback</a></td>
-  <td><a href="#algorithm-native">Native iOS Pedometer (Core Motion)</a></td>
-  <td>—</td>
+<tr class="group-start"><th scope="row">Step Counting</th>
+  <td><a href="#algorithm-oak" aria-label="Forest Oak with OS Pedometer Fallback — view evidence" title="Forest Oak with OS Pedometer Fallback"><span class="method-short">Forest Oak</span><span class="method-expanded">OS pedometer fallback</span></a></td>
+  <td><a href="#algorithm-native" aria-label="Native iOS Pedometer (Core Motion) — view evidence" title="Native iOS Pedometer (Core Motion)"><span class="method-short">Native Pedometer</span><span class="method-expanded">iOS Core Motion</span></a></td>
+  <td class="dash">—</td>
 </tr>
 <tr>
   <th scope="row">Cadence</th>
-  <td><a href="#algorithm-cadence">Source-based Cadence</a></td>
-  <td><a href="#algorithm-native-cadence">Native/Source-based Cadence</a></td>
-  <td>—</td>
+  <td><a href="#algorithm-cadence" aria-label="Source-based Cadence — view evidence" title="Source-based Cadence"><span class="method-short">Source-based cadence</span></a></td>
+  <td><a href="#algorithm-native-cadence" aria-label="Native/Source-based Cadence — view evidence" title="Native/Source-based Cadence"><span class="method-short">Native / source-based cadence</span></a></td>
+  <td class="dash">—</td>
 </tr>
 <tr>
   <th scope="row">Step Length</th>
-  <td><a href="#algorithm-length">Renaudin Height–Frequency Step Length with Fallback</a></td>
-  <td><a href="#algorithm-length">Renaudin Height–Frequency Step Length with Fallback</a></td>
-  <td>—</td>
+  <td><a href="#algorithm-length" aria-label="Renaudin Height–Frequency Step Length with Fallback — view evidence" title="Renaudin Height–Frequency Step Length with Fallback"><span class="method-short">Renaudin step length</span><span class="method-expanded">Height–frequency + fallback</span></a></td>
+  <td><a href="#algorithm-length" aria-label="Renaudin Height–Frequency Step Length with Fallback — view evidence" title="Renaudin Height–Frequency Step Length with Fallback"><span class="method-short">Renaudin step length</span><span class="method-expanded">Height–frequency + fallback</span></a></td>
+  <td class="dash">—</td>
 </tr>
-<tr>
-  <th scope="row">Stationary Detection</th>
-  <td><a href="#algorithm-stationary">GPS Stationary Detection</a></td>
-  <td><a href="#algorithm-stationary">GPS Stationary Detection</a></td>
-  <td><a href="#algorithm-stationary">GPS Stationary Detection</a></td>
+<tr class="group-start"><th scope="row">Stationary Detection</th>
+  <td><a href="#algorithm-stationary" aria-label="GPS Stationary Detection — view evidence" title="GPS Stationary Detection"><span class="method-short">GPS Stationary</span></a></td>
+  <td><a href="#algorithm-stationary" aria-label="GPS Stationary Detection — view evidence" title="GPS Stationary Detection"><span class="method-short">GPS Stationary</span></a></td>
+  <td><a href="#algorithm-stationary" aria-label="GPS Stationary Detection — view evidence" title="GPS Stationary Detection"><span class="method-short">GPS Stationary</span></a></td>
 </tr>
 <tr>
   <th scope="row">Indoor/Outdoor Detection</th>
-  <td><a href="#algorithm-hmm">Current iOS Hidden Markov Model (HMM)</a></td>
-  <td><a href="#algorithm-hmm">Current iOS Hidden Markov Model (HMM)</a></td>
-  <td><a href="#algorithm-hmm">Current iOS Hidden Markov Model (HMM)</a></td>
+  <td><a href="#algorithm-hmm" aria-label="Current iOS Hidden Markov Model (HMM) — view evidence" title="Current iOS Hidden Markov Model (HMM)"><span class="method-short">Current iOS HMM</span><span class="method-expanded">Hidden Markov Model</span></a></td>
+  <td><a href="#algorithm-hmm" aria-label="Current iOS Hidden Markov Model (HMM) — view evidence" title="Current iOS Hidden Markov Model (HMM)"><span class="method-short">Current iOS HMM</span><span class="method-expanded">Hidden Markov Model</span></a></td>
+  <td><a href="#algorithm-hmm" aria-label="Current iOS Hidden Markov Model (HMM) — view evidence" title="Current iOS Hidden Markov Model (HMM)"><span class="method-short">Current iOS HMM</span><span class="method-expanded">Hidden Markov Model</span></a></td>
 </tr>
 <tr>
   <th scope="row">Distance Fusion</th>
-  <td><a href="#algorithm-gnss-first">GNSS-first Distance Fusion</a></td>
-  <td><a href="#algorithm-gnss-first">GNSS-first Distance Fusion</a></td>
-  <td><a href="#algorithm-gnss-only">GNSS-only Accepted-edge Distance</a></td>
+  <td><a href="#algorithm-gnss-first" aria-label="GNSS-first Distance Fusion — view evidence" title="GNSS-first Distance Fusion"><span class="method-short">GNSS-first</span></a></td>
+  <td><a href="#algorithm-gnss-first" aria-label="GNSS-first Distance Fusion — view evidence" title="GNSS-first Distance Fusion"><span class="method-short">GNSS-first</span></a></td>
+  <td><a href="#algorithm-gnss-only" aria-label="GNSS-only Accepted-edge Distance — view evidence" title="GNSS-only Accepted-edge Distance"><span class="method-short">GNSS-only</span><span class="method-expanded">Accepted-edge distance</span></a></td>
 </tr>
 </tbody>
 </table>
@@ -258,19 +148,24 @@
 
 <p><strong>Running step authority.</strong> Core Motion cung cấp số bước chính thức. <a href="#algorithm-xu">Xu Running Step Detector</a> chỉ ghi quan sát để phân tích.</p>
 <h3>Runtime data flow</h3>
-<figure class="architecture" aria-label="Runtime data flow with separate display and recorded-distance paths">
+<div class="data-flow" aria-label="Sensor input separates display geometry from recorded metrics">
+<div class="flow-node"><b>Sensor input</b>GNSS · IMU<br>Native pedometer</div><span class="flow-arrow" aria-hidden="true">→</span>
+<div class="branch-stack"><div class="flow-node"><b>Display geometry</b><em>Activity estimator → S2 / PCHIP</em></div><div class="flow-node"><b>Recorded metrics</b><em>Accepted edges + step fallback</em></div></div><span class="flow-arrow" aria-hidden="true">→</span>
+<div class="branch-stack"><div class="flow-node terminal"><b>Live map / route</b>Display only</div><div class="flow-node terminal"><b>Isar → worker</b>Distance · time · provenance</div></div></div>
+<details class="subdetail"><summary>Data ownership &amp; runtime notes</summary><figure class="architecture" aria-label="Runtime data flow with separate display and recorded-distance paths">
   <figcaption>GNSS · IMU · native pedometer → Record capture and activity routing</figcaption>
   <dl class="definitions">
     <dt>Display trajectory</dt><dd>Kinematic GNSS screening → activity-specific live estimator → map. Khi lưu, S2 hoặc PCHIP bổ sung hình học cho các khoảng trống hợp lệ.</dd>
     <dt>Recorded distance</dt><dd>Accepted GNSS edges + stationary rules → distance. Walking và Running có nguồn bước dự phòng đủ điều kiện. Cycling chỉ dùng GNSS. Các điểm dựng lại phục vụ hiển thị.</dd>
     <dt>Context and persistence</dt><dd>IOD tư vấn ngữ cảnh. Record lưu chỉ số, nguồn và độ phủ vào Isar. Worker đối soát số liệu với đầu vào đã lưu.</dd>
   </dl>
-</figure>
+</figure></details>
 <p class="sources"><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/FINAL_SELECTED_ALGORITHMS.md">Selected runtime and authority</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/lib/features/workout/domain/services/gps_smoothing_service.dart">Runtime GNSS dispatch</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/lib/features/workout/presentation/screens/record/workout_session_finalizer.dart">Finalizer</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/lib/core/services/step_tracking_service.dart">Step source dispatch</a></p>
 </section>
 <section id="algorithms" aria-labelledby="algorithms-title">
 <h2 id="algorithms-title">Detailed Algorithm Evidence</h2>
-<p><strong>Published</strong> ghi giá trị từ bài gốc. <strong>Reproduced</strong> ghi phép tính tham chiếu hoặc chạy lại đã thực hiện. <strong>Aetron</strong> ghi kết quả đo trên mã ứng dụng hoặc thành phần, với đúng phạm vi. Khớp số học xác nhận triển khai. Độ chính xác cần đối chiếu với phép đo hoặc nhãn tham chiếu. Dấu — chỉ giá trị chưa có hoặc không áp dụng.</p>
+<div class="detail-search screen-only"><a href="#architecture">← Selected architecture</a><div class="search-wrap"><label for="algorithm-search">Find method</label><input type="search" id="algorithm-search" placeholder="Search 19 methods or policies"></div></div>
+<details class="subdetail"><summary>How to interpret benchmarks</summary><p><strong>Published</strong> ghi giá trị từ bài gốc. <strong>Reproduced</strong> ghi phép tính tham chiếu hoặc chạy lại đã thực hiện. <strong>Aetron</strong> ghi kết quả đo trên mã ứng dụng hoặc thành phần, với đúng phạm vi. Khớp số học xác nhận triển khai. Độ chính xác cần đối chiếu với phép đo hoặc nhãn tham chiếu. Dấu — chỉ giá trị chưa có hoặc không áp dụng.</p></details>
 <details class="algorithm" id="algorithm-screening"><summary>Kinematic GNSS Screening <small>Research-inspired adaptation + engineering policy</small></summary>
 <p>P01 sàng lọc GNSS theo thứ tự thời gian, tính liên tục và động học từng môn. Tài liệu khảo sát định hướng thiết kế. Ngưỡng thể thao và quyết định nhận mẫu thuộc Aetron.</p>
 <p class="sources">Zheng, Y. (2015). <cite>Trajectory Data Mining: An Overview</cite>. <a href="https://doi.org/10.1145/2743025">10.1145/2743025</a> · Li, P., Tian, Z., Yang, Y., &amp; Lin, Y. (2025). <cite>Trajectory Data Preprocessing: Methods and Models</cite>. <a href="https://doi.org/10.3390/electronics14234694">10.3390/electronics14234694</a></p>
@@ -1189,7 +1084,8 @@
 </section>
 <section id="selection" aria-labelledby="selection-title">
 <h2 id="selection-title">Algorithm Combination Selection</h2>
-<p>Chất lượng của một thuật toán riêng lẻ chưa dự báo được kết quả tích hợp. Bộ lọc, phát hiện dừng, khôi phục tuyến và quyền ghi quãng đường có thể thay đổi đầu vào của nhau.</p>
+<p class="section-intro">Tối ưu tổ hợp, không chọn từng thuật toán riêng lẻ. Cấu hình được xếp hạng trên cùng đầu vào, tiêu chí và ràng buộc.</p>
+<div class="metric-strip"><div><strong>2,358</strong><span>Algorithm combinations</span></div><div><strong>195,624</strong><span>Workout replays</span></div><div><strong>361</strong><span>Interaction contrasts</span></div></div>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Architecture-Aware Factorial Experimental Design">
 <table class="totals">
 <caption>Architecture-Aware Factorial Experimental Design</caption>
@@ -1235,13 +1131,18 @@
 </table>
 </div>
 
-<dl class="definitions">
+<details class="subdetail"><summary>Experimental design &amp; ranking rules</summary><dl class="definitions">
   <dt>Inputs and compatibility</dt><dd>Cùng luồng cảm biến và tham chiếu trong từng môn. Chỉ ghép các mức hiệu chỉnh và ước lượng có đường chạy hợp lệ.</dd>
   <dt>Interaction contrasts</dt><dd>So sánh bốn cấu hình tại hai mức của mỗi cặp yếu tố, giữ cố định các yếu tố còn lại.</dd>
   <dt>Coverage and integrity</dt><dd>Kiểm tra đủ chỉ số, đúng danh sách phiên, đọc lại Isar, và các điều kiện đối soát. Loại cấu hình không đạt ngưỡng đã đăng ký.</dd>
   <dt>Selection</dt><dd>So sánh nhiều chỉ số theo thứ tự tổn thất chuẩn hóa, sau đó xét độ rộng giới hạn đồng thuận, độ lệch và số thay thế so với đối chứng.</dd>
-</dl>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Final algorithm combinations">
+</dl></details>
+<h3>Selected combinations</h3>
+<div class="table-scroll" role="region" tabindex="0" aria-label="Selected combination highlights"><table class="summary-table"><thead><tr><th>Activity</th><th>Live GNSS</th><th>Reconstruction</th><th>Step authority / distance</th></tr></thead><tbody>
+<tr><th scope="row">Walking</th><td>Accepted GNSS</td><td>Fritsch–Carlson S2</td><td>Forest Oak + OS fallback · GNSS-first</td></tr>
+<tr><th scope="row">Running</th><td>Heading AEKF · NIS · Joseph form</td><td>Fritsch–Carlson S2</td><td>Native Pedometer · GNSS-first</td></tr>
+<tr><th scope="row">Cycling</th><td>Cartesian CV Kalman Filter · Joseph form</td><td>Monotone PCHIP</td><td>GNSS-only</td></tr>
+</tbody></table></div><p class="secondary">Các cấu hình đều giữ nguyên đối chứng theo quy tắc ưu tiên ít thay thế. <a href="#architecture">View complete component matrix</a>.</p><details class="subdetail"><summary>Full selected combination matrix</summary><div class="table-scroll" tabindex="0" role="region" aria-label="Final algorithm combinations">
 <table class="matrix">
 <caption>Final algorithm combinations</caption>
 <thead>
@@ -1255,73 +1156,71 @@
 <tbody>
 <tr>
   <th scope="row">GNSS Preprocessing</th>
-  <td><a href="#algorithm-screening">Kinematic GNSS Screening</a></td>
-  <td><a href="#algorithm-screening">Kinematic GNSS Screening</a></td>
-  <td><a href="#algorithm-screening">Kinematic GNSS Screening</a></td>
+  <td><a href="#algorithm-screening" aria-label="Kinematic GNSS Screening — view evidence" title="Kinematic GNSS Screening"><span class="method-short">Kinematic GNSS Screening</span></a></td>
+  <td><a href="#algorithm-screening" aria-label="Kinematic GNSS Screening — view evidence" title="Kinematic GNSS Screening"><span class="method-short">Kinematic GNSS Screening</span></a></td>
+  <td><a href="#algorithm-screening" aria-label="Kinematic GNSS Screening — view evidence" title="Kinematic GNSS Screening"><span class="method-short">Kinematic GNSS Screening</span></a></td>
 </tr>
 <tr>
   <th scope="row">GNSS Correction</th>
-  <td>—</td>
-  <td><a href="#algorithm-nis">Piché-style Normalized Innovation Squared (NIS)</a></td>
-  <td><a href="#algorithm-cartesian-observation">Cartesian Position/Velocity Observation Update</a></td>
+  <td class="dash">—</td>
+  <td><a href="#algorithm-nis" aria-label="Piché-style Normalized Innovation Squared (NIS) — view evidence" title="Piché-style Normalized Innovation Squared (NIS)"><span class="method-short">Piché-style NIS</span><span class="method-expanded">Normalized Innovation Squared</span></a></td>
+  <td><a href="#algorithm-cartesian-observation" aria-label="Cartesian Position/Velocity Observation Update — view evidence" title="Cartesian Position/Velocity Observation Update"><span class="method-short">Cartesian observation update</span><span class="method-expanded">Position / velocity</span></a></td>
 </tr>
 <tr>
   <th scope="row">State Estimation</th>
-  <td><a href="#algorithm-accepted">Accepted GNSS Coordinates</a></td>
-  <td><a href="#algorithm-heading">Heading Adaptive Extended Kalman Filter</a></td>
-  <td><a href="#algorithm-cartesian">Cartesian Constant-Velocity Kalman Filter</a></td>
+  <td><a href="#algorithm-accepted" aria-label="Accepted GNSS Coordinates — view evidence" title="Accepted GNSS Coordinates"><span class="method-short">Accepted GNSS</span></a></td>
+  <td><a href="#algorithm-heading" aria-label="Heading Adaptive Extended Kalman Filter — view evidence" title="Heading Adaptive Extended Kalman Filter"><span class="method-short">Heading AEKF</span><span class="method-expanded">Adaptive Extended Kalman Filter</span></a></td>
+  <td><a href="#algorithm-cartesian" aria-label="Cartesian Constant-Velocity Kalman Filter — view evidence" title="Cartesian Constant-Velocity Kalman Filter"><span class="method-short">Cartesian CV Kalman Filter</span><span class="method-expanded">Constant-velocity model</span></a></td>
 </tr>
 <tr>
   <th scope="row">Covariance Update</th>
-  <td>—</td>
-  <td><a href="#algorithm-joseph">Joseph-form Covariance Update</a></td>
-  <td><a href="#algorithm-joseph">Joseph-form Covariance Update</a></td>
+  <td class="dash">—</td>
+  <td><a href="#algorithm-joseph" aria-label="Joseph-form Covariance Update — view evidence" title="Joseph-form Covariance Update"><span class="method-short">Joseph form</span><span class="method-expanded">Covariance update</span></a></td>
+  <td><a href="#algorithm-joseph" aria-label="Joseph-form Covariance Update — view evidence" title="Joseph-form Covariance Update"><span class="method-short">Joseph form</span><span class="method-expanded">Covariance update</span></a></td>
 </tr>
 <tr>
   <th scope="row">Route Reconstruction</th>
-  <td><a href="#algorithm-s2">Fritsch–Carlson S2 Monotone Cubic Interpolation</a></td>
-  <td><a href="#algorithm-s2">Fritsch–Carlson S2 Monotone Cubic Interpolation</a></td>
-  <td><a href="#algorithm-pchip">Monotone Piecewise Cubic Hermite Interpolation (PCHIP)</a></td>
+  <td><a href="#algorithm-s2" aria-label="Fritsch–Carlson S2 Monotone Cubic Interpolation — view evidence" title="Fritsch–Carlson S2 Monotone Cubic Interpolation"><span class="method-short">Fritsch–Carlson S2</span><span class="method-expanded">Monotone cubic interpolation</span></a></td>
+  <td><a href="#algorithm-s2" aria-label="Fritsch–Carlson S2 Monotone Cubic Interpolation — view evidence" title="Fritsch–Carlson S2 Monotone Cubic Interpolation"><span class="method-short">Fritsch–Carlson S2</span><span class="method-expanded">Monotone cubic interpolation</span></a></td>
+  <td><a href="#algorithm-pchip" aria-label="Monotone Piecewise Cubic Hermite Interpolation (PCHIP) — view evidence" title="Monotone Piecewise Cubic Hermite Interpolation (PCHIP)"><span class="method-short">Monotone PCHIP</span><span class="method-expanded">Piecewise Cubic Hermite</span></a></td>
 </tr>
-<tr>
-  <th scope="row">Step Counting</th>
-  <td><a href="#algorithm-oak">Forest Oak with OS Pedometer Fallback</a></td>
-  <td><a href="#algorithm-native">Native iOS Pedometer (Core Motion)</a></td>
-  <td>—</td>
+<tr class="group-start"><th scope="row">Step Counting</th>
+  <td><a href="#algorithm-oak" aria-label="Forest Oak with OS Pedometer Fallback — view evidence" title="Forest Oak with OS Pedometer Fallback"><span class="method-short">Forest Oak</span><span class="method-expanded">OS pedometer fallback</span></a></td>
+  <td><a href="#algorithm-native" aria-label="Native iOS Pedometer (Core Motion) — view evidence" title="Native iOS Pedometer (Core Motion)"><span class="method-short">Native Pedometer</span><span class="method-expanded">iOS Core Motion</span></a></td>
+  <td class="dash">—</td>
 </tr>
 <tr>
   <th scope="row">Cadence</th>
-  <td><a href="#algorithm-cadence">Source-based Cadence</a></td>
-  <td><a href="#algorithm-native-cadence">Native/Source-based Cadence</a></td>
-  <td>—</td>
+  <td><a href="#algorithm-cadence" aria-label="Source-based Cadence — view evidence" title="Source-based Cadence"><span class="method-short">Source-based cadence</span></a></td>
+  <td><a href="#algorithm-native-cadence" aria-label="Native/Source-based Cadence — view evidence" title="Native/Source-based Cadence"><span class="method-short">Native / source-based cadence</span></a></td>
+  <td class="dash">—</td>
 </tr>
 <tr>
   <th scope="row">Step Length</th>
-  <td><a href="#algorithm-length">Renaudin Height–Frequency Step Length with Fallback</a></td>
-  <td><a href="#algorithm-length">Renaudin Height–Frequency Step Length with Fallback</a></td>
-  <td>—</td>
+  <td><a href="#algorithm-length" aria-label="Renaudin Height–Frequency Step Length with Fallback — view evidence" title="Renaudin Height–Frequency Step Length with Fallback"><span class="method-short">Renaudin step length</span><span class="method-expanded">Height–frequency + fallback</span></a></td>
+  <td><a href="#algorithm-length" aria-label="Renaudin Height–Frequency Step Length with Fallback — view evidence" title="Renaudin Height–Frequency Step Length with Fallback"><span class="method-short">Renaudin step length</span><span class="method-expanded">Height–frequency + fallback</span></a></td>
+  <td class="dash">—</td>
 </tr>
-<tr>
-  <th scope="row">Stationary Detection</th>
-  <td><a href="#algorithm-stationary">GPS Stationary Detection</a></td>
-  <td><a href="#algorithm-stationary">GPS Stationary Detection</a></td>
-  <td><a href="#algorithm-stationary">GPS Stationary Detection</a></td>
+<tr class="group-start"><th scope="row">Stationary Detection</th>
+  <td><a href="#algorithm-stationary" aria-label="GPS Stationary Detection — view evidence" title="GPS Stationary Detection"><span class="method-short">GPS Stationary</span></a></td>
+  <td><a href="#algorithm-stationary" aria-label="GPS Stationary Detection — view evidence" title="GPS Stationary Detection"><span class="method-short">GPS Stationary</span></a></td>
+  <td><a href="#algorithm-stationary" aria-label="GPS Stationary Detection — view evidence" title="GPS Stationary Detection"><span class="method-short">GPS Stationary</span></a></td>
 </tr>
 <tr>
   <th scope="row">Indoor/Outdoor Detection</th>
-  <td><a href="#algorithm-hmm">Current iOS Hidden Markov Model (HMM)</a></td>
-  <td><a href="#algorithm-hmm">Current iOS Hidden Markov Model (HMM)</a></td>
-  <td><a href="#algorithm-hmm">Current iOS Hidden Markov Model (HMM)</a></td>
+  <td><a href="#algorithm-hmm" aria-label="Current iOS Hidden Markov Model (HMM) — view evidence" title="Current iOS Hidden Markov Model (HMM)"><span class="method-short">Current iOS HMM</span><span class="method-expanded">Hidden Markov Model</span></a></td>
+  <td><a href="#algorithm-hmm" aria-label="Current iOS Hidden Markov Model (HMM) — view evidence" title="Current iOS Hidden Markov Model (HMM)"><span class="method-short">Current iOS HMM</span><span class="method-expanded">Hidden Markov Model</span></a></td>
+  <td><a href="#algorithm-hmm" aria-label="Current iOS Hidden Markov Model (HMM) — view evidence" title="Current iOS Hidden Markov Model (HMM)"><span class="method-short">Current iOS HMM</span><span class="method-expanded">Hidden Markov Model</span></a></td>
 </tr>
 <tr>
   <th scope="row">Distance Fusion</th>
-  <td><a href="#algorithm-gnss-first">GNSS-first Distance Fusion</a></td>
-  <td><a href="#algorithm-gnss-first">GNSS-first Distance Fusion</a></td>
-  <td><a href="#algorithm-gnss-only">GNSS-only Accepted-edge Distance</a></td>
+  <td><a href="#algorithm-gnss-first" aria-label="GNSS-first Distance Fusion — view evidence" title="GNSS-first Distance Fusion"><span class="method-short">GNSS-first</span></a></td>
+  <td><a href="#algorithm-gnss-first" aria-label="GNSS-first Distance Fusion — view evidence" title="GNSS-first Distance Fusion"><span class="method-short">GNSS-first</span></a></td>
+  <td><a href="#algorithm-gnss-only" aria-label="GNSS-only Accepted-edge Distance — view evidence" title="GNSS-only Accepted-edge Distance"><span class="method-short">GNSS-only</span><span class="method-expanded">Accepted-edge distance</span></a></td>
 </tr>
 </tbody>
 </table>
-</div>
+</div></details>
 
 <blockquote lang="en">Best-ranked compatible algorithm configurations within the registered experimental scope.</blockquote>
 <p>Cả ba cấu hình giữ nguyên đối chứng ứng dụng trước đó theo quy tắc ưu tiên ít thay thế. Có các phương án đồng hạng hoặc thiếu dữ liệu để phân biệt. Kết quả giới hạn trong các cấu hình và dữ liệu đã đăng ký.</p>
@@ -1329,6 +1228,7 @@
 </section>
 <section id="benchmark" aria-labelledby="benchmark-title">
 <h2 id="benchmark-title">Integrated System Benchmark</h2>
+<p class="section-intro">Three exposed development datasets · Separate references and evaluation endpoints.</p><div class="metric-strip"><div><strong>319</strong><span>Primary workout windows</span></div><div><strong>1,752</strong><span>Integrated replay sessions</span></div><div><strong>0</strong><span>Changed scored fields vs control</span></div></div>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Primary development datasets">
 <table>
 <caption>Primary development datasets</caption>
@@ -1363,11 +1263,27 @@
 </table>
 </div>
 
-<p>MAE là trung bình sai số tuyệt đối. RMSE là căn trung bình bình phương sai số. MAPE là trung bình phần trăm sai số tuyệt đối trên mẫu có tham chiếu dương. Điểm vị trí dùng khoảng cách ngang. Trong cột <strong>Scientific Comparator</strong>, “Control = selected” biểu thị bằng nhau giữa đối chứng ứng dụng lưu trữ và cấu hình đã chọn trên giao thức chính.</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Final system comparison by endpoint">
-<table class="benchmark">
-<caption>Final system comparison by endpoint</caption>
-<thead>
+<details class="subdetail"><summary>Metric definitions &amp; comparator terminology</summary><p>MAE là trung bình sai số tuyệt đối. RMSE là căn trung bình bình phương sai số. MAPE là trung bình phần trăm sai số tuyệt đối trên mẫu có tham chiếu dương. Điểm vị trí dùng khoảng cách ngang. Trong cột <strong>Scientific Comparator</strong>, “Control = selected” biểu thị bằng nhau giữa đối chứng ứng dụng lưu trữ và cấu hình đã chọn trên giao thức chính.</p></details>
+<h3>Primary outcomes</h3>
+<div class="table-scroll" role="region" tabindex="0" aria-label="Primary outcomes by dataset"><table class="summary-table"><thead><tr><th>Activity / dataset</th><th>Support</th><th>Endpoint</th><th>Final Aetron</th><th>Scientific interpretation</th></tr></thead><tbody>
+<tr><th rowspan="2">Walking<br><span class="secondary">Caramaschi · wheel</span></th><td>146 complete</td><td>Distance MAE / RMSE / MAPE</td><td class="value">44.717 m / 70.069 m / 12.694%</td><td>Paired app replay; same wheel reference</td></tr>
+<tr><td>57 partial</td><td>Distance MAE / RMSE / MAPE</td><td class="value">93.758 m / 135.565 m / 18.615%</td><td>Reduced sensor support</td></tr>
+<tr><th rowspan="3">Running<br><span class="secondary">SHL · activity labels</span></th><td>88 windows</td><td>Stationary F1</td><td class="negative">17.20%</td><td>Precision 9.50% · recall 90.61%</td></tr>
+<tr><td>88 windows</td><td>Terminal moving F1</td><td class="value">99.38%</td><td>Class imbalance; not Auto-Pause timing</td></tr>
+<tr><td>2,195 labelled epochs</td><td>Indoor F1</td><td class="negative">0.00%</td><td>169 indoor epochs missed; distance / steps / cadence accuracy unavailable</td></tr>
+<tr><th rowspan="2">Cycling<br><span class="secondary">TU Wien · RTK</span></th><td>4 phase-native windows</td><td>Distance MAPE / position RMSE / speed MAE</td><td class="value">5.529% / 4.942 m / 0.130 m/s</td><td>793 position / 789 speed epochs</td></tr>
+<tr><td>10 phase+code native windows</td><td>Distance MAPE / position RMSE / speed MAE</td><td class="value">14.459% / 6.292 m / 0.478 m/s</td><td>2,113 position / 2,103 speed epochs</td></tr>
+</tbody></table></div>
+<h3>Scientific comparison on matched support</h3>
+<div class="table-scroll" role="region" tabindex="0" aria-label="Matched scientific comparison"><table class="summary-table"><thead><tr><th>Dataset / support</th><th>Metric</th><th>Comparator</th><th>Aetron</th><th>Comparison basis</th></tr></thead><tbody>
+<tr><th>Caramaschi · 131 matched</th><td>Distance MAE</td><td>Timed Walk · 36.942 m</td><td class="value">47.199 m</td><td>Same tracks / wheel; recording windows differ</td></tr>
+<tr><th>Caramaschi · 131 matched</th><td>Distance MAPE</td><td>Timed Walk · 10.80%</td><td class="value">13.88%</td><td>Archived author output, not exact paper reproduction</td></tr>
+<tr><th>Caramaschi · 52 matched partial</th><td>Distance MAE</td><td>Timed Walk · 60.665 m</td><td class="value">99.872 m</td><td>Same tracks / wheel; recording windows differ</td></tr>
+<tr><th>TU Wien · 793 epochs</th><td>Position RMSE</td><td>Raw phone FLP · 3.695 m</td><td class="value">4.942 m</td><td>Phase native · same matched RTK epochs</td></tr>
+<tr><th>TU Wien · 2,113 epochs</th><td>Position RMSE</td><td>Raw phone FLP · 5.142 m</td><td class="value">6.292 m</td><td>Phase+code native · same matched RTK epochs</td></tr>
+</tbody></table></div>
+<p class="archive-note">Published offline QSS: 10.37% MAPE on 198 paper GNSS tracks; contextual only. SHL has no equivalent published benchmark for these exact binary endpoints. <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/FINAL_APPLICATION_BENCHMARK_CLOSURE_20261203.md">Final benchmark evidence</a>. Full per-row sources below.</p>
+<h3>Detailed benchmark evidence</h3><details class="subdetail"><summary>Walking · complete evidence <small>10 measured / contextual rows</small></summary><div class="table-scroll" tabindex="0" role="region" aria-label="Walking complete system comparison"><table class="benchmark"><caption>Walking · original endpoint evidence</caption><thead>
 <tr>
   <th scope="col">Activity</th>
   <th scope="col">Dataset</th>
@@ -1379,9 +1295,7 @@
   <th scope="col">Comparability</th>
   <th scope="col">Source</th>
 </tr>
-</thead>
-<tbody>
-<tr>
+</thead><tbody><tr>
   <th scope="row">Walking</th>
   <td>Caramaschi · complete</td>
   <td>Trundle-wheel distance</td>
@@ -1490,8 +1404,20 @@
   <td>—</td>
   <td>Contextual · mẫu và xử lý khác</td>
   <td><a href="https://doi.org/10.1109/MetroXRAINE62247.2024.10796472">IEEE paper · Table I</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/INTEGRATED_SYSTEM_BENCHMARK_20261203.md#archived-timed-walk-comparison">Timed Walk archive audit</a></td>
-</tr>
+</tr></tbody></table></div></details>
+<details class="subdetail"><summary>Running · complete evidence <small>11 measured / contextual rows</small></summary><div class="table-scroll" tabindex="0" role="region" aria-label="Running complete system comparison"><table class="benchmark"><caption>Running · original endpoint evidence</caption><thead>
 <tr>
+  <th scope="col">Activity</th>
+  <th scope="col">Dataset</th>
+  <th scope="col">Reference Method</th>
+  <th scope="col">Sample Size</th>
+  <th scope="col">Metric</th>
+  <th scope="col">Scientific Comparator</th>
+  <th scope="col">Final Aetron Result</th>
+  <th scope="col">Comparability</th>
+  <th scope="col">Source</th>
+</tr>
+</thead><tbody><tr>
   <th scope="row">Running</th>
   <td>SHL · Stationary</td>
   <td>SHL activity labels</td>
@@ -1611,8 +1537,20 @@
   <td>—</td>
   <td>Thiếu quỹ đạo và quãng đường chuẩn, số bước native và cadence tham chiếu</td>
   <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/INTEGRATED_RUNNING_BENCHMARK_20261203.md">SHL protocol and results</a></td>
-</tr>
+</tr></tbody></table></div></details>
+<details class="subdetail"><summary>Cycling · complete evidence <small>18 measured / contextual rows</small></summary><div class="table-scroll" tabindex="0" role="region" aria-label="Cycling complete system comparison"><table class="benchmark"><caption>Cycling · original endpoint evidence</caption><thead>
 <tr>
+  <th scope="col">Activity</th>
+  <th scope="col">Dataset</th>
+  <th scope="col">Reference Method</th>
+  <th scope="col">Sample Size</th>
+  <th scope="col">Metric</th>
+  <th scope="col">Scientific Comparator</th>
+  <th scope="col">Final Aetron Result</th>
+  <th scope="col">Comparability</th>
+  <th scope="col">Source</th>
+</tr>
+</thead><tbody><tr>
   <th scope="row">Cycling</th>
   <td>TU Wien · Phase-only · native</td>
   <td>Horizontal RTK path</td>
@@ -1809,15 +1747,12 @@
   <td>5.572 m</td>
   <td>Sai số hình học hiển thị tại điểm bị che</td>
   <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a></td>
-</tr>
-</tbody>
-</table>
-</div>
+</tr></tbody></table></div></details>
 
-<p><strong>Cycling clock.</strong> Tốc độ chuẩn bằng khoảng cách ngang giữa hai epoch RTK gốc liên tiếp chia cho khoảng thời gian RTK thực tế. Chỉ chấm bước thời gian 0.75–1.25 s với mốc phải ghép được. Mốc RTK trước vẫn khả dụng khi fix điện thoại bị che. Kết quả tốc độ theo lưới danh định một giây nằm trong hồ sơ lịch sử. <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/EXHAUSTIVE_CONFIGURATION_SEARCH_PROTOCOL.md#scoring-and-ordering">Frozen endpoint and coverage rules</a></p>
+<details class="subdetail"><summary>Coverage, clock definitions &amp; negative findings</summary><p><strong>Cycling clock.</strong> Tốc độ chuẩn bằng khoảng cách ngang giữa hai epoch RTK gốc liên tiếp chia cho khoảng thời gian RTK thực tế. Chỉ chấm bước thời gian 0.75–1.25 s với mốc phải ghép được. Mốc RTK trước vẫn khả dụng khi fix điện thoại bị che. Kết quả tốc độ theo lưới danh định một giây nằm trong hồ sơ lịch sử. <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/EXHAUSTIVE_CONFIGURATION_SEARCH_PROTOCOL.md#scoring-and-ordering">Frozen endpoint and coverage rules</a></p>
 <p><strong>Cycling coverage.</strong> Mẫu native có 834 epoch RTK pha và 2,177 epoch ở tầng pha cộng mã trước khi ghép. So sánh raw FLP dùng đúng hỗ trợ ghép native. Bộ lọc hiển thị có RMSE cao hơn raw trên cả hai tầng; tọa độ hiển thị và tích lũy quãng đường có mục tiêu riêng. <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/INTEGRATED_CYCLING_BENCHMARK_20261203.md">Cycling replay</a></p>
 <p><strong>Walking coverage.</strong> Cả 203 track đều được chấm quãng đường. Trạng thái <code>available</code> là 110/146 và 40/57. Các đầu ra còn lại là ước lượng một phần. Timed Walk có MAE thấp hơn trên cả hai tập ghép. Sáu chênh lệch client–worker ở đường replay Isar → Deno trực tiếp vẫn được giữ trong hồ sơ. Nhánh PostgreSQL/PostgREST kiểm tra riêng đã bảo toàn quãng đường cho sáu trường hợp đó. <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/FINAL_APPLICATION_BENCHMARK_CLOSURE_20261203.md">Final application closure</a></p>
-<p><strong>Running coverage.</strong> Cả 88 cửa sổ có đầu ra quãng đường, nhưng thiếu tham chiếu để chấm độ chính xác. <em>Terminal moving</em> là trạng thái hỗ trợ chuyển động cuối phiên trên từng epoch, khác với kiểm định thời điểm Auto-Pause. Ở 176 epoch Still trong phép chấm này, 62 bị gán moving, 114 không có quyết định; F1 cao phản ánh tập nhãn thiên về chuyển động. <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/INTEGRATED_RUNNING_BENCHMARK_20261203.md">SHL protocol and results</a></p>
+<p><strong>Running coverage.</strong> Cả 88 cửa sổ có đầu ra quãng đường, nhưng thiếu tham chiếu để chấm độ chính xác. <em>Terminal moving</em> là trạng thái hỗ trợ chuyển động cuối phiên trên từng epoch, khác với kiểm định thời điểm Auto-Pause. Ở 176 epoch Still trong phép chấm này, 62 bị gán moving, 114 không có quyết định; F1 cao phản ánh tập nhãn thiên về chuyển động. <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/INTEGRATED_RUNNING_BENCHMARK_20261203.md">SHL protocol and results</a></p></details>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Application control and selection parity">
 <table>
 <caption>Application control and selection parity</caption>
@@ -1859,8 +1794,9 @@
 <h2 id="field-title">Real-World Field Evaluation</h2>
 <p class="status">At publication · Planned / Not tested</p>
 <p>Mục tiêu là đo sai số quãng đường lưu bởi Aetron khi đi bộ, chạy và đạp xe ngoài trời. Thiết kế một người và một iPhone tham khảo cách đánh dấu tuyến và lặp phép đo trong Gilgen-Ammann, Schweizer &amp; Wyss (2020), với thiết bị và tuyến riêng của Aetron.</p>
-<h3>Proposed field protocol</h3>
-<table>
+<div class="field-visual" aria-label="Reference measurement plan"><div><div class="index">01 · Primary reference</div><h3>Measuring wheel</h3><p>Calibrate → measure marked course → freeze distance.</p></div><div><div class="index">02 · Secondary reference</div><h3>Google Maps</h3><p>Measure same course. Compare separately; not ground truth.</p></div><div><div class="index">03 · Aetron outputs</div><h3>Client &amp; synced</h3><p>Separate original Isar measurement from worker result.</p></div></div>
+<h3>Proposed field design</h3><div class="course-strip"><div>Walking<strong>400 m</strong><span>6 proposed trials</span></div><div>Running<strong>600 m</strong><span>6 proposed trials</span></div><div>Cycling<strong>800 m</strong><span>6 proposed trials</span></div></div><p class="secondary">18 planned trials · one participant · one iPhone · final course and protocol to be frozen before measurement.</p><h3>Field procedure</h3>
+<details class="subdetail"><summary>Full proposed procedure, calibration &amp; exclusion rules</summary><div class="table-scroll"><table>
   <caption>Reference, procedure and trial rules</caption>
   <thead><tr><th scope="col">Design decision</th><th scope="col">Procedure</th></tr></thead>
   <tbody>
@@ -1872,8 +1808,8 @@
     <tr><th scope="row">Start and finish</th><td>Tạo bản ghi mới tại mốc, đứng yên, xác nhận app đã bắt đầu và ghi thời điểm qua mốc. Theo đúng đường tâm, dừng an toàn ở mốc đích rồi kết thúc. Lưu thời điểm kích hoạt, qua mốc, kết thúc và thời gian chờ. Ghi quãng đường đã lưu trên client và giá trị server khi xác nhận đồng bộ đúng phiên.</td></tr>
     <tr><th scope="row">Freeze and exclusions</th><td>Trước thu thập, chốt build, mã lượt, tuyến, thứ tự, sai lệch tuyến cho phép, điều kiện hiệu chuẩn và tiêu chí loại. Loại khỏi cặp tham chiếu khi không đo được chuẩn, lệch tuyến ngoài giới hạn, dừng vì an toàn hoặc không xác nhận được lượt qua mốc. Ghi lý do của mọi lượt bị gián đoạn. Khi tham chiếu hợp lệ, lượt thiếu đầu ra do crash hoặc lỗi đồng bộ vẫn tính vào mẫu độ phủ. Giữ giá trị 0 và sai số lớn hợp lệ.</td></tr>
   </tbody>
-</table>
-<h3>Field benchmark worksheet</h3>
+</table></div></details>
+<h3>Field benchmark worksheet</h3><details class="subdetail" id="field-worksheet"><summary>Open measurement entry, calculations &amp; CSV export</summary>
 <p>Chỉ nhập số đo đã ghi nhận. Chọn <strong>Eligible</strong> cho lượt hoàn thành đúng quy trình với tham chiếu bánh xe dương. Để trống đầu ra còn thiếu và ghi lý do. Giữ lượt đã thử trong danh sách, kể cả lượt bị loại. Xuất CSV để lưu dữ liệu của phiên trình duyệt này.</p>
 <form id="field-form">
   <p class="field-date"><label for="freeze">Protocol freeze / revision</label><input id="freeze" name="freeze" type="text" placeholder="Date and revision"></p>
@@ -1913,7 +1849,7 @@
     </table>
   </div>
   <p class="secondary">Bảng độ phủ tính riêng từng cặp số đo. Một lượt đủ tham chiếu có thể có đầu ra client nhưng thiếu đồng bộ, hoặc ngược lại. Số lượt lặp mô tả người, iPhone và tuyến đã quan sát.</p>
-</form>
+</form></details>
 <template id="trial-template">
   <tr>
     <th scope="row" class="trial-activity"></th>
@@ -1987,10 +1923,50 @@
   <li><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/integrated_system_coverage_20261203.json">Walking coverage</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/INTEGRATED_RUNNING_SHL_PROTOCOL_20261203.md">SHL replay registration</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/integrated_running_cycling_sources_20261203.json">Cycling source manifest</a></li>
 </ul>
 </section>
+<div class="chapter-nav screen-only" aria-label="Chapter navigation"><a id="chapter-prev" href="#methodology" hidden>← Previous</a><span></span><a id="chapter-next" href="#architecture">Next →</a></div>
 </main>
 <footer><a href="#top">Back to top</a></footer>
 <script>
   'use strict';
+
+  const chapterIds = ["methodology","architecture","algorithms","selection","benchmark","field","references"];
+  const chapterLabels = ["Methodology","Selected architecture","Algorithm evidence","Combination selection","System benchmark","Field evaluation","References & limits"];
+  const chapterSections = chapterIds.map(id => document.getElementById(id));
+  const chapterLinks = Array.from(document.querySelectorAll('header nav a'));
+  function showChapter(id, moveTop = true) {
+    const index = chapterIds.indexOf(id);
+    if (index < 0) return;
+    for (const section of chapterSections) section.hidden = section.id !== id;
+    for (const link of chapterLinks) {
+      if (link.hash === '#' + id) link.setAttribute('aria-current','page');
+      else link.removeAttribute('aria-current');
+    }
+    document.querySelector('#chapter-indicator').textContent = String(index+1).padStart(2,'0') + ' / 07';
+    const previous = document.querySelector('#chapter-prev');
+    const next = document.querySelector('#chapter-next');
+    previous.hidden = index === 0;
+    next.hidden = index === chapterIds.length - 1;
+    if (!previous.hidden) { previous.href = '#' + chapterIds[index-1]; previous.textContent = '← ' + chapterLabels[index-1]; }
+    if (!next.hidden) { next.href = '#' + chapterIds[index+1]; next.textContent = chapterLabels[index+1] + ' →'; }
+    if (moveTop) window.scrollTo(0,0);
+  }
+  function showRoute() {
+    const id = location.hash.slice(1);
+    if (id.startsWith('algorithm-')) { showChapter('algorithms',false); return; }
+    if (chapterIds.includes(id)) showChapter(id);
+    else if (!id || id === 'top' || id === 'content') showChapter('methodology');
+    else { const section = document.getElementById(id)?.closest('section'); if(section) showChapter(section.id,false); }
+  }
+  window.addEventListener('hashchange',showRoute);
+  const algorithmSearch = document.querySelector('#algorithm-search');
+  function filterMethods() {
+    const query = algorithmSearch.value.trim().toLocaleLowerCase();
+    for (const panel of document.querySelectorAll('details.algorithm')) {
+      panel.hidden = !panel.querySelector('summary').textContent.toLocaleLowerCase().includes(query);
+    }
+  }
+  algorithmSearch.addEventListener('input',filterMethods);
+
 
   const activities = ['Walking', 'Running', 'Cycling'];
   const metadata = {
@@ -2232,6 +2208,9 @@
   function openEvidence() {
     const panel = document.getElementById(location.hash.slice(1));
     if (!panel?.matches('details.algorithm')) return;
+    showChapter('algorithms',false);
+    algorithmSearch.value = '';
+    filterMethods();
     panel.open = true;
     panel.querySelector('summary').focus({ preventScroll: true });
     panel.scrollIntoView({ block: 'start' });
@@ -2248,7 +2227,7 @@
   const printButton = document.querySelector('#print-report');
   const printOpened = [];
   window.addEventListener('beforeprint', () => {
-    for (const panel of document.querySelectorAll('details.algorithm:not([open])')) {
+    for (const panel of document.querySelectorAll('details:not([open])')) {
       panel.open = true;
       printOpened.push(panel);
     }
@@ -2266,6 +2245,7 @@
   printButton.addEventListener('click', () => window.print());
 
   seedTrials();
+  showRoute();
   openEvidence();
 </script>
 </body>
