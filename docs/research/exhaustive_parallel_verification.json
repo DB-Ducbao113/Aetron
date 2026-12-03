@@ -1,10 +1,10 @@
 {
-  "checkpoint": "89d3840675b86b448286c963aac91a5ca1f2f24f",
+  "checkpoint": "62d252e752faccce3843b33faa32a7bc8c1b5a0f",
   "runtime": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
   "registered": 105120,
-  "verified_configurations": 446,
-  "verified_workouts": 17288,
-  "rescored_configurations": 446,
+  "verified_configurations": 486,
+  "verified_workouts": 19108,
+  "rescored_configurations": 486,
   "historical_recoveries": [
     {
       "configurations": [
@@ -25,26 +25,30 @@
   ],
   "modes": {
     "walking": {
-      "verified_batches": 6,
-      "verified_configurations": 24,
-      "verified_workouts": 4872,
-      "rescored_configurations": 24,
+      "verified_batches": 7,
+      "verified_configurations": 28,
+      "verified_workouts": 5684,
+      "rescored_configurations": 28,
       "unscored_verified_configurations": 0,
       "terminal_execution_failures": 0,
       "witnessed_cells": {
+        "adaptive_gate_applied": 4,
         "legacy_offered": 1,
         "motion_current_fix": 10,
-        "motion_imm_fix": 9,
+        "motion_imm_fix": 13,
         "motion_zheng_fix": 5,
         "native_counter_selected": 2,
         "oak_sample": 22,
-        "p01_offered": 23,
+        "oxford_dispatch": 4,
+        "p01_offered": 27,
         "p02_adaptive": 22,
-        "quality_adaptive": 1,
+        "p02_fixed": 4,
+        "quality_adaptive": 5,
         "quality_stock": 23,
-        "research_step_adapter_selected": 22,
+        "research_step_adapter_selected": 26,
         "state_fixed_alpha_update": 1,
         "state_heading_joseph_update": 22,
+        "state_heading_simplified_update": 4,
         "state_raw_update": 1,
         "stock_gate_applied": 23
       },
@@ -52,10 +56,10 @@
       "activation_by_selected_level": {
         "cadence": {
           "source": {
-            "verified_configurations": 21,
+            "verified_configurations": 25,
             "configurations_without_counter": 0,
             "witnessed_cells": {
-              "count_window_called": 21,
+              "count_window_called": 25,
               "source_cadence_available": 21,
               "source_cadence_selected": 21
             }
@@ -78,10 +82,10 @@
             }
           },
           "fallback": {
-            "verified_configurations": 3,
-            "configurations_without_counter": 1,
+            "verified_configurations": 7,
+            "configurations_without_counter": 2,
             "witnessed_cells": {
-              "step_length_fallback": 2
+              "step_length_fallback": 5
             }
           }
         },
@@ -105,22 +109,34 @@
             "workouts_by_saved_route_status": {
               "pending": 203
             }
+          },
+          "linear_chord": {
+            "verified_configurations": 4,
+            "configurations_without_counter": 0,
+            "witnessed_cells": {
+              "reconstruction_called": 4,
+              "reconstruction_persisted": 4
+            },
+            "workouts_by_saved_route_status": {
+              "reconstructed_linear": 178,
+              "pending": 634
+            }
           }
         },
         "iod": {
           "live_hmm": {
-            "verified_configurations": 10,
+            "verified_configurations": 13,
             "configurations_without_counter": 0,
             "witnessed_cells": {
-              "iod_model:aetron-deepiod-c-mobile-live-v1.0": 10,
-              "iod_model:aetron-deepiod-gps-table4-adapted-v1.0": 10
+              "iod_model:aetron-deepiod-c-mobile-live-v1.0": 13,
+              "iod_model:aetron-deepiod-gps-table4-adapted-v1.0": 13
             }
           },
           "magio": {
-            "verified_configurations": 6,
+            "verified_configurations": 7,
             "configurations_without_counter": 0,
             "witnessed_cells": {
-              "iod_model:magio-gnb-hmm-ciod-v1.0": 6
+              "iod_model:magio-gnb-hmm-ciod-v1.0": 7
             }
           },
           "ios_hmm": {
@@ -133,39 +149,39 @@
         },
         "lane": {
           "gnss": {
+            "verified_configurations": 11,
+            "configurations_without_counter": 0,
+            "witnessed_cells": {
+              "arbitration_capability_checked": 11,
+              "arbitration_supported_step": 11
+            },
+            "workouts_by_record_source": {
+              "gps": 2233,
+              "step_fallback": 739
+            }
+          },
+          "environment": {
             "verified_configurations": 9,
             "configurations_without_counter": 0,
             "witnessed_cells": {
               "arbitration_capability_checked": 9,
-              "arbitration_supported_step": 9
+              "arbitration_supported_step": 9,
+              "arbitration_environment_only": 9
             },
             "workouts_by_record_source": {
               "gps": 1827,
-              "step_fallback": 549
+              "step_fallback": 645
             }
           },
-          "environment": {
+          "gnss_only": {
             "verified_configurations": 8,
             "configurations_without_counter": 0,
             "witnessed_cells": {
               "arbitration_capability_checked": 8,
-              "arbitration_supported_step": 8,
-              "arbitration_environment_only": 8
+              "arbitration_supported_step": 8
             },
             "workouts_by_record_source": {
-              "gps": 1624,
-              "step_fallback": 544
-            }
-          },
-          "gnss_only": {
-            "verified_configurations": 7,
-            "configurations_without_counter": 0,
-            "witnessed_cells": {
-              "arbitration_capability_checked": 7,
-              "arbitration_supported_step": 7
-            },
-            "workouts_by_record_source": {
-              "gps": 1421
+              "gps": 1624
             }
           }
         }
@@ -192,8 +208,8 @@
         {
           "range": "23040-46079",
           "registered": 23040,
-          "verified": 0,
-          "remaining": 23040
+          "verified": 4,
+          "remaining": 23036
         },
         {
           "range": "46080-69119",
@@ -351,29 +367,29 @@
       ]
     },
     "cycling": {
-      "verified_batches": 35,
-      "verified_configurations": 412,
-      "verified_workouts": 11536,
-      "rescored_configurations": 412,
+      "verified_batches": 38,
+      "verified_configurations": 448,
+      "verified_workouts": 12544,
+      "rescored_configurations": 448,
       "unscored_verified_configurations": 0,
       "terminal_execution_failures": 0,
       "witnessed_cells": {
-        "adaptive_gate_applied": 51,
+        "adaptive_gate_applied": 87,
         "iae_window": 72,
         "igg3_weight": 72,
         "legacy_offered": 1,
-        "motion_current_fix": 138,
-        "motion_imm_fix": 138,
-        "motion_zheng_fix": 136,
-        "p01_offered": 411,
-        "p02_adaptive": 123,
-        "p02_fixed": 72,
-        "quality_adaptive": 52,
+        "motion_current_fix": 150,
+        "motion_imm_fix": 150,
+        "motion_zheng_fix": 148,
+        "p01_offered": 447,
+        "p02_adaptive": 144,
+        "p02_fixed": 87,
+        "quality_adaptive": 88,
         "quality_stock": 360,
         "state_cartesian_update": 144,
         "state_fixed_alpha_update": 37,
-        "state_heading_joseph_update": 108,
-        "state_heading_simplified_update": 87,
+        "state_heading_joseph_update": 123,
+        "state_heading_simplified_update": 108,
         "state_raw_update": 36,
         "stock_gate_applied": 360
       },
@@ -381,6 +397,18 @@
       "activation_by_selected_level": {
         "reconstruction": {
           "fritsch_carlson_s2": {
+            "verified_configurations": 117,
+            "configurations_without_counter": 0,
+            "witnessed_cells": {
+              "reconstruction_called": 117,
+              "reconstruction_persisted": 117
+            },
+            "workouts_by_saved_route_status": {
+              "pending": 1404,
+              "reconstructed_pchip": 1872
+            }
+          },
+          "monotone_pchip": {
             "verified_configurations": 108,
             "configurations_without_counter": 0,
             "witnessed_cells": {
@@ -392,69 +420,57 @@
               "reconstructed_pchip": 1728
             }
           },
-          "monotone_pchip": {
-            "verified_configurations": 99,
-            "configurations_without_counter": 0,
-            "witnessed_cells": {
-              "reconstruction_called": 99,
-              "reconstruction_persisted": 99
-            },
-            "workouts_by_saved_route_status": {
-              "pending": 1188,
-              "reconstructed_pchip": 1584
-            }
-          },
           "disabled": {
-            "verified_configurations": 100,
-            "configurations_without_counter": 100,
+            "verified_configurations": 109,
+            "configurations_without_counter": 109,
             "witnessed_cells": {},
             "workouts_by_saved_route_status": {
-              "pending": 2800
+              "pending": 3052
             }
           },
           "linear_chord": {
-            "verified_configurations": 105,
+            "verified_configurations": 114,
             "configurations_without_counter": 0,
             "witnessed_cells": {
-              "reconstruction_called": 105,
-              "reconstruction_persisted": 105
+              "reconstruction_called": 114,
+              "reconstruction_persisted": 114
             },
             "workouts_by_saved_route_status": {
-              "pending": 1260,
-              "reconstructed_linear": 1680
+              "pending": 1368,
+              "reconstructed_linear": 1824
             }
           }
         },
         "iod": {
           "live_hmm": {
-            "verified_configurations": 137,
+            "verified_configurations": 149,
             "configurations_without_counter": 0,
             "witnessed_cells": {
-              "iod_model:aetron-deepiod-gps-table4-adapted-v1.0": 137
+              "iod_model:aetron-deepiod-gps-table4-adapted-v1.0": 149
             }
           },
           "ios_hmm": {
-            "verified_configurations": 138,
+            "verified_configurations": 150,
             "configurations_without_counter": 0,
             "witnessed_cells": {
-              "iod_model:aetron-ios-magio-hmm-v1.0": 138
+              "iod_model:aetron-ios-magio-hmm-v1.0": 150
             }
           },
           "magio": {
-            "verified_configurations": 137,
+            "verified_configurations": 149,
             "configurations_without_counter": 0,
             "witnessed_cells": {
-              "iod_model:magio-gnb-hmm-ciod-v1.0": 137
+              "iod_model:magio-gnb-hmm-ciod-v1.0": 149
             }
           }
         },
         "lane": {
           "gnss_only": {
-            "verified_configurations": 412,
-            "configurations_without_counter": 412,
+            "verified_configurations": 448,
+            "configurations_without_counter": 448,
             "witnessed_cells": {},
             "workouts_by_record_source": {
-              "gps": 11536
+              "gps": 12544
             }
           }
         }
@@ -464,8 +480,8 @@
         {
           "range": "00000-01439",
           "registered": 1440,
-          "verified": 412,
-          "remaining": 1028
+          "verified": 448,
+          "remaining": 992
         }
       ]
     }
