@@ -96,7 +96,7 @@ class _AcceptedRawDisplayFilter extends ExtendedKalmanFilter {
             patch(CORE + "step_tracking_service.dart", lambda s: replace(
                 s, "_activeResearchAdapter = useResearchImu",
                 "_activeResearchAdapter = useResearchImu && !factorialIs('detector', 'native')"))
-            if self.cell["lane"] == "gnss_only":
+            if self.cell.get("lane") == "gnss_only":
                 patch(WORKOUT + "workout_tracking_engine.dart", lambda s: replace(
                     use_witness(s), "  bool supportsStepFallback(String activityType) {",
                     "  bool supportsStepFallback(String activityType) {\n"
