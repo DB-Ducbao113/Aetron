@@ -230,6 +230,12 @@ under `parallel/scheduler-status.json` in the study root. A
 `parallel/stop` file requests a drain and allows all in-flight batches to
 publish before exit.
 
+To keep only the full Cycling roster active, request the drain and wait for
+the coordinator to exit before moving the stop marker aside. Restart the
+same coordinator command with `--mode cycling`. It acquires the Cycling
+lease, validates the detached Cycling worktree and resumes from existing
+receipts. This was checked with the six scheduler unit tests.
+
 When the oldest queued partition waits a full scheduling turn, the coordinator
 can reserve its next admission. It selects the smallest set of active workers
 that can release enough capacity to run that partition, lets those workers

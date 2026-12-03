@@ -191,9 +191,9 @@ def log(message):
     print(message, flush=True)
 
 
-def verify_worktrees(worktrees):
+def verify_worktrees(worktrees, partitions=PRIORITY):
     paths = {}
-    for name in PRIORITY:
+    for name in partitions:
         path = (worktrees / name).resolve()
         if path in paths.values():
             raise ValueError(f"Shared replay worktree: {path}")
@@ -208,8 +208,8 @@ def verify_worktrees(worktrees):
     return paths
 
 
-def hold_legacy_locks(primary, stack):
-    for mode in BATCH_SIZE:
+def hold_legacy_locks(primary, stack, partitions):
+    for mode in sorted({PARTITIONS[name][0] for name in partitions}):
         handle = stack.enter_context((primary / f"{mode}-campaign.lock").open("a"))
         try:
             fcntl.flock(handle, fcntl.LOCK_SH | fcntl.LOCK_NB)
@@ -260,7 +260,7 @@ def write_state(path, host, resident, accounted, waiting, blocked, swap_growth, 
 
 
 def schedule(primary, worktrees, state, stop_file, quantum_minutes, poll_seconds, lease):
-    queue = deque(PRIORITY)
+    queue = deque(worktrees)
     index = ReceiptIndex(primary)
     active = {}
     blocked = {}
@@ -368,6 +368,7 @@ def main():
     parser.add_argument("worktrees", type=Path, help="Parent directory of the six named detached worktrees")
     parser.add_argument("--quantum-minutes", type=float, default=60)
     parser.add_argument("--poll-seconds", type=int, default=5)
+    parser.add_argument("--mode", choices=tuple(BATCH_SIZE), help="Admit only partitions for this activity")
     args = parser.parse_args()
     if args.quantum_minutes <= 0 or not 2 <= args.poll_seconds <= 60:
         parser.error("Invalid timing limits")
@@ -384,8 +385,9 @@ def main():
             raise ValueError("A resource coordinator or one of its workers is still active") from error
         if set(PRIORITY) != set(PARTITIONS):
             raise ValueError("Coordinator priorities do not match the frozen partitions")
-        hold_legacy_locks(primary, stack)
-        worktrees = verify_worktrees(args.worktrees)
+        partitions = tuple(name for name in PRIORITY if args.mode in (None, PARTITIONS[name][0]))
+        hold_legacy_locks(primary, stack, partitions)
+        worktrees = verify_worktrees(args.worktrees, partitions)
         return schedule(primary, worktrees, state, state / "stop", args.quantum_minutes,
                         args.poll_seconds, lease)
 
