@@ -191,3 +191,41 @@ counts, with counts available only to scoring. Keep the development replay
 receipts and intermediate raw data local. Exact SHA-256 matches are required
 for both the prior phase artifacts and the new benchmark input. The report
 uses reference support from the separate reference file.
+
+### Exhaustive primary study
+
+Prepare the registered primary selection cohorts from the exact confirmation
+cache. The receipt and the scorer verify the tracked plan and source digests.
+The 105,120 cells stay in play. The registry sorts compatible choices without
+consulting outcomes.
+
+```sh
+bench=tooling/verification/integrated_benchmark
+primary=tooling/data/exhaustive_primary
+pin=661f85e33d2cb1dfb6f2cb720879072d46142a67
+python3 "$bench/exhaustive_primary.py" tooling/data/global_system_search/confirm "$primary"
+git worktree add --detach <dedicated-worktree> "$pin"
+python3 "$bench/exhaustive_campaign.py" "$primary" <dedicated-worktree> <mode> --batch-size <size>
+python3 "$bench/exhaustive_score.py" "$primary" "$primary/scores" --rtk-source <pinned-cycling-references.json>
+python3 "$bench/exhaustive_effects.py" "$primary" "$primary/scores"
+```
+
+The registered execution uses one worker per mode. The measured batch sizes
+are four Walking, two Running and twelve Cycling configurations. Use a
+different worktree for each process. One worker holds a mode lock while
+replaying. An interrupted worktree that still contains probe files should
+be replaced with a fresh detached worktree before resumption. The campaign
+validates finished batch digests and skips their IDs, leaves a receipt for
+an isolated execution failure, and stops at the disk floor to avoid filling
+the host volume. Raw observations, intermediate Isar files and compressed
+full trajectory dumps remain outside Git. Share scalar results and receipts.
+
+The expected RTK input is the original Cycling replay's `references.json`
+with SHA-256 `ed0dd938cabc670f6d9376d399eac9fdd357521d913a0e31d7909a8b9b74e54a`.
+The speed scorer uses its independent reference timestamps and scores the
+right endpoint on native and masked support. The research control results
+reproduce the prior distance and position endpoints while keeping the old
+nominal-speed results in the historical report. Pending rows in the ranking
+ledger have no rank. The fixed mode ranking and Pareto calculation runs
+after the mode's full ledger has terminal evidence. See the
+[preregistered scope and guards](../../../docs/research/EXHAUSTIVE_CONFIGURATION_SEARCH_PROTOCOL.md).

@@ -2,6 +2,7 @@
 
 import argparse
 from contextlib import contextmanager
+import fcntl
 import gzip
 from hashlib import sha256
 import itertools
@@ -13,7 +14,7 @@ import subprocess
 import tempfile
 from time import monotonic
 
-from exhaustive_primary import EXPERIMENT_RUNTIME, digest, load
+from exhaustive_primary import EXPERIMENT_RUNTIME, RESEARCH, digest, load
 from factorial_run import EKF, PIN, WITNESS, WORKOUT, record, use_witness
 from global_run import GlobalExperiment
 from replay import CORE, HERE, PEDOMETER, RECORD, TEST, edit, git, replace, run
@@ -44,6 +45,13 @@ class BatchExperiment(GlobalExperiment):
         self.flutter_defines = ()
         self.receipt = {}
         self.schedule = schedule
+
+    def worker_source(self, source):
+        prefix = 'import { createReadStream } from "node:fs";\nimport { createInterface } from "node:readline";\n'
+        return prefix + replace(source, '''const input = await Deno.readTextFile(Deno.args[0]);
+for (const line of input.trimEnd().split("\\n")) {''',
+                                '''const lines = createInterface({ input: createReadStream(Deno.args[0]), crlfDelay: Infinity });
+for await (const line of lines) {''')
 
     def install(self, stack, checkout, test, env):
         test = super().install(stack, checkout, test, env)
@@ -82,6 +90,10 @@ bool get exhaustiveReconstruct => !factorialIs('reconstruction', 'disabled');
 """,
             RECORD + "record_providers.dart": providers,
             RECORD + "workout_session_finalizer.dart": finalize,
+            WORKOUT + "trajectory_preprocessing/gps_input_quality_gate.dart": lambda s: replace(
+                use_witness(s), "    if (!enableQualityGate) {",
+                """    factorialHit(enableQualityGate ? 'adaptive_gate_applied' : 'stock_gate_applied');
+    if (!enableQualityGate) {"""),
             WORKOUT + "gps_smoothing_service.dart": lambda s: replace(
                 use_witness(s), "      return _smoothPointFixedAlpha(", """      factorialHit('state_fixed_alpha_update');
       return _smoothPointFixedAlpha("""),
@@ -113,6 +125,11 @@ bool get exhaustiveReconstruct => !factorialIs('reconstruction', 'disabled');
             patches[adapter] = lambda s: replace(use_witness(s), "          if (preferOperatingSystem) {",
                 """          if (preferOperatingSystem) {
             factorialHit('xu_observer_sample');""")
+        elif mode == "walking":
+            adapter = CORE + "sensor/research_walking_step_sensor_adapter.dart"
+            patches[adapter] = lambda s: replace(use_witness(s), "    if (reference == null) {",
+                """    if (reference == null) {
+      factorialHit('oxford_stream_sample');""")
         for path, transform in patches.items():
             edit(stack, checkout, path, transform)
 
@@ -137,7 +154,8 @@ bool get exhaustiveReconstruct => !factorialIs('reconstruction', 'disabled');
                        "        final row = result!..['configuration_id'] = factorialCell['id'];")
         self.receipt = {
             "batch": load(self.schedule), "adapter_sha256": source_hash(),
-            "instrumented_sources": {**{p: digest(checkout / p) for p in patches},
+            "instrumented_sources": {**self.receipt.get("instrumented_sources", {}),
+                                     **{p: digest(checkout / p) for p in patches},
                                      TEST: sha256(test.encode()).hexdigest()},
         }
         return test
@@ -151,15 +169,13 @@ def partition(selected, size):
 
 @contextmanager
 def claim(path):
-    try:
-        path.mkdir()
-    except FileExistsError:
-        yield False
-        return
-    try:
+    with path.open("a") as handle:
+        try:
+            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            yield False
+            return
         yield True
-    finally:
-        path.rmdir()
 
 
 def save_batch(root, worktree, mode, batch, frozen):
@@ -229,7 +245,12 @@ def main():
     if PIN != EXPERIMENT_RUNTIME or git(a.worktree, "rev-parse", "HEAD") != PIN:
         p.error("Use the frozen experimental runtime")
     root = a.root.resolve()
-    frozen = load(root / "input_manifest.json")[a.mode]
+    frozen_manifest = load(RESEARCH / "exhaustive_primary_input_manifest.json")
+    if load(root / "input_manifest.json") != frozen_manifest:
+        raise ValueError("Primary manifest differs from its tracked freeze")
+    if digest(root / "matrix/index.json") != load(RESEARCH / "exhaustive_execution_plan.json")["matrix_index_sha256"]:
+        raise ValueError("Configuration index differs from its tracked freeze")
+    frozen = frozen_manifest[a.mode]
     if digest(root / f"{a.mode}.jsonl") != frozen["input_sha256"]:
         raise ValueError("Primary sensor bytes differ")
     all_rows = list(registry(root, a.mode))

@@ -199,7 +199,10 @@ def run(checkout, arm, flutter, deno, source, out, isar_library, *, experiment=N
                             "--dart-define=FLOWFIT_DEBUG_LOCATION=false",
                             "--dart-define=FLOWFIT_DEBUG_MOCK_PLAYBACK=false", *experiment_flags, TEST],
                            cwd=checkout, env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
-        edit(stack, checkout, WORKER, lambda _: (HERE / "worker.ts.in").read_text())
+        worker_source = (HERE / "worker.ts.in").read_text()
+        if experiment and hasattr(experiment, "worker_source"):
+            worker_source = experiment.worker_source(worker_source)
+        edit(stack, checkout, WORKER, lambda _: worker_source)
         print(f"{arm} worker {pin}", flush=True)
         with (out / f"{arm}-results.jsonl").open("w") as output, (out / f"{arm}-worker.log").open("w") as log:
             subprocess.run([deno, "run", f"--allow-read={client}", "--allow-env", WORKER, str(client)],

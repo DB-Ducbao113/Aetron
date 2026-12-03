@@ -1,0 +1,115 @@
+"""Resume a deterministic exhaustive replay worker on a dedicated worktree."""
+
+import argparse
+from contextlib import contextmanager
+import fcntl
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+from time import monotonic
+
+from exhaustive_primary import RESEARCH, digest, load
+from exhaustive_run import partition, registry, save_batch, source_hash
+
+
+@contextmanager
+def campaign_lock(path, wait):
+    with path.open("a") as handle:
+        flag = 0 if wait else fcntl.LOCK_NB
+        try:
+            fcntl.flock(handle, fcntl.LOCK_EX | flag)
+        except BlockingIOError as error:
+            raise ValueError(f"Another campaign owns {path.stem}") from error
+        yield
+
+
+def canonical_state(root, mode, registered, manifest, implementation):
+    done = set()
+    for receipt in sorted((root / "receipts" / mode).glob("*.json")):
+        value = load(receipt)
+        if value["adapter_sha256"] != implementation:
+            raise ValueError(f"Run directory contains another adapter revision: {receipt}")
+        if value["input_sha256"] != manifest["input_sha256"]:
+            raise ValueError(f"Run directory contains another sensor cohort: {receipt}")
+        if digest(receipt.with_suffix(".jsonl.gz")) != value["compressed_output_sha256"]:
+            raise ValueError(f"Replay digest mismatch: {receipt}")
+        for cell in value["batch"]:
+            uid = cell["id"]
+            if registered.get(uid) != cell or uid in done:
+                raise ValueError(f"Invalid or duplicate completed configuration: {uid}")
+            done.add(uid)
+    return done
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("primary", type=Path)
+    parser.add_argument("checkout", type=Path)
+    parser.add_argument("mode", choices=("walking", "running", "cycling"))
+    parser.add_argument("--batch-size", type=int, default=4)
+    parser.add_argument("--hours", type=float, help="Optional elapsed time budget")
+    parser.add_argument("--minimum-free-gib", type=float, default=50)
+    parser.add_argument("--wait-lock", action="store_true")
+    args = parser.parse_args()
+    if args.batch_size < 1 or args.minimum_free_gib < 0 or (args.hours is not None and args.hours <= 0):
+        parser.error("Invalid resource budget")
+    root, checkout = args.primary.resolve(), args.checkout.resolve()
+    mode = args.mode
+    manifest = load(RESEARCH / "exhaustive_primary_input_manifest.json")
+    if (manifest != load(root / "input_manifest.json")
+            or digest(root / f"{mode}.jsonl") != manifest[mode]["input_sha256"]
+            or digest(root / "matrix/index.json") != load(RESEARCH / "exhaustive_execution_plan.json")["matrix_index_sha256"]):
+        raise ValueError("Immutable cohort or matrix differs from registration")
+    frozen = manifest[mode]
+    implementation = source_hash()
+    fail_dir = root / "failures" / mode
+    fail_dir.mkdir(parents=True, exist_ok=True)
+    with campaign_lock(root / f"{mode}-campaign.lock", args.wait_lock):
+        all_cells = {row["id"]: row for row in registry(root, mode)}
+        done = canonical_state(root, mode, all_cells, frozen, implementation)
+        failed = set()
+        for path in fail_dir.glob("*.json"):
+            if load(path)["adapter_sha256"] != implementation or path.stem not in all_cells:
+                raise ValueError(f"Unrecognized failure receipt: {path}")
+            failed.add(path.stem)
+        deadline = monotonic() + args.hours * 3600 if args.hours else float("inf")
+
+        def execute(batch):
+            if source_hash() != implementation:
+                raise ValueError("Batch runner changed during campaign")
+            try:
+                save_batch(root, checkout, mode, batch, frozen)
+            except subprocess.CalledProcessError as exc:
+                if len(batch) > 1:
+                    center = len(batch) // 2
+                    execute(batch[:center])
+                    execute(batch[center:])
+                else:
+                    uid = batch[0]["id"]
+                    attempts = sorted((root / "scratch").glob(f"{uid}_{uid}-*"))
+                    record = {"configuration_id": uid, "status": "FAILED_EXECUTION",
+                              "runtime_error_code": exc.returncode, "adapter_sha256": implementation,
+                              "input_sha256": frozen["input_sha256"],
+                              "log_sha256": {x.name: digest(x) for p in attempts[-1:]
+                                             for x in p.glob("*.log")}}
+                    temp = fail_dir / f".{uid}.json"
+                    temp.write_text(json.dumps(record, indent=2) + "\n")
+                    os.replace(temp, fail_dir / f"{uid}.json")
+
+        remaining = (cell for uid, cell in all_cells.items() if uid not in done | failed)
+        for batch in partition(remaining, args.batch_size):
+            if monotonic() >= deadline:
+                print("STOP elapsed resource budget; resume with the same command", flush=True)
+                return
+            free = shutil.disk_usage(root).free / (1024 ** 3)
+            if free < args.minimum_free_gib:
+                print(f"STOP {free:.1f} GiB free; resume after freeing disk", flush=True)
+                return
+            execute(batch)
+        print(f"{mode} roster accounted for", flush=True)
+
+
+if __name__ == "__main__":
+    main()
