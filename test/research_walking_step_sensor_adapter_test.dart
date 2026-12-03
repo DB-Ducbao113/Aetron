@@ -142,6 +142,66 @@ void main() {
   );
 
   test(
+    'Oak emits closed capture evidence before step publication',
+    () async {
+      final os = MockStepSensorAdapter();
+      final raw = StreamController<AccelerometerEvent>(sync: true);
+      final adapter = ResearchWalkingStepSensorAdapter(
+        fallback: os,
+        rawStream: () => raw.stream,
+      );
+      final service = StepTrackingService(adapter: os, researchAdapter: adapter);
+      final updates = <WorkoutStepUpdate>[];
+      final subscription = service.updateStream.listen(updates.add);
+      addTearDown(() async {
+        await subscription.cancel();
+        service.dispose();
+        await adapter.stopStream();
+        await raw.close();
+      });
+
+      final origin = DateTime.utc(2026);
+      void feed(int ms, double z) {
+        raw.add(AccelerometerEvent(
+          0, 0, z, origin.add(Duration(milliseconds: ms)),
+        ));
+      }
+      List<OakActivityEpoch> epochs() => [
+        for (final update in updates) ?update.oakActivity,
+      ];
+      final started = service.startTracking(
+        activityType: 'Walking',
+        useResearchImu: true,
+      );
+      await flush();
+      feed(0, 9.80665);
+      await started;
+      for (var ms = 10; ms < 1000; ms += 10) {
+        feed(ms, 9.80665);
+      }
+      await flush();
+      expect(epochs(), isEmpty);
+
+      for (var ms = 1000; ms <= 2000; ms += 10) {
+        feed(ms, 9.80665 + 3.2 * math.sin(4 * math.pi * ms / 1000));
+      }
+      await flush();
+      expect(epochs(), [
+        (end: origin.add(const Duration(seconds: 1)), isQuiet: true),
+        (end: origin.add(const Duration(seconds: 2)), isQuiet: false),
+      ]);
+      expect(updates.every((u) => u.deltaSteps == 0 && u.motionIntervals.isEmpty),
+          isTrue);
+      expect(service.currentActiveSteps, 0);
+
+      feed(3400, 9.80665);
+      await flush();
+      expect(epochs(), hasLength(2),
+          reason: 'An accelerometer gap does not produce quiet evidence');
+    },
+  );
+
+  test(
     'Oak flush reports only observed capture time for a partial bout',
     () async {
       final os = MockStepSensorAdapter();

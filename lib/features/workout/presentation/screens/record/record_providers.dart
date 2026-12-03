@@ -192,6 +192,8 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     gapThresholdSec: WorkoutTrackingEngine.kStaleSignalGapThresholdSec,
   );
   DateTime? _lastStepTime;
+  DateTime? _lastOakActivityAt;
+  DateTime? _oakQuietSince;
   DateTime? _resumedAt;
   StepSensorSource _stepSource = StepSensorSource.unknown;
   final _motionAccounting = WorkoutMotionAccounting();
@@ -224,6 +226,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
   static const Duration _kPauseAutoStopDelay = Duration(minutes: 15);
   static const Duration _kIndoorWatchdogTick = Duration(seconds: 2);
   static const Duration _kIndoorStepGrace = Duration(seconds: 4);
+  static const Duration _kStepAutoPause = Duration(seconds: 3);
   static const Duration _kIndoorStallAutoPause = Duration(seconds: 8);
   static const Duration _kRecoveredGpsWindow = Duration(seconds: 3);
   static const Duration _kGpsHealthCheckTick = Duration(seconds: 5);
@@ -852,6 +855,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       unawaited(_startGpsBackground(state.activityType));
     }
     _resumedAt = _clock.now();
+    _lastOakActivityAt = _oakQuietSince = null;
     state = _sessionLifecycle.resume(state);
     _refreshIndoorWatchdog();
     _syncLiveActivityState();
@@ -1187,6 +1191,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     _motionAccounting.clearStationaryAnchor();
     _rawSignalContinuity.reset();
     _lastStepTime = null;
+    _lastOakActivityAt = _oakQuietSince = null;
     _resumedAt = null;
     _stepSource = StepSensorSource.unknown;
     _motionAccounting.reset();
@@ -1776,6 +1781,12 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
   // Step updates
   void _onStepUpdate(WorkoutStepUpdate update) {
     if (state.activityType.toLowerCase() == 'cycling') return;
+    if (update.oakActivity case final activity?) {
+      if (update.source == StepSensorSource.forestOak && !update.isPaused) {
+        _observeOakActivity(activity, capturedAt: update.capturedAt);
+      }
+      return;
+    }
     if (update.observedXuSteps > 0) {
       final capture = update.capturedAt ?? update.timestamp;
       final resumed = _resumedAt;
@@ -1817,6 +1828,10 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       elapsedActiveUs: elapsedActiveUs,
     );
     if (update.source != StepSensorSource.unknown) {
+      if (_stepSource != StepSensorSource.unknown &&
+          update.source != _stepSource) {
+        _lastOakActivityAt = _oakQuietSince = null;
+      }
       _stepSource = update.source;
       _motionAccounting.observeStepSource(_stepSource);
     }
@@ -1972,6 +1987,47 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     }
   }
 
+  bool get _usesOakTiming =>
+      state.activityType.toLowerCase() == 'walking' &&
+      (_stepSource == StepSensorSource.forestOak ||
+          _stepSource == StepSensorSource.unknown);
+
+  void _observeOakActivity(OakActivityEpoch activity, {DateTime? capturedAt}) {
+    final end = activity.end;
+    final start = end.subtract(const Duration(seconds: 1));
+    final activeSince = _resumedAt ?? state.startedAt;
+    final previousEnd = _lastOakActivityAt;
+    if (!_usesOakTiming ||
+        state.status != RecordingState.active ||
+        capturedAt == null ||
+        end.isAfter(capturedAt) ||
+        capturedAt.isAfter(_clock.now()) ||
+        (activeSince != null && start.isBefore(activeSince)) ||
+        (previousEnd != null && start.isBefore(previousEnd))) {
+      return;
+    }
+    // Any gap leaves the intervening motion unknown. A failed activity screen
+    // contributes only its observed second to the live pause indication.
+    if (activity.isQuiet) {
+      _oakQuietSince = previousEnd != null && start.isAtSameMomentAs(previousEnd)
+          ? _oakQuietSince ?? start
+          : start;
+    } else {
+      _oakQuietSince = null;
+    }
+    _lastOakActivityAt = end;
+  }
+
+  bool _hasQuietOakEvidence(DateTime now) {
+    final end = _lastOakActivityAt;
+    final since = _oakQuietSince;
+    return end != null &&
+        since != null &&
+        !now.isBefore(end) &&
+        now.difference(end) < _kStepAutoPause &&
+        end.difference(since) >= _kStepAutoPause;
+  }
+
   void _recordXuObservation(int steps, DateTime timestamp) {
     if (steps <= 0) return;
     _recordingCoordinator.bufferRawStepInterval(
@@ -2050,6 +2106,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     final newDistanceM =
         state.distanceMeters + contribution.addedDistanceMeters;
     final newSpeedKmh = _computeSmoothedSpeed();
+    final autoPaused = _usesOakTiming && state.isAutoPaused;
     final newCalories = _computeCalories(
       distanceMeters: newDistanceM,
       durationSec: state.durationSeconds,
@@ -2061,11 +2118,11 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
           state.stepDistanceMeters + contribution.addedDistanceMeters,
       adaptiveStepCount:
           state.adaptiveStepCount + (researchLength != null ? newSteps : 0),
-      speedKmh: newSpeedKmh,
+      speedKmh: autoPaused ? 0 : newSpeedKmh,
       lapSplits: _captureLapSplits(newDistanceM),
       caloriesBurned: newCalories.value,
       liveCaloriesAvailable: newCalories.available,
-      isAutoPaused: false,
+      isAutoPaused: autoPaused,
     );
     // A step length has no measured geographic direction. Keep the last
     // genuine GNSS route and do not invent a geographic indoor path.
@@ -2392,7 +2449,8 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
         return;
       }
 
-      if (secondsSinceStep >= _kIndoorStallAutoPause.inSeconds) {
+      if (!_usesOakTiming &&
+          secondsSinceStep >= _kIndoorStallAutoPause.inSeconds) {
         state = state.copyWith(speedKmh: 0, isAutoPaused: true);
         debugPrint(
           '[Workout][FALLBACK] indoor watchdog stall '
@@ -2415,11 +2473,15 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       var liveSpeedKmh = state.speedKmh;
       var isAutoPaused = state.isAutoPaused;
 
-      if (state.recordingSource == 'step_fallback' &&
-          _lastStepTime != null &&
-          _clock.now().difference(_lastStepTime!).inSeconds >= 3) {
-        liveSpeedKmh = 0;
-        isAutoPaused = true;
+      final tickNow = _clock.now();
+      if (state.recordingSource == 'step_fallback') {
+        if (_usesOakTiming) {
+          isAutoPaused = _hasQuietOakEvidence(tickNow);
+        } else if (_lastStepTime != null &&
+            tickNow.difference(_lastStepTime!) >= _kStepAutoPause) {
+          isAutoPaused = true;
+        }
+        if (isAutoPaused) liveSpeedKmh = 0;
       }
 
       if (state.recordingSource == 'gps') {
@@ -2450,7 +2512,6 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
         }
       }
 
-      final tickNow = _clock.now();
       final elapsedUs = _stopwatch.elapsedMicroseconds;
       _motionAccounting.observeWallClock(tickNow, elapsedActiveUs: elapsedUs);
       if (_isMoving(liveSpeedKmh, state.activityType)) {

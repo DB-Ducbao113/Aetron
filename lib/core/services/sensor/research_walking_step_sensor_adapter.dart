@@ -29,6 +29,9 @@ class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
   final _motionIntervals = <StepMotionInterval>[];
   final _runningDetector = XuRunningStepDetector();
   final _controller = StreamController<StepSensorSample>.broadcast(sync: true);
+  final _oakActivity = StreamController<OakActivityObservation>.broadcast(
+    sync: true,
+  );
   StreamSubscription<AccelerometerEvent>? _rawSub;
   StreamSubscription<StepSensorSample>? _osSub;
   Future<void>? _osStart;
@@ -73,6 +76,8 @@ class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
 
   @override
   Stream<StepSensorSample> get sampleStream => _controller.stream;
+
+  Stream<OakActivityObservation> get oakActivityStream => _oakActivity.stream;
 
   @override
   Future<StepSensorStatus> checkStatus() => fallback.checkStatus();
@@ -185,6 +190,19 @@ class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
                 motionIntervals: List.unmodifiable(_motionIntervals),
               ),
             );
+          }
+          final epoch = _forestOak?.activityEpoch;
+          if (!_walkingSuspended && !_oakActivity.isClosed && epoch != null) {
+            _oakActivity.add((
+              capturedAt: event.timestamp.toUtc(),
+              epoch: (
+                end: DateTime.fromMicrosecondsSinceEpoch(
+                  epoch.endUs,
+                  isUtc: true,
+                ),
+                isQuiet: epoch.isQuiet,
+              ),
+            ));
           }
         },
         onError: (Object error) {
@@ -457,6 +475,7 @@ class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
   void dispose() {
     unawaited(stopStream());
     unawaited(_controller.close());
+    unawaited(_oakActivity.close());
     // The parent service owns the fallback adapter.
   }
 }

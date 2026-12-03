@@ -48,6 +48,7 @@ class StepTrackingService {
   final _stepController = StreamController<int>.broadcast();
   final _updateController = StreamController<WorkoutStepUpdate>.broadcast();
   StreamSubscription<StepSensorSample>? _sensorSub;
+  StreamSubscription<OakActivityObservation>? _oakActivitySub;
   Future<void> _pendingStop = Future<void>.value();
   int _trackingGeneration = 0;
 
@@ -213,6 +214,7 @@ class StepTrackingService {
 
     if (generation != _trackingGeneration) return;
     StreamSubscription<StepSensorSample>? subscription;
+    StreamSubscription<OakActivityObservation>? activitySubscription;
     try {
       subscription = adapter.sampleStream.listen(
         (sample) {
@@ -226,6 +228,22 @@ class StepTrackingService {
         cancelOnError: false,
       );
       _sensorSub = subscription;
+      if (identical(adapter, _researchAdapter)) {
+        activitySubscription = _researchAdapter.oakActivityStream.listen(
+          (observation) {
+            if (generation == _trackingGeneration && _isTracking && !_isPaused) {
+              _emitUpdate(
+                delta: 0,
+                timestamp: observation.capturedAt,
+                capturedAt: observation.capturedAt,
+                source: StepSensorSource.forestOak,
+                oakActivity: observation.epoch,
+              );
+            }
+          },
+        );
+        _oakActivitySub = activitySubscription;
+      }
       await adapter.startStream();
       if (generation == _trackingGeneration) {
         debugPrint('[Steps] step sensor subscription active');
@@ -233,8 +251,11 @@ class StepTrackingService {
     } catch (e) {
       if (generation == _trackingGeneration) {
         _sensorSub = null;
+        _oakActivitySub = null;
         _isTracking = false;
-        _pendingStop = _releaseSensor(adapter, subscription);
+        _pendingStop = _releaseSensor(
+          adapter, subscription, activitySubscription,
+        );
         await _pendingStop;
       }
       debugPrint('[Steps] adapter start failed: $e');
@@ -290,10 +311,12 @@ class StepTrackingService {
     _isPaused = false;
     final subscription = _sensorSub;
     _sensorSub = null;
+    final activitySubscription = _oakActivitySub;
+    _oakActivitySub = null;
     final adapter = _adapter;
     // An older stop can still own this adapter when stop is called again.
     _pendingStop = _pendingStop.then(
-      (_) => _releaseSensor(adapter, subscription),
+      (_) => _releaseSensor(adapter, subscription, activitySubscription),
     );
 
     _baselineSteps = -1;
@@ -315,10 +338,12 @@ class StepTrackingService {
   Future<void> _releaseSensor(
     StepSensorAdapter adapter,
     StreamSubscription<StepSensorSample>? subscription,
+    StreamSubscription<OakActivityObservation>? activitySubscription,
   ) async {
     try {
       await Future.wait<void>([
         if (subscription != null) subscription.cancel(),
+        if (activitySubscription != null) activitySubscription.cancel(),
         adapter.stopStream(),
       ]);
     } catch (error) {
@@ -546,6 +571,7 @@ class StepTrackingService {
     List<StepMotionInterval> motionIntervals = const [],
     DateTime? capturedAt,
     int observedXuSteps = 0,
+    OakActivityEpoch? oakActivity,
   }) {
     if (!_updateController.isClosed) {
       _updateController.add(
@@ -561,6 +587,7 @@ class StepTrackingService {
           motionIntervals: motionIntervals,
           capturedAt: capturedAt,
           observedXuSteps: observedXuSteps,
+          oakActivity: oakActivity,
           isCadenceAvailable: isCadenceAvailable ?? this.isCadenceAvailable,
         ),
       );

@@ -20,14 +20,18 @@ class ForestOakStepDetector {
   int? _nextSampleUs;
   int? _boutStartUs;
   final _movingIntervals = <({int startUs, int endUs})>[];
+  ({int endUs, bool isQuiet})? _pendingActivityEpoch;
+  ({int endUs, bool isQuiet})? _activityEpoch;
 
   List<({int startUs, int endUs})> get movingIntervals =>
       List.unmodifiable(_movingIntervals);
+  ({int endUs, bool isQuiet})? get activityEpoch => _activityEpoch;
   double _totalSteps = 0;
   double? cadence;
 
   int addSample(int timestampUs, double x, double y, double z) {
     _movingIntervals.clear();
+    _activityEpoch = null;
     final previous = _previous;
     _previous = (timestampUs, x, y, z);
     if (previous == null) {
@@ -48,17 +52,36 @@ class ForestOakStepDetector {
       _magnitude.add(
         math.sqrt(ax * ax + ay * ay + az * az) / _standardGravity - 1,
       );
+      if (_magnitude.length % _samplesPerSecond == 0) {
+        _pendingActivityEpoch = (
+          endUs: next + _sampleIntervalUs,
+          isQuiet: !_passesActivityScreen(
+            _magnitude.getRange(
+              _magnitude.length - _samplesPerSecond,
+              _magnitude.length,
+            ),
+          ),
+        );
+      }
       if (_magnitude.length == _boutSamples) {
         steps += _consumeBout(timestampUs);
       }
       next += _sampleIntervalUs;
     }
     _nextSampleUs = next;
+    // Ten resampled values can exist before the end of their one-second window.
+    // The advisory observation is available only after capture reaches that end.
+    if (_pendingActivityEpoch case final epoch?
+        when epoch.endUs <= timestampUs) {
+      _activityEpoch = epoch;
+      _pendingActivityEpoch = null;
+    }
     return steps;
   }
 
   int finishBout() {
     _movingIntervals.clear();
+    _pendingActivityEpoch = _activityEpoch = null;
     final remainder = _magnitude.length % _samplesPerSecond;
     if (remainder >= 7) {
       _magnitude.addAll(
@@ -78,6 +101,7 @@ class ForestOakStepDetector {
     _magnitude.clear();
     _boutStartUs = null;
     _movingIntervals.clear();
+    _pendingActivityEpoch = _activityEpoch = null;
     cadence = null;
   }
 
@@ -112,12 +136,7 @@ class ForestOakStepDetector {
     for (var second = 0; second < seconds; second++) {
       final start = second * _samplesPerSecond;
       final samples = magnitude.getRange(start, start + _samplesPerSecond);
-      final (minimum, maximum) = samples.fold(
-        (double.infinity, double.negativeInfinity),
-        (range, sample) =>
-            (math.min(range.$1, sample), math.max(range.$2, sample)),
-      );
-      if (maximum - minimum >= 0.3) {
+      if (_passesActivityScreen(samples)) {
         kept.add(second);
         active.addAll(samples);
       }
@@ -130,6 +149,15 @@ class ForestOakStepDetector {
       peaks[kept[i]] = _dominantPeak(spectra[i]);
     }
     return _continuousCadence(peaks, seconds);
+  }
+
+  static bool _passesActivityScreen(Iterable<double> samples) {
+    final (minimum, maximum) = samples.fold(
+      (double.infinity, double.negativeInfinity),
+      (range, sample) =>
+          (math.min(range.$1, sample), math.max(range.$2, sample)),
+    );
+    return maximum - minimum >= 0.3;
   }
 
   /// Forest uses a synchrosqueezed Morse CWT from ssqueezepy 0.6.6.

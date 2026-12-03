@@ -130,7 +130,7 @@ void main() {
       contract
           ? (serviceIngress ? 2 : (futureIngress ? 6 : 23))
           : (captureControl
-                ? 3
+                ? 7
                 : (cadenceControl ? 2 : (followingLeg ? 3 : 17))),
     );
   });
@@ -335,6 +335,25 @@ void main() {
       );
       if (captureControl) {
         final saved = (observations['persisted'] as List).last as _Row;
+        final pauseChanges = <(int, bool)>[];
+        var wasPaused = false;
+        final transitions = (observations['state_transitions'] as List)
+            .cast<_Row>();
+        for (final row in transitions) {
+          if (row['status'] != 'active') continue;
+          final isPaused = row['auto_pause'] as bool;
+          if (isPaused == wasPaused) continue;
+          pauseChanges.add((row['receipt_ms'] as int, isPaused));
+          wasPaused = isPaused;
+        }
+        expect(
+          pauseChanges,
+          entry['expects_live_stop'] == true
+              ? [(10000, true), (16000, false)]
+              : isEmpty,
+          reason: 'Pause transitions follow current capture evidence',
+        );
+        expect(saved['duration_sec'], 21);
         expect(saved['moving_sec'], entry['expected_moving_sec']);
         expect(saved['steps'], entry['expected_steps']);
         expect(
@@ -386,14 +405,33 @@ List<_Row> _captureCases() {
     ...data,
   };
 
-  _Row makeCase(String id, {required bool batch, required bool withStop}) {
+  _Row makeCase(
+    String id, {
+    required bool batch,
+    bool withStop = false,
+    bool slow = false,
+    bool delayQuiet = false,
+  }) {
     final detector = ForestOakStepDetector();
     final reports = <(int, int, List<(int, int)>)>[];
+    final events = [event(0, 'start_step_only')];
     const endMs = 20530;
     for (var ms = 0; ms <= endMs; ms += 10) {
-      final quiet = withStop && ms >= 6000 && ms < 14000;
-      final z = 9.80665 + (quiet ? 0 : 3.2 * math.sin(4 * math.pi * ms / 1000));
+      final quiet =
+          (withStop && ms >= 6000 && ms < 14000) || (slow && ms < 2000);
+      final frequency = slow ? 1.55 : 2.0;
+      final z =
+          9.80665 +
+          (quiet ? 0 : 3.2 * math.sin(2 * frequency * math.pi * ms / 1000));
       final count = detector.addSample(ms * 1000, 0, 0, z);
+      if (detector.activityEpoch case final epoch?) {
+        final delay = delayQuiet && epoch.isQuiet ? 6000 : 0;
+        events.add(event(ms + 1 + delay, 'oak_activity', {
+          'capture_ms': ms,
+          'epoch_end_ms': epoch.endUs ~/ 1000,
+          'quiet': epoch.isQuiet,
+        }));
+      }
       final spans = [
         for (final span in detector.movingIntervals) (span.startUs, span.endUs),
       ];
@@ -405,7 +443,6 @@ List<_Row> _captureCases() {
     ];
     if (count != 0 || spans.isNotEmpty) reports.add((endMs, count, spans));
 
-    final events = [event(0, 'start_step_only')];
     var observedUs = 0;
     var countTotal = 0;
     for (final (receipt, count, spans) in reports) {
@@ -444,7 +481,7 @@ List<_Row> _captureCases() {
     final observedSeconds = observedUs ~/ 1000000;
     if (withStop
         ? (observedSeconds <= 0 || observedSeconds >= 19)
-        : observedSeconds < 18) {
+        : observedSeconds < (slow ? 10 : 18)) {
       throw StateError('Synthetic capture support is outside its fixed guard');
     }
     return {
@@ -453,13 +490,23 @@ List<_Row> _captureCases() {
       'events': events,
       'expected_moving_sec': observedSeconds,
       'expected_steps': countTotal,
+      'expects_live_stop': withStop && !delayQuiet,
     };
   }
 
   return [
-    makeCase('capture-control-batch', batch: true, withStop: false),
-    makeCase('capture-control-immediate', batch: false, withStop: false),
+    makeCase('capture-control-batch', batch: true),
+    makeCase('capture-control-immediate', batch: false),
     makeCase('capture-control-stop-restart', batch: true, withStop: true),
+    makeCase('capture-control-stop-immediate', batch: false, withStop: true),
+    makeCase('capture-control-slow-batch', batch: true, slow: true),
+    makeCase('capture-control-slow-immediate', batch: false, slow: true),
+    makeCase(
+      'capture-control-delayed-quiet',
+      batch: true,
+      withStop: true,
+      delayQuiet: true,
+    ),
   ];
 }
 
@@ -633,6 +680,16 @@ Future<_Row> _replay(
             _stepSource(event['source']),
             motionIntervals: _motionSupport(event['support'], origin),
             observedXuSteps: event['observed_xu_steps'] as int? ?? 0,
+          );
+        case 'oak_activity':
+          steps.deliver(
+            0,
+            stamp(capture!),
+            StepSensorSource.forestOak,
+            oakActivity: (
+              end: stamp(event['epoch_end_ms'] as int),
+              isQuiet: event['quiet'] as bool,
+            ),
           );
         case 'step_dto':
           steps.forwardDto(
@@ -1238,6 +1295,7 @@ class _StepUpdates implements StepTrackingService {
     StepSensorSource source, {
     List<StepMotionInterval> motionIntervals = const [],
     int observedXuSteps = 0,
+    OakActivityEpoch? oakActivity,
   }) {
     _observedUpdate = true;
     _total += delta;
@@ -1256,6 +1314,7 @@ class _StepUpdates implements StepTrackingService {
         motionIntervals: motionIntervals,
         isCadenceAvailable: isCadenceAvailable,
         observedXuSteps: observedXuSteps,
+        oakActivity: oakActivity,
       ),
     );
   }

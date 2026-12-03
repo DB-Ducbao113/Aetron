@@ -38,6 +38,11 @@ enum StepSensorSource {
 /// unknown and do not imply motion or a deliberate stop.
 typedef StepMotionInterval = ({DateTime start, DateTime end});
 
+/// A closed one-second capture window from Oak's existing activity screen.
+/// Quiet indicates low acceleration variation. It carries no step or time credit.
+typedef OakActivityEpoch = ({DateTime end, bool isQuiet});
+typedef OakActivityObservation = ({OakActivityEpoch epoch, DateTime capturedAt});
+
 /// A raw sample emitted by a hardware or synthetic step sensor.
 @immutable
 class StepSensorSample {
@@ -153,6 +158,7 @@ class WorkoutStepUpdate {
   final StepSensorSource source;
   final List<StepMotionInterval> motionIntervals;
   final int observedXuSteps;
+  final OakActivityEpoch? oakActivity;
 
   /// Whether real-time cadence is currently available (sensor active and not stale).
   final bool isCadenceAvailable;
@@ -170,6 +176,7 @@ class WorkoutStepUpdate {
     this.isCadenceAvailable = true,
     this.motionIntervals = const [],
     this.observedXuSteps = 0,
+    this.oakActivity,
   });
 
   @override
