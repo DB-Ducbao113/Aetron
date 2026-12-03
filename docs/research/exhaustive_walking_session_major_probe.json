@@ -1,5 +1,5 @@
 {
-  "status": "COMPLETED_CANDIDATE_FROZEN_CONTROL_INTERRUPTED",
+  "status": "COMPLETE_PER_CONFIGURATION_WITH_SEPARATE_FROZEN_CONTROLS",
   "campaign_evaluations_added": 0,
   "exact_reuse_activated": false,
   "input_sha256": "30f2ce493b6f613d5a6e21112cbda5b69fec102a9c9f5f974c48ffe69e558e4b",
@@ -79,5 +79,22 @@
         "live_reserved_gib": 22.0
       }
     }
+  },
+  "separate_frozen_control": {
+    "configuration": "ex-w-00027",
+    "workouts": 203,
+    "exact_client_matches_with_candidate": 203,
+    "exact_worker_matches_with_candidate": 203,
+    "exact_length_pair_saved_payload_matches_against_frozen_ex_w_00000": 203,
+    "receipt_sha256": "55b95594d20b2db11b8ae431ae35d88195dcd1811347294c38894c312947f80b",
+    "client_sha256": "f260debbc9932b0f343fc2d798fb6a09d8e5f82c586e47c9beac9d9b1c9b1e42",
+    "worker_sha256": "f0c2f147f16aa74cfe9b9115893c1201a23981ccff788fc6204d78791264a6a7",
+    "watchdog": {
+      "status": 0,
+      "engineering_reservation_gib": 4.0,
+      "elapsed_s": 41.292301249690354,
+      "watchdog_stop": null
+    },
+    "control_peak_tree_gib": 2.707427978515625
   }
 }

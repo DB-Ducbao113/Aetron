@@ -33,7 +33,7 @@ These wall times and sampled memory peaks describe the two engineering trials. L
 
 The isolated single-decode adapter finished all 203 Caramaschi workouts for each of `ex-w-00000` and `ex-w-00027`. All 406 finalized worker outputs matched the frozen campaign receipts. The two cells differ only in the step-length option. Their 203 complete client and worker-input pairs and 203 finalized worker pairs matched after validating generated session identity and comparing measured latency separately.
 
-The watchdog ended the first trial on macOS memory pressure. On retry, the candidate finished and the frozen control emitted 401 matching client payloads before pressure stopped it. The control includes all 203 rows for the first cell and 198 for the second. The host did not complete the paired control or its Deno stage in this trial. The engineering run adds zero campaign evaluations and supplies no Walking throughput estimate. [Walking checksums and memory-pressure evidence](exhaustive_walking_session_major_probe.json)
+The watchdog ended the first trial on macOS memory pressure. On retry, the candidate finished and the frozen control emitted 401 matching client payloads before pressure stopped the paired batch. A separate frozen run of the fallback cell then completed all 203 workouts within a 4 GiB engineering reservation. All its client and worker payloads matched the candidate, and all 203 normalized saved worker inputs matched the original frozen Renaudin cell. The fragmented controls establish output parity for the tested pair. They add zero campaign evaluations and supply no paired Walking throughput estimate. [Walking checksums and memory-pressure evidence](exhaustive_walking_session_major_probe.json)
 
 ## Exact reuse evidence
 
