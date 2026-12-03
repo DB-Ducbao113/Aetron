@@ -193,10 +193,11 @@ def run(checkout, arm, flutter, deno, source, out, isar_library, *, experiment=N
             test_source = experiment.install(stack, checkout, test_source, env)
         edit(stack, checkout, TEST, lambda _: test_source)
         print(f"{arm} Record {pin}", flush=True)
+        experiment_flags = getattr(experiment, "flutter_defines", ())
         with (out / f"{arm}-flutter.log").open("w") as log:
             subprocess.run([flutter, "test", "--no-pub", "--concurrency=1", "--reporter=expanded",
                             "--dart-define=FLOWFIT_DEBUG_LOCATION=false",
-                            "--dart-define=FLOWFIT_DEBUG_MOCK_PLAYBACK=false", TEST],
+                            "--dart-define=FLOWFIT_DEBUG_MOCK_PLAYBACK=false", *experiment_flags, TEST],
                            cwd=checkout, env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
         edit(stack, checkout, WORKER, lambda _: (HERE / "worker.ts.in").read_text())
         print(f"{arm} worker {pin}", flush=True)

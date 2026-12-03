@@ -1,0 +1,1860 @@
+{
+  "protocol": "GLOBAL-SCREEN-v1",
+  "seed": 20261203,
+  "modes": {
+    "walking": {
+      "theoretical": 33592320,
+      "technically_compatible": 69120,
+      "incompatible_by_first_exclusion": {
+        "median_mad": {
+          "count": 5598720,
+          "axis": "preprocess",
+          "reason": "Uses symmetric batch windows; incompatible as causal live replacement"
+        },
+        "zheng_batch": {
+          "count": 5598720,
+          "axis": "preprocess",
+          "reason": "Needs future dwell end and dense sampling"
+        },
+        "adhinugraha": {
+          "count": 5598720,
+          "axis": "preprocess",
+          "reason": "Adapter differs from published convex-hull algorithm and has no Record selection seam"
+        },
+        "mobile_gvio": {
+          "count": 5598720,
+          "axis": "preprocess",
+          "reason": "Standalone comparison with signal contracts not supplied by all phone traces"
+        },
+        "nis_only": {
+          "count": 2239488,
+          "axis": "correction",
+          "reason": "Distance error increased; these factor-targeted probes lack preregistered standalone runtime levels here"
+        },
+        "unified": {
+          "count": 995328,
+          "axis": "estimator",
+          "reason": "H3 joint screen failed and posterior interface has no compatible existing Record ownership seam"
+        },
+        "krumm_hmm": {
+          "count": 1327104,
+          "axis": "reconstruction",
+          "reason": "No comparable workout graph/time support in integrated datasets"
+        },
+        "server_route": {
+          "count": 1327104,
+          "axis": "reconstruction",
+          "reason": "Server route choice is separate from local display and saved measurement; no authorized provider call"
+        },
+        "oak_duration": {
+          "count": 663552,
+          "axis": "detector",
+          "reason": "Failed nuisance gate and isolated test hook only"
+        },
+        "oak_svm_rf": {
+          "count": 663552,
+          "axis": "detector",
+          "reason": "Nuisance gate \u226424/290 unmet; no production authority or pinned deployable model cache"
+        },
+        "kang": {
+          "count": 663552,
+          "axis": "detector",
+          "reason": "High jogging-to-walking confusion; recognition is not step count"
+        },
+        "verisense": {
+          "count": 663552,
+          "axis": "detector",
+          "reason": "No causal phone Record adapter and distinct sensor placement"
+        },
+        "spectral": {
+          "count": 884736,
+          "axis": "cadence",
+          "reason": "No integrated confidence/provenance contract; foot reference is evaluation only"
+        },
+        "weinberg_height": {
+          "count": 589824,
+          "axis": "length",
+          "reason": "Raw step-range ownership missing; older coefficients retained as evidence"
+        },
+        "spang": {
+          "count": 196608,
+          "axis": "motion",
+          "reason": "Not seconds-scale exercise stop/resume or online availability"
+        },
+        "skog": {
+          "count": 196608,
+          "axis": "motion",
+          "reason": "Hand-held phone stop classification is a different task"
+        },
+        "depedo": {
+          "count": 196608,
+          "axis": "motion",
+          "reason": "No deployable Record substitute; nuisance and jogging errors retained"
+        },
+        "deepiod_a_b_c": {
+          "count": 98304,
+          "axis": "iod",
+          "reason": "SHL iOS profile cannot synthesize Android permissions or channels"
+        },
+        "cap_alstm": {
+          "count": 98304,
+          "axis": "iod",
+          "reason": "Author model weights/splits unavailable; rights constraints"
+        },
+        "yoo_zhu": {
+          "count": 98304,
+          "axis": "iod",
+          "reason": "Lux/CN0 cannot be reconstructed from unavailable iOS signals; advisory evidence is not metric authority"
+        },
+        "step_pdr": {
+          "count": 73728,
+          "axis": "lane",
+          "reason": "No native or equivalent truth-bearing joint stream across all requested cohorts"
+        },
+        "correction_estimator_interface": {
+          "count": 152064,
+          "reason": "P02 needs heading innovation/covariance and Q/R injection; Cartesian CV owns its own update; Fixed Alpha and Raw Display expose no innovation state."
+        }
+      },
+      "running_unidentifiable_pedestrian_choices": 0,
+      "runtime_levels": {
+        "preprocess": [
+          "p01",
+          "legacy"
+        ],
+        "quality": [
+          "stock",
+          "adaptive"
+        ],
+        "correction": [
+          "adaptive_p02",
+          "p02_adaptations_off",
+          "cartesian_native",
+          "none"
+        ],
+        "estimator": [
+          "heading_joseph",
+          "heading_simplified",
+          "cartesian_cv",
+          "cartesian_igg3",
+          "cartesian_iae",
+          "cartesian_igg3_iae",
+          "fixed_alpha",
+          "raw"
+        ],
+        "reconstruction": [
+          "fritsch_carlson_s2",
+          "linear_chord",
+          "monotone_pchip",
+          "disabled"
+        ],
+        "detector": [
+          "oak",
+          "oxford",
+          "oxford_stream",
+          "native"
+        ],
+        "cadence": [
+          "source",
+          "window"
+        ],
+        "length": [
+          "renaudin",
+          "fallback"
+        ],
+        "motion": [
+          "gps_stationary",
+          "imm",
+          "zheng"
+        ],
+        "iod": [
+          "live_hmm",
+          "magio",
+          "ios_hmm"
+        ],
+        "lane": [
+          "gnss",
+          "environment",
+          "gnss_only"
+        ]
+      },
+      "previous_distinct_after_walking_closure": 16,
+      "screen_pair_coverage": {
+        "covered": 519,
+        "eligible": 585
+      },
+      "registered_screen_cells": [
+        {
+          "id": "w00",
+          "mode": "walking",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "oak",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "previous_cell": "w-oak-renaudin-source-gnss"
+        },
+        {
+          "id": "w01",
+          "mode": "walking",
+          "preprocess": "legacy",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "oak",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "previous_cell": null
+        },
+        {
+          "id": "w02",
+          "mode": "walking",
+          "preprocess": "p01",
+          "quality": "adaptive",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "oak",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "previous_cell": null
+        },
+        {
+          "id": "w03",
+          "mode": "walking",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "p02_adaptations_off",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "oak",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "previous_cell": null
+        },
+        {
+          "id": "w04",
+          "mode": "walking",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_simplified",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "oak",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "previous_cell": null
+        },
+        {
+          "id": "w05",
+          "mode": "walking",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "cartesian_native",
+          "estimator": "cartesian_cv",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "oak",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "previous_cell": null
+        },
+        {
+          "id": "w06",
+          "mode": "walking",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "cartesian_native",
+          "estimator": "cartesian_igg3",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "oak",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "previous_cell": null
+        },
+        {
+          "id": "w07",
+          "mode": "walking",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "cartesian_native",
+          "estimator": "cartesian_iae",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "oak",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "previous_cell": null
+        },
+        {
+          "id": "w08",
+          "mode": "walking",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "cartesian_native",
+          "estimator": "cartesian_igg3_iae",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "oak",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "previous_cell": null
+        },
+        {
+          "id": "w09",
+          "mode": "walking",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "none",
+          "estimator": "fixed_alpha",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "oak",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "previous_cell": null
+        },
+        {
+          "id": "w10",
+          "mode": "walking",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "none",
+          "estimator": "raw",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "oak",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "previous_cell": null
+        },
+        {
+          "id": "w11",
+          "mode": "walking",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "linear_chord",
+          "detector": "oak",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "previous_cell": null
+        },
+        {
+          "id": "w12",
+          "mode": "walking",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "monotone_pchip",
+          "detector": "oak",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "previous_cell": null
+        },
+        {
+          "id": "w13",
+          "mode": "walking",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "disabled",
+          "detector": "oak",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "previous_cell": null
+        },
+        {
+          "id": "w14",
+          "mode": "walking",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "oxford",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "previous_cell": "w-oxford-renaudin-source-gnss"
+        },
+        {
+          "id": "w15",
+          "mode": "walking",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "oxford_stream",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "previous_cell": null
+        },
+        {
+          "id": "w16",
+          "mode": "walking",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "native",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "previous_cell": null
+        },
+        {
+          "id": "w17",
+          "mode": "walking",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "oak",
+          "cadence": "window",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "previous_cell": "w-oak-renaudin-window-gnss"
+        },
+        {
+          "id": "w18",
+          "mode": "walking",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "oak",
+          "cadence": "source",
+          "length": "fallback",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "previous_cell": "w-oak-fallback-source-gnss"
+        },
+        {
+          "id": "w19",
+          "mode": "walking",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "oak",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "imm",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "previous_cell": null
+        },
+        {
+          "id": "w20",
+          "mode": "walking",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "oak",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "zheng",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "previous_cell": null
+        },
+        {
+          "id": "w21",
+          "mode": "walking",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "oak",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "magio",
+          "lane": "gnss",
+          "previous_cell": null
+        },
+        {
+          "id": "w22",
+          "mode": "walking",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "oak",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "ios_hmm",
+          "lane": "gnss",
+          "previous_cell": null
+        },
+        {
+          "id": "w23",
+          "mode": "walking",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "oak",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "environment",
+          "previous_cell": "w-oak-renaudin-source-environment"
+        },
+        {
+          "id": "w24",
+          "mode": "walking",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "oak",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss_only",
+          "previous_cell": null
+        },
+        {
+          "id": "w25",
+          "mode": "walking",
+          "preprocess": "legacy",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "oxford",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "previous_cell": null
+        },
+        {
+          "id": "w26",
+          "mode": "walking",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "oak",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "imm",
+          "iod": "live_hmm",
+          "lane": "environment",
+          "previous_cell": null
+        },
+        {
+          "id": "w27",
+          "mode": "walking",
+          "preprocess": "legacy",
+          "quality": "adaptive",
+          "correction": "p02_adaptations_off",
+          "estimator": "heading_simplified",
+          "reconstruction": "monotone_pchip",
+          "detector": "native",
+          "cadence": "window",
+          "length": "fallback",
+          "motion": "gps_stationary",
+          "iod": "magio",
+          "lane": "environment",
+          "previous_cell": null
+        },
+        {
+          "id": "w28",
+          "mode": "walking",
+          "preprocess": "legacy",
+          "quality": "adaptive",
+          "correction": "cartesian_native",
+          "estimator": "cartesian_igg3",
+          "reconstruction": "linear_chord",
+          "detector": "native",
+          "cadence": "window",
+          "length": "fallback",
+          "motion": "zheng",
+          "iod": "magio",
+          "lane": "gnss_only",
+          "previous_cell": null
+        },
+        {
+          "id": "w29",
+          "mode": "walking",
+          "preprocess": "legacy",
+          "quality": "adaptive",
+          "correction": "none",
+          "estimator": "fixed_alpha",
+          "reconstruction": "monotone_pchip",
+          "detector": "oxford_stream",
+          "cadence": "window",
+          "length": "fallback",
+          "motion": "zheng",
+          "iod": "ios_hmm",
+          "lane": "gnss",
+          "previous_cell": null
+        },
+        {
+          "id": "w30",
+          "mode": "walking",
+          "preprocess": "legacy",
+          "quality": "stock",
+          "correction": "cartesian_native",
+          "estimator": "cartesian_cv",
+          "reconstruction": "disabled",
+          "detector": "oxford",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "zheng",
+          "iod": "ios_hmm",
+          "lane": "environment",
+          "previous_cell": null
+        },
+        {
+          "id": "w31",
+          "mode": "walking",
+          "preprocess": "p01",
+          "quality": "adaptive",
+          "correction": "none",
+          "estimator": "raw",
+          "reconstruction": "disabled",
+          "detector": "oxford",
+          "cadence": "window",
+          "length": "fallback",
+          "motion": "imm",
+          "iod": "ios_hmm",
+          "lane": "environment",
+          "previous_cell": null
+        },
+        {
+          "id": "w32",
+          "mode": "walking",
+          "preprocess": "p01",
+          "quality": "adaptive",
+          "correction": "cartesian_native",
+          "estimator": "cartesian_igg3_iae",
+          "reconstruction": "linear_chord",
+          "detector": "oxford_stream",
+          "cadence": "source",
+          "length": "fallback",
+          "motion": "imm",
+          "iod": "magio",
+          "lane": "gnss",
+          "previous_cell": null
+        },
+        {
+          "id": "w33",
+          "mode": "walking",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "p02_adaptations_off",
+          "estimator": "heading_simplified",
+          "reconstruction": "monotone_pchip",
+          "detector": "oxford",
+          "cadence": "window",
+          "length": "renaudin",
+          "motion": "zheng",
+          "iod": "ios_hmm",
+          "lane": "gnss_only",
+          "previous_cell": null
+        },
+        {
+          "id": "w34",
+          "mode": "walking",
+          "preprocess": "p01",
+          "quality": "adaptive",
+          "correction": "cartesian_native",
+          "estimator": "cartesian_iae",
+          "reconstruction": "monotone_pchip",
+          "detector": "oxford_stream",
+          "cadence": "window",
+          "length": "renaudin",
+          "motion": "imm",
+          "iod": "magio",
+          "lane": "gnss_only",
+          "previous_cell": null
+        },
+        {
+          "id": "w35",
+          "mode": "walking",
+          "preprocess": "legacy",
+          "quality": "stock",
+          "correction": "none",
+          "estimator": "fixed_alpha",
+          "reconstruction": "disabled",
+          "detector": "native",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "zheng",
+          "iod": "magio",
+          "lane": "gnss_only",
+          "previous_cell": null
+        }
+      ],
+      "remaining_after_registered_screen_and_previous": 69073
+    },
+    "running": {
+      "theoretical": 16796160,
+      "technically_compatible": 34560,
+      "incompatible_by_first_exclusion": {
+        "median_mad": {
+          "count": 2799360,
+          "axis": "preprocess",
+          "reason": "Uses symmetric batch windows; incompatible as causal live replacement"
+        },
+        "zheng_batch": {
+          "count": 2799360,
+          "axis": "preprocess",
+          "reason": "Needs future dwell end and dense sampling"
+        },
+        "adhinugraha": {
+          "count": 2799360,
+          "axis": "preprocess",
+          "reason": "Adapter differs from published convex-hull algorithm and has no Record selection seam"
+        },
+        "mobile_gvio": {
+          "count": 2799360,
+          "axis": "preprocess",
+          "reason": "Standalone comparison with signal contracts not supplied by all phone traces"
+        },
+        "nis_only": {
+          "count": 1119744,
+          "axis": "correction",
+          "reason": "Distance error increased; these factor-targeted probes lack preregistered standalone runtime levels here"
+        },
+        "unified": {
+          "count": 497664,
+          "axis": "estimator",
+          "reason": "H3 joint screen failed and posterior interface has no compatible existing Record ownership seam"
+        },
+        "krumm_hmm": {
+          "count": 663552,
+          "axis": "reconstruction",
+          "reason": "No comparable workout graph/time support in integrated datasets"
+        },
+        "server_route": {
+          "count": 663552,
+          "axis": "reconstruction",
+          "reason": "Server route choice is separate from local display and saved measurement; no authorized provider call"
+        },
+        "xu_author_Xu": {
+          "count": 663552,
+          "axis": "detector",
+          "reason": "Conflicts with established native-authority and false count policy; observational research remains registered"
+        },
+        "verisense": {
+          "count": 663552,
+          "axis": "detector",
+          "reason": "No causal phone Record adapter and distinct sensor placement"
+        },
+        "spectral": {
+          "count": 442368,
+          "axis": "cadence",
+          "reason": "No integrated confidence/provenance contract; foot reference is evaluation only"
+        },
+        "weinberg_height": {
+          "count": 294912,
+          "axis": "length",
+          "reason": "Raw step-range ownership missing; older coefficients retained as evidence"
+        },
+        "spang": {
+          "count": 98304,
+          "axis": "motion",
+          "reason": "Not seconds-scale exercise stop/resume or online availability"
+        },
+        "skog": {
+          "count": 98304,
+          "axis": "motion",
+          "reason": "Hand-held phone stop classification is a different task"
+        },
+        "depedo": {
+          "count": 98304,
+          "axis": "motion",
+          "reason": "No deployable Record substitute; nuisance and jogging errors retained"
+        },
+        "deepiod_a_b_c": {
+          "count": 49152,
+          "axis": "iod",
+          "reason": "SHL iOS profile cannot synthesize Android permissions or channels"
+        },
+        "cap_alstm": {
+          "count": 49152,
+          "axis": "iod",
+          "reason": "Author model weights/splits unavailable; rights constraints"
+        },
+        "yoo_zhu": {
+          "count": 49152,
+          "axis": "iod",
+          "reason": "Lux/CN0 cannot be reconstructed from unavailable iOS signals; advisory evidence is not metric authority"
+        },
+        "step_pdr": {
+          "count": 36864,
+          "axis": "lane",
+          "reason": "No native or equivalent truth-bearing joint stream across all requested cohorts"
+        },
+        "correction_estimator_interface": {
+          "count": 76032,
+          "reason": "P02 needs heading innovation/covariance and Q/R injection; Cartesian CV owns its own update; Fixed Alpha and Raw Display expose no innovation state."
+        }
+      },
+      "running_unidentifiable_pedestrian_choices": 33120,
+      "runtime_levels": {
+        "preprocess": [
+          "p01",
+          "legacy"
+        ],
+        "quality": [
+          "stock",
+          "adaptive"
+        ],
+        "correction": [
+          "adaptive_p02",
+          "p02_adaptations_off",
+          "cartesian_native",
+          "none"
+        ],
+        "estimator": [
+          "heading_joseph",
+          "heading_simplified",
+          "cartesian_cv",
+          "cartesian_igg3",
+          "cartesian_iae",
+          "cartesian_igg3_iae",
+          "fixed_alpha",
+          "raw"
+        ],
+        "reconstruction": [
+          "fritsch_carlson_s2",
+          "linear_chord",
+          "monotone_pchip",
+          "disabled"
+        ],
+        "detector": [
+          "native",
+          "xu_observational"
+        ],
+        "cadence": [
+          "source",
+          "window"
+        ],
+        "length": [
+          "renaudin",
+          "fallback"
+        ],
+        "motion": [
+          "gps_stationary",
+          "imm",
+          "zheng"
+        ],
+        "iod": [
+          "live_hmm",
+          "magio",
+          "ios_hmm"
+        ],
+        "lane": [
+          "gnss",
+          "environment",
+          "gnss_only"
+        ]
+      },
+      "previous_distinct_after_walking_closure": 4,
+      "screen_pair_coverage": {
+        "covered": 328,
+        "eligible": 365
+      },
+      "registered_screen_cells": [
+        {
+          "id": "r00",
+          "mode": "running",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "xu_observational",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "previous_cell": "r-gps_stationary-live_hmm"
+        },
+        {
+          "id": "r01",
+          "mode": "running",
+          "preprocess": "legacy",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "xu_observational",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "previous_cell": null
+        },
+        {
+          "id": "r02",
+          "mode": "running",
+          "preprocess": "p01",
+          "quality": "adaptive",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "xu_observational",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "previous_cell": null
+        },
+        {
+          "id": "r03",
+          "mode": "running",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "p02_adaptations_off",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "xu_observational",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "previous_cell": null
+        },
+        {
+          "id": "r04",
+          "mode": "running",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_simplified",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "xu_observational",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "previous_cell": null
+        },
+        {
+          "id": "r05",
+          "mode": "running",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "cartesian_native",
+          "estimator": "cartesian_cv",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "xu_observational",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "previous_cell": null
+        },
+        {
+          "id": "r06",
+          "mode": "running",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "cartesian_native",
+          "estimator": "cartesian_igg3",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "xu_observational",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "previous_cell": null
+        },
+        {
+          "id": "r07",
+          "mode": "running",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "cartesian_native",
+          "estimator": "cartesian_iae",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "xu_observational",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "previous_cell": null
+        },
+        {
+          "id": "r08",
+          "mode": "running",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "cartesian_native",
+          "estimator": "cartesian_igg3_iae",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "xu_observational",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "previous_cell": null
+        },
+        {
+          "id": "r09",
+          "mode": "running",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "none",
+          "estimator": "fixed_alpha",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "xu_observational",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "previous_cell": null
+        },
+        {
+          "id": "r10",
+          "mode": "running",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "none",
+          "estimator": "raw",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "xu_observational",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "previous_cell": null
+        },
+        {
+          "id": "r11",
+          "mode": "running",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "linear_chord",
+          "detector": "xu_observational",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "previous_cell": null
+        },
+        {
+          "id": "r12",
+          "mode": "running",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "monotone_pchip",
+          "detector": "xu_observational",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "previous_cell": null
+        },
+        {
+          "id": "r13",
+          "mode": "running",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "disabled",
+          "detector": "xu_observational",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "previous_cell": null
+        },
+        {
+          "id": "r14",
+          "mode": "running",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "xu_observational",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "imm",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "previous_cell": "r-imm-live_hmm"
+        },
+        {
+          "id": "r15",
+          "mode": "running",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "xu_observational",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "zheng",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "previous_cell": null
+        },
+        {
+          "id": "r16",
+          "mode": "running",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "xu_observational",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "magio",
+          "lane": "gnss",
+          "previous_cell": "r-gps_stationary-magio"
+        },
+        {
+          "id": "r17",
+          "mode": "running",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "xu_observational",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "ios_hmm",
+          "lane": "gnss",
+          "previous_cell": null
+        },
+        {
+          "id": "r18",
+          "mode": "running",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "xu_observational",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "imm",
+          "iod": "magio",
+          "lane": "gnss",
+          "previous_cell": "r-imm-magio"
+        },
+        {
+          "id": "r19",
+          "mode": "running",
+          "preprocess": "legacy",
+          "quality": "stock",
+          "correction": "cartesian_native",
+          "estimator": "cartesian_cv",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "xu_observational",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "previous_cell": null
+        },
+        {
+          "id": "r20",
+          "mode": "running",
+          "preprocess": "legacy",
+          "quality": "adaptive",
+          "correction": "none",
+          "estimator": "raw",
+          "reconstruction": "linear_chord",
+          "detector": "xu_observational",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "zheng",
+          "iod": "ios_hmm",
+          "lane": "gnss",
+          "previous_cell": null
+        },
+        {
+          "id": "r21",
+          "mode": "running",
+          "preprocess": "legacy",
+          "quality": "adaptive",
+          "correction": "cartesian_native",
+          "estimator": "cartesian_igg3",
+          "reconstruction": "monotone_pchip",
+          "detector": "xu_observational",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "zheng",
+          "iod": "magio",
+          "lane": "gnss",
+          "previous_cell": null
+        },
+        {
+          "id": "r22",
+          "mode": "running",
+          "preprocess": "p01",
+          "quality": "adaptive",
+          "correction": "p02_adaptations_off",
+          "estimator": "heading_simplified",
+          "reconstruction": "disabled",
+          "detector": "xu_observational",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "zheng",
+          "iod": "magio",
+          "lane": "gnss",
+          "previous_cell": null
+        },
+        {
+          "id": "r23",
+          "mode": "running",
+          "preprocess": "legacy",
+          "quality": "stock",
+          "correction": "p02_adaptations_off",
+          "estimator": "heading_simplified",
+          "reconstruction": "disabled",
+          "detector": "xu_observational",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "imm",
+          "iod": "ios_hmm",
+          "lane": "gnss",
+          "previous_cell": null
+        },
+        {
+          "id": "r24",
+          "mode": "running",
+          "preprocess": "p01",
+          "quality": "adaptive",
+          "correction": "cartesian_native",
+          "estimator": "cartesian_iae",
+          "reconstruction": "linear_chord",
+          "detector": "xu_observational",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "imm",
+          "iod": "magio",
+          "lane": "gnss",
+          "previous_cell": null
+        },
+        {
+          "id": "r25",
+          "mode": "running",
+          "preprocess": "p01",
+          "quality": "adaptive",
+          "correction": "none",
+          "estimator": "fixed_alpha",
+          "reconstruction": "monotone_pchip",
+          "detector": "xu_observational",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "imm",
+          "iod": "ios_hmm",
+          "lane": "gnss",
+          "previous_cell": null
+        },
+        {
+          "id": "r26",
+          "mode": "running",
+          "preprocess": "legacy",
+          "quality": "adaptive",
+          "correction": "cartesian_native",
+          "estimator": "cartesian_igg3_iae",
+          "reconstruction": "linear_chord",
+          "detector": "xu_observational",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "imm",
+          "iod": "ios_hmm",
+          "lane": "gnss",
+          "previous_cell": null
+        }
+      ],
+      "remaining_after_registered_screen_and_previous": 34533
+    },
+    "cycling": {
+      "theoretical": 138240,
+      "technically_compatible": 1440,
+      "incompatible_by_first_exclusion": {
+        "median_mad": {
+          "count": 23040,
+          "axis": "preprocess",
+          "reason": "Uses symmetric batch windows; incompatible as causal live replacement"
+        },
+        "zheng_batch": {
+          "count": 23040,
+          "axis": "preprocess",
+          "reason": "Needs future dwell end and dense sampling"
+        },
+        "adhinugraha": {
+          "count": 23040,
+          "axis": "preprocess",
+          "reason": "Adapter differs from published convex-hull algorithm and has no Record selection seam"
+        },
+        "mobile_gvio": {
+          "count": 23040,
+          "axis": "preprocess",
+          "reason": "Standalone comparison with signal contracts not supplied by all phone traces"
+        },
+        "nis_only": {
+          "count": 9216,
+          "axis": "correction",
+          "reason": "Distance error increased; these factor-targeted probes lack preregistered standalone runtime levels here"
+        },
+        "krumm_hmm": {
+          "count": 6144,
+          "axis": "reconstruction",
+          "reason": "No comparable workout graph/time support in integrated datasets"
+        },
+        "server_route": {
+          "count": 6144,
+          "axis": "reconstruction",
+          "reason": "Server route choice is separate from local display and saved measurement; no authorized provider call"
+        },
+        "spang": {
+          "count": 6144,
+          "axis": "motion",
+          "reason": "Not seconds-scale exercise stop/resume or online availability"
+        },
+        "deepiod_a_b_c": {
+          "count": 3072,
+          "axis": "iod",
+          "reason": "SHL iOS profile cannot synthesize Android permissions or channels"
+        },
+        "cap_alstm": {
+          "count": 3072,
+          "axis": "iod",
+          "reason": "Author model weights/splits unavailable; rights constraints"
+        },
+        "yoo_zhu": {
+          "count": 3072,
+          "axis": "iod",
+          "reason": "Lux/CN0 cannot be reconstructed from unavailable iOS signals; advisory evidence is not metric authority"
+        },
+        "cycling_steps": {
+          "count": 4608,
+          "axis": "lane",
+          "reason": "Forbidden measurement interpretation regardless of sensor presence"
+        },
+        "correction_estimator_interface": {
+          "count": 3168,
+          "reason": "P02 needs heading innovation/covariance and Q/R injection; Cartesian CV owns its own update; Fixed Alpha and Raw Display expose no innovation state."
+        }
+      },
+      "running_unidentifiable_pedestrian_choices": 0,
+      "runtime_levels": {
+        "preprocess": [
+          "p01",
+          "legacy"
+        ],
+        "quality": [
+          "stock",
+          "adaptive"
+        ],
+        "correction": [
+          "adaptive_p02",
+          "p02_adaptations_off",
+          "cartesian_native",
+          "none"
+        ],
+        "estimator": [
+          "heading_joseph",
+          "heading_simplified",
+          "cartesian_cv",
+          "cartesian_igg3",
+          "cartesian_iae",
+          "cartesian_igg3_iae",
+          "fixed_alpha",
+          "raw"
+        ],
+        "reconstruction": [
+          "fritsch_carlson_s2",
+          "linear_chord",
+          "monotone_pchip",
+          "disabled"
+        ],
+        "motion": [
+          "gps_stationary",
+          "imm",
+          "zheng"
+        ],
+        "iod": [
+          "live_hmm",
+          "magio",
+          "ios_hmm"
+        ],
+        "lane": [
+          "gnss_only"
+        ]
+      },
+      "previous_distinct_after_walking_closure": 20,
+      "screen_pair_coverage": {
+        "covered": 251,
+        "eligible": 281
+      },
+      "registered_screen_cells": [
+        {
+          "id": "c00",
+          "mode": "cycling",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss_only",
+          "previous_cell": "c-heading_joseph-fritsch_carlson_s2"
+        },
+        {
+          "id": "c01",
+          "mode": "cycling",
+          "preprocess": "legacy",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss_only",
+          "previous_cell": null
+        },
+        {
+          "id": "c02",
+          "mode": "cycling",
+          "preprocess": "p01",
+          "quality": "adaptive",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss_only",
+          "previous_cell": null
+        },
+        {
+          "id": "c03",
+          "mode": "cycling",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "p02_adaptations_off",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss_only",
+          "previous_cell": "c-heading_joseph-fixed"
+        },
+        {
+          "id": "c04",
+          "mode": "cycling",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_simplified",
+          "reconstruction": "fritsch_carlson_s2",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss_only",
+          "previous_cell": "c-heading_simplified-fritsch_carlson_s2"
+        },
+        {
+          "id": "c05",
+          "mode": "cycling",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "cartesian_native",
+          "estimator": "cartesian_cv",
+          "reconstruction": "fritsch_carlson_s2",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss_only",
+          "previous_cell": "c-cartesian_cv-fritsch_carlson_s2"
+        },
+        {
+          "id": "c06",
+          "mode": "cycling",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "cartesian_native",
+          "estimator": "cartesian_igg3",
+          "reconstruction": "fritsch_carlson_s2",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss_only",
+          "previous_cell": "c-cartesian_igg3-fritsch_carlson_s2"
+        },
+        {
+          "id": "c07",
+          "mode": "cycling",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "cartesian_native",
+          "estimator": "cartesian_iae",
+          "reconstruction": "fritsch_carlson_s2",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss_only",
+          "previous_cell": "c-cartesian_iae-fritsch_carlson_s2"
+        },
+        {
+          "id": "c08",
+          "mode": "cycling",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "cartesian_native",
+          "estimator": "cartesian_igg3_iae",
+          "reconstruction": "fritsch_carlson_s2",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss_only",
+          "previous_cell": "c-cartesian_igg3_iae-fritsch_carlson_s2"
+        },
+        {
+          "id": "c09",
+          "mode": "cycling",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "none",
+          "estimator": "fixed_alpha",
+          "reconstruction": "fritsch_carlson_s2",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss_only",
+          "previous_cell": null
+        },
+        {
+          "id": "c10",
+          "mode": "cycling",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "none",
+          "estimator": "raw",
+          "reconstruction": "fritsch_carlson_s2",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss_only",
+          "previous_cell": null
+        },
+        {
+          "id": "c11",
+          "mode": "cycling",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "linear_chord",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss_only",
+          "previous_cell": "c-heading_joseph-linear_chord"
+        },
+        {
+          "id": "c12",
+          "mode": "cycling",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "monotone_pchip",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss_only",
+          "previous_cell": "c-heading_joseph-monotone_pchip"
+        },
+        {
+          "id": "c13",
+          "mode": "cycling",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "disabled",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss_only",
+          "previous_cell": null
+        },
+        {
+          "id": "c14",
+          "mode": "cycling",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "motion": "imm",
+          "iod": "live_hmm",
+          "lane": "gnss_only",
+          "previous_cell": null
+        },
+        {
+          "id": "c15",
+          "mode": "cycling",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "motion": "zheng",
+          "iod": "live_hmm",
+          "lane": "gnss_only",
+          "previous_cell": null
+        },
+        {
+          "id": "c16",
+          "mode": "cycling",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "motion": "gps_stationary",
+          "iod": "magio",
+          "lane": "gnss_only",
+          "previous_cell": null
+        },
+        {
+          "id": "c17",
+          "mode": "cycling",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "motion": "gps_stationary",
+          "iod": "ios_hmm",
+          "lane": "gnss_only",
+          "previous_cell": null
+        },
+        {
+          "id": "c18",
+          "mode": "cycling",
+          "preprocess": "legacy",
+          "quality": "stock",
+          "correction": "cartesian_native",
+          "estimator": "cartesian_cv",
+          "reconstruction": "fritsch_carlson_s2",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss_only",
+          "previous_cell": null
+        },
+        {
+          "id": "c19",
+          "mode": "cycling",
+          "preprocess": "p01",
+          "quality": "adaptive",
+          "correction": "p02_adaptations_off",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss_only",
+          "previous_cell": null
+        },
+        {
+          "id": "c20",
+          "mode": "cycling",
+          "preprocess": "legacy",
+          "quality": "adaptive",
+          "correction": "p02_adaptations_off",
+          "estimator": "heading_simplified",
+          "reconstruction": "monotone_pchip",
+          "motion": "imm",
+          "iod": "ios_hmm",
+          "lane": "gnss_only",
+          "previous_cell": null
+        },
+        {
+          "id": "c21",
+          "mode": "cycling",
+          "preprocess": "legacy",
+          "quality": "adaptive",
+          "correction": "none",
+          "estimator": "fixed_alpha",
+          "reconstruction": "linear_chord",
+          "motion": "zheng",
+          "iod": "magio",
+          "lane": "gnss_only",
+          "previous_cell": null
+        },
+        {
+          "id": "c22",
+          "mode": "cycling",
+          "preprocess": "legacy",
+          "quality": "adaptive",
+          "correction": "cartesian_native",
+          "estimator": "cartesian_iae",
+          "reconstruction": "disabled",
+          "motion": "imm",
+          "iod": "magio",
+          "lane": "gnss_only",
+          "previous_cell": null
+        },
+        {
+          "id": "c23",
+          "mode": "cycling",
+          "preprocess": "legacy",
+          "quality": "stock",
+          "correction": "none",
+          "estimator": "raw",
+          "reconstruction": "disabled",
+          "motion": "zheng",
+          "iod": "ios_hmm",
+          "lane": "gnss_only",
+          "previous_cell": null
+        },
+        {
+          "id": "c24",
+          "mode": "cycling",
+          "preprocess": "p01",
+          "quality": "adaptive",
+          "correction": "cartesian_native",
+          "estimator": "cartesian_igg3",
+          "reconstruction": "monotone_pchip",
+          "motion": "zheng",
+          "iod": "magio",
+          "lane": "gnss_only",
+          "previous_cell": null
+        },
+        {
+          "id": "c25",
+          "mode": "cycling",
+          "preprocess": "p01",
+          "quality": "adaptive",
+          "correction": "cartesian_native",
+          "estimator": "cartesian_igg3_iae",
+          "reconstruction": "linear_chord",
+          "motion": "imm",
+          "iod": "ios_hmm",
+          "lane": "gnss_only",
+          "previous_cell": null
+        },
+        {
+          "id": "c26",
+          "mode": "cycling",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "p02_adaptations_off",
+          "estimator": "heading_simplified",
+          "reconstruction": "disabled",
+          "motion": "zheng",
+          "iod": "magio",
+          "lane": "gnss_only",
+          "previous_cell": null
+        },
+        {
+          "id": "c27",
+          "mode": "cycling",
+          "preprocess": "legacy",
+          "quality": "adaptive",
+          "correction": "none",
+          "estimator": "raw",
+          "reconstruction": "monotone_pchip",
+          "motion": "imm",
+          "iod": "ios_hmm",
+          "lane": "gnss_only",
+          "previous_cell": null
+        }
+      ],
+      "remaining_after_registered_screen_and_previous": 1401
+    }
+  }
+}
