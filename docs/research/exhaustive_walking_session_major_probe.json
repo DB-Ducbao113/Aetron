@@ -1,0 +1,83 @@
+{
+  "status": "COMPLETED_CANDIDATE_FROZEN_CONTROL_INTERRUPTED",
+  "campaign_evaluations_added": 0,
+  "exact_reuse_activated": false,
+  "input_sha256": "30f2ce493b6f613d5a6e21112cbda5b69fec102a9c9f5f974c48ffe69e558e4b",
+  "frozen_runtime": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+  "frozen_adapter_sha256": "61e7295f2b7e808b9d9a0642798b73c3df88fdf505bf9cff0f7649f90b410374",
+  "candidate_adapter_sha256": "1db52022f75cc1c41e47a44faea116e02d3567b2bf7fe4cc8491a1b91bc8d52f",
+  "cells": [
+    "ex-w-00000",
+    "ex-w-00027"
+  ],
+  "workouts_per_configuration": 203,
+  "normalized_variable_fields": [
+    "host_record_save_us",
+    "worker_input.workout.id",
+    "worker_input.workout.client_research_result_json.session_id",
+    "worker_input.workout.client_research_result_json.audit.preprocessing_latency_us_per_sample"
+  ],
+  "completed_candidate_client_rows": 406,
+  "completed_candidate_worker_rows": 406,
+  "candidate_worker_rows_exact_against_frozen_receipts": 406,
+  "candidate_length_pair_matches": {
+    "saved_client_worker_payload": 203,
+    "final_worker": 203
+  },
+  "interrupted_frozen_client_rows_exact_against_candidate": 401,
+  "interrupted_frozen_client_rows_by_configuration": {
+    "ex-w-00000": 203,
+    "ex-w-00027": 198
+  },
+  "archive_receipt_sha256": [
+    "df7301248defca962e1a7529133376f5fd89c93c510e6e6c6d31559116566a53",
+    "066f7bf9a8b3cdd68c7e914c9644862b0a6566c93fce09c637d2cd5292505d5d"
+  ],
+  "artifact_sha256": {
+    "candidate_client": "d11cc2c18e4cca6ddd532869675ccee200c0b4cdb4dc05afb8aee6bcf765e043",
+    "candidate_worker": "1f6624739ddf0231a413a597c3c7e897be35e5f1d10d01db442ebd8860308b1c",
+    "interrupted_frozen_client": "e041e4544fcc61c0c7c5d78f5713c615d98d83ca1f2610b84e072a094318b8bb"
+  },
+  "candidate_record_timing": {
+    "median_host_record_save_us": 143554.0,
+    "median_preprocessing_latency_us_per_sample": 1.6020833333333333
+  },
+  "watchdogs": {
+    "initial": {
+      "status": -15,
+      "engineering_reservation_gib": 8.0,
+      "peak_tree_gib": {
+        "control": 0.0,
+        "candidate": 2.921844482421875
+      },
+      "elapsed_s": 73.8248250419274,
+      "watchdog_stop": {
+        "rss_by_tree_gib": {
+          "engineering": 2.078460693359375,
+          "campaign": 5.079254150390625
+        },
+        "pressure_level": 2,
+        "phase": "candidate",
+        "live_reserved_gib": 22.0
+      }
+    },
+    "retry": {
+      "status": -15,
+      "engineering_reservation_gib": 8.0,
+      "peak_tree_gib": {
+        "control": 3.854522705078125,
+        "candidate": 3.625518798828125
+      },
+      "elapsed_s": 151.62304512504488,
+      "watchdog_stop": {
+        "rss_by_tree_gib": {
+          "engineering": 2.6993560791015625,
+          "campaign": 4.421051025390625
+        },
+        "pressure_level": 2,
+        "phase": "control",
+        "live_reserved_gib": 22.0
+      }
+    }
+  }
+}

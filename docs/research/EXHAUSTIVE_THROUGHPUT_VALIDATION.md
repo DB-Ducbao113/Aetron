@@ -29,6 +29,12 @@ Both adapters replayed all 28 Cycling workouts through two batches covering six 
 
 These wall times and sampled memory peaks describe the two engineering trials. Live throughput still needs repeated measurements at normal batch sizes and full Walking and Running parity checks. Changing the interleaving of workout and configuration processing also requires checks for retained process state and Isar behavior at longer batch sizes. The live scheduler continues to use the frozen adapter.
 
+## Walking pilot under the live memory budget
+
+The isolated single-decode adapter finished all 203 Caramaschi workouts for each of `ex-w-00000` and `ex-w-00027`. All 406 finalized worker outputs matched the frozen campaign receipts. The two cells differ only in the step-length option. Their 203 complete client and worker-input pairs and 203 finalized worker pairs matched after validating generated session identity and comparing measured latency separately.
+
+The watchdog ended the first trial on macOS memory pressure. On retry, the candidate finished and the frozen control emitted 401 matching client payloads before pressure stopped it. The control includes all 203 rows for the first cell and 198 for the second. The host did not complete the paired control or its Deno stage in this trial. The engineering run adds zero campaign evaluations and supplies no Walking throughput estimate. [Walking checksums and memory-pressure evidence](exhaustive_walking_session_major_probe.json)
+
 ## Exact reuse evidence
 
 The exact-equivalence audit preserves all 105,120 registrations. Nine Walking length pairs match across 1,827 workouts, and seven Running source-arbitration pairs match across 616. Walking arbitration has observed counterexamples. The two supported inactivity rules project 47,520 groups, with further hypotheses awaiting physical pair evidence. Campaign accounting credits zero exact reused evaluations. An evidence path for reuse must preserve the donor and target IDs, frozen input and raw result custody, while reporting target host timing as unavailable. [Equivalence audit and scope](EXHAUSTIVE_CONFIGURATION_EQUIVALENCE.md)
