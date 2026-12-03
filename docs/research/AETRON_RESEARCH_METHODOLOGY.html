@@ -1,0 +1,2272 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Aetron | Research Methodology &amp; Experimental Evidence</title>
+<style>
+  :root {
+    color: #111;
+    background: #fff;
+    font-family: Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.56;
+    --rule: #c7c7c7;
+    --quiet: #555;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  header, main, footer { max-width: 82rem; margin: auto; padding-inline: clamp(1rem, 4vw, 4rem); }
+  header { padding-top: clamp(2rem, 7vw, 5.5rem); }
+  .overline, .status {
+    font-size: .8rem;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    font-weight: bold;
+  }
+  h1, h2, h3, p { margin: 0; }
+  h1 {
+    max-width: 20ch;
+    margin-block: .6rem 1rem;
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    line-height: 1.04;
+    letter-spacing: -.055em;
+  }
+  h2 { font-size: clamp(1.8rem, 3.6vw, 2.75rem); line-height: 1.14; letter-spacing: -.03em; }
+  h3 { font-size: 1.11rem; line-height: 1.3; margin-top: 1.5rem; }
+  p { max-width: 85ch; margin-top: .8rem; }
+  .lead { font-size: 1.18rem; }
+  nav { border-block: 1px solid #111; margin-top: clamp(2rem, 5vw, 3.8rem); }
+  nav ul { display: flex; flex-wrap: wrap; gap: .35rem 1.35rem; margin: 0; padding: .7rem 0; list-style: none; }
+  nav a { display: inline-block; padding: .2rem 0; font-size: .87rem; }
+  a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .19em; }
+  a:hover { text-decoration-thickness: 2px; }
+  :focus-visible { outline: 2px solid #111; outline-offset: 3px; }
+  .skip { position: absolute; top: .8rem; left: 1rem; transform: translateY(-200%); padding: .4rem; background: #fff; }
+  .skip:focus { transform: translateY(0); }
+  section { padding-block: 2.3rem 2.65rem; border-bottom: 1px solid var(--rule); scroll-margin-top: 1rem; }
+  section:first-child { padding-top: 2rem; }
+  footer { padding-block: 1.4rem 2.4rem; font-size: .86rem; }
+  .sources, .secondary { color: var(--quiet); font-size: .86rem; }
+  .definitions { display: grid; grid-template-columns: minmax(10rem, 15rem) 1fr; margin: .8rem 0 0; }
+  .definitions dt, .definitions dd { padding: .48rem 0; border-top: 1px solid var(--rule); }
+  .definitions dt { font-weight: bold; padding-right: 1rem; }
+  .definitions dd { margin: 0; }
+  .flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: .5rem; padding: 0; margin: .75rem 0; list-style: none; }
+  .flow li { display: flex; gap: .4rem; align-items: center; padding: .42rem .7rem; border: 1px solid var(--rule); font-size: .88rem; }
+  .flow li:not(:last-child)::after { content: '→'; padding-left: .3rem; }
+  .architecture { margin: .7rem 0; }
+  .architecture figcaption { padding: .5rem 0; font-weight: bold; }
+  blockquote { margin: 1.25rem 0 0; border-left: 2px solid #111; padding: .35rem 1rem; font-weight: bold; }
+  .table-scroll { overflow-x: auto; margin: .9rem 0; }
+  table { width: 100%; border-collapse: collapse; text-align: left; font-size: .91rem; }
+  caption { text-align: left; font-weight: bold; padding: .3rem 0 .5rem; }
+  th, td { padding: .52rem .58rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  thead th { border-block: 1px solid #111; }
+  tbody th { font-weight: bold; }
+  .matrix { min-width: 40rem; }
+  .matrix th { width: 23%; }
+  .totals { min-width: 39rem; font-variant-numeric: tabular-nums; }
+  .totals tbody tr:last-child { border-top: 2px solid #111; font-weight: bold; }
+  .benchmark { min-width: 67rem; }
+  .evidence { min-width: 57rem; }
+  .evidence td:nth-child(3) { min-width: 11rem; }
+  .benchmark td:nth-child(8) { min-width: 10rem; }
+  details { border-top: 1px solid var(--rule); }
+  details:last-of-type { border-bottom: 1px solid var(--rule); }
+  details:first-of-type { margin-top: .9rem; }
+  details[open] { padding-bottom: .65rem; }
+  summary { cursor: pointer; padding: .65rem .15rem; font-weight: bold; }
+  summary small { margin-left: .4rem; color: var(--quiet); font-weight: normal; }
+  .algorithm { scroll-margin-top: 1rem; }
+  .limits, .bibliography { padding-left: 1.4rem; max-width: 95ch; }
+  li + li { margin-top: .3rem; }
+  .flow li + li, nav li + li { margin-top: 0; }
+  code { font: inherit; font-variant-numeric: tabular-nums; font-weight: bold; }
+  .status { border-left: 3px solid #841c1c; padding-left: .6rem; }
+  .field-labels th { min-width: 7.2rem; }
+  .field-summary { min-width: 43rem; }
+  .field-table { min-width: 91rem; }
+  .field-meta td { min-width: 11rem; }
+  .field-meta textarea { width: 100%; min-height: 4rem; resize: vertical; }
+  .field-meta .course-id { min-width: 7rem; }
+  label { display: inline-block; font-weight: bold; }
+  input, select, textarea, button { font: inherit; color: #111; background: #fff; border: 1px solid #767676; border-radius: 0; }
+  input, select, textarea { padding: .34rem .38rem; }
+  input[type="number"] { width: 6.9rem; }
+  .trial-id { width: 5.6rem; }
+  .trial-note { width: 10rem; }
+  .field-date { max-width: 100%; }
+  .field-date label { margin-right: .5rem; }
+  .field-actions { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .8rem; }
+  button { cursor: pointer; padding: .42rem .75rem; }
+  button:hover { border-color: #111; text-decoration: underline; }
+  .numeric { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .print-value { display: none; }
+  @media (max-width: 38rem) {
+    .definitions { display: block; }
+    .definitions dt { padding-bottom: .1rem; }
+    .definitions dd { border: 0; padding-top: 0; }
+    summary small { display: block; margin-left: 1.04rem; }
+  }
+  @page { size: A4 landscape; margin: 12mm; }
+  @media print {
+    body, header, main, footer { max-width: none; margin: 0; padding: 0; }
+    body { font-size: 9pt; line-height: 1.33; }
+    header { padding-bottom: .9rem; }
+    h1 { max-width: none; font-size: 29pt; }
+    h2 { font-size: 20pt; }
+    h3 { font-size: 12pt; }
+    h2, h3, caption, summary { break-after: avoid; }
+    section { padding-block: 1rem; }
+    nav, footer, .skip, .field-actions, .trial-actions, .field-live { display: none; }
+    .table-scroll { overflow: visible; }
+    table, .matrix, .totals, .benchmark, .evidence, .field-summary, .field-table { min-width: 0; font-size: 7.8pt; }
+    .field-meta td, .field-meta .course-id, .field-labels th, .benchmark td:nth-child(8), .evidence td:nth-child(3) { min-width: 0; }
+    td, th { padding: 3pt; overflow-wrap: anywhere; }
+    tr { break-inside: avoid; }
+    thead { display: table-header-group; }
+    input, select, textarea { display: none; }
+    .print-value { display: inline; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .sources, .secondary { font-size: 8pt; }
+  }
+</style>
+</head>
+<body id="top">
+<a href="#content" class="skip">Skip to research content</a>
+<header>
+  <div class="overline">Aetron · Research presentation</div>
+  <h1 lang="en">Research Methodology &amp; Experimental Evidence</h1>
+  <p class="lead">Phương pháp nghiên cứu, cấu hình đã chọn và kết quả kiểm chứng cho Walking, Running và Cycling.</p>
+  <p class="secondary">Thesis supervisor review · 03 Dec 2026 · Field evaluation planned</p>
+  <nav aria-label="Research sections">
+    <ul>
+      <li><a href="#methodology">Methodology</a></li>
+      <li><a href="#architecture">Architecture</a></li>
+      <li><a href="#algorithms">Algorithm evidence</a></li>
+      <li><a href="#selection">Selection</a></li>
+      <li><a href="#benchmark">System benchmark</a></li>
+      <li><a href="#field">Field evaluation</a></li>
+      <li><a href="#references">References</a></li>
+    </ul>
+  </nav>
+</header>
+<main id="content" tabindex="-1">
+
+<section id="methodology" aria-labelledby="methodology-title">
+<h2 id="methodology-title">Research Methodology</h2>
+<p class="lead"><strong>Design Science Research (DSR) combined with Comparative Experimental Evaluation</strong></p>
+<p>DSR phù hợp vì câu hỏi nghiên cứu được trả lời bằng việc xây dựng và đánh giá một hiện vật hoạt động được. Hiện vật là ứng dụng Aetron cho iOS, tích hợp GNSS, cảm biến quán tính và bộ đếm bước theo Walking, Running và Cycling.</p>
+<dl class="definitions">
+  <dt>Design and adaptation</dt><dd>Tái hiện các phương pháp đã công bố khi có dữ liệu, rồi điều chỉnh cho tín hiệu điện thoại, xử lý nhân quả và chính sách từng môn.</dd>
+  <dt>Comparative evaluation</dt><dd>Dùng cùng đầu vào, đối chứng và tiêu chí đã đăng ký để kiểm tra tương tác giữa các thuật toán tương thích.</dd>
+  <dt>Research contribution</dt><dd>Kiến trúc tích hợp theo môn, quy trình đối chiếu từ công thức đến ứng dụng, và bằng chứng thực nghiệm có thể truy vết, gồm cả kết quả bất lợi.</dd>
+</dl>
+<h3>Original DSRM activities</h3>
+<ol class="flow"><li>Problem Identification and Motivation</li><li>Objectives of a Solution</li><li>Design and Development</li><li>Demonstration</li><li>Evaluation</li><li>Communication</li></ol>
+<p class="sources"><a href="https://doi.org/10.2753/MIS0742-1222240302">10.2753/MIS0742-1222240302</a> · <a href="https://www.tandfonline.com/doi/abs/10.2753/MIS0742-1222240302">Journal article</a></p>
+<h3>Aetron’s adapted experimental workflow</h3>
+<ol class="flow"><li>Problem Identification</li><li>Literature Review</li><li>Algorithm Reimplementation and Adaptation</li><li>Reproduction and Verification</li><li>Component Benchmark</li><li>Algorithm Combination Evaluation</li><li>Algorithm Selection</li><li>System Integration</li><li>System Verification</li><li>Field Evaluation <small>Planned</small></li></ol>
+<p>Chuỗi dưới là triển khai riêng của Aetron. Bản trình bày này phục vụ hoạt động Communication của DSRM.</p>
+<p class="sources"><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/MASTER_RESEARCH_PLAN.md">Master Research Plan</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/RESEARCH_EXECUTION_STATUS.md">Research execution status</a></p>
+</section>
+<section id="architecture" aria-labelledby="architecture-title">
+<h2 id="architecture-title">Selected Algorithm Architecture</h2>
+<p>Mở từng phương pháp trong bảng để xem nguồn, cách áp dụng và phép đo. Các tên đầy đủ và loại nguồn được ghi trong phần bằng chứng.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Selected components by activity">
+<table class="matrix">
+<caption>Selected components by activity</caption>
+<thead>
+<tr>
+  <th scope="col">Component</th>
+  <th scope="col">Walking</th>
+  <th scope="col">Running</th>
+  <th scope="col">Cycling</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <th scope="row">GNSS Preprocessing</th>
+  <td><a href="#algorithm-screening">Kinematic GNSS Screening</a></td>
+  <td><a href="#algorithm-screening">Kinematic GNSS Screening</a></td>
+  <td><a href="#algorithm-screening">Kinematic GNSS Screening</a></td>
+</tr>
+<tr>
+  <th scope="row">GNSS Correction</th>
+  <td>—</td>
+  <td><a href="#algorithm-nis">Piché-style Normalized Innovation Squared (NIS)</a></td>
+  <td><a href="#algorithm-cartesian-observation">Cartesian Position/Velocity Observation Update</a></td>
+</tr>
+<tr>
+  <th scope="row">State Estimation</th>
+  <td><a href="#algorithm-accepted">Accepted GNSS Coordinates</a></td>
+  <td><a href="#algorithm-heading">Heading Adaptive Extended Kalman Filter</a></td>
+  <td><a href="#algorithm-cartesian">Cartesian Constant-Velocity Kalman Filter</a></td>
+</tr>
+<tr>
+  <th scope="row">Covariance Update</th>
+  <td>—</td>
+  <td><a href="#algorithm-joseph">Joseph-form Covariance Update</a></td>
+  <td><a href="#algorithm-joseph">Joseph-form Covariance Update</a></td>
+</tr>
+<tr>
+  <th scope="row">Route Reconstruction</th>
+  <td><a href="#algorithm-s2">Fritsch–Carlson S2 Monotone Cubic Interpolation</a></td>
+  <td><a href="#algorithm-s2">Fritsch–Carlson S2 Monotone Cubic Interpolation</a></td>
+  <td><a href="#algorithm-pchip">Monotone Piecewise Cubic Hermite Interpolation (PCHIP)</a></td>
+</tr>
+<tr>
+  <th scope="row">Step Counting</th>
+  <td><a href="#algorithm-oak">Forest Oak with OS Pedometer Fallback</a></td>
+  <td><a href="#algorithm-native">Native iOS Pedometer (Core Motion)</a></td>
+  <td>—</td>
+</tr>
+<tr>
+  <th scope="row">Cadence</th>
+  <td><a href="#algorithm-cadence">Source-based Cadence</a></td>
+  <td><a href="#algorithm-native-cadence">Native/Source-based Cadence</a></td>
+  <td>—</td>
+</tr>
+<tr>
+  <th scope="row">Step Length</th>
+  <td><a href="#algorithm-length">Renaudin Height–Frequency Step Length with Fallback</a></td>
+  <td><a href="#algorithm-length">Renaudin Height–Frequency Step Length with Fallback</a></td>
+  <td>—</td>
+</tr>
+<tr>
+  <th scope="row">Stationary Detection</th>
+  <td><a href="#algorithm-stationary">GPS Stationary Detection</a></td>
+  <td><a href="#algorithm-stationary">GPS Stationary Detection</a></td>
+  <td><a href="#algorithm-stationary">GPS Stationary Detection</a></td>
+</tr>
+<tr>
+  <th scope="row">Indoor/Outdoor Detection</th>
+  <td><a href="#algorithm-hmm">Current iOS Hidden Markov Model (HMM)</a></td>
+  <td><a href="#algorithm-hmm">Current iOS Hidden Markov Model (HMM)</a></td>
+  <td><a href="#algorithm-hmm">Current iOS Hidden Markov Model (HMM)</a></td>
+</tr>
+<tr>
+  <th scope="row">Distance Fusion</th>
+  <td><a href="#algorithm-gnss-first">GNSS-first Distance Fusion</a></td>
+  <td><a href="#algorithm-gnss-first">GNSS-first Distance Fusion</a></td>
+  <td><a href="#algorithm-gnss-only">GNSS-only Accepted-edge Distance</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<p><strong>Running step authority.</strong> Core Motion cung cấp số bước chính thức. <a href="#algorithm-xu">Xu Running Step Detector</a> chỉ ghi quan sát để phân tích.</p>
+<h3>Runtime data flow</h3>
+<figure class="architecture" aria-label="Runtime data flow with separate display and recorded-distance paths">
+  <figcaption>GNSS · IMU · native pedometer → Record capture and activity routing</figcaption>
+  <dl class="definitions">
+    <dt>Display trajectory</dt><dd>Kinematic GNSS screening → activity-specific live estimator → map. Khi lưu, S2 hoặc PCHIP bổ sung hình học cho các khoảng trống hợp lệ.</dd>
+    <dt>Recorded distance</dt><dd>Accepted GNSS edges + stationary rules → distance. Walking và Running có nguồn bước dự phòng đủ điều kiện. Cycling chỉ dùng GNSS. Các điểm dựng lại phục vụ hiển thị.</dd>
+    <dt>Context and persistence</dt><dd>IOD tư vấn ngữ cảnh. Record lưu chỉ số, nguồn và độ phủ vào Isar. Worker đối soát số liệu với đầu vào đã lưu.</dd>
+  </dl>
+</figure>
+<p class="sources"><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/FINAL_SELECTED_ALGORITHMS.md">Selected runtime and authority</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/lib/features/workout/domain/services/gps_smoothing_service.dart">Runtime GNSS dispatch</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/lib/features/workout/presentation/screens/record/workout_session_finalizer.dart">Finalizer</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/lib/core/services/step_tracking_service.dart">Step source dispatch</a></p>
+</section>
+<section id="algorithms" aria-labelledby="algorithms-title">
+<h2 id="algorithms-title">Detailed Algorithm Evidence</h2>
+<p><strong>Published</strong> ghi giá trị từ bài gốc. <strong>Reproduced</strong> ghi phép tính tham chiếu hoặc chạy lại đã thực hiện. <strong>Aetron</strong> ghi kết quả đo trên mã ứng dụng hoặc thành phần, với đúng phạm vi. Khớp số học xác nhận triển khai. Độ chính xác cần đối chiếu với phép đo hoặc nhãn tham chiếu. Dấu — chỉ giá trị chưa có hoặc không áp dụng.</p>
+<details class="algorithm" id="algorithm-screening"><summary>Kinematic GNSS Screening <small>Research-inspired adaptation + engineering policy</small></summary>
+<p>P01 sàng lọc GNSS theo thứ tự thời gian, tính liên tục và động học từng môn. Tài liệu khảo sát định hướng thiết kế. Ngưỡng thể thao và quyết định nhận mẫu thuộc Aetron.</p>
+<p class="sources">Zheng, Y. (2015). <cite>Trajectory Data Mining: An Overview</cite>. <a href="https://doi.org/10.1145/2743025">10.1145/2743025</a> · Li, P., Tian, Z., Yang, Y., &amp; Lin, Y. (2025). <cite>Trajectory Data Preprocessing: Methods and Models</cite>. <a href="https://doi.org/10.3390/electronics14234694">10.3390/electronics14234694</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Kinematic GNSS Screening evidence">
+<table class="evidence">
+<caption>Kinematic GNSS Screening evidence</caption>
+<thead>
+<tr>
+  <th scope="col">Algorithm / Variant</th>
+  <th scope="col">Purpose</th>
+  <th scope="col">Dataset and Evaluation Protocol</th>
+  <th scope="col">Published Benchmark</th>
+  <th scope="col">Reproduced Benchmark</th>
+  <th scope="col">Aetron Benchmark</th>
+  <th scope="col">Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <th scope="row">P01 · position RMSE</th>
+  <td>Đo ảnh hưởng của sàng lọc</td>
+  <td>TU Wien Walking, 2,694 epoch ghép RTK pha, cùng bộ EKF cũ với P02 tắt</td>
+  <td>—</td>
+  <td>—</td>
+  <td>10.181 m cả bật và tắt P01</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/WP02_RESULTS_20261201.md">WP-02</a></td>
+</tr>
+<tr>
+  <th scope="row">P01 · accepted fixes</th>
+  <td>Kiểm tra thay đổi hỗ trợ</td>
+  <td>10 tuyến TU Wien Walking, 3,396 fix thô được đưa vào thử nghiệm</td>
+  <td>—</td>
+  <td>—</td>
+  <td>2,574 fix được nhận ở cả hai nhánh</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/WP02_RESULTS_20261201.md">WP-02</a></td>
+</tr>
+<tr>
+  <th scope="row">P01 · host verification</th>
+  <td>Thứ tự, điểm bị loại và gián đoạn</td>
+  <td>Bộ kiểm thử Dart cho tiền xử lý, dòng trực tiếp và tính liên tục</td>
+  <td>—</td>
+  <td>—</td>
+  <td>28/28 kiểm thử đạt</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/WP02_RESULTS_20261201.md">WP-02</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+
+</details>
+<details class="algorithm" id="algorithm-nis"><summary>Piché-style Normalized Innovation Squared (NIS) <small>Published statistic + research-inspired adaptation</small></summary>
+<p>Running dùng bình phương innovation chuẩn hóa theo hiệp phương sai; ngưỡng phía trên và điều chỉnh nhiễu của Aetron là chính sách riêng.</p>
+<p class="sources">Piché, R. (2016). <cite>Online Tests of Kalman Filter Consistency</cite>. <a href="https://doi.org/10.1002/acs.2571">10.1002/acs.2571</a> · <a href="https://trepo.tuni.fi/bitstream/handle/10024/212922/KFconsistency2015.pdf?sequence=-1">Author manuscript at Tampere University</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Piché-style Normalized Innovation Squared (NIS) evidence">
+<table class="evidence">
+<caption>Piché-style Normalized Innovation Squared (NIS) evidence</caption>
+<thead>
+<tr>
+  <th scope="col">Algorithm / Variant</th>
+  <th scope="col">Purpose</th>
+  <th scope="col">Dataset and Evaluation Protocol</th>
+  <th scope="col">Published Benchmark</th>
+  <th scope="col">Reproduced Benchmark</th>
+  <th scope="col">Aetron Benchmark</th>
+  <th scope="col">Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <th scope="row">NIS · arithmetic parity</th>
+  <td>Xác minh công thức Eq. 7</td>
+  <td>20,000 vector 2D, cùng hiệp phương sai có tương quan; phép tính tham chiếu qua làm trắng innovation</td>
+  <td>—</td>
+  <td>Oracle độc lập với innovation làm trắng</td>
+  <td>20,000/20,000 đạt sai số tuyệt đối ≤ 1e−10</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/WP03_RESULTS_20261201.md">WP-03</a></td>
+</tr>
+<tr>
+  <th scope="row">NIS · nominal upper tail</th>
+  <td>Tỷ lệ thống kê vượt ngưỡng trên</td>
+  <td>Table 1, 100 epoch cho một mô phỏng gốc; chạy lại độc lập 500 quỹ đạo × 100 epoch mỗi kịch bản</td>
+  <td>3%</td>
+  <td>2.494%</td>
+  <td>—</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/WP03_RESULTS_20261201.md">WP-03</a></td>
+</tr>
+<tr>
+  <th scope="row">NIS · inflated process noise upper tail</th>
+  <td>Tỷ lệ vượt ngưỡng trên</td>
+  <td>Cùng giao thức Table 1, q = 10, r = 1</td>
+  <td>27%</td>
+  <td>26.228%</td>
+  <td>—</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/WP03_RESULTS_20261201.md">WP-03</a></td>
+</tr>
+<tr>
+  <th scope="row">NIS · inflated observation noise upper tail</th>
+  <td>Tỷ lệ vượt ngưỡng trên</td>
+  <td>Cùng giao thức Table 1, q = 1, r = 10</td>
+  <td>27%</td>
+  <td>39.632%</td>
+  <td>—</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/WP03_RESULTS_20261201.md">WP-03</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+
+</details>
+<details class="algorithm" id="algorithm-cartesian-observation"><summary>Cartesian Position/Velocity Observation Update <small>Kalman measurement equation + engineering policy</small></summary>
+<p>Cycling cập nhật quan sát vị trí và vận tốc khả dụng trong hệ Cartesian. Nhánh này dùng quy tắc quan sát riêng của bộ lọc Cycling. Điểm số là của cả cấu hình.</p>
+<p class="sources">Kalman, R. E. (1960). <cite>A New Approach to Linear Filtering and Prediction Problems</cite>. <a href="https://doi.org/10.1115/1.3662552">10.1115/1.3662552</a> · <a href="https://eceweb1.rutgers.edu/~gajic/pdffiles/519KalmanFiltering/kalman1960.pdf">Paper copy at Rutgers</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Cartesian Position/Velocity Observation Update evidence">
+<table class="evidence">
+<caption>Cartesian Position/Velocity Observation Update evidence</caption>
+<thead>
+<tr>
+  <th scope="col">Algorithm / Variant</th>
+  <th scope="col">Purpose</th>
+  <th scope="col">Dataset and Evaluation Protocol</th>
+  <th scope="col">Published Benchmark</th>
+  <th scope="col">Reproduced Benchmark</th>
+  <th scope="col">Aetron Benchmark</th>
+  <th scope="col">Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <th scope="row">Cartesian update · horizontal position RMSE</th>
+  <td>Sai số tọa độ hiển thị</td>
+  <td>TU Wien, 4 cửa sổ native RTK pha, 793 epoch ghép</td>
+  <td>—</td>
+  <td>—</td>
+  <td>4.942 m, cấu hình Cycling đầy đủ</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a></td>
+</tr>
+<tr>
+  <th scope="row">Cartesian update · HUD speed MAE</th>
+  <td>Sai số tốc độ trực tiếp</td>
+  <td>Cùng 4 cửa sổ, 789 epoch trên đồng hồ RTK đăng ký</td>
+  <td>—</td>
+  <td>—</td>
+  <td>0.130 m/s, cấu hình Cycling đầy đủ</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+
+</details>
+<details class="algorithm" id="algorithm-accepted"><summary>Accepted GNSS Coordinates <small>Aetron engineering policy</small></summary>
+<p>Walking vẽ tọa độ GNSS đã qua sàng lọc và giữ vị trí đánh dấu khi có bằng chứng đứng yên.</p>
+<p class="sources"><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/FINAL_SELECTED_ALGORITHMS.md">Selected runtime</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Accepted GNSS Coordinates evidence">
+<table class="evidence">
+<caption>Accepted GNSS Coordinates evidence</caption>
+<thead>
+<tr>
+  <th scope="col">Algorithm / Variant</th>
+  <th scope="col">Purpose</th>
+  <th scope="col">Dataset and Evaluation Protocol</th>
+  <th scope="col">Published Benchmark</th>
+  <th scope="col">Reproduced Benchmark</th>
+  <th scope="col">Aetron Benchmark</th>
+  <th scope="col">Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <th scope="row">Accepted GNSS · horizontal position RMSE</th>
+  <td>Sai số vị trí hiển thị</td>
+  <td>Replay tích hợp, 10 cửa sổ Walking TU Wien, 1,535 epoch RTK ghép</td>
+  <td>—</td>
+  <td>—</td>
+  <td>2.997 m</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/FINAL_APPLICATION_BENCHMARK_CLOSURE_20261203.md">Final application closure</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+
+</details>
+<details class="algorithm" id="algorithm-heading"><summary>Heading Adaptive Extended Kalman Filter <small>Published Kalman foundation + Aetron model</small></summary>
+<p>Running dùng EKF bốn trạng thái vị trí ngang, tốc độ và hướng. Mô hình chuyển trạng thái, dữ liệu quan sát khả dụng và điều chỉnh nhiễu thuộc Aetron.</p>
+<p class="sources">Kalman, R. E. (1960). <cite>A New Approach to Linear Filtering and Prediction Problems</cite>. <a href="https://doi.org/10.1115/1.3662552">10.1115/1.3662552</a> · <a href="https://eceweb1.rutgers.edu/~gajic/pdffiles/519KalmanFiltering/kalman1960.pdf">Paper copy at Rutgers</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/FINAL_SELECTED_ALGORITHMS.md">Selected runtime</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Heading Adaptive Extended Kalman Filter evidence">
+<table class="evidence">
+<caption>Heading Adaptive Extended Kalman Filter evidence</caption>
+<thead>
+<tr>
+  <th scope="col">Algorithm / Variant</th>
+  <th scope="col">Purpose</th>
+  <th scope="col">Dataset and Evaluation Protocol</th>
+  <th scope="col">Published Benchmark</th>
+  <th scope="col">Reproduced Benchmark</th>
+  <th scope="col">Aetron Benchmark</th>
+  <th scope="col">Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <th scope="row">Heading EKF · historical position RMSE</th>
+  <td>Kiểm tra vị trí với tham chiếu RTK</td>
+  <td>WP-04, TU Wien Walking 10 cửa sổ, 1,535 epoch. Phiên bản heading cũ với cập nhật covariance đơn giản</td>
+  <td>—</td>
+  <td>—</td>
+  <td>2.609 m; raw cùng epoch 2.057 m</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/WP04_RESULTS_20261201.md">WP-04</a></td>
+</tr>
+<tr>
+  <th scope="row">Selected Running AEKF · position RMSE</th>
+  <td>Sai số vị trí trên Running</td>
+  <td>88 cửa sổ SHL, thiếu quỹ đạo độc lập</td>
+  <td>—</td>
+  <td>—</td>
+  <td>—</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+
+</details>
+<details class="algorithm" id="algorithm-cartesian"><summary>Cartesian Constant-Velocity Kalman Filter <small>Published Kalman foundation + Aetron model</small></summary>
+<p>Cycling dùng mô hình vận tốc không đổi theo hai trục ngang. Bộ lọc cung cấp trạng thái cho hiển thị. Quãng đường dùng cạnh GNSS được chấp nhận.</p>
+<p class="sources">Kalman, R. E. (1960). <cite>A New Approach to Linear Filtering and Prediction Problems</cite>. <a href="https://doi.org/10.1115/1.3662552">10.1115/1.3662552</a> · <a href="https://eceweb1.rutgers.edu/~gajic/pdffiles/519KalmanFiltering/kalman1960.pdf">Paper copy at Rutgers</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/FINAL_SELECTED_ALGORITHMS.md">Selected runtime</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Cartesian Constant-Velocity Kalman Filter evidence">
+<table class="evidence">
+<caption>Cartesian Constant-Velocity Kalman Filter evidence</caption>
+<thead>
+<tr>
+  <th scope="col">Algorithm / Variant</th>
+  <th scope="col">Purpose</th>
+  <th scope="col">Dataset and Evaluation Protocol</th>
+  <th scope="col">Published Benchmark</th>
+  <th scope="col">Reproduced Benchmark</th>
+  <th scope="col">Aetron Benchmark</th>
+  <th scope="col">Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <th scope="row">Cartesian CV · native horizontal RMSE, phase-only</th>
+  <td>Sai số vị trí trực tiếp</td>
+  <td>4 cửa sổ, 793 epoch ghép RTK</td>
+  <td>—</td>
+  <td>—</td>
+  <td>4.942 m</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a></td>
+</tr>
+<tr>
+  <th scope="row">Cartesian CV · native horizontal RMSE, phase-plus-code</th>
+  <td>Sai số vị trí trực tiếp</td>
+  <td>10 cửa sổ, 2,113 epoch ghép RTK</td>
+  <td>—</td>
+  <td>—</td>
+  <td>6.292 m</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+
+</details>
+<details class="algorithm" id="algorithm-joseph"><summary>Joseph-form Covariance Update <small>Published covariance formulation</small></summary>
+<p>Running và Cycling cập nhật covariance bằng (I − KH)P⁻(I − KH)ᵀ + KRKᵀ để giữ phần đóng góp của nhiễu đo.</p>
+<p class="sources">Bucy, R. S., &amp; Joseph, P. D. (1968). <cite>Filtering for Stochastic Processes with Applications to Guidance</cite>. <a href="https://books.google.com/books?id=Ot1QAAAAMAAJ">Publication record</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/FINAL_SELECTED_ALGORITHMS.md">Selected runtime</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Joseph-form Covariance Update evidence">
+<table class="evidence">
+<caption>Joseph-form Covariance Update evidence</caption>
+<thead>
+<tr>
+  <th scope="col">Algorithm / Variant</th>
+  <th scope="col">Purpose</th>
+  <th scope="col">Dataset and Evaluation Protocol</th>
+  <th scope="col">Published Benchmark</th>
+  <th scope="col">Reproduced Benchmark</th>
+  <th scope="col">Aetron Benchmark</th>
+  <th scope="col">Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <th scope="row">Joseph form · position variance</th>
+  <td>Giữ thành phần nhiễu phép đo khi gain làm tròn đến 1</td>
+  <td>Hai fixture Float64 cho Heading EKF, lần lượt cập nhật vị trí và cập nhật đầy đủ. Phương sai đo kỳ vọng từ độ lệch chuẩn 1.5 m</td>
+  <td>—</td>
+  <td>2.25 m² theo công thức</td>
+  <td>Hai fixture kiểm tra ngưỡng 2.25 m² ± 1e−9 m². Phạm vi số học.</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/test/ekf_joseph_covariance_test.dart">Joseph regression assertions</a></td>
+</tr>
+<tr>
+  <th scope="row">Joseph form · Cycling integration</th>
+  <td>Xác minh cấu hình chứa cập nhật Joseph</td>
+  <td>28 cửa sổ Cycling, kiểm tra so khớp kết quả với hồ sơ đã chọn</td>
+  <td>—</td>
+  <td>—</td>
+  <td>28/28 khớp; chưa cô lập độ chính xác của cập nhật</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+
+</details>
+<details class="algorithm" id="algorithm-s2"><summary>Fritsch–Carlson S2 Monotone Cubic Interpolation <small>Published interpolation method + display policy</small></summary>
+<p>Walking và Running dùng spline đơn điệu S2 từ §4, áp dụng cho hình học hiển thị khi khoảng trống đáp ứng quy tắc Aetron.</p>
+<p class="sources">Fritsch, F. N., &amp; Carlson, R. E. (1980). <cite>Monotone Piecewise Cubic Interpolation</cite>. <a href="https://doi.org/10.1137/0717021">10.1137/0717021</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Fritsch–Carlson S2 Monotone Cubic Interpolation evidence">
+<table class="evidence">
+<caption>Fritsch–Carlson S2 Monotone Cubic Interpolation evidence</caption>
+<thead>
+<tr>
+  <th scope="col">Algorithm / Variant</th>
+  <th scope="col">Purpose</th>
+  <th scope="col">Dataset and Evaluation Protocol</th>
+  <th scope="col">Published Benchmark</th>
+  <th scope="col">Reproduced Benchmark</th>
+  <th scope="col">Aetron Benchmark</th>
+  <th scope="col">Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <th scope="row">S2 · Fig. 4d and shape</th>
+  <td>Tái hiện ràng buộc hình dạng và số học</td>
+  <td>Dữ liệu AKIMA 3 trong bài; oracle số độc lập</td>
+  <td>AKIMA 3, Fig. 4d; giá trị y gốc theo từng điểm —</td>
+  <td>Oracle số và hình dạng</td>
+  <td>Đạt ở dung sai 1e−10 trong phép thử Fig. 4d</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/WP06_RESULTS_20261201.md">WP-06</a></td>
+</tr>
+<tr>
+  <th scope="row">S2 · masked horizontal RMSE</th>
+  <td>Sai số tại điểm bị ẩn</td>
+  <td>TU Wien Walking, 10 tuyến và 2,150 epoch RTK chung; giữ mỗi fix thứ năm trước P01</td>
+  <td>—</td>
+  <td>S2 độc lập 2.116257 m</td>
+  <td>2.116257 m; nối thẳng cùng điểm 2.107651 m</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/WP06_RESULTS_20261201.md">WP-06</a></td>
+</tr>
+<tr>
+  <th scope="row">S2 · Running reconstruction RMSE</th>
+  <td>Sai số dựng lại trên Running</td>
+  <td>SHL thiếu tọa độ tham chiếu độc lập</td>
+  <td>—</td>
+  <td>—</td>
+  <td>—</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+
+</details>
+<details class="algorithm" id="algorithm-pchip"><summary>Monotone Piecewise Cubic Hermite Interpolation (PCHIP) <small>Research-inspired Hermite variant</small></summary>
+<p>Cycling dùng đạo hàm hai đầu đoạn từ vận tốc và hướng cùng giới hạn Fritsch–Carlson theo từng tọa độ. Fritsch–Butland là tài liệu liên quan về nội suy đơn điệu cục bộ.</p>
+<p class="sources">Fritsch, F. N., &amp; Carlson, R. E. (1980). <cite>Monotone Piecewise Cubic Interpolation</cite>. <a href="https://doi.org/10.1137/0717021">10.1137/0717021</a> · Fritsch, F. N., &amp; Butland, J. (1984). <cite>A Method for Constructing Local Monotone Piecewise Cubic Interpolants</cite>. <a href="https://doi.org/10.1137/0905021">10.1137/0905021</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/lib/features/workout/domain/services/trajectory_reconstruction/kinematic_trajectory_reconstruction_engine.dart#L289">Hermite implementation</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Monotone Piecewise Cubic Hermite Interpolation (PCHIP) evidence">
+<table class="evidence">
+<caption>Monotone Piecewise Cubic Hermite Interpolation (PCHIP) evidence</caption>
+<thead>
+<tr>
+  <th scope="col">Algorithm / Variant</th>
+  <th scope="col">Purpose</th>
+  <th scope="col">Dataset and Evaluation Protocol</th>
+  <th scope="col">Published Benchmark</th>
+  <th scope="col">Reproduced Benchmark</th>
+  <th scope="col">Aetron Benchmark</th>
+  <th scope="col">Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <th scope="row">Monotone PCHIP · phase-only reconstruction RMSE</th>
+  <td>Sai số vị trí được dựng lại</td>
+  <td>TU Wien, 4 cửa sổ có mặt nạ hai fix, 8/8 điểm RTK</td>
+  <td>—</td>
+  <td>—</td>
+  <td>3.561 m</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a></td>
+</tr>
+<tr>
+  <th scope="row">Monotone PCHIP · phase-plus-code reconstruction RMSE</th>
+  <td>Sai số vị trí được dựng lại</td>
+  <td>TU Wien, 10 cửa sổ có mặt nạ hai fix, 20/20 điểm RTK</td>
+  <td>—</td>
+  <td>—</td>
+  <td>5.572 m</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+
+</details>
+<details class="algorithm" id="algorithm-oak"><summary>Forest Oak with OS Pedometer Fallback <small>Published wavelet detector + streaming adaptation + native fallback</small></summary>
+<p>Causal Forest Oak nhận bước Walking từ gia tốc. Khi luồng phù hợp không khả dụng, Aetron có thể chuyển sang bộ đếm OS.</p>
+<p class="sources">Straczkiewicz, M., Keating, N. L., Thompson, E., Matulonis, U. A., Campos, S. M., Wright, A. A., &amp; Onnela, J.-P. (2023). <cite>Open-Source, Step-Counting Algorithm for Smartphone Data Collected in Clinical and Nonclinical Settings: Algorithm Development and Validation Study</cite>. JMIR Cancer, 9, e47646. <a href="https://doi.org/10.2196/47646">10.2196/47646</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10687676/">Open full text</a> · Straczkiewicz, M., Huang, E. J., &amp; Onnela, J.-P. (2023). <cite>A “one-size-fits-most” walking recognition method for smartphones, smartwatches, and wearable accelerometers</cite>. <a href="https://doi.org/10.1038/s41746-022-00745-z">10.1038/s41746-022-00745-z</a> · <a href="https://developer.apple.com/documentation/coremotion/cmpedometer">Apple Core Motion CMPedometer</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Forest Oak with OS Pedometer Fallback evidence">
+<table class="evidence">
+<caption>Forest Oak with OS Pedometer Fallback evidence</caption>
+<thead>
+<tr>
+  <th scope="col">Algorithm / Variant</th>
+  <th scope="col">Purpose</th>
+  <th scope="col">Dataset and Evaluation Protocol</th>
+  <th scope="col">Published Benchmark</th>
+  <th scope="col">Reproduced Benchmark</th>
+  <th scope="col">Aetron Benchmark</th>
+  <th scope="col">Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <th scope="row">Forest Oak · count bias</th>
+  <td>Sai số có dấu so với đếm quan sát</td>
+  <td>Bài gốc, 167 so sánh từ 107 người theo báo cáo đối chiếu</td>
+  <td>−0.4 bước</td>
+  <td>—</td>
+  <td>—</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/WP07_RESULTS_20261201.md">WP-07</a></td>
+</tr>
+<tr>
+  <th scope="row">Forest Oak · limits of agreement</th>
+  <td>Biên đồng thuận của sai số số bước</td>
+  <td>Cùng mẫu thị giác trong bài gốc</td>
+  <td>[−75.2, 74.3] bước</td>
+  <td>—</td>
+  <td>—</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/WP07_RESULTS_20261201.md">WP-07</a></td>
+</tr>
+<tr>
+  <th scope="row">Forest Oak · exact count concordance</th>
+  <td>Kiểm tra cổng chuyển Python → Dart</td>
+  <td>509 đoạn Oxford, Cambridge, PedEval nội bộ và ShakeUnlock</td>
+  <td>—</td>
+  <td>Đầu ra từ bản Python của tác giả được cố định</td>
+  <td>504/509 trùng số bước; năm đoạn lệch một bước</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/WP07_RESULTS_20261201.md">WP-07</a></td>
+</tr>
+<tr>
+  <th scope="row">Walking runtime · step count MAE</th>
+  <td>Sai số đếm tổng số bước</td>
+  <td>Oxford WPD, 12 bản ghi với số đếm tham chiếu</td>
+  <td>—</td>
+  <td>—</td>
+  <td>24.000 bước/bản ghi</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/WALKING_MOTION_TARGETED_CLOSURE_20261203.md">Targeted replay</a></td>
+</tr>
+<tr>
+  <th scope="row">Walking runtime · nuisance-positive trials</th>
+  <td>Phát hiện bước giả khi đứng yên</td>
+  <td>ShakeUnlock, không có GNSS; 290 lần đứng và 290 lần ngồi</td>
+  <td>—</td>
+  <td>—</td>
+  <td>78/290 lần đứng; 77/290 lần ngồi</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/WALKING_MOTION_TARGETED_CLOSURE_20261203.md">Targeted replay</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+
+</details>
+<details class="algorithm" id="algorithm-native"><summary>Native iOS Pedometer (Core Motion) <small>Native operating-system service</small></summary>
+<p>Core Motion cấp số đếm tích lũy Running. Aetron quản lý mốc đếm, quyền và tính đủ điều kiện của số bước.</p>
+<p class="sources"><a href="https://developer.apple.com/documentation/coremotion/cmpedometer">Apple Core Motion CMPedometer</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/lib/core/services/step_tracking_service.dart">Step dispatch</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Native iOS Pedometer (Core Motion) evidence">
+<table class="evidence">
+<caption>Native iOS Pedometer (Core Motion) evidence</caption>
+<thead>
+<tr>
+  <th scope="col">Algorithm / Variant</th>
+  <th scope="col">Purpose</th>
+  <th scope="col">Dataset and Evaluation Protocol</th>
+  <th scope="col">Published Benchmark</th>
+  <th scope="col">Reproduced Benchmark</th>
+  <th scope="col">Aetron Benchmark</th>
+  <th scope="col">Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <th scope="row">Core Motion · step count accuracy</th>
+  <td>Đối chiếu số bước gốc và số bước chuẩn</td>
+  <td>88 cửa sổ SHL thiếu dữ liệu pedometer và đếm bước tham chiếu</td>
+  <td>—</td>
+  <td>—</td>
+  <td>—</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/INTEGRATED_RUNNING_BENCHMARK_20261203.md">SHL protocol and results</a></td>
+</tr>
+<tr>
+  <th scope="row">Running · official count in controlled fixture</th>
+  <td>Xác minh quyền ghi bước</td>
+  <td>Một fixture Record phục hồi native, có luồng Xu song song</td>
+  <td>—</td>
+  <td>—</td>
+  <td>8 bước chính thức từ native. 8 quan sát Xu được lưu riêng.</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/WALKING_MOTION_TARGETED_CLOSURE_20261203.md">Running recovery fixture</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+
+</details>
+<details class="algorithm" id="algorithm-cadence"><summary>Source-based Cadence <small>Aetron engineering policy</small></summary>
+<p>Walking tận dụng cadence theo nguồn đang được cấp quyền. Bộ đếm cửa sổ hỗ trợ khi dữ liệu cadence trực tiếp thiếu. Phân tích phổ Renaudin là một đối chứng phương pháp.</p>
+<p class="sources">Renaudin, V., Susi, M., &amp; Lachapelle, G. (2012). <cite>Step Length Estimation Using Handheld Inertial Sensors</cite>. <a href="https://doi.org/10.3390/s120708507">10.3390/s120708507</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/lib/core/services/step_tracking_service.dart">Step dispatch</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Source-based Cadence evidence">
+<table class="evidence">
+<caption>Source-based Cadence evidence</caption>
+<thead>
+<tr>
+  <th scope="col">Algorithm / Variant</th>
+  <th scope="col">Purpose</th>
+  <th scope="col">Dataset and Evaluation Protocol</th>
+  <th scope="col">Published Benchmark</th>
+  <th scope="col">Reproduced Benchmark</th>
+  <th scope="col">Aetron Benchmark</th>
+  <th scope="col">Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <th scope="row">Walking source cadence · MAE</th>
+  <td>Sai số nhịp bước tuyệt đối</td>
+  <td>Oxford WPD, 12 bản ghi; 2,335/2,335 epoch có nhãn đánh giá trong replay tích hợp</td>
+  <td>—</td>
+  <td>—</td>
+  <td>19.585 bước/phút</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/FINAL_APPLICATION_BENCHMARK_CLOSURE_20261203.md">Final application closure</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+
+</details>
+<details class="algorithm" id="algorithm-native-cadence"><summary>Native/Source-based Cadence <small>Native service + Aetron engineering policy</small></summary>
+<p>Running ưu tiên cadence từ kênh native khi có dữ liệu hợp lệ, với xử lý theo nguồn được cấp quyền.</p>
+<p class="sources"><a href="https://developer.apple.com/documentation/coremotion/cmpedometer">Apple Core Motion CMPedometer</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/lib/core/services/step_tracking_service.dart">Step dispatch</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Native/Source-based Cadence evidence">
+<table class="evidence">
+<caption>Native/Source-based Cadence evidence</caption>
+<thead>
+<tr>
+  <th scope="col">Algorithm / Variant</th>
+  <th scope="col">Purpose</th>
+  <th scope="col">Dataset and Evaluation Protocol</th>
+  <th scope="col">Published Benchmark</th>
+  <th scope="col">Reproduced Benchmark</th>
+  <th scope="col">Aetron Benchmark</th>
+  <th scope="col">Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <th scope="row">Running · cadence delivery</th>
+  <td>Xác minh giá trị cadence theo nguồn</td>
+  <td>Fixture Record phục hồi native; giá trị cấp thử được biết trước</td>
+  <td>—</td>
+  <td>—</td>
+  <td>168 bước/phút theo fixture. Chưa đo sai số cảm biến.</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/WALKING_MOTION_TARGETED_CLOSURE_20261203.md">Running recovery fixture</a></td>
+</tr>
+<tr>
+  <th scope="row">Running · cadence MAE</th>
+  <td>Sai số cadence thực nghiệm</td>
+  <td>88 cửa sổ SHL không có nhãn cadence đồng bộ</td>
+  <td>—</td>
+  <td>—</td>
+  <td>—</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/INTEGRATED_RUNNING_BENCHMARK_20261203.md">SHL protocol and results</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+
+</details>
+<details class="algorithm" id="algorithm-length"><summary>Renaudin Height–Frequency Step Length with Fallback <small>Research-inspired model + engineering fallback</small></summary>
+<p>Aetron dùng dạng mô hình chiều cao–tần số của Renaudin Eq. 8, hệ số fit riêng theo môn, và dự phòng khi thiếu đầu vào.</p>
+<p class="sources">Renaudin, V., Susi, M., &amp; Lachapelle, G. (2012). <cite>Step Length Estimation Using Handheld Inertial Sensors</cite>. <a href="https://doi.org/10.3390/s120708507">10.3390/s120708507</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Renaudin Height–Frequency Step Length with Fallback evidence">
+<table class="evidence">
+<caption>Renaudin Height–Frequency Step Length with Fallback evidence</caption>
+<thead>
+<tr>
+  <th scope="col">Algorithm / Variant</th>
+  <th scope="col">Purpose</th>
+  <th scope="col">Dataset and Evaluation Protocol</th>
+  <th scope="col">Published Benchmark</th>
+  <th scope="col">Reproduced Benchmark</th>
+  <th scope="col">Aetron Benchmark</th>
+  <th scope="col">Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <th scope="row">Renaudin · original total-distance error</th>
+  <td>Sai số tổng quãng đường</td>
+  <td>NavCube, 12 người fit và 10 người kiểm tra riêng, tham chiếu DGPS</td>
+  <td>5.7% universal; 4.2% personalized (Table 2)</td>
+  <td>—</td>
+  <td>—</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/WP11_RESULTS_20261201.md">WP-11</a></td>
+</tr>
+<tr>
+  <th scope="row">Shipped Walking model · per-step length MAE</th>
+  <td>Sai số chiều dài một bước</td>
+  <td>114 phiên / 10 người; tính trên tập dùng để fit, với cadence liên tục</td>
+  <td>—</td>
+  <td>—</td>
+  <td>7.48 cm. Kiểm tra thành phần trên dữ liệu fit.</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/WP11_RESULTS_20261201.md">WP-11</a></td>
+</tr>
+<tr>
+  <th scope="row">Shipped Running model · per-step length MAE</th>
+  <td>Sai số chiều dài một bước</td>
+  <td>84 lượt / 28 người; tính trên tập dùng để fit, với cadence liên tục</td>
+  <td>—</td>
+  <td>—</td>
+  <td>17.03 cm. Kiểm tra thành phần trên dữ liệu fit.</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/WP11_RESULTS_20261201.md">WP-11</a></td>
+</tr>
+<tr>
+  <th scope="row">Refitted Walking · per-step length MAE</th>
+  <td>Sai số chiều dài một bước</td>
+  <td>SLEDataset2, 114 phiên / 10 người; bỏ từng người khi fit; lấy nửa stride tham chiếu</td>
+  <td>—</td>
+  <td>—</td>
+  <td>8.61 cm; baseline tỷ lệ chiều cao 9.51 cm</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/WP11_RESULTS_20261201.md">WP-11</a></td>
+</tr>
+<tr>
+  <th scope="row">Refitted Running · per-step length MAE</th>
+  <td>Sai số chiều dài một bước</td>
+  <td>RBDS, 84 lượt / 28 người; bỏ từng người khi fit; tham chiếu treadmill dùng cadence chung</td>
+  <td>—</td>
+  <td>—</td>
+  <td>17.80 cm; baseline tỷ lệ chiều cao 20.42 cm</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/WP11_RESULTS_20261201.md">WP-11</a></td>
+</tr>
+<tr>
+  <th scope="row">Step length · fallback accounting</th>
+  <td>Xác minh cách lưu mét tính từ bước</td>
+  <td>Hai fixture 40 bước, cùng đầu vào trừ cadence 120 bước/phút được cấp ở nhánh adaptive</td>
+  <td>—</td>
+  <td>—</td>
+  <td>30.039 m fallback và 31.121 m adaptive; kiểm tra tính toán, chưa đo tuyến</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/WP11_CADENCE_AVAILABILITY_ADDENDUM_20261201.md">Cadence and length fixture</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+
+</details>
+<details class="algorithm" id="algorithm-stationary"><summary>GPS Stationary Detection <small>Aetron engineering policy</small></summary>
+<p>Quy tắc GPS dựa trên các quan sát vị trí và tốc độ phù hợp để xác nhận đứng yên. Độ phủ đứng yên và thời điểm Auto-Pause là hai đầu ra khác nhau.</p>
+<p class="sources"><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/FINAL_SELECTED_ALGORITHMS.md">Selected runtime</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="GPS Stationary Detection evidence">
+<table class="evidence">
+<caption>GPS Stationary Detection evidence</caption>
+<thead>
+<tr>
+  <th scope="col">Algorithm / Variant</th>
+  <th scope="col">Purpose</th>
+  <th scope="col">Dataset and Evaluation Protocol</th>
+  <th scope="col">Published Benchmark</th>
+  <th scope="col">Reproduced Benchmark</th>
+  <th scope="col">Aetron Benchmark</th>
+  <th scope="col">Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <th scope="row">GPS Stationary · precision</th>
+  <td>Tỷ lệ đứng yên đúng trên số lần dự đoán đứng yên</td>
+  <td>SHL, 88 cửa sổ, 80,994 epoch nhãn; 164 TP và 1,562 FP</td>
+  <td>—</td>
+  <td>—</td>
+  <td>9.50%</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a></td>
+</tr>
+<tr>
+  <th scope="row">GPS Stationary · recall</th>
+  <td>Tỷ lệ bao phủ nhãn đứng yên dương</td>
+  <td>Cùng cohort và định nghĩa</td>
+  <td>—</td>
+  <td>—</td>
+  <td>90.61%</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a></td>
+</tr>
+<tr>
+  <th scope="row">GPS Stationary · F1</th>
+  <td>Trung bình điều hòa precision và recall</td>
+  <td>Cùng cohort và định nghĩa</td>
+  <td>—</td>
+  <td>—</td>
+  <td>17.20%</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a></td>
+</tr>
+<tr>
+  <th scope="row">GPS Stationary · decision coverage</th>
+  <td>Epoch có dự đoán trên epoch đủ điều kiện</td>
+  <td>Cùng cohort; 80,264/80,994 epoch</td>
+  <td>—</td>
+  <td>—</td>
+  <td>99.10%</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+
+</details>
+<details class="algorithm" id="algorithm-hmm"><summary>Current iOS Hidden Markov Model (HMM) <small>Research-inspired classifier + Aetron advice policy</small></summary>
+<p>Bộ HMM hai trạng thái iOS cập nhật nhân quả bằng bằng chứng cảm biến có sẵn. Bài Zhu dùng GNSS thô Android và Viterbi. Kết quả ngữ cảnh của Aetron có vai trò tư vấn.</p>
+<p class="sources">Zhu, Y., Luo, H., Wang, Q., Zhao, F., Ning, B., Ke, Q., &amp; Zhang, C. (2019). <cite>A Fast Indoor/Outdoor Transition Detection Algorithm Based on Machine Learning</cite>. <a href="https://doi.org/10.3390/s19040786">10.3390/s19040786</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6412305/">Open full text</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/WP13_G04_20261201.md">Classifier provenance and protocol</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Current iOS Hidden Markov Model (HMM) evidence">
+<table class="evidence">
+<caption>Current iOS Hidden Markov Model (HMM) evidence</caption>
+<thead>
+<tr>
+  <th scope="col">Algorithm / Variant</th>
+  <th scope="col">Purpose</th>
+  <th scope="col">Dataset and Evaluation Protocol</th>
+  <th scope="col">Published Benchmark</th>
+  <th scope="col">Reproduced Benchmark</th>
+  <th scope="col">Aetron Benchmark</th>
+  <th scope="col">Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <th scope="row">Zhu HMM · transition-delay p80 (contextual)</th>
+  <td>Độ trễ chuyển nhãn indoor/outdoor ở phân vị 80</td>
+  <td>Bài gốc, Table 9, 31,290 mẫu Dataset_2 và 11,218 mẫu Dataset_4; Android GNSS thô và nhãn thời điểm qua cửa</td>
+  <td>3 s Dataset_2; 4 s Dataset_4, cả hai chiều</td>
+  <td>—</td>
+  <td>—</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/WP13_G04_20261201.md">WP-13 Zhu source card</a></td>
+</tr>
+<tr>
+  <th scope="row">iOS HMM · Macro-F1</th>
+  <td>Trung bình F1 của hai lớp</td>
+  <td>CIOD, 13 phiên, 201,731 epoch ghi nhãn. Replay mô phỏng đầu vào iOS không có cảm biến ánh sáng</td>
+  <td>—</td>
+  <td>—</td>
+  <td>76.36% cho hồ sơ iOS được thử</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/WP13_RESULTS_20261201.md">WP-13</a></td>
+</tr>
+<tr>
+  <th scope="row">Current HMM · indoor F1</th>
+  <td>Điểm F1 cho nhãn indoor</td>
+  <td>SHL, 2,195 giây có nhãn môi trường, 169 indoor</td>
+  <td>—</td>
+  <td>—</td>
+  <td>0.00%; bỏ sót toàn bộ 169 indoor</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a></td>
+</tr>
+<tr>
+  <th scope="row">Current HMM · decision coverage</th>
+  <td>Tỷ lệ có phân loại</td>
+  <td>Cùng 2,195 epoch, tất cả được gán outdoor</td>
+  <td>—</td>
+  <td>—</td>
+  <td>100%</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+
+</details>
+<details class="algorithm" id="algorithm-gnss-first"><summary>GNSS-first Distance Fusion <small>Aetron engineering policy</small></summary>
+<p>Walking và Running ưu tiên quãng đường theo cạnh GNSS đã nhận. Số mét từ bước chỉ dùng khi nguồn và khoảng hỗ trợ đáp ứng quy tắc. Điểm dưới đây thuộc toàn ứng dụng.</p>
+<p class="sources"><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/FINAL_SELECTED_ALGORITHMS.md">Selected runtime</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="GNSS-first Distance Fusion evidence">
+<table class="evidence">
+<caption>GNSS-first Distance Fusion evidence</caption>
+<thead>
+<tr>
+  <th scope="col">Algorithm / Variant</th>
+  <th scope="col">Purpose</th>
+  <th scope="col">Dataset and Evaluation Protocol</th>
+  <th scope="col">Published Benchmark</th>
+  <th scope="col">Reproduced Benchmark</th>
+  <th scope="col">Aetron Benchmark</th>
+  <th scope="col">Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <th scope="row">GNSS-first · terminal distance MAE</th>
+  <td>Sai số tuyệt đối trung bình của quãng đường đã lưu</td>
+  <td>Caramaschi, 146 phiên đủ GNSS, IMU và bộ đếm OS; bánh xe đo</td>
+  <td>—</td>
+  <td>—</td>
+  <td>44.717 m</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a></td>
+</tr>
+<tr>
+  <th scope="row">GNSS-first · terminal distance MAE, partial</th>
+  <td>Sai số với đầu vào thiếu kênh</td>
+  <td>Caramaschi, 57 phiên đầu vào một phần; bánh xe đo</td>
+  <td>—</td>
+  <td>—</td>
+  <td>93.758 m</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a></td>
+</tr>
+<tr>
+  <th scope="row">GNSS-first · Running distance MAE</th>
+  <td>Sai số quãng đường Running</td>
+  <td>88 cửa sổ SHL thiếu quãng đường chuẩn</td>
+  <td>—</td>
+  <td>—</td>
+  <td>—</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+
+</details>
+<details class="algorithm" id="algorithm-gnss-only"><summary>GNSS-only Accepted-edge Distance <small>Aetron engineering policy</small></summary>
+<p>Cycling tích lũy cạnh GNSS được chấp nhận, với xử lý dừng và gián đoạn. Quyền ghi quãng đường của Cycling luôn thuộc GNSS.</p>
+<p class="sources"><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/FINAL_SELECTED_ALGORITHMS.md">Selected runtime</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="GNSS-only Accepted-edge Distance evidence">
+<table class="evidence">
+<caption>GNSS-only Accepted-edge Distance evidence</caption>
+<thead>
+<tr>
+  <th scope="col">Algorithm / Variant</th>
+  <th scope="col">Purpose</th>
+  <th scope="col">Dataset and Evaluation Protocol</th>
+  <th scope="col">Published Benchmark</th>
+  <th scope="col">Reproduced Benchmark</th>
+  <th scope="col">Aetron Benchmark</th>
+  <th scope="col">Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <th scope="row">GNSS-only · distance MAE, phase-only</th>
+  <td>Sai số quãng đường đã lưu</td>
+  <td>4 cửa sổ native, chiều dài ngang theo RTK pha</td>
+  <td>—</td>
+  <td>—</td>
+  <td>2.465 m</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a></td>
+</tr>
+<tr>
+  <th scope="row">GNSS-only · distance MAE, phase-plus-code</th>
+  <td>Sai số quãng đường đã lưu</td>
+  <td>10 cửa sổ native, chiều dài ngang theo RTK pha và mã</td>
+  <td>—</td>
+  <td>—</td>
+  <td>24.485 m</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+
+</details>
+<details class="algorithm" id="algorithm-xu"><summary>Xu Running Step Detector <small>Research adaptation · observational only</small></summary>
+<p>Bộ phát hiện Xu dùng cửa sổ trượt và ngưỡng thích nghi. Luồng Aetron giữ số phát hiện để nghiên cứu; Core Motion cấp toàn bộ số bước Running chính thức.</p>
+<p class="sources">Xu, Y., Li, G., Li, Z., Yu, H., Cui, J., Wang, J., &amp; Chen, Y. (2022). <cite>Smartphone-Based Unconstrained Step Detection Fusing a Variable Sliding Window and an Adaptive Threshold</cite>. <a href="https://doi.org/10.3390/rs14122926">10.3390/rs14122926</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/lib/core/services/step_tracking_service.dart">Step dispatch</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Xu Running Step Detector evidence">
+<table class="evidence">
+<caption>Xu Running Step Detector evidence</caption>
+<thead>
+<tr>
+  <th scope="col">Algorithm / Variant</th>
+  <th scope="col">Purpose</th>
+  <th scope="col">Dataset and Evaluation Protocol</th>
+  <th scope="col">Published Benchmark</th>
+  <th scope="col">Reproduced Benchmark</th>
+  <th scope="col">Aetron Benchmark</th>
+  <th scope="col">Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <th scope="row">Xu observer · count accuracy, flat Running</th>
+  <td>Mức khớp số bước, trung bình theo lượt</td>
+  <td>5 lượt constrained flat-running, ID 11–15, Table 5</td>
+  <td>98.94%</td>
+  <td>98.34%, dựng lại offline độc lập</td>
+  <td>98.69%, observer Dart</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/WP08_RESULTS_20261201.md">WP-08</a></td>
+</tr>
+<tr>
+  <th scope="row">Xu observer · count accuracy, mixed motion</th>
+  <td>Mức khớp số bước ở tư thế không ràng buộc</td>
+  <td>25 lượt unconstrained, dùng nhãn chính Table 5</td>
+  <td>98.35%</td>
+  <td>84.85%, dựng lại offline độc lập</td>
+  <td>85.97%; 86.24% nếu dùng nhãn workbook đang tranh luận</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/WP08_RESULTS_20261201.md">WP-08</a></td>
+</tr>
+<tr>
+  <th scope="row">Xu observer · nuisance observations</th>
+  <td>Kiểm tra ranh giới lưu bước</td>
+  <td>ShakeUnlock, 290 lần đứng và 290 lần ngồi, thiếu GNSS</td>
+  <td>—</td>
+  <td>—</td>
+  <td>5,551 quan sát đứng và 5,434 quan sát ngồi; 0 bước Running chính thức ở cả hai nhóm</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/WALKING_MOTION_TARGETED_CLOSURE_20261203.md">Targeted replay</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+
+</details>
+<p class="sources"><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/SCIENTIFIC_CITATION_APPLICATION_MATRIX.md">Citation-to-runtime matrix</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/PUBLISHED_METHOD_BENCHMARK_20261128.md">Earlier published-method benchmark</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/FINAL_ALGORITHM_SUMMARY.md">Final algorithm summary and historical methods</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/CLOSURE_RESEARCH_DOCUMENTATION_20261203.md">Closure research documentation</a></p>
+</section>
+<section id="selection" aria-labelledby="selection-title">
+<h2 id="selection-title">Algorithm Combination Selection</h2>
+<p>Chất lượng của một thuật toán riêng lẻ chưa dự báo được kết quả tích hợp. Bộ lọc, phát hiện dừng, khôi phục tuyến và quyền ghi quãng đường có thể thay đổi đầu vào của nhau.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Architecture-Aware Factorial Experimental Design">
+<table class="totals">
+<caption>Architecture-Aware Factorial Experimental Design</caption>
+<thead>
+<tr>
+  <th scope="col">Activity</th>
+  <th scope="col">Evaluated Combinations</th>
+  <th scope="col">Workout Replays</th>
+  <th scope="col">Interaction Contrasts</th>
+  <th scope="col">Selected Configuration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <th scope="row">Walking</th>
+  <td>648</td>
+  <td>131,544</td>
+  <td>165</td>
+  <td><code>ex-w-15552</code> · current Walking profile</td>
+</tr>
+<tr>
+  <th scope="row">Running</th>
+  <td>270</td>
+  <td>23,760</td>
+  <td>67</td>
+  <td><code>ex-r-00108</code> · current Running profile</td>
+</tr>
+<tr>
+  <th scope="row">Cycling</th>
+  <td>1,440</td>
+  <td>40,320</td>
+  <td>129</td>
+  <td><code>ex-c-00162</code> · current Cycling profile</td>
+</tr>
+<tr>
+  <th scope="row">Total</th>
+  <td>2,358</td>
+  <td>195,624</td>
+  <td>361</td>
+  <td>Three selected profiles</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<dl class="definitions">
+  <dt>Inputs and compatibility</dt><dd>Cùng luồng cảm biến và tham chiếu trong từng môn. Chỉ ghép các mức hiệu chỉnh và ước lượng có đường chạy hợp lệ.</dd>
+  <dt>Interaction contrasts</dt><dd>So sánh bốn cấu hình tại hai mức của mỗi cặp yếu tố, giữ cố định các yếu tố còn lại.</dd>
+  <dt>Coverage and integrity</dt><dd>Kiểm tra đủ chỉ số, đúng danh sách phiên, đọc lại Isar, và các điều kiện đối soát. Loại cấu hình không đạt ngưỡng đã đăng ký.</dd>
+  <dt>Selection</dt><dd>So sánh nhiều chỉ số theo thứ tự tổn thất chuẩn hóa, sau đó xét độ rộng giới hạn đồng thuận, độ lệch và số thay thế so với đối chứng.</dd>
+</dl>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Final algorithm combinations">
+<table class="matrix">
+<caption>Final algorithm combinations</caption>
+<thead>
+<tr>
+  <th scope="col">Component</th>
+  <th scope="col">Selected Walking Combination</th>
+  <th scope="col">Selected Running Combination</th>
+  <th scope="col">Selected Cycling Combination</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <th scope="row">GNSS Preprocessing</th>
+  <td><a href="#algorithm-screening">Kinematic GNSS Screening</a></td>
+  <td><a href="#algorithm-screening">Kinematic GNSS Screening</a></td>
+  <td><a href="#algorithm-screening">Kinematic GNSS Screening</a></td>
+</tr>
+<tr>
+  <th scope="row">GNSS Correction</th>
+  <td>—</td>
+  <td><a href="#algorithm-nis">Piché-style Normalized Innovation Squared (NIS)</a></td>
+  <td><a href="#algorithm-cartesian-observation">Cartesian Position/Velocity Observation Update</a></td>
+</tr>
+<tr>
+  <th scope="row">State Estimation</th>
+  <td><a href="#algorithm-accepted">Accepted GNSS Coordinates</a></td>
+  <td><a href="#algorithm-heading">Heading Adaptive Extended Kalman Filter</a></td>
+  <td><a href="#algorithm-cartesian">Cartesian Constant-Velocity Kalman Filter</a></td>
+</tr>
+<tr>
+  <th scope="row">Covariance Update</th>
+  <td>—</td>
+  <td><a href="#algorithm-joseph">Joseph-form Covariance Update</a></td>
+  <td><a href="#algorithm-joseph">Joseph-form Covariance Update</a></td>
+</tr>
+<tr>
+  <th scope="row">Route Reconstruction</th>
+  <td><a href="#algorithm-s2">Fritsch–Carlson S2 Monotone Cubic Interpolation</a></td>
+  <td><a href="#algorithm-s2">Fritsch–Carlson S2 Monotone Cubic Interpolation</a></td>
+  <td><a href="#algorithm-pchip">Monotone Piecewise Cubic Hermite Interpolation (PCHIP)</a></td>
+</tr>
+<tr>
+  <th scope="row">Step Counting</th>
+  <td><a href="#algorithm-oak">Forest Oak with OS Pedometer Fallback</a></td>
+  <td><a href="#algorithm-native">Native iOS Pedometer (Core Motion)</a></td>
+  <td>—</td>
+</tr>
+<tr>
+  <th scope="row">Cadence</th>
+  <td><a href="#algorithm-cadence">Source-based Cadence</a></td>
+  <td><a href="#algorithm-native-cadence">Native/Source-based Cadence</a></td>
+  <td>—</td>
+</tr>
+<tr>
+  <th scope="row">Step Length</th>
+  <td><a href="#algorithm-length">Renaudin Height–Frequency Step Length with Fallback</a></td>
+  <td><a href="#algorithm-length">Renaudin Height–Frequency Step Length with Fallback</a></td>
+  <td>—</td>
+</tr>
+<tr>
+  <th scope="row">Stationary Detection</th>
+  <td><a href="#algorithm-stationary">GPS Stationary Detection</a></td>
+  <td><a href="#algorithm-stationary">GPS Stationary Detection</a></td>
+  <td><a href="#algorithm-stationary">GPS Stationary Detection</a></td>
+</tr>
+<tr>
+  <th scope="row">Indoor/Outdoor Detection</th>
+  <td><a href="#algorithm-hmm">Current iOS Hidden Markov Model (HMM)</a></td>
+  <td><a href="#algorithm-hmm">Current iOS Hidden Markov Model (HMM)</a></td>
+  <td><a href="#algorithm-hmm">Current iOS Hidden Markov Model (HMM)</a></td>
+</tr>
+<tr>
+  <th scope="row">Distance Fusion</th>
+  <td><a href="#algorithm-gnss-first">GNSS-first Distance Fusion</a></td>
+  <td><a href="#algorithm-gnss-first">GNSS-first Distance Fusion</a></td>
+  <td><a href="#algorithm-gnss-only">GNSS-only Accepted-edge Distance</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<blockquote lang="en">Best-ranked compatible algorithm configurations within the registered experimental scope.</blockquote>
+<p>Cả ba cấu hình giữ nguyên đối chứng ứng dụng trước đó theo quy tắc ưu tiên ít thay thế. Có các phương án đồng hạng hoặc thiếu dữ liệu để phân biệt. Kết quả giới hạn trong các cấu hình và dữ liệu đã đăng ký.</p>
+<p class="sources"><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/ARCHITECTURE_AWARE_FACTORIAL_PROTOCOL.md">Frozen protocol</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/ARCHITECTURE_FACTORIAL_FINAL_SUMMARY_20261203.md">Final factorial summary</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/architecture_factorial_interactions_20261203.json">Interaction receipt</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/architecture_factorial_walking_ranking_20261203.csv">Walking ranking</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/architecture_factorial_running_ranking_20261203.csv">Running ranking</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/architecture_factorial_cycling_ranking_20261203.csv">Cycling ranking</a></p>
+</section>
+<section id="benchmark" aria-labelledby="benchmark-title">
+<h2 id="benchmark-title">Integrated System Benchmark</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Primary development datasets">
+<table>
+<caption>Primary development datasets</caption>
+<thead>
+<tr>
+  <th scope="col">Activity</th>
+  <th scope="col">Dataset</th>
+  <th scope="col">Inputs and reference</th>
+  <th scope="col">Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <th scope="row">Walking</th>
+  <td>Caramaschi Dryad v6</td>
+  <td>203 phone tracks · 146 complete · 57 partial. GNSS, IMU và bộ đếm bước khi có. Độ dài tổng từ bánh xe đo.</td>
+  <td><a href="https://datadryad.org/dataset/doi:10.5061/dryad.n2z34tn5q">Dryad v6</a> · <a href="https://doi.org/10.1109/MetroXRAINE62247.2024.10796472">10.1109/MetroXRAINE62247.2024.10796472</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/integrated_system_coverage_20261203.json">Coverage</a></td>
+</tr>
+<tr>
+  <th scope="row">Running</th>
+  <td>Sussex–Huawei Locomotion (SHL)</td>
+  <td>88 cửa sổ · Complete User 1 Hips v2, một người và một vị trí mang. GNSS, IMU, nhãn hoạt động và nhãn indoor/outdoor ở mẫu được gán nhãn.</td>
+  <td><a href="http://www.shl-dataset.org/download/">Official SHL downloads</a> · <a href="https://doi.org/10.1109/ACCESS.2018.2858933">10.1109/ACCESS.2018.2858933</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/integrated_running_shl_coverage_20261203.json">Registered SHL archive</a></td>
+</tr>
+<tr>
+  <th scope="row">Cycling</th>
+  <td>TU Wien Smartphone GNSS and Sensor Data in various scenarios</td>
+  <td>14 cửa sổ native + 14 bản tương ứng che hai fix. Điện thoại cùng chuyến và bản che mẫu có phụ thuộc. RTK Leica GS18 với hiệu chỉnh EPOSA, phân tầng theo pha và pha cộng mã; tầng chỉ pha gồm hai chuyến.</td>
+  <td><a href="https://researchdata.tuwien.ac.at/records/0g1we-dm372">TU Wien Dataset 2 · v1</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/INTEGRATED_CYCLING_BENCHMARK_20261203.md">Cycling source audit</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<p>MAE là trung bình sai số tuyệt đối. RMSE là căn trung bình bình phương sai số. MAPE là trung bình phần trăm sai số tuyệt đối trên mẫu có tham chiếu dương. Điểm vị trí dùng khoảng cách ngang. Trong cột <strong>Scientific Comparator</strong>, “Control = selected” biểu thị bằng nhau giữa đối chứng ứng dụng lưu trữ và cấu hình đã chọn trên giao thức chính.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Final system comparison by endpoint">
+<table class="benchmark">
+<caption>Final system comparison by endpoint</caption>
+<thead>
+<tr>
+  <th scope="col">Activity</th>
+  <th scope="col">Dataset</th>
+  <th scope="col">Reference Method</th>
+  <th scope="col">Sample Size</th>
+  <th scope="col">Metric</th>
+  <th scope="col">Scientific Comparator</th>
+  <th scope="col">Final Aetron Result</th>
+  <th scope="col">Comparability</th>
+  <th scope="col">Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <th scope="row">Walking</th>
+  <td>Caramaschi · complete</td>
+  <td>Trundle-wheel distance</td>
+  <td>146 tracks</td>
+  <td>Distance MAE</td>
+  <td>Control = selected</td>
+  <td>44.717 m</td>
+  <td>Paired host replay · cùng track và bánh xe</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a></td>
+</tr>
+<tr>
+  <th scope="row">Walking</th>
+  <td>Caramaschi · complete</td>
+  <td>Trundle-wheel distance</td>
+  <td>146 tracks</td>
+  <td>Distance RMSE</td>
+  <td>Control = selected</td>
+  <td>70.069 m</td>
+  <td>Paired host replay · cùng track và bánh xe</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a></td>
+</tr>
+<tr>
+  <th scope="row">Walking</th>
+  <td>Caramaschi · complete</td>
+  <td>Trundle-wheel distance</td>
+  <td>146 tracks</td>
+  <td>Distance MAPE</td>
+  <td>Control = selected</td>
+  <td>12.694%</td>
+  <td>Paired host replay · cùng track và bánh xe</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a></td>
+</tr>
+<tr>
+  <th scope="row">Walking</th>
+  <td>Caramaschi · complete</td>
+  <td>Trundle-wheel distance</td>
+  <td>131 matched tracks</td>
+  <td>Distance MAE</td>
+  <td>Archived Timed Walk · 36.942 m</td>
+  <td>47.199 m</td>
+  <td>Cùng track và bánh xe. Cửa sổ ghi trực tuyến khác.</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Matched MAE receipt</a></td>
+</tr>
+<tr>
+  <th scope="row">Walking</th>
+  <td>Caramaschi · complete</td>
+  <td>Trundle-wheel distance</td>
+  <td>131 matched tracks</td>
+  <td>Distance MAPE</td>
+  <td>Archived Timed Walk · 10.80%</td>
+  <td>13.88% · matched client replay</td>
+  <td>Cùng track và bánh xe. Cửa sổ ghi trực tuyến khác.</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/INTEGRATED_SYSTEM_BENCHMARK_20261203.md#archived-timed-walk-comparison">Timed Walk archive audit</a></td>
+</tr>
+<tr>
+  <th scope="row">Walking</th>
+  <td>Caramaschi · partial</td>
+  <td>Trundle-wheel distance</td>
+  <td>57 tracks</td>
+  <td>Distance MAE</td>
+  <td>Control = selected</td>
+  <td>93.758 m</td>
+  <td>Paired host replay · cùng track và bánh xe</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a></td>
+</tr>
+<tr>
+  <th scope="row">Walking</th>
+  <td>Caramaschi · partial</td>
+  <td>Trundle-wheel distance</td>
+  <td>57 tracks</td>
+  <td>Distance RMSE</td>
+  <td>Control = selected</td>
+  <td>135.565 m</td>
+  <td>Paired host replay · cùng track và bánh xe</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a></td>
+</tr>
+<tr>
+  <th scope="row">Walking</th>
+  <td>Caramaschi · partial</td>
+  <td>Trundle-wheel distance</td>
+  <td>57 tracks</td>
+  <td>Distance MAPE</td>
+  <td>Control = selected</td>
+  <td>18.615%</td>
+  <td>Paired host replay · cùng track và bánh xe</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a></td>
+</tr>
+<tr>
+  <th scope="row">Walking</th>
+  <td>Caramaschi · partial</td>
+  <td>Trundle-wheel distance</td>
+  <td>52 matched tracks</td>
+  <td>Distance MAE</td>
+  <td>Archived Timed Walk · 60.665 m</td>
+  <td>99.872 m</td>
+  <td>Cùng track và bánh xe. Cửa sổ ghi trực tuyến khác.</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Matched MAE receipt</a></td>
+</tr>
+<tr>
+  <th scope="row">Walking</th>
+  <td>Caramaschi · IEEE Table I</td>
+  <td>Trundle-wheel distance</td>
+  <td>198 paper GNSS tracks</td>
+  <td>Distance MAPE</td>
+  <td>Published offline QSS · 10.37%</td>
+  <td>—</td>
+  <td>Contextual · mẫu và xử lý khác</td>
+  <td><a href="https://doi.org/10.1109/MetroXRAINE62247.2024.10796472">IEEE paper · Table I</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/INTEGRATED_SYSTEM_BENCHMARK_20261203.md#archived-timed-walk-comparison">Timed Walk archive audit</a></td>
+</tr>
+<tr>
+  <th scope="row">Running</th>
+  <td>SHL · Stationary</td>
+  <td>SHL activity labels</td>
+  <td>80,994 eligible epochs</td>
+  <td>Precision</td>
+  <td>Control = selected</td>
+  <td>9.50%</td>
+  <td>Cùng hỗ trợ nhãn; không có điểm bài gốc tương đương</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a></td>
+</tr>
+<tr>
+  <th scope="row">Running</th>
+  <td>SHL · Stationary</td>
+  <td>SHL activity labels</td>
+  <td>80,994 eligible epochs</td>
+  <td>Recall</td>
+  <td>Control = selected</td>
+  <td>90.61%</td>
+  <td>Cùng hỗ trợ nhãn; không có điểm bài gốc tương đương</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a></td>
+</tr>
+<tr>
+  <th scope="row">Running</th>
+  <td>SHL · Stationary</td>
+  <td>SHL activity labels</td>
+  <td>80,994 eligible epochs</td>
+  <td>F1</td>
+  <td>Control = selected</td>
+  <td>17.20%</td>
+  <td>Cùng hỗ trợ nhãn; không có điểm bài gốc tương đương</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a></td>
+</tr>
+<tr>
+  <th scope="row">Running</th>
+  <td>SHL · Stationary</td>
+  <td>SHL activity labels</td>
+  <td>80,264/80,994 epochs</td>
+  <td>Decision coverage</td>
+  <td>Control = selected</td>
+  <td>99.10%</td>
+  <td>Cùng hỗ trợ nhãn; không có điểm bài gốc tương đương</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a></td>
+</tr>
+<tr>
+  <th scope="row">Running</th>
+  <td>SHL · Terminal moving</td>
+  <td>SHL activity labels</td>
+  <td>80,941 eligible epochs</td>
+  <td>F1</td>
+  <td>Control = selected</td>
+  <td>99.38%</td>
+  <td>Cùng hỗ trợ nhãn; không có điểm bài gốc tương đương</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a></td>
+</tr>
+<tr>
+  <th scope="row">Running</th>
+  <td>SHL · Terminal moving</td>
+  <td>SHL activity labels</td>
+  <td>79,895/80,941 epochs</td>
+  <td>Decision coverage</td>
+  <td>Control = selected</td>
+  <td>98.71%</td>
+  <td>Cùng hỗ trợ nhãn; không có điểm bài gốc tương đương</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a></td>
+</tr>
+<tr>
+  <th scope="row">Running</th>
+  <td>SHL · Indoor/outdoor</td>
+  <td>SHL environment labels</td>
+  <td>2,195 eligible epochs</td>
+  <td>Indoor F1</td>
+  <td>Control = selected</td>
+  <td>0.00%</td>
+  <td>Cùng hỗ trợ nhãn; không có điểm bài gốc tương đương</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a></td>
+</tr>
+<tr>
+  <th scope="row">Running</th>
+  <td>SHL · Indoor/outdoor</td>
+  <td>SHL environment labels</td>
+  <td>2,195 eligible epochs</td>
+  <td>Indoor recall</td>
+  <td>Control = selected</td>
+  <td>0.00%</td>
+  <td>Cùng hỗ trợ nhãn; không có điểm bài gốc tương đương</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a></td>
+</tr>
+<tr>
+  <th scope="row">Running</th>
+  <td>SHL · Indoor/outdoor</td>
+  <td>SHL environment labels</td>
+  <td>2,195/2,195 epochs</td>
+  <td>Decision coverage</td>
+  <td>Control = selected</td>
+  <td>100.00%</td>
+  <td>Cùng hỗ trợ nhãn; không có điểm bài gốc tương đương</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a></td>
+</tr>
+<tr>
+  <th scope="row">Running</th>
+  <td>SHL</td>
+  <td>SHL environment labels</td>
+  <td>2,195 labelled epochs</td>
+  <td>Class predictions</td>
+  <td>Control = selected</td>
+  <td>2,026 outdoor đúng; 169 indoor bị bỏ sót</td>
+  <td>Tất cả được dự đoán outdoor</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/INTEGRATED_RUNNING_BENCHMARK_20261203.md">SHL protocol and results</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a></td>
+</tr>
+<tr>
+  <th scope="row">Running</th>
+  <td>SHL</td>
+  <td>—</td>
+  <td>88 windows</td>
+  <td>Distance, position, speed, steps and cadence accuracy</td>
+  <td>—</td>
+  <td>—</td>
+  <td>Thiếu quỹ đạo và quãng đường chuẩn, số bước native và cadence tham chiếu</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/INTEGRATED_RUNNING_BENCHMARK_20261203.md">SHL protocol and results</a></td>
+</tr>
+<tr>
+  <th scope="row">Cycling</th>
+  <td>TU Wien · Phase-only · native</td>
+  <td>Horizontal RTK path</td>
+  <td>4/4 windows</td>
+  <td>Distance MAE</td>
+  <td>Control = selected</td>
+  <td>2.465 m</td>
+  <td>Cùng cửa sổ và RTK</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a></td>
+</tr>
+<tr>
+  <th scope="row">Cycling</th>
+  <td>TU Wien · Phase-only · native</td>
+  <td>Horizontal RTK path</td>
+  <td>4/4 windows</td>
+  <td>Distance MAPE</td>
+  <td>Control = selected</td>
+  <td>5.529%</td>
+  <td>Cùng cửa sổ và RTK</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a></td>
+</tr>
+<tr>
+  <th scope="row">Cycling</th>
+  <td>TU Wien · Phase-only · native</td>
+  <td>Horizontal RTK coordinates</td>
+  <td>793/793 registered epochs</td>
+  <td>Live position RMSE</td>
+  <td>Raw phone FLP · 3.695 m</td>
+  <td>4.942 m</td>
+  <td>Raw và final cùng 793 epoch ghép; 834 epoch RTK gốc. Control = selected.</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/integrated_cycling_summary_20261203.json">Reference support</a></td>
+</tr>
+<tr>
+  <th scope="row">Cycling</th>
+  <td>TU Wien · Phase-only · native</td>
+  <td>Actual RTK reference clock</td>
+  <td>789/789 registered epochs</td>
+  <td>HUD speed MAE</td>
+  <td>Control = selected</td>
+  <td>0.130 m/s</td>
+  <td>Ghép mốc bên phải trên đồng hồ RTK đã đăng ký</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/EXHAUSTIVE_CONFIGURATION_SEARCH_PROTOCOL.md#scoring-and-ordering">RTK endpoint definition</a></td>
+</tr>
+<tr>
+  <th scope="row">Cycling</th>
+  <td>TU Wien · Phase-only · masked</td>
+  <td>Horizontal RTK path</td>
+  <td>4/4 windows</td>
+  <td>Distance MAE</td>
+  <td>Control = selected</td>
+  <td>2.465 m</td>
+  <td>Cùng cửa sổ và RTK</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a></td>
+</tr>
+<tr>
+  <th scope="row">Cycling</th>
+  <td>TU Wien · Phase-only · masked</td>
+  <td>Horizontal RTK path</td>
+  <td>4/4 windows</td>
+  <td>Distance MAPE</td>
+  <td>Control = selected</td>
+  <td>5.529%</td>
+  <td>Cùng cửa sổ và RTK</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a></td>
+</tr>
+<tr>
+  <th scope="row">Cycling</th>
+  <td>TU Wien · Phase-only · masked</td>
+  <td>Horizontal RTK coordinates</td>
+  <td>785/785 registered epochs</td>
+  <td>Live position RMSE</td>
+  <td>Control = selected</td>
+  <td>4.950 m</td>
+  <td>Nền RTK 834 epoch trước khi ghép; điểm dự đoán có trên toàn bộ epoch được đăng ký</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/integrated_cycling_summary_20261203.json">Reference support</a></td>
+</tr>
+<tr>
+  <th scope="row">Cycling</th>
+  <td>TU Wien · Phase-only · masked</td>
+  <td>Actual RTK reference clock</td>
+  <td>781/781 registered epochs</td>
+  <td>HUD speed MAE</td>
+  <td>Control = selected</td>
+  <td>0.131 m/s</td>
+  <td>Ghép mốc bên phải trên đồng hồ RTK đã đăng ký</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/EXHAUSTIVE_CONFIGURATION_SEARCH_PROTOCOL.md#scoring-and-ordering">RTK endpoint definition</a></td>
+</tr>
+<tr>
+  <th scope="row">Cycling</th>
+  <td>TU Wien · Phase-only · masked</td>
+  <td>RTK at masked phone fixes</td>
+  <td>8/8 withheld RTK epochs</td>
+  <td>Reconstruction RMSE</td>
+  <td>Control = selected</td>
+  <td>3.561 m</td>
+  <td>Sai số hình học hiển thị tại điểm bị che</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a></td>
+</tr>
+<tr>
+  <th scope="row">Cycling</th>
+  <td>TU Wien · Phase-plus-code · native</td>
+  <td>Horizontal RTK path</td>
+  <td>10/10 windows</td>
+  <td>Distance MAE</td>
+  <td>Control = selected</td>
+  <td>24.485 m</td>
+  <td>Cùng cửa sổ và RTK</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a></td>
+</tr>
+<tr>
+  <th scope="row">Cycling</th>
+  <td>TU Wien · Phase-plus-code · native</td>
+  <td>Horizontal RTK path</td>
+  <td>10/10 windows</td>
+  <td>Distance MAPE</td>
+  <td>Control = selected</td>
+  <td>14.459%</td>
+  <td>Cùng cửa sổ và RTK</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a></td>
+</tr>
+<tr>
+  <th scope="row">Cycling</th>
+  <td>TU Wien · Phase-plus-code · native</td>
+  <td>Horizontal RTK coordinates</td>
+  <td>2,113/2,113 registered epochs</td>
+  <td>Live position RMSE</td>
+  <td>Raw phone FLP · 5.142 m</td>
+  <td>6.292 m</td>
+  <td>Raw và final cùng 2,113 epoch ghép; 2,177 epoch RTK gốc. Control = selected.</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/integrated_cycling_summary_20261203.json">Reference support</a></td>
+</tr>
+<tr>
+  <th scope="row">Cycling</th>
+  <td>TU Wien · Phase-plus-code · native</td>
+  <td>Actual RTK reference clock</td>
+  <td>2,103/2,103 registered epochs</td>
+  <td>HUD speed MAE</td>
+  <td>Control = selected</td>
+  <td>0.478 m/s</td>
+  <td>Ghép mốc bên phải trên đồng hồ RTK đã đăng ký</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/EXHAUSTIVE_CONFIGURATION_SEARCH_PROTOCOL.md#scoring-and-ordering">RTK endpoint definition</a></td>
+</tr>
+<tr>
+  <th scope="row">Cycling</th>
+  <td>TU Wien · Phase-plus-code · masked</td>
+  <td>Horizontal RTK path</td>
+  <td>10/10 windows</td>
+  <td>Distance MAE</td>
+  <td>Control = selected</td>
+  <td>26.957 m</td>
+  <td>Cùng cửa sổ và RTK</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a></td>
+</tr>
+<tr>
+  <th scope="row">Cycling</th>
+  <td>TU Wien · Phase-plus-code · masked</td>
+  <td>Horizontal RTK path</td>
+  <td>10/10 windows</td>
+  <td>Distance MAPE</td>
+  <td>Control = selected</td>
+  <td>16.991%</td>
+  <td>Cùng cửa sổ và RTK</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a></td>
+</tr>
+<tr>
+  <th scope="row">Cycling</th>
+  <td>TU Wien · Phase-plus-code · masked</td>
+  <td>Horizontal RTK coordinates</td>
+  <td>2,093/2,093 registered epochs</td>
+  <td>Live position RMSE</td>
+  <td>Control = selected</td>
+  <td>5.776 m</td>
+  <td>Nền RTK 2,177 epoch trước khi ghép; điểm dự đoán có trên toàn bộ epoch được đăng ký</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/integrated_cycling_summary_20261203.json">Reference support</a></td>
+</tr>
+<tr>
+  <th scope="row">Cycling</th>
+  <td>TU Wien · Phase-plus-code · masked</td>
+  <td>Actual RTK reference clock</td>
+  <td>2,083/2,083 registered epochs</td>
+  <td>HUD speed MAE</td>
+  <td>Control = selected</td>
+  <td>0.505 m/s</td>
+  <td>Ghép mốc bên phải trên đồng hồ RTK đã đăng ký</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/EXHAUSTIVE_CONFIGURATION_SEARCH_PROTOCOL.md#scoring-and-ordering">RTK endpoint definition</a></td>
+</tr>
+<tr>
+  <th scope="row">Cycling</th>
+  <td>TU Wien · Phase-plus-code · masked</td>
+  <td>RTK at masked phone fixes</td>
+  <td>20/20 withheld RTK epochs</td>
+  <td>Reconstruction RMSE</td>
+  <td>Control = selected</td>
+  <td>5.572 m</td>
+  <td>Sai số hình học hiển thị tại điểm bị che</td>
+  <td><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<p><strong>Cycling clock.</strong> Tốc độ chuẩn bằng khoảng cách ngang giữa hai epoch RTK gốc liên tiếp chia cho khoảng thời gian RTK thực tế. Chỉ chấm bước thời gian 0.75–1.25 s với mốc phải ghép được. Mốc RTK trước vẫn khả dụng khi fix điện thoại bị che. Kết quả tốc độ theo lưới danh định một giây nằm trong hồ sơ lịch sử. <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/EXHAUSTIVE_CONFIGURATION_SEARCH_PROTOCOL.md#scoring-and-ordering">Frozen endpoint and coverage rules</a></p>
+<p><strong>Cycling coverage.</strong> Mẫu native có 834 epoch RTK pha và 2,177 epoch ở tầng pha cộng mã trước khi ghép. So sánh raw FLP dùng đúng hỗ trợ ghép native. Bộ lọc hiển thị có RMSE cao hơn raw trên cả hai tầng; tọa độ hiển thị và tích lũy quãng đường có mục tiêu riêng. <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/INTEGRATED_CYCLING_BENCHMARK_20261203.md">Cycling replay</a></p>
+<p><strong>Walking coverage.</strong> Cả 203 track đều được chấm quãng đường. Trạng thái <code>available</code> là 110/146 và 40/57. Các đầu ra còn lại là ước lượng một phần. Timed Walk có MAE thấp hơn trên cả hai tập ghép. Sáu chênh lệch client–worker ở đường replay Isar → Deno trực tiếp vẫn được giữ trong hồ sơ. Nhánh PostgreSQL/PostgREST kiểm tra riêng đã bảo toàn quãng đường cho sáu trường hợp đó. <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/FINAL_APPLICATION_BENCHMARK_CLOSURE_20261203.md">Final application closure</a></p>
+<p><strong>Running coverage.</strong> Cả 88 cửa sổ có đầu ra quãng đường, nhưng thiếu tham chiếu để chấm độ chính xác. <em>Terminal moving</em> là trạng thái hỗ trợ chuyển động cuối phiên trên từng epoch, khác với kiểm định thời điểm Auto-Pause. Ở 176 epoch Still trong phép chấm này, 62 bị gán moving, 114 không có quyết định; F1 cao phản ánh tập nhãn thiên về chuyển động. <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/INTEGRATED_RUNNING_BENCHMARK_20261203.md">SHL protocol and results</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Application control and selection parity">
+<table>
+<caption>Application control and selection parity</caption>
+<thead>
+<tr>
+  <th scope="col">Activity</th>
+  <th scope="col">Aetron Experimental Control</th>
+  <th scope="col">Selected Factorial Configuration</th>
+  <th scope="col">Final Integrated Aetron Application</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <th scope="row">Walking</th>
+  <td><code>b2f2a97</code> · archived application control</td>
+  <td><code>ex-w-15552</code></td>
+  <td><code>43f769a</code> · 203/203 workouts matched</td>
+</tr>
+<tr>
+  <th scope="row">Running</th>
+  <td><code>b2f2a97</code> · archived application control</td>
+  <td><code>ex-r-00108</code></td>
+  <td><code>43f769a</code> · 88/88 workouts matched</td>
+</tr>
+<tr>
+  <th scope="row">Cycling</th>
+  <td><code>b2f2a97</code> · archived application control</td>
+  <td><code>ex-c-00162</code></td>
+  <td><code>43f769a</code> · 28/28 workouts matched</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<p><strong>1,752/1,752 integrated sessions.</strong> Lần chạy hỗn hợp trên build <code>43f769a</code> kiểm tra Record, lưu Isar và đối soát Deno. Không có trường chấm điểm khác kho đối chứng <code>b2f2a97</code> trên 21 mục môn/tập dữ liệu. So khớp riêng với cấu hình factorial đạt trên 319 cửa sổ chính (203 Walking, 88 Running, 28 Cycling). Đây là bằng chứng tái lập đầu ra. Độ chính xác được đánh giá theo từng tham chiếu trong bảng.</p>
+<p class="sources"><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/FINAL_APPLICATION_BENCHMARK_CLOSURE_20261203.md">Frozen final application closure</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final receipt</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/architecture_factorial_application_control_20261203.json">Archived application control</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/FINAL_REGRESSION_REPORT.md">Final regression</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/SYSTEM_VERIFICATION_FINAL.md">Final system verification</a></p>
+</section>
+<section id="field" aria-labelledby="field-title">
+<h2 id="field-title">Real-World Field Evaluation</h2>
+<p class="status">At publication · Planned / Not tested</p>
+<p>Mục tiêu là đo sai số quãng đường lưu bởi Aetron khi đi bộ, chạy và đạp xe ngoài trời. Thiết kế một người và một iPhone tham khảo cách đánh dấu tuyến và lặp phép đo trong Gilgen-Ammann, Schweizer &amp; Wyss (2020), với thiết bị và tuyến riêng của Aetron.</p>
+<h3>Proposed field protocol</h3>
+<table>
+  <caption>Reference, procedure and trial rules</caption>
+  <thead><tr><th scope="col">Design decision</th><th scope="col">Procedure</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Courses and repetitions</th><td>Đề xuất 400 m Walking và 600 m Running trên lối bằng, ít góc gấp; 800 m Cycling trên đường tách xe hoặc khép kín, có đoạn dừng an toàn. Có thể dùng chung tuyến Walking và Running nếu phù hợp. Chọn tuyến không phải qua đường, dễ đo lặp và đủ dài để sai lệch tại mốc chiếm tỷ lệ nhỏ. Một lượt là một chiều A → B hoặc B → A. Đề xuất sáu lượt/môn, ba mỗi chiều qua hai khối, để cân bằng chiều và giảm thời gian đo. Khối hai đảo thứ tự môn và chiều khởi đầu. Nghỉ giữa lượt, đặc biệt trước Cycling.</td></tr>
+    <tr><th scope="row">Primary · calibrated wheel</th><td>Đánh dấu A, B và đường đi thực tế. Dùng đoạn chuẩn đo bằng thước đã hiệu chuẩn hoặc tuyến khảo sát. Dùng cùng bánh xe/người đo, ba lượt trên đoạn chuẩn trước và ba lượt sau, đổi chiều. Tính hệ số bằng chiều dài chuẩn chia cho trung bình số đọc. Đo mỗi tuyến ba lượt mỗi chiều, ghi đủ số đọc và đo lại lượt bánh xe bị trượt. Nhân từng số đọc hợp lệ với trung bình hai hệ số hiệu chuẩn, rồi lấy trung bình sáu lượt làm <var>D<sub>ref</sub></var>.</td></tr>
+    <tr><th scope="row">Secondary · Google Maps</th><td>Dùng Measure Distance, đặt đỉnh qua A, B và các đoạn cong trên cùng đường tâm. Ghi ngày, người đo và độ phân giải hiển thị. Báo riêng giá trị bản đồ trừ giá trị bánh xe. Bánh xe là tham chiếu chính duy nhất; giá trị bản đồ chỉ để đối chiếu.</td></tr>
+    <tr><th scope="row">Reference uncertainty</th><td>Ghi độ không đảm bảo của đoạn chuẩn, độ phân giải bánh xe, độ phân tán sáu lần đo, sai số căn mốc và độ trôi trước/sau. Có thể báo độ nhạy do trôi bằng |<var>k<sub>after</sub></var> − <var>k<sub>before</sub></var>| × trung bình số đọc tuyến / 2. Chỉ gộp độ không đảm bảo nếu có mô hình phụ thuộc và cách quy đổi phù hợp. Khoá giá trị tham chiếu cuối sau hiệu chuẩn và trước khi xem quãng đường Aetron.</td></tr>
+    <tr><th scope="row">Phone and recording</th><td>Giữ một iPhone, cùng bản dựng và cài đặt Location/Motion trong mỗi môn. Gắn cố định cùng vị trí trong mỗi môn, chẳng hạn túi trước ôm sát khi đi/chạy và giá đỡ cố định khi đạp. Ghi cấu hình quyền, bầu trời, điều kiện nền, thời gian và khối. Lặp ở tốc độ thoải mái, đều; người đạp đội mũ và thao tác thiết bị khi đã dừng.</td></tr>
+    <tr><th scope="row">Start and finish</th><td>Tạo bản ghi mới tại mốc, đứng yên, xác nhận app đã bắt đầu và ghi thời điểm qua mốc. Theo đúng đường tâm, dừng an toàn ở mốc đích rồi kết thúc. Lưu thời điểm kích hoạt, qua mốc, kết thúc và thời gian chờ. Ghi quãng đường đã lưu trên client và giá trị server khi xác nhận đồng bộ đúng phiên.</td></tr>
+    <tr><th scope="row">Freeze and exclusions</th><td>Trước thu thập, chốt build, mã lượt, tuyến, thứ tự, sai lệch tuyến cho phép, điều kiện hiệu chuẩn và tiêu chí loại. Loại khỏi cặp tham chiếu khi không đo được chuẩn, lệch tuyến ngoài giới hạn, dừng vì an toàn hoặc không xác nhận được lượt qua mốc. Ghi lý do của mọi lượt bị gián đoạn. Khi tham chiếu hợp lệ, lượt thiếu đầu ra do crash hoặc lỗi đồng bộ vẫn tính vào mẫu độ phủ. Giữ giá trị 0 và sai số lớn hợp lệ.</td></tr>
+  </tbody>
+</table>
+<h3>Field benchmark worksheet</h3>
+<p>Chỉ nhập số đo đã ghi nhận. Chọn <strong>Eligible</strong> cho lượt hoàn thành đúng quy trình với tham chiếu bánh xe dương. Để trống đầu ra còn thiếu và ghi lý do. Giữ lượt đã thử trong danh sách, kể cả lượt bị loại. Xuất CSV để lưu dữ liệu của phiên trình duyệt này.</p>
+<form id="field-form">
+  <p class="field-date"><label for="freeze">Protocol freeze / revision</label><input id="freeze" name="freeze" type="text" placeholder="Date and revision"></p>
+  <div class="table-scroll" role="region" tabindex="0" aria-label="Course and measurement information">
+    <table class="field-meta">
+      <caption>Course and measurement information</caption>
+      <thead><tr><th scope="col">Activity</th><th scope="col">Course alias and marked line</th><th scope="col">Wheel calibration and repeated readings</th><th scope="col">Reference uncertainty and map method</th><th scope="col">Phone, build, placement and conditions</th></tr></thead>
+      <tbody id="course-rows"></tbody>
+    </table>
+  </div>
+  <p id="trial-help" class="secondary">Primary error = client − wheel. APE = |client − wheel| / wheel × 100. Map discrepancy = Google Maps − wheel. Server discrepancy = synced − client. Sai số synced dùng cùng chuẩn bánh xe. Chênh lệch synced − client tính trên mọi lượt đã thử và chưa bị loại, kể cả khi tham chiếu bánh xe đang chờ.</p>
+  <div class="table-scroll" role="region" tabindex="0" aria-label="Editable field trials">
+    <table class="field-table" aria-describedby="trial-help">
+      <caption>Field benchmark input and calculated errors</caption>
+      <thead class="field-labels"><tr>
+        <th scope="col">Activity</th><th scope="col">Trial</th><th scope="col">Wheel Reference (m)</th><th scope="col">Google Maps (m)</th><th scope="col">Aetron Client (m)</th><th scope="col">Aetron Synced (m)</th><th scope="col">Absolute Error (m)</th><th scope="col">Percentage Error (%)</th><th scope="col">Signed Error (m)</th><th scope="col">Maps − Wheel (m)</th><th scope="col">Synced − Client (m)</th><th scope="col">Trial status</th><th scope="col">Direction, block and notes</th><th class="trial-actions" scope="col">Action</th>
+      </tr></thead>
+      <tbody id="trial-rows"></tbody>
+    </table>
+  </div>
+  <div class="field-actions">
+    <label for="new-activity">Activity</label>
+    <select id="new-activity"><option>Walking</option><option>Running</option><option>Cycling</option></select>
+    <button id="add-trial" type="button">Add trial</button>
+    <button id="export-csv" type="button">Export CSV</button>
+    <button id="reset-field" type="button">Reset worksheet</button>
+    <button id="print-report" type="button">Print report</button>
+  </div>
+  <p id="field-notice" class="secondary field-live" role="status"></p>
+  <div class="table-scroll" role="region" tabindex="0" aria-label="Field error and coverage summary">
+    <table class="field-summary">
+      <caption>Per-activity error and coverage summary</caption>
+      <thead><tr>
+        <th scope="col">Activity</th><th scope="col">Trial coverage</th><th scope="col">Output / pair</th><th scope="col">Valid n / offered</th><th scope="col">Missing pairs</th><th scope="col">MAE (m)</th><th scope="col">RMSE (m)</th><th scope="col">MAPE (%)</th><th scope="col">Mean signed bias (m)</th>
+      </tr></thead>
+      <tbody id="field-summary"></tbody>
+    </table>
+  </div>
+  <p class="secondary">Bảng độ phủ tính riêng từng cặp số đo. Một lượt đủ tham chiếu có thể có đầu ra client nhưng thiếu đồng bộ, hoặc ngược lại. Số lượt lặp mô tả người, iPhone và tuyến đã quan sát.</p>
+</form>
+<template id="trial-template">
+  <tr>
+    <th scope="row" class="trial-activity"></th>
+    <td><input class="trial-id" data-field="trial" type="text" readonly></td>
+    <td><input data-field="wheel" type="number" min="0" step="any" inputmode="decimal"></td>
+    <td><input data-field="maps" type="number" min="0" step="any" inputmode="decimal"></td>
+    <td><input data-field="client" type="number" min="0" step="any" inputmode="decimal"></td>
+    <td><input data-field="synced" type="number" min="0" step="any" inputmode="decimal"></td>
+    <td class="numeric" data-result="absolute"></td>
+    <td class="numeric" data-result="percentage"></td>
+    <td class="numeric" data-result="signed"></td>
+    <td class="numeric" data-result="mapDelta"></td>
+    <td class="numeric" data-result="syncDelta"></td>
+    <td>
+      <select data-field="state">
+        <option value="planned">Planned</option>
+        <option value="eligible">Eligible</option>
+        <option value="excluded">Excluded</option>
+        <option value="pending">Attempted / pending</option>
+      </select>
+    </td>
+    <td><input class="trial-note" data-field="note" type="text"></td>
+    <td class="trial-actions"><button type="button" data-remove>Remove</button></td>
+  </tr>
+</template>
+
+<p class="sources"><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/app_validation/CLOSURE_PHYSICAL_FIELD_PROTOCOL_20261203.md">Repository field pilot</a> · <a href="https://doi.org/10.2196/17118">10.2196/17118</a> · <a href="https://support.google.com/maps/answer/1628031?hl=en">Google Maps Measure Distance</a> · <a href="https://www.nist.gov/pml/nist-technical-note-1297/nist-tn-1297-7-reporting-uncertainty">NIST measurement uncertainty</a></p>
+</section>
+<section id="references" aria-labelledby="references-title">
+<h2 id="references-title">References and Scientific Limitations</h2>
+<h3>Scientific limitations</h3>
+<ul class="limits">
+  <li><strong>Exposed development cohorts.</strong> Các dữ liệu công khai đã tham gia phát triển hoặc lựa chọn. Tập kiểm định bảo vệ chưa có kết quả. <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/INDEPENDENT_EVALUATION_REPORT.md">Independent evaluation</a></li>
+  <li><strong>Running reference gaps.</strong> SHL thiếu quãng đường/quỹ đạo độc lập và số bước, cadence chuẩn đồng bộ. F1 đứng yên thấp và nhãn indoor dương đều bị bỏ sót. <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/INTEGRATED_RUNNING_BENCHMARK_20261203.md">SHL coverage and labels</a></li>
+  <li><strong>Nuisance motion.</strong> ShakeUnlock còn bước Walking giả khi thiếu GNSS. Đồng hồ Auto-Pause và phục hồi sau rung cần kiểm chứng thiết bị. <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/WALKING_MOTION_TARGETED_CLOSURE_20261203.md">Targeted motion audit</a></li>
+  <li><strong>Protocol differences.</strong> Khác đối tượng, tham chiếu, thời gian, cảm biến và định nghĩa chỉ số làm giới hạn so sánh giữa các nghiên cứu. Điện thoại cùng chuyến và bản che mẫu có phụ thuộc. <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/MASTER_RESEARCH_PLAN.md#6-evidence-and-benchmark-protocol">Evidence and protocol rules</a></li>
+  <li><strong>Physical pilot.</strong> Một người, một iPhone và ít tuyến chỉ mô tả điều kiện quan sát. Google Maps phụ thuộc bản đồ, cách đặt đỉnh và khả năng diễn tả độ cong, độ dốc. <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/app_validation/CLOSURE_PHYSICAL_FIELD_PROTOCOL_20261203.md">Field protocol</a></li>
+</ul>
+<h3>Original publications and specifications</h3>
+<ol class="bibliography">
+<li>Peffers, K., Tuunanen, T., Rothenberger, M. A., &amp; Chatterjee, S. (2007). <cite>A Design Science Research Methodology for Information Systems Research</cite>. Journal of Management Information Systems, 24(3), 45–77. <a href="https://doi.org/10.2753/MIS0742-1222240302">10.2753/MIS0742-1222240302</a> · <a href="https://indico.cern.ch/event/1542774/contributions/6494311/attachments/3080345/5465431/Peffers_2007_A%20Design%20Science%20Research%20Methodology%20for%20Information%20Systems%20Research.pdf">Full-text copy</a></li>
+<li>Zheng, Y. (2015). <cite>Trajectory Data Mining: An Overview</cite>. <a href="https://doi.org/10.1145/2743025">10.1145/2743025</a></li>
+<li>Li, P., Tian, Z., Yang, Y., &amp; Lin, Y. (2025). <cite>Trajectory Data Preprocessing: Methods and Models</cite>. <a href="https://doi.org/10.3390/electronics14234694">10.3390/electronics14234694</a></li>
+<li>Piché, R. (2016). <cite>Online Tests of Kalman Filter Consistency</cite>. <a href="https://doi.org/10.1002/acs.2571">10.1002/acs.2571</a> · <a href="https://trepo.tuni.fi/bitstream/handle/10024/212922/KFconsistency2015.pdf?sequence=-1">Author manuscript at Tampere University</a></li>
+<li>Kalman, R. E. (1960). <cite>A New Approach to Linear Filtering and Prediction Problems</cite>. <a href="https://doi.org/10.1115/1.3662552">10.1115/1.3662552</a> · <a href="https://eceweb1.rutgers.edu/~gajic/pdffiles/519KalmanFiltering/kalman1960.pdf">Paper copy at Rutgers</a></li>
+<li>Bucy, R. S., &amp; Joseph, P. D. (1968). <cite>Filtering for Stochastic Processes with Applications to Guidance</cite>. <a href="https://books.google.com/books?id=Ot1QAAAAMAAJ">Publication record</a></li>
+<li>Fritsch, F. N., &amp; Carlson, R. E. (1980). <cite>Monotone Piecewise Cubic Interpolation</cite>. <a href="https://doi.org/10.1137/0717021">10.1137/0717021</a></li>
+<li>Fritsch, F. N., &amp; Butland, J. (1984). <cite>A Method for Constructing Local Monotone Piecewise Cubic Interpolants</cite>. <a href="https://doi.org/10.1137/0905021">10.1137/0905021</a></li>
+<li>Straczkiewicz, M., Keating, N. L., Thompson, E., Matulonis, U. A., Campos, S. M., Wright, A. A., &amp; Onnela, J.-P. (2023). <cite>Open-Source, Step-Counting Algorithm for Smartphone Data Collected in Clinical and Nonclinical Settings: Algorithm Development and Validation Study</cite>. JMIR Cancer, 9, e47646. <a href="https://doi.org/10.2196/47646">10.2196/47646</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10687676/">Open full text</a></li>
+<li>Straczkiewicz, M., Huang, E. J., &amp; Onnela, J.-P. (2023). <cite>A “one-size-fits-most” walking recognition method for smartphones, smartwatches, and wearable accelerometers</cite>. <a href="https://doi.org/10.1038/s41746-022-00745-z">10.1038/s41746-022-00745-z</a></li>
+<li>Renaudin, V., Susi, M., &amp; Lachapelle, G. (2012). <cite>Step Length Estimation Using Handheld Inertial Sensors</cite>. <a href="https://doi.org/10.3390/s120708507">10.3390/s120708507</a></li>
+<li>Xu, Y., Li, G., Li, Z., Yu, H., Cui, J., Wang, J., &amp; Chen, Y. (2022). <cite>Smartphone-Based Unconstrained Step Detection Fusing a Variable Sliding Window and an Adaptive Threshold</cite>. <a href="https://doi.org/10.3390/rs14122926">10.3390/rs14122926</a></li>
+<li>Zhu, Y., Luo, H., Wang, Q., Zhao, F., Ning, B., Ke, Q., &amp; Zhang, C. (2019). <cite>A Fast Indoor/Outdoor Transition Detection Algorithm Based on Machine Learning</cite>. <a href="https://doi.org/10.3390/s19040786">10.3390/s19040786</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6412305/">Open full text</a></li>
+<li>Caramaschi, S., Olsson, C. M., Orchard, E., Molloy, J., &amp; Salvi, D. (2024). <cite>An Inertial and Positioning Dataset for the 6-Minute Walk Test</cite>. IEEE MetroXRAINE, 225–230. <a href="https://doi.org/10.1109/MetroXRAINE62247.2024.10796472">10.1109/MetroXRAINE62247.2024.10796472</a> · <a href="https://www.iuresearch.se/publications/an-inertial-and-positioning-dataset-for-the-6-1923739/">Institutional publication record</a></li>
+<li>Caramaschi, S., Olsson, C. M., Orchard, E., Molloy, J., &amp; Salvi, D. (2024). <cite>Assessing the Effect of Data Quality on Distance Estimation in Smartphone-Based Outdoor 6MWT</cite>. Sensors, 24(8), 2632. <a href="https://doi.org/10.3390/s24082632">10.3390/s24082632</a></li>
+<li>Gjoreski, H., Ciliberto, M., Wang, L., Ordonez Morales, F. J., Mekki, S., Valentin, S., &amp; Roggen, D. (2018). <cite>The University of Sussex-Huawei Locomotion and Transportation Dataset for Multimodal Analytics With Mobile Devices</cite>. IEEE Access, 6, 42592–42604. <a href="https://doi.org/10.1109/ACCESS.2018.2858933">10.1109/ACCESS.2018.2858933</a> · <a href="https://qmro.qmul.ac.uk/xmlui/bitstream/handle/123456789/44588/Wang%20The%20University%20of%20Sussex%202018%20Published.pdf?sequence=1">Published paper at Queen Mary</a></li>
+<li>Gilgen-Ammann, R., Schweizer, T., &amp; Wyss, T. (2020). <cite>Accuracy of Distance Recordings in Eight Positioning-Enabled Sport Watches: Instrument Validation Study</cite>. JMIR mHealth and uHealth, 8(6), e17118. <a href="https://doi.org/10.2196/17118">10.2196/17118</a> · <a href="https://mhealth.jmir.org/2020/6/e17118/">JMIR full text</a></li>
+<li>Apple. <cite>CMPedometer</cite>, Core Motion. <a href="https://developer.apple.com/documentation/coremotion/cmpedometer">API documentation</a></li></ol>
+<h3>Dataset repositories</h3>
+<ul class="bibliography">
+  <li>Caramaschi et al. (2024). <cite>An inertial and positioning dataset for the walking activity</cite>. Dryad v6, version 325529. <a href="https://datadryad.org/dataset/doi:10.5061/dryad.n2z34tn5q">Dryad deposit</a></li>
+  <li>Sussex–Huawei Locomotion (SHL). <cite>Complete User 1 Hips v2</cite>. <a href="http://www.shl-dataset.org/download/">Official downloads</a> · <a href="https://www.sussex.ac.uk/strc/research/wearable/locomotion-transportation">University of Sussex dataset overview</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/integrated_running_shl_coverage_20261203.json">Archive and session manifest</a></li>
+  <li>Dürnberger, J. D. (2026). <cite>Smartphone GNSS and Sensor Data in various scenarios</cite>. TU Wien Research Data, version 1, accession 0g1we-dm372. Wareyka-Glaner, M. F. credited as supervisor. <a href="https://researchdata.tuwien.ac.at/records/0g1we-dm372">Dataset publication and RTK setup</a> · <a href="https://doi.org/10.48436/0g1we-dm372">10.48436/0g1we-dm372</a></li>
+</ul>
+<h3>Immutable Aetron evidence</h3>
+<p>Liên kết GitHub cố định tại <code>6a1fe13</code>. Lần đo toàn ứng dụng được cố định tại <code>43f769a</code>.</p>
+<ul class="bibliography">
+  <li><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/MASTER_RESEARCH_PLAN.md">Research plan</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/RESEARCH_EXECUTION_STATUS.md">Evidence ledger</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/SCIENTIFIC_CITATION_APPLICATION_MATRIX.md">Method/citation traceability</a></li>
+  <li><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/architecture_factorial_registry_20261203.json">Factorial registry</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/architecture_factorial_final_evidence_20261203.json">Final factorial receipts</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/architecture_factorial_application_control_20261203.json">Archived application control</a></li>
+  <li><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_integrated_system_input_manifest.json">Frozen application input and reference manifest</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/final_application_benchmark_20261203.json">Final benchmark receipt</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/FINAL_APPLICATION_BENCHMARK_CLOSURE_20261203.md">Final application report</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/FINAL_REGRESSION_REPORT.md">Final regression</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/SYSTEM_VERIFICATION_FINAL.md">System verification</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/SIMULATOR_TARGETED_CLOSURE_20261203.md">Targeted simulator verification</a></li>
+  <li><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/integrated_system_coverage_20261203.json">Walking coverage</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/INTEGRATED_RUNNING_SHL_PROTOCOL_20261203.md">SHL replay registration</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/integrated_running_cycling_sources_20261203.json">Cycling source manifest</a></li>
+</ul>
+</section>
+</main>
+<footer><a href="#top">Back to top</a></footer>
+<script>
+  'use strict';
+
+  const activities = ['Walking', 'Running', 'Cycling'];
+  const metadata = {
+    course: 'Course alias and marked line',
+    calibration: 'Wheel calibration and repeated readings',
+    uncertainty: 'Reference uncertainty and map method',
+    device: 'Phone, build, placement and conditions',
+  };
+  const fields = {
+    trial: 'Trial ID',
+    wheel: 'Wheel reference in metres',
+    maps: 'Google Maps distance in metres',
+    client: 'Aetron client distance in metres',
+    synced: 'Aetron synced distance in metres',
+    state: 'Trial status',
+    note: 'Direction, block and notes',
+  };
+  const form = document.querySelector('#field-form');
+  const trials = document.querySelector('#trial-rows');
+  const courseRows = document.querySelector('#course-rows');
+  const summary = document.querySelector('#field-summary');
+  const notice = document.querySelector('#field-notice');
+  const newActivity = document.querySelector('#new-activity');
+  const template = document.querySelector('#trial-template');
+  let serial = 0;
+
+  function appendCell(row, value, heading = false) {
+    const cell = document.createElement(heading ? 'th' : 'td');
+    if (heading) cell.scope = 'row';
+    cell.textContent = value;
+    row.append(cell);
+    return cell;
+  }
+
+  function announce(message) {
+    notice.textContent = message;
+  }
+
+  for (const activity of activities) {
+    const row = courseRows.insertRow();
+    row.dataset.activity = activity;
+    appendCell(row, activity, true);
+    for (const [name, label] of Object.entries(metadata)) {
+      const cell = row.insertCell();
+      if (name === 'course') cell.className = 'course-id';
+      const input = document.createElement('textarea');
+      input.name = name;
+      input.setAttribute('aria-label', activity + ' · ' + label);
+      cell.append(input);
+    }
+  }
+
+  function labelTrial(row) {
+    const activity = row.dataset.activity;
+    const name = row.querySelector('[data-field=trial]').value.trim() || row.dataset.id;
+    for (const input of row.querySelectorAll('[data-field]')) {
+      const label = fields[input.dataset.field] + ' · ' + activity + ' ' + name;
+      input.setAttribute('aria-label', label);
+    }
+    row.querySelector('[data-remove]').setAttribute('aria-label', 'Remove ' + activity + ' trial ' + name);
+  }
+
+  function addTrial(activity, focus = false) {
+    const row = template.content.firstElementChild.cloneNode(true);
+    const prefix = activity[0];
+    row.dataset.activity = activity;
+    row.dataset.id = String(++serial);
+    row.querySelector('.trial-activity').textContent = activity;
+    const id = row.querySelector('[data-field=trial]');
+    id.value = prefix + String(serial).padStart(2, '0');
+    labelTrial(row);
+    const laterActivity = Array.from(trials.rows).find(
+      existing => activities.indexOf(existing.dataset.activity) > activities.indexOf(activity)
+    );
+    trials.insertBefore(row, laterActivity || null);
+    if (focus) id.focus();
+    return id.value;
+  }
+
+  function readNumber(input) {
+    const value = input.valueAsNumber;
+    return input.validity.valid && Number.isFinite(value) ? value : null;
+  }
+
+  function scoreTrial(row) {
+    const inputs = Object.fromEntries(Array.from(row.querySelectorAll('[data-field]'),
+      input => [input.dataset.field, input.type === 'number' ? readNumber(input) : input.value]));
+    const { wheel, maps, client, synced, state } = inputs;
+    const eligible = state === 'eligible' && wheel !== null && wheel > 0;
+    const signed = eligible && client !== null ? client - wheel : null;
+    return {
+      activity: row.dataset.activity, ...inputs, eligible,
+      signed,
+      absolute: signed === null ? null : Math.abs(signed),
+      percentage: signed === null ? null : Math.abs(signed) / wheel * 100,
+      syncedError: eligible && synced !== null ? synced - wheel : null,
+      mapDelta: eligible && maps !== null ? maps - wheel : null,
+      syncDelta: state !== 'planned' && state !== 'excluded' && synced !== null && client !== null ? synced - client : null,
+    };
+  }
+
+  function format(value) {
+    return value === null ? '' : value.toFixed(2);
+  }
+
+  function mean(values) {
+    return values.reduce((sum, value) => sum + value / values.length, 0);
+  }
+
+  function refresh() {
+    const scored = Array.from(trials.rows, row => {
+      const result = scoreTrial(row);
+      for (const cell of row.querySelectorAll('[data-result]')) {
+        cell.textContent = format(result[cell.dataset.result]);
+      }
+      return result;
+    });
+    summary.replaceChildren();
+    const outputPairs = [
+      ['Client − wheel', 'signed', true],
+      ['Synced − wheel', 'syncedError', true],
+      ['Maps − wheel', 'mapDelta', false],
+      ['Synced − client', 'syncDelta', false],
+    ];
+    for (const activity of activities) {
+      const records = scored.filter(trial => trial.activity === activity);
+      const eligible = records.filter(trial => trial.eligible);
+      const attempted = records.filter(trial => trial.state !== 'planned').length;
+      const excluded = records.filter(trial => trial.state === 'excluded').length;
+      const pending = attempted - eligible.length - excluded;
+      for (const [index, [label, key, hasMape]] of outputPairs.entries()) {
+        const offered = key === 'syncDelta' ?
+          records.filter(trial => trial.state !== 'planned' && trial.state !== 'excluded') : eligible;
+        const pairs = offered.filter(trial => trial[key] !== null);
+        const errors = pairs.map(trial => trial[key]);
+        const count = errors.length;
+        const row = summary.insertRow();
+        row.dataset.activity = activity;
+        row.dataset.pair = key;
+        if (index === 0) {
+          const heading = appendCell(row, activity, true);
+          heading.rowSpan = outputPairs.length;
+          const coverage = appendCell(row, records.length + ' listed · ' + attempted + ' attempted · ' +
+            eligible.length + ' eligible · ' + excluded + ' excluded · ' + pending + ' pending/invalid');
+          coverage.rowSpan = outputPairs.length;
+        }
+        appendCell(row, label, true);
+        appendCell(row, count + '/' + offered.length);
+        appendCell(row, offered.length - count);
+        const mape = hasMape && count ? mean(pairs.map(trial => Math.abs(trial[key]) / trial.wheel * 100)) : null;
+        const rmse = count ? errors.reduce((norm, error) => Math.hypot(norm, error / Math.sqrt(count)), 0) : null;
+        for (const value of [count ? mean(errors.map(Math.abs)) : null, rmse, mape, count ? mean(errors) : null]) {
+          appendCell(row, value === null ? '—' : format(value)).className = 'numeric';
+        }
+      }
+    }
+  }
+
+  function seedTrials() {
+    trials.replaceChildren();
+    serial = 0;
+    for (const activity of activities) {
+      for (let index = 0; index < 6; index++) addTrial(activity);
+    }
+    refresh();
+  }
+
+  form.addEventListener('submit', event => event.preventDefault());
+  form.addEventListener('input', event => {
+    if (!trials.contains(event.target)) return;
+    refresh();
+  });
+  trials.addEventListener('change', refresh);
+  trials.addEventListener('click', event => {
+    const button = event.target.closest('button[data-remove]');
+    if (!button) return;
+    const row = button.closest('tr');
+    const populated = Array.from(row.querySelectorAll('input:not([readonly])')).some(input => input.value || input.validity.badInput);
+    if ((row.querySelector('[data-field=state]').value !== 'planned' || populated) &&
+        !window.confirm('Remove this trial and its entries? Keep the row with notes to document an attempted or excluded trial.')) return;
+    const focusTarget = row.nextElementSibling?.querySelector('[data-field=trial]') ||
+      row.previousElementSibling?.querySelector('[data-field=trial]') || document.querySelector('#add-trial');
+    const id = row.querySelector('[data-field=trial]').value;
+    row.remove();
+    focusTarget.focus();
+    refresh();
+    announce('Removed trial ' + id + '.');
+  });
+  document.querySelector('#add-trial').addEventListener('click', () => {
+    const id = addTrial(newActivity.value, true);
+    refresh();
+    announce('Added trial ' + id + '.');
+  });
+  document.querySelector('#reset-field').addEventListener('click', () => {
+    if (!window.confirm('Clear all field measurements and restore the blank 18-trial worksheet?')) return;
+    form.reset();
+    seedTrials();
+    announce('Worksheet reset.');
+  });
+
+  function csvCell(value) {
+    if (value === null || value === undefined) return '';
+    if (typeof value === 'number') return String(value);
+    // Keep editable text from becoming a spreadsheet formula.
+    const text = /^[\s\uFEFF]*[=+\-@]|^[\t\r\n]/.test(value) ? "'" + value : value;
+    return '"' + text.replaceAll('"', '""') + '"';
+  }
+
+  document.querySelector('#export-csv').addEventListener('click', () => {
+    const columns = ['activity', 'trial', 'state', 'eligible', 'wheel', 'maps', 'client', 'synced',
+      'signed', 'absolute', 'percentage', 'syncedError', 'mapDelta', 'syncDelta', 'note'];
+    const rows = [['Activity', 'Trial', 'Status', 'Reference eligible', 'Wheel reference (m)',
+      'Google Maps (m)', 'Aetron client (m)', 'Aetron synced (m)', 'Signed client error (m)',
+      'Absolute client error (m)', 'Client APE (%)', 'Signed synced error (m)', 'Maps minus wheel (m)',
+      'Synced minus client (m)', 'Notes', 'Protocol freeze', ...Object.values(metadata)]];
+    const profile = new Map(Array.from(courseRows.rows, row =>
+      [row.dataset.activity, Array.from(row.querySelectorAll('textarea'), input => input.value)]));
+    const freeze = document.querySelector('#freeze').value;
+    for (const row of trials.rows) {
+      const trial = scoreTrial(row);
+      const values = columns.map(key => key === 'eligible' ? (trial.eligible ? 'yes' : 'no') : trial[key]);
+      rows.push([...values, freeze, ...profile.get(trial.activity)]);
+    }
+    for (const [activity, data] of profile) {
+      if (!Array.from(trials.rows).some(row => row.dataset.activity === activity)) {
+        rows.push([activity, ...Array(14).fill(null), freeze, ...data]);
+      }
+    }
+    const content = rows.map(row => row.map(csvCell).join(',')).join('\r\n');
+    const file = new Blob(['\uFEFF', content, '\r\n'], { type: 'text/csv;charset=utf-8' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(file);
+    link.download = 'aetron-field-trials.csv';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    announce('Field worksheet exported.');
+  });
+
+  function openEvidence() {
+    const panel = document.getElementById(location.hash.slice(1));
+    if (!panel?.matches('details.algorithm')) return;
+    panel.open = true;
+    panel.querySelector('summary').focus({ preventScroll: true });
+    panel.scrollIntoView({ block: 'start' });
+  }
+
+  window.addEventListener('hashchange', openEvidence);
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a[href^="#algorithm-"]');
+    if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (link.hash !== location.hash) history.pushState(null, '', link.hash);
+    openEvidence();
+  });
+  const printButton = document.querySelector('#print-report');
+  const printOpened = [];
+  window.addEventListener('beforeprint', () => {
+    for (const panel of document.querySelectorAll('details.algorithm:not([open])')) {
+      panel.open = true;
+      printOpened.push(panel);
+    }
+    for (const input of form.querySelectorAll('input, select, textarea')) {
+      const value = document.createElement('span');
+      value.className = 'print-value';
+      value.textContent = input.selectedOptions?.[0]?.text || input.value;
+      input.after(value);
+    }
+  });
+  window.addEventListener('afterprint', () => {
+    for (const panel of printOpened.splice(0)) panel.open = false;
+    for (const value of form.querySelectorAll('.print-value')) value.remove();
+  });
+  printButton.addEventListener('click', () => window.print());
+
+  seedTrials();
+  openEvidence();
+</script>
+</body>
+</html>
