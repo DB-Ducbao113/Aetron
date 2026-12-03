@@ -1,0 +1,89 @@
+{
+  "production": {
+    "worker_version": 15,
+    "worker_updated_at_utc": "2026-11-20T08:59:03.611Z",
+    "bundle_sha256_by_file": {
+      "_shared/compendium_met.ts": "e3f186c3c5afd709d329c56eedfe766c6e3c1cb99798bb5d28a62adcd81ae94a",
+      "_shared/security.ts": "d736f57841f9d64286c124b81bf51d74f532b56cd4725ecfb4f2675f4978b1d1",
+      "_shared/workout_dispatch_auth.ts": "7117dd43bc3a1479b4496edd223953e1abb5e704214576e28431ee4eebd4102a",
+      "deterministic-finalize-worker/deno.json": "9b45639cbadb198483f60d317bbaacf9d9b0ad126b91968971d6584e15f20234",
+      "deterministic-finalize-worker/index.ts": "0f5f1ad9388d4c63d2dce5846826225fa6044d28bcbdd42f96b43d71c92f0f7e"
+    },
+    "byte_identical_bundle_git_trees": [
+      "ef3be822acf57d0b84d126ec212a76d1f8cc1f4d",
+      "a585d788b6406efba229ac9b887cf83308ceb393"
+    ],
+    "postgres_version": "17.6",
+    "migration_count": 34,
+    "latest_migration": "202611200005",
+    "raw_gps_audit_view_present": false
+  },
+  "case": {
+    "label": "prior authorized synthetic Cycling workout",
+    "scope": "read-only persisted row and completion log",
+    "envelope_version": 1,
+    "audit_version": 1,
+    "policy": "recorded_gps_distance",
+    "gps_rows": 16,
+    "step_rows": 0,
+    "raw_matches_prior_transport": true,
+    "archive_matches_prior": true,
+    "identity_activity_mode_match": true,
+    "canonical_distance_km": 0.075,
+    "archived_distance_km": 0.09056225487872777,
+    "hosted_completed_deterministic_attempts": 1,
+    "metrics_version": 2,
+    "processing_status": "client_finalized",
+    "completion_log_count": 1,
+    "logged_reconciliation_reason": "unsupported_client_contract"
+  },
+  "replay_selected_sha": "b41d6d16496f9ec4e763128ab9f3ec3797c37476",
+  "replay": [
+    {
+      "worker": "downloaded",
+      "basis": "persisted_after_finalization",
+      "pending": null,
+      "distance_km": 0.075,
+      "reason": "unsupported_client_contract",
+      "selected": false,
+      "validity": "verified"
+    },
+    {
+      "worker": "selected",
+      "basis": "persisted_after_finalization",
+      "pending": null,
+      "distance_km": 0.075,
+      "reason": "inconsistent_recording_distance",
+      "selected": false,
+      "validity": "verified"
+    },
+    {
+      "worker": "downloaded",
+      "basis": "reconstructed_before_finalization",
+      "pending": null,
+      "distance_km": 0.075,
+      "reason": "unsupported_client_contract",
+      "selected": false,
+      "validity": "verified"
+    },
+    {
+      "worker": "selected",
+      "basis": "reconstructed_before_finalization",
+      "pending": null,
+      "distance_km": 0.09056225487872777,
+      "reason": "client_recording_distance_preserved",
+      "selected": true,
+      "validity": "unverified"
+    }
+  ],
+  "staging": {
+    "authorized_aetron_target_available": false,
+    "existing_aetron_branches": 0,
+    "hosted_caramaschi_cases_executed": 0,
+    "hosted_two_account_test_executed": false
+  },
+  "focused_worker_tests": {
+    "passed": 4,
+    "failed": 0
+  }
+}
