@@ -13,6 +13,8 @@ class Sensors {
   final samples = StreamController<StepCount>.broadcast(sync: true);
   final service = StepTrackingService();
   void imu(List? raw, List? linear, List? gyro, DateTime at) {}
+  void mag(List values, DateTime at) {}
+  void pressure(num value, DateTime at) {}
   void count(int value, DateTime at, DateTime? capture) => samples.add(PedometerSample(value, capture ?? at));
   void dispose() {
     service.stopTracking();

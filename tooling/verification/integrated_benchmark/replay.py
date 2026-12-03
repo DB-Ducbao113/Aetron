@@ -55,11 +55,12 @@ def harness(post):
                       "\niodAcquisitionServiceProvider.overrideWithValue(iod),"
                       "\niodStorageProvider.overrideWithValue(MemoryIod()),") if post else "",
         "REQUIRE_ISAR": "true" if post else "false",
-        "CHECK_FALLBACK": ("if (hasCounter && !hasRawAccel) "
+        "CHECK_FALLBACK": ("if (activity == 'Walking' && hasCounter && !hasRawAccel) "
                            "expect(sensors.osDeliveries, isPositive, reason: 'Missing IMU must reach OS fallback');") if post else "",
         "DRAIN": "" if post else "await integratedRemoteSync;",
         "CLEANUP": "iod.dispose();" if post else "integratedPersistGps = null; integratedPersistStep = null;",
-        "CLIENT": "'coverage': (jsonDecode(row.routeMatchMetricsJson) as Map)['coverage']," if post else "",
+        "CLIENT": ("'coverage': (jsonDecode(row.routeMatchMetricsJson) as Map)['coverage'],"
+                   "'xu_observations': (jsonDecode(row.routeMatchMetricsJson) as Map)['xu_detected_step_count'],") if post else "",
         "CLAIM": "'client_research_result_json': WorkoutRemoteDataSource.buildResearchResult(row)," if post else "",
     }
     return re.sub(r"@@(\w+)@@", lambda match: values[match[1]], (HERE / "record_replay.dart.in").read_text())
@@ -105,13 +106,18 @@ def pre_persistence(source):
 
 
 def post_iod(source):
-    source = replace(source, "class IodSensorAcquisitionService {",
-                     "Stream<UserAccelerometerEvent>? integratedUserAccel;\n"
-                     "Stream<GyroscopeEvent>? integratedGyro;\n\nclass IodSensorAcquisitionService {")
-    source = replace(source, "userAccelerometerEventStream().listen(",
-                     "(integratedUserAccel ?? userAccelerometerEventStream()).listen(")
-    return replace(source, "gyroscopeEventStream().listen(",
-                   "(integratedGyro ?? gyroscopeEventStream()).listen(")
+    channels = {
+        "UserAccel": ("UserAccelerometerEvent", "userAccelerometerEventStream"),
+        "Gyro": ("GyroscopeEvent", "gyroscopeEventStream"),
+        "Mag": ("MagnetometerEvent", "magnetometerEventStream"),
+        "Pressure": ("BarometerEvent", "barometerEventStream"),
+    }
+    declarations = "".join(f"Stream<{event}>? integrated{name};\n" for name, (event, _) in channels.items())
+    class_name = "class IodSensorAcquisitionService {"
+    source = replace(source, class_name, declarations + "\n" + class_name)
+    for name, (_, factory) in channels.items():
+        source = replace(source, f"{factory}().listen(", f"(integrated{name} ?? {factory}()).listen(")
+    return source
 
 
 def git(checkout, *args):

@@ -90,6 +90,9 @@ double? finite(double? n) => n != null && n.isFinite ? n : null;
 
 Future<Row> replay(Row track, FakeAsync clockZone, Zone storageZone, WorkoutRepositoryImpl? disk) async {
   final events = (track['events'] as List).cast<List>();
+  final activity = (track['activity'] as String?) ?? 'Walking';
+  final captureEpochs = track['activity'] != null;
+  final epochs = <List<Object?>>[];
   final locations = Locations();
   final hasCounter = events.any((e) => e[1] == 'steps');
   final hasRawAccel = events.any((e) => e[1] == 'imu' && e[2] != null);
@@ -124,7 +127,7 @@ Future<Row> replay(Row track, FakeAsync clockZone, Zone storageZone, WorkoutRepo
   });
   final notifier = container.read(workoutSessionProvider.notifier);
   try {
-    notifier.startWorkout('Walking');
+    notifier.startWorkout(activity);
     clockZone.flushMicrotasks();
     expect(locations.fixes.hasListener, isTrue, reason: 'Record GNSS subscription');
     const platformQuantum = Duration(seconds: 1);
@@ -153,10 +156,17 @@ Future<Row> replay(Row track, FakeAsync clockZone, Zone storageZone, WorkoutRepo
           locations.fixes.add(Position(
             timestamp: at, latitude: reading(2, double.nan), longitude: reading(3, double.nan),
             accuracy: reading(4, double.nan), speed: reading(5, -1), heading: reading(6, -1),
-            altitude: reading(7, double.nan), headingAccuracy: 0, speedAccuracy: 0, altitudeAccuracy: 0,
+            altitude: reading(7, double.nan),
+            speedAccuracy: row.length > 8 ? reading(8, 0) : 0,
+            headingAccuracy: row.length > 9 ? reading(9, 0) : 0,
+            altitudeAccuracy: row.length > 10 ? reading(10, 0) : 0,
           ));
         case 'imu':
           sensors.imu(row[2] as List?, row[3] as List?, row[4] as List?, at);
+        case 'mag':
+          sensors.mag(row[2] as List, at);
+        case 'pressure':
+          sensors.pressure(row[2] as num, at);
         case 'steps':
           final capture = row[3] as int?;
           sensors.count(row[2] as int, at, capture != null && capture <= row[0] ? stamp(capture) : null);
@@ -164,6 +174,12 @@ Future<Row> replay(Row track, FakeAsync clockZone, Zone storageZone, WorkoutRepo
           throw FormatException('Unknown sensor ${row[1]}');
       }
       clockZone.flushMicrotasks();
+      if (captureEpochs && row[1] == 'gps') {
+        final state = container.read(workoutSessionProvider);
+        final position = state.smoothedCurrentLatLng;
+        epochs.add([row[0], position?.latitude, position?.longitude,
+          finite(state.speedKmh / 3.6), finite(state.distanceMeters)]);
+      }
     }
     final end = Duration(microseconds: track['end_us'] as int);
     await advance(end);
@@ -199,6 +215,7 @@ Future<Row> replay(Row track, FakeAsync clockZone, Zone storageZone, WorkoutRepo
     });
     return {
       'id': track['id'],
+      if (captureEpochs) 'epochs': epochs,
       'sources': sources.toList(),
       'auto_pause_entries': autoPauseEntries,
       'client': {
@@ -206,6 +223,7 @@ Future<Row> replay(Row track, FakeAsync clockZone, Zone storageZone, WorkoutRepo
         'mode': row.mode, 'distance_m': row.distanceKm * 1000,
         'duration_s': row.durationSec, 'moving_s': row.movingTimeSec,
         'steps': row.steps, 'calories_kcal': row.caloriesKcal,
+        'avg_speed_kmh': row.avgSpeedKmh,
         'gps_raw_count': storedGps.length, 'step_raw_count': storedSteps.length,
         'step_sources': storedSteps.map((step) => step.deviceSource).toSet().toList(),
         @@CLIENT@@
