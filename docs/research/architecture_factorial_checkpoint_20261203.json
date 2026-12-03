@@ -1,15 +1,15 @@
 {
   "protocol": "ARCHITECTURE-FACTORIAL-v1",
   "registration_sha256": "d54cc925c6696a9230c241e38b29478c1c21958332dd8adf017746736b3b151e",
-  "verified_report_sha256": "eb6f8e933854115bb9c9741f1df19cae06508a32f185b045180275ab269e6deb",
-  "snapshot_time": "2026-12-03T16:20:16+07:00",
+  "verified_report_sha256": "d60ce765477ad7143cf2f2b552d2c5168dacb8c491075c0e5ae65ff6b1627406",
+  "snapshot_time": "2026-12-03T17:16:11+07:00",
   "historical_drain": {
     "walking_physical": 100,
     "running_physical": 16,
     "cycling_physical": 928
   },
   "verification": {
-    "python_unit_tests_passed": 59,
+    "python_unit_tests_passed": 63,
     "unit_test_failures": 0
   },
   "modes": {
@@ -17,18 +17,18 @@
       "registered": 648,
       "control": "ex-w-15552",
       "sessions_per_configuration": 203,
-      "physical_results": 61,
+      "physical_results": 214,
       "exact_reused_results": 0,
-      "physical_workout_replays": 12383,
+      "physical_workout_replays": 43442,
       "exact_reused_workout_results": 0,
       "blockers": [
         "pending_registered_replays"
       ],
       "development_selection": null,
-      "pending_configurations": 587,
+      "pending_configurations": 434,
       "execution_failures": 0,
       "registered_interactions": 165,
-      "verified_interactions": 31,
+      "verified_interactions": 135,
       "observed_dependency_signals": 0,
       "observed_expansion_signals": 0
     },
@@ -36,18 +36,18 @@
       "registered": 270,
       "control": "ex-r-00108",
       "sessions_per_configuration": 88,
-      "physical_results": 7,
+      "physical_results": 28,
       "exact_reused_results": 0,
-      "physical_workout_replays": 616,
+      "physical_workout_replays": 2464,
       "exact_reused_workout_results": 0,
       "blockers": [
         "pending_registered_replays"
       ],
       "development_selection": null,
-      "pending_configurations": 263,
+      "pending_configurations": 242,
       "execution_failures": 0,
       "registered_interactions": 67,
-      "verified_interactions": 2,
+      "verified_interactions": 6,
       "observed_dependency_signals": 0,
       "observed_expansion_signals": 0
     },
