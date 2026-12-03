@@ -115,6 +115,7 @@ tool/
 !/tooling/benchmark/gnss_phase_selection_test.dart
 !/tooling/benchmark/gps_saved_distance_replay_test.dart
 !/tooling/benchmark/gps_saved_distance_worker.ts
+!/tooling/benchmark/historical_core_replay.py
 !/tooling/benchmark/infostop_author_replay.py
 !/tooling/benchmark/kang_gyro_replay.py
 !/tooling/benchmark/PosmitAuthorReplay.java

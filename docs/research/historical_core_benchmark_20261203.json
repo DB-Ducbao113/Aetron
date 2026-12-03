@@ -1,0 +1,1143 @@
+{
+  "pins": {
+    "pre": "52b774a877fb0898836e82a51ec6a774a5af9246",
+    "transition": "1184c55f22a9a496a2f9026638dc77baea73efe3",
+    "post": "0d58fc96e79688ec0bf278958c30136e7929760e"
+  },
+  "input_sha256": "4e92ac935b8c6d161c181d514ffee2adde2823b3fdb1b0128756c5fd04696a07",
+  "protocol": "Outdoor GPS Record handler and finalizer with virtual clock, no native sensor or network",
+  "cases": {
+    "Walking/Pixel_7_Pro/dataset_31": {
+      "input_fixes": 122,
+      "reference_epochs": 122,
+      "shared_position_epochs": 122,
+      "reference_m": 135.22780482185422,
+      "common_mask_sha256": "1ad2f31f83bb1ced30c373d6238cd4aa02b20f958a824908073ea53bd2e4ef0c",
+      "raw_sha256": "b4db396ac37f793ff63ae55fcc5fe27b0b026cd77f9c0141f68c46c54263c184",
+      "truth_sha256": "a4e8a0977f18e3349be03a8be26f11ce90509cfa42f1aef57050459aa68820bc",
+      "raw_position_rmse_m": 2.178198340673687,
+      "per_version": {
+        "pre": {
+          "available_display_epochs": 122,
+          "common_mae_m": 4.279233186696671,
+          "common_rmse_m": 5.50082957201509,
+          "live_m": 133.8321816404569,
+          "saved_m": 129.06044810232936,
+          "saved_ape_pct": 4.560716435240212
+        },
+        "transition": {
+          "available_display_epochs": 122,
+          "common_mae_m": 4.877653850929559,
+          "common_rmse_m": 6.152733297342674,
+          "live_m": 133.8321816404569,
+          "saved_m": 129.06044810232936,
+          "saved_ape_pct": 4.560716435240212
+        },
+        "post": {
+          "available_display_epochs": 122,
+          "common_mae_m": 2.0993052869433764,
+          "common_rmse_m": 2.195201062611006,
+          "live_m": 133.98323672762152,
+          "saved_m": 133.98323672762152,
+          "saved_ape_pct": 0.9203492550014162
+        }
+      }
+    },
+    "Walking/Pixel_7_Pro/dataset_32": {
+      "input_fixes": 88,
+      "reference_epochs": 88,
+      "shared_position_epochs": 88,
+      "reference_m": 132.44527968899945,
+      "common_mask_sha256": "c822070a5123693fdc085b8b769d7c8491f245b5499e63459ebef63b6be32a98",
+      "raw_sha256": "37f870cd9c7ad3a84736714a18874f528272e48b294f70fd63c8ccd98d660759",
+      "truth_sha256": "9955af49f790c898bce11e969f653fdefe5adc6b10f67389963fccb223c79d05",
+      "raw_position_rmse_m": 3.5065415112909006,
+      "per_version": {
+        "pre": {
+          "available_display_epochs": 88,
+          "common_mae_m": 5.3140185100416115,
+          "common_rmse_m": 5.844029463215202,
+          "live_m": 134.12583615971334,
+          "saved_m": 134.12583615971337,
+          "saved_ape_pct": 1.268868527938566
+        },
+        "transition": {
+          "available_display_epochs": 88,
+          "common_mae_m": 5.394139151870133,
+          "common_rmse_m": 5.932817198782573,
+          "live_m": 134.12583615971334,
+          "saved_m": 134.12583615971337,
+          "saved_ape_pct": 1.268868527938566
+        },
+        "post": {
+          "available_display_epochs": 88,
+          "common_mae_m": 3.4500220030216493,
+          "common_rmse_m": 3.674891443410195,
+          "live_m": 134.12583615971334,
+          "saved_m": 134.12583615971334,
+          "saved_ape_pct": 1.2688685279385445
+        }
+      }
+    },
+    "Walking/Pixel_7_Pro/dataset_33": {
+      "input_fixes": 241,
+      "reference_epochs": 241,
+      "shared_position_epochs": 241,
+      "reference_m": 326.2641098176476,
+      "common_mask_sha256": "b5e1be78acc094870064b91e296be131e7c07e5221e8a92f82560d2fecfc30f0",
+      "raw_sha256": "a2e2121449ce11beae3cb941d1738c914e1db4fbcebded71b4cd14eeecf7a16f",
+      "truth_sha256": "9c885b318fa3df6a368de68108ad63b2aae6f955eaf302607026efacbf7cdd87",
+      "raw_position_rmse_m": 2.414224906117411,
+      "per_version": {
+        "pre": {
+          "available_display_epochs": 241,
+          "common_mae_m": 5.937369747889433,
+          "common_rmse_m": 7.920256151326989,
+          "live_m": 330.63409473680963,
+          "saved_m": 331.89883165220084,
+          "saved_ape_pct": 1.7270431116994651
+        },
+        "transition": {
+          "available_display_epochs": 241,
+          "common_mae_m": 6.504910770466159,
+          "common_rmse_m": 8.826874631212366,
+          "live_m": 330.63409473680963,
+          "saved_m": 331.89883165220084,
+          "saved_ape_pct": 1.7270431116994651
+        },
+        "post": {
+          "available_display_epochs": 241,
+          "common_mae_m": 2.362457586888564,
+          "common_rmse_m": 2.4372949635549888,
+          "live_m": 331.6236177431763,
+          "saved_m": 331.6236177431763,
+          "saved_ape_pct": 1.6426900061193332
+        }
+      }
+    },
+    "Walking/Pixel_7_Pro/dataset_34": {
+      "input_fixes": 135,
+      "reference_epochs": 135,
+      "shared_position_epochs": 135,
+      "reference_m": 44.733136744404156,
+      "common_mask_sha256": "283f167c70472e73ef3d81a3175e1fb9a24e7938bc5d2293a71d1ae1163cc49e",
+      "raw_sha256": "894a2b167c92e9df17f1793eecf8577da6b8ec45a1689edbb492c6bb72ec3e11",
+      "truth_sha256": "611e9dda582f3d5dfa0a1b2bbb15526bdbb226cfff84dc122dded35691e5198d",
+      "raw_position_rmse_m": 2.6550628885257765,
+      "per_version": {
+        "pre": {
+          "available_display_epochs": 135,
+          "common_mae_m": 3.4402320137827864,
+          "common_rmse_m": 3.902486554631425,
+          "live_m": 39.69358335061855,
+          "saved_m": 35.88199177285161,
+          "saved_ape_pct": 19.786551124563754
+        },
+        "transition": {
+          "available_display_epochs": 135,
+          "common_mae_m": 3.4373633318341565,
+          "common_rmse_m": 3.916158013878016,
+          "live_m": 39.69358335061855,
+          "saved_m": 35.88199177285161,
+          "saved_ape_pct": 19.786551124563754
+        },
+        "post": {
+          "available_display_epochs": 135,
+          "common_mae_m": 1.9826008729494766,
+          "common_rmse_m": 2.2814551508649603,
+          "live_m": 45.02202395103775,
+          "saved_m": 45.02202395103775,
+          "saved_ape_pct": 0.6458013626100888
+        }
+      }
+    },
+    "Walking/Pixel_7_Pro/dataset_35": {
+      "input_fixes": 182,
+      "reference_epochs": 182,
+      "shared_position_epochs": 182,
+      "reference_m": 167.35650294512214,
+      "common_mask_sha256": "8bc137dad7eb6b94dad7f74a045b90900eccc52421598c59eb6e3a7e0d36ccf4",
+      "raw_sha256": "d8af98ff47f6c8f90e635e9c6cdf6eb63aab717f6ffd7a44b55ad10304ca36e5",
+      "truth_sha256": "3e2ad92074bc10d70d93f505247b07b046630365e1ae1ff0e3a2303dcd5f504f",
+      "raw_position_rmse_m": 1.5690826705771055,
+      "per_version": {
+        "pre": {
+          "available_display_epochs": 182,
+          "common_mae_m": 14.976886015980424,
+          "common_rmse_m": 19.348160332776143,
+          "live_m": 166.06494336518475,
+          "saved_m": 169.28895809659457,
+          "saved_ape_pct": 1.1546937928704784
+        },
+        "transition": {
+          "available_display_epochs": 182,
+          "common_mae_m": 14.423024505330048,
+          "common_rmse_m": 18.073750986631563,
+          "live_m": 166.06494336518475,
+          "saved_m": 169.28895809659457,
+          "saved_ape_pct": 1.1546937928704784
+        },
+        "post": {
+          "available_display_epochs": 182,
+          "common_mae_m": 2.29891778641914,
+          "common_rmse_m": 3.6503452170585895,
+          "live_m": 167.54158475392174,
+          "saved_m": 167.54158475392174,
+          "saved_ape_pct": 0.11059134574548611
+        }
+      }
+    },
+    "Walking/Pixel_9a/dataset_31": {
+      "input_fixes": 122,
+      "reference_epochs": 122,
+      "shared_position_epochs": 122,
+      "reference_m": 135.22780482185422,
+      "common_mask_sha256": "1ad2f31f83bb1ced30c373d6238cd4aa02b20f958a824908073ea53bd2e4ef0c",
+      "raw_sha256": "bf38700099af0b9d2b4787504a157b9c73edeebd15e45b9a3797897183a2c4b7",
+      "truth_sha256": "a4e8a0977f18e3349be03a8be26f11ce90509cfa42f1aef57050459aa68820bc",
+      "raw_position_rmse_m": 1.5669514614537199,
+      "per_version": {
+        "pre": {
+          "available_display_epochs": 122,
+          "common_mae_m": 3.5574497536282004,
+          "common_rmse_m": 4.092319761468156,
+          "live_m": 131.68856889314335,
+          "saved_m": 138.7211824549694,
+          "saved_ape_pct": 2.583327916708607
+        },
+        "transition": {
+          "available_display_epochs": 122,
+          "common_mae_m": 4.904999631943309,
+          "common_rmse_m": 5.640981508850183,
+          "live_m": 131.68856889314335,
+          "saved_m": 138.7211824549694,
+          "saved_ape_pct": 2.583327916708607
+        },
+        "post": {
+          "available_display_epochs": 122,
+          "common_mae_m": 2.7710931759782556,
+          "common_rmse_m": 4.709427182921952,
+          "live_m": 138.45149505051216,
+          "saved_m": 138.45149505051216,
+          "saved_ape_pct": 2.3838959989809445
+        }
+      }
+    },
+    "Walking/Pixel_9a/dataset_32": {
+      "input_fixes": 88,
+      "reference_epochs": 88,
+      "shared_position_epochs": 88,
+      "reference_m": 132.44527968899945,
+      "common_mask_sha256": "c822070a5123693fdc085b8b769d7c8491f245b5499e63459ebef63b6be32a98",
+      "raw_sha256": "4ef8e7694660367bc578f60259d185e15a030c003c370d02bfedc1dfc0381cb5",
+      "truth_sha256": "9955af49f790c898bce11e969f653fdefe5adc6b10f67389963fccb223c79d05",
+      "raw_position_rmse_m": 1.576707789316689,
+      "per_version": {
+        "pre": {
+          "available_display_epochs": 88,
+          "common_mae_m": 2.568378071916741,
+          "common_rmse_m": 3.1467060375726295,
+          "live_m": 134.022695522463,
+          "saved_m": 134.02269552246298,
+          "saved_ape_pct": 1.1909943768230413
+        },
+        "transition": {
+          "available_display_epochs": 88,
+          "common_mae_m": 3.3631788428096034,
+          "common_rmse_m": 3.964508086041119,
+          "live_m": 134.022695522463,
+          "saved_m": 134.02269552246298,
+          "saved_ape_pct": 1.1909943768230413
+        },
+        "post": {
+          "available_display_epochs": 88,
+          "common_mae_m": 1.6195876477399331,
+          "common_rmse_m": 1.6913240377302388,
+          "live_m": 134.022695522463,
+          "saved_m": 134.022695522463,
+          "saved_ape_pct": 1.1909943768230629
+        }
+      }
+    },
+    "Walking/Pixel_9a/dataset_33": {
+      "input_fixes": 241,
+      "reference_epochs": 241,
+      "shared_position_epochs": 241,
+      "reference_m": 326.2641098176476,
+      "common_mask_sha256": "b5e1be78acc094870064b91e296be131e7c07e5221e8a92f82560d2fecfc30f0",
+      "raw_sha256": "00a0dc78b6ed46c965469100f19828c1b1e4f3ae45deac04701fd5261b04b308",
+      "truth_sha256": "9c885b318fa3df6a368de68108ad63b2aae6f955eaf302607026efacbf7cdd87",
+      "raw_position_rmse_m": 1.9880236922275594,
+      "per_version": {
+        "pre": {
+          "available_display_epochs": 241,
+          "common_mae_m": 4.292473531645685,
+          "common_rmse_m": 5.228429778409635,
+          "live_m": 329.2619833971507,
+          "saved_m": 329.7014946423582,
+          "saved_ape_pct": 1.053558979144791
+        },
+        "transition": {
+          "available_display_epochs": 241,
+          "common_mae_m": 6.043571080404643,
+          "common_rmse_m": 7.541185029850513,
+          "live_m": 329.2619833971507,
+          "saved_m": 329.7014946423582,
+          "saved_ape_pct": 1.053558979144791
+        },
+        "post": {
+          "available_display_epochs": 241,
+          "common_mae_m": 1.8749725165033229,
+          "common_rmse_m": 2.0237425983493744,
+          "live_m": 329.6768350038103,
+          "saved_m": 329.6768350038103,
+          "saved_ape_pct": 1.046000796124998
+        }
+      }
+    },
+    "Walking/Pixel_9a/dataset_34": {
+      "input_fixes": 135,
+      "reference_epochs": 135,
+      "shared_position_epochs": 135,
+      "reference_m": 44.733136744404156,
+      "common_mask_sha256": "283f167c70472e73ef3d81a3175e1fb9a24e7938bc5d2293a71d1ae1163cc49e",
+      "raw_sha256": "7f8218b799377415cbaf108742cd68e4c2edc4cc1e25fe162c4e8557cee0f382",
+      "truth_sha256": "611e9dda582f3d5dfa0a1b2bbb15526bdbb226cfff84dc122dded35691e5198d",
+      "raw_position_rmse_m": 1.3347470352681636,
+      "per_version": {
+        "pre": {
+          "available_display_epochs": 135,
+          "common_mae_m": 2.005921716649961,
+          "common_rmse_m": 2.316987173291146,
+          "live_m": 52.5933965718145,
+          "saved_m": 36.988680939972205,
+          "saved_ape_pct": 17.31257043001961
+        },
+        "transition": {
+          "available_display_epochs": 135,
+          "common_mae_m": 2.1135335394167485,
+          "common_rmse_m": 2.4171026006454177,
+          "live_m": 52.5933965718145,
+          "saved_m": 36.988680939972205,
+          "saved_ape_pct": 17.31257043001961
+        },
+        "post": {
+          "available_display_epochs": 135,
+          "common_mae_m": 3.120554969650048,
+          "common_rmse_m": 3.2112749917328727,
+          "live_m": 54.989246893857825,
+          "saved_m": 54.989246893857825,
+          "saved_ape_pct": 22.92732165878496
+        }
+      }
+    },
+    "Walking/Pixel_9a/dataset_35": {
+      "input_fixes": 181,
+      "reference_epochs": 181,
+      "shared_position_epochs": 181,
+      "reference_m": 167.34667824892654,
+      "common_mask_sha256": "2c021231322e8268c70c1d473e6e92d2209f6be1e8ac737537b5004764df3c7a",
+      "raw_sha256": "82d5b9ece1eda41cd80cb012d95e9fd7e425a3a2c2abd70a326c5f6a2124adf3",
+      "truth_sha256": "3e2ad92074bc10d70d93f505247b07b046630365e1ae1ff0e3a2303dcd5f504f",
+      "raw_position_rmse_m": 1.3148094054693948,
+      "per_version": {
+        "pre": {
+          "available_display_epochs": 181,
+          "common_mae_m": 7.814226084078175,
+          "common_rmse_m": 10.619077000418889,
+          "live_m": 169.81863991595174,
+          "saved_m": 173.9905901020532,
+          "saved_ape_pct": 3.9701486295676056
+        },
+        "transition": {
+          "available_display_epochs": 181,
+          "common_mae_m": 10.211824253602208,
+          "common_rmse_m": 12.625371276886684,
+          "live_m": 169.81863991595174,
+          "saved_m": 173.9905901020532,
+          "saved_ape_pct": 3.9701486295676056
+        },
+        "post": {
+          "available_display_epochs": 181,
+          "common_mae_m": 2.761858993022391,
+          "common_rmse_m": 4.474027654038101,
+          "live_m": 173.42419436567033,
+          "saved_m": 173.42419436567033,
+          "saved_ape_pct": 3.631692113842588
+        }
+      }
+    },
+    "Cycling/Google Pixel 7 Pro/dataset_04": {
+      "input_fixes": 257,
+      "reference_epochs": 257,
+      "shared_position_epochs": 257,
+      "reference_m": 257.9471122185054,
+      "common_mask_sha256": "ddaf3b42bfa72708099aadba8c6cdf3c607753c39e3f45e2c698e10b92c00b36",
+      "raw_sha256": "e437915265caeef031716591263735cbf10aff8d9f9f3b815ccf108921f00bf2",
+      "truth_sha256": "0c3d92e8700cbe3bf084dbc8847614457560d37f9d0d29a25ca074f3ca6a4d78",
+      "raw_position_rmse_m": 1.6416137641177913,
+      "per_version": {
+        "pre": {
+          "available_display_epochs": 257,
+          "common_mae_m": 3.206409679181363,
+          "common_rmse_m": 4.6237705529469455,
+          "live_m": 236.445501550086,
+          "saved_m": 147.85684621547472,
+          "saved_ape_pct": 42.679394646517274
+        },
+        "transition": {
+          "available_display_epochs": 257,
+          "common_mae_m": 3.280800623543571,
+          "common_rmse_m": 4.861495897397869,
+          "live_m": 236.445501550086,
+          "saved_m": 147.85684621547472,
+          "saved_ape_pct": 42.679394646517274
+        },
+        "post": {
+          "available_display_epochs": 257,
+          "common_mae_m": 1.8523840889907466,
+          "common_rmse_m": 2.8272987471061897,
+          "live_m": 257.26733228036784,
+          "saved_m": 257.26733228036784,
+          "saved_ape_pct": 0.263534618508056
+        }
+      }
+    },
+    "Cycling/Google Pixel 7 Pro/dataset_05": {
+      "input_fixes": 136,
+      "reference_epochs": 136,
+      "shared_position_epochs": 136,
+      "reference_m": 97.44579047194307,
+      "common_mask_sha256": "4550a64bcd1495d79af4bdf435a953e58012bfe7fc49ae2532e234a278274c9b",
+      "raw_sha256": "6fda633951937a5cecbaefe8abf3fd693dfa181995c244244c490cac59c4894a",
+      "truth_sha256": "4ff5246e90cdf931b27010614e65fe7f23500d50ad80d60d92613823bd6bafc0",
+      "raw_position_rmse_m": 8.733508039049955,
+      "per_version": {
+        "pre": {
+          "available_display_epochs": 136,
+          "common_mae_m": 8.261208320459554,
+          "common_rmse_m": 10.918599002044955,
+          "live_m": 225.48887327343508,
+          "saved_m": 155.92143725452542,
+          "saved_ape_pct": 60.00838671365579
+        },
+        "transition": {
+          "available_display_epochs": 136,
+          "common_mae_m": 10.19882907060274,
+          "common_rmse_m": 13.752075868107884,
+          "live_m": 225.48887327343508,
+          "saved_m": 155.92143725452542,
+          "saved_ape_pct": 60.00838671365579
+        },
+        "post": {
+          "available_display_epochs": 136,
+          "common_mae_m": 7.466335856214499,
+          "common_rmse_m": 11.759881958631071,
+          "live_m": 217.93059201528163,
+          "saved_m": 217.93059201528163,
+          "saved_ape_pct": 123.64290028313636
+        }
+      }
+    },
+    "Cycling/Google Pixel 7 Pro/dataset_06": {
+      "input_fixes": 349,
+      "reference_epochs": 349,
+      "shared_position_epochs": 349,
+      "reference_m": 340.132935359697,
+      "common_mask_sha256": "1e025153718d6d49fd3cce1c6c9c525f298d7631d70bd5157749d08a33497d96",
+      "raw_sha256": "6466f9948b058500df24e10f6b2d024d6089b167c9af45875644daeb2f9eb8c0",
+      "truth_sha256": "89c4e921266a4f956434d8dfe39d0b87c275275da80f1c33ae1d623f19e5b7bb",
+      "raw_position_rmse_m": 2.833588814483054,
+      "per_version": {
+        "pre": {
+          "available_display_epochs": 349,
+          "common_mae_m": 2.7846404547930694,
+          "common_rmse_m": 3.1170182618826665,
+          "live_m": 327.4171392049996,
+          "saved_m": 315.2664805584153,
+          "saved_ape_pct": 7.310804751967034
+        },
+        "transition": {
+          "available_display_epochs": 349,
+          "common_mae_m": 2.9532158626532556,
+          "common_rmse_m": 3.322759260376785,
+          "live_m": 327.4171392049996,
+          "saved_m": 315.2664805584153,
+          "saved_ape_pct": 7.310804751967034
+        },
+        "post": {
+          "available_display_epochs": 349,
+          "common_mae_m": 3.3681142568788838,
+          "common_rmse_m": 4.662213198766504,
+          "live_m": 336.42916652387987,
+          "saved_m": 336.42916652387987,
+          "saved_ape_pct": 1.0889180231547775
+        }
+      }
+    },
+    "Cycling/Google Pixel 7 Pro/dataset_07": {
+      "input_fixes": 146,
+      "reference_epochs": 146,
+      "shared_position_epochs": 146,
+      "reference_m": 623.0231256231712,
+      "common_mask_sha256": "ca9fa6db31ab6e4205caf2f36272120c61a391fc9f79a488d313bdc2d536b7a8",
+      "raw_sha256": "300d74cdef31524489f34aa591bac9198ec5e56f4f381937f1ec07255fadc84f",
+      "truth_sha256": "4b4a2195986bdc1afeb0770f8f1cbf2e9e969e819fbd5cf0bdf34a374a676d0d",
+      "raw_position_rmse_m": 3.4061181162146976,
+      "per_version": {
+        "pre": {
+          "available_display_epochs": 146,
+          "common_mae_m": 3.452657674285747,
+          "common_rmse_m": 4.014798887103996,
+          "live_m": 585.0116475486205,
+          "saved_m": 585.0881260101473,
+          "saved_ape_pct": 6.088858993007652
+        },
+        "transition": {
+          "available_display_epochs": 146,
+          "common_mae_m": 2.9158107420255837,
+          "common_rmse_m": 3.5898770237116775,
+          "live_m": 585.0116475486205,
+          "saved_m": 585.0881260101473,
+          "saved_ape_pct": 6.088858993007652
+        },
+        "post": {
+          "available_display_epochs": 146,
+          "common_mae_m": 2.7373900148412784,
+          "common_rmse_m": 3.4713956650633078,
+          "live_m": 585.0101489368942,
+          "saved_m": 585.0101489368942,
+          "saved_ape_pct": 6.101374912569246
+        }
+      }
+    },
+    "Cycling/Google Pixel 9 Pro/dataset_05": {
+      "input_fixes": 121,
+      "reference_epochs": 144,
+      "shared_position_epochs": 121,
+      "reference_m": 96.67591247697561,
+      "common_mask_sha256": "364a06ac0e9004307078bc954c6b196733ef974d60beaa71ec2bdc5399cab0f6",
+      "raw_sha256": "cd40cff1c8190cacb0578e1e15043da5c98c12408bdb3521efd08d7be9bda951",
+      "truth_sha256": "4ff5246e90cdf931b27010614e65fe7f23500d50ad80d60d92613823bd6bafc0",
+      "raw_position_rmse_m": 3.0591647108420994,
+      "per_version": {
+        "pre": {
+          "available_display_epochs": 121,
+          "common_mae_m": 4.294113289742028,
+          "common_rmse_m": 5.100128537738063,
+          "live_m": 83.94733537103957,
+          "saved_m": 91.73902180839934,
+          "saved_ape_pct": 5.106639846561615
+        },
+        "transition": {
+          "available_display_epochs": 121,
+          "common_mae_m": 4.242041477234878,
+          "common_rmse_m": 5.023791847145428,
+          "live_m": 83.94733537103957,
+          "saved_m": 91.73902180839934,
+          "saved_ape_pct": 5.106639846561615
+        },
+        "post": {
+          "available_display_epochs": 121,
+          "common_mae_m": 4.0961234324876985,
+          "common_rmse_m": 4.342211933417158,
+          "live_m": 88.25163834175355,
+          "saved_m": 88.25163834175355,
+          "saved_ape_pct": 8.713932891223957
+        }
+      }
+    },
+    "Cycling/Google Pixel 9 Pro/dataset_06": {
+      "input_fixes": 308,
+      "reference_epochs": 349,
+      "shared_position_epochs": 308,
+      "reference_m": 340.132935359697,
+      "common_mask_sha256": "3a5d370e36d4da575f5d65e7f59d52c07b038334a36d5e5e86a2455e3ef420c2",
+      "raw_sha256": "2077aab70f41e860c270721434650a4f99f1839be4b4abed9a270216ac2c7362",
+      "truth_sha256": "89c4e921266a4f956434d8dfe39d0b87c275275da80f1c33ae1d623f19e5b7bb",
+      "raw_position_rmse_m": 4.641928131480729,
+      "per_version": {
+        "pre": {
+          "available_display_epochs": 308,
+          "common_mae_m": 4.827819990989046,
+          "common_rmse_m": 6.251885974630827,
+          "live_m": 324.1247448336582,
+          "saved_m": 328.1112545366795,
+          "saved_ape_pct": 3.5344065726255973
+        },
+        "transition": {
+          "available_display_epochs": 308,
+          "common_mae_m": 5.488934008581656,
+          "common_rmse_m": 7.44891899991685,
+          "live_m": 324.1247448336582,
+          "saved_m": 328.1112545366795,
+          "saved_ape_pct": 3.5344065726255973
+        },
+        "post": {
+          "available_display_epochs": 308,
+          "common_mae_m": 5.437687731495657,
+          "common_rmse_m": 5.860060405933235,
+          "live_m": 338.7628310014827,
+          "saved_m": 338.7628310014827,
+          "saved_ape_pct": 0.4028143751399377
+        }
+      }
+    },
+    "Cycling/Google Pixel 9 Pro/dataset_07": {
+      "input_fixes": 146,
+      "reference_epochs": 146,
+      "shared_position_epochs": 146,
+      "reference_m": 623.0231256231712,
+      "common_mask_sha256": "ca9fa6db31ab6e4205caf2f36272120c61a391fc9f79a488d313bdc2d536b7a8",
+      "raw_sha256": "0a8cae45c7c1cfc0b3a645d7229d7ee429476cd3de56a494f66b2e40d3f1b875",
+      "truth_sha256": "4b4a2195986bdc1afeb0770f8f1cbf2e9e969e819fbd5cf0bdf34a374a676d0d",
+      "raw_position_rmse_m": 10.518954560278159,
+      "per_version": {
+        "pre": {
+          "available_display_epochs": 146,
+          "common_mae_m": 12.082230568380535,
+          "common_rmse_m": 12.4506854376815,
+          "live_m": 585.8630418252759,
+          "saved_m": 586.0500426857643,
+          "saved_ape_pct": 5.934463973616546
+        },
+        "transition": {
+          "available_display_epochs": 146,
+          "common_mae_m": 10.985526914758923,
+          "common_rmse_m": 11.347040717410978,
+          "live_m": 585.8630418252759,
+          "saved_m": 586.0500426857643,
+          "saved_ape_pct": 5.934463973616546
+        },
+        "post": {
+          "available_display_epochs": 146,
+          "common_mae_m": 10.215296817036938,
+          "common_rmse_m": 10.75185113441212,
+          "live_m": 585.8630418252759,
+          "saved_m": 585.8630418252759,
+          "saved_ape_pct": 5.9644790489480375
+        }
+      }
+    },
+    "Cycling/Xiaomi 15T Pro/dataset_05": {
+      "input_fixes": 155,
+      "reference_epochs": 155,
+      "shared_position_epochs": 155,
+      "reference_m": 101.14796613621363,
+      "common_mask_sha256": "dfbe14ca5a5d2600076ab617b7bb4d1efffd5bd72bfd59c353aa68e3c77d168d",
+      "raw_sha256": "b4bc29280b7c6666373ff9ba8755f42b67d4460fd008b5de562219f055eda0f3",
+      "truth_sha256": "4ff5246e90cdf931b27010614e65fe7f23500d50ad80d60d92613823bd6bafc0",
+      "raw_position_rmse_m": 2.178065610091229,
+      "per_version": {
+        "pre": {
+          "available_display_epochs": 155,
+          "common_mae_m": 3.291735585578711,
+          "common_rmse_m": 3.8030646233936864,
+          "live_m": 82.78035732696806,
+          "saved_m": 89.93083621794943,
+          "saved_ape_pct": 11.08982251126863
+        },
+        "transition": {
+          "available_display_epochs": 155,
+          "common_mae_m": 2.8620504853364164,
+          "common_rmse_m": 3.227896535308595,
+          "live_m": 82.78035732696806,
+          "saved_m": 89.93083621794943,
+          "saved_ape_pct": 11.08982251126863
+        },
+        "post": {
+          "available_display_epochs": 155,
+          "common_mae_m": 2.631960640077211,
+          "common_rmse_m": 2.7930352372543643,
+          "live_m": 87.01953062811428,
+          "saved_m": 87.01953062811428,
+          "saved_ape_pct": 13.968086604008336
+        }
+      }
+    },
+    "Cycling/Xiaomi 15T Pro/dataset_06": {
+      "input_fixes": 349,
+      "reference_epochs": 349,
+      "shared_position_epochs": 349,
+      "reference_m": 340.132935359697,
+      "common_mask_sha256": "1e025153718d6d49fd3cce1c6c9c525f298d7631d70bd5157749d08a33497d96",
+      "raw_sha256": "d488c209656225473da2ae42ae1dcba8ff960274bcb814fbfe461da9e6a487c5",
+      "truth_sha256": "89c4e921266a4f956434d8dfe39d0b87c275275da80f1c33ae1d623f19e5b7bb",
+      "raw_position_rmse_m": 5.9297372870563345,
+      "per_version": {
+        "pre": {
+          "available_display_epochs": 349,
+          "common_mae_m": 6.204043700963741,
+          "common_rmse_m": 6.804197519539342,
+          "live_m": 337.1100363009343,
+          "saved_m": 293.0771949646761,
+          "saved_ape_pct": 13.83451453922231
+        },
+        "transition": {
+          "available_display_epochs": 349,
+          "common_mae_m": 6.062746608291575,
+          "common_rmse_m": 6.704854319454338,
+          "live_m": 337.1100363009343,
+          "saved_m": 293.0771949646761,
+          "saved_ape_pct": 13.83451453922231
+        },
+        "post": {
+          "available_display_epochs": 349,
+          "common_mae_m": 7.278137063665178,
+          "common_rmse_m": 7.768656441990335,
+          "live_m": 342.7088679209753,
+          "saved_m": 342.7088679209753,
+          "saved_ape_pct": 0.7573311177743519
+        }
+      }
+    },
+    "Cycling/Xiaomi 15T Pro/dataset_07": {
+      "input_fixes": 146,
+      "reference_epochs": 146,
+      "shared_position_epochs": 146,
+      "reference_m": 623.0231256231712,
+      "common_mask_sha256": "ca9fa6db31ab6e4205caf2f36272120c61a391fc9f79a488d313bdc2d536b7a8",
+      "raw_sha256": "ea8e48e47c8efc73b06ef55ed315581ed0296429e9016aa826930cbd37130977",
+      "truth_sha256": "4b4a2195986bdc1afeb0770f8f1cbf2e9e969e819fbd5cf0bdf34a374a676d0d",
+      "raw_position_rmse_m": 4.80132282161914,
+      "per_version": {
+        "pre": {
+          "available_display_epochs": 146,
+          "common_mae_m": 5.067592634719925,
+          "common_rmse_m": 5.832654973608793,
+          "live_m": 581.965871132074,
+          "saved_m": 582.0773901050646,
+          "saved_ape_pct": 6.572105245234846
+        },
+        "transition": {
+          "available_display_epochs": 146,
+          "common_mae_m": 4.526015793560901,
+          "common_rmse_m": 5.392302075598968,
+          "live_m": 581.965871132074,
+          "saved_m": 582.0773901050646,
+          "saved_ape_pct": 6.572105245234846
+        },
+        "post": {
+          "available_display_epochs": 146,
+          "common_mae_m": 4.1819734295317375,
+          "common_rmse_m": 4.834041087082268,
+          "live_m": 581.965871132074,
+          "saved_m": 581.965871132074,
+          "saved_ape_pct": 6.590004897495606
+        }
+      }
+    },
+    "Hervanta/S1_static/GooglePixel7/full": {
+      "input_fixes": 2704,
+      "reference_epochs": 0,
+      "shared_position_epochs": 0,
+      "reference_m": 0,
+      "common_mask_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "raw_sha256": "7af50c57fa07f08c8910d49bdc07ca3f6ae22808b49fa96852f9a63c707b438d",
+      "truth_sha256": null,
+      "raw_position_rmse_m": null,
+      "per_version": {
+        "pre": {
+          "available_display_epochs": 0,
+          "common_mae_m": null,
+          "common_rmse_m": null,
+          "live_m": 0.0,
+          "saved_m": 32.92628555214807,
+          "saved_ape_pct": null
+        },
+        "transition": {
+          "available_display_epochs": 0,
+          "common_mae_m": null,
+          "common_rmse_m": null,
+          "live_m": 0.0,
+          "saved_m": 32.92628555214807,
+          "saved_ape_pct": null
+        },
+        "post": {
+          "available_display_epochs": 0,
+          "common_mae_m": null,
+          "common_rmse_m": null,
+          "live_m": 0.0,
+          "saved_m": 0.0,
+          "saved_ape_pct": null
+        }
+      }
+    },
+    "Hervanta/S1_static/GooglePixel7/60s": {
+      "input_fixes": 61,
+      "reference_epochs": 0,
+      "shared_position_epochs": 0,
+      "reference_m": 0,
+      "common_mask_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "raw_sha256": "7af50c57fa07f08c8910d49bdc07ca3f6ae22808b49fa96852f9a63c707b438d",
+      "truth_sha256": null,
+      "raw_position_rmse_m": null,
+      "per_version": {
+        "pre": {
+          "available_display_epochs": 0,
+          "common_mae_m": null,
+          "common_rmse_m": null,
+          "live_m": 0.0,
+          "saved_m": 0.7579308419290156,
+          "saved_ape_pct": null
+        },
+        "transition": {
+          "available_display_epochs": 0,
+          "common_mae_m": null,
+          "common_rmse_m": null,
+          "live_m": 0.0,
+          "saved_m": 0.7579308419290156,
+          "saved_ape_pct": null
+        },
+        "post": {
+          "available_display_epochs": 0,
+          "common_mae_m": null,
+          "common_rmse_m": null,
+          "live_m": 0.0,
+          "saved_m": 0.0,
+          "saved_ape_pct": null
+        }
+      }
+    },
+    "Hervanta/S1_static/OnePlusNord2/full": {
+      "input_fixes": 2700,
+      "reference_epochs": 0,
+      "shared_position_epochs": 0,
+      "reference_m": 0,
+      "common_mask_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "raw_sha256": "7af50c57fa07f08c8910d49bdc07ca3f6ae22808b49fa96852f9a63c707b438d",
+      "truth_sha256": null,
+      "raw_position_rmse_m": null,
+      "per_version": {
+        "pre": {
+          "available_display_epochs": 0,
+          "common_mae_m": null,
+          "common_rmse_m": null,
+          "live_m": 0.0,
+          "saved_m": 3.04710818596527,
+          "saved_ape_pct": null
+        },
+        "transition": {
+          "available_display_epochs": 0,
+          "common_mae_m": null,
+          "common_rmse_m": null,
+          "live_m": 0.0,
+          "saved_m": 3.04710818596527,
+          "saved_ape_pct": null
+        },
+        "post": {
+          "available_display_epochs": 0,
+          "common_mae_m": null,
+          "common_rmse_m": null,
+          "live_m": 0.0,
+          "saved_m": 0.0,
+          "saved_ape_pct": null
+        }
+      }
+    },
+    "Hervanta/S1_static/OnePlusNord2/60s": {
+      "input_fixes": 61,
+      "reference_epochs": 0,
+      "shared_position_epochs": 0,
+      "reference_m": 0,
+      "common_mask_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "raw_sha256": "7af50c57fa07f08c8910d49bdc07ca3f6ae22808b49fa96852f9a63c707b438d",
+      "truth_sha256": null,
+      "raw_position_rmse_m": null,
+      "per_version": {
+        "pre": {
+          "available_display_epochs": 0,
+          "common_mae_m": null,
+          "common_rmse_m": null,
+          "live_m": 0.0,
+          "saved_m": 0.0,
+          "saved_ape_pct": null
+        },
+        "transition": {
+          "available_display_epochs": 0,
+          "common_mae_m": null,
+          "common_rmse_m": null,
+          "live_m": 0.0,
+          "saved_m": 0.0,
+          "saved_ape_pct": null
+        },
+        "post": {
+          "available_display_epochs": 0,
+          "common_mae_m": null,
+          "common_rmse_m": null,
+          "live_m": 0.0,
+          "saved_m": 0.0,
+          "saved_ape_pct": null
+        }
+      }
+    },
+    "Hervanta/S1_static/SamsungA52/full": {
+      "input_fixes": 2700,
+      "reference_epochs": 0,
+      "shared_position_epochs": 0,
+      "reference_m": 0,
+      "common_mask_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "raw_sha256": "7af50c57fa07f08c8910d49bdc07ca3f6ae22808b49fa96852f9a63c707b438d",
+      "truth_sha256": null,
+      "raw_position_rmse_m": null,
+      "per_version": {
+        "pre": {
+          "available_display_epochs": 0,
+          "common_mae_m": null,
+          "common_rmse_m": null,
+          "live_m": 9.980551014306627,
+          "saved_m": 24.306963413102487,
+          "saved_ape_pct": null
+        },
+        "transition": {
+          "available_display_epochs": 0,
+          "common_mae_m": null,
+          "common_rmse_m": null,
+          "live_m": 9.980551014306627,
+          "saved_m": 24.306963413102487,
+          "saved_ape_pct": null
+        },
+        "post": {
+          "available_display_epochs": 0,
+          "common_mae_m": null,
+          "common_rmse_m": null,
+          "live_m": 0.0,
+          "saved_m": 0.0,
+          "saved_ape_pct": null
+        }
+      }
+    },
+    "Hervanta/S1_static/SamsungA52/60s": {
+      "input_fixes": 61,
+      "reference_epochs": 0,
+      "shared_position_epochs": 0,
+      "reference_m": 0,
+      "common_mask_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "raw_sha256": "7af50c57fa07f08c8910d49bdc07ca3f6ae22808b49fa96852f9a63c707b438d",
+      "truth_sha256": null,
+      "raw_position_rmse_m": null,
+      "per_version": {
+        "pre": {
+          "available_display_epochs": 0,
+          "common_mae_m": null,
+          "common_rmse_m": null,
+          "live_m": 0.0,
+          "saved_m": 0.2774195658989349,
+          "saved_ape_pct": null
+        },
+        "transition": {
+          "available_display_epochs": 0,
+          "common_mae_m": null,
+          "common_rmse_m": null,
+          "live_m": 0.0,
+          "saved_m": 0.2774195658989349,
+          "saved_ape_pct": null
+        },
+        "post": {
+          "available_display_epochs": 0,
+          "common_mae_m": null,
+          "common_rmse_m": null,
+          "live_m": 0.0,
+          "saved_m": 0.0,
+          "saved_ape_pct": null
+        }
+      }
+    },
+    "Hervanta/S2_dynamic_campus/GooglePixel7/full": {
+      "input_fixes": 579,
+      "reference_epochs": 0,
+      "shared_position_epochs": 0,
+      "reference_m": null,
+      "common_mask_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "raw_sha256": "7af50c57fa07f08c8910d49bdc07ca3f6ae22808b49fa96852f9a63c707b438d",
+      "truth_sha256": null,
+      "raw_position_rmse_m": null,
+      "per_version": {
+        "pre": {
+          "available_display_epochs": 0,
+          "common_mae_m": null,
+          "common_rmse_m": null,
+          "live_m": 718.7995716505047,
+          "saved_m": 717.3223329453771,
+          "saved_ape_pct": null
+        },
+        "transition": {
+          "available_display_epochs": 0,
+          "common_mae_m": null,
+          "common_rmse_m": null,
+          "live_m": 718.7995716505047,
+          "saved_m": 717.3223329453771,
+          "saved_ape_pct": null
+        },
+        "post": {
+          "available_display_epochs": 0,
+          "common_mae_m": null,
+          "common_rmse_m": null,
+          "live_m": 700.9283855510344,
+          "saved_m": 700.9283855510344,
+          "saved_ape_pct": null
+        }
+      }
+    },
+    "Hervanta/S2_dynamic_campus/OnePlusNord2/full": {
+      "input_fixes": 564,
+      "reference_epochs": 0,
+      "shared_position_epochs": 0,
+      "reference_m": null,
+      "common_mask_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "raw_sha256": "7af50c57fa07f08c8910d49bdc07ca3f6ae22808b49fa96852f9a63c707b438d",
+      "truth_sha256": null,
+      "raw_position_rmse_m": null,
+      "per_version": {
+        "pre": {
+          "available_display_epochs": 0,
+          "common_mae_m": null,
+          "common_rmse_m": null,
+          "live_m": 731.4788473792157,
+          "saved_m": 703.376114155082,
+          "saved_ape_pct": null
+        },
+        "transition": {
+          "available_display_epochs": 0,
+          "common_mae_m": null,
+          "common_rmse_m": null,
+          "live_m": 731.4788473792157,
+          "saved_m": 703.376114155082,
+          "saved_ape_pct": null
+        },
+        "post": {
+          "available_display_epochs": 0,
+          "common_mae_m": null,
+          "common_rmse_m": null,
+          "live_m": 730.7096319461122,
+          "saved_m": 730.7096319461122,
+          "saved_ape_pct": null
+        }
+      }
+    },
+    "Hervanta/S2_dynamic_campus/SamsungA52/full": {
+      "input_fixes": 543,
+      "reference_epochs": 0,
+      "shared_position_epochs": 0,
+      "reference_m": null,
+      "common_mask_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "raw_sha256": "7af50c57fa07f08c8910d49bdc07ca3f6ae22808b49fa96852f9a63c707b438d",
+      "truth_sha256": null,
+      "raw_position_rmse_m": null,
+      "per_version": {
+        "pre": {
+          "available_display_epochs": 0,
+          "common_mae_m": null,
+          "common_rmse_m": null,
+          "live_m": 706.1735413294418,
+          "saved_m": 681.3533268650575,
+          "saved_ape_pct": null
+        },
+        "transition": {
+          "available_display_epochs": 0,
+          "common_mae_m": null,
+          "common_rmse_m": null,
+          "live_m": 706.1735413294418,
+          "saved_m": 681.3533268650575,
+          "saved_ape_pct": null
+        },
+        "post": {
+          "available_display_epochs": 0,
+          "common_mae_m": null,
+          "common_rmse_m": null,
+          "live_m": 696.9416075518658,
+          "saved_m": 696.9416075518658,
+          "saved_ape_pct": null
+        }
+      }
+    }
+  },
+  "summary": {
+    "Walking": {
+      "routes": 10,
+      "reference_epochs": 1535,
+      "shared_position_epochs": 1535,
+      "raw_position_rmse_m": 2.056134204138258,
+      "per_version": {
+        "pre": {
+          "display_rmse_m": 8.938470555476348,
+          "display_mae_m": 5.8570145785243914,
+          "live_distance_mae_m": 3.2224024381109353,
+          "saved_distance_mae_m": 4.7162781096665,
+          "saved_distance_mape_pct": 5.460847332457613
+        },
+        "transition": {
+          "display_rmse_m": 9.434382416483654,
+          "display_mae_m": 6.652126099018313,
+          "live_distance_mae_m": 3.2224024381109353,
+          "saved_distance_mae_m": 4.7162781096665,
+          "saved_distance_mape_pct": 5.460847332457613
+        },
+        "post": {
+          "display_rmse_m": 3.156667276767472,
+          "display_mae_m": 2.3900719676072804,
+          "live_distance_mae_m": 3.3306059020390193,
+          "saved_distance_mae_m": 3.3306059020390193,
+          "saved_distance_mape_pct": 3.5768205441971426
+        }
+      }
+    },
+    "Cycling": {
+      "routes": 10,
+      "reference_epochs": 2177,
+      "shared_position_epochs": 2113,
+      "raw_position_rmse_m": 5.141539451778562,
+      "per_version": {
+        "pre": {
+          "display_rmse_m": 6.47676281018025,
+          "display_mae_m": 5.0209937901740345,
+          "live_distance_mae_m": 32.8616581488135,
+          "saved_distance_mae_m": 38.45176274603108,
+          "saved_distance_mape_pct": 16.21593977936773
+        },
+        "transition": {
+          "display_rmse_m": 6.810965110325606,
+          "display_mae_m": 5.070831774055163,
+          "live_distance_mae_m": 32.8616581488135,
+          "saved_distance_mae_m": 38.45176274603108,
+          "saved_distance_mape_pct": 16.21593977936773
+        },
+        "post": {
+          "display_rmse_m": 6.365864819438536,
+          "display_mae_m": 4.86847096649085,
+          "live_distance_mae_m": 26.759741185537667,
+          "saved_distance_mae_m": 26.759741185537667,
+          "saved_distance_mape_pct": 16.749337677195864
+        }
+      }
+    }
+  },
+  "test_runs": {
+    "pre": {
+      "flutter_exit_code": 0,
+      "suite": "Record / finalizer",
+      "passed": 1
+    },
+    "transition": {
+      "flutter_exit_code": 0,
+      "suite": "Record / finalizer",
+      "passed": 1
+    },
+    "post": {
+      "flutter_exit_code": 0,
+      "suite": "Record / finalizer",
+      "passed": 1
+    }
+  },
+  "data": {
+    "walking": "https://doi.org/10.48436/y6gxm-6mg51",
+    "cycling": "https://doi.org/10.48436/0g1we-dm372",
+    "stationary_control": "https://doi.org/10.5281/zenodo.8340005",
+    "notes": "Case hashes identify normalized inputs. Raw and reference tracks are excluded."
+  },
+  "toolchain": {
+    "flutter": "3.47.1",
+    "dart": "3.13.1",
+    "host": "Windows"
+  }
+}

@@ -41,9 +41,9 @@ The local author report *Aetron: Dual-Mode Mobile Fitness Tracking* (Pre-Thesis,
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"darkMode":false,"background":"#ffffff","primaryColor":"#ffffff","primaryTextColor":"#000000","primaryBorderColor":"#000000","secondaryColor":"#ffffff","tertiaryColor":"#ffffff","lineColor":"#000000","textColor":"#000000","edgeLabelBackground":"#ffffff"},"themeCSS":"svg { background-color: #ffffff; }"}}%%
-flowchart LR
+flowchart TD
     GPS["OS Location"] --> Gate["Fix Validation and Gap Rules"]
-    Gate --> Blend["Confidence-Based Fixed Alpha and Turn Boost"]
+    Gate --> Blend["Fixed Alpha and Turn Boost"]
     Blend --> Map["Segmented Display Route"]
     Gate --> Meters["Live GPS Distance"]
     Steps["OS Pedometer"] --> Counts["Rebased Step Count"]
@@ -53,7 +53,7 @@ flowchart LR
     Mode --> Fallback
     Meters --> Metrics["Workout Metrics and Energy"]
     Fallback --> Metrics
-    Map --> Save["Client Finalization and Local Storage"]
+    Map --> Save["Client Finalizer and Local Store"]
     Metrics --> Save
     Save --> Cloud["Supabase Sync and Server Recalculation"]
 ```
@@ -62,12 +62,12 @@ flowchart LR
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"darkMode":false,"background":"#ffffff","primaryColor":"#ffffff","primaryTextColor":"#000000","primaryBorderColor":"#000000","secondaryColor":"#ffffff","tertiaryColor":"#ffffff","lineColor":"#000000","textColor":"#000000","edgeLabelBackground":"#ffffff"},"themeCSS":"svg { background-color: #ffffff; }"}}%%
-flowchart LR
-    GPS["OS Location"] --> Gate["Kinematic Screening and Signal Continuity"]
-    Gate --> Filter["Heading EKF with Adaptive Correction and Joseph Covariance"]
+flowchart TD
+    GPS["OS Location"] --> Gate["Kinematic Screening and GPS Continuity"]
+    Gate --> Filter["Adaptive Heading EKF and Joseph Update"]
     Filter --> Map["Live Display Route"]
     GPS --> Batch["Batch Screening"]
-    Batch --> Spline["Monotone Cubic Display Reconstruction"]
+    Batch --> Spline["Monotone Cubic Display Route"]
     Gate --> Meters["Admitted GPS Distance"]
     Sensors["Accelerometer and Native Step Counter"] --> Steps["Forest Oak Walking and Native Running"]
     Sensors --> IOD["Platform Environment Advisory"]
@@ -107,4 +107,45 @@ Each cell identifies its own protocol. Published paper results, method reproduct
 
 ## Table B — PRE-EKF vs. POST-EKF Benchmark
 
-The exact-history replay is in progress at this checkpoint. The existing `08b8ae8` comparison measures an engineering increment after EKF adoption. Its numbers belong to the [previous paired engineering report](POST_IMPLEMENTATION_VALIDATION_20261203.md).
+**Protocol.** Ran PRE, TRANSITION and POST in detached checkouts using their pinned package lockfiles, Flutter 3.47.1 and Dart 3.13.1. The adapter starts at the active outdoor Record state, supplies the same solved fixes, runs the original admission and display handler, then calls each checkout's finalizer. Virtual capture/receipt time and stopwatch keep timeline-dependent checks comparable. The adapter does not score startup permissions, native sensor scheduling, final map reconstruction, database durability or hosted sync. It discards transport calls in memory. Finalized meters refer to the client finalizer. GPS labels remain outside the app. [Replay runner](../../tooling/benchmark/historical_core_replay.py) · [Run receipt and per-route results](historical_core_benchmark_20261203.json)
+
+- **Walking:** Ten phone–route pairs across five TU Wien routes, longest contiguous phase-RTK span with a phone fix at each endpoint. Coordinates, speeds and course come from NMEA RMC, with altitude from GGA and horizontal accuracy from Android GPS fixes in the same second. **1,535/1,535** RTK epochs have paired display outputs. [Walking dataset](https://doi.org/10.48436/y6gxm-6mg51)
+- **Cycling:** Ten TU Wien phone–route pairs. Same endpoint rule with the phase+code reference and Android FLP phone fixes. **2,113/2,177** RTK epochs have paired display outputs. [Cycling dataset](https://doi.org/10.48436/0g1we-dm372)
+- **Hervanta:** Three full S1 tripod captures and three nested 60-second windows have **0 m** ground truth. Three S2 walking captures have no route-distance reference in this packet. Their measured outputs remain in the receipt outside the accuracy table. [Hervanta dataset](https://doi.org/10.5281/zenodo.8340005)
+
+Position errors compare the visible estimate after each fix, including a held estimate on rejected fixes, against RTK at the same epoch. Position RMSE and MAE are pooled across the PRE/POST common epochs. Distance MAE and MAPE weight routes equally. Differences are calculated before rounding. RTK route distance is the sum of one-second reference edges using a spherical Haversine distance with radius 6,371,008.8 m. Static cases have zero reference distance and use false meters and nonzero-case counts. Benchmarks reuse exposed development data and nested windows, so the counts do not imply independent routes or devices.
+
+
+| Metric | PRE-EKF | POST-EKF | Improvement |
+| --- | ---: | ---: | --- |
+| Walking · Display position RMSE | 8.938 m | 3.157 m | 5.782 m lower |
+| Walking · Display position MAE | 5.857 m | 2.390 m | 3.467 m lower |
+| Walking · Live distance MAE | 3.222 m | 3.331 m | **0.108 m worse** |
+| Walking · Saved distance MAE | 4.716 m | 3.331 m | 1.386 m lower |
+| Walking · Saved distance MAPE | 5.461% | 3.577% | 1.884 percentage points lower |
+| Cycling · Display position RMSE | 6.477 m | 6.366 m | 0.111 m lower |
+| Cycling · Display position MAE | 5.021 m | 4.868 m | 0.153 m lower |
+| Cycling · Live distance MAE | 32.862 m | 26.760 m | 6.102 m lower |
+| Cycling · Saved distance MAE | 38.452 m | 26.760 m | 11.692 m lower |
+| Cycling · Saved distance MAPE | 16.216% | 16.749% | **0.533 percentage points worse** |
+| Hervanta static · cases with nonzero saved meters (6 windows, 0 m truth) | **5/6 FAIL** | 0/6 | 5 false-distance cases removed |
+| Hervanta static · saved distance, GooglePixel7 | 32.926 m | 0.000 m | 32.926 m less drift |
+| Hervanta static · saved distance, OnePlusNord2 | 3.047 m | 0.000 m | 3.047 m less drift |
+| Hervanta static · saved distance, SamsungA52 | 24.307 m | 0.000 m | 24.307 m less drift |
+| Walking/Running sensor step accuracy and cadence | — | — | No paired native counts or timestamps with identical labelled trials at these pins |
+| Step length, indoor/outdoor and Auto-Pause accuracy | — | — | The packet contains GPS fixes and route or stationary references only |
+| Sensor-fusion fallback, metabolic accuracy and hosted reconciliation | — | — | Independent references or paired runtime inputs remain unavailable in this replay |
+
+
+The earlier engineering comparison at `08b8ae8` concerned a later implementation increment. The exact-history benchmark above uses `52b774a` for PRE. In this replay, **TRANSITION worsened position RMSE** to **9.434 m Walking** and **6.811 m Cycling**, with identical saved distance to PRE. POST reduces Walking position error substantially and removes all phantom saved distance in the stationary packet. Raw phone fixes still have lower position RMSE on the same support (**2.056 m Walking**, **5.142 m Cycling**). Walking live-distance MAE and Cycling saved-distance MAPE regress. POST improves saved absolute route error on **8/10 Walking** and **4/10 Cycling** route pairs. These changes measure the combined historical runtime, whose admission, timing and finalization policies also evolved.
+
+**Execution.** Flutter test passed on PRE, TRANSITION and POST, one suite each across 29 inputs. An initial attempt failed because some optional GPS fields were null. The adapter now maps missing fields to the same explicit sentinel in both versions. A preliminary wall-clock run was superseded by virtual-time replay. The final rerun from the original Walking archive reproduced all inputs and per-route results. Chart and physical-device claims remain scoped to their own reports.
+
+**Reproduce.** Prepare the three pinned checkouts with `flutter pub get --offline --enforce-lockfile`. Supply the original TU Wien Walking `collected_data.zip`. Normalize Cycling with [the TU Wien Cycling reader](../../tooling/benchmark/prepare_tu_wien_bike_reference.py) using its default FLP provider. Export Hervanta using [the repository reader](../../backend/tests/hervanta_gps_cases.py) and `--export-fixes`. The runner records per-input hashes and never puts raw trajectories in the committed receipt.
+
+```text
+python tooling/benchmark/historical_core_replay.py
+  --pre <checkout-52b774a> --transition <checkout-1184c55> --post <checkout-0d58fc9>
+  --walking <collected_data.zip> --cycling <normalized-cycling-dir> --hervanta <hervanta-fixes.json>
+  --flutter <flutter-executable> --out <local-output-dir>
+```
