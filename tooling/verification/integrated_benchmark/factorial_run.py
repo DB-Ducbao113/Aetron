@@ -240,7 +240,8 @@ def main():
     checkout = args.checkout.resolve()
     matrix = json.loads((root / "matrix.json").read_text())
     source = root / f"{args.mode}.jsonl"
-    if file_sha256(source) != matrix["input_sha256"][args.mode]:
+    input_hash = file_sha256(source)
+    if input_hash != matrix["input_sha256"][args.mode]:
         raise ValueError("Replay inputs differ from the registered hash")
     cells = [c for c in matrix["cells"] if c["mode"] == args.mode and (not args.cell or c["id"] == args.cell)]
     if not cells:
@@ -251,8 +252,14 @@ def main():
     for cell in cells:
         output = root / "runs" / cell["id"]
         output.mkdir(parents=True, exist_ok=True)
-        if (output / "post-receipt.json").is_file():
-            continue
+        receipt_path = output / "post-receipt.json"
+        if receipt_path.is_file():
+            receipt = json.loads(receipt_path.read_text())
+            if (receipt["cell"] == cell and receipt["runtime_sha"] == PIN
+                    and receipt["input_sha256"] == input_hash
+                    and receipt["host_result_sha256"] == file_sha256(output / "post-results.jsonl")):
+                continue
+            raise ValueError(f"Existing replay receipt differs from the registry: {output}")
         print(cell["id"], flush=True)
         start = monotonic()
         try:

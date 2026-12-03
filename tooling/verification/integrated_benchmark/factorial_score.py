@@ -118,6 +118,7 @@ def per_cell(cell, raw, wheel, cyclists, running, masks, diagnostic_ids):
         coverage = client.get("coverage") or {}
         shared = {"id": row_id, "cell": cell["id"], "mode": mode, "client_m": client.get("distance_m"),
                   "worker_m": worker.get("distance_m"), "steps": client.get("steps"),
+                  "distance_availability": (coverage.get("metric_availability") or {}).get("distance"),
                   "step_distance_m": row.get("step_distance_m"), "moving_s": client.get("moving_s"),
                   "duration_s": client.get("duration_s"), "pauses": row.get("auto_pause_entries"),
                   "unknown_active_ms": coverage.get("unknown_active_ms"),
@@ -176,6 +177,7 @@ def mean_or_none(data):
 def summarize(rows, common):
     stats = {"n": len(rows), "integrity": Counter(r["integrity"] or "ok" for r in rows),
              "worker_reconciliation": Counter(r["worker_reason"] or "unavailable" for r in rows),
+             "distance_availability": Counter(r["distance_availability"] or "missing" for r in rows),
              "witness": Counter(), "auto_pause_entries": sum(r["pauses"] or 0 for r in rows),
              "step_distance_cases": sum((r["step_distance_m"] or 0) > 0 for r in rows),
              "terminal_unknown_mean_s": mean_or_none((r["unknown_active_ms"] / 1000
@@ -203,7 +205,8 @@ def summarize(rows, common):
     if "classification" in rows[0]:
         for task in rows[0]["classification"]:
             count = sum((r["classification"][task] for r in rows), Counter())
-            stats[task] = classification(count)
+            negatives = count["tn"] + count["fp"] + count["unknown_negative"]
+            stats[task] = {**classification(count), "false_alarm_rate": count["fp"] / negatives if negatives else None}
         for field in ("epochs", "boundaries"):
             values = Counter()
             if field == "epochs":
@@ -225,6 +228,8 @@ def outcome(row, name, support):
         return mean_or_none(row[name][t] for t in support[name][row["id"]])
     if name == "worker_disagreement":
         return float(row["integrity"] == "worker_distance_mismatch")
+    if name == "distance_availability_loss":
+        return float(row["distance_availability"] != "available")
     if name == "step_distance_m":
         return row[name]
     if name.endswith("_coverage_loss"):
@@ -320,15 +325,20 @@ def block_results(block, by_cell, failures):
                 for task in ("gps_stationary", "terminal_moving", "iod_indoor"):
                     metrics += [f"{task}_errors", f"{task}_coverage_loss"]
                 objectives = [
-                    lambda x: 1 - x[task][metric] if x[task][metric] is not None else None
+                    lambda x, task=task, metric=metric: 1 - x[task][metric] if x[task][metric] is not None else None
                     for task in ("gps_stationary", "terminal_moving", "iod_indoor")
                     for metric in ("f1", "coverage")
                 ]
+                objectives += [lambda x, task=task: x[task]["false_alarm_rate"]
+                               for task in ("gps_stationary", "terminal_moving", "iod_indoor")]
             else:
                 if cohort == "profile_diagnostic":
                     metrics = ["step_distance_m", "worker_disagreement"]
+                else:
+                    metrics += ["distance_availability_loss"]
                 objectives = [lambda x: (x["client_distance"] or {}).get("mae_m"),
-                              lambda x: (x["worker_distance"] or {}).get("mae_m")]
+                              lambda x: (x["worker_distance"] or {}).get("mae_m"),
+                              lambda x: 1 - x["distance_availability"].get("available", 0) / x["n"]]
         stats = {name: summarize(list(cell_rows.values()), support) for name, cell_rows in rows.items()}
         if mode == "running":
             for task in ("gps_stationary", "iod_indoor"):
@@ -372,7 +382,7 @@ def main():
          "receipts": receipts, "results": results}, indent=2, allow_nan=False) + "\n")
     with (args.output / "system_factorial_sessions_20261203.csv").open("w", newline="") as file:
         keys = ("id", "cell", "mode", "cohort", "group", "placement", "reference_m", "timed_walk_m",
-                "client_m", "worker_m", "steps", "step_distance_m", "moving_s", "duration_s", "pauses",
+                "client_m", "worker_m", "distance_availability", "steps", "step_distance_m", "moving_s", "duration_s", "pauses",
                 "unknown_active_ms", "confirmed_stationary_ms", "integrity", "worker_reason",
                 "position", "speed", "reconstruction", "classification", "calls")
         writer = csv.DictWriter(file, keys, lineterminator="\n")

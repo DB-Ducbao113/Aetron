@@ -182,3 +182,5 @@ Cycling raw FLP position RMSE was 3.70 m on the phase-only support and 5.14 m on
 SHL adds 88 Running Record episodes with independent broad activity labels. POST reduced false stationary seconds from 46,927 to 1,533 on common decision support. POST missed all 169 indoor-labelled seconds and returned no confirmed stationary terminal intervals at the scored midpoints. Both arms emitted zero Auto-Pause entries and the dataset lacks precise exercise stop/resume truth. SHL remains a separate cohort from OxIOD. [Integrated SHL results](INTEGRATED_RUNNING_BENCHMARK_20261203.md#shl-integrated-results)
 
 The [system factorial protocol](SYSTEM_FACTORIAL_EXPERIMENT_PROTOCOL_20261203.md) defines the separate interaction experiments using the pinned current control.
+
+The [executed factorial study](SYSTEM_FACTORIAL_EXPERIMENT_RESULTS.md) reports 34 configurations and retains measured regressions. Cartesian CV with Monotone PCHIP is the Cycling candidate for independent validation. Walking and Running retain their current controls.

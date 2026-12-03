@@ -20,7 +20,21 @@
     "c-heading_simplified-fixed",
     "c-heading_simplified-fritsch_carlson_s2",
     "c-heading_simplified-linear_chord",
-    "c-heading_simplified-monotone_pchip"
+    "c-heading_simplified-monotone_pchip",
+    "r-gps_stationary-live_hmm",
+    "r-gps_stationary-magio",
+    "r-imm-live_hmm",
+    "r-imm-magio",
+    "w-oak-fallback-source-environment",
+    "w-oak-fallback-source-gnss",
+    "w-oak-fallback-window-environment",
+    "w-oak-fallback-window-gnss",
+    "w-oak-renaudin-source-environment",
+    "w-oak-renaudin-source-gnss",
+    "w-oak-renaudin-window-environment",
+    "w-oak-renaudin-window-gnss",
+    "w-oxford-fallback-source-gnss",
+    "w-oxford-renaudin-source-gnss"
   ],
   "failures": {},
   "receipts": {
@@ -483,6 +497,298 @@
         "lib/features/workout/domain/services/gnss_correction/adaptive_gnss_correction_engine.dart": "4bb5bd7ef0c75b4484454b8fb8907cf1a3010788fab5778f571681ad3b86d300",
         "test/integrated_archive_host_replay_test.dart": "e0b3c5f4b053de9c12b7b1c37587b773f0015d59b44c686012cca9c51328c87b"
       }
+    },
+    "w-oak-renaudin-source-gnss": {
+      "runtime_sha": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+      "input_sha256": "059d78ed653f99c8c6cfa121cd43a7507a035e7900d572d1493b5c16e4056aa1",
+      "debug_location": false,
+      "debug_mock_playback": false,
+      "host_result_sha256": "ed6198e198a865f4daff494c1f196d168582252022ed9b6ff3b3f0006b8cc061",
+      "cell": {
+        "id": "w-oak-renaudin-source-gnss",
+        "mode": "walking",
+        "detector": "oak",
+        "length": "renaudin",
+        "cadence": "source",
+        "lane": "gnss"
+      },
+      "instrumented_sources": {
+        "lib/core/services/factorial_witness.dart": "b3ea7b8e6df8fc7575fd7188a2b13b340bba93f16e317b7813888bb80d4795aa",
+        "lib/features/workout/presentation/screens/record/record_providers.dart": "57285319a950e4b846b376b6718407b61c322242503ba08c49644b4bc7c60045",
+        "lib/core/services/sensor/research_walking_step_sensor_adapter.dart": "faf95b2656539810f92202410778ed77231fdb718d25119a09aa21630b093039",
+        "lib/core/services/step_tracking_service.dart": "abceab4ab529021ebc2a33395fd17635950f8760a6eb9027e1302e1382cc0e82",
+        "test/integrated_archive_host_replay_test.dart": "44ac4adc9bf6f01562232677dc602196ef0f85742ddfaf536187ddb85e939728"
+      }
+    },
+    "w-oak-fallback-source-gnss": {
+      "runtime_sha": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+      "input_sha256": "059d78ed653f99c8c6cfa121cd43a7507a035e7900d572d1493b5c16e4056aa1",
+      "debug_location": false,
+      "debug_mock_playback": false,
+      "host_result_sha256": "6d6db50c8b26f51266cf3b0d88f05c00a828eee7910558d637c0ecef4d4e336f",
+      "cell": {
+        "id": "w-oak-fallback-source-gnss",
+        "mode": "walking",
+        "detector": "oak",
+        "length": "fallback",
+        "cadence": "source",
+        "lane": "gnss"
+      },
+      "instrumented_sources": {
+        "lib/core/services/factorial_witness.dart": "b3ea7b8e6df8fc7575fd7188a2b13b340bba93f16e317b7813888bb80d4795aa",
+        "lib/features/workout/presentation/screens/record/record_providers.dart": "57285319a950e4b846b376b6718407b61c322242503ba08c49644b4bc7c60045",
+        "lib/core/services/sensor/research_walking_step_sensor_adapter.dart": "faf95b2656539810f92202410778ed77231fdb718d25119a09aa21630b093039",
+        "lib/core/services/step_tracking_service.dart": "abceab4ab529021ebc2a33395fd17635950f8760a6eb9027e1302e1382cc0e82",
+        "test/integrated_archive_host_replay_test.dart": "44ac4adc9bf6f01562232677dc602196ef0f85742ddfaf536187ddb85e939728"
+      }
+    },
+    "w-oxford-renaudin-source-gnss": {
+      "runtime_sha": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+      "input_sha256": "059d78ed653f99c8c6cfa121cd43a7507a035e7900d572d1493b5c16e4056aa1",
+      "debug_location": false,
+      "debug_mock_playback": false,
+      "host_result_sha256": "97deec05dbc2593c9cdb8ca53c7d0a123f2f4f55d9a405ec11029e193ad2f1f5",
+      "cell": {
+        "id": "w-oxford-renaudin-source-gnss",
+        "mode": "walking",
+        "detector": "oxford",
+        "length": "renaudin",
+        "cadence": "source",
+        "lane": "gnss"
+      },
+      "instrumented_sources": {
+        "lib/core/services/factorial_witness.dart": "b3ea7b8e6df8fc7575fd7188a2b13b340bba93f16e317b7813888bb80d4795aa",
+        "lib/features/workout/presentation/screens/record/record_providers.dart": "57285319a950e4b846b376b6718407b61c322242503ba08c49644b4bc7c60045",
+        "lib/core/services/sensor/research_walking_step_sensor_adapter.dart": "faf95b2656539810f92202410778ed77231fdb718d25119a09aa21630b093039",
+        "lib/core/services/step_tracking_service.dart": "abceab4ab529021ebc2a33395fd17635950f8760a6eb9027e1302e1382cc0e82",
+        "test/integrated_archive_host_replay_test.dart": "44ac4adc9bf6f01562232677dc602196ef0f85742ddfaf536187ddb85e939728"
+      }
+    },
+    "w-oxford-fallback-source-gnss": {
+      "runtime_sha": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+      "input_sha256": "059d78ed653f99c8c6cfa121cd43a7507a035e7900d572d1493b5c16e4056aa1",
+      "debug_location": false,
+      "debug_mock_playback": false,
+      "host_result_sha256": "6879f8437d3feb893d07bfda326d69f6c6efb33113f70c6b776d63da616b4f94",
+      "cell": {
+        "id": "w-oxford-fallback-source-gnss",
+        "mode": "walking",
+        "detector": "oxford",
+        "length": "fallback",
+        "cadence": "source",
+        "lane": "gnss"
+      },
+      "instrumented_sources": {
+        "lib/core/services/factorial_witness.dart": "b3ea7b8e6df8fc7575fd7188a2b13b340bba93f16e317b7813888bb80d4795aa",
+        "lib/features/workout/presentation/screens/record/record_providers.dart": "57285319a950e4b846b376b6718407b61c322242503ba08c49644b4bc7c60045",
+        "lib/core/services/sensor/research_walking_step_sensor_adapter.dart": "faf95b2656539810f92202410778ed77231fdb718d25119a09aa21630b093039",
+        "lib/core/services/step_tracking_service.dart": "abceab4ab529021ebc2a33395fd17635950f8760a6eb9027e1302e1382cc0e82",
+        "test/integrated_archive_host_replay_test.dart": "44ac4adc9bf6f01562232677dc602196ef0f85742ddfaf536187ddb85e939728"
+      }
+    },
+    "w-oak-renaudin-source-environment": {
+      "runtime_sha": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+      "input_sha256": "059d78ed653f99c8c6cfa121cd43a7507a035e7900d572d1493b5c16e4056aa1",
+      "debug_location": false,
+      "debug_mock_playback": false,
+      "host_result_sha256": "70d2c2bcd2aff7e79712eb2fe15eb1e60b8a110de871f4dce8fb3efb21f00d49",
+      "cell": {
+        "id": "w-oak-renaudin-source-environment",
+        "mode": "walking",
+        "detector": "oak",
+        "length": "renaudin",
+        "cadence": "source",
+        "lane": "environment"
+      },
+      "instrumented_sources": {
+        "lib/core/services/factorial_witness.dart": "b3ea7b8e6df8fc7575fd7188a2b13b340bba93f16e317b7813888bb80d4795aa",
+        "lib/features/workout/presentation/screens/record/record_providers.dart": "57285319a950e4b846b376b6718407b61c322242503ba08c49644b4bc7c60045",
+        "lib/core/services/sensor/research_walking_step_sensor_adapter.dart": "faf95b2656539810f92202410778ed77231fdb718d25119a09aa21630b093039",
+        "lib/core/services/step_tracking_service.dart": "abceab4ab529021ebc2a33395fd17635950f8760a6eb9027e1302e1382cc0e82",
+        "test/integrated_archive_host_replay_test.dart": "44ac4adc9bf6f01562232677dc602196ef0f85742ddfaf536187ddb85e939728"
+      }
+    },
+    "w-oak-fallback-source-environment": {
+      "runtime_sha": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+      "input_sha256": "059d78ed653f99c8c6cfa121cd43a7507a035e7900d572d1493b5c16e4056aa1",
+      "debug_location": false,
+      "debug_mock_playback": false,
+      "host_result_sha256": "e8afbde97b7578813199516edf90336d853b57700c0190f26102954ee4d59c57",
+      "cell": {
+        "id": "w-oak-fallback-source-environment",
+        "mode": "walking",
+        "detector": "oak",
+        "length": "fallback",
+        "cadence": "source",
+        "lane": "environment"
+      },
+      "instrumented_sources": {
+        "lib/core/services/factorial_witness.dart": "b3ea7b8e6df8fc7575fd7188a2b13b340bba93f16e317b7813888bb80d4795aa",
+        "lib/features/workout/presentation/screens/record/record_providers.dart": "57285319a950e4b846b376b6718407b61c322242503ba08c49644b4bc7c60045",
+        "lib/core/services/sensor/research_walking_step_sensor_adapter.dart": "faf95b2656539810f92202410778ed77231fdb718d25119a09aa21630b093039",
+        "lib/core/services/step_tracking_service.dart": "abceab4ab529021ebc2a33395fd17635950f8760a6eb9027e1302e1382cc0e82",
+        "test/integrated_archive_host_replay_test.dart": "44ac4adc9bf6f01562232677dc602196ef0f85742ddfaf536187ddb85e939728"
+      }
+    },
+    "w-oak-renaudin-window-gnss": {
+      "runtime_sha": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+      "input_sha256": "059d78ed653f99c8c6cfa121cd43a7507a035e7900d572d1493b5c16e4056aa1",
+      "debug_location": false,
+      "debug_mock_playback": false,
+      "host_result_sha256": "80959316b1e9c675d31b4f40c65494520c994c1b3663e4b6347a20794d0f4764",
+      "cell": {
+        "id": "w-oak-renaudin-window-gnss",
+        "mode": "walking",
+        "detector": "oak",
+        "length": "renaudin",
+        "cadence": "window",
+        "lane": "gnss"
+      },
+      "instrumented_sources": {
+        "lib/core/services/factorial_witness.dart": "b3ea7b8e6df8fc7575fd7188a2b13b340bba93f16e317b7813888bb80d4795aa",
+        "lib/features/workout/presentation/screens/record/record_providers.dart": "57285319a950e4b846b376b6718407b61c322242503ba08c49644b4bc7c60045",
+        "lib/core/services/sensor/research_walking_step_sensor_adapter.dart": "faf95b2656539810f92202410778ed77231fdb718d25119a09aa21630b093039",
+        "lib/core/services/step_tracking_service.dart": "abceab4ab529021ebc2a33395fd17635950f8760a6eb9027e1302e1382cc0e82",
+        "test/integrated_archive_host_replay_test.dart": "44ac4adc9bf6f01562232677dc602196ef0f85742ddfaf536187ddb85e939728"
+      }
+    },
+    "w-oak-renaudin-window-environment": {
+      "runtime_sha": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+      "input_sha256": "059d78ed653f99c8c6cfa121cd43a7507a035e7900d572d1493b5c16e4056aa1",
+      "debug_location": false,
+      "debug_mock_playback": false,
+      "host_result_sha256": "04916e97562dc13f8c235af281d19b7dbbe32d2b0fa857a4e4f5755166358f57",
+      "cell": {
+        "id": "w-oak-renaudin-window-environment",
+        "mode": "walking",
+        "detector": "oak",
+        "length": "renaudin",
+        "cadence": "window",
+        "lane": "environment"
+      },
+      "instrumented_sources": {
+        "lib/core/services/factorial_witness.dart": "b3ea7b8e6df8fc7575fd7188a2b13b340bba93f16e317b7813888bb80d4795aa",
+        "lib/features/workout/presentation/screens/record/record_providers.dart": "57285319a950e4b846b376b6718407b61c322242503ba08c49644b4bc7c60045",
+        "lib/core/services/sensor/research_walking_step_sensor_adapter.dart": "faf95b2656539810f92202410778ed77231fdb718d25119a09aa21630b093039",
+        "lib/core/services/step_tracking_service.dart": "abceab4ab529021ebc2a33395fd17635950f8760a6eb9027e1302e1382cc0e82",
+        "test/integrated_archive_host_replay_test.dart": "44ac4adc9bf6f01562232677dc602196ef0f85742ddfaf536187ddb85e939728"
+      }
+    },
+    "w-oak-fallback-window-gnss": {
+      "runtime_sha": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+      "input_sha256": "059d78ed653f99c8c6cfa121cd43a7507a035e7900d572d1493b5c16e4056aa1",
+      "debug_location": false,
+      "debug_mock_playback": false,
+      "host_result_sha256": "c283ce47f5751e0f95cfde374022bc2ebbeb1e6353842bf5dbfff500cf1c222d",
+      "cell": {
+        "id": "w-oak-fallback-window-gnss",
+        "mode": "walking",
+        "detector": "oak",
+        "length": "fallback",
+        "cadence": "window",
+        "lane": "gnss"
+      },
+      "instrumented_sources": {
+        "lib/core/services/factorial_witness.dart": "b3ea7b8e6df8fc7575fd7188a2b13b340bba93f16e317b7813888bb80d4795aa",
+        "lib/features/workout/presentation/screens/record/record_providers.dart": "57285319a950e4b846b376b6718407b61c322242503ba08c49644b4bc7c60045",
+        "lib/core/services/sensor/research_walking_step_sensor_adapter.dart": "faf95b2656539810f92202410778ed77231fdb718d25119a09aa21630b093039",
+        "lib/core/services/step_tracking_service.dart": "abceab4ab529021ebc2a33395fd17635950f8760a6eb9027e1302e1382cc0e82",
+        "test/integrated_archive_host_replay_test.dart": "44ac4adc9bf6f01562232677dc602196ef0f85742ddfaf536187ddb85e939728"
+      }
+    },
+    "w-oak-fallback-window-environment": {
+      "runtime_sha": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+      "input_sha256": "059d78ed653f99c8c6cfa121cd43a7507a035e7900d572d1493b5c16e4056aa1",
+      "debug_location": false,
+      "debug_mock_playback": false,
+      "host_result_sha256": "42f2fb6112e354ad1871eb3fbc3e5ad9c3438777aedbe4fad055644b86f66aad",
+      "cell": {
+        "id": "w-oak-fallback-window-environment",
+        "mode": "walking",
+        "detector": "oak",
+        "length": "fallback",
+        "cadence": "window",
+        "lane": "environment"
+      },
+      "instrumented_sources": {
+        "lib/core/services/factorial_witness.dart": "b3ea7b8e6df8fc7575fd7188a2b13b340bba93f16e317b7813888bb80d4795aa",
+        "lib/features/workout/presentation/screens/record/record_providers.dart": "57285319a950e4b846b376b6718407b61c322242503ba08c49644b4bc7c60045",
+        "lib/core/services/sensor/research_walking_step_sensor_adapter.dart": "faf95b2656539810f92202410778ed77231fdb718d25119a09aa21630b093039",
+        "lib/core/services/step_tracking_service.dart": "abceab4ab529021ebc2a33395fd17635950f8760a6eb9027e1302e1382cc0e82",
+        "test/integrated_archive_host_replay_test.dart": "44ac4adc9bf6f01562232677dc602196ef0f85742ddfaf536187ddb85e939728"
+      }
+    },
+    "r-gps_stationary-live_hmm": {
+      "runtime_sha": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+      "input_sha256": "e276417cc6ad7430b5191bcb6a78f19920c1e9f7af72f44479a95fea0b300c72",
+      "debug_location": false,
+      "debug_mock_playback": false,
+      "host_result_sha256": "6c4df5c4772b01f5c97e6f059a4af4638d77feed41457331085562da66d9beb4",
+      "cell": {
+        "id": "r-gps_stationary-live_hmm",
+        "mode": "running",
+        "motion": "gps_stationary",
+        "iod": "live_hmm"
+      },
+      "instrumented_sources": {
+        "lib/core/services/factorial_witness.dart": "b3ea7b8e6df8fc7575fd7188a2b13b340bba93f16e317b7813888bb80d4795aa",
+        "lib/features/workout/presentation/screens/record/record_providers.dart": "72e96028e71753c6488414a00844345a87b28fc7a86590360ab5b3d109f4d1e4",
+        "test/integrated_archive_host_replay_test.dart": "cc5c5c6b69bbee68b18ac03782f4a6996e367b9ab595824ebd9c5492688d9ec0"
+      }
+    },
+    "r-gps_stationary-magio": {
+      "runtime_sha": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+      "input_sha256": "e276417cc6ad7430b5191bcb6a78f19920c1e9f7af72f44479a95fea0b300c72",
+      "debug_location": false,
+      "debug_mock_playback": false,
+      "host_result_sha256": "62450605cafcb0d87da7f6cc0a546d1cea78789c0bbbbae355e0ced44b09013f",
+      "cell": {
+        "id": "r-gps_stationary-magio",
+        "mode": "running",
+        "motion": "gps_stationary",
+        "iod": "magio"
+      },
+      "instrumented_sources": {
+        "lib/core/services/factorial_witness.dart": "b3ea7b8e6df8fc7575fd7188a2b13b340bba93f16e317b7813888bb80d4795aa",
+        "lib/features/workout/presentation/screens/record/record_providers.dart": "72e96028e71753c6488414a00844345a87b28fc7a86590360ab5b3d109f4d1e4",
+        "test/integrated_archive_host_replay_test.dart": "cc5c5c6b69bbee68b18ac03782f4a6996e367b9ab595824ebd9c5492688d9ec0"
+      }
+    },
+    "r-imm-live_hmm": {
+      "runtime_sha": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+      "input_sha256": "e276417cc6ad7430b5191bcb6a78f19920c1e9f7af72f44479a95fea0b300c72",
+      "debug_location": false,
+      "debug_mock_playback": false,
+      "host_result_sha256": "830c9b5f7fc923102696ef37e5d51b5ea526a394c3eb8e639c10be3c787d9b03",
+      "cell": {
+        "id": "r-imm-live_hmm",
+        "mode": "running",
+        "motion": "imm",
+        "iod": "live_hmm"
+      },
+      "instrumented_sources": {
+        "lib/core/services/factorial_witness.dart": "b3ea7b8e6df8fc7575fd7188a2b13b340bba93f16e317b7813888bb80d4795aa",
+        "lib/features/workout/presentation/screens/record/record_providers.dart": "72e96028e71753c6488414a00844345a87b28fc7a86590360ab5b3d109f4d1e4",
+        "test/integrated_archive_host_replay_test.dart": "cc5c5c6b69bbee68b18ac03782f4a6996e367b9ab595824ebd9c5492688d9ec0"
+      }
+    },
+    "r-imm-magio": {
+      "runtime_sha": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+      "input_sha256": "e276417cc6ad7430b5191bcb6a78f19920c1e9f7af72f44479a95fea0b300c72",
+      "debug_location": false,
+      "debug_mock_playback": false,
+      "host_result_sha256": "2f8b7f4ad3c4a96f2a64d75449e14864b5d2c3fb2e6bb7c2d3776643cab7703d",
+      "cell": {
+        "id": "r-imm-magio",
+        "mode": "running",
+        "motion": "imm",
+        "iod": "magio"
+      },
+      "instrumented_sources": {
+        "lib/core/services/factorial_witness.dart": "b3ea7b8e6df8fc7575fd7188a2b13b340bba93f16e317b7813888bb80d4795aa",
+        "lib/features/workout/presentation/screens/record/record_providers.dart": "72e96028e71753c6488414a00844345a87b28fc7a86590360ab5b3d109f4d1e4",
+        "test/integrated_archive_host_replay_test.dart": "cc5c5c6b69bbee68b18ac03782f4a6996e367b9ab595824ebd9c5492688d9ec0"
+      }
     }
   },
   "results": {
@@ -496,6 +802,9 @@
             },
             "worker_reconciliation": {
               "client_recording_distance_preserved": 10
+            },
+            "distance_availability": {
+              "available": 10
             },
             "witness": {
               "p02_adaptive": 992,
@@ -568,6 +877,9 @@
             "worker_reconciliation": {
               "client_recording_distance_preserved": 10
             },
+            "distance_availability": {
+              "available": 10
+            },
             "witness": {
               "p02_adaptive": 992,
               "state_heading_simplified_update": 978,
@@ -639,6 +951,9 @@
             "worker_reconciliation": {
               "client_recording_distance_preserved": 10
             },
+            "distance_availability": {
+              "available": 10
+            },
             "witness": {
               "p02_fixed": 992,
               "state_heading_joseph_update": 992,
@@ -709,6 +1024,9 @@
             },
             "worker_reconciliation": {
               "client_recording_distance_preserved": 10
+            },
+            "distance_availability": {
+              "available": 10
             },
             "witness": {
               "p02_fixed": 992,
@@ -913,6 +1231,9 @@
             "worker_reconciliation": {
               "client_recording_distance_preserved": 10
             },
+            "distance_availability": {
+              "available": 10
+            },
             "witness": {
               "p02_adaptive": 997,
               "state_heading_joseph_update": 983,
@@ -983,6 +1304,9 @@
             },
             "worker_reconciliation": {
               "client_recording_distance_preserved": 10
+            },
+            "distance_availability": {
+              "available": 10
             },
             "witness": {
               "p02_adaptive": 997,
@@ -1055,6 +1379,9 @@
             "worker_reconciliation": {
               "client_recording_distance_preserved": 10
             },
+            "distance_availability": {
+              "available": 10
+            },
             "witness": {
               "p02_fixed": 997,
               "state_heading_joseph_update": 997,
@@ -1125,6 +1452,9 @@
             },
             "worker_reconciliation": {
               "client_recording_distance_preserved": 10
+            },
+            "distance_availability": {
+              "available": 10
             },
             "witness": {
               "p02_fixed": 997,
@@ -1329,6 +1659,9 @@
             "worker_reconciliation": {
               "client_recording_distance_preserved": 4
             },
+            "distance_availability": {
+              "available": 4
+            },
             "witness": {
               "p02_adaptive": 52,
               "state_heading_joseph_update": 43,
@@ -1399,6 +1732,9 @@
             },
             "worker_reconciliation": {
               "client_recording_distance_preserved": 4
+            },
+            "distance_availability": {
+              "available": 4
             },
             "witness": {
               "p02_adaptive": 52,
@@ -1471,6 +1807,9 @@
             "worker_reconciliation": {
               "client_recording_distance_preserved": 4
             },
+            "distance_availability": {
+              "available": 4
+            },
             "witness": {
               "p02_fixed": 52,
               "state_heading_joseph_update": 52,
@@ -1541,6 +1880,9 @@
             },
             "worker_reconciliation": {
               "client_recording_distance_preserved": 4
+            },
+            "distance_availability": {
+              "available": 4
             },
             "witness": {
               "p02_fixed": 52,
@@ -1745,6 +2087,9 @@
             "worker_reconciliation": {
               "client_recording_distance_preserved": 4
             },
+            "distance_availability": {
+              "available": 4
+            },
             "witness": {
               "p02_adaptive": 52,
               "state_heading_joseph_update": 43,
@@ -1814,6 +2159,9 @@
             },
             "worker_reconciliation": {
               "client_recording_distance_preserved": 4
+            },
+            "distance_availability": {
+              "available": 4
             },
             "witness": {
               "p02_adaptive": 52,
@@ -1885,6 +2233,9 @@
             "worker_reconciliation": {
               "client_recording_distance_preserved": 4
             },
+            "distance_availability": {
+              "available": 4
+            },
             "witness": {
               "p02_fixed": 52,
               "state_heading_joseph_update": 52,
@@ -1954,6 +2305,9 @@
             },
             "worker_reconciliation": {
               "client_recording_distance_preserved": 4
+            },
+            "distance_availability": {
+              "available": 4
             },
             "witness": {
               "p02_fixed": 52,
@@ -2159,6 +2513,9 @@
             "worker_reconciliation": {
               "client_recording_distance_preserved": 10
             },
+            "distance_availability": {
+              "available": 10
+            },
             "witness": {
               "p02_adaptive": 992,
               "state_heading_joseph_update": 978,
@@ -2229,6 +2586,9 @@
             },
             "worker_reconciliation": {
               "client_recording_distance_preserved": 10
+            },
+            "distance_availability": {
+              "available": 10
             },
             "witness": {
               "p02_adaptive": 992,
@@ -2301,6 +2661,9 @@
             "worker_reconciliation": {
               "client_recording_distance_preserved": 10
             },
+            "distance_availability": {
+              "available": 10
+            },
             "witness": {
               "p02_adaptive": 992,
               "state_heading_joseph_update": 978,
@@ -2371,6 +2734,9 @@
             },
             "worker_reconciliation": {
               "client_recording_distance_preserved": 10
+            },
+            "distance_availability": {
+              "available": 10
             },
             "witness": {
               "p02_adaptive": 992,
@@ -2443,6 +2809,9 @@
             "worker_reconciliation": {
               "client_recording_distance_preserved": 10
             },
+            "distance_availability": {
+              "available": 10
+            },
             "witness": {
               "p02_adaptive": 992,
               "state_heading_simplified_update": 978,
@@ -2513,6 +2882,9 @@
             },
             "worker_reconciliation": {
               "client_recording_distance_preserved": 10
+            },
+            "distance_availability": {
+              "available": 10
             },
             "witness": {
               "p02_adaptive": 992,
@@ -2585,6 +2957,9 @@
             "worker_reconciliation": {
               "client_recording_distance_preserved": 10
             },
+            "distance_availability": {
+              "available": 10
+            },
             "witness": {
               "state_cartesian_update": 1002,
               "reconstruction_called": 10,
@@ -2654,6 +3029,9 @@
             },
             "worker_reconciliation": {
               "client_recording_distance_preserved": 10
+            },
+            "distance_availability": {
+              "available": 10
             },
             "witness": {
               "state_cartesian_update": 1002,
@@ -2725,6 +3103,9 @@
             "worker_reconciliation": {
               "client_recording_distance_preserved": 10
             },
+            "distance_availability": {
+              "available": 10
+            },
             "witness": {
               "state_cartesian_update": 1002,
               "reconstruction_called": 10,
@@ -2794,6 +3175,9 @@
             },
             "worker_reconciliation": {
               "client_recording_distance_preserved": 10
+            },
+            "distance_availability": {
+              "available": 10
             },
             "witness": {
               "state_cartesian_update": 1002,
@@ -2866,6 +3250,9 @@
             "worker_reconciliation": {
               "client_recording_distance_preserved": 10
             },
+            "distance_availability": {
+              "available": 10
+            },
             "witness": {
               "state_cartesian_update": 1002,
               "igg3_weight": 972,
@@ -2936,6 +3323,9 @@
             },
             "worker_reconciliation": {
               "client_recording_distance_preserved": 10
+            },
+            "distance_availability": {
+              "available": 10
             },
             "witness": {
               "state_cartesian_update": 1002,
@@ -3008,6 +3398,9 @@
             "worker_reconciliation": {
               "client_recording_distance_preserved": 10
             },
+            "distance_availability": {
+              "available": 10
+            },
             "witness": {
               "state_cartesian_update": 1002,
               "iae_window": 803,
@@ -3078,6 +3471,9 @@
             },
             "worker_reconciliation": {
               "client_recording_distance_preserved": 10
+            },
+            "distance_availability": {
+              "available": 10
             },
             "witness": {
               "state_cartesian_update": 1002,
@@ -3150,6 +3546,9 @@
             "worker_reconciliation": {
               "client_recording_distance_preserved": 10
             },
+            "distance_availability": {
+              "available": 10
+            },
             "witness": {
               "state_cartesian_update": 1002,
               "iae_window": 803,
@@ -3220,6 +3619,9 @@
             },
             "worker_reconciliation": {
               "client_recording_distance_preserved": 10
+            },
+            "distance_availability": {
+              "available": 10
             },
             "witness": {
               "state_cartesian_update": 1002,
@@ -3293,6 +3695,9 @@
             "worker_reconciliation": {
               "client_recording_distance_preserved": 10
             },
+            "distance_availability": {
+              "available": 10
+            },
             "witness": {
               "state_cartesian_update": 1002,
               "igg3_weight": 972,
@@ -3364,6 +3769,9 @@
             },
             "worker_reconciliation": {
               "client_recording_distance_preserved": 10
+            },
+            "distance_availability": {
+              "available": 10
             },
             "witness": {
               "state_cartesian_update": 1002,
@@ -4115,6 +4523,9 @@
             "worker_reconciliation": {
               "client_recording_distance_preserved": 10
             },
+            "distance_availability": {
+              "available": 10
+            },
             "witness": {
               "p02_adaptive": 997,
               "state_heading_joseph_update": 983,
@@ -4185,6 +4596,9 @@
             },
             "worker_reconciliation": {
               "client_recording_distance_preserved": 10
+            },
+            "distance_availability": {
+              "available": 10
             },
             "witness": {
               "p02_adaptive": 997,
@@ -4257,6 +4671,9 @@
             "worker_reconciliation": {
               "client_recording_distance_preserved": 10
             },
+            "distance_availability": {
+              "available": 10
+            },
             "witness": {
               "p02_adaptive": 997,
               "state_heading_joseph_update": 983,
@@ -4327,6 +4744,9 @@
             },
             "worker_reconciliation": {
               "client_recording_distance_preserved": 10
+            },
+            "distance_availability": {
+              "available": 10
             },
             "witness": {
               "p02_adaptive": 997,
@@ -4399,6 +4819,9 @@
             "worker_reconciliation": {
               "client_recording_distance_preserved": 10
             },
+            "distance_availability": {
+              "available": 10
+            },
             "witness": {
               "p02_adaptive": 997,
               "state_heading_simplified_update": 983,
@@ -4469,6 +4892,9 @@
             },
             "worker_reconciliation": {
               "client_recording_distance_preserved": 10
+            },
+            "distance_availability": {
+              "available": 10
             },
             "witness": {
               "p02_adaptive": 997,
@@ -4541,6 +4967,9 @@
             "worker_reconciliation": {
               "client_recording_distance_preserved": 10
             },
+            "distance_availability": {
+              "available": 10
+            },
             "witness": {
               "state_cartesian_update": 1007,
               "reconstruction_called": 10,
@@ -4610,6 +5039,9 @@
             },
             "worker_reconciliation": {
               "client_recording_distance_preserved": 10
+            },
+            "distance_availability": {
+              "available": 10
             },
             "witness": {
               "state_cartesian_update": 1007,
@@ -4681,6 +5113,9 @@
             "worker_reconciliation": {
               "client_recording_distance_preserved": 10
             },
+            "distance_availability": {
+              "available": 10
+            },
             "witness": {
               "state_cartesian_update": 1007,
               "reconstruction_called": 10,
@@ -4750,6 +5185,9 @@
             },
             "worker_reconciliation": {
               "client_recording_distance_preserved": 10
+            },
+            "distance_availability": {
+              "available": 10
             },
             "witness": {
               "state_cartesian_update": 1007,
@@ -4822,6 +5260,9 @@
             "worker_reconciliation": {
               "client_recording_distance_preserved": 10
             },
+            "distance_availability": {
+              "available": 10
+            },
             "witness": {
               "state_cartesian_update": 1007,
               "igg3_weight": 978,
@@ -4892,6 +5333,9 @@
             },
             "worker_reconciliation": {
               "client_recording_distance_preserved": 10
+            },
+            "distance_availability": {
+              "available": 10
             },
             "witness": {
               "state_cartesian_update": 1007,
@@ -4964,6 +5408,9 @@
             "worker_reconciliation": {
               "client_recording_distance_preserved": 10
             },
+            "distance_availability": {
+              "available": 10
+            },
             "witness": {
               "state_cartesian_update": 1007,
               "iae_window": 810,
@@ -5034,6 +5481,9 @@
             },
             "worker_reconciliation": {
               "client_recording_distance_preserved": 10
+            },
+            "distance_availability": {
+              "available": 10
             },
             "witness": {
               "state_cartesian_update": 1007,
@@ -5106,6 +5556,9 @@
             "worker_reconciliation": {
               "client_recording_distance_preserved": 10
             },
+            "distance_availability": {
+              "available": 10
+            },
             "witness": {
               "state_cartesian_update": 1007,
               "iae_window": 810,
@@ -5176,6 +5629,9 @@
             },
             "worker_reconciliation": {
               "client_recording_distance_preserved": 10
+            },
+            "distance_availability": {
+              "available": 10
             },
             "witness": {
               "state_cartesian_update": 1007,
@@ -5249,6 +5705,9 @@
             "worker_reconciliation": {
               "client_recording_distance_preserved": 10
             },
+            "distance_availability": {
+              "available": 10
+            },
             "witness": {
               "state_cartesian_update": 1007,
               "igg3_weight": 978,
@@ -5320,6 +5779,9 @@
             },
             "worker_reconciliation": {
               "client_recording_distance_preserved": 10
+            },
+            "distance_availability": {
+              "available": 10
             },
             "witness": {
               "state_cartesian_update": 1007,
@@ -6075,6 +6537,9 @@
             "worker_reconciliation": {
               "client_recording_distance_preserved": 4
             },
+            "distance_availability": {
+              "available": 4
+            },
             "witness": {
               "p02_adaptive": 52,
               "state_heading_joseph_update": 43,
@@ -6145,6 +6610,9 @@
             },
             "worker_reconciliation": {
               "client_recording_distance_preserved": 4
+            },
+            "distance_availability": {
+              "available": 4
             },
             "witness": {
               "p02_adaptive": 52,
@@ -6217,6 +6685,9 @@
             "worker_reconciliation": {
               "client_recording_distance_preserved": 4
             },
+            "distance_availability": {
+              "available": 4
+            },
             "witness": {
               "p02_adaptive": 52,
               "state_heading_joseph_update": 43,
@@ -6287,6 +6758,9 @@
             },
             "worker_reconciliation": {
               "client_recording_distance_preserved": 4
+            },
+            "distance_availability": {
+              "available": 4
             },
             "witness": {
               "p02_adaptive": 52,
@@ -6359,6 +6833,9 @@
             "worker_reconciliation": {
               "client_recording_distance_preserved": 4
             },
+            "distance_availability": {
+              "available": 4
+            },
             "witness": {
               "p02_adaptive": 52,
               "state_heading_simplified_update": 43,
@@ -6429,6 +6906,9 @@
             },
             "worker_reconciliation": {
               "client_recording_distance_preserved": 4
+            },
+            "distance_availability": {
+              "available": 4
             },
             "witness": {
               "p02_adaptive": 52,
@@ -6501,6 +6981,9 @@
             "worker_reconciliation": {
               "client_recording_distance_preserved": 4
             },
+            "distance_availability": {
+              "available": 4
+            },
             "witness": {
               "state_cartesian_update": 56,
               "reconstruction_called": 4,
@@ -6570,6 +7053,9 @@
             },
             "worker_reconciliation": {
               "client_recording_distance_preserved": 4
+            },
+            "distance_availability": {
+              "available": 4
             },
             "witness": {
               "state_cartesian_update": 56,
@@ -6641,6 +7127,9 @@
             "worker_reconciliation": {
               "client_recording_distance_preserved": 4
             },
+            "distance_availability": {
+              "available": 4
+            },
             "witness": {
               "state_cartesian_update": 56,
               "reconstruction_called": 4,
@@ -6710,6 +7199,9 @@
             },
             "worker_reconciliation": {
               "client_recording_distance_preserved": 4
+            },
+            "distance_availability": {
+              "available": 4
             },
             "witness": {
               "state_cartesian_update": 56,
@@ -6782,6 +7274,9 @@
             "worker_reconciliation": {
               "client_recording_distance_preserved": 4
             },
+            "distance_availability": {
+              "available": 4
+            },
             "witness": {
               "state_cartesian_update": 56,
               "igg3_weight": 42,
@@ -6852,6 +7347,9 @@
             },
             "worker_reconciliation": {
               "client_recording_distance_preserved": 4
+            },
+            "distance_availability": {
+              "available": 4
             },
             "witness": {
               "state_cartesian_update": 56,
@@ -6924,6 +7422,9 @@
             "worker_reconciliation": {
               "client_recording_distance_preserved": 4
             },
+            "distance_availability": {
+              "available": 4
+            },
             "witness": {
               "state_cartesian_update": 56,
               "iae_window": 8,
@@ -6994,6 +7495,9 @@
             },
             "worker_reconciliation": {
               "client_recording_distance_preserved": 4
+            },
+            "distance_availability": {
+              "available": 4
             },
             "witness": {
               "state_cartesian_update": 56,
@@ -7066,6 +7570,9 @@
             "worker_reconciliation": {
               "client_recording_distance_preserved": 4
             },
+            "distance_availability": {
+              "available": 4
+            },
             "witness": {
               "state_cartesian_update": 56,
               "iae_window": 8,
@@ -7136,6 +7643,9 @@
             },
             "worker_reconciliation": {
               "client_recording_distance_preserved": 4
+            },
+            "distance_availability": {
+              "available": 4
             },
             "witness": {
               "state_cartesian_update": 56,
@@ -7209,6 +7719,9 @@
             "worker_reconciliation": {
               "client_recording_distance_preserved": 4
             },
+            "distance_availability": {
+              "available": 4
+            },
             "witness": {
               "state_cartesian_update": 56,
               "igg3_weight": 42,
@@ -7280,6 +7793,9 @@
             },
             "worker_reconciliation": {
               "client_recording_distance_preserved": 4
+            },
+            "distance_availability": {
+              "available": 4
             },
             "witness": {
               "state_cartesian_update": 56,
@@ -8031,6 +8547,9 @@
             "worker_reconciliation": {
               "client_recording_distance_preserved": 4
             },
+            "distance_availability": {
+              "available": 4
+            },
             "witness": {
               "p02_adaptive": 52,
               "state_heading_joseph_update": 43,
@@ -8100,6 +8619,9 @@
             },
             "worker_reconciliation": {
               "client_recording_distance_preserved": 4
+            },
+            "distance_availability": {
+              "available": 4
             },
             "witness": {
               "p02_adaptive": 52,
@@ -8171,6 +8693,9 @@
             "worker_reconciliation": {
               "client_recording_distance_preserved": 4
             },
+            "distance_availability": {
+              "available": 4
+            },
             "witness": {
               "p02_adaptive": 52,
               "state_heading_joseph_update": 43,
@@ -8240,6 +8765,9 @@
             },
             "worker_reconciliation": {
               "client_recording_distance_preserved": 4
+            },
+            "distance_availability": {
+              "available": 4
             },
             "witness": {
               "p02_adaptive": 52,
@@ -8311,6 +8839,9 @@
             "worker_reconciliation": {
               "client_recording_distance_preserved": 4
             },
+            "distance_availability": {
+              "available": 4
+            },
             "witness": {
               "p02_adaptive": 52,
               "state_heading_simplified_update": 43,
@@ -8380,6 +8911,9 @@
             },
             "worker_reconciliation": {
               "client_recording_distance_preserved": 4
+            },
+            "distance_availability": {
+              "available": 4
             },
             "witness": {
               "p02_adaptive": 52,
@@ -8451,6 +8985,9 @@
             "worker_reconciliation": {
               "client_recording_distance_preserved": 4
             },
+            "distance_availability": {
+              "available": 4
+            },
             "witness": {
               "state_cartesian_update": 56,
               "reconstruction_called": 4
@@ -8519,6 +9056,9 @@
             },
             "worker_reconciliation": {
               "client_recording_distance_preserved": 4
+            },
+            "distance_availability": {
+              "available": 4
             },
             "witness": {
               "state_cartesian_update": 56,
@@ -8589,6 +9129,9 @@
             "worker_reconciliation": {
               "client_recording_distance_preserved": 4
             },
+            "distance_availability": {
+              "available": 4
+            },
             "witness": {
               "state_cartesian_update": 56,
               "reconstruction_called": 4
@@ -8657,6 +9200,9 @@
             },
             "worker_reconciliation": {
               "client_recording_distance_preserved": 4
+            },
+            "distance_availability": {
+              "available": 4
             },
             "witness": {
               "state_cartesian_update": 56,
@@ -8728,6 +9274,9 @@
             "worker_reconciliation": {
               "client_recording_distance_preserved": 4
             },
+            "distance_availability": {
+              "available": 4
+            },
             "witness": {
               "state_cartesian_update": 56,
               "igg3_weight": 42,
@@ -8797,6 +9346,9 @@
             },
             "worker_reconciliation": {
               "client_recording_distance_preserved": 4
+            },
+            "distance_availability": {
+              "available": 4
             },
             "witness": {
               "state_cartesian_update": 56,
@@ -8868,6 +9420,9 @@
             "worker_reconciliation": {
               "client_recording_distance_preserved": 4
             },
+            "distance_availability": {
+              "available": 4
+            },
             "witness": {
               "state_cartesian_update": 56,
               "iae_window": 8,
@@ -8937,6 +9492,9 @@
             },
             "worker_reconciliation": {
               "client_recording_distance_preserved": 4
+            },
+            "distance_availability": {
+              "available": 4
             },
             "witness": {
               "state_cartesian_update": 56,
@@ -9008,6 +9566,9 @@
             "worker_reconciliation": {
               "client_recording_distance_preserved": 4
             },
+            "distance_availability": {
+              "available": 4
+            },
             "witness": {
               "state_cartesian_update": 56,
               "iae_window": 8,
@@ -9077,6 +9638,9 @@
             },
             "worker_reconciliation": {
               "client_recording_distance_preserved": 4
+            },
+            "distance_availability": {
+              "available": 4
             },
             "witness": {
               "state_cartesian_update": 56,
@@ -9149,6 +9713,9 @@
             "worker_reconciliation": {
               "client_recording_distance_preserved": 4
             },
+            "distance_availability": {
+              "available": 4
+            },
             "witness": {
               "state_cartesian_update": 56,
               "igg3_weight": 42,
@@ -9219,6 +9786,9 @@
             },
             "worker_reconciliation": {
               "client_recording_distance_preserved": 4
+            },
+            "distance_availability": {
+              "available": 4
             },
             "witness": {
               "state_cartesian_update": 56,
@@ -9963,7 +10533,4146 @@
         ],
         "failed_cells": {}
       }
+    },
+    "walking_detector": {
+      "integrated": {
+        "cells": {
+          "w-oak-renaudin-source-gnss": {
+            "n": 146,
+            "integrity": {
+              "ok": 145,
+              "worker_distance_mismatch": 1
+            },
+            "worker_reconciliation": {
+              "client_recording_distance_preserved": 145,
+              "inconsistent_recording_distance": 1
+            },
+            "distance_availability": {
+              "available": 110,
+              "partial_estimate": 36
+            },
+            "witness": {
+              "oak_sample": 3085400,
+              "count_window_called": 5817,
+              "arbitration_supported_step": 8928,
+              "step_length_fallback": 519,
+              "source_cadence_available": 50248,
+              "source_cadence_selected": 50248
+            },
+            "auto_pause_entries": 73,
+            "step_distance_cases": 36,
+            "terminal_unknown_mean_s": 56.26112328767123,
+            "client_distance": {
+              "n": 146,
+              "mae_m": 44.7170924872429,
+              "rmse_m": 70.06904898851226,
+              "mape_pct": 12.693594211261187,
+              "bias_m": -16.2850772146152,
+              "bias_pct": -5.752353201115443,
+              "loa_m": [
+                -150.31954070495667,
+                117.74938627572627
+              ],
+              "loa_pct": [
+                -46.54297620653691,
+                35.03826980430603
+              ]
+            },
+            "worker_distance": {
+              "n": 146,
+              "mae_m": 45.48236135601408,
+              "rmse_m": 70.82009547357883,
+              "mape_pct": 12.841615269050585,
+              "bias_m": -17.050346083386383,
+              "bias_pct": -5.90037425890484,
+              "loa_m": [
+                -152.23858441155244,
+                118.13789224477966
+              ],
+              "loa_pct": [
+                -46.79678053732836,
+                34.99603201951868
+              ]
+            },
+            "timed_walk_same_track": {
+              "n": 131,
+              "mae_m": 36.94174534061069,
+              "rmse_m": 62.28431876693275,
+              "mape_pct": 10.803990319908984,
+              "bias_m": -15.397110806259542,
+              "bias_pct": -4.278238799810784,
+              "loa_m": [
+                -134.1395138668733,
+                103.3452922543542
+              ],
+              "loa_pct": [
+                -41.13232648046662,
+                32.575848880845044
+              ]
+            },
+            "client_same_timed_walk_tracks": {
+              "n": 131,
+              "mae_m": 47.19878420791511,
+              "rmse_m": 73.00670593326524,
+              "mape_pct": 13.883779441266665,
+              "bias_m": -20.54962632940485,
+              "bias_pct": -6.650621709501029,
+              "loa_m": [
+                -158.3843662926706,
+                117.2851136338609
+              ],
+              "loa_pct": [
+                -49.33457566380408,
+                36.03333224480202
+              ]
+            }
+          },
+          "w-oak-fallback-source-gnss": {
+            "n": 146,
+            "integrity": {
+              "ok": 145,
+              "worker_distance_mismatch": 1
+            },
+            "worker_reconciliation": {
+              "client_recording_distance_preserved": 145,
+              "inconsistent_recording_distance": 1
+            },
+            "distance_availability": {
+              "available": 110,
+              "partial_estimate": 36
+            },
+            "witness": {
+              "oak_sample": 3085400,
+              "count_window_called": 5817,
+              "arbitration_supported_step": 8928,
+              "step_length_fallback": 519,
+              "source_cadence_available": 50248,
+              "source_cadence_selected": 50248
+            },
+            "auto_pause_entries": 73,
+            "step_distance_cases": 36,
+            "terminal_unknown_mean_s": 56.26112328767123,
+            "client_distance": {
+              "n": 146,
+              "mae_m": 44.7170924872429,
+              "rmse_m": 70.06904898851226,
+              "mape_pct": 12.693594211261187,
+              "bias_m": -16.2850772146152,
+              "bias_pct": -5.752353201115443,
+              "loa_m": [
+                -150.31954070495667,
+                117.74938627572627
+              ],
+              "loa_pct": [
+                -46.54297620653691,
+                35.03826980430603
+              ]
+            },
+            "worker_distance": {
+              "n": 146,
+              "mae_m": 45.48236135601408,
+              "rmse_m": 70.82009547357883,
+              "mape_pct": 12.841615269050585,
+              "bias_m": -17.050346083386383,
+              "bias_pct": -5.90037425890484,
+              "loa_m": [
+                -152.23858441155244,
+                118.13789224477966
+              ],
+              "loa_pct": [
+                -46.79678053732836,
+                34.99603201951868
+              ]
+            },
+            "timed_walk_same_track": {
+              "n": 131,
+              "mae_m": 36.94174534061069,
+              "rmse_m": 62.28431876693275,
+              "mape_pct": 10.803990319908984,
+              "bias_m": -15.397110806259542,
+              "bias_pct": -4.278238799810784,
+              "loa_m": [
+                -134.1395138668733,
+                103.3452922543542
+              ],
+              "loa_pct": [
+                -41.13232648046662,
+                32.575848880845044
+              ]
+            },
+            "client_same_timed_walk_tracks": {
+              "n": 131,
+              "mae_m": 47.19878420791511,
+              "rmse_m": 73.00670593326524,
+              "mape_pct": 13.883779441266665,
+              "bias_m": -20.54962632940485,
+              "bias_pct": -6.650621709501029,
+              "loa_m": [
+                -158.3843662926706,
+                117.2851136338609
+              ],
+              "loa_pct": [
+                -49.33457566380408,
+                36.03333224480202
+              ]
+            }
+          },
+          "w-oxford-renaudin-source-gnss": {
+            "n": 146,
+            "integrity": {
+              "ok": 145,
+              "worker_distance_mismatch": 1
+            },
+            "worker_reconciliation": {
+              "client_recording_distance_preserved": 145,
+              "inconsistent_recording_distance": 1
+            },
+            "distance_availability": {
+              "available": 72,
+              "partial_estimate": 74
+            },
+            "witness": {
+              "oxford_dispatch": 3085400,
+              "count_window_called": 92291,
+              "arbitration_supported_step": 84163,
+              "step_length_fallback": 2373
+            },
+            "auto_pause_entries": 50,
+            "step_distance_cases": 74,
+            "terminal_unknown_mean_s": 60.19419863013699,
+            "client_distance": {
+              "n": 146,
+              "mae_m": 45.739847478012884,
+              "rmse_m": 69.8556073848898,
+              "mape_pct": 13.374646312674308,
+              "bias_m": -15.886764822194129,
+              "bias_pct": -4.462877489087195,
+              "loa_m": [
+                -149.67496077653297,
+                117.90143113214472
+              ],
+              "loa_pct": [
+                -46.82137144068859,
+                37.89561646251419
+              ]
+            },
+            "worker_distance": {
+              "n": 146,
+              "mae_m": 46.50511634678407,
+              "rmse_m": 70.60892422239668,
+              "mape_pct": 13.522667370463704,
+              "bias_m": -16.652033690965315,
+              "bias_pct": -4.610898546876593,
+              "loa_m": [
+                -151.6048471858065,
+                118.30077980387588
+              ],
+              "loa_pct": [
+                -47.08865430067513,
+                37.86685720692195
+              ]
+            },
+            "timed_walk_same_track": {
+              "n": 131,
+              "mae_m": 36.94174534061069,
+              "rmse_m": 62.28431876693275,
+              "mape_pct": 10.803990319908984,
+              "bias_m": -15.397110806259542,
+              "bias_pct": -4.278238799810784,
+              "loa_m": [
+                -134.1395138668733,
+                103.3452922543542
+              ],
+              "loa_pct": [
+                -41.13232648046662,
+                32.575848880845044
+              ]
+            },
+            "client_same_timed_walk_tracks": {
+              "n": 131,
+              "mae_m": 48.09718142754898,
+              "rmse_m": 72.59837708627198,
+              "mape_pct": 14.618787592727655,
+              "bias_m": -20.22566002101849,
+              "bias_pct": -5.225573994272544,
+              "loa_m": [
+                -157.4094579658374,
+                116.95813792380042
+              ],
+              "loa_pct": [
+                -49.66660158809494,
+                39.21545359954985
+              ]
+            }
+          },
+          "w-oxford-fallback-source-gnss": {
+            "n": 146,
+            "integrity": {
+              "ok": 145,
+              "worker_distance_mismatch": 1
+            },
+            "worker_reconciliation": {
+              "client_recording_distance_preserved": 145,
+              "inconsistent_recording_distance": 1
+            },
+            "distance_availability": {
+              "available": 72,
+              "partial_estimate": 74
+            },
+            "witness": {
+              "oxford_dispatch": 3085400,
+              "count_window_called": 92291,
+              "arbitration_supported_step": 84163,
+              "step_length_fallback": 2373
+            },
+            "auto_pause_entries": 50,
+            "step_distance_cases": 74,
+            "terminal_unknown_mean_s": 60.19419863013699,
+            "client_distance": {
+              "n": 146,
+              "mae_m": 45.739847478012884,
+              "rmse_m": 69.8556073848898,
+              "mape_pct": 13.374646312674308,
+              "bias_m": -15.886764822194129,
+              "bias_pct": -4.462877489087195,
+              "loa_m": [
+                -149.67496077653297,
+                117.90143113214472
+              ],
+              "loa_pct": [
+                -46.82137144068859,
+                37.89561646251419
+              ]
+            },
+            "worker_distance": {
+              "n": 146,
+              "mae_m": 46.50511634678407,
+              "rmse_m": 70.60892422239668,
+              "mape_pct": 13.522667370463704,
+              "bias_m": -16.652033690965315,
+              "bias_pct": -4.610898546876593,
+              "loa_m": [
+                -151.6048471858065,
+                118.30077980387588
+              ],
+              "loa_pct": [
+                -47.08865430067513,
+                37.86685720692195
+              ]
+            },
+            "timed_walk_same_track": {
+              "n": 131,
+              "mae_m": 36.94174534061069,
+              "rmse_m": 62.28431876693275,
+              "mape_pct": 10.803990319908984,
+              "bias_m": -15.397110806259542,
+              "bias_pct": -4.278238799810784,
+              "loa_m": [
+                -134.1395138668733,
+                103.3452922543542
+              ],
+              "loa_pct": [
+                -41.13232648046662,
+                32.575848880845044
+              ]
+            },
+            "client_same_timed_walk_tracks": {
+              "n": 131,
+              "mae_m": 48.09718142754898,
+              "rmse_m": 72.59837708627198,
+              "mape_pct": 14.618787592727655,
+              "bias_m": -20.22566002101849,
+              "bias_pct": -5.225573994272544,
+              "loa_m": [
+                -157.4094579658374,
+                116.95813792380042
+              ],
+              "loa_pct": [
+                -49.66660158809494,
+                39.21545359954985
+              ]
+            }
+          }
+        },
+        "new_integrity_issues": {
+          "w-oak-renaudin-source-gnss": 0,
+          "w-oak-fallback-source-gnss": 0,
+          "w-oxford-renaudin-source-gnss": 0,
+          "w-oxford-fallback-source-gnss": 0
+        },
+        "complete": true,
+        "effects": {
+          "detector=oxford": {
+            "client_abs_m": {
+              "contrast": 0.6743177431524539,
+              "groups": 14,
+              "sessions": 146,
+              "bootstrap_95": [
+                -0.7089737020956821,
+                2.0895086269788963
+              ]
+            },
+            "worker_abs_m": {
+              "contrast": 0.6743177431524539,
+              "groups": 14,
+              "sessions": 146,
+              "bootstrap_95": [
+                -0.7089737020956821,
+                2.0895086269788963
+              ]
+            },
+            "worker_disagreement": {
+              "contrast": 0.0,
+              "groups": 14,
+              "sessions": 146,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "distance_availability_loss": {
+              "contrast": 0.22654478458049887,
+              "groups": 14,
+              "sessions": 146,
+              "bootstrap_95": [
+                0.15086451247165533,
+                0.30178571428571427
+              ]
+            }
+          },
+          "length=fallback": {
+            "client_abs_m": {
+              "contrast": 0.0,
+              "groups": 14,
+              "sessions": 146,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "worker_abs_m": {
+              "contrast": 0.0,
+              "groups": 14,
+              "sessions": 146,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "worker_disagreement": {
+              "contrast": 0.0,
+              "groups": 14,
+              "sessions": 146,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "distance_availability_loss": {
+              "contrast": 0.0,
+              "groups": 14,
+              "sessions": 146,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "detector=oxford \u00d7 length=fallback": {
+            "client_abs_m": {
+              "contrast": 0.0,
+              "groups": 14,
+              "sessions": 146,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "worker_abs_m": {
+              "contrast": 0.0,
+              "groups": 14,
+              "sessions": 146,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "worker_disagreement": {
+              "contrast": 0.0,
+              "groups": 14,
+              "sessions": 146,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "distance_availability_loss": {
+              "contrast": 0.0,
+              "groups": 14,
+              "sessions": 146,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        "pareto": [
+          "w-oak-renaudin-source-gnss",
+          "w-oak-fallback-source-gnss"
+        ],
+        "failed_cells": {}
+      },
+      "partial": {
+        "cells": {
+          "w-oak-renaudin-source-gnss": {
+            "n": 57,
+            "integrity": {
+              "ok": 52,
+              "worker_distance_mismatch": 5
+            },
+            "worker_reconciliation": {
+              "client_recording_distance_preserved": 47,
+              "inconsistent_recording_distance": 5,
+              "client_reported_segmented_distance_unverified": 5
+            },
+            "distance_availability": {
+              "available": 40,
+              "partial_estimate": 17
+            },
+            "witness": {
+              "count_window_called": 7086,
+              "arbitration_supported_step": 7113,
+              "step_length_fallback": 285,
+              "oak_sample": 110228,
+              "source_cadence_available": 1794,
+              "source_cadence_selected": 1794
+            },
+            "auto_pause_entries": 177,
+            "step_distance_cases": 17,
+            "terminal_unknown_mean_s": 110.08873684210526,
+            "client_distance": {
+              "n": 57,
+              "mae_m": 93.75793603575904,
+              "rmse_m": 135.56455641122457,
+              "mape_pct": 18.615456785669917,
+              "bias_m": -92.02644230587858,
+              "bias_pct": -18.208985018855554,
+              "loa_m": [
+                -288.8657519066779,
+                104.81286729492071
+              ],
+              "loa_pct": [
+                -57.1804959144805,
+                20.76252587676939
+              ]
+            },
+            "worker_distance": {
+              "n": 57,
+              "mae_m": 96.47939305216296,
+              "rmse_m": 136.78639380801314,
+              "mape_pct": 19.176362507743455,
+              "bias_m": -94.98576029685802,
+              "bias_pct": -18.816991924013355,
+              "loa_m": [
+                -289.6210322118543,
+                99.64951161813823
+              ],
+              "loa_pct": [
+                -57.43879787269549,
+                19.804814024668783
+              ]
+            },
+            "timed_walk_same_track": {
+              "n": 52,
+              "mae_m": 60.665475359615385,
+              "rmse_m": 109.31178807119541,
+              "mape_pct": 11.42459002760984,
+              "bias_m": -58.45529429423077,
+              "bias_pct": -10.986719447570444,
+              "loa_m": [
+                -241.2649953961673,
+                124.35440680770576
+              ],
+              "loa_pct": [
+                -44.85031580630665,
+                22.87687691116576
+              ]
+            },
+            "client_same_timed_walk_tracks": {
+              "n": 52,
+              "mae_m": 99.87249180415814,
+              "rmse_m": 141.4576492484829,
+              "mape_pct": 19.639676441758372,
+              "bias_m": -99.15217824262969,
+              "bias_pct": -19.502460501042403,
+              "loa_m": [
+                -298.82897603409907,
+                100.52461954883971
+              ],
+              "loa_pct": [
+                -58.983143283925614,
+                19.978222281840804
+              ]
+            }
+          },
+          "w-oak-fallback-source-gnss": {
+            "n": 57,
+            "integrity": {
+              "ok": 52,
+              "worker_distance_mismatch": 5
+            },
+            "worker_reconciliation": {
+              "client_recording_distance_preserved": 47,
+              "inconsistent_recording_distance": 5,
+              "client_reported_segmented_distance_unverified": 5
+            },
+            "distance_availability": {
+              "available": 40,
+              "partial_estimate": 17
+            },
+            "witness": {
+              "count_window_called": 7086,
+              "arbitration_supported_step": 7113,
+              "step_length_fallback": 285,
+              "oak_sample": 110228,
+              "source_cadence_available": 1794,
+              "source_cadence_selected": 1794
+            },
+            "auto_pause_entries": 177,
+            "step_distance_cases": 17,
+            "terminal_unknown_mean_s": 110.08873684210526,
+            "client_distance": {
+              "n": 57,
+              "mae_m": 93.75793603575904,
+              "rmse_m": 135.56455641122457,
+              "mape_pct": 18.615456785669917,
+              "bias_m": -92.02644230587858,
+              "bias_pct": -18.208985018855554,
+              "loa_m": [
+                -288.8657519066779,
+                104.81286729492071
+              ],
+              "loa_pct": [
+                -57.1804959144805,
+                20.76252587676939
+              ]
+            },
+            "worker_distance": {
+              "n": 57,
+              "mae_m": 96.47939305216296,
+              "rmse_m": 136.78639380801314,
+              "mape_pct": 19.176362507743455,
+              "bias_m": -94.98576029685802,
+              "bias_pct": -18.816991924013355,
+              "loa_m": [
+                -289.6210322118543,
+                99.64951161813823
+              ],
+              "loa_pct": [
+                -57.43879787269549,
+                19.804814024668783
+              ]
+            },
+            "timed_walk_same_track": {
+              "n": 52,
+              "mae_m": 60.665475359615385,
+              "rmse_m": 109.31178807119541,
+              "mape_pct": 11.42459002760984,
+              "bias_m": -58.45529429423077,
+              "bias_pct": -10.986719447570444,
+              "loa_m": [
+                -241.2649953961673,
+                124.35440680770576
+              ],
+              "loa_pct": [
+                -44.85031580630665,
+                22.87687691116576
+              ]
+            },
+            "client_same_timed_walk_tracks": {
+              "n": 52,
+              "mae_m": 99.87249180415814,
+              "rmse_m": 141.4576492484829,
+              "mape_pct": 19.639676441758372,
+              "bias_m": -99.15217824262969,
+              "bias_pct": -19.502460501042403,
+              "loa_m": [
+                -298.82897603409907,
+                100.52461954883971
+              ],
+              "loa_pct": [
+                -58.983143283925614,
+                19.978222281840804
+              ]
+            }
+          },
+          "w-oxford-renaudin-source-gnss": {
+            "n": 57,
+            "integrity": {
+              "ok": 47,
+              "worker_distance_mismatch": 10
+            },
+            "worker_reconciliation": {
+              "client_recording_distance_preserved": 47,
+              "inconsistent_recording_distance": 5,
+              "mixed_or_step_claim_not_corroborated_archive_preserved": 5
+            },
+            "distance_availability": {
+              "available": 40,
+              "partial_estimate": 17
+            },
+            "witness": {
+              "count_window_called": 10304,
+              "arbitration_supported_step": 10012,
+              "step_length_fallback": 3149,
+              "oxford_dispatch": 110228
+            },
+            "auto_pause_entries": 23,
+            "step_distance_cases": 17,
+            "terminal_unknown_mean_s": 136.40824561403508,
+            "client_distance": {
+              "n": 57,
+              "mae_m": 96.67134725460438,
+              "rmse_m": 137.5610125398455,
+              "mape_pct": 19.468721190029104,
+              "bias_m": -87.40943932331471,
+              "bias_pct": -16.744212824934827,
+              "loa_m": [
+                -297.4506469211749,
+                122.63176827454548
+              ],
+              "loa_pct": [
+                -60.563420966427735,
+                27.07499531655808
+              ]
+            },
+            "worker_distance": {
+              "n": 57,
+              "mae_m": 130.88583550440782,
+              "rmse_m": 186.25250114608346,
+              "mape_pct": 27.249733353151353,
+              "bias_m": -130.46656831758898,
+              "bias_pct": -27.171655081547364,
+              "loa_m": [
+                -393.31109735718576,
+                132.37796072200777
+              ],
+              "loa_pct": [
+                -85.31216035924768,
+                30.96885019615295
+              ]
+            },
+            "timed_walk_same_track": {
+              "n": 52,
+              "mae_m": 60.665475359615385,
+              "rmse_m": 109.31178807119541,
+              "mape_pct": 11.42459002760984,
+              "bias_m": -58.45529429423077,
+              "bias_pct": -10.986719447570444,
+              "loa_m": [
+                -241.2649953961673,
+                124.35440680770576
+              ],
+              "loa_pct": [
+                -44.85031580630665,
+                22.87687691116576
+              ]
+            },
+            "client_same_timed_walk_tracks": {
+              "n": 52,
+              "mae_m": 99.87249180415814,
+              "rmse_m": 141.4576492484829,
+              "mape_pct": 19.639676441758372,
+              "bias_m": -99.15217824262969,
+              "bias_pct": -19.502460501042403,
+              "loa_m": [
+                -298.82897603409907,
+                100.52461954883971
+              ],
+              "loa_pct": [
+                -58.983143283925614,
+                19.978222281840804
+              ]
+            }
+          },
+          "w-oxford-fallback-source-gnss": {
+            "n": 57,
+            "integrity": {
+              "ok": 47,
+              "worker_distance_mismatch": 10
+            },
+            "worker_reconciliation": {
+              "client_recording_distance_preserved": 47,
+              "inconsistent_recording_distance": 5,
+              "mixed_or_step_claim_not_corroborated_archive_preserved": 5
+            },
+            "distance_availability": {
+              "available": 40,
+              "partial_estimate": 17
+            },
+            "witness": {
+              "count_window_called": 10304,
+              "arbitration_supported_step": 10012,
+              "step_length_fallback": 3149,
+              "oxford_dispatch": 110228
+            },
+            "auto_pause_entries": 23,
+            "step_distance_cases": 17,
+            "terminal_unknown_mean_s": 136.40824561403508,
+            "client_distance": {
+              "n": 57,
+              "mae_m": 96.67134725460438,
+              "rmse_m": 137.5610125398455,
+              "mape_pct": 19.468721190029104,
+              "bias_m": -87.40943932331471,
+              "bias_pct": -16.744212824934827,
+              "loa_m": [
+                -297.4506469211749,
+                122.63176827454548
+              ],
+              "loa_pct": [
+                -60.563420966427735,
+                27.07499531655808
+              ]
+            },
+            "worker_distance": {
+              "n": 57,
+              "mae_m": 130.88583550440782,
+              "rmse_m": 186.25250114608346,
+              "mape_pct": 27.249733353151353,
+              "bias_m": -130.46656831758898,
+              "bias_pct": -27.171655081547364,
+              "loa_m": [
+                -393.31109735718576,
+                132.37796072200777
+              ],
+              "loa_pct": [
+                -85.31216035924768,
+                30.96885019615295
+              ]
+            },
+            "timed_walk_same_track": {
+              "n": 52,
+              "mae_m": 60.665475359615385,
+              "rmse_m": 109.31178807119541,
+              "mape_pct": 11.42459002760984,
+              "bias_m": -58.45529429423077,
+              "bias_pct": -10.986719447570444,
+              "loa_m": [
+                -241.2649953961673,
+                124.35440680770576
+              ],
+              "loa_pct": [
+                -44.85031580630665,
+                22.87687691116576
+              ]
+            },
+            "client_same_timed_walk_tracks": {
+              "n": 52,
+              "mae_m": 99.87249180415814,
+              "rmse_m": 141.4576492484829,
+              "mape_pct": 19.639676441758372,
+              "bias_m": -99.15217824262969,
+              "bias_pct": -19.502460501042403,
+              "loa_m": [
+                -298.82897603409907,
+                100.52461954883971
+              ],
+              "loa_pct": [
+                -58.983143283925614,
+                19.978222281840804
+              ]
+            }
+          }
+        },
+        "new_integrity_issues": {
+          "w-oak-renaudin-source-gnss": 0,
+          "w-oak-fallback-source-gnss": 0,
+          "w-oxford-renaudin-source-gnss": 5,
+          "w-oxford-fallback-source-gnss": 5
+        },
+        "complete": true,
+        "effects": {
+          "detector=oxford": {
+            "client_abs_m": {
+              "contrast": 5.535481315806145,
+              "groups": 6,
+              "sessions": 57,
+              "bootstrap_95": [
+                0.0,
+                16.606443947418434
+              ]
+            },
+            "worker_abs_m": {
+              "contrast": 65.37224065926526,
+              "groups": 6,
+              "sessions": 57,
+              "bootstrap_95": [
+                0.0,
+                196.11672197779578
+              ]
+            },
+            "worker_disagreement": {
+              "contrast": 0.16666666666666666,
+              "groups": 6,
+              "sessions": 57,
+              "bootstrap_95": [
+                0.0,
+                0.5
+              ]
+            },
+            "distance_availability_loss": {
+              "contrast": 0.0,
+              "groups": 6,
+              "sessions": 57,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "length=fallback": {
+            "client_abs_m": {
+              "contrast": 0.0,
+              "groups": 6,
+              "sessions": 57,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "worker_abs_m": {
+              "contrast": 0.0,
+              "groups": 6,
+              "sessions": 57,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "worker_disagreement": {
+              "contrast": 0.0,
+              "groups": 6,
+              "sessions": 57,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "distance_availability_loss": {
+              "contrast": 0.0,
+              "groups": 6,
+              "sessions": 57,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "detector=oxford \u00d7 length=fallback": {
+            "client_abs_m": {
+              "contrast": 0.0,
+              "groups": 6,
+              "sessions": 57,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "worker_abs_m": {
+              "contrast": 0.0,
+              "groups": 6,
+              "sessions": 57,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "worker_disagreement": {
+              "contrast": 0.0,
+              "groups": 6,
+              "sessions": 57,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "distance_availability_loss": {
+              "contrast": 0.0,
+              "groups": 6,
+              "sessions": 57,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        "pareto": [
+          "w-oak-renaudin-source-gnss",
+          "w-oak-fallback-source-gnss"
+        ],
+        "failed_cells": {}
+      },
+      "profile_diagnostic": {
+        "cells": {
+          "w-oak-renaudin-source-gnss": {
+            "n": 6,
+            "integrity": {
+              "ok": 6
+            },
+            "worker_reconciliation": {
+              "client_recording_distance_preserved": 6
+            },
+            "distance_availability": {
+              "partial_estimate": 6
+            },
+            "witness": {
+              "oak_sample": 87022,
+              "count_window_called": 1281,
+              "arbitration_supported_step": 1368,
+              "step_length_fallback": 22,
+              "step_length_renaudin_available": 113,
+              "step_length_renaudin": 113,
+              "source_cadence_available": 1407,
+              "source_cadence_selected": 1407
+            },
+            "auto_pause_entries": 16,
+            "step_distance_cases": 6,
+            "terminal_unknown_mean_s": 32.37616666666667,
+            "client_distance": null,
+            "worker_distance": null
+          },
+          "w-oak-fallback-source-gnss": {
+            "n": 6,
+            "integrity": {
+              "ok": 6
+            },
+            "worker_reconciliation": {
+              "client_recording_distance_preserved": 6
+            },
+            "distance_availability": {
+              "partial_estimate": 6
+            },
+            "witness": {
+              "oak_sample": 87022,
+              "count_window_called": 1281,
+              "arbitration_supported_step": 1368,
+              "step_length_fallback": 135,
+              "step_length_renaudin_available": 113,
+              "source_cadence_available": 1407,
+              "source_cadence_selected": 1407
+            },
+            "auto_pause_entries": 16,
+            "step_distance_cases": 6,
+            "terminal_unknown_mean_s": 32.37616666666667,
+            "client_distance": null,
+            "worker_distance": null
+          },
+          "w-oxford-renaudin-source-gnss": {
+            "n": 6,
+            "integrity": {
+              "ok": 6
+            },
+            "worker_reconciliation": {
+              "client_recording_distance_preserved": 6
+            },
+            "distance_availability": {
+              "partial_estimate": 6
+            },
+            "witness": {
+              "oxford_dispatch": 87022,
+              "count_window_called": 3863,
+              "arbitration_supported_step": 3309,
+              "step_length_fallback": 138,
+              "step_length_renaudin_available": 194,
+              "step_length_renaudin": 194
+            },
+            "auto_pause_entries": 3,
+            "step_distance_cases": 6,
+            "terminal_unknown_mean_s": 56.31916666666667,
+            "client_distance": null,
+            "worker_distance": null
+          },
+          "w-oxford-fallback-source-gnss": {
+            "n": 6,
+            "integrity": {
+              "ok": 6
+            },
+            "worker_reconciliation": {
+              "client_recording_distance_preserved": 6
+            },
+            "distance_availability": {
+              "partial_estimate": 6
+            },
+            "witness": {
+              "oxford_dispatch": 87022,
+              "count_window_called": 3863,
+              "arbitration_supported_step": 3309,
+              "step_length_fallback": 332,
+              "step_length_renaudin_available": 194
+            },
+            "auto_pause_entries": 3,
+            "step_distance_cases": 6,
+            "terminal_unknown_mean_s": 56.31916666666667,
+            "client_distance": null,
+            "worker_distance": null
+          }
+        },
+        "new_integrity_issues": {
+          "w-oak-renaudin-source-gnss": 0,
+          "w-oak-fallback-source-gnss": 0,
+          "w-oxford-renaudin-source-gnss": 0,
+          "w-oxford-fallback-source-gnss": 0
+        },
+        "complete": true,
+        "effects": {
+          "detector=oxford": {
+            "step_distance_m": {
+              "contrast": -9.718564209797787,
+              "groups": 2,
+              "sessions": 6,
+              "bootstrap_95": null
+            },
+            "worker_disagreement": {
+              "contrast": 0.0,
+              "groups": 2,
+              "sessions": 6,
+              "bootstrap_95": null
+            }
+          },
+          "length=fallback": {
+            "step_distance_m": {
+              "contrast": -0.05767650467850949,
+              "groups": 2,
+              "sessions": 6,
+              "bootstrap_95": null
+            },
+            "worker_disagreement": {
+              "contrast": 0.0,
+              "groups": 2,
+              "sessions": 6,
+              "bootstrap_95": null
+            }
+          },
+          "detector=oxford \u00d7 length=fallback": {
+            "step_distance_m": {
+              "contrast": 0.08038603937451327,
+              "groups": 2,
+              "sessions": 6,
+              "bootstrap_95": null
+            },
+            "worker_disagreement": {
+              "contrast": 0.0,
+              "groups": 2,
+              "sessions": 6,
+              "bootstrap_95": null
+            }
+          }
+        },
+        "pareto": [],
+        "failed_cells": {}
+      }
+    },
+    "walking_arbitration": {
+      "integrated": {
+        "cells": {
+          "w-oak-renaudin-source-gnss": {
+            "n": 146,
+            "integrity": {
+              "ok": 145,
+              "worker_distance_mismatch": 1
+            },
+            "worker_reconciliation": {
+              "client_recording_distance_preserved": 145,
+              "inconsistent_recording_distance": 1
+            },
+            "distance_availability": {
+              "available": 110,
+              "partial_estimate": 36
+            },
+            "witness": {
+              "oak_sample": 3085400,
+              "count_window_called": 5817,
+              "arbitration_supported_step": 8928,
+              "step_length_fallback": 519,
+              "source_cadence_available": 50248,
+              "source_cadence_selected": 50248
+            },
+            "auto_pause_entries": 73,
+            "step_distance_cases": 36,
+            "terminal_unknown_mean_s": 56.26112328767123,
+            "client_distance": {
+              "n": 146,
+              "mae_m": 44.7170924872429,
+              "rmse_m": 70.06904898851226,
+              "mape_pct": 12.693594211261187,
+              "bias_m": -16.2850772146152,
+              "bias_pct": -5.752353201115443,
+              "loa_m": [
+                -150.31954070495667,
+                117.74938627572627
+              ],
+              "loa_pct": [
+                -46.54297620653691,
+                35.03826980430603
+              ]
+            },
+            "worker_distance": {
+              "n": 146,
+              "mae_m": 45.48236135601408,
+              "rmse_m": 70.82009547357883,
+              "mape_pct": 12.841615269050585,
+              "bias_m": -17.050346083386383,
+              "bias_pct": -5.90037425890484,
+              "loa_m": [
+                -152.23858441155244,
+                118.13789224477966
+              ],
+              "loa_pct": [
+                -46.79678053732836,
+                34.99603201951868
+              ]
+            },
+            "timed_walk_same_track": {
+              "n": 131,
+              "mae_m": 36.94174534061069,
+              "rmse_m": 62.28431876693275,
+              "mape_pct": 10.803990319908984,
+              "bias_m": -15.397110806259542,
+              "bias_pct": -4.278238799810784,
+              "loa_m": [
+                -134.1395138668733,
+                103.3452922543542
+              ],
+              "loa_pct": [
+                -41.13232648046662,
+                32.575848880845044
+              ]
+            },
+            "client_same_timed_walk_tracks": {
+              "n": 131,
+              "mae_m": 47.19878420791511,
+              "rmse_m": 73.00670593326524,
+              "mape_pct": 13.883779441266665,
+              "bias_m": -20.54962632940485,
+              "bias_pct": -6.650621709501029,
+              "loa_m": [
+                -158.3843662926706,
+                117.2851136338609
+              ],
+              "loa_pct": [
+                -49.33457566380408,
+                36.03333224480202
+              ]
+            }
+          },
+          "w-oak-renaudin-source-environment": {
+            "n": 146,
+            "integrity": {
+              "ok": 145,
+              "worker_distance_mismatch": 1
+            },
+            "worker_reconciliation": {
+              "client_recording_distance_preserved": 145,
+              "inconsistent_recording_distance": 1
+            },
+            "distance_availability": {
+              "available": 104,
+              "partial_estimate": 42
+            },
+            "witness": {
+              "oak_sample": 3085400,
+              "count_window_called": 5817,
+              "arbitration_supported_step": 8928,
+              "step_length_fallback": 527,
+              "source_cadence_available": 50248,
+              "source_cadence_selected": 50248,
+              "arbitration_environment_only": 8
+            },
+            "auto_pause_entries": 75,
+            "step_distance_cases": 42,
+            "terminal_unknown_mean_s": 56.30327397260274,
+            "client_distance": {
+              "n": 146,
+              "mae_m": 44.91406623056112,
+              "rmse_m": 70.32106527434595,
+              "mape_pct": 12.71063848903948,
+              "bias_m": -16.002707329760398,
+              "bias_pct": -5.721511002552775,
+              "loa_m": [
+                -150.6777185749629,
+                118.67230391544211
+              ],
+              "loa_pct": [
+                -46.556691595594486,
+                35.11366959048894
+              ]
+            },
+            "worker_distance": {
+              "n": 146,
+              "mae_m": 45.7284084747728,
+              "rmse_m": 71.0761380628437,
+              "mape_pct": 12.868151495656827,
+              "bias_m": -16.81704957397208,
+              "bias_pct": -5.879024009170122,
+              "loa_m": [
+                -152.63662003977507,
+                119.00252089183091
+              ],
+              "loa_pct": [
+                -46.81671647276093,
+                35.05866845442068
+              ]
+            },
+            "timed_walk_same_track": {
+              "n": 131,
+              "mae_m": 36.94174534061069,
+              "rmse_m": 62.28431876693275,
+              "mape_pct": 10.803990319908984,
+              "bias_m": -15.397110806259542,
+              "bias_pct": -4.278238799810784,
+              "loa_m": [
+                -134.1395138668733,
+                103.3452922543542
+              ],
+              "loa_pct": [
+                -41.13232648046662,
+                32.575848880845044
+              ]
+            },
+            "client_same_timed_walk_tracks": {
+              "n": 131,
+              "mae_m": 47.15119704507412,
+              "rmse_m": 73.04435789212945,
+              "mape_pct": 13.87609052357766,
+              "bias_m": -20.502039166563854,
+              "bias_pct": -6.642932791812027,
+              "loa_m": [
+                -158.44139481766632,
+                117.4373164845386
+              ],
+              "loa_pct": [
+                -49.34579653855968,
+                36.05993095493562
+              ]
+            }
+          },
+          "w-oak-fallback-source-gnss": {
+            "n": 146,
+            "integrity": {
+              "ok": 145,
+              "worker_distance_mismatch": 1
+            },
+            "worker_reconciliation": {
+              "client_recording_distance_preserved": 145,
+              "inconsistent_recording_distance": 1
+            },
+            "distance_availability": {
+              "available": 110,
+              "partial_estimate": 36
+            },
+            "witness": {
+              "oak_sample": 3085400,
+              "count_window_called": 5817,
+              "arbitration_supported_step": 8928,
+              "step_length_fallback": 519,
+              "source_cadence_available": 50248,
+              "source_cadence_selected": 50248
+            },
+            "auto_pause_entries": 73,
+            "step_distance_cases": 36,
+            "terminal_unknown_mean_s": 56.26112328767123,
+            "client_distance": {
+              "n": 146,
+              "mae_m": 44.7170924872429,
+              "rmse_m": 70.06904898851226,
+              "mape_pct": 12.693594211261187,
+              "bias_m": -16.2850772146152,
+              "bias_pct": -5.752353201115443,
+              "loa_m": [
+                -150.31954070495667,
+                117.74938627572627
+              ],
+              "loa_pct": [
+                -46.54297620653691,
+                35.03826980430603
+              ]
+            },
+            "worker_distance": {
+              "n": 146,
+              "mae_m": 45.48236135601408,
+              "rmse_m": 70.82009547357883,
+              "mape_pct": 12.841615269050585,
+              "bias_m": -17.050346083386383,
+              "bias_pct": -5.90037425890484,
+              "loa_m": [
+                -152.23858441155244,
+                118.13789224477966
+              ],
+              "loa_pct": [
+                -46.79678053732836,
+                34.99603201951868
+              ]
+            },
+            "timed_walk_same_track": {
+              "n": 131,
+              "mae_m": 36.94174534061069,
+              "rmse_m": 62.28431876693275,
+              "mape_pct": 10.803990319908984,
+              "bias_m": -15.397110806259542,
+              "bias_pct": -4.278238799810784,
+              "loa_m": [
+                -134.1395138668733,
+                103.3452922543542
+              ],
+              "loa_pct": [
+                -41.13232648046662,
+                32.575848880845044
+              ]
+            },
+            "client_same_timed_walk_tracks": {
+              "n": 131,
+              "mae_m": 47.19878420791511,
+              "rmse_m": 73.00670593326524,
+              "mape_pct": 13.883779441266665,
+              "bias_m": -20.54962632940485,
+              "bias_pct": -6.650621709501029,
+              "loa_m": [
+                -158.3843662926706,
+                117.2851136338609
+              ],
+              "loa_pct": [
+                -49.33457566380408,
+                36.03333224480202
+              ]
+            }
+          },
+          "w-oak-fallback-source-environment": {
+            "n": 146,
+            "integrity": {
+              "ok": 145,
+              "worker_distance_mismatch": 1
+            },
+            "worker_reconciliation": {
+              "client_recording_distance_preserved": 145,
+              "inconsistent_recording_distance": 1
+            },
+            "distance_availability": {
+              "available": 104,
+              "partial_estimate": 42
+            },
+            "witness": {
+              "oak_sample": 3085400,
+              "count_window_called": 5817,
+              "arbitration_supported_step": 8928,
+              "step_length_fallback": 527,
+              "source_cadence_available": 50248,
+              "source_cadence_selected": 50248,
+              "arbitration_environment_only": 8
+            },
+            "auto_pause_entries": 75,
+            "step_distance_cases": 42,
+            "terminal_unknown_mean_s": 56.30327397260274,
+            "client_distance": {
+              "n": 146,
+              "mae_m": 44.91406623056112,
+              "rmse_m": 70.32106527434595,
+              "mape_pct": 12.71063848903948,
+              "bias_m": -16.002707329760398,
+              "bias_pct": -5.721511002552775,
+              "loa_m": [
+                -150.6777185749629,
+                118.67230391544211
+              ],
+              "loa_pct": [
+                -46.556691595594486,
+                35.11366959048894
+              ]
+            },
+            "worker_distance": {
+              "n": 146,
+              "mae_m": 45.7284084747728,
+              "rmse_m": 71.0761380628437,
+              "mape_pct": 12.868151495656827,
+              "bias_m": -16.81704957397208,
+              "bias_pct": -5.879024009170122,
+              "loa_m": [
+                -152.63662003977507,
+                119.00252089183091
+              ],
+              "loa_pct": [
+                -46.81671647276093,
+                35.05866845442068
+              ]
+            },
+            "timed_walk_same_track": {
+              "n": 131,
+              "mae_m": 36.94174534061069,
+              "rmse_m": 62.28431876693275,
+              "mape_pct": 10.803990319908984,
+              "bias_m": -15.397110806259542,
+              "bias_pct": -4.278238799810784,
+              "loa_m": [
+                -134.1395138668733,
+                103.3452922543542
+              ],
+              "loa_pct": [
+                -41.13232648046662,
+                32.575848880845044
+              ]
+            },
+            "client_same_timed_walk_tracks": {
+              "n": 131,
+              "mae_m": 47.15119704507412,
+              "rmse_m": 73.04435789212945,
+              "mape_pct": 13.87609052357766,
+              "bias_m": -20.502039166563854,
+              "bias_pct": -6.642932791812027,
+              "loa_m": [
+                -158.44139481766632,
+                117.4373164845386
+              ],
+              "loa_pct": [
+                -49.34579653855968,
+                36.05993095493562
+              ]
+            }
+          },
+          "w-oak-renaudin-window-gnss": {
+            "n": 146,
+            "integrity": {
+              "ok": 145,
+              "worker_distance_mismatch": 1
+            },
+            "worker_reconciliation": {
+              "client_recording_distance_preserved": 145,
+              "inconsistent_recording_distance": 1
+            },
+            "distance_availability": {
+              "available": 110,
+              "partial_estimate": 36
+            },
+            "witness": {
+              "oak_sample": 3085400,
+              "count_window_called": 56065,
+              "arbitration_supported_step": 8928,
+              "step_length_fallback": 519,
+              "source_cadence_available": 50248
+            },
+            "auto_pause_entries": 73,
+            "step_distance_cases": 36,
+            "terminal_unknown_mean_s": 56.26112328767123,
+            "client_distance": {
+              "n": 146,
+              "mae_m": 44.7170924872429,
+              "rmse_m": 70.06904898851226,
+              "mape_pct": 12.693594211261187,
+              "bias_m": -16.2850772146152,
+              "bias_pct": -5.752353201115443,
+              "loa_m": [
+                -150.31954070495667,
+                117.74938627572627
+              ],
+              "loa_pct": [
+                -46.54297620653691,
+                35.03826980430603
+              ]
+            },
+            "worker_distance": {
+              "n": 146,
+              "mae_m": 45.48236135601408,
+              "rmse_m": 70.82009547357883,
+              "mape_pct": 12.841615269050585,
+              "bias_m": -17.050346083386383,
+              "bias_pct": -5.90037425890484,
+              "loa_m": [
+                -152.23858441155244,
+                118.13789224477966
+              ],
+              "loa_pct": [
+                -46.79678053732836,
+                34.99603201951868
+              ]
+            },
+            "timed_walk_same_track": {
+              "n": 131,
+              "mae_m": 36.94174534061069,
+              "rmse_m": 62.28431876693275,
+              "mape_pct": 10.803990319908984,
+              "bias_m": -15.397110806259542,
+              "bias_pct": -4.278238799810784,
+              "loa_m": [
+                -134.1395138668733,
+                103.3452922543542
+              ],
+              "loa_pct": [
+                -41.13232648046662,
+                32.575848880845044
+              ]
+            },
+            "client_same_timed_walk_tracks": {
+              "n": 131,
+              "mae_m": 47.19878420791511,
+              "rmse_m": 73.00670593326524,
+              "mape_pct": 13.883779441266665,
+              "bias_m": -20.54962632940485,
+              "bias_pct": -6.650621709501029,
+              "loa_m": [
+                -158.3843662926706,
+                117.2851136338609
+              ],
+              "loa_pct": [
+                -49.33457566380408,
+                36.03333224480202
+              ]
+            }
+          },
+          "w-oak-renaudin-window-environment": {
+            "n": 146,
+            "integrity": {
+              "ok": 145,
+              "worker_distance_mismatch": 1
+            },
+            "worker_reconciliation": {
+              "client_recording_distance_preserved": 145,
+              "inconsistent_recording_distance": 1
+            },
+            "distance_availability": {
+              "available": 104,
+              "partial_estimate": 42
+            },
+            "witness": {
+              "oak_sample": 3085400,
+              "count_window_called": 56065,
+              "arbitration_supported_step": 8928,
+              "step_length_fallback": 527,
+              "source_cadence_available": 50248,
+              "arbitration_environment_only": 8
+            },
+            "auto_pause_entries": 75,
+            "step_distance_cases": 42,
+            "terminal_unknown_mean_s": 56.30327397260274,
+            "client_distance": {
+              "n": 146,
+              "mae_m": 44.91406623056112,
+              "rmse_m": 70.32106527434595,
+              "mape_pct": 12.71063848903948,
+              "bias_m": -16.002707329760398,
+              "bias_pct": -5.721511002552775,
+              "loa_m": [
+                -150.6777185749629,
+                118.67230391544211
+              ],
+              "loa_pct": [
+                -46.556691595594486,
+                35.11366959048894
+              ]
+            },
+            "worker_distance": {
+              "n": 146,
+              "mae_m": 45.7284084747728,
+              "rmse_m": 71.0761380628437,
+              "mape_pct": 12.868151495656827,
+              "bias_m": -16.81704957397208,
+              "bias_pct": -5.879024009170122,
+              "loa_m": [
+                -152.63662003977507,
+                119.00252089183091
+              ],
+              "loa_pct": [
+                -46.81671647276093,
+                35.05866845442068
+              ]
+            },
+            "timed_walk_same_track": {
+              "n": 131,
+              "mae_m": 36.94174534061069,
+              "rmse_m": 62.28431876693275,
+              "mape_pct": 10.803990319908984,
+              "bias_m": -15.397110806259542,
+              "bias_pct": -4.278238799810784,
+              "loa_m": [
+                -134.1395138668733,
+                103.3452922543542
+              ],
+              "loa_pct": [
+                -41.13232648046662,
+                32.575848880845044
+              ]
+            },
+            "client_same_timed_walk_tracks": {
+              "n": 131,
+              "mae_m": 47.15119704507412,
+              "rmse_m": 73.04435789212945,
+              "mape_pct": 13.87609052357766,
+              "bias_m": -20.502039166563854,
+              "bias_pct": -6.642932791812027,
+              "loa_m": [
+                -158.44139481766632,
+                117.4373164845386
+              ],
+              "loa_pct": [
+                -49.34579653855968,
+                36.05993095493562
+              ]
+            }
+          },
+          "w-oak-fallback-window-gnss": {
+            "n": 146,
+            "integrity": {
+              "ok": 145,
+              "worker_distance_mismatch": 1
+            },
+            "worker_reconciliation": {
+              "client_recording_distance_preserved": 145,
+              "inconsistent_recording_distance": 1
+            },
+            "distance_availability": {
+              "available": 110,
+              "partial_estimate": 36
+            },
+            "witness": {
+              "oak_sample": 3085400,
+              "count_window_called": 56065,
+              "arbitration_supported_step": 8928,
+              "step_length_fallback": 519,
+              "source_cadence_available": 50248
+            },
+            "auto_pause_entries": 73,
+            "step_distance_cases": 36,
+            "terminal_unknown_mean_s": 56.26112328767123,
+            "client_distance": {
+              "n": 146,
+              "mae_m": 44.7170924872429,
+              "rmse_m": 70.06904898851226,
+              "mape_pct": 12.693594211261187,
+              "bias_m": -16.2850772146152,
+              "bias_pct": -5.752353201115443,
+              "loa_m": [
+                -150.31954070495667,
+                117.74938627572627
+              ],
+              "loa_pct": [
+                -46.54297620653691,
+                35.03826980430603
+              ]
+            },
+            "worker_distance": {
+              "n": 146,
+              "mae_m": 45.48236135601408,
+              "rmse_m": 70.82009547357883,
+              "mape_pct": 12.841615269050585,
+              "bias_m": -17.050346083386383,
+              "bias_pct": -5.90037425890484,
+              "loa_m": [
+                -152.23858441155244,
+                118.13789224477966
+              ],
+              "loa_pct": [
+                -46.79678053732836,
+                34.99603201951868
+              ]
+            },
+            "timed_walk_same_track": {
+              "n": 131,
+              "mae_m": 36.94174534061069,
+              "rmse_m": 62.28431876693275,
+              "mape_pct": 10.803990319908984,
+              "bias_m": -15.397110806259542,
+              "bias_pct": -4.278238799810784,
+              "loa_m": [
+                -134.1395138668733,
+                103.3452922543542
+              ],
+              "loa_pct": [
+                -41.13232648046662,
+                32.575848880845044
+              ]
+            },
+            "client_same_timed_walk_tracks": {
+              "n": 131,
+              "mae_m": 47.19878420791511,
+              "rmse_m": 73.00670593326524,
+              "mape_pct": 13.883779441266665,
+              "bias_m": -20.54962632940485,
+              "bias_pct": -6.650621709501029,
+              "loa_m": [
+                -158.3843662926706,
+                117.2851136338609
+              ],
+              "loa_pct": [
+                -49.33457566380408,
+                36.03333224480202
+              ]
+            }
+          },
+          "w-oak-fallback-window-environment": {
+            "n": 146,
+            "integrity": {
+              "ok": 145,
+              "worker_distance_mismatch": 1
+            },
+            "worker_reconciliation": {
+              "client_recording_distance_preserved": 145,
+              "inconsistent_recording_distance": 1
+            },
+            "distance_availability": {
+              "available": 104,
+              "partial_estimate": 42
+            },
+            "witness": {
+              "oak_sample": 3085400,
+              "count_window_called": 56065,
+              "arbitration_supported_step": 8928,
+              "step_length_fallback": 527,
+              "source_cadence_available": 50248,
+              "arbitration_environment_only": 8
+            },
+            "auto_pause_entries": 75,
+            "step_distance_cases": 42,
+            "terminal_unknown_mean_s": 56.30327397260274,
+            "client_distance": {
+              "n": 146,
+              "mae_m": 44.91406623056112,
+              "rmse_m": 70.32106527434595,
+              "mape_pct": 12.71063848903948,
+              "bias_m": -16.002707329760398,
+              "bias_pct": -5.721511002552775,
+              "loa_m": [
+                -150.6777185749629,
+                118.67230391544211
+              ],
+              "loa_pct": [
+                -46.556691595594486,
+                35.11366959048894
+              ]
+            },
+            "worker_distance": {
+              "n": 146,
+              "mae_m": 45.7284084747728,
+              "rmse_m": 71.0761380628437,
+              "mape_pct": 12.868151495656827,
+              "bias_m": -16.81704957397208,
+              "bias_pct": -5.879024009170122,
+              "loa_m": [
+                -152.63662003977507,
+                119.00252089183091
+              ],
+              "loa_pct": [
+                -46.81671647276093,
+                35.05866845442068
+              ]
+            },
+            "timed_walk_same_track": {
+              "n": 131,
+              "mae_m": 36.94174534061069,
+              "rmse_m": 62.28431876693275,
+              "mape_pct": 10.803990319908984,
+              "bias_m": -15.397110806259542,
+              "bias_pct": -4.278238799810784,
+              "loa_m": [
+                -134.1395138668733,
+                103.3452922543542
+              ],
+              "loa_pct": [
+                -41.13232648046662,
+                32.575848880845044
+              ]
+            },
+            "client_same_timed_walk_tracks": {
+              "n": 131,
+              "mae_m": 47.15119704507412,
+              "rmse_m": 73.04435789212945,
+              "mape_pct": 13.87609052357766,
+              "bias_m": -20.502039166563854,
+              "bias_pct": -6.642932791812027,
+              "loa_m": [
+                -158.44139481766632,
+                117.4373164845386
+              ],
+              "loa_pct": [
+                -49.34579653855968,
+                36.05993095493562
+              ]
+            }
+          }
+        },
+        "new_integrity_issues": {
+          "w-oak-renaudin-source-gnss": 0,
+          "w-oak-renaudin-source-environment": 0,
+          "w-oak-fallback-source-gnss": 0,
+          "w-oak-fallback-source-environment": 0,
+          "w-oak-renaudin-window-gnss": 0,
+          "w-oak-renaudin-window-environment": 0,
+          "w-oak-fallback-window-gnss": 0,
+          "w-oak-fallback-window-environment": 0
+        },
+        "complete": true,
+        "effects": {
+          "cadence=window": {
+            "client_abs_m": {
+              "contrast": 0.0,
+              "groups": 14,
+              "sessions": 146,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "worker_abs_m": {
+              "contrast": 0.0,
+              "groups": 14,
+              "sessions": 146,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "worker_disagreement": {
+              "contrast": 0.0,
+              "groups": 14,
+              "sessions": 146,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "distance_availability_loss": {
+              "contrast": 0.0,
+              "groups": 14,
+              "sessions": 146,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "length=fallback": {
+            "client_abs_m": {
+              "contrast": 0.0,
+              "groups": 14,
+              "sessions": 146,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "worker_abs_m": {
+              "contrast": 0.0,
+              "groups": 14,
+              "sessions": 146,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "worker_disagreement": {
+              "contrast": 0.0,
+              "groups": 14,
+              "sessions": 146,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "distance_availability_loss": {
+              "contrast": 0.0,
+              "groups": 14,
+              "sessions": 146,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "cadence=window \u00d7 length=fallback": {
+            "client_abs_m": {
+              "contrast": 0.0,
+              "groups": 14,
+              "sessions": 146,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "worker_abs_m": {
+              "contrast": 0.0,
+              "groups": 14,
+              "sessions": 146,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "worker_disagreement": {
+              "contrast": 0.0,
+              "groups": 14,
+              "sessions": 146,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "distance_availability_loss": {
+              "contrast": 0.0,
+              "groups": 14,
+              "sessions": 146,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "arbitration=environment": {
+            "client_abs_m": {
+              "contrast": 0.08439029296667379,
+              "groups": 14,
+              "sessions": 146,
+              "bootstrap_95": [
+                -0.28782641161582256,
+                0.5208829328524663
+              ]
+            },
+            "worker_abs_m": {
+              "contrast": 0.18674333317114145,
+              "groups": 14,
+              "sessions": 146,
+              "bootstrap_95": [
+                -0.08760941229409959,
+                0.5738631691654078
+              ]
+            },
+            "worker_disagreement": {
+              "contrast": 0.0,
+              "groups": 14,
+              "sessions": 146,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "distance_availability_loss": {
+              "contrast": 0.039384920634920634,
+              "groups": 14,
+              "sessions": 146,
+              "bootstrap_95": [
+                0.011111111111111112,
+                0.07321428571428572
+              ]
+            }
+          },
+          "cadence=window \u00d7 arbitration=environment": {
+            "client_abs_m": {
+              "contrast": 0.0,
+              "groups": 14,
+              "sessions": 146,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "worker_abs_m": {
+              "contrast": 0.0,
+              "groups": 14,
+              "sessions": 146,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "worker_disagreement": {
+              "contrast": 0.0,
+              "groups": 14,
+              "sessions": 146,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "distance_availability_loss": {
+              "contrast": 0.0,
+              "groups": 14,
+              "sessions": 146,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "length=fallback \u00d7 arbitration=environment": {
+            "client_abs_m": {
+              "contrast": 0.0,
+              "groups": 14,
+              "sessions": 146,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "worker_abs_m": {
+              "contrast": 0.0,
+              "groups": 14,
+              "sessions": 146,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "worker_disagreement": {
+              "contrast": 0.0,
+              "groups": 14,
+              "sessions": 146,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "distance_availability_loss": {
+              "contrast": 0.0,
+              "groups": 14,
+              "sessions": 146,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "cadence=window \u00d7 length=fallback \u00d7 arbitration=environment": {
+            "client_abs_m": {
+              "contrast": 0.0,
+              "groups": 14,
+              "sessions": 146,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "worker_abs_m": {
+              "contrast": 0.0,
+              "groups": 14,
+              "sessions": 146,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "worker_disagreement": {
+              "contrast": 0.0,
+              "groups": 14,
+              "sessions": 146,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "distance_availability_loss": {
+              "contrast": 0.0,
+              "groups": 14,
+              "sessions": 146,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        "pareto": [
+          "w-oak-renaudin-source-gnss",
+          "w-oak-fallback-source-gnss",
+          "w-oak-renaudin-window-gnss",
+          "w-oak-fallback-window-gnss"
+        ],
+        "failed_cells": {}
+      },
+      "partial": {
+        "cells": {
+          "w-oak-renaudin-source-gnss": {
+            "n": 57,
+            "integrity": {
+              "ok": 52,
+              "worker_distance_mismatch": 5
+            },
+            "worker_reconciliation": {
+              "client_recording_distance_preserved": 47,
+              "inconsistent_recording_distance": 5,
+              "client_reported_segmented_distance_unverified": 5
+            },
+            "distance_availability": {
+              "available": 40,
+              "partial_estimate": 17
+            },
+            "witness": {
+              "count_window_called": 7086,
+              "arbitration_supported_step": 7113,
+              "step_length_fallback": 285,
+              "oak_sample": 110228,
+              "source_cadence_available": 1794,
+              "source_cadence_selected": 1794
+            },
+            "auto_pause_entries": 177,
+            "step_distance_cases": 17,
+            "terminal_unknown_mean_s": 110.08873684210526,
+            "client_distance": {
+              "n": 57,
+              "mae_m": 93.75793603575904,
+              "rmse_m": 135.56455641122457,
+              "mape_pct": 18.615456785669917,
+              "bias_m": -92.02644230587858,
+              "bias_pct": -18.208985018855554,
+              "loa_m": [
+                -288.8657519066779,
+                104.81286729492071
+              ],
+              "loa_pct": [
+                -57.1804959144805,
+                20.76252587676939
+              ]
+            },
+            "worker_distance": {
+              "n": 57,
+              "mae_m": 96.47939305216296,
+              "rmse_m": 136.78639380801314,
+              "mape_pct": 19.176362507743455,
+              "bias_m": -94.98576029685802,
+              "bias_pct": -18.816991924013355,
+              "loa_m": [
+                -289.6210322118543,
+                99.64951161813823
+              ],
+              "loa_pct": [
+                -57.43879787269549,
+                19.804814024668783
+              ]
+            },
+            "timed_walk_same_track": {
+              "n": 52,
+              "mae_m": 60.665475359615385,
+              "rmse_m": 109.31178807119541,
+              "mape_pct": 11.42459002760984,
+              "bias_m": -58.45529429423077,
+              "bias_pct": -10.986719447570444,
+              "loa_m": [
+                -241.2649953961673,
+                124.35440680770576
+              ],
+              "loa_pct": [
+                -44.85031580630665,
+                22.87687691116576
+              ]
+            },
+            "client_same_timed_walk_tracks": {
+              "n": 52,
+              "mae_m": 99.87249180415814,
+              "rmse_m": 141.4576492484829,
+              "mape_pct": 19.639676441758372,
+              "bias_m": -99.15217824262969,
+              "bias_pct": -19.502460501042403,
+              "loa_m": [
+                -298.82897603409907,
+                100.52461954883971
+              ],
+              "loa_pct": [
+                -58.983143283925614,
+                19.978222281840804
+              ]
+            }
+          },
+          "w-oak-renaudin-source-environment": {
+            "n": 57,
+            "integrity": {
+              "ok": 52,
+              "worker_distance_mismatch": 5
+            },
+            "worker_reconciliation": {
+              "client_recording_distance_preserved": 47,
+              "inconsistent_recording_distance": 5,
+              "client_reported_segmented_distance_unverified": 5
+            },
+            "distance_availability": {
+              "available": 38,
+              "partial_estimate": 19
+            },
+            "witness": {
+              "count_window_called": 7086,
+              "arbitration_supported_step": 7113,
+              "step_length_fallback": 287,
+              "arbitration_environment_only": 2,
+              "oak_sample": 110228,
+              "source_cadence_available": 1794,
+              "source_cadence_selected": 1794
+            },
+            "auto_pause_entries": 178,
+            "step_distance_cases": 19,
+            "terminal_unknown_mean_s": 110.26942105263157,
+            "client_distance": {
+              "n": 57,
+              "mae_m": 94.0229185203559,
+              "rmse_m": 135.60608249383392,
+              "mape_pct": 18.65577280060352,
+              "bias_m": -92.29142479047542,
+              "bias_pct": -18.249301033789152,
+              "loa_m": [
+                -288.75711419100605,
+                104.17426461005519
+              ],
+              "loa_pct": [
+                -57.15992069473083,
+                20.661318627152525
+              ]
+            },
+            "worker_distance": {
+              "n": 57,
+              "mae_m": 96.49993231399606,
+              "rmse_m": 136.7881996217944,
+              "mape_pct": 19.180194459577987,
+              "bias_m": -95.00629955869111,
+              "bias_pct": -18.82082387584789,
+              "loa_m": [
+                -289.60733256897663,
+                99.5947334515944
+              ],
+              "loa_pct": [
+                -57.436198787735165,
+                19.79455103603939
+              ]
+            },
+            "timed_walk_same_track": {
+              "n": 52,
+              "mae_m": 60.665475359615385,
+              "rmse_m": 109.31178807119541,
+              "mape_pct": 11.42459002760984,
+              "bias_m": -58.45529429423077,
+              "bias_pct": -10.986719447570444,
+              "loa_m": [
+                -241.2649953961673,
+                124.35440680770576
+              ],
+              "loa_pct": [
+                -44.85031580630665,
+                22.87687691116576
+              ]
+            },
+            "client_same_timed_walk_tracks": {
+              "n": 52,
+              "mae_m": 100.16295337381239,
+              "rmse_m": 141.50127186879067,
+              "mape_pct": 19.683868996589435,
+              "bias_m": -99.44263981228393,
+              "bias_pct": -19.546653055873467,
+              "loa_m": [
+                -298.67423174762325,
+                99.78895212305538
+              ],
+              "loa_pct": [
+                -58.95564402496707,
+                19.86233791322014
+              ]
+            }
+          },
+          "w-oak-fallback-source-gnss": {
+            "n": 57,
+            "integrity": {
+              "ok": 52,
+              "worker_distance_mismatch": 5
+            },
+            "worker_reconciliation": {
+              "client_recording_distance_preserved": 47,
+              "inconsistent_recording_distance": 5,
+              "client_reported_segmented_distance_unverified": 5
+            },
+            "distance_availability": {
+              "available": 40,
+              "partial_estimate": 17
+            },
+            "witness": {
+              "count_window_called": 7086,
+              "arbitration_supported_step": 7113,
+              "step_length_fallback": 285,
+              "oak_sample": 110228,
+              "source_cadence_available": 1794,
+              "source_cadence_selected": 1794
+            },
+            "auto_pause_entries": 177,
+            "step_distance_cases": 17,
+            "terminal_unknown_mean_s": 110.08873684210526,
+            "client_distance": {
+              "n": 57,
+              "mae_m": 93.75793603575904,
+              "rmse_m": 135.56455641122457,
+              "mape_pct": 18.615456785669917,
+              "bias_m": -92.02644230587858,
+              "bias_pct": -18.208985018855554,
+              "loa_m": [
+                -288.8657519066779,
+                104.81286729492071
+              ],
+              "loa_pct": [
+                -57.1804959144805,
+                20.76252587676939
+              ]
+            },
+            "worker_distance": {
+              "n": 57,
+              "mae_m": 96.47939305216296,
+              "rmse_m": 136.78639380801314,
+              "mape_pct": 19.176362507743455,
+              "bias_m": -94.98576029685802,
+              "bias_pct": -18.816991924013355,
+              "loa_m": [
+                -289.6210322118543,
+                99.64951161813823
+              ],
+              "loa_pct": [
+                -57.43879787269549,
+                19.804814024668783
+              ]
+            },
+            "timed_walk_same_track": {
+              "n": 52,
+              "mae_m": 60.665475359615385,
+              "rmse_m": 109.31178807119541,
+              "mape_pct": 11.42459002760984,
+              "bias_m": -58.45529429423077,
+              "bias_pct": -10.986719447570444,
+              "loa_m": [
+                -241.2649953961673,
+                124.35440680770576
+              ],
+              "loa_pct": [
+                -44.85031580630665,
+                22.87687691116576
+              ]
+            },
+            "client_same_timed_walk_tracks": {
+              "n": 52,
+              "mae_m": 99.87249180415814,
+              "rmse_m": 141.4576492484829,
+              "mape_pct": 19.639676441758372,
+              "bias_m": -99.15217824262969,
+              "bias_pct": -19.502460501042403,
+              "loa_m": [
+                -298.82897603409907,
+                100.52461954883971
+              ],
+              "loa_pct": [
+                -58.983143283925614,
+                19.978222281840804
+              ]
+            }
+          },
+          "w-oak-fallback-source-environment": {
+            "n": 57,
+            "integrity": {
+              "ok": 52,
+              "worker_distance_mismatch": 5
+            },
+            "worker_reconciliation": {
+              "client_recording_distance_preserved": 47,
+              "inconsistent_recording_distance": 5,
+              "client_reported_segmented_distance_unverified": 5
+            },
+            "distance_availability": {
+              "available": 38,
+              "partial_estimate": 19
+            },
+            "witness": {
+              "count_window_called": 7086,
+              "arbitration_supported_step": 7113,
+              "step_length_fallback": 287,
+              "arbitration_environment_only": 2,
+              "oak_sample": 110228,
+              "source_cadence_available": 1794,
+              "source_cadence_selected": 1794
+            },
+            "auto_pause_entries": 178,
+            "step_distance_cases": 19,
+            "terminal_unknown_mean_s": 110.26942105263157,
+            "client_distance": {
+              "n": 57,
+              "mae_m": 94.0229185203559,
+              "rmse_m": 135.60608249383392,
+              "mape_pct": 18.65577280060352,
+              "bias_m": -92.29142479047542,
+              "bias_pct": -18.249301033789152,
+              "loa_m": [
+                -288.75711419100605,
+                104.17426461005519
+              ],
+              "loa_pct": [
+                -57.15992069473083,
+                20.661318627152525
+              ]
+            },
+            "worker_distance": {
+              "n": 57,
+              "mae_m": 96.49993231399606,
+              "rmse_m": 136.7881996217944,
+              "mape_pct": 19.180194459577987,
+              "bias_m": -95.00629955869111,
+              "bias_pct": -18.82082387584789,
+              "loa_m": [
+                -289.60733256897663,
+                99.5947334515944
+              ],
+              "loa_pct": [
+                -57.436198787735165,
+                19.79455103603939
+              ]
+            },
+            "timed_walk_same_track": {
+              "n": 52,
+              "mae_m": 60.665475359615385,
+              "rmse_m": 109.31178807119541,
+              "mape_pct": 11.42459002760984,
+              "bias_m": -58.45529429423077,
+              "bias_pct": -10.986719447570444,
+              "loa_m": [
+                -241.2649953961673,
+                124.35440680770576
+              ],
+              "loa_pct": [
+                -44.85031580630665,
+                22.87687691116576
+              ]
+            },
+            "client_same_timed_walk_tracks": {
+              "n": 52,
+              "mae_m": 100.16295337381239,
+              "rmse_m": 141.50127186879067,
+              "mape_pct": 19.683868996589435,
+              "bias_m": -99.44263981228393,
+              "bias_pct": -19.546653055873467,
+              "loa_m": [
+                -298.67423174762325,
+                99.78895212305538
+              ],
+              "loa_pct": [
+                -58.95564402496707,
+                19.86233791322014
+              ]
+            }
+          },
+          "w-oak-renaudin-window-gnss": {
+            "n": 57,
+            "integrity": {
+              "ok": 52,
+              "worker_distance_mismatch": 5
+            },
+            "worker_reconciliation": {
+              "client_recording_distance_preserved": 47,
+              "inconsistent_recording_distance": 5,
+              "client_reported_segmented_distance_unverified": 5
+            },
+            "distance_availability": {
+              "available": 40,
+              "partial_estimate": 17
+            },
+            "witness": {
+              "count_window_called": 8880,
+              "arbitration_supported_step": 7113,
+              "step_length_fallback": 285,
+              "oak_sample": 110228,
+              "source_cadence_available": 1794
+            },
+            "auto_pause_entries": 177,
+            "step_distance_cases": 17,
+            "terminal_unknown_mean_s": 110.08873684210526,
+            "client_distance": {
+              "n": 57,
+              "mae_m": 93.75793603575904,
+              "rmse_m": 135.56455641122457,
+              "mape_pct": 18.615456785669917,
+              "bias_m": -92.02644230587858,
+              "bias_pct": -18.208985018855554,
+              "loa_m": [
+                -288.8657519066779,
+                104.81286729492071
+              ],
+              "loa_pct": [
+                -57.1804959144805,
+                20.76252587676939
+              ]
+            },
+            "worker_distance": {
+              "n": 57,
+              "mae_m": 96.47939305216296,
+              "rmse_m": 136.78639380801314,
+              "mape_pct": 19.176362507743455,
+              "bias_m": -94.98576029685802,
+              "bias_pct": -18.816991924013355,
+              "loa_m": [
+                -289.6210322118543,
+                99.64951161813823
+              ],
+              "loa_pct": [
+                -57.43879787269549,
+                19.804814024668783
+              ]
+            },
+            "timed_walk_same_track": {
+              "n": 52,
+              "mae_m": 60.665475359615385,
+              "rmse_m": 109.31178807119541,
+              "mape_pct": 11.42459002760984,
+              "bias_m": -58.45529429423077,
+              "bias_pct": -10.986719447570444,
+              "loa_m": [
+                -241.2649953961673,
+                124.35440680770576
+              ],
+              "loa_pct": [
+                -44.85031580630665,
+                22.87687691116576
+              ]
+            },
+            "client_same_timed_walk_tracks": {
+              "n": 52,
+              "mae_m": 99.87249180415814,
+              "rmse_m": 141.4576492484829,
+              "mape_pct": 19.639676441758372,
+              "bias_m": -99.15217824262969,
+              "bias_pct": -19.502460501042403,
+              "loa_m": [
+                -298.82897603409907,
+                100.52461954883971
+              ],
+              "loa_pct": [
+                -58.983143283925614,
+                19.978222281840804
+              ]
+            }
+          },
+          "w-oak-renaudin-window-environment": {
+            "n": 57,
+            "integrity": {
+              "ok": 52,
+              "worker_distance_mismatch": 5
+            },
+            "worker_reconciliation": {
+              "client_recording_distance_preserved": 47,
+              "inconsistent_recording_distance": 5,
+              "client_reported_segmented_distance_unverified": 5
+            },
+            "distance_availability": {
+              "available": 38,
+              "partial_estimate": 19
+            },
+            "witness": {
+              "count_window_called": 8880,
+              "arbitration_supported_step": 7113,
+              "step_length_fallback": 287,
+              "arbitration_environment_only": 2,
+              "oak_sample": 110228,
+              "source_cadence_available": 1794
+            },
+            "auto_pause_entries": 178,
+            "step_distance_cases": 19,
+            "terminal_unknown_mean_s": 110.26942105263157,
+            "client_distance": {
+              "n": 57,
+              "mae_m": 94.0229185203559,
+              "rmse_m": 135.60608249383392,
+              "mape_pct": 18.65577280060352,
+              "bias_m": -92.29142479047542,
+              "bias_pct": -18.249301033789152,
+              "loa_m": [
+                -288.75711419100605,
+                104.17426461005519
+              ],
+              "loa_pct": [
+                -57.15992069473083,
+                20.661318627152525
+              ]
+            },
+            "worker_distance": {
+              "n": 57,
+              "mae_m": 96.49993231399606,
+              "rmse_m": 136.7881996217944,
+              "mape_pct": 19.180194459577987,
+              "bias_m": -95.00629955869111,
+              "bias_pct": -18.82082387584789,
+              "loa_m": [
+                -289.60733256897663,
+                99.5947334515944
+              ],
+              "loa_pct": [
+                -57.436198787735165,
+                19.79455103603939
+              ]
+            },
+            "timed_walk_same_track": {
+              "n": 52,
+              "mae_m": 60.665475359615385,
+              "rmse_m": 109.31178807119541,
+              "mape_pct": 11.42459002760984,
+              "bias_m": -58.45529429423077,
+              "bias_pct": -10.986719447570444,
+              "loa_m": [
+                -241.2649953961673,
+                124.35440680770576
+              ],
+              "loa_pct": [
+                -44.85031580630665,
+                22.87687691116576
+              ]
+            },
+            "client_same_timed_walk_tracks": {
+              "n": 52,
+              "mae_m": 100.16295337381239,
+              "rmse_m": 141.50127186879067,
+              "mape_pct": 19.683868996589435,
+              "bias_m": -99.44263981228393,
+              "bias_pct": -19.546653055873467,
+              "loa_m": [
+                -298.67423174762325,
+                99.78895212305538
+              ],
+              "loa_pct": [
+                -58.95564402496707,
+                19.86233791322014
+              ]
+            }
+          },
+          "w-oak-fallback-window-gnss": {
+            "n": 57,
+            "integrity": {
+              "ok": 52,
+              "worker_distance_mismatch": 5
+            },
+            "worker_reconciliation": {
+              "client_recording_distance_preserved": 47,
+              "inconsistent_recording_distance": 5,
+              "client_reported_segmented_distance_unverified": 5
+            },
+            "distance_availability": {
+              "available": 40,
+              "partial_estimate": 17
+            },
+            "witness": {
+              "count_window_called": 8880,
+              "arbitration_supported_step": 7113,
+              "step_length_fallback": 285,
+              "oak_sample": 110228,
+              "source_cadence_available": 1794
+            },
+            "auto_pause_entries": 177,
+            "step_distance_cases": 17,
+            "terminal_unknown_mean_s": 110.08873684210526,
+            "client_distance": {
+              "n": 57,
+              "mae_m": 93.75793603575904,
+              "rmse_m": 135.56455641122457,
+              "mape_pct": 18.615456785669917,
+              "bias_m": -92.02644230587858,
+              "bias_pct": -18.208985018855554,
+              "loa_m": [
+                -288.8657519066779,
+                104.81286729492071
+              ],
+              "loa_pct": [
+                -57.1804959144805,
+                20.76252587676939
+              ]
+            },
+            "worker_distance": {
+              "n": 57,
+              "mae_m": 96.47939305216296,
+              "rmse_m": 136.78639380801314,
+              "mape_pct": 19.176362507743455,
+              "bias_m": -94.98576029685802,
+              "bias_pct": -18.816991924013355,
+              "loa_m": [
+                -289.6210322118543,
+                99.64951161813823
+              ],
+              "loa_pct": [
+                -57.43879787269549,
+                19.804814024668783
+              ]
+            },
+            "timed_walk_same_track": {
+              "n": 52,
+              "mae_m": 60.665475359615385,
+              "rmse_m": 109.31178807119541,
+              "mape_pct": 11.42459002760984,
+              "bias_m": -58.45529429423077,
+              "bias_pct": -10.986719447570444,
+              "loa_m": [
+                -241.2649953961673,
+                124.35440680770576
+              ],
+              "loa_pct": [
+                -44.85031580630665,
+                22.87687691116576
+              ]
+            },
+            "client_same_timed_walk_tracks": {
+              "n": 52,
+              "mae_m": 99.87249180415814,
+              "rmse_m": 141.4576492484829,
+              "mape_pct": 19.639676441758372,
+              "bias_m": -99.15217824262969,
+              "bias_pct": -19.502460501042403,
+              "loa_m": [
+                -298.82897603409907,
+                100.52461954883971
+              ],
+              "loa_pct": [
+                -58.983143283925614,
+                19.978222281840804
+              ]
+            }
+          },
+          "w-oak-fallback-window-environment": {
+            "n": 57,
+            "integrity": {
+              "ok": 52,
+              "worker_distance_mismatch": 5
+            },
+            "worker_reconciliation": {
+              "client_recording_distance_preserved": 47,
+              "inconsistent_recording_distance": 5,
+              "client_reported_segmented_distance_unverified": 5
+            },
+            "distance_availability": {
+              "available": 38,
+              "partial_estimate": 19
+            },
+            "witness": {
+              "count_window_called": 8880,
+              "arbitration_supported_step": 7113,
+              "step_length_fallback": 287,
+              "arbitration_environment_only": 2,
+              "oak_sample": 110228,
+              "source_cadence_available": 1794
+            },
+            "auto_pause_entries": 178,
+            "step_distance_cases": 19,
+            "terminal_unknown_mean_s": 110.26942105263157,
+            "client_distance": {
+              "n": 57,
+              "mae_m": 94.0229185203559,
+              "rmse_m": 135.60608249383392,
+              "mape_pct": 18.65577280060352,
+              "bias_m": -92.29142479047542,
+              "bias_pct": -18.249301033789152,
+              "loa_m": [
+                -288.75711419100605,
+                104.17426461005519
+              ],
+              "loa_pct": [
+                -57.15992069473083,
+                20.661318627152525
+              ]
+            },
+            "worker_distance": {
+              "n": 57,
+              "mae_m": 96.49993231399606,
+              "rmse_m": 136.7881996217944,
+              "mape_pct": 19.180194459577987,
+              "bias_m": -95.00629955869111,
+              "bias_pct": -18.82082387584789,
+              "loa_m": [
+                -289.60733256897663,
+                99.5947334515944
+              ],
+              "loa_pct": [
+                -57.436198787735165,
+                19.79455103603939
+              ]
+            },
+            "timed_walk_same_track": {
+              "n": 52,
+              "mae_m": 60.665475359615385,
+              "rmse_m": 109.31178807119541,
+              "mape_pct": 11.42459002760984,
+              "bias_m": -58.45529429423077,
+              "bias_pct": -10.986719447570444,
+              "loa_m": [
+                -241.2649953961673,
+                124.35440680770576
+              ],
+              "loa_pct": [
+                -44.85031580630665,
+                22.87687691116576
+              ]
+            },
+            "client_same_timed_walk_tracks": {
+              "n": 52,
+              "mae_m": 100.16295337381239,
+              "rmse_m": 141.50127186879067,
+              "mape_pct": 19.683868996589435,
+              "bias_m": -99.44263981228393,
+              "bias_pct": -19.546653055873467,
+              "loa_m": [
+                -298.67423174762325,
+                99.78895212305538
+              ],
+              "loa_pct": [
+                -58.95564402496707,
+                19.86233791322014
+              ]
+            }
+          }
+        },
+        "new_integrity_issues": {
+          "w-oak-renaudin-source-gnss": 0,
+          "w-oak-renaudin-source-environment": 0,
+          "w-oak-fallback-source-gnss": 0,
+          "w-oak-fallback-source-environment": 0,
+          "w-oak-renaudin-window-gnss": 0,
+          "w-oak-renaudin-window-environment": 0,
+          "w-oak-fallback-window-gnss": 0,
+          "w-oak-fallback-window-environment": 0
+        },
+        "complete": true,
+        "effects": {
+          "cadence=window": {
+            "client_abs_m": {
+              "contrast": 0.0,
+              "groups": 6,
+              "sessions": 57,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "worker_abs_m": {
+              "contrast": 0.0,
+              "groups": 6,
+              "sessions": 57,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "worker_disagreement": {
+              "contrast": 0.0,
+              "groups": 6,
+              "sessions": 57,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "distance_availability_loss": {
+              "contrast": 0.0,
+              "groups": 6,
+              "sessions": 57,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "length=fallback": {
+            "client_abs_m": {
+              "contrast": 0.0,
+              "groups": 6,
+              "sessions": 57,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "worker_abs_m": {
+              "contrast": 0.0,
+              "groups": 6,
+              "sessions": 57,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "worker_disagreement": {
+              "contrast": 0.0,
+              "groups": 6,
+              "sessions": 57,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "distance_availability_loss": {
+              "contrast": 0.0,
+              "groups": 6,
+              "sessions": 57,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "cadence=window \u00d7 length=fallback": {
+            "client_abs_m": {
+              "contrast": 0.0,
+              "groups": 6,
+              "sessions": 57,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "worker_abs_m": {
+              "contrast": 0.0,
+              "groups": 6,
+              "sessions": 57,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "worker_disagreement": {
+              "contrast": 0.0,
+              "groups": 6,
+              "sessions": 57,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "distance_availability_loss": {
+              "contrast": 0.0,
+              "groups": 6,
+              "sessions": 57,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "arbitration=environment": {
+            "client_abs_m": {
+              "contrast": 0.25173336036700866,
+              "groups": 6,
+              "sessions": 57,
+              "bootstrap_95": [
+                0.0,
+                0.755200081101026
+              ]
+            },
+            "worker_abs_m": {
+              "contrast": 0.019512298741439813,
+              "groups": 6,
+              "sessions": 57,
+              "bootstrap_95": [
+                0.0,
+                0.058536896224319436
+              ]
+            },
+            "worker_disagreement": {
+              "contrast": 0.0,
+              "groups": 6,
+              "sessions": 57,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "distance_availability_loss": {
+              "contrast": 0.03333333333333333,
+              "groups": 6,
+              "sessions": 57,
+              "bootstrap_95": [
+                0.0,
+                0.1
+              ]
+            }
+          },
+          "cadence=window \u00d7 arbitration=environment": {
+            "client_abs_m": {
+              "contrast": 0.0,
+              "groups": 6,
+              "sessions": 57,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "worker_abs_m": {
+              "contrast": 0.0,
+              "groups": 6,
+              "sessions": 57,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "worker_disagreement": {
+              "contrast": 0.0,
+              "groups": 6,
+              "sessions": 57,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "distance_availability_loss": {
+              "contrast": 0.0,
+              "groups": 6,
+              "sessions": 57,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "length=fallback \u00d7 arbitration=environment": {
+            "client_abs_m": {
+              "contrast": 0.0,
+              "groups": 6,
+              "sessions": 57,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "worker_abs_m": {
+              "contrast": 0.0,
+              "groups": 6,
+              "sessions": 57,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "worker_disagreement": {
+              "contrast": 0.0,
+              "groups": 6,
+              "sessions": 57,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "distance_availability_loss": {
+              "contrast": 0.0,
+              "groups": 6,
+              "sessions": 57,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "cadence=window \u00d7 length=fallback \u00d7 arbitration=environment": {
+            "client_abs_m": {
+              "contrast": 0.0,
+              "groups": 6,
+              "sessions": 57,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "worker_abs_m": {
+              "contrast": 0.0,
+              "groups": 6,
+              "sessions": 57,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "worker_disagreement": {
+              "contrast": 0.0,
+              "groups": 6,
+              "sessions": 57,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "distance_availability_loss": {
+              "contrast": 0.0,
+              "groups": 6,
+              "sessions": 57,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        "pareto": [
+          "w-oak-renaudin-source-gnss",
+          "w-oak-fallback-source-gnss",
+          "w-oak-renaudin-window-gnss",
+          "w-oak-fallback-window-gnss"
+        ],
+        "failed_cells": {}
+      },
+      "profile_diagnostic": {
+        "cells": {
+          "w-oak-renaudin-source-gnss": {
+            "n": 6,
+            "integrity": {
+              "ok": 6
+            },
+            "worker_reconciliation": {
+              "client_recording_distance_preserved": 6
+            },
+            "distance_availability": {
+              "partial_estimate": 6
+            },
+            "witness": {
+              "oak_sample": 87022,
+              "count_window_called": 1281,
+              "arbitration_supported_step": 1368,
+              "step_length_fallback": 22,
+              "step_length_renaudin_available": 113,
+              "step_length_renaudin": 113,
+              "source_cadence_available": 1407,
+              "source_cadence_selected": 1407
+            },
+            "auto_pause_entries": 16,
+            "step_distance_cases": 6,
+            "terminal_unknown_mean_s": 32.37616666666667,
+            "client_distance": null,
+            "worker_distance": null
+          },
+          "w-oak-renaudin-source-environment": {
+            "n": 6,
+            "integrity": {
+              "ok": 6
+            },
+            "worker_reconciliation": {
+              "client_recording_distance_preserved": 6
+            },
+            "distance_availability": {
+              "partial_estimate": 6
+            },
+            "witness": {
+              "oak_sample": 87022,
+              "count_window_called": 1281,
+              "arbitration_supported_step": 1368,
+              "step_length_fallback": 22,
+              "step_length_renaudin_available": 113,
+              "step_length_renaudin": 113,
+              "source_cadence_available": 1407,
+              "source_cadence_selected": 1407
+            },
+            "auto_pause_entries": 16,
+            "step_distance_cases": 6,
+            "terminal_unknown_mean_s": 32.37616666666667,
+            "client_distance": null,
+            "worker_distance": null
+          },
+          "w-oak-fallback-source-gnss": {
+            "n": 6,
+            "integrity": {
+              "ok": 6
+            },
+            "worker_reconciliation": {
+              "client_recording_distance_preserved": 6
+            },
+            "distance_availability": {
+              "partial_estimate": 6
+            },
+            "witness": {
+              "oak_sample": 87022,
+              "count_window_called": 1281,
+              "arbitration_supported_step": 1368,
+              "step_length_fallback": 135,
+              "step_length_renaudin_available": 113,
+              "source_cadence_available": 1407,
+              "source_cadence_selected": 1407
+            },
+            "auto_pause_entries": 16,
+            "step_distance_cases": 6,
+            "terminal_unknown_mean_s": 32.37616666666667,
+            "client_distance": null,
+            "worker_distance": null
+          },
+          "w-oak-fallback-source-environment": {
+            "n": 6,
+            "integrity": {
+              "ok": 6
+            },
+            "worker_reconciliation": {
+              "client_recording_distance_preserved": 6
+            },
+            "distance_availability": {
+              "partial_estimate": 6
+            },
+            "witness": {
+              "oak_sample": 87022,
+              "count_window_called": 1281,
+              "arbitration_supported_step": 1368,
+              "step_length_fallback": 135,
+              "step_length_renaudin_available": 113,
+              "source_cadence_available": 1407,
+              "source_cadence_selected": 1407
+            },
+            "auto_pause_entries": 16,
+            "step_distance_cases": 6,
+            "terminal_unknown_mean_s": 32.37616666666667,
+            "client_distance": null,
+            "worker_distance": null
+          },
+          "w-oak-renaudin-window-gnss": {
+            "n": 6,
+            "integrity": {
+              "ok": 6
+            },
+            "worker_reconciliation": {
+              "client_recording_distance_preserved": 6
+            },
+            "distance_availability": {
+              "partial_estimate": 6
+            },
+            "witness": {
+              "oak_sample": 87022,
+              "count_window_called": 2688,
+              "arbitration_supported_step": 1368,
+              "step_length_fallback": 35,
+              "step_length_renaudin_available": 100,
+              "step_length_renaudin": 100,
+              "source_cadence_available": 1407
+            },
+            "auto_pause_entries": 16,
+            "step_distance_cases": 6,
+            "terminal_unknown_mean_s": 32.37616666666667,
+            "client_distance": null,
+            "worker_distance": null
+          },
+          "w-oak-renaudin-window-environment": {
+            "n": 6,
+            "integrity": {
+              "ok": 6
+            },
+            "worker_reconciliation": {
+              "client_recording_distance_preserved": 6
+            },
+            "distance_availability": {
+              "partial_estimate": 6
+            },
+            "witness": {
+              "oak_sample": 87022,
+              "count_window_called": 2688,
+              "arbitration_supported_step": 1368,
+              "step_length_fallback": 35,
+              "step_length_renaudin_available": 100,
+              "step_length_renaudin": 100,
+              "source_cadence_available": 1407
+            },
+            "auto_pause_entries": 16,
+            "step_distance_cases": 6,
+            "terminal_unknown_mean_s": 32.37616666666667,
+            "client_distance": null,
+            "worker_distance": null
+          },
+          "w-oak-fallback-window-gnss": {
+            "n": 6,
+            "integrity": {
+              "ok": 6
+            },
+            "worker_reconciliation": {
+              "client_recording_distance_preserved": 6
+            },
+            "distance_availability": {
+              "partial_estimate": 6
+            },
+            "witness": {
+              "oak_sample": 87022,
+              "count_window_called": 2688,
+              "arbitration_supported_step": 1368,
+              "step_length_fallback": 135,
+              "step_length_renaudin_available": 100,
+              "source_cadence_available": 1407
+            },
+            "auto_pause_entries": 16,
+            "step_distance_cases": 6,
+            "terminal_unknown_mean_s": 32.37616666666667,
+            "client_distance": null,
+            "worker_distance": null
+          },
+          "w-oak-fallback-window-environment": {
+            "n": 6,
+            "integrity": {
+              "ok": 6
+            },
+            "worker_reconciliation": {
+              "client_recording_distance_preserved": 6
+            },
+            "distance_availability": {
+              "partial_estimate": 6
+            },
+            "witness": {
+              "oak_sample": 87022,
+              "count_window_called": 2688,
+              "arbitration_supported_step": 1368,
+              "step_length_fallback": 135,
+              "step_length_renaudin_available": 100,
+              "source_cadence_available": 1407
+            },
+            "auto_pause_entries": 16,
+            "step_distance_cases": 6,
+            "terminal_unknown_mean_s": 32.37616666666667,
+            "client_distance": null,
+            "worker_distance": null
+          }
+        },
+        "new_integrity_issues": {
+          "w-oak-renaudin-source-gnss": 0,
+          "w-oak-renaudin-source-environment": 0,
+          "w-oak-fallback-source-gnss": 0,
+          "w-oak-fallback-source-environment": 0,
+          "w-oak-renaudin-window-gnss": 0,
+          "w-oak-renaudin-window-environment": 0,
+          "w-oak-fallback-window-gnss": 0,
+          "w-oak-fallback-window-environment": 0
+        },
+        "complete": true,
+        "effects": {
+          "cadence=window": {
+            "step_distance_m": {
+              "contrast": 0.15489040295198908,
+              "groups": 2,
+              "sessions": 6,
+              "bootstrap_95": null
+            },
+            "worker_disagreement": {
+              "contrast": 0.0,
+              "groups": 2,
+              "sessions": 6,
+              "bootstrap_95": null
+            }
+          },
+          "length=fallback": {
+            "step_distance_m": {
+              "contrast": -0.2527599273177552,
+              "groups": 2,
+              "sessions": 6,
+              "bootstrap_95": null
+            },
+            "worker_disagreement": {
+              "contrast": 0.0,
+              "groups": 2,
+              "sessions": 6,
+              "bootstrap_95": null
+            }
+          },
+          "cadence=window \u00d7 length=fallback": {
+            "step_distance_m": {
+              "contrast": -0.30978080590397816,
+              "groups": 2,
+              "sessions": 6,
+              "bootstrap_95": null
+            },
+            "worker_disagreement": {
+              "contrast": 0.0,
+              "groups": 2,
+              "sessions": 6,
+              "bootstrap_95": null
+            }
+          },
+          "arbitration=environment": {
+            "step_distance_m": {
+              "contrast": 0.0,
+              "groups": 2,
+              "sessions": 6,
+              "bootstrap_95": null
+            },
+            "worker_disagreement": {
+              "contrast": 0.0,
+              "groups": 2,
+              "sessions": 6,
+              "bootstrap_95": null
+            }
+          },
+          "cadence=window \u00d7 arbitration=environment": {
+            "step_distance_m": {
+              "contrast": 0.0,
+              "groups": 2,
+              "sessions": 6,
+              "bootstrap_95": null
+            },
+            "worker_disagreement": {
+              "contrast": 0.0,
+              "groups": 2,
+              "sessions": 6,
+              "bootstrap_95": null
+            }
+          },
+          "length=fallback \u00d7 arbitration=environment": {
+            "step_distance_m": {
+              "contrast": 0.0,
+              "groups": 2,
+              "sessions": 6,
+              "bootstrap_95": null
+            },
+            "worker_disagreement": {
+              "contrast": 0.0,
+              "groups": 2,
+              "sessions": 6,
+              "bootstrap_95": null
+            }
+          },
+          "cadence=window \u00d7 length=fallback \u00d7 arbitration=environment": {
+            "step_distance_m": {
+              "contrast": 0.0,
+              "groups": 2,
+              "sessions": 6,
+              "bootstrap_95": null
+            },
+            "worker_disagreement": {
+              "contrast": 0.0,
+              "groups": 2,
+              "sessions": 6,
+              "bootstrap_95": null
+            }
+          }
+        },
+        "pareto": [],
+        "failed_cells": {}
+      }
+    },
+    "running_motion": {
+      "shl": {
+        "cells": {
+          "r-gps_stationary-live_hmm": {
+            "n": 88,
+            "integrity": {
+              "ok": 88
+            },
+            "worker_reconciliation": {
+              "client_recording_distance_preserved": 88
+            },
+            "distance_availability": {
+              "available": 88
+            },
+            "witness": {
+              "motion_current_fix": 88485,
+              "iod_model:aetron-deepiod-gps-table4-adapted-v1.0": 271,
+              "iod_model:aetron-ios-magio-hmm-v1.0": 89488,
+              "iod_model:aetron-deepiod-c-mobile-live-v1.0": 82
+            },
+            "auto_pause_entries": 0,
+            "step_distance_cases": 0,
+            "terminal_unknown_mean_s": 48.154897727272726,
+            "client_distance": null,
+            "worker_distance": null,
+            "gps_stationary": {
+              "tp": 164,
+              "fp": 1562,
+              "fn": 17,
+              "tn": 78521,
+              "unknown_positive": 0,
+              "unknown_negative": 730,
+              "eligible": 80994,
+              "decided": 80264,
+              "coverage": 0.9909869866903721,
+              "precision": 0.09501738122827347,
+              "recall": 0.9060773480662984,
+              "f1": 0.17199790246460409,
+              "decided_recall": 0.9060773480662984,
+              "decided_f1": 0.17199790246460409,
+              "false_alarm_rate": 0.019328573373095913
+            },
+            "terminal_moving": {
+              "tp": 79833,
+              "fp": 62,
+              "fn": 0,
+              "tn": 0,
+              "unknown_positive": 932,
+              "unknown_negative": 114,
+              "eligible": 80941,
+              "decided": 79895,
+              "coverage": 0.9870770067085902,
+              "precision": 0.9992239814756868,
+              "recall": 0.9884603479229864,
+              "f1": 0.9938130212871903,
+              "decided_recall": 1.0,
+              "decided_f1": 0.999611840128218,
+              "false_alarm_rate": 0.3522727272727273
+            },
+            "iod_indoor": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 169,
+              "tn": 2026,
+              "unknown_positive": 0,
+              "unknown_negative": 0,
+              "eligible": 2195,
+              "decided": 2195,
+              "coverage": 1.0,
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "decided_recall": 0.0,
+              "decided_f1": 0.0,
+              "false_alarm_rate": 0.0
+            },
+            "epochs": {
+              "activity:unscored": 7967,
+              "lane:gps": 88961,
+              "activity_lane:unscored:gps": 7967,
+              "hint:outdoor": 88265,
+              "iod:outdoor": 88728,
+              "activity:run": 78799,
+              "activity_lane:run:gps": 78799,
+              "activity:walk": 2014,
+              "activity_lane:walk:gps": 2014,
+              "hint:indoor": 688,
+              "iod:indoor": 233,
+              "hint:detecting": 8,
+              "activity:still": 181,
+              "activity_lane:still:gps": 181
+            },
+            "boundaries": {},
+            "matched_gps_stationary": {
+              "tp": 164,
+              "fp": 1562,
+              "fn": 17,
+              "tn": 78521,
+              "unknown_positive": 0,
+              "unknown_negative": 0,
+              "eligible": 80264,
+              "decided": 80264,
+              "coverage": 1.0,
+              "precision": 0.09501738122827347,
+              "recall": 0.9060773480662984,
+              "f1": 0.17199790246460409,
+              "decided_recall": 0.9060773480662984,
+              "decided_f1": 0.17199790246460409
+            },
+            "matched_iod_indoor": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 169,
+              "tn": 2026,
+              "unknown_positive": 0,
+              "unknown_negative": 0,
+              "eligible": 2195,
+              "decided": 2195,
+              "coverage": 1.0,
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "decided_recall": 0.0,
+              "decided_f1": 0.0
+            }
+          },
+          "r-gps_stationary-magio": {
+            "n": 88,
+            "integrity": {
+              "ok": 88
+            },
+            "worker_reconciliation": {
+              "client_recording_distance_preserved": 88
+            },
+            "distance_availability": {
+              "available": 88
+            },
+            "witness": {
+              "motion_current_fix": 88485,
+              "iod_model:magio-gnb-hmm-ciod-v1.0": 89841
+            },
+            "auto_pause_entries": 0,
+            "step_distance_cases": 0,
+            "terminal_unknown_mean_s": 48.154897727272726,
+            "client_distance": null,
+            "worker_distance": null,
+            "gps_stationary": {
+              "tp": 164,
+              "fp": 1562,
+              "fn": 17,
+              "tn": 78521,
+              "unknown_positive": 0,
+              "unknown_negative": 730,
+              "eligible": 80994,
+              "decided": 80264,
+              "coverage": 0.9909869866903721,
+              "precision": 0.09501738122827347,
+              "recall": 0.9060773480662984,
+              "f1": 0.17199790246460409,
+              "decided_recall": 0.9060773480662984,
+              "decided_f1": 0.17199790246460409,
+              "false_alarm_rate": 0.019328573373095913
+            },
+            "terminal_moving": {
+              "tp": 79833,
+              "fp": 62,
+              "fn": 0,
+              "tn": 0,
+              "unknown_positive": 932,
+              "unknown_negative": 114,
+              "eligible": 80941,
+              "decided": 79895,
+              "coverage": 0.9870770067085902,
+              "precision": 0.9992239814756868,
+              "recall": 0.9884603479229864,
+              "f1": 0.9938130212871903,
+              "decided_recall": 1.0,
+              "decided_f1": 0.999611840128218,
+              "false_alarm_rate": 0.3522727272727273
+            },
+            "iod_indoor": {
+              "tp": 3,
+              "fp": 1209,
+              "fn": 166,
+              "tn": 817,
+              "unknown_positive": 0,
+              "unknown_negative": 0,
+              "eligible": 2195,
+              "decided": 2195,
+              "coverage": 1.0,
+              "precision": 0.0024752475247524753,
+              "recall": 0.01775147928994083,
+              "f1": 0.004344677769732078,
+              "decided_recall": 0.01775147928994083,
+              "decided_f1": 0.004344677769732078,
+              "false_alarm_rate": 0.5967423494570583
+            },
+            "epochs": {
+              "activity:unscored": 7967,
+              "lane:gps": 88961,
+              "activity_lane:unscored:gps": 7967,
+              "hint:outdoor": 87507,
+              "iod:indoor": 65697,
+              "iod:outdoor": 23263,
+              "activity:run": 78799,
+              "activity_lane:run:gps": 78799,
+              "activity:walk": 2014,
+              "activity_lane:walk:gps": 2014,
+              "hint:indoor": 617,
+              "hint:detecting": 837,
+              "activity:still": 181,
+              "activity_lane:still:gps": 181,
+              "iod:unknown": 1
+            },
+            "boundaries": {},
+            "matched_gps_stationary": {
+              "tp": 164,
+              "fp": 1562,
+              "fn": 17,
+              "tn": 78521,
+              "unknown_positive": 0,
+              "unknown_negative": 0,
+              "eligible": 80264,
+              "decided": 80264,
+              "coverage": 1.0,
+              "precision": 0.09501738122827347,
+              "recall": 0.9060773480662984,
+              "f1": 0.17199790246460409,
+              "decided_recall": 0.9060773480662984,
+              "decided_f1": 0.17199790246460409
+            },
+            "matched_iod_indoor": {
+              "tp": 3,
+              "fp": 1209,
+              "fn": 166,
+              "tn": 817,
+              "unknown_positive": 0,
+              "unknown_negative": 0,
+              "eligible": 2195,
+              "decided": 2195,
+              "coverage": 1.0,
+              "precision": 0.0024752475247524753,
+              "recall": 0.01775147928994083,
+              "f1": 0.004344677769732078,
+              "decided_recall": 0.01775147928994083,
+              "decided_f1": 0.004344677769732078
+            }
+          },
+          "r-imm-live_hmm": {
+            "n": 88,
+            "integrity": {
+              "ok": 88
+            },
+            "worker_reconciliation": {
+              "client_recording_distance_preserved": 88
+            },
+            "distance_availability": {
+              "available": 88
+            },
+            "witness": {
+              "motion_imm_fix": 88485,
+              "iod_model:aetron-deepiod-gps-table4-adapted-v1.0": 271,
+              "iod_model:aetron-ios-magio-hmm-v1.0": 89488,
+              "iod_model:aetron-deepiod-c-mobile-live-v1.0": 82
+            },
+            "auto_pause_entries": 0,
+            "step_distance_cases": 0,
+            "terminal_unknown_mean_s": 48.411806818181816,
+            "client_distance": null,
+            "worker_distance": null,
+            "gps_stationary": {
+              "tp": 138,
+              "fp": 6142,
+              "fn": 43,
+              "tn": 73941,
+              "unknown_positive": 0,
+              "unknown_negative": 730,
+              "eligible": 80994,
+              "decided": 80264,
+              "coverage": 0.9909869866903721,
+              "precision": 0.02197452229299363,
+              "recall": 0.7624309392265194,
+              "f1": 0.042717845534746945,
+              "decided_recall": 0.7624309392265194,
+              "decided_f1": 0.042717845534746945,
+              "false_alarm_rate": 0.07600262334030417
+            },
+            "terminal_moving": {
+              "tp": 79831,
+              "fp": 61,
+              "fn": 0,
+              "tn": 0,
+              "unknown_positive": 934,
+              "unknown_negative": 115,
+              "eligible": 80941,
+              "decided": 79892,
+              "coverage": 0.9870399426742936,
+              "precision": 0.9992364692334652,
+              "recall": 0.9884355847211045,
+              "f1": 0.993806681314851,
+              "decided_recall": 1.0,
+              "decided_f1": 0.9996180888162631,
+              "false_alarm_rate": 0.3465909090909091
+            },
+            "iod_indoor": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 169,
+              "tn": 2026,
+              "unknown_positive": 0,
+              "unknown_negative": 0,
+              "eligible": 2195,
+              "decided": 2195,
+              "coverage": 1.0,
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "decided_recall": 0.0,
+              "decided_f1": 0.0,
+              "false_alarm_rate": 0.0
+            },
+            "epochs": {
+              "activity:unscored": 7967,
+              "lane:gps": 88961,
+              "activity_lane:unscored:gps": 7967,
+              "hint:outdoor": 88265,
+              "iod:outdoor": 88728,
+              "activity:run": 78799,
+              "activity_lane:run:gps": 78799,
+              "activity:walk": 2014,
+              "activity_lane:walk:gps": 2014,
+              "hint:indoor": 688,
+              "iod:indoor": 233,
+              "hint:detecting": 8,
+              "activity:still": 181,
+              "activity_lane:still:gps": 181
+            },
+            "boundaries": {},
+            "matched_gps_stationary": {
+              "tp": 138,
+              "fp": 6142,
+              "fn": 43,
+              "tn": 73941,
+              "unknown_positive": 0,
+              "unknown_negative": 0,
+              "eligible": 80264,
+              "decided": 80264,
+              "coverage": 1.0,
+              "precision": 0.02197452229299363,
+              "recall": 0.7624309392265194,
+              "f1": 0.042717845534746945,
+              "decided_recall": 0.7624309392265194,
+              "decided_f1": 0.042717845534746945
+            },
+            "matched_iod_indoor": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 169,
+              "tn": 2026,
+              "unknown_positive": 0,
+              "unknown_negative": 0,
+              "eligible": 2195,
+              "decided": 2195,
+              "coverage": 1.0,
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "decided_recall": 0.0,
+              "decided_f1": 0.0
+            }
+          },
+          "r-imm-magio": {
+            "n": 88,
+            "integrity": {
+              "ok": 88
+            },
+            "worker_reconciliation": {
+              "client_recording_distance_preserved": 88
+            },
+            "distance_availability": {
+              "available": 88
+            },
+            "witness": {
+              "motion_imm_fix": 88485,
+              "iod_model:magio-gnb-hmm-ciod-v1.0": 89841
+            },
+            "auto_pause_entries": 0,
+            "step_distance_cases": 0,
+            "terminal_unknown_mean_s": 48.411806818181816,
+            "client_distance": null,
+            "worker_distance": null,
+            "gps_stationary": {
+              "tp": 138,
+              "fp": 6142,
+              "fn": 43,
+              "tn": 73941,
+              "unknown_positive": 0,
+              "unknown_negative": 730,
+              "eligible": 80994,
+              "decided": 80264,
+              "coverage": 0.9909869866903721,
+              "precision": 0.02197452229299363,
+              "recall": 0.7624309392265194,
+              "f1": 0.042717845534746945,
+              "decided_recall": 0.7624309392265194,
+              "decided_f1": 0.042717845534746945,
+              "false_alarm_rate": 0.07600262334030417
+            },
+            "terminal_moving": {
+              "tp": 79831,
+              "fp": 61,
+              "fn": 0,
+              "tn": 0,
+              "unknown_positive": 934,
+              "unknown_negative": 115,
+              "eligible": 80941,
+              "decided": 79892,
+              "coverage": 0.9870399426742936,
+              "precision": 0.9992364692334652,
+              "recall": 0.9884355847211045,
+              "f1": 0.993806681314851,
+              "decided_recall": 1.0,
+              "decided_f1": 0.9996180888162631,
+              "false_alarm_rate": 0.3465909090909091
+            },
+            "iod_indoor": {
+              "tp": 3,
+              "fp": 1209,
+              "fn": 166,
+              "tn": 817,
+              "unknown_positive": 0,
+              "unknown_negative": 0,
+              "eligible": 2195,
+              "decided": 2195,
+              "coverage": 1.0,
+              "precision": 0.0024752475247524753,
+              "recall": 0.01775147928994083,
+              "f1": 0.004344677769732078,
+              "decided_recall": 0.01775147928994083,
+              "decided_f1": 0.004344677769732078,
+              "false_alarm_rate": 0.5967423494570583
+            },
+            "epochs": {
+              "activity:unscored": 7967,
+              "lane:gps": 88961,
+              "activity_lane:unscored:gps": 7967,
+              "hint:outdoor": 87507,
+              "iod:indoor": 65697,
+              "iod:outdoor": 23263,
+              "activity:run": 78799,
+              "activity_lane:run:gps": 78799,
+              "activity:walk": 2014,
+              "activity_lane:walk:gps": 2014,
+              "hint:indoor": 617,
+              "hint:detecting": 837,
+              "activity:still": 181,
+              "activity_lane:still:gps": 181,
+              "iod:unknown": 1
+            },
+            "boundaries": {},
+            "matched_gps_stationary": {
+              "tp": 138,
+              "fp": 6142,
+              "fn": 43,
+              "tn": 73941,
+              "unknown_positive": 0,
+              "unknown_negative": 0,
+              "eligible": 80264,
+              "decided": 80264,
+              "coverage": 1.0,
+              "precision": 0.02197452229299363,
+              "recall": 0.7624309392265194,
+              "f1": 0.042717845534746945,
+              "decided_recall": 0.7624309392265194,
+              "decided_f1": 0.042717845534746945
+            },
+            "matched_iod_indoor": {
+              "tp": 3,
+              "fp": 1209,
+              "fn": 166,
+              "tn": 817,
+              "unknown_positive": 0,
+              "unknown_negative": 0,
+              "eligible": 2195,
+              "decided": 2195,
+              "coverage": 1.0,
+              "precision": 0.0024752475247524753,
+              "recall": 0.01775147928994083,
+              "f1": 0.004344677769732078,
+              "decided_recall": 0.01775147928994083,
+              "decided_f1": 0.004344677769732078
+            }
+          }
+        },
+        "new_integrity_issues": {
+          "r-gps_stationary-live_hmm": 0,
+          "r-gps_stationary-magio": 0,
+          "r-imm-live_hmm": 0,
+          "r-imm-magio": 0
+        },
+        "complete": true,
+        "effects": {
+          "motion=imm": {
+            "worker_disagreement": {
+              "contrast": 0.0,
+              "groups": 3,
+              "sessions": 88,
+              "bootstrap_95": null
+            },
+            "gps_stationary_errors": {
+              "contrast": 0.04217060128213265,
+              "groups": 3,
+              "sessions": 88,
+              "bootstrap_95": null
+            },
+            "gps_stationary_coverage_loss": {
+              "contrast": 0.0,
+              "groups": 3,
+              "sessions": 88,
+              "bootstrap_95": null
+            },
+            "terminal_moving_errors": {
+              "contrast": 3.7243089586228396e-07,
+              "groups": 3,
+              "sessions": 88,
+              "bootstrap_95": null
+            },
+            "terminal_moving_coverage_loss": {
+              "contrast": 7.082039054745882e-06,
+              "groups": 3,
+              "sessions": 88,
+              "bootstrap_95": null
+            },
+            "iod_indoor_errors": {
+              "contrast": 0.0,
+              "groups": 3,
+              "sessions": 38,
+              "bootstrap_95": null
+            },
+            "iod_indoor_coverage_loss": {
+              "contrast": 0.0,
+              "groups": 3,
+              "sessions": 38,
+              "bootstrap_95": null
+            }
+          },
+          "iod=magio": {
+            "worker_disagreement": {
+              "contrast": 0.0,
+              "groups": 3,
+              "sessions": 88,
+              "bootstrap_95": null
+            },
+            "gps_stationary_errors": {
+              "contrast": 0.0,
+              "groups": 3,
+              "sessions": 88,
+              "bootstrap_95": null
+            },
+            "gps_stationary_coverage_loss": {
+              "contrast": 0.0,
+              "groups": 3,
+              "sessions": 88,
+              "bootstrap_95": null
+            },
+            "terminal_moving_errors": {
+              "contrast": 0.0,
+              "groups": 3,
+              "sessions": 88,
+              "bootstrap_95": null
+            },
+            "terminal_moving_coverage_loss": {
+              "contrast": 0.0,
+              "groups": 3,
+              "sessions": 88,
+              "bootstrap_95": null
+            },
+            "iod_indoor_errors": {
+              "contrast": 0.6353728045631386,
+              "groups": 3,
+              "sessions": 38,
+              "bootstrap_95": null
+            },
+            "iod_indoor_coverage_loss": {
+              "contrast": 0.0,
+              "groups": 3,
+              "sessions": 38,
+              "bootstrap_95": null
+            }
+          },
+          "motion=imm \u00d7 iod=magio": {
+            "worker_disagreement": {
+              "contrast": 0.0,
+              "groups": 3,
+              "sessions": 88,
+              "bootstrap_95": null
+            },
+            "gps_stationary_errors": {
+              "contrast": 0.0,
+              "groups": 3,
+              "sessions": 88,
+              "bootstrap_95": null
+            },
+            "gps_stationary_coverage_loss": {
+              "contrast": 0.0,
+              "groups": 3,
+              "sessions": 88,
+              "bootstrap_95": null
+            },
+            "terminal_moving_errors": {
+              "contrast": 0.0,
+              "groups": 3,
+              "sessions": 88,
+              "bootstrap_95": null
+            },
+            "terminal_moving_coverage_loss": {
+              "contrast": 0.0,
+              "groups": 3,
+              "sessions": 88,
+              "bootstrap_95": null
+            },
+            "iod_indoor_errors": {
+              "contrast": 0.0,
+              "groups": 3,
+              "sessions": 38,
+              "bootstrap_95": null
+            },
+            "iod_indoor_coverage_loss": {
+              "contrast": 0.0,
+              "groups": 3,
+              "sessions": 38,
+              "bootstrap_95": null
+            }
+          }
+        },
+        "pareto": [
+          "r-gps_stationary-live_hmm",
+          "r-gps_stationary-magio",
+          "r-imm-live_hmm",
+          "r-imm-magio"
+        ],
+        "failed_cells": {}
+      }
     }
-  },
-  "checkpoint_scope": "Cycling only"
+  }
 }

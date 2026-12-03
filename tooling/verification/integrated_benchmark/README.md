@@ -81,3 +81,28 @@ python3 shl_score.py /local/shl/frozen.json /local/shl/shards /local/shl/scored 
 ```
 
 For sharded execution, pass all replay output directories to the scorer. Every shard must assign each window to one run per arm. Use an isolated pinned worktree for each concurrently executing run. The scorer pairs results by frozen window ID. Only the independently labelled times in the separate manifest reach the scorer. The dataset files and the normalized replay must retain their original restricted-use handling.
+
+## System factorial replay
+
+Use detached worktrees at `661f85e` and install dependencies with
+`flutter pub get --offline --enforce-lockfile`. Prepare the prior studies' frozen
+label-free Walking and Cycling inputs, Caramaschi manifest, Cycling RTK
+reference file and SHL replay directory. The experiment input directory and
+all raw data belong in ignored local storage.
+
+```sh
+python3 factorial_matrix.py <local-out> <walking-jsonl> <wheel-manifest> \
+  <cycling-jsonl> <rtk-reference> <shl-directory>
+python3 factorial_run.py cycling <local-out> <cycling-detached-checkout>
+python3 factorial_run.py walking <local-out> <walking-detached-checkout>
+python3 factorial_run.py running <local-out> <running-detached-checkout>
+python3 factorial_score.py <local-out> <wheel-manifest> <rtk-reference> \
+  <shl-directory>/replay-manifest.json <local-scored-out>
+```
+
+The runner can reuse a completed result only when its cell, input digest and
+output digest match the registry. Use `--cell <name>` to isolate a registered
+cell. Each mode requires its own worktree when executed concurrently.
+The scorer uses the separate reference files and reports incomplete cells
+without filling their scores. Compare input hashes with the
+[frozen design](../../../docs/research/SYSTEM_FACTORIAL_EXECUTION_REGISTRY_20261203.md).
