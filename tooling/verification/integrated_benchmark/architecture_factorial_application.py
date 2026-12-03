@@ -7,6 +7,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 
+from application_paired import compare_applications
 from architecture_factorial import MANIFEST, PROTOCOL, registered
 from exhaustive_primary import CURRENT_APPLICATION, EXPERIMENT_RUNTIME, RESEARCH, digest, load
 from exhaustive_reuse import ReuseStore
@@ -96,35 +97,80 @@ def experimental_rows(primary, mode, uid, expected_workouts):
     return cells[uid], indexed, provenance
 
 
-def audit(primary, app, runtime, rtk_source, selection=None):
-    scopes = registered(primary)
-    published = load(RESEARCH / "final_integrated_system_results.json")
-    if selection is not None and (selection["protocol"] != PROTOCOL or
-                                  selection["registration_sha256"] != digest(MANIFEST)):
+def selected_profiles(scopes, selection):
+    if selection is None:
+        return {mode: scope["control"] for mode, scope in scopes.items()}
+    if selection["protocol"] != PROTOCOL or selection["registration_sha256"] != digest(MANIFEST):
         raise ValueError("Selection does not match the frozen factorial registry")
+    profiles = {}
+    for mode, scope in scopes.items():
+        selected = selection["modes"][mode]
+        profile = selected["development_selection"]
+        if (selected["blockers"] or selected["pending_cells"] or selected["execution_failures"]
+                or (mode != "cycling" and (selected["dependency_signals"] or selected["expansion_signals"]))
+                or profile is None
+                or selected["physical_results"] + selected["exact_reused_results"] != len(scope["configurations"])
+                or not selected["ranking"] or selected["ranking"][0]["configuration_id"] != profile["id"]):
+            raise ValueError(f"No eligible integrated selection for {mode}")
+        if profile["id"] not in scope["configurations"]:
+            raise ValueError(f"Selected cell lies outside the frozen design: {profile['id']}")
+        profiles[mode] = profile["id"]
+    return profiles
+
+
+def verified_replay(app, runtime, published, *, archived=False):
     receipt = load(app / "post-receipt.json")
     result = app / "post-results.jsonl"
     if (receipt["runtime_sha"] != runtime or not receipt["application_defaults"]
             or not receipt["observation_only_probes"] or receipt["debug_location"]
-            or receipt["debug_mock_playback"] or receipt["host_result_sha256"] != digest(result)):
+            or receipt["debug_mock_playback"]
+            or load(app / "input_manifest.json") != published["input_manifest"]
+            or receipt["input_sha256"] != published["input_manifest"]["input_sha256"]
+            or receipt["host_result_sha256"] != digest(result)):
         raise ValueError("Application replay receipt differs from the intended runtime or result")
-    if selection is None and (runtime != CURRENT_APPLICATION or published["receipt"] != receipt):
+    if archived and (runtime != CURRENT_APPLICATION or published["receipt"] != receipt):
         raise ValueError("Application control differs from the archived baseline")
+    return receipt, result
 
+
+def primary_results(path, refs):
+    seen = set()
+    for row in records(path):
+        mode, uid = row["id"].split("/", 1)
+        if mode not in refs:
+            raise ValueError(f"Unknown activity in application replay: {mode}")
+        if uid in refs[mode]:
+            if (mode, uid) in seen:
+                raise ValueError(f"Duplicate primary application result in {mode}")
+            seen.add((mode, uid))
+            row["id"] = uid
+            yield mode, row
+    if len(seen) != sum(map(len, refs.values())):
+        raise ValueError("Application result lacks frozen primary workouts")
+
+
+def score_application_row(row, mode, refs, subject, speeds):
+    uid = row["id"]
+    score = compress_scores(row, refs[mode][uid], subject, speeds.get(uid, {}) if mode == "cycling" else {})
+    if not (score["has_terminal"] and score["isar"]):
+        raise ValueError(f"Missing terminal application custody in {mode}")
+    if score["integrity"] in ("unsupported_step_authority", "unsupported_step_source"):
+        raise ValueError(f"Application step authority differs from the frozen policy in {mode}")
+    return score
+
+
+def audit(primary, app, runtime, rtk_source, selection=None, baseline_app=None):
+    scopes = registered(primary)
+    profiles = selected_profiles(scopes, selection)
+    published = load(RESEARCH / "final_integrated_system_results.json")
+    receipt, result = verified_replay(app, runtime, published, archived=selection is None)
     refs, provenance, subject, experimental = {}, {}, {}, {}
     for mode, scope in scopes.items():
         path = primary / f"{mode}-reference.json"
         if digest(path) != load(primary / "input_manifest.json")[mode]["reference_sha256"]:
             raise ValueError(f"Primary reference differs: {mode}")
         refs[mode] = load(path)
-        uid = scope["control"]
-        if selection is not None:
-            selected = selection["modes"][mode]
-            if selected["blockers"] or selected["development_selection"] is None:
-                raise ValueError(f"No eligible integrated selection for {mode}")
-            uid = selected["development_selection"]["id"]
-            if uid not in scope["configurations"]:
-                raise ValueError(f"Selected cell lies outside the frozen design: {uid}")
+        uid = profiles[mode]
         subject[mode], experimental[mode], provenance[mode] = experimental_rows(primary, mode, uid, refs[mode].keys())
         if selection is not None and subject[mode] != selection["modes"][mode]["development_selection"]:
             raise ValueError(f"Selected cell differs from historical registration: {uid}")
@@ -133,28 +179,47 @@ def audit(primary, app, runtime, rtk_source, selection=None):
     speeds = cycling_support(rtk_source, refs["cycling"])
     coverage, changes = defaultdict(lambda: defaultdict(list)), defaultdict(Counter)
     equal = Counter()
-    for row in records(result):
-        mode, uid = row["id"].split("/", 1)
-        if uid not in refs[mode]:
-            continue
-        old = experimental[mode].pop(uid)
-        row["id"] = uid
-        score = compress_scores(row, refs[mode][uid], subject[mode], speeds.get(uid, {}))
-        if not (score["has_terminal"] and score["isar"]):
-            raise ValueError(f"Missing terminal application custody in {mode}")
-        varied = differences(row, old)
+    for mode, row in primary_results(result, refs):
+        score = score_application_row(row, mode, refs, subject[mode], speeds)
+        varied = differences(row, experimental[mode][row["id"]])
         changes[mode].update(varied)
         equal[mode] += not varied
         coverage[mode][score["cohort"]].append(score)
-    if any(experimental.values()):
-        raise ValueError("Application result lacks frozen primary workouts")
-    return {"runtime_sha": runtime, "application_result_sha256": receipt["host_result_sha256"],
+    report = {"runtime_sha": runtime, "application_result_sha256": receipt["host_result_sha256"],
             "factorial_registry_sha256": digest(MANIFEST), "scope": "exposed_primary_development",
             "role": "selected_application" if selection is not None else "application_control",
             "modes": {m: {"configuration_id": subject[m]["id"], **provenance[m], "workouts": len(refs[m]),
                           "parity_workouts": equal[m], "different_fields": dict(changes[m]),
                           "tiers": {name: cohort(rows) for name, rows in sorted(coverage[m].items())}}
                       for m in scopes}}
+    for mode in scopes:
+        scores = [row for tier in coverage[mode].values() for row in tier]
+        report["modes"][mode]["custody"] = {
+            "isar_readback_workouts": sum(row["isar"] for row in scores),
+            "offline_deno_agreement_1mm_workouts": sum(row["agreed"] is True for row in scores),
+            "reconciliation_reasons": dict(Counter(row["reconciliation"] or "unavailable" for row in scores)),
+            "integrity_findings": dict(Counter(row["integrity"] for row in scores if row["integrity"])),
+            "postgresql_round_trip": "NOT_RUN",
+        }
+    if baseline_app is not None:
+        control_receipt, control_result = verified_replay(baseline_app, CURRENT_APPLICATION, published, archived=True)
+        baseline = defaultdict(list)
+        for mode, row in primary_results(control_result, refs):
+            baseline[mode].append(score_application_row(row, mode, refs, {"mode": mode}, speeds))
+        report["baseline_application"] = {
+            "runtime_sha": CURRENT_APPLICATION, "application_result_sha256": control_receipt["host_result_sha256"],
+            "configuration_ids": {mode: scope["control"] for mode, scope in scopes.items()},
+        }
+        for mode in scopes:
+            scores = [row for tier in coverage[mode].values() for row in tier]
+            report["modes"][mode]["paired_against_control"] = compare_applications(mode, baseline[mode], scores)
+            control_tiers = defaultdict(list)
+            for row in baseline[mode]:
+                control_tiers[row["cohort"]].append(row)
+            report["modes"][mode]["control_tiers"] = {
+                name: cohort(rows) for name, rows in sorted(control_tiers.items())
+            }
+    return report
 
 
 if __name__ == "__main__":
@@ -165,9 +230,10 @@ if __name__ == "__main__":
     parser.add_argument("--rtk-source", type=Path, required=True)
     parser.add_argument("--runtime", default=CURRENT_APPLICATION)
     parser.add_argument("--selection", type=Path, help="Complete architecture factorial scoring report")
+    parser.add_argument("--baseline-app", type=Path, help="Archived mixed-activity application control")
     args = parser.parse_args()
     report = audit(args.primary, args.application, args.runtime, args.rtk_source,
-                   selection=load(args.selection) if args.selection else None)
+                   selection=load(args.selection) if args.selection else None, baseline_app=args.baseline_app)
     atomic_json(args.output, report)
     for activity, mode in report["modes"].items():
         print(activity, mode["parity_workouts"], mode["workouts"], mode["different_fields"])

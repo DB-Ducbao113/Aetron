@@ -257,12 +257,15 @@ Then compare the selected application and experimental profiles with
 python3 "$bench/architecture_factorial_application.py" "$primary" \
   <selected-application-run-directory> <application-parity-report.json> \
   --rtk-source <pinned-cycling-references.json> --runtime <application-commit-sha> \
-  --selection "$primary/architecture_factorial_scores/factorial-results.json"
+  --selection "$primary/architecture_factorial_scores/factorial-results.json" \
+  --baseline-app <archived-mixed-application-control-directory>
 ```
 
 Omit `--selection` to recheck the archived application control. The comparison
 records any differences in trajectory, time, distance, step authority, energy,
 terminal availability and worker reconciliation.
+The baseline option reports paired effects and cluster uncertainty on common
+support. [Final benchmark and custody checks](../../../docs/research/CLOSURE_FINAL_BENCHMARK_20261203.md)
 
 Prepare the registered primary selection cohorts from the exact confirmation
 cache. The receipt and the scorer verify the tracked plan and source digests.
