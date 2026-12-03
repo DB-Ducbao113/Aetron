@@ -4,7 +4,7 @@ from pathlib import Path
 import unittest
 
 from exhaustive_matrix import EXPECTED, enumerate_mode, pedestrian_unidentifiable
-from exhaustive_score import compare, distance_metrics, pareto, reference_velocity
+from exhaustive_score import compare, distance_metrics, matched_accuracy, pareto, reference_velocity
 from multisport import distance
 
 RESEARCH = Path(__file__).resolve().parents[3] / "docs/research"
@@ -40,6 +40,14 @@ class ExhaustiveSystemTest(unittest.TestCase):
         self.assertEqual(distance_metrics([0], [])["distance_mae_m"], 0)
         self.assertIsNone(distance_metrics([0], [])["distance_mape_pct"])
         self.assertIsNone(distance_metrics([], [])["distance_mae_m"])
+
+    def test_pairwise_support_excludes_missing_epochs_without_removing_other_pairs(self):
+        left = {"workout": {"cohort": "phase", "position": {1: 4, 2: 100},
+                            "speed": {1: 1}, "reconstructed": {}}}
+        right = {"workout": {"cohort": "phase", "position": {1: 9},
+                             "speed": {2: 2}, "reconstructed": {}}}
+        report = matched_accuracy(right, left)
+        self.assertEqual(report, {"phase": {"position": {"pairs": 1, "control": 2, "candidate": 3}}})
 
     def test_missing_accuracy_or_guard_only_excludes_affected_cell(self):
         def arm(uid, err, coverage=1., failures=None):

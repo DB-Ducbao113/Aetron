@@ -6,6 +6,7 @@ import fcntl
 import json
 import os
 from pathlib import Path
+import resource
 import shutil
 import subprocess
 from time import monotonic
@@ -55,6 +56,11 @@ def main():
     args = parser.parse_args()
     if args.batch_size < 1 or args.minimum_free_gib < 0 or (args.hours is not None and args.hours <= 0):
         parser.error("Invalid resource budget")
+    files, ceiling = resource.getrlimit(resource.RLIMIT_NOFILE)
+    preferred = 8192 if ceiling == resource.RLIM_INFINITY else min(8192, ceiling)
+    if files < preferred:
+        resource.setrlimit(resource.RLIMIT_NOFILE, (preferred, ceiling))
+    print(f"Open-file soft limit: {resource.getrlimit(resource.RLIMIT_NOFILE)[0]}", flush=True)
     root, checkout = args.primary.resolve(), args.checkout.resolve()
     mode = args.mode
     manifest = load(RESEARCH / "exhaustive_primary_input_manifest.json")
