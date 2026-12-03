@@ -1,0 +1,38 @@
+import { computeCanonicalMetrics } from "../backend/supabase/functions/deterministic-finalize-worker/index.ts";
+
+type Claim = Parameters<typeof computeCanonicalMetrics>[0];
+type RecordRow = {
+  id: string;
+  failure?: string;
+  worker_input?: Claim;
+  client?: { distance_m: number };
+};
+
+const input = await Deno.readTextFile(Deno.args[0]);
+for (const line of input.trimEnd().split("\n")) {
+  const { worker_input: input, ...row } = JSON.parse(line) as RecordRow;
+  if (!input) {
+    console.log(JSON.stringify(row));
+    continue;
+  }
+  try {
+    const canonical = computeCanonicalMetrics(input);
+    const audit = canonical.routeMatchMetricsJson;
+    const difference = canonical.distanceKm * 1000 - row.client!.distance_m;
+    console.log(JSON.stringify({
+      ...row,
+      worker: {
+        distance_m: canonical.distanceKm * 1000,
+        duration_s: canonical.durationSec,
+        moving_s: canonical.movingTimeSec,
+        steps: canonical.steps,
+        calories_kcal: canonical.caloriesKcal,
+        difference_m: difference,
+        equal_at_mm: Math.abs(difference) <= 0.001,
+        reconciliation: audit.client_scientific_reconciliation ?? null,
+      },
+    }));
+  } catch (error) {
+    console.log(JSON.stringify({ ...row, worker_failure: String(error) }));
+  }
+}

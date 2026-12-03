@@ -1,0 +1,22 @@
+class PedometerSample extends Fake implements StepCount {
+  PedometerSample(this.steps, this.timeStamp);
+  @override
+  final int steps;
+  @override
+  final DateTime timeStamp;
+}
+
+class Sensors {
+  Sensors(bool hasCounter) {
+    integratedPedometerStream = samples.stream;
+  }
+  final samples = StreamController<StepCount>.broadcast(sync: true);
+  final service = StepTrackingService();
+  void imu(List? raw, List? linear, List? gyro, DateTime at) {}
+  void count(int value, DateTime at, DateTime? capture) => samples.add(PedometerSample(value, capture ?? at));
+  void dispose() {
+    service.stopTracking();
+    unawaited(samples.close());
+    integratedPedometerStream = null;
+  }
+}

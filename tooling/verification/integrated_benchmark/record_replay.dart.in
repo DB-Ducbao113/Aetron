@@ -1,0 +1,291 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:ffi';
+import 'dart:io';
+
+import 'package:clock/clock.dart';
+import 'package:fake_async/fake_async.dart';
+import 'package:fitness_exercise_application/core/providers/app_providers.dart';
+import 'package:fitness_exercise_application/core/services/location_tracking_service.dart';
+import 'package:fitness_exercise_application/core/services/step_tracking_service.dart';
+import 'package:fitness_exercise_application/features/workout/data/datasources/remote/raw_tracking_remote_datasource.dart';
+import 'package:fitness_exercise_application/features/workout/data/datasources/remote/workout_processing_remote_datasource.dart';
+import 'package:fitness_exercise_application/features/workout/data/datasources/remote/workout_remote_datasource.dart';
+import 'package:fitness_exercise_application/features/workout/data/local/local_db.dart';
+import 'package:fitness_exercise_application/features/workout/data/local/schema/local_gps_point.dart';
+import 'package:fitness_exercise_application/features/workout/data/local/schema/local_step_interval.dart';
+import 'package:fitness_exercise_application/features/workout/data/repositories/workout_repository_impl.dart';
+import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
+import 'package:fitness_exercise_application/features/workout/domain/repositories/workout_repository.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_providers.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_recording_coordinator.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_session_state.dart';
+import 'package:fitness_exercise_application/features/workout/providers/workout_providers_infra.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:isar/isar.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+@@IMPORTS@@
+
+typedef Row = Map<String, dynamic>;
+final origin = DateTime.utc(2024);
+DateTime stamp(int us) => origin.add(Duration(microseconds: us));
+
+class Locations implements LocationTrackingService {
+  final fixes = StreamController<Position>.broadcast(sync: true);
+  @override
+  Stream<Position> get positionStream => fixes.stream;
+  @override
+  Future<void> startTracking(String activityType) async {}
+  @override
+  void stopTracking() {}
+  @override
+  Future<Position?> getLastKnownPosition() async => null;
+  @override
+  Future<Position?> getCurrentPositionWithTimeout({
+    Position? fallback,
+    Duration timeout = const Duration(seconds: 4),
+  }) async => null;
+  @override
+  dynamic noSuchMethod(Invocation call) => super.noSuchMethod(call);
+}
+
+class LocalSessions implements WorkoutRepository {
+  final saved = <String, WorkoutSession>{};
+  @override
+  Future<void> cacheSessionLocal(WorkoutSession row, {bool isSynced = false}) async {
+    saved[row.id] = row;
+  }
+  @override
+  Future<void> syncPendingData() async {}
+  @override
+  Future<List<WorkoutSession>> getSessionsLocal(String userId) async => saved.values.toList();
+  @override
+  dynamic noSuchMethod(Invocation call) => super.noSuchMethod(call);
+}
+
+class OfflineRemote implements RawTrackingRemoteDataSource,
+    WorkoutRemoteDataSource, WorkoutProcessingRemoteDataSource {
+  @override
+  dynamic noSuchMethod(Invocation call) => super.noSuchMethod(call);
+}
+
+class OfflineAuth extends Fake implements GoTrueClient {
+  @override
+  User? get currentUser => null;
+}
+
+class OfflineClient extends Fake implements SupabaseClient {
+  @override
+  final auth = OfflineAuth();
+}
+
+@@SENSORS@@
+
+double? finite(double? n) => n != null && n.isFinite ? n : null;
+
+Future<Row> replay(Row track, FakeAsync clockZone, Zone storageZone, WorkoutRepositoryImpl? disk) async {
+  final events = (track['events'] as List).cast<List>();
+  final locations = Locations();
+  final sensors = Sensors(events.any((e) => e[1] == 'steps'));
+  final repo = LocalSessions();
+  final remote = OfflineRemote();
+  final gps = <LocalGPSPoint>[];
+  final steps = <LocalStepInterval>[];
+  Future<void> saveGps(LocalGPSPoint value) async => gps.add(value);
+  Future<void> saveStep(LocalStepInterval value) async => steps.add(value);
+  @@SETUP@@
+  final coordinator = WorkoutRecordingCoordinator(
+    rawTracking: remote,
+    workoutRemote: remote,
+    processingRemote: remote,
+    currentUserId: () => null,
+    @@COORDINATOR@@
+  );
+  final container = ProviderContainer(overrides: [
+    currentUserIdProvider.overrideWith((ref) => 'local_user'),
+    workoutRepositoryProvider.overrideWithValue(repo),
+    locationTrackingServiceProvider.overrideWithValue(locations),
+    stepTrackingServiceProvider.overrideWithValue(sensors.service),
+    workoutRecordingCoordinatorProvider.overrideWithValue(coordinator),
+    @@OVERRIDES@@
+  ]);
+  final sources = <String>{};
+  var autoPauseEntries = 0;
+  final subscription = container.listen(workoutSessionProvider, (before, after) {
+    if (after.status == RecordingState.active) sources.add(after.recordingSource);
+    if (before?.isAutoPaused == false && after.isAutoPaused) autoPauseEntries++;
+  });
+  final notifier = container.read(workoutSessionProvider.notifier);
+  try {
+    notifier.startWorkout('Walking');
+    clockZone.flushMicrotasks();
+    expect(locations.fixes.hasListener, isTrue, reason: 'Record GNSS subscription');
+    for (final row in events) {
+      final elapsed = Duration(microseconds: row[0] as int);
+      if (elapsed > clockZone.elapsed) clockZone.elapse(elapsed - clockZone.elapsed);
+      final at = stamp(row[0] as int);
+      switch (row[1]) {
+        case 'gps':
+          double reading(int at, double missing) => (row[at] as num?)?.toDouble() ?? missing;
+          locations.fixes.add(Position(
+            timestamp: at, latitude: reading(2, double.nan), longitude: reading(3, double.nan),
+            accuracy: reading(4, double.nan), speed: reading(5, -1), heading: reading(6, -1),
+            altitude: reading(7, double.nan), headingAccuracy: 0, speedAccuracy: 0, altitudeAccuracy: 0,
+          ));
+        case 'imu':
+          sensors.imu(row[2] as List?, row[3] as List?, row[4] as List?, at);
+        case 'steps':
+          final capture = row[3] as int?;
+          sensors.count(row[2] as int, at, capture != null && capture <= row[0] ? stamp(capture) : null);
+        default:
+          throw FormatException('Unknown sensor ${row[1]}');
+      }
+      clockZone.flushMicrotasks();
+    }
+    final end = Duration(microseconds: track['end_us'] as int);
+    clockZone.elapse(end - clockZone.elapsed);
+    await notifier.stopWorkout();
+    @@DRAIN@@
+    final state = container.read(workoutSessionProvider);
+    final entry = repo.saved[state.sessionId];
+    if (state.status != RecordingState.finished || entry == null ||
+        (jsonDecode(entry.routeMatchMetricsJson) as Map)['recording_checkpoint'] == true) {
+      return {'id': track['id'], 'failure': 'terminal save missing (${state.status.name})'};
+    }
+    // Run the native database on its real event loop while the Record clock
+    // remains frozen. This reads back the canonical local cache model.
+    final (row, storedGps, storedSteps) = disk == null ? (entry, gps, steps) : await storageZone.run(() async {
+      final isar = Isar.getInstance()!;
+      await isar.writeTxn(() async {
+        await isar.localGPSPoints.putAll(gps);
+        await isar.localStepIntervals.putAll(steps);
+      });
+      await disk.cacheSessionLocal(entry);
+      final saved = (await LocalDB.getSessionById(entry.id))!.toEntity();
+      expect(saved.distanceKm, entry.distanceKm);
+      expect(saved.durationSec, entry.durationSec);
+      expect(saved.movingTimeSec, entry.movingTimeSec);
+      expect(saved.steps, entry.steps);
+      expect(saved.caloriesKcal, entry.caloriesKcal);
+      final fixes = await LocalDB.getUnsyncedGpsPointsForSession(entry.id);
+      final intervals = await LocalDB.getUnsyncedStepIntervalsForSession(entry.id);
+      expect(fixes.length, gps.length);
+      expect(intervals.length, steps.length);
+      return (saved, fixes, intervals);
+    });
+    return {
+      'id': track['id'],
+      'sources': sources.toList(),
+      'auto_pause_entries': autoPauseEntries,
+      'client': {
+        'storage': disk == null ? 'captured_save_boundary' : 'isar_readback',
+        'mode': row.mode, 'distance_m': row.distanceKm * 1000,
+        'duration_s': row.durationSec, 'moving_s': row.movingTimeSec,
+        'steps': row.steps, 'calories_kcal': row.caloriesKcal,
+        'gps_raw_count': gps.length, 'step_raw_count': steps.length,
+        @@CLIENT@@
+      },
+      'worker_input': {
+        'workout': {
+          'id': row.id, 'user_id': row.userId, 'activity_type': row.activityType, 'mode': row.mode,
+          'started_at': row.startedAt.toUtc().toIso8601String(), 'ended_at': row.endedAt.toUtc().toIso8601String(),
+          'duration_sec': row.durationSec, 'moving_time_sec': row.movingTimeSec,
+          'distance_km': row.distanceKm, 'avg_speed_kmh': row.avgSpeedKmh,
+          'steps': row.steps, 'calories_kcal': row.caloriesKcal,
+          'filtered_route_json': jsonDecode(row.filteredRouteJson),
+          @@CLAIM@@
+        },
+        'rawGpsPoints': [for (final fix in storedGps) {
+          'timestamp': fix.timestamp.toUtc().toIso8601String(), 'latitude': fix.latitude,
+          'longitude': fix.longitude, 'altitude': finite(fix.altitude),
+          'accuracy': finite(fix.accuracy), 'heading': finite(fix.heading),
+          'speed': finite(fix.speed), 'device_source': fix.deviceSource,
+        }],
+        'rawStepIntervals': [for (final step in storedSteps) {
+          'interval_start': step.intervalStart.toUtc().toIso8601String(),
+          'interval_end': step.intervalEnd.toUtc().toIso8601String(),
+          'steps_count': step.stepsCount, 'device_source': step.deviceSource,
+        }],
+        'userProfile': null,
+      },
+    };
+  } finally {
+    subscription.close();
+    container.dispose();
+    coordinator.dispose();
+    sensors.dispose();
+    unawaited(locations.fixes.close());
+    @@CLEANUP@@
+    clockZone.flushMicrotasks();
+  }
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  test('frozen archive sessions traverse Record and terminal save', () async {
+    SharedPreferences.setMockInitialValues({});
+    final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    for (final name in ['method', 'magnetometer', 'barometer']) {
+      messenger.setMockMethodCallHandler(MethodChannel('dev.fluttercommunity.plus/sensors/$name'), (_) async => null);
+    }
+    final debug = debugPrint;
+    final diagnostics = <String>[];
+    debugPrint = (message, {wrapWidth}) {
+      if (message != null && message.startsWith('[LocalDB]')) print(message);
+      if (message != null && (message.contains('Error stopping workout') || message.contains('startup failed'))) {
+        diagnostics.add(message.split('\n').first);
+      }
+    };
+    addTearDown(() => debugPrint = debug);
+    final env = Platform.environment;
+    final temporary = Directory(env['AETRON_INTEGRATED_DB']!);
+    integratedDbDirectory = temporary;
+    await Isar.initializeIsarCore(libraries: {Abi.current(): env['AETRON_INTEGRATED_ISAR']!});
+    await LocalDB.init();
+    final isar = Isar.getInstance();
+    if (@@REQUIRE_ISAR@@ || isar != null) expect(isar?.directory, temporary.path);
+    final remote = OfflineRemote();
+    final disk = isar == null ? null : WorkoutRepositoryImpl(remote, remote, remote, OfflineClient());
+    final storageZone = Zone.current;
+    final sink = File(env['AETRON_INTEGRATED_RECORD']!).openWrite();
+    final lines = File(env['AETRON_INTEGRATED_INPUT']!).openRead()
+        .transform(utf8.decoder).transform(const LineSplitter());
+    var completed = 0;
+    try {
+      await for (final line in lines) {
+        final track = jsonDecode(line) as Row;
+        diagnostics.clear();
+        final scheduler = FakeAsync(initialTime: origin);
+        Row? result;
+        Object? error;
+        StackTrace? failureStack;
+        scheduler.run((zone) {
+          replay(track, zone, storageZone, disk).then((value) => result = value, onError: (Object e, StackTrace stack) {
+            error = e;
+            failureStack = stack;
+          });
+        });
+        for (var turn = 0; turn < 2000 && result == null && error == null; turn++) {
+          scheduler.elapse(Duration.zero);
+          // A dependency may finish a platform-independent cancellation from
+          // the root event loop. The playback clock stays fixed at testEnd.
+          if (result == null && error == null) await Future<void>.delayed(const Duration(milliseconds: 1));
+        }
+        if (error != null) Error.throwWithStackTrace(error!, failureStack!);
+        if (result == null) throw StateError('${track['id']}: terminal replay did not settle');
+        final row = result!;
+        if (diagnostics.isNotEmpty && row.containsKey('failure')) row['diagnostics'] = diagnostics.toList();
+        sink.writeln(jsonEncode(row));
+        if (++completed % 25 == 0) print('Replayed $completed tracks');
+      }
+    } finally {
+      await sink.close();
+    }
+    expect(completed, isPositive);
+  }, timeout: const Timeout(Duration(minutes: 30)));
+}
