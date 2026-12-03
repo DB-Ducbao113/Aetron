@@ -22,7 +22,7 @@ GIB = 1024 ** 3
 # The verified batches stay at 4/2/12. Reservations round up their replay
 # high-water measurements and include room for the Flutter and Deno wrappers.
 BATCH_SIZE = {"walking": 4, "running": 2, "cycling": 12}
-RESERVATION_GIB = {"walking": 6.5, "running": 14.0, "cycling": 8.0}
+RESERVATION_GIB = {"walking": 9.0, "running": 14.0, "cycling": 8.0}
 PRIORITY = ("cycling", "running-a", "walking-a", "running-b", "walking-b", "walking-c")
 SCRIPT = Path(__file__).with_name("exhaustive_campaign.py")
 MIN_FREE_DISK_GIB = 50.0

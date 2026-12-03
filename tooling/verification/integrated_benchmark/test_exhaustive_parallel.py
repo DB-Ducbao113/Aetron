@@ -15,6 +15,7 @@ class ExhaustiveParallelTest(unittest.TestCase):
         self.assertIn("reserved_ram", admission_blocks(
             self.healthy, {"cycling": 3, "running-a": 12}, "walking-a", 0, 6))
         self.assertEqual(admission_blocks(self.healthy, {"running-a": 12}, "walking-a", 0, 2), [])
+        self.assertIn("reserved_ram", admission_blocks(self.healthy, {"walking-a": 10.1}, "running-a", 0, 2))
 
     def test_pending_reservations_cannot_spend_free_ram_twice(self):
         host = Host(32, 20, 12.5, 500, 10, 3)
