@@ -28,6 +28,8 @@ The current coordinator derives concurrency from the 30 GiB aggregate memory bud
 
 The replacement coordinator admitted Cycling, Walking A and Walking B with a combined 26 GiB reservation. All three used their existing detached checkouts. The previous launchd job retried its old command after the drain and exited on the retired worker-limit flag before attempting replay. The replacement acquired the lease with the new command. Walking B completed its first 812 workouts for IDs `23040–23043` in 206.69 s. At the following host sample the three workers had 13.57 GiB combined RSS, with zero growth in both swap usage and swap-outs over the monitoring window. At this checkpoint, 486 configurations and 19,108 workouts reconcile to 50 batches. Full rescoring matched the frozen results, with zero duplicate IDs and zero terminal execution failures. [Verification snapshot](exhaustive_parallel_verification.json) · [Progress ledger](EXHAUSTIVE_CONFIGURATION_PROGRESS.json)
 
+The continuing campaign verified 686 configurations and 30,308 workout replays across 72 batches without a duplicate ID or terminal execution failure. During this interval the macOS memory pressure signal caused Walking B to drain after committing its in-flight batch. Walking C started when capacity returned. The equivalence census classifies potential reuse separately. The scoring ledger records zero exact reused evaluations. [Current verified progress](EXHAUSTIVE_CONFIGURATION_PROGRESS.json) · [Equivalence audit](EXHAUSTIVE_CONFIGURATION_EQUIVALENCE.md)
+
 ## Algorithm activation on the frozen inputs
 
 | Component | Observed evidence |

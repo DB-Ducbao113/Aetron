@@ -1,10 +1,10 @@
 {
-  "checkpoint": "62d252e752faccce3843b33faa32a7bc8c1b5a0f",
+  "checkpoint": "fe8fd92bd723f46c19b8c8ed5c03280942f3615d",
   "runtime": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
   "registered": 105120,
-  "verified_configurations": 486,
-  "verified_workouts": 19108,
-  "rescored_configurations": 486,
+  "verified_configurations": 686,
+  "verified_workouts": 30308,
+  "rescored_configurations": 686,
   "historical_recoveries": [
     {
       "configurations": [
@@ -25,81 +25,81 @@
   ],
   "modes": {
     "walking": {
-      "verified_batches": 7,
-      "verified_configurations": 28,
-      "verified_workouts": 5684,
-      "rescored_configurations": 28,
+      "verified_batches": 15,
+      "verified_configurations": 60,
+      "verified_workouts": 12180,
+      "rescored_configurations": 60,
       "unscored_verified_configurations": 0,
       "terminal_execution_failures": 0,
       "witnessed_cells": {
-        "adaptive_gate_applied": 4,
+        "adaptive_gate_applied": 20,
         "legacy_offered": 1,
-        "motion_current_fix": 10,
-        "motion_imm_fix": 13,
-        "motion_zheng_fix": 5,
+        "motion_current_fix": 21,
+        "motion_imm_fix": 18,
+        "motion_zheng_fix": 21,
         "native_counter_selected": 2,
-        "oak_sample": 22,
-        "oxford_dispatch": 4,
-        "p01_offered": 27,
-        "p02_adaptive": 22,
-        "p02_fixed": 4,
-        "quality_adaptive": 5,
-        "quality_stock": 23,
-        "research_step_adapter_selected": 26,
+        "oak_sample": 38,
+        "oxford_dispatch": 20,
+        "p01_offered": 59,
+        "p02_adaptive": 38,
+        "p02_fixed": 20,
+        "quality_adaptive": 21,
+        "quality_stock": 39,
+        "research_step_adapter_selected": 58,
         "state_fixed_alpha_update": 1,
-        "state_heading_joseph_update": 22,
-        "state_heading_simplified_update": 4,
+        "state_heading_joseph_update": 38,
+        "state_heading_simplified_update": 20,
         "state_raw_update": 1,
-        "stock_gate_applied": 23
+        "stock_gate_applied": 39
       },
       "unobserved_witness_cells": {},
       "activation_by_selected_level": {
         "cadence": {
           "source": {
-            "verified_configurations": 25,
+            "verified_configurations": 55,
             "configurations_without_counter": 0,
             "witnessed_cells": {
-              "count_window_called": 25,
-              "source_cadence_available": 21,
-              "source_cadence_selected": 21
+              "count_window_called": 55,
+              "source_cadence_available": 37,
+              "source_cadence_selected": 37
             }
           },
           "window": {
-            "verified_configurations": 3,
+            "verified_configurations": 5,
             "configurations_without_counter": 0,
             "witnessed_cells": {
-              "count_window_called": 3,
+              "count_window_called": 5,
               "source_cadence_available": 1
             }
           }
         },
         "length": {
           "renaudin": {
-            "verified_configurations": 21,
-            "configurations_without_counter": 6,
+            "verified_configurations": 30,
+            "configurations_without_counter": 9,
             "witnessed_cells": {
-              "step_length_fallback": 15
+              "step_length_fallback": 21
             }
           },
           "fallback": {
-            "verified_configurations": 7,
-            "configurations_without_counter": 2,
+            "verified_configurations": 30,
+            "configurations_without_counter": 10,
             "witnessed_cells": {
-              "step_length_fallback": 5
+              "step_length_fallback": 20
             }
           }
         },
         "reconstruction": {
           "fritsch_carlson_s2": {
-            "verified_configurations": 23,
+            "verified_configurations": 39,
             "configurations_without_counter": 0,
             "witnessed_cells": {
-              "reconstruction_called": 23,
-              "reconstruction_persisted": 23
+              "reconstruction_called": 39,
+              "reconstruction_persisted": 39
             },
             "workouts_by_saved_route_status": {
-              "reconstructed_pchip": 1091,
-              "pending": 3578
+              "reconstructed_pchip": 1873,
+              "pending": 6044
             }
           },
           "disabled": {
@@ -111,77 +111,77 @@
             }
           },
           "linear_chord": {
-            "verified_configurations": 4,
+            "verified_configurations": 20,
             "configurations_without_counter": 0,
             "witnessed_cells": {
-              "reconstruction_called": 4,
-              "reconstruction_persisted": 4
+              "reconstruction_called": 20,
+              "reconstruction_persisted": 20
             },
             "workouts_by_saved_route_status": {
-              "reconstructed_linear": 178,
-              "pending": 634
+              "reconstructed_linear": 907,
+              "pending": 3153
             }
           }
         },
         "iod": {
           "live_hmm": {
-            "verified_configurations": 13,
+            "verified_configurations": 22,
             "configurations_without_counter": 0,
             "witnessed_cells": {
-              "iod_model:aetron-deepiod-c-mobile-live-v1.0": 13,
-              "iod_model:aetron-deepiod-gps-table4-adapted-v1.0": 13
+              "iod_model:aetron-deepiod-c-mobile-live-v1.0": 22,
+              "iod_model:aetron-deepiod-gps-table4-adapted-v1.0": 22
             }
           },
           "magio": {
-            "verified_configurations": 7,
+            "verified_configurations": 18,
             "configurations_without_counter": 0,
             "witnessed_cells": {
-              "iod_model:magio-gnb-hmm-ciod-v1.0": 7
+              "iod_model:magio-gnb-hmm-ciod-v1.0": 18
             }
           },
           "ios_hmm": {
-            "verified_configurations": 8,
+            "verified_configurations": 20,
             "configurations_without_counter": 0,
             "witnessed_cells": {
-              "iod_model:aetron-ios-magio-hmm-v1.0": 8
+              "iod_model:aetron-ios-magio-hmm-v1.0": 20
             }
           }
         },
         "lane": {
           "gnss": {
-            "verified_configurations": 11,
+            "verified_configurations": 21,
             "configurations_without_counter": 0,
             "witnessed_cells": {
-              "arbitration_capability_checked": 11,
-              "arbitration_supported_step": 11
+              "arbitration_capability_checked": 21,
+              "arbitration_supported_step": 21
             },
             "workouts_by_record_source": {
-              "gps": 2233,
-              "step_fallback": 739
+              "gps": 4263,
+              "step_fallback": 1519
             }
           },
           "environment": {
-            "verified_configurations": 9,
+            "verified_configurations": 20,
             "configurations_without_counter": 0,
             "witnessed_cells": {
-              "arbitration_capability_checked": 9,
-              "arbitration_supported_step": 9,
-              "arbitration_environment_only": 9
+              "arbitration_capability_checked": 20,
+              "arbitration_supported_step": 20,
+              "arbitration_environment_only": 20
             },
             "workouts_by_record_source": {
-              "gps": 1827,
-              "step_fallback": 645
+              "gps": 4060,
+              "step_fallback": 1591
             }
           },
           "gnss_only": {
-            "verified_configurations": 8,
+            "verified_configurations": 19,
             "configurations_without_counter": 0,
             "witnessed_cells": {
-              "arbitration_capability_checked": 8,
-              "arbitration_supported_step": 8
+              "arbitration_capability_checked": 19,
+              "arbitration_supported_step": 19
             },
             "workouts_by_record_source": {
-              "gps": 1624
+              "gps": 3857
             }
           }
         }
@@ -202,14 +202,14 @@
         {
           "range": "00000-23039",
           "registered": 23040,
-          "verified": 23,
-          "remaining": 23017
+          "verified": 39,
+          "remaining": 23001
         },
         {
           "range": "23040-46079",
           "registered": 23040,
-          "verified": 4,
-          "remaining": 23036
+          "verified": 20,
+          "remaining": 23020
         },
         {
           "range": "46080-69119",
@@ -367,29 +367,29 @@
       ]
     },
     "cycling": {
-      "verified_batches": 38,
-      "verified_configurations": 448,
-      "verified_workouts": 12544,
-      "rescored_configurations": 448,
+      "verified_batches": 52,
+      "verified_configurations": 616,
+      "verified_workouts": 17248,
+      "rescored_configurations": 616,
       "unscored_verified_configurations": 0,
       "terminal_execution_failures": 0,
       "witnessed_cells": {
-        "adaptive_gate_applied": 87,
-        "iae_window": 72,
-        "igg3_weight": 72,
+        "adaptive_gate_applied": 255,
+        "iae_window": 111,
+        "igg3_weight": 111,
         "legacy_offered": 1,
-        "motion_current_fix": 150,
-        "motion_imm_fix": 150,
-        "motion_zheng_fix": 148,
-        "p01_offered": 447,
+        "motion_current_fix": 207,
+        "motion_imm_fix": 204,
+        "motion_zheng_fix": 205,
+        "p01_offered": 615,
         "p02_adaptive": 144,
-        "p02_fixed": 87,
-        "quality_adaptive": 88,
+        "p02_fixed": 144,
+        "quality_adaptive": 256,
         "quality_stock": 360,
-        "state_cartesian_update": 144,
+        "state_cartesian_update": 255,
         "state_fixed_alpha_update": 37,
-        "state_heading_joseph_update": 123,
-        "state_heading_simplified_update": 108,
+        "state_heading_joseph_update": 144,
+        "state_heading_simplified_update": 144,
         "state_raw_update": 36,
         "stock_gate_applied": 360
       },
@@ -397,80 +397,80 @@
       "activation_by_selected_level": {
         "reconstruction": {
           "fritsch_carlson_s2": {
-            "verified_configurations": 117,
+            "verified_configurations": 156,
             "configurations_without_counter": 0,
             "witnessed_cells": {
-              "reconstruction_called": 117,
-              "reconstruction_persisted": 117
+              "reconstruction_called": 156,
+              "reconstruction_persisted": 156
             },
             "workouts_by_saved_route_status": {
-              "pending": 1404,
-              "reconstructed_pchip": 1872
+              "pending": 1872,
+              "reconstructed_pchip": 2496
             }
           },
           "monotone_pchip": {
-            "verified_configurations": 108,
+            "verified_configurations": 153,
             "configurations_without_counter": 0,
             "witnessed_cells": {
-              "reconstruction_called": 108,
-              "reconstruction_persisted": 108
+              "reconstruction_called": 153,
+              "reconstruction_persisted": 153
             },
             "workouts_by_saved_route_status": {
-              "pending": 1296,
-              "reconstructed_pchip": 1728
+              "pending": 1836,
+              "reconstructed_pchip": 2448
             }
           },
           "disabled": {
-            "verified_configurations": 109,
-            "configurations_without_counter": 109,
+            "verified_configurations": 154,
+            "configurations_without_counter": 154,
             "witnessed_cells": {},
             "workouts_by_saved_route_status": {
-              "pending": 3052
+              "pending": 4312
             }
           },
           "linear_chord": {
-            "verified_configurations": 114,
+            "verified_configurations": 153,
             "configurations_without_counter": 0,
             "witnessed_cells": {
-              "reconstruction_called": 114,
-              "reconstruction_persisted": 114
+              "reconstruction_called": 153,
+              "reconstruction_persisted": 153
             },
             "workouts_by_saved_route_status": {
-              "pending": 1368,
-              "reconstructed_linear": 1824
+              "pending": 1836,
+              "reconstructed_linear": 2448
             }
           }
         },
         "iod": {
           "live_hmm": {
-            "verified_configurations": 149,
+            "verified_configurations": 205,
             "configurations_without_counter": 0,
             "witnessed_cells": {
-              "iod_model:aetron-deepiod-gps-table4-adapted-v1.0": 149
+              "iod_model:aetron-deepiod-gps-table4-adapted-v1.0": 205
             }
           },
           "ios_hmm": {
-            "verified_configurations": 150,
+            "verified_configurations": 206,
             "configurations_without_counter": 0,
             "witnessed_cells": {
-              "iod_model:aetron-ios-magio-hmm-v1.0": 150
+              "iod_model:aetron-ios-magio-hmm-v1.0": 206
             }
           },
           "magio": {
-            "verified_configurations": 149,
+            "verified_configurations": 205,
             "configurations_without_counter": 0,
             "witnessed_cells": {
-              "iod_model:magio-gnb-hmm-ciod-v1.0": 149
+              "iod_model:magio-gnb-hmm-ciod-v1.0": 205
             }
           }
         },
         "lane": {
           "gnss_only": {
-            "verified_configurations": 448,
-            "configurations_without_counter": 448,
+            "verified_configurations": 616,
+            "configurations_without_counter": 616,
             "witnessed_cells": {},
             "workouts_by_record_source": {
-              "gps": 12544
+              "gps": 17248
             }
           }
         }
@@ -480,8 +480,8 @@
         {
           "range": "00000-01439",
           "registered": 1440,
-          "verified": 448,
-          "remaining": 992
+          "verified": 616,
+          "remaining": 824
         }
       ]
     }
