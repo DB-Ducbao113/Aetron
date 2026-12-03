@@ -1,15 +1,15 @@
 {
   "protocol": "ARCHITECTURE-FACTORIAL-v1",
   "registration_sha256": "d54cc925c6696a9230c241e38b29478c1c21958332dd8adf017746736b3b151e",
-  "verified_report_sha256": "c318d29d9e03fc7ebbdfd911435d07a9308b17313597051079ae521bf3d42a8c",
-  "snapshot_time": "2026-12-03T15:59:45+07:00",
+  "verified_report_sha256": "5d8cddbc99911107fef502030d0030af2d9cb68a9cc4954223f13219d425979d",
+  "snapshot_time": "2026-12-03T16:16:53+07:00",
   "historical_drain": {
     "walking_physical": 100,
     "running_physical": 16,
     "cycling_physical": 928
   },
   "verification": {
-    "python_unit_tests_passed": 53,
+    "python_unit_tests_passed": 59,
     "unit_test_failures": 0
   },
   "modes": {
@@ -17,18 +17,18 @@
       "registered": 648,
       "control": "ex-w-15552",
       "sessions_per_configuration": 203,
-      "physical_results": 24,
+      "physical_results": 60,
       "exact_reused_results": 0,
-      "physical_workout_replays": 4872,
+      "physical_workout_replays": 12180,
       "exact_reused_workout_results": 0,
       "blockers": [
         "pending_registered_replays"
       ],
       "development_selection": null,
-      "pending_configurations": 624,
+      "pending_configurations": 588,
       "execution_failures": 0,
       "registered_interactions": 165,
-      "verified_interactions": 3,
+      "verified_interactions": 30,
       "observed_dependency_signals": 0,
       "observed_expansion_signals": 0
     },
@@ -55,20 +55,104 @@
       "registered": 1440,
       "control": "ex-c-00162",
       "sessions_per_configuration": 28,
-      "physical_results": 1156,
+      "physical_results": 1440,
       "exact_reused_results": 0,
-      "physical_workout_replays": 32368,
+      "physical_workout_replays": 40320,
       "exact_reused_workout_results": 0,
-      "blockers": [
-        "pending_registered_replays"
-      ],
-      "development_selection": null,
-      "pending_configurations": 284,
+      "blockers": [],
+      "development_selection": {
+        "id": "ex-c-00162",
+        "mode": "cycling",
+        "preprocess": "p01",
+        "quality": "stock",
+        "correction": "cartesian_native",
+        "estimator": "cartesian_cv",
+        "reconstruction": "monotone_pchip",
+        "motion": "gps_stationary",
+        "iod": "live_hmm",
+        "lane": "gnss_only",
+        "previous_cell": null
+      },
+      "pending_configurations": 0,
       "execution_failures": 0,
       "registered_interactions": 129,
-      "verified_interactions": 112,
+      "verified_interactions": 129,
       "observed_dependency_signals": 0,
-      "observed_expansion_signals": 0
+      "observed_expansion_signals": 0,
+      "eligible_configurations": 1080,
+      "nondominated_configurations": 66,
+      "rank_ledger_sha256": "a10002df34433c96d207d8e8859e6dc4bb770f7171775d3a29cb49099a35bfc4",
+      "archived_unified_application_parity_workouts": 28
     }
+  },
+  "scheduler_live_sample": {
+    "scheduler_commit": "f519333",
+    "disjoint_assignments": true,
+    "memory_budget_gib": 30.0,
+    "reserved_gib": 28.0,
+    "actual_aggregate_rss_gib": 10.962600708007812,
+    "host_cpu_cores": 8.4755859375,
+    "physical_configuration_counts": {
+      "walking-a": 36,
+      "walking-b": 12,
+      "walking-c": 12,
+      "running-a": 3,
+      "running-b": 2,
+      "cycling": 1406
+    },
+    "process_failures": {},
+    "timestamp": "2026-12-03T16:15:43+07:00",
+    "host_pressure_level": 1,
+    "active_batches": [
+      {
+        "mode": "running",
+        "ids": [
+          "ex-r-12204",
+          "ex-r-05292"
+        ],
+        "peak_gib": 14.0,
+        "resident_gib": 5.025238037109375
+      },
+      {
+        "mode": "cycling",
+        "ids": [
+          "ex-c-01406",
+          "ex-c-01407",
+          "ex-c-01408",
+          "ex-c-01409"
+        ],
+        "peak_gib": 4.0,
+        "resident_gib": 2.209991455078125
+      },
+      {
+        "mode": "cycling",
+        "ids": [
+          "ex-c-01410",
+          "ex-c-01411",
+          "ex-c-01412",
+          "ex-c-01413"
+        ],
+        "peak_gib": 4.0,
+        "resident_gib": 1.4722747802734375
+      },
+      {
+        "mode": "cycling",
+        "ids": [
+          "ex-c-01414",
+          "ex-c-01415"
+        ],
+        "peak_gib": 3.0,
+        "resident_gib": 1.420654296875
+      },
+      {
+        "mode": "cycling",
+        "ids": [
+          "ex-c-01416",
+          "ex-c-01417"
+        ],
+        "peak_gib": 3.0,
+        "resident_gib": 0.834442138671875
+      }
+    ]
   }
 }
