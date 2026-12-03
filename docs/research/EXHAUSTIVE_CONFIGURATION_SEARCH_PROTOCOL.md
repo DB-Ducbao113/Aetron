@@ -1,5 +1,7 @@
 # Exhaustive configuration search protocol
 
+Historical registration and execution protocol. The 2026-12-03 architecture-aware study replaces the remaining exhaustive Walking and Running execution scope and retains the full Cycling scope. [Revised protocol](ARCHITECTURE_AWARE_FACTORIAL_PROTOCOL.md)
+
 ## Scope and controls
 
 Freeze reference support before scoring. This protocol uses the existing candidate registry and mathematical interface exclusions at `b3502e8`. No candidate is dropped on the basis of prior accuracy. The exact roster generator keeps 69,120 Walking, 34,560 Running and 1,440 Cycling combinations. Its indexed shards, the compatibility ledger and the primary input manifest identify the complete scope. The expected workload is 17,112,960 configuration–session evaluations. Shards are a storage and scheduling boundary. There is one comparison per mode. [Candidate inventory](global_system_candidates.tsv) · [Compatibility ledger](global_system_compatibility_matrix.json)

@@ -6,7 +6,7 @@
 **Baseline:** f06a8a39d031115b739c81f4ad3d3da1efeff6df  
 **Plan version and commit:** v1.1, `8cc0fa51a98c42ea180c1042a21acdde9ea717c9`
 
-**Last updated:** 2026-12-01
+**Last updated:** 2026-12-03
 
 **Active phase:** P8 — AUTONOMOUS READINESS ACCEPTED; PHYSICAL EXECUTION AWAITING OWNER (all14 NOT TESTED)
 
@@ -17,6 +17,8 @@
 **Closure packet:** [Holdout protocol](P0_HOLDOUT_PROTOCOL_20261201.md) · [Exposure and membership manifest](p0_holdout_membership_20261201.json) · [Acceptance tolerance matrix](P0_ACCEPTANCE_TOLERANCES_20261201.md)
 
 **WP-01 submission:** [Sensor contracts, replay and gates](WP01_SENSOR_INPUT_CONTRACT_20261201.md) · [Citation application matrix](SCIENTIFIC_CITATION_APPLICATION_MATRIX.md#31-wp-01-input-contract-traces)
+
+**Primary development benchmark revision, 2026-12-03.** The frozen architecture-aware design registers 648 Walking, 270 Running and 1,440 Cycling configurations. The full primary cohorts require 195,624 configuration–workout evaluations. The generator reproduced the registry and validated all 361 four-arm interaction registrations. At the exhaustive scheduler handover, 100 Walking, 16 Running and 928 Cycling full-cohort physical configuration receipts remained in the historical store. The old scheduler released its in-flight batches at their boundaries. The revised evidence, interaction review, selection, app implementation and final benchmark are pending at this freeze. The existing scientific and release gates still apply. [Protocol and dependency audit](ARCHITECTURE_AWARE_FACTORIAL_PROTOCOL.md) · [Frozen roster](architecture_factorial_registry_20261203.json) · [Historical registry](exhaustive_registry_index.json)
 
 ## 1. Scope lock
 

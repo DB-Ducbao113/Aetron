@@ -28,6 +28,8 @@ The proposed Cartesian constant-velocity Bayesian framework and the current head
 | Research strategy | Revalidate and selectively refactor; no wholesale rebuild |
 | Exclusions | Android field validation, population-level accuracy claims, unsupported indoor cycling distance, clinical energy-expenditure validation |
 
+The 2026-12-03 owner-approved architecture-aware factorial design governs the remaining exposed primary development comparisons. Its initial scope is 648 Walking, 270 Running and all 1,440 Cycling configurations, with the corresponding full frozen cohort per configuration. The original exhaustive registry remains the historical record. Dependency and interaction findings can expand the reduced scope before selection. [Frozen protocol](ARCHITECTURE_AWARE_FACTORIAL_PROTOCOL.md) · [Registered configurations](architecture_factorial_registry_20261203.json)
+
 ## 2. Research questions and hypotheses
 
 - RQ1: How closely can Aetron reproduce published results under equivalent protocols and justified tolerances?
