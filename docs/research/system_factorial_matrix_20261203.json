@@ -1,0 +1,390 @@
+{
+  "protocol": "SYS-FACTORIAL-v2",
+  "checkout": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+  "historical_source_identity": "e595ff1e5e73261fb936e01d85b53a6487e49dea",
+  "randomization_seed": 20261203,
+  "cells": [
+    {
+      "id": "c-heading_joseph-fritsch_carlson_s2",
+      "mode": "cycling",
+      "estimator": "heading_joseph",
+      "reconstruction": "fritsch_carlson_s2",
+      "correction": "adaptive_p02"
+    },
+    {
+      "id": "c-heading_joseph-linear_chord",
+      "mode": "cycling",
+      "estimator": "heading_joseph",
+      "reconstruction": "linear_chord",
+      "correction": "adaptive_p02"
+    },
+    {
+      "id": "c-heading_joseph-monotone_pchip",
+      "mode": "cycling",
+      "estimator": "heading_joseph",
+      "reconstruction": "monotone_pchip",
+      "correction": "adaptive_p02"
+    },
+    {
+      "id": "c-heading_simplified-fritsch_carlson_s2",
+      "mode": "cycling",
+      "estimator": "heading_simplified",
+      "reconstruction": "fritsch_carlson_s2",
+      "correction": "adaptive_p02"
+    },
+    {
+      "id": "c-heading_simplified-linear_chord",
+      "mode": "cycling",
+      "estimator": "heading_simplified",
+      "reconstruction": "linear_chord",
+      "correction": "adaptive_p02"
+    },
+    {
+      "id": "c-heading_simplified-monotone_pchip",
+      "mode": "cycling",
+      "estimator": "heading_simplified",
+      "reconstruction": "monotone_pchip",
+      "correction": "adaptive_p02"
+    },
+    {
+      "id": "c-cartesian_cv-fritsch_carlson_s2",
+      "mode": "cycling",
+      "estimator": "cartesian_cv",
+      "reconstruction": "fritsch_carlson_s2",
+      "correction": "cartesian_native"
+    },
+    {
+      "id": "c-cartesian_cv-linear_chord",
+      "mode": "cycling",
+      "estimator": "cartesian_cv",
+      "reconstruction": "linear_chord",
+      "correction": "cartesian_native"
+    },
+    {
+      "id": "c-cartesian_cv-monotone_pchip",
+      "mode": "cycling",
+      "estimator": "cartesian_cv",
+      "reconstruction": "monotone_pchip",
+      "correction": "cartesian_native"
+    },
+    {
+      "id": "c-cartesian_igg3-fritsch_carlson_s2",
+      "mode": "cycling",
+      "estimator": "cartesian_igg3",
+      "reconstruction": "fritsch_carlson_s2",
+      "correction": "cartesian_native"
+    },
+    {
+      "id": "c-cartesian_igg3-linear_chord",
+      "mode": "cycling",
+      "estimator": "cartesian_igg3",
+      "reconstruction": "linear_chord",
+      "correction": "cartesian_native"
+    },
+    {
+      "id": "c-cartesian_igg3-monotone_pchip",
+      "mode": "cycling",
+      "estimator": "cartesian_igg3",
+      "reconstruction": "monotone_pchip",
+      "correction": "cartesian_native"
+    },
+    {
+      "id": "c-cartesian_iae-fritsch_carlson_s2",
+      "mode": "cycling",
+      "estimator": "cartesian_iae",
+      "reconstruction": "fritsch_carlson_s2",
+      "correction": "cartesian_native"
+    },
+    {
+      "id": "c-cartesian_iae-linear_chord",
+      "mode": "cycling",
+      "estimator": "cartesian_iae",
+      "reconstruction": "linear_chord",
+      "correction": "cartesian_native"
+    },
+    {
+      "id": "c-cartesian_iae-monotone_pchip",
+      "mode": "cycling",
+      "estimator": "cartesian_iae",
+      "reconstruction": "monotone_pchip",
+      "correction": "cartesian_native"
+    },
+    {
+      "id": "c-cartesian_igg3_iae-fritsch_carlson_s2",
+      "mode": "cycling",
+      "estimator": "cartesian_igg3_iae",
+      "reconstruction": "fritsch_carlson_s2",
+      "correction": "cartesian_native"
+    },
+    {
+      "id": "c-cartesian_igg3_iae-linear_chord",
+      "mode": "cycling",
+      "estimator": "cartesian_igg3_iae",
+      "reconstruction": "linear_chord",
+      "correction": "cartesian_native"
+    },
+    {
+      "id": "c-cartesian_igg3_iae-monotone_pchip",
+      "mode": "cycling",
+      "estimator": "cartesian_igg3_iae",
+      "reconstruction": "monotone_pchip",
+      "correction": "cartesian_native"
+    },
+    {
+      "id": "c-heading_joseph-fixed",
+      "mode": "cycling",
+      "estimator": "heading_joseph",
+      "reconstruction": "fritsch_carlson_s2",
+      "correction": "p02_adaptations_off"
+    },
+    {
+      "id": "c-heading_simplified-fixed",
+      "mode": "cycling",
+      "estimator": "heading_simplified",
+      "reconstruction": "fritsch_carlson_s2",
+      "correction": "p02_adaptations_off"
+    },
+    {
+      "id": "w-oak-renaudin-source-gnss",
+      "mode": "walking",
+      "detector": "oak",
+      "length": "renaudin",
+      "cadence": "source",
+      "lane": "gnss"
+    },
+    {
+      "id": "w-oak-fallback-source-gnss",
+      "mode": "walking",
+      "detector": "oak",
+      "length": "fallback",
+      "cadence": "source",
+      "lane": "gnss"
+    },
+    {
+      "id": "w-oxford-renaudin-source-gnss",
+      "mode": "walking",
+      "detector": "oxford",
+      "length": "renaudin",
+      "cadence": "source",
+      "lane": "gnss"
+    },
+    {
+      "id": "w-oxford-fallback-source-gnss",
+      "mode": "walking",
+      "detector": "oxford",
+      "length": "fallback",
+      "cadence": "source",
+      "lane": "gnss"
+    },
+    {
+      "id": "w-oak-renaudin-source-environment",
+      "mode": "walking",
+      "detector": "oak",
+      "length": "renaudin",
+      "cadence": "source",
+      "lane": "environment"
+    },
+    {
+      "id": "w-oak-fallback-source-environment",
+      "mode": "walking",
+      "detector": "oak",
+      "length": "fallback",
+      "cadence": "source",
+      "lane": "environment"
+    },
+    {
+      "id": "w-oak-renaudin-window-gnss",
+      "mode": "walking",
+      "detector": "oak",
+      "length": "renaudin",
+      "cadence": "window",
+      "lane": "gnss"
+    },
+    {
+      "id": "w-oak-renaudin-window-environment",
+      "mode": "walking",
+      "detector": "oak",
+      "length": "renaudin",
+      "cadence": "window",
+      "lane": "environment"
+    },
+    {
+      "id": "w-oak-fallback-window-gnss",
+      "mode": "walking",
+      "detector": "oak",
+      "length": "fallback",
+      "cadence": "window",
+      "lane": "gnss"
+    },
+    {
+      "id": "w-oak-fallback-window-environment",
+      "mode": "walking",
+      "detector": "oak",
+      "length": "fallback",
+      "cadence": "window",
+      "lane": "environment"
+    },
+    {
+      "id": "r-gps_stationary-live_hmm",
+      "mode": "running",
+      "motion": "gps_stationary",
+      "iod": "live_hmm"
+    },
+    {
+      "id": "r-gps_stationary-magio",
+      "mode": "running",
+      "motion": "gps_stationary",
+      "iod": "magio"
+    },
+    {
+      "id": "r-imm-live_hmm",
+      "mode": "running",
+      "motion": "imm",
+      "iod": "live_hmm"
+    },
+    {
+      "id": "r-imm-magio",
+      "mode": "running",
+      "motion": "imm",
+      "iod": "magio"
+    }
+  ],
+  "blocks": {
+    "cycling_correction": {
+      "factors": {
+        "correction": [
+          "adaptive_p02",
+          "p02_adaptations_off"
+        ],
+        "state": [
+          "heading_joseph",
+          "heading_simplified"
+        ]
+      },
+      "cells": [
+        "c-heading_joseph-fritsch_carlson_s2",
+        "c-heading_simplified-fritsch_carlson_s2",
+        "c-heading_joseph-fixed",
+        "c-heading_simplified-fixed"
+      ]
+    },
+    "cycling_reconstruction": {
+      "factors": {
+        "state": [
+          "heading_joseph",
+          "heading_simplified",
+          "cartesian_cv",
+          "cartesian_igg3",
+          "cartesian_iae",
+          "cartesian_igg3_iae"
+        ],
+        "reconstruction": [
+          "fritsch_carlson_s2",
+          "linear_chord",
+          "monotone_pchip"
+        ]
+      },
+      "cells": [
+        "c-heading_joseph-fritsch_carlson_s2",
+        "c-heading_joseph-linear_chord",
+        "c-heading_joseph-monotone_pchip",
+        "c-heading_simplified-fritsch_carlson_s2",
+        "c-heading_simplified-linear_chord",
+        "c-heading_simplified-monotone_pchip",
+        "c-cartesian_cv-fritsch_carlson_s2",
+        "c-cartesian_cv-linear_chord",
+        "c-cartesian_cv-monotone_pchip",
+        "c-cartesian_igg3-fritsch_carlson_s2",
+        "c-cartesian_igg3-linear_chord",
+        "c-cartesian_igg3-monotone_pchip",
+        "c-cartesian_iae-fritsch_carlson_s2",
+        "c-cartesian_iae-linear_chord",
+        "c-cartesian_iae-monotone_pchip",
+        "c-cartesian_igg3_iae-fritsch_carlson_s2",
+        "c-cartesian_igg3_iae-linear_chord",
+        "c-cartesian_igg3_iae-monotone_pchip"
+      ]
+    },
+    "walking_detector": {
+      "factors": {
+        "detector": [
+          "oak",
+          "oxford"
+        ],
+        "length": [
+          "renaudin",
+          "fallback"
+        ]
+      },
+      "cells": [
+        "w-oak-renaudin-source-gnss",
+        "w-oak-fallback-source-gnss",
+        "w-oxford-renaudin-source-gnss",
+        "w-oxford-fallback-source-gnss"
+      ]
+    },
+    "walking_arbitration": {
+      "factors": {
+        "cadence": [
+          "source",
+          "window"
+        ],
+        "length": [
+          "renaudin",
+          "fallback"
+        ],
+        "arbitration": [
+          "gnss",
+          "environment"
+        ]
+      },
+      "cells": [
+        "w-oak-renaudin-source-gnss",
+        "w-oak-renaudin-source-environment",
+        "w-oak-fallback-source-gnss",
+        "w-oak-fallback-source-environment",
+        "w-oak-renaudin-window-gnss",
+        "w-oak-renaudin-window-environment",
+        "w-oak-fallback-window-gnss",
+        "w-oak-fallback-window-environment"
+      ]
+    },
+    "running_motion": {
+      "factors": {
+        "motion": [
+          "gps_stationary",
+          "imm"
+        ],
+        "iod": [
+          "live_hmm",
+          "magio"
+        ]
+      },
+      "cells": [
+        "r-gps_stationary-live_hmm",
+        "r-gps_stationary-magio",
+        "r-imm-live_hmm",
+        "r-imm-magio"
+      ]
+    }
+  },
+  "input_sha256": {
+    "cycling": "2eb38cc6c3bc0a50a19d7f6991e32e3ee48db6b83fde4e82098a0c9c514257d1",
+    "walking": "059d78ed653f99c8c6cfa121cd43a7507a035e7900d572d1493b5c16e4056aa1",
+    "running": "e276417cc6ad7430b5191bcb6a78f19920c1e9f7af72f44479a95fea0b300c72"
+  },
+  "reference_sha256": {
+    "wheel": "3c2dba10acca38400f6b1940b3427afb650c85346e324baada438de7e7333494",
+    "rtk": "ed0dd938cabc670f6d9376d399eac9fdd357521d913a0e31d7909a8b9b74e54a",
+    "shl": "3a60525c1b1381729c897d3e4f8e23820182043da184d61a594b67d58ae88645"
+  },
+  "walking_diagnostic_ids": [
+    "diagnostic/3_1",
+    "diagnostic/3_2",
+    "diagnostic/3_3",
+    "diagnostic/3_4",
+    "diagnostic/4_0",
+    "diagnostic/4_1"
+  ],
+  "withheld_cycling_membership_sha256": "de463bbe185f1cf73b1e5211c5498ceb71a77dea3025e5f3e13030ad7e4cfbde"
+}
