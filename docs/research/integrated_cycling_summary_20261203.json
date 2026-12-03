@@ -1,0 +1,328 @@
+{
+  "protocol": "RUN-CYCLE-PAIR-v1",
+  "mode": "cycling",
+  "manifest_sha256": "6af5eb1eca79b964fe4f4e0cfa52e11d16642cbc25ccf982176382159f282ed9",
+  "reference_file_sha256": "ed0dd938cabc670f6d9376d399eac9fdd357521d913a0e31d7909a8b9b74e54a",
+  "pre": {
+    "runtime_sha": "52b774a877fb0898836e82a51ec6a774a5af9246",
+    "input_sha256": "b2c7661ad7cadfec013d455f109f2dda8c4297b7ae9ee7a46f34dcc1d2b5a5ba",
+    "debug_location": false,
+    "debug_mock_playback": false,
+    "host_result_sha256": "9b960f14ca6cb95b51f128da22b2987fcd1bdb2c005800b1ebdbb33191205593"
+  },
+  "post": {
+    "runtime_sha": "e595ff1e5e73261fb936e01d85b53a6487e49dea",
+    "input_sha256": "b2c7661ad7cadfec013d455f109f2dda8c4297b7ae9ee7a46f34dcc1d2b5a5ba",
+    "debug_location": false,
+    "debug_mock_playback": false,
+    "host_result_sha256": "fd2f1c09a1a50718331ea9820a28300da38f4e4d398cf9e8a74b0a6306301ec1"
+  },
+  "results": {
+    "phase": {
+      "sessions": 4,
+      "client_coverage": {
+        "pre": 4,
+        "post": 4
+      },
+      "isar_readback": {
+        "pre": 0,
+        "post": 4
+      },
+      "worker_coverage": {
+        "pre": 4,
+        "post": 4
+      },
+      "client_worker": {
+        "pre": {
+          "n": 4,
+          "equal_at_mm": 1,
+          "mean_absolute_delta_m": 9.975622708133612,
+          "max_absolute_delta_m": 37.34683512332383,
+          "steps_equal": 4,
+          "duration_equal": 4,
+          "moving_equal": 4,
+          "energy_equal_at_centikcal": 4,
+          "exact_raw_replay_claims": null,
+          "reasons": {
+            "unavailable": 4
+          }
+        },
+        "post": {
+          "n": 4,
+          "equal_at_mm": 4,
+          "mean_absolute_delta_m": 0.0,
+          "max_absolute_delta_m": 0.0,
+          "steps_equal": 4,
+          "duration_equal": 4,
+          "moving_equal": 4,
+          "energy_equal_at_centikcal": 4,
+          "exact_raw_replay_claims": 0,
+          "reasons": {
+            "client_recording_distance_preserved": 4
+          }
+        }
+      },
+      "routes": 2,
+      "reference_epochs": 834,
+      "client_distance": {
+        "pre": {
+          "n": 4,
+          "mae_m": 17.60661396938353,
+          "rmse_m": 21.620821828741477,
+          "mape_pct": 39.52728845017947,
+          "bias_m": -13.728482104716106,
+          "bias_pct": -30.830086904136458,
+          "loa_m": [
+            -51.5308285935013,
+            24.073864384069083
+          ],
+          "loa_pct": [
+            -115.55050500454496,
+            53.89033119627204
+          ]
+        },
+        "post": {
+          "n": 4,
+          "mae_m": 2.4653239846857424,
+          "rmse_m": 3.3080095061183585,
+          "mape_pct": 5.529297799700955,
+          "bias_m": 1.9132657371374506,
+          "bias_pct": 4.290243831948662,
+          "loa_m": [
+            -4.194198724712869,
+            8.02073019898777
+          ],
+          "loa_pct": [
+            -9.407334480254473,
+            17.987822144151796
+          ]
+        }
+      },
+      "worker_distance": {
+        "pre": {
+          "n": 4,
+          "mae_m": 23.629342479353866,
+          "rmse_m": 26.735959486880354,
+          "mape_pct": 53.0323978822942,
+          "bias_m": -23.629342479353866,
+          "bias_pct": -53.0323978822942,
+          "loa_m": [
+            -51.939026270064645,
+            4.680341311356909
+          ],
+          "loa_pct": [
+            -116.3743828029603,
+            10.309587038371895
+          ]
+        },
+        "post": {
+          "n": 4,
+          "mae_m": 2.4653239846857424,
+          "rmse_m": 3.3080095061183585,
+          "mape_pct": 5.529297799700955,
+          "bias_m": 1.9132657371374506,
+          "bias_pct": 4.290243831948662,
+          "loa_m": [
+            -4.194198724712869,
+            8.02073019898777
+          ],
+          "loa_pct": [
+            -9.407334480254473,
+            17.987822144151796
+          ]
+        }
+      },
+      "epochs": {
+        "pre": {
+          "position_epochs": 793,
+          "speed_epochs": 789,
+          "position_paired_epochs": 793,
+          "position_rmse_m": 4.033575177438223,
+          "speed_paired_epochs": 789,
+          "speed_mae_mps": 0.38861366370455064,
+          "speed_paired_epochs_on_raw_support": 781,
+          "speed_mae_mps_on_raw_support": 0.3845045284431685
+        },
+        "post": {
+          "position_epochs": 793,
+          "speed_epochs": 789,
+          "position_paired_epochs": 793,
+          "position_rmse_m": 5.958632965423198,
+          "speed_paired_epochs": 789,
+          "speed_mae_mps": 0.12996624948987365,
+          "speed_paired_epochs_on_raw_support": 781,
+          "speed_mae_mps_on_raw_support": 0.13085817454815932
+        },
+        "raw": {
+          "position_paired_epochs": 793,
+          "position_rmse_m": 3.695312527188805,
+          "speed_paired_epochs_on_raw_support": 781,
+          "speed_mae_mps_on_raw_support": 0.09506618342252665
+        }
+      },
+      "gps_loss_live_distance": {
+        "pre": {
+          "n": 0,
+          "mae_m": null
+        },
+        "post": {
+          "n": 0,
+          "mae_m": null
+        }
+      }
+    },
+    "phase_code": {
+      "sessions": 10,
+      "client_coverage": {
+        "pre": 10,
+        "post": 10
+      },
+      "isar_readback": {
+        "pre": 0,
+        "post": 10
+      },
+      "worker_coverage": {
+        "pre": 10,
+        "post": 10
+      },
+      "client_worker": {
+        "pre": {
+          "n": 10,
+          "equal_at_mm": 1,
+          "mean_absolute_delta_m": 120.78680909131431,
+          "max_absolute_delta_m": 410.0500426857643,
+          "steps_equal": 10,
+          "duration_equal": 10,
+          "moving_equal": 10,
+          "energy_equal_at_centikcal": 10,
+          "exact_raw_replay_claims": null,
+          "reasons": {
+            "unavailable": 10
+          }
+        },
+        "post": {
+          "n": 10,
+          "equal_at_mm": 10,
+          "mean_absolute_delta_m": 0.0,
+          "max_absolute_delta_m": 0.0,
+          "steps_equal": 10,
+          "duration_equal": 10,
+          "moving_equal": 10,
+          "energy_equal_at_centikcal": 10,
+          "exact_raw_replay_claims": 0,
+          "reasons": {
+            "client_recording_distance_preserved": 10
+          }
+        }
+      },
+      "routes": 4,
+      "reference_epochs": 2177,
+      "client_distance": {
+        "pre": {
+          "n": 10,
+          "mae_m": 41.072157389628416,
+          "rmse_m": 50.097026389923116,
+          "mape_pct": 16.893208306536792,
+          "bias_m": -29.373578842055565,
+          "bias_pct": -4.887991363682684,
+          "loa_m": [
+            -113.21701718135185,
+            54.46985949724072
+          ],
+          "loa_pct": [
+            -55.11472086921045,
+            45.33873814184508
+          ]
+        },
+        "post": {
+          "n": 10,
+          "mae_m": 24.4849694065421,
+          "rmse_m": 37.963542754745994,
+          "mape_pct": 14.459499259031292,
+          "bias_m": -4.14729273046501,
+          "bias_pct": 5.867738151341411,
+          "loa_m": [
+            -82.11135659056485,
+            73.81677112963483
+          ],
+          "loa_pct": [
+            -59.99114490409799,
+            71.72662120678082
+          ]
+        }
+      },
+      "worker_distance": {
+        "pre": {
+          "n": 10,
+          "mae_m": 149.7732066522501,
+          "rmse_m": 208.30587893988204,
+          "mape_pct": 38.17435239819518,
+          "bias_m": -138.07462810467726,
+          "bias_pct": -26.169135455341078,
+          "loa_m": [
+            -460.31261826581306,
+            184.16336205645857
+          ],
+          "loa_pct": [
+            -97.35985056200663,
+            45.02157965132447
+          ]
+        },
+        "post": {
+          "n": 10,
+          "mae_m": 24.4849694065421,
+          "rmse_m": 37.963542754745994,
+          "mape_pct": 14.459499259031292,
+          "bias_m": -4.14729273046501,
+          "bias_pct": 5.867738151341411,
+          "loa_m": [
+            -82.11135659056485,
+            73.81677112963483
+          ],
+          "loa_pct": [
+            -59.99114490409799,
+            71.72662120678082
+          ]
+        }
+      },
+      "epochs": {
+        "pre": {
+          "position_epochs": 2113,
+          "speed_epochs": 2103,
+          "position_paired_epochs": 2113,
+          "position_rmse_m": 6.024618626678756,
+          "speed_paired_epochs": 2103,
+          "speed_mae_mps": 0.858567542163765,
+          "speed_paired_epochs_on_raw_support": 2071,
+          "speed_mae_mps_on_raw_support": 0.8493597348250056
+        },
+        "post": {
+          "position_epochs": 2113,
+          "speed_epochs": 2103,
+          "position_paired_epochs": 2113,
+          "position_rmse_m": 7.853599644273659,
+          "speed_paired_epochs": 2103,
+          "speed_mae_mps": 0.47829879279254517,
+          "speed_paired_epochs_on_raw_support": 2071,
+          "speed_mae_mps_on_raw_support": 0.47943969131265657
+        },
+        "raw": {
+          "position_paired_epochs": 2113,
+          "position_rmse_m": 5.141539451782944,
+          "speed_paired_epochs_on_raw_support": 2071,
+          "speed_mae_mps_on_raw_support": 0.34308391942005395
+        }
+      },
+      "gps_loss_live_distance": {
+        "pre": {
+          "n": 0,
+          "mae_m": null
+        },
+        "post": {
+          "n": 0,
+          "mae_m": null
+        }
+      }
+    }
+  }
+}

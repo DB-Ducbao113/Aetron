@@ -149,3 +149,27 @@ python tooling/benchmark/historical_core_replay.py
   --walking <collected_data.zip> --cycling <normalized-cycling-dir> --hervanta <hervanta-fixes.json>
   --flutter <flutter-executable> --out <local-output-dir>
 ```
+
+## Table C — Integrated system benchmarks by activity
+
+Both version arms use the Walking host protocol's exact runtime pins, PRE `52b774a877fb0898836e82a51ec6a774a5af9246` and POST `e595ff1e5e73261fb936e01d85b53a6487e49dea`. These studies run Record start/stop and each commit's worker. POST metrics were checked after native host Isar readback. PRE's historical Isar collection IDs were rejected on this host, so PRE terminal estimates are the original repository save DTOs. Comparisons cover whole-version changes. Table B remains the narrower historical GPS test and retains its regressions. [Walking study](INTEGRATED_SYSTEM_BENCHMARK_20261203.md) · [Running study](INTEGRATED_RUNNING_BENCHMARK_20261203.md) · [Cycling study](INTEGRATED_CYCLING_BENCHMARK_20261203.md)
+
+| Mode | Metric | Published Benchmark | Aetron PRE | Aetron POST | Improvement |
+| --- | --- | --- | ---: | ---: | --- |
+| Walking | Client distance MAE, 146 matched tracks | — | 57.40 m | 44.72 m | 12.68 m lower |
+| Walking | Client distance MAPE, 131 Timed Walk tracks | 10.80% archived app output on same tracks, acquisition-window caveat | 16.82% | 13.88% | 2.93 pp lower |
+| Walking | Worker distance MAE, 146 matched tracks | — | 168.67 m | 45.48 m | 123.19 m lower |
+| Running | Position RMSE | External mean HPE, KF/FGO 9.77/9.34 m Running and 7.43/6.01 m Jogging | — | — | — |
+| Running | Distance, speed, step/cadence and Auto-Pause accuracy | — | — | — | — |
+| Running | OxIOD IMU-only terminal records, host functional | — | 7/7 | 7/7 | — |
+| Cycling | Phase-only client distance MAE, 4 windows | — | 17.61 m | 2.47 m | 15.14 m lower |
+| Cycling | Phase-only client distance MAPE | — | 39.53% | 5.53% | 34.00 pp lower |
+| Cycling | Phase-only worker distance MAE | — | 23.63 m | 2.47 m | 21.16 m lower |
+| Cycling | Phase-only displayed position RMSE, 793 common epochs | — | 4.03 m | 5.96 m | **1.93 m worse** |
+| Cycling | Phase-only HUD speed MAE, 789 common epochs | — | 0.389 m/s | 0.130 m/s | 0.259 m/s lower |
+| Cycling | Phase+code client distance MAPE, 10 windows | — | 16.89% | 14.46% | 2.43 pp lower |
+| Cycling | Phase+code displayed position RMSE, 2,113 epochs | — | 6.02 m | 7.85 m | **1.83 m worse** |
+| Cycling | SignAlign reported position accuracy | External summary 0.64 m, statistic unverified | — | — | — |
+| Cycling | Client–worker distance within 1 mm, phase+code | — | 1/10 | 10/10 | 9 additional agreements |
+
+Cycling raw FLP position RMSE was 3.70 m on the phase-only support and 5.14 m on phase+code, lower than both displayed estimates. Protected evaluation remains open because all TU Wien Cycling rides were previously exposed. The Cycling study found no eligible natural GNSS-loss windows or stop/resume labels. OxIOD supported a Running IMU-only lifecycle and confirmed Xu remained observational. Magsi–Díez reported the outdoor Running/Jogging results on their own unreleased GNSS/IMU and reference trajectories. [Magsi–Díez Tables 3–4](https://doi.org/10.3390/s26020431) · [Source inventory](integrated_running_cycling_sources_20261203.json)

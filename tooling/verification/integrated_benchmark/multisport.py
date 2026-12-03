@@ -229,7 +229,14 @@ def main():
     audit, inputs, refs = reader(args.source, args.catalog)
     audit.update(pre=PRE, post=POST)
     if args.replay_dir:
-        if audit != json.loads(args.manifest.read_text()):
+        frozen = json.loads(args.manifest.read_text())
+        # A full publisher ZIP and the exact checked subset contain the same
+        # relevant bytes. Their container digests are expected to differ.
+        if args.mode == 'cycling':
+            for key in ('archive_sha256', 'verified_full_md5'):
+                audit.pop(key)
+                frozen.pop(key)
+        if audit != frozen:
             raise ValueError('Inputs differ from the frozen cohort')
         args.replay_dir.mkdir(parents=True, exist_ok=True)
         with (args.replay_dir / 'input.jsonl').open('w') as stream:

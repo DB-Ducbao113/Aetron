@@ -808,6 +808,10 @@ On runtime `10e2980` the standard Flutter suite completed with 976 PASS, 31 SKIP
 
 Submitted host benchmark on Dryad v6 protocol `CAR24-PAIR-v1`. The 146 complete-channel tracks had PRE/POST terminal client MAE of 57.40/44.72 m and MAPE of 15.49/12.69%. Both pins yielded 203/203 terminal records and 203/203 canonical worker outputs. PRE native Isar coverage was 0/203 due to its historical collection IDs. POST Isar readback was 203/203. POST client–worker agreement was 197/203 to 1 mm, with zero claims of exact raw replay. Archived Timed Walk had lower wheel error on the 131 matched complete-channel tracks. P8 device gates and protected G06/Z3 remain open. [Integrated report](INTEGRATED_SYSTEM_BENCHMARK_20261203.md)
 
+## 5.42 Integrated Running and Cycling host replay, 2026-12-03
+
+`RUN-CYCLE-PAIR-v1` completed 7 OxIOD Running and 14 TU Wien Cycling windows per pin through actual Record and worker endpoints. POST Isar readback was 21/21 and historical PRE readback was blocked by invalid schema collection IDs. OxIOD lacks phone GNSS and native step input; POST preserved 9,286 Xu observations as telemetry with zero metric steps. The original Magsi–Díez recordings remain author-request-only. Cycling phase-only client MAE improved from 17.61 m to 2.47 m, and displayed position RMSE regressed from 4.03 m to 5.96 m. All ten TU Wien devices/rides are exposed. No new algorithm or protected/physical gate was adopted. [Running](INTEGRATED_RUNNING_BENCHMARK_20261203.md) · [Cycling](INTEGRATED_CYCLING_BENCHMARK_20261203.md)
+
 ## 6. Per-WP review packet (copy for each submission)
 
 ```text

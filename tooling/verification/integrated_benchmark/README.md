@@ -31,3 +31,35 @@ Verified execution delivered 203 terminal records and 203 worker results per pin
 ```sh
 python3 -m unittest discover -s tooling/verification/integrated_benchmark -p 'test_*.py'
 ```
+
+## Running and Cycling
+
+Use the same detached checkouts and SDK as above. The [frozen extension protocol](../../../docs/research/INTEGRATED_RUNNING_CYCLING_PROTOCOL_20261203.md) records replay and scoring assumptions. `multisport.py` accepts the original TU Wien full publisher ZIP or the 14 verified Cycling log and reference members in a ZIP with their original paths. The latter uses the checked-in ZIP directory receipt. For Running, extract `Oxford Inertial Odometry Dataset/running/data1/{raw,syn}` from the published OxIOD 2.0 archive to an ignored data directory, retaining the archive root name. The OxIOD receipt verifies the original CRC and size for all 28 IMU and reference members. Phone event rows, archive contents and reference paths belong in local data, outside Git.
+
+```sh
+# Supply the full TU Wien archive or the verified local subset used in the run.
+cycle_archive=tooling/data/tu_wien_scenarios_20261117/bike_fix_reference_source.zip
+run_root=tooling/data/oxiod_running_2_0
+benchmark=tooling/verification/integrated_benchmark
+reference_docs=docs/research
+
+python3 "$benchmark/multisport.py" cycling "$cycle_archive" \
+  "$reference_docs/integrated_cycling_coverage_20261203.json" \
+  --catalog "$reference_docs/integrated_cycling_archive_members_20261203.json" \
+  --replay-dir "$out/cycling"
+python3 "$benchmark/multisport.py" running "$run_root" \
+  "$reference_docs/integrated_running_coverage_20261203.json" \
+  --catalog "$reference_docs/integrated_running_archive_members_20261203.json" \
+  --replay-dir "$out/running"
+for mode in running cycling; do
+  python3 "$benchmark/replay.py" "$out/$mode/input.jsonl" "$out/$mode" \
+    --pre "$out/pre" --post "$out/post"
+  python3 "$benchmark/score_multisport.py" "$mode" \
+    "$reference_docs/integrated_${mode}_coverage_20261203.json" \
+    "$out/$mode" "$out/$mode/summary.json" "$out/$mode/sessions.csv"
+done
+```
+
+The original archives are available through the [TU Wien publisher](https://researchdata.tuwien.ac.at/records/0g1we-dm372) and the [OxIOD 2.0 download](https://drive.google.com/file/d/1UCHY3ENCybcBNyiC2wx1gQEWSLqzJag0/view). The frozen manifests and release receipts distinguish full-file MD5, per-member CRC/size and measured SHA-256. The evaluator handles terminal records, rejects a mismatched roster or reference distance, and computes position/speed error from the common PRE/POST epoch mask. `—` in CSV and `null` in JSON indicate unavailable metrics. A nonzero Running metric step count on the IMU-only OxIOD replay fails scoring. The two host outputs can have different receipt hashes on reruns because session identifiers are assigned at runtime. Compare scored fields and support across reruns.
+
+The extension verification completed 7 Running and 14 Cycling windows per pin and reproduced three earlier Walking outputs per pin. Analyzer reported zero issues. Standard Flutter passed 1,001 with six skips and zero failures (`--exclude-tags external-data --concurrency=2`). Deno passed 148/148 and Python passed 6/6. Native device, hosted persistence and external-tag sweeps were outside these runs.
