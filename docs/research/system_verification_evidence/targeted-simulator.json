@@ -50,6 +50,18 @@
     {
       "file": "targeted-stop.jpg",
       "sha256": "e868350156cfaaec80b4f0e609f5892089eaeb1eb8e06bb57a2100116b166f93"
+    },
+    {
+      "file": "targeted-published-cycling-readback.jpg",
+      "sha256": "001633d296309f12c71f88153eb9a5013d81d9591c8b877cf6752b0568239942"
     }
-  ]
+  ],
+  "published_runtime_history_readback": {
+    "route": "History to Workout details after relaunch",
+    "distance": "0.75 km",
+    "duration": "44s",
+    "split_count": "1 split",
+    "split_speed": "61 km/h",
+    "screenshot": "targeted-published-cycling-readback.jpg"
+  }
 }
