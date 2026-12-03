@@ -2,6 +2,8 @@
 
 **Release remains blocked.** The three adopted defaults in runtime `b2f2a97` serve as the frozen controls for the exhaustive search. No new unified winner build, device run, hosted deployment or merge into `main` is authorized by this checkpoint. [Control configuration and build](FINAL_SELECTED_ALGORITHMS.md) · [Control application benchmark](FINAL_INTEGRATED_SYSTEM_BENCHMARK.md)
 
+Later baseline validation recovered the historical GNSS fixtures and reran the full Flutter suite. All nine GNSS cases passed. The resulting suite has 1,028 passes, 25 skips and two missing owner-device Isar fixture failures. The table below records the original release snapshot. [Restored-input regression](AUTOMATED_FLUTTER_REGRESSION_20261203.md) · [Current execution ledger](RESEARCH_EXECUTION_STATUS.md)
+
 | Gate | Check at this checkpoint |
 | --- | --- |
 | Exhaustive selection | Running. The complete register has terminal evidence for only the cells identified in the [progress snapshot](EXHAUSTIVE_CONFIGURATION_PROGRESS.json). |
