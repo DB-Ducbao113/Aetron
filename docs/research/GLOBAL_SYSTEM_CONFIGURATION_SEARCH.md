@@ -1,0 +1,7 @@
+# Global system configuration search
+
+Development starts at `f2db2a27c4b6933df24b97175075600168bd1669`. The existing 34 configurations and scoped comparisons are the starting evidence. Evaluation stays on exposed development cohorts. Record, persistence and the worker run under temporary instrumentation in detached worktrees. Reserved cohorts and independent validation are outside this checkpoint. [Initial study](SYSTEM_FACTORIAL_EXPERIMENT_RESULTS.md) · [Development and holdout gates](MASTER_RESEARCH_PLAN.md)
+
+## Walking pedestrian cross
+
+Freeze the full Forest Oak/Oxford × Renaudin/fallback × source/window cadence × GNSS-first/environment-first Cartesian product before inspecting the six missing configurations. The ten matching cells from the previous study can be reused on the 203 empirical tracks only if the exact archived input lines match the new input. Profile diagnostics from that study are outside this stage. The six new cells use the original 203-track Caramaschi stream without profile substitution. Complete-input and partial-input results are scored separately. Report all four main effects and all crossed contrasts on paired participant groups. Compare archived Timed Walk outcomes on matched tracks with the existing acquisition-window caveat. [Registered matrix and input digest](global_walking_closure_matrix.json) · [Source protocol](INTEGRATED_SYSTEM_BENCHMARK_PROTOCOL_20261203.md)
