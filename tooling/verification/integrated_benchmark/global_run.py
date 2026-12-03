@@ -142,10 +142,16 @@ def main():
     parser.add_argument("checkout", type=Path)
     parser.add_argument("registry", type=Path)
     parser.add_argument("--cell", action="append")
+    parser.add_argument("--manifest", type=Path, help="Frozen input manifest for the global screen")
     args = parser.parse_args()
     root = args.inputs.resolve()
-    registered = json.loads(args.registry.read_text())["modes"][args.mode]["registered_screen_cells"]
-    frozen = json.loads((root / "input_manifest.json").read_text())[args.mode]
+    registry = json.loads(args.registry.read_text())
+    registered = registry["modes"][args.mode]["registered_screen_cells"]
+    generated = json.loads((root / "input_manifest.json").read_text())
+    frozen = json.loads(args.manifest.read_text()) if args.manifest else registry.get("input_manifest", generated)
+    if generated != frozen:
+        raise ValueError("Generated input manifest differs from the frozen manifest")
+    frozen = frozen[args.mode]
     source = root / f"{args.mode}.jsonl"
     if sha256(source) != frozen["input_sha256"]:
         raise ValueError("Experimental input checksum does not match the registry")
@@ -158,7 +164,8 @@ def main():
         receipt = out / "post-receipt.json"
         if receipt.is_file():
             old = json.loads(receipt.read_text())
-            if not (old["cell"] == cell and old["input_sha256"] == frozen["input_sha256"] and
+            if not (old["runtime_sha"] == PIN and old["cell"] == cell and
+                    old["input_sha256"] == frozen["input_sha256"] and
                     old["host_result_sha256"] == sha256(out / "post-results.jsonl")):
                 raise ValueError(f"Mismatched existing receipt: {out}")
             continue

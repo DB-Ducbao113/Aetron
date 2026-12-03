@@ -184,3 +184,7 @@ SHL adds 88 Running Record episodes with independent broad activity labels. POST
 The [system factorial protocol](SYSTEM_FACTORIAL_EXPERIMENT_PROTOCOL_20261203.md) defines the separate interaction experiments using the pinned current control.
 
 The [executed factorial study](SYSTEM_FACTORIAL_EXPERIMENT_RESULTS.md) reports 34 configurations and retains measured regressions. Cartesian CV with Monotone PCHIP is the Cycling candidate for independent validation. Walking and Running retain their current controls.
+
+## Global development configuration search
+
+The expanded Record search retained current Running and froze two display-oriented development candidates. Walking uses accepted fixes for live position with the existing measurement authorities. Cycling combines Cartesian CV and monotone PCHIP. The candidates are supported on exposed cohorts, with unchanged saved-distance error on the registered primary comparisons and no new custody failures. Running's legacy preprocessing alternative improved coverage but increased false stationary detections on the expanded SHL roster. Independent validation is blocked pending an approved untouched cohort and protocol. [Global systems report](GLOBAL_SYSTEM_CONFIGURATION_SEARCH.md) · [Candidate freeze](global_system_development_selection.json)

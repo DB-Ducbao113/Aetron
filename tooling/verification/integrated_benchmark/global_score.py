@@ -10,11 +10,12 @@ import random
 from statistics import mean, median
 
 from dataset import sha256
+from factorial_run import PIN
 from factorial_score import reconstructed, step_guard
 from global_inputs import load
 from global_matrix import AXES, fix_configuration
 from multisport import distance
-from shl_score import classification, score_session
+from shl_score import classification, score_session, transitions
 
 LOSSES = {
     "distance_mae_m": 1.0, "position_rmse_m": 1.0, "speed_mae_mps": 0.1,
@@ -32,7 +33,7 @@ def runtime_rows(folder, cell, input_hash):
     if not receipt.is_file():
         return None
     proof = load(receipt)
-    if (proof["cell"] != cell or proof["input_sha256"] != input_hash or
+    if (proof["runtime_sha"] != PIN or proof["cell"] != cell or proof["input_sha256"] != input_hash or
             proof["host_result_sha256"] != sha256(result)):
         raise ValueError(f"Unverified result: {folder}")
     with result.open() as f:
@@ -61,16 +62,18 @@ def offer(estimate, reference, mask):
 
 
 def session(record, ref, cell):
-    client, worker = record.get("client", {}), record.get("worker", {})
+    client, worker = record.get("client") or {}, record.get("worker") or {}
     claim = client.get("coverage") or {}
     distance_m = ref.get("distance_m")
     steps = ref.get("steps")
     step_eligible = cell["mode"] == "walking" and ref["dataset"] in ("OxfordWPD", "ShakeUnlock")
     step_supported = step_eligible and (ref["dataset"] == "OxfordWPD" or cell["detector"] != "native")
-    classified = None
+    classified, boundary_response, available_sensors = None, {}, {}
     if "shl" in ref:
         s = ref["shl"]
-        classified, _, _, _, _, _ = score_session(record, s["start"], s["end"], s["labels"])
+        classified, _, available_sensors, _, _, epochs = score_session(
+            record, s["start"], s["end"], s["labels"])
+        boundary_response = {task: transitions(values) for task, values in epochs.items()}
     result = {
         "id": record["id"], "cohort": ref["dataset"] + (":" + ref["tier"] if ref.get("tier") else ""),
         "dataset": ref["dataset"], "group": ref["group"], "stationary": ref.get("stationary", False),
@@ -83,11 +86,15 @@ def session(record, ref, cell):
         "integrity": step_guard(record, cell["mode"]), "reconciliation": (worker.get("reconciliation") or {}).get("reason"),
         "unknown_fraction": (claim["unknown_active_ms"] / claim["elapsed_active_ms"]
                              if claim.get("elapsed_active_ms", 0) > 0 else None),
+        "isar_readback": client.get("storage") == "isar_readback",
+        "distance_agreement_mm": worker.get("equal_at_mm"),
+        "step_agreement": client["steps"] == worker["steps"] if client and worker else None,
         "host_ms": (record["host_record_save_us"] / 1000 if record.get("host_record_save_us") else None),
         "us_per_event": (record["host_record_save_us"] / record["offered_events"]
                          if record.get("host_record_save_us") and record.get("offered_events") else None),
         "offered_position": len(ref.get("rtk", {})), "offered_reconstructed": len(ref.get("masked_rtk", {})),
-        "classified": classified, "timed_walk_m": ref.get("timed_walk_m"), "calls": record.get("factorial_calls", {}),
+        "classified": classified, "boundary_response": boundary_response, "available_sensors": available_sensors,
+        "timed_walk_m": ref.get("timed_walk_m"), "calls": record.get("factorial_calls", {}),
         **offer(record, ref.get("rtk", {}), ref.get("masked_rtk", {})),
     }
     if distance_m is not None and result["distance_m"] is not None:
@@ -135,6 +142,9 @@ def reduce(rows, support):
         "host_record_median_ms": median([r["host_ms"] for r in rows if r["host_ms"] is not None])
                                  if any(r["host_ms"] is not None for r in rows) else None,
         "host_avg_us_per_event": finite_avg(r["us_per_event"] for r in rows),
+        "isar_readbacks": sum(r["isar_readback"] for r in rows),
+        "distance_agreement_mm": sum(r["distance_agreement_mm"] is True for r in rows),
+        "step_agreement": sum(r["step_agreement"] is True for r in rows),
         "integrity": dict(Counter(r["integrity"] or "ok" for r in rows)),
         "worker_policy": dict(Counter(r["reconciliation"] or "unavailable" for r in rows)),
     }
@@ -154,6 +164,18 @@ def reduce(rows, support):
         outcome[name + "_f1_loss"] = 1 - c["f1"] if c["f1"] is not None else None
         negative = c["fp"] + c["tn"] + c["unknown_negative"]
         outcome[name + "_false_rate"] = c["fp"] / negative if negative else None
+    sensor_counts = sum((Counter(r["available_sensors"]) for r in rows), Counter())
+    if sensor_counts:
+        outcome["sensor_available_epochs"] = dict(sensor_counts)
+    for task in ("gps_stationary", "iod_indoor"):
+        samples = [r["boundary_response"][task] for r in rows if task in r["boundary_response"]]
+        if samples:
+            counts = sum((c for c, _ in samples), Counter())
+            lags = [lag for _, delays in samples for lag in delays]
+            outcome[task + "_boundary_proxy"] = {
+                **{k: counts[k] for k in ("eligible", "already_in_target", "missed", "detected")},
+                "median_delay_s": median(lags) if lags else None,
+            }
     archive = [r for r in rows if r["timed_walk_m"] is not None and r["reference_m"] is not None and
                r["distance_m"] is not None]
     if archive:
@@ -195,31 +217,48 @@ def rank(control, outcomes, guards):
                                          key=lambda k: (*averages[k], k), default=None)}
 
 
-def grouped_effect(ids, years, index, support):
+def contrast_summary(group_deltas):
+    bounds = None
+    if len(group_deltas) >= 5:
+        seed = random.Random(20261203)
+        draws = sorted(mean(seed.choices(group_deltas, k=len(group_deltas))) for _ in range(2000))
+        bounds = [draws[49], draws[1949]]
+    return {"effect": mean(group_deltas), "groups": len(group_deltas), "bootstrap_95": bounds}
+
+
+def grouped_effect(ids, weights, index, support):
     report = {}
-    for field in ("distance_abs", "position_squared", "speed_abs", "step_abs", "unknown_fraction"):
+    for field in ("distance_abs", "position_squared", "speed_abs", "reconstructed_squared",
+                  "step_abs", "unknown_fraction"):
         by_cohort = defaultdict(lambda: defaultdict(list))
         for record, first in index[ids[0]].items():
             selected = [index[k][record] for k in ids]
-            if field in ("position_squared", "speed_abs"):
-                key = "position" if field == "position_squared" else "speed"
+            if field in ("position_squared", "speed_abs", "reconstructed_squared"):
+                key = field.rsplit("_", 1)[0]
                 clock = support[first["cohort"]][key][record]
-                values = [finite_avg(r[key][t] for t in clock) for r in selected]
+                values = [finite_avg(r[key].get(t) for t in sorted(clock)) for r in selected]
             elif field == "distance_abs":
                 values = [abs(r["distance_error"]) if "distance_error" in r else None for r in selected]
             else:
                 values = [r[field] for r in selected]
             if all(v is not None for v in values):
-                by_cohort[first["cohort"]][first["group"]].append(sum(x * y for x, y in zip(years, values)))
+                by_cohort[first["cohort"]][first["group"]].append(sum(x * y for x, y in zip(weights, values)))
         for cohort, people in by_cohort.items():
-            grouped = [mean(v) for v in people.values()]
-            interval = None
-            if len(grouped) >= 5:
-                seed = random.Random(20261203)
-                dist = sorted(mean(seed.choices(grouped, k=len(grouped))) for _ in range(2000))
-                interval = [dist[49], dist[1949]]
-            report.setdefault(cohort, {})[field] = {"effect": mean(grouped), "groups": len(grouped),
-                                                    "bootstrap_95": interval}
+            report.setdefault(cohort, {})[field] = contrast_summary([mean(v) for v in people.values()])
+    for task in ("gps_stationary", "iod_indoor"):
+        counts = defaultdict(lambda: [Counter() for _ in ids])
+        for record, first in index[ids[0]].items():
+            if not first.get("classified"):
+                continue
+            for cell, total in zip(ids, counts[first["cohort"], first["group"]]):
+                total.update(index[cell][record]["classified"][task])
+        by_cohort = defaultdict(list)
+        for (cohort, _), totals in counts.items():
+            f1 = [classification(total)["f1"] for total in totals]
+            if all(value is not None for value in f1):
+                by_cohort[cohort].append(sum(weight * value for weight, value in zip(weights, f1)))
+        for cohort, deltas in by_cohort.items():
+            report.setdefault(cohort, {})[task + "_f1"] = contrast_summary(deltas)
     return report
 
 
@@ -303,10 +342,15 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     for name in ("screen", "registry", "output"):
         p.add_argument(name, type=Path)
+    p.add_argument("--manifest", type=Path, help="Frozen input manifest for the global screen")
     a = p.parse_args()
-    frozen = load(a.screen / "input_manifest.json")
+    registry = load(a.registry)
+    generated = load(a.screen / "input_manifest.json")
+    frozen = load(a.manifest) if a.manifest else registry.get("input_manifest", generated)
+    if generated != frozen:
+        raise ValueError("Generated input manifest differs from the frozen manifest")
     report, rows = {}, []
-    for mode, study in load(a.registry)["modes"].items():
+    for mode, study in registry["modes"].items():
         report[mode], trace = score(mode, study["registered_screen_cells"], a.screen, frozen,
                                    load(a.screen / f"{mode}-reference.json"))
         rows.extend({"mode": mode, **r} for r in trace)
@@ -315,15 +359,25 @@ def main():
     fields = ["config", "mode", "cohort", "group", "id", "distance_m", "worker_m", "reference_m",
               "distance_ape", "distance_claim", "step_abs", "steps", "reference_steps", "unknown_fraction",
               "host_ms", "us_per_event", "integrity", "reconciliation", "pauses", "xu_observations",
+              "isar_readback", "distance_agreement_mm", "step_agreement", "position_support", "offered_position",
+              "reconstructed_support", "offered_reconstructed", "still_f1", "still_coverage", "indoor_f1",
+              "indoor_coverage",
               "position_rmse_m", "speed_mae_mps", "reconstructed_rmse_m"]
     with (a.output / "global_system_per_session.csv").open("w", newline="") as f:
         out = csv.DictWriter(f, fields, lineterminator="\n")
         out.writeheader()
         for row in rows:
+            for task, name in (("gps_stationary", "still"), ("iod_indoor", "indoor")):
+                if row["classified"]:
+                    result = classification(row["classified"][task])
+                    for field in ("f1", "coverage"):
+                        row[f"{name}_{field}"] = result[field]
             for key, target in [("position", "position_rmse_m"), ("speed", "speed_mae_mps"),
                                 ("reconstructed", "reconstructed_rmse_m")]:
                 values = row[key].values()
                 row[target] = (mean(values) if key == "speed" else math.sqrt(mean(values))) if values else None
+                if key != "speed":
+                    row[key + "_support"] = len(values)
             out.writerow({k: row[k] if row.get(k) is not None else "—" for k in fields})
 
 

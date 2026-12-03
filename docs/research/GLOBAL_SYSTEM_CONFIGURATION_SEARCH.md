@@ -72,3 +72,55 @@ The approved platform-profile IOD benchmark reran CIOD, HAR-PMD and ADVIO with t
 | ADVIO, iOS full app | 1,619 | 85.79% | 42.60% | Different input support |
 
 The four public IOD tests passed. The archived estimates, platform variants, sensor availability, actual input digests and cluster intervals appear in the [fresh repeat](global_system_iod_component_results.json) and the [original protocol](WP13_RESULTS_20261201.md). The available CiTIUS reference is the exposed historical step assay, scoring 52 annotated bouts with Forest Oak MAE 2.60 steps, SVM 4.64 and RF 4.67. The scoped source fetch returned empty directory listings and the archive requests returned HTTP 404, and the prepared file was absent. Its protected split was left unopened. [CiTIUS development evidence](v2_locomotion/walking_oak_results_20261202.json)
+
+## Expanded development results and candidate freeze
+
+All seven registered configuration evaluations completed. They supplied 3,070 paired-development rows with 3,070 Isar readbacks, including 56 Cycling rows reused by exact receipt. Each finalist used the same inputs as its control. Across the Walking closure, screen, auxiliary cross and finalist expansion, this study reports 16,086 observations, including 14,000 new Record replays and 2,086 verified reused observations. A recording replayed under multiple settings contributes one row per configuration. [Expanded configuration-by-dataset matrix](global_system_confirmation_results.json) · [Expanded per-session outcomes](global_system_confirmation_sessions.csv) · [Frozen candidate configurations and evidence hashes](global_system_development_selection.json)
+
+| Mode | Endpoint and support | Current control | Development candidate | Decision |
+| --- | --- | ---: | ---: | --- |
+| Walking | TU Wien phase-only position RMSE, 1,535 epochs | 3.355 m | **2.997 m** | Freeze w10. Accepted fixes bypass the display estimator. |
+| Walking | PedROAM position stress RMSE, 2,753 epochs | 17.103 m | **16.720 m** | One connected route group. |
+| Walking | Caramaschi client MAE / MAPE, 146 complete-input tracks | 44.72 m / 12.69% | 44.72 m / 12.69% | Same saved distance. Both had 704/818 worker distance agreements within 1 mm across all Walking datasets. |
+| Running | SHL still F1 / coverage, 88 windows | 17.20% / 99.10% | 17.03% / 99.62% for r01 | Retain r00. Legacy preprocessing increased still false positives from 1,562 to 1,581, with recall fixed at 90.61%. |
+| Running | SHL indoor F1, 2,195 epochs | 0% | 0% for r01 | Both missed all 169 labelled indoor epochs. |
+| Cycling | TU Wien phase-only / phase-plus-code live position RMSE, 793 / 2,113 epochs | 5.959 / 7.854 m | **4.942 / 6.292 m** | Freeze Cartesian CV with its own observation update and monotone PCHIP. |
+| Cycling | Reconstruction RMSE at 8 / 20 withheld reference epochs | 3.562 / 5.655 m | 3.561 / **5.572 m** | Same reconstruction coverage, with complete client–worker agreement on all 28 windows. |
+| Cycling | Native phase-only / phase-plus-code distance MAE | 2.47 / 24.48 m | 2.47 / 24.48 m | HUD speed MAE held at 0.122 / 0.501 m/s on the registered nominal chord-speed support. |
+
+Running r01 also improved terminal moving F1 from 99.38% to 99.59% and reduced the unknown active-time fraction. Its loss of still precision over the full exposed SHL roster reverses the slight screen gain, so the freeze keeps the current preprocessing. There were no Auto-Pause entries on SHL and no qualifying boundary windows under the registered 10-second before / 30-second after rule. Transition delay and physical Auto-Pause accuracy are **—**. OxIOD supplied seven IMU-only workouts with no GPS-position truth join and 100% unknown active state. Genuine native steps, cadence, step-adjusted arbitration and moving distance, speed and position accuracy remain **—** for Running. The full Moving F1 is mostly driven by locomotion intervals and does not establish reliable stop recognition.
+
+The phase-only estimator benefit for Cycling has two independent ride groups. The phase-plus-code estimates have four groups and a noisier reference. Host replay/save timing rose from 123 to 162 ms at the phase-only median and from 69 to 88 ms in phase-plus-code for the CV+PCHIP arm. Walking complete-input host medians were 198 and 187 ms. These instrumented runs share the local host and include replay plus Isar save. They do not establish phone processing latency, energy or the isolated cost of PCHIP. Timing and guard outcomes remain available per cell and recording for a dedicated budget check.
+
+## Main effects, interactions and Pareto fronts
+
+The screen's anchored effects compare one setting at the control context, with correction and estimator treated jointly when their interfaces require it. Planned interaction estimates are the difference of paired differences. The Walking closure instead averages each contrast across the other crossed levels. The scorer uses the same valid reference epochs within each comparison, aggregates within physical participant or route groups, and reports seeded 95% cluster intervals only where at least five groups are represented. A single PedROAM group, two phase-only Cycling rides and three SHL participant groups cannot support those intervals in this protocol.
+
+| Paired contrast | Outcome | Effect | Group uncertainty |
+| --- | --- | ---: | --- |
+| Walking, raw accepted-fix display vs Heading AEKF | TU Wien position MSE | −2.291 m² | Five groups, 95% [−3.962, −0.825] m² |
+| Walking, legacy P01 × Oxford | Complete-input wheel absolute error, screen | 0.000 m | Seven groups, 95% [0, 0] m |
+| Walking, Oxford × environment preference | Complete-input wheel absolute error, full cross | +0.033 m | Fourteen groups, 95% [−0.316, 0.505] m |
+| Running, IMM × MagIO | SHL still / indoor F1, screen | 0.000 / 0.000 | Three groups / one group, interval — |
+| Cycling, legacy preprocessing × Cartesian CV | Live position MSE, phase-only / phase-plus-code | +3.254 / +16.552 m² | Two / four groups, interval — |
+| Cycling, adaptive quality × P02 adaptations off | Live position MSE, phase-only / phase-plus-code | +2.887 / −56.964 m² | Two / four groups, interval — |
+| Cycling, state estimator × reconstruction | Saved display and distance, prior complete crossed block | 0 at reported precision | Separate live and saved routing paths |
+
+The position effects and correction interaction show why single-component rankings do not transfer reliably. On the phase-plus-code screen, plain CV and IGG-III had equal scores, while the IAE-only variant degraded live position. Bypassing reconstruction loses withheld display coverage. Following guard exclusions, the screen accuracy-and-coverage fronts are Walking **w01, w02, w10, w20, w24, w28**, Running **r01, r02, r16, r19, r20, r21, r22, r24**, and Cycling **c05, c06, c09, c10, c14, c18, c21, c25, c27**. The expanded fronts are **w10**, **r00 / r01**, and **c-confirm-pchip**. Pareto attributes and all comparisons are in the JSON. These fronts cover the measured candidates and supported objectives. Runtime timing is reported separately because these runs did not hold host load or deployment hardware constant. [Earlier Cycling state × route block](SYSTEM_FACTORIAL_EXPERIMENT_RESULTS.md#cycling)
+
+## Scientific comparisons and remaining limitations
+
+| Comparator | Published or reproduced outcome | Interpretation for the frozen candidates |
+| --- | --- | --- |
+| Archived Timed Walk | 36.94 m MAE and 10.80% MAPE on 131 tracks | w10 reproduces control's 47.20 m / 13.88% on the same tracks and wheel totals. The archive's acquisition window and signal gate differ. |
+| Offline Caramaschi QSS | 10.37% MAPE on 198 GNSS tracks | External aggregate, with different filtering and support. |
+| Magsi–Díez KF / batch FGO | 9.77 / 9.34 m mean horizontal position error in Running | External. The phone/RTK source is available by author request and the paper's mean error is a different statistic from RMSE. |
+| TU Wien raw phone replay | 3.70 / 5.14 m live-position RMSE on corresponding native phase-only / phase-plus-code support | Same-data reproduced diagnostic. CV+PCHIP improves the current engine but the raw comparator has lower error. |
+| Oxford WPD, Cambridge and PedEval | Author counts or archive-derived annotations | The auxiliary Record projection uses the indicated archive rosters. Different published subsets, acquisition conditions and Oxford's two-person cadence coverage limit transfer. |
+| SHL locomotion recognition | Author transportation and locomotion classification | External task. Eight-class activity recognition does not provide a matched stationary, Auto-Pause or IOD score. |
+
+[Caramaschi data and wheel protocol](https://datadryad.org/dataset/doi:10.5061/dryad.n2z34tn5q) · [Walking comparator audit](INTEGRATED_SYSTEM_BENCHMARK_20261203.md#archived-timed-walk-comparison) · [Magsi–Díez methods and tables](https://www.mdpi.com/1424-8220/26/2/431) · [Cycling raw comparison](INTEGRATED_CYCLING_BENCHMARK_20261203.md) · [SHL protocol audit](INTEGRATED_RUNNING_BENCHMARK_20261203.md)
+
+ULISS uses short foot-reference lengths, including near-zero totals that make MAPE large. Keep the six individual errors and MAE as scoped evidence. Independent step length, step-owned timing during realistic Running GNSS gaps, true exercise stop/resume, physical device timing and the unavailable CiTIUS Record inputs remain open. Comparator-only methods in the registry stay outside the configuration product and point to their prior results and incompatible measurement contracts. The authoritative matrix enumerates the compatible runtime levels and exclusion classes. The search sampled the registered product and leaves every unscreened combination without a score. Independent validation is blocked by the empty approved holdout membership and outstanding G04 protocol/margin approval. This candidate freeze concerns development only. [Coverage ledger](global_system_dataset_coverage.tsv) · [Holdout status](RESEARCH_EXECUTION_STATUS.md) · [Replay commands](../../tooling/verification/integrated_benchmark/README.md#global-development-search)
+
+The Flutter regression suite passed 1,001 tests with six skipped. The optional public IOD repeat passed four tests. Flutter analysis reported no issues, the Deno suite passed 148 tests, and the Python benchmark suite passed 20. The application and worker source trees match the starting checkpoint.

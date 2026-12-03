@@ -86,7 +86,10 @@ def prepare(args):
         "cycling": load(args.screen / "input_manifest.json")["cycling"],
     }
     for name in ("cycling.jsonl", "cycling-reference.json"):
-        (root / name).symlink_to((args.screen / name).resolve())
+        target = root / name
+        source = (args.screen / name).resolve()
+        if not (target.is_symlink() and target.resolve() == source):
+            target.symlink_to(source)
     for cell in cycling:
         if cell["id"] == "c-confirm-pchip":
             continue

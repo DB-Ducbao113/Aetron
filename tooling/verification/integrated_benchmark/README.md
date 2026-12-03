@@ -106,3 +106,59 @@ cell. Each mode requires its own worktree when executed concurrently.
 The scorer uses the separate reference files and reports incomplete cells
 without filling their scores. Compare input hashes with the
 [frozen design](../../../docs/research/SYSTEM_FACTORIAL_EXECUTION_REGISTRY_20261203.md).
+
+### Global development search
+
+Work from the repository root with a detached worktree at
+`661f85e33d2cb1dfb6f2cb720879072d46142a67` for each concurrent mode. The
+Flutter and Deno prerequisites are the same as for the factorial runner.
+The preparers accept the earlier normalized archives. They deliberately keep
+sensor input and scoring references in separate files.
+
+```sh
+bench=tooling/verification/integrated_benchmark
+research=docs/research
+python3 "$bench/global_matrix.py" "$research/global_system_candidates.tsv" \
+  "$research/system_factorial_matrix_20261203.json" \
+  "$research/global_walking_closure_matrix.json" <generated-configuration-matrix>
+python3 "$bench/global_inputs.py" <screen-directory> <prepared-data-directory> \
+  <Caramaschi-input.jsonl> <Caramaschi-manifest.json> <factorial-cycling.jsonl> \
+  <TU-Wien-Cycling-references.json> "$research/system_factorial_matrix_20261203.json" \
+  <Hervanta-fixes.json>
+python3 "$bench/global_run.py" <mode> <screen-directory> <detached-worktree> \
+  "$research/global_system_compatibility_matrix.json" \
+  --manifest "$research/global_system_screen_input_manifest.json"
+python3 "$bench/global_score.py" <screen-directory> \
+  "$research/global_system_compatibility_matrix.json" <scored-directory> \
+  --manifest "$research/global_system_screen_input_manifest.json"
+```
+
+The recipe uses the measured Caramaschi input and manifest from the Walking
+integrated benchmark, the Cycling inputs and references from the prior
+factorial study, and the Hervanta fixture from the automated algorithm
+validation. The remaining directory names come from `global_inputs.py`, with
+access and prior exposure recorded in the [dataset ledger](../../../docs/research/global_system_dataset_coverage.tsv).
+Do not substitute fixture records for recordings with missing inputs.
+
+Use the following commands for the expanded finalist replay and the separate
+walking detector × cadence projection. Run `global_run.py` once per
+registered mode with its own worktree and the applicable registry.
+
+```sh
+python3 "$bench/global_confirm.py" <screen-directory> <screen-scored-json> \
+  "$research/global_system_compatibility_matrix.json" <expanded-directory> \
+  <prepared-data-directory> <Caramaschi-input.jsonl> <Caramaschi-manifest.json>
+python3 "$bench/global_run.py" <mode> <expanded-directory> <detached-worktree> \
+  "$research/global_system_confirmation_registry.json"
+python3 "$bench/global_score.py" <expanded-directory> \
+  "$research/global_system_confirmation_registry.json" <expanded-scored-directory>
+python3 "$bench/global_aux.py" <aux-directory> --data <prepared-data-directory> \
+  --archive <archived-Oak-author-jsonl> --registry "$research/global_system_compatibility_matrix.json"
+python3 "$bench/global_run.py" walking <aux-directory> <detached-worktree> \
+  "$research/global_system_aux_registration.json"
+python3 "$bench/global_aux.py" <aux-directory> --score <aux-scored-directory>
+```
+
+Compare every generated manifest to the tracked one before running Record.
+Worktree instrumentation is temporary. Keep raw inputs and intermediate
+sensor outputs local. The published tables and CSVs contain derived outcomes.

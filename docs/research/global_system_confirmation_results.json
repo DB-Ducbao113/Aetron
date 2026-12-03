@@ -1,0 +1,2912 @@
+{
+  "walking": {
+    "unrun": [],
+    "cells": {
+      "w00": {
+        "Caramaschi:integrated": {
+          "n": 146,
+          "distance_mae_m": 44.7170924872429,
+          "distance_mape_pct": 12.693594211261187,
+          "worker_mae_m": 45.48236135601408,
+          "step_mae": null,
+          "stationary_false_steps": null,
+          "step_missing": null,
+          "step_accuracy_support": 0,
+          "stationary_saved_step_observations": 0,
+          "xu_observations": 0,
+          "auto_pause_entries": 73,
+          "distance_availability": {
+            "available": 110,
+            "partial_estimate": 36
+          },
+          "distances_scored": 146,
+          "position_missing": null,
+          "position_support": 0,
+          "position_reference_support": 0,
+          "reconstructed_support": 0,
+          "reconstructed_reference_support": 0,
+          "reconstructed_missing": null,
+          "distance_partial": 0.2465753424657534,
+          "motion_unknown_fraction": 0.17630613915339297,
+          "host_record_median_ms": 197.64600000000002,
+          "host_avg_us_per_event": 9.514932396405058,
+          "isar_readbacks": 146,
+          "distance_agreement_mm": 145,
+          "step_agreement": 146,
+          "integrity": {
+            "ok": 145,
+            "worker_distance_mismatch": 1
+          },
+          "worker_policy": {
+            "client_recording_distance_preserved": 145,
+            "inconsistent_recording_distance": 1
+          },
+          "position_common": 0,
+          "position_rmse_m": null,
+          "speed_common": 0,
+          "speed_mae_mps": null,
+          "reconstructed_common": 0,
+          "reconstructed_rmse_m": null,
+          "timed_walk_same_track": {
+            "n": 131,
+            "archive_mae": 36.94174534061069,
+            "record_mae": 47.19878420791511
+          },
+          "witness": {
+            "oak_sample": 3085400,
+            "motion_current_fix": 55011,
+            "p01_offered": 55011,
+            "quality_stock": 55011,
+            "iod_model:aetron-deepiod-gps-table4-adapted-v1.0": 50782,
+            "count_window_called": 5817,
+            "p02_adaptive": 44900,
+            "state_heading_joseph_update": 44900,
+            "iod_model:aetron-deepiod-c-mobile-live-v1.0": 4082,
+            "arbitration_supported_step": 8928,
+            "step_length_fallback": 519,
+            "source_cadence_available": 50248,
+            "source_cadence_selected": 50248,
+            "reconstruction_called": 80,
+            "reconstruction_persisted": 44
+          }
+        },
+        "Caramaschi:partial": {
+          "n": 57,
+          "distance_mae_m": 93.75793603575904,
+          "distance_mape_pct": 18.615456785669917,
+          "worker_mae_m": 96.47939305216296,
+          "step_mae": null,
+          "stationary_false_steps": null,
+          "step_missing": null,
+          "step_accuracy_support": 0,
+          "stationary_saved_step_observations": 0,
+          "xu_observations": 0,
+          "auto_pause_entries": 177,
+          "distance_availability": {
+            "available": 40,
+            "partial_estimate": 17
+          },
+          "distances_scored": 57,
+          "position_missing": null,
+          "position_support": 0,
+          "position_reference_support": 0,
+          "reconstructed_support": 0,
+          "reconstructed_reference_support": 0,
+          "reconstructed_missing": null,
+          "distance_partial": 0.2982456140350877,
+          "motion_unknown_fraction": 0.30328831814418467,
+          "host_record_median_ms": 64.817,
+          "host_avg_us_per_event": 319.0131072629094,
+          "isar_readbacks": 57,
+          "distance_agreement_mm": 52,
+          "step_agreement": 57,
+          "integrity": {
+            "ok": 52,
+            "worker_distance_mismatch": 5
+          },
+          "worker_policy": {
+            "client_recording_distance_preserved": 47,
+            "inconsistent_recording_distance": 5,
+            "client_reported_segmented_distance_unverified": 5
+          },
+          "position_common": 0,
+          "position_rmse_m": null,
+          "speed_common": 0,
+          "speed_mae_mps": null,
+          "reconstructed_common": 0,
+          "reconstructed_rmse_m": null,
+          "timed_walk_same_track": {
+            "n": 52,
+            "archive_mae": 60.665475359615385,
+            "record_mae": 99.87249180415814
+          },
+          "witness": {
+            "iod_model:aetron-deepiod-c-mobile-live-v1.0": 3016,
+            "motion_current_fix": 4603,
+            "p01_offered": 4603,
+            "quality_stock": 4603,
+            "iod_model:aetron-deepiod-gps-table4-adapted-v1.0": 17607,
+            "count_window_called": 7086,
+            "arbitration_supported_step": 7113,
+            "p02_adaptive": 3782,
+            "state_heading_joseph_update": 3782,
+            "reconstruction_called": 1,
+            "reconstruction_persisted": 1,
+            "step_length_fallback": 285,
+            "oak_sample": 110228,
+            "source_cadence_available": 1794,
+            "source_cadence_selected": 1794
+          }
+        },
+        "Hervanta": {
+          "n": 3,
+          "distance_mae_m": 0,
+          "distance_mape_pct": null,
+          "worker_mae_m": 0,
+          "step_mae": null,
+          "stationary_false_steps": null,
+          "step_missing": null,
+          "step_accuracy_support": 0,
+          "stationary_saved_step_observations": 0,
+          "xu_observations": 0,
+          "auto_pause_entries": 0,
+          "distance_availability": {
+            "available": 3
+          },
+          "distances_scored": 3,
+          "position_missing": null,
+          "position_support": 0,
+          "position_reference_support": 0,
+          "reconstructed_support": 0,
+          "reconstructed_reference_support": 0,
+          "reconstructed_missing": null,
+          "distance_partial": null,
+          "motion_unknown_fraction": 0.049999999999999996,
+          "host_record_median_ms": 17.961,
+          "host_avg_us_per_event": 296.8633879781421,
+          "isar_readbacks": 3,
+          "distance_agreement_mm": 3,
+          "step_agreement": 3,
+          "integrity": {
+            "ok": 3
+          },
+          "worker_policy": {
+            "client_recording_distance_preserved": 3
+          },
+          "position_common": 0,
+          "position_rmse_m": null,
+          "speed_common": 0,
+          "speed_mae_mps": null,
+          "reconstructed_common": 0,
+          "reconstructed_rmse_m": null,
+          "witness": {
+            "motion_current_fix": 183,
+            "p01_offered": 183,
+            "quality_stock": 183,
+            "iod_model:aetron-deepiod-gps-table4-adapted-v1.0": 180,
+            "reconstruction_called": 3
+          }
+        },
+        "OxfordWPD": {
+          "n": 12,
+          "distance_mae_m": null,
+          "distance_mape_pct": null,
+          "worker_mae_m": null,
+          "step_mae": 24,
+          "stationary_false_steps": null,
+          "step_missing": 0,
+          "step_accuracy_support": 12,
+          "stationary_saved_step_observations": 0,
+          "xu_observations": 0,
+          "auto_pause_entries": 228,
+          "distance_availability": {
+            "partial_estimate": 12
+          },
+          "distances_scored": 0,
+          "position_missing": null,
+          "position_support": 0,
+          "position_reference_support": 0,
+          "reconstructed_support": 0,
+          "reconstructed_reference_support": 0,
+          "reconstructed_missing": null,
+          "distance_partial": null,
+          "motion_unknown_fraction": 0.1603001613318224,
+          "host_record_median_ms": 120.5,
+          "host_avg_us_per_event": 5.955388100808531,
+          "isar_readbacks": 12,
+          "distance_agreement_mm": 12,
+          "step_agreement": 12,
+          "integrity": {
+            "ok": 12
+          },
+          "worker_policy": {
+            "client_reported_segmented_distance_unverified": 12
+          },
+          "position_common": 0,
+          "position_rmse_m": null,
+          "speed_common": 0,
+          "speed_mae_mps": null,
+          "reconstructed_common": 0,
+          "reconstructed_rmse_m": null,
+          "witness": {
+            "oak_sample": 242408,
+            "iod_model:aetron-deepiod-c-mobile-live-v1.0": 2407,
+            "count_window_called": 108,
+            "source_cadence_available": 2304,
+            "source_cadence_selected": 2304,
+            "arbitration_supported_step": 234,
+            "step_length_fallback": 233
+          }
+        },
+        "PedROAM": {
+          "n": 4,
+          "distance_mae_m": 54.23333796266522,
+          "distance_mape_pct": 7.476888692791455,
+          "worker_mae_m": 54.23333796266522,
+          "step_mae": null,
+          "stationary_false_steps": null,
+          "step_missing": null,
+          "step_accuracy_support": 0,
+          "stationary_saved_step_observations": 0,
+          "xu_observations": 0,
+          "auto_pause_entries": 0,
+          "distance_availability": {
+            "available": 4
+          },
+          "distances_scored": 4,
+          "position_missing": 0.0,
+          "position_support": 2753,
+          "position_reference_support": 2753,
+          "reconstructed_support": 0,
+          "reconstructed_reference_support": 0,
+          "reconstructed_missing": null,
+          "distance_partial": 0.0,
+          "motion_unknown_fraction": 0.07624108173744576,
+          "host_record_median_ms": 192.316,
+          "host_avg_us_per_event": 328.69825722669657,
+          "isar_readbacks": 4,
+          "distance_agreement_mm": 4,
+          "step_agreement": 4,
+          "integrity": {
+            "ok": 4
+          },
+          "worker_policy": {
+            "client_recording_distance_preserved": 4
+          },
+          "position_common": 2753,
+          "position_rmse_m": 17.102502443609506,
+          "speed_common": 2749,
+          "speed_mae_mps": 0.19824249992718068,
+          "reconstructed_common": 0,
+          "reconstructed_rmse_m": null,
+          "witness": {
+            "motion_current_fix": 2753,
+            "p01_offered": 2753,
+            "quality_stock": 2753,
+            "iod_model:aetron-deepiod-gps-table4-adapted-v1.0": 2749,
+            "p02_adaptive": 2461,
+            "state_heading_joseph_update": 2461,
+            "reconstruction_called": 3,
+            "reconstruction_persisted": 2
+          }
+        },
+        "ShakeUnlock": {
+          "n": 580,
+          "distance_mae_m": 2.1555897829766777,
+          "distance_mape_pct": null,
+          "worker_mae_m": 0,
+          "step_mae": 3.3810344827586207,
+          "stationary_false_steps": 3.3810344827586207,
+          "step_missing": 0,
+          "step_accuracy_support": 580,
+          "stationary_saved_step_observations": 1961,
+          "xu_observations": 0,
+          "auto_pause_entries": 107,
+          "distance_availability": {
+            "unavailable": 472,
+            "partial_estimate": 108
+          },
+          "distances_scored": 580,
+          "position_missing": null,
+          "position_support": 0,
+          "position_reference_support": 0,
+          "reconstructed_support": 0,
+          "reconstructed_reference_support": 0,
+          "reconstructed_missing": null,
+          "distance_partial": null,
+          "motion_unknown_fraction": 0.9978743909410652,
+          "host_record_median_ms": 19.772,
+          "host_avg_us_per_event": 14.637888513650545,
+          "isar_readbacks": 580,
+          "distance_agreement_mm": 472,
+          "step_agreement": 580,
+          "integrity": {
+            "ok": 472,
+            "worker_distance_mismatch": 108
+          },
+          "worker_policy": {
+            "unsupported_client_contract": 472,
+            "mixed_or_step_claim_not_corroborated_archive_preserved": 108
+          },
+          "position_common": 0,
+          "position_rmse_m": null,
+          "speed_common": 0,
+          "speed_mae_mps": null,
+          "reconstructed_common": 0,
+          "reconstructed_rmse_m": null,
+          "witness": {
+            "oak_sample": 751706,
+            "iod_model:aetron-deepiod-c-mobile-live-v1.0": 12819,
+            "count_window_called": 5129,
+            "source_cadence_available": 2410,
+            "source_cadence_selected": 2410,
+            "arbitration_supported_step": 164,
+            "step_length_fallback": 115
+          }
+        },
+        "TuWienWalk": {
+          "n": 10,
+          "distance_mae_m": 2.0593611387187645,
+          "distance_mape_pct": 1.347038833454814,
+          "worker_mae_m": 2.0593611387187645,
+          "step_mae": null,
+          "stationary_false_steps": null,
+          "step_missing": null,
+          "step_accuracy_support": 0,
+          "stationary_saved_step_observations": 0,
+          "xu_observations": 0,
+          "auto_pause_entries": 0,
+          "distance_availability": {
+            "available": 10
+          },
+          "distances_scored": 10,
+          "position_missing": 0.0,
+          "position_support": 1535,
+          "position_reference_support": 1535,
+          "reconstructed_support": 0,
+          "reconstructed_reference_support": 0,
+          "reconstructed_missing": null,
+          "distance_partial": 0.0,
+          "motion_unknown_fraction": 0.22356173514202873,
+          "host_record_median_ms": 35.5065,
+          "host_avg_us_per_event": 264.7741440853532,
+          "isar_readbacks": 10,
+          "distance_agreement_mm": 10,
+          "step_agreement": 10,
+          "integrity": {
+            "ok": 10
+          },
+          "worker_policy": {
+            "client_recording_distance_preserved": 10
+          },
+          "position_common": 1535,
+          "position_rmse_m": 3.3547184570608066,
+          "speed_common": 1525,
+          "speed_mae_mps": 0.17390620653271233,
+          "reconstructed_common": 0,
+          "reconstructed_rmse_m": null,
+          "witness": {
+            "motion_current_fix": 1535,
+            "p01_offered": 1535,
+            "quality_stock": 1535,
+            "iod_model:aetron-deepiod-gps-table4-adapted-v1.0": 1525,
+            "p02_adaptive": 1165,
+            "state_heading_joseph_update": 1163,
+            "reconstruction_called": 9
+          }
+        },
+        "ULISS": {
+          "n": 6,
+          "distance_mae_m": 0.7930254505370441,
+          "distance_mape_pct": 1450.9372193662857,
+          "worker_mae_m": 0.7930254505370441,
+          "step_mae": null,
+          "stationary_false_steps": null,
+          "step_missing": null,
+          "step_accuracy_support": 0,
+          "stationary_saved_step_observations": 0,
+          "xu_observations": 0,
+          "auto_pause_entries": 0,
+          "distance_availability": {
+            "available": 6
+          },
+          "distances_scored": 6,
+          "position_missing": null,
+          "position_support": 0,
+          "position_reference_support": 0,
+          "reconstructed_support": 0,
+          "reconstructed_reference_support": 0,
+          "reconstructed_missing": null,
+          "distance_partial": 0.0,
+          "motion_unknown_fraction": 0.20666666666666667,
+          "host_record_median_ms": 45.7815,
+          "host_avg_us_per_event": 3.242163712057253,
+          "isar_readbacks": 6,
+          "distance_agreement_mm": 6,
+          "step_agreement": 6,
+          "integrity": {
+            "ok": 6
+          },
+          "worker_policy": {
+            "client_recording_distance_preserved": 6
+          },
+          "position_common": 0,
+          "position_rmse_m": null,
+          "speed_common": 0,
+          "speed_mae_mps": null,
+          "reconstructed_common": 0,
+          "reconstructed_rmse_m": null,
+          "witness": {
+            "motion_current_fix": 156,
+            "p01_offered": 156,
+            "quality_stock": 156,
+            "oak_sample": 30027,
+            "iod_model:aetron-deepiod-gps-table4-adapted-v1.0": 150,
+            "count_window_called": 54,
+            "source_cadence_available": 100,
+            "source_cadence_selected": 100,
+            "reconstruction_called": 6,
+            "p02_adaptive": 119,
+            "state_heading_joseph_update": 119,
+            "arbitration_supported_step": 15
+          }
+        }
+      },
+      "w10": {
+        "Caramaschi:integrated": {
+          "n": 146,
+          "distance_mae_m": 44.7170924872429,
+          "distance_mape_pct": 12.693594211261187,
+          "worker_mae_m": 45.48236135601408,
+          "step_mae": null,
+          "stationary_false_steps": null,
+          "step_missing": null,
+          "step_accuracy_support": 0,
+          "stationary_saved_step_observations": 0,
+          "xu_observations": 0,
+          "auto_pause_entries": 73,
+          "distance_availability": {
+            "available": 110,
+            "partial_estimate": 36
+          },
+          "distances_scored": 146,
+          "position_missing": null,
+          "position_support": 0,
+          "position_reference_support": 0,
+          "reconstructed_support": 0,
+          "reconstructed_reference_support": 0,
+          "reconstructed_missing": null,
+          "distance_partial": 0.2465753424657534,
+          "motion_unknown_fraction": 0.17630613915339297,
+          "host_record_median_ms": 186.5315,
+          "host_avg_us_per_event": 8.969292760826779,
+          "isar_readbacks": 146,
+          "distance_agreement_mm": 145,
+          "step_agreement": 146,
+          "integrity": {
+            "ok": 145,
+            "worker_distance_mismatch": 1
+          },
+          "worker_policy": {
+            "client_recording_distance_preserved": 145,
+            "inconsistent_recording_distance": 1
+          },
+          "position_common": 0,
+          "position_rmse_m": null,
+          "speed_common": 0,
+          "speed_mae_mps": null,
+          "reconstructed_common": 0,
+          "reconstructed_rmse_m": null,
+          "timed_walk_same_track": {
+            "n": 131,
+            "archive_mae": 36.94174534061069,
+            "record_mae": 47.19878420791511
+          },
+          "witness": {
+            "oak_sample": 3085400,
+            "motion_current_fix": 55011,
+            "p01_offered": 55011,
+            "quality_stock": 55011,
+            "iod_model:aetron-deepiod-gps-table4-adapted-v1.0": 50782,
+            "count_window_called": 5817,
+            "state_raw_update": 45027,
+            "iod_model:aetron-deepiod-c-mobile-live-v1.0": 4082,
+            "arbitration_supported_step": 8928,
+            "step_length_fallback": 519,
+            "source_cadence_available": 50248,
+            "source_cadence_selected": 50248,
+            "reconstruction_called": 80,
+            "reconstruction_persisted": 44
+          }
+        },
+        "Caramaschi:partial": {
+          "n": 57,
+          "distance_mae_m": 93.75793603575904,
+          "distance_mape_pct": 18.615456785669917,
+          "worker_mae_m": 96.47939305216296,
+          "step_mae": null,
+          "stationary_false_steps": null,
+          "step_missing": null,
+          "step_accuracy_support": 0,
+          "stationary_saved_step_observations": 0,
+          "xu_observations": 0,
+          "auto_pause_entries": 177,
+          "distance_availability": {
+            "available": 40,
+            "partial_estimate": 17
+          },
+          "distances_scored": 57,
+          "position_missing": null,
+          "position_support": 0,
+          "position_reference_support": 0,
+          "reconstructed_support": 0,
+          "reconstructed_reference_support": 0,
+          "reconstructed_missing": null,
+          "distance_partial": 0.2982456140350877,
+          "motion_unknown_fraction": 0.30328831814418467,
+          "host_record_median_ms": 56.141,
+          "host_avg_us_per_event": 267.2008102196362,
+          "isar_readbacks": 57,
+          "distance_agreement_mm": 52,
+          "step_agreement": 57,
+          "integrity": {
+            "ok": 52,
+            "worker_distance_mismatch": 5
+          },
+          "worker_policy": {
+            "client_recording_distance_preserved": 47,
+            "inconsistent_recording_distance": 5,
+            "client_reported_segmented_distance_unverified": 5
+          },
+          "position_common": 0,
+          "position_rmse_m": null,
+          "speed_common": 0,
+          "speed_mae_mps": null,
+          "reconstructed_common": 0,
+          "reconstructed_rmse_m": null,
+          "timed_walk_same_track": {
+            "n": 52,
+            "archive_mae": 60.665475359615385,
+            "record_mae": 99.87249180415814
+          },
+          "witness": {
+            "iod_model:aetron-deepiod-c-mobile-live-v1.0": 3016,
+            "motion_current_fix": 4603,
+            "p01_offered": 4603,
+            "quality_stock": 4603,
+            "iod_model:aetron-deepiod-gps-table4-adapted-v1.0": 17607,
+            "state_raw_update": 3808,
+            "count_window_called": 7086,
+            "arbitration_supported_step": 7113,
+            "reconstruction_called": 1,
+            "reconstruction_persisted": 1,
+            "step_length_fallback": 285,
+            "oak_sample": 110228,
+            "source_cadence_available": 1794,
+            "source_cadence_selected": 1794
+          }
+        },
+        "Hervanta": {
+          "n": 3,
+          "distance_mae_m": 0,
+          "distance_mape_pct": null,
+          "worker_mae_m": 0,
+          "step_mae": null,
+          "stationary_false_steps": null,
+          "step_missing": null,
+          "step_accuracy_support": 0,
+          "stationary_saved_step_observations": 0,
+          "xu_observations": 0,
+          "auto_pause_entries": 0,
+          "distance_availability": {
+            "available": 3
+          },
+          "distances_scored": 3,
+          "position_missing": null,
+          "position_support": 0,
+          "position_reference_support": 0,
+          "reconstructed_support": 0,
+          "reconstructed_reference_support": 0,
+          "reconstructed_missing": null,
+          "distance_partial": null,
+          "motion_unknown_fraction": 0.049999999999999996,
+          "host_record_median_ms": 15.091,
+          "host_avg_us_per_event": 263.78688524590166,
+          "isar_readbacks": 3,
+          "distance_agreement_mm": 3,
+          "step_agreement": 3,
+          "integrity": {
+            "ok": 3
+          },
+          "worker_policy": {
+            "client_recording_distance_preserved": 3
+          },
+          "position_common": 0,
+          "position_rmse_m": null,
+          "speed_common": 0,
+          "speed_mae_mps": null,
+          "reconstructed_common": 0,
+          "reconstructed_rmse_m": null,
+          "witness": {
+            "motion_current_fix": 183,
+            "p01_offered": 183,
+            "quality_stock": 183,
+            "iod_model:aetron-deepiod-gps-table4-adapted-v1.0": 180,
+            "state_raw_update": 1,
+            "reconstruction_called": 3
+          }
+        },
+        "OxfordWPD": {
+          "n": 12,
+          "distance_mae_m": null,
+          "distance_mape_pct": null,
+          "worker_mae_m": null,
+          "step_mae": 24,
+          "stationary_false_steps": null,
+          "step_missing": 0,
+          "step_accuracy_support": 12,
+          "stationary_saved_step_observations": 0,
+          "xu_observations": 0,
+          "auto_pause_entries": 228,
+          "distance_availability": {
+            "partial_estimate": 12
+          },
+          "distances_scored": 0,
+          "position_missing": null,
+          "position_support": 0,
+          "position_reference_support": 0,
+          "reconstructed_support": 0,
+          "reconstructed_reference_support": 0,
+          "reconstructed_missing": null,
+          "distance_partial": null,
+          "motion_unknown_fraction": 0.1603001613318224,
+          "host_record_median_ms": 104.549,
+          "host_avg_us_per_event": 5.823669623180244,
+          "isar_readbacks": 12,
+          "distance_agreement_mm": 12,
+          "step_agreement": 12,
+          "integrity": {
+            "ok": 12
+          },
+          "worker_policy": {
+            "client_reported_segmented_distance_unverified": 12
+          },
+          "position_common": 0,
+          "position_rmse_m": null,
+          "speed_common": 0,
+          "speed_mae_mps": null,
+          "reconstructed_common": 0,
+          "reconstructed_rmse_m": null,
+          "witness": {
+            "oak_sample": 242408,
+            "iod_model:aetron-deepiod-c-mobile-live-v1.0": 2407,
+            "count_window_called": 108,
+            "source_cadence_available": 2304,
+            "source_cadence_selected": 2304,
+            "arbitration_supported_step": 234,
+            "step_length_fallback": 233
+          }
+        },
+        "PedROAM": {
+          "n": 4,
+          "distance_mae_m": 54.23333796266522,
+          "distance_mape_pct": 7.476888692791455,
+          "worker_mae_m": 54.23333796266522,
+          "step_mae": null,
+          "stationary_false_steps": null,
+          "step_missing": null,
+          "step_accuracy_support": 0,
+          "stationary_saved_step_observations": 0,
+          "xu_observations": 0,
+          "auto_pause_entries": 0,
+          "distance_availability": {
+            "available": 4
+          },
+          "distances_scored": 4,
+          "position_missing": 0.0,
+          "position_support": 2753,
+          "position_reference_support": 2753,
+          "reconstructed_support": 0,
+          "reconstructed_reference_support": 0,
+          "reconstructed_missing": null,
+          "distance_partial": 0.0,
+          "motion_unknown_fraction": 0.07624108173744576,
+          "host_record_median_ms": 167.4085,
+          "host_avg_us_per_event": 290.90684374014177,
+          "isar_readbacks": 4,
+          "distance_agreement_mm": 4,
+          "step_agreement": 4,
+          "integrity": {
+            "ok": 4
+          },
+          "worker_policy": {
+            "client_recording_distance_preserved": 4
+          },
+          "position_common": 2753,
+          "position_rmse_m": 16.720078610809576,
+          "speed_common": 2749,
+          "speed_mae_mps": 0.19824249992718068,
+          "reconstructed_common": 0,
+          "reconstructed_rmse_m": null,
+          "witness": {
+            "motion_current_fix": 2753,
+            "p01_offered": 2753,
+            "quality_stock": 2753,
+            "iod_model:aetron-deepiod-gps-table4-adapted-v1.0": 2749,
+            "state_raw_update": 2465,
+            "reconstruction_called": 3,
+            "reconstruction_persisted": 2
+          }
+        },
+        "ShakeUnlock": {
+          "n": 580,
+          "distance_mae_m": 2.1555897829766777,
+          "distance_mape_pct": null,
+          "worker_mae_m": 0,
+          "step_mae": 3.3810344827586207,
+          "stationary_false_steps": 3.3810344827586207,
+          "step_missing": 0,
+          "step_accuracy_support": 580,
+          "stationary_saved_step_observations": 1961,
+          "xu_observations": 0,
+          "auto_pause_entries": 107,
+          "distance_availability": {
+            "unavailable": 472,
+            "partial_estimate": 108
+          },
+          "distances_scored": 580,
+          "position_missing": null,
+          "position_support": 0,
+          "position_reference_support": 0,
+          "reconstructed_support": 0,
+          "reconstructed_reference_support": 0,
+          "reconstructed_missing": null,
+          "distance_partial": null,
+          "motion_unknown_fraction": 0.9978743909410652,
+          "host_record_median_ms": 17.189,
+          "host_avg_us_per_event": 12.550931711514506,
+          "isar_readbacks": 580,
+          "distance_agreement_mm": 472,
+          "step_agreement": 580,
+          "integrity": {
+            "ok": 472,
+            "worker_distance_mismatch": 108
+          },
+          "worker_policy": {
+            "unsupported_client_contract": 472,
+            "mixed_or_step_claim_not_corroborated_archive_preserved": 108
+          },
+          "position_common": 0,
+          "position_rmse_m": null,
+          "speed_common": 0,
+          "speed_mae_mps": null,
+          "reconstructed_common": 0,
+          "reconstructed_rmse_m": null,
+          "witness": {
+            "oak_sample": 751706,
+            "iod_model:aetron-deepiod-c-mobile-live-v1.0": 12819,
+            "count_window_called": 5129,
+            "source_cadence_available": 2410,
+            "source_cadence_selected": 2410,
+            "arbitration_supported_step": 164,
+            "step_length_fallback": 115
+          }
+        },
+        "TuWienWalk": {
+          "n": 10,
+          "distance_mae_m": 2.0593611387187645,
+          "distance_mape_pct": 1.347038833454814,
+          "worker_mae_m": 2.0593611387187645,
+          "step_mae": null,
+          "stationary_false_steps": null,
+          "step_missing": null,
+          "step_accuracy_support": 0,
+          "stationary_saved_step_observations": 0,
+          "xu_observations": 0,
+          "auto_pause_entries": 0,
+          "distance_availability": {
+            "available": 10
+          },
+          "distances_scored": 10,
+          "position_missing": 0.0,
+          "position_support": 1535,
+          "position_reference_support": 1535,
+          "reconstructed_support": 0,
+          "reconstructed_reference_support": 0,
+          "reconstructed_missing": null,
+          "distance_partial": 0.0,
+          "motion_unknown_fraction": 0.22356173514202873,
+          "host_record_median_ms": 32.807500000000005,
+          "host_avg_us_per_event": 261.427125862604,
+          "isar_readbacks": 10,
+          "distance_agreement_mm": 10,
+          "step_agreement": 10,
+          "integrity": {
+            "ok": 10
+          },
+          "worker_policy": {
+            "client_recording_distance_preserved": 10
+          },
+          "position_common": 1535,
+          "position_rmse_m": 2.9969932554983956,
+          "speed_common": 1525,
+          "speed_mae_mps": 0.17390620653271233,
+          "reconstructed_common": 0,
+          "reconstructed_rmse_m": null,
+          "witness": {
+            "motion_current_fix": 1535,
+            "p01_offered": 1535,
+            "quality_stock": 1535,
+            "iod_model:aetron-deepiod-gps-table4-adapted-v1.0": 1525,
+            "state_raw_update": 1175,
+            "reconstruction_called": 9
+          }
+        },
+        "ULISS": {
+          "n": 6,
+          "distance_mae_m": 0.7930254505370441,
+          "distance_mape_pct": 1450.9372193662857,
+          "worker_mae_m": 0.7930254505370441,
+          "step_mae": null,
+          "stationary_false_steps": null,
+          "step_missing": null,
+          "step_accuracy_support": 0,
+          "stationary_saved_step_observations": 0,
+          "xu_observations": 0,
+          "auto_pause_entries": 0,
+          "distance_availability": {
+            "available": 6
+          },
+          "distances_scored": 6,
+          "position_missing": null,
+          "position_support": 0,
+          "position_reference_support": 0,
+          "reconstructed_support": 0,
+          "reconstructed_reference_support": 0,
+          "reconstructed_missing": null,
+          "distance_partial": 0.0,
+          "motion_unknown_fraction": 0.20666666666666667,
+          "host_record_median_ms": 27.5075,
+          "host_avg_us_per_event": 2.20985604816758,
+          "isar_readbacks": 6,
+          "distance_agreement_mm": 6,
+          "step_agreement": 6,
+          "integrity": {
+            "ok": 6
+          },
+          "worker_policy": {
+            "client_recording_distance_preserved": 6
+          },
+          "position_common": 0,
+          "position_rmse_m": null,
+          "speed_common": 0,
+          "speed_mae_mps": null,
+          "reconstructed_common": 0,
+          "reconstructed_rmse_m": null,
+          "witness": {
+            "motion_current_fix": 156,
+            "p01_offered": 156,
+            "quality_stock": 156,
+            "oak_sample": 30027,
+            "iod_model:aetron-deepiod-gps-table4-adapted-v1.0": 150,
+            "count_window_called": 54,
+            "state_raw_update": 125,
+            "source_cadence_available": 100,
+            "source_cadence_selected": 100,
+            "reconstruction_called": 6,
+            "arbitration_supported_step": 15
+          }
+        }
+      }
+    },
+    "guards": {
+      "w00": {
+        "new_custody_failures": 0,
+        "new_stationary_step_excess_cases": 0
+      },
+      "w10": {
+        "new_custody_failures": 0,
+        "new_stationary_step_excess_cases": 0
+      }
+    },
+    "proofs": {
+      "w00": {
+        "runtime_sha": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+        "input_sha256": "a50abc5e0a726426783b8cd3b40ce9d556cec2f19b081daff3bf7c437aa750c1",
+        "debug_location": false,
+        "debug_mock_playback": false,
+        "host_result_sha256": "1604150ea9f3d2ec6e6dc8d7775b63eb2e242dbd25ea163869a14c55829c7861",
+        "cell": {
+          "id": "w00",
+          "mode": "walking",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "oak",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "previous_cell": "w-oak-renaudin-source-gnss"
+        },
+        "flutter_defines": [
+          "--dart-define=FLOWFIT_ENABLE_TRAJECTORY_PREPROCESSING=true",
+          "--dart-define=FLOWFIT_ENABLE_GPS_QUALITY_GATE=false",
+          "--dart-define=FLOWFIT_ENABLE_TRAJECTORY_RECONSTRUCTION=true"
+        ],
+        "instrumented_sources": {
+          "lib/core/services/factorial_witness.dart": "b3ea7b8e6df8fc7575fd7188a2b13b340bba93f16e317b7813888bb80d4795aa",
+          "lib/features/workout/presentation/screens/record/record_providers.dart": "ffa47c227de9e7bf4baf934e0bd43acbb5bb8fb971e17b80f3a7179662213469",
+          "lib/core/services/sensor/research_walking_step_sensor_adapter.dart": "faf95b2656539810f92202410778ed77231fdb718d25119a09aa21630b093039",
+          "lib/core/services/step_tracking_service.dart": "d3f3086f40b5d1da2bf666d5d8f26905c2742503f2e1a12183af612aa87bab82",
+          "test/integrated_archive_host_replay_test.dart": "37049d7305fd00e2d15b6cdaccad35626da42a5ec83c649b8de3eae3cedee7fa",
+          "lib/features/workout/presentation/screens/record/workout_session_finalizer.dart": "5f56c9f27d7cf98c3756b3330e140f4dae35db51a98eca7ac29d69cf9c9e2dc0",
+          "lib/features/workout/domain/services/ekf/extended_kalman_filter.dart": "95ff640f67450190d843afcbd9a850f4d812d5eb3a61d5627c74e47fa4bf7b91",
+          "lib/features/workout/domain/services/ekf/innovation_adaptive_filter.dart": "41b03b6a569da67b5c1681127754843ed8376631540b29a7df772cd37a2f3288",
+          "lib/features/workout/domain/services/gnss_correction/adaptive_gnss_correction_engine.dart": "4bb5bd7ef0c75b4484454b8fb8907cf1a3010788fab5778f571681ad3b86d300"
+        }
+      },
+      "w10": {
+        "runtime_sha": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+        "input_sha256": "a50abc5e0a726426783b8cd3b40ce9d556cec2f19b081daff3bf7c437aa750c1",
+        "debug_location": false,
+        "debug_mock_playback": false,
+        "host_result_sha256": "d246df2e6dd7a6b047f5412d74e158e85129dd76d967a13a0d5bd1cbfa7b6afc",
+        "cell": {
+          "id": "w10",
+          "mode": "walking",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "none",
+          "estimator": "raw",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "oak",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "previous_cell": null
+        },
+        "flutter_defines": [
+          "--dart-define=FLOWFIT_ENABLE_TRAJECTORY_PREPROCESSING=true",
+          "--dart-define=FLOWFIT_ENABLE_GPS_QUALITY_GATE=false",
+          "--dart-define=FLOWFIT_ENABLE_TRAJECTORY_RECONSTRUCTION=true"
+        ],
+        "instrumented_sources": {
+          "lib/core/services/factorial_witness.dart": "b3ea7b8e6df8fc7575fd7188a2b13b340bba93f16e317b7813888bb80d4795aa",
+          "lib/features/workout/presentation/screens/record/record_providers.dart": "ffa47c227de9e7bf4baf934e0bd43acbb5bb8fb971e17b80f3a7179662213469",
+          "lib/core/services/sensor/research_walking_step_sensor_adapter.dart": "faf95b2656539810f92202410778ed77231fdb718d25119a09aa21630b093039",
+          "lib/core/services/step_tracking_service.dart": "d3f3086f40b5d1da2bf666d5d8f26905c2742503f2e1a12183af612aa87bab82",
+          "test/integrated_archive_host_replay_test.dart": "37049d7305fd00e2d15b6cdaccad35626da42a5ec83c649b8de3eae3cedee7fa",
+          "lib/features/workout/presentation/screens/record/workout_session_finalizer.dart": "5f56c9f27d7cf98c3756b3330e140f4dae35db51a98eca7ac29d69cf9c9e2dc0",
+          "lib/features/workout/domain/services/ekf/extended_kalman_filter.dart": "95ff640f67450190d843afcbd9a850f4d812d5eb3a61d5627c74e47fa4bf7b91",
+          "lib/features/workout/domain/services/ekf/innovation_adaptive_filter.dart": "41b03b6a569da67b5c1681127754843ed8376631540b29a7df772cd37a2f3288",
+          "lib/features/workout/domain/services/gnss_correction/adaptive_gnss_correction_engine.dart": "4bb5bd7ef0c75b4484454b8fb8907cf1a3010788fab5778f571681ad3b86d300"
+        }
+      }
+    },
+    "effects": {
+      "anchored": {
+        "correction=none / estimator=raw": {
+          "Caramaschi:partial": {
+            "distance_abs": {
+              "effect": 0.0,
+              "groups": 6,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "unknown_fraction": {
+              "effect": 0.0,
+              "groups": 6,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "Caramaschi:integrated": {
+            "distance_abs": {
+              "effect": 0.0,
+              "groups": 14,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "unknown_fraction": {
+              "effect": 0.0,
+              "groups": 14,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "TuWienWalk": {
+            "distance_abs": {
+              "effect": 0.0,
+              "groups": 5,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "position_squared": {
+              "effect": -2.291431194570975,
+              "groups": 5,
+              "bootstrap_95": [
+                -3.9615080754746272,
+                -0.825167998294395
+              ]
+            },
+            "speed_abs": {
+              "effect": 0.0,
+              "groups": 5,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "unknown_fraction": {
+              "effect": 0.0,
+              "groups": 5,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "PedROAM": {
+            "distance_abs": {
+              "effect": 0.0,
+              "groups": 1,
+              "bootstrap_95": null
+            },
+            "position_squared": {
+              "effect": -14.17449879469212,
+              "groups": 1,
+              "bootstrap_95": null
+            },
+            "speed_abs": {
+              "effect": 0.0,
+              "groups": 1,
+              "bootstrap_95": null
+            },
+            "unknown_fraction": {
+              "effect": 0.0,
+              "groups": 1,
+              "bootstrap_95": null
+            }
+          },
+          "Hervanta": {
+            "distance_abs": {
+              "effect": 0,
+              "groups": 1,
+              "bootstrap_95": null
+            },
+            "unknown_fraction": {
+              "effect": 0.0,
+              "groups": 1,
+              "bootstrap_95": null
+            }
+          },
+          "ULISS": {
+            "distance_abs": {
+              "effect": 0.0,
+              "groups": 2,
+              "bootstrap_95": null
+            },
+            "unknown_fraction": {
+              "effect": 0.0,
+              "groups": 2,
+              "bootstrap_95": null
+            }
+          },
+          "ShakeUnlock": {
+            "distance_abs": {
+              "effect": 0.0,
+              "groups": 29,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            },
+            "step_abs": {
+              "effect": 0,
+              "groups": 29,
+              "bootstrap_95": [
+                0,
+                0
+              ]
+            },
+            "unknown_fraction": {
+              "effect": 0.0,
+              "groups": 29,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "OxfordWPD": {
+            "step_abs": {
+              "effect": 0,
+              "groups": 2,
+              "bootstrap_95": null
+            },
+            "unknown_fraction": {
+              "effect": 0.0,
+              "groups": 2,
+              "bootstrap_95": null
+            }
+          }
+        }
+      },
+      "interactions": {}
+    },
+    "selection": {
+      "frontier": [
+        "w10"
+      ],
+      "objective_support": [
+        [
+          "Caramaschi:integrated",
+          "distance_mae_m"
+        ],
+        [
+          "Caramaschi:integrated",
+          "distance_partial"
+        ],
+        [
+          "Caramaschi:integrated",
+          "motion_unknown_fraction"
+        ],
+        [
+          "Caramaschi:partial",
+          "distance_mae_m"
+        ],
+        [
+          "Caramaschi:partial",
+          "distance_partial"
+        ],
+        [
+          "Caramaschi:partial",
+          "motion_unknown_fraction"
+        ],
+        [
+          "Hervanta",
+          "distance_mae_m"
+        ],
+        [
+          "Hervanta",
+          "motion_unknown_fraction"
+        ],
+        [
+          "OxfordWPD",
+          "step_mae"
+        ],
+        [
+          "OxfordWPD",
+          "step_missing"
+        ],
+        [
+          "OxfordWPD",
+          "motion_unknown_fraction"
+        ],
+        [
+          "PedROAM",
+          "distance_mae_m"
+        ],
+        [
+          "PedROAM",
+          "position_rmse_m"
+        ],
+        [
+          "PedROAM",
+          "speed_mae_mps"
+        ],
+        [
+          "PedROAM",
+          "position_missing"
+        ],
+        [
+          "PedROAM",
+          "distance_partial"
+        ],
+        [
+          "PedROAM",
+          "motion_unknown_fraction"
+        ],
+        [
+          "ShakeUnlock",
+          "distance_mae_m"
+        ],
+        [
+          "ShakeUnlock",
+          "step_mae"
+        ],
+        [
+          "ShakeUnlock",
+          "stationary_false_steps"
+        ],
+        [
+          "ShakeUnlock",
+          "step_missing"
+        ],
+        [
+          "ShakeUnlock",
+          "motion_unknown_fraction"
+        ],
+        [
+          "TuWienWalk",
+          "distance_mae_m"
+        ],
+        [
+          "TuWienWalk",
+          "position_rmse_m"
+        ],
+        [
+          "TuWienWalk",
+          "speed_mae_mps"
+        ],
+        [
+          "TuWienWalk",
+          "position_missing"
+        ],
+        [
+          "TuWienWalk",
+          "distance_partial"
+        ],
+        [
+          "TuWienWalk",
+          "motion_unknown_fraction"
+        ],
+        [
+          "ULISS",
+          "distance_mae_m"
+        ],
+        [
+          "ULISS",
+          "distance_partial"
+        ],
+        [
+          "ULISS",
+          "motion_unknown_fraction"
+        ]
+      ],
+      "relative_rank": {
+        "w10": [
+          0.0,
+          -0.0030712891462458
+        ],
+        "w00": [
+          0.0,
+          0.0
+        ]
+      },
+      "shortlisted_noncontrol": "w10"
+    }
+  },
+  "running": {
+    "unrun": [],
+    "cells": {
+      "r00": {
+        "OxIOD": {
+          "n": 7,
+          "distance_mae_m": null,
+          "distance_mape_pct": null,
+          "worker_mae_m": null,
+          "step_mae": null,
+          "stationary_false_steps": null,
+          "step_missing": null,
+          "step_accuracy_support": 0,
+          "stationary_saved_step_observations": 0,
+          "xu_observations": 9286,
+          "auto_pause_entries": 0,
+          "distance_availability": {
+            "unavailable": 7
+          },
+          "distances_scored": 0,
+          "position_missing": null,
+          "position_support": 0,
+          "position_reference_support": 0,
+          "reconstructed_support": 0,
+          "reconstructed_reference_support": 0,
+          "reconstructed_missing": null,
+          "distance_partial": null,
+          "motion_unknown_fraction": 1.0,
+          "host_record_median_ms": 342.179,
+          "host_avg_us_per_event": 3.00192021586798,
+          "isar_readbacks": 7,
+          "distance_agreement_mm": 7,
+          "step_agreement": 7,
+          "integrity": {
+            "ok": 7
+          },
+          "worker_policy": {
+            "unsupported_client_contract": 7
+          },
+          "position_common": 0,
+          "position_rmse_m": null,
+          "speed_common": 0,
+          "speed_mae_mps": null,
+          "reconstructed_common": 0,
+          "reconstructed_rmse_m": null,
+          "witness": {
+            "iod_model:aetron-deepiod-c-mobile-live-v1.0": 28,
+            "iod_model:aetron-ios-magio-hmm-v1.0": 3712
+          }
+        },
+        "SHL": {
+          "n": 88,
+          "distance_mae_m": null,
+          "distance_mape_pct": null,
+          "worker_mae_m": null,
+          "step_mae": null,
+          "stationary_false_steps": null,
+          "step_missing": null,
+          "step_accuracy_support": 0,
+          "stationary_saved_step_observations": 0,
+          "xu_observations": 214674,
+          "auto_pause_entries": 0,
+          "distance_availability": {
+            "available": 88
+          },
+          "distances_scored": 0,
+          "position_missing": null,
+          "position_support": 0,
+          "position_reference_support": 0,
+          "reconstructed_support": 0,
+          "reconstructed_reference_support": 0,
+          "reconstructed_missing": null,
+          "distance_partial": null,
+          "motion_unknown_fraction": 0.07046727111324459,
+          "host_record_median_ms": 765.659,
+          "host_avg_us_per_event": 8.269933751730857,
+          "isar_readbacks": 88,
+          "distance_agreement_mm": 88,
+          "step_agreement": 88,
+          "integrity": {
+            "ok": 88
+          },
+          "worker_policy": {
+            "client_recording_distance_preserved": 88
+          },
+          "position_common": 0,
+          "position_rmse_m": null,
+          "speed_common": 0,
+          "speed_mae_mps": null,
+          "reconstructed_common": 0,
+          "reconstructed_rmse_m": null,
+          "still": {
+            "tp": 164,
+            "fp": 1562,
+            "fn": 17,
+            "tn": 78521,
+            "unknown_positive": 0,
+            "unknown_negative": 730,
+            "eligible": 80994,
+            "decided": 80264,
+            "coverage": 0.9909869866903721,
+            "precision": 0.09501738122827347,
+            "recall": 0.9060773480662984,
+            "f1": 0.17199790246460409,
+            "decided_recall": 0.9060773480662984,
+            "decided_f1": 0.17199790246460409
+          },
+          "still_f1_loss": 0.8280020975353959,
+          "still_false_rate": 0.019328573373095913,
+          "indoor": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 169,
+            "tn": 2026,
+            "unknown_positive": 0,
+            "unknown_negative": 0,
+            "eligible": 2195,
+            "decided": 2195,
+            "coverage": 1.0,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "decided_recall": 0.0,
+            "decided_f1": 0.0
+          },
+          "indoor_f1_loss": 1.0,
+          "indoor_false_rate": 0.0,
+          "moving": {
+            "tp": 79833,
+            "fp": 62,
+            "fn": 0,
+            "tn": 0,
+            "unknown_positive": 932,
+            "unknown_negative": 114,
+            "eligible": 80941,
+            "decided": 79895,
+            "coverage": 0.9870770067085902,
+            "precision": 0.9992239814756868,
+            "recall": 0.9884603479229864,
+            "f1": 0.9938130212871903,
+            "decided_recall": 1.0,
+            "decided_f1": 0.999611840128218
+          },
+          "moving_f1_loss": 0.00618697871280971,
+          "moving_false_rate": 0.3522727272727273,
+          "sensor_available_epochs": {
+            "mag": 88960,
+            "acc": 88960,
+            "daytime": 88961,
+            "gps": 88130,
+            "barometer": 88960
+          },
+          "gps_stationary_boundary_proxy": {
+            "eligible": 0,
+            "already_in_target": 0,
+            "missed": 0,
+            "detected": 0,
+            "median_delay_s": null
+          },
+          "iod_indoor_boundary_proxy": {
+            "eligible": 0,
+            "already_in_target": 0,
+            "missed": 0,
+            "detected": 0,
+            "median_delay_s": null
+          },
+          "witness": {
+            "motion_current_fix": 88485,
+            "p01_offered": 88485,
+            "quality_stock": 88485,
+            "iod_model:aetron-deepiod-gps-table4-adapted-v1.0": 271,
+            "p02_adaptive": 84002,
+            "state_heading_joseph_update": 83340,
+            "iod_model:aetron-ios-magio-hmm-v1.0": 89488,
+            "reconstruction_called": 70,
+            "iod_model:aetron-deepiod-c-mobile-live-v1.0": 82,
+            "reconstruction_persisted": 24
+          }
+        },
+        "ShakeUnlock": {
+          "n": 580,
+          "distance_mae_m": 0,
+          "distance_mape_pct": null,
+          "worker_mae_m": 0,
+          "step_mae": null,
+          "stationary_false_steps": null,
+          "step_missing": null,
+          "step_accuracy_support": 0,
+          "stationary_saved_step_observations": 0,
+          "xu_observations": 10985,
+          "auto_pause_entries": 0,
+          "distance_availability": {
+            "unavailable": 580
+          },
+          "distances_scored": 580,
+          "position_missing": null,
+          "position_support": 0,
+          "position_reference_support": 0,
+          "reconstructed_support": 0,
+          "reconstructed_reference_support": 0,
+          "reconstructed_missing": null,
+          "distance_partial": null,
+          "motion_unknown_fraction": 1.0,
+          "host_record_median_ms": 17.754,
+          "host_avg_us_per_event": 12.077983156896531,
+          "isar_readbacks": 580,
+          "distance_agreement_mm": 580,
+          "step_agreement": 580,
+          "integrity": {
+            "ok": 580
+          },
+          "worker_policy": {
+            "unsupported_client_contract": 580
+          },
+          "position_common": 0,
+          "position_rmse_m": null,
+          "speed_common": 0,
+          "speed_mae_mps": null,
+          "reconstructed_common": 0,
+          "reconstructed_rmse_m": null,
+          "witness": {
+            "iod_model:aetron-deepiod-c-mobile-live-v1.0": 12819
+          }
+        }
+      },
+      "r01": {
+        "OxIOD": {
+          "n": 7,
+          "distance_mae_m": null,
+          "distance_mape_pct": null,
+          "worker_mae_m": null,
+          "step_mae": null,
+          "stationary_false_steps": null,
+          "step_missing": null,
+          "step_accuracy_support": 0,
+          "stationary_saved_step_observations": 0,
+          "xu_observations": 9286,
+          "auto_pause_entries": 0,
+          "distance_availability": {
+            "unavailable": 7
+          },
+          "distances_scored": 0,
+          "position_missing": null,
+          "position_support": 0,
+          "position_reference_support": 0,
+          "reconstructed_support": 0,
+          "reconstructed_reference_support": 0,
+          "reconstructed_missing": null,
+          "distance_partial": null,
+          "motion_unknown_fraction": 1.0,
+          "host_record_median_ms": 242.876,
+          "host_avg_us_per_event": 2.3285201593883698,
+          "isar_readbacks": 7,
+          "distance_agreement_mm": 7,
+          "step_agreement": 7,
+          "integrity": {
+            "ok": 7
+          },
+          "worker_policy": {
+            "unsupported_client_contract": 7
+          },
+          "position_common": 0,
+          "position_rmse_m": null,
+          "speed_common": 0,
+          "speed_mae_mps": null,
+          "reconstructed_common": 0,
+          "reconstructed_rmse_m": null,
+          "witness": {
+            "iod_model:aetron-deepiod-c-mobile-live-v1.0": 28,
+            "iod_model:aetron-ios-magio-hmm-v1.0": 3712
+          }
+        },
+        "SHL": {
+          "n": 88,
+          "distance_mae_m": null,
+          "distance_mape_pct": null,
+          "worker_mae_m": null,
+          "step_mae": null,
+          "stationary_false_steps": null,
+          "step_missing": null,
+          "step_accuracy_support": 0,
+          "stationary_saved_step_observations": 0,
+          "xu_observations": 214674,
+          "auto_pause_entries": 0,
+          "distance_availability": {
+            "available": 88
+          },
+          "distances_scored": 0,
+          "position_missing": null,
+          "position_support": 0,
+          "position_reference_support": 0,
+          "reconstructed_support": 0,
+          "reconstructed_reference_support": 0,
+          "reconstructed_missing": null,
+          "distance_partial": null,
+          "motion_unknown_fraction": 0.06608384335189928,
+          "host_record_median_ms": 415.2985,
+          "host_avg_us_per_event": 4.914303907105243,
+          "isar_readbacks": 88,
+          "distance_agreement_mm": 88,
+          "step_agreement": 88,
+          "integrity": {
+            "ok": 88
+          },
+          "worker_policy": {
+            "client_recording_distance_preserved": 88
+          },
+          "position_common": 0,
+          "position_rmse_m": null,
+          "speed_common": 0,
+          "speed_mae_mps": null,
+          "reconstructed_common": 0,
+          "reconstructed_rmse_m": null,
+          "still": {
+            "tp": 164,
+            "fp": 1581,
+            "fn": 17,
+            "tn": 78924,
+            "unknown_positive": 0,
+            "unknown_negative": 308,
+            "eligible": 80994,
+            "decided": 80686,
+            "coverage": 0.9961972491789516,
+            "precision": 0.09398280802292264,
+            "recall": 0.9060773480662984,
+            "f1": 0.1703011422637591,
+            "decided_recall": 0.9060773480662984,
+            "decided_f1": 0.1703011422637591
+          },
+          "still_f1_loss": 0.829698857736241,
+          "still_false_rate": 0.019563684060732802,
+          "indoor": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 169,
+            "tn": 2026,
+            "unknown_positive": 0,
+            "unknown_negative": 0,
+            "eligible": 2195,
+            "decided": 2195,
+            "coverage": 1.0,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "decided_recall": 0.0,
+            "decided_f1": 0.0
+          },
+          "indoor_f1_loss": 1.0,
+          "indoor_false_rate": 0.0,
+          "moving": {
+            "tp": 80171,
+            "fp": 62,
+            "fn": 0,
+            "tn": 0,
+            "unknown_positive": 594,
+            "unknown_negative": 114,
+            "eligible": 80941,
+            "decided": 80233,
+            "coverage": 0.9912528879060056,
+            "precision": 0.9992272506325327,
+            "recall": 0.992645329041045,
+            "f1": 0.9959254152225494,
+            "decided_recall": 1.0,
+            "decided_f1": 0.9996134759731677
+          },
+          "moving_f1_loss": 0.004074584777450596,
+          "moving_false_rate": 0.3522727272727273,
+          "sensor_available_epochs": {
+            "mag": 88960,
+            "acc": 88960,
+            "daytime": 88961,
+            "gps": 88130,
+            "barometer": 88960
+          },
+          "gps_stationary_boundary_proxy": {
+            "eligible": 0,
+            "already_in_target": 0,
+            "missed": 0,
+            "detected": 0,
+            "median_delay_s": null
+          },
+          "iod_indoor_boundary_proxy": {
+            "eligible": 0,
+            "already_in_target": 0,
+            "missed": 0,
+            "detected": 0,
+            "median_delay_s": null
+          },
+          "witness": {
+            "motion_current_fix": 88485,
+            "legacy_offered": 88485,
+            "quality_stock": 88485,
+            "iod_model:aetron-deepiod-gps-table4-adapted-v1.0": 271,
+            "p02_adaptive": 84625,
+            "state_heading_joseph_update": 83959,
+            "iod_model:aetron-ios-magio-hmm-v1.0": 89488,
+            "reconstruction_called": 75,
+            "iod_model:aetron-deepiod-c-mobile-live-v1.0": 82,
+            "reconstruction_persisted": 29
+          }
+        },
+        "ShakeUnlock": {
+          "n": 580,
+          "distance_mae_m": 0,
+          "distance_mape_pct": null,
+          "worker_mae_m": 0,
+          "step_mae": null,
+          "stationary_false_steps": null,
+          "step_missing": null,
+          "step_accuracy_support": 0,
+          "stationary_saved_step_observations": 0,
+          "xu_observations": 10985,
+          "auto_pause_entries": 0,
+          "distance_availability": {
+            "unavailable": 580
+          },
+          "distances_scored": 580,
+          "position_missing": null,
+          "position_support": 0,
+          "position_reference_support": 0,
+          "reconstructed_support": 0,
+          "reconstructed_reference_support": 0,
+          "reconstructed_missing": null,
+          "distance_partial": null,
+          "motion_unknown_fraction": 1.0,
+          "host_record_median_ms": 18.8665,
+          "host_avg_us_per_event": 12.759990346572904,
+          "isar_readbacks": 580,
+          "distance_agreement_mm": 580,
+          "step_agreement": 580,
+          "integrity": {
+            "ok": 580
+          },
+          "worker_policy": {
+            "unsupported_client_contract": 580
+          },
+          "position_common": 0,
+          "position_rmse_m": null,
+          "speed_common": 0,
+          "speed_mae_mps": null,
+          "reconstructed_common": 0,
+          "reconstructed_rmse_m": null,
+          "witness": {
+            "iod_model:aetron-deepiod-c-mobile-live-v1.0": 12819
+          }
+        }
+      }
+    },
+    "guards": {
+      "r00": {
+        "new_custody_failures": 0,
+        "new_stationary_step_excess_cases": 0
+      },
+      "r01": {
+        "new_custody_failures": 0,
+        "new_stationary_step_excess_cases": 0
+      }
+    },
+    "proofs": {
+      "r00": {
+        "runtime_sha": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+        "input_sha256": "a8af6f9c3b07ba05ef22810a83e999a62b5aabcea0bf4ee69a25f9cda7042b51",
+        "debug_location": false,
+        "debug_mock_playback": false,
+        "host_result_sha256": "109e8aac5ac21e4c8726fa1d1c6038503fddba0b5a8e1d80fdbc317e6139ab26",
+        "cell": {
+          "id": "r00",
+          "mode": "running",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "xu_observational",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "previous_cell": "r-gps_stationary-live_hmm"
+        },
+        "flutter_defines": [
+          "--dart-define=FLOWFIT_ENABLE_TRAJECTORY_PREPROCESSING=true",
+          "--dart-define=FLOWFIT_ENABLE_GPS_QUALITY_GATE=false",
+          "--dart-define=FLOWFIT_ENABLE_TRAJECTORY_RECONSTRUCTION=true"
+        ],
+        "instrumented_sources": {
+          "lib/core/services/factorial_witness.dart": "b3ea7b8e6df8fc7575fd7188a2b13b340bba93f16e317b7813888bb80d4795aa",
+          "lib/features/workout/presentation/screens/record/record_providers.dart": "879094a643643d3f40aa7e85a95973cfce083842f8db716f664da36bcdd649fe",
+          "test/integrated_archive_host_replay_test.dart": "54aef3f61f5d437faa839a81b8c5557ee45cdb5cdaaec4765eadcb25e72defc7",
+          "lib/features/workout/presentation/screens/record/workout_session_finalizer.dart": "5f56c9f27d7cf98c3756b3330e140f4dae35db51a98eca7ac29d69cf9c9e2dc0",
+          "lib/features/workout/domain/services/ekf/extended_kalman_filter.dart": "95ff640f67450190d843afcbd9a850f4d812d5eb3a61d5627c74e47fa4bf7b91",
+          "lib/features/workout/domain/services/ekf/innovation_adaptive_filter.dart": "41b03b6a569da67b5c1681127754843ed8376631540b29a7df772cd37a2f3288",
+          "lib/features/workout/domain/services/gnss_correction/adaptive_gnss_correction_engine.dart": "4bb5bd7ef0c75b4484454b8fb8907cf1a3010788fab5778f571681ad3b86d300"
+        }
+      },
+      "r01": {
+        "runtime_sha": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+        "input_sha256": "a8af6f9c3b07ba05ef22810a83e999a62b5aabcea0bf4ee69a25f9cda7042b51",
+        "debug_location": false,
+        "debug_mock_playback": false,
+        "host_result_sha256": "cb8551ac7ed5afa5453a7c651362a1c9bc238fd546fe1042621e13ccd067d9b4",
+        "cell": {
+          "id": "r01",
+          "mode": "running",
+          "preprocess": "legacy",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "xu_observational",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "previous_cell": null
+        },
+        "flutter_defines": [
+          "--dart-define=FLOWFIT_ENABLE_TRAJECTORY_PREPROCESSING=false",
+          "--dart-define=FLOWFIT_ENABLE_GPS_QUALITY_GATE=false",
+          "--dart-define=FLOWFIT_ENABLE_TRAJECTORY_RECONSTRUCTION=true"
+        ],
+        "instrumented_sources": {
+          "lib/core/services/factorial_witness.dart": "b3ea7b8e6df8fc7575fd7188a2b13b340bba93f16e317b7813888bb80d4795aa",
+          "lib/features/workout/presentation/screens/record/record_providers.dart": "879094a643643d3f40aa7e85a95973cfce083842f8db716f664da36bcdd649fe",
+          "test/integrated_archive_host_replay_test.dart": "54aef3f61f5d437faa839a81b8c5557ee45cdb5cdaaec4765eadcb25e72defc7",
+          "lib/features/workout/presentation/screens/record/workout_session_finalizer.dart": "5f56c9f27d7cf98c3756b3330e140f4dae35db51a98eca7ac29d69cf9c9e2dc0",
+          "lib/features/workout/domain/services/ekf/extended_kalman_filter.dart": "95ff640f67450190d843afcbd9a850f4d812d5eb3a61d5627c74e47fa4bf7b91",
+          "lib/features/workout/domain/services/ekf/innovation_adaptive_filter.dart": "41b03b6a569da67b5c1681127754843ed8376631540b29a7df772cd37a2f3288",
+          "lib/features/workout/domain/services/gnss_correction/adaptive_gnss_correction_engine.dart": "4bb5bd7ef0c75b4484454b8fb8907cf1a3010788fab5778f571681ad3b86d300"
+        }
+      }
+    },
+    "effects": {
+      "anchored": {
+        "preprocess=legacy": {
+          "ShakeUnlock": {
+            "distance_abs": {
+              "effect": 0,
+              "groups": 29,
+              "bootstrap_95": [
+                0,
+                0
+              ]
+            },
+            "unknown_fraction": {
+              "effect": 0.0,
+              "groups": 29,
+              "bootstrap_95": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "SHL": {
+            "unknown_fraction": {
+              "effect": -0.004546256829193548,
+              "groups": 3,
+              "bootstrap_95": null
+            },
+            "gps_stationary_f1": {
+              "effect": -0.0009289905358256153,
+              "groups": 3,
+              "bootstrap_95": null
+            },
+            "iod_indoor_f1": {
+              "effect": 0.0,
+              "groups": 1,
+              "bootstrap_95": null
+            }
+          },
+          "OxIOD": {
+            "unknown_fraction": {
+              "effect": 0.0,
+              "groups": 1,
+              "bootstrap_95": null
+            }
+          }
+        }
+      },
+      "interactions": {}
+    },
+    "selection": {
+      "frontier": [
+        "r00",
+        "r01"
+      ],
+      "objective_support": [
+        [
+          "OxIOD",
+          "motion_unknown_fraction"
+        ],
+        [
+          "SHL",
+          "still_f1_loss"
+        ],
+        [
+          "SHL",
+          "indoor_f1_loss"
+        ],
+        [
+          "SHL",
+          "still_false_rate"
+        ],
+        [
+          "SHL",
+          "indoor_false_rate"
+        ],
+        [
+          "SHL",
+          "motion_unknown_fraction"
+        ],
+        [
+          "ShakeUnlock",
+          "distance_mae_m"
+        ],
+        [
+          "ShakeUnlock",
+          "motion_unknown_fraction"
+        ]
+      ],
+      "relative_rank": {
+        "r00": [
+          0.0,
+          0.0
+        ],
+        "r01": [
+          0.012163892445582507,
+          -0.0031994695897389863
+        ]
+      },
+      "shortlisted_noncontrol": "r01"
+    }
+  },
+  "cycling": {
+    "unrun": [],
+    "cells": {
+      "c00": {
+        "TuWienBike:phase_code_masked": {
+          "n": 10,
+          "distance_mae_m": 26.956559579081514,
+          "distance_mape_pct": 16.991318116187315,
+          "worker_mae_m": 26.956559579081514,
+          "step_mae": null,
+          "stationary_false_steps": null,
+          "step_missing": null,
+          "step_accuracy_support": 0,
+          "stationary_saved_step_observations": 0,
+          "xu_observations": 0,
+          "auto_pause_entries": 0,
+          "distance_availability": {
+            "available": 10
+          },
+          "distances_scored": 10,
+          "position_missing": 0.0,
+          "position_support": 2093,
+          "position_reference_support": 2093,
+          "reconstructed_support": 20,
+          "reconstructed_reference_support": 20,
+          "reconstructed_missing": 0.0,
+          "distance_partial": 0.0,
+          "motion_unknown_fraction": 0.3096780512902996,
+          "host_record_median_ms": 92.312,
+          "host_avg_us_per_event": 1.5811139702554957,
+          "isar_readbacks": 10,
+          "distance_agreement_mm": 10,
+          "step_agreement": 10,
+          "integrity": {
+            "ok": 10
+          },
+          "worker_policy": {
+            "client_recording_distance_preserved": 10
+          },
+          "position_common": 2093,
+          "position_rmse_m": 6.546631664187808,
+          "speed_common": 1793,
+          "speed_mae_mps": 0.5255868746387279,
+          "reconstructed_common": 20,
+          "reconstructed_rmse_m": 5.6552608778310995,
+          "witness": {
+            "motion_current_fix": 2558,
+            "p01_offered": 2558,
+            "quality_stock": 2558,
+            "iod_model:aetron-deepiod-gps-table4-adapted-v1.0": 2160,
+            "p02_adaptive": 992,
+            "state_heading_joseph_update": 978,
+            "reconstruction_called": 10,
+            "reconstruction_persisted": 10
+          }
+        },
+        "TuWienBike:phase_code_native": {
+          "n": 10,
+          "distance_mae_m": 24.4849694065421,
+          "distance_mape_pct": 14.459499259031292,
+          "worker_mae_m": 24.4849694065421,
+          "step_mae": null,
+          "stationary_false_steps": null,
+          "step_missing": null,
+          "step_accuracy_support": 0,
+          "stationary_saved_step_observations": 0,
+          "xu_observations": 0,
+          "auto_pause_entries": 0,
+          "distance_availability": {
+            "available": 10
+          },
+          "distances_scored": 10,
+          "position_missing": 0.0,
+          "position_support": 2113,
+          "position_reference_support": 2113,
+          "reconstructed_support": 0,
+          "reconstructed_reference_support": 0,
+          "reconstructed_missing": null,
+          "distance_partial": 0.0,
+          "motion_unknown_fraction": 0.31781326013623684,
+          "host_record_median_ms": 68.727,
+          "host_avg_us_per_event": 1.4228140785152061,
+          "isar_readbacks": 10,
+          "distance_agreement_mm": 10,
+          "step_agreement": 10,
+          "integrity": {
+            "ok": 10
+          },
+          "worker_policy": {
+            "client_recording_distance_preserved": 10
+          },
+          "position_common": 2113,
+          "position_rmse_m": 7.853599644273659,
+          "speed_common": 1823,
+          "speed_mae_mps": 0.5011547433566186,
+          "reconstructed_common": 0,
+          "reconstructed_rmse_m": null,
+          "witness": {
+            "motion_current_fix": 2582,
+            "p01_offered": 2582,
+            "quality_stock": 2582,
+            "iod_model:aetron-deepiod-gps-table4-adapted-v1.0": 2160,
+            "p02_adaptive": 997,
+            "state_heading_joseph_update": 983,
+            "reconstruction_called": 10,
+            "reconstruction_persisted": 2
+          }
+        },
+        "TuWienBike:phase_masked": {
+          "n": 4,
+          "distance_mae_m": 2.4653239846857424,
+          "distance_mape_pct": 5.529297799700955,
+          "worker_mae_m": 2.4653239846857424,
+          "step_mae": null,
+          "stationary_false_steps": null,
+          "step_missing": null,
+          "step_accuracy_support": 0,
+          "stationary_saved_step_observations": 0,
+          "xu_observations": 0,
+          "auto_pause_entries": 0,
+          "distance_availability": {
+            "available": 4
+          },
+          "distances_scored": 4,
+          "position_missing": 0.0,
+          "position_support": 785,
+          "position_reference_support": 785,
+          "reconstructed_support": 8,
+          "reconstructed_reference_support": 8,
+          "reconstructed_missing": 0.0,
+          "distance_partial": 0.0,
+          "motion_unknown_fraction": 0.7139502360684997,
+          "host_record_median_ms": 82.85050000000001,
+          "host_avg_us_per_event": 1.930846983197714,
+          "isar_readbacks": 4,
+          "distance_agreement_mm": 4,
+          "step_agreement": 4,
+          "integrity": {
+            "ok": 4
+          },
+          "worker_policy": {
+            "client_recording_distance_preserved": 4
+          },
+          "position_common": 785,
+          "position_rmse_m": 5.974648463635556,
+          "speed_common": 663,
+          "speed_mae_mps": 0.12357692146794529,
+          "reconstructed_common": 8,
+          "reconstructed_rmse_m": 3.561956319470762,
+          "witness": {
+            "motion_current_fix": 940,
+            "p01_offered": 940,
+            "quality_stock": 940,
+            "iod_model:aetron-deepiod-gps-table4-adapted-v1.0": 827,
+            "p02_adaptive": 52,
+            "state_heading_joseph_update": 43,
+            "reconstruction_called": 4,
+            "reconstruction_persisted": 4
+          }
+        },
+        "TuWienBike:phase_native": {
+          "n": 4,
+          "distance_mae_m": 2.4653239846857424,
+          "distance_mape_pct": 5.529297799700955,
+          "worker_mae_m": 2.4653239846857424,
+          "step_mae": null,
+          "stationary_false_steps": null,
+          "step_missing": null,
+          "step_accuracy_support": 0,
+          "stationary_saved_step_observations": 0,
+          "xu_observations": 0,
+          "auto_pause_entries": 0,
+          "distance_availability": {
+            "available": 4
+          },
+          "distances_scored": 4,
+          "position_missing": 0.0,
+          "position_support": 793,
+          "position_reference_support": 793,
+          "reconstructed_support": 0,
+          "reconstructed_reference_support": 0,
+          "reconstructed_missing": null,
+          "distance_partial": 0.0,
+          "motion_unknown_fraction": 0.7139502360684997,
+          "host_record_median_ms": 122.979,
+          "host_avg_us_per_event": 3.266671397860306,
+          "isar_readbacks": 4,
+          "distance_agreement_mm": 4,
+          "step_agreement": 4,
+          "integrity": {
+            "ok": 4
+          },
+          "worker_policy": {
+            "client_recording_distance_preserved": 4
+          },
+          "position_common": 793,
+          "position_rmse_m": 5.958632965423198,
+          "speed_common": 675,
+          "speed_mae_mps": 0.12155150871636611,
+          "reconstructed_common": 0,
+          "reconstructed_rmse_m": null,
+          "witness": {
+            "motion_current_fix": 948,
+            "p01_offered": 948,
+            "quality_stock": 948,
+            "iod_model:aetron-deepiod-gps-table4-adapted-v1.0": 827,
+            "p02_adaptive": 52,
+            "state_heading_joseph_update": 43,
+            "reconstruction_called": 4
+          }
+        }
+      },
+      "c05": {
+        "TuWienBike:phase_code_masked": {
+          "n": 10,
+          "distance_mae_m": 26.956559579081514,
+          "distance_mape_pct": 16.991318116187315,
+          "worker_mae_m": 26.956559579081514,
+          "step_mae": null,
+          "stationary_false_steps": null,
+          "step_missing": null,
+          "step_accuracy_support": 0,
+          "stationary_saved_step_observations": 0,
+          "xu_observations": 0,
+          "auto_pause_entries": 0,
+          "distance_availability": {
+            "available": 10
+          },
+          "distances_scored": 10,
+          "position_missing": 0.0,
+          "position_support": 2093,
+          "position_reference_support": 2093,
+          "reconstructed_support": 20,
+          "reconstructed_reference_support": 20,
+          "reconstructed_missing": 0.0,
+          "distance_partial": 0.0,
+          "motion_unknown_fraction": 0.3096780512902996,
+          "host_record_median_ms": 87.6155,
+          "host_avg_us_per_event": 1.5939707839886283,
+          "isar_readbacks": 10,
+          "distance_agreement_mm": 10,
+          "step_agreement": 10,
+          "integrity": {
+            "ok": 10
+          },
+          "worker_policy": {
+            "client_recording_distance_preserved": 10
+          },
+          "position_common": 2093,
+          "position_rmse_m": 5.775670698185107,
+          "speed_common": 1793,
+          "speed_mae_mps": 0.5255868746387279,
+          "reconstructed_common": 20,
+          "reconstructed_rmse_m": 5.6552608778310995,
+          "witness": {
+            "motion_current_fix": 2558,
+            "p01_offered": 2558,
+            "quality_stock": 2558,
+            "iod_model:aetron-deepiod-gps-table4-adapted-v1.0": 2160,
+            "state_cartesian_update": 1002,
+            "reconstruction_called": 10,
+            "reconstruction_persisted": 10
+          }
+        },
+        "TuWienBike:phase_code_native": {
+          "n": 10,
+          "distance_mae_m": 24.4849694065421,
+          "distance_mape_pct": 14.459499259031292,
+          "worker_mae_m": 24.4849694065421,
+          "step_mae": null,
+          "stationary_false_steps": null,
+          "step_missing": null,
+          "step_accuracy_support": 0,
+          "stationary_saved_step_observations": 0,
+          "xu_observations": 0,
+          "auto_pause_entries": 0,
+          "distance_availability": {
+            "available": 10
+          },
+          "distances_scored": 10,
+          "position_missing": 0.0,
+          "position_support": 2113,
+          "position_reference_support": 2113,
+          "reconstructed_support": 0,
+          "reconstructed_reference_support": 0,
+          "reconstructed_missing": null,
+          "distance_partial": 0.0,
+          "motion_unknown_fraction": 0.31781326013623684,
+          "host_record_median_ms": 70.32650000000001,
+          "host_avg_us_per_event": 1.4395447747347747,
+          "isar_readbacks": 10,
+          "distance_agreement_mm": 10,
+          "step_agreement": 10,
+          "integrity": {
+            "ok": 10
+          },
+          "worker_policy": {
+            "client_recording_distance_preserved": 10
+          },
+          "position_common": 2113,
+          "position_rmse_m": 6.291727184225934,
+          "speed_common": 1823,
+          "speed_mae_mps": 0.5011547433566186,
+          "reconstructed_common": 0,
+          "reconstructed_rmse_m": null,
+          "witness": {
+            "motion_current_fix": 2582,
+            "p01_offered": 2582,
+            "quality_stock": 2582,
+            "iod_model:aetron-deepiod-gps-table4-adapted-v1.0": 2160,
+            "state_cartesian_update": 1007,
+            "reconstruction_called": 10,
+            "reconstruction_persisted": 2
+          }
+        },
+        "TuWienBike:phase_masked": {
+          "n": 4,
+          "distance_mae_m": 2.4653239846857424,
+          "distance_mape_pct": 5.529297799700955,
+          "worker_mae_m": 2.4653239846857424,
+          "step_mae": null,
+          "stationary_false_steps": null,
+          "step_missing": null,
+          "step_accuracy_support": 0,
+          "stationary_saved_step_observations": 0,
+          "xu_observations": 0,
+          "auto_pause_entries": 0,
+          "distance_availability": {
+            "available": 4
+          },
+          "distances_scored": 4,
+          "position_missing": 0.0,
+          "position_support": 785,
+          "position_reference_support": 785,
+          "reconstructed_support": 8,
+          "reconstructed_reference_support": 8,
+          "reconstructed_missing": 0.0,
+          "distance_partial": 0.0,
+          "motion_unknown_fraction": 0.7139502360684997,
+          "host_record_median_ms": 81.73150000000001,
+          "host_avg_us_per_event": 1.935469724556301,
+          "isar_readbacks": 4,
+          "distance_agreement_mm": 4,
+          "step_agreement": 4,
+          "integrity": {
+            "ok": 4
+          },
+          "worker_policy": {
+            "client_recording_distance_preserved": 4
+          },
+          "position_common": 785,
+          "position_rmse_m": 4.949546173159137,
+          "speed_common": 663,
+          "speed_mae_mps": 0.12357692146794529,
+          "reconstructed_common": 8,
+          "reconstructed_rmse_m": 3.561956319470762,
+          "witness": {
+            "motion_current_fix": 940,
+            "p01_offered": 940,
+            "quality_stock": 940,
+            "iod_model:aetron-deepiod-gps-table4-adapted-v1.0": 827,
+            "state_cartesian_update": 56,
+            "reconstruction_called": 4,
+            "reconstruction_persisted": 4
+          }
+        },
+        "TuWienBike:phase_native": {
+          "n": 4,
+          "distance_mae_m": 2.4653239846857424,
+          "distance_mape_pct": 5.529297799700955,
+          "worker_mae_m": 2.4653239846857424,
+          "step_mae": null,
+          "stationary_false_steps": null,
+          "step_missing": null,
+          "step_accuracy_support": 0,
+          "stationary_saved_step_observations": 0,
+          "xu_observations": 0,
+          "auto_pause_entries": 0,
+          "distance_availability": {
+            "available": 4
+          },
+          "distances_scored": 4,
+          "position_missing": 0.0,
+          "position_support": 793,
+          "position_reference_support": 793,
+          "reconstructed_support": 0,
+          "reconstructed_reference_support": 0,
+          "reconstructed_missing": null,
+          "distance_partial": 0.0,
+          "motion_unknown_fraction": 0.7139502360684997,
+          "host_record_median_ms": 139.448,
+          "host_avg_us_per_event": 3.3378453137309507,
+          "isar_readbacks": 4,
+          "distance_agreement_mm": 4,
+          "step_agreement": 4,
+          "integrity": {
+            "ok": 4
+          },
+          "worker_policy": {
+            "client_recording_distance_preserved": 4
+          },
+          "position_common": 793,
+          "position_rmse_m": 4.941543751086163,
+          "speed_common": 675,
+          "speed_mae_mps": 0.12155150871636611,
+          "reconstructed_common": 0,
+          "reconstructed_rmse_m": null,
+          "witness": {
+            "motion_current_fix": 948,
+            "p01_offered": 948,
+            "quality_stock": 948,
+            "iod_model:aetron-deepiod-gps-table4-adapted-v1.0": 827,
+            "state_cartesian_update": 56,
+            "reconstruction_called": 4
+          }
+        }
+      },
+      "c-confirm-pchip": {
+        "TuWienBike:phase_code_masked": {
+          "n": 10,
+          "distance_mae_m": 26.956559579081514,
+          "distance_mape_pct": 16.991318116187315,
+          "worker_mae_m": 26.956559579081514,
+          "step_mae": null,
+          "stationary_false_steps": null,
+          "step_missing": null,
+          "step_accuracy_support": 0,
+          "stationary_saved_step_observations": 0,
+          "xu_observations": 0,
+          "auto_pause_entries": 0,
+          "distance_availability": {
+            "available": 10
+          },
+          "distances_scored": 10,
+          "position_missing": 0.0,
+          "position_support": 2093,
+          "position_reference_support": 2093,
+          "reconstructed_support": 20,
+          "reconstructed_reference_support": 20,
+          "reconstructed_missing": 0.0,
+          "distance_partial": 0.0,
+          "motion_unknown_fraction": 0.3096780512902996,
+          "host_record_median_ms": 113.4285,
+          "host_avg_us_per_event": 1.8315868747174502,
+          "isar_readbacks": 10,
+          "distance_agreement_mm": 10,
+          "step_agreement": 10,
+          "integrity": {
+            "ok": 10
+          },
+          "worker_policy": {
+            "client_recording_distance_preserved": 10
+          },
+          "position_common": 2093,
+          "position_rmse_m": 5.775670698185107,
+          "speed_common": 1793,
+          "speed_mae_mps": 0.5255868746387279,
+          "reconstructed_common": 20,
+          "reconstructed_rmse_m": 5.572482576630756,
+          "witness": {
+            "motion_current_fix": 2558,
+            "p01_offered": 2558,
+            "quality_stock": 2558,
+            "iod_model:aetron-deepiod-gps-table4-adapted-v1.0": 2160,
+            "state_cartesian_update": 1002,
+            "reconstruction_called": 10,
+            "reconstruction_persisted": 10
+          }
+        },
+        "TuWienBike:phase_code_native": {
+          "n": 10,
+          "distance_mae_m": 24.4849694065421,
+          "distance_mape_pct": 14.459499259031292,
+          "worker_mae_m": 24.4849694065421,
+          "step_mae": null,
+          "stationary_false_steps": null,
+          "step_missing": null,
+          "step_accuracy_support": 0,
+          "stationary_saved_step_observations": 0,
+          "xu_observations": 0,
+          "auto_pause_entries": 0,
+          "distance_availability": {
+            "available": 10
+          },
+          "distances_scored": 10,
+          "position_missing": 0.0,
+          "position_support": 2113,
+          "position_reference_support": 2113,
+          "reconstructed_support": 0,
+          "reconstructed_reference_support": 0,
+          "reconstructed_missing": null,
+          "distance_partial": 0.0,
+          "motion_unknown_fraction": 0.31781326013623684,
+          "host_record_median_ms": 87.757,
+          "host_avg_us_per_event": 1.6802936667885142,
+          "isar_readbacks": 10,
+          "distance_agreement_mm": 10,
+          "step_agreement": 10,
+          "integrity": {
+            "ok": 10
+          },
+          "worker_policy": {
+            "client_recording_distance_preserved": 10
+          },
+          "position_common": 2113,
+          "position_rmse_m": 6.291727184225934,
+          "speed_common": 1823,
+          "speed_mae_mps": 0.5011547433566186,
+          "reconstructed_common": 0,
+          "reconstructed_rmse_m": null,
+          "witness": {
+            "motion_current_fix": 2582,
+            "p01_offered": 2582,
+            "quality_stock": 2582,
+            "iod_model:aetron-deepiod-gps-table4-adapted-v1.0": 2160,
+            "state_cartesian_update": 1007,
+            "reconstruction_called": 10,
+            "reconstruction_persisted": 2
+          }
+        },
+        "TuWienBike:phase_masked": {
+          "n": 4,
+          "distance_mae_m": 2.4653239846857424,
+          "distance_mape_pct": 5.529297799700955,
+          "worker_mae_m": 2.4653239846857424,
+          "step_mae": null,
+          "stationary_false_steps": null,
+          "step_missing": null,
+          "step_accuracy_support": 0,
+          "stationary_saved_step_observations": 0,
+          "xu_observations": 0,
+          "auto_pause_entries": 0,
+          "distance_availability": {
+            "available": 4
+          },
+          "distances_scored": 4,
+          "position_missing": 0.0,
+          "position_support": 785,
+          "position_reference_support": 785,
+          "reconstructed_support": 8,
+          "reconstructed_reference_support": 8,
+          "reconstructed_missing": 0.0,
+          "distance_partial": 0.0,
+          "motion_unknown_fraction": 0.7139502360684997,
+          "host_record_median_ms": 103.1045,
+          "host_avg_us_per_event": 2.2240198329806904,
+          "isar_readbacks": 4,
+          "distance_agreement_mm": 4,
+          "step_agreement": 4,
+          "integrity": {
+            "ok": 4
+          },
+          "worker_policy": {
+            "client_recording_distance_preserved": 4
+          },
+          "position_common": 785,
+          "position_rmse_m": 4.949546173159137,
+          "speed_common": 663,
+          "speed_mae_mps": 0.12357692146794529,
+          "reconstructed_common": 8,
+          "reconstructed_rmse_m": 3.5611235578040104,
+          "witness": {
+            "motion_current_fix": 940,
+            "p01_offered": 940,
+            "quality_stock": 940,
+            "iod_model:aetron-deepiod-gps-table4-adapted-v1.0": 827,
+            "state_cartesian_update": 56,
+            "reconstruction_called": 4,
+            "reconstruction_persisted": 4
+          }
+        },
+        "TuWienBike:phase_native": {
+          "n": 4,
+          "distance_mae_m": 2.4653239846857424,
+          "distance_mape_pct": 5.529297799700955,
+          "worker_mae_m": 2.4653239846857424,
+          "step_mae": null,
+          "stationary_false_steps": null,
+          "step_missing": null,
+          "step_accuracy_support": 0,
+          "stationary_saved_step_observations": 0,
+          "xu_observations": 0,
+          "auto_pause_entries": 0,
+          "distance_availability": {
+            "available": 4
+          },
+          "distances_scored": 4,
+          "position_missing": 0.0,
+          "position_support": 793,
+          "position_reference_support": 793,
+          "reconstructed_support": 0,
+          "reconstructed_reference_support": 0,
+          "reconstructed_missing": null,
+          "distance_partial": 0.0,
+          "motion_unknown_fraction": 0.7139502360684997,
+          "host_record_median_ms": 161.6805,
+          "host_avg_us_per_event": 3.7604481345333243,
+          "isar_readbacks": 4,
+          "distance_agreement_mm": 4,
+          "step_agreement": 4,
+          "integrity": {
+            "ok": 4
+          },
+          "worker_policy": {
+            "client_recording_distance_preserved": 4
+          },
+          "position_common": 793,
+          "position_rmse_m": 4.941543751086163,
+          "speed_common": 675,
+          "speed_mae_mps": 0.12155150871636611,
+          "reconstructed_common": 0,
+          "reconstructed_rmse_m": null,
+          "witness": {
+            "motion_current_fix": 948,
+            "p01_offered": 948,
+            "quality_stock": 948,
+            "iod_model:aetron-deepiod-gps-table4-adapted-v1.0": 827,
+            "state_cartesian_update": 56,
+            "reconstruction_called": 4
+          }
+        }
+      }
+    },
+    "guards": {
+      "c00": {
+        "new_custody_failures": 0,
+        "new_stationary_step_excess_cases": 0
+      },
+      "c05": {
+        "new_custody_failures": 0,
+        "new_stationary_step_excess_cases": 0
+      },
+      "c-confirm-pchip": {
+        "new_custody_failures": 0,
+        "new_stationary_step_excess_cases": 0
+      }
+    },
+    "proofs": {
+      "c00": {
+        "runtime_sha": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+        "input_sha256": "2eb38cc6c3bc0a50a19d7f6991e32e3ee48db6b83fde4e82098a0c9c514257d1",
+        "debug_location": false,
+        "debug_mock_playback": false,
+        "host_result_sha256": "e7b566de2b7a0a516a0c3bbe46f4ee20824555281bfca6835e889bf1596c2c40",
+        "cell": {
+          "id": "c00",
+          "mode": "cycling",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss_only",
+          "previous_cell": "c-heading_joseph-fritsch_carlson_s2"
+        },
+        "flutter_defines": [
+          "--dart-define=FLOWFIT_ENABLE_TRAJECTORY_PREPROCESSING=true",
+          "--dart-define=FLOWFIT_ENABLE_GPS_QUALITY_GATE=false",
+          "--dart-define=FLOWFIT_ENABLE_TRAJECTORY_RECONSTRUCTION=true"
+        ],
+        "instrumented_sources": {
+          "lib/core/services/factorial_witness.dart": "b3ea7b8e6df8fc7575fd7188a2b13b340bba93f16e317b7813888bb80d4795aa",
+          "lib/features/workout/presentation/screens/record/record_providers.dart": "0ba5b6185bf9b952131a0f6b9fde3d467a1596630ffb640140c532bc468986b4",
+          "lib/features/workout/presentation/screens/record/workout_session_finalizer.dart": "5f56c9f27d7cf98c3756b3330e140f4dae35db51a98eca7ac29d69cf9c9e2dc0",
+          "lib/features/workout/domain/services/ekf/extended_kalman_filter.dart": "95ff640f67450190d843afcbd9a850f4d812d5eb3a61d5627c74e47fa4bf7b91",
+          "lib/features/workout/domain/services/ekf/innovation_adaptive_filter.dart": "41b03b6a569da67b5c1681127754843ed8376631540b29a7df772cd37a2f3288",
+          "lib/features/workout/domain/services/gnss_correction/adaptive_gnss_correction_engine.dart": "4bb5bd7ef0c75b4484454b8fb8907cf1a3010788fab5778f571681ad3b86d300",
+          "test/integrated_archive_host_replay_test.dart": "6fbaa12c2b2d67bcd6a8d04fe2edcbd6ff470386728f2d95ca7f83f4a2bc2330"
+        }
+      },
+      "c05": {
+        "runtime_sha": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+        "input_sha256": "2eb38cc6c3bc0a50a19d7f6991e32e3ee48db6b83fde4e82098a0c9c514257d1",
+        "debug_location": false,
+        "debug_mock_playback": false,
+        "host_result_sha256": "1fcbcf52fb71881c427f162257aa0d3bc401538aecb21cd0ec7759a7ea716edc",
+        "cell": {
+          "id": "c05",
+          "mode": "cycling",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "cartesian_native",
+          "estimator": "cartesian_cv",
+          "reconstruction": "fritsch_carlson_s2",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss_only",
+          "previous_cell": "c-cartesian_cv-fritsch_carlson_s2"
+        },
+        "flutter_defines": [
+          "--dart-define=FLOWFIT_ENABLE_TRAJECTORY_PREPROCESSING=true",
+          "--dart-define=FLOWFIT_ENABLE_GPS_QUALITY_GATE=false",
+          "--dart-define=FLOWFIT_ENABLE_TRAJECTORY_RECONSTRUCTION=true"
+        ],
+        "instrumented_sources": {
+          "lib/core/services/factorial_witness.dart": "b3ea7b8e6df8fc7575fd7188a2b13b340bba93f16e317b7813888bb80d4795aa",
+          "lib/features/workout/presentation/screens/record/record_providers.dart": "0ba5b6185bf9b952131a0f6b9fde3d467a1596630ffb640140c532bc468986b4",
+          "lib/features/workout/presentation/screens/record/workout_session_finalizer.dart": "5f56c9f27d7cf98c3756b3330e140f4dae35db51a98eca7ac29d69cf9c9e2dc0",
+          "lib/features/workout/domain/services/ekf/extended_kalman_filter.dart": "95ff640f67450190d843afcbd9a850f4d812d5eb3a61d5627c74e47fa4bf7b91",
+          "lib/features/workout/domain/services/ekf/innovation_adaptive_filter.dart": "41b03b6a569da67b5c1681127754843ed8376631540b29a7df772cd37a2f3288",
+          "lib/features/workout/domain/services/gnss_correction/adaptive_gnss_correction_engine.dart": "4bb5bd7ef0c75b4484454b8fb8907cf1a3010788fab5778f571681ad3b86d300",
+          "test/integrated_archive_host_replay_test.dart": "6fbaa12c2b2d67bcd6a8d04fe2edcbd6ff470386728f2d95ca7f83f4a2bc2330"
+        }
+      },
+      "c-confirm-pchip": {
+        "runtime_sha": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+        "input_sha256": "2eb38cc6c3bc0a50a19d7f6991e32e3ee48db6b83fde4e82098a0c9c514257d1",
+        "debug_location": false,
+        "debug_mock_playback": false,
+        "host_result_sha256": "73fa568704dc67759bda06cf2101109637410540c6b63b0844f054720be57402",
+        "cell": {
+          "id": "c-confirm-pchip",
+          "mode": "cycling",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "cartesian_native",
+          "estimator": "cartesian_cv",
+          "reconstruction": "monotone_pchip",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss_only",
+          "previous_cell": "c-cartesian_cv-monotone_pchip"
+        },
+        "flutter_defines": [
+          "--dart-define=FLOWFIT_ENABLE_TRAJECTORY_PREPROCESSING=true",
+          "--dart-define=FLOWFIT_ENABLE_GPS_QUALITY_GATE=false",
+          "--dart-define=FLOWFIT_ENABLE_TRAJECTORY_RECONSTRUCTION=true"
+        ],
+        "instrumented_sources": {
+          "lib/core/services/factorial_witness.dart": "b3ea7b8e6df8fc7575fd7188a2b13b340bba93f16e317b7813888bb80d4795aa",
+          "lib/features/workout/presentation/screens/record/record_providers.dart": "0ba5b6185bf9b952131a0f6b9fde3d467a1596630ffb640140c532bc468986b4",
+          "lib/features/workout/presentation/screens/record/workout_session_finalizer.dart": "5f56c9f27d7cf98c3756b3330e140f4dae35db51a98eca7ac29d69cf9c9e2dc0",
+          "lib/features/workout/domain/services/ekf/extended_kalman_filter.dart": "95ff640f67450190d843afcbd9a850f4d812d5eb3a61d5627c74e47fa4bf7b91",
+          "lib/features/workout/domain/services/ekf/innovation_adaptive_filter.dart": "41b03b6a569da67b5c1681127754843ed8376631540b29a7df772cd37a2f3288",
+          "lib/features/workout/domain/services/gnss_correction/adaptive_gnss_correction_engine.dart": "4bb5bd7ef0c75b4484454b8fb8907cf1a3010788fab5778f571681ad3b86d300",
+          "test/integrated_archive_host_replay_test.dart": "6fbaa12c2b2d67bcd6a8d04fe2edcbd6ff470386728f2d95ca7f83f4a2bc2330"
+        }
+      }
+    },
+    "effects": {
+      "anchored": {
+        "correction=cartesian_native / estimator=cartesian_cv": {
+          "TuWienBike:phase_native": {
+            "distance_abs": {
+              "effect": 0.0,
+              "groups": 2,
+              "bootstrap_95": null
+            },
+            "position_squared": {
+              "effect": -6.211800451886827,
+              "groups": 2,
+              "bootstrap_95": null
+            },
+            "speed_abs": {
+              "effect": 0.0,
+              "groups": 2,
+              "bootstrap_95": null
+            },
+            "unknown_fraction": {
+              "effect": 0.0,
+              "groups": 2,
+              "bootstrap_95": null
+            }
+          },
+          "TuWienBike:phase_masked": {
+            "distance_abs": {
+              "effect": 0.0,
+              "groups": 2,
+              "bootstrap_95": null
+            },
+            "position_squared": {
+              "effect": -6.2630343689660295,
+              "groups": 2,
+              "bootstrap_95": null
+            },
+            "speed_abs": {
+              "effect": 0.0,
+              "groups": 2,
+              "bootstrap_95": null
+            },
+            "reconstructed_squared": {
+              "effect": 0.0,
+              "groups": 2,
+              "bootstrap_95": null
+            },
+            "unknown_fraction": {
+              "effect": 0.0,
+              "groups": 2,
+              "bootstrap_95": null
+            }
+          },
+          "TuWienBike:phase_code_native": {
+            "distance_abs": {
+              "effect": 0.0,
+              "groups": 4,
+              "bootstrap_95": null
+            },
+            "position_squared": {
+              "effect": -23.284907810573454,
+              "groups": 4,
+              "bootstrap_95": null
+            },
+            "speed_abs": {
+              "effect": 0.0,
+              "groups": 4,
+              "bootstrap_95": null
+            },
+            "unknown_fraction": {
+              "effect": 0.0,
+              "groups": 4,
+              "bootstrap_95": null
+            }
+          },
+          "TuWienBike:phase_code_masked": {
+            "distance_abs": {
+              "effect": 0.0,
+              "groups": 4,
+              "bootstrap_95": null
+            },
+            "position_squared": {
+              "effect": -6.934688681699948,
+              "groups": 4,
+              "bootstrap_95": null
+            },
+            "speed_abs": {
+              "effect": 0.0,
+              "groups": 4,
+              "bootstrap_95": null
+            },
+            "reconstructed_squared": {
+              "effect": 0.0,
+              "groups": 4,
+              "bootstrap_95": null
+            },
+            "unknown_fraction": {
+              "effect": 0.0,
+              "groups": 4,
+              "bootstrap_95": null
+            }
+          }
+        }
+      },
+      "interactions": {}
+    },
+    "selection": {
+      "frontier": [
+        "c-confirm-pchip"
+      ],
+      "objective_support": [
+        [
+          "TuWienBike:phase_code_masked",
+          "distance_mae_m"
+        ],
+        [
+          "TuWienBike:phase_code_masked",
+          "position_rmse_m"
+        ],
+        [
+          "TuWienBike:phase_code_masked",
+          "speed_mae_mps"
+        ],
+        [
+          "TuWienBike:phase_code_masked",
+          "reconstructed_rmse_m"
+        ],
+        [
+          "TuWienBike:phase_code_masked",
+          "position_missing"
+        ],
+        [
+          "TuWienBike:phase_code_masked",
+          "reconstructed_missing"
+        ],
+        [
+          "TuWienBike:phase_code_masked",
+          "distance_partial"
+        ],
+        [
+          "TuWienBike:phase_code_masked",
+          "motion_unknown_fraction"
+        ],
+        [
+          "TuWienBike:phase_code_native",
+          "distance_mae_m"
+        ],
+        [
+          "TuWienBike:phase_code_native",
+          "position_rmse_m"
+        ],
+        [
+          "TuWienBike:phase_code_native",
+          "speed_mae_mps"
+        ],
+        [
+          "TuWienBike:phase_code_native",
+          "position_missing"
+        ],
+        [
+          "TuWienBike:phase_code_native",
+          "distance_partial"
+        ],
+        [
+          "TuWienBike:phase_code_native",
+          "motion_unknown_fraction"
+        ],
+        [
+          "TuWienBike:phase_masked",
+          "distance_mae_m"
+        ],
+        [
+          "TuWienBike:phase_masked",
+          "position_rmse_m"
+        ],
+        [
+          "TuWienBike:phase_masked",
+          "speed_mae_mps"
+        ],
+        [
+          "TuWienBike:phase_masked",
+          "reconstructed_rmse_m"
+        ],
+        [
+          "TuWienBike:phase_masked",
+          "position_missing"
+        ],
+        [
+          "TuWienBike:phase_masked",
+          "reconstructed_missing"
+        ],
+        [
+          "TuWienBike:phase_masked",
+          "distance_partial"
+        ],
+        [
+          "TuWienBike:phase_masked",
+          "motion_unknown_fraction"
+        ],
+        [
+          "TuWienBike:phase_native",
+          "distance_mae_m"
+        ],
+        [
+          "TuWienBike:phase_native",
+          "position_rmse_m"
+        ],
+        [
+          "TuWienBike:phase_native",
+          "speed_mae_mps"
+        ],
+        [
+          "TuWienBike:phase_native",
+          "position_missing"
+        ],
+        [
+          "TuWienBike:phase_native",
+          "distance_partial"
+        ],
+        [
+          "TuWienBike:phase_native",
+          "motion_unknown_fraction"
+        ]
+      ],
+      "relative_rank": {
+        "c-confirm-pchip": [
+          0.0,
+          -0.024063435763998414
+        ],
+        "c05": [
+          0.0,
+          -0.023532321806890043
+        ],
+        "c00": [
+          0.0,
+          0.0
+        ]
+      },
+      "shortlisted_noncontrol": "c-confirm-pchip"
+    }
+  }
+}
