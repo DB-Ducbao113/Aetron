@@ -130,7 +130,7 @@ void main() {
       contract
           ? (serviceIngress ? 2 : (futureIngress ? 6 : 23))
           : (captureControl
-                ? 7
+                ? 9
                 : (cadenceControl ? 2 : (followingLeg ? 3 : 17))),
     );
   });
@@ -348,12 +348,10 @@ void main() {
         }
         expect(
           pauseChanges,
-          entry['expects_live_stop'] == true
-              ? [(10000, true), (16000, false)]
-              : isEmpty,
+          entry['expected_pause_changes'],
           reason: 'Pause transitions follow current capture evidence',
         );
-        expect(saved['duration_sec'], 21);
+        expect(saved['duration_sec'], entry['expected_elapsed_sec'] ?? 21);
         expect(saved['moving_sec'], entry['expected_moving_sec']);
         expect(saved['steps'], entry['expected_steps']);
         expect(
@@ -411,11 +409,12 @@ List<_Row> _captureCases() {
     bool withStop = false,
     bool slow = false,
     bool delayQuiet = false,
+    bool loseCapture = false,
   }) {
     final detector = ForestOakStepDetector();
     final reports = <(int, int, List<(int, int)>)>[];
     final events = [event(0, 'start_step_only')];
-    const endMs = 20530;
+    final endMs = loseCapture ? 14000 : 20530;
     for (var ms = 0; ms <= endMs; ms += 10) {
       final quiet =
           (withStop && ms >= 6000 && ms < 14000) || (slow && ms < 2000);
@@ -490,7 +489,10 @@ List<_Row> _captureCases() {
       'events': events,
       'expected_moving_sec': observedSeconds,
       'expected_steps': countTotal,
-      'expects_live_stop': withStop && !delayQuiet,
+      'expected_pause_changes': [
+        if (withStop && !delayQuiet) (10000, true),
+        if (withStop && !delayQuiet && !loseCapture) (16000, false),
+      ],
     };
   }
 
@@ -507,6 +509,32 @@ List<_Row> _captureCases() {
       withStop: true,
       delayQuiet: true,
     ),
+    makeCase(
+      'capture-control-loss-after-stop',
+      batch: true,
+      withStop: true,
+      loseCapture: true,
+    ),
+    {
+      'id': 'capture-control-gps-seed-after-stop',
+      'mode': 'Walking',
+      'events': [
+        event(0, 'start_gps'),
+        event(20, 'fixture_select_step_fallback'),
+        for (final end in [1000, 2000, 3000, 4000])
+          event(end + 1, 'oak_activity', {
+            'capture_ms': end,
+            'epoch_end_ms': end,
+            'quiet': true,
+          }),
+        event(4500, 'gps', {'speed_ms': 1.2, 'lat': 10.000015}),
+        event(5000, 'stop'),
+      ],
+      'expected_pause_changes': [(4000, true), (4500, false)],
+      'expected_elapsed_sec': 5,
+      'expected_moving_sec': 0,
+      'expected_steps': 0,
+    },
   ];
 }
 

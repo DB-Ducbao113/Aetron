@@ -1690,6 +1690,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
         isIndoorSyntheticRoute: false,
         gpsConfidence: GpsConfidence.high,
         isStationaryByGps: false,
+        isAutoPaused: false,
         speedKmh: 0,
       );
       _motionAccounting.recordGpsAnchor(
@@ -2018,14 +2019,17 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     _lastOakActivityAt = end;
   }
 
-  bool _hasQuietOakEvidence(DateTime now) {
+  bool _resolveOakAutoPause(DateTime now) {
     final end = _lastOakActivityAt;
+    if (end == null) return false;
+    // Silence after an observed stop is unknown. Resume only after a fresh
+    // activity window, or when Record hands off to a different source.
+    if (now.isBefore(end) || now.difference(end) >= _kStepAutoPause) {
+      return state.isAutoPaused;
+    }
     final since = _oakQuietSince;
-    return end != null &&
-        since != null &&
-        !now.isBefore(end) &&
-        now.difference(end) < _kStepAutoPause &&
-        end.difference(since) >= _kStepAutoPause;
+    return since != null &&
+        (state.isAutoPaused || end.difference(since) >= _kStepAutoPause);
   }
 
   void _recordXuObservation(int steps, DateTime timestamp) {
@@ -2476,7 +2480,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       final tickNow = _clock.now();
       if (state.recordingSource == 'step_fallback') {
         if (_usesOakTiming) {
-          isAutoPaused = _hasQuietOakEvidence(tickNow);
+          isAutoPaused = _resolveOakAutoPause(tickNow);
         } else if (_lastStepTime != null &&
             tickNow.difference(_lastStepTime!) >= _kStepAutoPause) {
           isAutoPaused = true;
