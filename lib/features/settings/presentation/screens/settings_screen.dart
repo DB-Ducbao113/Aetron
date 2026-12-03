@@ -59,7 +59,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
   bool _loadingPermissions = true;
   bool _notificationsEnabled = true;
   bool _useMetricUnits = true;
-  String _appVersion = 'Loading...';
+  String? _appVersion;
   bool _isClearingCache = false;
   bool _isRefreshing = false;
 
@@ -306,14 +306,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
   }
 
   Future<void> _loadVersion() async {
-    final isMobile =
-        defaultTargetPlatform == TargetPlatform.iOS ||
-        defaultTargetPlatform == TargetPlatform.android;
-    if (kIsWeb || !isMobile) {
-      if (!mounted) return;
-      setState(() => _appVersion = '1.0.0 (1)');
-      return;
-    }
     try {
       final info = await PackageInfo.fromPlatform();
       if (!mounted) return;
@@ -321,8 +313,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
         _appVersion = '${info.version} (${info.buildNumber})';
       });
     } catch (_) {
-      if (!mounted) return;
-      setState(() => _appVersion = '1.0.0 (1)');
+      // The installed version may be unavailable on some hosts.
     }
   }
 
@@ -850,7 +841,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
             // Top Bar
             Padding(
               padding: EdgeInsets.fromLTRB(hPad, 12, hPad, 8),
-              child: KineticSettingsTopBar(currentLang: currentLang),
+              child: KineticSettingsTopBar(
+                currentLang: currentLang,
+                appVersion: _appVersion,
+              ),
             ),
 
             Expanded(
@@ -1294,7 +1288,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
                                 title: currentLang == AppLanguage.vi
                                     ? 'Phiên bản ứng dụng'
                                     : 'App Version',
-                                subtitle: _appVersion,
+                                subtitle: _appVersion ?? '—',
                                 accentColor: colors.secondary,
                                 onTap: () {},
                                 trailing: Container(
