@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import secrets
 import socket
+import struct
 import subprocess
 from tempfile import NamedTemporaryFile
 from threading import Thread
@@ -18,6 +19,7 @@ from urllib.request import Request, urlopen
 from uuid import uuid4
 
 from raw_gps_transport_replay import (
+    TRACKS, database,
     CONTAINER, GPS_KEY, ISAR_ARCHIVE_SHA256, ROOT, STEP_KEY, archived_rows,
     create_owner, digest, require, rest, run, token, upload,
 )
@@ -110,12 +112,12 @@ def invoke(url, job, secret):
         return json.load(response)
 
 
-def main(archive):
+def main(archive, track):
     mode = run(["docker", "inspect", "--format", "{{.HostConfig.NetworkMode}}", CONTAINER]).strip()
     require(mode == "none", "Refusing use of a non-isolated database")
     client = archive / "post-client.jsonl"
     require(digest(client) == ISAR_ARCHIVE_SHA256, "Archived native Isar input differs")
-    archived = archived_rows(client)["0_9"]["worker_input"]
+    archived = archived_rows(client)[track]["worker_input"]
     rest_secret = os.environ["AETRON_LOCAL_REST_JWT_SECRET"].encode()
     dispatch_secret = secrets.token_hex(32)
     uid, owner_id = str(uuid4()), str(uuid4())
@@ -155,6 +157,9 @@ def main(archive):
 
     final, = rest("GET", f"workout_sessions?id=eq.{uid}", service)
     state, = rest("GET", f"v_workout_processing_status?workout_id=eq.{uid}", service)
+    saved_float8 = database(
+        f"select encode(float8send(distance_km),'hex') from workout_sessions where id='{uid}'"
+    )
     audit = final["route_match_metrics_json"]["client_scientific_reconciliation"]
     require(state["deterministic_job_status"] == "completed" and state["deterministic_attempt_count"] == 2
             and state["metrics_version"] == 2 and state["processing_status"] == "client_finalized"
@@ -162,15 +167,16 @@ def main(archive):
             and state["latest_log_event_type"] == "deterministic_finalize_completed"
             and state["raw_gps_point_count"] == len(gps) - 1
             and state["raw_step_interval_count"] == len(archived["rawStepIntervals"])
-            and final["client_research_result_json"] == claim and final["distance_km"] == claim["distance_km"]
+            and final["client_research_result_json"] == claim
+            and saved_float8 == struct.pack("!d", claim["distance_km"]).hex()
             and audit["reason"] == "client_recording_distance_preserved" and audit["exact_replay"] is False
             and final["route_match_metrics_json"]["workout_validity_status"] == "unverified",
-            "Missing persisted custody or round-trip precision control")
-    print(json.dumps({"track": "0_9", "unsigned_status": 401, "first_attempt": "awaiting_raw_gps_upload",
+            "Missing persisted custody or exact stored float8")
+    print(json.dumps({"track": track, "unsigned_status": 401, "first_attempt": "awaiting_raw_gps_upload",
                       "second_attempt": "completed", "signed_duplicate": "job_not_found",
                       "attempt_count": state["deterministic_attempt_count"], "metrics_version": state["metrics_version"],
                       "raw_gps_count": state["raw_gps_point_count"], "raw_step_count": state["raw_step_interval_count"],
-                      "canonical_km": final["distance_km"], "client_km": claim["distance_km"],
+                      "rest_readback_km": final["distance_km"], "canonical_float8_hex": saved_float8, "client_km": claim["distance_km"],
                       "reconciliation": audit["reason"], "exact_replay": audit["exact_replay"],
                       "validity": final["route_match_metrics_json"]["workout_validity_status"],
                       "completion_log": state["latest_log_event_type"]}, sort_keys=True))
@@ -179,4 +185,6 @@ def main(archive):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
-    main(parser.parse_args().archive)
+    parser.add_argument("--track", choices=TRACKS, default="0_9")
+    args = parser.parse_args()
+    main(args.archive, args.track)

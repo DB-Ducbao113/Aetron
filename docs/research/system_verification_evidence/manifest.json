@@ -1,0 +1,65 @@
+{
+  "private_root": "/private/tmp/aetron-system-verification",
+  "private_receipts": {
+    "motion_input": {
+      "private_locator": "motion/input_manifest.json",
+      "sha256": "1a7b9efe40ae0aad7880b9b34c190812c5cec88123d5a88a2851fda5e1546a0d"
+    },
+    "motion_run": {
+      "private_locator": "motion/post-receipt.json",
+      "sha256": "4766560f5e4ad210ce75990cc1bcff98d0301a50801e6d4774ae61f7f466fe3e"
+    },
+    "hosted_readback": {
+      "private_locator": "logs/hosted-diagnostic.jsonl",
+      "sha256": "81e4c4a1a98f5274f01f0a1fcfd329240f81664e9742271eccd9f431d8ce045c"
+    },
+    "local_stock_transport": {
+      "private_locator": "backend-evidence/stock-current-worker.log",
+      "sha256": "815365547186fa230cd6bd588cf7991e4654bc7fd827f3926b1d37c00b440b9f"
+    },
+    "local_round_trip_transport": {
+      "private_locator": "backend-evidence/round-trip.log",
+      "sha256": "1358e991586d429177f18a59f875e3ec92e8c465a30c289b7ebbcbd3aed89dbd"
+    },
+    "local_stock_worker_http": {
+      "private_locator": "backend-evidence/handler-all-stock.jsonl",
+      "sha256": "9892a417b6939fef6d2648b0565e0b5d97cc7887986b1d06ed3c13d4bc09814a"
+    },
+    "local_round_trip_worker_http": {
+      "private_locator": "backend-evidence/handler-round-trip.jsonl",
+      "sha256": "bf514f2b434c1570e6232e677f8e88e5e7935bcdc81f9d78fc6ce57db3803216"
+    },
+    "local_auth": {
+      "private_locator": "backend-evidence/gotrue-fixture-corrected.log",
+      "sha256": "96682941404d69a148df09eaca9d6db0c2fbc3102114284243699b3be6bde77a"
+    },
+    "post_settings_standard": {
+      "private_locator": "regression/flutter-post-ui-standard.jsonl",
+      "sha256": "49e9a210a2c2b22a738b3850b6fbce90af0316e5c3dd77cd173ddd1931559e1a"
+    },
+    "post_settings_full": {
+      "private_locator": "regression/flutter-post-ui-full.jsonl",
+      "sha256": "14cd44fe621baec68d79b6f36eace2e1832d596cca8d0ce53801b97c2ee0f918"
+    },
+    "host_sensor_suite": {
+      "private_locator": "logs/sensor-host.jsonl",
+      "sha256": "db56db1e6bcbb4e825a1a89b35446359ba63ee98e6ea850c9d0317aff5d37560"
+    }
+  },
+  "synthetic_screenshot_sha256": {
+    "01-first-launch.jpg": "fce6881841b991b5b818e581b7e2ccdd98c90ca603a94db661b91df75b770b22",
+    "03-history-empty.jpg": "f4e81ab441758d1d16f619285eea884922180a0acaacbe57c61193fd4bd6ddbf",
+    "10-walk-paused-a.jpg": "2fb50d24fe05f962b15116d970aca3cae894ec2c7054ed63e7efbee561d464ed",
+    "15-walk-summary.jpg": "0c72d2003bf5b706e7fc8442c567b22d8693eeda28af6da42a73ccac9ffea9d1",
+    "17-walk-detail.jpg": "b14c9dd6a32aef3c7bdc9afd0eef8590ddbab1f296afec3d924383407167f792",
+    "22-run-summary.jpg": "980fe5f4fd1e1af4cc3195a35b8630be1d99d8dce658ea32e5096c18668727b7",
+    "27-cycling-summary.jpg": "be79602ce6f65ebb42d091d03ca3fa32b143a0e4153b4bb82a426eddce0cce29",
+    "29-analytics.jpg": "87972375f852b77250a58284beddda929468bc5ceb686ad35d9f0e515a700891",
+    "31-settings.jpg": "33004352636ab651b6e7d9ed2b11b6f53585a2d66db14144f3dcdfd6ffee6a31",
+    "33-settings-dark.jpg": "fd87df3de9649f78e08e8ee0dc405c9963a08d45e44e4195b7331466fa796efe",
+    "40-interrupted-home.jpg": "fa6711a6fda28ea5a019db83724fe2369c766398f26cfa5beb71ca3f17431581",
+    "41-discard-confirm.jpg": "27d0d0d3bf8fc7f25ea146064851b115f66426a9cce38177b6508eedcd63bb0a",
+    "46-discarded-home.jpg": "0c8bc0e3c0c6068ddd36cd1009ae797868813dd41cb58360a91fca1e45a1912b",
+    "48-settings-version-fixed.jpg": "078778bc772709a6a3a8ce10ee6d9c199c36008c41994c222f9d40c331e352e3"
+  }
+}

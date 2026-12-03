@@ -162,13 +162,11 @@ def verify_and_publish(track, stage, results, published, owner, service, float8_
     require(preserved["distanceKm"] == claim_km
             and control_audit["client_scientific_reconciliation"]["reason"] == "client_recording_distance_preserved",
             f"{track}: claim not preserved in single-field precision control")
-    if float8_output == "image-default":
-        require(returned_km != claim_km and reconciled["reason"] == "inconsistent_recording_distance"
-                and after["distanceKm"] == before["distanceKm"],
-                f"{track}: expected image-default transport precision discrepancy did not reproduce")
+    require(after == preserved, f"{track}: serialized value changed worker reconciliation")
+    if float8_output == "round-trip":
+        require(returned_km == claim_km, f"{track}: transport did not round-trip float8 exactly")
     else:
-        require(returned_km == claim_km and after == preserved,
-                f"{track}: round-trip float8 output differs from precision control")
+        require(returned_km != claim_km, f"{track}: expected stock decimal shortening was absent")
     require(reconciled["server_raw_distance_km"] == original["server_raw_distance_km"]
             and control_audit["workout_validity_status"] == "unverified"
             and reconciled["exact_replay"] is False
@@ -191,7 +189,12 @@ def verify_and_publish(track, stage, results, published, owner, service, float8_
     rest("POST", "workout_processing_jobs", owner, body=job, expected=409)
     persisted, = rest("GET", stage["path"], service)
     summary, = rest("GET", f"v_workout_processing_status?workout_id=eq.{stage['id']}", service)
-    require(all(persisted[k] == v for k, v in terminal.items())
+    stored_terminal_hex = database(
+        f"select encode(float8send(distance_km),'hex') from workout_sessions where id='{stage['id']}'"
+    )
+    require(stored_terminal_hex == struct.pack("!d", terminal["distance_km"]).hex()
+            and persisted["distance_km"] == returned_km
+            and all(persisted[k] == terminal[k] for k in terminal if k != "distance_km")
             and persisted["client_research_result_json"] == stage["claim"]
             and persisted["route_match_metrics_json"]["client_scientific_reconciliation"] == reconciled
             and summary["metrics_version"] == 2 and summary["processing_status"] == "client_finalized"
