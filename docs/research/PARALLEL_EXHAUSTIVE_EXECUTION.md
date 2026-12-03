@@ -32,6 +32,8 @@ The continuing campaign verified 686 configurations and 30,308 workout replays a
 
 The scheduler now reserves the next admission for a runnable partition that has waited a full scheduling turn. Under the 30 GiB budget, two remaining 8–9 GiB jobs can block a 14 GiB Running job while still admitting another Walking or Cycling job. To prevent repeated bypass, the coordinator requests the minimum necessary releases at batch boundaries and confirms actual host headroom before admission. After all in-flight batches drained for the scheduler update, Running A resumed at its next uncompleted pair alongside Cycling. The new handoff verified 746 configurations and 34,088 workouts across 79 batches, with zero duplicates or terminal failures. [Current verification evidence](exhaustive_parallel_verification.json) · [Runtime profile and prototype](EXHAUSTIVE_THROUGHPUT_VALIDATION.md)
 
+The first verified batches after the scheduler migration added 176 Running workouts and 1,344 Cycling workouts. The checkpoint contains 796 physical configurations and 35,608 workouts across 84 batches, with exact rescoring and no duplicate configuration IDs or terminal execution failures. Running A and Cycling remained admitted at a combined 22 GiB reservation. [Current evidence](exhaustive_parallel_verification.json)
+
 ## Algorithm activation at the first 30 GiB checkpoint
 
 | Component | Observed evidence |

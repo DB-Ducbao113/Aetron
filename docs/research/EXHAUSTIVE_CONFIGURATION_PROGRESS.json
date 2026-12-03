@@ -22,16 +22,17 @@
     "running": {
       "registered": 34560,
       "control": "ex-r-00108",
-      "physically_executed_configurations": 10,
+      "physically_executed_configurations": 12,
       "exact_reused_logical_evaluations": 0,
-      "physical_primary_evaluations": 880,
-      "logical_replays_completed": 880,
+      "physical_primary_evaluations": 1056,
+      "logical_replays_completed": 1056,
       "statuses": {
-        "PARTIALLY_IDENTIFIABLE": 10,
-        "PENDING": 34550
+        "PARTIALLY_IDENTIFIABLE": 11,
+        "FAILED_GUARD": 1,
+        "PENDING": 34548
       },
       "planned_replays": 3041280,
-      "remaining_unexecuted": 3040400,
+      "remaining_unexecuted": 3040224,
       "execution_or_replay_failures": 0,
       "production_eligible": 0,
       "ranking_released": false
@@ -39,27 +40,27 @@
     "cycling": {
       "registered": 1440,
       "control": "ex-c-00162",
-      "physically_executed_configurations": 664,
+      "physically_executed_configurations": 712,
       "exact_reused_logical_evaluations": 0,
-      "physical_primary_evaluations": 18592,
-      "logical_replays_completed": 18592,
+      "physical_primary_evaluations": 19936,
+      "logical_replays_completed": 19936,
       "statuses": {
-        "COMPLETE": 501,
-        "FAILED_GUARD": 163,
-        "PENDING": 776
+        "COMPLETE": 540,
+        "FAILED_GUARD": 172,
+        "PENDING": 728
       },
       "planned_replays": 40320,
-      "remaining_unexecuted": 21728,
+      "remaining_unexecuted": 20384,
       "execution_or_replay_failures": 0,
       "production_eligible": 0,
       "ranking_released": false
     }
   },
   "statuses": {
-    "PARTIALLY_IDENTIFIABLE": 48,
-    "FAILED_GUARD": 197,
-    "PENDING": 104374,
-    "COMPLETE": 501
+    "PARTIALLY_IDENTIFIABLE": 49,
+    "FAILED_GUARD": 207,
+    "PENDING": 104324,
+    "COMPLETE": 540
   },
   "registration_sha256": "c38356d7543640f32e561264daebf2b6da6d78bc12975f802867c1a8ab7d6c55",
   "input_manifest_sha256": "d1bffe7f6e4b4464c2660185fd4e74167743995b3ad6efb5fe165bb62b77da3e",
@@ -67,12 +68,12 @@
   "adapter_sha256": "61e7295f2b7e808b9d9a0642798b73c3df88fdf505bf9cff0f7649f90b410374",
   "scorer_sha256": "b7d5edd2a4e4b593555376a373d99d51394a2a22fb30e723b3217b0c2630a157",
   "registered": 105120,
-  "physically_executed_configurations": 746,
-  "physical_primary_evaluations": 34088,
+  "physically_executed_configurations": 796,
+  "physical_primary_evaluations": 35608,
   "exact_reused_logical_evaluations": 0,
-  "logical_replays_completed": 34088,
+  "logical_replays_completed": 35608,
   "planned_replays": 17112960,
-  "remaining_unexecuted": 17078872,
+  "remaining_unexecuted": 17077352,
   "execution_or_replay_failures": 0,
   "production_eligible": 0
 }
