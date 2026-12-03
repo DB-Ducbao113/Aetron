@@ -94,6 +94,7 @@ def score_session(record, start, end, labels):
         epochs["iod_indoor"][t] = (indoor_truth, indoor_prediction)
         decisions[f"activity:{activity or 'unscored'}"] += 1
         decisions[f"lane:{lane or 'missing'}"] += 1
+        decisions[f"activity_lane:{activity or 'unscored'}:{lane or 'missing'}"] += 1
         decisions[f"hint:{hint or 'missing'}"] += 1
         decisions[f"iod:{iod or 'missing'}"] += 1
         if paused:
@@ -106,6 +107,7 @@ def score_session(record, start, end, labels):
                 "gps_rows": client["gps_raw_count"] if client else None,
                 "step_rows": client["step_raw_count"] if client else None,
                 "metric_steps": client["steps"] if client else None,
+                "sessions_with_metric_steps": client["steps"] > 0 if client else None,
                 "xu_observations": client.get("xu_observations") if client else None,
                 "auto_pause_entries": record.get("auto_pause_entries"),
                 "distance_mm_agreement": worker.get("equal_at_mm") if worker else None,
@@ -170,9 +172,11 @@ def source_coverage(manifest, archives):
             path = archives / Path(key).name if archives else None
             local_size = path.stat().st_size if path and path.is_file() else None
             objects.append({"url": BASE + key, "expected_bytes": size,
+                            "local_archive_bytes": local_size,
                             "complete_local_sha256": sha256(path) if local_size == size else None})
         releases[name] = {
             **manifest["archive_index"][name], "recording_directories": len(rows),
+            "calendar_days": len({(r["person"], r["day"].removeprefix("m")) for r in rows}),
             "participants": len({r["person"] for r in rows}), "placements": len(placements),
             "main_reference_members": sum(bool(r["labels"]) for r in rows),
             "reference_grid_members": sum(r["label_grid_present"] for r in rows),
@@ -195,6 +199,12 @@ def source_coverage(manifest, archives):
 
 def score(manifest_path, input_dir, output, result_dirs, archives=None):
     manifest = json.loads(manifest_path.read_text())
+    for directory in result_dirs:
+        paths = [directory / f"{arm}-receipt.json" for arm in ARMS]
+        if all(path.is_file() for path in paths):
+            digests = {json.loads(path.read_text())["input_sha256"] for path in paths}
+            if len(digests) != 1:
+                raise ValueError(f"PRE and POST input receipts differ in {directory}")
     receipts = []
     replays = {arm: read_results(result_dirs, arm, receipts) for arm in ARMS}
     totals = {arm: {task: Counter() for task in TASKS} for arm in ARMS}
@@ -246,6 +256,13 @@ def score(manifest_path, input_dir, output, result_dirs, archives=None):
                 ownership[arm].update(decisions)
                 sensors[arm].update(health)
                 row.update({f"{arm}_{key}": value for key, value in terminal.items()})
+                for side in ("client", "worker"):
+                    payload = record.get(side)
+                    if payload:
+                        for field in ("distance_m", "duration_s", "moving_s", "steps"):
+                            row[f"{arm}_{side}_{field}"] = payload[field]
+                if client := record.get("client"):
+                    row[f"{arm}_raw_step_sources"] = ",".join(client["step_sources"])
                 terminal_totals[arm]["replayed"] += 1
                 for key, value in terminal.items():
                     if value is not None:
@@ -259,13 +276,23 @@ def score(manifest_path, input_dir, output, result_dirs, archives=None):
         raise ValueError("Results contain IDs outside the frozen cohort")
     if not lines:
         raise ValueError("Frozen protocol selected no running episodes")
+    fix_intervals = [row["median_fix_gap_ms"] for row in lines if row.get("median_fix_gap_ms") is not None]
     summary = {"protocol": manifest["protocol"], "manifest_sha256": sha256(manifest_path), "receipts": receipts,
                "planned": len(lines), "input_windows": sum("motion_rows" in row for row in lines),
                "input_counts": dict(input_counts), "no_raw_imu_windows": len(no_imu),
                "no_phone_fix_windows": len(no_location),
+               "timing": {
+                   "motion_non10ms": sum(row.get("motion_non10ms") or 0 for row in lines),
+                   "median_window_fix_interval_ms": median(fix_intervals) if fix_intervals else None,
+                   "windows_fix_gap_above_2s": sum((row.get("max_fix_gap_ms") or 0) > 2000 for row in lines),
+               },
                "classification": {arm: {task: classification(counts) for task, counts in vals.items()}
                                   for arm, vals in totals.items()},
                "common_gps_stationary_support": {arm: classification(data) for arm, data in matched.items()},
+               "unsupported_arm_tasks": {"pre": ["terminal_moving", "iod_indoor"]},
+               "unsupported_accuracy": dict.fromkeys(
+                   ("distance", "position", "speed", "steps", "cadence", "gps_loss_distance",
+                    "exercise_auto_pause", "physical_transition_latency")),
                "terminal": terminal_totals, "epochs": ownership, "iod_channels": sensors,
                "authored_boundary_proxy": {
                    arm: {task: {**counter, "median_observed_seconds": median(delays[arm][task]) if delays[arm][task] else None}
@@ -276,7 +303,7 @@ def score(manifest_path, input_dir, output, result_dirs, archives=None):
     output.mkdir(parents=True, exist_ok=True)
     with (output / "integrated_running_shl_sessions_20261203.csv").open("w", newline="") as stream:
         fields = list(dict.fromkeys(key for line in lines for key in line))
-        writer = csv.DictWriter(stream, fieldnames=fields, restval="—")
+        writer = csv.DictWriter(stream, fieldnames=fields, restval="—", lineterminator="\n")
         writer.writeheader()
         writer.writerows({k: "—" if v is None else v for k, v in row.items()} for row in lines)
     (output / "integrated_running_shl_summary_20261203.json").write_text(json.dumps(summary, indent=2) + "\n")

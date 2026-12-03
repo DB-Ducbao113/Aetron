@@ -161,6 +161,11 @@ Both version arms use the Walking host protocol's exact runtime pins, PRE `52b77
 | Walking | Worker distance MAE, 146 matched tracks | — | 168.67 m | 45.48 m | 123.19 m lower |
 | Running | Position RMSE | External mean HPE, KF/FGO 9.77/9.34 m Running and 7.43/6.01 m Jogging | — | — | — |
 | Running | Distance, speed, step/cadence and Auto-Pause accuracy | — | — | — | — |
+| Running | SHL GPS stationary F1, 80,220 common seconds | — | 0.59% | 16.22% | 15.63 pp higher |
+| Running | SHL GPS stationary decision coverage | — | 99.57% | 99.10% | **0.47 pp lower** |
+| Running | SHL terminal moving F1 and coverage | — | — | 99.38% / 98.71% | — |
+| Running | SHL IOD indoors F1, 169 labelled indoor seconds | — | — | 0.00% | — |
+| Running | SHL client–worker distance within 1 mm | — | 1/88 | 88/88 | 87 additional agreements |
 | Running | OxIOD IMU-only terminal records, host functional | — | 7/7 | 7/7 | — |
 | Cycling | Phase-only client distance MAE, 4 windows | — | 17.61 m | 2.47 m | 15.14 m lower |
 | Cycling | Phase-only client distance MAPE | — | 39.53% | 5.53% | 34.00 pp lower |
@@ -173,3 +178,5 @@ Both version arms use the Walking host protocol's exact runtime pins, PRE `52b77
 | Cycling | Client–worker distance within 1 mm, phase+code | — | 1/10 | 10/10 | 9 additional agreements |
 
 Cycling raw FLP position RMSE was 3.70 m on the phase-only support and 5.14 m on phase+code, lower than both displayed estimates. Protected evaluation remains open because all TU Wien Cycling rides were previously exposed. The Cycling study found no eligible natural GNSS-loss windows or stop/resume labels. OxIOD supported a Running IMU-only lifecycle and confirmed Xu remained observational. Magsi–Díez reported the outdoor Running/Jogging results on their own unreleased GNSS/IMU and reference trajectories. [Magsi–Díez Tables 3–4](https://doi.org/10.3390/s26020431) · [Source inventory](integrated_running_cycling_sources_20261203.json)
+
+SHL adds 88 Running Record episodes with independent broad activity labels. POST reduced false stationary seconds from 46,927 to 1,533 on common decision support. POST missed all 169 indoor-labelled seconds and returned no confirmed stationary terminal intervals at the scored midpoints. Both arms emitted zero Auto-Pause entries and the dataset lacks precise exercise stop/resume truth. SHL remains a separate cohort from OxIOD. [Integrated SHL results](INTEGRATED_RUNNING_BENCHMARK_20261203.md#shl-integrated-results)
