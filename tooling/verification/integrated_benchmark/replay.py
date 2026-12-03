@@ -55,6 +55,11 @@ def harness(post):
                       "\niodAcquisitionServiceProvider.overrideWithValue(iod),"
                       "\niodStorageProvider.overrideWithValue(MemoryIod()),") if post else "",
         "REQUIRE_ISAR": "true" if post else "false",
+        "IOD_EPOCH": ("if (container.read(iodControllerProvider).latestSnapshot != null) "
+                      "...[container.read(iodControllerProvider).currentPrediction.state.code, "
+                      "container.read(iodControllerProvider).currentPrediction.sensorAvailability] "
+                      "else ...[null, null]") if post else "...[null, null]",
+        "MOTION_INTERVALS": "notifier.integratedMotionIntervals()" if post else "null",
         "CHECK_FALLBACK": ("if (activity == 'Walking' && hasCounter && !hasRawAccel) "
                            "expect(sensors.osDeliveries, isPositive, reason: 'Missing IMU must reach OS fallback');") if post else "",
         "DRAIN": "" if post else "await integratedRemoteSync;",
@@ -84,6 +89,24 @@ def pre_record(source):
                      "Future<void>? integratedRemoteSync;\n\nclass WorkoutSessionNotifier extends")
     return replace(source, "unawaited(_syncSessionRemoteInBackground(",
                    "unawaited(integratedRemoteSync = _syncSessionRemoteInBackground(")
+
+
+def post_record(source):
+    return replace(source, "  final _motionAccounting = WorkoutMotionAccounting();",
+                   """  final _motionAccounting = WorkoutMotionAccounting();
+
+  Map<String, List<List<int>>> integratedMotionIntervals() {
+    final snapshot = _motionAccounting.buildSnapshot(
+      elapsedActiveUs: _stopwatch.elapsedMicroseconds,
+      manualPausedUs: _pauseStopwatch.elapsedMicroseconds,
+    );
+    return {
+      'moving': [for (final interval in snapshot.movingIntervalsUs)
+        [interval.startUs, interval.endUs]],
+      'stationary': [for (final interval in snapshot.stationaryIntervalsUs)
+        [interval.startUs, interval.endUs]],
+    };
+  }""")
 
 
 def pre_pedometer(source):
@@ -159,6 +182,7 @@ def run(checkout, arm, flutter, deno, source, out, isar_library):
         if arm == "pre":
             edit(stack, checkout, RECORD + "record_providers.dart", lambda text: stamp_substitution(pre_record(text)))
         else:
+            edit(stack, checkout, RECORD + "record_providers.dart", post_record)
             edit(stack, checkout, CORE + "sensor/research_walking_step_sensor_adapter.dart", stamp_substitution)
             edit(stack, checkout, IOD, post_iod)
         for name in (TEST, WORKER):

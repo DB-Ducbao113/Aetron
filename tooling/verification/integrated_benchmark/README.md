@@ -63,3 +63,21 @@ done
 The original archives are available through the [TU Wien publisher](https://researchdata.tuwien.ac.at/records/0g1we-dm372) and the [OxIOD 2.0 download](https://drive.google.com/file/d/1UCHY3ENCybcBNyiC2wx1gQEWSLqzJag0/view). The frozen manifests and release receipts distinguish full-file MD5, per-member CRC/size and measured SHA-256. The evaluator handles terminal records, rejects a mismatched roster or reference distance, and computes position/speed error from the common PRE/POST epoch mask. `—` in CSV and `null` in JSON indicate unavailable metrics. A nonzero Running metric step count on the IMU-only OxIOD replay fails scoring. The two host outputs can have different receipt hashes on reruns because session identifiers are assigned at runtime. Compare scored fields and support across reruns.
 
 The extension verification completed 7 Running and 14 Cycling windows per pin and reproduced three earlier Walking outputs per pin. Analyzer reported zero issues. Standard Flutter passed 1,001 with six skips and zero failures (`--exclude-tags external-data --concurrency=2`). Deno passed 148/148 and Python passed 6/6. Native device, hosted persistence and external-tag sweeps were outside these runs.
+
+## Running with SHL
+
+See the [frozen SHL protocol](../../../docs/research/INTEGRATED_RUNNING_SHL_PROTOCOL_20261203.md).
+Download the three Preview v1 ZIPs and the five Complete User 1 Hips v2 ZIP parts from the [official portal](http://www.shl-dataset.org/download/) into a private directory. The archive reader can fetch the necessary ZIP ranges when the local files are absent or a download is still in progress. Preserve the publisher filenames. Data, worktrees, label manifests and detailed replay JSONL stay in private storage.
+
+From this directory:
+
+```sh
+python3 shl_prepare.py /local/shl/archives /local/shl/frozen.json
+python3 shl_prepare.py /local/shl/archives /local/shl/frozen.json --prepare /local/shl/shards
+cat /local/shl/shards/shl-*.jsonl > /local/shl/input.jsonl
+TZ=UTC python3 replay.py /local/shl/input.jsonl /local/shl/replay \
+  --pre /local/detached-pre --post /local/detached-post
+python3 shl_score.py /local/shl/frozen.json /local/shl/shards /local/shl/scored /local/shl/replay
+```
+
+For sharded execution, pass all replay output directories to the scorer. Every shard must assign each window to one run per arm. Use an isolated pinned worktree for each concurrently executing run. The scorer pairs results by frozen window ID. Only the independently labelled times in the separate manifest reach the scorer. The dataset files and the normalized replay must retain their original restricted-use handling.

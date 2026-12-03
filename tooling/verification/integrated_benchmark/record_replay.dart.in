@@ -33,7 +33,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 typedef Row = Map<String, dynamic>;
 final origin = DateTime.utc(2024);
-DateTime stamp(int us) => origin.add(Duration(microseconds: us));
 
 class Locations implements LocationTrackingService {
   final fixes = StreamController<Position>.broadcast(sync: true);
@@ -92,7 +91,12 @@ Future<Row> replay(Row track, FakeAsync clockZone, Zone storageZone, WorkoutRepo
   final events = (track['events'] as List).cast<List>();
   final activity = (track['activity'] as String?) ?? 'Walking';
   final captureEpochs = track['activity'] != null;
+  final captureStates = track['capture_states'] == true;
   final epochs = <List<Object?>>[];
+  final states = <List<Object?>>[];
+  final start = clock.now();
+  DateTime stamp(int us) => start.add(Duration(microseconds: us));
+  int? lastFixUs;
   final locations = Locations();
   final hasCounter = events.any((e) => e[1] == 'steps');
   final hasRawAccel = events.any((e) => e[1] == 'imu' && e[2] != null);
@@ -137,6 +141,15 @@ Future<Row> replay(Row track, FakeAsync clockZone, Zone storageZone, WorkoutRepo
       while (platformTurn <= target) {
         clockZone.elapse(platformTurn - clockZone.elapsed);
         await pollPlatform();
+        if (captureStates) {
+          final state = container.read(workoutSessionProvider);
+          final nowUs = platformTurn.inMicroseconds;
+          final freshGps = lastFixUs != null && nowUs - lastFixUs! <= 2000000;
+          final hasStationaryObservation = freshGps && state.recordingSource == 'gps' &&
+              !state.isGpsSignalWeak && state.smoothedCurrentLatLng != null;
+          states.add([nowUs, hasStationaryObservation ? state.isStationaryByGps : null,
+            state.isAutoPaused, state.recordingSource, state.environmentHint, @@IOD_EPOCH@@]);
+        }
         platformTurn += platformQuantum;
       }
       if (target > clockZone.elapsed) clockZone.elapse(target - clockZone.elapsed);
@@ -161,8 +174,11 @@ Future<Row> replay(Row track, FakeAsync clockZone, Zone storageZone, WorkoutRepo
             headingAccuracy: row.length > 9 ? reading(9, 0) : 0,
             altitudeAccuracy: row.length > 10 ? reading(10, 0) : 0,
           ));
+          lastFixUs = row[0] as int;
         case 'imu':
           sensors.imu(row[2] as List?, row[3] as List?, row[4] as List?, at);
+          if (row.length > 5 && row[5] != null) sensors.mag(row[5] as List, at);
+          if (row.length > 6 && row[6] != null) sensors.pressure(row[6] as num, at);
         case 'mag':
           sensors.mag(row[2] as List, at);
         case 'pressure':
@@ -183,6 +199,7 @@ Future<Row> replay(Row track, FakeAsync clockZone, Zone storageZone, WorkoutRepo
     }
     final end = Duration(microseconds: track['end_us'] as int);
     await advance(end);
+    final motionIntervals = captureStates ? @@MOTION_INTERVALS@@ : null;
     @@CHECK_FALLBACK@@
     await notifier.stopWorkout();
     @@DRAIN@@
@@ -216,6 +233,8 @@ Future<Row> replay(Row track, FakeAsync clockZone, Zone storageZone, WorkoutRepo
     return {
       'id': track['id'],
       if (captureEpochs) 'epochs': epochs,
+      if (captureStates) 'states': states,
+      if (captureStates) 'motion_intervals': motionIntervals,
       'sources': sources.toList(),
       'auto_pause_entries': autoPauseEntries,
       'client': {
@@ -300,7 +319,9 @@ void main() {
       await for (final line in lines) {
         final track = jsonDecode(line) as Row;
         diagnostics.clear();
-        final scheduler = FakeAsync(initialTime: origin);
+        final baseUtcMs = track['base_utc_ms'] as int?;
+        final scheduler = FakeAsync(initialTime: baseUtcMs == null
+          ? origin : DateTime.fromMillisecondsSinceEpoch(baseUtcMs, isUtc: true));
         Row? result;
         Object? error;
         StackTrace? failureStack;
