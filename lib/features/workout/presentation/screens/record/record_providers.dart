@@ -1832,6 +1832,31 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       return;
     }
 
+    // Oak reports one rounded, indivisible count per batch. Reconcile
+    // only its own capture support, never the last GPS fix at receipt alone.
+    if (state.activityType.toLowerCase() == 'walking' &&
+        update.source == StepSensorSource.forestOak &&
+        rawDelta == update.deltaSteps &&
+        capturedAt != null &&
+        _motionAccounting.coversStationaryGpsBatch(
+          update.motionIntervals,
+          capturedAt: capturedAt,
+          receivedAt: receipt,
+          elapsedActiveUs: elapsedActiveUs,
+        )) {
+      if (rawDelta > 0) {
+        _recordingCoordinator.bufferRawStepInterval(
+          rawDelta,
+          startedAt: state.startedAt,
+          workoutId: state.sessionId,
+          observationTime: update.timestamp,
+          deviceSource: forestOakStationaryObservationSource,
+        );
+      }
+      state = state.copyWith(currentCadenceSpm: 0, avgCadenceSpm: 0);
+      return;
+    }
+
     var movingTime = state.movingTimeSeconds;
     final stationaryLock =
         _requiresGpsTracking(state.activityType) &&

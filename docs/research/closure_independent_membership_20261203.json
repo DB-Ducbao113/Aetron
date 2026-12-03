@@ -1,7 +1,17 @@
 {
   "schema_version": 1,
   "protocol_id": "AETRON-INDEPENDENT-CLOSURE-20261203-v1",
-  "verified_against_origin_ekf": "2b36e7e",
+  "verified_against_origin_ekf": "0b5c763",
+  "primary_selection_closure": {
+    "checkpoint": "0b5c763",
+    "protocol": "ARCHITECTURE-FACTORIAL-v1",
+    "selected_profiles": {
+      "walking": "ex-w-15552",
+      "running": "ex-r-00108",
+      "cycling": "ex-c-00162"
+    },
+    "application_control_runtime_sha": "b2f2a972561ffb97a9bed2b18cd6db1f09c5a34a"
+  },
   "protected_evaluation": {
     "state": "BLOCKED_PENDING_CUSTODY_AND_G04",
     "approved_exact_members": [],

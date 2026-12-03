@@ -888,7 +888,7 @@ function reconcileClientResearch(
       audit.raw_gps_fix_count !== input.rawGpsPoints.length ||
       typeof distance !== "number" || !Number.isFinite(distance) ||
       distance < 0 || distance !== audit.live_distance_km ||
-      distance !== input.workout.distance_km ||
+      !matchesPostgresFloat8RoundTrip(distance, input.workout.distance_km) ||
       distance * 1000 >
         ((coverage?.elapsed_active_ms ?? raw.durationSec * 1000) / 1000) *
           maxExpectedSpeedMs(activity) ||
@@ -1296,6 +1296,23 @@ function resolveEffectiveWeightSnapshot(
   };
 }
 
+/**
+ * Compares a JSONB float against a PostgreSQL `float8` scalar read through text
+ * serialization. Stock PostgreSQL (`extra_float_digits = 0`) formats `float8`
+ * to 15 significant digits (<= ~5.1e-15 relative rounding), whereas `0` always
+ * round-trips exactly.
+ */
+function matchesPostgresFloat8RoundTrip(
+  jsonbValue: number,
+  dbValue: unknown,
+): boolean {
+  if (typeof dbValue !== "number" || !Number.isFinite(dbValue)) return false;
+  if (jsonbValue === dbValue) return true;
+  if (jsonbValue === 0 || dbValue === 0) return false;
+  const maxAbs = Math.max(Math.abs(jsonbValue), Math.abs(dbValue));
+  return Math.abs(jsonbValue - dbValue) <= maxAbs * 5e-14;
+}
+
 function finitePositive(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value) && value > 0;
 }
@@ -1472,7 +1489,10 @@ function resolveSteps(
   fallbackSteps: number | null,
 ): number {
   const rawSteps = rawStepIntervals.reduce((sum, interval) => {
-    if (interval.device_source === "xuRunning_observational") return sum;
+    if (
+      interval.device_source === "xuRunning_observational" ||
+      interval.device_source === "forestOak_stationary_observational"
+    ) return sum;
     const safeSteps = Number(interval.steps_count);
     return sum + (Number.isFinite(safeSteps) && safeSteps > 0 ? safeSteps : 0);
   }, 0);

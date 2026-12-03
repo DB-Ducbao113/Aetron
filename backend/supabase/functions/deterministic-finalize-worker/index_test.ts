@@ -95,6 +95,54 @@ Deno.test("Running Xu observations cannot add canonical steps", () => {
   assertEquals(mixed.steps, 3);
 });
 
+Deno.test("Walking stationary Oak observations remain archival through worker reconciliation", () => {
+  const stored = {
+    ...workout,
+    activity_type: "walking",
+    mode: "indoor",
+    distance_km: 0,
+    steps: 0,
+  };
+  const observation = {
+    interval_start: workout.started_at,
+    interval_end: "2026-04-26T00:00:05.000Z",
+    steps_count: 5,
+    device_source: "forestOak_stationary_observational",
+  };
+  const recovery = {
+    interval_start: observation.interval_end,
+    interval_end: "2026-04-26T00:00:10.000Z",
+    steps_count: 3,
+    device_source: "forestOak",
+  };
+  const compute = (steps: number, rawStepIntervals: typeof observation[]) =>
+    computeCanonicalMetrics({
+      workout: { ...stored, steps },
+      rawGpsPoints: [],
+      rawStepIntervals,
+      userProfile: null,
+    });
+
+  const stationary = compute(0, [observation]);
+  assertEquals(stationary.steps, 0);
+  assertEquals(stationary.distanceKm, 0);
+  assertEquals(compute(3, [observation, recovery]).steps, 3);
+  assertEquals(compute(3, [recovery]).steps, 3);
+
+  const claim = {
+    ...stored,
+    client_research_result_json: {
+      ...scientificResult({ activity_type: "walking", steps: 3 }),
+      audit: { raw_gps_fix_count: 0 },
+    },
+  };
+  assertEquals(
+    incompleteRawEvidence(claim, [], [observation]),
+    "awaiting_raw_step_upload",
+  );
+  assertEquals(incompleteRawEvidence(claim, [], [observation, recovery]), null);
+});
+
 Deno.test("cycling at allowed 3:00/km or slower remains valid", () => {
   const metrics = computeCanonicalMetrics({
     workout,
@@ -655,6 +703,156 @@ Deno.test("Walking recording reconciliation follows distinct persisted GPS keys"
     incompleteRawEvidence(stored, [first], []),
     "awaiting_raw_gps_upload",
   );
+});
+
+Deno.test("recorded_gps_distance accepts PostgreSQL 15-digit float8 round-trip serialization", () => {
+  const raw = [gpsPoint(0, 0), gpsPoint(300, 0)];
+  const claimKm = 0.5117790377754026;
+  const stockPgKm = 0.511779037775403;
+  const walkingClaim = scientificResult({
+    activity_type: "walking",
+    distance_km: claimKm,
+    audit: {
+      scientific_result_version: 1,
+      distance_selection_policy: "recorded_gps_distance",
+      raw_gps_fix_count: raw.length,
+      live_distance_km: claimKm,
+    },
+  });
+  const walkingResult = computeCanonicalMetrics({
+    workout: {
+      ...workout,
+      activity_type: "walking",
+      distance_km: stockPgKm,
+      moving_time_sec: 300,
+      steps: 0,
+      calories_kcal: 0,
+      client_research_result_json: walkingClaim,
+    },
+    rawGpsPoints: raw,
+    rawStepIntervals: [],
+    userProfile: null,
+  });
+  const walkingAudit = walkingResult.routeMatchMetricsJson
+    .client_scientific_reconciliation as Record<string, unknown>;
+  assertEquals(walkingAudit.selected, true);
+  assertEquals(walkingAudit.reason, "client_recording_distance_preserved");
+  assertEquals(walkingResult.distanceKm, claimKm);
+
+  const longClaimKm = 200.12345678901234;
+  const longStockPgKm = 200.123456789012;
+  const cyclingClaim = scientificResult({
+    activity_type: "cycling",
+    distance_km: longClaimKm,
+    duration_sec: 36000,
+    moving_time_sec: 36000,
+    audit: {
+      scientific_result_version: 1,
+      distance_selection_policy: "recorded_gps_distance",
+      raw_gps_fix_count: raw.length,
+      live_distance_km: longClaimKm,
+    },
+  });
+  const cyclingResult = computeCanonicalMetrics({
+    workout: {
+      ...workout,
+      activity_type: "cycling",
+      ended_at: "2026-04-26T10:00:00.000Z",
+      duration_sec: 36000,
+      moving_time_sec: 36000,
+      distance_km: longStockPgKm,
+      steps: 0,
+      calories_kcal: 0,
+      client_research_result_json: cyclingClaim,
+    },
+    rawGpsPoints: raw,
+    rawStepIntervals: [],
+    userProfile: null,
+  });
+  const cyclingAudit = cyclingResult.routeMatchMetricsJson
+    .client_scientific_reconciliation as Record<string, unknown>;
+  assertEquals(cyclingAudit.selected, true);
+  assertEquals(cyclingAudit.reason, "client_recording_distance_preserved");
+  assertEquals(cyclingResult.distanceKm, longClaimKm);
+});
+
+Deno.test("recorded_gps_distance rejects DB distance divergence beyond float8 round-trip tolerance", () => {
+  const raw = [gpsPoint(0, 0), gpsPoint(300, 0)];
+  const claimKm = 0.5117790377754026;
+  const longClaimKm = 200.12345678901234;
+  for (
+    const [activity, durationSec, clientKm, tamperedDbKm] of [
+      ["walking", 300, claimKm, claimKm + 1e-9],
+      ["cycling", 36000, longClaimKm, longClaimKm + 1e-9],
+      ["walking", 300, 0, 1e-15],
+    ] as const
+  ) {
+    const claim = scientificResult({
+      activity_type: activity,
+      distance_km: clientKm,
+      duration_sec: durationSec,
+      moving_time_sec: durationSec,
+      audit: {
+        scientific_result_version: 1,
+        distance_selection_policy: "recorded_gps_distance",
+        raw_gps_fix_count: raw.length,
+        live_distance_km: clientKm,
+      },
+    });
+    const result = computeCanonicalMetrics({
+      workout: {
+        ...workout,
+        activity_type: activity,
+        duration_sec: durationSec,
+        moving_time_sec: durationSec,
+        distance_km: tamperedDbKm,
+        steps: 0,
+        calories_kcal: 0,
+        client_research_result_json: claim,
+      },
+      rawGpsPoints: raw,
+      rawStepIntervals: [],
+      userProfile: null,
+    });
+    const audit = result.routeMatchMetricsJson
+      .client_scientific_reconciliation as Record<string, unknown>;
+    assertEquals(audit.selected, false);
+    assertEquals(audit.reason, "inconsistent_recording_distance");
+  }
+});
+
+Deno.test("recorded_gps_distance still requires exact live_distance_km match inside JSONB", () => {
+  const raw = [gpsPoint(0, 0), gpsPoint(300, 0)];
+  const claimKm = 0.5117790377754026;
+  const roundedLiveKm = 0.511779037775403;
+  const claim = scientificResult({
+    activity_type: "walking",
+    distance_km: claimKm,
+    audit: {
+      scientific_result_version: 1,
+      distance_selection_policy: "recorded_gps_distance",
+      raw_gps_fix_count: raw.length,
+      live_distance_km: roundedLiveKm,
+    },
+  });
+  const result = computeCanonicalMetrics({
+    workout: {
+      ...workout,
+      activity_type: "walking",
+      distance_km: claimKm,
+      moving_time_sec: 300,
+      steps: 0,
+      calories_kcal: 0,
+      client_research_result_json: claim,
+    },
+    rawGpsPoints: raw,
+    rawStepIntervals: [],
+    userProfile: null,
+  });
+  const audit = result.routeMatchMetricsJson
+    .client_scientific_reconciliation as Record<string, unknown>;
+  assertEquals(audit.selected, false);
+  assertEquals(audit.reason, "inconsistent_recording_distance");
 });
 
 Deno.test("recorded GPS kcal are carried through sync even when the profile weight changes", () => {

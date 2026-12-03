@@ -284,6 +284,43 @@ class WorkoutMotionAccounting {
 
   void clearStationaryAnchor() => _stationaryAnchor = null;
 
+  /// Whether every detector span is already bracketed by qualified stationary
+  /// GPS observations in the same active lane, with no competing GPS edge.
+  bool coversStationaryGpsBatch(
+    List<StepMotionInterval> intervals, {
+    required DateTime capturedAt,
+    required DateTime receivedAt,
+    required int elapsedActiveUs,
+  }) {
+    if (lane != 'gps' ||
+        _wallClockReversalObserved ||
+        capturedAt.isAfter(receivedAt) ||
+        intervals.isEmpty) {
+      return false;
+    }
+    return intervals.every((interval) {
+      if (!interval.end.isAfter(interval.start) ||
+          interval.end.isAfter(capturedAt)) {
+        return false;
+      }
+      final start = _mapGpsLikeCapture(
+        interval.start,
+        receivedAt,
+        elapsedActiveUs,
+      );
+      final end = _mapGpsLikeCapture(interval.end, receivedAt, elapsedActiveUs);
+      if (start == null || end == null) return false;
+      return _stationary.any(
+            (span) =>
+                span.startUs <= start.activeUs && span.endUs >= end.activeUs,
+          ) &&
+          !start.epoch.gpsEdges.any(
+            (edge) =>
+                edge.endUs > start.activeUs && edge.startUs < end.activeUs,
+          );
+    });
+  }
+
   MotionCoverageSnapshot buildSnapshot({
     required int elapsedActiveUs,
     required int manualPausedUs,

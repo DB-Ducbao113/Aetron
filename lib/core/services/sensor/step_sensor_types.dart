@@ -3,6 +3,10 @@ import 'package:flutter/foundation.dart';
 /// Raw telemetry label for Xu captures that carry no workout metric authority.
 const xuRunningObservationSource = 'xuRunning_observational';
 
+/// Raw Forest Oak count corroborated as stationary by Record's GPS evidence.
+const forestOakStationaryObservationSource =
+    'forestOak_stationary_observational';
+
 /// Provenance of the step data.
 enum StepSensorSource {
   /// Android Hardware Step Counter (Sensor.TYPE_STEP_COUNTER).

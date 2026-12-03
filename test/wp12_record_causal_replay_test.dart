@@ -204,6 +204,98 @@ void main() {
     }
   });
 
+  testWidgets(
+    'Walking rejects fully bracketed stationary Oak counts and keeps recovery',
+    (tester) async {
+      final wallStart = tester.binding.clock.now();
+      Duration elapsed() => tester.binding.clock.now().difference(wallStart);
+      DateTime now() => origin.add(elapsed());
+      _Row gps(int ms, double speed, double lat) => {
+        'kind': 'gps',
+        'receipt_ms': ms,
+        'capture_ms': ms,
+        'speed_ms': speed,
+        'lat': lat,
+      };
+      _Row oak(int ms, int delta, List<List<int>> support) => {
+        'kind': 'step_delivery',
+        'receipt_ms': ms,
+        'capture_ms': ms,
+        'delta_steps': delta,
+        'support': support,
+      };
+      final observations = await _replay(
+        tester,
+        {
+          'id': 'W14-walking-stationary-oak-custody',
+          'mode': 'Walking',
+          'synthetic_cadence_spm': 66,
+          'events': [
+            {'kind': 'start_gps', 'receipt_ms': 0},
+            for (var ms = 100; ms <= 6100; ms += 1000) gps(ms, 0, 10),
+            oak(6200, 5, [
+              [2100000, 5100000],
+            ]),
+            oak(6250, 2, [
+              [5800000, 6240000],
+            ]),
+            gps(7100, 0.35, 10.000003),
+            gps(8100, 0.35, 10.000006),
+            gps(9100, 0.35, 10.000009),
+            oak(9200, 3, [
+              [5600000, 6000000],
+              [7000000, 9100000],
+            ]),
+            gps(10100, 0.8, 10.000016),
+            gps(11100, 1.2, 10.000027),
+            oak(11200, 4, [
+              [10000000, 11000000],
+            ]),
+            {'kind': 'stop', 'receipt_ms': 12000},
+          ],
+        },
+        origin,
+        defaults,
+        now,
+        elapsed,
+      );
+      final rows = (observations['observations'] as List).cast<_Row>();
+      _Row at(int ms) => rows.singleWhere((row) => row['receipt_ms'] == ms);
+      expect(at(6200)['steps'], 0, reason: 'stationary count has no authority');
+      expect(at(6200)['raw_steps'], 5, reason: 'preserve the raw observation');
+      expect(at(6200)['moving_sec'], 0);
+      expect(at(6200)['step_distance_m'], 0);
+      expect(at(6200)['current_cadence_spm'], 0);
+      expect(
+        at(6250)['steps'],
+        2,
+        reason: 'unbracketed onset remains eligible',
+      );
+      expect(
+        at(9200)['steps'],
+        5,
+        reason: 'mixed slow walking stays indivisible',
+      );
+      expect(
+        at(11200)['steps'],
+        9,
+        reason: 'genuine recovery adds only new steps',
+      );
+      expect(at(11200)['gps_distance_m'], greaterThan(0));
+      expect(at(11200)['current_cadence_spm'], 66);
+      final saved = (observations['persisted'] as List).last as _Row;
+      expect(saved['steps'], 9);
+      final raw =
+          (observations['worker_input'] as _Row)['rawStepIntervals'] as List;
+      expect(raw.map((row) => [row['device_source'], row['steps_count']]), [
+        ['forestOak_stationary_observational', 5],
+        ['forestOak', 2],
+        ['forestOak', 3],
+        ['forestOak', 4],
+      ]);
+    },
+  );
+
   final results = <_Row>[];
   for (final entry in cases) {
     testWidgets(entry['id'] as String, (tester) async {
