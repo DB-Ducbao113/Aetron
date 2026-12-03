@@ -62,3 +62,9 @@ Private logs and issued receipts are in `/private/tmp/aetron-system-verification
 | Phase-plus-code masked | 1,793 epochs, 0.525587 m/s | 2,083 epochs, 0.504524 m/s |
 
 The primary comparison table now uses the registered RTK endpoint. The regression suite is green within its standard scope and blocked for the physical-snapshot assertions. Backend, simulator, and device-build execution have their own verification records. Scientific acceptance and production release remain subject to the existing gates. [Release gates](PRODUCTION_RELEASE_VALIDATION.md)
+
+## After the Settings version correction
+
+Identical Settings patch tested on `039d5ad` in the historical-fixture checkout and built as `853640c` in the simulator checkout. The patch was integrated as `7a9b83a` on `ekf`. A fresh `flutter analyze --no-pub` reported zero issues. An additional version-header assertion brings the standard run to **1,004 passed, 6 skipped, 0 failed** (95.999 s). The full run produced **1,030 passed, 25 skipped, 2 failed** (101.199 s). The same two failed assertions require the missing physical iPhone Isar files. The focused Settings run passed **21/21** and the rebuilt simulator displayed the installed version. Log names use the prefix `flutter-post-ui-` in the same private directory. [Simulator verification](SIMULATOR_FUNCTIONAL_TEST_REPORT.md) · [Log manifest](system_verification_evidence/manifest.json)
+
+A supplementary opt-in IOD run entered the exposed CIOD case before its execution session was interrupted. The retained log shows no terminal result. The standard/full counts above are from independently completed suite invocations.

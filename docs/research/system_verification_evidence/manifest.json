@@ -44,6 +44,22 @@
     "host_sensor_suite": {
       "private_locator": "logs/sensor-host.jsonl",
       "sha256": "db56db1e6bcbb4e825a1a89b35446359ba63ee98e6ea850c9d0317aff5d37560"
+    },
+    "current_deno_suite": {
+      "private_locator": "backend-evidence/deno-current-suite.log",
+      "sha256": "0d4265dacc224880c65a67ecffe8766d6ee30f676172f5854fd3f2847f0cc9b3"
+    },
+    "hosted_post_refresh": {
+      "private_locator": "logs/isar-hosted-post-refresh.jsonl",
+      "sha256": "af2f0f0ff1ccb3487399bf87ac01255007cde293f89690c417fa8aa8196cada7"
+    },
+    "recovery_before": {
+      "private_locator": "logs/isar-recovery-before.jsonl",
+      "sha256": "e2d74bd43af6a260c936c688999c0c1bd8c908762d7ad27e979f5248b5573db5"
+    },
+    "recovery_after": {
+      "private_locator": "logs/isar-recovery-after.jsonl",
+      "sha256": "dfde9fb51797dcf1cb36c157e28893f397eb428d8fb239514798da9f59b50935"
     }
   },
   "synthetic_screenshot_sha256": {
@@ -60,6 +76,10 @@
     "40-interrupted-home.jpg": "fa6711a6fda28ea5a019db83724fe2369c766398f26cfa5beb71ca3f17431581",
     "41-discard-confirm.jpg": "27d0d0d3bf8fc7f25ea146064851b115f66426a9cce38177b6508eedcd63bb0a",
     "46-discarded-home.jpg": "0c8bc0e3c0c6068ddd36cd1009ae797868813dd41cb58360a91fca1e45a1912b",
-    "48-settings-version-fixed.jpg": "078778bc772709a6a3a8ce10ee6d9c199c36008c41994c222f9d40c331e352e3"
+    "48-settings-version-fixed.jpg": "078778bc772709a6a3a8ce10ee6d9c199c36008c41994c222f9d40c331e352e3",
+    "50-app-screen-lock.jpg": "35f7287fb856a4a4297ac67136d5344094b8be444e456e7b3e4489c0c6dff490",
+    "52-cycling-continuity-late.jpg": "7c161adfec8c9f5a0c8ca8bf7b120b71c696b0601e4f4781c11b4e3b1d2d24e4",
+    "53-recover-prompt.jpg": "58bf9d4ff1596a4c5966b429bea8903d06ac6a919b5720bc36ef112c931b5592",
+    "54-recovered-home.jpg": "736eb389df7583c96c33654e1589543cf6fbfbc3da1e10dd7f889ecb53e9809f"
   }
 }

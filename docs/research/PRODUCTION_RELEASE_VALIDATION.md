@@ -2,6 +2,8 @@
 
 **Release remains blocked (verified at `43f769a`).** The Architecture-Aware Factorial campaign (`2,358 / 2,358` configurations, `195,624` replays, `361 / 361` contrasts), Phase 2 runtime/worker defect closure, Phase 3 unified application benchmark (`1,752` mixed sessions, `0` diffs vs `ex-w-15552` / `ex-r-00108` / `ex-c-00162` and `b2f2a97`), Phase 4 automated regression suites, and signed iPhoneOS Profile IPA builds (`~/Documents/Aetron-P8/43f769a/`) are complete on `ekf`. No merge or deployment to `main` is authorized until the open physical-device (`P8 F01–F14`, measuring wheel), owner Isar snapshot, `G08`, and `G06 / Z3` gates pass. [Closure handoff](CLOSURE_FINAL_HANDOFF_20261203.md) · [Final application benchmark](FINAL_APPLICATION_BENCHMARK_CLOSURE_20261203.md) · [Current execution ledger](RESEARCH_EXECUTION_STATUS.md)
 
+**Subsequent system verification.** Simulator login, three workout workflows and account-scoped hosted upload passed. Hosted canonical parity failed on a synthetic Cycling record, and independent custody and physical-device gates remain open. The Settings-only fix passed post-change regression. [Final system verification](SYSTEM_VERIFICATION_FINAL.md) · [Hosted discrepancy](SUPABASE_E2E_VERIFICATION.md)
+
 | Gate | Check at final build closure (`43f769a`) |
 | --- | --- |
 | Architecture-aware selection | **PASS (Exposed Primary).** `2,358 / 2,358` configs (`648` Walking, `270` Running, `1,440` Cycling), `361 / 361` contrasts, `0` failures, `0` expansion triggers; selected `ex-w-15552`, `ex-r-00108`, `ex-c-00162`. [Final summary](ARCHITECTURE_FACTORIAL_FINAL_SUMMARY_20261203.md) |
