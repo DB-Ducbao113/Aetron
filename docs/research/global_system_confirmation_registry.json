@@ -1,0 +1,154 @@
+{
+  "protocol": "GLOBAL-DEVELOPMENT-CONFIRM-v1",
+  "modes": {
+    "walking": {
+      "registered_screen_cells": [
+        {
+          "id": "w00",
+          "mode": "walking",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "oak",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "previous_cell": "w-oak-renaudin-source-gnss"
+        },
+        {
+          "id": "w10",
+          "mode": "walking",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "none",
+          "estimator": "raw",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "oak",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "previous_cell": null
+        }
+      ]
+    },
+    "running": {
+      "registered_screen_cells": [
+        {
+          "id": "r00",
+          "mode": "running",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "xu_observational",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "previous_cell": "r-gps_stationary-live_hmm"
+        },
+        {
+          "id": "r01",
+          "mode": "running",
+          "preprocess": "legacy",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "xu_observational",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "previous_cell": null
+        }
+      ]
+    },
+    "cycling": {
+      "registered_screen_cells": [
+        {
+          "id": "c00",
+          "mode": "cycling",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss_only",
+          "previous_cell": "c-heading_joseph-fritsch_carlson_s2"
+        },
+        {
+          "id": "c05",
+          "mode": "cycling",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "cartesian_native",
+          "estimator": "cartesian_cv",
+          "reconstruction": "fritsch_carlson_s2",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss_only",
+          "previous_cell": "c-cartesian_cv-fritsch_carlson_s2"
+        },
+        {
+          "id": "c-confirm-pchip",
+          "mode": "cycling",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "cartesian_native",
+          "estimator": "cartesian_cv",
+          "reconstruction": "monotone_pchip",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss_only",
+          "previous_cell": "c-cartesian_cv-monotone_pchip"
+        }
+      ]
+    }
+  },
+  "input_manifest": {
+    "walking": {
+      "input_sha256": "a50abc5e0a726426783b8cd3b40ce9d556cec2f19b081daff3bf7c437aa750c1",
+      "reference_sha256": "003e8503487a2264b7051b96d408110a811ce87e308b74aabb0969e1e6017c93",
+      "windows": {
+        "Caramaschi": 203,
+        "TuWienWalk": 10,
+        "PedROAM": 4,
+        "Hervanta": 3,
+        "ULISS": 6,
+        "OxfordWPD": 12,
+        "ShakeUnlock": 580
+      },
+      "ids_sha256": "a33a461be0ee59736f29310554700296ebd18f7cc91b2a75f1a1788774113941"
+    },
+    "running": {
+      "input_sha256": "a8af6f9c3b07ba05ef22810a83e999a62b5aabcea0bf4ee69a25f9cda7042b51",
+      "reference_sha256": "a83df5e86b0b2ecf023700920a9984f4c7f6d6c88382467c987faef21e8db9a6",
+      "windows": {
+        "SHL": 88,
+        "OxIOD": 7,
+        "ShakeUnlock": 580
+      },
+      "ids_sha256": "5ff8986bdf99f4e7f45bb01e37a2077ef805db42a63fb830f634e7630606c55b"
+    },
+    "cycling": {
+      "input_sha256": "2eb38cc6c3bc0a50a19d7f6991e32e3ee48db6b83fde4e82098a0c9c514257d1",
+      "reference_sha256": "1a11e13ba4f18cc2c77f4faae207ed7282134cab7e3941908587147fc2dcace6",
+      "windows": {
+        "TuWienBike": 28
+      },
+      "ids_sha256": "d8edeaddcc9f1563863e0083b8ab884c8c0466d72ba5db803243ff875f15c711"
+    }
+  }
+}

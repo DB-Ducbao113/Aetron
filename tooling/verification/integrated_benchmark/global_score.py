@@ -19,7 +19,8 @@ from shl_score import classification, score_session
 LOSSES = {
     "distance_mae_m": 1.0, "position_rmse_m": 1.0, "speed_mae_mps": 0.1,
     "reconstructed_rmse_m": 1.0, "step_mae": 1.0, "stationary_false_steps": 1.0,
-    "position_missing": 0.01, "distance_partial": 0.01,
+    "step_missing": 0.01,
+    "position_missing": 0.01, "reconstructed_missing": 0.01, "distance_partial": 0.01,
     "still_f1_loss": 0.01, "indoor_f1_loss": 0.01, "still_false_rate": 0.01,
     "indoor_false_rate": 0.01, "motion_unknown_fraction": 0.01,
 }
@@ -59,11 +60,13 @@ def offer(estimate, reference, mask):
     return {"position": positions, "speed": speed, "reconstructed": route}
 
 
-def session(record, ref, mode):
+def session(record, ref, cell):
     client, worker = record.get("client", {}), record.get("worker", {})
     claim = client.get("coverage") or {}
     distance_m = ref.get("distance_m")
     steps = ref.get("steps")
+    step_eligible = cell["mode"] == "walking" and ref["dataset"] in ("OxfordWPD", "ShakeUnlock")
+    step_supported = step_eligible and (ref["dataset"] == "OxfordWPD" or cell["detector"] != "native")
     classified = None
     if "shl" in ref:
         s = ref["shl"]
@@ -75,8 +78,9 @@ def session(record, ref, mode):
         "reference_m": distance_m, "distance_ape": None,
         "distance_claim": (claim.get("metric_availability") or {}).get("distance"),
         "steps": client.get("steps"), "reference_steps": steps, "step_abs": None,
+        "step_eligible": step_eligible,
         "xu_observations": client.get("xu_observations"), "pauses": record.get("auto_pause_entries"),
-        "integrity": step_guard(record, mode), "reconciliation": (worker.get("reconciliation") or {}).get("reason"),
+        "integrity": step_guard(record, cell["mode"]), "reconciliation": (worker.get("reconciliation") or {}).get("reason"),
         "unknown_fraction": (claim["unknown_active_ms"] / claim["elapsed_active_ms"]
                              if claim.get("elapsed_active_ms", 0) > 0 else None),
         "host_ms": (record["host_record_save_us"] / 1000 if record.get("host_record_save_us") else None),
@@ -90,7 +94,7 @@ def session(record, ref, mode):
         result["distance_error"] = result["distance_m"] - distance_m
         if distance_m > 0:
             result["distance_ape"] = 100 * abs(result["distance_error"]) / distance_m
-    if steps is not None and result["steps"] is not None:
+    if step_supported and steps is not None and result["steps"] is not None:
         result["step_abs"] = abs(steps - result["steps"])
     return result
 
@@ -103,6 +107,7 @@ def finite_avg(values):
 def reduce(rows, support):
     num_pos = sum(r["offered_position"] for r in rows)
     num_recon = sum(r["offered_reconstructed"] for r in rows)
+    scored_steps = [r for r in rows if r["step_eligible"]]
     outcome = {
         "n": len(rows),
         "distance_mae_m": finite_avg(abs(r["distance_error"]) if "distance_error" in r else None for r in rows),
@@ -110,7 +115,10 @@ def reduce(rows, support):
         "worker_mae_m": finite_avg(abs(r["worker_m"] - r["reference_m"])
                                    if r["worker_m"] is not None and r["reference_m"] is not None else None for r in rows),
         "step_mae": finite_avg(r["step_abs"] for r in rows),
-        "stationary_false_steps": finite_avg(r["steps"] for r in rows if r["stationary"]),
+        "stationary_false_steps": finite_avg(r["step_abs"] for r in rows if r["stationary"]),
+        "step_missing": mean(r["step_abs"] is None for r in scored_steps) if scored_steps else None,
+        "step_accuracy_support": sum(r["step_abs"] is not None for r in scored_steps),
+        "stationary_saved_step_observations": sum(r["steps"] or 0 for r in rows if r["stationary"]),
         "xu_observations": sum(r["xu_observations"] or 0 for r in rows),
         "auto_pause_entries": sum(r["pauses"] or 0 for r in rows),
         "distance_availability": dict(Counter(r["distance_claim"] or "unavailable" for r in rows)),
@@ -120,6 +128,7 @@ def reduce(rows, support):
         "position_reference_support": num_pos,
         "reconstructed_support": sum(len(r["reconstructed"]) for r in rows),
         "reconstructed_reference_support": num_recon,
+        "reconstructed_missing": (1 - sum(len(r["reconstructed"]) for r in rows) / num_recon) if num_recon else None,
         "distance_partial": (sum(r["distance_claim"] != "available" for r in rows) / len(rows)
                              if any(r["reference_m"] is not None and not r["stationary"] for r in rows) else None),
         "motion_unknown_fraction": finite_avg(r["unknown_fraction"] for r in rows),
@@ -130,7 +139,7 @@ def reduce(rows, support):
         "worker_policy": dict(Counter(r["reconciliation"] or "unavailable" for r in rows)),
     }
     for metric in ("position", "speed", "reconstructed"):
-        shared = [r[metric][t] for r in rows for t in sorted(support[metric][r["id"]])]
+        shared = [r[metric][t] for r in rows for t in sorted(support[metric][r["id"]]) if t in r[metric]]
         outcome[metric + "_common"] = len(shared)
         if metric == "speed":
             outcome["speed_mae_mps"] = mean(shared) if shared else None
@@ -262,12 +271,14 @@ def score(mode, registered, source, frozen, reference):
         raw, proofs[uid] = read
         if set(reference) != set(raw):
             raise ValueError(f"Missing reference or terminal Record session in {uid}")
-        index[uid] = {i: session(raw[i], ref, mode) for i, ref in reference.items()}
+        index[uid] = {i: session(raw[i], ref, cell) for i, ref in reference.items()}
     if control not in index:
         return {"unrun": missing}, []
     cohorts = {r["cohort"] for r in index[control].values()}
+    reconstruction_ids = {c["id"] for c in registered if c["reconstruction"] != "disabled"}
     support = {cohort: {
-        metric: {i: set.intersection(*(set(v[i][metric]) for v in index.values()))
+        metric: {i: set.intersection(*(set(v[i][metric]) for uid, v in index.items()
+                                        if metric != "reconstructed" or uid in reconstruction_ids))
                  for i, r in index[control].items() if r["cohort"] == cohort}
         for metric in ("position", "speed", "reconstructed")
     } for cohort in cohorts}
