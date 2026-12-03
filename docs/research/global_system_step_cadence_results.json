@@ -1,0 +1,966 @@
+{
+  "manifest": {
+    "input_sha256": "e3d733598d393035a712d9e298bc5a4bcbf366621e100a0ece1aa783356022ab",
+    "reference_sha256": "aa42e9f8fe824896c06e92aa371db12d1e247ddd4726a8e2da1de4c6639557f9",
+    "windows": {
+      "OxfordWPD": 12,
+      "Cambridge": 117,
+      "PedEval": 90,
+      "ShakeUnlock": 580
+    }
+  },
+  "cells": {
+    "a00": {
+      "cell": {
+        "id": "a00",
+        "mode": "walking",
+        "preprocess": "p01",
+        "quality": "stock",
+        "correction": "adaptive_p02",
+        "estimator": "heading_joseph",
+        "reconstruction": "fritsch_carlson_s2",
+        "detector": "oak",
+        "cadence": "source",
+        "length": "renaudin",
+        "motion": "gps_stationary",
+        "iod": "live_hmm",
+        "lane": "gnss",
+        "cadence_probe": true
+      },
+      "receipt": {
+        "runtime_sha": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+        "input_sha256": "e3d733598d393035a712d9e298bc5a4bcbf366621e100a0ece1aa783356022ab",
+        "debug_location": false,
+        "debug_mock_playback": false,
+        "host_result_sha256": "99346edfd308d918a3788d326f56bc7f9bf9754023991b5da7bb7dc4046c9556",
+        "cell": {
+          "id": "a00",
+          "mode": "walking",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "oak",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "cadence_probe": true
+        },
+        "flutter_defines": [
+          "--dart-define=FLOWFIT_ENABLE_TRAJECTORY_PREPROCESSING=true",
+          "--dart-define=FLOWFIT_ENABLE_GPS_QUALITY_GATE=false",
+          "--dart-define=FLOWFIT_ENABLE_TRAJECTORY_RECONSTRUCTION=true"
+        ],
+        "instrumented_sources": {
+          "lib/core/services/factorial_witness.dart": "b3ea7b8e6df8fc7575fd7188a2b13b340bba93f16e317b7813888bb80d4795aa",
+          "lib/features/workout/presentation/screens/record/record_providers.dart": "ffa47c227de9e7bf4baf934e0bd43acbb5bb8fb971e17b80f3a7179662213469",
+          "lib/core/services/sensor/research_walking_step_sensor_adapter.dart": "faf95b2656539810f92202410778ed77231fdb718d25119a09aa21630b093039",
+          "lib/core/services/step_tracking_service.dart": "d3f3086f40b5d1da2bf666d5d8f26905c2742503f2e1a12183af612aa87bab82",
+          "test/integrated_archive_host_replay_test.dart": "2139048a32ca523219576f37c6dc88c83d9f352514a0a17118b2120a6e138667",
+          "lib/features/workout/presentation/screens/record/workout_session_finalizer.dart": "5f56c9f27d7cf98c3756b3330e140f4dae35db51a98eca7ac29d69cf9c9e2dc0",
+          "lib/features/workout/domain/services/ekf/extended_kalman_filter.dart": "95ff640f67450190d843afcbd9a850f4d812d5eb3a61d5627c74e47fa4bf7b91",
+          "lib/features/workout/domain/services/ekf/innovation_adaptive_filter.dart": "41b03b6a569da67b5c1681127754843ed8376631540b29a7df772cd37a2f3288",
+          "lib/features/workout/domain/services/gnss_correction/adaptive_gnss_correction_engine.dart": "4bb5bd7ef0c75b4484454b8fb8907cf1a3010788fab5778f571681ad3b86d300"
+        }
+      },
+      "datasets": {
+        "OxfordWPD": {
+          "offered": 12,
+          "step_available": 12,
+          "step_mae": 24,
+          "false_step_total": null,
+          "false_step_positive_sessions": null,
+          "cadence_mae": 19.58458244111349,
+          "cadence_evaluated": 2335,
+          "cadence_coverage": 1.0,
+          "same_save_worker": 12,
+          "terminal_saves": 12
+        },
+        "Cambridge": {
+          "offered": 117,
+          "step_available": 117,
+          "step_mae": 18.45299145299145,
+          "false_step_total": null,
+          "false_step_positive_sessions": null,
+          "cadence_mae": null,
+          "cadence_evaluated": 0,
+          "cadence_coverage": null,
+          "same_save_worker": 114,
+          "terminal_saves": 117
+        },
+        "PedEval": {
+          "offered": 90,
+          "step_available": 90,
+          "step_mae": 77.4,
+          "false_step_total": null,
+          "false_step_positive_sessions": null,
+          "cadence_mae": null,
+          "cadence_evaluated": 0,
+          "cadence_coverage": null,
+          "same_save_worker": 90,
+          "terminal_saves": 90
+        },
+        "ShakeUnlock:standing": {
+          "offered": 290,
+          "step_available": 290,
+          "step_mae": 3.3620689655172415,
+          "false_step_total": 975,
+          "false_step_positive_sessions": 78,
+          "cadence_mae": null,
+          "cadence_evaluated": 0,
+          "cadence_coverage": null,
+          "same_save_worker": 237,
+          "terminal_saves": 290
+        },
+        "ShakeUnlock:sitting": {
+          "offered": 290,
+          "step_available": 290,
+          "step_mae": 3.4,
+          "false_step_total": 986,
+          "false_step_positive_sessions": 77,
+          "cadence_mae": null,
+          "cadence_evaluated": 0,
+          "cadence_coverage": null,
+          "same_save_worker": 235,
+          "terminal_saves": 290
+        }
+      }
+    },
+    "a01": {
+      "cell": {
+        "id": "a01",
+        "mode": "walking",
+        "preprocess": "p01",
+        "quality": "stock",
+        "correction": "adaptive_p02",
+        "estimator": "heading_joseph",
+        "reconstruction": "fritsch_carlson_s2",
+        "detector": "oak",
+        "cadence": "window",
+        "length": "renaudin",
+        "motion": "gps_stationary",
+        "iod": "live_hmm",
+        "lane": "gnss",
+        "cadence_probe": true
+      },
+      "receipt": {
+        "runtime_sha": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+        "input_sha256": "e3d733598d393035a712d9e298bc5a4bcbf366621e100a0ece1aa783356022ab",
+        "debug_location": false,
+        "debug_mock_playback": false,
+        "host_result_sha256": "2cb00ebfc46cb6bfdfd421b7f81395781c9656e6ac90bd725911f10806aae679",
+        "cell": {
+          "id": "a01",
+          "mode": "walking",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "oak",
+          "cadence": "window",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "cadence_probe": true
+        },
+        "flutter_defines": [
+          "--dart-define=FLOWFIT_ENABLE_TRAJECTORY_PREPROCESSING=true",
+          "--dart-define=FLOWFIT_ENABLE_GPS_QUALITY_GATE=false",
+          "--dart-define=FLOWFIT_ENABLE_TRAJECTORY_RECONSTRUCTION=true"
+        ],
+        "instrumented_sources": {
+          "lib/core/services/factorial_witness.dart": "b3ea7b8e6df8fc7575fd7188a2b13b340bba93f16e317b7813888bb80d4795aa",
+          "lib/features/workout/presentation/screens/record/record_providers.dart": "ffa47c227de9e7bf4baf934e0bd43acbb5bb8fb971e17b80f3a7179662213469",
+          "lib/core/services/sensor/research_walking_step_sensor_adapter.dart": "faf95b2656539810f92202410778ed77231fdb718d25119a09aa21630b093039",
+          "lib/core/services/step_tracking_service.dart": "d3f3086f40b5d1da2bf666d5d8f26905c2742503f2e1a12183af612aa87bab82",
+          "test/integrated_archive_host_replay_test.dart": "2139048a32ca523219576f37c6dc88c83d9f352514a0a17118b2120a6e138667",
+          "lib/features/workout/presentation/screens/record/workout_session_finalizer.dart": "5f56c9f27d7cf98c3756b3330e140f4dae35db51a98eca7ac29d69cf9c9e2dc0",
+          "lib/features/workout/domain/services/ekf/extended_kalman_filter.dart": "95ff640f67450190d843afcbd9a850f4d812d5eb3a61d5627c74e47fa4bf7b91",
+          "lib/features/workout/domain/services/ekf/innovation_adaptive_filter.dart": "41b03b6a569da67b5c1681127754843ed8376631540b29a7df772cd37a2f3288",
+          "lib/features/workout/domain/services/gnss_correction/adaptive_gnss_correction_engine.dart": "4bb5bd7ef0c75b4484454b8fb8907cf1a3010788fab5778f571681ad3b86d300"
+        }
+      },
+      "datasets": {
+        "OxfordWPD": {
+          "offered": 12,
+          "step_available": 12,
+          "step_mae": 24,
+          "false_step_total": null,
+          "false_step_positive_sessions": null,
+          "cadence_mae": 88.56402569593148,
+          "cadence_evaluated": 2335,
+          "cadence_coverage": 1.0,
+          "same_save_worker": 12,
+          "terminal_saves": 12
+        },
+        "Cambridge": {
+          "offered": 117,
+          "step_available": 117,
+          "step_mae": 18.45299145299145,
+          "false_step_total": null,
+          "false_step_positive_sessions": null,
+          "cadence_mae": null,
+          "cadence_evaluated": 0,
+          "cadence_coverage": null,
+          "same_save_worker": 114,
+          "terminal_saves": 117
+        },
+        "PedEval": {
+          "offered": 90,
+          "step_available": 90,
+          "step_mae": 77.4,
+          "false_step_total": null,
+          "false_step_positive_sessions": null,
+          "cadence_mae": null,
+          "cadence_evaluated": 0,
+          "cadence_coverage": null,
+          "same_save_worker": 90,
+          "terminal_saves": 90
+        },
+        "ShakeUnlock:standing": {
+          "offered": 290,
+          "step_available": 290,
+          "step_mae": 3.3620689655172415,
+          "false_step_total": 975,
+          "false_step_positive_sessions": 78,
+          "cadence_mae": null,
+          "cadence_evaluated": 0,
+          "cadence_coverage": null,
+          "same_save_worker": 237,
+          "terminal_saves": 290
+        },
+        "ShakeUnlock:sitting": {
+          "offered": 290,
+          "step_available": 290,
+          "step_mae": 3.4,
+          "false_step_total": 986,
+          "false_step_positive_sessions": 77,
+          "cadence_mae": null,
+          "cadence_evaluated": 0,
+          "cadence_coverage": null,
+          "same_save_worker": 235,
+          "terminal_saves": 290
+        }
+      }
+    },
+    "a02": {
+      "cell": {
+        "id": "a02",
+        "mode": "walking",
+        "preprocess": "p01",
+        "quality": "stock",
+        "correction": "adaptive_p02",
+        "estimator": "heading_joseph",
+        "reconstruction": "fritsch_carlson_s2",
+        "detector": "oxford",
+        "cadence": "source",
+        "length": "renaudin",
+        "motion": "gps_stationary",
+        "iod": "live_hmm",
+        "lane": "gnss",
+        "cadence_probe": true
+      },
+      "receipt": {
+        "runtime_sha": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+        "input_sha256": "e3d733598d393035a712d9e298bc5a4bcbf366621e100a0ece1aa783356022ab",
+        "debug_location": false,
+        "debug_mock_playback": false,
+        "host_result_sha256": "0d08d014a1fa9534f212c55b8955b09ae6594aad0163c4c6fd8ce527e3735248",
+        "cell": {
+          "id": "a02",
+          "mode": "walking",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "oxford",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "cadence_probe": true
+        },
+        "flutter_defines": [
+          "--dart-define=FLOWFIT_ENABLE_TRAJECTORY_PREPROCESSING=true",
+          "--dart-define=FLOWFIT_ENABLE_GPS_QUALITY_GATE=false",
+          "--dart-define=FLOWFIT_ENABLE_TRAJECTORY_RECONSTRUCTION=true"
+        ],
+        "instrumented_sources": {
+          "lib/core/services/factorial_witness.dart": "b3ea7b8e6df8fc7575fd7188a2b13b340bba93f16e317b7813888bb80d4795aa",
+          "lib/features/workout/presentation/screens/record/record_providers.dart": "ffa47c227de9e7bf4baf934e0bd43acbb5bb8fb971e17b80f3a7179662213469",
+          "lib/core/services/sensor/research_walking_step_sensor_adapter.dart": "faf95b2656539810f92202410778ed77231fdb718d25119a09aa21630b093039",
+          "lib/core/services/step_tracking_service.dart": "d3f3086f40b5d1da2bf666d5d8f26905c2742503f2e1a12183af612aa87bab82",
+          "test/integrated_archive_host_replay_test.dart": "2139048a32ca523219576f37c6dc88c83d9f352514a0a17118b2120a6e138667",
+          "lib/features/workout/presentation/screens/record/workout_session_finalizer.dart": "5f56c9f27d7cf98c3756b3330e140f4dae35db51a98eca7ac29d69cf9c9e2dc0",
+          "lib/features/workout/domain/services/ekf/extended_kalman_filter.dart": "95ff640f67450190d843afcbd9a850f4d812d5eb3a61d5627c74e47fa4bf7b91",
+          "lib/features/workout/domain/services/ekf/innovation_adaptive_filter.dart": "41b03b6a569da67b5c1681127754843ed8376631540b29a7df772cd37a2f3288",
+          "lib/features/workout/domain/services/gnss_correction/adaptive_gnss_correction_engine.dart": "4bb5bd7ef0c75b4484454b8fb8907cf1a3010788fab5778f571681ad3b86d300"
+        }
+      },
+      "datasets": {
+        "OxfordWPD": {
+          "offered": 12,
+          "step_available": 12,
+          "step_mae": 23.583333333333332,
+          "false_step_total": null,
+          "false_step_positive_sessions": null,
+          "cadence_mae": 11.674518201284796,
+          "cadence_evaluated": 2335,
+          "cadence_coverage": 1.0,
+          "same_save_worker": 0,
+          "terminal_saves": 12
+        },
+        "Cambridge": {
+          "offered": 117,
+          "step_available": 117,
+          "step_mae": 13.897435897435898,
+          "false_step_total": null,
+          "false_step_positive_sessions": null,
+          "cadence_mae": null,
+          "cadence_evaluated": 0,
+          "cadence_coverage": null,
+          "same_save_worker": 0,
+          "terminal_saves": 117
+        },
+        "PedEval": {
+          "offered": 90,
+          "step_available": 90,
+          "step_mae": 76.85555555555555,
+          "false_step_total": null,
+          "false_step_positive_sessions": null,
+          "cadence_mae": null,
+          "cadence_evaluated": 0,
+          "cadence_coverage": null,
+          "same_save_worker": 0,
+          "terminal_saves": 90
+        },
+        "ShakeUnlock:standing": {
+          "offered": 290,
+          "step_available": 290,
+          "step_mae": 20.858620689655172,
+          "false_step_total": 6049,
+          "false_step_positive_sessions": 236,
+          "cadence_mae": null,
+          "cadence_evaluated": 0,
+          "cadence_coverage": null,
+          "same_save_worker": 56,
+          "terminal_saves": 290
+        },
+        "ShakeUnlock:sitting": {
+          "offered": 290,
+          "step_available": 290,
+          "step_mae": 20.306896551724137,
+          "false_step_total": 5889,
+          "false_step_positive_sessions": 238,
+          "cadence_mae": null,
+          "cadence_evaluated": 0,
+          "cadence_coverage": null,
+          "same_save_worker": 59,
+          "terminal_saves": 290
+        }
+      }
+    },
+    "a03": {
+      "cell": {
+        "id": "a03",
+        "mode": "walking",
+        "preprocess": "p01",
+        "quality": "stock",
+        "correction": "adaptive_p02",
+        "estimator": "heading_joseph",
+        "reconstruction": "fritsch_carlson_s2",
+        "detector": "oxford",
+        "cadence": "window",
+        "length": "renaudin",
+        "motion": "gps_stationary",
+        "iod": "live_hmm",
+        "lane": "gnss",
+        "cadence_probe": true
+      },
+      "receipt": {
+        "runtime_sha": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+        "input_sha256": "e3d733598d393035a712d9e298bc5a4bcbf366621e100a0ece1aa783356022ab",
+        "debug_location": false,
+        "debug_mock_playback": false,
+        "host_result_sha256": "14ea3ab16bd30edc3075ce84abe5167c4ac52d02bb94357baa23bb05922bdef7",
+        "cell": {
+          "id": "a03",
+          "mode": "walking",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "oxford",
+          "cadence": "window",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "cadence_probe": true
+        },
+        "flutter_defines": [
+          "--dart-define=FLOWFIT_ENABLE_TRAJECTORY_PREPROCESSING=true",
+          "--dart-define=FLOWFIT_ENABLE_GPS_QUALITY_GATE=false",
+          "--dart-define=FLOWFIT_ENABLE_TRAJECTORY_RECONSTRUCTION=true"
+        ],
+        "instrumented_sources": {
+          "lib/core/services/factorial_witness.dart": "b3ea7b8e6df8fc7575fd7188a2b13b340bba93f16e317b7813888bb80d4795aa",
+          "lib/features/workout/presentation/screens/record/record_providers.dart": "ffa47c227de9e7bf4baf934e0bd43acbb5bb8fb971e17b80f3a7179662213469",
+          "lib/core/services/sensor/research_walking_step_sensor_adapter.dart": "faf95b2656539810f92202410778ed77231fdb718d25119a09aa21630b093039",
+          "lib/core/services/step_tracking_service.dart": "d3f3086f40b5d1da2bf666d5d8f26905c2742503f2e1a12183af612aa87bab82",
+          "test/integrated_archive_host_replay_test.dart": "2139048a32ca523219576f37c6dc88c83d9f352514a0a17118b2120a6e138667",
+          "lib/features/workout/presentation/screens/record/workout_session_finalizer.dart": "5f56c9f27d7cf98c3756b3330e140f4dae35db51a98eca7ac29d69cf9c9e2dc0",
+          "lib/features/workout/domain/services/ekf/extended_kalman_filter.dart": "95ff640f67450190d843afcbd9a850f4d812d5eb3a61d5627c74e47fa4bf7b91",
+          "lib/features/workout/domain/services/ekf/innovation_adaptive_filter.dart": "41b03b6a569da67b5c1681127754843ed8376631540b29a7df772cd37a2f3288",
+          "lib/features/workout/domain/services/gnss_correction/adaptive_gnss_correction_engine.dart": "4bb5bd7ef0c75b4484454b8fb8907cf1a3010788fab5778f571681ad3b86d300"
+        }
+      },
+      "datasets": {
+        "OxfordWPD": {
+          "offered": 12,
+          "step_available": 12,
+          "step_mae": 23.583333333333332,
+          "false_step_total": null,
+          "false_step_positive_sessions": null,
+          "cadence_mae": 11.674518201284796,
+          "cadence_evaluated": 2335,
+          "cadence_coverage": 1.0,
+          "same_save_worker": 0,
+          "terminal_saves": 12
+        },
+        "Cambridge": {
+          "offered": 117,
+          "step_available": 117,
+          "step_mae": 13.897435897435898,
+          "false_step_total": null,
+          "false_step_positive_sessions": null,
+          "cadence_mae": null,
+          "cadence_evaluated": 0,
+          "cadence_coverage": null,
+          "same_save_worker": 0,
+          "terminal_saves": 117
+        },
+        "PedEval": {
+          "offered": 90,
+          "step_available": 90,
+          "step_mae": 76.85555555555555,
+          "false_step_total": null,
+          "false_step_positive_sessions": null,
+          "cadence_mae": null,
+          "cadence_evaluated": 0,
+          "cadence_coverage": null,
+          "same_save_worker": 0,
+          "terminal_saves": 90
+        },
+        "ShakeUnlock:standing": {
+          "offered": 290,
+          "step_available": 290,
+          "step_mae": 20.858620689655172,
+          "false_step_total": 6049,
+          "false_step_positive_sessions": 236,
+          "cadence_mae": null,
+          "cadence_evaluated": 0,
+          "cadence_coverage": null,
+          "same_save_worker": 56,
+          "terminal_saves": 290
+        },
+        "ShakeUnlock:sitting": {
+          "offered": 290,
+          "step_available": 290,
+          "step_mae": 20.306896551724137,
+          "false_step_total": 5889,
+          "false_step_positive_sessions": 238,
+          "cadence_mae": null,
+          "cadence_evaluated": 0,
+          "cadence_coverage": null,
+          "same_save_worker": 59,
+          "terminal_saves": 290
+        }
+      }
+    },
+    "a04": {
+      "cell": {
+        "id": "a04",
+        "mode": "walking",
+        "preprocess": "p01",
+        "quality": "stock",
+        "correction": "adaptive_p02",
+        "estimator": "heading_joseph",
+        "reconstruction": "fritsch_carlson_s2",
+        "detector": "oxford_stream",
+        "cadence": "source",
+        "length": "renaudin",
+        "motion": "gps_stationary",
+        "iod": "live_hmm",
+        "lane": "gnss",
+        "cadence_probe": true
+      },
+      "receipt": {
+        "runtime_sha": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+        "input_sha256": "e3d733598d393035a712d9e298bc5a4bcbf366621e100a0ece1aa783356022ab",
+        "debug_location": false,
+        "debug_mock_playback": false,
+        "host_result_sha256": "28bd5f4f3ee74d7fdf7a252eb7150f7bae7a9c4cd087277ba2446ef23b64dc4f",
+        "cell": {
+          "id": "a04",
+          "mode": "walking",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "oxford_stream",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "cadence_probe": true
+        },
+        "flutter_defines": [
+          "--dart-define=FLOWFIT_ENABLE_TRAJECTORY_PREPROCESSING=true",
+          "--dart-define=FLOWFIT_ENABLE_GPS_QUALITY_GATE=false",
+          "--dart-define=FLOWFIT_ENABLE_TRAJECTORY_RECONSTRUCTION=true"
+        ],
+        "instrumented_sources": {
+          "lib/core/services/factorial_witness.dart": "b3ea7b8e6df8fc7575fd7188a2b13b340bba93f16e317b7813888bb80d4795aa",
+          "lib/features/workout/presentation/screens/record/record_providers.dart": "ffa47c227de9e7bf4baf934e0bd43acbb5bb8fb971e17b80f3a7179662213469",
+          "lib/core/services/sensor/research_walking_step_sensor_adapter.dart": "faf95b2656539810f92202410778ed77231fdb718d25119a09aa21630b093039",
+          "lib/core/services/step_tracking_service.dart": "d3f3086f40b5d1da2bf666d5d8f26905c2742503f2e1a12183af612aa87bab82",
+          "test/integrated_archive_host_replay_test.dart": "2139048a32ca523219576f37c6dc88c83d9f352514a0a17118b2120a6e138667",
+          "lib/features/workout/presentation/screens/record/workout_session_finalizer.dart": "5f56c9f27d7cf98c3756b3330e140f4dae35db51a98eca7ac29d69cf9c9e2dc0",
+          "lib/features/workout/domain/services/ekf/extended_kalman_filter.dart": "95ff640f67450190d843afcbd9a850f4d812d5eb3a61d5627c74e47fa4bf7b91",
+          "lib/features/workout/domain/services/ekf/innovation_adaptive_filter.dart": "41b03b6a569da67b5c1681127754843ed8376631540b29a7df772cd37a2f3288",
+          "lib/features/workout/domain/services/gnss_correction/adaptive_gnss_correction_engine.dart": "4bb5bd7ef0c75b4484454b8fb8907cf1a3010788fab5778f571681ad3b86d300"
+        }
+      },
+      "datasets": {
+        "OxfordWPD": {
+          "offered": 12,
+          "step_available": 12,
+          "step_mae": 23.666666666666668,
+          "false_step_total": null,
+          "false_step_positive_sessions": null,
+          "cadence_mae": 11.610278372591006,
+          "cadence_evaluated": 2335,
+          "cadence_coverage": 1.0,
+          "same_save_worker": 0,
+          "terminal_saves": 12
+        },
+        "Cambridge": {
+          "offered": 117,
+          "step_available": 117,
+          "step_mae": 13.273504273504274,
+          "false_step_total": null,
+          "false_step_positive_sessions": null,
+          "cadence_mae": null,
+          "cadence_evaluated": 0,
+          "cadence_coverage": null,
+          "same_save_worker": 0,
+          "terminal_saves": 117
+        },
+        "PedEval": {
+          "offered": 90,
+          "step_available": 90,
+          "step_mae": 72.43333333333334,
+          "false_step_total": null,
+          "false_step_positive_sessions": null,
+          "cadence_mae": null,
+          "cadence_evaluated": 0,
+          "cadence_coverage": null,
+          "same_save_worker": 0,
+          "terminal_saves": 90
+        },
+        "ShakeUnlock:standing": {
+          "offered": 290,
+          "step_available": 290,
+          "step_mae": 21.22758620689655,
+          "false_step_total": 6156,
+          "false_step_positive_sessions": 236,
+          "cadence_mae": null,
+          "cadence_evaluated": 0,
+          "cadence_coverage": null,
+          "same_save_worker": 56,
+          "terminal_saves": 290
+        },
+        "ShakeUnlock:sitting": {
+          "offered": 290,
+          "step_available": 290,
+          "step_mae": 20.589655172413792,
+          "false_step_total": 5971,
+          "false_step_positive_sessions": 238,
+          "cadence_mae": null,
+          "cadence_evaluated": 0,
+          "cadence_coverage": null,
+          "same_save_worker": 57,
+          "terminal_saves": 290
+        }
+      }
+    },
+    "a05": {
+      "cell": {
+        "id": "a05",
+        "mode": "walking",
+        "preprocess": "p01",
+        "quality": "stock",
+        "correction": "adaptive_p02",
+        "estimator": "heading_joseph",
+        "reconstruction": "fritsch_carlson_s2",
+        "detector": "oxford_stream",
+        "cadence": "window",
+        "length": "renaudin",
+        "motion": "gps_stationary",
+        "iod": "live_hmm",
+        "lane": "gnss",
+        "cadence_probe": true
+      },
+      "receipt": {
+        "runtime_sha": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+        "input_sha256": "e3d733598d393035a712d9e298bc5a4bcbf366621e100a0ece1aa783356022ab",
+        "debug_location": false,
+        "debug_mock_playback": false,
+        "host_result_sha256": "399a29e5f7584e7d634dac2a96392aa6f1f5ced2e2980825b12e291826c4be4f",
+        "cell": {
+          "id": "a05",
+          "mode": "walking",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "oxford_stream",
+          "cadence": "window",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "cadence_probe": true
+        },
+        "flutter_defines": [
+          "--dart-define=FLOWFIT_ENABLE_TRAJECTORY_PREPROCESSING=true",
+          "--dart-define=FLOWFIT_ENABLE_GPS_QUALITY_GATE=false",
+          "--dart-define=FLOWFIT_ENABLE_TRAJECTORY_RECONSTRUCTION=true"
+        ],
+        "instrumented_sources": {
+          "lib/core/services/factorial_witness.dart": "b3ea7b8e6df8fc7575fd7188a2b13b340bba93f16e317b7813888bb80d4795aa",
+          "lib/features/workout/presentation/screens/record/record_providers.dart": "ffa47c227de9e7bf4baf934e0bd43acbb5bb8fb971e17b80f3a7179662213469",
+          "lib/core/services/sensor/research_walking_step_sensor_adapter.dart": "faf95b2656539810f92202410778ed77231fdb718d25119a09aa21630b093039",
+          "lib/core/services/step_tracking_service.dart": "d3f3086f40b5d1da2bf666d5d8f26905c2742503f2e1a12183af612aa87bab82",
+          "test/integrated_archive_host_replay_test.dart": "2139048a32ca523219576f37c6dc88c83d9f352514a0a17118b2120a6e138667",
+          "lib/features/workout/presentation/screens/record/workout_session_finalizer.dart": "5f56c9f27d7cf98c3756b3330e140f4dae35db51a98eca7ac29d69cf9c9e2dc0",
+          "lib/features/workout/domain/services/ekf/extended_kalman_filter.dart": "95ff640f67450190d843afcbd9a850f4d812d5eb3a61d5627c74e47fa4bf7b91",
+          "lib/features/workout/domain/services/ekf/innovation_adaptive_filter.dart": "41b03b6a569da67b5c1681127754843ed8376631540b29a7df772cd37a2f3288",
+          "lib/features/workout/domain/services/gnss_correction/adaptive_gnss_correction_engine.dart": "4bb5bd7ef0c75b4484454b8fb8907cf1a3010788fab5778f571681ad3b86d300"
+        }
+      },
+      "datasets": {
+        "OxfordWPD": {
+          "offered": 12,
+          "step_available": 12,
+          "step_mae": 23.666666666666668,
+          "false_step_total": null,
+          "false_step_positive_sessions": null,
+          "cadence_mae": 11.610278372591006,
+          "cadence_evaluated": 2335,
+          "cadence_coverage": 1.0,
+          "same_save_worker": 0,
+          "terminal_saves": 12
+        },
+        "Cambridge": {
+          "offered": 117,
+          "step_available": 117,
+          "step_mae": 13.273504273504274,
+          "false_step_total": null,
+          "false_step_positive_sessions": null,
+          "cadence_mae": null,
+          "cadence_evaluated": 0,
+          "cadence_coverage": null,
+          "same_save_worker": 0,
+          "terminal_saves": 117
+        },
+        "PedEval": {
+          "offered": 90,
+          "step_available": 90,
+          "step_mae": 72.43333333333334,
+          "false_step_total": null,
+          "false_step_positive_sessions": null,
+          "cadence_mae": null,
+          "cadence_evaluated": 0,
+          "cadence_coverage": null,
+          "same_save_worker": 0,
+          "terminal_saves": 90
+        },
+        "ShakeUnlock:standing": {
+          "offered": 290,
+          "step_available": 290,
+          "step_mae": 21.22758620689655,
+          "false_step_total": 6156,
+          "false_step_positive_sessions": 236,
+          "cadence_mae": null,
+          "cadence_evaluated": 0,
+          "cadence_coverage": null,
+          "same_save_worker": 56,
+          "terminal_saves": 290
+        },
+        "ShakeUnlock:sitting": {
+          "offered": 290,
+          "step_available": 290,
+          "step_mae": 20.589655172413792,
+          "false_step_total": 5971,
+          "false_step_positive_sessions": 238,
+          "cadence_mae": null,
+          "cadence_evaluated": 0,
+          "cadence_coverage": null,
+          "same_save_worker": 57,
+          "terminal_saves": 290
+        }
+      }
+    },
+    "a06": {
+      "cell": {
+        "id": "a06",
+        "mode": "walking",
+        "preprocess": "p01",
+        "quality": "stock",
+        "correction": "adaptive_p02",
+        "estimator": "heading_joseph",
+        "reconstruction": "fritsch_carlson_s2",
+        "detector": "native",
+        "cadence": "source",
+        "length": "renaudin",
+        "motion": "gps_stationary",
+        "iod": "live_hmm",
+        "lane": "gnss",
+        "cadence_probe": true
+      },
+      "receipt": {
+        "runtime_sha": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+        "input_sha256": "e3d733598d393035a712d9e298bc5a4bcbf366621e100a0ece1aa783356022ab",
+        "debug_location": false,
+        "debug_mock_playback": false,
+        "host_result_sha256": "a2d6e1ada09752b130901e4a4f9dfaf3a0752ce577c28214120f4f1b4e9822cf",
+        "cell": {
+          "id": "a06",
+          "mode": "walking",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "native",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "cadence_probe": true
+        },
+        "flutter_defines": [
+          "--dart-define=FLOWFIT_ENABLE_TRAJECTORY_PREPROCESSING=true",
+          "--dart-define=FLOWFIT_ENABLE_GPS_QUALITY_GATE=false",
+          "--dart-define=FLOWFIT_ENABLE_TRAJECTORY_RECONSTRUCTION=true"
+        ],
+        "instrumented_sources": {
+          "lib/core/services/factorial_witness.dart": "b3ea7b8e6df8fc7575fd7188a2b13b340bba93f16e317b7813888bb80d4795aa",
+          "lib/features/workout/presentation/screens/record/record_providers.dart": "ffa47c227de9e7bf4baf934e0bd43acbb5bb8fb971e17b80f3a7179662213469",
+          "lib/core/services/sensor/research_walking_step_sensor_adapter.dart": "faf95b2656539810f92202410778ed77231fdb718d25119a09aa21630b093039",
+          "lib/core/services/step_tracking_service.dart": "d3f3086f40b5d1da2bf666d5d8f26905c2742503f2e1a12183af612aa87bab82",
+          "test/integrated_archive_host_replay_test.dart": "2139048a32ca523219576f37c6dc88c83d9f352514a0a17118b2120a6e138667",
+          "lib/features/workout/presentation/screens/record/workout_session_finalizer.dart": "5f56c9f27d7cf98c3756b3330e140f4dae35db51a98eca7ac29d69cf9c9e2dc0",
+          "lib/features/workout/domain/services/ekf/extended_kalman_filter.dart": "95ff640f67450190d843afcbd9a850f4d812d5eb3a61d5627c74e47fa4bf7b91",
+          "lib/features/workout/domain/services/ekf/innovation_adaptive_filter.dart": "41b03b6a569da67b5c1681127754843ed8376631540b29a7df772cd37a2f3288",
+          "lib/features/workout/domain/services/gnss_correction/adaptive_gnss_correction_engine.dart": "4bb5bd7ef0c75b4484454b8fb8907cf1a3010788fab5778f571681ad3b86d300"
+        }
+      },
+      "datasets": {
+        "OxfordWPD": {
+          "offered": 12,
+          "step_available": 12,
+          "step_mae": 170.25,
+          "false_step_total": null,
+          "false_step_positive_sessions": null,
+          "cadence_mae": 10.857258718572588,
+          "cadence_evaluated": 1233,
+          "cadence_coverage": 0.528051391862955,
+          "same_save_worker": 6,
+          "terminal_saves": 12
+        },
+        "Cambridge": {
+          "offered": 117,
+          "step_available": 0,
+          "step_mae": null,
+          "false_step_total": null,
+          "false_step_positive_sessions": null,
+          "cadence_mae": null,
+          "cadence_evaluated": 0,
+          "cadence_coverage": null,
+          "same_save_worker": 117,
+          "terminal_saves": 117
+        },
+        "PedEval": {
+          "offered": 90,
+          "step_available": 0,
+          "step_mae": null,
+          "false_step_total": null,
+          "false_step_positive_sessions": null,
+          "cadence_mae": null,
+          "cadence_evaluated": 0,
+          "cadence_coverage": null,
+          "same_save_worker": 90,
+          "terminal_saves": 90
+        },
+        "ShakeUnlock:standing": {
+          "offered": 290,
+          "step_available": 0,
+          "step_mae": null,
+          "false_step_total": null,
+          "false_step_positive_sessions": null,
+          "cadence_mae": null,
+          "cadence_evaluated": 0,
+          "cadence_coverage": null,
+          "same_save_worker": 290,
+          "terminal_saves": 290
+        },
+        "ShakeUnlock:sitting": {
+          "offered": 290,
+          "step_available": 0,
+          "step_mae": null,
+          "false_step_total": null,
+          "false_step_positive_sessions": null,
+          "cadence_mae": null,
+          "cadence_evaluated": 0,
+          "cadence_coverage": null,
+          "same_save_worker": 290,
+          "terminal_saves": 290
+        }
+      }
+    },
+    "a07": {
+      "cell": {
+        "id": "a07",
+        "mode": "walking",
+        "preprocess": "p01",
+        "quality": "stock",
+        "correction": "adaptive_p02",
+        "estimator": "heading_joseph",
+        "reconstruction": "fritsch_carlson_s2",
+        "detector": "native",
+        "cadence": "window",
+        "length": "renaudin",
+        "motion": "gps_stationary",
+        "iod": "live_hmm",
+        "lane": "gnss",
+        "cadence_probe": true
+      },
+      "receipt": {
+        "runtime_sha": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+        "input_sha256": "e3d733598d393035a712d9e298bc5a4bcbf366621e100a0ece1aa783356022ab",
+        "debug_location": false,
+        "debug_mock_playback": false,
+        "host_result_sha256": "8f7d61cc18d1fd6b5c89d29844753fdeaab093811834d48794e1b5af4143d3eb",
+        "cell": {
+          "id": "a07",
+          "mode": "walking",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "native",
+          "cadence": "window",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "cadence_probe": true
+        },
+        "flutter_defines": [
+          "--dart-define=FLOWFIT_ENABLE_TRAJECTORY_PREPROCESSING=true",
+          "--dart-define=FLOWFIT_ENABLE_GPS_QUALITY_GATE=false",
+          "--dart-define=FLOWFIT_ENABLE_TRAJECTORY_RECONSTRUCTION=true"
+        ],
+        "instrumented_sources": {
+          "lib/core/services/factorial_witness.dart": "b3ea7b8e6df8fc7575fd7188a2b13b340bba93f16e317b7813888bb80d4795aa",
+          "lib/features/workout/presentation/screens/record/record_providers.dart": "ffa47c227de9e7bf4baf934e0bd43acbb5bb8fb971e17b80f3a7179662213469",
+          "lib/core/services/sensor/research_walking_step_sensor_adapter.dart": "faf95b2656539810f92202410778ed77231fdb718d25119a09aa21630b093039",
+          "lib/core/services/step_tracking_service.dart": "d3f3086f40b5d1da2bf666d5d8f26905c2742503f2e1a12183af612aa87bab82",
+          "test/integrated_archive_host_replay_test.dart": "2139048a32ca523219576f37c6dc88c83d9f352514a0a17118b2120a6e138667",
+          "lib/features/workout/presentation/screens/record/workout_session_finalizer.dart": "5f56c9f27d7cf98c3756b3330e140f4dae35db51a98eca7ac29d69cf9c9e2dc0",
+          "lib/features/workout/domain/services/ekf/extended_kalman_filter.dart": "95ff640f67450190d843afcbd9a850f4d812d5eb3a61d5627c74e47fa4bf7b91",
+          "lib/features/workout/domain/services/ekf/innovation_adaptive_filter.dart": "41b03b6a569da67b5c1681127754843ed8376631540b29a7df772cd37a2f3288",
+          "lib/features/workout/domain/services/gnss_correction/adaptive_gnss_correction_engine.dart": "4bb5bd7ef0c75b4484454b8fb8907cf1a3010788fab5778f571681ad3b86d300"
+        }
+      },
+      "datasets": {
+        "OxfordWPD": {
+          "offered": 12,
+          "step_available": 12,
+          "step_mae": 170.25,
+          "false_step_total": null,
+          "false_step_positive_sessions": null,
+          "cadence_mae": 10.857258718572588,
+          "cadence_evaluated": 1233,
+          "cadence_coverage": 0.528051391862955,
+          "same_save_worker": 6,
+          "terminal_saves": 12
+        },
+        "Cambridge": {
+          "offered": 117,
+          "step_available": 0,
+          "step_mae": null,
+          "false_step_total": null,
+          "false_step_positive_sessions": null,
+          "cadence_mae": null,
+          "cadence_evaluated": 0,
+          "cadence_coverage": null,
+          "same_save_worker": 117,
+          "terminal_saves": 117
+        },
+        "PedEval": {
+          "offered": 90,
+          "step_available": 0,
+          "step_mae": null,
+          "false_step_total": null,
+          "false_step_positive_sessions": null,
+          "cadence_mae": null,
+          "cadence_evaluated": 0,
+          "cadence_coverage": null,
+          "same_save_worker": 90,
+          "terminal_saves": 90
+        },
+        "ShakeUnlock:standing": {
+          "offered": 290,
+          "step_available": 0,
+          "step_mae": null,
+          "false_step_total": null,
+          "false_step_positive_sessions": null,
+          "cadence_mae": null,
+          "cadence_evaluated": 0,
+          "cadence_coverage": null,
+          "same_save_worker": 290,
+          "terminal_saves": 290
+        },
+        "ShakeUnlock:sitting": {
+          "offered": 290,
+          "step_available": 0,
+          "step_mae": null,
+          "false_step_total": null,
+          "false_step_positive_sessions": null,
+          "cadence_mae": null,
+          "cadence_evaluated": 0,
+          "cadence_coverage": null,
+          "same_save_worker": 290,
+          "terminal_saves": 290
+        }
+      }
+    }
+  }
+}
