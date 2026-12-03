@@ -8,6 +8,7 @@ from pathlib import Path
 from statistics import median
 
 from dataset import PRE, POST, sha256
+from shl_archive import BASE, RELEASES
 
 ARMS = ("pre", "post")
 TASKS = ("gps_stationary", "terminal_moving", "iod_indoor")
@@ -159,7 +160,40 @@ def read_results(directories, arm, receipts):
     return output
 
 
-def score(manifest_path, input_dir, output, result_dirs):
+def source_coverage(manifest, archives):
+    releases = {}
+    for name, parts in RELEASES.items():
+        rows = [r for r in manifest["records"] if r["release"] == name]
+        placements = [files for row in rows for files in row["placements"].values()]
+        objects = []
+        for key, size in parts:
+            path = archives / Path(key).name if archives else None
+            local_size = path.stat().st_size if path and path.is_file() else None
+            objects.append({"url": BASE + key, "expected_bytes": size,
+                            "complete_local_sha256": sha256(path) if local_size == size else None})
+        releases[name] = {
+            **manifest["archive_index"][name], "recording_directories": len(rows),
+            "participants": len({r["person"] for r in rows}), "placements": len(placements),
+            "main_reference_members": sum(bool(r["labels"]) for r in rows),
+            "reference_grid_members": sum(r["label_grid_present"] for r in rows),
+            "sensor_members": dict(Counter(sensor for files in placements for sensor in files)),
+            "running_replay_jobs": sum(job["release"] == name for job in manifest["jobs"]),
+            "archives": objects,
+        }
+    return {"releases": releases, "hip_overlaps_excluded": manifest["hip_overlaps"],
+            "sensor_and_reference_support": {
+                "runtime_inputs": ["raw accelerometer", "linear accelerometer", "gyro", "magnetometer",
+                                   "pressure", "phone location and horizontal accuracy"],
+                "labels": ["still", "walk", "run", "inside and outside on labelled Still and Walk"],
+                "unavailable_reference": ["distance", "position", "speed", "GPS-loss distance",
+                                          "steps", "cadence", "exercise Auto-Pause intent",
+                                          "physical transition latency"],
+                "unavailable_runtime_inputs": ["native pedometer and cadence", "phone speed and course",
+                                               "Android-only optical, GNSS status, Wi-Fi and telephony on iOS"],
+            }}
+
+
+def score(manifest_path, input_dir, output, result_dirs, archives=None):
     manifest = json.loads(manifest_path.read_text())
     receipts = []
     replays = {arm: read_results(result_dirs, arm, receipts) for arm in ARMS}
@@ -246,6 +280,9 @@ def score(manifest_path, input_dir, output, result_dirs):
         writer.writeheader()
         writer.writerows({k: "—" if v is None else v for k, v in row.items()} for row in lines)
     (output / "integrated_running_shl_summary_20261203.json").write_text(json.dumps(summary, indent=2) + "\n")
+    (output / "integrated_running_shl_coverage_20261203.json").write_text(
+        json.dumps({**source_coverage(manifest, archives), "manifest_sha256": summary["manifest_sha256"]},
+                   indent=2) + "\n")
 
 
 def main():
@@ -254,8 +291,9 @@ def main():
     parser.add_argument("inputs", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("replays", type=Path, nargs="+")
+    parser.add_argument("--archives", type=Path)
     args = parser.parse_args()
-    score(args.manifest, args.inputs, args.output, args.replays)
+    score(args.manifest, args.inputs, args.output, args.replays, args.archives)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,181 @@
+{
+  "releases": {
+    "preview-1": {
+      "license_sha256": "97182cf9c311e3c60cce150e9f0b30e65d230669fabdd4ab95c5ffd516ec6c2f",
+      "member_count": 170,
+      "recording_directories": 3,
+      "participants": 1,
+      "placements": 12,
+      "main_reference_members": 3,
+      "reference_grid_members": 3,
+      "sensor_members": {
+        "Motion": 12,
+        "Location": 12,
+        "Ambient": 12,
+        "GPS": 12,
+        "API": 12,
+        "Battery": 12,
+        "Cells": 12,
+        "DeprCells": 12
+      },
+      "running_replay_jobs": 6,
+      "archives": [
+        {
+          "url": "http://www.shl-dataset.org/wp-content/uploads/release_SHLDataset_preview_v1/SHLDataset_preview_v1_part1.zip",
+          "expected_bytes": 2897265364,
+          "complete_local_sha256": null
+        }
+      ]
+    },
+    "preview-2": {
+      "license_sha256": "97182cf9c311e3c60cce150e9f0b30e65d230669fabdd4ab95c5ffd516ec6c2f",
+      "member_count": 158,
+      "recording_directories": 3,
+      "participants": 1,
+      "placements": 12,
+      "main_reference_members": 3,
+      "reference_grid_members": 3,
+      "sensor_members": {
+        "Motion": 12,
+        "Location": 12,
+        "Ambient": 12,
+        "GPS": 12,
+        "API": 12,
+        "Battery": 12,
+        "Cells": 12,
+        "DeprCells": 12
+      },
+      "running_replay_jobs": 4,
+      "archives": [
+        {
+          "url": "http://www.shl-dataset.org/wp-content/uploads/release_SHLDataset_preview_v1/SHLDataset_preview_v1_part2.zip",
+          "expected_bytes": 2498178215,
+          "complete_local_sha256": null
+        }
+      ]
+    },
+    "preview-3": {
+      "license_sha256": "97182cf9c311e3c60cce150e9f0b30e65d230669fabdd4ab95c5ffd516ec6c2f",
+      "member_count": 158,
+      "recording_directories": 3,
+      "participants": 1,
+      "placements": 12,
+      "main_reference_members": 3,
+      "reference_grid_members": 3,
+      "sensor_members": {
+        "Motion": 12,
+        "Location": 12,
+        "Ambient": 12,
+        "GPS": 12,
+        "API": 12,
+        "Battery": 12,
+        "Cells": 12,
+        "DeprCells": 12
+      },
+      "running_replay_jobs": 4,
+      "archives": [
+        {
+          "url": "http://www.shl-dataset.org/wp-content/uploads/release_SHLDataset_preview_v1/SHLDataset_preview_v1_part3.zip",
+          "expected_bytes": 2281498329,
+          "complete_local_sha256": null
+        }
+      ]
+    },
+    "complete-hips": {
+      "license_sha256": "ab1ca7011b307180f5c1d28b4976714190f44ef63bed4bb42f14a090174f779a",
+      "member_count": 1986,
+      "recording_directories": 88,
+      "participants": 1,
+      "placements": 88,
+      "main_reference_members": 88,
+      "reference_grid_members": 88,
+      "sensor_members": {
+        "Motion": 88,
+        "Location": 88,
+        "Ambient": 88,
+        "GPS": 88,
+        "API": 88,
+        "Battery": 88,
+        "Cells": 88,
+        "DeprCells": 88
+      },
+      "running_replay_jobs": 40,
+      "archives": [
+        {
+          "url": "http://www.shl-dataset.org/wp-content/uploads/SHLDataset_User1Hips_v2/SHLDataset_User1Hips_v2.zip.001",
+          "expected_bytes": 4294967296,
+          "complete_local_sha256": null
+        },
+        {
+          "url": "http://www.shl-dataset.org/wp-content/uploads/SHLDataset_User1Hips_v2/SHLDataset_User1Hips_v2.zip.002",
+          "expected_bytes": 4294967296,
+          "complete_local_sha256": null
+        },
+        {
+          "url": "http://www.shl-dataset.org/wp-content/uploads/SHLDataset_User1Hips_v2/SHLDataset_User1Hips_v2.zip.003",
+          "expected_bytes": 4294967296,
+          "complete_local_sha256": null
+        },
+        {
+          "url": "http://www.shl-dataset.org/wp-content/uploads/SHLDataset_User1Hips_v2/SHLDataset_User1Hips_v2.zip.004",
+          "expected_bytes": 4294967296,
+          "complete_local_sha256": null
+        },
+        {
+          "url": "http://www.shl-dataset.org/wp-content/uploads/SHLDataset_User1Hips_v2/SHLDataset_User1Hips_v2.zip.005",
+          "expected_bytes": 2824473933,
+          "complete_local_sha256": null
+        }
+      ]
+    }
+  },
+  "hip_overlaps_excluded": [
+    {
+      "same_label_hash": true,
+      "same_motion_crc": true,
+      "same_location_crc": true
+    },
+    {
+      "same_label_hash": true,
+      "same_motion_crc": true,
+      "same_location_crc": true
+    },
+    {
+      "same_label_hash": true,
+      "same_motion_crc": true,
+      "same_location_crc": true
+    }
+  ],
+  "sensor_and_reference_support": {
+    "runtime_inputs": [
+      "raw accelerometer",
+      "linear accelerometer",
+      "gyro",
+      "magnetometer",
+      "pressure",
+      "phone location and horizontal accuracy"
+    ],
+    "labels": [
+      "still",
+      "walk",
+      "run",
+      "inside and outside on labelled Still and Walk"
+    ],
+    "unavailable_reference": [
+      "distance",
+      "position",
+      "speed",
+      "GPS-loss distance",
+      "steps",
+      "cadence",
+      "exercise Auto-Pause intent",
+      "physical transition latency"
+    ],
+    "unavailable_runtime_inputs": [
+      "native pedometer and cadence",
+      "phone speed and course",
+      "Android-only optical, GNSS status, Wi-Fi and telephony on iOS"
+    ]
+  },
+  "manifest_sha256": "3a60525c1b1381729c897d3e4f8e23820182043da184d61a594b67d58ae88645"
+}
