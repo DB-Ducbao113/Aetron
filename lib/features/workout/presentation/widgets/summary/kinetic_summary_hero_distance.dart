@@ -173,6 +173,11 @@ class _KineticSummaryHeroDistanceState
                 ),
               ],
             ),
+            const SizedBox(height: 6),
+            Text(
+              workoutRouteQualityExplanation(widget.validityFlag, widget.currentLang),
+              style: KineticTypography.caption.copyWith(color: colors.textSecondary),
+            ),
             const SizedBox(height: 16),
 
             // Big Metric Value — count-up (450ms easeOutCubic)

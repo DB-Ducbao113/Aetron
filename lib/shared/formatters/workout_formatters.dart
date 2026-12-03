@@ -1,3 +1,4 @@
+import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/workout/domain/models/measurement_coverage_contract.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/workout_metrics_calculator.dart';
@@ -21,6 +22,13 @@ class WorkoutFormatters {
 
   static String speedUnitLabel({bool useMetric = true}) =>
       useMetric ? 'km/h' : 'mph';
+
+  static String formatSplitCount(int count, AppLanguage language) {
+    final label = language == AppLanguage.vi
+        ? 'chặng'
+        : (count == 1 ? 'split' : 'splits');
+    return '$count $label';
+  }
 
   /// Format calories.
   static String formatCalories(int calories) {
@@ -278,6 +286,24 @@ class WorkoutFormatters {
     if (speedKmh == null) return '--';
     final speed = useMetric ? speedKmh : kmhToMph(speedKmh);
     return speed.toStringAsFixed(speed >= 10 ? 0 : 1);
+  }
+
+  static double splitOrderingPace(WorkoutLapSplit split, {required bool showSpeed}) {
+    if (!showSpeed) return split.paceMinPerKm;
+    return computePrimaryPaceMinPerKm(
+          distanceKm: split.distanceKm,
+          elapsedActiveSec: split.durationSeconds,
+        ) ??
+        0;
+  }
+
+  static String formatSplitSpeed(WorkoutLapSplit split, {required bool useMetric}) {
+    final speed = formatSpeedFromDistanceAndDuration(
+      distanceKm: split.distanceKm,
+      durationSec: split.durationSeconds,
+      useMetric: useMetric,
+    );
+    return speed == '--' ? speed : '$speed ${speedUnitLabel(useMetric: useMetric)}';
   }
 
   /// Format activity label with translation support.

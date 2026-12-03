@@ -240,6 +240,7 @@ class WorkoutSummaryScreen extends ConsumerWidget {
                           child: KineticSummarySplitsCard(
                             lapSplits: lapSplits,
                             useMetricUnits: useMetricUnits,
+                            showSpeed: activityType.toLowerCase() == 'cycling',
                             currentLang: currentLang,
                           ),
                         ),

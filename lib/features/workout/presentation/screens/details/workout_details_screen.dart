@@ -133,6 +133,7 @@ class WorkoutDetailsScreen extends ConsumerWidget {
           KineticDetailsSplitsCard(
             lapSplits: workout.lapSplits,
             useMetricUnits: useMetricUnits,
+            showSpeed: workout.activityType.toLowerCase() == 'cycling',
             currentLang: currentLang,
           ),
         ],
