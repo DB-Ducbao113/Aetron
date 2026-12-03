@@ -204,21 +204,36 @@ bench=tooling/verification/integrated_benchmark
 primary=tooling/data/exhaustive_primary
 pin=661f85e33d2cb1dfb6f2cb720879072d46142a67
 python3 "$bench/exhaustive_primary.py" tooling/data/global_system_search/confirm "$primary"
-git worktree add --detach <dedicated-worktree> "$pin"
-python3 "$bench/exhaustive_campaign.py" "$primary" <dedicated-worktree> <mode> --batch-size <size>
+worktrees=/private/tmp/aetron-exhaustive-partitions
+mkdir -p "$worktrees"
+for partition in walking-a walking-b walking-c running-a running-b cycling; do
+  git worktree add --detach "$worktrees/$partition" "$pin"
+done
+python3 "$bench/exhaustive_parallel.py" "$primary" "$worktrees" --max-workers 2 --quantum-minutes 30
 python3 "$bench/exhaustive_score.py" "$primary" "$primary/scores" --rtk-source <pinned-cycling-references.json>
 python3 "$bench/exhaustive_effects.py" "$primary" "$primary/scores"
+python3 "$bench/exhaustive_partition_audit.py" "$primary" --rtk-source <pinned-cycling-references.json>
 ```
 
-The registered execution uses one worker per mode. The measured batch sizes
-are four Walking, two Running and twelve Cycling configurations. Use a
-different worktree for each process. One worker holds a mode lock while
-replaying. An interrupted worktree that still contains probe files should
-be replaced with a fresh detached worktree before resumption. The campaign
-validates finished batch digests and skips their IDs, leaves a receipt for
-an isolated execution failure, and stops at the disk floor to avoid filling
-the host volume. Raw observations, intermediate Isar files and compressed
-full trajectory dumps remain outside Git. Share scalar results and receipts.
+Each of the six inclusive partitions has a separate detached worktree. The
+coordinator admits processes within the measured host budget. Current batches
+reuse one compile for four Walking, two Running or twelve Cycling
+configurations. Workers share immutable inputs and the local dependency cache.
+The mode lock is shared across partitions and remains exclusive for the
+legacy mode-wide runner. Use the coordinator as the only launcher for a
+live shared study root. Its current resource and throughput values are
+written under `parallel/scheduler-status.json` in the study root. A
+`parallel/stop` file requests a drain and allows all in-flight batches to
+publish before exit.
+
+The campaign verifies finished receipts by exact configuration ID, including
+legacy receipts containing IDs from multiple partitions. An interrupted
+checkout that still contains probe files should be replaced with a clean
+detached worktree. An isolated terminal failure can be retried with
+`exhaustive_campaign.py ... --partition <name> --retry-failures` after the
+coordinator drains. The earlier failure receipt remains archived. The
+coordinator has a free-disk floor. Raw observations, Isar files and full
+trajectory dumps remain outside Git.
 
 The expected RTK input is the original Cycling replay's `references.json`
 with SHA-256 `ed0dd938cabc670f6d9376d399eac9fdd357521d913a0e31d7909a8b9b74e54a`.
