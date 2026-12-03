@@ -103,7 +103,7 @@ rep = ave.evaluate_suite({
 })
 print(json.dumps(rep))
 `;
-const realReportJson = execFileSync("python", ["-c", pyCmd], { encoding: "utf8" });
+const realReportJson = execFileSync("python3", ["-c", pyCmd], { encoding: "utf8" });
 const realReport = JSON.parse(realReportJson);
 
 // Schema validation tests
