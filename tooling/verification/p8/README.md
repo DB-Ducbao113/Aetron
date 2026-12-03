@@ -1,5 +1,7 @@
 # P8 local evidence collection
 
+For the field benchmark’s separate original client, raw and disposable canonical exports, use the [field benchmark custody instructions](../../../docs/research/app_validation/FIELD_BENCHMARK_ISOLATED_CUSTODY.md).
+
 For the one approved iPhone outing, use R01 Walking, R02 Running and R03 Cycling from the [functional protocol](../../../docs/research/P8_IPHONE_FUNCTIONAL_PROTOCOL_20261201.md) and [supervisor §5.26](../../../docs/research/RESEARCH_EXECUTION_STATUS.md#526-scientific-supervisor-verdict--p7-closure-and-restricted-p8-authorization-2026-12-01). Choose the same installed build for all three. The tool records the operator's functional judgments and leaves all 14 scenarios **NOT TESTED** until observations are entered.
 
 ## 1. Create a private collection folder and identify the build

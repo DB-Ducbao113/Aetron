@@ -74,7 +74,6 @@ class WorkoutRemoteDataSource {
 
   /// Immutable-in-meaning final client result, separate from server audit.
   /// This is an unverified client claim, not proof of exact server replay.
-  @visibleForTesting
   static Map<String, dynamic>? buildResearchResult(WorkoutSession session) {
     try {
       final audit = jsonDecode(session.routeMatchMetricsJson);

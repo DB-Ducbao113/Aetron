@@ -1,4 +1,5 @@
 import 'package:fitness_exercise_application/app/app.dart';
+import 'package:fitness_exercise_application/core/constants/field_benchmark_config.dart';
 import 'package:fitness_exercise_application/shared/kinetic/native_liquid_glass.dart';
 import 'package:fitness_exercise_application/features/workout/data/local/local_db.dart';
 import 'package:fitness_exercise_application/core/services/notification_service.dart';
@@ -24,7 +25,7 @@ void main() async {
   );
   debugPrint('[Startup] begin');
 
-  const supabaseUrl = String.fromEnvironment('SUPABASE_URL', defaultValue: '');
+  const supabaseUrl = FieldBenchmarkConfig.supabaseUrl;
   const supabaseAnonKey = String.fromEnvironment(
     'SUPABASE_ANON_KEY',
     defaultValue: '',
@@ -40,8 +41,17 @@ void main() async {
       );
     }
 
+    var backendOrigin = supabaseUrl;
+    var persistSessionKey = 'supabasePersistSessionKey';
+    if (kFieldBenchmarkMode) {
+      if (kIsWeb) throw StateError('Field benchmark requires a native app.');
+      backendOrigin = FieldBenchmarkConfig.validateOrigin(supabaseUrl);
+      FieldBenchmarkConfig.requireRecordingBuild();
+      persistSessionKey =
+          'fieldBenchmarkSession:${Uri.parse(backendOrigin).authority}';
+    }
     await Supabase.initialize(
-      url: supabaseUrl,
+      url: backendOrigin,
       publishableKey: supabaseAnonKey,
       authOptions: FlutterAuthClientOptions(
         // Browser localStorage is readable by injected JavaScript. Keep the
@@ -49,9 +59,7 @@ void main() async {
         // Web users must sign in again after a full page reload.
         localStorage: kIsWeb
             ? const EmptyLocalStorage()
-            : SecureLocalStorage(
-                persistSessionKey: 'supabasePersistSessionKey',
-              ),
+            : SecureLocalStorage(persistSessionKey: persistSessionKey),
       ),
     );
     debugPrint('[Startup] supabase initialized');

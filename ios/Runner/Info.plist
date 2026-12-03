@@ -45,7 +45,7 @@
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Aetron uses your location to record your route, distance, and pace during an outdoor workout.</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Allow Flutter tools on your computer to connect to the app for debugging and hot reload.</string>
+	<string>Allow Aetron to connect to a local testing server when using a field benchmark build.</string>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_dartobservatory._tcp</string>

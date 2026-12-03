@@ -2,7 +2,9 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 
+import 'package:fitness_exercise_application/core/constants/field_benchmark_config.dart';
 import 'package:fitness_exercise_application/features/workout/data/datasources/remote/raw_tracking_remote_datasource.dart';
+import 'package:fitness_exercise_application/features/workout/data/local/field_client_result_archive.dart';
 import 'package:fitness_exercise_application/features/workout/data/local/schema/local_gps_point.dart';
 import 'package:fitness_exercise_application/features/workout/data/local/schema/local_step_interval.dart';
 import 'package:fitness_exercise_application/features/workout/data/local/schema/local_workout.dart';
@@ -70,7 +72,12 @@ class LocalDB {
 
     late final Directory dir;
     try {
-      dir = await getApplicationDocumentsDirectory();
+      final documents = await getApplicationDocumentsDirectory();
+      dir = kFieldBenchmarkMode
+          ? await Directory(
+              p.join(documents.path, FieldBenchmarkConfig.directoryName),
+            ).create(recursive: true)
+          : documents;
     } catch (e) {
       // No platform channel for the path provider (e.g. headless unit tests,
       // background process, or platform isolate). Nothing is broken — `init()`
@@ -416,6 +423,19 @@ class LocalDB {
           workout.isSynced = true;
         }
         workout.id = existing.id;
+      }
+      if (kFieldBenchmarkMode &&
+          !workout.isSynced &&
+          !isRecordingCheckpoint(workout)) {
+        await archiveFieldClientResult(
+          Directory(_dirPath!),
+          workout.toEntity(),
+          supabaseOrigin: FieldBenchmarkConfig.validateOrigin(
+            FieldBenchmarkConfig.supabaseUrl,
+          ),
+          recoverUncommitted:
+              existing == null || isRecordingCheckpoint(existing),
+        );
       }
       await isar.localWorkouts.put(workout);
     });

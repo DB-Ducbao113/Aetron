@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:ffi';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
@@ -11,11 +10,8 @@ import 'package:fitness_exercise_application/features/workout/domain/services/sc
 import 'package:flutter_test/flutter_test.dart';
 import 'package:isar/isar.dart';
 
-const schemas = [
-  LocalWorkoutSchema,
-  LocalGPSPointSchema,
-  LocalStepIntervalSchema,
-];
+import 'copied_isar.dart';
+
 const modes = {'R01': 'walking', 'R02': 'running', 'R03': 'cycling'};
 const gpsSources = {
   'geolocator_position_stream',
@@ -30,20 +26,7 @@ final stepSources = StepSensorSource.values
 
 void main() {
   final folder = Platform.environment['AETRON_P8_PRIVATE_DIR'];
-  final native = Platform.environment['AETRON_P8_ISAR_LIBRARY'];
-  setUpAll(() async {
-    if (Platform.isMacOS) {
-      final cache =
-          Platform.environment['PUB_CACHE'] ??
-          '${Platform.environment['HOME']}/.pub-cache';
-      final library =
-          native ??
-          '$cache/hosted/pub.dev/isar_flutter_libs-3.1.0+1/macos/libisar.dylib';
-      await Isar.initializeIsarCore(
-        libraries: {Abi.macosArm64: library, Abi.macosX64: library},
-      );
-    }
-  });
+  setUpAll(initializeCopiedIsar);
 
   if (folder != null) {
     test(
@@ -164,82 +147,63 @@ void main() {
 Future<Map<String, Map<String, Object?>>> inspect(
   File input,
   Map<String, String> selection,
-) async {
-  final originalHash = await sha256.bind(input.openRead()).first;
-  final scratch = Directory.systemTemp.createTempSync('p8-copied-isar-');
-  Isar? db;
-  try {
-    final copied = input.copySync('${scratch.path}/default.isar');
-    if ((await sha256.bind(copied.openRead()).first) != originalHash) {
-      throw StateError('Isar export changed while being copied');
+) => readCopiedIsar(input, (db, originalHash) async {
+  final results = <String, Map<String, Object?>>{};
+  for (final entry in selection.entries) {
+    final id = entry.value;
+    final row = await db.localWorkouts
+        .filter()
+        .sessionIdEqualTo(id)
+        .findFirst();
+    final gps = await db.localGPSPoints.filter().sessionIdEqualTo(id).findAll();
+    final steps = await db.localStepIntervals
+        .filter()
+        .sessionIdEqualTo(id)
+        .findAll();
+    if (row != null && row.activityType.toLowerCase() != modes[entry.key]) {
+      throw StateError('Export and declared record mode differ');
     }
-    db = await Isar.open(schemas, directory: scratch.path, inspector: false);
-    final results = <String, Map<String, Object?>>{};
-    for (final entry in selection.entries) {
-      final id = entry.value;
-      final row = await db.localWorkouts
-          .filter()
-          .sessionIdEqualTo(id)
-          .findFirst();
-      final gps = await db.localGPSPoints
-          .filter()
-          .sessionIdEqualTo(id)
-          .findAll();
-      final steps = await db.localStepIntervals
-          .filter()
-          .sessionIdEqualTo(id)
-          .findAll();
-      if (row != null && row.activityType.toLowerCase() != modes[entry.key]) {
-        throw StateError('Export and declared record mode differ');
-      }
-      final meta = ScientificResultMetadata.decode(row?.routeMatchMetricsJson);
-      results[entry.key] = {
-        'snapshot_sha256': originalHash.toString(),
-        'row_found': row != null,
-        'checkpoint': row != null ? meta['recording_checkpoint'] == true : null,
-        'synced': row?.isSynced,
-        'distance_km': row?.distanceKm,
-        'duration_sec': row?.durationSec,
-        'moving_time_sec': row?.movingTimeSec,
-        'steps': row?.steps,
-        'avg_speed_kmh': row?.avgSpeedKmh,
-        'calories_kcal': row?.caloriesKcal,
-        'raw_gps_rows': gps.length,
-        'raw_step_rows': steps.length,
-        'unsynced_gps_rows': gps.where((point) => !point.isSynced).length,
-        'unsynced_step_rows': steps
-            .where((interval) => !interval.isSynced)
-            .length,
-        'gps_source_counts': counts(
-          gps.map((point) => point.deviceSource),
-          gpsSources,
-        ),
-        'step_source_counts': counts(
-          steps.map((interval) => interval.deviceSource),
-          stepSources,
-        ),
-        'route_match_metrics_json': {
-          for (final field in [
-            'coverage',
-            'gps_live_distance_m',
-            'step_distance_m',
-            'scientific_server_processing_status',
-            'source_revision',
-            'source_fingerprint',
-          ])
-            if (meta.containsKey(field)) field: meta[field],
-        },
-      };
-    }
-    if ((await sha256.bind(input.openRead()).first) != originalHash) {
-      throw StateError('Isar export changed during inspection');
-    }
-    return results;
-  } finally {
-    await db?.close();
-    scratch.deleteSync(recursive: true);
+    final meta = ScientificResultMetadata.decode(row?.routeMatchMetricsJson);
+    results[entry.key] = {
+      'snapshot_sha256': originalHash,
+      'row_found': row != null,
+      'checkpoint': row != null ? meta['recording_checkpoint'] == true : null,
+      'synced': row?.isSynced,
+      'distance_km': row?.distanceKm,
+      'duration_sec': row?.durationSec,
+      'moving_time_sec': row?.movingTimeSec,
+      'steps': row?.steps,
+      'avg_speed_kmh': row?.avgSpeedKmh,
+      'calories_kcal': row?.caloriesKcal,
+      'raw_gps_rows': gps.length,
+      'raw_step_rows': steps.length,
+      'unsynced_gps_rows': gps.where((point) => !point.isSynced).length,
+      'unsynced_step_rows': steps
+          .where((interval) => !interval.isSynced)
+          .length,
+      'gps_source_counts': counts(
+        gps.map((point) => point.deviceSource),
+        gpsSources,
+      ),
+      'step_source_counts': counts(
+        steps.map((interval) => interval.deviceSource),
+        stepSources,
+      ),
+      'route_match_metrics_json': {
+        for (final field in [
+          'coverage',
+          'gps_live_distance_m',
+          'step_distance_m',
+          'scientific_server_processing_status',
+          'source_revision',
+          'source_fingerprint',
+        ])
+          if (meta.containsKey(field)) field: meta[field],
+      },
+    };
   }
-}
+  return results;
+});
 
 Map<String, int> counts(Iterable<String?> keys, Set<String> supported) {
   final result = <String, int>{};
