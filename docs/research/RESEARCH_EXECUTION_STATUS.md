@@ -20,6 +20,8 @@
 
 **Primary development benchmark revision, 2026-12-03.** The frozen architecture-aware design registers 648 Walking, 270 Running and 1,440 Cycling configurations. The full primary cohorts require 195,624 configuration–workout evaluations. The generator reproduced the registry and validated all 361 four-arm interaction registrations. At the exhaustive scheduler handover, 100 Walking, 16 Running and 928 Cycling full-cohort physical configuration receipts remained in the historical store. The old scheduler released its in-flight batches at their boundaries. The revised evidence, interaction review, selection, app implementation and final benchmark are pending at this freeze. The existing scientific and release gates still apply. [Protocol and dependency audit](ARCHITECTURE_AWARE_FACTORIAL_PROTOCOL.md) · [Frozen roster](architecture_factorial_registry_20261203.json) · [Historical registry](exhaustive_registry_index.json)
 
+The revised coordinator resumed Cycling past ID `ex-c-00926` and started the registered Running replay. The first verified score checkpoint covers 16 Walking, one Running and 1,024 Cycling configurations, including 110 complete Cycling interaction contrasts. The snapshot has no execution failures, no development selection and no exact aliases credited. The full benchmark tooling suite passed 53 tests. [Verified checkpoint](architecture_factorial_checkpoint_20261203.json)
+
 ## 1. Scope lock
 
 - iOS only; Walking, Running, Cycling.

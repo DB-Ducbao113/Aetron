@@ -211,6 +211,19 @@ ID order. Walking and Running start from the applicable control and registered
 contrasts. The `--exact-reuse` option checks proven Walking length aliases
 against their original physical receipts.
 
+Verify the results against the frozen activity roster and publish the progress
+counts, observed interactions and blockers. Retain the per-session cache and
+full score files locally.
+
+```sh
+python3 "$bench/architecture_factorial_score.py" "$primary" "$primary/scores" \
+  "$primary/architecture_factorial_scores" --rtk-source <pinned-cycling-references.json>
+```
+
+`factorial-results.json` records development ranks only when a mode has full
+support, a valid control and a closed expansion check. The cell score files
+identify physical receipts and any proven exact aliases.
+
 Prepare the registered primary selection cohorts from the exact confirmation
 cache. The receipt and the scorer verify the tracked plan and source digests.
 The historical registry preserves all 105,120 cells in stable order.
