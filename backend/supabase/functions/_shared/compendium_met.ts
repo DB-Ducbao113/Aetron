@@ -1,6 +1,27 @@
 // 2024 Adult Compendium, DOI 10.1016/j.jshs.2023.10.010.
-// Positive speeds map continuously to the nearest published speed band
-// (monotonic, zero float-equality traps, zero unmapped gaps).
+export const PUBLISHED_RUNNING_SPEED_RANGE_GENERATION =
+  "compendium_2024_running_speed_range";
+
+// Explicit running speed ranges from https://pacompendium.com/running/.
+export function publishedRunningMetForSpeed(speedKmh: number) {
+  if (!Number.isFinite(speedKmh)) return null;
+  const ranges = [
+    [4.0, 4.2, "12028", 6.5],
+    [4.3, 4.8, "12029", 7.8],
+    [5.0, 5.2, "12030", 8.5],
+    [5.5, 5.8, "12045", 9.0],
+    [6.0, 6.3, "12050", 9.3],
+    [9.3, 9.6, "12115", 14.8],
+  ] as const;
+  for (const [minimum, maximum, code, met] of ranges) {
+    if (speedKmh >= minimum * 1.609344 && speedKmh <= maximum * 1.609344) {
+      return { code, met };
+    }
+  }
+  return null;
+}
+
+// Legacy mapping for claims without a published-range selection.
 export function compendiumDistanceMet(activityType: string, speedKmh: number) {
   const mph = Number.isFinite(speedKmh) && speedKmh > 0
     ? speedKmh / 1.609344

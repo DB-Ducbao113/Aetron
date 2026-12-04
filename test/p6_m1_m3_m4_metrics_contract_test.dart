@@ -587,7 +587,7 @@ void main() {
         );
         for (final (mode, speedMs) in [
           ('Walking', 1.5),
-          ('Running', 3.0),
+          ('Running', 1.8),
           ('Cycling', 6.0),
         ]) {
           for (final (weightKg, owner) in [
@@ -685,6 +685,13 @@ void main() {
                   EnergyBasis.grossCompendium2024_1kcalPerKgH,
                   reason: label,
                 );
+                if (mode == 'Running') {
+                  expect(result.metCodeUsed, '12029');
+                  expect(
+                    result.sourceGeneration,
+                    'compendium_2024_running_speed_range',
+                  );
+                }
                 expect(
                   result.metricAvailability.calories,
                   MetricAvailabilityStatus.partialEstimate,

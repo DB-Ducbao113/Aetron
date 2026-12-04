@@ -2,7 +2,11 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.105.1";
 import { authorizedWorkoutDispatcher } from "../_shared/workout_dispatch_auth.ts";
 
-import { compendiumDistanceMet } from "../_shared/compendium_met.ts";
+import {
+  compendiumDistanceMet,
+  PUBLISHED_RUNNING_SPEED_RANGE_GENERATION,
+  publishedRunningMetForSpeed,
+} from "../_shared/compendium_met.ts";
 import {
   extractMeasurementCoverage,
   type MeasurementCoverage,
@@ -1212,13 +1216,19 @@ function applyVersionedMetrics(
     coverage.metric_availability.calories === "available" ||
     coverage.metric_availability.calories === "partial_estimate";
   const weight = coverage.weight_kg_used;
+  const claimsPublishedRange =
+    coverage.source_generation === PUBLISHED_RUNNING_SPEED_RANGE_GENERATION;
+  const entry = alignment
+    ? claimsPublishedRange
+      ? activity.toLowerCase() === "running"
+        ? publishedRunningMetForSpeed(supportedSpeedKmh)
+        : null
+      : compendiumDistanceMet(activity, supportedSpeedKmh)
+    : null;
   const qualified = caloriesAvailable && weight != null &&
     coverage.energy_basis === "gross_compendium_2024_1kcal_per_kg_h" &&
-    (alignment || confirmedZero);
-  const entry = qualified && alignment
-    ? compendiumDistanceMet(activity, supportedSpeedKmh)
-    : null;
-  const caloriesKcal = entry != null && weight != null
+    (entry != null || (confirmedZero && !claimsPublishedRange));
+  const caloriesKcal = qualified && entry != null
     ? Math.round(entry.met * weight * coverage.supported_moving_ms / 3_600_000)
     : 0;
   const speedAvailable =
@@ -1237,8 +1247,9 @@ function applyVersionedMetrics(
       ? "unaligned_partial_or_aggregate"
       : "not_applicable",
     energy_basis: qualified ? coverage.energy_basis : "unavailable",
-    met_code_used: entry?.code ?? null,
-    met_value_used: entry?.met ?? null,
+    met_code_used: qualified ? entry?.code ?? null : null,
+    met_value_used: qualified ? entry?.met ?? null : null,
+    ...(claimsPublishedRange && !qualified ? { source_generation: null } : {}),
     metric_availability: {
       ...coverage.metric_availability,
       moving_speed: alignment

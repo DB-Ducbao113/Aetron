@@ -7,6 +7,7 @@ class CalorieComputationResult {
     required this.metCode,
     required this.metValue,
     required this.speedKmh,
+    this.usesPublishedRunningSpeedRange = false,
   });
 
   final int kcal;
@@ -14,10 +15,14 @@ class CalorieComputationResult {
   final String? metCode;
   final double? metValue;
   final double speedKmh;
+  final bool usesPublishedRunningSpeedRange;
 }
 
 class WorkoutMetricsCalculator {
   const WorkoutMetricsCalculator._();
+
+  static const publishedRunningSpeedRangeGeneration =
+      'compendium_2024_running_speed_range';
 
   static double distanceMetersToKm(double distanceMeters) {
     if (!distanceMeters.isFinite || distanceMeters <= 0) return 0.0;
@@ -81,12 +86,15 @@ class WorkoutMetricsCalculator {
         distanceKm: distanceKm,
         durationMs: movingMs,
       );
-      final entry =
-          speed > 0 &&
-              movingMs <= activeMs &&
-              profile.weightKg.isFinite &&
-              profile.weightKg > 0
-          ? UserProfile.compendiumDistanceMet(
+      final eligible = speed > 0 &&
+          movingMs <= activeMs &&
+          profile.weightKg.isFinite &&
+          profile.weightKg > 0;
+      final published = eligible && activityType.toLowerCase() == 'running'
+          ? UserProfile.publishedRunningMetForSpeed(speed)
+          : null;
+      final entry = eligible
+          ? published ?? UserProfile.compendiumDistanceMet(
               activityType: activityType,
               speedKmh: speed,
             )
@@ -103,6 +111,7 @@ class WorkoutMetricsCalculator {
         metCode: unrounded.isFinite ? entry?.code : null,
         metValue: unrounded.isFinite ? entry?.met : null,
         speedKmh: speed,
+        usesPublishedRunningSpeedRange: unrounded.isFinite && published != null,
       );
     }
     final effectiveMovingSec = movingDurationSec ?? durationSec;

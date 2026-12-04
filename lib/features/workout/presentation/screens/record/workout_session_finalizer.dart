@@ -344,6 +344,10 @@ class WorkoutSessionFinalizer {
         energyBasis: energyBasis,
         metCodeUsed: metCodeUsed,
         metValueUsed: metValueUsed,
+        sourceGeneration: metCodeUsed != null &&
+                calorieCalc?.usesPublishedRunningSpeedRange == true
+            ? WorkoutMetricsCalculator.publishedRunningSpeedRangeGeneration
+            : null,
       );
     } else {
       // Historical callers supplied only compatibility scalars. Preserve their

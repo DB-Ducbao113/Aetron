@@ -42,6 +42,27 @@ void main() {
   final fixture = jsonDecode(utf8.decode(rawBytes)) as Map<String, dynamic>;
   final kmPerMile = (fixture['km_per_mile'] as num).toDouble();
 
+  test('matches the published Running speed ranges and leaves gaps open', () {
+    for (final (minimum, maximum, code, met) in [
+      (4.0, 4.2, '12028', 6.5),
+      (4.3, 4.8, '12029', 7.8),
+      (5.0, 5.2, '12030', 8.5),
+      (5.5, 5.8, '12045', 9.0),
+      (6.0, 6.3, '12050', 9.3),
+      (9.3, 9.6, '12115', 14.8),
+    ]) {
+      for (final mph in [minimum, maximum]) {
+        expect(
+          UserProfile.publishedRunningMetForSpeed(mph * kmPerMile),
+          (code: code, met: met),
+        );
+      }
+    }
+    for (final mph in [0, 3.5, 4.25, 4.9, 5.3, 6.7, 9.7, double.infinity]) {
+      expect(UserProfile.publishedRunningMetForSpeed(mph * kmPerMile), isNull);
+    }
+  });
+
   test('EC-P6-01 computes a matched Cycling estimate using exact milliseconds', () {
     final profile = _makeProfile(weightKg: 100, gender: 'male');
     final exact = WorkoutMetricsCalculator.computeCaloriesWithProvenance(

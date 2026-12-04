@@ -1,4 +1,8 @@
-import { compendiumDistanceMet } from "./compendium_met.ts";
+import {
+  compendiumDistanceMet,
+  PUBLISHED_RUNNING_SPEED_RANGE_GENERATION,
+  publishedRunningMetForSpeed,
+} from "./compendium_met.ts";
 import { computeCanonicalMetrics } from "../deterministic-finalize-worker/index.ts";
 
 const FIXTURE_URL = new URL(
@@ -47,6 +51,30 @@ async function sha256Hex(bytes: Uint8Array): Promise<string> {
 const rawBytes = await Deno.readFile(FIXTURE_URL);
 const fixture = JSON.parse(new TextDecoder().decode(rawBytes));
 const kmPerMile: number = fixture.km_per_mile;
+
+Deno.test("WP-15 selects the Compendium's explicit Running ranges only", () => {
+  for (const [mph, code, met] of [
+    [4.0, "12028", 6.5],
+    [4.2, "12028", 6.5],
+    [4.3, "12029", 7.8],
+    [4.8, "12029", 7.8],
+    [5.0, "12030", 8.5],
+    [5.2, "12030", 8.5],
+    [5.5, "12045", 9.0],
+    [5.8, "12045", 9.0],
+    [6.0, "12050", 9.3],
+    [6.3, "12050", 9.3],
+    [9.3, "12115", 14.8],
+    [9.6, "12115", 14.8],
+  ] as const) {
+    const match = publishedRunningMetForSpeed(mph * kmPerMile);
+    assertEquals(match?.code, code);
+    assertEquals(match?.met, met);
+  }
+  for (const mph of [0, 3.5, 4.25, 4.9, 5.3, 6.7, 9.7, Infinity]) {
+    assertEquals(publishedRunningMetForSpeed(mph * kmPerMile), null);
+  }
+});
 
 Deno.test("WP-15 G04 T15-MET-TABLE: shared fixture SHA-256 matches pinned digest", async () => {
   const digest = await sha256Hex(rawBytes);
@@ -413,6 +441,57 @@ Deno.test("P6-M1 Worker: unsupported indoor energy is unavailable; matched GPS u
   assertEquals(matched.distanceKm, distanceKm);
   assertEquals(matched.caloriesKcal, 133, "Matched GPS support must retain the 70 kg snapshot, not the later 100 kg profile");
   assertEquals(matched.routeMatchMetricsJson.energy_provenance, "client_aligned_gps_support_unreplayed");
+
+  for (const [mph, expectedCode, expectedCalories] of [
+    [4.5, "12029", 273],
+    [4.25, null, 0],
+  ] as const) {
+    const distance = mph * kmPerMile * 0.5;
+    const coverage = {
+      ...gpsCoverage,
+      source_generation: PUBLISHED_RUNNING_SPEED_RANGE_GENERATION,
+      met_code_used: "12026",
+      met_value_used: 3.3,
+    };
+    const running = computeCanonicalMetrics({
+      ...input,
+      rawGpsPoints: rawGpsPoints.map((point) => ({
+        ...point,
+        latitude: point.latitude * distance / distanceKm,
+      })),
+      workout: {
+        ...input.workout,
+        activity_type: "running",
+        mode: "outdoor",
+        distance_km: distance,
+        client_research_result_json: {
+          ...input.workout.client_research_result_json,
+          activity_type: "running",
+          mode: "outdoor",
+          distance_km: distance,
+          lap_splits: [],
+          coverage,
+          audit: {
+            scientific_result_version: 1,
+            distance_selection_policy: "recorded_gps_distance",
+            raw_gps_fix_count: rawGpsPoints.length,
+            step_distance_m: 0,
+            gps_live_distance_m: distance * 1000,
+            live_distance_km: distance,
+            coverage,
+          },
+        },
+      },
+    });
+    assertEquals(running.distanceKm, distance);
+    assertEquals(running.caloriesKcal, expectedCalories);
+    const canonical = running.routeMatchMetricsJson.coverage as Record<string, unknown>;
+    assertEquals(canonical.met_code_used, expectedCode);
+    assertEquals(
+      canonical.source_generation,
+      expectedCode == null ? null : PUBLISHED_RUNNING_SPEED_RANGE_GENERATION,
+    );
+  }
 });
 
 Deno.test("P6-M4 Worker: indoor branch preserves valid client indoor laps instead of wiping to []", () => {

@@ -115,12 +115,32 @@ class UserProfile with _$UserProfile {
     return 4.5;
   }
 
-  /// Returns the 2024 PACOMPENDIUM 5-digit activity code and standard MET
-  /// value. Positive speeds map continuously to the nearest published speed
-  /// band (contiguous midpoint thresholds, monotonic, no float-equality gaps).
-  /// Without a reliable speed (<= 0 or non-finite), returns the official
-  /// general/self-selected activity code.
-  /// https://pacompendium.com/adult-compendium/
+  /// Matches positive running speed against the 2024 Compendium's explicit
+  /// running speed ranges. Their endpoints are inclusive as published.
+  /// https://pacompendium.com/running/
+  static ({String code, double met})? publishedRunningMetForSpeed(
+    double speedKmh,
+  ) {
+    if (!speedKmh.isFinite) return null;
+    const kmPerMile = 1.609344;
+    const ranges = [
+      (4.0, 4.2, '12028', 6.5),
+      (4.3, 4.8, '12029', 7.8),
+      (5.0, 5.2, '12030', 8.5),
+      (5.5, 5.8, '12045', 9.0),
+      (6.0, 6.3, '12050', 9.3),
+      (9.3, 9.6, '12115', 14.8),
+    ];
+    for (final (minimum, maximum, code, met) in ranges) {
+      if (speedKmh >= minimum * kmPerMile && speedKmh <= maximum * kmPerMile) {
+        return (code: code, met: met);
+      }
+    }
+    return null;
+  }
+
+  /// The legacy speed-to-MET policy uses continuous midpoint bands and
+  /// includes activity contexts that the app does not independently observe.
   static ({String code, double met})? compendiumDistanceMet({
     required String activityType,
     double speedKmh = 0,
