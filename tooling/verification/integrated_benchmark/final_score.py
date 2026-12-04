@@ -24,6 +24,10 @@ ALGORITHM_NAMES = {
     "running": ("Heading adaptive extended Kalman filter with Joseph covariance", "Fritsch–Carlson S2"),
     "cycling": ("Cartesian constant-velocity Kalman filter", "Monotone piecewise cubic Hermite interpolation"),
 }
+CYCLING_RECONSTRUCTION_NAMES = {
+    "monotonePchip": ALGORITHM_NAMES["cycling"][1],
+    "fritschCarlsonS2": "Fritsch–Carlson S2",
+}
 CLIENT_KEYS = ("mode", "distance_m", "duration_s", "moving_s", "steps", "calories_kcal",
                "avg_speed_kmh", "gps_raw_count", "step_raw_count", "step_sources", "coverage", "xu_observations")
 WORKER_KEYS = ("distance_m", "duration_s", "moving_s", "steps", "calories_kcal", "equal_at_mm")
@@ -85,7 +89,7 @@ def report_hapt(row, ref):
     return counts
 
 
-def measure(row, ref, mode, previous, aux):
+def measure(row, ref, mode, previous, aux, expected):
     cell = {"mode": mode, "detector": "oak"}
     result = session(row, ref, cell)
     if ref["dataset"] in ("Cambridge", "PedEval"):
@@ -102,7 +106,7 @@ def measure(row, ref, mode, previous, aux):
     measured = {str(t): spm for t, spm in row["cadence_epochs"] if spm is not None}
     cadence_errors = [abs(measured[key] - label) for key, label in cadence.items() if key in measured]
     selected = (row["gps_algorithm"], row["reconstruction_method"])
-    expected_filter, expected_interpolation = EXPECTED[mode]
+    expected_filter, expected_interpolation = expected[mode]
     row_worker = row.get("worker") or {}
     row_client = row.get("client") or {}
     result.update(mode=mode, gps_algorithm=selected[0], reconstruction_method=selected[1],
@@ -183,7 +187,11 @@ def export_sessions(output, rows):
             writer.writerow({k: row[k] if row.get(k) is not None else "—" for k in fields})
 
 
-def score(root, development, auxiliary, output, runtime):
+def score(root, development, auxiliary, output, runtime, *, cycling_reconstruction=EXPECTED["cycling"][1]):
+    expected = {**EXPECTED, "cycling": (EXPECTED["cycling"][0], cycling_reconstruction)}
+    algorithm_names = {**ALGORITHM_NAMES, "cycling": (
+        ALGORITHM_NAMES["cycling"][0], CYCLING_RECONSTRUCTION_NAMES[cycling_reconstruction],
+    )}
     manifest = load(root / "input_manifest.json")
     receipt = load(root / "post-receipt.json")
     path = root / "post-results.jsonl"
@@ -208,7 +216,7 @@ def score(root, development, auxiliary, output, runtime):
             continue
         mode = key.split("/")[0]
         aux = previous.get("aux/" + key)
-        result = measure(row, ref, mode, previous.get(key), aux)
+        result = measure(row, ref, mode, previous.get(key), aux, expected)
         cohorts[mode, result["cohort"]].append(result)
         all_rows.append(result)
     if refs:
@@ -220,14 +228,14 @@ def score(root, development, auxiliary, output, runtime):
     results = {m: {dataset: cohort_stats(rows) for (mode, dataset), rows in sorted(cohorts.items()) if mode == m}
                for m in MODES}
     for m in MODES:
-        if not any(outcome["reconstruction_counts"].get(EXPECTED[m][1]) for outcome in results[m].values()):
+        if not any(outcome["reconstruction_counts"].get(expected[m][1]) for outcome in results[m].values()):
             raise ValueError(f"{m}: registered reconstruction never executed")
     output.mkdir(parents=True, exist_ok=True)
     (output / "final_integrated_system_results.json").write_text(json.dumps({
         "runtime": runtime, "scope": "exposed_development", "selection_sha256": sha256(selection_path),
         "input_manifest": manifest, "receipt": receipt, "terminal_success": len(all_rows),
         "selected_algorithms": {m: {"live_display": display, "display_reconstruction": reconstruction}
-                                for m, (display, reconstruction) in ALGORITHM_NAMES.items()},
+                                for m, (display, reconstruction) in algorithm_names.items()},
         "modes": results,
     }, indent=2, allow_nan=False) + "\n")
     export_sessions(output, all_rows)
@@ -238,5 +246,9 @@ if __name__ == "__main__":
     for name in ("input", "development", "auxiliary", "output"):
         parser.add_argument(name, type=Path)
     parser.add_argument("runtime")
+    parser.add_argument("--cycling-reconstruction", choices=CYCLING_RECONSTRUCTION_NAMES,
+                        default=EXPECTED["cycling"][1],
+                        help="Expected Cycling finalizer for the supplied runtime pin")
     args = parser.parse_args()
-    score(args.input, args.development, args.auxiliary, args.output, args.runtime)
+    score(args.input, args.development, args.auxiliary, args.output, args.runtime,
+          cycling_reconstruction=args.cycling_reconstruction)

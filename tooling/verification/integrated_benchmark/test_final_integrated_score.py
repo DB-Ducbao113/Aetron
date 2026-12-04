@@ -1,9 +1,21 @@
 import unittest
 
-from final_score import differences, report_hapt, same
+from final_score import EXPECTED, differences, measure, report_hapt, same
 
 
 class FinalIntegratedScoreTest(unittest.TestCase):
+    def test_cycling_dispatch_must_match_the_profile_for_the_runtime_pin(self):
+        row = {
+            "id": "cycling/fixture",
+            "gps_algorithm": "cartesian_cv",
+            "reconstruction_method": "fritschCarlsonS2",
+            "cadence_epochs": [],
+        }
+        ref = {"dataset": "TuWienBike", "group": "fixture"}
+        updated = {**EXPECTED, "cycling": ("cartesian_cv", "fritschCarlsonS2")}
+        self.assertFalse(measure(row, ref, "cycling", None, None, EXPECTED)["correct_selection"])
+        self.assertTrue(measure(row, ref, "cycling", None, None, updated)["correct_selection"])
+
     def test_reproduction_checks_metrics_and_ignore_provenance_labels(self):
         previous = {"client": {"distance_m": 10}, "worker": {"distance_m": 10},
                     "timed_reconstruction": [[2_000_000, 51.1, 1.2, True, "sparseRecoverable"]]}

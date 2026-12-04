@@ -183,6 +183,11 @@ python3 "$bench/final_score.py" <unified-run-directory> <expanded-development-di
   <auxiliary-Walking-directory> <scored-directory> "$runtime"
 ```
 
+For the later incremental runtime with Cycling S2, add
+`--cycling-reconstruction fritschCarlsonS2` to the scoring command. It checks
+the method recorded in the Isar audit. The earlier profile remains the default
+so its frozen result can be reproduced with the original command.
+
 The scope contains the full expanded development inputs. Cambridge and
 PedEval add their earlier normalized IMU samples. The HAPT cohort is the
 frozen set of 19 author test experiments from the motion work package.

@@ -28,7 +28,7 @@ The proposed Cartesian constant-velocity Bayesian framework and the current head
 | Research strategy | Reuse completed evidence and integrate eligible components incrementally |
 | Exclusions | Android field validation, population-level accuracy claims, unsupported indoor cycling distance, clinical energy-expenditure validation |
 
-The 2026-12-03 owner-approved architecture-aware factorial design governs the remaining exposed primary development comparisons. Its initial scope is 648 Walking, 270 Running and all 1,440 Cycling configurations, with the corresponding full frozen cohort per configuration. The original exhaustive registry remains the historical record. Dependency and interaction findings can expand the reduced scope before selection. [Frozen protocol](ARCHITECTURE_AWARE_FACTORIAL_PROTOCOL.md) · [Registered configurations](architecture_factorial_registry_20261203.json)
+The 2026-12-03 owner-approved architecture-aware factorial study completed 648 Walking, 270 Running and 1,440 Cycling configurations on the corresponding frozen cohorts. The study and original exhaustive registry preserve the exposed development evidence. Use the factorial results when they answer a component question under the current workflow. [Frozen protocol](ARCHITECTURE_AWARE_FACTORIAL_PROTOCOL.md) · [Registered configurations](architecture_factorial_registry_20261203.json)
 
 ## 2. Research questions and hypotheses
 
@@ -177,7 +177,7 @@ The repository reports (not independently rerun for this plan):
 - MET parity 35 codes/38 checks; 24/24 GPS segments preserve distance across record/save/worker.
 - Latest reported software suite 850 pass / 21 skipped / 4 failed; Deno 35 pass. Xu stationary-noise failure is a known behavioral issue.
 
-Sources: [Inventory](AETRON_ALGORITHM_INVENTORY_20261130.md), [Automated validation](AUTOMATED_ALGORITHM_VALIDATION_20261130.md), [GPS end-to-end](GPS_FROM_SENSOR_TO_SAVED_RESULT.md), [Published method benchmark](PUBLISHED_METHOD_BENCHMARK_20261128.md), [Paper audit](APP_PAPER_REPRODUCTION_AUDIT_20261129.md). Historical configurations differ; P0 must resolve the effective default and rerun decisive tests before acceptance.
+Sources: [Inventory](AETRON_ALGORITHM_INVENTORY_20261130.md), [Automated validation](AUTOMATED_ALGORITHM_VALIDATION_20261130.md), [GPS end-to-end](GPS_FROM_SENSOR_TO_SAVED_RESULT.md), [Published method benchmark](PUBLISHED_METHOD_BENCHMARK_20261128.md), [Paper audit](APP_PAPER_REPRODUCTION_AUDIT_20261129.md). Historical configurations differ. The completed P0 review resolved the effective defaults for its scope. Consult the execution ledger for subsequent runtime pins and evidence.
 
 ## 8. Research work packages
 
@@ -414,7 +414,7 @@ Scientific Algorithm cần paper/đặc tả toán học; Engineering Logic cầ
 | D Reproducibility | Artifact đầy đủ, reference replay, original protocol, tolerance và parity |
 | E Real-world Applicability | Smartphone, activity modes, domain shift, missing channels, latency, solo-thesis resources |
 
-### B03.2. 18 tiêu chí benchmark bắt buộc cho mỗi paper
+### B03.2. 18 tiêu chí sàng lọc benchmark theo phạm vi áp dụng
 
 | ID | Câu hỏi | Đầu ra |
 |---|---|---|
