@@ -707,7 +707,7 @@ void main() {
     );
 
     testWidgets(
-      'Cadence threshold is standardized across Summary and Details (20s moving -> 150 spm, clamped <= 270)',
+      'Summary and Details show the cadence supported by count and moving time',
       (tester) async {
         // 50 steps in 20 s = 150 spm (previously hidden by >60 in Summary and >=30 in Details!)
         await tester.pumpWidget(
@@ -745,7 +745,7 @@ void main() {
         );
         expect(find.text('150 spm'), findsOneWidget);
 
-        // Extreme cadence clamped to 270 spm (1000 steps in 20 s = 3000 -> 270)
+        // The same ratio applies above the former display ceiling.
         await tester.pumpWidget(
           wrapWidget(
             KineticDetailsTelemetryListCard(
@@ -754,7 +754,7 @@ void main() {
                 durationSec: 20,
                 movingTimeSec: 20,
                 distanceKm: 0.05,
-                steps: 1000,
+                steps: 94,
                 avgSpeedKmh: 9.0,
                 caloriesKcal: 10,
               ),
@@ -763,8 +763,7 @@ void main() {
             ),
           ),
         );
-        expect(find.text('270 spm'), findsOneWidget);
-        expect(find.text('3000 spm'), findsNothing);
+        expect(find.text('282 spm'), findsOneWidget);
       },
     );
 

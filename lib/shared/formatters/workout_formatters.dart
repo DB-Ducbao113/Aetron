@@ -1,5 +1,6 @@
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
+import 'package:fitness_exercise_application/core/services/cadence_calculator_service.dart';
 import 'package:fitness_exercise_application/features/workout/domain/models/measurement_coverage_contract.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/workout_metrics_calculator.dart';
 
@@ -180,7 +181,7 @@ class WorkoutFormatters {
   /// Returns `null` (unavailable) for Cycling (`not_applicable`), malformed
   /// coverage, explicit `unavailable`/`not_applicable` cadence availability, or
   /// non-positive steps/supported moving duration. Never falls back to elapsed
-  /// duration when moving support is absent. Clamped to `[0, 270]` spm.
+  /// duration when moving support is absent.
   static int? computeAverageCadenceSpm({
     required String activityType,
     required int steps,
@@ -200,8 +201,10 @@ class WorkoutFormatters {
         supportedMovingSec <= 0) {
       return null;
     }
-    final spm = (steps * 60.0 / supportedMovingSec).round();
-    return spm.clamp(0, 270);
+    return CadenceCalculatorService.computeCountRateSpm(
+      steps: steps,
+      durationSec: supportedMovingSec,
+    );
   }
 
   /// Format pace from speed in km/h.

@@ -471,14 +471,8 @@ class StepTrackingService {
       return;
     }
 
-    // Native cumulative counters may report stale batched spikes. Research
-    // detectors emit their own confirmed steps.
-    // 5. Spike filtering with Batch Burst Awareness:
-    // Physical human limit is _kMaxStepsPerSec (4.5 st/s = 270 spm).
-    // However, hardware sensor hubs (Android HAL / CoreMotion) deliver batched updates.
-    // In low-latency bursts, a normal stride burst of <= 5 steps can arrive within a small interval (< 1s).
-    // We only reject if rawDelta > 5 (cannot be a single stride/micro-batch burst)
-    // AND the rate over elapsed time exceeds _kMaxStepsPerSec.
+    // Apply the existing burst guard to native counter admission. Hardware can
+    // batch step delivery, so the observed rate depends on the report interval.
     if (sample.source != StepSensorSource.forestOak &&
         sample.source != StepSensorSource.oxfordWpd &&
         sample.source != StepSensorSource.xuRunning &&
@@ -545,10 +539,9 @@ class StepTrackingService {
         totalActiveMs += diff;
       }
     }
-    final activeSec = totalActiveMs ~/ 1000;
-    _avgCadenceSpm = CadenceCalculatorService.computeAverageCadence(
-      activeSteps: _activeWorkoutSteps,
-      activeMovingDurationSec: activeSec,
+    _avgCadenceSpm = CadenceCalculatorService.computeIntervalCadence(
+      stepDelta: _activeWorkoutSteps,
+      intervalDuration: Duration(milliseconds: totalActiveMs),
     );
   }
 

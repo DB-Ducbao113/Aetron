@@ -20,7 +20,7 @@ const _windowUs = 6 * _second;
 
 void main() {
   test(
-    'average interval arithmetic, cap and declared coverage are separate',
+    'average and interval cadence preserve reported count and time support',
     () {
       expect(_spm(13, 8400000).round(), 93);
       expect(_spm(6, _second), 360);
@@ -29,7 +29,7 @@ void main() {
           activeSteps: 6,
           activeMovingDurationSec: 1,
         ),
-        270,
+        360,
       );
       expect(
         WorkoutFormatters.computeAverageCadenceSpm(
@@ -37,7 +37,14 @@ void main() {
           steps: 6,
           supportedMovingSec: 1,
         ),
-        270,
+        360,
+      );
+      expect(
+        CadenceCalculatorService.computeIntervalCadence(
+          stepDelta: 2,
+          intervalDuration: const Duration(milliseconds: 1250),
+        ),
+        96,
       );
       expect(
         WorkoutFormatters.computeAverageCadenceSpm(
@@ -57,6 +64,29 @@ void main() {
       );
     },
   );
+
+  test('service average uses fractional active duration', () async {
+    final adapter = MockStepSensorAdapter();
+    final service = StepTrackingService(adapter: adapter);
+    try {
+      await service.startTracking(activityType: 'running');
+      adapter.emitSample(
+        rawSteps: 100,
+        timestamp: _origin,
+        source: StepSensorSource.iosCoreMotion,
+      );
+      adapter.emitSample(
+        rawSteps: 102,
+        timestamp: _date(1250000),
+        source: StepSensorSource.iosCoreMotion,
+      );
+      await Future<void>.delayed(Duration.zero);
+      expect(service.currentActiveSteps, 2);
+      expect(service.currentAvgCadenceSpm, 96);
+    } finally {
+      service.dispose();
+    }
+  });
 
   test('stock optional scalar, observed zero and rejected scalar fallback', () {
     final calc = CadenceCalculatorService();

@@ -1,5 +1,4 @@
 import 'dart:collection';
-import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 
@@ -19,10 +18,8 @@ class _StepTimestampEntry {
 ///
 /// Provenance (per SDD-05 audit):
 /// - Formula `steps * 60 / dt` is a standard mathematical definition.
-/// - `windowDuration = 6s`, `inactivityTimeout = 4s`, `kMinWindowDurationSec = 1.5s`,
-///   and `kMaxCadenceSpm = 270.0` are Aetron engineering parameters, verified by
-///   window ablation on PedEval (N=90), OxWalk (N=39), and Oxford (2,347 windows:
-///   11.20 spm MAE vs 15.55–23.45 spm for step-interval median).
+/// - The instantaneous window, timeout and ceiling are legacy Aetron policy.
+///   Average cadence uses the reported count and its matching duration.
 class CadenceCalculatorService {
   /// Window duration for instantaneous cadence calculation (default 6 seconds).
   final Duration windowDuration;
@@ -30,7 +27,7 @@ class CadenceCalculatorService {
   /// Inactivity timeout after which instantaneous cadence drops to zero.
   final Duration inactivityTimeout;
 
-  /// Max realistic human cadence in steps per minute (270 spm = 4.5 steps/sec).
+  /// Legacy ceiling for the instantaneous cadence used by Record.
   static const double kMaxCadenceSpm = 270.0;
 
   /// Min duration (seconds) needed to compute a reliable window rate.
@@ -114,7 +111,7 @@ class CadenceCalculatorService {
 
     final rawCadenceSpm = (stepDelta * 60.0) / durationSec;
 
-    // Filter out physically impossible spikes (e.g. phone shaking > 270 spm)
+    // Keep the existing live window policy for the step-distance consumer.
     if (rawCadenceSpm > kMaxCadenceSpm) {
       debugPrint(
         '[CadenceCalculator] Spike rejected: ${rawCadenceSpm.toStringAsFixed(1)} spm '
@@ -133,11 +130,11 @@ class CadenceCalculatorService {
     required int activeSteps,
     required int activeMovingDurationSec,
   }) {
-    if (activeSteps <= 0 || activeMovingDurationSec <= 0) {
-      return 0;
-    }
-    final avg = (activeSteps * 60.0) / activeMovingDurationSec;
-    return math.min(kMaxCadenceSpm.round(), avg.round());
+    return computeCountRateSpm(
+          steps: activeSteps,
+          durationSec: activeMovingDurationSec.toDouble(),
+        ) ??
+        0;
   }
 
   /// Computes interval cadence between two timestamps and step delta.
@@ -145,12 +142,22 @@ class CadenceCalculatorService {
     required int stepDelta,
     required Duration intervalDuration,
   }) {
-    final sec = intervalDuration.inMilliseconds / 1000.0;
-    if (stepDelta <= 0 || sec <= 0) {
-      return 0;
-    }
-    final rawSpm = (stepDelta * 60.0) / sec;
-    return math.min(kMaxCadenceSpm.round(), rawSpm.round());
+    return computeCountRateSpm(
+          steps: stepDelta,
+          durationSec:
+              intervalDuration.inMicroseconds / Duration.microsecondsPerSecond,
+        ) ??
+        0;
+  }
+
+  /// Converts a count and its matching interval to whole steps per minute.
+  static int? computeCountRateSpm({
+    required int steps,
+    required double durationSec,
+  }) {
+    if (steps < 0 || !durationSec.isFinite || durationSec <= 0) return null;
+    final rate = steps * 60.0 / durationSec;
+    return rate.isFinite ? rate.round() : null;
   }
 }
 
