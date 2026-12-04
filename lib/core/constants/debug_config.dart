@@ -48,9 +48,8 @@ const bool kEnableGnssCorrectionShadowMode =
     !kReleaseMode &&
     bool.fromEnvironment('FLOWFIT_GNSS_CORRECTION_SHADOW', defaultValue: false);
 
-/// Enables offline display-only pairwise Hermite reconstruction with the
-/// Fritsch–Carlson (1980) monotonicity limiter; not a full reproduction of
-/// Czerwiński et al. (2026). Reconstructed points never feed live metrics.
+/// Enables offline display-only reconstruction. Reconstructed points never
+/// feed live metrics.
 const bool kEnableTrajectoryReconstruction =
     kReleaseMode ||
     bool.fromEnvironment(
@@ -58,8 +57,8 @@ const bool kEnableTrajectoryReconstruction =
       defaultValue: true,
     );
 
-/// Selects the display-gap interpolator: Fritsch–Carlson S2 by default,
-/// kinematic Hermite via 'monotonePchip', or 'linearChord'.
+/// Uses Fritsch–Carlson S2 by default for Walking, Running and Cycling.
+/// Non-Release builds can select 'monotonePchip' or 'linearChord' for research.
 const String kTrajectoryReconstructionMethod = kReleaseMode
     ? 'fritschCarlsonS2'
     : String.fromEnvironment(

@@ -15,7 +15,6 @@ import 'package:fitness_exercise_application/features/workout/domain/services/wo
 import 'package:fitness_exercise_application/features/workout/domain/services/workout_tracking_engine.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_motion_accounting.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_session_state.dart';
-import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:uuid/uuid.dart';
@@ -124,18 +123,9 @@ class WorkoutSessionFinalizer {
           activityType: state.activityType,
           method:
               reconstructionMethod ??
-              switch ((
-                state.activityType.toLowerCase(),
-                !kReleaseMode &&
-                    const bool.hasEnvironment(
-                      'FLOWFIT_TRAJECTORY_RECONSTRUCTION_METHOD',
-                    ),
-                kTrajectoryReconstructionMethod,
-              )) {
-                ('cycling', false, _) => ReconstructionMethod.monotonePchip,
-                (_, _, 'monotonePchip') => ReconstructionMethod.monotonePchip,
-                (_, _, 'fritschCarlsonS2') =>
-                  ReconstructionMethod.fritschCarlsonS2,
+              switch (kTrajectoryReconstructionMethod) {
+                'monotonePchip' => ReconstructionMethod.monotonePchip,
+                'fritschCarlsonS2' => ReconstructionMethod.fritschCarlsonS2,
                 _ => ReconstructionMethod.linearChord,
               },
         );

@@ -35,7 +35,7 @@ Bằng chứng đối chiếu trước khi mở lại nằm tại [Scientific Me
 | 03 | 0 | 7 | 0 | Xem từng finding bên dưới. |
 | 04 | 0 | 4 | 0 | Xem từng finding bên dưới. |
 | 05 | 0 | 1 | 1 | Xem từng finding bên dưới. |
-| 06 | 0 | 1 | 0 | Xem từng finding bên dưới. |
+| 06 | 1 | 0 | 0 | S2 thay Kinematic Hermite trong finalizer của nhánh nghiên cứu. |
 | 07 | 0 | 1 | 0 | Xem từng finding bên dưới. |
 | 08 | 0 | 0 | 0 | Xu vẫn là observer của Running. Giữ ba giới hạn quy kết 08.03–08.05. Quyền đếm bước native thuộc WP-08, còn burst gate thuộc 10.03. |
 | 09 | 0 | 0 | 0 | Giữ phạm vi comparator của 09.02. G08 Walking vẫn mở và kết quả bước giả phải đi cùng 07.03. |
@@ -46,7 +46,7 @@ Bằng chứng đối chiếu trước khi mở lại nằm tại [Scientific Me
 | 14 | 0 | 0 | 0 | Giữ phạm vi comparator 14.05, điều phối GPS/PDR và tính năng indoor tracking. |
 | 15 | 0 | 3 | 0 | Xem từng finding bên dưới. |
 | 16 | 0 | 2 | 0 | Xem từng finding bên dưới. |
-| **Tổng** | **0** | **27** | **10** | **37 nhóm theo dõi.** |
+| **Tổng** | **1** | **26** | **10** | **36 nhóm chưa xử lý.** |
 
 | Finding | Trạng thái | Bước xử lý hoặc điều kiện còn thiếu |
 | --- | --- | --- |
@@ -68,7 +68,7 @@ Bằng chứng đối chiếu trước khi mở lại nằm tại [Scientific Me
 | 04.10 | IN_PROGRESS | Kiểm hợp đồng recovery/reseed khi thay estimator Running, không thêm hệ số fusion. |
 | 05.02 | BLOCKED | Tập GNSS/RTK không có cạnh được admit với gap >5 s. Cần dữ liệu dừng, chuyển động chậm và mất fix thật. |
 | 05.05 | IN_PROGRESS | Đối chiếu caller batch legacy, coverage và tổng cạnh có hỗ trợ. Tách kiểm tra chất lượng fix. |
-| 06.02 | IN_PROGRESS | Đưa spline Fritsch–Carlson S2 vào Cycling và kiểm công thức nguồn, gate khoảng mất fix, quyền sở hữu quãng đường. |
+| 06.02 | RESOLVED | Finalizer Cycling dùng Fritsch–Carlson S2. Kinematic Hermite còn là comparator chủ động. [Kiểm chứng triển khai 06.02](#kiểm-chứng-triển-khai-0602) |
 | 07.03 | IN_PROGRESS | Đưa đoạn capture về miền hỗ trợ của Forest. Kiểm sai khác CWT và làm tròn trước khi thay bộ đếm. G08 còn mở. |
 | 10.02 | IN_PROGRESS | Thay cap và rate cửa sổ suy luận bằng scalar native hoặc tỉ số count/thời gian cùng khoảng quan sát. Tách freshness UI. |
 | 10.03 | IN_PROGRESS | Bỏ burst gate 4,5 steps/s và kiểm baseline, reset, quyền sở hữu count trên iOS và Android. |
@@ -252,6 +252,18 @@ Không có dòng trong phạm vi 55.
 - **Benchmark cố định.** Replay `tooling/benchmark/gnss_p01_p02_active_replay_test.dart` trước và sau đạt 1/1, 2.694 fix Walking có tham chiếu. Arm ép Heading EKF P01/P02 có RMSE `3.431657486720801 → 3.431657541645716 m`, arm P01 EKF `10.18080184197475 m` ở cả hai bản, raw `2.1132118391896872 m`. Sai số trung bình khoảng cách fix kề nhau của P01/P02 `1.3363997111363177 → 1.3363996219771668%`. Walking mặc định bypass arm ép này. Replay chưa có đối chứng Running cùng protocol và chưa có kiểm chứng trên thiết bị. [TU Wien DOI 10.48436/y6gxm-6mg51](https://doi.org/10.48436/y6gxm-6mg51)
 - **Rà soát độc lập.** Xác nhận một caller runtime chuyển residual và P vào cùng frame, comparator forward đối số và không thay các literal. Longitude 179.999° → −179.999° vẫn đi qua phép trừ kinh độ trực tiếp. Piché §3 bảng 1 là kiểm tra nhất quán của mô hình biến thiên ngẫu nhiên một chiều trong cấu hình tác giả, với biên hai phía `.001, 5.024` ở thử nghiệm đó. Thông số này không cung cấp chính sách cho Running P02, bao gồm cận upper-tail, ngưỡng đổi hướng, hệ số Q, điều chỉnh R, heading deadband hay chấp nhận fix critical thứ tư.
 
+
+## Kiểm chứng triển khai 06.02
+
+| Phạm vi | Trước | Sau |
+| --- | --- | --- |
+| Finalizer Cycling theo mặc định và Release | Cubic Hermite dùng speed, heading, cap và limiter của Aetron để đặt độ dốc. | Fritsch–Carlson (1980) §4, bước 1 và 2A, Fig. 4d, Eqs. (1.4)–(1.8). Spline dùng đạo hàm Bessel và giới hạn S2 với bán kính 3. Hai nút cho secant. [DOI 10.1137/0717021](https://doi.org/10.1137/0717021) · [Spline](../../lib/features/workout/domain/services/trajectory_reconstruction/fritsch_carlson_spline.dart) |
+| Điều kiện ứng dụng | Chỉ dựng đoạn GPS đủ điều kiện cho hình hiển thị. | Giữ cửa sổ, xử lý gap và endpoint. Áp dụng spline vô hướng riêng cho latitude và longitude theo thời gian tăng. Unwrap longitude là lớp chuyển tọa độ của Aetron. Kinematic Hermite còn trong test, benchmark và override non-Release có chủ đích. [Finalizer](../../lib/features/workout/presentation/screens/record/workout_session_finalizer.dart#L116) |
+| Quãng đường, tốc độ, bước, năng lượng | Số đo của phiên giữ owner hiện hành. | Test bật/tắt reconstruction giữ các số đo và filtered route của cả ba môn. Dữ liệu matched route và mã phương pháp tiếp tục trong audit hình học. [Test Record finalizer](../../test/gnss_research_runtime_selection_test.dart) |
+
+Test trước đổi mã báo rõ Cycling chọn Hermite. Sau đổi mã, 15 test nguồn, stage và finalizer pass. Biên nhận stage tái tạo từng byte với SHA-256 `3a4fdce0f2102ad80f9b23a5c16fe9b748f298348e7bfa308eb9aee313b28c60`. Flutter regression đạt 1.032 pass, 6 skip và analyzer sạch. Mô phỏng Release với debug define `linearChord` chọn S2 và pass 6 test. Debug define chạy Linear sau khi cập nhật kỳ vọng route status trong test, pass 6 test. [Biên nhận stage](wp06_method_selection_receipt.json)
+
+Cycling trên ba ride chấm được với 920 khoảng bị che có RMSE ngang của S2 4,454 m, so với 4,437 m của Hermite. Cua ≥60° lần lượt 3,676 m và 3,668 m. Không có điểm tham chiếu bên trong 20 khoảng mất fix quan sát được. Dùng S2 vì triển khai được theo phương pháp nguồn và giữ chức năng dựng hình cùng hợp đồng số đo. Trạng thái 06.02 chỉ xác nhận nguyên nhân provenance và implementation trên nhánh nghiên cứu. Vẫn thiếu xác minh khoảng mất GPS thật, thiết bị và phát hành. Lỗi qua kinh tuyến trong các comparator còn được ghi riêng theo [WP06-TECH-01](FINAL_DEFECT_REGISTER.md#wp06-tech-01--nội-suy-qua-kinh-tuyến-180).
 
 ## Kiểm chứng WP-13 · Miền nền tảng của GPS-only cue
 

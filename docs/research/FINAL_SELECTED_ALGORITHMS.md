@@ -1,5 +1,7 @@
 # Final selected algorithms on the `ekf` branch
 
+This page records the frozen defaults on `ekf`. On the separate provenance-remediation branch, the Cycling finalizer now uses Fritsch–Carlson S2. [Branch implementation and validation](SCIENTIFIC_PARAMETER_PROVENANCE_REMEDIATION.md#kiểm-chứng-triển-khai-0602)
+
 These adopted defaults are the controls for the subsequent exhaustive search. Its [execution checkpoint](EXHAUSTIVE_CONFIGURATION_RESULTS.md) preserves this build and report while new selection is unresolved.
 
 Record selects the activity's live GNSS display estimator at session start. The finalizer selects the offline display interpolator using the same activity. The [frozen development manifest](global_system_development_selection.json) supplies the selected settings. This adoption applies to the research integration branch.

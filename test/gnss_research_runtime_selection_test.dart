@@ -11,6 +11,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 
+const _expectedReconstructionMethod = bool.fromEnvironment('dart.vm.product')
+    ? 'fritschCarlsonS2'
+    : String.fromEnvironment(
+        'FLOWFIT_TRAJECTORY_RECONSTRUCTION_METHOD',
+        defaultValue: 'fritschCarlsonS2',
+      );
+
 void main() {
   test('Record display defaults keep motion and resume boundaries common', () {
     const first = LatLng(10, 106);
@@ -79,7 +86,7 @@ void main() {
     expect(kEnableGnssCorrectionShadowMode, false);
     expect(kEnableGpsQualityGate, false);
     expect(kEnableTrajectoryReconstruction, true);
-    expect(kTrajectoryReconstructionMethod, 'fritschCarlsonS2');
+    expect(kTrajectoryReconstructionMethod, _expectedReconstructionMethod);
   });
   test(
     'P02 active does not freeze real 1 Hz walking and resets on route break',
@@ -213,7 +220,7 @@ void main() {
     }
   });
   test(
-    'mode-specific reconstruction preserves official distance, energy and speed',
+    'display reconstruction preserves official distance, energy and speed',
     () {
       final t = DateTime.utc(2026, 11, 18);
       final raw = [
@@ -263,11 +270,16 @@ void main() {
       );
       final baseline = finish(enabled: false), reconstructed = finish();
       final audit = jsonDecode(reconstructed.session.routeMatchMetricsJson);
-      expect(audit['reconstruction_method'], 'fritschCarlsonS2');
+      expect(audit['reconstruction_method'], _expectedReconstructionMethod);
       expect(audit['preprocessing_enabled'], true);
       expect(audit['preprocessing_distance_policy_enabled'], false);
       expect(audit['reconstruction_interpolated_points'], greaterThan(0));
-      expect(reconstructed.session.routeMatchStatus, 'reconstructed_pchip');
+      expect(
+        reconstructed.session.routeMatchStatus,
+        _expectedReconstructionMethod == 'linearChord'
+            ? 'reconstructed_linear'
+            : 'reconstructed_pchip',
+      );
       expect(reconstructed.session.distanceKm, baseline.session.distanceKm);
       expect(reconstructed.session.avgSpeedKmh, baseline.session.avgSpeedKmh);
       expect(reconstructed.session.caloriesKcal, baseline.session.caloriesKcal);
@@ -282,17 +294,18 @@ void main() {
         ],
       );
       expect(split.session.matchedRouteJson, '[]');
-      for (final (activity, method) in [
-        ('Walking', 'fritschCarlsonS2'),
-        ('Cycling', 'monotonePchip'),
-      ]) {
+      for (final activity in ['Walking', 'Cycling']) {
         final result = finish(activityType: activity).session;
         final off = finish(activityType: activity, enabled: false).session;
         expect(
           jsonDecode(result.routeMatchMetricsJson)['reconstruction_method'],
-          method,
+          _expectedReconstructionMethod,
+          reason: activity,
         );
         expect(result.distanceKm, off.distanceKm);
+        expect(result.caloriesKcal, off.caloriesKcal);
+        expect(result.filteredRouteJson, off.filteredRouteJson);
+        expect(result.matchedRouteJson, isNot('[]'));
         expect(result.avgSpeedKmh, off.avgSpeedKmh);
         expect(result.steps, off.steps);
       }
