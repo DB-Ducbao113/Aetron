@@ -204,7 +204,7 @@ void main() {
   );
 
   test(
-    'Oak flush reports only observed capture time for a partial bout',
+    'Oak flush retains valid capture after a future accelerometer sample',
     () async {
       final os = MockStepSensorAdapter();
       final raw = StreamController<AccelerometerEvent>(sync: true);
@@ -224,8 +224,8 @@ void main() {
 
       final start = adapter.startStream();
       await flush();
-      final origin = DateTime.utc(2026);
-      for (var i = 0; i <= 675; i++) {
+      final origin = DateTime.now().toUtc().subtract(const Duration(minutes: 1));
+      void feed(int i) {
         raw.add(
           AccelerometerEvent(
             0,
@@ -235,8 +235,17 @@ void main() {
           ),
         );
       }
+      for (var i = 0; i < 675; i++) {
+        feed(i);
+      }
       await start;
       expect(samples.every((sample) => sample.motionIntervals.isEmpty), isTrue);
+      final published = samples.length;
+      raw.add(
+        AccelerometerEvent(0, 0, 9.81, origin.add(const Duration(hours: 1))),
+      );
+      expect(samples, hasLength(published));
+      feed(675);
       expect(adapter.flushWalkingBout(), isTrue);
       final terminal = samples.last;
       final observedUntil = origin.add(const Duration(milliseconds: 6750));
@@ -310,7 +319,7 @@ void main() {
       final sub = adapter.sampleStream.listen(samples.add);
       final start = adapter.startStream();
       await flush();
-      final epoch = DateTime.now();
+      final epoch = DateTime.now().subtract(const Duration(minutes: 1));
       for (var i = 0; i < 1000; i++) {
         raw.add(
           AccelerometerEvent(
@@ -499,7 +508,7 @@ void main() {
         useResearchImu: true,
       );
       await flush();
-      final epoch = DateTime.now();
+      final epoch = DateTime.now().subtract(const Duration(minutes: 1));
       void feed(int from, int end, {bool stationary = false}) {
         for (var i = from; i < end; i++) {
           raw.add(
@@ -557,7 +566,7 @@ void main() {
       );
       final updates = <WorkoutStepUpdate>[];
       final sub = service.updateStream.listen(updates.add);
-      final epoch = DateTime.now();
+      final epoch = DateTime.now().subtract(const Duration(minutes: 1));
       void feed(int start, int end) {
         for (var i = start; i < end; i++) {
           raw.add(

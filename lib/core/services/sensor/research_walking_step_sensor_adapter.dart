@@ -123,11 +123,13 @@ class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
           final sensorUs = event.timestamp.microsecondsSinceEpoch;
           final previous = _lastSensorUs;
           if (previous != null && sensorUs <= previous) return;
+          final now = DateTime.now();
+          // Future capture time cannot close a bout or advance its sensor clock.
+          if (_forestOak != null && event.timestamp.isAfter(now)) return;
           if (!event.x.isFinite || !event.y.isFinite || !event.z.isFinite) {
             resetSegment();
             return;
           }
-          final now = DateTime.now();
           _lastSensorUs = sensorUs;
           // Forest Oak resamples at 10 Hz. Keep the existing sensor-health
           // tolerance and the previous minimum rates for the other detectors.
