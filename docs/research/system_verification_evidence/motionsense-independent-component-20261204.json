@@ -1,0 +1,309 @@
+{
+  "schema_version": 1,
+  "dataset": "MotionSense",
+  "execution_date": "2026-12-04",
+  "scientific_status": "DESCRIPTIVE_COMPONENT_EVIDENCE_G04_G06_OPEN",
+  "frozen_protocol_commit": "2125e606eef0429fd1e4dbffda6baef6452c3067",
+  "selected_runtime": "e8eb18d469ffb484a0cfee693d06d176070f05cb",
+  "archived_control": "b2f2a972561ffb97a9bed2b18cd6db1f09c5a34a",
+  "custody": {
+    "source_commit": "261cb0d60611a049ab38127738e42cc510ed50f4",
+    "archive": {
+      "bytes": 73696396,
+      "sha256": "bc632abddbb1e92db31daa7b740710bc8f756f90febe385e6f1dc32ff8d92285"
+    },
+    "participants": [
+      4,
+      7,
+      11,
+      13,
+      14
+    ],
+    "participant_split_sha256": "3320b355f70b6857c1e1c6894f1eb5b6cfb6535df518892ce554b86191d88975",
+    "observation_sha256": "0510fba11d5c4736dda6e2bb1a330df1adc5c26eb42f046c7d9f5adaae994073",
+    "reference_sha256": "a44f31c6ac46d7263a820ef5ac49b3b907fe4945b8dc68292fc167a872a6ae6a",
+    "expected_records": 75,
+    "reserved_payload_records_read": 75,
+    "exclusions": {}
+  },
+  "source_provenance": {
+    "publisher_commit": "261cb0d60611a049ab38127738e42cc510ed50f4",
+    "publisher_archive_verification": {
+      "data/A_DeviceMotion_data.zip": {
+        "sha256": "bc632abddbb1e92db31daa7b740710bc8f756f90febe385e6f1dc32ff8d92285",
+        "git_blob_sha1": "78f9957d9f4d0a4b6457461009e1f2e0453a872d",
+        "bytes": 73696396
+      },
+      "data/B_Accelerometer_data.zip": {
+        "sha256": "0bf7446dd2e6aca6f7a6ea55012c7e3d7a43887c34c6d05d480473f3216ee07b",
+        "git_blob_sha1": "7d36567d642d3284aab580ece106e72d62f4d00a",
+        "bytes": 20665167
+      },
+      "data/C_Gyroscope_data.zip": {
+        "sha256": "792d71fe4e164a6993ea0416dbbf5ef913b7c82eb368c34544e4a0403f269ea8",
+        "git_blob_sha1": "732c14d5e2b7d5227b988056ed52ccdd6841a2be",
+        "bytes": 20681440
+      }
+    },
+    "source_access": "Unauthenticated upstream HTTPS; repository describes public download and includes MIT License.",
+    "purpose": "Activity-recognition component research; restricted local custody for downloaded data and human sensor signals.",
+    "source_artifacts_opened_for_conversion": [
+      "data/A_DeviceMotion_data.zip"
+    ],
+    "conversion_split": "reserved participants only; ZIP central directory only for other subjects",
+    "license_sha256": "48035d625af1c7646615541a37438e20127e52214ec832a19aec470d016733a4",
+    "readme_sha256": "4840ced4d2ef0f11272549c91eda0172ac06cf547d1855c376ba4f070b558367",
+    "repository_tree_receipt_sha256": "00f607108d95a1c8882789a7d177510fb485281b5bc807bee5d8818069de118f"
+  },
+  "support": {
+    "source_offer_records": 75,
+    "indexed_samples": 284268,
+    "all_complete_support_records": 74,
+    "interior_support_records": 59,
+    "interior_omitted_short_records": 16
+  },
+  "prediction_output_sha256": {
+    "selected_runtime": "6dbcfc83cb75e4c9bdc367047603ee2b4d96c255e41c559bf38330b83c5458fa",
+    "archived_control": "6dbcfc83cb75e4c9bdc367047603ee2b4d96c255e41c559bf38330b83c5458fa"
+  },
+  "prediction_outputs_byte_identical": true,
+  "complete_score_report_sha256": "febd3b24aef339a3cc94204698ea40d639a023c01d572d9c14df747004f4eae9",
+  "score_repeat_byte_identical": true,
+  "reference_limits": [
+    "scripted task filenames",
+    "nominal 50 Hz sample index",
+    "front-pocket iPhone source; exact hardware not confirmed"
+  ],
+  "primary_interior_complete_bouts": {
+    "level_walking_vs_sit_stand": {
+      "f1": 0.962011771000535,
+      "precision": 1.0,
+      "recall": 0.9268041237113402,
+      "specificity": 1.0,
+      "confusion": {
+        "tp": 899,
+        "fp": 0,
+        "tn": 2250,
+        "fn": 71
+      },
+      "participant_median_f1": 0.9743589743589743
+    },
+    "both_pins_by_task": {
+      "dws": {
+        "offered_seconds": 150,
+        "available_seconds": 150,
+        "common_seconds": 150,
+        "positive_common_seconds": 80
+      },
+      "ups": {
+        "offered_seconds": 210,
+        "available_seconds": 210,
+        "common_seconds": 210,
+        "positive_common_seconds": 145
+      },
+      "wlk": {
+        "offered_seconds": 970,
+        "available_seconds": 970,
+        "common_seconds": 970,
+        "positive_common_seconds": 899
+      },
+      "jog": {
+        "offered_seconds": 280,
+        "available_seconds": 280,
+        "common_seconds": 280,
+        "positive_common_seconds": 0
+      },
+      "sit": {
+        "offered_seconds": 1200,
+        "available_seconds": 1200,
+        "common_seconds": 1200,
+        "positive_common_seconds": 0
+      },
+      "std": {
+        "offered_seconds": 1050,
+        "available_seconds": 1050,
+        "common_seconds": 1050,
+        "positive_common_seconds": 0
+      }
+    },
+    "comparative_common_bins_differing": 0,
+    "both_pins_by_participant": [
+      {
+        "participant": 4,
+        "f1": 0.9021479713603818,
+        "confusion": {
+          "tp": 189,
+          "fp": 0,
+          "tn": 370,
+          "fn": 41
+        },
+        "offered_seconds": 760,
+        "common_seconds": 760
+      },
+      {
+        "participant": 7,
+        "f1": 0.975609756097561,
+        "confusion": {
+          "tp": 200,
+          "fp": 0,
+          "tn": 460,
+          "fn": 10
+        },
+        "offered_seconds": 840,
+        "common_seconds": 840
+      },
+      {
+        "participant": 11,
+        "f1": 1.0,
+        "confusion": {
+          "tp": 190,
+          "fp": 0,
+          "tn": 490,
+          "fn": 0
+        },
+        "offered_seconds": 820,
+        "common_seconds": 820
+      },
+      {
+        "participant": 13,
+        "f1": 0.9629629629629629,
+        "confusion": {
+          "tp": 130,
+          "fp": 0,
+          "tn": 470,
+          "fn": 10
+        },
+        "offered_seconds": 680,
+        "common_seconds": 680
+      },
+      {
+        "participant": 14,
+        "f1": 0.9743589743589743,
+        "confusion": {
+          "tp": 190,
+          "fp": 0,
+          "tn": 460,
+          "fn": 10
+        },
+        "offered_seconds": 760,
+        "common_seconds": 760
+      }
+    ]
+  },
+  "sensitivity_all_complete_bouts": {
+    "level_walking_vs_sit_stand": {
+      "f1": 0.9564502875924404,
+      "precision": 1.0,
+      "recall": 0.9165354330708662,
+      "specificity": 1.0,
+      "confusion": {
+        "tp": 1164,
+        "fp": 0,
+        "tn": 2650,
+        "fn": 106
+      },
+      "participant_median_f1": 0.9641434262948207
+    },
+    "both_pins_by_task": {
+      "dws": {
+        "offered_seconds": 400,
+        "available_seconds": 400,
+        "common_seconds": 400,
+        "positive_common_seconds": 229
+      },
+      "ups": {
+        "offered_seconds": 480,
+        "available_seconds": 480,
+        "common_seconds": 480,
+        "positive_common_seconds": 322
+      },
+      "wlk": {
+        "offered_seconds": 1270,
+        "available_seconds": 1270,
+        "common_seconds": 1270,
+        "positive_common_seconds": 1164
+      },
+      "jog": {
+        "offered_seconds": 460,
+        "available_seconds": 460,
+        "common_seconds": 460,
+        "positive_common_seconds": 3
+      },
+      "sit": {
+        "offered_seconds": 1400,
+        "available_seconds": 1400,
+        "common_seconds": 1400,
+        "positive_common_seconds": 0
+      },
+      "std": {
+        "offered_seconds": 1250,
+        "available_seconds": 1250,
+        "common_seconds": 1250,
+        "positive_common_seconds": 0
+      }
+    },
+    "comparative_common_bins_differing": 0,
+    "both_pins_by_participant": [
+      {
+        "participant": 4,
+        "f1": 0.8931297709923665,
+        "confusion": {
+          "tp": 234,
+          "fp": 0,
+          "tn": 450,
+          "fn": 56
+        },
+        "offered_seconds": 1040,
+        "common_seconds": 1040
+      },
+      {
+        "participant": 7,
+        "f1": 0.9753320683111955,
+        "confusion": {
+          "tp": 257,
+          "fp": 0,
+          "tn": 540,
+          "fn": 13
+        },
+        "offered_seconds": 1130,
+        "common_seconds": 1130
+      },
+      {
+        "participant": 11,
+        "f1": 0.9979959919839679,
+        "confusion": {
+          "tp": 249,
+          "fp": 0,
+          "tn": 570,
+          "fn": 1
+        },
+        "offered_seconds": 1100,
+        "common_seconds": 1100
+      },
+      {
+        "participant": 13,
+        "f1": 0.9528795811518325,
+        "confusion": {
+          "tp": 182,
+          "fp": 0,
+          "tn": 550,
+          "fn": 18
+        },
+        "offered_seconds": 940,
+        "common_seconds": 940
+      },
+      {
+        "participant": 14,
+        "f1": 0.9641434262948207,
+        "confusion": {
+          "tp": 242,
+          "fp": 0,
+          "tn": 540,
+          "fn": 18
+        },
+        "offered_seconds": 1050,
+        "common_seconds": 1050
+      }
+    ]
+  }
+}

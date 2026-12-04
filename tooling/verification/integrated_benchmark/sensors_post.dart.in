@@ -1,0 +1,64 @@
+class CounterAdapter extends MockStepSensorAdapter {
+  CounterAdapter(bool hasCounter) : super(isAvailable: hasCounter);
+  final samples = StreamController<StepSensorSample>.broadcast(sync: true);
+  @override
+  Stream<StepSensorSample> get sampleStream => samples.stream;
+  @override
+  void dispose() {
+    unawaited(samples.close());
+    super.dispose();
+  }
+}
+
+class Sensors {
+  Sensors(bool hasCounter) : counter = CounterAdapter(hasCounter) {
+    service = StepTrackingService(adapter: counter, researchAdapter: ResearchWalkingStepSensorAdapter(
+      fallback: counter, rawStream: () => accel.stream,
+    ), runningResearchAdapter: ResearchWalkingStepSensorAdapter(
+      fallback: counter, rawStream: () => accel.stream, running: true,
+      preferOperatingSystem: true,
+    ));
+    integratedUserAccel = linearAccel.stream;
+    integratedGyro = rotation.stream;
+    integratedMag = magnetic.stream;
+    integratedPressure = barometer.stream;
+  }
+  final accel = StreamController<AccelerometerEvent>.broadcast(sync: true);
+  final linearAccel = StreamController<UserAccelerometerEvent>.broadcast(sync: true);
+  final rotation = StreamController<GyroscopeEvent>.broadcast(sync: true);
+  final magnetic = StreamController<MagnetometerEvent>.broadcast(sync: true);
+  final barometer = StreamController<BarometerEvent>.broadcast(sync: true);
+  final CounterAdapter counter;
+  late final StepTrackingService service;
+  int osDeliveries = 0;
+  void imu(List? raw, List? linear, List? gyro, DateTime at) {
+    if (raw != null) accel.add(AccelerometerEvent(raw[0], raw[1], raw[2], at));
+    if (linear != null) linearAccel.add(UserAccelerometerEvent(linear[0], linear[1], linear[2], at));
+    if (gyro != null) rotation.add(GyroscopeEvent(gyro[0], gyro[1], gyro[2], at));
+  }
+  void mag(List values, DateTime at) => magnetic.add(MagnetometerEvent(values[0], values[1], values[2], at));
+  void pressure(num value, DateTime at) => barometer.add(BarometerEvent(value.toDouble(), at));
+  void count(int value, DateTime at, DateTime? capture) {
+    if (!counter.isStreaming) return;
+    osDeliveries++;
+    counter.samples.add(StepSensorSample(rawSteps: value, timestamp: capture ?? at,
+      capturedAt: capture, receivedTimestamp: at, source: StepSensorSource.pedometerPlugin));
+  }
+  void dispose() {
+    service.dispose();
+    unawaited(accel.close());
+    unawaited(linearAccel.close());
+    unawaited(rotation.close());
+    integratedUserAccel = null;
+    integratedGyro = null;
+    unawaited(magnetic.close());
+    unawaited(barometer.close());
+    integratedMag = null;
+    integratedPressure = null;
+  }
+}
+
+class MemoryIod extends IodExperimentStorage {
+  @override
+  Future<void> appendRecord(IodRecordEntry entry) async {}
+}

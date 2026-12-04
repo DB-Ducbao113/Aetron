@@ -1,0 +1,33 @@
+diff --git a/lib/features/workout/presentation/screens/record/record_providers.dart b/lib/features/workout/presentation/screens/record/record_providers.dart
+index f2d00f9..6fcb7f2 100644
+--- a/lib/features/workout/presentation/screens/record/record_providers.dart
++++ b/lib/features/workout/presentation/screens/record/record_providers.dart
+@@ -1373,8 +1373,10 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
+   void _onPosition(Position position) {
+     final isGpsPrimary = _requiresGpsTracking(state.activityType);
+     final livePoint = LatLng(position.latitude, position.longitude);
+-    _lastGpsEventTime = _clock.now();
+-    if (_isAwaitingRecoveryEvidence) {
++    final receivedAt = _clock.now();
++    _lastGpsEventTime = receivedAt;
++    final isFutureCapture = position.timestamp.isAfter(receivedAt);
++    if (_isAwaitingRecoveryEvidence && !isFutureCapture) {
+       _isAwaitingRecoveryEvidence = false;
+       debugPrint('[Workout] GPS recovery succeeded with verified fix');
+       _logGpsHealthEvent(
+@@ -1402,6 +1404,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
+     }
+ 
+     if (state.status == RecordingState.paused) {
++      if (isFutureCapture) return;
+       _rawSignalContinuity.reset();
+       _rawSignalContinuity.observe(position.timestamp);
+       _distanceAnchorPoint = livePoint;
+@@ -1430,6 +1433,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
+       deviceSource: rawGpsDeviceSource,
+     );
+     _rawGpsPositions.add(position);
++    if (isFutureCapture) return;
+     _environmentController.addPosition(position);
+ 
+     // Compare consecutive raw timestamps; rejected stationary fixes still

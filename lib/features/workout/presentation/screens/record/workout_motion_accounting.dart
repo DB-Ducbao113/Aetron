@@ -1,0 +1,482 @@
+import 'dart:collection';
+import 'dart:math' as math;
+
+import 'package:fitness_exercise_application/core/services/sensor/step_sensor_types.dart';
+import 'package:fitness_exercise_application/features/workout/domain/models/measurement_coverage_contract.dart';
+
+class _ActiveLaneEpoch {
+  _ActiveLaneEpoch(this.lane, this.wallStart, this.activeStartUs);
+
+  final String lane;
+  final DateTime wallStart;
+  final int activeStartUs;
+  final positiveGpsTicks = <MicrosecondInterval>[];
+  final gpsEdges = <MicrosecondInterval>[];
+  StepSensorSource stepSource = StepSensorSource.unknown;
+  DateTime? wallEnd;
+  int? activeEndUs;
+}
+
+typedef _GpsAnchor = ({DateTime capture, int activeUs, _ActiveLaneEpoch epoch});
+
+/// Immutable support and accepted-distance evidence on one active timeline.
+class MotionCoverageSnapshot {
+  MotionCoverageSnapshot({
+    required this.elapsedActiveUs,
+    required this.manualPausedUs,
+    required List<MicrosecondInterval> movingIntervalsUs,
+    required List<MicrosecondInterval> stationaryIntervalsUs,
+    required Map<MovingSupportSource, List<MicrosecondInterval>>
+    movingIntervalsBySource,
+    required this.wallClockReversalObserved,
+    required this.hasUnsupportedAggregateSteps,
+    this.ownedGpsDistanceMeters,
+  }) : movingIntervalsUs = List.unmodifiable(movingIntervalsUs),
+       stationaryIntervalsUs = List.unmodifiable(stationaryIntervalsUs),
+       movingIntervalsBySource = UnmodifiableMapView({
+         for (final entry in movingIntervalsBySource.entries)
+           entry.key: List<MicrosecondInterval>.unmodifiable(entry.value),
+       });
+
+  final int elapsedActiveUs;
+  final int manualPausedUs;
+  final List<MicrosecondInterval> movingIntervalsUs;
+  final List<MicrosecondInterval> stationaryIntervalsUs;
+  final Map<MovingSupportSource, List<MicrosecondInterval>>
+  movingIntervalsBySource;
+  final bool wallClockReversalObserved;
+  final bool hasUnsupportedAggregateSteps;
+
+  /// All recorded positive GPS contributions, only when their complete time
+  /// support is also present, with no conflicting source or clock evidence.
+  final double? ownedGpsDistanceMeters;
+
+  QuantizedCoveragePartition partition() =>
+      MeasurementCoveragePartitionBuilder.buildFromElapsedMicros(
+        elapsedActiveUs: elapsedActiveUs,
+        manualPausedUs: manualPausedUs,
+        movingIntervalsUs: movingIntervalsUs,
+        stationaryIntervalsUs: stationaryIntervalsUs,
+      );
+
+  bool matchesGpsDistanceKm(double distanceKm) =>
+      ownedGpsDistanceMeters != null &&
+      // Compare at the same conversion boundary used to save kilometers.
+      ownedGpsDistanceMeters! / 1000.0 == distanceKm;
+}
+
+/// Records accepted observations and maps support into active monotonic time.
+/// A lane epoch identifies both an owner and one contiguous wall clock mapping.
+class WorkoutMotionAccounting {
+  final _epochs = <_ActiveLaneEpoch>[];
+  final _gpsMoving = <MicrosecondInterval>[];
+  final _oakReports = <StepMotionInterval, int>{};
+  final _oakMoving = <MicrosecondInterval>[];
+  final _stationary = <MicrosecondInterval>[];
+  _ActiveLaneEpoch? _epoch;
+  _GpsAnchor? _gpsAnchor;
+  _GpsAnchor? _stationaryAnchor;
+  DateTime? _lastWall;
+  int _lastActiveUs = 0;
+  bool _wallClockReversalObserved = false;
+  bool _hasUnsupportedAggregateSteps = false;
+  bool _hasUnmappedGpsDistance = false;
+  double _gpsDistance = 0;
+  int _gpsEdgeDurationUs = 0;
+
+  String? get lane => _epoch?.lane;
+
+  void reset() {
+    _epochs.clear();
+    _gpsMoving.clear();
+    _oakReports.clear();
+    _oakMoving.clear();
+    _stationary.clear();
+    _epoch = null;
+    _gpsAnchor = null;
+    _stationaryAnchor = null;
+    _lastWall = null;
+    _lastActiveUs = 0;
+    _wallClockReversalObserved = false;
+    _hasUnsupportedAggregateSteps = false;
+    _hasUnmappedGpsDistance = false;
+    _gpsDistance = 0;
+    _gpsEdgeDurationUs = 0;
+  }
+
+  void observeWallClock(DateTime now, {required int elapsedActiveUs}) {
+    final previous = _lastWall;
+    if (previous != null && now.isBefore(previous)) {
+      _wallClockReversalObserved = true;
+      final before = _epoch;
+      _closeEpoch(previous, _lastActiveUs);
+      if (before != null) {
+        _openEpoch(before.lane, now, elapsedActiveUs);
+        _epoch!.stepSource = before.stepSource;
+      }
+    }
+    _lastWall = now;
+    _lastActiveUs = elapsedActiveUs;
+  }
+
+  void changeLane(String? next, DateTime now, {required int elapsedActiveUs}) {
+    observeWallClock(now, elapsedActiveUs: elapsedActiveUs);
+    if (next == lane) return;
+    _closeEpoch(now, elapsedActiveUs);
+    if (next != null) _openEpoch(next, now, elapsedActiveUs);
+  }
+
+  void _openEpoch(String lane, DateTime now, int activeUs) {
+    final epoch = _ActiveLaneEpoch(lane, now, activeUs);
+    _epoch = epoch;
+    _epochs.add(epoch);
+  }
+
+  void _closeEpoch(DateTime end, int activeEndUs) {
+    _epoch
+      ?..wallEnd = end
+      ..activeEndUs = activeEndUs;
+    _epoch = null;
+    _gpsAnchor = null;
+    _stationaryAnchor = null;
+  }
+
+  void markUnsupportedAggregateSteps() {
+    _hasUnsupportedAggregateSteps = true;
+  }
+
+  void observeStepSource(StepSensorSource source) {
+    final epoch = _epoch;
+    if (epoch == null ||
+        epoch.lane != 'step_fallback' ||
+        source == StepSensorSource.unknown ||
+        source == epoch.stepSource) {
+      return;
+    }
+    final receipt = _lastWall;
+    if (epoch.stepSource != StepSensorSource.unknown && receipt != null) {
+      _closeEpoch(receipt, _lastActiveUs);
+      _openEpoch('step_fallback', receipt, _lastActiveUs);
+    }
+    _epoch!.stepSource = source;
+  }
+
+  _GpsAnchor? _mapGpsLikeCapture(
+    DateTime capture,
+    DateTime receivedAt,
+    int elapsedActiveUs,
+  ) {
+    final epoch = _epoch;
+    if (epoch == null ||
+        capture.isBefore(epoch.wallStart) ||
+        capture.isAfter(receivedAt)) {
+      return null;
+    }
+    final activeUs =
+        elapsedActiveUs - receivedAt.difference(capture).inMicroseconds;
+    if (activeUs < epoch.activeStartUs ||
+        (_wallClockReversalObserved &&
+            _epochs.any(
+              (other) =>
+                  other != epoch &&
+                  other.wallEnd != null &&
+                  !capture.isBefore(other.wallStart) &&
+                  capture.isBefore(other.wallEnd!),
+            ))) {
+      return null;
+    }
+    return (capture: capture, activeUs: activeUs, epoch: epoch);
+  }
+
+  void recordGpsAnchor(
+    DateTime capture,
+    DateTime receivedAt, {
+    required int elapsedActiveUs,
+    double distanceMeters = 0,
+    bool canSupportMotion = false,
+  }) {
+    observeWallClock(receivedAt, elapsedActiveUs: elapsedActiveUs);
+    final previous = _gpsAnchor;
+    final next = lane == 'gps'
+        ? _mapGpsLikeCapture(capture, receivedAt, elapsedActiveUs)
+        : null;
+    _gpsAnchor = next;
+    if (distanceMeters <= 0) return;
+
+    _gpsDistance += distanceMeters;
+    if (!canSupportMotion ||
+        previous == null ||
+        next == null ||
+        previous.epoch != next.epoch ||
+        !capture.isAfter(previous.capture) ||
+        previous.activeUs >= next.activeUs) {
+      _hasUnmappedGpsDistance = true;
+      return;
+    }
+    final interval = MicrosecondInterval(
+      startUs: previous.activeUs,
+      endUs: next.activeUs,
+    );
+    next.epoch.gpsEdges.add(interval);
+    _gpsEdgeDurationUs += interval.lengthUs;
+    _addIntersections(interval, next.epoch.positiveGpsTicks, _gpsMoving);
+  }
+
+  void addGpsMovementTick(DateTime now, {required int elapsedActiveUs}) {
+    observeWallClock(now, elapsedActiveUs: elapsedActiveUs);
+    final epoch = _epoch;
+    if (epoch == null || epoch.lane != 'gps') return;
+    final start = math.max(
+      epoch.activeStartUs,
+      elapsedActiveUs - Duration.microsecondsPerSecond,
+    );
+    if (start >= elapsedActiveUs) return;
+    final tick = MicrosecondInterval(startUs: start, endUs: elapsedActiveUs);
+    epoch.positiveGpsTicks.add(tick);
+    _addIntersections(tick, epoch.gpsEdges, _gpsMoving);
+  }
+
+  void addOakInterval(
+    StepMotionInterval observation,
+    DateTime receivedAt, {
+    required int elapsedActiveUs,
+  }) {
+    observeWallClock(receivedAt, elapsedActiveUs: elapsedActiveUs);
+    if (observation.end.isAfter(observation.start) &&
+        !observation.end.isAfter(receivedAt)) {
+      if (_oakReports.containsKey(observation)) return;
+      _oakReports[observation] = elapsedActiveUs;
+      if (!_wallClockReversalObserved) {
+        _addOakSupport(observation, elapsedActiveUs, _oakMoving);
+      }
+    }
+  }
+
+  /// Record only the interval between consecutive qualifying GPS fixes in the
+  /// same epoch, retaining the existing maximum stationary evidence span.
+  void observeStationaryGps(
+    DateTime capture,
+    DateTime receivedAt, {
+    required int elapsedActiveUs,
+    required bool eligible,
+    int? maxSpanUs,
+  }) {
+    observeWallClock(receivedAt, elapsedActiveUs: elapsedActiveUs);
+    final previous = _stationaryAnchor;
+    final next = eligible && lane == 'gps'
+        ? _mapGpsLikeCapture(capture, receivedAt, elapsedActiveUs)
+        : null;
+    _stationaryAnchor = next;
+    if (previous == null || next == null || previous.epoch != next.epoch) {
+      return;
+    }
+    final span = next.activeUs - previous.activeUs;
+    if (maxSpanUs != null &&
+        span > 0 &&
+        span <= maxSpanUs &&
+        capture.isAfter(previous.capture)) {
+      _appendUnion(
+        _stationary,
+        MicrosecondInterval(startUs: previous.activeUs, endUs: next.activeUs),
+      );
+    }
+  }
+
+  void clearStationaryAnchor() => _stationaryAnchor = null;
+
+  /// Whether every detector span is already bracketed by qualified stationary
+  /// GPS observations in the same active lane, with no competing GPS edge.
+  bool coversStationaryGpsBatch(
+    List<StepMotionInterval> intervals, {
+    required DateTime capturedAt,
+    required DateTime receivedAt,
+    required int elapsedActiveUs,
+  }) {
+    if (lane != 'gps' ||
+        _wallClockReversalObserved ||
+        capturedAt.isAfter(receivedAt) ||
+        intervals.isEmpty) {
+      return false;
+    }
+    return intervals.every((interval) {
+      if (!interval.end.isAfter(interval.start) ||
+          interval.end.isAfter(capturedAt)) {
+        return false;
+      }
+      final start = _mapGpsLikeCapture(
+        interval.start,
+        receivedAt,
+        elapsedActiveUs,
+      );
+      final end = _mapGpsLikeCapture(interval.end, receivedAt, elapsedActiveUs);
+      if (start == null || end == null) return false;
+      return _stationary.any(
+            (span) =>
+                span.startUs <= start.activeUs && span.endUs >= end.activeUs,
+          ) &&
+          !start.epoch.gpsEdges.any(
+            (edge) =>
+                edge.endUs > start.activeUs && edge.startUs < end.activeUs,
+          );
+    });
+  }
+
+  MotionCoverageSnapshot buildSnapshot({
+    required int elapsedActiveUs,
+    required int manualPausedUs,
+  }) {
+    final oak = _wallClockReversalObserved
+        ? <MicrosecondInterval>[]
+        : _oakMoving;
+    if (_wallClockReversalObserved) {
+      for (final observation in _oakReports.entries) {
+        _addOakSupport(observation.key, observation.value, oak);
+      }
+    }
+    final moving = <MicrosecondInterval>[..._gpsMoving];
+    for (final interval in oak) {
+      _appendUnion(moving, interval);
+    }
+    final gpsHasSupport = _gpsMoving.isNotEmpty;
+    final sources = <MovingSupportSource, List<MicrosecondInterval>>{
+      if (gpsHasSupport) MovingSupportSource.gpsAcceptedEdgeTicks: _gpsMoving,
+      if (oak.isNotEmpty)
+        MovingSupportSource.oakEstimatedPositiveIntervals: oak,
+    };
+    final ownedGpsDistance =
+        _gpsDistance > 0 &&
+            !_hasUnmappedGpsDistance &&
+            !_wallClockReversalObserved &&
+            oak.isEmpty &&
+            _duration(_gpsMoving) == _gpsEdgeDurationUs
+        ? _gpsDistance
+        : null;
+    return MotionCoverageSnapshot(
+      elapsedActiveUs: math.max(0, elapsedActiveUs),
+      manualPausedUs: math.max(0, manualPausedUs),
+      movingIntervalsUs: moving,
+      stationaryIntervalsUs: _stationary,
+      movingIntervalsBySource: sources,
+      wallClockReversalObserved: _wallClockReversalObserved,
+      hasUnsupportedAggregateSteps: _hasUnsupportedAggregateSteps,
+      ownedGpsDistanceMeters: ownedGpsDistance,
+    );
+  }
+
+  int get movingSeconds {
+    if (_lastWall == null) return 0;
+    return buildSnapshot(
+          elapsedActiveUs: _lastActiveUs,
+          manualPausedUs: 0,
+        ).partition().supportedMovingMs ~/
+        Duration.millisecondsPerSecond;
+  }
+
+  // Compare wall windows from every epoch before projecting an Oak report.
+  // An overlap after a wall reversal cannot identify either active epoch.
+  void _addOakSupport(
+    StepMotionInterval observation,
+    int receivedActiveUs,
+    List<MicrosecondInterval> output,
+  ) {
+    final candidates = <({_ActiveLaneEpoch epoch, MicrosecondInterval span})>[];
+    for (final epoch in _epochs) {
+      final endWall = epoch.wallEnd ?? _lastWall;
+      final endActive = math.min(
+        epoch.activeEndUs ?? _lastActiveUs,
+        receivedActiveUs,
+      );
+      if (endWall == null) continue;
+      final elapsed = endActive - epoch.activeStartUs;
+      final wallLength = endWall.difference(epoch.wallStart).inMicroseconds;
+      final length = math.min(elapsed, wallLength);
+      if (length <= 0) continue;
+      final wallStartUs = epoch.wallStart.microsecondsSinceEpoch;
+      final start = math.max(
+        wallStartUs,
+        observation.start.microsecondsSinceEpoch,
+      );
+      final end = math.min(
+        wallStartUs + length,
+        observation.end.microsecondsSinceEpoch,
+      );
+      if (end > start) {
+        candidates.add((
+          epoch: epoch,
+          span: MicrosecondInterval(startUs: start, endUs: end),
+        ));
+      }
+    }
+    for (final candidate in candidates) {
+      final epoch = candidate.epoch;
+      if (epoch.lane != 'step_fallback' ||
+          (epoch.stepSource != StepSensorSource.forestOak &&
+              epoch.stepSource != StepSensorSource.unknown)) {
+        continue;
+      }
+      final excluded = <MicrosecondInterval>[];
+      for (final other in candidates) {
+        if (other.epoch != epoch) _appendUnion(excluded, other.span);
+      }
+      var from = candidate.span.startUs;
+      final to = candidate.span.endUs;
+      for (final span in excluded) {
+        if (span.endUs <= from || span.startUs >= to) continue;
+        if (span.startUs > from) {
+          _addMappedOak(epoch, from, span.startUs, output);
+        }
+        from = math.max(from, span.endUs);
+      }
+      if (from < to) _addMappedOak(epoch, from, to, output);
+    }
+  }
+
+  void _addMappedOak(
+    _ActiveLaneEpoch epoch,
+    int start,
+    int end,
+    List<MicrosecondInterval> output,
+  ) {
+    final offset = epoch.activeStartUs - epoch.wallStart.microsecondsSinceEpoch;
+    _appendUnion(
+      output,
+      MicrosecondInterval(startUs: start + offset, endUs: end + offset),
+    );
+  }
+}
+
+int _duration(List<MicrosecondInterval> intervals) =>
+    intervals.fold(0, (sum, item) => sum + item.lengthUs);
+
+void _addIntersections(
+  MicrosecondInterval a,
+  List<MicrosecondInterval> candidates,
+  List<MicrosecondInterval> output,
+) {
+  for (final b in candidates.reversed) {
+    if (b.endUs <= a.startUs) break;
+    final start = math.max(a.startUs, b.startUs);
+    final end = math.min(a.endUs, b.endUs);
+    if (end > start) {
+      _appendUnion(output, MicrosecondInterval(startUs: start, endUs: end));
+    }
+  }
+}
+
+void _appendUnion(
+  List<MicrosecondInterval> intervals,
+  MicrosecondInterval interval,
+) {
+  var start = interval.startUs;
+  var end = interval.endUs;
+  var index = intervals.length;
+  while (index > 0 && intervals[index - 1].endUs >= start) {
+    index--;
+  }
+  while (index < intervals.length && intervals[index].startUs <= end) {
+    final overlap = intervals.removeAt(index);
+    start = math.min(start, overlap.startUs);
+    end = math.max(end, overlap.endUs);
+  }
+  intervals.insert(index, MicrosecondInterval(startUs: start, endUs: end));
+}

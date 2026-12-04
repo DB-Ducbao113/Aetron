@@ -1,0 +1,295 @@
+\chapter{Experiment Results and Evaluation}
+\label{ch:evaluation}
+
+\section{Evaluation Methodology}
+\label{sec:eval_methodology}
+
+The application baseline is commit \texttt{6579d87}, with the heading-based four-state EKF, trajectory preprocessing and GNSS correction enabled. Trajectory reconstruction is enabled for display. The enhanced GPS quality gate, shadow comparisons, mock playback, and authentication bypass are disabled in the frozen research configuration. Retained component experiments and historical baselines keep their own input profiles, flags, and execution pins. Named host Record controls explicitly disabled relaxed debug location filtering.\footnote{\href{https://github.com/DB-Ducbao113/Aetron/blob/5cfbbacbc699a59643e5cb94f261e9e337f2b613/docs/research/p7_independent_freeze_20261201.json}{Frozen source, configuration, models, and dependencies}.}
+
+The evaluation distinguishes the original paper or specification ($Y$), author or independent reference replay ($Y'$), Aetron component evidence (Z1), and production-path or scoped host integration evidence (Z2). Protected independent evaluation (Z3/G06) is blocked with zero eligible members. Registered source reproductions, previously exposed development or regression data, and synthetic fixtures retain their separate roles. Scoring uses the stated reference after inference, with input membership, missing output, and configuration recorded. Participant, device, session, and overlapping-window links are preserved when determining which observations belong to a common group. The available groups do not support new population-level intervals.
+
+The per-work-package G04 protocol fixes the outcome, membership, comparison arms, and thresholds before scoring. Exact fixture contracts use their specified tolerance. For same-protocol empirical reproduction, the provisional P0 screens were 2 percentage points for accuracy or F1 and 5\% relative deviation for RMSE or MAE when applicable. The screens guide review. Equivalence and independent adoption require their own justified margins and eligible data. This chapter reuses reviewed evidence without running a new benchmark.\footnote{\href{https://github.com/DB-Ducbao113/Aetron/blob/60e6380a7ca27fd06857a25ac98cf62e42281c21/docs/research/P0_ACCEPTANCE_TOLERANCES_20261201.md}{Per-package tolerances} and \href{https://github.com/DB-Ducbao113/Aetron/blob/60e6380a7ca27fd06857a25ac98cf62e42281c21/docs/research/P0_HOLDOUT_PROTOCOL_20261201.md}{holdout and exposure rules}.}
+
+\section{Benchmark Results by Task}
+\label{sec:eval_paper_benchmarks}
+
+Tables~\ref{tab:evidence_chain}--\ref{tab:paper_sensor_benchmarks} summarize the accepted outcomes of the sixteen work packages. Keep applies to the stated implementation or engineering contract. Candidate changes and claims beyond that scope remain deferred where indicated. The primary numeric comparisons are developed in the following sections.\footnote{\href{https://github.com/DB-Ducbao113/Aetron/blob/60e6380a7ca27fd06857a25ac98cf62e42281c21/docs/research/P7_CONSOLIDATED_CLOSURE_20261201.md}{P7 work-package synthesis} and \href{https://github.com/DB-Ducbao113/Aetron/blob/5cfbbacbc699a59643e5cb94f261e9e337f2b613/docs/research/P7_FINAL_INDEPENDENT_VERIFICATION_20261201.md}{independent verification}.}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Acquisition, GNSS, and reconstruction evidence (WP-01--06).}
+\label{tab:evidence_chain}
+\begin{tabular}{@{}L{.19\linewidth}L{.44\linewidth}L{.30\linewidth}@{}}
+\toprule
+\textbf{Work package} & \textbf{Retained evidence} & \textbf{Decision and limits} \\
+\midrule
+01 Acquisition & Inspected Swift bridges and host-tested Dart ingress, units, clocks, validity, and lifecycle contracts. & Keep the scoped contracts. Native permissions, timing, and delivery require physical observation. \\
+02 Preprocessing & Separate on/off replay on 2,694 phase-RTK Walking epochs and host admission and continuity fixtures. & Keep the admission contracts. Defer changes. Original convex-hull comparison blocked. \\
+03 Correction & Pich\'e's NIS statistic verified on 20,000 fixed two-dimensional vectors at $10^{-10}$ absolute tolerance~\cite{piche2016online}. & Keep numerical parity. Original simulation reproduction and physical covariance calibration remain unresolved. \\
+04 State estimation & Raw GNSS has lower common-position RMSE on all three primary cohorts. Cartesian comparator ranks depend on admission. & Keep the heading EKF baseline. Defer superiority and estimator selection. \\
+05 GPS distance & Live route totals had lower MAE in the three primary cohorts. Static GPS leakage remained on two Hervanta captures. & Keep bounded GNSS-first distance custody. Static control failed. Protected Running truth unavailable. \\
+06 Reconstruction & Fritsch--Carlson Fig.~4d parity at $10^{-10}$. Linear had slightly lower masked position RMSE in both cohorts~\cite{fritsch1980pchip}. & Keep S2 for display only. Original empirical Czerwi\'nski replay and adoption remain unresolved~\cite{czerwinski2026reconstruction}. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Step, motion, and environment evidence (WP-07--13).}
+\label{tab:paper_tracking_benchmarks}
+\begin{tabular}{@{}L{.19\linewidth}L{.44\linewidth}L{.30\linewidth}@{}}
+\toprule
+\textbf{Work package} & \textbf{Retained evidence} & \textbf{Decision and limits} \\
+\midrule
+07 Walking steps & Forest Oak count agreement in 504/509 frozen bouts and 97/290 derived standing nuisance bouts positive at the adapter boundary. & Keep the scoped parity. Original full cohorts, native superiority, and delay remain open. \\
+08 Running steps & Xu free-hand reproduction screen failed. The shipped detector emits 107 steps in the named stationary fixture. & Keep the failure visible and defer both corrective candidates. Running authority remains owner-pending. \\
+09 False motion & Separate raw ShakeUnlock and HAPT nuisance controls, with persistent false step emissions. & Stationary guard failed. Original DePedo reproduction blocked. Defer suppression changes. \\
+10 Cadence & Exposed ULISS count-window and spectral comparison with distinct Oxford arrival and historical proxies. & Keep arithmetic in scope. Native availability and response remain open. \\
+11 Step length & Exposed leave-one-subject-out refits and a separate ULISS height-ratio comparison. & Keep scoped fallback arithmetic. Original NavCube trial reproduction blocked. Defer selection. \\
+12 Stop and Auto-Pause & Fixed STAGA diagnostic and distinct host Record timing controls. & Keep bookkeeping in scope. Defer IMM and live timing efficacy. \\
+13 Indoor/outdoor & Exposed CIOD, HAR-PMD, and ADVIO profile scores. CAP-ALSTM parity is scoped to a 500-window reduced-input reference. & Keep IOD advisory. Native pressure freshness, timed doorway truth, and exact original iOS-profile replay remain open. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Fusion, metrics, and persistence evidence (WP-14--16).}
+\label{tab:paper_sensor_benchmarks}
+\begin{tabular}{@{}L{.19\linewidth}L{.44\linewidth}L{.30\linewidth}@{}}
+\toprule
+\textbf{Work package} & \textbf{Retained evidence} & \textbf{Decision and limits} \\
+\midrule
+14 Fusion and fallback & ULISS masked-gap propagation and host ownership controls. & Keep GNSS-first ownership. Joint diagnostic failed. Defer shared-posterior adoption. \\
+15 Metrics and energy & 35 MET codes, 38 table rows, and a 9,000-point Dart/Deno lookup grid, with supported and unavailable exact-ms controls. & Keep scoped accounting and availability. Gross MET energy is an estimate. Physiology was outside scope. \\
+16 Result validation & Scoped exact-ID acknowledgment and saved GPS custody. Active first-write provenance fails its prospective invariant. & Keep bounded storage checks. Defer custody activation. Hosted worker identity and Verified calibration blocked. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Outdoor GNSS Filtering and Experimental PDR Gap Bridging}
+\label{sec:eval_gps_aekf}
+
+\subsection{Sampled position and recorded distance (H1)}
+
+WP-04 scores horizontal position error on common emitted epochs with reference positions. If $e_{r,t}$ is the horizontal separation in metres on epoch $t$ for route stream $r$, pooled RMSE takes the square root of the mean of $e_{r,t}^{2}$ over that common mask. WP-05 scores recorded totals on the corresponding approved reference windows. If $\widehat D_r$ is the estimated total and $D_r$ the reference total in metres, route MAE takes the mean of $|\widehat D_r-D_r|$ with equal weight per route stream. Raw totals use horizontal chords, Fixed Alpha totals use its filtered display route, and live totals use the admitted metres retained by finalization. These distinct distance owners preclude attribution of route-total differences solely to the estimator.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Primary H1 replays and the narrower Cycling phase-only sensitivity. All error values are in metres.}
+\label{tab:gnss_p01_p02_snapper}
+\begin{tabular}{@{}L{.22\linewidth}C{.16\linewidth}C{.17\linewidth}C{.20\linewidth}C{.12\linewidth}@{}}
+\toprule
+& & \textbf{Position RMSE} & \textbf{Route MAE} & \textbf{Smaller live} \\
+\textbf{Reference cohort} & \textbf{Common / selected / eligible} & \textbf{Raw / Alpha / AEKF} & \textbf{Raw / Alpha / live} & \textbf{route error} \\
+\midrule
+TU Wien Walking, phase RTK & 1535 / 1535 / 2703 & 2.057 / 9.409 / 2.609 & 4.946 / 158.881 / 2.028 & 9/10 \\
+TU Wien Cycling, phase and code RTK & 2113 / 2177 / 4565 & 5.150 / 7.299 / 7.467 & 33.987 / 51.698 / 24.726 & 5/10 \\
+PedROAM, GNSS/INS & 3066 / 3067 / 3067 & 16.089 / 56.214 / 16.454 & 65.067 / 493.877 / 59.739 & 4/4 \\
+\midrule
+Cycling phase-only sensitivity & 793 / 834 / 1369 & 3.700 / 4.766 / 5.130 & 12.437 / 18.901 / 2.307 & 4/4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/provisional-h1-error.pdf}
+\caption{Raw GNSS and frozen application outputs on the three primary exposed cohorts. Panel (a) compares sampled positions on shared epochs. Panel (b) compares one distance total per route stream. Panel scales differ. Marks show descriptive pooled or route-mean point estimates. Table~\ref{tab:gnss_p01_p02_snapper} provides Fixed Alpha and the narrower Cycling sensitivity.}
+\label{fig:h1_error_estimands}
+\end{figure}
+
+Raw position RMSE is lower in each primary cohort, while live recorded route MAE is lower in each. The 24 primary streams comprise ten Walking phone-route pairs from five shared routes, ten Cycling phone-ride pairs from four rides, and four PedROAM spans from one acquisition covering two people~\cite{tuwien2026gnss,tuwien2025cycling,pedroam2026dataset}. In the phase-only Cycling sensitivity, six of the ten registered pairs fail the fixed minimum of 61 epochs. The altered selection precludes attributing the change in average error to reference fix class. Two Hervanta static captures still show 10.353 and 3.047~m of recorded drift~\cite{grenier2023hervanta}.
+
+IGG-III and innovation-based adaptive estimation provide distinct reference methods~\cite{yang2001igg3,mohamed1999iae}. In the exposed Cartesian Cycling comparison, combined IGG/IAE versus constant velocity gives 5.210 to 4.993~m position RMSE with standalone admission, and 6.609 to 6.866~m under shared preprocessing admission. Separately, on a different 2,694-epoch phase-RTK Walking mask, the P01-on/P02-off comparison gives 10.181~m versus 3.432~m when full P02 is on and 2.113~m for raw. The historical service replay on that mask gives 4.150\% raw versus 1.336\% P01/P02 mean adjacent-pair distance error under its held-output policy. These segments and the WP-04 common-lattice chords use sampled reference denominators. The common lattice can also skip omitted epochs. The original H1 integrated IGG/IAE route-length hypothesis is deferred. The historical SnapperGPS dedicated-receiver report used a confidence-radius proxy and scored 20,770 common epochs from 26,171 matched raw epochs. It records 138.226 versus 64.337~m position RMSE and 15.180\% versus 13.412\% mean adjacent-distance error for P01+AEKF versus P01+legacy EKF~\cite{beuchert2023snappergps}. This is historical stress evidence. The local score checksum differs from the archived report and the reconstruction outputs also differ, so SnapperGPS contributes no primary H1 evidence.\footnote{\href{https://github.com/DB-Ducbao113/Aetron/blob/5cfbbacbc699a59643e5cb94f261e9e337f2b613/docs/research/P7_INDEPENDENT_HYPOTHESIS_VERIFICATION_20261201.md}{Independent H1 arithmetic, admitted windows, and checksum reconciliation}.}
+
+\subsection{Open-loop propagation and heading (H3 and H4)}
+
+The original H3 concerns shared-estimator PDR pseudo-measurements during artificial TU Wien gaps. The accepted diagnostic tests experimental output propagation on six exposed ULISS V2.1 Walking sessions from two participants, with separate foot-tracker positions for scoring~\cite{fu2023uliss,rehman2020gnsspdr}. Each of 28 ten-epoch masks uses an admitted start anchor, with the next ten GNSS epochs withheld. One window has no eligible heading for either PDR arm. Relative east/north position RMSE pools squared error on the common 270 epochs in 27 full windows. Gap-distance MAE gives each complete matched gap equal weight. Offered position support is counted over all 280 masked epochs.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{ULISS open-loop propagation under artificial GNSS gaps. The matched error pool uses 27 complete windows and 270 epochs.}
+\label{tab:gnss_igg3_pdr_benchmark}
+\begin{tabular}{@{}L{.36\linewidth}C{.19\linewidth}C{.20\linewidth}C{.17\linewidth}@{}}
+\toprule
+\textbf{Arm} & \textbf{Offered position support} & \textbf{Matched relative position RMSE (m)} & \textbf{Matched gap-distance MAE (m)} \\
+\midrule
+GNSS-only & 0/280 & --- & --- \\
+Last-anchor hold & 280/280 & 8.159 & 13.236 \\
+Velocity hold & 280/280 & 6.020 & 2.611 \\
+Scalar step-only & 0/280 & --- & 2.877 \\
+PDR inherited heading & 270/280 & 4.889 & 2.877 \\
+PDR gyro heading & 270/280 & 4.183 & 2.877 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{H3 fails the approved joint diagnostic.} Gyro versus velocity hold lowers pooled relative-position RMSE, increases gap-distance MAE, and reduces offered position support. Gyro position RMSE is worse in 17/27 matched gaps and absolute distance error is worse in 20/27. GNSS-only abstains throughout the masked interiors. The exported first returning position, velocity, and NIS agree across the compared propagation and GNSS-only arms. The check leaves full internal state and covariance unresolved. Shared-posterior testing and adoption remain deferred.
+
+\textbf{H4 retains a scoped heading-component result.} Gyro versus inherited heading lowers matched relative-position RMSE from 4.889 to 4.183~m at the same 270/280 support. Gap-distance MAE agrees to six decimals and two session aggregates worsen. The evidence supports a directional component result on this configuration. The system-wide ablation hypothesis and adoption remain deferred.
+
+\section{Cross-Platform IOD on CIOD, HAR-PMD, and ADVIO}
+\label{sec:eval_iod_benchmark}
+
+Indoor/outdoor detection (IOD) remains advisory in Record. Methods with incompatible channels or different trained feature sets are assessed at their documented boundary~\cite{dastagir2024deepiod,ashraf2018magio,bakirtzis2022ciod}. The reduced-input CAP-ALSTM parity check verifies fixed numerical outputs on 500 exposed windows. Its scope is distinct from both the paper's original experiment and physical doorway behavior. Native freshness and observation-timing claims remain open.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Exposed app-profile classification diagnostics for indoor/outdoor advice.}
+\label{tab:iod_external_live}
+\begin{tabular}{@{}L{.26\linewidth}L{.51\linewidth}C{.15\linewidth}@{}}
+\toprule
+\textbf{Cohort} & \textbf{Input and comparison scope} & \textbf{Macro-F1} \\
+\midrule
+Cambridge CIOD~\cite{bakirtzis2022ciod,bakirtzis2022cioddata} & Matched daytime app profile & 76.36\% \\
+HAR-PMD~\cite{harpmd2025dataset,harpmd2024zenodo} & Matched daytime profile on exposed Android recordings & 48.46\% \\
+ADVIO~\cite{cortes2018advio,advio2018dataset} & Full app input, assumed day, unmatched profile & 85.79\% \\
+ADVIO~\cite{advio2018dataset} & Matched profile with GPS and pressure withheld together, assumed day & 19.95\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The ADVIO rows report joint-input sensitivity. Their difference does not isolate one channel or verify a physical indoor/outdoor transition. Changes in available channels and source support restrict cross-cohort interpretation. Incompatible inputs, native pressure freshness, and timed doorway truth remain unresolved. Active routing based on the classifier remains deferred.\footnote{\href{https://github.com/DB-Ducbao113/Aetron/blob/60e6380a7ca27fd06857a25ac98cf62e42281c21/docs/research/WP13_RESULTS_20261201.md}{WP-13 support profiles, model parity, and class-wise outcomes}.}
+
+\section{Indoor Step Counting, Motion, Cadence, and Step Length}
+\label{sec:eval_cadence_benchmark}
+
+\subsection{Walking and Running counts and false motion}
+
+The frozen Walking runtime uses Forest Oak, with a conditional OS fallback. On 509 frozen bouts, the Dart core agrees exactly with the Forest author reference on 504, and is one step lower on each of the other five~\cite{straczkiewicz2023walking,straczkiewicz2023step}. In a separate comparison, all 219 positive-motion fixture counts agree between the Dart core and the host adapter. The adapter emits positive counts on 97/290 derived standing ShakeUnlock bouts. This reports the derived harness boundary. It does not establish results for the raw WP-09 cohort or native iPhone accuracy. The Oxford detector and StepMotionGate belong to historical comparisons. StepMotionGate has no live Record caller.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Xu free-hand count accuracy on the 25 released unconstrained recordings~\cite{xu2022step}.}
+\label{tab:step_mvglrt_benchmark}
+\begin{tabular}{@{}L{.47\linewidth}C{.22\linewidth}C{.23\linewidth}@{}}
+\toprule
+\textbf{Result} & \textbf{Paper Table 5 labels} & \textbf{Workbook sensitivity} \\
+\midrule
+Paper's reported original result & 98.35\% & --- \\
+Independent offline reconstruction & 84.85\% & 85.13\% \\
+Frozen Aetron Running detector & 85.97\% & 86.24\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Xu trial~8 contributes 171 steps under Table~5 and 180 under the workbook. Count accuracy summarizes per-recording counts and cannot establish event recall. The free-hand replay fails the provisional 2-percentage-point screen. Missing author executable and preprocessing details prevent exact original execution. The causal shipping Xu detector produces 107 false steps in the fixed seed-42 stationary test. A fixed cap failed genuine-motion controls. A research noise-contrast variant reduced exposed count MAE from 29.44 to 22.72 steps and the seed-42 count to zero, while 579/580 ShakeUnlock trials still emitted at least one false step. Both variants remain deferred. Raw ShakeUnlock nuisance evidence spans 29 participants and 580 trials, with sitting and standing kept separate. HAPT and ShakeUnlock supply nuisance evidence with their own acquisition and label contracts~\cite{findling2014shakeunlock,reyesortiz2015hapt}. The original DePedo protocol remains blocked~\cite{shao2018depedo}.\footnote{\href{https://github.com/DB-Ducbao113/Aetron/blob/60e6380a7ca27fd06857a25ac98cf62e42281c21/docs/research/WP08_RESULTS_20261201.md}{Xu label and reproduction evidence} and \href{https://github.com/DB-Ducbao113/Aetron/blob/5cfbbacbc699a59643e5cb94f261e9e337f2b613/docs/research/WP08_WP09_NOISE_CONTRAST_RESULTS_20261201.md}{stationary and nuisance remediation evidence}.}
+
+\subsection{Cadence and step-length estimands}
+
+On 1,502 matched ULISS strides across six tracks and two people, the historical count-window replay gives 19.23~steps/min MAE and the fixed spectral replay gives 7.64~steps/min. The reference is derived from same-foot stride timing. This uses a common support and a spectral method informed by Renaudin et al.~\cite{fu2023uliss,renaudin2012step}. The Oxford replay uses 12 recordings, 2,347 one-second evaluation endpoints, and six-second trailing windows. A causal detector-arrival proxy gives 12.05~steps/min MAE. The historical 11.20~steps/min value uses a different event and cadence pipeline with the same offered windows~\cite{salvi2018oxford}. These distinct pipelines do not isolate the effect of one cadence rule. Unavailable cadence remains an explicit runtime state. Device onset and settling delay remain unmeasured.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Exposed step-length evaluation with separate cohort fits and ULISS reference. Lower per-step MAE is better.}
+\label{tab:stride_loso_benchmark}
+\begin{tabular}{@{}L{.45\linewidth}C{.23\linewidth}C{.24\linewidth}@{}}
+\toprule
+\textbf{Matched cohort and analysis} & \textbf{Height ratio MAE (cm)} & \textbf{Adaptive MAE (cm)} \\
+\midrule
+Walking, 114 sessions / 10 people, LOSO refit~\cite{vezocnik2021sle} & 9.51 & 8.61 \\
+Running, 84 trials / 28 people, LOSO refit~\cite{fukuchi2017public} & 20.42 & 17.80 \\
+ULISS, historical count-window adaptation~\cite{fu2023uliss} & 9.54 & 10.95 \\
+ULISS, historical spectral adaptation~\cite{fu2023uliss} & 9.54 & 10.12 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+LOSO denotes leave-one-subject-out. The refits assess the functional form of Renaudin Eq.~8 at per-step scale, with adverse strata retained. Its published 5.7\% and 4.2\% outcomes are total-distance errors under the NavCube protocol and are not estimates of the per-step error used here~\cite{renaudin2012step}. The ULISS length reference divides the foot-tracker stride by two. Its height ratio has lower MAE than both adaptive versions, which retain fallback outside their supported intervals. These replays leave indoor total-route efficacy and Running step-derived authority unresolved.
+
+\section{Stop Detection, Reconstruction, and Workout Metrics}
+\label{sec:eval_calorie_drift}
+
+\subsection{STOP epoch classification and transition timing (H2)}
+
+The fixed STAGA replay uses the exposed chronological slice $[20{,}000,40{,}000)$ with 13,910 diary-labeled STOP epochs and 6,090 TRIP epochs~\cite{spang2022staga}. STOP is the positive class. The epoch F1 is $2\mathrm{TP}/(2\mathrm{TP}+\mathrm{FP}+\mathrm{FN})$. A false onset enters predicted STOP while truth is TRIP. False-onset rates use 262.935 elapsed hours including gaps. Matched transition delay is conditional on the matches for each comparator. Coarse diary labels and different matched sets limit paired latency interpretation.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{H2 fixed STAGA replay. The columns are the legacy speed gate and the fixed causal IMM research comparator.}
+\label{tab:staga_dbscan_benchmark}
+\begin{tabular}{@{}L{.54\linewidth}C{.18\linewidth}C{.18\linewidth}@{}}
+\toprule
+\textbf{Measure} & \textbf{Legacy} & \textbf{IMM} \\
+\midrule
+STOP epoch F1 (\%) & 82.8084 & 93.7438 \\
+False STOP epochs & 453 & 1,087 \\
+False onsets (per elapsed hour) & 277 (1.0535) & 270 (1.0269) \\
+Predicted STOP bouts overlapping TRIP & 289 & 312 \\
+STOP matched / median delay & 78/81 / 20 s & 74/81 / 20 s \\
+Resume matched / median delay & 70/81 / 5 s & 79/81 / 20 s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The higher IMM epoch F1 coexists with more falsely labeled STOP epochs and slower matched resume estimates on different sets. H2 is deferred for its original RTK-labeled claim and live exercise adoption. The separate offline Spang author pipeline returns 97.3992\% GPS-only STOP epoch F1 after merging versus 97.10\% reported by the paper. Window and interval differences leave original reproduction partial. Offline mobility STOP segmentation, the causal Zheng and IMM research comparisons, and exercise Auto-Pause use different protocols~\cite{spang2022classifier,zheng2009mining,blom1988imm}. Synthetic Record controls document the conflict between Forest Oak's nominal 10~s publication interval and the 3~s step-fallback inactivity and 8~s watchdog policies. These settings are not observed user-facing detection times.\footnote{\href{https://github.com/DB-Ducbao113/Aetron/blob/60e6380a7ca27fd06857a25ac98cf62e42281c21/docs/research/WP12_RECORD_TARGETED_20261201.md}{Causal Record timing fixtures} and \href{https://github.com/DB-Ducbao113/Aetron/blob/5cfbbacbc699a59643e5cb94f261e9e337f2b613/docs/research/P7_INDEPENDENT_HYPOTHESIS_VERIFICATION_20261201.md}{H2 metric and event arithmetic}.}
+
+\subsection{Display reconstruction and local cache}
+
+The S2 shape-preserving display interpolation matches the Fritsch--Carlson numerical example within $10^{-10}$ on the pinned fixture~\cite{fritsch1980pchip}. In the retained common masked-RTK comparison, its position RMSE is 2.116~m versus 2.108~m for linear on 2,150 Walking epochs, and 4.481~m versus 4.448~m on 1,105 Cycling epochs. Three Cycling routes have zero masked matches. The Czerwi\'nski end-to-end wearable protocol remains unreproduced~\cite{czerwinski2026reconstruction}. The app retains S2 for display. Synthetic geometry contributes zero recorded distance. Google Polyline encoding at precision 6 applies to the local cache of backend-confirmed display routes. Cloud geometry is represented by coordinate arrays~\cite{google2024polyline}.
+
+\subsection{Metric availability and gross energy}
+
+Dart and Deno lookup tests reconcile 35 Compendium codes and 38 table rows, including slow-running code 12026 (3.3 MET), plus the 9,000-point boundary grid~\cite{herrmann2024compendium}. The profile uses engineering speed bands and a gross energy estimate. Applicable controls at 999, 1,900, and 2,000~ms exercise exact elapsed rates and coverage-aware metrics across storage, synchronization data, worker and readers. Elapsed average speed and pace use recorded metres and eligible active elapsed time. Moving rate and gross estimated kcal require their own matched support and applicable weight. A stored zero sentinel paired with unavailable energy is distinct from a measured zero. Table and cross-runtime arithmetic establish engineering parity. Physiological validation is outside the approved scope.\footnote{\href{https://github.com/DB-Ducbao113/Aetron/blob/19c22acd91bb040876456fe7082ca4e5a695911f/docs/research/P6_FINAL_INDEPENDENT_METRICS_20261201.md}{Accepted exact-millisecond and availability evidence}.}
+
+\section{Runtime Verification and Reserved iPhone Observations}
+\label{sec:eval_verification}
+
+\subsection{Frozen software regression and persistence}
+
+The verified P7 reuse comprises 1,009 Flutter passes, 24 skips, and three failures, 147/147 Deno passes, and zero analyzer issues. The three failures are the shipping Xu stationary control and two tests with unavailable live iPhone database fixtures. The historical skip discrepancy remains unattributed. The independent audit matched ten Git trees, 24 file identities, 245 named digests, 580 individual ShakeUnlock files, and 34 P6 receipts. The Flutter reporter lacks complete process arguments and environment. The cached Deno run lacks a tracked transitive lock. These checks establish retained evidence identity within scope.\footnote{\href{https://github.com/DB-Ducbao113/Aetron/blob/5cfbbacbc699a59643e5cb94f261e9e337f2b613/docs/research/P7_FINAL_DETERMINISTIC_REGRESSION_20261201.md}{Independent regression verification and retained commands}.}
+
+Original and separately normalized fixture outcomes stay visible. Exact-ID acknowledgment S2 was 3/4 on the original fixtures and 4/4 under the reviewed adapter. Motion ownership was 7/9 original and 9/9 adapted. Retained numerical metrics results were 19/26 and 48/52 original versus 26/26 and 52/52 after explicit support ownership was supplied. These pairs use separate test assumptions. Saved GPS custody passes 28/28 checked totals. Historical and corrected worker selection preserve canonical distance in 20/23 and 19/23 cases, respectively. Both preserve canonical time and count for all 23 cases. All 23 client distance/count and raw-payload locks remain intact. The additional rejection applies the existing worker Walking speed cap to the two-second compatibility moving-time value. The client archive retains 8.295~m, 11 steps, and three intervals. The active exact-key first-write provenance invariant EC-P6-03 fails, with 6/7 cases passing and audit legs dependent on arrival order. The separate local custody prototype remains inactive. Hosted deployment and Verified false-accept and false-reject calibration remain blocked.
+
+\subsection{Simulator preparation and physical status}
+
+The P8 preparation review accepted one synthetic Walking control on a frozen iPhone 17 Pro Simulator Debug build. The ordinary first Start showed a location permission blocker. After simulator-only grants, the app exercised Start, manual Pause/Resume, Finish, Summary and History. A single unsynced local workout survived mock endpoint errors and a relaunch, with byte-identical copied Isar snapshots. Backend writes returned HTTP 503; successful retry evidence came from separate host mock tests. This control describes simulator UI and durability only. Running and Cycling were visible mode selections. Physical sensor delivery, first-use behavior, timing, hosted processing and field efficacy remain unobserved.\footnote{\href{https://github.com/DB-Ducbao113/Aetron/blob/c62fc93c7135407cc69169b752083d6f1999775b/docs/research/P8_SIMULATOR_FUNCTIONAL_VERIFICATION_20261201.md}{Simulator scope and verified readback}.}
+
+The physical protocol reserves three workouts on one identified iPhone. Actual installed artifact, version and full fingerprint, device and iOS, and permission state are pending field preflight. Per-run observations also require the reference method, device and app timestamps, source and metric availability, and evidence locators. Start, manual Pause/Resume, Stop, Summary, History, local persistence, and authorized cloud readback require separate observations for each workout. The native permission and fallback contract, screen-lock continuity, and deployed worker and schema identities remain unverified on the intended deployment. Running metric authority remains subject to the owner decision.\footnote{\href{https://github.com/DB-Ducbao113/Aetron/blob/d59d835977553752bd14a9755ffdaf3208fcb832/docs/research/RESEARCH_EXECUTION_STATUS.md}{Controlling supervisor verdict} and \href{https://github.com/DB-Ducbao113/Aetron/blob/60e6380a7ca27fd06857a25ac98cf62e42281c21/docs/research/P8_IPHONE_FUNCTIONAL_PROTOCOL_20261201.md}{physical protocol}.}
+
+\begin{center}
+\begin{minipage}{\linewidth}
+\centering
+\small
+\captionsetup{hypcap=false}
+\captionof{table}{Reserved P8 physical observations, grouped by the prescribed workout.}
+\label{tab:p8_physical_scenarios}
+\begin{tabular}{@{}L{.17\linewidth}C{.07\linewidth}L{.48\linewidth}L{.18\linewidth}@{}}
+\toprule
+\textbf{Workout} & \textbf{ID} & \textbf{Physical observation reserved} & \textbf{Status} \\
+\midrule
+R01 Walking & F01 & Stand still, check false steps and metres and stationary support. & NOT TESTED \\
+& F02 & Shake while stationary, inspect counts and pause transitions. & NOT TESTED \\
+& F03 & Walk slowly for 100 manually counted steps. & NOT TESTED \\
+& F04 & Walk a known-length route if feasible. & NOT TESTED \\
+& F05 & Change Walking speed, observe pace, cadence and delay. & NOT TESTED \\
+& F06 & Walk, stop and resume, observe Auto-Pause/Resume. & NOT TESTED \\
+& F07 & Shake then walk, observe recovery and false steps. & NOT TESTED \\
+& F10 & Go outdoors, indoors, then outdoors, inspect advice and source recovery. & NOT TESTED \\
+\midrule
+R02 Running & F08 & Run a known-length segment, record GNSS and step-source status. & NOT TESTED \\
+& F11 & Observe natural weak GNSS and recovery if available. & NOT TESTED \\
+& F12 & Lock the screen while recording, check continuity and flush. & NOT TESTED \\
+\midrule
+R03 Cycling & F09 & Cycle a known-length route, check speed and zero pedestrian metres. & NOT TESTED \\
+& F13 & Disconnect/reconnect while safely stopped, inspect offline save and retry. & NOT TESTED \\
+& F14 & Ride continuously, record continuity and measured resources if available. & NOT TESTED \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{center}
+
+\section{Consolidated Evaluation Summary}
+\label{sec:eval_summary}
+
+The evidence supports GNSS-first ownership, advisory IOD and scoped metric and custody contracts. H1 and H2 remain deferred. H3 fails its joint screen and H4 retains only its exposed heading result. Xu stationary noise, first-write provenance and G08 remain failed. Z3/G06 remain blocked. All fourteen physical scenarios are untested. Formal P9 closure and release remain gated.

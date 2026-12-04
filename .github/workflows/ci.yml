@@ -28,6 +28,11 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter test --exclude-tags external-data
+      - name: Build web distribution assets
+        run: |
+          flutter build web --release --no-pub --base-href /
+          test -f build/web/index.html
+          test -f build/web/terms.html
 
   isar-native:
     name: Isar persistence and ownership on macOS
@@ -62,7 +67,7 @@ jobs:
         run: |
           find supabase/functions -mindepth 2 -maxdepth 2 -name index.ts -print0 \
             | xargs -0 -n1 deno check
-      - run: deno test --allow-env supabase/functions
+      - run: deno test --allow-env --allow-read=../test/helpers/benchmark supabase/functions
 
   database:
     name: Database migrations, lint and RLS tests

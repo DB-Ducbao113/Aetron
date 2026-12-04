@@ -1,0 +1,1448 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math' as math;
+
+import 'package:crypto/crypto.dart';
+import 'package:fitness_exercise_application/core/providers/app_providers.dart';
+import 'package:fitness_exercise_application/core/services/environment_detector.dart';
+import 'package:fitness_exercise_application/core/services/location_tracking_service.dart';
+import 'package:fitness_exercise_application/core/services/sensor/forest_oak_step_detector.dart';
+import 'package:fitness_exercise_application/core/services/sensor/mock_step_sensor_adapter.dart';
+import 'package:fitness_exercise_application/core/services/sensor/research_walking_step_sensor_adapter.dart';
+import 'package:fitness_exercise_application/core/services/sensor/step_sensor_types.dart';
+import 'package:fitness_exercise_application/core/services/step_tracking_service.dart';
+import 'package:fitness_exercise_application/features/iod/data/datasources/iod_sensor_acquisition_service.dart';
+import 'package:fitness_exercise_application/features/iod/data/datasources/native_sensor_platform_channel.dart';
+import 'package:fitness_exercise_application/features/iod/data/repositories/iod_experiment_storage.dart';
+import 'package:fitness_exercise_application/features/iod/domain/models/iod_record_entry.dart';
+import 'package:fitness_exercise_application/features/iod/presentation/providers/iod_controller.dart';
+import 'package:fitness_exercise_application/features/settings/presentation/providers/settings_preferences_providers.dart';
+import 'package:fitness_exercise_application/features/workout/data/datasources/remote/raw_tracking_remote_datasource.dart';
+import 'package:fitness_exercise_application/features/workout/data/datasources/remote/workout_processing_remote_datasource.dart';
+import 'package:fitness_exercise_application/features/workout/data/datasources/remote/workout_remote_datasource.dart';
+import 'package:fitness_exercise_application/features/workout/data/local/schema/local_gps_point.dart';
+import 'package:fitness_exercise_application/features/workout/data/local/schema/local_step_interval.dart';
+import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
+import 'package:fitness_exercise_application/features/workout/domain/repositories/workout_repository.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_providers.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_recording_coordinator.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_session_state.dart';
+import 'package:fitness_exercise_application/features/workout/providers/workout_providers_infra.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:sensors_plus/sensors_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+const _fixture = 'docs/research/wp12_shared_replay_fixture_20261201.json';
+const _sha256 =
+    'f3297d0228aa741cb5456b6c70f6e0fe479fd48db91383b907c4f3ae6dac829e';
+const _workerFixture = 'docs/research/wp05_record_worker_fixture_20261201.json';
+const _workerSha256 =
+    'ae22fef695783bf0f3e6232d5261ed4066bc00bb6af8b9247d4376d22fa5996d';
+const _contractFixture = 'docs/research/wp14_contract_fixture_20261201.json';
+const _contractSha256 =
+    '10365e4fde6ae12aa5854d8a11ed557b002080c6e732f0c6152e53d2ea0c08f8';
+const _futureFixture =
+    'docs/research/wp14_future_ingress_fixture_20261201.json';
+const _futureSha256 =
+    '7a0a2f5d9f79a59dade7e68cfa32bf6343b1af38d82d461fcc62031d2150fdf0';
+const _serviceFixture = 'docs/research/wp14_step_service_fixture_20261201.json';
+const _serviceSha256 =
+    '80c7f24c2d71096c2c15b9248186b4b3f038a0b1a1f5f27eb4c5c95c696d034b';
+const _sensorChannel = 'dev.fluttercommunity.plus/sensors';
+typedef _Row = Map<String, dynamic>;
+
+void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+  final futureIngress = Platform.environment['AETRON_WP14_FUTURE'] == 'true';
+  final serviceIngress =
+      Platform.environment['AETRON_WP14_STEP_SERVICE'] == 'true';
+  final contract =
+      serviceIngress ||
+      futureIngress ||
+      Platform.environment['AETRON_WP14_CONTRACT'] == 'true';
+  final strict = Platform.environment['AETRON_WP14_STRICT'] == 'true';
+  final followingLeg =
+      Platform.environment['AETRON_WP05_RECORD_FOLLOWING'] == 'true';
+  final bytes = File(
+    serviceIngress
+        ? _serviceFixture
+        : futureIngress
+        ? _futureFixture
+        : contract
+        ? _contractFixture
+        : (followingLeg ? _workerFixture : _fixture),
+  ).readAsBytesSync();
+  final expectedDigest = serviceIngress
+      ? _serviceSha256
+      : futureIngress
+      ? _futureSha256
+      : contract
+      ? _contractSha256
+      : (followingLeg ? _workerSha256 : _sha256);
+  if (sha256.convert(bytes).toString() != expectedDigest) {
+    throw StateError('Record replay fixture SHA-256 mismatch');
+  }
+  final fixture = jsonDecode(utf8.decode(bytes)) as _Row;
+  final origin = DateTime.parse(fixture['origin_utc'] as String);
+  final defaults = (fixture['defaults'] as _Row)['gps'] as _Row;
+  final sourceCases = (fixture['cases'] as List).cast<_Row>();
+  final cadenceControl =
+      Platform.environment['AETRON_WP11_CADENCE_CONTROL'] == 'true';
+  if (contract && (followingLeg || cadenceControl)) {
+    throw StateError('WP-14 contracts use their own fixed membership');
+  }
+  if (cadenceControl && followingLeg) {
+    throw StateError('Cadence and following-leg comparisons are separate');
+  }
+  final cadenceBase = cadenceControl
+      ? sourceCases.singleWhere(
+          (caseRow) => caseRow['id'] == 'C01-immediate-control',
+        )
+      : null;
+  final captureControl =
+      Platform.environment['AETRON_WP12_CAPTURE_CONTROL'] == 'true';
+  if (captureControl && (contract || followingLeg || cadenceControl)) {
+    throw StateError('Capture-time cases need their own result file');
+  }
+  final cases = captureControl
+      ? _captureCases()
+      : cadenceBase == null
+      ? sourceCases
+      : [
+          {...cadenceBase, 'id': 'W11-cadence-absent', 'height_cm': 175.0},
+          {
+            ...cadenceBase,
+            'id': 'W11-cadence-120spm',
+            'height_cm': 175.0,
+            'synthetic_cadence_spm': 120,
+          },
+        ];
+  final output = Platform.environment['AETRON_WP12_RECORD_OUTPUT'];
+
+  test('approved Record replay fixture identity', () {
+    expect(sha256.convert(bytes).toString(), expectedDigest);
+    expect(
+      cases.length,
+      contract
+          ? (serviceIngress ? 2 : (futureIngress ? 6 : 23))
+          : (captureControl
+                ? 9
+                : (cadenceControl ? 2 : (followingLeg ? 3 : 17))),
+    );
+  });
+
+  testWidgets('Running uses native count and cadence during GPS loss', (tester) async {
+    final wallStart = tester.binding.clock.now();
+    Duration elapsed() => tester.binding.clock.now().difference(wallStart);
+    DateTime now() => origin.add(elapsed());
+    final observations = await _replay(
+      tester,
+      {
+        'id': 'running-native-with-xu-observations',
+        'mode': 'Running',
+        'height_cm': 175.0,
+        'synthetic_cadence_spm': 168,
+        'events': [
+          {'kind': 'start_gps', 'receipt_ms': 0},
+          {'kind': 'gps', 'receipt_ms': 100, 'capture_ms': 100},
+          {
+            'kind': 'step_delivery',
+            'receipt_ms': 1500,
+            'capture_ms': 1400,
+            'delta_steps': 0,
+            'observed_xu_steps': 5,
+            'source': 'xu',
+          },
+          {
+            'kind': 'step_delivery',
+            'receipt_ms': 13000,
+            'capture_ms': 12900,
+            'delta_steps': 8,
+            'source': 'native',
+          },
+          {
+            'kind': 'step_delivery',
+            'receipt_ms': 13300,
+            'capture_ms': 13200,
+            'delta_steps': 0,
+            'observed_xu_steps': 3,
+            'source': 'xu',
+          },
+          {'kind': 'stop', 'receipt_ms': 14500},
+        ],
+      },
+      origin,
+      defaults,
+      now,
+      elapsed,
+    );
+    final rows = (observations['observations'] as List).cast<_Row>();
+    final firstXu = rows[2];
+    final native = rows[3];
+    final secondXu = rows[4];
+    expect(firstXu['steps'], 0);
+    expect(firstXu['source'], 'gps');
+    expect(native['steps'], 8);
+    expect(native['current_cadence_spm'], 168);
+    expect(native['source'], 'step_fallback');
+    expect(native['step_distance_m'], greaterThan(0));
+    expect(secondXu['xu_steps'], 8);
+    expect(secondXu['steps'], 8);
+    expect(secondXu['current_cadence_spm'], 168);
+    expect(secondXu['step_distance_m'], native['step_distance_m']);
+    expect(secondXu['raw_steps'], 16);
+    final saved = (observations['persisted'] as List).last as _Row;
+    expect(saved['steps'], 8);
+    expect(saved['distance_km'], greaterThan(0));
+    final workerPath = Platform.environment['AETRON_P0_WORKER_INPUT'];
+    if (workerPath != null) {
+      File(workerPath).writeAsStringSync(jsonEncode(observations['worker_input']));
+    }
+  });
+
+  testWidgets(
+    'Walking rejects fully bracketed stationary Oak counts and keeps recovery',
+    (tester) async {
+      final wallStart = tester.binding.clock.now();
+      Duration elapsed() => tester.binding.clock.now().difference(wallStart);
+      DateTime now() => origin.add(elapsed());
+      _Row gps(int ms, double speed, double lat) => {
+        'kind': 'gps',
+        'receipt_ms': ms,
+        'capture_ms': ms,
+        'speed_ms': speed,
+        'lat': lat,
+      };
+      _Row oak(int ms, int delta, List<List<int>> support) => {
+        'kind': 'step_delivery',
+        'receipt_ms': ms,
+        'capture_ms': ms,
+        'delta_steps': delta,
+        'support': support,
+      };
+      final observations = await _replay(
+        tester,
+        {
+          'id': 'W14-walking-stationary-oak-custody',
+          'mode': 'Walking',
+          'synthetic_cadence_spm': 66,
+          'events': [
+            {'kind': 'start_gps', 'receipt_ms': 0},
+            for (var ms = 100; ms <= 6100; ms += 1000) gps(ms, 0, 10),
+            oak(6200, 5, [
+              [2100000, 5100000],
+            ]),
+            oak(6250, 2, [
+              [5800000, 6240000],
+            ]),
+            gps(7100, 0.35, 10.000003),
+            gps(8100, 0.35, 10.000006),
+            gps(9100, 0.35, 10.000009),
+            oak(9200, 3, [
+              [5600000, 6000000],
+              [7000000, 9100000],
+            ]),
+            gps(10100, 0.8, 10.000016),
+            gps(11100, 1.2, 10.000027),
+            oak(11200, 4, [
+              [10000000, 11000000],
+            ]),
+            {'kind': 'stop', 'receipt_ms': 12000},
+          ],
+        },
+        origin,
+        defaults,
+        now,
+        elapsed,
+      );
+      final rows = (observations['observations'] as List).cast<_Row>();
+      _Row at(int ms) => rows.singleWhere((row) => row['receipt_ms'] == ms);
+      expect(at(6200)['steps'], 0, reason: 'stationary count has no authority');
+      expect(at(6200)['raw_steps'], 5, reason: 'preserve the raw observation');
+      expect(at(6200)['moving_sec'], 0);
+      expect(at(6200)['step_distance_m'], 0);
+      expect(at(6200)['current_cadence_spm'], 0);
+      expect(
+        at(6250)['steps'],
+        2,
+        reason: 'unbracketed onset remains eligible',
+      );
+      expect(
+        at(9200)['steps'],
+        5,
+        reason: 'mixed slow walking stays indivisible',
+      );
+      expect(
+        at(11200)['steps'],
+        9,
+        reason: 'genuine recovery adds only new steps',
+      );
+      expect(at(11200)['gps_distance_m'], greaterThan(0));
+      expect(at(11200)['current_cadence_spm'], 66);
+      final saved = (observations['persisted'] as List).last as _Row;
+      expect(saved['steps'], 9);
+      final raw =
+          (observations['worker_input'] as _Row)['rawStepIntervals'] as List;
+      expect(raw.map((row) => [row['device_source'], row['steps_count']]), [
+        ['forestOak_stationary_observational', 5],
+        ['forestOak', 2],
+        ['forestOak', 3],
+        ['forestOak', 4],
+      ]);
+    },
+  );
+
+  final results = <_Row>[];
+  for (final entry in cases) {
+    testWidgets(entry['id'] as String, (tester) async {
+      final wallStart = tester.binding.clock.now();
+      Duration elapsed() => tester.binding.clock.now().difference(wallStart);
+      DateTime now() => origin.add(elapsed());
+      final timers = <_Row>[];
+      final observations = await runZoned(
+        () => _replay(tester, entry, origin, defaults, now, elapsed),
+        zoneSpecification: ZoneSpecification(
+          createPeriodicTimer: (self, parent, zone, interval, callback) {
+            final site = StackTrace.current
+                .toString()
+                .split('\n')
+                .firstWhere(
+                  (line) =>
+                      line.contains('record_providers.dart') ||
+                      line.contains('iod_sensor_acquisition_service.dart'),
+                  orElse: () => 'other',
+                );
+            final sequence = timers.length;
+            timers.add({
+              'registration': sequence,
+              'receipt_ms': elapsed().inMilliseconds,
+              'interval_ms': interval.inMilliseconds,
+              'source': site.trim(),
+              'callbacks_ms': <int>[],
+            });
+            return parent.createPeriodicTimer(zone, interval, (timer) {
+              (timers[sequence]['callbacks_ms'] as List<int>).add(
+                elapsed().inMilliseconds,
+              );
+              callback(timer);
+            });
+          },
+        ),
+      );
+      if (captureControl) {
+        final saved = (observations['persisted'] as List).last as _Row;
+        final pauseChanges = <(int, bool)>[];
+        var wasPaused = false;
+        final transitions = (observations['state_transitions'] as List)
+            .cast<_Row>();
+        for (final row in transitions) {
+          if (row['status'] != 'active') continue;
+          final isPaused = row['auto_pause'] as bool;
+          if (isPaused == wasPaused) continue;
+          pauseChanges.add((row['receipt_ms'] as int, isPaused));
+          wasPaused = isPaused;
+        }
+        expect(
+          pauseChanges,
+          entry['expected_pause_changes'],
+          reason: 'Pause transitions follow current capture evidence',
+        );
+        expect(saved['duration_sec'], entry['expected_elapsed_sec'] ?? 21);
+        expect(saved['moving_sec'], entry['expected_moving_sec']);
+        expect(saved['steps'], entry['expected_steps']);
+        expect(
+          saved['distance_km'],
+          closeTo(
+            (entry['expected_steps'] as int) * 0.754066389702336 / 1000,
+            1e-12,
+          ),
+        );
+      }
+      if (entry['id'] == 'C03-running-xu') {
+        final records = (observations['observations'] as List).cast<_Row>();
+        final delivery = records.firstWhere((r) => r['receipt_ms'] == 1990);
+        expect(delivery['xu_steps'], 5, reason: 'keep detector evidence');
+        expect(delivery['steps'], 0);
+        expect(delivery['current_cadence_spm'], 0);
+        expect(delivery['step_distance_m'], 0);
+        final saved = (observations['persisted'] as List).last as _Row;
+        expect(saved['steps'], 0);
+        expect(saved['distance_km'], 0);
+      }
+      results.add({
+        'id': entry['id'],
+        'mode': entry['mode'],
+        'timers': timers,
+        ...observations,
+      });
+      if (contract && strict) {
+        expect(observations['contract_failures'], isEmpty);
+      }
+    });
+  }
+  tearDownAll(() {
+    if (output != null) {
+      File(
+        output,
+      ).writeAsStringSync(const JsonEncoder.withIndent('  ').convert(results));
+    }
+  });
+}
+
+// Fixed 100 Hz synthetic input. The candidates transport identical positive
+// intervals from the actual Oak detector. No episode label enters Record.
+List<_Row> _captureCases() {
+  _Row event(int ms, String kind, [Map<String, Object?> data = const {}]) => {
+    'receipt_ms': ms,
+    'kind': kind,
+    'capture_ms': ms,
+    ...data,
+  };
+
+  _Row makeCase(
+    String id, {
+    required bool batch,
+    bool withStop = false,
+    bool slow = false,
+    bool delayQuiet = false,
+    bool loseCapture = false,
+  }) {
+    final detector = ForestOakStepDetector();
+    final reports = <(int, int, List<(int, int)>)>[];
+    final events = [event(0, 'start_step_only')];
+    final endMs = loseCapture ? 14000 : 20530;
+    for (var ms = 0; ms <= endMs; ms += 10) {
+      final quiet =
+          (withStop && ms >= 6000 && ms < 14000) || (slow && ms < 2000);
+      final frequency = slow ? 1.55 : 2.0;
+      final z =
+          9.80665 +
+          (quiet ? 0 : 3.2 * math.sin(2 * frequency * math.pi * ms / 1000));
+      final count = detector.addSample(ms * 1000, 0, 0, z);
+      if (detector.activityEpoch case final epoch?) {
+        final delay = delayQuiet && epoch.isQuiet ? 6000 : 0;
+        events.add(event(ms + 1 + delay, 'oak_activity', {
+          'capture_ms': ms,
+          'epoch_end_ms': epoch.endUs ~/ 1000,
+          'quiet': epoch.isQuiet,
+        }));
+      }
+      final spans = [
+        for (final span in detector.movingIntervals) (span.startUs, span.endUs),
+      ];
+      if (count != 0 || spans.isNotEmpty) reports.add((ms, count, spans));
+    }
+    final count = detector.finishBout();
+    final spans = [
+      for (final span in detector.movingIntervals) (span.startUs, span.endUs),
+    ];
+    if (count != 0 || spans.isNotEmpty) reports.add((endMs, count, spans));
+
+    var observedUs = 0;
+    var countTotal = 0;
+    for (final (receipt, count, spans) in reports) {
+      countTotal += count;
+      for (final (start, end) in spans) {
+        observedUs += end - start;
+      }
+      if (batch || spans.isEmpty) {
+        events.add(
+          event(receipt + 5, 'step_delivery', {
+            'capture_ms': receipt,
+            'source': 'oak',
+            'delta_steps': count,
+            'support': spans,
+          }),
+        );
+      } else {
+        for (var i = 0; i < spans.length; i++) {
+          final until = (spans[i].$2 + 999) ~/ 1000;
+          events.add(
+            event(until + 5, 'step_delivery', {
+              'capture_ms': until,
+              'source': 'oak',
+              'delta_steps':
+                  count ~/ spans.length + (i < count % spans.length ? 1 : 0),
+              'support': [spans[i]],
+            }),
+          );
+        }
+      }
+    }
+    events.sort(
+      (a, b) => (a['receipt_ms'] as int).compareTo(b['receipt_ms'] as int),
+    );
+    events.add(event(21550, 'stop'));
+    final observedSeconds = observedUs ~/ 1000000;
+    if (withStop
+        ? (observedSeconds <= 0 || observedSeconds >= 19)
+        : observedSeconds < (slow ? 10 : 18)) {
+      throw StateError('Synthetic capture support is outside its fixed guard');
+    }
+    return {
+      'id': id,
+      'mode': 'Walking',
+      'events': events,
+      'expected_moving_sec': observedSeconds,
+      'expected_steps': countTotal,
+      'expected_pause_changes': [
+        if (withStop && !delayQuiet) (10000, true),
+        if (withStop && !delayQuiet && !loseCapture) (16000, false),
+      ],
+    };
+  }
+
+  return [
+    makeCase('capture-control-batch', batch: true),
+    makeCase('capture-control-immediate', batch: false),
+    makeCase('capture-control-stop-restart', batch: true, withStop: true),
+    makeCase('capture-control-stop-immediate', batch: false, withStop: true),
+    makeCase('capture-control-slow-batch', batch: true, slow: true),
+    makeCase('capture-control-slow-immediate', batch: false, slow: true),
+    makeCase(
+      'capture-control-delayed-quiet',
+      batch: true,
+      withStop: true,
+      delayQuiet: true,
+    ),
+    makeCase(
+      'capture-control-loss-after-stop',
+      batch: true,
+      withStop: true,
+      loseCapture: true,
+    ),
+    {
+      'id': 'capture-control-gps-seed-after-stop',
+      'mode': 'Walking',
+      'events': [
+        event(0, 'start_gps'),
+        event(20, 'fixture_select_step_fallback'),
+        for (final end in [1000, 2000, 3000, 4000])
+          event(end + 1, 'oak_activity', {
+            'capture_ms': end,
+            'epoch_end_ms': end,
+            'quiet': true,
+          }),
+        event(4500, 'gps', {'speed_ms': 1.2, 'lat': 10.000015}),
+        event(5000, 'stop'),
+      ],
+      'expected_pause_changes': [(4000, true), (4500, false)],
+      'expected_elapsed_sec': 5,
+      'expected_moving_sec': 0,
+      'expected_steps': 0,
+    },
+  ];
+}
+
+Future<_Row> _replay(
+  WidgetTester tester,
+  _Row entry,
+  DateTime origin,
+  _Row defaults,
+  DateTime Function() clock,
+  Duration Function() elapsed,
+) async {
+  var wallOffset = Duration.zero;
+  DateTime now() => clock().add(wallOffset);
+  final isContract = (entry['id'] as String).startsWith('W14-');
+  final locations = _Locations();
+  final steps = _StepUpdates(entry['synthetic_cadence_spm'] as int?);
+  final sensors = entry['real_steps'] == true
+      ? _StepTransport(rawOak: entry['raw_oak'] == true)
+      : null;
+  final remote = _NoRemote();
+  final repository = _Sessions();
+  final rawGps = <LocalGPSPoint>[];
+  final rawSteps = <LocalStepInterval>[];
+  final iod = IodSensorAcquisitionService(
+    now: now,
+    nativeChannel: NativeSensorPlatformChannel(isAndroidOverride: false),
+  );
+  final coordinator = _HealthProbe(
+    rawTracking: remote,
+    workoutRemote: remote,
+    processingRemote: remote,
+    currentUserId: () => null,
+    snapshotClock: now,
+    persistGps: (point) async => rawGps.add(point),
+    persistStep: (interval) async => rawSteps.add(interval),
+  );
+  final container = ProviderContainer(
+    overrides: [
+      currentUserIdProvider.overrideWith((ref) => null),
+      metricUnitsPreferenceProvider.overrideWith((ref) => true),
+      workoutRepositoryProvider.overrideWithValue(repository),
+      workoutRecordingCoordinatorProvider.overrideWithValue(coordinator),
+      locationTrackingServiceProvider.overrideWithValue(locations),
+      stepTrackingServiceProvider.overrideWithValue(sensors?.service ?? steps),
+      workoutRecordingClockProvider.overrideWithValue((
+        now: now,
+        stopwatch: tester.binding.clock.stopwatch,
+      )),
+      iodAcquisitionServiceProvider.overrideWithValue(iod),
+      iodStorageProvider.overrideWithValue(_IodMemory()),
+    ],
+  );
+  final events = (entry['events'] as List).cast<_Row>();
+  final activity = entry['mode'] as String;
+  final observed = <_Row>[];
+  final transitions = <_Row>[];
+  final contractFailures = <_Row>[];
+  final messenger =
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+  const pressure = '$_sensorChannel/barometer';
+  final channels = [
+    const MethodChannel('$_sensorChannel/method'),
+    for (final channel in [
+      'user_accel',
+      'magnetometer',
+      'gyroscope',
+      'barometer',
+    ])
+      MethodChannel('$_sensorChannel/$channel'),
+  ];
+  for (final channel in channels) {
+    messenger.setMockMethodCallHandler(channel, (_) async => null);
+  }
+
+  final listener = container.listen(workoutSessionProvider, (
+    previous,
+    current,
+  ) {
+    if (previous?.status != current.status ||
+        previous?.recordingSource != current.recordingSource ||
+        previous?.isAutoPaused != current.isAutoPaused ||
+        previous?.isGpsSignalWeak != current.isGpsSignalWeak) {
+      transitions.add({
+        'receipt_ms': elapsed().inMilliseconds,
+        'status': current.status.name,
+        'source': current.recordingSource,
+        'auto_pause': current.isAutoPaused,
+        'gps_weak': current.isGpsSignalWeak,
+        'moving_sec': current.movingTimeSeconds,
+      });
+    }
+  });
+  final notifier = container.read(workoutSessionProvider.notifier);
+  if (entry['height_cm'] case final double height) {
+    notifier.setUserProfile(heightCm: height);
+  }
+  DateTime stamp(int ms) => origin.add(Duration(milliseconds: ms));
+  int? pressureCaptureMs;
+
+  try {
+    for (final event in events) {
+      final receipt = event['receipt_ms'] as int;
+      await tester.pump(Duration(milliseconds: receipt) - elapsed());
+      final kind = event['kind'] as String;
+      final capture = event['capture_ms'] as int?;
+      final stateBefore = container.read(workoutSessionProvider);
+      final routeBefore = stateBefore.routePoints.length;
+      final recoveryBefore = coordinator.recoveries;
+      final rawBefore = rawGps.length;
+      Future<void> completeLifecycle(Future<void> operation) async {
+        var completed = false;
+        final settled = operation.whenComplete(() => completed = true);
+        for (var turn = 0; turn < 8 && !completed; turn++) {
+          await tester.pump(Duration.zero);
+          if (!completed) {
+            // Let a completed cancellation from the Dart root zone deliver
+            // its continuation while the fixture clock remains fixed.
+            await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+          }
+        }
+        expect(
+          completed,
+          isTrue,
+          reason:
+              '${entry['id']} $kind did not settle at $receipt ms; '
+              'Record state: ${container.read(workoutSessionProvider).status}, '
+              'saved writes: ${repository.saved.length}',
+        );
+        await settled;
+      }
+
+      switch (kind) {
+        case 'start_step_only':
+        case 'start_gps':
+        case 'start':
+          locations.failStartup = kind == 'start_step_only';
+          notifier.startWorkout(activity);
+          await tester.pump(Duration.zero);
+          if (sensors == null) {
+            expect(steps.events.hasListener, activity != 'Cycling');
+          } else {
+            sensors.feedOak(origin, from: 0, through: 0);
+            await tester.pump(Duration.zero);
+          }
+          expect(locations.fixes.hasListener, !locations.failStartup);
+        case 'sensor_count':
+          sensors!.publishCount(event['raw'] as int, stamp(capture!), now());
+        case 'oak_batch':
+          sensors!.feedOak(origin, from: 1, through: 675);
+        case 'oak_handoff':
+          sensors!.raw.addError(StateError('fixture IMU handoff'));
+          for (var turn = 0; turn < 8 && !sensors.os.isStreaming; turn++) {
+            await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+            await tester.pump(Duration.zero);
+          }
+          expect(sensors.os.isStreaming, isTrue);
+        case 'fixture_select_step_fallback':
+          notifier.replayEnvironmentEvent(
+            const ClassifierEvent(
+              TrackingEnvironment.indoor,
+              'fixture conditional fallback',
+              confidence: 1,
+              fallbackSuggested: true,
+            ),
+          );
+        case 'step_delivery':
+          expect(steps.events.hasListener, isTrue);
+          steps.deliver(
+            event['delta_steps'] as int,
+            stamp(capture!),
+            _stepSource(event['source']),
+            motionIntervals: _motionSupport(event['support'], origin),
+            observedXuSteps: event['observed_xu_steps'] as int? ?? 0,
+          );
+        case 'oak_activity':
+          steps.deliver(
+            0,
+            stamp(capture!),
+            StepSensorSource.forestOak,
+            oakActivity: (
+              end: stamp(event['epoch_end_ms'] as int),
+              isQuiet: event['quiet'] as bool,
+            ),
+          );
+        case 'step_dto':
+          steps.forwardDto(
+            event['active'] as int,
+            event['delta_steps'] as int,
+            capture == null ? null : stamp(capture),
+            now(),
+            _stepSource(event['source']),
+          );
+        case 'unowned_step_signal':
+          expect(steps.events.hasListener, isFalse);
+          steps.deliver(5, now(), StepSensorSource.forestOak);
+        case 'wall_offset':
+          wallOffset = Duration(milliseconds: event['wall_offset_ms'] as int);
+        case 'plugin_cumulative':
+          expect(steps.events.hasListener, isTrue);
+          steps.plugin(event['count'] as int, stamp(capture!));
+        case 'gps':
+          for (var turn = 0; turn < 8 && !locations.fixes.hasListener; turn++) {
+            await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+            await tester.pump(Duration.zero);
+          }
+          expect(
+            locations.fixes.hasListener,
+            isTrue,
+            reason: 'GPS service did not resubscribe before $receipt ms',
+          );
+          locations.fixes.add(_position(event, defaults, stamp(capture!)));
+        case 'gps_stream_error':
+          final currentStarts = locations.starts;
+          locations.fixes.addError(StateError('fixture GPS stream error'));
+          for (
+            var turn = 0;
+            turn < 8 && locations.starts == currentStarts;
+            turn++
+          ) {
+            await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+            await tester.pump(Duration.zero);
+          }
+          await tester.pump(Duration.zero);
+          expect(locations.starts, currentStarts + 1);
+          expect(locations.fixes.hasListener, isTrue);
+        case 'pressure':
+          final hpa = (event['hpa'] as num?)?.toDouble() ?? double.nan;
+          if (hpa.isFinite) pressureCaptureMs = capture;
+          await messenger.handlePlatformMessage(
+            pressure,
+            const StandardMethodCodec().encodeSuccessEnvelope([
+              hpa,
+              stamp(capture!).microsecondsSinceEpoch.toDouble(),
+            ]),
+            (_) {},
+          );
+        case 'pause':
+        case 'stop':
+          if (event['future_capture_ms'] case final int futureCapture) {
+            locations.beforeStop = () {
+              expect(
+                container.read(workoutSessionProvider).status,
+                RecordingState.paused,
+              );
+              expect(locations.fixes.hasListener, isTrue);
+              locations.fixes.add(
+                _position(event, defaults, stamp(futureCapture)),
+              );
+            };
+          }
+          if (event['flush_returns_steps'] case final int pending) {
+            steps.flush = () => steps.deliver(
+              pending,
+              stamp(event['flush_capture_ms'] as int),
+              StepSensorSource.forestOak,
+              motionIntervals: _motionSupport(event['flush_support'], origin),
+            );
+          }
+          final done = kind == 'pause'
+              ? notifier.pauseWorkout()
+              : notifier.stopWorkout();
+          await completeLifecycle(done);
+        case 'resume':
+          final done = notifier.resumeWorkout();
+          await completeLifecycle(done);
+        case 'checkpoint':
+        case 'batch_pending':
+          break;
+        default:
+          fail('Unregistered event $kind');
+      }
+      await tester.pump(Duration.zero);
+      final state = container.read(workoutSessionProvider);
+      if (sensors != null) {
+        final exactCount = event['expect_steps'] as int?;
+        if (exactCount != null) expect(state.stepCount, exactCount);
+        if (event['expect_positive_steps'] == true) {
+          expect(state.stepCount, isPositive);
+          sensors.handoffSteps = state.stepCount;
+        }
+        if (event['plus_handoff_steps'] case final int extra) {
+          expect(state.stepCount, sensors.handoffSteps + extra);
+        }
+        if (event['expect_moving'] case final int seconds) {
+          expect(state.movingTimeSeconds, seconds);
+        }
+      }
+      final iodState = container.read(iodControllerProvider);
+      final snapshot = iodState.latestSnapshot;
+      if (kind == 'start_step_only') {
+        expect(state.recordingSource, 'step_fallback');
+      }
+      if (kind == 'gps' && stateBefore.status == RecordingState.active) {
+        expect(rawGps.last.timestamp, stamp(capture!));
+      }
+      if (activity == 'Cycling') {
+        expect(state.stepCount, 0);
+        expect(state.recordingSource, isNot('step_fallback'));
+      }
+      if (kind == 'stop') {
+        if (entry['id'] == 'C02-manual-pause') {
+          expect(
+            state.stepCount,
+            32,
+            reason: 'The 4 pre-resume steps stay excluded',
+          );
+        }
+        expect(state.status, RecordingState.finished);
+        expect(repository.saved, isNotEmpty);
+        if (isContract) {
+          expect(repository.saved.last.distanceKm, state.distanceMeters / 1000);
+          expect(repository.saved.last.steps, state.stepCount);
+          expect(repository.saved.last.movingTimeSec, state.movingTimeSeconds);
+        }
+        if ((entry['id'] as String).startsWith('W11-')) {
+          expect(state.stepCount, 40);
+          final measured = entry['synthetic_cadence_spm'] != null;
+          expect(state.adaptiveStepCount, measured ? 40 : 0);
+          final frequencyHz = measured ? 2.0 : 1.8835808833567846;
+          final expectedStepM =
+              1.75 * (0.13276343484996747 * frequencyHz + 0.02165970371270505) +
+              0.27545807799439775;
+          expect(state.stepDistanceMeters, closeTo(40 * expectedStepM, 1e-10));
+          expect(repository.saved.last.distanceKm, state.distanceMeters / 1000);
+        }
+      }
+      final distanceDelta = state.distanceMeters - stateBefore.distanceMeters;
+      final stepDelta = state.stepCount - stateBefore.stepCount;
+      final movingDelta =
+          state.movingTimeSeconds - stateBefore.movingTimeSeconds;
+      final gpsDelta = state.gpsDistanceMeters - stateBefore.gpsDistanceMeters;
+      if (isContract) {
+        expect(
+          state.movingTimeSeconds,
+          inInclusiveRange(0, state.durationSeconds),
+        );
+        expect(state.distanceMeters, isNonNegative);
+        if (activity == 'Cycling') expect(state.stepDistanceMeters, 0);
+        final check = event['oracle'];
+        final met = switch (check) {
+          'gps-positive' => gpsDelta > 0,
+          'reseed' => distanceDelta == 0 && state.recordingSource == 'gps',
+          'gps-unchanged' =>
+            gpsDelta == 0 && state.routePoints.length == routeBefore,
+          'future-while-recovering' =>
+            coordinator.recoveries == recoveryBefore &&
+                gpsDelta == 0 &&
+                state.recordingSource == stateBefore.recordingSource &&
+                state.currentLatLng == stateBefore.currentLatLng &&
+                rawGps.length == rawBefore + 1 &&
+                rawGps.last.deviceSource ==
+                    'geolocator_position_stream_recovery_future_at_receipt',
+          'real-recovery' =>
+            coordinator.recoveries == recoveryBefore + 1 &&
+                state.currentLatLng?.latitude == event['lat'],
+          'paused-future' =>
+            state.currentLatLng == stateBefore.currentLatLng &&
+                coordinator.recoveries == recoveryBefore &&
+                rawGps.length == rawBefore &&
+                gpsDelta == 0,
+          'no-edge' => distanceDelta == 0,
+          'step-unchanged' => stepDelta == 0 && distanceDelta == 0,
+          // Keep the original seven-count frontier for Xu observations.
+          'exact-seven' when event['source'] == 'xu' =>
+            state.xuDetectedSteps == 7 &&
+                state.stepCount == 0 &&
+                state.stepDistanceMeters == 0 &&
+                rawSteps.every(
+                  (step) => step.deviceSource == xuRunningObservationSource,
+                ) &&
+                rawSteps.fold(0, (sum, step) => sum + step.stepsCount) == 7,
+          'exact-seven' => state.stepCount == 7,
+          'unknown-motion' => movingDelta == 0,
+          // The 2 s Oak epoch is the only supported moving time. The
+          // terminal capture belongs to the earlier plugin epoch at receipt.
+          'terminal-overlap' =>
+            movingDelta == 0 &&
+                state.movingTimeSeconds == 2 &&
+                stepDelta == 3 &&
+                state.routePoints.isEmpty &&
+                state.currentLatLng == null,
+          'terminal-supported' =>
+            movingDelta == 1 &&
+                stepDelta == 3 &&
+                state.routePoints.isEmpty &&
+                state.currentLatLng == null,
+          null => true,
+          _ => throw StateError('Unknown WP-14 contract: $check'),
+        };
+        if (!met) {
+          contractFailures.add({
+            'receipt_ms': receipt,
+            'check': check,
+            'gps_delta_m': gpsDelta,
+            'distance_delta_m': distanceDelta,
+            'step_delta': stepDelta,
+            'total_steps': state.stepCount,
+            'moving_delta_s': movingDelta,
+            'source': state.recordingSource,
+            'recovery_count': coordinator.recoveries,
+            'raw_gps': rawGps.length,
+          });
+        }
+      }
+      observed.add({
+        'receipt_ms': receipt,
+        'capture_ms': capture,
+        'kind': kind,
+        'source': state.recordingSource,
+        'status': state.status.name,
+        'auto_pause': state.isAutoPaused,
+        'gps_weak': state.isGpsSignalWeak,
+        'duration_sec': state.durationSeconds,
+        'moving_sec': state.movingTimeSeconds,
+        'steps': state.stepCount,
+        'oak_steps': state.forestOakDetectedSteps,
+        'xu_steps': state.xuDetectedSteps,
+        'available_cadence': steps.isCadenceAvailable,
+        'current_cadence_spm': state.currentCadenceSpm,
+        'step_distance_m': state.stepDistanceMeters,
+        'adaptive_steps': state.adaptiveStepCount,
+        'speed_kmh': state.speedKmh,
+        'distance_m': state.distanceMeters,
+        'kcal': state.caloriesBurned,
+        'raw_gps': rawGps.length,
+        'raw_steps': rawSteps.fold<int>(0, (sum, row) => sum + row.stepsCount),
+        'current_lat': _jsonNumber(state.currentLatLng?.latitude),
+        'route_points_in_state': state.routePoints.length,
+        'iod_snapshot_receipt_ms': snapshot?.timestamp
+            .difference(origin)
+            .inMilliseconds,
+        'iod_has_gps': snapshot?.hasGpsFix,
+        'iod_lat': snapshot?.latitude,
+        'iod_speed': _jsonNumber(snapshot?.speed),
+        'iod_pressure_hpa': snapshot?.pressureHpa,
+        'iod_pressure_sensor_ms': snapshot?.lastValidPressureSensorTime
+            ?.difference(origin)
+            .inMilliseconds,
+        'iod_pressure_receipt_ms': snapshot?.lastValidPressureReceivedAt
+            ?.difference(origin)
+            .inMilliseconds,
+        'avg_cadence_spm': state.avgCadenceSpm,
+        'last_valid_pressure_capture_age_ms': pressureCaptureMs == null
+            ? null
+            : receipt - pressureCaptureMs,
+        if (isContract) ...{
+          'gps_distance_m': state.gpsDistanceMeters,
+          'gps_delta_m': gpsDelta,
+          'step_delta': stepDelta,
+          'distance_delta_m': distanceDelta,
+          'moving_delta_s': movingDelta,
+          'stationary_by_gps': state.isStationaryByGps,
+          'has_geographic_position': state.currentLatLng != null,
+          'oracle': event['oracle'],
+          if ((entry['id'] as String).startsWith('W14-future-')) ...{
+            'recovery_count': coordinator.recoveries,
+            'last_raw_source': rawGps.lastOrNull?.deviceSource,
+            'position_changed':
+                state.currentLatLng != stateBefore.currentLatLng,
+          },
+          'offered_active_steps': event['active'],
+          'offered_steps': event['delta_steps'],
+          'offered_step_source': event['source'],
+          'wall_offset_ms': wallOffset.inMilliseconds,
+          if (sensors != null) ...{
+            'actual_service_update': sensors.lastUpdate,
+            'offered_hardware_count': event['raw'],
+          },
+        },
+      });
+    }
+    if (entry['id'] == 'C03-running-xu') {
+      final xu = rawSteps.singleWhere(
+        (row) => row.deviceSource == xuRunningObservationSource,
+      );
+      expect(xu.stepsCount, 5);
+    }
+    return {
+      if (sensors == null &&
+          (isContract ||
+              (entry['id'] as String).startsWith('W05-') ||
+              entry['id'] == 'running-native-with-xu-observations'))
+        'worker_input': _workerInput(
+          repository.saved.last,
+          rawGps,
+          isContract || entry['id'] == 'running-native-with-xu-observations'
+              ? rawSteps
+              : const [],
+        ),
+      if (isContract) 'contract_failures': contractFailures,
+      'observations': observed,
+      'state_transitions': transitions,
+      'raw_positions': [
+        for (final point in rawGps)
+          {
+            'capture_ms': point.timestamp.difference(origin).inMilliseconds,
+            'latitude': point.latitude,
+            'speed': point.speed,
+            'accuracy': point.accuracy,
+            'lane': point.deviceSource,
+          },
+      ],
+      'persisted': [
+        for (final row in repository.saved)
+          {
+            'is_checkpoint':
+                (jsonDecode(row.routeMatchMetricsJson)
+                    as Map)['recording_checkpoint'] ==
+                true,
+            'distance_km': row.distanceKm,
+            'duration_sec': row.durationSec,
+            'moving_sec': row.movingTimeSec,
+            'steps': row.steps,
+            'calories': row.caloriesKcal,
+          },
+      ],
+    };
+  } finally {
+    listener.close();
+    container.dispose();
+    iod.dispose();
+    if (sensors != null) sensors.dispose();
+    final closing = Future.wait([
+      locations.fixes.close(),
+      steps.events.close(),
+    ]);
+    await tester.pump(Duration.zero);
+    await closing;
+    for (final channel in channels) {
+      messenger.setMockMethodCallHandler(channel, null);
+    }
+  }
+}
+
+class _StepTransport {
+  final os = _CaptureStepAdapter();
+  final raw = StreamController<AccelerometerEvent>.broadcast(sync: true);
+  late final StepTrackingService service;
+  late final StreamSubscription<WorkoutStepUpdate> _sub;
+  final bool rawOak;
+  int handoffSteps = 0;
+  _Row? lastUpdate;
+
+  _StepTransport({required this.rawOak}) {
+    service = StepTrackingService(
+      adapter: os,
+      researchAdapter: rawOak
+          ? ResearchWalkingStepSensorAdapter(
+              fallback: os,
+              rawStream: () => raw.stream,
+            )
+          : null,
+    );
+    _sub = service.updateStream.listen((update) {
+      lastUpdate = {
+        'active_steps': update.activeSessionSteps,
+        'source': update.source.name,
+        'delta_steps': update.deltaSteps,
+        'support_us': update.motionIntervals.fold<int>(
+          0,
+          (sum, interval) =>
+              sum + interval.end.difference(interval.start).inMicroseconds,
+        ),
+      };
+    });
+  }
+
+  void publishCount(int count, DateTime capture, DateTime receipt) {
+    os.samples.add(
+      StepSensorSample(
+        rawSteps: count,
+        timestamp: capture,
+        capturedAt: capture,
+        receivedTimestamp: receipt,
+        source: StepSensorSource.mock,
+      ),
+    );
+  }
+
+  void feedOak(DateTime origin, {required int from, required int through}) {
+    if (!rawOak) return;
+    for (var i = from; i <= through; i++) {
+      raw.add(
+        AccelerometerEvent(
+          0,
+          0,
+          9.80665 + 3.2 * math.sin(4 * math.pi * i / 100),
+          origin.add(Duration(milliseconds: i * 10)),
+        ),
+      );
+    }
+  }
+
+  void dispose() {
+    unawaited(_sub.cancel());
+    service.dispose();
+    unawaited(raw.close());
+  }
+}
+
+class _CaptureStepAdapter extends MockStepSensorAdapter {
+  final samples = StreamController<StepSensorSample>.broadcast(sync: true);
+
+  @override
+  Stream<StepSensorSample> get sampleStream => samples.stream;
+
+  @override
+  void dispose() {
+    unawaited(samples.close());
+    super.dispose();
+  }
+}
+
+StepSensorSource _stepSource(Object? source) => switch (source) {
+  'xu' => StepSensorSource.xuRunning,
+  'native' => StepSensorSource.iosCoreMotion,
+  'plugin' => StepSensorSource.pedometerPlugin,
+  _ => StepSensorSource.forestOak,
+};
+
+List<StepMotionInterval> _motionSupport(Object? input, DateTime origin) => [
+  for (final interval in (input as List? ?? const []))
+    switch (interval) {
+      (final int start, final int end) => (
+        start: origin.add(Duration(microseconds: start)),
+        end: origin.add(Duration(microseconds: end)),
+      ),
+      [final int start, final int end] => (
+        start: origin.add(Duration(microseconds: start)),
+        end: origin.add(Duration(microseconds: end)),
+      ),
+      _ => throw StateError('Invalid timed support'),
+    },
+];
+
+_Row _workerInput(
+  WorkoutSession session,
+  List<LocalGPSPoint> rawGps,
+  List<LocalStepInterval> steps,
+) {
+  final claim = WorkoutRemoteDataSource.buildResearchResult(session)!;
+  return {
+    'workout': {
+      'id': session.id,
+      'user_id': session.userId,
+      'activity_type': session.activityType,
+      'mode': session.mode,
+      'started_at': session.startedAt.toIso8601String(),
+      'ended_at': session.endedAt.toIso8601String(),
+      'duration_sec': session.durationSec,
+      'moving_time_sec': session.movingTimeSec,
+      'distance_km': session.distanceKm,
+      'avg_speed_kmh': session.avgSpeedKmh,
+      'calories_kcal': session.caloriesKcal,
+      'steps': session.steps,
+      'client_research_result_json': claim,
+      'filtered_route_json': claim['filtered_route'],
+    },
+    'rawGpsPoints': [
+      for (final point in rawGps)
+        {
+          'timestamp': point.timestamp.toIso8601String(),
+          'latitude': point.latitude,
+          'longitude': point.longitude,
+          'altitude': point.altitude,
+          'speed': point.speed,
+          'accuracy': point.accuracy,
+          'heading': point.heading,
+          'device_source': point.deviceSource,
+        },
+    ],
+    'rawStepIntervals': [
+      for (final step in steps)
+        {
+          'interval_start': step.intervalStart.toIso8601String(),
+          'interval_end': step.intervalEnd.toIso8601String(),
+          'steps_count': step.stepsCount,
+          'device_source': step.deviceSource,
+        },
+    ],
+    'userProfile': null,
+  };
+}
+
+Position _position(_Row row, _Row defaults, DateTime timestamp) {
+  final omitted = row['omit_fields'] as List? ?? const [];
+  double value(String key) {
+    final data = row[key] ?? defaults[key];
+    return omitted.contains(key) || data == 'NaN'
+        ? double.nan
+        : (data as num).toDouble();
+  }
+
+  return Position(
+    latitude: value('lat'),
+    longitude: value('lon'),
+    timestamp: timestamp,
+    accuracy: value('hacc_m'),
+    altitude: value('altitude_m'),
+    altitudeAccuracy: value('vacc_m'),
+    heading: value('course_deg'),
+    headingAccuracy: value('course_accuracy_deg'),
+    speed: value('speed_ms'),
+    speedAccuracy: value('speed_accuracy_ms'),
+  );
+}
+
+Object? _jsonNumber(double? x) => x == null || x.isFinite ? x : x.toString();
+
+class _Locations implements LocationTrackingService {
+  final fixes = StreamController<Position>.broadcast(sync: true);
+  bool failStartup = false;
+  int starts = 0;
+  void Function()? beforeStop;
+
+  @override
+  Future<void> startTracking(String activityType) async {
+    if (failStartup) throw StateError('fixture step-only startup');
+    starts++;
+  }
+
+  @override
+  Stream<Position> get positionStream => fixes.stream;
+
+  @override
+  Future<Position?> getLastKnownPosition() async => null;
+
+  @override
+  Future<Position?> getCurrentPositionWithTimeout({
+    Position? fallback,
+    Duration timeout = const Duration(seconds: 4),
+  }) async => null;
+
+  @override
+  void stopTracking() {
+    final callback = beforeStop;
+    beforeStop = null;
+    callback?.call();
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _HealthProbe extends WorkoutRecordingCoordinator {
+  _HealthProbe({
+    required super.rawTracking,
+    required super.workoutRemote,
+    required super.processingRemote,
+    required super.currentUserId,
+    required super.snapshotClock,
+    required super.persistGps,
+    required super.persistStep,
+  });
+
+  int recoveries = 0;
+
+  @override
+  Future<void> logProcessingEvent({
+    required String workoutId,
+    required String eventType,
+    required String message,
+    required Map<String, dynamic> payload,
+    String logLevel = 'info',
+  }) async {
+    if (eventType == 'gps_recovery_succeeded') recoveries++;
+  }
+}
+
+class _StepUpdates implements StepTrackingService {
+  _StepUpdates(this.syntheticSpm);
+
+  final int? syntheticSpm;
+  bool _observedUpdate = false;
+  final events = StreamController<WorkoutStepUpdate>.broadcast(sync: true);
+  int _active = 0;
+  int _total = 0;
+  int? _pluginBase;
+  DateTime? _pluginCapture;
+  bool _paused = false;
+  void Function()? flush;
+
+  void deliver(
+    int delta,
+    DateTime capture,
+    StepSensorSource source, {
+    List<StepMotionInterval> motionIntervals = const [],
+    int observedXuSteps = 0,
+    OakActivityEpoch? oakActivity,
+  }) {
+    _observedUpdate = true;
+    _total += delta;
+    if (!_paused) _active += delta;
+    events.add(
+      WorkoutStepUpdate(
+        totalSessionSteps: _total,
+        activeSessionSteps: _active,
+        deltaSteps: _paused ? 0 : delta,
+        currentCadenceSpm: isCadenceAvailable ? syntheticSpm! : 0,
+        avgCadenceSpm: 0,
+        timestamp: capture,
+        capturedAt: source == StepSensorSource.pedometerPlugin ? null : capture,
+        isPaused: _paused,
+        source: source,
+        motionIntervals: motionIntervals,
+        isCadenceAvailable: isCadenceAvailable,
+        observedXuSteps: observedXuSteps,
+        oakActivity: oakActivity,
+      ),
+    );
+  }
+
+  void plugin(int count, DateTime capture) {
+    final lastCapture = _pluginCapture;
+    if (lastCapture != null && !capture.isAfter(lastCapture)) return;
+    final previous = _pluginBase ?? count;
+    _pluginBase = count;
+    _pluginCapture = capture;
+    deliver(
+      count >= previous ? count - previous : 0,
+      capture,
+      StepSensorSource.pedometerPlugin,
+    );
+  }
+
+  void forwardDto(
+    int active,
+    int delta,
+    DateTime? capture,
+    DateTime receipt,
+    StepSensorSource source,
+  ) {
+    _total = _active = active;
+    events.add(
+      WorkoutStepUpdate(
+        totalSessionSteps: active,
+        activeSessionSteps: active,
+        deltaSteps: delta,
+        currentCadenceSpm: 0,
+        avgCadenceSpm: 0,
+        timestamp: capture ?? receipt,
+        capturedAt: capture,
+        source: source,
+        isPaused: _paused,
+      ),
+    );
+  }
+
+  @override
+  bool get isCadenceAvailable =>
+      _observedUpdate && !_paused && syntheticSpm != null;
+
+  @override
+  Stream<WorkoutStepUpdate> get updateStream => events.stream;
+
+  @override
+  Future<void> startTracking({
+    String? activityType,
+    bool useResearchImu = false,
+  }) async {}
+
+  @override
+  void pauseTracking([DateTime? timestamp]) => _paused = true;
+
+  @override
+  void resumeTracking([DateTime? timestamp]) => _paused = false;
+
+  @override
+  Future<void>? flushPendingWalkingSteps() {
+    final action = flush;
+    flush = null;
+    if (action == null) return null;
+    action();
+    return Future<void>.value();
+  }
+
+  @override
+  void stopTracking() {}
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _NoRemote
+    implements
+        RawTrackingRemoteDataSource,
+        WorkoutRemoteDataSource,
+        WorkoutProcessingRemoteDataSource {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _IodMemory extends IodExperimentStorage {
+  @override
+  Future<void> appendRecord(IodRecordEntry entry) async {}
+}
+
+class _Sessions implements WorkoutRepository {
+  final saved = <WorkoutSession>[];
+
+  @override
+  Future<void> cacheSessionLocal(
+    WorkoutSession session, {
+    bool isSynced = false,
+  }) async {
+    saved.add(session);
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}

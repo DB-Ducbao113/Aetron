@@ -1,0 +1,173 @@
+{
+  "pins": {
+    "runtime": "6579d87ca5a98b16307905926d09b44c44c75d19",
+    "supervisor": "9d2e559c008048c80703bb9621b74fa7d7303efc",
+    "fixture": "71f553a4eb4e3e3fadfa9ce0068b12dfe7cd101e",
+    "adapter": "6b28356e78fcd68ea4dd2c99a3781ded1f21ec3f"
+  },
+  "fixture_sha256": {
+    "original_dart": "b86e6ccdb5ed2cebd197d4ca8069c6d8bfecae3731695aa3af95fa317d44f17e",
+    "owned_dart": "66cbb46072e7f70bfeb41ba157039ae8a83ace9db3411dfe5189e67530bad841",
+    "both_deno": "553b5b38c1a86987ff87fa94f4bdc7e87545c08ff9ee779688d1b190f120962c",
+    "published_adapter": "d07e2d22697ad106dc2417024a17219baace80e3c3350bcbdec02b28aba6d6eb"
+  },
+  "commands": {
+    "original": {
+      "flutter": {
+        "pass": 19,
+        "fail": 7,
+        "exit": 1,
+        "sha256": "416d6ffb5e5930619f9ce987a3ab9d68aae7a1a8a36cc4ca4ec9f9a2886effe3"
+      },
+      "deno": {
+        "pass": 48,
+        "fail": 4,
+        "exit": 1,
+        "sha256": "bc19e5c4b820b481b2004104cde0fd1fd00ee815e9cb35646842c22b767b9150"
+      },
+      "view": {
+        "pass": 1,
+        "fail": 0,
+        "exit": 0,
+        "sha256": "1dc7f9f7756e982d095613c2cca02b70e5cde3293efcaa29b135839b29dee626"
+      },
+      "traces": {
+        "client.json": "58f9eabf1a99db31d5fa437f596f4367c750f92deb14ecb175be76a439568c1e",
+        "worker.json": "2673a1289ec79e1d5fccff2f6997127f6e05c35e8937e47c192bf1ed5b86e7d2"
+      }
+    },
+    "owned": {
+      "flutter": {
+        "pass": 26,
+        "fail": 0,
+        "exit": 0,
+        "sha256": "3172c9ac857e491a01970560e652e258aa2dd0c247e1a4504d9f55d49c1bb836"
+      },
+      "deno": {
+        "pass": 52,
+        "fail": 0,
+        "exit": 0,
+        "sha256": "14e41daf7ae2b08f563b9d0705674e63d648444d5bbb0334bb1b35afa22e1385"
+      },
+      "view": {
+        "pass": 1,
+        "fail": 0,
+        "exit": 0,
+        "sha256": "fab9da85a16b825500a828c36a9849e51669afd17685eb6a6038073be83bb3ca"
+      },
+      "traces": {
+        "client.json": "e3c093951d256483f7b1ebcb4d51c8385828bb9f8091ceb90b2dc9e26144b0e2",
+        "worker.json": "89216e500967853444f2c70df59664d623ec5a42a3dfcde478805e4dc1d7c43d"
+      }
+    }
+  },
+  "cases": [
+    {
+      "case": "walk999",
+      "elapsed_ms": 999,
+      "paused_ms": 0,
+      "meters": 1.25,
+      "expected_speed_kmh": 4.504504504504505,
+      "expected_worker_speed_kmh": 4.5,
+      "expected_pace_sec_per_km": 799.2,
+      "owned_met_code": "17190",
+      "owned_met": 3.8,
+      "owned_unrounded_kcal": 0.10545,
+      "owned_rounded_kcal": 0,
+      "unowned": "both persisted/readback paths have unavailable energy and moving rates with zero compatibility kcal"
+    },
+    {
+      "case": "walk1900",
+      "elapsed_ms": 1900,
+      "paused_ms": 1100,
+      "meters": 3.016266,
+      "expected_speed_kmh": 5.715030315789473,
+      "expected_worker_speed_kmh": 5.72,
+      "expected_pace_sec_per_km": 629.9179183798776,
+      "owned_met_code": "17200",
+      "owned_met": 4.8,
+      "owned_unrounded_kcal": 0.25333333333333335,
+      "owned_rounded_kcal": 0,
+      "unowned": "both persisted/readback paths have unavailable energy and moving rates with zero compatibility kcal"
+    },
+    {
+      "case": "run999",
+      "elapsed_ms": 999,
+      "paused_ms": 0,
+      "meters": 6.4,
+      "expected_speed_kmh": 23.063063063063062,
+      "expected_worker_speed_kmh": 23.06,
+      "expected_pace_sec_per_km": 156.09375,
+      "owned_met_code": "12135",
+      "owned_met": 23.0,
+      "owned_unrounded_kcal": 0.63825,
+      "owned_rounded_kcal": 1,
+      "unowned": "both persisted/readback paths have unavailable energy and moving rates with zero compatibility kcal"
+    },
+    {
+      "case": "run1900",
+      "elapsed_ms": 1900,
+      "paused_ms": 0,
+      "meters": 5.945632,
+      "expected_speed_kmh": 11.265408,
+      "expected_worker_speed_kmh": 11.27,
+      "expected_pace_sec_per_km": 319.5623274363432,
+      "owned_met_code": "12070",
+      "owned_met": 11.0,
+      "owned_unrounded_kcal": 0.5805555555555556,
+      "owned_rounded_kcal": 1,
+      "unowned": "both persisted/readback paths have unavailable energy and moving rates with zero compatibility kcal"
+    },
+    {
+      "case": "cycle999",
+      "elapsed_ms": 999,
+      "paused_ms": 0,
+      "meters": 9.4,
+      "expected_speed_kmh": 33.873873873873876,
+      "expected_worker_speed_kmh": 33.87,
+      "expected_pace_sec_per_km": 106.27659574468085,
+      "owned_met_code": "01060",
+      "owned_met": 16.8,
+      "owned_unrounded_kcal": 0.55944,
+      "owned_rounded_kcal": 1,
+      "unowned": "both persisted/readback paths have unavailable energy and moving rates with zero compatibility kcal"
+    },
+    {
+      "case": "cycle1900",
+      "elapsed_ms": 1900,
+      "paused_ms": 0,
+      "meters": 14.439392,
+      "expected_speed_kmh": 27.358848,
+      "expected_worker_speed_kmh": 27.36,
+      "expected_pace_sec_per_km": 131.584487767906,
+      "owned_met_code": "01050",
+      "owned_met": 12.0,
+      "owned_unrounded_kcal": 0.6333333333333333,
+      "owned_rounded_kcal": 1,
+      "unowned": "both persisted/readback paths have unavailable energy and moving rates with zero compatibility kcal"
+    },
+    {
+      "case": "walk2000",
+      "elapsed_ms": 2000,
+      "paused_ms": 0,
+      "meters": 2.68224,
+      "expected_speed_kmh": 4.828032,
+      "expected_worker_speed_kmh": 4.83,
+      "expected_pace_sec_per_km": 745.6454306848008,
+      "owned_met_code": "17190",
+      "owned_met": 3.8,
+      "owned_unrounded_kcal": 0.2111111111111111,
+      "owned_rounded_kcal": 0,
+      "unowned": "both persisted/readback paths have unavailable energy and moving rates with zero compatibility kcal"
+    }
+  ],
+  "other_asserted_controls": [
+    "mixed-partial",
+    "indoor-partial",
+    "missing",
+    "confirmed-zero",
+    "legacy",
+    "contradictory-partition"
+  ],
+  "separate_saved_output_assertion_pairs": 13
+}

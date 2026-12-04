@@ -1,0 +1,36 @@
+{
+  "fda": {
+    "listing_pages": 8,
+    "versioned_file_entities": 374,
+    "participant_groups": 20
+  },
+  "v2": {
+    "CITIUS_WALKING_RECOGNITION": {
+      "commit": "2878087e552c48ee867bb5bf78c2998929496f96",
+      "participant_split_counts": {
+        "development": 45,
+        "validation": 12,
+        "protected_z3": 20
+      },
+      "reserved_recording_paths": 26,
+      "reserved_file_entries": 364,
+      "reserved_git_path_and_blob_sha256": "02c371165882c8c53a3cb3e0b2c255e172cbce50fd58edb372c16b399a760641"
+    },
+    "MOTIONSENSE": {
+      "commit": "261cb0d60611a049ab38127738e42cc510ed50f4",
+      "participant_split_counts": {
+        "development": 14,
+        "validation": 5,
+        "protected_z3": 5
+      },
+      "archive_git_blob_ids": {
+        "A_DeviceMotion_data.zip": "78f9957d9f4d0a4b6457461009e1f2e0453a872d",
+        "B_Accelerometer_data.zip": "7d36567d642d3284aab580ece106e72d62f4d00a",
+        "C_Gyroscope_data.zip": "732c14d5e2b7d5227b988056ed52ccdd6841a2be"
+      }
+    }
+  },
+  "approved_protected_members": 0,
+  "payloads_opened": 0,
+  "scores_generated": 0
+}

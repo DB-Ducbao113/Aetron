@@ -1,0 +1,177 @@
+{
+  "dataset_bike/dataset_04/Google Pixel 7 Pro/gnss_log_2026_09_08_15_05_14.nmea": [
+    8,
+    191016481,
+    824445,
+    7327147,
+    33426165
+  ],
+  "dataset_bike/dataset_04/Google Pixel 7 Pro/gnss_log_2026_09_08_15_05_14.txt": [
+    8,
+    2310422146,
+    21355603,
+    105086787,
+    34250748
+  ],
+  "dataset_bike/dataset_04/RTK_points.txt": [
+    8,
+    1411984001,
+    9640,
+    42739,
+    55606488
+  ],
+  "dataset_bike/dataset_05/Google Pixel 7 Pro/gnss_log_2026_09_08_15_31_52.nmea": [
+    8,
+    2417912818,
+    225543,
+    1803985,
+    55871472
+  ],
+  "dataset_bike/dataset_05/Google Pixel 7 Pro/gnss_log_2026_09_08_15_31_52.txt": [
+    8,
+    2907668134,
+    4818824,
+    21702749,
+    56097153
+  ],
+  "dataset_bike/dataset_05/Google Pixel 9 Pro/gnss_log_2026_09_08_15_32_07.nmea": [
+    8,
+    4101649197,
+    66793,
+    618365,
+    61146588
+  ],
+  "dataset_bike/dataset_05/Google Pixel 9 Pro/gnss_log_2026_09_08_15_32_07.txt": [
+    8,
+    1054603534,
+    5959460,
+    26815018,
+    61213519
+  ],
+  "dataset_bike/dataset_05/RTK_points.txt": [
+    8,
+    1566670994,
+    8205,
+    36273,
+    67173116
+  ],
+  "dataset_bike/dataset_05/Xiaomi 15T Pro/gnss_log_2026_09_08_15_31_56.nmea": [
+    8,
+    3723618703,
+    116625,
+    931657,
+    67558628
+  ],
+  "dataset_bike/dataset_05/Xiaomi 15T Pro/gnss_log_2026_09_08_15_31_56.txt": [
+    8,
+    469691532,
+    5911635,
+    30225177,
+    67675387
+  ],
+  "dataset_bike/dataset_06/Google Pixel 7 Pro/gnss_log_2026_09_08_15_47_48.nmea": [
+    8,
+    3311597028,
+    528041,
+    4554918,
+    74233453
+  ],
+  "dataset_bike/dataset_06/Google Pixel 7 Pro/gnss_log_2026_09_08_15_47_48.txt": [
+    8,
+    264581417,
+    13693743,
+    63154656,
+    74761632
+  ],
+  "dataset_bike/dataset_06/Google Pixel 9 Pro/gnss_log_2026_09_08_15_48_08.nmea": [
+    8,
+    1292380528,
+    183320,
+    1774588,
+    89111954
+  ],
+  "dataset_bike/dataset_06/Google Pixel 9 Pro/gnss_log_2026_09_08_15_48_08.txt": [
+    8,
+    2657294261,
+    17518175,
+    76688896,
+    89295412
+  ],
+  "dataset_bike/dataset_06/RTK_points.txt": [
+    8,
+    3233139933,
+    26467,
+    108664,
+    106813724
+  ],
+  "dataset_bike/dataset_06/Xiaomi 15T Pro/gnss_log_2026_09_08_15_47_57.nmea": [
+    8,
+    919939644,
+    262968,
+    2171249,
+    107667252
+  ],
+  "dataset_bike/dataset_06/Xiaomi 15T Pro/gnss_log_2026_09_08_15_47_57.txt": [
+    8,
+    3464973321,
+    11273333,
+    55965162,
+    107930354
+  ],
+  "dataset_bike/dataset_07/Google Pixel 7 Pro/gnss_log_2026_09_08_16_00_03.nmea": [
+    8,
+    2691760180,
+    519932,
+    4243684,
+    119789446
+  ],
+  "dataset_bike/dataset_07/Google Pixel 7 Pro/gnss_log_2026_09_08_16_00_03.txt": [
+    8,
+    21342364,
+    11050362,
+    51730244,
+    120309516
+  ],
+  "dataset_bike/dataset_07/Google Pixel 9 Pro/gnss_log_2026_09_08_16_00_16.nmea": [
+    8,
+    2873192620,
+    180122,
+    1603137,
+    131931570
+  ],
+  "dataset_bike/dataset_07/Google Pixel 9 Pro/gnss_log_2026_09_08_16_00_16.txt": [
+    8,
+    3398182594,
+    14467219,
+    63970040,
+    132111830
+  ],
+  "dataset_bike/dataset_07/RTK_points.txt": [
+    8,
+    565227148,
+    21937,
+    79095,
+    146579186
+  ],
+  "dataset_bike/dataset_07/Xiaomi 15T Pro/gnss_log_2026_09_08_16_00_05.nmea": [
+    8,
+    1098263815,
+    250336,
+    1961742,
+    147306424
+  ],
+  "dataset_bike/dataset_07/Xiaomi 15T Pro/gnss_log_2026_09_08_16_00_05.txt": [
+    8,
+    462190745,
+    9189438,
+    47719850,
+    147556894
+  ],
+  "dataset_bike/readme_bike.txt": [
+    8,
+    1472049077,
+    274,
+    459,
+    156746465
+  ]
+}

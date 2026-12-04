@@ -1,0 +1,3552 @@
+{
+  "frozen_manifest_sha256": "9f122e1ba32cd5adec62a0ef96493fa052cfa74d2d36abdc1a55cfffa13c0ba4",
+  "frozen_manifest": {
+    "supervisor_commit": "2b75c282c246f9100769b49591f61375e2a756fc",
+    "implementation_commit": "2b75c282c246f9100769b49591f61375e2a756fc",
+    "tracked_clean_at_start": true,
+    "protected_membership": [],
+    "evidence_role": "fixed specification and exposed diagnostics only",
+    "p0_manifest_sha256": "ea9bcec7d92b2a97097ec2e9e21ecef9d74a6756fa8163aa3e984b0da8021612",
+    "host_os": "27.0.1",
+    "flutter": "Flutter 3.47.1 • channel stable • https://github.com/flutter/flutter.git",
+    "python": "Python 3.11.17",
+    "packages": [
+      "numpy==1.26.4",
+      "scipy==1.13.1"
+    ],
+    "protocol": "Exact existing LOSO scripts. Walking 100 Hz 256-point/128-hop tri-axial spectral source, 1.4 Hz stride discriminator, target Optotrak session mean stride / 2. Running 300 Hz force, 10 Hz fourth-order zero-phase filter, 20 N, contact duration >=30 samples. Belt speed divided by force cadence shares predictor. Fold-excluded test person; matched historical height ratio, adaptive fit and mean-frequency/mean-length fits. ULISS GPS-time reference evaluator only with causal historical Oxford/cadence proxy. Compare MAE/RMSE in cm and nonzero MAPE, per session/fold/pace. No new full-detector or protected route arm.",
+    "wp": 11,
+    "frozen_utc": "2026-12-01T02:20:12.953728+00:00",
+    "inputs": [
+      {
+        "path": "tooling/data/sle_research_2026/SLEDataset2",
+        "files": 152,
+        "suffixes": [
+          ".json"
+        ],
+        "tree_sha256": "594ec731b3f63809c8b5d496e04fd3a46066d0874a29a6ef9c06f3f4527f12cf"
+      },
+      {
+        "path": "tooling/data/rbds_research_2026",
+        "files": 85,
+        "suffixes": [
+          ".txt"
+        ],
+        "tree_sha256": "f3d4439887da749d2be10c59a479218169bdf3d7672945102627cc0bfca962ad"
+      },
+      {
+        "path": "tooling/data/uliss_zcbiib/Geoloc_ds022023",
+        "files": 42,
+        "suffixes": [
+          ".csv"
+        ],
+        "tree_sha256": "755e3c4a8da56ed5fc30427d5c4b08a21402fe1f1574bf670368cf545507ffe0"
+      },
+      {
+        "local_runner_identical_sha256": "52ddfe7514108a6c49a4c0de0f944d6a9d7e0e4b9aaafc95bdc795e5c22c69c9",
+        "selection": "SLEDataset2 people 01–10, 114 finite treadmill session rows with stride length; RBDS runners 001–028, T25/T35/T45 (84); ULISS TEST_01–06, 1502 prior matched strides"
+      }
+    ],
+    "commands": [
+      {
+        "output": "/tmp/aetron-g04/wp11/walking.log",
+        "argv": [
+          "/tmp/aetron-g04/wp11/python/bin/python",
+          "tooling/benchmark/renaudin_step_length_replay.py",
+          "--data",
+          "tooling/data/sle_research_2026/SLEDataset2",
+          "--out",
+          "/tmp/aetron-g04/wp11/scripts/results/renaudin_sle_20261118"
+        ],
+        "environment": {}
+      },
+      {
+        "output": "/tmp/aetron-g04/wp11/running.log",
+        "argv": [
+          "/tmp/aetron-g04/wp11/python/bin/python",
+          "tooling/benchmark/renaudin_running_rbds.py",
+          "--data",
+          "tooling/data/rbds_research_2026",
+          "--out",
+          "/tmp/aetron-g04/wp11/scripts/results/renaudin_running_rbds_20261118"
+        ],
+        "environment": {}
+      },
+      {
+        "output": "/tmp/aetron-g04/wp11/fallback.log",
+        "argv": [
+          "/tmp/aetron-g04/wp11/python/bin/python",
+          "/tmp/aetron-g04/wp11/scripts/renaudin_fallback_replay.py"
+        ],
+        "environment": {}
+      },
+      {
+        "output": "/tmp/aetron-g04/wp11/contracts-and-uliss.jsonl",
+        "argv": [
+          "/Users/baobungbu/development/flutter/bin/flutter",
+          "test",
+          "--no-pub",
+          "--concurrency=1",
+          "--dart-define=FLOWFIT_DEBUG_LOCATION=false",
+          "--reporter=json",
+          "test/research_walking_step_length_test.dart",
+          "test/research_running_step_length_test.dart",
+          "test/renaudin_uliss_benchmark_test.dart"
+        ],
+        "environment": {
+          "AETRON_ULISS_DATA": "tooling/data/uliss_zcbiib/Geoloc_ds022023"
+        }
+      }
+    ]
+  },
+  "host": {
+    "sha256": "cd26f9472cb6d2d6b9fde2d47f19848a7396d32543a1896c830b191a465c05df",
+    "outcomes": {
+      "success": 9
+    },
+    "errors": []
+  },
+  "uliss": {
+    "dataset": "ULISS DOI 10.57745/ZCBIIB V2.1",
+    "sessions": [
+      {
+        "session": "TEST_01",
+        "stride_labels": 207,
+        "skipped_imu_gap": 0,
+        "cadence_app_mae_spm": 57.138100561199366,
+        "cadence_spectral_mae_spm": 7.040859002475377,
+        "step_fallback_mae_cm": 15.256455066328831,
+        "step_app_mae_cm": 14.925330979070129,
+        "step_spectral_mae_cm": 15.12149052451367,
+        "app_adaptive_coverage_pct": 16.908212560386474,
+        "spectral_adaptive_coverage_pct": 99.51690821256038
+      },
+      {
+        "session": "TEST_02",
+        "stride_labels": 162,
+        "skipped_imu_gap": 0,
+        "cadence_app_mae_spm": 4.498085214947621,
+        "cadence_spectral_mae_spm": 6.0719628261883045,
+        "step_fallback_mae_cm": 4.225613638263009,
+        "step_app_mae_cm": 7.58285351719153,
+        "step_spectral_mae_cm": 5.637257370426742,
+        "app_adaptive_coverage_pct": 96.29629629629629,
+        "spectral_adaptive_coverage_pct": 100.0
+      },
+      {
+        "session": "TEST_03",
+        "stride_labels": 242,
+        "skipped_imu_gap": 0,
+        "cadence_app_mae_spm": 15.77869448335823,
+        "cadence_spectral_mae_spm": 10.645722650101458,
+        "step_fallback_mae_cm": 17.082569050772737,
+        "step_app_mae_cm": 17.90677369736798,
+        "step_spectral_mae_cm": 17.555583653987643,
+        "app_adaptive_coverage_pct": 74.79338842975207,
+        "spectral_adaptive_coverage_pct": 99.58677685950413
+      },
+      {
+        "session": "TEST_04",
+        "stride_labels": 246,
+        "skipped_imu_gap": 0,
+        "cadence_app_mae_spm": 16.14720797775225,
+        "cadence_spectral_mae_spm": 10.977473934311599,
+        "step_fallback_mae_cm": 9.633326020997686,
+        "step_app_mae_cm": 10.13440226791876,
+        "step_spectral_mae_cm": 10.193187518399451,
+        "app_adaptive_coverage_pct": 84.14634146341463,
+        "spectral_adaptive_coverage_pct": 100.0
+      },
+      {
+        "session": "TEST_05",
+        "stride_labels": 325,
+        "skipped_imu_gap": 0,
+        "cadence_app_mae_spm": 11.573475302666438,
+        "cadence_spectral_mae_spm": 2.5456767633291286,
+        "step_fallback_mae_cm": 3.269476813500881,
+        "step_app_mae_cm": 3.990556213992013,
+        "step_spectral_mae_cm": 3.315110838194695,
+        "app_adaptive_coverage_pct": 88.92307692307692,
+        "spectral_adaptive_coverage_pct": 100.0
+      },
+      {
+        "session": "TEST_06",
+        "stride_labels": 320,
+        "skipped_imu_gap": 0,
+        "cadence_app_mae_spm": 14.945271162963436,
+        "cadence_spectral_mae_spm": 9.144956217936127,
+        "step_fallback_mae_cm": 9.144606778523215,
+        "step_app_mae_cm": 12.530622176389263,
+        "step_spectral_mae_cm": 10.400883510201425,
+        "app_adaptive_coverage_pct": 95.9375,
+        "spectral_adaptive_coverage_pct": 99.6875
+      }
+    ],
+    "pooled": {
+      "stride_labels": 1502,
+      "skipped_imu_gap": 0,
+      "cadence_app_mae_spm": 19.23488688016271,
+      "cadence_spectral_mae_spm": 7.6375300921049485,
+      "step_fallback_mae_cm": 9.5441209408098,
+      "step_app_mae_cm": 10.952861412194137,
+      "step_spectral_mae_cm": 10.12320462853027,
+      "app_adaptive_coverage_pct": 78.22902796271637,
+      "spectral_adaptive_coverage_pct": 99.80026631158455
+    }
+  },
+  "fits": {
+    "walking": {
+      "source_summary": {
+        "doi": "10.3390/s120708507",
+        "source_commit": "6b8a8d475e6984b4d2744ff31fe4ad254cf76896",
+        "subjects": 10,
+        "sessions": 114,
+        "reference_cycle_labels": 98320,
+        "summary": {
+          "old_step_m": {
+            "n": 114,
+            "mae_cm": 9.506378651092353,
+            "rmse_cm": 11.733603158987592,
+            "session_mape_pct": 12.988150622427261
+          },
+          "predicted_step_m": {
+            "n": 114,
+            "mae_cm": 8.611971503247217,
+            "rmse_cm": 10.876949603557435,
+            "session_mape_pct": 12.01288087890163
+          }
+        },
+        "subgroups": {
+          "speed": {
+            "fast": {
+              "old_step_m": {
+                "n": 38,
+                "mae_cm": 12.186667154498288,
+                "rmse_cm": 14.053542998512125,
+                "session_mape_pct": 13.997156563263355
+              },
+              "predicted_step_m": {
+                "n": 38,
+                "mae_cm": 8.8161521622035,
+                "rmse_cm": 10.823019195258441,
+                "session_mape_pct": 9.968328028238828
+              }
+            },
+            "normal": {
+              "old_step_m": {
+                "n": 40,
+                "mae_cm": 5.9293723050108005,
+                "rmse_cm": 7.632188475369609,
+                "session_mape_pct": 7.7456057208195235
+              },
+              "predicted_step_m": {
+                "n": 40,
+                "mae_cm": 7.423820600046005,
+                "rmse_cm": 8.80182642812309,
+                "session_mape_pct": 9.653992996941033
+              }
+            },
+            "slow": {
+              "old_step_m": {
+                "n": 36,
+                "mae_cm": 10.651636726476706,
+                "rmse_cm": 12.758589464874145,
+                "session_mape_pct": 17.748138686664426
+              },
+              "predicted_step_m": {
+                "n": 36,
+                "mae_cm": 9.716615144572488,
+                "rmse_cm": 12.841983551640448,
+                "session_mape_pct": 16.79200653455747
+              }
+            }
+          },
+          "placement": {
+            "hand": {
+              "old_step_m": {
+                "n": 28,
+                "mae_cm": 9.542728710575924,
+                "rmse_cm": 11.779795596817534,
+                "session_mape_pct": 12.997423375429912
+              },
+              "predicted_step_m": {
+                "n": 28,
+                "mae_cm": 8.642040761637828,
+                "rmse_cm": 11.079798832294104,
+                "session_mape_pct": 12.213072005553526
+              }
+            },
+            "pelvis": {
+              "old_step_m": {
+                "n": 30,
+                "mae_cm": 9.534966641073423,
+                "rmse_cm": 11.6778470010437,
+                "session_mape_pct": 13.039145051607107
+              },
+              "predicted_step_m": {
+                "n": 30,
+                "mae_cm": 8.287864209469346,
+                "rmse_cm": 10.625175645392847,
+                "session_mape_pct": 11.506094501721872
+              }
+            },
+            "thigh": {
+              "old_step_m": {
+                "n": 28,
+                "mae_cm": 9.472888626717854,
+                "rmse_cm": 11.74025799385297,
+                "session_mape_pct": 12.956195801722451
+              },
+              "predicted_step_m": {
+                "n": 28,
+                "mae_cm": 9.128092818183694,
+                "rmse_cm": 11.251557094780223,
+                "session_mape_pct": 12.714931831074436
+              }
+            },
+            "upperArm": {
+              "old_step_m": {
+                "n": 28,
+                "mae_cm": 9.472888626717854,
+                "rmse_cm": 11.74025799385297,
+                "session_mape_pct": 12.956195801722451
+              },
+              "predicted_step_m": {
+                "n": 28,
+                "mae_cm": 8.41303874468214,
+                "rmse_cm": 10.55296096274169,
+                "session_mape_pct": 11.653624204198088
+              }
+            }
+          },
+          "subject": {
+            "person01": {
+              "old_step_m": {
+                "n": 12,
+                "mae_cm": 12.524873886759472,
+                "rmse_cm": 15.446972780851242,
+                "session_mape_pct": 21.568095926785283
+              },
+              "predicted_step_m": {
+                "n": 12,
+                "mae_cm": 13.600030138197225,
+                "rmse_cm": 16.977128515926022,
+                "session_mape_pct": 23.451273390982767
+              }
+            },
+            "person02": {
+              "old_step_m": {
+                "n": 12,
+                "mae_cm": 8.169444705605084,
+                "rmse_cm": 9.528568968462066,
+                "session_mape_pct": 11.04458450222792
+              },
+              "predicted_step_m": {
+                "n": 12,
+                "mae_cm": 6.035784579571606,
+                "rmse_cm": 6.854289714342459,
+                "session_mape_pct": 7.610854617236247
+              }
+            },
+            "person03": {
+              "old_step_m": {
+                "n": 9,
+                "mae_cm": 6.123863254998092,
+                "rmse_cm": 7.355522689309445,
+                "session_mape_pct": 7.444762285286992
+              },
+              "predicted_step_m": {
+                "n": 9,
+                "mae_cm": 11.645237712199668,
+                "rmse_cm": 12.486730147817454,
+                "session_mape_pct": 13.631841790361884
+              }
+            },
+            "person04": {
+              "old_step_m": {
+                "n": 10,
+                "mae_cm": 6.683703362760432,
+                "rmse_cm": 8.207228760135823,
+                "session_mape_pct": 9.493781221494904
+              },
+              "predicted_step_m": {
+                "n": 10,
+                "mae_cm": 2.664798946553554,
+                "rmse_cm": 3.272759765343311,
+                "session_mape_pct": 3.6768454390149015
+              }
+            },
+            "person05": {
+              "old_step_m": {
+                "n": 12,
+                "mae_cm": 8.00297484424548,
+                "rmse_cm": 9.622589426665556,
+                "session_mape_pct": 11.7404352224865
+              },
+              "predicted_step_m": {
+                "n": 12,
+                "mae_cm": 5.19778951258969,
+                "rmse_cm": 5.720824077691709,
+                "session_mape_pct": 7.439804159693857
+              }
+            },
+            "person06": {
+              "old_step_m": {
+                "n": 12,
+                "mae_cm": 15.246839428342362,
+                "rmse_cm": 18.12525908520518,
+                "session_mape_pct": 17.482002086383496
+              },
+              "predicted_step_m": {
+                "n": 12,
+                "mae_cm": 12.0959427651768,
+                "rmse_cm": 13.759362037879692,
+                "session_mape_pct": 14.214080313220393
+              }
+            },
+            "person07": {
+              "old_step_m": {
+                "n": 12,
+                "mae_cm": 11.11679276364372,
+                "rmse_cm": 14.07774362068234,
+                "session_mape_pct": 13.63933988907227
+              },
+              "predicted_step_m": {
+                "n": 12,
+                "mae_cm": 9.159357341674301,
+                "rmse_cm": 10.403031268405314,
+                "session_mape_pct": 11.674136707855814
+              }
+            },
+            "person08": {
+              "old_step_m": {
+                "n": 12,
+                "mae_cm": 10.454615188305622,
+                "rmse_cm": 11.540199798913276,
+                "session_mape_pct": 15.66642478599442
+              },
+              "predicted_step_m": {
+                "n": 12,
+                "mae_cm": 11.091473072287277,
+                "rmse_cm": 14.319419067702327,
+                "session_mape_pct": 18.773592540996034
+              }
+            },
+            "person09": {
+              "old_step_m": {
+                "n": 12,
+                "mae_cm": 6.952827257298559,
+                "rmse_cm": 7.17566893423269,
+                "session_mape_pct": 9.826949666486989
+              },
+              "predicted_step_m": {
+                "n": 12,
+                "mae_cm": 5.455145967848969,
+                "rmse_cm": 6.281114804617262,
+                "session_mape_pct": 8.148873479270472
+              }
+            },
+            "person10": {
+              "old_step_m": {
+                "n": 11,
+                "mae_cm": 8.377722401048866,
+                "rmse_cm": 9.21587248724478,
+                "session_mape_pct": 9.735864838266664
+              },
+              "predicted_step_m": {
+                "n": 11,
+                "mae_cm": 8.971212906063625,
+                "rmse_cm": 9.802879756257395,
+                "session_mape_pct": 10.387455198210244
+              }
+            }
+          }
+        },
+        "folds": [
+          {
+            "subject": "person01",
+            "coefficients": [
+              0.14917345057805786,
+              0.08254716386295832,
+              0.12782744856798545
+            ],
+            "test_sessions": 12
+          },
+          {
+            "subject": "person02",
+            "coefficients": [
+              0.1326680478800519,
+              0.015414972836406554,
+              0.286336671763927
+            ],
+            "test_sessions": 12
+          },
+          {
+            "subject": "person03",
+            "coefficients": [
+              0.14826664911151916,
+              -0.12902887073586253,
+              0.48045589116323884
+            ],
+            "test_sessions": 9
+          },
+          {
+            "subject": "person04",
+            "coefficients": [
+              0.1267708963365592,
+              0.03540590489915732,
+              0.2721937328339115
+            ],
+            "test_sessions": 10
+          },
+          {
+            "subject": "person05",
+            "coefficients": [
+              0.1197426885025855,
+              0.048267951267825154,
+              0.2740268537062809
+            ],
+            "test_sessions": 12
+          },
+          {
+            "subject": "person06",
+            "coefficients": [
+              0.12341391485184643,
+              0.1389885955050709,
+              0.09030046100757982
+            ],
+            "test_sessions": 12
+          },
+          {
+            "subject": "person07",
+            "coefficients": [
+              0.13748211503945343,
+              0.20682890464542872,
+              -0.07623838581605
+            ],
+            "test_sessions": 12
+          },
+          {
+            "subject": "person08",
+            "coefficients": [
+              0.1468624261341253,
+              -0.08146421849655111,
+              0.42011947777799696
+            ],
+            "test_sessions": 12
+          },
+          {
+            "subject": "person09",
+            "coefficients": [
+              0.13209526077240533,
+              -0.021367129403620927,
+              0.35926116120980855
+            ],
+            "test_sessions": 12
+          },
+          {
+            "subject": "person10",
+            "coefficients": [
+              0.12772614184593276,
+              -0.04297586816284035,
+              0.39744668903925817
+            ],
+            "test_sessions": 11
+          }
+        ],
+        "full_fit_coefficients": [
+          0.13276343484996733,
+          0.021659703712705286,
+          0.2754580779943974
+        ],
+        "observed_height_range_m": [
+          1.6,
+          1.88
+        ],
+        "observed_session_frequency_range_hz": [
+          1.5625,
+          2.401848440712817
+        ],
+        "scope": "session mean step length only; walking; independently estimated spectral cadence, not OS pedometer; fit separately in each held-out subject fold"
+      },
+      "prediction_sha256": "c9dfcd9797324274955a199d8b2408fe20a30875daa18a188bfa8db27c4368c0",
+      "sessions": [
+        {
+          "subject_group": "person01",
+          "record_id": "person01_hand_fast.json",
+          "pace": "fast",
+          "signed_error_cm": {
+            "old_step_m": -2.9778548212351152,
+            "predicted_step_m": 4.552387984145046,
+            "fallback_known_height_m": -2.478141764676556,
+            "fallback_missing_height_m": -4.446359814589396,
+            "full_fit_continuous_cm": 1.9544481899004928
+          },
+          "digest": "c81fbf39b88f916493fc64db34f9064cd01f56f3e733944353751cbe2f84ee13"
+        },
+        {
+          "subject_group": "person01",
+          "record_id": "person01_hand_normal.json",
+          "pace": "normal",
+          "signed_error_cm": {
+            "old_step_m": 9.933223981900452,
+            "predicted_step_m": 16.116753420094632,
+            "fallback_known_height_m": 10.432937038459011,
+            "fallback_missing_height_m": 8.46471898854617,
+            "full_fit_continuous_cm": 13.666960547779661
+          },
+          "digest": "8856a1d3d710db6dc4ba913c547fb6e2e373f24ab2ebbb4ca0b212b0f3428438"
+        },
+        {
+          "subject_group": "person01",
+          "record_id": "person01_hand_slow.json",
+          "pace": "slow",
+          "signed_error_cm": {
+            "old_step_m": 24.66354285714285,
+            "predicted_step_m": 26.605013543957323,
+            "fallback_known_height_m": 25.16325591370141,
+            "fallback_missing_height_m": 23.19503786378857,
+            "full_fit_continuous_cm": 24.62187375608782
+          },
+          "digest": "38285279887b6c4a920ee8d4d86e22983176de18bbd009b3dc9bc292bb127ffd"
+        },
+        {
+          "subject_group": "person01",
+          "record_id": "person01_pelvis_fast.json",
+          "pace": "fast",
+          "signed_error_cm": {
+            "old_step_m": -2.9778548212351152,
+            "predicted_step_m": -0.3489276907323702,
+            "fallback_known_height_m": -2.478141764676556,
+            "fallback_missing_height_m": -4.446359814589396,
+            "full_fit_continuous_cm": -2.407692001662687
+          },
+          "digest": "e60fd72300492ac041d7b1e2667cd7ff6144f2ca2ec475310743edf03e726ad1"
+        },
+        {
+          "subject_group": "person01",
+          "record_id": "person01_pelvis_normal.json",
+          "pace": "normal",
+          "signed_error_cm": {
+            "old_step_m": 9.933223981900452,
+            "predicted_step_m": 12.562151112403196,
+            "fallback_known_height_m": 10.432937038459011,
+            "fallback_missing_height_m": 8.46471898854617,
+            "full_fit_continuous_cm": 10.50338680147288
+          },
+          "digest": "5168298fa3db9062437479ffc999e5d6a594350aea3c0a7a0746fcabbb263c43"
+        },
+        {
+          "subject_group": "person01",
+          "record_id": "person01_pelvis_slow.json",
+          "pace": "slow",
+          "signed_error_cm": {
+            "old_step_m": 24.66354285714285,
+            "predicted_step_m": 26.84304727713681,
+            "fallback_known_height_m": 25.16325591370141,
+            "fallback_missing_height_m": 23.19503786378857,
+            "full_fit_continuous_cm": 24.833722284794547
+          },
+          "digest": "24a49840b7976e3b639707a93586382be2e0c7a7bbca49e143ecaa1fc6246dc6"
+        },
+        {
+          "subject_group": "person01",
+          "record_id": "person01_thigh_fast.json",
+          "pace": "fast",
+          "signed_error_cm": {
+            "old_step_m": -2.9778548212351152,
+            "predicted_step_m": -0.33098039216815645,
+            "fallback_known_height_m": -2.478141764676556,
+            "fallback_missing_height_m": -4.446359814589396,
+            "full_fit_continuous_cm": -2.3917190185720028
+          },
+          "digest": "cbf844ee071e5020a38d9f41890b5f563496a463b77c2eebbf91899b7c36381f"
+        },
+        {
+          "subject_group": "person01",
+          "record_id": "person01_thigh_normal.json",
+          "pace": "normal",
+          "signed_error_cm": {
+            "old_step_m": 9.933223981900452,
+            "predicted_step_m": 12.562151112403196,
+            "fallback_known_height_m": 10.432937038459011,
+            "fallback_missing_height_m": 8.46471898854617,
+            "full_fit_continuous_cm": 10.50338680147288
+          },
+          "digest": "22a30f423f17e30d28fe8edef031bf2310e26421dba8fbed1fedaa6be081e3c6"
+        },
+        {
+          "subject_group": "person01",
+          "record_id": "person01_thigh_slow.json",
+          "pace": "slow",
+          "signed_error_cm": {
+            "old_step_m": 24.66354285714285,
+            "predicted_step_m": 27.13170960907115,
+            "fallback_known_height_m": 25.16325591370141,
+            "fallback_missing_height_m": 23.19503786378857,
+            "full_fit_continuous_cm": 25.090629948664358
+          },
+          "digest": "bec2b6efe4f3654e3360d4a45716587abd21e1f59d1d097661727a12d027da48"
+        },
+        {
+          "subject_group": "person01",
+          "record_id": "person01_upperArm_fast.json",
+          "pace": "fast",
+          "signed_error_cm": {
+            "old_step_m": -2.9778548212351152,
+            "predicted_step_m": -0.3489276907323702,
+            "fallback_known_height_m": -2.478141764676556,
+            "fallback_missing_height_m": -4.446359814589396,
+            "full_fit_continuous_cm": -2.407692001662687
+          },
+          "digest": "c284f71e8c95757653d7b9755361cffb14cf791aba846b09069d0d9f29414dfa"
+        },
+        {
+          "subject_group": "person01",
+          "record_id": "person01_upperArm_normal.json",
+          "pace": "normal",
+          "signed_error_cm": {
+            "old_step_m": 9.933223981900452,
+            "predicted_step_m": 12.562151112403196,
+            "fallback_known_height_m": 10.432937038459011,
+            "fallback_missing_height_m": 8.46471898854617,
+            "full_fit_continuous_cm": 10.50338680147288
+          },
+          "digest": "110d5460966170e73ddbd0be33e3fa4a34364a75c625ccec92affa3f114ce3ae"
+        },
+        {
+          "subject_group": "person01",
+          "record_id": "person01_upperArm_slow.json",
+          "pace": "slow",
+          "signed_error_cm": {
+            "old_step_m": 24.66354285714285,
+            "predicted_step_m": 23.236160713119226,
+            "fallback_known_height_m": 25.16325591370141,
+            "fallback_missing_height_m": 23.19503786378857,
+            "full_fit_continuous_cm": 21.623615878476656
+          },
+          "digest": "80a59c560fbaa9540ca42fdeb7ddbf0bd38b31970cd8876ffdc3168fcd94e71f"
+        },
+        {
+          "subject_group": "person02",
+          "record_id": "person02_hand_fast.json",
+          "pace": "fast",
+          "signed_error_cm": {
+            "old_step_m": -8.276534988713324,
+            "predicted_step_m": -6.103996251380661,
+            "fallback_known_height_m": -10.517554919528893,
+            "fallback_missing_height_m": -14.037143820436992,
+            "full_fit_continuous_cm": -5.980832014029158
+          },
+          "digest": "c30194355e6866d6143719b74e786aa994837ce7402415f31c5ef136b0cea0f3"
+        },
+        {
+          "subject_group": "person02",
+          "record_id": "person02_hand_normal.json",
+          "pace": "normal",
+          "signed_error_cm": {
+            "old_step_m": 2.1098943661971736,
+            "predicted_step_m": -6.0379328962221095,
+            "fallback_known_height_m": -0.13112556461839509,
+            "fallback_missing_height_m": -3.6507144655264945,
+            "full_fit_continuous_cm": -5.922188896500291
+          },
+          "digest": "989e552e115ece668e1b7474d997465e1dadfaccd2764dc9e10f698f51c0aee8"
+        },
+        {
+          "subject_group": "person02",
+          "record_id": "person02_hand_slow.json",
+          "pace": "slow",
+          "signed_error_cm": {
+            "old_step_m": 14.121904761904759,
+            "predicted_step_m": 6.579732940345872,
+            "fallback_known_height_m": 11.880884831089189,
+            "fallback_missing_height_m": 8.36129593018109,
+            "full_fit_continuous_cm": 6.695912400136928
+          },
+          "digest": "1c8cb9b58a89b0fe445ebd308dc0a33d461ea9a041dbdb236c6c579e449cb182"
+        },
+        {
+          "subject_group": "person02",
+          "record_id": "person02_pelvis_fast.json",
+          "pace": "fast",
+          "signed_error_cm": {
+            "old_step_m": -8.276534988713324,
+            "predicted_step_m": -8.870804088119632,
+            "fallback_known_height_m": -10.517554919528893,
+            "fallback_missing_height_m": -14.037143820436992,
+            "full_fit_continuous_cm": -8.749629157312555
+          },
+          "digest": "4a2af4565850df0cd68df5dea54e018bc5a2beb74c72f14b2cfcbe799432adeb"
+        },
+        {
+          "subject_group": "person02",
+          "record_id": "person02_pelvis_normal.json",
+          "pace": "normal",
+          "signed_error_cm": {
+            "old_step_m": 2.1098943661971736,
+            "predicted_step_m": 1.4195581203699237,
+            "fallback_known_height_m": -0.13112556461839509,
+            "fallback_missing_height_m": -3.6507144655264945,
+            "full_fit_continuous_cm": 1.5406639798809851
+          },
+          "digest": "febc94ff647a377198a3410bf1d98008e02d35d29263f05127a17a2395f0efc6"
+        },
+        {
+          "subject_group": "person02",
+          "record_id": "person02_pelvis_slow.json",
+          "pace": "slow",
+          "signed_error_cm": {
+            "old_step_m": 14.121904761904759,
+            "predicted_step_m": 3.7848258963071424,
+            "fallback_known_height_m": 11.880884831089189,
+            "fallback_missing_height_m": 8.36129593018109,
+            "full_fit_continuous_cm": 3.898995846511033
+          },
+          "digest": "73a9e4dcf7afdc7d6b16226efb5000144d4dcbc7ff0557394ee7e70c5ecd3b80"
+        },
+        {
+          "subject_group": "person02",
+          "record_id": "person02_thigh_fast.json",
+          "pace": "fast",
+          "signed_error_cm": {
+            "old_step_m": -8.276534988713324,
+            "predicted_step_m": -8.870804088119632,
+            "fallback_known_height_m": -10.517554919528893,
+            "fallback_missing_height_m": -14.037143820436992,
+            "full_fit_continuous_cm": -8.749629157312555
+          },
+          "digest": "afe882e03ad11d7ad16ce62cab767a659e1b1217ec604c69e18bef3948d9ef46"
+        },
+        {
+          "subject_group": "person02",
+          "record_id": "person02_thigh_normal.json",
+          "pace": "normal",
+          "signed_error_cm": {
+            "old_step_m": 2.1098943661971736,
+            "predicted_step_m": 12.70750269526012,
+            "fallback_known_height_m": -0.13112556461839509,
+            "fallback_missing_height_m": -3.6507144655264945,
+            "full_fit_continuous_cm": 12.836724471503047
+          },
+          "digest": "e2ab83590ffb3cdb04344c2e41689b979562b780376e0bec4881206f79964f49"
+        },
+        {
+          "subject_group": "person02",
+          "record_id": "person02_thigh_slow.json",
+          "pace": "slow",
+          "signed_error_cm": {
+            "old_step_m": 14.121904761904759,
+            "predicted_step_m": 3.8260217092720206,
+            "fallback_known_height_m": 11.880884831089189,
+            "fallback_missing_height_m": 8.36129593018109,
+            "full_fit_continuous_cm": 3.9402212788442026
+          },
+          "digest": "f8c4b7b6fa0e35f948ba632505c9d244daf4b968b8d1c68f20b2a13e7f580841"
+        },
+        {
+          "subject_group": "person02",
+          "record_id": "person02_upperArm_fast.json",
+          "pace": "fast",
+          "signed_error_cm": {
+            "old_step_m": -8.276534988713324,
+            "predicted_step_m": -8.870804088119632,
+            "fallback_known_height_m": -10.517554919528893,
+            "fallback_missing_height_m": -14.037143820436992,
+            "full_fit_continuous_cm": -8.749629157312555
+          },
+          "digest": "3937e298f8622dbd524ba3681c8781922e53ea0c8976ebeedf82a301b62fc954"
+        },
+        {
+          "subject_group": "person02",
+          "record_id": "person02_upperArm_normal.json",
+          "pace": "normal",
+          "signed_error_cm": {
+            "old_step_m": 2.1098943661971736,
+            "predicted_step_m": 1.2852481318190612,
+            "fallback_known_height_m": -0.13112556461839509,
+            "fallback_missing_height_m": -3.6507144655264945,
+            "full_fit_continuous_cm": 1.406257423821644
+          },
+          "digest": "f7dc4041a9000ef27b0f23b2d101b7dd3844fc2bce399c83033075924d6da81e"
+        },
+        {
+          "subject_group": "person02",
+          "record_id": "person02_upperArm_slow.json",
+          "pace": "slow",
+          "signed_error_cm": {
+            "old_step_m": 14.121904761904759,
+            "predicted_step_m": 4.0721840495234645,
+            "fallback_known_height_m": 11.880884831089189,
+            "fallback_missing_height_m": 8.36129593018109,
+            "full_fit_continuous_cm": 4.186560607301326
+          },
+          "digest": "0fdd89af6934919f2715e96f801c3af0b991569c801b04a79284c8e9f04fef9b"
+        },
+        {
+          "subject_group": "person03",
+          "record_id": "person03_hand_fast.json",
+          "pace": "fast",
+          "signed_error_cm": {
+            "old_step_m": -8.661798143851518,
+            "predicted_step_m": -10.702856335207667,
+            "fallback_known_height_m": -12.8761719818704,
+            "fallback_missing_height_m": -14.834867639648873,
+            "full_fit_continuous_cm": -8.625281087891135
+          },
+          "digest": "4ad2c3a87f32b2e201839ac81bbb77820000995df93feb20fb572406aab6c3d0"
+        },
+        {
+          "subject_group": "person03",
+          "record_id": "person03_hand_normal.json",
+          "pace": "normal",
+          "signed_error_cm": {
+            "old_step_m": -1.823690476190487,
+            "predicted_step_m": -15.164732940321091,
+            "fallback_known_height_m": -6.038064314209368,
+            "fallback_missing_height_m": -7.996759971987844,
+            "full_fit_continuous_cm": -11.905596779725801
+          },
+          "digest": "e832017a7e99a8917a911c0b40edd56529631e4f310fcf33eed883c3bfc4c3f7"
+        },
+        {
+          "subject_group": "person03",
+          "record_id": "person03_pelvis_fast.json",
+          "pace": "fast",
+          "signed_error_cm": {
+            "old_step_m": -8.661798143851518,
+            "predicted_step_m": -11.271976505233837,
+            "fallback_known_height_m": -12.8761719818704,
+            "fallback_missing_height_m": -14.834867639648873,
+            "full_fit_continuous_cm": -9.134892312450749
+          },
+          "digest": "9dc8b4f933ded87db6e66da3e644868a21b311779963ad56a817f647f84e13bf"
+        },
+        {
+          "subject_group": "person03",
+          "record_id": "person03_pelvis_normal.json",
+          "pace": "normal",
+          "signed_error_cm": {
+            "old_step_m": -1.823690476190487,
+            "predicted_step_m": -15.322200881699988,
+            "fallback_known_height_m": -6.038064314209368,
+            "fallback_missing_height_m": -7.996759971987844,
+            "full_fit_continuous_cm": -12.046599391584213
+          },
+          "digest": "39faf5d74c755f41f37203adbc428b83cbc3357c114915840e07414611f724ae"
+        },
+        {
+          "subject_group": "person03",
+          "record_id": "person03_pelvis_slow.json",
+          "pace": "slow",
+          "signed_error_cm": {
+            "old_step_m": 13.172814814814803,
+            "predicted_step_m": -0.051583735038363,
+            "fallback_known_height_m": 8.958440976795924,
+            "fallback_missing_height_m": 6.999745319017448,
+            "full_fit_continuous_cm": 3.19535578115856
+          },
+          "digest": "3d92c550a2909ad42958b0a933083730a606f7f820c368029e6b68b74b33d781"
+        },
+        {
+          "subject_group": "person03",
+          "record_id": "person03_thigh_fast.json",
+          "pace": "fast",
+          "signed_error_cm": {
+            "old_step_m": -8.661798143851518,
+            "predicted_step_m": -11.271976505233837,
+            "fallback_known_height_m": -12.8761719818704,
+            "fallback_missing_height_m": -14.834867639648873,
+            "full_fit_continuous_cm": -9.134892312450749
+          },
+          "digest": "1513311e1343f77e857da39046c2d5bc5d10d4abae0c4e9175ef3aa85586285a"
+        },
+        {
+          "subject_group": "person03",
+          "record_id": "person03_thigh_normal.json",
+          "pace": "normal",
+          "signed_error_cm": {
+            "old_step_m": -1.823690476190487,
+            "predicted_step_m": -14.504530120440007,
+            "fallback_known_height_m": -6.038064314209368,
+            "fallback_missing_height_m": -7.996759971987844,
+            "full_fit_continuous_cm": -11.314426785729925
+          },
+          "digest": "42f2f3516efcee0022490c6987fe3bb714fbb216a222d86af4ab531394add47f"
+        },
+        {
+          "subject_group": "person03",
+          "record_id": "person03_upperArm_fast.json",
+          "pace": "fast",
+          "signed_error_cm": {
+            "old_step_m": -8.661798143851518,
+            "predicted_step_m": -11.271976505233837,
+            "fallback_known_height_m": -12.8761719818704,
+            "fallback_missing_height_m": -14.834867639648873,
+            "full_fit_continuous_cm": -9.134892312450749
+          },
+          "digest": "f2aa32b25e6610b8a9d20858a46cd90a7c7f06f36050208d2d5df9a0d763e351"
+        },
+        {
+          "subject_group": "person03",
+          "record_id": "person03_upperArm_normal.json",
+          "pace": "normal",
+          "signed_error_cm": {
+            "old_step_m": -1.823690476190487,
+            "predicted_step_m": -15.24530588138836,
+            "fallback_known_height_m": -6.038064314209368,
+            "fallback_missing_height_m": -7.996759971987844,
+            "full_fit_continuous_cm": -11.977744767666165
+          },
+          "digest": "02436dd3d23c57b8a3c42031e7b2da94060a9b9c936ab42af7220af8045080ea"
+        },
+        {
+          "subject_group": "person04",
+          "record_id": "person04_hand_fast.json",
+          "pace": "fast",
+          "signed_error_cm": {
+            "old_step_m": -7.635302869287985,
+            "predicted_step_m": -0.12279989976929917,
+            "fallback_known_height_m": -8.48228199366352,
+            "fallback_missing_height_m": -9.942681092777573,
+            "full_fit_continuous_cm": 0.1601561407712615
+          },
+          "digest": "cb7d711ddc028a3debb5f77d42c3c7b45a17dff9334daf14350496619b0e906a"
+        },
+        {
+          "subject_group": "person04",
+          "record_id": "person04_hand_normal.json",
+          "pace": "normal",
+          "signed_error_cm": {
+            "old_step_m": 1.1471800947867372,
+            "predicted_step_m": 0.8434101469997124,
+            "fallback_known_height_m": 0.30020097041120186,
+            "fallback_missing_height_m": -1.1601981287028496,
+            "full_fit_continuous_cm": 0.7568861424996909
+          },
+          "digest": "35ada9e6bf6de4deadc6259dcc592e6d0034b5829f64d878940245fe70d2795b"
+        },
+        {
+          "subject_group": "person04",
+          "record_id": "person04_hand_slow.json",
+          "pace": "slow",
+          "signed_error_cm": {
+            "old_step_m": 11.74442687747035,
+            "predicted_step_m": 3.871487838077381,
+            "fallback_known_height_m": 10.897447753094813,
+            "fallback_missing_height_m": 9.437048653980762,
+            "full_fit_continuous_cm": 3.4271645388912475
+          },
+          "digest": "b52b17838160518ee2060e353e7b6f0c3e71f0a847e2cd328570d65faf997a39"
+        },
+        {
+          "subject_group": "person04",
+          "record_id": "person04_pelvis_fast.json",
+          "pace": "fast",
+          "signed_error_cm": {
+            "old_step_m": -7.635302869287985,
+            "predicted_step_m": -7.006716137808599,
+            "fallback_known_height_m": -8.48228199366352,
+            "fallback_missing_height_m": -9.942681092777573,
+            "full_fit_continuous_cm": -7.049167066624873
+          },
+          "digest": "ec2977b8102eb03b89d39f8b00e9a78bbc5a5853d35c1cff8e55d8cc0e54f88d"
+        },
+        {
+          "subject_group": "person04",
+          "record_id": "person04_pelvis_normal.json",
+          "pace": "normal",
+          "signed_error_cm": {
+            "old_step_m": 1.1471800947867372,
+            "predicted_step_m": 1.4861342479079998,
+            "fallback_known_height_m": 0.30020097041120186,
+            "fallback_missing_height_m": -1.1601981287028496,
+            "full_fit_continuous_cm": 1.4299922083501837
+          },
+          "digest": "cb9533f4affa2941f723a50e84106a930d8132904f91361308b799959fea1387"
+        },
+        {
+          "subject_group": "person04",
+          "record_id": "person04_pelvis_slow.json",
+          "pace": "slow",
+          "signed_error_cm": {
+            "old_step_m": 11.74442687747035,
+            "predicted_step_m": 3.4463674027126467,
+            "fallback_known_height_m": 10.897447753094813,
+            "fallback_missing_height_m": 9.437048653980762,
+            "full_fit_continuous_cm": 2.9819483981605277
+          },
+          "digest": "1778cff6747f838901eb10e20c6bf04570ff95a535b5eac068640a1725f5e186"
+        },
+        {
+          "subject_group": "person04",
+          "record_id": "person04_thigh_normal.json",
+          "pace": "normal",
+          "signed_error_cm": {
+            "old_step_m": 1.1471800947867372,
+            "predicted_step_m": 1.4861342479079998,
+            "fallback_known_height_m": 0.30020097041120186,
+            "fallback_missing_height_m": -1.1601981287028496,
+            "full_fit_continuous_cm": 1.4299922083501837
+          },
+          "digest": "17078f7ea18bada85fce5d73f8cc622212a553b52082eb3182f4772d24e0a84b"
+        },
+        {
+          "subject_group": "person04",
+          "record_id": "person04_thigh_slow.json",
+          "pace": "slow",
+          "signed_error_cm": {
+            "old_step_m": 11.74442687747035,
+            "predicted_step_m": 3.4676326623379494,
+            "fallback_known_height_m": 10.897447753094813,
+            "fallback_missing_height_m": 9.437048653980762,
+            "full_fit_continuous_cm": 3.0042188797333447
+          },
+          "digest": "696764b8f1b7cd4f93d50a30aa575f39ec72ee09f9d5bf0eed601bc65edb5b9d"
+        },
+        {
+          "subject_group": "person04",
+          "record_id": "person04_upperArm_normal.json",
+          "pace": "normal",
+          "signed_error_cm": {
+            "old_step_m": 1.1471800947867372,
+            "predicted_step_m": 1.4861342479079998,
+            "fallback_known_height_m": 0.30020097041120186,
+            "fallback_missing_height_m": -1.1601981287028496,
+            "full_fit_continuous_cm": 1.4299922083501837
+          },
+          "digest": "e91223a143a740bd182eabb7ebe947f1094fbdb1760586d5dac68d19f751cfca"
+        },
+        {
+          "subject_group": "person04",
+          "record_id": "person04_upperArm_slow.json",
+          "pace": "slow",
+          "signed_error_cm": {
+            "old_step_m": 11.74442687747035,
+            "predicted_step_m": 3.43117263410595,
+            "fallback_known_height_m": 10.897447753094813,
+            "fallback_missing_height_m": 9.437048653980762,
+            "full_fit_continuous_cm": 2.966035363463515
+          },
+          "digest": "ea3c1533da71b6316f694d0f85118c979c82fcb84d8dfcdd4656ce429f1aede0"
+        },
+        {
+          "subject_group": "person05",
+          "record_id": "person05_hand_fast.json",
+          "pace": "fast",
+          "signed_error_cm": {
+            "old_step_m": -6.5370588235294065,
+            "predicted_step_m": -1.005040706883309,
+            "fallback_known_height_m": -7.157321548720342,
+            "fallback_missing_height_m": -8.336116959320206,
+            "full_fit_continuous_cm": -0.5579302500431482
+          },
+          "digest": "12cbdddf413d896d4c7df57d2033bdd68f6162ec62d3c59bb99018eff710661d"
+        },
+        {
+          "subject_group": "person05",
+          "record_id": "person05_hand_normal.json",
+          "pace": "normal",
+          "signed_error_cm": {
+            "old_step_m": 2.316567695962002,
+            "predicted_step_m": 2.6898470244976824,
+            "fallback_known_height_m": 1.6963049707710676,
+            "fallback_missing_height_m": 0.5175095601712032,
+            "full_fit_continuous_cm": 2.5759993963610173
+          },
+          "digest": "47c04b70760a58ef31b4705e192a370430988f21c70c690a2c9071361bab2669"
+        },
+        {
+          "subject_group": "person05",
+          "record_id": "person05_hand_slow.json",
+          "pace": "slow",
+          "signed_error_cm": {
+            "old_step_m": 15.155298013245034,
+            "predicted_step_m": 8.70910218923383,
+            "fallback_known_height_m": 14.535035288054099,
+            "fallback_missing_height_m": 13.356239877454234,
+            "full_fit_continuous_cm": 7.853709024630707
+          },
+          "digest": "6146f570975aaafde1c896ee778e3972d0e621abed9a76d6129cf525f01a82d6"
+        },
+        {
+          "subject_group": "person05",
+          "record_id": "person05_pelvis_fast.json",
+          "pace": "fast",
+          "signed_error_cm": {
+            "old_step_m": -6.5370588235294065,
+            "predicted_step_m": -5.749103298002578,
+            "fallback_known_height_m": -7.157321548720342,
+            "fallback_missing_height_m": -8.336116959320206,
+            "full_fit_continuous_cm": -5.817859291361039
+          },
+          "digest": "f66b5308c777339cd3002bd3f507d7b0f549b87096aad58941498d60230f80b1"
+        },
+        {
+          "subject_group": "person05",
+          "record_id": "person05_pelvis_normal.json",
+          "pace": "normal",
+          "signed_error_cm": {
+            "old_step_m": 2.316567695962002,
+            "predicted_step_m": 3.085512422086434,
+            "fallback_known_height_m": 1.6963049707710676,
+            "fallback_missing_height_m": 0.5175095601712032,
+            "full_fit_continuous_cm": 3.0146892060860297
+          },
+          "digest": "491f56cd30d228f563a910c090ff8424ee22cd9a04374e6cf799943aec3b90a6"
+        },
+        {
+          "subject_group": "person05",
+          "record_id": "person05_pelvis_slow.json",
+          "pace": "slow",
+          "signed_error_cm": {
+            "old_step_m": 15.155298013245034,
+            "predicted_step_m": 7.657960213731241,
+            "fallback_known_height_m": 14.535035288054099,
+            "fallback_missing_height_m": 13.356239877454234,
+            "full_fit_continuous_cm": 6.688266516801155
+          },
+          "digest": "c6d595bcfb11285fbdd628f10028b8b6880528f1e7212fedc596d638504010dd"
+        },
+        {
+          "subject_group": "person05",
+          "record_id": "person05_thigh_fast.json",
+          "pace": "fast",
+          "signed_error_cm": {
+            "old_step_m": -6.5370588235294065,
+            "predicted_step_m": -5.720457737065788,
+            "fallback_known_height_m": -7.157321548720342,
+            "fallback_missing_height_m": -8.336116959320206,
+            "full_fit_continuous_cm": -5.7860988297350975
+          },
+          "digest": "c969552caf3e26e02f413bc73fe682f3924918d296fe0538632f416aa0f9baf6"
+        },
+        {
+          "subject_group": "person05",
+          "record_id": "person05_thigh_normal.json",
+          "pace": "normal",
+          "signed_error_cm": {
+            "old_step_m": 2.316567695962002,
+            "predicted_step_m": 3.4022625930725026,
+            "fallback_known_height_m": 1.6963049707710676,
+            "fallback_missing_height_m": 0.5175095601712032,
+            "full_fit_continuous_cm": 3.365882595973191
+          },
+          "digest": "677d34532c28550dbcd33e8b09b0683bf96d5a49fff7d1a9dccd7d1a4325b3ac"
+        },
+        {
+          "subject_group": "person05",
+          "record_id": "person05_thigh_slow.json",
+          "pace": "slow",
+          "signed_error_cm": {
+            "old_step_m": 15.155298013245034,
+            "predicted_step_m": 7.947333376825771,
+            "fallback_known_height_m": 14.535035288054099,
+            "fallback_missing_height_m": 13.356239877454234,
+            "full_fit_continuous_cm": 7.0091059397860755
+          },
+          "digest": "218e97aa2becbe0aa1636e1d0b5f89988bf2d92242eaed76cd21fec13a1beb83"
+        },
+        {
+          "subject_group": "person05",
+          "record_id": "person05_upperArm_fast.json",
+          "pace": "fast",
+          "signed_error_cm": {
+            "old_step_m": -6.5370588235294065,
+            "predicted_step_m": -5.734776455486401,
+            "fallback_known_height_m": -7.157321548720342,
+            "fallback_missing_height_m": -8.336116959320206,
+            "full_fit_continuous_cm": -5.801974556795708
+          },
+          "digest": "e21c10cf7ca1966cd132b30e49030cb487cdc84b1d678e274953edd0dde892f7"
+        },
+        {
+          "subject_group": "person05",
+          "record_id": "person05_upperArm_normal.json",
+          "pace": "normal",
+          "signed_error_cm": {
+            "old_step_m": 2.316567695962002,
+            "predicted_step_m": 3.085512422086434,
+            "fallback_known_height_m": 1.6963049707710676,
+            "fallback_missing_height_m": 0.5175095601712032,
+            "full_fit_continuous_cm": 3.0146892060860297
+          },
+          "digest": "ff5bd630acb2b520d563477378dcd38bae62aada2cfc11c3e4018494a71802ed"
+        },
+        {
+          "subject_group": "person05",
+          "record_id": "person05_upperArm_slow.json",
+          "pace": "slow",
+          "signed_error_cm": {
+            "old_step_m": 15.155298013245034,
+            "predicted_step_m": 7.58656571210431,
+            "fallback_known_height_m": 14.535035288054099,
+            "fallback_missing_height_m": 13.356239877454234,
+            "full_fit_continuous_cm": 6.609108620950266
+          },
+          "digest": "78bd70cb565f8637e2e923fdc45ce728be28309dce23144e7baa09bee42c63c6"
+        },
+        {
+          "subject_group": "person06",
+          "record_id": "person06_hand_fast.json",
+          "pace": "fast",
+          "signed_error_cm": {
+            "old_step_m": -26.647804610318325,
+            "predicted_step_m": -19.168878217494743,
+            "fallback_known_height_m": -22.4192057620761,
+            "fallback_missing_height_m": -18.609047891611418,
+            "full_fit_continuous_cm": -17.062367252075717
+          },
+          "digest": "a14bc3d76a936ac73446757fa629cb237cba5d07f69d9b1f1b265a2740778531"
+        },
+        {
+          "subject_group": "person06",
+          "record_id": "person06_hand_normal.json",
+          "pace": "normal",
+          "signed_error_cm": {
+            "old_step_m": -16.37291169451074,
+            "predicted_step_m": -11.903007512237773,
+            "fallback_known_height_m": -12.144312846268512,
+            "fallback_missing_height_m": -8.33415497580383,
+            "full_fit_continuous_cm": -10.024452311499788
+          },
+          "digest": "1704878a7ce32219f84f6223ea21aebb7d1954757eac6cb26086f653286182bf"
+        },
+        {
+          "subject_group": "person06",
+          "record_id": "person06_hand_slow.json",
+          "pace": "slow",
+          "signed_error_cm": {
+            "old_step_m": 2.719801980198022,
+            "predicted_step_m": 2.8301129722514973,
+            "fallback_known_height_m": 6.948400828440249,
+            "fallback_missing_height_m": 10.75855869890493,
+            "full_fit_continuous_cm": 4.3783966329888235
+          },
+          "digest": "19c3ed9e4d5c92b90bfe6d6a911f92873977c03efd55cb6e70c6058f28814406"
+        },
+        {
+          "subject_group": "person06",
+          "record_id": "person06_pelvis_fast.json",
+          "pace": "fast",
+          "signed_error_cm": {
+            "old_step_m": -26.647804610318325,
+            "predicted_step_m": -20.952515051896413,
+            "fallback_known_height_m": -22.4192057620761,
+            "fallback_missing_height_m": -18.609047891611418,
+            "full_fit_continuous_cm": -18.981127814402587
+          },
+          "digest": "8c02ff266dc0c43548f5f3b4d84260aa7a2d197e3099432b9864b648a43e41c0"
+        },
+        {
+          "subject_group": "person06",
+          "record_id": "person06_pelvis_normal.json",
+          "pace": "normal",
+          "signed_error_cm": {
+            "old_step_m": -16.37291169451074,
+            "predicted_step_m": -10.686721689184797,
+            "fallback_known_height_m": -12.144312846268512,
+            "fallback_missing_height_m": -8.33415497580383,
+            "full_fit_continuous_cm": -8.716023810372652
+          },
+          "digest": "f46745cf586da13240eb4ace7001aaa8fc6d0daf8abe980c604291d9bacdf32d"
+        },
+        {
+          "subject_group": "person06",
+          "record_id": "person06_pelvis_slow.json",
+          "pace": "slow",
+          "signed_error_cm": {
+            "old_step_m": 2.719801980198022,
+            "predicted_step_m": 5.772266015885441,
+            "fallback_known_height_m": 6.948400828440249,
+            "fallback_missing_height_m": 10.75855869890493,
+            "full_fit_continuous_cm": 7.543439605623159
+          },
+          "digest": "e3de73c7cf64856f4c2c492630a662f54f442d7a937a88655e1a5fb77d652332"
+        },
+        {
+          "subject_group": "person06",
+          "record_id": "person06_thigh_fast.json",
+          "pace": "fast",
+          "signed_error_cm": {
+            "old_step_m": -26.647804610318325,
+            "predicted_step_m": -20.952515051896413,
+            "fallback_known_height_m": -22.4192057620761,
+            "fallback_missing_height_m": -18.609047891611418,
+            "full_fit_continuous_cm": -18.981127814402587
+          },
+          "digest": "943d80629a4e1467f421d0362110cfe7e43d11313de3f2dd4443536ce083fab4"
+        },
+        {
+          "subject_group": "person06",
+          "record_id": "person06_thigh_normal.json",
+          "pace": "normal",
+          "signed_error_cm": {
+            "old_step_m": -16.37291169451074,
+            "predicted_step_m": -10.582265440299244,
+            "fallback_known_height_m": -12.144312846268512,
+            "fallback_missing_height_m": -8.33415497580383,
+            "full_fit_continuous_cm": -8.603654225385116
+          },
+          "digest": "201d814ac665650e0146234c92806f85e72a446bd5b6912154803d38874191c7"
+        },
+        {
+          "subject_group": "person06",
+          "record_id": "person06_thigh_slow.json",
+          "pace": "slow",
+          "signed_error_cm": {
+            "old_step_m": 2.719801980198022,
+            "predicted_step_m": 7.181631102754316,
+            "fallback_known_height_m": 6.948400828440249,
+            "fallback_missing_height_m": 10.75855869890493,
+            "full_fit_continuous_cm": 9.05957455778763
+          },
+          "digest": "d8a51f0ad264633e2b25b52d0c4a54431392e06a7fab93ab0be4de108ab244f7"
+        },
+        {
+          "subject_group": "person06",
+          "record_id": "person06_upperArm_fast.json",
+          "pace": "fast",
+          "signed_error_cm": {
+            "old_step_m": -26.647804610318325,
+            "predicted_step_m": -20.952515051896413,
+            "fallback_known_height_m": -22.4192057620761,
+            "fallback_missing_height_m": -18.609047891611418,
+            "full_fit_continuous_cm": -18.981127814402587
+          },
+          "digest": "7ee565f3f5254409bb53b35f13d8ad63647ad84f42b312edc67d4e194fcdb24f"
+        },
+        {
+          "subject_group": "person06",
+          "record_id": "person06_upperArm_normal.json",
+          "pace": "normal",
+          "signed_error_cm": {
+            "old_step_m": -16.37291169451074,
+            "predicted_step_m": -10.704936231429496,
+            "fallback_known_height_m": -12.144312846268512,
+            "fallback_missing_height_m": -8.33415497580383,
+            "full_fit_continuous_cm": -8.735618239376308
+          },
+          "digest": "80be5716ab40a1867293825db8c7655a4f9e0dc8c36b95213d6faa0a67838acf"
+        },
+        {
+          "subject_group": "person06",
+          "record_id": "person06_upperArm_slow.json",
+          "pace": "slow",
+          "signed_error_cm": {
+            "old_step_m": 2.719801980198022,
+            "predicted_step_m": 3.4639488448950373,
+            "fallback_known_height_m": 6.948400828440249,
+            "fallback_missing_height_m": 10.75855869890493,
+            "full_fit_continuous_cm": 5.060250277160982
+          },
+          "digest": "68862f95041cf608f6b7e54fd4a4cff08ecd9a3efa1c9c871c544d894c4591d4"
+        },
+        {
+          "subject_group": "person07",
+          "record_id": "person07_hand_fast.json",
+          "pace": "fast",
+          "signed_error_cm": {
+            "old_step_m": -21.45529973935707,
+            "predicted_step_m": -10.037975379906438,
+            "fallback_known_height_m": -10.014561215407037,
+            "fallback_missing_height_m": -10.014561215407037,
+            "full_fit_continuous_cm": -6.20974179247904
+          },
+          "digest": "da84529f56f3e53b60fa6ce7770784eb63241d6f52d7a8f1331fd2840647bb12"
+        },
+        {
+          "subject_group": "person07",
+          "record_id": "person07_hand_normal.json",
+          "pace": "normal",
+          "signed_error_cm": {
+            "old_step_m": -11.581022326674494,
+            "predicted_step_m": -10.111866414600467,
+            "fallback_known_height_m": -0.14028380272446128,
+            "fallback_missing_height_m": -0.14028380272446128,
+            "full_fit_continuous_cm": -5.942190412202697
+          },
+          "digest": "25580e03930ba2314993f5c9f70b4671a654f93800f09bb676205f08bccf55ae"
+        },
+        {
+          "subject_group": "person07",
+          "record_id": "person07_hand_slow.json",
+          "pace": "slow",
+          "signed_error_cm": {
+            "old_step_m": -0.31405622489959484,
+            "predicted_step_m": -4.40150864266271,
+            "fallback_known_height_m": 11.126682299050438,
+            "fallback_missing_height_m": 11.126682299050438,
+            "full_fit_continuous_cm": -0.041117959746594934
+          },
+          "digest": "a72b4229b643349ef6aae823fbda02546767a748a97b4b4ca7e39139dac95e97"
+        },
+        {
+          "subject_group": "person07",
+          "record_id": "person07_pelvis_fast.json",
+          "pace": "fast",
+          "signed_error_cm": {
+            "old_step_m": -21.45529973935707,
+            "predicted_step_m": -16.987739600137054,
+            "fallback_known_height_m": -10.014561215407037,
+            "fallback_missing_height_m": -10.014561215407037,
+            "full_fit_continuous_cm": -12.920975242811416
+          },
+          "digest": "017d57872243581a4b0452603cc34e383d383b435bab3b32f6105a160c2f7a7e"
+        },
+        {
+          "subject_group": "person07",
+          "record_id": "person07_pelvis_normal.json",
+          "pace": "normal",
+          "signed_error_cm": {
+            "old_step_m": -11.581022326674494,
+            "predicted_step_m": -7.178351645130487,
+            "fallback_known_height_m": -0.14028380272446128,
+            "fallback_missing_height_m": -0.14028380272446128,
+            "full_fit_continuous_cm": -3.109360142853268
+          },
+          "digest": "3fb0ec80c8ff895c676906da4524cb308c344657867c4bba1622f5b626c82588"
+        },
+        {
+          "subject_group": "person07",
+          "record_id": "person07_pelvis_slow.json",
+          "pace": "slow",
+          "signed_error_cm": {
+            "old_step_m": -0.31405622489959484,
+            "predicted_step_m": -4.307332599707003,
+            "fallback_known_height_m": 11.126682299050438,
+            "fallback_missing_height_m": 11.126682299050438,
+            "full_fit_continuous_cm": 0.04982576002225958
+          },
+          "digest": "a68b01c5fcb4ee46292cd548d5301e726ee499884d2948119940ef3d02ae23d3"
+        },
+        {
+          "subject_group": "person07",
+          "record_id": "person07_thigh_fast.json",
+          "pace": "fast",
+          "signed_error_cm": {
+            "old_step_m": -21.45529973935707,
+            "predicted_step_m": -16.99960514138811,
+            "fallback_known_height_m": -10.014561215407037,
+            "fallback_missing_height_m": -10.014561215407037,
+            "full_fit_continuous_cm": -12.932433533312615
+          },
+          "digest": "48a3d4594dc8660e0c4e0b591ce201178a5d289e8ff14f71de24fd901d760fc9"
+        },
+        {
+          "subject_group": "person07",
+          "record_id": "person07_thigh_normal.json",
+          "pace": "normal",
+          "signed_error_cm": {
+            "old_step_m": -11.581022326674494,
+            "predicted_step_m": -7.1685872950908,
+            "fallback_known_height_m": -0.14028380272446128,
+            "fallback_missing_height_m": -0.14028380272446128,
+            "full_fit_continuous_cm": -3.0999309261877106
+          },
+          "digest": "e26a29413385a772267f6e55e06ef4ced0c1ed88964115ca182500af0b239eb5"
+        },
+        {
+          "subject_group": "person07",
+          "record_id": "person07_thigh_slow.json",
+          "pace": "slow",
+          "signed_error_cm": {
+            "old_step_m": -0.31405622489959484,
+            "predicted_step_m": -4.186397941293263,
+            "fallback_known_height_m": 11.126682299050438,
+            "fallback_missing_height_m": 11.126682299050438,
+            "full_fit_continuous_cm": 0.1666096823441432
+          },
+          "digest": "62eebd791b1fd09f2a6e97a2bcb2ff4271173bebf63675e1528dbc7e7c78d2c1"
+        },
+        {
+          "subject_group": "person07",
+          "record_id": "person07_upperArm_fast.json",
+          "pace": "fast",
+          "signed_error_cm": {
+            "old_step_m": -21.45529973935707,
+            "predicted_step_m": -17.011476149370896,
+            "fallback_known_height_m": -10.014561215407037,
+            "fallback_missing_height_m": -10.014561215407037,
+            "full_fit_continuous_cm": -12.943897102915658
+          },
+          "digest": "550a113d233378945eb4cdbd0bf47f5d85dbcc9e4707593792d2e358b8b01448"
+        },
+        {
+          "subject_group": "person07",
+          "record_id": "person07_upperArm_normal.json",
+          "pace": "normal",
+          "signed_error_cm": {
+            "old_step_m": -11.581022326674494,
+            "predicted_step_m": -7.1685872950908,
+            "fallback_known_height_m": -0.14028380272446128,
+            "fallback_missing_height_m": -0.14028380272446128,
+            "full_fit_continuous_cm": -3.0999309261877106
+          },
+          "digest": "cc95b0abe10d0e01e319b5d32f50b5faf18b69b6484423f1257cb9f110b41c5e"
+        },
+        {
+          "subject_group": "person07",
+          "record_id": "person07_upperArm_slow.json",
+          "pace": "slow",
+          "signed_error_cm": {
+            "old_step_m": -0.31405622489959484,
+            "predicted_step_m": -4.352859995713565,
+            "fallback_known_height_m": 11.126682299050438,
+            "fallback_missing_height_m": 11.126682299050438,
+            "full_fit_continuous_cm": 0.005860961605597126
+          },
+          "digest": "cb022aa56114d4b7a73b6d12357881cdfa7558abe81bd6ce90a88cf98d499d77"
+        },
+        {
+          "subject_group": "person08",
+          "record_id": "person08_hand_fast.json",
+          "pace": "fast",
+          "signed_error_cm": {
+            "old_step_m": -14.604685777287752,
+            "predicted_step_m": 1.3184773007087647,
+            "fallback_known_height_m": -7.616722987763469,
+            "fallback_missing_height_m": -6.077038423093484,
+            "full_fit_continuous_cm": -1.0265466419784874
+          },
+          "digest": "9af13c6f214472cc9e3a209d874b8906bd931fafa438f77f35f3b0031bb7a76f"
+        },
+        {
+          "subject_group": "person08",
+          "record_id": "person08_hand_normal.json",
+          "pace": "normal",
+          "signed_error_cm": {
+            "old_step_m": -3.5943385650224147,
+            "predicted_step_m": 9.126030343940883,
+            "fallback_known_height_m": 3.3936242245018677,
+            "fallback_missing_height_m": 4.9333087891718534,
+            "full_fit_continuous_cm": 7.0884789676737725
+          },
+          "digest": "186c4f490f2b769698586f3f25ca3db52db9c55c04d5a5e3c9d7cb8affd365dc"
+        },
+        {
+          "subject_group": "person08",
+          "record_id": "person08_hand_slow.json",
+          "pace": "slow",
+          "signed_error_cm": {
+            "old_step_m": 13.164821222606694,
+            "predicted_step_m": 27.04241245467086,
+            "fallback_known_height_m": 20.152784012130976,
+            "fallback_missing_height_m": 21.692468576800962,
+            "full_fit_continuous_cm": 24.893766172261255
+          },
+          "digest": "69f04b6be54f2f31ecf023acac723547d8ce301fead2b79501c1d60f9709859d"
+        },
+        {
+          "subject_group": "person08",
+          "record_id": "person08_pelvis_fast.json",
+          "pace": "fast",
+          "signed_error_cm": {
+            "old_step_m": -14.604685777287752,
+            "predicted_step_m": -3.833512598133415,
+            "fallback_known_height_m": -7.616722987763469,
+            "fallback_missing_height_m": -6.077038423093484,
+            "full_fit_continuous_cm": -5.683938551451318
+          },
+          "digest": "3050dd464af23d821dd2421d0fc73a41411cf6c927413969ab8fb16881d4fcee"
+        },
+        {
+          "subject_group": "person08",
+          "record_id": "person08_pelvis_normal.json",
+          "pace": "normal",
+          "signed_error_cm": {
+            "old_step_m": -3.5943385650224147,
+            "predicted_step_m": 5.625217416952033,
+            "fallback_known_height_m": 3.3936242245018677,
+            "fallback_missing_height_m": 4.9333087891718534,
+            "full_fit_continuous_cm": 3.923748810419414
+          },
+          "digest": "eefd44ef049980455b0cb485c92ac6ff1d7b725c81145ab26853dc87aa3b0692"
+        },
+        {
+          "subject_group": "person08",
+          "record_id": "person08_pelvis_slow.json",
+          "pace": "slow",
+          "signed_error_cm": {
+            "old_step_m": 13.164821222606694,
+            "predicted_step_m": 22.301916260196187,
+            "fallback_known_height_m": 20.152784012130976,
+            "fallback_missing_height_m": 21.692468576800962,
+            "full_fit_continuous_cm": 20.608364015709125
+          },
+          "digest": "c56e5479ff9ee0db6c3e4cf2508ced2bda3b778b9ba42f4245ae6cc3f10d3184"
+        },
+        {
+          "subject_group": "person08",
+          "record_id": "person08_thigh_fast.json",
+          "pace": "fast",
+          "signed_error_cm": {
+            "old_step_m": -14.604685777287752,
+            "predicted_step_m": -3.865930541939322,
+            "fallback_known_height_m": -7.616722987763469,
+            "fallback_missing_height_m": -6.077038423093484,
+            "full_fit_continuous_cm": -5.713244328863121
+          },
+          "digest": "ddef4209bd4314d9842c58f46a0ba8b285f092a2862c2f70eb90b4da6c292368"
+        },
+        {
+          "subject_group": "person08",
+          "record_id": "person08_thigh_normal.json",
+          "pace": "normal",
+          "signed_error_cm": {
+            "old_step_m": -3.5943385650224147,
+            "predicted_step_m": 5.6581382232007815,
+            "fallback_known_height_m": 3.3936242245018677,
+            "fallback_missing_height_m": 4.9333087891718534,
+            "full_fit_continuous_cm": 3.953509174800307
+          },
+          "digest": "c839c5b3294d7091276edcbbc6b04de4b51811b55414631b81606f000ec14b7c"
+        },
+        {
+          "subject_group": "person08",
+          "record_id": "person08_thigh_slow.json",
+          "pace": "slow",
+          "signed_error_cm": {
+            "old_step_m": 13.164821222606694,
+            "predicted_step_m": 22.24127103182071,
+            "fallback_known_height_m": 20.152784012130976,
+            "fallback_missing_height_m": 21.692468576800962,
+            "full_fit_continuous_cm": 20.553540811174585
+          },
+          "digest": "aaeb2a8c88dfdacf42fb38ad2ca93980e7a48118dbd8287d6fb0674722c7ac87"
+        },
+        {
+          "subject_group": "person08",
+          "record_id": "person08_upperArm_fast.json",
+          "pace": "fast",
+          "signed_error_cm": {
+            "old_step_m": -14.604685777287752,
+            "predicted_step_m": -3.8173175594441333,
+            "fallback_known_height_m": -7.616722987763469,
+            "fallback_missing_height_m": -6.077038423093484,
+            "full_fit_continuous_cm": -5.669298258351763
+          },
+          "digest": "25d55000473da30b84c80e80c1a2dd790d2242e84ff36ee929e86f8ebf6d23d6"
+        },
+        {
+          "subject_group": "person08",
+          "record_id": "person08_upperArm_normal.json",
+          "pace": "normal",
+          "signed_error_cm": {
+            "old_step_m": -3.5943385650224147,
+            "predicted_step_m": 5.625217416952033,
+            "fallback_known_height_m": 3.3936242245018677,
+            "fallback_missing_height_m": 4.9333087891718534,
+            "full_fit_continuous_cm": 3.923748810419414
+          },
+          "digest": "eaaa4b55633b73c582cc199a38da3190805b18b0a7f6a40df00889678bcb6400"
+        },
+        {
+          "subject_group": "person08",
+          "record_id": "person08_upperArm_slow.json",
+          "pace": "slow",
+          "signed_error_cm": {
+            "old_step_m": 13.164821222606694,
+            "predicted_step_m": 22.642235719488212,
+            "fallback_known_height_m": 20.152784012130976,
+            "fallback_missing_height_m": 21.692468576800962,
+            "full_fit_continuous_cm": 20.916012347220615
+          },
+          "digest": "94e52d7ee707d4ecb8f418384db80e8961f327d8c6782dc544265d77348b69b4"
+        },
+        {
+          "subject_group": "person09",
+          "record_id": "person09_hand_fast.json",
+          "pace": "fast",
+          "signed_error_cm": {
+            "old_step_m": -9.340389972144846,
+            "predicted_step_m": 6.3679891908928195,
+            "fallback_known_height_m": -2.928743307314674,
+            "fallback_missing_height_m": -1.3762171136308399,
+            "full_fit_continuous_cm": 5.562312034306394
+          },
+          "digest": "faa05d34987befcbb07faa283afc56c642b13197b3a03349febb7caff9ecf485"
+        },
+        {
+          "subject_group": "person09",
+          "record_id": "person09_hand_normal.json",
+          "pace": "normal",
+          "signed_error_cm": {
+            "old_step_m": -5.090252293577979,
+            "predicted_step_m": 1.8798155454166854,
+            "fallback_known_height_m": 1.3213943712521936,
+            "fallback_missing_height_m": 2.8739205649360278,
+            "full_fit_continuous_cm": 1.0299376122524073
+          },
+          "digest": "14674d52e20c905644f05e01e1d161924a152b65f58b9f2e52c5239c120402f0"
+        },
+        {
+          "subject_group": "person09",
+          "record_id": "person09_hand_slow.json",
+          "pace": "slow",
+          "signed_error_cm": {
+            "old_step_m": 6.42783950617285,
+            "predicted_step_m": 6.591366391786135,
+            "fallback_known_height_m": 12.839486171003022,
+            "fallback_missing_height_m": 14.392012364686856,
+            "full_fit_continuous_cm": 5.707059106680534
+          },
+          "digest": "341d534581e2476a7d382b7bac1803cd544b20a4354f943d1042950df99cba77"
+        },
+        {
+          "subject_group": "person09",
+          "record_id": "person09_pelvis_fast.json",
+          "pace": "fast",
+          "signed_error_cm": {
+            "old_step_m": -9.340389972144846,
+            "predicted_step_m": 3.193902335380394,
+            "fallback_known_height_m": -2.928743307314674,
+            "fallback_missing_height_m": -1.3762171136308399,
+            "full_fit_continuous_cm": 2.3721697764700345
+          },
+          "digest": "2a1b75a7090a56f543d6979246f387acc2a3a11d65816da166061ef2c33a1980"
+        },
+        {
+          "subject_group": "person09",
+          "record_id": "person09_pelvis_normal.json",
+          "pace": "normal",
+          "signed_error_cm": {
+            "old_step_m": -5.090252293577979,
+            "predicted_step_m": 3.0632063821250166,
+            "fallback_known_height_m": 1.3213943712521936,
+            "fallback_missing_height_m": 2.8739205649360278,
+            "full_fit_continuous_cm": 2.219314364549907
+          },
+          "digest": "01ce93cf8336ca46e4740c4061fc2a92b8c553f9032e8d38a6d88cc84aa9e6f1"
+        },
+        {
+          "subject_group": "person09",
+          "record_id": "person09_pelvis_slow.json",
+          "pace": "slow",
+          "signed_error_cm": {
+            "old_step_m": 6.42783950617285,
+            "predicted_step_m": 10.066364232281543,
+            "fallback_known_height_m": 12.839486171003022,
+            "fallback_missing_height_m": 14.392012364686856,
+            "full_fit_continuous_cm": 9.199634439835613
+          },
+          "digest": "419470badf874aa3320e49eeb87645f53f06b26f2220664a718a576e0f3eb21a"
+        },
+        {
+          "subject_group": "person09",
+          "record_id": "person09_thigh_fast.json",
+          "pace": "fast",
+          "signed_error_cm": {
+            "old_step_m": -9.340389972144846,
+            "predicted_step_m": 3.0236051406785647,
+            "fallback_known_height_m": -2.928743307314674,
+            "fallback_missing_height_m": -1.3762171136308399,
+            "full_fit_continuous_cm": 2.201011171825762
+          },
+          "digest": "ac68b6a592f5e740dbf29a9e240a7884cc3f8d173de193718230f9e6b23b14d5"
+        },
+        {
+          "subject_group": "person09",
+          "record_id": "person09_thigh_normal.json",
+          "pace": "normal",
+          "signed_error_cm": {
+            "old_step_m": -5.090252293577979,
+            "predicted_step_m": 3.0632063821250166,
+            "fallback_known_height_m": 1.3213943712521936,
+            "fallback_missing_height_m": 2.8739205649360278,
+            "full_fit_continuous_cm": 2.219314364549907
+          },
+          "digest": "16ea9cff2948dae5bb868cd7bf21a445e811137f66ed1eb2d3ae81275821865d"
+        },
+        {
+          "subject_group": "person09",
+          "record_id": "person09_thigh_slow.json",
+          "pace": "slow",
+          "signed_error_cm": {
+            "old_step_m": 6.42783950617285,
+            "predicted_step_m": 11.848221463277342,
+            "fallback_known_height_m": 12.839486171003022,
+            "fallback_missing_height_m": 14.392012364686856,
+            "full_fit_continuous_cm": 10.990504793669464
+          },
+          "digest": "5f27b6019eaa4d5330969006348ec6560b2b07f7cb98ed0a90601e8e3ddcddce"
+        },
+        {
+          "subject_group": "person09",
+          "record_id": "person09_upperArm_fast.json",
+          "pace": "fast",
+          "signed_error_cm": {
+            "old_step_m": -9.340389972144846,
+            "predicted_step_m": 4.621118111986489,
+            "fallback_known_height_m": -2.928743307314674,
+            "fallback_missing_height_m": -1.3762171136308399,
+            "full_fit_continuous_cm": 3.806604802119895
+          },
+          "digest": "0906afb4453c83b3d7aa20ca291ca4c873a47c6e2d1cbf83fb6e4c06de6fa482"
+        },
+        {
+          "subject_group": "person09",
+          "record_id": "person09_upperArm_normal.json",
+          "pace": "normal",
+          "signed_error_cm": {
+            "old_step_m": -5.090252293577979,
+            "predicted_step_m": 3.0632063821250166,
+            "fallback_known_height_m": 1.3213943712521936,
+            "fallback_missing_height_m": 2.8739205649360278,
+            "full_fit_continuous_cm": 2.219314364549907
+          },
+          "digest": "2e589ce744663695e413ba220f3037e56b5782a90bfaabd0eff499549123bb36"
+        },
+        {
+          "subject_group": "person09",
+          "record_id": "person09_upperArm_slow.json",
+          "pace": "slow",
+          "signed_error_cm": {
+            "old_step_m": 6.42783950617285,
+            "predicted_step_m": 8.679750056112601,
+            "fallback_known_height_m": 12.839486171003022,
+            "fallback_missing_height_m": 14.392012364686856,
+            "full_fit_continuous_cm": 7.806006388659503
+          },
+          "digest": "803e125ced309dc5727319cf6f98353c35a81c540297268d2d265bf89a89f3de"
+        },
+        {
+          "subject_group": "person10",
+          "record_id": "person10_hand_fast.json",
+          "pace": "fast",
+          "signed_error_cm": {
+            "old_step_m": -13.454259656652356,
+            "predicted_step_m": -10.667020970757246,
+            "fallback_known_height_m": -16.14057727522049,
+            "fallback_missing_height_m": -17.652118109830372,
+            "full_fit_continuous_cm": -9.081548451361021
+          },
+          "digest": "eddaa893da0f7e20a7f70b51458660e6f0d1b94a08f223c467134bb4334c4b07"
+        },
+        {
+          "subject_group": "person10",
+          "record_id": "person10_hand_normal.json",
+          "pace": "normal",
+          "signed_error_cm": {
+            "old_step_m": -5.324641555285526,
+            "predicted_step_m": -11.425585871396592,
+            "fallback_known_height_m": -8.01095917385366,
+            "fallback_missing_height_m": -9.522500008463542,
+            "full_fit_continuous_cm": -10.190647560640208
+          },
+          "digest": "8eea33a584860680f5d62ea486b84e5aceb1089e811791978451b69f65c0d8da"
+        },
+        {
+          "subject_group": "person10",
+          "record_id": "person10_pelvis_fast.json",
+          "pace": "fast",
+          "signed_error_cm": {
+            "old_step_m": -13.454259656652356,
+            "predicted_step_m": -14.596564721514538,
+            "fallback_known_height_m": -16.14057727522049,
+            "fallback_missing_height_m": -17.652118109830372,
+            "full_fit_continuous_cm": -13.16606645373717
+          },
+          "digest": "d167a1b2fdc545084bfa392a0b8e02a803a621ab91fd185a362855f7220ea8ce"
+        },
+        {
+          "subject_group": "person10",
+          "record_id": "person10_pelvis_normal.json",
+          "pace": "normal",
+          "signed_error_cm": {
+            "old_step_m": -5.324641555285526,
+            "predicted_step_m": -6.5550059417246676,
+            "fallback_known_height_m": -8.01095917385366,
+            "fallback_missing_height_m": -9.522500008463542,
+            "full_fit_continuous_cm": -5.127980577756253
+          },
+          "digest": "08068b7f82d5870fa700937b58afd53c31f9138131a8a7c8a1bbdad69be4283c"
+        },
+        {
+          "subject_group": "person10",
+          "record_id": "person10_pelvis_slow.json",
+          "pace": "slow",
+          "signed_error_cm": {
+            "old_step_m": 5.679780521262002,
+            "predicted_step_m": -4.608440764540567,
+            "fallback_known_height_m": 2.9934629026938664,
+            "fallback_missing_height_m": 1.481922068083985,
+            "full_fit_continuous_cm": -3.5386412474606277
+          },
+          "digest": "a1d7d84bf05d5ed0e70f7a0916a339c1864188d7d4614e2d3dca20b4347ade11"
+        },
+        {
+          "subject_group": "person10",
+          "record_id": "person10_thigh_fast.json",
+          "pace": "fast",
+          "signed_error_cm": {
+            "old_step_m": -13.454259656652356,
+            "predicted_step_m": -14.596564721514538,
+            "fallback_known_height_m": -16.14057727522049,
+            "fallback_missing_height_m": -17.652118109830372,
+            "full_fit_continuous_cm": -13.16606645373717
+          },
+          "digest": "7b5b1aa0db51f1766d28571b3ebb6e07249dffac3bf8b40d0d90f3e62d1dc2e0"
+        },
+        {
+          "subject_group": "person10",
+          "record_id": "person10_thigh_normal.json",
+          "pace": "normal",
+          "signed_error_cm": {
+            "old_step_m": -5.324641555285526,
+            "predicted_step_m": -6.565396134855184,
+            "fallback_known_height_m": -8.01095917385366,
+            "fallback_missing_height_m": -9.522500008463542,
+            "full_fit_continuous_cm": -5.138780541716859
+          },
+          "digest": "1aa0fdfd584deac0c025531a05e216dff3abc28fc173cc531db646bc1ec055c2"
+        },
+        {
+          "subject_group": "person10",
+          "record_id": "person10_thigh_slow.json",
+          "pace": "slow",
+          "signed_error_cm": {
+            "old_step_m": 5.679780521262002,
+            "predicted_step_m": -4.423766447831612,
+            "fallback_known_height_m": 2.9934629026938664,
+            "fallback_missing_height_m": 1.481922068083985,
+            "full_fit_continuous_cm": -3.346683702509279
+          },
+          "digest": "3de84f04f7856c2cf7a91056909b2b29c29d17218610e480accd1305bb25d090"
+        },
+        {
+          "subject_group": "person10",
+          "record_id": "person10_upperArm_fast.json",
+          "pace": "fast",
+          "signed_error_cm": {
+            "old_step_m": -13.454259656652356,
+            "predicted_step_m": -13.893246967353601,
+            "fallback_known_height_m": -16.14057727522049,
+            "fallback_missing_height_m": -17.652118109830372,
+            "full_fit_continuous_cm": -12.435011091977287
+          },
+          "digest": "b84bf4c234d5d916d96c64a8f8d0de896a09cdbba88936acb858514b83fde78b"
+        },
+        {
+          "subject_group": "person10",
+          "record_id": "person10_upperArm_normal.json",
+          "pace": "normal",
+          "signed_error_cm": {
+            "old_step_m": -5.324641555285526,
+            "predicted_step_m": -6.743308660670766,
+            "fallback_known_height_m": -8.01095917385366,
+            "fallback_missing_height_m": -9.522500008463542,
+            "full_fit_continuous_cm": -5.323709622707962
+          },
+          "digest": "f387154546cd47baa5d49fb89d6fa912930e5c7f6074eab862247315ca22b7b4"
+        },
+        {
+          "subject_group": "person10",
+          "record_id": "person10_upperArm_slow.json",
+          "pace": "slow",
+          "signed_error_cm": {
+            "old_step_m": 5.679780521262002,
+            "predicted_step_m": -4.608440764540567,
+            "fallback_known_height_m": 2.9934629026938664,
+            "fallback_missing_height_m": 1.481922068083985,
+            "full_fit_continuous_cm": -3.5386412474606277
+          },
+          "digest": "9e9ab39905e8259a92cdccdb51c58e4cb4dd33abec5b624f8ad3016ac3d7e30a"
+        }
+      ],
+      "full_fit_continuous_mae_cm": 7.476811389494753,
+      "shipped_coefficients_abc": [
+        0.13276343484996747,
+        0.02165970371270505,
+        0.27545807799439775
+      ]
+    },
+    "running": {
+      "source_summary": {
+        "source_doi": "10.6084/m9.figshare.4543435.v5",
+        "paper_doi": "10.7717/peerj.3298",
+        "model_doi": "10.3390/s120708507",
+        "metadata_file_id": 7841131,
+        "metadata_md5": "a5c4990da846605e93238e3cc6147428",
+        "subjects": 28,
+        "sessions": 84,
+        "reference_intervals": 7086,
+        "rejected_crossings": 1889,
+        "summary": {
+          "old_step_m": {
+            "n": 84,
+            "mae_cm": 20.419043323230106,
+            "rmse_cm": 23.651220493109605,
+            "session_mape_pct": 17.301434648798455
+          },
+          "predicted_step_m": {
+            "n": 84,
+            "mae_cm": 17.79786381921174,
+            "rmse_cm": 20.935387145131006,
+            "session_mape_pct": 15.28553344430161
+          }
+        },
+        "speed_groups": {
+          "2.5": {
+            "old_step_m": {
+              "n": 28,
+              "mae_cm": 24.467940031619605,
+              "rmse_cm": 24.981788804659022,
+              "session_mape_pct": 26.508529028519483
+            },
+            "predicted_step_m": {
+              "n": 28,
+              "mae_cm": 19.462314694062652,
+              "rmse_cm": 21.92175368936277,
+              "session_mape_pct": 21.34530017310009
+            }
+          },
+          "3.5": {
+            "old_step_m": {
+              "n": 28,
+              "mae_cm": 6.532621049930013,
+              "rmse_cm": 8.199043842520242,
+              "session_mape_pct": 5.187875853894306
+            },
+            "predicted_step_m": {
+              "n": 28,
+              "mae_cm": 12.154567189867988,
+              "rmse_cm": 14.584490982042524,
+              "session_mape_pct": 9.923402280934477
+            }
+          },
+          "4.5": {
+            "old_step_m": {
+              "n": 28,
+              "mae_cm": 30.256568888140684,
+              "rmse_cm": 31.413796342195056,
+              "session_mape_pct": 20.20789906398158
+            },
+            "predicted_step_m": {
+              "n": 28,
+              "mae_cm": 21.77670957370459,
+              "rmse_cm": 24.93192015724381,
+              "session_mape_pct": 14.587897878870267
+            }
+          }
+        },
+        "folds": [
+          {
+            "subject": 1,
+            "coefficients": [
+              0.3131933396772559,
+              0.7507613672821098,
+              -1.6838944586864408
+            ]
+          },
+          {
+            "subject": 2,
+            "coefficients": [
+              0.3202739486768621,
+              0.6450839511210718,
+              -1.5410166718852545
+            ]
+          },
+          {
+            "subject": 3,
+            "coefficients": [
+              0.32390402824514697,
+              0.7117196397112318,
+              -1.677380919685292
+            ]
+          },
+          {
+            "subject": 4,
+            "coefficients": [
+              0.32115981708877445,
+              0.8124494497538546,
+              -1.8397877910805378
+            ]
+          },
+          {
+            "subject": 5,
+            "coefficients": [
+              0.3184134536398893,
+              0.6812755275550475,
+              -1.5874355195497525
+            ]
+          },
+          {
+            "subject": 6,
+            "coefficients": [
+              0.31134994178803005,
+              0.7283753457244339,
+              -1.636602201233834
+            ]
+          },
+          {
+            "subject": 7,
+            "coefficients": [
+              0.31356043260420063,
+              0.7313604645444558,
+              -1.6534871757532883
+            ]
+          },
+          {
+            "subject": 8,
+            "coefficients": [
+              0.3176506215566145,
+              0.6938383088919635,
+              -1.6119492172060201
+            ]
+          },
+          {
+            "subject": 9,
+            "coefficients": [
+              0.3454694991536662,
+              0.6694805943344617,
+              -1.6965802370039837
+            ]
+          },
+          {
+            "subject": 10,
+            "coefficients": [
+              0.3137328549264675,
+              0.6983159307837183,
+              -1.5949406887139956
+            ]
+          },
+          {
+            "subject": 11,
+            "coefficients": [
+              0.31371908165918516,
+              0.7422093651521948,
+              -1.6716017768986133
+            ]
+          },
+          {
+            "subject": 12,
+            "coefficients": [
+              0.3151745445633721,
+              0.7430869024641965,
+              -1.6795999492489422
+            ]
+          },
+          {
+            "subject": 13,
+            "coefficients": [
+              0.32961654287070546,
+              0.9022886065625685,
+              -2.0429243985883323
+            ]
+          },
+          {
+            "subject": 14,
+            "coefficients": [
+              0.31204853479302636,
+              0.6801150925082509,
+              -1.5578881187845088
+            ]
+          },
+          {
+            "subject": 15,
+            "coefficients": [
+              0.312035749615547,
+              0.7454429116669475,
+              -1.6694177409871602
+            ]
+          },
+          {
+            "subject": 16,
+            "coefficients": [
+              0.31519863450073793,
+              0.7800819070345427,
+              -1.7508124674946175
+            ]
+          },
+          {
+            "subject": 17,
+            "coefficients": [
+              0.31103233475869146,
+              0.7445605707315086,
+              -1.6632141730672878
+            ]
+          },
+          {
+            "subject": 18,
+            "coefficients": [
+              0.31111408884355113,
+              0.7517825011548058,
+              -1.676095398805754
+            ]
+          },
+          {
+            "subject": 19,
+            "coefficients": [
+              0.3228621581659473,
+              0.8512357359287741,
+              -1.9174251215118674
+            ]
+          },
+          {
+            "subject": 20,
+            "coefficients": [
+              0.3293847244238716,
+              0.7033753795075203,
+              -1.6775745690354114
+            ]
+          },
+          {
+            "subject": 21,
+            "coefficients": [
+              0.3252044865024038,
+              0.7041836708906356,
+              -1.6590453509489351
+            ]
+          },
+          {
+            "subject": 22,
+            "coefficients": [
+              0.35876071626653705,
+              0.7036666753493356,
+              -1.8218012020171912
+            ]
+          },
+          {
+            "subject": 23,
+            "coefficients": [
+              0.31496120723942195,
+              0.6897688968543301,
+              -1.590893705259704
+            ]
+          },
+          {
+            "subject": 24,
+            "coefficients": [
+              0.32432119850475727,
+              0.6553388211864317,
+              -1.5796513907825882
+            ]
+          },
+          {
+            "subject": 25,
+            "coefficients": [
+              0.3126410717494614,
+              0.71404437659642,
+              -1.6176674604021606
+            ]
+          },
+          {
+            "subject": 26,
+            "coefficients": [
+              0.32286085501295014,
+              0.6693156562935314,
+              -1.5958270099354233
+            ]
+          },
+          {
+            "subject": 27,
+            "coefficients": [
+              0.3404051999040526,
+              0.8686854258598504,
+              -2.0399685320669563
+            ]
+          },
+          {
+            "subject": 28,
+            "coefficients": [
+              0.3447148202379275,
+              0.5324275573006916,
+              -1.4543552475749595
+            ]
+          }
+        ],
+        "full_fit_coefficients": [
+          0.3210564550962659,
+          0.7252540911327735,
+          -1.680950042382748
+        ],
+        "height_range_m": [
+          1.6269999999999998,
+          1.8719999999999999
+        ],
+        "cadence_range_spm": [
+          142.56619144602848,
+          223.42586323628979
+        ],
+        "scope": "LOSO on steady treadmill trial means; reference length is belt speed / force-derived cadence, so shares cadence measurement; no smartphone or absolute foot-placement validation."
+      },
+      "prediction_sha256": "3c9c8bd8341caa1dcacf943ac327e963d237d3611fb4042f9999146c32e1b056",
+      "sessions": [
+        {
+          "subject_group": "1",
+          "record_id": "RBDS001runT25forces.txt",
+          "pace": "2.5",
+          "signed_error_cm": {
+            "old_step_m": 25.6230701754386,
+            "predicted_step_m": 20.02135889480702,
+            "fallback_known_height_m": 34.535995027623,
+            "fallback_missing_height_m": 25.67495371518541,
+            "full_fit_continuous_cm": 19.418977203864994
+          },
+          "digest": "d4c77dd675ac270b3adbe4764588fac8"
+        },
+        {
+          "subject_group": "1",
+          "record_id": "RBDS001runT35forces.txt",
+          "pace": "3.5",
+          "signed_error_cm": {
+            "old_step_m": -1.4105555555555593,
+            "predicted_step_m": 6.545130964526735,
+            "fallback_known_height_m": 7.502369296628841,
+            "fallback_missing_height_m": -1.3586720158087484,
+            "full_fit_continuous_cm": 6.2831249143894485
+          },
+          "digest": "dddd2c5d2e16b09ad91ccdd914e74b96"
+        },
+        {
+          "subject_group": "1",
+          "record_id": "RBDS001runT45forces.txt",
+          "pace": "4.5",
+          "signed_error_cm": {
+            "old_step_m": -26.296666666666635,
+            "predicted_step_m": -7.200013776161218,
+            "fallback_known_height_m": -17.383741814482235,
+            "fallback_missing_height_m": -26.244783126919824,
+            "full_fit_continuous_cm": -7.182311756707316
+          },
+          "digest": "45eb40f39cfb94b49e31209de858fbb3"
+        },
+        {
+          "subject_group": "2",
+          "record_id": "RBDS002runT25forces.txt",
+          "pace": "2.5",
+          "signed_error_cm": {
+            "old_step_m": 22.68990867579911,
+            "predicted_step_m": 10.671116151279325,
+            "fallback_known_height_m": 32.68971430673112,
+            "fallback_missing_height_m": 21.025749138177396,
+            "full_fit_continuous_cm": 11.707197709738438
+          },
+          "digest": "aa96fc650cef9d4efd9d3efd2d9eca1e"
+        },
+        {
+          "subject_group": "2",
+          "record_id": "RBDS002runT35forces.txt",
+          "pace": "3.5",
+          "signed_error_cm": {
+            "old_step_m": -13.721140350877148,
+            "predicted_step_m": -21.913913523843398,
+            "fallback_known_height_m": -3.721334719945135,
+            "fallback_missing_height_m": -15.38529988849886,
+            "full_fit_continuous_cm": -20.868484078315387
+          },
+          "digest": "7c57a2fcffac4e91658d2af0c548fae0"
+        },
+        {
+          "subject_group": "2",
+          "record_id": "RBDS002runT45forces.txt",
+          "pace": "4.5",
+          "signed_error_cm": {
+            "old_step_m": -37.49240963855422,
+            "predicted_step_m": -31.418156492788498,
+            "fallback_known_height_m": -27.492604007622212,
+            "fallback_missing_height_m": -39.156569176175935,
+            "full_fit_continuous_cm": -30.337869264645544
+          },
+          "digest": "6d250190542964dc09164b846e17c4d0"
+        },
+        {
+          "subject_group": "3",
+          "record_id": "RBDS003runT25forces.txt",
+          "pace": "2.5",
+          "signed_error_cm": {
+            "old_step_m": 21.023333333333348,
+            "predicted_step_m": 7.571769112459692,
+            "fallback_known_height_m": 25.511027520450536,
+            "fallback_missing_height_m": 23.491884362968165,
+            "full_fit_continuous_cm": 8.318977684149441
+          },
+          "digest": "dc07439a43a1b96dae7793d0d0ea5de7"
+        },
+        {
+          "subject_group": "3",
+          "record_id": "RBDS003runT35forces.txt",
+          "pace": "3.5",
+          "signed_error_cm": {
+            "old_step_m": -10.530833333333312,
+            "predicted_step_m": -15.480854473315109,
+            "fallback_known_height_m": -6.0431391462161255,
+            "fallback_missing_height_m": -8.062282303698499,
+            "full_fit_continuous_cm": -14.80838645342506
+          },
+          "digest": "ccc24bc7706d216e8873dc859302575a"
+        },
+        {
+          "subject_group": "3",
+          "record_id": "RBDS003runT45forces.txt",
+          "pace": "4.5",
+          "signed_error_cm": {
+            "old_step_m": -41.94658536585361,
+            "predicted_step_m": -41.59577515004595,
+            "fallback_known_height_m": -37.45889117873642,
+            "fallback_missing_height_m": -39.47803433621879,
+            "full_fit_continuous_cm": -40.96990891253347
+          },
+          "digest": "b10ba4165f700904ed6d569d2365c7ca"
+        },
+        {
+          "subject_group": "4",
+          "record_id": "RBDS004runT25forces.txt",
+          "pace": "2.5",
+          "signed_error_cm": {
+            "old_step_m": 22.15876543209876,
+            "predicted_step_m": 11.320875615162418,
+            "fallback_known_height_m": 16.887420898830683,
+            "fallback_missing_height_m": 30.95212718987892,
+            "full_fit_continuous_cm": 12.507808727755275
+          },
+          "digest": "92a38ba45e43cfa29fa03e7544e705f2"
+        },
+        {
+          "subject_group": "4",
+          "record_id": "RBDS004runT35forces.txt",
+          "pace": "3.5",
+          "signed_error_cm": {
+            "old_step_m": -9.940000000000037,
+            "predicted_step_m": -15.830559346794558,
+            "fallback_known_height_m": -15.211344533268111,
+            "fallback_missing_height_m": -1.1466382422198773,
+            "full_fit_continuous_cm": -14.645218481761324
+          },
+          "digest": "622c86870783c21be2bde56d3a455be1"
+        },
+        {
+          "subject_group": "4",
+          "record_id": "RBDS004runT45forces.txt",
+          "pace": "4.5",
+          "signed_error_cm": {
+            "old_step_m": -37.883181818181825,
+            "predicted_step_m": -36.542732910740924,
+            "fallback_known_height_m": -43.154526351449896,
+            "fallback_missing_height_m": -29.08982006040166,
+            "full_fit_continuous_cm": -35.35971927153494
+          },
+          "digest": "20947cdc40976bfcaeaa4d4f99d91607"
+        },
+        {
+          "subject_group": "5",
+          "record_id": "RBDS005runT25forces.txt",
+          "pace": "2.5",
+          "signed_error_cm": {
+            "old_step_m": 29.735681818181824,
+            "predicted_step_m": 34.022052051055304,
+            "fallback_known_height_m": 26.871438568365203,
+            "fallback_missing_height_m": 38.136538630270714,
+            "full_fit_continuous_cm": 33.440395102191836
+          },
+          "digest": "691a3b2e0ac4e42c5b1a25451180556d"
+        },
+        {
+          "subject_group": "5",
+          "record_id": "RBDS005runT35forces.txt",
+          "pace": "3.5",
+          "signed_error_cm": {
+            "old_step_m": -0.6107407407407228,
+            "predicted_step_m": 7.994290017089667,
+            "fallback_known_height_m": -3.4749839905573454,
+            "fallback_missing_height_m": 7.790116071348163,
+            "full_fit_continuous_cm": 7.448480253470957
+          },
+          "digest": "00452ea576d8a65ab7f21bb9e1be89a7"
+        },
+        {
+          "subject_group": "5",
+          "record_id": "RBDS005runT45forces.txt",
+          "pace": "4.5",
+          "signed_error_cm": {
+            "old_step_m": -30.302258064516142,
+            "predicted_step_m": -18.43013514716507,
+            "fallback_known_height_m": -33.16650131433276,
+            "fallback_missing_height_m": -21.901401252427256,
+            "full_fit_continuous_cm": -18.94882630371171
+          },
+          "digest": "16d68723e64b6191dee871e3a4969f36"
+        },
+        {
+          "subject_group": "6",
+          "record_id": "RBDS006runT25forces.txt",
+          "pace": "2.5",
+          "signed_error_cm": {
+            "old_step_m": 25.183692307692297,
+            "predicted_step_m": 19.221801171790343,
+            "fallback_known_height_m": 30.735877620974193,
+            "fallback_missing_height_m": 27.402026600786556,
+            "full_fit_continuous_cm": 18.824818453276805
+          },
+          "digest": "e533089163b3c9d29289a09a60a0b06f"
+        },
+        {
+          "subject_group": "6",
+          "record_id": "RBDS006runT35forces.txt",
+          "pace": "3.5",
+          "signed_error_cm": {
+            "old_step_m": -3.290666666666686,
+            "predicted_step_m": 1.7016891144917112,
+            "fallback_known_height_m": 2.2615186466152126,
+            "fallback_missing_height_m": -1.0723323735724266,
+            "full_fit_continuous_cm": 1.6462113369187126
+          },
+          "digest": "16cfceae68a35b43ca0d76fc22aaf3ac"
+        },
+        {
+          "subject_group": "6",
+          "record_id": "RBDS006runT45forces.txt",
+          "pace": "4.5",
+          "signed_error_cm": {
+            "old_step_m": -28.590666666666674,
+            "predicted_step_m": -13.230598278316696,
+            "fallback_known_height_m": -23.038481353384775,
+            "fallback_missing_height_m": -26.372332373572416,
+            "full_fit_continuous_cm": -12.96285665902801
+          },
+          "digest": "899f1ffeb13383b0551872332c5528b6"
+        },
+        {
+          "subject_group": "7",
+          "record_id": "RBDS007runT25forces.txt",
+          "pace": "2.5",
+          "signed_error_cm": {
+            "old_step_m": 28.988147679324893,
+            "predicted_step_m": 28.115141471072015,
+            "fallback_known_height_m": 39.601307183489865,
+            "fallback_missing_height_m": 27.622437465959205,
+            "full_fit_continuous_cm": 27.915685386586574
+          },
+          "digest": "1b104948d75dd502800e5d1a97260892"
+        },
+        {
+          "subject_group": "7",
+          "record_id": "RBDS007runT35forces.txt",
+          "pace": "3.5",
+          "signed_error_cm": {
+            "old_step_m": -3.1155365853658523,
+            "predicted_step_m": 2.497591656092224,
+            "fallback_known_height_m": 7.497622918799118,
+            "fallback_missing_height_m": -4.481246798731542,
+            "full_fit_continuous_cm": 2.4531940696379095
+          },
+          "digest": "ba39b92e8f9dd9fcebb636bd3a8dd941"
+        },
+        {
+          "subject_group": "7",
+          "record_id": "RBDS007runT45forces.txt",
+          "pace": "4.5",
+          "signed_error_cm": {
+            "old_step_m": -35.84985714285713,
+            "predicted_step_m": -27.04168501936699,
+            "fallback_known_height_m": -25.236697638692164,
+            "fallback_missing_height_m": -37.21556735622282,
+            "full_fit_continuous_cm": -27.009701410005448
+          },
+          "digest": "a3da2e696cf293b30a16df55d5237cae"
+        },
+        {
+          "subject_group": "8",
+          "record_id": "RBDS008runT25forces.txt",
+          "pace": "2.5",
+          "signed_error_cm": {
+            "old_step_m": 25.685470085470097,
+            "predicted_step_m": 19.383021857864147,
+            "fallback_known_height_m": 33.13835691149784,
+            "fallback_missing_height_m": 26.169055022613986,
+            "full_fit_continuous_cm": 19.752522474583046
+          },
+          "digest": "8338480b6397f0cb178f8b0d3ae22b10"
+        },
+        {
+          "subject_group": "8",
+          "record_id": "RBDS008runT35forces.txt",
+          "pace": "3.5",
+          "signed_error_cm": {
+            "old_step_m": -8.870833333333316,
+            "predicted_step_m": -11.207312131397828,
+            "fallback_known_height_m": -1.4179465073055786,
+            "fallback_missing_height_m": -8.387248396189428,
+            "full_fit_continuous_cm": -10.795288595522678
+          },
+          "digest": "b525ff1a2553a75980156cfe50230d04"
+        },
+        {
+          "subject_group": "8",
+          "record_id": "RBDS008runT45forces.txt",
+          "pace": "4.5",
+          "signed_error_cm": {
+            "old_step_m": -40.21097560975606,
+            "predicted_step_m": -37.11534841929514,
+            "fallback_known_height_m": -32.758088783728326,
+            "fallback_missing_height_m": -39.727390672612174,
+            "full_fit_continuous_cm": -36.645082123887576
+          },
+          "digest": "b0479912d3e8d0f331da21c4562fd25d"
+        },
+        {
+          "subject_group": "9",
+          "record_id": "RBDS009runT25forces.txt",
+          "pace": "2.5",
+          "signed_error_cm": {
+            "old_step_m": 30.62733333333333,
+            "predicted_step_m": 36.007106386536805,
+            "fallback_known_height_m": 31.880213942253278,
+            "fallback_missing_height_m": 36.36696496846202,
+            "full_fit_continuous_cm": 34.85446847732291
+          },
+          "digest": "3762eb19f63fc33ce3d7f00f36f9b1da"
+        },
+        {
+          "subject_group": "9",
+          "record_id": "RBDS009runT35forces.txt",
+          "pace": "3.5",
+          "signed_error_cm": {
+            "old_step_m": 4.284942028985528,
+            "predicted_step_m": 21.925446566561746,
+            "fallback_known_height_m": 5.537822637905476,
+            "fallback_missing_height_m": 10.024573664114222,
+            "full_fit_continuous_cm": 19.906388383959815
+          },
+          "digest": "89efe3ca8cb9315f3c715b347202defd"
+        },
+        {
+          "subject_group": "9",
+          "record_id": "RBDS009runT45forces.txt",
+          "pace": "4.5",
+          "signed_error_cm": {
+            "old_step_m": -15.27283168316831,
+            "predicted_step_m": 20.024434943815518,
+            "fallback_known_height_m": -14.019951074248361,
+            "fallback_missing_height_m": -9.533200048039614,
+            "full_fit_continuous_cm": 16.757639082907016
+          },
+          "digest": "f71024487816dbb41a56eef6e9fc57a5"
+        },
+        {
+          "subject_group": "10",
+          "record_id": "RBDS010runT25forces.txt",
+          "pace": "2.5",
+          "signed_error_cm": {
+            "old_step_m": 26.984901960784313,
+            "predicted_step_m": 25.96859077839806,
+            "fallback_known_height_m": 24.05509023363979,
+            "fallback_missing_height_m": 35.34989302697462,
+            "full_fit_continuous_cm": 25.50791110727868
+          },
+          "digest": "53214d081a1905477424561d082152c2"
+        },
+        {
+          "subject_group": "10",
+          "record_id": "RBDS010runT35forces.txt",
+          "pace": "3.5",
+          "signed_error_cm": {
+            "old_step_m": -1.8292592592592527,
+            "predicted_step_m": 4.7467664058444825,
+            "fallback_known_height_m": -4.7590709864037795,
+            "fallback_missing_height_m": 6.5357318069310555,
+            "full_fit_continuous_cm": 4.463317899878216
+          },
+          "digest": "ef5c1c7c0081a78823ffa9171f628278"
+        },
+        {
+          "subject_group": "10",
+          "record_id": "RBDS010runT45forces.txt",
+          "pace": "4.5",
+          "signed_error_cm": {
+            "old_step_m": -29.23808510638297,
+            "predicted_step_m": -16.474983000540398,
+            "fallback_known_height_m": -32.1678968335275,
+            "fallback_missing_height_m": -20.87309404019266,
+            "full_fit_continuous_cm": -16.614003935850754
+          },
+          "digest": "7a9fd133cdbdabc50e4f5ad755847e4c"
+        },
+        {
+          "subject_group": "11",
+          "record_id": "RBDS011runT25forces.txt",
+          "pace": "2.5",
+          "signed_error_cm": {
+            "old_step_m": 25.275683760683766,
+            "predicted_step_m": 19.28474190060094,
+            "fallback_known_height_m": 32.63876736197568,
+            "fallback_missing_height_m": 26.368631086835492,
+            "full_fit_continuous_cm": 18.772776996909336
+          },
+          "digest": "c19d9e9f4dba8153a25f93e8b9b33192"
+        },
+        {
+          "subject_group": "11",
+          "record_id": "RBDS011runT35forces.txt",
+          "pace": "3.5",
+          "signed_error_cm": {
+            "old_step_m": -2.498888888888895,
+            "predicted_step_m": 3.8497363211607016,
+            "fallback_known_height_m": 4.864194712403025,
+            "fallback_missing_height_m": -1.4059415627371674,
+            "full_fit_continuous_cm": 3.626373599926791
+          },
+          "digest": "f0870b27902fda2a4a51f03575329b53"
+        },
+        {
+          "subject_group": "11",
+          "record_id": "RBDS011runT45forces.txt",
+          "pace": "4.5",
+          "signed_error_cm": {
+            "old_step_m": -24.954780219780236,
+            "predicted_step_m": -4.654704695856937,
+            "fallback_known_height_m": -17.591696618488317,
+            "fallback_missing_height_m": -23.86183289362851,
+            "full_fit_continuous_cm": -4.551765936159602
+          },
+          "digest": "e4c05b6b04a3f6f5ce00382d4614c1ce"
+        },
+        {
+          "subject_group": "12",
+          "record_id": "RBDS012runT25forces.txt",
+          "pace": "2.5",
+          "signed_error_cm": {
+            "old_step_m": 26.627811965811954,
+            "predicted_step_m": 22.98320300488027,
+            "fallback_known_height_m": 33.13534868565237,
+            "fallback_missing_height_m": 28.382957341168346,
+            "full_fit_continuous_cm": 22.48616536716218
+          },
+          "digest": "23284c10b4817f5db948b82e429f80dc"
+        },
+        {
+          "subject_group": "12",
+          "record_id": "RBDS012runT35forces.txt",
+          "pace": "3.5",
+          "signed_error_cm": {
+            "old_step_m": -1.465450980392169,
+            "predicted_step_m": 6.279368167166455,
+            "fallback_known_height_m": 5.042085739448243,
+            "fallback_missing_height_m": 0.2896943949642239,
+            "full_fit_continuous_cm": 5.9948844882326435
+          },
+          "digest": "e993aaa963d663a0e2b5605ac6af5183"
+        },
+        {
+          "subject_group": "12",
+          "record_id": "RBDS012runT45forces.txt",
+          "pace": "4.5",
+          "signed_error_cm": {
+            "old_step_m": -24.354304347826062,
+            "predicted_step_m": -3.374100536212188,
+            "fallback_known_height_m": -17.84676762798565,
+            "fallback_missing_height_m": -22.599158972469667,
+            "full_fit_continuous_cm": -3.4115802936514728
+          },
+          "digest": "d326217a505e38d99572397ac38eade8"
+        },
+        {
+          "subject_group": "13",
+          "record_id": "RBDS013runT25forces.txt",
+          "pace": "2.5",
+          "signed_error_cm": {
+            "old_step_m": 18.046869198312223,
+            "predicted_step_m": -0.9200155950432887,
+            "fallback_known_height_m": 8.349733840431472,
+            "fallback_missing_height_m": 28.715497856311245,
+            "full_fit_continuous_cm": 2.2150122170281117
+          },
+          "digest": "cc113c3a1f647b6ae8ba2d0186a1d986"
+        },
+        {
+          "subject_group": "13",
+          "record_id": "RBDS013runT35forces.txt",
+          "pace": "3.5",
+          "signed_error_cm": {
+            "old_step_m": -12.982666666666676,
+            "predicted_step_m": -24.7897469791734,
+            "fallback_known_height_m": -22.679802024547424,
+            "fallback_missing_height_m": -2.3140380086676515,
+            "full_fit_continuous_cm": -21.84065811989282
+          },
+          "digest": "8aaf7984d22a91d464dcbfdf3210700e"
+        },
+        {
+          "subject_group": "13",
+          "record_id": "RBDS013runT45forces.txt",
+          "pace": "4.5",
+          "signed_error_cm": {
+            "old_step_m": -36.41599999999998,
+            "predicted_step_m": -35.75588620827783,
+            "fallback_known_height_m": -46.11313535788073,
+            "fallback_missing_height_m": -25.747371342000957,
+            "full_fit_continuous_cm": -33.13056834332819
+          },
+          "digest": "289bf355bf5f9adf38f97fd904ea6374"
+        },
+        {
+          "subject_group": "14",
+          "record_id": "RBDS014runT25forces.txt",
+          "pace": "2.5",
+          "signed_error_cm": {
+            "old_step_m": 25.64089497716896,
+            "predicted_step_m": 18.101781844963483,
+            "fallback_known_height_m": 21.201786594633575,
+            "fallback_missing_height_m": 21.201786594633575,
+            "full_fit_continuous_cm": 18.47048026089414
+          },
+          "digest": "8504507e0bb70daea903fde84b649ae6"
+        },
+        {
+          "subject_group": "14",
+          "record_id": "RBDS014runT35forces.txt",
+          "pace": "3.5",
+          "signed_error_cm": {
+            "old_step_m": -9.525561403508775,
+            "predicted_step_m": -11.916667543279512,
+            "fallback_known_height_m": -13.964669786044158,
+            "fallback_missing_height_m": -13.964669786044158,
+            "full_fit_continuous_cm": -11.399361357922388
+          },
+          "digest": "82fdc46db322abc7e949f929efe2d350"
+        },
+        {
+          "subject_group": "14",
+          "record_id": "RBDS014runT45forces.txt",
+          "pace": "4.5",
+          "signed_error_cm": {
+            "old_step_m": -33.0338313253012,
+            "predicted_step_m": -21.03658029268136,
+            "fallback_known_height_m": -37.47293970783658,
+            "fallback_missing_height_m": -37.47293970783658,
+            "full_fit_continuous_cm": -20.10392469769029
+          },
+          "digest": "e32f2ca31b09c26eca2c304e83b7b0d4"
+        },
+        {
+          "subject_group": "15",
+          "record_id": "RBDS015runT25forces.txt",
+          "pace": "2.5",
+          "signed_error_cm": {
+            "old_step_m": 25.55600000000001,
+            "predicted_step_m": 19.675459658195916,
+            "fallback_known_height_m": 35.19620839747323,
+            "fallback_missing_height_m": 25.02013367474759,
+            "full_fit_continuous_cm": 19.111549364731328
+          },
+          "digest": "2bfc6076cb7282cdaedbbbfddef1ec81"
+        },
+        {
+          "subject_group": "15",
+          "record_id": "RBDS015runT35forces.txt",
+          "pace": "3.5",
+          "signed_error_cm": {
+            "old_step_m": -3.2265203252032526,
+            "predicted_step_m": 2.344591765859416,
+            "fallback_known_height_m": 6.413688072269963,
+            "fallback_missing_height_m": -3.7623866504556736,
+            "full_fit_continuous_cm": 2.111739641183852
+          },
+          "digest": "b296add67055aa0342d7ff8f624560fc"
+        },
+        {
+          "subject_group": "15",
+          "record_id": "RBDS015runT45forces.txt",
+          "pace": "4.5",
+          "signed_error_cm": {
+            "old_step_m": -26.99737078651685,
+            "predicted_step_m": -8.670757899279579,
+            "fallback_known_height_m": -17.357162389043634,
+            "fallback_missing_height_m": -27.53323711176927,
+            "full_fit_continuous_cm": -8.534858635426312
+          },
+          "digest": "75eb039cdf9260e81ec3ff3e0e3a9aac"
+        },
+        {
+          "subject_group": "16",
+          "record_id": "RBDS016runT25forces.txt",
+          "pace": "2.5",
+          "signed_error_cm": {
+            "old_step_m": 22.590853658536613,
+            "predicted_step_m": 13.201838067552462,
+            "fallback_known_height_m": 17.283423350070382,
+            "fallback_missing_height_m": 31.817691123259316,
+            "full_fit_continuous_cm": 13.741059710416792
+          },
+          "digest": "c67a3d06caac45dd96783f2652eb95a1"
+        },
+        {
+          "subject_group": "16",
+          "record_id": "RBDS016runT35forces.txt",
+          "pace": "3.5",
+          "signed_error_cm": {
+            "old_step_m": -8.49786821705425,
+            "predicted_step_m": -12.074781537225633,
+            "fallback_known_height_m": -13.805298525520481,
+            "fallback_missing_height_m": 0.728969247668454,
+            "full_fit_continuous_cm": -11.427544666315637
+          },
+          "digest": "e6fb8260266021ff0bc034a2b0462c35"
+        },
+        {
+          "subject_group": "16",
+          "record_id": "RBDS016runT45forces.txt",
+          "pace": "4.5",
+          "signed_error_cm": {
+            "old_step_m": -32.78586956521736,
+            "predicted_step_m": -25.591733147140737,
+            "fallback_known_height_m": -38.09329987368359,
+            "fallback_missing_height_m": -23.559032100494658,
+            "full_fit_continuous_cm": -24.744321306906713
+          },
+          "digest": "0fde1a84a69263a5458c51f9a298681e"
+        },
+        {
+          "subject_group": "17",
+          "record_id": "RBDS017runT25forces.txt",
+          "pace": "2.5",
+          "signed_error_cm": {
+            "old_step_m": 26.81561403508774,
+            "predicted_step_m": 22.607347206810992,
+            "fallback_known_height_m": 38.11310108591655,
+            "fallback_missing_height_m": 25.074918089262276,
+            "full_fit_continuous_cm": 22.074745994384017
+          },
+          "digest": "daa3b8ddd0ae8a7ad66790a3b2259c2f"
+        },
+        {
+          "subject_group": "17",
+          "record_id": "RBDS017runT35forces.txt",
+          "pace": "3.5",
+          "signed_error_cm": {
+            "old_step_m": -3.6023251028806547,
+            "predicted_step_m": 1.6125193496409507,
+            "fallback_known_height_m": 7.695161947948148,
+            "fallback_missing_height_m": -5.34302104870612,
+            "full_fit_continuous_cm": 1.3836113255969673
+          },
+          "digest": "7a5589ea14e1ba67436461bd68b91a7f"
+        },
+        {
+          "subject_group": "17",
+          "record_id": "RBDS017runT45forces.txt",
+          "pace": "4.5",
+          "signed_error_cm": {
+            "old_step_m": -29.796379310344822,
+            "predicted_step_m": -14.285721652314209,
+            "fallback_known_height_m": -18.49889225951602,
+            "fallback_missing_height_m": -31.53707525617029,
+            "full_fit_continuous_cm": -14.1828105726457
+          },
+          "digest": "c11fb924b84f1b85b1ba19b6f0cbd224"
+        },
+        {
+          "subject_group": "18",
+          "record_id": "RBDS018runT25forces.txt",
+          "pace": "2.5",
+          "signed_error_cm": {
+            "old_step_m": 26.696140350877208,
+            "predicted_step_m": 22.2388870401948,
+            "fallback_known_height_m": 39.07134597959448,
+            "fallback_missing_height_m": 24.269622360396838,
+            "full_fit_continuous_cm": 21.590638000131445
+          },
+          "digest": "4e678a3801c7c7f6aeefd69f2e80d22f"
+        },
+        {
+          "subject_group": "18",
+          "record_id": "RBDS018runT35forces.txt",
+          "pace": "3.5",
+          "signed_error_cm": {
+            "old_step_m": -3.1483744855967055,
+            "predicted_step_m": 2.816737146512893,
+            "fallback_known_height_m": 9.226831143120574,
+            "fallback_missing_height_m": -5.574892476077076,
+            "full_fit_continuous_cm": 2.5015587490098357
+          },
+          "digest": "685f52a9292a55cb560639b1949b9d7d"
+        },
+        {
+          "subject_group": "18",
+          "record_id": "RBDS018runT45forces.txt",
+          "pace": "4.5",
+          "signed_error_cm": {
+            "old_step_m": -29.4024418604651,
+            "predicted_step_m": -13.117208727290631,
+            "fallback_known_height_m": -17.02723623174782,
+            "fallback_missing_height_m": -31.82895985094547,
+            "full_fit_continuous_cm": -13.10258390656751
+          },
+          "digest": "72c83edae1000f78dda25c4eb6ae5cc7"
+        },
+        {
+          "subject_group": "19",
+          "record_id": "RBDS019runT25forces.txt",
+          "pace": "2.5",
+          "signed_error_cm": {
+            "old_step_m": 10.007316455696191,
+            "predicted_step_m": 0.8720033110924508,
+            "fallback_known_height_m": 10.486597165209366,
+            "fallback_missing_height_m": 28.412709645928103,
+            "full_fit_continuous_cm": 2.787484355926062
+          },
+          "digest": "3aede64731b657ed8f3dac711ad9cad6"
+        },
+        {
+          "subject_group": "19",
+          "record_id": "RBDS019runT35forces.txt",
+          "pace": "3.5",
+          "signed_error_cm": {
+            "old_step_m": -18.818,
+            "predicted_step_m": -18.05051942673961,
+            "fallback_known_height_m": -18.33871929048683,
+            "fallback_missing_height_m": -0.41260680976809017,
+            "full_fit_continuous_cm": -16.190422714081553
+          },
+          "digest": "800576fe2380a99edd6b5a3066c87099"
+        },
+        {
+          "subject_group": "19",
+          "record_id": "RBDS019runT45forces.txt",
+          "pace": "4.5",
+          "signed_error_cm": {
+            "old_step_m": -42.83118681318678,
+            "predicted_step_m": -30.66373148477355,
+            "fallback_known_height_m": -42.351906103673606,
+            "fallback_missing_height_m": -24.42579362295487,
+            "full_fit_continuous_cm": -28.867392536502035
+          },
+          "digest": "3419a6f55868ca9513cc6af6724ef660"
+        },
+        {
+          "subject_group": "20",
+          "record_id": "RBDS020runT25forces.txt",
+          "pace": "2.5",
+          "signed_error_cm": {
+            "old_step_m": 31.149496124031028,
+            "predicted_step_m": 36.759028802501824,
+            "fallback_known_height_m": 33.656026593722096,
+            "fallback_missing_height_m": 35.89802421138276,
+            "full_fit_continuous_cm": 36.00310589732801
+          },
+          "digest": "5a192da4527df41c522695e1880d0ab0"
+        },
+        {
+          "subject_group": "20",
+          "record_id": "RBDS020runT35forces.txt",
+          "pace": "3.5",
+          "signed_error_cm": {
+            "old_step_m": 3.1001851851852003,
+            "predicted_step_m": 17.920277463914914,
+            "fallback_known_height_m": 5.606715654876271,
+            "fallback_missing_height_m": 7.8487132725369335,
+            "full_fit_continuous_cm": 16.93147180698904
+          },
+          "digest": "d9f3892f12909853c7941a367f7ae5bf"
+        },
+        {
+          "subject_group": "20",
+          "record_id": "RBDS020runT45forces.txt",
+          "pace": "4.5",
+          "signed_error_cm": {
+            "old_step_m": -21.725625000000015,
+            "predicted_step_m": 2.9019351265741955,
+            "fallback_known_height_m": -19.219094530308944,
+            "fallback_missing_height_m": -16.977096912648282,
+            "full_fit_continuous_cm": 1.665154297753113
+          },
+          "digest": "0a83cbb82a462da7434ee6d7cab21f82"
+        },
+        {
+          "subject_group": "21",
+          "record_id": "RBDS021runT25forces.txt",
+          "pace": "2.5",
+          "signed_error_cm": {
+            "old_step_m": 28.15650200803216,
+            "predicted_step_m": 28.107114671942146,
+            "fallback_known_height_m": 30.440414880563583,
+            "fallback_missing_height_m": 33.00825282010592,
+            "full_fit_continuous_cm": 27.549710694989514
+          },
+          "digest": "3de3d915aa90a374ca984bfe33701b25"
+        },
+        {
+          "subject_group": "21",
+          "record_id": "RBDS021runT35forces.txt",
+          "pace": "3.5",
+          "signed_error_cm": {
+            "old_step_m": 1.176131086142318,
+            "predicted_step_m": 12.841091302682361,
+            "fallback_known_height_m": 3.460043958673742,
+            "fallback_missing_height_m": 6.027881898216081,
+            "full_fit_continuous_cm": 12.134269087152138
+          },
+          "digest": "020b770b854744f6fe404226e1c1bbc3"
+        },
+        {
+          "subject_group": "21",
+          "record_id": "RBDS021runT45forces.txt",
+          "pace": "4.5",
+          "signed_error_cm": {
+            "old_step_m": -19.703536082474194,
+            "predicted_step_m": 7.238816137618964,
+            "fallback_known_height_m": -17.41962320994277,
+            "fallback_missing_height_m": -14.85178527040043,
+            "full_fit_continuous_cm": 6.337128523655222
+          },
+          "digest": "3e8773fb4637a01e6ee79bff400e0955"
+        },
+        {
+          "subject_group": "22",
+          "record_id": "RBDS022runT25forces.txt",
+          "pace": "2.5",
+          "signed_error_cm": {
+            "old_step_m": 32.43199233716477,
+            "predicted_step_m": 41.196004640880126,
+            "fallback_known_height_m": 35.5344959455837,
+            "fallback_missing_height_m": 36.983347620757314,
+            "full_fit_continuous_cm": 39.610672980179515
+          },
+          "digest": "581bcd51ebc235be6a117c85280aef51"
+        },
+        {
+          "subject_group": "22",
+          "record_id": "RBDS022runT35forces.txt",
+          "pace": "3.5",
+          "signed_error_cm": {
+            "old_step_m": 6.327898550724642,
+            "predicted_step_m": 28.14328322970583,
+            "fallback_known_height_m": 9.430402159143568,
+            "fallback_missing_height_m": 10.879253834317183,
+            "full_fit_continuous_cm": 25.186306541120107
+          },
+          "digest": "8cfd2495d11cadb383069ff76ecb611a"
+        },
+        {
+          "subject_group": "22",
+          "record_id": "RBDS022runT45forces.txt",
+          "pace": "4.5",
+          "signed_error_cm": {
+            "old_step_m": -14.066831683168314,
+            "predicted_step_m": 24.791594609696066,
+            "fallback_known_height_m": -10.964328074749385,
+            "fallback_missing_height_m": -9.515476399575773,
+            "full_fit_continuous_cm": 20.043465035608122
+          },
+          "digest": "fe99a1a64a007039efe585d0a621ed1d"
+        },
+        {
+          "subject_group": "23",
+          "record_id": "RBDS023runT25forces.txt",
+          "pace": "2.5",
+          "signed_error_cm": {
+            "old_step_m": 24.712982456140352,
+            "predicted_step_m": 16.803634411115564,
+            "fallback_known_height_m": 33.09168192418033,
+            "fallback_missing_height_m": 24.52151160643139,
+            "full_fit_continuous_cm": 17.07726747411378
+          },
+          "digest": "44fd6bc42c2bc080a8cc12a5029dc1fe"
+        },
+        {
+          "subject_group": "23",
+          "record_id": "RBDS023runT35forces.txt",
+          "pace": "3.5",
+          "signed_error_cm": {
+            "old_step_m": -9.63598290598291,
+            "predicted_step_m": -12.726399607049977,
+            "fallback_known_height_m": -1.2572834379429354,
+            "fallback_missing_height_m": -9.827453755691874,
+            "full_fit_continuous_cm": -12.359508770486617
+          },
+          "digest": "ee5280f4e97f8b1e406c63d871e00f9c"
+        },
+        {
+          "subject_group": "23",
+          "record_id": "RBDS023runT45forces.txt",
+          "pace": "4.5",
+          "signed_error_cm": {
+            "old_step_m": -36.87285714285715,
+            "predicted_step_m": -30.166232308784213,
+            "fallback_known_height_m": -28.494157674817178,
+            "fallback_missing_height_m": -37.06432799256611,
+            "full_fit_continuous_cm": -29.60974543611261
+          },
+          "digest": "619461a57670da6e2ef11eb1a34670b0"
+        },
+        {
+          "subject_group": "24",
+          "record_id": "RBDS024runT25forces.txt",
+          "pace": "2.5",
+          "signed_error_cm": {
+            "old_step_m": 16.65871428571426,
+            "predicted_step_m": -3.797399784887645,
+            "fallback_known_height_m": 25.77997174297022,
+            "fallback_missing_height_m": 15.762157956528533,
+            "full_fit_continuous_cm": -2.6207424407923563
+          },
+          "digest": "991728aa3637cacf9dd0b2a0720269b8"
+        },
+        {
+          "subject_group": "24",
+          "record_id": "RBDS024runT35forces.txt",
+          "pace": "3.5",
+          "signed_error_cm": {
+            "old_step_m": -13.107263157894721,
+            "predicted_step_m": -20.76943181521891,
+            "fallback_known_height_m": -3.9860057006387617,
+            "fallback_missing_height_m": -14.003819487080449,
+            "full_fit_continuous_cm": -19.72156330499939
+          },
+          "digest": "133c12cf02f45d20faea26be153f3491"
+        },
+        {
+          "subject_group": "24",
+          "record_id": "RBDS024runT45forces.txt",
+          "pace": "4.5",
+          "signed_error_cm": {
+            "old_step_m": -31.80723255813951,
+            "predicted_step_m": -19.695411778986816,
+            "fallback_known_height_m": -22.68597510088355,
+            "fallback_missing_height_m": -32.70378888732524,
+            "full_fit_continuous_cm": -18.846595942382027
+          },
+          "digest": "d9cb2819a7287f3f2b0a8631aadceb90"
+        },
+        {
+          "subject_group": "25",
+          "record_id": "RBDS025runT25forces.txt",
+          "pace": "2.5",
+          "signed_error_cm": {
+            "old_step_m": 24.087481481481486,
+            "predicted_step_m": 17.417251651522403,
+            "fallback_known_height_m": 23.783235264916335,
+            "fallback_missing_height_m": 30.49217017295144,
+            "full_fit_continuous_cm": 16.985890283900506
+          },
+          "digest": "89db81f1c0623bf24f349e2f5ca838cd"
+        },
+        {
+          "subject_group": "25",
+          "record_id": "RBDS025runT35forces.txt",
+          "pace": "3.5",
+          "signed_error_cm": {
+            "old_step_m": -3.5721609195402237,
+            "predicted_step_m": 0.6320200924069264,
+            "fallback_known_height_m": -3.8764071361053754,
+            "fallback_missing_height_m": 2.832527771929727,
+            "full_fit_continuous_cm": 0.4933660629258929
+          },
+          "digest": "42c4852215e7c10c8f5d3f9d269164a0"
+        },
+        {
+          "subject_group": "25",
+          "record_id": "RBDS025runT45forces.txt",
+          "pace": "4.5",
+          "signed_error_cm": {
+            "old_step_m": -25.7982553191489,
+            "predicted_step_m": -8.46126253723245,
+            "fallback_known_height_m": -26.10250153571405,
+            "fallback_missing_height_m": -19.39356662767895,
+            "full_fit_continuous_cm": -8.246419680180672
+          },
+          "digest": "136e1f93fa08c10ae6eea958efcace71"
+        },
+        {
+          "subject_group": "26",
+          "record_id": "RBDS026runT25forces.txt",
+          "pace": "2.5",
+          "signed_error_cm": {
+            "old_step_m": 27.32171794871795,
+            "predicted_step_m": 22.89637832970589,
+            "fallback_known_height_m": 36.521714354774815,
+            "fallback_missing_height_m": 26.44474653517316,
+            "full_fit_continuous_cm": 23.69143953823495
+          },
+          "digest": "713eecdaa0fb2150a02779a0977e79bb"
+        },
+        {
+          "subject_group": "26",
+          "record_id": "RBDS026runT35forces.txt",
+          "pace": "3.5",
+          "signed_error_cm": {
+            "old_step_m": -10.339121212121217,
+            "predicted_step_m": -14.576925679254881,
+            "fallback_known_height_m": -1.139124806064351,
+            "fallback_missing_height_m": -11.216092625666008,
+            "full_fit_continuous_cm": -13.782912564377202
+          },
+          "digest": "0d49b65c1b2daa78a7015a121e3c8ffa"
+        },
+        {
+          "subject_group": "26",
+          "record_id": "RBDS026runT45forces.txt",
+          "pace": "4.5",
+          "signed_error_cm": {
+            "old_step_m": -43.652,
+            "predicted_step_m": -43.6988581653422,
+            "fallback_known_height_m": -34.45200359394314,
+            "fallback_missing_height_m": -44.528971413544795,
+            "full_fit_continuous_cm": -42.928267348461866
+          },
+          "digest": "9a74446f588b35cefdd1df1370838e0c"
+        },
+        {
+          "subject_group": "27",
+          "record_id": "RBDS027runT25forces.txt",
+          "pace": "2.5",
+          "signed_error_cm": {
+            "old_step_m": 13.458310502283123,
+            "predicted_step_m": -12.810398484110452,
+            "fallback_known_height_m": 8.339743616748718,
+            "fallback_missing_height_m": 21.39605216553131,
+            "full_fit_continuous_cm": -9.341996504256645
+          },
+          "digest": "be588dc80addda48e00cf8be7fba1aac"
+        },
+        {
+          "subject_group": "27",
+          "record_id": "RBDS027runT35forces.txt",
+          "pace": "3.5",
+          "signed_error_cm": {
+            "old_step_m": -14.082499999999998,
+            "predicted_step_m": -26.347622672711136,
+            "fallback_known_height_m": -19.201066885534402,
+            "fallback_missing_height_m": -6.14475833675181,
+            "full_fit_continuous_cm": -23.67518919760876
+          },
+          "digest": "a0b1dc1c3497634e370c6f9220912379"
+        },
+        {
+          "subject_group": "27",
+          "record_id": "RBDS027runT45forces.txt",
+          "pace": "4.5",
+          "signed_error_cm": {
+            "old_step_m": -38.065454545454536,
+            "predicted_step_m": -37.37678264619768,
+            "fallback_known_height_m": -43.18402143098894,
+            "fallback_missing_height_m": -30.127712882206346,
+            "full_fit_continuous_cm": -35.44064716400537
+          },
+          "digest": "e5ed9a8988d3527f671e2fe8f43ddf5d"
+        },
+        {
+          "subject_group": "28",
+          "record_id": "RBDS028runT25forces.txt",
+          "pace": "2.5",
+          "signed_error_cm": {
+            "old_step_m": 21.1676345381526,
+            "predicted_step_m": 12.969489537328593,
+            "fallback_known_height_m": 34.078052824758956,
+            "fallback_missing_height_m": 34.078052824758956,
+            "full_fit_continuous_cm": 10.727866124304875
+          },
+          "digest": "7741295e715dc75eb5a98c8137dc310d"
+        },
+        {
+          "subject_group": "28",
+          "record_id": "RBDS028runT35forces.txt",
+          "pace": "3.5",
+          "signed_error_cm": {
+            "old_step_m": 0.20198245614033716,
+            "predicted_step_m": 12.792607016642709,
+            "fallback_known_height_m": 13.112400742746688,
+            "fallback_missing_height_m": 13.112400742746688,
+            "full_fit_continuous_cm": 9.124214946593302
+          },
+          "digest": "f9b93164ce08f20727cbe1acb788d5c4"
+        },
+        {
+          "subject_group": "28",
+          "record_id": "RBDS028runT45forces.txt",
+          "pace": "4.5",
+          "signed_error_cm": {
+            "old_step_m": -11.836454545454544,
+            "predicted_step_m": 29.19268697123245,
+            "fallback_known_height_m": 1.0739637411518066,
+            "fallback_missing_height_m": 1.0739637411518066,
+            "full_fit_continuous_cm": 23.572511053385668
+          },
+          "digest": "a1b8caf9d242dba04611f8c1f8755d3e"
+        }
+      ],
+      "full_fit_continuous_mae_cm": 17.028786635420957,
+      "shipped_coefficients_abc": [
+        0.3210564550962659,
+        0.7252540911327735,
+        -1.680950042382748
+      ]
+    }
+  },
+  "missing_cadence_fallback": {
+    "walking": {
+      "mode": "walking",
+      "source": "renaudin_sle_20261118",
+      "source_csv_sha256": "8bbce669c99b0587874240eaf3b0298152e09e0c7d6b9f0899c3d160de22fc2a",
+      "subjects": 10,
+      "sessions": 114,
+      "full_fit_coefficients": [
+        0.13276343484996733,
+        0.021659703712705286,
+        0.2754580779943974
+      ],
+      "cohort_mean_frequency_hz": 1.8835808833567846,
+      "cohort_mean_step_m": 0.754066389702336,
+      "height_range_m": [
+        1.6,
+        1.88
+      ],
+      "loso": {
+        "old_step_m": {
+          "mae_cm": 9.506378651092353,
+          "rmse_cm": 11.733603158987592,
+          "mape_pct": 12.988150622427261
+        },
+        "fallback_known_height_m": {
+          "mae_cm": 9.05361521243028,
+          "rmse_cm": 11.156357006865594,
+          "mape_pct": 12.729445728871175
+        },
+        "fallback_missing_height_m": {
+          "mae_cm": 9.232617646865155,
+          "rmse_cm": 11.085971837559974,
+          "mape_pct": 12.920710006377192
+        }
+      }
+    },
+    "running": {
+      "mode": "running",
+      "source": "renaudin_running_rbds_20261118",
+      "source_csv_sha256": "c7198e578520d14964c1961166e0f7267c2e5ffbc584a40f307b5f95740c12b4",
+      "subjects": 28,
+      "sessions": 84,
+      "full_fit_coefficients": [
+        0.3210564550962659,
+        0.7252540911327735,
+        -1.680950042382748
+      ],
+      "cohort_mean_frequency_hz": 2.868713395240551,
+      "cohort_mean_step_m": 1.213448418900747,
+      "height_range_m": [
+        1.6269999999999998,
+        1.8719999999999999
+      ],
+      "loso": {
+        "old_step_m": {
+          "mae_cm": 20.419043323230106,
+          "rmse_cm": 23.651220493109605,
+          "mape_pct": 17.301434648798455
+        },
+        "fallback_known_height_m": {
+          "mae_cm": 20.892395623127992,
+          "rmse_cm": 24.489403070315102,
+          "mape_pct": 18.2187083313494
+        },
+        "fallback_missing_height_m": {
+          "mae_cm": 20.409136196508687,
+          "rmse_cm": 23.78359085334956,
+          "mape_pct": 17.834214836839244
+        }
+      }
+    }
+  },
+  "wp": "11",
+  "execution_pin": "2b75c282c246f9100769b49591f61375e2a756fc",
+  "protected_membership": []
+}

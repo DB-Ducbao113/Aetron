@@ -1,0 +1,14 @@
+--- a/test/p6_m1_m3_m4_metrics_contract_test.dart
++++ b/test/p6_m1_m3_m4_metrics_contract_test.dart
+@@ -1189 +1189,3 @@
+-        expect(coverage.supportedMovingMs, 1000);
++        // The first eligible edge starts at the 50 ms admitted seed.
++        expect(coverage.supportedMovingMs, 950);
++        expect(coverage.unknownActiveMs, 850);
+@@ -1413,2 +1415,4 @@
+-          expect(coverage.supportedMovingMs, 2800);
+-          expect(coverage.unknownActiveMs, 700);
++          // Intersection of the positive GPS tick with the actual
++          // [50, 500] ms GPS input edge, plus 1,800 ms owned by Oak.
++          expect(coverage.supportedMovingMs, 2250);
++          expect(coverage.unknownActiveMs, 1250);

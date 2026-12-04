@@ -1,0 +1,34 @@
+{
+  "walking": {
+    "input_sha256": "8f02a355b88ea17af7ec5882ec5569f0dd35ea3b0735bf39b88647027a893f18",
+    "reference_sha256": "e3146de35823b4f8e0e3444383272da7308010ee2e487db42be630a6c70ebf29",
+    "windows": {
+      "Caramaschi": 10,
+      "TuWienWalk": 10,
+      "PedROAM": 4,
+      "Hervanta": 3,
+      "ULISS": 6,
+      "ShakeUnlock": 12,
+      "OxfordWPD": 12
+    },
+    "ids_sha256": "ea8802282ac132aec4d960ff582df2d3b1531a3695b1eb2efc2134c5b205c9d9"
+  },
+  "running": {
+    "input_sha256": "1f1cbe0215738548b879e68aafa63fb4d8da33f978f8448b301a86e4a5e6aba7",
+    "reference_sha256": "27b441bc4c6f47d9a8c9bdc97c3c3f0318ff0a5520e7edafec0c7440075cfdf4",
+    "windows": {
+      "SHL": 6,
+      "OxIOD": 2,
+      "ShakeUnlock": 12
+    },
+    "ids_sha256": "fbd03b782e37d5581afe013486b120bd8717ad47847e325818903f6728faa53c"
+  },
+  "cycling": {
+    "input_sha256": "2eb38cc6c3bc0a50a19d7f6991e32e3ee48db6b83fde4e82098a0c9c514257d1",
+    "reference_sha256": "1a11e13ba4f18cc2c77f4faae207ed7282134cab7e3941908587147fc2dcace6",
+    "windows": {
+      "TuWienBike": 28
+    },
+    "ids_sha256": "d8edeaddcc9f1563863e0083b8ab884c8c0466d72ba5db803243ff875f15c711"
+  }
+}

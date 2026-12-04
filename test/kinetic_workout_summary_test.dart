@@ -156,6 +156,83 @@ void main() {
     });
   });
 
+  testWidgets('explains each route quality state in the summary', (tester) async {
+    const explanations = {
+      WorkoutValidityFlag.verified: 'Route data passed the app’s quality checks.',
+      WorkoutValidityFlag.partial: 'Some route data had gaps or lower confidence.',
+      WorkoutValidityFlag.unverified: 'Route data could not be verified.',
+    };
+    for (final entry in explanations.entries) {
+      await tester.pumpWidget(
+        buildTestable(
+          KineticSummaryHeroDistance(
+            distanceKm: 1,
+            activityType: 'cycling',
+            useMetricUnits: true,
+            validityFlag: entry.key,
+            currentLang: AppLanguage.en,
+          ),
+        ),
+      );
+      expect(find.text(entry.value), findsOneWidget);
+    }
+  });
+
+  testWidgets('Cycling summary splits show speed in the selected units', (tester) async {
+    for (final (metric, label) in [(true, '30 km/h'), (false, '19 mph')]) {
+      await tester.pumpWidget(
+        ProviderScope(
+          key: ValueKey(metric),
+          overrides: [
+            appLanguageProvider.overrideWith((_) => _MockLanguageNotifier(AppLanguage.en)),
+            metricUnitsPreferenceProvider.overrideWith((_) async => metric),
+          ],
+          child: MaterialApp(
+            theme: KineticTheme.lightTheme,
+            home: const WorkoutSummaryScreen(
+              sessionId: 'cycling-split-test',
+              activityType: 'cycling',
+              trackingMode: 'outdoor',
+              durationSeconds: 60,
+              movingTimeSeconds: 60,
+              distanceMeters: 500,
+              avgSpeedKmh: 30,
+              calories: 0,
+              lapSplits: [
+                WorkoutLapSplit(index: 1, distanceKm: .5, durationSeconds: 60, paceMinPerKm: 2),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byType(KineticSummarySplitsCard));
+      expect(find.text('1 split'), findsOneWidget);
+      expect(find.descendant(of: find.byType(KineticSummarySplitsCard), matching: find.text(label)), findsOneWidget);
+      expect(find.descendant(of: find.byType(KineticSummarySplitsCard), matching: find.textContaining('/km')), findsNothing);
+    }
+  });
+
+  testWidgets('a cycling split with unavailable speed cannot show as fastest', (tester) async {
+    await tester.pumpWidget(
+      buildTestable(
+        const KineticSummarySplitsCard(
+          lapSplits: [
+            WorkoutLapSplit(index: 1, distanceKm: 1, durationSeconds: 120, paceMinPerKm: 2),
+            WorkoutLapSplit(index: 2, distanceKm: 1, durationSeconds: 0, paceMinPerKm: 1),
+          ],
+          useMetricUnits: true,
+          currentLang: AppLanguage.en,
+          showSpeed: true,
+        ),
+      ),
+    );
+    final bars = tester.widgetList<FractionallySizedBox>(find.byType(FractionallySizedBox));
+    expect(bars.map((bar) => bar.widthFactor), [1.0, 0.2]);
+    expect(find.text('Fastest'), findsOneWidget);
+    expect(find.text('--'), findsOneWidget);
+  });
+
   group('KineticSummaryTelemetryGrid Widget Tests', () {
     testWidgets(
       'renders moving time, pace, calories, and cadence for running',
@@ -322,6 +399,7 @@ void main() {
               durationSeconds: 1920,
               movingTimeSeconds: 1800,
               distanceMeters: 5200,
+              gpsAnalysis: WorkoutGpsAnalysis(validDistanceKm: 4.9),
               avgSpeedKmh: 10.4,
               calories: 360,
               steps: 4320,

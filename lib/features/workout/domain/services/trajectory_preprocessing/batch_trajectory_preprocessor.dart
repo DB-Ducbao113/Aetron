@@ -181,7 +181,7 @@ class BatchTrajectoryPreprocessor {
     // Filter to accepted points for stay point segmentation
     final acceptedPoints = pass2Points.where((p) => p.isAccepted).toList();
 
-    // Pass 3: Zheng (2009) Stay Point Segmentation
+    // Pass 3: Stay-point segmentation with Aetron activity limits
     final segments = _segmenter.segmentTrajectory(acceptedPoints);
 
     // Compute metrics

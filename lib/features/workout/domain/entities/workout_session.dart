@@ -83,7 +83,7 @@ class WorkoutGpsAnalysis {
     this.gpsGapDurationSec = 0,
     this.effectivePaceSecPerKm,
     this.suspiciousRatio = 0,
-    this.validityFlag = WorkoutValidityFlag.verified,
+    this.validityFlag = WorkoutValidityFlag.unverified,
     this.flaggedSegments = const <WorkoutFlaggedSegment>[],
   });
 
@@ -203,6 +203,6 @@ WorkoutSegmentStatus _segmentStatusFromString(String? raw) {
 WorkoutValidityFlag _validityFlagFromString(String? raw) {
   return WorkoutValidityFlag.values.firstWhere(
     (value) => value.name == raw,
-    orElse: () => WorkoutValidityFlag.verified,
+    orElse: () => WorkoutValidityFlag.unverified,
   );
 }

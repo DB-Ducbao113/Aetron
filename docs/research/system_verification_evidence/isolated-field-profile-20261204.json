@@ -1,0 +1,31 @@
+{
+  "runtime_commit": "e8eb18d469ffb484a0cfee693d06d176070f05cb",
+  "configuration": "Profile, isolated field mode, sensor and authentication overrides disabled",
+  "architecture": "arm64",
+  "ipa_sha256": "69d6e1aa1c2b7cbee924722e9662fb2874ad28facc40e4f66f764f0d802872c8",
+  "ipa_bytes": 16781958,
+  "extracted_strict_deep_signature_pass": true,
+  "provisioning_matches_signature": true,
+  "common_registered_devices": 1,
+  "provisioning": [
+    {
+      "bundle_id": "com.aetron.app",
+      "expiration": "2026-12-04T23:22:42+07:00",
+      "version": "1.0.1",
+      "build": "2"
+    },
+    {
+      "bundle_id": "com.aetron.app.WorkoutLiveActivity",
+      "expiration": "2026-12-04T23:22:40+07:00",
+      "version": "1.0.0",
+      "build": "1"
+    }
+  ],
+  "host_verified_private_https": true,
+  "auth_health_http": 200,
+  "password_auth_http": 200,
+  "owner_rest_http": 200,
+  "fresh_account_rows": 0,
+  "field_export_checks_passed": 3,
+  "physical_install_verified": false
+}

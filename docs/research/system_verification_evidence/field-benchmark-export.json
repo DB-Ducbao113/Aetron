@@ -1,0 +1,39 @@
+{
+  "field_source_revision": "a296eae51ec5f8290116fd5c0021336990369bef",
+  "runtime": "iPhone 17 Pro Simulator, iOS 26.5, Xcode 27.2",
+  "backing_gateway": "loopback synthetic fixture",
+  "field_mode_auth": {
+    "fresh_token_status": 200,
+    "legacy_history_absent": true
+  },
+  "workout": {
+    "activity": "cycling",
+    "gps_input": "simulator route injection",
+    "workout_write_status": 503,
+    "attempted_workout_writes": 4,
+    "original_distance_m": 72.66541148570141,
+    "duration_sec": 4,
+    "moving_time_sec": 2,
+    "raw_gps_observations": 6,
+    "raw_step_intervals": 0,
+    "raw_gps_pending": true
+  },
+  "export": {
+    "snapshot_sha256": "6f4fceb3088db7ad4089eeb2b6423c42550bbfaa882a1528a2ae063aee863b5c",
+    "client_sha256": "4d5fc6eb5e9e661a0549968bee057192cae555cbf4a1e120f702f766c49f40c0",
+    "unchanged_original_client_bytes": true,
+    "copied_isar_hash_matches": true,
+    "legacy_isar_exists_separately": true,
+    "canonical_metric_attached_to_live_simulator_record": false
+  },
+  "checks": {
+    "field_flutter": 3,
+    "default_affected_flutter": 27,
+    "p8_python": 4,
+    "analyzer_issues": 0,
+    "simulator_finish_export": "pass"
+  },
+  "physical_profile_install": "not tested",
+  "physical_lan_access": "not tested",
+  "physical_motion_and_wheel": "not tested"
+}

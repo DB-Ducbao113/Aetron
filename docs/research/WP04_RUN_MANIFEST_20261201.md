@@ -1,0 +1,19 @@
+# WP-04 — Frozen execution manifest
+
+**Run `WP04-2b75c28-20261201` · approval and clean executable pin `2b75c282c246f9100769b49591f61375e2a756fc` · frozen before execution.** Other workspace updates are research documents. Flutter 3.47.1 rev 6655482ec0, Dart 3.13.1, Deno 2.9.7, arm64 macOS host, release-location flag.
+
+Freeze all ten routes TU_WIEN_WALK (phase), ten routes TU_WIEN_CYCLE (phase+code), and four PEDROAM spans under one capture (Rig GNSS/INS) using the previous exact [WP-05 membership, cache digests and reference windows](WP05_RUN_MANIFEST_20261201.md) with enrolled input clocks/metadata limitations. Shared-support position errors on identical target epochs, same route coverage window and row ordering; capture/receipt and hardware delivery are distinct, unavailable here. All reference roles and errors show separate scope tags. No scoring truth used for estimator updates or emissions. Protected groups empty, Running truth blocked, Snapper stress arm withheld.
+
+Use existing saved-distance harness SHA-256 `afc7645b424d88bcdaedebdc9d3aab263cfb35d60c8c4f0f21b8a934dc970fb6`, stock `GPS_REPLAY_COMPARE_VARIANTS=true`. Fixed Cartesian factorial window 10 (already exposed/frozen), IGG and IAE toggles both combinations, thresholds 1.5 and 3.0, standalone provider accuracy or shared AEKF selected P01 observations/reseed policy. Separate unconditioned Cartesian from shared-admission `p01_` subset, following the stock runner. No sweeps, tuning, method selection or parameter refit. Legacy and AEKF output wrapper p01 on, AEKF P02 on, actual export heading accuracy may be conditionally supplied where preserved by stock metadata. Raw arm bypasses filtering. The fixed live heading P02-off comparison is a distinct stock WP-02 active window; do not combine it with saved-distance position rankings because support differs. Keep matched sampled-position path error separate from recorded route distance. The stock runner exposes emitted common count, input/eligible truth and categorical inclusion; per-model direct measurements versus predictions/holds are not fully exposed in this runner, and a targeted addendum for those counts and same-window heading P02-off is required where claims depend on them. The historic SDD-02/03 tuning loop is withheld.
+
+Execute existing three deterministic suites below. Test maths/angle/projection invariants at pinned tolerances; no newly chosen PSD, Jacobian or latency tolerance. Deterministic host observations do not establish iPhone timing or empirical adoption.
+
+```sh
+export PATH="$HOME/development/flutter/bin:$HOME/.deno/bin:$PATH"
+out=/tmp/aetron-g04-2b75c28/wp04
+f=tooling/benchmark/gps_saved_distance_replay_test.dart
+GPS_REPLAY_DATA=tooling/data/tu_wien_scientific GPS_REPLAY_ACTIVITY=walking GPS_REPLAY_REFERENCE_ROLE=GNSSPhaseMeasuredRTK GPS_REPLAY_INCLUDE_CODE_RTK=false GPS_REPLAY_COMPARE_VARIANTS=true GPS_REPLAY_RESULT="$out/walk.json" flutter test --no-pub --concurrency=1 --reporter expanded --dart-define=FLOWFIT_DEBUG_LOCATION=false "$f"
+GPS_REPLAY_DATA=tooling/data/tu_wien_scenarios_20261117/bike_latest GPS_REPLAY_ACTIVITY=cycling GPS_REPLAY_INCLUDE_CODE_RTK=true GPS_REPLAY_COMPARE_VARIANTS=true GPS_REPLAY_RESULT="$out/cycle.json" env -u GPS_REPLAY_REFERENCE_ROLE flutter test --no-pub --concurrency=1 --reporter expanded --dart-define=FLOWFIT_DEBUG_LOCATION=false "$f"
+GPS_REPLAY_DATA=tooling/data/pedroam/normalized_0423_pm GPS_REPLAY_ACTIVITY=walking GPS_REPLAY_REFERENCE_ROLE=PedRoamRigGnssIns GPS_REPLAY_INCLUDE_CODE_RTK=false GPS_REPLAY_COMPARE_VARIANTS=true GPS_REPLAY_RESULT="$out/pedroam.json" flutter test --no-pub --concurrency=1 --reporter expanded --dart-define=FLOWFIT_DEBUG_LOCATION=false "$f"
+flutter test --no-pub --concurrency=1 --reporter json --dart-define=FLOWFIT_DEBUG_LOCATION=false test/ekf_matrix_math_test.dart test/gnss_igg3_iae_test.dart test/gnss_research_runtime_selection_test.dart > "$out/deterministic.jsonl" 2>&1
+```

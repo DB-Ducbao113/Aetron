@@ -1,6 +1,8 @@
 const uuidPattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
+export const MAX_WORKOUT_CALORIES_KCAL = 100_000;
+
 const productionResetRedirects = new Set([
   "io.supabase.flutter://callback",
   "https://aetrongps.vercel.app/app",
@@ -377,7 +379,10 @@ export function validateWorkoutEndPayload(
   );
   const distanceKm = boundedMetric(body.distance_km, 2_000);
   const avgSpeedKmh = boundedMetric(body.avg_speed_kmh, 200);
-  const caloriesKcal = boundedMetric(body.calories_kcal, 100_000);
+  const caloriesKcal = boundedMetric(
+    body.calories_kcal,
+    MAX_WORKOUT_CALORIES_KCAL,
+  );
   const steps = boundedMetric(body.steps, 1_000_000, true);
   if (
     [

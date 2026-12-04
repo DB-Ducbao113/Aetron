@@ -1,0 +1,80 @@
+{
+  "schema_version": "aetron.app_validation.input.v2",
+  "note": "Owner-minimal P8 physical validation template (AV-01..AV-04 compliant). Leave unobserved measurements as null (NOT_TESTED). Never fabricate physical values.",
+  "trials": [
+    {
+      "trial_id": "R01-walking",
+      "activity_mode": "walking",
+      "route_reference_method": "google_maps_mapped_route",
+      "protocol_identity": "p8_field_walking",
+      "measurement_support": "full_route_gnss_and_sub_bout_steps",
+      "reference_distance_m": null,
+      "reference_duration_sec": null,
+      "reference_moving_duration_sec": null,
+      "reference_step_interval": {
+        "interval_id": "F03-100-steps",
+        "interval_type": "sub_bout",
+        "start_ms": null,
+        "end_ms": null,
+        "reference_steps": null,
+        "duration_sec": null,
+        "distance_m": null
+      },
+      "stationary_interval": {
+        "duration_sec": null,
+        "aetron_distance_m": null,
+        "aetron_steps": null
+      },
+      "stop_resume_events": [],
+      "device_evidence_ids": [],
+      "aetron_source": {
+        "kind": "p8_private_dir",
+        "private_dir": "REPLACE_WITH_PRIVATE_P8_DIR",
+        "record_id": "R01",
+        "aetron_step_intervals": []
+      }
+    },
+    {
+      "trial_id": "R02-running",
+      "activity_mode": "running",
+      "route_reference_method": "google_maps_mapped_route",
+      "protocol_identity": "p8_field_running",
+      "measurement_support": "full_route_gnss",
+      "reference_distance_m": null,
+      "reference_duration_sec": null,
+      "reference_moving_duration_sec": null,
+      "reference_step_interval": {
+        "interval_id": "R02-optional-steps",
+        "interval_type": "sub_bout",
+        "start_ms": null,
+        "end_ms": null,
+        "reference_steps": null,
+        "duration_sec": null,
+        "distance_m": null
+      },
+      "device_evidence_ids": [],
+      "aetron_source": {
+        "kind": "p8_private_dir",
+        "private_dir": "REPLACE_WITH_PRIVATE_P8_DIR",
+        "record_id": "R02",
+        "aetron_step_intervals": []
+      }
+    },
+    {
+      "trial_id": "R03-cycling",
+      "activity_mode": "cycling",
+      "route_reference_method": "google_maps_mapped_route",
+      "protocol_identity": "p8_field_cycling",
+      "measurement_support": "full_route_gnss",
+      "reference_distance_m": null,
+      "reference_duration_sec": null,
+      "reference_moving_duration_sec": null,
+      "device_evidence_ids": [],
+      "aetron_source": {
+        "kind": "p8_private_dir",
+        "private_dir": "REPLACE_WITH_PRIVATE_P8_DIR",
+        "record_id": "R03"
+      }
+    }
+  ]
+}

@@ -1,4 +1,6 @@
 import 'dart:async';
+
+import 'package:fitness_exercise_application/features/auth/presentation/helpers/account_auth_callback.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/shell/presentation/widgets/aetron_bottom_bar.dart';
 import 'package:fitness_exercise_application/features/auth/presentation/helpers/password_validator.dart';
@@ -22,12 +24,9 @@ import 'package:fitness_exercise_application/features/workout/presentation/provi
 import 'package:fitness_exercise_application/shared/aetron/aetron_logout_dialog.dart';
 import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-
-const _resetCallbackUrl = 'io.supabase.flutter://callback';
 
 User? _getSafeUser() {
   try {
@@ -112,12 +111,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   ),
                   data: (profile) => ListView(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: EdgeInsets.fromLTRB(
-                      hPad,
-                      12,
-                      hPad,
-                      bottomPad,
-                    ),
+                    padding: EdgeInsets.fromLTRB(hPad, 12, hPad, bottomPad),
                     children: [
                       // 1. Top Bar
                       KineticProfileTopBar(currentLang: currentLang),
@@ -178,92 +172,105 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         ),
                         child: Column(
                           children: [
-                                // Training Goals Action
-                                KineticProfileActionTile(
-                                  icon: Icons.track_changes_rounded,
-                                  bladeIcon: BladeIconName.target,
-                                  iconColor: colors.primary,
-                                  label: currentLang == AppLanguage.vi
-                                      ? 'Mục tiêu rèn luyện'
-                                      : 'Training Goals',
-                                  badgeText: activeGoal != null
-                                      ? '${activeGoal.targetValue.toStringAsFixed(0)} ${activeGoal.goalType == GoalType.distance ? (useMetricUnits ? 'km' : 'mi') : (activeGoal.goalType == GoalType.workouts ? (currentLang == AppLanguage.vi ? 'buổi' : 'runs') : 'kcal')}'
-                                      : (currentLang == AppLanguage.vi
-                                            ? 'Thiết lập'
-                                            : 'Set goal'),
-                                  onTap: () => Navigator.of(context).push(
-                                    MaterialPageRoute(builder: (_) => const GoalScreen()),
-                                  ),
+                            // Training Goals Action
+                            KineticProfileActionTile(
+                              icon: Icons.track_changes_rounded,
+                              bladeIcon: BladeIconName.target,
+                              iconColor: colors.primary,
+                              label: currentLang == AppLanguage.vi
+                                  ? 'Mục tiêu rèn luyện'
+                                  : 'Training Goals',
+                              badgeText: activeGoal != null
+                                  ? '${activeGoal.targetValue.toStringAsFixed(0)} ${activeGoal.goalType == GoalType.distance ? (useMetricUnits ? 'km' : 'mi') : (activeGoal.goalType == GoalType.workouts ? (currentLang == AppLanguage.vi ? 'buổi' : 'runs') : 'kcal')}'
+                                  : (currentLang == AppLanguage.vi
+                                        ? 'Thiết lập'
+                                        : 'Set goal'),
+                              onTap: () => Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => const GoalScreen(),
                                 ),
-                                const SizedBox(height: KineticTokens.spaceXXS),
-
-                                // Achievements Action
-                                KineticProfileActionTile(
-                                  icon: Icons.emoji_events_outlined,
-                                  bladeIcon: BladeIconName.trophy,
-                                  iconColor: colors.tertiary,
-                                  label: AppTranslations.get('achievements', currentLang),
-                                  badgeText:
-                                      '${workoutsAsync.valueOrNull?.length ?? 0} ${currentLang == AppLanguage.vi ? 'buổi' : 'runs'}',
-                                  onTap: () => _openAchievements(
-                                    context,
-                                    currentLang: currentLang,
-                                    totalWorkouts: workoutsAsync.valueOrNull?.length ?? 0,
-                                    currentStreak: streak.currentStreak,
-                                    longestStreak: streak.longestStreak,
-                                    totalDistanceKm:
-                                        workoutsAsync.valueOrNull?.fold<double>(
-                                          0,
-                                          (sum, workout) => sum + workout.distanceKm,
-                                        ) ??
-                                        0,
-                                  ),
-                                ),
-                                const SizedBox(height: KineticTokens.spaceXXS),
-
-                                // Settings Action
-                                KineticProfileActionTile(
-                                  icon: Icons.settings_outlined,
-                                  bladeIcon: BladeIconName.gear,
-                                  iconColor: colors.textSecondary,
-                                  label: AppTranslations.get('settings', currentLang),
-                                  subtitle: currentLang == AppLanguage.vi
-                                      ? 'Giao diện, ngôn ngữ, thông báo, quyền'
-                                      : 'Appearance, language, alerts, access',
-                                  onTap: () => Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (_) => const SettingsScreen(),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: KineticTokens.spaceXXS),
-
-                                // Security & Password Action
-                                KineticProfileActionTile(
-                                  icon: Icons.shield_outlined,
-                                  bladeIcon: BladeIconName.shield,
-                                  iconColor: colors.secondary,
-                                  label: AppTranslations.get('security', currentLang),
-                                  onTap: () => _showSecuritySheet(
-                                    context,
-                                    _accountUsername(user),
-                                    currentLang,
-                                    ref,
-                                  ),
-                                ),
-                                const SizedBox(height: KineticTokens.spaceXXS),
-
-                                // Sign Out Action (Destructive)
-                                KineticProfileActionTile(
-                                  icon: Icons.logout_rounded,
-                                  bladeIcon: BladeIconName.logout,
-                                  isDestructive: true,
-                                  showDivider: false,
-                                  label: AppTranslations.get('logout', currentLang),
-                                  onTap: () => _logout(context, ref),
-                                ),
-                              ],
+                              ),
                             ),
+                            const SizedBox(height: KineticTokens.spaceXXS),
+
+                            // Achievements Action
+                            KineticProfileActionTile(
+                              icon: Icons.emoji_events_outlined,
+                              bladeIcon: BladeIconName.trophy,
+                              iconColor: colors.tertiary,
+                              label: AppTranslations.get(
+                                'achievements',
+                                currentLang,
+                              ),
+                              badgeText:
+                                  '${workoutsAsync.valueOrNull?.length ?? 0} ${currentLang == AppLanguage.vi ? 'buổi' : 'runs'}',
+                              onTap: () => _openAchievements(
+                                context,
+                                currentLang: currentLang,
+                                totalWorkouts:
+                                    workoutsAsync.valueOrNull?.length ?? 0,
+                                currentStreak: streak.currentStreak,
+                                longestStreak: streak.longestStreak,
+                                totalDistanceKm:
+                                    workoutsAsync.valueOrNull?.fold<double>(
+                                      0,
+                                      (sum, workout) =>
+                                          sum + workout.distanceKm,
+                                    ) ??
+                                    0,
+                              ),
+                            ),
+                            const SizedBox(height: KineticTokens.spaceXXS),
+
+                            // Settings Action
+                            KineticProfileActionTile(
+                              icon: Icons.settings_outlined,
+                              bladeIcon: BladeIconName.gear,
+                              iconColor: colors.textSecondary,
+                              label: AppTranslations.get(
+                                'settings',
+                                currentLang,
+                              ),
+                              subtitle: currentLang == AppLanguage.vi
+                                  ? 'Giao diện, ngôn ngữ, thông báo, quyền'
+                                  : 'Appearance, language, alerts, access',
+                              onTap: () => Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => const SettingsScreen(),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: KineticTokens.spaceXXS),
+
+                            // Security & Password Action
+                            KineticProfileActionTile(
+                              icon: Icons.shield_outlined,
+                              bladeIcon: BladeIconName.shield,
+                              iconColor: colors.secondary,
+                              label: AppTranslations.get(
+                                'security',
+                                currentLang,
+                              ),
+                              onTap: () => _showSecuritySheet(
+                                context,
+                                _accountUsername(user),
+                                currentLang,
+                                ref,
+                              ),
+                            ),
+                            const SizedBox(height: KineticTokens.spaceXXS),
+
+                            // Sign Out Action (Destructive)
+                            KineticProfileActionTile(
+                              icon: Icons.logout_rounded,
+                              bladeIcon: BladeIconName.logout,
+                              isDestructive: true,
+                              showDivider: false,
+                              label: AppTranslations.get('logout', currentLang),
+                              onTap: () => _logout(context, ref),
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
@@ -839,7 +846,7 @@ class _GoogleGmailRecoverySheetState extends State<_GoogleGmailRecoverySheet> {
     try {
       final opened = await Supabase.instance.client.auth.linkIdentity(
         OAuthProvider.google,
-        redirectTo: kIsWeb ? null : _resetCallbackUrl,
+        redirectTo: accountAuthCallbackUrl(),
         scopes: 'email profile',
         queryParams: const {'prompt': 'select_account'},
       );
@@ -1171,7 +1178,8 @@ class _UpdatePasswordSheetState extends State<_UpdatePasswordSheet> {
     final colors = context.kinetic;
     final lang = widget.currentLang;
     final currentUser = Supabase.instance.client.auth.currentUser;
-    final username = (currentUser?.userMetadata?['username'] as String?) ??
+    final username =
+        (currentUser?.userMetadata?['username'] as String?) ??
         currentUser?.email?.split('@').first;
 
     return KineticGlassBottomSheet(
@@ -1187,161 +1195,160 @@ class _UpdatePasswordSheetState extends State<_UpdatePasswordSheet> {
             children: [
               Text(
                 AppTranslations.get('security_upgrade_title', lang),
-                  style: KineticTypography.headlineSmall.copyWith(
-                    color: colors.textPrimary,
-                    fontWeight: FontWeight.w900,
-                  ),
+                style: KineticTypography.headlineSmall.copyWith(
+                  color: colors.textPrimary,
+                  fontWeight: FontWeight.w900,
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  AppTranslations.get('security_upgrade_desc', lang),
-                  style: KineticTypography.bodySmall.copyWith(
-                    color: colors.textSecondary,
-                  ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                AppTranslations.get('security_upgrade_desc', lang),
+                style: KineticTypography.bodySmall.copyWith(
+                  color: colors.textSecondary,
                 ),
-                const SizedBox(height: 16),
+              ),
+              const SizedBox(height: 16),
 
-                // New Password Field
-                Text(
-                  AppTranslations.get('new_password', lang),
-                  style: KineticTypography.unitLabel.copyWith(
-                    color: colors.primary,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 1.5,
-                  ),
+              // New Password Field
+              Text(
+                AppTranslations.get('new_password', lang),
+                style: KineticTypography.unitLabel.copyWith(
+                  color: colors.primary,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 1.5,
                 ),
-                const SizedBox(height: 6),
-                TextFormField(
-                  controller: _passwordController,
-                  obscureText: _obscurePassword,
-                  onChanged: (_) => setState(() {}),
-                  style: KineticTypography.bodyMedium.copyWith(
-                    color: colors.textPrimary,
-                    fontWeight: FontWeight.w600,
+              ),
+              const SizedBox(height: 6),
+              TextFormField(
+                controller: _passwordController,
+                obscureText: _obscurePassword,
+                onChanged: (_) => setState(() {}),
+                style: KineticTypography.bodyMedium.copyWith(
+                  color: colors.textPrimary,
+                  fontWeight: FontWeight.w600,
+                ),
+                validator: (val) =>
+                    validatePasswordStrict(val, lang, username: username),
+                decoration: InputDecoration(
+                  hintText: '••••••••',
+                  hintStyle: TextStyle(
+                    color: colors.textMuted.withValues(alpha: 0.5),
                   ),
-                  validator: (val) =>
-                      validatePasswordStrict(val, lang, username: username),
-                  decoration: InputDecoration(
-                    hintText: '••••••••',
-                    hintStyle: TextStyle(
-                      color: colors.textMuted.withValues(alpha: 0.5),
-                    ),
-                    filled: true,
-                    fillColor: colors.surface2,
-                    prefixIcon: Icon(
-                      Icons.lock_outline_rounded,
+                  filled: true,
+                  fillColor: colors.surface2,
+                  prefixIcon: Icon(
+                    Icons.lock_outline_rounded,
+                    color: colors.primary,
+                    size: 20,
+                  ),
+                  suffixIcon: IconButton(
+                    icon: Icon(
+                      _obscurePassword
+                          ? Icons.visibility_outlined
+                          : Icons.visibility_off_outlined,
                       color: colors.primary,
                       size: 20,
                     ),
-                    suffixIcon: IconButton(
-                      icon: Icon(
-                        _obscurePassword
-                            ? Icons.visibility_outlined
-                            : Icons.visibility_off_outlined,
-                        color: colors.primary,
-                        size: 20,
-                      ),
-                      onPressed: () =>
-                          setState(() => _obscurePassword = !_obscurePassword),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      borderSide: BorderSide(color: colors.borderSubtle),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      borderSide: BorderSide(color: colors.primary, width: 1.5),
-                    ),
+                    onPressed: () =>
+                        setState(() => _obscurePassword = !_obscurePassword),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: BorderSide(color: colors.borderSubtle),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: BorderSide(color: colors.primary, width: 1.5),
                   ),
                 ),
-                PasswordSecurityMeter(
-                  password: _passwordController.text,
-                  lang: lang,
-                  username: username,
+              ),
+              PasswordSecurityMeter(
+                password: _passwordController.text,
+                lang: lang,
+                username: username,
+              ),
+              const SizedBox(height: 12),
+
+              // Confirm New Password
+              Text(
+                AppTranslations.get('confirm_password', lang),
+                style: KineticTypography.unitLabel.copyWith(
+                  color: colors.primary,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 1.5,
+                ),
+              ),
+              const SizedBox(height: 6),
+              TextFormField(
+                controller: _confirmPasswordController,
+                obscureText: _obscureConfirmPassword,
+                style: KineticTypography.bodyMedium.copyWith(
+                  color: colors.textPrimary,
+                  fontWeight: FontWeight.w600,
+                ),
+                validator: (val) {
+                  if (val != _passwordController.text) {
+                    return AppTranslations.get('password_mismatch', lang);
+                  }
+                  return null;
+                },
+                decoration: InputDecoration(
+                  hintText: '••••••••',
+                  hintStyle: TextStyle(
+                    color: colors.textMuted.withValues(alpha: 0.5),
+                  ),
+                  filled: true,
+                  fillColor: colors.surface2,
+                  prefixIcon: Icon(
+                    Icons.lock_clock_outlined,
+                    color: colors.primary,
+                    size: 20,
+                  ),
+                  suffixIcon: IconButton(
+                    icon: Icon(
+                      _obscureConfirmPassword
+                          ? Icons.visibility_outlined
+                          : Icons.visibility_off_outlined,
+                      color: colors.primary,
+                      size: 20,
+                    ),
+                    onPressed: () => setState(
+                      () => _obscureConfirmPassword = !_obscureConfirmPassword,
+                    ),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: BorderSide(color: colors.borderSubtle),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: BorderSide(color: colors.primary, width: 1.5),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              if (_errorMessage != null) ...[
+                Text(
+                  _errorMessage!,
+                  style: KineticTypography.bodySmall.copyWith(
+                    color: colors.error,
+                  ),
                 ),
                 const SizedBox(height: 12),
-
-                // Confirm New Password
-                Text(
-                  AppTranslations.get('confirm_password', lang),
-                  style: KineticTypography.unitLabel.copyWith(
-                    color: colors.primary,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 1.5,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                TextFormField(
-                  controller: _confirmPasswordController,
-                  obscureText: _obscureConfirmPassword,
-                  style: KineticTypography.bodyMedium.copyWith(
-                    color: colors.textPrimary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  validator: (val) {
-                    if (val != _passwordController.text) {
-                      return AppTranslations.get('password_mismatch', lang);
-                    }
-                    return null;
-                  },
-                  decoration: InputDecoration(
-                    hintText: '••••••••',
-                    hintStyle: TextStyle(
-                      color: colors.textMuted.withValues(alpha: 0.5),
-                    ),
-                    filled: true,
-                    fillColor: colors.surface2,
-                    prefixIcon: Icon(
-                      Icons.lock_clock_outlined,
-                      color: colors.primary,
-                      size: 20,
-                    ),
-                    suffixIcon: IconButton(
-                      icon: Icon(
-                        _obscureConfirmPassword
-                            ? Icons.visibility_outlined
-                            : Icons.visibility_off_outlined,
-                        color: colors.primary,
-                        size: 20,
-                      ),
-                      onPressed: () => setState(
-                        () =>
-                            _obscureConfirmPassword = !_obscureConfirmPassword,
-                      ),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      borderSide: BorderSide(color: colors.borderSubtle),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      borderSide: BorderSide(color: colors.primary, width: 1.5),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-
-                if (_errorMessage != null) ...[
-                  Text(
-                    _errorMessage!,
-                    style: KineticTypography.bodySmall.copyWith(
-                      color: colors.error,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                ],
-
-                KineticButton(
-                  label: AppTranslations.get('update_password_action', lang),
-                  icon: Icons.shield_rounded,
-                  isLoading: _isLoading,
-                  variant: KineticButtonVariant.primary,
-                  onPressed: _isLoading ? null : _updatePassword,
-                ),
               ],
-            ),
+
+              KineticButton(
+                label: AppTranslations.get('update_password_action', lang),
+                icon: Icons.shield_rounded,
+                isLoading: _isLoading,
+                variant: KineticButtonVariant.primary,
+                onPressed: _isLoading ? null : _updatePassword,
+              ),
+            ],
           ),
         ),
+      ),
     );
   }
 }

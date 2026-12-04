@@ -311,6 +311,38 @@ void main() {
   });
 
   group('KineticDetailsTelemetryListCard Widget Tests', () {
+    testWidgets('keeps recorded GPS zero kcal before and after sync and never fabricates 62 kcal', (
+      tester,
+    ) async {
+      for (final (metadata, calories) in [
+        ('{"distance_selection_policy":"recorded_gps_distance"}', '0 kcal'),
+        (
+          '{"client_research_summary":{"audit":{"distance_selection_policy":"recorded_gps_distance"}}}',
+          '0 kcal',
+        ),
+        // P6-M2 (DISC-WP15-04): legacy distanceKm * 62 fabrication removed;
+        // missing coverage with 0 stored kcal on positive distance shows '--'.
+        ('{}', '--'),
+      ]) {
+        await tester.pumpWidget(
+          buildTestable(
+            KineticDetailsTelemetryListCard(
+              workout: mockWorkoutSession.copyWith(
+                distanceKm: 1,
+                caloriesKcal: 0,
+                routeMatchMetricsJson: metadata,
+              ),
+              useMetricUnits: true,
+              currentLang: AppLanguage.vi,
+            ),
+          ),
+        );
+
+        expect(find.text('62 kcal'), findsNothing);
+        expect(find.text(calories), findsWidgets);
+      }
+    });
+
     testWidgets('renders all telemetry rows and excludes environment field', (tester) async {
       await tester.pumpWidget(
         buildTestable(
@@ -335,7 +367,10 @@ void main() {
       expect(find.text('Nhịp bước'), findsOneWidget);
       expect(find.text('150 spm'), findsOneWidget);
       expect(find.text('Thời gian di chuyển'), findsOneWidget);
-      expect(find.text('Thời gian nghỉ'), findsOneWidget);
+      // P6-M2 (DISC-WP15-05): retired false "Thời gian nghỉ" / "Rest Time"
+      // in favor of truthful "Thời gian đứng yên" / "Stationary".
+      expect(find.text('Thời gian đứng yên'), findsOneWidget);
+      expect(find.text('Thời gian nghỉ'), findsNothing);
       // Redundant average speed omitted for running (Pace is the primary metric)
       expect(find.text('Tốc độ trung bình'), findsNothing);
 

@@ -5,6 +5,7 @@ import 'package:fitness_exercise_application/core/providers/app_providers.dart';
 import 'package:fitness_exercise_application/core/constants/db_tables.dart';
 import 'package:fitness_exercise_application/features/profile/domain/entities/user_goal.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/providers/settings_preferences_providers.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/scientific_result_metadata.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/providers/workout_providers.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/utils/activity_consistency_feedback.dart';
 import 'package:fitness_exercise_application/core/utils/date_time_helper.dart';
@@ -113,18 +114,21 @@ class GoalProgress {
   final double current;
   final double target;
   final String unit;
+  final bool available;
 
   const GoalProgress({
     required this.current,
     required this.target,
     required this.unit,
+    this.available = true,
   });
 
   double get ratio => target > 0 ? (current / target).clamp(0.0, 1.0) : 0;
   int get percent => (ratio * 100).round();
-  bool get isAchieved => current >= target;
+  bool get isAchieved => available && current >= target;
 
   String get currentLabel {
+    if (!available) return '—';
     if (unit == 'km' || unit == 'mi') return current.toStringAsFixed(1);
     return current.toInt().toString();
   }
@@ -160,22 +164,29 @@ final goalProgressProvider = Provider<GoalProgress?>((ref) {
       .toList();
 
   double current;
+  var available = true;
   switch (goal.goalType) {
     case GoalType.distance:
       current = relevant.fold(
         0.0,
-        (s, w) => s + (w.gpsAnalysis.validDistanceKm > 0 ? w.gpsAnalysis.validDistanceKm : w.distanceKm),
+        (s, w) => s + w.displayDistanceKm,
       );
       break;
     case GoalType.workouts:
       current = relevant.length.toDouble();
       break;
     case GoalType.calories:
-      current = relevant.fold(0.0, (s, w) => s + w.caloriesKcal);
+      final total = relevant.fold<double?>(0.0, (sum, workout) {
+        final calories = workout.displayCaloriesKcal;
+        return sum != null && calories != null ? sum + calories : null;
+      });
+      available = total != null;
+      current = total ?? 0;
       break;
   }
 
   return GoalProgress(
+    available: available,
     current: goal.goalType == GoalType.distance && !useMetricUnits
         ? WorkoutFormatters.kmToMi(current)
         : current,

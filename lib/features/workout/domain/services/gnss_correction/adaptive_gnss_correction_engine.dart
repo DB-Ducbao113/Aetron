@@ -121,8 +121,9 @@ class AdaptiveGnssCorrectionEngine implements IGnssCorrectionEngine {
     final yEast = dLngRad * math.cos(meanLatRad) * _earthRadiusMeters;
 
     // 2. Full 2x2 Innovation Covariance Matrix: S = H P^- H^T + R [Published: Bar-Shalom 2001, Eq. 1.4-12]
-    // Reported horizontal accuracy (iOS CLLocation.horizontalAccuracy / Android Location.getAccuracy())
-    // is a 68% confidence circle (1-sigma radius). R = diag(sigma_pos^2, sigma_pos^2).
+    // Android documents a 68% horizontal radius; Apple reports a radius of
+    // uncertainty. Aetron uses the reported radius as an isotropic per-axis
+    // scale for R on both platforms.
     final rMeas = math.max(2.25, safeAcc * safeAcc);
     final rawPEast = predictedPosVarianceEast ?? predictedPosVariance;
     final rawPNorth = predictedPosVarianceNorth ?? predictedPosVariance;
@@ -147,7 +148,7 @@ class AdaptiveGnssCorrectionEngine implements IGnssCorrectionEngine {
     final safeDet = detS > 1e-4 ? detS : (rMeas * rMeas);
 
     // 3. Normalized Innovation Squared (NIS / Mahalanobis Distance Squared d_M^2)
-    // [Published: Bar-Shalom 2001, Eq. 2.3.1; Groves 2013, Eq. 11.42]
+    // Piché (doi:10.1002/acs.2571), Eq. 7; see also Bar-Shalom (2001).
     // Closed-form exact 2D quadratic form: y^T S^-1 y = (yE^2 * S_NN - 2 * yE * yN * S_EN + yN^2 * S_EE) / det(S)
     final dMSq = ((yEast * yEast * s11) - (2.0 * yEast * yNorth * s01) + (yNorth * yNorth * s00)) / safeDet;
 

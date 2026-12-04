@@ -72,6 +72,21 @@ String workoutValidityLabel(WorkoutValidityFlag flag, [AppLanguage? lang]) {
   }
 }
 
+String workoutRouteQualityExplanation(WorkoutValidityFlag flag, AppLanguage lang) {
+  final isVi = lang == AppLanguage.vi;
+  return switch (flag) {
+    WorkoutValidityFlag.verified => isVi
+        ? 'Dữ liệu lộ trình đạt các kiểm tra chất lượng của ứng dụng.'
+        : 'Route data passed the app’s quality checks.',
+    WorkoutValidityFlag.partial => isVi
+        ? 'Một phần dữ liệu lộ trình bị thiếu hoặc có độ tin cậy thấp hơn.'
+        : 'Some route data had gaps or lower confidence.',
+    WorkoutValidityFlag.unverified => isVi
+        ? 'Chưa thể xác minh chất lượng dữ liệu lộ trình.'
+        : 'Route data could not be verified.',
+  };
+}
+
 String workoutSegmentReasonLabel(String? reason, [AppLanguage? lang]) {
   final isVi = lang == AppLanguage.vi;
   switch (reason) {

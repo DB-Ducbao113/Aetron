@@ -1,0 +1,67 @@
+{
+  "simulator": "iPhone 17 Pro",
+  "simulator_os": "iOS 26.5 (23F77)",
+  "xcode": "27.2 (27B52)",
+  "app_backend": "disposable loopback fixture",
+  "ui_interaction_source": "4fcbca75fefbf96c9582da0d5becca97b2aa5bb2",
+  "final_runtime_source": "4adfec12008919d428333a23974d861a504029a1",
+  "permission_xcuitest": {
+    "passes": 1,
+    "failures": 0,
+    "selected_location": "Cho phép khi dùng ứng dụng",
+    "selected_motion": "Cho phép",
+    "observed_live_cycling_finish_control": true
+  },
+  "denied_location_recovery": {
+    "app_shows_platform_path": true,
+    "settings_opened": true,
+    "start_ready_on_return": true
+  },
+  "stop_action_accessibility_counts": {
+    "Finish & save session": 1,
+    "Continue workout": 1
+  },
+  "cycling_split_speed": {
+    "summary": "61 km/h",
+    "details": "61 km/h",
+    "distance_caption": "0.75 km",
+    "status_seen": "Verified",
+    "explanation": "Route data passed the app’s quality checks."
+  },
+  "voiceover_announcements": "not observed on installed simulator runtime",
+  "widget_and_host_regression": {
+    "passed": 68,
+    "failed": 0,
+    "analyzer_issues": 0
+  },
+  "screenshots": [
+    {
+      "file": "targeted-cycling-details-splits.jpg",
+      "sha256": "231310958058fe4d2a878b9e8f1719c255247674cc62794d223ab7f33c94f102"
+    },
+    {
+      "file": "targeted-cycling-splits.jpg",
+      "sha256": "d4b623aae76d8ee96e34b73244ecbeca51a302bc24f8db90f5e4b87f13ef28bf"
+    },
+    {
+      "file": "targeted-permission-denied.jpg",
+      "sha256": "6dcc3b9b065d4b76c92204a0c1e3fbd9972c82c2db6c98636c9afce33ba8a761"
+    },
+    {
+      "file": "targeted-stop.jpg",
+      "sha256": "e868350156cfaaec80b4f0e609f5892089eaeb1eb8e06bb57a2100116b166f93"
+    },
+    {
+      "file": "targeted-published-cycling-readback.jpg",
+      "sha256": "001633d296309f12c71f88153eb9a5013d81d9591c8b877cf6752b0568239942"
+    }
+  ],
+  "published_runtime_history_readback": {
+    "route": "History to Workout details after relaunch",
+    "distance": "0.75 km",
+    "duration": "44s",
+    "split_count": "1 split",
+    "split_speed": "61 km/h",
+    "screenshot": "targeted-published-cycling-readback.jpg"
+  }
+}

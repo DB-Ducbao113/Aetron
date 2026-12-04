@@ -93,6 +93,7 @@ class WorkoutSessionLifecycle {
       gpsDistanceMeters: 0,
       stepDistanceMeters: 0,
       researchDetectedSteps: 0,
+      forestOakDetectedSteps: 0,
       xuDetectedSteps: 0,
       adaptiveStepCount: 0,
       speedKmh: 0,

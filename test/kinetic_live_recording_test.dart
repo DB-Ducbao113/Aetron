@@ -240,6 +240,31 @@ void main() {
     });
   });
 
+  testWidgets('stop confirmation exposes one actionable label per button', (tester) async {
+    final handle = tester.ensureSemantics();
+    try {
+      await tester.pumpWidget(
+        buildTestable(
+          const KineticWorkoutStopSheet(
+            distanceMeters: 500,
+            durationSeconds: 60,
+            caloriesBurned: 0,
+            speedKmh: 30,
+            activityType: 'cycling',
+            useMetricUnits: true,
+            isVi: false,
+          ),
+        ),
+      );
+      for (final label in ['Finish & save session', 'Continue workout']) {
+        expect(find.bySemanticsLabel(label), findsOneWidget);
+        expect(find.bySemanticsLabel('$label\n$label'), findsNothing);
+      }
+    } finally {
+      handle.dispose();
+    }
+  });
+
   group('KineticWorkoutStopSheet Widget Tests', () {
     testWidgets('renders confirmation title, quick telemetry bento and actions in Vietnamese', (tester) async {
       await tester.pumpWidget(

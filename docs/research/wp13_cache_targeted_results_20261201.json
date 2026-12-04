@@ -1,0 +1,23 @@
+{
+  "registration": [
+    "771630b59d449eb15c93e964eb1cc7bb4a7e0f86",
+    "99c7dd188a2c2e46d89ef89174e9df33a399e1360a595d22f2a9d4cd96601eb1  test/iod_gps_cache_order_regression_test.dart",
+    "f3297d0228aa741cb5456b6c70f6e0fe479fd48db91383b907c4f3ae6dac829e  docs/research/wp12_shared_replay_fixture_20261201.json",
+    "5fac78d4617f213dda1cd57031c582cc128757ad6aef2e2d1c9919a06337621b  docs/research/wp13_iod_gps_cache_order_proposal_20261201.patch"
+  ],
+  "patch_sha256": "5fac78d4617f213dda1cd57031c582cc128757ad6aef2e2d1c9919a06337621b",
+  "outcomes": {
+    "setup_missing_package_graph": "3dc18683a2cfdc1e41d793df7c53907b78eaa2183617d4189fe5634192b5e310",
+    "baseline": {
+      "failed": 3,
+      "sha256": "11700d5b02990ff6fa34753297aba5f360da11a5d30567b537eb69ceee050f3a"
+    },
+    "proposal": {
+      "passed": 14,
+      "skipped": 1,
+      "sha256": "7f1ac1cd8bbbb407d1df170d7f28319c7713bc7782429b983eb72a304eefd632"
+    }
+  },
+  "command": "flutter test --no-pub --concurrency=1 --reporter expanded --dart-define=FLOWFIT_DEBUG_LOCATION=false test/iod_gps_cache_order_regression_test.dart test/iod_live_input_policy_test.dart test/iod_workout_integration_test.dart",
+  "protected_membership": []
+}

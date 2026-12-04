@@ -1,4 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
+// The IDs below retain their native 64-bit values. Split literals and
+// browser placeholders allow dart2js to compile the unused web schema.
 
 part of 'local_gps_point.dart';
 
@@ -15,7 +17,9 @@ extension GetLocalGPSPointCollection on Isar {
 
 const LocalGPSPointSchema = CollectionSchema(
   name: r'LocalGPSPoint',
-  id: 3435071770331508665,
+  id: const bool.fromEnvironment('dart.library.js_interop')
+      ? 2
+      : (799789971 * 0x100000000 + 1217720249),
   properties: {
     r'accuracy': PropertySchema(
       id: 0,
@@ -85,7 +89,9 @@ const LocalGPSPointSchema = CollectionSchema(
   idName: r'id',
   indexes: {
     r'sessionId': IndexSchema(
-      id: 6949518585047923839,
+      id: const bool.fromEnvironment('dart.library.js_interop')
+          ? 1
+          : (1618060885 * 0x100000000 + 1036106879),
       name: r'sessionId',
       unique: false,
       replace: false,

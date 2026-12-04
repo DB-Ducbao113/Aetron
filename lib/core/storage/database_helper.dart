@@ -1,3 +1,4 @@
+import 'package:fitness_exercise_application/core/constants/field_benchmark_config.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 
@@ -15,7 +16,10 @@ class DatabaseHelper {
 
   Future<Database> _initDatabase() async {
     final dbPath = await getDatabasesPath();
-    final path = join(dbPath, 'fitness_app.db');
+    final path = join(
+      dbPath,
+      kFieldBenchmarkMode ? 'fitness_app_field_benchmark.db' : 'fitness_app.db',
+    );
 
     return await openDatabase(
       path,

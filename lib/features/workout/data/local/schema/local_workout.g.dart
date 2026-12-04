@@ -1,4 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
+// The IDs below retain their native 64-bit values. Split literals and
+// browser placeholders allow dart2js to compile the unused web schema.
 
 part of 'local_workout.dart';
 
@@ -15,7 +17,9 @@ extension GetLocalWorkoutCollection on Isar {
 
 const LocalWorkoutSchema = CollectionSchema(
   name: r'LocalWorkout',
-  id: -3038458621972263742,
+  id: const bool.fromEnvironment('dart.library.js_interop')
+      ? 1
+      : -(707446276 * 0x100000000 + 2875274046),
   properties: {
     r'activityType': PropertySchema(
       id: 0,
@@ -140,7 +144,9 @@ const LocalWorkoutSchema = CollectionSchema(
   idName: r'id',
   indexes: {
     r'sessionId': IndexSchema(
-      id: 6949518585047923839,
+      id: const bool.fromEnvironment('dart.library.js_interop')
+          ? 1
+          : (1618060885 * 0x100000000 + 1036106879),
       name: r'sessionId',
       unique: true,
       replace: true,

@@ -45,7 +45,7 @@ User? _getSafeUser() {
 class _WeeklyHomeStats {
   final DateTime startOfWeek;
   final double weeklyDistanceKm;
-  final double weeklyCalories;
+  final double? weeklyCalories;
   final int weeklyWorkoutsDurationSec;
   final int workoutCount;
   final Set<int> activeWeekdays;
@@ -61,7 +61,7 @@ class _WeeklyHomeStats {
 }
 
 class _WeeklyHeroData {
-  final double current;
+  final double? current;
   final double target;
   final String unit;
   final double distanceTargetKm;
@@ -89,23 +89,16 @@ final _weeklyHomeStatsProvider = Provider<_WeeklyHomeStats>((ref) {
       .map((workout) => workout.startedAt.toLocal().weekday)
       .toSet();
 
-  double effectiveDistance(WorkoutSession w) {
-    return w.gpsAnalysis.validDistanceKm > 0
-        ? w.gpsAnalysis.validDistanceKm
-        : w.distanceKm;
-  }
-
   return _WeeklyHomeStats(
     startOfWeek: start,
-    weeklyDistanceKm: weeklyWorkouts.fold(
-      0.0,
-      (sum, w) => sum + effectiveDistance(w),
-    ),
-    weeklyCalories: weeklyWorkouts.fold(0.0, (sum, w) => sum + w.caloriesKcal),
-    weeklyWorkoutsDurationSec: weeklyWorkouts.fold(
-      0,
-      (sum, w) => sum + w.durationSec,
-    ),
+    weeklyDistanceKm: weeklyWorkouts.fold(0.0, (sum, w) => sum + w.distanceKm),
+    weeklyCalories: weeklyWorkouts.fold<double?>(0.0, (sum, w) {
+      final calories = w.displayCaloriesKcal;
+      return sum != null && calories != null ? sum + calories : null;
+    }),
+    weeklyWorkoutsDurationSec:
+        weeklyWorkouts.fold(0, (sum, w) => sum + w.elapsedActiveMs) ~/
+        Duration.millisecondsPerSecond,
     workoutCount: weeklyWorkouts.length,
     activeWeekdays: activeWeekdays,
   );
@@ -118,7 +111,7 @@ final _weeklyHeroProvider = Provider<_WeeklyHeroData>((ref) {
   final useMetricUnits = ref.watch(metricUnitsPreferenceProvider).value ?? true;
 
   if (goal != null) {
-    final double current;
+    final double? current;
     final String unit;
     switch (goal.goalType) {
       case GoalType.distance:
@@ -238,9 +231,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             isVi: isVi,
                             onAvatarTap: () {
                               HapticFeedback.selectionClick();
-                              ref
-                                      .read(mainTabControllerProvider.notifier)
-                                      .state =
+                          ref.read(mainTabControllerProvider.notifier).state =
                                   4;
                             },
                             onStreakTap: () => showModalBottomSheet<void>(
@@ -252,8 +243,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             ),
                             onNotificationTap: () => Navigator.of(context).push(
                               MaterialPageRoute(
-                                builder: (_) =>
-                                    const NotificationSettingsScreen(),
+                            builder: (_) => const NotificationSettingsScreen(),
                               ),
                             ),
                           ),
@@ -273,7 +263,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           SliverToBoxAdapter(
                             child: Padding(
                               padding: EdgeInsets.symmetric(
-                                horizontal: AetronBottomBar.horizontalPagePaddingOf(context),
+                            horizontal: AetronBottomBar.horizontalPagePaddingOf(
+                              context,
+                            ),
                                 vertical: KineticTokens.spaceXXS,
                               ),
                               child: const KineticOfflineBanner(),
@@ -297,6 +289,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               useMetricUnits: useMetricUnits,
                               activeWeekdays: weekly.activeWeekdays,
                               goalCurrent: hero.current,
+                          goalUnavailable: hero.current == null,
                               goalTarget: hero.target,
                               goalUnit: hero.unit,
                               onSetGoalTap: () => Navigator.of(context).push(
@@ -321,15 +314,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               skipLoadingOnRefresh: true,
                               loading: () => Padding(
                                 padding: EdgeInsets.symmetric(
-                                  horizontal: AetronBottomBar.horizontalPagePaddingOf(context),
+                              horizontal:
+                                  AetronBottomBar.horizontalPagePaddingOf(
+                                    context,
+                                  ),
                                   vertical: KineticTokens.spaceXS,
                                 ),
                                 child: const AetronShimmer(
                                   child: AetronSkeletonCard(
                                     padding: EdgeInsets.zero,
                                     child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         AetronSkeletonBox(
                                           height: 150,
@@ -351,7 +346,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               ),
                               error: (err, _) => Padding(
                                 padding: EdgeInsets.symmetric(
-                                  horizontal: AetronBottomBar.horizontalPagePaddingOf(context),
+                              horizontal:
+                                  AetronBottomBar.horizontalPagePaddingOf(
+                                    context,
+                                  ),
                                   vertical: KineticTokens.spaceXS,
                                 ),
                                 child: ErrorState(
@@ -374,9 +372,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 onSeeAllTap: () {
                                   HapticFeedback.selectionClick();
                                   ref
-                                          .read(
-                                            mainTabControllerProvider.notifier,
-                                          )
+                                      .read(mainTabControllerProvider.notifier)
                                           .state =
                                       2;
                                 },
@@ -399,9 +395,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 onStartFirstWorkoutTap: () {
                                   HapticFeedback.selectionClick();
                                   ref
-                                          .read(
-                                            mainTabControllerProvider.notifier,
-                                          )
+                                      .read(mainTabControllerProvider.notifier)
                                           .state =
                                       1;
                                 },
@@ -424,9 +418,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
                         SliverToBoxAdapter(
                           child: SizedBox(
-                            height: AetronBottomBar.scrollBottomPaddingOf(
-                              context,
-                            ),
+                        height: AetronBottomBar.scrollBottomPaddingOf(context),
                           ),
                         ),
                       ],

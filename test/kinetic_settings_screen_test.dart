@@ -1,3 +1,4 @@
+import 'package:package_info_plus/package_info_plus.dart';
 import 'dart:io';
 
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
@@ -106,6 +107,26 @@ void main() {
 
       await tester.tap(find.text('Đơn vị đo'));
       expect(tapped, isTrue);
+    });
+
+    testWidgets('Settings header shows the installed version and build', (tester) async {
+      PackageInfo.setMockInitialValues(
+        appName: 'Aetron',
+        packageName: 'com.aetron.app',
+        version: '1.0.1',
+        buildNumber: '2',
+        buildSignature: '',
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            theme: KineticTheme.lightTheme,
+            home: const SettingsScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('v1.0.1 (2)'), findsOneWidget);
     });
 
     testWidgets('SettingsScreen permissions switches are OFF when permissions are not granted', (WidgetTester tester) async {

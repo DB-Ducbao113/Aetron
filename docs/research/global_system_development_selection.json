@@ -1,0 +1,81 @@
+{
+  "study_base": "f2db2a27c4b6933df24b97175075600168bd1669",
+  "runtime": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+  "status": "frozen_development_candidates",
+  "independent_validation": "blocked_pending_registered_eligible_cohort_and_G04",
+  "production_adoption": "not_evaluated",
+  "evidence": {
+    "global_system_compatibility_matrix.json": "3684e63553b1e9f392bf9a5d949a238dfed5433943c9cb20bd3485d9190c7057",
+    "global_system_confirmation_registry.json": "71a50861556f83c7e3ce5e84e75c11a6ab5c0e041201241805cb89d5f5f563c1",
+    "global_system_cross_dataset_results.json": "19ab10d73cbe6307e4bb97f432f0201a321bd196df9da4aa3b10dbab0de8df78",
+    "global_system_confirmation_results.json": "43ce6d80e9a0db402b30b24a9eb1957fff22833630cf18bf788fe2192e04e1b4"
+  },
+  "modes": {
+    "walking": {
+      "control": "w00",
+      "configuration": {
+        "id": "w10",
+        "mode": "walking",
+        "preprocess": "p01",
+        "quality": "stock",
+        "correction": "none",
+        "estimator": "raw",
+        "reconstruction": "fritsch_carlson_s2",
+        "detector": "oak",
+        "cadence": "source",
+        "length": "renaudin",
+        "motion": "gps_stationary",
+        "iod": "live_hmm",
+        "lane": "gnss",
+        "previous_cell": null
+      },
+      "scope": [
+        "display_position"
+      ]
+    },
+    "running": {
+      "control": "r00",
+      "configuration": {
+        "id": "r00",
+        "mode": "running",
+        "preprocess": "p01",
+        "quality": "stock",
+        "correction": "adaptive_p02",
+        "estimator": "heading_joseph",
+        "reconstruction": "fritsch_carlson_s2",
+        "detector": "xu_observational",
+        "cadence": "source",
+        "length": "renaudin",
+        "motion": "gps_stationary",
+        "iod": "live_hmm",
+        "lane": "gnss",
+        "previous_cell": "r-gps_stationary-live_hmm"
+      },
+      "scope": [
+        "retained_control",
+        "stationary_recognition",
+        "IOD"
+      ]
+    },
+    "cycling": {
+      "control": "c00",
+      "configuration": {
+        "id": "c-confirm-pchip",
+        "mode": "cycling",
+        "preprocess": "p01",
+        "quality": "stock",
+        "correction": "cartesian_native",
+        "estimator": "cartesian_cv",
+        "reconstruction": "monotone_pchip",
+        "motion": "gps_stationary",
+        "iod": "live_hmm",
+        "lane": "gnss_only",
+        "previous_cell": "c-cartesian_cv-monotone_pchip"
+      },
+      "scope": [
+        "live_position",
+        "saved_display_reconstruction"
+      ]
+    }
+  }
+}

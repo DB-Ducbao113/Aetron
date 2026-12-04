@@ -1,0 +1,1494 @@
+{
+  "advio": {
+    "dataset": "advio",
+    "input_sha256": "0722119aa3de3ecd9a156b584bdc1b8c02923e612cb259de117eb9acdb0bdd6b",
+    "samples": 1619,
+    "recordings": 8,
+    "clusters": 8,
+    "platforms": {
+      "ios": {
+        "runtime_model_versions": {
+          "aetron-deepiod-gps-table4-adapted-v1.0": 31,
+          "aetron-ios-magio-hmm-v1.0": 1587,
+          "aetron-deepiod-c-mobile-live-v1.0": 1
+        },
+        "candidate_checkpoint": "cap_alstm_3ch_ios_lightfree_w12_wbce",
+        "candidate_sha256": "39d9f0c67ef48e8fbb270426ba4eaede1b40e72999e5b0dce37009d720622c91",
+        "features": [
+          "Mag",
+          "Acc",
+          "Daytime"
+        ],
+        "runtime_gps_epochs": 1428,
+        "runtime_pressure_epochs": 1619,
+        "runtime": {
+          "samples": 1619,
+          "indoor_support": 406,
+          "outdoor_support": 1213,
+          "coverage": 0.9993823347745522,
+          "accuracy": 0.8863495985176034,
+          "macro_f1": 0.8578930827854354,
+          "indoor_recall": 0.8694581280788177,
+          "outdoor_recall": 0.8920032976092334,
+          "indoor_precision": 0.7308488612836439,
+          "outdoor_precision": 0.9533039647577093,
+          "predicted_columns": [
+            "indoor",
+            "outdoor",
+            "abstained_or_transition"
+          ],
+          "confusion": {
+            "indoor": [
+              353,
+              53,
+              0
+            ],
+            "outdoor": [
+              130,
+              1082,
+              1
+            ]
+          }
+        },
+        "candidate": {
+          "samples": 1619,
+          "indoor_support": 406,
+          "outdoor_support": 1213,
+          "coverage": 0.9456454601605929,
+          "accuracy": 0.7220506485484868,
+          "macro_f1": 0.4260204081632653,
+          "indoor_recall": 0.0,
+          "outdoor_recall": 0.9637262984336357,
+          "indoor_precision": null,
+          "outdoor_precision": 0.7635532331809275,
+          "predicted_columns": [
+            "indoor",
+            "outdoor",
+            "abstained_or_transition"
+          ],
+          "confusion": {
+            "indoor": [
+              0,
+              362,
+              44
+            ],
+            "outdoor": [
+              0,
+              1169,
+              44
+            ]
+          }
+        },
+        "delta_macro_f1": -0.4318726746221701,
+        "paired_cluster_bootstrap": {
+          "requested_resamples": 2000,
+          "usable_resamples": 1983,
+          "delta_macro_f1_95ci": [
+            -0.6240696742418428,
+            -0.18969264470138741
+          ]
+        },
+        "by_scenario": {
+          "mall": {
+            "runtime": {
+              "samples": 96,
+              "indoor_support": 96,
+              "outdoor_support": 0,
+              "coverage": 1.0,
+              "accuracy": 0.9270833333333334,
+              "macro_f1": null,
+              "indoor_recall": 0.9270833333333334,
+              "outdoor_recall": null,
+              "indoor_precision": 1.0,
+              "outdoor_precision": 0.0,
+              "predicted_columns": [
+                "indoor",
+                "outdoor",
+                "abstained_or_transition"
+              ],
+              "confusion": {
+                "indoor": [
+                  89,
+                  7,
+                  0
+                ],
+                "outdoor": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "candidate": {
+              "samples": 96,
+              "indoor_support": 96,
+              "outdoor_support": 0,
+              "coverage": 0.8854166666666666,
+              "accuracy": 0.0,
+              "macro_f1": null,
+              "indoor_recall": 0.0,
+              "outdoor_recall": null,
+              "indoor_precision": null,
+              "outdoor_precision": 0.0,
+              "predicted_columns": [
+                "indoor",
+                "outdoor",
+                "abstained_or_transition"
+              ],
+              "confusion": {
+                "indoor": [
+                  0,
+                  85,
+                  11
+                ],
+                "outdoor": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          },
+          "metro": {
+            "runtime": {
+              "samples": 115,
+              "indoor_support": 115,
+              "outdoor_support": 0,
+              "coverage": 1.0,
+              "accuracy": 0.9043478260869565,
+              "macro_f1": null,
+              "indoor_recall": 0.9043478260869565,
+              "outdoor_recall": null,
+              "indoor_precision": 1.0,
+              "outdoor_precision": 0.0,
+              "predicted_columns": [
+                "indoor",
+                "outdoor",
+                "abstained_or_transition"
+              ],
+              "confusion": {
+                "indoor": [
+                  104,
+                  11,
+                  0
+                ],
+                "outdoor": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "candidate": {
+              "samples": 115,
+              "indoor_support": 115,
+              "outdoor_support": 0,
+              "coverage": 0.9043478260869565,
+              "accuracy": 0.0,
+              "macro_f1": null,
+              "indoor_recall": 0.0,
+              "outdoor_recall": null,
+              "indoor_precision": null,
+              "outdoor_precision": 0.0,
+              "predicted_columns": [
+                "indoor",
+                "outdoor",
+                "abstained_or_transition"
+              ],
+              "confusion": {
+                "indoor": [
+                  0,
+                  104,
+                  11
+                ],
+                "outdoor": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          },
+          "office": {
+            "runtime": {
+              "samples": 195,
+              "indoor_support": 195,
+              "outdoor_support": 0,
+              "coverage": 1.0,
+              "accuracy": 0.8205128205128205,
+              "macro_f1": null,
+              "indoor_recall": 0.8205128205128205,
+              "outdoor_recall": null,
+              "indoor_precision": 1.0,
+              "outdoor_precision": 0.0,
+              "predicted_columns": [
+                "indoor",
+                "outdoor",
+                "abstained_or_transition"
+              ],
+              "confusion": {
+                "indoor": [
+                  160,
+                  35,
+                  0
+                ],
+                "outdoor": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "candidate": {
+              "samples": 195,
+              "indoor_support": 195,
+              "outdoor_support": 0,
+              "coverage": 0.8871794871794871,
+              "accuracy": 0.0,
+              "macro_f1": null,
+              "indoor_recall": 0.0,
+              "outdoor_recall": null,
+              "indoor_precision": null,
+              "outdoor_precision": 0.0,
+              "predicted_columns": [
+                "indoor",
+                "outdoor",
+                "abstained_or_transition"
+              ],
+              "confusion": {
+                "indoor": [
+                  0,
+                  173,
+                  22
+                ],
+                "outdoor": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          },
+          "outdoor": {
+            "runtime": {
+              "samples": 621,
+              "indoor_support": 0,
+              "outdoor_support": 621,
+              "coverage": 1.0,
+              "accuracy": 0.9806763285024155,
+              "macro_f1": null,
+              "indoor_recall": null,
+              "outdoor_recall": 0.9806763285024155,
+              "indoor_precision": 0.0,
+              "outdoor_precision": 1.0,
+              "predicted_columns": [
+                "indoor",
+                "outdoor",
+                "abstained_or_transition"
+              ],
+              "confusion": {
+                "indoor": [
+                  0,
+                  0,
+                  0
+                ],
+                "outdoor": [
+                  12,
+                  609,
+                  0
+                ]
+              }
+            },
+            "candidate": {
+              "samples": 621,
+              "indoor_support": 0,
+              "outdoor_support": 621,
+              "coverage": 0.964573268921095,
+              "accuracy": 0.964573268921095,
+              "macro_f1": null,
+              "indoor_recall": null,
+              "outdoor_recall": 0.964573268921095,
+              "indoor_precision": null,
+              "outdoor_precision": 1.0,
+              "predicted_columns": [
+                "indoor",
+                "outdoor",
+                "abstained_or_transition"
+              ],
+              "confusion": {
+                "indoor": [
+                  0,
+                  0,
+                  0
+                ],
+                "outdoor": [
+                  0,
+                  599,
+                  22
+                ]
+              }
+            }
+          },
+          "urban_outdoor": {
+            "runtime": {
+              "samples": 592,
+              "indoor_support": 0,
+              "outdoor_support": 592,
+              "coverage": 0.9983108108108109,
+              "accuracy": 0.7989864864864865,
+              "macro_f1": null,
+              "indoor_recall": null,
+              "outdoor_recall": 0.7989864864864865,
+              "indoor_precision": 0.0,
+              "outdoor_precision": 1.0,
+              "predicted_columns": [
+                "indoor",
+                "outdoor",
+                "abstained_or_transition"
+              ],
+              "confusion": {
+                "indoor": [
+                  0,
+                  0,
+                  0
+                ],
+                "outdoor": [
+                  118,
+                  473,
+                  1
+                ]
+              }
+            },
+            "candidate": {
+              "samples": 592,
+              "indoor_support": 0,
+              "outdoor_support": 592,
+              "coverage": 0.9628378378378378,
+              "accuracy": 0.9628378378378378,
+              "macro_f1": null,
+              "indoor_recall": null,
+              "outdoor_recall": 0.9628378378378378,
+              "indoor_precision": null,
+              "outdoor_precision": 1.0,
+              "predicted_columns": [
+                "indoor",
+                "outdoor",
+                "abstained_or_transition"
+              ],
+              "confusion": {
+                "indoor": [
+                  0,
+                  0,
+                  0
+                ],
+                "outdoor": [
+                  0,
+                  570,
+                  22
+                ]
+              }
+            }
+          }
+        }
+      },
+      "ios_without_gps_barometer": {
+        "runtime_model_versions": {
+          "aetron-deepiod-c-mobile-live-v1.0": 32,
+          "aetron-ios-magio-hmm-v1.0": 1587
+        },
+        "candidate_checkpoint": "cap_alstm_3ch_ios_lightfree_w12_wbce",
+        "candidate_sha256": "39d9f0c67ef48e8fbb270426ba4eaede1b40e72999e5b0dce37009d720622c91",
+        "features": [
+          "Mag",
+          "Acc",
+          "Daytime"
+        ],
+        "runtime_gps_epochs": 0,
+        "runtime_pressure_epochs": 0,
+        "runtime": {
+          "samples": 1619,
+          "indoor_support": 406,
+          "outdoor_support": 1213,
+          "coverage": 0.9802347127856702,
+          "accuracy": 0.20753551575046325,
+          "macro_f1": 0.19951371763224865,
+          "indoor_recall": 0.6354679802955665,
+          "outdoor_recall": 0.06430338004946413,
+          "indoor_precision": 0.18736383442265794,
+          "outdoor_precision": 0.37142857142857144,
+          "predicted_columns": [
+            "indoor",
+            "outdoor",
+            "abstained_or_transition"
+          ],
+          "confusion": {
+            "indoor": [
+              258,
+              132,
+              16
+            ],
+            "outdoor": [
+              1119,
+              78,
+              16
+            ]
+          }
+        },
+        "candidate": {
+          "samples": 1619,
+          "indoor_support": 406,
+          "outdoor_support": 1213,
+          "coverage": 0.9456454601605929,
+          "accuracy": 0.7220506485484868,
+          "macro_f1": 0.4260204081632653,
+          "indoor_recall": 0.0,
+          "outdoor_recall": 0.9637262984336357,
+          "indoor_precision": null,
+          "outdoor_precision": 0.7635532331809275,
+          "predicted_columns": [
+            "indoor",
+            "outdoor",
+            "abstained_or_transition"
+          ],
+          "confusion": {
+            "indoor": [
+              0,
+              362,
+              44
+            ],
+            "outdoor": [
+              0,
+              1169,
+              44
+            ]
+          }
+        },
+        "delta_macro_f1": 0.22650669053101666,
+        "paired_cluster_bootstrap": {
+          "requested_resamples": 2000,
+          "usable_resamples": 1983,
+          "delta_macro_f1_95ci": [
+            -0.06734488468448313,
+            0.39425578048326726
+          ]
+        },
+        "by_scenario": {
+          "mall": {
+            "runtime": {
+              "samples": 96,
+              "indoor_support": 96,
+              "outdoor_support": 0,
+              "coverage": 0.9583333333333334,
+              "accuracy": 0.20833333333333334,
+              "macro_f1": null,
+              "indoor_recall": 0.20833333333333334,
+              "outdoor_recall": null,
+              "indoor_precision": 1.0,
+              "outdoor_precision": 0.0,
+              "predicted_columns": [
+                "indoor",
+                "outdoor",
+                "abstained_or_transition"
+              ],
+              "confusion": {
+                "indoor": [
+                  20,
+                  72,
+                  4
+                ],
+                "outdoor": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "candidate": {
+              "samples": 96,
+              "indoor_support": 96,
+              "outdoor_support": 0,
+              "coverage": 0.8854166666666666,
+              "accuracy": 0.0,
+              "macro_f1": null,
+              "indoor_recall": 0.0,
+              "outdoor_recall": null,
+              "indoor_precision": null,
+              "outdoor_precision": 0.0,
+              "predicted_columns": [
+                "indoor",
+                "outdoor",
+                "abstained_or_transition"
+              ],
+              "confusion": {
+                "indoor": [
+                  0,
+                  85,
+                  11
+                ],
+                "outdoor": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          },
+          "metro": {
+            "runtime": {
+              "samples": 115,
+              "indoor_support": 115,
+              "outdoor_support": 0,
+              "coverage": 0.9652173913043478,
+              "accuracy": 0.782608695652174,
+              "macro_f1": null,
+              "indoor_recall": 0.782608695652174,
+              "outdoor_recall": null,
+              "indoor_precision": 1.0,
+              "outdoor_precision": 0.0,
+              "predicted_columns": [
+                "indoor",
+                "outdoor",
+                "abstained_or_transition"
+              ],
+              "confusion": {
+                "indoor": [
+                  90,
+                  21,
+                  4
+                ],
+                "outdoor": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "candidate": {
+              "samples": 115,
+              "indoor_support": 115,
+              "outdoor_support": 0,
+              "coverage": 0.9043478260869565,
+              "accuracy": 0.0,
+              "macro_f1": null,
+              "indoor_recall": 0.0,
+              "outdoor_recall": null,
+              "indoor_precision": null,
+              "outdoor_precision": 0.0,
+              "predicted_columns": [
+                "indoor",
+                "outdoor",
+                "abstained_or_transition"
+              ],
+              "confusion": {
+                "indoor": [
+                  0,
+                  104,
+                  11
+                ],
+                "outdoor": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          },
+          "office": {
+            "runtime": {
+              "samples": 195,
+              "indoor_support": 195,
+              "outdoor_support": 0,
+              "coverage": 0.958974358974359,
+              "accuracy": 0.7589743589743589,
+              "macro_f1": null,
+              "indoor_recall": 0.7589743589743589,
+              "outdoor_recall": null,
+              "indoor_precision": 1.0,
+              "outdoor_precision": 0.0,
+              "predicted_columns": [
+                "indoor",
+                "outdoor",
+                "abstained_or_transition"
+              ],
+              "confusion": {
+                "indoor": [
+                  148,
+                  39,
+                  8
+                ],
+                "outdoor": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "candidate": {
+              "samples": 195,
+              "indoor_support": 195,
+              "outdoor_support": 0,
+              "coverage": 0.8871794871794871,
+              "accuracy": 0.0,
+              "macro_f1": null,
+              "indoor_recall": 0.0,
+              "outdoor_recall": null,
+              "indoor_precision": null,
+              "outdoor_precision": 0.0,
+              "predicted_columns": [
+                "indoor",
+                "outdoor",
+                "abstained_or_transition"
+              ],
+              "confusion": {
+                "indoor": [
+                  0,
+                  173,
+                  22
+                ],
+                "outdoor": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          },
+          "outdoor": {
+            "runtime": {
+              "samples": 621,
+              "indoor_support": 0,
+              "outdoor_support": 621,
+              "coverage": 0.9871175523349437,
+              "accuracy": 0.02254428341384863,
+              "macro_f1": null,
+              "indoor_recall": null,
+              "outdoor_recall": 0.02254428341384863,
+              "indoor_precision": 0.0,
+              "outdoor_precision": 1.0,
+              "predicted_columns": [
+                "indoor",
+                "outdoor",
+                "abstained_or_transition"
+              ],
+              "confusion": {
+                "indoor": [
+                  0,
+                  0,
+                  0
+                ],
+                "outdoor": [
+                  599,
+                  14,
+                  8
+                ]
+              }
+            },
+            "candidate": {
+              "samples": 621,
+              "indoor_support": 0,
+              "outdoor_support": 621,
+              "coverage": 0.964573268921095,
+              "accuracy": 0.964573268921095,
+              "macro_f1": null,
+              "indoor_recall": null,
+              "outdoor_recall": 0.964573268921095,
+              "indoor_precision": null,
+              "outdoor_precision": 1.0,
+              "predicted_columns": [
+                "indoor",
+                "outdoor",
+                "abstained_or_transition"
+              ],
+              "confusion": {
+                "indoor": [
+                  0,
+                  0,
+                  0
+                ],
+                "outdoor": [
+                  0,
+                  599,
+                  22
+                ]
+              }
+            }
+          },
+          "urban_outdoor": {
+            "runtime": {
+              "samples": 592,
+              "indoor_support": 0,
+              "outdoor_support": 592,
+              "coverage": 0.9864864864864865,
+              "accuracy": 0.10810810810810811,
+              "macro_f1": null,
+              "indoor_recall": null,
+              "outdoor_recall": 0.10810810810810811,
+              "indoor_precision": 0.0,
+              "outdoor_precision": 1.0,
+              "predicted_columns": [
+                "indoor",
+                "outdoor",
+                "abstained_or_transition"
+              ],
+              "confusion": {
+                "indoor": [
+                  0,
+                  0,
+                  0
+                ],
+                "outdoor": [
+                  520,
+                  64,
+                  8
+                ]
+              }
+            },
+            "candidate": {
+              "samples": 592,
+              "indoor_support": 0,
+              "outdoor_support": 592,
+              "coverage": 0.9628378378378378,
+              "accuracy": 0.9628378378378378,
+              "macro_f1": null,
+              "indoor_recall": null,
+              "outdoor_recall": 0.9628378378378378,
+              "indoor_precision": null,
+              "outdoor_precision": 1.0,
+              "predicted_columns": [
+                "indoor",
+                "outdoor",
+                "abstained_or_transition"
+              ],
+              "confusion": {
+                "indoor": [
+                  0,
+                  0,
+                  0
+                ],
+                "outdoor": [
+                  0,
+                  570,
+                  22
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "ciod": {
+    "dataset": "ciod",
+    "input_sha256": "46da63af4ee24190f7db0524a1ae3b8d685a11078548c8ece4489b1a751abfe1",
+    "samples": 201731,
+    "recordings": 13,
+    "clusters": 13,
+    "platforms": {
+      "android": {
+        "runtime_model_versions": {
+          "aetron-deepiod-c-mobile-live-v1.0": 201731
+        },
+        "candidate_checkpoint": "cap_alstm_4ch_mobile_w12_wbce",
+        "candidate_sha256": "02a9a1b0f012634a4de828f62a57c63df043874c49ec23a1a7270676be84c3d8",
+        "features": [
+          "Light",
+          "Mag",
+          "Acc",
+          "Daytime"
+        ],
+        "runtime_gps_epochs": 0,
+        "runtime_pressure_epochs": 0,
+        "runtime": {
+          "samples": 201731,
+          "indoor_support": 118964,
+          "outdoor_support": 82767,
+          "coverage": 0.9994200197292434,
+          "accuracy": 0.7359106929524961,
+          "macro_f1": 0.6957215188541124,
+          "indoor_recall": 0.9329292895329679,
+          "outdoor_recall": 0.45272874454794787,
+          "indoor_precision": 0.7102449076236858,
+          "outdoor_precision": 0.8262441842517254,
+          "predicted_columns": [
+            "indoor",
+            "outdoor",
+            "abstained_or_transition"
+          ],
+          "confusion": {
+            "indoor": [
+              110985,
+              7880,
+              99
+            ],
+            "outdoor": [
+              45278,
+              37471,
+              18
+            ]
+          }
+        },
+        "candidate": {
+          "samples": 201731,
+          "indoor_support": 118964,
+          "outdoor_support": 82767,
+          "coverage": 0.9992911352246309,
+          "accuracy": 0.7880742176462715,
+          "macro_f1": 0.7865091459275306,
+          "indoor_recall": 0.7472428633872432,
+          "outdoor_recall": 0.8467625986202231,
+          "indoor_precision": 0.8753298672653511,
+          "outdoor_precision": 0.7006158029430583,
+          "predicted_columns": [
+            "indoor",
+            "outdoor",
+            "abstained_or_transition"
+          ],
+          "confusion": {
+            "indoor": [
+              88895,
+              29948,
+              121
+            ],
+            "outdoor": [
+              12661,
+              70084,
+              22
+            ]
+          }
+        },
+        "delta_macro_f1": 0.09078762707341825,
+        "paired_cluster_bootstrap": {
+          "requested_resamples": 2000,
+          "usable_resamples": 2000,
+          "delta_macro_f1_95ci": [
+            -0.013749093438528037,
+            0.18441975946194888
+          ]
+        },
+        "by_scenario": {
+          "all": {
+            "runtime": {
+              "samples": 201731,
+              "indoor_support": 118964,
+              "outdoor_support": 82767,
+              "coverage": 0.9994200197292434,
+              "accuracy": 0.7359106929524961,
+              "macro_f1": 0.6957215188541124,
+              "indoor_recall": 0.9329292895329679,
+              "outdoor_recall": 0.45272874454794787,
+              "indoor_precision": 0.7102449076236858,
+              "outdoor_precision": 0.8262441842517254,
+              "predicted_columns": [
+                "indoor",
+                "outdoor",
+                "abstained_or_transition"
+              ],
+              "confusion": {
+                "indoor": [
+                  110985,
+                  7880,
+                  99
+                ],
+                "outdoor": [
+                  45278,
+                  37471,
+                  18
+                ]
+              }
+            },
+            "candidate": {
+              "samples": 201731,
+              "indoor_support": 118964,
+              "outdoor_support": 82767,
+              "coverage": 0.9992911352246309,
+              "accuracy": 0.7880742176462715,
+              "macro_f1": 0.7865091459275306,
+              "indoor_recall": 0.7472428633872432,
+              "outdoor_recall": 0.8467625986202231,
+              "indoor_precision": 0.8753298672653511,
+              "outdoor_precision": 0.7006158029430583,
+              "predicted_columns": [
+                "indoor",
+                "outdoor",
+                "abstained_or_transition"
+              ],
+              "confusion": {
+                "indoor": [
+                  88895,
+                  29948,
+                  121
+                ],
+                "outdoor": [
+                  12661,
+                  70084,
+                  22
+                ]
+              }
+            }
+          }
+        }
+      },
+      "ios": {
+        "runtime_model_versions": {
+          "aetron-deepiod-c-mobile-live-v1.0": 52,
+          "aetron-ios-magio-hmm-v1.0": 201679
+        },
+        "candidate_checkpoint": "cap_alstm_3ch_ios_lightfree_w12_wbce",
+        "candidate_sha256": "39d9f0c67ef48e8fbb270426ba4eaede1b40e72999e5b0dce37009d720622c91",
+        "features": [
+          "Mag",
+          "Acc",
+          "Daytime"
+        ],
+        "runtime_gps_epochs": 0,
+        "runtime_pressure_epochs": 0,
+        "runtime": {
+          "samples": 201731,
+          "indoor_support": 118964,
+          "outdoor_support": 82767,
+          "coverage": 0.9997422309907749,
+          "accuracy": 0.7813623092137549,
+          "macro_f1": 0.7635659031363404,
+          "indoor_recall": 0.8958172220167445,
+          "outdoor_recall": 0.616852127055469,
+          "indoor_precision": 0.7707161143815902,
+          "outdoor_precision": 0.8052204084851352,
+          "predicted_columns": [
+            "indoor",
+            "outdoor",
+            "abstained_or_transition"
+          ],
+          "confusion": {
+            "indoor": [
+              106570,
+              12350,
+              44
+            ],
+            "outdoor": [
+              31704,
+              51055,
+              8
+            ]
+          }
+        },
+        "candidate": {
+          "samples": 201731,
+          "indoor_support": 118964,
+          "outdoor_support": 82767,
+          "coverage": 0.9992911352246309,
+          "accuracy": 0.7613257258428303,
+          "macro_f1": 0.7556164712594584,
+          "indoor_recall": 0.778294273897986,
+          "outdoor_recall": 0.7369362185412061,
+          "indoor_precision": 0.8097691096729054,
+          "outdoor_precision": 0.6990876581698148,
+          "predicted_columns": [
+            "indoor",
+            "outdoor",
+            "abstained_or_transition"
+          ],
+          "confusion": {
+            "indoor": [
+              92589,
+              26254,
+              121
+            ],
+            "outdoor": [
+              21751,
+              60994,
+              22
+            ]
+          }
+        },
+        "delta_macro_f1": -0.007949431876882018,
+        "paired_cluster_bootstrap": {
+          "requested_resamples": 2000,
+          "usable_resamples": 2000,
+          "delta_macro_f1_95ci": [
+            -0.04228073532536181,
+            0.02312112799063526
+          ]
+        },
+        "by_scenario": {
+          "all": {
+            "runtime": {
+              "samples": 201731,
+              "indoor_support": 118964,
+              "outdoor_support": 82767,
+              "coverage": 0.9997422309907749,
+              "accuracy": 0.7813623092137549,
+              "macro_f1": 0.7635659031363404,
+              "indoor_recall": 0.8958172220167445,
+              "outdoor_recall": 0.616852127055469,
+              "indoor_precision": 0.7707161143815902,
+              "outdoor_precision": 0.8052204084851352,
+              "predicted_columns": [
+                "indoor",
+                "outdoor",
+                "abstained_or_transition"
+              ],
+              "confusion": {
+                "indoor": [
+                  106570,
+                  12350,
+                  44
+                ],
+                "outdoor": [
+                  31704,
+                  51055,
+                  8
+                ]
+              }
+            },
+            "candidate": {
+              "samples": 201731,
+              "indoor_support": 118964,
+              "outdoor_support": 82767,
+              "coverage": 0.9992911352246309,
+              "accuracy": 0.7613257258428303,
+              "macro_f1": 0.7556164712594584,
+              "indoor_recall": 0.778294273897986,
+              "outdoor_recall": 0.7369362185412061,
+              "indoor_precision": 0.8097691096729054,
+              "outdoor_precision": 0.6990876581698148,
+              "predicted_columns": [
+                "indoor",
+                "outdoor",
+                "abstained_or_transition"
+              ],
+              "confusion": {
+                "indoor": [
+                  92589,
+                  26254,
+                  121
+                ],
+                "outdoor": [
+                  21751,
+                  60994,
+                  22
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "har_pmd": {
+    "dataset": "har_pmd",
+    "input_sha256": "ca1b6f159d60dbf97dc39c032b1826420e2ca72a8d6563a18d0917441df50bd7",
+    "samples": 31250,
+    "recordings": 52,
+    "clusters": 13,
+    "platforms": {
+      "android": {
+        "runtime_model_versions": {
+          "aetron-deepiod-c-mobile-live-v1.0": 31250
+        },
+        "candidate_checkpoint": "cap_alstm_4ch_mobile_w12_wbce",
+        "candidate_sha256": "02a9a1b0f012634a4de828f62a57c63df043874c49ec23a1a7270676be84c3d8",
+        "features": [
+          "Light",
+          "Mag",
+          "Acc",
+          "Daytime"
+        ],
+        "runtime_gps_epochs": 0,
+        "runtime_pressure_epochs": 0,
+        "runtime": {
+          "samples": 31250,
+          "indoor_support": 15624,
+          "outdoor_support": 15626,
+          "coverage": 0.984736,
+          "accuracy": 0.541056,
+          "macro_f1": 0.5441613683993629,
+          "indoor_recall": 0.4933435739887353,
+          "outdoor_recall": 0.5887623192115704,
+          "indoor_precision": 0.5545323741007194,
+          "outdoor_precision": 0.545249807384579,
+          "predicted_columns": [
+            "indoor",
+            "outdoor",
+            "abstained_or_transition"
+          ],
+          "confusion": {
+            "indoor": [
+              7708,
+              7673,
+              243
+            ],
+            "outdoor": [
+              6192,
+              9200,
+              234
+            ]
+          }
+        },
+        "candidate": {
+          "samples": 31250,
+          "indoor_support": 15624,
+          "outdoor_support": 15626,
+          "coverage": 0.981344,
+          "accuracy": 0.516512,
+          "macro_f1": 0.41545768297377406,
+          "indoor_recall": 0.09479006656426012,
+          "outdoor_recall": 0.9381799564827851,
+          "indoor_precision": 0.6853308653401203,
+          "outdoor_precision": 0.5142776959236652,
+          "predicted_columns": [
+            "indoor",
+            "outdoor",
+            "abstained_or_transition"
+          ],
+          "confusion": {
+            "indoor": [
+              1481,
+              13846,
+              297
+            ],
+            "outdoor": [
+              680,
+              14660,
+              286
+            ]
+          }
+        },
+        "delta_macro_f1": -0.12870368542558885,
+        "paired_cluster_bootstrap": {
+          "requested_resamples": 2000,
+          "usable_resamples": 2000,
+          "delta_macro_f1_95ci": [
+            -0.23480910801967686,
+            -0.018302995411236256
+          ]
+        },
+        "by_scenario": {
+          "walking": {
+            "runtime": {
+              "samples": 15624,
+              "indoor_support": 7811,
+              "outdoor_support": 7813,
+              "coverage": 0.9844470046082949,
+              "accuracy": 0.4921274961597542,
+              "macro_f1": 0.3331889862186571,
+              "indoor_recall": 0.001792344130072974,
+              "outdoor_recall": 0.9823371304236529,
+              "indoor_precision": 0.4,
+              "outdoor_precision": 0.5001303271210739,
+              "predicted_columns": [
+                "indoor",
+                "outdoor",
+                "abstained_or_transition"
+              ],
+              "confusion": {
+                "indoor": [
+                  14,
+                  7671,
+                  126
+                ],
+                "outdoor": [
+                  21,
+                  7675,
+                  117
+                ]
+              }
+            },
+            "candidate": {
+              "samples": 15624,
+              "indoor_support": 7811,
+              "outdoor_support": 7813,
+              "coverage": 0.9809907834101382,
+              "accuracy": 0.4909114183307732,
+              "macro_f1": 0.33146067415730335,
+              "indoor_recall": 0.0,
+              "outdoor_recall": 0.9816971713810316,
+              "indoor_precision": null,
+              "outdoor_precision": 0.5004240882103478,
+              "predicted_columns": [
+                "indoor",
+                "outdoor",
+                "abstained_or_transition"
+              ],
+              "confusion": {
+                "indoor": [
+                  0,
+                  7657,
+                  154
+                ],
+                "outdoor": [
+                  0,
+                  7670,
+                  143
+                ]
+              }
+            }
+          },
+          "still": {
+            "runtime": {
+              "samples": 15626,
+              "indoor_support": 7813,
+              "outdoor_support": 7813,
+              "coverage": 0.9850249584026622,
+              "accuracy": 0.5899782413925508,
+              "macro_f1": 0.5181982720420529,
+              "indoor_recall": 0.9847689747856138,
+              "outdoor_recall": 0.19518750799948803,
+              "indoor_precision": 0.5549224666426253,
+              "outdoor_precision": 0.9986902423051736,
+              "predicted_columns": [
+                "indoor",
+                "outdoor",
+                "abstained_or_transition"
+              ],
+              "confusion": {
+                "indoor": [
+                  7694,
+                  2,
+                  117
+                ],
+                "outdoor": [
+                  6171,
+                  1525,
+                  117
+                ]
+              }
+            },
+            "candidate": {
+              "samples": 15626,
+              "indoor_support": 7813,
+              "outdoor_support": 7813,
+              "coverage": 0.9816971713810316,
+              "accuracy": 0.5421093050044797,
+              "macro_f1": 0.4814700576682301,
+              "indoor_recall": 0.18955586842442085,
+              "outdoor_recall": 0.8946627415845386,
+              "indoor_precision": 0.6853308653401203,
+              "outdoor_precision": 0.5303892556339631,
+              "predicted_columns": [
+                "indoor",
+                "outdoor",
+                "abstained_or_transition"
+              ],
+              "confusion": {
+                "indoor": [
+                  1481,
+                  6189,
+                  143
+                ],
+                "outdoor": [
+                  680,
+                  6990,
+                  143
+                ]
+              }
+            }
+          }
+        }
+      },
+      "ios": {
+        "runtime_model_versions": {
+          "aetron-deepiod-c-mobile-live-v1.0": 208,
+          "aetron-ios-magio-hmm-v1.0": 31042
+        },
+        "candidate_checkpoint": "cap_alstm_3ch_ios_lightfree_w12_wbce",
+        "candidate_sha256": "39d9f0c67ef48e8fbb270426ba4eaede1b40e72999e5b0dce37009d720622c91",
+        "features": [
+          "Mag",
+          "Acc",
+          "Daytime"
+        ],
+        "runtime_gps_epochs": 0,
+        "runtime_pressure_epochs": 0,
+        "runtime": {
+          "samples": 31250,
+          "indoor_support": 15624,
+          "outdoor_support": 15626,
+          "coverage": 0.993344,
+          "accuracy": 0.485088,
+          "macro_f1": 0.4845760839482623,
+          "indoor_recall": 0.4210189452124936,
+          "outdoor_recall": 0.5491488544733137,
+          "indoor_precision": 0.48657445077298617,
+          "outdoor_precision": 0.48969925241111684,
+          "predicted_columns": [
+            "indoor",
+            "outdoor",
+            "abstained_or_transition"
+          ],
+          "confusion": {
+            "indoor": [
+              6578,
+              8942,
+              104
+            ],
+            "outdoor": [
+              6941,
+              8581,
+              104
+            ]
+          }
+        },
+        "candidate": {
+          "samples": 31250,
+          "indoor_support": 15624,
+          "outdoor_support": 15626,
+          "coverage": 0.981344,
+          "accuracy": 0.480864,
+          "macro_f1": 0.36714928162273536,
+          "indoor_recall": 0.05261136712749616,
+          "outdoor_recall": 0.9090618200435172,
+          "indoor_precision": 0.42003065917220234,
+          "outdoor_precision": 0.4947753396029258,
+          "predicted_columns": [
+            "indoor",
+            "outdoor",
+            "abstained_or_transition"
+          ],
+          "confusion": {
+            "indoor": [
+              822,
+              14505,
+              297
+            ],
+            "outdoor": [
+              1135,
+              14205,
+              286
+            ]
+          }
+        },
+        "delta_macro_f1": -0.11742680232552694,
+        "paired_cluster_bootstrap": {
+          "requested_resamples": 2000,
+          "usable_resamples": 2000,
+          "delta_macro_f1_95ci": [
+            -0.17825032490382658,
+            -0.03887639000471188
+          ]
+        },
+        "by_scenario": {
+          "walking": {
+            "runtime": {
+              "samples": 15624,
+              "indoor_support": 7811,
+              "outdoor_support": 7813,
+              "coverage": 0.9933435739887353,
+              "accuracy": 0.49647977470558113,
+              "macro_f1": 0.3325046079986283,
+              "indoor_recall": 0.0,
+              "outdoor_recall": 0.9928324587226417,
+              "indoor_precision": 0.0,
+              "outdoor_precision": 0.49993555039958754,
+              "predicted_columns": [
+                "indoor",
+                "outdoor",
+                "abstained_or_transition"
+              ],
+              "confusion": {
+                "indoor": [
+                  0,
+                  7759,
+                  52
+                ],
+                "outdoor": [
+                  4,
+                  7757,
+                  52
+                ]
+              }
+            },
+            "candidate": {
+              "samples": 15624,
+              "indoor_support": 7811,
+              "outdoor_support": 7813,
+              "coverage": 0.9809907834101382,
+              "accuracy": 0.4909114183307732,
+              "macro_f1": 0.33146067415730335,
+              "indoor_recall": 0.0,
+              "outdoor_recall": 0.9816971713810316,
+              "indoor_precision": null,
+              "outdoor_precision": 0.5004240882103478,
+              "predicted_columns": [
+                "indoor",
+                "outdoor",
+                "abstained_or_transition"
+              ],
+              "confusion": {
+                "indoor": [
+                  0,
+                  7657,
+                  154
+                ],
+                "outdoor": [
+                  0,
+                  7670,
+                  143
+                ]
+              }
+            }
+          },
+          "still": {
+            "runtime": {
+              "samples": 15626,
+              "indoor_support": 7813,
+              "outdoor_support": 7813,
+              "coverage": 0.9933444259567388,
+              "accuracy": 0.47369768334826573,
+              "macro_f1": 0.39233124217918025,
+              "indoor_recall": 0.8419301164725458,
+              "outdoor_recall": 0.10546525022398566,
+              "indoor_precision": 0.4867184609692934,
+              "outdoor_precision": 0.4105630293971101,
+              "predicted_columns": [
+                "indoor",
+                "outdoor",
+                "abstained_or_transition"
+              ],
+              "confusion": {
+                "indoor": [
+                  6578,
+                  1183,
+                  52
+                ],
+                "outdoor": [
+                  6937,
+                  824,
+                  52
+                ]
+              }
+            },
+            "candidate": {
+              "samples": 15626,
+              "indoor_support": 7813,
+              "outdoor_support": 7813,
+              "coverage": 0.9816971713810316,
+              "accuracy": 0.47081786765647,
+              "macro_f1": 0.39244799669623454,
+              "indoor_recall": 0.10520926660693716,
+              "outdoor_recall": 0.8364264687060028,
+              "indoor_precision": 0.42003065917220234,
+              "outdoor_precision": 0.4883060599267728,
+              "predicted_columns": [
+                "indoor",
+                "outdoor",
+                "abstained_or_transition"
+              ],
+              "confusion": {
+                "indoor": [
+                  822,
+                  6848,
+                  143
+                ],
+                "outdoor": [
+                  1135,
+                  6535,
+                  143
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

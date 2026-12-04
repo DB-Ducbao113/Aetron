@@ -1,0 +1,1201 @@
+{
+  "adapter_sha256": "61e7295f2b7e808b9d9a0642798b73c3df88fdf505bf9cff0f7649f90b410374",
+  "exact_reused_configurations": 0,
+  "excluded_from_pair_comparison": [
+    "configuration_id",
+    "host_record_save_us"
+  ],
+  "input_manifest_sha256": "d1bffe7f6e4b4464c2660185fd4e74167743995b3ad6efb5fe165bb62b77da3e",
+  "matrix_index_sha256": "c38356d7543640f32e561264daebf2b6da6d78bc12975f802867c1a8ab7d6c55",
+  "modes": {
+    "cycling": {
+      "candidate_groups_with_archived_parity": 1440,
+      "input_facts": {
+        "workouts_with_profile_height": 0,
+        "workouts_with_step_samples": 0
+      },
+      "physical_configuration_receipt_ids_at_capture": 616,
+      "registered": 1440,
+      "rules": {
+        "legacy_quality": {
+          "axis": "quality",
+          "condition": {
+            "preprocess": "legacy"
+          },
+          "groups": 360,
+          "physical_pair_evidence": [],
+          "registered_rows": 720,
+          "status": "DISTINCT"
+        }
+      },
+      "workouts_per_configuration": 28
+    },
+    "running": {
+      "candidate_groups_with_archived_parity": 11520,
+      "input_facts": {
+        "workouts_with_profile_height": 0,
+        "workouts_with_step_samples": 0
+      },
+      "physical_configuration_receipt_ids_at_capture": 10,
+      "registered": 34560,
+      "rules": {
+        "legacy_quality": {
+          "axis": "quality",
+          "condition": {
+            "preprocess": "legacy"
+          },
+          "groups": 8640,
+          "physical_pair_evidence": [],
+          "registered_rows": 17280,
+          "status": "DISTINCT"
+        },
+        "running_cadence_without_native_steps": {
+          "axis": "cadence",
+          "condition": {},
+          "groups": 17280,
+          "physical_pair_evidence": [],
+          "registered_rows": 34560,
+          "status": "PAIRED_EVIDENCE_PENDING"
+        },
+        "running_lane_without_native_steps": {
+          "axis": "lane",
+          "condition": {},
+          "groups": 11520,
+          "physical_pair_evidence": [
+            {
+              "differing_fields": {},
+              "left": "ex-r-00000",
+              "matched_workouts": 88,
+              "right": "ex-r-00001",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {},
+              "left": "ex-r-00000",
+              "matched_workouts": 88,
+              "right": "ex-r-00002",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {},
+              "left": "ex-r-00001",
+              "matched_workouts": 88,
+              "right": "ex-r-00002",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {},
+              "left": "ex-r-00003",
+              "matched_workouts": 88,
+              "right": "ex-r-00004",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {},
+              "left": "ex-r-00003",
+              "matched_workouts": 88,
+              "right": "ex-r-00005",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {},
+              "left": "ex-r-00004",
+              "matched_workouts": 88,
+              "right": "ex-r-00005",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {},
+              "left": "ex-r-00006",
+              "matched_workouts": 88,
+              "right": "ex-r-00007",
+              "workouts_without_terminal_outputs": 0
+            }
+          ],
+          "registered_rows": 34560,
+          "status": "STRUCTURAL_AND_ARCHIVED_PARITY"
+        },
+        "running_length_without_height": {
+          "axis": "length",
+          "condition": {},
+          "groups": 17280,
+          "physical_pair_evidence": [],
+          "registered_rows": 34560,
+          "status": "PAIRED_EVIDENCE_PENDING"
+        }
+      },
+      "workouts_per_configuration": 88
+    },
+    "walking": {
+      "candidate_groups_with_archived_parity": 34560,
+      "input_facts": {
+        "workouts_with_profile_height": 0,
+        "workouts_with_step_samples": 198
+      },
+      "physical_configuration_receipt_ids_at_capture": 60,
+      "registered": 69120,
+      "rules": {
+        "legacy_quality": {
+          "axis": "quality",
+          "condition": {
+            "preprocess": "legacy"
+          },
+          "groups": 17280,
+          "physical_pair_evidence": [],
+          "registered_rows": 34560,
+          "status": "DISTINCT"
+        },
+        "walking_lane": {
+          "axis": "lane",
+          "condition": {},
+          "groups": 23040,
+          "physical_pair_evidence": [
+            {
+              "differing_fields": {
+                "auto_pause_entries": 3,
+                "client": 9,
+                "factorial_calls": 203,
+                "reconstructed_path": 2,
+                "saved_route_status": 2,
+                "sources": 7,
+                "step_distance_m": 9,
+                "timed_reconstruction": 2,
+                "worker": 9
+              },
+              "left": "ex-w-00000",
+              "matched_workouts": 203,
+              "right": "ex-w-00001",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 47,
+                "client": 58,
+                "factorial_calls": 53,
+                "reconstructed_path": 12,
+                "saved_route_status": 12,
+                "sources": 61,
+                "step_distance_m": 53,
+                "timed_reconstruction": 12,
+                "worker": 58
+              },
+              "left": "ex-w-00000",
+              "matched_workouts": 203,
+              "right": "ex-w-00002",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 50,
+                "client": 65,
+                "factorial_calls": 203,
+                "reconstructed_path": 14,
+                "saved_route_status": 14,
+                "sources": 68,
+                "step_distance_m": 61,
+                "timed_reconstruction": 14,
+                "worker": 65
+              },
+              "left": "ex-w-00001",
+              "matched_workouts": 203,
+              "right": "ex-w-00002",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 3,
+                "client": 9,
+                "factorial_calls": 203,
+                "reconstructed_path": 2,
+                "saved_route_status": 2,
+                "sources": 7,
+                "step_distance_m": 9,
+                "timed_reconstruction": 2,
+                "worker": 9
+              },
+              "left": "ex-w-00003",
+              "matched_workouts": 203,
+              "right": "ex-w-00004",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 47,
+                "client": 58,
+                "factorial_calls": 53,
+                "reconstructed_path": 12,
+                "saved_route_status": 12,
+                "sources": 61,
+                "step_distance_m": 53,
+                "timed_reconstruction": 12,
+                "worker": 58
+              },
+              "left": "ex-w-00003",
+              "matched_workouts": 203,
+              "right": "ex-w-00005",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 50,
+                "client": 65,
+                "factorial_calls": 203,
+                "reconstructed_path": 14,
+                "saved_route_status": 14,
+                "sources": 68,
+                "step_distance_m": 61,
+                "timed_reconstruction": 14,
+                "worker": 65
+              },
+              "left": "ex-w-00004",
+              "matched_workouts": 203,
+              "right": "ex-w-00005",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 3,
+                "client": 9,
+                "factorial_calls": 203,
+                "reconstructed_path": 2,
+                "saved_route_status": 2,
+                "sources": 7,
+                "step_distance_m": 9,
+                "timed_reconstruction": 2,
+                "worker": 9
+              },
+              "left": "ex-w-00006",
+              "matched_workouts": 203,
+              "right": "ex-w-00007",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 47,
+                "client": 58,
+                "factorial_calls": 53,
+                "reconstructed_path": 12,
+                "saved_route_status": 12,
+                "sources": 61,
+                "step_distance_m": 53,
+                "timed_reconstruction": 12,
+                "worker": 58
+              },
+              "left": "ex-w-00006",
+              "matched_workouts": 203,
+              "right": "ex-w-00008",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 50,
+                "client": 65,
+                "factorial_calls": 203,
+                "reconstructed_path": 14,
+                "saved_route_status": 14,
+                "sources": 68,
+                "step_distance_m": 61,
+                "timed_reconstruction": 14,
+                "worker": 65
+              },
+              "left": "ex-w-00007",
+              "matched_workouts": 203,
+              "right": "ex-w-00008",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 3,
+                "client": 9,
+                "factorial_calls": 203,
+                "reconstructed_path": 2,
+                "saved_route_status": 2,
+                "sources": 7,
+                "step_distance_m": 9,
+                "timed_reconstruction": 2,
+                "worker": 9
+              },
+              "left": "ex-w-00009",
+              "matched_workouts": 203,
+              "right": "ex-w-00010",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 47,
+                "client": 58,
+                "factorial_calls": 53,
+                "reconstructed_path": 12,
+                "saved_route_status": 12,
+                "sources": 61,
+                "step_distance_m": 53,
+                "timed_reconstruction": 12,
+                "worker": 58
+              },
+              "left": "ex-w-00009",
+              "matched_workouts": 203,
+              "right": "ex-w-00011",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 50,
+                "client": 65,
+                "factorial_calls": 203,
+                "reconstructed_path": 14,
+                "saved_route_status": 14,
+                "sources": 68,
+                "step_distance_m": 61,
+                "timed_reconstruction": 14,
+                "worker": 65
+              },
+              "left": "ex-w-00010",
+              "matched_workouts": 203,
+              "right": "ex-w-00011",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 3,
+                "client": 9,
+                "factorial_calls": 203,
+                "reconstructed_path": 2,
+                "saved_route_status": 2,
+                "sources": 7,
+                "step_distance_m": 9,
+                "timed_reconstruction": 2,
+                "worker": 9
+              },
+              "left": "ex-w-00012",
+              "matched_workouts": 203,
+              "right": "ex-w-00013",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 47,
+                "client": 58,
+                "factorial_calls": 53,
+                "reconstructed_path": 12,
+                "saved_route_status": 12,
+                "sources": 61,
+                "step_distance_m": 53,
+                "timed_reconstruction": 12,
+                "worker": 58
+              },
+              "left": "ex-w-00012",
+              "matched_workouts": 203,
+              "right": "ex-w-00014",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 50,
+                "client": 65,
+                "factorial_calls": 203,
+                "reconstructed_path": 14,
+                "saved_route_status": 14,
+                "sources": 68,
+                "step_distance_m": 61,
+                "timed_reconstruction": 14,
+                "worker": 65
+              },
+              "left": "ex-w-00013",
+              "matched_workouts": 203,
+              "right": "ex-w-00014",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 3,
+                "client": 9,
+                "factorial_calls": 203,
+                "reconstructed_path": 2,
+                "saved_route_status": 2,
+                "sources": 7,
+                "step_distance_m": 9,
+                "timed_reconstruction": 2,
+                "worker": 9
+              },
+              "left": "ex-w-00015",
+              "matched_workouts": 203,
+              "right": "ex-w-00016",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 47,
+                "client": 58,
+                "factorial_calls": 53,
+                "reconstructed_path": 12,
+                "saved_route_status": 12,
+                "sources": 61,
+                "step_distance_m": 53,
+                "timed_reconstruction": 12,
+                "worker": 58
+              },
+              "left": "ex-w-00015",
+              "matched_workouts": 203,
+              "right": "ex-w-00017",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 50,
+                "client": 65,
+                "factorial_calls": 203,
+                "reconstructed_path": 14,
+                "saved_route_status": 14,
+                "sources": 68,
+                "step_distance_m": 61,
+                "timed_reconstruction": 14,
+                "worker": 65
+              },
+              "left": "ex-w-00016",
+              "matched_workouts": 203,
+              "right": "ex-w-00017",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 3,
+                "client": 9,
+                "factorial_calls": 203,
+                "reconstructed_path": 2,
+                "saved_route_status": 2,
+                "sources": 7,
+                "step_distance_m": 9,
+                "timed_reconstruction": 2,
+                "worker": 9
+              },
+              "left": "ex-w-00018",
+              "matched_workouts": 203,
+              "right": "ex-w-00019",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 47,
+                "client": 58,
+                "factorial_calls": 53,
+                "reconstructed_path": 12,
+                "saved_route_status": 12,
+                "sources": 61,
+                "step_distance_m": 53,
+                "timed_reconstruction": 12,
+                "worker": 58
+              },
+              "left": "ex-w-00018",
+              "matched_workouts": 203,
+              "right": "ex-w-00020",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 50,
+                "client": 65,
+                "factorial_calls": 203,
+                "reconstructed_path": 14,
+                "saved_route_status": 14,
+                "sources": 68,
+                "step_distance_m": 61,
+                "timed_reconstruction": 14,
+                "worker": 65
+              },
+              "left": "ex-w-00019",
+              "matched_workouts": 203,
+              "right": "ex-w-00020",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 3,
+                "client": 9,
+                "factorial_calls": 203,
+                "reconstructed_path": 2,
+                "saved_route_status": 2,
+                "sources": 7,
+                "step_distance_m": 9,
+                "timed_reconstruction": 2,
+                "worker": 9
+              },
+              "left": "ex-w-00021",
+              "matched_workouts": 203,
+              "right": "ex-w-00022",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 47,
+                "client": 58,
+                "factorial_calls": 53,
+                "reconstructed_path": 12,
+                "saved_route_status": 12,
+                "sources": 61,
+                "step_distance_m": 53,
+                "timed_reconstruction": 12,
+                "worker": 58
+              },
+              "left": "ex-w-00021",
+              "matched_workouts": 203,
+              "right": "ex-w-00023",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 50,
+                "client": 65,
+                "factorial_calls": 203,
+                "reconstructed_path": 14,
+                "saved_route_status": 14,
+                "sources": 68,
+                "step_distance_m": 61,
+                "timed_reconstruction": 14,
+                "worker": 65
+              },
+              "left": "ex-w-00022",
+              "matched_workouts": 203,
+              "right": "ex-w-00023",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 3,
+                "client": 9,
+                "factorial_calls": 203,
+                "reconstructed_path": 2,
+                "saved_route_status": 2,
+                "sources": 7,
+                "step_distance_m": 9,
+                "timed_reconstruction": 2,
+                "worker": 9
+              },
+              "left": "ex-w-00024",
+              "matched_workouts": 203,
+              "right": "ex-w-00025",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 47,
+                "client": 58,
+                "factorial_calls": 53,
+                "reconstructed_path": 12,
+                "saved_route_status": 12,
+                "sources": 61,
+                "step_distance_m": 53,
+                "timed_reconstruction": 12,
+                "worker": 58
+              },
+              "left": "ex-w-00024",
+              "matched_workouts": 203,
+              "right": "ex-w-00026",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 50,
+                "client": 65,
+                "factorial_calls": 203,
+                "reconstructed_path": 14,
+                "saved_route_status": 14,
+                "sources": 68,
+                "step_distance_m": 61,
+                "timed_reconstruction": 14,
+                "worker": 65
+              },
+              "left": "ex-w-00025",
+              "matched_workouts": 203,
+              "right": "ex-w-00026",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 3,
+                "client": 9,
+                "factorial_calls": 203,
+                "reconstructed_path": 2,
+                "saved_route_status": 2,
+                "sources": 7,
+                "step_distance_m": 9,
+                "timed_reconstruction": 2,
+                "worker": 9
+              },
+              "left": "ex-w-00027",
+              "matched_workouts": 203,
+              "right": "ex-w-00028",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 47,
+                "client": 58,
+                "factorial_calls": 53,
+                "reconstructed_path": 12,
+                "saved_route_status": 12,
+                "sources": 61,
+                "step_distance_m": 53,
+                "timed_reconstruction": 12,
+                "worker": 58
+              },
+              "left": "ex-w-00027",
+              "matched_workouts": 203,
+              "right": "ex-w-00029",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 50,
+                "client": 65,
+                "factorial_calls": 203,
+                "reconstructed_path": 14,
+                "saved_route_status": 14,
+                "sources": 68,
+                "step_distance_m": 61,
+                "timed_reconstruction": 14,
+                "worker": 65
+              },
+              "left": "ex-w-00028",
+              "matched_workouts": 203,
+              "right": "ex-w-00029",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 3,
+                "client": 9,
+                "factorial_calls": 203,
+                "reconstructed_path": 2,
+                "saved_route_status": 2,
+                "sources": 7,
+                "step_distance_m": 9,
+                "timed_reconstruction": 2,
+                "worker": 9
+              },
+              "left": "ex-w-00030",
+              "matched_workouts": 203,
+              "right": "ex-w-00031",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 47,
+                "client": 58,
+                "factorial_calls": 53,
+                "reconstructed_path": 12,
+                "saved_route_status": 12,
+                "sources": 61,
+                "step_distance_m": 53,
+                "timed_reconstruction": 12,
+                "worker": 58
+              },
+              "left": "ex-w-00030",
+              "matched_workouts": 203,
+              "right": "ex-w-00032",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 50,
+                "client": 65,
+                "factorial_calls": 203,
+                "reconstructed_path": 14,
+                "saved_route_status": 14,
+                "sources": 68,
+                "step_distance_m": 61,
+                "timed_reconstruction": 14,
+                "worker": 65
+              },
+              "left": "ex-w-00031",
+              "matched_workouts": 203,
+              "right": "ex-w-00032",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 3,
+                "client": 9,
+                "factorial_calls": 203,
+                "reconstructed_path": 2,
+                "saved_route_status": 2,
+                "sources": 7,
+                "step_distance_m": 9,
+                "timed_reconstruction": 2,
+                "worker": 9
+              },
+              "left": "ex-w-00033",
+              "matched_workouts": 203,
+              "right": "ex-w-00034",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 47,
+                "client": 58,
+                "factorial_calls": 53,
+                "reconstructed_path": 12,
+                "saved_route_status": 12,
+                "sources": 61,
+                "step_distance_m": 53,
+                "timed_reconstruction": 12,
+                "worker": 58
+              },
+              "left": "ex-w-00033",
+              "matched_workouts": 203,
+              "right": "ex-w-00035",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 50,
+                "client": 65,
+                "factorial_calls": 203,
+                "reconstructed_path": 14,
+                "saved_route_status": 14,
+                "sources": 68,
+                "step_distance_m": 61,
+                "timed_reconstruction": 14,
+                "worker": 65
+              },
+              "left": "ex-w-00034",
+              "matched_workouts": 203,
+              "right": "ex-w-00035",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 2,
+                "client": 14,
+                "factorial_calls": 203,
+                "reconstructed_path": 1,
+                "saved_route_status": 1,
+                "sources": 6,
+                "step_distance_m": 14,
+                "timed_reconstruction": 1,
+                "worker": 14
+              },
+              "left": "ex-w-23040",
+              "matched_workouts": 203,
+              "right": "ex-w-23041",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 28,
+                "client": 93,
+                "factorial_calls": 92,
+                "reconstructed_path": 19,
+                "saved_route_status": 19,
+                "sources": 95,
+                "step_distance_m": 92,
+                "timed_reconstruction": 19,
+                "worker": 92
+              },
+              "left": "ex-w-23040",
+              "matched_workouts": 203,
+              "right": "ex-w-23042",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 30,
+                "client": 99,
+                "factorial_calls": 203,
+                "reconstructed_path": 20,
+                "saved_route_status": 20,
+                "sources": 101,
+                "step_distance_m": 98,
+                "timed_reconstruction": 20,
+                "worker": 98
+              },
+              "left": "ex-w-23041",
+              "matched_workouts": 203,
+              "right": "ex-w-23042",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 2,
+                "client": 14,
+                "factorial_calls": 203,
+                "reconstructed_path": 1,
+                "saved_route_status": 1,
+                "sources": 6,
+                "step_distance_m": 14,
+                "timed_reconstruction": 1,
+                "worker": 14
+              },
+              "left": "ex-w-23043",
+              "matched_workouts": 203,
+              "right": "ex-w-23044",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 28,
+                "client": 93,
+                "factorial_calls": 92,
+                "reconstructed_path": 19,
+                "saved_route_status": 19,
+                "sources": 95,
+                "step_distance_m": 92,
+                "timed_reconstruction": 19,
+                "worker": 92
+              },
+              "left": "ex-w-23043",
+              "matched_workouts": 203,
+              "right": "ex-w-23045",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 30,
+                "client": 99,
+                "factorial_calls": 203,
+                "reconstructed_path": 20,
+                "saved_route_status": 20,
+                "sources": 101,
+                "step_distance_m": 98,
+                "timed_reconstruction": 20,
+                "worker": 98
+              },
+              "left": "ex-w-23044",
+              "matched_workouts": 203,
+              "right": "ex-w-23045",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 2,
+                "client": 14,
+                "factorial_calls": 203,
+                "reconstructed_path": 1,
+                "saved_route_status": 1,
+                "sources": 6,
+                "step_distance_m": 14,
+                "timed_reconstruction": 1,
+                "worker": 14
+              },
+              "left": "ex-w-23046",
+              "matched_workouts": 203,
+              "right": "ex-w-23047",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 28,
+                "client": 93,
+                "factorial_calls": 92,
+                "reconstructed_path": 19,
+                "saved_route_status": 19,
+                "sources": 95,
+                "step_distance_m": 92,
+                "timed_reconstruction": 19,
+                "worker": 92
+              },
+              "left": "ex-w-23046",
+              "matched_workouts": 203,
+              "right": "ex-w-23048",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 30,
+                "client": 99,
+                "factorial_calls": 203,
+                "reconstructed_path": 20,
+                "saved_route_status": 20,
+                "sources": 101,
+                "step_distance_m": 98,
+                "timed_reconstruction": 20,
+                "worker": 98
+              },
+              "left": "ex-w-23047",
+              "matched_workouts": 203,
+              "right": "ex-w-23048",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 2,
+                "client": 14,
+                "factorial_calls": 203,
+                "reconstructed_path": 1,
+                "saved_route_status": 1,
+                "sources": 6,
+                "step_distance_m": 14,
+                "timed_reconstruction": 1,
+                "worker": 14
+              },
+              "left": "ex-w-23049",
+              "matched_workouts": 203,
+              "right": "ex-w-23050",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 28,
+                "client": 93,
+                "factorial_calls": 92,
+                "reconstructed_path": 19,
+                "saved_route_status": 19,
+                "sources": 95,
+                "step_distance_m": 92,
+                "timed_reconstruction": 19,
+                "worker": 92
+              },
+              "left": "ex-w-23049",
+              "matched_workouts": 203,
+              "right": "ex-w-23051",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 30,
+                "client": 99,
+                "factorial_calls": 203,
+                "reconstructed_path": 20,
+                "saved_route_status": 20,
+                "sources": 101,
+                "step_distance_m": 98,
+                "timed_reconstruction": 20,
+                "worker": 98
+              },
+              "left": "ex-w-23050",
+              "matched_workouts": 203,
+              "right": "ex-w-23051",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 2,
+                "client": 14,
+                "factorial_calls": 203,
+                "reconstructed_path": 1,
+                "saved_route_status": 1,
+                "sources": 6,
+                "step_distance_m": 14,
+                "timed_reconstruction": 1,
+                "worker": 14
+              },
+              "left": "ex-w-23052",
+              "matched_workouts": 203,
+              "right": "ex-w-23053",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 28,
+                "client": 93,
+                "factorial_calls": 92,
+                "reconstructed_path": 19,
+                "saved_route_status": 19,
+                "sources": 95,
+                "step_distance_m": 92,
+                "timed_reconstruction": 19,
+                "worker": 92
+              },
+              "left": "ex-w-23052",
+              "matched_workouts": 203,
+              "right": "ex-w-23054",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 30,
+                "client": 99,
+                "factorial_calls": 203,
+                "reconstructed_path": 20,
+                "saved_route_status": 20,
+                "sources": 101,
+                "step_distance_m": 98,
+                "timed_reconstruction": 20,
+                "worker": 98
+              },
+              "left": "ex-w-23053",
+              "matched_workouts": 203,
+              "right": "ex-w-23054",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 2,
+                "client": 14,
+                "factorial_calls": 203,
+                "reconstructed_path": 1,
+                "saved_route_status": 1,
+                "sources": 6,
+                "step_distance_m": 14,
+                "timed_reconstruction": 1,
+                "worker": 14
+              },
+              "left": "ex-w-23055",
+              "matched_workouts": 203,
+              "right": "ex-w-23056",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 28,
+                "client": 93,
+                "factorial_calls": 92,
+                "reconstructed_path": 19,
+                "saved_route_status": 19,
+                "sources": 95,
+                "step_distance_m": 92,
+                "timed_reconstruction": 19,
+                "worker": 92
+              },
+              "left": "ex-w-23055",
+              "matched_workouts": 203,
+              "right": "ex-w-23057",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 30,
+                "client": 99,
+                "factorial_calls": 203,
+                "reconstructed_path": 20,
+                "saved_route_status": 20,
+                "sources": 101,
+                "step_distance_m": 98,
+                "timed_reconstruction": 20,
+                "worker": 98
+              },
+              "left": "ex-w-23056",
+              "matched_workouts": 203,
+              "right": "ex-w-23057",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {
+                "auto_pause_entries": 2,
+                "client": 14,
+                "factorial_calls": 203,
+                "reconstructed_path": 1,
+                "saved_route_status": 1,
+                "sources": 6,
+                "step_distance_m": 14,
+                "timed_reconstruction": 1,
+                "worker": 14
+              },
+              "left": "ex-w-23058",
+              "matched_workouts": 203,
+              "right": "ex-w-23059",
+              "workouts_without_terminal_outputs": 0
+            }
+          ],
+          "registered_rows": 69120,
+          "status": "DISTINCT"
+        },
+        "walking_length_without_height": {
+          "axis": "length",
+          "condition": {},
+          "groups": 34560,
+          "physical_pair_evidence": [
+            {
+              "differing_fields": {},
+              "left": "ex-w-00000",
+              "matched_workouts": 203,
+              "right": "ex-w-00027",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {},
+              "left": "ex-w-00001",
+              "matched_workouts": 203,
+              "right": "ex-w-00028",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {},
+              "left": "ex-w-00002",
+              "matched_workouts": 203,
+              "right": "ex-w-00029",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {},
+              "left": "ex-w-00003",
+              "matched_workouts": 203,
+              "right": "ex-w-00030",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {},
+              "left": "ex-w-00004",
+              "matched_workouts": 203,
+              "right": "ex-w-00031",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {},
+              "left": "ex-w-00005",
+              "matched_workouts": 203,
+              "right": "ex-w-00032",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {},
+              "left": "ex-w-00006",
+              "matched_workouts": 203,
+              "right": "ex-w-00033",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {},
+              "left": "ex-w-00007",
+              "matched_workouts": 203,
+              "right": "ex-w-00034",
+              "workouts_without_terminal_outputs": 0
+            },
+            {
+              "differing_fields": {},
+              "left": "ex-w-00008",
+              "matched_workouts": 203,
+              "right": "ex-w-00035",
+              "workouts_without_terminal_outputs": 0
+            }
+          ],
+          "registered_rows": 69120,
+          "status": "STRUCTURAL_AND_ARCHIVED_PARITY"
+        },
+        "walking_native_cadence": {
+          "axis": "cadence",
+          "condition": {
+            "detector": "native"
+          },
+          "groups": 8640,
+          "physical_pair_evidence": [],
+          "registered_rows": 17280,
+          "status": "PAIRED_EVIDENCE_PENDING"
+        },
+        "walking_oxford_cadence": {
+          "axis": "cadence",
+          "condition": {
+            "detector": "oxford"
+          },
+          "groups": 8640,
+          "physical_pair_evidence": [],
+          "registered_rows": 17280,
+          "status": "PAIRED_EVIDENCE_PENDING"
+        },
+        "walking_streaming_oxford_cadence": {
+          "axis": "cadence",
+          "condition": {
+            "detector": "oxford_stream"
+          },
+          "groups": 8640,
+          "physical_pair_evidence": [],
+          "registered_rows": 17280,
+          "status": "PAIRED_EVIDENCE_PENDING"
+        }
+      },
+      "workouts_per_configuration": 203
+    }
+  },
+  "parity_scope": "Matched physical receipt rows only. Other receipt IDs are catalogued without pair parity.",
+  "raw_isar_and_worker_input_archived": false,
+  "runtime": "661f85e33d2cb1dfb6f2cb720879072d46142a67"
+}

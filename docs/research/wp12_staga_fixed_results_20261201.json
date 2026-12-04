@@ -1,0 +1,168 @@
+{
+  "pre_execution_manifest_sha256": "50b41c5ef54c477020f3bf8598267653973daf001edbf22f25c7f306b2a92838",
+  "pre_execution_manifest": {
+    "executable_commit": "261bae5f0a91ef6072256e39462cf55db6127005",
+    "supervisor_commit": "c4c9c3115ebc87bb59bc741482cdeb2529684c01",
+    "pre_execution_tree_matches_pin": true,
+    "utc": "2026-12-01T04:50:10.292122+00:00",
+    "tools": "Flutter 3.47.1 \u2022 channel stable \u2022 https://github.com/flutter/flutter.git\nFramework \u2022 revision 6655482ec0 (3 months ago) \u2022 2026-08-19 10:07:23 -0700\nEngine \u2022 hash 11d79658c444477b06513d32b52c8c4ccb7276b0 (revision 5d53178869) (3 months ago) \u2022 2026-08-18 23:36:01.000Z\nTools \u2022 Dart 3.13.1 \u2022 DevTools 2.60.0\n",
+    "inputs": {
+      "source_sha256": "7a712216959121a31c3cbd144e5b389a2303be34f97491bada3f12eaaf9105df",
+      "reviewed_patch_sha256": "9ef1224c88ecd6be4d6d8b5fc8f2425bbf14284975b8d4e1c7a7352b4c5393af",
+      "membership": "first 40,000 parser-admitted CSV rows; score zero-based ordinals [20000,40000); no fit; fresh causal state",
+      "configuration": [
+        "legacy 0.5 m/s",
+        "Zheng 200 m/1200 s",
+        "Zheng 100 m/120 s",
+        "IMM both pStay=0.99, qMovingAccelStd=0.5"
+      ]
+    },
+    "scope": "Clock UTC from capture. 10m uncertainty proxy for stop-detector updates. Truth only admission/evaluator. Confusion counts plus matched/missed STOP/resume and median delay for legacy and historical arms; false onsets per measured full elapsed span including gaps.",
+    "command": [
+      "/Users/baobungbu/development/flutter/bin/flutter",
+      "test",
+      "--no-pub",
+      "--concurrency=1",
+      "--reporter=expanded",
+      "--dart-define=FLOWFIT_DEBUG_LOCATION=false",
+      "--plain-name",
+      "Fixed exposed STAGA causal comparison",
+      "test/staga_published_stop_benchmark_test.dart"
+    ],
+    "environment": {
+      "AETRON_STAGA_FIXED_CSV": "tooling/data/staga/staga_gps_aggregated.csv"
+    },
+    "protected_membership": [],
+    "code_sha256": {
+      "test/staga_fixed_causal_replay.dart": "4662d034bec5fdcf70e14e69f444f0d7f7b5731b4e794023299f2a12baa9d76f",
+      "test/staga_published_stop_benchmark_test.dart": "85dc0ad11b59d926d61d87bd21ff63fcd481a25d941bcc52aff99f6ebea5ade6",
+      "pubspec.lock": "d3f84f2028e728244b963d9e56e761a1c7fbad5098709be40113c8b7a69e7101"
+    }
+  },
+  "run_log_sha256": "8e1f8aff2df5921ac3f015f2a7b59b40174db2886a76c9b569e0c66f15090265",
+  "elapsed_span_sec": 946566,
+  "results": {
+    "input_sha256": "7a712216959121a31c3cbd144e5b389a2303be34f97491bada3f12eaaf9105df",
+    "source_role": "exposed assessment only",
+    "assessment_start_admitted_ordinal": 20000,
+    "assessment_end_admitted_ordinal_exclusive": 40000,
+    "assessment_first_utc": "2000-01-12T13:22:49.000Z",
+    "assessment_last_utc": "2000-01-23T12:18:55.000Z",
+    "scores": {
+      "legacy_speed_gate_0_5ms": {
+        "n": 20000.0,
+        "accuracy": 0.7893,
+        "precision": 0.9572722127900396,
+        "recall": 0.7296189791516894,
+        "f1": 0.8280842036553525,
+        "false_stop_samples": 453.0,
+        "false_stop_events": 277.0,
+        "stop_bouts_with_trip_samples": 289.0,
+        "false_stops_per_hour": 1.0534923079848633,
+        "tp": 10149,
+        "fp": 453,
+        "fn": 3761,
+        "tn": 5637,
+        "transition_timing": {
+          "stop": {
+            "reference_transitions": 81,
+            "matched_transitions": 78,
+            "median_delay_seconds": 20.0
+          },
+          "resume": {
+            "reference_transitions": 81,
+            "matched_transitions": 70,
+            "median_delay_seconds": 5.0
+          }
+        }
+      },
+      "zheng_2009_causal_published_radius": {
+        "n": 20000.0,
+        "accuracy": 0.86135,
+        "precision": 0.9564718419542585,
+        "recall": 0.8388209920920201,
+        "f1": 0.8937914129227469,
+        "false_stop_samples": 531.0,
+        "false_stop_events": 1.0,
+        "stop_bouts_with_trip_samples": 31.0,
+        "false_stops_per_hour": 0.00380322132846521,
+        "tp": 11668,
+        "fp": 531,
+        "fn": 2242,
+        "tn": 5559
+      },
+      "zheng_2009_causal_historical": {
+        "n": 20000.0,
+        "accuracy": 0.93975,
+        "precision": 0.9548872180451128,
+        "recall": 0.9586628324946082,
+        "f1": 0.9567713004484305,
+        "false_stop_samples": 630.0,
+        "false_stop_events": 60.0,
+        "stop_bouts_with_trip_samples": 103.0,
+        "false_stops_per_hour": 0.2281932797079126,
+        "tp": 13335,
+        "fp": 630,
+        "fn": 575,
+        "tn": 5460,
+        "transition_timing": {
+          "stop": {
+            "reference_transitions": 81,
+            "matched_transitions": 66,
+            "median_delay_seconds": 120.0
+          },
+          "resume": {
+            "reference_transitions": 81,
+            "matched_transitions": 69,
+            "median_delay_seconds": 50.0
+          }
+        }
+      },
+      "imm_1988_causal_historical": {
+        "n": 20000.0,
+        "accuracy": 0.9117,
+        "precision": 0.9240815756390557,
+        "recall": 0.9511861969805895,
+        "f1": 0.9374380048179113,
+        "false_stop_samples": 1087.0,
+        "false_stop_events": 270.0,
+        "stop_bouts_with_trip_samples": 312.0,
+        "false_stops_per_hour": 1.0268697586856066,
+        "tp": 13231,
+        "fp": 1087,
+        "fn": 679,
+        "tn": 5003,
+        "transition_timing": {
+          "stop": {
+            "reference_transitions": 81,
+            "matched_transitions": 74,
+            "median_delay_seconds": 20.0
+          },
+          "resume": {
+            "reference_transitions": 81,
+            "matched_transitions": 79,
+            "median_delay_seconds": 20.0
+          }
+        }
+      }
+    }
+  },
+  "historical_comparison": {
+    "legacy_speed_gate_0_5ms": {
+      "score_differences": {},
+      "timing_exact_equal": true
+    },
+    "zheng_2009_causal_published_radius": {
+      "score_differences": {},
+      "timing_exact_equal": true
+    },
+    "zheng_2009_causal_historical": {
+      "score_differences": {},
+      "timing_exact_equal": true
+    },
+    "imm_1988_causal_historical": {
+      "score_differences": {},
+      "timing_exact_equal": true
+    }
+  }
+}

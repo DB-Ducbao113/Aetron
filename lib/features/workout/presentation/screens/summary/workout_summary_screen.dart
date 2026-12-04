@@ -1,3 +1,5 @@
+import 'package:fitness_exercise_application/features/workout/domain/models/measurement_coverage_contract.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/scientific_result_metadata.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/providers/settings_preferences_providers.dart';
 import 'package:fitness_exercise_application/features/shell/presentation/screens/main_shell.dart';
@@ -51,6 +53,7 @@ class WorkoutSummaryScreen extends ConsumerWidget {
   final double distanceMeters;
   final double avgSpeedKmh;
   final int calories;
+  final String? routeMatchMetricsJson;
   final int steps;
   final WorkoutGpsAnalysis gpsAnalysis;
   final List<LatLng> routePoints;
@@ -67,6 +70,7 @@ class WorkoutSummaryScreen extends ConsumerWidget {
     required this.distanceMeters,
     required this.avgSpeedKmh,
     required this.calories,
+    this.routeMatchMetricsJson,
     this.steps = 0,
     this.gpsAnalysis = const WorkoutGpsAnalysis(),
     this.routePoints = const [],
@@ -84,6 +88,7 @@ class WorkoutSummaryScreen extends ConsumerWidget {
   void _openShareSheet(
     BuildContext context, {
     required double effectiveDistanceKm,
+    required MeasurementCoverageResolution measurement,
     required bool useMetricUnits,
     required AppLanguage currentLang,
   }) {
@@ -97,6 +102,8 @@ class WorkoutSummaryScreen extends ConsumerWidget {
         durationSeconds: durationSeconds,
         avgSpeedKmh: avgSpeedKmh,
         calories: calories,
+        coverage: measurement.coverage,
+        isCoverageMalformed: measurement.isMalformed,
         steps: steps,
         useMetricUnits: useMetricUnits,
         currentLang: currentLang,
@@ -127,9 +134,12 @@ class WorkoutSummaryScreen extends ConsumerWidget {
     final effectiveRoutePoints = routePreview.points;
 
     final distanceKm = distanceMeters / 1000;
-    final effectiveDistanceKm = gpsAnalysis.validDistanceKm > 0
-        ? gpsAnalysis.validDistanceKm
-        : distanceKm;
+    final measurement = ScientificResultMetadata.resolveCoverage(
+      routeMatchMetricsJson,
+      storedDurationSec: durationSeconds,
+      storedMovingTimeSec: movingTimeSeconds,
+      activityType: activityType,
+    );
 
     final hPad = AetronBottomBar.horizontalPagePaddingOf(context);
     final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
@@ -191,7 +201,7 @@ class WorkoutSummaryScreen extends ConsumerWidget {
                       KineticEntrance(
                         index: 1,
                         child: KineticSummaryHeroDistance(
-                          distanceKm: effectiveDistanceKm,
+                          distanceKm: distanceKm,
                           activityType: activityType,
                           useMetricUnits: useMetricUnits,
                           validityFlag: gpsAnalysis.validityFlag,
@@ -208,6 +218,11 @@ class WorkoutSummaryScreen extends ConsumerWidget {
                           durationSeconds: durationSeconds,
                           movingTimeSeconds: movingTimeSeconds,
                           avgSpeedKmh: avgSpeedKmh,
+                          distanceKm: measurement.coverage == null
+                              ? null
+                              : distanceKm,
+                          coverage: measurement.coverage,
+                          isCoverageMalformed: measurement.isMalformed,
                           effectivePaceSecPerKm:
                               gpsAnalysis.effectivePaceSecPerKm,
                           calories: calories,
@@ -225,6 +240,7 @@ class WorkoutSummaryScreen extends ConsumerWidget {
                           child: KineticSummarySplitsCard(
                             lapSplits: lapSplits,
                             useMetricUnits: useMetricUnits,
+                            showSpeed: activityType.toLowerCase() == 'cycling',
                             currentLang: currentLang,
                           ),
                         ),
@@ -238,7 +254,8 @@ class WorkoutSummaryScreen extends ConsumerWidget {
                           currentLang: currentLang,
                           onShare: () => _openShareSheet(
                             context,
-                            effectiveDistanceKm: effectiveDistanceKm,
+                            effectiveDistanceKm: distanceKm,
+                              measurement: measurement,
                             useMetricUnits: useMetricUnits,
                             currentLang: currentLang,
                           ),

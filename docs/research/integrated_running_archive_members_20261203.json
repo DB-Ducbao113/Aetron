@@ -1,0 +1,226 @@
+{
+  "Oxford Inertial Odometry Dataset/running/Train.txt": [
+    8,
+    903205705,
+    34,
+    89,
+    344028210
+  ],
+  "Oxford Inertial Odometry Dataset/running/data1/syn/imu1.csv": [
+    8,
+    3344997851,
+    3220304,
+    9491117,
+    344029768
+  ],
+  "Oxford Inertial Odometry Dataset/running/data1/syn/vi3.csv": [
+    8,
+    2303094208,
+    1409424,
+    4410131,
+    347250193
+  ],
+  "Oxford Inertial Odometry Dataset/running/data1/syn/vi2.csv": [
+    8,
+    3379967198,
+    1490769,
+    4952928,
+    348659737
+  ],
+  "Oxford Inertial Odometry Dataset/running/data1/syn/imu2.csv": [
+    8,
+    2107678987,
+    2909902,
+    8590622,
+    350150626
+  ],
+  "Oxford Inertial Odometry Dataset/running/data1/syn/vi1.csv": [
+    8,
+    2858989090,
+    1677671,
+    5516930,
+    353060649
+  ],
+  "Oxford Inertial Odometry Dataset/running/data1/syn/imu3.csv": [
+    8,
+    533686433,
+    2752279,
+    8076321,
+    354738440
+  ],
+  "Oxford Inertial Odometry Dataset/running/data1/syn/imu7.csv": [
+    8,
+    3095630843,
+    1413450,
+    4128395,
+    357490840
+  ],
+  "Oxford Inertial Odometry Dataset/running/data1/syn/vi5.csv": [
+    8,
+    2309088866,
+    1420273,
+    4716726,
+    358904411
+  ],
+  "Oxford Inertial Odometry Dataset/running/data1/syn/vi4.csv": [
+    8,
+    2129397447,
+    1388942,
+    4603955,
+    360324804
+  ],
+  "Oxford Inertial Odometry Dataset/running/data1/syn/imu6.csv": [
+    8,
+    3105217284,
+    1412490,
+    4140304,
+    361713866
+  ],
+  "Oxford Inertial Odometry Dataset/running/data1/syn/imu4.csv": [
+    8,
+    20295251,
+    2809125,
+    8232309,
+    363126477
+  ],
+  "Oxford Inertial Odometry Dataset/running/data1/syn/vi6.csv": [
+    8,
+    601627939,
+    698315,
+    2310721,
+    365935723
+  ],
+  "Oxford Inertial Odometry Dataset/running/data1/syn/vi7.csv": [
+    8,
+    2349733248,
+    699015,
+    2309522,
+    366634158
+  ],
+  "Oxford Inertial Odometry Dataset/running/data1/syn/imu5.csv": [
+    8,
+    4103110884,
+    2888661,
+    8443767,
+    367333293
+  ],
+  "Oxford Inertial Odometry Dataset/running/data1/raw/imu1.csv": [
+    8,
+    4090469356,
+    3903723,
+    10961554,
+    370222172
+  ],
+  "Oxford Inertial Odometry Dataset/running/data1/raw/vi3.csv": [
+    8,
+    2446581814,
+    5221693,
+    13653456,
+    374126016
+  ],
+  "Oxford Inertial Odometry Dataset/running/data1/raw/vi2.csv": [
+    8,
+    3513929629,
+    5501337,
+    14496497,
+    379347829
+  ],
+  "Oxford Inertial Odometry Dataset/running/data1/raw/imu2.csv": [
+    8,
+    1726007585,
+    3523026,
+    9912654,
+    384849286
+  ],
+  "Oxford Inertial Odometry Dataset/running/data1/raw/vi1.csv": [
+    8,
+    1618431194,
+    6136889,
+    16147848,
+    388372433
+  ],
+  "Oxford Inertial Odometry Dataset/running/data1/raw/imu3.csv": [
+    8,
+    138748847,
+    3368946,
+    9480748,
+    394509442
+  ],
+  "Oxford Inertial Odometry Dataset/running/data1/raw/imu7.csv": [
+    8,
+    1378282034,
+    1736256,
+    4854211,
+    397878509
+  ],
+  "Oxford Inertial Odometry Dataset/running/data1/raw/vi5.csv": [
+    8,
+    3466736421,
+    5419727,
+    14198500,
+    399614886
+  ],
+  "Oxford Inertial Odometry Dataset/running/data1/raw/vi4.csv": [
+    8,
+    4156384270,
+    5342721,
+    14021692,
+    405034733
+  ],
+  "Oxford Inertial Odometry Dataset/running/data1/raw/imu6.csv": [
+    8,
+    2042929928,
+    1727936,
+    4853349,
+    410377574
+  ],
+  "Oxford Inertial Odometry Dataset/running/data1/raw/imu4.csv": [
+    8,
+    2994796937,
+    3449520,
+    9661592,
+    412105631
+  ],
+  "Oxford Inertial Odometry Dataset/running/data1/raw/vi6.csv": [
+    8,
+    4253957391,
+    2704928,
+    7106654,
+    415555272
+  ],
+  "Oxford Inertial Odometry Dataset/running/data1/raw/vi7.csv": [
+    8,
+    4293874487,
+    2733223,
+    7166346,
+    418260320
+  ],
+  "Oxford Inertial Odometry Dataset/running/data1/raw/imu5.csv": [
+    8,
+    1257497827,
+    3529903,
+    9889566,
+    420993663
+  ],
+  "Oxford Inertial Odometry Dataset/running/Test.txt": [
+    8,
+    568528944,
+    16,
+    14,
+    424523687
+  ],
+  "Oxford Inertial Odometry Dataset/running/running.xlsx": [
+    8,
+    1687838206,
+    6228,
+    8910,
+    424524069
+  ],
+  "Oxford Inertial Odometry Dataset/ReadMe.txt": [
+    8,
+    3557397252,
+    315,
+    765,
+    850836415
+  ]
+}

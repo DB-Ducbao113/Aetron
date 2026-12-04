@@ -1,0 +1,478 @@
+diff --git a/test/p6_m1_m3_m4_metrics_contract_test.dart b/test/p6_m1_m3_m4_metrics_contract_test.dart
+index b3dcc36..d7fe14e 100644
+--- a/test/p6_m1_m3_m4_metrics_contract_test.dart
++++ b/test/p6_m1_m3_m4_metrics_contract_test.dart
+@@ -2,0 +3 @@ import 'dart:convert';
++import 'dart:io';
+@@ -4,0 +6 @@ import 'package:fitness_exercise_application/core/providers/app_providers.dart';
++import 'package:fitness_exercise_application/core/services/environment_detector.dart';
+@@ -19,0 +22 @@ import 'package:fitness_exercise_application/features/workout/data/local/schema/
++import 'package:fitness_exercise_application/features/workout/data/local/schema/local_workout.dart';
+@@ -283,0 +287 @@ void main() {
++  _independentCoverageAlignment();
+@@ -1151,0 +1156,465 @@ void main() {
++
++void _independentCoverageAlignment() {
++  group('independent EC-P6-02', () {
++    testWidgets('admitted terminal GPS edge extends beyond positive ticks', (
++      tester,
++    ) async {
++      final h = _RecordHarness(tester);
++      try {
++        await _beginAlignmentGps(h);
++        final earlyDistance = h.state.gpsDistanceMeters;
++        await h.pumpMs(50);
++        h.locations.emit(h.gpsAt(northMeters: 3.3));
++        final beforeTerminal = h.state.gpsDistanceMeters;
++        await h.pumpMs(750);
++        h.locations.emit(h.gpsAt(northMeters: 5.55));
++        final afterTerminal = h.state.gpsDistanceMeters;
++        expect(beforeTerminal, earlyDistance);
++        expect(afterTerminal - beforeTerminal, closeTo(4.05, 0.03));
++        await h.stop();
++        final session = h.repository.saved.last;
++        final coverage = _alignmentEvidence(
++          'outside_tick',
++          session,
++          harness: h,
++          extra: {
++            'last_edge_active_ms': [500, 1800],
++            'rejected_intermediate_fix_active_ms': 1050,
++            'last_positive_tick_end_ms': 1000,
++            'observed_last_edge_m': afterTerminal - beforeTerminal,
++          },
++        );
++        expect(session.distanceKm * 1000, closeTo(afterTerminal, 1e-9));
++        expect(coverage.elapsedActiveMs, 1800);
++        expect(coverage.supportedMovingMs, 1000);
++        _expectUnknownAlignment(coverage);
++      } finally {
++        await h.dispose();
++      }
++    });
++
++    testWidgets('GPS speed held during missing input is not edge evidence', (
++      tester,
++    ) async {
++      final h = _RecordHarness(tester);
++      try {
++        await _beginAlignmentGps(h);
++        final accepted = h.state.gpsDistanceMeters;
++        expect(accepted, greaterThan(0));
++        await h.pumpMs(5500);
++        expect(h.state.gpsDistanceMeters, accepted);
++        await h.stop();
++        final session = h.repository.saved.last;
++        final coverage = _alignmentEvidence(
++          'stale_speed',
++          session,
++          harness: h,
++          extra: {
++            'last_gps_capture_active_ms': 500,
++            'distance_live_m': accepted,
++          },
++        );
++        expect(session.distanceKm * 1000, closeTo(accepted, 1e-9));
++        expect(coverage.elapsedActiveMs, 6500);
++        expect(coverage.confirmedStationaryMs, 0);
++        expect(
++          coverage.supportedMovingMs,
++          lessThanOrEqualTo(500),
++          reason: 'No admitted distance or movement input extends past 500 ms.',
++        );
++      } finally {
++        await h.dispose();
++      }
++    });
++
++    testWidgets('GPS control preserves admitted distance through readback', (
++      tester,
++    ) async {
++      final h = _RecordHarness(tester);
++      try {
++        await _beginAlignmentGps(h);
++        final accepted = h.state.gpsDistanceMeters;
++        expect(accepted, closeTo(1.5, 0.03));
++        await h.stop();
++        final session = h.repository.saved.last;
++        final coverage = _alignmentEvidence('gps_control', session, harness: h);
++        expect(session.distanceKm * 1000, closeTo(accepted, 1e-9));
++        expect(coverage.elapsedActiveMs, 1000);
++        expect(coverage.confirmedStationaryMs, 0);
++        expect(session.steps, 0);
++        expect(
++          coverage.metricAvailability.cadence,
++          MetricAvailabilityStatus.unavailable,
++        );
++      } finally {
++        await h.dispose();
++      }
++    });
++
++    testWidgets(
++      'delayed partial Oak interval cannot authenticate cadence or aggregate distance',
++      (tester) async {
++        final h = _RecordHarness(tester, failGpsStartup: true);
++        try {
++          h.notifier.setUserProfile(weightKg: 140, heightCm: 175);
++          await h.start('Walking');
++          await h.pumpMs(7000);
++          h.steps.emit(_alignmentOak(h, total: 20, beginMs: 250, endMs: 4650));
++          await h.pumpMs(300);
++          await h.stop();
++          final session = h.repository.saved.last;
++          final coverage = _alignmentEvidence(
++            'delayed_partial_oak',
++            session,
++            harness: h,
++            extra: {
++              'interval_active_ms': [250, 4650],
++              'publication_active_ms': 7000,
++              'cadence_available_at_input': false,
++            },
++          );
++          expect(session.steps, 20);
++          expect(session.distanceKm, greaterThan(0));
++          expect(coverage.elapsedActiveMs, 7300);
++          expect(coverage.supportedMovingMs, 4400);
++          expect(coverage.unknownActiveMs, 2900);
++          expect(coverage.movingSupportSources, [
++            MovingSupportSource.oakEstimatedPositiveIntervals,
++          ]);
++          _expectUnknownAlignment(coverage);
++          expect(
++            coverage.metricAvailability.cadence,
++            MetricAvailabilityStatus.unavailable,
++          );
++        } finally {
++          await h.dispose();
++        }
++      },
++    );
++
++    testWidgets(
++      'complete Oak time alone cannot allocate cumulative step meters',
++      (tester) async {
++        final h = _RecordHarness(tester, failGpsStartup: true);
++        try {
++          await h.start('Walking');
++          await h.pumpMs(3000);
++          h.steps.emit(_alignmentOak(h, total: 8, beginMs: 0, endMs: 3000));
++          await h.stop();
++          final session = h.repository.saved.last;
++          final coverage = _alignmentEvidence(
++            'complete_oak_unmatched',
++            session,
++            harness: h,
++            extra: {
++              'interval_active_ms': [0, 3000],
++              'publication_active_ms': 3000,
++              'cadence_available_at_input': false,
++            },
++          );
++          expect(session.steps, 8);
++          expect(session.distanceKm, greaterThan(0));
++          expect(coverage.supportedMovingMs, 3000);
++          expect(coverage.unknownActiveMs, 0);
++          expect(coverage.movingSupportSources, [
++            MovingSupportSource.oakEstimatedPositiveIntervals,
++          ]);
++          _expectUnknownAlignment(coverage);
++        } finally {
++          await h.dispose();
++        }
++      },
++    );
++
++    testWidgets(
++      'wall reversal makes one Oak span ambiguous across pause epochs',
++      (tester) async {
++        final h = _RecordHarness(tester, failGpsStartup: true);
++        try {
++          await h.start('Walking');
++          await h.pumpMs(3000);
++          await h.pause();
++          h.wallOffsetMs = -2000;
++          await h.pumpMs(1000);
++          await h.resume();
++          await h.pumpMs(1800);
++          h.steps.emit(_alignmentOak(h, total: 4, beginMs: 2400, endMs: 2800));
++          await h.stop();
++          final session = h.repository.saved.last;
++          final coverage = _alignmentEvidence(
++            'wall_epochs',
++            session,
++            harness: h,
++            extra: {
++              'first_lane_wall_ms': [0, 3000],
++              'second_lane_wall_ms': [2000, 3800],
++              'unmapped_report_wall_ms': [2400, 2800],
++            },
++          );
++          expect(session.steps, 4);
++          expect(coverage.elapsedActiveMs, 4800);
++          expect(coverage.manualPausedMs, 1000);
++          expect(coverage.confirmedStationaryMs, 0);
++          expect(
++            coverage.clockBasis.captureClockMapping,
++            CaptureClockMapping.wallReversalObserved,
++          );
++          _expectUnknownAlignment(coverage);
++          expect(
++            coverage.supportedMovingMs,
++            0,
++            reason:
++                'A wall interval identifies neither overlapping active epoch.',
++          );
++        } finally {
++          await h.dispose();
++        }
++      },
++    );
++
++    testWidgets(
++      'mixed GPS-to-Oak handoff preserves meters without aligned rates',
++      (tester) async {
++        final h = _RecordHarness(tester);
++        try {
++          await _beginAlignmentGps(h);
++          h.notifier.replayEnvironmentEvent(
++            const ClassifierEvent(
++              TrackingEnvironment.indoor,
++              'frozen alignment fixture',
++              confidence: 1,
++              fallbackSuggested: true,
++            ),
++          );
++          expect(h.state.recordingSource, 'step_fallback');
++          await h.pumpMs(2500);
++          h.steps.emit(_alignmentOak(h, total: 8, beginMs: 1350, endMs: 3150));
++          final gps = h.state.gpsDistanceMeters;
++          final steps = h.state.stepDistanceMeters;
++          expect(gps, greaterThan(0));
++          expect(steps, greaterThan(0));
++          await h.stop();
++          final session = h.repository.saved.last;
++          final coverage = _alignmentEvidence(
++            'mixed_handoff',
++            session,
++            harness: h,
++            extra: {
++              'handoff_active_ms': 1000,
++              'step_interval_active_ms': [1350, 3150],
++              'gps_m': gps,
++              'step_m': steps,
++            },
++          );
++          expect(session.distanceKm * 1000, closeTo(gps + steps, 1e-9));
++          expect(session.steps, 8);
++          expect(coverage.elapsedActiveMs, 3500);
++          _expectUnknownAlignment(coverage);
++          expect(coverage.supportedMovingMs, 2800);
++          expect(coverage.unknownActiveMs, 700);
++          expect(
++            coverage.movingSupportSources,
++            unorderedEquals([
++              MovingSupportSource.gpsAcceptedEdgeTicks,
++              MovingSupportSource.oakEstimatedPositiveIntervals,
++            ]),
++          );
++        } finally {
++          await h.dispose();
++        }
++      },
++    );
++
++    for (final isFallback in [false, true]) {
++      test(
++        'omitted snapshot preserves legacy scalars (fallback=$isFallback)',
++        () {
++          final t = DateTime.utc(2026, 12, 1, 8);
++          final state = WorkoutSessionState(
++            status: RecordingState.stopping,
++            activityType: 'Walking',
++            trackingMode: isFallback ? 'indoor' : 'outdoor',
++            recordingSource: isFallback ? 'step_fallback' : 'gps',
++            startedAt: t,
++            durationSeconds: 10,
++            movingTimeSeconds: 6,
++            distanceMeters: 12,
++            gpsDistanceMeters: isFallback ? 0 : 12,
++            stepDistanceMeters: isFallback ? 12 : 0,
++            stepCount: isFallback ? 16 : 0,
++            forestOakDetectedSteps: isFallback ? 16 : 0,
++          );
++          final result = const WorkoutSessionFinalizer().finalize(
++            state: state,
++            userId: 'identity-test-only',
++            finishedAt: t.add(const Duration(seconds: 10)),
++            caloriesBurned: 17,
++            fallbackStrideLengthMeters: 0.75,
++            trackingEngine: const WorkoutTrackingEngine(),
++            rawGpsPositions: const [],
++            filteredRouteSegments: const [],
++            enableTrajectoryPreprocessing: false,
++            enableTrajectoryReconstruction: false,
++          );
++          final session = result.session;
++          final readback = LocalWorkout.fromEntity(session).toEntity();
++          final resolution = extractMeasurementCoverage(
++            jsonDecode(readback.routeMatchMetricsJson),
++            storedDurationSec: readback.durationSec,
++            storedMovingTimeSec: readback.movingTimeSec,
++          );
++          _writeAlignmentEvidence(
++            isFallback ? 'no_snapshot_step' : 'no_snapshot_gps',
++            session,
++            resolution,
++          );
++          expect(readback.durationSec, 10);
++          expect(readback.movingTimeSec, 6);
++          expect(readback.distanceKm, closeTo(0.012, 1e-9));
++          expect(
++            resolution.isLegacyAbsent,
++            isTrue,
++            reason: 'A scalar moving duration has no source or clock epoch.',
++          );
++        },
++      );
++    }
++  });
++}
++
++Future<void> _beginAlignmentGps(_RecordHarness h) async {
++  h.notifier.setUserProfile(weightKg: 70, heightCm: 175);
++  await h.start('Walking');
++  await h.pumpMs(50);
++  h.locations.emit(h.gpsAt(northMeters: 0));
++  await h.pumpMs(450);
++  h.locations.emit(h.gpsAt(northMeters: 1.5));
++  await h.pumpMs(500);
++}
++
++WorkoutStepUpdate _alignmentOak(
++  _RecordHarness h, {
++  required int total,
++  required int beginMs,
++  required int endMs,
++}) {
++  final start = h.origin.add(Duration(milliseconds: beginMs));
++  final end = h.origin.add(Duration(milliseconds: endMs));
++  return WorkoutStepUpdate(
++    totalSessionSteps: total,
++    activeSessionSteps: total,
++    deltaSteps: total,
++    currentCadenceSpm: 0,
++    avgCadenceSpm: 0,
++    timestamp: h.now(),
++    capturedAt: h.now(),
++    isPaused: false,
++    source: StepSensorSource.forestOak,
++    isCadenceAvailable: false,
++    motionIntervals: [(start: start, end: end)],
++  );
++}
++
++void _expectUnknownAlignment(MeasurementCoverage coverage) {
++  expect(
++    coverage.distanceTimeAlignment,
++    DistanceTimeAlignment.unalignedPartialOrAggregate,
++  );
++  expect(
++    coverage.metricAvailability.movingSpeed,
++    MetricAvailabilityStatus.unavailable,
++  );
++  expect(
++    coverage.metricAvailability.movingPace,
++    MetricAvailabilityStatus.unavailable,
++  );
++  expect(
++    coverage.metricAvailability.calories,
++    MetricAvailabilityStatus.unavailable,
++  );
++}
++
++MeasurementCoverage _alignmentEvidence(
++  String id,
++  WorkoutSession session, {
++  Map<String, Object?> extra = const {},
++  _RecordHarness? harness,
++}) {
++  final row = LocalWorkout.fromEntity(session);
++  final readback = row.toEntity();
++  expect(readback.routeMatchMetricsJson, session.routeMatchMetricsJson);
++  expect(readback.distanceKm, session.distanceKm);
++  final resolution = extractMeasurementCoverage(
++    jsonDecode(readback.routeMatchMetricsJson),
++  );
++  _writeAlignmentEvidence(
++    id,
++    readback,
++    resolution,
++    extra: extra,
++    harness: harness,
++  );
++  expect(resolution.isValid, isTrue, reason: '${resolution.errors}');
++  return resolution.coverage!;
++}
++
++void _writeAlignmentEvidence(
++  String id,
++  WorkoutSession session,
++  MeasurementCoverageResolution resolution, {
++  Map<String, Object?> extra = const {},
++  _RecordHarness? harness,
++}) {
++  final claim = WorkoutRemoteDataSource.buildResearchResult(session);
++  final remote = extractMeasurementCoverage(claim);
++  if (resolution.isValid) {
++    expect(remote.coverage, resolution.coverage);
++  }
++  final audit =
++      jsonDecode(session.routeMatchMetricsJson) as Map<String, dynamic>;
++  final rawGps = harness?.rawGps ?? const <LocalGPSPoint>[];
++  final rawSteps = harness?.rawSteps ?? const <LocalStepInterval>[];
++  final workerInput = {
++    'workout': {
++      'id': session.id,
++      'user_id': session.userId,
++      'activity_type': session.activityType.toLowerCase(),
++      'mode': session.mode,
++      'started_at': session.startedAt.toUtc().toIso8601String(),
++      'ended_at': session.endedAt.toUtc().toIso8601String(),
++      'duration_sec': session.durationSec,
++      'moving_time_sec': session.movingTimeSec,
++      'distance_km': session.distanceKm,
++      'avg_speed_kmh': session.avgSpeedKmh,
++      'calories_kcal': session.caloriesKcal,
++      'steps': session.steps,
++      'filtered_route_json': jsonDecode(session.filteredRouteJson),
++      'client_research_result_json': claim,
++    },
++    'rawGpsPoints': [
++      for (final row in rawGps)
++        {
++          'timestamp': row.timestamp.toUtc().toIso8601String(),
++          'latitude': row.latitude,
++          'longitude': row.longitude,
++          'altitude': row.altitude,
++          'speed': row.speed,
++          'accuracy': row.accuracy,
++          'heading': row.heading,
++          'device_source': row.deviceSource,
++        },
++    ],
++    'rawStepIntervals': [
++      for (final row in rawSteps)
++        {
++          'interval_start': row.intervalStart.toUtc().toIso8601String(),
++          'interval_end': row.intervalEnd.toUtc().toIso8601String(),
++          'steps_count': row.stepsCount,
++        },
++    ],
++    'userProfile': null,
++  };
++  stdout.writeln(
++    'P6_ALIGNMENT ${jsonEncode({'id': id, 'activity': session.activityType, 'distance_km': session.distanceKm, 'duration_sec': session.durationSec, 'moving_sec': session.movingTimeSec, 'steps': session.steps, 'calories_kcal': session.caloriesKcal, 'raw_observation_count': audit['raw_gps_observation_count'], 'coverage_status': resolution.status.name, 'coverage': resolution.coverage?.toJson(), 'worker_input': workerInput, 'remote_coverage_status': remote.status.name, 'fixture': extra})}',
++  );
++}

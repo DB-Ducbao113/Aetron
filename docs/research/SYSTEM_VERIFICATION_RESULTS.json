@@ -1,0 +1,597 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-03",
+  "timezone": "Asia/Ho_Chi_Minh",
+  "branch": "ekf",
+  "initial_evidence_commit": "87ebd83231758894eb30a17ac6cafa385bba3d48",
+  "baseline_runtime_commit": "43f769adfbd86ef481e9883610e62d0deb652744",
+  "settings_runtime_commit": "7a9b83a6d4c66982355b6c600766356f66b9eadc",
+  "settings_candidate_build_commit": "853640c68c1c4c71b8870e4d12ebeba37ec07f44",
+  "selected_profiles": {
+    "walking": "ex-w-15552",
+    "running": "ex-r-00108",
+    "cycling": "ex-c-00162"
+  },
+  "system_verification": "BLOCKED",
+  "production_release_eligible": false,
+  "reports": {
+    "functional": "SIMULATOR_FUNCTIONAL_TEST_REPORT.md",
+    "sensor_motion": "SIMULATOR_SENSOR_REPLAY_REPORT.md",
+    "mars": "MARS_ASSISTED_EVALUATION_REPORT.md",
+    "isar": "ISAR_PERSISTENCE_VERIFICATION.md",
+    "supabase": "SUPABASE_E2E_VERIFICATION.md",
+    "independent": "INDEPENDENT_EVALUATION_REPORT.md",
+    "regression": "FINAL_REGRESSION_REPORT.md",
+    "defects": "FINAL_DEFECT_REGISTER.md",
+    "evidence_manifest": "system_verification_evidence/manifest.json"
+  },
+  "regression": {
+    "static_analysis_issues": 0,
+    "flutter_standard": {
+      "passed": 1004,
+      "skipped": 6,
+      "failed": 0
+    },
+    "flutter_full": {
+      "passed": 1030,
+      "skipped": 25,
+      "failed": 2,
+      "failure_evidence": [
+        "isar_device_verification_test.dart",
+        "inspect_live_iphone_test.dart"
+      ]
+    },
+    "flutter_lifecycle_ownership_isar": {
+      "passed": 77,
+      "skipped": 0,
+      "failed": 0
+    },
+    "flutter_sensor_and_storage": {
+      "passed": 53,
+      "skipped": 0,
+      "failed": 0
+    },
+    "flutter_settings_focused": {
+      "passed": 21,
+      "skipped": 0,
+      "failed": 0
+    },
+    "python": {
+      "integrated_benchmark_passed": 63,
+      "application_validation_passed": 19,
+      "p8_passed": 3
+    },
+    "av05_html_node": {
+      "initial_failed": 1,
+      "retest_passed": 1
+    },
+    "mixed_score_reproduced_sessions": 1752,
+    "cycling_registered_speed_rescored_sessions": 28,
+    "factorial_manifest_pairs_verified": 759,
+    "factorial_configurations_covered": 2358,
+    "flutter_exposed_iod_opt_in": {
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "elapsed_s": 363.999,
+      "epochs": {
+        "ciod": 201731,
+        "har_pmd": 31250,
+        "advio": 1619
+      }
+    }
+  },
+  "motion_replay": {
+    "status": "FAIL",
+    "scope": "Previously exposed data",
+    "sessions_executed": 1398,
+    "shakeunlock_walking_positive_steps": {
+      "sitting": 77,
+      "standing": 78,
+      "offered_each": 290
+    },
+    "shakeunlock_walking_positive_client_distance": 108,
+    "shakeunlock_walking_positive_canonical_distance": 0,
+    "shakeunlock_running_positive_official_steps": 0
+  },
+  "mars": {
+    "kind": "AI-assisted exploratory shared simulator capture",
+    "screenshots_reviewed_per_evaluator": 34,
+    "evaluator_1": {
+      "objective": 3.6375,
+      "subjective": 2.75,
+      "numeric_objective_items": 16
+    },
+    "evaluator_2": {
+      "objective": 3.7375,
+      "subjective": 3.0,
+      "numeric_objective_items": 17
+    },
+    "exploratory_objective_mean": 3.6875,
+    "common_numeric_objective_mean": 3.73125,
+    "subjective_mean": 2.875
+  },
+  "backend": {
+    "local": {
+      "status": "HOST INTEGRATION PASS",
+      "deno_passed": 153,
+      "migrations_passed": 35,
+      "sql_suites_passed": 6,
+      "stock_postgrest_passed": 6,
+      "round_trip_postgrest_passed": 6,
+      "real_worker_http_stock_passed": 6,
+      "real_worker_http_round_trip_passed": 1,
+      "local_gotrue_accounts_verified": 2,
+      "simulator_offline_to_online": {
+        "status": "HOST INTEGRATION PASS",
+        "same_uuid": true,
+        "session_rows": 1,
+        "local_gps_rows": 16,
+        "offline_queued_gps": 16,
+        "after_retry_queued_gps": 0,
+        "remote_gps_rows": 16,
+        "deterministic_jobs": 1,
+        "repeat_dispatch": "noop",
+        "worker_status": "completed",
+        "metrics_version": 2,
+        "client_distance_km": 0.09060371631384216,
+        "canonical_distance_km": 0.09060371631384216,
+        "reconciliation": "client_recording_distance_preserved",
+        "post_worker_simulator_readback_matched": true
+      }
+    },
+    "hosted": {
+      "simulator_sign_in": "SIMULATOR PASS",
+      "same_uuid_and_raw_count": "HOST INTEGRATION PASS",
+      "canonical_parity": "FAIL",
+      "workout_mode": "cycling",
+      "local_gps_rows": 16,
+      "remote_gps_rows": 16,
+      "queued_gps_rows_after_ack": 0,
+      "client_archived_distance_km": 0.09056225487872777,
+      "local_worker_replay_distance_km": 0.09056225487872777,
+      "hosted_distance_km": 0.075,
+      "isar_refreshed_distance_km": 0.075,
+      "hosted_reconciliation": "unsupported_client_contract",
+      "local_worker_replay_reconciliation": "client_recording_distance_preserved",
+      "deployed_worker_revision": null,
+      "archived_custody_cases_and_two_account_rls": "BLOCKED"
+    }
+  },
+  "independent": {
+    "metadata_sources_verified": 3,
+    "approved_members": 0,
+    "protected_payloads_opened": 0,
+    "protected_scores": 0,
+    "component_and_z3_scoring": "BLOCKED"
+  },
+  "gates": {
+    "G08": "FAIL",
+    "G06_Z3": "BLOCKED",
+    "hosted_canonical_compatibility": "FAIL",
+    "physical_isar": "BLOCKED",
+    "physical_f01_f14": "PHYSICAL DEVICE NOT TESTED",
+    "measuring_wheel": "PHYSICAL DEVICE NOT TESTED"
+  },
+  "scenarios": [
+    {
+      "id": "F01",
+      "physical_status": "PHYSICAL DEVICE NOT TESTED",
+      "software_checks": [
+        {
+          "status": "SIMULATOR PASS",
+          "observation": "fixed stationary position left display at 0.00 km"
+        },
+        {
+          "status": "REPLAY PASS",
+          "observation": "qualified stationary Oak count rejected, raw preserved"
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "physical_status": "PHYSICAL DEVICE NOT TESTED",
+      "software_checks": [
+        {
+          "status": "FAIL",
+          "observation": "missing-GNSS Walking ShakeUnlock nuisance credit"
+        },
+        {
+          "status": "REPLAY PASS",
+          "observation": "Running official steps stayed zero"
+        },
+        {
+          "status": "BLOCKED",
+          "observation": "native shake cannot be simulated with the observed sensor tooling"
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "physical_status": "PHYSICAL DEVICE NOT TESTED",
+      "software_checks": [
+        {
+          "status": "REPLAY PASS",
+          "observation": "onset and slow-motion controls with raw evidence"
+        },
+        {
+          "status": "BLOCKED",
+          "observation": "native counted steps"
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "physical_status": "PHYSICAL DEVICE NOT TESTED",
+      "software_checks": [
+        {
+          "status": "SIMULATOR PASS",
+          "observation": "Walking route, live/saved distance, pace and History"
+        }
+      ]
+    },
+    {
+      "id": "F05",
+      "physical_status": "PHYSICAL DEVICE NOT TESTED",
+      "software_checks": [
+        {
+          "status": "REPLAY PASS",
+          "observation": "cadence fixture and speed-change accounting"
+        },
+        {
+          "status": "BLOCKED",
+          "observation": "native simulator cadence"
+        }
+      ]
+    },
+    {
+      "id": "F06",
+      "physical_status": "PHYSICAL DEVICE NOT TESTED",
+      "software_checks": [
+        {
+          "status": "SIMULATOR PASS",
+          "observation": "pause froze elapsed/distance and resume advanced"
+        },
+        {
+          "status": "REPLAY PASS",
+          "observation": "controlled stop/resume contract"
+        }
+      ]
+    },
+    {
+      "id": "F07",
+      "physical_status": "PHYSICAL DEVICE NOT TESTED",
+      "software_checks": [
+        {
+          "status": "REPLAY PASS",
+          "observation": "onset and recovery after qualified stationarity"
+        },
+        {
+          "status": "FAIL",
+          "observation": "missing-GNSS Walking nuisance"
+        }
+      ]
+    },
+    {
+      "id": "F08",
+      "physical_status": "PHYSICAL DEVICE NOT TESTED",
+      "software_checks": [
+        {
+          "status": "SIMULATOR PASS",
+          "observation": "Running GPS, elapsed, pace and finalization"
+        }
+      ]
+    },
+    {
+      "id": "F09",
+      "physical_status": "PHYSICAL DEVICE NOT TESTED",
+      "software_checks": [
+        {
+          "status": "SIMULATOR PASS",
+          "observation": "Cycling GPS speed and zero step distance"
+        },
+        {
+          "status": "FAIL",
+          "observation": "hosted Cycling canonical parity"
+        }
+      ]
+    },
+    {
+      "id": "F10",
+      "physical_status": "PHYSICAL DEVICE NOT TESTED",
+      "software_checks": [
+        {
+          "status": "REPLAY PASS",
+          "observation": "deterministic source-transition and advisory states"
+        },
+        {
+          "status": "BLOCKED",
+          "observation": "native indoor/outdoor transition"
+        }
+      ]
+    },
+    {
+      "id": "F11",
+      "physical_status": "PHYSICAL DEVICE NOT TESTED",
+      "software_checks": [
+        {
+          "status": "REPLAY PASS",
+          "observation": "Running blackout recovery and fixture-native fallback"
+        },
+        {
+          "status": "SIMULATOR PASS",
+          "observation": "Cycling location recovery control"
+        }
+      ]
+    },
+    {
+      "id": "F12",
+      "physical_status": "PHYSICAL DEVICE NOT TESTED",
+      "software_checks": [
+        {
+          "status": "SIMULATOR PASS",
+          "observation": "Home-button background/foreground and in-app touch lock"
+        },
+        {
+          "status": "BLOCKED",
+          "observation": "physical screen-lock semantics"
+        }
+      ]
+    },
+    {
+      "id": "F13",
+      "physical_status": "PHYSICAL DEVICE NOT TESTED",
+      "software_checks": [
+        {
+          "status": "SIMULATOR PASS",
+          "observation": "endpoint-failure local save and relaunch"
+        },
+        {
+          "status": "HOST INTEGRATION PASS",
+          "observation": "Disposable application retry verified same UUID, 16 raw GPS rows, one deterministic job and canonical Isar readback"
+        },
+        {
+          "status": "BLOCKED",
+          "observation": "radio reconnect or same-workout hosted outage convergence"
+        }
+      ]
+    },
+    {
+      "id": "F14",
+      "physical_status": "PHYSICAL DEVICE NOT TESTED",
+      "software_checks": [
+        {
+          "status": "SIMULATOR PASS",
+          "observation": "67-second Cycling run and checkpoint recovery"
+        }
+      ]
+    }
+  ],
+  "device_profile_build": {
+    "candidate_source": "853640c68c1c4c71b8870e4d12ebeba37ec07f44",
+    "published_equivalent_runtime": "7a9b83a6d4c66982355b6c600766356f66b9eadc",
+    "ipa_sha256": "d641c8a54f601ff909723f1c08bdd6b4088574ba25d23a62e35793d60d966e66",
+    "bytes": 16774841,
+    "architecture": "arm64",
+    "strict_deep_signature_verified_after_extraction": true,
+    "application": {
+      "bundle_id": "com.aetron.app",
+      "version": "1.0.1",
+      "build": "2",
+      "expires_asia_ho_chi_minh": "2026-12-04T23:22:42+07:00",
+      "registered_devices": 1
+    },
+    "extension": {
+      "bundle_id": "com.aetron.app.WorkoutLiveActivity",
+      "version": "1.0.0",
+      "build": "1",
+      "expires_asia_ho_chi_minh": "2026-12-04T23:22:40+07:00",
+      "registered_devices": 1
+    },
+    "physical_install_verified": false
+  },
+  "simulator_recovery": {
+    "status": "SIMULATOR PASS",
+    "elapsed_ui_sec": 67,
+    "checkpoint_elapsed_sec": 65,
+    "checkpoint_distance_km": 0.3421142283454035,
+    "raw_gps_rows": 70,
+    "same_uuid_after_recovery": true,
+    "in_app_touch_lock_observed": true
+  },
+  "simulator_onboarding": {
+    "status": "SIMULATOR PASS",
+    "welcome_screens_observed": 4,
+    "password_upgrade_observed": true,
+    "athlete_profile_save_http_status": 201
+  },
+  "targeted_closure": {
+    "baseline": "b41d6d16496f9ec4e763128ab9f3ec3797c37476",
+    "integrated_runtime": "4adfec12008919d428333a23974d861a504029a1",
+    "checkpoints": {
+      "hosted_cycling_drift": "b54a39d69a5bf30b3d63a627936857a534b8b50f",
+      "walking_motion": "fc52df2808240b8ee628dced3a44b09d41a7ebcf",
+      "independent_mask_preparation": "77aee9a7008c3827d94251c9101cfcbc6361fc0f",
+      "staging_preflight": "15f5908757dcd8a2ee7606d07d3cda87677a7cb1",
+      "native_permission_test_and_receipts": "965a9de62c7fb8dc1082c9b0b9ea2af15f2fc603"
+    },
+    "regression": {
+      "flutter_passed": 68,
+      "independent_widget_passed": 2,
+      "analyzer_issues": 0,
+      "native_permission_xcuitest_passed": 1,
+      "deployed_contract_deno_passed": 4,
+      "walking_timing_controls_passed": 6,
+      "independent_mask_suite_passed": 26
+    },
+    "walking_exposed_replay": {
+      "sessions": 1398,
+      "changed_scored_fields": 0,
+      "seated_nuisance_trials_positive": 77,
+      "standing_nuisance_trials_positive": 78,
+      "trials_per_posture": 290,
+      "batched_continuous_walking_false_pauses": 2,
+      "g08": "FAIL"
+    },
+    "hosted": {
+      "deployed_worker_version": 15,
+      "missing_migration": "202612020001",
+      "hosted_distance_m": 75,
+      "selected_worker_distance_m": 90.562254879,
+      "isolated_stage": "BLOCKED_FREE_PROJECT_QUOTA",
+      "hosted_custody_cases_verified": 0,
+      "hosted_two_account_rls_retry_idempotency": "NOT_RUN"
+    },
+    "independent": {
+      "g06_z3": "BLOCKED",
+      "fda_offered_acquisition_groups": 191,
+      "fda_complete_public_raw_metadata_groups": 182,
+      "fda_aligned_offers_with_complete_raw_metadata": 362,
+      "fda_raw_file_versions_identified": 1137,
+      "fda_groups_missing_walkway_sensor_metadata": 9,
+      "approved_members": 0,
+      "protected_payloads_opened": 0,
+      "protected_scores": 0
+    },
+    "physical_device_tested": false,
+    "voiceover_announcement_tested": false,
+    "reports": {
+      "hosted": "HOSTED_SUPABASE_TARGETED_CLOSURE.md",
+      "walking": "WALKING_MOTION_TARGETED_CLOSURE_20261203.md",
+      "simulator": "SIMULATOR_TARGETED_CLOSURE_20261203.md",
+      "independent": "INDEPENDENT_EVALUATION_REPORT.md",
+      "simulator_receipt": "system_verification_evidence/targeted-simulator.json",
+      "signed_build_receipt": "system_verification_evidence/targeted-field-profile.json"
+    }
+  },
+  "final_targeted_defect_closure": {
+    "baseline": "732789d5b305f9ae746f67174b5dc4acb6d2855a",
+    "checkpoints": {
+      "oak_capture_time": "2bdc6bf810f3317a11a997e202ad66fc1fec63c7",
+      "oak_capture_loss_and_gps_seed": "ce54e9b31d12f3632b8d580108598a4ba907fd6c",
+      "isolated_field_mode": "9ad3ea4ecbb0db1d81d03e6757433ba8c44a243e",
+      "field_simulator_evidence": "19565092fe5aa12487818fb1ca89769845f3e8b3",
+      "disposable_backend_rollout": "d11a8cb3b920ff271122bee89b23b7a710905d34",
+      "independent_sealed_handoff": "b8bab862b26d527a67b29fc9029ab89f5673dfa9"
+    },
+    "autopause": {
+      "status": "FIXED_FOR_REPRODUCED_BATCH_DELIVERY",
+      "capture_replay_passed": 12,
+      "independent_followup_passed": 2,
+      "original_wp12_cases_compared": 17,
+      "persisted_metric_differences": 0,
+      "strict_wp14_passed": 26,
+      "strict_wp14_step_ingress_passed": 5,
+      "adapter_sensor_lifecycle_and_integration_passed": 32,
+      "analyzer_issues": 0,
+      "physical_autopause_evidence": "NOT_TESTED"
+    },
+    "walking_false_steps": {
+      "g08": "FAIL",
+      "seated_positive": 77,
+      "standing_positive": 78,
+      "trials_per_posture": 290
+    },
+    "supabase": {
+      "disposable_rollout": "PASS",
+      "disposable_rollback": "PASS",
+      "migrations_applied": 35,
+      "sql_suites_passed": 6,
+      "focused_deno_passed": 7,
+      "hosted_status": "BLOCKED_ISOLATED_TARGET",
+      "package_sha256": "99e578fb21685d9c661437343c056e7d0854d67907b59df74513bd6d6e51cb9c"
+    },
+    "field_benchmark": {
+      "field_mode_flutter_passed": 3,
+      "default_mode_integration_passed": 31,
+      "p8_python_passed": 4,
+      "simulator_original_and_raw_export": "PASS",
+      "physical_ipa_install_and_reachability": "NOT_TESTED",
+      "physical_measuring_wheel": "OWNER_PENDING"
+    },
+    "independent": {
+      "metadata_handoff_validation_passed": 31,
+      "fda_metadata_complete_groups": 182,
+      "fda_metadata_incomplete_groups": 9,
+      "approved_members": 0,
+      "protected_payloads_opened": 0,
+      "empirical_masks_generated": 0,
+      "protected_scores": 0,
+      "g06_z3": "BLOCKED"
+    },
+    "reports": {
+      "autopause": "AUTO_PAUSE_CAPTURE_TIME_CLOSURE.md",
+      "supabase": "DISPOSABLE_SUPABASE_ROLLOUT.md",
+      "field": "app_validation/FIELD_BENCHMARK_ISOLATED_CUSTODY.md",
+      "independent": "INDEPENDENT_EVALUATION_REPORT.md"
+    }
+  },
+  "remaining_research_closure": {
+    "date": "2026-12-04",
+    "runtime_commit": "e8eb18d469ffb484a0cfee693d06d176070f05cb",
+    "regression": {
+      "flutter_analysis_issues": 0,
+      "flutter_standard": {
+        "passed": 1009,
+        "skipped": 6,
+        "failed": 0,
+        "runner_success": true,
+        "duration_ms": 117120,
+        "failing_tests": [],
+        "log_sha256": "d57591025dffaa68368e5f10ef18366214cc8c116163929407ffca06e96a1808"
+      },
+      "flutter_full": {
+        "passed": 1035,
+        "skipped": 25,
+        "failed": 2,
+        "runner_success": false,
+        "duration_ms": 120048,
+        "failing_tests": [
+          "Verify newly initialized phone database schema and write/read capability",
+          "Inspect live iPhone default.isar contents"
+        ],
+        "log_sha256": "afc7b4b5ea88e74b7ba4069c9742aa63054b9b1ee32a826b7342f9184ed9ebde"
+      },
+      "public_iod_supplement": {
+        "passed": 4,
+        "skipped": 0,
+        "failed": 0,
+        "runner_success": true,
+        "duration_ms": 320593,
+        "failing_tests": [],
+        "log_sha256": "0f9b232f523d117e5d2fc14420845834feac10dc42c22a723ff477ac8743f30c"
+      },
+      "targeted_flutter_passed": {
+        "capture_time": 12,
+        "strict_wp14": 26,
+        "strict_wp14_step_ingress": 5,
+        "field_mode": 3,
+        "archived_simulator_trial_reexport": 1
+      },
+      "deno_passed": 153,
+      "python_passed": {
+        "integrated_benchmark": 63,
+        "app_validation": 31,
+        "p8": 4
+      },
+      "av05_node_pass": true
+    },
+    "backend": {
+      "disposable_sql_passed": 6,
+      "disposable_caramaschi_http_passed": 6,
+      "hosted": "BLOCKED_ISOLATED_TARGET"
+    },
+    "gates": {
+      "g08": "FAIL",
+      "g06_z3": "BLOCKED_PENDING_APPROVAL",
+      "owner_physical": "NOT_TESTED",
+      "protected_payloads_opened": 0,
+      "protected_scores": 0
+    },
+    "evidence": {
+      "integrated_benchmark": "system_verification_evidence/integrated-benchmark-parity-20261204.json",
+      "field_ipa": "system_verification_evidence/isolated-field-profile-20261204.json",
+      "browser_qa": "system_verification_evidence/research-presentation-qa-20261204.json"
+    }
+  }
+}

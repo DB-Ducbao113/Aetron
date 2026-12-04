@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "report": "P8_SIMULATOR_FUNCTIONAL_VERIFICATION_20261201.md",
+  "local_session_alias": "SIM-W01",
+  "scope": "synthetic Walking on frozen iOS Simulator Debug build",
+  "date_utc": "2026-12-01",
+  "runtime": {
+    "git_commit": "6579d87ca5a98b16307905926d09b44c44c75d19",
+    "git_tree": "5c89e142beefa98ffd8fa5913cb2d58f50b3bf43",
+    "source_fingerprint": "6579d87ca5a98b16307905926d09b44c44c75d19",
+    "bundle_id": "com.aetron.app",
+    "short_version": "1.0.1",
+    "bundle_version": "2",
+    "simulator_zip_sha256": "b4730a62bff27c566b1c0f6bf0747f38b6c64b17cb8fa258259aaaf8f79a9190",
+    "kernel_blob_sha256": "001aaa53b6c0da8446c36bab866b7724f41dcefc5160e43a27f5053e253039a4",
+    "explicit_debug_flags": {
+      "FLOWFIT_DEBUG_LOCATION": false,
+      "FLOWFIT_DEBUG_MOCK_PLAYBACK": false,
+      "FLOWFIT_DEBUG_BYPASS_AUTH": false
+    },
+    "build_mode": "simulator-debug",
+    "target": "iPhone 17 Pro Simulator",
+    "simulator_ios": "26.5 (23F77)",
+    "xcode": "27.2 (27B52)"
+  },
+  "observations": {
+    "native_simulator_ui_driver": "completed",
+    "fresh_ordinary_start": "blocked_by_app_location_dialog",
+    "simulator_grants_used_for_downstream_control": [
+      "location",
+      "motion"
+    ],
+    "modes_visible": [
+      "running",
+      "cycling",
+      "walking"
+    ],
+    "mode_recorded": "walking",
+    "manual_pause_stable_elapsed_s": 8,
+    "pause_screenshot_gap_s": 3.46,
+    "resume": "observed_active_dock_and_elapsed_advance",
+    "finish_save_summary": "observed_under_mock_503",
+    "offline_history_entries_for_session": 1,
+    "restored_reads_relaunch_history_entries_for_session": 1,
+    "loopback_outage_workout_http_counts": {
+      "GET_503": 8,
+      "POST_503": 4
+    },
+    "loopback_restored_workout_http_counts": {
+      "GET_200": 5,
+      "POST_503": 5
+    },
+    "local_row_copies_byte_identical": true,
+    "physical_scenarios": {
+      "F01": "NOT TESTED",
+      "F02": "NOT TESTED",
+      "F03": "NOT TESTED",
+      "F04": "NOT TESTED",
+      "F05": "NOT TESTED",
+      "F06": "NOT TESTED",
+      "F07": "NOT TESTED",
+      "F08": "NOT TESTED",
+      "F09": "NOT TESTED",
+      "F10": "NOT TESTED",
+      "F11": "NOT TESTED",
+      "F12": "NOT TESTED",
+      "F13": "NOT TESTED",
+      "F14": "NOT TESTED"
+    },
+    "successful_backend_upload_and_canonical_worker": "NOT TESTED"
+  },
+  "snapshot_inspector_pin": "81a82133e6314dc36e4a38157caf24676b0b989b",
+  "local_isar_aggregate": {
+    "snapshot_sha256": "2c3752f120cd58f50797b826b058bd198837e79731725e3f6290db3bb71a23f5",
+    "row_found": true,
+    "checkpoint": false,
+    "synced": false,
+    "distance_km": 0.02393339033903748,
+    "duration_sec": 24,
+    "moving_time_sec": 12,
+    "steps": 0,
+    "avg_speed_kmh": 3.580609451046625,
+    "calories_kcal": 0.0,
+    "raw_gps_rows": 17,
+    "raw_step_rows": 0,
+    "unsynced_gps_rows": 17,
+    "unsynced_step_rows": 0,
+    "gps_source_counts": {
+      "geolocator_position_stream": 14,
+      "geolocator_position_stream_recovery": 3
+    },
+    "step_source_counts": {},
+    "route_match_metrics_json": {
+      "coverage": {
+        "coverage_version": 1,
+        "elapsed_active_ms": 24063,
+        "manual_paused_ms": 10951,
+        "supported_moving_ms": 12994,
+        "confirmed_stationary_ms": 0,
+        "unknown_active_ms": 11069,
+        "coverage_completeness": "partial",
+        "moving_availability": "partial",
+        "moving_support_sources": [
+          "gps_accepted_edge_ticks"
+        ],
+        "stationary_evidence_basis": "none",
+        "clock_basis": {
+          "elapsed_clock": "monotonic_stopwatch",
+          "capture_clock_mapping": "compatible_utc_wall",
+          "wall_clock_reversal_observed": false
+        },
+        "distance_time_alignment": "unaligned_partial_or_aggregate",
+        "metric_availability": {
+          "distance": "available",
+          "avg_speed": "available",
+          "avg_pace": "available",
+          "moving_speed": "unavailable",
+          "moving_pace": "unavailable",
+          "cadence": "unavailable",
+          "calories": "unavailable",
+          "max_speed": "unavailable"
+        },
+        "weight_kg_used": 70.0,
+        "weight_provenance": "user_profile",
+        "energy_basis": "unavailable",
+        "met_code_used": null,
+        "met_value_used": null
+      },
+      "gps_live_distance_m": 23.93339033903748,
+      "step_distance_m": 0.0,
+      "source_revision": "6579d87ca5a98b16307905926d09b44c44c75d19",
+      "source_fingerprint": "6579d87ca5a98b16307905926d09b44c44c75d19"
+    }
+  },
+  "host_test_and_readback_receipts": {
+    "offline-reconnect-existing": {
+      "visible_pass": 1,
+      "visible_fail": 0,
+      "visible_skip": 0,
+      "sha256": "1bd3aaf146a511a42aad65f50445125bd387f1527ddb41998d5e890ebff06a5f"
+    },
+    "retry-idempotency-existing": {
+      "visible_pass": 1,
+      "visible_fail": 0,
+      "visible_skip": 0,
+      "sha256": "5fa3ba44e4dcfefd0e0bc3820287319fc9ea47e457789ecca8d8c49a2985c668"
+    },
+    "isar-readback-pre": {
+      "visible_pass": 1,
+      "visible_fail": 0,
+      "visible_skip": 0,
+      "sha256": "6088c21b7393d07bee294c1d7286c085780161781bedb7ed9877c42b3977ee66"
+    },
+    "isar-readback-post": {
+      "visible_pass": 1,
+      "visible_fail": 0,
+      "visible_skip": 0,
+      "sha256": "d00de77e30f458b54dd09073ea5e6b16b09dd65c6ec2934904e7883778f7ebb0"
+    }
+  },
+  "evidence_allowlist_sha256": "42c23060b9d33b8d341b7a3913ff298029ee0c15bbce55d060c04722bc24bb9c"
+}

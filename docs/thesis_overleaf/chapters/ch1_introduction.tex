@@ -1,0 +1,78 @@
+\chapter{Introduction}
+\label{ch:introduction}
+
+\section{Background}
+Smartphones can record exercise using satellite positioning and motion sensors in a single device. Outdoor location measurements vary with receiver, site and acquisition conditions. Merry and Bettinger observed average horizontal errors of 7--13\,m for an iPhone~6 in their static urban study~\cite{merry2019gps}. An indoor workout can instead rely on inertial measurements for steps, although phone handling can produce acceleration peaks without locomotion~\cite{xu2022step,findling2014shakeunlock}. A tracking system needs to retain both the value of an observation and the conditions under which it is usable.
+
+\textbf{Aetron} is a smartphone fitness application implemented in Flutter for Android and iOS~\cite{flutter2024framework}. The application combines sensor acquisition, activity-specific recording, local workout persistence and asynchronous cloud reconciliation. The scientific study in this thesis concerns the frozen research configuration for Walking, Running and Cycling. Data from public exercises and host fixtures support different kinds of evidence. Their results are interpreted within the sensor input, reference measurement and runtime integration boundaries of each experiment.
+
+\section{Problem Statement}
+A location stream may contain irregular timestamps, rejected fixes and gaps. Distances computed from accepted edges, fitted positions or reconstructed display geometry can represent different quantities. Step counts can arrive after the movement they represent. Missing motion evidence can coexist with continuing elapsed time. After a session ends, local archives and remote records can also disagree about which observations were available to a finalization worker. A fitness record should expose these distinctions so a distance, rate or estimate is interpretable.
+
+The research question is how to build and evaluate a mobile activity recorder whose measurements remain traceable from sensor input to local and reconciled workout metrics. The work addresses five related problems.
+
+\begin{enumerate}
+    \item \textbf{Location quality and measurement ownership.} Compare errors at common reference epochs and compare whole-route distances separately. Identify the observations that own accumulated distance and account for GNSS loss and recovery.
+    \item \textbf{Sensor and context availability.} Account for platform permissions and unavailable signals. Keep Indoor/Outdoor Detection (IOD) advisory and observe which source supplies each measurement.
+    \item \textbf{Steps, cadence and stop decisions.} Assess real motion and non-locomotion controls, delayed reporting, and stop/resume trade-offs. Preserve adverse cases and report availability when a cadence or step estimate lacks support.
+    \item \textbf{Metric consistency.} Maintain a defined time basis and distance ownership from recording through finalization and readback. State the assumptions of gross energy expenditure estimated using activity-specific MET values~\cite{herrmann2024compendium}.
+    \item \textbf{Local durability and reconciliation.} Preserve finalized client claims and distinguish their upload and acknowledgment from canonical worker selection. Document failure modes that remain in the live path.
+\end{enumerate}
+
+\section{Scope and Objectives}
+The application supports a wider set of activities and screens. The research scope is the acquisition, algorithm and persistence paths exercised for Walking, Running and Cycling. The study uses registered published-method evidence, exposed research recordings, deterministic controls and bounded runtime verification. The protected independent membership is empty. A separate, approved three-record physical iPhone protocol remains unexecuted. Physiological calibration, road-network map matching and independent population-level accuracy lie outside the supported findings.
+
+\begin{itemize}
+    \item \textbf{O1 --- Environment advice and sensor availability.} Document native and Dart acquisition contracts, available inputs to IOD, and the isolation of its advice from distance authority.
+    \item \textbf{O2 --- Outdoor and indoor tracking.} Trace location admission, heading estimation, display reconstruction and activity-specific step paths. Quantify exposed outcomes and separate compared methods from operational defaults.
+    \item \textbf{O3 --- Measurement and presentation.} Define elapsed and supported moving time, distance, pace, cadence and energy. Confirm availability through the applicable metric consumers without assuming a device update rate.
+    \item \textbf{O4 --- Local persistence and reconciliation.} Verify scoped offline save, raw data acknowledgment and canonical selection. Retain unresolved transport provenance in the defect record.
+    \item \textbf{O5 --- Scientific evaluation.} Report original source results, reference replay, app component behavior and runtime behavior separately. Evaluate H1--H4 at their recorded support and disclose reproduction limits.
+\end{itemize}
+
+\section{Assumptions and Constraints}
+\begin{enumerate}
+    \item The app consumes permission-gated observations from public platform interfaces. Capture, receipt and active session time have distinct semantics. Reported horizontal accuracy is an uncertainty radius in metres~\cite{applecorelocationhorizontalaccuracy}. Native sampling and delivery require separate evidence.
+    \item Location, motion and context channels may be absent or invalid. The iOS research paths do not assume ambient light or per-satellite measurements. Unknown motion time stays explicit where observations cannot establish movement or stationary behavior.
+    \item Walking and Running may use scalar pedestrian distance under the existing fallback contract. Physical Running step-distance and dependent metrics are unvalidated. Cycling uses no pedestrian distance.
+    \item Compendium metabolic equivalents provide population-reference values for gross energy estimation. The estimate depends on applicable movement, speed and weight support and carries an availability field. This study collected no calorimetry~\cite{herrmann2024compendium}.
+\end{enumerate}
+
+\section{Proposed Solution}
+Figure~\ref{fig:proposed_pipeline} summarizes the shipping measurement paths. The Record provider processes admitted GNSS observations using the configured heading extended Kalman filter. It uses Forest Oak for Walking~\cite{straczkiewicz2023walking,straczkiewicz2023step} and a causal adaptation of Xu for Running~\cite{xu2022step}, with conditional operating-system step fallback. When step distance is eligible, the contribution is scalar. The separate IOD path supplies context advice. The finalizer saves the client result locally before background synchronization and worker reconciliation.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    node distance=0.74cm and 0.52cm,
+    lane/.style={draw=aetronblue, fill=blue!4, rounded corners=3pt,
+        align=center, minimum height=1.01cm, text width=3.28cm, font=\small},
+    stage/.style={lane, draw=codegreen, fill=green!5},
+    advisory/.style={lane, draw=codegray, fill=gray!7, dashed},
+    edge/.style={-{Stealth[length=2mm]}, thick, color=aetronblue}
+]
+    \node[lane] (gps) {Location\\Admission and heading EKF};
+    \node[lane, right=of gps] (step) {Motion\\Walking and Running steps};
+    \node[advisory, right=of step] (iod) {Indoor/outdoor context\\Advisory display};
+    \node[lane, below=of step] (ledger) {Record source ownership\\Distance and time support};
+    \node[stage, below=of ledger] (local) {Stop and finalize\\Local workout archive};
+    \node[stage, left=of local] (views) {Summary and History\\Values and availability};
+    \node[stage, right=of local] (remote) {Asynchronous sync\\Worker reconciliation};
+    \draw[edge] (gps.south) |- (ledger.west);
+    \draw[edge] (step) -- (ledger);
+    \draw[edge] (ledger) -- (local);
+    \draw[edge] (local) -- (views);
+    \draw[edge] (local) -- (remote);
+\end{tikzpicture}
+\caption[Workout measurement and persistence paths]{Workout measurement and persistence paths in the frozen configuration. Indoor/outdoor context is a separate advisory result. Display reconstruction and scalar fallback have distinct roles from geographic distance accumulation.}
+\label{fig:proposed_pipeline}
+\end{figure}
+
+\section{Structure of the Thesis}
+\begin{itemize}
+    \item \textbf{Chapter~1 (Introduction)} states the measurement problem, application scope and research objectives.
+    \item \textbf{Chapter~2 (Literature Review)} reviews positioning and trajectory methods, context detection, steps and cadence, and gross energy estimates.
+    \item \textbf{Chapter~3 (System Design and Implementation)} documents the frozen application architecture, metric ownership and reconciliation paths.
+    \item \textbf{Chapter~4 (Experiment Results and Evaluation)} presents the work-package evidence, H1--H4 outcomes, deterministic regressions and the pending physical protocol.
+    \item \textbf{Chapter~5 (Conclusion and Future Work)} states supported conclusions, unresolved claims and prerequisites for final review.
+\end{itemize}

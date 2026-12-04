@@ -48,7 +48,9 @@ class StepTrackingService {
   final _stepController = StreamController<int>.broadcast();
   final _updateController = StreamController<WorkoutStepUpdate>.broadcast();
   StreamSubscription<StepSensorSample>? _sensorSub;
-  Future<void>? _pendingStop;
+  StreamSubscription<OakActivityObservation>? _oakActivitySub;
+  Future<void> _pendingStop = Future<void>.value();
+  int _trackingGeneration = 0;
 
   // Session state
   bool _isTracking = false;
@@ -80,6 +82,7 @@ class StepTrackingService {
   DateTime? _lastEventTime;
   DateTime? _lastReceivedTime;
   DateTime? _lastEmit;
+  Future<void>? _pendingWalkingFlush;
 
   StepTrackingService({
     StepSensorAdapter? adapter,
@@ -93,7 +96,11 @@ class StepTrackingService {
         ResearchWalkingStepSensorAdapter(fallback: _osAdapter);
     _runningResearchAdapter =
         runningResearchAdapter ??
-        ResearchWalkingStepSensorAdapter(fallback: _osAdapter, running: true);
+        ResearchWalkingStepSensorAdapter(
+          fallback: _osAdapter,
+          running: true,
+          preferOperatingSystem: true,
+        );
   }
 
   /// Stream emitting active workout step counts (backward compatible).
@@ -168,9 +175,11 @@ class StepTrackingService {
             _ => null,
           }
         : null;
+    final generation = ++_trackingGeneration;
+    final adapter = _adapter;
     _isTracking = true;
     await _pendingStop;
-    if (!_isTracking) return;
+    if (generation != _trackingGeneration) return;
     _isPaused = false;
     _baselineSteps = -1;
     _lastRawSteps = -1;
@@ -188,7 +197,7 @@ class StepTrackingService {
 
     _cadenceCalculator.reset();
 
-    if (_adapter.requiresSystemPermissions) {
+    if (adapter.requiresSystemPermissions) {
       if (kIsWeb) {
         debugPrint('[Steps] step tracking hardware skipped on web');
         return;
@@ -197,27 +206,58 @@ class StepTrackingService {
       try {
         await ensurePermissionsOrThrow();
       } catch (e) {
-        _isTracking = false;
+        if (generation == _trackingGeneration) _isTracking = false;
         debugPrint('[Steps] permission error on startTracking: $e');
         rethrow;
       }
     }
 
-    await _sensorSub?.cancel();
-    _sensorSub = null;
-
+    if (generation != _trackingGeneration) return;
+    StreamSubscription<StepSensorSample>? subscription;
+    StreamSubscription<OakActivityObservation>? activitySubscription;
     try {
-      _sensorSub = _adapter.sampleStream.listen(
-        _onSensorSample,
-        onError: (err) => debugPrint('[Steps] sensor stream error: $err'),
+      subscription = adapter.sampleStream.listen(
+        (sample) {
+          if (generation == _trackingGeneration) _onSensorSample(sample);
+        },
+        onError: (err) {
+          if (generation == _trackingGeneration) {
+            debugPrint('[Steps] sensor stream error: $err');
+          }
+        },
         cancelOnError: false,
       );
-      await _adapter.startStream();
-      debugPrint('[Steps] step sensor subscription active');
+      _sensorSub = subscription;
+      if (identical(adapter, _researchAdapter)) {
+        activitySubscription = _researchAdapter.oakActivityStream.listen(
+          (observation) {
+            if (generation == _trackingGeneration && _isTracking && !_isPaused) {
+              _emitUpdate(
+                delta: 0,
+                timestamp: observation.capturedAt,
+                capturedAt: observation.capturedAt,
+                source: StepSensorSource.forestOak,
+                oakActivity: observation.epoch,
+              );
+            }
+          },
+        );
+        _oakActivitySub = activitySubscription;
+      }
+      await adapter.startStream();
+      if (generation == _trackingGeneration) {
+        debugPrint('[Steps] step sensor subscription active');
+      }
     } catch (e) {
-      await _sensorSub?.cancel();
-      _sensorSub = null;
-      _isTracking = false;
+      if (generation == _trackingGeneration) {
+        _sensorSub = null;
+        _oakActivitySub = null;
+        _isTracking = false;
+        _pendingStop = _releaseSensor(
+          adapter, subscription, activitySubscription,
+        );
+        await _pendingStop;
+      }
       debugPrint('[Steps] adapter start failed: $e');
       rethrow;
     }
@@ -228,6 +268,7 @@ class StepTrackingService {
   void pauseTracking([DateTime? timestamp]) {
     if (!_isTracking || _isPaused) return;
 
+    _activeResearchAdapter?.flushWalkingBout();
     final now = timestamp ?? _lastEventTime ?? DateTime.now();
     _isPaused = true;
     _activeResearchAdapter?.resetSegment();
@@ -251,6 +292,7 @@ class StepTrackingService {
 
     _isPaused = false;
     _activeResearchAdapter?.resetSegment();
+    _activeResearchAdapter?.resumeWalkingBouts();
     _lastResumeTime = timestamp;
     _cadenceCalculator.reset();
 
@@ -264,11 +306,18 @@ class StepTrackingService {
     debugPrint(
       '[Steps] stopTracking (final active=$_activeWorkoutSteps, offset=$_pausedStepsOffset)',
     );
+    _trackingGeneration++;
     _isTracking = false;
     _isPaused = false;
-    _sensorSub?.cancel();
+    final subscription = _sensorSub;
     _sensorSub = null;
-    _pendingStop = _adapter.stopStream();
+    final activitySubscription = _oakActivitySub;
+    _oakActivitySub = null;
+    final adapter = _adapter;
+    // An older stop can still own this adapter when stop is called again.
+    _pendingStop = _pendingStop.then(
+      (_) => _releaseSensor(adapter, subscription, activitySubscription),
+    );
 
     _baselineSteps = -1;
     _lastRawSteps = -1;
@@ -286,10 +335,52 @@ class StepTrackingService {
     _cadenceCalculator.reset();
   }
 
+  Future<void> _releaseSensor(
+    StepSensorAdapter adapter,
+    StreamSubscription<StepSensorSample>? subscription,
+    StreamSubscription<OakActivityObservation>? activitySubscription,
+  ) async {
+    try {
+      await Future.wait<void>([
+        if (subscription != null) subscription.cancel(),
+        if (activitySubscription != null) activitySubscription.cancel(),
+        adapter.stopStream(),
+      ]);
+    } catch (error) {
+      debugPrint('[Steps] sensor stop failed: $error');
+    }
+  }
+
+  /// Waits for the last detected steps to reach the workout subscriber before
+  /// the caller pauses or freezes its persisted state.
+  Future<void>? flushPendingWalkingSteps() {
+    if (_pendingWalkingFlush != null) return _pendingWalkingFlush;
+    if (!_isTracking ||
+        _isPaused ||
+        _activeResearchAdapter?.flushWalkingBout() != true) {
+      return null;
+    }
+    return _pendingWalkingFlush = Future<void>.delayed(
+      Duration.zero,
+    ).whenComplete(() => _pendingWalkingFlush = null);
+  }
+
   // Sample Processing
 
   void _onSensorSample(StepSensorSample sample) {
     if (!_isTracking) return;
+    if (sample.observedXuSteps > 0) {
+      if (!_isPaused) {
+        _emitUpdate(
+          delta: 0,
+          timestamp: sample.timestamp,
+          capturedAt: sample.capturedAt,
+          source: StepSensorSource.xuRunning,
+          observedXuSteps: sample.observedXuSteps,
+        );
+      }
+      return;
+    }
 
     final rawSteps = sample.rawSteps;
     final now = sample.timestamp;
@@ -306,7 +397,13 @@ class StepTrackingService {
         '[Steps] baseline=$_baselineSteps at $now (source=${sample.source})',
       );
       _emit(0, now);
-      _emitUpdate(delta: 0, timestamp: now, source: sample.source);
+      _emitUpdate(
+        delta: 0,
+        timestamp: now,
+        source: sample.source,
+        capturedAt: sample.capturedAt,
+        motionIntervals: sample.motionIntervals,
+      );
       return;
     }
 
@@ -326,6 +423,7 @@ class StepTrackingService {
 
     // 3. Duplicate packet rejection
     if (rawDelta == 0 &&
+        sample.motionIntervals.isEmpty &&
         _lastEventTime != null &&
         now.isAtSameMomentAs(_lastEventTime!)) {
       debugPrint(
@@ -362,18 +460,29 @@ class StepTrackingService {
       // Raw IMU sends periodic heartbeats even when there are no steps.
       // Publish the decay and provenance without manufacturing a step.
       if (_activeResearchAdapter != null) {
-        _emitUpdate(delta: 0, timestamp: now, source: sample.source);
+        _emitUpdate(
+          delta: 0,
+          timestamp: now,
+          source: sample.source,
+          capturedAt: sample.capturedAt,
+          motionIntervals: sample.motionIntervals,
+        );
       }
       return;
     }
 
+    // Native cumulative counters may report stale batched spikes. Research
+    // detectors emit their own confirmed steps.
     // 5. Spike filtering with Batch Burst Awareness:
     // Physical human limit is _kMaxStepsPerSec (4.5 st/s = 270 spm).
     // However, hardware sensor hubs (Android HAL / CoreMotion) deliver batched updates.
     // In low-latency bursts, a normal stride burst of <= 5 steps can arrive within a small interval (< 1s).
     // We only reject if rawDelta > 5 (cannot be a single stride/micro-batch burst)
     // AND the rate over elapsed time exceeds _kMaxStepsPerSec.
-    if (_lastEventTime != null) {
+    if (sample.source != StepSensorSource.forestOak &&
+        sample.source != StepSensorSource.oxfordWpd &&
+        sample.source != StepSensorSource.xuRunning &&
+        _lastEventTime != null) {
       final elapsedSec =
           now.difference(_lastEventTime!).inMilliseconds / 1000.0;
       if (rawDelta > 5 && elapsedSec > 0) {
@@ -419,7 +528,13 @@ class StepTrackingService {
     );
 
     _emit(_activeWorkoutSteps, now);
-    _emitUpdate(delta: rawDelta, timestamp: now, source: sample.source);
+    _emitUpdate(
+      delta: rawDelta,
+      timestamp: now,
+      source: sample.source,
+      capturedAt: sample.capturedAt,
+      motionIntervals: sample.motionIntervals,
+    );
   }
 
   void _updateAverageCadence(DateTime now) {
@@ -453,6 +568,10 @@ class StepTrackingService {
     required DateTime timestamp,
     required StepSensorSource source,
     bool? isCadenceAvailable,
+    List<StepMotionInterval> motionIntervals = const [],
+    DateTime? capturedAt,
+    int observedXuSteps = 0,
+    OakActivityEpoch? oakActivity,
   }) {
     if (!_updateController.isClosed) {
       _updateController.add(
@@ -465,6 +584,10 @@ class StepTrackingService {
           timestamp: timestamp,
           isPaused: _isPaused,
           source: source,
+          motionIntervals: motionIntervals,
+          capturedAt: capturedAt,
+          observedXuSteps: observedXuSteps,
+          oakActivity: oakActivity,
           isCadenceAvailable: isCadenceAvailable ?? this.isCadenceAvailable,
         ),
       );

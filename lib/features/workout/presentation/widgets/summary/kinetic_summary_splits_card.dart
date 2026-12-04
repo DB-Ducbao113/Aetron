@@ -10,12 +10,14 @@ class KineticSummarySplitsCard extends StatelessWidget {
   final List<WorkoutLapSplit> lapSplits;
   final bool useMetricUnits;
   final AppLanguage currentLang;
+  final bool showSpeed;
 
   const KineticSummarySplitsCard({
     super.key,
     required this.lapSplits,
     required this.useMetricUnits,
     required this.currentLang,
+    this.showSpeed = false,
   });
 
   @override
@@ -32,13 +34,14 @@ class KineticSummarySplitsCard extends StatelessWidget {
     int fastestIndex = -1;
 
     for (final split in lapSplits) {
-      if (split.paceMinPerKm > 0) {
-        if (split.paceMinPerKm < minPace) {
-          minPace = split.paceMinPerKm;
+      final pace = WorkoutFormatters.splitOrderingPace(split, showSpeed: showSpeed);
+      if (pace > 0) {
+        if (pace < minPace) {
+          minPace = pace;
           fastestIndex = split.index;
         }
-        if (split.paceMinPerKm > maxPace) {
-          maxPace = split.paceMinPerKm;
+        if (pace > maxPace) {
+          maxPace = pace;
         }
       }
     }
@@ -71,7 +74,7 @@ class KineticSummarySplitsCard extends StatelessWidget {
                 ],
               ),
               Text(
-                '${lapSplits.length} ${currentLang == AppLanguage.vi ? 'chặng' : 'splits'}',
+                WorkoutFormatters.formatSplitCount(lapSplits.length, currentLang),
                 style: KineticTypography.bodySmall.copyWith(
                   color: colors.textMuted,
                 ),
@@ -96,28 +99,65 @@ class KineticSummarySplitsCard extends StatelessWidget {
             itemBuilder: (context, i) {
               final split = lapSplits[i];
               final isFastest = split.index == fastestIndex;
-              final double paceRatio = maxPace > minPace
-                  ? 1.0 - ((split.paceMinPerKm - minPace) / (maxPace - minPace)).clamp(0.0, 0.7)
+              final pace = WorkoutFormatters.splitOrderingPace(split, showSpeed: showSpeed);
+              final double paceRatio = pace <= 0
+                  ? 0.0
+                  : maxPace > minPace
+                  ? 1.0 - ((pace - minPace) / (maxPace - minPace)).clamp(0.0, 0.7)
                   : 1.0;
 
-              final formattedPace = WorkoutFormatters.formatPaceFromSecondsPerKm(
-                split.paceMinPerKm * 60,
-                useMetric: useMetricUnits,
+              final formattedRate = showSpeed
+                  ? WorkoutFormatters.formatSplitSpeed(split, useMetric: useMetricUnits)
+                  : WorkoutFormatters.formatSplitPace(split.paceMinPerKm, useMetric: useMetricUnits);
+              final splitDuration = WorkoutFormatters.formatDurationFromSeconds(
+                split.durationSeconds,
               );
-              final splitDuration = WorkoutFormatters.formatDurationFromSeconds(split.durationSeconds);
+              final isFullKm = (split.distanceKm - 1.0).abs() < 0.01;
+              final imperialDistanceLabel =
+                  '${WorkoutFormatters.kmToMi(split.distanceKm).toStringAsFixed(2)} mi';
 
               return Row(
                 children: [
-                  // Split Index
+                  // Split Index — preserves 1.0 km split basis in imperial display
                   SizedBox(
-                    width: 44,
-                    child: Text(
-                      '${useMetricUnits ? "Km" : "Mi"} ${split.index}',
-                      style: KineticTypography.bodySmall.copyWith(
-                        color: isFastest ? colors.primary : colors.textSecondary,
-                        fontWeight: isFastest ? FontWeight.w700 : FontWeight.w500,
-                      ),
-                    ),
+                    width: useMetricUnits ? 48 : 60,
+                    child: useMetricUnits
+                        ? Text(
+                            isFullKm
+                                ? 'Km ${split.index}'
+                                : '${split.distanceKm.toStringAsFixed(2)} km',
+                            style: KineticTypography.bodySmall.copyWith(
+                              color: isFastest
+                                  ? colors.primary
+                                  : colors.textSecondary,
+                              fontWeight: isFastest
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
+                            ),
+                          )
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                '${currentLang == AppLanguage.vi ? 'Chặng' : 'Split'} ${split.index}',
+                                style: KineticTypography.caption.copyWith(
+                                  color: isFastest
+                                      ? colors.primary
+                                      : colors.textSecondary,
+                                  fontWeight: isFastest
+                                      ? FontWeight.w700
+                                      : FontWeight.w600,
+                                ),
+                              ),
+                              Text(
+                                imperialDistanceLabel,
+                                style: KineticTypography.caption.copyWith(
+                                  color: colors.textMuted,
+                                ),
+                              ),
+                            ],
+                          ),
                   ),
 
                   // Pace progress bar
@@ -173,7 +213,7 @@ class KineticSummarySplitsCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Text(
-                        formattedPace,
+                        formattedRate,
                         style: KineticTypography.bodySmall.copyWith(
                           color: isFastest ? colors.primary : colors.textPrimary,
                           fontWeight: FontWeight.w700,

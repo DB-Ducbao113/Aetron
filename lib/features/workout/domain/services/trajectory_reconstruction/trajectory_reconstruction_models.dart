@@ -29,13 +29,15 @@ enum ReconstructionGapType {
 
 /// Algorithm method used for trajectory gap reconstruction.
 enum ReconstructionMethod {
-  /// Monotone Piecewise Cubic Hermite Interpolating Polynomial (Fritsch & Carlson, 1980).
-  /// Preserves continuous curvature and tangent derivatives on curves and athletic tracks.
+  /// Per-gap kinematic Hermite interpolation with a monotonicity limiter.
   monotonePchip,
 
   /// Linear chord interpolation on coordinates.
   /// Lightweight and effective on straight-line road segments without curvature.
   linearChord,
+
+  /// Fritsch–Carlson (1980) §4 with Bessel slopes and the S2 limiter.
+  fritschCarlsonS2,
 }
 
 /// A trajectory point resulting from the P03 reconstruction stage.

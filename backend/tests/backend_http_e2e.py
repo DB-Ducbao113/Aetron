@@ -1,9 +1,11 @@
 """HTTP regression on an isolated LOCAL Supabase only.
 
 Usage: python3 tests/backend_http_e2e.py .aetron-e2e-20261120
+Append --hervanta-zip PATH to replay published device measurements.
 Requires migrated, disposable Supabase stack and cached Deno dependencies.
 No external AI or email requests; no production credentials are read.
 """
+import argparse
 import contextlib
 import datetime as dt
 import hashlib
@@ -21,9 +23,15 @@ import urllib.error
 import urllib.request
 import uuid
 
+from hervanta_gps_cases import hervanta_cases
+
 
 ROOT = Path(__file__).resolve().parents[1]
-QA = Path(sys.argv[1]).resolve()
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("workspace", type=Path)
+parser.add_argument("--hervanta-zip", type=Path)
+args = parser.parse_args()
+QA = args.workspace.resolve()
 if not QA.is_relative_to(ROOT) or not QA.name.startswith(".aetron-e2e-"):
     raise SystemExit("Use a disposable .aetron-e2e-* workspace under backend")
 if not (QA / "supabase/config.toml").is_file():
@@ -139,28 +147,152 @@ with function("workouts-end") as url:
               "distance_km": .002, "avg_speed_kmh": 2.4, "calories_kcal": 1, "steps": 3}
     request(url, 404, finish, other_token)
     request(url, 200, finish, token)
-jobs = rest("workout_processing_jobs?workout_id=eq." + wid, 200, service)
-assert len(jobs) == 1 and jobs[0]["status"] == "queued"
-job = jobs[0]["id"]
-nonce = str(uuid.uuid4())
-rest("workout_processing_jobs?id=eq." + job, 204, service,
-     {"dispatch_nonce": nonce, "dispatch_attempt_count": 1}, "PATCH")
-ts = str(int(time.time()))
-signature = hmac.new(fixture_key.encode(),
-                     "\n".join(["deterministic-finalize-worker", job, wid, nonce, ts]).encode(),
-                     hashlib.sha256).hexdigest()
-payload = {"job_id": job, "workout_id": wid, "dispatch_nonce": nonce}
-headers = {"X-Aetron-Worker-Timestamp": ts, "X-Aetron-Worker-Signature": signature}
-with function("deterministic-finalize-worker") as url:
-    request(url, 401, payload)
-    request(url, 200, payload, extra=headers)
-    assert request(url, 200, payload, extra=headers)["status"] == "noop"
-job_after = rest("workout_processing_jobs?id=eq." + job, 200, service)[0]
-session = rest("workout_sessions?id=eq." + wid, 200, token)[0]
-assert job_after["status"] == "completed" and job_after["attempt_count"] == 1
-assert job_after["dispatch_nonce"] is None and session["metrics_version"] == 2
-assert session["processing_status"] == "client_finalized"
+
+
+def run_finalize(workout_id):
+    jobs = rest("workout_processing_jobs?workout_id=eq." + workout_id, 200, service)
+    assert len(jobs) == 1 and jobs[0]["status"] == "queued"
+    job = jobs[0]["id"]
+    nonce = str(uuid.uuid4())
+    rest("workout_processing_jobs?id=eq." + job, 204, service,
+         {"dispatch_nonce": nonce, "dispatch_attempt_count": 1}, "PATCH")
+    ts = str(int(time.time()))
+    signature = hmac.new(fixture_key.encode(),
+                         "\n".join(["deterministic-finalize-worker", job, workout_id, nonce, ts]).encode(),
+                         hashlib.sha256).hexdigest()
+    payload = {"job_id": job, "workout_id": workout_id, "dispatch_nonce": nonce}
+    headers = {"X-Aetron-Worker-Timestamp": ts, "X-Aetron-Worker-Signature": signature}
+    with function("deterministic-finalize-worker") as url:
+        request(url, 401, payload)
+        request(url, 200, payload, extra=headers)
+        assert request(url, 200, payload, extra=headers)["status"] == "noop"
+    job_after = rest("workout_processing_jobs?id=eq." + job, 200, service)[0]
+    session = rest("workout_sessions?id=eq." + workout_id, 200, token)[0]
+    assert job_after["status"] == "completed" and job_after["attempt_count"] == 1
+    assert job_after["dispatch_nonce"] is None and session["metrics_version"] == 2
+    assert session["processing_status"] == "client_finalized"
+    return session
+
+
+run_finalize(wid)
 print("PASS: workout finish, signed worker, replay rejection and finalized metrics", flush=True)
+
+with function("workouts-start") as url:
+    recorded_id = request(url, 200, {
+        "activity_type": "walking", "mode": "outdoor",
+    }, token)["workout_id"]
+recorded_row = "workout_sessions?id=eq." + recorded_id
+recorded_km, recorded_kcal = .0425, 4
+with function("workouts-end") as url:
+    request(url, 200, {
+        "workout_id": recorded_id, "duration_sec": 60, "moving_time_sec": 60,
+        "distance_km": recorded_km, "avg_speed_kmh": 2.55,
+        "calories_kcal": recorded_kcal, "steps": 0,
+    }, token)
+with function("gps-track") as url:
+    request(url, 200, [{**point, "workout_id": recorded_id} for point in points], token)
+rest(recorded_row, 204, token, {"client_research_result_json": {
+    "version": 1, "session_id": recorded_id, "activity_type": "walking",
+    "mode": "outdoor", "distance_km": recorded_km, "duration_sec": 60,
+    "moving_time_sec": 60, "steps": 0, "calories_kcal": recorded_kcal,
+    "audit": {
+        "scientific_result_version": 1, "raw_gps_fix_count": len(points),
+        "distance_selection_policy": "recorded_gps_distance", "live_distance_km": recorded_km,
+    },
+}}, "PATCH")
+recorded_result = run_finalize(recorded_id)
+assert recorded_result["distance_km"] == recorded_km
+assert recorded_result["calories_kcal"] == recorded_kcal
+recorded_audit = recorded_result["route_match_metrics_json"]["client_scientific_reconciliation"]
+assert recorded_audit["server_raw_distance_km"] != recorded_km
+assert recorded_audit["selected"] and not recorded_audit["exact_replay"]
+print("PASS: GPS audit is separate from synchronized distance and calories", flush=True)
+
+with function("workouts-start") as url:
+    stationary = request(url, 200, {"activity_type": "walking", "mode": "outdoor"}, token)
+stationary_id = stationary["workout_id"]
+with function("workouts-end") as url:
+    request(url, 200, {"workout_id": stationary_id, "duration_sec": 60, "moving_time_sec": 60,
+                       "distance_km": .09, "avg_speed_kmh": 5.4, "calories_kcal": 10,
+                       "steps": 120}, token)
+stationary_row_path = "workout_sessions?id=eq." + stationary_id
+ended_at = dt.datetime.fromisoformat(rest(stationary_row_path, 200, token)[0]["ended_at"])
+started_at = ended_at - dt.timedelta(seconds=60)
+rest(stationary_row_path, 204, service, {"started_at": started_at.isoformat()}, "PATCH")
+stationary_points = [{"workout_id": stationary_id,
+                     "timestamp": (started_at + dt.timedelta(seconds=second)).isoformat(),
+                     "latitude": 0.0, "longitude": 0.0,
+                     "accuracy": 5, "speed": 0} for second in range(61)]
+with function("gps-track") as url:
+    assert request(url, 200, stationary_points, token)["count"] == 61
+stationary_result = run_finalize(stationary_id)
+assert stationary_result["route_match_metrics_json"]["workout_validity_status"] == "unverified"
+assert stationary_result["route_match_metrics_json"].get("workout_validity_reason") is None
+assert stationary_result["distance_km"] == 0
+assert stationary_result["steps"] == 120
+assert stationary_result["moving_time_sec"] == 60
+print("PASS: outdoor step claim without a GPS route is unverified and retains steps", flush=True)
+
+
+def replay_hervanta(archive):
+    outcomes = []
+    for case, reference_stationary, points in hervanta_cases(archive):
+        duration = round((points[-1][0] - points[0][0]) / 1000)
+        with function("workouts-start") as url:
+            wid_replay = request(url, 200, {"activity_type": "walking", "mode": "outdoor"}, token)["workout_id"]
+        row_path = "workout_sessions?id=eq." + wid_replay
+        with function("workouts-end") as url:
+            request(url, 200, {
+                "workout_id": wid_replay, "duration_sec": duration,
+                "moving_time_sec": duration, "distance_km": .0015 * duration,
+                "avg_speed_kmh": 5.4, "calories_kcal": duration // 6,
+                "steps": 2 * duration,
+            }, token)
+        ended = dt.datetime.fromisoformat(rest(row_path, 200, token)[0]["ended_at"])
+        end_ms = points[-1][0]
+
+        def timestamp(source_ms):
+            return (ended + dt.timedelta(milliseconds=source_ms - end_ms)).isoformat(
+                timespec="milliseconds",
+            )
+
+        rest(row_path, 204, service, {"started_at": timestamp(points[0][0])}, "PATCH")
+        with function("gps-track") as url:
+            for offset in range(0, len(points), 500):
+                batch = [
+                    {**fields, "workout_id": wid_replay, "timestamp": timestamp(source_ms)}
+                    for source_ms, fields in points[offset:offset + 500]
+                ]
+                assert request(url, 200, batch, token)["count"] == len(batch)
+        session = run_finalize(wid_replay)
+        metrics = session["route_match_metrics_json"]
+        outcome = {
+            "case": case, "reference_stationary": reference_stationary,
+            "seconds": duration, "gps_fixes": len(points),
+            "missing_speed_fixes": sum(fields["speed"] is None for _, fields in points),
+            "status": metrics["workout_validity_status"],
+            "reason": metrics.get("workout_validity_reason"),
+            **{k: session[k] for k in ("distance_km", "steps", "calories_kcal", "moving_time_sec")},
+        }
+        if outcome["reason"] == "stationary_gps":
+            assert outcome["status"] == "unverified"
+            assert all(outcome[k] == 0 for k in ("distance_km", "steps", "calories_kcal", "moving_time_sec"))
+        outcomes.append(outcome)
+        print("HERVANTA " + json.dumps(outcome), flush=True)
+    assert len(outcomes) == 9
+    for reference_stationary in (True, False):
+        group = [r for r in outcomes if r["reference_stationary"] == reference_stationary]
+        summary = {
+            "reference_stationary": reference_stationary,
+            "cases": len(group),
+            "stationary_gps": sum(r["reason"] == "stationary_gps" for r in group),
+            "unverified": sum(r["status"] == "unverified" for r in group),
+        }
+        print("HERVANTA SUMMARY " + json.dumps(summary), flush=True)
+
+
+if args.hervanta_zip is not None:
+    replay_hervanta(args.hervanta_zip)
 
 with function("generate-workout-insight") as url:
     data = {"workout_id": wid, "language": "vi"}

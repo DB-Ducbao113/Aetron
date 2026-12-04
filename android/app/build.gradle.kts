@@ -14,6 +14,13 @@ if (keystorePropertiesFile.exists()) {
 }
 val hasReleaseSigning = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
     .all { key -> !keystoreProperties.getProperty(key).isNullOrEmpty() }
+val allowDebugSigning = providers.environmentVariable("AETRON_ALLOW_DEBUG_SIGNING").orNull == "true"
+
+androidComponents {
+    beforeVariants(selector().withBuildType("release")) { variant ->
+        variant.enable = hasReleaseSigning || allowDebugSigning
+    }
+}
 
 android {
     namespace = "com.aetron.app"

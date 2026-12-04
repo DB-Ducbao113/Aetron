@@ -1,0 +1,26 @@
+{
+  "walking": {
+    "input_sha256": "30f2ce493b6f613d5a6e21112cbda5b69fec102a9c9f5f974c48ffe69e558e4b",
+    "reference_sha256": "c170f972b5a8b41ce4540cf23ce87dc3ba574d375f2a7cbf02e57871219be36a",
+    "windows": {
+      "Caramaschi": 203
+    },
+    "ids_sha256": "4aaddfb308e58f8af603a516173eeebd36a37e8cfb28c50be7aeb0f3a450866c"
+  },
+  "running": {
+    "input_sha256": "d1d2cce1d7633c0f27b8ec535df4cf9fdd889f7a9b83cf5c750daa9233ce3bfd",
+    "reference_sha256": "5b20567aaf79cc6963afbf7328d55f111cfa0fcb69987aa7d7a5bb5b5e23bfe6",
+    "windows": {
+      "SHL": 88
+    },
+    "ids_sha256": "0adf5bef23ac57833d409314d68b564bc8a7cc906d18fdb22505a17507a42506"
+  },
+  "cycling": {
+    "input_sha256": "2eb38cc6c3bc0a50a19d7f6991e32e3ee48db6b83fde4e82098a0c9c514257d1",
+    "reference_sha256": "1a11e13ba4f18cc2c77f4faae207ed7282134cab7e3941908587147fc2dcace6",
+    "windows": {
+      "TuWienBike": 28
+    },
+    "ids_sha256": "d8edeaddcc9f1563863e0083b8ab884c8c0466d72ba5db803243ff875f15c711"
+  }
+}

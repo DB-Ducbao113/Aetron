@@ -1,0 +1,50 @@
+--- a/tooling/verification/p6_ms/consumer_test.dart
++++ b/tooling/verification/p6_ms/consumer_test.dart
+@@ -224 +224 @@
+-  final snapshot = MotionCoverageSnapshot(
++  final unownedSnapshot = MotionCoverageSnapshot(
+@@ -240,0 +241,31 @@
++  // Supply the same frozen numerical controls with explicit synthetic GPS
++  // distance and time ownership. Leave all original assertions unchanged.
++  var snapshot = unownedSnapshot;
++  if (c.basis == 'matched') {
++    final activeUs = c.elapsed * 1000;
++    final accounting = WorkoutMotionAccounting();
++    accounting.changeLane('gps', _origin, elapsedActiveUs: 0);
++    accounting.recordGpsAnchor(_origin, _origin, elapsedActiveUs: 0);
++    for (var ms = 1000; ms < c.elapsed; ms += 1000) {
++      accounting.addGpsMovementTick(
++        _origin.add(Duration(milliseconds: ms)),
++        elapsedActiveUs: ms * 1000,
++      );
++    }
++    final captured = _origin.add(Duration(milliseconds: c.elapsed));
++    accounting.recordGpsAnchor(
++      captured,
++      captured,
++      elapsedActiveUs: activeUs,
++      distanceMeters: c.meters,
++      canSupportMotion: true,
++    );
++    accounting.addGpsMovementTick(captured, elapsedActiveUs: activeUs);
++    snapshot = accounting.buildSnapshot(
++      elapsedActiveUs: activeUs,
++      manualPausedUs: pauseMs * 1000,
++    );
++    if (!snapshot.matchesGpsDistanceKm(c.meters / 1000.0)) {
++      throw StateError('Frozen control lacks synthetic co-owned GPS support');
++    }
++  }
+@@ -417,3 +448,2 @@
+-        _read(
+-          WorkoutRemoteDataSource.decodeRemoteSession(malformed),
+-        ).isMalformed,
++        _read(WorkoutRemoteDataSource.decodeRemoteSession(malformed))
++            .isMalformed,
+@@ -457,3 +487,3 @@
+-      final records =
+-          jsonDecode(File(workerReadback!).readAsStringSync())
+-              as Map<String, dynamic>;
++      final records = jsonDecode(
++        File(workerReadback!).readAsStringSync(),
++      ) as Map<String, dynamic>;

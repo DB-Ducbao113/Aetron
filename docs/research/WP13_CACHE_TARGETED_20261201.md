@@ -1,0 +1,7 @@
+# WP-13 ordered GPS cache and pressure observation
+
+The approved Record replay exercises IOD raw GPS fan-out and barometer delivery. Record's route gate runs after raw GPS reaches IOD. The 9 s capture admitted at receipt 2.970 s suppressed a recent usable fix until its timestamp arrived. X01 still published 1012.5 hPa after invalid input. Capture age was unavailable in the app snapshot and 9.801 s in the evaluator at 10.001 s. [WP-12 runtime trace](WP12_RECORD_TARGETED_20261201.md) · [GPS propagation](../../lib/features/workout/presentation/screens/record/record_providers.dart#L1355-L1417) · [Pressure branch](../../lib/features/iod/data/datasources/iod_sensor_acquisition_service.dart#L115-L142)
+
+**Proposed engineering correction.** The detached patch retains the first GPS fix for a capture timestamp and protects the cache against older or future replacement. It keeps the existing snapshot age rule. Three isolated deterministic cases use the approved C04 Walking A-B subset, one for each conflict type. Baseline **0/3** passes. Patched **14 passed, 1 optional CIOD run skipped**, including all three cases and existing advice invariants. [Patch and regression](wp13_iod_gps_cache_order_proposal_20261201.patch) · [Evidence](wp13_cache_targeted_results_20261201.json)
+
+The proposal acts at IOD GPS ingestion. It requires a physical timebase check before promotion. Pressure needs explicit capture provenance and a defensible freshness rule. **KEEP advisory-only authority** and **DEFER default changes**. Protected evaluation remains blocked.

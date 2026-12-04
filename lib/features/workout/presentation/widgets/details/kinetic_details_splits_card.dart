@@ -9,12 +9,14 @@ class KineticDetailsSplitsCard extends StatelessWidget {
   final List<WorkoutLapSplit> lapSplits;
   final bool useMetricUnits;
   final AppLanguage currentLang;
+  final bool showSpeed;
 
   const KineticDetailsSplitsCard({
     super.key,
     required this.lapSplits,
     required this.useMetricUnits,
     required this.currentLang,
+    this.showSpeed = false,
   });
 
   @override
@@ -31,18 +33,21 @@ class KineticDetailsSplitsCard extends StatelessWidget {
     int fastestIndex = -1;
 
     for (final split in lapSplits) {
-      if (split.paceMinPerKm > 0) {
-        if (split.paceMinPerKm < minPace) {
-          minPace = split.paceMinPerKm;
+      final pace = WorkoutFormatters.splitOrderingPace(split, showSpeed: showSpeed);
+      if (pace > 0) {
+        if (pace < minPace) {
+          minPace = pace;
           fastestIndex = split.index;
         }
-        if (split.paceMinPerKm > maxPace) {
-          maxPace = split.paceMinPerKm;
+        if (pace > maxPace) {
+          maxPace = pace;
         }
       }
     }
 
-    final unitLabel = WorkoutFormatters.distanceUnitLabel(useMetric: useMetricUnits).toUpperCase();
+    final headerCountLabel = useMetricUnits && !showSpeed
+        ? '${lapSplits.length} KM'
+        : WorkoutFormatters.formatSplitCount(lapSplits.length, currentLang);
 
     return KineticCard(
       useLiquidGlass: true,
@@ -72,7 +77,7 @@ class KineticDetailsSplitsCard extends StatelessWidget {
                 ],
               ),
               Text(
-                '${lapSplits.length} $unitLabel',
+                headerCountLabel,
                 style: KineticTypography.unitLabel.copyWith(
                   color: colors.textMuted,
                 ),
@@ -89,6 +94,7 @@ class KineticDetailsSplitsCard extends StatelessWidget {
               minPace: minPace,
               maxPace: maxPace,
               useMetricUnits: useMetricUnits,
+              showSpeed: showSpeed,
               colors: colors,
             ),
             if (split != lapSplits.last)
@@ -110,6 +116,7 @@ class _SplitRow extends StatelessWidget {
   final double minPace;
   final double maxPace;
   final bool useMetricUnits;
+  final bool showSpeed;
   final KineticColors colors;
 
   const _SplitRow({
@@ -118,22 +125,25 @@ class _SplitRow extends StatelessWidget {
     required this.minPace,
     required this.maxPace,
     required this.useMetricUnits,
+    required this.showSpeed,
     required this.colors,
   });
 
   @override
   Widget build(BuildContext context) {
-    final unitLabel = WorkoutFormatters.distanceUnitLabel(useMetric: useMetricUnits).toUpperCase();
-    final paceStr = WorkoutFormatters.formatSplitPace(
-      split.paceMinPerKm,
-      useMetric: useMetricUnits,
-    );
+    final formattedRate = showSpeed
+        ? WorkoutFormatters.formatSplitSpeed(split, useMetric: useMetricUnits)
+        : WorkoutFormatters.formatSplitPace(split.paceMinPerKm, useMetric: useMetricUnits);
+    final isFullKm = (split.distanceKm - 1.0).abs() < 0.01;
+    final imperialDistanceLabel =
+        '${WorkoutFormatters.kmToMi(split.distanceKm).toStringAsFixed(2)} mi';
 
     // Compute pace bar ratio
-    double barRatio = 0.5;
-    if (maxPace > minPace) {
-      barRatio = 1.0 - ((split.paceMinPerKm - minPace) / (maxPace - minPace)) * 0.7;
-    } else {
+    double barRatio = 0.0;
+    final pace = WorkoutFormatters.splitOrderingPace(split, showSpeed: showSpeed);
+    if (pace > 0 && maxPace > minPace) {
+      barRatio = 1.0 - ((pace - minPace) / (maxPace - minPace)) * 0.7;
+    } else if (pace > 0) {
       barRatio = 1.0;
     }
     barRatio = math.max(0.2, math.min(1.0, barRatio));
@@ -144,9 +154,9 @@ class _SplitRow extends StatelessWidget {
 
     return Row(
       children: [
-        // Lap Badge
+        // Lap Badge — preserves 1.0 km split basis even in imperial display
         Container(
-          width: 52,
+          width: useMetricUnits ? 52 : 62,
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
           decoration: BoxDecoration(
             color: isFastest
@@ -154,14 +164,38 @@ class _SplitRow extends StatelessWidget {
                 : colors.surface2,
             borderRadius: BorderRadius.circular(KineticTokens.radiusPill),
           ),
-          child: Text(
-            '$unitLabel ${split.index}',
-            style: KineticTypography.unitLabel.copyWith(
-              color: isFastest ? colors.primary : colors.textMuted,
-              fontWeight: FontWeight.w800,
-            ),
-            textAlign: TextAlign.center,
-          ),
+          child: useMetricUnits
+              ? Text(
+                  isFullKm
+                      ? 'KM ${split.index}'
+                      : '${split.distanceKm.toStringAsFixed(2)} KM',
+                  style: KineticTypography.unitLabel.copyWith(
+                    color: isFastest ? colors.primary : colors.textMuted,
+                    fontWeight: FontWeight.w800,
+                  ),
+                  textAlign: TextAlign.center,
+                )
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      '#${split.index}',
+                      style: KineticTypography.caption.copyWith(
+                        color: isFastest ? colors.primary : colors.textSecondary,
+                        fontWeight: FontWeight.w800,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    Text(
+                      imperialDistanceLabel,
+                      style: KineticTypography.caption.copyWith(
+                        color: isFastest ? colors.primary : colors.textMuted,
+                        fontWeight: FontWeight.w700,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
         ),
         const SizedBox(width: 10),
 
@@ -207,7 +241,7 @@ class _SplitRow extends StatelessWidget {
         SizedBox(
           width: 62,
           child: Text(
-            paceStr,
+            formattedRate,
             textAlign: TextAlign.right,
             style: KineticTypography.bodySmall.copyWith(
               color: isFastest ? colors.primary : colors.textPrimary,

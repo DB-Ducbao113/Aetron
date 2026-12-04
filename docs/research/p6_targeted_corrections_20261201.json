@@ -1,0 +1,786 @@
+{
+  "supervisor_pin": "0d21a17afb9a676e57f9c972168de302ac2a4396",
+  "independent_pin": "71f553a4eb4e3e3fadfa9ce0068b12dfe7cd101e",
+  "integrated_runtime": "6579d87ca5a98b16307905926d09b44c44c75d19",
+  "ownership_overlay_docs_pin": "63b2905876ce2d344d5a0783c970e0254cc917bf",
+  "schema_prototype_pin": "a5a66a40c62b1b060ed0545903c5816e9850d1c8",
+  "sdk": {
+    "flutter": "3.47.1 at 6655482ec0",
+    "dart": "3.13.1",
+    "deno": "2.9.7",
+    "physical_device": false
+  },
+  "inputs": {
+    "fixture_source": "71f553a4eb4e3e3fadfa9ce0068b12dfe7cd101e",
+    "historical_csvs": {
+      "exports/research_7_sessions/aetron_7_new_sessions_raw.csv": {
+        "sha256": "f167931a9d9e6a33c6e9a6c59c66b59adc1f04ca8e773be3b34a0a72aa9ce111",
+        "bytes": 114944
+      },
+      "exports/aetron_raw_gps_combined.csv": {
+        "sha256": "4352aaf43356ab1e7b5e0f4acd3ca8f20259417bde2b3f5bfbabf9c956d2a9c5",
+        "bytes": 2214282
+      }
+    },
+    "archive": {
+      "source_commit": "5af6f6a5e6b1dcd889d99d32703911ea8112bcaa",
+      "source_path": "exports/research_7_sessions/ios_device_backup_20261105",
+      "selection": "regular archived .isar and .bak files under the prior test's exact relative directory",
+      "fixture_identity": {
+        "count": 34,
+        "sha256": "afaa24ea9623bc9edb9e5a6f03a49bb957345944b3a38469840b048a14077e0e"
+      },
+      "actual_old_inputs_only": true,
+      "is_current_physical_validation": false,
+      "source_coordinates_or_identifiers_published": false,
+      "tested_by": "test/inspect_backups_test.dart",
+      "fixture_inventory_observed": true,
+      "logged_file_open_errors": 0
+    },
+    "checkpoints": {
+      "assets/models/iod/cap_alstm_3ch_ios_lightfree_w12_wbce.json": "39d9f0c67ef48e8fbb270426ba4eaede1b40e72999e5b0dce37009d720622c91",
+      "assets/models/iod/cap_alstm_4ch_mobile_w12_wbce.json": "02a9a1b0f012634a4de828f62a57c63df043874c49ec23a1a7270676be84c3d8",
+      "assets/models/iod/cap_alstm_6ch_android_motionfree_w12_wbce.json": "301596cb5f5817ca24601c3cf3bc47410f1985b13c6f36b73be24ccb42c7f7e0",
+      "assets/models/iod/cap_alstm_7ch_nosound_w12_wbce.json": "7585780fd15fa17e39207a5ab04ce808342cbe6de23d5c6eff9b6fd51de032df"
+    },
+    "cache_trees": {
+      "tooling/data/cap_alstm_weights": {
+        "count": 16,
+        "sha256": "a61cae97258869599934633d515469ba3ef17fedce2d24d688de1357230f8163"
+      },
+      "tooling/data/deepiod_weights": {
+        "count": 14,
+        "sha256": "97ef32f441cda0878fd7cc5c63aed183dc3c76d02d0c1709c34532b17bc9208e"
+      },
+      "tooling/step_benchmark/pedeval": {
+        "count": 181,
+        "sha256": "77081bbd11abd7433f06ad34885c5d168f50110253601d2b779afd9197db0623"
+      }
+    },
+    "pinned_routes": {
+      "walk": {
+        "sha256": "6980c4d675907022f215e467b7287974306cc1378dbe73e1b8af498d10278fc5",
+        "expected_count": 10
+      },
+      "cycle": {
+        "sha256": "9c69af8829def8df59b065744a9de0e7c84d2206374d33db3988b1138e131b0b",
+        "expected_count": 10
+      },
+      "cycle_phase_only": {
+        "sha256": "adbb8e172b4e8c046f7833b0f9368f902f36c3cf059ff203ba8f301505aed5d1",
+        "expected_count": 4
+      },
+      "pedroam": {
+        "sha256": "2be4ea3c54056aaa704b259b4c762336b389e1461d6bd7ce261a7a62fb712687",
+        "expected_count": 4
+      }
+    }
+  },
+  "test_runs": {
+    "alignment-adapted": {
+      "exit": 0,
+      "log_sha256": "89afde8535d879924c51e5bec3e88c967cbe13301861f23c72d3dff199928b51",
+      "passed": 9,
+      "skipped": 0,
+      "failed": 0
+    },
+    "alignment-frozen": {
+      "exit": 1,
+      "log_sha256": "a09631f3bfcbefdb527897b9090661e0780d7061de5d4058b74b18f4c6a6c506",
+      "passed": 7,
+      "skipped": 0,
+      "failed": 2
+    },
+    "alignment-worker": {
+      "exit": 0,
+      "output_sha256": "fc9f7804eda8d9d4eefb0710950f42248a8c6b8804019e6ff3f4a06899a28bb4"
+    },
+    "cadence": {
+      "exit": 0,
+      "log_sha256": "6887e585d6d5ce2c5e64fb540310476307fccfc0c5aab1919e47598edd54f3a7",
+      "passed": 3,
+      "skipped": 0,
+      "failed": 0
+    },
+    "capture": {
+      "exit": 0,
+      "log_sha256": "422a465b7c2d458ca9ef9ba80036d036b715e0313c0fd598850698ddf30a835c",
+      "passed": 4,
+      "skipped": 0,
+      "failed": 0
+    },
+    "d2": {
+      "exit": 0,
+      "log_sha256": "4640559df891b7c5a101759131afd1fff89b6b28e09e8c2624b53bf66e81a4fc",
+      "passed": 7,
+      "failed": 0
+    },
+    "deno-full": {
+      "exit": 0,
+      "log_sha256": "6a9f3a274c0f820ef1363bc7d4420a61804fa0542ead963e70f98cf53691b93c",
+      "passed": 147,
+      "failed": 0
+    },
+    "following": {
+      "exit": 0,
+      "log_sha256": "7b94175427e19d35b2568c53982a9495e73fa5360675ab258a27563081ff4f74",
+      "passed": 4,
+      "skipped": 0,
+      "failed": 0
+    },
+    "full-analyze": {
+      "exit": 0,
+      "log_sha256": "b3ceb2259fceeada61c98d0e8470648e45692b129c5e06aeaf1cb681da082d72"
+    },
+    "full-flutter": {
+      "exit": 1,
+      "passed": 1009,
+      "skipped": 24,
+      "failed": 3,
+      "failed_names": [
+        "Verify newly initialized phone database schema and write/read capability",
+        "stationary input with sensor noise and hand tremor yields no steps",
+        "Inspect live iPhone default.isar contents"
+      ],
+      "skip_names": [
+        "matches the original Oxford Java implementation on every author trace",
+        "real walking adapter on all 12 Oxford phone-validation recordings",
+        "local cache codec on public GPS replay output",
+        "Public IOD replay on ciod",
+        "Public IOD replay on har_pmd",
+        "Public IOD replay on advio",
+        "Inspect copied iPhone Isar and reconcile stale cloud sessions",
+        "ULISS masked GNSS gaps use handheld acceleration and independent foot trajectory",
+        "Brajdic\u2013Harle published traces and parameters versus Aetron step counting",
+        "same Brajdic\u2013Harle WPD parameters on independent Oxford traces",
+        "Brajdic\u2013Harle on labeled stationary phone shaking",
+        "Published and causal stop detection on held-out STAGA",
+        "Xu Sections 2\u20133 on all 25 constrained author traces",
+        "Xu Sections 2\u20133 on all 25 unconstrained author traces",
+        "Compare physical recording GPS sample identities",
+        "paired seed-42 stationary control reports counts and demands zero fixed emissions",
+        "duplicate, reset, gap and terminal frontier preserve capture order",
+        "App widget can be constructed",
+        "Renaudin cadence and Aetron indoor step length against ULISS stride labels",
+        "CIOD source labels replay through live classifier and workout hint policy",
+        "Oxford step variants on HAPT held-out stationary activities",
+        "CIOD original labels: legacy DeepIOD adaptations and live input gate",
+        "TU Wien walking shared masked epochs versus Fritsch\u2013Carlson",
+        "TU Wien cycling shared masked epochs versus Fritsch\u2013Carlson"
+      ],
+      "reporter_sha256": "e1de91c2196cdb8d2ac6535a7391fdddcccba9a6e685c9c85002f6fb50a44b19",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "future": {
+      "exit": 0,
+      "log_sha256": "089f3037a57e50d8eb3a98d5bc305c8e8fd2309ceedac20b080baf36b8d2dcf2",
+      "passed": 7,
+      "skipped": 0,
+      "failed": 0
+    },
+    "legacy-23": {
+      "exit": 0,
+      "output_sha256": "4b94330098dc3b26337008943009979fd337c9a26e438acdb6bf866c071c3170"
+    },
+    "legacy_energy": {
+      "exit": 0,
+      "log_sha256": "2c27a270aacd934bdd2fb15033f12e80d8766dd2fb817ec274ad00a4b896ee92",
+      "passed": 3,
+      "skipped": 0,
+      "failed": 0
+    },
+    "ms_dart": {
+      "exit": 1,
+      "log_sha256": "5b3071d1867faf6be2f3393a42cb845d1f54c2657f7c371e8c97f948029a27b1",
+      "passed": 19,
+      "skipped": 0,
+      "failed": 7
+    },
+    "ms_readback": {
+      "exit": 0,
+      "log_sha256": "e622d92dbd64f2c90911b4c3042875e7faaa29d91a6c4036836e1c27fd063a1b",
+      "passed": 1,
+      "skipped": 0,
+      "failed": 0
+    },
+    "ms_worker": {
+      "exit": 1,
+      "log_sha256": "75f74a80fd56967d38a72aafe2c753bd012076dec8df94ff598e656cc50b7633",
+      "passed": 48,
+      "failed": 4
+    },
+    "owned-deno": {
+      "exit": 0,
+      "log_sha256": "5ad4409f4d00f6a9b43fcac9ac7c85f0200db7d8e0ed3bc2a491aef71114f459",
+      "passed": 52,
+      "failed": 0
+    },
+    "owned-flutter": {
+      "exit": 0,
+      "log_sha256": "1a3d234c0ef90585d610d8ade823bcbf764a23d93a86e48beb89315bf25062a1",
+      "passed": 26,
+      "skipped": 0,
+      "failed": 0
+    },
+    "owned-readback": {
+      "exit": 0,
+      "log_sha256": "2799c077f66656158cba13ec3002a6c2e5a4806e0120713e4429a1680fff194d",
+      "passed": 1,
+      "skipped": 0,
+      "failed": 0
+    },
+    "pb-active-prospective": {
+      "exit": 1,
+      "log_sha256": "54a742b04a7d1f3bb65cc174286698f48c6a72455975ff5906aa198ceaf87087",
+      "passed": 6,
+      "failed": 1
+    },
+    "pb-frozen-worker": {
+      "exit": 1,
+      "log_sha256": "07c27f4151bff364c432156a8bcbb44371c2170c18a799fa80e33c78f0493080",
+      "passed": 2,
+      "failed": 2
+    },
+    "pb_dart": {
+      "exit": 0,
+      "log_sha256": "de828df31afb352c9edf95eb28bffc5a439961e0ed36a180b86a036277f3544a",
+      "passed": 4,
+      "skipped": 0,
+      "failed": 0
+    },
+    "prototype-combined": {
+      "exit": 0,
+      "log_sha256": "c07c0faa842e7917ac2d7f768f5df3002b574b17b5d91916446fa899d9ca216f",
+      "passed": 10,
+      "failed": 0
+    },
+    "route-cycle": {
+      "exit": 0,
+      "output_sha256": "8db8e85b88d546fae467507cd61c3fdcdfcb84442b2eca7e109bf0fba720557f"
+    },
+    "route-cycle_phase_only": {
+      "exit": 0,
+      "output_sha256": "d6386e7809826463f6de5a6fb957ffa72d751742628754ca96d8c5229e787317"
+    },
+    "route-pedroam": {
+      "exit": 0,
+      "output_sha256": "0611a7b11de7f51b3829bfc2909a97a460dcb7e68c42828e01c9e1165ba4864c"
+    },
+    "route-walk": {
+      "exit": 0,
+      "output_sha256": "9401385c159e3d2c940f95b8b8727e9b19697516951ef7960a76ecf5c10ce5fe"
+    },
+    "s2": {
+      "exit": 1,
+      "log_sha256": "d3d85af4817b2461b0c218f9c710b78d819bea24c4f209d4274d24b5d37827cc",
+      "passed": 3,
+      "skipped": 0,
+      "failed": 1
+    },
+    "s2_instant": {
+      "exit": 0,
+      "log_sha256": "011296d1e84f93ed286f20f483e0e966b699446dbfd3b5319c1675e4b624a689",
+      "passed": 4,
+      "skipped": 0,
+      "failed": 0
+    },
+    "service": {
+      "exit": 0,
+      "log_sha256": "dff704a1028ba1424747aa9c12d955b94764c58b55bf6d8de547dd1604602c1d",
+      "passed": 3,
+      "skipped": 0,
+      "failed": 0
+    },
+    "shared": {
+      "exit": 0,
+      "log_sha256": "5630c7fb0e732e2a33d0ff35d9a8ed3ae05d495e42e274b8d19e229c34b61b60",
+      "passed": 18,
+      "skipped": 0,
+      "failed": 0
+    },
+    "strict-adapted-worker": {
+      "exit": 0,
+      "output_sha256": "32e10de66b11952e92516965dcfc9ed20030b40f21fdfb03d73fc0e440d77f4d"
+    },
+    "strict-adapted": {
+      "exit": 0,
+      "log_sha256": "d37eaa9b1085e2043645480dedaa84879b7ec72a49d72c1ac93cd54985f4608e",
+      "passed": 25,
+      "skipped": 0,
+      "failed": 0
+    },
+    "strict": {
+      "exit": 1,
+      "log_sha256": "b432cbe3fed294986ba7563739784951701299fc5f31796a8e17012707764249",
+      "passed": 24,
+      "skipped": 0,
+      "failed": 1
+    }
+  },
+  "legacy_strict_trace_input_sha256": "6ec4fe3d2d702fab93b955c34ab7ba61ec855fb7d974fe7fd518667a6b34f2f3",
+  "strict_worker": {
+    "legacy-23": {
+      "count": 23,
+      "exact_steps": 23,
+      "exact_distance": 20,
+      "exact_moving_time": 23,
+      "excluded_distance": [
+        {
+          "id": "W14-counter-order-walking",
+          "client_distance_km": 0.005278464727916351,
+          "worker_distance_km": 0,
+          "client_moving_s": 0,
+          "worker_moving_s": 0,
+          "worker_reconciliation": {
+            "version": 1,
+            "selected": false,
+            "reason": "mixed_or_step_claim_not_corroborated_archive_preserved",
+            "server_raw_distance_km": 0,
+            "server_raw_validity_status": "unverified",
+            "client_distance_km": 0.005278464727916351,
+            "exact_replay": false,
+            "client_distance_policy": "live_step_distance_only",
+            "client_step_distance_m": 5.278464727916352,
+            "client_gps_live_distance_m": 0,
+            "reconstruction_archived_only": true
+          }
+        },
+        {
+          "id": "W14-counter-order-running",
+          "client_distance_km": 0.00849413893230523,
+          "worker_distance_km": 0,
+          "client_moving_s": 1,
+          "worker_moving_s": 1,
+          "worker_reconciliation": {
+            "version": 1,
+            "selected": false,
+            "reason": "mixed_or_step_claim_not_corroborated_archive_preserved",
+            "server_raw_distance_km": 0,
+            "server_raw_validity_status": "unverified",
+            "client_distance_km": 0.00849413893230523,
+            "exact_replay": false,
+            "client_distance_policy": "live_step_distance_only",
+            "client_step_distance_m": 8.49413893230523,
+            "client_gps_live_distance_m": 0,
+            "reconstruction_archived_only": true
+          }
+        },
+        {
+          "id": "W14-wall-reversal-walking",
+          "client_distance_km": 0.004524398338214016,
+          "worker_distance_km": 0,
+          "client_moving_s": 1,
+          "worker_moving_s": 1,
+          "worker_reconciliation": {
+            "version": 1,
+            "selected": false,
+            "reason": "mixed_or_step_claim_not_corroborated_archive_preserved",
+            "server_raw_distance_km": 0,
+            "server_raw_validity_status": "unverified",
+            "client_distance_km": 0.004524398338214016,
+            "exact_replay": false,
+            "client_distance_policy": "live_step_distance_only",
+            "client_step_distance_m": 4.524398338214016,
+            "client_gps_live_distance_m": 0,
+            "reconstruction_archived_only": true
+          }
+        }
+      ],
+      "output_sha256": "4b94330098dc3b26337008943009979fd337c9a26e438acdb6bf866c071c3170"
+    },
+    "strict-adapted-worker": {
+      "count": 23,
+      "exact_steps": 23,
+      "exact_distance": 19,
+      "exact_moving_time": 23,
+      "excluded_distance": [
+        {
+          "id": "W14-counter-order-walking",
+          "client_distance_km": 0.005278464727916351,
+          "worker_distance_km": 0,
+          "client_moving_s": 0,
+          "worker_moving_s": 0,
+          "worker_reconciliation": {
+            "version": 1,
+            "selected": false,
+            "reason": "mixed_or_step_claim_not_corroborated_archive_preserved",
+            "server_raw_distance_km": 0,
+            "server_raw_validity_status": "unverified",
+            "client_distance_km": 0.005278464727916351,
+            "exact_replay": false,
+            "client_distance_policy": "live_step_distance_only",
+            "client_step_distance_m": 5.278464727916352,
+            "client_gps_live_distance_m": 0,
+            "reconstruction_archived_only": true
+          }
+        },
+        {
+          "id": "W14-counter-order-running",
+          "client_distance_km": 0.00849413893230523,
+          "worker_distance_km": 0,
+          "client_moving_s": 0,
+          "worker_moving_s": 0,
+          "worker_reconciliation": {
+            "version": 1,
+            "selected": false,
+            "reason": "mixed_or_step_claim_not_corroborated_archive_preserved",
+            "server_raw_distance_km": 0,
+            "server_raw_validity_status": "unverified",
+            "client_distance_km": 0.00849413893230523,
+            "exact_replay": false,
+            "client_distance_policy": "live_step_distance_only",
+            "client_step_distance_m": 8.49413893230523,
+            "client_gps_live_distance_m": 0,
+            "reconstruction_archived_only": true
+          }
+        },
+        {
+          "id": "W14-pause-terminal-walking",
+          "client_distance_km": 0.008294730286725695,
+          "worker_distance_km": 0,
+          "client_moving_s": 2,
+          "worker_moving_s": 2,
+          "worker_reconciliation": {
+            "version": 1,
+            "selected": false,
+            "reason": "mixed_or_step_claim_not_corroborated_archive_preserved",
+            "server_raw_distance_km": 0,
+            "server_raw_validity_status": "unverified",
+            "client_distance_km": 0.008294730286725695,
+            "exact_replay": false,
+            "client_distance_policy": "live_step_distance_only",
+            "client_step_distance_m": 8.294730286725695,
+            "client_gps_live_distance_m": 0,
+            "reconstruction_archived_only": true
+          }
+        },
+        {
+          "id": "W14-wall-reversal-walking",
+          "client_distance_km": 0.004524398338214016,
+          "worker_distance_km": 0,
+          "client_moving_s": 1,
+          "worker_moving_s": 1,
+          "worker_reconciliation": {
+            "version": 1,
+            "selected": false,
+            "reason": "mixed_or_step_claim_not_corroborated_archive_preserved",
+            "server_raw_distance_km": 0,
+            "server_raw_validity_status": "unverified",
+            "client_distance_km": 0.004524398338214016,
+            "exact_replay": false,
+            "client_distance_policy": "live_step_distance_only",
+            "client_step_distance_m": 4.524398338214016,
+            "client_gps_live_distance_m": 0,
+            "reconstruction_archived_only": true
+          }
+        }
+      ],
+      "output_sha256": "32e10de66b11952e92516965dcfc9ed20030b40f21fdfb03d73fc0e440d77f4d"
+    }
+  },
+  "strict_client_comparison": {
+    "exact_meters_steps_and_both_archive_counts": 23,
+    "smaller_moving_seconds": 17
+  },
+  "saved_route_worker_custody": {
+    "cycle": {
+      "members": 10,
+      "exact_distance": 10,
+      "selected": 10,
+      "output_sha256": "8db8e85b88d546fae467507cd61c3fdcdfcb84442b2eca7e109bf0fba720557f"
+    },
+    "cycle_phase_only": {
+      "members": 4,
+      "exact_distance": 4,
+      "selected": 4,
+      "output_sha256": "d6386e7809826463f6de5a6fb957ffa72d751742628754ca96d8c5229e787317"
+    },
+    "pedroam": {
+      "members": 4,
+      "exact_distance": 4,
+      "selected": 4,
+      "output_sha256": "0611a7b11de7f51b3829bfc2909a97a460dcb7e68c42828e01c9e1165ba4864c"
+    },
+    "walk": {
+      "members": 10,
+      "exact_distance": 10,
+      "selected": 10,
+      "output_sha256": "9401385c159e3d2c940f95b8b8727e9b19697516951ef7960a76ecf5c10ce5fe"
+    }
+  },
+  "owned_metric_cases": [
+    {
+      "case": "walk999",
+      "basis": "matched",
+      "expected_speed_kmh": 4.504504504504505,
+      "expected_kcal": 0,
+      "active_ms": 999,
+      "moving_ms": 999,
+      "client_speed_kmh": 4.504504504504505,
+      "client_energy_kcal": 0.0,
+      "client_met_code": "17190",
+      "client_energy_availability": "available",
+      "worker_speed_kmh": 4.5,
+      "worker_energy_kcal": 0,
+      "worker_canonical_km": 0.00125
+    },
+    {
+      "case": "walk1900",
+      "basis": "matched",
+      "expected_speed_kmh": 5.715030315789473,
+      "expected_kcal": 0,
+      "active_ms": 1900,
+      "moving_ms": 1900,
+      "client_speed_kmh": 5.715030315789473,
+      "client_energy_kcal": 0.0,
+      "client_met_code": "17200",
+      "client_energy_availability": "available",
+      "worker_speed_kmh": 5.72,
+      "worker_energy_kcal": 0,
+      "worker_canonical_km": 0.003016266
+    },
+    {
+      "case": "run999",
+      "basis": "matched",
+      "expected_speed_kmh": 23.063063063063062,
+      "expected_kcal": 1,
+      "active_ms": 999,
+      "moving_ms": 999,
+      "client_speed_kmh": 23.063063063063062,
+      "client_energy_kcal": 1.0,
+      "client_met_code": "12135",
+      "client_energy_availability": "available",
+      "worker_speed_kmh": 23.06,
+      "worker_energy_kcal": 1,
+      "worker_canonical_km": 0.0064
+    },
+    {
+      "case": "run1900",
+      "basis": "matched",
+      "expected_speed_kmh": 11.265408,
+      "expected_kcal": 1,
+      "active_ms": 1900,
+      "moving_ms": 1900,
+      "client_speed_kmh": 11.265408,
+      "client_energy_kcal": 1.0,
+      "client_met_code": "12070",
+      "client_energy_availability": "available",
+      "worker_speed_kmh": 11.27,
+      "worker_energy_kcal": 1,
+      "worker_canonical_km": 0.005945632
+    },
+    {
+      "case": "cycle999",
+      "basis": "matched",
+      "expected_speed_kmh": 33.873873873873876,
+      "expected_kcal": 1,
+      "active_ms": 999,
+      "moving_ms": 999,
+      "client_speed_kmh": 33.873873873873876,
+      "client_energy_kcal": 1.0,
+      "client_met_code": "01060",
+      "client_energy_availability": "available",
+      "worker_speed_kmh": 33.87,
+      "worker_energy_kcal": 1,
+      "worker_canonical_km": 0.0094
+    },
+    {
+      "case": "cycle1900",
+      "basis": "matched",
+      "expected_speed_kmh": 27.358848,
+      "expected_kcal": 1,
+      "active_ms": 1900,
+      "moving_ms": 1900,
+      "client_speed_kmh": 27.358848000000002,
+      "client_energy_kcal": 1.0,
+      "client_met_code": "01050",
+      "client_energy_availability": "available",
+      "worker_speed_kmh": 27.36,
+      "worker_energy_kcal": 1,
+      "worker_canonical_km": 0.014439392
+    },
+    {
+      "case": "walk2000",
+      "basis": "matched",
+      "expected_speed_kmh": 4.828032,
+      "expected_kcal": 0,
+      "active_ms": 2000,
+      "moving_ms": 2000,
+      "client_speed_kmh": 4.828032,
+      "client_energy_kcal": 0.0,
+      "client_met_code": "17190",
+      "client_energy_availability": "available",
+      "worker_speed_kmh": 4.83,
+      "worker_energy_kcal": 0,
+      "worker_canonical_km": 0.0026822400000000002
+    },
+    {
+      "case": "mixed-partial",
+      "basis": "mixed",
+      "expected_speed_kmh": 9.0,
+      "expected_kcal": 0,
+      "active_ms": 4000,
+      "moving_ms": 2000,
+      "client_speed_kmh": 9.0,
+      "client_energy_kcal": 0.0,
+      "client_met_code": null,
+      "client_energy_availability": "unavailable",
+      "worker_speed_kmh": 9,
+      "worker_energy_kcal": 0,
+      "worker_canonical_km": 0.01
+    },
+    {
+      "case": "indoor-partial",
+      "basis": "indoor",
+      "expected_speed_kmh": 7.2,
+      "expected_kcal": 0,
+      "active_ms": 6000,
+      "moving_ms": 3000,
+      "client_speed_kmh": 7.2,
+      "client_energy_kcal": 0.0,
+      "client_met_code": null,
+      "client_energy_availability": "unavailable",
+      "worker_speed_kmh": 7.2,
+      "worker_energy_kcal": 0,
+      "worker_canonical_km": 0.012
+    },
+    {
+      "case": "missing",
+      "basis": "missing",
+      "expected_speed_kmh": 0.0,
+      "expected_kcal": 0,
+      "active_ms": 1900,
+      "moving_ms": 0,
+      "client_speed_kmh": 0.0,
+      "client_energy_kcal": 0.0,
+      "client_met_code": null,
+      "client_energy_availability": "unavailable",
+      "worker_speed_kmh": 0,
+      "worker_energy_kcal": 0,
+      "worker_canonical_km": 0
+    },
+    {
+      "case": "confirmed-zero",
+      "basis": "stationary",
+      "expected_speed_kmh": 0.0,
+      "expected_kcal": 0,
+      "active_ms": 1900,
+      "moving_ms": 0,
+      "client_speed_kmh": 0.0,
+      "client_energy_kcal": 0.0,
+      "client_met_code": null,
+      "client_energy_availability": "available",
+      "worker_speed_kmh": 0,
+      "worker_energy_kcal": 0,
+      "worker_canonical_km": 0
+    },
+    {
+      "case": "legacy",
+      "basis": "legacy",
+      "expected_speed_kmh": 4.828032,
+      "expected_kcal": 17,
+      "active_ms": null,
+      "moving_ms": null,
+      "client_speed_kmh": 4.828032,
+      "client_energy_kcal": 17.0,
+      "client_met_code": null,
+      "client_energy_availability": null,
+      "worker_speed_kmh": 4.83,
+      "worker_energy_kcal": 17,
+      "worker_canonical_km": 0.0026822400000000002
+    },
+    {
+      "case": "contradictory-partition",
+      "basis": "malformed",
+      "expected_speed_kmh": null,
+      "expected_kcal": null,
+      "active_ms": 2000,
+      "moving_ms": 2000,
+      "client_speed_kmh": 4.828032,
+      "client_energy_kcal": 0.0,
+      "client_met_code": "17190",
+      "client_energy_availability": "available",
+      "worker_speed_kmh": 0,
+      "worker_energy_kcal": 0,
+      "worker_canonical_km": 0.0026822400000000002
+    }
+  ],
+  "test_adapter_sha256": {
+    "p6_ec02_coverage_oracle_adapter_20261201.patch": "da1a441d2d7b5689b285dd90ff29ff3d45c37677ed533bc01f4b6e55997e4103",
+    "p6_ec02_strict_oracle_adapter_20261201.patch": "7979c87e9d7106d880a05b3b14352c6d0e2828e39b7969a733f9628c7c6238df",
+    "p6_ms_owned_support_test_adapter_20261201.patch": "d07e2d22697ad106dc2417024a17219baace80e3c3350bcbdec02b28aba6d6eb"
+  },
+  "available_prototype_tests": [
+    {
+      "case": "PB-01-ordinary-first-exact",
+      "observations": 6,
+      "raw": 5,
+      "conflict": 1,
+      "legs": [
+        [
+          0,
+          2000,
+          2.22
+        ],
+        [
+          4000,
+          6000,
+          2.22
+        ]
+      ],
+      "savedKm": 0.007
+    },
+    {
+      "case": "PB-02-flag-first-exact",
+      "observations": 6,
+      "raw": 5,
+      "conflict": 1,
+      "legs": [
+        [
+          0,
+          2000,
+          2.22
+        ],
+        [
+          4000,
+          6000,
+          2.22
+        ]
+      ],
+      "savedKm": 0.007
+    },
+    {
+      "case": "PB-03-flagged-distinct-position",
+      "observations": 6,
+      "raw": 6,
+      "conflict": 0,
+      "legs": [
+        [
+          0,
+          2000,
+          2.22
+        ],
+        [
+          4000,
+          6000,
+          2.22
+        ]
+      ],
+      "savedKm": 0.007
+    },
+    {
+      "case": "PB-04-missing-distinct-upload",
+      "observations": 5,
+      "raw": 4,
+      "deferred": "awaiting_exact_observation_membership"
+    }
+  ],
+  "overall_gates": {
+    "P6": "OPEN for scientific review",
+    "P7": "GATED",
+    "Z3": "BLOCKED",
+    "G06": "BLOCKED",
+    "G08": "FAIL",
+    "hosted_migration": "NOT RUN"
+  }
+}

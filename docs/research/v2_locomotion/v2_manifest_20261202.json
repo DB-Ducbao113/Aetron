@@ -1,0 +1,74 @@
+{
+  "manifest_id": "AETRON-V2-LOCOMOTION-EMPIRICAL-MANIFEST-20261202",
+  "generated_at": "2026-12-02",
+  "branch": "research/v2-locomotion-recognition",
+  "base_commit_ekf": "ca18f524b72b4911fe390758a5cc2c425835e168",
+  "scientific_baseline_v1": "6579d87ca5a98b16307905926d09b44c44c75d19",
+  "production_runtime_files_modified": 0,
+  "protected_z3_accessed": false,
+  "commands_executed": [
+    {
+      "command": "python -m unittest tooling/v2_locomotion/test_v2_locomotion.py -v",
+      "result": "7/7 PASS (V2-01 per-event attribution + V2-05 causal authorization + S01-S14 smoke)",
+      "evidence_class": "SYNTHETIC_ENGINEERING_CHECK"
+    },
+    {
+      "command": "tooling\\flutter_sdk\\flutter\\bin\\flutter.bat test test/research/v2_locomotion/v2_locomotion_authorization_test.dart test/stationary_step_gating_test.dart test/workout_motion_accounting_test.dart --reporter expanded",
+      "result": "13/13 PASS (Flutter 3.50.1 / Dart 3.14.0 live production-seam execution)",
+      "evidence_class": "HOST_PRODUCTION_SEAM_EXECUTION"
+    },
+    {
+      "command": "tooling\\.venv_v2\\Scripts\\python.exe -m tooling.v2_locomotion.run_empirical_dev_val",
+      "result": "COMPLETE (244.03 s, CiTIUS 45 Dev / 12 Val + MotionSense 5 Val, protected_z3_accessed=false)",
+      "evidence_class": "EMPIRICAL_DEV_VAL_HUMAN_MOTION"
+    }
+  ],
+  "frozen_model_hashes": {
+    "p17_transfer_disjoint_rf": {
+      "path": "tooling/data/v2_models/p17_transfer_disjoint_rf.joblib",
+      "bytes": 1731914,
+      "sha256": "933a5c53989d4224bd10289f487d21cd0e46fed32ce2dd98f1d5b350bbae739f"
+    },
+    "p17_transfer_disjoint_svm": {
+      "path": "tooling/data/v2_models/p17_transfer_disjoint_svm.joblib",
+      "bytes": 70996,
+      "sha256": "8576fa1e15d02c8cd5d62e51e9c2d4a6bd5f9777eba1e2a21c2d094c1794b044"
+    },
+    "c1_aetron_adapt_rf40": {
+      "path": "tooling/data/v2_models/c1_aetron_adapt_rf40.joblib",
+      "bytes": 135772,
+      "sha256": "585d26e80c40094fab7ab28801fef5cc5496746d3e31b5d4d9322926de938526"
+    }
+  },
+  "artifact_fingerprints": {
+    "docs/research/v2_locomotion/AETRON_V2_LOCOMOTION_REPORT.html": "e5e6c05bc353a39238f45ea7e78f6a614fe4c3f9f9bb186ee7cfb1370162942f",
+    "docs/research/v2_locomotion/BASELINE_CAUSAL_PATH_AUDIT.md": "f82a363c1d6a620b315d6dac38025c734f3bb7a3584b554a25d311524d389a8b",
+    "docs/research/v2_locomotion/CANDIDATE_IMPLEMENTATION_TRACE.md": "317a208df60e51c6bc9f891b2df1d9e62ea1ddd139add07aa2d588f1d8ee57cf",
+    "docs/research/v2_locomotion/CITIUS_SPLIT_CUSTODY_MANIFEST_20261202.json": "254e0d4ecad4a962afff0ee0412d5b2b88d0662bca63f665486518838e0535d6",
+    "docs/research/v2_locomotion/COMPONENT_BENCHMARK_RESULTS.md": "e607beff120b81a124fea2d3d7362aaf2f963e4e09ff57e62efc6a68e7f9b70a",
+    "docs/research/v2_locomotion/CORRECTION_REGISTER_V201_V207.md": "bc8fad94924f0207159908568a9f6807cd5f212afff6bd73b31c2d383ba0a41d",
+    "docs/research/v2_locomotion/DATASET_ELIGIBILITY_REGISTRY.json": "72ea11540213cee7243ad78968da10f9aa780dc0a96d611b37883170b23b014f",
+    "docs/research/v2_locomotion/deterministic_smoke_results_20261202.json": "fab21e03098b097b0063eb7596e529d6e15e33986f08359474b5449719e6180c",
+    "docs/research/v2_locomotion/empirical_dev_val_results_20261202.json": "e24529f065c590e0d72de04877f30db611be20b30938ba44fbe3c149de5c0d55",
+    "docs/research/v2_locomotion/INDEPENDENT_VERIFICATION_REPORT.md": "e3126715789b2b8fba6ecd88e0aeaa3bfba34cc4db6aaa699b983af9c8b45d0d",
+    "docs/research/v2_locomotion/INTEGRATED_FALSE_MOTION_RESULTS.md": "2bc6339b7ef88a2b9cac9fbbcb46f105f0a2581c936af42e40bf0f35181e00c2",
+    "docs/research/v2_locomotion/MOBILE_FEASIBILITY_REPORT.md": "05b55bce94a6613b9a1a79f72a6f4326fb77059a5e0fb8ea2ff606ab779435ed",
+    "docs/research/v2_locomotion/MOTIONSENSE_SPLIT_CUSTODY_MANIFEST_20261202.json": "beafc721a471b783bbef18e482972edde1712148defbc7a69b1a01c72fe899d7",
+    "docs/research/v2_locomotion/ORIGINAL_REPRODUCTION_REPORT.md": "4905f48ee1cbb985fcae58168e668cc43556690b7b3a7776b4ee4cacf5775b86",
+    "docs/research/v2_locomotion/PREREGISTERED_BENCHMARK_PROTOCOL.md": "c8db2180e05c91965c61c571d6d84377e6a8087d10e1a26ea73042fb69872fa0",
+    "docs/research/v2_locomotion/PRODUCTION_ADOPTION_DECISION.md": "7f00c5c0761cb9cebc03693ded70a6f66c9434b12147461974bac3d4df69098a",
+    "docs/research/v2_locomotion/PROPOSED_PROTECTED_Z3_EVALUATION_PACKET.md": "2750cb47d1256d5be44f01bd0acd7856d5bca13797d09f005120473cb6c399da",
+    "docs/research/v2_locomotion/SCIENTIFIC_SOURCE_MATRIX.md": "42d7ec238fbf02dfd3081e9b6d1cb3b5ed0324eabd0a8ca0be81837bab90c9d5",
+    "docs/research/v2_locomotion/V2_LOCOMOTION_RESEARCH_PLAN.md": "99d800a4534875404583e188e69ca1472b8ba40dfb35c8665cf2c5509aa92de9",
+    "test/research/v2_locomotion/v2_locomotion_authorization_test.dart": "56eb2d0e7f1ebf91e42c100c7ca6929551ae7b8c71236e19cca823508b5320ac",
+    "tooling/v2_locomotion/__init__.py": "83ab0e847bfaac7efce4ccdd721e2444bbf576f9089fdfadf82a01153672de54",
+    "tooling/v2_locomotion/measurement_authorization.py": "b1fff2c48cd3ae0a4ac9b3933566b0490acf9c2f482599281d6bd55dd16de6d0",
+    "tooling/v2_locomotion/p17_casado_walking.py": "059da870d9e96f8e26ce810c81677e154acddbb04d720bcd0e4bef15bf24c740",
+    "tooling/v2_locomotion/p17_faithful_reproduction.py": "466d1059c86fa391e4ff024d507afb5a767e61c266c1f39aa810eecda2fca69e",
+    "tooling/v2_locomotion/p18_rodriguez_step_gate.py": "04cc85873d7825a44cc9356d24aaf1a452beb3b18ba7cf05a6b667443ee49963",
+    "tooling/v2_locomotion/p19_kang_gyro_walking.py": "1a5cf6c606d1482a2189bfcaa95e9c40c0419b8c6db7e2b1a881cd93edc2d7f6",
+    "tooling/v2_locomotion/run_empirical_dev_val.py": "6cebb341a7f351961dacaae8c4ad1c5349e72ebf1266ace69367a718c827a6d0",
+    "tooling/v2_locomotion/s01_s14_smoke_harness.py": "83a16dcc929877049e01c0cd81ad1dd007a4493a242db781521147df54dad20e",
+    "tooling/v2_locomotion/test_v2_locomotion.py": "c758b7bc488a5f9b1a0079d72832400cff4def57b4a0c53492d928afa927ff0e"
+  }
+}

@@ -69,6 +69,9 @@ class IodSensorSnapshot {
   final bool hasBarometer;
   final double? pressureHpa;
   final double? pressureDelta10sHpa;
+  // Last valid reading by arrival, not the time of the whole epoch mean.
+  final DateTime? lastValidPressureSensorTime;
+  final DateTime? lastValidPressureReceivedAt;
 
   // Raw GPS silence duration (seconds since last OS location fix, if known)
   final int? gpsFixAgeSeconds;
@@ -117,6 +120,8 @@ class IodSensorSnapshot {
     this.hasBarometer = false,
     this.pressureHpa,
     this.pressureDelta10sHpa,
+    this.lastValidPressureSensorTime,
+    this.lastValidPressureReceivedAt,
     this.gpsFixAgeSeconds,
     this.isNightTime = false,
     this.isScreenOff = false,
@@ -182,6 +187,10 @@ class IodSensorSnapshot {
       'has_barometer': hasBarometer,
       'pressure_hpa': pressureHpa,
       'pressure_delta_10s_hpa': pressureDelta10sHpa,
+      if (lastValidPressureSensorTime case final time?)
+        'last_valid_pressure_sensor_time': time.toIso8601String(),
+      if (lastValidPressureReceivedAt case final time?)
+        'last_valid_pressure_received_at': time.toIso8601String(),
       'gps_fix_age_seconds': gpsFixAgeSeconds,
       'is_night_time': isNightTime,
       'is_screen_off': isScreenOff,
@@ -210,18 +219,22 @@ class IodSensorSnapshot {
       accelMagnitudeMean: (json['accel_magnitude_mean'] as num?)?.toDouble(),
       accelVariance: (json['accel_variance'] as num?)?.toDouble(),
       gyroMagnitudeMean: (json['gyro_magnitude_mean'] as num?)?.toDouble(),
-      magneticMagnitudeMean:
-          (json['magnetic_magnitude_mean'] as num?)?.toDouble(),
+      magneticMagnitudeMean: (json['magnetic_magnitude_mean'] as num?)
+          ?.toDouble(),
       magneticVariance: (json['magnetic_variance'] as num?)?.toDouble(),
       stepDelta: json['step_delta'] as int? ?? 0,
       hasBarometer: json['has_barometer'] as bool? ?? false,
       pressureHpa: (json['pressure_hpa'] as num?)?.toDouble(),
-      pressureDelta10sHpa:
-          (json['pressure_delta_10s_hpa'] as num?)?.toDouble(),
+      pressureDelta10sHpa: (json['pressure_delta_10s_hpa'] as num?)?.toDouble(),
+      lastValidPressureSensorTime: DateTime.tryParse(
+        json['last_valid_pressure_sensor_time'] as String? ?? '',
+      ),
+      lastValidPressureReceivedAt: DateTime.tryParse(
+        json['last_valid_pressure_received_at'] as String? ?? '',
+      ),
       gpsFixAgeSeconds: json['gps_fix_age_seconds'] as int?,
       isNightTime: json['is_night_time'] as bool? ?? false,
       isScreenOff: json['is_screen_off'] as bool? ?? false,
     );
   }
 }
-

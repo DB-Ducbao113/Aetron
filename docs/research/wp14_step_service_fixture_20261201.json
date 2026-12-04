@@ -1,0 +1,196 @@
+{
+  "origin_utc": "2026-11-30T00:00:00.000Z",
+  "defaults": {
+    "gps": {
+      "lat": 10.0,
+      "lon": 106.0,
+      "altitude_m": 10.0,
+      "hacc_m": 5.0,
+      "vacc_m": 3.0,
+      "speed_ms": 2.0,
+      "speed_accuracy_ms": 0.2,
+      "course_deg": 0.0,
+      "course_accuracy_deg": 5.0
+    },
+    "step_values": "delta fields describe delivered increments; native/plugin counts are separately specified cumulative values; sum delivered increments within source epochs to build adapter DTO",
+    "metadata": "apply overrides then omissions; preserve raw absence before any documented bridge/adapter projection; the string NaN maps to IEEE quiet NaN only at the native/channel boundary",
+    "pending": "evaluator metadata only unless there is an existing published adapter event"
+  },
+  "cases": [
+    {
+      "id": "W14-service-reset-pause",
+      "mode": "Walking",
+      "real_steps": true,
+      "events": [
+        {
+          "receipt_ms": 0,
+          "kind": "start_step_only",
+          "capture_ms": null,
+          "expect_steps": 0
+        },
+        {
+          "receipt_ms": 1000,
+          "kind": "sensor_count",
+          "capture_ms": 1000,
+          "raw": 1000,
+          "expect_steps": 0
+        },
+        {
+          "receipt_ms": 2000,
+          "kind": "sensor_count",
+          "capture_ms": 2000,
+          "raw": 1005,
+          "expect_steps": 5
+        },
+        {
+          "receipt_ms": 2100,
+          "kind": "sensor_count",
+          "capture_ms": 2000,
+          "raw": 1005,
+          "expect_steps": 5
+        },
+        {
+          "receipt_ms": 2400,
+          "kind": "sensor_count",
+          "capture_ms": 1900,
+          "raw": 1009,
+          "expect_steps": 5
+        },
+        {
+          "receipt_ms": 2600,
+          "kind": "sensor_count",
+          "capture_ms": 2600,
+          "raw": 3,
+          "expect_steps": 5
+        },
+        {
+          "receipt_ms": 3500,
+          "kind": "sensor_count",
+          "capture_ms": 3500,
+          "raw": 5,
+          "expect_steps": 7
+        },
+        {
+          "receipt_ms": 4100,
+          "kind": "pause",
+          "capture_ms": null,
+          "expect_steps": 7
+        },
+        {
+          "receipt_ms": 4700,
+          "kind": "sensor_count",
+          "capture_ms": 4700,
+          "raw": 9,
+          "expect_steps": 7
+        },
+        {
+          "receipt_ms": 5200,
+          "kind": "resume",
+          "capture_ms": null,
+          "expect_steps": 7
+        },
+        {
+          "receipt_ms": 5300,
+          "kind": "sensor_count",
+          "capture_ms": 5000,
+          "raw": 11,
+          "expect_steps": 7
+        },
+        {
+          "receipt_ms": 5500,
+          "kind": "sensor_count",
+          "capture_ms": 5500,
+          "raw": 11,
+          "expect_steps": 7
+        },
+        {
+          "receipt_ms": 6500,
+          "kind": "sensor_count",
+          "capture_ms": 6500,
+          "raw": 14,
+          "expect_steps": 10
+        },
+        {
+          "receipt_ms": 7500,
+          "kind": "stop",
+          "capture_ms": null,
+          "expect_steps": 10
+        },
+        {
+          "receipt_ms": 8000,
+          "kind": "start_step_only",
+          "capture_ms": null,
+          "expect_steps": 0
+        },
+        {
+          "receipt_ms": 8200,
+          "kind": "sensor_count",
+          "capture_ms": 8200,
+          "raw": 100,
+          "expect_steps": 0
+        },
+        {
+          "receipt_ms": 9100,
+          "kind": "sensor_count",
+          "capture_ms": 9100,
+          "raw": 104,
+          "expect_steps": 4
+        },
+        {
+          "receipt_ms": 10100,
+          "kind": "stop",
+          "capture_ms": null,
+          "expect_steps": 4
+        }
+      ]
+    },
+    {
+      "id": "W14-service-oak-handoff",
+      "mode": "Walking",
+      "real_steps": true,
+      "raw_oak": true,
+      "events": [
+        {
+          "receipt_ms": 0,
+          "kind": "start_step_only",
+          "capture_ms": null,
+          "expect_steps": 0
+        },
+        {
+          "receipt_ms": 7000,
+          "kind": "oak_batch",
+          "capture_ms": null,
+          "expect_steps": 0
+        },
+        {
+          "receipt_ms": 7500,
+          "kind": "oak_handoff",
+          "capture_ms": null,
+          "expect_moving": 6,
+          "expect_positive_steps": true
+        },
+        {
+          "receipt_ms": 7600,
+          "kind": "sensor_count",
+          "capture_ms": 7600,
+          "raw": 4000,
+          "plus_handoff_steps": 0,
+          "expect_moving": 6
+        },
+        {
+          "receipt_ms": 8600,
+          "kind": "sensor_count",
+          "capture_ms": 8600,
+          "raw": 4004,
+          "plus_handoff_steps": 4
+        },
+        {
+          "receipt_ms": 9300,
+          "kind": "stop",
+          "capture_ms": null,
+          "plus_handoff_steps": 4
+        }
+      ]
+    }
+  ]
+}

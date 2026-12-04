@@ -1,0 +1,292 @@
+{
+  "frozen_manifest_sha256": "32c1a25c2295492ac19b86e00255796d764a0db0eac3f6c1ba377969a044e437",
+  "frozen_manifest": {
+    "supervisor_commit": "2b75c282c246f9100769b49591f61375e2a756fc",
+    "implementation_commit": "2b75c282c246f9100769b49591f61375e2a756fc",
+    "tracked_clean_at_start": true,
+    "protected_membership": [],
+    "evidence_role": "fixed specification and exposed diagnostics only",
+    "p0_manifest_sha256": "ea9bcec7d92b2a97097ec2e9e21ecef9d74a6756fa8163aa3e984b0da8021612",
+    "host_os": "27.0.1",
+    "flutter": "Flutter 3.47.1 • channel stable • https://github.com/flutter/flutter.git",
+    "python": "Python 3.11.17",
+    "packages": [
+      "attrs==26.1.0",
+      "certifi==2026.11.20",
+      "click==8.5.1",
+      "click-plugins==1.1.1.2",
+      "cligj==0.7.2",
+      "fiona==1.10.1",
+      "geopandas==0.14.4",
+      "numpy==1.26.4",
+      "packaging==26.4",
+      "pandas==1.5.3",
+      "pyproj==3.7.1",
+      "python-dateutil==4.0.0",
+      "pytz==2026.6",
+      "scipy==1.11.4",
+      "shapely==2.0.7",
+      "tzdata==2026.6"
+    ],
+    "protocol": "Pinned author defaults (including min stop 63 s); caller uses x/y EPSG:3035 and capture timestamps parsed UTC then local Europe/Berlin; motion score only in prespecified arm; truth kept out of classifier. Epoch STOP-positive precision/recall/F1 and balanced accuracy from TP/FP/FN/TN. Interval labels [start,stop). No causal tuning, new Record fixture or protected data.",
+    "wp": 12,
+    "frozen_utc": "2026-12-01T02:20:07.978545+00:00",
+    "inputs": [
+      {
+        "path": "tooling/data/staga/staga_gps_aggregated.csv",
+        "sha256": "7a712216959121a31c3cbd144e5b389a2303be34f97491bada3f12eaaf9105df",
+        "cohort": "all 122808 original exposed GPS epochs; label diary solely for evaluator; before-merge present epoch subset and after-merge full support"
+      },
+      {
+        "revision": "8cb9b70694e353e6bad6e78c46cdb5c20d27e51d",
+        "classifier_sha256": "8155ba4fb6a2cfa5a1c51a12fca670930914d1bf7d7905004c7b69daa01c15da"
+      }
+    ],
+    "commands": [
+      {
+        "output": "/tmp/aetron-g04/wp12/author-gps.json",
+        "argv": [
+          "/tmp/aetron-g04/wp12/python/bin/python",
+          "test/helpers/benchmark/staga_author_replay.py",
+          "/tmp/aetron-g04/wp12/spang",
+          "tooling/data/staga/staga_gps_aggregated.csv"
+        ],
+        "environment": {}
+      },
+      {
+        "output": "/tmp/aetron-g04/wp12/author-motion.json",
+        "argv": [
+          "/tmp/aetron-g04/wp12/python/bin/python",
+          "test/helpers/benchmark/staga_author_replay.py",
+          "/tmp/aetron-g04/wp12/spang",
+          "tooling/data/staga/staga_gps_aggregated.csv",
+          "--motion"
+        ],
+        "environment": {}
+      },
+      {
+        "output": "/tmp/aetron-g04/wp12/fixed-stay.jsonl",
+        "argv": [
+          "/Users/baobungbu/development/flutter/bin/flutter",
+          "test",
+          "--no-pub",
+          "--concurrency=1",
+          "--dart-define=FLOWFIT_DEBUG_LOCATION=false",
+          "--reporter=json",
+          "--name",
+          "^Published stay scan",
+          "test/staga_published_stop_benchmark_test.dart"
+        ],
+        "environment": {}
+      }
+    ]
+  },
+  "author": {
+    "gps": {
+      "author_revision": "8cb9b70694e353e6bad6e78c46cdb5c20d27e51d",
+      "motion_score": false,
+      "total_gps_samples": 122808,
+      "author_sample_classifications": 122788,
+      "classified_stop_intervals": 691,
+      "minimum_stop_seconds": 63,
+      "before_merge_present_samples": {
+        "tp": 76136,
+        "fp": 1609,
+        "fn": 2710,
+        "tn": 42333,
+        "precision": 0.9793041353141682,
+        "recall": 0.9656292012277097,
+        "f1": 0.9724185936611938,
+        "balanced_accuracy": 0.9645063761361342
+      },
+      "after_merge_all_samples": {
+        "tp": 76454,
+        "fp": 1672,
+        "fn": 2411,
+        "tn": 42271,
+        "precision": 0.9785986739369736,
+        "recall": 0.9694287706840804,
+        "f1": 0.9739921396767968,
+        "balanced_accuracy": 0.9656897397784692
+      },
+      "raw_output_sha256": "2507c252a5481703df943094c9f2aed302cee6d11866a0c3adc2b725d42a3934"
+    },
+    "motion": {
+      "author_revision": "8cb9b70694e353e6bad6e78c46cdb5c20d27e51d",
+      "motion_score": true,
+      "total_gps_samples": 122808,
+      "author_sample_classifications": 122791,
+      "classified_stop_intervals": 666,
+      "minimum_stop_seconds": 63,
+      "before_merge_present_samples": {
+        "tp": 76688,
+        "fp": 1961,
+        "fn": 2161,
+        "tn": 41981,
+        "precision": 0.9750664344111177,
+        "recall": 0.972593184441147,
+        "f1": 0.9738282390887504,
+        "balanced_accuracy": 0.9639830880559929
+      },
+      "after_merge_all_samples": {
+        "tp": 76828,
+        "fp": 2006,
+        "fn": 2037,
+        "tn": 41937,
+        "precision": 0.9745541263921658,
+        "recall": 0.9741710517973753,
+        "f1": 0.9743625514429388,
+        "balanced_accuracy": 0.9642605025730158
+      },
+      "raw_output_sha256": "ab3492cf6a38946e295cf7d8806dbcd25d7db5ea86b2e1fa988cd826b6b2c604"
+    }
+  },
+  "stay_scan": {
+    "sha256": "98b8d83ae200c55425a732802654eb8e115a3f4746556eb88b448fc3f69c4ae1",
+    "outcomes": {
+      "success": 2
+    },
+    "errors": []
+  },
+  "historical_causal_context": {
+    "dataset": "STAGA (first 40,000 chronological GPS epochs, 50/50 temporal split)",
+    "input_sha256": "7a712216959121a31c3cbd144e5b389a2303be34f97491bada3f12eaaf9105df",
+    "val_samples": 20000,
+    "test_samples": 20000,
+    "val_selected_zheng": {
+      "thetaD_m": 100.0,
+      "thetaT_s": 120,
+      "val_f1": 0.9596557959718153
+    },
+    "val_selected_imm": {
+      "p_stay": 0.99,
+      "q_moving": 0.5,
+      "val_f1": 0.9484932015981665
+    },
+    "held_out_test": {
+      "legacy_speed_gate_0_5ms": {
+        "n": 20000.0,
+        "accuracy": 0.7893,
+        "precision": 0.9572722127900396,
+        "recall": 0.7296189791516894,
+        "f1": 0.8280842036553525,
+        "false_stop_samples": 453.0,
+        "false_stop_events": 277.0,
+        "stop_bouts_with_trip_samples": 289.0,
+        "false_stops_per_hour": 1.0534923079848633
+      },
+      "aetron_sequential_dwell_offline": {
+        "n": 20000.0,
+        "accuracy": 0.75125,
+        "precision": 0.9877715907850202,
+        "recall": 0.6503953989935298,
+        "f1": 0.7843426243010101,
+        "false_stop_samples": 112.0,
+        "false_stop_events": 28.0,
+        "stop_bouts_with_trip_samples": 30.0,
+        "false_stops_per_hour": 0.10649019719702588
+      },
+      "zheng_2009_published_offline": {
+        "n": 20000.0,
+        "accuracy": 0.92345,
+        "precision": 0.9187470401190718,
+        "recall": 0.9762760603882099,
+        "f1": 0.9466383186365063,
+        "false_stop_samples": 1201.0,
+        "false_stop_events": 35.0,
+        "stop_bouts_with_trip_samples": 38.0,
+        "false_stops_per_hour": 0.13311274649628235
+      },
+      "aetron_batch_p01_walking": {
+        "n": 20000.0,
+        "accuracy": 0.30465,
+        "precision": 1.0,
+        "recall": 0.00021567217828900073,
+        "f1": 0.0004312513476604614,
+        "false_stop_samples": 0.0,
+        "false_stop_events": 0.0,
+        "stop_bouts_with_trip_samples": 0.0,
+        "false_stops_per_hour": 0.0
+      },
+      "zheng_2009_causal_urban_config": {
+        "n": 20000.0,
+        "accuracy": 0.86135,
+        "precision": 0.9564718419542585,
+        "recall": 0.8388209920920201,
+        "f1": 0.8937914129227469,
+        "false_stop_samples": 531.0,
+        "false_stop_events": 1.0,
+        "stop_bouts_with_trip_samples": 31.0,
+        "false_stops_per_hour": 0.00380322132846521
+      },
+      "zheng_2009_causal_val_tuned": {
+        "n": 20000.0,
+        "accuracy": 0.93975,
+        "precision": 0.9548872180451128,
+        "recall": 0.9586628324946082,
+        "f1": 0.9567713004484305,
+        "false_stop_samples": 630.0,
+        "false_stop_events": 60.0,
+        "stop_bouts_with_trip_samples": 103.0,
+        "false_stops_per_hour": 0.2281932797079126
+      },
+      "imm_1988_causal_val_tuned": {
+        "n": 20000.0,
+        "accuracy": 0.9117,
+        "precision": 0.9240815756390557,
+        "recall": 0.9511861969805895,
+        "f1": 0.9374380048179113,
+        "false_stop_samples": 1087.0,
+        "false_stop_events": 270.0,
+        "stop_bouts_with_trip_samples": 312.0,
+        "false_stops_per_hour": 1.0268697586856066
+      }
+    },
+    "causal_transition_timing": {
+      "legacy_speed_gate_0_5ms": {
+        "stop": {
+          "reference_transitions": 81,
+          "matched_transitions": 78,
+          "median_delay_seconds": 20.0
+        },
+        "resume": {
+          "reference_transitions": 81,
+          "matched_transitions": 70,
+          "median_delay_seconds": 5.0
+        }
+      },
+      "zheng_2009_causal_val_tuned": {
+        "stop": {
+          "reference_transitions": 81,
+          "matched_transitions": 66,
+          "median_delay_seconds": 120.0
+        },
+        "resume": {
+          "reference_transitions": 81,
+          "matched_transitions": 69,
+          "median_delay_seconds": 50.0
+        }
+      },
+      "imm_1988_causal_val_tuned": {
+        "stop": {
+          "reference_transitions": 81,
+          "matched_transitions": 74,
+          "median_delay_seconds": 20.0
+        },
+        "resume": {
+          "reference_transitions": 81,
+          "matched_transitions": 79,
+          "median_delay_seconds": 20.0
+        }
+      }
+    }
+  },
+  "withheld": [
+    "Causal fixed historical runner",
+    "Synthetic Record C01–C05",
+    "Protected exercise STOP/motion"
+  ],
+  "wp": "12",
+  "execution_pin": "2b75c282c246f9100769b49591f61375e2a756fc",
+  "protected_membership": []
+}

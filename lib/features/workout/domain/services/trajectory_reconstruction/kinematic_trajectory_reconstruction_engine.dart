@@ -3,8 +3,15 @@ import 'package:latlong2/latlong.dart';
 
 import '../trajectory_preprocessing/kinematic_limits.dart';
 import '../trajectory_preprocessing/trajectory_sample.dart';
+import 'fritsch_carlson_spline.dart';
 import 'trajectory_reconstruction_interface.dart';
 import 'trajectory_reconstruction_models.dart';
+
+typedef _SplineInterval = ({
+  FritschCarlsonSpline latitudes,
+  FritschCarlsonSpline longitudes,
+  int index,
+});
 
 /// Production-ready Autonomous Kinematic Trajectory Reconstruction Engine.
 ///
@@ -59,6 +66,9 @@ class KinematicTrajectoryReconstructionEngine implements ITrajectoryReconstructi
     }
 
     final limits = KinematicLimits.forActivity(activityType);
+    final paperIntervals = method == ReconstructionMethod.fritschCarlsonS2
+        ? _buildPaperIntervals(validPoints)
+        : const <int, _SplineInterval>{};
     final reconstructedList = <ReconstructedPoint>[];
     const distanceCalculator = Distance();
 
@@ -115,7 +125,7 @@ class KinematicTrajectoryReconstructionEngine implements ITrajectoryReconstructi
           gapType: ReconstructionGapType.nominalDense,
         ));
       } else if (dtSec > minInterpolationGapSec && dtSec <= maxRecoverableGapSec) {
-        // Recoverable sparse gap: apply selected method (Monotone PCHIP or Linear chord)
+        // Recoverable sparse gap; synthetic points are display geometry.
         final intermediatePoints = method == ReconstructionMethod.monotonePchip
             ? _interpolatePchip(
                 pStart: curr,
@@ -124,12 +134,13 @@ class KinematicTrajectoryReconstructionEngine implements ITrajectoryReconstructi
                 stepSec: samplingStepSec,
                 limits: limits,
               )
-            : _interpolateLinear(
+            : _interpolateFromKnots(
                 pStart: curr,
                 pEnd: next,
                 dtSec: dtSec,
                 stepSec: samplingStepSec,
                 limits: limits,
+                spline: paperIntervals[i],
               );
 
         var prevInterpPoint = curr.point;
@@ -183,13 +194,67 @@ class KinematicTrajectoryReconstructionEngine implements ITrajectoryReconstructi
     );
   }
 
-  /// Generates intermediate points using Linear Chord Interpolation.
-  List<ReconstructedPoint> _interpolateLinear({
+  // Use one set of shared derivatives inside each uninterrupted motion section.
+  // Dwell and large gaps must not influence either adjacent section's spline.
+  Map<int, _SplineInterval> _buildPaperIntervals(
+    List<ProcessedTrajectoryPoint> points,
+  ) {
+    final intervals = <int, _SplineInterval>{};
+    for (var start = 0; start < points.length;) {
+      final recoverable = <int>[];
+      var end = start + 1;
+      while (end < points.length) {
+        final before = points[end - 1];
+        final after = points[end];
+        final seconds =
+            after.timestamp.difference(before.timestamp).inMilliseconds / 1000;
+        if (before.isStayPoint ||
+            after.isStayPoint ||
+            seconds <= 0 ||
+            seconds > maxRecoverableGapSec) {
+          break;
+        }
+        if (seconds > minInterpolationGapSec) recoverable.add(end - 1);
+        end++;
+      }
+      if (recoverable.isNotEmpty) {
+        final knots = points.sublist(start, end);
+        final origin = knots.first.timestamp;
+        final times = [
+          for (final point in knots)
+            point.timestamp.difference(origin).inMilliseconds / 1000,
+        ];
+        final latitudes = FritschCarlsonSpline(
+          times,
+          [for (final point in knots) point.latitude],
+        );
+        final longitudeValues = <double>[knots.first.longitude];
+        for (var i = 1; i < knots.length; i++) {
+          final delta = knots[i].longitude - knots[i - 1].longitude;
+          longitudeValues.add(longitudeValues.last + (delta + 540) % 360 - 180);
+        }
+        final longitudes = FritschCarlsonSpline(times, longitudeValues);
+        for (final i in recoverable) {
+          intervals[i] = (
+            latitudes: latitudes,
+            longitudes: longitudes,
+            index: i - start,
+          );
+        }
+      }
+      start = end;
+    }
+    return intervals;
+  }
+
+  /// Interpolates the geographic coordinates using the chord or paper spline.
+  List<ReconstructedPoint> _interpolateFromKnots({
     required ProcessedTrajectoryPoint pStart,
     required ProcessedTrajectoryPoint pEnd,
     required double dtSec,
     required double stepSec,
     required KinematicLimits limits,
+    _SplineInterval? spline,
   }) {
     final intermediate = <ReconstructedPoint>[];
     final steps = (dtSec / stepSec).floor();
@@ -200,8 +265,11 @@ class KinematicTrajectoryReconstructionEngine implements ITrajectoryReconstructi
 
     for (var s = 1; s < steps; s++) {
       final tau = (s * stepSec) / dtSec;
-      final lat = pStart.latitude + (pEnd.latitude - pStart.latitude) * tau;
-      final lng = pStart.longitude + (pEnd.longitude - pStart.longitude) * tau;
+      final lat = spline?.latitudes.evaluateInterval(spline.index, tau) ??
+          pStart.latitude + (pEnd.latitude - pStart.latitude) * tau;
+      final lng = spline == null
+          ? pStart.longitude + (pEnd.longitude - pStart.longitude) * tau
+          : (spline.longitudes.evaluateInterval(spline.index, tau) + 540) % 360 - 180;
       final alt = alt0 + (alt1 - alt0) * tau;
       final t = pStart.timestamp.add(Duration(milliseconds: (s * stepSec * 1000).round()));
 
@@ -218,10 +286,10 @@ class KinematicTrajectoryReconstructionEngine implements ITrajectoryReconstructi
     return intermediate;
   }
 
-  /// Generates intermediate points using Monotone Piecewise Cubic Hermite Interpolation (PCHIP).
+  /// Generates a cubic Hermite segment with kinematic endpoint slopes.
   ///
-  /// Guarantees C1 continuity and strictly enforces the Fritsch-Carlson monotonicity
-  /// criteria on local projected coordinates (x, y), preventing unphysical overshoot or loop artifacts.
+  /// The Fritsch-Carlson limiter makes each projected coordinate monotone
+  /// within this gap. Slopes are computed per segment.
   List<ReconstructedPoint> _interpolatePchip({
     required ProcessedTrajectoryPoint pStart,
     required ProcessedTrajectoryPoint pEnd,
