@@ -187,6 +187,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
   String? _weightOwnerId;
   double? _heightCm;
   String? _gender;
+  ({double heightCm, String group, String ownerId})? _walkingLengthProfile;
   DateTime? _lastAcceptedPositionTime;
   DateTime? _stationaryDistanceFixAt;
   final GpsRawSignalContinuity _rawSignalContinuity = GpsRawSignalContinuity(
@@ -305,6 +306,20 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     if (heightCm != null && heightCm > 0) _heightCm = heightCm;
     final normalizedGender = _normalizeGender(gender);
     if (normalizedGender != null) _gender = normalizedGender;
+    _walkingLengthProfile =
+        heightCm != null &&
+            heightCm.isFinite &&
+            heightCm > 0 &&
+            normalizedGender != null
+        ? (
+            heightCm: heightCm,
+            group: normalizedGender,
+            ownerId:
+                profileUserId ??
+                _ref.read(currentUserIdProvider) ??
+                'local_user',
+          )
+        : null;
 
     if ((_heightCm ?? 0) > 0) {
       final stride = computeStrideLength(
@@ -2129,6 +2144,18 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
 
   void _updateIndoorDistanceFromSteps(int newSteps, {int? cadenceSpm}) {
     _allowOfflineReconstruction = false;
+    final profile = _walkingLengthProfile;
+    final walkingHeightPrior =
+        cadenceSpm == null &&
+            state.activityType.toLowerCase() == 'walking' &&
+            state.trackingMode == kIndoorMode &&
+            profile != null &&
+            profile.ownerId == _recordingOwnerId
+        ? ResearchWalkingStepLength.estimateHeightPriorMeters(
+            heightMeters: profile.heightCm / 100,
+            profileGroup: profile.group,
+          )
+        : null;
     final researchLength =
         ResearchWalkingStepLength.estimateMeters(
           activityType: state.activityType,
@@ -2143,7 +2170,8 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     final now = _clock.now();
     final contribution = _trackingEngine.computeIndoorStepContribution(
       stepDelta: newSteps,
-      strideLengthMeters: researchLength ?? state.strideLengthMeters,
+      strideLengthMeters:
+          researchLength ?? walkingHeightPrior ?? state.strideLengthMeters,
       now: now,
       lastStepTime: _lastStepTime,
     );

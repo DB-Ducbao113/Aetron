@@ -332,6 +332,55 @@ void main() {
     }
   });
 
+  testWidgets(
+    'Walking with no cadence uses the owner height prior when available',
+    (tester) async {
+      // Pratama Eq. (3) gives 0.415 × 1.75 and 0.413 × 1.75 m per step.
+      for (final (owner, gender, expected) in [
+        ('local_user', 'male', 0.72625),
+        ('local_user', 'female', 0.72275),
+        ('prior-user', 'female', null),
+        ('local_user', null, null),
+      ]) {
+        final h = _RecordHarness(tester, failGpsStartup: true);
+        try {
+          h.notifier.setUserProfile(
+            profileUserId: owner,
+            heightCm: 175,
+            gender: gender,
+          );
+          await h.start('Walking');
+          await h.pumpMs(1000);
+          final stride = expected ?? h.state.strideLengthMeters;
+          h.steps.emit(
+            WorkoutStepUpdate(
+              totalSessionSteps: 8,
+              activeSessionSteps: 8,
+              deltaSteps: 8,
+              currentCadenceSpm: 0,
+              avgCadenceSpm: 0,
+              timestamp: h.now(),
+              capturedAt: h.now(),
+              isPaused: false,
+              source: StepSensorSource.forestOak,
+              isCadenceAvailable: false,
+            ),
+          );
+          expect(h.state.distanceMeters, closeTo(8 * stride, 1e-9));
+          expect(h.state.stepCount, 8);
+          await h.stop();
+          final saved = h.repository.saved.last;
+          expect(saved.distanceKm, closeTo(8 * stride / 1000, 1e-9));
+          expect(saved.steps, 8);
+          final audit = jsonDecode(saved.routeMatchMetricsJson) as Map;
+          expect(audit['step_distance_m'], closeTo(8 * stride, 1e-9));
+        } finally {
+          await h.dispose();
+        }
+      }
+    },
+  );
+
   group('Slice 2 — P6-M1: Finalizer Stale Kcal & Weight Provenance Snapshot', () {
     const finalizer = WorkoutSessionFinalizer();
     const engine = WorkoutTrackingEngine();

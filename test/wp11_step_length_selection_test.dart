@@ -192,6 +192,15 @@ void main() {
           final inTianHeight = heightM >= 1.56 && heightM <= 1.83;
           expect(_positive(truth), isTrue);
           expect(_positive(stepFrequency), isTrue);
+          if (walking) {
+            expect(
+              ResearchWalkingStepLength.estimateHeightPriorMeters(
+                heightMeters: heightM,
+                profileGroup: sex,
+              ),
+              _pratamaStep(heightM, sex),
+            );
+          }
 
           Map<String, double?> estimates(double? h, double? f) {
             final cadence = f == null ? null : (60 * f).round();
