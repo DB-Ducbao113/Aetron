@@ -64,6 +64,7 @@ class AdaptiveGnssCorrectionEngine implements IGnssCorrectionEngine {
     double? predictedPosVarianceEast,
     double? predictedPosVarianceNorth,
     double? predictedPosCovarianceEN,
+    ({double eastMeters, double northMeters})? positionInnovation,
     required String activityType,
   }) {
     // Robust input validation and numerical sanitization
@@ -112,13 +113,11 @@ class AdaptiveGnssCorrectionEngine implements IGnssCorrectionEngine {
       );
     }
 
-    // 1. Calculate Local ENU Spatial Innovation Vector y = z - x_pred
-    final dLatRad = (measurementPoint.latitude - predictedPosition.latitude) * _degToRad;
-    final dLngRad = (measurementPoint.longitude - predictedPosition.longitude) * _degToRad;
-    final meanLatRad = (measurementPoint.latitude + predictedPosition.latitude) * 0.5 * _degToRad;
-
-    final yNorth = dLatRad * _earthRadiusMeters;
-    final yEast = dLngRad * math.cos(meanLatRad) * _earthRadiusMeters;
+    // Piché Eqs. 6–7 use the residual in the measurement model's frame.
+    // Standalone callers without an EKF frame retain the geodetic residual.
+    final (:eastMeters, :northMeters) =
+        positionInnovation ??
+        _geodeticResidual(measurementPoint, predictedPosition);
 
     // 2. Full 2x2 Innovation Covariance Matrix: S = H P^- H^T + R [Published: Bar-Shalom 2001, Eq. 1.4-12]
     // Android documents a 68% horizontal radius; Apple reports a radius of
@@ -150,7 +149,11 @@ class AdaptiveGnssCorrectionEngine implements IGnssCorrectionEngine {
     // 3. Normalized Innovation Squared (NIS / Mahalanobis Distance Squared d_M^2)
     // Piché (doi:10.1002/acs.2571), Eq. 7; see also Bar-Shalom (2001).
     // Closed-form exact 2D quadratic form: y^T S^-1 y = (yE^2 * S_NN - 2 * yE * yN * S_EN + yN^2 * S_EE) / det(S)
-    final dMSq = ((yEast * yEast * s11) - (2.0 * yEast * yNorth * s01) + (yNorth * yNorth * s00)) / safeDet;
+    final dMSq =
+        ((eastMeters * eastMeters * s11) -
+            (2.0 * eastMeters * northMeters * s01) +
+            (northMeters * northMeters * s00)) /
+        safeDet;
 
     // Mode-specific kinematic thresholds [Aetron-Adapted]
     final mode = activityType.toLowerCase();
@@ -283,5 +286,19 @@ class AdaptiveGnssCorrectionEngine implements IGnssCorrectionEngine {
         headingProcessNoiseMultiplier: 1.0,
       );
     }
+  }
+
+  static ({double eastMeters, double northMeters}) _geodeticResidual(
+    LatLng measurement,
+    LatLng prediction,
+  ) {
+    final dLatRad = (measurement.latitude - prediction.latitude) * _degToRad;
+    final dLngRad = (measurement.longitude - prediction.longitude) * _degToRad;
+    final meanLatRad =
+        (measurement.latitude + prediction.latitude) * 0.5 * _degToRad;
+    return (
+      eastMeters: dLngRad * math.cos(meanLatRad) * _earthRadiusMeters,
+      northMeters: dLatRad * _earthRadiusMeters,
+    );
   }
 }
