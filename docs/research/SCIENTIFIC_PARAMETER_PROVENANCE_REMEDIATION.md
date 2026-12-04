@@ -16,6 +16,8 @@ Hướng 1 xác định phần khôi phục hẹp có công thức, đầu vào 
 
 Ba mục có thay đổi hẹp trên nhánh nghiên cứu. 03.12 sửa phép lập residual, 13.06 giới hạn cue vào đúng nền tảng và 15.09 loại bỏ imputation khối lượng trong workout mới. 03.12 vẫn giữ vấn đề bọc kinh độ và giả định chiếu địa phương trong danh sách mở. Với 15 mục hướng 3, áp dụng sửa tuyên bố hoặc ghi phạm vi comparator/observer, gồm ba mục Xu đang chạy như observer. Sáu mục hướng 2 và 31 mục hướng 4 chưa có phương pháp mới đủ điều kiện đưa vào đường mặc định. [Tài liệu runtime và phạm vi quy kết](FINAL_SELECTED_ALGORITHMS.md)
 
+Bước nghiên cứu tiếp theo kiểm chứng ứng viên cho 37 nhóm còn mở trong [Scientific Method Replacement](SCIENTIFIC_METHOD_REPLACEMENT_REPORT.md).
+
 ## Thứ tự và phụ thuộc
 
 1. WP-01 → WP-02/03/04. Chuẩn hóa hợp đồng cảm biến trước khi suy luận lại admission, covariance và gate. Android công bố bán kính ngang ở mức 68%. Apple công bố bán kính bất định ngang. Hai mô tả chưa đủ để coi bán kính là độ lệch chuẩn của từng trục. W mặc định chạy accepted GNSS và C chạy Cartesian CV. R sử dụng Heading EKF với P02. Nguồn về bộ lọc tuyến tính, phép kiểm NIS và ứng dụng GNSS/INS khác thiết bị chỉ hỗ trợ đúng phần giả định tương ứng. [Android Location.getAccuracy](https://developer.android.com/reference/android/location/Location#getAccuracy()) · [Apple horizontalAccuracy](https://developer.apple.com/documentation/corelocation/cllocation/horizontalaccuracy) · [Piché §2.1 Eq. (1a), §2.2 Eqs. (6)–(7)](https://trepo.tuni.fi/bitstream/handle/10024/212922/KFconsistency2015.pdf?sequence=-1#page=3)

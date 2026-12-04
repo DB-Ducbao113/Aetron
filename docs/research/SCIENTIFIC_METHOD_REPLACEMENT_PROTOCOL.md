@@ -26,3 +26,11 @@ Pin phạm vi là [09d5093 và báo cáo khắc phục](https://github.com/DB-Du
 
 - Giữ [MovingPandas v0.23.0](https://github.com/movingpandas/movingpandas/tree/cd2ecb87f269ebcdeb392ef4af6948dc8e224b38) với công thức mặc định `3 × Q.95` và ví dụ IQR cột speed với α=3. Kiểm fixture nguồn trước, sau đó so từng timestamp giữ lại với mã tác giả trên cùng đầu vào WGS 84. Nhánh IQR dùng speed của thiết bị như một adapter khai báo. Cả hai tính thống kê từ toàn bộ trace. Không tối ưu ngưỡng.
 - Dùng hai TU Wien roots như WP-06. Giữ riêng raw, kept và rejected trên khớp RTK. Báo sai số vị trí và coverage, không coi sai số tuyệt đối là nhãn outlier. Trên tập fix được Aetron admit, so tọa độ quan sát trực tiếp với kết quả GpsSmoothingService cấu hình theo môn và với accepted GNSS có hold. Harness không đưa PDR/Record finalization/sync vào phép đo.
+
+## WP-16 · So sánh raw audit trong đúng khoảng RTK
+
+Dùng 10 trace mỗi môn như WP-05. Chia theo mỗi chuỗi fix liền nhau có RTK ở đúng timestamp, đủ ít nhất hai fix và đồng hồ tăng. Phương pháp đối chứng chỉ tính cung cầu trên cùng các cạnh hỗ trợ và không đặt ngưỡng phân môn. So sánh với `computeCanonicalMetrics` legacy raw lane, cung RTK làm truth geometry. Không cung cấp client claim vì đang kiểm nhánh raw audit. Đếm raw segment reasons, sai số theo tổng từng track trên phần hỗ trợ. Phép kiểm không có truth dừng hoặc outlier, không đổi reconciliation hay Verified. WP-16 không thể lấy hình học để xác nhận motion ở khoảng mất fix.
+
+## WP-13.07 · Kiểm tiếp quanh civil twilight
+
+Giữ hai phương trình NOAA và Aetron cũ. Kiểm bản ngày NOAA trên các cell có kết quả trước refraction. Với 6 địa điểm/ngày đã đăng ký từ dịch vụ USNO, lấy Begin và End Civil Twilight theo minute UTC của USNO. Tạo đúng hai epoch −1 và +1 phút quanh mỗi lần chuyển, gọi geometric almanac USNO `hc` làm đối chiếu độc lập và giữ mọi phản hồi thiếu. Không đổi boundary −6°. Điểm phone TU Wien chỉ làm sensitivity vì không có nhãn night độc lập. Bảng các tọa độ kiểm ephemeris là địa danh công khai.

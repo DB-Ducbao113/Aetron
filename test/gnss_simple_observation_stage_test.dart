@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:fitness_exercise_application/features/workout/domain/services/gps_smoothing_service.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:latlong2/latlong.dart';
 import '../tooling/benchmark/gnss_phase_selection_test.dart' as data;
 import '../tooling/benchmark/gnss_p01_p02_active_replay_test.dart' as run;
 
@@ -91,7 +90,7 @@ void main() {
         final report = {'mode': mode, 'total': stats(errors), 'routes': rows};
         final output = Platform.environment['REPLAY_OUTPUT'];
         if (output != null) {
-          File('$output/wp0304_${mode}.json').writeAsStringSync(
+          File('$output/wp0304_$mode.json').writeAsStringSync(
             const JsonEncoder.withIndent('  ').convert(report),
           );
         }
