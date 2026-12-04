@@ -118,10 +118,19 @@ class NativeStepSensorAdapter implements StepSensorAdapter {
     // Both native producers send an integer. A missing count cannot stand in
     // for a measured zero and reset the cumulative counter.
     if (rawSteps is! int || rawSteps < 0) return;
-    final timestampMs = (event['timestampMs'] as num?)?.toInt();
-    final timestamp = timestampMs != null
-        ? DateTime.fromMillisecondsSinceEpoch(timestampMs, isUtc: true)
-        : DateTime.now().toUtc();
+    final timestampMs = event['timestampMs'];
+    // Both producers send capture time in epoch milliseconds. Receipt time
+    // cannot order native counts. Restrict the value to Dart's DateTime range.
+    const maximumTimestampMs = 100000000 * Duration.millisecondsPerDay;
+    if (timestampMs is! int ||
+        timestampMs < -maximumTimestampMs ||
+        timestampMs > maximumTimestampMs) {
+      return;
+    }
+    final timestamp = DateTime.fromMillisecondsSinceEpoch(
+      timestampMs,
+      isUtc: true,
+    );
     final receivedTimestamp = DateTime.now().toUtc();
 
     final nativeCadence = (event['nativeCadenceSps'] as num?)?.toDouble();
@@ -139,7 +148,7 @@ class NativeStepSensorAdapter implements StepSensorAdapter {
         StepSensorSample(
           rawSteps: rawSteps,
           timestamp: timestamp,
-          capturedAt: timestampMs == null ? null : timestamp,
+          capturedAt: timestamp,
           receivedTimestamp: receivedTimestamp,
           nativeCadenceStepsPerSec: nativeCadence,
           source: source,

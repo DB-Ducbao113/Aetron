@@ -171,7 +171,7 @@ void main() {
     },
   );
 
-  test('malformed native count cannot rebase Walking steps', () async {
+  test('malformed native packets cannot disrupt Walking step credit', () async {
     const methods = MethodChannel('com.aetron.app/step_sensor');
     const eventName = 'com.aetron.app/step_sensor_events';
     const events = MethodChannel(eventName);
@@ -233,6 +233,25 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     expect(service.currentActiveSteps, 11);
     expect(updates.map((update) => update.deltaSteps), [0, 6, 2, 3]);
+
+    send(11, {'rawSteps': 4, 'timestampMs': null});
+    send(12, {'rawSteps': 6});
+    await Future<void>.delayed(Duration.zero);
+    expect(service.currentActiveSteps, 14);
+    expect(updates.last.capturedAt?.millisecondsSinceEpoch, 1700000012000);
+
+    for (final (index, invalid) in <Object>[
+      1700000013000.5,
+      '1700000013000',
+      8640000000000001,
+      -8640000000000001,
+    ].indexed) {
+      send(13 + index, {'rawSteps': 7, 'timestampMs': invalid});
+    }
+    send(17, {'rawSteps': 8});
+    await Future<void>.delayed(Duration.zero);
+    expect(service.currentActiveSteps, 16);
+    expect(updates.map((update) => update.deltaSteps), [0, 6, 2, 3, 3, 2]);
   });
 
   testWidgets('IOD platform input buckets and stop/restart isolate epochs', (
