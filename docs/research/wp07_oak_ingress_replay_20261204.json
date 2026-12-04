@@ -1,0 +1,98 @@
+{
+  "candidate": {
+    "application_defaults": true,
+    "debug_location": false,
+    "debug_mock_playback": false,
+    "host_result_sha256": "33e28ac8c6595705ec2ffac979792ee1b455ba8ac77c4f80a4e25feef5a7aab0",
+    "input_sha256": "d5a8d6bbf2aab5d1ef13d34eb4a26c7bda923e25558ae1f6c1546176f23dfa75",
+    "observation_only_probes": true,
+    "probes": {
+      "lib/core/services/final_replay_witness.dart": "458e4a6e1977465630447df96feb14c53c24ce5eed7ca4b91313909b6ad059b1",
+      "lib/features/workout/presentation/screens/record/workout_session_finalizer.dart": "551c7243c3d6021a317a8df751425aea06f071d2acfa17e46afe264b09ab3c27",
+      "test/integrated_archive_host_replay_test.dart": "78cfa48caa1c96c666aac5d095693ef6d3fddac92c7f438b2ea0267a4cc8558c"
+    },
+    "runtime_sha": "748bbb079f166decb6fc21a9e6e03b6a75dc1761"
+  },
+  "changed_output_fields_excluding_host_wall_duration": {},
+  "cohorts": {
+    "Cambridge": {
+      "credited_steps": 6985,
+      "future_oak_observation_trials": 0,
+      "labeled_steps": 9122,
+      "positive_step_trials": 117,
+      "sum_absolute_step_error": 2157,
+      "trials": 117
+    },
+    "OxfordWPD": {
+      "credited_steps": 3823,
+      "future_oak_observation_trials": 0,
+      "labeled_steps": 4107,
+      "positive_step_trials": 12,
+      "sum_absolute_step_error": 288,
+      "trials": 12
+    },
+    "PedEval": {
+      "credited_steps": 50297,
+      "future_oak_observation_trials": 0,
+      "labeled_steps": 56668,
+      "positive_step_trials": 90,
+      "sum_absolute_step_error": 6965,
+      "trials": 90
+    },
+    "ShakeUnlock:sitting": {
+      "credited_steps": 986,
+      "future_oak_observation_trials": 0,
+      "labeled_steps": 0,
+      "positive_step_trials": 77,
+      "sum_absolute_step_error": 986,
+      "trials": 290
+    },
+    "ShakeUnlock:standing": {
+      "credited_steps": 976,
+      "future_oak_observation_trials": 0,
+      "labeled_steps": 0,
+      "positive_step_trials": 78,
+      "sum_absolute_step_error": 976,
+      "trials": 290
+    }
+  },
+  "control": {
+    "application_defaults": true,
+    "debug_location": false,
+    "debug_mock_playback": false,
+    "host_result_sha256": "26216e515445bea23c757b780b3550c3791d900cf4cc0f7db8b7683cb970c1fe",
+    "input_sha256": "d5a8d6bbf2aab5d1ef13d34eb4a26c7bda923e25558ae1f6c1546176f23dfa75",
+    "observation_only_probes": true,
+    "probes": {
+      "lib/core/services/final_replay_witness.dart": "458e4a6e1977465630447df96feb14c53c24ce5eed7ca4b91313909b6ad059b1",
+      "lib/features/workout/presentation/screens/record/workout_session_finalizer.dart": "551c7243c3d6021a317a8df751425aea06f071d2acfa17e46afe264b09ab3c27",
+      "test/integrated_archive_host_replay_test.dart": "78cfa48caa1c96c666aac5d095693ef6d3fddac92c7f438b2ea0267a4cc8558c"
+    },
+    "runtime_sha": "a07536db99bf8e6d2577b50f33efb7edf6036fcd"
+  },
+  "input_manifest": {
+    "input_sha256": "d5a8d6bbf2aab5d1ef13d34eb4a26c7bda923e25558ae1f6c1546176f23dfa75",
+    "members": 799,
+    "parent_input_sha256": "a54e3668b2ccc08591a2025292ab676b2cabbe685be832b333b126352aa33aac",
+    "reference_sha256": "85e41f8719902869af29592b8560eda486f5981a8168c0d5959b9e62a1813d1f"
+  },
+  "metrics_changed": {
+    "client": {
+      "calories_kcal": 0,
+      "distance_m": 0,
+      "duration_s": 0,
+      "moving_s": 0,
+      "steps": 0
+    },
+    "worker": {
+      "calories_kcal": 0,
+      "distance_m": 0,
+      "duration_s": 0,
+      "moving_s": 0,
+      "steps": 0
+    }
+  },
+  "paired_sessions": 799,
+  "protected_evaluation_opened": false,
+  "scope": "Paired affected Walking Benchmark 1A runs after invalid accelerometer time screening"
+}

@@ -91,6 +91,12 @@
       "step": 0,
       "stepAD": 0
     },
+    "default_onnx_threading_check": {
+      "max_mse_difference": 0,
+      "replay_sha256": "899b700ec2588d9dc23be8ebe1e9a29248a5a30038f3d8726eb2c4dbf47cadaa",
+      "rows_compared_to_single_thread_replay": 20745,
+      "timestamp_model_step_and_anomaly_decision_disagreements": 0
+    },
     "entry_point": "Robust_SmartStep/src/run_smartstep.py:run_smartstep",
     "max_absolute_probability_differences": {
       "prob_acc": 1.7881393432617188e-07,
