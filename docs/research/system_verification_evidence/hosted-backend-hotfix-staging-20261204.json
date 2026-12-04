@@ -1,0 +1,627 @@
+{
+  "date_ict": "2026-12-04",
+  "candidate_commit": "3a0bf94b9f935a96000dca850282be84a5aa8872",
+  "production_source_commit": "58d7812b3675c900979f6b27de2d3ebd37277420",
+  "target": {
+    "name": "Aetron-staging",
+    "ref": "qjspyuaykwiiofcnnnyn",
+    "postgres": "17.12",
+    "cli": "2.121.0",
+    "initial_auth_users": 0,
+    "initial_storage_objects": 0,
+    "initial_app_schema": false,
+    "initial_functions": 0,
+    "authorized_scope": "stage synthetic"
+  },
+  "platform_access": {
+    "initial": "403 on CLI database, function and key operations",
+    "recovery": "PASS after owner CLI login",
+    "staging_data_api_auth": "PASS"
+  },
+  "baseline": {
+    "ledger": {
+      "last_version": "202611200005",
+      "migration_count": 34,
+      "no_audit_view": true
+    },
+    "functions": {
+      "route-correction-worker": {
+        "version": 2,
+        "status": "ACTIVE",
+        "verify_jwt": false
+      },
+      "workouts-end": {
+        "version": 1,
+        "status": "ACTIVE",
+        "verify_jwt": false
+      },
+      "workouts-start": {
+        "version": 1,
+        "status": "ACTIVE",
+        "verify_jwt": false
+      },
+      "gps-track": {
+        "version": 1,
+        "status": "ACTIVE",
+        "verify_jwt": false
+      },
+      "deterministic-finalize-worker": {
+        "version": 2,
+        "status": "ACTIVE",
+        "verify_jwt": false
+      }
+    },
+    "archived_bundles_verified": 4,
+    "synthetic": {
+      "auth": {
+        "status": "PASS",
+        "confirmed_accounts": 2,
+        "password_login_http": 200,
+        "refresh_http": 200
+      },
+      "unauthenticated_edge": {
+        "status": "PASS",
+        "http": {
+          "workouts-start": 401,
+          "gps-track": 401,
+          "workouts-end": 401,
+          "deterministic-finalize-worker": 401,
+          "route-correction-worker": 401
+        }
+      },
+      "workout_start": {
+        "status": "FAIL",
+        "http": [
+          500,
+          500,
+          500
+        ],
+        "expected_http": 200,
+        "reproduced": true
+      },
+      "gps_duplicate": {
+        "status": "FAIL",
+        "http": 500,
+        "expected_http": 200,
+        "durable_rows": 1,
+        "reproduced": true
+      },
+      "cycling_parity": {
+        "status": "FAIL",
+        "reproduced": true,
+        "persisted_m": 75,
+        "archived_m": 90.56225487872777,
+        "raw_audit_m": 75,
+        "float8": "3fb3333333333333",
+        "reconciliation": "unsupported_client_contract",
+        "raw_gps": 16,
+        "dispatch_attempts": 1
+      }
+    }
+  },
+  "candidate": {
+    "ledger": {
+      "anon_can_read": false,
+      "last_version": "202612020001",
+      "migration_count": 35,
+      "service_can_read": true,
+      "user_can_read": false
+    },
+    "pre_existing_rows_matched": [
+      "workouts",
+      "gps",
+      "steps",
+      "jobs"
+    ],
+    "functions": {
+      "deterministic-finalize-worker": {
+        "version": 3,
+        "status": "ACTIVE",
+        "verify_jwt": false
+      },
+      "workouts-end": {
+        "version": 1,
+        "status": "ACTIVE",
+        "verify_jwt": false
+      },
+      "generate-workout-insight": {
+        "version": 1,
+        "status": "ACTIVE",
+        "verify_jwt": false
+      },
+      "recovery-email-verify": {
+        "version": 1,
+        "status": "ACTIVE",
+        "verify_jwt": false
+      },
+      "route-correction-worker": {
+        "version": 3,
+        "status": "ACTIVE",
+        "verify_jwt": false
+      },
+      "recovery-email-start": {
+        "version": 1,
+        "status": "ACTIVE",
+        "verify_jwt": false
+      },
+      "password-recovery-by-linked-email": {
+        "version": 1,
+        "status": "ACTIVE",
+        "verify_jwt": false
+      },
+      "workouts-start": {
+        "version": 2,
+        "status": "ACTIVE",
+        "verify_jwt": false
+      },
+      "gps-track": {
+        "version": 2,
+        "status": "ACTIVE",
+        "verify_jwt": false
+      }
+    },
+    "bundled_files_match_pinned_source": true,
+    "synthetic": {
+      "auth": {
+        "status": "PASS",
+        "confirmed_accounts": 2,
+        "password_login_http": 200,
+        "refresh_http": 200
+      },
+      "unauthenticated_edge": {
+        "status": "PASS",
+        "http": {
+          "workouts-start": 401,
+          "gps-track": 401,
+          "workouts-end": 401,
+          "deterministic-finalize-worker": 401,
+          "route-correction-worker": 401
+        }
+      },
+      "workout_start": {
+        "status": "PASS",
+        "http": 200,
+        "valid_uuid4_modes": 3,
+        "invalid_http": 400,
+        "cross_account_rows": 0
+      },
+      "gps_duplicate": {
+        "status": "PASS",
+        "http": 200,
+        "first_write_preserved": true,
+        "durable_rows": 4,
+        "cross_owner_http": 404,
+        "invalid_http": 400,
+        "admission_observations": 1
+      },
+      "running_without_weight": {
+        "status": "PASS",
+        "distance_m": 34.0,
+        "kcal": 1,
+        "steps": 42,
+        "gps": 8,
+        "step_intervals": 7,
+        "dispatch_attempts": 1,
+        "worker_attempts": 1,
+        "terminal_duplicate_http": 409
+      },
+      "workout_rls": {
+        "status": "PASS",
+        "owner_counts": {
+          "workout_sessions": 1,
+          "raw_gps_points": 8,
+          "raw_step_intervals": 7,
+          "workout_processing_jobs": 1
+        },
+        "other_account_rows": 0,
+        "anonymous_rows": 0
+      },
+      "walking": {
+        "status": "PASS",
+        "distance_m": 16.0,
+        "kcal": 1,
+        "steps": 28,
+        "gps": 8,
+        "step_intervals": 7,
+        "dispatch_attempts": 1,
+        "worker_attempts": 1,
+        "terminal_duplicate_http": 409
+      },
+      "running": {
+        "status": "PASS",
+        "distance_m": 34.0,
+        "kcal": 3,
+        "steps": 42,
+        "gps": 8,
+        "step_intervals": 7,
+        "dispatch_attempts": 1,
+        "worker_attempts": 1,
+        "terminal_duplicate_http": 409
+      },
+      "worker_retry": {
+        "status": "PASS",
+        "deferred_reason": "awaiting_raw_gps_upload",
+        "immediate_redispatches": 0,
+        "samples_after_retry": 16
+      },
+      "worker_idempotency": {
+        "status": "PASS",
+        "signed_terminal_noops": 2,
+        "duplicate_route_http": 409,
+        "route_preserved": true
+      },
+      "cycling_parity": {
+        "status": "PASS",
+        "reproduced": false,
+        "persisted_m": 90.56225487872777,
+        "archived_m": 90.56225487872777,
+        "raw_audit_m": 75,
+        "float8": "3fb72f1682f4c664",
+        "reconciliation": "client_recording_distance_preserved",
+        "raw_gps": 16,
+        "dispatch_attempts": 2
+      }
+    },
+    "extra": {
+      "storage_permissions": {
+        "status": "PASS",
+        "owner_upload": 200,
+        "owner_read": 200,
+        "cross_owner_read": 400,
+        "anonymous_public_read": 400,
+        "owner_sign": 200,
+        "cross_owner_sign": 400,
+        "signed_fetch": 200,
+        "sha256": "5c436e650e1360d8943226c3a39ff1d7588b96197c3af23ca0cc9a88f411a3f2"
+      },
+      "insight": {
+        "status": "PASS",
+        "owner_http": 200,
+        "other_http": 404,
+        "cached": true,
+        "source": "fallback_rule"
+      },
+      "linked_recovery_challenge": {
+        "status": "PASS",
+        "wrong_http": 400,
+        "cross_account_http": 400,
+        "verified_http": 200,
+        "replay_http": 400,
+        "neutral_password_recovery_http": 200
+      },
+      "auth_password_recovery": {
+        "status": "PASS",
+        "token_exchange_http": 200,
+        "password_change_http": 200,
+        "retired_password_http": 400,
+        "fresh_signin_http": 200,
+        "delivery_used": false
+      },
+      "recovery_email_delivery": {
+        "status": "BLOCKED",
+        "prerequisite": "authorized inbox plus verified sender and RESEND_API_KEY/RESEND_FROM_EMAIL"
+      },
+      "offline_cron_finish": {
+        "status": "PASS",
+        "deterministic_attempts": 1,
+        "route_attempts": 1,
+        "route_verdict": "match_failed_fallback_filtered",
+        "jobs": 2
+      }
+    },
+    "offline_client": {
+      "status": "PASS",
+      "client": "3a0bf94 WorkoutRepositoryImpl",
+      "failure_fixture": "local transport returned 503 before contacting hosted server",
+      "injected_failed_requests": 1,
+      "pending_gps_before": 12,
+      "pending_steps_before": 1,
+      "pending_gps_after": 0,
+      "pending_steps_after": 0,
+      "hosted_workouts": 1,
+      "hosted_gps_rows": 12,
+      "hosted_step_intervals": 1,
+      "job_types_after_retry": [
+        "deterministic_finalize",
+        "route_correction_finalize"
+      ]
+    },
+    "sql_suites": {
+      "database_rls_test.sql": "PASS",
+      "interrupted_workout_test.sql": "PASS",
+      "recovery_verification_test.sql": "PASS",
+      "route_pending_lifecycle_test.sql": "PASS",
+      "scientific_client_result_test.sql": "PASS",
+      "server_authority_test.sql": "PASS"
+    },
+    "signed_noops": [
+      {
+        "http": 200,
+        "reason": "job_not_found",
+        "response": "noop",
+        "timed_out": false
+      },
+      {
+        "http": 200,
+        "reason": "job_not_found",
+        "response": "noop",
+        "timed_out": false
+      }
+    ]
+  },
+  "recovery": {
+    "baseline_backup_sha256": "9d765688b1a3d1e6e3c185d2ff7db86e33950e5df6ec6fbd809381632f959567",
+    "candidate_backup_sha256": "f1e57ffa3c2440a7ce1a48f8def77e693afcff6d6c69abbcf94c780913e31f29",
+    "hosted_source_logical_restore": {
+      "status": "PASS",
+      "source": "hosted staging",
+      "destination": "isolated local Supabase",
+      "matching_rows": {
+        "auth.users": 4,
+        "auth.identities": 4,
+        "public.user_profiles": 1,
+        "public.workout_sessions": 11,
+        "public.raw_gps_points": 73,
+        "public.raw_step_intervals": 22,
+        "public.workout_processing_jobs": 8,
+        "public.workout_processing_logs": 16,
+        "public.workout_segment_audits": 6,
+        "public.raw_gps_future_observations": 1,
+        "public.user_recovery_emails": 1,
+        "public.recovery_email_verifications": 1,
+        "public.workout_ai_insights": 1
+      },
+      "owners_sign_in": 2,
+      "session_refresh": true,
+      "cross_account_workout_rows": 0,
+      "cycling_float8": "3fb72f1682f4c664",
+      "storage_object_sha256": "5c436e650e1360d8943226c3a39ff1d7588b96197c3af23ca0cc9a88f411a3f2",
+      "data_dump_sha256": "f1e57ffa3c2440a7ce1a48f8def77e693afcff6d6c69abbcf94c780913e31f29"
+    },
+    "same_staging_workout_restore": {
+      "status": "PASS",
+      "same_hosted_target": true,
+      "canonical_distance_float8": "3fb72f1682f4c664",
+      "scoped_synthetic_backup_sha256": "cebd2bd5d53be185204a6492728c57b27b1ab4ae9fe8ef3f5e51fe71653ecd8f",
+      "exact_rows": {
+        "workout_sessions": 1,
+        "raw_gps_points": 16,
+        "raw_step_intervals": 0,
+        "workout_processing_jobs": 2,
+        "workout_processing_logs": 2,
+        "workout_segment_audits": 1,
+        "raw_gps_future_observations": 0
+      }
+    },
+    "managed_staging_backup_available": false,
+    "staging_pitr_available": false,
+    "production_backup_and_restore": "BLOCKED"
+  },
+  "rollback": {
+    "status": "PASS",
+    "functions": {
+      "workouts-start": {
+        "version": 3,
+        "status": "ACTIVE",
+        "verify_jwt": false
+      },
+      "gps-track": {
+        "version": 3,
+        "status": "ACTIVE",
+        "verify_jwt": false
+      },
+      "deterministic-finalize-worker": {
+        "version": 4,
+        "status": "ACTIVE",
+        "verify_jwt": false
+      },
+      "workouts-end": {
+        "version": 1,
+        "status": "ACTIVE",
+        "verify_jwt": false
+      },
+      "generate-workout-insight": {
+        "version": 1,
+        "status": "ACTIVE",
+        "verify_jwt": false
+      },
+      "recovery-email-verify": {
+        "version": 1,
+        "status": "ACTIVE",
+        "verify_jwt": false
+      },
+      "route-correction-worker": {
+        "version": 4,
+        "status": "ACTIVE",
+        "verify_jwt": false
+      },
+      "recovery-email-start": {
+        "version": 1,
+        "status": "ACTIVE",
+        "verify_jwt": false
+      },
+      "password-recovery-by-linked-email": {
+        "version": 1,
+        "status": "ACTIVE",
+        "verify_jwt": false
+      }
+    },
+    "row_digests_matched": true,
+    "migration_retained": "202612020001",
+    "expected_negative_controls": {
+      "auth": {
+        "status": "PASS",
+        "confirmed_accounts": 2,
+        "password_login_http": 200,
+        "refresh_http": 200
+      },
+      "unauthenticated_edge": {
+        "status": "PASS",
+        "http": {
+          "workouts-start": 401,
+          "gps-track": 401,
+          "workouts-end": 401,
+          "deterministic-finalize-worker": 401,
+          "route-correction-worker": 401
+        }
+      },
+      "workout_start": {
+        "status": "FAIL",
+        "http": [
+          500,
+          500,
+          500
+        ],
+        "expected_http": 200,
+        "reproduced": true
+      },
+      "gps_duplicate": {
+        "status": "FAIL",
+        "http": 500,
+        "expected_http": 200,
+        "durable_rows": 1,
+        "reproduced": true
+      },
+      "cycling_parity": {
+        "status": "FAIL",
+        "reproduced": true,
+        "persisted_m": 75,
+        "archived_m": 90.56225487872777,
+        "raw_audit_m": 75,
+        "float8": "3fb3333333333333",
+        "reconciliation": "unsupported_client_contract",
+        "raw_gps": 16,
+        "dispatch_attempts": 1
+      }
+    },
+    "reinstated_functions": {
+      "workouts-start": {
+        "version": 4,
+        "status": "ACTIVE",
+        "verify_jwt": false
+      },
+      "gps-track": {
+        "version": 4,
+        "status": "ACTIVE",
+        "verify_jwt": false
+      },
+      "deterministic-finalize-worker": {
+        "version": 5,
+        "status": "ACTIVE",
+        "verify_jwt": false
+      },
+      "workouts-end": {
+        "version": 1,
+        "status": "ACTIVE",
+        "verify_jwt": false
+      },
+      "generate-workout-insight": {
+        "version": 1,
+        "status": "ACTIVE",
+        "verify_jwt": false
+      },
+      "recovery-email-verify": {
+        "version": 1,
+        "status": "ACTIVE",
+        "verify_jwt": false
+      },
+      "route-correction-worker": {
+        "version": 5,
+        "status": "ACTIVE",
+        "verify_jwt": false
+      },
+      "recovery-email-start": {
+        "version": 1,
+        "status": "ACTIVE",
+        "verify_jwt": false
+      },
+      "password-recovery-by-linked-email": {
+        "version": 1,
+        "status": "ACTIVE",
+        "verify_jwt": false
+      }
+    },
+    "reinstated_negative_controls_fixed": {
+      "auth": {
+        "status": "PASS",
+        "confirmed_accounts": 2,
+        "password_login_http": 200,
+        "refresh_http": 200
+      },
+      "unauthenticated_edge": {
+        "status": "PASS",
+        "http": {
+          "workouts-start": 401,
+          "gps-track": 401,
+          "workouts-end": 401,
+          "deterministic-finalize-worker": 401,
+          "route-correction-worker": 401
+        }
+      },
+      "workout_start": {
+        "status": "PASS",
+        "http": 200,
+        "valid_uuid4_modes": 3,
+        "invalid_http": 400,
+        "cross_account_rows": 0
+      },
+      "gps_duplicate": {
+        "status": "PASS",
+        "http": 200,
+        "first_write_preserved": true,
+        "durable_rows": 4,
+        "cross_owner_http": 404,
+        "invalid_http": 400,
+        "admission_observations": 1
+      },
+      "worker_retry": {
+        "status": "PASS",
+        "deferred_reason": "awaiting_raw_gps_upload",
+        "immediate_redispatches": 0,
+        "samples_after_retry": 16
+      },
+      "worker_idempotency": {
+        "status": "PASS",
+        "signed_terminal_noops": 2,
+        "duplicate_route_http": 409,
+        "route_preserved": true
+      },
+      "cycling_parity": {
+        "status": "PASS",
+        "reproduced": false,
+        "persisted_m": 90.56225487872777,
+        "archived_m": 90.56225487872777,
+        "raw_audit_m": 75,
+        "float8": "3fb72f1682f4c664",
+        "reconciliation": "client_recording_distance_preserved",
+        "raw_gps": 16,
+        "dispatch_attempts": 2
+      }
+    }
+  },
+  "cleanup": {
+    "synthetic_cleanup": {
+      "status": "PASS",
+      "accounts_removed": 8,
+      "storage_objects_removed": 1,
+      "remaining_fixture_counts": {
+        "auth_users": 0,
+        "jobs": 0,
+        "raw_gps": 0,
+        "step_intervals": 0,
+        "storage_objects": 0,
+        "workouts": 0
+      },
+      "dispatcher_active": true
+    }
+  },
+  "gates": {
+    "scoped_synthetic_hosted_hotfix": "PASS",
+    "recovery_email_delivery": "BLOCKED",
+    "hosted_participant_custody": "BLOCKED",
+    "G08": "FAIL",
+    "G06/Z3": "BLOCKED",
+    "P8": "NOT TESTED",
+    "production_deployment": "BLOCKED"
+  }
+}

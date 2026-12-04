@@ -12,6 +12,8 @@
 
 **Overall status:** P0 ACCEPTED; P1–P7 ACCEPTED WITH RESTRICTIONS. P8 autonomous readiness accepted (§5.27), physical execution pending owner availability. Provisional thesis accepted with minor documentation correction (§5.28); final P9 gated. Active EC-P6-03 and Xu FAIL, D1/prototype activation deferred, Running owner decision pending, G08 FAIL, Z3/G06 BLOCKED, release BLOCKED.
 
+**Hosted backend hotfix staging, 2026-12-04.** Synthetic staging reproduced and corrected the workout UUID, GPS retry and Cycling recorded-distance defects at `3a0bf94`. Hosted integration, backup recovery and rollback evidence are scoped to staging. Production recovery and authorization, participant custody, G08, G06/Z3 and the physical gate remain open. [Hosted staging receipt](HOSTED_BACKEND_HOTFIX_STAGING_20261204.md)
+
 **Hosted verification, 2026-12-04.** After the application source merge at `58d7812`, authorized synthetic production probes verified GoTrue refresh, scoped ownership, reconnect and dispatch. The fresh Cycling case reproduced the v15 mismatch. Isolated worker, migration, custody and backup restoration remain blocked. [Hosted report](HOSTED_SUPABASE_VERIFICATION_20261204.md)
 
 **Production preparation, 2026-12-04.** The mobile source audit and packaging checks are recorded at `ac2c207052165306c151a4a62470d2b62b3eb7c7`. The production reads confirmed the existing 34-migration schema and worker v15. The disposable backend and synthetic Isar upgrade checks passed within their scopes. The unsigned archive, branch integration, distribution signing, hosted, physical, G08 and G06/Z3 dispositions are documented in the [production release package](PRODUCTION_RELEASE_PACKAGE_20261204.md).

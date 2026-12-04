@@ -1,5 +1,7 @@
 # Production release validation
 
+**4 December 2026 · Hosted hotfix staging.** Candidate `3a0bf94` passed the synthetic backend scope, including both endpoint fixes, exact Cycling custody, Auth, RLS, cron, reconnect and recovery rehearsal. Production rollout remains blocked on approved production recovery, deployment approval and applicable release gates. [Hosted results](HOSTED_BACKEND_HOTFIX_STAGING_20261204.md) · [Hotfix rollout package](BACKEND_HOTFIX_PRODUCTION_PACKAGE_20261204.md)
+
 **4 December 2026 · Hosted retest against the database and workers deployed after merge `58d7812`.** The designated-account Auth, reconnect, scoped RLS and Storage checks passed. Cycling still finalized at 75 m under v15. Hosted `workouts-start` returned 500 and `gps-track` returned 500 on duplicate acknowledgement. Selected-worker acceptance, hosted restore and email delivery remain blocked. [Hosted verification and receipts](HOSTED_SUPABASE_VERIFICATION_20261204.md)
 
 **4 December 2026 · Release preparation checkpoint.** The branch audit, signed-build prerequisites, source-pinned archive, native Isar upgrade probe, read-only Supabase checks, blockers and deploy/rollback commands are in the [production release package](PRODUCTION_RELEASE_PACKAGE_20261204.md) and [deployment runbook](PRODUCTION_DEPLOYMENT_RUNBOOK.md). The archive is unsigned. Release, hosted acceptance and the physical gates remain blocked.
