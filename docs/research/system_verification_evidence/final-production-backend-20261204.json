@@ -1,5 +1,6 @@
 {
   "date_ict": "2026-12-04",
+  "resumed_checkpoint": "61644ba508fda2589ee191aa0091b1c618394d59",
   "hosted_staging_checkpoint": "816681faa1cad3926a9031ed4f00064889e9359e",
   "candidate": "3a0bf94b9f935a96000dca850282be84a5aa8872",
   "production_source": "58d7812b3675c900979f6b27de2d3ebd37277420",
@@ -25,7 +26,7 @@
       "encrypted_image_detected": true,
       "wrong_passphrase_rejected": true,
       "credential_storage": "macOS Keychain",
-      "production_data_downloaded": false
+      "production_data_downloaded": true
     },
     "network": {
       "network_mode": "none",
@@ -46,8 +47,8 @@
       "production_signing_key_imported": false,
       "versions": {
         "auth": "v2.199.0",
-        "storage": "v1.82.1",
-        "rest": "v16.4"
+        "storage": "v1.100.1",
+        "rest": "v14.5"
       }
     },
     "schema": {
@@ -62,30 +63,161 @@
       "tenant_prefix": "unused/aetron-recovery-local",
       "version_separator": "/",
       "volatile_tmpfs_backend": true
+    },
+    "sealed": {
+      "production_database_checksums_verified": true,
+      "production_storage_checksums_verified": true,
+      "recovery_services_stopped": true,
+      "encrypted_backup_volume_detached": true,
+      "backup_at_rest_encrypted": true,
+      "lingering_vm_mount_released_after_sync": true
     }
   },
+  "authentication": {
+    "default_production_profile": "PASS",
+    "named_aetron_production": "NO TOKEN",
+    "production_management_scope_verified": true
+  },
   "live_production_preflight": {
-    "status": "BLOCKED",
-    "staging_profile_function_http": 403,
-    "staging_profile_catalog_http": 403,
-    "separate_production_profile": "Access token not provided"
+    "status": "PASS",
+    "source_catalog": {
+      "dispatcher_active": true,
+      "expected_rls": true,
+      "extension_versions": {
+        "pg_cron": "1.6.4",
+        "pg_net": "0.19.5",
+        "pgcrypto": "1.3",
+        "supabase_vault": "0.3.1"
+      },
+      "gps_audit_view": false,
+      "gps_unique_key": true,
+      "latest_version": "202611200005",
+      "migration_count": 34,
+      "postgres_version": "17.6",
+      "vault_environment_matches": true,
+      "workout_id_has_no_default": true
+    },
+    "migration_dry_run": {
+      "pending": [
+        "202612020001_preserve_raw_gps_admission_flags.sql"
+      ]
+    },
+    "production_auth": {
+      "production_auth_health_http": 200,
+      "vault_target_match": true,
+      "live_signed_worker_canaries_deferred_until_authorized_rollout": true
+    },
+    "edge_configuration_names": {
+      "delivery_key_name_present": true,
+      "has_edge_dispatch_secret": true,
+      "provider_override_configured": false,
+      "recovery_sender_name_present": false
+    },
+    "deployment_inventory": [
+      {
+        "slug": "workouts-start",
+        "version": 12,
+        "status": "ACTIVE",
+        "verify_jwt": false
+      },
+      {
+        "slug": "route-correction-worker",
+        "version": 13,
+        "status": "ACTIVE",
+        "verify_jwt": false
+      },
+      {
+        "slug": "deterministic-finalize-worker",
+        "version": 15,
+        "status": "ACTIVE",
+        "verify_jwt": false
+      },
+      {
+        "slug": "gps-track",
+        "version": 12,
+        "status": "ACTIVE",
+        "verify_jwt": false
+      }
+    ],
+    "rollback_bundles": {
+      "deterministic-finalize-worker": {
+        "bundled_files": 5,
+        "entrypoint_sha256": "0f5f1ad9388d4c63d2dce5846826225fa6044d28bcbdd42f96b43d71c92f0f7e"
+      },
+      "gps-track": {
+        "bundled_files": 2,
+        "entrypoint_sha256": "b0d1e39cab7d14f1c8114f8dd6a0d8b0b37e4809ffeae4e2e5d6a04987e9ec66"
+      },
+      "route-correction-worker": {
+        "bundled_files": 4,
+        "entrypoint_sha256": "cdb3be36a4a46cf25c43faf942bf633b3bcd5b980a87da35f39048da3a921fd4"
+      },
+      "workouts-start": {
+        "bundled_files": 2,
+        "entrypoint_sha256": "a177ed70ba377c5a5e2bacd180e17d340ab4daeec8da93134bb16a09af68a127"
+      }
+    },
+    "rollback_bundle_checksums": {
+      "baseline_archive_verified": true,
+      "downloaded_production_bundles_match_staging_tested_bytes": 4
+    },
+    "unchanged": {
+      "live_read_only_state_unchanged_after_capture": true,
+      "single_pending_migration": "202612020001"
+    }
   },
   "production_database_backup": {
-    "status": "BLOCKED",
-    "production_data_downloaded": false
+    "status": "PASS",
+    "logical_sql_archives_verified": 6,
+    "archived_auth_records": true,
+    "archived_migration_history": true,
+    "source_fingerprints_stable_during_dump": true
   },
   "production_storage_backup": {
-    "status": "BLOCKED",
-    "production_objects_downloaded": false
+    "status": "PASS",
+    "complete_object_bytes": true,
+    "source_inventories_matched": true,
+    "object_sizes_and_checksums_verified": true,
+    "initial_read_retry_resolved": true
   },
-  "actual_production_restore": {
-    "status": "BLOCKED",
-    "production_data_restored": false
+  "production_recovery": {
+    "status": "PASS",
+    "database": {
+      "application_and_auth_row_digests": "PASS",
+      "tables_verified": 11,
+      "active_cron_tasks": 0,
+      "pg_net_queue_empty": true,
+      "production_sessions_reactivated": false,
+      "full_snapshot_kept_encrypted": true
+    },
+    "all_restored_table_checks": {
+      "status": "PASS",
+      "active_copy_tables_verified": 32,
+      "comparison": "complete multiset of SHA-256 hashes of PostgreSQL COPY rows",
+      "postgis_extension_catalog_verified": "archived custom entries compared against installed extension catalog"
+    },
+    "ownership_policy_definitions": {
+      "matching_production_policy_definitions": 29,
+      "active_recovery_policy_comparison": "PASS",
+      "production_rls_changed": false,
+      "application_ddl_source": "captured production DDL"
+    },
+    "service_checks": {
+      "status": "PASS",
+      "storage_metadata_and_bytes": "PASS",
+      "isolated_auth_signin_and_refresh": "PASS",
+      "restored_workout_raw_and_job_rls": "PASS",
+      "restored_auth_record_retrieval": "PASS",
+      "private_avatar_owner_scope": "PASS",
+      "pending_job_states_present": false,
+      "staging_reexperiments": false,
+      "production_job_execution": false
+    }
   },
   "rollout_rollback": {
     "status": "PREPARED",
     "shell_parse_verified": true,
-    "production_deployment": "BLOCKED"
+    "production_deployment": "AWAITING EXPLICIT AUTHORIZATION"
   },
   "core_engine_and_selected_workers_unchanged": true,
   "scientific_gates": {
