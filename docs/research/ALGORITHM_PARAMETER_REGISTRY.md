@@ -1,6 +1,6 @@
 # Aetron Core Engine — Algorithm Parameter Registry
 
-**Runtime checkpoints:** D1 `40c7da4`, D2 `b09980b544dccf06fe413ee9c3204aeb602e203e`, integrated at `47c4ee0`. Code line anchors below were checked on this source tree.
+**Runtime checkpoints:** D1 `40c7da4`, D2 `b09980b544dccf06fe413ee9c3204aeb602e203e`, measured runtime `9f6a36e` after recovery fix `78ed461`. Code line anchors below were checked on this source tree.
 **Governing rule:** Binding Source-Fidelity Rule ([MASTER_RESEARCH_PLAN.md](MASTER_RESEARCH_PLAN.md))
 **Status:** `DEVELOPMENT CANDIDATE — NOT FROZEN`. Entries marked `UNSOURCED — interim` remain freeze blockers. Historical and diagnostic parameters are listed separately below.
 
@@ -65,13 +65,13 @@
 |---|---|---|---|---|---|
 | Pratama Walking height prior | `0.415 * H` (male), `0.413 * H` (female), finite `H > 0` | m per individual step, H in m | Pratama et al. (2012) `doi:10.1109/ICSEngT.2012.6339316` §II.D Eq. (3); D2 `b09980b` | Walking valid owner-bound height/group, all cadence and step-distance lanes | `lib/features/workout/domain/services/research_walking_step_length.dart:11` (formula at 17/18), `lib/features/workout/presentation/screens/record/record_providers.dart:2115` (owner check), `lib/features/workout/presentation/screens/record/record_providers.dart:2131` (credit) |
 | Apple `CMPedometerData.distance` | Available finite nonnegative cumulative meters, monotonic session baseline and batch delta | m | Apple Core Motion specification; D2 `b09980b` | Walking without eligible profile and Running, when native distance is available | `ios/Runner/AetronStepSensorPlugin.swift:46` (availability), `ios/Runner/AetronStepSensorPlugin.swift:163` (read), `ios/Runner/AetronStepSensorPlugin.swift:172` (event), `lib/core/services/sensor/native_step_sensor_adapter.dart:143` (validation/rebase), `lib/core/services/step_tracking_service.dart:562` (delta), `lib/features/workout/presentation/screens/record/record_providers.dart:2142` (credit) |
-| Missing step-distance input | Add `0 m`; retain steps, source `unavailable`, sticky missing-distance flag | m / availability | Explicit missingness contract; D2 `b09980b` | W/R without eligible Pratama or native distance. Cycling adds no step meters | `lib/features/workout/presentation/screens/record/record_providers.dart:2155`, `lib/features/workout/presentation/screens/record/record_providers.dart:2174`, `lib/features/workout/presentation/screens/record/workout_session_finalizer.dart:424`, `lib/features/workout/presentation/screens/record/workout_session_finalizer.dart:666` |
+| Missing step-distance input | Add `0 m`; retain steps, source `unavailable`, sticky missing-distance flag | m / availability | Explicit missingness contract; D2 `b09980b` | W/R without eligible Pratama or native distance. Cycling adds no step meters | `lib/features/workout/presentation/screens/record/record_providers.dart:2155`, `lib/features/workout/presentation/screens/record/record_providers.dart:2174`, `lib/features/workout/presentation/screens/record/workout_session_finalizer.dart:426`, `lib/features/workout/presentation/screens/record/workout_session_finalizer.dart:668` |
 
 ## WP-12 — Stop Detection & Auto-Pause
 
 | Parameter | Value | Unit | Source / Provenance | Applicability | Runtime Location |
 |---|---|---|---|---|---|
-| GPS stationary radius & freeze | Radius `2.2` (W) / `2.6` (R) / `3.5` (C); marker freeze `1.6` (W) / `2.0` (R) / `2.5` (C); speed branch `<= 0.8` m/s, with mode/flag-dependent time condition | m, m/s | `UNSOURCED — interim` (Finding 12.01) | W/R/C shared accepted-fix stillness and marker hold; Record consumes the stationary flag for distance suppression and motion accounting | `lib/features/workout/domain/services/gps_smoothing_service.dart:160`, `lib/features/workout/domain/services/gps_smoothing_service.dart:401`, `lib/features/workout/domain/services/gps_smoothing_service.dart:413`, `lib/features/workout/presentation/screens/record/record_providers.dart:2280` |
+| GPS stationary radius & freeze | Radius `2.2` (W) / `2.6` (R) / `3.5` (C); marker freeze `1.6` (W) / `2.0` (R) / `2.5` (C); speed branch `<= 0.8` m/s, with mode/flag-dependent time condition | m, m/s | `UNSOURCED — interim` (Finding 12.01) | W/R/C shared accepted-fix stillness and marker hold; Record consumes the stationary flag for distance suppression and motion accounting | `lib/features/workout/domain/services/gps_smoothing_service.dart:160`, `lib/features/workout/domain/services/gps_smoothing_service.dart:401`, `lib/features/workout/domain/services/gps_smoothing_service.dart:413`, `lib/features/workout/presentation/screens/record/record_providers.dart:2283` |
 | Auto-Pause step/indoor timers | `3 s` step fallback; `8 s` indoor watchdog | s | Aetron System Engineering policy | W/R/C Auto-Pause workflow | `lib/features/workout/presentation/screens/record/record_providers.dart:193` |
 
 ## WP-13 — Indoor/Outdoor Detection
@@ -86,7 +86,7 @@
 
 | Parameter | Value | Unit | Source / Provenance | Applicability | Runtime Location |
 |---|---|---|---|---|---|
-| Gross energy equation | `kcal = MET * massKg * (activeSeconds / 3600)` (valid owner mass required) | kcal | Adult Compendium 2024 Workbook (`Adult Corrected METs!N4`, `doi:10.1016/j.jshs.2023.10.010`) | W, R, C terminal & live energy | `lib/features/workout/presentation/screens/record/workout_session_finalizer.dart:263` |
+| Gross energy equation | `kcal = MET * massKg * (activeSeconds / 3600)` (valid owner mass required) | kcal | Adult Compendium 2024 Workbook (`Adult Corrected METs!N4`, `doi:10.1016/j.jshs.2023.10.010`) | W, R, C terminal & live energy | `lib/features/workout/presentation/screens/record/workout_session_finalizer.dart:265` |
 | Exact Compendium Running ranges | `[4.0, 4.2]→12028 (6.5)`, `[4.3, 4.8]→12029 (7.8)`, `[5.0, 5.2]→12030 (8.5)`, `[5.5, 5.8]→12045 (9.0)`, `[6.0, 6.3]→12050 (9.3)`, `[9.3, 9.6]→12115 (14.8)` mph (`1.609344 km/mi`) | mph, MET | Adult Compendium 2024 Running table (`pacompendium.com/running/`) | Running positive matched speed | `lib/features/profile/domain/entities/user_profile.dart:121` |
 | Legacy midpoint speed-MET bands | W `2.0..4.95 mph`; R `3.85..13.5 mph`; C `<10..>20 mph` | mph, MET | `UNSOURCED — interim` continuous bands & missing context (Findings 15.04, 15.06, 15.08) | Legacy/unmatched speeds | `lib/features/profile/domain/entities/user_profile.dart:144` |
 
@@ -99,7 +99,7 @@
 
 ## Independent authority check after D1/D2
 
-Smoothed coordinates feed marker/route geometry at `lib/features/workout/presentation/screens/record/record_providers.dart:2296`. The assertion that the entire service only controls display is **FAIL** on the current tree. `GpsSmoothingService.smoothAcceptedPoint` derives `isStationary` from accepted-fix displacement/speed/time at `lib/features/workout/domain/services/gps_smoothing_service.dart:160`. Record consumes that flag for stationary evidence and GNSS distance suppression at `lib/features/workout/presentation/screens/record/record_providers.dart:2280` and `lib/features/workout/presentation/screens/record/record_providers.dart:2287`. Stationary evidence enters motion accounting at `lib/features/workout/presentation/screens/record/record_providers.dart:2213`; moving time is read from that accounting at `lib/features/workout/presentation/screens/record/record_providers.dart:2589`. This shared stillness responsibility remains an explicit WP-12 limitation.
+Smoothed coordinates feed marker/route geometry at `lib/features/workout/presentation/screens/record/record_providers.dart:2299`. The assertion that the entire service only controls display is **FAIL** on the current tree. `GpsSmoothingService.smoothAcceptedPoint` derives `isStationary` from accepted-fix displacement/speed/time at `lib/features/workout/domain/services/gps_smoothing_service.dart:160`. Record consumes that flag for stationary evidence and GNSS distance suppression at `lib/features/workout/presentation/screens/record/record_providers.dart:2283` and `lib/features/workout/presentation/screens/record/record_providers.dart:2290`. Stationary evidence enters motion accounting at `lib/features/workout/presentation/screens/record/record_providers.dart:2213`; moving time is read from that accounting at `lib/features/workout/presentation/screens/record/record_providers.dart:2592`. This shared stillness responsibility remains an explicit WP-12 limitation.
 
 ## Diagnostic GNSS parameters retained after D1
 
@@ -114,7 +114,7 @@ These branches remain available to explicit diagnostic callers. The W/R/C Record
 
 ## Historical step-length comparators removed from runtime in D2
 
-The historical Aetron fits, means and legacy stride rules are retained solely in `test/helpers/benchmark/legacy_step_length_comparators.dart` after `b09980b`. The D2 static check scans `lib/` for the removed coefficients/source IDs at `test/wp11_d2_step_length_contract_test.dart:653`.
+The historical Aetron fits, means and legacy stride rules are retained solely in `test/helpers/benchmark/legacy_step_length_comparators.dart` after `b09980b`. The D2 static check scans `lib/` for the removed coefficients/source IDs at `test/wp11_d2_step_length_contract_test.dart:755`.
 
 | Historical parameter | Value | Unit | Source / Provenance | Present role | Comparator location |
 |---|---|---|---|---|---|

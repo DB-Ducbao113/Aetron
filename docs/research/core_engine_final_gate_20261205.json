@@ -1,0 +1,1438 @@
+{
+  "task": "T8",
+  "scope": "Final bounded campaign A-L artifact/host verification; scientific freeze and production release remain blocked",
+  "verified_at_utc": "2026-12-04T17:11:21.909355+00:00",
+  "status": "HOST_AND_ARTIFACT_GATE_PASS_WITH_RECORDED_OPEN_BLOCKERS",
+  "candidate_status": "DEVELOPMENT CANDIDATE — NOT FROZEN",
+  "verification_head": "a7c61a8b1df815b428c792ca1f5635a32e3e8630",
+  "measured_pre": "406d701f449913e56cd2f76d2ded38057671e0d3",
+  "measured_post": "9f6a36ef7b2410c9138b80a6a5932bb07ff4f889",
+  "application_source_identity": {
+    "paths": [
+      "lib",
+      "ios",
+      "android",
+      "backend/supabase/functions",
+      "assets",
+      "pubspec.yaml",
+      "pubspec.lock"
+    ],
+    "git_diff_from_measured_post": [],
+    "tracked_file_count": 455,
+    "sha256": "6e14fbe573caf249255bbce1fd33f4ebb86fa20bbc95a920bf37162c50c8f176",
+    "encoding": "SHA256 of sorted relative path + NUL + file SHA256 + LF; working-tree bytes",
+    "includes_local_uncommitted_runtime_changes": false
+  },
+  "deliverables": {
+    "A": {
+      "path": "docs/research/MASTER_RESEARCH_PLAN.md",
+      "sha256": "c6730efbc01bc7067af8322fc6d0337fbbe3a3feb423621bea20fbd4fc613c9a"
+    },
+    "B": {
+      "path": "docs/research/INITIAL_ALGORITHM_SELECTION.md",
+      "sha256": "d214152b42e0adc5ed12eebd3b526d8b390373eef080a67481f4900541f42a33"
+    },
+    "C": {
+      "path": "docs/research/FINAL_SELECTED_ALGORITHMS.md",
+      "sha256": "160ae29e385776193245e05cebdda9ae000e8b38447fde35fd72bccde5ee470e"
+    },
+    "D": {
+      "path": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+      "sha256": "0c92f4450330b78c4989258dab6059aed5b618784350027d0f6ad12c5575d257"
+    },
+    "E": {
+      "path": "docs/research/ALGORITHM_REPRODUCTION_MATRIX.md",
+      "sha256": "eb5159d2d4d83c2c8a70815d1e84d3655be951edea17a1cadc01efcdf0aec9f5"
+    },
+    "F": {
+      "path": "docs/research/CORE_ENGINE_INTEGRATION_MATRIX.md",
+      "sha256": "b63256b4a8bd03be72e14b5c04f2da4f1181c708d21f0533d1db50192b0c884c"
+    },
+    "G": {
+      "path": "docs/research/BENCHMARK_1A_REPORT.md",
+      "sha256": "68d57619330c3c35fc3997a88b714ef56269f8a7afe57417a3be8f0f11ba79f9"
+    },
+    "H": {
+      "path": "docs/research/TARGETED_IMPROVEMENT_REGISTER.md",
+      "sha256": "ef2108c8f6b2f246b35c879689b92bd8f659fc8163d4465adb7a8633a7aa92a9"
+    },
+    "I": {
+      "path": "docs/research/CORE_ENGINE_FREEZE_MANIFEST.md",
+      "sha256": "42e691d0e76f185e53eb4b6216dc1575581a6e49f157060b10865e18897d4814"
+    },
+    "J": {
+      "path": "docs/research/BENCHMARK_1B_REPORT.md",
+      "sha256": "b3ee89c54b59d7ab6313c1898192ed6417183fe0dabc72e4aba23790f9c91915"
+    },
+    "K": {
+      "path": "docs/research/BENCHMARK_2_REPORT.md",
+      "sha256": "1a7872468f6ece0f95ddffc6e13171234b49ff651512ffc8f1585efbc2f0e41c"
+    },
+    "L": {
+      "path": "docs/research/RESEARCH_EXECUTION_STATUS.md",
+      "sha256": "3ec3ab41e35d3dee634cf84524d7247152ff1431c1162b275ba089b709052e19"
+    }
+  },
+  "artifact_checks": {
+    "required_deliverables": 12,
+    "present": 12,
+    "manifest_numbered_categories": 12,
+    "wp_versions": 16,
+    "termination_section_present": true,
+    "research_cards": 12,
+    "fields_per_card": 23,
+    "two_runtime_mermaid_diagrams": true,
+    "master_methodology_byte_identical_prefix_from": "47c4ee0",
+    "local_markdown_links_checked": 462,
+    "source_line_references_checked": 113,
+    "invalid_links_or_source_lines": [],
+    "method": "Resolve inline relative Markdown file/heading links using percent decoding and GitHub-style Unicode heading slugs; verify path-qualified file:line ranges exist and start on nonempty source. Historical worker lines 549-553/887/888 were checked using git show 965f9c1 and linked to that pinned blob.",
+    "source_line_references": [
+      {
+        "document": "docs/research/FINAL_SELECTED_ALGORITHMS.md",
+        "source": "lib/features/workout/presentation/screens/record/record_providers.dart",
+        "line": 315,
+        "end_line": 315,
+        "cited_text": "_gpsSmoothingService = GpsSmoothingService.forActivity("
+      },
+      {
+        "document": "docs/research/FINAL_SELECTED_ALGORITHMS.md",
+        "source": "lib/features/workout/domain/services/gps_smoothing_service.dart",
+        "line": 104,
+        "end_line": 104,
+        "cited_text": "factory GpsSmoothingService.forActivity(String activityType) {"
+      },
+      {
+        "document": "docs/research/FINAL_SELECTED_ALGORITHMS.md",
+        "source": "lib/features/workout/presentation/screens/record/workout_session_finalizer.dart",
+        "line": 53,
+        "end_line": 53,
+        "cited_text": "String gpsAlgorithm = 'accepted_gnss',"
+      },
+      {
+        "document": "docs/research/FINAL_SELECTED_ALGORITHMS.md",
+        "source": "lib/features/workout/domain/services/research_walking_step_length.dart",
+        "line": 11,
+        "end_line": 11,
+        "cited_text": "static double? estimateHeightPriorMeters({"
+      },
+      {
+        "document": "docs/research/FINAL_SELECTED_ALGORITHMS.md",
+        "source": "lib/features/workout/presentation/screens/record/record_providers.dart",
+        "line": 271,
+        "end_line": 271,
+        "cited_text": "_walkingLengthProfile ="
+      },
+      {
+        "document": "docs/research/FINAL_SELECTED_ALGORITHMS.md",
+        "source": "ios/Runner/AetronStepSensorPlugin.swift",
+        "line": 163,
+        "end_line": 163,
+        "cited_text": "var nativeDistanceMeters: Double? = nil"
+      },
+      {
+        "document": "docs/research/FINAL_SELECTED_ALGORITHMS.md",
+        "source": "lib/core/services/sensor/native_step_sensor_adapter.dart",
+        "line": 143,
+        "end_line": 143,
+        "cited_text": "double? nativeDistanceMeters;"
+      },
+      {
+        "document": "docs/research/FINAL_SELECTED_ALGORITHMS.md",
+        "source": "lib/core/services/step_tracking_service.dart",
+        "line": 562,
+        "end_line": 562,
+        "cited_text": "double? _consumeNativeDistanceDelta(double? rawDistance) {"
+      },
+      {
+        "document": "docs/research/FINAL_SELECTED_ALGORITHMS.md",
+        "source": "lib/features/workout/presentation/screens/record/record_providers.dart",
+        "line": 2142,
+        "end_line": 2142,
+        "cited_text": "} else if (nativeDistanceDeltaMeters != null &&"
+      },
+      {
+        "document": "docs/research/FINAL_SELECTED_ALGORITHMS.md",
+        "source": "lib/features/workout/presentation/screens/record/record_providers.dart",
+        "line": 2155,
+        "end_line": 2155,
+        "cited_text": "} else {"
+      },
+      {
+        "document": "docs/research/FINAL_SELECTED_ALGORITHMS.md",
+        "source": "lib/features/workout/presentation/screens/record/workout_session_finalizer.dart",
+        "line": 426,
+        "end_line": 426,
+        "cited_text": "'step_length_source': state.stepLengthSource,"
+      },
+      {
+        "document": "docs/research/FINAL_SELECTED_ALGORITHMS.md",
+        "source": "lib/features/workout/presentation/screens/record/record_providers.dart",
+        "line": 2299,
+        "end_line": 2299,
+        "cited_text": "final displayRoutePoint = shouldBreakRouteForDisplay"
+      },
+      {
+        "document": "docs/research/FINAL_SELECTED_ALGORITHMS.md",
+        "source": "lib/features/workout/domain/services/gps_smoothing_service.dart",
+        "line": 160,
+        "end_line": 160,
+        "cited_text": "final isStationary ="
+      },
+      {
+        "document": "docs/research/FINAL_SELECTED_ALGORITHMS.md",
+        "source": "lib/features/workout/presentation/screens/record/record_providers.dart",
+        "line": 2283,
+        "end_line": 2283,
+        "cited_text": "final freezeMetrics = _recordStationaryDistanceEvidence("
+      },
+      {
+        "document": "docs/research/FINAL_SELECTED_ALGORITHMS.md",
+        "source": "test/helpers/benchmark/legacy_step_length_comparators.dart",
+        "line": 5,
+        "end_line": 5,
+        "cited_text": "class LegacyResearchWalkingStepLength {"
+      },
+      {
+        "document": "docs/research/FINAL_SELECTED_ALGORITHMS.md",
+        "source": "test/helpers/benchmark/legacy_step_length_comparators.dart",
+        "line": 33,
+        "end_line": 33,
+        "cited_text": "class LegacyResearchRunningStepLength {"
+      },
+      {
+        "document": "docs/research/FINAL_SELECTED_ALGORITHMS.md",
+        "source": "test/helpers/benchmark/legacy_step_length_comparators.dart",
+        "line": 60,
+        "end_line": 60,
+        "cited_text": "class LegacyResearchStepLengthFallback {"
+      },
+      {
+        "document": "docs/research/FINAL_SELECTED_ALGORITHMS.md",
+        "source": "test/helpers/benchmark/legacy_step_length_comparators.dart",
+        "line": 105,
+        "end_line": 105,
+        "cited_text": "double legacyComputeStrideLength({"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/domain/services/trajectory_preprocessing/kinematic_limits.dart",
+        "line": 64,
+        "end_line": 64,
+        "cited_text": "maxSpeedMs: 3.5,"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/domain/services/trajectory_preprocessing/kinematic_limits.dart",
+        "line": 82,
+        "end_line": 82,
+        "cited_text": "maxSpeedMs: 8.0,"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/domain/services/trajectory_preprocessing/kinematic_limits.dart",
+        "line": 100,
+        "end_line": 100,
+        "cited_text": "maxSpeedMs: 22.0,"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/domain/services/trajectory_preprocessing/kinematic_limits.dart",
+        "line": 65,
+        "end_line": 65,
+        "cited_text": "maxAccelerationMs2: 2.5,"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/domain/services/trajectory_preprocessing/kinematic_limits.dart",
+        "line": 83,
+        "end_line": 83,
+        "cited_text": "maxAccelerationMs2: 4.5,"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/domain/services/trajectory_preprocessing/kinematic_limits.dart",
+        "line": 101,
+        "end_line": 101,
+        "cited_text": "maxAccelerationMs2: 6.0,"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/domain/services/trajectory_preprocessing/kinematic_limits.dart",
+        "line": 66,
+        "end_line": 66,
+        "cited_text": "maxAccuracyMeters: 25.0,"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/domain/services/trajectory_preprocessing/kinematic_limits.dart",
+        "line": 84,
+        "end_line": 84,
+        "cited_text": "maxAccuracyMeters: 25.0,"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/domain/services/trajectory_preprocessing/kinematic_limits.dart",
+        "line": 102,
+        "end_line": 102,
+        "cited_text": "maxAccuracyMeters: 30.0,"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/domain/services/trajectory_preprocessing/kinematic_limits.dart",
+        "line": 67,
+        "end_line": 67,
+        "cited_text": "minSegmentMeters: 0.8,"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/domain/services/trajectory_preprocessing/kinematic_limits.dart",
+        "line": 85,
+        "end_line": 85,
+        "cited_text": "minSegmentMeters: 1.2,"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/domain/services/trajectory_preprocessing/kinematic_limits.dart",
+        "line": 103,
+        "end_line": 103,
+        "cited_text": "minSegmentMeters: 2.5,"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/domain/services/trajectory_preprocessing/kinematic_limits.dart",
+        "line": 46,
+        "end_line": 46,
+        "cited_text": "this.outageGapThresholdSeconds = 5.0,"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/domain/services/trajectory_preprocessing/kinematic_limits.dart",
+        "line": 71,
+        "end_line": 71,
+        "cited_text": "acuteHeadingReversalThresholdDeg: 140.0,"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/domain/services/trajectory_preprocessing/kinematic_limits.dart",
+        "line": 107,
+        "end_line": 107,
+        "cited_text": "acuteHeadingReversalThresholdDeg: 130.0,"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/domain/services/trajectory_preprocessing/kinematic_limits.dart",
+        "line": 68,
+        "end_line": 68,
+        "cited_text": "stayPointMaxDistanceMeters: 8.0,"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/domain/services/trajectory_preprocessing/kinematic_limits.dart",
+        "line": 86,
+        "end_line": 86,
+        "cited_text": "stayPointMaxDistanceMeters: 10.0,"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/domain/services/trajectory_preprocessing/kinematic_limits.dart",
+        "line": 104,
+        "end_line": 104,
+        "cited_text": "stayPointMaxDistanceMeters: 12.0,"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/domain/services/trajectory_preprocessing/kinematic_limits.dart",
+        "line": 48,
+        "end_line": 48,
+        "cited_text": "this.medianWindowSize = 5,"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/domain/services/workout_tracking_engine.dart",
+        "line": 826,
+        "end_line": 826,
+        "cited_text": "double getInitialFixAccuracy(String activityType) {"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/domain/services/workout_tracking_engine.dart",
+        "line": 813,
+        "end_line": 813,
+        "cited_text": "double getMaxRouteAccuracy(String activityType) {"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/domain/services/workout_tracking_engine.dart",
+        "line": 525,
+        "end_line": 525,
+        "cited_text": "if (delta > 120.0 && rawSegmentMeters < 20.0) {"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/domain/services/gps_smoothing_service.dart",
+        "line": 104,
+        "end_line": 104,
+        "cited_text": "factory GpsSmoothingService.forActivity(String activityType) {"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/domain/services/gps_smoothing_service.dart",
+        "line": 273,
+        "end_line": 273,
+        "cited_text": "if (algorithm == GpsFilterAlgorithm.acceptedGnss) {"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/presentation/screens/record/record_providers.dart",
+        "line": 315,
+        "end_line": 315,
+        "cited_text": "_gpsSmoothingService = GpsSmoothingService.forActivity("
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/domain/services/workout_tracking_engine.dart",
+        "line": 391,
+        "end_line": 391,
+        "cited_text": "final rawSegmentMeters = Geolocator.distanceBetween("
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "backend/supabase/functions/deterministic-finalize-worker/index.ts",
+        "line": 2176,
+        "end_line": 2176,
+        "cited_text": "const earthRadiusMeters = 6371000;"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/domain/services/workout_tracking_engine.dart",
+        "line": 800,
+        "end_line": 800,
+        "cited_text": "double getMinSegmentMeters(String activityType) {"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/domain/services/workout_tracking_engine.dart",
+        "line": 173,
+        "end_line": 173,
+        "cited_text": "bool shouldSuppressUnresolvedGpsEdge({"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/domain/services/trajectory_reconstruction/fritsch_carlson_spline.dart",
+        "line": 15,
+        "end_line": 15,
+        "cited_text": "static List<double> _buildSlopes(List<double> time, List<double> values) {"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/core/services/sensor/forest_oak_step_detector.dart",
+        "line": 12,
+        "end_line": 12,
+        "cited_text": "static const _sampleIntervalUs = 100000;"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/core/services/sensor/forest_oak_step_detector.dart",
+        "line": 275,
+        "end_line": 275,
+        "cited_text": "const firstStepBin = 18; // 1.4 Hz."
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/core/services/sensor/xu_running_step_detector.dart",
+        "line": 10,
+        "end_line": 10,
+        "cited_text": "static const periodUs = 20000;"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/core/services/cadence_calculator_service.dart",
+        "line": 159,
+        "end_line": 159,
+        "cited_text": "static int? computeCountRateSpm({"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "ios/Runner/AetronStepSensorPlugin.swift",
+        "line": 158,
+        "end_line": 158,
+        "cited_text": "var nativeCadence: Double? = nil"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/core/services/cadence_calculator_service.dart",
+        "line": 125,
+        "end_line": 125,
+        "cited_text": "static int? sourceCadenceSpm(double? stepsPerSec) {"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/core/services/cadence_calculator_service.dart",
+        "line": 31,
+        "end_line": 31,
+        "cited_text": "static const double kMaxCadenceSpm = 270.0;"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/core/services/step_tracking_service.dart",
+        "line": 18,
+        "end_line": 18,
+        "cited_text": "const double _kMaxStepsPerSec = 4.5;"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/core/services/step_tracking_service.dart",
+        "line": 498,
+        "end_line": 498,
+        "cited_text": "if (usesLegacyBurstGuard && _lastEventTime != null) {"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/domain/services/research_walking_step_length.dart",
+        "line": 11,
+        "end_line": 11,
+        "cited_text": "static double? estimateHeightPriorMeters({"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/presentation/screens/record/record_providers.dart",
+        "line": 2115,
+        "end_line": 2115,
+        "cited_text": "final profile = _walkingLengthProfile;"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/presentation/screens/record/record_providers.dart",
+        "line": 2131,
+        "end_line": 2131,
+        "cited_text": "if (walkingHeightPrior != null) {"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "ios/Runner/AetronStepSensorPlugin.swift",
+        "line": 46,
+        "end_line": 46,
+        "cited_text": "\"isDistanceAvailable\": CMPedometer.isDistanceAvailable(),"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "ios/Runner/AetronStepSensorPlugin.swift",
+        "line": 163,
+        "end_line": 163,
+        "cited_text": "var nativeDistanceMeters: Double? = nil"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "ios/Runner/AetronStepSensorPlugin.swift",
+        "line": 172,
+        "end_line": 172,
+        "cited_text": "\"distance\": nativeDistanceMeters as Any,"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/core/services/sensor/native_step_sensor_adapter.dart",
+        "line": 143,
+        "end_line": 143,
+        "cited_text": "double? nativeDistanceMeters;"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/core/services/step_tracking_service.dart",
+        "line": 562,
+        "end_line": 562,
+        "cited_text": "double? _consumeNativeDistanceDelta(double? rawDistance) {"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/presentation/screens/record/record_providers.dart",
+        "line": 2142,
+        "end_line": 2142,
+        "cited_text": "} else if (nativeDistanceDeltaMeters != null &&"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/presentation/screens/record/record_providers.dart",
+        "line": 2155,
+        "end_line": 2155,
+        "cited_text": "} else {"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/presentation/screens/record/record_providers.dart",
+        "line": 2174,
+        "end_line": 2174,
+        "cited_text": "final nextUnavailable = state.hasUnavailableStepDistance || isUnavailable;"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/presentation/screens/record/workout_session_finalizer.dart",
+        "line": 426,
+        "end_line": 426,
+        "cited_text": "'step_length_source': state.stepLengthSource,"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/presentation/screens/record/workout_session_finalizer.dart",
+        "line": 668,
+        "end_line": 668,
+        "cited_text": "if (hasUnavailableStepDistance) {"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/domain/services/gps_smoothing_service.dart",
+        "line": 160,
+        "end_line": 160,
+        "cited_text": "final isStationary ="
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/domain/services/gps_smoothing_service.dart",
+        "line": 401,
+        "end_line": 401,
+        "cited_text": "double _stationaryRadiusMeters(String activityType) {"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/domain/services/gps_smoothing_service.dart",
+        "line": 413,
+        "end_line": 413,
+        "cited_text": "double _stationaryFreezeMeters(String activityType) {"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/presentation/screens/record/record_providers.dart",
+        "line": 2283,
+        "end_line": 2283,
+        "cited_text": "final freezeMetrics = _recordStationaryDistanceEvidence("
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/presentation/screens/record/record_providers.dart",
+        "line": 193,
+        "end_line": 193,
+        "cited_text": "static const Duration _kStepAutoPause = Duration(seconds: 3);"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/iod/data/datasources/iod_sensor_acquisition_service.dart",
+        "line": 344,
+        "end_line": 344,
+        "cited_text": "final isNight ="
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/iod/domain/services/iod_composite_classifier.dart",
+        "line": 307,
+        "end_line": 307,
+        "cited_text": "IodPrediction _liveFallback("
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/iod/domain/services/ios_multisensor_iod_classifier.dart",
+        "line": 337,
+        "end_line": 337,
+        "cited_text": "final pStayOut = fastTransition ? 0.930 : 0.985;"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/iod/domain/services/ios_multisensor_iod_classifier.dart",
+        "line": 476,
+        "end_line": 476,
+        "cited_text": "static const double _kMagIoValThreshold = 0.200;"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/presentation/screens/record/workout_session_finalizer.dart",
+        "line": 265,
+        "end_line": 265,
+        "cited_text": "final (weightKgUsed, resolvedWeightProvenance) = _resolveWeightProvenance("
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/profile/domain/entities/user_profile.dart",
+        "line": 121,
+        "end_line": 121,
+        "cited_text": "static ({String code, double met})? publishedRunningMetForSpeed("
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/profile/domain/entities/user_profile.dart",
+        "line": 144,
+        "end_line": 144,
+        "cited_text": "static ({String code, double met})? compendiumDistanceMet({"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "backend/supabase/functions/deterministic-finalize-worker/index.ts",
+        "line": 132,
+        "end_line": 132,
+        "cited_text": "const GAP_THRESHOLD_SEC = 5;"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "backend/supabase/functions/deterministic-finalize-worker/index.ts",
+        "line": 1990,
+        "end_line": 1990,
+        "cited_text": "}"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/presentation/screens/record/record_providers.dart",
+        "line": 2299,
+        "end_line": 2299,
+        "cited_text": "final displayRoutePoint = shouldBreakRouteForDisplay"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/domain/services/gps_smoothing_service.dart",
+        "line": 160,
+        "end_line": 160,
+        "cited_text": "final isStationary ="
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/presentation/screens/record/record_providers.dart",
+        "line": 2283,
+        "end_line": 2283,
+        "cited_text": "final freezeMetrics = _recordStationaryDistanceEvidence("
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/presentation/screens/record/record_providers.dart",
+        "line": 2290,
+        "end_line": 2290,
+        "cited_text": "!_trackingEngine.shouldSuppressUnresolvedGpsEdge("
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/presentation/screens/record/record_providers.dart",
+        "line": 2213,
+        "end_line": 2213,
+        "cited_text": "_motionAccounting.observeStationaryGps("
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/presentation/screens/record/record_providers.dart",
+        "line": 2592,
+        "end_line": 2592,
+        "cited_text": "final movingTimeSec = math.min("
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/domain/services/gps_smoothing_service.dart",
+        "line": 85,
+        "end_line": 85,
+        "cited_text": "ExtendedKalmanFilter("
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/domain/services/gnss_correction/adaptive_gnss_correction_engine.dart",
+        "line": 36,
+        "end_line": 36,
+        "cited_text": "this.gammaNominal = 5.991,"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/domain/services/gnss_correction/adaptive_gnss_correction_engine.dart",
+        "line": 159,
+        "end_line": 159,
+        "cited_text": "final double turnRateThresholdDegPerSec;"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "lib/features/workout/domain/services/ekf/innovation_adaptive_filter.dart",
+        "line": 78,
+        "end_line": 78,
+        "cited_text": "InnovationAdaptiveKalmanFilter({"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "test/wp11_d2_step_length_contract_test.dart",
+        "line": 755,
+        "end_line": 755,
+        "cited_text": "test('removed unsourced step-length constants no longer appear in lib/', () {"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "test/helpers/benchmark/legacy_step_length_comparators.dart",
+        "line": 8,
+        "end_line": 8,
+        "cited_text": "static const double a = 0.13276343484996747;"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "test/helpers/benchmark/legacy_step_length_comparators.dart",
+        "line": 36,
+        "end_line": 36,
+        "cited_text": "static const double a = 0.3210564550962659;"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "test/helpers/benchmark/legacy_step_length_comparators.dart",
+        "line": 63,
+        "end_line": 63,
+        "cited_text": "static const walkingMeanFrequencyHz = 1.8835808833567846;"
+      },
+      {
+        "document": "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "source": "test/helpers/benchmark/legacy_step_length_comparators.dart",
+        "line": 105,
+        "end_line": 105,
+        "cited_text": "double legacyComputeStrideLength({"
+      },
+      {
+        "document": "docs/research/CORE_ENGINE_INTEGRATION_MATRIX.md",
+        "source": "lib/features/workout/domain/services/gps_smoothing_service.dart",
+        "line": 104,
+        "end_line": 104,
+        "cited_text": "factory GpsSmoothingService.forActivity(String activityType) {"
+      },
+      {
+        "document": "docs/research/CORE_ENGINE_INTEGRATION_MATRIX.md",
+        "source": "lib/features/workout/domain/services/gps_smoothing_service.dart",
+        "line": 133,
+        "end_line": 133,
+        "cited_text": "GpsSmoothingUpdate smoothAcceptedPoint({"
+      },
+      {
+        "document": "docs/research/CORE_ENGINE_INTEGRATION_MATRIX.md",
+        "source": "lib/features/workout/presentation/screens/record/record_providers.dart",
+        "line": 2265,
+        "end_line": 2265,
+        "cited_text": "final smoothingUpdate = _gpsSmoothingService.smoothAcceptedPoint("
+      },
+      {
+        "document": "docs/research/CORE_ENGINE_INTEGRATION_MATRIX.md",
+        "source": "lib/features/workout/domain/services/research_walking_step_length.dart",
+        "line": 11,
+        "end_line": 11,
+        "cited_text": "static double? estimateHeightPriorMeters({"
+      },
+      {
+        "document": "docs/research/CORE_ENGINE_INTEGRATION_MATRIX.md",
+        "source": "ios/Runner/AetronStepSensorPlugin.swift",
+        "line": 163,
+        "end_line": 163,
+        "cited_text": "var nativeDistanceMeters: Double? = nil"
+      },
+      {
+        "document": "docs/research/CORE_ENGINE_INTEGRATION_MATRIX.md",
+        "source": "lib/core/services/sensor/native_step_sensor_adapter.dart",
+        "line": 143,
+        "end_line": 143,
+        "cited_text": "double? nativeDistanceMeters;"
+      },
+      {
+        "document": "docs/research/CORE_ENGINE_INTEGRATION_MATRIX.md",
+        "source": "lib/core/services/step_tracking_service.dart",
+        "line": 562,
+        "end_line": 562,
+        "cited_text": "double? _consumeNativeDistanceDelta(double? rawDistance) {"
+      },
+      {
+        "document": "docs/research/CORE_ENGINE_INTEGRATION_MATRIX.md",
+        "source": "lib/features/workout/presentation/screens/record/record_providers.dart",
+        "line": 2107,
+        "end_line": 2107,
+        "cited_text": "void _updateIndoorDistanceFromSteps("
+      },
+      {
+        "document": "docs/research/CORE_ENGINE_INTEGRATION_MATRIX.md",
+        "source": "lib/features/workout/domain/services/gps_smoothing_service.dart",
+        "line": 160,
+        "end_line": 160,
+        "cited_text": "final isStationary ="
+      },
+      {
+        "document": "docs/research/CORE_ENGINE_INTEGRATION_MATRIX.md",
+        "source": "lib/features/workout/presentation/screens/record/record_providers.dart",
+        "line": 2283,
+        "end_line": 2283,
+        "cited_text": "final freezeMetrics = _recordStationaryDistanceEvidence("
+      },
+      {
+        "document": "docs/research/CORE_ENGINE_INTEGRATION_MATRIX.md",
+        "source": "lib/features/workout/presentation/screens/record/record_providers.dart",
+        "line": 2290,
+        "end_line": 2290,
+        "cited_text": "!_trackingEngine.shouldSuppressUnresolvedGpsEdge("
+      },
+      {
+        "document": "docs/research/CORE_ENGINE_INTEGRATION_MATRIX.md",
+        "source": "lib/features/workout/presentation/screens/record/record_providers.dart",
+        "line": 2351,
+        "end_line": 2351,
+        "cited_text": "isStationaryByGps: smoothingUpdate.isStationary,"
+      },
+      {
+        "document": "docs/research/CORE_ENGINE_INTEGRATION_MATRIX.md",
+        "source": "lib/features/workout/presentation/screens/record/record_providers.dart",
+        "line": 2213,
+        "end_line": 2213,
+        "cited_text": "_motionAccounting.observeStationaryGps("
+      },
+      {
+        "document": "docs/research/RESEARCH_EXECUTION_STATUS.md",
+        "source": "test/kinetic_workout_details_test.dart",
+        "line": 323,
+        "end_line": 323,
+        "cited_text": "// P6-M2 (DISC-WP15-04): legacy distanceKm * 62 fabrication removed;"
+      }
+    ]
+  },
+  "model_weights_and_ios_classifier_sha256": {
+    "assets/models/deepiod_model_c_mobile_weights.json": "e0ede0de41bd41729e2b192a59462e69f38922ed9ce85ee670d2c0c4fb0232a5",
+    "assets/models/deepiod_model_c_weights.json": "af1354601cf0109dfcf87015a9a277246c8c49fca4f131423a318b055fcc7ce7",
+    "lib/features/iod/data/models/deepiod_model_a_weights.dart": "744e48ad3d7294a72a247e6a7b6d20cb7e2dc678518648674827617198c52b21",
+    "lib/features/iod/data/models/deepiod_model_a_weights.json": "b173037af283a0c0c18e16e9faad2a0f6284ee873518c54e37ed3ab159f6578c",
+    "lib/features/iod/data/models/deepiod_model_b_weights.dart": "5a178b853085a6e02264d9c3cfea82aa1e75189d52478bb3d4ee100af4398ee7",
+    "lib/features/iod/data/models/deepiod_model_b_weights.json": "189c2960df49590d40b7ac765ba93efa7301a31b3594db813b69388202e4761f",
+    "lib/features/iod/data/models/deepiod_model_c_mobile_weights.dart": "252907ed25072221f16c4102dff3f0f3687830067dbd26de2dd6452ff3a0826d",
+    "lib/features/iod/data/models/deepiod_model_c_mobile_weights.json": "e0ede0de41bd41729e2b192a59462e69f38922ed9ce85ee670d2c0c4fb0232a5",
+    "lib/features/iod/data/models/deepiod_model_c_weights.dart": "e032655004fce9c08d3ab7e289ba3f0a4ffbe54efafc69e410204334b545f31c",
+    "lib/features/iod/data/models/deepiod_model_c_weights.json": "af1354601cf0109dfcf87015a9a277246c8c49fca4f131423a318b055fcc7ce7",
+    "lib/features/iod/domain/services/ios_multisensor_iod_classifier.dart": "713d4e0b00396b72d53583d5c036a13c24a4259242e8938456ad728b9d5248cc"
+  },
+  "checks": [
+    {
+      "name": "analyze",
+      "command": "flutter analyze --no-pub",
+      "cwd": ".",
+      "exit_code": 0,
+      "passed": null,
+      "skipped": 0,
+      "failed": 0,
+      "log_sha256": "e760ff134695d6937e7fb0182111a64daa48289a212dd435c34ebc6ad26a91b4",
+      "log_tail": [
+        "Analyzing Aetron-agent-b...                                     ",
+        "No issues found! (ran in 3.1s)"
+      ]
+    },
+    {
+      "name": "swift",
+      "command": "xcrun swiftc -parse ios/Runner/AetronStepSensorPlugin.swift",
+      "cwd": ".",
+      "exit_code": 0,
+      "passed": null,
+      "skipped": 0,
+      "failed": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_tail": []
+    },
+    {
+      "name": "flutter",
+      "command": "flutter test --no-pub --exclude-tags external-data --concurrency=2 --reporter expanded",
+      "cwd": ".",
+      "exit_code": 0,
+      "passed": 1050,
+      "skipped": 6,
+      "failed": 0,
+      "log_sha256": "3d111306b67bdab41941eff9132f13aced6ad7f85bd1639472ec0c013fca7b85",
+      "log_tail": [
+        "00:51 +1044 ~6: /Users/baobungbu/Aetron-agent-b/test/kinetic_login_screen_test.dart: Kinetic LoginScreen Widget Tests switches the public login screen between Vietnamese and English",
+        "00:51 +1045 ~6: /Users/baobungbu/Aetron-agent-b/test/kinetic_login_screen_test.dart: Kinetic LoginScreen Widget Tests validates empty inputs on login button tap",
+        "00:52 +1046 ~6: /Users/baobungbu/Aetron-agent-b/test/kinetic_login_screen_test.dart: Kinetic LoginScreen Widget Tests rejects email input because login is username-only",
+        "00:52 +1047 ~6: /Users/baobungbu/Aetron-agent-b/test/kinetic_login_screen_test.dart: Kinetic LoginScreen Widget Tests wraps GoogleLogo.jpg in circular white badge with ClipOval in Dark Mode",
+        "00:52 +1048 ~6: /Users/baobungbu/Aetron-agent-b/test/kinetic_login_screen_test.dart: Kinetic LoginScreen Widget Tests centers login form card vertically on standard mobile viewport (390x844)",
+        "00:52 +1049 ~6: /Users/baobungbu/Aetron-agent-b/test/kinetic_login_screen_test.dart: Kinetic LoginScreen Widget Tests LoginScreen renders without horizontal overflow at 360x640 and 320x568 with 1.3x textScaler in vi and en",
+        "00:52 +1050 ~6: /Users/baobungbu/Aetron-agent-b/test/kinetic_login_screen_test.dart: (tearDownAll)",
+        "00:52 +1050 ~6: All tests passed!"
+      ]
+    },
+    {
+      "name": "deno",
+      "command": "deno test --allow-read --allow-env .",
+      "cwd": "backend/supabase/functions",
+      "exit_code": 0,
+      "passed": 155,
+      "skipped": 0,
+      "failed": 0,
+      "log_sha256": "567a4fa74104c598650a777d55b5248050b98ecf7450e7c2f1917fca207e1154",
+      "log_tail": [
+        "SDD-07 Viterbi stays on main_st despite single noisy outlier closer to side_st ... ok (5ms)",
+        "SDD-07 Temporal gap > maxGapSec splits segments without bridging ... ok (134µs)",
+        "running 2 tests from ./route-correction-worker/index_test.ts",
+        "route correction requires completed deterministic job and published server metrics ... ok (274µs)",
+        "stub and unsupported adapters cannot report map matching confidence ... ok (27µs)",
+        "",
+        "ok | 155 passed | 0 failed (304ms)",
+        ""
+      ]
+    },
+    {
+      "name": "python",
+      "command": "python3 -m unittest discover -s tooling/verification/integrated_benchmark -p test_final_integrated_score.py -v",
+      "cwd": ".",
+      "exit_code": 0,
+      "passed": 5,
+      "skipped": 0,
+      "failed": 0,
+      "log_sha256": "79119e669dad0d5acbbeb9b473a3049c6d78c47703bef485fc4d93579d588ab0",
+      "log_tail": [
+        "test_hapt_unknowns_count_only_on_independently_labelled_support (test_final_integrated_score.FinalIntegratedScoreTest.test_hapt_unknowns_count_only_on_independently_labelled_support) ... ok",
+        "test_projects_only_exact_postgres_gps_key_duplicates (test_final_integrated_score.FinalIntegratedScoreTest.test_projects_only_exact_postgres_gps_key_duplicates) ... ok",
+        "test_reproduction_checks_metrics_and_ignore_provenance_labels (test_final_integrated_score.FinalIntegratedScoreTest.test_reproduction_checks_metrics_and_ignore_provenance_labels) ... ok",
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 5 tests in 0.000s",
+        "",
+        "OK"
+      ]
+    }
+  ],
+  "flutter_skips": [
+    {
+      "test": "test/research/v2_locomotion/walking_oak_replay_test.dart",
+      "count": 1,
+      "reason": "AETRON_V2_WALKING_REPLAY not set; existing optional matched Walking replay"
+    },
+    {
+      "test": "test/xu_streaming_g04_contract_test.dart",
+      "count": 2,
+      "reason": "AETRON_XU_STREAMING_G04 is not true; pre-existing opt-in source contract checks"
+    },
+    {
+      "test": "test/widget_test.dart",
+      "count": 1,
+      "reason": "Pre-existing App widget can be constructed smoke test has skip: true"
+    },
+    {
+      "test": "test/iod_workout_integration_test.dart",
+      "count": 1,
+      "reason": "AETRON_CIOD_CSV absent; original source replay"
+    },
+    {
+      "test": "test/iod_ciod_live_input_benchmark_test.dart",
+      "count": 1,
+      "reason": "AETRON_CIOD_CSV absent; original label opt-in replay"
+    }
+  ],
+  "external_data_tag": "excluded explicitly by the requested full-suite command; six reported skips above are additional pre-existing gates",
+  "benchmark_1a": {
+    "receipt": "docs/research/benchmark_1a_source_fidelity_20261205.json",
+    "sha256": "5bf5d9edb4ea46b39389b7a5e0f9ec834b62b644be9cc89f6a12279f56b5049e",
+    "input_sha256": "a54e3668b2ccc08591a2025292ab676b2cabbe685be832b333b126352aa33aac",
+    "reference_sha256": "1ba807774baa64d649e76da5e0c2bfeba4eed38b24aa3e57427bb307f5f111ff",
+    "counts": {
+      "cycling": 28,
+      "running": 680,
+      "walking": 1044
+    },
+    "guards": {
+      "G-a_step_count": {
+        "exact_matches": 1752,
+        "mismatches": [],
+        "status": "PASS",
+        "total_pairs": 1752
+      },
+      "G-b_gnss_ownership": {
+        "eligible_pure_gnss_sessions": 286,
+        "exact_matches": 286,
+        "inapplicable_sessions": 1466,
+        "mismatches": [],
+        "status": "PASS"
+      },
+      "G-c_change_boundary": {
+        "coverage_subfield_changes": {
+          "coverage.distance_time_alignment": 102,
+          "coverage.metric_availability": 350
+        },
+        "gps_live_distance_diffs": [],
+        "gps_live_distance_exact_across_all_1752": true,
+        "sessions_with_any_diff_by_mode": {
+          "cycling": 28,
+          "running": 680,
+          "walking": 398
+        },
+        "status": "PASS",
+        "unavailable_distance_with_nonzero_meters": [],
+        "unexpected_changes": []
+      },
+      "G-d_walking_worker_parity": {
+        "ceiling": 117,
+        "new_count": 0,
+        "new_ids": [],
+        "post_by_cohort_reason": {
+          "Caramaschi:integrated | inconsistent_recording_distance": 1,
+          "Caramaschi:partial | inconsistent_recording_distance": 5
+        },
+        "post_disagreements": 6,
+        "post_non_shake_ids": [
+          "walking/0_9",
+          "walking/17_4",
+          "walking/2_0",
+          "walking/2_2",
+          "walking/2_7",
+          "walking/2_8"
+        ],
+        "pre_by_cohort_reason": {
+          "Cambridge | mixed_or_step_claim_not_corroborated_archive_preserved": 3,
+          "Caramaschi:integrated | inconsistent_recording_distance": 1,
+          "Caramaschi:partial | inconsistent_recording_distance": 5,
+          "ShakeUnlock | mixed_or_step_claim_not_corroborated_archive_preserved": 108
+        },
+        "pre_disagreements": 117,
+        "resolved_count": 111,
+        "retained_count": 6,
+        "status": "PASS"
+      }
+    },
+    "distance_availability": {
+      "cycling": {
+        "post_available": 28,
+        "pre_available": 28
+      },
+      "running": {
+        "post_available": 88,
+        "post_unavailable": 592,
+        "pre_available": 88,
+        "pre_unavailable": 592
+      },
+      "walking": {
+        "post_available": 173,
+        "post_partial_estimate": 48,
+        "post_unavailable": 823,
+        "pre_available": 173,
+        "pre_partial_estimate": 398,
+        "pre_unavailable": 473
+      }
+    },
+    "walking_nuisance": {
+      "sitting": {
+        "post_client_steps": 986,
+        "post_sessions_with_positive_distance": 0,
+        "post_sessions_with_positive_steps": 77,
+        "post_worker_steps": 986,
+        "pre_client_steps": 986,
+        "pre_sessions_with_positive_distance": 55,
+        "pre_sessions_with_positive_steps": 77,
+        "pre_worker_steps": 986,
+        "running_negative_control_positive_distance": 0,
+        "running_negative_control_positive_steps": 0,
+        "sessions": 290
+      },
+      "standing": {
+        "post_client_steps": 976,
+        "post_sessions_with_positive_distance": 0,
+        "post_sessions_with_positive_steps": 78,
+        "post_worker_steps": 976,
+        "pre_client_steps": 976,
+        "pre_sessions_with_positive_distance": 53,
+        "pre_sessions_with_positive_steps": 78,
+        "pre_worker_steps": 976,
+        "running_negative_control_positive_distance": 0,
+        "running_negative_control_positive_steps": 0,
+        "sessions": 290
+      }
+    },
+    "matched_epoch_errors": {
+      "cycling": {
+        "TuWienBike:phase_code_masked/position": {
+          "common_epochs": 2093,
+          "metric": "RMSE m",
+          "post": 5.869399091594435,
+          "post_support": 2093,
+          "pre": 5.775670698185107,
+          "pre_support": 2093
+        },
+        "TuWienBike:phase_code_native/position": {
+          "common_epochs": 2113,
+          "metric": "RMSE m",
+          "post": 6.217290626986408,
+          "post_support": 2113,
+          "pre": 6.291727184225934,
+          "pre_support": 2113
+        },
+        "TuWienBike:phase_masked/position": {
+          "common_epochs": 785,
+          "metric": "RMSE m",
+          "post": 4.948138064075838,
+          "post_support": 785,
+          "pre": 4.949546173159137,
+          "pre_support": 785
+        },
+        "TuWienBike:phase_native/position": {
+          "common_epochs": 793,
+          "metric": "RMSE m",
+          "post": 4.9401475914455535,
+          "post_support": 793,
+          "pre": 4.941543751086163,
+          "pre_support": 793
+        }
+      },
+      "walking": {
+        "PedROAM/position": {
+          "common_epochs": 2753,
+          "metric": "RMSE m",
+          "post": 16.720078610809576,
+          "post_support": 2753,
+          "pre": 16.720078610809576,
+          "pre_support": 2753
+        },
+        "TuWienWalk/position": {
+          "common_epochs": 1535,
+          "metric": "RMSE m",
+          "post": 2.9969932554983956,
+          "post_support": 1535,
+          "pre": 2.9969932554983956,
+          "pre_support": 1535
+        }
+      }
+    },
+    "paired_replay_reexecuted_by_agent_b_in_T8": false,
+    "protected_evaluation_opened": false,
+    "scope_note": "Measured receipt values unchanged. 111 worker mismatch resolutions reflect distance abstention, while nuisance steps persist. Caramaschi integrated MAE 44.722 -> 57.191 m; native phase-code Cycling max 33.601 -> 50.759 m; Running matched position truth absent."
+  },
+  "t7_section21": {
+    "runtime_changes": false,
+    "affected_endpoint_rerun_required": false,
+    "reason": "All five T7 completion commits change docs/research only. Recovery fix 78ed461 was measured in T4b POST already.",
+    "commit_files": {
+      "T7a": [
+        "docs/research/ALGORITHM_REPRODUCTION_MATRIX.md",
+        "docs/research/CORE_ENGINE_INTEGRATION_MATRIX.md",
+        "docs/research/EXECUTION_COORDINATION_BOARD.md",
+        "docs/research/wp15_mapping_screen_20261205.json"
+      ],
+      "T7b": [
+        "docs/research/ALGORITHM_REPRODUCTION_MATRIX.md",
+        "docs/research/ALGORITHM_RESEARCH_CARDS_20261205.md",
+        "docs/research/EXECUTION_COORDINATION_BOARD.md",
+        "docs/research/INITIAL_ALGORITHM_SELECTION.md",
+        "docs/research/wp0709_candidate_screen_20261205.json"
+      ],
+      "T7c": [
+        "docs/research/ALGORITHM_PARAMETER_REGISTRY.md",
+        "docs/research/ALGORITHM_REPRODUCTION_MATRIX.md",
+        "docs/research/EXECUTION_COORDINATION_BOARD.md",
+        "docs/research/wp10_fallback_audit_20261205.json"
+      ],
+      "T7d": [
+        "docs/research/ALGORITHM_REPRODUCTION_MATRIX.md",
+        "docs/research/ALGORITHM_RESEARCH_CARDS_20261205.md",
+        "docs/research/EXECUTION_COORDINATION_BOARD.md",
+        "docs/research/INITIAL_ALGORITHM_SELECTION.md",
+        "docs/research/TARGETED_IMPROVEMENT_REGISTER.md",
+        "docs/research/wp02051213_candidate_screen_20261205.json"
+      ],
+      "T7e": [
+        "docs/research/EXECUTION_COORDINATION_BOARD.md",
+        "docs/research/TARGETED_IMPROVEMENT_REGISTER.md",
+        "docs/research/wp16_audit_rules_review_20261205.json"
+      ]
+    }
+  },
+  "task_board_at_verification": {
+    "T0": {
+      "status": "DONE",
+      "owner": "Parent agent (`fd370ca8`)"
+    },
+    "T1": {
+      "status": "DONE",
+      "owner": "Parent agent (`fd370ca8`)"
+    },
+    "T2": {
+      "status": "DONE",
+      "owner": "Parent agent (`fd370ca8`, claimed 2026-12-04 23:12 +07:00)"
+    },
+    "T3": {
+      "status": "DONE",
+      "owner": "Parent agent (`fd370ca8`, completed 2026-12-04 23:31 +07:00; GNSS recovery fix `78ed461` merged `9f6a36e` at 23:53 +07:00)"
+    },
+    "T4a": {
+      "status": "DONE",
+      "owner": "Agent B (2026-12-04 23:18 +07:00)"
+    },
+    "T4b": {
+      "status": "DONE",
+      "owner": "Parent agent (`fd370ca8`, completed 2026-12-05 00:00 +07:00)"
+    },
+    "T5a": {
+      "status": "DONE",
+      "owner": "Parent agent (`fd370ca8`, completed 2026-12-05 00:02 +07:00)"
+    },
+    "T5b": {
+      "status": "DONE",
+      "owner": "Agent B (2026-12-04 23:20 +07:00)"
+    },
+    "T6a": {
+      "status": "DONE",
+      "owner": "Agent B (2026-12-04 23:22 +07:00)"
+    },
+    "T6b-pre": {
+      "status": "DONE",
+      "owner": "Agent B (2026-12-04 23:39 +07:00)"
+    },
+    "T6b": {
+      "status": "DONE",
+      "owner": "Parent agent (`fd370ca8`, completed 2026-12-05 00:02 +07:00)"
+    },
+    "T7a": {
+      "status": "DONE",
+      "owner": "Agent B (2026-12-04 23:52 +07:00)"
+    },
+    "T7b": {
+      "status": "DONE",
+      "owner": "Agent B (2026-12-04 23:53 +07:00)"
+    },
+    "T7c": {
+      "status": "DONE",
+      "owner": "Agent B (2026-12-04 23:55 +07:00)"
+    },
+    "T7d": {
+      "status": "DONE",
+      "owner": "Agent B (2026-12-04 23:56 +07:00)"
+    },
+    "T7e": {
+      "status": "DONE",
+      "owner": "Agent B (2026-12-04 23:59 +07:00)"
+    },
+    "T8": {
+      "status": "IN_PROGRESS",
+      "owner": "Agent B (2026-12-05 00:01 +07:00)"
+    }
+  },
+  "verified_checkpoint_ancestry": {
+    "T0": [
+      {
+        "sha": "406d701f449913e56cd2f76d2ded38057671e0d3",
+        "ancestor_of_origin_ekf": true
+      }
+    ],
+    "T1": [
+      {
+        "sha": "5e93b288f2e73dae3e0dbcf9d0a476df9169884b",
+        "ancestor_of_origin_ekf": true
+      }
+    ],
+    "T2": [
+      {
+        "sha": "40c7da404cc77bd2b7803a6397712d80355ba34c",
+        "ancestor_of_origin_ekf": true
+      }
+    ],
+    "T3": [
+      {
+        "sha": "b09980b544dccf06fe413ee9c3204aeb602e203e",
+        "ancestor_of_origin_ekf": true
+      },
+      {
+        "sha": "78ed46108ed94e5a965574a8c145a782b880dc89",
+        "ancestor_of_origin_ekf": true
+      },
+      {
+        "sha": "9f6a36ef7b2410c9138b80a6a5932bb07ff4f889",
+        "ancestor_of_origin_ekf": true
+      }
+    ],
+    "T4a": [
+      {
+        "sha": "4a04f18c03aeb9f342d9fd8662e6cec76ad756d2",
+        "ancestor_of_origin_ekf": true
+      }
+    ],
+    "T4b": [
+      {
+        "sha": "8f299e54e18fffbe1466cde632329a7e5fc8913c",
+        "ancestor_of_origin_ekf": true
+      },
+      {
+        "sha": "a44c74cbdad3bcc78635ecd5482ca4f1c30eb4ac",
+        "ancestor_of_origin_ekf": true
+      }
+    ],
+    "T5a": [
+      {
+        "sha": "6fbc42b3e229d1ba2520fca496738805db5b5f38",
+        "ancestor_of_origin_ekf": true
+      },
+      {
+        "sha": "f5538725eff5975cb596a07ed88f841fd41e8dc7",
+        "ancestor_of_origin_ekf": true
+      }
+    ],
+    "T5b": [
+      {
+        "sha": "1a50f4ab4db60bfd116c9201bce6e8de077c7e5a",
+        "ancestor_of_origin_ekf": true
+      }
+    ],
+    "T6a": [
+      {
+        "sha": "dce817763c7e2685efae1628edd3d62d6102e94c",
+        "ancestor_of_origin_ekf": true
+      }
+    ],
+    "T6b-pre": [
+      {
+        "sha": "cfe2cae0f355c888acbf1ed370977a8a08962c2b",
+        "ancestor_of_origin_ekf": true
+      }
+    ],
+    "T6b": [
+      {
+        "sha": "f5538725eff5975cb596a07ed88f841fd41e8dc7",
+        "ancestor_of_origin_ekf": true
+      }
+    ],
+    "T7a": [
+      {
+        "sha": "8d09d51c4895cda7a04de8cd1724d7fefba6da39",
+        "ancestor_of_origin_ekf": true
+      }
+    ],
+    "T7b": [
+      {
+        "sha": "204b292dd621386e3fdeb32ec6b3aab185cfb760",
+        "ancestor_of_origin_ekf": true
+      }
+    ],
+    "T7c": [
+      {
+        "sha": "841c1276561de9034e8d59e0d0eb89caa10e9e46",
+        "ancestor_of_origin_ekf": true
+      }
+    ],
+    "T7d": [
+      {
+        "sha": "e8e98e5b8d641914803d6f01c58a3c1be6421c9e",
+        "ancestor_of_origin_ekf": true
+      }
+    ],
+    "T7e": [
+      {
+        "sha": "33637cb535845c0c57690406b6d3e98f5536ceec",
+        "ancestor_of_origin_ekf": true
+      }
+    ],
+    "T8_claim": [
+      {
+        "sha": "a7c61a8b1df815b428c792ca1f5635a32e3e8630",
+        "ancestor_of_origin_ekf": true
+      }
+    ]
+  },
+  "main_refs_unchanged": {
+    "main": "1e0f8d062239617b3218e89a58b4e4f9a8608d37",
+    "origin/main": "067b3591c2ba913d47c8323c65f6f50d8afa42c4"
+  },
+  "pre_existing_unrelated_dirty_files": "Never edited/staged; all T8 changes are docs/research artifacts",
+  "whole_gps_smoothing_service_display_only_assertion": "FAIL — accepted-fix isStationary also enters Record stationary evidence, edge suppression and motion accounting; pre-existing at PRE; 12.01 open",
+  "open_blockers": [
+    "G08 FAIL / WP-07/09 nuisance and native DEVICE_EVIDENCE",
+    "WP-02 02.01/.02/.04/.06/.07 live/batch evidence",
+    "WP-05 05.02/.05 sparse and legacy edges",
+    "WP-08 Xu original reproduction, observer-only",
+    "WP-10 10.02/.03 fallback and generic delivery evidence",
+    "WP-11/14 physical profile/native distance and supported outage/recovery accuracy",
+    "WP-12 12.01 causal stillness, shared stationary dependency and timing",
+    "WP-13 13.02–13.05 compatible sensors/source models/doorway references",
+    "WP-15 15.04/.06/.08 context and legacy mapping",
+    "WP-16 16.04/.05 raw/audit validity, Cycling 120 s/km fixture and six Caramaschi mismatches",
+    "Benchmark 1B BLOCKED; 0 campaign protected payloads opened",
+    "Benchmark 2 NOT TESTED; 14 scenarios and 18 wheel trials",
+    "Scientific, hosted/signing/persistence, production and explicit release authorization gates"
+  ],
+  "publication": "Publish this evidence checkpoint to origin/ekf, verify ancestry, then mark T8 DONE with its concrete checkpoint SHA in the board. The final board commit supplies publication confirmation; no self-referential commit hash is claimed."
+}

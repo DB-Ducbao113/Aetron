@@ -49,7 +49,7 @@ Adoption is **BLOCKED** by synchronized/calibrated six-axis input, licensing and
 
 The historical host replay had 117 Walking discrepancies. PostgreSQL-key projection removed six identical duplicate GNSS rows in six Caramaschi cases, resolving those six and retaining 111 (55 seated-shake, 53 standing-shake, three Cambridge). Client values, worker counts/time/energy and the remaining 1,746 worker outputs matched the control. The replay-tool custody correction is published at `4fb9739`; T5b's trace and independently reproduced receipt are at `1a50f4a`. [Custody correction](walking_worker_gps_custody_20261204.json) · [T5b trace](CAMBRIDGE_WORKER_TRACE_20261204.md)
 
-Cambridge/024 and /086 produce 3.3933 and 3.6626 m/s when their archived distance is divided by 8 and 7 supported moving seconds, above the existing 3 m/s worker ceiling. Cambridge/110 has zero supported moving time. All three agree on counts/time, have zero GNSS rows, and use an unaligned aggregate step-distance estimate. Worker outputs zero canonical meters with the archived rejection reason. The diagnostic closes root-cause tracing for these three cases. Corrective acceptance requires source-supported aligned distance ownership evidence. D2's later abstention behavior and T4b outcomes must be measured on their published pins. [Machine predicates and hashes](cambridge_worker_trace_20261204.json)
+Cambridge/024 and /086 produce 3.3933 and 3.6626 m/s when their archived distance is divided by 8 and 7 supported moving seconds, above the existing 3 m/s worker ceiling. Cambridge/110 has zero supported moving time. All three agree on counts/time, have zero GNSS rows, and use an unaligned aggregate step-distance estimate. Worker outputs zero canonical meters with the archived rejection reason. The diagnostic closes root-cause tracing for these three cases. Corrective acceptance requires source-supported aligned distance ownership evidence. T4b now records all three Cambridge discrepancies resolved by unavailable-distance abstention; the original ownership trace remains historical evidence. [Machine predicates and hashes](cambridge_worker_trace_20261204.json)
 
 ## WP-12 — Stillness and Auto-Pause
 
@@ -65,7 +65,7 @@ Interim speed, acceleration, accuracy, minimum-segment and gap thresholds govern
 
 ## Campaign status & next closure gates
 
-`T4b` (`a44c74c`) closed the D1 and D2 paired measurement cells above and confirmed all four guards (`G-a..G-d`). The register's blocked entries retain their current evidence limits (`G08 FAIL`, `WP-16` 6 retained Caramaschi + 3 unaligned Cambridge ownership trace, `WP-12` including shared `isStationary` coupling in `GpsSmoothingService`, `WP-13`, `WP-02.01`, `WP-10` generic burst gate, `WP-15` official Walking/Cycling Compendium mapping gap). Benchmark 1B remains **BLOCKED** and the physical roster remains **NOT TESTED**. [Core Engine freeze manifest](CORE_ENGINE_FREEZE_MANIFEST.md) · [Benchmark 1B](BENCHMARK_1B_REPORT.md) · [Benchmark 2](BENCHMARK_2_REPORT.md)
+`T4b` (`a44c74c`) closed the D1 and D2 paired measurement cells above and confirmed all four guards (`G-a..G-d`). The register's blocked entries retain their current evidence limits (`G08 FAIL`, `WP-16` 6 retained Caramaschi mismatches, with the 3-case Cambridge ownership trace preserved as history, `WP-12` including shared `isStationary` coupling in `GpsSmoothingService`, `WP-13`, `WP-02.01`, `WP-10` generic burst gate, `WP-15` official Walking/Cycling Compendium mapping gap). Benchmark 1B remains **BLOCKED** and the physical roster remains **NOT TESTED**. [Core Engine freeze manifest](CORE_ENGINE_FREEZE_MANIFEST.md) · [Benchmark 1B](BENCHMARK_1B_REPORT.md) · [Benchmark 2](BENCHMARK_2_REPORT.md)
 
 ## T7d — Separate live, batch, edge, stillness and iOS-IOD dispositions
 
@@ -86,3 +86,24 @@ Eight 23-field cards reuse verified author pins, source comparisons and negative
 Storage identity, raw completeness, timestamp provenance and versioned client reconciliation have deterministic contract evidence. Raw gap/accuracy/segment cutoffs and pace/speed classification retain **EVIDENCE_GAP**. In the existing Cycling fixture, approximately 120 s/km (30 km/h) produces `suspicious_fast_for_cycling` and zero canonical raw distance because the pace lies below 180 s/km, even while speed lies below 72 km/h. This is a reproduced behavioral control and an unresolved applicability limitation. [Rule inventory and observed fixture](wp16_audit_rules_review_20261205.json)
 
 The three focused worker suites passed **55 tests with 0 failures**, including the Cycling fixture, future-at-receipt exclusion and equal-stamp anchor behavior. The current Bergman DOI fetch was unavailable; its previously recorded dataset-screening scope supplies no validation of the current all-mode pace bands. A future audit replacement requires labeled legitimate/error cases, source-supported support rules and a compatibility decision for archived/modern claims. Retain raw custody, reported estimates, canonical selection and audit reasons as distinct evidence. The candidate manifest must carry both 16.04 and 16.05 as open limitations.
+
+## Improvement Termination Criteria (§22)
+
+This campaign ends its eligible development-improvement loop at the measured `9f6a36e` runtime and the documented T7 screens. The following reasons close the bounded investigation tasks while preserving each scientific and release blocker.
+
+| Weakness / scope | Termination reason for this campaign | Residual status and reopening evidence |
+|---|---|---|
+| D1 live display provenance | Source-backed default integrated; paired G-a–G-d achieved | Cycling adverse tail remains. Reopen with eligible mode-specific source/input/position evidence |
+| D2 unsourced step-length fits | Removal and published Pratama/native/abstention contract integrated; parity/guards achieved | Host distance support and some error metrics deteriorate; physical profile/native-distance evidence required |
+| G08 Walking nuisance | T7b found no additional candidate passing all mandatory input/artifact/carry gates | FAIL; native efficacy DEVICE_EVIDENCE; source-faithful nuisance/slow-Walking/recovery pairs required |
+| WP-02 live admission | No screened causal compatible replacement with established retention/error benefit | EVIDENCE_GAP on 02.01/.02/.04 and labeled outlier/slow-motion/turn support |
+| WP-02 batch median/stays | Existing source parity and adverse/unsupported batch evidence preserved; no justified adoption | EVIDENCE_GAP on 02.06/.07, source-compatible batch references and benefit |
+| WP-05 sparse/legacy edges | Arithmetic verified; original 6MWT scope cannot validate all-mode edge policy | EVIDENCE_GAP on 05.02/.05, owned timestamp/route support |
+| WP-10 fallback/generic gate | Native/count-over-support scopes verified; remaining delivery/measurement policy lacks eligible evidence | EVIDENCE_GAP 10.02 and DEVICE_EVIDENCE 10.03 |
+| WP-12 stillness/Auto-Pause | Source dwell alternatives fail causal sport support, and precise device/input evidence is absent | BLOCKED 12.01, including shared service stationary dependency |
+| WP-13 light-free IOD | No screened source model has complete compatible input/checkpoint/doorway support | BLOCKED 13.02–13.05 |
+| WP-15 W/C mapping | Official rows checked; missing context prevents additional exact mapping | EVIDENCE_GAP 15.04/.08; observed surface/grade/equipment/effort conditions required |
+| WP-16 audit/custody | Custody behavior reproduced; audit pace/accuracy validity remains unsupported | EVIDENCE_GAP 16.04/.05; six Caramaschi host mismatches and Cycling 120 s/km applicability retained |
+| Independent and physical evaluation | Protected roster/freeze and physical observations unavailable | Benchmark 1B BLOCKED, Benchmark 2 NOT TESTED, no freeze or release verdict |
+
+All T7 changes were research documentation/receipts. The §21 trigger for a new affected runtime replay was therefore inapplicable. The measured recovery fix `78ed461` belongs to T3/T4b and is included in the completed paired evaluation. [T7a](wp15_mapping_screen_20261205.json) · [T7b](wp0709_candidate_screen_20261205.json) · [T7c](wp10_fallback_audit_20261205.json) · [T7d](wp02051213_candidate_screen_20261205.json) · [T7e](wp16_audit_rules_review_20261205.json)

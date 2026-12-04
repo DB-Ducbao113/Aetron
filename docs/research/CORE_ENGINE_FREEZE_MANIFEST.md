@@ -1,90 +1,115 @@
-# Aetron Core Engine — Development Candidate Freeze Manifest
+# Core Engine candidate configuration and freeze manifest
 
-**Status:** **`DEVELOPMENT CANDIDATE — NOT FROZEN`**  
-**Date:** 2026-12-05  
-**Research Integration Branch:** `ekf`  
-**Production Branch (`main`):** Untouched (zero merge, push, or deployment authorized)  
-**Baseline Anchor:** `406d701f449913e56cd2f76d2ded38057671e0d3` (`32fc021` is ancestor)  
-**Measured Candidate Runtime Pin:** `9f6a36ef7b2410c9138b80a6a5932bb07ff4f889` (`T2` `40c7da4` + `T3` `b09980b` + `T3` recovery-boundary fix `78ed461`)
+**2026-12-05 · DEVELOPMENT CANDIDATE — NOT FROZEN.** This inventory records the measured development runtime and its evidence. Scientific freeze, independent evaluation and production release remain blocked.
 
-This manifest consolidates the WP-01–16 source-fidelity Core Engine configuration on `ekf`, its verification checks, the paired Benchmark 1A evaluation (`T4b` `a44c74c`), and every open scientific, input, licensing, and physical gate preventing freeze or promotion to `main`.
+## 1. Git commit SHA
 
----
+Measured executable runtime is `9f6a36ef7b2410c9138b80a6a5932bb07ff4f889`. PRE is `406d701f449913e56cd2f76d2ded38057671e0d3`. POST includes D1 `40c7da4`, D2 `b09980b` and recovery-boundary fix `78ed461`. The paired results were published at `8f299e5` and integrated at `a44c74c`. T5a/T6b documentation was published at `f553872`. T8 starts from `a7c61a8`; its evidence receipt records the verified code/document digests. [Final gate receipt](core_engine_final_gate_20261205.json) · [Coordination board](EXECUTION_COORDINATION_BOARD.md)
 
-## 1. Selected WP-01–16 Configuration Snapshot
+## 2. Algorithm versions — WP-01 through WP-16
 
-| WP | Layer / Responsibility | Selected / Current Method on `ekf` | Primary Code Location(s) | Activity Scope | Provenance & Gate Disposition |
-|---|---|---|---|---|---|
-| `WP-01` | Sensor Acquisition, Time Alignment & Contracts | Platform `geolocator` + iOS `CMPedometer` (`isDistanceAvailable`, cumulative `distance`) + IMU stream + `MotionAccounting` | `ios/Runner/AetronStepSensorPlugin.swift`, `lib/core/services/sensor/native_step_sensor_adapter.dart`, `lib/core/services/location_tracking_service.dart`, `lib/core/services/step_tracking_service.dart` | W, R, C | **CONDITIONAL / ADAPTATION** (`STEP_MISSING` / clock contracts tested; no synchronized 100 Hz live gyro+accel) |
-| `WP-02` | GNSS Live Admission & Batch Trajectory Cleaning | P01 kinematic thresholds (live) & `BatchTrajectoryPreprocessor` median filter (batch) | `lib/features/workout/domain/services/trajectory_preprocessing/kinematic_limits.dart`, `workout_tracking_engine.dart`, `trajectory_preprocessor.dart` | W, R, C | **EVIDENCE_GAP** (interim `02.01`/`02.02`/`02.04`/`02.06` thresholds retain freeze block; `T7d`) |
-| `WP-03` | GNSS Display Coordinate Smoothing | D1: `acceptedGnss` (`GpsSmoothingService.smoothAcceptedPoint`) across all activities; Heading EKF / Cartesian CV retained non-release only | `lib/features/workout/domain/services/gps_smoothing_service.dart` | W, R, C | **SELECTED (D1)** — `isStationary` shared with WP-12 evidence (`T6b-pre` finding) |
-| `WP-04` | Activity State Estimator Dispatch | D1: `GpsSmoothingService.forActivity` returns `GpsFilterAlgorithm.acceptedGnss` for Walking, Running, and Cycling; audit `accepted_gnss` | `lib/features/workout/domain/services/gps_smoothing_service.dart`, `lib/features/workout/presentation/screens/record/workout_session_finalizer.dart` | W, R, C | **SELECTED (D1)** (`40c7da4`; Cycling max error trade-off `33.601 -> 50.759 m`) |
-| `WP-05` | Canonical GNSS Distance Accumulation | Accepted GNSS inter-point geodesic distance (`Geolocator.distanceBetween`, WGS-84 ellipsoid) + unresolved-edge suppression | `lib/features/workout/domain/services/workout_tracking_engine.dart`, `lib/features/workout/presentation/screens/record/record_providers.dart` | W, R, C | **RETAIN_ENGINEERING / EVIDENCE_GAP** (`T7d`: `05.02`/`05.05` ownership gaps remain open) |
-| `WP-06` | Display Route Reconstruction (Offline) | Fritsch–Carlson monotone cubic S2 interpolation on eligible dense gaps (`display-only`) | `lib/features/workout/domain/services/trajectory_reconstruction/fritsch_carlson_spline.dart`, `workout_session_finalizer.dart` | W, R, C | **SELECTED** (mathematical spec verified; display-only ownership enforced) |
-| `WP-07` / `WP-09` | Step Detection & Walking/Running Step Source | Walking: Forest Oak IMU primary + OS pedometer fallback; Running: native OS pedometer only (`xuRunning` observational); Cycling: 0 steps | `lib/core/services/sensor/forest_oak_step_detector.dart`, `research_walking_step_sensor_adapter.dart`, `step_tracking_service.dart` | W, R, C | **G08 FAIL / BLOCKED** (`ShakeUnlock` `77/290` sitting, `78/290` standing false steps; SmartStep blocked by input/license/`ONNX`; `T7b`) |
-| `WP-08` | Step Acquisition Timing & Pause/Resume Boundary | Capture-timestamp monotonicity, pause-offset isolation, no future/pre-resume credit | `lib/core/services/step_tracking_service.dart`, `record_providers.dart` | W, R | **RETAIN_ENGINEERING** (`G-a PASS` 1,752/1,752) |
-| `WP-10` | Instantaneous & Average Cadence | Platform OS pedometer cadence when available; generic-plugin fallback rate with `4.5 steps/s` burst gate | `lib/core/services/step_tracking_service.dart`, `native_step_sensor_adapter.dart` | W, R | **EVIDENCE_GAP / DEVICE_EVIDENCE** (`OxfordWPD` MAE `19.585 spm`; `10.02`/`10.03` audit in `T7c`) |
-| `WP-11` | Step-Lane Distance Estimation (D2) | Walking + valid owner profile (`heightCm`, `male`/`female`): Pratama et al. (2012) Eq. (3) (`pratama_2012_eq3`); Walking w/o profile & Running: `CMPedometerData.distance` delta (`apple_cmpedometer_distance`); missing input: `0.0 m` (`unavailable`); Cycling: `0.0 m` | `lib/features/workout/domain/services/research_walking_step_length.dart`, `native_step_sensor_adapter.dart`, `record_providers.dart`, `workout_session_finalizer.dart` | W, R, C | **SELECTED (D2)** (`b09980b` + `78ed461`; Aetron OLS fits/cohort means/legacy stride removed from `lib/`) |
-| `WP-12` | Stillness Detection & Auto-Pause | Interim GNSS speed/duration gate (`gps_smoothing_service.dart:160` `isStationary`) + Oak quiet-interval watchdog | `lib/features/workout/domain/services/gps_smoothing_service.dart`, `record_providers.dart` | W, R, C | **BLOCKED** (`SHL` stillness F1 `17.20%`; shared `isStationary` feeds Record distance suppression & motion accounting; `T6b-pre` & `T7d`) |
-| `WP-13` | Indoor / Outdoor Classification | Advisory 3-state HMM/threshold classifier + NOAA/USNO solar elevation (no autonomous distance credit without step availability) | `lib/features/iod/...`, `workout_environment_controller.dart` | W, R, C | **BLOCKED** (`SHL` indoor F1 `0.00%`; `13.02`–`13.05` & missing lux/C/N0/doorway channels; `T7d`) |
-| `WP-14` | GPS / Step / Reconstruction Orchestration & Coverage | GNSS-first recorded distance, explicit fallback boundary (`recoveringFromSteps` checks unavailable flag too), `MeasurementCoverage` availability partition | `lib/features/workout/presentation/screens/record/record_providers.dart`, `workout_session_finalizer.dart`, `measurement_coverage_contract.dart` | W, R, C | **RETAIN_ENGINEERING / CONDITIONAL** (`T3` `78ed461` restored recovery boundary on 398 missing-profile W sessions) |
-| `WP-15` | Energy Expenditure & Compendium MET | Compendium MET formula over `supportedMovingMs` & valid owner mass (`kcal` `unavailable` when mass missing) | `lib/features/auth/domain/entities/user_profile.dart`, `backend/supabase/functions/_shared/compendium_met.ts`, `workout_session_finalizer.dart` | W, R, C | **STANDARD_VERIFIED / EVIDENCE_GAP** (`T7a` W/C mapping screen `EVIDENCE_GAP`, formula & non-energy checks verified) |
-| `WP-16` | Deterministic Backend Worker & Custody Reconciliation | Deno finalizer worker (`recorded_gps_distance`, `step_distance_unavailable`, 3 m/s pace bounds, exact-key GPS custody) | `backend/supabase/functions/deterministic-finalize-worker/index.ts`, `route-correction-worker/...` | W, R, C | **RETAIN_ENGINEERING / OPEN AUDIT** (`T4b` `G-d` `117 -> 6`; `T5b` Cambridge 3-case trace; `16.05` pace bounds interim) |
-
----
-
-## 2. Pinned Checkpoint Timeline on `ekf`
-
-| Checkpoint | SHA | Description |
+| WP | Integrated version / method | Scope and evidence state |
 |---|---|---|
-| `T0` | `406d701f449913e56cd2f76d2ded38057671e0d3` | Baseline sync (`32fc021` is ancestor); Benchmark 1A `PRE` arm |
-| `T1` | `5e93b288f2e73dae3e0dbcf9d0a476df9169884b` | Initial selection pass (`INITIAL_ALGORITHM_SELECTION.md`, parameter registry, reproduction & integration matrices) |
-| `T2` | `40c7da404cc77bd2b7803a6397712d80355ba34c` | D1 WP-04 `acceptedGnss` live display unification across W/R/C |
-| `T4a` | `4a04f18` | Benchmark 1A pre-registration draft & regression guard specification |
-| `T5b` | `1a50f4a` | WP-16 Cambridge 3-case custody mismatch trace & historical worker reproduction |
-| `T6a` | `dce8177` | Benchmark 1B (`BLOCKED`) & Benchmark 2 (`NOT TESTED`) reports |
-| `T5a` (draft) | `6fbc42b` | Initial Targeted Improvement Register |
-| `T3` | `b09980b544dccf06fe413ee9c3204aeb602e203e` | D2 WP-11 source-fidelity step distance & iOS `CMPedometerData.distance` bridge (merged `26c90fa`, board `47c4ee0`) |
-| `T6b-pre` | `cfe2cae` | Post-integration registry/matrix alignment, Master Plan links, and `isStationary` coupling finding |
-| `T7a`–`T7d` | `8d09d51` / `a193ec6` | WP-15 W/C mapping screen, WP-07/09 causal & native cards, WP-10 fallback cadence audit, WP-02/05/12/13 screening |
-| `T3` (fix) | `78ed461` (merged `9f6a36ef7b2410c9138b80a6a5932bb07ff4f889`) | Preserve `recoveringFromSteps` & finalizer `hasUnavailableStepDistance` boundaries when step distance is unavailable; Benchmark 1A `POST` runtime pin |
-| `T4b` | `a44c74cbdad3bcc78635ecd5482ca4f1c30eb4ac` | Paired 1,752-session Benchmark 1A replay (`406d701` vs `9f6a36e`), guards `G-a..G-d` PASS, `benchmark_1a_source_fidelity_20261205.json` |
-| `T5a` + `T6b` | See git history at tip | Finalized `TARGETED_IMPROVEMENT_REGISTER.md`, this `CORE_ENGINE_FREEZE_MANIFEST.md`, `RESEARCH_EXECUTION_STATUS.md`, and `MASTER_RESEARCH_PLAN.md` freeze link |
+| WP-01 | Platform location, native counter, capture/receipt and validity contracts | Host contracts verified; physical delivery pending |
+| WP-02 | P01 kinematic admission and batch median/stay rules | Interim 02.01/.02/.04/.06/.07, T7d EVIDENCE_GAP |
+| WP-03 | Default direct admitted GNSS bypasses Heading EKF/CV correction | Explicit diagnostic filter parameters retain historical provenance limits |
+| WP-04 | D1 `GpsSmoothingService.forActivity` selects `acceptedGnss` for W/R/C | Integrated 40c7da4; stationary output also has WP-12 measurement responsibility |
+| WP-05 | Client spherical Haversine via Geolocator, radius 6,378,137 m; worker sphere 6,371,000 m | Arithmetic verified; sparse/legacy edge rules 05.02/.05 open |
+| WP-06 | Fritsch–Carlson S2 monotone cubic, eligible display gaps | Source mathematics verified; display geometry ownership |
+| WP-07 | Forest Oak causal 10 s adapter, OS counter fallback | Split parity scoped; full-bout/physical/nuisance limits |
+| WP-08 | Native OS Running count; Xu 50 Hz observational adaptation | Native authority contract; Xu original reproduction open |
+| WP-09 | GNSS stationary suppression with no eligible no-GNSS nuisance replacement | G08 FAIL; T7b screens blocked/device-gated |
+| WP-10 | Native scalar and supported count/time; interim fallback window/generic gate | Exact conversions verified; 10.02/.03 evidence/device gaps |
+| WP-11 | D2 Pratama Eq. 3 / Apple cumulative-distance delta / unavailable | Integrated b09980b, recovery fix 78ed461 |
+| WP-12 | Shared accepted-fix stillness plus Record Auto-Pause/quiet timers | 12.01 BLOCKED, source/application and physical timing gaps |
+| WP-13 | iOS light-free advisory fusion/HMM; platform-dependent mobile/lab IOD; NOAA/USNO context | Solar standard verified; 13.02–05 classification blocked |
+| WP-14 | GNSS-first scalar ownership, step fallback and explicit outage/recovery boundaries | Host accounting guards pass; physical accuracy remains gated |
+| WP-15 | Exact-ms metrics and gross MET equation with valid owner mass; six published Running ranges | W/C and legacy mapping context 15.04/.06/.08 open |
+| WP-16 | Isar/raw custody, versioned claim and deterministic worker reconciliation/audit | Integrity tests pass; 16.04/.05 audit applicability open |
 
----
+[Integration matrix](CORE_ENGINE_INTEGRATION_MATRIX.md) · [Reproduction evidence](ALGORITHM_REPRODUCTION_MATRIX.md) · [Selected defaults](FINAL_SELECTED_ALGORITHMS.md)
 
-## 3. Verification Suite Summary (Latest Executable Runtime `9f6a36e` & `T4b` Scorer)
+## 3. Official source references
 
-| Check | Command | Latest Observed Result |
-|---|---|---|
-| Dart/Flutter static analysis | `flutter analyze --no-pub` | **0 issues** |
-| iOS Swift plugin syntax check | `xcrun swiftc -parse ios/Runner/AetronStepSensorPlugin.swift` | **exit 0** (run at `T3` before unchanged-Swift `78ed461`) |
-| Flutter unit, contract & widget tests | `flutter test --no-pub --exclude-tags external-data --concurrency=2` | **1,050 passed, 6 skipped (`external-data` / gated), 0 failed** |
-| Supabase Deno worker & shared suites | `cd backend/supabase/functions && deno test --allow-read --allow-env .` | **155 passed, 0 failed** |
-| Benchmark 1A scorer unit tests | `python3 -m unittest discover -s tooling/verification/integrated_benchmark -p 'test_final_integrated_score.py' -v` | **5 passed, 0 failed** |
+- Platform observations follow Core Location/Core Motion and Android native sensor specifications. [Apple CLLocation](https://developer.apple.com/documentation/corelocation/cllocation) · [Apple CMPedometer](https://developer.apple.com/documentation/coremotion/cmpedometer.md) · [Android TYPE_STEP_COUNTER](https://developer.android.com/reference/android/hardware/Sensor#TYPE_STEP_COUNTER)
+- Forest Oak uses the released Onnela Lab procedure, with the existing author pin `45fb410` and disclosed causal adapter differences. [Forest Oak publication](https://doi.org/10.2196/47646) · [Scoped fidelity and source pins](ALGORITHM_REPRODUCTION_MATRIX.md)
+- Walking height prior uses Pratama §II.D Eq. 3. S2 follows Fritsch–Carlson §4 and its numerical example. [Pratama](https://doi.org/10.1109/ICSEngT.2012.6339316) · [Fritsch–Carlson](https://doi.org/10.1137/0717021)
+- Energy table/formula attribution follows the 2024 Adult Compendium. Solar context follows NOAA calculations and the USNO civil boundary. [Compendium](https://doi.org/10.1016/j.jshs.2023.10.010) · [NOAA](https://gml.noaa.gov/grad/solcalc/calcdetails.html) · [USNO](https://aa.usno.navy.mil/faq/RST_defs)
 
----
+The screened methods and their source/version/license/input decisions are recorded in twelve complete research cards. [Research cards](ALGORITHM_RESEARCH_CARDS_20261205.md)
 
-## 4. Paired Benchmark 1A & Regression Guard Verdicts (`T4b` · `406d701` vs `9f6a36e`)
+## 4. Published parameters
 
-Full results and cohort tables are recorded in [BENCHMARK_1A_REPORT.md](BENCHMARK_1A_REPORT.md) and [benchmark_1a_source_fidelity_20261205.json](benchmark_1a_source_fidelity_20261205.json). **Protected Benchmark 1B payloads accessed: `0` (`protected_evaluation_opened: false`).**
+Pratama length is `0.415 × H` for male and `0.413 × H` for female, H in metres. Apple cadence conversion is source steps/s × 60. Native cumulative distance requires available finite nonnegative monotonic values and session baselines. S2 and platform/metric constants retain their stated units and scope. All active interim parameters and historical comparator constants are inventoried with source-line anchors. [Parameter registry](ALGORITHM_PARAMETER_REGISTRY.md)
 
-- **`G-a` Step count equality:** **PASS** (`1,752 / 1,752` pairs identical across `pre.client == post.client == pre.worker == post.worker`).
-- **`G-b` GNSS edge conservation:** **PASS** (`286 / 286` eligible pure-GNSS sessions exact at `1e-12` m; `1,466` inapplicable; `gps_live_distance_m` exact across all `1,752` pairs).
-- **`G-c` Change boundary:** **PASS** (`0` unexpected changes across all `1,752` sessions; diffs strictly scoped to Running/Cycling `gps_algorithm`/`epochs` under D1 and Walking step-distance/`unavailable` availability/worker policy propagation across the `398` sessions shifted under D2).
-- **`G-d` Walking worker parity:** **PASS** (1 mm disagreements reduced from `117` to **`6`**, resolving `111` cases [`3` Cambridge + `108` ShakeUnlock] with `0` new cases).
-- **Observed trade-offs / support loss on host replay (`userProfile: null`, no Apple native distance):**
-  - Cycling `TuWienBike` `phase_code_*`: D1 direct `accepted_gnss` raised max position error from `33.601 m` to `50.759 m` (`phase_code_masked` RMSE `5.776 -> 5.869 m`, MAE `4.399 -> 4.388 m`; `phase_code_native` RMSE `6.292 -> 6.217 m`).
-  - Walking `Caramaschi`: `Caramaschi:integrated` MAE changed `44.722 -> 57.191 m`; `Caramaschi:partial` avail MAE `93.758 -> 107.877 m` (`n=52`) with `5` zero-GNSS sessions becoming `unavailable`; `350` Walking sessions shifted from `partial_estimate` to `unavailable`.
-  - Walking `ShakeUnlock`: false nuisance distance dropped to `0` (`55 -> 0` sitting, `53 -> 0` standing), while false steps stayed unchanged (`77/290` sitting = `986`, `78/290` standing = `976`).
+## 5. Model weights and blocked artifacts
 
----
+The checked repository contains Dart/JSON DeepIOD A, B, C and C-Mobile artifacts under `lib/features/iod/data/models/`, plus C/C-Mobile asset copies under `assets/models/`. Their SHA-256 values and source-tree identity are recorded in the final gate receipt. The default iOS classifier includes Aetron CIOD-derived MLP/HMM/fusion parameters in `lib/features/iod/domain/services/ios_multisensor_iod_classifier.dart`. These remain disclosed adaptations/interim parameters. Numerical port parity supplies scoped evidence, while original checkpoint equivalence and live-domain validity remain open.
 
-## 5. Mandatory Freeze & Production Release Blockers (`main` Remained Untouched)
+Robust SmartStep's three author ONNX models remain blocked for adoption by rights, compatible input and iOS execution. Their unchanged author-file digests are in the screen receipt. Platform pedometer inference is supplied by the OS; its internal weights are not recorded in the app. Physical device/OS/build identity remains a required future observation. [Bundled model inventory](core_engine_final_gate_20261205.json) · [SmartStep artifacts and limitations](wp09_robust_smartstep_screen_20261204.json) · [IOD source/port scopes](DEEPIOD_METHOD_REPRODUCTION_REPORT.md)
 
-1. **`G08 FAIL`:** Stationary missing-GNSS Walking nuisance remains unmitigated (`77/290` sitting, `78/290` standing false-step trials). Robust SmartStep remains **BLOCKED** pending synchronized/calibrated 6-axis 100 Hz mobile input, resolved AGPL-3.0/GPLv3/ONNX licensing, and verified iOS CoreML/ONNX execution (`wp09_robust_smartstep_screen_20261204.json`).
-2. **Interim Unsourced Parameters:** `02.01`/`02.02`/`02.04`/`02.06` (GNSS admission & batch median), `10.03` (generic plugin `4.5 steps/s` burst gate), `12.01` (GNSS stillness, SHL stillness F1 `17.20%`, plus `GpsSmoothingService.isStationary` shared measurement coupling flagged in `T6b-pre`), `13.02`–`13.05` (IOD HMM/emission weights, SHL indoor F1 `0.00%`), `15.04`/`15.08` (Compendium W/C mapping), and `16.05` (worker pace bounds).
-3. **Benchmark 1B `BLOCKED`:** Protected integrated evaluation cannot open (`0` payloads opened) without an approved eligible protected integrated roster ([BENCHMARK_1B_REPORT.md](BENCHMARK_1B_REPORT.md)).
-4. **Benchmark 2 `NOT TESTED`:** 14 physical iPhone scenarios and 18 measuring-wheel pilot slots await owner hardware execution ([BENCHMARK_2_REPORT.md](BENCHMARK_2_REPORT.md)), including live verification of `CMPedometerData.distance` and profile-bound Pratama Eq. (3) in the field.
+## 6. Native interfaces
 
-Per project governance (`AGENTS.md`), no freeze sign-off, merge, push, or deployment to `main` is permitted until these blockers are resolved and authorized.
+- iOS `ios/Runner/AetronStepSensorPlugin.swift` exposes availability, cumulative steps, capture timestamp, optional cadence and distance through the existing method/event channels. Core Location observations reach `lib/core/services/location_tracking_service.dart` through the geolocator bridge.
+- Live Activity communication uses `ios/Runner/WorkoutLiveActivityPlugin.swift` and `ios/Runner/WorkoutLiveActivityManager.swift`, with availability/provenance supplied by Record.
+- Android `android/app/src/main/kotlin/com/aetron/app/StepSensorHandler.kt` supplies the native cumulative counter contract. This adapter supplies no cumulative distance in the present implementation. Android physical validation remains outside the approved one-iPhone field scope.
+
+[Native host evidence](ALGORITHM_REPRODUCTION_MATRIX.md) · [Physical protocol](app_validation/CLOSURE_PHYSICAL_FIELD_PROTOCOL_20261203.md)
+
+## 7. Runtime dispatch
+
+All three modes use `acceptedGnss` for live display and S2 for eligible final display gaps. Walking uses Forest Oak with OS fallback; Running uses native counters with Xu telemetry; Cycling excludes pedestrian counts/meters. In step-distance lanes, Walking owner-bound height/group selects Pratama at every cadence. W without that profile and all Running require eligible native distance. Missing input records `unavailable` and zero credited step meters, retaining counts. [Dispatch table and two authority diagrams](FINAL_SELECTED_ALGORITHMS.md)
+
+## 8. Sensor orchestration and measurement ownership
+
+Record owns accepted GNSS and step-lane meters over their eligible source intervals. Recovery fix `78ed461` preserves the GNSS boundary even after an unavailable step-distance outage. Source switching, pause/stop, raw storage and coverage preserve the explicit support/unknown partition. S2 only contributes display geometry.
+
+`GpsSmoothingService.isStationary` is also consumed for stationary evidence, edge suppression and motion accounting. The assertion that the entire service only affects display remains **FAIL**. The coupling predates D1 and is tracked under 12.01. [Authority finding](CORE_ENGINE_INTEGRATION_MATRIX.md#independent-t6b-pre-authority-finding) · [Paired guard receipt](benchmark_1a_source_fidelity_20261205.json)
+
+## 9. Build configuration
+
+The repository version is `1.0.1+2` in `pubspec.yaml`. This checkpoint records source and host verification; installed physical build, signing identity and artifact digest remain pending field execution.
+
+`lib/core/constants/debug_config.dart` governs effective flags. Release mode disables relaxed debug location/mock playback, shadow/quality-gate experimentation and auth bypass. It enables trajectory preprocessing and S2 reconstruction. Record's release factory selects `acceptedGnss` even though the standalone historical constructor's filter setting retains its diagnostic meaning. Non-release defines include `FLOWFIT_GPS_FILTER_ALGO`, preprocessing/correction/reconstruction and shadow switches. Build provenance uses full `GIT_COMMIT_SHA` and `FLOWFIT_SOURCE_FINGERPRINT`. The paired host receipt records production GPS policy and its exact instrumentation/profile. [Build-flag checks](../../test/production_build_config_test.dart) · [Execution receipt](benchmark_1a_source_fidelity_20261205.json)
+
+## 10. Benchmark protocol
+
+Benchmark 1A uses identical exposed label-free input/reference hashes, 1,752 session IDs and the actual host Record → Finalizer → Isar → local worker path. PRE `406d701` and POST `9f6a36e` retain their command/runtime/scorer receipts. Original parameter/source tests, development comparisons, protected evaluation and physical outcomes retain their distinct evidence roles. [Registered 1A report](BENCHMARK_1A_REPORT.md) · [Acceptance tolerances](P0_ACCEPTANCE_TOLERANCES_20261201.md) · [Protected exposure protocol](P0_HOLDOUT_PROTOCOL_20261201.md)
+
+## 11. Evaluation metrics
+
+| Domain | Registered endpoint and support |
+|---|---|
+| Position | Matched-epoch MAE/RMSE/P95/max in m and coverage |
+| Distance | Session MAE/RMSE/bias, MAPE only on nonzero reference, availability and false meters on stationary truth |
+| Steps/cadence/length | Count MAE/bias/false-positive trials, supported spm error, source-compatible length error and coverage |
+| Stillness/environment | Confusion counts, precision/recall/F1, class-wise/unknown support and transition delay where labeled |
+| Moving time/recovery | Matched time error when supported, source transitions and no duplicate meters |
+| Performance | Host p50/p95/max with load/support; physical processing/queue/reporting latency remains pending |
+| Integrity/energy | Stored-unit parity, raw custody and source availability; formula/table checks, physiological reference absent |
+
+All four regression guards pass. Steps match on all 1,752 pairs. GNSS-only ownership matches on 286 eligible pairs and GNSS live meters match across all pairs. The change-boundary guard has zero unexpected differences. Walking worker mismatches are 117 → 6, resolving 108 ShakeUnlock and three Cambridge cases by distance abstention. G08 nuisance counts remain 77/290 seated and 78/290 standing.
+
+The loss of unsupported step distance shifts 350 Walking records to unavailable. Caramaschi integrated MAE changes 44.722 → 57.191 m. Cycling native phase-code RMSE changes 6.292 → 6.217 m, with max error 33.601 → 50.759 m. Running matched position truth remains absent. [Full results and exact support](BENCHMARK_1A_REPORT.md)
+
+## 12. Acceptance criteria and complete open blockers
+
+P0 fixed contract tolerances and the registered G-a–G-d guards apply at their stated precision/support. Descriptive development comparisons supply no independent adoption or physical verdict. Per-weakness termination follows §22. [P0 tolerances](P0_ACCEPTANCE_TOLERANCES_20261201.md) · [Improvement termination](TARGETED_IMPROVEMENT_REGISTER.md#improvement-termination-criteria-22)
+
+| Open blocker | Remaining evidence |
+|---|---|
+| G08 FAIL / WP-07/09 | Matched nuisance, true slow-Walking and recovery input; eligible causal method; native DEVICE_EVIDENCE; SmartStep input/license/mobile gaps |
+| WP-02 02.01/.02/.04/.06/.07 | Source-supported live and batch decisions, labeled errors/turns/stays and retention benefit |
+| WP-05 05.02/.05 | Sparse and legacy edge/source support beyond primitive arithmetic |
+| WP-08 Xu | Original free-hand protocol/input reproduction; observer-only restriction |
+| WP-10 10.02/.03 | Fallback-window evidence and generic/native delivery attribution |
+| WP-11/14 | Physical native distance/profile validity, owner/timing/outage support and host missingness loss |
+| WP-12 12.01 | Short-stop/slow-motion labels, shared stationary responsibility and actual sensor/clock latency |
+| WP-13 13.02–13.05 | Compatible iOS channels, source weights and labeled transitions |
+| WP-15 15.04/.06/.08 | Walking/Cycling context and legacy/unmatched Running mapping applicability; physiological accuracy remains outside available reference |
+| WP-16 16.04/.05 | Labeled raw/audit validity, including Cycling ~120 s/km behavior; six retained Caramaschi host mismatches |
+| Benchmark 1B | BLOCKED; eligible protected integrated roster/freeze/protocol absent; 0 campaign protected payloads opened |
+| Benchmark 2 | NOT TESTED; all 14 scenarios and 18 planned wheel trials need physical observations |
+| Production / final research release | Existing scientific, hosted, signing, persistence and release gates retain their recorded scope; final authorization pending |
+
+The research integration remains on `ekf`. Local and remote `main` refs are each compared with their respective pre-gate values in the final gate receipt. [Independent report](BENCHMARK_1B_REPORT.md) · [Physical report](BENCHMARK_2_REPORT.md) · [Execution status](RESEARCH_EXECUTION_STATUS.md) · [Final gate](core_engine_final_gate_20261205.json)

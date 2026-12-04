@@ -1,6 +1,7 @@
 # Aetron Core Engine — Algorithm Reproduction & Equivalence Matrix
 
-**Baseline checkpoint:** `406d701f449913e56cd2f76d2ded38057671e0d3` (`origin/ekf`)  
+**Historical baseline:** `406d701f449913e56cd2f76d2ded38057671e0d3`.
+**Current measured runtime:** `9f6a36ef7b2410c9138b80a6a5932bb07ff4f889`, including D1 `40c7da4`, D2 `b09980b` and recovery fix `78ed461`. Initial component results retain their original source/protocol scopes.
 **Sources:** Consolidated from verified project receipts ([WP05_SCIENTIFIC_REPRODUCTION_REPORT.md](WP05_SCIENTIFIC_REPRODUCTION_REPORT.md), [SCIENTIFIC_METHOD_REPLACEMENT_REPORT.md](SCIENTIFIC_METHOD_REPLACEMENT_REPORT.md), [SCIENTIFIC_PARAMETER_PROVENANCE_REMEDIATION.md](SCIENTIFIC_PARAMETER_PROVENANCE_REMEDIATION.md), [wp09_robust_smartstep_screen_20261204.json](wp09_robust_smartstep_screen_20261204.json), [DEEPIOD_METHOD_REPRODUCTION_REPORT.md](DEEPIOD_METHOD_REPRODUCTION_REPORT.md), [P0_ACCEPTANCE_TOLERANCES_20261201.md](P0_ACCEPTANCE_TOLERANCES_20261201.md)).
 
 | Method (WP) | Published Result | Reproduced / Scoped Result | Numerical / Behavioral Equivalence | Limitations & Reproduction Status |
@@ -62,3 +63,15 @@ The focused cadence/lifecycle rerun passed **27 tests**, skipped **2** external 
 | 13.02–13.05 iOS light-free | IODetector/DeepIOD source and input screens | BLOCKED on actual modalities, checkpoints and doorway references |
 
 Eight 23-field cards reuse verified author pins, source comparisons and negative findings. The screen keeps source adaptive procedures distinct from independent fitting. No candidate establishes a source-faithful improvement under the present live/input/support contract. The focused host checks passed **38**, skipped **1** solar external-data case and failed **0**. The Crossref metadata request for the STAGA paper returned HTTP 429; its complete citation was verified from the publisher instead. [Cards](ALGORITHM_RESEARCH_CARDS_20261205.md) · [Branch-level receipt](wp02051213_candidate_screen_20261205.json) · [Existing source and negative evidence](SCIENTIFIC_METHOD_REPLACEMENT_REPORT.md)
+
+## Post-T3/T7 integrated evidence
+
+| Method / contract | Measured evidence | Limit |
+|---|---|---|
+| D1 accepted GNSS W/R/C | 1,752 paired records; counts/time/ownership guards pass; Cycling native phase-code RMSE 6.292 → 6.217 m, max 33.601 → 50.759 m | Descriptive exposed evidence; Running matched position truth absent |
+| Pratama/native/unavailable D2 | Published equation and native adapter/lane fixtures pass. Host has null profile/native distance; 398 Walking step-lane audits unavailable, 350 records lose partial distance support | Host cohort does not measure native-distance/profile accuracy |
+| Recovery fix 78ed461 | Missing step-distance fallback retains GNSS recovery boundary; included in POST 9f6a36e | Source/timing contract fixtures and paired guards |
+| Worker custody | 117 → 6 Walking mismatches, 111 resolved via abstention, zero new. Historical six-GNSS-duplicate projection is distinct | Audit accuracy and G08 nuisance remain open |
+| T7 screens | 12 complete 23-field cards, official table/context audit and cadence/audit boundary checks | No newly eligible runtime method under current inputs; statuses and termination explicit |
+
+[Benchmark receipt](benchmark_1a_source_fidelity_20261205.json) · [Benchmark report](BENCHMARK_1A_REPORT.md) · [Termination and limitations](TARGETED_IMPROVEMENT_REGISTER.md) · [Candidate manifest](CORE_ENGINE_FREEZE_MANIFEST.md)
