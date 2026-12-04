@@ -1526,11 +1526,29 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
   // GPS updates
 
   void _onPosition(Position position) {
+    final receivedAt = _clock.now();
+    final isFutureCapture = position.timestamp.isAfter(receivedAt);
+    final captureSource = state.isGpsSignalWeak || _shouldResetGpsAnchorOnResume
+        ? 'geolocator_position_stream_recovery'
+        : 'geolocator_position_stream';
+    final rawGpsDeviceSource = isFutureCapture
+        ? '${captureSource}_future_at_receipt'
+        : captureSource;
+    if (!position.hasValidCoordinates) {
+      // The worker excludes out-of-domain geometry from its audit.
+      if (state.status == RecordingState.active &&
+          position.hasFiniteCoordinates) {
+        _recordingCoordinator.bufferRawGpsPoint(
+          position,
+          workoutId: state.sessionId,
+          deviceSource: rawGpsDeviceSource,
+        );
+      }
+      return;
+    }
     final isGpsPrimary = _requiresGpsTracking(state.activityType);
     final livePoint = LatLng(position.latitude, position.longitude);
-    final receivedAt = _clock.now();
     _lastGpsEventTime = receivedAt;
-    final isFutureCapture = position.timestamp.isAfter(receivedAt);
     if (_isAwaitingRecoveryEvidence && !isFutureCapture) {
       _isAwaitingRecoveryEvidence = false;
       debugPrint('[Workout] GPS recovery succeeded with verified fix');
@@ -1541,13 +1559,6 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       );
       _pendingRecoveryReason = null;
     }
-    final captureSource = state.isGpsSignalWeak || _shouldResetGpsAnchorOnResume
-        ? 'geolocator_position_stream_recovery'
-        : 'geolocator_position_stream';
-    final rawGpsDeviceSource = isFutureCapture
-        ? '${captureSource}_future_at_receipt'
-        : captureSource;
-
     // Multi-source IOD acquisition; neural advice is handled separately.
     _ref.read(iodControllerProvider.notifier).onPositionUpdate(position);
 

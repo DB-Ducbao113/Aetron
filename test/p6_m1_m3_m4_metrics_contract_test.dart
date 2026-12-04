@@ -254,12 +254,13 @@ class _RecordHarness {
     double accuracy = 5.0,
     double speedAccuracy = 0.2,
     DateTime? timestamp,
+    double? latitude,
+    double longitude = 106.7009,
   }) {
     const baseLat = 10.7769;
-    const baseLng = 106.7009;
     return Position(
-      latitude: baseLat + northMeters / 111320.0,
-      longitude: baseLng,
+      latitude: latitude ?? baseLat + northMeters / 111320.0,
+      longitude: longitude,
       timestamp: timestamp ?? now(),
       accuracy: accuracy,
       altitude: 10.0,
@@ -293,6 +294,43 @@ UserProfile _makeProfile({double weightKg = 75.0, String gender = 'male'}) {
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  testWidgets('Record keeps invalid GNSS coordinates outside measurement', (
+    tester,
+  ) async {
+    final h = _RecordHarness(tester);
+    try {
+      await h.start('Cycling');
+      await h.pumpMs(50);
+      h.locations.emit(h.gpsAt(northMeters: 0, latitude: 91));
+      await h.pumpMs(1000);
+      h.locations.emit(h.gpsAt(northMeters: 0, longitude: double.infinity));
+      await h.pumpMs(1000);
+      expect(h.state.currentLatLng, isNull);
+      expect(h.state.routePoints, isEmpty);
+      expect(h.rawGps.map((point) => point.latitude), [91.0]);
+
+      final first = h.gpsAt(northMeters: 0, latitude: 0, longitude: 180);
+      h.locations.emit(first);
+      await h.pumpMs(1000);
+      expect(h.state.currentLatLng, const LatLng(0, 180));
+
+      await h.pause();
+      await h.pumpMs(1000);
+      h.locations.emit(h.gpsAt(northMeters: 0, longitude: 181));
+      expect(h.state.currentLatLng, const LatLng(0, 180));
+      await h.resume();
+      await h.pumpMs(1000);
+      h.locations.emit(h.gpsAt(northMeters: 0, latitude: 0, longitude: -180));
+      await h.pumpMs(1000);
+      expect(h.state.currentLatLng, const LatLng(0, -180));
+      expect(h.state.distanceMeters, 0);
+      await h.stop();
+      expect(h.repository.saved.last.distanceKm, 0);
+    } finally {
+      await h.dispose();
+    }
+  });
 
   group('Slice 2 — P6-M1: Finalizer Stale Kcal & Weight Provenance Snapshot', () {
     const finalizer = WorkoutSessionFinalizer();

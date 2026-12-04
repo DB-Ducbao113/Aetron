@@ -332,6 +332,15 @@ class WorkoutTrackingEngine {
     bool debugLocationMode = false,
   }) {
     final livePoint = LatLng(position.latitude, position.longitude);
+    if (!position.hasValidCoordinates) {
+      return TrackingGpsDecision(
+        type: TrackingGpsDecisionType.skip,
+        livePoint: livePoint,
+        previewPoint: currentLatLng,
+        outcome: GpsPointOutcome.hardRejected,
+        reason: GpsRejectReason.invalidCoordinate,
+      );
+    }
     final previewAccuracy = debugLocationMode
         ? 100.0
         : getPreviewAccuracy(activityType);

@@ -5,6 +5,13 @@ enum GpsPointOutcome { accepted, softRejected, hardRejected, signalGap }
 
 enum GpsConfidence { high, medium, low }
 
+extension GpsCoordinateDomain on Position {
+  bool get hasFiniteCoordinates => latitude.isFinite && longitude.isFinite;
+
+  bool get hasValidCoordinates =>
+      hasFiniteCoordinates && latitude.abs() <= 90 && longitude.abs() <= 180;
+}
+
 enum GpsRejectReason {
   none,
   waitingForBetterFirstFix,
@@ -14,6 +21,7 @@ enum GpsRejectReason {
   impliedSpeedHardSpike,
   headingSpike,
   staleSignalGap,
+  invalidCoordinate,
 }
 
 class GpsValidationDebugEntry {
