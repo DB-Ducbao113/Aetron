@@ -1,0 +1,77 @@
+{
+  "scope": "Exposed archived worker diagnosis; T5b; no runtime edits",
+  "worker_runtime_sha": "1188b35f3c9685a8fea2be5d46327be46fe3b6a6",
+  "custody_replay": {
+    "worker_runtime_sha": "1188b35f3c9685a8fea2be5d46327be46fe3b6a6",
+    "archived_isar_input_sha256": "cfacf3d4c91157343c5c3f0cef1813d984b511d78c374343e37b336e6fe918dd",
+    "control_host_result_sha256": "09582312300c5e60e7da1c29dec6282e6da886a3d92897b0ec210f0656599b83",
+    "projected_host_result_sha256": "2bbd2e65e76fa2b6a466e4ae5a0767ae5f8fd955c5b50f0d7b445f9cd044b20c",
+    "sessions_with_exact_duplicate_gps_rows": 6,
+    "duplicate_gps_rows_removed": 6,
+    "paired_worker_results": 1752,
+    "changed_worker_results": 6,
+    "control_distance_disagreements": 117,
+    "projected_distance_disagreements": 111
+  },
+  "cases": [
+    {
+      "id": "walking/Cambridge/024",
+      "client_distance_m": 27.146390029284095,
+      "worker_distance_m": 0,
+      "steps": 36,
+      "duration_s": 55,
+      "moving_s": 8,
+      "supported_moving_ms": 8000,
+      "elapsed_active_ms": 55488,
+      "unknown_active_ms": 47488,
+      "client_distance_over_moving_s_mps": 3.393298753660512,
+      "failed_predicates": [
+        "distance * 1000 / raw.movingTimeSec > maxExpectedSpeedMs(activity)"
+      ],
+      "archived_length_source": "renaudin_cohort_mean_frequency_or_population_step",
+      "reason": "mixed_or_step_claim_not_corroborated_archive_preserved"
+    },
+    {
+      "id": "walking/Cambridge/086",
+      "client_distance_m": 25.638257249879423,
+      "worker_distance_m": 0,
+      "steps": 41,
+      "duration_s": 52,
+      "moving_s": 7,
+      "supported_moving_ms": 7000,
+      "elapsed_active_ms": 52447,
+      "unknown_active_ms": 45447,
+      "client_distance_over_moving_s_mps": 3.6626081785542035,
+      "failed_predicates": [
+        "distance * 1000 / raw.movingTimeSec > maxExpectedSpeedMs(activity)"
+      ],
+      "archived_length_source": "renaudin_cohort_mean_frequency_or_population_step",
+      "reason": "mixed_or_step_claim_not_corroborated_archive_preserved"
+    },
+    {
+      "id": "walking/Cambridge/110",
+      "client_distance_m": 14.327261404344384,
+      "worker_distance_m": 0,
+      "steps": 26,
+      "duration_s": 76,
+      "moving_s": 0,
+      "supported_moving_ms": 0,
+      "elapsed_active_ms": 76341,
+      "unknown_active_ms": 76341,
+      "client_distance_over_moving_s_mps": null,
+      "failed_predicates": [
+        "raw.movingTimeSec <= 0"
+      ],
+      "archived_length_source": "renaudin_cohort_mean_frequency_or_population_step",
+      "reason": "mixed_or_step_claim_not_corroborated_archive_preserved"
+    }
+  ],
+  "existing_walking_worker_ceiling_mps": 3.0,
+  "checks": {
+    "custody_receipt_fields_match": true,
+    "exactly_three_cambridge_mismatches": true,
+    "all_three_step_count_time_route_and_gps_count_checks_pass": true,
+    "focused_tooling_tests": "4 passed, 0 failed"
+  },
+  "protected_payloads_opened_in_this_task": 0
+}
