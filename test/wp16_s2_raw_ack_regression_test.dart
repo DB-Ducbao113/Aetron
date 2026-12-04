@@ -609,6 +609,7 @@ void main() {
             },
           );
           addTearDown(coordinator.dispose);
+          coordinator.markRemoteWorkoutShellReady();
 
           // Buffer T+10s: its Isar insert is blocked on allowLocalInsert.
           coordinator.bufferRawGpsPoint(
@@ -621,16 +622,15 @@ void main() {
             workoutId: workoutId,
           );
 
-          coordinator.markRemoteWorkoutShellReady();
+          final flush = coordinator.flushPendingRawTracking(
+            workoutId: workoutId,
+            force: true,
+          );
 
-          // Wait until remote upload of T+10s completes while Isar insert is still pending.
+          // Let the remote upload complete while the local insert is still blocked.
           await uploadCompleted.future;
-          await Future<void>.delayed(const Duration(milliseconds: 20));
-
-          // Release the delayed Isar insert.
           allowLocalInsert.complete();
-          await coordinator.drainLocalWrites();
-          await Future<void>.delayed(const Duration(milliseconds: 50));
+          await flush;
 
           final allAfter = await LocalDB.getPointsForSession(workoutId);
           final syncedOffsets = allAfter

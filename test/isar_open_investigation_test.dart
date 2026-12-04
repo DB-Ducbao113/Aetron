@@ -86,8 +86,8 @@ void main() {
         version: LocalWorkoutSchema.version,
       );
 
-      expect(
-        () async => await Isar.open(
+      await expectLater(
+        Isar.open(
           [truncatedLocalWorkoutSchema],
           name: 'isar_investigation_fail_test',
           directory: tempDir.path,
