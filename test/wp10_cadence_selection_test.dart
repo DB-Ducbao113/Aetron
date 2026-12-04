@@ -9,7 +9,6 @@ import 'package:fitness_exercise_application/core/services/sensor/research_walki
 import 'package:fitness_exercise_application/core/services/sensor/step_sensor_types.dart';
 import 'package:fitness_exercise_application/core/services/step_tracking_service.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/research_running_step_length.dart';
-import 'package:fitness_exercise_application/features/workout/domain/services/research_walking_step_length.dart';
 import 'package:fitness_exercise_application/shared/formatters/workout_formatters.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sensors_plus/sensors_plus.dart';
@@ -88,7 +87,7 @@ void main() {
     }
   });
 
-  test('stock optional scalar, observed zero and rejected scalar fallback', () {
+  test('native scalar preserves measured zero and converts steps per second', () {
     final calc = CadenceCalculatorService();
     expect(
       calc.computeInstantCadence(
@@ -116,9 +115,8 @@ void main() {
         timestamp: _date(5 * _second),
         nativeCadenceStepsPerSec: 4.6,
       ),
-      120,
+      276,
     );
-    expect((4.6 * 60).round(), 276);
     expect(
       calc.computeInstantCadence(
         activeSteps: 9,
@@ -141,37 +139,57 @@ void main() {
     );
   });
 
-  test(
-    'uncapped native display could invalidate an existing step length estimate',
-    () {
-      for (final (activity, steps, expected) in [
-        ('walking', 8, 120),
-        ('running', 11, 180),
-      ]) {
-        final calc = CadenceCalculatorService();
-        calc.computeInstantCadence(activeSteps: 2, timestamp: _date(_second));
-        final stockSpm = calc.computeInstantCadence(
-          activeSteps: steps,
+  test('invalid optional native values use the count-window fallback', () {
+    for (final value in [null, -1.0, double.nan, double.infinity]) {
+      final calc = CadenceCalculatorService();
+      calc.computeInstantCadence(activeSteps: 2, timestamp: _date(_second));
+      expect(
+        calc.computeInstantCadence(
+          activeSteps: 8,
           timestamp: _date(4 * _second),
-          nativeCadenceStepsPerSec: 5,
+          nativeCadenceStepsPerSec: value,
+        ),
+        120,
+      );
+    }
+  });
+
+  test('native cadence stays distinct from stride model eligibility', () async {
+    final adapter = MockStepSensorAdapter();
+    final service = StepTrackingService(adapter: adapter);
+    final updates = <WorkoutStepUpdate>[];
+    final subscription = service.updateStream.listen(updates.add);
+    try {
+      await service.startTracking(activityType: 'running');
+      for (final (index, (steps, cadence)) in [
+        (100, 2.0),
+        (102, 5.0),
+        (102, 0.0),
+      ].indexed) {
+        adapter.emitSample(
+          rawSteps: steps,
+          timestamp: _date(index * _second),
+          nativeCadenceStepsPerSec: cadence,
+          source: StepSensorSource.iosCoreMotion,
         );
-        expect(stockSpm, expected);
-        double? estimatedLength(int cadence) =>
-            ResearchWalkingStepLength.estimateMeters(
-              activityType: activity,
-              heightCm: 175,
-              cadenceSpm: cadence,
-            ) ??
-            ResearchRunningStepLength.estimateMeters(
-              activityType: activity,
-              heightCm: 175,
-              cadenceSpm: cadence,
-            );
-        expect(estimatedLength(stockSpm), isNotNull);
-        expect(estimatedLength((5 * 60.0).round()), isNull);
       }
-    },
-  );
+      await Future<void>.delayed(Duration.zero);
+      expect(updates.map((update) => update.currentCadenceSpm), [120, 300, 0]);
+      expect(updates.map((update) => update.activeSessionSteps), [0, 2, 2]);
+      expect(updates.last.isCadenceAvailable, isTrue);
+      expect(
+        ResearchRunningStepLength.estimateMeters(
+          activityType: 'running',
+          heightCm: 175,
+          cadenceSpm: updates[1].currentCadenceSpm,
+        ),
+        isNull,
+      );
+    } finally {
+      await subscription.cancel();
+      service.dispose();
+    }
+  });
 
   for (final (activity, source) in [
     ('walking', StepSensorSource.androidStepCounter),

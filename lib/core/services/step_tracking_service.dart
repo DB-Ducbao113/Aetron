@@ -393,6 +393,12 @@ class StepTrackingService {
       _lastEventTime = now;
       _activeTrackingStartTime = now;
       _lastResumeTime = now;
+      final cadence = _isPaused
+          ? null
+          : CadenceCalculatorService.sourceCadenceSpm(
+              sample.nativeCadenceStepsPerSec,
+            );
+      _currentCadenceSpm = cadence ?? 0;
       debugPrint(
         '[Steps] baseline=$_baselineSteps at $now (source=${sample.source})',
       );
@@ -401,6 +407,7 @@ class StepTrackingService {
         delta: 0,
         timestamp: now,
         source: sample.source,
+        isCadenceAvailable: cadence != null && isCadenceAvailable,
         capturedAt: sample.capturedAt,
         motionIntervals: sample.motionIntervals,
       );
@@ -457,9 +464,9 @@ class StepTrackingService {
         );
         _updateAverageCadence(now);
       }
-      // Raw IMU sends periodic heartbeats even when there are no steps.
-      // Publish the decay and provenance without manufacturing a step.
-      if (_activeResearchAdapter != null) {
+      // Publish cadence reports and raw IMU heartbeats without adding steps.
+      if (_activeResearchAdapter != null ||
+          (!_isPaused && sample.nativeCadenceStepsPerSec != null)) {
         _emitUpdate(
           delta: 0,
           timestamp: now,

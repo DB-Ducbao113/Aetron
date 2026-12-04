@@ -18,7 +18,7 @@ class _StepTimestampEntry {
 ///
 /// Provenance (per SDD-05 audit):
 /// - Formula `steps * 60 / dt` is a standard mathematical definition.
-/// - The instantaneous window, timeout and ceiling are legacy Aetron policy.
+/// - The fallback count window, timeout and ceiling are legacy Aetron policy.
 ///   Average cadence uses the reported count and its matching duration.
 class CadenceCalculatorService {
   /// Window duration for instantaneous cadence calculation (default 6 seconds).
@@ -27,7 +27,7 @@ class CadenceCalculatorService {
   /// Inactivity timeout after which instantaneous cadence drops to zero.
   final Duration inactivityTimeout;
 
-  /// Legacy ceiling for the instantaneous cadence used by Record.
+  /// Legacy ceiling for the fallback count-window estimate used by Record.
   static const double kMaxCadenceSpm = 270.0;
 
   /// Min duration (seconds) needed to compute a reliable window rate.
@@ -61,13 +61,11 @@ class CadenceCalculatorService {
     double? nativeCadenceStepsPerSec,
   }) {
     // 1. If native cadence is available, verify and prioritize it.
-    if (nativeCadenceStepsPerSec != null && nativeCadenceStepsPerSec >= 0) {
-      final nativeSpm = nativeCadenceStepsPerSec * 60.0;
-      if (nativeSpm <= kMaxCadenceSpm) {
-        _lastStepTime = timestamp;
-        _lastActiveSteps = activeSteps;
-        return nativeSpm.round();
-      }
+    final nativeSpm = sourceCadenceSpm(nativeCadenceStepsPerSec);
+    if (nativeSpm != null) {
+      _lastStepTime = timestamp;
+      _lastActiveSteps = activeSteps;
+      return nativeSpm;
     }
 
     // 2. Add current sample to window queue.
@@ -121,6 +119,13 @@ class CadenceCalculatorService {
     }
 
     return rawCadenceSpm.round();
+  }
+
+  /// Converts a valid source cadence in steps per second to whole steps per minute.
+  static int? sourceCadenceSpm(double? stepsPerSec) {
+    if (stepsPerSec == null || stepsPerSec < 0) return null;
+    final rate = stepsPerSec * 60.0;
+    return rate.isFinite ? rate.round() : null;
   }
 
   /// Computes overall average cadence for the active moving duration.
