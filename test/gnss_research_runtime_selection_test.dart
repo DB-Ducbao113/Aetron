@@ -39,8 +39,8 @@ void main() {
     final expectedCv = [cv(0, first), cv(1, second), cv(2, third)];
     for (final (mode, name) in [
       ('Walking', 'accepted_gnss'),
-      ('Running', 'aekf_4state'),
-      ('Cycling', 'cartesian_cv'),
+      ('Running', 'accepted_gnss'),
+      ('Cycling', 'accepted_gnss'),
     ]) {
       final service = GpsSmoothingService.forActivity(mode);
       expect(service.algorithmName, name, reason: mode);
@@ -68,15 +68,39 @@ void main() {
         for (final point in [first, second, third]) apply(point),
       ];
       expect(observed.every((sample) => !sample.isStationary), true);
-      if (mode == 'Walking') {
-        expect(observed.map((r) => r.smoothedPoint), [first, second, third]);
-      } else if (mode == 'Cycling') {
-        expect(observed.map((r) => r.smoothedPoint), expectedCv);
-      }
+      expect(observed.map((r) => r.smoothedPoint), [first, second, third]);
       final reset = apply(reanchor, breakRoute: true);
       expect(reset.smoothedPoint, reanchor);
       expect(reset.shouldAppendRoutePoint, true);
     }
+
+    // Retain historical Cartesian CV comparator unit parity.
+    final cvService = GpsSmoothingService(
+      algorithm: GpsFilterAlgorithm.cartesianCv,
+    );
+    expect(cvService.algorithmName, 'cartesian_cv');
+    LatLng? cvAccepted;
+    LatLng? cvDisplayed;
+    final cvObserved = [
+      for (final point in [first, second, third])
+        () {
+          final update = cvService.smoothAcceptedPoint(
+            activityType: 'Cycling',
+            acceptedPoint: point,
+            previousAcceptedPoint: cvAccepted,
+            previousSmoothedPoint: cvDisplayed,
+            lastSmoothedRoutePoint: cvDisplayed,
+            accuracyMeters: 4,
+            speedMs: 3,
+            timeDeltaSec: 1,
+            gpsGapDurationSec: 0,
+          );
+          cvAccepted = point;
+          cvDisplayed = update.smoothedPoint;
+          return update.smoothedPoint;
+        }(),
+    ];
+    expect(cvObserved, expectedCv);
   });
 
   for (final mode in ['Running', 'Cycling']) {

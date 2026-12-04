@@ -29,11 +29,11 @@ void main() {
     );
     expect(
       GpsSmoothingService.forActivity('running').algorithmName,
-      'aekf_4state',
+      'accepted_gnss',
     );
     expect(
       GpsSmoothingService.forActivity('cycling').algorithmName,
-      'cartesian_cv',
+      'accepted_gnss',
     );
   });
 }

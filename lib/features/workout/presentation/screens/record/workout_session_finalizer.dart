@@ -50,7 +50,7 @@ class WorkoutSessionFinalizer {
     required WorkoutTrackingEngine trackingEngine,
     required List<Position> rawGpsPositions,
     required List<List<LatLng>> filteredRouteSegments,
-    String gpsAlgorithm = 'ekf_4state',
+    String gpsAlgorithm = 'accepted_gnss',
     UserProfile? userProfile,
     WeightProvenance? weightProvenance,
     MotionCoverageSnapshot? motionCoverage,

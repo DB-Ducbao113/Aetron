@@ -99,16 +99,14 @@ class GpsSmoothingService {
            );
 
   /// Selects a fresh live display estimator for one Record session.
+  /// Under D1 (WP-04), all activities default to direct admitted platform GNSS
+  /// display (`acceptedGnss`) while retaining EKF/CV for diagnostic overrides.
   factory GpsSmoothingService.forActivity(String activityType) {
     if (!kReleaseMode && const bool.hasEnvironment('FLOWFIT_GPS_FILTER_ALGO')) {
       return GpsSmoothingService();
     }
     return GpsSmoothingService(
-      algorithm: switch (activityType.toLowerCase()) {
-        'walking' => GpsFilterAlgorithm.acceptedGnss,
-        'cycling' => GpsFilterAlgorithm.cartesianCv,
-        _ => GpsFilterAlgorithm.ekf4State,
-      },
+      algorithm: GpsFilterAlgorithm.acceptedGnss,
     );
   }
 
