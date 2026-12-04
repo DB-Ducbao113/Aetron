@@ -28,6 +28,11 @@ CYCLING_RECONSTRUCTION_NAMES = {
     "monotonePchip": ALGORITHM_NAMES["cycling"][1],
     "fritschCarlsonS2": "Fritsch–Carlson S2",
 }
+DISPLAY_FILTER_NAMES = {
+    "accepted_gnss": ALGORITHM_NAMES["walking"][0],
+    "aekf_4state": ALGORITHM_NAMES["running"][0],
+    "cartesian_cv": ALGORITHM_NAMES["cycling"][0],
+}
 CLIENT_KEYS = ("mode", "distance_m", "duration_s", "moving_s", "steps", "calories_kcal",
                "avg_speed_kmh", "gps_raw_count", "step_raw_count", "step_sources", "coverage", "xu_observations")
 WORKER_KEYS = ("distance_m", "duration_s", "moving_s", "steps", "calories_kcal", "equal_at_mm")
@@ -187,11 +192,33 @@ def export_sessions(output, rows):
             writer.writerow({k: row[k] if row.get(k) is not None else "—" for k in fields})
 
 
-def score(root, development, auxiliary, output, runtime, *, cycling_reconstruction=EXPECTED["cycling"][1]):
-    expected = {**EXPECTED, "cycling": (EXPECTED["cycling"][0], cycling_reconstruction)}
-    algorithm_names = {**ALGORITHM_NAMES, "cycling": (
-        ALGORITHM_NAMES["cycling"][0], CYCLING_RECONSTRUCTION_NAMES[cycling_reconstruction],
-    )}
+def score(
+    root,
+    development,
+    auxiliary,
+    output,
+    runtime,
+    *,
+    running_filter=EXPECTED["running"][0],
+    cycling_filter=EXPECTED["cycling"][0],
+    cycling_reconstruction=EXPECTED["cycling"][1],
+):
+    expected = {
+        **EXPECTED,
+        "running": (running_filter, EXPECTED["running"][1]),
+        "cycling": (cycling_filter, cycling_reconstruction),
+    }
+    algorithm_names = {
+        **ALGORITHM_NAMES,
+        "running": (
+            DISPLAY_FILTER_NAMES[running_filter],
+            ALGORITHM_NAMES["running"][1],
+        ),
+        "cycling": (
+            DISPLAY_FILTER_NAMES[cycling_filter],
+            CYCLING_RECONSTRUCTION_NAMES[cycling_reconstruction],
+        ),
+    }
     manifest = load(root / "input_manifest.json")
     receipt = load(root / "post-receipt.json")
     path = root / "post-results.jsonl"
@@ -246,9 +273,17 @@ if __name__ == "__main__":
     for name in ("input", "development", "auxiliary", "output"):
         parser.add_argument(name, type=Path)
     parser.add_argument("runtime")
+    parser.add_argument("--running-filter", choices=DISPLAY_FILTER_NAMES,
+                        default=EXPECTED["running"][0],
+                        help="Expected Running display filter for the supplied runtime pin")
+    parser.add_argument("--cycling-filter", choices=DISPLAY_FILTER_NAMES,
+                        default=EXPECTED["cycling"][0],
+                        help="Expected Cycling display filter for the supplied runtime pin")
     parser.add_argument("--cycling-reconstruction", choices=CYCLING_RECONSTRUCTION_NAMES,
                         default=EXPECTED["cycling"][1],
                         help="Expected Cycling finalizer for the supplied runtime pin")
     args = parser.parse_args()
     score(args.input, args.development, args.auxiliary, args.output, args.runtime,
+          running_filter=args.running_filter,
+          cycling_filter=args.cycling_filter,
           cycling_reconstruction=args.cycling_reconstruction)

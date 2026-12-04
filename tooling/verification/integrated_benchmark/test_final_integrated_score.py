@@ -35,6 +35,47 @@ class FinalIntegratedScoreTest(unittest.TestCase):
         self.assertFalse(measure(row, ref, "cycling", None, None, EXPECTED)["correct_selection"])
         self.assertTrue(measure(row, ref, "cycling", None, None, updated)["correct_selection"])
 
+    def test_d1_display_filter_override_accepts_accepted_gnss_and_rejects_mismatches(self):
+        d1_expected = {
+            **EXPECTED,
+            "running": ("accepted_gnss", EXPECTED["running"][1]),
+            "cycling": ("accepted_gnss", "fritschCarlsonS2"),
+        }
+        running_accept = {
+            "id": "running/fixture",
+            "gps_algorithm": "accepted_gnss",
+            "reconstruction_method": "fritschCarlsonS2",
+            "cadence_epochs": [],
+        }
+        running_reject = {**running_accept, "gps_algorithm": "aekf_4state"}
+        cycling_accept = {
+            "id": "cycling/fixture",
+            "gps_algorithm": "accepted_gnss",
+            "reconstruction_method": "fritschCarlsonS2",
+            "cadence_epochs": [],
+        }
+        cycling_reject = {**cycling_accept, "gps_algorithm": "cartesian_cv"}
+        self.assertTrue(
+            measure(running_accept, {"dataset": "SHL", "group": "fixture"}, "running", None, None, d1_expected)[
+                "correct_selection"
+            ]
+        )
+        self.assertFalse(
+            measure(running_reject, {"dataset": "SHL", "group": "fixture"}, "running", None, None, d1_expected)[
+                "correct_selection"
+            ]
+        )
+        self.assertTrue(
+            measure(cycling_accept, {"dataset": "TuWienBike", "group": "fixture"}, "cycling", None, None, d1_expected)[
+                "correct_selection"
+            ]
+        )
+        self.assertFalse(
+            measure(cycling_reject, {"dataset": "TuWienBike", "group": "fixture"}, "cycling", None, None, d1_expected)[
+                "correct_selection"
+            ]
+        )
+
     def test_reproduction_checks_metrics_and_ignore_provenance_labels(self):
         previous = {"client": {"distance_m": 10}, "worker": {"distance_m": 10},
                     "timed_reconstruction": [[2_000_000, 51.1, 1.2, True, "sparseRecoverable"]]}
