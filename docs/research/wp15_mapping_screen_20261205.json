@@ -1,0 +1,291 @@
+{
+  "task": "T7a",
+  "checked_at": "2026-12-04T23:53:27.842085+07:00",
+  "runtime_sha": "2b6b84d621334c7f3ed3564cf27039721da1ebdf",
+  "source_doi": "10.1016/j.jshs.2023.10.010",
+  "sources": [
+    {
+      "url": "https://pacompendium.com/walking/",
+      "html_sha256": "f95d5f3872b4d84e09b4d8d50be0cefd23a2fb705c6aaf19249e52895eebbf09",
+      "bytes": 73375
+    },
+    {
+      "url": "https://pacompendium.com/bicycling/",
+      "html_sha256": "e27883f8f274d829dc6cf81b76de01dd0ebc5e2592ba146f991dbe4ce6173ae3",
+      "bytes": 68762
+    }
+  ],
+  "observed_inputs": [
+    "selected activity",
+    "scalar speed on recorded support",
+    "owner mass when valid",
+    "recorded elapsed and supported moving time"
+  ],
+  "unobserved_context": [
+    "surface firmness",
+    "validated grade",
+    "carried load",
+    "treadmill identity",
+    "bicycle type",
+    "electric assistance",
+    "drafting",
+    "race context",
+    "subjective effort"
+  ],
+  "mapping_screen": [
+    {
+      "mode": "walking",
+      "code": "17151",
+      "met": 2.3,
+      "unobserved_conditions": [
+        "level route"
+      ],
+      "decision": "EVIDENCE_GAP",
+      "basis": "published speed <2 mph; legacy speed condition overlaps source but terrain unknown"
+    },
+    {
+      "mode": "walking",
+      "code": "17152",
+      "met": 2.8,
+      "unobserved_conditions": [
+        "level route",
+        "firm surface"
+      ],
+      "decision": "EVIDENCE_GAP",
+      "basis": "source 2.0-2.4 mph; legacy midpoint reaches 2.45"
+    },
+    {
+      "mode": "walking",
+      "code": "17170",
+      "met": 3.0,
+      "unobserved_conditions": [
+        "level route",
+        "firm surface"
+      ],
+      "decision": "EVIDENCE_GAP",
+      "basis": "source point 2.5 mph; legacy interval is an adaptation"
+    },
+    {
+      "mode": "walking",
+      "code": "17190",
+      "met": 3.8,
+      "unobserved_conditions": [
+        "level route",
+        "firm surface"
+      ],
+      "decision": "EVIDENCE_GAP",
+      "basis": "source 2.8-3.4 mph; legacy midpoint interval differs"
+    },
+    {
+      "mode": "walking",
+      "code": "17200",
+      "met": 4.8,
+      "unobserved_conditions": [
+        "level route",
+        "firm surface",
+        "exercise context"
+      ],
+      "decision": "EVIDENCE_GAP",
+      "basis": "source 3.5-3.9 mph; legacy midpoint interval differs"
+    },
+    {
+      "mode": "walking",
+      "code": "17220",
+      "met": 5.5,
+      "unobserved_conditions": [
+        "level route",
+        "firm surface"
+      ],
+      "decision": "EVIDENCE_GAP",
+      "basis": "source 4.0-4.4 mph; legacy midpoint interval differs"
+    },
+    {
+      "mode": "walking",
+      "code": "17230",
+      "met": 7.0,
+      "unobserved_conditions": [
+        "level route",
+        "firm surface"
+      ],
+      "decision": "EVIDENCE_GAP",
+      "basis": "source 4.5-4.9 mph; legacy midpoint interval differs"
+    },
+    {
+      "mode": "walking",
+      "code": "17231",
+      "met": 8.5,
+      "unobserved_conditions": [
+        "level route",
+        "firm surface"
+      ],
+      "decision": "EVIDENCE_GAP",
+      "basis": "source 5.0-5.5 mph; legacy open-ended high-speed arm differs"
+    },
+    {
+      "mode": "walking",
+      "code": "17255",
+      "met": 4.0,
+      "unobserved_conditions": [
+        "self-selected pace",
+        "firm surface"
+      ],
+      "decision": "EVIDENCE_GAP",
+      "basis": "missing speed cannot prove self-selected pace"
+    },
+    {
+      "mode": "cycling",
+      "code": "01010",
+      "met": 4.0,
+      "unobserved_conditions": [
+        "leisure/commute purpose",
+        "bicycle assistance context"
+      ],
+      "decision": "EVIDENCE_GAP",
+      "basis": "<10 mph alone does not establish full activity context"
+    },
+    {
+      "mode": "cycling",
+      "code": "01020",
+      "met": 6.8,
+      "unobserved_conditions": [
+        "leisure/light effort",
+        "bicycle assistance context"
+      ],
+      "decision": "EVIDENCE_GAP",
+      "basis": "source 10-11.9 mph; legacy arm reaches <12"
+    },
+    {
+      "mode": "cycling",
+      "code": "01030",
+      "met": 8.0,
+      "unobserved_conditions": [
+        "leisure/moderate effort",
+        "bicycle assistance context"
+      ],
+      "decision": "EVIDENCE_GAP",
+      "basis": "source 12-13.9 mph; legacy arm reaches <14"
+    },
+    {
+      "mode": "cycling",
+      "code": "01040",
+      "met": 10.0,
+      "unobserved_conditions": [
+        "racing/leisure and vigorous effort",
+        "bicycle assistance context"
+      ],
+      "decision": "EVIDENCE_GAP",
+      "basis": "source 14-15.9 mph; legacy arm reaches <16"
+    },
+    {
+      "mode": "cycling",
+      "code": "01050",
+      "met": 12.0,
+      "unobserved_conditions": [
+        "drafting/racing conditions",
+        "bicycle assistance context"
+      ],
+      "decision": "EVIDENCE_GAP",
+      "basis": "source separates 16-19 mph from >19 mph drafting; legacy <=20 merges contexts"
+    },
+    {
+      "mode": "cycling",
+      "code": "01060",
+      "met": 16.8,
+      "unobserved_conditions": [
+        "racing",
+        "absence of drafting",
+        "bicycle assistance context"
+      ],
+      "decision": "EVIDENCE_GAP",
+      "basis": "speed >20 mph cannot prove racing or drafting state"
+    },
+    {
+      "mode": "cycling",
+      "code": "01014",
+      "met": 7.0,
+      "unobserved_conditions": [
+        "general bicycling activity",
+        "equipment/assistance scope"
+      ],
+      "decision": "EVIDENCE_GAP",
+      "basis": "missing speed alone cannot select general activity context"
+    }
+  ],
+  "additional_contextual_rows": {
+    "walking": "hill/load/treadmill/Nordic conditions require observed context",
+    "cycling": "01080/01084/01088 assistance and stationary power rows require equipment/support/power"
+  },
+  "decision": "EVIDENCE_GAP: retain disclosed legacy mapping pending observed context and versioned contract; no eligible additional exact live W/C branch established",
+  "runtime_changes": [],
+  "affected_benchmark_rerun_required": false,
+  "metric_evidence": [
+    {
+      "endpoint": "distance",
+      "basis": "accepted edges and explicit step source; m/1000 to km",
+      "evidence": [
+        "WP05_SCIENTIFIC_REPRODUCTION_REPORT.md",
+        "P6_FINAL_INDEPENDENT_CLOSURE_20261201.md"
+      ],
+      "scope": "geometry arithmetic verified; admission/source accuracy remains open"
+    },
+    {
+      "endpoint": "speed",
+      "basis": "3600*meters/elapsed_ms km/h",
+      "evidence": [
+        "test/p6_m1_m3_m4_metrics_contract_test.dart"
+      ],
+      "scope": "exact-ms arithmetic and availability; support provenance required"
+    },
+    {
+      "endpoint": "pace",
+      "basis": "elapsed_ms/(60*meters) min/km",
+      "evidence": [
+        "test/p6_m1_m3_m4_metrics_contract_test.dart"
+      ],
+      "scope": "unavailable differs from measured zero"
+    },
+    {
+      "endpoint": "cadence",
+      "basis": "60*steps/support_seconds or native steps/s*60",
+      "evidence": [
+        "test/wp10_cadence_selection_test.dart"
+      ],
+      "scope": "unit parity; device attribution and fallback window open"
+    },
+    {
+      "endpoint": "duration",
+      "basis": "active monotonic milliseconds; manual pause excluded; supported/stationary/unknown partition",
+      "evidence": [
+        "test/p6_m1_m3_m4_metrics_contract_test.dart",
+        "backend/supabase/functions/_shared/measurement_coverage_contract_test.ts"
+      ],
+      "scope": "host contract verified; background/native clocks need device evidence"
+    },
+    {
+      "endpoint": "laps",
+      "basis": "sum allocated plus unallocated distance/time equals terminal totals",
+      "evidence": [
+        "test/p6_m1_m3_m4_metrics_contract_test.dart"
+      ],
+      "scope": "no fabricated minimum seconds"
+    },
+    {
+      "endpoint": "client_worker",
+      "basis": "same pinned fixture and contract precision",
+      "evidence": [
+        "backend/supabase/functions/_shared/wp15_g04_met_energy_test.ts",
+        "P6_FINAL_INDEPENDENT_CLOSURE_20261201.md"
+      ],
+      "scope": "formula/mapping parity; empirical distance mismatch tracked by T4b"
+    }
+  ],
+  "checks": {
+    "flutter": "38 passed, 2 skipped, 0 failed",
+    "flutter_skips": [
+      "Oxford cadence requires AETRON_OXFORD_DATA",
+      "Xu cadence requires AETRON_XU_DATA"
+    ],
+    "deno": "69 passed, 0 failed"
+  },
+  "protected_payloads_opened": 0
+}

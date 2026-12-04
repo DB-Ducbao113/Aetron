@@ -31,3 +31,18 @@ The requested assertion that the whole `GpsSmoothingService` is display-only is 
 On the code integrated at `47c4ee0`, `flutter analyze --no-pub` passed with zero issues and `xcrun swiftc -parse ios/Runner/AetronStepSensorPlugin.swift` passed. `flutter test --no-pub --concurrency=1 --reporter expanded test/wp11_d2_step_length_contract_test.dart test/gnss_research_runtime_selection_test.dart test/wp01_sensor_contract_test.dart` passed all 20 tests. The D2 suite includes coefficient removal, Pratama numeric parity, malformed/regressing cumulative native distance, session reset, pause isolation and W/R/C lane selection.
 
 The independent source scan found no historical step-length OLS coefficients, cohort means or legacy stride helper in `lib/`. The residual `strideLengthMeters` state field initializes to zero; its canonical contribution call uses the published Walking height prior. The shared stationary measurement dependency described above was also present at baseline `406d701`. Its broader display-only assertion remains FAIL, alongside passing coordinate-dispatch and existing host checks. T4b and physical evidence retain their own pending status.
+
+## T7a — Compendium context and non-energy metric review
+
+The official 2024 Walking/Cycling entries were checked against the actual client and worker mappings. Available mode, speed, mass and time fail to establish all source conditions for firm/level Walking, self-selected pace, load, bicycle assistance, drafting, racing and equipment-specific rows. Published speed intervals also differ from legacy midpoint/open-ended bands. Additional exact live W/C mapping remains **EVIDENCE_GAP**. The existing six Running ranges and table/formula parity retain their scoped evidence. [Walking source](https://pacompendium.com/walking/) · [Cycling source](https://pacompendium.com/bicycling/) · [Row-level screen and source digests](wp15_mapping_screen_20261205.json)
+
+| Metric | Contract and evidence | Remaining limit |
+|---|---|---|
+| Distance | Haversine arithmetic and accepted-edge accounting, explicit Pratama/native/unavailable step source; WP-05 and P6 closure receipts | Admission, step nuisance and physical truth |
+| Speed / pace | Exact-ms numerator/denominator conversion in P6 M1/M3/M4 fixtures | Matched owned support required |
+| Cadence | Native scalar and count-over-supported-time arithmetic in WP-10 fixtures | Delivery attribution, generic window/gate and device behavior |
+| Duration | Active/pause/moving/stationary/unknown partition in Dart and Deno shared fixtures | Native/background clock observations |
+| Laps | Allocated plus unallocated totals conserve distance and duration in P6 fixtures | Physical lap boundary support |
+| Availability and parity | Valid zero, unavailable metadata and exact stored-unit comparisons in shared Dart/worker tests | Integrity parity and physiological accuracy have separate evidence |
+
+The focused rerun passed **38 Flutter tests with 2 skips and 0 failures**, and **69 Deno tests with 0 failures**. The skipped Oxford/Xu external cadence checks require their dataset environment paths. Earlier reference results remain linked through the row-level receipt. This task changed documentation and research receipts; the runtime policy remains an interim source-fidelity limitation.
