@@ -196,7 +196,7 @@ void main() {
     ('running', StepSensorSource.iosCoreMotion),
   ]) {
     test(
-      '$activity admits the exact rate limit and treats equal timestamps separately',
+      '$activity admits cumulative increases even with equal timestamps',
       () async {
         expect(
           await _nativeCounts(activity, source, [
@@ -210,28 +210,28 @@ void main() {
       },
     );
 
-    test('$activity burst can catch up or be assigned across pause', () async {
+    test('$activity admits batches once and subtracts the batches received during pause', () async {
       expect(
         await _nativeCounts(activity, source, [
           (0, 100),
           (1000000, 106),
           (2000000, 106),
         ]),
-        [0, 0, 6],
+        [0, 6, 6],
       );
       expect(
         await _nativeCounts(activity, source, [(0, 100), (1000000, 106)]),
-        [0, 0],
+        [0, 6],
       );
       expect(
         await _nativeCounts(
           activity,
           source,
-          [(0, 100), (1000000, 106), (2000000, 106), (4000000, 108)],
+          [(0, 100), (1000000, 106), (2000000, 112), (4000000, 114)],
           pauseAfter: 1,
           resumeAfter: 2,
         ),
-        [0, 0, 0, 2],
+        [0, 6, 6, 8],
       );
     });
 

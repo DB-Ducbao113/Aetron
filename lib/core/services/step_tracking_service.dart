@@ -14,7 +14,7 @@ import 'sensor/step_sensor_types.dart';
 
 final stepTrackingServiceProvider = Provider((ref) => StepTrackingService());
 
-/// Max realistic step rate (4.5 steps/sec = 270 spm).
+/// Legacy burst guard for counters without a native source contract.
 const double _kMaxStepsPerSec = 4.5;
 
 /// Emit throttle for integer step count stream.
@@ -478,12 +478,16 @@ class StepTrackingService {
       return;
     }
 
-    // Apply the existing burst guard to native counter admission. Hardware can
-    // batch step delivery, so the observed rate depends on the report interval.
-    if (sample.source != StepSensorSource.forestOak &&
-        sample.source != StepSensorSource.oxfordWpd &&
-        sample.source != StepSensorSource.xuRunning &&
-        _lastEventTime != null) {
+    // Android timestamps the last step in an event. Core Motion timestamps the
+    // end of its cumulative reporting interval. Admit ordered count increases
+    // from both without deriving a gait rate from packet spacing.
+    final usesLegacyBurstGuard = switch (sample.source) {
+      StepSensorSource.pedometerPlugin ||
+      StepSensorSource.mock ||
+      StepSensorSource.unknown => true,
+      _ => false,
+    };
+    if (usesLegacyBurstGuard && _lastEventTime != null) {
       final elapsedSec =
           now.difference(_lastEventTime!).inMilliseconds / 1000.0;
       if (rawDelta > 5 && elapsedSec > 0) {
