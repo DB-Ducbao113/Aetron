@@ -5,15 +5,24 @@ from collections import Counter
 from hashlib import sha256 as digest
 import json
 from pathlib import Path
+from unittest.mock import patch
 
 from dataset import sha256
 from global_inputs import cases, load, motion, workout
-from replay import CORE, RECORD, TEST, dart_import, edit, replace, run
+from replay import CORE, RECORD, TEST, dart_import, edit, local_directory, replace, run
 
 MODES = ("walking", "running", "cycling")
 RESEARCH = Path(__file__).resolve().parents[3] / "docs" / "research"
 WITNESS = CORE + "final_replay_witness.dart"
 FINALIZER = RECORD + "workout_session_finalizer.dart"
+
+def application_local_directory(source):
+    lookup = "final documents = await getApplicationDocumentsDirectory();"
+    if lookup not in source:
+        return local_directory(source)
+    source = replace(source, "class LocalDB {", "Directory? integratedDbDirectory;\n\nclass LocalDB {")
+    return replace(source, lookup,
+                   "final documents = integratedDbDirectory ?? await getApplicationDocumentsDirectory();")
 
 
 def verify_archive(root, registry):
@@ -195,8 +204,10 @@ def main():
         raise ValueError("Prepared sensor stream differs from its receipt")
     worktree = args.checkout.resolve()
     isar = Path.home() / ".pub-cache/hosted/pub.dev/isar_flutter_libs-3.1.0+1/macos/libisar.dylib"
-    run(worktree, "post", "flutter", "deno", source, root, isar,
-        experiment=ApplicationReplay(args.runtime))
+    # Keep the frozen component/factorial replay module byte-identical.
+    with patch("replay.local_directory", application_local_directory):
+        run(worktree, "post", "flutter", "deno", source, root, isar,
+            experiment=ApplicationReplay(args.runtime))
 
 
 if __name__ == "__main__":

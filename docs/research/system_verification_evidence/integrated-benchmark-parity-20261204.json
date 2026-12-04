@@ -1,0 +1,85 @@
+{
+  "runtime": {
+    "runtime_sha": "e8eb18d469ffb484a0cfee693d06d176070f05cb",
+    "input_sha256": "a54e3668b2ccc08591a2025292ab676b2cabbe685be832b333b126352aa33aac",
+    "debug_location": false,
+    "debug_mock_playback": false,
+    "host_result_sha256": "258407aa799f915049a874afa422cdbbf46b2cccbb43b3d30203867eb31d096e",
+    "application_defaults": true,
+    "observation_only_probes": true,
+    "probes": {
+      "test/integrated_archive_host_replay_test.dart": "78cfa48caa1c96c666aac5d095693ef6d3fddac92c7f438b2ea0267a4cc8558c",
+      "lib/features/workout/presentation/screens/record/workout_session_finalizer.dart": "61aab0ee787c2ea7b90474a03b6d2f1b8821d90a638a55dc4fe39e9f3ae14d67",
+      "lib/core/services/final_replay_witness.dart": "458e4a6e1977465630447df96feb14c53c24ce5eed7ca4b91313909b6ad059b1"
+    }
+  },
+  "archived_control": {
+    "runtime_sha": "b2f2a972561ffb97a9bed2b18cd6db1f09c5a34a",
+    "input_sha256": "a54e3668b2ccc08591a2025292ab676b2cabbe685be832b333b126352aa33aac",
+    "debug_location": false,
+    "debug_mock_playback": false,
+    "host_result_sha256": "3977e80f0186b8c2aa8bde6321bcc0c02c28154df7a2577283e7a963a088ba82",
+    "application_defaults": true,
+    "observation_only_probes": true,
+    "probes": {
+      "test/integrated_archive_host_replay_test.dart": "78cfa48caa1c96c666aac5d095693ef6d3fddac92c7f438b2ea0267a4cc8558c",
+      "lib/features/workout/presentation/screens/record/workout_session_finalizer.dart": "61aab0ee787c2ea7b90474a03b6d2f1b8821d90a638a55dc4fe39e9f3ae14d67",
+      "lib/core/services/final_replay_witness.dart": "458e4a6e1977465630447df96feb14c53c24ce5eed7ca4b91313909b6ad059b1"
+    }
+  },
+  "source_role": "exposed_development",
+  "mixed": {
+    "counts": {
+      "walking": 1044,
+      "running": 680,
+      "cycling": 28
+    },
+    "exact_persisted_and_worker_fields_equal": 1752,
+    "different_workouts_by_live_field": {
+      "auto_pause_entries": 298,
+      "states": 18
+    },
+    "state_samples_changed_only_is_auto_paused": 2166,
+    "auto_pause_entries": {
+      "archived": 4516,
+      "current": 1339,
+      "same": 1454,
+      "fewer": 284,
+      "more": 14
+    }
+  },
+  "frozen_primary": {
+    "strict_scorer_exit": 1,
+    "score_report_sha256": "428ffae473e48b74f5db255c44c40b65f9931561c50ff1db13c8870187cab3d9",
+    "identical_to_prior_final_report": [
+      "tiers excluding host_mean_ms",
+      "custody",
+      "paired_against_control",
+      "control_tiers"
+    ],
+    "modes": {
+      "walking": {
+        "configuration_id": "ex-w-15552",
+        "workouts": 203,
+        "parity_workouts": 170,
+        "different_fields": {
+          "auto_pause_entries": 33
+        }
+      },
+      "running": {
+        "configuration_id": "ex-r-00108",
+        "workouts": 88,
+        "parity_workouts": 88,
+        "different_fields": {}
+      },
+      "cycling": {
+        "configuration_id": "ex-c-00162",
+        "workouts": 28,
+        "parity_workouts": 28,
+        "different_fields": {}
+      }
+    }
+  },
+  "references_sha256": "1ba807774baa64d649e76da5e0c2bfeba4eed38b24aa3e57427bb307f5f111ff",
+  "mixed_score_sha256": "e2218a8ecd401b0c31e463e3b1aad8bec2abc6e48579b831502638977a039fe1"
+}
