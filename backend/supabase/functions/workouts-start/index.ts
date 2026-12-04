@@ -65,6 +65,7 @@ Deno.serve(async (req: Request) => {
     const { data, error } = await supabase
       .from("workout_sessions")
       .insert({
+        id: crypto.randomUUID(),
         user_id: user.id,
         activity_type: validation.activityType,
         mode: validation.mode,
