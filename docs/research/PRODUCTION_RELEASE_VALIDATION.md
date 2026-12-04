@@ -1,5 +1,7 @@
 # Production release validation
 
+**Release candidate integration · 4 December 2026.** The integration branch retains the selected runtime and restores the Web and desktop projects. See the [integration record](PRODUCTION_RC_INTEGRATION_20261204.md) for the draft PR, application parity, platform signing and hosted gates.
+
 **4 December 2026 · Release preparation checkpoint.** The branch audit, signed-build prerequisites, source-pinned archive, native Isar upgrade probe, read-only Supabase checks, blockers and deploy/rollback commands are in the [production release package](PRODUCTION_RELEASE_PACKAGE_20261204.md) and [deployment runbook](PRODUCTION_DEPLOYMENT_RUNBOOK.md). The archive is unsigned. Release, hosted acceptance and the physical gates remain blocked.
 
 **Release configuration guard · 4 December 2026.** A Flutter test compiled with release-mode constants and research overrides first reproduced relaxed location filtering. After the guard, the same invocation passed with mock input, auth bypass, field storage and shadow modes disabled. The test also confirmed that the selected GPS estimators and enabled production processing stages retain their defaults. This is a compile-time configuration check. Distribution signing, deployed-version upgrade, hosted and device verification remain open.

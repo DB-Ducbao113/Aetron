@@ -4,7 +4,7 @@
 
 ## 1. Pin and sign the store candidates
 
-The prepared application source is `ac2c207052165306c151a4a62470d2b62b3eb7c7`. Repeat packaging and verification on the resolved, approved release commit. Select store version and build number after reconciling the last distributed build, maximum uploaded build per platform, bundle/application ID and signing authority from App Store Connect and Play Console. The local artifact uses the repository's `1.0.1+2` for build verification.
+The integrated application source is `5dd94c251ccb0d0ae776239f980250e49a78a407`. See the [release candidate evidence](PRODUCTION_RC_INTEGRATION_20261204.md). Repeat packaging and verification on the approved release commit. Select store version and build number after reconciling the last distributed build, maximum uploaded build per platform, bundle/application ID and signing authority from App Store Connect and Play Console. The local artifact uses the repository's `1.0.1+2` for build verification.
 
 In a fresh detached worktree, set `RELEASE_SHA`, `RELEASE_VERSION`, `RELEASE_BUILD`, and `CLIENT_DEFINES` from the signed release record. The private build JSON contains only the production `SUPABASE_URL`, matching `SUPABASE_ANON_KEY` (publishable or legacy anon), `GOOGLE_WEB_CLIENT_ID`, `GOOGLE_IOS_CLIENT_ID`, and the full release SHA in `GIT_COMMIT_SHA` and `FLOWFIT_SOURCE_FINGERPRINT`. Verify the URL and OAuth IDs against the owner's console. For iOS check the reversed URL scheme and bundle ID. For Android check the OAuth registration against the Play app-signing certificate. Keep distribution credentials, service-role keys, dispatch secrets and any field settings outside this JSON.
 
