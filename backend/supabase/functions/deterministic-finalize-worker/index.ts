@@ -1560,8 +1560,12 @@ function processRawGpsPoints(rawPoints: RawGpsPoint[], activityType: string) {
   const excludedFutureRecoveryTimeSet = new Set<number>();
   const eligibleRawPoints: RawGpsPoint[] = [];
   for (const point of rawPoints) {
+    const invalidHorizontalFix = point.device_source?.includes(
+      "_invalid_horizontal_accuracy",
+    );
     if (point.has_future_at_receipt || isFutureAtReceiptSource(point.device_source)) {
       futureAtReceiptGpsCount += 1;
+      if (invalidHorizontalFix) continue;
       const parsedMs = Date.parse(point.timestamp);
       if (Number.isFinite(parsedMs)) {
         excludedFutureTimeSet.add(parsedMs);
@@ -1572,7 +1576,7 @@ function processRawGpsPoints(rawPoints: RawGpsPoint[], activityType: string) {
       }
       continue;
     }
-    if (point.device_source?.includes("_invalid_horizontal_accuracy")) continue;
+    if (invalidHorizontalFix) continue;
     eligibleRawPoints.push(point);
   }
   const excludedFutureTimes = Array.from(excludedFutureTimeSet).sort(

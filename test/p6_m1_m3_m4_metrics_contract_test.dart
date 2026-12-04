@@ -343,7 +343,13 @@ void main() {
       await h.start('Running');
       for (final accuracy in [-1.0, double.nan, double.infinity]) {
         await h.pumpMs(1000);
-        h.locations.emit(h.gpsAt(northMeters: 0, accuracy: accuracy));
+        h.locations.emit(h.gpsAt(
+          northMeters: 0,
+          accuracy: accuracy,
+          timestamp: accuracy.isInfinite
+              ? h.now().add(const Duration(milliseconds: 50))
+              : null,
+        ));
         expect(h.state.currentLatLng, isNull);
         expect(h.state.routePoints, isEmpty);
       }
@@ -351,8 +357,11 @@ void main() {
       expect(h.rawGps.map((point) => point.accuracy), everyElement(isNull));
       expect(
         h.rawGps.map((point) => point.deviceSource),
-        everyElement(endsWith('_invalid_horizontal_accuracy')),
+        everyElement(contains('_invalid_horizontal_accuracy')),
       );
+      final futureSource = h.rawGps.last.deviceSource!;
+      expect(futureSource, endsWith('_future_at_receipt'));
+      expect(futureSource.length, lessThanOrEqualTo(64));
       await h.pumpMs(1000);
       final valid = h.gpsAt(northMeters: 0, accuracy: 0);
       h.locations.emit(valid);

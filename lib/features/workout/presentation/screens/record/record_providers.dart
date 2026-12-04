@@ -1544,7 +1544,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     final receivedAt = _clock.now();
     final isFutureCapture = position.timestamp.isAfter(receivedAt);
     final captureSource = !position.hasValidHorizontalAccuracy
-        ? 'geolocator_position_stream_invalid_horizontal_accuracy'
+        ? 'geolocator_invalid_horizontal_accuracy'
         : state.isGpsSignalWeak || _shouldResetGpsAnchorOnResume
         ? 'geolocator_position_stream_recovery'
         : 'geolocator_position_stream';

@@ -124,13 +124,22 @@ Deno.test("WP-02 archives invalid horizontal fixes without admitting them to the
         ...makePoint(
           1300,
           10.00001,
-          "geolocator_position_stream_invalid_horizontal_accuracy",
+          "geolocator_invalid_horizontal_accuracy",
+        ),
+        accuracy: null,
+      },
+      {
+        ...makePoint(
+          1500,
+          10.000013,
+          "geolocator_invalid_horizontal_accuracy_future_at_receipt",
         ),
         accuracy: null,
       },
     ]),
   ).routeMatchMetricsJson;
-  assertEqual(augmented.raw_gps_point_count, 5, "raw custody");
+  assertEqual(augmented.raw_gps_point_count, 6, "raw custody");
+  assertEqual(augmented.future_at_receipt_gps_count, 1, "future observation");
   assertEqual(augmented.accepted_point_count, baseline.accepted_point_count, "audit support");
   assertEqual(augmented.client_scientific_reconciliation, baseline.client_scientific_reconciliation, "canonical decision");
 });
