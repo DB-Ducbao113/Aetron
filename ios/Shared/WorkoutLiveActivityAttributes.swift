@@ -9,7 +9,7 @@ struct WorkoutLiveActivityAttributes: ActivityAttributes {
     var durationSeconds: Int
     var distanceMeters: Double
     var avgSpeedKmh: Double
-    var caloriesBurned: Int
+    var caloriesBurned: Int?
     var useMetricUnits: Bool = true
     var languageCode: String = "vi"
     var updatedAt: Date

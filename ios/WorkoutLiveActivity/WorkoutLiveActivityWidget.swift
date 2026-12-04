@@ -88,7 +88,7 @@ struct WorkoutLiveActivityWidget: Widget {
             _IslandMetricCapsule(
               icon: "flame.fill",
               title: isVi ? "CALO" : "CALORIES",
-              value: "\(state.caloriesBurned) kcal",
+              value: state.caloriesBurned.map { "\($0) kcal" } ?? "—",
               accentColor: _AetronPalette.caloriesCoral
             )
           }
@@ -239,7 +239,7 @@ private struct WorkoutLiveActivityLockScreenView: View {
         _LockScreenMetricCard(
           icon: "flame.fill",
           title: isVi ? "CALO" : "CALORIES",
-          value: "\(state.caloriesBurned) kcal",
+          value: state.caloriesBurned.map { "\($0) kcal" } ?? "—",
           accentColor: _AetronPalette.caloriesCoral
         )
       }

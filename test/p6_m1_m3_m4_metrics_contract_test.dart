@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:fitness_exercise_application/core/providers/app_providers.dart';
+import 'package:fitness_exercise_application/core/services/ios_live_activity_service.dart';
 import 'package:fitness_exercise_application/core/services/location_tracking_service.dart';
 import 'package:fitness_exercise_application/core/services/sensor/step_sensor_types.dart';
 import 'package:fitness_exercise_application/core/services/step_tracking_service.dart';
@@ -130,11 +131,17 @@ class _MemoryIodStorage extends IodExperimentStorage {
   Future<void> appendRecord(IodRecordEntry entry) async {}
 }
 
+class _IosLiveActivityOnHost extends IosLiveActivityService {
+  @override
+  bool get isSupportedPlatform => true;
+}
+
 class _RecordHarness {
   _RecordHarness(
     this.tester, {
     DateTime? origin,
     bool failGpsStartup = false,
+    bool simulateIosLiveActivity = false,
   }) : origin = origin ?? DateTime.utc(2026, 12, 1, 8, 0, 0),
        wallStart = tester.binding.clock.now() {
     locations.failStartup = failGpsStartup;
@@ -154,7 +161,11 @@ class _RecordHarness {
     );
     container = ProviderContainer(
       overrides: [
-        currentUserIdProvider.overrideWith((ref) => null),
+        currentUserIdProvider.overrideWith((ref) => profileOwner),
+        if (simulateIosLiveActivity)
+          iosLiveActivityServiceProvider.overrideWithValue(
+            _IosLiveActivityOnHost(),
+          ),
         metricUnitsPreferenceProvider.overrideWith((ref) => true),
         workoutRepositoryProvider.overrideWithValue(repository),
         workoutRecordingCoordinatorProvider.overrideWithValue(coordinator),
@@ -199,6 +210,7 @@ class _RecordHarness {
   late final WorkoutRecordingCoordinator coordinator;
   late final ProviderContainer container;
   int wallOffsetMs = 0;
+  String? profileOwner;
 
   Duration elapsed() => tester.binding.clock.now().difference(wallStart);
 
@@ -437,17 +449,36 @@ void main() {
     testWidgets(
       'Record uses profile mass for Compendium kcal and reports absence across modes',
       (tester) async {
+        const liveActivityChannel = MethodChannel('aetron/live_activity');
+        final messages = <MethodCall>[];
+        final messenger =
+            TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+        messenger.setMockMethodCallHandler(liveActivityChannel, (call) async {
+          messages.add(call);
+          return null;
+        });
+        addTearDown(
+          () => messenger.setMockMethodCallHandler(liveActivityChannel, null),
+        );
         for (final (mode, speedMs) in [
           ('Walking', 1.5),
           ('Running', 3.0),
           ('Cycling', 6.0),
         ]) {
-          for (final weightKg in [double.nan, 60.0]) {
-            final h = _RecordHarness(tester);
-            final hasWeight = weightKg.isFinite;
-            final label = '$mode, profile weight $weightKg';
+          for (final (weightKg, owner) in [
+            (double.nan, null),
+            (60.0, null),
+            (82.5, 'prior-account'),
+          ]) {
+            messages.clear();
+            final h = _RecordHarness(tester, simulateIosLiveActivity: true);
+            final hasWeight = owner == null && weightKg.isFinite;
+            final label = '$mode, profile weight $weightKg, owner $owner';
             try {
+              h.profileOwner = owner;
               h.notifier.setUserProfile(weightKg: weightKg, heightCm: 180);
+              h.profileOwner = null;
+              h.container.invalidate(currentUserIdProvider);
               await h.start(mode);
               await h.pumpMs(50);
               h.locations.emit(h.gpsAt(northMeters: 0, speed: speedMs));
@@ -469,6 +500,23 @@ void main() {
               }
               await h.stop();
               final session = h.repository.saved.last;
+              final terminalMessage = messages.lastWhere(
+                (m) => m.method == 'endWorkout',
+              );
+              expect(
+                terminalMessage.arguments['caloriesBurned'],
+                hasWeight ? session.caloriesKcal.toInt() : null,
+                reason: label,
+              );
+              if (!hasWeight) {
+                final liveMessages = messages.where(
+                  (m) => m.method == 'syncWorkout',
+                );
+                expect(liveMessages, isNotEmpty, reason: label);
+                for (final message in liveMessages) {
+                  expect(message.arguments['caloriesBurned'], isNull, reason: label);
+                }
+              }
               final audit =
                   jsonDecode(session.routeMatchMetricsJson)
                       as Map<String, dynamic>;
