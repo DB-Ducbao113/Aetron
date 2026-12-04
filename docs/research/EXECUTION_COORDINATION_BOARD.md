@@ -1,0 +1,58 @@
+# Aetron Core Engine — Multi-Agent Execution Coordination & Task Lock Board
+
+**Last updated:** 2026-12-04 23:14 +07:00
+**Integration branch:** `ekf`
+**Baseline SHA (`BASE` for Benchmark 1A `pre` arm):** `406d701f449913e56cd2f76d2ded38057671e0d3` (`32fc021` is an ancestor)
+**Latest observed `origin/ekf` at board creation:** `5e93b288f2e73dae3e0dbcf9d0a476df9169884b`
+**Target release status:** `DEVELOPMENT CANDIDATE — NOT FROZEN` (do NOT merge, push, or deploy to `main`)
+
+---
+
+## 1. Multi-Agent Claim & Mandatory Skip Rules
+
+All agents (this workspace agent and any external/parallel agent) MUST follow this protocol before modifying any file on `ekf`:
+
+1. **Sync & inspect first:** Run `git status --short`, `git fetch origin`, and read this file (`docs/research/EXECUTION_COORDINATION_BOARD.md`). Synchronize with `origin/ekf` without overwriting uncommitted work.
+2. **Mandatory skip rule (`IN_PROGRESS` lock):** Any task marked `IN_PROGRESS` is currently locked by its listed owner. **Do NOT work on, edit, or duplicate an `IN_PROGRESS` task — skip it and pick an eligible `PENDING` task instead.**
+3. **Eligibility check:** Only claim a `PENDING` task when:
+   - All tasks in its `Dependencies` column are `DONE`.
+   - None of its `Owned / Target Files` overlap with any `IN_PROGRESS` task or any currently dirty file in `git status`.
+4. **Claim before editing:** Update the task row in this file to `IN_PROGRESS`, fill in your `Owner` ID and claim timestamp, and commit/push the lock (or keep clean file boundaries if working in a separate worktree before integrating into `ekf`).
+5. **Dirty-file & staging discipline:** Stage ONLY explicit intended paths (`git add <explicit paths>`). Never run `git add -A`, `git stash`, `git pull --rebase --autostash`, `git reset --hard`, or `git push --force`. Never touch the unrelated dirty files listed in Section 3.
+6. **Completion & handoff:** Run all applicable checks (`flutter analyze --no-pub`, affected Flutter tests, Deno tests where applicable), update the task row in this file to `DONE (<commit-sha>)`, commit code + tests + docs together, push to `origin/ekf`, and verify `git fetch origin && git merge-base --is-ancestor <sha> origin/ekf`.
+
+---
+
+## 2. Execution Task Board (WP-01–16 Campaign)
+
+| Task ID | Workstream / Scope | Status | Owner | Dependencies | Owned / Target Files | Checkpoint SHA / Notes |
+|---|---|---|---|---|---|---|
+| `T0` | Sync & baseline validation (`32fc021` / `406d701`) | `DONE` | Parent agent (`fd370ca8`) | — | `lib/core/services/sensor/native_step_sensor_adapter.dart`, `test/wp01_sensor_contract_test.dart`, `docs/research/RESEARCH_EXECUTION_STATUS.md` | Verified at `406d701f449913e56cd2f76d2ded38057671e0d3` (`test/wp01_sensor_contract_test.dart` 8/8 pass, `flutter analyze --no-pub` 0 issues). |
+| `T1` | WP-01–16 initial selection pass & registries | `DONE` | Parent agent (`fd370ca8`) | `T0` | `docs/research/INITIAL_ALGORITHM_SELECTION.md`, `docs/research/ALGORITHM_PARAMETER_REGISTRY.md`, `docs/research/ALGORITHM_REPRODUCTION_MATRIX.md`, `docs/research/CORE_ENGINE_INTEGRATION_MATRIX.md` | Pushed on `origin/ekf` at `5e93b288f2e73dae3e0dbcf9d0a476df9169884b`. |
+| `T2` | D1 WP-04 live display (`acceptedGnss` for W/R/C) + audit & tests | `IN_PROGRESS` | Parent agent (`fd370ca8`, claimed 2026-12-04 23:12 +07:00) | `T1` | `lib/features/workout/domain/services/gps_smoothing_service.dart`, `lib/features/workout/presentation/screens/record/workout_session_finalizer.dart`, `test/gnss_research_runtime_selection_test.dart`, `test/production_build_config_test.dart`, audit/display callers | **LOCKED — DO NOT TOUCH.** Active uncommitted edits already present in working tree (`gps_smoothing_service.dart`, `workout_session_finalizer.dart`, `gnss_research_runtime_selection_test.dart`, `production_build_config_test.dart`). Wait for push or skip to another `PENDING` task. |
+| `T3` | D2 WP-11 step length (Pratama Eq. 3 + iOS `CMPedometerData.distance` + unavailable semantics; remove Aetron fits/means/legacy stride from `lib/`) | `PENDING` | Unclaimed | `T1` (coordinate if `record_providers.dart` or `workout_session_finalizer.dart` is touched by `T2`) | `ios/Runner/AetronStepSensorPlugin.swift`, `lib/core/services/sensor/native_step_sensor_adapter.dart`, `lib/features/workout/domain/services/research_walking_step_length.dart`, `lib/features/workout/domain/services/research_running_step_length.dart`, `lib/features/workout/domain/services/research_step_length_fallback.dart`, `lib/features/workout/presentation/screens/record/record_providers.dart`, `backend/supabase/functions/deterministic-finalize-worker/index.ts` (audit enum only if needed), unit/static tests | Can be prepared in an isolated branch/worktree, or run cleanly on `ekf` once `T2` is `DONE`. Do not modify `T2` files while `T2` is `IN_PROGRESS`. |
+| `T4a` | Benchmark 1A pre-registration draft in `docs/research/BENCHMARK_1A_REPORT.md` (dataset coverage matrix, `P0_ACCEPTANCE_TOLERANCES_20261201.md` criteria, guards `G-a`..`G-d`) | `PENDING` | Unclaimed | `T1` | `docs/research/BENCHMARK_1A_REPORT.md` | **Safe to claim immediately in parallel.** No code overlap with `T2` or `T3`. Must be committed before running `T4b`. |
+| `T4b` | Benchmark 1A paired 1,752-session replay (`BASE=406d701` vs post-`T2`/`T3` HEAD) + results & receipt JSON | `PENDING` | Unclaimed | `T2`, `T3`, `T4a` | `docs/research/BENCHMARK_1A_REPORT.md`, `docs/research/benchmark_1a_source_fidelity_20261205.json` | Uses `tooling/verification/integrated_benchmark/final_replay.py prepare/run` + `final_score.py` on `final_integrated_system_input_manifest.json` in clean detached worktrees. Do NOT open protected 1B data. |
+| `T5a` | `docs/research/TARGETED_IMPROVEMENT_REGISTER.md` (draft G08/SmartStep, WP-12/13, WP-02.01 entries now; fill D1/D2 PRE/POST after `T4b`) | `PENDING` | Unclaimed | `T1` (draft); `T4b` (final PRE/POST numbers) | `docs/research/TARGETED_IMPROVEMENT_REGISTER.md` | **Draft portion safe to claim immediately in parallel** (SmartStep AGPL-3.0/GPLv3 & input findings from `wp09_robust_smartstep_screen_20261204.json`, WP-12/13 `BLOCKED`, WP-02.01 `EVIDENCE_GAP`). Leave D1/D2 PRE/POST cells pending until `T4b` finishes. |
+| `T5b` | WP-16 3 Cambridge custody mismatch root-cause trace (within ~1h budget using `walking_worker_gps_custody_20261204.json` workflow) | `PENDING` | Unclaimed | `T1` | Read-only trace / findings note (e.g., `docs/research/TARGETED_IMPROVEMENT_REGISTER.md` or dedicated trace note linked from it) | **Safe to claim immediately in parallel.** Independent of `T2`/`T3`. |
+| `T6a` | Draft `docs/research/BENCHMARK_1B_REPORT.md` (`BLOCKED`) & `docs/research/BENCHMARK_2_REPORT.md` (`NOT TESTED`) | `PENDING` | Unclaimed | `T1` | `docs/research/BENCHMARK_1B_REPORT.md`, `docs/research/BENCHMARK_2_REPORT.md` | **Safe to claim immediately in parallel.** Preserve protected cohort seal (0 payloads opened) and 14 physical scenarios + measuring-wheel pilot as `NOT TESTED`. |
+| `T6b` | `docs/research/CORE_ENGINE_FREEZE_MANIFEST.md` (`DEVELOPMENT CANDIDATE — NOT FROZEN`) + update `FINAL_SELECTED_ALGORITHMS.md`, `RESEARCH_EXECUTION_STATUS.md`, `MASTER_RESEARCH_PLAN.md` | `PENDING` | Unclaimed | `T2`, `T3`, `T4b`, `T5a`, `T6a` | `docs/research/CORE_ENGINE_FREEZE_MANIFEST.md`, `docs/research/FINAL_SELECTED_ALGORITHMS.md`, `docs/research/RESEARCH_EXECUTION_STATUS.md`, `docs/research/MASTER_RESEARCH_PLAN.md` | Final integration/documentation wrap-up after Benchmark 1A completes. |
+
+---
+
+## 3. Pre-Existing Unrelated Dirty Files (Do Not Touch or Stage)
+
+These files were already modified in the workspace before this campaign started and belong outside this Core Engine selection campaign. Never edit, revert, stash, or stage them:
+
+- `backend/supabase/functions/password-recovery-by-linked-email/index.ts`
+- `tooling/verification/integrated_benchmark/exhaustive_partition_audit.py`
+- `tooling/verification/integrated_benchmark/exhaustive_publish.py`
+
+---
+
+## 4. Known Open Blockers (Carry Forward Without Tuning)
+
+- **G08 (`FAIL`):** Missing-GNSS Walking nuisance (77/290 seated, 78/290 standing ShakeUnlock trials). Robust SmartStep deferred due to unsynchronized/uncalibrated live iOS gyro/accel input, unresolved AGPL-3.0/GPLv3/ONNX licensing, and unverified mobile execution (`wp09_robust_smartstep_screen_20261204.json`).
+- **Interim unsourced parameters blocking freeze:** WP-02 P01 kinematic admission (`02.01`/`02.02`/`02.04`) and batch median (`02.06`), WP-10 generic plugin `4.5 steps/s` burst gate (`10.03`), WP-12 GNSS stillness (`12.01`, SHL Running stillness F1 = 17.20%), WP-13 IOD HMM/emission weights (`13.02`–`13.05`, SHL Running indoor F1 = 0.00%), WP-15 legacy Compendium paths (`15.04`/`15.08`), WP-16 worker pace bands (`16.05`).
+- **Benchmark 1B (`BLOCKED`):** No approved eligible protected integrated roster; cohort seal preserved.
+- **Benchmark 2 (`NOT TESTED`):** 14 physical iPhone scenarios + 18-trial measuring-wheel pilot awaiting owner execution.
