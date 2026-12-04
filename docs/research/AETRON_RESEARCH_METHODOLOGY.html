@@ -174,7 +174,7 @@ details{border-top:1px solid var(--line);margin:0;scroll-margin-top:16px}details
   <th scope="row">GNSS Correction</th>
   <td class="dash">—</td>
   <td><a href="#algorithm-nis" aria-label="Piché-style Normalized Innovation Squared (NIS) — view evidence" title="Piché-style Normalized Innovation Squared (NIS)"><span class="method-short">Piché-style NIS</span><span class="method-expanded">Normalized Innovation Squared</span></a></td>
-  <td><a href="#algorithm-cartesian-observation" aria-label="Cartesian Position/Velocity Observation Update — view evidence" title="Cartesian Position/Velocity Observation Update"><span class="method-short">Cartesian observation update</span><span class="method-expanded">Position / velocity</span></a></td>
+  <td><a href="#algorithm-cartesian-observation" aria-label="Cartesian Position Observation Update — view evidence" title="Cartesian Position Observation Update"><span class="method-short">Cartesian observation update</span><span class="method-expanded">Position only</span></a></td>
 </tr>
 <tr>
   <th scope="row">State Estimation</th>
@@ -207,8 +207,8 @@ details{border-top:1px solid var(--line);margin:0;scroll-margin-top:16px}details
 </tr>
 <tr>
   <th scope="row">Step Length</th>
-  <td><a href="#algorithm-length" aria-label="Renaudin Height–Frequency Step Length with Fallback — view evidence" title="Renaudin Height–Frequency Step Length with Fallback"><span class="method-short">Renaudin step length</span><span class="method-expanded">Height–frequency + fallback</span></a></td>
-  <td><a href="#algorithm-length" aria-label="Renaudin Height–Frequency Step Length with Fallback — view evidence" title="Renaudin Height–Frequency Step Length with Fallback"><span class="method-short">Renaudin step length</span><span class="method-expanded">Height–frequency + fallback</span></a></td>
+  <td><a href="#algorithm-length" aria-label="Aetron Step-Length Fit Using Renaudin Eq. 8 — view evidence" title="Aetron Step-Length Fit Using Renaudin Eq. 8"><span class="method-short">Aetron step-length fit</span><span class="method-expanded">Height–frequency + fallback</span></a></td>
+  <td><a href="#algorithm-length" aria-label="Aetron Step-Length Fit Using Renaudin Eq. 8 — view evidence" title="Aetron Step-Length Fit Using Renaudin Eq. 8"><span class="method-short">Aetron step-length fit</span><span class="method-expanded">Height–frequency + fallback</span></a></td>
   <td class="dash">—</td>
 </tr>
 <tr class="group-start"><th scope="row">Stationary Detection</th>
@@ -232,7 +232,7 @@ details{border-top:1px solid var(--line);margin:0;scroll-margin-top:16px}details
 </table>
 </div>
 
-<p><strong>Running step authority.</strong> Core Motion cung cấp số bước chính thức. <a href="#algorithm-xu">Xu Running Step Detector</a> chỉ ghi quan sát để phân tích.</p>
+<p><strong>Running step authority.</strong> Core Motion trên iOS và bộ đếm bước Android trên thiết bị hỗ trợ cấp số bước chính thức khi dữ liệu khả dụng. <a href="#algorithm-xu">Xu Running Step Detector</a> chỉ ghi quan sát để phân tích.</p>
 <h3>Runtime data flow</h3>
 <div class="data-flow" aria-label="Sensor input separates display geometry from recorded metrics">
 <div class="flow-node"><b>Sensor input</b>GNSS · IMU<br>Native pedometer</div><span class="flow-arrow" aria-hidden="true">→</span>
@@ -361,12 +361,12 @@ details{border-top:1px solid var(--line);margin:0;scroll-margin-top:16px}details
 </div>
 
 </details>
-<details class="algorithm" id="algorithm-cartesian-observation"><summary>Cartesian Position/Velocity Observation Update <small>Kalman measurement equation + engineering policy</small></summary>
-<p>Cycling cập nhật quan sát vị trí và vận tốc khả dụng trong hệ Cartesian. Nhánh này dùng quy tắc quan sát riêng của bộ lọc Cycling. Điểm số là của cả cấu hình.</p>
+<details class="algorithm" id="algorithm-cartesian-observation"><summary>Cartesian Position Observation Update <small>Kalman measurement equation + engineering policy</small></summary>
+<p>Cycling cập nhật bộ lọc Cartesian từ quan sát vị trí. Vận tốc là trạng thái ẩn, được suy ra qua mô hình chuyển tiếp và hiệp phương sai. Điểm số là của cả cấu hình.</p>
 <p class="sources">Kalman, R. E. (1960). <cite>A New Approach to Linear Filtering and Prediction Problems</cite>. <a href="https://doi.org/10.1115/1.3662552">10.1115/1.3662552</a> · <a href="https://eceweb1.rutgers.edu/~gajic/pdffiles/519KalmanFiltering/kalman1960.pdf">Paper copy at Rutgers</a></p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Cartesian Position/Velocity Observation Update evidence">
+<div class="table-scroll" tabindex="0" role="region" aria-label="Cartesian Position Observation Update evidence">
 <table class="evidence">
-<caption>Cartesian Position/Velocity Observation Update evidence</caption>
+<caption>Cartesian Position Observation Update evidence</caption>
 <thead>
 <tr>
   <th scope="col">Algorithm / Variant</th>
@@ -830,12 +830,12 @@ details{border-top:1px solid var(--line);margin:0;scroll-margin-top:16px}details
 </div>
 
 </details>
-<details class="algorithm" id="algorithm-length"><summary>Renaudin Height–Frequency Step Length with Fallback <small>Research-inspired model + engineering fallback</small></summary>
-<p>Aetron dùng dạng mô hình chiều cao–tần số của Renaudin Eq. 8, hệ số fit riêng theo môn, và dự phòng khi thiếu đầu vào.</p>
+<details class="algorithm" id="algorithm-length"><summary>Aetron Step-Length Fit Using Renaudin Eq. 8 <small>Published equation + Aetron coefficients and imputation</small></summary>
+<p>Aetron dùng dạng mô hình chiều cao–tần số của Renaudin Eq. 8 với hệ số và giá trị điền thiếu do Aetron chọn. Nguồn §5.1 và Fig. 8 báo cáo ứng dụng Walking với IMU cầm tay/chân và bánh xe tham chiếu. Các hệ số fit Walking và Running của Aetron có provenance riêng đang mở.</p>
 <p class="sources">Renaudin, V., Susi, M., &amp; Lachapelle, G. (2012). <cite>Step Length Estimation Using Handheld Inertial Sensors</cite>. <a href="https://doi.org/10.3390/s120708507">10.3390/s120708507</a></p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Renaudin Height–Frequency Step Length with Fallback evidence">
+<div class="table-scroll" tabindex="0" role="region" aria-label="Aetron Step-Length Fit Using Renaudin Eq. 8 evidence">
 <table class="evidence">
-<caption>Renaudin Height–Frequency Step Length with Fallback evidence</caption>
+<caption>Aetron Step-Length Fit Using Renaudin Eq. 8 evidence</caption>
 <thead>
 <tr>
   <th scope="col">Algorithm / Variant</th>
@@ -1117,7 +1117,7 @@ details{border-top:1px solid var(--line);margin:0;scroll-margin-top:16px}details
 
 </details>
 <details class="algorithm" id="algorithm-xu"><summary>Xu Running Step Detector <small>Research adaptation · observational only</small></summary>
-<p>Bộ phát hiện Xu dùng cửa sổ trượt và ngưỡng thích nghi. Luồng Aetron giữ số phát hiện để nghiên cứu; Core Motion cấp toàn bộ số bước Running chính thức.</p>
+<p>Cửa sổ trượt và ngưỡng thích nghi tham chiếu Xu. Aetron dùng lưới 50 Hz, warmup và cận noise contrast riêng trong luồng quan sát. Core Motion trên iOS và bộ đếm bước Android trên thiết bị hỗ trợ cung cấp số bước Running khi có dữ liệu hợp lệ.</p>
 <p class="sources">Xu, Y., Li, G., Li, Z., Yu, H., Cui, J., Wang, J., &amp; Chen, Y. (2022). <cite>Smartphone-Based Unconstrained Step Detection Fusing a Variable Sliding Window and an Adaptive Threshold</cite>. <a href="https://doi.org/10.3390/rs14122926">10.3390/rs14122926</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/lib/core/services/step_tracking_service.dart">Step dispatch</a></p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Xu Running Step Detector evidence">
 <table class="evidence">
@@ -1250,7 +1250,7 @@ details{border-top:1px solid var(--line);margin:0;scroll-margin-top:16px}details
   <th scope="row">GNSS Correction</th>
   <td class="dash">—</td>
   <td><a href="#algorithm-nis" aria-label="Piché-style Normalized Innovation Squared (NIS) — view evidence" title="Piché-style Normalized Innovation Squared (NIS)"><span class="method-short">Piché-style NIS</span><span class="method-expanded">Normalized Innovation Squared</span></a></td>
-  <td><a href="#algorithm-cartesian-observation" aria-label="Cartesian Position/Velocity Observation Update — view evidence" title="Cartesian Position/Velocity Observation Update"><span class="method-short">Cartesian observation update</span><span class="method-expanded">Position / velocity</span></a></td>
+  <td><a href="#algorithm-cartesian-observation" aria-label="Cartesian Position Observation Update — view evidence" title="Cartesian Position Observation Update"><span class="method-short">Cartesian observation update</span><span class="method-expanded">Position only</span></a></td>
 </tr>
 <tr>
   <th scope="row">State Estimation</th>
@@ -1283,8 +1283,8 @@ details{border-top:1px solid var(--line);margin:0;scroll-margin-top:16px}details
 </tr>
 <tr>
   <th scope="row">Step Length</th>
-  <td><a href="#algorithm-length" aria-label="Renaudin Height–Frequency Step Length with Fallback — view evidence" title="Renaudin Height–Frequency Step Length with Fallback"><span class="method-short">Renaudin step length</span><span class="method-expanded">Height–frequency + fallback</span></a></td>
-  <td><a href="#algorithm-length" aria-label="Renaudin Height–Frequency Step Length with Fallback — view evidence" title="Renaudin Height–Frequency Step Length with Fallback"><span class="method-short">Renaudin step length</span><span class="method-expanded">Height–frequency + fallback</span></a></td>
+  <td><a href="#algorithm-length" aria-label="Aetron Step-Length Fit Using Renaudin Eq. 8 — view evidence" title="Aetron Step-Length Fit Using Renaudin Eq. 8"><span class="method-short">Aetron step-length fit</span><span class="method-expanded">Height–frequency + fallback</span></a></td>
+  <td><a href="#algorithm-length" aria-label="Aetron Step-Length Fit Using Renaudin Eq. 8 — view evidence" title="Aetron Step-Length Fit Using Renaudin Eq. 8"><span class="method-short">Aetron step-length fit</span><span class="method-expanded">Height–frequency + fallback</span></a></td>
   <td class="dash">—</td>
 </tr>
 <tr class="group-start"><th scope="row">Stationary Detection</th>

@@ -6,19 +6,17 @@ import 'package:latlong2/latlong.dart';
 
 /// Phase 2 (P02) — Adaptive GNSS Correction Engine.
 ///
-/// Implements research-grounded error correction techniques derived from:
-/// - Sukhenko et al. (Applied Sciences 2025; DOI: 10.3390/app152212304)
-/// - Groves (2013, Artech House, "Principles of GNSS, Inertial, and Multisensor Integrated Navigation Systems", Sec. 11.4)
-/// - Bar-Shalom, Li & Kirubarajan (2001, Wiley, "Estimation with Applications to Tracking and Navigation", Sec. 2.3 & 3.2)
-/// - Rong Li & Jilkov (2003, IEEE TAES, "Survey of Maneuvering Target Tracking. Part I: Dynamic Models")
+/// Uses the NIS statistic from Piché §2.2 Eq. (7), DOI 10.1002/acs.2571.
+/// Aetron chooses the upper-tail decision bands, the turn and heading rules,
+/// covariance overrides and the policy for admitting repeated outliers.
 class AdaptiveGnssCorrectionEngine implements IGnssCorrectionEngine {
   static const double _earthRadiusMeters = 6378137.0;
   static const double _degToRad = math.pi / 180.0;
 
-  /// Chi-square 2-DOF 95% threshold: gamma_1 = 5.991 [Published: Bar-Shalom 2001; Groves 2013]
+  /// Aetron’s nominal gate at the rounded 95th percentile of χ² with 2 DOF.
   final double gammaNominal;
 
-  /// Chi-square 2-DOF 99.9% critical gate threshold: gamma_2 = 13.816 [Published: Bar-Shalom 2001; Sukhenko 2025]
+  /// Aetron’s critical gate at the rounded 99.9th percentile of χ² with 2 DOF.
   final double gammaCritical;
 
   /// Ablation feature flags (default true for production P02)
@@ -28,7 +26,7 @@ class AdaptiveGnssCorrectionEngine implements IGnssCorrectionEngine {
   final bool enableHeadingDeadband;
   final bool enableConsecutiveReanchor;
 
-  /// Number of consecutive critical outliers required before triggering a recovery re-anchor.
+  /// Consecutive critical fixes required to admit a recovery update with inflated R.
   final int consecutiveOutlierThreshold;
 
   double? _prevAcceptedHeadingDeg;
