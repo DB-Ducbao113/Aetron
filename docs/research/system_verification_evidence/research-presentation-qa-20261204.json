@@ -1,0 +1,48 @@
+{
+  "chrome": "158.0.8127.108",
+  "viewports": [
+    {
+      "width": 1440,
+      "height": 900,
+      "chapters": 7,
+      "blank_trials": 18,
+      "chapter_picker": false
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "chapters": 7,
+      "blank_trials": 18,
+      "chapter_picker": false
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "chapters": 7,
+      "blank_trials": 18,
+      "chapter_picker": true
+    },
+    {
+      "width": 320,
+      "height": 720,
+      "chapters": 7,
+      "blank_trials": 18,
+      "chapter_picker": true
+    }
+  ],
+  "original_tables_unchanged": 34,
+  "original_sources_retained": 234,
+  "browser_errors": 0,
+  "external_runtime_requests": 0,
+  "verification_base": "e8eb18d469ffb484a0cfee693d06d176070f05cb",
+  "printed_pdf_pages": 30,
+  "printed_pdf_chapters": 7,
+  "printed_pdf_sha256": "5ee16e85425c51449fd5a9c4541fb0006a83f2a7282d84a46d1ff8e3b356ff7c",
+  "scientific_registry": {
+    "entries": 257,
+    "figure_definitions": 29,
+    "row_oracles": 130,
+    "input_digests": 10,
+    "immutable_source_links": 100
+  }
+}

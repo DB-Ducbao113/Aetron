@@ -4,6 +4,8 @@
 
 Context-Aware Recursive Bayesian Estimation for Indoor and Outdoor Activity Tracking
 
+The 4 December thesis review includes the frozen selection, integrated Auto-Pause replay and blank field worksheet. Open the research methodology HTML for the complete evidence narrative and the QA report for the defense sequence and print export. [Latest review document](../research/AETRON_RESEARCH_METHODOLOGY.html) · [Browser QA and defense sequence](../research/RESEARCH_PRESENTATION_QA_20261204.md)
+
 Review package for the frozen implementation at [6579d87](https://github.com/DB-Ducbao113/Aetron/commit/6579d87ca5a98b16307905926d09b44c44c75d19). The presentation follows the [accepted governance](https://github.com/DB-Ducbao113/Aetron/commit/ca18f524b72b4911fe390758a5cc2c425835e168), [independent P7 verification](https://github.com/DB-Ducbao113/Aetron/blob/5cfbbacbc699a59643e5cb94f261e9e337f2b613/docs/research/P7_FINAL_INDEPENDENT_VERIFICATION_20261201.md), [accepted P8 preparation](https://github.com/DB-Ducbao113/Aetron/blob/c62fc93c7135407cc69169b752083d6f1999775b/docs/research/P8_AUTONOMOUS_READINESS_20261201.md), and [provisional thesis](https://github.com/DB-Ducbao113/Aetron/commit/ba5c516d6f05f3091a03ed970bc02872a16a0257).
 
 | Open | Use |
