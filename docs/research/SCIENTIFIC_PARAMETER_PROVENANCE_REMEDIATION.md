@@ -16,7 +16,80 @@ Hướng 1 xác định phần khôi phục hẹp có công thức, đầu vào 
 
 Ba mục có thay đổi hẹp trên nhánh nghiên cứu. 03.12 sửa phép lập residual, 13.06 giới hạn cue vào đúng nền tảng và 15.09 loại bỏ imputation khối lượng trong workout mới. 03.12 vẫn giữ vấn đề bọc kinh độ và giả định chiếu địa phương trong danh sách mở. Với 15 mục hướng 3, áp dụng sửa tuyên bố hoặc ghi phạm vi comparator/observer, gồm ba mục Xu đang chạy như observer. Sáu mục hướng 2 và 31 mục hướng 4 chưa có phương pháp mới đủ điều kiện đưa vào đường mặc định. [Tài liệu runtime và phạm vi quy kết](FINAL_SELECTED_ALGORITHMS.md)
 
-Bước nghiên cứu tiếp theo kiểm chứng ứng viên cho 37 nhóm còn mở trong [Scientific Method Replacement](SCIENTIFIC_METHOD_REPLACEMENT_REPORT.md).
+Bằng chứng đối chiếu trước khi mở lại nằm tại [Scientific Method Replacement](SCIENTIFIC_METHOD_REPLACEMENT_REPORT.md).
+
+## Trạng thái nghiệm thu chính thức sau khi mở lại
+
+**Baseline rà soát `9408d3f`.** Kiểm đủ WP-01–WP-16 từ phạm vi 55 nhóm tại pin kiểm toán. Mốc mở lại có **37 nhóm chưa xử lý**, gồm 6 nhóm hướng 2 và 31 nhóm hướng 4. Hoàn tất một vòng benchmark hoặc chọn giữ runtime không hạ số nhóm này. Kết quả và hạn chế của các vòng cũ vẫn được bảo toàn. [WP-06](WP06_METHOD_SELECTION.md) · [WP-07](WP07_METHOD_SELECTION.md) · [WP-10](WP10_METHOD_SELECTION.md) · [WP-11](WP11_METHOD_SELECTION.md)
+
+- **RESOLVED** yêu cầu xử lý nguyên nhân tại đường áp dụng và kiểm chứng implementation. Điều kiện kiểm chứng vận hành và phát hành tiếp tục theo các gate của đề tài.
+- **IN_PROGRESS** có hướng nghiên cứu hoặc triển khai cụ thể. Mục vẫn tính là chưa xử lý.
+- **BLOCKED** thiếu phương pháp phù hợp hoặc dữ liệu bắt buộc đã nêu ở từng dòng. Mục vẫn tính là chưa xử lý.
+
+18 nhóm khác trong phạm vi 55 gồm 3 sửa kỹ thuật đã ghi ở dưới và 15 nhóm xử lý phạm vi quy kết. Các nhóm observer, comparator hoặc lịch sử được kiểm theo vai trò runtime. Việc sửa mô tả không xác nhận thuật toán đó nguyên bản. 70 nhóm ngoài phạm vi và lỗi cấu hình Release Cycling được theo dõi theo phạm vi đã chốt.
+
+| WP | RESOLVED trong 37 | IN_PROGRESS | BLOCKED | Ghi chú |
+| --- | ---: | ---: | ---: | --- |
+| 01 | 0 | 0 | 0 | Sensor Input Contract giữ nguyên. Kiểm hợp đồng cảm biến để xác lập điều kiện áp dụng của các stage phụ thuộc. |
+| 02 | 0 | 4 | 1 | Xem từng finding bên dưới. |
+| 03 | 0 | 7 | 0 | Xem từng finding bên dưới. |
+| 04 | 0 | 4 | 0 | Xem từng finding bên dưới. |
+| 05 | 0 | 1 | 1 | Xem từng finding bên dưới. |
+| 06 | 0 | 1 | 0 | Xem từng finding bên dưới. |
+| 07 | 0 | 1 | 0 | Xem từng finding bên dưới. |
+| 08 | 0 | 0 | 0 | Xu vẫn là observer của Running. Giữ ba giới hạn quy kết 08.03–08.05. Quyền đếm bước native thuộc WP-08, còn burst gate thuộc 10.03. |
+| 09 | 0 | 0 | 0 | Giữ phạm vi comparator của 09.02. G08 Walking vẫn mở và kết quả bước giả phải đi cùng 07.03. |
+| 10 | 0 | 2 | 0 | Xem từng finding bên dưới. |
+| 11 | 0 | 1 | 3 | Xem từng finding bên dưới. |
+| 12 | 0 | 0 | 1 | Xem từng finding bên dưới. |
+| 13 | 0 | 1 | 4 | Xem từng finding bên dưới. |
+| 14 | 0 | 0 | 0 | Giữ phạm vi comparator 14.05, điều phối GPS/PDR và tính năng indoor tracking. |
+| 15 | 0 | 3 | 0 | Xem từng finding bên dưới. |
+| 16 | 0 | 2 | 0 | Xem từng finding bên dưới. |
+| **Tổng** | **0** | **27** | **10** | **37 nhóm theo dõi.** |
+
+| Finding | Trạng thái | Bước xử lý hoặc điều kiện còn thiếu |
+| --- | --- | --- |
+| 02.01 | IN_PROGRESS | Đối chiếu admission P01 với kiểm tra tính hợp lệ đầu vào và bộ lọc causal, cần nhãn độc lập cho fix giữ và fix bỏ. |
+| 02.02 | IN_PROGRESS | Dùng cùng phép đối chiếu trên cua và quay đầu thực, đo riêng ảnh hưởng đến cạnh dùng cho WP-05. |
+| 02.04 | IN_PROGRESS | Tách hiển thị tốc độ khỏi admission Stock. Kiểm tra fix bị loại và tính liên tục tại call site Record. |
+| 02.06 | IN_PROGRESS | Thay bộ lọc median của Batch. IQR từng loại các fix có sai số thấp hơn, nên tiếp tục kiểm ứng viên trên các cửa sổ tương ứng. |
+| 02.07 | BLOCKED | Zheng đo lưu trú dài. POSMIT gán STOP cho 61/61 fix đi liên tục. Thiếu phương pháp và nhãn dừng ngắn cho Batch. Cờ trên segment hiện không đi cùng danh sách điểm mà finalizer đưa vào WP-06. |
+| 03.03 | IN_PROGRESS | Xử lý cùng 03.04, 03.06–03.10 và WP-04. Kiểm vị trí GNSS được admit làm phương án thay correction. |
+| 03.04 | IN_PROGRESS | Bán kính Android và sai số ngang Apple không đủ để suy covariance EN. Kiểm phương án không cần tự tạo covariance. |
+| 03.06 | IN_PROGRESS | Xử lý detector đổi hướng cùng estimator Running. Cần tham chiếu vị trí và các khúc cua. |
+| 03.07 | IN_PROGRESS | Loại cơ chế tăng Q cùng thay đổi estimator. Kiểm riêng tái bắt tín hiệu. |
+| 03.08 | IN_PROGRESS | Loại cơ chế tăng R theo NIS cùng thay đổi estimator. Kiểm riêng fix lệch đơn lẻ. |
+| 03.09 | IN_PROGRESS | Loại deadband nội bộ khi thay estimator. Tách tính hợp lệ của course do OS cấp. |
+| 03.10 | IN_PROGRESS | Xử lý re-anchor ở fix critical thứ tư cùng estimator. Kiểm admission và nguồn dữ liệu quan sát. |
+| 04.02 | IN_PROGRESS | Đối chiếu vị trí đã admit với dự báo Heading EKF trên lần dừng, cua và tái bắt GPS. |
+| 04.03 | IN_PROGRESS | Kiểm phương án không dùng covariance Heading EKF và không chuyển tham số nhiễu từ miền khác. |
+| 04.04 | IN_PROGRESS | Đối chiếu vị trí Cycling trên cùng tập fix với Cartesian CV và kiểm các bên dùng hình học hoặc tốc độ. |
+| 04.10 | IN_PROGRESS | Kiểm hợp đồng recovery/reseed khi thay estimator Running, không thêm hệ số fusion. |
+| 05.02 | BLOCKED | Tập GNSS/RTK không có cạnh được admit với gap >5 s. Cần dữ liệu dừng, chuyển động chậm và mất fix thật. |
+| 05.05 | IN_PROGRESS | Đối chiếu caller batch legacy, coverage và tổng cạnh có hỗ trợ. Tách kiểm tra chất lượng fix. |
+| 06.02 | IN_PROGRESS | Đưa spline Fritsch–Carlson S2 vào Cycling và kiểm công thức nguồn, gate khoảng mất fix, quyền sở hữu quãng đường. |
+| 07.03 | IN_PROGRESS | Đưa đoạn capture về miền hỗ trợ của Forest. Kiểm sai khác CWT và làm tròn trước khi thay bộ đếm. G08 còn mở. |
+| 10.02 | IN_PROGRESS | Thay cap và rate cửa sổ suy luận bằng scalar native hoặc tỉ số count/thời gian cùng khoảng quan sát. Tách freshness UI. |
+| 10.03 | IN_PROGRESS | Bỏ burst gate 4,5 steps/s và kiểm baseline, reset, quyền sở hữu count trên iOS và Android. |
+| 11.02 | IN_PROGRESS | Tian và Pratama có hệ số nguồn Walking. Kiểm cách mang máy và support sự kiện của luồng dùng thực tế. |
+| 11.03 | BLOCKED | Zrenner cần các lần tiếp đất cùng chân. Malisoux cần tốc độ độc lập. Fallback Running hiện không bảo đảm một trong hai. |
+| 11.04 | BLOCKED | Các giá trị trung bình đã fit không có provenance cho nhánh thiếu input. Cần phương án giữ theo dõi indoor khi thiếu chiều cao hoặc cadence. |
+| 11.05 | BLOCKED | Chưa tìm được hệ số tác giả để khôi phục. Có thể xử lý bằng việc thay thực tế các nhánh fit khi có phương pháp phù hợp. |
+| 12.01 | BLOCKED | Giữ Auto-Pause và các bộ hẹn giờ. Thiếu phương pháp có kiểm chứng độc lập để phân biệt dừng, chuyển động chậm và mất GNSS. |
+| 13.02 | BLOCKED | Thiếu artifact nguồn dùng được với độ phủ đầu vào khác nhau trên iOS và Android. |
+| 13.03 | BLOCKED | Thiếu mô hình thời gian có nguồn và nhãn transition Indoor/Outdoor tương thích. |
+| 13.04 | BLOCKED | Thiếu mô hình phát xạ đa cảm biến có trọng số và điều kiện coverage phù hợp với WP-01. |
+| 13.05 | BLOCKED | Thiếu quy tắc áp suất có nguồn và tham chiếu đồng bộ ở chuyển tiếp, không tự fit. |
+| 13.07 | IN_PROGRESS | Triển khai góc hình học của workbook NOAA theo định nghĩa USNO. Biểu diễn rõ khi thiếu vị trí và kiểm ảnh hưởng đến tư vấn IOD. |
+| 15.04 | IN_PROGRESS | Đối chiếu mô tả mã Walking với đầu vào được hỗ trợ, kiểm parity client/worker và giữ đúng biên của nguồn. |
+| 15.06 | IN_PROGRESS | Kiểm các điểm và khoảng Running được Compendium định nghĩa, kiểm parity client/worker. |
+| 15.08 | IN_PROGRESS | Đối chiếu mã Cycling tổng quát và mã có điều kiện tốc độ hoặc bối cảnh, giữ cùng cơ sở năng lượng client/worker. |
+| 16.04 | IN_PROGRESS | Kiểm comparator worker đã có số đo cùng quy tắc sở hữu dữ liệu. Tách audit quan sát khỏi owner quãng đường. |
+| 16.05 | IN_PROGRESS | Kiểm khả năng gỡ các clamp pace/tốc độ trong worker cùng invariant đơn vị, đầu vào và đường đọc workout cũ. |
+
+Bảng trước/sau phía dưới giữ audit baseline, vị trí mã, nguồn và hướng 1–4. Khi trạng thái khác phần lịch sử, dùng bảng nghiệm thu chính thức ở trên.
+
 
 ## Thứ tự và phụ thuộc
 

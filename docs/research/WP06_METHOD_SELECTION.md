@@ -1,5 +1,7 @@
 # WP-06 · Lựa chọn phương pháp nội suy quỹ đạo
 
+> **Hồ sơ benchmark lịch sử.** Trạng thái nghiệm thu hiện hành nằm trong [bảng khắc phục chính thức](SCIENTIFIC_PARAMETER_PROVENANCE_REMEDIATION.md#trạng-thái-nghiệm-thu-chính-thức-sau-khi-mở-lại). Quyết định giữ cấu hình ở vòng trước không đóng finding.
+
 **Quyết định cho 06.02 là giữ cấu hình theo từng môn.** Walking và Running giữ Fritsch–Carlson S2. Cycling giữ Kinematic Hermite hiện hành. Linear đủ đơn giản để làm đối chứng hai nút và có lợi thế ở nhiều khoảng che ngắn. Lợi thế đó đảo chiều ở gap dài và ở nhiều khúc cua. Benchmark không có khoảng thiếu fix quan sát được nào chấm được với tham chiếu phù hợp. Running chưa có một cặp GPS smartphone và tham chiếu vị trí độc lập có thể chạy. Vòng lựa chọn WP-06 đã kết thúc. Finding 06.02 vẫn mở về bằng chứng thay thế và provenance của Cycling.
 
 ## Phương pháp và kiểm chứng nguồn

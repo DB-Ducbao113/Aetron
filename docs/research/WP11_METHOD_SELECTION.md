@@ -1,5 +1,7 @@
 # WP-11 · Step Length · findings 11.02–11.05
 
+> **Hồ sơ benchmark lịch sử.** Trạng thái nghiệm thu hiện hành nằm trong [bảng khắc phục chính thức](SCIENTIFIC_PARAMETER_PROVENANCE_REMEDIATION.md#trạng-thái-nghiệm-thu-chính-thức-sau-khi-mở-lại). Quyết định giữ cấu hình ở vòng trước không đóng finding.
+
 **Giữ cấu hình hiện hành cho Walking và Running trong vòng lựa chọn này.** Đã kiểm bốn phương trình hoặc bảng hệ số tác giả. Tian và Pratama là đối chứng Walking có hằng số công bố. Zrenner và Malisoux là đối chứng Running, với điều kiện đầu vào riêng mà smartphone Aetron chưa đáp ứng khi mất GPS. Bộ số Renaudin gốc chưa tìm được. Vòng lựa chọn WP-11 đã kết thúc. **11.02–11.05 vẫn OPEN.** Bộ hệ số Walking và Running do Aetron fit không được công nhận là tham số Renaudin nguyên bản. [Giao thức WP-11](WP11_METHOD_SELECTION_PROTOCOL.md) · [Biên nhận MAE/RMSE và coverage](wp11_method_selection_receipt.json)
 
 ## Đầu vào, đầu ra và trạng thái hiện hành

@@ -1,5 +1,7 @@
 # WP-07 · Walking Step Detection · finding 07.03
 
+> **Hồ sơ benchmark lịch sử.** Trạng thái nghiệm thu hiện hành nằm trong [bảng khắc phục chính thức](SCIENTIFIC_PARAMETER_PROVENANCE_REMEDIATION.md#trạng-thái-nghiệm-thu-chính-thức-sau-khi-mở-lại). Quyết định giữ cấu hình ở vòng trước không đóng finding.
+
 **Giữ Forest Oak Dart hiện hành cho Walking với tư cách bản thích nghi streaming.** Dùng Forest Python nguyên bản làm đối chứng offline. Vòng lựa chọn WP-07 đã kết thúc. Finding 07.03 vẫn mở và G08 chưa đạt. Cách phân đoạn 10 s tác động đến số bước và có độ trễ công bố riêng. G08 Walking còn vấn đề bước giả trong đường chạy thiếu GNSS. [Biên nhận WP-07](wp07_method_selection_receipt.json) · [Defect SV-04](FINAL_DEFECT_REGISTER.md)
 
 ## Nguồn và đối chiếu triển khai
