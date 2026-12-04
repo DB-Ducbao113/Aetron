@@ -1,0 +1,96 @@
+{
+  "date_ict": "2026-12-04",
+  "hosted_staging_checkpoint": "816681faa1cad3926a9031ed4f00064889e9359e",
+  "candidate": "3a0bf94b9f935a96000dca850282be84a5aa8872",
+  "production_source": "58d7812b3675c900979f6b27de2d3ebd37277420",
+  "staging_rotation": {
+    "status": "PASS",
+    "stage_management_http": 200,
+    "replacement_creation_http": 201,
+    "replacement_privileged_http_before_retirement": 200,
+    "replacement_stored_in_macos_keychain": true,
+    "compromised_key_retirement_http": 200,
+    "old_key_http_after": 401,
+    "replacement_http_after": 200,
+    "publishable_and_legacy_ids_preserved": true,
+    "old_key_removed_from_inventory": true,
+    "staging_cli_preserved": true
+  },
+  "authorized_recovery_target": {
+    "kind": "local network-isolated workstation",
+    "owner_authorized": true,
+    "encryption": {
+      "host_filevault": "ON",
+      "volume_encryption": "AES-256",
+      "encrypted_image_detected": true,
+      "wrong_passphrase_rejected": true,
+      "credential_storage": "macOS Keychain",
+      "production_data_downloaded": false
+    },
+    "network": {
+      "network_mode": "none",
+      "active_interfaces": [
+        "lo"
+      ],
+      "published_ports": 0,
+      "external_api_unreachable": true,
+      "host_gateway_unreachable": true,
+      "cron_worker_launch": "off",
+      "database_directory_on_encrypted_image": true
+    },
+    "services": {
+      "auth_health": "PASS",
+      "postgrest_health": "PASS",
+      "storage_health": "PASS",
+      "external_smtp": false,
+      "production_signing_key_imported": false,
+      "versions": {
+        "auth": "v2.199.0",
+        "storage": "v1.82.1",
+        "rest": "v16.4"
+      }
+    },
+    "schema": {
+      "source_migrations_applied_locally": 34,
+      "active_cron_jobs": 0,
+      "net_queue_empty": true,
+      "auth_data_imported": false,
+      "app_data_imported": false
+    },
+    "storage_layout": {
+      "storage_layout": "local file backend",
+      "tenant_prefix": "unused/aetron-recovery-local",
+      "version_separator": "/",
+      "volatile_tmpfs_backend": true
+    }
+  },
+  "live_production_preflight": {
+    "status": "BLOCKED",
+    "staging_profile_function_http": 403,
+    "staging_profile_catalog_http": 403,
+    "separate_production_profile": "Access token not provided"
+  },
+  "production_database_backup": {
+    "status": "BLOCKED",
+    "production_data_downloaded": false
+  },
+  "production_storage_backup": {
+    "status": "BLOCKED",
+    "production_objects_downloaded": false
+  },
+  "actual_production_restore": {
+    "status": "BLOCKED",
+    "production_data_restored": false
+  },
+  "rollout_rollback": {
+    "status": "PREPARED",
+    "shell_parse_verified": true,
+    "production_deployment": "BLOCKED"
+  },
+  "core_engine_and_selected_workers_unchanged": true,
+  "scientific_gates": {
+    "G08": "FAIL",
+    "G06/Z3": "BLOCKED",
+    "P8": "NOT TESTED"
+  }
+}
