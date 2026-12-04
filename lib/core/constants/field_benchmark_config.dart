@@ -1,6 +1,8 @@
 import 'package:fitness_exercise_application/core/constants/debug_config.dart';
+import 'package:flutter/foundation.dart';
 
-const kFieldBenchmarkMode = bool.fromEnvironment('FLOWFIT_FIELD_BENCHMARK');
+const kFieldBenchmarkMode =
+    !kReleaseMode && bool.fromEnvironment('FLOWFIT_FIELD_BENCHMARK');
 
 /// The field build uses separate local storage and an isolated Supabase stack.
 class FieldBenchmarkConfig {

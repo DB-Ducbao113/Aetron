@@ -100,7 +100,7 @@ class GpsSmoothingService {
 
   /// Selects a fresh live display estimator for one Record session.
   factory GpsSmoothingService.forActivity(String activityType) {
-    if (const bool.hasEnvironment('FLOWFIT_GPS_FILTER_ALGO')) {
+    if (!kReleaseMode && const bool.hasEnvironment('FLOWFIT_GPS_FILTER_ALGO')) {
       return GpsSmoothingService();
     }
     return GpsSmoothingService(
