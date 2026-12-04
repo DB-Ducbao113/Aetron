@@ -151,3 +151,9 @@ Historical audit totals remain immutable: **125 classified findings**, **55 prov
 | `TARGETED_1A` | `07.03` / WP-09 (G08 ShakeUnlock), `12.01` (SHL stillness 17.20%), `13.02–13.05` (SHL indoor 0%), `16.04` (111 uncorroborated Walking cases) | Measured Benchmark 1A weakness driving targeted investigation |
 | `DEVICE_EVIDENCE` | `10.03` (native pause-spanning batch timing), WP-11 (`CMPedometerData.distance` on hardware), P8 `F01–F14` | Requires physical iPhone execution (Benchmark 2) |
 | `ENGINEERING_DEFECT` | Fixed in baseline: `32fc021` (malformed native steps), `406d701` (valid capture time), `16.04` float8 round-trip (`2B/2C`) | Pure implementation/custody bug without changing scientific models |
+
+## T7b — Additional causal and native Walking screen
+
+Four 23-field research cards cover ADI AN-2554, Khedr–El-Sheimy IMU/magnetic verification, Apple CMPedometer and Android TYPE_STEP_COUNTER. ADI's fixed wrist/ADC setup and unresolved executable rights/input equivalence block smartphone adoption. Khedr's co-timed magnetic/gyro inputs and executable parity are absent from the eligible nuisance path. Native APIs have official cumulative-count contracts, while device-specific nuisance efficacy needs **DEVICE_EVIDENCE**. A native-only choice would lose count coverage on acceleration-only replay cohorts. [Research cards](ALGORITHM_RESEARCH_CARDS_20261205.md) · [Screen receipt](wp0709_candidate_screen_20261205.json)
+
+No newly screened candidate clears all mandatory live/input/artifact gates. G08 remains **FAIL**, with adoption **BLOCKED** on matched nuisance, slow-Walking and recovery evidence. The existing Forest Oak, Oxford and Robust SmartStep evidence retains its previous disposition. Host native adapter/Pratama contract tests are reported separately from physical efficacy.

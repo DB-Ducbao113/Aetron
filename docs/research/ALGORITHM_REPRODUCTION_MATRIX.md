@@ -34,3 +34,9 @@ The official 2024 Walking/Cycling entries were checked against the actual client
 | Availability and parity | Valid zero, unavailable metadata and exact stored-unit comparisons in shared Dart/worker tests | Integrity parity and physiological accuracy have separate evidence |
 
 The focused rerun passed **38 Flutter tests with 2 skips and 0 failures**, and **69 Deno tests with 0 failures**. The skipped Oxford/Xu external cadence checks require their dataset environment paths. Earlier reference results remain linked through the row-level receipt. This task changed documentation and research receipts; the runtime policy remains an interim source-fidelity limitation.
+
+## T7b — Additional causal and native Walking screen
+
+Four 23-field research cards cover ADI AN-2554, Khedr–El-Sheimy IMU/magnetic verification, Apple CMPedometer and Android TYPE_STEP_COUNTER. ADI's fixed wrist/ADC setup and unresolved executable rights/input equivalence block smartphone adoption. Khedr's co-timed magnetic/gyro inputs and executable parity are absent from the eligible nuisance path. Native APIs have official cumulative-count contracts, while device-specific nuisance efficacy needs **DEVICE_EVIDENCE**. A native-only choice would lose count coverage on acceleration-only replay cohorts. [Research cards](ALGORITHM_RESEARCH_CARDS_20261205.md) · [Screen receipt](wp0709_candidate_screen_20261205.json)
+
+No newly screened candidate clears all mandatory live/input/artifact gates. G08 remains **FAIL**, with adoption **BLOCKED** on matched nuisance, slow-Walking and recovery evidence. The existing Forest Oak, Oxford and Robust SmartStep evidence retains its previous disposition. Host native adapter/Pratama contract tests are reported separately from physical efficacy.
