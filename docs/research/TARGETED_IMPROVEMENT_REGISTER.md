@@ -1,11 +1,11 @@
 # Targeted Core Engine improvement register
 
-**T5a draft · 2026-12-04 · DEVELOPMENT CANDIDATE — NOT FROZEN.** D1 is published at `40c7da4`. D2 edits are active in the main worktree and await their published/tested checkpoint. T4b PRE/POST values remain pending. The historical observations below retain their original runtime and scope. [Selection decisions](INITIAL_ALGORITHM_SELECTION.md) · [Pre-registered evaluation and guards](BENCHMARK_1A_REPORT.md)
+**T5a finalized · 2026-12-05 · DEVELOPMENT CANDIDATE — NOT FROZEN.** D1 (`40c7da4`) and D2 (`b09980b` + recovery-boundary fix `78ed461`, merged `9f6a36e`) have been measured in paired Benchmark 1A replay (`T4b` `a44c74c`). The historical observations below retain their original runtime and scope. [Selection decisions](INITIAL_ALGORITHM_SELECTION.md) · [Benchmark 1A report and guards](BENCHMARK_1A_REPORT.md) · [Benchmark 1A receipt](benchmark_1a_source_fidelity_20261205.json)
 
 | Entry | Endpoint / responsible components | Current disposition | Completion dependency |
 |---|---|---|---|
-| D1 · WP-03/04 | Display position; estimator dispatch | Implemented `40c7da4`, paired measurement pending | T4b with D2 and G-a–G-d |
-| D2 · WP-11/14 | Step-lane distance and availability | Selected policy, main-worktree implementation pending publication | T3 tests/push, then T4b |
+| D1 · WP-03/04 | Display position; estimator dispatch | Implemented `40c7da4`; paired Benchmark 1A measured at `9f6a36e` (`T4b`); `DEVELOPMENT CANDIDATE` | Independent accuracy & physical gates (Benchmark 2) |
+| D2 · WP-11/14 | Step-lane distance and availability | Implemented `b09980b` + `78ed461`; paired Benchmark 1A measured at `9f6a36e` (`T4b`); `DEVELOPMENT CANDIDATE` | On-device iOS `CMPedometerData.distance` & profile coverage (Benchmark 2) |
 | G08 · WP-07/09 | Missing-GNSS Walking nuisance | FAIL; candidate adoption BLOCKED | Compatible input, mobile/license evidence, nuisance/true-walk/recovery evaluation |
 | WP-16 | Walking client/worker distance | 111 residual historical disagreements; T5b diagnosis complete | Source-supported aligned claim evidence and later T4b membership |
 | WP-12 | Stop/move and Auto-Pause support | Scientific replacement BLOCKED | Compatible causal short-stop/slow-motion labels and device timing |
@@ -18,24 +18,24 @@ The default Running Heading EKF and Cycling Cartesian CV depended on interim Q/R
 
 The implementation commit `40c7da4` records Flutter analysis with zero issues, 1,046 passing Flutter tests with six skips, and 155 passing Deno tests. These are published checks from that checkpoint. Its independent accuracy and physical performance gates remain open. The scoped Cycling comparator has an adverse phase-plus-code maximum error trade-off (50.76 m direct versus 33.60 m CV); Running lacks matched position truth. [Implementation and checks](https://github.com/DB-Ducbao113/Aetron/commit/40c7da4)
 
-| Required paired result | PRE | POST | State |
+| Required paired result | PRE (`406d701`) | POST (`9f6a36e`) | State |
 |---|---|---|---|
-| Position MAE/RMSE/P95/max, matched support by cohort/mode | Pending T4b | Pending T4b | Pending |
-| GNSS-owned edge conservation on eligible sessions | Pending T4b | Pending T4b | Guard G-b |
-| Independent count/time and scope invariants | Pending T4b | Pending T4b | Guards G-a/G-c |
+| Position MAE/RMSE/P95/max, matched support by cohort/mode | `TuWienBike:phase_code_masked` (2,093 epochs): `4.399 / 5.776 / 12.231 / 33.601 m`; `phase_code_native` (2,113): `4.709 / 6.292 / 14.949 / 33.601 m`; `phase_masked` (785): `3.873 / 4.950 / 7.578 / 20.312 m`; `phase_native` (793): `3.864 / 4.942 / 7.578 / 20.312 m`; `TuWienWalk` (1,535): `2.270 / 2.997 / 4.247 / 19.765 m`; `PedROAM` (2,753): `13.231 / 16.720 / 36.861 / 51.649 m`; Running: 0 RTK epochs | `TuWienBike:phase_code_masked` (2,093 epochs): `4.388 / 5.869 / 12.154 / 50.759 m`; `phase_code_native` (2,113): `4.630 / 6.217 / 13.332 / 50.759 m`; `phase_masked` (785): `3.873 / 4.948 / 7.578 / 20.312 m`; `phase_native` (793): `3.864 / 4.940 / 7.576 / 20.312 m`; `TuWienWalk` (1,535): unchanged; `PedROAM` (2,753): unchanged; Running: 680/680 `accepted_gnss` (`87` SHL epoch streams changed, 0 RTK truth) | Measured (`T4b`; Cycling max spike +17.158 m retained as open D1 trade-off) |
+| GNSS-owned edge conservation on eligible sessions | 286 eligible pure-GNSS baselines; 1,466 inapplicable | **286 / 286 exact match** (`1e-12` m); `gps_live_distance_m` exact across all 1,752 pairs | Guard G-b **PASS** |
+| Independent count/time and scope invariants | Baseline `406d701` | 1,752 / 1,752 step equality; 0 unexpected changes; shared `isStationary` WP-12 coupling flagged by `T6b-pre` | Guards G-a/G-c **PASS** |
 
 ## D2 — Step-distance source fidelity
 
 The historical path used Aetron-fitted Walking/Running coefficients, population means and legacy stride constants. The selected replacement uses the published Pratama Eq. 3 Walking height estimate on valid owner-bound height/group input. Walking without that profile and all Running use available valid Apple cumulative pedometer distance deltas. The remaining step-distance state is `unavailable`, with zero meters credited and steps retained. Cycling excludes pedestrian-derived distance. [Selection and applicability](INITIAL_ALGORITHM_SELECTION.md) · [Original equation and candidate review](WP11_METHOD_SELECTION.md)
 
-The decision applies across indoor and GNSS-outage lanes, independent of cadence. Provenance IDs are `pratama_2012_eq3`, `apple_cmpedometer_distance` and `unavailable`. Eligible native deltas require platform availability and finite nonnegative monotonic cumulative values with per-session baselines. Alternatives reviewed include Tian, Renaudin, Zrenner and Malisoux, whose missing per-step timing, coefficients, same-foot events or independent speed prevent their present live adoption. Historical SLEDataset2/RBDS fitting evidence retains its development role. T3's implementation SHA and check results await publication.
+The decision applies across indoor and GNSS-outage lanes, independent of cadence. Provenance IDs are `pratama_2012_eq3`, `apple_cmpedometer_distance` and `unavailable`. Eligible native deltas require platform availability and finite nonnegative monotonic cumulative values with per-session baselines. Alternatives reviewed include Tian, Renaudin, Zrenner and Malisoux, whose missing per-step timing, coefficients, same-foot events or independent speed prevent their present live adoption. Historical SLEDataset2/RBDS fitting evidence retains its development role. T3 published at `b09980b` with GNSS recovery-boundary fix `78ed461` merged at `9f6a36e` (`flutter analyze --no-pub` 0 issues; `xcrun swiftc -parse` pass; Flutter `1050` pass / `6` skip / `0` fail; Deno `155` pass / `0` fail).
 
-| Required paired result | PRE | POST | State |
+| Required paired result | PRE (`406d701`) | POST (`9f6a36e`) | State |
 |---|---|---|---|
-| Terminal distance error and availability, per mode/cohort | Pending T4b | Pending T4b | Pending |
-| Step count equality on 1,752 IDs | Pending T4b | Pending T4b | Guard G-a |
-| Missing-profile/no-native support loss, including Running | Pending T4b | Pending T4b | Report availability explicitly |
-| Walking worker mismatch counts and new/resolved IDs | Pending T4b | Pending T4b | Guard G-d ceiling 117 |
+| Terminal distance error and availability, per mode/cohort | W: `173` avail / `398` partial / `473` unavail (`Caramaschi:integrated` MAE `44.722 m`; `Caramaschi:partial` MAE `93.758 m` n=57; `ShakeUnlock:sitting` `55/290` false m MAE `11.599 m`, `standing` `53/290` false m MAE `11.567 m`); R: `88` avail / `592` unavail; C: `28` avail | W: `173` avail / `48` partial / `823` unavail (`Caramaschi:integrated` MAE `57.191 m`; `Caramaschi:partial` avail MAE `107.877 m` n=52 / stored `135.467 m` n=57 with 5 unavail; `ShakeUnlock` `0/580 > 0 m`); R: `88` avail / `592` unavail; C: `28` avail | Measured (`T4b` `a44c74c`) |
+| Step count equality on 1,752 IDs | 1,752 pairs | **1,752 / 1,752 exact** across `pre.client`, `post.client`, `pre.worker`, `post.worker` (`Cambridge` MAE `18.436`, `PedEval` `77.389`, `OxfordWPD` `24.0`, `ShakeUnlock` W `77/290` sitting = `986`, `78/290` standing = `976`) | Guard G-a **PASS** (G08 remains **FAIL**) |
+| Missing-profile/no-native support loss, including Running | Null host profile & no native distance; W fallback imputed unsourced meters on `398` W; R native-only (`592` unavail) | `350` W shifted `partial_estimate -> unavailable` (`117` Cambridge, `12` OxfordWPD, `90` PedEval, `18` HAPT, `108` ShakeUnlock, `5` `Caramaschi:partial`); `398` W recorded `step_length_source: 'unavailable'`; `592` R remain `unavailable` | Support loss reported explicitly |
+| Walking worker mismatch counts and new/resolved IDs | `117` disagreements (`3` Cambridge, `108` ShakeUnlock, `6` Caramaschi) | **`6` disagreements** (`0` new, `111` resolved, `6` Caramaschi `inconsistent_recording_distance` retained: `0_9`, `2_0`, `2_2`, `2_7`, `2_8`, `17_4`) | Guard G-d **PASS** (`6 <= 117`) |
 
 ## G08 — Missing-GNSS Walking nuisance
 
@@ -63,9 +63,9 @@ Historical SHL Running indoor F1 is 0.00%, with 169 indoor positives missed in t
 
 Interim speed, acceleration, accuracy, minimum-segment and gap thresholds govern admitted GNSS support and therefore remain a freeze-blocking **EVIDENCE_GAP** after D1. MovingPandas OutlierCleaner/IqrCleaner and TRDM were screened. Whole-trace quantile/batch fitting and unsupported causal or matched-retention benefit leave live replacement open. Required evidence includes labeled outliers/valid fixes, slow motion, turns, short stops and per-mode distance/position/coverage guards, plus the faithful method's input/support contract. The published parameter registry carries the current numerical settings and exact runtime locations. [Parameter registry](ALGORITHM_PARAMETER_REGISTRY.md#wp-02--gps-preprocessing) · [Candidate and negative findings](SCIENTIFIC_METHOD_REPLACEMENT_REPORT.md)
 
-## Remaining completion
+## Campaign status & next closure gates
 
-T4b must fill the D1/D2 tables, exact runtime/command receipt, all four guards and the endpoint weakness table before final T5a closure. The register's blocked entries retain their current evidence limits. Benchmark 1B remains BLOCKED and the physical roster remains NOT TESTED. T6b records the complete candidate configuration and blockers after its dependencies are published. [Benchmark 1B](BENCHMARK_1B_REPORT.md) · [Benchmark 2](BENCHMARK_2_REPORT.md)
+`T4b` (`a44c74c`) closed the D1 and D2 paired measurement cells above and confirmed all four guards (`G-a..G-d`). The register's blocked entries retain their current evidence limits (`G08 FAIL`, `WP-16` 6 retained Caramaschi + 3 unaligned Cambridge ownership trace, `WP-12` including shared `isStationary` coupling in `GpsSmoothingService`, `WP-13`, `WP-02.01`, `WP-10` generic burst gate, `WP-15` official Walking/Cycling Compendium mapping gap). Benchmark 1B remains **BLOCKED** and the physical roster remains **NOT TESTED**. [Core Engine freeze manifest](CORE_ENGINE_FREEZE_MANIFEST.md) · [Benchmark 1B](BENCHMARK_1B_REPORT.md) · [Benchmark 2](BENCHMARK_2_REPORT.md)
 
 ## T7d — Separate live, batch, edge, stillness and iOS-IOD dispositions
 

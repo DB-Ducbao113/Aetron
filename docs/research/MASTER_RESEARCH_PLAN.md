@@ -1112,5 +1112,5 @@ Cập nhật kế hoạch và ledger trước. Tích hợp các thành phần đ
 - [Targeted improvement register](TARGETED_IMPROVEMENT_REGISTER.md)
 - [Benchmark 1B report](BENCHMARK_1B_REPORT.md)
 - [Benchmark 2 report](BENCHMARK_2_REPORT.md)
-- [Core Engine freeze manifest](CORE_ENGINE_FREEZE_MANIFEST.md) — pending T6b.
+- [Core Engine freeze manifest](CORE_ENGINE_FREEZE_MANIFEST.md) (`DEVELOPMENT CANDIDATE — NOT FROZEN`).
 - [Execution coordination board](EXECUTION_COORDINATION_BOARD.md)
