@@ -2,14 +2,18 @@
 
 import argparse
 from collections import Counter
+from contextlib import ExitStack
+from datetime import datetime
 from hashlib import sha256 as digest
 import json
 from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from dataset import sha256
 from global_inputs import cases, load, motion, workout
-from replay import CORE, RECORD, TEST, dart_import, edit, local_directory, replace, run
+from replay import CORE, HERE, RECORD, TEST, WORKER, dart_import, edit, git, local_directory, replace, run
 
 MODES = ("walking", "running", "cycling")
 RESEARCH = Path(__file__).resolve().parents[3] / "docs" / "research"
@@ -179,6 +183,83 @@ List<List<Object?>> finalReplayTrajectory = [];
         }
         return test
 
+
+def project_identical_gps_rows(points):
+    """Apply the persisted GPS identity to identical Isar observations only."""
+    by_key = {}
+    for point in points:
+        stamp = datetime.fromisoformat(point["timestamp"])
+        if stamp.utcoffset() is None:
+            raise ValueError("Archived GPS time must include a time zone")
+        key = (stamp, point["latitude"], point["longitude"])
+        first = by_key.setdefault(key, point)
+        if point != {**first, "timestamp": point["timestamp"]}:
+            raise ValueError("GPS key has different payloads; use the database custody replay")
+    return list(by_key.values())
+
+
+def replay_gps_custody(archive, checkout, output):
+    """Re-run the pinned worker on the same Isar data after exact-key projection."""
+    receipt = load(archive / "post-receipt.json")
+    runtime = receipt["runtime_sha"]
+    if git(checkout, "rev-parse", "HEAD") != runtime or git(checkout, "status", "--porcelain"):
+        raise ValueError(f"GPS custody replay requires a clean checkout of {runtime}")
+    control = archive / "post-results.jsonl"
+    if sha256(control) != receipt["host_result_sha256"]:
+        raise ValueError("Control host result differs from its receipt")
+    archived_client = archive / "post-client.jsonl"
+    projected_counts = Counter()
+    summary = Counter()
+    output.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=output) as scratch, ExitStack() as stack:
+        projected_input = Path(scratch) / "client.jsonl"
+        projected_output = Path(scratch) / "worker.jsonl"
+        with archived_client.open() as source, projected_input.open("w") as target:
+            for line in source:
+                row = json.loads(line)
+                claim = row["worker_input"]
+                points = claim["rawGpsPoints"]
+                projected = project_identical_gps_rows(points)
+                if len(projected) == len(points):
+                    target.write(line)
+                    continue
+                projected_counts[row["id"]] += len(points) - len(projected)
+                claim["rawGpsPoints"] = projected
+                target.write(json.dumps(row, allow_nan=False) + "\n")
+        if (checkout / WORKER).exists():
+            raise ValueError(f"Instrumentation file already exists: {WORKER}")
+        edit(stack, checkout, WORKER, lambda _: (HERE / "worker.ts.in").read_text())
+        with projected_output.open("w") as target:
+            subprocess.run(
+                ["deno", "run", f"--allow-read={projected_input}", "--allow-env",
+                 WORKER, str(projected_input)],
+                cwd=checkout, stdout=target, check=True,
+            )
+        for previous, current in zip(cases(control), cases(projected_output), strict=True):
+            identifier = previous["id"]
+            before_worker = previous.pop("worker")
+            after_worker = current.pop("worker")
+            if previous != current:
+                raise ValueError(f"GPS custody projection changed archived client data: {identifier}")
+            if identifier not in projected_counts and before_worker != after_worker:
+                raise ValueError(f"GPS custody projection changed worker result without duplicates: {identifier}")
+            summary["paired_worker_results"] += 1
+            summary["changed_worker_results"] += before_worker != after_worker
+            summary["control_distance_disagreements"] += not before_worker["equal_at_mm"]
+            summary["projected_distance_disagreements"] += not after_worker["equal_at_mm"]
+        results = output / "gps-custody-results.jsonl"
+        projected_output.replace(results)
+    (output / "gps-custody-receipt.json").write_text(json.dumps({
+        "worker_runtime_sha": runtime,
+        "archived_isar_input_sha256": sha256(archived_client),
+        "control_host_result_sha256": receipt["host_result_sha256"],
+        "projected_host_result_sha256": sha256(results),
+        "sessions_with_exact_duplicate_gps_rows": len(projected_counts),
+        "duplicate_gps_rows_removed": projected_counts.total(),
+        **summary,
+    }, indent=2) + "\n")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -191,9 +272,15 @@ def main():
     execute.add_argument("checkout", type=Path)
     execute.add_argument("runtime")
     execute.add_argument("--manifest", type=Path, help="Registered mixed-activity input and reference hashes")
+    custody = commands.add_parser("worker-gps-custody")
+    for name in ("archive", "checkout", "output"):
+        custody.add_argument(name, type=Path)
     args = parser.parse_args()
     if args.command == "prepare":
         prepare(args.development, args.auxiliary, args.output, args.data)
+        return
+    if args.command == "worker-gps-custody":
+        replay_gps_custody(args.archive, args.checkout, args.output)
         return
     root = args.input.resolve()
     manifest = load(root / "input_manifest.json")

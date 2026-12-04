@@ -1,0 +1,29 @@
+{
+  "worker_runtime_sha": "1188b35f3c9685a8fea2be5d46327be46fe3b6a6",
+  "archived_isar_input_sha256": "cfacf3d4c91157343c5c3f0cef1813d984b511d78c374343e37b336e6fe918dd",
+  "control_host_result_sha256": "09582312300c5e60e7da1c29dec6282e6da886a3d92897b0ec210f0656599b83",
+  "projected_host_result_sha256": "2bbd2e65e76fa2b6a466e4ae5a0767ae5f8fd955c5b50f0d7b445f9cd044b20c",
+  "sessions_with_exact_duplicate_gps_rows": 6,
+  "duplicate_gps_rows_removed": 6,
+  "paired_worker_results": 1752,
+  "changed_worker_results": 6,
+  "control_distance_disagreements": 117,
+  "projected_distance_disagreements": 111,
+  "scope": "Exposed Benchmark 1A worker-only replay using identical persisted GPS keys",
+  "unchanged_client_records": 1752,
+  "unchanged_worker_counts_time_and_energy": 1752,
+  "caramaschi": {
+    "reconciled_sessions": 6,
+    "control_reason": "inconsistent_recording_distance",
+    "projected_reason": "client_recording_distance_preserved"
+  },
+  "residual": {
+    "reason": "mixed_or_step_claim_not_corroborated_archive_preserved",
+    "ShakeUnlock:sitting": 55,
+    "ShakeUnlock:standing": 53,
+    "Cambridge": 3,
+    "zero_whole_supported_seconds": 102,
+    "positive_supported_milliseconds_but_above_existing_speed_bound": 9
+  },
+  "protected_evaluation_opened": false
+}

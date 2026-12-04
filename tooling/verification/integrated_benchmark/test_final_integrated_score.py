@@ -1,9 +1,28 @@
 import unittest
 
 from final_score import EXPECTED, differences, measure, report_hapt, same
+from final_replay import project_identical_gps_rows
 
 
 class FinalIntegratedScoreTest(unittest.TestCase):
+    def test_projects_only_exact_postgres_gps_key_duplicates(self):
+        point = {
+            "timestamp": "2026-12-04T03:00:00.000001Z",
+            "latitude": 45,
+            "longitude": 0,
+            "device_source": "geolocator_position_stream",
+        }
+        same_instant = {**point, "timestamp": "2026-12-04T04:00:00.000001+01:00"}
+        coordinate_conflict = {**point, "longitude": 1}
+        separate_microsecond = {**point, "timestamp": "2026-12-04T03:00:00.000002Z"}
+        gps = [point, same_instant, coordinate_conflict, separate_microsecond]
+        self.assertEqual(
+            project_identical_gps_rows(gps), [point, coordinate_conflict, separate_microsecond]
+        )
+        self.assertEqual(len(gps), 4)
+        with self.assertRaisesRegex(ValueError, "different payloads"):
+            project_identical_gps_rows([point, {**point, "device_source": "recovery"}])
+
     def test_cycling_dispatch_must_match_the_profile_for_the_runtime_pin(self):
         row = {
             "id": "cycling/fixture",
