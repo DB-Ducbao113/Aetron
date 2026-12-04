@@ -4,13 +4,13 @@
 **Master plan:** [MASTER_RESEARCH_PLAN.md](MASTER_RESEARCH_PLAN.md)  
 **Thesis:** A Mobile Fitness Tracking Application for Indoor and Outdoor Activities  
 **Baseline:** f06a8a39d031115b739c81f4ad3d3da1efeff6df  
-**Plan version:** v2.0 · Incremental Algorithm Selection and Integration. Historical v1.1 plan pin: `8cc0fa51a98c42ea180c1042a21acdde9ea717c9`.
+**Plan version:** v2.1 · Evidence-Driven Incremental Algorithm Selection and Targeted Improvement. Previous plans: v2.0 at `08e27ea`, v1.1 at `8cc0fa51a98c42ea180c1042a21acdde9ea717c9`.
 
 **Last updated:** 2026-12-04
 
 **WP-05 isolated scientific benchmark, 2026-12-04.** Ready for owner review. Six Stage 5 arms scored all 183 eligible Timed Walk tracks on the later Dryad v6 release. The independent implementations agreed on the selected fixes and differed by at most `1.82e-8 m` in terminal distance. Eight spherical numerical cases and 46 existing GPS regressions passed. Exact Salvi, Caramaschi and Ogris reproduction remains blocked on original trial membership, inputs or executable methods. Candidate adoption, protected G06 and the physical gate remain pending. [Scientific report](WP05_SCIENTIFIC_REPRODUCTION_REPORT.md) · [Data, source and execution receipts](wp05_scientific_reproduction/README.md)
 
-**Active work:** Incremental component implementation on `ekf`. P8 readiness accepted, physical execution awaiting owner (all 14 NOT TESTED).
+**Active work:** Continue eligible runtime integration and targeted Benchmark 1A improvements from `9184ca9` on `origin/ekf`. P8 readiness accepted, physical execution awaiting owner (all 14 NOT TESTED).
 
 **Overall status:** P0 ACCEPTED; P1–P7 ACCEPTED WITH RESTRICTIONS. P8 autonomous readiness accepted (§5.27), physical execution pending owner availability. Provisional thesis accepted with minor documentation correction (§5.28); final P9 gated. Active EC-P6-03 and Xu FAIL, D1/prototype activation deferred, Running owner decision pending, G08 FAIL, Z3/G06 BLOCKED, release BLOCKED.
 
@@ -100,6 +100,18 @@ The unchanged scorer verified 214 Walking, 28 Running and 1,440 Cycling configur
 | P8 | iPhone functional validation | P7 | READINESS ACCEPTED — PHYSICAL PENDING | §5.27; R01–R03, all14 NOT TESTED |
 | P9 | Thesis closure | P7–P8 | PROVISIONAL DRAFT ACCEPTED — FINAL GATED | §5.28; TH-DRAFT-01, physical P8 pending |
 
+### Current evaluation phases
+
+| Phase | Current evidence and gate |
+|---|---|
+| Initial Core Engine | The existing integrated engine is the working baseline at `9184ca9`. It includes verified Fritsch–Carlson S2, NOAA solar context, innovation coordinates and longitude handling, owner-mass validation and platform coordinate admission. The 35 provenance groups below remain the remediation backlog. |
+| Benchmark 1A · Development Dataset | Existing exposed replays are the starting evidence. The registered 1,752-workout host replay is the latest full paired run. The 116-workout GNSS replay is a targeted follow-up. Tests for source formulas, component checks, whole-engine metrics and physical accuracy retain their separate scopes. Repeat the endpoints affected by each change and the full replay at meaningful integration checkpoints. |
+| Improved engine freeze | Pending eligible integrations and decisions on observed Benchmark 1A weaknesses. Pin effective dispatch, source parameters, dependencies, runtime commit and protocols before independent access. |
+| Benchmark 1B · Independent Dataset | **BLOCKED.** No eligible approved protected integrated roster. Reuse the exposure register and preserve the cohort seal. Any cohort exposed and then used to inform changes enters the exposure ledger and cannot serve as untouched evidence for the revised build. [Independent evidence](INDEPENDENT_EVALUATION_REPORT.md) |
+| Benchmark 2 · Real-world Evaluation | **NOT TESTED.** Await physical iPhone and reference collection under the approved protocol. Record the frozen build, device, measured support, ground truth and uncertainty. [Field protocol](app_validation/CLOSURE_PHYSICAL_FIELD_PROTOCOL_20261203.md) |
+
+Benchmark 1A indicates weak Walking nuisance behavior and incomplete stride/cadence support, GNSS display excursions under degraded Cycling input, and poor stationary/indoor classification on the registered Running labels. For each candidate, state the weak endpoint, dependency and improvement objective before an isolated component check. Preserve the published procedure, run affected integration regressions and repeat the relevant development measurement. Retain or reject from those receipts. The historical factorial results remain evidence. New interaction tests require a specific dependency hypothesis.
+
 ## 3. Component implementation ledger
 
 Status describes the most advanced evidenced checkpoint for the stated component scope. `BLOCKED` records the exact missing prerequisite and preserves the last demonstrated milestone.
@@ -139,7 +151,9 @@ A report or benchmark alone cannot complete a component. An unsupported runtime 
 
 **WP-03/04 live longitude verification.** A short crossing of ±180° froze the Running marker and displaced the Cycling estimate toward 21°W in the eastbound fixture. Both live filters now wrap the origin-relative longitude difference before projection and normalize the inverse longitude. The fixture compares eastbound and westbound crossings with the same motion at 0°, within `1e-9°`. Both tests failed on `50176c3`, then passed within **47/47** targeted GNSS tests. Flutter analysis had zero issues. The local projection domain, unsupported measurement parameters and standalone comparators retain their own limitations. [Longitude wrapping convention](https://proj.org/en/stable/usage/projections.html#longitude-wrapping)
 
-### Exposed PRE/POST Core Engine replay · 2026-12-04
+<a id="exposed-prepost-core-engine-replay--2026-12-04"></a>
+
+### Benchmark 1A exposed PRE/POST Core Engine replay · 2026-12-04
 
 **Exposed host replay complete.** PRE reuses the verified `c331512` receipt. Its Dart/Swift, Android, worker, assets and dependencies match the pre-integration plan checkpoint `08e27ea`. POST ran from the clean detached runtime `ab64dbe`, including the `50176c3` integration. Both pins used the same frozen label-free input and separate scoring reference, ordinary dispatch, and the actual Record → native Isar → Deno worker path. The comparison verified **1,752/1,752** completed records, readbacks and worker results per pin. [Paired machine receipt](incremental_integration_replay_20261204.json) · [Registered dataset and hashes](final_integrated_system_input_manifest.json)
 

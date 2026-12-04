@@ -3,11 +3,11 @@
 **Research direction:** Context-Aware Recursive Bayesian Estimation for Indoor and Outdoor Activity Tracking  
 **Hướng nghiên cứu:** Ước lượng Bayes đệ quy nhận biết ngữ cảnh cho theo dõi hoạt động trong nhà và ngoài trời.  
 **Thesis title (unchanged):** A Mobile Fitness Tracking Application for Indoor and Outdoor Activities  
-**Official research methodology:** Incremental Algorithm Selection and Integration<br>
-**Version:** 2.0 · 2026-12-04<br>
+**Official research methodology:** Evidence-Driven Incremental Algorithm Selection and Targeted Improvement<br>
+**Version:** 2.1 · 2026-12-04<br>
 **Branch:** ekf  
 **Research baseline:** f06a8a39d031115b739c81f4ad3d3da1efeff6df  
-**Status:** Implementation continuation on `ekf`. The execution ledger records component evidence, historical decisions and outstanding acceptance gates.
+**Continuation checkpoint:** `9184ca9` on `origin/ekf`. The initial engine, development evidence, and outstanding acceptance gates are tracked in the execution ledger.
 
 **Reading order:** Part A — governance and overview; Part B — complete detailed Vietnamese execution plan. Both apply; Part B expands existing scope and identifiers.
 
@@ -25,7 +25,7 @@ The proposed Cartesian constant-velocity Bayesian framework and the current head
 | Physical device testing | One iPhone, three workout records in one possible field outing, 14 representative scenarios distributed across modes |
 | Primary data collection | No large-scale data collection, recruitment, RTK purchase or laboratory calorimetry required |
 | Application | Preserve existing UI/UX, product behavior, storage and backend contracts unless evidence-supported core changes are necessary |
-| Research strategy | Reuse completed evidence and integrate eligible components incrementally |
+| Research strategy | Select suitable source-backed components, integrate incrementally, measure development weaknesses and improve the responsible components |
 | Exclusions | Android field validation, population-level accuracy claims, unsupported indoor cycling distance, clinical energy-expenditure validation |
 
 The 2026-12-03 owner-approved architecture-aware factorial study completed 648 Walking, 270 Running and 1,440 Cycling configurations on the corresponding frozen cohorts. The study and original exhaustive registry preserve the exposed development evidence. Use the factorial results when they answer a component question under the current workflow. [Frozen protocol](ARCHITECTURE_AWARE_FACTORIAL_PROTOCOL.md) · [Registered configurations](architecture_factorial_registry_20261203.json)
@@ -69,22 +69,39 @@ Classify each component by the responsibility under review. A work package can c
 
 Scientific equations, coefficients, thresholds, model parameters and conditions need traceable provenance appropriate to the sensors, activity, estimand and runtime. Record mathematical equivalence, faithful reproduction, adaptation and engineering design at their actual scope. Independent parameter fitting, arbitrary calibration or threshold adjustment, and unsupported transfer between Walking, Running and Cycling are prohibited.
 
-Apply the relevant steps in order and credit satisfactory prior evidence at its recorded scope.
+Credit satisfactory prior evidence at its recorded scope. Use the following sequence for the initial engine and its evaluation.
 
-1. **Literature Review** — identify the measurement problem, sources and assumptions.
-2. **Candidate Screening** — check input availability, activity and causal applicability, parameters, artifact/license availability and product requirements.
-3. **Reference Reproduction** — reproduce the published protocol when possible or build a labeled equation/reference oracle. Record unavailable evidence and negative findings.
-4. **Dart Implementation** — port or reuse eligible code, including the Swift or worker boundary where required by the actual call path.
-5. **Numerical Equivalence** — verify calculations and behavior against the pinned reference within justified tolerances.
-6. **Comparative Component Benchmark** — use frozen, matched development inputs when a comparative decision is needed. Track failures, coverage, latency and applicable strata.
-7. **Algorithm Selection** — record decision, source, parameter values, applicability, trade-offs and limitations. Ranking alone cannot justify adoption.
-8. **Integration and Regression Testing** — wire the selected method into the real `ekf` path, verify affected runtime and persistence contracts, record the tests and commit, and freeze the verified configuration.
+1. **Literature Review** — trace the measurement problem, available source methods, assumptions and existing evidence.
+2. **Establish Algorithm Selection Criteria** — record task requirements and applicable criteria in §5 before screening.
+3. **Screen and Select Suitable Published Algorithms** — choose eligible methods for each component using the source and application contract. Retain verified standard mathematics and legitimate engineering designs.
+4. **Reproduce Original Methods** — replay original artifacts and datasets where available. Record missing artifacts and the permitted evidence scope.
+5. **Implement Faithfully in Dart** — reuse existing ports where equivalent. Preserve source parameters and procedures and the required Swift or worker interfaces.
+6. **Verify Numerical and Behavioral Equivalence** — compare against pinned reference calculations and behavior, including missing-input and causal boundaries.
+7. **Integrate the Initial Core Engine** — wire verified components into the actual Record, storage and worker paths as applicable. Freeze each accepted component at its implementation checkpoint.
+8. **Benchmark 1A — Development Dataset** — evaluate the integrated initial engine on registered existing development cohorts.
+9. **Diagnose Weaknesses and Make Targeted Improvements** — apply the loop below to measured weaknesses and their dependencies.
+10. **Freeze the Improved Core Engine** — pin the runtime commit, algorithm dispatch, model artifacts, parameters, build and evaluation protocols.
+11. **Benchmark 1B — Independent Dataset** — evaluate the frozen engine on eligible protected data under the approved custody protocol.
+12. **Benchmark 2 — Real-world Evaluation** — collect and assess physical-device evidence against appropriate ground truth under §11.
 
-Standard methods need no competing arms when mathematical and implementation verification suffice. Use one method across activities when the source assumptions and evidence apply. For custom engineering, verify functionality and ownership. Mark inapplicable steps with a reason. An unsupported baseline may remain temporarily to preserve runtime behavior while the scientific finding stays open.
+Choose suitable source-backed methods before extensive system benchmarking. A verified standard method or a single suitable published method can satisfy a stage. Engineering decisions require contract and regression evidence. Preserve necessary runtime behavior where a replacement is blocked, with the exact open finding and evidence needed.
 
-Reuse the [125 classified findings](SCIENTIFIC_PARAMETER_PROVENANCE_AUDIT.md), [55-group remediation report and 37-group reopened backlog](https://github.com/DB-Ducbao113/Aetron/blob/fbc6dad/docs/research/SCIENTIFIC_PARAMETER_PROVENANCE_REMEDIATION.md), literature and source artifacts, existing datasets and harnesses, author reproductions, Python/Java/MATLAB/Dart implementations, WP-06/07/10/11 selections and existing integration tests. Repeat a completed experiment only to verify changed implementation, investigate an identified methodological flaw, or answer a specific unresolved question.
+### Targeted improvement after Benchmark 1A
 
-Freeze metrics, tolerances, membership and selection rules before scoring. Keep development selection data separate from protected final evaluation, including participant/session/device overlap. Use matched timestamps and independent ground truth only at evaluation. Preserve benchmarks, exclusions, failures and uncertainty. Commit only redistributable evidence and reproducible summaries. Protect personal traces and restricted datasets.
+1. Diagnose the responsible component and its dependencies.
+2. Establish a specific improvement objective and the guard metrics.
+3. Search for suitable published alternatives, starting with the existing literature and results.
+4. Screen candidates against §5.
+5. Verify the source implementation and numerical or behavioral equivalence.
+6. Run an isolated Component Benchmark on matched development inputs.
+7. Select and integrate an eligible replacement.
+8. Run the affected integration and regression tests.
+9. Repeat the relevant Benchmark 1A measurements.
+10. Retain or reject the replacement based on the evidence and record the rationale and trade-offs.
+
+Keep unrelated components fixed. Conduct an interaction experiment only for a specific dependency or interaction hypothesis. The historical exhaustive factorial search is complete and remains available for evidence reuse. Targeted improvement selects better-supported methods with their published parameters and procedures. Independent fitting and arbitrary threshold or coefficient adjustment are prohibited.
+
+Reuse the [125 findings](SCIENTIFIC_PARAMETER_PROVENANCE_AUDIT.md), the [55-group remediation evidence and current 35-group backlog](SCIENTIFIC_PARAMETER_PROVENANCE_REMEDIATION.md), literature reviews, implementations, source reproductions, dataset and benchmark receipts, integrated replays and regressions. Treat the 35 groups as a remediation backlog. Preserve existing results and negative findings. Repeat prior work only to verify changed code, investigate a methodological flaw or answer a specific unresolved question.
 
 ## 5. Paper selection and feasibility
 
@@ -94,18 +111,20 @@ A candidate must have a credible and traceable source, a clear method, relevance
 
 Preference: public original dataset + labels + author code > public original dataset + full method > reference code without original data (independent evaluation only) > incomplete artifacts. Exclude methods requiring inaccessible sensors or large primary studies unless a suitable public-data alternative exists. Do not discard useful theoretical references merely because they lack empirical datasets.
 
-### 5.2 Proposed selection rubric (not a scientific standard)
+### 5.2 Initial selection criteria
 
-| Criterion | Weight |
-|---|---:|
-| Scientific credibility | 15 |
-| Business relevance | 15 |
-| Benchmark and dataset availability | 25 |
-| Reproducibility | 25 |
-| iOS feasibility | 10 |
-| Solo-thesis resource feasibility | 10 |
+| Criterion | Decision evidence |
+|---|---|
+| Scientific provenance | Traceable source, equations, parameters and author-defined procedure in the intended domain. |
+| Reproducibility | Pinned artifacts, license, environment, compatible original test protocol or a documented reference oracle and limitation. |
+| Sensor and input compatibility | Required channels, units, sampling, timing, missingness, and metadata actually available at the runtime call site. |
+| Activity compatibility | Source handling of the relevant activity, intensity, carry condition, and indoor/outdoor context. |
+| Real-time feasibility | Causal availability, batching and publication delay against the component requirement. |
+| Computational cost | Expected and measured cost where applicable, including CPU, memory and latency on the target path. |
+| Published performance | Compatible endpoints, cohorts, baselines, uncertainty and adverse cases. |
+| Integration compatibility | Ownership, interface and persistence contracts, required functionality, coverage and affected regressions. |
 
-85–100 priority; 70–84 candidate; 50–69 conditional; below 50 low priority. Hard checks override scoring. Record the rationale per criterion; scores are planning aids, not evidence of accuracy.
+Record each relevant criterion and the reason for selection, conditional use or deferral. Hard checks override rankings. The earlier weighted rubric remains historical evidence.
 
 ### 5.3 Required Paper Research Card
 
@@ -148,7 +167,19 @@ Keep Y→Y' and Y'→Z1 separate to distinguish original reproducibility from po
 | B07 | End-to-end runtime replay |
 | B08 | iPhone functional and limited performance verification |
 
-B01–B07 are automated when feasible. B08 applies at system level. Not every method requires every type: document N/A and rationale. Record test counts, units, sample/cohort counts, uncertainty and run IDs.
+B01–B08 retain their historical evidence identifiers. Benchmark 1A, 1B and 2 describe the evaluation phases. Apply the relevant evidence types, record any inapplicable checks and rationale, and freeze metrics, tolerances, membership, support and decision rules before scoring. Keep ground truth with the evaluator and report exclusions, uncertainty and failures.
+
+### Benchmark 1A — Development Dataset
+
+Reuse the existing registered development cohorts and runtimes to evaluate the integrated Core Engine. Measure position, distance, step-count, cadence and step-length accuracy where supported by matched references. Measure stationary and moving-state detection, indoor/outdoor classification, measurement coverage, and processing latency. Evaluate energy estimates where valid energy references exist and report table and formula verification at their own scope. Record endpoints with insufficient reference or input support. Identify weak endpoints and trace them through the responsible components and dependencies. Repeat affected metrics after a targeted change. Run full integrated PRE/POST replay at meaningful integration checkpoints.
+
+### Benchmark 1B — Independent Dataset
+
+Freeze the approved engine, parameters, build and evaluation protocol before accessing protected evaluation payloads. Follow the registered cohort, prior-exposure, matching and custody checks. Benchmark 1B estimates generalization. Algorithm selection, tuning and diagnostic improvement use development data. If a subsequent algorithm change is required, record the exposure and remove that cohort from untouched independent status. Identify an eligible, unexposed cohort and freeze the revised engine before its independent evaluation. Preserve the results for the original frozen engine.
+
+### Benchmark 2 — Real-world Evaluation
+
+Evaluate the frozen Aetron build on physical devices using the approved [field protocol](app_validation/CLOSURE_PHYSICAL_FIELD_PROTOCOL_20261203.md) and §11. Record ground truth appropriate to each claimed endpoint, including reference instrument, calibration, timing and uncertainty. Keep device functional acceptance and measurement error at their recorded scopes. Finalize the mobile and backend acceptance evidence before release.
 
 ### 6.1 Acceptance criteria
 
@@ -225,11 +256,11 @@ Priority gaps: running GNSS distance with reference distance/trajectory; high-ra
 | P4 IOD | WP-13 | iOS-specific model and advisory/active decision |
 | P5 Orchestration | WP-14 | Depends on selected GNSS/motion/IOD components; transition and distance accounting tests |
 | P6 Metrics/persistence | WP-15–16 | Consistent record/save/worker with accuracy evidence separate |
-| P7 Scientific regression | Freeze selected algorithms/config, run final held-out benchmark, ablation and all impacted regression tests | Reproducible final evidence package; no unresolved critical measurement defects |
-| P8 iOS functional validation | Three Record sessions, 14 distributed scenarios | Device report with PASS/FAIL/NOT TESTED |
+| P7 Scientific regression | Use Benchmark 1A to diagnose weaknesses, verify targeted changes, freeze the improved engine and run Benchmark 1B after custody approval | Frozen runtime and reproducible development and independent evidence within their scopes |
+| P8 Real-world evaluation | Benchmark 2 on the frozen build under the approved physical protocol, including three Record sessions and 14 scenarios | Device evidence with ground truth, uncertainty and PASS/FAIL/NOT TESTED dispositions |
 | P9 Thesis closure | Trace results to claims; update thesis and limitations | Final report, decision register and versioned evidence |
 
-The phase map preserves the dependency graph. WP-01 feeds WP-02–04. GNSS admission and state estimation feed WP-05, WP-06 and WP-12. WP-07/08 feed WP-09/10 and WP-10 feeds WP-11. WP-13 provides advisory context to WP-14. WP-14 preserves source authority for WP-15/16. Independent components can proceed while a dependent measurement remains blocked. The final replay uses the integrated, frozen configuration.
+The phase map preserves the dependency graph. WP-01 feeds WP-02–04. GNSS admission and state estimation feed WP-05, WP-06 and WP-12. WP-07/08 feed WP-09/10 and WP-10 feeds WP-11. WP-13 provides advisory context to WP-14. WP-14 preserves source authority for WP-15/16. Independent components can proceed while a dependent measurement remains blocked. Use affected Benchmark 1A measurements after each targeted change and a full integrated replay at meaningful checkpoints. Benchmark 1B and Benchmark 2 use the frozen improved configuration.
 
 | WP | Implementation continuation |
 |---|---|
@@ -310,14 +341,14 @@ Final release conditions:
 - Every important measurement decision has provenance, applicable evidence and documented limitations.
 - Original-paper claims have direct same-protocol comparison and justified tolerance; unavailable artifacts are clearly labeled.
 - Independent data evaluation covers all supported modes to the extent appropriate datasets exist; missing mode-specific evidence restricts accuracy claims.
-- Freeze the eligible integrated components and compare full Core Engine PRE and POST over matched inputs. Report distance, position, steps, cadence, duration, coverage, latency and applicable energy estimates, with per-mode support and failures. Complete independent field validation with appropriate ground truth and the mobile and backend acceptance gates.
+- Complete Benchmark 1A and the affected targeted comparisons. Freeze the improved Core Engine and complete Benchmark 1B and Benchmark 2 under their evidence and custody protocols. Complete mobile and backend acceptance before merging to `main` or deploying production.
 - Three iPhone records and 14 scenarios documented with actual outcomes and retest where required.
 - Thesis distinguishes original method reproduction, independent benchmark, engineering adaptation and functional verification. No population-level or physiological accuracy claims unsupported by evidence.
 - Historical unified research direction and thesis title remain intact; architecture claims reflect actual selected methods, not unimplemented plans.
 
 ## 14. Current execution
 
-Publish this plan and ledger first. Continue code integration from the existing research branches and evidence. Track the affected runtime path, parity, applicable component benchmark, regressions, remaining blockers and the published commit for each checkpoint. Use the latest implementation ledger for next steps.
+Publish this plan and ledger, then continue runtime implementation from the existing evidence. Keep the verified `ekf` components and close eligible slices independently. Use the registered integrated replays as the starting Benchmark 1A evidence. Track the weak endpoint, responsible component, isolated evidence, affected runtime results, remaining blockers and published commit at each checkpoint. Benchmark 1B and Benchmark 2 remain subject to their freeze and acceptance gates.
 
 ### Methodology references
 
@@ -339,7 +370,7 @@ Phần B giữ nghiệp vụ, tiêu chí, giao thức và kết quả lịch s�
 
 **Unified research direction:** Context-Aware Recursive Bayesian Estimation for Indoor and Outdoor Activity Tracking — Ước lượng Bayes đệ quy nhận biết ngữ cảnh cho theo dõi hoạt động trong nhà và ngoài trời.
 
-**Phương pháp nghiên cứu chính thức:** Incremental Algorithm Selection and Integration (lựa chọn và tích hợp thuật toán theo từng thành phần). Design Science Research là khung thiết kế luận văn.
+**Phương pháp nghiên cứu chính thức:** Evidence-Driven Incremental Algorithm Selection and Targeted Improvement (lựa chọn thuật toán theo từng thành phần và cải tiến có mục tiêu dựa trên bằng chứng). Design Science Research là khung thiết kế luận văn.
 
 Giữ tên luận văn và hướng nghiên cứu theo [UNIFIED_RESEARCH_DIRECTION.md](../plans/UNIFIED_RESEARCH_DIRECTION.md). Bayesian estimation là khung nghiên cứu tổng quát: GNSS ngoài trời, bước/PDR khi thiếu GNSS, stationary/moving và indoor/outdoor là trạng thái/ngữ cảnh. Kiểm chứng H1–H4; không giả định mọi giả thuyết đúng. Mô hình heading-based EKF hiện tại và ứng viên Cartesian CV Unified Bayesian Estimator là khác nhau. Không tuyên bố toàn bộ mô hình thống nhất đã chạy live nếu chưa chứng minh call path. Việc ghép nhiều paper là đóng góp thiết kế hệ thống Aetron, không phải tái lập một paper duy nhất. Không ép thuật toán bước, spline, MET, lưu trữ phải thuộc họ Kalman.
 
@@ -439,7 +470,7 @@ Scientific Algorithm cần paper/đặc tả toán học; Engineering Logic cầ
 
 ### B03.3. Rubric và hard gates
 
-Credibility 15, business relevance 15, dataset/benchmark availability 25, reproducibility 25, iOS feasibility 10, solo-thesis feasibility 10. 85–100 ưu tiên; 70–84 ứng viên; 50–69 có điều kiện; dưới 50 không ưu tiên. Đây là rubric dự án, không phải tiêu chuẩn khoa học; hard gates override điểm.
+Rubric lịch sử: credibility 15, business relevance 15, dataset/benchmark availability 25, reproducibility 25, iOS feasibility 10, solo-thesis feasibility 10. Dùng tiêu chí hiện hành tại §5.2 cho vòng lựa chọn và cải tiến tiếp theo.
 
 | Artifact class | Quyết định |
 |---|---|
@@ -838,6 +869,8 @@ Không dùng một Record walking để chứng minh chạy/đạp đã được
 
 ## B09. Full execution roadmap
 
+Các mục P0–P9 dưới đây giữ phạm vi và hồ sơ lịch sử. Quy trình thực hiện tiếp theo tại §4. Benchmark 1A dùng dữ liệu development để phát hiện điểm yếu, sau đó cải tiến từng thành phần. Đóng băng cấu hình trước Benchmark 1B trên tập independent đủ điều kiện. Benchmark 2 đo trên thiết bị thật theo giao thức hiện trường đã duyệt.
+
 ### P0 — Baseline & Scientific Audit (hồ sơ lịch sử)
 - [ ] Pin HEAD, dirty state, dependency/tool versions, flags.
 - [ ] Read repository policies, research direction, reports, existing SDDs/tests.
@@ -858,7 +891,7 @@ Không dùng một Record walking để chứng minh chạy/đạp đã được
 
 ### P2 — GNSS (WP-02–06)
 - [ ] P01/P02 threshold/provenance and reference verification.
-- [ ] Full estimator comparison on matched data.
+- [ ] Compare eligible estimators on matched development inputs for the affected endpoint.
 - [ ] Distance replay and mode-specific coverage.
 - [ ] P03 reconstruction/display-only decision.
 - [ ] Original/independent/ablation results and review.
@@ -891,8 +924,9 @@ Không dùng một Record walking để chứng minh chạy/đạp đã được
 
 ### P7 — Final Scientific Regression
 - [ ] Freeze final code/config/parameters/holdout.
-- [ ] Reproduce original and independent comparative benchmarks.
-- [ ] H1–H4 ablation and integrated replay; retain negative results.
+- [ ] Dùng Benchmark 1A và kiểm chứng thành phần để xử lý điểm yếu liên quan.
+- [ ] Ghi kết quả bất lợi và chỉ kiểm tương tác có giả thuyết cụ thể.
+- [ ] Chạy Benchmark 1B để đánh giá generalization của cấu hình đã khóa.
 - [ ] Run affected/full regression and resolve critical failures.
 - [ ] Final evidence package with reproducible manifests.
 **Exit:** review-approved scientific evidence within claims.
@@ -900,7 +934,7 @@ Không dùng một Record walking để chứng minh chạy/đạp đã được
 ### P8 — iPhone Functional Validation
 - [ ] Final build fingerprint, device/setup.
 - [ ] Walking 8, Running 3, Cycling 3 scenarios.
-- [ ] Evidence per scenario/core workflow, fix and impacted retest.
+- [ ] Benchmark 2 với ground truth phù hợp, evidence theo scenario/core workflow và retest liên quan.
 **Exit:** iPhone Test Report with PASS/FAIL/NOT TESTED.
 
 ### P9 — Thesis & Research Closure
@@ -992,7 +1026,7 @@ Reuse existing docs/research, docs/plans, tooling/benchmark, test and actual the
 
 ### B11.1. Hướng dẫn triển khai trên `ekf`
 
-Đọc cả hai phần của master plan và ledger. Tái sử dụng kiểm toán, tài liệu, mã tham chiếu, dữ liệu và kết quả hiện có. Phân loại thành phần theo §4. Thực hiện các bước phù hợp từ Literature Review đến Integration and Regression Testing. Khi đã đủ chứng cứ, triển khai tại runtime, kiểm tra tương đương nguồn, chạy benchmark và regression liên quan, ghi commit, đóng băng cấu hình đã kiểm chứng và chuyển sang thành phần tiếp theo. Khi bị chặn, ghi điều kiện còn thiếu và tiếp tục các thành phần độc lập.
+Đọc cả hai phần và ledger. Tái sử dụng 35 nhóm mở như backlog khắc phục. Dựa vào §4 để chọn, tái lập, triển khai và kiểm chứng từng thành phần, sau đó tích hợp Core Engine ban đầu. Dùng Benchmark 1A để định vị nguyên nhân và kiểm tra cải tiến có mục tiêu. Giữ cố định thành phần ngoài phạm vi và ghi commit cho mỗi thay đổi đã kiểm chứng. Khi bị chặn, ghi điều kiện còn thiếu và tiếp tục thành phần độc lập.
 
 Giữ chức năng, quy tắc custody, quyết định trước đây và kết quả bất lợi. Không tự fit, không chỉnh ngưỡng tùy ý, không chuyển tham số sang môn khác khi thiếu căn cứ, không tạo số tái lập và không dùng dữ liệu chọn thuật toán cho đánh giá protected.
 
@@ -1046,4 +1080,4 @@ Literature Review traces sources; System Design describes selected actual paths;
 
 ## B14. Triển khai tiếp từ chứng cứ hiện có
 
-Cập nhật kế hoạch và ledger trước. Tích hợp các thành phần đủ điều kiện từ các nhánh nghiên cứu, kiểm chứng tại runtime và đẩy từng checkpoint lên `origin/ekf`. Sau khi đóng băng cấu hình, so sánh PRE/POST của Core Engine, kiểm chứng độc lập tại hiện trường và hoàn tất nghiệm thu mobile/backend theo §13.
+Cập nhật kế hoạch và ledger trước. Tích hợp các thành phần đủ điều kiện và đẩy từng checkpoint đã kiểm chứng lên `origin/ekf`. Dùng dữ liệu development hiện có cho Benchmark 1A và cải tiến theo nguyên nhân. Đóng băng cấu hình trước khi mở dữ liệu Benchmark 1B. Hoàn tất Benchmark 2 trên thiết bị thật và các cổng nghiệm thu mobile/backend theo §13.
