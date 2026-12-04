@@ -3,11 +3,11 @@
 **Research direction:** Context-Aware Recursive Bayesian Estimation for Indoor and Outdoor Activity Tracking  
 **Hướng nghiên cứu:** Ước lượng Bayes đệ quy nhận biết ngữ cảnh cho theo dõi hoạt động trong nhà và ngoài trời.  
 **Thesis title (unchanged):** A Mobile Fitness Tracking Application for Indoor and Outdoor Activities  
-**Execution strategy:** Scientific Revalidation, Algorithm Selection & Public Dataset-Based Evaluation  
-**Version:** 1.1 — 2026-11-30 (full detailed plan; Part B appended)  
+**Official research methodology:** Incremental Algorithm Selection and Integration<br>
+**Version:** 2.0 · 2026-12-04<br>
 **Branch:** ekf  
 **Research baseline:** f06a8a39d031115b739c81f4ad3d3da1efeff6df  
-**Status:** Approved scope; P0 audit pending. No scientific gate is deemed passed solely by approving this plan.
+**Status:** Implementation continuation on `ekf`. The execution ledger records component evidence, historical decisions and outstanding acceptance gates.
 
 **Reading order:** Part A — governance and overview; Part B — complete detailed Vietnamese execution plan. Both apply; Part B expands existing scope and identifiers.
 
@@ -25,7 +25,7 @@ The proposed Cartesian constant-velocity Bayesian framework and the current head
 | Physical device testing | One iPhone, three workout records in one possible field outing, 14 representative scenarios distributed across modes |
 | Primary data collection | No large-scale data collection, recruitment, RTK purchase or laboratory calorimetry required |
 | Application | Preserve existing UI/UX, product behavior, storage and backend contracts unless evidence-supported core changes are necessary |
-| Research strategy | Revalidate and selectively refactor; no wholesale rebuild |
+| Research strategy | Reuse completed evidence and integrate eligible components incrementally |
 | Exclusions | Android field validation, population-level accuracy claims, unsupported indoor cycling distance, clinical energy-expenditure validation |
 
 The 2026-12-03 owner-approved architecture-aware factorial design governs the remaining exposed primary development comparisons. Its initial scope is 648 Walking, 270 Running and all 1,440 Cycling configurations, with the corresponding full frozen cohort per configuration. The original exhaustive registry remains the historical record. Dependency and interaction findings can expand the reduced scope before selection. [Frozen protocol](ARCHITECTURE_AWARE_FACTORIAL_PROTOCOL.md) · [Registered configurations](architecture_factorial_registry_20261203.json)
@@ -55,20 +55,36 @@ Preserve the unified-direction hypotheses H1 (robust/adaptive GNSS estimation), 
 
 This is a business map, not a mandatory folder reorganization. Trace every measurement-affecting rule through its actual runtime call site.
 
-## 4. Research policy (mandatory)
+## 4. Incremental Algorithm Selection and Integration
 
-1. Start from the business problem, not a paper or algorithm name. Reuse existing evidence first.
-2. No unsupported measurement heuristics or arbitrary constants. Every measurement-affecting equation, threshold and rule requires a source, a justified calibration protocol, or an explicitly documented engineering requirement and validation.
-3. Prefer licensed author implementations; otherwise reproduce equations faithfully and verify numerical/behavioral parity. Document all changes in sensor channels, sampling, windowing, causal behavior and parameters.
-4. Distinguish reference code, faithful reimplementation, research adaptation and a proposed method. Engineering glue is allowed; it must not be mislabeled as a published scientific method.
-5. Compare published benchmarks using the same cohort, ground truth, preprocessing, splits and metric definitions. If artifacts are unavailable, record BLOCKED/NOT REPRODUCED, not a fabricated comparison.
-6. Freeze metric definitions, tolerances, split and selection rules before final testing. Fit/tune only on training/validation data. Split by participant/session/device where appropriate; do not leak overlapping windows.
-7. Ground truth is evaluation-only at inference; report coverage, missing samples, excluded sessions, uncertainty, negative findings and all relevant strata.
-8. Use the same input and timestamps for paired comparisons; separate algorithm accuracy from integration, display and persistence.
-9. Benchmark actual Dart/Swift/worker code and current runtime configuration, not only a separate Python demonstration.
-10. No production default replacement until evidence, integration and regression gates pass. Keep the current baseline when candidates fail; if current behavior is defective, document and resolve or explicitly restrict the claim.
-11. No large-scale primary data requirement. Use public datasets with suitable reference labels and report unavailable combinations; synthetic tests verify behavior, not real-world accuracy.
-12. Protect private route data and participant information. Commit only licensed/public redistributable artifacts or anonymized summaries, manifests and reproducible scripts; no raw personal GPS traces, tokens, database backups or restricted datasets.
+Classify each component by the responsibility under review. A work package can contain components in several classes. Preserve the audit's original finding IDs and labels to keep earlier results traceable.
+
+| Classification | Required action |
+|---|---|
+| `STANDARD_METHOD` | Retain suitable standard mathematics and verify the actual implementation. Haversine and Joseph form can close their mathematical scope with numerical checks. |
+| `PUBLISHED_ALGORITHM` | Reproduce the source and faithfully implement the eligible method. Verify numerical or behavioral equivalence, including assumptions and conditions of use. |
+| `ALTERNATIVE_ALGORITHMS` | Screen and compare eligible alternatives under matched inputs, reference support and endpoint definitions. Select using provenance, applicability, coverage, latency and regressions as well as error. |
+| `CUSTOM_ENGINEERING` | Retain Aetron's design authority over architecture, UI, lifecycle, storage, synchronization, sensor orchestration and application workflows. Verify the functional contract and any effect on measurement ownership or coverage. |
+| `CUSTOM_HEURISTIC` | Replace unsupported measurement rules with defensible methods. Record exact blockers and interim runtime behavior while preserving required functionality. |
+
+Scientific equations, coefficients, thresholds, model parameters and conditions need traceable provenance appropriate to the sensors, activity, estimand and runtime. Record mathematical equivalence, faithful reproduction, adaptation and engineering design at their actual scope. Independent parameter fitting, arbitrary calibration or threshold adjustment, and unsupported transfer between Walking, Running and Cycling are prohibited.
+
+Apply the relevant steps in order and credit satisfactory prior evidence at its recorded scope.
+
+1. **Literature Review** — identify the measurement problem, sources and assumptions.
+2. **Candidate Screening** — check input availability, activity and causal applicability, parameters, artifact/license availability and product requirements.
+3. **Reference Reproduction** — reproduce the published protocol when possible or build a labeled equation/reference oracle. Record unavailable evidence and negative findings.
+4. **Dart Implementation** — port or reuse eligible code, including the Swift or worker boundary where required by the actual call path.
+5. **Numerical Equivalence** — verify calculations and behavior against the pinned reference within justified tolerances.
+6. **Comparative Component Benchmark** — use frozen, matched development inputs when a comparative decision is needed. Track failures, coverage, latency and applicable strata.
+7. **Algorithm Selection** — record decision, source, parameter values, applicability, trade-offs and limitations. Ranking alone cannot justify adoption.
+8. **Integration and Regression Testing** — wire the selected method into the real `ekf` path, verify affected runtime and persistence contracts, record the tests and commit, and freeze the verified configuration.
+
+Standard methods need no competing arms when mathematical and implementation verification suffice. Use one method across activities when the source assumptions and evidence apply. For custom engineering, verify functionality and ownership. Mark inapplicable steps with a reason. An unsupported baseline may remain temporarily to preserve runtime behavior while the scientific finding stays open.
+
+Reuse the [125 classified findings](SCIENTIFIC_PARAMETER_PROVENANCE_AUDIT.md), [55-group remediation report and 37-group reopened backlog](https://github.com/DB-Ducbao113/Aetron/blob/fbc6dad/docs/research/SCIENTIFIC_PARAMETER_PROVENANCE_REMEDIATION.md), literature and source artifacts, existing datasets and harnesses, author reproductions, Python/Java/MATLAB/Dart implementations, WP-06/07/10/11 selections and existing integration tests. Repeat a completed experiment only to verify changed implementation, investigate an identified methodological flaw, or answer a specific unresolved question.
+
+Freeze metrics, tolerances, membership and selection rules before scoring. Keep development selection data separate from protected final evaluation, including participant/session/device overlap. Use matched timestamps and independent ground truth only at evaluation. Preserve benchmarks, exclusions, failures and uncertainty. Commit only redistributable evidence and reproducible summaries. Protect personal traces and restricted datasets.
 
 ## 5. Paper selection and feasibility
 
@@ -165,7 +181,7 @@ Sources: [Inventory](AETRON_ALGORITHM_INVENTORY_20261130.md), [Automated validat
 
 ## 8. Research work packages
 
-All WPs must audit existing implementation, complete relevant Paper Cards, establish benchmark feasibility, run applicable B01–B07, decide KEEP/ADOPT/REJECT/DEFER/BLOCKED, then integrate only evidence-supported changes. The table defines the minimum specific scope; sources are candidates to verify, not pre-approved replacements.
+The following table preserves the original WP scope and research questions. Apply the workflow in §4 to each relevant component. Use prior Paper Cards, benchmarks and decisions as evidence. The continuation directions in §10 define the current implementation work.
 
 | WP | Business problem / existing method | Sources and data | Main evaluation / acceptance |
 |---|---|---|---|
@@ -202,7 +218,7 @@ Priority gaps: running GNSS distance with reference distance/trajectory; high-ra
 
 | Phase | Work | Entry / exit deliverable |
 |---|---|---|
-| P0 Baseline and full audit | Freeze source and configs; inventory all decisions, datasets, tests, existing plans; establish registry and tolerances | Source of truth + evidence gap matrix; no runtime changes |
+| P0 Baseline and evidence inventory | Reuse the completed audit, frozen baselines, registry and tolerances | Starting evidence for implementation checkpoints |
 | P1 Sensor contract | WP-01 | Input contract and data adapters validated |
 | P2 GNSS research | WP-02–06 | Paper comparisons, common-input replay, adoption decisions |
 | P3 Motion research | WP-07–12 | Steps, cadence, length and stop/move decisions; high priority Xu and false motion |
@@ -213,7 +229,28 @@ Priority gaps: running GNSS distance with reference distance/trajectory; high-ra
 | P8 iOS functional validation | Three Record sessions, 14 distributed scenarios | Device report with PASS/FAIL/NOT TESTED |
 | P9 Thesis closure | Trace results to claims; update thesis and limitations | Final report, decision register and versioned evidence |
 
-P2, P3 and P4 may run in parallel after P1, with separate write ownership. P5 waits for their decisions. Stop/move integration may need GNSS outputs from P2. Do not interpret priority as permission to bypass prerequisites. Critical risks: GPS distance, Xu running, false motion, Auto-Pause. High: sensor contracts, GNSS stages, Oak adapter, cadence/step length, IOD/fallback. Lower: reconstruction display and already-verified specifications. Optional: map matching/new fusion expansions.
+The phase map preserves the dependency graph. WP-01 feeds WP-02–04. GNSS admission and state estimation feed WP-05, WP-06 and WP-12. WP-07/08 feed WP-09/10 and WP-10 feeds WP-11. WP-13 provides advisory context to WP-14. WP-14 preserves source authority for WP-15/16. Independent components can proceed while a dependent measurement remains blocked. The final replay uses the integrated, frozen configuration.
+
+| WP | Implementation continuation |
+|---|---|
+| WP-01 | Preserve verified sensor contracts. |
+| WP-02 | Resolve unsupported GPS cleaning rules in streaming and batch. |
+| WP-03 | Evaluate and integrate eligible GNSS observation correction. |
+| WP-04 | Evaluate and integrate eligible state-estimation methods on the admitted observations. |
+| WP-05 | Keep verified Haversine arithmetic and resolve unsupported edge-selection rules separately. |
+| WP-06 | Keep verified interpolation components and resolve the Cycling adaptation. |
+| WP-07 | Resolve Forest Oak streaming differences or integrate an eligible replacement. |
+| WP-08 | Preserve native step-count authority and the documented Xu observer. |
+| WP-09 | Address false motion and G08 independently of observer attribution. |
+| WP-10 | Implement defensible cadence on matching count/time support and resolve unsupported burst filtering. |
+| WP-11 | Replace independently fitted step-length coefficients when published methods fit the actual inputs and activity. |
+| WP-12 | Evaluate scientific stillness detection independently of application Auto-Pause workflow. |
+| WP-13 | Integrate eligible environment-classification and solar-position components. |
+| WP-14 | Preserve legitimate sensor orchestration and verify handoffs without double counting. |
+| WP-15 | Implement source-backed activity classification and energy calculations. |
+| WP-16 | Resolve unsupported measurement audit rules and preserve backend architecture. |
+
+The directions specify work to resolve and leave algorithm choices to the evidence.
 
 ## 11. Agreed iPhone field protocol
 
@@ -256,19 +293,13 @@ Use [RESEARCH_EXECUTION_STATUS.md](RESEARCH_EXECUTION_STATUS.md) as the live rev
 | G08 | Z2 actual runtime replay and impacted mode regression |
 | G09 | Traceability, run manifest, reproducible commands and limitations |
 
-Review states: NOT STARTED, IN PROGRESS, READY FOR REVIEW, CHANGES REQUIRED, ACCEPTED, BLOCKED, DEFERRED. A gate status is PASS/FAIL/BLOCKED/N/A/NOT RUN. An accepted WP may have scoped limitations only if the owner explicitly approves the claim restriction; a critical unsupported measurement behavior cannot pass by being documented.
+Component progress uses `NOT_STARTED`, `RESEARCHED`, `VERIFIED`, `SELECTED`, `INTEGRATED`, `COMPLETE`, and `BLOCKED`. The [execution ledger](RESEARCH_EXECUTION_STATUS.md#3-component-implementation-ledger) defines these states and records provenance, implementation, benchmark, and integration evidence in distinct columns. PASS/FAIL/BLOCKED/N/A/NOT RUN remain evidence results. Prior supervisor verdicts remain historical decisions.
 
 ### Agent execution and change control
 
-1. Read existing repository instructions and research documents; report HEAD, working-tree state, relevant files and baseline.
-2. Audit business problem and current method, then verify existing papers and datasets before searching alternatives.
-3. Submit Paper Cards and protocol/tolerance/split for review before final scoring. Do not tune on final holdout.
-4. Reproduce, compare, diagnose deviations and provide per-session results. Select KEEP/ADOPT/REJECT/DEFER/BLOCKED.
-5. Obtain project-owner approval for changing scientific defaults or expanding scope; isolate experiments behind existing flags when feasible.
-6. Integrate approved changes with minimal diff, test actual runtime and affected modes. Do not change layout or unrelated platform features.
-7. Update evidence, provenance, ledger and next action; commit a coherent reviewable change. Never overwrite historical negative results.
+Trace the actual runtime and reuse the completed work. When evidence establishes eligibility, select the method and implement it on `ekf` immediately. Verify against source, run the applicable comparison and integration regression, record the method, parameters, tests and commit, then freeze that component and continue to the next eligible one. Document the exact blocker and leave the gate open where prerequisite evidence is missing. Repeat only checks affected by the change or required to establish acceptance of the new combination.
 
-Supervisor review at each phase/WP checkpoint: inspect diff and effective configuration, verify source/metric alignment, sample evidence and commands, compare with pinned baseline, identify critical failures, issue ACCEPTED/CHANGES REQUIRED/BLOCKED with reasons and next tasks. The owner makes final adoption/release decisions. A commit is not equivalent to accepted scientific evidence. Review is performed when invoked or when an explicitly configured monitoring task runs; this file does not establish background monitoring.
+The owner has authorized evidence-supported implementation and integration on the research branch under this plan. Protected evaluation remains subject to existing membership, custody and protocol review. The owner retains scientific claim and release authority. Scope and release gates still require their existing authorizations. Follow repository synchronization instructions for every checkpoint.
 
 ## 13. Repository deliverables and closure
 
@@ -279,14 +310,14 @@ Final release conditions:
 - Every important measurement decision has provenance, applicable evidence and documented limitations.
 - Original-paper claims have direct same-protocol comparison and justified tolerance; unavailable artifacts are clearly labeled.
 - Independent data evaluation covers all supported modes to the extent appropriate datasets exist; missing mode-specific evidence restricts accuracy claims.
-- Integrated replay checks distance, step fallback, stop/move, IOD, persistence and regression; no unresolved critical measurement error.
+- Freeze the eligible integrated components and compare full Core Engine PRE and POST over matched inputs. Report distance, position, steps, cadence, duration, coverage, latency and applicable energy estimates, with per-mode support and failures. Complete independent field validation with appropriate ground truth and the mobile and backend acceptance gates.
 - Three iPhone records and 14 scenarios documented with actual outcomes and retest where required.
 - Thesis distinguishes original method reproduction, independent benchmark, engineering adaptation and functional verification. No population-level or physiological accuracy claims unsupported by evidence.
 - Historical unified research direction and thesis title remain intact; architecture claims reflect actual selected methods, not unimplemented plans.
 
-## 14. Initial action
+## 14. Current execution
 
-Begin P0, not a rewrite. Audit all current runtime paths and existing evidence at the pinned baseline; validate dataset/benchmark availability; identify stale reports, missing artifacts and critical regressions. Submit the inventory/gap matrix and ordered WP assignments before changing algorithm defaults.
+Publish this plan and ledger first. Continue code integration from the existing research branches and evidence. Track the affected runtime path, parity, applicable component benchmark, regressions, remaining blockers and the published commit for each checkpoint. Use the latest implementation ledger for next steps.
 
 ### Methodology references
 
@@ -300,7 +331,7 @@ All scoring weights, suggested tolerances, phase names and gate structures are p
 
 # PHẦN B — MASTER PLAN CHI TIẾT TIẾNG VIỆT
 
-Bản mở rộng ngày 30/11/2026 theo yêu cầu chủ dự án. Phần A được giữ nguyên để agent đã nhận P0 tiếp tục làm việc. Phần B bổ sung đầy đủ nghiệp vụ, tiêu chí, giao thức, tasks, đầu ra và nghiệm thu. Giữ nguyên các ID P0–P9, WP-01–16, B01–08, G01–09, F01–14. Không restart P0, không ghi đè tiến độ của agent, không thay đổi thuật toán production trong P0.
+Phần B giữ nghiệp vụ, tiêu chí, giao thức và kết quả lịch sử của P0–P9, WP-01–16, B01–08, G01–09 và F01–14. Với công việc hiện tại, áp dụng quy trình triển khai tại §4, §10, §12 và ledger. Tái sử dụng P0 và các benchmark đã hoàn tất.
 
 ## B01. Phạm vi và định hướng chính thức
 
@@ -308,9 +339,7 @@ Bản mở rộng ngày 30/11/2026 theo yêu cầu chủ dự án. Phần A đư
 
 **Unified research direction:** Context-Aware Recursive Bayesian Estimation for Indoor and Outdoor Activity Tracking — Ước lượng Bayes đệ quy nhận biết ngữ cảnh cho theo dõi hoạt động trong nhà và ngoài trời.
 
-**Methodology:** Research-Driven Software Engineering with Scientific Traceability and Empirical Validation; Public Dataset-Based Algorithm Evaluation.
-
-**Execution strategy:** Scientific Revalidation, Algorithm Selection & Selective Refactoring.
+**Phương pháp nghiên cứu chính thức:** Incremental Algorithm Selection and Integration (lựa chọn và tích hợp thuật toán theo từng thành phần). Design Science Research là khung thiết kế luận văn.
 
 Giữ tên luận văn và hướng nghiên cứu theo [UNIFIED_RESEARCH_DIRECTION.md](../plans/UNIFIED_RESEARCH_DIRECTION.md). Bayesian estimation là khung nghiên cứu tổng quát: GNSS ngoài trời, bước/PDR khi thiếu GNSS, stationary/moving và indoor/outdoor là trạng thái/ngữ cảnh. Kiểm chứng H1–H4; không giả định mọi giả thuyết đúng. Mô hình heading-based EKF hiện tại và ứng viên Cartesian CV Unified Bayesian Estimator là khác nhau. Không tuyên bố toàn bộ mô hình thống nhất đã chạy live nếu chưa chứng minh call path. Việc ghép nhiều paper là đóng góp thiết kế hệ thống Aetron, không phải tái lập một paper duy nhất. Không ép thuật toán bước, spline, MET, lưu trữ phải thuộc họ Kalman.
 
@@ -357,7 +386,7 @@ Core Engine là hệ thống tổng thể. GPS Pipeline là luồng xử lý GPS
 |---|---|
 | RP-01 | Bắt đầu từ nghiệp vụ, input/output, mode, failure modes, không bắt đầu từ tên paper. |
 | RP-02 | Không tự chế thuật toán đo lường thiếu căn cứ; nếu đề xuất phương pháp mới, ghi đúng L4 và kiểm chứng. |
-| RP-03 | Không magic numbers: từng threshold, hệ số, Q/R/P, window, unit, condition có provenance hoặc calibration hợp lệ. |
+| RP-03 | Không magic numbers: từng threshold, hệ số, Q/R/P, window, unit, condition có provenance phù hợp. Không tự fit hoặc tùy ý hiệu chỉnh. |
 | RP-04 | Ưu tiên code tác giả có license; pin commit/dependencies. |
 | RP-05 | Chuyển ngôn ngữ phải có parity; streaming adaptation đánh giá riêng. |
 | RP-06 | So benchmark với bài gốc khi artifact đủ; thiếu artifact ghi NOT REPRODUCED/BLOCKED. |
@@ -552,7 +581,7 @@ E0 source; E1 math; E2 parity; E3 reproduction; E4 independent evaluation; E5 in
 - Dataset URL/version/checksum/license, split theo participant/session/device, channels, GT, preprocessing, timestamps, units.
 - Metric formula, tolerance, comparator, command, per-session outputs, coverage/exclusions, failure cases, aggregation, uncertainty.
 - Y/Y'/Z1/Z2/Z3 labels, output hashes, report paths, reviewer.
-- Replay đúng timestamp order và causal constraints. Ground truth tách khỏi observations. Không leak overlapping windows; fit/tune validation only; test holdout khóa trước.
+- Replay đúng timestamp order và causal constraints. Ground truth tách khỏi observations. Tách cửa sổ chồng lấp, participant, session và device theo giao thức. Khóa protected holdout trước khi chọn. Không tự fit hoặc tune tham số.
 - Không commit raw restricted data, secrets, GPS cá nhân hay DB backup. Local-only logs cần reproducible commands hoặc permitted summary.
 
 ## B05. Current research status và baseline
@@ -809,7 +838,7 @@ Không dùng một Record walking để chứng minh chạy/đạp đã được
 
 ## B09. Full execution roadmap
 
-### P0 — Baseline & Scientific Audit (đang giao agent)
+### P0 — Baseline & Scientific Audit (hồ sơ lịch sử)
 - [ ] Pin HEAD, dirty state, dependency/tool versions, flags.
 - [ ] Read repository policies, research direction, reports, existing SDDs/tests.
 - [ ] Trace actual sensor-to-saved flows for all three modes.
@@ -961,42 +990,11 @@ Freeze functional pass expectations before test. Use observed results, not inven
 
 Reuse existing docs/research, docs/plans, tooling/benchmark, test and actual thesis paths. Logical document names need not become separate files if existing equivalent. Do not duplicate or erase negative findings.
 
-### B11.1. Mandatory agent instruction
+### B11.1. Hướng dẫn triển khai trên `ekf`
 
-```text
-Read MASTER_RESEARCH_PLAN.md (both parts), RESEARCH_EXECUTION_STATUS.md,
-UNIFIED_RESEARCH_DIRECTION.md and repository policies.
+Đọc cả hai phần của master plan và ledger. Tái sử dụng kiểm toán, tài liệu, mã tham chiếu, dữ liệu và kết quả hiện có. Phân loại thành phần theo §4. Thực hiện các bước phù hợp từ Literature Review đến Integration and Regression Testing. Khi đã đủ chứng cứ, triển khai tại runtime, kiểm tra tương đương nguồn, chạy benchmark và regression liên quan, ghi commit, đóng băng cấu hình đã kiểm chứng và chuyển sang thành phần tiếp theo. Khi bị chặn, ghi điều kiện còn thiếu và tiếp tục các thành phần độc lập.
 
-Repository DB-Ducbao113/Aetron, branch ekf.
-iOS; Walking, Running, Cycling.
-Scientific evaluation with public labeled datasets.
-Field validation: one iPhone, three records, fourteen scenarios.
-
-1. Inspect current runtime, configuration and existing research.
-2. Define business problem, inputs, outputs, assumptions, limitations.
-3. Audit all equations, parameters, thresholds and measurement decisions.
-4. Review existing papers before seeking candidates.
-5. Complete Paper Research Cards.
-6. Verify author code, original dataset, ground truth, license, protocols.
-7. Freeze metrics, splits, tolerance, baselines and selection rules.
-8. Reproduce original benchmark when artifacts permit.
-9. Compare Y, Y', Z1, Z2, Z3, labeling protocols correctly.
-10. Investigate discrepancies before changes.
-11. Independent evaluation and applicable ablation.
-12. KEEP / ADOPT / REJECT / DEFER / BLOCKED with evidence.
-13. Implement only approved evidence-supported changes.
-14. Benchmark actual runtime path.
-15. Run integration/regression tests for affected modes.
-16. Update traceability, provenance, report, limitations and ledger.
-
-Prohibited: unsupported heuristics, fabricated reproduction,
-incomparable metrics as proof, ground truth at inference,
-test-set tuning, hiding failures, unrelated UI/platform changes,
-large-scale primary collection, calling adaptations faithful reproductions.
-Deliverables: audit, cards, artifact verification, protocol,
-reproduction/independent results, ablation if applicable, decision,
-runtime/regression evidence, limitations.
-```
+Giữ chức năng, quy tắc custody, quyết định trước đây và kết quả bất lợi. Không tự fit, không chỉnh ngưỡng tùy ý, không chuyển tham số sang môn khác khi thiếu căn cứ, không tạo số tái lập và không dùng dữ liệu chọn thuật toán cho đánh giá protected.
 
 ## B12. Scientific gates, supervision and Definition of Done
 
@@ -1014,7 +1012,7 @@ runtime/regression evidence, limitations.
 
 Statuses PASS/FAIL/BLOCKED/N/A/NOT RUN with evidence. Review verdict ACCEPTED/CHANGES REQUIRED/BLOCKED. Missing artifacts cannot be marked PASS; owner may approve restricted claim, not fake reproduction. Critical defect cannot be closed by documentation.
 
-Supervisor checks actual GitHub diff, effective flags, code paths, paper/metric alignment, per-session evidence and commands, baseline differences and regression. Use ledger review packet (WP, owner, base/candidate SHA, Y/Y'/Z1/Z2/Z3, original protocol count, tolerance, artifacts, gates, changes, tests, limitations, next task). Owner approves default changes; agent does not self-approve. Review on request, not automatic background monitoring.
+Supervisor checks actual GitHub diff, effective flags, code paths, paper/metric alignment, per-session evidence and commands, baseline differences and regression. Use ledger review packet (WP, owner, base/candidate SHA, Y/Y'/Z1/Z2/Z3, original protocol count, tolerance, artifacts, gates, changes, tests, limitations, next task). Owner authorization covers eligible research-branch integration under §12. Scientific acceptance, protected cohort review and production release keep their existing gates.
 
 ### B12.1. Final acceptance checklist
 
@@ -1046,6 +1044,6 @@ Preserve H1 robust/adaptive GNSS; H2 IMM stop/move; H3 PDR pseudo-observation; H
 
 Literature Review traces sources; System Design describes selected actual paths; Evaluation separates reproduction, independent results, ablation, integrated replay and functional tests; limitations include sensor/domain gaps, one iPhone, no population/clinical validation. Title unchanged.
 
-## B14. Immediate instruction to current P0 agent
+## B14. Triển khai tiếp từ chứng cứ hiện có
 
-Continue the assigned P0, using the same baseline and ledger. Do not restart or overwrite in-progress changes. Read this appendix as additional detail, not a scope change. Submit actual-runtime inventory, evidence gap matrix, dataset feasibility, protocol/tolerance proposals, baseline failures and ordered WP assignments. No production algorithm changes during P0; P1 follows scientific review. Historical evidence is reused after verification.
+Cập nhật kế hoạch và ledger trước. Tích hợp các thành phần đủ điều kiện từ các nhánh nghiên cứu, kiểm chứng tại runtime và đẩy từng checkpoint lên `origin/ekf`. Sau khi đóng băng cấu hình, so sánh PRE/POST của Core Engine, kiểm chứng độc lập tại hiện trường và hoàn tất nghiệm thu mobile/backend theo §13.

@@ -144,10 +144,11 @@ details{border-top:1px solid var(--line);margin:0;scroll-margin-top:16px}details
 <h3>Original DSRM activities</h3>
 <ol class="flow"><li>Problem Identification and Motivation</li><li>Objectives of a Solution</li><li>Design and Development</li><li>Demonstration</li><li>Evaluation</li><li>Communication</li></ol>
 <p class="sources"><a href="https://doi.org/10.2753/MIS0742-1222240302">10.2753/MIS0742-1222240302</a> · <a href="https://www.tandfonline.com/doi/abs/10.2753/MIS0742-1222240302">Journal article</a></p>
-<h3>Aetron’s adapted experimental workflow</h3>
-<ol class="flow adapted"><li>Problem Identification</li><li>Literature Review</li><li>Algorithm Reimplementation and Adaptation</li><li>Reproduction and Verification</li><li>Component Benchmark</li><li>Algorithm Combination Evaluation</li><li>Algorithm Selection</li><li>System Integration</li><li>System Verification</li><li>Field Evaluation <small>Planned</small></li></ol>
-<p>Chuỗi dưới là triển khai riêng của Aetron. Bản trình bày này phục vụ hoạt động Communication của DSRM.</p>
-<p class="sources"><a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/MASTER_RESEARCH_PLAN.md">Master Research Plan</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/docs/research/RESEARCH_EXECUTION_STATUS.md">Research execution status</a></p>
+<h3>Incremental Algorithm Selection and Integration</h3>
+<ol class="flow adapted"><li>Literature Review</li><li>Candidate Screening</li><li>Reference Reproduction</li><li>Dart Implementation</li><li>Numerical Equivalence</li><li>Comparative Component Benchmark</li><li>Algorithm Selection</li><li>Integration and Regression Testing</li></ol>
+<p>Đây là quy trình chính thức của Aetron trong khung DSR. Mỗi thành phần tái sử dụng chứng cứ đã có và thực hiện các bước phù hợp. Phép toán chuẩn như Haversine cần kiểm chứng triển khai. Thuật toán thực nghiệm cần chứng cứ phù hợp với cảm biến, hoạt động và điều kiện áp dụng.</p>
+<p>Sau khi tích hợp và đóng băng cấu hình, Aetron đối chiếu PRE/POST trên cùng đầu vào. Đánh giá độc lập và kiểm chứng thiết bị dùng dữ liệu và giao thức riêng.</p>
+<p class="sources"><a href="MASTER_RESEARCH_PLAN.md">Master Research Plan</a> · <a href="RESEARCH_EXECUTION_STATUS.md#3-component-implementation-ledger">Research execution status</a></p>
 </section>
 <section id="architecture" aria-labelledby="architecture-title">
 <h2 id="architecture-title">Selected Algorithm Architecture</h2>

@@ -4,13 +4,13 @@
 **Master plan:** [MASTER_RESEARCH_PLAN.md](MASTER_RESEARCH_PLAN.md)  
 **Thesis:** A Mobile Fitness Tracking Application for Indoor and Outdoor Activities  
 **Baseline:** f06a8a39d031115b739c81f4ad3d3da1efeff6df  
-**Plan version and commit:** v1.1, `8cc0fa51a98c42ea180c1042a21acdde9ea717c9`
+**Plan version:** v2.0 · Incremental Algorithm Selection and Integration. Historical v1.1 plan pin: `8cc0fa51a98c42ea180c1042a21acdde9ea717c9`.
 
 **Last updated:** 2026-12-04
 
 **WP-05 isolated scientific benchmark, 2026-12-04.** Ready for owner review. Six Stage 5 arms scored all 183 eligible Timed Walk tracks on the later Dryad v6 release. The independent implementations agreed on the selected fixes and differed by at most `1.82e-8 m` in terminal distance. Eight spherical numerical cases and 46 existing GPS regressions passed. Exact Salvi, Caramaschi and Ogris reproduction remains blocked on original trial membership, inputs or executable methods. Candidate adoption, protected G06 and the physical gate remain pending. [Scientific report](WP05_SCIENTIFIC_REPRODUCTION_REPORT.md) · [Data, source and execution receipts](wp05_scientific_reproduction/README.md)
 
-**Active phase:** P8 — AUTONOMOUS READINESS ACCEPTED; PHYSICAL EXECUTION AWAITING OWNER (all14 NOT TESTED)
+**Active work:** Incremental component implementation on `ekf`. P8 readiness accepted, physical execution awaiting owner (all 14 NOT TESTED).
 
 **Overall status:** P0 ACCEPTED; P1–P7 ACCEPTED WITH RESTRICTIONS. P8 autonomous readiness accepted (§5.27), physical execution pending owner availability. Provisional thesis accepted with minor documentation correction (§5.28); final P9 gated. Active EC-P6-03 and Xu FAIL, D1/prototype activation deferred, Running owner decision pending, G08 FAIL, Z3/G06 BLOCKED, release BLOCKED.
 
@@ -85,7 +85,7 @@ The unchanged scorer verified 214 Walking, 28 Running and 1,440 Cycling configur
 - Preserve existing UI/UX and validated algorithms. Evidence before any production-default change.
 - No Android device claims or population-level physiological accuracy claims.
 
-## 2. Phase status
+## 2. Historical phase reviews
 
 | Phase | Work | Dependency | Status | Evidence / next action |
 |---|---|---|---|---|
@@ -100,11 +100,48 @@ The unchanged scorer verified 214 Walking, 28 Running and 1,440 Cycling configur
 | P8 | iPhone functional validation | P7 | READINESS ACCEPTED — PHYSICAL PENDING | §5.27; R01–R03, all14 NOT TESTED |
 | P9 | Thesis closure | P7–P8 | PROVISIONAL DRAFT ACCEPTED — FINAL GATED | §5.28; TH-DRAFT-01, physical P8 pending |
 
-## 3. Work package ledger
+## 3. Component implementation ledger
 
-P0 audited the baseline of every WP. WP execution under the new gates begins after the corresponding phase dependency. Proposed executor for bench work is Codex for WP-01–16. The project owner confirms assignments, reviews and approves claims, and owns iPhone access. Each row links by WP number to the [evidence gap matrix](P0_CORE_ENGINE_SCIENTIFIC_AUDIT_20261130.md#4-evidence-gap-matrix-and-proposed-evaluation), including evidence scope, remaining gates and proposed acceptance rationale.
+Status describes the most advanced evidenced checkpoint for the stated component scope. `BLOCKED` records the exact missing prerequisite and preserves the last demonstrated milestone.
 
-| WP | Topic | P0 evidence and first action | Priority | New status |
+| State | Required evidence |
+|---|---|
+| `NOT_STARTED` | Work on this scope is registered and the first applicable step is pending. |
+| `RESEARCHED` | Relevant source and existing behavior have been traced and candidates screened. |
+| `VERIFIED` | Applicable calculations or candidate behavior have passed source/reference checks. |
+| `SELECTED` | An eligible method has a recorded decision, with applicability, evidence and trade-offs. |
+| `INTEGRATED` | The selected method runs through the actual `ekf` entry point. Remaining acceptance evidence is named. |
+| `COMPLETE` | The component meets applicable provenance, actual runtime, benchmark and integration/regression criteria, and its implementation is frozen. System gates retain their own status. |
+| `BLOCKED` | A required prerequisite is missing. Identify it in the affected evidence column and continue independent work. |
+
+A report or benchmark alone cannot complete a component. An unsupported runtime path kept to preserve functionality remains an open finding. The [125 classified findings](SCIENTIFIC_PARAMETER_PROVENANCE_AUDIT.md), [55-group remediation and original 37-group reopened backlog](https://github.com/DB-Ducbao113/Aetron/blob/fbc6dad/docs/research/SCIENTIFIC_PARAMETER_PROVENANCE_REMEDIATION.md) retain their original IDs. The subsequent research branch is pinned at [`ebb20c7`](https://github.com/DB-Ducbao113/Aetron/tree/ebb20c7/docs/research). Its 06.02 and 13.07 implementations were branch-local at the plan checkpoint, with 35 of the original 37 still open there.
+
+| WP and component scope | State on `ekf` at plan checkpoint | Provenance | Implementation | Benchmark | Integration evidence or next dependency |
+|---|---|---|---|---|---|
+| WP-01 sensor contract | `COMPLETE` for the host contract | Platform specification and application contract | Existing native acquisition and adapters | Numerical/contract fixtures | [Scoped host acceptance](WP01_SENSOR_INPUT_CONTRACT_20261201.md). Device acquisition is tracked at P8. |
+| WP-02 GPS admission and batch cleaning | `RESEARCHED` | Partial P01/median and stay-detection provenance | Stock controls in use | TU Wien ablation and prior cleaning comparisons | Need labeled rejection, turning and short-stop support. |
+| WP-03 innovation frame, Q/R and gates | `VERIFIED` for NIS math, `RESEARCHED` for adaptation | Piché Eq. 7. Existing adaptation coefficients remain open. | Standalone and Heading EKF paths. Frame correction on research branch. | 20,000 NIS cases and matched development arms | Verify correction through actual Heading EKF. Separate sensor covariance and gate decisions. |
+| WP-04 state estimation | `RESEARCHED` | Kalman/Joseph mathematics with mode-specific model and noise assumptions | Existing raw, Heading EKF and Cycling CV paths | Matched exposed estimator replay | Need Running reference and mode-specific covariance/transition evidence. |
+| WP-05 geometry and edge selection | `COMPLETE` for the pinned spherical primitive, `RESEARCHED` for edges | Haversine verified. Sparse/legacy edge rules remain open. | Existing live and worker kernels with distinct radius conventions | [8 spherical cases and later Dryad v6 across six arms](WP05_SCIENTIFIC_REPRODUCTION_REPORT.md) | 46 GPS regressions. Edge selection awaits genuinely sparse admitted tracks and short-stop evidence. |
+| WP-06 reconstruction | `COMPLETE` for W/R scalar S2, `SELECTED` for Cycling S2 | Fritsch–Carlson S2 with display-only adapter | W/R use S2. Cycling implementation is on the research branch. | [Matched gap study](https://github.com/DB-Ducbao113/Aetron/blob/345cf5f/docs/research/WP06_METHOD_SELECTION.md) | Verify finalizer dispatch and metric isolation on `ekf`. Real gaps lack interior truth. |
+| WP-07 Forest Oak streaming | `VERIFIED` for bounded core parity, `RESEARCHED` for delivery | Forest Oak source. Causal partition/rounding differences remain open. | Existing Record adapter | [504/509 exact counts](WP07_RESULTS_20261201.md) and [matched delivery results](https://github.com/DB-Ducbao113/Aetron/blob/fbc6dad/docs/research/WP07_METHOD_SELECTION.md) | Nuisance and causal support block a replacement. |
+| WP-08 Running native authority and Xu observer | `COMPLETE` for host source authority, `BLOCKED` for author-equivalent observer claims | Native platform contract and documented Xu adaptation | Native supplies official steps. Xu is observer telemetry. | Original Xu free-hand reproduction gap persists | 8-native/8-observation Record/worker regression in §5.34. Physical quality pending. |
+| WP-09 false motion | `BLOCKED` | No eligible causal nuisance solution established | Stationary-GNSS suppression with no-GNSS failure | [ShakeUnlock and genuine-bout trade-off](WALKING_MOTION_TARGETED_CLOSURE_20261203.md) | G08 needs nuisance suppression with retained true walking, recovery and valid no-GNSS support. |
+| WP-10 cadence and burst handling | `RESEARCHED` | Count/time arithmetic and native cadence support. Runtime caps and burst rule open. | Existing cadence and raw native ownership paths | [Matched cadence and burst evidence](https://github.com/DB-Ducbao113/Aetron/blob/fbc6dad/docs/research/WP10_METHOD_SELECTION.md) | Confirm same count/time support through Record and preserve reset and source ownership. |
+| WP-11 step length | `RESEARCHED` for eligible Walking candidates, `BLOCKED` for Running and missing inputs | Published models screened. Author Renaudin coefficients unavailable. | Existing fitted coefficients retained temporarily | [Person/carry and fallback results](https://github.com/DB-Ducbao113/Aetron/blob/fbc6dad/docs/research/WP11_METHOD_SELECTION.md) | Walking needs matching carry/step features. Running needs same-foot events or independent speed. Keep indoor functionality. |
+| WP-12 scientific stillness and Auto-Pause | `INTEGRATED` for the timer workflow, `BLOCKED` for stillness replacement | Timer ownership is engineering. GNSS stillness rules remain open. | Existing causal capture and timer workflow | Existing stationary/dropout controls and negative findings | Need labeled short stops, slow motion, loss/recovery and device timing. |
+| WP-13 IOD and solar context | `SELECTED` for solar, `BLOCKED` for classification replacement | NOAA workbook and USNO horizon. Classifier inputs/models remain conditional. | Solar and platform-cue corrections on research branch | NOAA parity and frozen CIOD sensitivity | Integrate and verify explicit missingness and advisory behavior. Independent transition truth remains missing. |
+| WP-14 sensor orchestration | `COMPLETE` for scoped host ownership contract | Aetron engineering and platform contracts | Existing Record source handoff, GPS fallback and owner boundaries | WP14 strict scenarios | 25/25 prior host regressions. No protected/physical accuracy claim follows. |
+| WP-15 Compendium energy and activity mapping | `VERIFIED` for formula, `RESEARCHED` for speed-based mapping | Adult Compendium 2024 and exact observed time. Lookup policy remains open. | Profile-mass correction on research branch | Source table parity and affected-mode regression | Verify Record, persistence and unavailable inputs on `ekf`. Preserve energy context and older records. |
+| WP-16 audit and persistence | `INTEGRATED` for existing custody contract, `RESEARCHED` for audit rules | Persistence is Aetron engineering. Audit limits need measurement evidence. | Existing worker, canonical ownership and raw archive | Local SQL/worker and historical hosted receipts | Need labeled audit decisions and affected client/worker verification. Physical Isar snapshots remain unavailable. |
+
+**Final comparison gate.** Complete eligible integration and freeze PRE/POST pins before the full paired Core Engine replay. Use the existing benchmark harness with distance, position, steps, cadence, duration, coverage, latency and energy where supported. Earlier exposed runs retain their original scope. Protected G06/Z3, G08, independent field truth, P8 mobile outcomes and backend acceptance are tracked as system gates.
+
+### Historical work package ledger
+
+The following entries preserve the original P0 evidence and subsequent review decisions. The owner retains claim, protected evaluation and release authority and provided the original iPhone protocol. Each row links by WP number to the [evidence gap matrix](P0_CORE_ENGINE_SCIENTIFIC_AUDIT_20261130.md#4-evidence-gap-matrix-and-proposed-evaluation), including evidence scope, remaining gates and proposed acceptance rationale.
+
+| WP | Topic | P0 evidence and first action | Priority | Historical verdict |
 |---|---|---|---|---|
 | 01 | Sensor contract | Actual iOS acquisition/data-flow trace, three-mode matrix, seven new Dart and two Python contracts. Full Flutter 858 pass / 21 skip / 3 known failures. G04 approved for contract fixtures; G08 global FAIL and device checks pending. | High and prerequisite | ACCEPTED WITH RESTRICTIONS |
 | 02 | GPS preprocessing | P01 changes zero accepted fixes in the matched TU Wien ablation. Justify thresholds and replay streaming/batch separately. | High | [SCOPED RESULTS REVIEWED](WP02_RESULTS_20261201.md) |
