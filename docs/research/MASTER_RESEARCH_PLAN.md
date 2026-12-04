@@ -7,7 +7,7 @@
 **Version:** 2.1 · 2026-12-04<br>
 **Branch:** ekf  
 **Research baseline:** f06a8a39d031115b739c81f4ad3d3da1efeff6df  
-**Continuation checkpoint:** `9184ca9` on `origin/ekf`. The initial engine, development evidence, and outstanding acceptance gates are tracked in the execution ledger.
+**Continuation checkpoint:** `f4b8b06` on `origin/ekf` (runtime/evidence checkpoint; findings governance clarified under v2.1). The initial engine, development evidence, and outstanding acceptance gates are tracked in the execution ledger.
 
 **Reading order:** Part A — governance and overview; Part B — complete detailed Vietnamese execution plan. Both apply; Part B expands existing scope and identifiers.
 
@@ -101,7 +101,17 @@ Choose suitable source-backed methods before extensive system benchmarking. A ve
 
 Keep unrelated components fixed. Conduct an interaction experiment only for a specific dependency or interaction hypothesis. The historical exhaustive factorial search is complete and remains available for evidence reuse. Targeted improvement selects better-supported methods with their published parameters and procedures. Independent fitting and arbitrary threshold or coefficient adjustment are prohibited.
 
-Reuse the [125 findings](SCIENTIFIC_PARAMETER_PROVENANCE_AUDIT.md), the [55-group remediation evidence and current 35-group backlog](SCIENTIFIC_PARAMETER_PROVENANCE_REMEDIATION.md), literature reviews, implementations, source reproductions, dataset and benchmark receipts, integrated replays and regressions. Treat the 35 groups as a remediation backlog. Preserve existing results and negative findings. Repeat prior work only to verify changed code, investigate a methodological flaw or answer a specific unresolved question.
+Reuse the [125 findings](SCIENTIFIC_PARAMETER_PROVENANCE_AUDIT.md), the [55-group remediation evidence and current 35-group backlog](SCIENTIFIC_PARAMETER_PROVENANCE_REMEDIATION.md), literature reviews, implementations, source reproductions, dataset and benchmark receipts, integrated replays and regressions. Retain the 35 historical open groups as a provenance/evidence register; use the current findings disposition and Benchmark 1A weaknesses to prioritize targeted work, not a blanket algorithm replacement backlog. Preserve existing results and negative findings. Repeat prior work only to verify changed code, investigate a methodological flaw or answer a specific unresolved question.
+
+### System setup selection and findings governance (owner clarification)
+
+Aetron defines its own application selection criteria, trade-offs and integration architecture. Choose a suitable **initial setup** of algorithms and mode-specific dispatch, using the criteria in §5 and existing component/interaction evidence. The setup can combine methods from different publications; no single publication must reproduce the entire pipeline. Distinguish source algorithm fidelity from Aetron's application adaptation and system design. Application acceptance margins are project decisions with rationale, fixed before the relevant comparison; they are not published algorithm parameters or universal accuracy claims.
+
+After initial setup selection and integration, Benchmark 1A is the basis for prioritizing improvements. Diagnose weaknesses, choose compatible alternatives, verify the source, and compare affected endpoints against the pinned control. No independent fitting or arbitrary adjustment of scientific parameters, and no blanket requirement to replace every custom or non-identical component. Retained interim measurement assumptions must be disclosed and cannot be claimed as author-validated; unresolved acceptance gates remain binding.
+
+Use the [current findings disposition](SCIENTIFIC_PARAMETER_PROVENANCE_REMEDIATION.md#current-findings-disposition--setup-selection-and-targeted-improvement-plan-v21) and [execution ledger](RESEARCH_EXECUTION_STATUS.md) for priorities. The historical 35 unresolved provenance groups are a traceability/evidence count, not 35 required algorithm replacements or a measure of setup progress. Track selected setup, verified subpaths, measured weaknesses, evidence gaps and release gates separately. The full exposed replay at `1188b35` and subsequent scoped ingress/ordering fixes are the current evidence; do not claim a full replay of the later checkpoint. Keep Benchmark 1B sealed until a candidate is frozen under the agreed gates.
+
+**VN:** Aetron tự xác lập tiêu chí chọn thuật toán, lựa chọn cấu hình theo môn và thiết kế sự kết hợp giữa các tầng. Sau khi tích hợp cấu hình ban đầu, dùng Benchmark 1A để xác định chỉ số yếu, truy nguyên và thay thế/cải tiến có mục tiêu. Không xem 35 nhóm lịch sử là 35 lỗi hoặc 35 thuật toán bắt buộc thay. Phân biệt thiết kế hệ thống với hệ số đo lường thiếu căn cứ; giữ nguyên bằng chứng và giới hạn, không tự fit/tune. Chưa mở Benchmark 1B khi chưa freeze.
 
 ## 5. Paper selection and feasibility
 
