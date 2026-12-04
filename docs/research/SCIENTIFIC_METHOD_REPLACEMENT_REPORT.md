@@ -97,6 +97,8 @@ Renaudin spectral dùng Eq. (11) và giới hạn 1,4 Hz cho handheld Walking, q
 
 ## WP-11 · Step length · 11.02–11.05
 
+**Kết quả nối tiếp.** Đã kiểm và chấm có điều kiện Tian/Pratama cho Walking, Zrenner/Malisoux cho Running. Giữ cấu hình từng môn và ghi rõ case thiếu input. Hai mô hình Running không đủ input trong fallback hiện hành. Cả bốn finding còn mở. [Báo cáo WP-11](WP11_METHOD_SELECTION.md)
+
 Nhánh GNSS outage cần số mét trên mỗi **bước** có nguồn, trên đúng mode và cách mang smartphone. Không có label stride từ cadence đơn lẻ. Aetron có native steps hoặc Oak, height và cadence đôi lúc thiếu. Các estimator trajectory/velocity cần hợp đồng khác với scalar length. Đánh giá phương pháp đơn giản trả unavailable khi thiếu inputs để không bịa số bước hoặc mét. Đây là hành vi báo availability chưa áp dụng, cần replay coverage/lap/worker và đánh giá độ bao phủ, không phải estimator chiều dài.
 
 | Ứng viên | Artifact, nguồn và kết quả sàng lọc |
@@ -196,10 +198,10 @@ Trạng thái ghi mức bằng chứng của ứng viên trong điều kiện đ
 | 07.03 | Walking step detection | Giữ Forest Oak Dart như bản thích nghi streaming. Phân đoạn thay đổi tổng bước ở 287/509 lượt. Forest full giữ vai trò offline và chưa có native comparator ghép cặp. [Quyết định WP-07](WP07_METHOD_SELECTION.md) |
 | 10.02 | Cadence | Chọn count/time cho trung bình có support chung. Giữ Oak live. Cap của scalar iOS ảnh hưởng nhánh bước dài. Chưa thay runtime. [WP-10](WP10_METHOD_SELECTION.md) |
 | 10.03 | Native counter burst | Replay host tái hiện đổi tổng hoặc thời điểm credit khi loại burst. Snapshot Android Oxford thiếu event clock ứng dụng để kiểm native gate. Giữ cấu hình; finding còn mở. [WP-10](WP10_METHOD_SELECTION.md) |
-| 11.02 | Walking step length | EL-SLE/MINN cần frozen artifact và phải loại dependence training; RoNIN/RIDI xuất trajectory. Chưa xác minh scalar dài mỗi bước với đúng input. |
-| 11.03 | Running step length | GIA có chuyển động chạy trong bài nhưng chuyển translation và modality khác. Không mang mô hình Walking vào chạy và không dùng treadmill OLS làm hệ số tác giả. |
-| 11.04 | Length khi thiếu input | Ứng viên trả unavailable không cần fit. Chưa có kiểm chứng lan truyền sang coverage từng đoạn, laps, metrics và worker. |
-| 11.05 | Original coefficients | Sàng lọc thêm EL-SLE, MINN, GIA và RoNIN thay thế. Chưa có artifact phù hợp một đầu ra scalar và điều kiện hiện tại của Walking/Running. |
+| 11.02 | Walking step length | Tian và Pratama có scalar tác giả, đã chạy chẩn đoán SLEDataset2. Tian cần timestamp từng bước và Pratama còn giới hạn theo pace. [WP-11](WP11_METHOD_SELECTION.md) |
+| 11.03 | Running step length | Zrenner cần stride time cùng chân. Malisoux cần tốc độ độc lập và tuổi. Đã chấm lab RBDS, chưa đủ điều kiện thay smartphone. [WP-11](WP11_METHOD_SELECTION.md) |
+| 11.04 | Length khi thiếu input | Đã kiểm che cadence/chiều cao. Pratama có thể tính Walking khi còn height/group, phù hợp để làm đối chứng. Phương pháp thiếu đầu vào trả unavailable trong harness. Giữ chính sách distance. [WP-11](WP11_METHOD_SELECTION.md) |
+| 11.05 | Original coefficients | Đã xác minh công thức và hệ số của bốn scalar candidate. Bộ số universal Renaudin chưa tìm thấy trong bài hoặc luận văn Susi. [WP-11](WP11_METHOD_SELECTION.md) |
 | 12.01 | Live stillness/Auto-Pause evidence | StopFinder/STAGA có fidelity đã nêu nhưng thiếu early causal stillness; adverse 60 s. Giữ nguyên timer. Cần short-stop labels ba môn. |
 | 13.02 | Indoor/outdoor model | IODetector code và paper khác sensor, ContextIO cần lux/cellular. Có điều kiện Android nhưng không có đủ đầu vào iOS và chưa chọn author classifier. |
 | 13.03 | Temporal inference | Ba trạng thái/Markov của IODetector không trùng iOS binary causal. Cần artifact transition/emission cùng schema và latency độc lập. |

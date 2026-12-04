@@ -1,0 +1,610 @@
+{
+  "walking": {
+    "subjects": 10,
+    "complete_input_panels": {
+      "all": {
+        "offered": 114,
+        "methods": {
+          "aetron_adaptive": {
+            "scored": 114,
+            "unavailable": 0,
+            "mae_cm": 7.484567890521377,
+            "rmse_cm": 9.616077053387908,
+            "bias_cm": -0.03303579585003138
+          },
+          "aetron_current_with_fallback": {
+            "scored": 114,
+            "unavailable": 0,
+            "mae_cm": 7.484567890521377,
+            "rmse_cm": 9.616077053387908,
+            "bias_cm": -0.03303579585003138
+          },
+          "tian": {
+            "scored": 114,
+            "unavailable": 0,
+            "mae_cm": 7.9650651187955965,
+            "rmse_cm": 10.238099980500383,
+            "bias_cm": -1.2016705356495228
+          },
+          "pratama": {
+            "scored": 114,
+            "unavailable": 0,
+            "mae_cm": 9.229022624296178,
+            "rmse_cm": 11.127839837860806,
+            "bias_cm": -2.393998619356419
+          }
+        }
+      },
+      "pace / fast": {
+        "offered": 38,
+        "methods": {
+          "aetron_adaptive": {
+            "scored": 38,
+            "unavailable": 0,
+            "mae_cm": 7.990070857372633,
+            "rmse_cm": 9.53895151941832,
+            "bias_cm": -7.159556518300639
+          },
+          "aetron_current_with_fallback": {
+            "scored": 38,
+            "unavailable": 0,
+            "mae_cm": 7.990070857372633,
+            "rmse_cm": 9.53895151941832,
+            "bias_cm": -7.159556518300639
+          },
+          "tian": {
+            "scored": 38,
+            "unavailable": 0,
+            "mae_cm": 8.880032214202542,
+            "rmse_cm": 11.316274876592225,
+            "bias_cm": -8.764098894875287
+          },
+          "pratama": {
+            "scored": 38,
+            "unavailable": 0,
+            "mae_cm": 12.870825049235137,
+            "rmse_cm": 14.022487048301484,
+            "bias_cm": -12.870825049235137
+          }
+        }
+      },
+      "hand": {
+        "offered": 28,
+        "methods": {
+          "aetron_adaptive": {
+            "scored": 28,
+            "unavailable": 0,
+            "mae_cm": 7.267025764921661,
+            "rmse_cm": 9.70622321222988,
+            "bias_cm": 0.6117086931754682
+          },
+          "aetron_current_with_fallback": {
+            "scored": 28,
+            "unavailable": 0,
+            "mae_cm": 7.267025764921661,
+            "rmse_cm": 9.70622321222988,
+            "bias_cm": 0.6117086931754682
+          },
+          "tian": {
+            "scored": 28,
+            "unavailable": 0,
+            "mae_cm": 7.652745619853101,
+            "rmse_cm": 10.15934706221281,
+            "bias_cm": -0.8203993161030765
+          },
+          "pratama": {
+            "scored": 28,
+            "unavailable": 0,
+            "mae_cm": 9.40760739758696,
+            "rmse_cm": 11.259013600367652,
+            "bias_cm": -2.792621470748291
+          }
+        }
+      },
+      "hand_and_tian_height_range": {
+        "offered": 23,
+        "methods": {
+          "aetron_adaptive": {
+            "scored": 23,
+            "unavailable": 0,
+            "mae_cm": 7.147545035643958,
+            "rmse_cm": 10.01196037486265,
+            "bias_cm": 1.8788320050259149
+          },
+          "aetron_current_with_fallback": {
+            "scored": 23,
+            "unavailable": 0,
+            "mae_cm": 7.147545035643958,
+            "rmse_cm": 10.01196037486265,
+            "bias_cm": 1.8788320050259149
+          },
+          "tian": {
+            "scored": 23,
+            "unavailable": 0,
+            "mae_cm": 7.913630429511992,
+            "rmse_cm": 10.732349523674936,
+            "bias_cm": -0.4349279096736605
+          },
+          "pratama": {
+            "scored": 23,
+            "unavailable": 0,
+            "mae_cm": 9.746911875129216,
+            "rmse_cm": 11.692927820254184,
+            "bias_cm": -2.6766598565347284
+          }
+        }
+      },
+      "aetron_adaptive_support": {
+        "offered": 114,
+        "methods": {
+          "aetron_adaptive": {
+            "scored": 114,
+            "unavailable": 0,
+            "mae_cm": 7.484567890521377,
+            "rmse_cm": 9.616077053387908,
+            "bias_cm": -0.03303579585003138
+          },
+          "aetron_current_with_fallback": {
+            "scored": 114,
+            "unavailable": 0,
+            "mae_cm": 7.484567890521377,
+            "rmse_cm": 9.616077053387908,
+            "bias_cm": -0.03303579585003138
+          },
+          "tian": {
+            "scored": 114,
+            "unavailable": 0,
+            "mae_cm": 7.9650651187955965,
+            "rmse_cm": 10.238099980500383,
+            "bias_cm": -1.2016705356495228
+          },
+          "pratama": {
+            "scored": 114,
+            "unavailable": 0,
+            "mae_cm": 9.229022624296178,
+            "rmse_cm": 11.127839837860806,
+            "bias_cm": -2.393998619356419
+          }
+        }
+      },
+      "pace / normal": {
+        "offered": 40,
+        "methods": {
+          "aetron_adaptive": {
+            "scored": 40,
+            "unavailable": 0,
+            "mae_cm": 5.844431004374141,
+            "rmse_cm": 7.0711456770295635,
+            "bias_cm": -0.6694829012813467
+          },
+          "aetron_current_with_fallback": {
+            "scored": 40,
+            "unavailable": 0,
+            "mae_cm": 5.844431004374141,
+            "rmse_cm": 7.0711456770295635,
+            "bias_cm": -0.6694829012813467
+          },
+          "tian": {
+            "scored": 40,
+            "unavailable": 0,
+            "mae_cm": 6.501763267786551,
+            "rmse_cm": 7.878509994847735,
+            "bias_cm": -1.7550512436907382
+          },
+          "pratama": {
+            "scored": 40,
+            "unavailable": 0,
+            "mae_cm": 5.057343873621622,
+            "rmse_cm": 6.66413679699829,
+            "bias_cm": -3.6136990772415323
+          }
+        }
+      },
+      "pace / slow": {
+        "offered": 36,
+        "methods": {
+          "aetron_adaptive": {
+            "scored": 36,
+            "unavailable": 0,
+            "mae_cm": 8.773355743453076,
+            "rmse_cm": 11.883385017862361,
+            "bias_cm": 8.196566194993736
+          },
+          "aetron_current_with_fallback": {
+            "scored": 36,
+            "unavailable": 0,
+            "mae_cm": 8.773355743453076,
+            "rmse_cm": 11.883385017862361,
+            "bias_cm": 8.196566194993736
+          },
+          "tian": {
+            "scored": 36,
+            "unavailable": 0,
+            "mae_cm": 8.62515746365387,
+            "rmse_cm": 11.304236029185363,
+            "bias_cm": 7.395760185801249
+          },
+          "pratama": {
+            "scored": 36,
+            "unavailable": 0,
+            "mae_cm": 10.02009645427679,
+            "rmse_cm": 11.628641858922839,
+            "bias_cm": 10.02009645427679
+          }
+        }
+      }
+    },
+    "missing_input_panels": {
+      "no_cadence": {
+        "offered": 114,
+        "methods": {
+          "aetron_adaptive": {
+            "scored": 0,
+            "unavailable": 114,
+            "mae_cm": null,
+            "rmse_cm": null,
+            "bias_cm": null
+          },
+          "aetron_current_with_fallback": {
+            "scored": 114,
+            "unavailable": 0,
+            "mae_cm": 8.818477355509573,
+            "rmse_cm": 10.664670414353397,
+            "bias_cm": 0.03760582394491516
+          },
+          "tian": {
+            "scored": 0,
+            "unavailable": 114,
+            "mae_cm": null,
+            "rmse_cm": null,
+            "bias_cm": null
+          },
+          "pratama": {
+            "scored": 114,
+            "unavailable": 0,
+            "mae_cm": 9.229022624296178,
+            "rmse_cm": 11.127839837860806,
+            "bias_cm": -2.393998619356419
+          }
+        }
+      },
+      "no_height": {
+        "offered": 114,
+        "methods": {
+          "aetron_adaptive": {
+            "scored": 0,
+            "unavailable": 114,
+            "mae_cm": null,
+            "rmse_cm": null,
+            "bias_cm": null
+          },
+          "aetron_current_with_fallback": {
+            "scored": 114,
+            "unavailable": 0,
+            "mae_cm": 9.033728106722107,
+            "rmse_cm": 10.77222512214679,
+            "bias_cm": -1.1939766913951245e-14
+          },
+          "tian": {
+            "scored": 0,
+            "unavailable": 114,
+            "mae_cm": null,
+            "rmse_cm": null,
+            "bias_cm": null
+          },
+          "pratama": {
+            "scored": 0,
+            "unavailable": 114,
+            "mae_cm": null,
+            "rmse_cm": null,
+            "bias_cm": null
+          }
+        }
+      },
+      "neither": {
+        "offered": 114,
+        "methods": {
+          "aetron_adaptive": {
+            "scored": 0,
+            "unavailable": 114,
+            "mae_cm": null,
+            "rmse_cm": null,
+            "bias_cm": null
+          },
+          "aetron_current_with_fallback": {
+            "scored": 114,
+            "unavailable": 0,
+            "mae_cm": 9.033728106722107,
+            "rmse_cm": 10.77222512214679,
+            "bias_cm": -1.1939766913951245e-14
+          },
+          "tian": {
+            "scored": 0,
+            "unavailable": 114,
+            "mae_cm": null,
+            "rmse_cm": null,
+            "bias_cm": null
+          },
+          "pratama": {
+            "scored": 0,
+            "unavailable": 114,
+            "mae_cm": null,
+            "rmse_cm": null,
+            "bias_cm": null
+          }
+        }
+      }
+    }
+  },
+  "running": {
+    "subjects": 28,
+    "complete_input_panels": {
+      "all": {
+        "offered": 84,
+        "methods": {
+          "aetron_adaptive": {
+            "scored": 84,
+            "unavailable": 0,
+            "mae_cm": 17.065213361276243,
+            "rmse_cm": 20.106960984729447,
+            "bias_cm": 0.019271816084417425
+          },
+          "aetron_current_with_fallback": {
+            "scored": 84,
+            "unavailable": 0,
+            "mae_cm": 17.065213361276243,
+            "rmse_cm": 20.106960984729447,
+            "bias_cm": 0.019271816084417425
+          },
+          "zrenner_stride_pair_mean": {
+            "scored": 84,
+            "unavailable": 0,
+            "mae_cm": 27.473873077742073,
+            "rmse_cm": 34.99444129831638,
+            "bias_cm": 14.566664062306248
+          },
+          "malisoux_with_lab_speed": {
+            "scored": 84,
+            "unavailable": 0,
+            "mae_cm": 5.81093004232031,
+            "rmse_cm": 7.918483463380631,
+            "bias_cm": 3.3531973956395857
+          }
+        }
+      },
+      "pace / 2.5 m/s": {
+        "offered": 28,
+        "methods": {
+          "aetron_adaptive": {
+            "scored": 28,
+            "unavailable": 0,
+            "mae_cm": 19.206797902151823,
+            "rmse_cm": 21.550710825119765,
+            "bias_cm": 18.360304977287722
+          },
+          "aetron_current_with_fallback": {
+            "scored": 28,
+            "unavailable": 0,
+            "mae_cm": 19.206797902151823,
+            "rmse_cm": 21.550710825119765,
+            "bias_cm": 18.360304977287722
+          },
+          "zrenner_stride_pair_mean": {
+            "scored": 28,
+            "unavailable": 0,
+            "mae_cm": 21.452701942132027,
+            "rmse_cm": 34.71927712249313,
+            "bias_cm": 18.444600745905316
+          },
+          "malisoux_with_lab_speed": {
+            "scored": 28,
+            "unavailable": 0,
+            "mae_cm": 3.486411643883375,
+            "rmse_cm": 4.633719304906867,
+            "bias_cm": 1.6889078887624576
+          }
+        }
+      },
+      "aetron_adaptive_support": {
+        "offered": 84,
+        "methods": {
+          "aetron_adaptive": {
+            "scored": 84,
+            "unavailable": 0,
+            "mae_cm": 17.065213361276243,
+            "rmse_cm": 20.106960984729447,
+            "bias_cm": 0.019271816084417425
+          },
+          "aetron_current_with_fallback": {
+            "scored": 84,
+            "unavailable": 0,
+            "mae_cm": 17.065213361276243,
+            "rmse_cm": 20.106960984729447,
+            "bias_cm": 0.019271816084417425
+          },
+          "zrenner_stride_pair_mean": {
+            "scored": 84,
+            "unavailable": 0,
+            "mae_cm": 27.473873077742073,
+            "rmse_cm": 34.99444129831638,
+            "bias_cm": 14.566664062306248
+          },
+          "malisoux_with_lab_speed": {
+            "scored": 84,
+            "unavailable": 0,
+            "mae_cm": 5.81093004232031,
+            "rmse_cm": 7.918483463380631,
+            "bias_cm": 3.3531973956395857
+          }
+        }
+      },
+      "pace / 3.5 m/s": {
+        "offered": 28,
+        "methods": {
+          "aetron_adaptive": {
+            "scored": 28,
+            "unavailable": 0,
+            "mae_cm": 11.207983968767149,
+            "rmse_cm": 13.372988873915144,
+            "bias_cm": -2.4595835497069993
+          },
+          "aetron_current_with_fallback": {
+            "scored": 28,
+            "unavailable": 0,
+            "mae_cm": 11.207983968767149,
+            "rmse_cm": 13.372988873915144,
+            "bias_cm": -2.4595835497069993
+          },
+          "zrenner_stride_pair_mean": {
+            "scored": 28,
+            "unavailable": 0,
+            "mae_cm": 29.846007390780166,
+            "rmse_cm": 36.776463412025215,
+            "bias_cm": 10.800281757725553
+          },
+          "malisoux_with_lab_speed": {
+            "scored": 28,
+            "unavailable": 0,
+            "mae_cm": 5.230442640848282,
+            "rmse_cm": 6.5001923690736385,
+            "bias_cm": 1.6462853291541317
+          }
+        }
+      },
+      "pace / 4.5 m/s": {
+        "offered": 28,
+        "methods": {
+          "aetron_adaptive": {
+            "scored": 28,
+            "unavailable": 0,
+            "mae_cm": 20.78085821290976,
+            "rmse_cm": 23.866287345008324,
+            "bias_cm": -15.842905979327474
+          },
+          "aetron_current_with_fallback": {
+            "scored": 28,
+            "unavailable": 0,
+            "mae_cm": 20.78085821290976,
+            "rmse_cm": 23.866287345008324,
+            "bias_cm": -15.842905979327474
+          },
+          "zrenner_stride_pair_mean": {
+            "scored": 28,
+            "unavailable": 0,
+            "mae_cm": 31.12290990031404,
+            "rmse_cm": 33.40503405685178,
+            "bias_cm": 14.455109683287878
+          },
+          "malisoux_with_lab_speed": {
+            "scored": 28,
+            "unavailable": 0,
+            "mae_cm": 8.715935842229271,
+            "rmse_cm": 11.152725480700573,
+            "bias_cm": 6.724398969002168
+          }
+        }
+      }
+    },
+    "missing_input_panels": {
+      "no_cadence": {
+        "offered": 84,
+        "methods": {
+          "aetron_adaptive": {
+            "scored": 0,
+            "unavailable": 84,
+            "mae_cm": null,
+            "rmse_cm": null,
+            "bias_cm": null
+          },
+          "aetron_current_with_fallback": {
+            "scored": 84,
+            "unavailable": 0,
+            "mae_cm": 20.559110979639286,
+            "rmse_cm": 24.070281325269793,
+            "bias_cm": 0.2395346904626795
+          },
+          "zrenner_stride_pair_mean": {
+            "scored": 0,
+            "unavailable": 84,
+            "mae_cm": null,
+            "rmse_cm": null,
+            "bias_cm": null
+          },
+          "malisoux_with_lab_speed": {
+            "scored": 84,
+            "unavailable": 0,
+            "mae_cm": 5.81093004232031,
+            "rmse_cm": 7.918483463380631,
+            "bias_cm": 3.3531973956395857
+          }
+        }
+      },
+      "no_height": {
+        "offered": 84,
+        "methods": {
+          "aetron_adaptive": {
+            "scored": 0,
+            "unavailable": 84,
+            "mae_cm": null,
+            "rmse_cm": null,
+            "bias_cm": null
+          },
+          "aetron_current_with_fallback": {
+            "scored": 84,
+            "unavailable": 0,
+            "mae_cm": 20.325032362928546,
+            "rmse_cm": 23.70155118776748,
+            "bias_cm": 1.0679288141632458e-15
+          },
+          "zrenner_stride_pair_mean": {
+            "scored": 0,
+            "unavailable": 84,
+            "mae_cm": null,
+            "rmse_cm": null,
+            "bias_cm": null
+          },
+          "malisoux_with_lab_speed": {
+            "scored": 0,
+            "unavailable": 84,
+            "mae_cm": null,
+            "rmse_cm": null,
+            "bias_cm": null
+          }
+        }
+      },
+      "neither": {
+        "offered": 84,
+        "methods": {
+          "aetron_adaptive": {
+            "scored": 0,
+            "unavailable": 84,
+            "mae_cm": null,
+            "rmse_cm": null,
+            "bias_cm": null
+          },
+          "aetron_current_with_fallback": {
+            "scored": 84,
+            "unavailable": 0,
+            "mae_cm": 20.325032362928546,
+            "rmse_cm": 23.70155118776748,
+            "bias_cm": 1.0679288141632458e-15
+          },
+          "zrenner_stride_pair_mean": {
+            "scored": 0,
+            "unavailable": 84,
+            "mae_cm": null,
+            "rmse_cm": null,
+            "bias_cm": null
+          },
+          "malisoux_with_lab_speed": {
+            "scored": 0,
+            "unavailable": 84,
+            "mae_cm": null,
+            "rmse_cm": null,
+            "bias_cm": null
+          }
+        }
+      }
+    }
+  }
+}
