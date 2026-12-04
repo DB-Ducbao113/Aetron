@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:latlong2/latlong.dart';
 
 import '../trajectory_preprocessing/robust_igg3_weight.dart';
+import 'matrix_math_4x4.dart';
 
 /// Result of a single update step of [InnovationAdaptiveKalmanFilter].
 class IaeFilterOutput {
@@ -106,7 +107,10 @@ class InnovationAdaptiveKalmanFilter {
   (double, double) _toEnu(LatLng pt) {
     final o = _origin!;
     final cosLat = math.cos(o.latitude * math.pi / 180.0);
-    final e = (pt.longitude - o.longitude) * _metersPerDegLat * cosLat;
+    final dLng = EquirectangularProjection.wrapLongitudeDegrees(
+      pt.longitude - o.longitude,
+    );
+    final e = dLng * _metersPerDegLat * cosLat;
     final n = (pt.latitude - o.latitude) * _metersPerDegLat;
     return (e, n);
   }
@@ -115,7 +119,9 @@ class InnovationAdaptiveKalmanFilter {
     final o = _origin!;
     final cosLat = math.cos(o.latitude * math.pi / 180.0).clamp(1e-6, 1.0);
     final lat = o.latitude + (n / _metersPerDegLat);
-    final lng = o.longitude + (e / (_metersPerDegLat * cosLat));
+    final lng = EquirectangularProjection.wrapLongitudeDegrees(
+      o.longitude + (e / (_metersPerDegLat * cosLat)),
+    );
     return LatLng(lat, lng);
   }
 

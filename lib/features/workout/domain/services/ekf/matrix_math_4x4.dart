@@ -239,11 +239,18 @@ class EquirectangularProjection {
   EquirectangularProjection(this.origin)
       : _latCos = math.cos(origin.latitude * degToRad);
 
+  /// Wraps a longitude or an origin-relative longitude difference.
+  static double wrapLongitudeDegrees(double degrees) {
+    if (degrees >= -180.0 && degrees <= 180.0) return degrees;
+    return (degrees + 180.0) % 360.0 - 180.0;
+  }
+
   /// Projects [point] to local metric plane relative to [origin]:
   /// returns `(xMeters (East), yMeters (North))`.
   (double, double) project(LatLng point) {
     final dLat = (point.latitude - origin.latitude) * degToRad;
-    final dLng = (point.longitude - origin.longitude) * degToRad;
+    final dLng =
+        wrapLongitudeDegrees(point.longitude - origin.longitude) * degToRad;
 
     final y = dLat * earthRadiusMeters;
     final x = dLng * earthRadiusMeters * _latCos;
@@ -259,7 +266,7 @@ class EquirectangularProjection {
 
     return LatLng(
       origin.latitude + dLat,
-      origin.longitude + dLng,
+      wrapLongitudeDegrees(origin.longitude + dLng),
     );
   }
 

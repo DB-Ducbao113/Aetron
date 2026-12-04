@@ -253,6 +253,10 @@ Không có dòng trong phạm vi 55.
 - **Rà soát độc lập.** Xác nhận một caller runtime chuyển residual và P vào cùng frame, comparator forward đối số và không thay các literal. Longitude 179.999° → −179.999° vẫn đi qua phép trừ kinh độ trực tiếp. Piché §3 bảng 1 là kiểm tra nhất quán của mô hình biến thiên ngẫu nhiên một chiều trong cấu hình tác giả, với biên hai phía `.001, 5.024` ở thử nghiệm đó. Thông số này không cung cấp chính sách cho Running P02, bao gồm cận upper-tail, ngưỡng đổi hướng, hệ số Q, điều chỉnh R, heading deadband hay chấp nhận fix critical thứ tư.
 
 
+### Biên kinh tuyến trong runtime
+
+Sau khi tích hợp `ebb20c7`, Heading EKF của Running và Cartesian CV của Cycling dùng hiệu kinh độ theo cung ngắn trước khi đổi sang mét. Phép đổi ngược trả kinh độ trong miền ±180°. Test tại cả hai hướng qua kinh tuyến so với cùng chuyển động quanh 0°, sai số trong `1e-9°`. Kết quả đỏ giữ tại baseline `50176c3`, bộ 47 test GNSS đạt sau sửa. Công thức và miền áp dụng của phép chiếu cục bộ và các tham số điều khiển giữ phạm vi nghiên cứu riêng. Comparator nội suy và residual geodetic standalone giữ giới hạn đã ghi. [Quy ước PROJ](https://proj.org/en/stable/usage/projections.html#longitude-wrapping) · [Test runtime](../../test/gnss_research_runtime_selection_test.dart)
+
 ## Kiểm chứng triển khai 06.02
 
 | Phạm vi | Trước | Sau |

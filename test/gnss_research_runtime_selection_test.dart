@@ -79,6 +79,46 @@ void main() {
     }
   });
 
+  for (final mode in ['Running', 'Cycling']) {
+    test('$mode display treats antimeridian crossings as local motion', () {
+      LatLng filter(LatLng first, LatLng second) {
+        final service = GpsSmoothingService.forActivity(mode);
+        GpsSmoothingUpdate apply(LatLng point, LatLng? previous) {
+          return service.smoothAcceptedPoint(
+            activityType: mode,
+            acceptedPoint: point,
+            previousAcceptedPoint: previous,
+            previousSmoothedPoint: previous,
+            lastSmoothedRoutePoint: previous,
+            accuracyMeters: 4,
+            speedMs: 3,
+            timeDeltaSec: 1,
+            gpsGapDurationSec: 0,
+          );
+        }
+
+        apply(first, null);
+        return apply(second, first).smoothedPoint;
+      }
+
+      for (final direction in [1, -1]) {
+        final local = filter(
+          const LatLng(0, 0),
+          LatLng(0, direction * 0.00004),
+        );
+        final start = direction * 179.99999;
+        final across = filter(
+          LatLng(0, start),
+          LatLng(0, -direction * 179.99997),
+        );
+        expect(across.longitude, inInclusiveRange(-180, 180));
+        final expected = start + local.longitude - direction * 360;
+        expect(across.longitude, closeTo(expected, 1e-9));
+        expect(across.latitude, closeTo(local.latitude, 1e-9));
+      }
+    });
+  }
+
   test('research defaults activate P01 and P02 in the live pipeline', () {
     expect(kEnableTrajectoryPreprocessing, true);
     expect(kEnableTrajectoryPreprocessingShadowMode, false);
