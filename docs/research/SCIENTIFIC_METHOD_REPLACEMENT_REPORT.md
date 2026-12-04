@@ -35,3 +35,40 @@ Chạy `flutter test --no-pub --reporter expanded test/fritsch_carlson_paper_ben
 | Cycling | 7/10 | 1.290/6.057 | 0,27221 / 0,27204 | 9,708 / 9,675 |
 
 Hai tập có 0 cạnh ghép với gap >5 s. Sai khác cung giữa hai arm trung bình 0,978 mm Walking và 1,223 mm Cycling. **05.02 còn mở** vì tập này không kiểm được bỏ cạnh quá thưa và còn thiếu stop truth. **05.05 còn mở** vì phép đo cung không giải quyết lọc legacy, stationary và restDuration. Running thiếu RTK đồng bộ cho bài này. Giữ phép cầu làm đối chứng và Vincenty làm kiểm hình học, không thay authority. Chạy `python3 test/helpers/benchmark/vincenty_distance_replay.py` cho Table II, thêm `--walking` và `--cycling` là hai roots của WP-06 để chạy stage với Python GeographicLib. [Harness](../../test/helpers/benchmark/vincenty_distance_replay.py)
+
+## WP-02 · GPS preprocessing · 02.01/.02/.04/.06/.07
+
+Live nhận Position theo capture time, accuracy, native speed/course có thể thiếu. Trả quyết định với fix ngay cho route, gap và distance. Batch biết các fix về sau và có thể đánh dấu outlier/stay trước dựng hình. Cả hai phải giữ quy định timestamp và custody. So sánh quan sát thẳng với hai phương pháp giản đơn của Graser/MovingPandas và thuật toán stay ở WP-12. [Graser DOI 10.1553/giscience2019_01_s54](https://doi.org/10.1553/giscience2019_01_s54) · [MovingPandas v0.23.0 mã dòng 59–109 và 134–172](https://github.com/movingpandas/movingpandas/blob/cd2ecb87f269ebcdeb392ef4af6948dc8e224b38/movingpandas/trajectory_cleaner.py#L59-L172)
+
+**Fidelity.** Python độc lập tái triển khai OutlierCleaner và speed-column IqrCleaner của bản ghim. OutlierCleaner dùng mặc định `3 × Q.95` của tốc độ giữa fix, tính quyết định từ fix giữ gần nhất và trả trace gốc nếu kết quả không hợp lệ. IQR dùng quartile và α=3 như ví dụ nguồn. Tính quantile trên toàn trace là bước của phương pháp nguồn. Các arm chạy batch, không fit thông số từ benchmark. Suite tác giả chạy 5/5. Port khớp ba vector có đáp án nguồn, thêm đối chiếu cấu hình mặc định và giữ đúng danh sách timestamp của cả hai cleaner trên 20/20 file. Phép đo này là fidelity của thư viện nguồn, chưa có benchmark workout tác giả tương đương. [Test tác giả](https://github.com/movingpandas/movingpandas/blob/cd2ecb87f269ebcdeb392ef4af6948dc8e224b38/movingpandas/tests/test_trajectory_cleaner.py) · [Harness](../../test/helpers/benchmark/movingpandas_component_replay.py)
+
+| Môn / arm | Fix giữ / tổng | RTK phase giữ / tổng | RMSE các fix giữ, m | RMSE raw các fix bỏ có RTK, m |
+| --- | ---: | ---: | ---: | ---: |
+| Walking raw | 3.396/3.396 | 2.694/2.694 | 2,11321 | — |
+| Walking OutlierCleaner | 3.396/3.396 | 2.694/2.694 | 2,11321 | — |
+| Walking IQR native-speed | 3.272/3.396 | 2.620/2.694 | 2,11829 | 1,92495 |
+| Cycling raw | 6.067/6.067 | 1.315/1.315 | 4,55542 | — |
+| Cycling OutlierCleaner | 6.059/6.067 | 1.315/1.315 | 4,55542 | — |
+| Cycling IQR native-speed | 5.840/6.067 | 1.237/1.315 | 4,68184 | 1,49402 |
+
+IQR bỏ các điểm có sai số vị trí thấp hơn trên RTK. Sai số trên cùng một fix giữ lại giống raw vì cleaner chỉ lọc. OutlierCleaner không thay tập fix ghép RTK, kể cả khi bỏ tám fix Cycling thiếu RTK. Cả hai cần toàn bộ trace để tính quantile. Từ chối áp trực tiếp cho 02.01/.02/.04 live và chưa đủ lợi ích để thay 02.06 batch. Stay-point 02.07 xem kết quả McCool/Spang ở WP-12. Đối chứng TRDM của Chen dựa spline và residual của toàn trace, có lựa chọn λ/threshold riêng và test vehicle/pedestrian. Chưa kiểm được tương đương cửa sổ nhân quả hoặc scope Running/Cycling. [Chen §§2–3, DOI 10.3390/s16122036](https://doi.org/10.3390/s16122036)
+
+Chạy `python3 test/helpers/benchmark/movingpandas_component_replay.py --walking PATH --cycling PATH` với tác giả v0.23.0, Python 3.11, pandas 3.1.2, GeoPandas 1.2.1 và pyproj 3.7.2. Suite tác giả `pytest movingpandas/tests/test_trajectory_cleaner.py`. Stage dùng dữ liệu Aetron đã tiếp xúc, không có Running RTK.
+
+## WP-03/04 · GNSS correction và state estimation
+
+WP-03 nhận measurement, timing và mô hình dự báo cùng hệ tọa độ. Xuất admission/weight và thông tin covariance. WP-04 nhận fix đã được xử lý và xuất trạng thái vị trí/vận tốc hiển thị. Các trường accuracy, course và speed native có tính khả dụng khác nhau giữa iOS và Android. Khoảng trống và reset là giao kèo giữa stage. Một phương pháp giữ đủ được covariance thực mới có thể thay bundle Q/R/NIS, heading, recovery. Phép solve ổn định trên SPD không chính danh hóa covariance tạo ra bởi hồ sơ thiếu nguồn.
+
+- **Quan sát trực tiếp và accepted GNSS.** Control đặc tả vị trí Android/iOS dùng tọa độ được API trả tại đúng timestamp sau admission. Khi không có fix, control không suy đoán vị trí. P01, UX hold và route lifecycle có hợp đồng riêng. [Android Location](https://developer.android.com/reference/android/location/Location) · [Apple CLLocation](https://developer.apple.com/documentation/corelocation/cllocation)
+- **Suzuki FGO.** Có mã chạy và nguồn nghiên cứu cho raw pseudorange, Doppler và carrier phase. Hai bước của bài 2023 sử dụng velocity/clock rồi position; mã kết quả 2024 dùng Android GNSS/IMU trên xe và MATLAB/GTSAM. Record hiện nhận tọa độ/radius chứ không có observables và correction streams đồng nhất Android/iOS. Thay nguồn đo hoặc kéo sang bản batch sẽ đổi hợp đồng. [Suzuki 2023 §§2–4](https://doi.org/10.3390/s23031205) · [Mã tác giả và challenge nguồn](https://github.com/taroz/gsdc2023)
+- **Incremental FGO có so EKF.** DOI 10.3390/s26227157 cung cấp Supplement File S1 và các bảng common-epoch, noise và ablation. Đầu vào differential carrier phase, base observations và phone trên xe. Table S2 chứa lựa chọn trên Pixel development. Chưa phù hợp dữ liệu đã capture của Record. Hai phương pháp GNSS gốc được sàng lọc theo input, chưa chạy paper benchmark. [Bài báo & supplementary](https://www.mdpi.com/1424-8220/26/22/7157)
+- **NIS theo Piché và solve không thêm jitter.** §2.2 Eq. (7) là phép kiểm consistency nếu prior prediction và covariance có căn cứ. Không đề xuất ngưỡng đổi hướng, phóng đại Q/R, heading deadband hay buộc nhận fix critical thứ tư. Cholesky giải hệ SPD với đúng S là ứng viên thay đường nghịch đảo về mặt số học, chỉ thử sau khi kiểm chứng S positive definite qua nhánh metadata, loss/recovery và singularity thật. [Piché, Eq. (7)](https://doi.org/10.1002/acs.2571) · [LAPACK DPOSV](https://www.netlib.org/lapack/double/dposv.f)
+
+**Đánh giá stage trên tập RTK chung.** Dùng harness Dart gọi P01/admission của repo và service theo môn. So cùng đúng những fix Aetron admit. Walking hold và Cycling CV có sai số cao hơn direct observation trên cohort này. Tập nhỏ, nhiều điểm bị loại và thiếu Running phase RTK, chưa xác lập thay cấu hình.
+
+| Môn | Offer phase RTK | Cùng được admit | Identity RMSE, m | Cấu hình hiện hành RMSE, m | GNSS với hold RMSE, m | Raw các fix bị loại RMSE, m |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Walking | 2.694 | 2.044 | 2,11534 | 2,39655 | 2,39655 | 2,10650 |
+| Cycling | 1.315 | 396 | 6,28932 | 6,40371 | 6,30444 | 3,55659 |
+
+Không có thử nghiệm bài báo cho control no-filter. Áp dụng phép copy đúng capture time và giữ evidence coverage. Chạy `flutter test --no-pub --dart-define=FLOWFIT_DEBUG_LOCATION=false test/gnss_simple_observation_stage_test.dart` với hai biến TU Wien, hai mode pass. Đây là component replay, không tích hợp candidate vào Record. [Harness](../../test/gnss_simple_observation_stage_test.dart)
