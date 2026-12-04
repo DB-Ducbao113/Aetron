@@ -51,6 +51,18 @@ Disposition labels: `SETUP_DECISION` = choice of composition/dispatch; `STANDARD
 
 All 37 original reopened IDs are covered once in this grouped disposition; 06.02 and 13.07 remain scoped resolutions. The original 18 other remediated/claim-scoped groups and 70 out-of-scope groups remain historical and unchanged. The table does not reclassify an undocumented numerical assumption as engineering.
 
+### Source-fidelity and engineering boundary — checkpoint `9c907b2`
+
+Owner rule: Aetron chooses its setup, component combinations and engineering architecture. Every scientific algorithm used must have an official reference and preserve published equations, coefficients, thresholds, weights, model artifacts and processing conditions; no independent changes to research numbers. If unsuitable, select another eligible published method. Documented adaptations are not exemptions from fidelity requirements. Published, reproduced and application benchmark values remain separate and unchanged.
+
+| Finding / scope | Latest scoped evidence | Disposition / remaining work |
+| --- | --- | --- |
+| 07.03 / WP-09 | Future-dated Oak batches excluded from official credit; future accelerometer sample cannot corrupt capture frontier. 509/509 paired valid delivery records and 799 paired Walking runtime sessions unchanged. | Engineering corrections verified; not full-bout Forest parity or G08 closure. 77/290 seated and 78/290 standing nuisance positives remain. Keep source parameters unchanged. |
+| WP-09 Robust SmartStep | Released model and fixed parameters reproduce all 20,745 row decisions; 171 robust steps vs 179 in source summary, video count 170. | Candidate screen only. Preserve both source outputs; do not adjust the 0.0028 cutoff or other published numbers. Need synchronized calibrated accelerometer/gyro inputs, license/mobile integration and matched nuisance/true-walking evidence. |
+| 16.04 / Walking custody | Six exact GPS duplicate cases reconcile after projection to the PostgreSQL key in the worker-only replay. 111 residual cases retain client estimates but lack corroboration: 108 ShakeUnlock and three Cambridge. | Scoped replay-tool correction, not six runtime data repairs. Continue root-cause and measurement-support work without arbitrary thresholds. |
+
+[Oak ingress receipt](wp07_oak_ingress_replay_20261204.json) · [Robust SmartStep receipt](wp09_robust_smartstep_screen_20261204.json) · [Walking custody receipt](walking_worker_gps_custody_20261204.json). No whole provenance group is closed by these partial advances.
+
 ### Benchmark-driven execution queue
 
 | Priority / scope | Measured evidence at registered development replay | Improvement objective / guard |

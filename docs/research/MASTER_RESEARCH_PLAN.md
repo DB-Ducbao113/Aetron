@@ -7,7 +7,7 @@
 **Version:** 2.1 · 2026-12-04<br>
 **Branch:** ekf  
 **Research baseline:** f06a8a39d031115b739c81f4ad3d3da1efeff6df  
-**Continuation checkpoint:** `f4b8b06` on `origin/ekf` (runtime/evidence checkpoint; findings governance clarified under v2.1). The initial engine, development evidence, and outstanding acceptance gates are tracked in the execution ledger.
+**Continuation checkpoint:** `9c907b2` on `origin/ekf` (latest runtime and evidence; v2.1 source-fidelity rule clarified).
 
 **Reading order:** Part A — governance and overview; Part B — complete detailed Vietnamese execution plan. Both apply; Part B expands existing scope and identifiers.
 
@@ -112,6 +112,16 @@ After initial setup selection and integration, Benchmark 1A is the basis for pri
 Use the [current findings disposition](SCIENTIFIC_PARAMETER_PROVENANCE_REMEDIATION.md#current-findings-disposition--setup-selection-and-targeted-improvement-plan-v21) and [execution ledger](RESEARCH_EXECUTION_STATUS.md) for priorities. The historical 35 unresolved provenance groups are a traceability/evidence count, not 35 required algorithm replacements or a measure of setup progress. Track selected setup, verified subpaths, measured weaknesses, evidence gaps and release gates separately. The full exposed replay at `1188b35` and subsequent scoped ingress/ordering fixes are the current evidence; do not claim a full replay of the later checkpoint. Keep Benchmark 1B sealed until a candidate is frozen under the agreed gates.
 
 **VN:** Aetron tự xác lập tiêu chí chọn thuật toán, lựa chọn cấu hình theo môn và thiết kế sự kết hợp giữa các tầng. Sau khi tích hợp cấu hình ban đầu, dùng Benchmark 1A để xác định chỉ số yếu, truy nguyên và thay thế/cải tiến có mục tiêu. Không xem 35 nhóm lịch sử là 35 lỗi hoặc 35 thuật toán bắt buộc thay. Phân biệt thiết kế hệ thống với hệ số đo lường thiếu căn cứ; giữ nguyên bằng chứng và giới hạn, không tự fit/tune. Chưa mở Benchmark 1B khi chưa freeze.
+
+### Binding source-fidelity rule (owner clarification)
+
+Aetron owns the system design: requirements, architecture, component selection, combinations, mode dispatch, interfaces, source ownership, data transport, clock validation, storage, presentation, fallback orchestration, and evaluation criteria. These choices need engineering rationale and appropriate integration tests, not a single paper prescribing the entire system.
+
+Every selected scientific algorithm or measurement method must cite a traceable official source (original publication, author-released code/model or official mathematical/platform specification). Preserve the source equations, numerical coefficients, thresholds, weights, model artifacts, measurement conditions and prescribed processing procedure. Do not independently fit, tune, substitute or modify source numbers to improve the Aetron benchmark. Preserve the original published results verbatim in evidence records; report reproduced, component and Aetron results separately. A documented adaptation is not permission to change source parameters. Unit conversion, numerical precision and engineering input validation are allowed when they preserve the relevant source semantics and are verified. A change to the algorithm's signal support, boundary handling, sampling or segmentation that changes its mathematical output is a method-fidelity question, not automatically an engineering exemption.
+
+If source parameters are missing, the required inputs are unavailable, or a method is unsuitable for Aetron, screen another published method rather than invent missing numbers or alter published values. Existing unsupported measurement assumptions may remain only as explicitly interim behavior to preserve functionality; they are not an accepted source-backed final configuration. Preserve open evidence and acceptance gates. If source code and published summary disagree, retain both and document the discrepancy without forcing either result to match.
+
+**VN — Quy tắc bắt buộc:** Aetron được tự chọn thuật toán, cấu trúc và cách kết hợp các tầng theo nhu cầu ứng dụng. Khi sử dụng thuật toán khoa học phải có tham chiếu nguồn chính thức và giữ nguyên công thức, hệ số, ngưỡng, trọng số, điều kiện xử lý và số liệu công bố của tác giả. Không tự fit/tune hay sửa số để cải thiện benchmark. Nếu không phù hợp, chọn phương pháp khác. Chỉ tự thiết kế phần hệ thống; không biến thay đổi ảnh hưởng phép đo thành ngoại lệ thiết kế. Thông số hiện hành thiếu nguồn vẫn là tạm thời, không phải lựa chọn khoa học cuối cùng.
 
 ## 5. Paper selection and feasibility
 
