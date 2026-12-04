@@ -22,3 +22,13 @@ The finalizer now applies `!kReleaseMode` to the define-presence test, the same 
 | Packaging and release gates | Host Release semantics checked. Distribution signing, physical sensor trials, independent G06/Z3 and promotion remain gated. The original attempt to invoke `./gradlew` directly in the clean worktree exited 127 because Flutter had yet to generate the wrapper. |
 
 The earlier audit's failing Release result remains recorded. This repair changes configuration precedence only. Scientific WP-06.02, the provenance of the kinematic slopes, remains open.
+
+
+## Final packaging checks on the remediation branch
+
+| Check | Observed result |
+| --- | --- |
+| Release dispatch tests on the remediated runtime | 7/7 with no interpolation define, 7/7 with `linearChord` define present. |
+| Android Release build | `flutter build apk --release --no-pub --dart-define=FLOWFIT_TRAJECTORY_RECONSTRUCTION_METHOD=linearChord` built a 52.4 MB APK with the documented `AETRON_ALLOW_DEBUG_SIGNING=true` local override. Android SDK `apksigner` verified the Android Debug certificate. Standard Release dry-run without a production keystore did not expose `:app:bundleRelease`, as expected from the build's signing gate. The first wrapper and system JDK discovery attempts failed before the copied local wrapper and Android Studio JBR were used. |
+| iOS Release build | `flutter build ios --release --no-pub --no-codesign --dart-define=FLOWFIT_TRAJECTORY_RECONSTRUCTION_METHOD=linearChord` built a 23.1 MB device Runner.app. Xcode completed and Flutter reported the existing Isar plugin's Swift Package Manager warning. |
+| Distribution or installed-device runs | Physical hardware, distribution signing and a production deployment are pending under the existing release gates. [Research status](RESEARCH_EXECUTION_STATUS.md) |
