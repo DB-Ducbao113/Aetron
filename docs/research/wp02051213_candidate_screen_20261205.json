@@ -1,0 +1,335 @@
+{
+  "task": "T7d",
+  "runtime_sha": "00b1348c81a8e2c318a41cc20b6274071a7bba82",
+  "cards": [
+    {
+      "id": "C02-OUTLIER",
+      "fields": {
+        "Algorithm name": "MovingPandas OutlierCleaner",
+        "Full citation and DOI": "Anita Graser. MovingPandas: Efficient Structures for Movement Data in Python. GI_Forum. DOI 10.1553/giscience2019_01_s54.",
+        "Official implementation URL": "https://github.com/movingpandas/movingpandas/blob/cd2ecb87f269ebcdeb392ef4af6948dc8e224b38/movingpandas/trajectory_cleaner.py",
+        "Source version or commit": "v0.23.0, cd2ecb87f269ebcdeb392ef4af6948dc8e224b38",
+        "Formula and equations": "Successive accepted-edge speed against whole-trace quantile limit.",
+        "Published parameter table": "Default maximum speed = 3 \u00d7 Q.95.",
+        "Input/output contract": "Timestamped trajectory plus required speed/coordinate column to retained records.",
+        "Sampling requirements": "Full registered trajectory support.",
+        "Sensor requirements": "Timestamped GNSS.",
+        "Activity assumptions": "Generic trajectory cleaning.",
+        "Device/carry conditions": "No iPhone carry validation in the source library contract.",
+        "Causal or offline processing": "Offline whole-trace quantiles.",
+        "Original datasets": "Source tests; existing TU Wien W/C assessment is development evidence.",
+        "Ground truth": "Source unit vectors; matched RTK in Aetron screen.",
+        "Original benchmark protocol": "Library contract tests, separate empirical development screen.",
+        "Published benchmark results": "Original workout accuracy benchmark not recorded.",
+        "Implementation availability": "Pinned author code and existing independent replay.",
+        "License": "BSD-3-Clause.",
+        "Existing Aetron implementation": "test/helpers/benchmark/movingpandas_component_replay.py comparator.",
+        "Known differences": "Source batch support differs from live admission; current five-point coordinate median differs from both cleaners.",
+        "Selection criteria results": "Code/parameter fidelity PASS in existing receipt; live causality FAIL; batch adoption benefit not established.",
+        "Selection decision": "REJECTED for live admission; EVIDENCE_GAP for replacing batch median.",
+        "Limitations": "Retains all matched phase fixes in prior W/C screen; no matched error gain. Retain admission findings 02.01/.02/.04 and batch 02.06 separately."
+      }
+    },
+    {
+      "id": "C02-IQR",
+      "fields": {
+        "Algorithm name": "MovingPandas IqrCleaner",
+        "Full citation and DOI": "Anita Graser. MovingPandas: Efficient Structures for Movement Data in Python. GI_Forum. DOI 10.1553/giscience2019_01_s54.",
+        "Official implementation URL": "https://github.com/movingpandas/movingpandas/blob/cd2ecb87f269ebcdeb392ef4af6948dc8e224b38/movingpandas/trajectory_cleaner.py",
+        "Source version or commit": "v0.23.0, cd2ecb87f269ebcdeb392ef4af6948dc8e224b38",
+        "Formula and equations": "Column quartiles with IQR fences.",
+        "Published parameter table": "Source example alpha=3; native-speed column.",
+        "Input/output contract": "Timestamped trajectory plus required speed/coordinate column to retained records.",
+        "Sampling requirements": "Full registered trajectory support.",
+        "Sensor requirements": "Timestamped GNSS.",
+        "Activity assumptions": "Generic trajectory cleaning.",
+        "Device/carry conditions": "No iPhone carry validation in the source library contract.",
+        "Causal or offline processing": "Offline whole-trace quantiles.",
+        "Original datasets": "Source tests; existing TU Wien W/C assessment is development evidence.",
+        "Ground truth": "Source unit vectors; matched RTK in Aetron screen.",
+        "Original benchmark protocol": "Library contract tests, separate empirical development screen.",
+        "Published benchmark results": "Original workout accuracy benchmark not recorded.",
+        "Implementation availability": "Pinned author code and existing independent replay.",
+        "License": "BSD-3-Clause.",
+        "Existing Aetron implementation": "test/helpers/benchmark/movingpandas_component_replay.py comparator.",
+        "Known differences": "Source batch support differs from live admission; current five-point coordinate median differs from both cleaners.",
+        "Selection criteria results": "Code/parameter fidelity PASS in existing receipt; live causality FAIL; batch adoption benefit not established.",
+        "Selection decision": "REJECTED for live admission; EVIDENCE_GAP for replacing batch median.",
+        "Limitations": "Prior W/C screen removed lower-error matched fixes and worsened retained RMSE. Retain admission findings 02.01/.02/.04 and batch 02.06 separately."
+      }
+    },
+    {
+      "id": "C02-TRDM",
+      "fields": {
+        "Algorithm name": "Trend-residual dual modelling",
+        "Full citation and DOI": "Xiaojian Chen; Tingting Cui; Jianhong Fu; Jianwei Peng; Jie Shan. Trend-Residual Dual Modeling for Detection of Outliers in Low-Cost GPS Trajectories. Sensors. DOI 10.3390/s16122036.",
+        "Official implementation URL": "https://www.mdpi.com/1424-8220/16/12/2036",
+        "Source version or commit": "Sensors 2016, 16, 2036; executable commit not recorded.",
+        "Formula and equations": "Spline trend plus residual time-series outlier scoring; source adaptive smoothing procedure.",
+        "Published parameter table": "Paper critical-score setting and adaptive procedure; at least 100 points recommended per segment.",
+        "Input/output contract": "Complete coordinate/time segment to retained trajectory.",
+        "Sampling requirements": "Segment-level support.",
+        "Sensor requirements": "GNSS coordinates/time.",
+        "Activity assumptions": "Vehicle/pedestrian source experiments.",
+        "Device/carry conditions": "Low-cost receiver trajectories.",
+        "Causal or offline processing": "Offline iterative modelling.",
+        "Original datasets": "Source real trajectories and ten RTK simulation tracks.",
+        "Ground truth": "Reference trajectories and synthetic outlier membership.",
+        "Original benchmark protocol": "Source outlier simulation protocol.",
+        "Published benchmark results": "Source reports outlier-comparison gains; Aetron reproduction not recorded.",
+        "Implementation availability": "Paper method; pinned executable/data package not established.",
+        "License": "Paper CC BY; code terms not recorded.",
+        "Existing Aetron implementation": "Screen only.",
+        "Known differences": "Causal prefix/window substitution would alter method; original noise/model protocol unverified.",
+        "Selection criteria results": "Provenance PASS; live causality FAIL; original executable/data equivalence BLOCKED; batch selection evidence open.",
+        "Selection decision": "REJECTED for live; BLOCKED for batch adoption.",
+        "Limitations": "Author-prescribed parameter selection differs from independent tuning. Aetron has no reproduced equivalent parameter-selection pipeline."
+      }
+    },
+    {
+      "id": "C02-STOPFINDER",
+      "fields": {
+        "Algorithm name": "McCool stopFinderFast",
+        "Full citation and DOI": "Danielle McCool, stopdetection 0.1.3, Stop Detection in Timestamped Trajectory Data using Spatiotemporal Clustering. DOI not recorded.",
+        "Official implementation URL": "https://github.com/daniellemccool/stopdetection/blob/09dfab37d3491bb6eca51df86e0de809341ef46d/src/stopFinder.cpp",
+        "Source version or commit": "09dfab37d3491bb6eca51df86e0de809341ef46d",
+        "Formula and equations": "Spatiotemporal dwell clustering.",
+        "Published parameter table": "Existing source example 200 m / 200 s.",
+        "Input/output contract": "Timestamped positions to dwell/move labels.",
+        "Sampling requirements": "Dwell support over a trajectory.",
+        "Sensor requirements": "GNSS.",
+        "Activity assumptions": "Daily mobility/place stays.",
+        "Device/carry conditions": "Source trajectory context.",
+        "Causal or offline processing": "Offline dwell confirmation.",
+        "Original datasets": "Author unit vectors; Aetron Hervanta development screen.",
+        "Ground truth": "Author expected labels; static/dynamic source conditions.",
+        "Original benchmark protocol": "Four source tests on 27 fixes.",
+        "Published benchmark results": "Original workout short-stop benchmark not recorded.",
+        "Implementation availability": "Source C++/R and independent comparator.",
+        "License": "GPL >=3.",
+        "Existing Aetron implementation": "test/helpers/benchmark/stopfinder_reference_replay.py.",
+        "Known differences": "Workout short stops differ from source dwell scale.",
+        "Selection criteria results": "Core parity PASS; activity/latency applicability FAIL for early workout stops.",
+        "Selection decision": "REJECTED for causal short-stop; EVIDENCE_GAP for batch stay replacement.",
+        "Limitations": "Prior full static traces were STOP, first 60 s were not; dynamic tracks also produced many STOP labels. Preserve 02.07 and 12.01 separately."
+      }
+    },
+    {
+      "id": "C12-STAGA",
+      "fields": {
+        "Algorithm name": "Spang Stop & Go classifier",
+        "Full citation and DOI": "Spang, R. P.; Pieper, K.; Oesterle, B.; Brauer, M.; Haeger, C.; M\u00fcmken, S.; Gellert, P.; Voigt-Antons, J.-N. Making Sense of the Noise: Integrating Multiple Analyses for Stop and Trip Classification. ISPRS Archives 2022, 435\u2013441. DOI 10.5194/isprs-archives-XLVIII-4-W1-2022-435-2022.",
+        "Official implementation URL": "https://github.com/RGreinacher/Stop-Go-Classifier",
+        "Source version or commit": "8cb9b70 source pin from existing replay.",
+        "Formula and equations": "Multiple geometrical-noise classification analyses with optional motion score.",
+        "Published parameter table": "Fixed published/source configuration; existing screen includes 63 s minimum-stop support.",
+        "Input/output contract": "GPS records and optional motion to STOP/TRIP intervals.",
+        "Sampling requirements": "Registered daily-mobility timeline.",
+        "Sensor requirements": "GNSS; optional acceleration.",
+        "Activity assumptions": "Everyday transport/stays.",
+        "Device/carry conditions": "Source mobility cohort.",
+        "Causal or offline processing": "Future-context batch analysis.",
+        "Original datasets": "STAGA.",
+        "Ground truth": "Source diaries/annotations.",
+        "Original benchmark protocol": "Original paper and prior scoped replay use distinct label/membership support.",
+        "Published benchmark results": "97.10% paper F1; 97.399% prior scoped Aetron author replay.",
+        "Implementation availability": "Released author code.",
+        "License": "BSD-3-Clause.",
+        "Existing Aetron implementation": "test/helpers/benchmark/staga_author_replay.py.",
+        "Known differences": "Prior run omitted motion score and differs in diary/cohort support.",
+        "Selection criteria results": "Source executable available; scoped parity retained; short-stop causality/latency FAIL.",
+        "Selection decision": "BLOCKED for workout stillness adoption.",
+        "Limitations": "Prior Hervanta 60 s screen failed whole-interval STOP. Source-label F1 does not establish exercise stop/resume delay."
+      }
+    },
+    {
+      "id": "C05-SALVI",
+      "fields": {
+        "Algorithm name": "Salvi 6-minute-walk GNSS distance",
+        "Full citation and DOI": "Dario Salvi; Emma Poffley; Elizabeth Orchard; Lionel Tarassenko. The Mobile-Based 6-Minute Walk Test: Usability Study and Algorithm Development and Validation. JMIR mHealth and uHealth. DOI 10.2196/13756.",
+        "Official implementation URL": "https://github.com/dariosalvi78/TimedWalkApp",
+        "Source version or commit": "Source/reproduction pins recorded in WP05_SCIENTIFIC_REPRODUCTION_REPORT.md.",
+        "Formula and equations": "Published Appendix 2 fix selection and trajectory distance.",
+        "Published parameter table": "Source protocol constants, with existing faithful comparator.",
+        "Input/output contract": "Walking phone observations to terminal six-minute distance.",
+        "Sampling requirements": "Original six-minute protocol.",
+        "Sensor requirements": "Phone positioning streams.",
+        "Activity assumptions": "Walking 6MWT.",
+        "Device/carry conditions": "Original tested phone/course context.",
+        "Causal or offline processing": "Original source method; final-distance evaluation.",
+        "Original datasets": "Original 30 outdoor trials; later Dryad data has separate membership.",
+        "Ground truth": "Measured course/wheel distance.",
+        "Original benchmark protocol": "Original 6MWT validation.",
+        "Published benchmark results": "MAE 13.39 m, bias -0.80 m; later-data result remains separately scoped.",
+        "Implementation availability": "Author app and Aetron comparator.",
+        "License": "App/data terms retained in WP-05 receipt; new distribution terms not recorded.",
+        "Existing Aetron implementation": "WP-05 isolated benchmark implementation.",
+        "Known differences": "Original trial membership unavailable; W/R/C sparse/legacy source-switch contracts differ.",
+        "Selection criteria results": "Arithmetic/fix parity verified in prior receipt; activity transfer to R/C FAIL; original protocol reproduction BLOCKED.",
+        "Selection decision": "EVIDENCE_GAP for 05.02/.05 runtime replacement.",
+        "Limitations": "Haversine/Vincenty primitive parity does not decide admitted edges. Current live sparse and offline legacy edge claims need their own matched evidence."
+      }
+    },
+    {
+      "id": "C13-IODETECTOR",
+      "fields": {
+        "Algorithm name": "IODetector",
+        "Full citation and DOI": "Pengfei Zhou; Yuanqing Zheng; Zhenjiang Li; Mo Li; Guobin Shen. IODetector. Proceedings of the 10th ACM Conference on Embedded Network Sensor Systems. DOI 10.1145/2426656.2426668.",
+        "Official implementation URL": "https://github.com/zhoupf/IODetector",
+        "Source version or commit": "bff4853e0c715fcf49c313f1b5aff9348b6c371a inspected in prior report.",
+        "Formula and equations": "Light/cellular/magnetic detector fusion and state transitions.",
+        "Published parameter table": "Source sub-detector/aggregation rules; exact faithful runnable bundle not established.",
+        "Input/output contract": "Environmental channels to indoor/semi-outdoor/outdoor.",
+        "Sampling requirements": "Source modality-specific collection/reporting.",
+        "Sensor requirements": "Light, cellular, magnetism and auxiliary motion/context.",
+        "Activity assumptions": "Environment recognition.",
+        "Device/carry conditions": "Android phone environment/carry conditions.",
+        "Causal or offline processing": "Online detector with contextual history.",
+        "Original datasets": "Original Android site/traces.",
+        "Ground truth": "Source environment labels.",
+        "Original benchmark protocol": "Source field-detection protocol.",
+        "Published benchmark results": "Exact reproduced original result not recorded.",
+        "Implementation availability": "Named Android repository exists; prior inspection found source-paper differences.",
+        "License": "Executable redistribution license not recorded.",
+        "Existing Aetron implementation": "Screen comparator only.",
+        "Known differences": "Repository also uses GNSS SNR/count and handset rules; iOS lacks required lux/cellular input.",
+        "Selection criteria results": "Official paper PASS; full artifact fidelity BLOCKED; iOS input compatibility FAIL.",
+        "Selection decision": "BLOCKED for iOS light-free replacement.",
+        "Limitations": "Missing channels cannot be filled by pressure/GNSS proxies or invented emission weights."
+      }
+    },
+    {
+      "id": "C13-DEEPIOD",
+      "fields": {
+        "Algorithm name": "DeepIOD full-sensor framework",
+        "Full citation and DOI": "Muhammad Bilal Akram Dastagir; Omer Tariq; Dongsoo Han. DeepIOD: Towards A Context-Aware Indoor\u2013Outdoor Detection Framework Using Smartphone Sensors. Sensors. DOI 10.3390/s24165125.",
+        "Official implementation URL": "https://www.mdpi.com/1424-8220/24/16/5125",
+        "Source version or commit": "Published 2024 framework; Aetron artifact pins in DEEPIOD_METHOD_REPRODUCTION_REPORT.md.",
+        "Formula and equations": "Multiple neural sensor predictors and published weighted fusion.",
+        "Published parameter table": "AMV weights 0.345/0.321/0.334; original-model and input artifacts remain scope-dependent.",
+        "Input/output contract": "Supported IMU/light/GPS features to indoor/outdoor.",
+        "Sampling requirements": "Source feature windows.",
+        "Sensor requirements": "IMU, light, GPS/context.",
+        "Activity assumptions": "Indoor/outdoor recognition.",
+        "Device/carry conditions": "Source smartphone environments.",
+        "Causal or offline processing": "Windowed runtime inference.",
+        "Original datasets": "Original framework data; Cambridge CIOD is separate Aetron comparison.",
+        "Ground truth": "Environment labels.",
+        "Original benchmark protocol": "Original six-environment protocol.",
+        "Published benchmark results": "Original claimed 98\u201399% accuracy; reproduced full-source equivalence remains open.",
+        "Implementation availability": "Aetron neural ports/fixtures; original complete checkpoint equivalence not established.",
+        "License": "Paper CC BY; exact original weight-distribution rights not recorded.",
+        "Existing Aetron implementation": "DeepIOD lab arms and adapted Model C-Mobile; advisory classification.",
+        "Known differences": "Reduced sensor/model adaptation differs from original source; iOS lux absence persists.",
+        "Selection criteria results": "Scoped numerical port parity PASS; full source checkpoint/input parity BLOCKED; iOS light-free compatibility FAIL.",
+        "Selection decision": "BLOCKED for replacing 13.02\u201313.05.",
+        "Limitations": "Current HMM/pressure/emission weights remain interim. NOAA/USNO solar verification is a separate resolved scope."
+      }
+    }
+  ],
+  "branches": [
+    {
+      "scope": "02.01/.02/.04 live admission",
+      "cards": [
+        "C02-OUTLIER",
+        "C02-IQR",
+        "C02-TRDM"
+      ],
+      "decision": "EVIDENCE_GAP",
+      "reason": "Full-trace methods fail live causality; platform validity is verified but kinematic thresholds need eligible evidence."
+    },
+    {
+      "scope": "02.06 offline batch median",
+      "cards": [
+        "C02-OUTLIER",
+        "C02-IQR",
+        "C02-TRDM"
+      ],
+      "decision": "EVIDENCE_GAP",
+      "reason": "Source batch cleaners have no established matched benefit; TRDM executable/protocol reproduction remains blocked."
+    },
+    {
+      "scope": "02.07 batch stay-point",
+      "cards": [
+        "C02-STOPFINDER",
+        "C12-STAGA"
+      ],
+      "decision": "EVIDENCE_GAP",
+      "reason": "Source dwell scales and adverse dynamic/short-static outcomes do not justify replacing batch stays."
+    },
+    {
+      "scope": "05.02 live sparse edges",
+      "cards": [
+        "C05-SALVI"
+      ],
+      "decision": "EVIDENCE_GAP",
+      "reason": "Original Walking protocol differs from all-mode outage/capture support."
+    },
+    {
+      "scope": "05.05 legacy/batch edges",
+      "cards": [
+        "C05-SALVI"
+      ],
+      "decision": "EVIDENCE_GAP",
+      "reason": "Primitive geometry parity is insufficient for edge admission/time boundaries."
+    },
+    {
+      "scope": "12.01 causal short-stop",
+      "cards": [
+        "C02-STOPFINDER",
+        "C12-STAGA"
+      ],
+      "decision": "BLOCKED",
+      "reason": "Short-stop labels/latency unavailable; shared isStationary dependency retained as explicit finding."
+    },
+    {
+      "scope": "13.02\u201313.05 iOS light-free IOD",
+      "cards": [
+        "C13-IODETECTOR",
+        "C13-DEEPIOD"
+      ],
+      "decision": "BLOCKED",
+      "reason": "Required modalities/original checkpoints and compatible doorway truth absent."
+    }
+  ],
+  "reused_receipts": [
+    "scientific_method_replacement_receipt.json",
+    "WP05_SCIENTIFIC_REPRODUCTION_REPORT.md",
+    "wp12_staga_fixed_results_20261201.json",
+    "DEEPIOD_METHOD_REPRODUCTION_REPORT.md"
+  ],
+  "bibliography_checks": {
+    "10.1553/giscience2019_01_s54": {
+      "citation": "Anita Graser. MovingPandas: Efficient Structures for Movement Data in Python. GI_Forum. DOI 10.1553/giscience2019_01_s54.",
+      "source": "Crossref DOI registration metadata"
+    },
+    "10.3390/s16122036": {
+      "citation": "Xiaojian Chen; Tingting Cui; Jianhong Fu; Jianwei Peng; Jie Shan. Trend-Residual Dual Modeling for Detection of Outliers in Low-Cost GPS Trajectories. Sensors. DOI 10.3390/s16122036.",
+      "source": "Crossref DOI registration metadata"
+    },
+    "10.5194/isprs-archives-XLVIII-4-W1-2022-435-2022": {
+      "citation": "not recorded",
+      "error": "HTTP Error 429: Too Many Requests"
+    },
+    "10.2196/13756": {
+      "citation": "Dario Salvi; Emma Poffley; Elizabeth Orchard; Lionel Tarassenko. The Mobile-Based 6-Minute Walk Test: Usability Study and Algorithm Development and Validation. JMIR mHealth and uHealth. DOI 10.2196/13756.",
+      "source": "Crossref DOI registration metadata"
+    },
+    "10.1145/2426656.2426668": {
+      "citation": "Pengfei Zhou; Yuanqing Zheng; Zhenjiang Li; Mo Li; Guobin Shen. IODetector. Proceedings of the 10th ACM Conference on Embedded Network Sensor Systems. DOI 10.1145/2426656.2426668.",
+      "source": "Crossref DOI registration metadata"
+    },
+    "10.3390/s24165125": {
+      "citation": "Muhammad Bilal Akram Dastagir; Omer Tariq; Dongsoo Han. DeepIOD: Towards A Context-Aware Indoor\u2013Outdoor Detection Framework Using Smartphone Sensors. Sensors. DOI 10.3390/s24165125.",
+      "source": "Crossref DOI registration metadata"
+    }
+  },
+  "checks": {
+    "cards": "8 cards with 23 nonempty fields each",
+    "flutter": "38 passed, 1 skipped, 0 failed",
+    "skip": "AETRON_WP13_SOLAR_CASES missing"
+  },
+  "runtime_changes": [],
+  "affected_benchmark_rerun_required": false,
+  "protected_payloads_opened": 0
+}
