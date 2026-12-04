@@ -6,6 +6,8 @@ import 'package:fitness_exercise_application/features/iod/domain/models/indoor_o
 import 'package:fitness_exercise_application/features/iod/domain/models/iod_sensor_snapshot.dart';
 import 'package:fitness_exercise_application/features/iod/domain/services/iod_composite_classifier.dart';
 import 'package:fitness_exercise_application/features/iod/domain/services/deepiod_neural_classifier.dart';
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, debugDefaultTargetPlatformOverride;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
 
@@ -104,7 +106,9 @@ void main() {
     expect(LightSensorData.fromMap({'lux': 0}).lux, 0);
   });
 
-  test('missing inputs use the paper GPS rule only as labelled evidence', () {
+  test('Android GPS rule supplies labelled evidence only', () {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
     final live = IodCompositeClassifier.liveMobile();
     for (final accuracy in [2.0, 25.0]) {
       final prediction = live.predict(
@@ -139,6 +143,25 @@ void main() {
         ),
       );
       expect(prediction.state, IndoorOutdoorState.unknown);
+    }
+  });
+
+  test('iOS GPS-only records abstain regardless of Android thresholds', () {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    final live = IodCompositeClassifier.liveMobile();
+    for (final accuracy in [2.0, 25.0]) {
+      final prediction = live.predict(
+        IodSensorSnapshot(
+          timestamp: start,
+          hasGpsFix: true,
+          horizontalAccuracy: accuracy,
+        ),
+      );
+      expect(prediction.state, IndoorOutdoorState.unknown);
+      expect(prediction.modelVersion, IodCompositeClassifier.liveModelVersion);
+      expect(prediction.deepIodOutdoorProbability, isNull);
+      expect(prediction.isObservationalOnly, isTrue);
     }
   });
 
