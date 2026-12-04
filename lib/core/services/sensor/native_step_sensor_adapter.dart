@@ -114,7 +114,10 @@ class NativeStepSensorAdapter implements StepSensorAdapter {
   void _onNativeEvent(dynamic event) {
     if (event is! Map) return;
 
-    final rawSteps = (event['rawSteps'] as num?)?.toInt() ?? 0;
+    final rawSteps = event['rawSteps'];
+    // Both native producers send an integer. A missing count cannot stand in
+    // for a measured zero and reset the cumulative counter.
+    if (rawSteps is! int || rawSteps < 0) return;
     final timestampMs = (event['timestampMs'] as num?)?.toInt();
     final timestamp = timestampMs != null
         ? DateTime.fromMillisecondsSinceEpoch(timestampMs, isUtc: true)

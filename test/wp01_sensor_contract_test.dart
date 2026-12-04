@@ -6,6 +6,7 @@ import 'package:fitness_exercise_application/core/services/sensor/forest_oak_ste
 import 'package:fitness_exercise_application/core/services/sensor/xu_running_step_detector.dart';
 import 'package:fitness_exercise_application/core/services/sensor/native_step_sensor_adapter.dart';
 import 'package:fitness_exercise_application/core/services/sensor/step_sensor_types.dart';
+import 'package:fitness_exercise_application/core/services/step_tracking_service.dart';
 import 'package:fitness_exercise_application/features/iod/data/datasources/iod_sensor_acquisition_service.dart';
 import 'package:fitness_exercise_application/features/iod/data/datasources/native_sensor_platform_channel.dart';
 import 'package:fitness_exercise_application/features/iod/domain/models/indoor_outdoor_state.dart';
@@ -13,6 +14,7 @@ import 'package:fitness_exercise_application/features/iod/domain/models/iod_sens
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import 'helpers/benchmark/uliss_replay.dart';
 import 'helpers/iod/ciod_dataset_adapter.dart';
@@ -168,6 +170,70 @@ void main() {
       }
     },
   );
+
+  test('malformed native count cannot rebase Walking steps', () async {
+    const methods = MethodChannel('com.aetron.app/step_sensor');
+    const eventName = 'com.aetron.app/step_sensor_events';
+    const events = MethodChannel(eventName);
+    const permissions = MethodChannel(
+      'flutter.baseflow.com/permissions/methods',
+    );
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(methods, (call) async {
+      if (call.method == 'checkStatus') {
+        return {'isAvailable': true, 'hasPermission': true};
+      }
+      return null;
+    });
+    messenger.setMockMethodCallHandler(events, (_) async => null);
+    messenger.setMockMethodCallHandler(
+      permissions,
+      (_) async => PermissionStatus.granted.index,
+    );
+    final service = StepTrackingService();
+    final updates = <WorkoutStepUpdate>[];
+    final listener = service.updateStream.listen(updates.add);
+    addTearDown(() async {
+      await listener.cancel();
+      service.dispose();
+      await Future<void>.delayed(Duration.zero);
+      messenger.setMockMethodCallHandler(methods, null);
+      messenger.setMockMethodCallHandler(events, null);
+      messenger.setMockMethodCallHandler(permissions, null);
+    });
+
+    await service.startTracking(activityType: 'Walking');
+    void send(int seconds, Map<String, Object?> fields) {
+      _deliver(eventName, {
+        'timestampMs': 1700000000000 + 1000 * seconds,
+        'source': 'iosCoreMotion',
+        ...fields,
+      });
+    }
+
+    send(0, {'rawSteps': 1000});
+    send(2, {'rawSteps': 1006});
+    send(3, {});
+    send(4, {'rawSteps': 1008});
+    await Future<void>.delayed(Duration.zero);
+    expect(service.currentActiveSteps, 8);
+    expect(updates.map((update) => update.deltaSteps), [0, 6, 2]);
+
+    for (final (index, invalid) in <Object?>[
+      -4,
+      1008.5,
+      '1008',
+      double.nan,
+    ].indexed) {
+      send(5 + index, {'rawSteps': invalid});
+    }
+    send(9, {'rawSteps': 0});
+    send(10, {'rawSteps': 3});
+    await Future<void>.delayed(Duration.zero);
+    expect(service.currentActiveSteps, 11);
+    expect(updates.map((update) => update.deltaSteps), [0, 6, 2, 3]);
+  });
 
   testWidgets('IOD platform input buckets and stop/restart isolate epochs', (
     tester,
