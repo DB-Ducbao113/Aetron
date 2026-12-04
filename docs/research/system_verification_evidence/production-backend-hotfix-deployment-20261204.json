@@ -1,0 +1,224 @@
+{
+  "date_ict": "2026-12-04",
+  "production_project_ref": "xsqptdzselqyefpmdozz",
+  "status": "PASS",
+  "scope": "owner-authorized production backend hotfix",
+  "merge": {
+    "pr": 17,
+    "head": "3a0bf94b9f935a96000dca850282be84a5aa8872",
+    "previous_main": "58d7812b3675c900979f6b27de2d3ebd37277420",
+    "merged_main": "067b3591c2ba913d47c8323c65f6f50d8afa42c4",
+    "all_five_ci_checks_passed": true,
+    "ci_run": 47262635554
+  },
+  "main_ci": {
+    "run": 47277871647,
+    "status": "PASS",
+    "jobs": [
+      {
+        "name": "Database migrations, lint and RLS tests",
+        "result": "success"
+      },
+      {
+        "name": "Isar persistence and ownership on macOS",
+        "result": "success"
+      },
+      {
+        "name": "Dependency, secret and config scan",
+        "result": "success"
+      },
+      {
+        "name": "Flutter analyze and test",
+        "result": "success"
+      },
+      {
+        "name": "Deno lint, type-check and test",
+        "result": "success"
+      }
+    ]
+  },
+  "backup": {
+    "snapshot_utc": "2026-12-04T05:11:37.684607+00:00",
+    "age_minutes_at_preflight": 47,
+    "database_checksums_verified": true,
+    "storage_objects_and_checksums_verified": true,
+    "actual_restore_checkpoint": "9d8c781e3fe5a2e97ee3410f21567b2d606431cc"
+  },
+  "dry_run": {
+    "pending": [
+      "202612020001_preserve_raw_gps_admission_flags.sql"
+    ]
+  },
+  "dispatcher": {
+    "paused_utc": "2026-12-04T06:00:43Z",
+    "drained_utc": "2026-12-04T06:00:49Z",
+    "resumed_utc": "2026-12-04T06:01:43Z",
+    "signed_canaries": [
+      {
+        "http": 200,
+        "reason": "job_not_found",
+        "response": "noop",
+        "timed_out": false
+      },
+      {
+        "http": 200,
+        "reason": "job_not_found",
+        "response": "noop",
+        "timed_out": false
+      }
+    ],
+    "active_after_smoke": true
+  },
+  "migration": {
+    "admission_triggers": 1,
+    "gps_duplicate_key": true,
+    "hotfix_versions": 1,
+    "migrations": 35,
+    "public_cannot_read_view": true,
+    "service_reads_view": true,
+    "sidecar_rls": true
+  },
+  "post_rollout": {
+    "dispatcher_active": true,
+    "latest_migration": "202612020001",
+    "migrations": 35,
+    "recent_cron_success": true
+  },
+  "edge_deployment": [
+    {
+      "slug": "deterministic-finalize-worker",
+      "prior_version": 15,
+      "version": 16,
+      "verify_jwt": false,
+      "files": {
+        "supabase/functions/_shared/workout_dispatch_auth.ts": "7117dd43bc3a1479b4496edd223953e1abb5e704214576e28431ee4eebd4102a",
+        "supabase/functions/_shared/compendium_met.ts": "f425226f824eb5099f796217321d3add6e0d6ae0736b2189ee175e2536944396",
+        "supabase/functions/_shared/security.ts": "8326c212af930250dd35192e8ec4bf03c7924b533b3ceb6105cff2a8d28957e6",
+        "supabase/functions/_shared/measurement_coverage_contract.ts": "327665147e182a1c6001a858f4a331cf4911f28df5f39ea2f2e549772ea8b947",
+        "supabase/functions/deterministic-finalize-worker/deno.json": "9b45639cbadb198483f60d317bbaacf9d9b0ad126b91968971d6584e15f20234",
+        "supabase/functions/deterministic-finalize-worker/index.ts": "e076fdf721b1cae885bcaa9484627b353843653a2e21844391ab6bf91a4d7f14"
+      }
+    },
+    {
+      "slug": "route-correction-worker",
+      "prior_version": 13,
+      "version": 14,
+      "verify_jwt": false,
+      "files": {
+        "supabase/functions/_shared/workout_dispatch_auth.ts": "7117dd43bc3a1479b4496edd223953e1abb5e704214576e28431ee4eebd4102a",
+        "supabase/functions/_shared/security.ts": "8326c212af930250dd35192e8ec4bf03c7924b533b3ceb6105cff2a8d28957e6",
+        "supabase/functions/route-correction-worker/deno.json": "9b45639cbadb198483f60d317bbaacf9d9b0ad126b91968971d6584e15f20234",
+        "supabase/functions/route-correction-worker/index.ts": "cdb3be36a4a46cf25c43faf942bf633b3bcd5b980a87da35f39048da3a921fd4"
+      }
+    },
+    {
+      "slug": "workouts-start",
+      "prior_version": 12,
+      "version": 13,
+      "verify_jwt": false,
+      "files": {
+        "supabase/functions/workouts-start/deno.json": "9b45639cbadb198483f60d317bbaacf9d9b0ad126b91968971d6584e15f20234",
+        "supabase/functions/workouts-start/index.ts": "82f49acec790260e0eb354dfefac1c4be3c1525f151d778658ee7f5c39fbf035",
+        "supabase/functions/_shared/security.ts": "8326c212af930250dd35192e8ec4bf03c7924b533b3ceb6105cff2a8d28957e6"
+      }
+    },
+    {
+      "slug": "gps-track",
+      "prior_version": 12,
+      "version": 13,
+      "verify_jwt": false,
+      "files": {
+        "supabase/functions/gps-track/deno.json": "9b45639cbadb198483f60d317bbaacf9d9b0ad126b91968971d6584e15f20234",
+        "supabase/functions/gps-track/index.ts": "9576c6136a7644303dd571852f98dc37b56edbeafbc8787ebb0885a4e1e723a3",
+        "supabase/functions/_shared/security.ts": "8326c212af930250dd35192e8ec4bf03c7924b533b3ceb6105cff2a8d28957e6"
+      }
+    }
+  ],
+  "untouched_edge_function_inventory_matched": true,
+  "historical_integrity": {
+    "scoped_sample_size": 8,
+    "workout_and_child_counts_matched_before_after_smoke": true
+  },
+  "initial_smoke_fixture_issue": {
+    "fixture_profile_http": 400,
+    "recoverable_reason": "Production required height, age and gender in the synthetic profile.",
+    "first_fixture_cleanup": "PASS",
+    "fresh_fixture_retry": "PASS"
+  },
+  "production_smoke": {
+    "gps_duplicate": {
+      "status": "PASS",
+      "initial_http": 200,
+      "duplicate_http": 200,
+      "cross_account_http": 404,
+      "invalid_http": 400,
+      "durable_rows": 4,
+      "first_write_preserved": true
+    },
+    "workout_start": {
+      "status": "PASS",
+      "valid_generated_uuid_v4": 3,
+      "cross_account_rows": 0,
+      "malformed_start_http": 400
+    },
+    "walking": {
+      "status": "PASS",
+      "distance_m": 16.0,
+      "steps": 28,
+      "calories": 1,
+      "gps_fixes": 8,
+      "actual_cron_jobs": 1,
+      "attempts_per_job": 1,
+      "duplicate_enqueue_http": 409
+    },
+    "running": {
+      "status": "PASS",
+      "distance_m": 34.0,
+      "steps": 42,
+      "calories": 3,
+      "gps_fixes": 8,
+      "actual_cron_jobs": 1,
+      "attempts_per_job": 1,
+      "duplicate_enqueue_http": 409
+    },
+    "cycling": {
+      "status": "PASS",
+      "distance_m": 90.56225487872777,
+      "steps": 0,
+      "calories": 1,
+      "gps_fixes": 16,
+      "actual_cron_jobs": 2,
+      "attempts_per_job": 1,
+      "duplicate_enqueue_http": 409,
+      "canonical_float8": "3fb72f1682f4c664",
+      "raw_audit_m": 75,
+      "client_archive_preserved": true
+    },
+    "cleanup": {
+      "status": "PASS",
+      "synthetic_accounts": 2,
+      "remaining_registered_workouts": 0,
+      "orphans": 0
+    },
+    "complete": {
+      "status": "PASS",
+      "synthetic_only": true
+    }
+  },
+  "rollback_executed": false,
+  "core_engine_algorithm_configuration_changed": false,
+  "existing_workouts_recalculated": false,
+  "deferred": {
+    "recovery_email_delivery": "BLOCKED",
+    "G08": "FAIL",
+    "G06/Z3": "BLOCKED",
+    "P8": "NOT TESTED"
+  },
+  "synthetic_cleanup_all_runs": {
+    "all_synthetic_accounts_and_fixtures_removed": true,
+    "related_tables_checked": 11,
+    "test_runs": 2,
+    "synthetic_accounts_removed": 4,
+    "synthetic_workouts_removed": 5
+  }
+}

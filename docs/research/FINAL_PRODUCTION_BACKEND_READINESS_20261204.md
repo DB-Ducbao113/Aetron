@@ -2,6 +2,8 @@
 
 **4 December 2026 (ICT).** Candidate `3a0bf94b9f935a96000dca850282be84a5aa8872` from [draft PR #17](https://github.com/DB-Ducbao113/Aetron/pull/17). Production source is `58d7812b3675c900979f6b27de2d3ebd37277420`. The hosted staging run at `816681f` remains the verification record for the candidate. [Hosted staging evidence](HOSTED_BACKEND_HOTFIX_STAGING_20261204.md) · [Machine-readable recovery status](system_verification_evidence/final-production-backend-20261204.json)
 
+**Deployment follow-up.** The owner subsequently authorized the scoped rollout. Its production results are recorded in the [deployment receipt](PRODUCTION_BACKEND_HOTFIX_DEPLOYMENT_20261204.md). The table below records the pre-deployment recovery decision.
+
 | Check | Result |
 | --- | --- |
 | Staging key rotation | **PASS at the prior checkpoint.** The retired staging key returned 401 and its replacement returned 200. This run reused the recorded staging result. |
