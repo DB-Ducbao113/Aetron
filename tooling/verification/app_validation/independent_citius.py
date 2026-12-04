@@ -154,7 +154,8 @@ def prepare(root, registration):
             except ValueError as exc:
                 entry["step_reference_exclusion"] = str(exc)
 
-            seconds, counts, exclusions = {}, {}, Counter()
+            seconds, counts, traced, exclusions = {}, {}, {}, Counter()
+            trace_audit = Counter()
             for start in candidate_independent_bouts([t for t, *_ in rows]):
                 end = start + BOUT
                 for second in range(start, end, SECOND):
@@ -170,17 +171,32 @@ def prepare(root, registration):
                 if not all(bracketing_indices(ticks, start - GUARD, end + GUARD) for ticks in foot_ticks):
                     exclusions["foot_capture_gap_or_boundary"] += 1
                     continue
-                near = lambda events: [(p, v) for p, v in events if start - GUARD <= p < end + GUARD]
+                def near(events):
+                    return [(p, v) for p, v in events if start - GUARD <= p < end + GUARD]
+
                 owned = near(combined)
-                if (not owned or owned != sorted(near(left) + near(right))
-                        or any(p < start + GUARD or p >= end - GUARD or v >= end for p, v in owned)):
+                supporting = Counter(near(left) + near(right))
+                safe = bool(owned) and all(start + GUARD <= p < end - GUARD and v < end for p, v in owned)
+                if not safe or owned != sorted(supporting.elements()):
                     exclusions["ambiguous_boundary_or_combined_foot_count"] += 1
-                    continue
-                counts[str(start - origin)] = len(owned)
-            entry.update(binary_seconds=len(seconds), count_bouts=len(counts), mask_exclusions=dict(exclusions))
+                else:
+                    counts[str(start - origin)] = len(owned)
+                unmatched = sum(supporting[event] != 1 for event in owned)
+                trace_audit["examined_bouts"] += 1
+                trace_audit["unmatched_or_ambiguous_combined_events"] += unmatched
+                trace_audit["discarded_leg_candidates"] += sum((supporting - Counter(owned)).values())
+                if not safe:
+                    trace_audit["unsupported_boundary_or_empty_bouts"] += 1
+                elif unmatched:
+                    trace_audit["untraceable_bouts_with_stable_boundaries"] += 1
+                else:
+                    traced[str(start - origin)] = len(owned)
+            entry.update(binary_seconds=len(seconds), count_bouts=len(counts), traceable_count_bouts=len(traced),
+                         traceable_count_audit=dict(trace_audit), mask_exclusions=dict(exclusions))
             entries.append(entry)
             references.write(json.dumps({"id": uid, "participant": group,
-                                        "labels": seconds, "counts": counts}, separators=(",", ":")) + "\n")
+                                        "labels": seconds, "counts": counts, "traceable_counts": traced},
+                                       separators=(",", ":")) + "\n")
     write_json(root / "manifest.json", {"publisher_commit": inventory["sha"], "registration_sha256": digest(registration),
                "source_assets_sha256": digest(root / "source-assets.json"), "observation_sha256": digest(root / "observations.jsonl"),
                "reference_sha256": digest(root / "references.jsonl"), "recordings": entries})
@@ -200,7 +216,8 @@ def metrics(confusion):
 
 
 def analyze(refs, predictions, common):
-    recognition, errors, known, strata = Counter(), [], Counter(), defaultdict(Counter)
+    recognition, known, strata = Counter(), Counter(), defaultdict(Counter)
+    errors = {"counts": [], "traceable_counts": []}
     for ref in refs.values():
         group = ref["participant"]
         ref_id = ref["id"]
@@ -213,19 +230,22 @@ def analyze(refs, predictions, common):
             name = (("tp" if label else "fp") if positive else ("fn" if label else "tn"))
             recognition[name] += 1
             strata[group][name] += 1
-        for start, count in ref["counts"].items():
-            known["count_bouts_offered"] += 1
-            value = int(start)
-            if value in common[ref_id]["counts"]:
-                errors.append((group, predictions[ref_id]["counts"][value] - count, count))
+        for endpoint, results in errors.items():
+            for start, count in ref[endpoint].items():
+                known[endpoint + "_offered"] += 1
+                value = int(start)
+                if value in common[ref_id]["counts"]:
+                    results.append((group, predictions[ref_id]["counts"][value] - count, count))
     def count_stats(rows):
         return {"bouts": len(rows), "reference_steps": sum(count for _, _, count in rows),
                 "predicted_steps": sum(error + count for _, error, count in rows),
                 "absolute_error_mean_steps": mean(abs(error) for _, error, _ in rows) if rows else None,
                 "signed_error_mean_steps": mean(error for _, error, _ in rows) if rows else None}
-    return {"offered": dict(known), "recognition": metrics(recognition), "count": count_stats(errors),
+    return {"offered": dict(known), "recognition": metrics(recognition),
+            "count": count_stats(errors["counts"]), "traceable_count": count_stats(errors["traceable_counts"]),
             "participants": {group: {"recognition": metrics(strata[group]),
-                              "count": count_stats([row for row in errors if row[0] == group])}
+                              "count": count_stats([row for row in errors["counts"] if row[0] == group]),
+                              "traceable_count": count_stats([row for row in errors["traceable_counts"] if row[0] == group])}
                              for group in sorted({ref["participant"] for ref in refs.values()})}}
 
 
@@ -261,6 +281,8 @@ def score(root, current, control, output):
                "different_recordings": sum(a[key] != b[key] for key in refs),
                "recordings": [{"id": row["id"], "participant": row["participant"],
                                "binary_seconds": row["binary_seconds"], "count_bouts": row["count_bouts"],
+                               "traceable_count_bouts": row["traceable_count_bouts"],
+                               "traceable_count_audit": row["traceable_count_audit"],
                                "mask_exclusions": row["mask_exclusions"]} for row in manifest["recordings"]]})
 
 
