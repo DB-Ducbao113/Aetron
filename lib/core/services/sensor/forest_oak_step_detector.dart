@@ -14,6 +14,8 @@ class ForestOakStepDetector {
   static const _boutSamples = 100;
   static const _standardGravity = 9.80665;
   static const _minimumSeconds = 3;
+  static const _frequencyBinsPerHz = 20; // Forest's 0.05 Hz bin spacing.
+  static const _firstFrequencyUnits = 10; // The grid starts at 0.5 Hz.
 
   final _magnitude = <double>[];
   (int, double, double, double)? _previous;
@@ -26,8 +28,11 @@ class ForestOakStepDetector {
   List<({int startUs, int endUs})> get movingIntervals =>
       List.unmodifiable(_movingIntervals);
   ({int endUs, bool isQuiet})? get activityEpoch => _activityEpoch;
-  double _totalSteps = 0;
+  int _totalStepUnits = 0;
   double? cadence;
+
+  int get _roundedSteps =>
+      (_totalStepUnits + _frequencyBinsPerHz ~/ 2) ~/ _frequencyBinsPerHz;
 
   int addSample(int timestampUs, double x, double y, double z) {
     _movingIntervals.clear();
@@ -107,29 +112,30 @@ class ForestOakStepDetector {
 
   void reset() {
     resetSegment();
-    _totalSteps = 0;
+    _totalStepUnits = 0;
   }
 
   int _consumeBout(int? observedUntilUs) {
     if (_magnitude.isEmpty) return 0;
-    final before = _totalSteps.round();
-    final estimates = _detect(_magnitude);
-    for (var i = 0; i < estimates.length; i++) {
-      final estimate = estimates[i];
-      _totalSteps += estimate;
-      if (estimate <= 0 || observedUntilUs == null) continue;
+    final before = _roundedSteps;
+    final epochUnits = _detect(_magnitude);
+    for (var i = 0; i < epochUnits.length; i++) {
+      final units = epochUnits[i];
+      // Over one second, a bin's frequency in Hz also gives its step count.
+      _totalStepUnits += units;
+      if (units == 0 || observedUntilUs == null) continue;
       final startUs = _boutStartUs! + i * 1000000;
       final endUs = math.min(startUs + 1000000, observedUntilUs);
       if (endUs > startUs) {
         _movingIntervals.add((startUs: startUs, endUs: endUs));
       }
     }
-    cadence = estimates.last;
+    cadence = epochUnits.last / _frequencyBinsPerHz;
     _magnitude.clear();
-    return _totalSteps.round() - before;
+    return _roundedSteps - before;
   }
 
-  static List<double> _detect(List<double> magnitude) {
+  static List<int> _detect(List<double> magnitude) {
     final seconds = magnitude.length ~/ _samplesPerSecond;
     final kept = <int>[];
     final active = <double>[];
@@ -294,8 +300,8 @@ class ForestOakStepDetector {
     return inRange;
   }
 
-  static List<double> _continuousCadence(List<int> peaks, int seconds) {
-    final result = List<double>.filled(seconds, 0);
+  static List<int> _continuousCadence(List<int> peaks, int seconds) {
+    final result = List<int>.filled(seconds, 0);
     for (var start = 0; start <= seconds - _minimumSeconds; start++) {
       var continuous = true;
       // The author's slice is a view, so rejected peaks are also removed
@@ -321,7 +327,7 @@ class ForestOakStepDetector {
       }
       if (continuous) {
         for (var i = start; i < start + _minimumSeconds; i++) {
-          result[i] = 0.5 + 0.05 * peaks[i];
+          result[i] = _firstFrequencyUnits + peaks[i];
         }
       }
     }

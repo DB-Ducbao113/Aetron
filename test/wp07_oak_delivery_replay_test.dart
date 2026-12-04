@@ -31,6 +31,9 @@ void main() {
     'WP-07 actual Oak adapter count, capture-time publication and host cost',
     () async {
       final cohorts = <String, int>{};
+      // Pinned Forest Python results for the five half-step totals that
+      // previously fell below the midpoint in Dart's floating-point sum.
+      const halfStepCases = {303: 60, 341: 57, 431: 139, 444: 1105, 497: 162};
       final sink = File(output!).openWrite();
       var index = 0;
       final fixture = File(
@@ -41,7 +44,11 @@ void main() {
           final row = jsonDecode(line) as Map<String, dynamic>;
           final cohort = row['dataset'] as String;
           cohorts.update(cohort, (count) => count + 1, ifAbsent: () => 1);
-          sink.writeln(jsonEncode(await _measure(index, cohort, row)));
+          final measured = await _measure(index, cohort, row);
+          sink.writeln(jsonEncode(measured));
+          if (halfStepCases[index] case final expected?) {
+            expect(measured['core'], expected, reason: 'Frozen trial $index');
+          }
           index++;
         }
       } finally {
