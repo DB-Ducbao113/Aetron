@@ -8,10 +8,11 @@ import 'package:fitness_exercise_application/core/services/sensor/mock_step_sens
 import 'package:fitness_exercise_application/core/services/sensor/research_walking_step_sensor_adapter.dart';
 import 'package:fitness_exercise_application/core/services/sensor/step_sensor_types.dart';
 import 'package:fitness_exercise_application/core/services/step_tracking_service.dart';
-import 'package:fitness_exercise_application/features/workout/domain/services/research_running_step_length.dart';
 import 'package:fitness_exercise_application/shared/formatters/workout_formatters.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sensors_plus/sensors_plus.dart';
+
+import 'helpers/benchmark/legacy_step_length_comparators.dart';
 
 final _origin = DateTime.utc(2026);
 const _second = Duration.microsecondsPerSecond;
@@ -178,7 +179,7 @@ void main() {
       expect(updates.map((update) => update.activeSessionSteps), [0, 2, 2]);
       expect(updates.last.isCadenceAvailable, isTrue);
       expect(
-        ResearchRunningStepLength.estimateMeters(
+        LegacyResearchRunningStepLength.estimateMeters(
           activityType: 'running',
           heightCm: 175,
           cadenceSpm: updates[1].currentCadenceSpm,

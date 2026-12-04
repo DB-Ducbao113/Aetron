@@ -19,6 +19,8 @@ class NativeStepSensorAdapter implements StepSensorAdapter {
   final _controller = StreamController<StepSensorSample>.broadcast();
   StreamSubscription<dynamic>? _eventSub;
   bool _isStreaming = false;
+  double? _baselineDistanceMeters;
+  double? _lastRawDistanceMeters;
 
   @override
   Stream<StepSensorSample> get sampleStream => _controller.stream;
@@ -52,6 +54,7 @@ class NativeStepSensorAdapter implements StepSensorAdapter {
         isAvailable: res['isAvailable'] == true,
         hasPermission: res['hasPermission'] == true,
         isCadenceAvailable: res['isCadenceAvailable'] == true,
+        isDistanceAvailable: res['isDistanceAvailable'] == true,
         isHistoricalQueryAvailable: res['isHistoricalQueryAvailable'] == true,
         message: res['message'] as String?,
       );
@@ -91,6 +94,8 @@ class NativeStepSensorAdapter implements StepSensorAdapter {
 
     await _eventSub?.cancel();
     _isStreaming = true;
+    _baselineDistanceMeters = null;
+    _lastRawDistanceMeters = null;
 
     try {
       _eventSub = _eventChannel.receiveBroadcastStream().listen(
@@ -135,6 +140,20 @@ class NativeStepSensorAdapter implements StepSensorAdapter {
 
     final nativeCadence = (event['nativeCadenceSps'] as num?)?.toDouble();
 
+    double? nativeDistanceMeters;
+    final rawDistance = event['distance'];
+    if (rawDistance is num) {
+      final candidate = rawDistance.toDouble();
+      if (candidate.isFinite &&
+          candidate >= 0 &&
+          (_lastRawDistanceMeters == null ||
+              candidate >= _lastRawDistanceMeters!)) {
+        _baselineDistanceMeters ??= candidate;
+        _lastRawDistanceMeters = candidate;
+        nativeDistanceMeters = candidate - _baselineDistanceMeters!;
+      }
+    }
+
     final sourceStr = event['source'] as String? ?? '';
     StepSensorSource source = StepSensorSource.unknown;
     if (sourceStr == 'androidStepCounter' || (!kIsWeb && Platform.isAndroid)) {
@@ -151,6 +170,7 @@ class NativeStepSensorAdapter implements StepSensorAdapter {
           capturedAt: timestamp,
           receivedTimestamp: receivedTimestamp,
           nativeCadenceStepsPerSec: nativeCadence,
+          nativeDistanceMeters: nativeDistanceMeters,
           source: source,
         ),
       );
@@ -160,6 +180,8 @@ class NativeStepSensorAdapter implements StepSensorAdapter {
   @override
   Future<void> stopStream() async {
     _isStreaming = false;
+    _baselineDistanceMeters = null;
+    _lastRawDistanceMeters = null;
     try {
       await _methodChannel.invokeMethod('stopTracking');
     } catch (_) {}

@@ -47,6 +47,8 @@ class WorkoutSessionState {
   final double strideLengthMeters;
   final int adaptiveStepCount;
   final double stepDistanceMeters;
+  final String? stepLengthSource;
+  final bool hasUnavailableStepDistance;
   final double gpsDistanceMeters;
   final int researchDetectedSteps;
   final int forestOakDetectedSteps;
@@ -104,9 +106,11 @@ class WorkoutSessionState {
     this.stepCount = 0,
     this.currentCadenceSpm = 0,
     this.avgCadenceSpm = 0,
-    this.strideLengthMeters = 0.75,
+    this.strideLengthMeters = 0.0,
     this.adaptiveStepCount = 0,
     this.stepDistanceMeters = 0,
+    this.stepLengthSource,
+    this.hasUnavailableStepDistance = false,
     this.gpsDistanceMeters = 0,
     this.researchDetectedSteps = 0,
     this.forestOakDetectedSteps = 0,
@@ -162,6 +166,9 @@ class WorkoutSessionState {
     double? strideLengthMeters,
     int? adaptiveStepCount,
     double? stepDistanceMeters,
+    String? stepLengthSource,
+    bool clearStepLengthSource = false,
+    bool? hasUnavailableStepDistance,
     double? gpsDistanceMeters,
     int? researchDetectedSteps,
     int? forestOakDetectedSteps,
@@ -216,6 +223,11 @@ class WorkoutSessionState {
       strideLengthMeters: strideLengthMeters ?? this.strideLengthMeters,
       adaptiveStepCount: adaptiveStepCount ?? this.adaptiveStepCount,
       stepDistanceMeters: stepDistanceMeters ?? this.stepDistanceMeters,
+      stepLengthSource: clearStepLengthSource
+          ? null
+          : (stepLengthSource ?? this.stepLengthSource),
+      hasUnavailableStepDistance:
+          hasUnavailableStepDistance ?? this.hasUnavailableStepDistance,
       gpsDistanceMeters: gpsDistanceMeters ?? this.gpsDistanceMeters,
       researchDetectedSteps:
           researchDetectedSteps ?? this.researchDetectedSteps,

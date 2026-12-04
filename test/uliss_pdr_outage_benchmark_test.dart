@@ -5,12 +5,10 @@ import 'dart:math' as math;
 import 'package:crypto/crypto.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/estimation/state_estimator.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/estimation/unified_bayesian_estimator.dart';
-import 'package:fitness_exercise_application/features/workout/domain/services/research_walking_step_length.dart';
-import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_providers.dart'
-    show computeStrideLength;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 
+import 'helpers/benchmark/legacy_step_length_comparators.dart';
 import 'helpers/benchmark/uliss_replay.dart';
 
 part 'helpers/benchmark/uliss_fixed_fusion_replay.dart';
@@ -95,7 +93,7 @@ _Metrics _evaluate({
   );
   final inertial = UnifiedBayesianEstimator(enableImm: false);
   final rotating = UnifiedBayesianEstimator(enableImm: false);
-  final fallback = computeStrideLength(
+  final fallback = legacyComputeStrideLength(
     activityType: 'Walking',
     heightCm: heightCm,
     gender: 'male',
@@ -179,7 +177,7 @@ _Metrics _evaluate({
       }
       final spm = cadence.cadenceSpm;
       final length =
-          ResearchWalkingStepLength.estimateMeters(
+          LegacyResearchWalkingStepLength.estimateMeters(
             activityType: 'Walking',
             heightCm: heightCm,
             cadenceSpm: spm,

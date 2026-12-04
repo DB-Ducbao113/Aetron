@@ -66,6 +66,9 @@ class StepSensorSample {
   /// Instantaneous native cadence in steps per second if reported by hardware (e.g. CoreMotion).
   final double? nativeCadenceStepsPerSec;
 
+  /// Cumulative session-rebased native distance in meters if reported by hardware (e.g. CMPedometerData.distance).
+  final double? nativeDistanceMeters;
+
   /// Provenance of this sample.
   final StepSensorSource source;
   final List<StepMotionInterval> motionIntervals;
@@ -77,6 +80,7 @@ class StepSensorSample {
     this.capturedAt,
     this.receivedTimestamp,
     this.nativeCadenceStepsPerSec,
+    this.nativeDistanceMeters,
     this.source = StepSensorSource.unknown,
     this.motionIntervals = const [],
     this.observedXuSteps = 0,
@@ -94,6 +98,7 @@ class StepSensorStatus {
   final bool isAvailable;
   final bool hasPermission;
   final bool isCadenceAvailable;
+  final bool isDistanceAvailable;
   final bool isHistoricalQueryAvailable;
   final String? message;
 
@@ -101,6 +106,7 @@ class StepSensorStatus {
     required this.isAvailable,
     required this.hasPermission,
     this.isCadenceAvailable = false,
+    this.isDistanceAvailable = false,
     this.isHistoricalQueryAvailable = false,
     this.message,
   });
@@ -108,7 +114,8 @@ class StepSensorStatus {
   @override
   String toString() =>
       'StepSensorStatus(available: $isAvailable, perm: $hasPermission, '
-      'cadence: $isCadenceAvailable, history: $isHistoricalQueryAvailable, msg: $message)';
+      'cadence: $isCadenceAvailable, distance: $isDistanceAvailable, '
+      'history: $isHistoricalQueryAvailable, msg: $message)';
 }
 
 /// A historical step interval returned by queries such as CMPedometer.queryPedometerData.
@@ -167,6 +174,9 @@ class WorkoutStepUpdate {
   /// Whether real-time cadence is currently available (sensor active and not stale).
   final bool isCadenceAvailable;
 
+  /// Per-batch native distance delta in meters when reported and valid (e.g. CMPedometerData.distance).
+  final double? nativeDistanceDeltaMeters;
+
   const WorkoutStepUpdate({
     required this.totalSessionSteps,
     required this.activeSessionSteps,
@@ -178,6 +188,7 @@ class WorkoutStepUpdate {
     required this.isPaused,
     required this.source,
     this.isCadenceAvailable = true,
+    this.nativeDistanceDeltaMeters,
     this.motionIntervals = const [],
     this.observedXuSteps = 0,
     this.oakActivity,

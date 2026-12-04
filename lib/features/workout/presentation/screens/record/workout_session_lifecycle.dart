@@ -76,6 +76,8 @@ class WorkoutSessionLifecycle {
       gpsFallbackActive: false,
       modeDecisionLocked: modeDecisionLocked,
       strideLengthMeters: strideLengthMeters,
+      stepLengthSource: null,
+      hasUnavailableStepDistance: false,
       startedAt: startedAt,
       pausedAutoStopRemainingSeconds: 0,
     );
@@ -92,6 +94,8 @@ class WorkoutSessionLifecycle {
       distanceMeters: 0,
       gpsDistanceMeters: 0,
       stepDistanceMeters: 0,
+      clearStepLengthSource: true,
+      hasUnavailableStepDistance: false,
       researchDetectedSteps: 0,
       forestOakDetectedSteps: 0,
       xuDetectedSteps: 0,

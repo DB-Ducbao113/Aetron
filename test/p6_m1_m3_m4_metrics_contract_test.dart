@@ -380,7 +380,7 @@ void main() {
   });
 
   testWidgets(
-    'Walking with no cadence uses the owner height prior when available',
+    'Walking uses owner height prior regardless of cadence and abstains when invalid',
     (tester) async {
       // Pratama Eq. (3) gives 0.415 × 1.75 and 0.413 × 1.75 m per step.
       for (final (owner, gender, expected) in [
@@ -398,7 +398,7 @@ void main() {
           );
           await h.start('Walking');
           await h.pumpMs(1000);
-          final stride = expected ?? h.state.strideLengthMeters;
+          final stride = expected ?? 0.0;
           h.steps.emit(
             WorkoutStepUpdate(
               totalSessionSteps: 8,
@@ -421,6 +421,10 @@ void main() {
           expect(saved.steps, 8);
           final audit = jsonDecode(saved.routeMatchMetricsJson) as Map;
           expect(audit['step_distance_m'], closeTo(8 * stride, 1e-9));
+          expect(
+            audit['step_length_source'],
+            expected != null ? 'pratama_2012_eq3' : 'unavailable',
+          );
         } finally {
           await h.dispose();
         }

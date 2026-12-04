@@ -2,11 +2,9 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
-import 'package:fitness_exercise_application/features/workout/domain/services/research_walking_step_length.dart';
-import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_providers.dart'
-    show computeStrideLength;
 import 'package:flutter_test/flutter_test.dart';
 
+import 'helpers/benchmark/legacy_step_length_comparators.dart';
 import 'helpers/benchmark/uliss_replay.dart';
 
 // ULISS dataset V2.1, DOI 10.57745/ZCBIIB. The handheld IMU is independent
@@ -67,7 +65,7 @@ _Errors _replay(File sensor, File truth, double heightCm, _Errors pooled) {
   final reference = readUlissNumericRows(truth).toList();
   final errors = _Errors();
   final cadence = UlissCadenceReplay();
-  final fallback = computeStrideLength(
+  final fallback = legacyComputeStrideLength(
     activityType: 'Walking',
     heightCm: heightCm,
     gender: 'male',
@@ -100,7 +98,7 @@ _Errors _replay(File sensor, File truth, double heightCm, _Errors pooled) {
       continue;
     }
     final spectralSpm = _spectralSpm(samples, next, samplingHz);
-    double? length(int spm) => ResearchWalkingStepLength.estimateMeters(
+    double? length(int spm) => LegacyResearchWalkingStepLength.estimateMeters(
       activityType: 'Walking',
       heightCm: heightCm,
       cadenceSpm: spm,

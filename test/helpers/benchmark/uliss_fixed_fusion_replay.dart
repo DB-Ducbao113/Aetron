@@ -168,7 +168,7 @@ List<_WindowOutput> _inferFixed({
   final inherited = arm(pdr: true);
   final gyro = arm(pdr: true);
   final cadence = UlissCadenceReplay();
-  final fallback = computeStrideLength(
+  final fallback = legacyComputeStrideLength(
     activityType: 'Walking',
     heightCm: heightCm,
     gender: 'male',
@@ -243,7 +243,7 @@ List<_WindowOutput> _inferFixed({
       contiguous = contiguous && available;
       final spm = cadence.cadenceSpm;
       final length =
-          ResearchWalkingStepLength.estimateMeters(
+          LegacyResearchWalkingStepLength.estimateMeters(
             activityType: 'Walking',
             heightCm: heightCm,
             cadenceSpm: spm,

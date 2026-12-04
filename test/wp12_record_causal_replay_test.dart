@@ -189,7 +189,7 @@ void main() {
     expect(native['steps'], 8);
     expect(native['current_cadence_spm'], 168);
     expect(native['source'], 'step_fallback');
-    expect(native['step_distance_m'], greaterThan(0));
+    expect(native['step_distance_m'], 0.0);
     expect(secondXu['xu_steps'], 8);
     expect(secondXu['steps'], 8);
     expect(secondXu['current_cadence_spm'], 168);
@@ -197,7 +197,7 @@ void main() {
     expect(secondXu['raw_steps'], 16);
     final saved = (observations['persisted'] as List).last as _Row;
     expect(saved['steps'], 8);
-    expect(saved['distance_km'], greaterThan(0));
+    expect(saved['distance_km'], 0.0);
     final workerPath = Platform.environment['AETRON_P0_WORKER_INPUT'];
     if (workerPath != null) {
       File(workerPath).writeAsStringSync(jsonEncode(observations['worker_input']));
@@ -340,7 +340,7 @@ void main() {
     expect(rejected['raw_steps'], 6);
     final saved = (replay['persisted'] as List).last as _Row;
     expect(saved['steps'], 4);
-    expect(saved['distance_km'], greaterThan(0));
+    expect(saved['distance_km'], 0.0);
     final raw = (replay['worker_input'] as _Row)['rawStepIntervals'] as List;
     expect(raw.map((row) => [row['device_source'], row['steps_count']]), [
       ['forestOak_future_capture_observational', 6],
@@ -406,13 +406,7 @@ void main() {
         expect(saved['duration_sec'], entry['expected_elapsed_sec'] ?? 21);
         expect(saved['moving_sec'], entry['expected_moving_sec']);
         expect(saved['steps'], entry['expected_steps']);
-        expect(
-          saved['distance_km'],
-          closeTo(
-            (entry['expected_steps'] as int) * 0.754066389702336 / 1000,
-            1e-12,
-          ),
-        );
+        expect(saved['distance_km'], 0.0);
       }
       if (entry['id'] == 'C03-running-xu') {
         final records = (observations['observations'] as List).cast<_Row>();
@@ -903,14 +897,11 @@ Future<_Row> _replay(
         }
         if ((entry['id'] as String).startsWith('W11-')) {
           expect(state.stepCount, 40);
-          final measured = entry['synthetic_cadence_spm'] != null;
-          expect(state.adaptiveStepCount, measured ? 40 : 0);
-          final frequencyHz = measured ? 2.0 : 1.8835808833567846;
-          final expectedStepM =
-              1.75 * (0.13276343484996747 * frequencyHz + 0.02165970371270505) +
-              0.27545807799439775;
-          expect(state.stepDistanceMeters, closeTo(40 * expectedStepM, 1e-10));
-          expect(repository.saved.last.distanceKm, state.distanceMeters / 1000);
+          expect(state.adaptiveStepCount, 0);
+          expect(state.stepDistanceMeters, 0.0);
+          expect(state.hasUnavailableStepDistance, isTrue);
+          expect(state.stepLengthSource, 'unavailable');
+          expect(repository.saved.last.distanceKm, 0.0);
         }
       }
       final distanceDelta = state.distanceMeters - stateBefore.distanceMeters;

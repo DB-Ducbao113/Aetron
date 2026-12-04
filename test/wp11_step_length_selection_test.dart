@@ -2,10 +2,10 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
-import 'package:fitness_exercise_application/features/workout/domain/services/research_running_step_length.dart';
-import 'package:fitness_exercise_application/features/workout/domain/services/research_step_length_fallback.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/research_walking_step_length.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'helpers/benchmark/legacy_step_length_comparators.dart';
 
 // The candidates live only in this research test. Each returns null when its
 // required inputs are unavailable rather than imputing a population value.
@@ -143,18 +143,18 @@ void main() {
       expect(_malisouxStep(29, null, 10), isNull);
       expect(_malisouxStep(29, 1.75, 10), isNotNull);
       expect(
-        ResearchStepLengthFallback.estimateMeters(
+        LegacyResearchStepLengthFallback.estimateMeters(
           activityType: 'walking',
           heightCm: null,
         ),
-        ResearchStepLengthFallback.walkingMeanStepMeters,
+        LegacyResearchStepLengthFallback.walkingMeanStepMeters,
       );
       expect(
-        ResearchStepLengthFallback.estimateMeters(
+        LegacyResearchStepLengthFallback.estimateMeters(
           activityType: 'running',
           heightCm: null,
         ),
-        ResearchStepLengthFallback.runningMeanStepMeters,
+        LegacyResearchStepLengthFallback.runningMeanStepMeters,
       );
     },
   );
@@ -206,12 +206,12 @@ void main() {
             final cadence = f == null ? null : (60 * f).round();
             final heightCm = h == null ? null : h * 100;
             final adaptive = walking
-                ? ResearchWalkingStepLength.estimateMeters(
+                ? LegacyResearchWalkingStepLength.estimateMeters(
                     activityType: mode,
                     heightCm: heightCm,
                     cadenceSpm: cadence,
                   )
-                : ResearchRunningStepLength.estimateMeters(
+                : LegacyResearchRunningStepLength.estimateMeters(
                     activityType: mode,
                     heightCm: heightCm,
                     cadenceSpm: cadence,
@@ -223,7 +223,7 @@ void main() {
               'aetron_adaptive': adaptive,
               'aetron_current_with_fallback':
                   adaptive ??
-                  ResearchStepLengthFallback.estimateMeters(
+                  LegacyResearchStepLengthFallback.estimateMeters(
                     activityType: mode,
                     heightCm: heightCm,
                   ),

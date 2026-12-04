@@ -62,6 +62,9 @@ class StepTrackingService {
   /// Last raw step count seen from sensor.
   int _lastRawSteps = -1;
 
+  /// Last valid cumulative native distance seen in this session.
+  double? _lastRawDistanceMeters;
+
   /// Total steps taken while paused (offset deducted from session total).
   int _pausedStepsOffset = 0;
 
@@ -183,6 +186,7 @@ class StepTrackingService {
     _isPaused = false;
     _baselineSteps = -1;
     _lastRawSteps = -1;
+    _lastRawDistanceMeters = null;
     _pausedStepsOffset = 0;
     _activeWorkoutSteps = 0;
     _totalSessionSteps = 0;
@@ -321,6 +325,7 @@ class StepTrackingService {
 
     _baselineSteps = -1;
     _lastRawSteps = -1;
+    _lastRawDistanceMeters = null;
     _pausedStepsOffset = 0;
     _activeWorkoutSteps = 0;
     _totalSessionSteps = 0;
@@ -390,6 +395,7 @@ class StepTrackingService {
     if (_baselineSteps == -1) {
       _baselineSteps = rawSteps;
       _lastRawSteps = rawSteps;
+      _lastRawDistanceMeters = _validDistanceOrNull(sample.nativeDistanceMeters);
       _lastEventTime = now;
       _activeTrackingStartTime = now;
       _lastResumeTime = now;
@@ -449,11 +455,13 @@ class StepTrackingService {
       // New baseline ensures _totalSessionSteps remains consistent
       _baselineSteps = rawSteps - _totalSessionSteps;
       _lastRawSteps = rawSteps;
+      _lastRawDistanceMeters = _validDistanceOrNull(sample.nativeDistanceMeters);
       _lastEventTime = now;
       return;
     }
 
     if (rawDelta == 0) {
+      _consumeNativeDistanceDelta(sample.nativeDistanceMeters);
       _lastEventTime = now;
       // No new steps; compute cadence decay if time has passed
       if (!_isPaused) {
@@ -502,6 +510,9 @@ class StepTrackingService {
       }
     }
 
+    final distanceDeltaMeters = _consumeNativeDistanceDelta(
+      sample.nativeDistanceMeters,
+    );
     _lastRawSteps = rawSteps;
     _lastEventTime = now;
     _totalSessionSteps = math.max(0, rawSteps - _baselineSteps);
@@ -537,9 +548,31 @@ class StepTrackingService {
       delta: rawDelta,
       timestamp: now,
       source: sample.source,
+      nativeDistanceDeltaMeters: distanceDeltaMeters,
       capturedAt: sample.capturedAt,
       motionIntervals: sample.motionIntervals,
     );
+  }
+
+  static double? _validDistanceOrNull(double? distance) {
+    if (distance == null || !distance.isFinite || distance < 0) return null;
+    return distance;
+  }
+
+  double? _consumeNativeDistanceDelta(double? rawDistance) {
+    final valid = _validDistanceOrNull(rawDistance);
+    if (valid == null) return null;
+    final previous = _lastRawDistanceMeters;
+    if (previous == null) {
+      _lastRawDistanceMeters = valid;
+      return null;
+    }
+    if (valid < previous) {
+      // Reject distance regression just like malformed/regressing counts.
+      return null;
+    }
+    _lastRawDistanceMeters = valid;
+    return _isPaused ? 0.0 : (valid - previous);
   }
 
   void _updateAverageCadence(DateTime now) {
@@ -572,6 +605,7 @@ class StepTrackingService {
     required DateTime timestamp,
     required StepSensorSource source,
     bool? isCadenceAvailable,
+    double? nativeDistanceDeltaMeters,
     List<StepMotionInterval> motionIntervals = const [],
     DateTime? capturedAt,
     int observedXuSteps = 0,
@@ -593,6 +627,7 @@ class StepTrackingService {
           observedXuSteps: observedXuSteps,
           oakActivity: oakActivity,
           isCadenceAvailable: isCadenceAvailable ?? this.isCadenceAvailable,
+          nativeDistanceDeltaMeters: nativeDistanceDeltaMeters,
         ),
       );
     }

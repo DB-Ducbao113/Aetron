@@ -46,7 +46,7 @@ class WorkoutSessionFinalizer {
     required String userId,
     required DateTime finishedAt,
     required int caloriesBurned,
-    required double fallbackStrideLengthMeters,
+    double fallbackStrideLengthMeters = 0.0,
     required WorkoutTrackingEngine trackingEngine,
     required List<Position> rawGpsPositions,
     required List<List<LatLng>> filteredRouteSegments,
@@ -197,6 +197,9 @@ class WorkoutSessionFinalizer {
       distanceSelectionPolicy = state.activityType.toLowerCase() == 'running'
           ? 'live_accumulated_adaptive_run_steps'
           : 'live_accumulated_adaptive_walk_steps';
+    } else if (state.hasUnavailableStepDistance && state.stepDistanceMeters == 0) {
+      distanceKm = 0.0;
+      distanceSelectionPolicy = 'step_distance_unavailable';
     } else if (enableTrajectoryPreprocessing &&
         state.trackingMode == 'outdoor' &&
         usableGpsPositions.length >= 2) {
@@ -335,7 +338,9 @@ class WorkoutSessionFinalizer {
           hasAcceptedGpsDistance:
               distanceSelectionPolicy == kRecordedGpsDistancePolicy &&
               state.stepDistanceMeters == 0 &&
+              !state.hasUnavailableStepDistance &&
               state.gpsDistanceMeters > 0,
+          hasUnavailableStepDistance: state.hasUnavailableStepDistance,
           isCycling: isCycling,
           caloriesAvailability: caloriesAvailability,
         ),
@@ -415,10 +420,11 @@ class WorkoutSessionFinalizer {
       'source_revision': kGitRevision,
       'source_fingerprint': kSourceFingerprint,
       'distance_selection_policy': distanceSelectionPolicy,
+      if (state.stepLengthSource != null)
+        'step_length_source': state.stepLengthSource,
+      if (state.hasUnavailableStepDistance)
+        'step_distance_unavailable': true,
       if (state.adaptiveStepCount > 0) ...{
-        'step_length_model': state.activityType.toLowerCase() == 'running'
-            ? 'renaudin2012_rbds_fit'
-            : 'renaudin2012_sledataset2_fit',
         'adaptive_step_count': state.adaptiveStepCount,
       },
       'step_distance_m': state.stepDistanceMeters,
@@ -427,9 +433,6 @@ class WorkoutSessionFinalizer {
       if (state.activityType.toLowerCase() == 'walking')
         'forest_oak_detected_step_count': state.forestOakDetectedSteps,
       'xu_detected_step_count': state.xuDetectedSteps,
-      if (state.stepDistanceMeters > 0)
-        'step_length_fallback':
-            'renaudin_cohort_mean_frequency_or_population_step',
       'step_count_policy': isCycling ? 'not_applicable' : 'sensor_count_only',
       // Match the remote upsert conflict key, so duplicate observations
       // cannot leave deterministic finalization waiting for nonexistent rows.
@@ -642,6 +645,7 @@ CoverageMetricAvailability _resolveMetricAvailability({
   required DistanceTimeAlignment distanceTimeAlignment,
   required double distanceKm,
   required bool hasAcceptedGpsDistance,
+  required bool hasUnavailableStepDistance,
   required bool isCycling,
   required MetricAvailabilityStatus caloriesAvailability,
 }) {
@@ -659,7 +663,11 @@ CoverageMetricAvailability _resolveMetricAvailability({
   }
 
   final MetricAvailabilityStatus distanceAvail;
-  if (distanceTimeAlignment ==
+  if (hasUnavailableStepDistance) {
+    distanceAvail = distanceKm > 0
+        ? MetricAvailabilityStatus.partialEstimate
+        : MetricAvailabilityStatus.unavailable;
+  } else if (distanceTimeAlignment ==
           DistanceTimeAlignment.unalignedPartialOrAggregate &&
       distanceKm > 0 &&
       !hasAcceptedGpsDistance) {

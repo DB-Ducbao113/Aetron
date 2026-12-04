@@ -35,8 +35,6 @@ import 'package:fitness_exercise_application/core/services/step_tracking_service
 import 'package:fitness_exercise_application/features/workout/domain/services/trajectory_preprocessing/trajectory_preprocessor_interface.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/workout_metrics_calculator.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/research_walking_step_length.dart';
-import 'package:fitness_exercise_application/features/workout/domain/services/research_running_step_length.dart';
-import 'package:fitness_exercise_application/features/workout/domain/services/research_step_length_fallback.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/workout_tracking_engine.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -67,49 +65,13 @@ String _defaultRecordingSource(String activityType) {
   return _requiresGpsTracking(activityType) ? 'gps' : 'step_fallback';
 }
 
-// Stride
+// Profile helpers
 
 String? _normalizeGender(String? gender) {
   final normalized = gender?.trim().toLowerCase();
   if (normalized == 'female') return 'female';
   if (normalized == 'male') return 'male';
   return null;
-}
-
-double _defaultStrideLength(String activityType, String? gender) {
-  final research = ResearchStepLengthFallback.estimateMeters(
-    activityType: activityType,
-    heightCm: null,
-  );
-  if (research != null) return research;
-  final isRunning = activityType.toLowerCase().contains('run');
-  final normalizedGender = _normalizeGender(gender);
-  if (isRunning) {
-    return normalizedGender == 'female' ? 0.85 : 0.93;
-  }
-  return normalizedGender == 'female' ? 0.68 : 0.73;
-}
-
-double computeStrideLength({
-  required String activityType,
-  double? heightCm,
-  String? gender,
-}) {
-  final research = ResearchStepLengthFallback.estimateMeters(
-    activityType: activityType,
-    heightCm: heightCm,
-  );
-  if (research != null) return research;
-  if (heightCm == null || !heightCm.isFinite || heightCm <= 0) {
-    return _defaultStrideLength(activityType, gender);
-  }
-  final isRunning = activityType.toLowerCase().contains('run');
-  final normalizedGender = _normalizeGender(gender);
-  final factor = isRunning
-      ? (normalizedGender == 'female' ? 0.62 : 0.67)
-      : (normalizedGender == 'female' ? 0.40 : 0.43);
-  final raw = heightCm * factor / 100;
-  return raw.clamp(0.50, 1.50);
 }
 
 // Providers
@@ -320,15 +282,6 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
                 'local_user',
           )
         : null;
-
-    if ((_heightCm ?? 0) > 0) {
-      final stride = computeStrideLength(
-        activityType: state.activityType,
-        heightCm: _heightCm,
-        gender: _gender,
-      );
-      state = state.copyWith(strideLengthMeters: stride);
-    }
   }
 
   // Public API
@@ -348,16 +301,11 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       return; // Never replace an unfinished or unsaved recording.
     }
     final sessionId = const Uuid().v4();
-    final stride = computeStrideLength(
-      activityType: activityType,
-      heightCm: _heightCm,
-      gender: _gender,
-    );
     final startPlan = _sessionStarter.createPlan(
       sessionId: sessionId,
       activityType: activityType,
       requiresGps: _requiresGpsTracking(activityType),
-      strideLengthMeters: stride,
+      strideLengthMeters: 0.0,
       startedAt: _clock.now(),
       outdoorMode: kOutdoorMode,
       indoorMode: kIndoorMode,
@@ -442,7 +390,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     _syncLiveActivityState();
 
     debugPrint(
-      '[Workout] startWorkout $activityType — stride=${stride.toStringAsFixed(2)}m startupLock=${startupLockPoint != null}',
+      '[Workout] startWorkout $activityType — startupLock=${startupLockPoint != null}',
     );
 
     // 2. Initialize background GPS and step tracking asynchronously without blocking UI timers
@@ -981,10 +929,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
             distanceMeters: frozen.distanceMeters,
             durationSec: frozen.durationSeconds,
           ).value,
-          fallbackStrideLengthMeters: _defaultStrideLength(
-            frozen.activityType,
-            _gender,
-          ),
+          fallbackStrideLengthMeters: 0.0,
           trackingEngine: _trackingEngine,
           rawGpsPositions: List<Position>.unmodifiable(_rawGpsPositions),
           filteredRouteSegments: List<List<LatLng>>.unmodifiable(
@@ -2061,7 +2006,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     if (!requiresGps || state.gpsFallbackActive) {
       _updateIndoorDistanceFromSteps(
         delta,
-        cadenceSpm: update.isCadenceAvailable ? update.currentCadenceSpm : null,
+        nativeDistanceDeltaMeters: update.nativeDistanceDeltaMeters,
       );
     }
   }
@@ -2159,13 +2104,17 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
 
   // Indoor distance
 
-  void _updateIndoorDistanceFromSteps(int newSteps, {int? cadenceSpm}) {
+  void _updateIndoorDistanceFromSteps(
+    int newSteps, {
+    double? nativeDistanceDeltaMeters,
+  }) {
     _allowOfflineReconstruction = false;
+    final activity = state.activityType.toLowerCase();
+    if (activity == 'cycling') return;
+
     final profile = _walkingLengthProfile;
     final walkingHeightPrior =
-        cadenceSpm == null &&
-            state.activityType.toLowerCase() == 'walking' &&
-            state.trackingMode == kIndoorMode &&
+        activity == 'walking' &&
             profile != null &&
             profile.ownerId == _recordingOwnerId
         ? ResearchWalkingStepLength.estimateHeightPriorMeters(
@@ -2173,33 +2122,48 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
             profileGroup: profile.group,
           )
         : null;
-    final researchLength =
-        ResearchWalkingStepLength.estimateMeters(
-          activityType: state.activityType,
-          heightCm: _heightCm,
-          cadenceSpm: cadenceSpm,
-        ) ??
-        ResearchRunningStepLength.estimateMeters(
-          activityType: state.activityType,
-          heightCm: _heightCm,
-          cadenceSpm: cadenceSpm,
-        );
     final now = _clock.now();
-    final contribution = _trackingEngine.computeIndoorStepContribution(
-      stepDelta: newSteps,
-      strideLengthMeters:
-          researchLength ?? walkingHeightPrior ?? state.strideLengthMeters,
-      now: now,
-      lastStepTime: _lastStepTime,
-    );
+    final double addedDistanceMeters;
+    final String lengthSource;
+    final bool isUnavailable;
+    double? instantSpeedKmh;
 
-    if (contribution.instantSpeedKmh != null) {
-      _addSpeedSample(contribution.instantSpeedKmh!);
+    if (walkingHeightPrior != null) {
+      final contribution = _trackingEngine.computeIndoorStepContribution(
+        stepDelta: newSteps,
+        strideLengthMeters: walkingHeightPrior,
+        now: now,
+        lastStepTime: _lastStepTime,
+      );
+      addedDistanceMeters = contribution.addedDistanceMeters;
+      instantSpeedKmh = contribution.instantSpeedKmh;
+      lengthSource = 'pratama_2012_eq3';
+      isUnavailable = false;
+    } else if (nativeDistanceDeltaMeters != null &&
+        nativeDistanceDeltaMeters.isFinite &&
+        nativeDistanceDeltaMeters >= 0) {
+      addedDistanceMeters = nativeDistanceDeltaMeters;
+      if (_lastStepTime != null) {
+        final secondsSinceLastStep =
+            now.difference(_lastStepTime!).inMilliseconds / 1000.0;
+        if (secondsSinceLastStep > 0) {
+          instantSpeedKmh = (addedDistanceMeters / secondsSinceLastStep) * 3.6;
+        }
+      }
+      lengthSource = 'apple_cmpedometer_distance';
+      isUnavailable = false;
+    } else {
+      addedDistanceMeters = 0.0;
+      lengthSource = 'unavailable';
+      isUnavailable = true;
+    }
+
+    if (instantSpeedKmh != null) {
+      _addSpeedSample(instantSpeedKmh);
     }
 
     _lastStepTime = now;
-    final newDistanceM =
-        state.distanceMeters + contribution.addedDistanceMeters;
+    final newDistanceM = state.distanceMeters + addedDistanceMeters;
     final newSpeedKmh = _computeSmoothedSpeed();
     final autoPaused = _usesOakTiming && state.isAutoPaused;
     final newCalories = _computeCalories(
@@ -2207,12 +2171,16 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       durationSec: state.durationSeconds,
     );
 
+    final nextUnavailable = state.hasUnavailableStepDistance || isUnavailable;
     state = state.copyWith(
       distanceMeters: newDistanceM,
-      stepDistanceMeters:
-          state.stepDistanceMeters + contribution.addedDistanceMeters,
-      adaptiveStepCount:
-          state.adaptiveStepCount + (researchLength != null ? newSteps : 0),
+      stepDistanceMeters: state.stepDistanceMeters + addedDistanceMeters,
+      stepLengthSource: nextUnavailable && state.stepDistanceMeters + addedDistanceMeters == 0
+          ? 'unavailable'
+          : (state.stepLengthSource == null || !isUnavailable
+                ? lengthSource
+                : state.stepLengthSource),
+      hasUnavailableStepDistance: nextUnavailable,
       speedKmh: autoPaused ? 0 : newSpeedKmh,
       lapSplits: _captureLapSplits(newDistanceM),
       caloriesBurned: newCalories.value,
@@ -2831,10 +2799,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
         userId: userId,
         finishedAt: _clock.now(),
         caloriesBurned: state.caloriesBurned,
-        fallbackStrideLengthMeters: _defaultStrideLength(
-          state.activityType,
-          _gender,
-        ),
+        fallbackStrideLengthMeters: 0.0,
         trackingEngine: _trackingEngine,
         rawGpsPositions: List<Position>.unmodifiable(_rawGpsPositions),
         filteredRouteSegments: List<List<LatLng>>.unmodifiable(

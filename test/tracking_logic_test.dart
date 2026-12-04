@@ -1,5 +1,5 @@
 import 'package:fitness_exercise_application/core/services/environment_detector.dart';
-import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_providers.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/research_walking_step_length.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/workout_tracking_engine.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
@@ -7,34 +7,35 @@ import 'package:latlong2/latlong.dart';
 
 void main() {
   group('StrideLength', () {
-    test(
-      'running missing-cadence fallback is based on RBDS frequency, not gender',
-      () {
-        final male = computeStrideLength(
-          activityType: 'Running',
-          heightCm: 175,
-          gender: 'male',
-        );
-        final female = computeStrideLength(
-          activityType: 'Running',
-          heightCm: 175,
-          gender: 'female',
-        );
-
-        expect(male, closeTo(1.2000277854850385, .000001));
-        expect(female, male);
-      },
-    );
-
-    test('walking fallback uses SLEDataset2 mean without height', () {
-      final male = computeStrideLength(activityType: 'Walking', gender: 'male');
-      final female = computeStrideLength(
-        activityType: 'Walking',
-        gender: 'female',
+    test('walking height prior follows Pratama Eq. (3) by sex', () {
+      final male = ResearchWalkingStepLength.estimateHeightPriorMeters(
+        heightMeters: 1.75,
+        profileGroup: 'male',
+      );
+      final female = ResearchWalkingStepLength.estimateHeightPriorMeters(
+        heightMeters: 1.75,
+        profileGroup: 'female',
       );
 
-      expect(male, closeTo(0.7540663897, 0.0001));
-      expect(female, male);
+      expect(male, closeTo(0.72625, 1e-12));
+      expect(female, closeTo(0.72275, 1e-12));
+    });
+
+    test('invalid height or profile group returns null without fallback', () {
+      expect(
+        ResearchWalkingStepLength.estimateHeightPriorMeters(
+          heightMeters: 0,
+          profileGroup: 'male',
+        ),
+        isNull,
+      );
+      expect(
+        ResearchWalkingStepLength.estimateHeightPriorMeters(
+          heightMeters: 1.75,
+          profileGroup: 'unknown',
+        ),
+        isNull,
+      );
     });
   });
 
