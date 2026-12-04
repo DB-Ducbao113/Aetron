@@ -179,6 +179,8 @@ void main() {
       for (var ms = 10; ms < 1000; ms += 10) {
         feed(ms, 9.80665);
       }
+      // A delayed, malformed packet does not interrupt the current capture.
+      feed(400, double.nan);
       await flush();
       expect(epochs(), isEmpty);
 

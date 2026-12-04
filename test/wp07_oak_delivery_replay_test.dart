@@ -11,6 +11,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 
 void main() {
+  test('a duplicate Oak timestamp cannot change the interpolation anchor', () {
+    final detector = ForestOakStepDetector();
+    for (var i = 0; i <= 9; i++) {
+      detector.addSample(i * 100000, 0, 0, 9.80665);
+    }
+    detector.addSample(900000, 0, 0, 19.6133);
+    detector.addSample(1000000, 0, 0, 9.80665);
+    expect(detector.activityEpoch, (endUs: 1000000, isQuiet: true));
+  });
+
   test('forcing the 10 s boundary loses a continuous active burst', () {
     final detector = ForestOakStepDetector();
     var steps = 0;

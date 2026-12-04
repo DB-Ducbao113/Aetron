@@ -38,13 +38,12 @@ class ForestOakStepDetector {
     _movingIntervals.clear();
     _activityEpoch = null;
     final previous = _previous;
+    if (previous != null && timestampUs <= previous.$1) return 0;
     _previous = (timestampUs, x, y, z);
     if (previous == null) {
       _nextSampleUs = timestampUs;
       return 0;
     }
-    if (timestampUs <= previous.$1) return 0;
-
     // The reference interpolates XYZ before computing acceleration magnitude.
     var steps = 0;
     var next = _nextSampleUs!;
