@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:ffi';
 import 'dart:io';
 
 import 'package:fitness_exercise_application/features/workout/data/datasources/remote/raw_tracking_remote_datasource.dart';
@@ -14,6 +13,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:isar/isar.dart';
+
+import 'helpers/native_isar_library.dart';
 
 class _ControlledRawTrackingRemote implements RawTrackingRemoteDataSource {
   final List<List<RawGpsPointPayload>> uploadedGpsBatches = [];
@@ -141,323 +142,277 @@ void main() {
       c['id'] as String: c,
   };
 
-  final nativeLib = File(
-    '${Platform.environment['HOME']}/.pub-cache/hosted/pub.dev/'
-    'isar_flutter_libs-3.1.0+1/macos/libisar.dylib',
-  );
+  group('WP-16 S2 exact-ID raw GPS sync acknowledgement (isolated Isar)', () {
+    late Directory tempDir;
+    const pathChannel = MethodChannel('plugins.flutter.io/path_provider');
 
-  group(
-    'WP-16 S2 exact-ID raw GPS sync acknowledgement (isolated Isar)',
-    () {
-      late Directory tempDir;
-      const pathChannel = MethodChannel('plugins.flutter.io/path_provider');
+    setUpAll(() async {
+      tempDir = await Directory.systemTemp.createTemp('aetron-wp16-s2-');
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(pathChannel, (_) async => tempDir.path);
+      await initializeBundledIsar();
+      await LocalDB.init();
+      expect(Isar.getInstance()!.directory, tempDir.path);
+    });
 
-      setUpAll(() async {
-        tempDir = await Directory.systemTemp.createTemp('aetron-wp16-s2-');
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-            .setMockMethodCallHandler(pathChannel, (_) async => tempDir.path);
-        await Isar.initializeIsarCore(
-          libraries: {
-            Abi.macosArm64: nativeLib.path,
-            Abi.macosX64: nativeLib.path,
-          },
+    tearDownAll(() async {
+      await Isar.getInstance()?.close();
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(pathChannel, null);
+      await tempDir.delete(recursive: true);
+    });
+
+    setUp(() async {
+      final isar = Isar.getInstance()!;
+      await isar.writeTxn(() async {
+        await isar.clear();
+      });
+    });
+
+    test(
+      'S2-A: delayed older-timestamp point arriving in-flight stays unsynced and uploads on next flush',
+      () async {
+        final c = casesById['S2-A-delayed-older-inflight']!;
+        final workoutId = c['workout_id'] as String;
+        final initialBatch = (c['initial_batch'] as List)
+            .cast<Map<String, dynamic>>();
+        final arrival = c['inflight_arrival'] as Map<String, dynamic>;
+
+        final rawRemote = _ControlledRawTrackingRemote();
+        final coordinator = WorkoutRecordingCoordinator(
+          rawTracking: rawRemote,
+          workoutRemote: _FakeWorkoutRemote(),
+          processingRemote: _SpyProcessingRemote(),
+          currentUserId: () => 'user-s2',
         );
-        await LocalDB.init();
-        expect(Isar.getInstance()!.directory, tempDir.path);
-      });
+        addTearDown(coordinator.dispose);
 
-      tearDownAll(() async {
-        await Isar.getInstance()?.close();
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-            .setMockMethodCallHandler(pathChannel, null);
-        await tempDir.delete(recursive: true);
-      });
-
-      setUp(() async {
-        final isar = Isar.getInstance()!;
-        await isar.writeTxn(() async {
-          await isar.clear();
-        });
-      });
-
-      test(
-        'S2-A: delayed older-timestamp point arriving in-flight stays unsynced and uploads on next flush',
-        () async {
-          final c = casesById['S2-A-delayed-older-inflight']!;
-          final workoutId = c['workout_id'] as String;
-          final initialBatch =
-              (c['initial_batch'] as List).cast<Map<String, dynamic>>();
-          final arrival = c['inflight_arrival'] as Map<String, dynamic>;
-
-          final rawRemote = _ControlledRawTrackingRemote();
-          final coordinator = WorkoutRecordingCoordinator(
-            rawTracking: rawRemote,
-            workoutRemote: _FakeWorkoutRemote(),
-            processingRemote: _SpyProcessingRemote(),
-            currentUserId: () => 'user-s2',
-          );
-          addTearDown(coordinator.dispose);
-
-          for (final pt in initialBatch) {
-            coordinator.bufferRawGpsPoint(
-              _pos(
-                origin: origin,
-                offsetSec: pt['offset_s'] as int,
-                lat: (pt['lat'] as num).toDouble(),
-                lng: (pt['lng'] as num).toDouble(),
-              ),
-              workoutId: workoutId,
-            );
-          }
-          await coordinator.drainLocalWrites();
-
-          final inFlightStarted = Completer<void>();
-          final releaseInFlight = Completer<void>();
-          rawRemote.nextUploadStarted = inFlightStarted;
-          rawRemote.nextUploadGate = releaseInFlight;
-          coordinator.markRemoteWorkoutShellReady();
-
-          await inFlightStarted.future;
-
-          // While batch [10s, 20s] is in-flight, delayed older point T+15s arrives.
+        for (final pt in initialBatch) {
           coordinator.bufferRawGpsPoint(
             _pos(
               origin: origin,
-              offsetSec: arrival['offset_s'] as int,
-              lat: (arrival['lat'] as num).toDouble(),
-              lng: (arrival['lng'] as num).toDouble(),
+              offsetSec: pt['offset_s'] as int,
+              lat: (pt['lat'] as num).toDouble(),
+              lng: (pt['lng'] as num).toDouble(),
             ),
             workoutId: workoutId,
           );
-          await coordinator.drainLocalWrites();
+        }
+        await coordinator.drainLocalWrites();
 
-          // Release batch 1 remote upload.
-          releaseInFlight.complete();
-          await Future<void>.delayed(const Duration(milliseconds: 50));
+        final inFlightStarted = Completer<void>();
+        final releaseInFlight = Completer<void>();
+        rawRemote.nextUploadStarted = inFlightStarted;
+        rawRemote.nextUploadGate = releaseInFlight;
+        coordinator.markRemoteWorkoutShellReady();
 
-          // Verify exact Isar state after batch 1 ack: T+15s MUST remain unsynced!
-          final allAfter1 = await LocalDB.getPointsForSession(workoutId);
-          final unsyncedAfter1 =
-              await LocalDB.getUnsyncedGpsPointsForSession(workoutId);
-          final syncedOffsets1 = allAfter1
-              .where((p) => p.isSynced)
-              .map((p) => p.timestamp.difference(origin).inSeconds)
-              .toList()
-            ..sort();
-          final unsyncedOffsets1 = unsyncedAfter1
-              .map((p) => p.timestamp.difference(origin).inSeconds)
-              .toList()
-            ..sort();
+        await inFlightStarted.future;
 
-          expect(syncedOffsets1, equals([10, 20]));
-          expect(
-            unsyncedOffsets1,
-            equals([15]),
-            reason:
-                'Delayed older point T+15s was not in batch [10s, 20s] and must stay isSynced=false',
-          );
+        // While batch [10s, 20s] is in-flight, delayed older point T+15s arrives.
+        coordinator.bufferRawGpsPoint(
+          _pos(
+            origin: origin,
+            offsetSec: arrival['offset_s'] as int,
+            lat: (arrival['lat'] as num).toDouble(),
+            lng: (arrival['lng'] as num).toDouble(),
+          ),
+          workoutId: workoutId,
+        );
+        await coordinator.drainLocalWrites();
 
-          // Simulate restart/reset before next flush so Isar unsynced backlog is sole custody.
-          coordinator.reset();
-          coordinator.markRemoteWorkoutShellReady();
+        // Release batch 1 remote upload.
+        releaseInFlight.complete();
+        await Future<void>.delayed(const Duration(milliseconds: 50));
 
-          final drained = await coordinator.flushForFinalization(workoutId);
-          expect(drained, isTrue);
-          expect(
-            await LocalDB.getUnsyncedGpsPointsForSession(workoutId),
-            isEmpty,
-          );
+        // Verify exact Isar state after batch 1 ack: T+15s MUST remain unsynced!
+        final allAfter1 = await LocalDB.getPointsForSession(workoutId);
+        final unsyncedAfter1 = await LocalDB.getUnsyncedGpsPointsForSession(
+          workoutId,
+        );
+        final syncedOffsets1 =
+            allAfter1
+                .where((p) => p.isSynced)
+                .map((p) => p.timestamp.difference(origin).inSeconds)
+                .toList()
+              ..sort();
+        final unsyncedOffsets1 =
+            unsyncedAfter1
+                .map((p) => p.timestamp.difference(origin).inSeconds)
+                .toList()
+              ..sort();
 
-          final uploadedOffsets = rawRemote.uploadedGpsBatches
-              .expand((batch) => batch)
-              .map((p) => p.timestamp.difference(origin).inSeconds)
-              .toList();
-          expect(uploadedOffsets, equals([10, 20, 15]));
-        },
-      );
+        expect(syncedOffsets1, equals([10, 20]));
+        expect(
+          unsyncedOffsets1,
+          equals([15]),
+          reason:
+              'Delayed older point T+15s was not in batch [10s, 20s] and must stay isSynced=false',
+        );
 
-      test(
-        'S2-B: unsorted capture-timestamp batch marks both uploaded rows synced and preserves un-uploaded older row',
-        () async {
-          final c = casesById['S2-B-unsorted-capture-batch']!;
-          final workoutId = c['workout_id'] as String;
-          final preexisting =
-              c['preexisting_isar_point'] as Map<String, dynamic>;
-          final batch =
-              (c['unsorted_memory_batch'] as List).cast<Map<String, dynamic>>();
+        // Simulate restart/reset before next flush so Isar unsynced backlog is sole custody.
+        coordinator.reset();
+        coordinator.markRemoteWorkoutShellReady();
 
-          // Persist T+5s directly in Isar (un-uploaded, not in live memory batch).
-          await LocalDB.saveRawGpsPoint(
-            _localPoint(
-              workoutId: workoutId,
+        final drained = await coordinator.flushForFinalization(workoutId);
+        expect(drained, isTrue);
+        expect(
+          await LocalDB.getUnsyncedGpsPointsForSession(workoutId),
+          isEmpty,
+        );
+
+        final uploadedOffsets = rawRemote.uploadedGpsBatches
+            .expand((batch) => batch)
+            .map((p) => p.timestamp.difference(origin).inSeconds)
+            .toList();
+        expect(uploadedOffsets, equals([10, 20, 15]));
+      },
+    );
+
+    test(
+      'S2-B: unsorted capture-timestamp batch marks both uploaded rows synced and preserves un-uploaded older row',
+      () async {
+        final c = casesById['S2-B-unsorted-capture-batch']!;
+        final workoutId = c['workout_id'] as String;
+        final preexisting = c['preexisting_isar_point'] as Map<String, dynamic>;
+        final batch = (c['unsorted_memory_batch'] as List)
+            .cast<Map<String, dynamic>>();
+
+        // Persist T+5s directly in Isar (un-uploaded, not in live memory batch).
+        await LocalDB.saveRawGpsPoint(
+          _localPoint(
+            workoutId: workoutId,
+            origin: origin,
+            offsetSec: preexisting['offset_s'] as int,
+            lat: (preexisting['lat'] as num).toDouble(),
+            lng: (preexisting['lng'] as num).toDouble(),
+          ),
+        );
+
+        final rawRemote = _ControlledRawTrackingRemote();
+        final coordinator = WorkoutRecordingCoordinator(
+          rawTracking: rawRemote,
+          workoutRemote: _FakeWorkoutRemote(),
+          processingRemote: _SpyProcessingRemote(),
+          currentUserId: () => 'user-s2',
+        );
+        addTearDown(coordinator.dispose);
+
+        // Mark shell ready before buffering so we control flush 1 explicitly.
+        coordinator.markRemoteWorkoutShellReady();
+
+        // Buffer unsorted live batch [T+20s, T+10s] (last.timestamp = 10s < 20s).
+        for (final pt in batch) {
+          coordinator.bufferRawGpsPoint(
+            _pos(
               origin: origin,
-              offsetSec: preexisting['offset_s'] as int,
-              lat: (preexisting['lat'] as num).toDouble(),
-              lng: (preexisting['lng'] as num).toDouble(),
+              offsetSec: pt['offset_s'] as int,
+              lat: (pt['lat'] as num).toDouble(),
+              lng: (pt['lng'] as num).toDouble(),
             ),
-          );
-
-          final rawRemote = _ControlledRawTrackingRemote();
-          final coordinator = WorkoutRecordingCoordinator(
-            rawTracking: rawRemote,
-            workoutRemote: _FakeWorkoutRemote(),
-            processingRemote: _SpyProcessingRemote(),
-            currentUserId: () => 'user-s2',
-          );
-          addTearDown(coordinator.dispose);
-
-          // Mark shell ready before buffering so we control flush 1 explicitly.
-          coordinator.markRemoteWorkoutShellReady();
-
-          // Buffer unsorted live batch [T+20s, T+10s] (last.timestamp = 10s < 20s).
-          for (final pt in batch) {
-            coordinator.bufferRawGpsPoint(
-              _pos(
-                origin: origin,
-                offsetSec: pt['offset_s'] as int,
-                lat: (pt['lat'] as num).toDouble(),
-                lng: (pt['lng'] as num).toDouble(),
-              ),
-              workoutId: workoutId,
-            );
-          }
-          await coordinator.drainLocalWrites();
-
-          await coordinator.flushPendingRawTracking(
             workoutId: workoutId,
-            force: true,
           );
+        }
+        await coordinator.drainLocalWrites();
 
-          expect(rawRemote.uploadedGpsBatches.length, equals(1));
-          expect(
-            rawRemote.uploadedGpsBatches.first
-                .map((p) => p.timestamp.difference(origin).inSeconds)
-                .toList(),
-            equals([20, 10]),
-          );
+        await coordinator.flushPendingRawTracking(
+          workoutId: workoutId,
+          force: true,
+        );
 
-          final allAfter1 = await LocalDB.getPointsForSession(workoutId);
-          final syncedOffsets1 = allAfter1
-              .where((p) => p.isSynced)
+        expect(rawRemote.uploadedGpsBatches.length, equals(1));
+        expect(
+          rawRemote.uploadedGpsBatches.first
               .map((p) => p.timestamp.difference(origin).inSeconds)
-              .toList()
-            ..sort();
-          final unsyncedOffsets1 = allAfter1
-              .where((p) => !p.isSynced)
+              .toList(),
+          equals([20, 10]),
+        );
+
+        final allAfter1 = await LocalDB.getPointsForSession(workoutId);
+        final syncedOffsets1 =
+            allAfter1
+                .where((p) => p.isSynced)
+                .map((p) => p.timestamp.difference(origin).inSeconds)
+                .toList()
+              ..sort();
+        final unsyncedOffsets1 =
+            allAfter1
+                .where((p) => !p.isSynced)
+                .map((p) => p.timestamp.difference(origin).inSeconds)
+                .toList()
+              ..sort();
+
+        expect(
+          syncedOffsets1,
+          equals([10, 20]),
+          reason:
+              'Both uploaded rows (20s and 10s) must be acknowledged by exact persisted ID',
+        );
+        expect(
+          unsyncedOffsets1,
+          equals([5]),
+          reason:
+              'Un-uploaded older row T+5s must NOT be swept by upToTimestamp',
+        );
+
+        // Flush 2 drains remaining Isar backlog (ONLY T+5s).
+        final drained = await coordinator.flushForFinalization(workoutId);
+        expect(drained, isTrue);
+        expect(rawRemote.uploadedGpsBatches.length, equals(2));
+        expect(
+          rawRemote.uploadedGpsBatches[1]
               .map((p) => p.timestamp.difference(origin).inSeconds)
-              .toList()
-            ..sort();
+              .toList(),
+          equals([5]),
+        );
+        expect(
+          await LocalDB.getUnsyncedGpsPointsForSession(workoutId),
+          isEmpty,
+        );
+      },
+    );
 
-          expect(
-            syncedOffsets1,
-            equals([10, 20]),
-            reason:
-                'Both uploaded rows (20s and 10s) must be acknowledged by exact persisted ID',
-          );
-          expect(
-            unsyncedOffsets1,
-            equals([5]),
-            reason:
-                'Un-uploaded older row T+5s must NOT be swept by upToTimestamp',
-          );
+    test(
+      'S2-C: mid-flight failure retains custody, blocks enqueue before drain, and retries exact rows cleanly',
+      () async {
+        final c = casesById['S2-C-partial-failure-retry-custody']!;
+        final workoutId = c['workout_id'] as String;
+        final points = (c['points'] as List).cast<Map<String, dynamic>>();
 
-          // Flush 2 drains remaining Isar backlog (ONLY T+5s).
-          final drained = await coordinator.flushForFinalization(workoutId);
-          expect(drained, isTrue);
-          expect(rawRemote.uploadedGpsBatches.length, equals(2));
-          expect(
-            rawRemote.uploadedGpsBatches[1]
-                .map((p) => p.timestamp.difference(origin).inSeconds)
-                .toList(),
-            equals([5]),
-          );
-          expect(
-            await LocalDB.getUnsyncedGpsPointsForSession(workoutId),
-            isEmpty,
-          );
-        },
-      );
+        final rawRemote = _ControlledRawTrackingRemote()..shouldThrowGps = true;
+        final processingRemote = _SpyProcessingRemote();
+        final coordinator = WorkoutRecordingCoordinator(
+          rawTracking: rawRemote,
+          workoutRemote: _FakeWorkoutRemote(),
+          processingRemote: processingRemote,
+          currentUserId: () => 'user-s2',
+        );
+        addTearDown(coordinator.dispose);
 
-      test(
-        'S2-C: mid-flight failure retains custody, blocks enqueue before drain, and retries exact rows cleanly',
-        () async {
-          final c = casesById['S2-C-partial-failure-retry-custody']!;
-          final workoutId = c['workout_id'] as String;
-          final points = (c['points'] as List).cast<Map<String, dynamic>>();
-
-          final rawRemote = _ControlledRawTrackingRemote()
-            ..shouldThrowGps = true;
-          final processingRemote = _SpyProcessingRemote();
-          final coordinator = WorkoutRecordingCoordinator(
-            rawTracking: rawRemote,
-            workoutRemote: _FakeWorkoutRemote(),
-            processingRemote: processingRemote,
-            currentUserId: () => 'user-s2',
+        for (final pt in points) {
+          coordinator.bufferRawGpsPoint(
+            _pos(
+              origin: origin,
+              offsetSec: pt['offset_s'] as int,
+              lat: (pt['lat'] as num).toDouble(),
+              lng: (pt['lng'] as num).toDouble(),
+            ),
+            workoutId: workoutId,
           );
-          addTearDown(coordinator.dispose);
+        }
+        await coordinator.drainLocalWrites();
+        coordinator.markRemoteWorkoutShellReady();
 
-          for (final pt in points) {
-            coordinator.bufferRawGpsPoint(
-              _pos(
-                origin: origin,
-                offsetSec: pt['offset_s'] as int,
-                lat: (pt['lat'] as num).toDouble(),
-                lng: (pt['lng'] as num).toDouble(),
-              ),
-              workoutId: workoutId,
-            );
-          }
-          await coordinator.drainLocalWrites();
-          coordinator.markRemoteWorkoutShellReady();
-
-          final drainedOnOutage =
-              await coordinator.flushForFinalization(workoutId);
-          expect(drainedOnOutage, isFalse);
-          expect(coordinator.pendingRawGpsPointCount, equals(3));
-          expect(
-            (await LocalDB.getUnsyncedGpsPointsForSession(workoutId)).length,
-            equals(3),
-          );
-          // Mirror record_providers.dart:1024-1028 gate: enqueue NEVER runs while !drained.
-          if (drainedOnOutage) {
-            await coordinator.enqueueProcessingForSession(
-              WorkoutSession(
-                id: workoutId,
-                userId: 'user-s2',
-                activityType: 'walking',
-                startedAt: origin,
-                endedAt: origin.add(const Duration(seconds: 35)),
-                durationSec: 35,
-                movingTimeSec: 30,
-                distanceKm: 0.05,
-                steps: 0,
-                avgSpeedKmh: 5.0,
-                caloriesKcal: 3,
-                mode: 'outdoor',
-                createdAt: origin,
-              ),
-            );
-          }
-          expect(processingRemote.enqueuedWorkouts, isEmpty);
-
-          // Recover transport and retry.
-          rawRemote.shouldThrowGps = false;
-          final drainedOnRetry =
-              await coordinator.flushForFinalization(workoutId);
-          expect(drainedOnRetry, isTrue);
-          expect(coordinator.pendingRawGpsPointCount, equals(0));
-          expect(
-            await LocalDB.getUnsyncedGpsPointsForSession(workoutId),
-            isEmpty,
-          );
-          expect(rawRemote.uploadedGpsBatches.length, equals(1));
-          expect(
-            rawRemote.uploadedGpsBatches.single
-                .map((p) => p.timestamp.difference(origin).inSeconds)
-                .toList(),
-            equals([10, 20, 30]),
-          );
-
+        final drainedOnOutage = await coordinator.flushForFinalization(
+          workoutId,
+        );
+        expect(drainedOnOutage, isFalse);
+        expect(coordinator.pendingRawGpsPointCount, equals(3));
+        expect(
+          (await LocalDB.getUnsyncedGpsPointsForSession(workoutId)).length,
+          equals(3),
+        );
+        // Mirror record_providers.dart:1024-1028 gate: enqueue NEVER runs while !drained.
+        if (drainedOnOutage) {
           await coordinator.enqueueProcessingForSession(
             WorkoutSession(
               id: workoutId,
@@ -475,199 +430,237 @@ void main() {
               createdAt: origin,
             ),
           );
-          expect(processingRemote.enqueuedWorkouts, equals([workoutId]));
-        },
-      );
+        }
+        expect(processingRemote.enqueuedWorkouts, isEmpty);
 
-      test(
-        'S2-D: same-timestamp conflicting coordinates acknowledge only uploaded row ID and preserve cross-workout isolation',
-        () async {
-          final c = casesById['S2-D-conflict-and-cross-workout-isolation']!;
-          final workoutA = c['workout_a'] as String;
-          final workoutB = c['workout_b'] as String;
-          final uploadedA = c['workout_a_uploaded'] as Map<String, dynamic>;
-          final conflictA =
-              c['workout_a_conflict_inflight'] as Map<String, dynamic>;
-          final pointsB =
-              (c['workout_b_points'] as List).cast<Map<String, dynamic>>();
+        // Recover transport and retry.
+        rawRemote.shouldThrowGps = false;
+        final drainedOnRetry = await coordinator.flushForFinalization(
+          workoutId,
+        );
+        expect(drainedOnRetry, isTrue);
+        expect(coordinator.pendingRawGpsPointCount, equals(0));
+        expect(
+          await LocalDB.getUnsyncedGpsPointsForSession(workoutId),
+          isEmpty,
+        );
+        expect(rawRemote.uploadedGpsBatches.length, equals(1));
+        expect(
+          rawRemote.uploadedGpsBatches.single
+              .map((p) => p.timestamp.difference(origin).inSeconds)
+              .toList(),
+          equals([10, 20, 30]),
+        );
 
-          // Seed Workout B unsynced points at identical timestamps.
-          for (final pt in pointsB) {
-            await LocalDB.saveRawGpsPoint(
-              _localPoint(
-                workoutId: workoutB,
-                origin: origin,
-                offsetSec: pt['offset_s'] as int,
-                lat: (pt['lat'] as num).toDouble(),
-                lng: (pt['lng'] as num).toDouble(),
-              ),
-            );
-          }
+        await coordinator.enqueueProcessingForSession(
+          WorkoutSession(
+            id: workoutId,
+            userId: 'user-s2',
+            activityType: 'walking',
+            startedAt: origin,
+            endedAt: origin.add(const Duration(seconds: 35)),
+            durationSec: 35,
+            movingTimeSec: 30,
+            distanceKm: 0.05,
+            steps: 0,
+            avgSpeedKmh: 5.0,
+            caloriesKcal: 3,
+            mode: 'outdoor',
+            createdAt: origin,
+          ),
+        );
+        expect(processingRemote.enqueuedWorkouts, equals([workoutId]));
+      },
+    );
 
-          final rawRemote = _ControlledRawTrackingRemote();
-          final coordinator = WorkoutRecordingCoordinator(
-            rawTracking: rawRemote,
-            workoutRemote: _FakeWorkoutRemote(),
-            processingRemote: _SpyProcessingRemote(),
-            currentUserId: () => 'user-s2',
-          );
-          addTearDown(coordinator.dispose);
+    test(
+      'S2-D: same-timestamp conflicting coordinates acknowledge only uploaded row ID and preserve cross-workout isolation',
+      () async {
+        final c = casesById['S2-D-conflict-and-cross-workout-isolation']!;
+        final workoutA = c['workout_a'] as String;
+        final workoutB = c['workout_b'] as String;
+        final uploadedA = c['workout_a_uploaded'] as Map<String, dynamic>;
+        final conflictA =
+            c['workout_a_conflict_inflight'] as Map<String, dynamic>;
+        final pointsB = (c['workout_b_points'] as List)
+            .cast<Map<String, dynamic>>();
 
-          // Buffer Workout A point 1 (T+10s, lat=10.00010).
-          coordinator.bufferRawGpsPoint(
-            _pos(
+        // Seed Workout B unsynced points at identical timestamps.
+        for (final pt in pointsB) {
+          await LocalDB.saveRawGpsPoint(
+            _localPoint(
+              workoutId: workoutB,
               origin: origin,
-              offsetSec: uploadedA['offset_s'] as int,
-              lat: (uploadedA['lat'] as num).toDouble(),
-              lng: (uploadedA['lng'] as num).toDouble(),
+              offsetSec: pt['offset_s'] as int,
+              lat: (pt['lat'] as num).toDouble(),
+              lng: (pt['lng'] as num).toDouble(),
             ),
+          );
+        }
+
+        final rawRemote = _ControlledRawTrackingRemote();
+        final coordinator = WorkoutRecordingCoordinator(
+          rawTracking: rawRemote,
+          workoutRemote: _FakeWorkoutRemote(),
+          processingRemote: _SpyProcessingRemote(),
+          currentUserId: () => 'user-s2',
+        );
+        addTearDown(coordinator.dispose);
+
+        // Buffer Workout A point 1 (T+10s, lat=10.00010).
+        coordinator.bufferRawGpsPoint(
+          _pos(
+            origin: origin,
+            offsetSec: uploadedA['offset_s'] as int,
+            lat: (uploadedA['lat'] as num).toDouble(),
+            lng: (uploadedA['lng'] as num).toDouble(),
+          ),
+          workoutId: workoutA,
+        );
+        await coordinator.drainLocalWrites();
+
+        final started = Completer<void>();
+        final gate = Completer<void>();
+        rawRemote.nextUploadStarted = started;
+        rawRemote.nextUploadGate = gate;
+        coordinator.markRemoteWorkoutShellReady();
+
+        await started.future;
+
+        // While A's first T+10s point is in-flight, a conflicting T+10s point persists to Isar.
+        await LocalDB.saveRawGpsPoint(
+          _localPoint(
             workoutId: workoutA,
-          );
-          await coordinator.drainLocalWrites();
+            origin: origin,
+            offsetSec: conflictA['offset_s'] as int,
+            lat: (conflictA['lat'] as num).toDouble(),
+            lng: (conflictA['lng'] as num).toDouble(),
+          ),
+        );
 
-          final started = Completer<void>();
-          final gate = Completer<void>();
-          rawRemote.nextUploadStarted = started;
-          rawRemote.nextUploadGate = gate;
-          coordinator.markRemoteWorkoutShellReady();
+        gate.complete();
+        await Future<void>.delayed(const Duration(milliseconds: 50));
 
-          await started.future;
+        final unsyncedA1 = await LocalDB.getUnsyncedGpsPointsForSession(
+          workoutA,
+        );
+        final unsyncedB1 = await LocalDB.getUnsyncedGpsPointsForSession(
+          workoutB,
+        );
+        expect(
+          unsyncedA1.map((p) => p.latitude).toList(),
+          equals([(conflictA['lat'] as num).toDouble()]),
+          reason:
+              'Conflicting same-timestamp coordinate row was not uploaded and must stay unsynced',
+        );
+        expect(
+          unsyncedB1.length,
+          equals(2),
+          reason: 'Workout B rows must remain untouched by Workout A ack',
+        );
 
-          // While A's first T+10s point is in-flight, a conflicting T+10s point persists to Isar.
-          await LocalDB.saveRawGpsPoint(
-            _localPoint(
-              workoutId: workoutA,
-              origin: origin,
-              offsetSec: conflictA['offset_s'] as int,
-              lat: (conflictA['lat'] as num).toDouble(),
-              lng: (conflictA['lng'] as num).toDouble(),
-            ),
-          );
+        // Flush remaining A backlog -> uploads conflicting row only, B still untouched.
+        final drainedA = await coordinator.flushForFinalization(workoutA);
+        expect(drainedA, isTrue);
+        expect(await LocalDB.getUnsyncedGpsPointsForSession(workoutA), isEmpty);
+        expect(
+          (await LocalDB.getUnsyncedGpsPointsForSession(workoutB)).length,
+          equals(2),
+        );
+        expect(
+          rawRemote.uploadedGpsBatches
+              .expand((b) => b)
+              .every((p) => p.workoutId == workoutA),
+          isTrue,
+        );
+      },
+    );
 
-          gate.complete();
-          await Future<void>.delayed(const Duration(milliseconds: 50));
+    test(
+      'S2-E: local insert / ack race resolves exact persisted ID without sweeping un-uploaded older rows',
+      () async {
+        final c = casesById['S2-E-local-insert-ack-race']!;
+        final workoutId = c['workout_id'] as String;
+        final older = c['preexisting_isar_point'] as Map<String, dynamic>;
+        final live = c['raced_live_point'] as Map<String, dynamic>;
 
-          final unsyncedA1 =
-              await LocalDB.getUnsyncedGpsPointsForSession(workoutA);
-          final unsyncedB1 =
-              await LocalDB.getUnsyncedGpsPointsForSession(workoutB);
-          expect(
-            unsyncedA1.map((p) => p.latitude).toList(),
-            equals([(conflictA['lat'] as num).toDouble()]),
-            reason:
-                'Conflicting same-timestamp coordinate row was not uploaded and must stay unsynced',
-          );
-          expect(
-            unsyncedB1.length,
-            equals(2),
-            reason: 'Workout B rows must remain untouched by Workout A ack',
-          );
-
-          // Flush remaining A backlog -> uploads conflicting row only, B still untouched.
-          final drainedA = await coordinator.flushForFinalization(workoutA);
-          expect(drainedA, isTrue);
-          expect(
-            await LocalDB.getUnsyncedGpsPointsForSession(workoutA),
-            isEmpty,
-          );
-          expect(
-            (await LocalDB.getUnsyncedGpsPointsForSession(workoutB)).length,
-            equals(2),
-          );
-          expect(
-            rawRemote.uploadedGpsBatches
-                .expand((b) => b)
-                .every((p) => p.workoutId == workoutA),
-            isTrue,
-          );
-        },
-      );
-
-      test(
-        'S2-E: local insert / ack race resolves exact persisted ID without sweeping un-uploaded older rows',
-        () async {
-          final c = casesById['S2-E-local-insert-ack-race']!;
-          final workoutId = c['workout_id'] as String;
-          final older = c['preexisting_isar_point'] as Map<String, dynamic>;
-          final live = c['raced_live_point'] as Map<String, dynamic>;
-
-          // Un-uploaded older point T+5s already sits in Isar.
-          await LocalDB.saveRawGpsPoint(
-            _localPoint(
-              workoutId: workoutId,
-              origin: origin,
-              offsetSec: older['offset_s'] as int,
-              lat: (older['lat'] as num).toDouble(),
-              lng: (older['lng'] as num).toDouble(),
-            ),
-          );
-
-          final allowLocalInsert = Completer<void>();
-          final uploadCompleted = Completer<void>();
-          final rawRemote = _ControlledRawTrackingRemote()
-            ..nextUploadCompleted = uploadCompleted;
-
-          final coordinator = WorkoutRecordingCoordinator(
-            rawTracking: rawRemote,
-            workoutRemote: _FakeWorkoutRemote(),
-            processingRemote: _SpyProcessingRemote(),
-            currentUserId: () => 'user-s2',
-            persistGps: (point) async {
-              await allowLocalInsert.future;
-              await LocalDB.saveRawGpsPoint(point);
-            },
-          );
-          addTearDown(coordinator.dispose);
-
-          // Buffer T+10s: its Isar insert is blocked on allowLocalInsert.
-          coordinator.bufferRawGpsPoint(
-            _pos(
-              origin: origin,
-              offsetSec: live['offset_s'] as int,
-              lat: (live['lat'] as num).toDouble(),
-              lng: (live['lng'] as num).toDouble(),
-            ),
+        // Un-uploaded older point T+5s already sits in Isar.
+        await LocalDB.saveRawGpsPoint(
+          _localPoint(
             workoutId: workoutId,
-          );
+            origin: origin,
+            offsetSec: older['offset_s'] as int,
+            lat: (older['lat'] as num).toDouble(),
+            lng: (older['lng'] as num).toDouble(),
+          ),
+        );
 
-          coordinator.markRemoteWorkoutShellReady();
+        final allowLocalInsert = Completer<void>();
+        final uploadCompleted = Completer<void>();
+        final rawRemote = _ControlledRawTrackingRemote()
+          ..nextUploadCompleted = uploadCompleted;
 
-          // Wait until remote upload of T+10s completes while Isar insert is still pending.
-          await uploadCompleted.future;
-          await Future<void>.delayed(const Duration(milliseconds: 20));
+        final coordinator = WorkoutRecordingCoordinator(
+          rawTracking: rawRemote,
+          workoutRemote: _FakeWorkoutRemote(),
+          processingRemote: _SpyProcessingRemote(),
+          currentUserId: () => 'user-s2',
+          persistGps: (point) async {
+            await allowLocalInsert.future;
+            await LocalDB.saveRawGpsPoint(point);
+          },
+        );
+        addTearDown(coordinator.dispose);
 
-          // Release the delayed Isar insert.
-          allowLocalInsert.complete();
-          await coordinator.drainLocalWrites();
-          await Future<void>.delayed(const Duration(milliseconds: 50));
+        // Buffer T+10s: its Isar insert is blocked on allowLocalInsert.
+        coordinator.bufferRawGpsPoint(
+          _pos(
+            origin: origin,
+            offsetSec: live['offset_s'] as int,
+            lat: (live['lat'] as num).toDouble(),
+            lng: (live['lng'] as num).toDouble(),
+          ),
+          workoutId: workoutId,
+        );
 
-          final allAfter = await LocalDB.getPointsForSession(workoutId);
-          final syncedOffsets = allAfter
-              .where((p) => p.isSynced)
-              .map((p) => p.timestamp.difference(origin).inSeconds)
-              .toList()
-            ..sort();
-          final unsyncedOffsets = allAfter
-              .where((p) => !p.isSynced)
-              .map((p) => p.timestamp.difference(origin).inSeconds)
-              .toList()
-            ..sort();
+        coordinator.markRemoteWorkoutShellReady();
 
-          expect(
-            syncedOffsets,
-            equals([10]),
-            reason:
-                'Live point T+10s must be acknowledged by exact persisted ID once insert completes',
-          );
-          expect(
-            unsyncedOffsets,
-            equals([5]),
-            reason:
-                'Un-uploaded older row T+5s must stay unsynced (never swept by upToTimestamp)',
-          );
-        },
-      );
-    },
-    skip: nativeLib.existsSync() ? false : 'Isar macOS dylib unavailable',
-  );
+        // Wait until remote upload of T+10s completes while Isar insert is still pending.
+        await uploadCompleted.future;
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+
+        // Release the delayed Isar insert.
+        allowLocalInsert.complete();
+        await coordinator.drainLocalWrites();
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+
+        final allAfter = await LocalDB.getPointsForSession(workoutId);
+        final syncedOffsets =
+            allAfter
+                .where((p) => p.isSynced)
+                .map((p) => p.timestamp.difference(origin).inSeconds)
+                .toList()
+              ..sort();
+        final unsyncedOffsets =
+            allAfter
+                .where((p) => !p.isSynced)
+                .map((p) => p.timestamp.difference(origin).inSeconds)
+                .toList()
+              ..sort();
+
+        expect(
+          syncedOffsets,
+          equals([10]),
+          reason:
+              'Live point T+10s must be acknowledged by exact persisted ID once insert completes',
+        );
+        expect(
+          unsyncedOffsets,
+          equals([5]),
+          reason:
+              'Un-uploaded older row T+5s must stay unsynced (never swept by upToTimestamp)',
+        );
+      },
+    );
+  }, skip: !supportsBundledIsar);
 }

@@ -1,7 +1,6 @@
 // http is a transitive Supabase dependency; the mock transport never uses a network.
 // ignore_for_file: depend_on_referenced_packages
 import 'dart:convert';
-import 'dart:ffi';
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -25,6 +24,8 @@ import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:isar/isar.dart';
+
+import 'helpers/native_isar_library.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -353,7 +354,10 @@ void main() {
           '',
         );
         expect(
-          codec.decode('', precision: PolylineCompressionService.kHighPrecision),
+          codec.decode(
+            '',
+            precision: PolylineCompressionService.kHighPrecision,
+          ),
           isEmpty,
         );
         final single = codec.decode(
@@ -426,11 +430,6 @@ void main() {
   // ===========================================================================
   // WP-16 G04 Arm 3 (Isar gating) & Arm 4 (S1/S2/S3-S6 & Exploratory Latency)
   // ===========================================================================
-  final nativeLib = File(
-    '${Platform.environment['HOME']}/.pub-cache/hosted/pub.dev/'
-    'isar_flutter_libs-3.1.0+1/macos/libisar.dylib',
-  );
-
   group(
     'WP-16 G04 Arm 3/4 — isolated real Isar fault-injection (S1, S2, S3–S6) & host latency',
     () {
@@ -441,12 +440,7 @@ void main() {
         tempDir = await Directory.systemTemp.createTemp('aetron-wp16-g04-');
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
             .setMockMethodCallHandler(pathChannel, (_) async => tempDir.path);
-        await Isar.initializeIsarCore(
-          libraries: {
-            Abi.macosArm64: nativeLib.path,
-            Abi.macosX64: nativeLib.path,
-          },
-        );
+        await initializeBundledIsar();
         await LocalDB.init();
         expect(Isar.getInstance()!.directory, tempDir.path);
       });
@@ -919,6 +913,6 @@ void main() {
         },
       );
     },
-    skip: !nativeLib.existsSync(),
+    skip: !supportsBundledIsar,
   );
 }
