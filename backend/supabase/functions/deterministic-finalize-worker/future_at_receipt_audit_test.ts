@@ -47,6 +47,7 @@ function buildEc14aInput(
   caseId: string,
   mode: string,
   isRecoveryCase: boolean,
+  additionalPoints: RawPoint[] = [],
 ): MetricsInput {
   const clientDistanceKm = 0.004452779631562371; // 2 * 2.2263898157811854 m
   const durationSec = isRecoveryCase ? 12 : 7;
@@ -69,6 +70,7 @@ function buildEc14aInput(
       makePoint(5400, 10.00004, "geolocator_position_stream_recovery"),
       makePoint(6400, 10.00006, "geolocator_position_stream"),
     ];
+  rawGpsPoints.push(...additionalPoints);
 
   return {
     workout: {
@@ -112,6 +114,26 @@ function buildEc14aInput(
     userProfile: { weight_kg: 70, gender: "male" },
   };
 }
+
+Deno.test("WP-02 archives invalid horizontal fixes without admitting them to the audit", () => {
+  const input = buildEc14aInput("invalid-horizontal-accuracy", "Running", false);
+  const baseline = computeCanonicalMetrics(input).routeMatchMetricsJson;
+  const augmented = computeCanonicalMetrics(
+    buildEc14aInput("invalid-horizontal-accuracy", "Running", false, [
+      {
+        ...makePoint(
+          1300,
+          10.00001,
+          "geolocator_position_stream_invalid_horizontal_accuracy",
+        ),
+        accuracy: null,
+      },
+    ]),
+  ).routeMatchMetricsJson;
+  assertEqual(augmented.raw_gps_point_count, 5, "raw custody");
+  assertEqual(augmented.accepted_point_count, baseline.accepted_point_count, "audit support");
+  assertEqual(augmented.client_scientific_reconciliation, baseline.client_scientific_reconciliation, "canonical decision");
+});
 
 // 1. All 6 EC-14A future/paused scenarios from wp14_future_ingress_fixture_20261201.json
 for (const entry of futureFixture.cases) {

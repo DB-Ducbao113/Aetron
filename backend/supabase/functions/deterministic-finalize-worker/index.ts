@@ -1561,6 +1561,7 @@ function processRawGpsPoints(rawPoints: RawGpsPoint[], activityType: string) {
       }
       continue;
     }
+    if (point.device_source?.includes("_invalid_horizontal_accuracy")) continue;
     eligibleRawPoints.push(point);
   }
   const excludedFutureTimes = Array.from(excludedFutureTimeSet).sort(

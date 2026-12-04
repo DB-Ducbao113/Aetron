@@ -1543,14 +1543,16 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
   void _onPosition(Position position) {
     final receivedAt = _clock.now();
     final isFutureCapture = position.timestamp.isAfter(receivedAt);
-    final captureSource = state.isGpsSignalWeak || _shouldResetGpsAnchorOnResume
+    final captureSource = !position.hasValidHorizontalAccuracy
+        ? 'geolocator_position_stream_invalid_horizontal_accuracy'
+        : state.isGpsSignalWeak || _shouldResetGpsAnchorOnResume
         ? 'geolocator_position_stream_recovery'
         : 'geolocator_position_stream';
     final rawGpsDeviceSource = isFutureCapture
         ? '${captureSource}_future_at_receipt'
         : captureSource;
-    if (!position.hasValidCoordinates) {
-      // The worker excludes out-of-domain geometry from its audit.
+    if (!position.hasValidCoordinates || !position.hasValidHorizontalAccuracy) {
+      // Keep serializable observations in custody without using them as fixes.
       if (state.status == RecordingState.active &&
           position.hasFiniteCoordinates) {
         _recordingCoordinator.bufferRawGpsPoint(
@@ -1558,6 +1560,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
           workoutId: state.sessionId,
           deviceSource: rawGpsDeviceSource,
         );
+        _rawGpsPositions.add(position);
       }
       return;
     }

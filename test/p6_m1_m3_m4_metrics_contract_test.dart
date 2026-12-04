@@ -326,7 +326,45 @@ void main() {
       expect(h.state.currentLatLng, const LatLng(0, -180));
       expect(h.state.distanceMeters, 0);
       await h.stop();
-      expect(h.repository.saved.last.distanceKm, 0);
+      final saved = h.repository.saved.last;
+      expect(saved.distanceKm, 0);
+      final audit = jsonDecode(saved.routeMatchMetricsJson) as Map;
+      expect(audit['raw_gps_fix_count'], 3);
+    } finally {
+      await h.dispose();
+    }
+  });
+
+  testWidgets('Record archives fixes with invalid horizontal accuracy', (
+    tester,
+  ) async {
+    final h = _RecordHarness(tester);
+    try {
+      await h.start('Running');
+      for (final accuracy in [-1.0, double.nan, double.infinity]) {
+        await h.pumpMs(1000);
+        h.locations.emit(h.gpsAt(northMeters: 0, accuracy: accuracy));
+        expect(h.state.currentLatLng, isNull);
+        expect(h.state.routePoints, isEmpty);
+      }
+      expect(h.rawGps, hasLength(3));
+      expect(h.rawGps.map((point) => point.accuracy), everyElement(isNull));
+      expect(
+        h.rawGps.map((point) => point.deviceSource),
+        everyElement(endsWith('_invalid_horizontal_accuracy')),
+      );
+      await h.pumpMs(1000);
+      final valid = h.gpsAt(northMeters: 0, accuracy: 0);
+      h.locations.emit(valid);
+      expect(
+        h.state.currentLatLng,
+        LatLng(valid.latitude, valid.longitude),
+      );
+      await h.stop();
+      final saved = h.repository.saved.last;
+      expect(saved.distanceKm, 0);
+      final audit = jsonDecode(saved.routeMatchMetricsJson) as Map;
+      expect(audit['raw_gps_fix_count'], 4);
     } finally {
       await h.dispose();
     }

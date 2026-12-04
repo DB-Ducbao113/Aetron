@@ -6,6 +6,7 @@ import 'package:fitness_exercise_application/features/profile/domain/entities/us
 import 'package:fitness_exercise_application/features/workout/domain/constants/workout_processing_contract.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/features/workout/domain/models/measurement_coverage_contract.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/gps_validation_models.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/trajectory_preprocessing/batch_trajectory_preprocessor.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/trajectory_preprocessing/kinematic_limits.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/trajectory_preprocessing/trajectory_sample.dart';
@@ -58,9 +59,13 @@ class WorkoutSessionFinalizer {
     bool enableTrajectoryReconstruction = kEnableTrajectoryReconstruction,
     ReconstructionMethod? reconstructionMethod,
   }) {
+    final usableGpsPositions = rawGpsPositions.where(
+      (position) =>
+          position.hasValidCoordinates && position.hasValidHorizontalAccuracy,
+    ).toList(growable: false);
     final gpsAnalysis = trackingEngine.analyzeGpsWorkout(
       GpsWorkoutAnalysisInput(
-        rawPositions: rawGpsPositions,
+        rawPositions: usableGpsPositions,
         activityType: state.activityType,
         totalDurationSec: state.durationSeconds,
         fallbackDistanceMeters: state.distanceMeters,
@@ -77,7 +82,7 @@ class WorkoutSessionFinalizer {
 
     final canReconstruct =
         enableTrajectoryReconstruction &&
-        rawGpsPositions.length >= 2 &&
+        usableGpsPositions.length >= 2 &&
         state.trackingMode == 'outdoor' &&
         state.adaptiveStepCount == 0 &&
         state.stepDistanceMeters == 0 &&
@@ -85,11 +90,11 @@ class WorkoutSessionFinalizer {
         filteredRouteSegments.length <= 1;
     TrajectoryPreprocessingResult? preprocessorResult;
     if ((enableTrajectoryPreprocessing || canReconstruct) &&
-        rawGpsPositions.isNotEmpty) {
+        usableGpsPositions.isNotEmpty) {
       try {
         final limits = KinematicLimits.forActivity(state.activityType);
         final batchPreprocessor = BatchTrajectoryPreprocessor(limits: limits);
-        final rawSamples = rawGpsPositions
+        final rawSamples = usableGpsPositions
             .asMap()
             .entries
             .map((entry) {
@@ -161,7 +166,7 @@ class WorkoutSessionFinalizer {
 
     final double distanceKm;
     final String distanceSelectionPolicy;
-    if (rawGpsPositions.isNotEmpty &&
+    if (usableGpsPositions.isNotEmpty &&
         const [
           'walking',
           'running',
@@ -194,7 +199,7 @@ class WorkoutSessionFinalizer {
           : 'live_accumulated_adaptive_walk_steps';
     } else if (enableTrajectoryPreprocessing &&
         state.trackingMode == 'outdoor' &&
-        rawGpsPositions.length >= 2) {
+        usableGpsPositions.length >= 2) {
       if (filteredRouteDistanceM > 0) {
         distanceKm = filteredRouteDistanceM / 1000.0;
         distanceSelectionPolicy = 'aekf_filtered_then_preprocessed_clean';

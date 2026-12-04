@@ -10,6 +10,8 @@ extension GpsCoordinateDomain on Position {
 
   bool get hasValidCoordinates =>
       hasFiniteCoordinates && latitude.abs() <= 90 && longitude.abs() <= 180;
+
+  bool get hasValidHorizontalAccuracy => accuracy.isFinite && accuracy >= 0;
 }
 
 enum GpsRejectReason {
@@ -22,6 +24,7 @@ enum GpsRejectReason {
   headingSpike,
   staleSignalGap,
   invalidCoordinate,
+  invalidHorizontalAccuracy,
 }
 
 class GpsValidationDebugEntry {

@@ -9,6 +9,7 @@ import 'package:fitness_exercise_application/features/workout/data/datasources/r
 import 'package:fitness_exercise_application/features/workout/data/datasources/remote/workout_processing_remote_datasource.dart';
 import 'package:fitness_exercise_application/features/workout/data/datasources/remote/workout_remote_datasource.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/gps_validation_models.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/workout_tracking_engine.dart';
 import 'package:fitness_exercise_application/features/workout/providers/workout_providers_infra.dart';
 import 'package:flutter/foundation.dart';
@@ -178,6 +179,9 @@ class WorkoutRecordingCoordinator {
     required String? workoutId,
     String deviceSource = 'geolocator_position_stream',
   }) {
+    final accuracy = position.hasValidHorizontalAccuracy
+        ? position.accuracy
+        : null;
     LocalGPSPoint? localPoint;
     if (workoutId != null && workoutId.isNotEmpty) {
       localPoint = LocalGPSPoint()
@@ -188,12 +192,10 @@ class WorkoutRecordingCoordinator {
         ..longitude = position.longitude
         ..altitude = position.altitude
         ..speed = position.speed >= 0 ? position.speed : null
-        ..accuracy = position.accuracy >= 0 ? position.accuracy : null
+        ..accuracy = accuracy
         ..heading = position.heading >= 0 ? position.heading : null
         ..deviceSource = deviceSource
-        ..confidence = _trackingEngine.confidenceForAccuracy(
-          position.accuracy >= 0 ? position.accuracy : null,
-        );
+        ..confidence = _trackingEngine.confidenceForAccuracy(accuracy);
     }
 
     final buffered = _BufferedRawGpsPoint(
@@ -203,7 +205,7 @@ class WorkoutRecordingCoordinator {
       longitude: position.longitude,
       altitude: position.altitude,
       speed: position.speed >= 0 ? position.speed : null,
-      accuracy: position.accuracy >= 0 ? position.accuracy : null,
+      accuracy: accuracy,
       heading: position.heading >= 0 ? position.heading : null,
       deviceSource: deviceSource,
       localPoint: localPoint,
