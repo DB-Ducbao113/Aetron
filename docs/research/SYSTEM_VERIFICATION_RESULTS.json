@@ -525,5 +525,73 @@
       "field": "app_validation/FIELD_BENCHMARK_ISOLATED_CUSTODY.md",
       "independent": "INDEPENDENT_EVALUATION_REPORT.md"
     }
+  },
+  "remaining_research_closure": {
+    "date": "2026-12-04",
+    "runtime_commit": "e8eb18d469ffb484a0cfee693d06d176070f05cb",
+    "regression": {
+      "flutter_analysis_issues": 0,
+      "flutter_standard": {
+        "passed": 1009,
+        "skipped": 6,
+        "failed": 0,
+        "runner_success": true,
+        "duration_ms": 117120,
+        "failing_tests": [],
+        "log_sha256": "d57591025dffaa68368e5f10ef18366214cc8c116163929407ffca06e96a1808"
+      },
+      "flutter_full": {
+        "passed": 1035,
+        "skipped": 25,
+        "failed": 2,
+        "runner_success": false,
+        "duration_ms": 120048,
+        "failing_tests": [
+          "Verify newly initialized phone database schema and write/read capability",
+          "Inspect live iPhone default.isar contents"
+        ],
+        "log_sha256": "afc7b4b5ea88e74b7ba4069c9742aa63054b9b1ee32a826b7342f9184ed9ebde"
+      },
+      "public_iod_supplement": {
+        "passed": 4,
+        "skipped": 0,
+        "failed": 0,
+        "runner_success": true,
+        "duration_ms": 320593,
+        "failing_tests": [],
+        "log_sha256": "0f9b232f523d117e5d2fc14420845834feac10dc42c22a723ff477ac8743f30c"
+      },
+      "targeted_flutter_passed": {
+        "capture_time": 12,
+        "strict_wp14": 26,
+        "strict_wp14_step_ingress": 5,
+        "field_mode": 3,
+        "archived_simulator_trial_reexport": 1
+      },
+      "deno_passed": 153,
+      "python_passed": {
+        "integrated_benchmark": 63,
+        "app_validation": 31,
+        "p8": 4
+      },
+      "av05_node_pass": true
+    },
+    "backend": {
+      "disposable_sql_passed": 6,
+      "disposable_caramaschi_http_passed": 6,
+      "hosted": "BLOCKED_ISOLATED_TARGET"
+    },
+    "gates": {
+      "g08": "FAIL",
+      "g06_z3": "BLOCKED_PENDING_APPROVAL",
+      "owner_physical": "NOT_TESTED",
+      "protected_payloads_opened": 0,
+      "protected_scores": 0
+    },
+    "evidence": {
+      "integrated_benchmark": "system_verification_evidence/integrated-benchmark-parity-20261204.json",
+      "field_ipa": "system_verification_evidence/isolated-field-profile-20261204.json",
+      "browser_qa": "system_verification_evidence/research-presentation-qa-20261204.json"
+    }
   }
 }

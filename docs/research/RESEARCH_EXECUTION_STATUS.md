@@ -6,11 +6,14 @@
 **Baseline:** f06a8a39d031115b739c81f4ad3d3da1efeff6df  
 **Plan version and commit:** v1.1, `8cc0fa51a98c42ea180c1042a21acdde9ea717c9`
 
-**Last updated:** 2026-12-03
+**Last updated:** 2026-12-04
 
 **Active phase:** P8 — AUTONOMOUS READINESS ACCEPTED; PHYSICAL EXECUTION AWAITING OWNER (all14 NOT TESTED)
 
 **Overall status:** P0 ACCEPTED; P1–P7 ACCEPTED WITH RESTRICTIONS. P8 autonomous readiness accepted (§5.27), physical execution pending owner availability. Provisional thesis accepted with minor documentation correction (§5.28); final P9 gated. Active EC-P6-03 and Xu FAIL, D1/prototype activation deferred, Running owner decision pending, G08 FAIL, Z3/G06 BLOCKED, release BLOCKED.
+
+**Remaining research closure, 2026-12-04.** Runtime `e8eb18d` preserved all registered persisted fields in 1,752 exposed sessions after the Auto-Pause timing change. The latest automated standard suite and disposable transport passed. The full Flutter report retains the two owner-snapshot failures. The isolated field Profile was signed and its private host gateway verified. The protected cohort remains sealed, and the thesis review HTML preserves the benchmarks and empty field worksheet. [Verification](SYSTEM_VERIFICATION_FINAL.md) · [Independent custody](INDEPENDENT_EVALUATION_REPORT.md) · [Thesis review and QA](RESEARCH_PRESENTATION_QA_20261204.md)
+
 **P0 tested checkout:** `149dfb8c34e1a288cbb020846d408cd783fefe0b` (clean at start, runtime identical to the research baseline).
 **Review packet:** [Audit and gaps](P0_CORE_ENGINE_SCIENTIFIC_AUDIT_20261130.md) · [Registry](P0_RESEARCH_REGISTRY_20261130.md) · [Replay record](P0_BASELINE_REPLAY_20261130.md) · [Machine-readable evidence](p0_evidence_20261130.json)
 

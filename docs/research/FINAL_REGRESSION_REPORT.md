@@ -1,5 +1,27 @@
 # Final system regression
 
+## Latest runtime regression, 4 December 2026
+
+Ran the applicable automated commands in a clean detached checkout of `e8eb18d469ffb484a0cfee693d06d176070f05cb`. The full run used the same previously verified historical fixture links. Test totals exclude hidden loading and setup events. [Machine-readable results and log digests](SYSTEM_VERIFICATION_RESULTS.json)
+
+| Suite | Passed | Skipped | Failed |
+| --- | ---: | ---: | ---: |
+| Flutter analysis | 0 issues | — | 0 issues |
+| Flutter standard, `--exclude-tags external-data` | 1,009 | 6 | 0 |
+| Flutter full, with registered historical fixtures | 1,035 | 25 | 2 |
+| Exposed public IOD supplement, CIOD, HAR-PMD and ADVIO | 4 | 0 | 0 |
+| Flutter capture-time, strict WP14 and strict step ingress | 12 + 26 + 5 | 0 | 0 |
+| Flutter isolated field mode and retained simulator re-export | 3 + 1 | 0 | 0 |
+| Deno worker functions | 153 | 0 | 0 |
+| Python integrated benchmark, app validation and P8 | 63 + 31 + 4 | 0 | 0 |
+| Node AV-05 and scientific registry/source QA | 1 + 2 | 0 | 0 |
+
+The two full-run failures are `isar_device_verification_test.dart` and `inspect_live_iphone_test.dart`. Their physical iPhone inputs remain absent at `/tmp/iphone_post_launch/Documents/default.isar` and `/tmp/iphone_live_check/Documents/default.isar`. The standard runner took 117.120 s, the full run 120.048 s and the supplemental exposed IOD run 320.593 s. The scoped capture-time and WP14 checks overlap the standard or full test sources and use their registered compile-time flags. The P8 export checks use separate tooling test entry points. Private logs are in `/private/tmp/aetron-remaining-20261204/`. [Owner snapshot protocol](AUTOMATED_FLUTTER_REGRESSION_20261203.md)
+
+The complete exposed application replay preserved the registered saved metrics on all 1,752 sessions. The original frozen comparator flagged the changed Walking timing diagnostic. The latest signed build, browser QA and disposable transport checks have their own receipts. [Integrated replay](INTEGRATED_BENCHMARK_PARITY_20261204.md) · [Field signing](system_verification_evidence/isolated-field-profile-20261204.json) · [Browser QA](RESEARCH_PRESENTATION_QA_20261204.md)
+
+## Prior regression campaigns
+
 **2026-12-03, Asia/Ho_Chi_Minh.** Host regression ran in a detached checkout of `87ebd83231758894eb30a17ac6cafa385bba3d48`. The Dart, native iOS, backend, test, and dependency-lock paths at that checkpoint matched the frozen application runtime `43f769adfbd86ef481e9883610e62d0deb652744`. Flutter 3.47.1 and Dart 3.13.1 ran on arm64 macOS with one Flutter worker. The two pre-existing working-tree edits were outside the test checkout.
 
 ## Fresh results

@@ -1,6 +1,6 @@
 # System verification defect register
 
-**2026-12-03 · Aetron `ekf`.** Dispositions reflect observed outcomes and their test scope. [Verification report](SYSTEM_VERIFICATION_FINAL.md)
+**2026-12-04 · Aetron `ekf`.** Dispositions reflect observed outcomes and their test scope. [Verification report](SYSTEM_VERIFICATION_FINAL.md)
 
 | ID | Disposition | Reproduction and scope | Correction or remaining blocker |
 | --- | --- | --- | --- |
@@ -13,3 +13,4 @@
 | SV-07 | **FIXED · scoped UI, VoiceOver coverage open** | Native stop sheet exposed one Continue and one Finish action, both exercised. Cycling split speed appeared in Summary and Details, and the Verified explanation appeared beside the badge. | Tests cover imperial split display, unavailable legacy split speed and three status explanations. The installed simulator did not isolate audible VoiceOver or swipe-focus order. [Simulator follow-up](SIMULATOR_TARGETED_CLOSURE_20261203.md) · [MARS follow-up](MARS_ASSISTED_EVALUATION_REPORT.md) |
 | SV-08 | **BLOCKED · fixture availability** | Full Flutter assertions for two physical iPhone Isar files failed because the files were absent. | The simulator copies have their own reports. Physical assertions stay in the suite. [Full regression](FINAL_REGRESSION_REPORT.md) |
 | SV-09 | **FIXED · reproduced batch-delivery Auto-Pause** | Pending Oak counts caused false live pauses at 2 s and 13 s during continuing movement. | Auto-Pause now follows contiguous captured activity windows. Immediate and batched controls agreed on continuous Walking, synthetic inactivity, slow Walking and recovery. Follow-up checks retained a confirmed pause through capture loss and cleared it on a GPS handoff. All 17 existing replay cases retained saved measurements. Physical latency and low-amplitude gait coverage remain open. [Timing closure](AUTO_PAUSE_CAPTURE_TIME_CLOSURE.md) |
+| SV-10 | **FIXED · integrated replay harness** | The application replay expected the old Isar documents assignment and stopped at the latest field storage initialization. | The application harness injects the private replay directory at the current documents lookup. The frozen factorial adapter stays byte-identical. A three-mode run verified the final adapter against the 1,752-session replay. [Benchmark parity](INTEGRATED_BENCHMARK_PARITY_20261204.md) |

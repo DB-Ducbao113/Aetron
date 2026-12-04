@@ -1,6 +1,17 @@
 # Aetron final system verification
 
-**2026-12-03 · research branch `ekf` · release blocked.** The targeted follow-up to `b41d6d1` verified the native iOS permission and workout presentation changes, reproduced the hosted worker drift, and prepared FDA Walking evaluator inputs. The selected algorithm profiles remain Walking `ex-w-15552`, Running `ex-r-00108` and Cycling `ex-c-00162`. [Machine-readable results](SYSTEM_VERIFICATION_RESULTS.json) · [Defect register](FINAL_DEFECT_REGISTER.md)
+**2026-12-04 · research branch `ekf` · release blocked.** The latest verified runtime is `e8eb18d469ffb484a0cfee693d06d176070f05cb`. The selected profiles remain Walking `ex-w-15552`, Running `ex-r-00108` and Cycling `ex-c-00162`. [Machine-readable results](SYSTEM_VERIFICATION_RESULTS.json) · [Defect register](FINAL_DEFECT_REGISTER.md)
+
+## Remaining research closure
+
+| Area | Latest outcome |
+| --- | --- |
+| Automated regression | Analyzer **0 issues**, standard Flutter **1,009 passed, six skipped**, full Flutter **1,035 passed, 25 skipped, two failures** on the two absent owner iPhone Isar snapshots. The exposed IOD opt-in command passed **4/4**, Deno **153/153** and Python **98/98** across the three verification suites. [Regression report](FINAL_REGRESSION_REPORT.md#latest-runtime-regression-4-december-2026) |
+| Application parity | All **1,752/1,752** exposed sessions preserved the registered persisted client and worker metrics exactly. Live Walking Auto-Pause entries changed in 298 sessions. The frozen primary comparator returned exit 1 on that diagnostic alone in 33/203 Walking workouts, with identical scored results and paired losses. The replay harness now locates the isolated Isar directory on the latest runtime. [Benchmark parity](INTEGRATED_BENCHMARK_PARITY_20261204.md) |
+| Disposable Supabase | **6/6 SQL suites** and **6/6 Caramaschi HTTP custody cases** verified on the latest backend sources. The earlier two-account, Cycling compatibility and rollback rehearsal stands. Hosted verification remains **BLOCKED**. [Disposable rollout](DISPOSABLE_SUPABASE_ROLLOUT.md) |
+| Isolated field build | Signed arm64 Profile IPA verified after extraction. Earliest provisioning expiry is **4 December 2026 at 23:22:40 ICT**. Auth health, password sign-in and owner-scoped readback passed from the host through the private HTTPS gateway. Re-export of a retained synthetic simulator trial matched both original and raw files byte for byte. Physical installation, reachability and collection await the owner. [Field custody](app_validation/FIELD_BENCHMARK_ISOLATED_CUSTODY.md) · [Signing and TLS receipt](system_verification_evidence/isolated-field-profile-20261204.json) |
+| Scientific gates | **G08 FAIL**, with 77/290 seated and 78/290 standing positive ShakeUnlock trials reproduced. FDA Walking, CiTIUS and MotionSense metadata and custody handoffs reproduced. **G06/Z3 BLOCKED** with zero approved members, protected payloads accessed, empirical masks or scores. [Independent custody](INDEPENDENT_EVALUATION_REPORT.md) |
+| Thesis presentation | All 34 original HTML table texts and 234 source link occurrences preserved. Chrome exercised the seven chapters on four screen sizes and produced a 30-page offline review. Trial measurements remain blank. [Review document](AETRON_RESEARCH_METHODOLOGY.html) · [Browser QA and defense sequence](RESEARCH_PRESENTATION_QA_20261204.md) |
 
 ## Final targeted defect closure
 
