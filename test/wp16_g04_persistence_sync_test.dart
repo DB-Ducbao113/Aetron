@@ -24,10 +24,10 @@ import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:isar/isar.dart';
-
-import 'helpers/native_isar_library.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'helpers/native_isar_library.dart';
 
 const _userA = 'wp16-user-a';
 
@@ -354,10 +354,7 @@ void main() {
           '',
         );
         expect(
-          codec.decode(
-            '',
-            precision: PolylineCompressionService.kHighPrecision,
-          ),
+          codec.decode('', precision: PolylineCompressionService.kHighPrecision),
           isEmpty,
         );
         final single = codec.decode(
@@ -799,7 +796,7 @@ void main() {
       );
 
       test(
-        'Arm 4 B07 exploratory macOS host-only latency benchmark (2 warmup + 15 reps on 100/1000/3000-pt traces)',
+        'Arm 4 B07 exploratory host-only latency benchmark (2 warmup + 15 reps on 100/1000/3000-pt traces)',
         () async {
           await clearIsar();
           const finalizer = WorkoutSessionFinalizer();
@@ -908,7 +905,7 @@ void main() {
           }
 
           stdout.writeln(
-            'WP16_G04_HOST_LATENCY_DIAGNOSTIC: ${jsonEncode({'environment': Platform.operatingSystem, 'warmup_reps': warmupReps, 'measured_reps': measuredReps, 'note': 'Exploratory macOS host-only diagnostic; NOT an iPhone device budget', 'traces': results})}',
+            'WP16_G04_HOST_LATENCY_DIAGNOSTIC: ${jsonEncode({'environment': Platform.operatingSystem, 'warmup_reps': warmupReps, 'measured_reps': measuredReps, 'note': 'Exploratory host diagnostic; no iPhone budget measurement', 'traces': results})}',
           );
         },
       );
