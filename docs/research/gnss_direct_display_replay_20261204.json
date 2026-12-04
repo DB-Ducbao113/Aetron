@@ -1,0 +1,264 @@
+{
+  "selection_criteria": [
+    "Frozen exposed primary cohort slice: all 28 Cycling and all 88 Running SHL work items.",
+    "Vary only Record display estimator, with shared stationary marker hold enabled.",
+    "Require terminal, Isar and worker success, equal raw admission clocks/support where recorded,",
+    "equal official time, distance, step, reconciliation and availability values. Check live motion,",
+    "stationary hold, loss/recovery, route geometry and S2 provenance. Compare Cycling within each",
+    "native/masked stratum on common RTK epochs. Report adverse tails and supported epoch changes.",
+    "Running SHL provides behavior/custody checks, while an independent Running position reference",
+    "is still required for a mode-wide empirical display selection based on accuracy."
+  ],
+  "subset_manifest": {
+    "scope": "exposed primary Cycling and Running SHL",
+    "sessions": 116,
+    "input_sha256": "ac624c1a336fe63587fab3ff93a0f8f6e7f8ad10a955caef12442800ce2db696",
+    "reference_sha256": "576efa730e525f04d82f3c916c301e78f79615607cc5c9823102cebcc6e2d946",
+    "parent_input_sha256": "a54e3668b2ccc08591a2025292ab676b2cabbe685be832b333b126352aa33aac"
+  },
+  "control": {
+    "runtime_sha": "ab64dbe3dd6d0f6b3fecf1463fb573081568fddb",
+    "input_sha256": "a54e3668b2ccc08591a2025292ab676b2cabbe685be832b333b126352aa33aac",
+    "debug_location": false,
+    "debug_mock_playback": false,
+    "host_result_sha256": "039db86373f4bf8bf980b13ab0fcb5622fc0fcfc678f606cd0c271aae4677d28",
+    "application_defaults": true,
+    "observation_only_probes": true,
+    "probes": {
+      "test/integrated_archive_host_replay_test.dart": "78cfa48caa1c96c666aac5d095693ef6d3fddac92c7f438b2ea0267a4cc8558c",
+      "lib/features/workout/presentation/screens/record/workout_session_finalizer.dart": "b43f501f29dcf1997e0e49516ac3e68a5628c404ff9f3f91be96981f1435208b",
+      "lib/core/services/final_replay_witness.dart": "458e4a6e1977465630447df96feb14c53c24ce5eed7ca4b91313909b6ad059b1"
+    }
+  },
+  "candidate": {
+    "runtime_sha": "9aa9e6eb10712444a81e397a09e0ef67d8814bdf",
+    "input_sha256": "ac624c1a336fe63587fab3ff93a0f8f6e7f8ad10a955caef12442800ce2db696",
+    "debug_location": false,
+    "debug_mock_playback": false,
+    "host_result_sha256": "750a371b3159da846252671e971e46d3007db1187259022ce95141a2c0a2f7c1",
+    "application_defaults": true,
+    "observation_only_probes": true,
+    "probes": {
+      "test/integrated_archive_host_replay_test.dart": "78cfa48caa1c96c666aac5d095693ef6d3fddac92c7f438b2ea0267a4cc8558c",
+      "lib/features/workout/presentation/screens/record/workout_session_finalizer.dart": "b43f501f29dcf1997e0e49516ac3e68a5628c404ff9f3f91be96981f1435208b",
+      "lib/core/services/final_replay_witness.dart": "458e4a6e1977465630447df96feb14c53c24ce5eed7ca4b91313909b6ad059b1"
+    }
+  },
+  "modes": {
+    "running": {
+      "sessions": 88,
+      "changed_fields": 87,
+      "epochs": 87,
+      "equal_worker_mm": 88,
+      "changed_position_support_sessions": 0,
+      "position_control_n": 0,
+      "position_candidate_n": 0,
+      "position_common_n": 0,
+      "speed_control_n": 0,
+      "speed_candidate_n": 0,
+      "speed_common_n": 0,
+      "reconstructed_control_n": 0,
+      "reconstructed_candidate_n": 0,
+      "reconstructed_common_n": 0
+    },
+    "cycling": {
+      "sessions": 28,
+      "changed_fields": 28,
+      "epochs": 28,
+      "equal_worker_mm": 28,
+      "changed_position_support_sessions": 0,
+      "position_control_n": 5784,
+      "position_candidate_n": 5784,
+      "position_common_n": 5784,
+      "speed_control_n": 4954,
+      "speed_candidate_n": 4954,
+      "speed_common_n": 4954,
+      "reconstructed_control_n": 28,
+      "reconstructed_candidate_n": 28,
+      "reconstructed_common_n": 28
+    }
+  },
+  "paired_observed_error": {
+    "SHL": {},
+    "TuWienBike:phase_native": {
+      "position": {
+        "n": 793,
+        "rmse_or_speed_mae": [
+          4.941543751086163,
+          4.9401475914455535
+        ],
+        "p95_absolute_error": [
+          7.578220603977831,
+          7.5781381481083985
+        ],
+        "max_absolute_error": [
+          20.312485912689493,
+          20.312485912689493
+        ],
+        "routes_with_higher_rmse": 0
+      },
+      "speed": {
+        "n": 675,
+        "rmse_or_speed_mae": [
+          0.12155150871636611,
+          0.12155150871636611
+        ],
+        "p95_absolute_error": [
+          0.7760029479926158,
+          0.7760029479926158
+        ],
+        "max_absolute_error": [
+          4.57557051624543,
+          4.57557051624543
+        ]
+      }
+    },
+    "TuWienBike:phase_masked": {
+      "position": {
+        "n": 785,
+        "rmse_or_speed_mae": [
+          4.949546173159137,
+          4.948138064075838
+        ],
+        "p95_absolute_error": [
+          7.578220603977831,
+          7.5781381481083985
+        ],
+        "max_absolute_error": [
+          20.312485912689493,
+          20.312485912689493
+        ],
+        "routes_with_higher_rmse": 0
+      },
+      "speed": {
+        "n": 663,
+        "rmse_or_speed_mae": [
+          0.12357692146794529,
+          0.12357692146794529
+        ],
+        "p95_absolute_error": [
+          0.7760029479926158,
+          0.7760029479926158
+        ],
+        "max_absolute_error": [
+          4.57557051624543,
+          4.57557051624543
+        ]
+      },
+      "reconstructed": {
+        "n": 8,
+        "rmse_or_speed_mae": [
+          3.561956319470762,
+          3.561956319470762
+        ],
+        "p95_absolute_error": [
+          4.7832478658659845,
+          4.7832478658659845
+        ],
+        "max_absolute_error": [
+          4.7832478658659845,
+          4.7832478658659845
+        ]
+      }
+    },
+    "TuWienBike:phase_code_native": {
+      "position": {
+        "n": 2113,
+        "rmse_or_speed_mae": [
+          6.291727184225934,
+          6.217290626986408
+        ],
+        "p95_absolute_error": [
+          14.964846819626004,
+          13.375425612396024
+        ],
+        "max_absolute_error": [
+          33.600830525717775,
+          50.75898687768444
+        ],
+        "routes_with_higher_rmse": 2
+      },
+      "speed": {
+        "n": 1823,
+        "rmse_or_speed_mae": [
+          0.5011547433566186,
+          0.5011547433566186
+        ],
+        "p95_absolute_error": [
+          1.8597466889270666,
+          1.8597466889270666
+        ],
+        "max_absolute_error": [
+          12.000934909105576,
+          12.000934909105576
+        ]
+      }
+    },
+    "TuWienBike:phase_code_masked": {
+      "position": {
+        "n": 2093,
+        "rmse_or_speed_mae": [
+          5.775670698185107,
+          5.869399091594435
+        ],
+        "p95_absolute_error": [
+          12.239463184529512,
+          12.191971067181724
+        ],
+        "max_absolute_error": [
+          33.600830525717775,
+          50.75898687768444
+        ],
+        "routes_with_higher_rmse": 3
+      },
+      "speed": {
+        "n": 1793,
+        "rmse_or_speed_mae": [
+          0.5255868746387279,
+          0.5255868746387279
+        ],
+        "p95_absolute_error": [
+          2.023660815235679,
+          2.023660815235679
+        ],
+        "max_absolute_error": [
+          11.077823628133967,
+          11.077823628133967
+        ]
+      },
+      "reconstructed": {
+        "n": 20,
+        "rmse_or_speed_mae": [
+          5.6552608778310995,
+          5.6552608778310995
+        ],
+        "p95_absolute_error": [
+          12.522267572645315,
+          12.522267572645315
+        ],
+        "max_absolute_error": [
+          13.48665146033767,
+          13.48665146033767
+        ]
+      }
+    }
+  },
+  "running_one_second_display_movement_m": {
+    "control": {
+      "n": 87582,
+      "p95": 3.519181259864762,
+      "max": 198.40324872332855
+    },
+    "candidate": {
+      "n": 87582,
+      "p95": 3.4835954806319913,
+      "max": 206.83033197390463
+    }
+  },
+  "decision": {
+    "cycling": "Retain Cartesian CV as interim. Direct positions increased the largest phase-plus-code errors and worsened masked phase-plus-code RMSE.",
+    "running": "Retain Heading EKF as interim. A larger observed jump and absent matched position ground truth leave functional display quality open.",
+    "preprocessing": "Keep tested batch candidates outside live admission. They require future trace access and showed no justified batch replacement on the exposed reference.",
+    "protected_payloads_opened": 0
+  }
+}

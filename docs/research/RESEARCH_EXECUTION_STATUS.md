@@ -161,6 +161,23 @@ Reproduce with `final_replay.py run` and the [registered manifest](final_integra
 
 **Remaining acceptance.** G08 fails on missing-GNSS Walking nuisance. Protected G06/Z3 remains blocked on an eligible, custodian-approved independent cohort and protocol. This run opened zero protected payloads. The physical iPhone F01–F14 and independent wheel/reference field measurements remain NOT TESTED. Device Isar fixtures, final mobile signing and runtime-specific hosted acceptance remain open. Existing disposable backend and scoped hosted hotfix receipts retain their original scope. [Release gates](PRODUCTION_RELEASE_VALIDATION.md) · [Remaining component findings](SCIENTIFIC_PARAMETER_PROVENANCE_REMEDIATION.md#trạng-thái-nghiệm-thu-chính-thức-sau-khi-mở-lại)
 
+### WP-02/03/04 direct display evaluation · 2026-12-04
+
+Reused the WP-02 port and author verification for MovingPandas v0.23.0. OutlierCleaner requires whole-trace inter-fix speed quantiles and left the Walking/Cycling RTK support unchanged. IqrCleaner requires whole-trace quartiles and removed lower-error matched fixes, with retained-point RMSE worse in both modes. The causal configuration and current batch cleaner remain interim. No published candidate has compatible evidence for short stops, turns and outliers at the live input contract. [Existing source and component evidence](SCIENTIFIC_METHOD_REPLACEMENT_REPORT.md#wp-02--gps-preprocessing--020102040607)
+
+Tested direct accepted platform coordinates with the existing marker hold as the only Record dispatch substitution from `35c1ce2`. The frozen primary slice contains all 28 Cycling windows and 88 Running SHL windows. P01, covariance metadata at admission, elapsed time, step authority, IOD, distance ownership and S2 finalization stayed fixed. Both arms completed Record, Isar and worker on 116/116 sessions with equal metric values, reconstruction outputs and position epoch support.
+
+| Cycling tier | Common RTK epochs | CV → direct position RMSE (m) | CV → direct maximum error (m) |
+|---|---:|---:|---:|
+| Native phase-only | 793 | 4.942 → 4.940 | 20.312 → 20.312 |
+| Masked phase-only | 785 | 4.950 → 4.948 | 20.312 → 20.312 |
+| Native phase-plus-code | 2,113 | 6.292 → 6.217 | 33.601 → 50.759 |
+| Masked phase-plus-code | 2,093 | 5.776 → 5.869 | 33.601 → 50.759 |
+
+Cycling direct GNSS lowered native phase-plus-code P95 from 14.965 to 13.375 m, while two of ten native windows and three of ten masked windows in that tier had higher RMSE. The Cycling candidate is deferred because of the larger excursions and masked degradation. Running had equal support but a larger maximum display displacement across approximately one-second sampled epochs, 198.403 → 206.830 m. SHL has no matched Running position reference, so this is a displacement diagnostic. The candidate is deferred for Running pending a reference that can distinguish actual movement from those excursions. Both estimators remain interim with the existing parameter-provenance findings open.
+
+For reproduction, take Cycling and Running SHL members from the registered mixed-cohort label-free input and reference files, preserving order and bytes of each sensor row. Replay a detached checkout with only the two `GpsSmoothingService.forActivity` arms redirected to `acceptedGnss` via `final_replay.py run`. The prior `ab64dbe` result supplied control rows and has the same runtime files as `35c1ce2`. The receipt records the two pins and hashes. No protected data was opened. [Scoped receipt](gnss_direct_display_replay_20261204.json) · [Platform coordinate contract](https://developer.apple.com/documentation/corelocation/cllocation)
+
 ### Historical work package ledger
 
 The following entries preserve the original P0 evidence and subsequent review decisions. The owner retains claim, protected evaluation and release authority and provided the original iPhone protocol. Each row links by WP number to the [evidence gap matrix](P0_CORE_ENGINE_SCIENTIFIC_AUDIT_20261130.md#4-evidence-gap-matrix-and-proposed-evaluation), including evidence scope, remaining gates and proposed acceptance rationale.
