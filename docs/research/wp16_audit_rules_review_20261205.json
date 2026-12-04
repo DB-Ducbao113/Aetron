@@ -1,0 +1,83 @@
+{
+  "task": "T7e",
+  "runtime_sha": "a44c74cbdad3bcc78635ecd5482ca4f1c30eb4ac",
+  "tested_worker_source_pin": "a193ec6",
+  "source": "backend/supabase/functions/deterministic-finalize-worker/index.ts",
+  "custody_contract": {
+    "scope": "storage identity, upload completeness, capture/receipt provenance, client claim version, float8 roundtrip and canonical selection reasons",
+    "evidence": [
+      "deterministic-finalize-worker/index_test.ts",
+      "deterministic-finalize-worker/future_at_receipt_audit_test.ts",
+      "deterministic-finalize-worker/equal_stamp_anchor_test.ts",
+      "walking_worker_gps_custody_20261204.json"
+    ],
+    "limit": "Passing custody checks does not calibrate physical accuracy or fraudulent-workout classification."
+  },
+  "audit_rules": [
+    {
+      "finding": "16.04",
+      "constants": {
+        "gap_s": 5,
+        "hard_gap_s": 90,
+        "high_accuracy_m": 20,
+        "poor_accuracy_m": 50,
+        "max_accuracy_m": 100,
+        "min_segment_m": 0.75
+      },
+      "decision": "EVIDENCE_GAP",
+      "needed": "Labeled errors, legitimate missingness, stationary and recovery edges with independent reference."
+    },
+    {
+      "finding": "16.05",
+      "pace_sec_per_km": {
+        "walking": [
+          300,
+          1800
+        ],
+        "running": [
+          150,
+          720
+        ],
+        "cycling": [
+          180,
+          900
+        ]
+      },
+      "segment_speed_kmh": {
+        "walking": 9,
+        "running": 24,
+        "cycling": 72
+      },
+      "claim_max_mps": {
+        "walking": 3,
+        "running": 7.2,
+        "cycling": 20
+      },
+      "decision": "EVIDENCE_GAP",
+      "needed": "Activity-specific labeled legitimate/error cases and support-aligned reference; protocol and rights before policy change."
+    }
+  ],
+  "cycling_control": {
+    "pace_sec_per_km_approx": 120,
+    "speed_kmh_approx": 30,
+    "segment_min_pace_sec_per_km": 180,
+    "segment_cap_kmh": 72,
+    "observed_reason": "suspicious_fast_for_cycling",
+    "observed_status": "suspicious",
+    "observed_canonical_distance_km": 0,
+    "fixture": "backend/supabase/functions/deterministic-finalize-worker/index_test.ts:380",
+    "interpretation": "Deterministic behavior reproduced; legitimate Cycling applicability of the pace band remains unvalidated."
+  },
+  "source_scope": {
+    "cycling_cap_reference": "https://doi.org/10.1111/tgis.12192",
+    "status": "Source-specific trajectory screening previously recorded; current DOI fetch unavailable; no all-purpose validation of current audit pace bands."
+  },
+  "proposal": "Retain archived values and explicit reasons; require labeled source-supported audit procedure and compatibility/version review before changing canonical selection. Any future replacement keeps immutable raw custody and separate scientific accuracy claims.",
+  "runtime_changes": [],
+  "affected_benchmark_rerun_required": false,
+  "checks": {
+    "deno": "55 passed, 0 failed",
+    "coverage": "Cycling 120 s/km, future-at-receipt and equal-stamp anchors included"
+  },
+  "protected_payloads_opened": 0
+}
