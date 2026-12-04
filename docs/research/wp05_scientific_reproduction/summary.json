@@ -1,0 +1,463 @@
+{
+  "source_sha256": {
+    "Data.zip": "6b99cfd72b4917ac38464186d6b0ce1ad11a6c9da2709602993d2f5d2bbcee63",
+    "README.md": "57bc59f3196a897ee094fadb6f915d5013a5283a0e7d2cf3bcf35ab59a0a5c3e",
+    "Salvi Appendix 2": "ad18c54f29a319afec369f029317c632421a3283880c02b7d9468f268c329d5d"
+  },
+  "implementation_sha256": {
+    "author.mjs": "7f34d8ec59304c6aaeaf65f5ae934cfff71b14858970567f25698cb00e512a89",
+    "replay_test.dart": "63e683f2581184a8393deb06fe948eea4864c53f39cdedc5d4173ed2d8fb7088",
+    "benchmark.py": "9ed194480b208fcce93bf8f24401dbf2173ebb4f0e5caa664f30a0007051b4e1"
+  },
+  "software": {
+    "python": "3.11.17",
+    "node": "v24.21.0",
+    "flutter": {
+      "frameworkVersion": "3.47.1",
+      "channel": "stable",
+      "repositoryUrl": "https://github.com/flutter/flutter.git",
+      "frameworkRevision": "6655482ec06e547f90abf8ae7590466f4415978d",
+      "frameworkCommitDate": "2026-08-19 10:07:23 -0700",
+      "engineRevision": "5d531788691ec3404cac0cee66ead4007b177363",
+      "engineCommitDate": "2026-08-18 23:36:01.000Z",
+      "engineContentHash": "11d79658c444477b06513d32b52c8c4ccb7276b0",
+      "engineBuildDate": "2026-08-19 10:19:20.672",
+      "dartSdkVersion": "3.13.1",
+      "devToolsVersion": "2.60.0",
+      "flutterVersion": "3.47.1",
+      "flutterRoot": "/Users/baobungbu/development/flutter"
+    },
+    "aetron_source": "b0b36b7a25dd0e1e595158a348e6ddb46fc96783",
+    "git_status_tracked": [
+      " M docs/research/WP05_SCIENTIFIC_REPRODUCTION_PROTOCOL.md",
+      " M tooling/verification/integrated_benchmark/exhaustive_partition_audit.py",
+      " M tooling/verification/integrated_benchmark/exhaustive_publish.py"
+    ]
+  },
+  "registered_tracks": 203,
+  "registered_countries": {
+    "UK": 106,
+    "SE": 97
+  },
+  "excluded": {
+    "other app": 20
+  },
+  "replay_inputs": 183,
+  "metrics": {
+    "salvi_steps": {
+      "all_m": {
+        "n": 183,
+        "bias": -30.127327265193767,
+        "median": -6.898491260588116,
+        "sd": 69.32336354833774,
+        "mae": 42.68484849408532,
+        "mae_capped_at_100": null,
+        "absolute_sd": 62.34071255807999,
+        "absolute_min": 0.09968986815403014,
+        "absolute_max": 380.05634711528035,
+        "correlation": 0.879608589127839,
+        "loa_lower": -166.00111981993572,
+        "loa_upper": 105.74646528954818
+      },
+      "uk_m": {
+        "n": 106,
+        "bias": -38.64529265318802,
+        "median": -10.077166160319877,
+        "sd": 77.81383709104382,
+        "mae": 45.98394412838361,
+        "mae_capped_at_100": null,
+        "absolute_sd": 73.6750559533791,
+        "absolute_min": 0.09968986815403014,
+        "absolute_max": 380.05634711528035,
+        "correlation": 0.7772569390102999,
+        "loa_lower": -191.1604133516339,
+        "loa_upper": 113.86982804525786
+      },
+      "all_pct": {
+        "n": 183,
+        "bias": -6.729261843533982,
+        "median": -1.4731378737194996,
+        "sd": 16.53914235733517,
+        "mae": 10.60010086789348,
+        "mae_capped_at_100": 10.60010086789348,
+        "absolute_sd": 14.356026246090282,
+        "absolute_min": 0.01989817727625352,
+        "absolute_max": 79.11000523189257,
+        "correlation": 0.879608589127839,
+        "loa_lower": -39.145980863910914,
+        "loa_upper": 25.687457176842948
+      }
+    },
+    "salvi_gnss": {
+      "all_m": {
+        "n": 183,
+        "bias": -27.659660545487732,
+        "median": -6.251409591173569,
+        "sd": 69.8614660618783,
+        "mae": 42.62763352021944,
+        "mae_capped_at_100": null,
+        "absolute_sd": 61.82867928448273,
+        "absolute_min": 0.09968986815403014,
+        "absolute_max": 380.05634711528035,
+        "correlation": 0.87622805413326,
+        "loa_lower": -164.5881340267692,
+        "loa_upper": 109.26881293579376
+      },
+      "uk_m": {
+        "n": 106,
+        "bias": -37.30674005582229,
+        "median": -7.119979409942204,
+        "sd": 77.98466058508033,
+        "mae": 45.80943931914556,
+        "mae_capped_at_100": null,
+        "absolute_sd": 73.26776112399153,
+        "absolute_min": 0.09968986815403014,
+        "absolute_max": 380.05634711528035,
+        "correlation": 0.7726042459596394,
+        "loa_lower": -190.15667480257974,
+        "loa_upper": 115.54319469093515
+      },
+      "all_pct": {
+        "n": 183,
+        "bias": -5.912240711335436,
+        "median": -1.19768118269094,
+        "sd": 16.8278577975508,
+        "mae": 10.677715010610871,
+        "mae_capped_at_100": 10.677715010610871,
+        "absolute_sd": 14.271769346643241,
+        "absolute_min": 0.01989817727625352,
+        "absolute_max": 79.11000523189257,
+        "correlation": 0.87622805413326,
+        "loa_lower": -38.894841994535,
+        "loa_upper": 27.07036057186413
+      }
+    },
+    "caramaschi_qss": {
+      "all_m": {
+        "n": 183,
+        "bias": -32.957213416892074,
+        "median": -7.1397099325678255,
+        "sd": 68.81236882188342,
+        "mae": 42.7310511666682,
+        "mae_capped_at_100": null,
+        "absolute_sd": 63.176836288485624,
+        "absolute_min": 0.06552963379613175,
+        "absolute_max": 380.05634711528035,
+        "correlation": 0.8831539216879487,
+        "loa_lower": -167.82945630778357,
+        "loa_upper": 101.91502947399943
+      },
+      "uk_m": {
+        "n": 106,
+        "bias": -40.26636018291448,
+        "median": -12.89634589805081,
+        "sd": 77.95980277601049,
+        "mae": 46.80286192529321,
+        "mae_capped_at_100": null,
+        "absolute_sd": 74.18343790245807,
+        "absolute_min": 0.06552963379613175,
+        "absolute_max": 380.05634711528035,
+        "correlation": 0.7779127905572233,
+        "loa_lower": -193.06757362389504,
+        "loa_upper": 112.53485325806606
+      },
+      "all_pct": {
+        "n": 183,
+        "bias": -7.740911200146674,
+        "median": -1.8495461753687241,
+        "sd": 16.20763027592458,
+        "mae": 10.489590489540394,
+        "mae_capped_at_100": 10.489590489540394,
+        "absolute_sd": 14.570591894174665,
+        "absolute_min": 0.011680861639239171,
+        "absolute_max": 79.93325629809252,
+        "correlation": 0.8831539216879487,
+        "loa_lower": -39.50786654095885,
+        "loa_upper": 24.0260441406655
+      }
+    },
+    "caramaschi_sensors": {
+      "all_m": {
+        "n": 183,
+        "bias": -10.052303275409061,
+        "median": -0.1716576706428441,
+        "sd": 54.01933998616987,
+        "mae": 33.46217426332466,
+        "mae_capped_at_100": null,
+        "absolute_sd": 43.51808484587319,
+        "absolute_min": 0.1716576706428441,
+        "absolute_max": 359.1734347427377,
+        "correlation": 0.9289810740047886,
+        "loa_lower": -115.930209648302,
+        "loa_upper": 95.82560309748388
+      },
+      "uk_m": {
+        "n": 106,
+        "bias": -13.080392370325391,
+        "median": -1.9704351408480534,
+        "sd": 57.17724759184288,
+        "mae": 34.07275226761056,
+        "mae_capped_at_100": null,
+        "absolute_sd": 47.644041198472735,
+        "absolute_min": 0.1716576706428441,
+        "absolute_max": 359.1734347427377,
+        "correlation": 0.8728883879231957,
+        "loa_lower": -125.14779765033742,
+        "loa_upper": 98.98701290968665
+      },
+      "all_pct": {
+        "n": 183,
+        "bias": -2.5183453992175866,
+        "median": -0.0320855459145503,
+        "sd": 13.806497972862001,
+        "mae": 8.402870024911783,
+        "mae_capped_at_100": 8.402870024911783,
+        "absolute_sd": 11.224977255813723,
+        "absolute_min": 0.0320855459145503,
+        "absolute_max": 75.95645452090618,
+        "correlation": 0.9289810740047886,
+        "loa_lower": -29.57908142602711,
+        "loa_upper": 24.542390627591935
+      }
+    },
+    "caramaschi_gnss": {
+      "all_m": {
+        "n": 183,
+        "bias": -3.196542787303886,
+        "median": 6.24226980637718,
+        "sd": 56.46745401704497,
+        "mae": 36.451640262826004,
+        "mae_capped_at_100": null,
+        "absolute_sd": 43.160452298138345,
+        "absolute_min": 0.0393800751468234,
+        "absolute_max": 359.1734347427377,
+        "correlation": 0.9193657452021959,
+        "loa_lower": -113.87275266071202,
+        "loa_upper": 107.47966708610426
+      },
+      "uk_m": {
+        "n": 106,
+        "bias": -8.987809949863387,
+        "median": 2.726905319306695,
+        "sd": 58.16871508861291,
+        "mae": 35.365400150562465,
+        "mae_capped_at_100": null,
+        "absolute_sd": 46.9310815648793,
+        "absolute_min": 0.0393800751468234,
+        "absolute_max": 359.1734347427377,
+        "correlation": 0.8645475123388894,
+        "loa_lower": -122.9984915235447,
+        "loa_upper": 105.02287162381792
+      },
+      "all_pct": {
+        "n": 183,
+        "bias": -0.16162097879252146,
+        "median": 1.4118249111892747,
+        "sd": 14.953334284215456,
+        "mae": 9.528550028013038,
+        "mae_capped_at_100": 9.528550028013038,
+        "absolute_sd": 11.503753359094564,
+        "absolute_min": 0.007360761709686617,
+        "absolute_max": 75.95645452090618,
+        "correlation": 0.9193657452021959,
+        "loa_lower": -29.470156175854815,
+        "loa_upper": 29.146914218269774
+      }
+    },
+    "caramaschi_unfiltered": {
+      "all_m": {
+        "n": 183,
+        "bias": 33.97663822254598,
+        "median": 8.612624075327517,
+        "sd": 374.1796179452177,
+        "mae": 72.29335278893603,
+        "mae_capped_at_100": null,
+        "absolute_sd": 368.66800295553185,
+        "absolute_min": 0.0393800751468234,
+        "absolute_max": 4923.792607998896,
+        "correlation": 0.2762516706621819,
+        "loa_lower": -699.4154129500807,
+        "loa_upper": 767.3686893951726
+      },
+      "uk_m": {
+        "n": 106,
+        "bias": 51.94595524624921,
+        "median": 3.3489212342850294,
+        "sd": 489.41654808074566,
+        "mae": 94.64385813666922,
+        "mae_capped_at_100": null,
+        "absolute_sd": 482.91807758222245,
+        "absolute_min": 0.0393800751468234,
+        "absolute_max": 4923.792607998896,
+        "correlation": 0.0013997208867712826,
+        "loa_lower": -907.3104789920122,
+        "loa_upper": 1011.2023894845107
+      },
+      "all_pct": {
+        "n": 183,
+        "bias": 11.426280874719435,
+        "median": 2.138404105682517,
+        "sd": 128.7347410008953,
+        "mae": 20.818596036083463,
+        "mae_capped_at_100": 11.7450561734348,
+        "absolute_sd": 127.54652273214113,
+        "absolute_min": 0.007360761709686617,
+        "absolute_max": 1721.6058069926207,
+        "correlation": 0.2762516706621819,
+        "loa_lower": -240.89381148703535,
+        "loa_upper": 263.7463732364742
+      }
+    }
+  },
+  "implementation_parity": {
+    "salvi_steps": {
+      "paths_checked": 183,
+      "max_final_residual_m": 2.2737367544323206e-13,
+      "max_live_residual_m": 2.2737367544323206e-13
+    },
+    "salvi_gnss": {
+      "paths_checked": 183,
+      "max_final_residual_m": 1.1368683772161603e-13,
+      "max_live_residual_m": 1.1368683772161603e-13
+    },
+    "caramaschi_qss": {
+      "paths_checked": 183,
+      "max_final_residual_m": 1.1368683772161603e-13,
+      "max_live_residual_m": 1.1368683772161603e-13
+    },
+    "caramaschi_sensors": {
+      "paths_checked": 183,
+      "max_final_residual_m": 1.4119223123998381e-08
+    },
+    "caramaschi_gnss": {
+      "paths_checked": 183,
+      "max_final_residual_m": 1.491548573540058e-08
+    },
+    "caramaschi_unfiltered": {
+      "paths_checked": 183,
+      "max_final_residual_m": 1.8124296730093192e-08
+    }
+  },
+  "geodesic": [
+    {
+      "case": "repeat",
+      "coordinates_deg": [
+        48.0,
+        16.0,
+        48.0,
+        16.0
+      ],
+      "spherical_reference_m": 0.0,
+      "geolocator_m": 0.0,
+      "absolute_residual_m": 0.0,
+      "roundoff_bound_m": 4.531938913032718e-08,
+      "status": "within_bound",
+      "wgs84_m": 0.0
+    },
+    {
+      "case": "meridian_1_deg",
+      "coordinates_deg": [
+        23.0,
+        45.0,
+        24.0,
+        45.0
+      ],
+      "spherical_reference_m": 111319.49079327357,
+      "geolocator_m": 111319.49079327357,
+      "absolute_residual_m": 0.0,
+      "roundoff_bound_m": 4.5321114819507847e-08,
+      "status": "within_bound",
+      "wgs84_m": 110751.07527319621
+    },
+    {
+      "case": "equator_90_deg",
+      "coordinates_deg": [
+        0.0,
+        0.0,
+        0.0,
+        90.0
+      ],
+      "spherical_reference_m": 10018754.171394622,
+      "geolocator_m": 10018754.17139462,
+      "absolute_residual_m": 1.862645149230957e-09,
+      "roundoff_bound_m": 6.409129474657252e-08,
+      "status": "within_bound",
+      "wgs84_m": 10018754.171394622
+    },
+    {
+      "case": "dateline_equator",
+      "coordinates_deg": [
+        0.0,
+        179.5,
+        0.0,
+        -179.5
+      ],
+      "spherical_reference_m": 111319.49079327357,
+      "geolocator_m": 111319.49079327955,
+      "absolute_residual_m": 5.980837158858776e-09,
+      "roundoff_bound_m": 4.5321114819507847e-08,
+      "status": "within_bound",
+      "wgs84_m": 111319.49079327357
+    },
+    {
+      "case": "antipode_equator",
+      "coordinates_deg": [
+        0.0,
+        0.0,
+        0.0,
+        180.0
+      ],
+      "spherical_reference_m": 20037508.342789244,
+      "geolocator_m": 20037508.342789244,
+      "absolute_residual_m": 0.0,
+      "roundoff_bound_m": 3.041332721710205,
+      "status": "within_bound",
+      "wgs84_m": 20003931.458625447
+    },
+    {
+      "case": "antipode_off_equator",
+      "coordinates_deg": [
+        0.08,
+        0.0,
+        -0.08,
+        180.0
+      ],
+      "spherical_reference_m": 20037508.342789244,
+      "geolocator_m": 20037508.342789244,
+      "absolute_residual_m": 0.0,
+      "roundoff_bound_m": 3.041332721710205,
+      "status": "within_bound",
+      "wgs84_m": 20003931.458625447
+    },
+    {
+      "case": "near_antipode_equator",
+      "coordinates_deg": [
+        0.0,
+        0.0,
+        0.0,
+        179.999999
+      ],
+      "spherical_reference_m": 20037508.231469754,
+      "geolocator_m": 20037508.342789244,
+      "absolute_residual_m": 0.11131948977708817,
+      "roundoff_bound_m": 3.041332721710205,
+      "status": "within_bound",
+      "wgs84_m": 20003931.458625354
+    },
+    {
+      "case": "near_coincident_meridian",
+      "coordinates_deg": [
+        0.0,
+        0.0,
+        1e-06,
+        0.0
+      ],
+      "spherical_reference_m": 0.11131949079327356,
+      "geolocator_m": 0.11131949079327356,
+      "absolute_residual_m": 0.0,
+      "roundoff_bound_m": 4.531938913032718e-08,
+      "status": "within_bound",
+      "wgs84_m": 0.11057427582170497
+    }
+  ]
+}

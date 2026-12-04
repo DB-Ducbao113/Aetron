@@ -1,0 +1,63 @@
+WP-05 isolated Stage 5 host execution
+2026-12-04 Asia/Ho_Chi_Minh
+Source HEAD b0b36b7a25dd0e1e595158a348e6ddb46fc96783
+Runtime audit base c3315123304c52a9be7ca7b876d47fda25de177e
+The benchmark script hashes and tracked dirty-state inventory are in summary.json.
+Commands below use descriptive placeholders for the local input paths.
+
+$ uv run --no-project --with geographiclib==2.1 python -m tooling.benchmark.wp05.benchmark <Data.zip> <README.md> <salvi-app2.txt> docs/research/wp05_scientific_reproduction
+Dryad v6 checksums verified. 183/203 Timed Walk tracks entered.
+Published Salvi Appendix 2 executed on 183 shared inputs in three arms.
+00:00 +0: loading tooling/benchmark/wp05/replay_test.dart
+00:00 +0: Stage 5 spherical arithmetic and isolated distance replays
+00:00 +1: All tests passed!
+PASS: 8 analytic spherical cases; 183/183 scored per arm; 1,098 matched path/selection comparisons.
+Max terminal residuals (m)
+  salvi_steps           2.2737367544323206e-13
+  salvi_gnss            1.1368683772161603e-13
+  caramaschi_qss        1.1368683772161603e-13
+  caramaschi_sensors    1.4119223123998381e-08
+  caramaschi_gnss       1.491548573540058e-08
+  caramaschi_unfiltered 1.8124296730093192e-08
+Exit 0. The 20 excluded tracks used Malisa; no eligible Timed Walk tracks were excluded.
+
+$ uv run --no-project --with matplotlib==3.10.8 python -m tooling.benchmark.wp05.charts docs/research/wp05_scientific_reproduction
+Wrote 48 comparison rows and six PNG/SVG pairs.
+Exit 0.
+
+$ flutter test --no-pub --reporter expanded test/gps_smoothing_service_test.dart test/gps_raw_signal_continuity_test.dart test/gps_pipeline_test.dart test/stationary_calories_and_gps_gaps_regression_test.dart
+00:00 +46: All tests passed!
+Exit 0. 46 passed, zero failed, zero skipped.
+
+$ flutter analyze --no-pub tooling/benchmark/wp05/replay_test.dart
+No issues found!
+Exit 0.
+
+$ dart format --output=none --set-exit-if-changed tooling/benchmark/wp05/replay_test.dart
+Formatted 1 file (0 changed).
+Exit 0.
+
+$ uvx --from ruff==0.14.14 ruff check tooling/benchmark/wp05/benchmark.py tooling/benchmark/wp05/charts.py
+All checks passed!
+Exit 0.
+
+$ node --check tooling/benchmark/wp05/author.mjs
+Exit 0.
+
+Artifact audit: 203 unique CSV rows, 18 independently reaggregated groups, 48
+plotted data rows, six valid PNG/SVG pairs, source hashes and relative links.
+The first audit used an 800 pixel minimum height and failed on the 411 pixel
+single-metric correlation chart. The check was corrected to account for the
+compact layout, and all six pairs passed. Visual review verified the labels,
+comparison colors and zero line.
+
+The staged whitespace check initially flagged spaces emitted by Matplotlib
+inside SVG path layout. The generator now strips trailing line whitespace.
+All chart formats were regenerated and the staged whitespace check passed.
+
+Source audit: Dryad publisher file digests matched both files. The original
+Caramaschi Table 2 and Table A1 were checked against the Oxford repository PDF.
+The Salvi published Table 4 and exact Appendix 2 bytes were available.
+Ogris publisher PDF and XML each returned HTTP 202 with zero content.
+Original-cohort Salvi and Caramaschi scoring and Ogris scoring are BLOCKED.
+No protected Z3 scoring, physical iPhone experiment or hosted test was run.

@@ -1,0 +1,49 @@
+experiment,condition,method,metric,unit,paper_n,paper_value,replay_n,later_data_value,exact_reproduction_value,exact_reproduction_difference
+"Salvi et al. (2020), Table 4",Outdoor tests,QSS,Mean difference,m,30,-0.8,183,-30.127327265193767,N/A,N/A
+"Salvi et al. (2020), Table 4",Outdoor tests,QSS,Median difference,m,30,-0.63,183,-6.898491260588116,N/A,N/A
+"Salvi et al. (2020), Table 4",Outdoor tests,QSS,SD of difference,m,30,18.56,183,69.32336354833774,N/A,N/A
+"Salvi et al. (2020), Table 4",Outdoor tests,QSS,Mean absolute difference,m,30,13.39,183,42.68484849408532,N/A,N/A
+"Salvi et al. (2020), Table 4",Outdoor tests,QSS,SD of absolute difference,m,30,12.65,183,62.34071255807999,N/A,N/A
+"Salvi et al. (2020), Table 4",Outdoor tests,QSS,Minimum absolute difference,m,30,0,183,0.09968986815403014,N/A,N/A
+"Salvi et al. (2020), Table 4",Outdoor tests,QSS,Maximum absolute difference,m,30,47.27,183,380.05634711528035,N/A,N/A
+"Salvi et al. (2020), Table 4",Outdoor tests,QSS,Pearson correlation,r,30,0.99,183,0.879608589127839,N/A,N/A
+"Caramaschi et al. (2024), Table 2",Oxford Tests,Baseline,Mean absolute error,m,107,36.5,106,34.07275226761056,N/A,N/A
+"Caramaschi et al. (2024), Table 2",Oxford Tests,Baseline,SD of absolute error,m,107,58.64,106,47.644041198472735,N/A,N/A
+"Caramaschi et al. (2024), Table 2",Oxford Tests,Baseline,Maximum absolute error,m,107,396.86,106,359.1734347427377,N/A,N/A
+"Caramaschi et al. (2024), Table 2",Oxford Tests,Baseline,Lower limit of agreement,m,107,-106.95,106,-125.14779765033742,N/A,N/A
+"Caramaschi et al. (2024), Table 2",Oxford Tests,Baseline,Upper limit of agreement,m,107,150.2,106,98.98701290968665,N/A,N/A
+"Caramaschi et al. (2024), Table 2",Oxford Tests,QSS,Mean absolute error,m,107,51.06,106,46.80286192529321,N/A,N/A
+"Caramaschi et al. (2024), Table 2",Oxford Tests,QSS,SD of absolute error,m,107,81.65,106,74.18343790245807,N/A,N/A
+"Caramaschi et al. (2024), Table 2",Oxford Tests,QSS,Maximum absolute error,m,107,413.27,106,380.05634711528035,N/A,N/A
+"Caramaschi et al. (2024), Table 2",Oxford Tests,QSS,Lower limit of agreement,m,107,-116.16,106,-193.06757362389504,N/A,N/A
+"Caramaschi et al. (2024), Table 2",Oxford Tests,QSS,Upper limit of agreement,m,107,211.65,106,112.53485325806606,N/A,N/A
+"Caramaschi et al. (2024), Table 2",All Tests,Baseline,Mean absolute error,%,169,9.12,183,8.402870024911783,N/A,N/A
+"Caramaschi et al. (2024), Table 2",All Tests,Baseline,SD of absolute error,%,169,12.28,183,11.224977255813723,N/A,N/A
+"Caramaschi et al. (2024), Table 2",All Tests,Baseline,Maximum absolute error,%,169,78.57,183,75.95645452090618,N/A,N/A
+"Caramaschi et al. (2024), Table 2",All Tests,Baseline,Lower limit of agreement,%,169,-23.96,183,-29.57908142602711,N/A,N/A
+"Caramaschi et al. (2024), Table 2",All Tests,Baseline,Upper limit of agreement,%,169,33.21,183,24.542390627591935,N/A,N/A
+"Caramaschi et al. (2024), Table 2",All Tests,QSS,Mean absolute error,%,169,11.77,183,10.489590489540394,N/A,N/A
+"Caramaschi et al. (2024), Table 2",All Tests,QSS,SD of absolute error,%,169,15.48,183,14.570591894174665,N/A,N/A
+"Caramaschi et al. (2024), Table 2",All Tests,QSS,Maximum absolute error,%,169,79.93,183,79.93325629809252,N/A,N/A
+"Caramaschi et al. (2024), Table 2",All Tests,QSS,Lower limit of agreement,%,169,-22.68,183,-39.50786654095885,N/A,N/A
+"Caramaschi et al. (2024), Table 2",All Tests,QSS,Upper limit of agreement,%,169,42.68,183,24.0260441406655,N/A,N/A
+"Caramaschi et al. (2024), Table A1",Oxford Tests,Baseline,Mean absolute error,m,107,152.48,106,94.64385813666922,N/A,N/A
+"Caramaschi et al. (2024), Table A1",Oxford Tests,Baseline,SD of absolute error,m,107,764.22,106,482.91807758222245,N/A,N/A
+"Caramaschi et al. (2024), Table A1",Oxford Tests,Baseline,Maximum absolute error,m,107,6293.09,106,4923.792607998896,N/A,N/A
+"Caramaschi et al. (2024), Table A1",Oxford Tests,Baseline,Lower limit of agreement,m,107,-1621.68,106,-907.3104789920122,N/A,N/A
+"Caramaschi et al. (2024), Table A1",Oxford Tests,Baseline,Upper limit of agreement,m,107,1402.87,106,1011.2023894845107,N/A,N/A
+"Caramaschi et al. (2024), Table A1",Oxford Tests,QSS,Mean absolute error,m,107,49.11,106,45.98394412838361,N/A,N/A
+"Caramaschi et al. (2024), Table A1",Oxford Tests,QSS,SD of absolute error,m,107,81.24,106,73.6750559533791,N/A,N/A
+"Caramaschi et al. (2024), Table A1",Oxford Tests,QSS,Maximum absolute error,m,107,407.72,106,380.05634711528035,N/A,N/A
+"Caramaschi et al. (2024), Table A1",Oxford Tests,QSS,Lower limit of agreement,m,107,-128.71,106,-191.1604133516339,N/A,N/A
+"Caramaschi et al. (2024), Table A1",Oxford Tests,QSS,Upper limit of agreement,m,107,208.75,106,113.86982804525786,N/A,N/A
+"Caramaschi et al. (2024), Table A1",All Tests,Baseline,Mean absolute error,%,169,26.65,183,20.818596036083463,N/A,N/A
+"Caramaschi et al. (2024), Table A1",All Tests,Baseline,SD of absolute error,%,169,143.83,183,127.54652273214113,N/A,N/A
+"Caramaschi et al. (2024), Table A1",All Tests,Baseline,Maximum absolute error,%,169,1719.57,183,1721.6058069926207,N/A,N/A
+"Caramaschi et al. (2024), Table A1",All Tests,Baseline,Lower limit of agreement,%,169,-301.21,183,-240.89381148703535,N/A,N/A
+"Caramaschi et al. (2024), Table A1",All Tests,Baseline,Upper limit of agreement,%,169,268.63,183,263.7463732364742,N/A,N/A
+"Caramaschi et al. (2024), Table A1",All Tests,QSS,Mean absolute error,%,169,11.32,183,10.60010086789348,N/A,N/A
+"Caramaschi et al. (2024), Table A1",All Tests,QSS,SD of absolute error,%,169,14.98,183,14.356026246090282,N/A,N/A
+"Caramaschi et al. (2024), Table A1",All Tests,QSS,Maximum absolute error,%,169,77.35,183,79.11000523189257,N/A,N/A
+"Caramaschi et al. (2024), Table A1",All Tests,QSS,Lower limit of agreement,%,169,-26.79,183,-39.145980863910914,N/A,N/A
+"Caramaschi et al. (2024), Table A1",All Tests,QSS,Upper limit of agreement,%,169,41.2,183,25.687457176842948,N/A,N/A

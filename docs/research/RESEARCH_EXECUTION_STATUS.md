@@ -8,6 +8,8 @@
 
 **Last updated:** 2026-12-04
 
+**WP-05 isolated scientific benchmark, 2026-12-04.** Ready for owner review. Six Stage 5 arms scored all 183 eligible Timed Walk tracks on the later Dryad v6 release. The independent implementations agreed on the selected fixes and differed by at most `1.82e-8 m` in terminal distance. Eight spherical numerical cases and 46 existing GPS regressions passed. Exact Salvi, Caramaschi and Ogris reproduction remains blocked on original trial membership, inputs or executable methods. Candidate adoption, protected G06 and the physical gate remain pending. [Scientific report](WP05_SCIENTIFIC_REPRODUCTION_REPORT.md) · [Data, source and execution receipts](wp05_scientific_reproduction/README.md)
+
 **Active phase:** P8 — AUTONOMOUS READINESS ACCEPTED; PHYSICAL EXECUTION AWAITING OWNER (all14 NOT TESTED)
 
 **Overall status:** P0 ACCEPTED; P1–P7 ACCEPTED WITH RESTRICTIONS. P8 autonomous readiness accepted (§5.27), physical execution pending owner availability. Provisional thesis accepted with minor documentation correction (§5.28); final P9 gated. Active EC-P6-03 and Xu FAIL, D1/prototype activation deferred, Running owner decision pending, G08 FAIL, Z3/G06 BLOCKED, release BLOCKED.
