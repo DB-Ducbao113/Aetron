@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:fitness_exercise_application/core/providers/app_providers.dart';
 import 'package:fitness_exercise_application/core/providers/connectivity_providers.dart';
+import 'package:fitness_exercise_application/core/services/environment_detector.dart';
 import 'package:fitness_exercise_application/core/services/location_tracking_service.dart';
 import 'package:fitness_exercise_application/core/services/sensor/mock_step_sensor_adapter.dart';
 import 'package:fitness_exercise_application/core/services/sensor/native_step_sensor_adapter.dart';
@@ -649,6 +650,107 @@ void main() {
       }
     }
   });
+
+  testWidgets(
+    'GNSS recovery after unavailable-distance step_fallback suppresses jump edge and marks partial_estimate unaligned',
+    (tester) async {
+      final h = _D2Harness(tester);
+      Position pos(double lat, double lon, int sec, {double speed = 1.4}) =>
+          Position(
+            latitude: lat,
+            longitude: lon,
+            timestamp: h.origin.add(Duration(seconds: sec)),
+            accuracy: 4.0,
+            altitude: 10.0,
+            altitudeAccuracy: 3.0,
+            heading: 0.0,
+            headingAccuracy: 10.0,
+            speed: speed,
+            speedAccuracy: 0.5,
+          );
+      try {
+        h.locations.failStartup = false;
+        h.notifier.setUserProfile(
+          profileUserId: 'local_user',
+          heightCm: null,
+          gender: null,
+        );
+        await h.start('Walking');
+        await h.pumpMs(1000);
+
+        // Walking GNSS fixes moving north at ~1.44 m/s (0.000013 deg lat / s).
+        h.locations.emit(pos(10.000000, 106.0000, 1));
+        await h.pumpMs(1000);
+        h.locations.emit(pos(10.000013, 106.0000, 2));
+        await h.pumpMs(1000);
+        h.locations.emit(pos(10.000026, 106.0000, 3));
+        await h.pumpMs(1000);
+        final preOutageDistanceM = h.state.distanceMeters;
+        expect(preOutageDistanceM, greaterThan(2.0));
+
+        // Enter step_fallback (simulating indoor/outage classifier handoff) while
+        // steps accumulate with unavailable step distance (0.0 m).
+        await h.pumpMs(1000);
+        h.notifier.replayEnvironmentEvent(
+          const ClassifierEvent(
+            TrackingEnvironment.indoor,
+            'test outage fallback',
+            confidence: 1.0,
+            fallbackSuggested: true,
+          ),
+        );
+        await h.pumpMs(1000);
+        h.steps.emit(
+          WorkoutStepUpdate(
+            totalSessionSteps: 30,
+            activeSessionSteps: 30,
+            deltaSteps: 30,
+            currentCadenceSpm: 110,
+            avgCadenceSpm: 110,
+            timestamp: h.now(),
+            capturedAt: h.now(),
+            isPaused: false,
+            source: StepSensorSource.pedometerPlugin,
+            isCadenceAvailable: true,
+          ),
+        );
+        expect(h.state.gpsFallbackActive, isTrue);
+        expect(h.state.stepDistanceMeters, 0.0);
+        expect(h.state.hasUnavailableStepDistance, isTrue);
+        expect(h.state.stepLengthSource, 'unavailable');
+
+        // GNSS recovers ~7 m north across the 3s gap; recoveringFromSteps must
+        // suppress adding that recovery jump edge and break the display route.
+        await h.pumpMs(1000);
+        h.locations.emit(pos(10.000090, 106.0000, 6));
+        await h.pumpMs(1000);
+        expect(h.state.gpsFallbackActive, isFalse);
+        expect(h.state.distanceMeters, closeTo(preOutageDistanceM, 1e-6));
+
+        await h.stop();
+        final saved = h.repository.saved.last;
+        final audit =
+            jsonDecode(saved.routeMatchMetricsJson) as Map<String, dynamic>;
+        final coverage = audit['coverage'] as Map<String, dynamic>;
+        final availability =
+            coverage['metric_availability'] as Map<String, dynamic>;
+        expect(
+          audit['gps_live_distance_m'] as num,
+          closeTo(preOutageDistanceM, 1e-6),
+        );
+        expect(audit['step_distance_m'], 0.0);
+        expect(audit['step_length_source'], 'unavailable');
+        expect(audit['step_distance_unavailable'], isTrue);
+        expect(
+          coverage['distance_time_alignment'],
+          'unaligned_partial_or_aggregate',
+        );
+        expect(availability['distance'], 'partial_estimate');
+      } finally {
+        await h.dispose();
+      }
+    },
+  );
 
   test('removed unsourced step-length constants no longer appear in lib/', () {
     const bannedConstants = [

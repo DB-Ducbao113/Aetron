@@ -2237,7 +2237,10 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
   }) {
     final wasGpsLane = _motionAccounting.lane == 'gps';
     final recoveringFromSteps =
-        state.gpsFallbackActive && state.stepDistanceMeters > 0;
+        state.gpsFallbackActive &&
+        (state.stepDistanceMeters > 0 ||
+            state.hasUnavailableStepDistance ||
+            state.stepLengthSource != null);
     if (recoveringFromSteps) {
       shouldAddDistance = false;
       shouldBreakRouteForDisplay = true;

@@ -86,6 +86,7 @@ class WorkoutSessionFinalizer {
         state.trackingMode == 'outdoor' &&
         state.adaptiveStepCount == 0 &&
         state.stepDistanceMeters == 0 &&
+        !state.hasUnavailableStepDistance &&
         !state.isIndoorSyntheticRoute &&
         filteredRouteSegments.length <= 1;
     TrajectoryPreprocessingResult? preprocessorResult;
@@ -252,6 +253,7 @@ class WorkoutSessionFinalizer {
                 partition.conflictingOverlapUs == 0 &&
                 !motionCoverage.wallClockReversalObserved &&
                 state.stepDistanceMeters == 0 &&
+                !state.hasUnavailableStepDistance &&
                 movingSupportSources.length == 1 &&
                 movingSupportSources.first ==
                     MovingSupportSource.gpsAcceptedEdgeTicks &&
