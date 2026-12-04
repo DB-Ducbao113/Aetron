@@ -58,6 +58,8 @@ Hai tập có 0 cạnh ghép với gap >5 s. Sai khác cung giữa hai arm trung
 
 ## WP-06 · Trajectory Reconstruction · 06.02
 
+**Kết quả nối tiếp.** So sánh riêng WP-06 trên bốn phương pháp, theo độ dài gap và góc cua, dẫn đến quyết định giữ mặc định từng môn. Không có gap thiếu fix quan sát được đủ tham chiếu và chưa có benchmark Running tương thích. [Báo cáo lựa chọn WP-06](WP06_METHOD_SELECTION.md) · [Biên nhận](wp06_method_selection_receipt.json)
+
 Stage nhận knot tọa độ có timestamp đã qua batch admission và phân vùng. Đầu ra là tọa độ nội suy trong khoảng trống hợp lệ để hiển thị sau finalization. Kinematic Hermite nhận thêm speed/course, giới hạn tốc độ 22 m/s và làm phẳng thành phần nhỏ. Đối chứng linear và spline vô hướng chỉ cần thời điểm và tọa độ. Fritsch–Butland Eq. (5) với DPCHIM dùng đạo hàm harmonic có trọng số theo độ rộng hai đoạn và quy tắc dấu/biên của tác giả. DCHFEV đánh giá đa thức Hermite. Ứng viên này thay phép chọn slope mà không thêm tham số chuyển động. [DPCHIM dòng 155–252](https://netlib.org/slatec/pchip/dpchim.f) · [DCHFEV dòng 119–133](https://netlib.org/slatec/pchip/dchfev.f) · [DOI 10.1137/0905021](https://doi.org/10.1137/0905021)
 
 **Fidelity.** Dart tái triển khai độc lập, khớp 9/9 đạo hàm DPCHQ3, đúng một lần đổi dấu và khớp chính xác hai đạo hàm zero. Sai số tương đối lớn nhất `9.69736160095915e−10`, so với `1e−7` của fixture. DCHFEV qua 15 điểm xác định từ ba khoảng DEVCHK với cubic gốc DFDTRU, sai số tương đối có floor lớn nhất `1.2079594916020289e−15`, và kiểm tra hai knot dùng secant. Không có benchmark smartphone tương đương trong các tài liệu tác giả cho phương pháp này. [DPCHQ3 dòng 95–176](https://netlib.org/slatec/chk/dpchq3.f) · [DEVCHK dòng 88–157](https://netlib.org/slatec/chk/devchk.f) · [DFDTRU dòng 29–34](https://netlib.org/slatec/chk/dfdtru.f)
@@ -186,7 +188,7 @@ Trạng thái ghi mức bằng chứng của ứng viên trong điều kiện đ
 | 04.10 | Linear solve cho state | LAPACK Cholesky là giá trị đối chứng cho SPD, không có chứng minh mọi S hiện hành SPD. Không thay jitter hay fallback dimension trước khi quan sát nhánh lỗi và chứng minh covariance policy. |
 | 05.02 | Live sparse-edge distance | Vincenty đạt Table II. Phase RTK có 0 edge gap >5 s, chưa đánh giá điều kiện bỏ/giữ cạnh. Salvi không có support chạy và xe đạp tương đương. |
 | 05.05 | Legacy batch distance | Đã so cạnh cầu/ellipsoid và xem nguồn Salvi, Caramaschi. Cần rest truth có gap, mapping WP-12 và worker coverage trước khi thay decision batch. |
-| 06.02 | Cycling display interpolation | DPCHIM/DCHFEV đạt author fidelity. Linear đơn giản đạt MAE/RMSE thấp hơn trên exposed W/C. Chưa chốt option cho turn/gap độc lập. |
+| 06.02 | Cycling display interpolation | DPCHIM/DCHFEV đạt fidelity đã kiểm. Đối chiếu khúc cua và gap 3–15 s cho thấy kết quả thay đổi theo độ dài và nguồn. Giữ Kinematic Hermite cho Cycling. Thiếu tham chiếu khi mất fix quan sát được. [Quyết định WP-06](WP06_METHOD_SELECTION.md) |
 | 07.03 | Walking step detection | Oxford khớp Java, false steps gần như tất cả nuisance trial. Lee có chi tiết nhưng chưa recovery artifact đầy đủ. Tiếp tục so có nuisance/latency. |
 | 10.02 | Cadence | iOS native conversion và count/time analytical. Dữ liệu ULISS historical có spectral sensitivity, thiếu OS cadence event clock và semantics live để thay toàn bộ cửa sổ. |
 | 10.03 | Native counter burst | Cần source-first counter, event reset và callback reorder trên Android/iOS. Chưa có smartphone batch ground truth để bỏ/giữ burst filter có căn cứ. |

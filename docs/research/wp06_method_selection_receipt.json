@@ -1,0 +1,2896 @@
+{
+  "tu_wien_walking": {
+    "input_streams": 10,
+    "input_groups": 5,
+    "input_phone_epochs": 3396,
+    "input_reference_epochs": 2703,
+    "nominal_two_second_intervals": 0,
+    "masked": {
+      "all": {
+        "gaps": 2538,
+        "status": {
+          "no_scored_truth": 399,
+          "scored": 2139
+        },
+        "reference_epochs_before_gate": 11189,
+        "scored_epochs": 11189,
+        "scored_groups": 5,
+        "scored_streams": 10,
+        "errors_m": {
+          "linear": {
+            "mae": 2.0613629585638984,
+            "rmse": 2.3368223734708797,
+            "p95": 4.074454964727785
+          },
+          "fritsch_carlson": {
+            "mae": 1.9917229814299122,
+            "rmse": 2.245073034141932,
+            "p95": 3.794412555397622
+          },
+          "fritsch_butland": {
+            "mae": 1.9894162456320148,
+            "rmse": 2.2405675930991236,
+            "p95": 3.7957595358722407
+          },
+          "kinematic_hermite": {
+            "mae": 2.022845266375801,
+            "rmse": 2.2762195970304053,
+            "p95": 3.8129852644384443
+          }
+        }
+      },
+      "by_length": {
+        "3": {
+          "gaps": 967,
+          "status": {
+            "no_scored_truth": 181,
+            "scored": 786
+          },
+          "reference_epochs_before_gate": 1537,
+          "scored_epochs": 1537,
+          "scored_groups": 5,
+          "scored_streams": 10,
+          "errors_m": {
+            "linear": {
+              "mae": 1.8696765400373734,
+              "rmse": 2.0946460173547488,
+              "p95": 3.4099848974401805
+            },
+            "fritsch_carlson": {
+              "mae": 1.8792836670516566,
+              "rmse": 2.105061067869331,
+              "p95": 3.459801886945117
+            },
+            "fritsch_butland": {
+              "mae": 1.8761983722726574,
+              "rmse": 2.1022084523346285,
+              "p95": 3.422499494731113
+            },
+            "kinematic_hermite": {
+              "mae": 1.8817277022582701,
+              "rmse": 2.1029646134117725,
+              "p95": 3.4225090695152147
+            }
+          }
+        },
+        "5": {
+          "gaps": 747,
+          "status": {
+            "no_scored_truth": 121,
+            "scored": 626
+          },
+          "reference_epochs_before_gate": 2376,
+          "scored_epochs": 2376,
+          "scored_groups": 5,
+          "scored_streams": 10,
+          "errors_m": {
+            "linear": {
+              "mae": 1.8842835394968032,
+              "rmse": 2.111842706043951,
+              "p95": 3.431087535816361
+            },
+            "fritsch_carlson": {
+              "mae": 1.8928480620255415,
+              "rmse": 2.13020146455361,
+              "p95": 3.4906568894828225
+            },
+            "fritsch_butland": {
+              "mae": 1.8878083021733012,
+              "rmse": 2.122254009784475,
+              "p95": 3.4615960188152592
+            },
+            "kinematic_hermite": {
+              "mae": 1.8996836938474666,
+              "rmse": 2.1363321539761655,
+              "p95": 3.4818049602173136
+            }
+          }
+        },
+        "10": {
+          "gaps": 476,
+          "status": {
+            "no_scored_truth": 59,
+            "scored": 417
+          },
+          "reference_epochs_before_gate": 3412,
+          "scored_epochs": 3412,
+          "scored_groups": 5,
+          "scored_streams": 10,
+          "errors_m": {
+            "linear": {
+              "mae": 2.0102382470668085,
+              "rmse": 2.2503901136923936,
+              "p95": 3.781108963918627
+            },
+            "fritsch_carlson": {
+              "mae": 1.97706249510862,
+              "rmse": 2.2153957079308775,
+              "p95": 3.68832344291716
+            },
+            "fritsch_butland": {
+              "mae": 1.9687791883510226,
+              "rmse": 2.20408485170679,
+              "p95": 3.7044057805941177
+            },
+            "kinematic_hermite": {
+              "mae": 1.9919697849423859,
+              "rmse": 2.2164538218082956,
+              "p95": 3.639222046621935
+            }
+          }
+        },
+        "15": {
+          "gaps": 348,
+          "status": {
+            "no_scored_truth": 38,
+            "scored": 310
+          },
+          "reference_epochs_before_gate": 3864,
+          "scored_epochs": 3864,
+          "scored_groups": 5,
+          "scored_streams": 10,
+          "errors_m": {
+            "linear": {
+              "mae": 2.2916425239383575,
+              "rmse": 2.617855566001835,
+              "p95": 4.667442748797687
+            },
+            "fritsch_carlson": {
+              "mae": 2.1101928608378793,
+              "rmse": 2.3892602416138744,
+              "p95": 4.121913301315893
+            },
+            "fritsch_butland": {
+              "mae": 2.1151538192484654,
+              "rmse": 2.3915975966329386,
+              "p95": 4.139788502006871
+            },
+            "kinematic_hermite": {
+              "mae": 2.181974856186023,
+              "rmse": 2.4697428452946064,
+              "p95": 4.181153352086941
+            }
+          }
+        }
+      },
+      "by_turn": {
+        "<30": {
+          "gaps": 1353,
+          "status": {
+            "scored": 1353
+          },
+          "reference_epochs_before_gate": 6932,
+          "scored_epochs": 6932,
+          "scored_groups": 5,
+          "scored_streams": 10,
+          "errors_m": {
+            "linear": {
+              "mae": 1.928357137366132,
+              "rmse": 2.160964122551434,
+              "p95": 3.662359114770043
+            },
+            "fritsch_carlson": {
+              "mae": 1.9209493233062294,
+              "rmse": 2.152281691390167,
+              "p95": 3.53058773044964
+            },
+            "fritsch_butland": {
+              "mae": 1.9015764690274126,
+              "rmse": 2.1267585331243355,
+              "p95": 3.467740754165971
+            },
+            "kinematic_hermite": {
+              "mae": 1.9351364382748915,
+              "rmse": 2.1522733174935937,
+              "p95": 3.5288928014273835
+            }
+          }
+        },
+        "30-<60": {
+          "gaps": 140,
+          "status": {
+            "scored": 140
+          },
+          "reference_epochs_before_gate": 898,
+          "scored_epochs": 898,
+          "scored_groups": 5,
+          "scored_streams": 10,
+          "errors_m": {
+            "linear": {
+              "mae": 2.430819637229536,
+              "rmse": 2.7478416992303636,
+              "p95": 4.819942086076831
+            },
+            "fritsch_carlson": {
+              "mae": 2.0023847323251163,
+              "rmse": 2.2899755234063397,
+              "p95": 4.113631899210138
+            },
+            "fritsch_butland": {
+              "mae": 2.0816439484462155,
+              "rmse": 2.370822321253715,
+              "p95": 4.19230992624072
+            },
+            "kinematic_hermite": {
+              "mae": 2.2226707860113777,
+              "rmse": 2.5285405964939227,
+              "p95": 4.540362056322043
+            }
+          }
+        },
+        ">=60": {
+          "gaps": 300,
+          "status": {
+            "scored": 300
+          },
+          "reference_epochs_before_gate": 1703,
+          "scored_epochs": 1703,
+          "scored_groups": 5,
+          "scored_streams": 10,
+          "errors_m": {
+            "linear": {
+              "mae": 2.228468849893821,
+              "rmse": 2.5582397378711934,
+              "p95": 4.216583154909013
+            },
+            "fritsch_carlson": {
+              "mae": 2.0889906960578664,
+              "rmse": 2.324809881950206,
+              "p95": 3.507818219203664
+            },
+            "fritsch_butland": {
+              "mae": 2.1158594121781493,
+              "rmse": 2.3664236739821765,
+              "p95": 3.620844529548003
+            },
+            "kinematic_hermite": {
+              "mae": 2.125393130574659,
+              "rmse": 2.397263342448766,
+              "p95": 3.636275329857371
+            }
+          }
+        },
+        "unclassified": {
+          "gaps": 745,
+          "status": {
+            "no_scored_truth": 399,
+            "scored": 346
+          },
+          "reference_epochs_before_gate": 1656,
+          "scored_epochs": 1656,
+          "scored_groups": 5,
+          "scored_streams": 10,
+          "errors_m": {
+            "linear": {
+              "mae": 2.2459299405484807,
+              "rmse": 2.5541812301674116,
+              "p95": 4.316760258976944
+            },
+            "fritsch_carlson": {
+              "mae": 2.1821709450760727,
+              "rmse": 2.502645466476761,
+              "p95": 4.410328142811598
+            },
+            "fritsch_butland": {
+              "mae": 2.17706850509328,
+              "rmse": 2.4857114474793196,
+              "p95": 4.30924261805426
+            },
+            "kinematic_hermite": {
+              "mae": 2.1761757416367034,
+              "rmse": 2.4979345875930137,
+              "p95": 4.32857983005396
+            }
+          }
+        }
+      },
+      "by_length_and_turn": {
+        "10 / 30-<60": {
+          "gaps": 32,
+          "status": {
+            "scored": 32
+          },
+          "reference_epochs_before_gate": 288,
+          "scored_epochs": 288,
+          "scored_groups": 5,
+          "scored_streams": 10,
+          "errors_m": {
+            "linear": {
+              "mae": 2.5905276533692443,
+              "rmse": 2.8483912252176746,
+              "p95": 4.87998554214499
+            },
+            "fritsch_carlson": {
+              "mae": 2.230896890152265,
+              "rmse": 2.4896786665137918,
+              "p95": 4.433383585076017
+            },
+            "fritsch_butland": {
+              "mae": 2.2864394794936973,
+              "rmse": 2.542054010823963,
+              "p95": 4.478325621919041
+            },
+            "kinematic_hermite": {
+              "mae": 2.410007699234977,
+              "rmse": 2.6560492539656426,
+              "p95": 4.44990315268376
+            }
+          }
+        },
+        "10 / <30": {
+          "gaps": 232,
+          "status": {
+            "scored": 232
+          },
+          "reference_epochs_before_gate": 2088,
+          "scored_epochs": 2088,
+          "scored_groups": 5,
+          "scored_streams": 10,
+          "errors_m": {
+            "linear": {
+              "mae": 1.88493870973837,
+              "rmse": 2.08391236506592,
+              "p95": 3.3760615921066934
+            },
+            "fritsch_carlson": {
+              "mae": 1.8970738515129477,
+              "rmse": 2.110694562598948,
+              "p95": 3.382845632521287
+            },
+            "fritsch_butland": {
+              "mae": 1.8736285245852144,
+              "rmse": 2.079094821843919,
+              "p95": 3.3337306647214557
+            },
+            "kinematic_hermite": {
+              "mae": 1.9096469244811292,
+              "rmse": 2.1023754330380857,
+              "p95": 3.3786520754180462
+            }
+          }
+        },
+        "10 / >=60": {
+          "gaps": 57,
+          "status": {
+            "scored": 57
+          },
+          "reference_epochs_before_gate": 513,
+          "scored_epochs": 513,
+          "scored_groups": 5,
+          "scored_streams": 10,
+          "errors_m": {
+            "linear": {
+              "mae": 2.091898443256192,
+              "rmse": 2.3574426531989845,
+              "p95": 3.6014966490078586
+            },
+            "fritsch_carlson": {
+              "mae": 2.0124585457683706,
+              "rmse": 2.2511972951583465,
+              "p95": 3.4853910422443644
+            },
+            "fritsch_butland": {
+              "mae": 2.0321527528689334,
+              "rmse": 2.278562565564771,
+              "p95": 3.502329639250824
+            },
+            "kinematic_hermite": {
+              "mae": 1.981940407436118,
+              "rmse": 2.2201726836647655,
+              "p95": 3.393027127598151
+            }
+          }
+        },
+        "10 / unclassified": {
+          "gaps": 155,
+          "status": {
+            "no_scored_truth": 59,
+            "scored": 96
+          },
+          "reference_epochs_before_gate": 523,
+          "scored_epochs": 523,
+          "scored_groups": 5,
+          "scored_streams": 10,
+          "errors_m": {
+            "linear": {
+              "mae": 2.1108317542972443,
+              "rmse": 2.404602967382521,
+              "p95": 4.078194508168273
+            },
+            "fritsch_carlson": {
+              "mae": 2.1219072524064275,
+              "rmse": 2.4184284607359583,
+              "p95": 4.2803925383623636
+            },
+            "fritsch_butland": {
+              "mae": 2.1115665372921475,
+              "rmse": 2.405107185497401,
+              "p95": 4.197568461336579
+            },
+            "kinematic_hermite": {
+              "mae": 2.100268607098335,
+              "rmse": 2.3841059192310214,
+              "p95": 4.147536494178625
+            }
+          }
+        },
+        "15 / 30-<60": {
+          "gaps": 27,
+          "status": {
+            "scored": 27
+          },
+          "reference_epochs_before_gate": 378,
+          "scored_epochs": 378,
+          "scored_groups": 5,
+          "scored_streams": 10,
+          "errors_m": {
+            "linear": {
+              "mae": 2.6645160128760663,
+              "rmse": 3.022151281774949,
+              "p95": 5.253484995886489
+            },
+            "fritsch_carlson": {
+              "mae": 1.9541492699014795,
+              "rmse": 2.2946741584234758,
+              "p95": 4.394988400408718
+            },
+            "fritsch_butland": {
+              "mae": 2.09533261207315,
+              "rmse": 2.43745465842423,
+              "p95": 4.621226322708954
+            },
+            "kinematic_hermite": {
+              "mae": 2.3219094719654145,
+              "rmse": 2.6965286405919104,
+              "p95": 5.174956784690893
+            }
+          }
+        },
+        "15 / <30": {
+          "gaps": 148,
+          "status": {
+            "scored": 148
+          },
+          "reference_epochs_before_gate": 2072,
+          "scored_epochs": 2072,
+          "scored_groups": 5,
+          "scored_streams": 10,
+          "errors_m": {
+            "linear": {
+              "mae": 2.0740000260888167,
+              "rmse": 2.333157755291509,
+              "p95": 4.129409422007697
+            },
+            "fritsch_carlson": {
+              "mae": 2.025770848020935,
+              "rmse": 2.261008314910192,
+              "p95": 3.686799125092363
+            },
+            "fritsch_butland": {
+              "mae": 1.9904319664672305,
+              "rmse": 2.2170479643932013,
+              "p95": 3.624329237447511
+            },
+            "kinematic_hermite": {
+              "mae": 2.0513916365428897,
+              "rmse": 2.2633518753332806,
+              "p95": 3.643116197973648
+            }
+          }
+        },
+        "15 / >=60": {
+          "gaps": 44,
+          "status": {
+            "scored": 44
+          },
+          "reference_epochs_before_gate": 616,
+          "scored_epochs": 616,
+          "scored_groups": 5,
+          "scored_streams": 10,
+          "errors_m": {
+            "linear": {
+              "mae": 2.6583829392908283,
+              "rmse": 3.0688073450239233,
+              "p95": 5.615896774731607
+            },
+            "fritsch_carlson": {
+              "mae": 2.3260839208849378,
+              "rmse": 2.5732548370202735,
+              "p95": 4.423160985292889
+            },
+            "fritsch_butland": {
+              "mae": 2.388602937709833,
+              "rmse": 2.6602793960286966,
+              "p95": 4.632407599986077
+            },
+            "kinematic_hermite": {
+              "mae": 2.460022764356768,
+              "rmse": 2.7771061062644984,
+              "p95": 4.998968095120099
+            }
+          }
+        },
+        "15 / unclassified": {
+          "gaps": 129,
+          "status": {
+            "no_scored_truth": 38,
+            "scored": 91
+          },
+          "reference_epochs_before_gate": 798,
+          "scored_epochs": 798,
+          "scored_groups": 5,
+          "scored_streams": 10,
+          "errors_m": {
+            "linear": {
+              "mae": 2.397027211743701,
+              "rmse": 2.7300876396231457,
+              "p95": 4.713967851533763
+            },
+            "fritsch_carlson": {
+              "mae": 2.2366565136469934,
+              "rmse": 2.6004144520768455,
+              "p95": 4.682596203436632
+            },
+            "fritsch_butland": {
+              "mae": 2.2372984787757684,
+              "rmse": 2.5798800748578037,
+              "p95": 4.705244175622923
+            },
+            "kinematic_hermite": {
+              "mae": 2.2401147495478977,
+              "rmse": 2.6146109785763936,
+              "p95": 4.701201450651574
+            }
+          }
+        },
+        "3 / 30-<60": {
+          "gaps": 46,
+          "status": {
+            "scored": 46
+          },
+          "reference_epochs_before_gate": 92,
+          "scored_epochs": 92,
+          "scored_groups": 5,
+          "scored_streams": 9,
+          "errors_m": {
+            "linear": {
+              "mae": 1.7509593451063603,
+              "rmse": 1.9707397905692676,
+              "p95": 3.385356336239766
+            },
+            "fritsch_carlson": {
+              "mae": 1.727066884331707,
+              "rmse": 1.9397485663859844,
+              "p95": 3.38530088925848
+            },
+            "fritsch_butland": {
+              "mae": 1.7302473493977535,
+              "rmse": 1.9432011916359109,
+              "p95": 3.3853033817328746
+            },
+            "kinematic_hermite": {
+              "mae": 1.744567442846286,
+              "rmse": 1.9546367778520222,
+              "p95": 3.4043624770964187
+            }
+          }
+        },
+        "3 / <30": {
+          "gaps": 560,
+          "status": {
+            "scored": 560
+          },
+          "reference_epochs_before_gate": 1120,
+          "scored_epochs": 1120,
+          "scored_groups": 5,
+          "scored_streams": 10,
+          "errors_m": {
+            "linear": {
+              "mae": 1.8451638277258082,
+              "rmse": 2.076148620874653,
+              "p95": 3.409087459033059
+            },
+            "fritsch_carlson": {
+              "mae": 1.8582482398584506,
+              "rmse": 2.0900338014949704,
+              "p95": 3.459801886945117
+            },
+            "fritsch_butland": {
+              "mae": 1.8539141343738321,
+              "rmse": 2.0862853443147706,
+              "p95": 3.422499494731113
+            },
+            "kinematic_hermite": {
+              "mae": 1.8596319894432494,
+              "rmse": 2.0868905637011372,
+              "p95": 3.4704485302774115
+            }
+          }
+        },
+        "3 / >=60": {
+          "gaps": 111,
+          "status": {
+            "scored": 111
+          },
+          "reference_epochs_before_gate": 222,
+          "scored_epochs": 222,
+          "scored_groups": 5,
+          "scored_streams": 10,
+          "errors_m": {
+            "linear": {
+              "mae": 1.9222911999034211,
+              "rmse": 2.1080287077717874,
+              "p95": 3.179708965280003
+            },
+            "fritsch_carlson": {
+              "mae": 1.930056378091544,
+              "rmse": 2.1152263214375604,
+              "p95": 3.2271063908317585
+            },
+            "fritsch_butland": {
+              "mae": 1.9289827166984206,
+              "rmse": 2.113830453623719,
+              "p95": 3.2200579973349472
+            },
+            "kinematic_hermite": {
+              "mae": 1.9268200093049894,
+              "rmse": 2.111031936994555,
+              "p95": 3.196983425208601
+            }
+          }
+        },
+        "3 / unclassified": {
+          "gaps": 250,
+          "status": {
+            "no_scored_truth": 181,
+            "scored": 69
+          },
+          "reference_epochs_before_gate": 103,
+          "scored_epochs": 103,
+          "scored_groups": 5,
+          "scored_streams": 10,
+          "errors_m": {
+            "linear": {
+              "mae": 2.1288587267591623,
+              "rmse": 2.3569364770314016,
+              "p95": 3.9770552951116334
+            },
+            "fritsch_carlson": {
+              "mae": 2.1345465856513988,
+              "rmse": 2.3709823363713656,
+              "p95": 3.973629970314964
+            },
+            "fritsch_butland": {
+              "mae": 2.1351082372110564,
+              "rmse": 2.369269678784305,
+              "p95": 3.981036414225701
+            },
+            "kinematic_hermite": {
+              "mae": 2.147314595989889,
+              "rmse": 2.370462926466132,
+              "p95": 3.917676231028968
+            }
+          }
+        },
+        "5 / 30-<60": {
+          "gaps": 35,
+          "status": {
+            "scored": 35
+          },
+          "reference_epochs_before_gate": 140,
+          "scored_epochs": 140,
+          "scored_groups": 5,
+          "scored_streams": 10,
+          "errors_m": {
+            "linear": {
+              "mae": 1.9180625531774727,
+              "rmse": 2.1282017248650704,
+              "p95": 3.2114206554942157
+            },
+            "fritsch_carlson": {
+              "mae": 1.8434614848773128,
+              "rmse": 2.048347015229277,
+              "p95": 3.1115764856997323
+            },
+            "fritsch_butland": {
+              "mae": 1.8543086578733636,
+              "rmse": 2.058513799545121,
+              "p95": 3.1226649943793556
+            },
+            "kinematic_hermite": {
+              "mae": 1.883529737955437,
+              "rmse": 2.086727047600915,
+              "p95": 3.217498056638207
+            }
+          }
+        },
+        "5 / <30": {
+          "gaps": 413,
+          "status": {
+            "scored": 413
+          },
+          "reference_epochs_before_gate": 1652,
+          "scored_epochs": 1652,
+          "scored_groups": 5,
+          "scored_streams": 10,
+          "errors_m": {
+            "linear": {
+              "mae": 1.856966167784119,
+              "rmse": 2.0871519392120055,
+              "p95": 3.4391305375563883
+            },
+            "fritsch_carlson": {
+              "mae": 1.8621642139581775,
+              "rmse": 2.105608951122015,
+              "p95": 3.4947838645805804
+            },
+            "fritsch_butland": {
+              "mae": 1.8577680744220904,
+              "rmse": 2.0976577541198727,
+              "p95": 3.4962996563624746
+            },
+            "kinematic_hermite": {
+              "mae": 1.8727310609634378,
+              "rmse": 2.115027035640879,
+              "p95": 3.5642360382058484
+            }
+          }
+        },
+        "5 / >=60": {
+          "gaps": 88,
+          "status": {
+            "scored": 88
+          },
+          "reference_epochs_before_gate": 352,
+          "scored_epochs": 352,
+          "scored_groups": 5,
+          "scored_streams": 10,
+          "errors_m": {
+            "linear": {
+              "mae": 1.8682557187415922,
+              "rmse": 2.068893790437004,
+              "p95": 3.2210632176384064
+            },
+            "fritsch_carlson": {
+              "mae": 1.8858514494486611,
+              "rmse": 2.0863787803603002,
+              "p95": 3.2567377557369825
+            },
+            "fritsch_butland": {
+              "mae": 1.8784109204014747,
+              "rmse": 2.0793032124545427,
+              "p95": 3.2550064201265583
+            },
+            "kinematic_hermite": {
+              "mae": 1.8740937711489798,
+              "rmse": 2.076750627693975,
+              "p95": 3.247414677734692
+            }
+          }
+        },
+        "5 / unclassified": {
+          "gaps": 211,
+          "status": {
+            "no_scored_truth": 121,
+            "scored": 90
+          },
+          "reference_epochs_before_gate": 232,
+          "scored_epochs": 232,
+          "scored_groups": 5,
+          "scored_streams": 10,
+          "errors_m": {
+            "linear": {
+              "mae": 2.0827362509618554,
+              "rmse": 2.3299577427212244,
+              "p95": 4.106338286789853
+            },
+            "fritsch_carlson": {
+              "mae": 2.1517560164871714,
+              "rmse": 2.4013064744676287,
+              "p95": 4.267269842647557
+            },
+            "fritsch_butland": {
+              "mae": 2.1361888402365605,
+              "rmse": 2.382783582032978,
+              "p95": 4.238272732303223
+            },
+            "kinematic_hermite": {
+              "mae": 2.1401791944472937,
+              "rmse": 2.390847330751725,
+              "p95": 4.217986301139522
+            }
+          }
+        }
+      },
+      "by_group": {
+        "dataset_31": {
+          "gaps": 596,
+          "status": {
+            "no_scored_truth": 109,
+            "scored": 487
+          },
+          "reference_epochs_before_gate": 2436,
+          "scored_epochs": 2436,
+          "scored_groups": 1,
+          "scored_streams": 2,
+          "errors_m": {
+            "linear": {
+              "mae": 2.28278007501829,
+              "rmse": 2.5112873811394456,
+              "p95": 4.195627581082313
+            },
+            "fritsch_carlson": {
+              "mae": 2.2908084423816244,
+              "rmse": 2.552582048417473,
+              "p95": 4.359964892053129
+            },
+            "fritsch_butland": {
+              "mae": 2.281416130266736,
+              "rmse": 2.5298062881648256,
+              "p95": 4.238272732303223
+            },
+            "kinematic_hermite": {
+              "mae": 2.264695754501376,
+              "rmse": 2.5237735289712417,
+              "p95": 4.245393637690103
+            }
+          }
+        },
+        "dataset_32": {
+          "gaps": 411,
+          "status": {
+            "scored": 310,
+            "no_scored_truth": 101
+          },
+          "reference_epochs_before_gate": 1591,
+          "scored_epochs": 1591,
+          "scored_groups": 1,
+          "scored_streams": 2,
+          "errors_m": {
+            "linear": {
+              "mae": 2.366445648773107,
+              "rmse": 2.756899844219262,
+              "p95": 4.8415721875977065
+            },
+            "fritsch_carlson": {
+              "mae": 2.2597540973015158,
+              "rmse": 2.588168713403008,
+              "p95": 4.664052127608136
+            },
+            "fritsch_butland": {
+              "mae": 2.259349563319591,
+              "rmse": 2.5927782612984624,
+              "p95": 4.738648249445764
+            },
+            "kinematic_hermite": {
+              "mae": 2.254782356074458,
+              "rmse": 2.6125180350554214,
+              "p95": 4.724686882566054
+            }
+          }
+        },
+        "dataset_33": {
+          "gaps": 596,
+          "status": {
+            "scored": 452,
+            "no_scored_truth": 144
+          },
+          "reference_epochs_before_gate": 2452,
+          "scored_epochs": 2452,
+          "scored_groups": 1,
+          "scored_streams": 2,
+          "errors_m": {
+            "linear": {
+              "mae": 2.194833075493531,
+              "rmse": 2.3638458137445593,
+              "p95": 3.60358778713327
+            },
+            "fritsch_carlson": {
+              "mae": 2.124143525446431,
+              "rmse": 2.2821720382300597,
+              "p95": 3.319555999546107
+            },
+            "fritsch_butland": {
+              "mae": 2.119456349160192,
+              "rmse": 2.271055530158934,
+              "p95": 3.2782934663287424
+            },
+            "kinematic_hermite": {
+              "mae": 2.204540423381367,
+              "rmse": 2.3609256257249185,
+              "p95": 3.516927667743445
+            }
+          }
+        },
+        "dataset_34": {
+          "gaps": 411,
+          "status": {
+            "no_scored_truth": 27,
+            "scored": 384
+          },
+          "reference_epochs_before_gate": 2024,
+          "scored_epochs": 2024,
+          "scored_groups": 1,
+          "scored_streams": 2,
+          "errors_m": {
+            "linear": {
+              "mae": 1.8466650102242763,
+              "rmse": 2.083640169484978,
+              "p95": 3.1969362407751984
+            },
+            "fritsch_carlson": {
+              "mae": 1.8115893603307807,
+              "rmse": 2.0436005294342756,
+              "p95": 3.16984674092332
+            },
+            "fritsch_butland": {
+              "mae": 1.8065211758746333,
+              "rmse": 2.0327603897764805,
+              "p95": 3.11698099551612
+            },
+            "kinematic_hermite": {
+              "mae": 1.831493376858685,
+              "rmse": 2.0493890047949925,
+              "p95": 3.1034917445850185
+            }
+          }
+        },
+        "dataset_35": {
+          "gaps": 524,
+          "status": {
+            "scored": 506,
+            "no_scored_truth": 18
+          },
+          "reference_epochs_before_gate": 2686,
+          "scored_epochs": 2686,
+          "scored_groups": 1,
+          "scored_streams": 2,
+          "errors_m": {
+            "linear": {
+              "mae": 1.7197848740226933,
+              "rmse": 2.0380328903036555,
+              "p95": 3.702650760200406
+            },
+            "fritsch_carlson": {
+              "mae": 1.5765649721022974,
+              "rmse": 1.793843667034607,
+              "p95": 3.138379164532431
+            },
+            "fritsch_butland": {
+              "mae": 1.5838115024922914,
+              "rmse": 1.8176982768861705,
+              "p95": 3.1991497376474207
+            },
+            "kinematic_hermite": {
+              "mae": 1.644446160128763,
+              "rmse": 1.8736224089680347,
+              "p95": 3.254610330730999
+            }
+          }
+        }
+      }
+    },
+    "observed": {
+      "all": {
+        "gaps": 0,
+        "status": {},
+        "reference_epochs_before_gate": 0,
+        "scored_epochs": 0,
+        "scored_groups": 0,
+        "scored_streams": 0,
+        "errors_m": {}
+      },
+      "by_length": {
+        "(2,5]": {
+          "gaps": 0,
+          "status": {},
+          "reference_epochs_before_gate": 0,
+          "scored_epochs": 0,
+          "scored_groups": 0,
+          "scored_streams": 0,
+          "errors_m": {}
+        },
+        "(5,10]": {
+          "gaps": 0,
+          "status": {},
+          "reference_epochs_before_gate": 0,
+          "scored_epochs": 0,
+          "scored_groups": 0,
+          "scored_streams": 0,
+          "errors_m": {}
+        },
+        "(10,15]": {
+          "gaps": 0,
+          "status": {},
+          "reference_epochs_before_gate": 0,
+          "scored_epochs": 0,
+          "scored_groups": 0,
+          "scored_streams": 0,
+          "errors_m": {}
+        },
+        ">15": {
+          "gaps": 0,
+          "status": {},
+          "reference_epochs_before_gate": 0,
+          "scored_epochs": 0,
+          "scored_groups": 0,
+          "scored_streams": 0,
+          "errors_m": {}
+        }
+      },
+      "by_turn": {
+        "<30": {
+          "gaps": 0,
+          "status": {},
+          "reference_epochs_before_gate": 0,
+          "scored_epochs": 0,
+          "scored_groups": 0,
+          "scored_streams": 0,
+          "errors_m": {}
+        },
+        "30-<60": {
+          "gaps": 0,
+          "status": {},
+          "reference_epochs_before_gate": 0,
+          "scored_epochs": 0,
+          "scored_groups": 0,
+          "scored_streams": 0,
+          "errors_m": {}
+        },
+        ">=60": {
+          "gaps": 0,
+          "status": {},
+          "reference_epochs_before_gate": 0,
+          "scored_epochs": 0,
+          "scored_groups": 0,
+          "scored_streams": 0,
+          "errors_m": {}
+        },
+        "unclassified": {
+          "gaps": 0,
+          "status": {},
+          "reference_epochs_before_gate": 0,
+          "scored_epochs": 0,
+          "scored_groups": 0,
+          "scored_streams": 0,
+          "errors_m": {}
+        }
+      },
+      "by_length_and_turn": {},
+      "by_group": {}
+    }
+  },
+  "tu_wien_cycling": {
+    "input_streams": 10,
+    "input_groups": 4,
+    "input_phone_epochs": 6067,
+    "input_reference_epochs": 1369,
+    "nominal_two_second_intervals": 129,
+    "masked": {
+      "all": {
+        "gaps": 4176,
+        "status": {
+          "no_scored_truth": 3243,
+          "scored": 920,
+          "knot_rejected": 13
+        },
+        "reference_epochs_before_gate": 4640,
+        "scored_epochs": 4640,
+        "scored_groups": 3,
+        "scored_streams": 7,
+        "errors_m": {
+          "linear": {
+            "mae": 3.7219655823142177,
+            "rmse": 4.50191766718434,
+            "p95": 8.395804313941511
+          },
+          "fritsch_carlson": {
+            "mae": 3.5904794630385712,
+            "rmse": 4.453866041922209,
+            "p95": 8.619749259914759
+          },
+          "fritsch_butland": {
+            "mae": 3.589485093601882,
+            "rmse": 4.4323733894425095,
+            "p95": 8.492773881919684
+          },
+          "kinematic_hermite": {
+            "mae": 3.5956200498283546,
+            "rmse": 4.43679555839025,
+            "p95": 8.52804463093506
+          }
+        }
+      },
+      "by_length": {
+        "3": {
+          "gaps": 1627,
+          "status": {
+            "no_scored_truth": 1280,
+            "scored": 342,
+            "knot_rejected": 5
+          },
+          "reference_epochs_before_gate": 666,
+          "scored_epochs": 666,
+          "scored_groups": 3,
+          "scored_streams": 7,
+          "errors_m": {
+            "linear": {
+              "mae": 3.5726641255390827,
+              "rmse": 4.496287435521271,
+              "p95": 9.209973110245326
+            },
+            "fritsch_carlson": {
+              "mae": 3.595843866066545,
+              "rmse": 4.535735224965557,
+              "p95": 9.199980562893414
+            },
+            "fritsch_butland": {
+              "mae": 3.5895415433526736,
+              "rmse": 4.527017063547856,
+              "p95": 9.188834052853451
+            },
+            "kinematic_hermite": {
+              "mae": 3.600779026913807,
+              "rmse": 4.5408747800047715,
+              "p95": 9.328790075740324
+            }
+          }
+        },
+        "5": {
+          "gaps": 1234,
+          "status": {
+            "no_scored_truth": 963,
+            "scored": 268,
+            "knot_rejected": 3
+          },
+          "reference_epochs_before_gate": 1003,
+          "scored_epochs": 1003,
+          "scored_groups": 3,
+          "scored_streams": 7,
+          "errors_m": {
+            "linear": {
+              "mae": 3.5890582569659975,
+              "rmse": 4.487732778908767,
+              "p95": 8.810656384025634
+            },
+            "fritsch_carlson": {
+              "mae": 3.6160917635005596,
+              "rmse": 4.539337943462129,
+              "p95": 8.802893177900666
+            },
+            "fritsch_butland": {
+              "mae": 3.6035831856066864,
+              "rmse": 4.524708263889358,
+              "p95": 8.761802787168392
+            },
+            "kinematic_hermite": {
+              "mae": 3.6155436249664623,
+              "rmse": 4.535202403525994,
+              "p95": 8.756352615411572
+            }
+          }
+        },
+        "10": {
+          "gaps": 767,
+          "status": {
+            "no_scored_truth": 586,
+            "scored": 176,
+            "knot_rejected": 5
+          },
+          "reference_epochs_before_gate": 1408,
+          "scored_epochs": 1408,
+          "scored_groups": 3,
+          "scored_streams": 6,
+          "errors_m": {
+            "linear": {
+              "mae": 3.6811833026426375,
+              "rmse": 4.458046944549999,
+              "p95": 8.297897138350491
+            },
+            "fritsch_carlson": {
+              "mae": 3.612262138497596,
+              "rmse": 4.497339572973599,
+              "p95": 8.910431767180668
+            },
+            "fritsch_butland": {
+              "mae": 3.5998800624199463,
+              "rmse": 4.46426117396628,
+              "p95": 8.208688642788672
+            },
+            "kinematic_hermite": {
+              "mae": 3.592648563847452,
+              "rmse": 4.451351149835661,
+              "p95": 7.923038322470857
+            }
+          }
+        },
+        "15": {
+          "gaps": 548,
+          "status": {
+            "no_scored_truth": 414,
+            "scored": 134
+          },
+          "reference_epochs_before_gate": 1563,
+          "scored_epochs": 1563,
+          "scored_groups": 3,
+          "scored_streams": 6,
+          "errors_m": {
+            "linear": {
+              "mae": 3.9076100271729186,
+              "rmse": 4.552447542989377,
+              "p95": 8.110444361211396
+            },
+            "fritsch_carlson": {
+              "mae": 3.552135357583472,
+              "rmse": 4.321979655521311,
+              "p95": 8.03990414724451
+            },
+            "fritsch_butland": {
+              "mae": 3.5710499701784975,
+              "rmse": 4.300968281216826,
+              "p95": 7.757106050850372
+            },
+            "kinematic_hermite": {
+              "mae": 3.5833133496739937,
+              "rmse": 4.313222919650175,
+              "p95": 8.049520612077469
+            }
+          }
+        }
+      },
+      "by_turn": {
+        "<30": {
+          "gaps": 356,
+          "status": {
+            "scored": 356
+          },
+          "reference_epochs_before_gate": 1772,
+          "scored_epochs": 1772,
+          "scored_groups": 3,
+          "scored_streams": 6,
+          "errors_m": {
+            "linear": {
+              "mae": 4.114982015448688,
+              "rmse": 5.091194504685727,
+              "p95": 9.846153798234623
+            },
+            "fritsch_carlson": {
+              "mae": 4.033181012163211,
+              "rmse": 5.125831531828569,
+              "p95": 10.237235155100993
+            },
+            "fritsch_butland": {
+              "mae": 4.0245075620461535,
+              "rmse": 5.087013390946981,
+              "p95": 9.98593978718458
+            },
+            "kinematic_hermite": {
+              "mae": 4.0246538815551185,
+              "rmse": 5.074279333370278,
+              "p95": 9.911159608717885
+            }
+          }
+        },
+        "30-<60": {
+          "gaps": 72,
+          "status": {
+            "scored": 72
+          },
+          "reference_epochs_before_gate": 410,
+          "scored_epochs": 410,
+          "scored_groups": 3,
+          "scored_streams": 7,
+          "errors_m": {
+            "linear": {
+              "mae": 2.795844371928488,
+              "rmse": 3.1684672035663493,
+              "p95": 4.785378284965056
+            },
+            "fritsch_carlson": {
+              "mae": 2.5546582147953107,
+              "rmse": 2.9243448744723706,
+              "p95": 4.780895960659833
+            },
+            "fritsch_butland": {
+              "mae": 2.5897121179187934,
+              "rmse": 2.956526907441134,
+              "p95": 4.781147393467214
+            },
+            "kinematic_hermite": {
+              "mae": 2.591964227230954,
+              "rmse": 2.9544686847529062,
+              "p95": 4.78114739871651
+            }
+          }
+        },
+        ">=60": {
+          "gaps": 328,
+          "status": {
+            "scored": 328
+          },
+          "reference_epochs_before_gate": 1719,
+          "scored_epochs": 1719,
+          "scored_groups": 3,
+          "scored_streams": 7,
+          "errors_m": {
+            "linear": {
+              "mae": 3.349546196923289,
+              "rmse": 3.6924479302590227,
+              "p95": 4.786188637374569
+            },
+            "fritsch_carlson": {
+              "mae": 3.31620402398723,
+              "rmse": 3.6758663394727358,
+              "p95": 4.786188632063786
+            },
+            "fritsch_butland": {
+              "mae": 3.3255849518906038,
+              "rmse": 3.6800113025630727,
+              "p95": 4.786188632063786
+            },
+            "kinematic_hermite": {
+              "mae": 3.3102625601327,
+              "rmse": 3.6683501427103753,
+              "p95": 4.786188637374569
+            }
+          }
+        },
+        "unclassified": {
+          "gaps": 3420,
+          "status": {
+            "no_scored_truth": 3243,
+            "scored": 164,
+            "knot_rejected": 13
+          },
+          "reference_epochs_before_gate": 739,
+          "scored_epochs": 739,
+          "scored_groups": 3,
+          "scored_streams": 6,
+          "errors_m": {
+            "linear": {
+              "mae": 4.159683444602379,
+              "rmse": 5.274108727358678,
+              "p95": 10.546143152016914
+            },
+            "fritsch_carlson": {
+              "mae": 3.741628375704512,
+              "rmse": 5.037367526676205,
+              "p95": 10.119267694555507
+            },
+            "fritsch_butland": {
+              "mae": 3.7149133067932465,
+              "rmse": 4.995055713440608,
+              "p95": 10.148650010086948
+            },
+            "kinematic_hermite": {
+              "mae": 3.787474531874392,
+              "rmse": 5.070816771296851,
+              "p95": 10.293217641178718
+            }
+          }
+        }
+      },
+      "by_length_and_turn": {
+        "10 / 30-<60": {
+          "gaps": 12,
+          "status": {
+            "scored": 12
+          },
+          "reference_epochs_before_gate": 108,
+          "scored_epochs": 108,
+          "scored_groups": 3,
+          "scored_streams": 5,
+          "errors_m": {
+            "linear": {
+              "mae": 2.6913891421485316,
+              "rmse": 2.9214894146460426,
+              "p95": 4.779292265061037
+            },
+            "fritsch_carlson": {
+              "mae": 2.522402425296163,
+              "rmse": 2.827581283841339,
+              "p95": 4.7792922628450345
+            },
+            "fritsch_butland": {
+              "mae": 2.5210341273739307,
+              "rmse": 2.802517270954378,
+              "p95": 4.7792922628450345
+            },
+            "kinematic_hermite": {
+              "mae": 2.6436973426446553,
+              "rmse": 2.912419429347043,
+              "p95": 4.779356108242322
+            }
+          }
+        },
+        "10 / <30": {
+          "gaps": 58,
+          "status": {
+            "scored": 58
+          },
+          "reference_epochs_before_gate": 522,
+          "scored_epochs": 522,
+          "scored_groups": 3,
+          "scored_streams": 6,
+          "errors_m": {
+            "linear": {
+              "mae": 4.3513257137603505,
+              "rmse": 5.225729519344723,
+              "p95": 9.909359198065845
+            },
+            "fritsch_carlson": {
+              "mae": 4.292063673323095,
+              "rmse": 5.327905039794562,
+              "p95": 10.347666492695689
+            },
+            "fritsch_butland": {
+              "mae": 4.264549285612059,
+              "rmse": 5.271068822970555,
+              "p95": 9.992224489985453
+            },
+            "kinematic_hermite": {
+              "mae": 4.259806742437715,
+              "rmse": 5.229650927643863,
+              "p95": 10.061813809987232
+            }
+          }
+        },
+        "10 / >=60": {
+          "gaps": 61,
+          "status": {
+            "scored": 61
+          },
+          "reference_epochs_before_gate": 549,
+          "scored_epochs": 549,
+          "scored_groups": 3,
+          "scored_streams": 6,
+          "errors_m": {
+            "linear": {
+              "mae": 3.092195604469709,
+              "rmse": 3.4474322509404276,
+              "p95": 4.7837473947524245
+            },
+            "fritsch_carlson": {
+              "mae": 3.0586726874462222,
+              "rmse": 3.428120881175647,
+              "p95": 4.783747392539608
+            },
+            "fritsch_butland": {
+              "mae": 3.070544450729979,
+              "rmse": 3.435728558856926,
+              "p95": 4.783747392539608
+            },
+            "kinematic_hermite": {
+              "mae": 3.0468557701630306,
+              "rmse": 3.4184867294808834,
+              "p95": 4.7837473947524245
+            }
+          }
+        },
+        "10 / unclassified": {
+          "gaps": 636,
+          "status": {
+            "no_scored_truth": 586,
+            "scored": 45,
+            "knot_rejected": 5
+          },
+          "reference_epochs_before_gate": 229,
+          "scored_epochs": 229,
+          "scored_groups": 3,
+          "scored_streams": 6,
+          "errors_m": {
+            "linear": {
+              "mae": 4.032439534200983,
+              "rmse": 5.237337813610432,
+              "p95": 12.750025577094034
+            },
+            "fritsch_carlson": {
+              "mae": 3.9038300706987052,
+              "rmse": 5.263853860052977,
+              "p95": 12.25511386637338
+            },
+            "fritsch_butland": {
+              "mae": 3.8626017973390825,
+              "rmse": 5.215368308991295,
+              "p95": 12.398212995467821
+            },
+            "kinematic_hermite": {
+              "mae": 3.8278905131860457,
+              "rmse": 5.241265447567235,
+              "p95": 12.460193466988027
+            }
+          }
+        },
+        "15 / 30-<60": {
+          "gaps": 10,
+          "status": {
+            "scored": 10
+          },
+          "reference_epochs_before_gate": 140,
+          "scored_epochs": 140,
+          "scored_groups": 3,
+          "scored_streams": 5,
+          "errors_m": {
+            "linear": {
+              "mae": 2.985746382888514,
+              "rmse": 3.409275514920504,
+              "p95": 5.613741311876758
+            },
+            "fritsch_carlson": {
+              "mae": 2.3967634563536335,
+              "rmse": 2.766638040622216,
+              "p95": 4.757364941241977
+            },
+            "fritsch_butland": {
+              "mae": 2.505218728951,
+              "rmse": 2.886011941291346,
+              "p95": 4.758093023828533
+            },
+            "kinematic_hermite": {
+              "mae": 2.4122691759512156,
+              "rmse": 2.7940174346451356,
+              "p95": 4.75736494650159
+            }
+          }
+        },
+        "15 / <30": {
+          "gaps": 37,
+          "status": {
+            "scored": 37
+          },
+          "reference_epochs_before_gate": 518,
+          "scored_epochs": 518,
+          "scored_groups": 3,
+          "scored_streams": 6,
+          "errors_m": {
+            "linear": {
+              "mae": 4.015373453734749,
+              "rmse": 4.707901931630069,
+              "p95": 8.530803828706123
+            },
+            "fritsch_carlson": {
+              "mae": 3.754374079569012,
+              "rmse": 4.626949965963061,
+              "p95": 9.503338749180019
+            },
+            "fritsch_butland": {
+              "mae": 3.770111654590144,
+              "rmse": 4.5684685174806585,
+              "p95": 9.249728436385256
+            },
+            "kinematic_hermite": {
+              "mae": 3.7475778138717373,
+              "rmse": 4.529307646237233,
+              "p95": 8.90959573228562
+            }
+          }
+        },
+        "15 / >=60": {
+          "gaps": 38,
+          "status": {
+            "scored": 38
+          },
+          "reference_epochs_before_gate": 532,
+          "scored_epochs": 532,
+          "scored_groups": 3,
+          "scored_streams": 6,
+          "errors_m": {
+            "linear": {
+              "mae": 3.602219767713802,
+              "rmse": 3.8712842021867386,
+              "p95": 4.786194166982038
+            },
+            "fritsch_carlson": {
+              "mae": 3.5279625808726065,
+              "rmse": 3.836066227846435,
+              "p95": 4.786194161386614
+            },
+            "fritsch_butland": {
+              "mae": 3.5452984778912273,
+              "rmse": 3.840871127492351,
+              "p95": 4.786194161386614
+            },
+            "kinematic_hermite": {
+              "mae": 3.5210825558499095,
+              "rmse": 3.823248648720401,
+              "p95": 4.786194166982038
+            }
+          }
+        },
+        "15 / unclassified": {
+          "gaps": 463,
+          "status": {
+            "no_scored_truth": 414,
+            "scored": 49
+          },
+          "reference_epochs_before_gate": 373,
+          "scored_epochs": 373,
+          "scored_groups": 3,
+          "scored_streams": 6,
+          "errors_m": {
+            "linear": {
+              "mae": 4.5395324756261015,
+              "rmse": 5.506870830310988,
+              "p95": 10.546143152016914
+            },
+            "fritsch_carlson": {
+              "mae": 3.7394070074329244,
+              "rmse": 4.96804459170725,
+              "p95": 10.053157161890143
+            },
+            "fritsch_butland": {
+              "mae": 3.7313776247185646,
+              "rmse": 4.93590837283221,
+              "p95": 10.06264279206544
+            },
+            "kinematic_hermite": {
+              "mae": 3.8834848622240488,
+              "rmse": 5.068439058979362,
+              "p95": 10.201425769594652
+            }
+          }
+        },
+        "3 / 30-<60": {
+          "gaps": 19,
+          "status": {
+            "scored": 19
+          },
+          "reference_epochs_before_gate": 38,
+          "scored_epochs": 38,
+          "scored_groups": 3,
+          "scored_streams": 6,
+          "errors_m": {
+            "linear": {
+              "mae": 2.340740268014208,
+              "rmse": 2.8143649716810972,
+              "p95": 4.783607035416717
+            },
+            "fritsch_carlson": {
+              "mae": 2.3635433408113835,
+              "rmse": 2.8248217863943736,
+              "p95": 4.7836070300352755
+            },
+            "fritsch_butland": {
+              "mae": 2.356564298319754,
+              "rmse": 2.8220481077808763,
+              "p95": 4.7836070300352755
+            },
+            "kinematic_hermite": {
+              "mae": 2.375837018296641,
+              "rmse": 2.829574986604168,
+              "p95": 4.783607035416717
+            }
+          }
+        },
+        "3 / <30": {
+          "gaps": 156,
+          "status": {
+            "scored": 156
+          },
+          "reference_epochs_before_gate": 312,
+          "scored_epochs": 312,
+          "scored_groups": 3,
+          "scored_streams": 6,
+          "errors_m": {
+            "linear": {
+              "mae": 3.966596017376033,
+              "rmse": 5.192382329974376,
+              "p95": 10.114650888720696
+            },
+            "fritsch_carlson": {
+              "mae": 4.002274627014142,
+              "rmse": 5.246679177197074,
+              "p95": 10.873860775230176
+            },
+            "fritsch_butland": {
+              "mae": 3.993055943373853,
+              "rmse": 5.236842856158524,
+              "p95": 10.74229577395173
+            },
+            "kinematic_hermite": {
+              "mae": 4.0163146820294084,
+              "rmse": 5.267734056292066,
+              "p95": 10.777333653336038
+            }
+          }
+        },
+        "3 / >=60": {
+          "gaps": 139,
+          "status": {
+            "scored": 139
+          },
+          "reference_epochs_before_gate": 278,
+          "scored_epochs": 278,
+          "scored_groups": 3,
+          "scored_streams": 7,
+          "errors_m": {
+            "linear": {
+              "mae": 3.2652289402959846,
+              "rmse": 3.637634903682227,
+              "p95": 5.987823515798342
+            },
+            "fritsch_carlson": {
+              "mae": 3.2654799621525705,
+              "rmse": 3.6376406617932786,
+              "p95": 5.987823508419759
+            },
+            "fritsch_butland": {
+              "mae": 3.2663917045797723,
+              "rmse": 3.6392157909415244,
+              "p95": 5.987823508419759
+            },
+            "kinematic_hermite": {
+              "mae": 3.263163977012717,
+              "rmse": 3.6328715887918,
+              "p95": 5.987823515798342
+            }
+          }
+        },
+        "3 / unclassified": {
+          "gaps": 1313,
+          "status": {
+            "no_scored_truth": 1280,
+            "scored": 28,
+            "knot_rejected": 5
+          },
+          "reference_epochs_before_gate": 38,
+          "scored_epochs": 38,
+          "scored_groups": 3,
+          "scored_streams": 6,
+          "errors_m": {
+            "linear": {
+              "mae": 3.819330910549553,
+              "rmse": 5.313555883648723,
+              "p95": 15.921610878130306
+            },
+            "fritsch_carlson": {
+              "mae": 3.9080067037541815,
+              "rmse": 5.455760080821293,
+              "p95": 16.71572987708567
+            },
+            "fritsch_butland": {
+              "mae": 3.8735493771292653,
+              "rmse": 5.3999099221968665,
+              "p95": 16.431256027070337
+            },
+            "kinematic_hermite": {
+              "mae": 3.883875232279246,
+              "rmse": 5.384427595716814,
+              "p95": 16.088381170916584
+            }
+          }
+        },
+        "5 / 30-<60": {
+          "gaps": 31,
+          "status": {
+            "scored": 31
+          },
+          "reference_epochs_before_gate": 124,
+          "scored_epochs": 124,
+          "scored_groups": 3,
+          "scored_streams": 7,
+          "errors_m": {
+            "linear": {
+              "mae": 2.8118833979815068,
+              "rmse": 3.195318812086679,
+              "p95": 4.784398242459179
+            },
+            "fritsch_carlson": {
+              "mae": 2.8195877039818606,
+              "rmse": 3.19768849597311,
+              "p95": 4.784398236858389
+            },
+            "fritsch_butland": {
+              "mae": 2.8163727193631507,
+              "rmse": 3.1963796633510904,
+              "p95": 4.784398236858389
+            },
+            "kinematic_hermite": {
+              "mae": 2.8160203937953656,
+              "rmse": 3.1947604188097833,
+              "p95": 4.784398242459179
+            }
+          }
+        },
+        "5 / <30": {
+          "gaps": 105,
+          "status": {
+            "scored": 105
+          },
+          "reference_epochs_before_gate": 420,
+          "scored_epochs": 420,
+          "scored_groups": 3,
+          "scored_streams": 6,
+          "errors_m": {
+            "linear": {
+              "mae": 4.054320719848249,
+              "rmse": 5.296649580884359,
+              "p95": 10.476162852650914
+            },
+            "fritsch_carlson": {
+              "mae": 4.078247760079501,
+              "rmse": 5.358946189071326,
+              "p95": 11.602704360775597
+            },
+            "fritsch_butland": {
+              "mae": 4.063289003442769,
+              "rmse": 5.341744624296177,
+              "p95": 11.303970771222083
+            },
+            "kinematic_hermite": {
+              "mae": 4.080314452820108,
+              "rmse": 5.359776714360521,
+              "p95": 11.2912404717764
+            }
+          }
+        },
+        "5 / >=60": {
+          "gaps": 90,
+          "status": {
+            "scored": 90
+          },
+          "reference_epochs_before_gate": 360,
+          "scored_epochs": 360,
+          "scored_groups": 3,
+          "scored_streams": 6,
+          "errors_m": {
+            "linear": {
+              "mae": 3.4337221217533704,
+              "rmse": 3.8227348280533766,
+              "p95": 5.992271758996182
+            },
+            "fritsch_carlson": {
+              "mae": 3.435177470342859,
+              "rmse": 3.8253725814214676,
+              "p95": 5.992271751623939
+            },
+            "fritsch_butland": {
+              "mae": 3.4355442909385676,
+              "rmse": 3.8257117161773,
+              "p95": 5.992271751623939
+            },
+            "kinematic_hermite": {
+              "mae": 3.436783382574737,
+              "rmse": 3.8265308634365067,
+              "p95": 5.992271758996182
+            }
+          }
+        },
+        "5 / unclassified": {
+          "gaps": 1008,
+          "status": {
+            "no_scored_truth": 963,
+            "scored": 42,
+            "knot_rejected": 3
+          },
+          "reference_epochs_before_gate": 99,
+          "scored_epochs": 99,
+          "scored_groups": 3,
+          "scored_streams": 6,
+          "errors_m": {
+            "linear": {
+              "mae": 3.1535073153506286,
+              "rmse": 4.369822815539029,
+              "p95": 8.700640066624523
+            },
+            "fritsch_carlson": {
+              "mae": 3.310941565055426,
+              "rmse": 4.572359371073807,
+              "p95": 9.872093050121375
+            },
+            "fritsch_butland": {
+              "mae": 3.2503675937234537,
+              "rmse": 4.510538824265992,
+              "p95": 9.417883955956835
+            },
+            "kinematic_hermite": {
+              "mae": 3.295248879791794,
+              "rmse": 4.525451269031035,
+              "p95": 9.727832657235322
+            }
+          }
+        }
+      },
+      "by_group": {
+        "dataset_04": {
+          "gaps": 798,
+          "status": {
+            "no_scored_truth": 627,
+            "scored": 169,
+            "knot_rejected": 2
+          },
+          "reference_epochs_before_gate": 851,
+          "scored_epochs": 851,
+          "scored_groups": 1,
+          "scored_streams": 1,
+          "errors_m": {
+            "linear": {
+              "mae": 1.6405929588885833,
+              "rmse": 2.020114197797801,
+              "p95": 4.178330598015886
+            },
+            "fritsch_carlson": {
+              "mae": 1.355578455640004,
+              "rmse": 1.6172490739740006,
+              "p95": 3.0013010294667524
+            },
+            "fritsch_butland": {
+              "mae": 1.3741533282631364,
+              "rmse": 1.6344938784664402,
+              "p95": 3.1147795284982833
+            },
+            "kinematic_hermite": {
+              "mae": 1.322840410265492,
+              "rmse": 1.5566772075720403,
+              "p95": 2.718926606264998
+            }
+          }
+        },
+        "dataset_05": {
+          "gaps": 499,
+          "status": {
+            "no_scored_truth": 434,
+            "scored": 61,
+            "knot_rejected": 4
+          },
+          "reference_epochs_before_gate": 303,
+          "scored_epochs": 303,
+          "scored_groups": 1,
+          "scored_streams": 3,
+          "errors_m": {
+            "linear": {
+              "mae": 2.2920640110137867,
+              "rmse": 2.6452828158535913,
+              "p95": 4.932324376078769
+            },
+            "fritsch_carlson": {
+              "mae": 1.838319605170098,
+              "rmse": 2.0086205137159716,
+              "p95": 3.020465712572482
+            },
+            "fritsch_butland": {
+              "mae": 1.8836657709964808,
+              "rmse": 2.0725887120645687,
+              "p95": 3.298173827543081
+            },
+            "kinematic_hermite": {
+              "mae": 1.8468129864984686,
+              "rmse": 2.0209074788250803,
+              "p95": 2.992020537213396
+            }
+          }
+        },
+        "dataset_06": {
+          "gaps": 1389,
+          "status": {
+            "no_scored_truth": 696,
+            "scored": 690,
+            "knot_rejected": 3
+          },
+          "reference_epochs_before_gate": 3486,
+          "scored_epochs": 3486,
+          "scored_groups": 1,
+          "scored_streams": 3,
+          "errors_m": {
+            "linear": {
+              "mae": 4.3543546467546355,
+              "rmse": 5.037069609676268,
+              "p95": 9.489272432186764
+            },
+            "fritsch_carlson": {
+              "mae": 4.288358176242905,
+              "rmse": 5.041282955626446,
+              "p95": 9.770796749379258
+            },
+            "fritsch_butland": {
+              "mae": 4.27855869860839,
+              "rmse": 5.012378618187715,
+              "p95": 9.68354643010435
+            },
+            "kinematic_hermite": {
+              "mae": 4.30245424760718,
+              "rmse": 5.025450588239841,
+              "p95": 9.677109831390794
+            }
+          }
+        },
+        "dataset_07": {
+          "gaps": 1490,
+          "status": {
+            "no_scored_truth": 1486,
+            "knot_rejected": 4
+          },
+          "reference_epochs_before_gate": 0,
+          "scored_epochs": 0,
+          "scored_groups": 0,
+          "scored_streams": 0,
+          "errors_m": {}
+        }
+      }
+    },
+    "observed": {
+      "all": {
+        "gaps": 20,
+        "status": {
+          "knot_rejected": 9,
+          "no_scored_truth": 11
+        },
+        "reference_epochs_before_gate": 0,
+        "scored_epochs": 0,
+        "scored_groups": 0,
+        "scored_streams": 0,
+        "errors_m": {}
+      },
+      "by_length": {
+        "(2,5]": {
+          "gaps": 4,
+          "status": {
+            "knot_rejected": 2,
+            "no_scored_truth": 2
+          },
+          "reference_epochs_before_gate": 0,
+          "scored_epochs": 0,
+          "scored_groups": 0,
+          "scored_streams": 0,
+          "errors_m": {}
+        },
+        "(5,10]": {
+          "gaps": 16,
+          "status": {
+            "knot_rejected": 7,
+            "no_scored_truth": 9
+          },
+          "reference_epochs_before_gate": 0,
+          "scored_epochs": 0,
+          "scored_groups": 0,
+          "scored_streams": 0,
+          "errors_m": {}
+        },
+        "(10,15]": {
+          "gaps": 0,
+          "status": {},
+          "reference_epochs_before_gate": 0,
+          "scored_epochs": 0,
+          "scored_groups": 0,
+          "scored_streams": 0,
+          "errors_m": {}
+        },
+        ">15": {
+          "gaps": 0,
+          "status": {},
+          "reference_epochs_before_gate": 0,
+          "scored_epochs": 0,
+          "scored_groups": 0,
+          "scored_streams": 0,
+          "errors_m": {}
+        }
+      },
+      "by_turn": {
+        "<30": {
+          "gaps": 0,
+          "status": {},
+          "reference_epochs_before_gate": 0,
+          "scored_epochs": 0,
+          "scored_groups": 0,
+          "scored_streams": 0,
+          "errors_m": {}
+        },
+        "30-<60": {
+          "gaps": 0,
+          "status": {},
+          "reference_epochs_before_gate": 0,
+          "scored_epochs": 0,
+          "scored_groups": 0,
+          "scored_streams": 0,
+          "errors_m": {}
+        },
+        ">=60": {
+          "gaps": 0,
+          "status": {},
+          "reference_epochs_before_gate": 0,
+          "scored_epochs": 0,
+          "scored_groups": 0,
+          "scored_streams": 0,
+          "errors_m": {}
+        },
+        "unclassified": {
+          "gaps": 20,
+          "status": {
+            "knot_rejected": 9,
+            "no_scored_truth": 11
+          },
+          "reference_epochs_before_gate": 0,
+          "scored_epochs": 0,
+          "scored_groups": 0,
+          "scored_streams": 0,
+          "errors_m": {}
+        }
+      },
+      "by_length_and_turn": {
+        "(2,5] / unclassified": {
+          "gaps": 4,
+          "status": {
+            "knot_rejected": 2,
+            "no_scored_truth": 2
+          },
+          "reference_epochs_before_gate": 0,
+          "scored_epochs": 0,
+          "scored_groups": 0,
+          "scored_streams": 0,
+          "errors_m": {}
+        },
+        "(5,10] / unclassified": {
+          "gaps": 16,
+          "status": {
+            "knot_rejected": 7,
+            "no_scored_truth": 9
+          },
+          "reference_epochs_before_gate": 0,
+          "scored_epochs": 0,
+          "scored_groups": 0,
+          "scored_streams": 0,
+          "errors_m": {}
+        }
+      },
+      "by_group": {
+        "dataset_04": {
+          "gaps": 19,
+          "status": {
+            "knot_rejected": 9,
+            "no_scored_truth": 10
+          },
+          "reference_epochs_before_gate": 0,
+          "scored_epochs": 0,
+          "scored_groups": 0,
+          "scored_streams": 0,
+          "errors_m": {}
+        },
+        "dataset_06": {
+          "gaps": 1,
+          "status": {
+            "no_scored_truth": 1
+          },
+          "reference_epochs_before_gate": 0,
+          "scored_epochs": 0,
+          "scored_groups": 0,
+          "scored_streams": 0,
+          "errors_m": {}
+        }
+      }
+    }
+  },
+  "pedroam_walking": {
+    "input_streams": 4,
+    "input_groups": 1,
+    "input_phone_epochs": 3066,
+    "input_reference_epochs": 3067,
+    "nominal_two_second_intervals": 1,
+    "masked": {
+      "all": {
+        "gaps": 2299,
+        "status": {
+          "scored": 2224,
+          "knot_rejected": 75
+        },
+        "reference_epochs_before_gate": 12775,
+        "scored_epochs": 12305,
+        "scored_groups": 1,
+        "scored_streams": 4,
+        "errors_m": {
+          "linear": {
+            "mae": 12.516023153675757,
+            "rmse": 15.860233321902228,
+            "p95": 34.684080379870885
+          },
+          "fritsch_carlson": {
+            "mae": 12.56108183865522,
+            "rmse": 15.92928289567591,
+            "p95": 34.98269410614556
+          },
+          "fritsch_butland": {
+            "mae": 12.544574078523146,
+            "rmse": 15.908755620574528,
+            "p95": 34.883012543992706
+          },
+          "kinematic_hermite": {
+            "mae": 12.522229629521883,
+            "rmse": 15.879747813403439,
+            "p95": 34.904401467942506
+          }
+        }
+      },
+      "by_length": {
+        "3": {
+          "gaps": 873,
+          "status": {
+            "scored": 848,
+            "knot_rejected": 25
+          },
+          "reference_epochs_before_gate": 1746,
+          "scored_epochs": 1696,
+          "scored_groups": 1,
+          "scored_streams": 4,
+          "errors_m": {
+            "linear": {
+              "mae": 12.519481636122007,
+              "rmse": 15.91311049905836,
+              "p95": 35.12476838869599
+            },
+            "fritsch_carlson": {
+              "mae": 12.53030475773034,
+              "rmse": 15.925292462425093,
+              "p95": 35.16866711178655
+            },
+            "fritsch_butland": {
+              "mae": 12.528008304104786,
+              "rmse": 15.922894117041187,
+              "p95": 35.162483000019876
+            },
+            "kinematic_hermite": {
+              "mae": 12.51403381718362,
+              "rmse": 15.908385463869323,
+              "p95": 35.183086332266264
+            }
+          }
+        },
+        "5": {
+          "gaps": 677,
+          "status": {
+            "scored": 657,
+            "knot_rejected": 20
+          },
+          "reference_epochs_before_gate": 2708,
+          "scored_epochs": 2628,
+          "scored_groups": 1,
+          "scored_streams": 4,
+          "errors_m": {
+            "linear": {
+              "mae": 12.526473368036697,
+              "rmse": 15.915230447170718,
+              "p95": 35.065286745231504
+            },
+            "fritsch_carlson": {
+              "mae": 12.54952839557847,
+              "rmse": 15.93831345480344,
+              "p95": 35.14778106606724
+            },
+            "fritsch_butland": {
+              "mae": 12.544020232786341,
+              "rmse": 15.932627562814172,
+              "p95": 35.12438601406644
+            },
+            "kinematic_hermite": {
+              "mae": 12.526066084964553,
+              "rmse": 15.919367392383178,
+              "p95": 35.10342608185615
+            }
+          }
+        },
+        "10": {
+          "gaps": 433,
+          "status": {
+            "scored": 417,
+            "knot_rejected": 16
+          },
+          "reference_epochs_before_gate": 3897,
+          "scored_epochs": 3753,
+          "scored_groups": 1,
+          "scored_streams": 4,
+          "errors_m": {
+            "linear": {
+              "mae": 12.427936285730198,
+              "rmse": 15.750430353683887,
+              "p95": 34.620035207784326
+            },
+            "fritsch_carlson": {
+              "mae": 12.495603127227936,
+              "rmse": 15.84193760112426,
+              "p95": 34.91330633197764
+            },
+            "fritsch_butland": {
+              "mae": 12.476860950665772,
+              "rmse": 15.817292161452691,
+              "p95": 34.81590816321921
+            },
+            "kinematic_hermite": {
+              "mae": 12.431290018514362,
+              "rmse": 15.760615622190866,
+              "p95": 34.668211066281856
+            }
+          }
+        },
+        "15": {
+          "gaps": 316,
+          "status": {
+            "scored": 302,
+            "knot_rejected": 14
+          },
+          "reference_epochs_before_gate": 4424,
+          "scored_epochs": 4228,
+          "scored_groups": 1,
+          "scored_streams": 4,
+          "errors_m": {
+            "linear": {
+              "mae": 12.586330927050865,
+              "rmse": 15.901818310934257,
+              "p95": 34.612204369419175
+            },
+            "fritsch_carlson": {
+              "mae": 12.63873131397245,
+              "rmse": 16.00242058638974,
+              "p95": 34.88677423415478
+            },
+            "fritsch_butland": {
+              "mae": 12.611669260372452,
+              "rmse": 15.969072575861068,
+              "p95": 34.851967925427864
+            },
+            "kinematic_hermite": {
+              "mae": 12.603855517159847,
+              "rmse": 15.948794157307304,
+              "p95": 34.710021373384826
+            }
+          }
+        }
+      },
+      "by_turn": {
+        "<30": {
+          "gaps": 2129,
+          "status": {
+            "scored": 2057,
+            "knot_rejected": 72
+          },
+          "reference_epochs_before_gate": 11610,
+          "scored_epochs": 11177,
+          "scored_groups": 1,
+          "scored_streams": 4,
+          "errors_m": {
+            "linear": {
+              "mae": 12.876149404517358,
+              "rmse": 16.23114135843842,
+              "p95": 35.33327659854342
+            },
+            "fritsch_carlson": {
+              "mae": 12.92570213356528,
+              "rmse": 16.293889815870266,
+              "p95": 35.48132242586043
+            },
+            "fritsch_butland": {
+              "mae": 12.909258155391255,
+              "rmse": 16.27518587206323,
+              "p95": 35.46428519297104
+            },
+            "kinematic_hermite": {
+              "mae": 12.884658279216948,
+              "rmse": 16.245660773037542,
+              "p95": 35.4256443994182
+            }
+          }
+        },
+        "30-<60": {
+          "gaps": 88,
+          "status": {
+            "scored": 87,
+            "knot_rejected": 1
+          },
+          "reference_epochs_before_gate": 647,
+          "scored_epochs": 638,
+          "scored_groups": 1,
+          "scored_streams": 4,
+          "errors_m": {
+            "linear": {
+              "mae": 10.44325000423249,
+              "rmse": 13.61524877142101,
+              "p95": 32.23913433747043
+            },
+            "fritsch_carlson": {
+              "mae": 10.524345513129667,
+              "rmse": 13.879199074852515,
+              "p95": 33.18264295605729
+            },
+            "fritsch_butland": {
+              "mae": 10.483847787561373,
+              "rmse": 13.805533615400714,
+              "p95": 33.069963975324924
+            },
+            "kinematic_hermite": {
+              "mae": 10.48642867217787,
+              "rmse": 13.768123535144268,
+              "p95": 32.77663550573076
+            }
+          }
+        },
+        ">=60": {
+          "gaps": 82,
+          "status": {
+            "scored": 80,
+            "knot_rejected": 2
+          },
+          "reference_epochs_before_gate": 518,
+          "scored_epochs": 490,
+          "scored_groups": 1,
+          "scored_streams": 4,
+          "errors_m": {
+            "linear": {
+              "mae": 7.000305120385749,
+              "rmse": 8.136151285921095,
+              "p95": 11.660193187021434
+            },
+            "fritsch_carlson": {
+              "mae": 6.895932327381253,
+              "rmse": 8.081910815675577,
+              "p95": 11.549625654508253
+            },
+            "fritsch_butland": {
+              "mae": 6.909205601949879,
+              "rmse": 8.090482648384093,
+              "p95": 11.526410278712545
+            },
+            "kinematic_hermite": {
+              "mae": 6.905854105325382,
+              "rmse": 8.095959770186841,
+              "p95": 11.568593616324122
+            }
+          }
+        },
+        "unclassified": {
+          "gaps": 0,
+          "status": {},
+          "reference_epochs_before_gate": 0,
+          "scored_epochs": 0,
+          "scored_groups": 0,
+          "scored_streams": 0,
+          "errors_m": {}
+        }
+      },
+      "by_length_and_turn": {
+        "10 / 30-<60": {
+          "gaps": 25,
+          "status": {
+            "scored": 24,
+            "knot_rejected": 1
+          },
+          "reference_epochs_before_gate": 225,
+          "scored_epochs": 216,
+          "scored_groups": 1,
+          "scored_streams": 4,
+          "errors_m": {
+            "linear": {
+              "mae": 10.696384978182472,
+              "rmse": 13.390198670321679,
+              "p95": 32.171890517905275
+            },
+            "fritsch_carlson": {
+              "mae": 10.806094381741445,
+              "rmse": 13.70384275770905,
+              "p95": 33.15025183760598
+            },
+            "fritsch_butland": {
+              "mae": 10.756508875695905,
+              "rmse": 13.604583704476056,
+              "p95": 32.84020397044048
+            },
+            "kinematic_hermite": {
+              "mae": 10.716434926932537,
+              "rmse": 13.493191719690516,
+              "p95": 32.236391782712325
+            }
+          }
+        },
+        "10 / <30": {
+          "gaps": 394,
+          "status": {
+            "scored": 379,
+            "knot_rejected": 15
+          },
+          "reference_epochs_before_gate": 3546,
+          "scored_epochs": 3411,
+          "scored_groups": 1,
+          "scored_streams": 4,
+          "errors_m": {
+            "linear": {
+              "mae": 12.744340104606476,
+              "rmse": 16.100117976084768,
+              "p95": 35.187406970929764
+            },
+            "fritsch_carlson": {
+              "mae": 12.812029531518352,
+              "rmse": 16.181190111768366,
+              "p95": 35.34032695971472
+            },
+            "fritsch_butland": {
+              "mae": 12.794550226400231,
+              "rmse": 16.160022426306472,
+              "p95": 35.34005600893719
+            },
+            "kinematic_hermite": {
+              "mae": 12.747525765767184,
+              "rmse": 16.105379063706266,
+              "p95": 35.29711331336763
+            }
+          }
+        },
+        "10 / >=60": {
+          "gaps": 14,
+          "status": {
+            "scored": 14
+          },
+          "reference_epochs_before_gate": 126,
+          "scored_epochs": 126,
+          "scored_groups": 1,
+          "scored_streams": 4,
+          "errors_m": {
+            "linear": {
+              "mae": 6.830806573376078,
+              "rmse": 8.029177310152512,
+              "p95": 11.577886271127172
+            },
+            "fritsch_carlson": {
+              "mae": 6.825789031914386,
+              "rmse": 8.072130265828063,
+              "p95": 11.659308332139641
+            },
+            "fritsch_butland": {
+              "mae": 6.825733400374192,
+              "rmse": 8.068355771273206,
+              "p95": 11.652713187667356
+            },
+            "kinematic_hermite": {
+              "mae": 6.810088160596001,
+              "rmse": 8.043256567835341,
+              "p95": 11.641108105107659
+            }
+          }
+        },
+        "15 / 30-<60": {
+          "gaps": 22,
+          "status": {
+            "scored": 22
+          },
+          "reference_epochs_before_gate": 308,
+          "scored_epochs": 308,
+          "scored_groups": 1,
+          "scored_streams": 4,
+          "errors_m": {
+            "linear": {
+              "mae": 11.451109982356192,
+              "rmse": 15.123121969185346,
+              "p95": 36.09922016946898
+            },
+            "fritsch_carlson": {
+              "mae": 11.5381125896069,
+              "rmse": 15.422944531646149,
+              "p95": 36.49693175344272
+            },
+            "fritsch_butland": {
+              "mae": 11.489638424766945,
+              "rmse": 15.345110244088557,
+              "p95": 36.4238090854887
+            },
+            "kinematic_hermite": {
+              "mae": 11.526941832916673,
+              "rmse": 15.347957206444523,
+              "p95": 36.46484415116869
+            }
+          }
+        },
+        "15 / <30": {
+          "gaps": 276,
+          "status": {
+            "scored": 264,
+            "knot_rejected": 12
+          },
+          "reference_epochs_before_gate": 3864,
+          "scored_epochs": 3696,
+          "scored_groups": 1,
+          "scored_streams": 4,
+          "errors_m": {
+            "linear": {
+              "mae": 13.022556368860279,
+              "rmse": 16.317494261771564,
+              "p95": 35.10897367306119
+            },
+            "fritsch_carlson": {
+              "mae": 13.089177752990498,
+              "rmse": 16.41106134293082,
+              "p95": 35.36697861225623
+            },
+            "fritsch_butland": {
+              "mae": 13.060425955668528,
+              "rmse": 16.37925402330786,
+              "p95": 35.17333397008149
+            },
+            "kinematic_hermite": {
+              "mae": 13.048325084204864,
+              "rmse": 16.355521673857172,
+              "p95": 35.16551195426923
+            }
+          }
+        },
+        "15 / >=60": {
+          "gaps": 18,
+          "status": {
+            "scored": 16,
+            "knot_rejected": 2
+          },
+          "reference_epochs_before_gate": 252,
+          "scored_epochs": 224,
+          "scored_groups": 1,
+          "scored_streams": 4,
+          "errors_m": {
+            "linear": {
+              "mae": 6.949539936150992,
+              "rmse": 8.06878987128801,
+              "p95": 11.715242635374786
+            },
+            "fritsch_carlson": {
+              "mae": 6.719715816177555,
+              "rmse": 7.909886368508572,
+              "p95": 11.420700053227373
+            },
+            "fritsch_butland": {
+              "mae": 6.74997618694474,
+              "rmse": 7.933722289530009,
+              "p95": 11.415802599486453
+            },
+            "kinematic_hermite": {
+              "mae": 6.750863976751588,
+              "rmse": 7.964011424897383,
+              "p95": 11.470158066010208
+            }
+          }
+        },
+        "3 / 30-<60": {
+          "gaps": 25,
+          "status": {
+            "scored": 25
+          },
+          "reference_epochs_before_gate": 50,
+          "scored_epochs": 50,
+          "scored_groups": 1,
+          "scored_streams": 4,
+          "errors_m": {
+            "linear": {
+              "mae": 8.150560855602317,
+              "rmse": 9.578426300009959,
+              "p95": 19.965192662557794
+            },
+            "fritsch_carlson": {
+              "mae": 8.199204659691818,
+              "rmse": 9.617251623630766,
+              "p95": 19.92016145604776
+            },
+            "fritsch_butland": {
+              "mae": 8.187620350871912,
+              "rmse": 9.611767998852585,
+              "p95": 19.94315403622434
+            },
+            "kinematic_hermite": {
+              "mae": 8.187091678935928,
+              "rmse": 9.599627189034306,
+              "p95": 19.935819712659892
+            }
+          }
+        },
+        "3 / <30": {
+          "gaps": 818,
+          "status": {
+            "scored": 793,
+            "knot_rejected": 25
+          },
+          "reference_epochs_before_gate": 1636,
+          "scored_epochs": 1586,
+          "scored_groups": 1,
+          "scored_streams": 4,
+          "errors_m": {
+            "linear": {
+              "mae": 12.876863483584007,
+              "rmse": 16.296335404938404,
+              "p95": 35.734613206833295
+            },
+            "fritsch_carlson": {
+              "mae": 12.887209482130329,
+              "rmse": 16.30844727743402,
+              "p95": 35.750802318128486
+            },
+            "fritsch_butland": {
+              "mae": 12.88512673352099,
+              "rmse": 16.306050541045355,
+              "p95": 35.746730491669084
+            },
+            "kinematic_hermite": {
+              "mae": 12.869382402200227,
+              "rmse": 16.29076596066036,
+              "p95": 35.728644093099106
+            }
+          }
+        },
+        "3 / >=60": {
+          "gaps": 30,
+          "status": {
+            "scored": 30
+          },
+          "reference_epochs_before_gate": 60,
+          "scored_epochs": 60,
+          "scored_groups": 1,
+          "scored_streams": 4,
+          "errors_m": {
+            "linear": {
+              "mae": 6.713455451976353,
+              "rmse": 7.843188531116783,
+              "p95": 11.448853584774204
+            },
+            "fritsch_carlson": {
+              "mae": 6.705373291122638,
+              "rmse": 7.837042383033533,
+              "p95": 11.457558824396555
+            },
+            "fritsch_butland": {
+              "mae": 6.705167780897161,
+              "rmse": 7.83672525025481,
+              "p95": 11.455928421884657
+            },
+            "kinematic_hermite": {
+              "mae": 6.726771335117532,
+              "rmse": 7.8564692403417435,
+              "p95": 11.451507063438472
+            }
+          }
+        },
+        "5 / 30-<60": {
+          "gaps": 16,
+          "status": {
+            "scored": 16
+          },
+          "reference_epochs_before_gate": 64,
+          "scored_epochs": 64,
+          "scored_groups": 1,
+          "scored_streams": 4,
+          "errors_m": {
+            "linear": {
+              "mae": 6.529756719798304,
+              "rmse": 8.395849165306476,
+              "p95": 19.575062760392804
+            },
+            "fritsch_carlson": {
+              "mae": 6.511205317766405,
+              "rmse": 8.336531766817615,
+              "p95": 19.45908324970526
+            },
+            "fritsch_butland": {
+              "mae": 6.517176858469105,
+              "rmse": 8.36200405185352,
+              "p95": 19.489333317850136
+            },
+            "kinematic_hermite": {
+              "mae": 6.499045002295483,
+              "rmse": 8.34200619120155,
+              "p95": 19.50065876734832
+            }
+          }
+        },
+        "5 / <30": {
+          "gaps": 641,
+          "status": {
+            "scored": 621,
+            "knot_rejected": 20
+          },
+          "reference_epochs_before_gate": 2564,
+          "scored_epochs": 2484,
+          "scored_groups": 1,
+          "scored_streams": 4,
+          "errors_m": {
+            "linear": {
+              "mae": 12.838850230759304,
+              "rmse": 16.239795318423624,
+              "p95": 35.6651520928551
+            },
+            "fritsch_carlson": {
+              "mae": 12.863133977914122,
+              "rmse": 16.263816858292248,
+              "p95": 35.74139271378823
+            },
+            "fritsch_butland": {
+              "mae": 12.85725533375266,
+              "rmse": 16.257692292089583,
+              "p95": 35.73310644327811
+            },
+            "kinematic_hermite": {
+              "mae": 12.839196939881242,
+              "rmse": 16.244605993458453,
+              "p95": 35.65409253854208
+            }
+          }
+        },
+        "5 / >=60": {
+          "gaps": 20,
+          "status": {
+            "scored": 20
+          },
+          "reference_epochs_before_gate": 80,
+          "scored_epochs": 80,
+          "scored_groups": 1,
+          "scored_streams": 4,
+          "errors_m": {
+            "linear": {
+              "mae": 7.624545099090365,
+              "rmse": 8.688383995345413,
+              "p95": 12.028555456358738
+            },
+            "fritsch_carlson": {
+              "mae": 7.642733526305936,
+              "rmse": 8.728826165566531,
+              "p95": 12.280775114138336
+            },
+            "fritsch_butland": {
+              "mae": 7.639545047235548,
+              "rmse": 8.722600858229793,
+              "p95": 12.290261081011188
+            },
+            "kinematic_hermite": {
+              "mae": 7.624969905936676,
+              "rmse": 8.699599163862969,
+              "p95": 12.050709917547099
+            }
+          }
+        }
+      },
+      "by_group": {
+        "capture_0423_pm": {
+          "gaps": 2299,
+          "status": {
+            "scored": 2224,
+            "knot_rejected": 75
+          },
+          "reference_epochs_before_gate": 12775,
+          "scored_epochs": 12305,
+          "scored_groups": 1,
+          "scored_streams": 4,
+          "errors_m": {
+            "linear": {
+              "mae": 12.516023153675757,
+              "rmse": 15.860233321902228,
+              "p95": 34.684080379870885
+            },
+            "fritsch_carlson": {
+              "mae": 12.56108183865522,
+              "rmse": 15.92928289567591,
+              "p95": 34.98269410614556
+            },
+            "fritsch_butland": {
+              "mae": 12.544574078523146,
+              "rmse": 15.908755620574528,
+              "p95": 34.883012543992706
+            },
+            "kinematic_hermite": {
+              "mae": 12.522229629521883,
+              "rmse": 15.879747813403439,
+              "p95": 34.904401467942506
+            }
+          }
+        }
+      }
+    },
+    "observed": null
+  }
+}
