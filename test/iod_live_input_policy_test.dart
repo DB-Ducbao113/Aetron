@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 
 import 'package:fitness_exercise_application/features/iod/data/datasources/iod_sensor_acquisition_service.dart';
 import 'package:fitness_exercise_application/features/iod/data/datasources/native_sensor_platform_channel.dart';
@@ -30,7 +32,11 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final start = DateTime.utc(2026, 11, 18);
 
-  IodSensorSnapshot full(int second, {double? lux = 100}) => IodSensorSnapshot(
+  IodSensorSnapshot full(
+    int second, {
+    double? lux = 100,
+    bool hasDaytimeContext = true,
+  }) => IodSensorSnapshot(
     timestamp: start.add(Duration(seconds: second)),
     hasLightSensor: lux != null,
     ambientLux: lux,
@@ -38,6 +44,7 @@ void main() {
     magneticMagnitudeMean: 43.0,
     accelMagnitudeMean: 0.3,
     isNightTime: true,
+    hasDaytimeContext: hasDaytimeContext,
   );
 
   test(
@@ -99,6 +106,117 @@ void main() {
       expect(live.predict(full(41)).state, IndoorOutdoorState.unknown);
     },
   );
+
+  test('NOAA workbook geometric elevation uses the same UTC instant', () {
+    // NOAA day workbook column AE, at 12:06 in the workbook's UTC−07 zone.
+    for (final time in ['2010-06-21T19:06Z', '2010-06-21T12:06-07:00']) {
+      final elevation = IodSensorAcquisitionService.calculateSolarElevationDeg(
+        latitude: 40,
+        longitude: -105,
+        utcTime: DateTime.parse(time),
+      );
+      expect(elevation, closeTo(73.4147039347264, 1e-8));
+    }
+  });
+
+  final sourceCases = Platform.environment['AETRON_WP13_SOLAR_CASES'];
+  test(
+    'WP-13 solar elevation matches the NOAA workbook and USNO civil labels',
+    () {
+      final cases = jsonDecode(File(sourceCases!).readAsStringSync()) as Map;
+      final author = cases['author'] as List;
+      final boundary = cases['boundary'] as List;
+      expect(author, hasLength(240));
+      expect(boundary, hasLength(24));
+      for (final (rows, reference) in [(author, 'NOAA'), (boundary, 'USNO')]) {
+        for (final row in rows.cast<List>()) {
+          final elevation =
+              IodSensorAcquisitionService.calculateSolarElevationDeg(
+                latitude: (row[0] as num).toDouble(),
+                longitude: (row[1] as num).toDouble(),
+                utcTime: DateTime.parse(row[2] as String),
+              );
+          final expected = row[3] as num;
+          if (reference == 'NOAA') {
+            expect(elevation, closeTo(expected, 1e-8), reason: row.toString());
+          } else {
+            expect(elevation <= -6, expected <= -6, reason: row.toString());
+          }
+        }
+      }
+    },
+    tags: ['external-data'],
+    skip: sourceCases == null ? 'Set AETRON_WP13_SOLAR_CASES' : false,
+  );
+
+  test('equator is valid and stale coordinates leave daytime unavailable', () {
+    final time = DateTime.utc(2025, 3, 20, 19, 42);
+    final service = IodSensorAcquisitionService(now: () => time);
+    addTearDown(service.dispose);
+    expect(service.snapshotNow().hasDaytimeContext, isFalse);
+    service.updatePosition(
+      Position(
+        longitude: -17.5,
+        latitude: 0,
+        timestamp: time,
+        accuracy: 3,
+        altitude: 0,
+        altitudeAccuracy: 0,
+        heading: 0,
+        headingAccuracy: 0,
+        speed: 0,
+        speedAccuracy: 0,
+      ),
+    );
+    final fresh = service.snapshotNow();
+    expect(fresh.hasDaytimeContext, isTrue);
+    expect(fresh.isNightTime, isTrue);
+    final stale = service.snapshotNow(
+      timestamp: time.add(const Duration(seconds: 6)),
+    );
+    expect(stale.hasDaytimeContext, isFalse);
+    expect(
+      IodSensorSnapshot.fromJson(stale.toJson()).hasDaytimeContext,
+      isFalse,
+    );
+    final archived = fresh.toJson()..remove('has_daytime_context');
+    expect(IodSensorSnapshot.fromJson(archived).isNightTime, isTrue);
+    expect(IodSensorSnapshot.fromJson(archived).hasDaytimeContext, isTrue);
+  });
+
+  test('live IOD uses only features supported without solar context', () {
+    final android = IodCompositeClassifier.liveMobile();
+    for (var i = 0; i < 10; i++) {
+      android.predict(full(i));
+    }
+    final unknown = android.predict(full(10, hasDaytimeContext: false));
+    expect(unknown.state, IndoorOutdoorState.unknown);
+    expect(unknown.sensorAvailability['daytime'], isFalse);
+    expect(unknown.deepIodOutdoorProbability, isNull);
+    for (var i = 11; i < 20; i++) {
+      expect(android.predict(full(i)).deepIodOutdoorProbability, isNull);
+    }
+    expect(android.predict(full(20)).deepIodOutdoorProbability, isNotNull);
+
+    final lightFree = IodCompositeClassifier.liveMobile();
+    for (var i = 0; i < 10; i++) {
+      final result = lightFree.predict(
+        full(i, lux: null, hasDaytimeContext: false),
+      );
+      expect(result.sensorAvailability['daytime'], isFalse);
+      if (result.deepIodOutdoorProbability != null) {
+        expect(result.reasoningSummary, contains('MagIO='));
+        expect(result.reasoningSummary, isNot(contains('MagIMU=')));
+        expect(result.isObservationalOnly, isTrue);
+      }
+    }
+    expect(
+      lightFree
+          .predict(full(10, lux: null, hasDaytimeContext: false))
+          .deepIodOutdoorProbability,
+      isNotNull,
+    );
+  });
 
   test('native missing lux is not interpreted as genuine zero lux', () {
     expect(() => LightSensorData.fromMap({}), throwsFormatException);

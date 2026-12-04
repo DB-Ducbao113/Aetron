@@ -96,7 +96,7 @@ class IosMultiSensorIodClassifier {
       'light': snapshot.hasLightSensor,
       'mag': hasMag,
       'acc': hasAcc,
-      'daytime': true,
+      'daytime': snapshot.hasDaytimeContext,
       'gps': hasGps,
       'barometer': hasBaro,
       'gnss_status': snapshot.hasGnssStatus,
@@ -160,10 +160,12 @@ class IosMultiSensorIodClassifier {
     }
 
     if (mode == IosIodEvaluationMode.ciodSensorOnly) {
-      if (!hasMag || !hasAcc) {
+      if (!hasMag || !hasAcc || !snapshot.hasDaytimeContext) {
         sw.stop();
         return IodPrediction.unknown(
-          reason: 'ios_ciod_missing_imu',
+          reason: snapshot.hasDaytimeContext
+              ? 'ios_ciod_missing_imu'
+              : 'ios_ciod_missing_daytime',
           modelVersion: activeModelVersion,
           latencyMs: sw.elapsedMilliseconds,
           sensorAvailability: availability,
@@ -206,7 +208,11 @@ class IosMultiSensorIodClassifier {
     final cues = <String>[];
 
     // 1. Calibrated [MagIO + Acc + Daytime] emission (Ashraf 2018 + Kelishomi 2019)
-    if (hasMag && hasAcc && _magWindow.isNotEmpty && _accWindow.isNotEmpty) {
+    if (snapshot.hasDaytimeContext &&
+        hasMag &&
+        hasAcc &&
+        _magWindow.isNotEmpty &&
+        _accWindow.isNotEmpty) {
       final daytime = snapshot.isNightTime ? 0.0 : 1.0;
       final pRaw = _predictIosMlpOutdoorProb(
         _magWindow.toList(),

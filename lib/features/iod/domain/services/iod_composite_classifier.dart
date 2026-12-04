@@ -216,7 +216,7 @@ class IodCompositeClassifier {
           snapshot.hasImuData &&
           (snapshot.accelMagnitudeMean?.isFinite ?? false) &&
           snapshot.accelMagnitudeMean! >= 0,
-      'daytime': true,
+      'daytime': snapshot.hasDaytimeContext,
       'gnss_status': snapshot.hasGnssStatus,
       'gps': snapshot.hasGpsFix,
       'rsrp':
@@ -232,6 +232,7 @@ class IodCompositeClassifier {
       'light',
       'mag',
       'acc',
+      'daytime',
     ].where((channel) => availability[channel] != true).toList();
     if (missing.isNotEmpty) {
       _mobileClassifier.reset();

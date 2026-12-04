@@ -42,11 +42,11 @@ Bằng chứng đối chiếu trước khi mở lại nằm tại [Scientific Me
 | 10 | 0 | 2 | 0 | Xem từng finding bên dưới. |
 | 11 | 0 | 1 | 3 | Xem từng finding bên dưới. |
 | 12 | 0 | 0 | 1 | Xem từng finding bên dưới. |
-| 13 | 0 | 1 | 4 | Xem từng finding bên dưới. |
+| 13 | 1 | 0 | 4 | Công thức và điều kiện có đặc trưng ngày/đêm đã được sửa. |
 | 14 | 0 | 0 | 0 | Giữ phạm vi comparator 14.05, điều phối GPS/PDR và tính năng indoor tracking. |
 | 15 | 0 | 3 | 0 | Xem từng finding bên dưới. |
 | 16 | 0 | 2 | 0 | Xem từng finding bên dưới. |
-| **Tổng** | **1** | **26** | **10** | **36 nhóm chưa xử lý.** |
+| **Tổng** | **2** | **25** | **10** | **35 nhóm chưa xử lý.** |
 
 | Finding | Trạng thái | Bước xử lý hoặc điều kiện còn thiếu |
 | --- | --- | --- |
@@ -81,7 +81,7 @@ Bằng chứng đối chiếu trước khi mở lại nằm tại [Scientific Me
 | 13.03 | BLOCKED | Thiếu mô hình thời gian có nguồn và nhãn transition Indoor/Outdoor tương thích. |
 | 13.04 | BLOCKED | Thiếu mô hình phát xạ đa cảm biến có trọng số và điều kiện coverage phù hợp với WP-01. |
 | 13.05 | BLOCKED | Thiếu quy tắc áp suất có nguồn và tham chiếu đồng bộ ở chuyển tiếp, không tự fit. |
-| 13.07 | IN_PROGRESS | Triển khai góc hình học của workbook NOAA theo định nghĩa USNO. Biểu diễn rõ khi thiếu vị trí và kiểm ảnh hưởng đến tư vấn IOD. |
+| 13.07 | RESOLVED | Runtime dùng workbook NOAA và ranh giới USNO. Thiếu tọa độ hợp lệ thì bỏ đặc trưng. [Kiểm chứng triển khai 13.07](#kiểm-chứng-triển-khai-1307) |
 | 15.04 | IN_PROGRESS | Đối chiếu mô tả mã Walking với đầu vào được hỗ trợ, kiểm parity client/worker và giữ đúng biên của nguồn. |
 | 15.06 | IN_PROGRESS | Kiểm các điểm và khoảng Running được Compendium định nghĩa, kiểm parity client/worker. |
 | 15.08 | IN_PROGRESS | Đối chiếu mã Cycling tổng quát và mã có điều kiện tốc độ hoặc bối cảnh, giữ cùng cơ sở năng lượng client/worker. |
@@ -270,6 +270,28 @@ Cycling trên ba ride chấm được với 920 khoảng bị che có RMSE ngang
 - DeepIOD §4.5 Eq. (34) và Table 4 dùng Android GPS accuracy `<5 m` cho outdoor và `>5 m` cho indoor. Aetron chỉ giữ cue đó trên Android có fix hợp lệ. iOS tiếp tục dùng nhánh HMM có đủ cảm biến, hoặc trả unknown theo điều kiện dữ liệu. Cận 5 m và model artifacts không đổi. GPS-only cue giữ confidence 0, không có xác suất và chỉ dùng quan sát. [DeepIOD DOI 10.3390/s24165125](https://www.mdpi.com/1424-8220/24/16/5125#sec4dot5-sensors-24-05125)
 - Fixture iOS trước sửa trả outdoor với 2 m, sau sửa trả unknown ở cả 2 m và 25 m. Android giữ cả hai quyết định cùng trạng thái unknown ở đúng biên 5 m và accuracy invalid. Chạy test đầu vào, logic advice và replay opt-in mặc định đạt 12 pass, 2 skip do CSV opt-in. Lượt replay CIOD có CSV nguồn dùng 10.400 quan sát ở 13 phiên. Live gating coverage 98,88%, accuracy 89,73%, macro F1 79,49%. CIOD này thiếu GPS cho nhánh fallback, dùng để kiểm tra sai lệch ngoài nhánh vừa sửa, còn kiểm tra ràng buộc GPS-only theo OS dùng fixture. Lượt có CSV đạt 7/7 test, gồm replay advice. Phần khôi phục chưa có lượt trên thiết bị.
 
+
+## Kiểm chứng triển khai 13.07
+
+| Phạm vi | Trước | Sau |
+| --- | --- | --- |
+| Góc mặt trời | Xấp xỉ theo 81/365, độ nghiêng cố định 23,44°, phương trình thời gian 9,87/−7,53/−1,5. | NOAA Day ODS, sheet `Calculations`, F–V và AB–AE, độ cao hình học trước khúc xạ. UTC và tọa độ trong miền địa lý, gồm tọa độ bằng 0°. Miền thời gian 1901–2099 theo workbook. Ranh giới chạng vạng dân dụng USNO là −6° theo tâm Mặt Trời. [NOAA và workbook](https://gml.noaa.gov/grad/solcalc/calcdetails.html) · [USNO, Technical Definitions](https://aa.usno.navy.mil/faq/RST_defs#technical) · [Triển khai](../../lib/features/iod/data/datasources/iod_sensor_acquisition_service.dart) |
+| Không có fix hợp lệ | Ép nhãn theo giờ cục bộ 06:00–18:30. | Bỏ đặc trưng ngày/đêm. C-Mobile không nhận epoch thiếu input, reset cửa sổ và dùng đường advisory fallback hiện có. Nhánh light-free có thể dùng MagIO và các cue sẵn có thay vì gọi MLP cần ngày/đêm. Bản ghi cũ có bit ngày/đêm vẫn đọc được. [Live dispatcher](../../lib/features/iod/domain/services/iod_composite_classifier.dart) · [Light-free](../../lib/features/iod/domain/services/ios_multisensor_iod_classifier.dart) · [Schema](../../lib/features/iod/domain/models/iod_sensor_snapshot.dart) |
+
+Kiểm công thức Dart với 240 ô workbook trong sai số tuyệt đối `1e-8°` và khớp 24/24 nhãn USNO sát ranh giới. Test kiểm cả tọa độ trên xích đạo, UTC, GPS stale, archive, reset cửa sổ Android và tư vấn từ tín hiệu còn hợp lệ trên cấu hình light-free. Suite tập trung đạt 46 pass và 1 skip do ca replay opt-in thiếu đầu vào. Flutter regression đạt 1.035 pass, 6 skip và analyzer sạch. Mô phỏng Release tập trung đạt 4/4. Lượt mô phỏng Release rộng hơn có hai lỗi do Flutter cấm dùng `debugDefaultTargetPlatformOverride` trong non-debug, hai phép kiểm nền tảng đó pass trong suite debug. Worker Deno đạt 36/36.
+
+Những trường hợp thiếu tọa độ có thể nhận ít tư vấn từ mô hình hơn. Kết quả USNO chỉ xác nhận đặc trưng thiên văn. Các finding 13.02–13.05 và accuracy tư vấn thực địa theo nền tảng vẫn cần dữ liệu phù hợp. Hợp đồng advisory và legacy hint tiếp tục có hiệu lực với indoor tracking. [Hồi quy workout](../../test/iod_workout_integration_test.dart)
+
+Tạo fixture Dart từ ODS ghim và các đáp ứng USNO địa danh công khai, theo request trong [biên nhận nguồn](scientific_method_replacement_receipt.json#L448).
+
+```sh
+python3 test/helpers/benchmark/solar_position_alternatives_replay.py \
+  --workbook /path/to/NOAA_Solar_Calculations_day.ods \
+  --usno-cases /path/to/usno-boundary-cases \
+  --dart-cases /tmp/wp13-solar-cases.json
+AETRON_WP13_SOLAR_CASES=/tmp/wp13-solar-cases.json \
+  flutter test --no-pub test/iod_live_input_policy_test.dart
+```
 
 ## Kiểm chứng WP-15 · Khối lượng cơ thể trong công thức Compendium
 

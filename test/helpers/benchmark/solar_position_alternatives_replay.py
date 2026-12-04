@@ -211,7 +211,20 @@ def main():
     parser.add_argument("--workbook", required=True, type=Path)
     parser.add_argument("--usno-cases", type=Path)
     parser.add_argument("--tu-wien", type=Path)
+    parser.add_argument("--dart-cases", type=Path)
     args = parser.parse_args()
+    if args.dart_cases:
+        if not args.usno_cases:
+            parser.error("--dart-cases requires --usno-cases")
+        cases = {
+            name: [[lat, lon, utc.isoformat(), elevation]
+                   for lat, lon, utc, elevation in rows]
+            for name, rows in {
+                "author": author_cases(args.workbook),
+                "boundary": usno_cases(args.usno_cases),
+            }.items()
+        }
+        args.dart_cases.write_text(json.dumps(cases))
     payload = {
         "author_workbook_sha256": hashlib.sha256(args.workbook.read_bytes()).hexdigest(),
         "author_workbook_numeric_fidelity": score_cases(author_cases(args.workbook)),

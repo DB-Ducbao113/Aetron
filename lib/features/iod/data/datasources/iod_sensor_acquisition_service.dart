@@ -331,22 +331,24 @@ class IodSensorAcquisitionService {
         : null;
     final hasFix = pos != null;
 
-    // Contextual day/night indicator:
-    // When GPS coordinates are available, computes astronomical solar elevation angle.
-    // If solar elevation > -6.0 degrees (civil twilight boundary), daytime is active.
-    // When GPS is unacquired, falls back to local wall-clock window [06:00, 18:30].
-    final bool isNight;
-    if (pos != null && pos.latitude != 0.0 && pos.longitude != 0.0) {
-      final solarElev = calculateSolarElevationDeg(
-        latitude: pos.latitude,
-        longitude: pos.longitude,
-        utcTime: now.toUtc(),
-      );
-      isNight = solarElev <= -6.0;
-    } else {
-      final hour = now.hour + (now.minute / 60.0);
-      isNight = hour < 6.0 || hour >= 18.5;
-    }
+    final utc = now.toUtc();
+    final hasDaytimeContext =
+        pos != null &&
+        pos.latitude.isFinite &&
+        pos.latitude.abs() <= 90 &&
+        pos.longitude.isFinite &&
+        pos.longitude.abs() <= 180 &&
+        utc.year >= 1901 &&
+        utc.year <= 2099;
+    // USNO civil twilight uses the geometric solar center at −6°.
+    final isNight =
+        hasDaytimeContext &&
+        calculateSolarElevationDeg(
+              latitude: pos.latitude,
+              longitude: pos.longitude,
+              utcTime: utc,
+            ) <=
+            -6;
 
     return IodSensorSnapshot(
       timestamp: now,
@@ -387,6 +389,7 @@ class IodSensorAcquisitionService {
       lastValidPressureReceivedAt: _lastValidPressureReceivedAt,
       gpsFixAgeSeconds: gpsFixAgeSec,
       isNightTime: isNight,
+      hasDaytimeContext: hasDaytimeContext,
     );
   }
 
@@ -453,64 +456,67 @@ class IodSensorAcquisitionService {
     return sumSquaredDiff / (values.length - 1);
   }
 
-  /// Day of year calculation (1..366)
-  static int _dayOfYear(DateTime date) {
-    const daysBeforeMonth = [
-      0,
-      31,
-      59,
-      90,
-      120,
-      151,
-      181,
-      212,
-      243,
-      273,
-      304,
-      334,
-    ];
-    final isLeap =
-        (date.year % 4 == 0 && date.year % 100 != 0) || (date.year % 400 == 0);
-    int doy = daysBeforeMonth[date.month - 1] + date.day;
-    if (isLeap && date.month > 2) doy++;
-    return doy;
-  }
-
-  /// Computes approximate solar elevation angle in degrees above the horizon.
-  ///
-  /// Elevation > -6.0 deg defines civil daylight; <= -6.0 deg defines civil twilight / night.
+  /// NOAA day workbook, Calculations columns F–V and AB–AE.
+  /// Returns geometric elevation before atmospheric refraction.
+  /// https://gml.noaa.gov/grad/solcalc/calcdetails.html
   static double calculateSolarElevationDeg({
     required double latitude,
     required double longitude,
     required DateTime utcTime,
   }) {
-    final doy = _dayOfYear(utcTime);
-    final fractionalHour =
-        utcTime.hour + (utcTime.minute / 60.0) + (utcTime.second / 3600.0);
-
-    // Solar declination (degrees)
-    final b = 2.0 * math.pi * (doy - 81) / 365.0;
-    final declinationRad = math.asin(
-      math.sin(23.44 * math.pi / 180.0) * math.sin(b),
+    const degreesToRadians = math.pi / 180;
+    final utc = utcTime.toUtc();
+    final julianDay =
+        2440587.5 + utc.microsecondsSinceEpoch / Duration.microsecondsPerDay;
+    final century = (julianDay - 2451545) / 36525;
+    final meanLongitude =
+        (280.46646 + century * (36000.76983 + century * 0.0003032)) % 360;
+    final anomaly =
+        (357.52911 + century * (35999.05029 - 0.0001537 * century)) *
+        degreesToRadians;
+    final eccentricity =
+        0.016708634 - century * (0.000042037 + 0.0000001267 * century);
+    final center =
+        math.sin(anomaly) *
+            (1.914602 - century * (0.004817 + 0.000014 * century)) +
+        math.sin(2 * anomaly) * (0.019993 - 0.000101 * century) +
+        math.sin(3 * anomaly) * 0.000289;
+    final omega = (125.04 - 1934.136 * century) * degreesToRadians;
+    final apparentLongitude =
+        (meanLongitude + center - 0.00569 - 0.00478 * math.sin(omega)) *
+        degreesToRadians;
+    final obliquityArcSeconds =
+        21.448 - century * (46.815 + century * (0.00059 - century * 0.001813));
+    final meanObliquity = 23 + (26 + obliquityArcSeconds / 60) / 60;
+    final obliquity =
+        (meanObliquity + 0.00256 * math.cos(omega)) * degreesToRadians;
+    final declination = math.asin(
+      math.sin(obliquity) * math.sin(apparentLongitude),
     );
-
-    // Equation of time in minutes
-    final eotMinutes =
-        9.87 * math.sin(2.0 * b) - 7.53 * math.cos(b) - 1.5 * math.sin(b);
-
-    // True solar time in hours
-    final solarTimeHours =
-        fractionalHour + (longitude / 15.0) + (eotMinutes / 60.0);
-
-    // Solar hour angle in radians
-    final hourAngleRad = (solarTimeHours - 12.0) * 15.0 * math.pi / 180.0;
-
-    final latRad = latitude * math.pi / 180.0;
-    final sinElev =
-        math.sin(latRad) * math.sin(declinationRad) +
-        math.cos(latRad) * math.cos(declinationRad) * math.cos(hourAngleRad);
-
-    final elevRad = math.asin(sinElev.clamp(-1.0, 1.0));
-    return elevRad * 180.0 / math.pi;
+    final y = math.pow(math.tan(obliquity / 2), 2);
+    final longitudeRad = meanLongitude * degreesToRadians;
+    final equationOfTime =
+        4 *
+        (y * math.sin(2 * longitudeRad) -
+            2 * eccentricity * math.sin(anomaly) +
+            4 *
+                eccentricity *
+                y *
+                math.sin(anomaly) *
+                math.cos(2 * longitudeRad) -
+            0.5 * y * y * math.sin(4 * longitudeRad) -
+            1.25 * eccentricity * eccentricity * math.sin(2 * anomaly)) /
+        degreesToRadians;
+    final utcMinutes =
+        (utc.microsecondsSinceEpoch % Duration.microsecondsPerDay) /
+        Duration.microsecondsPerMinute;
+    final trueSolarMinutes =
+        (utcMinutes + equationOfTime + 4 * longitude) % 1440;
+    final hourAngle = (trueSolarMinutes / 4 - 180) * degreesToRadians;
+    final lat = latitude * degreesToRadians;
+    final cosZenith =
+        math.sin(lat) * math.sin(declination) +
+        math.cos(lat) * math.cos(declination) * math.cos(hourAngle);
+    return 90 - math.acos(cosZenith.clamp(-1, 1)) / degreesToRadians;
   }
 }
