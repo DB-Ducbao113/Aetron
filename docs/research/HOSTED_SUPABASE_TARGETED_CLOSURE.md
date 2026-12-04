@@ -1,5 +1,7 @@
 # Hosted Supabase targeted compatibility verification
 
+**4 December hosted retest.** A fresh synthetic Cycling fixture reproduced the deployed 75 m result from the 90.562254879 m client archive. The legacy worker and 34-migration schema are still deployed. Authentication, synchronization, mode processing, Storage and the newly observed Edge failures are covered in the [hosted verification report](HOSTED_SUPABASE_VERIFICATION_20261204.md).
+
 **SV-05 root cause confirmed. Hosted correction verification remains blocked on an authorized isolated Supabase target.** The deployed deterministic worker rejected the valid `recorded_gps_distance` policy in the reported Cycling workout. Its raw-audit fallback produced **75 m**. The selected `ekf` worker reproduced the archived **90.562254879 m** using the same retained observations and reconstructed pre-finalization metrics. Production was read through the existing Supabase management session. The verification submitted no workout, dispatch, migration, or deploy to production.
 
 ## Deployed revision and schema

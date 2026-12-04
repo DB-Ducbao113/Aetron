@@ -1,0 +1,848 @@
+{
+  "date": "2026-12-04",
+  "application_main_sha": "58d7812b3675c900979f6b27de2d3ebd37277420",
+  "evidence_base_ekf": "514005a2c732962bc6fb7afd82b3ea5242005996",
+  "managed": {
+    "cli": "2.121.0",
+    "project_inventory_status": "PASS",
+    "org_inventory_status": "PASS",
+    "branch_inventory_status": "PASS",
+    "active_projects": 2,
+    "aetron_preview_branches": 0,
+    "isolated_target": "BLOCKED",
+    "catalog": {
+      "audit_view": false,
+      "avatar_bucket": [
+        {
+          "name": "avatars",
+          "public": false
+        }
+      ],
+      "dispatcher": [
+        {
+          "active": true,
+          "job": "dispatch-workout-processing-jobs",
+          "schedule": "* * * * *"
+        }
+      ],
+      "latest_migration": "202611200005",
+      "migration_count": 34,
+      "postgres_version": "17.6",
+      "rls": {
+        "raw_gps_points": true,
+        "raw_step_intervals": true,
+        "workout_processing_jobs": true,
+        "workout_sessions": true
+      },
+      "target_migration": false,
+      "vault_dispatch_present": true,
+      "vault_url_matches": true
+    },
+    "selected_configuration_hashes": {
+      "deployed_deterministic_entrypoint_sha256": "0f5f1ad9388d4c63d2dce5846826225fa6044d28bcbdd42f96b43d71c92f0f7e",
+      "candidate_deterministic_entrypoint_sha256": "e076fdf721b1cae885bcaa9484627b353843653a2e21844391ab6bf91a4d7f14",
+      "deployed_and_candidate_route_entrypoint_sha256": "cdb3be36a4a46cf25c43faf942bf633b3bcd5b980a87da35f39048da3a921fd4",
+      "deployed_workouts_start_entrypoint_sha256": "a177ed70ba377c5a5e2bacd180e17d340ab4daeec8da93134bb16a09af68a127",
+      "candidate_migration_sha256": "3427595ce9abcaafb7a0ece0e2e289c5793f98ef4a3c9d99462f6595712e40f0"
+    },
+    "backup_inventory": {
+      "backups": null,
+      "physical_backup_data": {},
+      "pitr_enabled": false,
+      "region": "ap-south-1",
+      "walg_enabled": true
+    },
+    "backup_restore_acceptance": "BLOCKED",
+    "runtime_config_presence": {
+      "RESEND_API_KEY": true,
+      "RESEND_FROM_EMAIL": false,
+      "ROUTE_MATCH_PROVIDER": false,
+      "AETRON_WORKER_DISPATCH_SECRET": true,
+      "AETRON_ENVIRONMENT": false,
+      "GEMINI_API_KEY": false,
+      "OPENAI_API_KEY": false
+    }
+  },
+  "auth": {
+    "status": "PASS",
+    "go_true_verify_http": 200,
+    "refresh_http": 200,
+    "user_http": 200,
+    "matching_designated_identity": true,
+    "admin_link_http": 200,
+    "provider_email_delivery_used": false,
+    "auth_health_http": 200,
+    "auth_settings": {
+      "email": true,
+      "google": true
+    }
+  },
+  "functions": [
+    {
+      "slug": "delete-account",
+      "version": 6,
+      "status": "ACTIVE",
+      "verify_jwt": false,
+      "verification_status": "BLOCKED",
+      "boundary_probe": {
+        "status": "PASS",
+        "http": 401,
+        "expected": 401,
+        "scope": "no bearer credential"
+      }
+    },
+    {
+      "slug": "deterministic-finalize-worker",
+      "version": 15,
+      "status": "ACTIVE",
+      "verify_jwt": false,
+      "verification_status": "FAIL",
+      "boundary_probe": {
+        "status": "PASS",
+        "http": 401,
+        "expected": 401,
+        "scope": "no bearer credential"
+      }
+    },
+    {
+      "slug": "generate-workout-insight",
+      "version": 2,
+      "status": "ACTIVE",
+      "verify_jwt": false,
+      "verification_status": "PASS",
+      "boundary_probe": {
+        "status": "PASS",
+        "http": 401,
+        "expected": 401,
+        "scope": "no bearer credential"
+      }
+    },
+    {
+      "slug": "gps-track",
+      "version": 12,
+      "status": "ACTIVE",
+      "verify_jwt": false,
+      "verification_status": "FAIL",
+      "boundary_probe": {
+        "status": "PASS",
+        "http": 401,
+        "expected": 401,
+        "scope": "no bearer credential"
+      }
+    },
+    {
+      "slug": "password-recovery-by-linked-email",
+      "version": 10,
+      "status": "ACTIVE",
+      "verify_jwt": false,
+      "verification_status": "BLOCKED",
+      "boundary_probe": {
+        "status": "PASS",
+        "http": 200,
+        "expected": 200,
+        "scope": "neutral empty request"
+      }
+    },
+    {
+      "slug": "recovery-email-start",
+      "version": 10,
+      "status": "ACTIVE",
+      "verify_jwt": false,
+      "verification_status": "BLOCKED",
+      "boundary_probe": {
+        "status": "PASS",
+        "http": 401,
+        "expected": 401,
+        "scope": "no bearer credential"
+      }
+    },
+    {
+      "slug": "recovery-email-verify",
+      "version": 10,
+      "status": "ACTIVE",
+      "verify_jwt": false,
+      "verification_status": "BLOCKED",
+      "boundary_probe": {
+        "status": "PASS",
+        "http": 401,
+        "expected": 401,
+        "scope": "no bearer credential"
+      }
+    },
+    {
+      "slug": "route-correction-worker",
+      "version": 13,
+      "status": "ACTIVE",
+      "verify_jwt": false,
+      "verification_status": "PASS",
+      "boundary_probe": {
+        "status": "PASS",
+        "http": 401,
+        "expected": 401,
+        "scope": "no bearer credential"
+      }
+    },
+    {
+      "slug": "workouts-end",
+      "version": 13,
+      "status": "ACTIVE",
+      "verify_jwt": false,
+      "verification_status": "PASS",
+      "boundary_probe": {
+        "status": "PASS",
+        "http": 401,
+        "expected": 401,
+        "scope": "no bearer credential"
+      }
+    },
+    {
+      "slug": "workouts-start",
+      "version": 12,
+      "status": "ACTIVE",
+      "verify_jwt": false,
+      "verification_status": "FAIL",
+      "boundary_probe": {
+        "status": "PASS",
+        "http": 401,
+        "expected": 401,
+        "scope": "no bearer credential"
+      }
+    }
+  ],
+  "synthetic_http": {
+    "recovery-email-start_input_validation": {
+      "status": "PASS",
+      "http": 400,
+      "scope": "invalid empty input; no delivery or account configuration changes"
+    },
+    "recovery-email-verify_input_validation": {
+      "status": "PASS",
+      "http": 400,
+      "scope": "invalid empty input; no delivery or account configuration changes"
+    },
+    "walking_workouts_start": {
+      "status": "FAIL",
+      "http": 500
+    },
+    "running_workouts_start": {
+      "status": "FAIL",
+      "http": 500
+    },
+    "cycling_client_workout_save": {
+      "status": "PASS",
+      "http": 201,
+      "client_claim_distance_m": 90.562254878728
+    },
+    "cycling_raw_upload_duplicate": {
+      "status": "PASS",
+      "first_http": 201,
+      "duplicate_http": 201,
+      "read_http": 200,
+      "durable_rows": 16
+    },
+    "cycling_enqueue": {
+      "status": "PASS",
+      "http": 201,
+      "expected": 201
+    },
+    "cycling_anon_workout_sessions": {
+      "status": "PASS",
+      "http": 200,
+      "anonymous_rows": 0
+    },
+    "cycling_anon_raw_gps_points": {
+      "status": "PASS",
+      "http": 200,
+      "anonymous_rows": 0
+    },
+    "cycling_anon_raw_step_intervals": {
+      "status": "PASS",
+      "http": 200,
+      "anonymous_rows": 0
+    },
+    "cycling_anon_workout_processing_jobs": {
+      "status": "PASS",
+      "http": 200,
+      "anonymous_rows": 0
+    },
+    "walking_app_rest_shell": {
+      "status": "PASS",
+      "http": 201
+    },
+    "running_app_rest_shell": {
+      "status": "PASS",
+      "http": 201
+    },
+    "walking_gps_track": {
+      "status": "FAIL",
+      "http": 400,
+      "acknowledged_points": null
+    },
+    "walking_gps_rest_duplicate": {
+      "status": "PASS",
+      "http": 201,
+      "read_http": 200,
+      "durable_rows": 8
+    },
+    "walking_steps_rest": {
+      "status": "PASS",
+      "first_http": 201,
+      "duplicate_http": 201,
+      "read_http": 200,
+      "durable_intervals": 7,
+      "expected_steps": 28
+    },
+    "walking_workouts_end": {
+      "status": "PASS",
+      "http": 200,
+      "client_steps": 28,
+      "client_distance_m": 16.0
+    },
+    "running_gps_track": {
+      "status": "FAIL",
+      "http": 400,
+      "acknowledged_points": null
+    },
+    "running_gps_rest_duplicate": {
+      "status": "PASS",
+      "http": 201,
+      "read_http": 200,
+      "durable_rows": 8
+    },
+    "running_steps_rest": {
+      "status": "PASS",
+      "first_http": 201,
+      "duplicate_http": 201,
+      "read_http": 200,
+      "durable_intervals": 7,
+      "expected_steps": 42
+    },
+    "running_workouts_end": {
+      "status": "PASS",
+      "http": 200,
+      "client_steps": 42,
+      "client_distance_m": 34.0
+    },
+    "walking_anon_workout_sessions": {
+      "status": "PASS",
+      "http": 200,
+      "anonymous_rows": 0
+    },
+    "walking_anon_raw_gps_points": {
+      "status": "PASS",
+      "http": 200,
+      "anonymous_rows": 0
+    },
+    "walking_anon_raw_step_intervals": {
+      "status": "PASS",
+      "http": 200,
+      "anonymous_rows": 0
+    },
+    "walking_anon_workout_processing_jobs": {
+      "status": "PASS",
+      "http": 200,
+      "anonymous_rows": 0
+    },
+    "running_anon_workout_sessions": {
+      "status": "PASS",
+      "http": 200,
+      "anonymous_rows": 0
+    },
+    "running_anon_raw_gps_points": {
+      "status": "PASS",
+      "http": 200,
+      "anonymous_rows": 0
+    },
+    "running_anon_raw_step_intervals": {
+      "status": "PASS",
+      "http": 200,
+      "anonymous_rows": 0
+    },
+    "running_anon_workout_processing_jobs": {
+      "status": "PASS",
+      "http": 200,
+      "anonymous_rows": 0
+    },
+    "gps_edge_fixture_shell": {
+      "status": "PASS",
+      "http": 201
+    },
+    "gps_track_edge_valid_batch": {
+      "status": "PASS",
+      "http": 200,
+      "acknowledged_points": 4
+    },
+    "gps_track_edge_duplicate_ack": {
+      "status": "FAIL",
+      "http": 500,
+      "read_http": 200,
+      "durable_rows": 4
+    }
+  },
+  "ownership": {
+    "cycling_hosted_db_rls": {
+      "owner": [
+        {
+          "gps": 16,
+          "jobs": 1,
+          "workouts": 1
+        }
+      ],
+      "synthetic_non_owner": [
+        {
+          "gps": 0,
+          "jobs": 0,
+          "workouts": 0
+        }
+      ]
+    },
+    "walking_hosted_db_rls": {
+      "owner": [
+        {
+          "gps": 8,
+          "jobs": 1,
+          "steps": 7,
+          "workouts": 1
+        }
+      ],
+      "synthetic_non_owner": [
+        {
+          "gps": 0,
+          "jobs": 0,
+          "steps": 0,
+          "workouts": 0
+        }
+      ]
+    },
+    "second_gotrue_test_account": "BLOCKED"
+  },
+  "canonical": {
+    "historical_cycling": {
+      "distance_km": 0.075,
+      "duration_sec": 14,
+      "moving_time_sec": 13,
+      "steps": 0,
+      "avg_speed_kmh": 19.29,
+      "calories_kcal": 2,
+      "metrics_version": 2,
+      "processing_status": "client_finalized",
+      "route_match_status": "not_requested",
+      "archive_distance_m": 90.56225487872777,
+      "reconciled_reason": "unsupported_client_contract",
+      "jobs": [
+        {
+          "job_type": "deterministic_finalize",
+          "status": "completed",
+          "attempt_count": 1,
+          "dispatch_attempt_count": 1
+        }
+      ],
+      "processing_check": "PASS"
+    },
+    "walking": {
+      "distance_km": 0.016,
+      "duration_sec": 14,
+      "moving_time_sec": 14,
+      "steps": 28,
+      "avg_speed_kmh": 4.11,
+      "calories_kcal": 1,
+      "metrics_version": 2,
+      "processing_status": "client_finalized",
+      "route_match_status": "not_requested",
+      "archive_distance_m": null,
+      "reconciled_reason": null,
+      "jobs": [
+        {
+          "job_type": "deterministic_finalize",
+          "status": "completed",
+          "attempt_count": 1,
+          "dispatch_attempt_count": 1
+        }
+      ],
+      "processing_check": "PASS",
+      "distance_steps_parity": "PASS",
+      "repeat_enqueue": {
+        "http": 409,
+        "code": "23505",
+        "same_terminal_job_and_workout": true,
+        "status": "PASS"
+      }
+    },
+    "running": {
+      "distance_km": 0.034,
+      "duration_sec": 14,
+      "moving_time_sec": 14,
+      "steps": 42,
+      "avg_speed_kmh": 8.74,
+      "calories_kcal": 3,
+      "metrics_version": 2,
+      "processing_status": "client_finalized",
+      "route_match_status": "not_requested",
+      "archive_distance_m": null,
+      "reconciled_reason": null,
+      "jobs": [
+        {
+          "job_type": "deterministic_finalize",
+          "status": "completed",
+          "attempt_count": 1,
+          "dispatch_attempt_count": 1
+        }
+      ],
+      "processing_check": "PASS",
+      "distance_steps_parity": "PASS",
+      "repeat_enqueue": {
+        "http": 409,
+        "code": "23505",
+        "same_terminal_job_and_workout": true,
+        "status": "PASS"
+      }
+    },
+    "cycling": {
+      "distance_km": 0.075,
+      "duration_sec": 14,
+      "moving_time_sec": 13,
+      "steps": 0,
+      "avg_speed_kmh": 19.29,
+      "calories_kcal": 2,
+      "metrics_version": 2,
+      "processing_status": "client_finalized",
+      "route_match_status": "not_requested",
+      "archive_distance_m": 90.56225487872777,
+      "reconciled_reason": "unsupported_client_contract",
+      "jobs": [
+        {
+          "job_type": "deterministic_finalize",
+          "status": "completed",
+          "attempt_count": 1,
+          "dispatch_attempt_count": 1
+        }
+      ],
+      "processing_check": "PASS",
+      "distance_parity": "FAIL",
+      "reproduced_previous_case": true,
+      "raw_gps_rows": 16,
+      "repeat_enqueue": {
+        "http": 409,
+        "code": "23505",
+        "same_terminal_job_and_workout": true,
+        "status": "PASS"
+      }
+    },
+    "offline": {
+      "distance_km": 0.022,
+      "duration_sec": 22,
+      "moving_time_sec": 22,
+      "steps": 36,
+      "avg_speed_kmh": 3.6,
+      "calories_kcal": 1,
+      "metrics_version": 2,
+      "processing_status": "client_finalized",
+      "route_match_status": "pending",
+      "archive_distance_m": null,
+      "reconciled_reason": null,
+      "jobs": [
+        {
+          "job_type": "route_correction_finalize",
+          "status": "queued",
+          "attempt_count": 0,
+          "dispatch_attempt_count": 0
+        },
+        {
+          "job_type": "deterministic_finalize",
+          "status": "completed",
+          "attempt_count": 1,
+          "dispatch_attempt_count": 1
+        }
+      ],
+      "processing_check": "PASS",
+      "repeat_enqueue": {
+        "http": 409,
+        "code": "23505",
+        "same_terminal_job_and_workout": true,
+        "status": "PASS"
+      }
+    }
+  },
+  "cycling_storage_bits": [
+    {
+      "archive_identity": true,
+      "archived_float8": "3fb72f1682f4c664",
+      "archived_m": 90.5622548787278,
+      "canonical_float8": "3fb3333333333333",
+      "canonical_m": 75,
+      "fresh": false,
+      "raw_gps": 16,
+      "reason": "unsupported_client_contract"
+    },
+    {
+      "archive_identity": true,
+      "archived_float8": "3fb72f1682f4c664",
+      "archived_m": 90.5622548787278,
+      "canonical_float8": "3fb3333333333333",
+      "canonical_m": 75,
+      "fresh": true,
+      "raw_gps": 16,
+      "reason": "unsupported_client_contract"
+    }
+  ],
+  "offline": {
+    "status": "PASS",
+    "client": "origin/main WorkoutRepositoryImpl",
+    "failure_fixture": "local transport returned 503 before contacting hosted server",
+    "injected_failed_requests": 1,
+    "pending_gps_before": 12,
+    "pending_steps_before": 1,
+    "pending_gps_after": 0,
+    "pending_steps_after": 0,
+    "hosted_workouts": 1,
+    "hosted_gps_rows": 12,
+    "hosted_step_intervals": 1,
+    "job_types_after_retry": [
+      "deterministic_finalize",
+      "route_correction_finalize"
+    ]
+  },
+  "route_terminal": {
+    "job": {
+      "job_type": "route_correction_finalize",
+      "status": "completed",
+      "attempt_count": 1,
+      "dispatch_attempt_count": 1
+    },
+    "route_match_status": "match_failed_fallback_filtered",
+    "events": [
+      "client_finish_enqueued",
+      "client_route_correction_enqueued",
+      "deterministic_finalize_completed"
+    ],
+    "processing_check": "PASS",
+    "repeat_enqueue": {
+      "http": 409,
+      "unchanged": true,
+      "status": "PASS"
+    }
+  },
+  "managed_recovery": {
+    "auth_recovery_token": {
+      "status": "PASS",
+      "generate_http": 200,
+      "verify_http": 200,
+      "same_designated_owner": true,
+      "delivered_email": false,
+      "password_changed": false
+    },
+    "recovery_email_delivery": {
+      "status": "BLOCKED",
+      "linked_verified": false,
+      "deliverable_mailbox_confirmed": false,
+      "hosted_sender_secret_configured": false
+    }
+  },
+  "avatar": {
+    "initial_same_url_read_after_delete": {
+      "status": "FAIL",
+      "delete_http": 200,
+      "read_http": 200
+    },
+    "verified": {
+      "storage_png_rejected": {
+        "status": "PASS",
+        "http": 400,
+        "code": "InvalidMimeType"
+      },
+      "storage_owner_upload": {
+        "status": "PASS",
+        "http": 200
+      },
+      "storage_owner_authenticated_read": {
+        "status": "PASS",
+        "http": 200,
+        "exact_image_bytes": true
+      },
+      "storage_private_paths": {
+        "status": "PASS",
+        "anonymous_authenticated_http": 400,
+        "anonymous_public_http": 400
+      },
+      "storage_owner_signed_read": {
+        "status": "PASS",
+        "sign_http": 200,
+        "signed_http": 200,
+        "exact_image_bytes": true
+      },
+      "storage_remove_own_fixture": {
+        "status": "PASS",
+        "delete_http": 200,
+        "read_http": 400,
+        "metadata_rows_remaining": 0,
+        "returned_rows": 1
+      }
+    },
+    "catalog_cleanup": [
+      {
+        "storage_test_objects_remaining": 0
+      }
+    ]
+  },
+  "insight": {
+    "http": 200,
+    "status": "PASS",
+    "source": "fallback_rule"
+  },
+  "fixture_cleanup": {
+    "cycling": {
+      "status": "PASS",
+      "delete_http": 200,
+      "verified_owner": true,
+      "readback_http": 200,
+      "remaining_workouts": 0,
+      "children": {
+        "raw_gps_points": {
+          "http": 200,
+          "remaining": 0
+        },
+        "raw_step_intervals": {
+          "http": 200,
+          "remaining": 0
+        },
+        "workout_processing_jobs": {
+          "http": 200,
+          "remaining": 0
+        },
+        "workout_processing_logs": {
+          "http": 200,
+          "remaining": 0
+        }
+      }
+    },
+    "walking": {
+      "status": "PASS",
+      "delete_http": 200,
+      "verified_owner": true,
+      "readback_http": 200,
+      "remaining_workouts": 0,
+      "children": {
+        "raw_gps_points": {
+          "http": 200,
+          "remaining": 0
+        },
+        "raw_step_intervals": {
+          "http": 200,
+          "remaining": 0
+        },
+        "workout_processing_jobs": {
+          "http": 200,
+          "remaining": 0
+        },
+        "workout_processing_logs": {
+          "http": 200,
+          "remaining": 0
+        }
+      }
+    },
+    "running": {
+      "status": "PASS",
+      "delete_http": 200,
+      "verified_owner": true,
+      "readback_http": 200,
+      "remaining_workouts": 0,
+      "children": {
+        "raw_gps_points": {
+          "http": 200,
+          "remaining": 0
+        },
+        "raw_step_intervals": {
+          "http": 200,
+          "remaining": 0
+        },
+        "workout_processing_jobs": {
+          "http": 200,
+          "remaining": 0
+        },
+        "workout_processing_logs": {
+          "http": 200,
+          "remaining": 0
+        }
+      }
+    },
+    "gps_edge": {
+      "status": "PASS",
+      "delete_http": 200,
+      "verified_owner": true,
+      "readback_http": 200,
+      "remaining_workouts": 0,
+      "children": {
+        "raw_gps_points": {
+          "http": 200,
+          "remaining": 0
+        },
+        "raw_step_intervals": {
+          "http": 200,
+          "remaining": 0
+        },
+        "workout_processing_jobs": {
+          "http": 200,
+          "remaining": 0
+        },
+        "workout_processing_logs": {
+          "http": 200,
+          "remaining": 0
+        }
+      }
+    },
+    "offline": {
+      "status": "PASS",
+      "delete_http": 200,
+      "verified_owner": true,
+      "readback_http": 200,
+      "remaining_workouts": 0,
+      "children": {
+        "raw_gps_points": {
+          "http": 200,
+          "remaining": 0
+        },
+        "raw_step_intervals": {
+          "http": 200,
+          "remaining": 0
+        },
+        "workout_processing_jobs": {
+          "http": 200,
+          "remaining": 0
+        },
+        "workout_processing_logs": {
+          "http": 200,
+          "remaining": 0
+        }
+      }
+    }
+  },
+  "historical_control_preserved": true,
+  "selected_hosted_migration_and_worker_acceptance": "BLOCKED",
+  "caramaschi": {
+    "0_9": "BLOCKED",
+    "2_0": "BLOCKED",
+    "2_2": "BLOCKED",
+    "2_7": "BLOCKED",
+    "2_8": "BLOCKED",
+    "17_4": "BLOCKED"
+  },
+  "gates": {
+    "hosted_release": "BLOCKED",
+    "G08": "FAIL",
+    "G06_Z3": "BLOCKED",
+    "P8": "NOT_TESTED"
+  },
+  "private_log_sha256": {
+    "synthetic-run.log": "7f2d22c0be14d93618ee67caee31f72fde381352be4103366727d21ab1c4d469",
+    "fallback.log": "1a30287cf0137dc2407217c271b252baa088828a8bbdd5953b0d704b53fb7ef8",
+    "gps-edge.log": "1c2565a20b505125be823c78eeae4654b3e03755685b7ea7252815ec81d994d3",
+    "offline.log": "7987f0abcc003d16fcf3f421ad10c66ff2c661576a60fa9895c8664e6e094d51",
+    "offline-retry.log": "9137d362f37758505d38e6f00ab2ac8af1c0fe7a13609bd12fb41378bdf244d9",
+    "jobs.log": "b7fe54a5ef65c4bbf6525a7363629677d5706466e295059418192991581e7b26",
+    "route-readback.log": "195870d21d055a5074386d82b728cef2d5d18d71debcc3036eecf900fe7d4df3",
+    "storage-recovery.log": "8e91df2596f6952459157fbce3efcdec84368b5400f671971c1fe3d7b0e17e50",
+    "storage-jpeg.log": "c1e9584e5ce9666aed96e338267f7b412fde06d8c115501f0ad3cb4e93a23a84",
+    "storage-verified.log": "ce0fa8aeaf0365e4f6e9b8983b5483077ccca9d06562ed6b94851d0a2e016f12",
+    "cleanup.log": "4a5e7eefc7deff2d47fc3429f89b84f3eb7dcdbd2e53956da0e909cf4e567782"
+  }
+}
