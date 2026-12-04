@@ -1,6 +1,6 @@
 # Aetron Core Engine — Multi-Agent Execution Coordination & Task Lock Board
 
-**Last updated:** 2026-12-05 00:09 +07:00
+**Last updated:** 2026-12-05 00:12 +07:00
 **Integration branch:** `ekf`
 **Baseline SHA (`BASE` for Benchmark 1A `pre` arm):** `406d701f449913e56cd2f76d2ded38057671e0d3` (`32fc021` is an ancestor)
 **Latest observed `origin/ekf` at board creation:** `5e93b288f2e73dae3e0dbcf9d0a476df9169884b`
@@ -43,7 +43,7 @@ All agents (this workspace agent and any external/parallel agent) MUST follow th
 | `T7c` | WP-10 fallback cadence and generic burst gate audit | `DONE` | Agent B (2026-12-04 23:55 +07:00) | T1, T3 | docs/research/wp10_fallback_audit_20261205.json; ALGORITHM_PARAMETER_REGISTRY.md; ALGORITHM_REPRODUCTION_MATRIX.md | Published at `841c127`. Native/count-rate arithmetic and native gate bypass verified; 10.02 EVIDENCE_GAP, 10.03 DEVICE_EVIDENCE retained. Cadence/lifecycle 27 pass, 2 external-data skips, 0 fail. No runtime policy change. |
 | `T7d` | WP-02/05/12/13 separate live/batch/edge/stillness/IOD screening | `DONE` | Agent B (2026-12-04 23:56 +07:00) | T1, T3 | docs/research/ALGORITHM_RESEARCH_CARDS_20261205.md; wp02051213_candidate_screen_20261205.json; INITIAL_ALGORITHM_SELECTION.md; ALGORITHM_REPRODUCTION_MATRIX.md; TARGETED_IMPROVEMENT_REGISTER.md | Published at `e8e98e5`. Eight 23-field cards and seven separate live/batch/edge/stillness/IOD decisions, blocked/evidence-gap scopes explicit. Host tests 38 pass, 1 external solar skip, 0 fail. No runtime adoption. |
 | `T7e` | WP-16.04/.05 custody versus speed/pace audit review | `DONE` | Agent B (2026-12-04 23:59 +07:00) | T1, T3 | docs/research/wp16_audit_rules_review_20261205.json; TARGETED_IMPROVEMENT_REGISTER.md; CORE_ENGINE_FREEZE_MANIFEST.md if available | Published at `33637cb`. Custody and raw/pace audit separated; Cycling ~120 s/km -> suspicious/zero canonical reproduced; 16.04/.05 EVIDENCE_GAP retained. Deno focused suites 55/55 pass; no runtime threshold change. |
-| `T8` | Final A-L consistency and end-to-end verification gate | `IN_PROGRESS` | Agent B (2026-12-05 00:01 +07:00) | T0-T7e all DONE | Twelve deliverables; docs/research/core_engine_final_gate_20261205.json; EXECUTION_COORDINATION_BOARD.md | Owner directive 2026-12-04. Research branch only; source fidelity and protected custody apply. |
+| `T8` | Final A-L consistency and end-to-end verification gate | `DONE` | Agent B (completed 2026-12-05 00:12 +07:00) | T0-T7e all DONE | Twelve deliverables; docs/research/core_engine_final_gate_20261205.json; EXECUTION_COORDINATION_BOARD.md | Published at `bf2aa077bedac249430fa080a86b32f5318268ea`; push and remote ancestry verified. A-L 12/12; manifest 12 categories; 12 cards x 23 fields; 462 local links and 113 source-line anchors valid. Analyze 0 issues; Swift PASS; Flutter 1050 pass / 6 skip / 0 fail; Deno 155/155; scorer 5/5. Runtime identical to measured POST 9f6a36e; candidate blockers retained; main refs unchanged. |
 
 ---
 
@@ -95,3 +95,5 @@ The twelve A–L deliverables have been reconciled with measured POST `9f6a36e`.
 Host checks: analyzer 0 issues, Swift parse PASS, Flutter 1,050 pass / 6 skip / 0 fail, Deno 155 pass / 0 fail, Python scorer 5 pass / 0 fail. The six Flutter skips remain explicit in the gate receipt: one optional Walking replay, two opt-in Xu checks, one pre-existing disabled app smoke test and two missing-CIOD-input replays. No T7 task changed runtime; §21 therefore introduces no additional affected replay. The application source tree remains identical to POST. [Final gate receipt](core_engine_final_gate_20261205.json)
 
 G08 FAIL, interim source/input/device rules, shared WP-12 stationary responsibility, six Caramaschi mismatches, protected integrated membership and physical execution retain their blockers. Benchmark 1B stays BLOCKED with 0 campaign protected payloads opened. Benchmark 2 stays NOT TESTED. Candidate status remains DEVELOPMENT CANDIDATE — NOT FROZEN. Only `origin/ekf` receives these checkpoints.
+
+T8 completion checkpoint `bf2aa077bedac249430fa080a86b32f5318268ea` was pushed successfully to `origin/ekf` and verified with `git fetch origin` and `git merge-base --is-ancestor`. All 17 task rows, from T0 through T8 including split tasks, are DONE. The final board publication acknowledges that concrete evidence checkpoint. Earlier completion SHAs are verified in its receipt. Local `main` remains `1e0f8d062239617b3218e89a58b4e4f9a8608d37`; `origin/main` remains `067b3591c2ba913d47c8323c65f6f50d8afa42c4`. Each matches its respective initial value.
