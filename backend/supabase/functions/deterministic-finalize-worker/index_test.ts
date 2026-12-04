@@ -126,6 +126,12 @@ Deno.test("Walking stationary Oak observations remain archival through worker re
   const stationary = compute(0, [observation]);
   assertEquals(stationary.steps, 0);
   assertEquals(stationary.distanceKm, 0);
+  const futureCapture = {
+    ...observation,
+    device_source: "forestOak_future_capture_observational",
+  };
+  assertEquals(compute(0, [futureCapture]).steps, 0);
+  assertEquals(compute(3, [futureCapture, recovery]).steps, 3);
   assertEquals(compute(3, [observation, recovery]).steps, 3);
   assertEquals(compute(3, [recovery]).steps, 3);
 
@@ -141,6 +147,10 @@ Deno.test("Walking stationary Oak observations remain archival through worker re
     "awaiting_raw_step_upload",
   );
   assertEquals(incompleteRawEvidence(claim, [], [observation, recovery]), null);
+  assertEquals(
+    incompleteRawEvidence(claim, [], [futureCapture]),
+    "awaiting_raw_step_upload",
+  );
 });
 
 Deno.test("cycling at allowed 3:00/km or slower remains valid", () => {

@@ -1502,7 +1502,8 @@ function resolveSteps(
   const rawSteps = rawStepIntervals.reduce((sum, interval) => {
     if (
       interval.device_source === "xuRunning_observational" ||
-      interval.device_source === "forestOak_stationary_observational"
+      interval.device_source === "forestOak_stationary_observational" ||
+      interval.device_source === "forestOak_future_capture_observational"
     ) return sum;
     const safeSteps = Number(interval.steps_count);
     return sum + (Number.isFinite(safeSteps) && safeSteps > 0 ? safeSteps : 0);

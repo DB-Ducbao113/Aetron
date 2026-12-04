@@ -1892,6 +1892,23 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       receipt,
       elapsedActiveUs: elapsedActiveUs,
     );
+    final rawDelta = update.activeSessionSteps - _lastObservedActiveSensorSteps;
+    _lastObservedActiveSensorSteps = update.activeSessionSteps;
+    _lastSessionSteps = update.totalSessionSteps;
+
+    if (update.source == StepSensorSource.forestOak &&
+        capturedAt != null &&
+        capturedAt.isAfter(receipt)) {
+      _recordingCoordinator.bufferRawStepInterval(
+        rawDelta,
+        startedAt: state.startedAt,
+        workoutId: state.sessionId,
+        observationTime: receipt,
+        deviceSource: forestOakFutureCaptureObservationSource,
+      );
+      return;
+    }
+
     if (update.source != StepSensorSource.unknown) {
       if (_stepSource != StepSensorSource.unknown &&
           update.source != _stepSource) {
@@ -1900,9 +1917,6 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       _stepSource = update.source;
       _motionAccounting.observeStepSource(_stepSource);
     }
-    final rawDelta = update.activeSessionSteps - _lastObservedActiveSensorSteps;
-    _lastObservedActiveSensorSteps = update.activeSessionSteps;
-    _lastSessionSteps = update.totalSessionSteps;
 
     if (update.source == StepSensorSource.xuRunning) {
       // Phone shake still produces Xu detections. Keep their evidence while

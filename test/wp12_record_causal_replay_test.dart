@@ -296,6 +296,58 @@ void main() {
     },
   );
 
+  testWidgets('Walking keeps future Oak batches out of no-GNSS step credit', (
+    tester,
+  ) async {
+    final wallStart = tester.binding.clock.now();
+    Duration elapsed() => tester.binding.clock.now().difference(wallStart);
+    DateTime now() => origin.add(elapsed());
+    final replay = await _replay(
+      tester,
+      {
+        'id': 'W14-walking-oak-future-capture',
+        'mode': 'Walking',
+        'synthetic_cadence_spm': 120,
+        'events': [
+          {'kind': 'start_step_only', 'receipt_ms': 0},
+          {
+            'kind': 'step_delivery',
+            'receipt_ms': 5000,
+            'capture_ms': 5100,
+            'delta_steps': 6,
+            'support': [[2000000, 5000000]],
+          },
+          {
+            'kind': 'step_delivery',
+            'receipt_ms': 10000,
+            'capture_ms': 10000,
+            'delta_steps': 4,
+            'support': [[6000000, 8000000]],
+          },
+          {'kind': 'stop', 'receipt_ms': 11000},
+        ],
+      },
+      origin,
+      defaults,
+      now,
+      elapsed,
+    );
+    final rows = (replay['observations'] as List).cast<_Row>();
+    final rejected = rows.singleWhere((row) => row['receipt_ms'] == 5000);
+    expect(rejected['steps'], 0);
+    expect(rejected['step_distance_m'], 0);
+    expect(rejected['current_cadence_spm'], 0);
+    expect(rejected['raw_steps'], 6);
+    final saved = (replay['persisted'] as List).last as _Row;
+    expect(saved['steps'], 4);
+    expect(saved['distance_km'], greaterThan(0));
+    final raw = (replay['worker_input'] as _Row)['rawStepIntervals'] as List;
+    expect(raw.map((row) => [row['device_source'], row['steps_count']]), [
+      ['forestOak_future_capture_observational', 6],
+      ['forestOak', 4],
+    ]);
+  });
+
   final results = <_Row>[];
   for (final entry in cases) {
     testWidgets(entry['id'] as String, (tester) async {

@@ -7,6 +7,10 @@ const xuRunningObservationSource = 'xuRunning_observational';
 const forestOakStationaryObservationSource =
     'forestOak_stationary_observational';
 
+/// Raw Forest Oak count whose capture timestamp was ahead of receipt.
+const forestOakFutureCaptureObservationSource =
+    'forestOak_future_capture_observational';
+
 /// Provenance of the step data.
 enum StepSensorSource {
   /// Android Hardware Step Counter (Sensor.TYPE_STEP_COUNTER).
