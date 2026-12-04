@@ -66,3 +66,17 @@ Interim speed, acceleration, accuracy, minimum-segment and gap thresholds govern
 ## Remaining completion
 
 T4b must fill the D1/D2 tables, exact runtime/command receipt, all four guards and the endpoint weakness table before final T5a closure. The register's blocked entries retain their current evidence limits. Benchmark 1B remains BLOCKED and the physical roster remains NOT TESTED. T6b records the complete candidate configuration and blockers after its dependencies are published. [Benchmark 1B](BENCHMARK_1B_REPORT.md) · [Benchmark 2](BENCHMARK_2_REPORT.md)
+
+## T7d — Separate live, batch, edge, stillness and iOS-IOD dispositions
+
+| Scope | Candidate evidence | Disposition and remaining input |
+|---|---|---|
+| 02.01/.02/.04 live admission | MovingPandas Outlier/IQR and TRDM use complete traces | EVIDENCE_GAP for a faithful causal replacement; platform validity remains verified |
+| 02.06 batch median | MovingPandas existing parity and negative matched RTK retention; TRDM modelling protocol | EVIDENCE_GAP for adopting a replacement with preserved turns/coverage |
+| 02.07 batch stays | StopFinder source dwell and STAGA future-context analyses | EVIDENCE_GAP on batch stay labels and dynamic/short-static trade-offs |
+| 05.02 live sparse edges | Salvi 6MWT comparator and verified geometry primitives | EVIDENCE_GAP on all-mode edge ownership and sparse support |
+| 05.05 legacy/batch edges | Separate source/time/admission audit | EVIDENCE_GAP; arithmetic parity supplies no edge-selection validity |
+| 12.01 causal short-stop | StopFinder/STAGA source fidelity with incompatible dwell/latency support | BLOCKED on causal workout labels and delivered sensor timing; shared stationary dependency retained |
+| 13.02–13.05 iOS light-free | IODetector/DeepIOD source and input screens | BLOCKED on actual modalities, checkpoints and doorway references |
+
+Eight 23-field cards reuse verified author pins, source comparisons and negative findings. The screen keeps source adaptive procedures distinct from independent fitting. No candidate establishes a source-faithful improvement under the present live/input/support contract. The focused host checks passed **38**, skipped **1** solar external-data case and failed **0**. The Crossref metadata request for the STAGA paper returned HTTP 429; its complete citation was verified from the publisher instead. [Cards](ALGORITHM_RESEARCH_CARDS_20261205.md) · [Branch-level receipt](wp02051213_candidate_screen_20261205.json) · [Existing source and negative evidence](SCIENTIFIC_METHOD_REPLACEMENT_REPORT.md)

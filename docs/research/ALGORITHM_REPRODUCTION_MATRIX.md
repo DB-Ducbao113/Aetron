@@ -34,3 +34,31 @@ The official 2024 Walking/Cycling entries were checked against the actual client
 | Availability and parity | Valid zero, unavailable metadata and exact stored-unit comparisons in shared Dart/worker tests | Integrity parity and physiological accuracy have separate evidence |
 
 The focused rerun passed **38 Flutter tests with 2 skips and 0 failures**, and **69 Deno tests with 0 failures**. The skipped Oxford/Xu external cadence checks require their dataset environment paths. Earlier reference results remain linked through the row-level receipt. This task changed documentation and research receipts; the runtime policy remains an interim source-fidelity limitation.
+
+## T7b — Additional causal and native Walking screen
+
+Four 23-field research cards cover ADI AN-2554, Khedr–El-Sheimy IMU/magnetic verification, Apple CMPedometer and Android TYPE_STEP_COUNTER. ADI's fixed wrist/ADC setup and unresolved executable rights/input equivalence block smartphone adoption. Khedr's co-timed magnetic/gyro inputs and executable parity are absent from the eligible nuisance path. Native APIs have official cumulative-count contracts, while device-specific nuisance efficacy needs **DEVICE_EVIDENCE**. A native-only choice would lose count coverage on acceleration-only replay cohorts. [Research cards](ALGORITHM_RESEARCH_CARDS_20261205.md) · [Screen receipt](wp0709_candidate_screen_20261205.json)
+
+No newly screened candidate clears all mandatory live/input/artifact gates. G08 remains **FAIL**, with adoption **BLOCKED** on matched nuisance, slow-Walking and recovery evidence. The existing Forest Oak, Oxford and Robust SmartStep evidence retains its previous disposition. Host native adapter/Pratama contract tests are reported separately from physical efficacy.
+
+## T7c — Cadence fallback and generic burst boundaries
+
+Native source cadence and supported count/time use exact units without the fallback 270 spm ceiling. Existing fixtures preserve source 276/300 spm, count-rate 360 spm and fractional-time 96 spm. Ordered Android/Core Motion counters bypass the generic packet-rate heuristic. These scoped conversions and admission semantics are verified. [Apple source unit/optional contract](https://developer.apple.com/documentation/coremotion/cmpedometerdata/currentcadence.md) · [Android cumulative-count contract](https://developer.android.com/reference/android/hardware/Sensor#TYPE_STEP_COUNTER)
+
+The fallback window retains 6 s, a 1.5 s minimum, 4 s timeout and 270 spm ceiling as **EVIDENCE_GAP** (10.02). Its retained anchor can exceed six seconds. The generic plugin/mock/unknown gate rejects deltas above five when packet-derived rate exceeds 4.5 steps/s; device batching and attribution remain **DEVICE_EVIDENCE** (10.03). D2 step distance depends on owner height or native distance availability. A changed cadence estimate or count gate would require source/input evidence and affected regression/replay. Finite/nonnegative validation, ordering, reset and duplicate handling retain their engineering scope. [Audit and policy boundaries](wp10_fallback_audit_20261205.json)
+
+The focused cadence/lifecycle rerun passed **27 tests**, skipped **2** external Oxford/Xu checks and failed **0**. The runtime policy has no new threshold or physiological ceiling.
+
+## T7d — Separate live, batch, edge, stillness and iOS-IOD dispositions
+
+| Scope | Candidate evidence | Disposition and remaining input |
+|---|---|---|
+| 02.01/.02/.04 live admission | MovingPandas Outlier/IQR and TRDM use complete traces | EVIDENCE_GAP for a faithful causal replacement; platform validity remains verified |
+| 02.06 batch median | MovingPandas existing parity and negative matched RTK retention; TRDM modelling protocol | EVIDENCE_GAP for adopting a replacement with preserved turns/coverage |
+| 02.07 batch stays | StopFinder source dwell and STAGA future-context analyses | EVIDENCE_GAP on batch stay labels and dynamic/short-static trade-offs |
+| 05.02 live sparse edges | Salvi 6MWT comparator and verified geometry primitives | EVIDENCE_GAP on all-mode edge ownership and sparse support |
+| 05.05 legacy/batch edges | Separate source/time/admission audit | EVIDENCE_GAP; arithmetic parity supplies no edge-selection validity |
+| 12.01 causal short-stop | StopFinder/STAGA source fidelity with incompatible dwell/latency support | BLOCKED on causal workout labels and delivered sensor timing; shared stationary dependency retained |
+| 13.02–13.05 iOS light-free | IODetector/DeepIOD source and input screens | BLOCKED on actual modalities, checkpoints and doorway references |
+
+Eight 23-field cards reuse verified author pins, source comparisons and negative findings. The screen keeps source adaptive procedures distinct from independent fitting. No candidate establishes a source-faithful improvement under the present live/input/support contract. The focused host checks passed **38**, skipped **1** solar external-data case and failed **0**. The Crossref metadata request for the STAGA paper returned HTTP 429; its complete citation was verified from the publisher instead. [Cards](ALGORITHM_RESEARCH_CARDS_20261205.md) · [Branch-level receipt](wp02051213_candidate_screen_20261205.json) · [Existing source and negative evidence](SCIENTIFIC_METHOD_REPLACEMENT_REPORT.md)

@@ -1,0 +1,63 @@
+{
+  "task": "T7c",
+  "runtime_sha": "e72f2faf1f679ad5b38283425a96d2e621a1ab34",
+  "source_specs": [
+    "https://developer.apple.com/documentation/coremotion/cmpedometerdata/currentcadence.md",
+    "https://developer.android.com/reference/android/hardware/Sensor#TYPE_STEP_COUNTER"
+  ],
+  "closed_scopes": [
+    {
+      "scope": "native scalar",
+      "contract": "valid steps/s \u00d760, rounded to whole spm; zero retained; absent/malformed remains optional",
+      "location": "lib/core/services/cadence_calculator_service.dart:125",
+      "evidence": "276 and 300 spm source values preserved by existing fixtures"
+    },
+    {
+      "scope": "supported count/time",
+      "contract": "60*steps/positive matched duration without physiological cap; subsecond/fractional support retained",
+      "location": "lib/core/services/cadence_calculator_service.dart:159",
+      "evidence": "6 steps/s ->360 spm; 2 steps/1.25s ->96 spm"
+    },
+    {
+      "scope": "native batch admission",
+      "contract": "ordered Android/Core Motion cumulative increments bypass generic rate heuristic",
+      "location": "lib/core/services/step_tracking_service.dart:492",
+      "evidence": "equal timestamp and delayed batch fixtures pass"
+    }
+  ],
+  "residual": [
+    {
+      "finding": "10.02",
+      "parameters": {
+        "window_s": 6,
+        "min_window_s": 1.5,
+        "inactivity_s": 4,
+        "max_spm": 270
+      },
+      "classification": "EVIDENCE_GAP",
+      "effect": "fallback displayed cadence and availability; window may retain an anchor older than six seconds; not a strict six-second physiological estimate"
+    },
+    {
+      "finding": "10.03",
+      "parameters": {
+        "generic_max_steps_per_s": 4.5,
+        "min_delta_for_gate": 5
+      },
+      "classification": "DEVICE_EVIDENCE",
+      "effect": "pedometerPlugin/mock/unknown delta admission; packet spacing may reflect batching instead of true event cadence"
+    }
+  ],
+  "d2_boundary": "Pratama/native/unavailable step distance does not consume cadence as a length model input.",
+  "safe_separation": "Retain exact unit conversion, finite/nonnegative checks, cumulative reset/order/duplicate handling and reported availability. Replacing a missing estimate with unsupported cadence or changing windows/count admission changes behavior and needs a source/input protocol.",
+  "decision": "Retain disclosed fallback/generic policy pending supported source procedure or real native/generic delivery evidence; no new rate ceiling.",
+  "runtime_changes": [],
+  "affected_benchmark_rerun_required": false,
+  "checks": {
+    "flutter": "27 passed, 2 skipped, 0 failed",
+    "skips": [
+      "Oxford external path absent",
+      "Xu external path absent"
+    ]
+  },
+  "protected_payloads_opened": 0
+}
