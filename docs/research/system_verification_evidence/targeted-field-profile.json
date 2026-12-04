@@ -1,0 +1,27 @@
+{
+  "source_commit": "4adfec12008919d428333a23974d861a504029a1",
+  "build_configuration": "Profile",
+  "ipa_sha256": "4cc6ae0ffe345c03a9f9c41c71bdd4e900f458e62f99bd8daf35c4d44146777e",
+  "bytes": 16778772,
+  "architecture": "arm64",
+  "zip_integrity_verified": true,
+  "strict_deep_signature_verified_after_extraction": true,
+  "profile_entitlements_match_signature": true,
+  "shared_registered_devices": 1,
+  "backend_target": "existing field client configuration (production endpoint)",
+  "application": {
+    "bundle_id": "com.aetron.app",
+    "version": "1.0.1",
+    "build": "2",
+    "expires_asia_ho_chi_minh": "2026-12-04T23:22:42+07:00",
+    "registered_devices": 1
+  },
+  "extension": {
+    "bundle_id": "com.aetron.app.WorkoutLiveActivity",
+    "version": "1.0.0",
+    "build": "1",
+    "expires_asia_ho_chi_minh": "2026-12-04T23:22:40+07:00",
+    "registered_devices": 1
+  },
+  "physical_install_verified": false
+}

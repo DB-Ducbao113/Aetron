@@ -278,29 +278,29 @@ void main() {
   });
 
   group('KineticSettingsTopBar Compatibility & Layout Tests', () {
-    testWidgets('default KineticSettingsTopBar preserves SettingsScreen title and version pill', (tester) async {
+    testWidgets('KineticSettingsTopBar shows the supplied version in both themes', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
           theme: KineticTheme.lightTheme,
           home: const Scaffold(
-            body: KineticSettingsTopBar(currentLang: AppLanguage.vi),
+            body: KineticSettingsTopBar(currentLang: AppLanguage.vi, appVersion: '1.2.3 (4)'),
           ),
         ),
       );
       expect(find.text('Cài đặt'), findsOneWidget);
-      expect(find.text('v1.0.0'), findsOneWidget);
+      expect(find.text('v1.2.3 (4)'), findsOneWidget);
       expect(find.byIcon(Icons.arrow_back_ios_new_rounded), findsOneWidget);
 
       await tester.pumpWidget(
         MaterialApp(
           theme: KineticTheme.darkTheme,
           home: const Scaffold(
-            body: KineticSettingsTopBar(currentLang: AppLanguage.en),
+            body: KineticSettingsTopBar(currentLang: AppLanguage.en, appVersion: '1.2.3 (4)'),
           ),
         ),
       );
       expect(find.text('Settings'), findsOneWidget);
-      expect(find.text('v1.0.0'), findsOneWidget);
+      expect(find.text('v1.2.3 (4)'), findsOneWidget);
     });
 
     testWidgets('custom title, subtitle, and showVersionPill: false fit cleanly at 360px', (tester) async {

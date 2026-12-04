@@ -6,7 +6,7 @@ part of 'workout_providers.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$workoutHash() => r'd2454c57e2d5ff62dee13c5b574fc6d6e8220133';
+String _$workoutHash() => r'b95be8fd400dfe2f8b86d4bc62a4b494ec93774e';
 
 /// Copied from Dart SDK
 class _SystemHash {
@@ -295,7 +295,7 @@ class _WorkoutRouteProviderElement
   String get id => (origin as WorkoutRouteProvider).id;
 }
 
-String _$workoutListHash() => r'e3071320b8909ab3427a5720a60e78def3b940cd';
+String _$workoutListHash() => r'ac74d22cc218bbbf94f6bb493a8fd2abe4a1964c';
 
 /// Workout List Provider
 ///

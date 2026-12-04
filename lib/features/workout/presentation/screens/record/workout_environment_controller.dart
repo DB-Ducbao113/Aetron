@@ -145,8 +145,8 @@ class WorkoutEnvironmentController {
     _classifier?.addPosition(position);
   }
 
-  void addStepDelta(int delta) {
-    _classifier?.addStepDelta(delta);
+  void addStepDelta(int delta, {DateTime? now}) {
+    _classifier?.addStepDelta(delta, now: now);
   }
 
   Future<void> stop() async {

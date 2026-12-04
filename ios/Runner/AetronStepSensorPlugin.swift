@@ -47,6 +47,9 @@ public class AetronStepSensorPlugin: NSObject, FlutterPlugin, FlutterStreamHandl
                 "message": isAvailable ? nil : "CMPedometer step counting is not available"
             ])
 
+        case "requestPermission":
+            requestMotionPermission(result)
+
         case "startTracking":
             startPedometer()
             result(true)
@@ -91,6 +94,29 @@ public class AetronStepSensorPlugin: NSObject, FlutterPlugin, FlutterStreamHandl
 
         default:
             result(FlutterMethodNotImplemented)
+        }
+    }
+
+    private func requestMotionPermission(_ result: @escaping FlutterResult) {
+        guard CMPedometer.isStepCountingAvailable() else {
+            result(false)
+            return
+        }
+        guard #available(iOS 11.0, *) else {
+            result(true)
+            return
+        }
+        let status = CMPedometer.authorizationStatus()
+        guard status == .notDetermined else {
+            result(status == .authorized)
+            return
+        }
+        // Access through Core Motion so iOS owns the first-use prompt.
+        let now = Date()
+        pedometer.queryPedometerData(from: now.addingTimeInterval(-1), to: now) { _, _ in
+            DispatchQueue.main.async {
+                result(CMPedometer.authorizationStatus() == .authorized)
+            }
         }
     }
 

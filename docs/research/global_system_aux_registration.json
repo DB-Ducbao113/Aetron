@@ -1,0 +1,148 @@
+{
+  "modes": {
+    "walking": {
+      "registered_screen_cells": [
+        {
+          "id": "a00",
+          "mode": "walking",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "oak",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "cadence_probe": true
+        },
+        {
+          "id": "a01",
+          "mode": "walking",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "oak",
+          "cadence": "window",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "cadence_probe": true
+        },
+        {
+          "id": "a02",
+          "mode": "walking",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "oxford",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "cadence_probe": true
+        },
+        {
+          "id": "a03",
+          "mode": "walking",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "oxford",
+          "cadence": "window",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "cadence_probe": true
+        },
+        {
+          "id": "a04",
+          "mode": "walking",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "oxford_stream",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "cadence_probe": true
+        },
+        {
+          "id": "a05",
+          "mode": "walking",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "oxford_stream",
+          "cadence": "window",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "cadence_probe": true
+        },
+        {
+          "id": "a06",
+          "mode": "walking",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "native",
+          "cadence": "source",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "cadence_probe": true
+        },
+        {
+          "id": "a07",
+          "mode": "walking",
+          "preprocess": "p01",
+          "quality": "stock",
+          "correction": "adaptive_p02",
+          "estimator": "heading_joseph",
+          "reconstruction": "fritsch_carlson_s2",
+          "detector": "native",
+          "cadence": "window",
+          "length": "renaudin",
+          "motion": "gps_stationary",
+          "iod": "live_hmm",
+          "lane": "gnss",
+          "cadence_probe": true
+        }
+      ]
+    }
+  },
+  "input_manifest": {
+    "walking": {
+      "input_sha256": "e3d733598d393035a712d9e298bc5a4bcbf366621e100a0ece1aa783356022ab",
+      "reference_sha256": "aa42e9f8fe824896c06e92aa371db12d1e247ddd4726a8e2da1de4c6639557f9",
+      "windows": {
+        "OxfordWPD": 12,
+        "Cambridge": 117,
+        "PedEval": 90,
+        "ShakeUnlock": 580
+      }
+    }
+  }
+}

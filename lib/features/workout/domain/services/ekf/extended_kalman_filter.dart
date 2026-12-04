@@ -370,10 +370,7 @@ class ExtendedKalmanFilter {
       _x[2] += ky[2];
       _x[3] += ky[3];
 
-      // Covariance update: P = (I - K) * P
-      final iMinusK = Matrix4x4.identity() - k;
-      _p = iMinusK * _p;
-      _p.symmetrizeAndClamp();
+      _updateCovariance(k, r);
     } else {
       // Position-only 2x2 update: H = [1 0 0 0; 0 1 0 0]
       _updatePositionOnly(zx, zy, rPos);
@@ -383,6 +380,7 @@ class ExtendedKalmanFilter {
   void _updatePositionOnly(double zx, double zy, double rPos) {
     // S = H P H^T + R (2x2)
     // H selects top-left 2x2 of P
+    var effectiveR = rPos;
     final s00 = _p.get(0, 0) + rPos;
     final s01 = _p.get(0, 1);
     final s10 = _p.get(1, 0);
@@ -394,7 +392,14 @@ class ExtendedKalmanFilter {
       sInv = s.invert();
     } catch (_) {
       // If singular, add diagonal regularizer
-      sInv = Matrix2x2(s00 + 1e-4, s01, s10, s11 + 1e-4).invert();
+      const regularizer = 1e-4;
+      effectiveR += regularizer;
+      sInv = Matrix2x2(
+        s00 + regularizer,
+        s01,
+        s10,
+        s11 + regularizer,
+      ).invert();
     }
 
     // P * H^T is 4x2 matrix consisting of first two columns of P:
@@ -421,16 +426,25 @@ class ExtendedKalmanFilter {
     _x[2] += k20 * y0 + k21 * y1;
     _x[3] += k30 * y0 + k31 * y1;
 
-    // P = (I - K H) * P
-    // K H is 4x4 matrix with columns 0 and 1 equal to K, and columns 2 and 3 equal to 0.
-    final kh = Matrix4x4.fromList([
+    // Zero-pad K and R in the unobserved speed and heading dimensions.
+    // With this representation K H equals the padded gain.
+    final gain = Matrix4x4.fromList([
       k00, k01, 0.0, 0.0,
       k10, k11, 0.0, 0.0,
       k20, k21, 0.0, 0.0,
       k30, k31, 0.0, 0.0,
     ]);
-    final iMinusKh = Matrix4x4.identity() - kh;
-    _p = iMinusKh * _p;
+    _updateCovariance(
+      gain,
+      Matrix4x4.diagonal(effectiveR, effectiveR, 0.0, 0.0),
+    );
+  }
+
+  void _updateCovariance(Matrix4x4 gain, Matrix4x4 measurementNoise) {
+    // Joseph form retains measurement noise when the gain is close to one.
+    final residual = Matrix4x4.identity() - gain;
+    _p = residual * _p * residual.transpose() +
+        gain * measurementNoise * gain.transpose();
     _p.symmetrizeAndClamp();
   }
 }

@@ -12,6 +12,7 @@ class KineticSettingsTopBar extends StatelessWidget {
   final String? title;
   final String? subtitle;
   final bool showVersionPill;
+  final String? appVersion;
 
   const KineticSettingsTopBar({
     super.key,
@@ -19,6 +20,7 @@ class KineticSettingsTopBar extends StatelessWidget {
     this.title,
     this.subtitle,
     this.showVersionPill = true,
+    this.appVersion,
   });
 
   @override
@@ -89,7 +91,7 @@ class KineticSettingsTopBar extends StatelessWidget {
         ),
 
         // System Version Pill
-        if (showVersionPill)
+        if (showVersionPill && appVersion != null)
           ClipRRect(
             borderRadius: BorderRadius.circular(KineticTokens.radiusPill),
             child: BackdropFilter(
@@ -144,7 +146,7 @@ class KineticSettingsTopBar extends StatelessWidget {
                     ),
                     const SizedBox(width: 6),
                     Text(
-                      'v1.0.0',
+                      'v$appVersion',
                       style: KineticTypography.unitLabel.copyWith(
                         color: colors.textSecondary,
                         fontSize: 10,

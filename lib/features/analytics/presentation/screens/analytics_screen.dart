@@ -324,7 +324,9 @@ class _GoalProgressCard extends ConsumerWidget {
 
     final goal = progress!;
     final remaining = (goal.target - goal.current).clamp(0, 99999);
-    final remainingLabel = remaining == 0
+    final remainingLabel = !goal.available
+        ? '—'
+        : remaining == 0
         ? (isVi ? 'Đã hoàn thành mục tiêu!' : 'Goal achieved! Great job!')
         : '${goal.unit == 'km' || goal.unit == 'mi' ? remaining.toStringAsFixed(1) : remaining.toInt()} ${goal.unit} ${isVi ? 'còn lại' : 'remaining'}';
 
@@ -399,7 +401,7 @@ class _GoalProgressCard extends ConsumerWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        '${goal.percent}%',
+                        goal.available ? '${goal.percent}%' : '—',
                         style: KineticTypography.pageTitleCompact.copyWith(
                           color: goal.isAchieved
                               ? colors.primary

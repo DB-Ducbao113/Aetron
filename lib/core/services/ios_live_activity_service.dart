@@ -24,7 +24,7 @@ class IosLiveActivityService {
     bool useMetricUnits = true,
     String languageCode = 'vi',
   }) async {
-    if (!_isSupportedPlatform) return;
+    if (!isSupportedPlatform) return;
     try {
       await _channel.invokeMethod('syncWorkout', {
         'activityType': activityType,
@@ -52,7 +52,7 @@ class IosLiveActivityService {
     bool useMetricUnits = true,
     String languageCode = 'vi',
   }) async {
-    if (!_isSupportedPlatform) return;
+    if (!isSupportedPlatform) return;
     try {
       await _channel.invokeMethod('endWorkout', {
         'activityType': activityType,
@@ -70,5 +70,5 @@ class IosLiveActivityService {
     }
   }
 
-  bool get _isSupportedPlatform => !kIsWeb && Platform.isIOS;
+  bool get isSupportedPlatform => !kIsWeb && Platform.isIOS;
 }

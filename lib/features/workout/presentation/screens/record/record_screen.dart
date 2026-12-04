@@ -1,11 +1,14 @@
 import 'dart:ui';
 
+import 'package:fitness_exercise_application/core/constants/field_benchmark_config.dart';
+import 'package:fitness_exercise_application/features/iod/presentation/widgets/iod_debug_pill.dart';
+
 import 'package:fitness_exercise_application/features/shell/presentation/widgets/aetron_bottom_bar.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/structured_running_program.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_target.dart';
-import 'package:fitness_exercise_application/features/iod/presentation/widgets/iod_debug_pill.dart';
+import 'package:fitness_exercise_application/features/iod/presentation/widgets/workout_environment_badge.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/guided_program_hud.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/live_lap_hud_toast.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/workout_3d_countdown_overlay.dart';
@@ -239,6 +242,9 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
         : Permission.activityRecognition;
     final status = await permission.status;
     if (status.isGranted || status.isLimited) return;
+    if (status.isPermanentlyDenied || status.isRestricted) {
+      throw Exception('activity_permission_denied_forever');
+    }
 
     final isVi = ref.read(appLanguageProvider) == AppLanguage.vi;
     if (!mounted ||
@@ -258,8 +264,21 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
     throw Exception('activity_permission_denied');
   }
 
+  Future<void> _openSettingsFromStart(
+    Future<bool> Function() openSettings,
+  ) async {
+    // The settings API returns when it opens Settings. Leave the Record
+    // entry point ready for a fresh Start after the permission is changed.
+    if (!mounted) return;
+    Navigator.of(context).pop();
+    await openSettings();
+  }
+
   void _showStartError(String code) {
     final isVi = ref.read(appLanguageProvider) == AppLanguage.vi;
+    final isIOS = !kIsWeb && Theme.of(context).platform == TargetPlatform.iOS;
+    final openSettingsLabel = isVi ? 'Mở Cài Đặt' : 'Open Settings';
+    final tryAgainLabel = isVi ? 'Thử Lại' : 'Try Again';
     String title;
     String message;
     String actionLabel;
@@ -269,64 +288,63 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
     switch (code) {
       case 'location_disabled':
         title = isVi ? 'GPS Đang Tắt' : 'GPS is Off';
-        message = isVi
-            ? 'Dịch vụ định vị đang bị tắt. Vui lòng bật GPS trên máy để ghi nhận lộ trình buổi tập.'
-            : (kIsWeb
-                  ? 'Location services are disabled in your browser. Please allow location access for this site.'
-                  : 'Location services are disabled. Please enable GPS and try again.');
-        actionLabel = isVi
-            ? (kIsWeb ? 'Thử Lại' : 'Mở Cài Đặt')
-            : (kIsWeb ? 'Try Again' : 'Open Settings');
-        onAction = () async {
-          if (!kIsWeb) {
-            await Geolocator.openLocationSettings();
-          }
-          if (!mounted) return;
-          await _startWorkout();
-        };
+        message = kIsWeb
+            ? (isVi
+                  ? 'Hãy cho phép trang web truy cập vị trí rồi thử lại.'
+                  : 'Allow location access for this website, then try again.')
+            : isIOS
+            ? (isVi
+                  ? 'Bật Dịch vụ định vị trong Cài đặt > Quyền riêng tư & Bảo mật, sau đó quay lại và nhấn Bắt đầu.'
+                  : 'In Settings, open Privacy & Security and turn on Location Services. Return and tap Start.')
+            : (isVi
+                  ? 'Bật Vị trí trong Cài đặt, sau đó quay lại và nhấn Bắt đầu.'
+                  : 'Turn on Location in Settings. Return and tap Start.');
+        actionLabel = kIsWeb ? tryAgainLabel : openSettingsLabel;
+        onAction = kIsWeb
+            ? _startWorkout
+            : () => _openSettingsFromStart(Geolocator.openLocationSettings);
         break;
       case 'permission_denied':
-        title = isVi ? 'Cần Quyền Vị Trí' : 'Location Permission Needed';
-        message = isVi
-            ? 'Ứng dụng cần quyền vị trí để vẽ bản đồ và đo quãng đường chạy. Vui lòng cấp quyền truy cập vị trí.'
-            : 'Location permission is required to track your workout. Open Settings and allow location access.';
-        actionLabel = isVi
-            ? (kIsWeb ? 'Thử Lại' : 'Mở Cài Đặt')
-            : (kIsWeb ? 'Try Again' : 'Open Settings');
-        onAction = () async {
-          if (!kIsWeb) {
-            await Geolocator.openAppSettings();
-          }
-          if (!mounted) return;
-          await _startWorkout();
-        };
-        break;
       case 'permission_denied_forever':
-        title = isVi ? 'Quyền Vị Trí Bị Chặn' : 'Permission Blocked';
-        message = isVi
-            ? 'Quyền truy cập vị trí đang bị chặn vĩnh viễn. Vui lòng mở Cài đặt ứng dụng > Quyền > Vị trí để bật lại.'
-            : 'Location is permanently blocked. Open App Settings > Permissions > Location.';
-        actionLabel = isVi ? 'Mở Cài Đặt' : 'Open Settings';
-        onAction = () async {
-          if (!kIsWeb) {
-            await Geolocator.openAppSettings();
-          }
-          if (!mounted) return;
-          await _startWorkout();
-        };
+        final blocked = code == 'permission_denied_forever';
+        title = blocked
+            ? (isVi ? 'Quyền Vị Trí Bị Chặn' : 'Permission Blocked')
+            : (isVi ? 'Cần Quyền Vị Trí' : 'Location Permission Needed');
+        message = kIsWeb
+            ? (isVi
+                  ? 'Hãy cho phép trang web truy cập vị trí rồi thử lại.'
+                  : 'Allow location access for this website, then try again.')
+            : isIOS
+            ? (isVi
+                  ? 'Trong Cài đặt > Quyền riêng tư & Bảo mật > Dịch vụ định vị, chọn Aetron rồi chọn Khi dùng ứng dụng. Quay lại và nhấn Bắt đầu.'
+                  : 'Go to Settings > Privacy & Security > Location Services > Aetron. Choose While Using the App, then return and tap Start.')
+            : (isVi
+                  ? 'Trong Cài đặt của Aetron, chọn Quyền rồi cho phép truy cập Vị trí khi dùng ứng dụng. Quay lại và nhấn Bắt đầu.'
+                  : 'In Aetron Settings, open Permissions and allow Location while using the app. Return and tap Start.');
+        actionLabel = kIsWeb ? tryAgainLabel : openSettingsLabel;
+        onAction = kIsWeb
+            ? _startWorkout
+            : () => _openSettingsFromStart(Geolocator.openAppSettings);
         break;
       case 'activity_permission_denied':
-      case 'activity_permission_denied_forever':
         title = isVi ? 'Cần Quyền Cảm Biến Bước' : 'Motion Permission Needed';
         message = isVi
-            ? 'Ứng dụng cần quyền nhận diện chuyển động để đếm bước chân và ước tính calo khi GPS yếu.'
-            : 'Motion access is needed so indoor fallback can count your steps when GPS is weak.';
-        actionLabel = isVi ? 'Mở Cài Đặt' : 'Open Settings';
-        onAction = () async {
-          await openAppSettings();
-          if (!mounted) return;
-          await _startWorkout();
-        };
+            ? 'Cho phép truy cập dữ liệu chuyển động khi được hỏi để đếm bước khi GPS yếu.'
+            : 'When asked, allow motion access so Aetron can count steps when GPS is weak.';
+        actionLabel = tryAgainLabel;
+        onAction = _startWorkout;
+        break;
+      case 'activity_permission_denied_forever':
+        title = isVi ? 'Cần Quyền Cảm Biến Bước' : 'Motion Permission Needed';
+        message = isIOS
+            ? (isVi
+                  ? 'Bật Chuyển động & Thể chất trong Cài đặt của Aetron. Quay lại và nhấn Bắt đầu.'
+                  : 'Turn on Motion & Fitness in Aetron Settings. Return and tap Start.')
+            : (isVi
+                  ? 'Cho phép Hoạt động thể chất trong mục Quyền của Aetron. Quay lại và nhấn Bắt đầu.'
+                  : 'Allow Physical activity under Aetron Permissions. Return and tap Start.');
+        actionLabel = openSettingsLabel;
+        onAction = () => _openSettingsFromStart(openAppSettings);
         break;
       case 'gps_startup_lock_failed':
         title = isVi ? 'Chưa Bắt Được Tín Hiệu GPS' : 'GPS Signal Needed';
@@ -577,12 +595,6 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
     if (_navigatedSessionId == sessionId) return;
     _navigatedSessionId = sessionId;
 
-    final effectiveDistanceMeters = finalState.gpsAnalysis.validDistanceKm > 0
-        ? finalState.gpsAnalysis.validDistanceKm * 1000.0
-        : (finalState.gpsAnalysis.totalDistanceKm > 0
-              ? finalState.gpsAnalysis.totalDistanceKm * 1000.0
-              : finalState.distanceMeters);
-
     final routePointCandidates = <List<LatLng>>[
       finalState.filteredRoutePoints,
       finalState.smoothedRoutePoints,
@@ -615,9 +627,10 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
           trackingMode: finalState.trackingMode,
           durationSeconds: finalState.durationSeconds,
           movingTimeSeconds: finalState.movingTimeSeconds,
-          distanceMeters: effectiveDistanceMeters,
+          distanceMeters: finalState.distanceMeters,
           avgSpeedKmh: finalState.avgSpeedKmh,
           calories: finalState.caloriesBurned,
+          routeMatchMetricsJson: finalState.finalRouteMatchMetricsJson,
           steps: finalState.stepCount,
           gpsAnalysis: finalState.gpsAnalysis,
           routePoints: summaryRoutePoints,
@@ -845,7 +858,8 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
                             64, // Space below top bar
                             AetronBottomBar.horizontalPagePaddingOf(context),
                             bottomDockHeight +
-                                16, // Space above fixed bottom dock
+                                KineticTokens.segmentedControlHeight +
+                                KineticTokens.spaceXL,
                           ),
                           children: [
                             _CompactRecordingHud(
@@ -976,7 +990,9 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
                           target: widget.workoutTarget!,
                           distanceMeters: state.distanceMeters,
                           durationSeconds: state.durationSeconds,
-                          calories: state.caloriesBurned,
+                          calories: state.liveCaloriesAvailable == false
+                              ? null
+                              : state.caloriesBurned,
                           currentLang: currentLang,
                           accentColor: _activityAccent(widget.activityType),
                         );
@@ -1000,12 +1016,29 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
                 ),
               ),
 
-            // 5.1. Real-time Indoor-Outdoor Detection Pill (Observational)
-            if (!_isPreparingWorkout && !_isLargeMetricsMode)
-              Positioned(
-                left: 16,
-                bottom: bottomDockHeight + _kPanelMetricsHeight + 12,
-                child: IodDebugPill(isVi: currentLang == AppLanguage.vi),
+            if (!_isPreparingWorkout)
+              PositionedDirectional(
+                start: KineticTokens.spaceMD,
+                end: KineticTokens.spaceXXL + KineticTokens.spaceXL,
+                bottom:
+                    bottomDockHeight +
+                    (_isLargeMetricsMode ? 0 : _kPanelMetricsHeight) +
+                    KineticTokens.spaceSM,
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: kFieldBenchmarkMode && !_isLargeMetricsMode
+                      ? FittedBox(
+                          alignment: AlignmentDirectional.centerStart,
+                          fit: BoxFit.scaleDown,
+                          child: IodDebugPill(
+                            isVi: currentLang == AppLanguage.vi,
+                          ),
+                        )
+                      : WorkoutEnvironmentBadge(
+                          environmentHint: state.environmentHint,
+                          isVi: currentLang == AppLanguage.vi,
+                        ),
+                ),
               ),
 
             // 6. V5 BOTTOM PANEL — one flat panel (top radius 24) holding the
@@ -1056,7 +1089,9 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
                                 durationSeconds: state.durationSeconds,
                                 speedKmh: state.speedKmh,
                                 avgSpeedKmh: state.avgSpeedKmh,
-                                calories: state.caloriesBurned,
+                                calories: state.liveCaloriesAvailable == false
+                                    ? null
+                                    : state.caloriesBurned,
                                 activityType: widget.activityType,
                                 useMetricUnits: useMetricUnits,
                                 isVi: currentLang == AppLanguage.vi,
@@ -1288,7 +1323,9 @@ class _CompactRecordingHud extends ConsumerWidget {
             target: workoutTarget!,
             distanceMeters: state.distanceMeters,
             durationSeconds: state.durationSeconds,
-            calories: state.caloriesBurned,
+            calories: state.liveCaloriesAvailable == false
+                ? null
+                : state.caloriesBurned,
             isVi: isVi,
           ),
           const SizedBox(height: 10),
@@ -1300,7 +1337,9 @@ class _CompactRecordingHud extends ConsumerWidget {
           movingTimeSeconds: state.movingTimeSeconds,
           speedKmh: state.speedKmh,
           avgSpeedKmh: state.avgSpeedKmh,
-          calories: state.caloriesBurned,
+          calories: state.liveCaloriesAvailable == false
+              ? null
+              : state.caloriesBurned,
           stepCount: state.stepCount,
           cadenceSpm: state.currentCadenceSpm,
           activityType: activityType,
@@ -1380,7 +1419,7 @@ class _IntegratedTargetPill extends StatelessWidget {
   final WorkoutTarget target;
   final double distanceMeters;
   final int durationSeconds;
-  final int calories;
+  final int? calories;
   final bool isVi;
 
   const _IntegratedTargetPill({
@@ -1427,7 +1466,12 @@ class _IntegratedTargetPill extends StatelessWidget {
         targetLabel = isVi
             ? 'Mục tiêu: ${target.value.toInt()} kcal'
             : 'Target: ${target.value.toInt()} kcal';
-        final remKcal = (target.value - calories).clamp(
+        final availableCalories = calories;
+        if (availableCalories == null) {
+          remainingLabel = '—';
+          break;
+        }
+        final remKcal = (target.value - availableCalories).clamp(
           0,
           target.value.toInt(),
         );

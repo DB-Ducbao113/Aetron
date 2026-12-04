@@ -1,0 +1,25 @@
+diff --git a/lib/features/workout/presentation/screens/record/record_providers.dart b/lib/features/workout/presentation/screens/record/record_providers.dart
+index f2d00f9..1456884 100644
+--- a/lib/features/workout/presentation/screens/record/record_providers.dart
++++ b/lib/features/workout/presentation/screens/record/record_providers.dart
+@@ -1631,6 +1631,9 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
+   // Step updates
+   void _onStepUpdate(WorkoutStepUpdate update) {
+     if (state.activityType.toLowerCase() == 'cycling') return;
++    // StepTrackingService rebases raw counter resets within the same workout.
++    // A lower active-session total is an older or unsupported publication.
++    if (update.activeSessionSteps < _lastObservedActiveSensorSteps) return;
+     if (state.status == RecordingState.paused) {
+       _lastObservedActiveSensorSteps = update.activeSessionSteps;
+       state = state.copyWith(currentCadenceSpm: 0);
+@@ -1672,9 +1675,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
+     }
+     final changedMovingTime = movingTime != state.movingTimeSeconds;
+ 
+-    final rawDelta = update.activeSessionSteps >= _lastObservedActiveSensorSteps
+-        ? update.activeSessionSteps - _lastObservedActiveSensorSteps
+-        : math.max(0, update.deltaSteps);
++    final rawDelta = update.activeSessionSteps - _lastObservedActiveSensorSteps;
+     _lastObservedActiveSensorSteps = update.activeSessionSteps;
+     _lastSessionSteps = update.totalSessionSteps;
+ 

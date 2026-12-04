@@ -52,7 +52,9 @@ class TrajectorySegment {
 
 /// Stay Point Detection and Trajectory Segmentation Engine.
 ///
-/// Faithful reproduction of the seminal algorithm:
+/// Uses the stay-point principle from the following paper, with Aetron's
+/// activity thresholds, gap boundaries, minimum point count and end-of-trace
+/// handling:
 /// - Zheng, Zhang, Xie & Ma (2009). "Mining interesting locations and travel sequences
 ///   from GPS trajectories." In Proceedings of the 18th International Conference on
 ///   World Wide Web (WWW '09), pp. 791–800. DOI: 10.1145/1526709.1526816.
@@ -95,7 +97,7 @@ class StayPointSegmenter {
     final stayCentroids = <int, LatLng>{}; // startIndex -> centroid
     final stayEndIndices = <int, int>{}; // startIndex -> endIndex
 
-    // 1. Seminal Zheng (2009) Stay Point Detection Loop
+    // 1. Aetron stay-point scan with outage and end-of-trace handling
     var i = 0;
     while (i < n) {
       var j = i + 1;

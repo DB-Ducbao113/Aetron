@@ -1,0 +1,220 @@
+{
+  "protocol": "GLOBAL-WALK-CLOSURE-v1",
+  "checkout": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+  "development_checkpoint": "f2db2a27c4b6933df24b97175075600168bd1669",
+  "randomization_seed": 20261203,
+  "factors": {
+    "detector": [
+      "oak",
+      "oxford"
+    ],
+    "length": [
+      "renaudin",
+      "fallback"
+    ],
+    "cadence": [
+      "source",
+      "window"
+    ],
+    "lane": [
+      "gnss",
+      "environment"
+    ]
+  },
+  "all_cells": [
+    {
+      "id": "w-oak-renaudin-source-gnss",
+      "mode": "walking",
+      "detector": "oak",
+      "length": "renaudin",
+      "cadence": "source",
+      "lane": "gnss"
+    },
+    {
+      "id": "w-oak-renaudin-source-environment",
+      "mode": "walking",
+      "detector": "oak",
+      "length": "renaudin",
+      "cadence": "source",
+      "lane": "environment"
+    },
+    {
+      "id": "w-oak-renaudin-window-gnss",
+      "mode": "walking",
+      "detector": "oak",
+      "length": "renaudin",
+      "cadence": "window",
+      "lane": "gnss"
+    },
+    {
+      "id": "w-oak-renaudin-window-environment",
+      "mode": "walking",
+      "detector": "oak",
+      "length": "renaudin",
+      "cadence": "window",
+      "lane": "environment"
+    },
+    {
+      "id": "w-oak-fallback-source-gnss",
+      "mode": "walking",
+      "detector": "oak",
+      "length": "fallback",
+      "cadence": "source",
+      "lane": "gnss"
+    },
+    {
+      "id": "w-oak-fallback-source-environment",
+      "mode": "walking",
+      "detector": "oak",
+      "length": "fallback",
+      "cadence": "source",
+      "lane": "environment"
+    },
+    {
+      "id": "w-oak-fallback-window-gnss",
+      "mode": "walking",
+      "detector": "oak",
+      "length": "fallback",
+      "cadence": "window",
+      "lane": "gnss"
+    },
+    {
+      "id": "w-oak-fallback-window-environment",
+      "mode": "walking",
+      "detector": "oak",
+      "length": "fallback",
+      "cadence": "window",
+      "lane": "environment"
+    },
+    {
+      "id": "w-oxford-renaudin-source-gnss",
+      "mode": "walking",
+      "detector": "oxford",
+      "length": "renaudin",
+      "cadence": "source",
+      "lane": "gnss"
+    },
+    {
+      "id": "w-oxford-renaudin-source-environment",
+      "mode": "walking",
+      "detector": "oxford",
+      "length": "renaudin",
+      "cadence": "source",
+      "lane": "environment"
+    },
+    {
+      "id": "w-oxford-renaudin-window-gnss",
+      "mode": "walking",
+      "detector": "oxford",
+      "length": "renaudin",
+      "cadence": "window",
+      "lane": "gnss"
+    },
+    {
+      "id": "w-oxford-renaudin-window-environment",
+      "mode": "walking",
+      "detector": "oxford",
+      "length": "renaudin",
+      "cadence": "window",
+      "lane": "environment"
+    },
+    {
+      "id": "w-oxford-fallback-source-gnss",
+      "mode": "walking",
+      "detector": "oxford",
+      "length": "fallback",
+      "cadence": "source",
+      "lane": "gnss"
+    },
+    {
+      "id": "w-oxford-fallback-source-environment",
+      "mode": "walking",
+      "detector": "oxford",
+      "length": "fallback",
+      "cadence": "source",
+      "lane": "environment"
+    },
+    {
+      "id": "w-oxford-fallback-window-gnss",
+      "mode": "walking",
+      "detector": "oxford",
+      "length": "fallback",
+      "cadence": "window",
+      "lane": "gnss"
+    },
+    {
+      "id": "w-oxford-fallback-window-environment",
+      "mode": "walking",
+      "detector": "oxford",
+      "length": "fallback",
+      "cadence": "window",
+      "lane": "environment"
+    }
+  ],
+  "previous_cells": [
+    "w-oak-renaudin-source-gnss",
+    "w-oak-renaudin-source-environment",
+    "w-oak-renaudin-window-gnss",
+    "w-oak-renaudin-window-environment",
+    "w-oak-fallback-source-gnss",
+    "w-oak-fallback-source-environment",
+    "w-oak-fallback-window-gnss",
+    "w-oak-fallback-window-environment",
+    "w-oxford-renaudin-source-gnss",
+    "w-oxford-fallback-source-gnss"
+  ],
+  "cells": [
+    {
+      "id": "w-oxford-renaudin-source-environment",
+      "mode": "walking",
+      "detector": "oxford",
+      "length": "renaudin",
+      "cadence": "source",
+      "lane": "environment"
+    },
+    {
+      "id": "w-oxford-renaudin-window-gnss",
+      "mode": "walking",
+      "detector": "oxford",
+      "length": "renaudin",
+      "cadence": "window",
+      "lane": "gnss"
+    },
+    {
+      "id": "w-oxford-renaudin-window-environment",
+      "mode": "walking",
+      "detector": "oxford",
+      "length": "renaudin",
+      "cadence": "window",
+      "lane": "environment"
+    },
+    {
+      "id": "w-oxford-fallback-source-environment",
+      "mode": "walking",
+      "detector": "oxford",
+      "length": "fallback",
+      "cadence": "source",
+      "lane": "environment"
+    },
+    {
+      "id": "w-oxford-fallback-window-gnss",
+      "mode": "walking",
+      "detector": "oxford",
+      "length": "fallback",
+      "cadence": "window",
+      "lane": "gnss"
+    },
+    {
+      "id": "w-oxford-fallback-window-environment",
+      "mode": "walking",
+      "detector": "oxford",
+      "length": "fallback",
+      "cadence": "window",
+      "lane": "environment"
+    }
+  ],
+  "input_sha256": {
+    "walking": "30f2ce493b6f613d5a6e21112cbda5b69fec102a9c9f5f974c48ffe69e558e4b"
+  },
+  "previous_input_sha256": "059d78ed653f99c8c6cfa121cd43a7507a035e7900d572d1493b5c16e4056aa1"
+}

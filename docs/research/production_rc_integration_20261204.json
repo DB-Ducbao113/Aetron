@@ -1,0 +1,246 @@
+{
+  "date": "2026-12-04",
+  "branch": "release/production-rc",
+  "pr": {
+    "number": 16,
+    "base": "main",
+    "draft": true
+  },
+  "runtime_sha": "5dd94c251ccb0d0ae776239f980250e49a78a407",
+  "regression_ci_sha": "0ac483c4c2ab4e37bb2e244e0556c56c2f83eac1",
+  "parents": [
+    "48a2738f82010c608e07fe0eb579d5a50b8fd002",
+    "514005a2c732962bc6fb7afd82b3ea5242005996"
+  ],
+  "flutter": {
+    "sdk": "3.47.1",
+    "standard_runtime_pin": {
+      "passed": 1010,
+      "skipped": 6,
+      "failed": 0,
+      "failure_tests": [],
+      "success": true,
+      "sha256": "caa5b58347c3542f61bfcf89791f9cd791a4f595c140a635e7783354c14ef15b"
+    },
+    "full_regression_pin": {
+      "passed": 1036,
+      "skipped": 25,
+      "failed": 2,
+      "failure_tests": [
+        "Verify newly initialized phone database schema and write/read capability",
+        "Inspect live iPhone default.isar contents"
+      ],
+      "success": false,
+      "sha256": "cddcbb3ea1317a3509eac99b2987444aafedb12997e85789c6e5bddf359a061d"
+    },
+    "linux_fixture_focused": {
+      "passed": 16,
+      "failed": 0,
+      "sha256": "5933acaf2921f1bd44eb6fac37b42c3783a9dbd1f44bdcfadade0bef82c4c9cd"
+    },
+    "analyze": {
+      "issues": 0,
+      "sha256": "ce27ba793163c74fa438c06d62255a0a5c717938304895ffe4bda0b9f5d5cb51"
+    },
+    "release_config": {
+      "passed": 1,
+      "sha256": "ed4fbc12d14851f8cd3facc77f3f4cf54bf9a1661f825592656d12cf4e42aaa1"
+    }
+  },
+  "frozen_replay": {
+    "source_input_sha256": "a54e3668b2ccc08591a2025292ab676b2cabbe685be832b333b126352aa33aac",
+    "selections": {
+      "walking": "ex-w-15552",
+      "running": "ex-r-00108",
+      "cycling": "ex-c-00162"
+    },
+    "results": {
+      "post-results.jsonl": {
+        "rows": 1752,
+        "modes": {
+          "walking": 1044,
+          "running": 680,
+          "cycling": 28
+        },
+        "excluded": "host_record_save_us",
+        "differences": {},
+        "sha256": "a43ee4b73ad2c0112215d56a1d388d8550588b6fe5dbb4ca8cdf657c327d6ccb"
+      },
+      "post-client.jsonl": {
+        "rows": 1752,
+        "modes": {
+          "walking": 1044,
+          "running": 680,
+          "cycling": 28
+        },
+        "excluded": "host_record_save_us",
+        "differences": {
+          "row.worker_input.workout.client_research_result_json.audit.preprocessing_latency_us_per_sample": 334,
+          "row.worker_input.workout.client_research_result_json.session_id": 1752,
+          "row.worker_input.workout.id": 1752
+        },
+        "sha256": "d3fabe760eefe82139e16702542c074e5dacb9c2df1e2dce82d3248f073b6a7b"
+      }
+    },
+    "host_probe_sha256": {
+      "test/integrated_archive_host_replay_test.dart": "78cfa48caa1c96c666aac5d095693ef6d3fddac92c7f438b2ea0267a4cc8558c",
+      "lib/features/workout/presentation/screens/record/workout_session_finalizer.dart": "61aab0ee787c2ea7b90474a03b6d2f1b8821d90a638a55dc4fe39e9f3ae14d67",
+      "lib/core/services/final_replay_witness.dart": "458e4a6e1977465630447df96feb14c53c24ce5eed7ca4b91313909b6ad059b1"
+    }
+  },
+  "supabase": {
+    "local_cli": "2.121.0",
+    "migrations": 35,
+    "sql_suites_passed": 6,
+    "http_passed": true,
+    "deno_version": "2.9.7",
+    "deno_passed": 153,
+    "deno_failures": 0,
+    "dump_sha256": "4e26586c66a9849d9ad1b1a9a4f15ac88780f6561fee85aef3b81e30daa51815",
+    "restored_counts": {
+      "auth_users": 3,
+      "auth_identities": 3,
+      "profiles": 0,
+      "workouts": 3,
+      "gps": 67,
+      "step_intervals": 0,
+      "jobs": 3,
+      "job_logs": 6,
+      "gps_admission_observations": 0,
+      "migrations": 35
+    },
+    "restore_distinct_accounts": 2,
+    "restore_cross_owner_denied": true,
+    "production_metadata_only": true,
+    "resend_api_key_present": true,
+    "resend_from_email_present": false
+  },
+  "local_web": {
+    "routes": [
+      "/app",
+      "/app/",
+      "/terms",
+      "/terms/"
+    ],
+    "route_status": 200,
+    "release_js": true,
+    "chrome_pkce_mailpit": true,
+    "browser_log_sha256": "f8777eab1f99b78551df1fe80212347f8208b6f3551897edd8e1de926e945f8e"
+  },
+  "storage": {
+    "isar_main_to_candidate": true,
+    "sqlite_v6_queue": true,
+    "sqlite_v5_to_v6": true
+  },
+  "packaging": {
+    "app_version": "1.0.1+2",
+    "ios_export": "Apple Development",
+    "dev_ipa_sha256": "0a8b7ca6be24993160629d43076285ad6616974833deaaf9b018129fcd8252fa",
+    "ios_distribution_signed": false,
+    "android_distribution_signed": false,
+    "macos_release": "ad hoc",
+    "windows_linux_preserved": true
+  },
+  "ci": {
+    "first_run": {
+      "head": "5dd94c251ccb0d0ae776239f980250e49a78a407",
+      "run_id": 47253450536,
+      "url": "https://github.com/DB-Ducbao113/Aetron/actions/runs/47253450536",
+      "status": "completed",
+      "conclusion": "failure",
+      "jobs": [
+        {
+          "name": "Database migrations, lint and RLS tests",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Isar persistence and ownership on macOS",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Flutter analyze and test",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "name": "Dependency, secret and config scan",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Deno lint, type-check and test",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    "verified_run": {
+      "head": "0ac483c4c2ab4e37bb2e244e0556c56c2f83eac1",
+      "run_id": 47254377958,
+      "url": "https://github.com/DB-Ducbao113/Aetron/actions/runs/47254377958",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "name": "Deno lint, type-check and test",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Database migrations, lint and RLS tests",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Flutter analyze and test",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Dependency, secret and config scan",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Isar persistence and ownership on macOS",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    }
+  },
+  "log_sha256": {
+    "deno-lint.log": "b96cb4d492cdad4b9f5a89073dfb1663639a1f9df33fef4908cb903cd945b2ee",
+    "deno-check.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "deno-test.log": "dd1df82540767e8337800c43be6741349fcc86f273f587980e8e9ba90575630f",
+    "db-lint.log": "d44c1d2f2ca4b756a1dfeee466ad92e92c1961dc32b94bf348f2f33629300ad4",
+    "db-sql.log": "665ad298876d50002e00a25663dc411cf0bcf0572ae90a87bf5236512d5646ef",
+    "backend-http.log": "923762c48b165fc87e80cc9cfe31105df155380c97f1889dc5a7b48aec470df4",
+    "restore-auth.log": "28c951e4d08348e72092b05c7e504e3ea1a68c0b1092c63cf5eb370305c226b9",
+    "isar-seed.log": "6dfdad1a4ec816ceb67ab6fa0c55298ca4208d419d18b12699f0c2856fa42e6e",
+    "isar-upgrade.log": "358f97570d67ba9267ce82269c501781f8b118bd68f87d80308645a89d528609",
+    "sqlite-seed.log": "1dd79ef96d120a13c6a9e8d12b73deacb6dadf313583a69ccfad76bb38fa05e0",
+    "sqlite-v5.log": "8e724701f3ddbf1b66b7ee3aeb173af3243597b2abb4e1d5b1d115e78da22bcd",
+    "sqlite-v6.log": "8e724701f3ddbf1b66b7ee3aeb173af3243597b2abb4e1d5b1d115e78da22bcd",
+    "ios-release.log": "5f5619f3f835dda27aeb552cdddff242d2c6fdb31f65816d1cc1b1411227a9b3",
+    "ios-development.log": "ea3b22b9eb23424e1fc0269d0ec6343c724ec86a4552d4da2400cc5fd76f175f",
+    "ios-development-export.log": "99f6155948a3f51d32d1f24b70ebc6f5a83a06ce12f91d4676574906bf1070ea",
+    "android-production.log": "058e5228888b0da2c51845f6ec8e4ca4844b85a7b33c8b60333f95b17dff5adb",
+    "android-staging-dry-run.log": "031cd3e7ec434b53381affcb683dfdb0f917adc6b3ac0fa8c5ae5566c5159511",
+    "macos-release.log": "ad4181fb2c28b59971540a0f3a8b2de9822d12f49953e568d8cd72e260581cb7",
+    "web-clean-build.log": "6f2d830c3c0890b146b24d2c232ef22b01ff5422758d1cc190b1acc375d577f7",
+    "osv.json": "54345d5194d238b6017d0f3181f392109ce35023cc6b4bdfa8c134943dcb578e",
+    "trivy-ci.json": "76d758dd119e6fdfcda45da43b7e1d3868ca3fbb3bf045f55b30652d9bf4e73e"
+  },
+  "gates": {
+    "production": "BLOCKED",
+    "G08": "FAIL",
+    "G06_Z3": "BLOCKED",
+    "hosted": "BLOCKED",
+    "physical": "NOT_TESTED",
+    "store_upgrade": "BLOCKED",
+    "owner_release_authorization": "PENDING"
+  }
+}

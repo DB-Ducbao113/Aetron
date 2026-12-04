@@ -1,0 +1,239 @@
+{
+  "dataset": "OxIOD 2.0 Running",
+  "verified_member_crcs": true,
+  "tracks": [
+    {
+      "track": "OxIOD/running/data1/1",
+      "cohort": "imu_only_runtime",
+      "device": "OxIOD running phone",
+      "reference_m": null,
+      "vicon_synchronized_xy_path_m_context": 760.5324299530583,
+      "raw_imu_timing": {
+        "rows": 69059,
+        "missing_time": 0,
+        "first_ms": 0.0,
+        "last_ms": 691150.0,
+        "negative_time": 0,
+        "after_end": 0,
+        "duplicate_time": 6,
+        "reversals": 42,
+        "in_window": 69059,
+        "median_hz": 100.0,
+        "max_internal_gap_s": 0.02,
+        "gap_s_including_edges": 0.0
+      },
+      "synchronized_imu_rows": 69115,
+      "distinct_synchronized_imu_timestamps": 1,
+      "vicon_synchronized_rows": 69115,
+      "raw_vicon_rows": 141389,
+      "native_steps": false,
+      "phone_gnss": false,
+      "source_sha256": {
+        "raw_imu": "f085a6f11c82d6ca3d94356564fd15f2132bdab939bdfa7d2d05947dc2cfa66d",
+        "raw_vi": "5b3ca84544ad0d200d73b9be002e913190d1b2785fce88a20dd27753dc86fa01",
+        "syn_imu": "14d96bbfda826b2dfb6240cda1b996d66b770d13aa643860c3ae1d5ba49b0ecc",
+        "syn_vi": "9d84b680d39df0cce38a31d5d9c99303027d00d29215d0c2da1c1690e34aabce"
+      }
+    },
+    {
+      "track": "OxIOD/running/data1/2",
+      "cohort": "imu_only_runtime",
+      "device": "OxIOD running phone",
+      "reference_m": null,
+      "vicon_synchronized_xy_path_m_context": 719.2988506712583,
+      "raw_imu_timing": {
+        "rows": 62291,
+        "missing_time": 0,
+        "first_ms": 0.0,
+        "last_ms": 623440.0,
+        "negative_time": 0,
+        "after_end": 0,
+        "duplicate_time": 5,
+        "reversals": 50,
+        "in_window": 62291,
+        "median_hz": 100.0,
+        "max_internal_gap_s": 0.02,
+        "gap_s_including_edges": 0.0
+      },
+      "synchronized_imu_rows": 62344,
+      "distinct_synchronized_imu_timestamps": 1,
+      "vicon_synchronized_rows": 62344,
+      "raw_vicon_rows": 126906,
+      "native_steps": false,
+      "phone_gnss": false,
+      "source_sha256": {
+        "raw_imu": "4b0705bf0664611abb20c6c6c6866152d6e856e07a609c40ba85a1bd969af1e1",
+        "raw_vi": "52e11a14875a0188ebcd520d091f5cb8005d4924a56050d1e9b18d0ee6c5eddc",
+        "syn_imu": "46f02dd8cca01208e62971ad36e849a0b99b085cad84a98756532f45bf1bde49",
+        "syn_vi": "b843327d5561a322d660227adbbae7f77ba65546df96c414cd66d53fdcaffa71"
+      }
+    },
+    {
+      "track": "OxIOD/running/data1/3",
+      "cohort": "imu_only_runtime",
+      "device": "OxIOD running phone",
+      "reference_m": null,
+      "vicon_synchronized_xy_path_m_context": 664.810939557541,
+      "raw_imu_timing": {
+        "rows": 59433,
+        "missing_time": 0,
+        "first_ms": 0.0,
+        "last_ms": 594820.0,
+        "negative_time": 0,
+        "after_end": 0,
+        "duplicate_time": 6,
+        "reversals": 56,
+        "in_window": 59433,
+        "median_hz": 100.0,
+        "max_internal_gap_s": 0.02,
+        "gap_s_including_edges": 0.0
+      },
+      "synchronized_imu_rows": 58972,
+      "distinct_synchronized_imu_timestamps": 1,
+      "vicon_synchronized_rows": 58972,
+      "raw_vicon_rows": 120207,
+      "native_steps": false,
+      "phone_gnss": false,
+      "source_sha256": {
+        "raw_imu": "0e51e4b17a41458ce16973d64f5e18f96c5a5c6aa5da2bd656da32bf4941abc9",
+        "raw_vi": "9752f2e4576390b33770ae86973100bf77274b36a1d2bcc3762918f61b793ea3",
+        "syn_imu": "72e991fab5df4ac319651ff9fcbffd744bfa1a3d1262a5a280103c12f5267cce",
+        "syn_vi": "6aad32f51bba9b5f7b6095ae6267d4706cc21cb1ca65454f6eaea48cedbb5146"
+      }
+    },
+    {
+      "track": "OxIOD/running/data1/4",
+      "cohort": "imu_only_runtime",
+      "device": "OxIOD running phone",
+      "reference_m": null,
+      "vicon_synchronized_xy_path_m_context": 678.7042690343513,
+      "raw_imu_timing": {
+        "rows": 60443,
+        "missing_time": 0,
+        "first_ms": 0.0,
+        "last_ms": 604930.0,
+        "negative_time": 0,
+        "after_end": 0,
+        "duplicate_time": 5,
+        "reversals": 76,
+        "in_window": 60443,
+        "median_hz": 100.0,
+        "max_internal_gap_s": 0.02,
+        "gap_s_including_edges": 0.0
+      },
+      "synchronized_imu_rows": 60323,
+      "distinct_synchronized_imu_timestamps": 1,
+      "vicon_synchronized_rows": 60323,
+      "raw_vicon_rows": 122809,
+      "native_steps": false,
+      "phone_gnss": false,
+      "source_sha256": {
+        "raw_imu": "444cdb6e7ef3a0391995da860c0b7f8a467478a4fc1c44aaa3e9cdf7304fd696",
+        "raw_vi": "9613a346ea2fb897e12ea4934c01d4e26ab97eac57d65698db7a5adca2e89371",
+        "syn_imu": "a6dd696c19311ee0c845f7ce20a2c84295374a773646593c16dc73ddc34bd993",
+        "syn_vi": "fa162cbb1da6cca6534f24b50247dcad653e3c373fdc1cad043256568b50a958"
+      }
+    },
+    {
+      "track": "OxIOD/running/data1/5",
+      "cohort": "imu_only_runtime",
+      "device": "OxIOD running phone",
+      "reference_m": null,
+      "vicon_synchronized_xy_path_m_context": 765.710605428433,
+      "raw_imu_timing": {
+        "rows": 61977,
+        "missing_time": 0,
+        "first_ms": 0.0,
+        "last_ms": 620280.0,
+        "negative_time": 0,
+        "after_end": 0,
+        "duplicate_time": 7,
+        "reversals": 47,
+        "in_window": 61977,
+        "median_hz": 100.0,
+        "max_internal_gap_s": 0.02,
+        "gap_s_including_edges": 0.0
+      },
+      "synchronized_imu_rows": 61858,
+      "distinct_synchronized_imu_timestamps": 1,
+      "vicon_synchronized_rows": 61858,
+      "raw_vicon_rows": 124391,
+      "native_steps": false,
+      "phone_gnss": false,
+      "source_sha256": {
+        "raw_imu": "89abda9acd536b4ab5a176327f22505c64f0e6181dc98dde79f8d5bbcc5ebf64",
+        "raw_vi": "8bb8806d672bf19fde115165b94be6f6fdd3fceb1ad140e7917d214e524cc2ea",
+        "syn_imu": "c30c91239eace053cd138620a2a1d3aec4cc2661983e0f0c7c8351efe778f4f0",
+        "syn_vi": "71b1f33aeedb603ce90f14fc92f9920c9ae48fedbd4255b02e192b71d10b3f7e"
+      }
+    },
+    {
+      "track": "OxIOD/running/data1/6",
+      "cohort": "imu_only_runtime",
+      "device": "OxIOD running phone",
+      "reference_m": null,
+      "vicon_synchronized_xy_path_m_context": 373.29803538723166,
+      "raw_imu_timing": {
+        "rows": 30413,
+        "missing_time": 0,
+        "first_ms": 0.0,
+        "last_ms": 304370.0,
+        "negative_time": 0,
+        "after_end": 0,
+        "duplicate_time": 2,
+        "reversals": 35,
+        "in_window": 30413,
+        "median_hz": 100.0,
+        "max_internal_gap_s": 0.02,
+        "gap_s_including_edges": 0.0
+      },
+      "synchronized_imu_rows": 30267,
+      "distinct_synchronized_imu_timestamps": 1,
+      "vicon_synchronized_rows": 30267,
+      "raw_vicon_rows": 62236,
+      "native_steps": false,
+      "phone_gnss": false,
+      "source_sha256": {
+        "raw_imu": "3d9fbc77a29a4dd050d30f1828ff482a1f6bb4cadca673c14769b215e76c841a",
+        "raw_vi": "78f239a110e9133f4cb2549b8803b853d1506df1c1de387279192ca8dc936ffe",
+        "syn_imu": "cfb34ccd2d7bff3d64ac3523edcb38e7f776f4210f3505fd71c2a4e8cce726c6",
+        "syn_vi": "046b31fe380621c984736cc1ae000e3108b22019888e50f677f3c140cc0d51e2"
+      }
+    },
+    {
+      "track": "OxIOD/running/data1/7",
+      "cohort": "imu_only_runtime",
+      "device": "OxIOD running phone",
+      "reference_m": null,
+      "vicon_synchronized_xy_path_m_context": 393.0552109662625,
+      "raw_imu_timing": {
+        "rows": 30431,
+        "missing_time": 0,
+        "first_ms": 0.0,
+        "last_ms": 304560.0,
+        "negative_time": 0,
+        "after_end": 0,
+        "duplicate_time": 0,
+        "reversals": 46,
+        "in_window": 30431,
+        "median_hz": 100.0,
+        "max_internal_gap_s": 0.02,
+        "gap_s_including_edges": 0.0
+      },
+      "synchronized_imu_rows": 30286,
+      "distinct_synchronized_imu_timestamps": 1,
+      "vicon_synchronized_rows": 30286,
+      "raw_vicon_rows": 62767,
+      "native_steps": false,
+      "phone_gnss": false,
+      "source_sha256": {
+        "raw_imu": "ad14170ba31631d2a44478185cd3f2edb86b744658e8ccdcf2b4fd7c94e5d940",
+        "raw_vi": "88911c820c32375739e169933d8bdca007a921945efeb114c22542fbc4bc9c5f",
+        "syn_imu": "14ba99fb949578e43d6ee39c5ad6dad92d8197d0bd0bda5050b6d1908837934e",
+        "syn_vi": "c33cd7315ec5d99248e9d1f80ef2bd71e9548a46168ca9c1131aa75c584523ff"
+      }
+    }
+  ],
+  "pre": "52b774a877fb0898836e82a51ec6a774a5af9246",
+  "post": "e595ff1e5e73261fb936e01d85b53a6487e49dea"
+}

@@ -1,0 +1,89 @@
+{
+  "fixture_id": "wp16-s2-raw-ack-v1",
+  "created_date": "2026-12-01",
+  "baseline_commit": "7185a35b2db60b82feeb4494b21a4fd1f07218cf",
+  "runtime_pin": "965f9c10da79d72a75ccc040bd2b8f1cb9772a81",
+  "origin_utc": "2026-12-01T00:00:00.000Z",
+  "cases": [
+    {
+      "id": "S2-A-delayed-older-inflight",
+      "description": "Batch [T+10s, T+20s] starts live flush; delayed older point T+15s persists to Isar while upload is in-flight. After batch 1 succeeds, T+15s must stay isSynced=false and upload on next flush.",
+      "workout_id": "s2-a-workout",
+      "initial_batch": [
+        { "offset_s": 10, "lat": 10.00010, "lng": 106.00010 },
+        { "offset_s": 20, "lat": 10.00020, "lng": 106.00020 }
+      ],
+      "inflight_arrival": { "offset_s": 15, "lat": 10.00015, "lng": 106.00015 },
+      "expected": {
+        "after_flush1_synced_offsets_s": [10, 20],
+        "after_flush1_unsynced_offsets_s": [15],
+        "after_flush2_total_uploaded_offsets_s": [10, 20, 15],
+        "after_flush2_unsynced_count": 0
+      }
+    },
+    {
+      "id": "S2-B-unsorted-capture-batch",
+      "description": "Un-uploaded T+5s exists in Isar; live memory batch contains unsorted [T+20s, T+10s] where last.timestamp=10s < 20s. After flush 1, both 20s and 10s must be synced while 5s remains unsynced.",
+      "workout_id": "s2-b-workout",
+      "preexisting_isar_point": { "offset_s": 5, "lat": 10.00005, "lng": 106.00005 },
+      "unsorted_memory_batch": [
+        { "offset_s": 20, "lat": 10.00020, "lng": 106.00020 },
+        { "offset_s": 10, "lat": 10.00010, "lng": 106.00010 }
+      ],
+      "expected": {
+        "after_flush1_synced_offsets_s": [10, 20],
+        "after_flush1_unsynced_offsets_s": [5],
+        "flush2_uploaded_offsets_s": [5],
+        "after_flush2_unsynced_count": 0
+      }
+    },
+    {
+      "id": "S2-C-partial-failure-retry-custody",
+      "description": "Upload failure mid-flight retains memory queue and Isar unsynced rows, blocks flushForFinalization/enqueueProcessing, then retry uploads exact pending rows once.",
+      "workout_id": "s2-c-workout",
+      "points": [
+        { "offset_s": 10, "lat": 10.00010, "lng": 106.00010 },
+        { "offset_s": 20, "lat": 10.00020, "lng": 106.00020 },
+        { "offset_s": 30, "lat": 10.00030, "lng": 106.00030 }
+      ],
+      "expected": {
+        "during_outage_drained": false,
+        "during_outage_unsynced_count": 3,
+        "during_outage_enqueue_calls": 0,
+        "after_retry_drained": true,
+        "after_retry_uploaded_offsets_s": [10, 20, 30],
+        "after_retry_unsynced_count": 0
+      }
+    },
+    {
+      "id": "S2-D-conflict-and-cross-workout-isolation",
+      "description": "Same-timestamp conflicting coordinates in one workout acknowledge only the uploaded row ID; flushing workout A never marks workout B rows synced.",
+      "workout_a": "s2-d-workout-a",
+      "workout_b": "s2-d-workout-b",
+      "workout_a_uploaded": { "offset_s": 10, "lat": 10.00010, "lng": 106.00010 },
+      "workout_a_conflict_inflight": { "offset_s": 10, "lat": 10.00090, "lng": 106.00090 },
+      "workout_b_points": [
+        { "offset_s": 10, "lat": 11.00010, "lng": 107.00010 },
+        { "offset_s": 20, "lat": 11.00020, "lng": 107.00020 }
+      ],
+      "expected": {
+        "after_a_flush1_a_unsynced_lat": [10.00090],
+        "after_a_flush1_b_unsynced_count": 2,
+        "after_a_flush2_a_unsynced_count": 0,
+        "after_a_flush2_b_unsynced_count": 2
+      }
+    },
+    {
+      "id": "S2-E-local-insert-ack-race",
+      "description": "Live point T+10s begins remote upload while its Isar insert is still pending; un-uploaded T+5s already exists in Isar. Coordinator must await exact persisted ID, mark only T+10s synced, and leave T+5s unsynced.",
+      "workout_id": "s2-e-workout",
+      "preexisting_isar_point": { "offset_s": 5, "lat": 10.00005, "lng": 106.00005 },
+      "raced_live_point": { "offset_s": 10, "lat": 10.00010, "lng": 106.00010 },
+      "expected": {
+        "after_flush1_synced_offsets_s": [10],
+        "after_flush1_unsynced_offsets_s": [5],
+        "after_flush2_unsynced_count": 0
+      }
+    }
+  ]
+}

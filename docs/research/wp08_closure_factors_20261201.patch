@@ -1,0 +1,146 @@
+diff --git a/lib/core/services/sensor/xu_running_step_detector.dart b/lib/core/services/sensor/xu_running_step_detector.dart
+index 417c06a..5db4817 100644
+--- a/lib/core/services/sensor/xu_running_step_detector.dart
++++ b/lib/core/services/sensor/xu_running_step_detector.dart
+@@ -31,6 +31,9 @@ class XuRunningStepDetector {
+     return taps.map((v) => v / sum).toList(growable: false);
+   }
+
++  // Diagnostic readout in the isolated research worktree only.
++  int get closurePendingStep => _pendingTime == null ? 0 : 1;
++
+   void reset() {
+     _raw.clear();
+     _spectrum.clear();
+diff --git a/test/xu_published_step_benchmark_test.dart b/test/xu_published_step_benchmark_test.dart
+index da4bf4b..0404ea9 100644
+--- a/test/xu_published_step_benchmark_test.dart
++++ b/test/xu_published_step_benchmark_test.dart
+@@ -26,7 +26,8 @@ const _unconstrained = [
+ void main() {
+   final fixedGrid =
+       Platform.environment['AETRON_XU_FIXED_GRID_DIAGNOSTIC'] == 'true';
+-  if (fixedGrid) {
++  final closure = Platform.environment['AETRON_XU_CLOSURE_FACTORS'] == 'true';
++  if (fixedGrid || closure) {
+     test('Fixed Xu input-grid stationary control, seed 42', () {
+       final rng = math.Random(42);
+       final samples = <_Sample>[];
+@@ -47,7 +48,24 @@ void main() {
+         observed,
+         reason: 'Fixture already lies on the 50 Hz grid',
+       );
+-      stdout.writeln(jsonEncode({'stationary_control_steps': regular}));
++      final runtime = XuRunningStepDetector();
++      final runtimeCount = samples.fold<int>(
++        0,
++        (count, row) =>
++            count + runtime.addSample(row.$1, row.$2, row.$3, row.$4).length,
++      );
++      stdout.writeln(
++        jsonEncode({
++          'stationary_control_steps': regular,
++          if (closure) ...{
++            'observed_offline': observed,
++            for (final factor in _OfflineClosureFactor.values)
++              factor.name: _detectPublishedSteps(samples, factor: factor),
++            'runtime': runtimeCount,
++            'runtime_terminal': runtimeCount + runtime.closurePendingStep,
++          },
++        }),
++      );
+     });
+   }
+   for (final (condition, variable, reference) in [
+@@ -93,6 +111,14 @@ void main() {
+               'reference_steps': truth,
+               'table5_reference_steps': tableTruth,
+               'paper_offline_steps': offline,
++              if (closure) ...{
++                for (final factor in _OfflineClosureFactor.values)
++                  factor.name: _detectPublishedSteps(samples, factor: factor),
++                if (mixed || g == 2) ...{
++                  'runtime_baseline': running,
++                  'runtime_terminal': running + xu.closurePendingStep,
++                },
++              },
+               if (fixedGrid)
+                 'offline_fixed_50hz_steps': _detectPublishedSteps(
+                   samples,
+@@ -200,7 +226,13 @@ List<double> _resampleMagnitude(
+   return output;
+ }
+
+-int _detectPublishedSteps(List<_Sample> samples, {bool fixedGrid = false}) {
++enum _OfflineClosureFactor { mirrorFir, constantTableCap, nonOverlapFrontier }
++
++int _detectPublishedSteps(
++  List<_Sample> samples, {
++  bool fixedGrid = false,
++  _OfflineClosureFactor? factor,
++}) {
+   const second = 1000000;
+   const spectrumLength = 256;
+   final sourceTimes = [for (final (time, _, _, _) in samples) time];
+@@ -225,20 +257,33 @@ int _detectPublishedSteps(List<_Sample> samples, {bool fixedGrid = false}) {
+   final firSum = fir.reduce((a, b) => a + b);
+   // Center the two filters on the same timestamp. At either edge, repeat
+   // the nearest sample. The article does not specify boundary padding.
+-  List<double> smooth(List<double> weights, double weightSum) {
++  List<double> smooth(
++    List<double> weights,
++    double weightSum, {
++    bool mirror = false,
++  }) {
+     final half = weights.length ~/ 2;
+     return List.generate(magnitude.length, (i) {
+       var sum = 0.0;
+       for (var j = 0; j < weights.length; j++) {
+-        sum +=
+-            magnitude[(i + j - half).clamp(0, magnitude.length - 1)] *
+-            weights[j];
++        final requested = i + j - half;
++        final last = magnitude.length - 1;
++        final index = mirror
++            ? (requested < 0
++                  ? -requested
++                  : (requested > last ? 2 * last - requested : requested))
++            : requested.clamp(0, last);
++        sum += magnitude[index] * weights[j];
+       }
+       return sum / weightSum;
+     });
+   }
+
+-  final filtered = smooth(fir, firSum);
++  final filtered = smooth(
++    fir,
++    firSum,
++    mirror: factor == _OfflineClosureFactor.mirrorFir,
++  );
+   final averaged = smooth(List.filled(15, 1.0), 15);
+   final peaks = <_Peak>[];
+   var windowEnd = 1;
+@@ -276,7 +321,10 @@ int _detectPublishedSteps(List<_Sample> samples, {bool fixedGrid = false}) {
+         ? 11.0
+         : 11.6;
+     for (var i = start; i < windowEnd; i++) {
+-      if (_isPeak(averaged, i)) threshold = math.min(threshold, averaged[i]);
++      if (factor != _OfflineClosureFactor.constantTableCap &&
++          _isPeak(averaged, i)) {
++        threshold = math.min(threshold, averaged[i]);
++      }
+     }
+     int? lastPeak;
+     for (var i = start; i < windowEnd; i++) {
+@@ -289,7 +337,9 @@ int _detectPublishedSteps(List<_Sample> samples, {bool fixedGrid = false}) {
+         lastPeak = i;
+       }
+     }
+-    start = lastPeak == null ? start + 2 : lastPeak + 1;
++    start = factor == _OfflineClosureFactor.nonOverlapFrontier
++        ? windowEnd
++        : (lastPeak == null ? start + 2 : lastPeak + 1);
+   }
+   // Section 3.2 compares close candidates across window boundaries too.
+   _Peak? pending;

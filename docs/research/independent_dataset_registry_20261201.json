@@ -1,0 +1,577 @@
+{
+  "schema_version": 1,
+  "review_date": "2026-12-01",
+  "audit_base": "7185a35b2db60b82feeb4494b21a4fd1f07218cf",
+  "evidence_type": "primary_metadata_eligibility_review",
+  "g04_status": "NOT SUBMITTED FOR EXECUTION",
+  "z3_status": "BLOCKED",
+  "z3_approved_membership": [],
+  "algorithm_scores_generated": 0,
+  "p0_exposure_manifest": {
+    "path": "docs/research/p0_holdout_membership_20261201.json",
+    "git_blob_id": "bb7fbf3457947c606a98ded71961e5b0c4f72f1c",
+    "quarantine_ids": [
+      "TU_WIEN_WALK",
+      "TU_WIEN_CYCLE",
+      "PEDROAM",
+      "SNAPPERGPS",
+      "HERVANTA",
+      "OXFORD_WPD",
+      "CAMBRIDGE_BRAJDIC_HARLE",
+      "PEDEVAL",
+      "XU",
+      "SHAKEUNLOCK",
+      "HAPT",
+      "ULISS",
+      "SLEDATASET2",
+      "RBDS",
+      "STAGA",
+      "CIOD",
+      "HAR_PMD",
+      "ADVIO",
+      "SEATTLE",
+      "OXWALK",
+      "NANTES_MIMIR",
+      "WANG_STRIDE",
+      "OPENSHOE_SQUARE2",
+      "AETRON_HISTORICAL_FIXTURES",
+      "SYNTHETIC_AND_SPECIFICATION"
+    ],
+    "roles_inherited": true
+  },
+  "claim_status": {
+    "running_steps": {
+      "z3": "BLOCKED",
+      "affected_wps": [
+        "WP-08",
+        "WP-10",
+        "WP-11"
+      ],
+      "reason": "No scoped independent iPhone raw IMU plus bilateral whole-bout running reference and eligible groups."
+    },
+    "stationary_non_locomotion": {
+      "z3": "BLOCKED",
+      "affected_wps": [
+        "WP-05",
+        "WP-08",
+        "WP-09"
+      ],
+      "reason": "No continuous validated negative iPhone protocol paired with true locomotion and required GNSS quality."
+    },
+    "running_gnss": {
+      "z3": "BLOCKED",
+      "affected_wps": [
+        "WP-02",
+        "WP-03",
+        "WP-04",
+        "WP-05",
+        "WP-06"
+      ],
+      "reason": "No paired consumer iPhone Running fixes and independently timed positional or surveyed course truth on verified groups."
+    },
+    "synchronized_gnss_outage": {
+      "z3": "BLOCKED",
+      "affected_wps": [
+        "WP-04",
+        "WP-14"
+      ],
+      "reason": "No eligible same-device native input contract with validated synchronization, lever arm and independent trajectory."
+    },
+    "exercise_stop_resume": {
+      "z3": "BLOCKED",
+      "affected_wps": [
+        "WP-12"
+      ],
+      "reason": "No verified seconds-scale exercise STOP and resume labels matched to compatible causal iPhone input on eligible groups."
+    }
+  },
+  "pre_evaluation_grouping": {
+    "key_graph": [
+      "participant",
+      "original acquisition/session",
+      "physical device unit",
+      "repeated route/reference",
+      "synchronized recorder",
+      "identical/trimmed stream",
+      "overlapping derived window"
+    ],
+    "partition_unit": "connected_component",
+    "allocation_stage": "before normalization, warm-up, windowing and dropout masking",
+    "unknown_links": "quarantine connected group pending verified provenance",
+    "inherit_exposure": true,
+    "reference_inference_access": false,
+    "review": "Freeze membership, clocks/frames, baselines, metrics, denominators, tolerances and guardrails under P0. Require G04 approval before candidate scoring. Seal Z3 membership with referee and freeze candidate before evaluation."
+  },
+  "sources": [
+    {
+      "id": "MAREA",
+      "name": "Movement Analysis in Real-world Environments using Accelerometers",
+      "release": "Published lab release tied to 10.1016/j.gaitpost.2016.09.023; catalogue revision 4814; archive revision unknown",
+      "access": "Download link issued by email after release agreement and registration; no archive accessed",
+      "data_rights": "Lab Release Agreement and Terms of Usage; redistribution rights and exact agreement revision unverified",
+      "primary_sources": [
+        {
+          "label": "Author catalogue, activity table, Ground Truth and Release Agreement",
+          "url": "https://mw.hh.se/caisr/index.php?title=Gait_database&oldid=4814"
+        },
+        {
+          "label": "Khandelwal and Wickström (2017)",
+          "url": "https://doi.org/10.1016/j.gaitpost.2016.09.023"
+        }
+      ],
+      "mode_coverage": [
+        "walking",
+        "running"
+      ],
+      "sensor_inputs": "20 adults; Shimmer3 tri-axis accelerometers at 128 Hz (waist, wrist, both ankles).",
+      "reference": "Per-foot heel-strike/toe-off event indices from shoe FSRs hardware-synchronized to the respective ankle logger. Waist and ankle are not perfectly synchronized.",
+      "grouping": "Sub1–Sub11 indoor and Sub12–Sub20 outdoor. Link all subject trials, placements, devices and repetitions. Physical unit provenance pending.",
+      "prior_exposure": "WP08_RESULTS_20261201.md documents catalogue/access review, with no scored MAREA trace identified.",
+      "eligibility_disposition": "COMPONENT_CANDIDATE_GATED",
+      "claim_scope": {
+        "running_steps": "Running event/count component in instrumented accelerometer domain."
+      },
+      "unresolved": [
+        "Archive access and rights",
+        "Physical-device unit grouping",
+        "Bilateral absolute timing and cross-logger offset/drift",
+        "Event definition for non-heel running contacts",
+        "Handheld iPhone equivalence and whole-bout count support"
+      ],
+      "packages": [],
+      "protected_membership_approved": false
+    },
+    {
+      "id": "APPLE_WATCH_FORCE_PLATE",
+      "name": "A Multi-Modal Dataset for Ground Reaction Force Estimation Using Consumer Wearable Sensors",
+      "release": "Zenodo 17376717 v1.0; concept 17376716",
+      "access": "Open deposit metadata and listed 166 MB archive; sensor archive not accessed",
+      "data_rights": "Conflicting statements: CC BY 4.0 in original descriptor, CC0 in release API. Use and redistribution pending author clarification.",
+      "primary_sources": [
+        {
+          "label": "Original scientific data descriptor, Methods and Data Availability",
+          "url": "https://doi.org/10.1038/s41597-026-07183-6"
+        },
+        {
+          "label": "Published Zenodo version metadata",
+          "url": "https://zenodo.org/api/records/17376717"
+        },
+        {
+          "label": "Author README and trial manifest",
+          "url": "https://github.com/ParvinGhaffarzadeh/Apple-Watches-and-Force-Plate-dataset"
+        }
+      ],
+      "mode_coverage": [
+        "walking",
+        "jogging",
+        "running",
+        "heel drop",
+        "step drop"
+      ],
+      "sensor_inputs": "Apple Watch Series 5+ wrist and waist accelerometer/gyro at about 100 Hz. Authors list 492 validated trials, 395 triad-complete, across 10 healthy adults.",
+      "reference": "AMTI OR6-7 force plate at 1000 Hz, targeted ground contacts. Devices started sequentially; author-aligned records cannot establish OS callback latency.",
+      "grouping": "Connect all paired and incomplete sensor trials by participant, test and original plate/watch units. Device serial mapping unavailable in reviewed metadata.",
+      "prior_exposure": "No data use identified in tracked research at the pinned base. Off-repo and maintainer exposure remain unconfirmed.",
+      "eligibility_disposition": "COMPONENT_CANDIDATE_GATED",
+      "claim_scope": {
+        "running_steps": "Wearable running contact timing with force reference, conditional on reference coverage and alignment."
+      },
+      "unresolved": [
+        "License conflict",
+        "Wearable input differs from iPhone",
+        "Whole-bout bilateral foot count not established",
+        "Absolute alignment bounds and physical hardware unit inventory"
+      ],
+      "packages": [
+        {
+          "name": "Dataset.zip",
+          "size_bytes": 166259083,
+          "publisher_md5": "cc354ea010f622572a24ccd3e6dfd5a9",
+          "locally_byte_verified": false,
+          "local_sha256": null,
+          "scope": "dataset_archive"
+        }
+      ],
+      "protected_membership_approved": false
+    },
+    {
+      "id": "MATEY_SANZ_TUG",
+      "name": "Smartphone and smartwatch inertial measurements from heterogeneous subjects for human activity recognition",
+      "release": "Zenodo 8398688 v1.0.0-r1; concept 8199665; author Git tag commit 25bcf905596d44bdb689e4c26d6cc6caff8956a3",
+      "access": "Open deposit; release URL served archive bytes, complete archive checksum not locally verified at review time",
+      "data_rights": "CC BY 4.0 for dataset; Apache-2.0 for utility code",
+      "primary_sources": [
+        {
+          "label": "Original data article Table 1, Table 6 and §§3.2–4",
+          "url": "https://doi.org/10.1016/j.dib.2023.109809"
+        },
+        {
+          "label": "Zenodo version files, provenance and license",
+          "url": "https://zenodo.org/records/8398688"
+        },
+        {
+          "label": "Author README at v1.0.0-r1 tag commit",
+          "url": "https://github.com/GeoTecINIT/sp-sw-har-dataset/blob/25bcf905596d44bdb689e4c26d6cc6caff8956a3/README.md"
+        }
+      ],
+      "mode_coverage": [
+        "seated",
+        "standing up",
+        "walking",
+        "turning",
+        "sitting down"
+      ],
+      "sensor_inputs": "Xiaomi Poco X3 Pro (M2102J20SG) in left pocket and TicWatch Pro 3 GPS (WH12018) on left wrist. Nominal 100 Hz accelerometer and gyro, Unix-ms sample timestamps; 223 executions from 23 participants.",
+      "reference": "Manual frame-level labelling from 60 fps Poco F2 Pro video with clocks NTP-synchronized. Paper §4 reports repeated video frames and up to three sensor samples of possible mismatch. Videos are private. Wall-clock stamps and annotations do not observe native delivery.",
+      "grouping": "sXX subject and YY execution across paired sp/sw CSVs. Paper describes one set of collection devices. Treat whole release as a provisional linked group until a confirmed hardware inventory.",
+      "prior_exposure": "No data use identified in tracked research at the pinned base. Off-repo and maintainer exposure remain unconfirmed.",
+      "eligibility_disposition": "COMPONENT_CANDIDATE",
+      "claim_scope": {
+        "stationary_non_locomotion": "Controlled seated and sit/stand negatives.",
+        "exercise_stop_resume": "Controlled seated/walk/turn transitions only after independently validating label boundaries."
+      },
+      "unresolved": [
+        "Residual clock-to-video alignment and labeller uncertainty",
+        "Physical device unit inventory and independent evaluator groups",
+        "No per-foot independent count labels, Running/Cycling or native iOS delivery evidence"
+      ],
+      "packages": [
+        {
+          "name": "GeoTecINIT/sp-sw-har-dataset-v1.0.0-r1.zip",
+          "size_bytes": 29506878,
+          "publisher_md5": "a4f0001901062159f551a0b417902350",
+          "locally_byte_verified": false,
+          "local_sha256": null,
+          "scope": "dataset_archive"
+        }
+      ],
+      "protected_membership_approved": false
+    },
+    {
+      "id": "WISDM_PHONE_WATCH_2019",
+      "name": "WISDM Smartphone and Smartwatch Activity and Biometrics Dataset",
+      "release": "UCI dataset 507 donation dated 2019-10-05, 10.24432/C5HK59",
+      "access": "UCI public download listed; archive not accessed",
+      "data_rights": "CC BY 4.0 per UCI",
+      "primary_sources": [
+        {
+          "label": "UCI publisher dataset, Additional Information and License",
+          "url": "https://doi.org/10.24432/C5HK59"
+        }
+      ],
+      "mode_coverage": [
+        "18 scripted activities",
+        "jogging",
+        "non-locomotor activities"
+      ],
+      "sensor_inputs": "51 subjects. Phone and watch accelerometer and gyroscope nominal 20 Hz raw time series, with separate derived 10 s examples.",
+      "reference": "Scheduled activity labels; no independently synchronized foot contacts or annotated exercise stop/resume times established.",
+      "grouping": "Connect all raw four streams, recordings and 10-second derivatives for each subject. Physical device groups and per-task placement need confirmation.",
+      "prior_exposure": "No data use identified in tracked research at the pinned base. Off-repo and maintainer exposure remain unconfirmed.",
+      "eligibility_disposition": "COMPONENT_CANDIDATE",
+      "claim_scope": {
+        "stationary_non_locomotion": "Activity-label negatives only after checking task performance and placement."
+      },
+      "unresolved": [
+        "20 Hz sampling is below actual Xu target",
+        "Device models/physical units and placement mapping",
+        "Independent zero-step reference and matching true-motion truth"
+      ],
+      "packages": [],
+      "protected_membership_approved": false
+    },
+    {
+      "id": "WEALLWALK",
+      "name": "The WeAllWalk Data Set",
+      "release": "Dryad 10.7291/D17P46; WeAllWalkv3.0.zip and WeAllWalkv4.zip listed",
+      "access": "Dryad public archive listings; source bytes not downloaded",
+      "data_rights": "CC BY 4.0 as stated by author lab",
+      "primary_sources": [
+        {
+          "label": "Dryad archive records and Methods",
+          "url": "https://datadryad.org/dataset/doi:10.7291/D17P46"
+        },
+        {
+          "label": "Revised author paper",
+          "url": "https://doi.org/10.1145/3161711"
+        },
+        {
+          "label": "Author lab license notice",
+          "url": "https://vision.soe.ucsc.edu/news/2016/10/25/weallwalk-data-set-out"
+        }
+      ],
+      "mode_coverage": [
+        "walking",
+        "indoor navigation",
+        "momentary stops"
+      ],
+      "sensor_inputs": "Two phone inertial streams and MetaWear inertial sensors. Dryad says iPhone 6; revised paper says iPhone 6s. Archive-specific model and effective sampling require verification.",
+      "reference": "Manually annotated start/end intervals and features, including momentary stops; annotation clock uncertainty and completeness per archive unverified.",
+      "grouping": "Connect participants, building/route, device units and nested or mirrored acquisitions across v3.0/v4. Do not infer disjointness from archives or names.",
+      "prior_exposure": "WP13_RESULTS_20261201.md discusses door-manipulation relevance, with no scored WeAllWalk membership identified in tracked evidence.",
+      "eligibility_disposition": "COMPONENT_CANDIDATE",
+      "claim_scope": {
+        "stationary_non_locomotion": "Indoor momentary stop negative only if labelling is sufficiently complete.",
+        "exercise_stop_resume": "Annotated interruptions in indoor Walking after clock and label audit."
+      },
+      "unresolved": [
+        "Archive/version participant and device mapping",
+        "Annotation clock, completeness and timing uncertainty",
+        "No representative Running/Cycling exercise stop/resume or native iOS delivery trace"
+      ],
+      "packages": [],
+      "protected_membership_approved": false
+    },
+    {
+      "id": "SHL_2018",
+      "name": "University of Sussex–Huawei Locomotion and Transportation Dataset",
+      "release": "2018 original full dataset, DOI 10.1109/ACCESS.2018.2858933 associated paper; exact raw release revision unverified",
+      "access": "University lab metadata and paper available. Official dataset portal connection refused during local check.",
+      "data_rights": "Raw dataset rights unverified; associated publication rights cannot establish archive terms",
+      "primary_sources": [
+        {
+          "label": "University lab documentation, acquisition and annotation",
+          "url": "https://www.sussex.ac.uk/strc/research/wearable/locomotion-transportation"
+        },
+        {
+          "label": "Original paper, §III",
+          "url": "https://doi.org/10.1109/ACCESS.2018.2858933"
+        },
+        {
+          "label": "Official raw portal",
+          "url": "https://www.shl-dataset.org/download/"
+        }
+      ],
+      "mode_coverage": [
+        "still",
+        "walk",
+        "run",
+        "cycling",
+        "car",
+        "bus",
+        "train",
+        "subway"
+      ],
+      "sensor_inputs": "Four synchronized Huawei Mate 9 placements; Android raw sensor channels include acceleration, gyro, gravity, linear acceleration and location. Exact variant and rates need archive audit.",
+      "reference": "Label entered by participant on master device; body camera captures images every 30 s for post-review. No footfall labels or RTK reference.",
+      "grouping": "3 participants. Connect parallel placements, common underlying sessions, participant, acquisition day, device units and challenge subsets/windows.",
+      "prior_exposure": "No data use identified in tracked research at the pinned base. Off-repo and maintainer exposure remain unconfirmed.",
+      "eligibility_disposition": "COMPONENT_CANDIDATE_GATED",
+      "claim_scope": {
+        "stationary_non_locomotion": "Potential long-duration broad motion/nonmotion class strata.",
+        "exercise_stop_resume": "Activity transition catalog only; 30 s camera interval cannot adjudicate seconds-scale actuator latency."
+      },
+      "unresolved": [
+        "Primary raw access and rights",
+        "Exact version and hardware units",
+        "Reference granularity for seconds-scale transitions",
+        "No independent footfall reference or iOS runtime observation"
+      ],
+      "packages": [],
+      "protected_membership_approved": false
+    },
+    {
+      "id": "ONODERA_400M_RTK",
+      "name": "Running Parameter Analysis in 400 m Sprint Using Real-Time Kinematic Global Navigation Satellite Systems",
+      "release": "Published study DOI 10.3390/s25041073; no data release ID verified",
+      "access": "Corresponding-author request per Data Availability statement; no data requested or obtained",
+      "data_rights": "Data-use rights unverified",
+      "primary_sources": [
+        {
+          "label": "Original paper §§2.2–2.4 and Data Availability",
+          "url": "https://doi.org/10.3390/s25041073"
+        }
+      ],
+      "mode_coverage": [
+        "running",
+        "400 m sprint"
+      ],
+      "sensor_inputs": "Two collegiate sprinters. 100 Hz RTK positioning from a specialized receiver and head-mounted helical antenna; ankle/head IMUs at 1000 Hz for reference and alignment.",
+      "reference": "Independent 3D video for short instrumented sections, finish/start video for total time, trail camera for whole-sprint count verification; no paired tested phone GNSS stream.",
+      "grouping": "Connect both athletes' runs by participant, common 400 m course/reference and apparatus, and each trial's synchronized signals. Trial IDs and unit inventory unavailable.",
+      "prior_exposure": "No data use identified in tracked research at the pinned base. Off-repo and maintainer exposure remain unconfirmed.",
+      "eligibility_disposition": "OUT_OF_SCOPE_FOR_TARGET",
+      "claim_scope": {
+        "running_gnss": "Specialist RTK sprint reference methodology only.",
+        "running_steps": "Whole-sprint video count methodology, with no free-hand smartphone input."
+      },
+      "unresolved": [
+        "No iPhone fixes or paired phone IMU",
+        "Raw data availability via request and rights",
+        "No multi-device generalization design"
+      ],
+      "packages": [],
+      "protected_membership_approved": false
+    },
+    {
+      "id": "CZERWINSKI_GPX",
+      "name": "A Multi-Stage Framework for GPS Trajectory Reconstruction Using Consumer-Grade Wearable Devices",
+      "release": "Published study DOI 10.3390/app16188972; no verified raw data release",
+      "access": "Prior Aetron access audit confirms publicly accessible supplementary source, with no reconstructible raw matched GPXs identified",
+      "data_rights": "Raw dataset rights unverified",
+      "primary_sources": [
+        {
+          "label": "Original paper §§2.1, 2.4–2.5, Data Availability",
+          "url": "https://doi.org/10.3390/app16188972"
+        }
+      ],
+      "mode_coverage": [
+        "outdoor running"
+      ],
+      "sensor_inputs": "Three consumer smartphone tracks and three higher-fidelity wearable tracks on a shared 5.726 km route. Device/time provenance for raw paired inputs unverified.",
+      "reference": "Averaged wearable GNSS route proxy, not surveyed RTK truth.",
+      "grouping": "Common route/reference connects all six routes provisionally. Subject, session and physical unit inventory unverified.",
+      "prior_exposure": "P0 manifest access-audited with exact exposure unresolved; previous Aetron supplementary material inspection.",
+      "eligibility_disposition": "EXCLUDE_FOR_REFERENCE_ACCURACY",
+      "claim_scope": {
+        "running_gnss": "Reference proxy is not RTK or a time-aligned independent truth stream."
+      },
+      "unresolved": [
+        "Raw matched tracks and reuse rights",
+        "Independent positional reference",
+        "Participant/session/unit grouping"
+      ],
+      "packages": [],
+      "protected_membership_approved": false
+    },
+    {
+      "id": "MOBILE_GVIO_V1",
+      "name": "Mobile-GVIO: A Multi-Sensor GNSS-Visual-Inertial Dataset for Complex Urban Environments",
+      "release": "Zenodo 20525157 v1 (2026-06-03); author README daa8dee383483e1c7fe02aba12e653b6fc1c8e1b",
+      "access": "Open Zenodo dataset; seven published sensor archive listings plus byte-verified calibration metadata",
+      "data_rights": "CC BY 4.0 per Zenodo and author README",
+      "primary_sources": [
+        {
+          "label": "Versioned dataset DOI",
+          "url": "https://zenodo.org/records/20525157"
+        },
+        {
+          "label": "Publisher archive hashes",
+          "url": "https://zenodo.org/api/records/20525157"
+        },
+        {
+          "label": "Immutable author README, Data Format, Sensor Setup and Calibration",
+          "url": "https://github.com/SZU-Rob-IPNP-Lab/Mobile-GVIO-Dataset/blob/daa8dee383483e1c7fe02aba12e653b6fc1c8e1b/README.md"
+        }
+      ],
+      "mode_coverage": [
+        "indoor/outdoor pedestrian sequences",
+        "outdoor urban blockage",
+        "indoors"
+      ],
+      "sensor_inputs": "Honor six-axis IMU at about 100 Hz rigidly mounted with LiDAR–IMU. iPhone 11 Pro Max GNSS WGS84 fixes at about 1 Hz from a device carried separately. About 30 Hz camera from Honor.",
+      "reference": "Fast-LIO2 on independent LiDAR–IMU system produces local TUM trajectories. WGS84 registration, residual time offset, spatial accuracy independent check and mobile iPhone lever arm remain unverified.",
+      "grouping": "IO-1/2/3, Outdoor-1/2, Indoor-1/2 as release metadata only. Treat setup as one provisional linked acquisition until participant, physical rigs and repeated routes can be resolved.",
+      "prior_exposure": "AETRON_ALGORITHM_INVENTORY_20261130.md and P01_P02_ACTIVE_RUNTIME_20261118.md credit a Mobile-GVIO-derived method (disabled by default). Exact trace reuse, if any, is unverified.",
+      "eligibility_disposition": "COMPONENT_CANDIDATE_GATED",
+      "claim_scope": {
+        "synchronized_gnss_outage": "Mixed-device localization during natural degradation after clock, frame, coverage and eligibility review."
+      },
+      "unresolved": [
+        "Exposure and grouping",
+        "Hardware/time sync and effective outage definitions",
+        "Reference error, geodetic registration and variable lever arm",
+        "Core Location speed/course/accuracy validity equivalence, iOS IMU and arrival timing",
+        "Mode applicability"
+      ],
+      "packages": [
+        {
+          "name": "IO-1.zip",
+          "size_bytes": 13787299323,
+          "publisher_md5": "c12aad3a7bd2c7ff6e31c6be7c510a2d",
+          "locally_byte_verified": false,
+          "local_sha256": null,
+          "scope": "dataset_archive"
+        },
+        {
+          "name": "IO-2.zip",
+          "size_bytes": 9062704074,
+          "publisher_md5": "f5d81b850a36d95ade9ba4e90943fc4a",
+          "locally_byte_verified": false,
+          "local_sha256": null,
+          "scope": "dataset_archive"
+        },
+        {
+          "name": "IO-3.zip",
+          "size_bytes": 9060843458,
+          "publisher_md5": "3436edb8c7eedc999d931001318e0ce2",
+          "locally_byte_verified": false,
+          "local_sha256": null,
+          "scope": "dataset_archive"
+        },
+        {
+          "name": "Outdoor-1.zip",
+          "size_bytes": 5822210706,
+          "publisher_md5": "265e9920943895b912a079bfefbb72f6",
+          "locally_byte_verified": false,
+          "local_sha256": null,
+          "scope": "dataset_archive"
+        },
+        {
+          "name": "Outdoor-2.zip",
+          "size_bytes": 12972684438,
+          "publisher_md5": "c382009b6055cda19f00b11e35c94ebf",
+          "locally_byte_verified": false,
+          "local_sha256": null,
+          "scope": "dataset_archive"
+        },
+        {
+          "name": "Indoor-1.zip",
+          "size_bytes": 1164599273,
+          "publisher_md5": "5d8f5836cfa8d33bd6df43588d760289",
+          "locally_byte_verified": false,
+          "local_sha256": null,
+          "scope": "dataset_archive"
+        },
+        {
+          "name": "Indoor-2.zip",
+          "size_bytes": 950890027,
+          "publisher_md5": "2a5439c7064ecc1a254f8a5790586742",
+          "locally_byte_verified": false,
+          "local_sha256": null,
+          "scope": "dataset_archive"
+        },
+        {
+          "name": "calib.zip",
+          "size_bytes": 3691,
+          "publisher_md5": "35b950dd11f19d0c8f9a967a4687aa5e",
+          "locally_byte_verified": true,
+          "local_sha256": "69bacd7f953c38eed0a7203ec76ad182ca54e42cbd9f304fb00693a019e651c2",
+          "scope": "calibration_metadata_only"
+        }
+      ],
+      "protected_membership_approved": false
+    },
+    {
+      "id": "URBANEGO_V1",
+      "name": "UrbanEgo dataset: Multimodal first-person recordings from urban pedestrian routes",
+      "release": "Zenodo 23062929 v1.0",
+      "access": "Open Zenodo session archive listings; no sensor or video bytes accessed",
+      "data_rights": "CC BY 4.0 per Zenodo",
+      "primary_sources": [
+        {
+          "label": "Primary repository, Synchronization and Position",
+          "url": "https://zenodo.org/records/23062929"
+        }
+      ],
+      "mode_coverage": [
+        "urban pedestrian"
+      ],
+      "sensor_inputs": "OwnTracks phone and external receiver position nominal ~0.8 Hz; HoloLens orientation ~13 Hz; host wall/monotonic times. Phone model and source-clock mapping unverified.",
+      "reference": "External GNSS for redundancy, no RTK/survey truth established. Local HoloLens tracking is not georeferenced independent route truth.",
+      "grouping": "Eight sessions; known repeated routes 2/4 and 3/5. Physical unit and subject identities need provenance. Connect repeated runs before separate assignment.",
+      "prior_exposure": "No data use identified in tracked research at the pinned base. Off-repo and maintainer exposure remain unconfirmed.",
+      "eligibility_disposition": "EXCLUDE_FOR_REFERENCE_ACCURACY",
+      "claim_scope": {
+        "synchronized_gnss_outage": "Descriptive dropout metadata only, with no verified independent synchronized phone IMU/GNSS truth."
+      },
+      "unresolved": [
+        "No reference-quality absolute trajectory",
+        "No phone six-axis IMU",
+        "No verified source-clock alignment and independent groups"
+      ],
+      "packages": [],
+      "protected_membership_approved": false
+    }
+  ]
+}

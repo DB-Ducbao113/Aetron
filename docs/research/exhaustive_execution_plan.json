@@ -1,0 +1,38 @@
+{
+  "protocol": "EXHAUSTIVE-PRIMARY-3-v1",
+  "experimental_runtime": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+  "current_application_reference": "b2f2a972561ffb97a9bed2b18cd6db1f09c5a34a",
+  "status": "INPUTS_PREPARED_NOT_RUN",
+  "matrix_index_sha256": "c38356d7543640f32e561264daebf2b6da6d78bc12975f802867c1a8ab7d6c55",
+  "input_manifest_sha256": "d1bffe7f6e4b4464c2660185fd4e74167743995b3ad6efb5fe165bb62b77da3e",
+  "modes": {
+    "walking": {
+      "dataset": "Caramaschi",
+      "sessions_per_configuration": 203,
+      "registered_configurations": 69120,
+      "planned_replays": 14031360,
+      "pedestrian_variation_unidentifiable": 0,
+      "pedestrian_variation_unidentifiable_replays": 0,
+      "completed_replays": 0
+    },
+    "running": {
+      "dataset": "SHL",
+      "sessions_per_configuration": 88,
+      "registered_configurations": 34560,
+      "planned_replays": 3041280,
+      "pedestrian_variation_unidentifiable": 33120,
+      "pedestrian_variation_unidentifiable_replays": 2914560,
+      "completed_replays": 0
+    },
+    "cycling": {
+      "dataset": "TuWienBike",
+      "sessions_per_configuration": 28,
+      "registered_configurations": 1440,
+      "planned_replays": 40320,
+      "pedestrian_variation_unidentifiable": 0,
+      "pedestrian_variation_unidentifiable_replays": 0,
+      "completed_replays": 0
+    }
+  },
+  "total_planned_replays": 17112960
+}

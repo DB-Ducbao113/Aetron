@@ -1,5 +1,12 @@
 import 'package:flutter/foundation.dart';
 
+/// Raw telemetry label for Xu captures that carry no workout metric authority.
+const xuRunningObservationSource = 'xuRunning_observational';
+
+/// Raw Forest Oak count corroborated as stationary by Record's GPS evidence.
+const forestOakStationaryObservationSource =
+    'forestOak_stationary_observational';
+
 /// Provenance of the step data.
 enum StepSensorSource {
   /// Android Hardware Step Counter (Sensor.TYPE_STEP_COUNTER).
@@ -14,6 +21,9 @@ enum StepSensorSource {
   /// Steps detected from raw phone acceleration using Oxford WPD adaptation.
   oxfordWpd,
 
+  /// Forest Oak cadence integration from the phone accelerometer.
+  forestOak,
+
   /// Raw acceleration steps from the Xu 2022 Running adaptation.
   xuRunning,
 
@@ -24,6 +34,15 @@ enum StepSensorSource {
   unknown,
 }
 
+/// Capture support for an existing detector output. Absent intervals are
+/// unknown and do not imply motion or a deliberate stop.
+typedef StepMotionInterval = ({DateTime start, DateTime end});
+
+/// A closed one-second capture window from Oak's existing activity screen.
+/// Quiet indicates low acceleration variation. It carries no step or time credit.
+typedef OakActivityEpoch = ({DateTime end, bool isQuiet});
+typedef OakActivityObservation = ({OakActivityEpoch epoch, DateTime capturedAt});
+
 /// A raw sample emitted by a hardware or synthetic step sensor.
 @immutable
 class StepSensorSample {
@@ -32,6 +51,9 @@ class StepSensorSample {
 
   /// Hardware timestamp of the event if supported, or system receipt time.
   final DateTime timestamp;
+
+  /// Source capture clock when exposed. Legacy timestamp may be projected or receipt time.
+  final DateTime? capturedAt;
 
   /// Wall-clock timestamp when the sample was received by the application / plugin.
   /// Used in conjunction with hardware [timestamp] to evaluate batch delivery latency.
@@ -42,13 +64,18 @@ class StepSensorSample {
 
   /// Provenance of this sample.
   final StepSensorSource source;
+  final List<StepMotionInterval> motionIntervals;
+  final int observedXuSteps;
 
   const StepSensorSample({
     required this.rawSteps,
     required this.timestamp,
+    this.capturedAt,
     this.receivedTimestamp,
     this.nativeCadenceStepsPerSec,
     this.source = StepSensorSource.unknown,
+    this.motionIntervals = const [],
+    this.observedXuSteps = 0,
   });
 
   @override
@@ -122,12 +149,16 @@ class WorkoutStepUpdate {
 
   /// Timestamp corresponding to this sample.
   final DateTime timestamp;
+  final DateTime? capturedAt;
 
   /// Whether this update occurred while the workout session was paused.
   final bool isPaused;
 
   /// Sensor source that generated this update.
   final StepSensorSource source;
+  final List<StepMotionInterval> motionIntervals;
+  final int observedXuSteps;
+  final OakActivityEpoch? oakActivity;
 
   /// Whether real-time cadence is currently available (sensor active and not stale).
   final bool isCadenceAvailable;
@@ -139,9 +170,13 @@ class WorkoutStepUpdate {
     required this.currentCadenceSpm,
     required this.avgCadenceSpm,
     required this.timestamp,
+    this.capturedAt,
     required this.isPaused,
     required this.source,
     this.isCadenceAvailable = true,
+    this.motionIntervals = const [],
+    this.observedXuSteps = 0,
+    this.oakActivity,
   });
 
   @override

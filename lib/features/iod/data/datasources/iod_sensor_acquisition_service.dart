@@ -12,9 +12,13 @@ import 'native_sensor_platform_channel.dart';
 /// 1 Hz epoch snapshots as specified by DeepIOD (2024) and Yoo (2025).
 class IodSensorAcquisitionService {
   final NativeSensorPlatformChannel _nativeChannel;
+  final DateTime Function() _now;
 
-  IodSensorAcquisitionService({NativeSensorPlatformChannel? nativeChannel})
-    : _nativeChannel = nativeChannel ?? NativeSensorPlatformChannel();
+  IodSensorAcquisitionService({
+    NativeSensorPlatformChannel? nativeChannel,
+    DateTime Function()? now,
+  }) : _nativeChannel = nativeChannel ?? NativeSensorPlatformChannel(),
+       _now = now ?? DateTime.now;
 
   // Active subscriptions
   StreamSubscription<MagnetometerEvent>? _magSub;
@@ -37,6 +41,8 @@ class IodSensorAcquisitionService {
   GnssSatelliteData? _latestGnss;
   double? _latestLux;
   double? _latestPressureHpa;
+  DateTime? _lastValidPressureSensorTime;
+  DateTime? _lastValidPressureReceivedAt;
   WifiScanData? _latestWifiScan;
   BleScanData? _latestBleScan;
   Position? _latestPosition;
@@ -121,11 +127,15 @@ class IodSensorAcquisitionService {
         (event) {
           if (event.pressure.isFinite && event.pressure > 100.0) {
             _latestPressureHpa = event.pressure;
+            _lastValidPressureSensorTime = event.timestamp.toUtc();
+            _lastValidPressureReceivedAt = _now().toUtc();
             _recentPressuresHpa.add(event.pressure);
           }
         },
         onError: (e) {
           _latestPressureHpa = null;
+          _lastValidPressureSensorTime = null;
+          _lastValidPressureReceivedAt = null;
           _recentPressuresHpa.clear();
           debugPrint('[IodAcquisition] Barometer stream unavailable: $e');
         },
@@ -182,6 +192,12 @@ class IodSensorAcquisitionService {
 
   /// Ingests a new GPS Position update from the location provider.
   void updatePosition(Position position) {
+    final capturedAt = position.timestamp;
+    final previous = _latestPosition;
+    if (capturedAt.isAfter(_now()) ||
+        (previous != null && !capturedAt.isAfter(previous.timestamp))) {
+      return;
+    }
     _latestPosition = position;
   }
 
@@ -194,6 +210,7 @@ class IodSensorAcquisitionService {
 
   /// Stops acquisition and releases all sensor listeners.
   void stop() {
+    final wasRunning = _isRunning;
     _isRunning = false;
     _sessionGeneration++;
     _epochTimer?.cancel();
@@ -213,7 +230,7 @@ class IodSensorAcquisitionService {
     _lightSub = null;
 
     // Release native BLE scanning and clear volatile cache
-    _nativeChannel.stopBleScan();
+    if (wasRunning) unawaited(_nativeChannel.stopBleScan());
 
     _clearBuffers();
     _clearHardwareCache();
@@ -237,6 +254,8 @@ class IodSensorAcquisitionService {
     _latestGnss = null;
     _latestLux = null;
     _latestPressureHpa = null;
+    _lastValidPressureSensorTime = null;
+    _lastValidPressureReceivedAt = null;
     _pressureEpochHistory.clear();
     _latestWifiScan = null;
     _latestBleScan = null;
@@ -253,7 +272,7 @@ class IodSensorAcquisitionService {
 
   /// Aggregates readings over the last 1-second interval into an IodSensorSnapshot.
   IodSensorSnapshot snapshotNow({DateTime? timestamp}) {
-    final now = timestamp ?? DateTime.now();
+    final now = timestamp ?? _now();
 
     // Accelerometer stats
     final double? accelMean = _accelMagnitudes.isNotEmpty
@@ -364,6 +383,8 @@ class IodSensorAcquisitionService {
       hasBarometer: pressureHpa != null,
       pressureHpa: pressureHpa,
       pressureDelta10sHpa: pressureDelta10sHpa,
+      lastValidPressureSensorTime: _lastValidPressureSensorTime,
+      lastValidPressureReceivedAt: _lastValidPressureReceivedAt,
       gpsFixAgeSeconds: gpsFixAgeSec,
       isNightTime: isNight,
     );

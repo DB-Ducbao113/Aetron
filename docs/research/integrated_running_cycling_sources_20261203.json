@@ -1,0 +1,423 @@
+{
+  "primary_tu_wien": {
+    "doi": "10.48436/0g1we-dm372",
+    "version": "v1",
+    "license": "CC BY 4.0",
+    "publisher_full_zip_bytes": 423569796,
+    "publisher_full_zip_md5": "5436ed4db6b21d10347bd4c10158ea9e",
+    "published_cycling_rides": 4,
+    "phone_recordings": 10,
+    "solved_fix_and_reference_members_verified": 14,
+    "nmea_members_verified": 10,
+    "exposure": "all ten phones pre-scored; no protected held-out member"
+  },
+  "secondary_tu_wien": {
+    "doi": "10.48436/y6gxm-6mg51",
+    "version": "v1",
+    "license": "CC BY 4.0",
+    "publisher_full_zip_bytes": 650971340,
+    "publisher_full_zip_md5": "45f3edeb907137409a3eb4847c6f01ed",
+    "readme_sha256": "644af9a18f42a657ce75d336f705f9915b3d2487ac81a22eb9427aac2fde5bd9",
+    "descriptions_checked": 42,
+    "explicit_cycling_records": 0,
+    "records": [
+      {
+        "record": "dataset_01",
+        "utc": "2025-12-02 13:04:36",
+        "conditions": "forest, dirt path, natural area, thick clouds and foggy 3°C",
+        "measurement_type": "kinematic",
+        "sha256": "621541df4b94d9c0b836987f97402d8cc023eb4a54a28921db6d94413012213c",
+        "cycling_label": false
+      },
+      {
+        "record": "dataset_02",
+        "utc": "2025-12-02 13:33:23",
+        "conditions": "suburban, open sky, natural area, thick clouds and foggy 3°C",
+        "measurement_type": "kinematic",
+        "sha256": "509ffea5377045d6a4021fc19aaf9abcddcb963254151f79f052b96d608d18a6",
+        "cycling_label": false
+      },
+      {
+        "record": "dataset_03",
+        "utc": "2025-12-02 13:57:29",
+        "conditions": "open sky, dirt path, agricultural field, thick clouds and foggy 3°C",
+        "measurement_type": "kinematic",
+        "sha256": "8127e1604eb36a299e4c4bb339f4d0fc551181faab006a6dbf542963774387e0",
+        "cycling_label": false
+      },
+      {
+        "record": "dataset_04",
+        "utc": "2025-12-02 14:20:29",
+        "conditions": "alley, partially blocked sky, natural area, thick clouds and foggy 3°C",
+        "measurement_type": "kinematic",
+        "sha256": "58d900902390735ee5c12991024e0ac2ef34ffd300410754b65889761ef849cc",
+        "cycling_label": false
+      },
+      {
+        "record": "dataset_05",
+        "utc": "2025-12-02 14:42:32",
+        "conditions": "open sky, dirt path, natural area, thick clouds and foggy 3°C",
+        "measurement_type": "kinematic",
+        "sha256": "6c4fe5fae472fb85a8c1a280bd513d702bf0c4ce4db4d81494a29856a30e260b",
+        "cycling_label": false
+      },
+      {
+        "record": "dataset_06",
+        "utc": "2025-12-10 15:32:00",
+        "conditions": "open sky, roof of Freihaus building, urban area, high floor, clouds and foggy 8°C",
+        "measurement_type": "static",
+        "sha256": "d5dc57acc4cd451b4d0c5a0c1de08f6f7c8d21b9685da2b6defeffb8be0722ce",
+        "cycling_label": false
+      },
+      {
+        "record": "dataset_07",
+        "utc": "2025-12-10 15:38:11",
+        "conditions": "open sky, roof of Freihaus building, urban area, high floor, clouds and foggy 8°C",
+        "measurement_type": "static",
+        "sha256": "a966a3f9b4ee905cae4492ac35fe5cab3fb308e85c244cb55fec8802235ed7c6",
+        "cycling_label": false
+      },
+      {
+        "record": "dataset_08",
+        "utc": "2025-12-10 15:42:37",
+        "conditions": "open sky, roof of Freihaus building, urban area, high floor, clouds and foggy 8°C",
+        "measurement_type": "static",
+        "sha256": "18a4eabba1735f30f233764151435c76f71016f2fb6817e1d343cee965efd8a3",
+        "cycling_label": false
+      },
+      {
+        "record": "dataset_09",
+        "utc": "2025-12-10 15:48:03",
+        "conditions": "open sky, roof of Freihaus building, urban area, high floor, clouds and foggy 8°C",
+        "measurement_type": "static",
+        "sha256": "c25babd756646ff192918454f14904263f1b90e3dfc424c3710fab233ada7593",
+        "cycling_label": false
+      },
+      {
+        "record": "dataset_10",
+        "utc": "2025-12-10 15:51:35",
+        "conditions": "open sky, roof of Freihaus building, urban area, high floor, clouds and foggy 8°C",
+        "measurement_type": "kinematic",
+        "sha256": "3b8fff927945c213bb49f0a925e409f9dd397958ca7c673d89696d56a183da61",
+        "cycling_label": false
+      },
+      {
+        "record": "dataset_11",
+        "utc": "2025-12-16 13:09:43",
+        "conditions": "mostly open sky, urban area (Karlsplatz), cloudy 2°C",
+        "measurement_type": "kinematic",
+        "sha256": "ada3c9dc1f633bd563c7b3e3a717fdf100d66bf2090ed179a05600a79e38036a",
+        "cycling_label": false
+      },
+      {
+        "record": "dataset_12",
+        "utc": "2025-12-16 13:15:23",
+        "conditions": "first half: mostly open sky; second half: view blocked with scaffolding, urban area (Karlsplatz), cloudy 2°C",
+        "measurement_type": "kinematic",
+        "sha256": "dca698c542ea303e9a369d8d45c1d6619128943ae7cc388e11d9cbc35d1355d1",
+        "cycling_label": false
+      },
+      {
+        "record": "dataset_13",
+        "utc": "2025-12-16 13:21:58",
+        "conditions": "partially blocked sky, narrow street, urban area (Karlsplatz), cloudy 2°C",
+        "measurement_type": "kinematic",
+        "sha256": "db757cc36052276d92eba52f8c2ea6b3c2ee6ba553e2c420ffe138dc12fe257a",
+        "cycling_label": false
+      },
+      {
+        "record": "dataset_14",
+        "utc": "2025-12-16 13:28:32",
+        "conditions": "partially blocked sky, narrow street, urban area (Karlsplatz), cloudy 2°C",
+        "measurement_type": "kinematic",
+        "sha256": "acf7ffd71861a313d9205d4595165a2ae5e3f8863aca0c69da3a34183d79bf93",
+        "cycling_label": false
+      },
+      {
+        "record": "dataset_15",
+        "utc": "2025-12-16 13:34:20",
+        "conditions": "partially blocked sky, narrow street, urban area (Karlsplatz), cloudy 2°C",
+        "measurement_type": "kinematic",
+        "sha256": "5b35873063f6c16db2cbc1dd5af02817f76beb0a45745839afb0497262003cd3",
+        "cycling_label": false
+      },
+      {
+        "record": "dataset_16",
+        "utc": "2025-12-16 13:41:29",
+        "conditions": "partially blocked sky, narrow street, urban area (Karlsplatz), cloudy 2°C",
+        "measurement_type": "kinematic",
+        "sha256": "eba618ec4150bb82ac814cfef0677344a8219f7591f64e9280975cb7c64f8de3",
+        "cycling_label": false
+      },
+      {
+        "record": "dataset_17",
+        "utc": "2025-12-18 12:07:49",
+        "conditions": "small vegetation (trees, etc.) otherwise open sky, narrow path, suburban area, cloudy and foggy 5°C",
+        "measurement_type": "kinematic",
+        "sha256": "764ac506190b06f837a6c46306897426db64e88c31405a074ad72fafc8229d4b",
+        "cycling_label": false
+      },
+      {
+        "record": "dataset_18",
+        "utc": "2025-12-18 12:12:26",
+        "conditions": "small vegetation (trees, etc.) otherwise open sky, narrow path, suburban area, cloudy and foggy 5°C",
+        "measurement_type": "kinematic",
+        "sha256": "ba01d05e1659c7f623f50ba08a5a860bf711b75e81b3bfe112da08466d216955",
+        "cycling_label": false
+      },
+      {
+        "record": "dataset_19",
+        "utc": "2025-12-18 12:38:13",
+        "conditions": "small vegetation (trees, etc.) otherwise open sky, narrow path, suburban area, cloudy and foggy 5°C",
+        "measurement_type": "kinematic",
+        "sha256": "1b27f8b5588ce78c4e6ff8d59aee0c2910832812dfaaeb4b48d1a87f38bc2b33",
+        "cycling_label": false
+      },
+      {
+        "record": "dataset_20",
+        "utc": "2025-12-18 12:49:34",
+        "conditions": "small vegetation (trees, etc.) otherwise open sky, narrow path, suburban area, cloudy and foggy 5°C",
+        "measurement_type": "kinematic",
+        "sha256": "fe787706b48c2c4324f834314440f5dd58dfdbc31ca807940df899d29ec71946",
+        "cycling_label": false
+      },
+      {
+        "record": "dataset_21",
+        "utc": "2025-12-18 13:11:59",
+        "conditions": "open sky, small street, suburban area, cloudy and foggy 5°C",
+        "measurement_type": "kinematic",
+        "sha256": "74b27889e210a85cee7bd9eadebe3d1bc72c11183587f5b015e2a8f9283cc27b",
+        "cycling_label": false
+      },
+      {
+        "record": "dataset_22",
+        "utc": "2025-12-18 13:26:28",
+        "conditions": "blocked view (measurement inside car), (high) velocity, suburban area, cloudy and foggy 5°C",
+        "measurement_type": "kinematic",
+        "sha256": "43115b904e8f771c6191642c339ce130f4682512945ad2ffec74117bd77b804a",
+        "cycling_label": false
+      },
+      {
+        "record": "dataset_23",
+        "utc": "2025-12-18 13:48:07",
+        "conditions": "open sky, small street, suburban area, cloudy and foggy 5°C",
+        "measurement_type": "kinematic",
+        "sha256": "3b7629aabfc6e42852b56334594e78fa14b1aa65eb8f5a49583265ef2070fe1e",
+        "cycling_label": false
+      },
+      {
+        "record": "dataset_24",
+        "utc": "2025-12-18 14:07:19",
+        "conditions": "open sky, dirt road, agricultural area, cloudy and foggy 5°C",
+        "measurement_type": "kinematic",
+        "sha256": "2c9511698c1dcca40a99a0cec1d8825131372d352bb9636912200e3c99205919",
+        "cycling_label": false
+      },
+      {
+        "record": "dataset_25",
+        "utc": "2025-12-18 14:27:57",
+        "conditions": "open sky, dirt road, agricultural area, cloudy and foggy 5°C",
+        "measurement_type": "kinematic",
+        "sha256": "18d9f25924e74317994d7b8214c8ae1a15f9f8b4a0fb031f8ae6e673ff3b1f62",
+        "cycling_label": false
+      },
+      {
+        "record": "dataset_26",
+        "utc": "2025-12-18 14:40:41",
+        "conditions": "open sky, small street, suburban area, cloudy and foggy 5°C",
+        "measurement_type": "kinematic",
+        "sha256": "8f6188786b5cc56a378a24e5c915acca3e754fd4d21b293560c3b6b88a047a76",
+        "cycling_label": false
+      },
+      {
+        "record": "dataset_27",
+        "utc": "2026-01-15 11:02:47",
+        "conditions": "wide alley partially open sky, dirt path, natural area, cloudy 1°C",
+        "measurement_type": "kinematic",
+        "sha256": "9165be15b2bd5e3ff1e4a0034219ac913360eda6e0aabe4d4f166fbf6e539b6a",
+        "cycling_label": false
+      },
+      {
+        "record": "dataset_28",
+        "utc": "2026-01-15 11:12:13",
+        "conditions": "wide alley partially open sky, dirt path, natural area, cloudy 1°C",
+        "measurement_type": "kinematic",
+        "sha256": "2a3504867e2fed38d6a836910c6cda78a5d3d9409037daed821f3e55d5420c8a",
+        "cycling_label": false
+      },
+      {
+        "record": "dataset_29",
+        "utc": "2026-01-15 11:21:18",
+        "conditions": "wide alley partially open sky, dirt path, natural area, cloudy 1°C",
+        "measurement_type": "kinematic",
+        "sha256": "769d4e5a25eea2bb8d8224ffa60d06197684109b5b4c53682e68c88bb3481d81",
+        "cycling_label": false
+      },
+      {
+        "record": "dataset_30",
+        "utc": "2026-01-15 11:26:43",
+        "conditions": "wide alley partially open sky, dirt path, natural area, cloudy 1°C",
+        "measurement_type": "kinematic",
+        "sha256": "863fee80555f783f65487d5aae29362d266bc9ff90a88ea5ce7638eb23188cc8",
+        "cycling_label": false
+      },
+      {
+        "record": "dataset_31",
+        "utc": "2026-01-15 12:42:16",
+        "conditions": "suburban, open sky, small path, natural area, cloudy 1°C",
+        "measurement_type": "kinematic",
+        "sha256": "69c2c09cc22107b509521941e23e8f2252b6abf5ac457f284feaec2cb557094a",
+        "cycling_label": false
+      },
+      {
+        "record": "dataset_32",
+        "utc": "2026-01-15 12:49:19",
+        "conditions": "suburban, open sky, small path, natural area, cloudy 1°C",
+        "measurement_type": "kinematic",
+        "sha256": "05e6d0546a48607c69b1799e965bbae7bdf437d564ce1dc814239f153c13dfac",
+        "cycling_label": false
+      },
+      {
+        "record": "dataset_33",
+        "utc": "2026-01-15 13:18:34",
+        "conditions": "suburban, open sky, small path, natural area, cloudy 1°C",
+        "measurement_type": "kinematic",
+        "sha256": "0b9c0cbc34667fc9c26e787b54293dfc45e3a9d1e894348979e5717f8a530003",
+        "cycling_label": false
+      },
+      {
+        "record": "dataset_34",
+        "utc": "2026-01-15 13:25:15",
+        "conditions": "suburban, open sky, small path, natural area, cloudy 1°C",
+        "measurement_type": "kinematic",
+        "sha256": "54e927a0b5a431375d274ad52873d13d00c833db6106f5116d97131de2a69fd2",
+        "cycling_label": false
+      },
+      {
+        "record": "dataset_35",
+        "utc": "2026-01-15 13:30:11",
+        "conditions": "suburban, open sky, small path, natural area, cloudy 1°C",
+        "measurement_type": "kinematic",
+        "sha256": "33b90241a815bcabc9c88148e08d38149247974e5a5904b701a4e2e5a080e2bc",
+        "cycling_label": false
+      },
+      {
+        "record": "dataset_36",
+        "utc": "2026-01-15 13:47:14",
+        "conditions": "suburban, open sky, small path, natural area, cloudy 1°C",
+        "measurement_type": "kinematic",
+        "sha256": "8114b308bde3e2b154dcdb5d09fb77a1e4ac35736f3a88a628cc090684db8735",
+        "cycling_label": false
+      },
+      {
+        "record": "dataset_37",
+        "utc": "2026-01-15 13:52:24",
+        "conditions": "suburban, open sky, small path, natural area, cloudy 1°C",
+        "measurement_type": "kinematic",
+        "sha256": "ff43ff3c4d99f284b807683c8fb6bbe54cfbd6205ec3b6ff8157ca01f99ff2f2",
+        "cycling_label": false
+      },
+      {
+        "record": "dataset_38",
+        "utc": "2026-01-15 14:20:15",
+        "conditions": "suburban, open sky, road, sparse forest, natural area, cloudy 1°C",
+        "measurement_type": "kinematic",
+        "sha256": "679d4d226b3a58e816e32551ff3f5d47111f69deb07e42eedfca31a444dd4de4",
+        "cycling_label": false
+      },
+      {
+        "record": "dataset_39",
+        "utc": "2026-01-15 14:27:12",
+        "conditions": "suburban, open sky, road, sparse forest, natural area, cloudy 1°C",
+        "measurement_type": "kinematic",
+        "sha256": "1390ce5f4d625afa211e1520ce8e61389c97d286027677512d5be76b85c65862",
+        "cycling_label": false
+      },
+      {
+        "record": "dataset_40",
+        "utc": "2026-01-15 14:39:39",
+        "conditions": "suburban, blocked sky, measurement in car, road, cloudy 1°C",
+        "measurement_type": "kinematic, high velocity",
+        "sha256": "adc7c42f4e2c00252d6e966e482d3b501d3fa93f29fccdb5a20cc493a19a7873",
+        "cycling_label": false
+      },
+      {
+        "record": "dataset_41",
+        "utc": "2026-01-15 14:53:25",
+        "conditions": "suburban, open sky, road, some trees, cloudy 1°C",
+        "measurement_type": "kinematic",
+        "sha256": "42a1393335ffc61520f03d004a32b6c9d5a7bb1ea4f5e97873fa739c7cb97314",
+        "cycling_label": false
+      },
+      {
+        "record": "dataset_42",
+        "utc": "2026-01-15 14:58:04",
+        "conditions": "suburban, open sky, road, some trees, cloudy 1°C",
+        "measurement_type": "kinematic",
+        "sha256": "2ce60858107e9b4aaf03fcd2500f0590f2ddbe813888f64bbd77174147372195",
+        "cycling_label": false
+      }
+    ]
+  },
+  "signalign": {
+    "doi": "10.1109/PerCom67906.2026.11524343",
+    "artifact_doi": "10.1109/PerComWorkshops68308.2026.11585481",
+    "git_sha": "57b779ea72cc94bfa5c299b1fbbf5e51a83a54ad",
+    "readme_sha256": "14ce64fd2b03cc38becdcc0a2e1e42232ef206866bedce4b979dab251e5ea5ea",
+    "license_sha256": "e6b931d0fced71e141fae1e49e2f7b0c4b980a0fea6d827279a8eab31edb5b0a",
+    "release_assets": 0,
+    "released_ride_observations_verified": 0,
+    "license_scope": "MIT for repository files; data license unavailable"
+  },
+  "magsi_diez": {
+    "doi": "10.3390/s26020431",
+    "trials_reported": 40,
+    "running_trials_reported": 10,
+    "jogging_trials_reported": 10,
+    "distributed_trials_verified": 0,
+    "access": "corresponding author on reasonable request",
+    "published_metric": "mean horizontal position error, m",
+    "table_3": {
+      "jogging": {
+        "kf": 7.43,
+        "fgo": 6.01
+      },
+      "running": {
+        "kf": 9.77,
+        "fgo": 9.34
+      }
+    },
+    "table_4": {
+      "jogging": [
+        7.43,
+        6.02,
+        7.24,
+        6.12,
+        6.06
+      ],
+      "running": [
+        9.77,
+        9.34,
+        9.57,
+        9.44,
+        9.4
+      ]
+    }
+  },
+  "oxiod": {
+    "paper": "https://arxiv.org/abs/1809.07491",
+    "source_title": "Oxford Inertial Odometry Dataset_2.0.zip",
+    "published_archive_bytes_observed": 1001156169,
+    "downloaded_run_pairs": 7,
+    "verified_raw_and_syn_members": 28,
+    "license": "public research release; dataset redistribution terms not verified",
+    "phone_gnss": false,
+    "native_pedometer": false
+  },
+  "other_running_sources": {
+    "10.3390/app16188972": "publisher supplement contains one PDF and no smartphone GPX input; Garmin route average is a proxy",
+    "10.3390/s25041073": "reference RTK/IMU/GoPro equipment, no paired phone runtime input",
+    "10.6084/m9.figshare.4543435.v5": "force/treadmill reference without simultaneous phone sensor events, and used in coefficient fitting",
+    "fitrec": "watch/mobile GPS without independent matching labels or horizontal accuracy metadata"
+  }
+}

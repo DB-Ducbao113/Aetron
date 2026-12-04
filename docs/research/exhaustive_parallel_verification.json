@@ -1,0 +1,505 @@
+{
+  "checkpoint": "4177e946f4c69cefb65e5a1357dd3e50ba960e23",
+  "runtime": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+  "registered": 105120,
+  "verified_configurations": 884,
+  "verified_workouts": 38312,
+  "rescored_configurations": 884,
+  "historical_recoveries": [
+    {
+      "configurations": [
+        "ex-r-00000",
+        "ex-r-00001"
+      ],
+      "all_recovered": true
+    },
+    {
+      "configurations": [
+        "ex-w-00000",
+        "ex-w-00001",
+        "ex-w-00002",
+        "ex-w-00003"
+      ],
+      "all_recovered": true
+    }
+  ],
+  "modes": {
+    "walking": {
+      "verified_batches": 18,
+      "verified_configurations": 72,
+      "verified_workouts": 14616,
+      "rescored_configurations": 72,
+      "unscored_verified_configurations": 0,
+      "terminal_execution_failures": 0,
+      "witnessed_cells": {
+        "adaptive_gate_applied": 20,
+        "iae_window": 8,
+        "legacy_offered": 9,
+        "motion_current_fix": 21,
+        "motion_imm_fix": 22,
+        "motion_zheng_fix": 29,
+        "native_counter_selected": 2,
+        "oak_sample": 42,
+        "oxford_dispatch": 20,
+        "oxford_stream_sample": 8,
+        "p01_offered": 63,
+        "p02_adaptive": 42,
+        "p02_fixed": 20,
+        "quality_adaptive": 21,
+        "quality_stock": 51,
+        "research_step_adapter_selected": 70,
+        "state_cartesian_update": 8,
+        "state_fixed_alpha_update": 1,
+        "state_heading_joseph_update": 42,
+        "state_heading_simplified_update": 20,
+        "state_raw_update": 1,
+        "stock_gate_applied": 43
+      },
+      "unobserved_witness_cells": {},
+      "activation_by_selected_level": {
+        "cadence": {
+          "source": {
+            "verified_configurations": 59,
+            "configurations_without_counter": 0,
+            "witnessed_cells": {
+              "count_window_called": 59,
+              "source_cadence_available": 41,
+              "source_cadence_selected": 41
+            }
+          },
+          "window": {
+            "verified_configurations": 13,
+            "configurations_without_counter": 0,
+            "witnessed_cells": {
+              "count_window_called": 13,
+              "source_cadence_available": 1
+            }
+          }
+        },
+        "length": {
+          "renaudin": {
+            "verified_configurations": 38,
+            "configurations_without_counter": 11,
+            "witnessed_cells": {
+              "step_length_fallback": 27
+            }
+          },
+          "fallback": {
+            "verified_configurations": 34,
+            "configurations_without_counter": 11,
+            "witnessed_cells": {
+              "step_length_fallback": 23
+            }
+          }
+        },
+        "reconstruction": {
+          "fritsch_carlson_s2": {
+            "verified_configurations": 43,
+            "configurations_without_counter": 0,
+            "witnessed_cells": {
+              "reconstruction_called": 43,
+              "reconstruction_persisted": 43
+            },
+            "workouts_by_saved_route_status": {
+              "reconstructed_pchip": 2063,
+              "pending": 6666
+            }
+          },
+          "disabled": {
+            "verified_configurations": 1,
+            "configurations_without_counter": 1,
+            "witnessed_cells": {},
+            "workouts_by_saved_route_status": {
+              "pending": 203
+            }
+          },
+          "linear_chord": {
+            "verified_configurations": 20,
+            "configurations_without_counter": 0,
+            "witnessed_cells": {
+              "reconstruction_called": 20,
+              "reconstruction_persisted": 20
+            },
+            "workouts_by_saved_route_status": {
+              "reconstructed_linear": 907,
+              "pending": 3153
+            }
+          },
+          "monotone_pchip": {
+            "verified_configurations": 8,
+            "configurations_without_counter": 0,
+            "witnessed_cells": {
+              "reconstruction_called": 8,
+              "reconstruction_persisted": 8
+            },
+            "workouts_by_saved_route_status": {
+              "reconstructed_pchip": 367,
+              "pending": 1257
+            }
+          }
+        },
+        "iod": {
+          "live_hmm": {
+            "verified_configurations": 28,
+            "configurations_without_counter": 0,
+            "witnessed_cells": {
+              "iod_model:aetron-deepiod-c-mobile-live-v1.0": 28,
+              "iod_model:aetron-deepiod-gps-table4-adapted-v1.0": 28
+            }
+          },
+          "magio": {
+            "verified_configurations": 22,
+            "configurations_without_counter": 0,
+            "witnessed_cells": {
+              "iod_model:magio-gnb-hmm-ciod-v1.0": 22
+            }
+          },
+          "ios_hmm": {
+            "verified_configurations": 22,
+            "configurations_without_counter": 0,
+            "witnessed_cells": {
+              "iod_model:aetron-ios-magio-hmm-v1.0": 22
+            }
+          }
+        },
+        "lane": {
+          "gnss": {
+            "verified_configurations": 26,
+            "configurations_without_counter": 0,
+            "witnessed_cells": {
+              "arbitration_capability_checked": 26,
+              "arbitration_supported_step": 26
+            },
+            "workouts_by_record_source": {
+              "gps": 5278,
+              "step_fallback": 1890
+            }
+          },
+          "environment": {
+            "verified_configurations": 24,
+            "configurations_without_counter": 0,
+            "witnessed_cells": {
+              "arbitration_capability_checked": 24,
+              "arbitration_supported_step": 24,
+              "arbitration_environment_only": 24
+            },
+            "workouts_by_record_source": {
+              "gps": 4872,
+              "step_fallback": 1938
+            }
+          },
+          "gnss_only": {
+            "verified_configurations": 22,
+            "configurations_without_counter": 0,
+            "witnessed_cells": {
+              "arbitration_capability_checked": 22,
+              "arbitration_supported_step": 22
+            },
+            "workouts_by_record_source": {
+              "gps": 4466
+            }
+          }
+        }
+      },
+      "partition_crossing_batches": [
+        {
+          "receipt": "ex-w-00099_ex-w-67391.json",
+          "sha256": "b650cfbb0f521a31301d3a57134ffe4dbcf8b258d6136fa6d39419f2aa7b277b",
+          "ids": [
+            "ex-w-00099",
+            "ex-w-00430",
+            "ex-w-15552",
+            "ex-w-67391"
+          ]
+        }
+      ],
+      "partitions": [
+        {
+          "range": "00000-23039",
+          "registered": 23040,
+          "verified": 43,
+          "remaining": 22997
+        },
+        {
+          "range": "23040-46079",
+          "registered": 23040,
+          "verified": 20,
+          "remaining": 23020
+        },
+        {
+          "range": "46080-69119",
+          "registered": 23040,
+          "verified": 9,
+          "remaining": 23031
+        }
+      ]
+    },
+    "running": {
+      "verified_batches": 8,
+      "verified_configurations": 16,
+      "verified_workouts": 1408,
+      "rescored_configurations": 16,
+      "unscored_verified_configurations": 0,
+      "terminal_execution_failures": 0,
+      "witnessed_cells": {
+        "legacy_offered": 3,
+        "motion_current_fix": 12,
+        "motion_imm_fix": 3,
+        "motion_zheng_fix": 1,
+        "native_counter_selected": 15,
+        "p01_offered": 13,
+        "p02_adaptive": 15,
+        "quality_adaptive": 1,
+        "quality_stock": 15,
+        "research_step_adapter_selected": 1,
+        "state_fixed_alpha_update": 1,
+        "state_heading_joseph_update": 15,
+        "stock_gate_applied": 13,
+        "xu_observer_sample": 1
+      },
+      "unobserved_witness_cells": {},
+      "activation_by_selected_level": {
+        "cadence": {
+          "source": {
+            "verified_configurations": 15,
+            "configurations_without_counter": 15,
+            "witnessed_cells": {}
+          },
+          "window": {
+            "verified_configurations": 1,
+            "configurations_without_counter": 1,
+            "witnessed_cells": {}
+          }
+        },
+        "length": {
+          "renaudin": {
+            "verified_configurations": 15,
+            "configurations_without_counter": 15,
+            "witnessed_cells": {}
+          },
+          "fallback": {
+            "verified_configurations": 1,
+            "configurations_without_counter": 1,
+            "witnessed_cells": {}
+          }
+        },
+        "reconstruction": {
+          "fritsch_carlson_s2": {
+            "verified_configurations": 15,
+            "configurations_without_counter": 0,
+            "witnessed_cells": {
+              "reconstruction_called": 15,
+              "reconstruction_persisted": 15
+            },
+            "workouts_by_saved_route_status": {
+              "pending": 950,
+              "reconstructed_pchip": 370
+            }
+          },
+          "disabled": {
+            "verified_configurations": 1,
+            "configurations_without_counter": 1,
+            "witnessed_cells": {},
+            "workouts_by_saved_route_status": {
+              "pending": 88
+            }
+          }
+        },
+        "iod": {
+          "live_hmm": {
+            "verified_configurations": 9,
+            "configurations_without_counter": 0,
+            "witnessed_cells": {
+              "iod_model:aetron-deepiod-gps-table4-adapted-v1.0": 9,
+              "iod_model:aetron-ios-magio-hmm-v1.0": 9,
+              "iod_model:aetron-deepiod-c-mobile-live-v1.0": 9
+            }
+          },
+          "magio": {
+            "verified_configurations": 3,
+            "configurations_without_counter": 0,
+            "witnessed_cells": {
+              "iod_model:magio-gnb-hmm-ciod-v1.0": 3
+            }
+          },
+          "ios_hmm": {
+            "verified_configurations": 4,
+            "configurations_without_counter": 0,
+            "witnessed_cells": {
+              "iod_model:aetron-ios-magio-hmm-v1.0": 4
+            }
+          }
+        },
+        "lane": {
+          "gnss": {
+            "verified_configurations": 6,
+            "configurations_without_counter": 6,
+            "witnessed_cells": {},
+            "workouts_by_record_source": {
+              "gps": 528
+            }
+          },
+          "environment": {
+            "verified_configurations": 5,
+            "configurations_without_counter": 5,
+            "witnessed_cells": {},
+            "workouts_by_record_source": {
+              "gps": 440
+            }
+          },
+          "gnss_only": {
+            "verified_configurations": 5,
+            "configurations_without_counter": 5,
+            "witnessed_cells": {},
+            "workouts_by_record_source": {
+              "gps": 440
+            }
+          }
+        }
+      },
+      "partition_crossing_batches": [
+        {
+          "receipt": "ex-r-00108_ex-r-33587.json",
+          "sha256": "2d6d20a12aff24ea25677d7cb73c650636fa27286befb5f119f2194b7180f8e7",
+          "ids": [
+            "ex-r-00108",
+            "ex-r-33587"
+          ]
+        }
+      ],
+      "partitions": [
+        {
+          "range": "00000-17279",
+          "registered": 17280,
+          "verified": 13,
+          "remaining": 17267
+        },
+        {
+          "range": "17280-34559",
+          "registered": 17280,
+          "verified": 3,
+          "remaining": 17277
+        }
+      ]
+    },
+    "cycling": {
+      "verified_batches": 67,
+      "verified_configurations": 796,
+      "verified_workouts": 22288,
+      "rescored_configurations": 796,
+      "unscored_verified_configurations": 0,
+      "terminal_execution_failures": 0,
+      "witnessed_cells": {
+        "adaptive_gate_applied": 360,
+        "iae_window": 144,
+        "igg3_weight": 144,
+        "legacy_offered": 76,
+        "motion_current_fix": 267,
+        "motion_imm_fix": 264,
+        "motion_zheng_fix": 265,
+        "p01_offered": 720,
+        "p02_adaptive": 216,
+        "p02_fixed": 147,
+        "quality_adaptive": 361,
+        "quality_stock": 435,
+        "state_cartesian_update": 288,
+        "state_fixed_alpha_update": 73,
+        "state_heading_joseph_update": 183,
+        "state_heading_simplified_update": 180,
+        "state_raw_update": 72,
+        "stock_gate_applied": 360
+      },
+      "unobserved_witness_cells": {},
+      "activation_by_selected_level": {
+        "reconstruction": {
+          "fritsch_carlson_s2": {
+            "verified_configurations": 201,
+            "configurations_without_counter": 0,
+            "witnessed_cells": {
+              "reconstruction_called": 201,
+              "reconstruction_persisted": 201
+            },
+            "workouts_by_saved_route_status": {
+              "pending": 2412,
+              "reconstructed_pchip": 3216
+            }
+          },
+          "monotone_pchip": {
+            "verified_configurations": 198,
+            "configurations_without_counter": 0,
+            "witnessed_cells": {
+              "reconstruction_called": 198,
+              "reconstruction_persisted": 198
+            },
+            "workouts_by_saved_route_status": {
+              "pending": 2376,
+              "reconstructed_pchip": 3168
+            }
+          },
+          "disabled": {
+            "verified_configurations": 199,
+            "configurations_without_counter": 199,
+            "witnessed_cells": {},
+            "workouts_by_saved_route_status": {
+              "pending": 5572
+            }
+          },
+          "linear_chord": {
+            "verified_configurations": 198,
+            "configurations_without_counter": 0,
+            "witnessed_cells": {
+              "reconstruction_called": 198,
+              "reconstruction_persisted": 198
+            },
+            "workouts_by_saved_route_status": {
+              "pending": 2376,
+              "reconstructed_linear": 3168
+            }
+          }
+        },
+        "iod": {
+          "live_hmm": {
+            "verified_configurations": 265,
+            "configurations_without_counter": 0,
+            "witnessed_cells": {
+              "iod_model:aetron-deepiod-gps-table4-adapted-v1.0": 265
+            }
+          },
+          "ios_hmm": {
+            "verified_configurations": 266,
+            "configurations_without_counter": 0,
+            "witnessed_cells": {
+              "iod_model:aetron-ios-magio-hmm-v1.0": 266
+            }
+          },
+          "magio": {
+            "verified_configurations": 265,
+            "configurations_without_counter": 0,
+            "witnessed_cells": {
+              "iod_model:magio-gnb-hmm-ciod-v1.0": 265
+            }
+          }
+        },
+        "lane": {
+          "gnss_only": {
+            "verified_configurations": 796,
+            "configurations_without_counter": 796,
+            "witnessed_cells": {},
+            "workouts_by_record_source": {
+              "gps": 22288
+            }
+          }
+        }
+      },
+      "partition_crossing_batches": [],
+      "partitions": [
+        {
+          "range": "00000-01439",
+          "registered": 1440,
+          "verified": 796,
+          "remaining": 644
+        }
+      ]
+    }
+  }
+}

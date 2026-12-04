@@ -1,0 +1,190 @@
+{
+  "citius": {
+    "revision": "2878087e552c48ee867bb5bf78c2998929496f96",
+    "splits": {
+      "development": {
+        "participants_offered": 45,
+        "recordings_offered": 73,
+        "canonical_recording_directories": 103,
+        "participants_loaded": 45,
+        "recordings_loaded": 68,
+        "recordings_all_window_eligible": 68,
+        "recordings_pure75_eligible": 68,
+        "recordings_excluded": 5,
+        "offered_source_files": 1443,
+        "cached_files_matching_pinned_git_blob": 618,
+        "all_windows": 4785,
+        "pure75_windows": 4308,
+        "pure75_nonwalking": 1019,
+        "exclusions": {
+          "building1/user1/mobile_in_hand/fixed_arm": {
+            "excluded": "Manifest entry is a parent directory. The nonrecursive loader found no immediate sensor files.",
+            "nested_recording_count": 12,
+            "nested_recording_directories": [
+              "building1/user1/mobile_in_hand/fixed_arm/corridor/05-12-17_18:27:18",
+              "building1/user1/mobile_in_hand/fixed_arm/corridor/19-12-17_16:25:32",
+              "building1/user1/mobile_in_hand/fixed_arm/corridor/19-12-17_16:27:19",
+              "building1/user1/mobile_in_hand/fixed_arm/corridor/19-12-17_16:33:57",
+              "building1/user1/mobile_in_hand/fixed_arm/corridor/19-12-17_16:35:31",
+              "building1/user1/mobile_in_hand/fixed_arm/corridor/27-11-17_09:49:20",
+              "building1/user1/mobile_in_hand/fixed_arm/corridor/27-11-17_10:06:41",
+              "building1/user1/mobile_in_hand/fixed_arm/corridor/27-11-17_10:09:51",
+              "building1/user1/mobile_in_hand/fixed_arm/corridor/27-11-17_10:11:39",
+              "building1/user1/mobile_in_hand/fixed_arm/corridor/27-11-17_10:20:34",
+              "building1/user1/mobile_in_hand/fixed_arm/stairs/27-11-17_10:22:04",
+              "building1/user1/mobile_in_hand/fixed_arm/stairs/27-11-17_17:58:16"
+            ]
+          },
+          "building1/user1/mobile_in_hand/relaxed_arm": {
+            "excluded": "Manifest entry is a parent directory. The nonrecursive loader found no immediate sensor files.",
+            "nested_recording_count": 15,
+            "nested_recording_directories": [
+              "building1/user1/mobile_in_hand/relaxed_arm/corridor/01-12-17_17:08:14",
+              "building1/user1/mobile_in_hand/relaxed_arm/corridor/01-12-17_17:09:45",
+              "building1/user1/mobile_in_hand/relaxed_arm/corridor/01-12-17_17:13:16",
+              "building1/user1/mobile_in_hand/relaxed_arm/corridor/01-12-17_17:49:35",
+              "building1/user1/mobile_in_hand/relaxed_arm/corridor/19-12-17_16:04:30",
+              "building1/user1/mobile_in_hand/relaxed_arm/corridor/19-12-17_16:07:11",
+              "building1/user1/mobile_in_hand/relaxed_arm/corridor/19-12-17_16:09:09",
+              "building1/user1/mobile_in_hand/relaxed_arm/corridor/19-12-17_16:10:32",
+              "building1/user1/mobile_in_hand/relaxed_arm/corridor/29-11-17_17:56:33",
+              "building1/user1/mobile_in_hand/relaxed_arm/corridor/29-11-17_18:03:21",
+              "building1/user1/mobile_in_hand/relaxed_arm/corridor/29-11-17_18:10:36",
+              "building1/user1/mobile_in_hand/relaxed_arm/stairs/01-12-17_17:51:41",
+              "building1/user1/mobile_in_hand/relaxed_arm/stairs/01-12-17_17:53:01",
+              "building1/user1/mobile_in_hand/relaxed_arm/stairs/29-11-17_18:12:42",
+              "building1/user1/mobile_in_hand/relaxed_arm/stairs/29-11-17_18:13:58"
+            ]
+          },
+          "building1/user1/mobile_in_pocket/corridor": {
+            "excluded": "Manifest entry is a parent directory. The nonrecursive loader found no immediate sensor files.",
+            "nested_recording_count": 5,
+            "nested_recording_directories": [
+              "building1/user1/mobile_in_pocket/corridor/01-12-17_18:00:51",
+              "building1/user1/mobile_in_pocket/corridor/01-12-17_18:02:26",
+              "building1/user1/mobile_in_pocket/corridor/01-12-17_18:07:09",
+              "building1/user1/mobile_in_pocket/corridor/14-12-17_19:33:49",
+              "building1/user1/mobile_in_pocket/corridor/15-12-17_10:41:47"
+            ]
+          },
+          "building1/user1/mobile_in_pocket/other": {
+            "excluded": "Manifest entry is a parent directory. The nonrecursive loader found no immediate sensor files.",
+            "nested_recording_count": 1,
+            "nested_recording_directories": [
+              "building1/user1/mobile_in_pocket/other/15-12-17_10:47:05"
+            ]
+          },
+          "building1/user1/mobile_in_pocket/stairs": {
+            "excluded": "Manifest entry is a parent directory. The nonrecursive loader found no immediate sensor files.",
+            "nested_recording_count": 2,
+            "nested_recording_directories": [
+              "building1/user1/mobile_in_pocket/stairs/14-12-17_19:40:50",
+              "building1/user1/mobile_in_pocket/stairs/14-12-17_19:42:43"
+            ]
+          }
+        }
+      },
+      "validation": {
+        "participants_offered": 12,
+        "recordings_offered": 13,
+        "canonical_recording_directories": 13,
+        "participants_loaded": 12,
+        "recordings_loaded": 13,
+        "recordings_all_window_eligible": 13,
+        "recordings_pure75_eligible": 13,
+        "recordings_excluded": 0,
+        "offered_source_files": 182,
+        "cached_files_matching_pinned_git_blob": 78,
+        "all_windows": 1131,
+        "pure75_windows": 1037,
+        "pure75_nonwalking": 185,
+        "exclusions": {}
+      },
+      "protected_z3": {
+        "participants": 20,
+        "recordings": 26,
+        "tree_entries": 364,
+        "payload_files_read": 0
+      }
+    },
+    "matching_file_sha256_index_digest": "589ce392cb41790f8a5fb72252b648a046d6374be0482eaaa67d2b688c9719c1",
+    "source_files_absent_in_scoped_cache_by_suffix": {
+      "GT.csv#": 1,
+      "leftFoot_ACC.csv": 116,
+      "leftFoot_GT.csv": 116,
+      "leftFoot_RAW.csv": 116,
+      "main_GT.csv": 116,
+      "main_RAW.csv": 116,
+      "rightFoot_ACC.csv": 116,
+      "rightFoot_GT.csv": 116,
+      "rightFoot_RAW.csv": 116
+    },
+    "cache_git_blob_mismatches": []
+  },
+  "motionsense": {
+    "revision": "261cb0d60611a049ab38127738e42cc510ed50f4",
+    "archives": {
+      "A_DeviceMotion_data.zip": {
+        "bytes": 73696396,
+        "sha256": "bc632abddbb1e92db31daa7b740710bc8f756f90febe385e6f1dc32ff8d92285"
+      },
+      "B_Accelerometer_data.zip": {
+        "bytes": 20665167,
+        "sha256": "0bf7446dd2e6aca6f7a6ea55012c7e3d7a43887c34c6d05d480473f3216ee07b"
+      },
+      "C_Gyroscope_data.zip": {
+        "bytes": 20681440,
+        "sha256": "792d71fe4e164a6993ea0416dbbf5ef913b7c82eb368c34544e4a0403f269ea8"
+      }
+    },
+    "archive_members_opened": 0
+  },
+  "shakeunlock": {
+    "acceleration.7z": {
+      "bytes": 16043529,
+      "sha256": "47a6fe4299ad30ded9206738035d9c8e3641da616add32dd06cb9f07fe058ee0"
+    },
+    "metadata.csv": {
+      "bytes": 133449,
+      "sha256": "9dcf5a3bb236eb45a6322eab64dc159436f8c180c786d900c4e0ca9a75c67001"
+    },
+    "gyroscope.7z": {
+      "bytes": 16668610,
+      "sha256": "39698e31c99bcc06a8f61940d19f2dd2cc80559a3d30808751b4f0c7b0ed302d"
+    },
+    "metadata_gyroscope.csv": {
+      "bytes": 124409,
+      "sha256": "5e3e73c3bed0ee9a9d3c0c2e9b8bd13412560b04b6e6e4e378c2ed85e0227f24"
+    }
+  },
+  "versions": {
+    "python": "3.11.15",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "sklearn": "1.9.1",
+    "joblib": "1.6.0"
+  },
+  "frozen_models": {
+    "p17_transfer_disjoint_rf": {
+      "bytes": 1731914,
+      "sha256": "933a5c53989d4224bd10289f487d21cd0e46fed32ce2dd98f1d5b350bbae739f"
+    },
+    "p17_transfer_disjoint_svm": {
+      "bytes": 70996,
+      "sha256": "8576fa1e15d02c8cd5d62e51e9c2d4a6bd5f9777eba1e2a21c2d094c1794b044"
+    },
+    "c1_aetron_adapt_rf40": {
+      "bytes": 135772,
+      "sha256": "585d26e80c40094fab7ab28801fef5cc5496746d3e31b5d4d9322926de938526"
+    }
+  },
+  "scoring_source_sha256": {
+    "run_empirical_dev_val.py": "6cebb341a7f351961dacaae8c4ad1c5349e72ebf1266ace69367a718c827a6d0",
+    "p17_faithful_reproduction.py": "466d1059c86fa391e4ff024d507afb5a767e61c266c1f39aa810eecda2fca69e"
+  },
+  "oxford_wpd": {
+    "accelerometer_only_csv_files": 12,
+    "tree_sha256": "90a480231224ee1a3533881ff1f6a78142c7cd9f5d33b184b25e23381b5a8135",
+    "compatible_with_frozen_models": false
+  }
+}

@@ -1,0 +1,18 @@
+# WP-02 — Frozen execution manifest
+
+**Run `WP02-2b75c28-20261201` · approval and clean executable pin `2b75c282c246f9100769b49591f61375e2a756fc` · frozen before execution.** Concurrent workspace edits are research documents only. Flutter 3.47.1 rev 6655482ec0, Dart 3.13.1, arm64 macOS, release-location flag.
+
+Stock active harness SHA-256 `fa3cfd6ee9a899e81ebded9b203411a1bad332bcb0cabd1d7c0a387875f7bcfe`. Frozen input is `TU_WIEN_WALK`, ten Pixel 7 Pro/9a × routes 31–35, phase RTK only, 20-file CSV tree `7147dbfe266f8d3d2dbb16c2930040243b7a48cce95fde1bbaad8f6269662228` verified. [P0 bundle](p0_holdout_membership_20261201.json) · [Exact stock loop](../../tooling/benchmark/gnss_p01_p02_active_replay_test.dart#L216-L301)
+
+Use full P0 input rows and retained UTC-ms order and no synthesized sensor quality. Reference alignment is normalized capture-stamp equality. Include all 10 routed groups; for each route compare identical shared output epochs and report raw count, eligible phase truth, phone+truth support, actual accepted and route transitions. The stock harness holds last estimated point for route rejects after initialization, so held outputs count as emitted in common-support RMSE but are outside admitted measurements. P01 incremental effects compare raw/legacy EKF/P01 EKF with P02 held off among the filtered methods; P01+P02 is a secondary comparator. It is necessary to run the stock harness as a whole, which also outputs a supplemental `p01_p02_course` arm forcing exported course use without valid course accuracy metadata. That arm remains labeled as a sensitivity to assumed availability and excluded from any validated-input claim. Reference timebase, resampling, clock provenance and retrospective curation restrictions are as in [WP-05 shared contract](WP05_RUN_MANIFEST_20261201.md), while the selected active harness has a wider support than the saved-distance window.
+
+Primary per-route RMSE m on common epochs, with stock MAE and paired acceptance, extra rejects and route break counts. Retain adjacent-edge distance error separate from total-route distance. Pooled RMSE weights common epochs, macro route errors weight each route. No blanket dedup or primary output conditioned on scoring truth. Evaluate existing deterministic streaming/batch/continuity tests exactly as pinned and publish test totals and failures. The WP-05 Hervanta run contributes separately labeled exposed guard-off/on diagnostic. Individual public one-rule ablations, expanded Cycling/PedROAM with approved controls, missing-data/worker/conflicting-event fixture and optional methods have no conforming stock arm and are withheld for a targeted harness/fixture addendum. Running and protected evaluation blocked.
+
+```sh
+export PATH="$HOME/development/flutter/bin:$PATH"
+out=/tmp/aetron-g04-2b75c28/wp02
+TU_WIEN_DATA=tooling/data/tu_wien_scientific env -u HERVANTA_GPS_FIXES_JSON flutter test --no-pub --concurrency=1 --reporter expanded --dart-define=FLOWFIT_DEBUG_LOCATION=false tooling/benchmark/gnss_p01_p02_active_replay_test.dart > "$out/active.log" 2>&1
+flutter test --no-pub --concurrency=1 --reporter json --dart-define=FLOWFIT_DEBUG_LOCATION=false test/trajectory_preprocessing_unit_test.dart test/trajectory_preprocessing_runtime_integration_test.dart test/gps_raw_signal_continuity_test.dart > "$out/deterministic.jsonl" 2>&1
+```
+
+The stock active harness output path is `tooling/benchmark/results/gnss_p01_p02_active_20261118/manifest.json`. Copy one repository-local historical file, if present, to the unique run directory before the run, then save the new manifest to `$out/active.json` and restore the original cache. Output published as aggregated metrics and denominators only.

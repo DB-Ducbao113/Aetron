@@ -703,11 +703,7 @@ final todayStatsProvider = Provider<TodayStats>((ref) {
   return TodayStats(
     distanceKm: todayWorkouts.fold(
       0.0,
-      (s, w) =>
-          s +
-          (w.gpsAnalysis.validDistanceKm > 0
-              ? w.gpsAnalysis.validDistanceKm
-              : w.distanceKm),
+      (s, w) => s + w.displayDistanceKm,
     ),
     durationSec: todayWorkouts.fold(0, (s, w) => s + w.durationSec),
     caloriesKcal: todayWorkouts.fold(0, (s, w) => s + w.caloriesKcal.round()),

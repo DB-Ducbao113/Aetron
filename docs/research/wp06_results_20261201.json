@@ -1,0 +1,1224 @@
+{
+  "frozen_manifest_sha256": "4f037e834b6411f287ff4b281cf1580fb62acf36487cda4735294e9a36e8dad5",
+  "frozen_manifest": {
+    "supervisor_commit": "2b75c282c246f9100769b49591f61375e2a756fc",
+    "implementation_commit": "2b75c282c246f9100769b49591f61375e2a756fc",
+    "tracked_clean_at_start": true,
+    "protected_membership": [],
+    "evidence_role": "fixed specification and exposed diagnostics only",
+    "p0_manifest_sha256": "ea9bcec7d92b2a97097ec2e9e21ecef9d74a6756fa8163aa3e984b0da8021612",
+    "host_os": "27.0.1",
+    "flutter": "Flutter 3.47.1 • channel stable • https://github.com/flutter/flutter.git",
+    "protocol": "Identical every-fifth raw fix per parent recording, P01 batch admission, phase RTK exact capture-ms scoring only after predictions. Per-route execution repeats unchanged harness on each complete registered raw/truth pair; pooled exact mask counts 2150/1105 expected. Phase mask upper aperture counts all unique phase reference epochs strictly inside raw span excluding every-fifth input knots; includes potential ineligible gaps. Per-method eligible coverage not exported by pinned harness. Shared-support position MAE/RMSE in meters; model names independent ref S2/app S2/linear/kinematic Hermite. Locked 1e-10 Figure 4d and 1e-5 m implementation parity. Finalizer synthetic isolation outputs and existing tests only.",
+    "wp": 6,
+    "frozen_utc": "2026-12-01T02:20:12.923856+00:00",
+    "inputs": [
+      {
+        "path": "tooling/data/tu_wien_scientific",
+        "files": 20,
+        "suffixes": [
+          ".csv"
+        ],
+        "tree_sha256": "7147dbfe266f8d3d2dbb16c2930040243b7a48cce95fde1bbaad8f6269662228"
+      },
+      {
+        "path": "tooling/data/tu_wien_scenarios_20261117/bike_latest",
+        "files": 20,
+        "suffixes": [
+          ".csv"
+        ],
+        "tree_sha256": "bf8f3eb97e9fd9478f4fe920e67edbaa2ef1e82b0405b2b33e3e94d9f1644087"
+      },
+      {
+        "record_id": "walking-01",
+        "versioned_path": "tooling/data/tu_wien_scientific/Pixel_7_Pro/dataset_31",
+        "raw_sha256": "abb91901e1bc797b8d996e5f0667b8941a33d612a3bbe205aeb61489c5ce5125",
+        "truth_sha256": "0a3554eb6c1b6050764e6f66babc85a9779465170ece0792ad66e56f8738d640",
+        "raw_samples": 397,
+        "every_fifth_inputs": 80,
+        "phase_reference_rows": 290,
+        "phase_mask_upper_aperture": 234
+      },
+      {
+        "record_id": "walking-02",
+        "versioned_path": "tooling/data/tu_wien_scientific/Pixel_7_Pro/dataset_32",
+        "raw_sha256": "bf3c9007ea2bc988df9a99138d6b384c788bb3ae48cf640364dfc01d1a6a5ded",
+        "truth_sha256": "a237eb161de90855c50d4b748e09c91d55a4e7ef66da30ff9070cb565e86ae72",
+        "raw_samples": 275,
+        "every_fifth_inputs": 55,
+        "phase_reference_rows": 196,
+        "phase_mask_upper_aperture": 155
+      },
+      {
+        "record_id": "walking-03",
+        "versioned_path": "tooling/data/tu_wien_scientific/Pixel_7_Pro/dataset_33",
+        "raw_sha256": "2d357e85fc32ef5886010b6d8bc1a62679c4efc5aa68ffb47354dfe8b6257b7a",
+        "truth_sha256": "3bb00f9135c2f2f7b3593ac218f10486d16319129bdbfd5ab430206cd8d9193f",
+        "raw_samples": 396,
+        "every_fifth_inputs": 80,
+        "phase_reference_rows": 293,
+        "phase_mask_upper_aperture": 235
+      },
+      {
+        "record_id": "walking-04",
+        "versioned_path": "tooling/data/tu_wien_scientific/Pixel_7_Pro/dataset_34",
+        "raw_sha256": "14daa74e24476fc1b77f21defb1834d9a22e73b7e6d296e6c639506679c6a9c3",
+        "truth_sha256": "94690a5583cbb56f1b0c28ab3a21d3ea6cbc0a18aca5b79de5329032a1ea21a7",
+        "raw_samples": 278,
+        "every_fifth_inputs": 56,
+        "phase_reference_rows": 246,
+        "phase_mask_upper_aperture": 195
+      },
+      {
+        "record_id": "walking-05",
+        "versioned_path": "tooling/data/tu_wien_scientific/Pixel_7_Pro/dataset_35",
+        "raw_sha256": "faa4913b4e930d5a0cadd82e6acc34e68007ff108a18c5ae6d1d5334a6495dd5",
+        "truth_sha256": "835e2c3c11f2fb462613bf98d947511be8807bbadf106b782e9a2e3b915e3b67",
+        "raw_samples": 351,
+        "every_fifth_inputs": 71,
+        "phase_reference_rows": 328,
+        "phase_mask_upper_aperture": 263
+      },
+      {
+        "record_id": "walking-06",
+        "versioned_path": "tooling/data/tu_wien_scientific/Pixel_9a/dataset_31",
+        "raw_sha256": "5bf5c2c5966251f6f70706dc96abae2e408f710053dbfdedab846b7c7d56ae31",
+        "truth_sha256": "0a3554eb6c1b6050764e6f66babc85a9779465170ece0792ad66e56f8738d640",
+        "raw_samples": 398,
+        "every_fifth_inputs": 80,
+        "phase_reference_rows": 290,
+        "phase_mask_upper_aperture": 231
+      },
+      {
+        "record_id": "walking-07",
+        "versioned_path": "tooling/data/tu_wien_scientific/Pixel_9a/dataset_32",
+        "raw_sha256": "643a28142e47cf7a7c53dd0932c98c806d4dd43c4307e95ef42895aec160b80e",
+        "truth_sha256": "2c03483f0b0db4675686281e41f02f6de6dd28f324367d9370bf7df6990d0fbe",
+        "raw_samples": 277,
+        "every_fifth_inputs": 56,
+        "phase_reference_rows": 195,
+        "phase_mask_upper_aperture": 155
+      },
+      {
+        "record_id": "walking-08",
+        "versioned_path": "tooling/data/tu_wien_scientific/Pixel_9a/dataset_33",
+        "raw_sha256": "2632185f4fa0c91407c892a6f0f53cb071d8caf4a31d870dda29d815dbee13af",
+        "truth_sha256": "3bb00f9135c2f2f7b3593ac218f10486d16319129bdbfd5ab430206cd8d9193f",
+        "raw_samples": 399,
+        "every_fifth_inputs": 80,
+        "phase_reference_rows": 293,
+        "phase_mask_upper_aperture": 234
+      },
+      {
+        "record_id": "walking-09",
+        "versioned_path": "tooling/data/tu_wien_scientific/Pixel_9a/dataset_34",
+        "raw_sha256": "61d29f56bbfc4abb799aa884955bbce2af51b4423f3d459039e54b37f872e498",
+        "truth_sha256": "fa93740be018665055e9f030cccb72a128b7f50ff1a0e31fc38038526496d8ff",
+        "raw_samples": 274,
+        "every_fifth_inputs": 55,
+        "phase_reference_rows": 244,
+        "phase_mask_upper_aperture": 195
+      },
+      {
+        "record_id": "walking-10",
+        "versioned_path": "tooling/data/tu_wien_scientific/Pixel_9a/dataset_35",
+        "raw_sha256": "2352a8e7193676d820e66054c3ec2ad5e72fd7d4778b7bda85260175b8a32ee1",
+        "truth_sha256": "6bab58a22bbeb5fd4905a6d5e17478350dd5dc4c4ec1ad85cacb04048a3717cb",
+        "raw_samples": 351,
+        "every_fifth_inputs": 71,
+        "phase_reference_rows": 328,
+        "phase_mask_upper_aperture": 260
+      },
+      {
+        "record_id": "cycling-01",
+        "versioned_path": "tooling/data/tu_wien_scenarios_20261117/bike_latest/Google Pixel 7 Pro/dataset_04",
+        "raw_sha256": "e437915265caeef031716591263735cbf10aff8d9f9f3b815ccf108921f00bf2",
+        "truth_sha256": "d33c8c422d9654276aa8293fd6a8d72fe609c1233d8321de67d33c9c1bfe9285",
+        "raw_samples": 1083,
+        "every_fifth_inputs": 217,
+        "phase_reference_rows": 202,
+        "phase_mask_upper_aperture": 159
+      },
+      {
+        "record_id": "cycling-02",
+        "versioned_path": "tooling/data/tu_wien_scenarios_20261117/bike_latest/Google Pixel 7 Pro/dataset_05",
+        "raw_sha256": "6fda633951937a5cecbaefe8abf3fd693dfa181995c244244c490cac59c4894a",
+        "truth_sha256": "9e58f1d5bce9e1197c5e068f85c745fdea8bc0369749cca47afee19c10cebe95",
+        "raw_samples": 292,
+        "every_fifth_inputs": 59,
+        "phase_reference_rows": 35,
+        "phase_mask_upper_aperture": 28
+      },
+      {
+        "record_id": "cycling-03",
+        "versioned_path": "tooling/data/tu_wien_scenarios_20261117/bike_latest/Google Pixel 7 Pro/dataset_06",
+        "raw_sha256": "6466f9948b058500df24e10f6b2d024d6089b167c9af45875644daeb2f9eb8c0",
+        "truth_sha256": "898d0b4257437d193949570208ed18a7f5415ef7e5154e8eb0ec10a85d02d7aa",
+        "raw_samples": 732,
+        "every_fifth_inputs": 147,
+        "phase_reference_rows": 354,
+        "phase_mask_upper_aperture": 284
+      },
+      {
+        "record_id": "cycling-04",
+        "versioned_path": "tooling/data/tu_wien_scenarios_20261117/bike_latest/Google Pixel 7 Pro/dataset_07",
+        "raw_sha256": "300d74cdef31524489f34aa591bac9198ec5e56f4f381937f1ec07255fadc84f",
+        "truth_sha256": "a299ab83fd5f3ae24780540de57ce4d01aa7406406f639ec87cb802c3172249d",
+        "raw_samples": 691,
+        "every_fifth_inputs": 139,
+        "phase_reference_rows": 0,
+        "phase_mask_upper_aperture": 0
+      },
+      {
+        "record_id": "cycling-05",
+        "versioned_path": "tooling/data/tu_wien_scenarios_20261117/bike_latest/Google Pixel 9 Pro/dataset_05",
+        "raw_sha256": "cd40cff1c8190cacb0578e1e15043da5c98c12408bdb3521efd08d7be9bda951",
+        "truth_sha256": "9e58f1d5bce9e1197c5e068f85c745fdea8bc0369749cca47afee19c10cebe95",
+        "raw_samples": 241,
+        "every_fifth_inputs": 49,
+        "phase_reference_rows": 35,
+        "phase_mask_upper_aperture": 30
+      },
+      {
+        "record_id": "cycling-06",
+        "versioned_path": "tooling/data/tu_wien_scenarios_20261117/bike_latest/Google Pixel 9 Pro/dataset_06",
+        "raw_sha256": "2077aab70f41e860c270721434650a4f99f1839be4b4abed9a270216ac2c7362",
+        "truth_sha256": "898d0b4257437d193949570208ed18a7f5415ef7e5154e8eb0ec10a85d02d7aa",
+        "raw_samples": 659,
+        "every_fifth_inputs": 132,
+        "phase_reference_rows": 354,
+        "phase_mask_upper_aperture": 293
+      },
+      {
+        "record_id": "cycling-07",
+        "versioned_path": "tooling/data/tu_wien_scenarios_20261117/bike_latest/Google Pixel 9 Pro/dataset_07",
+        "raw_sha256": "0a8cae45c7c1cfc0b3a645d7229d7ee429476cd3de56a494f66b2e40d3f1b875",
+        "truth_sha256": "a299ab83fd5f3ae24780540de57ce4d01aa7406406f639ec87cb802c3172249d",
+        "raw_samples": 670,
+        "every_fifth_inputs": 134,
+        "phase_reference_rows": 0,
+        "phase_mask_upper_aperture": 0
+      },
+      {
+        "record_id": "cycling-08",
+        "versioned_path": "tooling/data/tu_wien_scenarios_20261117/bike_latest/Xiaomi 15T Pro/dataset_05",
+        "raw_sha256": "b4bc29280b7c6666373ff9ba8755f42b67d4460fd008b5de562219f055eda0f3",
+        "truth_sha256": "9e58f1d5bce9e1197c5e068f85c745fdea8bc0369749cca47afee19c10cebe95",
+        "raw_samples": 307,
+        "every_fifth_inputs": 62,
+        "phase_reference_rows": 35,
+        "phase_mask_upper_aperture": 28
+      },
+      {
+        "record_id": "cycling-09",
+        "versioned_path": "tooling/data/tu_wien_scenarios_20261117/bike_latest/Xiaomi 15T Pro/dataset_06",
+        "raw_sha256": "d488c209656225473da2ae42ae1dcba8ff960274bcb814fbfe461da9e6a487c5",
+        "truth_sha256": "898d0b4257437d193949570208ed18a7f5415ef7e5154e8eb0ec10a85d02d7aa",
+        "raw_samples": 712,
+        "every_fifth_inputs": 143,
+        "phase_reference_rows": 354,
+        "phase_mask_upper_aperture": 283
+      },
+      {
+        "record_id": "cycling-10",
+        "versioned_path": "tooling/data/tu_wien_scenarios_20261117/bike_latest/Xiaomi 15T Pro/dataset_07",
+        "raw_sha256": "ea8e48e47c8efc73b06ef55ed315581ed0296429e9016aa826930cbd37130977",
+        "truth_sha256": "a299ab83fd5f3ae24780540de57ce4d01aa7406406f639ec87cb802c3172249d",
+        "raw_samples": 680,
+        "every_fifth_inputs": 136,
+        "phase_reference_rows": 0,
+        "phase_mask_upper_aperture": 0
+      }
+    ],
+    "commands": [
+      {
+        "output": "/tmp/aetron-g04/wp06/walking-01.jsonl",
+        "argv": [
+          "/Users/baobungbu/development/flutter/bin/flutter",
+          "test",
+          "--no-pub",
+          "--concurrency=1",
+          "--dart-define=FLOWFIT_DEBUG_LOCATION=false",
+          "--reporter=json",
+          "--plain-name",
+          "TU Wien walking shared masked epochs versus Fritsch–Carlson",
+          "test/fritsch_carlson_paper_benchmark_test.dart"
+        ],
+        "environment": {
+          "TU_WIEN_DATA": "tooling/data/tu_wien_scientific/Pixel_7_Pro/dataset_31"
+        }
+      },
+      {
+        "output": "/tmp/aetron-g04/wp06/walking-02.jsonl",
+        "argv": [
+          "/Users/baobungbu/development/flutter/bin/flutter",
+          "test",
+          "--no-pub",
+          "--concurrency=1",
+          "--dart-define=FLOWFIT_DEBUG_LOCATION=false",
+          "--reporter=json",
+          "--plain-name",
+          "TU Wien walking shared masked epochs versus Fritsch–Carlson",
+          "test/fritsch_carlson_paper_benchmark_test.dart"
+        ],
+        "environment": {
+          "TU_WIEN_DATA": "tooling/data/tu_wien_scientific/Pixel_7_Pro/dataset_32"
+        }
+      },
+      {
+        "output": "/tmp/aetron-g04/wp06/walking-03.jsonl",
+        "argv": [
+          "/Users/baobungbu/development/flutter/bin/flutter",
+          "test",
+          "--no-pub",
+          "--concurrency=1",
+          "--dart-define=FLOWFIT_DEBUG_LOCATION=false",
+          "--reporter=json",
+          "--plain-name",
+          "TU Wien walking shared masked epochs versus Fritsch–Carlson",
+          "test/fritsch_carlson_paper_benchmark_test.dart"
+        ],
+        "environment": {
+          "TU_WIEN_DATA": "tooling/data/tu_wien_scientific/Pixel_7_Pro/dataset_33"
+        }
+      },
+      {
+        "output": "/tmp/aetron-g04/wp06/walking-04.jsonl",
+        "argv": [
+          "/Users/baobungbu/development/flutter/bin/flutter",
+          "test",
+          "--no-pub",
+          "--concurrency=1",
+          "--dart-define=FLOWFIT_DEBUG_LOCATION=false",
+          "--reporter=json",
+          "--plain-name",
+          "TU Wien walking shared masked epochs versus Fritsch–Carlson",
+          "test/fritsch_carlson_paper_benchmark_test.dart"
+        ],
+        "environment": {
+          "TU_WIEN_DATA": "tooling/data/tu_wien_scientific/Pixel_7_Pro/dataset_34"
+        }
+      },
+      {
+        "output": "/tmp/aetron-g04/wp06/walking-05.jsonl",
+        "argv": [
+          "/Users/baobungbu/development/flutter/bin/flutter",
+          "test",
+          "--no-pub",
+          "--concurrency=1",
+          "--dart-define=FLOWFIT_DEBUG_LOCATION=false",
+          "--reporter=json",
+          "--plain-name",
+          "TU Wien walking shared masked epochs versus Fritsch–Carlson",
+          "test/fritsch_carlson_paper_benchmark_test.dart"
+        ],
+        "environment": {
+          "TU_WIEN_DATA": "tooling/data/tu_wien_scientific/Pixel_7_Pro/dataset_35"
+        }
+      },
+      {
+        "output": "/tmp/aetron-g04/wp06/walking-06.jsonl",
+        "argv": [
+          "/Users/baobungbu/development/flutter/bin/flutter",
+          "test",
+          "--no-pub",
+          "--concurrency=1",
+          "--dart-define=FLOWFIT_DEBUG_LOCATION=false",
+          "--reporter=json",
+          "--plain-name",
+          "TU Wien walking shared masked epochs versus Fritsch–Carlson",
+          "test/fritsch_carlson_paper_benchmark_test.dart"
+        ],
+        "environment": {
+          "TU_WIEN_DATA": "tooling/data/tu_wien_scientific/Pixel_9a/dataset_31"
+        }
+      },
+      {
+        "output": "/tmp/aetron-g04/wp06/walking-07.jsonl",
+        "argv": [
+          "/Users/baobungbu/development/flutter/bin/flutter",
+          "test",
+          "--no-pub",
+          "--concurrency=1",
+          "--dart-define=FLOWFIT_DEBUG_LOCATION=false",
+          "--reporter=json",
+          "--plain-name",
+          "TU Wien walking shared masked epochs versus Fritsch–Carlson",
+          "test/fritsch_carlson_paper_benchmark_test.dart"
+        ],
+        "environment": {
+          "TU_WIEN_DATA": "tooling/data/tu_wien_scientific/Pixel_9a/dataset_32"
+        }
+      },
+      {
+        "output": "/tmp/aetron-g04/wp06/walking-08.jsonl",
+        "argv": [
+          "/Users/baobungbu/development/flutter/bin/flutter",
+          "test",
+          "--no-pub",
+          "--concurrency=1",
+          "--dart-define=FLOWFIT_DEBUG_LOCATION=false",
+          "--reporter=json",
+          "--plain-name",
+          "TU Wien walking shared masked epochs versus Fritsch–Carlson",
+          "test/fritsch_carlson_paper_benchmark_test.dart"
+        ],
+        "environment": {
+          "TU_WIEN_DATA": "tooling/data/tu_wien_scientific/Pixel_9a/dataset_33"
+        }
+      },
+      {
+        "output": "/tmp/aetron-g04/wp06/walking-09.jsonl",
+        "argv": [
+          "/Users/baobungbu/development/flutter/bin/flutter",
+          "test",
+          "--no-pub",
+          "--concurrency=1",
+          "--dart-define=FLOWFIT_DEBUG_LOCATION=false",
+          "--reporter=json",
+          "--plain-name",
+          "TU Wien walking shared masked epochs versus Fritsch–Carlson",
+          "test/fritsch_carlson_paper_benchmark_test.dart"
+        ],
+        "environment": {
+          "TU_WIEN_DATA": "tooling/data/tu_wien_scientific/Pixel_9a/dataset_34"
+        }
+      },
+      {
+        "output": "/tmp/aetron-g04/wp06/walking-10.jsonl",
+        "argv": [
+          "/Users/baobungbu/development/flutter/bin/flutter",
+          "test",
+          "--no-pub",
+          "--concurrency=1",
+          "--dart-define=FLOWFIT_DEBUG_LOCATION=false",
+          "--reporter=json",
+          "--plain-name",
+          "TU Wien walking shared masked epochs versus Fritsch–Carlson",
+          "test/fritsch_carlson_paper_benchmark_test.dart"
+        ],
+        "environment": {
+          "TU_WIEN_DATA": "tooling/data/tu_wien_scientific/Pixel_9a/dataset_35"
+        }
+      },
+      {
+        "output": "/tmp/aetron-g04/wp06/cycling-01.jsonl",
+        "argv": [
+          "/Users/baobungbu/development/flutter/bin/flutter",
+          "test",
+          "--no-pub",
+          "--concurrency=1",
+          "--dart-define=FLOWFIT_DEBUG_LOCATION=false",
+          "--reporter=json",
+          "--plain-name",
+          "TU Wien cycling shared masked epochs versus Fritsch–Carlson",
+          "test/fritsch_carlson_paper_benchmark_test.dart"
+        ],
+        "environment": {
+          "TU_WIEN_CYCLING_DATA": "tooling/data/tu_wien_scenarios_20261117/bike_latest/Google Pixel 7 Pro/dataset_04"
+        }
+      },
+      {
+        "output": "/tmp/aetron-g04/wp06/cycling-02.jsonl",
+        "argv": [
+          "/Users/baobungbu/development/flutter/bin/flutter",
+          "test",
+          "--no-pub",
+          "--concurrency=1",
+          "--dart-define=FLOWFIT_DEBUG_LOCATION=false",
+          "--reporter=json",
+          "--plain-name",
+          "TU Wien cycling shared masked epochs versus Fritsch–Carlson",
+          "test/fritsch_carlson_paper_benchmark_test.dart"
+        ],
+        "environment": {
+          "TU_WIEN_CYCLING_DATA": "tooling/data/tu_wien_scenarios_20261117/bike_latest/Google Pixel 7 Pro/dataset_05"
+        }
+      },
+      {
+        "output": "/tmp/aetron-g04/wp06/cycling-03.jsonl",
+        "argv": [
+          "/Users/baobungbu/development/flutter/bin/flutter",
+          "test",
+          "--no-pub",
+          "--concurrency=1",
+          "--dart-define=FLOWFIT_DEBUG_LOCATION=false",
+          "--reporter=json",
+          "--plain-name",
+          "TU Wien cycling shared masked epochs versus Fritsch–Carlson",
+          "test/fritsch_carlson_paper_benchmark_test.dart"
+        ],
+        "environment": {
+          "TU_WIEN_CYCLING_DATA": "tooling/data/tu_wien_scenarios_20261117/bike_latest/Google Pixel 7 Pro/dataset_06"
+        }
+      },
+      {
+        "output": "/tmp/aetron-g04/wp06/cycling-04.jsonl",
+        "argv": [
+          "/Users/baobungbu/development/flutter/bin/flutter",
+          "test",
+          "--no-pub",
+          "--concurrency=1",
+          "--dart-define=FLOWFIT_DEBUG_LOCATION=false",
+          "--reporter=json",
+          "--plain-name",
+          "TU Wien cycling shared masked epochs versus Fritsch–Carlson",
+          "test/fritsch_carlson_paper_benchmark_test.dart"
+        ],
+        "environment": {
+          "TU_WIEN_CYCLING_DATA": "tooling/data/tu_wien_scenarios_20261117/bike_latest/Google Pixel 7 Pro/dataset_07"
+        }
+      },
+      {
+        "output": "/tmp/aetron-g04/wp06/cycling-05.jsonl",
+        "argv": [
+          "/Users/baobungbu/development/flutter/bin/flutter",
+          "test",
+          "--no-pub",
+          "--concurrency=1",
+          "--dart-define=FLOWFIT_DEBUG_LOCATION=false",
+          "--reporter=json",
+          "--plain-name",
+          "TU Wien cycling shared masked epochs versus Fritsch–Carlson",
+          "test/fritsch_carlson_paper_benchmark_test.dart"
+        ],
+        "environment": {
+          "TU_WIEN_CYCLING_DATA": "tooling/data/tu_wien_scenarios_20261117/bike_latest/Google Pixel 9 Pro/dataset_05"
+        }
+      },
+      {
+        "output": "/tmp/aetron-g04/wp06/cycling-06.jsonl",
+        "argv": [
+          "/Users/baobungbu/development/flutter/bin/flutter",
+          "test",
+          "--no-pub",
+          "--concurrency=1",
+          "--dart-define=FLOWFIT_DEBUG_LOCATION=false",
+          "--reporter=json",
+          "--plain-name",
+          "TU Wien cycling shared masked epochs versus Fritsch–Carlson",
+          "test/fritsch_carlson_paper_benchmark_test.dart"
+        ],
+        "environment": {
+          "TU_WIEN_CYCLING_DATA": "tooling/data/tu_wien_scenarios_20261117/bike_latest/Google Pixel 9 Pro/dataset_06"
+        }
+      },
+      {
+        "output": "/tmp/aetron-g04/wp06/cycling-07.jsonl",
+        "argv": [
+          "/Users/baobungbu/development/flutter/bin/flutter",
+          "test",
+          "--no-pub",
+          "--concurrency=1",
+          "--dart-define=FLOWFIT_DEBUG_LOCATION=false",
+          "--reporter=json",
+          "--plain-name",
+          "TU Wien cycling shared masked epochs versus Fritsch–Carlson",
+          "test/fritsch_carlson_paper_benchmark_test.dart"
+        ],
+        "environment": {
+          "TU_WIEN_CYCLING_DATA": "tooling/data/tu_wien_scenarios_20261117/bike_latest/Google Pixel 9 Pro/dataset_07"
+        }
+      },
+      {
+        "output": "/tmp/aetron-g04/wp06/cycling-08.jsonl",
+        "argv": [
+          "/Users/baobungbu/development/flutter/bin/flutter",
+          "test",
+          "--no-pub",
+          "--concurrency=1",
+          "--dart-define=FLOWFIT_DEBUG_LOCATION=false",
+          "--reporter=json",
+          "--plain-name",
+          "TU Wien cycling shared masked epochs versus Fritsch–Carlson",
+          "test/fritsch_carlson_paper_benchmark_test.dart"
+        ],
+        "environment": {
+          "TU_WIEN_CYCLING_DATA": "tooling/data/tu_wien_scenarios_20261117/bike_latest/Xiaomi 15T Pro/dataset_05"
+        }
+      },
+      {
+        "output": "/tmp/aetron-g04/wp06/cycling-09.jsonl",
+        "argv": [
+          "/Users/baobungbu/development/flutter/bin/flutter",
+          "test",
+          "--no-pub",
+          "--concurrency=1",
+          "--dart-define=FLOWFIT_DEBUG_LOCATION=false",
+          "--reporter=json",
+          "--plain-name",
+          "TU Wien cycling shared masked epochs versus Fritsch–Carlson",
+          "test/fritsch_carlson_paper_benchmark_test.dart"
+        ],
+        "environment": {
+          "TU_WIEN_CYCLING_DATA": "tooling/data/tu_wien_scenarios_20261117/bike_latest/Xiaomi 15T Pro/dataset_06"
+        }
+      },
+      {
+        "output": "/tmp/aetron-g04/wp06/cycling-10.jsonl",
+        "argv": [
+          "/Users/baobungbu/development/flutter/bin/flutter",
+          "test",
+          "--no-pub",
+          "--concurrency=1",
+          "--dart-define=FLOWFIT_DEBUG_LOCATION=false",
+          "--reporter=json",
+          "--plain-name",
+          "TU Wien cycling shared masked epochs versus Fritsch–Carlson",
+          "test/fritsch_carlson_paper_benchmark_test.dart"
+        ],
+        "environment": {
+          "TU_WIEN_CYCLING_DATA": "tooling/data/tu_wien_scenarios_20261117/bike_latest/Xiaomi 15T Pro/dataset_07"
+        }
+      },
+      {
+        "output": "/tmp/aetron-g04/wp06/pooled.jsonl",
+        "argv": [
+          "/Users/baobungbu/development/flutter/bin/flutter",
+          "test",
+          "--no-pub",
+          "--concurrency=1",
+          "--dart-define=FLOWFIT_DEBUG_LOCATION=false",
+          "--reporter=json",
+          "test/fritsch_carlson_paper_benchmark_test.dart",
+          "test/trajectory_reconstruction_unit_test.dart",
+          "test/gnss_research_runtime_selection_test.dart"
+        ],
+        "environment": {
+          "TU_WIEN_DATA": "tooling/data/tu_wien_scientific",
+          "TU_WIEN_CYCLING_DATA": "tooling/data/tu_wien_scenarios_20261117/bike_latest"
+        }
+      }
+    ]
+  },
+  "pooled": {
+    "walking": {
+      "fritsch_carlson_s2": {
+        "n": 2150,
+        "mae_m": 1.8877395879360905,
+        "rmse_m": 2.1162568560416117
+      },
+      "monotonePchip": {
+        "n": 2150,
+        "mae_m": 1.8933381326538012,
+        "rmse_m": 2.12461635599108
+      },
+      "linearChord": {
+        "n": 2150,
+        "mae_m": 1.8805376205852338,
+        "rmse_m": 2.1076505077782604
+      },
+      "fritschCarlsonS2": {
+        "n": 2150,
+        "mae_m": 1.887739586622398,
+        "rmse_m": 2.116256854595742
+      }
+    },
+    "cycling": {
+      "fritsch_carlson_s2": {
+        "n": 1105,
+        "mae_m": 3.567882762232338,
+        "rmse_m": 4.480919569576483
+      },
+      "monotonePchip": {
+        "n": 1105,
+        "mae_m": 3.572335919900802,
+        "rmse_m": 4.487960749150755
+      },
+      "linearChord": {
+        "n": 1105,
+        "mae_m": 3.553227807315138,
+        "rmse_m": 4.448109715169126
+      },
+      "fritschCarlsonS2": {
+        "n": 1105,
+        "mae_m": 3.567882760865656,
+        "rmse_m": 4.4809195704540885
+      }
+    }
+  },
+  "pooled_tests": {
+    "sha256": "f0ecfec0c9b6037d4082ed9812e2bd7b3756dc09b0289427db6612cb497d2f4d",
+    "outcomes": {
+      "success": 15
+    },
+    "errors": []
+  },
+  "routes": {
+    "walking-01": {
+      "score": {
+        "fritsch_carlson_s2": {
+          "n": 234,
+          "mae_m": 2.3864042994117773,
+          "rmse_m": 2.5223946935792925
+        },
+        "monotonePchip": {
+          "n": 234,
+          "mae_m": 2.3911723592303193,
+          "rmse_m": 2.530930359474779
+        },
+        "linearChord": {
+          "n": 234,
+          "mae_m": 2.388370819883361,
+          "rmse_m": 2.512248045311292
+        },
+        "fritschCarlsonS2": {
+          "n": 234,
+          "mae_m": 2.3864042997221957,
+          "rmse_m": 2.522394694457675
+        }
+      },
+      "execution": {
+        "sha256": "dc920714450de6a6dfadba8067ea1c37f951bf3d1dbc52e0032c070f4e3653b5",
+        "outcomes": {
+          "success": 1
+        },
+        "errors": []
+      }
+    },
+    "walking-02": {
+      "score": {
+        "fritsch_carlson_s2": {
+          "n": 152,
+          "mae_m": 2.9008099626394164,
+          "rmse_m": 3.1032322324225974
+        },
+        "monotonePchip": {
+          "n": 152,
+          "mae_m": 2.9065102145215995,
+          "rmse_m": 3.1254167553571515
+        },
+        "linearChord": {
+          "n": 152,
+          "mae_m": 2.930937951615944,
+          "rmse_m": 3.1379696709558567
+        },
+        "fritschCarlsonS2": {
+          "n": 152,
+          "mae_m": 2.9008099668996437,
+          "rmse_m": 3.1032322363489815
+        }
+      },
+      "execution": {
+        "sha256": "d2196d69ad1b27efdbbe94c2d9697962e08845b6d2b19d591433191d39a69a88",
+        "outcomes": {
+          "success": 1
+        },
+        "errors": []
+      }
+    },
+    "walking-03": {
+      "score": {
+        "fritsch_carlson_s2": {
+          "n": 235,
+          "mae_m": 2.2689799462409797,
+          "rmse_m": 2.3494465258997126
+        },
+        "monotonePchip": {
+          "n": 235,
+          "mae_m": 2.275210844506562,
+          "rmse_m": 2.3579334376774344
+        },
+        "linearChord": {
+          "n": 235,
+          "mae_m": 2.250427324940733,
+          "rmse_m": 2.3286934605756504
+        },
+        "fritschCarlsonS2": {
+          "n": 235,
+          "mae_m": 2.2689799332946357,
+          "rmse_m": 2.34944651362112
+        }
+      },
+      "execution": {
+        "sha256": "73b5ae2ffc3b67b49e1831740fa34a25b2d4445280a732eace1e5c9a52f943dd",
+        "outcomes": {
+          "success": 1
+        },
+        "errors": []
+      }
+    },
+    "walking-04": {
+      "score": {
+        "fritsch_carlson_s2": {
+          "n": 194,
+          "mae_m": 1.9166315376098153,
+          "rmse_m": 2.122906951043406
+        },
+        "monotonePchip": {
+          "n": 194,
+          "mae_m": 1.9295607367500662,
+          "rmse_m": 2.1257411690647015
+        },
+        "linearChord": {
+          "n": 194,
+          "mae_m": 1.9365838993972107,
+          "rmse_m": 2.1244545401307877
+        },
+        "fritschCarlsonS2": {
+          "n": 194,
+          "mae_m": 1.916631539676747,
+          "rmse_m": 2.1229069530882843
+        }
+      },
+      "execution": {
+        "sha256": "c2b46628a9ea44a6945568f5194c8e229429208766fcd738b13d7a6101aa78cb",
+        "outcomes": {
+          "success": 1
+        },
+        "errors": []
+      }
+    },
+    "walking-05": {
+      "score": {
+        "fritsch_carlson_s2": {
+          "n": 263,
+          "mae_m": 1.6249053388147974,
+          "rmse_m": 1.8148041187829722
+        },
+        "monotonePchip": {
+          "n": 263,
+          "mae_m": 1.6177082900923856,
+          "rmse_m": 1.8119882709235318
+        },
+        "linearChord": {
+          "n": 263,
+          "mae_m": 1.6339141879908197,
+          "rmse_m": 1.823411713119206
+        },
+        "fritschCarlsonS2": {
+          "n": 263,
+          "mae_m": 1.6249053414765477,
+          "rmse_m": 1.8148041210731822
+        }
+      },
+      "execution": {
+        "sha256": "c221ead24e436672542af78efeae9c77893572a384044c21f0f85299fed4bb96",
+        "outcomes": {
+          "success": 1
+        },
+        "errors": []
+      }
+    },
+    "walking-06": {
+      "score": {
+        "fritsch_carlson_s2": {
+          "n": 231,
+          "mae_m": 2.1228316305278705,
+          "rmse_m": 2.455815563916588
+        },
+        "monotonePchip": {
+          "n": 231,
+          "mae_m": 2.1176355100106408,
+          "rmse_m": 2.453854314524863
+        },
+        "linearChord": {
+          "n": 231,
+          "mae_m": 2.0870336818845305,
+          "rmse_m": 2.415509288099269
+        },
+        "fritschCarlsonS2": {
+          "n": 231,
+          "mae_m": 2.122831627173572,
+          "rmse_m": 2.4558155598762217
+        }
+      },
+      "execution": {
+        "sha256": "fc187fcda51195ec2112d7522493c88e28dd402b0a5e8f2e999d83bb7e8518a0",
+        "outcomes": {
+          "success": 1
+        },
+        "errors": []
+      }
+    },
+    "walking-07": {
+      "score": {
+        "fritsch_carlson_s2": {
+          "n": 155,
+          "mae_m": 1.3489227454191097,
+          "rmse_m": 1.470000272419359
+        },
+        "monotonePchip": {
+          "n": 155,
+          "mae_m": 1.3310470278902773,
+          "rmse_m": 1.4693989768294962
+        },
+        "linearChord": {
+          "n": 155,
+          "mae_m": 1.2955842745125365,
+          "rmse_m": 1.4119002355133856
+        },
+        "fritschCarlsonS2": {
+          "n": 155,
+          "mae_m": 1.3489227445800895,
+          "rmse_m": 1.470000271605057
+        }
+      },
+      "execution": {
+        "sha256": "6df7d31643d059cb1760cf4e738f4e1adbbbcf1ccd28158ff6cc100d5cec378e",
+        "outcomes": {
+          "success": 1
+        },
+        "errors": []
+      }
+    },
+    "walking-08": {
+      "score": {
+        "fritsch_carlson_s2": {
+          "n": 233,
+          "mae_m": 1.8115073234351415,
+          "rmse_m": 1.949931979050383
+        },
+        "monotonePchip": {
+          "n": 233,
+          "mae_m": 1.8246596586600181,
+          "rmse_m": 1.9672424454853674
+        },
+        "linearChord": {
+          "n": 233,
+          "mae_m": 1.8216264915878229,
+          "rmse_m": 1.9578805472704932
+        },
+        "fritschCarlsonS2": {
+          "n": 233,
+          "mae_m": 1.8115073232365135,
+          "rmse_m": 1.9499319786116498
+        }
+      },
+      "execution": {
+        "sha256": "90a88b0aa09764eba5ce1eab5e7af2f178330ce27d544d1ab35375794701e89b",
+        "outcomes": {
+          "success": 1
+        },
+        "errors": []
+      }
+    },
+    "walking-09": {
+      "score": {
+        "fritsch_carlson_s2": {
+          "n": 193,
+          "mae_m": 1.3314820351022896,
+          "rmse_m": 1.4899528192728566
+        },
+        "monotonePchip": {
+          "n": 193,
+          "mae_m": 1.345267787001985,
+          "rmse_m": 1.5058740345494186
+        },
+        "linearChord": {
+          "n": 193,
+          "mae_m": 1.303476350849409,
+          "rmse_m": 1.4740890511835945
+        },
+        "fritschCarlsonS2": {
+          "n": 193,
+          "mae_m": 1.3314820361365183,
+          "rmse_m": 1.4899528203220858
+        }
+      },
+      "execution": {
+        "sha256": "67d5efca25e8d63e41e6f3e55e5893cfc56c35b97a3e4a952ccb9ae45814fa02",
+        "outcomes": {
+          "success": 1
+        },
+        "errors": []
+      }
+    },
+    "walking-10": {
+      "score": {
+        "fritsch_carlson_s2": {
+          "n": 260,
+          "mae_m": 1.339988894541533,
+          "rmse_m": 1.5141938488061177
+        },
+        "monotonePchip": {
+          "n": 260,
+          "mae_m": 1.3639154360039007,
+          "rmse_m": 1.5313426323348815
+        },
+        "linearChord": {
+          "n": 260,
+          "mae_m": 1.32914293521362,
+          "rmse_m": 1.497967506993669
+        },
+        "fritschCarlsonS2": {
+          "n": 260,
+          "mae_m": 1.3399888912657232,
+          "rmse_m": 1.5141938444120167
+        }
+      },
+      "execution": {
+        "sha256": "4b0f4df744c0560ac72b7e46e1b317f525036f5b93a92d6208e073b3679ee417",
+        "outcomes": {
+          "success": 1
+        },
+        "errors": []
+      }
+    },
+    "cycling-01": {
+      "score": {
+        "fritsch_carlson_s2": {
+          "n": 159,
+          "mae_m": 1.1980785050050498,
+          "rmse_m": 1.3482687046014536
+        },
+        "monotonePchip": {
+          "n": 159,
+          "mae_m": 1.2012373076628575,
+          "rmse_m": 1.3588287080978572
+        },
+        "linearChord": {
+          "n": 159,
+          "mae_m": 1.197181862169035,
+          "rmse_m": 1.3289199884489202
+        },
+        "fritschCarlsonS2": {
+          "n": 159,
+          "mae_m": 1.1980784811641045,
+          "rmse_m": 1.3482686844193743
+        }
+      },
+      "execution": {
+        "sha256": "ff802dd8af3421f5bbe53cdbeac46680bd48c75f6eca4180fa7f316233178ce9",
+        "outcomes": {
+          "success": 1
+        },
+        "errors": []
+      }
+    },
+    "cycling-02": {
+      "score": {
+        "fritsch_carlson_s2": {
+          "n": 28,
+          "mae_m": 2.316915148961955,
+          "rmse_m": 2.330147903890087
+        },
+        "monotonePchip": {
+          "n": 28,
+          "mae_m": 2.2997022388855313,
+          "rmse_m": 2.309071975721512
+        },
+        "linearChord": {
+          "n": 28,
+          "mae_m": 2.3589787094586225,
+          "rmse_m": 2.3685893611786604
+        },
+        "fritschCarlsonS2": {
+          "n": 28,
+          "mae_m": 2.3169151402008685,
+          "rmse_m": 2.330147895435718
+        }
+      },
+      "execution": {
+        "sha256": "021149a86f61824e3966e84db839ea4c5a4811dd688e3c308983f9c7b852a30d",
+        "outcomes": {
+          "success": 1
+        },
+        "errors": []
+      }
+    },
+    "cycling-03": {
+      "score": {
+        "fritsch_carlson_s2": {
+          "n": 284,
+          "mae_m": 2.606795052674803,
+          "rmse_m": 2.816803906229778
+        },
+        "monotonePchip": {
+          "n": 284,
+          "mae_m": 2.6090265047556858,
+          "rmse_m": 2.821751985254629
+        },
+        "linearChord": {
+          "n": 284,
+          "mae_m": 2.618060031563687,
+          "rmse_m": 2.824155390811126
+        },
+        "fritschCarlsonS2": {
+          "n": 284,
+          "mae_m": 2.6067950570865004,
+          "rmse_m": 2.8168039108915197
+        }
+      },
+      "execution": {
+        "sha256": "8783f97065e34c5372782e9913928cdb3d52eff1ddcfa4a452a2352e2c4c377f",
+        "outcomes": {
+          "success": 1
+        },
+        "errors": []
+      }
+    },
+    "cycling-04": {
+      "score": null,
+      "execution": {
+        "sha256": "d2b7b64f81d730a8b483cf751303d13fab01b69593d1454dc0aeddc6c12975b0",
+        "outcomes": {
+          "failure": 1
+        },
+        "errors": [
+          {
+            "test": "TU Wien cycling shared masked epochs versus Fritsch–Carlson",
+            "error": "Expected: non-empty\n  Actual: []\n"
+          }
+        ]
+      }
+    },
+    "cycling-05": {
+      "score": {
+        "fritsch_carlson_s2": {
+          "n": 30,
+          "mae_m": 2.976780560560071,
+          "rmse_m": 3.191440942620433
+        },
+        "monotonePchip": {
+          "n": 30,
+          "mae_m": 3.0088607111993535,
+          "rmse_m": 3.2654124084833076
+        },
+        "linearChord": {
+          "n": 30,
+          "mae_m": 2.8427899027014214,
+          "rmse_m": 3.0602801470016194
+        },
+        "fritschCarlsonS2": {
+          "n": 30,
+          "mae_m": 2.9767805681068915,
+          "rmse_m": 3.1914409519304026
+        }
+      },
+      "execution": {
+        "sha256": "357b97249e973924d20f28548ae37b2140c959df4bd338992b355c523a680185",
+        "outcomes": {
+          "success": 1
+        },
+        "errors": []
+      }
+    },
+    "cycling-06": {
+      "score": {
+        "fritsch_carlson_s2": {
+          "n": 293,
+          "mae_m": 4.257592704907766,
+          "rmse_m": 5.240221908907671
+        },
+        "monotonePchip": {
+          "n": 293,
+          "mae_m": 4.26652143730277,
+          "rmse_m": 5.2590142104499265
+        },
+        "linearChord": {
+          "n": 293,
+          "mae_m": 4.226782945494497,
+          "rmse_m": 5.189474750541927
+        },
+        "fritschCarlsonS2": {
+          "n": 293,
+          "mae_m": 4.2575927063527335,
+          "rmse_m": 5.240221909774523
+        }
+      },
+      "execution": {
+        "sha256": "330f1b8734d789fd97b8314c22e7b43692ff7fd97482e569a3dd1e766541ac2e",
+        "outcomes": {
+          "success": 1
+        },
+        "errors": []
+      }
+    },
+    "cycling-07": {
+      "score": null,
+      "execution": {
+        "sha256": "6dfbdf83986081f849ec1c452f598ea58ebc065cde27f6734cfe401c0e4dd1e5",
+        "outcomes": {
+          "failure": 1
+        },
+        "errors": [
+          {
+            "test": "TU Wien cycling shared masked epochs versus Fritsch–Carlson",
+            "error": "Expected: non-empty\n  Actual: []\n"
+          }
+        ]
+      }
+    },
+    "cycling-08": {
+      "score": {
+        "fritsch_carlson_s2": {
+          "n": 28,
+          "mae_m": 1.0875179903770733,
+          "rmse_m": 1.1664278578598795
+        },
+        "monotonePchip": {
+          "n": 28,
+          "mae_m": 1.0803381688805658,
+          "rmse_m": 1.1544208239662717
+        },
+        "linearChord": {
+          "n": 28,
+          "mae_m": 1.023186132763015,
+          "rmse_m": 1.117450260947952
+        },
+        "fritschCarlsonS2": {
+          "n": 28,
+          "mae_m": 1.0875179976872413,
+          "rmse_m": 1.1664278647854527
+        }
+      },
+      "execution": {
+        "sha256": "018bfd2c51cc87b22553761f02d500c97f9f5a4f0653648056856d7d7921cca4",
+        "outcomes": {
+          "success": 1
+        },
+        "errors": []
+      }
+    },
+    "cycling-09": {
+      "score": {
+        "fritsch_carlson_s2": {
+          "n": 283,
+          "mae_m": 5.5815687906537725,
+          "rmse_m": 6.263658282137486
+        },
+        "monotonePchip": {
+          "n": 283,
+          "mae_m": 5.584710948191635,
+          "rmse_m": 6.260467962487238
+        },
+        "linearChord": {
+          "n": 283,
+          "mae_m": 5.561851753855582,
+          "rmse_m": 6.221343247411958
+        },
+        "fritschCarlsonS2": {
+          "n": 283,
+          "mae_m": 5.581568792132399,
+          "rmse_m": 6.263658283855707
+        }
+      },
+      "execution": {
+        "sha256": "ac6a849e26e329606a0a8ba8cb8c09376f833fb267c35fbfd6a3d5647253671c",
+        "outcomes": {
+          "success": 1
+        },
+        "errors": []
+      }
+    },
+    "cycling-10": {
+      "score": null,
+      "execution": {
+        "sha256": "e1e79360d34eeb1dcf05f4c803a486759303aea133fc27bb5324792591dad768",
+        "outcomes": {
+          "failure": 1
+        },
+        "errors": [
+          {
+            "test": "TU Wien cycling shared masked epochs versus Fritsch–Carlson",
+            "error": "Expected: non-empty\n  Actual: []\n"
+          }
+        ]
+      }
+    }
+  },
+  "wp": "06",
+  "execution_pin": "2b75c282c246f9100769b49591f61375e2a756fc",
+  "protected_membership": []
+}

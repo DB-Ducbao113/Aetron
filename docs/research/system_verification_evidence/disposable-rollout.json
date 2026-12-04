@@ -1,0 +1,53 @@
+{
+  "postgres_migrations": 35,
+  "sql_suites": 6,
+  "real_gotrue_accounts": 2,
+  "legacy": {
+    "distance_m": 75.0,
+    "reconciliation": "unsupported_client_contract",
+    "raw_gps_rows": 16,
+    "completed_jobs": 1,
+    "attempt_count": 1,
+    "metrics_version": 2,
+    "repeated_request_noop": true,
+    "identity_isolation": true,
+    "archived_claim_equal": true
+  },
+  "selected": {
+    "distance_m": 90.56225487872777,
+    "reconciliation": "client_recording_distance_preserved",
+    "raw_gps_rows": 16,
+    "completed_jobs": 1,
+    "attempt_count": 2,
+    "metrics_version": 2,
+    "repeated_request_noop": true,
+    "identity_isolation": true,
+    "archived_claim_equal": true
+  },
+  "worker_v15_source_sha256": "0f5f1ad9388d4c63d2dce5846826225fa6044d28bcbdd42f96b43d71c92f0f7e",
+  "selected_worker_source_sha256": "e076fdf721b1cae885bcaa9484627b353843653a2e21844391ab6bf91a4d7f14",
+  "migration_sha256": "3427595ce9abcaafb7a0ece0e2e289c5793f98ef4a3c9d99462f6595712e40f0",
+  "rollback": {
+    "legacy_signed_noop": true,
+    "schema_retained": true,
+    "dispatcher_paused": true,
+    "selected_final_row_unchanged": true
+  },
+  "route_worker_current_signed_noop": true,
+  "route_worker_source_sha256": "cdb3be36a4a46cf25c43faf942bf633b3bcd5b980a87da35f39048da3a921fd4",
+  "source_commit": "ce54e9b31d12f3632b8d580108598a4ba907fd6c",
+  "scope": "disposable_local_only",
+  "postgres": "17.11",
+  "postgrest": "16.4",
+  "database_extra_float_digits": 0,
+  "gotrue": "2.197.0",
+  "hosted_verification_status": "BLOCKED_ISOLATED_TARGET",
+  "focused_deno_passed": 7,
+  "audit_projection_service_role_only": true,
+  "package": {
+    "name": "Aetron-Supabase-Rollout.tar.gz",
+    "bytes": 129031,
+    "sha256": "99e578fb21685d9c661437343c056e7d0854d67907b59df74513bd6d6e51cb9c",
+    "manifest_entries": 71
+  }
+}

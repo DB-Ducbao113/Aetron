@@ -2,7 +2,9 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 
+import 'package:fitness_exercise_application/core/constants/field_benchmark_config.dart';
 import 'package:fitness_exercise_application/features/workout/data/datasources/remote/raw_tracking_remote_datasource.dart';
+import 'package:fitness_exercise_application/features/workout/data/local/field_client_result_archive.dart';
 import 'package:fitness_exercise_application/features/workout/data/local/schema/local_gps_point.dart';
 import 'package:fitness_exercise_application/features/workout/data/local/schema/local_step_interval.dart';
 import 'package:fitness_exercise_application/features/workout/data/local/schema/local_workout.dart';
@@ -70,7 +72,12 @@ class LocalDB {
 
     late final Directory dir;
     try {
-      dir = await getApplicationDocumentsDirectory();
+      final documents = await getApplicationDocumentsDirectory();
+      dir = kFieldBenchmarkMode
+          ? await Directory(
+              p.join(documents.path, FieldBenchmarkConfig.directoryName),
+            ).create(recursive: true)
+          : documents;
     } catch (e) {
       // No platform channel for the path provider (e.g. headless unit tests,
       // background process, or platform isolate). Nothing is broken — `init()`
@@ -417,6 +424,19 @@ class LocalDB {
         }
         workout.id = existing.id;
       }
+      if (kFieldBenchmarkMode &&
+          !workout.isSynced &&
+          !isRecordingCheckpoint(workout)) {
+        await archiveFieldClientResult(
+          Directory(_dirPath!),
+          workout.toEntity(),
+          supabaseOrigin: FieldBenchmarkConfig.validateOrigin(
+            FieldBenchmarkConfig.supabaseUrl,
+          ),
+          recoverUncommitted:
+              existing == null || isRecordingCheckpoint(existing),
+        );
+      }
       await isar.localWorkouts.put(workout);
     });
   }
@@ -618,10 +638,17 @@ class LocalDB {
             .filter()
             .sessionIdEqualTo(remote.id)
             .findFirst();
+        final hasFinalScienceVerdict =
+            ScientificResultMetadata.hasFinalServerVerdict(
+              remote.routeMatchMetricsJson,
+            );
 
         if (existing == null) {
           // If it doesn't exist locally, add it to the cache
           final newWorkout = LocalWorkout.fromEntity(remote, isSynced: true);
+          if (hasFinalScienceVerdict) {
+            newWorkout.cacheConfirmedFilteredRoute(remote.filteredRouteJson);
+          }
           await isar.localWorkouts.put(newWorkout);
         } else {
           // The server can have a stale shell or an earlier revision. Local
@@ -644,14 +671,14 @@ class LocalDB {
             remote.lapSplits.map((split) => split.toJson()).toList(),
           );
           final shouldPreserveLocalAnalysis =
+              ScientificResultMetadata.movementRejectionReason(
+                    remote.routeMatchMetricsJson,
+                  ) ==
+                  null &&
               remote.gpsAnalysis.totalDistanceKm <= 0 &&
               remote.gpsAnalysis.validDistanceKm <= 0 &&
               existing.gpsAnalysisJson.isNotEmpty &&
               existing.gpsAnalysisJson != '{}';
-          final hasFinalScienceVerdict =
-              ScientificResultMetadata.hasFinalServerVerdict(
-                remote.routeMatchMetricsJson,
-              );
           final shouldPreserveFilteredRoute =
               !hasFinalScienceVerdict &&
               (remote.filteredRouteJson.isEmpty ||
@@ -666,9 +693,22 @@ class LocalDB {
               existing.matchedRouteJson != '[]';
           if (!shouldPreserveLocalAnalysis) {
             existing.gpsAnalysisJson = jsonEncode(remote.gpsAnalysis.toJson());
+          } else if (hasFinalScienceVerdict &&
+              ScientificResultMetadata.usesRecordedGpsDistance(
+                remote.routeMatchMetricsJson,
+              )) {
+            final analysis = ScientificResultMetadata.decode(
+              existing.gpsAnalysisJson,
+            );
+            analysis['validityFlag'] = remote.gpsAnalysis.validityFlag.name;
+            existing.gpsAnalysisJson = jsonEncode(analysis);
           }
           if (!shouldPreserveFilteredRoute) {
-            existing.filteredRouteJson = remote.filteredRouteJson;
+            if (hasFinalScienceVerdict) {
+              existing.cacheConfirmedFilteredRoute(remote.filteredRouteJson);
+            } else {
+              existing.filteredRouteJson = remote.filteredRouteJson;
+            }
           }
           if (!shouldPreserveMatchedRoute) {
             existing.matchedRouteJson = remote.matchedRouteJson;
@@ -776,7 +816,7 @@ class LocalDB {
       );
     }
     await isar.writeTxn(() async {
-      await isar.localGPSPoints.put(point);
+      point.id = await isar.localGPSPoints.put(point);
     });
   }
 
@@ -859,6 +899,40 @@ class LocalDB {
         }
       }
     });
+  }
+
+  /// Marks only the exact persisted Isar GPS point IDs belonging to
+  /// [sessionId] as synced, preventing out-of-order or in-flight rows and
+  /// other workouts from being prematurely acknowledged.
+  static Future<int> markGpsPointsAsSyncedByIds({
+    required String sessionId,
+    required Iterable<int> pointIds,
+  }) async {
+    if (kIsWeb || sessionId.isEmpty) return 0;
+    final uniqueIds = pointIds
+        .where((id) => id != Isar.autoIncrement)
+        .toSet()
+        .toList(growable: false);
+    if (uniqueIds.isEmpty) return 0;
+    await init();
+    final isar = _isar;
+    if (isar == null) return 0;
+    var updated = 0;
+    await isar.writeTxn(() async {
+      final fetched = await isar.localGPSPoints.getAll(uniqueIds);
+      final matching = <LocalGPSPoint>[];
+      for (final point in fetched) {
+        if (point != null && point.sessionId == sessionId && !point.isSynced) {
+          point.isSynced = true;
+          matching.add(point);
+        }
+      }
+      if (matching.isNotEmpty) {
+        await isar.localGPSPoints.putAll(matching);
+        updated = matching.length;
+      }
+    });
+    return updated;
   }
 
   static Future<void> markGpsPointsAsSyncedForSession(

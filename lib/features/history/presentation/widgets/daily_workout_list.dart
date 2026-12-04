@@ -3,6 +3,7 @@ import 'package:fitness_exercise_application/features/history/presentation/widge
 import 'package:fitness_exercise_application/features/history/presentation/widgets/kinetic_workout_history_card.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/providers/settings_preferences_providers.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/scientific_result_metadata.dart';
 import 'package:fitness_exercise_application/shared/formatters/workout_formatters.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
 import 'package:flutter/material.dart';
@@ -42,12 +43,10 @@ class DailyWorkoutList extends ConsumerWidget {
         final dayWorkouts = entry.value;
 
         // Calculate total distance for this day
-        final dayTotalDist = dayWorkouts.fold(0.0, (sum, w) {
-          final d = w.gpsAnalysis.validDistanceKm > 0
-              ? w.gpsAnalysis.validDistanceKm
-              : w.distanceKm;
-          return sum + d;
-        });
+        final dayTotalDist = dayWorkouts.fold(
+          0.0,
+          (sum, w) => sum + w.displayDistanceKm,
+        );
 
         final dayDistStr = WorkoutFormatters.formatDistance(
           dayTotalDist,

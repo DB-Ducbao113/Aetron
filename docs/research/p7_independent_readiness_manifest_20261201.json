@@ -1,0 +1,137 @@
+{
+  "format_version": 1,
+  "intent": "readiness-only preflight",
+  "supervisor_baseline": "7185a35b2db60b82feeb4494b21a4fd1f07218cf",
+  "last_supervisor_runtime": "965f9c10da79d72a75ccc040bd2b8f1cb9772a81",
+  "p7_authorized": false,
+  "p7_started": false,
+  "p6_closure_review": null,
+  "final_build_pin": null,
+  "protected_evaluation_authorized": false,
+  "approved_protected_groups": [],
+  "required_at_future_freeze": [
+    "Supervisor P6 closure and P7 authorization",
+    "Reviewed critical-defect disposition or explicit reviewed product restrictions",
+    "Clean final code and test pins, effective algorithm/config, dependency lock, device and schema/worker revisions",
+    "Approved per-task G04, exact eligible group membership and tolerance/retention rationale",
+    "Separate masks and exact clock/interval basis; independent truth only at scoring",
+    "Immutable exposure/assignment manifest, offered/admitted/abstention accounting and tiered coverage",
+    "Independent expected-value oracle and deliberate adverse controls",
+    "Actual readback/fault injection in controlled scope; individual failure/skip status and hashes"
+  ],
+  "prepared_execution_rows": [
+    {
+      "id": "R7-H1",
+      "status": "BLOCKED_PROTECTED",
+      "grouping": "receiver route plus shared reference session",
+      "requires": [
+        "common-support GPS position and route distance",
+        "ellipse/capture and coverage diagnostics"
+      ]
+    },
+    {
+      "id": "R7-H2",
+      "status": "BLOCKED_EXERCISE_LABELS",
+      "grouping": "connected participant, phone and labeled session",
+      "requires": [
+        "reference STOP/TRIP boundaries separate from inferred speed",
+        "event and epoch scoring",
+        "delivery and capture clocks"
+      ]
+    },
+    {
+      "id": "R7-H3",
+      "status": "BLOCKED_PROTECTED",
+      "grouping": "person with correlated windows retained in one group",
+      "requires": [
+        "position RMSE plus gap-distance MAE and coverage",
+        "mask and immutable ground-truth separation"
+      ]
+    },
+    {
+      "id": "R7-H4",
+      "status": "GATED",
+      "grouping": "same events/epoch and connected cohort across arms",
+      "requires": [
+        "one-factor comparisons",
+        "per-stratum losses and no production attribution without call trace"
+      ]
+    },
+    {
+      "id": "R7-G08",
+      "status": "KNOWN_BASELINE_FAIL",
+      "requires": [
+        "source order and ownership",
+        "actual Record and P6 old/new schema",
+        "exact uploaded IDs and local readback",
+        "full suites with failures preserved"
+      ]
+    },
+    {
+      "id": "P8-FUNCTIONAL",
+      "status": "GATED",
+      "requires": [
+        "R01\u201303 and F01\u201314 on one authorized iPhone build",
+        "no new campaign or claim of physical validation at P7"
+      ]
+    }
+  ],
+  "baseline_artifacts": {
+    "docs/research/MASTER_RESEARCH_PLAN.md": {
+      "role": "plan and admission gates",
+      "sha256": "fbc4391a666fe2d3cbb11e49e0d0e9e52c0a8a71d0127f8e8418d567f21c00bd"
+    },
+    "docs/research/RESEARCH_EXECUTION_STATUS.md": {
+      "role": "approval and restrictions",
+      "sha256": "cd9af2ffae9061f1c0c6d700952a46cd6474093458e0dd9b91de061233836799"
+    },
+    "docs/research/SCIENTIFIC_CITATION_APPLICATION_MATRIX.md": {
+      "role": "published claim trace",
+      "sha256": "79198ba0ff8770d7a3f226f893c3604ed56b41190806457799d77e9e7b1550fa"
+    },
+    "docs/research/SCIENTIFIC_CITATION_VERIFICATION_REPORT.md": {
+      "role": "source access and disputed claims",
+      "sha256": "2fa5c9b862e62a88bc3207bdd253932fcff50b3ebe93bb7323244696afd23b57"
+    },
+    "docs/research/P0_HOLDOUT_PROTOCOL_20261201.md": {
+      "role": "protected cohort rules",
+      "sha256": "7939425028127ce8f071c6658b747196f12c444a401c7cf9ec36b3796edde97e"
+    },
+    "docs/research/P0_ACCEPTANCE_TOLERANCES_20261201.md": {
+      "role": "per-WP acceptance",
+      "sha256": "6139a6fb78334acef99568b5f3e6928c52711b75c77f19b218922bd12d030b02"
+    },
+    "docs/research/p0_holdout_membership_20261201.json": {
+      "role": "reported exposure membership",
+      "sha256": "553ff8e7232c6815fbbed8a377a36f9e4155fd4056c0539348488e3b94615a53"
+    },
+    "docs/research/wp04_results_20261201.json": {
+      "role": "historical H1/H4",
+      "sha256": "811b5aa4d0ed2294df8a0148f216d39a0fdedb99a99c75aabc6c396fb76e5e61"
+    },
+    "docs/research/wp05_results_20261201.json": {
+      "role": "route metric ownership",
+      "sha256": "3be32e584633073285d011979e28933959f2a513f50cb69917209c43cb39ca84"
+    },
+    "docs/research/wp12_staga_fixed_results_20261201.json": {
+      "role": "historical H2",
+      "sha256": "8caed853ba00f522212fece08ddb2cc8b23bd85b48da3b6967f75299f523b1b7"
+    },
+    "docs/research/wp14_closure_evidence_20261201.json": {
+      "role": "historical H3/H4/worker and Xu",
+      "sha256": "6a45371cfeaf6868cd7362f519d0191878c43f4b437d2829e2b0c6b6dbb1f749"
+    },
+    "docs/research/WP15_PREPARATORY_RESEARCH.md": {
+      "role": "metric oracle and guard definitions",
+      "sha256": "ae14aefd8bcb498596c75394c9d04a2c511c30fc86947576dc9226bddb1286d3"
+    },
+    "docs/research/WP16_PREPARATORY_RESEARCH.md": {
+      "role": "reconciliation/fault-injection scope",
+      "sha256": "5b868237c19ac2edc5cd75e28b80e8a71d5e0b5bfd2ceddf2acbe00acca82ea7"
+    },
+    "pubspec.lock": {
+      "role": "host dependency identity",
+      "sha256": "d3f84f2028e728244b963d9e56e761a1c7fbad5098709be40113c8b7a69e7101"
+    }
+  }
+}

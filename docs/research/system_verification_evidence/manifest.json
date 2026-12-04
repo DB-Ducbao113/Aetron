@@ -1,0 +1,119 @@
+{
+  "private_root": "/private/tmp/aetron-system-verification",
+  "private_receipts": {
+    "motion_input": {
+      "private_locator": "motion/input_manifest.json",
+      "sha256": "1a7b9efe40ae0aad7880b9b34c190812c5cec88123d5a88a2851fda5e1546a0d"
+    },
+    "motion_run": {
+      "private_locator": "motion/post-receipt.json",
+      "sha256": "4766560f5e4ad210ce75990cc1bcff98d0301a50801e6d4774ae61f7f466fe3e"
+    },
+    "hosted_readback": {
+      "private_locator": "logs/hosted-diagnostic.jsonl",
+      "sha256": "81e4c4a1a98f5274f01f0a1fcfd329240f81664e9742271eccd9f431d8ce045c"
+    },
+    "local_stock_transport": {
+      "private_locator": "backend-evidence/stock-current-worker.log",
+      "sha256": "815365547186fa230cd6bd588cf7991e4654bc7fd827f3926b1d37c00b440b9f"
+    },
+    "local_round_trip_transport": {
+      "private_locator": "backend-evidence/round-trip.log",
+      "sha256": "1358e991586d429177f18a59f875e3ec92e8c465a30c289b7ebbcbd3aed89dbd"
+    },
+    "local_stock_worker_http": {
+      "private_locator": "backend-evidence/handler-all-stock.jsonl",
+      "sha256": "9892a417b6939fef6d2648b0565e0b5d97cc7887986b1d06ed3c13d4bc09814a"
+    },
+    "local_round_trip_worker_http": {
+      "private_locator": "backend-evidence/handler-round-trip.jsonl",
+      "sha256": "bf514f2b434c1570e6232e677f8e88e5e7935bcdc81f9d78fc6ce57db3803216"
+    },
+    "local_auth": {
+      "private_locator": "backend-evidence/gotrue-fixture-corrected.log",
+      "sha256": "96682941404d69a148df09eaca9d6db0c2fbc3102114284243699b3be6bde77a"
+    },
+    "post_settings_standard": {
+      "private_locator": "regression/flutter-post-ui-standard.jsonl",
+      "sha256": "49e9a210a2c2b22a738b3850b6fbce90af0316e5c3dd77cd173ddd1931559e1a"
+    },
+    "post_settings_full": {
+      "private_locator": "regression/flutter-post-ui-full.jsonl",
+      "sha256": "14cd44fe621baec68d79b6f36eace2e1832d596cca8d0ce53801b97c2ee0f918"
+    },
+    "host_sensor_suite": {
+      "private_locator": "logs/sensor-host.jsonl",
+      "sha256": "db56db1e6bcbb4e825a1a89b35446359ba63ee98e6ea850c9d0317aff5d37560"
+    },
+    "current_deno_suite": {
+      "private_locator": "backend-evidence/deno-current-suite.log",
+      "sha256": "0d4265dacc224880c65a67ecffe8766d6ee30f676172f5854fd3f2847f0cc9b3"
+    },
+    "hosted_post_refresh": {
+      "private_locator": "logs/isar-hosted-post-refresh.jsonl",
+      "sha256": "af2f0f0ff1ccb3487399bf87ac01255007cde293f89690c417fa8aa8196cada7"
+    },
+    "recovery_before": {
+      "private_locator": "logs/isar-recovery-before.jsonl",
+      "sha256": "e2d74bd43af6a260c936c688999c0c1bd8c908762d7ad27e979f5248b5573db5"
+    },
+    "recovery_after": {
+      "private_locator": "logs/isar-recovery-after.jsonl",
+      "sha256": "dfde9fb51797dcf1cb36c157e28893f397eb428d8fb239514798da9f59b50935"
+    },
+    "exposed_iod_retry": {
+      "private_locator": "regression/flutter-optin-retry.jsonl",
+      "sha256": "80232c57649288458c7363307450789be71dd4c3bf203d76ed015cc20c8ce0a0"
+    },
+    "har_pmd_advio_retry": {
+      "private_locator": "regression/flutter-optin-har-advio.jsonl",
+      "sha256": "9e3f60ee6c90271e91c40e2bd8d122291189a066f097aa551c600551fba72a46"
+    },
+    "disposable_transport": {
+      "private_locator": "logs/disposable-transport-sealed.jsonl",
+      "sha256": "058ba8f9c4f52f1f2e91f019e81ce7fc8ef07a4a4ad0df3cf22e2877324b2bf2"
+    },
+    "disposable_before_retry": {
+      "private_locator": "logs/isar-disposable-offline.jsonl",
+      "sha256": "7085bf2564d6c301d906acbb4aef8b056140dcecdb867c65a5dc9d025de46bca"
+    },
+    "disposable_after_retry": {
+      "private_locator": "logs/isar-disposable-restored.jsonl",
+      "sha256": "c8ad2da33679f908bbf58adb49bc46e458b1308a47b9b5db01a65fa5dc69295d"
+    },
+    "disposable_canonical": {
+      "private_locator": "logs/isar-disposable-canonical.jsonl",
+      "sha256": "e167667143a9f7bdf29ff7085341235ea87764bf1162c71fafe972d799371ba3"
+    },
+    "disposable_sync_result": {
+      "private_locator": "logs/disposable-sync-comparison.jsonl",
+      "sha256": "f42f654e2cfc4bd860c18e6118d6b35c6d76f7881a76729cbf06677bef7496d6"
+    }
+  },
+  "synthetic_screenshot_sha256": {
+    "01-first-launch.jpg": "fce6881841b991b5b818e581b7e2ccdd98c90ca603a94db661b91df75b770b22",
+    "03-history-empty.jpg": "f4e81ab441758d1d16f619285eea884922180a0acaacbe57c61193fd4bd6ddbf",
+    "10-walk-paused-a.jpg": "2fb50d24fe05f962b15116d970aca3cae894ec2c7054ed63e7efbee561d464ed",
+    "15-walk-summary.jpg": "0c72d2003bf5b706e7fc8442c567b22d8693eeda28af6da42a73ccac9ffea9d1",
+    "17-walk-detail.jpg": "b14c9dd6a32aef3c7bdc9afd0eef8590ddbab1f296afec3d924383407167f792",
+    "22-run-summary.jpg": "980fe5f4fd1e1af4cc3195a35b8630be1d99d8dce658ea32e5096c18668727b7",
+    "27-cycling-summary.jpg": "be79602ce6f65ebb42d091d03ca3fa32b143a0e4153b4bb82a426eddce0cce29",
+    "29-analytics.jpg": "87972375f852b77250a58284beddda929468bc5ceb686ad35d9f0e515a700891",
+    "31-settings.jpg": "33004352636ab651b6e7d9ed2b11b6f53585a2d66db14144f3dcdfd6ffee6a31",
+    "33-settings-dark.jpg": "fd87df3de9649f78e08e8ee0dc405c9963a08d45e44e4195b7331466fa796efe",
+    "40-interrupted-home.jpg": "fa6711a6fda28ea5a019db83724fe2369c766398f26cfa5beb71ca3f17431581",
+    "41-discard-confirm.jpg": "27d0d0d3bf8fc7f25ea146064851b115f66426a9cce38177b6508eedcd63bb0a",
+    "46-discarded-home.jpg": "0c8bc0e3c0c6068ddd36cd1009ae797868813dd41cb58360a91fca1e45a1912b",
+    "48-settings-version-fixed.jpg": "078778bc772709a6a3a8ce10ee6d9c199c36008c41994c222f9d40c331e352e3",
+    "50-app-screen-lock.jpg": "35f7287fb856a4a4297ac67136d5344094b8be444e456e7b3e4489c0c6dff490",
+    "52-cycling-continuity-late.jpg": "7c161adfec8c9f5a0c8ca8bf7b120b71c696b0601e4f4781c11b4e3b1d2d24e4",
+    "53-recover-prompt.jpg": "58bf9d4ff1596a4c5966b429bea8903d06ac6a919b5720bc36ef112c931b5592",
+    "54-recovered-home.jpg": "736eb389df7583c96c33654e1589543cf6fbfbc3da1e10dd7f889ecb53e9809f",
+    "sync01-login.jpg": "bac27e837eac7b63de7cb512b199bea36efa89fea5b175643b0bbb77bcd75aaf",
+    "sync04a-onboarding-1.jpg": "a91344b1ec111486779cda1af102bd24816aa876959a652f70c7e13742ec815c",
+    "sync04d-onboarding-4.jpg": "5c0358d5b13c23b49ec2ed834bfc3fdcb22fbef395ad67f7851871201548a54f",
+    "sync04f-athlete-step2.jpg": "18c179a910df1d0040f567462db25807bc4058bedf5f80ecce7019445cf5d307",
+    "sync06-offline-summary.jpg": "3614d82645d6d2906a80ff5f3c96cd56bfa3eb30a146797325b07d1df398d4be",
+    "sync09-post-canonical-history.jpg": "c680d6e9d8e228e464968a14d5b031e359b7f6d97917d3351e3fa5dda08c01e6"
+  }
+}

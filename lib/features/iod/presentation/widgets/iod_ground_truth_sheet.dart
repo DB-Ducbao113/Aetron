@@ -35,6 +35,17 @@ class _IodGroundTruthSheetState extends ConsumerState<IodGroundTruthSheet> {
     final iodState = ref.watch(iodControllerProvider);
     final prediction = iodState.currentPrediction;
     final activeGt = iodState.activeGroundTruth;
+    final snapshot = iodState.latestSnapshot;
+    final sensorReadings = [
+      if (snapshot?.top4Cn0DbHz case final cn0?)
+        'GNSS ${cn0.toStringAsFixed(0)} dB-Hz',
+      if (snapshot?.horizontalAccuracy case final accuracy?)
+        'GPS ±${accuracy.toStringAsFixed(0)} m',
+      if (snapshot?.ambientLux case final light?)
+        'LUX ${light.toStringAsFixed(0)} lx',
+      if (snapshot?.pressureHpa case final pressure?)
+        '${pressure.toStringAsFixed(1)} hPa',
+    ];
 
     return KineticGlassBottomSheet(
       floating: true,
@@ -110,6 +121,15 @@ class _IodGroundTruthSheetState extends ConsumerState<IodGroundTruthSheet> {
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
                 ),
+                if (sensorReadings.isNotEmpty) ...[
+                  const SizedBox(height: KineticTokens.spaceXXS),
+                  Text(
+                    sensorReadings.join(' · '),
+                    style: KineticTypography.bodySmall.copyWith(
+                      color: Colors.white70,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

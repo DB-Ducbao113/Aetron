@@ -1,0 +1,286 @@
+\chapter{System Design and Implementation}
+\label{ch:system_design}
+
+\section{System Overview and Architecture}
+\label{sec:system_overview}
+
+Aetron is a Flutter mobile application for recording workouts and reviewing the resulting activity history~\cite{flutter2024framework}. This chapter follows the iOS Walking, Running, and Cycling paths at source revision \texttt{6579d87}. Record processes asynchronous location and step observations, accounts for the distance and time each observation supports, persists the workout to the device, and attempts synchronization through Supabase~\cite{supabase2024backend}. Figure~\ref{fig:system_dataflow} shows the runtime boundary between the observed input, the recorded result, and the geometry used on the map.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.96\textwidth}{!}{%
+\begin{tikzpicture}[
+    node distance=0.65cm and 0.9cm,
+    stage/.style={draw=aetronblue, rounded corners, fill=blue!5, text width=4.6cm, align=center, minimum height=0.95cm, font=\small},
+    auxiliary/.style={stage, draw=aetroncyan, fill=cyan!5},
+    arrow/.style={-{Stealth[length=2.3mm]}, thick, color=aetronblue}
+]
+    \node[stage] (gps) {Core Location fixes\\Capture time and receipt health};
+    \node[stage, right=of gps] (step) {Accelerometer or OS step count\\Source, capture and delivery};
+    \node[auxiliary, right=of step] (env) {Arrival-bucketed IOD\\Advisory environment hint};
+    \node[stage, below=of gps] (admit) {Raw GPS record and sequential admission\\Heading EKF for route geometry};
+    \node[stage, below=of step] (count) {Step admission\\Conditional scalar fallback};
+    \node[stage, below=of count] (record) {Record accounting\\Admitted metres, active time and support};
+    \node[auxiliary, below=of admit] (map) {Map geometry\\Eligible display reconstruction};
+    \node[stage, below=of record] (save) {Local checkpoint and final result\\Isar};
+    \node[stage, right=of save] (sync) {Remote claim and raw upload\\Worker audit and selection};
+    \node[auxiliary, left=of save] (views) {Summary, Details and History\\Compatible metric readers};
+    \draw[arrow] (gps) -- (admit);
+    \draw[arrow] (step) -- (count);
+    \draw[arrow] (admit) -- (map);
+    \draw[arrow] (admit.east) -- ++(0.32,0) |- (record.west);
+    \draw[arrow] (count) -- (record);
+    \draw[arrow] (record) -- (save);
+    \draw[arrow] (save) -- (views);
+    \draw[arrow] (save) -- (sync);
+    \draw[arrow,dashed] (env.south) |- (record.east);
+\end{tikzpicture}%
+}
+\caption{Record's data flow at the frozen revision. The dashed arrow delivers advice to the recording interface. Raw capture, admitted distance, display reconstruction, and server audit remain distinct artifacts.}
+\label{fig:system_dataflow}
+\end{figure}
+
+The feature-first code uses Riverpod providers to bind Flutter views to recording, profile and workout state~\cite{riverpod2024state}. It separates long-lived workout storage from recording orchestration and places numerical transformations in reusable services. The separation is compatible with the design intent of Clean Architecture~\cite{martin2017clean}. Record still coordinates plugin, storage and presentation concerns in one application path. For example, the controller invokes the location and step bridges and the finalizer uses geographic distance helpers. The desktop tests exercise selected numerical or integration boundaries through the declared seams. Figure~\ref{fig:clean_architecture} describes the actual responsibilities.
+
+\begin{figure}[htbp]
+\centering
+\begin{tabular}{@{}L{0.24\linewidth}L{0.70\linewidth}@{}}
+\toprule
+\textbf{Layer or boundary} & \textbf{Main responsibilities} \\
+\midrule
+Presentation and orchestration & Record, Summary and shared workout providers own the application lifecycle and read the saved availability metadata. The HUD, route view and iOS Live Activity present current state. \\
+Domain services & Tracking decisions, heading EKF, motion support, cadence, step length and metric calculations use the inputs provided by the recording path. \\
+Platform and data adapters & Geolocator, the inertial stream and the native pedometer adapter deliver sensor packets. Repository and coordinator paths use Isar, SQLite and Supabase. \\
+Backend processing & The deterministic worker audits uploaded observations, retains the client result and selects eligible canonical fields. \\
+\bottomrule
+\end{tabular}
+\caption{Application responsibilities and integration boundaries.}
+\label{fig:clean_architecture}
+\end{figure}
+
+\subsection{iOS observations and clock domains}
+Core Location supplies a fused geographic estimate. The iOS request uses best-for-navigation accuracy, fitness activity and a zero distance filter, permits background updates and disables automatic suspension of location updates. Arrival intervals remain under operating-system delivery. Record keeps the fix capture time distinct from callback receipt and forwards the latest fix to the appropriate consumers. The bridge carries coordinates in WGS84 degrees, horizontal-accuracy radius in metres, altitude and vertical accuracy in metres when supplied, speed and speed accuracy in metres per second, and course and course accuracy in degrees. Course is clockwise from true north and represents travel direction. Horizontal accuracy is reported uncertainty metadata. Numeric platform defaults for absent fields require a separate validity check. For example, the live smoothing path accepts course only when course accuracy is finite, positive and at most $45^\circ$, subject to the filter's additional gates.
+
+\begin{table}[htbp]
+\centering
+\caption{Clock, unit and delivery boundaries used by Record on iOS.}
+\label{tab:ios_sensor_contract_ch3}
+\begin{tabular}{@{}L{0.20\linewidth}L{0.35\linewidth}L{0.39\linewidth}@{}}
+\toprule
+\textbf{Input} & \textbf{Representation} & \textbf{Delivery and use} \\
+\midrule
+Location & Fix time represented as UTC milliseconds. Receipt wall time drives stream health. & Callback-driven route admission and separate raw capture. Effective native and Dart rates are variable. \\
+Raw acceleration & Device axes, gravity included, in \(\mathrm{m/s^2}\). The relative microsecond timeline uses the first valid arrival for its wall-clock anchor. & Requests every 10 ms for Walking and every 20 ms for Running. Forest Oak processes a 10 Hz grid. Xu uses a 50 Hz grid. Native delivery and publication are separate rates. \\
+Native steps & \texttt{CMPedometer} cumulative count, capture \texttt{endDate} in UTC milliseconds and optional cadence in steps/s. & Callback delivery when available. Dart records receipt separately. Processing must establish a baseline and account for delays. \\
+IOD & IMU magnitudes, capture-aware location metadata and optional pressure in hPa. & A nominal one-second Dart aggregation tick uses arrivals and cached values. Physical clock synchronization is unverified. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Raw satellite measurements, per-satellite carrier-to-noise ratio and cycling cadence are unavailable to this iOS path. The step detector uses acceleration magnitude in the device frame. A GNSS or detector-output rate cannot be inferred from its requested sampling interval. The active workout clock uses a monotonic stopwatch and accounts for manual pause separately.
+
+\section{Database Schema}
+The local store uses Isar for workout and raw telemetry~\cite{isar2024database} and SQLite for profile and pending operation state~\cite{sqflite2024}. The storage contract is summarized in Tables~\ref{tab:isar_local_workout} and~\ref{tab:isar_local_points_steps}. Session ownership checks govern repository access and writes. A transactional local checkpoint can be written at the five-second timer interval after qualifying progress and on manual pause. A checkpoint is tagged \texttt{recording\_checkpoint} and can be recovered or discarded by the user. Upload excludes the unfinished representation.
+
+\begin{table}[htbp]
+\centering
+\caption{Selected fields of the Isar \texttt{LocalWorkout} collection.}
+\label{tab:isar_local_workout}
+\begin{tabular}{@{}L{0.47\linewidth}L{0.47\linewidth}@{}}
+\toprule
+\textbf{Fields} & \textbf{Meaning} \\
+\midrule
+\texttt{sessionId}, \texttt{userId}, \texttt{activityType} & Unique indexed session ID, owner identifier and activity. \\
+\texttt{startedAt}, \texttt{endedAt}, \texttt{durationSec}, \texttt{movingTimeSec} & UTC session timestamps and compatibility elapsed-active and supported-moving seconds. Versioned exact time is carried in coverage metadata. \\
+\texttt{distanceKm}, \texttt{avgSpeedKmh}, \texttt{steps}, \texttt{caloriesKcal} & Saved distance, elapsed-active average speed, accumulated step count, and kcal scalar. Availability and evidence accompany the scalar fields. \\
+\texttt{filteredRouteJson}, \texttt{matchedRouteJson} & Filtered display route and optional display reconstruction or backend route result. \\
+\texttt{routeMatchMetricsJson}, \texttt{isSynced} & Metric provenance/coverage or checkpoint metadata and synchronization state. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Raw telemetry records in Isar. Both collections index the session ID.}
+\label{tab:isar_local_points_steps}
+\begin{tabular}{@{}L{0.30\linewidth}L{0.64\linewidth}@{}}
+\toprule
+\textbf{Collection} & \textbf{Record contents} \\
+\midrule
+\texttt{LocalGPSPoint} & Fix timestamp and latitude/longitude, with altitude, speed, horizontal accuracy, course, source metadata and sync flag where represented. The archived row carries less metadata than the live \texttt{Position}. \\
+\texttt{LocalStepInterval} & Start and end of the aggregation interval, positive step delta, source tag and sync flag. These intervals represent batches. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Cloud Database Schema (Supabase PostgreSQL)}
+The repository's PostgreSQL schema links raw GPS points, step intervals, processing jobs and audit records to a workout. Row-level policies restrict client access to owned records. The server-authority triggers guard fields owned by processing and restrict eligible client job insertions. Figure~\ref{fig:cloud_erd} describes the core relationships in the repository schema. Production deployment and full remote readback require separate evidence.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.92\linewidth}{!}{%
+\begin{tikzpicture}[
+    node distance=0.8cm and 1.0cm,
+    tbl/.style={draw=aetronblue, rounded corners, fill=blue!4, text width=4.8cm, align=center, inner sep=6pt},
+    rel/.style={-{Stealth[length=2.1mm]}, thick, color=aetroncyan}
+]
+    \node[tbl] (session) {\texttt{workout\_sessions}\\Owner ID, client archive, selected metrics};
+    \node[tbl, below left=of session] (gps) {\texttt{raw\_gps\_points}\\Fix time, coordinates and metadata};
+    \node[tbl, below=of session] (step) {\texttt{raw\_step\_intervals}\\Interval and step count};
+    \node[tbl, below right=of session] (job) {{\small\texttt{workout\_processing\_jobs}}\\Status and attempts};
+    \node[tbl, below=of job] (log) {Processing logs};
+    \node[tbl, below=of step] (audit) {Segment audits};
+    \draw[rel] (session.south west) -- (gps.north);
+    \draw[rel] (session.south) -- (step.north);
+    \draw[rel] (session.south east) -- (job.north);
+    \draw[rel] (job.south) -- (log.north);
+    \draw[rel] ([xshift=0.7cm]session.south) -- ++(0,-0.4) -| ([xshift=0.7cm]step.east) |- (audit.east);
+\end{tikzpicture}%
+}
+\caption{Workout-centred entities in the repository's Supabase schema. Logs can reference both the workout and its processing job. Segment audits belong to the workout.}
+\label{fig:cloud_erd}
+\end{figure}
+
+\section{Cross-Platform Environment Classification and IOD}
+\label{sec:environment_classifier_design}
+
+\subsection{Legacy environment classifier and source-selection policy}
+The legacy \texttt{EnvironmentClassifier} combines recent GPS accuracy, displacement, speed, path straightness and step evidence. Straightness follows the geometry of net displacement relative to path length~\cite{benhamou2004tortuosity}. The window settings, sigmoid coefficients, cue weights and causal two-state forward filter are Aetron engineering choices. The confidence denotes the expressed model preference. Its operating characteristics have not been calibrated for field transition accuracy.
+
+Record can activate scalar fallback when the legacy event indicates indoor conditions with corroborating motion and weak GPS, and the mode and current state allow it. Positive step observations can also trigger a handoff during an eligible weak-GPS gap. The GPS stream continues, and an eligible recovery can re-anchor the route without adding a chord across the gap. The separately delivered IOD hint is advisory.
+
+\subsection{Availability-gated iOS multi-sensor advice}
+The injected classifier selects \texttt{liveMobile}. Where light and the necessary inertial inputs are available, its Model C-Mobile path uses the DeepIOD-adapted profile~\cite{dastagir2024deepiod}. Analysis here concerns iOS, where the light-unavailable path uses magnetometer and accelerometer, a causal HMM, and optional Core Location, daytime and pressure cues. The compiled model identity is \texttt{aetron-ios-magio-hmm-v1.0}. MagIO provides methodological context for magnetic features~\cite{ashraf2018magio}. GPS cue thresholds, pressure rules and HMM transition values in this path are Aetron heuristics. The adviser and its warm-up or missing-input fallback are separate from the legacy distance-source policy.
+
+The collector forms features on nominal one-second Dart arrival buckets. GPS freshness uses a separate capture-time guard. The current accepted window uses GPS samples younger than five seconds with nonnegative age. Pressure is optional, and there is no age cutoff on the latest pressure retained for the bucket. The use of a stale value, delayed or duplicate IMU delivery, and the association of a physical doorway crossing with a reported hint remain limitations. CAP-ALSTM~\cite{bakirtzis2022ciod} is an offline comparator. Its frozen host checkpoints are absent from the iOS build. The available-input profiles and retrospective results are reported separately from physical validation in Chapter~\ref{ch:evaluation}.
+
+\section{Outdoor GPS Tracking Pipeline}
+\label{sec:gps_pipeline_design}
+
+\subsection{Admission, heading EKF and adaptive GNSS correction}
+While active, Record preserves raw delivered fixes before route admission. The future-at-receipt tag remains on the raw row, and the live path stops a fix with this tag before route admission. Repeated or reversed fixes remain auditable when recorded. Capture ordering and a separate raw continuity tracker precede the active trajectory decision. The latter resolves the legacy evaluation with streaming P01 trajectory preprocessing. Ordering, kinematic and quality limits, gap handling and dwell decisions implement the Aetron policy. GNSS trajectory preprocessing work such as Gupte et al.~\cite{gupte2022preprocessing} provides methodological context for ordering and outlier processing. The enhanced GPS quality gate is disabled in the frozen configuration.
+
+The active \texttt{ekf4State} smoother uses the heading state $(p_E,p_N,v,\theta)^\mathsf{T}$. East and north positions are local planar metres, $v$ is speed in metres per second, and $\theta$ is heading in radians clockwise from north. In one prediction over $\Delta t$ seconds, the transition is
+\begin{equation}
+(p_E,p_N,v,\theta) \mapsto
+\bigl(p_E+v\sin\theta\,\Delta t,\ p_N+v\cos\theta\,\Delta t,\ v,\theta\bigr).
+\label{eq:live_heading_transition}
+\end{equation}
+The Jacobian is used to propagate covariance with $P^-=FPF^\mathsf{T}+Q$. The implementation adds diagonal process noise proportional to $\Delta t$. With valid speed and heading it applies the full position--speed--heading observation and wraps the angular innovation. Otherwise it uses a two-coordinate position observation. The covariance correction is $(I-KH)P^-$ followed by symmetrization and bounds on variances and cross-covariances. This is the live adaptation of the Kalman recurrence~\cite{kalman1960filter,barshalom2001estimation}. The Joseph-form update appears in the separate Cartesian research implementation. A stationary display hold in the smoother can keep the previous marker while the estimator continues to update. The live filter does not ingest a zero-velocity observation for this behavior.
+
+P02 computes the position NIS in Eq.~\eqref{eq:nis_lit} before the measurement update, using the predicted east--north covariance and an accuracy-derived measurement variance. Pich\'e provides the statistical consistency context and the assumptions needed for a chi-square interpretation~\cite{piche2016online}. The app's quality tiers, variance inflation and turn-related heading-process-noise rule are engineering adaptations. An accepted correction can add process noise to the heading covariance. Numerical parity of the NIS calculation is separate from reproduction of the whole reference experiment or calibration of the field input covariance.
+
+\subsection{Distance, Pace, and Speed Calculation}
+Record accumulates the admitted contribution from each route edge in metres. Filtered geometry and current marker coordinates serve separate presentation purposes. Handling of stale signals, stationary evidence, re-anchoring and a source handoff can suppress an edge contribution or start a new route segment. An active Walking, Running or Cycling record with raw GNSS observations preserves its accumulated recorded distance at finalization. Other branches include eligible step-only accumulation and a separate legacy distance-selection policy. A saved distance and a measure of position error answer different questions, as the paired exposed results show in Chapter~\ref{ch:evaluation}.
+
+For a versioned result with positive eligible distance $d$ in kilometres and elapsed active time $t_A$ in milliseconds, the elapsed metrics use
+\begin{equation}
+v_A = \frac{3{,}600{,}000d}{t_A}\quad[\mathrm{km/h}],
+\qquad
+p_A = \frac{t_A}{60{,}000d}\quad[\mathrm{min/km}].
+\label{eq:record_elapsed_metrics}
+\end{equation}
+Supported-moving speed or pace requires an eligible distance numerator owned by the same time support. Whole seconds remain compatibility projections in the saved schema, and rows without a coverage envelope retain the established scalar reading. Missing support with an eligible elapsed speed is possible.
+
+\subsection{Display-Only Outage Reconstruction, Sanitization, and Compression}
+The finalizer can apply the frozen Fritsch--Carlson S2 reconstruction to eligible display gaps~\cite{fritsch1980pchip}. It preserves segment boundaries where support cannot justify reconstruction. Interpolated positions remain display outputs and contribute no recorded metres. The on-device cache may encode simple server-confirmed filtered display segments with Google Encoded Polyline at six decimal places when this shortens the representation~\cite{google2024polyline}. Pending uploads and segments with extra per-point metadata retain JSON. The cloud route payload uses JSON.
+
+\section{Indoor Step Tracking and Cadence Pipeline}
+\label{sec:indoor_pipeline_design}
+Walking starts the Forest Oak raw-acceleration detector, which uses an interpolated 10 Hz input and nominal ten-second bouts. It estimates walking intervals and cumulative counts from acceleration magnitude and wavelet-domain structure~\cite{straczkiewicz2023walking,straczkiewicz2023step}. A bout can be flushed on lifecycle transitions, with eligible partial-bout processing. Count publication is batched. Approximate within-bout movement intervals are bounded by observed input and do not provide precise individual step times. Running uses the shipping causal magnitude, FIR and peak detector adapted from Xu et al.~\cite{xu2022step}; the 50 Hz resampling grid is an Aetron choice. The free-hand reproduction gap and stationary false counts remain open. Oxford is a research comparator~\cite{salvi2018oxford}.
+
+When raw step acquisition fails or stalls, the adapter can start the native fallback and subsequently the pedometer plugin if native startup is unavailable or fails. The first new cumulative count establishes the source baseline. The adapter maintains the count frontier across resets and handoff while excluding unassignable pause/resume increments from the active workout. In first-use conditions the Dart native \texttt{requestPermission} call has no matching case in the Swift bridge. Whether the installed build reaches that branch, and which fallback is then available, remain physical preflight observations.
+
+\begin{table}[htbp]
+\centering
+\caption{Distance and step authority by activity at the frozen revision.}
+\label{tab:step_authority_ch3}
+\begin{tabular}{@{}L{0.20\linewidth}L{0.27\linewidth}L{0.47\linewidth}@{}}
+\toprule
+\textbf{Activity} & \textbf{Step path} & \textbf{Recorded distance} \\
+\midrule
+Walking & Forest Oak, conditional OS counter fallback & Admitted GPS edges outdoors. Eligible step fallback records scalar distance. \\
+Running & Shipping Xu, conditional OS counter fallback & Same ownership rules as Walking. Physical fallback accuracy and the Running eligibility decision remain pending. \\
+Cycling & Pedestrian input excluded from Record & Admitted GPS edges. No pedestrian distance or bike cadence estimate. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The live step service accepts usable native cadence in steps/s and converts it to steps/min. It otherwise estimates cadence from deltas of cumulative steps on an event-time window. The nominal window is 6 s, the inactivity timeout is 4 s, the minimum supported span is 1.5 s, and the upper guard is 270 steps/min. These constants are Aetron engineering values. The service maintains a separate staleness/availability test. A live cadence on these inputs and a final cadence calibrated on co-owned per-step intervals are distinct. The versioned finalizer does not assert final cadence from aggregate count and supported time alone.
+
+For eligible scalar distance, the app uses a mode-specific adaptation of Renaudin's height--frequency interaction~\cite[Eq.~8]{renaudin2012step}. It estimates metres per individual step, $\ell=h(af+b)+c$, with $h$ in metres and $f$ in steps/s from compatible cadence divided by 60. Walking uses $(a,b,c)=(0.132763,0.021660,0.275458)$ on $160$--$188$ cm and $94$--$144$ steps/min. Running uses $(0.321056,0.725254,-1.680950)$ on $162.7$--$187.2$ cm and $143$--$223$ steps/min, with a positive finite length check. These displayed coefficients are rounded for exposition. The shipped coefficients are full-cohort refits. The leave-one-subject-out estimates use distinct per-fold fits, with their own evidence scope. Absent or out-of-domain cadence or height reverts to the session's height-based or default step length. The accepted step delta multiplied by its assigned length adds only scalar distance. The stored route retains genuine admitted GNSS geometry.
+
+\subsection{Motion coverage and Auto-Pause}
+The exact elapsed-active duration partitions into supported moving, confirmed stationary and unknown milliseconds. Manual pause is accounted separately. Accepted GPS intervals contribute motion support when they intersect eligible positive ticks in the same active epoch. On the step path, delayed Forest Oak intervals can supply limited retrospective support if they map to a compatible step epoch. The aggregation supplies no per-step allocation of distance over that interval. Stale, ambiguous or unobserved intervals remain unknown, and held speed alone conveys no motion support. This contract preserves recorded distance without asserting that every interval of time or every metre has the same source.
+
+After at least one positive step-distance contribution, the current Record ticker can auto-pause the step-fallback lane when 3 s have elapsed since that contribution. The separate indoor watchdog has an 8 s threshold and also observes the latest accepted GPS time. These application timers operate on already delivered evidence. Forest Oak's nominal 10 s batch can arrive after either timer reacts. Retrospective interval support cannot establish that the live decision used that interval at the time. The offline Spang comparison and fixed IMM experiment remain distinct STOP/TRIP studies~\cite{spang2022classifier,spang2022staga,blom1988imm}. Physical pause/resume timing and false-stop performance remain untested.
+
+\section{Calorie Estimation (2024 Adult Compendium)}
+The Walking, Running and Cycling lookup uses 35 Adult Compendium activity codes across 38 ordered reference rows, including Running code 12026 at 3.3 MET~\cite{herrmann2024compendium}. The reference supplies the activity values. The contiguous midpoint mapping from speed and the treatment of zero movement and missing support are Aetron engineering policies. With versioned compatible GPS-supported distance and time, the lookup uses speed based on that support. Given an eligible saved weight $w$ in kilograms and $t_M$ supported moving milliseconds, the application computes the gross estimate
+\begin{equation}
+E=\mathrm{MET}(\text{activity},v_M)\,w\,\frac{t_M}{3{,}600{,}000}
+\quad[\mathrm{kcal}].
+\label{eq:record_gross_energy}
+\end{equation}
+The calculation adopts the approximation of 1 kcal/(kg h) per MET. The energy applies only to the supported interval and is a gross estimate, with no individual physiological measurement. A rounded positive-support estimate, a qualified zero-movement outcome, and an unavailable result are distinguishable through metadata. A compatibility scalar of zero alone is ambiguous. The current versioned path abstains for unaligned aggregate distance/time and unsupported weight. Legacy rows and non-distance activities keep their existing separate, unvalidated estimators.
+
+\section{Synchronisation Strategy}
+When the user stops a session, Record flushes viable step work, seals in-flight checkpoints, snapshots the motion and distance inputs, calculates the final result and persists it locally before publishing the finished state. Local data support Summary and History while cloud work is pending. The authenticated synchronization path sends the session claim, uploads raw batches, queues backend processing and records acknowledgment. The coordinator marks acknowledged GPS rows by their exact persisted IDs, so a concurrent append remains pending for another batch. SQLite stores profiles and account-scoped pending operation metadata.
+
+GPS upload suppresses duplicates using the workout ID, timestamp, latitude and longitude. Step upload uses the workout ID, interval start and interval end. The GPS conflict key excludes source metadata. When rows with the same key carry contradictory provenance, the server retains the first arrival. This custody failure remains a release blocker. The separate prototype was evaluated locally and requires a distinct activation decision.
+
+\section{Backend Processing Pipeline}
+The \texttt{deterministic-finalize-worker} audits retained raw GPS and step observations and considers the archived client claim. It sorts GPS timestamps, handles duplicate or non-increasing edges, filters records visible as future-at-receipt, and reports GPS quality and valid segment totals. The archived client result remains separate from the selected canonical route and metrics. Reconstruction can be retained as display geometry. It has no canonical distance authority.
+
+The active worker uses eligibility and raw corroboration for a selected GPS result. Versioned energy availability requires qualified client-owned support and the worker's own checks. The existing step/mixed plausibility guard uses compatibility moving seconds; a rejected canonical selection can coexist with unchanged client distance, steps and raw payload. The host evidence verifies scoped arithmetic and custody. Hosted deployment identity and physical round-trip remain unverified. The user-facing \texttt{Verified} label is a rule-based application status and has no accepted empirical false-acceptance or false-rejection calibration.
+
+\section{Cross-Screen Data Consistency}
+Summary receives the locally saved finalization snapshot. Details, History, Calendar, Home, Analytics and Share read compatible persisted metrics through their workout and aggregation paths. Where applicable, those readers use the coverage envelope to distinguish a displayable partial value, an unavailable value and a compatibility scalar. They preserve the basis of elapsed-active average speed and pace. Views and older rows without the metadata retain their compatible scalar behavior. A map line, a canonical sync status and a workout's eligibility for a rate or energy estimate therefore carry different meanings.
+
+\section{Workout Recording UX Flow and Native Platform Integration}
+The app requests relevant permissions through its ordinary startup flow, shows live timer/metrics and offers manual Pause, Resume and Finish. Location and native Motion permission are distinct. Manual pause ends the active-time epoch. Returning to recording establishes a new epoch and recovery rules permit re-anchoring. The iOS Live Activity reflects the recording state through a Swift bridge. Its presence does not imply continuous background sensor delivery.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.92\linewidth}{!}{%
+\begin{tikzpicture}[
+    node distance=0.75cm,
+    stage/.style={draw=aetronblue,fill=blue!5,rounded corners,text width=2.6cm,minimum height=1.1cm,align=center, font=\small},
+    arrow/.style={-{Stealth[length=2.3mm]}, thick, color=aetronblue}
+]
+    \node[stage] (start) {Select activity\\Start};
+    \node[stage, right=of start] (rec) {Record HUD\\Pause / Resume};
+    \node[stage, right=of rec] (stop) {Finish and\\save locally};
+    \node[stage, right=of stop] (summary) {Summary};
+    \node[stage, right=of summary] (history) {History and\\Details};
+    \draw[arrow] (start)--(rec);
+    \draw[arrow] (rec)--(stop);
+    \draw[arrow] (stop)--(summary);
+    \draw[arrow] (summary)--(history);
+\end{tikzpicture}%
+}
+\caption{Recording controls and local result flow. Cloud processing proceeds asynchronously.}
+\label{fig:ux_flow}
+\end{figure}
+
+The identified Debug simulator exercise covers one synthetic Walking lifecycle and local retrieval after relaunch. Location required a simulated grant. The fixture supplied no successful remote save. The separately built signed Profile artifact establishes build readiness. The fourteen physical iPhone scenarios, including native permission, lock/suspension, sensor timing and cloud readback, remain untested.
+
+\section{Algorithm Provenance: Production Runtime vs.\ Offline Comparators}
+\label{sec:algo_provenance}
+Table~\ref{tab:algo_provenance} separates active paths from component experiments. The frozen app design combines internal rules and adapted methods. The cited papers support the stated mathematical or experimental lineage.
+
+\begin{table}[htbp]
+\centering
+\caption{Active implementation and separate research comparisons.}
+\label{tab:algo_provenance}
+\begin{tabular}{@{}L{0.21\linewidth}L{0.34\linewidth}L{0.39\linewidth}@{}}
+\toprule
+\textbf{Function} & \textbf{Active path} & \textbf{Research boundary} \\
+\midrule
+GNSS & Heading EKF, P01 admission, P02 correction and display-only S2 & Cartesian IGG-III and IAE comparisons retain their own data and update equations~\cite{yang2001igg3,mohamed1999iae}. Fixed Alpha is a location/distance comparator. \\
+Step and stop & Forest Oak, shipping Xu, conditional OS fallback and Record timing rules & Oxford, \texttt{StepMotionGate}, Zheng-style stay points as a standalone comparator, and the fixed IMM diagnostic have separate evaluation scopes~\cite{salvi2018oxford,zheng2009mining,blom1988imm}. \\
+Outage and context & Scalar fallback with GPS re-anchoring, advisory iOS IOD & Experimental PDR projects an output position separately from the GNSS posterior. Rehman gives heading/PDR lineage~\cite{rehman2020gnsspdr}. CAP-ALSTM remains a comparator. \\
+Persistence & Client archive, raw upload and canonical worker selection & Route matching research and the separate provenance prototype carry no active scientific adoption verdict~\cite{newson2009hidden}. \\
+\bottomrule
+\end{tabular}
+\end{table}

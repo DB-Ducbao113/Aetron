@@ -1,0 +1,805 @@
+{
+  "frozen_manifest_sha256": "f22f92047519b1137888c758706d0770f60a9a356ae73ec740abfb5c6347f422",
+  "frozen_manifest": {
+    "wp": "10",
+    "pin": "2b75c282c246f9100769b49591f61375e2a756fc",
+    "workspace_head": "dffcdd2f6cafc0617008ffa761ac0fcb14465e32",
+    "runtime_diff_clean_at_freeze": true,
+    "flutter": "Flutter 3.47.1 • channel stable • https://github.com/flutter/flutter.git\nFramework • revision 6655482ec0 (3 months ago) • 2026-08-19 10:07:23 -0700\nEngine • hash 11d79658c444477b06513d32b52c8c4ccb7276b0 (revision 5d53178869) (3 months ago) • 2026-08-18 23:36:01.000Z\nTools • Dart 3.13.1 • DevTools 2.60.0\n",
+    "frozen_utc": "2026-12-01T02:32:58.100389+00:00",
+    "inputs": [
+      {
+        "path": "tooling/data/uliss_zcbiib/Geoloc_ds022023",
+        "files": 42,
+        "suffixes": [
+          ".csv"
+        ],
+        "tree_sha256": "755e3c4a8da56ed5fc30427d5c4b08a21402fe1f1574bf670368cf545507ffe0",
+        "members": [
+          [
+            "S1/TEST_01/ground_truth/gt_trajectory.csv",
+            "7341c1cdba84e44988f7b8ab1bd7c6d4f5e42591d2dff412326902edb4551e0f"
+          ],
+          [
+            "S1/TEST_01/ground_truth/stride_instants.csv",
+            "ccec230ad1f65e590fb4e80a77baec5fc215ebc1d32cfce2b7b6c7bf0a7ba1fe"
+          ],
+          [
+            "S1/TEST_01/raw_measurement/acceleration.csv",
+            "6d789e9e033d3851dfa49df175c8cf292b0c7f7df1a6ced49a6ee16a5abbaada"
+          ],
+          [
+            "S1/TEST_01/raw_measurement/magnetic.csv",
+            "03338ba0e4a4ea6ad4e33070f09f8dc44b1912fadbcecdbdb2c0803dd6f0aab4"
+          ],
+          [
+            "S1/TEST_01/raw_measurement/pressure.csv",
+            "b070e2ac9a5081f2974606121baef30f20f846ea80829c31d25e37aedf18284a"
+          ],
+          [
+            "S1/TEST_01/raw_measurement/rotation.csv",
+            "f481c8c10bfd5fc75a72db8c6f46b1051b6ddb87e98b1b8d0d2682f5b68f57dc"
+          ],
+          [
+            "S1/TEST_01/raw_measurement/temperature.csv",
+            "438def1f014ad80bc8ecb431b73d833bd7661edfb5f115ffa83fe803073aeda4"
+          ],
+          [
+            "S1/TEST_02/ground_truth/gt_trajectory.csv",
+            "53fb5d88641802290a25db91cea7ad357143d85b8b576e8e620291928571994e"
+          ],
+          [
+            "S1/TEST_02/ground_truth/stride_instants.csv",
+            "c8dee5f50a3dc489a0ce62b2815a1e05364b24ce297b676abd2cfb769f95d224"
+          ],
+          [
+            "S1/TEST_02/raw_measurement/acceleration.csv",
+            "24ead8219d806456cfa29596379dceddf681721db0c3fcf942e688fdd692b0dd"
+          ],
+          [
+            "S1/TEST_02/raw_measurement/magnetic.csv",
+            "473aef1aea75bc8ea30bae6c637bcef298fd1ed0c906c214ca598756e392c79f"
+          ],
+          [
+            "S1/TEST_02/raw_measurement/pressure.csv",
+            "6d59a522b550eb80f8ad47d2ea654bc3ef3aecf78cdf34df6fab26fb53871732"
+          ],
+          [
+            "S1/TEST_02/raw_measurement/rotation.csv",
+            "c0de5f49f86330cea224db9ecc8c3ebff78830dc7113c02c270b35efa9dfd8f0"
+          ],
+          [
+            "S1/TEST_02/raw_measurement/temperature.csv",
+            "e6aa102e9f1e80bbf10c85acff21517ba65007e2d171b669d013ca56eb658a2f"
+          ],
+          [
+            "S1/TEST_03/ground_truth/gt_trajectory.csv",
+            "4fc480b1350778c09715414bc0a321d99c78dd178666eacda3659278a480f666"
+          ],
+          [
+            "S1/TEST_03/ground_truth/stride_instants.csv",
+            "91fc5aa54289cd5486b50f3e7adf15d34d16a8680ec0c5512395137646414d3a"
+          ],
+          [
+            "S1/TEST_03/raw_measurement/acceleration.csv",
+            "6d64c289dde143da319a686715a1cd9f7d9998c39c0061729c283e1d1465a633"
+          ],
+          [
+            "S1/TEST_03/raw_measurement/magnetic.csv",
+            "f9732c2470a94882231323ca6767ef0c120bc112c790a35dc1d3cde0aa350b94"
+          ],
+          [
+            "S1/TEST_03/raw_measurement/pressure.csv",
+            "88d51499eb78ca593e1dedd0e582c381294769b6ff3e5828adca0963ca8b068c"
+          ],
+          [
+            "S1/TEST_03/raw_measurement/rotation.csv",
+            "7f1d1fc955445dfd43d87f02dc4ee11578bf72e81f333928d7240ccbf07fff60"
+          ],
+          [
+            "S1/TEST_03/raw_measurement/temperature.csv",
+            "faa79f8d9a3878ae09c1f80f105a0b57f2cdcd8ea932cc6cafca62d79289a6f7"
+          ],
+          [
+            "S2/TEST_04/ground_truth/gt_trajectory.csv",
+            "ea5985d98810099fbad52962ffc52a828e0314d197cf99a12b17aee7c3ef4be6"
+          ],
+          [
+            "S2/TEST_04/ground_truth/stride_instants.csv",
+            "bff118f66646140f5af4e88d027638e2525f1a805d56c2456315e5fcda2b76ac"
+          ],
+          [
+            "S2/TEST_04/raw_measurement/acceleration.csv",
+            "a2a504f3090e2fa9fe53b8f585497ec1fa3f5a3294da141b24c78f32b0a91d6b"
+          ],
+          [
+            "S2/TEST_04/raw_measurement/magnetic.csv",
+            "a788a184237939f0ab50f48be3996b23e601c55bb12a3301de26dd1d1f6b16f5"
+          ],
+          [
+            "S2/TEST_04/raw_measurement/pressure.csv",
+            "9f1b1bc4b808a651eeca1a995a80506db8b2d48030a66dedfd4de691a791c54d"
+          ],
+          [
+            "S2/TEST_04/raw_measurement/rotation.csv",
+            "474f9f7ed8a7958efcf0ad1e8e5afef6af3ec13053f1ae73f676cf3e67bea993"
+          ],
+          [
+            "S2/TEST_04/raw_measurement/temperature.csv",
+            "defca8b01638f6edaf68adf4317e0ea7f84acc2f4fa2ac28ffea5524ad7bf8c4"
+          ],
+          [
+            "S2/TEST_05/ground_truth/gt_trajectory.csv",
+            "e0e9084c8a9bf466b997bc32713f492592a9a3bd43a9a36adc1ee45e2be7937b"
+          ],
+          [
+            "S2/TEST_05/ground_truth/stride_instants.csv",
+            "68ac1cc9cb9889cd9d74a3aa5efea7d0440e715d4baa051389af82e010b1afee"
+          ],
+          [
+            "S2/TEST_05/raw_measurement/acceleration.csv",
+            "d8c39b4a1bfe160a9dc8a67c6d7cb04da42a261dc0d55f3a531b6ac9c6db0831"
+          ],
+          [
+            "S2/TEST_05/raw_measurement/magnetic.csv",
+            "a76b95b011e3656c2c938583bc1dc1b5df16facf4ac476aff105b8d0051976ef"
+          ],
+          [
+            "S2/TEST_05/raw_measurement/pressure.csv",
+            "8f1cc1feeed0bbc47b1072b79d447f93f666417f036667b60d534f672aa1e60d"
+          ],
+          [
+            "S2/TEST_05/raw_measurement/rotation.csv",
+            "2d218dbd0befadf99a256f624002c0f2c871eb2547af7ccbac78c093983a6b8c"
+          ],
+          [
+            "S2/TEST_05/raw_measurement/temperature.csv",
+            "37b3ec8da170209b78717479b36f049e87781b64fe90fca50b1580227eb5f0ea"
+          ],
+          [
+            "S2/TEST_06/ground_truth/gt_trajectory.csv",
+            "41365d27f3f95e0715c6aebe32354f98e6e72417c265b951a50ac2c46678c0c6"
+          ],
+          [
+            "S2/TEST_06/ground_truth/stride_instants.csv",
+            "05974ba872006d454e9bba2713e4f2effa1eeb7cefb3bbb12a6fab69625c6413"
+          ],
+          [
+            "S2/TEST_06/raw_measurement/acceleration.csv",
+            "5dff11d54ab85842236af17aceb17707034d95cc55e439b8829ea38390218d70"
+          ],
+          [
+            "S2/TEST_06/raw_measurement/magnetic.csv",
+            "f20085c20aa9fb6a06e7f806a24c133e90c1765edd369436b5d7272716915be5"
+          ],
+          [
+            "S2/TEST_06/raw_measurement/pressure.csv",
+            "b5e9b9065c6bbbe9f266eca224e6cca46b379998d0966c24a5a706a409655d9b"
+          ],
+          [
+            "S2/TEST_06/raw_measurement/rotation.csv",
+            "26addf3221d18104fcecb391a04f020feaf95e707f79574f428ec0b1df004491"
+          ],
+          [
+            "S2/TEST_06/raw_measurement/temperature.csv",
+            "867c22dfae73b301e37225645726ab533efefefadfbc99a13f29b6d0a14dea91"
+          ]
+        ]
+      },
+      {
+        "path": "tooling/data/oxford_wpd_validation_20261118/validation",
+        "files": 12,
+        "suffixes": [
+          ".csv"
+        ],
+        "tree_sha256": "90a480231224ee1a3533881ff1f6a78142c7cd9f5d33b184b25e23381b5a8135",
+        "members": [
+          [
+            "user1_armband_1506423438471.csv",
+            "b0ff1e5dd5329c7fb36ee8d11823aa1546d034d74dbeede2f6012244082eff2a"
+          ],
+          [
+            "user1_backpocket_1506422470497.csv",
+            "8a7760343d85db1d67687e8e47b17d99291a05526d64f609395f20723eb181ac"
+          ],
+          [
+            "user1_bag_1506423095164.csv",
+            "14210a6f20d42af4f12d8f8289ad5e28f06afc9f7b78ad449ba77713d3afa4b3"
+          ],
+          [
+            "user1_frontpocket_1506422223341.csv",
+            "4a190a8c0ba02831cb5a9e65b4f7f3a811f0f6afb53fb11da1444eec78681728"
+          ],
+          [
+            "user1_hand_1506421989895.csv",
+            "698a95734cf601f407a87abfb3bafe64b036f9b1f9a46dca35a918a49f46faa9"
+          ],
+          [
+            "user1_neckpouch_1506422851785.csv",
+            "2c8d86aac8e6ec01192a8289e6c03a36f79866820ba02ca683c059517549bef7"
+          ],
+          [
+            "user2_armband_1506423383401.csv",
+            "4c7b063e1b64baa73df2ca7fa7950e232580269a449f1b5ee3b1a0297dfcabbf"
+          ],
+          [
+            "user2_backpocket_1506422483834.csv",
+            "8f318842e37f09e4c6c5c81eb6c66aa8fffac2dd6692b4f6f7a6f2cf12a74b8b"
+          ],
+          [
+            "user2_bag_1506422838474.csv",
+            "0d45523da03a97ceb5a61dd639733e60ea9d86871beb37a08052b42fbd7b34aa"
+          ],
+          [
+            "user2_frontpocket_1506422217391.csv",
+            "26806d56ddd9a7a35bccfe22ab3e3c0aaf1c9439f3eae4211cce0cc453201a0c"
+          ],
+          [
+            "user2_hand_1506421987098.csv",
+            "59b82f0b2f52e0286ebd0957e3c96995c872c9326f12478d12cfdbf51dc6c360"
+          ],
+          [
+            "user2_neckpouch_1506423094931.csv",
+            "6d0e3c72032d47783dbcc50f6807e0014d8cf790885dd12a1f6e16b971842449"
+          ]
+        ]
+      },
+      {
+        "scope": "ULISS TEST_01–06 1,502 historical positive paired stride windows, Oxford two users/six placements with stock 6 s trailing validation, and host arithmetic/missing-vs-zero. No current native/scalar host estimator on empirical traces."
+      }
+    ],
+    "commands": [
+      {
+        "log": "uliss.log",
+        "env": {
+          "AETRON_ULISS_DATA": "tooling/data/uliss_zcbiib/Geoloc_ds022023"
+        },
+        "argv": [
+          "/Users/baobungbu/development/flutter/bin/flutter",
+          "test",
+          "--no-pub",
+          "--concurrency=1",
+          "--reporter=json",
+          "--dart-define=FLOWFIT_DEBUG_LOCATION=false",
+          "test/renaudin_uliss_benchmark_test.dart"
+        ]
+      },
+      {
+        "log": "oxford.log",
+        "env": {
+          "AETRON_OXFORD_TRACES": "tooling/data/oxford_wpd_validation_20261118/validation"
+        },
+        "argv": [
+          "/Users/baobungbu/development/flutter/bin/flutter",
+          "test",
+          "--no-pub",
+          "--concurrency=1",
+          "--reporter=json",
+          "--dart-define=FLOWFIT_DEBUG_LOCATION=false",
+          "test/oxford_reference_step_detector_test.dart"
+        ]
+      },
+      {
+        "log": "host.log",
+        "env": {},
+        "argv": [
+          "/Users/baobungbu/development/flutter/bin/flutter",
+          "test",
+          "--no-pub",
+          "--concurrency=1",
+          "--reporter=json",
+          "--dart-define=FLOWFIT_DEBUG_LOCATION=false",
+          "test/step_counting_and_cadence_test.dart",
+          "test/wp01_sensor_contract_test.dart"
+        ]
+      }
+    ],
+    "protected_membership": []
+  },
+  "host": {
+    "sha256": "5d4f80f0b7c43024f0e40d1ca6d5b207561d3d0de8fc1dcb247c9d05cfbd31bb",
+    "outcomes": {
+      "success": 17
+    },
+    "errors": []
+  },
+  "stock": {
+    "sha256": "62b979f7fafac2f523880d37153990b41cac632d4d9d27d966afe5836deab891",
+    "outcomes": {
+      "success": 1
+    },
+    "errors": []
+  },
+  "uliss": {
+    "dataset": "ULISS DOI 10.57745/ZCBIIB V2.1",
+    "sessions": [
+      {
+        "session": "TEST_01",
+        "stride_labels": 207,
+        "skipped_imu_gap": 0,
+        "cadence_app_mae_spm": 57.138100561199366,
+        "cadence_spectral_mae_spm": 7.040859002475377,
+        "step_fallback_mae_cm": 15.256455066328831,
+        "step_app_mae_cm": 14.925330979070129,
+        "step_spectral_mae_cm": 15.12149052451367,
+        "app_adaptive_coverage_pct": 16.908212560386474,
+        "spectral_adaptive_coverage_pct": 99.51690821256038
+      },
+      {
+        "session": "TEST_02",
+        "stride_labels": 162,
+        "skipped_imu_gap": 0,
+        "cadence_app_mae_spm": 4.498085214947621,
+        "cadence_spectral_mae_spm": 6.0719628261883045,
+        "step_fallback_mae_cm": 4.225613638263009,
+        "step_app_mae_cm": 7.58285351719153,
+        "step_spectral_mae_cm": 5.637257370426742,
+        "app_adaptive_coverage_pct": 96.29629629629629,
+        "spectral_adaptive_coverage_pct": 100.0
+      },
+      {
+        "session": "TEST_03",
+        "stride_labels": 242,
+        "skipped_imu_gap": 0,
+        "cadence_app_mae_spm": 15.77869448335823,
+        "cadence_spectral_mae_spm": 10.645722650101458,
+        "step_fallback_mae_cm": 17.082569050772737,
+        "step_app_mae_cm": 17.90677369736798,
+        "step_spectral_mae_cm": 17.555583653987643,
+        "app_adaptive_coverage_pct": 74.79338842975207,
+        "spectral_adaptive_coverage_pct": 99.58677685950413
+      },
+      {
+        "session": "TEST_04",
+        "stride_labels": 246,
+        "skipped_imu_gap": 0,
+        "cadence_app_mae_spm": 16.14720797775225,
+        "cadence_spectral_mae_spm": 10.977473934311599,
+        "step_fallback_mae_cm": 9.633326020997686,
+        "step_app_mae_cm": 10.13440226791876,
+        "step_spectral_mae_cm": 10.193187518399451,
+        "app_adaptive_coverage_pct": 84.14634146341463,
+        "spectral_adaptive_coverage_pct": 100.0
+      },
+      {
+        "session": "TEST_05",
+        "stride_labels": 325,
+        "skipped_imu_gap": 0,
+        "cadence_app_mae_spm": 11.573475302666438,
+        "cadence_spectral_mae_spm": 2.5456767633291286,
+        "step_fallback_mae_cm": 3.269476813500881,
+        "step_app_mae_cm": 3.990556213992013,
+        "step_spectral_mae_cm": 3.315110838194695,
+        "app_adaptive_coverage_pct": 88.92307692307692,
+        "spectral_adaptive_coverage_pct": 100.0
+      },
+      {
+        "session": "TEST_06",
+        "stride_labels": 320,
+        "skipped_imu_gap": 0,
+        "cadence_app_mae_spm": 14.945271162963436,
+        "cadence_spectral_mae_spm": 9.144956217936127,
+        "step_fallback_mae_cm": 9.144606778523215,
+        "step_app_mae_cm": 12.530622176389263,
+        "step_spectral_mae_cm": 10.400883510201425,
+        "app_adaptive_coverage_pct": 95.9375,
+        "spectral_adaptive_coverage_pct": 99.6875
+      }
+    ],
+    "pooled": {
+      "stride_labels": 1502,
+      "skipped_imu_gap": 0,
+      "cadence_app_mae_spm": 19.23488688016271,
+      "cadence_spectral_mae_spm": 7.6375300921049485,
+      "step_fallback_mae_cm": 9.5441209408098,
+      "step_app_mae_cm": 10.952861412194137,
+      "step_spectral_mae_cm": 10.12320462853027,
+      "app_adaptive_coverage_pct": 78.22902796271637,
+      "spectral_adaptive_coverage_pct": 99.80026631158455
+    }
+  },
+  "oxford_adapter": {
+    "sha256": "f75e08f36b5284a15c7c8ded4452bd92acdac43de8b9edd461bc24758098f86b",
+    "outcomes": {
+      "success": 2,
+      "skipped": 1
+    },
+    "errors": []
+  },
+  "oxford_adapter_counts": {
+    "recordings": [
+      {
+        "file": "user1_armband_1506423438471.csv",
+        "truth": 335,
+        "oxford_phone_recorded": 316,
+        "aetron_default": 334,
+        "aetron_historical": 315
+      },
+      {
+        "file": "user1_backpocket_1506422470497.csv",
+        "truth": 343,
+        "oxford_phone_recorded": 501,
+        "aetron_default": 215,
+        "aetron_historical": 501
+      },
+      {
+        "file": "user1_bag_1506423095164.csv",
+        "truth": 346,
+        "oxford_phone_recorded": 321,
+        "aetron_default": 347,
+        "aetron_historical": 320
+      },
+      {
+        "file": "user1_frontpocket_1506422223341.csv",
+        "truth": 327,
+        "oxford_phone_recorded": 338,
+        "aetron_default": 284,
+        "aetron_historical": 342
+      },
+      {
+        "file": "user1_hand_1506421989895.csv",
+        "truth": 326,
+        "oxford_phone_recorded": 311,
+        "aetron_default": 321,
+        "aetron_historical": 312
+      },
+      {
+        "file": "user1_neckpouch_1506422851785.csv",
+        "truth": 346,
+        "oxford_phone_recorded": 344,
+        "aetron_default": 346,
+        "aetron_historical": 343
+      },
+      {
+        "file": "user2_armband_1506423383401.csv",
+        "truth": 343,
+        "oxford_phone_recorded": 339,
+        "aetron_default": 342,
+        "aetron_historical": 339
+      },
+      {
+        "file": "user2_backpocket_1506422483834.csv",
+        "truth": 337,
+        "oxford_phone_recorded": 345,
+        "aetron_default": 228,
+        "aetron_historical": 347
+      },
+      {
+        "file": "user2_bag_1506422838474.csv",
+        "truth": 361,
+        "oxford_phone_recorded": 376,
+        "aetron_default": 359,
+        "aetron_historical": 378
+      },
+      {
+        "file": "user2_frontpocket_1506422217391.csv",
+        "truth": 343,
+        "oxford_phone_recorded": 340,
+        "aetron_default": 343,
+        "aetron_historical": 341
+      },
+      {
+        "file": "user2_hand_1506421987098.csv",
+        "truth": 340,
+        "oxford_phone_recorded": 341,
+        "aetron_default": 329,
+        "aetron_historical": 341
+      },
+      {
+        "file": "user2_neckpouch_1506423094931.csv",
+        "truth": 360,
+        "oxford_phone_recorded": 348,
+        "aetron_default": 347,
+        "aetron_historical": 346
+      }
+    ],
+    "scores": {
+      "oxford_phone_recorded": {
+        "mean_accuracy_pct": 93.35819412426663,
+        "sample_sd_pct": 12.598559412348
+      },
+      "aetron_default": {
+        "mean_accuracy_pct": 92.28124340208423,
+        "sample_sd_pct": 13.222423804121867
+      },
+      "aetron_historical": {
+        "mean_accuracy_pct": 93.09114961881974,
+        "sample_sd_pct": 12.538506397606008
+      }
+    }
+  },
+  "oxford_windows": {
+    "summary": {
+      "dataset_commit": "922cc0d8511a7189f7a667d173c21e9472729603",
+      "sessions": 12,
+      "rows": 242411,
+      "duration_seconds": 2411.920266,
+      "dart": {
+        "sessions": 12,
+        "ground_truth_steps": 4107,
+        "reported_steps": 4225,
+        "count_mape": 0.06908850381180258,
+        "count_wape": 0.06915023131239348,
+        "mean_accuracy_1_minus_mape": 0.9309114961881975,
+        "accuracy_sample_sd": 0.12538506397606008
+      },
+      "recorded_author": {
+        "sessions": 12,
+        "ground_truth_steps": 4107,
+        "reported_steps": 4220,
+        "count_mape": 0.06641805875733367,
+        "count_wape": 0.0664718772826881,
+        "mean_accuracy_1_minus_mape": 0.9335819412426664,
+        "accuracy_sample_sd": 0.12598559412347998
+      },
+      "recorded_hardware_available": {
+        "sessions": 6,
+        "ground_truth_steps": 2084,
+        "reported_steps": 2084,
+        "count_mape": 0.009701609745923566,
+        "count_wape": 0.009596928982725527,
+        "mean_accuracy_1_minus_mape": 0.9902983902540764,
+        "accuracy_sample_sd": 0.007279609650248167
+      },
+      "dart_on_hardware_available_subset": {
+        "sessions": 6,
+        "ground_truth_steps": 2084,
+        "reported_steps": 2092,
+        "count_mape": 0.02268129666276214,
+        "count_wape": 0.023032629558541268,
+        "mean_accuracy_1_minus_mape": 0.9773187033372379,
+        "accuracy_sample_sd": 0.01845247523105597
+      },
+      "recorded_author_on_hardware_available_subset": {
+        "sessions": 6,
+        "ground_truth_steps": 2084,
+        "reported_steps": 2089,
+        "count_mape": 0.02032879866836411,
+        "count_wape": 0.020633397312859885,
+        "mean_accuracy_1_minus_mape": 0.9796712013316359,
+        "accuracy_sample_sd": 0.015117790473219468
+      },
+      "causal_6s_cadence_mae_spm_vs_reference_counter_updates": 12.045164039198978,
+      "cadence_windows": 2347
+    },
+    "traces": [
+      {
+        "file": "user1_armband_1506423438471.csv",
+        "user": "user1",
+        "position": "armband",
+        "rows": 19297,
+        "duration_seconds": 193.139517,
+        "nonincreasing_timestamps": 1,
+        "ground_truth": 335,
+        "dart_detector": 315,
+        "recorded_author_algorithm": 316,
+        "recorded_hardware": null,
+        "dart_absolute_count_error": 20,
+        "dart_relative_count_error": 0.05970149253731343,
+        "author_relative_count_error": 0.056716417910447764,
+        "cadence_window_count": 188,
+        "cadence_absolute_error_sum_spm": 1900.0,
+        "cadence_mae_spm": 10.106382978723405
+      },
+      {
+        "file": "user1_backpocket_1506422470497.csv",
+        "user": "user1",
+        "position": "backpocket",
+        "rows": 20698,
+        "duration_seconds": 206.949761,
+        "nonincreasing_timestamps": 0,
+        "ground_truth": 343,
+        "dart_detector": 501,
+        "recorded_author_algorithm": 501,
+        "recorded_hardware": null,
+        "dart_absolute_count_error": 158,
+        "dart_relative_count_error": 0.4606413994169096,
+        "author_relative_count_error": 0.4606413994169096,
+        "cadence_window_count": 201,
+        "cadence_absolute_error_sum_spm": 9440.0,
+        "cadence_mae_spm": 46.96517412935324
+      },
+      {
+        "file": "user1_bag_1506423095164.csv",
+        "user": "user1",
+        "position": "bag",
+        "rows": 20605,
+        "duration_seconds": 205.749544,
+        "nonincreasing_timestamps": 0,
+        "ground_truth": 346,
+        "dart_detector": 320,
+        "recorded_author_algorithm": 321,
+        "recorded_hardware": null,
+        "dart_absolute_count_error": 26,
+        "dart_relative_count_error": 0.07514450867052024,
+        "author_relative_count_error": 0.07225433526011561,
+        "cadence_window_count": 200,
+        "cadence_absolute_error_sum_spm": 3180.0,
+        "cadence_mae_spm": 15.9
+      },
+      {
+        "file": "user1_frontpocket_1506422223341.csv",
+        "user": "user1",
+        "position": "frontpocket",
+        "rows": 19311,
+        "duration_seconds": 192.210049,
+        "nonincreasing_timestamps": 0,
+        "ground_truth": 327,
+        "dart_detector": 342,
+        "recorded_author_algorithm": 338,
+        "recorded_hardware": null,
+        "dart_absolute_count_error": 15,
+        "dart_relative_count_error": 0.045871559633027525,
+        "author_relative_count_error": 0.03363914373088685,
+        "cadence_window_count": 187,
+        "cadence_absolute_error_sum_spm": 1760.0,
+        "cadence_mae_spm": 9.411764705882353
+      },
+      {
+        "file": "user1_hand_1506421989895.csv",
+        "user": "user1",
+        "position": "hand",
+        "rows": 19405,
+        "duration_seconds": 193.980418,
+        "nonincreasing_timestamps": 0,
+        "ground_truth": 326,
+        "dart_detector": 312,
+        "recorded_author_algorithm": 311,
+        "recorded_hardware": null,
+        "dart_absolute_count_error": 14,
+        "dart_relative_count_error": 0.04294478527607362,
+        "author_relative_count_error": 0.046012269938650305,
+        "cadence_window_count": 188,
+        "cadence_absolute_error_sum_spm": 1220.0,
+        "cadence_mae_spm": 6.48936170212766
+      },
+      {
+        "file": "user1_neckpouch_1506422851785.csv",
+        "user": "user1",
+        "position": "neckpouch",
+        "rows": 19965,
+        "duration_seconds": 200.007337,
+        "nonincreasing_timestamps": 2,
+        "ground_truth": 346,
+        "dart_detector": 343,
+        "recorded_author_algorithm": 344,
+        "recorded_hardware": null,
+        "dart_absolute_count_error": 3,
+        "dart_relative_count_error": 0.008670520231213872,
+        "author_relative_count_error": 0.005780346820809248,
+        "cadence_window_count": 195,
+        "cadence_absolute_error_sum_spm": 1240.0,
+        "cadence_mae_spm": 6.358974358974359
+      },
+      {
+        "file": "user2_armband_1506423383401.csv",
+        "user": "user2",
+        "position": "armband",
+        "rows": 20548,
+        "duration_seconds": 205.055619,
+        "nonincreasing_timestamps": 0,
+        "ground_truth": 343,
+        "dart_detector": 339,
+        "recorded_author_algorithm": 339,
+        "recorded_hardware": 341,
+        "dart_absolute_count_error": 4,
+        "dart_relative_count_error": 0.011661807580174927,
+        "author_relative_count_error": 0.011661807580174927,
+        "cadence_window_count": 200,
+        "cadence_absolute_error_sum_spm": 1550.0,
+        "cadence_mae_spm": 7.75
+      },
+      {
+        "file": "user2_backpocket_1506422483834.csv",
+        "user": "user2",
+        "position": "backpocket",
+        "rows": 19392,
+        "duration_seconds": 193.338386,
+        "nonincreasing_timestamps": 0,
+        "ground_truth": 337,
+        "dart_detector": 347,
+        "recorded_author_algorithm": 345,
+        "recorded_hardware": 345,
+        "dart_absolute_count_error": 10,
+        "dart_relative_count_error": 0.02967359050445104,
+        "author_relative_count_error": 0.02373887240356083,
+        "cadence_window_count": 188,
+        "cadence_absolute_error_sum_spm": 1440.0,
+        "cadence_mae_spm": 7.659574468085107
+      },
+      {
+        "file": "user2_bag_1506422838474.csv",
+        "user": "user2",
+        "position": "bag",
+        "rows": 22280,
+        "duration_seconds": 218.237001,
+        "nonincreasing_timestamps": 0,
+        "ground_truth": 361,
+        "dart_detector": 378,
+        "recorded_author_algorithm": 376,
+        "recorded_hardware": 359,
+        "dart_absolute_count_error": 17,
+        "dart_relative_count_error": 0.04709141274238227,
+        "author_relative_count_error": 0.04155124653739612,
+        "cadence_window_count": 213,
+        "cadence_absolute_error_sum_spm": 2090.0,
+        "cadence_mae_spm": 9.812206572769954
+      },
+      {
+        "file": "user2_frontpocket_1506422217391.csv",
+        "user": "user2",
+        "position": "frontpocket",
+        "rows": 21078,
+        "duration_seconds": 206.885805,
+        "nonincreasing_timestamps": 0,
+        "ground_truth": 343,
+        "dart_detector": 341,
+        "recorded_author_algorithm": 340,
+        "recorded_hardware": 339,
+        "dart_absolute_count_error": 2,
+        "dart_relative_count_error": 0.0058309037900874635,
+        "author_relative_count_error": 0.008746355685131196,
+        "cadence_window_count": 201,
+        "cadence_absolute_error_sum_spm": 1580.0,
+        "cadence_mae_spm": 7.8606965174129355
+      },
+      {
+        "file": "user2_hand_1506421987098.csv",
+        "user": "user2",
+        "position": "hand",
+        "rows": 19853,
+        "duration_seconds": 198.028517,
+        "nonincreasing_timestamps": 0,
+        "ground_truth": 340,
+        "dart_detector": 341,
+        "recorded_author_algorithm": 341,
+        "recorded_hardware": 338,
+        "dart_absolute_count_error": 1,
+        "dart_relative_count_error": 0.0029411764705882353,
+        "author_relative_count_error": 0.0029411764705882353,
+        "cadence_window_count": 193,
+        "cadence_absolute_error_sum_spm": 1130.0,
+        "cadence_mae_spm": 5.8549222797927465
+      },
+      {
+        "file": "user2_neckpouch_1506423094931.csv",
+        "user": "user2",
+        "position": "neckpouch",
+        "rows": 19979,
+        "duration_seconds": 198.338312,
+        "nonincreasing_timestamps": 0,
+        "ground_truth": 360,
+        "dart_detector": 346,
+        "recorded_author_algorithm": 348,
+        "recorded_hardware": 362,
+        "dart_absolute_count_error": 14,
+        "dart_relative_count_error": 0.03888888888888889,
+        "author_relative_count_error": 0.03333333333333333,
+        "cadence_window_count": 193,
+        "cadence_absolute_error_sum_spm": 1740.0,
+        "cadence_mae_spm": 9.015544041450777
+      }
+    ]
+  },
+  "oxford_windows_freeze": {
+    "frozen_manifest_sha256": "a22af89cfe5abac3101ea3fe1befdb79dbf4e4ac2fe749cb24ecdd55ce90bb3a",
+    "frozen_manifest": {
+      "frozen_utc": "2026-12-01T02:33:54.133306+00:00",
+      "input_tree_source": "scoped-frozen.json",
+      "manifest_sha256": "af916a924aec94063904b0d0c1c1331cc7fffc0c074e0c32b8b0db99960d338e",
+      "runner_sha256": "65a42978f3a2c95748033aa267b46743ba0cdaa78f33fb950a150557058e4c91",
+      "pin": "2b75c282c246f9100769b49591f61375e2a756fc",
+      "argv": [
+        "dart",
+        "run",
+        "tooling/step_benchmark/run_oxford_author_validation.dart",
+        "tooling/data/oxford_wpd_validation_20261118"
+      ],
+      "scope": "Existing Oxford stock reference diagnostic only, every whole second with 6 s trailing window and causal detector arrival timestamps."
+    }
+  },
+  "oxford_windows_sha256": "d414d55424abec2d0748fea47fcb73fb809a096b5f4441eeaa412f47a06ae4d1",
+  "wp": "10",
+  "execution_pin": "2b75c282c246f9100769b49591f61375e2a756fc",
+  "protected_membership": []
+}

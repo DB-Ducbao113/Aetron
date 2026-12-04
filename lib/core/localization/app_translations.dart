@@ -896,6 +896,24 @@ class AppTranslations {
       AppLanguage.vi: 'Các quy định và điều kiện khi sử dụng Aetron',
       AppLanguage.en: 'Rules and conditions for using Aetron',
     },
+
+    // Truthful telemetry & measurement availability labels (WP-15 P6-M2 / D3)
+    'est_calories_gross': {
+      AppLanguage.vi: 'Calo ước tính (tổng)',
+      AppLanguage.en: 'Est. calories (gross)',
+    },
+    'metric_unavailable': {
+      AppLanguage.vi: 'Chưa có dữ liệu',
+      AppLanguage.en: 'Unavailable',
+    },
+    'elapsed_time': {
+      AppLanguage.vi: 'Thời gian ghi',
+      AppLanguage.en: 'Elapsed time',
+    },
+    'stationary_time': {
+      AppLanguage.vi: 'Thời gian đứng yên',
+      AppLanguage.en: 'Stationary',
+    },
   };
 
   static String get(String key, AppLanguage lang) {

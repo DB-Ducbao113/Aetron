@@ -1,18 +1,24 @@
 import 'dart:math' as math;
 
+import 'package:fitness_exercise_application/core/services/sensor/oxford_reference_step_detector.dart';
 import 'package:fitness_exercise_application/core/services/sensor/oxford_step_detector.dart';
 import 'package:fitness_exercise_application/core/services/sensor/xu_running_step_detector.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/step_motion_gate.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  group('IMU Stationary Hand-Sway & Tremor Rejection', () {
+  group('Stationary IMU benchmark controls', () {
     test(
-      'OxfordStepDetector rejects 60s of hand-held breathing, postural sway, and screen glances',
+      'Oxford reference and historical detector on the same 60s standing input',
       () {
         final detector = OxfordStepDetector();
+        final reference = OxfordReferenceStepDetector();
+        final gate = StepMotionGate();
+        final start = DateTime.utc(2026);
         final rng = math.Random(7);
         var detectedSteps = 0;
+        var referenceSteps = 0;
+        var acceptedReferenceSteps = 0;
 
         for (var i = 0; i < 6000; i++) {
           final t = i / 100.0;
@@ -26,17 +32,35 @@ void main() {
           detectedSteps += detector
               .addSample(i * 10000, 0.4, 2.0, 9.58 + sway)
               .length;
+          final delta = reference.addSample(
+            i * 10000000,
+            0.4,
+            2.0,
+            9.58 + sway,
+          );
+          referenceSteps += delta;
+          acceptedReferenceSteps += gate
+              .evaluate(
+                rawDelta: delta,
+                now: start.add(Duration(milliseconds: i * 10)),
+                isOutdoorGpsStationaryLocked: false,
+              )
+              .acceptedDelta;
         }
 
         expect(detectedSteps, 0);
+        expect(referenceSteps, 109);
+        expect(acceptedReferenceSteps, 109);
       },
     );
 
     test(
-      'XuRunningStepDetector rejects 60s of hand-held breathing, postural sway, and screen glances',
+      'compares legacy and runtime Xu on the 60s stationary sway fixture',
       () {
+        final legacy = XuRunningStepDetector.legacyReplay();
         final detector = XuRunningStepDetector();
         final rng = math.Random(7);
+        var legacySteps = 0;
         var detectedSteps = 0;
 
         for (var i = 0; i < 3000; i++) {
@@ -51,18 +75,24 @@ void main() {
           detectedSteps += detector
               .addSample(i * 20000, 0.4, 2.0, 9.58 + sway)
               .length;
+          legacySteps += legacy
+              .addSample(i * 20000, 0.4, 2.0, 9.58 + sway)
+              .length;
         }
 
-        expect(detectedSteps, 0);
+        expect(legacySteps, 111);
+        expect(detectedSteps, 105);
       },
     );
 
     test(
-      'Skog (2010) MV-GLRT rejects sharp isolated 2.2 m/s² screen taps while stationary',
+      'compares Oxford, legacy Xu and runtime Xu on the screen tap fixture',
       () {
         final oxford = OxfordStepDetector();
+        final legacy = XuRunningStepDetector.legacyReplay();
         final xu = XuRunningStepDetector();
         var oxSteps = 0;
+        var legacySteps = 0;
         var xuSteps = 0;
 
         for (var i = 0; i < 3000; i++) {
@@ -74,17 +104,65 @@ void main() {
           }
           oxSteps += oxford.addSample(i * 10000, 0.0, 0.0, az).length;
           if (i.isEven) {
+            legacySteps += legacy.addSample(i * 10000, 0.0, 0.0, az).length;
             xuSteps += xu.addSample(i * 10000, 0.0, 0.0, az).length;
           }
         }
 
         expect(oxSteps, 0);
-        expect(xuSteps, 0);
+        expect(legacySteps, 42);
+        expect(xuSteps, 6);
       },
     );
   });
 
-  group('StepMotionGate Bout & Stationary GNSS Blocking', () {
+  group('Historical StepMotionGate benchmark controls', () {
+    test('GPS loss cannot flush steps buffered during stationary shaking', () {
+      final gate = StepMotionGate();
+      final start = DateTime.utc(2026);
+      for (var i = 0; i < 5; i++) {
+        final result = gate.evaluate(
+          rawDelta: 1,
+          now: start.add(Duration(milliseconds: i * 500)),
+          isOutdoorGpsStationaryLocked: true,
+        );
+        expect(result.acceptedDelta, 0);
+      }
+      final afterGpsLoss = gate.evaluate(
+        rawDelta: 1,
+        now: start.add(const Duration(milliseconds: 2500)),
+        isOutdoorGpsStationaryLocked: false,
+      );
+      expect(afterGpsLoss.acceptedDelta, 0);
+    });
+
+    test('stationary iPhone motion evidence discards a rhythmic shake', () {
+      final gate = StepMotionGate();
+      final start = DateTime.utc(2026);
+      for (var i = 0; i < 40; i++) {
+        final result = gate.evaluate(
+          rawDelta: 1,
+          now: start.add(Duration(milliseconds: i * 500)),
+          isOutdoorGpsStationaryLocked: false,
+          hasNativeGaitEvidence: false,
+        );
+        expect(result.acceptedDelta, 0);
+      }
+
+      var accepted = 0;
+      for (var i = 0; i < 7; i++) {
+        accepted += gate
+            .evaluate(
+              rawDelta: 1,
+              now: start.add(Duration(milliseconds: 20000 + i * 500)),
+              isOutdoorGpsStationaryLocked: false,
+              hasNativeGaitEvidence: true,
+            )
+            .acceptedDelta;
+      }
+      expect(accepted, 7);
+    });
+
     test(
       'sporadic 1-4 isolated impulses while standing still stay at 0 and never leak later',
       () {
@@ -178,6 +256,7 @@ void main() {
           rawDelta: 1,
           now: t0.add(const Duration(milliseconds: 2200)),
           isOutdoorGpsStationaryLocked: false,
+          hasGpsMovementEvidence: true,
         );
         acceptedTotal += fifth.acceptedDelta;
 

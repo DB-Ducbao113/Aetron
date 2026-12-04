@@ -25,6 +25,7 @@ void main() {
     double? longitude,
     double accuracy = 5.0,
     double speed = 3.0,
+    double speedAccuracy = 0.2,
   }) {
     return Position(
       latitude: latitude ?? (baseLatLng.latitude + (sec * 0.00003)),
@@ -36,7 +37,7 @@ void main() {
       heading: 0.0,
       headingAccuracy: 1.0,
       speed: speed,
-      speedAccuracy: 0.2,
+      speedAccuracy: speedAccuracy,
     );
   }
 
@@ -81,6 +82,51 @@ void main() {
   }
 
   group('Task 1 Regression: Stationary Active Calories & Moving Time', () {
+    test(
+      'metric freeze requires both stationary geometry and measured zero speed',
+      () {
+        for (final (speed, speedAccuracy, stationary, expected) in [
+          (0.0, 0.2, true, true),
+          (0.0, 0.2, false, false),
+          (0.2, 0.2, true, false),
+          (0.0, 0.0, true, false),
+          (-1.0, 0.2, true, false),
+        ]) {
+          expect(
+            engine.hasStationaryDistanceEvidence(
+              position: makeFix(
+                sec: 1,
+                speed: speed,
+                speedAccuracy: speedAccuracy,
+              ),
+              isStationaryByGps: stationary,
+            ),
+            expected,
+          );
+        }
+      },
+    );
+
+    test(
+      'the last stationary fix cannot block fallback across a GPS outage',
+      () {
+        for (final (offsetMs, expected) in [
+          (-1, false),
+          (0, true),
+          (4999, true),
+          (5000, false),
+        ]) {
+          expect(
+            engine.hasFreshStationaryDistanceEvidence(
+              stationaryFixAt: t0,
+              now: t0.add(Duration(milliseconds: offsetMs)),
+            ),
+            expected,
+          );
+        }
+      },
+    );
+
     test(
       'stationary for 5 minutes (running) accumulates ZERO active calories',
       () {
@@ -617,12 +663,9 @@ void main() {
           equals(50),
           reason: 'Raw points must be preserved',
         );
-        expect(
-          audit['distance_selection_policy'],
-          equals('raw_valid_then_raw_total_then_live'),
-        );
+        expect(audit['distance_selection_policy'], 'recorded_gps_distance');
         expect(finalization.session.filteredRouteJson, isNot('[]'));
-        expect(finalization.session.distanceKm, greaterThan(0.0));
+        expect(finalization.session.distanceKm, state.distanceMeters / 1000);
       },
     );
 

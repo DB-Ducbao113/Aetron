@@ -10,6 +10,7 @@ import 'package:fitness_exercise_application/features/iod/data/datasources/iod_s
 import 'package:fitness_exercise_application/features/iod/data/repositories/iod_experiment_storage.dart';
 import 'package:fitness_exercise_application/features/iod/domain/services/iod_composite_classifier.dart';
 import 'package:fitness_exercise_application/features/iod/presentation/providers/iod_controller.dart';
+import 'package:fitness_exercise_application/features/settings/presentation/providers/settings_preferences_providers.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/features/workout/domain/repositories/workout_repository.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_providers.dart';
@@ -66,6 +67,9 @@ class _LocationService implements LocationTrackingService {
 
 class _StepService implements StepTrackingService {
   @override
+  Future<void>? flushPendingWalkingSteps() => null;
+
+  @override
   void pauseTracking([DateTime? timestamp]) {}
 
   @override
@@ -75,8 +79,42 @@ class _StepService implements StepTrackingService {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+// The test injects active Record state directly. Supply the independently
+// authored monotonic duration instead of deriving it from the display scalar.
+class _FixedStopwatch extends Fake implements Stopwatch {
+  _FixedStopwatch(this.elapsed);
+
+  @override
+  final Duration elapsed;
+
+  @override
+  int get elapsedMicroseconds => elapsed.inMicroseconds;
+
+  @override
+  int get elapsedMilliseconds => elapsed.inMilliseconds;
+
+  @override
+  void start() {}
+
+  @override
+  void stop() {}
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('unused Record provider can be disposed before the first workout', () {
+    final container = ProviderContainer(
+      overrides: [
+        workoutRecordingCoordinatorProvider.overrideWithValue(
+          _NoStorageCoordinator(),
+        ),
+      ],
+    );
+    final initial = container.read(workoutSessionProvider);
+    expect(initial.status, RecordingState.idle);
+    expect(container.dispose, returnsNormally);
+  });
 
   test(
     'checkpoint failure does not poison the serialized terminal write',
@@ -158,9 +196,25 @@ void main() {
         storage: IodExperimentStorage(),
         classifier: IodCompositeClassifier.liveMobile(),
       );
+      var activeClockRequested = false;
+      var unitPreferenceReads = 0;
       final container = ProviderContainer(
         overrides: [
+          workoutRecordingClockProvider.overrideWithValue((
+            now: DateTime.now,
+            stopwatch: () {
+              final elapsed = activeClockRequested
+                  ? Duration.zero
+                  : const Duration(seconds: 4);
+              activeClockRequested = true;
+              return _FixedStopwatch(elapsed);
+            },
+          )),
           currentUserIdProvider.overrideWith((ref) => null),
+          metricUnitsPreferenceProvider.overrideWith((ref) async {
+            unitPreferenceReads++;
+            return true;
+          }),
           workoutRepositoryProvider.overrideWithValue(repo),
           workoutRecordingCoordinatorProvider.overrideWithValue(
             _NoStorageCoordinator(),
@@ -239,6 +293,7 @@ void main() {
       expect(repo.attempts, hasLength(3));
       expect(repo.attempts.last, same(frozen));
       expect(repo.persisted[sessionId], same(frozen));
+      expect(unitPreferenceReads, 0, reason: 'Live Activities are iOS-only');
       expect(
         container.read(workoutSessionProvider).durationSeconds,
         frozen.durationSec,

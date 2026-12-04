@@ -1,4 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
+// The IDs below retain their native 64-bit values. Split literals and
+// browser placeholders allow dart2js to compile the unused web schema.
 
 part of 'local_step_interval.dart';
 
@@ -15,7 +17,9 @@ extension GetLocalStepIntervalCollection on Isar {
 
 const LocalStepIntervalSchema = CollectionSchema(
   name: r'LocalStepInterval',
-  id: 131370035101032021,
+  id: const bool.fromEnvironment('dart.library.js_interop')
+      ? 3
+      : (30586969 * 0x100000000 + 3562266197),
   properties: {
     r'deviceSource': PropertySchema(
       id: 0,
@@ -55,7 +59,9 @@ const LocalStepIntervalSchema = CollectionSchema(
   idName: r'id',
   indexes: {
     r'sessionId': IndexSchema(
-      id: 6949518585047923839,
+      id: const bool.fromEnvironment('dart.library.js_interop')
+          ? 1
+          : (1618060885 * 0x100000000 + 1036106879),
       name: r'sessionId',
       unique: false,
       replace: false,

@@ -6,6 +6,7 @@ import 'package:fitness_exercise_application/features/workout/domain/entities/wo
 import 'package:fitness_exercise_application/core/constants/db_tables.dart';
 import 'package:flutter/foundation.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:fitness_exercise_application/features/workout/domain/models/measurement_coverage_contract.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/scientific_result_metadata.dart';
 
 class WorkoutRemoteDataSource {
@@ -58,10 +59,12 @@ class WorkoutRemoteDataSource {
       ..remove('matched_distance_km')
       ..remove('route_match_metrics_json');
     final research = buildResearchResult(session);
+    if (research != null) {
+      payload['client_research_result_json'] = research;
+    }
     final filtered = _decodeRouteSafely(session.filteredRouteJson);
     await _supabase.from(DbTables.workoutSessions).upsert({
       ...payload,
-      'client_research_result_json': ?research,
       if (filtered.isNotEmpty) 'filtered_route_json': filtered,
       'processing_status': kClientProcessingStatus,
       'metrics_version': kClientMetricsVersion,
@@ -71,7 +74,6 @@ class WorkoutRemoteDataSource {
 
   /// Immutable-in-meaning final client result, separate from server audit.
   /// This is an unverified client claim, not proof of exact server replay.
-  @visibleForTesting
   static Map<String, dynamic>? buildResearchResult(WorkoutSession session) {
     try {
       final audit = jsonDecode(session.routeMatchMetricsJson);
@@ -97,6 +99,8 @@ class WorkoutRemoteDataSource {
         'filtered_route': filtered,
         'reconstructed_route': reconstructed,
         'reconstruction_status': session.routeMatchStatus,
+        if (audit.containsKey(kMeasurementCoverageKey))
+          kMeasurementCoverageKey: audit[kMeasurementCoverageKey],
         'audit': audit,
       };
     } on FormatException {
@@ -151,8 +155,28 @@ class WorkoutRemoteDataSource {
 
   @visibleForTesting
   static WorkoutSession decodeRemoteSession(Map<String, dynamic> row) {
-    return WorkoutSessionModel.fromJson(row).toEntity().copyWith(
-      routeMatchMetricsJson: ScientificResultMetadata.fromRemote(row),
+    final metadata = ScientificResultMetadata.fromRemote(row);
+    final session = WorkoutSessionModel.fromJson(row).toEntity();
+    final rejection = ScientificResultMetadata.movementRejectionReason(
+      metadata,
+    );
+    final serverAudit = ScientificResultMetadata.decode(metadata);
+    final recordedValidity =
+        row['processing_status'] == kClientFinalizedStatus &&
+            ScientificResultMetadata.usesRecordedGpsDistance(serverAudit)
+        ? serverAudit['workout_validity_status']
+        : null;
+    return session.copyWith(
+      routeMatchMetricsJson: metadata,
+      gpsAnalysis: rejection == null && recordedValidity is! String
+          ? session.gpsAnalysis
+          : WorkoutGpsAnalysis.fromJson({
+              if (rejection != 'stationary_gps')
+                ...session.gpsAnalysis.toJson(),
+              'validityFlag': rejection == null
+                  ? recordedValidity
+                  : WorkoutValidityFlag.unverified.name,
+            }),
     );
   }
 

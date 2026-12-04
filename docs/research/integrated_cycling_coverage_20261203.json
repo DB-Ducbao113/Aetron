@@ -1,0 +1,817 @@
+{
+  "dataset": "10.48436/0g1we-dm372 v1",
+  "archive_sha256": "f5d8e32d615ecda8f45fb5db8eed76dd5630803bb091f11b0a671851decd2238",
+  "publisher_full_md5": "5436ed4db6b21d10347bd4c10158ea9e",
+  "verified_full_md5": false,
+  "verified_members": 14,
+  "recordings": [
+    {
+      "route": "dataset_04",
+      "device": "Google Pixel 7 Pro",
+      "phone_sha256": "b92ad75b7271939ef59965d63b3e6541f7ae917618c24708ebbdf4d97c506734",
+      "reference_sha256": "242cd0af02b64ae336e7523433fbe6c755485cc931588d3d73aae4d93604fb8f",
+      "record_type_counts": {
+        "UncalAccel": 141485,
+        "UncalGyro": 141484,
+        "UncalMag": 120004,
+        "OrientationDeg": 141482,
+        "Pressure": 47721,
+        "Fix": 2449,
+        "GameRotationVector": 141475,
+        "Raw": 51515,
+        "Agc": 9592,
+        "Status": 51515,
+        "Nav": 3535
+      },
+      "fix_clock_audit": {
+        "rows": 1236,
+        "missing_time": 0,
+        "first_ms": 0.0,
+        "last_ms": 1199259.0,
+        "negative_time": 0,
+        "after_end": 0,
+        "duplicate_time": 0,
+        "reversals": 0,
+        "in_window": 1236,
+        "median_hz": 1.0080645161290323,
+        "max_internal_gap_s": 9.344,
+        "gap_s_including_edges": 124.363
+      },
+      "reference_roles": {
+        "GNSSPhaseMeasuredRTK": 202,
+        "GNSSCodeMeasuredRTK": 73
+      },
+      "prior_exposure": "B04.4 and historical PRE/POST GNSS replays"
+    },
+    {
+      "route": "dataset_05",
+      "device": "Google Pixel 7 Pro",
+      "phone_sha256": "9ce51ba6d2a41a6456dd44df9c81292cb45368d01c45ecae933b6833a6764a06",
+      "reference_sha256": "d34a61b054be83b0563f7519ebf1dc37678ccfa33e5c36ad10049300625e29e8",
+      "record_type_counts": {
+        "UncalAccel": 34318,
+        "UncalMag": 14720,
+        "UncalGyro": 34317,
+        "OrientationDeg": 34311,
+        "Fix": 626,
+        "Pressure": 11574,
+        "GameRotationVector": 34303,
+        "Raw": 13677,
+        "Agc": 2328,
+        "Status": 13677,
+        "Nav": 850
+      },
+      "fix_clock_audit": {
+        "rows": 306,
+        "missing_time": 0,
+        "first_ms": 0.0,
+        "last_ms": 290976.0,
+        "negative_time": 0,
+        "after_end": 0,
+        "duplicate_time": 0,
+        "reversals": 0,
+        "in_window": 306,
+        "median_hz": 1.001001001001001,
+        "max_internal_gap_s": 1.188,
+        "gap_s_including_edges": 0.0
+      },
+      "reference_roles": {
+        "GNSSNavigatedRTK": 3,
+        "GNSSCodeMeasuredRTK": 196,
+        "GNSSPhaseMeasuredRTK": 35
+      },
+      "prior_exposure": "B04.4 and historical PRE/POST GNSS replays"
+    },
+    {
+      "route": "dataset_05",
+      "device": "Google Pixel 9 Pro",
+      "phone_sha256": "bb376e9664e3f67b059132f3b044ba8bf8d2666d238993ed1fa0360769ca6244",
+      "reference_sha256": "d34a61b054be83b0563f7519ebf1dc37678ccfa33e5c36ad10049300625e29e8",
+      "record_type_counts": {
+        "UncalAccel": 28800,
+        "UncalGyro": 57594,
+        "UncalMag": 28574,
+        "OrientationDeg": 28796,
+        "GameRotationVector": 28796,
+        "Fix": 627,
+        "Pressure": 11364,
+        "FOP": 7199,
+        "Status": 11795,
+        "Raw": 11888,
+        "Agc": 1429,
+        "Nav": 787
+      },
+      "fix_clock_audit": {
+        "rows": 304,
+        "missing_time": 0,
+        "first_ms": 0.0,
+        "last_ms": 285983.0,
+        "negative_time": 0,
+        "after_end": 0,
+        "duplicate_time": 0,
+        "reversals": 0,
+        "in_window": 304,
+        "median_hz": 1.0060362173038229,
+        "max_internal_gap_s": 1.211,
+        "gap_s_including_edges": 0.0
+      },
+      "reference_roles": {
+        "GNSSNavigatedRTK": 3,
+        "GNSSCodeMeasuredRTK": 196,
+        "GNSSPhaseMeasuredRTK": 35
+      },
+      "prior_exposure": "B04.4 and historical PRE/POST GNSS replays"
+    },
+    {
+      "route": "dataset_05",
+      "device": "Xiaomi 15T Pro",
+      "phone_sha256": "32e2f047c497a69a121aa615ba95d271a5e28a86916bbd6c8807ee0f2478e298",
+      "reference_sha256": "d34a61b054be83b0563f7519ebf1dc37678ccfa33e5c36ad10049300625e29e8",
+      "record_type_counts": {
+        "UncalAccel": 18888,
+        "UncalGyro": 61344,
+        "GameRotationVector": 18891,
+        "OrientationDeg": 18891,
+        "UncalMag": 15335,
+        "FOP": 30670,
+        "Status": 25952,
+        "Fix": 664,
+        "Raw": 20276,
+        "Agc": 1535,
+        "Nav": 1043
+      },
+      "fix_clock_audit": {
+        "rows": 317,
+        "missing_time": 0,
+        "first_ms": 0.0,
+        "last_ms": 306000.0,
+        "negative_time": 0,
+        "after_end": 0,
+        "duplicate_time": 0,
+        "reversals": 0,
+        "in_window": 317,
+        "median_hz": 1.0,
+        "max_internal_gap_s": 1.201,
+        "gap_s_including_edges": 0.0
+      },
+      "reference_roles": {
+        "GNSSNavigatedRTK": 3,
+        "GNSSCodeMeasuredRTK": 196,
+        "GNSSPhaseMeasuredRTK": 35
+      },
+      "prior_exposure": "B04.4 and historical PRE/POST GNSS replays"
+    },
+    {
+      "route": "dataset_06",
+      "device": "Google Pixel 7 Pro",
+      "phone_sha256": "c339df8d973165cccd11884f03b48a6be3d9d9b12c549e7ed8eddf8db57f287a",
+      "reference_sha256": "bfd76f5354f6d5e4075701a00b8ed3d15c51b6c4a6624265faa71b5bcce84551",
+      "record_type_counts": {
+        "UncalMag": 36827,
+        "UncalGyro": 86373,
+        "UncalAccel": 86373,
+        "OrientationDeg": 86176,
+        "Fix": 1677,
+        "Pressure": 29135,
+        "GameRotationVector": 86169,
+        "Nav": 2918,
+        "Status": 34404,
+        "Raw": 34404,
+        "Agc": 5856
+      },
+      "fix_clock_audit": {
+        "rows": 899,
+        "missing_time": 0,
+        "first_ms": 0.0,
+        "last_ms": 731993.0,
+        "negative_time": 0,
+        "after_end": 0,
+        "duplicate_time": 0,
+        "reversals": 0,
+        "in_window": 899,
+        "median_hz": 1.0183299389002036,
+        "max_internal_gap_s": 2.022,
+        "gap_s_including_edges": 0.0
+      },
+      "reference_roles": {
+        "GNSSPhaseMeasuredRTK": 354,
+        "GNSSCodeMeasuredRTK": 345,
+        "GNSSNavigatedRTK": 3
+      },
+      "prior_exposure": "B04.4 and historical PRE/POST GNSS replays"
+    },
+    {
+      "route": "dataset_06",
+      "device": "Google Pixel 9 Pro",
+      "phone_sha256": "e01ead8a6b711b4a3f4cfc28d968e5da74257dcdae59f808132b4881fef9bfe9",
+      "reference_sha256": "bfd76f5354f6d5e4075701a00b8ed3d15c51b6c4a6624265faa71b5bcce84551",
+      "record_type_counts": {
+        "UncalMag": 72451,
+        "UncalAccel": 73150,
+        "UncalGyro": 146295,
+        "OrientationDeg": 72486,
+        "Fix": 1797,
+        "Pressure": 28856,
+        "GameRotationVector": 72478,
+        "FOP": 73137,
+        "Agc": 5797,
+        "Status": 32173,
+        "Raw": 32324,
+        "Nav": 3029
+      },
+      "fix_clock_audit": {
+        "rows": 1035,
+        "missing_time": 0,
+        "first_ms": 0.0,
+        "last_ms": 725996.0,
+        "negative_time": 0,
+        "after_end": 0,
+        "duplicate_time": 0,
+        "reversals": 0,
+        "in_window": 1035,
+        "median_hz": 1.4285714285714286,
+        "max_internal_gap_s": 4.144,
+        "gap_s_including_edges": 0.0
+      },
+      "reference_roles": {
+        "GNSSPhaseMeasuredRTK": 354,
+        "GNSSCodeMeasuredRTK": 345,
+        "GNSSNavigatedRTK": 3
+      },
+      "prior_exposure": "B04.4 and historical PRE/POST GNSS replays"
+    },
+    {
+      "route": "dataset_06",
+      "device": "Xiaomi 15T Pro",
+      "phone_sha256": "60af8602f97b1ef9f5b8f83213661eaf1c2331056246622dab871202ac09a9eb",
+      "reference_sha256": "bfd76f5354f6d5e4075701a00b8ed3d15c51b6c4a6624265faa71b5bcce84551",
+      "record_type_counts": {
+        "UncalMag": 27096,
+        "UncalAccel": 4999,
+        "UncalGyro": 108385,
+        "GameRotationVector": 7594,
+        "OrientationDeg": 7594,
+        "FOP": 71426,
+        "Status": 60680,
+        "Agc": 3570,
+        "Fix": 1480,
+        "Raw": 44997,
+        "Nav": 3243
+      },
+      "fix_clock_audit": {
+        "rows": 725,
+        "missing_time": 0,
+        "first_ms": 0.0,
+        "last_ms": 712513.0,
+        "negative_time": 0,
+        "after_end": 0,
+        "duplicate_time": 0,
+        "reversals": 0,
+        "in_window": 725,
+        "median_hz": 1.0,
+        "max_internal_gap_s": 2.0,
+        "gap_s_including_edges": 0.0
+      },
+      "reference_roles": {
+        "GNSSPhaseMeasuredRTK": 354,
+        "GNSSCodeMeasuredRTK": 345,
+        "GNSSNavigatedRTK": 3
+      },
+      "prior_exposure": "B04.4 and historical PRE/POST GNSS replays"
+    },
+    {
+      "route": "dataset_07",
+      "device": "Google Pixel 7 Pro",
+      "phone_sha256": "0bafddd20c18793bb5a2ea86cd44acfcdad0b2755e093217c2694d1d83d8bb78",
+      "reference_sha256": "78f65473de7f7ad607943b331af7cb190133392566f3a01358870281645fd9e2",
+      "record_type_counts": {
+        "UncalAccel": 81291,
+        "UncalMag": 35631,
+        "UncalGyro": 81290,
+        "OrientationDeg": 81284,
+        "Fix": 1482,
+        "Pressure": 27420,
+        "GameRotationVector": 81277,
+        "Nav": 2200,
+        "Status": 32907,
+        "Raw": 32907,
+        "Agc": 5520
+      },
+      "fix_clock_audit": {
+        "rows": 748,
+        "missing_time": 0,
+        "first_ms": 0.0,
+        "last_ms": 689688.0,
+        "negative_time": 0,
+        "after_end": 0,
+        "duplicate_time": 0,
+        "reversals": 0,
+        "in_window": 748,
+        "median_hz": 1.0050251256281406,
+        "max_internal_gap_s": 1.183,
+        "gap_s_including_edges": 0.0
+      },
+      "reference_roles": {
+        "GNSSCodeMeasuredRTK": 500,
+        "GNSSNavigatedRTK": 12
+      },
+      "prior_exposure": "B04.4 and historical PRE/POST GNSS replays"
+    },
+    {
+      "route": "dataset_07",
+      "device": "Google Pixel 9 Pro",
+      "phone_sha256": "267edeb4520e5cc7773f8d4f27554f04a94fea50b3cbb62e4ac9138e1851ac8c",
+      "reference_sha256": "78f65473de7f7ad607943b331af7cb190133392566f3a01358870281645fd9e2",
+      "record_type_counts": {
+        "UncalGyro": 138106,
+        "UncalMag": 68422,
+        "UncalAccel": 69055,
+        "OrientationDeg": 68955,
+        "Fix": 1476,
+        "FOP": 69051,
+        "Pressure": 27233,
+        "GameRotationVector": 68951,
+        "Status": 27736,
+        "Raw": 28208,
+        "Agc": 5475,
+        "Nav": 1677
+      },
+      "fix_clock_audit": {
+        "rows": 754,
+        "missing_time": 0,
+        "first_ms": 0.0,
+        "last_ms": 684781.0,
+        "negative_time": 0,
+        "after_end": 0,
+        "duplicate_time": 0,
+        "reversals": 0,
+        "in_window": 754,
+        "median_hz": 1.0101010101010102,
+        "max_internal_gap_s": 1.521,
+        "gap_s_including_edges": 0.0
+      },
+      "reference_roles": {
+        "GNSSCodeMeasuredRTK": 500,
+        "GNSSNavigatedRTK": 12
+      },
+      "prior_exposure": "B04.4 and historical PRE/POST GNSS replays"
+    },
+    {
+      "route": "dataset_07",
+      "device": "Xiaomi 15T Pro",
+      "phone_sha256": "a1ff860243f2759a7052c1060ce594231bdd070d1711b3669fe09ec6f07f7091",
+      "reference_sha256": "78f65473de7f7ad607943b331af7cb190133392566f3a01358870281645fd9e2",
+      "record_type_counts": {
+        "UncalAccel": 19598,
+        "UncalMag": 33941,
+        "UncalGyro": 135760,
+        "GameRotationVector": 19598,
+        "OrientationDeg": 19598,
+        "Fix": 1442,
+        "FOP": 67879,
+        "Status": 53790,
+        "Raw": 38965,
+        "Agc": 3395,
+        "Nav": 2068
+      },
+      "fix_clock_audit": {
+        "rows": 730,
+        "missing_time": 0,
+        "first_ms": 0.0,
+        "last_ms": 679000.0,
+        "negative_time": 0,
+        "after_end": 0,
+        "duplicate_time": 0,
+        "reversals": 0,
+        "in_window": 730,
+        "median_hz": 1.0,
+        "max_internal_gap_s": 1.284,
+        "gap_s_including_edges": 0.0
+      },
+      "reference_roles": {
+        "GNSSCodeMeasuredRTK": 500,
+        "GNSSNavigatedRTK": 12
+      },
+      "prior_exposure": "B04.4 and historical PRE/POST GNSS replays"
+    }
+  ],
+  "tracks": [
+    {
+      "track": "phase/dataset_04/Google Pixel 7 Pro",
+      "tier": "phase",
+      "route": "dataset_04",
+      "device": "Google Pixel 7 Pro",
+      "cohort": "scored",
+      "longest_ref_epochs": 78,
+      "ref_duration_s": 77.0,
+      "duration_s": 76.885,
+      "endpoint_skew_ms": [
+        255.0,
+        140.0
+      ],
+      "ref_role_counts": {
+        "GNSSPhaseMeasuredRTK": 78
+      },
+      "reference_m": 43.74444265242548,
+      "gps_epochs": 78,
+      "input_fixes": 102,
+      "input_channels": {
+        "gps": 102,
+        "imu": 18130,
+        "mag": 7689,
+        "pressure": 3058
+      }
+    },
+    {
+      "track": "phase_code/dataset_04/Google Pixel 7 Pro",
+      "tier": "phase_code",
+      "route": "dataset_04",
+      "device": "Google Pixel 7 Pro",
+      "cohort": "scored",
+      "longest_ref_epochs": 257,
+      "ref_duration_s": 256.0,
+      "duration_s": 256.0,
+      "endpoint_skew_ms": [
+        255.0,
+        255.0
+      ],
+      "ref_role_counts": {
+        "GNSSPhaseMeasuredRTK": 202,
+        "GNSSCodeMeasuredRTK": 55
+      },
+      "reference_m": 257.94711222047954,
+      "gps_epochs": 257,
+      "input_fixes": 337,
+      "input_channels": {
+        "gps": 337,
+        "imu": 60364,
+        "mag": 25600,
+        "pressure": 10181
+      }
+    },
+    {
+      "track": "phase/dataset_05/Google Pixel 7 Pro",
+      "tier": "phase",
+      "route": "dataset_05",
+      "device": "Google Pixel 7 Pro",
+      "cohort": "excluded",
+      "longest_ref_epochs": 35
+    },
+    {
+      "track": "phase_code/dataset_05/Google Pixel 7 Pro",
+      "tier": "phase_code",
+      "route": "dataset_05",
+      "device": "Google Pixel 7 Pro",
+      "cohort": "scored",
+      "longest_ref_epochs": 136,
+      "ref_duration_s": 135.0,
+      "duration_s": 134.932,
+      "endpoint_skew_ms": [
+        300.0,
+        232.0
+      ],
+      "ref_role_counts": {
+        "GNSSCodeMeasuredRTK": 101,
+        "GNSSPhaseMeasuredRTK": 35
+      },
+      "reference_m": 97.4457904697526,
+      "gps_epochs": 136,
+      "input_fixes": 142,
+      "input_channels": {
+        "gps": 142,
+        "imu": 31807,
+        "mag": 6802,
+        "pressure": 5365
+      }
+    },
+    {
+      "track": "phase/dataset_05/Google Pixel 9 Pro",
+      "tier": "phase",
+      "route": "dataset_05",
+      "device": "Google Pixel 9 Pro",
+      "cohort": "excluded",
+      "longest_ref_epochs": 35
+    },
+    {
+      "track": "phase_code/dataset_05/Google Pixel 9 Pro",
+      "tier": "phase_code",
+      "route": "dataset_05",
+      "device": "Google Pixel 9 Pro",
+      "cohort": "scored",
+      "longest_ref_epochs": 144,
+      "ref_duration_s": 143.0,
+      "duration_s": 142.932,
+      "endpoint_skew_ms": [
+        451.0,
+        383.0
+      ],
+      "ref_role_counts": {
+        "GNSSCodeMeasuredRTK": 109,
+        "GNSSPhaseMeasuredRTK": 35
+      },
+      "reference_m": 96.67591247478515,
+      "gps_epochs": 121,
+      "input_fixes": 154,
+      "input_channels": {
+        "gps": 154,
+        "imu": 43209,
+        "pressure": 5684,
+        "mag": 14292
+      }
+    },
+    {
+      "track": "phase/dataset_05/Xiaomi 15T Pro",
+      "tier": "phase",
+      "route": "dataset_05",
+      "device": "Xiaomi 15T Pro",
+      "cohort": "excluded",
+      "longest_ref_epochs": 35
+    },
+    {
+      "track": "phase_code/dataset_05/Xiaomi 15T Pro",
+      "tier": "phase_code",
+      "route": "dataset_05",
+      "device": "Xiaomi 15T Pro",
+      "cohort": "scored",
+      "longest_ref_epochs": 155,
+      "ref_duration_s": 154.0,
+      "duration_s": 154.0,
+      "endpoint_skew_ms": [
+        4.0,
+        4.0
+      ],
+      "ref_role_counts": {
+        "GNSSCodeMeasuredRTK": 120,
+        "GNSSPhaseMeasuredRTK": 35
+      },
+      "reference_m": 101.14796613402315,
+      "gps_epochs": 155,
+      "input_fixes": 163,
+      "input_channels": {
+        "gps": 163,
+        "imu": 34377,
+        "mag": 7693
+      }
+    },
+    {
+      "track": "phase/dataset_06/Google Pixel 7 Pro",
+      "tier": "phase",
+      "route": "dataset_06",
+      "device": "Google Pixel 7 Pro",
+      "cohort": "scored",
+      "longest_ref_epochs": 252,
+      "ref_duration_s": 251.0,
+      "duration_s": 250.584,
+      "endpoint_skew_ms": [
+        316.0,
+        -100.0
+      ],
+      "ref_role_counts": {
+        "GNSSPhaseMeasuredRTK": 252
+      },
+      "reference_m": 44.59057139398898,
+      "gps_epochs": 252,
+      "input_fixes": 288,
+      "input_channels": {
+        "gps": 288,
+        "imu": 59094,
+        "pressure": 9965,
+        "mag": 12529
+      }
+    },
+    {
+      "track": "phase_code/dataset_06/Google Pixel 7 Pro",
+      "tier": "phase_code",
+      "route": "dataset_06",
+      "device": "Google Pixel 7 Pro",
+      "cohort": "scored",
+      "longest_ref_epochs": 349,
+      "ref_duration_s": 348.0,
+      "duration_s": 347.49,
+      "endpoint_skew_ms": [
+        316.0,
+        -194.0
+      ],
+      "ref_role_counts": {
+        "GNSSPhaseMeasuredRTK": 306,
+        "GNSSCodeMeasuredRTK": 43
+      },
+      "reference_m": 340.132935360115,
+      "gps_epochs": 349,
+      "input_fixes": 489,
+      "input_channels": {
+        "gps": 489,
+        "imu": 81946,
+        "pressure": 13820,
+        "mag": 17374
+      }
+    },
+    {
+      "track": "phase/dataset_06/Google Pixel 9 Pro",
+      "tier": "phase",
+      "route": "dataset_06",
+      "device": "Google Pixel 9 Pro",
+      "cohort": "scored",
+      "longest_ref_epochs": 252,
+      "ref_duration_s": 251.0,
+      "duration_s": 250.706,
+      "endpoint_skew_ms": [
+        458.0,
+        164.0
+      ],
+      "ref_role_counts": {
+        "GNSSPhaseMeasuredRTK": 252
+      },
+      "reference_m": 44.59057139398898,
+      "gps_epochs": 211,
+      "input_fixes": 295,
+      "input_channels": {
+        "gps": 295,
+        "mag": 25021,
+        "imu": 75791,
+        "pressure": 9965
+      }
+    },
+    {
+      "track": "phase_code/dataset_06/Google Pixel 9 Pro",
+      "tier": "phase_code",
+      "route": "dataset_06",
+      "device": "Google Pixel 9 Pro",
+      "cohort": "scored",
+      "longest_ref_epochs": 349,
+      "ref_duration_s": 348.0,
+      "duration_s": 347.504,
+      "endpoint_skew_ms": [
+        458.0,
+        -38.0
+      ],
+      "ref_role_counts": {
+        "GNSSPhaseMeasuredRTK": 306,
+        "GNSSCodeMeasuredRTK": 43
+      },
+      "reference_m": 340.132935360115,
+      "gps_epochs": 308,
+      "input_fixes": 494,
+      "input_channels": {
+        "gps": 494,
+        "mag": 34688,
+        "imu": 105053,
+        "pressure": 13811
+      }
+    },
+    {
+      "track": "phase/dataset_06/Xiaomi 15T Pro",
+      "tier": "phase",
+      "route": "dataset_06",
+      "device": "Xiaomi 15T Pro",
+      "cohort": "scored",
+      "longest_ref_epochs": 252,
+      "ref_duration_s": 251.0,
+      "duration_s": 251.0,
+      "endpoint_skew_ms": [
+        4.0,
+        4.0
+      ],
+      "ref_role_counts": {
+        "GNSSPhaseMeasuredRTK": 252
+      },
+      "reference_m": 44.59057139398898,
+      "gps_epochs": 252,
+      "input_fixes": 263,
+      "input_channels": {
+        "gps": 263,
+        "imu": 17985,
+        "mag": 3916
+      }
+    },
+    {
+      "track": "phase_code/dataset_06/Xiaomi 15T Pro",
+      "tier": "phase_code",
+      "route": "dataset_06",
+      "device": "Xiaomi 15T Pro",
+      "cohort": "scored",
+      "longest_ref_epochs": 349,
+      "ref_duration_s": 348.0,
+      "duration_s": 348.0,
+      "endpoint_skew_ms": [
+        4.0,
+        4.0
+      ],
+      "ref_role_counts": {
+        "GNSSPhaseMeasuredRTK": 306,
+        "GNSSCodeMeasuredRTK": 43
+      },
+      "reference_m": 340.132935360115,
+      "gps_epochs": 349,
+      "input_fixes": 360,
+      "input_channels": {
+        "gps": 360,
+        "imu": 37369,
+        "mag": 8762
+      }
+    },
+    {
+      "track": "phase/dataset_07/Google Pixel 7 Pro",
+      "tier": "phase",
+      "route": "dataset_07",
+      "device": "Google Pixel 7 Pro",
+      "cohort": "excluded",
+      "longest_ref_epochs": 0
+    },
+    {
+      "track": "phase_code/dataset_07/Google Pixel 7 Pro",
+      "tier": "phase_code",
+      "route": "dataset_07",
+      "device": "Google Pixel 7 Pro",
+      "cohort": "scored",
+      "longest_ref_epochs": 146,
+      "ref_duration_s": 145.0,
+      "duration_s": 144.925,
+      "endpoint_skew_ms": [
+        341.0,
+        266.0
+      ],
+      "ref_role_counts": {
+        "GNSSCodeMeasuredRTK": 146
+      },
+      "reference_m": 623.0231256250013,
+      "gps_epochs": 146,
+      "input_fixes": 147,
+      "input_channels": {
+        "gps": 147,
+        "imu": 34176,
+        "pressure": 5764,
+        "mag": 7246
+      }
+    },
+    {
+      "track": "phase/dataset_07/Google Pixel 9 Pro",
+      "tier": "phase",
+      "route": "dataset_07",
+      "device": "Google Pixel 9 Pro",
+      "cohort": "excluded",
+      "longest_ref_epochs": 0
+    },
+    {
+      "track": "phase_code/dataset_07/Google Pixel 9 Pro",
+      "tier": "phase_code",
+      "route": "dataset_07",
+      "device": "Google Pixel 9 Pro",
+      "cohort": "scored",
+      "longest_ref_epochs": 146,
+      "ref_duration_s": 145.0,
+      "duration_s": 144.777,
+      "endpoint_skew_ms": [
+        -169.0,
+        -392.0
+      ],
+      "ref_role_counts": {
+        "GNSSCodeMeasuredRTK": 146
+      },
+      "reference_m": 623.0231256250013,
+      "gps_epochs": 146,
+      "input_fixes": 148,
+      "input_channels": {
+        "gps": 148,
+        "imu": 43764,
+        "mag": 14442,
+        "pressure": 5753
+      }
+    },
+    {
+      "track": "phase/dataset_07/Xiaomi 15T Pro",
+      "tier": "phase",
+      "route": "dataset_07",
+      "device": "Xiaomi 15T Pro",
+      "cohort": "excluded",
+      "longest_ref_epochs": 0
+    },
+    {
+      "track": "phase_code/dataset_07/Xiaomi 15T Pro",
+      "tier": "phase_code",
+      "route": "dataset_07",
+      "device": "Xiaomi 15T Pro",
+      "cohort": "scored",
+      "longest_ref_epochs": 146,
+      "ref_duration_s": 145.0,
+      "duration_s": 144.846,
+      "endpoint_skew_ms": [
+        4.0,
+        -150.0
+      ],
+      "ref_role_counts": {
+        "GNSSCodeMeasuredRTK": 146
+      },
+      "reference_m": 623.0231256250013,
+      "gps_epochs": 146,
+      "input_fixes": 148,
+      "input_channels": {
+        "gps": 148,
+        "imu": 28943,
+        "mag": 7236
+      }
+    }
+  ],
+  "pre": "52b774a877fb0898836e82a51ec6a774a5af9246",
+  "post": "e595ff1e5e73261fb936e01d85b53a6487e49dea"
+}

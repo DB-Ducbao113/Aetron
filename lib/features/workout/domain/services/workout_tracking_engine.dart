@@ -143,6 +143,53 @@ class WorkoutTrackingEngine {
   /// baseline parity does not itself fix that distinction.
   static const double kStaleSignalGapThresholdSec = 5.0;
 
+  bool hasStationaryDistanceEvidence({
+    required Position position,
+    required bool isStationaryByGps,
+  }) {
+    // Geolocator can surface missing speed metadata as zeros. Require a
+    // reported speed uncertainty and the existing spatial stationary check.
+    return isStationaryByGps &&
+        position.accuracy.isFinite &&
+        position.accuracy > 0 &&
+        position.speed == 0 &&
+        position.speedAccuracy.isFinite &&
+        position.speedAccuracy > 0;
+  }
+
+  bool hasFreshStationaryDistanceEvidence({
+    required DateTime? stationaryFixAt,
+    required DateTime now,
+  }) {
+    if (stationaryFixAt == null) return false;
+    final age = now.difference(stationaryFixAt);
+    return !age.isNegative &&
+        age.inMilliseconds < kStaleSignalGapThresholdSec * 1000;
+  }
+
+  /// Suppress drift-sized chords without declaring a stationary time interval.
+  /// Apply the Pedrelli et al. supplement A.3 geometric speed threshold only
+  /// to sparse admitted anchors, when the ordinary raw stream has no blackout.
+  bool shouldSuppressUnresolvedGpsEdge({
+    required Position position,
+    required double rawSegmentMeters,
+    required double captureDeltaSec,
+    required bool isStationaryByGps,
+  }) {
+    if (!captureDeltaSec.isFinite ||
+        captureDeltaSec <= kStaleSignalGapThresholdSec ||
+        !rawSegmentMeters.isFinite ||
+        rawSegmentMeters < 0 ||
+        rawSegmentMeters / captureDeltaSec >= 0.3) {
+      return false;
+    }
+    if (position.speed.isFinite && position.speed > 0) return false;
+    final hasReportedZero = position.speed == 0 &&
+        position.speedAccuracy.isFinite &&
+        position.speedAccuracy > 0;
+    return hasReportedZero || isStationaryByGps;
+  }
+
   TrackingGpsDecision resolveTrajectoryPreprocessingDecision({
     required TrackingGpsDecision legacyDecision,
     required ProcessedTrajectoryPoint processedSample,

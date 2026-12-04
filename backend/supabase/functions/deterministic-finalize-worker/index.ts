@@ -3,6 +3,12 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.105.1";
 import { authorizedWorkoutDispatcher } from "../_shared/workout_dispatch_auth.ts";
 
 import { compendiumDistanceMet } from "../_shared/compendium_met.ts";
+import {
+  extractMeasurementCoverage,
+  type MeasurementCoverage,
+  type MeasurementCoverageResolution,
+} from "../_shared/measurement_coverage_contract.ts";
+import { MAX_WORKOUT_CALORIES_KCAL } from "../_shared/security.ts";
 
 type WorkoutRow = {
   id: string;
@@ -21,6 +27,7 @@ type WorkoutRow = {
   // fallback route when the worker has no raw GPS points to reprocess.
   filtered_route_json?: unknown;
   client_research_result_json?: unknown;
+  lap_splits?: unknown;
 };
 
 type ProcessingJobRow = {
@@ -39,12 +46,15 @@ type RawGpsPoint = {
   accuracy: number | null;
   heading: number | null;
   device_source: string | null;
+  has_future_at_receipt?: boolean;
+  has_future_recovery_at_receipt?: boolean;
 };
 
 type RawStepInterval = {
   interval_start: string;
   interval_end: string;
   steps_count: number;
+  device_source?: string | null;
 };
 
 type UserProfileRow = {
@@ -139,21 +149,31 @@ async function handleRequest(req: Request): Promise<Response> {
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ??
       Deno.env.get("AETRON_SERVICE_ROLE_KEY");
     const payload = await authorizedWorkoutDispatcher(
-      req, "deterministic-finalize-worker", Deno.env.get("AETRON_WORKER_DISPATCH_SECRET"),
+      req,
+      "deterministic-finalize-worker",
+      Deno.env.get("AETRON_WORKER_DISPATCH_SECRET"),
     );
     if (!payload) {
       return json({ error: "Unauthorized" }, 401);
     }
     if (!serviceRoleKey) return json({ error: "Worker unavailable" }, 503);
 
-    const { workout_id: workoutId, job_id: jobId, dispatch_nonce: dispatchNonce } = payload;
+    const {
+      workout_id: workoutId,
+      job_id: jobId,
+      dispatch_nonce: dispatchNonce,
+    } = payload;
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
       serviceRoleKey,
     );
 
-    const job = await fetchQueuedJob(supabase, { workoutId, jobId, dispatchNonce });
+    const job = await fetchQueuedJob(supabase, {
+      workoutId,
+      jobId,
+      dispatchNonce,
+    });
     if (!job) {
       return json({ status: "noop", reason: "job_not_found" });
     }
@@ -264,7 +284,7 @@ async function fetchWorkout(
   const { data, error } = await supabase
     .from("workout_sessions")
     .select(
-      "id, user_id, activity_type, mode, started_at, ended_at, duration_sec, moving_time_sec, distance_km, avg_speed_kmh, calories_kcal, steps, filtered_route_json, client_research_result_json",
+      "id, user_id, activity_type, mode, started_at, ended_at, duration_sec, moving_time_sec, distance_km, avg_speed_kmh, calories_kcal, steps, filtered_route_json, client_research_result_json, lap_splits",
     )
     .eq("id", workoutId)
     .maybeSingle();
@@ -292,9 +312,9 @@ async function fetchRawGpsPoints(
 ): Promise<RawGpsPoint[]> {
   return collectRawPages<RawGpsPoint>(async (from, to) => {
     const { data, error } = await supabase
-      .from("raw_gps_points")
+      .from("raw_gps_points_for_audit")
       .select(
-        "timestamp, latitude, longitude, altitude, speed, accuracy, heading, device_source",
+        "timestamp, latitude, longitude, altitude, speed, accuracy, heading, device_source, has_future_at_receipt, has_future_recovery_at_receipt",
       )
       .eq("workout_id", workoutId)
       .order("timestamp", { ascending: true })
@@ -312,7 +332,7 @@ async function fetchRawStepIntervals(
   return collectRawPages<RawStepInterval>(async (from, to) => {
     const { data, error } = await supabase
       .from("raw_step_intervals")
-      .select("interval_start, interval_end, steps_count")
+      .select("interval_start, interval_end, steps_count, device_source")
       .eq("workout_id", workoutId)
       .order("interval_start", { ascending: true })
       .order("id", { ascending: true })
@@ -528,9 +548,37 @@ export function computeCanonicalMetrics(input: {
     ? 0
     : resolveSteps(input.rawStepIntervals, input.workout.steps);
 
-  const declaredAudit = objectRecord(
-    objectRecord(input.workout.client_research_result_json)?.audit,
+  const clientRecord = objectRecord(input.workout.client_research_result_json);
+  const declaredAudit = objectRecord(clientRecord?.audit);
+  const clientCoverageResolution = resolveClientCoverageMetadata(
+    input.workout.client_research_result_json,
+    input.workout.duration_sec,
+    input.workout.moving_time_sec,
   );
+  const validClientCoverage: MeasurementCoverage | null =
+    clientCoverageResolution.status === "valid"
+      ? clientCoverageResolution.coverage
+      : null;
+  const effectiveWeightSnapshot = resolveEffectiveWeightSnapshot(
+    validClientCoverage,
+    input.userProfile?.weight_kg ?? null,
+  );
+  const coverageAuditFields: Record<string, unknown> = validClientCoverage !=
+      null
+    ? {
+      coverage: validClientCoverage,
+      weight_kg_used: effectiveWeightSnapshot.weightKg,
+      weight_provenance: effectiveWeightSnapshot.provenance,
+    }
+    : clientCoverageResolution.status === "malformed"
+    ? {
+      client_coverage_status: "malformed",
+      client_coverage_errors: clientCoverageResolution.errors.map((e) =>
+        e.code
+      ),
+    }
+    : {};
+
   const hasScientificGps = input.workout.client_research_result_json != null &&
     (input.rawGpsPoints.length > 0 ||
       declaredAudit?.distance_selection_policy ===
@@ -549,21 +597,29 @@ export function computeCanonicalMetrics(input: {
       mode: input.workout.mode,
       restDurationSec: 0,
     });
-    const indoorCaloriesKcal = resolveCaloriesKcal({
-      activityType: input.workout.activity_type,
-      weightKg: input.userProfile?.weight_kg ?? null,
-      distanceKm: indoorDistanceKm,
-      activeSeconds: indoorMovingTimeSec,
-      fallbackCalories: input.workout.calories_kcal,
-    });
-    return {
+    const indoorCaloriesKcal =
+      clientCoverageResolution.status === "legacy_absent"
+        ? resolveCaloriesKcal({
+          activityType: input.workout.activity_type,
+          weightKg: effectiveWeightSnapshot.weightKg,
+          distanceKm: indoorDistanceKm,
+          activeSeconds: indoorMovingTimeSec,
+          fallbackCalories: input.workout.calories_kcal,
+        })
+        : 0;
+    const indoorClientLaps = validClientLaps(
+      clientRecord?.lap_splits ?? input.workout.lap_splits,
+      indoorDistanceKm,
+      durationSec,
+    );
+    return applyVersionedMetrics(input, clientCoverageResolution, {
       durationSec,
       movingTimeSec: indoorMovingTimeSec,
       distanceKm: indoorDistanceKm,
       avgSpeedKmh: indoorAvgSpeedKmh,
       caloriesKcal: indoorCaloriesKcal,
       steps: stepCount,
-      lapSplits: [],
+      lapSplits: indoorClientLaps,
       filteredRouteJson: [],
       dataQualityScore: round2(stepCount > 0 ? 92 : 72),
       routeMatchStatus: "not_requested",
@@ -573,6 +629,10 @@ export function computeCanonicalMetrics(input: {
         mode: "indoor",
         workout_validity_status: "unverified",
         distance_provenance: "client_reported_indoor_unreplayed",
+        lap_split_policy: indoorClientLaps.length > 0
+          ? "bounded_client_indoor_elapsed_laps"
+          : "none",
+        ...coverageAuditFields,
         ...(input.workout.client_research_result_json != null
           ? {
             client_scientific_reconciliation: {
@@ -606,7 +666,7 @@ export function computeCanonicalMetrics(input: {
         rawGpsPointCount: input.rawGpsPoints.length,
         rawStepIntervalCount: input.rawStepIntervals.length,
       },
-    };
+    });
   }
 
   const processedGps = processRawGpsPoints(
@@ -633,13 +693,15 @@ export function computeCanonicalMetrics(input: {
     mode: input.workout.mode,
     restDurationSec: processedGps.restDurationSec,
   });
-  const caloriesKcal = resolveCaloriesKcal({
-    activityType: input.workout.activity_type,
-    weightKg: input.userProfile?.weight_kg ?? null,
-    distanceKm,
-    activeSeconds: movingTimeSec,
-    fallbackCalories: input.workout.calories_kcal,
-  });
+  const caloriesKcal = clientCoverageResolution.status === "legacy_absent"
+    ? resolveCaloriesKcal({
+      activityType: input.workout.activity_type,
+      weightKg: effectiveWeightSnapshot.weightKg,
+      distanceKm,
+      activeSeconds: movingTimeSec,
+      fallbackCalories: input.workout.calories_kcal,
+    })
+    : 0;
   const dataQualityScore = computeDataQualityScore({
     rawPointCount: input.rawGpsPoints.length,
     acceptedPointCount: processedGps.acceptedPointCount,
@@ -668,8 +730,17 @@ export function computeCanonicalMetrics(input: {
     : fallbackRoute.length > 0
     ? "client_fallback"
     : "none";
+  const workoutValidityStatus = input.workout.mode === "indoor" ||
+      !hasWorkerRoute || processedGps.distanceKm <= 0 ||
+      processedGps.droppedSegmentCount > 0 ||
+      processedGps.invalidSegmentCount > 0 ||
+      processedGps.suspiciousDistanceRatio > 0.3
+    ? "unverified"
+    : processedGps.suspiciousDistanceRatio > 0.1
+    ? "partial"
+    : "verified";
 
-  return reconcileClientResearch(input, {
+  const raw: CanonicalMetrics = {
     durationSec,
     movingTimeSec,
     distanceKm,
@@ -686,9 +757,12 @@ export function computeCanonicalMetrics(input: {
     segmentAudits: processedGps.segmentAudits,
     routeMatchMetricsJson: {
       route_source: routeSource,
+      lap_split_policy: "server_raw_gps_segment_splits",
+      ...coverageAuditFields,
       gps_gap_count: processedGps.gpsGapCount,
       gps_gap_duration_sec: processedGps.gpsGapDurationSec,
       accepted_point_count: processedGps.acceptedPointCount,
+      cycling_spike_point_count: processedGps.cyclingSpikePointCount,
       suspicious_segment_count: processedGps.suspiciousSegmentCount,
       dropped_segment_count: processedGps.droppedSegmentCount,
       invalid_segment_count: processedGps.invalidSegmentCount,
@@ -696,19 +770,16 @@ export function computeCanonicalMetrics(input: {
       suspicious_distance_km: processedGps.suspiciousDistanceKm,
       invalid_distance_km: processedGps.invalidDistanceKm,
       suspicious_distance_ratio: processedGps.suspiciousDistanceRatio,
-      workout_validity_status:
-        !hasWorkerRoute || processedGps.droppedSegmentCount > 0 ||
-          processedGps.invalidSegmentCount > 0 ||
-          processedGps.suspiciousDistanceRatio > 0.3
-          ? "unverified"
-          : processedGps.suspiciousDistanceRatio > 0.1
-          ? "partial"
-          : "verified",
+      workout_validity_status: workoutValidityStatus,
       rest_after_fast_duration_sec: processedGps.restAfterFastDurationSec,
       max_segment_speed_kmh: processedGps.maxSegmentSpeedKmh,
       median_segment_speed_kmh: processedGps.medianSegmentSpeedKmh,
       poor_accuracy_point_count: processedGps.poorAccuracyPointCount,
       recovery_break_count: processedGps.recoveryBreakCount,
+      future_at_receipt_gps_count: processedGps.futureAtReceiptGpsCount,
+      future_at_receipt_break_count: processedGps.futureAtReceiptBreakCount,
+      equal_time_duplicate_count: processedGps.equalTimeDuplicateCount,
+      equal_time_conflict_count: processedGps.equalTimeConflictCount,
       raw_gps_point_count: input.rawGpsPoints.length,
       finalized_by: JOB_TYPE,
       finalized_metrics_version: METRICS_VERSION,
@@ -723,6 +794,7 @@ export function computeCanonicalMetrics(input: {
       steps: stepCount,
       rawGpsPointCount: input.rawGpsPoints.length,
       acceptedPointCount: processedGps.acceptedPointCount,
+      cyclingSpikePointCount: processedGps.cyclingSpikePointCount,
       suspiciousSegmentCount: processedGps.suspiciousSegmentCount,
       droppedSegmentCount: processedGps.droppedSegmentCount,
       invalidSegmentCount: processedGps.invalidSegmentCount,
@@ -730,21 +802,21 @@ export function computeCanonicalMetrics(input: {
       suspiciousDistanceKm: processedGps.suspiciousDistanceKm,
       invalidDistanceKm: processedGps.invalidDistanceKm,
       suspiciousDistanceRatio: processedGps.suspiciousDistanceRatio,
-      workoutValidityStatus:
-        !hasWorkerRoute || processedGps.droppedSegmentCount > 0 ||
-          processedGps.invalidSegmentCount > 0 ||
-          processedGps.suspiciousDistanceRatio > 0.3
-          ? "unverified"
-          : processedGps.suspiciousDistanceRatio > 0.1
-          ? "partial"
-          : "verified",
+      workoutValidityStatus,
       restAfterFastDurationSec: processedGps.restAfterFastDurationSec,
       gpsGapCount: processedGps.gpsGapCount,
       gpsGapDurationSec: processedGps.gpsGapDurationSec,
       recoveryBreakCount: processedGps.recoveryBreakCount,
+      futureAtReceiptGpsCount: processedGps.futureAtReceiptGpsCount,
+      futureAtReceiptBreakCount: processedGps.futureAtReceiptBreakCount,
       dataQualityScore,
     },
-  });
+  };
+  return applyVersionedMetrics(
+    input,
+    clientCoverageResolution,
+    reconcileClientResearch(input, raw, validClientCoverage),
+  );
 }
 
 /**
@@ -756,6 +828,7 @@ export function computeCanonicalMetrics(input: {
 function reconcileClientResearch(
   input: Parameters<typeof computeCanonicalMetrics>[0],
   raw: CanonicalMetrics,
+  coverage: MeasurementCoverage | null,
 ): CanonicalMetrics {
   const claim = input.workout.client_research_result_json;
   if (claim == null) return raw;
@@ -803,6 +876,62 @@ function reconcileClientResearch(
     return mark("unsupported_client_contract");
   }
   const policy = audit.distance_selection_policy;
+  // 1% + 1m is an engineering tolerance for distance conventions and rounding.
+  const tolerance = 0.001 + raw.distanceKm * 0.01;
+  if (policy === "recorded_gps_distance") {
+    const activity = input.workout.activity_type.toLowerCase();
+    const distance = record.distance_km;
+    const caloriesKcal = record.calories_kcal;
+    if (
+      !["walking", "running", "cycling"].includes(activity) ||
+      input.rawGpsPoints.length === 0 ||
+      audit.raw_gps_fix_count !== input.rawGpsPoints.length ||
+      typeof distance !== "number" || !Number.isFinite(distance) ||
+      distance < 0 || distance !== audit.live_distance_km ||
+      !matchesPostgresFloat8RoundTrip(distance, input.workout.distance_km) ||
+      distance * 1000 >
+        ((coverage?.elapsed_active_ms ?? raw.durationSec * 1000) / 1000) *
+          maxExpectedSpeedMs(activity) ||
+      typeof caloriesKcal !== "number" || !Number.isSafeInteger(caloriesKcal) ||
+      caloriesKcal < 0 || caloriesKcal > MAX_WORKOUT_CALORIES_KCAL ||
+      caloriesKcal !== input.workout.calories_kcal ||
+      (distance === 0 && caloriesKcal !== 0) ||
+      record.duration_sec !== raw.durationSec ||
+      record.moving_time_sec !== raw.movingTimeSec ||
+      record.steps !== raw.steps
+    ) {
+      return mark("inconsistent_recording_distance");
+    }
+    const selected = mark("client_recording_distance_preserved", true);
+    const validity =
+      raw.routeMatchMetricsJson.workout_validity_status !== "unverified" &&
+        Math.abs(distance - raw.distanceKm) <= tolerance
+        ? "partial"
+        : "unverified";
+    const avgSpeedKmh = raw.durationSec > 0
+      ? round2(distance / (raw.durationSec / 3600))
+      : 0;
+    return {
+      ...selected,
+      distanceKm: distance,
+      avgSpeedKmh,
+      caloriesKcal,
+      lapSplits: validClientLaps(record.lap_splits, distance, raw.durationSec),
+      routeMatchMetricsJson: {
+        ...selected.routeMatchMetricsJson,
+        distance_provenance: "client_recording_unreplayed",
+        workout_validity_status: validity,
+        lap_split_policy: "bounded_client_live_laps_not_replayed",
+      },
+      logSummary: {
+        ...selected.logSummary,
+        distanceKm: distance,
+        avgSpeedKmh,
+        caloriesKcal,
+        workoutValidityStatus: validity,
+      },
+    };
+  }
   if (
     policy === "segmented_gps_plus_step_distance" ||
     policy === "live_step_distance_only"
@@ -814,7 +943,6 @@ function reconcileClientResearch(
     const route = strictDisplayRoute(record.filtered_route);
     const stepOnly = policy === "live_step_distance_only";
     const gpsDistance = stepOnly ? 0 : route ? routeDistanceKm(route) : NaN;
-    const tolerance = 0.001 + raw.distanceKm * 0.01;
     if (
       !["walking", "running"].includes(activity) ||
       !finitePositive(stepDistance) || !finitePositive(distance) ||
@@ -848,9 +976,16 @@ function reconcileClientResearch(
       true,
     );
     const avgSpeedKmh = round2(distance / (raw.durationSec / 3600));
+    const segmentedCoverageRes = resolveClientCoverageMetadata(claim);
+    const segmentedWeight = resolveEffectiveWeightSnapshot(
+      segmentedCoverageRes.status === "valid"
+        ? segmentedCoverageRes.coverage
+        : null,
+      input.userProfile?.weight_kg ?? null,
+    );
     const caloriesKcal = resolveCaloriesKcal({
       activityType: activity,
-      weightKg: input.userProfile?.weight_kg ?? null,
+      weightKg: segmentedWeight.weightKg,
       distanceKm: distance,
       activeSeconds: raw.movingTimeSec,
       fallbackCalories: input.workout.calories_kcal,
@@ -912,9 +1047,6 @@ function reconcileClientResearch(
     return mark("inconsistent_client_metrics");
   }
   const routeDistance = routeDistanceKm(route);
-  // 1% + 1m is a declared engineering tolerance for spherical/ellipsoidal
-  // distance conventions and rounded server kilometres, not a paper threshold.
-  const tolerance = 0.001 + raw.distanceKm * 0.01;
   if (
     Math.abs(routeDistance - distance) > tolerance ||
     distance > raw.distanceKm + tolerance ||
@@ -937,9 +1069,14 @@ function reconcileClientResearch(
     distance,
     raw.durationSec,
   );
+  const aekfCoverageRes = resolveClientCoverageMetadata(claim);
+  const aekfWeight = resolveEffectiveWeightSnapshot(
+    aekfCoverageRes.status === "valid" ? aekfCoverageRes.coverage : null,
+    input.userProfile?.weight_kg ?? null,
+  );
   const caloriesKcal = resolveCaloriesKcal({
     activityType: input.workout.activity_type,
-    weightKg: input.userProfile?.weight_kg ?? null,
+    weightKg: aekfWeight.weightKg,
     distanceKm: distance,
     activeSeconds: raw.movingTimeSec,
     fallbackCalories: input.workout.calories_kcal,
@@ -974,6 +1111,206 @@ function reconcileClientResearch(
       workoutValidityStatus: "partial",
     },
   };
+}
+
+function resolveClientCoverageMetadata(
+  claim: unknown,
+  durationSec?: number | null,
+  movingTimeSec?: number | null,
+): MeasurementCoverageResolution {
+  const top = extractMeasurementCoverage(claim);
+  const audit = objectRecord(objectRecord(claim)?.audit);
+  const nested = audit == null ? null : extractMeasurementCoverage(audit);
+  const resolution = top.status === "legacy_absent" ? nested ?? top : top;
+  if (resolution.status !== "valid") return resolution;
+  if (
+    top.status === "valid" && nested != null &&
+    nested.status !== "legacy_absent" &&
+    (nested.status !== "valid" ||
+      JSON.stringify(nested.coverage) !== JSON.stringify(top.coverage))
+  ) {
+    return malformedCoverage("Coverage copies disagree.");
+  }
+  const { elapsed_active_ms, supported_moving_ms } = resolution.coverage;
+  if (
+    (durationSec !== undefined &&
+      durationSec !== Math.floor(elapsed_active_ms / 1000)) ||
+    (movingTimeSec !== undefined &&
+      movingTimeSec !== Math.floor(supported_moving_ms / 1000))
+  ) {
+    return malformedCoverage("Coverage disagrees with compatibility seconds.");
+  }
+  return resolution;
+}
+
+function malformedCoverage(message: string): MeasurementCoverageResolution {
+  return {
+    status: "malformed",
+    coverage: null,
+    legacyView: null,
+    errors: [{ code: "partition_sum_mismatch", field: "coverage", message }],
+    isClaimValidationAllowed: false,
+    canUpgradeToVerified: false,
+  };
+}
+
+function speedKmhFromMilliseconds(
+  distanceKm: number,
+  durationMs: number,
+): number {
+  if (!finitePositive(distanceKm) || !finitePositive(durationMs)) return 0;
+  const speed = distanceKm * 3_600_000 / durationMs;
+  return Number.isFinite(speed) ? speed : 0;
+}
+
+function applyVersionedMetrics(
+  input: Parameters<typeof computeCanonicalMetrics>[0],
+  resolution: MeasurementCoverageResolution,
+  selected: CanonicalMetrics,
+): CanonicalMetrics {
+  if (resolution.status === "legacy_absent") return selected;
+  const coverage = resolution.coverage;
+  const activity = input.workout.activity_type;
+  if (compendiumDistanceMet(activity, 0) == null) return selected;
+
+  if (coverage == null) {
+    // Independent distance custody can survive bad coverage. It cannot support
+    // a versioned calorie estimate or an exact rate.
+    return {
+      ...selected,
+      avgSpeedKmh: 0,
+      caloriesKcal: 0,
+      logSummary: { ...selected.logSummary, avgSpeedKmh: 0, caloriesKcal: 0 },
+    };
+  }
+
+  const metadata = selected.routeMatchMetricsJson;
+  const reconciliation = objectRecord(
+    metadata.client_scientific_reconciliation,
+  );
+  const audit = objectRecord(
+    objectRecord(input.workout.client_research_result_json)?.audit,
+  );
+  const supportedSpeedKmh = speedKmhFromMilliseconds(
+    selected.distanceKm,
+    coverage.supported_moving_ms,
+  );
+  const alignment =
+    reconciliation?.reason === "client_recording_distance_preserved" &&
+    coverage.distance_time_alignment === "aligned_gps_edges" &&
+    coverage.clock_basis.capture_clock_mapping === "compatible_utc_wall" &&
+    !coverage.clock_basis.wall_clock_reversal_observed &&
+    coverage.moving_support_sources.includes("gps_accepted_edge_ticks") &&
+    audit?.step_distance_m === 0 &&
+    typeof audit.gps_live_distance_m === "number" &&
+    audit.gps_live_distance_m / 1000 === selected.distanceKm &&
+    supportedSpeedKmh > 0 &&
+    supportedSpeedKmh / 3.6 <= maxExpectedSpeedMs(activity);
+  const confirmedZero = selected.distanceKm === 0 &&
+    coverage.moving_availability === "confirmed_zero";
+  const caloriesAvailable =
+    coverage.metric_availability.calories === "available" ||
+    coverage.metric_availability.calories === "partial_estimate";
+  const weight = coverage.weight_kg_used;
+  const qualified = caloriesAvailable && weight != null &&
+    coverage.energy_basis === "gross_compendium_2024_1kcal_per_kg_h" &&
+    (alignment || confirmedZero);
+  const entry = qualified && alignment
+    ? compendiumDistanceMet(activity, supportedSpeedKmh)
+    : null;
+  const caloriesKcal = entry != null && weight != null
+    ? Math.round(entry.met * weight * coverage.supported_moving_ms / 3_600_000)
+    : 0;
+  const speedAvailable =
+    coverage.metric_availability.avg_speed === "available" ||
+    coverage.metric_availability.avg_speed === "partial_estimate";
+  const avgSpeedKmh = speedAvailable
+    ? round2(
+      speedKmhFromMilliseconds(selected.distanceKm, coverage.elapsed_active_ms),
+    )
+    : 0;
+  const canonicalCoverage: MeasurementCoverage = {
+    ...coverage,
+    distance_time_alignment: alignment
+      ? "aligned_gps_edges"
+      : selected.distanceKm > 0
+      ? "unaligned_partial_or_aggregate"
+      : "not_applicable",
+    energy_basis: qualified ? coverage.energy_basis : "unavailable",
+    met_code_used: entry?.code ?? null,
+    met_value_used: entry?.met ?? null,
+    metric_availability: {
+      ...coverage.metric_availability,
+      moving_speed: alignment
+        ? coverage.metric_availability.moving_speed
+        : "unavailable",
+      moving_pace: alignment
+        ? coverage.metric_availability.moving_pace
+        : "unavailable",
+      calories: qualified
+        ? coverage.metric_availability.calories
+        : "unavailable",
+    },
+  };
+  return {
+    ...selected,
+    avgSpeedKmh,
+    caloriesKcal,
+    routeMatchMetricsJson: {
+      ...metadata,
+      coverage: canonicalCoverage,
+      energy_provenance: entry != null
+        ? "client_aligned_gps_support_unreplayed"
+        : qualified
+        ? "confirmed_zero_estimate_policy"
+        : "unavailable",
+    },
+    logSummary: { ...selected.logSummary, avgSpeedKmh, caloriesKcal },
+  };
+}
+
+function resolveEffectiveWeightSnapshot(
+  coverage: MeasurementCoverage | null,
+  profileWeightKg: number | null,
+): { weightKg: number | null; provenance: string } {
+  // Preserve historical client user_profile weight snapshots so later profile
+  // edits do not silently rewrite archived workout kcal estimates.
+  if (coverage != null) {
+    return {
+      weightKg: coverage.weight_kg_used,
+      provenance: coverage.weight_provenance,
+    };
+  }
+  if (
+    profileWeightKg != null && Number.isFinite(profileWeightKg) &&
+    profileWeightKg > 0
+  ) {
+    return {
+      weightKg: profileWeightKg,
+      provenance: "server_user_profile",
+    };
+  }
+  return {
+    weightKg: null,
+    provenance: "unavailable",
+  };
+}
+
+/**
+ * Compares a JSONB float against a PostgreSQL `float8` scalar read through text
+ * serialization. Stock PostgreSQL (`extra_float_digits = 0`) formats `float8`
+ * to 15 significant digits (<= ~5.1e-15 relative rounding), whereas `0` always
+ * round-trips exactly.
+ */
+function matchesPostgresFloat8RoundTrip(
+  jsonbValue: number,
+  dbValue: unknown,
+): boolean {
+  if (typeof dbValue !== "number" || !Number.isFinite(dbValue)) return false;
+  if (jsonbValue === dbValue) return true;
+  if (jsonbValue === 0 || dbValue === 0) return false;
+  const maxAbs = Math.max(Math.abs(jsonbValue), Math.abs(dbValue));
+  return Math.abs(jsonbValue - dbValue) <= maxAbs * 5e-14;
 }
 
 function finitePositive(value: unknown): value is number {
@@ -1152,6 +1489,10 @@ function resolveSteps(
   fallbackSteps: number | null,
 ): number {
   const rawSteps = rawStepIntervals.reduce((sum, interval) => {
+    if (
+      interval.device_source === "xuRunning_observational" ||
+      interval.device_source === "forestOak_stationary_observational"
+    ) return sum;
     const safeSteps = Number(interval.steps_count);
     return sum + (Number.isFinite(safeSteps) && safeSteps > 0 ? safeSteps : 0);
   }, 0);
@@ -1186,38 +1527,136 @@ function resolveMovingTimeSec(input: {
   );
 }
 
+function isFutureAtReceiptSource(
+  deviceSource: string | null | undefined,
+): boolean {
+  const source = (deviceSource ?? "").toLowerCase();
+  return source.endsWith("_future_at_receipt") ||
+    source.includes("future_at_receipt");
+}
+
 function processRawGpsPoints(rawPoints: RawGpsPoint[], activityType: string) {
-  const normalized = rawPoints
+  // D2 Option 2B ordering:
+  // 1. Classify and count _future_at_receipt rows before coordinate
+  //    normalization and equal-instant deduplication. Raw archive count
+  //    (raw_gps_point_count) stays intact while future captures are excluded
+  //    from admissible audit anchors and legs.
+  // 2. Preserve recovery markers from all raw rows and record excluded future
+  //    timestamps so adjacent admissible points never bridge a cross-gap chord
+  //    across an excluded future capture.
+  let futureAtReceiptGpsCount = 0;
+  const excludedFutureTimeSet = new Set<number>();
+  const excludedFutureRecoveryTimeSet = new Set<number>();
+  const eligibleRawPoints: RawGpsPoint[] = [];
+  for (const point of rawPoints) {
+    if (point.has_future_at_receipt || isFutureAtReceiptSource(point.device_source)) {
+      futureAtReceiptGpsCount += 1;
+      const parsedMs = Date.parse(point.timestamp);
+      if (Number.isFinite(parsedMs)) {
+        excludedFutureTimeSet.add(parsedMs);
+        if (point.has_future_recovery_at_receipt ||
+          (point.device_source ?? "").toLowerCase().includes("recovery")) {
+          excludedFutureRecoveryTimeSet.add(parsedMs);
+        }
+      }
+      continue;
+    }
+    eligibleRawPoints.push(point);
+  }
+  const excludedFutureTimes = Array.from(excludedFutureTimeSet).sort(
+    (a, b) => a - b,
+  );
+  const interveningExcludedFuture = (prevMs: number, nextMs: number) => {
+    let any = false;
+    let hadRecovery = false;
+    for (const ts of excludedFutureTimes) {
+      if (ts <= prevMs) continue;
+      if (ts >= nextMs) break;
+      any = true;
+      if (excludedFutureRecoveryTimeSet.has(ts)) {
+        hadRecovery = true;
+      }
+    }
+    return { any, hadRecovery };
+  };
+
+  const normalized = eligibleRawPoints
     .map((point) => ({
       timestamp: point.timestamp,
-      latitude: Number(point.latitude),
-      longitude: Number(point.longitude),
+      lat: Number(point.latitude),
+      lng: Number(point.longitude),
       accuracy: point.accuracy == null ? null : Number(point.accuracy),
-      deviceSource: point.device_source,
     }))
     .filter((point) =>
       Number.isFinite(Date.parse(point.timestamp)) &&
-      Number.isFinite(point.latitude) &&
-      Number.isFinite(point.longitude) &&
-      Math.abs(point.latitude) <= 90 &&
-      Math.abs(point.longitude) <= 180
+      Number.isFinite(point.lat) &&
+      Number.isFinite(point.lng) &&
+      Math.abs(point.lat) <= 90 &&
+      Math.abs(point.lng) <= 180
     )
     .sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp));
 
-  const deduped = normalized.filter((point, index, points) => {
-    if (index === 0) return true;
-    const prev = points[index - 1];
-    return !(
-      prev.timestamp === point.timestamp &&
-      prev.latitude === point.latitude &&
-      prev.longitude === point.longitude
-    );
-  });
+  // The database offers timestamp/id order. Preserve the first valid
+  // normalized position at each instant, without claiming device arrival order.
+  // A recovery flag survives even when its position cannot supply an anchor.
+  const recoveryInstants = new Set(
+    rawPoints.filter((point) =>
+      (point.device_source ?? "").toLowerCase().includes("recovery")
+    )
+      .map((point) => Date.parse(point.timestamp)).filter(Number.isFinite),
+  );
+  const unique: typeof normalized = [];
+  let equalTimeDuplicateCount = 0;
+  let equalTimeConflictCount = 0;
+  for (const point of normalized) {
+    const first = unique.at(-1);
+    if (!first || Date.parse(first.timestamp) !== Date.parse(point.timestamp)) {
+      unique.push(point);
+    } else if (first.lat === point.lat && first.lng === point.lng) {
+      equalTimeDuplicateCount++;
+    } else {
+      equalTimeConflictCount++;
+    }
+  }
+  const recoveryMarked = (point: typeof normalized[number]) =>
+    recoveryInstants.has(Date.parse(point.timestamp));
 
   const maxSpeedMs = maxExpectedSpeedMs(activityType);
+  // Screen the two legs around a cycling fix before auditing whole segments.
+  // https://doi.org/10.1111/1365-2656.13610 (point outliers)
+  const points = activityType.toLowerCase() === "cycling"
+    ? unique.filter((point, index) => {
+      const before = unique[index - 1];
+      const after = unique[index + 1];
+      if (
+        !before || !after ||
+        [before, point, after].some(recoveryMarked)
+      ) return true;
+
+      const beforeMs = Date.parse(before.timestamp);
+      const time = Date.parse(point.timestamp);
+      const afterMs = Date.parse(after.timestamp);
+      if (
+        interveningExcludedFuture(beforeMs, time).any ||
+        interveningExcludedFuture(time, afterMs).any
+      ) return true;
+
+      const incomingSec = (time - beforeMs) / 1000;
+      const outgoingSec = (afterMs - time) / 1000;
+      const spanSec = incomingSec + outgoingSec;
+      if (
+        incomingSec <= 0 || outgoingSec <= 0 || spanSec > GAP_THRESHOLD_SEC ||
+        averageNullable(before.accuracy, after.accuracy) > MAX_ACCURACY_METERS
+      ) return true;
+
+      return haversineMeters(before, point) / incomingSec <= maxSpeedMs ||
+        haversineMeters(point, after) / outgoingSec <= maxSpeedMs ||
+        haversineMeters(before, after) / spanSec > maxSpeedMs;
+    })
+    : unique;
   const validLegs: MovementLeg[] = [];
   const filteredRoute: RoutePoint[][] = [];
-  let acceptedPointCount = deduped.length > 0 ? 1 : 0;
+  let acceptedPointCount = points.length > 0 ? 1 : 0;
   let suspiciousSegmentCount = 0;
   let invalidSegmentCount = 0;
   let droppedSegmentCount = 0;
@@ -1225,6 +1664,7 @@ function processRawGpsPoints(rawPoints: RawGpsPoint[], activityType: string) {
   let gpsGapCount = 0;
   let gpsGapDurationSec = 0;
   let recoveryBreakCount = 0;
+  let futureAtReceiptBreakCount = 0;
   let restDurationSec = 0;
   let validDistanceM = 0;
   let suspiciousDistanceM = 0;
@@ -1234,40 +1674,36 @@ function processRawGpsPoints(rawPoints: RawGpsPoint[], activityType: string) {
 
   const rawLegs: MovementLeg[] = [];
 
-  for (let i = 0; i < deduped.length; i += 1) {
-    const point = deduped[i];
+  for (let i = 0; i < points.length; i += 1) {
+    const point = points[i];
     if ((point.accuracy ?? 0) > POOR_ACCURACY_METERS) {
       poorAccuracyPointCount += 1;
     }
 
     const routePoint: RoutePoint = {
-      lat: point.latitude,
-      lng: point.longitude,
+      lat: point.lat,
+      lng: point.lng,
       timestamp: new Date(point.timestamp).toISOString(),
     };
 
     if (i === 0) continue;
 
-    const prev = deduped[i - 1];
+    const prev = points[i - 1];
     const prevRoutePoint = {
-      lat: prev.latitude,
-      lng: prev.longitude,
+      lat: prev.lat,
+      lng: prev.lng,
       timestamp: new Date(prev.timestamp).toISOString(),
     };
-    const durationSec =
-      (Date.parse(point.timestamp) - Date.parse(prev.timestamp)) /
-      1000;
-    const distanceM = haversineMeters(
-      { lat: prev.latitude, lng: prev.longitude },
-      { lat: point.latitude, lng: point.longitude },
-    );
+    const prevMs = Date.parse(prev.timestamp);
+    const pointMs = Date.parse(point.timestamp);
+    const durationSec = (pointMs - prevMs) / 1000;
+    const distanceM = haversineMeters(prev, point);
     const avgAccuracy = averageNullable(prev.accuracy, point.accuracy);
     const speedMs = durationSec > 0
       ? distanceM / durationSec
       : Number.POSITIVE_INFINITY;
-    const deviceRequestedBreak =
-      (point.deviceSource ?? "").includes("recovery") ||
-      (prev.deviceSource ?? "").includes("recovery");
+    const deviceRequestedBreak = recoveryMarked(point) || recoveryMarked(prev);
+    const futureBetween = interveningExcludedFuture(prevMs, pointMs);
 
     if (!Number.isFinite(durationSec) || durationSec <= 0) {
       droppedSegmentCount += 1;
@@ -1276,6 +1712,18 @@ function processRawGpsPoints(rawPoints: RawGpsPoint[], activityType: string) {
 
     if (deviceRequestedBreak) {
       recoveryBreakCount += 1;
+      if (futureBetween.any) {
+        futureAtReceiptBreakCount += 1;
+      }
+      acceptedPointCount += 1;
+      continue;
+    }
+
+    if (futureBetween.any) {
+      futureAtReceiptBreakCount += 1;
+      if (futureBetween.hadRecovery) {
+        recoveryBreakCount += 1;
+      }
       acceptedPointCount += 1;
       continue;
     }
@@ -1362,7 +1810,6 @@ function processRawGpsPoints(rawPoints: RawGpsPoint[], activityType: string) {
     .sort((a, b) => a - b);
   const totalClassifiedDistanceM = validDistanceM + suspiciousDistanceM +
     invalidDistanceM;
-
   return {
     acceptedSegments: validLegs,
     filteredRoute,
@@ -1376,6 +1823,9 @@ function processRawGpsPoints(rawPoints: RawGpsPoint[], activityType: string) {
     restDurationSec: Math.round(restDurationSec >= 60 ? restDurationSec : 0),
     restAfterFastDurationSec,
     acceptedPointCount,
+    cyclingSpikePointCount: unique.length - points.length,
+    equalTimeDuplicateCount,
+    equalTimeConflictCount,
     suspiciousSegmentCount,
     invalidSegmentCount,
     droppedSegmentCount,
@@ -1383,6 +1833,8 @@ function processRawGpsPoints(rawPoints: RawGpsPoint[], activityType: string) {
     gpsGapCount,
     gpsGapDurationSec,
     recoveryBreakCount,
+    futureAtReceiptGpsCount,
+    futureAtReceiptBreakCount,
     maxSegmentSpeedKmh: speedSamplesKmh.length > 0
       ? round2(Math.max(...speedSamplesKmh))
       : 0,
@@ -1526,7 +1978,9 @@ function segmentThresholdForActivity(activityType: string) {
       return {
         minPaceSecPerKm: 180,
         maxPaceSecPerKm: 900,
-        maxSpeedKmh: 20,
+        // The 20 m/s cycling GPS screening threshold is documented in
+        // Bergman and Oksanen, section 2.1 (doi:10.1111/tgis.12192).
+        maxSpeedKmh: maxExpectedSpeedMs(activityType) * 3.6,
       };
     case "walking":
       return {

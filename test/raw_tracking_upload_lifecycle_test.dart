@@ -368,7 +368,7 @@ void main() {
           startedAt: baseTime,
           workoutId: sessionId,
           observationTime: baseTime.add(const Duration(seconds: 8)),
-          deviceSource: 'oxfordWpd',
+          deviceSource: 'forestOak',
         );
         coordinator.bufferRawStepInterval(
           22,
@@ -401,7 +401,7 @@ void main() {
         expect(fakeRawTracking.uploadedStepBatches.first.length, equals(2));
         final uploaded = fakeRawTracking.uploadedStepBatches.single;
         expect(uploaded.map((e) => e.deviceSource), [
-          'oxfordWpd',
+          'forestOak',
           'iosCoreMotion',
         ]);
         expect(

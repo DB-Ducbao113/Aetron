@@ -1,4 +1,5 @@
 const int kClientMetricsVersion = 1;
+const String kRecordedGpsDistancePolicy = 'recorded_gps_distance';
 
 const String kClientRecordingStatus = 'client_recording';
 const String kClientPendingProcessingStatus =

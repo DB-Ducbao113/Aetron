@@ -7,7 +7,9 @@ class HistorySummaryData {
   final int workouts;
   final double distanceKm;
   final int durationSec;
-  final int calories;
+  final int? calories;
+  final int? elapsedActiveMs;
+  final bool hasPace;
   final int steps;
 
   const HistorySummaryData({
@@ -15,6 +17,8 @@ class HistorySummaryData {
     required this.distanceKm,
     required this.durationSec,
     required this.calories,
+    this.elapsedActiveMs,
+    this.hasPace = true,
     required this.steps,
   });
 }
@@ -36,12 +40,17 @@ class KineticHistoryTelemetryBento extends StatelessWidget {
     final colors = context.kinetic;
     final isVi = currentLang == AppLanguage.vi;
 
-    final durationStr = WorkoutFormatters.formatDurationFromSeconds(summary.durationSec);
-    final unit = WorkoutFormatters.distanceUnitLabel(useMetric: useMetricUnits).toUpperCase();
-    final avgPaceStr = summary.distanceKm > 0 && summary.durationSec > 0
+    final durationStr = WorkoutFormatters.formatDurationFromSeconds(
+      summary.durationSec,
+    );
+    final unit = WorkoutFormatters.distanceUnitLabel(
+      useMetric: useMetricUnits,
+    ).toUpperCase();
+    final avgPaceStr = summary.hasPace
         ? WorkoutFormatters.formatPaceFromDistanceAndDuration(
             distanceKm: summary.distanceKm,
             durationSec: summary.durationSec,
+            elapsedActiveMs: summary.elapsedActiveMs,
             useMetric: useMetricUnits,
           )
         : '—';
@@ -74,10 +83,7 @@ class KineticHistoryTelemetryBento extends StatelessWidget {
               ),
               const SizedBox(width: KineticTokens.spaceXS),
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 9,
-                  vertical: 4,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                 decoration: BoxDecoration(
                   color: innerFill,
                   borderRadius: BorderRadius.circular(KineticTokens.radiusPill),
@@ -115,7 +121,11 @@ class KineticHistoryTelemetryBento extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          Icon(Icons.route_rounded, size: 14, color: colors.primary),
+                          Icon(
+                            Icons.route_rounded,
+                            size: 14,
+                            color: colors.primary,
+                          ),
                           const SizedBox(width: 5),
                           Expanded(
                             child: Text(
@@ -139,7 +149,9 @@ class KineticHistoryTelemetryBento extends StatelessWidget {
                             child: KineticCountUp(
                               value: useMetricUnits
                                   ? summary.distanceKm
-                                  : WorkoutFormatters.kmToMi(summary.distanceKm),
+                                  : WorkoutFormatters.kmToMi(
+                                      summary.distanceKm,
+                                    ),
                               decimals: 1,
                               style: KineticTypography.metricMedium.copyWith(
                                 color: colors.textPrimary,
@@ -175,12 +187,18 @@ class KineticHistoryTelemetryBento extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         color: innerFill,
-                        borderRadius: BorderRadius.circular(KineticTokens.radiusMD),
+                        borderRadius: BorderRadius.circular(
+                          KineticTokens.radiusMD,
+                        ),
                         border: Border.all(color: innerBorder),
                       ),
                       child: Row(
                         children: [
-                          Icon(Icons.timer_rounded, size: 14, color: colors.secondary),
+                          Icon(
+                            Icons.timer_rounded,
+                            size: 14,
+                            color: colors.secondary,
+                          ),
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
@@ -205,7 +223,9 @@ class KineticHistoryTelemetryBento extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         color: innerFill,
-                        borderRadius: BorderRadius.circular(KineticTokens.radiusMD),
+                        borderRadius: BorderRadius.circular(
+                          KineticTokens.radiusMD,
+                        ),
                         border: Border.all(color: innerBorder),
                       ),
                       child: Row(
@@ -218,8 +238,10 @@ class KineticHistoryTelemetryBento extends StatelessWidget {
                           const SizedBox(width: 6),
                           Expanded(
                             child: KineticCountUp(
-                              value: summary.calories.toDouble(),
-                              formatter: (val) => '${val.round()} kcal',
+                              value: summary.calories ?? 0,
+                              formatter: (val) => summary.calories == null
+                                  ? '—'
+                                  : '${val.round()} kcal',
                               style: KineticTypography.label.copyWith(
                                 color: colors.textPrimary,
                                 fontSize: 13,
@@ -254,7 +276,11 @@ class KineticHistoryTelemetryBento extends StatelessWidget {
                 Expanded(
                   child: Row(
                     children: [
-                      Icon(Icons.speed_rounded, size: 13, color: colors.primary),
+                      Icon(
+                        Icons.speed_rounded,
+                        size: 13,
+                        color: colors.primary,
+                      ),
                       const SizedBox(width: 6),
                       Flexible(
                         child: Text(

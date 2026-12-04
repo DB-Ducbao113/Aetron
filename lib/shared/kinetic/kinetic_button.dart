@@ -193,30 +193,26 @@ class _KineticButtonState extends State<KineticButton>
       final destructive = widget.variant == KineticButtonVariant.danger;
       final prominent =
           widget.variant == KineticButtonVariant.primary || destructive;
-      return Semantics(
-        button: true,
-        enabled: !isDisabled,
-        label: widget.semanticLabel ?? widget.label,
-        child: SizedBox(
-          width: double.infinity,
-          height: widget.height,
-          child: NativeGlassControl(
-            properties: {
-              'kind': 'action',
-              'label': widget.label,
-              'symbol': nativeSymbol ?? '',
-              'prominent': prominent,
-              'destructive': destructive,
-              'enabled': !isDisabled,
-              'accent': colors.primary.toARGB32(),
-              'foreground': colors.textPrimary.toARGB32(),
-              'dark': colors.isDark,
-              'reduceMotion': KineticTokens.reduceMotionOf(context),
-            },
-            onTap: (_) {
-              if (!isDisabled) widget.onPressed?.call();
-            },
-          ),
+      return SizedBox(
+        width: double.infinity,
+        height: widget.height,
+        child: NativeGlassControl(
+          properties: {
+            'kind': 'action',
+            'label': widget.label,
+            'accessibilityLabel': widget.semanticLabel ?? widget.label,
+            'symbol': nativeSymbol ?? '',
+            'prominent': prominent,
+            'destructive': destructive,
+            'enabled': !isDisabled,
+            'accent': colors.primary.toARGB32(),
+            'foreground': colors.textPrimary.toARGB32(),
+            'dark': colors.isDark,
+            'reduceMotion': KineticTokens.reduceMotionOf(context),
+          },
+          onTap: (_) {
+            if (!isDisabled) widget.onPressed?.call();
+          },
         ),
       );
     }
@@ -391,6 +387,8 @@ class _KineticButtonState extends State<KineticButton>
       button: true,
       enabled: !isDisabled,
       label: widget.semanticLabel ?? widget.label,
+      excludeSemantics: true,
+      onTap: isDisabled ? null : _handleTap,
       child: ConstrainedBox(
         constraints: BoxConstraints(
           minHeight: KineticTokens.minTouchTarget,

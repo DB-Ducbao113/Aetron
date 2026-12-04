@@ -1,4 +1,4 @@
-/// Causal gait-bout confirmation and stationary cross-check gate.
+/// Historical Aetron gait gate retained for comparative benchmarks.
 ///
 /// Provenance split (per SDD-04 audit):
 /// - Conceptual motivation:
@@ -6,10 +6,11 @@
 ///      distinguishing sustained rhythmic walking bouts from isolated
 ///      non-locomotor impulses.
 ///   2. Skog et al. (IEEE TBME 2010, doi:10.1109/TBME.2010.2060723):
-///      zero-velocity stance rejection (MV-GLRT lives inside the detectors).
+///      foot-mounted zero-velocity detection motivates the separate scalar
+///      acceleration-magnitude gates inside the step detectors.
 /// - Engineering design constants (Aetron-calibrated, not extracted from papers):
 ///   `kMinBoutSteps = 5`, `kMaxBoutBuildGap = 2200 ms`,
-///   `kActiveBoutTimeout = 3500 ms`, `kStationaryGpsGrace = 4000 ms`,
+///   `kActiveBoutTimeout = 3500 ms`, `kGpsDisplacementGrace = 3500 ms`,
 ///   `kMinOutdoorBoutDisplacementMeters = 2.5 m`.
 ///   Verified via A/B ablation on Oxford (12 traces) + Xu (5 traces):
 ///   keeps 93.16% / 98.46% accuracy while rejecting 100% of sporadic impulses.
@@ -52,6 +53,7 @@ class StepMotionGate {
   DateTime? _lastCandidateStepTime;
   DateTime? _lastAcceptedStepTime;
   bool _isBoutActive = false;
+  bool _wasGpsStationary = false;
 
   bool get isBoutActive => _isBoutActive;
   DateTime? get lastAcceptedStepTime => _lastAcceptedStepTime;
@@ -62,6 +64,7 @@ class StepMotionGate {
     _lastCandidateStepTime = null;
     _lastAcceptedStepTime = null;
     _isBoutActive = false;
+    _wasGpsStationary = false;
   }
 
   /// Evaluates a positive incremental sensor step delta [rawDelta] at [now].
@@ -69,7 +72,23 @@ class StepMotionGate {
     required int rawDelta,
     required DateTime now,
     required bool isOutdoorGpsStationaryLocked,
+    bool? hasNativeGaitEvidence,
+    bool hasGpsMovementEvidence = false,
   }) {
+    if (hasNativeGaitEvidence == false) {
+      reset();
+      return const StepMotionGateResult(
+        acceptedDelta: 0,
+        isActivelyStepping: false,
+      );
+    }
+    if ((_wasGpsStationary &&
+            !isOutdoorGpsStationaryLocked &&
+            !hasGpsMovementEvidence) ||
+        (isOutdoorGpsStationaryLocked && _isBoutActive)) {
+      reset();
+    }
+    _wasGpsStationary = isOutdoorGpsStationaryLocked;
     if (rawDelta <= 0) {
       _expireIfStale(now);
       return StepMotionGateResult(

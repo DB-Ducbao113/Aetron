@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
+import 'package:fitness_exercise_application/features/workout/domain/models/measurement_coverage_contract.dart';
 import 'package:fitness_exercise_application/shared/aetron/aetron_logo_paths.dart';
 import 'package:fitness_exercise_application/shared/formatters/workout_formatters.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
@@ -27,6 +28,8 @@ class WorkoutShareCardSheet extends StatefulWidget {
   final int durationSeconds;
   final double avgSpeedKmh;
   final int calories;
+  final MeasurementCoverage? coverage;
+  final bool isCoverageMalformed;
   final int steps;
   final bool useMetricUnits;
   final AppLanguage currentLang;
@@ -38,10 +41,78 @@ class WorkoutShareCardSheet extends StatefulWidget {
     required this.durationSeconds,
     required this.avgSpeedKmh,
     required this.calories,
+    this.coverage,
+    this.isCoverageMalformed = false,
     required this.steps,
     required this.useMetricUnits,
     required this.currentLang,
   });
+
+  static String buildShareCaption({
+    required String activityType,
+    required double distanceKm,
+    required int durationSeconds,
+    required double avgSpeedKmh,
+    required int calories,
+    MeasurementCoverage? coverage,
+    bool isCoverageMalformed = false,
+    required bool useMetricUnits,
+    required AppLanguage currentLang,
+  }) {
+    final isVi = currentLang == AppLanguage.vi;
+    final isCycling = activityType.toLowerCase() == 'cycling';
+    final distStr = WorkoutFormatters.formatDistance(
+      distanceKm,
+      useMetric: useMetricUnits,
+      decimals: 2,
+    );
+    final durationStr = WorkoutFormatters.formatDurationFromSeconds(
+      durationSeconds,
+    );
+    final primarySpeedKmh =
+        WorkoutFormatters.computePrimaryAvgSpeedKmh(
+          distanceKm: distanceKm,
+          elapsedActiveSec: durationSeconds,
+          coverage: coverage,
+          isCoverageMalformed: isCoverageMalformed,
+        ) ??
+        (coverage == null &&
+                !isCoverageMalformed &&
+                avgSpeedKmh.isFinite &&
+                avgSpeedKmh > 0 &&
+                durationSeconds > 0
+            ? avgSpeedKmh
+            : null);
+
+    final energy =
+        !isCoverageMalformed &&
+            WorkoutFormatters.isMetricAvailable(
+              coverage?.metricAvailability.calories,
+            )
+        ? ' 🔥 $calories kcal'
+        : '';
+    if (isCycling) {
+      final speedStr = primarySpeedKmh != null
+          ? '${(useMetricUnits ? primarySpeedKmh : WorkoutFormatters.kmhToMph(primarySpeedKmh)).toStringAsFixed(1)} ${WorkoutFormatters.speedUnitLabel(useMetric: useMetricUnits)}'
+          : '--';
+      if (isVi) {
+        return '🚴 Vừa hoàn thành $distStr trong $durationStr (Tốc độ TB: $speedStr) cùng Aetron!$energy\n\n#Aetron #Fitness #DapXe #Workout';
+      }
+      return '🚴 Just completed $distStr in $durationStr (Avg Speed: $speedStr) with Aetron!$energy\n\n#Aetron #Fitness #Cycling #Workout';
+    }
+
+    final paceStr = WorkoutFormatters.formatPaceFromDistanceAndDuration(
+      distanceKm: distanceKm,
+      durationSec: durationSeconds,
+      coverage: coverage,
+      isCoverageMalformed: isCoverageMalformed,
+      useMetric: useMetricUnits,
+    );
+    if (isVi) {
+      return '🏃 Vừa hoàn thành $distStr trong $durationStr (Nhịp độ: $paceStr) cùng Aetron!$energy\n\n#Aetron #Fitness #ChayBo #Workout';
+    }
+    return '🏃 Just crushed $distStr in $durationStr (Avg Pace: $paceStr) with Aetron!$energy\n\n#Aetron #Fitness #Running #Workout';
+  }
 
   @override
   State<WorkoutShareCardSheet> createState() => _WorkoutShareCardSheetState();
@@ -76,25 +147,17 @@ class _WorkoutShareCardSheetState extends State<WorkoutShareCardSheet>
   }
 
   String _buildCaption() {
-    final isVi = widget.currentLang == AppLanguage.vi;
-    final distStr = WorkoutFormatters.formatDistance(
-      widget.distanceKm,
-      useMetric: widget.useMetricUnits,
-      decimals: 2,
+    return WorkoutShareCardSheet.buildShareCaption(
+      activityType: widget.activityType,
+      distanceKm: widget.distanceKm,
+      durationSeconds: widget.durationSeconds,
+      avgSpeedKmh: widget.avgSpeedKmh,
+      calories: widget.calories,
+      coverage: widget.coverage,
+      isCoverageMalformed: widget.isCoverageMalformed,
+      useMetricUnits: widget.useMetricUnits,
+      currentLang: widget.currentLang,
     );
-    final durationStr = WorkoutFormatters.formatDurationFromSeconds(
-      widget.durationSeconds,
-    );
-    final paceStr = WorkoutFormatters.formatPaceFromSpeedKmh(
-      widget.avgSpeedKmh,
-      useMetric: widget.useMetricUnits,
-    );
-
-    if (isVi) {
-      return '🏃 Vừa hoàn thành $distStr trong $durationStr (Nhịp độ: $paceStr) cùng Aetron! 🔥 ${widget.calories} kcal\n\n#Aetron #Fitness #ChayBo #Workout';
-    } else {
-      return '🏃 Just crushed $distStr in $durationStr (Avg Pace: $paceStr) with Aetron! 🔥 ${widget.calories} kcal\n\n#Aetron #Fitness #Running #Workout';
-    }
   }
 
   Future<Uint8List?> _captureCardBytes() async {
@@ -458,6 +521,8 @@ class _WorkoutShareCardSheetState extends State<WorkoutShareCardSheet>
                       durationSeconds: widget.durationSeconds,
                       avgSpeedKmh: widget.avgSpeedKmh,
                       calories: widget.calories,
+                    coverage: widget.coverage,
+                    isCoverageMalformed: widget.isCoverageMalformed,
                       steps: widget.steps,
                       useMetricUnits: widget.useMetricUnits,
                       currentLang: widget.currentLang,
@@ -765,6 +830,8 @@ class _ShareCardContent extends StatelessWidget {
   final int durationSeconds;
   final double avgSpeedKmh;
   final int calories;
+  final MeasurementCoverage? coverage;
+  final bool isCoverageMalformed;
   final int steps;
   final bool useMetricUnits;
   final AppLanguage currentLang;
@@ -776,6 +843,8 @@ class _ShareCardContent extends StatelessWidget {
     required this.durationSeconds,
     required this.avgSpeedKmh,
     required this.calories,
+    this.coverage,
+    this.isCoverageMalformed = false,
     required this.steps,
     required this.useMetricUnits,
     required this.currentLang,
@@ -788,15 +857,40 @@ class _ShareCardContent extends StatelessWidget {
     final now = DateTime.now();
     final dateStr =
         '${now.day.toString().padLeft(2, '0')}.${now.month.toString().padLeft(2, '0')}.${now.year}';
+    final isCycling = activityType.toLowerCase() == 'cycling';
     final distStr = WorkoutFormatters.formatDistance(
       distanceKm,
       useMetric: useMetricUnits,
       decimals: 2,
     );
-    final paceStr = WorkoutFormatters.formatPaceFromSpeedKmh(
-      avgSpeedKmh,
-      useMetric: useMetricUnits,
-    );
+    final primarySpeedKmh =
+        WorkoutFormatters.computePrimaryAvgSpeedKmh(
+          distanceKm: distanceKm,
+          elapsedActiveSec: durationSeconds,
+          coverage: coverage,
+          isCoverageMalformed: isCoverageMalformed,
+        ) ??
+        (coverage == null &&
+                !isCoverageMalformed &&
+                avgSpeedKmh.isFinite &&
+                avgSpeedKmh > 0 &&
+                durationSeconds > 0
+            ? avgSpeedKmh
+            : null);
+    final primaryMetricLabel = isCycling
+        ? (isVi ? 'Tốc độ TB' : 'Avg speed')
+        : (isVi ? 'Nhịp độ TB' : 'Avg pace');
+    final primaryMetricValue = isCycling
+        ? (primarySpeedKmh != null
+            ? '${(useMetricUnits ? primarySpeedKmh : WorkoutFormatters.kmhToMph(primarySpeedKmh)).toStringAsFixed(1)} ${WorkoutFormatters.speedUnitLabel(useMetric: useMetricUnits)}'
+            : '--')
+        : WorkoutFormatters.formatPaceFromDistanceAndDuration(
+            distanceKm: distanceKm,
+            durationSec: durationSeconds,
+            coverage: coverage,
+            isCoverageMalformed: isCoverageMalformed,
+            useMetric: useMetricUnits,
+          );
     final durationStr = WorkoutFormatters.formatDurationFromSeconds(
       durationSeconds,
     );
@@ -989,8 +1083,8 @@ class _ShareCardContent extends StatelessWidget {
                       Expanded(
                         child: _ShareStat(
                           icon: Icons.speed_rounded,
-                          label: isVi ? 'Nhịp độ TB' : 'Avg pace',
-                          value: paceStr,
+                          label: primaryMetricLabel,
+                          value: primaryMetricValue,
                           valueColor: primaryInk,
                           labelColor: secondaryInk,
                           iconColor: accentColor,
@@ -1007,7 +1101,13 @@ class _ShareCardContent extends StatelessWidget {
                         child: _ShareStat(
                           icon: Icons.local_fire_department_rounded,
                           label: isVi ? 'Calo đốt' : 'Calories',
-                          value: '$calories kcal',
+                          value:
+                              !isCoverageMalformed &&
+                                  WorkoutFormatters.isMetricAvailable(
+                                    coverage?.metricAvailability.calories,
+                                  )
+                              ? '$calories kcal'
+                              : '--',
                           valueColor: primaryInk,
                           labelColor: secondaryInk,
                           iconColor: accentColor,

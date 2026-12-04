@@ -1,0 +1,1276 @@
+{
+  "schema_version": 1,
+  "frozen_date": "2026-12-01",
+  "scope": "P0-C01 exposure and membership registry. See P0_HOLDOUT_PROTOCOL_20261201.md for benchmark restrictions.",
+  "baseline_evidence": {
+    "path": "p0_evidence_20261130.json",
+    "sha256": "ea9bcec7d92b2a97097ec2e9e21ecef9d74a6756fa8163aa3e984b0da8021612"
+  },
+  "roles": [
+    "original_paper_reproduction",
+    "development_calibration",
+    "regression",
+    "protected_final"
+  ],
+  "previous_exposure_and_quarantine": [
+    {
+      "id": "TU_WIEN_WALK",
+      "source_version": "10.48436/y6gxm-6mg51 v1",
+      "identities": [
+        {
+          "scope": "tooling/data/tu_wien_scientific",
+          "tree_sha256": "7147dbfe266f8d3d2dbb16c2930040243b7a48cce95fde1bbaad8f6269662228"
+        }
+      ],
+      "roles": [
+        "development_calibration",
+        "regression"
+      ],
+      "known_exposed_membership": {
+        "public_device_routes": [
+          "Pixel_7_Pro/dataset_31",
+          "Pixel_7_Pro/dataset_32",
+          "Pixel_7_Pro/dataset_33",
+          "Pixel_7_Pro/dataset_34",
+          "Pixel_7_Pro/dataset_35",
+          "Pixel_9a/dataset_31",
+          "Pixel_9a/dataset_32",
+          "Pixel_9a/dataset_33",
+          "Pixel_9a/dataset_34",
+          "Pixel_9a/dataset_35"
+        ],
+        "matched_phase_epochs_P01_P02": 2694,
+        "matched_distance_replay_epochs": 1535
+      },
+      "group_keys": [
+        "recording day and route",
+        "paired phones and Leica reference",
+        "physical device"
+      ],
+      "derived_exposure": [
+        "P03 visible fix indices 0,5,10,... in 0-based input, 2150 matched interior RTK epochs masked",
+        "SDD-08 routes 31–35 Pixel_9a: 0-based i mod 60 in [40,50); 224 historically scored gap epochs",
+        "prior gate3 exports and per-edge, finalizer, Polyline and withheld-fix variants of the same runs"
+      ],
+      "protected_eligibility": "EXCLUDED_OR_UNVERIFIED",
+      "references": [
+        "P0_BASELINE_REPLAY_20261130.md",
+        "PUBLISHED_METHOD_BENCHMARK_20261128.md",
+        "AETRON_PUBLIC_DATASET_BENCHMARK_20261118.md",
+        "../../test/fritsch_carlson_paper_benchmark_test.dart",
+        "../../tooling/benchmark/sdd08_unified_ablation_test.dart"
+      ]
+    },
+    {
+      "id": "TU_WIEN_CYCLE",
+      "source_version": "10.48436/0g1we-dm372 deposit",
+      "identities": [
+        {
+          "scope": "tooling/data/tu_wien_scenarios_20261117/bike_latest",
+          "tree_sha256": "bf8f3eb97e9fd9478f4fe920e67edbaa2ef1e82b0405b2b33e3e94d9f1644087"
+        },
+        {
+          "scope": "tooling/data/tu_wien_scenarios_20261117/bike_fix_reference_source.zip",
+          "sha256": "f5d8e32d615ecda8f45fb5db8eed76dd5630803bb091f11b0a671851decd2238"
+        },
+        {
+          "scope": "publisher full archive",
+          "md5": "5436ed4db6b21d10347bd4c10158ea9e"
+        }
+      ],
+      "roles": [
+        "development_calibration",
+        "regression"
+      ],
+      "known_exposed_membership": {
+        "public_device_routes": [
+          "Google Pixel 7 Pro/dataset_04",
+          "Google Pixel 7 Pro/dataset_05",
+          "Google Pixel 7 Pro/dataset_06",
+          "Google Pixel 7 Pro/dataset_07",
+          "Google Pixel 9 Pro/dataset_05",
+          "Google Pixel 9 Pro/dataset_06",
+          "Google Pixel 9 Pro/dataset_07",
+          "Xiaomi 15T Pro/dataset_05",
+          "Xiaomi 15T Pro/dataset_06",
+          "Xiaomi 15T Pro/dataset_07"
+        ],
+        "ride_ids": [
+          "dataset_04",
+          "dataset_05",
+          "dataset_06",
+          "dataset_07"
+        ]
+      },
+      "group_keys": [
+        "ride and date",
+        "paired phones and RTK",
+        "physical device"
+      ],
+      "derived_exposure": [
+        "phase-only and phase+code RTK subsets",
+        "P03 sampled-interior masks from the same sources (1105 matched masked epochs)",
+        "saved-distance and worker variants"
+      ],
+      "protected_eligibility": "EXCLUDED_OR_UNVERIFIED",
+      "references": [
+        "P0_RESEARCH_REGISTRY_20261130.md",
+        "P0_BASELINE_REPLAY_20261130.md",
+        "GPS_FROM_SENSOR_TO_SAVED_RESULT.md"
+      ]
+    },
+    {
+      "id": "PEDROAM",
+      "source_version": "Author archive 0423-PM-2026",
+      "identities": [
+        {
+          "scope": "tooling/data/pedroam/0423-PM-2026.zip",
+          "sha256": "cc295689f6c26f2a33871835bfe0f6d14a578ad27feb9a76890569b3ad10dd48"
+        },
+        {
+          "scope": "tooling/data/pedroam/normalized_0423_pm",
+          "tree_sha256": "3b17e49822ad6d25340ae66a4b81a95db5302754bb03ba678f1e01e2e803663d"
+        }
+      ],
+      "roles": [
+        "development_calibration",
+        "regression"
+      ],
+      "known_exposed_membership": {
+        "source_session": "0423-PM-2026",
+        "spans": [
+          "P02/span_01",
+          "P02/span_02",
+          "P04/span_01",
+          "P04/span_02"
+        ]
+      },
+      "group_keys": [
+        "acquisition session and participant",
+        "physical phone and reference rig",
+        "shared route"
+      ],
+      "derived_exposure": [
+        "P02/P04 spans and other cuts of these parent sessions",
+        "matched fix masks",
+        "worker/Polyline/statics replays"
+      ],
+      "protected_eligibility": "EXCLUDED_OR_UNVERIFIED",
+      "references": [
+        "P0_RESEARCH_REGISTRY_20261130.md",
+        "P0_BASELINE_REPLAY_20261130.md",
+        "PUBLISHED_METHOD_BENCHMARK_20261128.md"
+      ]
+    },
+    {
+      "id": "SNAPPERGPS",
+      "source_version": "1e41879abf6bef3190d6f983280af8329c9c5717",
+      "identities": [
+        {
+          "scope": "tooling/data/snappergps_cycling_20261119",
+          "tree_sha256": "e1c2e1e51b3c78e34b6cbefec98c23e97278ec69876a36c91106ca51b22f7def"
+        }
+      ],
+      "roles": [
+        "development_calibration",
+        "regression"
+      ],
+      "known_exposed_membership": {
+        "cycling_record_ids": [
+          "c00",
+          "c01",
+          "c02",
+          "c03",
+          "c04",
+          "c05",
+          "c06",
+          "c07",
+          "c08",
+          "c09",
+          "c10",
+          "c11"
+        ],
+        "source_rows": 27237
+      },
+      "group_keys": [
+        "ride",
+        "shared u-blox reference",
+        "physical receiver"
+      ],
+      "derived_exposure": [
+        "nearest unique RTK timestamp masks",
+        "multiples-of-five-seconds retention and reconstruction masks",
+        "range/accuracy-proxy variants"
+      ],
+      "protected_eligibility": "EXCLUDED_OR_UNVERIFIED",
+      "references": [
+        "CYCLING_GNSS_SNAPPERGPS_BENCHMARK_20261119.md",
+        "PUBLISHED_METHOD_BENCHMARK_20261128.md"
+      ]
+    },
+    {
+      "id": "HERVANTA",
+      "source_version": "10.5281/zenodo.8340005 v1.0",
+      "identities": [
+        {
+          "scope": "tooling/data/grenier_hervanta_20261130/hervanta-selected.zip",
+          "sha256": "e50a2c2ae060e40f64eb177772c5abd50e987223cc4238dcd6f8d6846cbc28a7"
+        },
+        {
+          "scope": "derived fixture",
+          "sha256": "7af50c57fa07f08c8910d49bdc07ca3f6ae22808b49fa96852f9a63c707b438d"
+        }
+      ],
+      "roles": [
+        "development_calibration",
+        "regression"
+      ],
+      "known_exposed_membership": {
+        "cases": [
+          "S1_static/GooglePixel7/full",
+          "S1_static/GooglePixel7/60s",
+          "S1_static/OnePlusNord2/full",
+          "S1_static/OnePlusNord2/60s",
+          "S1_static/SamsungA52/full",
+          "S1_static/SamsungA52/60s",
+          "S2_dynamic_campus/GooglePixel7/full",
+          "S2_dynamic_campus/OnePlusNord2/full",
+          "S2_dynamic_campus/SamsungA52/full"
+        ]
+      },
+      "group_keys": [
+        "tripod/scenario acquisition",
+        "synchronized devices",
+        "physical phone"
+      ],
+      "derived_exposure": [
+        "three nested 60 s windows and full static traces share their source",
+        "GPS+injected step fixtures, stationarity rules and worker outcomes derived from those sources"
+      ],
+      "protected_eligibility": "EXCLUDED_OR_UNVERIFIED",
+      "references": [
+        "P0_RESEARCH_REGISTRY_20261130.md",
+        "P0_BASELINE_REPLAY_20261130.md",
+        "GPS_FROM_SENSOR_TO_SAVED_RESULT.md"
+      ]
+    },
+    {
+      "id": "OXFORD_WPD",
+      "source_version": "922cc0d8511a7189f7a667d173c21e9472729603",
+      "identities": [
+        {
+          "scope": "tooling/data/oxford_wpd_validation_20261118/validation",
+          "tree_sha256": "90a480231224ee1a3533881ff1f6a78142c7cd9f5d33b184b25e23381b5a8135"
+        },
+        {
+          "scope": "tooling/data/oxford_wpd_validation_20261118/manifest.json",
+          "sha256": "af916a924aec94063904b0d0c1c1331cc7fffc0c074e0c32b8b0db99960d338e"
+        }
+      ],
+      "roles": [
+        "original_paper_reproduction",
+        "development_calibration",
+        "regression"
+      ],
+      "known_exposed_membership": {
+        "selector": "all 12 validation CSVs, author commit validation directory",
+        "participant_ids": [
+          "user1",
+          "user2"
+        ],
+        "placements": [
+          "armband",
+          "backpocket",
+          "bag",
+          "frontpocket",
+          "hand",
+          "neckpouch"
+        ]
+      },
+      "group_keys": [
+        "participant across all placements",
+        "parent trace",
+        "physical phone"
+      ],
+      "derived_exposure": [
+        "6 s sliding reference cadence at 2347 evaluation timestamps",
+        "historical adapter and native-counter subset",
+        "Forest Oak parity fixtures and synthetic variants"
+      ],
+      "protected_eligibility": "EXCLUDED_OR_UNVERIFIED",
+      "references": [
+        "AETRON_PUBLIC_DATASET_BENCHMARK_20261118.md",
+        "STEP_GATE_AND_CADENCE_AB_REPORT.md",
+        "PUBLISHED_METHOD_BENCHMARK_20261128.md"
+      ]
+    },
+    {
+      "id": "CAMBRIDGE_BRAJDIC_HARLE",
+      "source_version": "10.17863/CAM.12982 published archive",
+      "identities": [
+        {
+          "scope": "tooling/data/brajdic_harle_2013/ubicomp13.tar.gz",
+          "sha256": "cf022e37597a6805bf73b909ad87dcdb43dd4423518e0538dfe1c11c67772ff3"
+        }
+      ],
+      "roles": [
+        "original_paper_reproduction",
+        "regression"
+      ],
+      "known_exposed_membership": {
+        "selector": "full 132-file accelerometer archive under quarantine; 131 activity mappings and 117 usable step-count mappings were replayed; exact paper 80-record subset unresolved"
+      },
+      "group_keys": [
+        "participant",
+        "recording and placement aliases",
+        "physical phone"
+      ],
+      "derived_exposure": [
+        "author alignment/trim and Forest Oak input windows"
+      ],
+      "protected_eligibility": "EXCLUDED_OR_UNVERIFIED",
+      "references": [
+        "P0_RESEARCH_REGISTRY_20261130.md",
+        "PUBLISHED_METHOD_BENCHMARK_20261128.md"
+      ]
+    },
+    {
+      "id": "PEDEVAL",
+      "source_version": "Clemson public release and separate local preparation",
+      "identities": [
+        {
+          "scope": "tooling/step_benchmark/pedeval/Data",
+          "tree_sha256": "8240be450230815ffe4d46d55510d116ee4c3f6dee602c9eee795d9583a69ebc"
+        },
+        {
+          "scope": "historical source Data.zip",
+          "sha256": "ce37832d5e234f6f014193a3a2af2f3162ab90905f303d473849512d690885da"
+        }
+      ],
+      "roles": [
+        "original_paper_reproduction",
+        "development_calibration",
+        "regression"
+      ],
+      "known_exposed_membership": {
+        "participant_ids": [
+          "P001",
+          "P002",
+          "P003",
+          "P004",
+          "P005",
+          "P006",
+          "P007",
+          "P008",
+          "P009",
+          "P010",
+          "P011",
+          "P012",
+          "P013",
+          "P014",
+          "P015",
+          "P016",
+          "P017",
+          "P018",
+          "P019",
+          "P020",
+          "P021",
+          "P022",
+          "P023",
+          "P024",
+          "P025",
+          "P026",
+          "P027",
+          "P028",
+          "P029",
+          "P030"
+        ],
+        "conditions": [
+          "Regular",
+          "SemiRegular",
+          "Irregular"
+        ],
+        "local_label_sessions": 90
+      },
+      "group_keys": [
+        "participant across tasks",
+        "synchronized sensor placement and video",
+        "physical logging device"
+      ],
+      "derived_exposure": [
+        "Forest Oak cohort preparation and bouts",
+        "cadence windows (3/6/10 s) and rate variants",
+        "steps versus shifts metadata"
+      ],
+      "protected_eligibility": "EXCLUDED_OR_UNVERIFIED",
+      "references": [
+        "DATASET_RECONCILIATION.md",
+        "STEP_CADENCE_PUBLIC_DATASET_BENCHMARK_REPORT.md",
+        "P0_BASELINE_REPLAY_20261130.md"
+      ]
+    },
+    {
+      "id": "XU",
+      "source_version": "constrained 3da2d6e683f56e39eb74cda79eaa8ee93e033d6c, unconstrained 0b31ed58d5e591a6603fcad8471ed4799c3d0d7d",
+      "identities": [
+        {
+          "scope": "tooling/data/xu_step_counting_20261118",
+          "tree_sha256": "35936fd705bfc8b539a8ad6817ec23257f6a9059c0ee8d3e9c642ea525cbfb30"
+        },
+        {
+          "scope": "tooling/data/xu_step_counting_unconstrain",
+          "tree_sha256": "e17d64032e2be92ecbdadccd7f9fc332e0458be6291d23be04a24ab8feb4c01c"
+        }
+      ],
+      "roles": [
+        "original_paper_reproduction",
+        "development_calibration",
+        "regression"
+      ],
+      "known_exposed_membership": {
+        "conditions": [
+          "constrained",
+          "unconstrained"
+        ],
+        "participant_numbers": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25
+        ],
+        "constrained_flat_running_numbers": [
+          11,
+          12,
+          13,
+          14,
+          15
+        ]
+      },
+      "group_keys": [
+        "participant across both conditions",
+        "physical phone",
+        "trial"
+      ],
+      "derived_exposure": [
+        "offline reconstruction, causal detector and adapter variants",
+        "count relabel sensitivity for unconstrained participant 8 (171 versus 180)"
+      ],
+      "protected_eligibility": "EXCLUDED_OR_UNVERIFIED",
+      "references": [
+        "P0_BASELINE_REPLAY_20261130.md",
+        "XU_RUNNING_AUTHOR_DATA_BENCHMARK_20261118.md",
+        "PUBLISHED_METHOD_BENCHMARK_20261128.md"
+      ]
+    },
+    {
+      "id": "SHAKEUNLOCK",
+      "source_version": "2014 author data",
+      "identities": [
+        {
+          "scope": "tooling/data/shakeunlock_2014/acceleration.7z",
+          "sha256": "47a6fe4299ad30ded9206738035d9c8e3641da616add32dd06cb9f07fe058ee0"
+        },
+        {
+          "scope": "tooling/data/shakeunlock_2014/metadata.csv",
+          "sha256": "9dcf5a3bb236eb45a6322eab64dc159436f8c180c786d900c4e0ca9a75c67001"
+        }
+      ],
+      "roles": [
+        "development_calibration",
+        "regression"
+      ],
+      "known_exposed_membership": {
+        "participant_numbers": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29
+        ],
+        "phone_trials": 580,
+        "standing": 290,
+        "seated": 290
+      },
+      "group_keys": [
+        "participant across posture/activity",
+        "paired watch and phone",
+        "time-synchronized IMU channels",
+        "physical device"
+      ],
+      "derived_exposure": [
+        "Forest Oak and other negative detector variants",
+        "gyroscope/acceleration siblings and selected subsets inherit exposure"
+      ],
+      "protected_eligibility": "EXCLUDED_OR_UNVERIFIED",
+      "references": [
+        "P0_RESEARCH_REGISTRY_20261130.md",
+        "GPS_FROM_SENSOR_TO_SAVED_RESULT.md",
+        "P0_BASELINE_REPLAY_20261130.md"
+      ]
+    },
+    {
+      "id": "HAPT",
+      "source_version": "UCI archive 341, 10.24432/C54G7M",
+      "identities": [
+        {
+          "scope": "tooling/data/hapt/uci_341.zip",
+          "sha256": "4ac4ae064227c07045a99551876b54d204837e995e298b6488559e209b3deb09"
+        }
+      ],
+      "roles": [
+        "regression"
+      ],
+      "known_exposed_membership": {
+        "author_test_subject_numbers": [
+          2,
+          4,
+          9,
+          10,
+          12,
+          13,
+          18,
+          20,
+          24
+        ],
+        "selector": "archive Test/subject_id_test.txt and matching RawData acc_exp files; whole release quarantined"
+      },
+      "group_keys": [
+        "subject",
+        "experiment and paired IMU",
+        "physical device"
+      ],
+      "derived_exposure": [
+        "walk, sit, stand and lie activity-label intervals",
+        "sliding windows and transition variants of a trial"
+      ],
+      "protected_eligibility": "EXCLUDED_OR_UNVERIFIED",
+      "references": [
+        "P0_RESEARCH_REGISTRY_20261130.md",
+        "../../test/oxford_hapt_held_out_benchmark_test.dart"
+      ]
+    },
+    {
+      "id": "ULISS",
+      "source_version": "10.57745/ZCBIIB V2.1",
+      "identities": [
+        {
+          "scope": "tooling/data/uliss_zcbiib/uliss_v2_1_verified.7z",
+          "sha256": "4c8915b835707ba70c412241ecba212f80e595316d53f2593e94c823dedfcab1"
+        },
+        {
+          "scope": "tooling/data/uliss_zcbiib/Geoloc_ds022023",
+          "tree_sha256": "755e3c4a8da56ed5fc30427d5c4b08a21402fe1f1574bf670368cf545507ffe0"
+        },
+        {
+          "scope": "tooling/data/uliss_zcbiib/nav_pvt",
+          "tree_sha256": "2b5a31e1b34b20409e67f1190667642bb1333f424879a31f3a863293fd47428d"
+        }
+      ],
+      "roles": [
+        "development_calibration",
+        "regression"
+      ],
+      "known_exposed_membership": {
+        "scenario_s1": [
+          "TEST_01",
+          "TEST_02",
+          "TEST_03"
+        ],
+        "scenario_s2": [
+          "TEST_04",
+          "TEST_05",
+          "TEST_06"
+        ]
+      },
+      "group_keys": [
+        "participant and track",
+        "handheld and foot-mounted paired instruments",
+        "physical device"
+      ],
+      "derived_exposure": [
+        "1502 labeled strides",
+        "28 derived 10 s outages at eligible 60 s scheduled anchors with pre-gap input context",
+        "cadence spectra and step-length exports of the same tracks"
+      ],
+      "protected_eligibility": "EXCLUDED_OR_UNVERIFIED",
+      "references": [
+        "P0_BASELINE_REPLAY_20261130.md",
+        "../../test/uliss_pdr_outage_benchmark_test.dart"
+      ]
+    },
+    {
+      "id": "SLEDATASET2",
+      "source_version": "6b8a8d475e6984b4d2744ff31fe4ad254cf76896",
+      "identities": [
+        {
+          "scope": "tooling/data/sle_research_2026/SLEDataset2",
+          "tree_sha256": "594ec731b3f63809c8b5d496e04fd3a46066d0874a29a6ef9c06f3f4527f12cf"
+        }
+      ],
+      "roles": [
+        "development_calibration",
+        "regression"
+      ],
+      "known_exposed_membership": {
+        "participant_ids": [
+          "person01",
+          "person02",
+          "person03",
+          "person04",
+          "person05",
+          "person06",
+          "person07",
+          "person08",
+          "person09",
+          "person10"
+        ],
+        "scored_sessions": 114,
+        "selector": "whole prepared release, including any unscored placements or trials"
+      },
+      "group_keys": [
+        "person across placements and walking speed",
+        "trial",
+        "physical device"
+      ],
+      "derived_exposure": [
+        "historical leave-one-subject-out folds, spectral windows and full-cohort coefficient fit"
+      ],
+      "protected_eligibility": "EXCLUDED_OR_UNVERIFIED",
+      "references": [
+        "P0_RESEARCH_REGISTRY_20261130.md",
+        "AETRON_PUBLIC_DATASET_BENCHMARK_20261118.md"
+      ]
+    },
+    {
+      "id": "RBDS",
+      "source_version": "10.6084/m9.figshare.4543435.v5",
+      "identities": [
+        {
+          "scope": "tooling/data/rbds_research_2026/metadata.json",
+          "sha256": "9c3cca724d3cde1a199eec27816e94449ff0090015d3375e6625cceaf821bc63"
+        },
+        {
+          "scope": "tooling/data/rbds_research_2026",
+          "tree_sha256": "f3d4439887da749d2be10c59a479218169bdf3d7672945102627cc0bfca962ad"
+        }
+      ],
+      "roles": [
+        "development_calibration",
+        "regression"
+      ],
+      "known_exposed_membership": {
+        "runner_ids": [
+          "RBDS001",
+          "RBDS002",
+          "RBDS003",
+          "RBDS004",
+          "RBDS005",
+          "RBDS006",
+          "RBDS007",
+          "RBDS008",
+          "RBDS009",
+          "RBDS010",
+          "RBDS011",
+          "RBDS012",
+          "RBDS013",
+          "RBDS014",
+          "RBDS015",
+          "RBDS016",
+          "RBDS017",
+          "RBDS018",
+          "RBDS019",
+          "RBDS020",
+          "RBDS021",
+          "RBDS022",
+          "RBDS023",
+          "RBDS024",
+          "RBDS025",
+          "RBDS026",
+          "RBDS027",
+          "RBDS028"
+        ],
+        "treadmill_trial_codes": [
+          "T25",
+          "T35",
+          "T45"
+        ],
+        "trials": 84
+      },
+      "group_keys": [
+        "runner across speeds",
+        "trial and force channels",
+        "synchronized instrument"
+      ],
+      "derived_exposure": [
+        "7086 retained force-derived intervals",
+        "historical LOSO and full-cohort model fit"
+      ],
+      "protected_eligibility": "EXCLUDED_OR_UNVERIFIED",
+      "references": [
+        "AETRON_PUBLIC_DATASET_BENCHMARK_20261118.md",
+        "RUNNING_GNSS_RUNTIME_SELECTION_20261118.md"
+      ]
+    },
+    {
+      "id": "STAGA",
+      "source_version": "OSF 34sft pinned source CSV",
+      "identities": [
+        {
+          "scope": "tooling/data/staga/staga_gps_aggregated.csv",
+          "sha256": "7a712216959121a31c3cbd144e5b389a2303be34f97491bada3f12eaaf9105df"
+        }
+      ],
+      "roles": [
+        "original_paper_reproduction",
+        "development_calibration",
+        "regression"
+      ],
+      "known_exposed_membership": {
+        "author_scored_rows": 122808,
+        "causal_selector": "first 40000 nonblank chronological data rows with at least seven fields and label STOP or TRIP, excluding header",
+        "causal_validation_0based_data_indices": [
+          0,
+          19999
+        ],
+        "causal_scoring_0based_data_indices": [
+          20000,
+          39999
+        ],
+        "range_endpoints": "inclusive"
+      },
+      "group_keys": [
+        "participant",
+        "diary episode",
+        "session and original stream",
+        "physical device"
+      ],
+      "derived_exposure": [
+        "full Spang replay with and without motion score scores all rows",
+        "first 40k chronology split also supports historic tuned comparators",
+        "overlaps and moving/stop intervals remain exposed"
+      ],
+      "protected_eligibility": "EXCLUDED_OR_UNVERIFIED",
+      "references": [
+        "P0_BASELINE_REPLAY_20261130.md",
+        "PUBLISHED_METHOD_BENCHMARK_20261128.md",
+        "../../test/staga_published_stop_benchmark_test.dart"
+      ]
+    },
+    {
+      "id": "CIOD",
+      "source_version": "10.17863/CAM.82668 pinned publisher CSV",
+      "identities": [
+        {
+          "scope": "tooling/data/ciod/Data_Supporting_IOD_DL_MTSC_JIoT.csv",
+          "sha256": "46da63af4ee24190f7db0524a1ae3b8d685a11078548c8ece4489b1a751abfe1"
+        }
+      ],
+      "roles": [
+        "original_paper_reproduction",
+        "development_calibration",
+        "regression"
+      ],
+      "known_exposed_membership": {
+        "new_seq_0based_training": [
+          0,
+          59
+        ],
+        "new_seq_0based_validation": [
+          60,
+          71
+        ],
+        "new_seq_0based_historical_test": [
+          72,
+          84
+        ],
+        "range_endpoints": "inclusive"
+      },
+      "group_keys": [
+        "acquisition session",
+        "participant where known",
+        "physical device where known"
+      ],
+      "derived_exposure": [
+        "all 85 sessions used for published-data protocol and historical training/evaluation",
+        "causal/sliding windows, warm-up, channel dropouts, CAP-ALSTM folds and day/night variants inherit"
+      ],
+      "protected_eligibility": "EXCLUDED_OR_UNVERIFIED",
+      "references": [
+        "IOD_CROSS_PLATFORM_PUBLIC_REPLAY_20261128.md",
+        "IOD_INDEPENDENT_BENCHMARK_VERIFICATION_REPORT.md",
+        "CAP_ALSTM_IOD_BENCHMARK_REPORT.md"
+      ]
+    },
+    {
+      "id": "HAR_PMD",
+      "source_version": "10.5281/zenodo.7939223 v2",
+      "identities": [
+        {
+          "scope": "tooling/data/har_pmd/public_iod_epochs.csv",
+          "sha256": "ca1b6f159d60dbf97dc39c032b1826420e2ca72a8d6563a18d0917441df50bd7"
+        },
+        {
+          "scope": "tooling/data/har_pmd/har_pmd_480_manifest.json",
+          "sha256": "211d3193cd3791a2d4a3a05c95dbba9f993d04542e0088ca62a2d7e7d5a68e1c"
+        }
+      ],
+      "roles": [
+        "regression"
+      ],
+      "known_exposed_membership": {
+        "full_historical_cohort": "all 120 subjects, 480 recordings (40 devices reported)",
+        "p0_subject_numbers": [
+          1,
+          2,
+          9,
+          11,
+          19,
+          20,
+          22,
+          28,
+          32,
+          39,
+          45,
+          54,
+          78
+        ],
+        "p0_recordings": 52
+      },
+      "group_keys": [
+        "subject",
+        "session",
+        "physical phone",
+        "route/environment"
+      ],
+      "derived_exposure": [
+        "full-cohort sensor ablations",
+        "1 s epoch caches, sliding windows, feature/cardinality exclusions, P0 day/night variants"
+      ],
+      "protected_eligibility": "EXCLUDED_OR_UNVERIFIED",
+      "references": [
+        "IOD_CROSS_PLATFORM_PUBLIC_REPLAY_20261128.md",
+        "HAR_PMD_EXTERNAL_BENCHMARK_REPORT.md"
+      ]
+    },
+    {
+      "id": "ADVIO",
+      "source_version": "10.5281/zenodo.1320824",
+      "identities": [
+        {
+          "scope": "tooling/data/advio/advio-07.zip",
+          "sha256": "3b9862dbeae5dd6c60bc925d450d90f51563a601f1b9f35ff3d60d8c1bc839bb"
+        },
+        {
+          "scope": "tooling/data/advio/advio-12.zip",
+          "sha256": "2dc93439b39602bb4606c8e8cc2e05ba95c45ec47746e8d44e7b5c642a31ab53"
+        },
+        {
+          "scope": "tooling/data/advio/advio-15.zip",
+          "sha256": "15127eca3c1943fd0d6f276b6b5dfaf31ea8fe8273dd2202410ec5a41981111f"
+        },
+        {
+          "scope": "tooling/data/advio/advio-19.zip",
+          "sha256": "6af87655230ca143d88f73fa239d82bcd79185068d5a8da76cde6395cd110046"
+        },
+        {
+          "scope": "tooling/data/advio/advio-20.zip",
+          "sha256": "be21154394df09d6ecebe1894062f290bb53d74a5c6ccbca4b3a69f91ee2c8a2"
+        },
+        {
+          "scope": "tooling/data/advio/advio-21.zip",
+          "sha256": "fb8a1cf3f645bbd9ea848e66924e83ae75b5cd18d632986e5629af1eecb58570"
+        },
+        {
+          "scope": "tooling/data/advio/advio-22.zip",
+          "sha256": "96c7212fc9cb610a88ba9fa62ac2581f0cdae49e80007888698ee2cf5ebd56f4"
+        },
+        {
+          "scope": "tooling/data/advio/advio-23.zip",
+          "sha256": "726d9b80d30036a8585f6cecaae385236b689cc4b8b19be6362c6df223825dc1"
+        },
+        {
+          "scope": "tooling/data/advio/public_iod_epochs.csv",
+          "sha256": "0722119aa3de3ecd9a156b584bdc1b8c02923e612cb259de117eb9acdb0bdd6b"
+        }
+      ],
+      "roles": [
+        "regression"
+      ],
+      "known_exposed_membership": {
+        "route_numbers": [
+          7,
+          12,
+          15,
+          19,
+          20,
+          21,
+          22,
+          23
+        ],
+        "unverified_remaining_release": "quarantined pending identity and prior-use audit"
+      },
+      "group_keys": [
+        "route and acquisition session",
+        "participant",
+        "shared physical iPhone"
+      ],
+      "derived_exposure": [
+        "resampled epoch cache, sensor-ablation and scenario variants on the same routes"
+      ],
+      "protected_eligibility": "EXCLUDED_OR_UNVERIFIED",
+      "references": [
+        "IOD_CROSS_PLATFORM_PUBLIC_REPLAY_20261128.md",
+        "P0_BASELINE_REPLAY_20261130.md"
+      ]
+    },
+    {
+      "id": "SEATTLE",
+      "source_version": "Microsoft Research author release (Newson–Krumm)",
+      "identities": [
+        {
+          "scope": "tooling/data/newson_krumm_seattle/gps_data.txt",
+          "sha256": "d68a05a15564d961c0a0a4f2e905362e9dd86772ece98cc0b6835cf41d705bf6"
+        },
+        {
+          "scope": "tooling/data/newson_krumm_seattle/road_network.zip",
+          "sha256": "6e561e0bb347f463244718cc60a1ae6720de3eaad88bd12d0474d7707d71ccaa"
+        },
+        {
+          "scope": "tooling/data/newson_krumm_seattle/ground_truth_route.txt",
+          "sha256": "539c380d20e11d71bbf4ad14d54e0377fd583ed545546fdfc9a910e3f7ea1ef9"
+        }
+      ],
+      "roles": [
+        "original_paper_reproduction",
+        "regression"
+      ],
+      "known_exposed_membership": {
+        "selector": "entire one-route author drive, graph and reference, including sampling offsets"
+      },
+      "group_keys": [
+        "parent drive and route",
+        "physical receiver"
+      ],
+      "derived_exposure": [
+        "all downsampling rates, stitching, beta and graph variants are linked to the same drive"
+      ],
+      "protected_eligibility": "EXCLUDED_OR_UNVERIFIED",
+      "references": [
+        "P0_RESEARCH_REGISTRY_20261130.md",
+        "PUBLISHED_METHOD_BENCHMARK_20261128.md"
+      ]
+    },
+    {
+      "id": "OXWALK",
+      "source_version": "OxWalk_Dec2022 version of record; 10.5287/bodleian:ORQ2abnbR",
+      "identities": [
+        {
+          "scope": "historical archive identity reported in local metadata",
+          "sha256": "8e201c3211ee9130055ff91c87f62e41e41e3a335de91f153c4cb8b473b975d3"
+        }
+      ],
+      "roles": [
+        "development_calibration",
+        "regression"
+      ],
+      "known_exposed_membership": {
+        "participant_ids": [
+          "P01",
+          "P02",
+          "P03",
+          "P04",
+          "P05",
+          "P06",
+          "P07",
+          "P08",
+          "P09",
+          "P10",
+          "P11",
+          "P12",
+          "P13",
+          "P14",
+          "P15",
+          "P16",
+          "P17",
+          "P18",
+          "P19",
+          "P20",
+          "P21",
+          "P22",
+          "P23",
+          "P24",
+          "P25",
+          "P26",
+          "P27",
+          "P28",
+          "P29",
+          "P30",
+          "P31",
+          "P32",
+          "P33",
+          "P34",
+          "P35",
+          "P36",
+          "P37",
+          "P38",
+          "P39"
+        ],
+        "historical_role": "annotation-only cadence and replay"
+      },
+      "group_keys": [
+        "participant",
+        "recording",
+        "paired hip and wrist devices",
+        "physical device"
+      ],
+      "derived_exposure": [
+        "heel-strike timelines, sliding cadence windows and active/stationary subsets"
+      ],
+      "protected_eligibility": "EXCLUDED_OR_UNVERIFIED",
+      "references": [
+        "STEP_CADENCE_OXWALK_VALIDATION_REPORT.md",
+        "OXFORD_WPD_RAW_STEP_RESEARCH_20261118.md"
+      ]
+    },
+    {
+      "id": "NANTES_MIMIR",
+      "source_version": "10.5281/zenodo.12566912, historical; exact local archive checksum unavailable",
+      "identities": [],
+      "roles": [
+        "development_calibration",
+        "regression"
+      ],
+      "known_exposed_membership": {
+        "reported_record_ids": [
+          "S1_A1",
+          "S1_A2",
+          "S2_A1",
+          "S2_A2",
+          "S3_A1",
+          "S3_A2",
+          "S4_A1",
+          "S4_A2",
+          "S5_A1",
+          "S5_A2"
+        ],
+        "fallback": "quarantine entire release"
+      },
+      "group_keys": [
+        "scenario and route",
+        "recording",
+        "participant and device"
+      ],
+      "derived_exposure": [
+        "outdoor/mixed scenarios, feature/epoch variants and superseded synthetic doorway labels"
+      ],
+      "protected_eligibility": "EXCLUDED_OR_UNVERIFIED",
+      "references": [
+        "IOD_PUBLIC_DATASET_BENCHMARK_REPORT.md"
+      ]
+    },
+    {
+      "id": "WANG_STRIDE",
+      "source_version": "c96f67c79a81a8f2098eee051dd41c0c1ba1d102",
+      "identities": [
+        {
+          "scope": "historical predictions only, not a source archive",
+          "sha256": "f6399725f80b76c3a11f4cc6ca60eb7ed50c5cf128b80b1414df3e0c1ca59ad6"
+        }
+      ],
+      "roles": [
+        "development_calibration",
+        "regression"
+      ],
+      "known_exposed_membership": {
+        "selector": "all 30 source files; 29 had complete scored cycles, 7 in 300 s within-file calibration"
+      },
+      "group_keys": [
+        "whole recording",
+        "shared person or phone if identified",
+        "paired foot reference"
+      ],
+      "derived_exposure": [
+        "file folds and 300 s split, 8243 and 5570 scored cycles; only file-level independence was documented"
+      ],
+      "protected_eligibility": "EXCLUDED_OR_UNVERIFIED",
+      "references": [
+        "STRIDE_PAPER_REPLAY_20261118.md"
+      ]
+    },
+    {
+      "id": "OPENSHOE_SQUARE2",
+      "source_version": "fa386021cc9f86de97d84a9e1ee88c46dae3",
+      "identities": [
+        {
+          "scope": "square2.mat",
+          "sha256": "b146a4bc48fee7d9be565e40e68fadfd3065e32cf649da4131aeba578fab032d"
+        }
+      ],
+      "roles": [
+        "regression"
+      ],
+      "known_exposed_membership": {
+        "source_record_ids": [
+          "square2.mat"
+        ]
+      },
+      "group_keys": [
+        "parent foot-mounted recording",
+        "physical IMU"
+      ],
+      "derived_exposure": [
+        "MV-GLRT window comparisons and overlapping slices"
+      ],
+      "protected_eligibility": "EXCLUDED_OR_UNVERIFIED",
+      "references": [
+        "PUBLISHED_METHOD_BENCHMARK_20261128.md"
+      ]
+    },
+    {
+      "id": "AETRON_HISTORICAL_FIXTURES",
+      "source_version": "Git 5af6f6a historical GPS inputs and restricted legacy iPhone backup cohorts",
+      "identities": [
+        {
+          "scope": "exports/research_7_sessions/aetron_7_new_sessions_raw.csv",
+          "sha256": "f167931a9d9e6a33c6e9a6c59c66b59adc1f04ca8e773be3b34a0a72aa9ce111"
+        },
+        {
+          "scope": "exports/aetron_raw_gps_combined.csv",
+          "sha256": "4352aaf43356ab1e7b5e0f4acd3ca8f20259417bde2b3f5bfbabf9c956d2a9c5"
+        }
+      ],
+      "roles": [
+        "development_calibration",
+        "regression"
+      ],
+      "known_exposed_membership": {
+        "gps_groups": [
+          "seven 595-fix sessions",
+          "seven sessions in the 10779-fix export"
+        ],
+        "restricted": "all earlier phone exports, iOD captures, paired field runs, recording smoke tests and Isar backups mentioned in repository history. Exact private membership stays outside GitHub. Two required database fixtures unavailable."
+      },
+      "group_keys": [
+        "private participant, device, acquisition and route",
+        "backup and file aliases"
+      ],
+      "derived_exposure": [
+        "historical route cuts, filtered/corrected exports, device synchronization views and saved-result replays"
+      ],
+      "protected_eligibility": "EXCLUDED_OR_UNVERIFIED",
+      "references": [
+        "P0_BASELINE_REPLAY_20261130.md",
+        "P01_FINAL_VERIFICATION.md",
+        "P02_FINAL_VALIDATION.md",
+        "LOCAL_STORAGE_RELIABILITY_20261119.md"
+      ]
+    },
+    {
+      "id": "SYNTHETIC_AND_SPECIFICATION",
+      "source_version": "Pinned baseline runtime f06a8a39d031115b739c81f4ad3d3da1efeff6df",
+      "identities": [
+        {
+          "scope": "test/helpers/benchmark/compendium_2024_rows.json",
+          "sha256": "6f5145e50f1fbb9e4f66d4b9bd63be0fbcccaba244db4b50aeac7c63583cab21"
+        }
+      ],
+      "roles": [
+        "original_paper_reproduction",
+        "regression"
+      ],
+      "known_exposed_membership": {
+        "selector": "deterministic Piché, Fritsch–Carlson, MET, Google Polyline and all synthetic GPS, step, runtime and worker regressions, including OSM reference-route simulation and Xu stationary-noise case"
+      },
+      "group_keys": [
+        "generator version and seed",
+        "common route geometry",
+        "fixture families"
+      ],
+      "derived_exposure": [
+        "simulated noise, kinematic stress, multipath, timing and all perturbed versions of the same fixture"
+      ],
+      "protected_eligibility": "EXCLUDED_OR_UNVERIFIED",
+      "references": [
+        "P0_BASELINE_REPLAY_20261130.md",
+        "../../test/osm_gps_ground_truth_benchmark_test.dart",
+        "../../test/xu_running_step_detector_test.dart"
+      ]
+    }
+  ],
+  "protected_final": {
+    "status": "BLOCKED",
+    "exact_members": [],
+    "wp_status": {
+      "WP-01": "BLOCKED",
+      "WP-02": "BLOCKED",
+      "WP-03": "BLOCKED",
+      "WP-04": "BLOCKED",
+      "WP-05": "BLOCKED",
+      "WP-06": "BLOCKED",
+      "WP-07": "BLOCKED",
+      "WP-08": "BLOCKED",
+      "WP-09": "BLOCKED",
+      "WP-10": "BLOCKED",
+      "WP-11": "BLOCKED",
+      "WP-12": "BLOCKED",
+      "WP-13": "BLOCKED",
+      "WP-14": "BLOCKED",
+      "WP-15": "N/A",
+      "WP-16": "BLOCKED"
+    },
+    "reason": "No never-scored, rights-cleared, task-compatible connected group with verified person, session and device provenance was available for registration.",
+    "allowed_for_candidate_selection": false,
+    "approved_by": null
+  },
+  "eligibility_unknown_or_unavailable": [
+    "Exclude any legacy/unlogged source, recording or derivative from protected use until non-exposure, rights and labels are verified.",
+    "Other PedROAM/TU Wien/ADVIO sessions and releases have no approved eligibility. Shared people or devices would exclude them.",
+    "SignAlign, NavCube logs, Czerwinski running GPX, author WalkRec and original Dryad/6MWT trials are referenced or access-audited, without sufficiently verified local exposure or eligibility to reserve as holdout.",
+    "Any source fixture used solely for specification parity or synthetic tests is outside protected empirical evaluation."
+  ]
+}

@@ -1,0 +1,10 @@
+[
+  {"id": "walking-3mph", "mode": "Walking", "speedKmh": 4.828032, "code": "17190", "met": 3.8},
+  {"id": "running-7mph", "mode": "RUNNING", "speedKmh": 11.265408, "code": "12070", "met": 11.0},
+  {"id": "cycling-17mph", "mode": "cycling", "speedKmh": 27.358848, "code": "01050", "met": 12.0},
+  {"id": "cycling-below-20mph", "mode": "Cycling", "speedKmh": 32.186879, "code": "01050", "met": 12.0},
+  {"id": "cycling-at-20mph", "mode": "Cycling", "speedKmh": 32.18688, "code": "01050", "met": 12.0},
+  {"id": "cycling-above-20mph", "mode": "Cycling", "speedKmh": 32.186881, "code": "01060", "met": 16.8},
+  {"id": "walking-nan-lookup", "mode": "walking", "speedKmh": "NaN", "code": "17255", "met": 4.0},
+  {"id": "running-infinity-lookup", "mode": "running", "speedKmh": "+Infinity", "code": "12145", "met": 10.5}
+]

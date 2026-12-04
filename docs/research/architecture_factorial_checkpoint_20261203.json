@@ -1,0 +1,227 @@
+{
+  "protocol": "ARCHITECTURE-FACTORIAL-v1",
+  "registration_sha256": "d54cc925c6696a9230c241e38b29478c1c21958332dd8adf017746736b3b151e",
+  "verified_report_sha256": "3ba35f5d6641c25cd82b2ef1cf97df211e991e339967b8a1d09562a5af7333c4",
+  "snapshot_time": "2026-12-03T21:05:49+07:00",
+  "historical_drain": {
+    "walking_physical": 100,
+    "running_physical": 16,
+    "cycling_physical": 928
+  },
+  "verification": {
+    "python_unit_tests_passed": 63,
+    "unit_test_failures": 0,
+    "independent_audit": "PASSED",
+    "secondary_promotions": 292,
+    "duplicate_configurations": 0,
+    "unresolved_failures": 0
+  },
+  "modes": {
+    "walking": {
+      "registered": 648,
+      "control": "ex-w-15552",
+      "sessions_per_configuration": 203,
+      "physical_results": 648,
+      "exact_reused_results": 0,
+      "physical_workout_replays": 131544,
+      "exact_reused_workout_results": 0,
+      "blockers": [],
+      "development_selection": {
+        "id": "ex-w-15552",
+        "mode": "walking",
+        "preprocess": "p01",
+        "quality": "stock",
+        "correction": "none",
+        "estimator": "raw",
+        "reconstruction": "fritsch_carlson_s2",
+        "detector": "oak",
+        "cadence": "source",
+        "length": "renaudin",
+        "motion": "gps_stationary",
+        "iod": "live_hmm",
+        "lane": "gnss",
+        "previous_cell": null
+      },
+      "pending_configurations": 0,
+      "execution_failures": 0,
+      "registered_interactions": 165,
+      "verified_interactions": 165,
+      "observed_dependency_signals": 0,
+      "observed_expansion_signals": 0,
+      "eligible_configurations": 270,
+      "ineligible_configurations": 378,
+      "ineligible_reasons": {
+        "distance_available_coverage": 243,
+        "custody_failure:worker_distance_mismatch": 135
+      },
+      "nondominated_configurations": 162,
+      "zero_loss_ties": 75,
+      "rank_ledger_sha256": "85f34bfa3b7ba53d5b497b1f9ed31b503624964869a7499bb06b7d16e392fd83",
+      "archived_unified_application_parity_workouts": 203
+    },
+    "running": {
+      "registered": 270,
+      "control": "ex-r-00108",
+      "sessions_per_configuration": 88,
+      "physical_results": 270,
+      "exact_reused_results": 0,
+      "physical_workout_replays": 23760,
+      "exact_reused_workout_results": 0,
+      "blockers": [],
+      "development_selection": {
+        "id": "ex-r-00108",
+        "mode": "running",
+        "preprocess": "p01",
+        "quality": "stock",
+        "correction": "adaptive_p02",
+        "estimator": "heading_joseph",
+        "reconstruction": "fritsch_carlson_s2",
+        "detector": "xu_observational",
+        "cadence": "source",
+        "length": "renaudin",
+        "motion": "gps_stationary",
+        "iod": "live_hmm",
+        "lane": "gnss",
+        "previous_cell": null
+      },
+      "pending_configurations": 0,
+      "execution_failures": 0,
+      "registered_interactions": 67,
+      "verified_interactions": 67,
+      "observed_dependency_signals": 0,
+      "observed_expansion_signals": 0,
+      "eligible_configurations": 240,
+      "ineligible_configurations": 30,
+      "ineligible_reasons": {
+        "moving_coverage": 30
+      },
+      "nondominated_configurations": 180,
+      "zero_loss_ties": 18,
+      "rank_ledger_sha256": "f970b5b350780795425c11c9e97df2f171ecae745f0efb39cd911e09c5cef163",
+      "archived_unified_application_parity_workouts": 88
+    },
+    "cycling": {
+      "registered": 1440,
+      "control": "ex-c-00162",
+      "sessions_per_configuration": 28,
+      "physical_results": 1440,
+      "exact_reused_results": 0,
+      "physical_workout_replays": 40320,
+      "exact_reused_workout_results": 0,
+      "blockers": [],
+      "development_selection": {
+        "id": "ex-c-00162",
+        "mode": "cycling",
+        "preprocess": "p01",
+        "quality": "stock",
+        "correction": "cartesian_native",
+        "estimator": "cartesian_cv",
+        "reconstruction": "monotone_pchip",
+        "motion": "gps_stationary",
+        "iod": "live_hmm",
+        "lane": "gnss_only",
+        "previous_cell": null
+      },
+      "pending_configurations": 0,
+      "execution_failures": 0,
+      "registered_interactions": 129,
+      "verified_interactions": 129,
+      "observed_dependency_signals": 0,
+      "observed_expansion_signals": 0,
+      "eligible_configurations": 1080,
+      "nondominated_configurations": 66,
+      "rank_ledger_sha256": "a10002df34433c96d207d8e8859e6dc4bb770f7171775d3a29cb49099a35bfc4",
+      "archived_unified_application_parity_workouts": 28,
+      "ineligible_configurations": 360,
+      "ineligible_reasons": {
+        "masked_reconstruction_coverage": 360
+      },
+      "zero_loss_ties": 6
+    }
+  },
+  "scheduler_live_sample": {
+    "scheduler_commit": "f519333",
+    "disjoint_assignments": true,
+    "memory_budget_gib": 30.0,
+    "reserved_gib": 28.0,
+    "actual_aggregate_rss_gib": 10.962600708007812,
+    "host_cpu_cores": 8.4755859375,
+    "physical_configuration_counts": {
+      "walking-a": 36,
+      "walking-b": 12,
+      "walking-c": 12,
+      "running-a": 3,
+      "running-b": 2,
+      "cycling": 1406
+    },
+    "process_failures": {},
+    "timestamp": "2026-12-03T16:15:43+07:00",
+    "host_pressure_level": 1,
+    "active_batches": [
+      {
+        "mode": "running",
+        "ids": [
+          "ex-r-12204",
+          "ex-r-05292"
+        ],
+        "peak_gib": 14.0,
+        "resident_gib": 5.025238037109375
+      },
+      {
+        "mode": "cycling",
+        "ids": [
+          "ex-c-01406",
+          "ex-c-01407",
+          "ex-c-01408",
+          "ex-c-01409"
+        ],
+        "peak_gib": 4.0,
+        "resident_gib": 2.209991455078125
+      },
+      {
+        "mode": "cycling",
+        "ids": [
+          "ex-c-01410",
+          "ex-c-01411",
+          "ex-c-01412",
+          "ex-c-01413"
+        ],
+        "peak_gib": 4.0,
+        "resident_gib": 1.4722747802734375
+      },
+      {
+        "mode": "cycling",
+        "ids": [
+          "ex-c-01414",
+          "ex-c-01415"
+        ],
+        "peak_gib": 3.0,
+        "resident_gib": 1.420654296875
+      },
+      {
+        "mode": "cycling",
+        "ids": [
+          "ex-c-01416",
+          "ex-c-01417"
+        ],
+        "peak_gib": 3.0,
+        "resident_gib": 0.834442138671875
+      }
+    ]
+  },
+  "scheduler_recovery_rollout": {
+    "scheduler_commit": "af4c9c9",
+    "memory_budget_gib": 30.0,
+    "admission_window_seconds": 20,
+    "reserved_gib_at_sample": 27.017074584960938,
+    "aggregate_rss_gib_at_sample": 8.182815551757812,
+    "process_failures": {}
+  },
+  "final_evidence_sha256": "6681567c13796b3fb528c2a41e4b96ea9ccb8f891b4a2147baf53908da8e7f0a",
+  "interactions_sha256": "30ea365ce4e3f038d939ef0deb5a217c36be845519092839c4c35afcfc67a102",
+  "campaign_status": "COMPLETE",
+  "total_registered": 2358,
+  "total_completed": 2358,
+  "total_workout_replays": 195624,
+  "total_interactions": 361
+}

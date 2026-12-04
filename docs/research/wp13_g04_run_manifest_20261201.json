@@ -1,0 +1,624 @@
+{
+  "wp": "WP-13",
+  "approval_commit": "2b75c282c246f9100769b49591f61375e2a756fc",
+  "authorizing_scope": "RESEARCH_EXECUTION_STATUS.md §5.5 WP-13",
+  "execution_pin": "2b75c282c246f9100769b49591f61375e2a756fc",
+  "runtime_paths_unchanged_from_protocol_pin": "5982ddfdd3d9a10970c7301502139972ea9628a8",
+  "tracked_tree_status_before_execution": "",
+  "frozen_at_utc": "2026-12-01T02:19:45.088028+00:00",
+  "frozen_driver_sha256": "29061f6dbeb20d692aa504173e3e7d91b0e5415723e2f6e7152d0ca90dc05080",
+  "tool_versions": {
+    "frameworkVersion": "3.47.1",
+    "channel": "stable",
+    "repositoryUrl": "https://github.com/flutter/flutter.git",
+    "frameworkRevision": "6655482ec06e547f90abf8ae7590466f4415978d",
+    "frameworkCommitDate": "2026-08-19 10:07:23 -0700",
+    "engineRevision": "5d531788691ec3404cac0cee66ead4007b177363",
+    "engineCommitDate": "2026-08-18 23:36:01.000Z",
+    "engineContentHash": "11d79658c444477b06513d32b52c8c4ccb7276b0",
+    "engineBuildDate": "2026-08-19 10:19:20.672",
+    "dartSdkVersion": "3.13.1",
+    "devToolsVersion": "2.60.0",
+    "flutterVersion": "3.47.1",
+    "flutterRoot": "/Users/baobungbu/development/flutter",
+    "host": "Darwin arm64",
+    "os": "ProductName:\t\tmacOS\nProductVersion:\t\t27.0.1\nBuildVersion:\t\t26A434"
+  },
+  "dependency_lock_sha256": "d3f84f2028e728244b963d9e56e761a1c7fbad5098709be40113c8b7a69e7101",
+  "input_sha256": {
+    "tooling/data/ciod/Data_Supporting_IOD_DL_MTSC_JIoT.csv": "46da63af4ee24190f7db0524a1ae3b8d685a11078548c8ece4489b1a751abfe1",
+    "tooling/data/har_pmd/public_iod_epochs.csv": "ca1b6f159d60dbf97dc39c032b1826420e2ca72a8d6563a18d0917441df50bd7",
+    "tooling/data/har_pmd/public_iod_epochs_night.csv": "ba2ef0de60877a0135e7e69d82ac0f5f65f087c5fd81fde067e5f5c2ca93a960",
+    "tooling/data/advio/public_iod_epochs.csv": "0722119aa3de3ecd9a156b584bdc1b8c02923e612cb259de117eb9acdb0bdd6b",
+    "tooling/data/advio/public_iod_epochs_night.csv": "d25cb02245891a6382e7ce31538c34cb5248e76dc9eba95e3afe899d9e547bea",
+    "assets/models/iod/cap_alstm_4ch_mobile_w12_wbce.json": "02a9a1b0f012634a4de828f62a57c63df043874c49ec23a1a7270676be84c3d8",
+    "assets/models/iod/cap_alstm_3ch_ios_lightfree_w12_wbce.json": "39d9f0c67ef48e8fbb270426ba4eaede1b40e72999e5b0dce37009d720622c91",
+    "tooling/data/cap_alstm_weights/parity_cap_alstm_3ch_ios_lightfree_w12_wbce.json": "4b400b434a219c57c7ef02005386c783eda662160b93ebf5def02ebd110f27d4"
+  },
+  "tracked_runner_sha256": {
+    "test/wp01_sensor_contract_test.dart": "288a0393fd2847ab4f88e9ea6355d8c146a2539cc5c13c41d1bf52fa34d308a1",
+    "test/ios_multisensor_iod_test.dart": "42ad955bcf18ba2f64512949acfaf80d898b09149ce37543b2372d23aad55ec2",
+    "test/iod_live_input_policy_test.dart": "bca68b8e9de4490159c11055af482b38d8d9916e77c9e32d0a4d5564cd61397d",
+    "test/iod_workout_integration_test.dart": "de01c7ba75b1983211a5d8e4b43e846939d9525e6631b28c5d6a5f2e7481058a",
+    "test/iod_cap_alstm_parity_test.dart": "9dfc90c7c665486f5f70e08c896a1769a2c44b8345effd92ac424d5c33a9cf80",
+    "test/iod_cross_platform_public_benchmark_test.dart": "57e40fef78cd9c765f2ebc9ac80c0a8f57e96ef35296782551a329f973d6f1a6",
+    "test/helpers/iod/public_iod_replay.dart": "f7e4d14b71a3a541de4fbcf1892fc0d90243c04942cb8981ac8cde663b64b8bd",
+    "test/helpers/iod/ciod_dataset_adapter.dart": "c75fcd2aad4800656b2da3cdbb51da678f60d0e5745023e23947512b48e27a32"
+  },
+  "membership": {
+    "ciod": {
+      "source": "10.17863/CAM.82668",
+      "train_sessions_not_scored": "00–59",
+      "validation_sessions_not_scored": "60–71",
+      "historical_test_sessions": "72–84 inclusive, zero-based",
+      "eligible_epochs": 201731,
+      "scores_grouped_by": "session",
+      "recording_membership": [
+        {
+          "public_recording_index": 72,
+          "label_counts": {
+            "indoor": 11706,
+            "outdoor": 5475
+          }
+        },
+        {
+          "public_recording_index": 73,
+          "label_counts": {
+            "indoor": 17725,
+            "outdoor": 9246
+          }
+        },
+        {
+          "public_recording_index": 74,
+          "label_counts": {
+            "indoor": 13427,
+            "outdoor": 3236
+          }
+        },
+        {
+          "public_recording_index": 75,
+          "label_counts": {
+            "indoor": 2169,
+            "outdoor": 2670
+          }
+        },
+        {
+          "public_recording_index": 76,
+          "label_counts": {
+            "indoor": 8113,
+            "outdoor": 2945
+          }
+        },
+        {
+          "public_recording_index": 77,
+          "label_counts": {
+            "indoor": 2434,
+            "outdoor": 7462
+          }
+        },
+        {
+          "public_recording_index": 78,
+          "label_counts": {
+            "outdoor": 2139,
+            "indoor": 5192
+          }
+        },
+        {
+          "public_recording_index": 79,
+          "label_counts": {
+            "indoor": 19434,
+            "outdoor": 20828
+          }
+        },
+        {
+          "public_recording_index": 80,
+          "label_counts": {
+            "indoor": 12444,
+            "outdoor": 5738
+          }
+        },
+        {
+          "public_recording_index": 81,
+          "label_counts": {
+            "indoor": 2349,
+            "outdoor": 6011
+          }
+        },
+        {
+          "public_recording_index": 82,
+          "label_counts": {
+            "outdoor": 4743,
+            "indoor": 8317
+          }
+        },
+        {
+          "public_recording_index": 83,
+          "label_counts": {
+            "indoor": 5972,
+            "outdoor": 4941
+          }
+        },
+        {
+          "public_recording_index": 84,
+          "label_counts": {
+            "indoor": 9682,
+            "outdoor": 7333
+          }
+        }
+      ]
+    },
+    "har_pmd": {
+      "source": "10.5281/zenodo.7939223 v2, frozen P0 derived CSV",
+      "recordings": 52,
+      "clusters": 13,
+      "eligible_epochs": 31250,
+      "recording_membership": [
+        {
+          "public_recording_id": "11_still_indoor",
+          "cluster": "11",
+          "label_counts": {
+            "indoor": 601
+          }
+        },
+        {
+          "public_recording_id": "11_still_outdoor",
+          "cluster": "11",
+          "label_counts": {
+            "outdoor": 601
+          }
+        },
+        {
+          "public_recording_id": "11_walking_indoor",
+          "cluster": "11",
+          "label_counts": {
+            "indoor": 601
+          }
+        },
+        {
+          "public_recording_id": "11_walking_outdoor",
+          "cluster": "11",
+          "label_counts": {
+            "outdoor": 601
+          }
+        },
+        {
+          "public_recording_id": "19_still_indoor",
+          "cluster": "19",
+          "label_counts": {
+            "indoor": 601
+          }
+        },
+        {
+          "public_recording_id": "19_still_outdoor",
+          "cluster": "19",
+          "label_counts": {
+            "outdoor": 601
+          }
+        },
+        {
+          "public_recording_id": "19_walking_indoor",
+          "cluster": "19",
+          "label_counts": {
+            "indoor": 599
+          }
+        },
+        {
+          "public_recording_id": "19_walking_outdoor",
+          "cluster": "19",
+          "label_counts": {
+            "outdoor": 601
+          }
+        },
+        {
+          "public_recording_id": "1_still_indoor",
+          "cluster": "1",
+          "label_counts": {
+            "indoor": 601
+          }
+        },
+        {
+          "public_recording_id": "1_still_outdoor",
+          "cluster": "1",
+          "label_counts": {
+            "outdoor": 601
+          }
+        },
+        {
+          "public_recording_id": "1_walking_indoor",
+          "cluster": "1",
+          "label_counts": {
+            "indoor": 601
+          }
+        },
+        {
+          "public_recording_id": "1_walking_outdoor",
+          "cluster": "1",
+          "label_counts": {
+            "outdoor": 601
+          }
+        },
+        {
+          "public_recording_id": "20_still_indoor",
+          "cluster": "20",
+          "label_counts": {
+            "indoor": 601
+          }
+        },
+        {
+          "public_recording_id": "20_still_outdoor",
+          "cluster": "20",
+          "label_counts": {
+            "outdoor": 601
+          }
+        },
+        {
+          "public_recording_id": "20_walking_indoor",
+          "cluster": "20",
+          "label_counts": {
+            "indoor": 601
+          }
+        },
+        {
+          "public_recording_id": "20_walking_outdoor",
+          "cluster": "20",
+          "label_counts": {
+            "outdoor": 601
+          }
+        },
+        {
+          "public_recording_id": "22_still_indoor",
+          "cluster": "22",
+          "label_counts": {
+            "indoor": 601
+          }
+        },
+        {
+          "public_recording_id": "22_still_outdoor",
+          "cluster": "22",
+          "label_counts": {
+            "outdoor": 601
+          }
+        },
+        {
+          "public_recording_id": "22_walking_indoor",
+          "cluster": "22",
+          "label_counts": {
+            "indoor": 601
+          }
+        },
+        {
+          "public_recording_id": "22_walking_outdoor",
+          "cluster": "22",
+          "label_counts": {
+            "outdoor": 601
+          }
+        },
+        {
+          "public_recording_id": "28_still_indoor",
+          "cluster": "28",
+          "label_counts": {
+            "indoor": 601
+          }
+        },
+        {
+          "public_recording_id": "28_still_outdoor",
+          "cluster": "28",
+          "label_counts": {
+            "outdoor": 601
+          }
+        },
+        {
+          "public_recording_id": "28_walking_indoor",
+          "cluster": "28",
+          "label_counts": {
+            "indoor": 601
+          }
+        },
+        {
+          "public_recording_id": "28_walking_outdoor",
+          "cluster": "28",
+          "label_counts": {
+            "outdoor": 601
+          }
+        },
+        {
+          "public_recording_id": "2_still_indoor",
+          "cluster": "2",
+          "label_counts": {
+            "indoor": 601
+          }
+        },
+        {
+          "public_recording_id": "2_still_outdoor",
+          "cluster": "2",
+          "label_counts": {
+            "outdoor": 601
+          }
+        },
+        {
+          "public_recording_id": "2_walking_indoor",
+          "cluster": "2",
+          "label_counts": {
+            "indoor": 601
+          }
+        },
+        {
+          "public_recording_id": "2_walking_outdoor",
+          "cluster": "2",
+          "label_counts": {
+            "outdoor": 601
+          }
+        },
+        {
+          "public_recording_id": "32_still_indoor",
+          "cluster": "32",
+          "label_counts": {
+            "indoor": 601
+          }
+        },
+        {
+          "public_recording_id": "32_still_outdoor",
+          "cluster": "32",
+          "label_counts": {
+            "outdoor": 601
+          }
+        },
+        {
+          "public_recording_id": "32_walking_indoor",
+          "cluster": "32",
+          "label_counts": {
+            "indoor": 601
+          }
+        },
+        {
+          "public_recording_id": "32_walking_outdoor",
+          "cluster": "32",
+          "label_counts": {
+            "outdoor": 601
+          }
+        },
+        {
+          "public_recording_id": "39_still_indoor",
+          "cluster": "39",
+          "label_counts": {
+            "indoor": 601
+          }
+        },
+        {
+          "public_recording_id": "39_still_outdoor",
+          "cluster": "39",
+          "label_counts": {
+            "outdoor": 601
+          }
+        },
+        {
+          "public_recording_id": "39_walking_indoor",
+          "cluster": "39",
+          "label_counts": {
+            "indoor": 601
+          }
+        },
+        {
+          "public_recording_id": "39_walking_outdoor",
+          "cluster": "39",
+          "label_counts": {
+            "outdoor": 601
+          }
+        },
+        {
+          "public_recording_id": "45_still_indoor",
+          "cluster": "45",
+          "label_counts": {
+            "indoor": 601
+          }
+        },
+        {
+          "public_recording_id": "45_still_outdoor",
+          "cluster": "45",
+          "label_counts": {
+            "outdoor": 601
+          }
+        },
+        {
+          "public_recording_id": "45_walking_indoor",
+          "cluster": "45",
+          "label_counts": {
+            "indoor": 601
+          }
+        },
+        {
+          "public_recording_id": "45_walking_outdoor",
+          "cluster": "45",
+          "label_counts": {
+            "outdoor": 601
+          }
+        },
+        {
+          "public_recording_id": "54_still_indoor",
+          "cluster": "54",
+          "label_counts": {
+            "indoor": 601
+          }
+        },
+        {
+          "public_recording_id": "54_still_outdoor",
+          "cluster": "54",
+          "label_counts": {
+            "outdoor": 601
+          }
+        },
+        {
+          "public_recording_id": "54_walking_indoor",
+          "cluster": "54",
+          "label_counts": {
+            "indoor": 601
+          }
+        },
+        {
+          "public_recording_id": "54_walking_outdoor",
+          "cluster": "54",
+          "label_counts": {
+            "outdoor": 601
+          }
+        },
+        {
+          "public_recording_id": "78_still_indoor",
+          "cluster": "78",
+          "label_counts": {
+            "indoor": 601
+          }
+        },
+        {
+          "public_recording_id": "78_still_outdoor",
+          "cluster": "78",
+          "label_counts": {
+            "outdoor": 601
+          }
+        },
+        {
+          "public_recording_id": "78_walking_indoor",
+          "cluster": "78",
+          "label_counts": {
+            "indoor": 601
+          }
+        },
+        {
+          "public_recording_id": "78_walking_outdoor",
+          "cluster": "78",
+          "label_counts": {
+            "outdoor": 601
+          }
+        },
+        {
+          "public_recording_id": "9_still_indoor",
+          "cluster": "9",
+          "label_counts": {
+            "indoor": 601
+          }
+        },
+        {
+          "public_recording_id": "9_still_outdoor",
+          "cluster": "9",
+          "label_counts": {
+            "outdoor": 601
+          }
+        },
+        {
+          "public_recording_id": "9_walking_indoor",
+          "cluster": "9",
+          "label_counts": {
+            "indoor": 601
+          }
+        },
+        {
+          "public_recording_id": "9_walking_outdoor",
+          "cluster": "9",
+          "label_counts": {
+            "outdoor": 601
+          }
+        }
+      ],
+      "night_same_rows_except_daytime": true
+    },
+    "advio": {
+      "source": "10.5281/zenodo.1476931 v3, frozen P0 derived CSV",
+      "recordings": 8,
+      "clusters": 8,
+      "eligible_epochs": 1619,
+      "recording_membership": [
+        {
+          "public_recording_id": "advio-07",
+          "cluster": "advio-07",
+          "label_counts": {
+            "indoor": 96
+          }
+        },
+        {
+          "public_recording_id": "advio-12",
+          "cluster": "advio-12",
+          "label_counts": {
+            "indoor": 115
+          }
+        },
+        {
+          "public_recording_id": "advio-15",
+          "cluster": "advio-15",
+          "label_counts": {
+            "indoor": 52
+          }
+        },
+        {
+          "public_recording_id": "advio-19",
+          "cluster": "advio-19",
+          "label_counts": {
+            "indoor": 143
+          }
+        },
+        {
+          "public_recording_id": "advio-20",
+          "cluster": "advio-20",
+          "label_counts": {
+            "outdoor": 303
+          }
+        },
+        {
+          "public_recording_id": "advio-21",
+          "cluster": "advio-21",
+          "label_counts": {
+            "outdoor": 318
+          }
+        },
+        {
+          "public_recording_id": "advio-22",
+          "cluster": "advio-22",
+          "label_counts": {
+            "outdoor": 386
+          }
+        },
+        {
+          "public_recording_id": "advio-23",
+          "cluster": "advio-23",
+          "label_counts": {
+            "outdoor": 206
+          }
+        }
+      ],
+      "night_same_rows_except_daytime": true
+    },
+    "cap_parity": {
+      "vector_order": "recorded order",
+      "count": 500,
+      "role": "exposed numerical reference fixture"
+    },
+    "protected": []
+  },
+  "alignment": "Exactly the same ordered eligible epochs and membership per paired arm; reset at recording boundary. CIOD one-second synthetic sequence time, external cached elapsed seconds (no iPhone wall clock). Published labels consumed only after inference. Day/night differ by timestamp-independent day flag alone.",
+  "frozen_arms": {
+    "ciod": [
+      "iOS light-free mag/acc/day matched",
+      "Android mask control"
+    ],
+    "har_pmd": [
+      "iOS light-free mag/acc/day matched",
+      "Android mask control",
+      "night flag versions of both"
+    ],
+    "advio": [
+      "iOS full app with captured location and pressure when present; CAP unchanged and unmatched",
+      "existing joint GPS/pressure removal for matched iOS comparison",
+      "night flag versions of both"
+    ],
+    "parameters": "Current liveMobile exact code constants at execution pin; 3ch/4ch CAP exact stored checkpoint scalers/weights/thresholds and 12-epoch window; no parameter fitting, threshold search or new masks."
+  },
+  "metric": "Pooled labeled-epoch macro-F1 and paired delta, class recall, accuracy, coverage, counts by scenario; unknown included as FN for true class; 2,000 fixed paired cluster bootstrap draws, seed 20261128 and omitted undefined draws. Existing runner exports scenario counts and cluster bootstrap, not cluster/recording predictions.",
+  "tolerances": {
+    "cap_500_window_parity": "<=1e-5 absolute normalized inputs/logits/probabilities and exact class parity",
+    "stock_contract": "exact flags, type and branching; fixture-specific arithmetic tolerances only",
+    "statistical_adoption_margin": "blocked"
+  },
+  "exclusions": [
+    "No nonregistered data, WP-13 R2 additions, novel masks, new baseline classifiers, CAP training, protected scoring, doorway/physical timing or candidate adoption."
+  ],
+  "commands": "#!/bin/sh\nset -u\ncd /tmp/aetron-g04/wp13-run || exit 1\nout=/tmp/aetron-g04/wp13-output\nflutter=\"$HOME/development/flutter/bin/flutter\"\nunset AETRON_CIOD_CSV AETRON_HAR_PMD_EPOCHS AETRON_ADVIO_EPOCHS\nunset AETRON_IOD_WEIGHTS_DIR AETRON_IOD_REPORT_DIR\nrun() {\n  name=$1\n  shift\n  date -u '+%FT%TZ' > \"$out/$name.started\"\n  \"$@\" >\"$out/$name.jsonl\" 2>\"$out/$name.stderr\"\n  printf '%s\\n' \"$?\" > \"$out/$name.exit\"\n  date -u '+%FT%TZ' > \"$out/$name.finished\"\n}\nrun stock \"$flutter\" test --no-pub --concurrency=1 --reporter=json \\\n  --dart-define=FLOWFIT_DEBUG_LOCATION=false \\\n  test/wp01_sensor_contract_test.dart test/ios_multisensor_iod_test.dart \\\n  test/iod_live_input_policy_test.dart test/iod_workout_integration_test.dart\nrun parity \"$flutter\" test --no-pub --concurrency=1 --reporter=json \\\n  test/iod_cap_alstm_parity_test.dart \\\n  --plain-name 'Parity <= 1e-5 for cap_alstm_3ch_ios_lightfree_w12_wbce (500 held-out CIOD windows)'\nAETRON_CIOD_CSV=tooling/data/ciod/Data_Supporting_IOD_DL_MTSC_JIoT.csv \\\nAETRON_HAR_PMD_EPOCHS=tooling/data/har_pmd/public_iod_epochs.csv \\\nAETRON_ADVIO_EPOCHS=tooling/data/advio/public_iod_epochs.csv \\\nAETRON_IOD_REPORT_DIR=\"$out/day\" \\\nrun exposed_day \"$flutter\" test --no-pub --concurrency=1 --reporter=json \\\n  test/iod_cross_platform_public_benchmark_test.dart\nAETRON_HAR_PMD_EPOCHS=tooling/data/har_pmd/public_iod_epochs_night.csv \\\nAETRON_ADVIO_EPOCHS=tooling/data/advio/public_iod_epochs_night.csv \\\nAETRON_IOD_REPORT_DIR=\"$out/night\" \\\nrun exposed_night \"$flutter\" test --no-pub --concurrency=1 --reporter=json \\\n  test/iod_cross_platform_public_benchmark_test.dart \\\n  --name 'Public IOD replay on (har_pmd|advio)'\ngit status --porcelain=v1 > \"$out/tracked-tree-post-run.txt\"\n",
+  "output_location": "/tmp/aetron-g04/wp13-output"
+}

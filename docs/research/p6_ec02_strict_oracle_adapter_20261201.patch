@@ -1,0 +1,7 @@
+--- a/test/wp12_record_causal_replay_test.dart
++++ b/test/wp12_record_causal_replay_test.dart
+@@ -644,0 +645 @@
++            // The late Oak interval was captured during plugin ownership.
+@@ -646 +647 @@
+-                state.movingTimeSeconds == 4 &&
++                state.movingTimeSeconds == 2 &&

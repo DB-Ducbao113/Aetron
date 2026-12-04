@@ -11,7 +11,9 @@ import 'package:fitness_exercise_application/features/history/presentation/widge
 import 'package:fitness_exercise_application/features/settings/presentation/providers/settings_preferences_providers.dart';
 import 'package:fitness_exercise_application/features/shell/presentation/providers/main_tab_controller_provider.dart';
 import 'package:fitness_exercise_application/features/shell/presentation/widgets/aetron_bottom_bar.dart';
+import 'package:fitness_exercise_application/shared/formatters/workout_formatters.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/scientific_result_metadata.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/providers/workout_providers.dart';
 import 'package:fitness_exercise_application/shared/aetron/aetron_ui.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
@@ -86,22 +88,37 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
 
   HistorySummaryData _computeSummary(List<WorkoutSession> workouts) {
     var totalDist = 0.0;
-    var totalDuration = 0;
-    var totalCalories = 0;
+    var totalDurationMs = 0;
+    var hasPace = true;
+    int? totalCalories = 0;
     var totalSteps = 0;
 
     for (final w in workouts) {
       final validDist = w.distanceKm;
       totalDist += validDist;
-      totalDuration += w.durationSec;
-      totalCalories += w.caloriesKcal.round();
+      final measurement = w.measurementCoverage;
+      totalDurationMs +=
+          measurement.coverage?.elapsedActiveMs ??
+          w.durationSec * Duration.millisecondsPerSecond;
+      final calories = w.displayCaloriesKcal;
+      totalCalories = calories != null && totalCalories != null
+          ? totalCalories + calories.round()
+          : null;
+      hasPace =
+          hasPace &&
+          !measurement.isMalformed &&
+          WorkoutFormatters.isMetricAvailable(
+            measurement.coverage?.metricAvailability.avgPace,
+          );
       totalSteps += w.steps;
     }
 
     return HistorySummaryData(
       workouts: workouts.length,
       distanceKm: totalDist,
-      durationSec: totalDuration,
+      durationSec: totalDurationMs ~/ Duration.millisecondsPerSecond,
+      elapsedActiveMs: totalDurationMs,
+      hasPace: hasPace,
       calories: totalCalories,
       steps: totalSteps,
     );
@@ -219,7 +236,9 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                             switchInCurve: Curves.easeOutCubic,
                             switchOutCurve: Curves.easeInCubic,
                             child: KineticHistoryTelemetryBento(
-                              key: ValueKey('telemetry_${range.name}_$activityFilter'),
+                              key: ValueKey(
+                                'telemetry_${range.name}_$activityFilter',
+                              ),
                               summary: summary,
                               useMetricUnits: useMetricUnits,
                               currentLang: currentLang,
@@ -303,7 +322,9 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                                 currentLang == AppLanguage.vi
                                     ? 'Thử lại'
                                     : 'Retry',
-                                style: KineticTypography.label.copyWith(color: colors.primary),
+                                style: KineticTypography.label.copyWith(
+                                  color: colors.primary,
+                                ),
                               ),
                             ),
                           ],

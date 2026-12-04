@@ -2,9 +2,7 @@ import 'dart:collection';
 import 'dart:math' as math;
 
 /// Causal Running adaptation of Xu et al. (2022), DOI 10.3390/rs14122926,
-/// sections 2–3 and Table 1, paired with Skog et al. (IEEE TBME 2010, Eq. 13,
-/// doi:10.1109/TBME.2010.2060723) Magnitude-Variance Zero-Velocity GLRT
-/// (T_MV < gamma_MV) to reject stationary stance and resting hand-sway.
+/// sections 2–3 and Table 1.
 /// Fixed 50 Hz grid approximates the paper's ~5 s/256 samples, with explicit
 /// bounded delay for centered filtering and cross-window peak confirmation.
 /// No coefficients fitted to Group 3.
@@ -12,11 +10,11 @@ class XuRunningStepDetector {
   static const periodUs = 20000;
   static const _maxGapUs = 250000;
   static const _window = 50;
+  // WP08/WP09 fixed FIR-minus-mean bound for low-amplitude sensor noise.
+  static const _minNoiseContrastMs2 = 0.08174224971368503;
 
-  /// Skog et al. (2010, Eq. 13) Magnitude-Variance GLRT stationary threshold
-  /// for running (sigma_a >= 0.80 m/s² -> gamma_MV = 0.64 (m/s²)²).
-  static const _zuptMvGamma = 0.64;
   static final _fir = _coefficients();
+  final bool _filterLowContrast;
   final _raw = ListQueue<double>(15);
   final _spectrum = ListQueue<double>(256);
   final _points = <({int time, double fir, double mean})>[];
@@ -25,6 +23,11 @@ class XuRunningStepDetector {
   int _pendingInterval = 286000;
   int _lastSpectrumTime = -1000000000;
   double? _frequency;
+
+  XuRunningStepDetector() : _filterLowContrast = true;
+
+  /// Pre-B04.4 comparator for the existing historical replay protocols.
+  XuRunningStepDetector.legacyReplay() : _filterLowContrast = false;
 
   static List<double> _coefficients() {
     final taps = List.generate(11, (i) {
@@ -100,24 +103,6 @@ class XuRunningStepDetector {
     // final eligible peak, or two samples forward when none is present.
     if (_points.length < _window + 2) return;
 
-    // Skog et al. (IEEE TBME 2010, Eq. 13) Magnitude-Variance GLRT over 1s window:
-    // T_MV = (1/W) * sum((fir_i - mean)^2) < gamma_MV indicates zero-velocity stance.
-    var sumFir = 0.0;
-    for (var i = 1; i <= _window; i++) {
-      sumFir += _points[i].fir;
-    }
-    final meanFir = sumFir / _window;
-    var varFir = 0.0;
-    for (var i = 1; i <= _window; i++) {
-      final d = _points[i].fir - meanFir;
-      varFir += d * d;
-    }
-    varFir /= _window;
-    final isStationary = varFir < _zuptMvGamma;
-    if (isStationary) {
-      _pendingTime = null;
-    }
-
     final frequency = _frequency;
     final interference = frequency != null && frequency > 3.5;
     final interval = frequency != null && frequency < 1.8 ? 333000 : 286000;
@@ -136,13 +121,15 @@ class XuRunningStepDetector {
     var last = 0;
     for (var i = 1; i <= _window; i++) {
       final p = _points[i];
-      if (!isStationary &&
-          !interference &&
+      if (!interference &&
           p.fir > threshold + 1e-6 &&
           p.fir > _points[i - 1].fir &&
           p.fir >= _points[i + 1].fir) {
-        _offer(p.time, p.fir, interval, events);
         last = i;
+        // Keep the scan frontier even when a peak is too weak to be offered.
+        if (!_filterLowContrast || p.fir - p.mean >= _minNoiseContrastMs2) {
+          _offer(p.time, p.fir, interval, events);
+        }
       }
     }
     final advance = last == 0 ? 2 : last;

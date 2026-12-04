@@ -1,0 +1,1762 @@
+{
+  "status": "PROPOSED_G04_ADDENDUM_NO_EXECUTION",
+  "base_commit": "2b75c282c246f9100769b49591f61375e2a756fc",
+  "origin_utc": "2026-11-30T00:00:00.000Z",
+  "clocks": {
+    "wall": "origin_utc + receipt_ms",
+    "monotonic": "receipt_ms since start",
+    "source_capture": "origin_utc + capture_ms where supplied",
+    "ordering": "advance timer and microtask scheduler through receipt_ms, inject events in array order, then drain only due microtasks and snapshot",
+    "timer_order": "production registration order inside each case; snapshot after all callbacks due at checkpoint"
+  },
+  "defaults": {
+    "gps": {
+      "lat": 10.0,
+      "lon": 106.0,
+      "altitude_m": 10.0,
+      "hacc_m": 5.0,
+      "vacc_m": 3.0,
+      "speed_ms": 2.0,
+      "speed_accuracy_ms": 0.2,
+      "course_deg": 0.0,
+      "course_accuracy_deg": 5.0
+    },
+    "step_values": "delta fields describe delivered increments; native/plugin counts are separately specified cumulative values; sum delivered increments within source epochs to build adapter DTO",
+    "metadata": "apply overrides then omissions; preserve raw absence before any documented bridge/adapter projection; the string NaN maps to IEEE quiet NaN only at the native/channel boundary",
+    "pending": "evaluator metadata only unless there is an existing published adapter event"
+  },
+  "cases": [
+    {
+      "id": "C01-batch",
+      "mode": "Walking",
+      "events": [
+        {
+          "receipt_ms": 0,
+          "kind": "start_step_only",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 9900,
+          "kind": "step_delivery",
+          "capture_ms": 9900,
+          "delta_steps": 20,
+          "source": "oak"
+        },
+        {
+          "receipt_ms": 10900,
+          "kind": "step_delivery",
+          "capture_ms": 10900,
+          "delta_steps": 0,
+          "source": "oak"
+        },
+        {
+          "receipt_ms": 11900,
+          "kind": "step_delivery",
+          "capture_ms": 11900,
+          "delta_steps": 0,
+          "source": "oak"
+        },
+        {
+          "receipt_ms": 12001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 12900,
+          "kind": "step_delivery",
+          "capture_ms": 12900,
+          "delta_steps": 0,
+          "source": "oak"
+        },
+        {
+          "receipt_ms": 12999,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 13001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 13900,
+          "kind": "step_delivery",
+          "capture_ms": 13900,
+          "delta_steps": 0,
+          "source": "oak"
+        },
+        {
+          "receipt_ms": 14900,
+          "kind": "step_delivery",
+          "capture_ms": 14900,
+          "delta_steps": 0,
+          "source": "oak"
+        },
+        {
+          "receipt_ms": 15900,
+          "kind": "step_delivery",
+          "capture_ms": 15900,
+          "delta_steps": 0,
+          "source": "oak"
+        },
+        {
+          "receipt_ms": 16900,
+          "kind": "step_delivery",
+          "capture_ms": 16900,
+          "delta_steps": 0,
+          "source": "oak"
+        },
+        {
+          "receipt_ms": 17900,
+          "kind": "step_delivery",
+          "capture_ms": 17900,
+          "delta_steps": 0,
+          "source": "oak"
+        },
+        {
+          "receipt_ms": 17999,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 18001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 18900,
+          "kind": "step_delivery",
+          "capture_ms": 18900,
+          "delta_steps": 0,
+          "source": "oak"
+        },
+        {
+          "receipt_ms": 19899,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 19900,
+          "kind": "step_delivery",
+          "capture_ms": 19900,
+          "delta_steps": 20,
+          "source": "oak"
+        },
+        {
+          "receipt_ms": 19901,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 20001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 21010,
+          "kind": "stop",
+          "capture_ms": null
+        }
+      ]
+    },
+    {
+      "id": "C01-immediate-control",
+      "mode": "Walking",
+      "events": [
+        {
+          "receipt_ms": 0,
+          "kind": "start_step_only",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 9900,
+          "kind": "step_delivery",
+          "capture_ms": 9900,
+          "delta_steps": 20,
+          "source": "oak"
+        },
+        {
+          "receipt_ms": 10900,
+          "kind": "step_delivery",
+          "capture_ms": 10900,
+          "delta_steps": 2,
+          "source": "immediate_test_double"
+        },
+        {
+          "receipt_ms": 11900,
+          "kind": "step_delivery",
+          "capture_ms": 11900,
+          "delta_steps": 2,
+          "source": "immediate_test_double"
+        },
+        {
+          "receipt_ms": 12001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 12900,
+          "kind": "step_delivery",
+          "capture_ms": 12900,
+          "delta_steps": 2,
+          "source": "immediate_test_double"
+        },
+        {
+          "receipt_ms": 12999,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 13001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 13900,
+          "kind": "step_delivery",
+          "capture_ms": 13900,
+          "delta_steps": 2,
+          "source": "immediate_test_double"
+        },
+        {
+          "receipt_ms": 14900,
+          "kind": "step_delivery",
+          "capture_ms": 14900,
+          "delta_steps": 2,
+          "source": "immediate_test_double"
+        },
+        {
+          "receipt_ms": 15900,
+          "kind": "step_delivery",
+          "capture_ms": 15900,
+          "delta_steps": 2,
+          "source": "immediate_test_double"
+        },
+        {
+          "receipt_ms": 16900,
+          "kind": "step_delivery",
+          "capture_ms": 16900,
+          "delta_steps": 2,
+          "source": "immediate_test_double"
+        },
+        {
+          "receipt_ms": 17900,
+          "kind": "step_delivery",
+          "capture_ms": 17900,
+          "delta_steps": 2,
+          "source": "immediate_test_double"
+        },
+        {
+          "receipt_ms": 17999,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 18001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 18900,
+          "kind": "step_delivery",
+          "capture_ms": 18900,
+          "delta_steps": 2,
+          "source": "immediate_test_double"
+        },
+        {
+          "receipt_ms": 19899,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 19900,
+          "kind": "step_delivery",
+          "capture_ms": 19900,
+          "delta_steps": 2,
+          "source": "immediate_test_double"
+        },
+        {
+          "receipt_ms": 19901,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 20001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 21010,
+          "kind": "stop",
+          "capture_ms": null
+        }
+      ]
+    },
+    {
+      "id": "C02-real-stop",
+      "mode": "Walking",
+      "events": [
+        {
+          "receipt_ms": 0,
+          "kind": "start_step_only",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 9900,
+          "kind": "step_delivery",
+          "capture_ms": 9900,
+          "delta_steps": 20,
+          "source": "oak"
+        },
+        {
+          "receipt_ms": 12001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 13001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 18001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 19900,
+          "kind": "step_delivery",
+          "capture_ms": 19900,
+          "delta_steps": 7,
+          "source": "oak"
+        },
+        {
+          "receipt_ms": 19901,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 20001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 21010,
+          "kind": "stop",
+          "capture_ms": null
+        }
+      ]
+    },
+    {
+      "id": "C02-manual-pause",
+      "mode": "Walking",
+      "events": [
+        {
+          "receipt_ms": 0,
+          "kind": "start_step_only",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 9900,
+          "kind": "step_delivery",
+          "capture_ms": 9900,
+          "delta_steps": 20,
+          "source": "oak"
+        },
+        {
+          "receipt_ms": 14500,
+          "kind": "pause",
+          "capture_ms": null,
+          "flush_returns_steps": 7,
+          "flush_capture_ms": 14450
+        },
+        {
+          "receipt_ms": 14501,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 14900,
+          "kind": "step_delivery",
+          "capture_ms": 14700,
+          "delta_steps": 4,
+          "source": "oak"
+        },
+        {
+          "receipt_ms": 15001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 17500,
+          "kind": "resume",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 17900,
+          "kind": "step_delivery",
+          "capture_ms": 17400,
+          "delta_steps": 4,
+          "source": "oak"
+        },
+        {
+          "receipt_ms": 18900,
+          "kind": "step_delivery",
+          "capture_ms": 18800,
+          "delta_steps": 3,
+          "source": "oak"
+        },
+        {
+          "receipt_ms": 18901,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 19001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 19500,
+          "kind": "stop",
+          "capture_ms": null,
+          "flush_returns_steps": 2,
+          "flush_capture_ms": 19450
+        },
+        {
+          "receipt_ms": 19501,
+          "kind": "checkpoint",
+          "capture_ms": null
+        }
+      ]
+    },
+    {
+      "id": "C03-running-xu",
+      "mode": "Running",
+      "events": [
+        {
+          "receipt_ms": 0,
+          "kind": "start",
+          "capture_ms": null,
+          "native_permission": "bridge_error",
+          "plugin_available": false,
+          "detector": "xu"
+        },
+        {
+          "receipt_ms": 100,
+          "kind": "gps",
+          "capture_ms": 100
+        },
+        {
+          "receipt_ms": 1000,
+          "kind": "fixture_select_step_fallback",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 1990,
+          "kind": "step_delivery",
+          "capture_ms": 1800,
+          "delta_steps": 5,
+          "source": "xu"
+        },
+        {
+          "receipt_ms": 2990,
+          "kind": "step_delivery",
+          "capture_ms": 1800,
+          "delta_steps": 0,
+          "source": "xu"
+        },
+        {
+          "receipt_ms": 3990,
+          "kind": "step_delivery",
+          "capture_ms": 1700,
+          "delta_steps": 0,
+          "source": "xu"
+        },
+        {
+          "receipt_ms": 4001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 5001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 8001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 9100,
+          "kind": "stop",
+          "capture_ms": null,
+          "pending_xu_frames": 40
+        },
+        {
+          "receipt_ms": 9101,
+          "kind": "checkpoint",
+          "capture_ms": null
+        }
+      ]
+    },
+    {
+      "id": "C03-running-native-plugin",
+      "mode": "Running",
+      "events": [
+        {
+          "receipt_ms": 0,
+          "kind": "start",
+          "capture_ms": null,
+          "native_permission": "bridge_error",
+          "plugin_available": true
+        },
+        {
+          "receipt_ms": 100,
+          "kind": "gps",
+          "capture_ms": 100
+        },
+        {
+          "receipt_ms": 1000,
+          "kind": "fixture_select_step_fallback",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 1990,
+          "kind": "plugin_cumulative",
+          "capture_ms": 1800,
+          "count": 100
+        },
+        {
+          "receipt_ms": 2990,
+          "kind": "plugin_cumulative",
+          "capture_ms": 2800,
+          "count": 105
+        },
+        {
+          "receipt_ms": 3990,
+          "kind": "plugin_cumulative",
+          "capture_ms": 2800,
+          "count": 105
+        },
+        {
+          "receipt_ms": 4001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 4990,
+          "kind": "plugin_cumulative",
+          "capture_ms": 1700,
+          "count": 103
+        },
+        {
+          "receipt_ms": 5001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 6001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 10001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 11010,
+          "kind": "stop",
+          "capture_ms": null
+        }
+      ]
+    },
+    {
+      "id": "C04-walking-A-B",
+      "mode": "Walking",
+      "events": [
+        {
+          "receipt_ms": 0,
+          "kind": "start_gps",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 900,
+          "kind": "gps",
+          "capture_ms": 900
+        },
+        {
+          "receipt_ms": 1900,
+          "kind": "gps",
+          "capture_ms": 1900,
+          "lat": 10.00002
+        },
+        {
+          "receipt_ms": 2900,
+          "kind": "gps",
+          "capture_ms": 2900,
+          "lat": 10.00004,
+          "lon": 106.0,
+          "speed_ms": 0.0
+        },
+        {
+          "receipt_ms": 2910,
+          "kind": "gps",
+          "capture_ms": 2900,
+          "lat": 10.00008,
+          "lon": 106.0,
+          "speed_ms": 2.0
+        },
+        {
+          "receipt_ms": 2920,
+          "kind": "gps",
+          "capture_ms": 2900,
+          "lat": 10.00008,
+          "lon": 106.0,
+          "speed_ms": 2.0
+        },
+        {
+          "receipt_ms": 2930,
+          "kind": "gps",
+          "capture_ms": 1500,
+          "lat": 10.0001
+        },
+        {
+          "receipt_ms": 2940,
+          "kind": "gps",
+          "capture_ms": 2940,
+          "hacc_m": -1,
+          "speed_ms": -1
+        },
+        {
+          "receipt_ms": 2950,
+          "kind": "gps",
+          "capture_ms": 2950,
+          "omit_fields": [
+            "hacc_m",
+            "speed_ms",
+            "course_deg",
+            "course_accuracy_deg"
+          ]
+        },
+        {
+          "receipt_ms": 2960,
+          "kind": "gps",
+          "capture_ms": 2960,
+          "speed_ms": "NaN",
+          "course_accuracy_deg": -1
+        },
+        {
+          "receipt_ms": 2970,
+          "kind": "gps",
+          "capture_ms": 9000,
+          "lat": 10.00012
+        },
+        {
+          "receipt_ms": 2971,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 7001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 8001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 9001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 13001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 14001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 15001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 15500,
+          "kind": "stop",
+          "capture_ms": null
+        }
+      ]
+    },
+    {
+      "id": "C04-walking-B-A",
+      "mode": "Walking",
+      "events": [
+        {
+          "receipt_ms": 0,
+          "kind": "start_gps",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 900,
+          "kind": "gps",
+          "capture_ms": 900
+        },
+        {
+          "receipt_ms": 1900,
+          "kind": "gps",
+          "capture_ms": 1900,
+          "lat": 10.00002
+        },
+        {
+          "receipt_ms": 2900,
+          "kind": "gps",
+          "capture_ms": 2900,
+          "lat": 10.00008,
+          "lon": 106.0,
+          "speed_ms": 2.0
+        },
+        {
+          "receipt_ms": 2910,
+          "kind": "gps",
+          "capture_ms": 2900,
+          "lat": 10.00004,
+          "lon": 106.0,
+          "speed_ms": 0.0
+        },
+        {
+          "receipt_ms": 2920,
+          "kind": "gps",
+          "capture_ms": 2900,
+          "lat": 10.00004,
+          "lon": 106.0,
+          "speed_ms": 0.0
+        },
+        {
+          "receipt_ms": 2930,
+          "kind": "gps",
+          "capture_ms": 1500,
+          "lat": 10.0001
+        },
+        {
+          "receipt_ms": 2940,
+          "kind": "gps",
+          "capture_ms": 2940,
+          "hacc_m": -1,
+          "speed_ms": -1
+        },
+        {
+          "receipt_ms": 2950,
+          "kind": "gps",
+          "capture_ms": 2950,
+          "omit_fields": [
+            "hacc_m",
+            "speed_ms",
+            "course_deg",
+            "course_accuracy_deg"
+          ]
+        },
+        {
+          "receipt_ms": 2960,
+          "kind": "gps",
+          "capture_ms": 2960,
+          "speed_ms": "NaN",
+          "course_accuracy_deg": -1
+        },
+        {
+          "receipt_ms": 2970,
+          "kind": "gps",
+          "capture_ms": 9000,
+          "lat": 10.00012
+        },
+        {
+          "receipt_ms": 2971,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 7001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 8001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 9001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 13001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 14001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 15001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 15500,
+          "kind": "stop",
+          "capture_ms": null
+        }
+      ]
+    },
+    {
+      "id": "C04-walking-stationary-versus-outage",
+      "mode": "Walking",
+      "events": [
+        {
+          "receipt_ms": 0,
+          "kind": "start_gps",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 900,
+          "kind": "gps",
+          "capture_ms": 900
+        },
+        {
+          "receipt_ms": 1900,
+          "kind": "gps",
+          "capture_ms": 1900,
+          "lat": 10.00002
+        },
+        {
+          "receipt_ms": 2900,
+          "kind": "gps",
+          "capture_ms": 2900,
+          "lat": 10.00002,
+          "speed_ms": 0.0
+        },
+        {
+          "receipt_ms": 3900,
+          "kind": "gps",
+          "capture_ms": 3900,
+          "lat": 10.00002,
+          "speed_ms": 0.0
+        },
+        {
+          "receipt_ms": 4900,
+          "kind": "gps",
+          "capture_ms": 4900,
+          "lat": 10.00002,
+          "speed_ms": 0.0
+        },
+        {
+          "receipt_ms": 5900,
+          "kind": "gps",
+          "capture_ms": 5900,
+          "lat": 10.00002,
+          "speed_ms": 0.0
+        },
+        {
+          "receipt_ms": 6900,
+          "kind": "gps",
+          "capture_ms": 6900,
+          "lat": 10.00002,
+          "speed_ms": 0.0
+        },
+        {
+          "receipt_ms": 7001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 7900,
+          "kind": "gps",
+          "capture_ms": 7900,
+          "lat": 10.00002,
+          "speed_ms": 0.0
+        },
+        {
+          "receipt_ms": 8001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 12001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 13001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 14001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 14500,
+          "kind": "stop",
+          "capture_ms": null
+        }
+      ]
+    },
+    {
+      "id": "C04-running-A-B",
+      "mode": "Running",
+      "events": [
+        {
+          "receipt_ms": 0,
+          "kind": "start_gps",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 900,
+          "kind": "gps",
+          "capture_ms": 900
+        },
+        {
+          "receipt_ms": 1900,
+          "kind": "gps",
+          "capture_ms": 1900,
+          "lat": 10.00002
+        },
+        {
+          "receipt_ms": 2900,
+          "kind": "gps",
+          "capture_ms": 2900,
+          "lat": 10.00004,
+          "lon": 106.0,
+          "speed_ms": 0.0
+        },
+        {
+          "receipt_ms": 2910,
+          "kind": "gps",
+          "capture_ms": 2900,
+          "lat": 10.00008,
+          "lon": 106.0,
+          "speed_ms": 2.0
+        },
+        {
+          "receipt_ms": 2920,
+          "kind": "gps",
+          "capture_ms": 2900,
+          "lat": 10.00008,
+          "lon": 106.0,
+          "speed_ms": 2.0
+        },
+        {
+          "receipt_ms": 2930,
+          "kind": "gps",
+          "capture_ms": 1500,
+          "lat": 10.0001
+        },
+        {
+          "receipt_ms": 2940,
+          "kind": "gps",
+          "capture_ms": 2940,
+          "hacc_m": -1,
+          "speed_ms": -1
+        },
+        {
+          "receipt_ms": 2950,
+          "kind": "gps",
+          "capture_ms": 2950,
+          "omit_fields": [
+            "hacc_m",
+            "speed_ms",
+            "course_deg",
+            "course_accuracy_deg"
+          ]
+        },
+        {
+          "receipt_ms": 2960,
+          "kind": "gps",
+          "capture_ms": 2960,
+          "speed_ms": "NaN",
+          "course_accuracy_deg": -1
+        },
+        {
+          "receipt_ms": 2970,
+          "kind": "gps",
+          "capture_ms": 9000,
+          "lat": 10.00012
+        },
+        {
+          "receipt_ms": 2971,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 7001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 8001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 9001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 13001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 14001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 15001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 15500,
+          "kind": "stop",
+          "capture_ms": null
+        }
+      ]
+    },
+    {
+      "id": "C04-running-B-A",
+      "mode": "Running",
+      "events": [
+        {
+          "receipt_ms": 0,
+          "kind": "start_gps",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 900,
+          "kind": "gps",
+          "capture_ms": 900
+        },
+        {
+          "receipt_ms": 1900,
+          "kind": "gps",
+          "capture_ms": 1900,
+          "lat": 10.00002
+        },
+        {
+          "receipt_ms": 2900,
+          "kind": "gps",
+          "capture_ms": 2900,
+          "lat": 10.00008,
+          "lon": 106.0,
+          "speed_ms": 2.0
+        },
+        {
+          "receipt_ms": 2910,
+          "kind": "gps",
+          "capture_ms": 2900,
+          "lat": 10.00004,
+          "lon": 106.0,
+          "speed_ms": 0.0
+        },
+        {
+          "receipt_ms": 2920,
+          "kind": "gps",
+          "capture_ms": 2900,
+          "lat": 10.00004,
+          "lon": 106.0,
+          "speed_ms": 0.0
+        },
+        {
+          "receipt_ms": 2930,
+          "kind": "gps",
+          "capture_ms": 1500,
+          "lat": 10.0001
+        },
+        {
+          "receipt_ms": 2940,
+          "kind": "gps",
+          "capture_ms": 2940,
+          "hacc_m": -1,
+          "speed_ms": -1
+        },
+        {
+          "receipt_ms": 2950,
+          "kind": "gps",
+          "capture_ms": 2950,
+          "omit_fields": [
+            "hacc_m",
+            "speed_ms",
+            "course_deg",
+            "course_accuracy_deg"
+          ]
+        },
+        {
+          "receipt_ms": 2960,
+          "kind": "gps",
+          "capture_ms": 2960,
+          "speed_ms": "NaN",
+          "course_accuracy_deg": -1
+        },
+        {
+          "receipt_ms": 2970,
+          "kind": "gps",
+          "capture_ms": 9000,
+          "lat": 10.00012
+        },
+        {
+          "receipt_ms": 2971,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 7001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 8001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 9001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 13001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 14001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 15001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 15500,
+          "kind": "stop",
+          "capture_ms": null
+        }
+      ]
+    },
+    {
+      "id": "C04-running-stationary-versus-outage",
+      "mode": "Running",
+      "events": [
+        {
+          "receipt_ms": 0,
+          "kind": "start_gps",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 900,
+          "kind": "gps",
+          "capture_ms": 900
+        },
+        {
+          "receipt_ms": 1900,
+          "kind": "gps",
+          "capture_ms": 1900,
+          "lat": 10.00002
+        },
+        {
+          "receipt_ms": 2900,
+          "kind": "gps",
+          "capture_ms": 2900,
+          "lat": 10.00002,
+          "speed_ms": 0.0
+        },
+        {
+          "receipt_ms": 3900,
+          "kind": "gps",
+          "capture_ms": 3900,
+          "lat": 10.00002,
+          "speed_ms": 0.0
+        },
+        {
+          "receipt_ms": 4900,
+          "kind": "gps",
+          "capture_ms": 4900,
+          "lat": 10.00002,
+          "speed_ms": 0.0
+        },
+        {
+          "receipt_ms": 5900,
+          "kind": "gps",
+          "capture_ms": 5900,
+          "lat": 10.00002,
+          "speed_ms": 0.0
+        },
+        {
+          "receipt_ms": 6900,
+          "kind": "gps",
+          "capture_ms": 6900,
+          "lat": 10.00002,
+          "speed_ms": 0.0
+        },
+        {
+          "receipt_ms": 7001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 7900,
+          "kind": "gps",
+          "capture_ms": 7900,
+          "lat": 10.00002,
+          "speed_ms": 0.0
+        },
+        {
+          "receipt_ms": 8001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 12001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 13001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 14001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 14500,
+          "kind": "stop",
+          "capture_ms": null
+        }
+      ]
+    },
+    {
+      "id": "C04-cycling-A-B",
+      "mode": "Cycling",
+      "events": [
+        {
+          "receipt_ms": 0,
+          "kind": "start_gps",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 900,
+          "kind": "gps",
+          "capture_ms": 900
+        },
+        {
+          "receipt_ms": 1900,
+          "kind": "gps",
+          "capture_ms": 1900,
+          "lat": 10.00002
+        },
+        {
+          "receipt_ms": 2900,
+          "kind": "gps",
+          "capture_ms": 2900,
+          "lat": 10.00004,
+          "lon": 106.0,
+          "speed_ms": 0.0
+        },
+        {
+          "receipt_ms": 2910,
+          "kind": "gps",
+          "capture_ms": 2900,
+          "lat": 10.00008,
+          "lon": 106.0,
+          "speed_ms": 2.0
+        },
+        {
+          "receipt_ms": 2920,
+          "kind": "gps",
+          "capture_ms": 2900,
+          "lat": 10.00008,
+          "lon": 106.0,
+          "speed_ms": 2.0
+        },
+        {
+          "receipt_ms": 2930,
+          "kind": "gps",
+          "capture_ms": 1500,
+          "lat": 10.0001
+        },
+        {
+          "receipt_ms": 2940,
+          "kind": "gps",
+          "capture_ms": 2940,
+          "hacc_m": -1,
+          "speed_ms": -1
+        },
+        {
+          "receipt_ms": 2950,
+          "kind": "gps",
+          "capture_ms": 2950,
+          "omit_fields": [
+            "hacc_m",
+            "speed_ms",
+            "course_deg",
+            "course_accuracy_deg"
+          ]
+        },
+        {
+          "receipt_ms": 2960,
+          "kind": "gps",
+          "capture_ms": 2960,
+          "speed_ms": "NaN",
+          "course_accuracy_deg": -1
+        },
+        {
+          "receipt_ms": 2970,
+          "kind": "gps",
+          "capture_ms": 9000,
+          "lat": 10.00012
+        },
+        {
+          "receipt_ms": 2971,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 7001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 8001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 9001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 13001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 14001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 15001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 15500,
+          "kind": "stop",
+          "capture_ms": null
+        }
+      ]
+    },
+    {
+      "id": "C04-cycling-B-A",
+      "mode": "Cycling",
+      "events": [
+        {
+          "receipt_ms": 0,
+          "kind": "start_gps",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 900,
+          "kind": "gps",
+          "capture_ms": 900
+        },
+        {
+          "receipt_ms": 1900,
+          "kind": "gps",
+          "capture_ms": 1900,
+          "lat": 10.00002
+        },
+        {
+          "receipt_ms": 2900,
+          "kind": "gps",
+          "capture_ms": 2900,
+          "lat": 10.00008,
+          "lon": 106.0,
+          "speed_ms": 2.0
+        },
+        {
+          "receipt_ms": 2910,
+          "kind": "gps",
+          "capture_ms": 2900,
+          "lat": 10.00004,
+          "lon": 106.0,
+          "speed_ms": 0.0
+        },
+        {
+          "receipt_ms": 2920,
+          "kind": "gps",
+          "capture_ms": 2900,
+          "lat": 10.00004,
+          "lon": 106.0,
+          "speed_ms": 0.0
+        },
+        {
+          "receipt_ms": 2930,
+          "kind": "gps",
+          "capture_ms": 1500,
+          "lat": 10.0001
+        },
+        {
+          "receipt_ms": 2940,
+          "kind": "gps",
+          "capture_ms": 2940,
+          "hacc_m": -1,
+          "speed_ms": -1
+        },
+        {
+          "receipt_ms": 2950,
+          "kind": "gps",
+          "capture_ms": 2950,
+          "omit_fields": [
+            "hacc_m",
+            "speed_ms",
+            "course_deg",
+            "course_accuracy_deg"
+          ]
+        },
+        {
+          "receipt_ms": 2960,
+          "kind": "gps",
+          "capture_ms": 2960,
+          "speed_ms": "NaN",
+          "course_accuracy_deg": -1
+        },
+        {
+          "receipt_ms": 2970,
+          "kind": "gps",
+          "capture_ms": 9000,
+          "lat": 10.00012
+        },
+        {
+          "receipt_ms": 2971,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 7001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 8001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 9001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 13001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 14001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 15001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 15500,
+          "kind": "stop",
+          "capture_ms": null
+        }
+      ]
+    },
+    {
+      "id": "C04-cycling-stationary-versus-outage",
+      "mode": "Cycling",
+      "events": [
+        {
+          "receipt_ms": 0,
+          "kind": "start_gps",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 900,
+          "kind": "gps",
+          "capture_ms": 900
+        },
+        {
+          "receipt_ms": 1900,
+          "kind": "gps",
+          "capture_ms": 1900,
+          "lat": 10.00002
+        },
+        {
+          "receipt_ms": 2900,
+          "kind": "gps",
+          "capture_ms": 2900,
+          "lat": 10.00002,
+          "speed_ms": 0.0
+        },
+        {
+          "receipt_ms": 3900,
+          "kind": "gps",
+          "capture_ms": 3900,
+          "lat": 10.00002,
+          "speed_ms": 0.0
+        },
+        {
+          "receipt_ms": 4900,
+          "kind": "gps",
+          "capture_ms": 4900,
+          "lat": 10.00002,
+          "speed_ms": 0.0
+        },
+        {
+          "receipt_ms": 5900,
+          "kind": "gps",
+          "capture_ms": 5900,
+          "lat": 10.00002,
+          "speed_ms": 0.0
+        },
+        {
+          "receipt_ms": 6900,
+          "kind": "gps",
+          "capture_ms": 6900,
+          "lat": 10.00002,
+          "speed_ms": 0.0
+        },
+        {
+          "receipt_ms": 7001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 7900,
+          "kind": "gps",
+          "capture_ms": 7900,
+          "lat": 10.00002,
+          "speed_ms": 0.0
+        },
+        {
+          "receipt_ms": 8001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 12001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 13001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 14001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 14500,
+          "kind": "stop",
+          "capture_ms": null
+        }
+      ]
+    },
+    {
+      "id": "C05-gps-recovery",
+      "mode": "Walking",
+      "events": [
+        {
+          "receipt_ms": 0,
+          "kind": "start_gps",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 900,
+          "kind": "gps",
+          "capture_ms": 900
+        },
+        {
+          "receipt_ms": 1900,
+          "kind": "gps",
+          "capture_ms": 1900,
+          "lat": 10.00002
+        },
+        {
+          "receipt_ms": 2000,
+          "kind": "fixture_select_step_fallback",
+          "capture_ms": null,
+          "start_cooldown": true
+        },
+        {
+          "receipt_ms": 30900,
+          "kind": "step_delivery",
+          "capture_ms": 30900,
+          "delta_steps": 12,
+          "source": "oak"
+        },
+        {
+          "receipt_ms": 31900,
+          "kind": "batch_pending",
+          "capture_ms": 31900,
+          "known_count_to_evaluator_only": 8
+        },
+        {
+          "receipt_ms": 35900,
+          "kind": "gps",
+          "capture_ms": 35700,
+          "lat": 10.0001
+        },
+        {
+          "receipt_ms": 36900,
+          "kind": "gps",
+          "capture_ms": 36700,
+          "lat": 10.00012
+        },
+        {
+          "receipt_ms": 37900,
+          "kind": "gps",
+          "capture_ms": 37700,
+          "lat": 10.00014
+        },
+        {
+          "receipt_ms": 37999,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 38001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 38900,
+          "kind": "step_delivery",
+          "capture_ms": 31900,
+          "delta_steps": 8,
+          "source": "oak"
+        },
+        {
+          "receipt_ms": 38901,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 39900,
+          "kind": "gps",
+          "capture_ms": 39700,
+          "lat": 10.00016
+        },
+        {
+          "receipt_ms": 40001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 41010,
+          "kind": "stop",
+          "capture_ms": null
+        }
+      ]
+    },
+    {
+      "id": "X01-pressure-freshness",
+      "mode": "Walking",
+      "events": [
+        {
+          "receipt_ms": 0,
+          "kind": "start_gps",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 100,
+          "kind": "pressure",
+          "capture_ms": 100,
+          "hpa": 1013.0
+        },
+        {
+          "receipt_ms": 900,
+          "kind": "gps",
+          "capture_ms": 900
+        },
+        {
+          "receipt_ms": 1900,
+          "kind": "gps",
+          "capture_ms": 1900
+        },
+        {
+          "receipt_ms": 2500,
+          "kind": "pressure",
+          "capture_ms": 200,
+          "hpa": 1012.5
+        },
+        {
+          "receipt_ms": 2700,
+          "kind": "pressure",
+          "capture_ms": 2600,
+          "hpa": null
+        },
+        {
+          "receipt_ms": 2900,
+          "kind": "gps",
+          "capture_ms": 2900
+        },
+        {
+          "receipt_ms": 3001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 5001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 10001,
+          "kind": "checkpoint",
+          "capture_ms": null
+        },
+        {
+          "receipt_ms": 11010,
+          "kind": "stop",
+          "capture_ms": null
+        }
+      ],
+      "consumers": [
+        "WP-13"
+      ],
+      "no_claimed_threshold": true
+    }
+  ]
+}

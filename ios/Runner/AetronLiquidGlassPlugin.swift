@@ -634,7 +634,7 @@ private final class GlassControlView: UIView {
             configuration.contentInsets = NSDirectionalEdgeInsets(top: 5, leading: 12, bottom: 5, trailing: 12)
             button.configuration = configuration
             button.isEnabled = enabled
-            button.accessibilityLabel = label
+            button.accessibilityLabel = properties["accessibilityLabel"] as? String ?? label
             button.accessibilityTraits = [.button]
             opticalRim.configure(dark: dark, emphasized: prominent)
         } else if let button = buttons.first {

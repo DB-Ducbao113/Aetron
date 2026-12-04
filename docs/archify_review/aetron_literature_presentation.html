@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aetron — Literature Review & 2-Tier Benchmark</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #FAF8F4;
+      --surface: #FFFFFF;
+      --surface-soft: #F1EEE7;
+      --espresso: #161513;
+      --ink: #1C1B19;
+      --body: #3E3C38;
+      --muted: #787269;
+      --hairline: rgba(22, 21, 19, 0.09);
+      --hairline-dark: rgba(255, 255, 255, 0.12);
+
+      --sage-bg: #E8F1E8;
+      --sage-fg: #225429;
+      --sky-bg: #E3F0F8;
+      --sky-fg: #18577D;
+      --ochre-bg: #F9EED4;
+      --ochre-fg: #8B5700;
+      --rose-bg: #FBE7E8;
+      --rose-fg: #992626;
+
+      --serif: 'Newsreader', Georgia, serif;
+      --sans: 'Plus Jakarta Sans', 'SF Pro Display', -apple-system, sans-serif;
+      --mono: 'JetBrains Mono', 'SF Mono', monospace;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #E6E2D9;
+      color: var(--body);
+      font-family: var(--sans);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      opacity: 0.024;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .viewport {
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 20px 66px;
+    }
+
+    .deck-shell {
+      width: min(1320px, 100%);
+      aspect-ratio: 16 / 9;
+      max-height: 100%;
+      padding: 6px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.6);
+      border: 1px solid rgba(22, 21, 19, 0.07);
+      box-shadow: 0 20px 50px rgba(22, 21, 19, 0.08);
+    }
+
+    .deck {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      border-radius: 15px;
+      overflow: hidden;
+      background: var(--paper);
+      border: 1px solid var(--hairline);
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 34px 44px 26px;
+      display: flex;
+      flex-direction: column;
+      background: var(--paper);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 380ms var(--ease), transform 480ms var(--ease);
+    }
+    .slide.active { opacity: 1; pointer-events: auto; transform: translateY(0); }
+    .slide.dark { background: var(--espresso); color: #DDD8CF; }
+
+    .slide .rv {
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 460ms var(--ease), transform 540ms var(--ease);
+      transition-delay: calc(var(--i, 0) * 60ms);
+    }
+    .slide.active .rv { opacity: 1; transform: translateY(0); }
+
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .eyebrow::before { content: ""; width: 18px; height: 1px; background: currentColor; opacity: 0.45; }
+    .slide.dark .eyebrow { color: #9C958B; }
+
+    .h-hero {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(2.8rem, 4.7vw, 4.2rem);
+      line-height: 1.03;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+    }
+    .slide.dark .h-hero { color: #FAF8F4; }
+
+    .h-slide {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(1.85rem, 2.7vw, 2.5rem);
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      margin-top: 6px;
+    }
+    .slide.dark .h-slide { color: #FAF8F4; }
+
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .t-sage  { background: var(--sage-bg); color: var(--sage-fg); }
+    .t-sky   { background: var(--sky-bg); color: var(--sky-fg); }
+    .t-ochre { background: var(--ochre-bg); color: var(--ochre-fg); }
+    .t-rose  { background: var(--rose-bg); color: var(--rose-fg); }
+    .t-dark  { background: rgba(255,255,255,0.09); color: #E5E0D8; border: 1px solid var(--hairline-dark); }
+
+    .bezel {
+      padding: 4px;
+      border-radius: 14px;
+      background: rgba(22, 21, 19, 0.03);
+      border: 1px solid var(--hairline);
+    }
+    .bezel-core {
+      height: 100%;
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 18px 22px;
+      border: 1px solid rgba(22, 21, 19, 0.04);
+    }
+
+    .rule-top { border-top: 1px solid var(--hairline); padding-top: 14px; }
+
+    .bar-track {
+      width: 100%;
+      height: 32px;
+      background: var(--surface-soft);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 6px;
+      transform-origin: left center;
+      transform: scaleX(0);
+      transition: transform 800ms var(--ease);
+      transition-delay: calc(var(--d, 1) * 95ms);
+    }
+    .slide.active .bar-fill { transform: scaleX(1); }
+
+    .vbar-fill {
+      width: 100%;
+      border-radius: 6px 6px 2px 2px;
+      transform-origin: bottom center;
+      transform: scaleY(0);
+      transition: transform 800ms var(--ease);
+      transition-delay: calc(var(--d, 1) * 85ms);
+    }
+    .slide.active .vbar-fill { transform: scaleY(1); }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.82); }
+    }
+    .dot-wip { width: 7px; height: 7px; border-radius: 50%; background: var(--ochre-fg); animation: pulseDot 2s infinite; }
+
+    .s-foot {
+      margin-top: auto;
+      padding-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--muted);
+      border-top: 1px solid var(--hairline);
+    }
+    .slide.dark .s-foot { color: #878077; border-color: var(--hairline-dark); }
+
+    .island {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(22, 21, 19, 0.09);
+      box-shadow: 0 8px 24px rgba(22, 21, 19, 0.08);
+    }
+    .isl-btn {
+      cursor: pointer;
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+      transition: background 160ms ease, transform 120ms ease;
+    }
+    .isl-btn:hover { background: rgba(22, 21, 19, 0.06); }
+    .isl-btn:active { transform: scale(0.96); }
+    .isl-btn.primary { background: var(--espresso); color: #FAF8F4; }
+    .isl-sep { width: 1px; height: 15px; background: var(--hairline); margin: 0 2px; }
+    .isl-counter { font-family: var(--mono); font-size: 11.5px; font-weight: 700; color: var(--ink); padding: 0 6px; }
+    .isl-title { font-size: 11.5px; color: var(--muted); padding: 0 6px 0 2px; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Compact key-value pill row */
+    .kv-strip {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    .kv-chip {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      color: var(--body);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .kv-chip strong { color: var(--ink); font-weight: 700; }
+  </style>
+</head>
+
+<body>
+  <div class="grain"></div>
+
+  <div class="viewport">
+    <div class="deck-shell">
+      <div class="deck">
+
+        <!-- SLIDE 1 · COVER -->
+        <section class="slide active" data-title="Cover">
+          <div style="display:grid; grid-template-columns:1.45fr 1fr; gap:36px; flex:1; align-items:center;">
+            <div>
+              <div class="eyebrow rv" style="--i:0">Literature Review · 2-Tier Benchmark</div>
+              <h1 class="h-hero rv" style="--i:1; margin-top:16px;">
+                Aetron: Indoor &amp; Outdoor<br><em style="font-style:italic; color:var(--sky-fg);">Mobile Fitness</em> Tracking
+              </h1>
+              <div class="rv" style="--i:2; display:flex; gap:10px; margin-top:26px; flex-wrap:wrap;">
+                <span class="tag t-sage">Tầng 1 · 8 Datasets (Xong)</span>
+                <span class="tag t-ochre"><span class="dot-wip"></span>Tầng 2 · Thực địa (Đang đo)</span>
+                <span class="tag t-sky">Không làm HAR</span>
+              </div>
+            </div>
+
+            <div class="rv" style="--i:2; border-left:1px solid var(--hairline); padding-left:30px; display:flex; flex-direction:column; gap:20px;">
+              <svg viewBox="0 0 280 94" width="100%">
+                <path d="M8,72 C48,70 62,22 106,28 C142,33 154,64 196,44 C224,30 246,16 272,20" fill="none" stroke="#D5D0C5" stroke-width="2" stroke-dasharray="4 5" />
+                <path d="M8,70 C52,64 74,26 112,32 C146,37 162,54 198,40 C226,29 248,20 272,20" fill="none" stroke="#18577D" stroke-width="2.6" stroke-linecap="round" />
+                <circle cx="8" cy="70" r="5" fill="#18577D" />
+                <circle cx="144" cy="42" r="5.5" fill="#FAF8F4" stroke="#8B5700" stroke-width="2.4" />
+                <circle cx="272" cy="20" r="5" fill="#225429" />
+                <text x="6" y="90" font-family="JetBrains Mono" font-size="9.5" font-weight="600" fill="#787269">OUTDOOR GNSS</text>
+                <text x="110" y="16" font-family="JetBrains Mono" font-size="9.5" font-weight="600" fill="#8B5700">IOD SWITCH</text>
+                <text x="210" y="40" font-family="JetBrains Mono" font-size="9.5" font-weight="600" fill="#225429">INDOOR PDR</text>
+              </svg>
+
+              <div class="rule-top">
+                <div class="mono" style="font-size:10px; color:var(--muted); letter-spacing:0.1em;">HƯỚNG NGHIÊN CỨU</div>
+                <div style="font-size:0.98rem; font-weight:700; color:var(--ink); margin-top:4px;">Seamless Indoor–Outdoor Navigation</div>
+              </div>
+
+              <div class="rule-top">
+                <div class="mono" style="font-size:10px; color:var(--muted); letter-spacing:0.1em;">TÁC GIẢ &amp; GVHD</div>
+                <div style="font-size:0.9rem; color:var(--ink); margin-top:4px; line-height:1.45;">
+                  <strong>Nguyen Duc Bao</strong> · ITITIU22238<br>
+                  <span style="color:var(--muted);">Assoc. Prof. Vo Thi Luu Phuong · HCM-IU</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="s-foot"><span>AETRON · LITERATURE REVIEW</span><span>01 / 10</span></div>
+        </section>
+
+        <!-- SLIDE 2 · ARCHITECTURE & 2 TIERS -->
+        <section class="slide" data-title="Hướng nghiên cứu & 2 Tầng">
+          <div class="eyebrow rv" style="--i:0">01 · Tổng quan</div>
+          <h2 class="h-slide rv" style="--i:1">Seamless Indoor–Outdoor Navigation &amp; 2 Tầng Benchmark</h2>
+
+          <div style="display:grid; grid-template-rows:1fr 1.15fr; gap:14px; flex:1; margin-top:14px;">
+            <!-- Top: 3 Pillars Flow -->
+            <div class="bezel rv" style="--i:1">
+              <div class="bezel-core" style="display:flex; flex-direction:column; justify-content:space-between;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span style="font-weight:700; color:var(--ink); font-size:0.92rem;">Định vị đa cảm biến tích hợp (Không làm HAR → Future Work)</span>
+                  <span class="mono" style="font-size:11px; color:var(--muted);">Groves 2013 · Harle 2013 · Fériol 2020 · Bai 2022 · Yoo 2025</span>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr auto 1fr auto 1fr; align-items:center; gap:12px;">
+                  <div style="background:var(--sky-bg); border-radius:10px; padding:16px; text-align:center;">
+                    <div class="mono" style="font-size:10.5px; font-weight:700; color:var(--sky-fg);">OUTDOOR (LIVE)</div>
+                    <div style="font-family:var(--serif); font-size:1.35rem; color:var(--ink); margin-top:2px;">GNSS · 4-State EKF + NIS</div>
+                  </div>
+                  <div style="font-size:1.4rem; color:var(--muted);">↔</div>
+                  <div style="background:var(--sage-bg); border-radius:10px; padding:16px; text-align:center;">
+                    <div class="mono" style="font-size:10.5px; font-weight:700; color:var(--sage-fg);">IOD SWITCH (LIVE)</div>
+                    <div style="font-family:var(--serif); font-size:1.35rem; color:var(--ink); margin-top:2px;">C-Mobile · MagIO + HMM</div>
+                  </div>
+                  <div style="font-size:1.4rem; color:var(--muted);">↔</div>
+                  <div style="background:var(--ochre-bg); border-radius:10px; padding:16px; text-align:center;">
+                    <div class="mono" style="font-size:10.5px; font-weight:700; color:var(--ochre-fg);">INDOOR (LIVE)</div>
+                    <div style="font-family:var(--serif); font-size:1.35rem; color:var(--ink); margin-top:2px;">PDR · Oxford/Xu + Stride</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bottom: 2 Tiers side-by-side -->
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+              <div class="bezel rv" style="--i:2">
+                <div class="bezel-core" style="display:flex; flex-direction:column; justify-content:space-between;">
+                  <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span class="tag t-sage">Tầng 1 · Khoa học (Đã xong)</span>
+                    <span class="mono" style="font-size:20px; font-weight:700; color:var(--sage-fg);">8 Datasets</span>
+                  </div>
+                  <div style="font-family:var(--serif); font-size:1.55rem; color:var(--ink);">So trực tiếp với bài báo gốc</div>
+                  <div class="mono" style="font-size:11.5px; color:var(--muted);">RTK 1–2 cm · Vicon · Video 60 fps · CIOD · STAGA</div>
+                </div>
+              </div>
+              <div class="bezel rv" style="--i:3">
+                <div class="bezel-core" style="display:flex; flex-direction:column; justify-content:space-between;">
+                  <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span class="tag t-ochre"><span class="dot-wip"></span>Tầng 2 · Thực địa (Đang đo)</span>
+                    <span class="mono" style="font-size:20px; font-weight:700; color:var(--ochre-fg);">3 Bài test</span>
+                  </div>
+                  <div style="font-family:var(--serif); font-size:1.55rem; color:var(--ink);">Tự record trên app Aetron</div>
+                  <div class="mono" style="font-size:11.5px; color:var(--muted);">Sân 400 m (GPS) · Đoạn 100 m (Bước) · Qua cửa (IOD)</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="s-foot"><span>01 · KIẾN TRÚC &amp; KHUNG ĐÁNH GIÁ</span><span>02 / 10</span></div>
+        </section>
+
+        <!-- SLIDE 3 · TẦNG 1 · GNSS OUTDOOR -->
+        <section class="slide" data-title="Tầng 1 · Outdoor GNSS">
+          <div class="eyebrow rv" style="--i:0">02 · Tầng 1 · Outdoor GNSS</div>
+          <h2 class="h-slide rv" style="--i:1">GNSS Ngoài trời: Giảm sai số quãng đường về <em style="color:var(--sage-fg); font-style:italic;">1.34%</em></h2>
+
+          <div class="kv-strip rv" style="--i:1">
+            <div class="kv-chip"><strong>Live trong App:</strong> 4-State EKF [x,y,v,θ] + NIS (Adapted)</div>
+            <div class="kv-chip"><strong>Offline Mở rộng:</strong> IGG-III (CV [e,n,vₑ,vₙ], chưa wire live) · RTK 1–2 cm</div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1.15fr 1fr; gap:16px; flex:1; margin-top:14px;">
+            <!-- Chart 1: TU Wien -->
+            <div class="bezel rv" style="--i:2">
+              <div class="bezel-core" style="display:flex; flex-direction:column; justify-content:space-between;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span style="font-weight:700; color:var(--ink);">TU Wien Walk · Sai số quãng đường (%)</span>
+                  <span class="tag t-sage">Vượt hơn</span>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:16px; position:relative; padding:12px 0;">
+                  <div style="position:absolute; left:calc(112px + (100% - 178px)*0.454); top:0; bottom:0; border-left:1.5px dashed #8B5700; z-index:2;">
+                    <span class="mono" style="position:absolute; top:-14px; left:4px; font-size:9.5px; color:#8B5700;">Good 5%</span>
+                  </div>
+                  <div style="display:grid; grid-template-columns:104px 1fr 56px; align-items:center; gap:10px;">
+                    <span style="font-size:12.5px; color:var(--muted);">Fixed-Alpha</span>
+                    <div class="bar-track"><div class="bar-fill" style="--d:1; width:88.8%; background:#C7C2B8;"></div></div>
+                    <span class="mono" style="font-size:13px; color:var(--muted); text-align:right;">9.77%</span>
+                  </div>
+                  <div style="display:grid; grid-template-columns:104px 1fr 56px; align-items:center; gap:10px;">
+                    <span style="font-size:12.5px; color:var(--muted);">Raw GNSS</span>
+                    <div class="bar-track"><div class="bar-fill" style="--d:2; width:37.7%; background:#9B968C;"></div></div>
+                    <span class="mono" style="font-size:13px; color:var(--body); text-align:right;">4.15%</span>
+                  </div>
+                  <div style="display:grid; grid-template-columns:104px 1fr 56px; align-items:center; gap:10px;">
+                    <span style="font-size:13px; font-weight:700; color:var(--sage-fg);">Aetron AEKF</span>
+                    <div class="bar-track"><div class="bar-fill" style="--d:3; width:12.2%; background:var(--sage-fg);"></div></div>
+                    <span class="mono" style="font-size:14px; font-weight:700; color:var(--sage-fg); text-align:right;">1.34%</span>
+                  </div>
+                </div>
+                <div class="mono" style="font-size:11px; color:var(--muted);">N = 2,694 mốc Leica RTK · Giảm 67.8% so với Raw</div>
+              </div>
+            </div>
+
+            <!-- Chart 2: SnapperGPS -->
+            <div class="bezel rv" style="--i:3">
+              <div class="bezel-core" style="display:flex; flex-direction:column; justify-content:space-between;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span style="font-weight:700; color:var(--ink);">SnapperGPS Cycling · RMSE (m) · Offline CV</span>
+                  <span class="tag t-sky">Mở rộng (Offline)</span>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:16px; padding:12px 0;">
+                  <div style="display:grid; grid-template-columns:96px 1fr 58px; align-items:center; gap:10px;">
+                    <span style="font-size:12.5px; color:var(--muted);">Raw GNSS</span>
+                    <div class="bar-track"><div class="bar-fill" style="--d:4; width:92%; background:#C7C2B8;"></div></div>
+                    <span class="mono" style="font-size:13px; color:var(--muted); text-align:right;">29.5 m</span>
+                  </div>
+                  <div style="display:grid; grid-template-columns:96px 1fr 58px; align-items:center; gap:10px;">
+                    <span style="font-size:12.5px; color:var(--muted);">Fixed-Alpha</span>
+                    <div class="bar-track"><div class="bar-fill" style="--d:5; width:60%; background:#9B968C;"></div></div>
+                    <span class="mono" style="font-size:13px; color:var(--body); text-align:right;">19.1 m</span>
+                  </div>
+                  <div style="display:grid; grid-template-columns:96px 1fr 58px; align-items:center; gap:10px;">
+                    <span style="font-size:13px; font-weight:700; color:var(--sage-fg);">IGG-III</span>
+                    <div class="bar-track"><div class="bar-fill" style="--d:6; width:46.4%; background:var(--sage-fg);"></div></div>
+                    <span class="mono" style="font-size:14px; font-weight:700; color:var(--sage-fg); text-align:right;">14.9 m</span>
+                  </div>
+                </div>
+                <div style="background:var(--rose-bg); border-radius:7px; padding:7px 10px; font-size:11.5px; color:var(--rose-fg); font-weight:600;">
+                  Kết quả âm: AEKF thuần lỗi 138 m (thiếu Doppler) → dùng IGG-III.
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="s-foot"><span>TẦNG 1 · TU WIEN &amp; OXFORD SNAPPERGPS 2</span><span>03 / 10</span></div>
+        </section>
+
+        <!-- SLIDE 4 · TẦNG 1 · STOP & AUTO-PAUSE -->
+        <section class="slide" data-title="Tầng 1 · Stop & Auto-Pause">
+          <div class="eyebrow rv" style="--i:0">02 · Tầng 1 · Stop Detection &amp; Auto-Pause</div>
+          <h2 class="h-slide rv" style="--i:1">Auto-Pause: Giảm <em style="color:var(--sage-fg); font-style:italic;">9.2×</em> dừng giả &amp; đạt <em style="color:var(--sage-fg); font-style:italic;">95.68%</em> F1</h2>
+
+          <div class="kv-strip rv" style="--i:1">
+            <div class="kv-chip"><strong>Offline Comparators (chưa wire live):</strong> Sequential Dwell (GpsDbscanService) · Zheng (2009) · IMM (1988)</div>
+            <div class="kv-chip"><strong>Cách đo:</strong> STAGA (122k full · 20k held-out) → F1 &amp; False Stops</div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; flex:1; margin-top:14px;">
+            <!-- Left: False Stops -->
+            <div class="bezel rv" style="--i:2">
+              <div class="bezel-core" style="display:flex; flex-direction:column; justify-content:space-between;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span style="font-weight:700; color:var(--ink);">Số lần dừng giả (STAGA 122k)</span>
+                  <span class="tag t-sage">98.97% Prec</span>
+                </div>
+                <div style="display:flex; align-items:baseline; gap:14px;">
+                  <span style="font-family:var(--serif); font-size:4.4rem; line-height:0.95; color:var(--sage-fg);">9.2×</span>
+                  <span style="font-size:0.95rem; font-weight:600; color:var(--ink);">ít dừng giả hơn Speed Gate</span>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:12px;">
+                  <div>
+                    <div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:4px;">
+                      <span style="color:var(--muted);">Speed Gate (v ≤ 0.8 m/s)</span>
+                      <span class="mono" style="color:var(--muted);">1,117</span>
+                    </div>
+                    <div class="bar-track"><div class="bar-fill" style="--d:1; width:100%; background:#C7C2B8;"></div></div>
+                  </div>
+                  <div>
+                    <div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:4px;">
+                      <span style="font-weight:700; color:var(--sage-fg);">Sequential Dwell (Offline)</span>
+                      <span class="mono" style="font-weight:700; color:var(--sage-fg);">122</span>
+                    </div>
+                    <div class="bar-track"><div class="bar-fill" style="--d:2; width:11%; background:var(--sage-fg);"></div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Real-time F1 -->
+            <div class="bezel rv" style="--i:3">
+              <div class="bezel-core" style="display:flex; flex-direction:column; justify-content:space-between;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span style="font-weight:700; color:var(--ink);">Real-time F1 (STAGA Held-Out 20k)</span>
+                  <span class="tag t-sage">+12.9% F1</span>
+                </div>
+                <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:24px; align-items:end; height:220px; padding:14px 16px 0; border-bottom:1px solid var(--hairline);">
+                  <div style="display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end;">
+                    <span class="mono" style="font-size:13px; color:var(--muted); margin-bottom:6px;">82.81%</span>
+                    <div class="vbar-fill" style="--d:1; height:64%; background:#C7C2B8;"></div>
+                  </div>
+                  <div style="display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end;">
+                    <span class="mono" style="font-size:13px; font-weight:700; color:var(--sky-fg); margin-bottom:6px;">93.74%</span>
+                    <div class="vbar-fill" style="--d:2; height:84%; background:var(--sky-fg);"></div>
+                  </div>
+                  <div style="display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end;">
+                    <span class="mono" style="font-size:14px; font-weight:700; color:var(--sage-fg); margin-bottom:6px;">95.68%</span>
+                    <div class="vbar-fill" style="--d:3; height:93%; background:var(--sage-fg);"></div>
+                  </div>
+                </div>
+                <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:24px; text-align:center; font-size:12.5px;">
+                  <span style="color:var(--muted);">Speed Gate</span>
+                  <span style="font-weight:700; color:var(--sky-fg);">Aetron IMM</span>
+                  <span style="font-weight:700; color:var(--sage-fg);">Causal Zheng</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="s-foot"><span>TẦNG 1 · STAGA DIARY · KHÔNG SO F1 VỚI RMSE</span><span>04 / 10</span></div>
+        </section>
+
+        <!-- SLIDE 5 · TẦNG 1 · IOD -->
+        <section class="slide" data-title="Tầng 1 · Indoor/Outdoor (IOD)">
+          <div class="eyebrow rv" style="--i:0">02 · Tầng 1 · Indoor / Outdoor Detection (IOD)</div>
+          <h2 class="h-slide rv" style="--i:1">IOD Macro-F1: Vượt baseline cả Android &amp; iOS Light-Free</h2>
+
+          <div class="kv-strip rv" style="--i:1; justify-content:space-between; align-items:center;">
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <div class="kv-chip"><strong>Live App:</strong> C-Mobile (Android) · MagIO+HMM (iOS)</div>
+              <div class="kv-chip"><strong>Offline Benchmark:</strong> CAP-ALSTM + Python SHAP (CIOD 201k)</div>
+            </div>
+            <div class="mono" style="display:flex; gap:12px; font-size:11px;">
+              <span><i style="display:inline-block;width:10px;height:10px;background:#C7C2B8;border-radius:2px;margin-right:5px;"></i>Bài báo</span>
+              <span><i style="display:inline-block;width:10px;height:10px;background:var(--sage-fg);border-radius:2px;margin-right:5px;"></i>Aetron</span>
+              <span><i style="display:inline-block;width:10px;height:10px;background:var(--rose-fg);border-radius:2px;margin-right:5px;"></i>Âm</span>
+            </div>
+          </div>
+
+          <div class="bezel rv" style="--i:2; flex:1; margin-top:14px;">
+            <div class="bezel-core" style="display:grid; grid-template-columns:1fr 1fr 1fr 0.85fr; gap:26px; align-items:stretch;">
+              <div style="display:flex; flex-direction:column; justify-content:flex-end;">
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; align-items:end; height:255px; border-bottom:1px solid var(--hairline); padding:0 10px;">
+                  <div style="display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end;">
+                    <span class="mono" style="font-size:12px; color:var(--muted); margin-bottom:5px;">~95%</span>
+                    <div class="vbar-fill" style="--d:1; height:95%; background:#C7C2B8;"></div>
+                  </div>
+                  <div style="display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end;">
+                    <span class="mono" style="font-size:12.5px; font-weight:700; color:var(--sky-fg); margin-bottom:5px;">93.87%</span>
+                    <div class="vbar-fill" style="--d:2; height:93.8%; background:var(--sky-fg);"></div>
+                  </div>
+                </div>
+                <div style="text-align:center; margin-top:10px;">
+                  <div style="font-size:13px; font-weight:700; color:var(--ink);">CIOD 7-ch</div>
+                  <span class="tag t-sky" style="margin-top:5px;">Ngang bài báo</span>
+                </div>
+              </div>
+
+              <div style="display:flex; flex-direction:column; justify-content:flex-end;">
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; align-items:end; height:255px; border-bottom:1px solid var(--hairline); padding:0 10px;">
+                  <div style="display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end;">
+                    <span class="mono" style="font-size:12px; color:var(--muted); margin-bottom:5px;">69.59%</span>
+                    <div class="vbar-fill" style="--d:3; height:69.6%; background:#C7C2B8;"></div>
+                  </div>
+                  <div style="display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end;">
+                    <span class="mono" style="font-size:12.5px; font-weight:700; color:var(--sage-fg); margin-bottom:5px;">78.63%</span>
+                    <div class="vbar-fill" style="--d:4; height:78.6%; background:var(--sage-fg);"></div>
+                  </div>
+                </div>
+                <div style="text-align:center; margin-top:10px;">
+                  <div style="font-size:13px; font-weight:700; color:var(--ink);">Android 4-ch</div>
+                  <span class="tag t-sage" style="margin-top:5px;">Vượt +9.04</span>
+                </div>
+              </div>
+
+              <div style="display:flex; flex-direction:column; justify-content:flex-end;">
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; align-items:end; height:255px; border-bottom:1px solid var(--hairline); padding:0 10px;">
+                  <div style="display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end;">
+                    <span class="mono" style="font-size:12px; color:var(--muted); margin-bottom:5px;">70.67%</span>
+                    <div class="vbar-fill" style="--d:5; height:70.7%; background:#C7C2B8;"></div>
+                  </div>
+                  <div style="display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end;">
+                    <span class="mono" style="font-size:12.5px; font-weight:700; color:var(--sage-fg); margin-bottom:5px;">75.54%</span>
+                    <div class="vbar-fill" style="--d:6; height:75.5%; background:var(--sage-fg);"></div>
+                  </div>
+                </div>
+                <div style="text-align:center; margin-top:10px;">
+                  <div style="font-size:13px; font-weight:700; color:var(--ink);">iOS 3-ch (Light-Free)</div>
+                  <span class="tag t-sage" style="margin-top:5px;">Vượt +4.87</span>
+                </div>
+              </div>
+
+              <div style="display:flex; flex-direction:column; justify-content:flex-end; border-left:1px dashed var(--hairline); padding-left:20px;">
+                <div style="display:flex; justify-content:center; align-items:end; height:255px; border-bottom:1px solid var(--hairline); padding:0 16px;">
+                  <div style="display:flex; flex-direction:column; align-items:center; width:58%; height:100%; justify-content:flex-end;">
+                    <span class="mono" style="font-size:12px; font-weight:700; color:var(--rose-fg); margin-bottom:5px;">35–42%</span>
+                    <div class="vbar-fill" style="--d:7; height:39%; background:var(--rose-fg);"></div>
+                  </div>
+                </div>
+                <div style="text-align:center; margin-top:10px;">
+                  <div style="font-size:13px; font-weight:700; color:var(--ink);">HAR-PMD</div>
+                  <span class="tag t-rose" style="margin-top:5px;">Shift 46× Acc</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="s-foot"><span>TẦNG 1 · CAMBRIDGE CIOD (201,731) · DART–PYTHON PARITY ≤ 1E-5</span><span>05 / 10</span></div>
+        </section>
+
+        <!-- SLIDE 6 · TẦNG 1 · INDOOR PDR -->
+        <section class="slide" data-title="Tầng 1 · Indoor PDR & Calo">
+          <div class="eyebrow rv" style="--i:0">02 · Tầng 1 · Indoor PDR &amp; Calorimetry</div>
+          <h2 class="h-slide rv" style="--i:1">Đếm bước ngang bài báo, Stride vượt công thức tĩnh.</h2>
+
+          <div class="kv-strip rv" style="--i:1">
+            <div class="kv-chip"><strong>Live (Adapted):</strong> Oxford (2018) · Xu (2022) · MV-GLRT (Skog 2010) · Renaudin (2012)</div>
+            <div class="kv-chip"><strong>Calo (Live):</strong> 2024 Compendium (bin liên tục, đơn điệu)</div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; flex:1; margin-top:14px;">
+            <div class="bezel rv" style="--i:2">
+              <div class="bezel-core" style="display:flex; flex-direction:column; justify-content:space-between;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span style="font-weight:700; color:var(--ink);">Step Accuracy (%)</span>
+                  <span class="tag t-sky">Ngang bài báo</span>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:18px;">
+                  <div>
+                    <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:5px;">
+                      <strong>Oxford Walk</strong>
+                      <span class="mono"><span style="color:var(--muted);">93.36%</span> · <strong style="color:var(--sky-fg);">93.16%</strong></span>
+                    </div>
+                    <div class="bar-track"><div class="bar-fill" style="--d:1; width:93.16%; background:var(--sky-fg);"></div></div>
+                  </div>
+                  <div>
+                    <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:5px;">
+                      <strong>Xu Run (1,279/1,280)</strong>
+                      <span class="mono"><span style="color:var(--muted);">98.94%</span> · <strong style="color:var(--sky-fg);">98.69%</strong></span>
+                    </div>
+                    <div class="bar-track"><div class="bar-fill" style="--d:2; width:98.69%; background:var(--sky-fg);"></div></div>
+                  </div>
+                </div>
+                <div class="rule-top" style="display:flex; justify-content:space-between; font-size:12.5px;">
+                  <span>MV-GLRT chống bước giả</span>
+                  <strong class="mono" style="color:var(--sage-fg);">0 / 20 xung giả (100%)</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="bezel rv" style="--i:3">
+              <div class="bezel-core" style="display:flex; flex-direction:column; justify-content:space-between;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span style="font-weight:700; color:var(--ink);">Stride MAPE (%) · LOSO</span>
+                  <span class="tag t-sage">Vượt tĩnh cũ</span>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:18px;">
+                  <div>
+                    <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:5px;">
+                      <strong>Walk (SLEDataset2)</strong>
+                      <span class="mono"><span style="color:var(--muted);">12.99%</span> → <strong style="color:var(--sage-fg);">12.01%</strong></span>
+                    </div>
+                    <div class="bar-track"><div class="bar-fill" style="--d:3; width:60%; background:var(--sage-fg);"></div></div>
+                  </div>
+                  <div>
+                    <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:5px;">
+                      <strong>Run (Fukuchi RBDS)</strong>
+                      <span class="mono"><span style="color:var(--muted);">17.30%</span> → <strong style="color:var(--sage-fg);">15.29%</strong></span>
+                    </div>
+                    <div class="bar-track"><div class="bar-fill" style="--d:4; width:76%; background:var(--sage-fg);"></div></div>
+                  </div>
+                </div>
+                <div class="rule-top" style="display:flex; justify-content:space-between; font-size:12.5px;">
+                  <span>Calo · 2024 Compendium (bin liên tục)</span>
+                  <strong class="mono" style="color:var(--sage-fg);">Đơn điệu 0.1–25 mph · Parity</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="s-foot"><span>TẦNG 1 · OXFORD · XU · SLEDATASET2 · RBDS · COMPENDIUM</span><span>06 / 10</span></div>
+        </section>
+
+        <!-- SLIDE 7 · TIER 1 BENTO SCORECARD -->
+        <section class="slide" data-title="Tổng kết Tầng 1">
+          <div class="eyebrow rv" style="--i:0">02 · Tổng kết Tầng 1</div>
+          <h2 class="h-slide rv" style="--i:1">Scorecard Tầng 1 trên 8 bộ dữ liệu công khai</h2>
+
+          <div style="display:grid; grid-template-columns:1.3fr 1fr 1fr; grid-template-rows:1fr 1fr; gap:14px; flex:1; margin-top:14px;">
+            <div class="bezel rv" style="--i:1; grid-row:span 2;">
+              <div class="bezel-core" style="display:flex; flex-direction:column; justify-content:space-between; background:var(--espresso); color:#FAF8F4;">
+                <span class="tag t-dark" style="align-self:flex-start;">Outdoor GNSS · Vượt hơn</span>
+                <div>
+                  <div style="font-family:var(--serif); font-size:5rem; line-height:0.92; color:#FAF8F4;">1.34%</div>
+                  <div style="font-size:1rem; color:#C8C2B8; margin-top:12px;">TU Wien RTK · Đạt chuẩn <strong>Good (&lt; 5%)</strong></div>
+                </div>
+                <div class="mono" style="border-top:1px solid var(--hairline-dark); padding-top:12px; font-size:11.5px; color:#A8A298;">
+                  Cycling: IGG-III #1 (14.86 m RMSE)
+                </div>
+              </div>
+            </div>
+
+            <div class="bezel rv" style="--i:2">
+              <div class="bezel-core" style="display:flex; flex-direction:column; justify-content:space-between;">
+                <div style="display:flex; justify-content:space-between;"><strong style="font-size:13px;">Stop / Auto-Pause</strong><span class="tag t-sage">Vượt hơn</span></div>
+                <div style="font-family:var(--serif); font-size:3.2rem; line-height:1; color:var(--sage-fg);">95.68%</div>
+                <div class="mono" style="font-size:11px; color:var(--muted);">Offline: Zheng F1 · Sequential Dwell -9.2× giả</div>
+              </div>
+            </div>
+
+            <div class="bezel rv" style="--i:3">
+              <div class="bezel-core" style="display:flex; flex-direction:column; justify-content:space-between;">
+                <div style="display:flex; justify-content:space-between;"><strong style="font-size:13px;">Indoor / Outdoor</strong><span class="tag t-sage">Vượt hơn</span></div>
+                <div style="font-family:var(--serif); font-size:3.2rem; line-height:1; color:var(--sage-fg);">+9.04</div>
+                <div class="mono" style="font-size:11px; color:var(--muted);">Offline CAP-ALSTM · Live: C-Mobile &amp; MagIO+HMM</div>
+              </div>
+            </div>
+
+            <div class="bezel rv" style="--i:4">
+              <div class="bezel-core" style="display:flex; flex-direction:column; justify-content:space-between;">
+                <div style="display:flex; justify-content:space-between;"><strong style="font-size:13px;">Indoor PDR &amp; MET</strong><span class="tag t-sky">Ngang &amp; Vượt</span></div>
+                <div style="font-family:var(--serif); font-size:3.2rem; line-height:1; color:var(--sky-fg);">98.69%</div>
+                <div class="mono" style="font-size:11px; color:var(--muted);">Run Step · Walk 93.16% · 100% MET</div>
+              </div>
+            </div>
+
+            <div class="bezel rv" style="--i:5">
+              <div class="bezel-core" style="background:var(--rose-bg); display:flex; flex-direction:column; justify-content:space-between;">
+                <span class="tag t-rose" style="align-self:flex-start; background:rgba(153,38,38,0.12);">2 Kết quả âm minh bạch</span>
+                <div style="font-size:12px; color:var(--ink); line-height:1.5;">
+                  <strong>1)</strong> SnapperGPS AEKF: 138 m<br>
+                  <strong>2)</strong> HAR-PMD IOD: 35–42% (46× Acc)
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="s-foot"><span>TẦNG 1 · ĐÃ CHỐT SỐ LIỆU KHOA HỌC</span><span>07 / 10</span></div>
+        </section>
+
+        <!-- SLIDE 8 · TIER 2 OF SOURCE PAPERS -->
+        <section class="slide" data-title="Tầng 2 của Bài báo">
+          <div class="eyebrow rv" style="--i:0">03 · Benchmark Tầng 2 của Bài báo</div>
+          <h2 class="h-slide rv" style="--i:1">4 Giao thức Đo Thực địa chuẩn ngoài phòng Lab</h2>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px 40px; flex:1; align-content:center;">
+            <div class="rv rule-top" style="--i:1; display:flex; gap:18px; align-items:flex-start;">
+              <div style="font-family:var(--serif); font-size:3rem; line-height:0.9; color:var(--muted); opacity:0.45;">01</div>
+              <div>
+                <div style="font-size:1.1rem; font-weight:700; color:var(--ink);">Sân điền kinh 400 m</div>
+                <div class="mono" style="font-size:11px; color:var(--sky-fg); margin:3px 0 6px;">Scott (2016) · Gilgen-Ammann (2020)</div>
+                <div style="font-size:0.88rem;">Chạy lặp làn 1 → <strong>MAPE &lt; 5% (Good)</strong> &amp; Bland-Altman 95%.</div>
+              </div>
+            </div>
+
+            <div class="rv rule-top" style="--i:2; display:flex; gap:18px; align-items:flex-start;">
+              <div style="font-family:var(--serif); font-size:3rem; line-height:0.9; color:var(--muted); opacity:0.45;">02</div>
+              <div>
+                <div style="font-size:1.1rem; font-weight:700; color:var(--ink);">Dừng đèn đỏ bấm giờ</div>
+                <div class="mono" style="font-size:11px; color:var(--sky-fg); margin:3px 0 6px;">Zheng (2009) · Spang (2022)</div>
+                <div style="font-size:0.88rem;">Ghi mốc dừng 30 s → đếm <strong>False Stops</strong> &amp; độ trễ Auto-Pause.</div>
+              </div>
+            </div>
+
+            <div class="rv rule-top" style="--i:3; display:flex; gap:18px; align-items:flex-start;">
+              <div style="font-family:var(--serif); font-size:3rem; line-height:0.9; color:var(--muted); opacity:0.45;">03</div>
+              <div>
+                <div style="font-size:1.1rem; font-weight:700; color:var(--ink);">Đoạn thẳng 100 m &amp; 60 s</div>
+                <div class="mono" style="font-size:11px; color:var(--sky-fg); margin:3px 0 6px;">Salvi (2018) · Renaudin (2012)</div>
+                <div style="font-size:0.88rem;">Đi &amp; chạy 100 m đếm bước thật + 60 s lắc máy (<strong>0 bước giả</strong>).</div>
+              </div>
+            </div>
+
+            <div class="rv rule-top" style="--i:4; display:flex; gap:18px; align-items:flex-start;">
+              <div style="font-family:var(--serif); font-size:3rem; line-height:0.9; color:var(--muted); opacity:0.45;">04</div>
+              <div>
+                <div style="font-size:1.1rem; font-weight:700; color:var(--ink);">Bước qua cửa IOD</div>
+                <div class="mono" style="font-size:11px; color:var(--sky-fg); margin:3px 0 6px;">Zhu (2019) · Yoo (2025)</div>
+                <div style="font-size:0.88rem;">Bấm mốc qua cửa Nhà ↔ Ngoài trời → <strong>Macro-F1</strong> &amp; trễ <strong>3–5 s</strong>.</div>
+              </div>
+            </div>
+          </div>
+          <div class="s-foot"><span>TẦNG 2 · CHUẨN THỰC ĐỊA CỦA BÀI BÁO GỐC</span><span>08 / 10</span></div>
+        </section>
+
+        <!-- SLIDE 9 · TIER 2 OF AETRON -->
+        <section class="slide" data-title="Tầng 2 của Aetron (Đang đo)">
+          <div class="eyebrow rv" style="--i:0">04 · Benchmark Tầng 2 của Aetron</div>
+          <h2 class="h-slide rv" style="--i:1">Tiến độ tự đo thực địa trên App Aetron</h2>
+
+          <div style="display:flex; flex-direction:column; gap:12px; flex:1; justify-content:center;">
+            <div class="bezel rv" style="--i:1">
+              <div class="bezel-core" style="display:grid; grid-template-columns:96px 1.4fr 1fr auto; align-items:center; gap:16px; padding:18px 22px;">
+                <span class="mono" style="font-size:12px; font-weight:700; color:var(--ink);">TEST A</span>
+                <div><strong style="font-size:1rem; color:var(--ink);">GPS Sân 400 m &amp; Dừng 30 s</strong><div class="mono" style="font-size:11px; color:var(--muted); margin-top:2px;">3–5 buổi × 2.0 km · field-gps / track-suite</div></div>
+                <div class="mono" style="font-size:12px; color:var(--body);">MAPE &lt; 5% · 0 dừng giả</div>
+                <span class="tag t-ochre"><span class="dot-wip"></span>Đang đo</span>
+              </div>
+            </div>
+
+            <div class="bezel rv" style="--i:2">
+              <div class="bezel-core" style="display:grid; grid-template-columns:96px 1.4fr 1fr auto; align-items:center; gap:16px; padding:18px 22px;">
+                <span class="mono" style="font-size:12px; font-weight:700; color:var(--ink);">TEST B</span>
+                <div><strong style="font-size:1rem; color:var(--ink);">Đoạn 100 m &amp; 60 s MV-GLRT</strong><div class="mono" style="font-size:11px; color:var(--muted); margin-top:2px;">Walk + Run 100 m trên iPhone · field-gait</div></div>
+                <div class="mono" style="font-size:12px; color:var(--body);">Step &lt; 5% · 0 bước giả</div>
+                <span class="tag t-ochre"><span class="dot-wip"></span>Đang đo</span>
+              </div>
+            </div>
+
+            <div class="bezel rv" style="--i:3">
+              <div class="bezel-core" style="display:grid; grid-template-columns:96px 1.4fr 1fr auto; align-items:center; gap:16px; padding:18px 22px;">
+                <span class="mono" style="font-size:12px; font-weight:700; color:var(--ink);">TEST C</span>
+                <div><strong style="font-size:1rem; color:var(--ink);">Qua cửa Indoor ↔ Outdoor</strong><div class="mono" style="font-size:11px; color:var(--muted); margin-top:2px;">3–5 lượt bấm Ground Truth trên iPhone · field-iod</div></div>
+                <div class="mono" style="font-size:12px; color:var(--body);">F1 &gt; 75% · trễ 3–5 s</div>
+                <span class="tag t-ochre"><span class="dot-wip"></span>Đang đo</span>
+              </div>
+            </div>
+
+            <div class="rv" style="--i:4; background:var(--sage-bg); border-radius:10px; padding:14px 22px; display:flex; justify-content:space-between; align-items:center;">
+              <strong style="font-size:0.88rem; color:var(--sage-fg);">Code nhánh <code>main</code> &amp; script chấm điểm xuất LaTeX đã sẵn sàng 100%.</strong>
+              <span class="tag" style="background:var(--sage-fg); color:#FAF8F4;">Ready</span>
+            </div>
+          </div>
+          <div class="s-foot"><span>TẦNG 2 · ĐANG RECORD THỰC ĐỊA</span><span>09 / 10</span></div>
+        </section>
+
+        <!-- SLIDE 10 · CLOSING -->
+        <section class="slide dark" data-title="Tổng kết & Q&A">
+          <div class="eyebrow rv" style="--i:0">Tổng kết &amp; Q&amp;A</div>
+          <div style="display:grid; grid-template-columns:1.35fr 1fr; gap:36px; flex:1; align-items:center;">
+            <div>
+              <h1 class="h-hero rv" style="--i:1;">Cảm ơn Thầy/Cô<br><em style="font-style:italic; color:#B7D5E8;">đã lắng nghe.</em></h1>
+            </div>
+            <div class="rv" style="--i:2; display:flex; flex-direction:column; gap:18px; border-left:1px solid var(--hairline-dark); padding-left:30px;">
+              <div>
+                <div class="mono" style="font-size:10.5px; color:#9C958B;">01 · HƯỚNG NGHIÊN CỨU</div>
+                <div style="font-size:0.96rem; margin-top:4px; font-weight:600;">Seamless Indoor–Outdoor Navigation (GNSS + IOD + PDR)</div>
+              </div>
+              <div style="border-top:1px solid var(--hairline-dark); padding-top:14px;">
+                <div class="mono" style="font-size:10.5px; color:#9C958B;">02 · TẦNG 1 (XONG)</div>
+                <div style="font-size:0.96rem; margin-top:4px; font-weight:600;">Ngang &amp; vượt bài báo trên 8 tập dữ liệu công khai</div>
+              </div>
+              <div style="border-top:1px solid var(--hairline-dark); padding-top:14px;">
+                <div class="mono" style="font-size:10.5px; color:#9C958B;">03 · TẦNG 2 (ĐANG ĐO)</div>
+                <div style="font-size:0.96rem; margin-top:4px; font-weight:600;">Record Test A, B, C trên iPhone để chốt Chương 4</div>
+              </div>
+            </div>
+          </div>
+          <div class="s-foot"><span>NGUYEN DUC BAO (ITITIU22238) · HCM-IU</span><span>10 / 10</span></div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <nav class="island" aria-label="Slide navigation">
+    <button class="isl-btn" id="prevBtn">← Trước</button>
+    <span class="isl-counter" id="slideCounter">01 / 10</span>
+    <span class="isl-title" id="slideTitle">Cover</span>
+    <button class="isl-btn primary" id="nextBtn">Sau →</button>
+    <span class="isl-sep"></span>
+    <button class="isl-btn" id="fsBtn">Toàn màn hình</button>
+    <a class="isl-btn" href="index.html">Portal</a>
+  </nav>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const counter = document.getElementById('slideCounter');
+    const titleEl = document.getElementById('slideTitle');
+    let idx = 0;
+    function show(n) {
+      idx = Math.max(0, Math.min(slides.length - 1, n));
+      slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+      counter.textContent = `${String(idx + 1).padStart(2, '0')} / ${slides.length}`;
+      titleEl.textContent = slides[idx].dataset.title || '';
+    }
+    document.getElementById('prevBtn').addEventListener('click', () => show(idx - 1));
+    document.getElementById('nextBtn').addEventListener('click', () => show(idx + 1));
+    document.getElementById('fsBtn').addEventListener('click', () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); show(idx + 1); }
+      if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(idx - 1); }
+      if (e.key === 'f' || e.key === 'F') {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+        else document.exitFullscreen?.();
+      }
+    });
+    show(0);
+  </script>
+</body>
+</html>

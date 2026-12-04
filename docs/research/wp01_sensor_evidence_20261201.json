@@ -1,0 +1,51 @@
+{
+  "run_id": "WP01-9e48dbe-20261201",
+  "implementation_commit": "9e48dbe4e3816ad4f6e75769f3c0b7e1e68b4680",
+  "scope": "iOS contract audit, synthetic host verification and exposed regression",
+  "runtime": "macOS host; Flutter 3.47.1/6655482ec0, Dart 3.13.1",
+  "ios_sdk_headers": "27.2",
+  "physical_iphone_observed": false,
+  "protocol": {
+    "g04": "SUBMITTED_PENDING_APPROVAL",
+    "protected_eligible_membership": [],
+    "g06": "BLOCKED",
+    "candidate_evaluation": "NOT_RUN",
+    "p0_manifest": "p0_evidence_20261130.json",
+    "historical_fixtures_git_revision": "5af6f6a",
+    "historical_fixture_role": "exposed_regression"
+  },
+  "fixture_source_sha256": {
+    "test/wp01_sensor_contract_test.dart": "288a0393fd2847ab4f88e9ea6355d8c146a2539cc5c13c41d1bf52fa34d308a1",
+    "test/research_walking_step_sensor_adapter_test.dart": "0a248186ead08fb1a5e3088196c2202ba6c14adab16c079c7ea82558e30ec2a1",
+    "tooling/benchmark/test_wp01_gnss_inputs.py": "8002b7d44c1a913232f522eb8750115121babdc3db7a9734240c3e2796378b8f"
+  },
+  "results": {
+    "flutter_analyze": "no issues",
+    "flutter_contract_files": {
+      "passed": 14,
+      "failed": 0
+    },
+    "flutter_scoped_release_location": {
+      "passed": 122,
+      "skipped": 1,
+      "failed": 0,
+      "flutter_json_log_sha256": "bb34c31e70d89762d34670eec260f1d12f27dc223f1eb01880c634c92b2ed217",
+      "failures": []
+    },
+    "flutter_full_restored_history": {
+      "passed": 858,
+      "skipped": 21,
+      "failed": 3,
+      "flutter_json_log_sha256": "27366cd6d55477c105e0f4344b6da8ca0d94ee2c56e753621e64ad97a5dbaefb",
+      "failures": [
+        "Verify newly initialized phone database schema and write/read capability",
+        "stationary input with sensor noise and hand tremor yields no steps",
+        "Inspect live iPhone default.isar contents"
+      ]
+    },
+    "python_synthetic_gnss": {
+      "passed": 2,
+      "failed": 0
+    }
+  }
+}

@@ -1,0 +1,5 @@
+# Dart and Deno verify replay fixtures against SHA-256 hashes of their bytes.
+/docs/research/*_fixture_*.json text eol=lf
+/docs/research/wp14_uliss_membership_20261201.json text eol=lf
+/test/helpers/benchmark/p6_measurement_coverage_fixtures.json text eol=lf
+/test/helpers/benchmark/wp15_g04_met_energy_fixtures.json text eol=lf

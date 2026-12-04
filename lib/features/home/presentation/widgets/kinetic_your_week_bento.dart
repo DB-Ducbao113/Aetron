@@ -21,6 +21,7 @@ class KineticYourWeekBento extends StatelessWidget {
 
   /// Optional goal-aligned display override (when goal is workouts or calories).
   final double? goalCurrent;
+  final bool goalUnavailable;
   final double? goalTarget;
   final String? goalUnit;
 
@@ -36,6 +37,7 @@ class KineticYourWeekBento extends StatelessWidget {
     this.useMetricUnits = true,
     this.activeWeekdays = const <int>{},
     this.goalCurrent,
+    this.goalUnavailable = false,
     this.goalTarget,
     this.goalUnit,
   });
@@ -44,8 +46,9 @@ class KineticYourWeekBento extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.kinetic;
 
-    final displayCurrent =
-        goalCurrent ??
+    final displayCurrent = goalUnavailable
+        ? 0.0
+        : goalCurrent ??
         (useMetricUnits
             ? weeklyDistanceKm
             : WorkoutFormatters.kmToMi(weeklyDistanceKm));
@@ -94,7 +97,9 @@ class KineticYourWeekBento extends StatelessWidget {
                 onTap: onSetGoalTap,
                 behavior: HitTestBehavior.opaque,
                 child: Text(
-                  isVi ? '$percent% hoàn thành' : '$percent% complete',
+                  goalUnavailable
+                      ? '—'
+                      : (isVi ? '$percent% hoàn thành' : '$percent% complete'),
                   style: KineticTypography.linkActionOf(colors),
                 ),
               ),
@@ -168,6 +173,7 @@ class KineticYourWeekBento extends StatelessWidget {
                   children: [
                     KineticCountUp(
                       value: displayCurrent,
+                      formatter: goalUnavailable ? (_) => '—' : null,
                       decimals: (unit == 'km' || unit == 'mi') ? 1 : 0,
                       style: KineticTypography.displayLarge.copyWith(
                         color: colors.isDark

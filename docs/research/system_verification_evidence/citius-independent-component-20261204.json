@@ -1,0 +1,1564 @@
+{
+  "dataset": "CiTIUS Walking Recognition Dataset",
+  "evidence_role": "descriptive_reserved_component",
+  "protocol_commit": "d6e9a1121f89609b594bd58836c5452043a47298",
+  "runtime": {
+    "candidate": "e8eb18d469ffb484a0cfee693d06d176070f05cb",
+    "control": "b2f2a972561ffb97a9bed2b18cd6db1f09c5a34a"
+  },
+  "custody": {
+    "publisher_commit": "2878087e552c48ee867bb5bf78c2998929496f96",
+    "registration_sha256": "6d2b97855ff0746204e0fb615b3a5037f6646819292ae45b8853f1dac0213662",
+    "source_assets_sha256": "4b6083252a7b25d89df40d1e7892f8dc0a630b1a6cdbedf7eeaf41378a395cf4",
+    "observation_sha256": "c348bdf0ade44844562059bc12f0bda3f56182ed24e0a05ec36f2b64085313be",
+    "reference_sha256": "5ba38d6fdcf5760e640ef449b40718797a85788ec74e1d62d38460561d9089c8",
+    "reserved_git_tree_sha256": "02c371165882c8c53a3cb3e0b2c255e172cbce50fd58edb372c16b399a760641",
+    "downloaded_git_blobs": 182,
+    "downloaded_bytes": 85106987,
+    "recordings": 26,
+    "participants": 20,
+    "reordered_main_capture_pairs": 8944,
+    "step_reference_recordings_excluded": 7
+  },
+  "exact_prediction_file_parity": true,
+  "participant_median_f1": 0.8221162338809398,
+  "source_mask_audit": {
+    "transition_or_unsupported_binary_second": 448,
+    "missing_bilateral_or_nonwalking_bout": 192,
+    "ambiguous_boundary_or_combined_foot_count": 74,
+    "foot_capture_gap_or_boundary": 3
+  },
+  "traceable_mask_audit": {
+    "examined_bouts": 74,
+    "discarded_leg_candidates": 1137,
+    "unsupported_boundary_or_empty_bouts": 68,
+    "unmatched_or_ambiguous_combined_events": 27,
+    "untraceable_bouts_with_stable_boundaries": 1
+  },
+  "scorer_output_sha256": "136e90975c5ae2d38d987feb1078b8bc217a9aba104440a1f49666bbeb324d43",
+  "results": {
+    "manifest_sha256": "b342b89353356eb5d5893b46102a827e833b99e7296dd90edeb3b762957e4b09",
+    "prediction_sha256": {
+      "candidate": "a2490fadde1ad107585839bd44dd37ff7cb5d8f8db43d197ffabf57a26ff1a27",
+      "control": "a2490fadde1ad107585839bd44dd37ff7cb5d8f8db43d197ffabf57a26ff1a27"
+    },
+    "candidate": {
+      "offered": {
+        "seconds_offered": 2242,
+        "traceable_counts_offered": 5
+      },
+      "recognition": {
+        "tp": 1174,
+        "fp": 36,
+        "fn": 621,
+        "tn": 411,
+        "precision": 0.9702479338842975,
+        "recall": 0.6540389972144847,
+        "false_positive_rate": 0.08053691275167785,
+        "f1": 0.7813643926788686
+      },
+      "count": {
+        "bouts": 0,
+        "reference_steps": 0,
+        "predicted_steps": 0,
+        "absolute_error_mean_steps": null,
+        "signed_error_mean_steps": null
+      },
+      "traceable_count": {
+        "bouts": 5,
+        "reference_steps": 80,
+        "predicted_steps": 52,
+        "absolute_error_mean_steps": 6,
+        "signed_error_mean_steps": -5.6
+      },
+      "participants": {
+        "user10": {
+          "recognition": {
+            "tp": 107,
+            "fp": 0,
+            "fn": 14,
+            "tn": 49,
+            "precision": 1.0,
+            "recall": 0.8842975206611571,
+            "false_positive_rate": 0.0,
+            "f1": 0.9385964912280702
+          },
+          "count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          },
+          "traceable_count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          }
+        },
+        "user12": {
+          "recognition": {
+            "tp": 100,
+            "fp": 4,
+            "fn": 23,
+            "tn": 5,
+            "precision": 0.9615384615384616,
+            "recall": 0.8130081300813008,
+            "false_positive_rate": 0.4444444444444444,
+            "f1": 0.8810572687224669
+          },
+          "count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          },
+          "traceable_count": {
+            "bouts": 2,
+            "reference_steps": 36,
+            "predicted_steps": 34,
+            "absolute_error_mean_steps": 2,
+            "signed_error_mean_steps": -1
+          }
+        },
+        "user19": {
+          "recognition": {
+            "tp": 61,
+            "fp": 7,
+            "fn": 24,
+            "tn": 19,
+            "precision": 0.8970588235294118,
+            "recall": 0.7176470588235294,
+            "false_positive_rate": 0.2692307692307692,
+            "f1": 0.7973856209150327
+          },
+          "count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          },
+          "traceable_count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          }
+        },
+        "user2": {
+          "recognition": {
+            "tp": 172,
+            "fp": 2,
+            "fn": 118,
+            "tn": 68,
+            "precision": 0.9885057471264368,
+            "recall": 0.593103448275862,
+            "false_positive_rate": 0.02857142857142857,
+            "f1": 0.7413793103448276
+          },
+          "count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          },
+          "traceable_count": {
+            "bouts": 1,
+            "reference_steps": 13,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": 13,
+            "signed_error_mean_steps": -13
+          }
+        },
+        "user25": {
+          "recognition": {
+            "tp": 63,
+            "fp": 0,
+            "fn": 17,
+            "tn": 3,
+            "precision": 1.0,
+            "recall": 0.7875,
+            "false_positive_rate": 0.0,
+            "f1": 0.8811188811188811
+          },
+          "count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          },
+          "traceable_count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          }
+        },
+        "user26": {
+          "recognition": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 2,
+            "tn": 17,
+            "precision": 1.0,
+            "recall": 0.3333333333333333,
+            "false_positive_rate": 0.0,
+            "f1": 0.5
+          },
+          "count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          },
+          "traceable_count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          }
+        },
+        "user34": {
+          "recognition": {
+            "tp": 42,
+            "fp": 0,
+            "fn": 13,
+            "tn": 0,
+            "precision": 1.0,
+            "recall": 0.7636363636363637,
+            "false_positive_rate": null,
+            "f1": 0.865979381443299
+          },
+          "count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          },
+          "traceable_count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          }
+        },
+        "user38": {
+          "recognition": {
+            "tp": 81,
+            "fp": 0,
+            "fn": 11,
+            "tn": 12,
+            "precision": 1.0,
+            "recall": 0.8804347826086957,
+            "false_positive_rate": 0.0,
+            "f1": 0.9364161849710982
+          },
+          "count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          },
+          "traceable_count": {
+            "bouts": 1,
+            "reference_steps": 18,
+            "predicted_steps": 18,
+            "absolute_error_mean_steps": 0,
+            "signed_error_mean_steps": 0
+          }
+        },
+        "user4": {
+          "recognition": {
+            "tp": 129,
+            "fp": 2,
+            "fn": 17,
+            "tn": 149,
+            "precision": 0.9847328244274809,
+            "recall": 0.8835616438356164,
+            "false_positive_rate": 0.013245033112582781,
+            "f1": 0.9314079422382672
+          },
+          "count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          },
+          "traceable_count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          }
+        },
+        "user41": {
+          "recognition": {
+            "tp": 30,
+            "fp": 0,
+            "fn": 35,
+            "tn": 1,
+            "precision": 1.0,
+            "recall": 0.46153846153846156,
+            "false_positive_rate": 0.0,
+            "f1": 0.631578947368421
+          },
+          "count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          },
+          "traceable_count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          }
+        },
+        "user48": {
+          "recognition": {
+            "tp": 15,
+            "fp": 0,
+            "fn": 48,
+            "tn": 5,
+            "precision": 1.0,
+            "recall": 0.23809523809523808,
+            "false_positive_rate": 0.0,
+            "f1": 0.38461538461538464
+          },
+          "count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          },
+          "traceable_count": {
+            "bouts": 1,
+            "reference_steps": 13,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": 13,
+            "signed_error_mean_steps": -13
+          }
+        },
+        "user50": {
+          "recognition": {
+            "tp": 47,
+            "fp": 0,
+            "fn": 17,
+            "tn": 1,
+            "precision": 1.0,
+            "recall": 0.734375,
+            "false_positive_rate": 0.0,
+            "f1": 0.8468468468468469
+          },
+          "count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          },
+          "traceable_count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          }
+        },
+        "user52": {
+          "recognition": {
+            "tp": 68,
+            "fp": 0,
+            "fn": 3,
+            "tn": 4,
+            "precision": 1.0,
+            "recall": 0.9577464788732394,
+            "false_positive_rate": 0.0,
+            "f1": 0.9784172661870504
+          },
+          "count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          },
+          "traceable_count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          }
+        },
+        "user54": {
+          "recognition": {
+            "tp": 39,
+            "fp": 0,
+            "fn": 23,
+            "tn": 1,
+            "precision": 1.0,
+            "recall": 0.6290322580645161,
+            "false_positive_rate": 0.0,
+            "f1": 0.7722772277227723
+          },
+          "count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          },
+          "traceable_count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          }
+        },
+        "user61": {
+          "recognition": {
+            "tp": 73,
+            "fp": 0,
+            "fn": 13,
+            "tn": 0,
+            "precision": 1.0,
+            "recall": 0.8488372093023255,
+            "false_positive_rate": null,
+            "f1": 0.9182389937106918
+          },
+          "count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          },
+          "traceable_count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          }
+        },
+        "user64": {
+          "recognition": {
+            "tp": 15,
+            "fp": 0,
+            "fn": 44,
+            "tn": 1,
+            "precision": 1.0,
+            "recall": 0.2542372881355932,
+            "false_positive_rate": 0.0,
+            "f1": 0.40540540540540543
+          },
+          "count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          },
+          "traceable_count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          }
+        },
+        "user7": {
+          "recognition": {
+            "tp": 102,
+            "fp": 16,
+            "fn": 13,
+            "tn": 17,
+            "precision": 0.864406779661017,
+            "recall": 0.8869565217391304,
+            "false_positive_rate": 0.48484848484848486,
+            "f1": 0.8755364806866953
+          },
+          "count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          },
+          "traceable_count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          }
+        },
+        "user71": {
+          "recognition": {
+            "tp": 8,
+            "fp": 2,
+            "fn": 55,
+            "tn": 14,
+            "precision": 0.8,
+            "recall": 0.12698412698412698,
+            "false_positive_rate": 0.125,
+            "f1": 0.2191780821917808
+          },
+          "count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          },
+          "traceable_count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          }
+        },
+        "user74": {
+          "recognition": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 63,
+            "tn": 23,
+            "precision": 1.0,
+            "recall": 0.015625,
+            "false_positive_rate": 0.0,
+            "f1": 0.03076923076923077
+          },
+          "count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          },
+          "traceable_count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          }
+        },
+        "user75": {
+          "recognition": {
+            "tp": 20,
+            "fp": 3,
+            "fn": 68,
+            "tn": 22,
+            "precision": 0.8695652173913043,
+            "recall": 0.22727272727272727,
+            "false_positive_rate": 0.12,
+            "f1": 0.36036036036036034
+          },
+          "count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          },
+          "traceable_count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          }
+        }
+      }
+    },
+    "control": {
+      "offered": {
+        "seconds_offered": 2242,
+        "traceable_counts_offered": 5
+      },
+      "recognition": {
+        "tp": 1174,
+        "fp": 36,
+        "fn": 621,
+        "tn": 411,
+        "precision": 0.9702479338842975,
+        "recall": 0.6540389972144847,
+        "false_positive_rate": 0.08053691275167785,
+        "f1": 0.7813643926788686
+      },
+      "count": {
+        "bouts": 0,
+        "reference_steps": 0,
+        "predicted_steps": 0,
+        "absolute_error_mean_steps": null,
+        "signed_error_mean_steps": null
+      },
+      "traceable_count": {
+        "bouts": 5,
+        "reference_steps": 80,
+        "predicted_steps": 52,
+        "absolute_error_mean_steps": 6,
+        "signed_error_mean_steps": -5.6
+      },
+      "participants": {
+        "user10": {
+          "recognition": {
+            "tp": 107,
+            "fp": 0,
+            "fn": 14,
+            "tn": 49,
+            "precision": 1.0,
+            "recall": 0.8842975206611571,
+            "false_positive_rate": 0.0,
+            "f1": 0.9385964912280702
+          },
+          "count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          },
+          "traceable_count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          }
+        },
+        "user12": {
+          "recognition": {
+            "tp": 100,
+            "fp": 4,
+            "fn": 23,
+            "tn": 5,
+            "precision": 0.9615384615384616,
+            "recall": 0.8130081300813008,
+            "false_positive_rate": 0.4444444444444444,
+            "f1": 0.8810572687224669
+          },
+          "count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          },
+          "traceable_count": {
+            "bouts": 2,
+            "reference_steps": 36,
+            "predicted_steps": 34,
+            "absolute_error_mean_steps": 2,
+            "signed_error_mean_steps": -1
+          }
+        },
+        "user19": {
+          "recognition": {
+            "tp": 61,
+            "fp": 7,
+            "fn": 24,
+            "tn": 19,
+            "precision": 0.8970588235294118,
+            "recall": 0.7176470588235294,
+            "false_positive_rate": 0.2692307692307692,
+            "f1": 0.7973856209150327
+          },
+          "count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          },
+          "traceable_count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          }
+        },
+        "user2": {
+          "recognition": {
+            "tp": 172,
+            "fp": 2,
+            "fn": 118,
+            "tn": 68,
+            "precision": 0.9885057471264368,
+            "recall": 0.593103448275862,
+            "false_positive_rate": 0.02857142857142857,
+            "f1": 0.7413793103448276
+          },
+          "count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          },
+          "traceable_count": {
+            "bouts": 1,
+            "reference_steps": 13,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": 13,
+            "signed_error_mean_steps": -13
+          }
+        },
+        "user25": {
+          "recognition": {
+            "tp": 63,
+            "fp": 0,
+            "fn": 17,
+            "tn": 3,
+            "precision": 1.0,
+            "recall": 0.7875,
+            "false_positive_rate": 0.0,
+            "f1": 0.8811188811188811
+          },
+          "count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          },
+          "traceable_count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          }
+        },
+        "user26": {
+          "recognition": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 2,
+            "tn": 17,
+            "precision": 1.0,
+            "recall": 0.3333333333333333,
+            "false_positive_rate": 0.0,
+            "f1": 0.5
+          },
+          "count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          },
+          "traceable_count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          }
+        },
+        "user34": {
+          "recognition": {
+            "tp": 42,
+            "fp": 0,
+            "fn": 13,
+            "tn": 0,
+            "precision": 1.0,
+            "recall": 0.7636363636363637,
+            "false_positive_rate": null,
+            "f1": 0.865979381443299
+          },
+          "count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          },
+          "traceable_count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          }
+        },
+        "user38": {
+          "recognition": {
+            "tp": 81,
+            "fp": 0,
+            "fn": 11,
+            "tn": 12,
+            "precision": 1.0,
+            "recall": 0.8804347826086957,
+            "false_positive_rate": 0.0,
+            "f1": 0.9364161849710982
+          },
+          "count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          },
+          "traceable_count": {
+            "bouts": 1,
+            "reference_steps": 18,
+            "predicted_steps": 18,
+            "absolute_error_mean_steps": 0,
+            "signed_error_mean_steps": 0
+          }
+        },
+        "user4": {
+          "recognition": {
+            "tp": 129,
+            "fp": 2,
+            "fn": 17,
+            "tn": 149,
+            "precision": 0.9847328244274809,
+            "recall": 0.8835616438356164,
+            "false_positive_rate": 0.013245033112582781,
+            "f1": 0.9314079422382672
+          },
+          "count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          },
+          "traceable_count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          }
+        },
+        "user41": {
+          "recognition": {
+            "tp": 30,
+            "fp": 0,
+            "fn": 35,
+            "tn": 1,
+            "precision": 1.0,
+            "recall": 0.46153846153846156,
+            "false_positive_rate": 0.0,
+            "f1": 0.631578947368421
+          },
+          "count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          },
+          "traceable_count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          }
+        },
+        "user48": {
+          "recognition": {
+            "tp": 15,
+            "fp": 0,
+            "fn": 48,
+            "tn": 5,
+            "precision": 1.0,
+            "recall": 0.23809523809523808,
+            "false_positive_rate": 0.0,
+            "f1": 0.38461538461538464
+          },
+          "count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          },
+          "traceable_count": {
+            "bouts": 1,
+            "reference_steps": 13,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": 13,
+            "signed_error_mean_steps": -13
+          }
+        },
+        "user50": {
+          "recognition": {
+            "tp": 47,
+            "fp": 0,
+            "fn": 17,
+            "tn": 1,
+            "precision": 1.0,
+            "recall": 0.734375,
+            "false_positive_rate": 0.0,
+            "f1": 0.8468468468468469
+          },
+          "count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          },
+          "traceable_count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          }
+        },
+        "user52": {
+          "recognition": {
+            "tp": 68,
+            "fp": 0,
+            "fn": 3,
+            "tn": 4,
+            "precision": 1.0,
+            "recall": 0.9577464788732394,
+            "false_positive_rate": 0.0,
+            "f1": 0.9784172661870504
+          },
+          "count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          },
+          "traceable_count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          }
+        },
+        "user54": {
+          "recognition": {
+            "tp": 39,
+            "fp": 0,
+            "fn": 23,
+            "tn": 1,
+            "precision": 1.0,
+            "recall": 0.6290322580645161,
+            "false_positive_rate": 0.0,
+            "f1": 0.7722772277227723
+          },
+          "count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          },
+          "traceable_count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          }
+        },
+        "user61": {
+          "recognition": {
+            "tp": 73,
+            "fp": 0,
+            "fn": 13,
+            "tn": 0,
+            "precision": 1.0,
+            "recall": 0.8488372093023255,
+            "false_positive_rate": null,
+            "f1": 0.9182389937106918
+          },
+          "count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          },
+          "traceable_count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          }
+        },
+        "user64": {
+          "recognition": {
+            "tp": 15,
+            "fp": 0,
+            "fn": 44,
+            "tn": 1,
+            "precision": 1.0,
+            "recall": 0.2542372881355932,
+            "false_positive_rate": 0.0,
+            "f1": 0.40540540540540543
+          },
+          "count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          },
+          "traceable_count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          }
+        },
+        "user7": {
+          "recognition": {
+            "tp": 102,
+            "fp": 16,
+            "fn": 13,
+            "tn": 17,
+            "precision": 0.864406779661017,
+            "recall": 0.8869565217391304,
+            "false_positive_rate": 0.48484848484848486,
+            "f1": 0.8755364806866953
+          },
+          "count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          },
+          "traceable_count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          }
+        },
+        "user71": {
+          "recognition": {
+            "tp": 8,
+            "fp": 2,
+            "fn": 55,
+            "tn": 14,
+            "precision": 0.8,
+            "recall": 0.12698412698412698,
+            "false_positive_rate": 0.125,
+            "f1": 0.2191780821917808
+          },
+          "count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          },
+          "traceable_count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          }
+        },
+        "user74": {
+          "recognition": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 63,
+            "tn": 23,
+            "precision": 1.0,
+            "recall": 0.015625,
+            "false_positive_rate": 0.0,
+            "f1": 0.03076923076923077
+          },
+          "count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          },
+          "traceable_count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          }
+        },
+        "user75": {
+          "recognition": {
+            "tp": 20,
+            "fp": 3,
+            "fn": 68,
+            "tn": 22,
+            "precision": 0.8695652173913043,
+            "recall": 0.22727272727272727,
+            "false_positive_rate": 0.12,
+            "f1": 0.36036036036036034
+          },
+          "count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          },
+          "traceable_count": {
+            "bouts": 0,
+            "reference_steps": 0,
+            "predicted_steps": 0,
+            "absolute_error_mean_steps": null,
+            "signed_error_mean_steps": null
+          }
+        }
+      }
+    },
+    "different_recordings": 0,
+    "recordings": [
+      {
+        "id": "C01",
+        "participant": "user2",
+        "binary_seconds": 66,
+        "count_bouts": 0,
+        "traceable_count_bouts": 0,
+        "traceable_count_audit": {
+          "examined_bouts": 2,
+          "unmatched_or_ambiguous_combined_events": 0,
+          "discarded_leg_candidates": 33,
+          "unsupported_boundary_or_empty_bouts": 2
+        },
+        "mask_exclusions": {
+          "transition_or_unsupported_binary_second": 14,
+          "missing_bilateral_or_nonwalking_bout": 6,
+          "ambiguous_boundary_or_combined_foot_count": 2
+        }
+      },
+      {
+        "id": "C02",
+        "participant": "user2",
+        "binary_seconds": 127,
+        "count_bouts": 0,
+        "traceable_count_bouts": 1,
+        "traceable_count_audit": {
+          "examined_bouts": 7,
+          "unmatched_or_ambiguous_combined_events": 0,
+          "discarded_leg_candidates": 87,
+          "unsupported_boundary_or_empty_bouts": 6
+        },
+        "mask_exclusions": {
+          "transition_or_unsupported_binary_second": 43,
+          "missing_bilateral_or_nonwalking_bout": 10,
+          "ambiguous_boundary_or_combined_foot_count": 7
+        }
+      },
+      {
+        "id": "C03",
+        "participant": "user2",
+        "binary_seconds": 167,
+        "count_bouts": 0,
+        "traceable_count_bouts": 0,
+        "traceable_count_audit": {
+          "examined_bouts": 9,
+          "unmatched_or_ambiguous_combined_events": 4,
+          "discarded_leg_candidates": 128,
+          "unsupported_boundary_or_empty_bouts": 9
+        },
+        "mask_exclusions": {
+          "transition_or_unsupported_binary_second": 43,
+          "missing_bilateral_or_nonwalking_bout": 12,
+          "ambiguous_boundary_or_combined_foot_count": 9
+        }
+      },
+      {
+        "id": "C04",
+        "participant": "user25",
+        "binary_seconds": 83,
+        "count_bouts": 0,
+        "traceable_count_bouts": 0,
+        "traceable_count_audit": {},
+        "mask_exclusions": {
+          "transition_or_unsupported_binary_second": 17,
+          "missing_bilateral_or_nonwalking_bout": 10
+        }
+      },
+      {
+        "id": "C05",
+        "participant": "user26",
+        "binary_seconds": 20,
+        "count_bouts": 0,
+        "traceable_count_bouts": 0,
+        "traceable_count_audit": {},
+        "mask_exclusions": {
+          "transition_or_unsupported_binary_second": 40,
+          "missing_bilateral_or_nonwalking_bout": 6
+        }
+      },
+      {
+        "id": "C06",
+        "participant": "user4",
+        "binary_seconds": 17,
+        "count_bouts": 0,
+        "traceable_count_bouts": 0,
+        "traceable_count_audit": {
+          "examined_bouts": 1,
+          "unmatched_or_ambiguous_combined_events": 0,
+          "discarded_leg_candidates": 11,
+          "unsupported_boundary_or_empty_bouts": 1
+        },
+        "mask_exclusions": {
+          "transition_or_unsupported_binary_second": 3,
+          "missing_bilateral_or_nonwalking_bout": 1,
+          "ambiguous_boundary_or_combined_foot_count": 1
+        }
+      },
+      {
+        "id": "C07",
+        "participant": "user4",
+        "binary_seconds": 154,
+        "count_bouts": 0,
+        "traceable_count_bouts": 0,
+        "traceable_count_audit": {
+          "examined_bouts": 6,
+          "unmatched_or_ambiguous_combined_events": 0,
+          "discarded_leg_candidates": 101,
+          "unsupported_boundary_or_empty_bouts": 6
+        },
+        "mask_exclusions": {
+          "transition_or_unsupported_binary_second": 16,
+          "missing_bilateral_or_nonwalking_bout": 11,
+          "ambiguous_boundary_or_combined_foot_count": 6
+        }
+      },
+      {
+        "id": "C08",
+        "participant": "user4",
+        "binary_seconds": 90,
+        "count_bouts": 0,
+        "traceable_count_bouts": 0,
+        "traceable_count_audit": {},
+        "mask_exclusions": {
+          "transition_or_unsupported_binary_second": 10,
+          "missing_bilateral_or_nonwalking_bout": 10
+        }
+      },
+      {
+        "id": "C09",
+        "participant": "user4",
+        "binary_seconds": 18,
+        "count_bouts": 0,
+        "traceable_count_bouts": 0,
+        "traceable_count_audit": {
+          "examined_bouts": 1,
+          "unmatched_or_ambiguous_combined_events": 0,
+          "discarded_leg_candidates": 19,
+          "unsupported_boundary_or_empty_bouts": 1
+        },
+        "mask_exclusions": {
+          "transition_or_unsupported_binary_second": 2,
+          "missing_bilateral_or_nonwalking_bout": 1,
+          "ambiguous_boundary_or_combined_foot_count": 1
+        }
+      },
+      {
+        "id": "C10",
+        "participant": "user4",
+        "binary_seconds": 18,
+        "count_bouts": 0,
+        "traceable_count_bouts": 0,
+        "traceable_count_audit": {
+          "examined_bouts": 1,
+          "unmatched_or_ambiguous_combined_events": 0,
+          "discarded_leg_candidates": 19,
+          "unsupported_boundary_or_empty_bouts": 1
+        },
+        "mask_exclusions": {
+          "transition_or_unsupported_binary_second": 2,
+          "missing_bilateral_or_nonwalking_bout": 1,
+          "ambiguous_boundary_or_combined_foot_count": 1
+        }
+      },
+      {
+        "id": "C11",
+        "participant": "user10",
+        "binary_seconds": 170,
+        "count_bouts": 0,
+        "traceable_count_bouts": 0,
+        "traceable_count_audit": {
+          "examined_bouts": 9,
+          "unmatched_or_ambiguous_combined_events": 18,
+          "discarded_leg_candidates": 137,
+          "unsupported_boundary_or_empty_bouts": 8,
+          "untraceable_bouts_with_stable_boundaries": 1
+        },
+        "mask_exclusions": {
+          "transition_or_unsupported_binary_second": 20,
+          "missing_bilateral_or_nonwalking_bout": 10,
+          "ambiguous_boundary_or_combined_foot_count": 9
+        }
+      },
+      {
+        "id": "C12",
+        "participant": "user12",
+        "binary_seconds": 132,
+        "count_bouts": 0,
+        "traceable_count_bouts": 2,
+        "traceable_count_audit": {
+          "examined_bouts": 10,
+          "unmatched_or_ambiguous_combined_events": 1,
+          "discarded_leg_candidates": 160,
+          "unsupported_boundary_or_empty_bouts": 8
+        },
+        "mask_exclusions": {
+          "transition_or_unsupported_binary_second": 8,
+          "missing_bilateral_or_nonwalking_bout": 4,
+          "ambiguous_boundary_or_combined_foot_count": 10
+        }
+      },
+      {
+        "id": "C13",
+        "participant": "user19",
+        "binary_seconds": 111,
+        "count_bouts": 0,
+        "traceable_count_bouts": 0,
+        "traceable_count_audit": {
+          "examined_bouts": 4,
+          "unmatched_or_ambiguous_combined_events": 1,
+          "discarded_leg_candidates": 66,
+          "unsupported_boundary_or_empty_bouts": 4
+        },
+        "mask_exclusions": {
+          "transition_or_unsupported_binary_second": 39,
+          "missing_bilateral_or_nonwalking_bout": 11,
+          "ambiguous_boundary_or_combined_foot_count": 4
+        }
+      },
+      {
+        "id": "C14",
+        "participant": "user7",
+        "binary_seconds": 148,
+        "count_bouts": 0,
+        "traceable_count_bouts": 0,
+        "traceable_count_audit": {},
+        "mask_exclusions": {
+          "transition_or_unsupported_binary_second": 22,
+          "missing_bilateral_or_nonwalking_bout": 17
+        }
+      },
+      {
+        "id": "C15",
+        "participant": "user34",
+        "binary_seconds": 55,
+        "count_bouts": 0,
+        "traceable_count_bouts": 0,
+        "traceable_count_audit": {
+          "examined_bouts": 1,
+          "unmatched_or_ambiguous_combined_events": 0,
+          "discarded_leg_candidates": 18,
+          "unsupported_boundary_or_empty_bouts": 1
+        },
+        "mask_exclusions": {
+          "transition_or_unsupported_binary_second": 15,
+          "missing_bilateral_or_nonwalking_bout": 6,
+          "ambiguous_boundary_or_combined_foot_count": 1
+        }
+      },
+      {
+        "id": "C16",
+        "participant": "user38",
+        "binary_seconds": 104,
+        "count_bouts": 0,
+        "traceable_count_bouts": 1,
+        "traceable_count_audit": {
+          "examined_bouts": 8,
+          "unmatched_or_ambiguous_combined_events": 0,
+          "discarded_leg_candidates": 145,
+          "unsupported_boundary_or_empty_bouts": 7
+        },
+        "mask_exclusions": {
+          "transition_or_unsupported_binary_second": 6,
+          "missing_bilateral_or_nonwalking_bout": 3,
+          "ambiguous_boundary_or_combined_foot_count": 8
+        }
+      },
+      {
+        "id": "C17",
+        "participant": "user41",
+        "binary_seconds": 66,
+        "count_bouts": 0,
+        "traceable_count_bouts": 0,
+        "traceable_count_audit": {
+          "examined_bouts": 3,
+          "unmatched_or_ambiguous_combined_events": 2,
+          "discarded_leg_candidates": 42,
+          "unsupported_boundary_or_empty_bouts": 3
+        },
+        "mask_exclusions": {
+          "transition_or_unsupported_binary_second": 24,
+          "missing_bilateral_or_nonwalking_bout": 6,
+          "ambiguous_boundary_or_combined_foot_count": 3
+        }
+      },
+      {
+        "id": "C18",
+        "participant": "user48",
+        "binary_seconds": 68,
+        "count_bouts": 0,
+        "traceable_count_bouts": 1,
+        "traceable_count_audit": {
+          "examined_bouts": 4,
+          "unmatched_or_ambiguous_combined_events": 0,
+          "discarded_leg_candidates": 53,
+          "unsupported_boundary_or_empty_bouts": 3
+        },
+        "mask_exclusions": {
+          "transition_or_unsupported_binary_second": 2,
+          "missing_bilateral_or_nonwalking_bout": 1,
+          "foot_capture_gap_or_boundary": 2,
+          "ambiguous_boundary_or_combined_foot_count": 4
+        }
+      },
+      {
+        "id": "C19",
+        "participant": "user50",
+        "binary_seconds": 65,
+        "count_bouts": 0,
+        "traceable_count_bouts": 0,
+        "traceable_count_audit": {
+          "examined_bouts": 4,
+          "unmatched_or_ambiguous_combined_events": 0,
+          "discarded_leg_candidates": 59,
+          "unsupported_boundary_or_empty_bouts": 4
+        },
+        "mask_exclusions": {
+          "transition_or_unsupported_binary_second": 5,
+          "missing_bilateral_or_nonwalking_bout": 2,
+          "ambiguous_boundary_or_combined_foot_count": 4,
+          "foot_capture_gap_or_boundary": 1
+        }
+      },
+      {
+        "id": "C20",
+        "participant": "user52",
+        "binary_seconds": 75,
+        "count_bouts": 0,
+        "traceable_count_bouts": 0,
+        "traceable_count_audit": {},
+        "mask_exclusions": {
+          "transition_or_unsupported_binary_second": 5,
+          "missing_bilateral_or_nonwalking_bout": 8
+        }
+      },
+      {
+        "id": "C21",
+        "participant": "user54",
+        "binary_seconds": 63,
+        "count_bouts": 0,
+        "traceable_count_bouts": 0,
+        "traceable_count_audit": {
+          "examined_bouts": 4,
+          "unmatched_or_ambiguous_combined_events": 1,
+          "discarded_leg_candidates": 59,
+          "unsupported_boundary_or_empty_bouts": 4
+        },
+        "mask_exclusions": {
+          "transition_or_unsupported_binary_second": 7,
+          "missing_bilateral_or_nonwalking_bout": 3,
+          "ambiguous_boundary_or_combined_foot_count": 4
+        }
+      },
+      {
+        "id": "C22",
+        "participant": "user61",
+        "binary_seconds": 86,
+        "count_bouts": 0,
+        "traceable_count_bouts": 0,
+        "traceable_count_audit": {},
+        "mask_exclusions": {
+          "transition_or_unsupported_binary_second": 4,
+          "missing_bilateral_or_nonwalking_bout": 9
+        }
+      },
+      {
+        "id": "C23",
+        "participant": "user64",
+        "binary_seconds": 60,
+        "count_bouts": 0,
+        "traceable_count_bouts": 0,
+        "traceable_count_audit": {},
+        "mask_exclusions": {
+          "transition_or_unsupported_binary_second": 10,
+          "missing_bilateral_or_nonwalking_bout": 7
+        }
+      },
+      {
+        "id": "C24",
+        "participant": "user71",
+        "binary_seconds": 79,
+        "count_bouts": 0,
+        "traceable_count_bouts": 0,
+        "traceable_count_audit": {},
+        "mask_exclusions": {
+          "transition_or_unsupported_binary_second": 41,
+          "missing_bilateral_or_nonwalking_bout": 12
+        }
+      },
+      {
+        "id": "C25",
+        "participant": "user74",
+        "binary_seconds": 87,
+        "count_bouts": 0,
+        "traceable_count_bouts": 0,
+        "traceable_count_audit": {},
+        "mask_exclusions": {
+          "transition_or_unsupported_binary_second": 33,
+          "missing_bilateral_or_nonwalking_bout": 12
+        }
+      },
+      {
+        "id": "C26",
+        "participant": "user75",
+        "binary_seconds": 113,
+        "count_bouts": 0,
+        "traceable_count_bouts": 0,
+        "traceable_count_audit": {},
+        "mask_exclusions": {
+          "transition_or_unsupported_binary_second": 17,
+          "missing_bilateral_or_nonwalking_bout": 13
+        }
+      }
+    ]
+  }
+}

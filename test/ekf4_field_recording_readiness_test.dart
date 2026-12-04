@@ -36,6 +36,29 @@ void main() {
   }
 
   group('Aetron EKF 4-State Field Recording Readiness Audit', () {
+    test('drift-sized sparse edges respect observed and unknown motion', () {
+      bool suppress(double speed, double meters, double seconds, bool spatial) {
+        return engine.shouldSuppressUnresolvedGpsEdge(
+          position: buildPosition(
+            latitude: 10,
+            longitude: 106,
+            timestamp: DateTime.utc(2026),
+            speed: speed,
+          ),
+          rawSegmentMeters: meters,
+          captureDeltaSec: seconds,
+          isStationaryByGps: spatial,
+        );
+      }
+
+      expect(suppress(0, 3, 20, false), isTrue);
+      expect(suppress(-1, 0.4, 10, true), isTrue);
+      expect(suppress(-1, 0.4, 10, false), isFalse);
+      expect(suppress(0.2, 2, 10, true), isFalse);
+      expect(suppress(0, 1, 2, true), isFalse);
+      expect(suppress(0, 6, 10, false), isFalse);
+    });
+
     test(
       'Gate 1: Starting immediately after GPS becomes available & first sample initialization',
       () {
@@ -536,7 +559,7 @@ void main() {
         expect(metrics['raw_valid_distance_km'], closeTo(0.03, 0.005));
         expect(
           metrics['distance_selection_policy'],
-          'raw_valid_then_raw_total_then_live',
+          'recorded_gps_distance',
         );
         expect(metrics['raw_gps_fix_count'], 11);
         expect(metrics['live_distance_km'], closeTo(0.03, 0.005));
@@ -544,7 +567,7 @@ void main() {
           metrics['saved_distance_km'],
           closeTo(result.session.distanceKm, 1e-9),
         );
-        expect(metrics['saved_minus_live_distance_km'], closeTo(0.0, 0.005));
+        expect(metrics['saved_minus_live_distance_km'], 0);
       },
     );
 

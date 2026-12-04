@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:fitness_exercise_application/core/constants/debug_config.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/ekf/innovation_adaptive_filter.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gps_smoothing_service.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gps_validation_models.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/trajectory_preprocessing/trajectory_preprocessor_interface.dart';
@@ -11,6 +12,66 @@ import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 
 void main() {
+  test('Record display defaults keep motion and resume boundaries common', () {
+    const first = LatLng(10, 106);
+    const second = LatLng(10, 106.00004);
+    const third = LatLng(10.00001, 106.00009);
+    const reanchor = LatLng(10.01, 106);
+    final time = DateTime.utc(2026);
+    final cartesian = InnovationAdaptiveKalmanFilter(
+      enableIae: false,
+      enableIgg3: false,
+    );
+    LatLng cv(int second, LatLng point) => cartesian
+        .update(
+          point: point,
+          timestamp: time.add(Duration(seconds: second)),
+          accuracyMeters: 4,
+        )
+        .position;
+    final expectedCv = [cv(0, first), cv(1, second), cv(2, third)];
+    for (final (mode, name) in [
+      ('Walking', 'accepted_gnss'),
+      ('Running', 'aekf_4state'),
+      ('Cycling', 'cartesian_cv'),
+    ]) {
+      final service = GpsSmoothingService.forActivity(mode);
+      expect(service.algorithmName, name, reason: mode);
+      LatLng? accepted;
+      LatLng? displayed;
+      GpsSmoothingUpdate apply(LatLng point, {bool breakRoute = false}) {
+        final update = service.smoothAcceptedPoint(
+          activityType: mode,
+          acceptedPoint: point,
+          previousAcceptedPoint: accepted,
+          previousSmoothedPoint: displayed,
+          lastSmoothedRoutePoint: displayed,
+          accuracyMeters: 4,
+          speedMs: 3,
+          timeDeltaSec: 1,
+          gpsGapDurationSec: 0,
+          resetAnchor: breakRoute,
+        );
+        accepted = point;
+        displayed = update.smoothedPoint;
+        return update;
+      }
+
+      final observed = [
+        for (final point in [first, second, third]) apply(point),
+      ];
+      expect(observed.every((sample) => !sample.isStationary), true);
+      if (mode == 'Walking') {
+        expect(observed.map((r) => r.smoothedPoint), [first, second, third]);
+      } else if (mode == 'Cycling') {
+        expect(observed.map((r) => r.smoothedPoint), expectedCv);
+      }
+      final reset = apply(reanchor, breakRoute: true);
+      expect(reset.smoothedPoint, reanchor);
+      expect(reset.shouldAppendRoutePoint, true);
+    }
+  });
+
   test('research defaults activate P01 and P02 in the live pipeline', () {
     expect(kEnableTrajectoryPreprocessing, true);
     expect(kEnableTrajectoryPreprocessingShadowMode, false);
@@ -18,7 +79,7 @@ void main() {
     expect(kEnableGnssCorrectionShadowMode, false);
     expect(kEnableGpsQualityGate, false);
     expect(kEnableTrajectoryReconstruction, true);
-    expect(kTrajectoryReconstructionMethod, 'monotonePchip');
+    expect(kTrajectoryReconstructionMethod, 'fritschCarlsonS2');
   });
   test(
     'P02 active does not freeze real 1 Hz walking and resets on route break',
@@ -152,7 +213,7 @@ void main() {
     }
   });
   test(
-    'offline P03 default is linear and does not change official distance, energy or speed',
+    'mode-specific reconstruction preserves official distance, energy and speed',
     () {
       final t = DateTime.utc(2026, 11, 18);
       final raw = [
@@ -186,8 +247,9 @@ void main() {
       WorkoutSessionFinalization finish({
         bool? enabled,
         List<List<LatLng>>? route,
+        String activityType = 'Running',
       }) => const WorkoutSessionFinalizer().finalize(
-        state: state,
+        state: state.copyWith(activityType: activityType),
         userId: 'test',
         finishedAt: t.add(const Duration(seconds: 5)),
         caloriesBurned: 1,
@@ -201,7 +263,7 @@ void main() {
       );
       final baseline = finish(enabled: false), reconstructed = finish();
       final audit = jsonDecode(reconstructed.session.routeMatchMetricsJson);
-      expect(audit['reconstruction_method'], 'monotonePchip');
+      expect(audit['reconstruction_method'], 'fritschCarlsonS2');
       expect(audit['preprocessing_enabled'], true);
       expect(audit['preprocessing_distance_policy_enabled'], false);
       expect(audit['reconstruction_interpolated_points'], greaterThan(0));
@@ -220,6 +282,20 @@ void main() {
         ],
       );
       expect(split.session.matchedRouteJson, '[]');
+      for (final (activity, method) in [
+        ('Walking', 'fritschCarlsonS2'),
+        ('Cycling', 'monotonePchip'),
+      ]) {
+        final result = finish(activityType: activity).session;
+        final off = finish(activityType: activity, enabled: false).session;
+        expect(
+          jsonDecode(result.routeMatchMetricsJson)['reconstruction_method'],
+          method,
+        );
+        expect(result.distanceKm, off.distanceKm);
+        expect(result.avgSpeedKmh, off.avgSpeedKmh);
+        expect(result.steps, off.steps);
+      }
     },
   );
 }

@@ -1,0 +1,130 @@
+diff --git a/test/wp12_record_causal_replay_test.dart b/test/wp12_record_causal_replay_test.dart
+index 6c8549b..db7ba5c 100644
+--- a/test/wp12_record_causal_replay_test.dart
++++ b/test/wp12_record_causal_replay_test.dart
+@@ -52,12 +52,33 @@ void main() {
+   final fixture = jsonDecode(utf8.decode(bytes)) as _Row;
+   final origin = DateTime.parse(fixture['origin_utc'] as String);
+   final defaults = (fixture['defaults'] as _Row)['gps'] as _Row;
+-  final cases = (fixture['cases'] as List).cast<_Row>();
++  final sourceCases = (fixture['cases'] as List).cast<_Row>();
++  final cadenceControl =
++      Platform.environment['AETRON_WP11_CADENCE_CONTROL'] == 'true';
++  if (cadenceControl && followingLeg) {
++    throw StateError('Cadence and following-leg comparisons are separate');
++  }
++  final cadenceBase = cadenceControl
++      ? sourceCases.singleWhere(
++          (caseRow) => caseRow['id'] == 'C01-immediate-control',
++        )
++      : null;
++  final cases = cadenceBase == null
++      ? sourceCases
++      : [
++          {...cadenceBase, 'id': 'W11-cadence-absent', 'height_cm': 175.0},
++          {
++            ...cadenceBase,
++            'id': 'W11-cadence-120spm',
++            'height_cm': 175.0,
++            'synthetic_cadence_spm': 120,
++          },
++        ];
+   final output = Platform.environment['AETRON_WP12_RECORD_OUTPUT'];
+
+   test('approved Record replay fixture identity', () {
+     expect(sha256.convert(bytes).toString(), expectedDigest);
+-    expect(cases.length, followingLeg ? 3 : 17);
++    expect(cases.length, cadenceControl ? 2 : (followingLeg ? 3 : 17));
+   });
+
+   final results = <_Row>[];
+@@ -123,7 +144,7 @@ Future<_Row> _replay(
+   Duration Function() elapsed,
+ ) async {
+   final locations = _Locations();
+-  final steps = _StepUpdates();
++  final steps = _StepUpdates(entry['synthetic_cadence_spm'] as int?);
+   final remote = _NoRemote();
+   final repository = _Sessions();
+   final rawGps = <LocalGPSPoint>[];
+@@ -197,6 +218,9 @@ Future<_Row> _replay(
+     }
+   });
+   final notifier = container.read(workoutSessionProvider.notifier);
++  if (entry['height_cm'] case final double height) {
++    notifier.setUserProfile(heightCm: height);
++  }
+   DateTime stamp(int ms) => origin.add(Duration(milliseconds: ms));
+   int? pressureCaptureMs;
+
+@@ -320,6 +344,17 @@ Future<_Row> _replay(
+       if (kind == 'stop') {
+         expect(state.status, RecordingState.finished);
+         expect(repository.saved, isNotEmpty);
++        if ((entry['id'] as String).startsWith('W11-')) {
++          expect(state.stepCount, 40);
++          final measured = entry['synthetic_cadence_spm'] != null;
++          expect(state.adaptiveStepCount, measured ? 40 : 0);
++          final frequencyHz = measured ? 2.0 : 1.8835808833567846;
++          final expectedStepM =
++              1.75 * (0.13276343484996747 * frequencyHz + 0.02165970371270505) +
++              0.27545807799439775;
++          expect(state.stepDistanceMeters, closeTo(40 * expectedStepM, 1e-10));
++          expect(repository.saved.last.distanceKm, state.distanceMeters / 1000);
++        }
+       }
+       observed.add({
+         'receipt_ms': receipt,
+@@ -336,6 +371,8 @@ Future<_Row> _replay(
+         'xu_steps': state.xuDetectedSteps,
+         'available_cadence': steps.isCadenceAvailable,
+         'current_cadence_spm': state.currentCadenceSpm,
++        'step_distance_m': state.stepDistanceMeters,
++        'adaptive_steps': state.adaptiveStepCount,
+         'speed_kmh': state.speedKmh,
+         'distance_m': state.distanceMeters,
+         'kcal': state.caloriesBurned,
+@@ -492,6 +529,10 @@ class _Locations implements LocationTrackingService {
+ }
+
+ class _StepUpdates implements StepTrackingService {
++  _StepUpdates(this.syntheticSpm);
++
++  final int? syntheticSpm;
++  bool _observedUpdate = false;
+   final events = StreamController<WorkoutStepUpdate>.broadcast(sync: true);
+   int _active = 0;
+   int _total = 0;
+@@ -501,6 +542,7 @@ class _StepUpdates implements StepTrackingService {
+   void Function()? flush;
+
+   void deliver(int delta, DateTime capture, StepSensorSource source) {
++    _observedUpdate = true;
+     _total += delta;
+     if (!_paused) _active += delta;
+     events.add(
+@@ -508,12 +550,12 @@ class _StepUpdates implements StepTrackingService {
+         totalSessionSteps: _total,
+         activeSessionSteps: _active,
+         deltaSteps: _paused ? 0 : delta,
+-        currentCadenceSpm: 0,
++        currentCadenceSpm: isCadenceAvailable ? syntheticSpm! : 0,
+         avgCadenceSpm: 0,
+         timestamp: capture,
+         isPaused: _paused,
+         source: source,
+-        isCadenceAvailable: false,
++        isCadenceAvailable: isCadenceAvailable,
+       ),
+     );
+   }
+@@ -532,7 +574,8 @@ class _StepUpdates implements StepTrackingService {
+   }
+
+   @override
+-  bool get isCadenceAvailable => false;
++  bool get isCadenceAvailable =>
++      _observedUpdate && !_paused && syntheticSpm != null;
+
+   @override
+   Stream<WorkoutStepUpdate> get updateStream => events.stream;

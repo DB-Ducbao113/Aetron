@@ -74,6 +74,7 @@ deno.lock
 supabase/.temp/
 backend/supabase/.temp/
 backend/supabase/.branches/
+/backend/.aetron-e2e-*/
 
 # Agent local skills & customizations
 .agents/
@@ -101,8 +102,39 @@ exports/
 
 # Local tools and benchmark datasets
 tool/
-tooling/
-docs/research/
-docs/archify_review/
+/tooling/*
+!/tooling/train_cap_alstm_iod.py
+!/tooling/benchmark/
+/tooling/benchmark/*
+!/tooling/benchmark/cycling_snappergps_replay_test.dart
+!/tooling/benchmark/download_snappergps_cycling.py
+!/tooling/benchmark/ducharme_sdt_replay.py
+!/tooling/benchmark/forest_oak_runtime_replay_test.dart
+!/tooling/benchmark/generate_forest_oak_plans.py
+!/tooling/benchmark/gnss_p01_p02_active_replay_test.dart
+!/tooling/benchmark/gnss_phase_selection_test.dart
+!/tooling/benchmark/gps_saved_distance_replay_test.dart
+!/tooling/benchmark/gps_saved_distance_worker.ts
+!/tooling/benchmark/historical_core_replay.py
+!/tooling/benchmark/infostop_author_replay.py
+!/tooling/benchmark/kang_gyro_replay.py
+!/tooling/benchmark/PosmitAuthorReplay.java
+!/tooling/benchmark/posmit_author_replay.py
+!/tooling/benchmark/prepare_pedroam_reference.py
+!/tooling/benchmark/prepare_tu_wien_bike_reference.py
+!/tooling/benchmark/renaudin_running_rbds.py
+!/tooling/benchmark/renaudin_step_length_replay.py
+!/tooling/benchmark/salvi_outdoor_distance_replay.mjs
+!/tooling/benchmark/saeb_shake_forest_replay.py
+!/tooling/benchmark/sdd02_sdd03_gnss_eval_test.dart
+!/tooling/benchmark/sdd02_sdd03_snappergps_eval_test.dart
+!/tooling/benchmark/sdd08_unified_ablation_test.dart
+!/tooling/benchmark/shake_oak_author_replay.py
+!/tooling/benchmark/shake_step_detectors_test.dart
+!/tooling/benchmark/snapper_cloud_distance_replay.ts
+!/tooling/benchmark/verisense_author_replay.R
+!/tooling/step_benchmark/
+/tooling/step_benchmark/*
+!/tooling/step_benchmark/run_step_gate_and_cadence_ab_test.dart
 assets/models/
 reports/

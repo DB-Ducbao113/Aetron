@@ -16,12 +16,14 @@ class CompositeStepSensorAdapter implements StepSensorAdapter {
   StepSensorAdapter? _activeAdapter;
   final _controller = StreamController<StepSensorSample>.broadcast();
   StreamSubscription<StepSensorSample>? _activeSub;
+  Future<void> _pending = Future<void>.value();
+  int _generation = 0;
 
   CompositeStepSensorAdapter({
     NativeStepSensorAdapter? nativeAdapter,
     PedometerStepSensorAdapter? fallbackAdapter,
-  })  : _nativeAdapter = nativeAdapter ?? NativeStepSensorAdapter(),
-        _fallbackAdapter = fallbackAdapter ?? PedometerStepSensorAdapter();
+  }) : _nativeAdapter = nativeAdapter ?? NativeStepSensorAdapter(),
+       _fallbackAdapter = fallbackAdapter ?? PedometerStepSensorAdapter();
 
   @override
   Stream<StepSensorSample> get sampleStream => _controller.stream;
@@ -50,8 +52,14 @@ class CompositeStepSensorAdapter implements StepSensorAdapter {
   }
 
   @override
-  Future<void> startStream() async {
-    await stopStream();
+  Future<void> startStream() {
+    final generation = ++_generation;
+    return _enqueue(() => _start(generation));
+  }
+
+  Future<void> _start(int generation) async {
+    await _stopAdapter();
+    if (generation != _generation) return;
 
     var useNative = false;
     if (!kIsWeb) {
@@ -64,43 +72,85 @@ class CompositeStepSensorAdapter implements StepSensorAdapter {
         useNative = false;
       }
     }
+    if (generation != _generation) return;
 
     if (useNative) {
       try {
-        await _nativeAdapter.startStream();
-        _activeAdapter = _nativeAdapter;
+        await _startAdapter(_nativeAdapter, generation);
+        return;
       } catch (e) {
         debugPrint(
           '[CompositeStepSensorAdapter] Native start failed ($e), falling back',
         );
-        await _fallbackAdapter.startStream();
-        _activeAdapter = _fallbackAdapter;
+        await _stopAdapter();
       }
-    } else {
-      await _fallbackAdapter.startStream();
-      _activeAdapter = _fallbackAdapter;
     }
+    if (generation != _generation) return;
+    try {
+      await _startAdapter(_fallbackAdapter, generation);
+    } catch (_) {
+      await _stopAdapter();
+      rethrow;
+    }
+  }
 
-    _activeSub = _activeAdapter!.sampleStream.listen(
+  Future<void> _startAdapter(StepSensorAdapter adapter, int generation) async {
+    _activeAdapter = adapter;
+    _activeSub = adapter.sampleStream.listen(
       (sample) {
-        if (!_controller.isClosed) {
+        if (generation == _generation && !_controller.isClosed) {
           _controller.add(sample);
         }
       },
-      onError: (err) {
-        if (!_controller.isClosed) {
-          _controller.addError(err);
+      onError: (Object error, StackTrace stack) {
+        if (generation != _generation) return;
+        if (adapter == _nativeAdapter) {
+          unawaited(_enqueue(() => _fallbackAfterError(generation)));
+        } else if (!_controller.isClosed) {
+          _controller.addError(error, stack);
         }
       },
     );
+    await adapter.startStream();
+  }
+
+  Future<void> _fallbackAfterError(int generation) async {
+    if (generation != _generation || _activeAdapter != _nativeAdapter) return;
+    try {
+      await _stopAdapter();
+      if (generation == _generation) {
+        await _startAdapter(_fallbackAdapter, generation);
+      }
+    } catch (error, stack) {
+      await _stopAdapter();
+      if (generation == _generation && !_controller.isClosed) {
+        _controller.addError(error, stack);
+      }
+    }
+  }
+
+  Future<void> _enqueue(Future<void> Function() operation) {
+    final next = _pending.then((_) => operation());
+    _pending = next.then<void>((_) {}, onError: (Object _, StackTrace _) {});
+    return next;
   }
 
   @override
-  Future<void> stopStream() async {
-    await _activeSub?.cancel();
+  Future<void> stopStream() {
+    _generation++;
+    return _enqueue(_stopAdapter);
+  }
+
+  Future<void> _stopAdapter() async {
+    final subscription = _activeSub;
+    final adapter = _activeAdapter;
     _activeSub = null;
-    await _activeAdapter?.stopStream();
     _activeAdapter = null;
+    try {
+      await subscription?.cancel();
+    } finally {
+      await adapter?.stopStream();
+    }
   }
 
   @override
@@ -116,9 +166,12 @@ class CompositeStepSensorAdapter implements StepSensorAdapter {
 
   @override
   void dispose() {
-    stopStream();
-    _nativeAdapter.dispose();
-    _fallbackAdapter.dispose();
-    _controller.close();
+    unawaited(
+      stopStream().whenComplete(() {
+        _nativeAdapter.dispose();
+        _fallbackAdapter.dispose();
+        unawaited(_controller.close());
+      }),
+    );
   }
 }

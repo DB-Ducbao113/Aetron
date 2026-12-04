@@ -9,7 +9,7 @@ class WorkoutTargetProgressHud extends StatelessWidget {
   final WorkoutTarget target;
   final double distanceMeters;
   final int durationSeconds;
-  final int calories;
+  final int? calories;
   final AppLanguage currentLang;
   final Color accentColor;
 
@@ -30,6 +30,7 @@ class WorkoutTargetProgressHud extends StatelessWidget {
     }
 
     final colors = context.kinetic;
+    final unavailable = target.type == WorkoutTargetType.calories && calories == null;
     final isVi = currentLang == AppLanguage.vi;
 
     double progress = 0.0;
@@ -63,11 +64,16 @@ class WorkoutTargetProgressHud extends StatelessWidget {
         break;
 
       case WorkoutTargetType.calories:
-        progress = (calories / target.value).clamp(0.0, 1.0);
         targetLabel = isVi
             ? 'Mục tiêu: ${target.value.toInt()} kcal'
             : 'Target: ${target.value.toInt()} kcal';
-        final remKcal = (target.value - calories).clamp(0, target.value.toInt());
+        final availableCalories = calories;
+        if (availableCalories == null) {
+          remainingLabel = '—';
+          break;
+        }
+        progress = (availableCalories / target.value).clamp(0.0, 1.0);
+        final remKcal = (target.value - availableCalories).clamp(0, target.value.toInt());
         remainingLabel = isVi
             ? (remKcal <= 0 ? 'Đã hoàn thành! 🎉' : 'Còn $remKcal kcal')
             : (remKcal <= 0 ? 'Completed! 🎉' : '$remKcal kcal left');
@@ -136,7 +142,7 @@ class WorkoutTargetProgressHud extends StatelessWidget {
                           BorderRadius.circular(KineticTokens.radiusSM),
                     ),
                     child: Text(
-                      '$percentInt%',
+                      unavailable ? '—' : '$percentInt%',
                       style: KineticTypography.unitLabel.copyWith(
                         fontWeight: FontWeight.w900,
                         color: displayColor,

@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:ui';
 
+import 'package:fitness_exercise_application/features/auth/presentation/helpers/account_auth_callback.dart';
+
 import 'package:fitness_exercise_application/features/shell/presentation/widgets/aetron_bottom_bar.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_glass_icon_button.dart';
 
@@ -10,13 +12,10 @@ import 'package:fitness_exercise_application/features/auth/presentation/widgets/
 import 'package:fitness_exercise_application/shared/aetron/aetron_logo_paths.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
 import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
-
-const _kResetCallbackUrl = 'io.supabase.flutter://callback';
 
 /// ════════════════════════════════════════════════════════════════════════════
 /// 1. FORGOT PASSWORD SCREEN (CYBER ATHLETIC REDESIGN)
@@ -93,7 +92,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     try {
       await Supabase.instance.client.auth.resetPasswordForEmail(
         targetEmail,
-        redirectTo: kIsWeb ? null : _kResetCallbackUrl,
+        redirectTo: accountAuthCallbackUrl(),
       );
 
       if (!mounted) return;
@@ -112,7 +111,8 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         msg = isVi
             ? 'Bạn đã gửi yêu cầu quá nhiều lần. Vui lòng đợi trong giây lát.'
             : 'Too many requests. Please wait before trying again.';
-      } else if (lower.contains('not found') || lower.contains('user not found')) {
+      } else if (lower.contains('not found') ||
+          lower.contains('user not found')) {
         msg = isVi
             ? 'Không tìm thấy tài khoản với email này.'
             : 'No account found with this email.';
@@ -164,108 +164,108 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                 hPad,
                 16,
               ),
-            child: Column(
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    KineticGlassIconButton(
-                      size: 37,
-                      visualSize: 37,
-                      label: isVi ? 'Quay lại' : 'Back',
-                      onPressed: () => Navigator.of(context).pop(),
-                      icon: BladeIcon(
-                        BladeIconName.chevL,
-                        size: 18,
-                        color: kinetic.textSecondary,
-                        strokeWidth: 1.7,
+              child: Column(
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      KineticGlassIconButton(
+                        size: 37,
+                        visualSize: 37,
+                        label: isVi ? 'Quay lại' : 'Back',
+                        onPressed: () => Navigator.of(context).pop(),
+                        icon: BladeIcon(
+                          BladeIconName.chevL,
+                          size: 18,
+                          color: kinetic.textSecondary,
+                          strokeWidth: 1.7,
+                        ),
                       ),
-                    ),
-                    const AuthLanguageToggle(),
-                  ],
-                ),
-                const SizedBox(height: 20),
-                Row(
-                  children: [
-                    const AetronBrandMark(size: 44),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            isVi ? 'Khôi phục mật khẩu' : 'Forgot password',
-                            style: TextStyle(
-                              fontSize: 19,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 0.4,
-                              color: kinetic.textPrimary,
+                      const AuthLanguageToggle(),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  Row(
+                    children: [
+                      const AetronBrandMark(size: 44),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              isVi ? 'Khôi phục mật khẩu' : 'Forgot password',
+                              style: TextStyle(
+                                fontSize: 19,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.4,
+                                color: kinetic.textPrimary,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            isVi
-                                ? 'Nhập email đã đăng ký với Aetron để nhận đường dẫn đặt lại mật khẩu an toàn.'
-                                : 'Enter your registered email address to receive a secure password reset link.',
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w400,
-                              color: kinetic.textMuted,
-                              height: 1.35,
+                            const SizedBox(height: 3),
+                            Text(
+                              isVi
+                                  ? 'Nhập email đã đăng ký với Aetron để nhận đường dẫn đặt lại mật khẩu an toàn.'
+                                  : 'Enter your registered email address to receive a secure password reset link.',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w400,
+                                color: kinetic.textMuted,
+                                height: 1.35,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-              ],
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
 
-          // ── 2. Bottom Section: Frosted Glassline Sheet ────────────────────
-          Expanded(
-            child: ClipRRect(
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(KineticTokens.radiusXXL),
-              ),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: kinetic.surface1.withValues(
-                      alpha: kinetic.isDark ? 0.84 : 0.90,
-                    ),
-                    borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(KineticTokens.radiusXXL),
-                    ),
-                    border: Border(
-                      top: BorderSide(
-                        color: kinetic.isDark
-                            ? Colors.white.withValues(alpha: 0.14)
-                            : Colors.white.withValues(alpha: 0.80),
+            // ── 2. Bottom Section: Frosted Glassline Sheet ────────────────────
+            Expanded(
+              child: ClipRRect(
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(KineticTokens.radiusXXL),
+                ),
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: kinetic.surface1.withValues(
+                        alpha: kinetic.isDark ? 0.84 : 0.90,
+                      ),
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(KineticTokens.radiusXXL),
+                      ),
+                      border: Border(
+                        top: BorderSide(
+                          color: kinetic.isDark
+                              ? Colors.white.withValues(alpha: 0.14)
+                              : Colors.white.withValues(alpha: 0.80),
+                        ),
                       ),
                     ),
-                  ),
-                  child: SingleChildScrollView(
-                    padding: EdgeInsets.fromLTRB(
-                      hPad + 4,
-                      20,
-                      hPad + 4,
-                      bottomInset + 28,
-                    ),
-                    child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 360),
-                      child: _isSent
-                          ? _buildSuccessState(context, isVi)
-                          : _buildInputState(context, isVi),
+                    child: SingleChildScrollView(
+                      padding: EdgeInsets.fromLTRB(
+                        hPad + 4,
+                        20,
+                        hPad + 4,
+                        bottomInset + 28,
+                      ),
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 360),
+                        child: _isSent
+                            ? _buildSuccessState(context, isVi)
+                            : _buildInputState(context, isVi),
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
         ),
       ),
     );
@@ -752,7 +752,8 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     final isVi = currentLang == AppLanguage.vi;
     final kinetic = context.kinetic;
     final currentUser = Supabase.instance.client.auth.currentUser;
-    final username = (currentUser?.userMetadata?['username'] as String?) ??
+    final username =
+        (currentUser?.userMetadata?['username'] as String?) ??
         currentUser?.email?.split('@').first;
 
     return Scaffold(
@@ -942,8 +943,11 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                               ),
                             ),
                           ),
-                          validator: (val) =>
-                              validatePasswordStrict(val, currentLang, username: username),
+                          validator: (val) => validatePasswordStrict(
+                            val,
+                            currentLang,
+                            username: username,
+                          ),
                         ),
 
                         // Interactive Password Security Meter

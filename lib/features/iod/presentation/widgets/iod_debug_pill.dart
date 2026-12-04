@@ -11,10 +11,7 @@ import 'iod_ground_truth_sheet.dart';
 class IodDebugPill extends ConsumerWidget {
   final bool isVi;
 
-  const IodDebugPill({
-    super.key,
-    this.isVi = true,
-  });
+  const IodDebugPill({super.key, this.isVi = true});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -64,11 +61,7 @@ class IodDebugPill extends ConsumerWidget {
                 color: themeColor.withValues(alpha: 0.2),
                 shape: BoxShape.circle,
               ),
-              child: Icon(
-                state.icon,
-                color: themeColor,
-                size: 14,
-              ),
+              child: Icon(state.icon, color: themeColor, size: 14),
             ),
             const SizedBox(width: 6),
 
@@ -95,12 +88,14 @@ class IodDebugPill extends ConsumerWidget {
             // Mini sensor indicator dots
             _buildSensorPill(
               label: 'GNSS',
-              isActive: snapshot?.hasGnssStatus == true || snapshot?.hasGpsFix == true,
+              isActive:
+                  snapshot?.hasGnssStatus == true ||
+                  snapshot?.hasGpsFix == true,
               value: snapshot?.top4Cn0DbHz != null
                   ? '${snapshot!.top4Cn0DbHz!.toStringAsFixed(0)}dB'
                   : (snapshot?.horizontalAccuracy != null
-                      ? '${snapshot!.horizontalAccuracy!.toStringAsFixed(0)}m'
-                      : null),
+                        ? '${snapshot!.horizontalAccuracy!.toStringAsFixed(0)}m'
+                        : null),
               activeColor: (snapshot?.top4Cn0DbHz ?? 0) >= 28.0
                   ? const Color(0xFF10B981)
                   : const Color(0xFFF59E0B),

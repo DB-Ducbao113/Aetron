@@ -1,0 +1,147 @@
+--- a/test/xu_streaming_g04_contract_test.dart
++++ b/test/xu_streaming_g04_contract_test.dart
+@@ -4,17 +4,17 @@
+ import 'package:fitness_exercise_application/core/services/sensor/xu_running_step_detector.dart';
+ import 'package:flutter_test/flutter_test.dart';
+
+-import 'helpers/benchmark/xu_fixed_table_stream.dart';
++import 'helpers/benchmark/xu_noise_contrast_stream.dart';
+
+ void main() {
+-  final enabled = Platform.environment['AETRON_XU_STREAMING_G04'] == 'true';
+-  const tick = XuFixedTableStream.periodUs;
++  final enabled = Platform.environment['AETRON_XU_NOISE_CONTRAST_G04'] == 'true';
++  const tick = XuNoiseContrastStream.periodUs;
+
+   test(
+-    'paired seed-42 stationary control reports counts and demands zero fixed emissions',
++    'paired seed-42 stationary control reports counts and demands zero contrast-guard emissions',
+     () {
+       final random = math.Random(42);
+-      final candidate = XuFixedTableStream();
++      final candidate = XuNoiseContrastStream();
+       final stock = XuRunningStepDetector();
+       var baseline = 0, fixed = 0;
+       for (var i = 0; i < 3000; i++) {
+@@ -26,7 +26,7 @@
+         baseline += stock.addSample(i * tick, 0, 0, z).length;
+         fixed += candidate.addSample(i * tick, 0, 0, z).length;
+       }
+-      stdout.writeln('Stationary control counts: stock=$baseline fixed=$fixed');
++      stdout.writeln('Stationary control counts: stock=$baseline contrast=$fixed');
+       expect(fixed, 0);
+     },
+     skip: !enabled,
+@@ -35,8 +35,11 @@
+   test(
+     'duplicate, reset, gap and terminal frontier preserve capture order',
+     () {
+-      final candidate = XuFixedTableStream();
+-      final fresh = XuFixedTableStream();
++      final candidate = XuNoiseContrastStream();
++      final fresh = XuNoiseContrastStream();
++      final baseline = XuRunningStepDetector();
++      final stockTiming = <(int, int)>[];
++      final candidateTiming = <(int, int)>[];
+       final events = <int>[];
+       final delivered = <int>{};
+       const samples = 400;
+@@ -44,16 +47,24 @@
+         final time = i * tick;
+         final z = 9.80665 + 3.2 * math.sin(4 * math.pi * time / 1000000);
+         final next = candidate.addSample(time, 0, 0, z);
++        for (final capture in baseline.addSample(time, 0, 0, z)) {
++          stockTiming.add((capture, time));
++        }
+         for (final capture in next) {
+           expect(capture, lessThanOrEqualTo(time));
+           expect(delivered.add(capture), isTrue);
+           if (events.isNotEmpty) expect(capture, greaterThan(events.last));
+           events.add(capture);
++          candidateTiming.add((capture, time));
+         }
+         expect(candidate.addSample(time, 0, 0, z), isEmpty);
+         expect(candidate.addSample(time - 1, 0, 0, z), isEmpty);
++        expect(baseline.addSample(time, 0, 0, z), isEmpty);
++        expect(baseline.addSample(time - 1, 0, 0, z), isEmpty);
+       }
+       expect(events, isNotEmpty);
++      stdout.writeln('stock (peak, offer-input) µs: $stockTiming');
++      stdout.writeln('contrast (peak, offer-input) µs: $candidateTiming');
+       // Existing policy has no terminal drain. Silence cannot publish a step.
+       // Reset and a new capture epoch must match a fresh instance exactly.
+       candidate.reset();
+--- a/test/xu_published_step_benchmark_test.dart
++++ b/test/xu_published_step_benchmark_test.dart
+@@ -6,7 +6,7 @@
+ import 'package:fitness_exercise_application/core/services/sensor/xu_running_step_detector.dart';
+ import 'package:flutter_test/flutter_test.dart';
+
+-import 'helpers/benchmark/xu_fixed_table_stream.dart';
++import 'helpers/benchmark/xu_noise_contrast_stream.dart';
+
+ // Table 5: labeled steps and authors' reported accuracy.
+ const _constrained = [
+@@ -26,7 +26,7 @@
+ ];
+
+ void main() {
+-  final streaming = Platform.environment['AETRON_XU_STREAMING_G04'] == 'true';
++  final streaming = Platform.environment['AETRON_XU_NOISE_CONTRAST_G04'] == 'true';
+   final fixedGrid =
+       Platform.environment['AETRON_XU_FIXED_GRID_DIAGNOSTIC'] == 'true';
+   if (fixedGrid) {
+@@ -82,7 +82,7 @@
+             final samples = _readSamples(files[id]!);
+             final oxford = OxfordReferenceStepDetector();
+             final xu = XuRunningStepDetector();
+-            final stream = streaming ? XuFixedTableStream() : null;
++            final stream = streaming ? XuNoiseContrastStream() : null;
+             var streamingStock = 0, streamingFixed = 0;
+             var walking = 0, running = 0;
+             for (final (t, x, y, z) in samples) {
+@@ -107,7 +107,7 @@
+               'paper_offline_steps': offline,
+               if (stream != null) ...{
+                 'streaming_stock_steps': streamingStock,
+-                'streaming_fixed_table_steps': streamingFixed,
++                'streaming_noise_contrast_steps': streamingFixed,
+               },
+               if (fixedGrid)
+                 'offline_fixed_50hz_steps': _detectPublishedSteps(
+--- a/tooling/benchmark/shake_step_detectors_test.dart
++++ b/tooling/benchmark/shake_step_detectors_test.dart
+@@ -7,13 +7,13 @@
+ import 'package:fitness_exercise_application/features/workout/domain/services/step_motion_gate.dart';
+ import 'package:flutter_test/flutter_test.dart';
+
+-import '../../test/helpers/benchmark/xu_fixed_table_stream.dart';
++import '../../test/helpers/benchmark/xu_noise_contrast_stream.dart';
+
+ void main() {
+   final root = Platform.environment['AETRON_SHAKE_DATA'];
+   final trialOutput = Platform.environment['AETRON_SHAKE_TRIAL_OUTPUT'];
+   final diagnosticsOutput = Platform.environment['AETRON_SHAKE_DIAGNOSTICS'];
+-  final streaming = Platform.environment['AETRON_XU_STREAMING_G04'] == 'true';
++  final streaming = Platform.environment['AETRON_XU_NOISE_CONTRAST_G04'] == 'true';
+
+   test('Replay labeled hand shaking through Aetron step detectors', () {
+     final metadata = File('$root/metadata.csv').readAsLinesSync().skip(1);
+@@ -38,7 +38,7 @@
+       final oxford = OxfordStepDetector();
+       final oxfordReference = OxfordReferenceStepDetector();
+       final xu = XuRunningStepDetector();
+-      final stream = streaming ? XuFixedTableStream() : null;
++      final stream = streaming ? XuNoiseContrastStream() : null;
+       final oxfordGate = StepMotionGate();
+       final xuGate = StepMotionGate();
+       var oxfordSteps = 0;
+@@ -119,7 +119,7 @@
+           'oxford_gate': gatedWalkingSteps,
+           'xu': xuSteps,
+           'xu_gate': gatedRunningSteps,
+-          if (stream != null) 'xu_streaming_fixed_table': streamingFixed,
++          if (stream != null) 'xu_streaming_noise_contrast': streamingFixed,
+         };
+       }
+     }

@@ -1,0 +1,1158 @@
+{
+  "fixture_schema_version": 1,
+  "contract_version": 1,
+  "tagged_float_tokens": {
+    "nan": "__NAN__",
+    "pos_inf": "__POS_INF__",
+    "neg_inf": "__NEG_INF__"
+  },
+  "valid_cases": [
+    {
+      "id": "V01_complete_positive_gps_walking",
+      "description": "Complete outdoor GPS walk with manual pause, positive moving ticks, and corroborated GPS stationary lock.",
+      "payload": {
+        "coverage_version": 1,
+        "elapsed_active_ms": 60000,
+        "manual_paused_ms": 15000,
+        "supported_moving_ms": 52400,
+        "confirmed_stationary_ms": 7600,
+        "unknown_active_ms": 0,
+        "coverage_completeness": "complete_positive",
+        "moving_availability": "complete",
+        "moving_support_sources": [
+          "gps_accepted_edge_ticks"
+        ],
+        "stationary_evidence_basis": "gps_stationary_sensor_policy",
+        "clock_basis": {
+          "elapsed_clock": "monotonic_stopwatch",
+          "capture_clock_mapping": "compatible_utc_wall",
+          "wall_clock_reversal_observed": false
+        },
+        "distance_time_alignment": "aligned_gps_edges",
+        "metric_availability": {
+          "distance": "available",
+          "avg_speed": "available",
+          "avg_pace": "available",
+          "moving_speed": "available",
+          "moving_pace": "available",
+          "cadence": "available",
+          "calories": "available",
+          "max_speed": "unavailable"
+        },
+        "weight_kg_used": 70.5,
+        "weight_provenance": "user_profile",
+        "energy_basis": "gross_compendium_2024_1kcal_per_kg_h",
+        "met_code_used": "17190",
+        "met_value_used": 3.8,
+        "source_generation": "gps_ekf_v1"
+      },
+      "expected": {
+        "coverage_completeness": "complete_positive",
+        "moving_availability": "complete",
+        "exact_supported_moving_sec": 52.4,
+        "derived_floor_sec": {
+          "elapsed_active_sec": 60,
+          "manual_paused_sec": 15,
+          "supported_moving_sec": 52,
+          "confirmed_stationary_sec": 7,
+          "unknown_active_sec": 0
+        },
+        "derived_round_sec": {
+          "elapsed_active_sec": 60,
+          "manual_paused_sec": 15,
+          "supported_moving_sec": 52,
+          "confirmed_stationary_sec": 8,
+          "unknown_active_sec": 0
+        }
+      }
+    },
+    {
+      "id": "V02_confirmed_zero_gps_stationary",
+      "description": "Positive active duration completely covered by corroborated GPS stationary sensor policy.",
+      "payload": {
+        "coverage_version": 1,
+        "elapsed_active_ms": 12500,
+        "manual_paused_ms": 0,
+        "supported_moving_ms": 0,
+        "confirmed_stationary_ms": 12500,
+        "unknown_active_ms": 0,
+        "coverage_completeness": "confirmed_zero",
+        "moving_availability": "confirmed_zero",
+        "moving_support_sources": [
+          "none"
+        ],
+        "stationary_evidence_basis": "gps_stationary_sensor_policy",
+        "clock_basis": {
+          "elapsed_clock": "monotonic_stopwatch",
+          "capture_clock_mapping": "compatible_utc_wall",
+          "wall_clock_reversal_observed": false
+        },
+        "distance_time_alignment": "not_applicable",
+        "metric_availability": {
+          "distance": "available",
+          "avg_speed": "available",
+          "avg_pace": "unavailable",
+          "moving_speed": "unavailable",
+          "moving_pace": "unavailable",
+          "cadence": "unavailable",
+          "calories": "available",
+          "max_speed": "unavailable"
+        },
+        "weight_kg_used": 60,
+        "weight_provenance": "default_fallback_60kg",
+        "energy_basis": "gross_compendium_2024_1kcal_per_kg_h",
+        "met_code_used": null,
+        "met_value_used": null
+      },
+      "expected": {
+        "coverage_completeness": "confirmed_zero",
+        "moving_availability": "confirmed_zero",
+        "exact_supported_moving_sec": 0,
+        "derived_floor_sec": {
+          "elapsed_active_sec": 12,
+          "manual_paused_sec": 0,
+          "supported_moving_sec": 0,
+          "confirmed_stationary_sec": 12,
+          "unknown_active_sec": 0
+        },
+        "derived_round_sec": {
+          "elapsed_active_sec": 13,
+          "manual_paused_sec": 0,
+          "supported_moving_sec": 0,
+          "confirmed_stationary_sec": 13,
+          "unknown_active_sec": 0
+        }
+      }
+    },
+    {
+      "id": "V03_partial_oak_wall_reversal_walking",
+      "description": "Wall-clock reversal walking case retaining 1900 ms exact Oak support without sub-second floor distortion.",
+      "payload": {
+        "coverage_version": 1,
+        "elapsed_active_ms": 5000,
+        "manual_paused_ms": 0,
+        "supported_moving_ms": 1900,
+        "confirmed_stationary_ms": 0,
+        "unknown_active_ms": 3100,
+        "coverage_completeness": "partial",
+        "moving_availability": "partial",
+        "moving_support_sources": [
+          "oak_estimated_positive_intervals"
+        ],
+        "stationary_evidence_basis": "none",
+        "clock_basis": {
+          "elapsed_clock": "monotonic_stopwatch",
+          "capture_clock_mapping": "wall_reversal_observed",
+          "wall_clock_reversal_observed": true
+        },
+        "distance_time_alignment": "unaligned_partial_or_aggregate",
+        "metric_availability": {
+          "distance": "partial_estimate",
+          "avg_speed": "partial_estimate",
+          "avg_pace": "partial_estimate",
+          "moving_speed": "unavailable",
+          "moving_pace": "unavailable",
+          "cadence": "unavailable",
+          "calories": "partial_estimate",
+          "max_speed": "unavailable"
+        },
+        "weight_kg_used": 70,
+        "weight_provenance": "user_profile",
+        "energy_basis": "gross_compendium_2024_1kcal_per_kg_h",
+        "met_code_used": "17190",
+        "met_value_used": 3.8,
+        "source_generation": 2
+      },
+      "expected": {
+        "coverage_completeness": "partial",
+        "moving_availability": "partial",
+        "exact_supported_moving_sec": 1.9,
+        "derived_floor_sec": {
+          "elapsed_active_sec": 5,
+          "manual_paused_sec": 0,
+          "supported_moving_sec": 1,
+          "confirmed_stationary_sec": 0,
+          "unknown_active_sec": 3
+        },
+        "derived_round_sec": {
+          "elapsed_active_sec": 5,
+          "manual_paused_sec": 0,
+          "supported_moving_sec": 2,
+          "confirmed_stationary_sec": 0,
+          "unknown_active_sec": 3
+        }
+      }
+    },
+    {
+      "id": "V04_partial_stationary_plus_unknown_zero_moving",
+      "description": "Critical separation: stationary > 0 and unknown > 0 with moving == 0 yields partial overall coverage but unavailable moving availability.",
+      "payload": {
+        "coverage_version": 1,
+        "elapsed_active_ms": 10000,
+        "manual_paused_ms": 0,
+        "supported_moving_ms": 0,
+        "confirmed_stationary_ms": 4000,
+        "unknown_active_ms": 6000,
+        "coverage_completeness": "partial",
+        "moving_availability": "unavailable",
+        "moving_support_sources": [
+          "none"
+        ],
+        "stationary_evidence_basis": "gps_stationary_sensor_policy",
+        "clock_basis": {
+          "elapsed_clock": "monotonic_stopwatch",
+          "capture_clock_mapping": "compatible_utc_wall",
+          "wall_clock_reversal_observed": false
+        },
+        "distance_time_alignment": "not_applicable",
+        "metric_availability": {
+          "distance": "unavailable",
+          "avg_speed": "unavailable",
+          "avg_pace": "unavailable",
+          "moving_speed": "unavailable",
+          "moving_pace": "unavailable",
+          "cadence": "unavailable",
+          "calories": "unavailable",
+          "max_speed": "unavailable"
+        },
+        "weight_kg_used": null,
+        "weight_provenance": "unavailable",
+        "energy_basis": "unavailable",
+        "met_code_used": null,
+        "met_value_used": null
+      },
+      "expected": {
+        "coverage_completeness": "partial",
+        "moving_availability": "unavailable",
+        "exact_supported_moving_sec": 0,
+        "derived_floor_sec": {
+          "elapsed_active_sec": 10,
+          "manual_paused_sec": 0,
+          "supported_moving_sec": 0,
+          "confirmed_stationary_sec": 4,
+          "unknown_active_sec": 6
+        },
+        "derived_round_sec": {
+          "elapsed_active_sec": 10,
+          "manual_paused_sec": 0,
+          "supported_moving_sec": 0,
+          "confirmed_stationary_sec": 4,
+          "unknown_active_sec": 6
+        }
+      }
+    },
+    {
+      "id": "V05_unavailable_aggregate_oak_walking",
+      "description": "Aggregate-only step update without interval support yields unavailable coverage and unavailable moving time.",
+      "payload": {
+        "coverage_version": 1,
+        "elapsed_active_ms": 4000,
+        "manual_paused_ms": 0,
+        "supported_moving_ms": 0,
+        "confirmed_stationary_ms": 0,
+        "unknown_active_ms": 4000,
+        "coverage_completeness": "unavailable",
+        "moving_availability": "unavailable",
+        "moving_support_sources": [
+          "none"
+        ],
+        "stationary_evidence_basis": "none",
+        "clock_basis": {
+          "elapsed_clock": "monotonic_stopwatch",
+          "capture_clock_mapping": "unavailable",
+          "wall_clock_reversal_observed": false
+        },
+        "distance_time_alignment": "unaligned_partial_or_aggregate",
+        "metric_availability": {
+          "distance": "partial_estimate",
+          "avg_speed": "partial_estimate",
+          "avg_pace": "partial_estimate",
+          "moving_speed": "unavailable",
+          "moving_pace": "unavailable",
+          "cadence": "unavailable",
+          "calories": "unavailable",
+          "max_speed": "unavailable"
+        },
+        "weight_kg_used": 60,
+        "weight_provenance": "default_fallback_60kg",
+        "energy_basis": "unavailable",
+        "met_code_used": null,
+        "met_value_used": null
+      },
+      "expected": {
+        "coverage_completeness": "unavailable",
+        "moving_availability": "unavailable",
+        "exact_supported_moving_sec": 0,
+        "derived_floor_sec": {
+          "elapsed_active_sec": 4,
+          "manual_paused_sec": 0,
+          "supported_moving_sec": 0,
+          "confirmed_stationary_sec": 0,
+          "unknown_active_sec": 4
+        },
+        "derived_round_sec": {
+          "elapsed_active_sec": 4,
+          "manual_paused_sec": 0,
+          "supported_moving_sec": 0,
+          "confirmed_stationary_sec": 0,
+          "unknown_active_sec": 4
+        }
+      }
+    },
+    {
+      "id": "V06_empty_zero_elapsed_cycling",
+      "description": "Zero elapsed active time with nonzero manual pause remains empty; cycling cadence is not_applicable.",
+      "payload": {
+        "coverage_version": 1,
+        "elapsed_active_ms": 0,
+        "manual_paused_ms": 3000,
+        "supported_moving_ms": 0,
+        "confirmed_stationary_ms": 0,
+        "unknown_active_ms": 0,
+        "coverage_completeness": "empty",
+        "moving_availability": "empty",
+        "moving_support_sources": [
+          "none"
+        ],
+        "stationary_evidence_basis": "none",
+        "clock_basis": {
+          "elapsed_clock": "monotonic_stopwatch",
+          "capture_clock_mapping": "unavailable",
+          "wall_clock_reversal_observed": false
+        },
+        "distance_time_alignment": "not_applicable",
+        "metric_availability": {
+          "distance": "not_applicable",
+          "avg_speed": "not_applicable",
+          "avg_pace": "not_applicable",
+          "moving_speed": "not_applicable",
+          "moving_pace": "not_applicable",
+          "cadence": "not_applicable",
+          "calories": "not_applicable",
+          "max_speed": "not_applicable"
+        },
+        "weight_kg_used": null,
+        "weight_provenance": "unavailable",
+        "energy_basis": "unavailable",
+        "met_code_used": null,
+        "met_value_used": null
+      },
+      "expected": {
+        "coverage_completeness": "empty",
+        "moving_availability": "empty",
+        "exact_supported_moving_sec": 0,
+        "derived_floor_sec": {
+          "elapsed_active_sec": 0,
+          "manual_paused_sec": 3,
+          "supported_moving_sec": 0,
+          "confirmed_stationary_sec": 0,
+          "unknown_active_sec": 0
+        },
+        "derived_round_sec": {
+          "elapsed_active_sec": 0,
+          "manual_paused_sec": 3,
+          "supported_moving_sec": 0,
+          "confirmed_stationary_sec": 0,
+          "unknown_active_sec": 0
+        }
+      }
+    },
+    {
+      "id": "V07_partial_mixed_non_additive_derived_seconds",
+      "description": "Demonstrates exact ms partition whose separately floored (9 != 10) and rounded (12 != 11) seconds do not sum to elapsed seconds.",
+      "payload": {
+        "coverage_version": 1,
+        "elapsed_active_ms": 10900,
+        "manual_paused_ms": 500,
+        "supported_moving_ms": 3600,
+        "confirmed_stationary_ms": 2700,
+        "unknown_active_ms": 4600,
+        "coverage_completeness": "partial",
+        "moving_availability": "partial",
+        "moving_support_sources": [
+          "gps_accepted_edge_ticks",
+          "legacy_step_ticker_heuristic"
+        ],
+        "stationary_evidence_basis": "gps_stationary_sensor_policy",
+        "clock_basis": {
+          "elapsed_clock": "monotonic_stopwatch",
+          "capture_clock_mapping": "compatible_utc_wall",
+          "wall_clock_reversal_observed": false
+        },
+        "distance_time_alignment": "unaligned_partial_or_aggregate",
+        "metric_availability": {
+          "distance": "partial_estimate",
+          "avg_speed": "partial_estimate",
+          "avg_pace": "partial_estimate",
+          "moving_speed": "unavailable",
+          "moving_pace": "unavailable",
+          "cadence": "unavailable",
+          "calories": "partial_estimate",
+          "max_speed": "unavailable"
+        },
+        "weight_kg_used": 72,
+        "weight_provenance": "user_profile",
+        "energy_basis": "gross_compendium_2024_1kcal_per_kg_h",
+        "met_code_used": "12030",
+        "met_value_used": 8.5
+      },
+      "expected": {
+        "coverage_completeness": "partial",
+        "moving_availability": "partial",
+        "exact_supported_moving_sec": 3.6,
+        "derived_floor_sec": {
+          "elapsed_active_sec": 10,
+          "manual_paused_sec": 0,
+          "supported_moving_sec": 3,
+          "confirmed_stationary_sec": 2,
+          "unknown_active_sec": 4
+        },
+        "derived_round_sec": {
+          "elapsed_active_sec": 11,
+          "manual_paused_sec": 1,
+          "supported_moving_sec": 4,
+          "confirmed_stationary_sec": 3,
+          "unknown_active_sec": 5
+        }
+      }
+    },
+    {
+      "id": "V08_complete_positive_aligned_oak_max_safe_int",
+      "description": "Validates exact MAX_SAFE_INTEGER boundary and aligned_supported_step_intervals.",
+      "payload": {
+        "coverage_version": 1,
+        "elapsed_active_ms": 9007199254740991,
+        "manual_paused_ms": 0,
+        "supported_moving_ms": 9007199254740991,
+        "confirmed_stationary_ms": 0,
+        "unknown_active_ms": 0,
+        "coverage_completeness": "complete_positive",
+        "moving_availability": "complete",
+        "moving_support_sources": [
+          "oak_estimated_positive_intervals"
+        ],
+        "stationary_evidence_basis": "none",
+        "clock_basis": {
+          "elapsed_clock": "monotonic_stopwatch",
+          "capture_clock_mapping": "compatible_utc_wall",
+          "wall_clock_reversal_observed": false
+        },
+        "distance_time_alignment": "aligned_supported_step_intervals",
+        "metric_availability": {
+          "distance": "available",
+          "avg_speed": "available",
+          "avg_pace": "available",
+          "moving_speed": "available",
+          "moving_pace": "available",
+          "cadence": "available",
+          "calories": "available",
+          "max_speed": "unavailable"
+        },
+        "weight_kg_used": 65,
+        "weight_provenance": "user_profile",
+        "energy_basis": "gross_compendium_2024_1kcal_per_kg_h",
+        "met_code_used": "17200",
+        "met_value_used": 4.8
+      },
+      "expected": {
+        "coverage_completeness": "complete_positive",
+        "moving_availability": "complete",
+        "exact_supported_moving_sec": 9007199254740.99,
+        "derived_floor_sec": {
+          "elapsed_active_sec": 9007199254740,
+          "manual_paused_sec": 0,
+          "supported_moving_sec": 9007199254740,
+          "confirmed_stationary_sec": 0,
+          "unknown_active_sec": 0
+        },
+        "derived_round_sec": {
+          "elapsed_active_sec": 9007199254741,
+          "manual_paused_sec": 0,
+          "supported_moving_sec": 9007199254741,
+          "confirmed_stationary_sec": 0,
+          "unknown_active_sec": 0
+        }
+      }
+    }
+  ],
+  "invalid_cases": [
+    {
+      "id": "I01_non_object_null",
+      "payload": null,
+      "expected_error_codes": [
+        "coverage_not_object"
+      ]
+    },
+    {
+      "id": "I02_non_object_array",
+      "payload": [],
+      "expected_error_codes": [
+        "coverage_not_object"
+      ]
+    },
+    {
+      "id": "I03_non_object_string",
+      "payload": "coverage_v1",
+      "expected_error_codes": [
+        "coverage_not_object"
+      ]
+    },
+    {
+      "id": "I04_unsupported_version_2",
+      "base_valid_id": "V03_partial_oak_wall_reversal_walking",
+      "patch": {
+        "coverage_version": 2
+      },
+      "expected_error_codes": [
+        "unsupported_coverage_version"
+      ]
+    },
+    {
+      "id": "I05_unsupported_version_0",
+      "base_valid_id": "V03_partial_oak_wall_reversal_walking",
+      "patch": {
+        "coverage_version": 0
+      },
+      "expected_error_codes": [
+        "unsupported_coverage_version"
+      ]
+    },
+    {
+      "id": "I06_unsupported_version_string",
+      "base_valid_id": "V03_partial_oak_wall_reversal_walking",
+      "patch": {
+        "coverage_version": "1"
+      },
+      "expected_error_codes": [
+        "unsupported_coverage_version"
+      ]
+    },
+    {
+      "id": "I07_missing_required_ms_field",
+      "base_valid_id": "V03_partial_oak_wall_reversal_walking",
+      "omit": [
+        "unknown_active_ms"
+      ],
+      "expected_error_codes": [
+        "missing_required_field"
+      ]
+    },
+    {
+      "id": "I08_negative_ms_field",
+      "base_valid_id": "V03_partial_oak_wall_reversal_walking",
+      "patch": {
+        "supported_moving_ms": -1
+      },
+      "expected_error_codes": [
+        "invalid_ms_field"
+      ]
+    },
+    {
+      "id": "I09_fractional_float_ms_field",
+      "base_valid_id": "V03_partial_oak_wall_reversal_walking",
+      "patch": {
+        "supported_moving_ms": 1900.5
+      },
+      "expected_error_codes": [
+        "invalid_ms_field"
+      ]
+    },
+    {
+      "id": "I10_unsafe_integer_ms_field",
+      "base_valid_id": "V03_partial_oak_wall_reversal_walking",
+      "patch": {
+        "elapsed_active_ms": 9007199254740992
+      },
+      "expected_error_codes": [
+        "invalid_ms_field"
+      ]
+    },
+    {
+      "id": "I11_nan_ms_field",
+      "base_valid_id": "V03_partial_oak_wall_reversal_walking",
+      "patch": {
+        "elapsed_active_ms": "__NAN__"
+      },
+      "expected_error_codes": [
+        "invalid_ms_field"
+      ]
+    },
+    {
+      "id": "I12_pos_inf_ms_field",
+      "base_valid_id": "V03_partial_oak_wall_reversal_walking",
+      "patch": {
+        "manual_paused_ms": "__POS_INF__"
+      },
+      "expected_error_codes": [
+        "invalid_ms_field"
+      ]
+    },
+    {
+      "id": "I13_neg_inf_ms_field",
+      "base_valid_id": "V03_partial_oak_wall_reversal_walking",
+      "patch": {
+        "unknown_active_ms": "__NEG_INF__"
+      },
+      "expected_error_codes": [
+        "invalid_ms_field"
+      ]
+    },
+    {
+      "id": "I14_partition_sum_mismatch",
+      "base_valid_id": "V03_partial_oak_wall_reversal_walking",
+      "patch": {
+        "unknown_active_ms": 3000
+      },
+      "expected_error_codes": [
+        "partition_sum_mismatch"
+      ]
+    },
+    {
+      "id": "I15_empty_elapsed_with_nonzero_component",
+      "base_valid_id": "V06_empty_zero_elapsed_cycling",
+      "patch": {
+        "unknown_active_ms": 500
+      },
+      "expected_error_codes": [
+        "nonzero_components_when_empty"
+      ]
+    },
+    {
+      "id": "I16_inconsistent_coverage_completeness",
+      "base_valid_id": "V03_partial_oak_wall_reversal_walking",
+      "patch": {
+        "coverage_completeness": "complete_positive"
+      },
+      "expected_error_codes": [
+        "inconsistent_coverage_completeness"
+      ]
+    },
+    {
+      "id": "I17_inconsistent_moving_availability_stationary_plus_unknown",
+      "base_valid_id": "V04_partial_stationary_plus_unknown_zero_moving",
+      "patch": {
+        "moving_availability": "confirmed_zero"
+      },
+      "expected_error_codes": [
+        "inconsistent_moving_availability"
+      ]
+    },
+    {
+      "id": "I18_v1_claims_legacy_unspecified_completeness",
+      "base_valid_id": "V03_partial_oak_wall_reversal_walking",
+      "patch": {
+        "coverage_completeness": "legacy_unspecified"
+      },
+      "expected_error_codes": [
+        "invalid_v1_legacy_state"
+      ]
+    },
+    {
+      "id": "I19_v1_claims_legacy_unspecified_moving",
+      "base_valid_id": "V03_partial_oak_wall_reversal_walking",
+      "patch": {
+        "moving_availability": "legacy_unspecified"
+      },
+      "expected_error_codes": [
+        "invalid_v1_legacy_state"
+      ]
+    },
+    {
+      "id": "I20_invalid_enum_stationary_basis",
+      "base_valid_id": "V04_partial_stationary_plus_unknown_zero_moving",
+      "patch": {
+        "stationary_evidence_basis": "step_absence"
+      },
+      "expected_error_codes": [
+        "invalid_enum_value"
+      ]
+    },
+    {
+      "id": "I21_inconsistent_stationary_basis_none_with_positive",
+      "base_valid_id": "V04_partial_stationary_plus_unknown_zero_moving",
+      "patch": {
+        "stationary_evidence_basis": "none"
+      },
+      "expected_error_codes": [
+        "inconsistent_stationary_evidence_basis"
+      ]
+    },
+    {
+      "id": "I22_inconsistent_moving_sources_none_with_positive",
+      "base_valid_id": "V03_partial_oak_wall_reversal_walking",
+      "patch": {
+        "moving_support_sources": [
+          "none"
+        ]
+      },
+      "expected_error_codes": [
+        "inconsistent_moving_support_sources"
+      ]
+    },
+    {
+      "id": "I23_duplicate_moving_support_sources",
+      "base_valid_id": "V01_complete_positive_gps_walking",
+      "patch": {
+        "moving_support_sources": [
+          "gps_accepted_edge_ticks",
+          "gps_accepted_edge_ticks"
+        ]
+      },
+      "expected_error_codes": [
+        "invalid_moving_support_sources"
+      ]
+    },
+    {
+      "id": "I24_none_mixed_with_source",
+      "base_valid_id": "V03_partial_oak_wall_reversal_walking",
+      "patch": {
+        "moving_support_sources": [
+          "none",
+          "oak_estimated_positive_intervals"
+        ]
+      },
+      "expected_error_codes": [
+        "invalid_moving_support_sources"
+      ]
+    },
+    {
+      "id": "I25_inconsistent_clock_reversal_flag",
+      "base_valid_id": "V01_complete_positive_gps_walking",
+      "patch": {
+        "clock_basis": {
+          "elapsed_clock": "monotonic_stopwatch",
+          "capture_clock_mapping": "compatible_utc_wall",
+          "wall_clock_reversal_observed": true
+        }
+      },
+      "expected_error_codes": [
+        "inconsistent_clock_basis"
+      ]
+    },
+    {
+      "id": "I26_overclaimed_moving_pace_when_unaligned",
+      "base_valid_id": "V03_partial_oak_wall_reversal_walking",
+      "patch": {
+        "metric_availability": {
+          "distance": "partial_estimate",
+          "avg_speed": "partial_estimate",
+          "avg_pace": "partial_estimate",
+          "moving_speed": "unavailable",
+          "moving_pace": "available",
+          "cadence": "unavailable",
+          "calories": "partial_estimate",
+          "max_speed": "unavailable"
+        }
+      },
+      "expected_error_codes": [
+        "overclaimed_metric_availability"
+      ]
+    },
+    {
+      "id": "I27_overclaimed_calories_when_moving_unavailable",
+      "base_valid_id": "V05_unavailable_aggregate_oak_walking",
+      "patch": {
+        "energy_basis": "gross_compendium_2024_1kcal_per_kg_h",
+        "metric_availability": {
+          "distance": "partial_estimate",
+          "avg_speed": "partial_estimate",
+          "avg_pace": "partial_estimate",
+          "moving_speed": "unavailable",
+          "moving_pace": "unavailable",
+          "cadence": "unavailable",
+          "calories": "partial_estimate",
+          "max_speed": "unavailable"
+        }
+      },
+      "expected_error_codes": [
+        "overclaimed_metric_availability"
+      ]
+    },
+    {
+      "id": "I28_forbidden_confidence_field",
+      "base_valid_id": "V01_complete_positive_gps_walking",
+      "patch": {
+        "confidence_probability": 0.92
+      },
+      "expected_error_codes": [
+        "forbidden_confidence_field"
+      ]
+    },
+    {
+      "id": "I29_unknown_unestablished_overlap_field",
+      "base_valid_id": "V03_partial_oak_wall_reversal_walking",
+      "patch": {
+        "source_overlap_verified": true
+      },
+      "expected_error_codes": [
+        "unknown_field"
+      ]
+    },
+    {
+      "id": "I30_zero_weight_kg",
+      "base_valid_id": "V01_complete_positive_gps_walking",
+      "patch": {
+        "weight_kg_used": 0
+      },
+      "expected_error_codes": [
+        "invalid_weight_kg_used"
+      ]
+    },
+    {
+      "id": "I31_negative_weight_kg",
+      "base_valid_id": "V01_complete_positive_gps_walking",
+      "patch": {
+        "weight_kg_used": -65
+      },
+      "expected_error_codes": [
+        "invalid_weight_kg_used"
+      ]
+    },
+    {
+      "id": "I32_nan_weight_kg",
+      "base_valid_id": "V01_complete_positive_gps_walking",
+      "patch": {
+        "weight_kg_used": "__NAN__"
+      },
+      "expected_error_codes": [
+        "invalid_weight_kg_used"
+      ]
+    },
+    {
+      "id": "I33_pos_inf_met_value",
+      "base_valid_id": "V01_complete_positive_gps_walking",
+      "patch": {
+        "met_value_used": "__POS_INF__"
+      },
+      "expected_error_codes": [
+        "invalid_met_value_used"
+      ]
+    },
+    {
+      "id": "I34_inconsistent_default_60kg_provenance",
+      "base_valid_id": "V02_confirmed_zero_gps_stationary",
+      "patch": {
+        "weight_kg_used": 68
+      },
+      "expected_error_codes": [
+        "inconsistent_weight_provenance"
+      ]
+    },
+    {
+      "id": "I35_met_code_without_met_value",
+      "base_valid_id": "V01_complete_positive_gps_walking",
+      "patch": {
+        "met_value_used": null
+      },
+      "expected_error_codes": [
+        "inconsistent_met_provenance"
+      ]
+    },
+    {
+      "id": "I36_invalid_source_generation_empty",
+      "base_valid_id": "V01_complete_positive_gps_walking",
+      "patch": {
+        "source_generation": "   "
+      },
+      "expected_error_codes": [
+        "invalid_source_generation"
+      ]
+    },
+    {
+      "id": "I37_aligned_gps_without_gps_source",
+      "base_valid_id": "V08_complete_positive_aligned_oak_max_safe_int",
+      "patch": {
+        "distance_time_alignment": "aligned_gps_edges"
+      },
+      "expected_error_codes": [
+        "inconsistent_distance_time_alignment"
+      ]
+    }
+  ],
+  "container_cases": [
+    {
+      "id": "C01_legacy_null_container",
+      "container": null,
+      "stored_duration_sec": 300,
+      "stored_moving_time_sec": 0,
+      "activity_type": "walking",
+      "expected_status": "legacy_absent",
+      "expected_error_codes": []
+    },
+    {
+      "id": "C02_legacy_v1_scientific_without_coverage",
+      "container": {
+        "scientific_result_version": 1,
+        "distance_selection_policy": "recorded_gps_distance"
+      },
+      "stored_duration_sec": 420,
+      "stored_moving_time_sec": 0,
+      "activity_type": "cycling",
+      "expected_status": "legacy_absent",
+      "expected_error_codes": []
+    },
+    {
+      "id": "C03_valid_nested_coverage_with_outer_v1",
+      "container": {
+        "scientific_result_version": 1,
+        "distance_selection_policy": "recorded_gps_distance",
+        "coverage_ref": "V01_complete_positive_gps_walking"
+      },
+      "expected_status": "valid",
+      "expected_error_codes": []
+    },
+    {
+      "id": "C04_malformed_explicit_null_coverage",
+      "container": {
+        "scientific_result_version": 1,
+        "coverage": null
+      },
+      "expected_status": "malformed",
+      "expected_error_codes": [
+        "coverage_not_object"
+      ]
+    },
+    {
+      "id": "C05_malformed_nested_bad_version",
+      "container": {
+        "scientific_result_version": 1,
+        "coverage_invalid_ref": "I04_unsupported_version_2"
+      },
+      "expected_status": "malformed",
+      "expected_error_codes": [
+        "unsupported_coverage_version"
+      ]
+    },
+    {
+      "id": "C06_malformed_non_object_container",
+      "container": "not_a_map",
+      "expected_status": "malformed",
+      "expected_error_codes": [
+        "container_not_object"
+      ]
+    }
+  ],
+  "partition_builder_cases": [
+    {
+      "id": "P01_overlapping_and_out_of_order_moving",
+      "active_us": [
+        [
+          0,
+          5000000
+        ]
+      ],
+      "moving_us": [
+        [
+          2000000,
+          3500000
+        ],
+        [
+          1000000,
+          2500000
+        ],
+        [
+          1500000,
+          2000000
+        ]
+      ],
+      "stationary_us": [],
+      "manual_paused_us": [],
+      "expected": {
+        "elapsed_active_ms": 5000,
+        "manual_paused_ms": 0,
+        "supported_moving_ms": 2500,
+        "confirmed_stationary_ms": 0,
+        "unknown_active_ms": 2500,
+        "coverage_completeness": "partial",
+        "moving_availability": "partial",
+        "conflicting_overlap_us": 0
+      }
+    },
+    {
+      "id": "P02_submillisecond_complete_conservation",
+      "active_us": [
+        [
+          0,
+          2000000
+        ]
+      ],
+      "moving_us": [
+        [
+          0,
+          1000600
+        ]
+      ],
+      "stationary_us": [
+        [
+          1000600,
+          2000000
+        ]
+      ],
+      "manual_paused_us": [],
+      "expected": {
+        "elapsed_active_ms": 2000,
+        "manual_paused_ms": 0,
+        "supported_moving_ms": 1001,
+        "confirmed_stationary_ms": 999,
+        "unknown_active_ms": 0,
+        "coverage_completeness": "complete_positive",
+        "moving_availability": "complete",
+        "conflicting_overlap_us": 0
+      }
+    },
+    {
+      "id": "P03_submillisecond_unknown_never_promoted_to_complete",
+      "active_us": [
+        [
+          0,
+          5000500
+        ]
+      ],
+      "moving_us": [
+        [
+          0,
+          5000000
+        ]
+      ],
+      "stationary_us": [],
+      "manual_paused_us": [],
+      "expected": {
+        "elapsed_active_ms": 5000,
+        "manual_paused_ms": 0,
+        "supported_moving_ms": 4999,
+        "confirmed_stationary_ms": 0,
+        "unknown_active_ms": 1,
+        "coverage_completeness": "partial",
+        "moving_availability": "partial",
+        "conflicting_overlap_us": 0
+      }
+    },
+    {
+      "id": "P04_submillisecond_moving_never_promoted_to_confirmed_zero",
+      "active_us": [
+        [
+          0,
+          10000000
+        ]
+      ],
+      "moving_us": [
+        [
+          0,
+          100
+        ]
+      ],
+      "stationary_us": [
+        [
+          100,
+          10000000
+        ]
+      ],
+      "manual_paused_us": [],
+      "expected": {
+        "elapsed_active_ms": 10000,
+        "manual_paused_ms": 0,
+        "supported_moving_ms": 0,
+        "confirmed_stationary_ms": 9999,
+        "unknown_active_ms": 1,
+        "coverage_completeness": "partial",
+        "moving_availability": "unavailable",
+        "conflicting_overlap_us": 0
+      }
+    },
+    {
+      "id": "P05_conflicting_moving_and_stationary_dropped_to_unknown",
+      "active_us": [
+        [
+          0,
+          5000000
+        ]
+      ],
+      "moving_us": [
+        [
+          0,
+          3000000
+        ]
+      ],
+      "stationary_us": [
+        [
+          2000000,
+          5000000
+        ]
+      ],
+      "manual_paused_us": [],
+      "expected": {
+        "elapsed_active_ms": 5000,
+        "manual_paused_ms": 0,
+        "supported_moving_ms": 2000,
+        "confirmed_stationary_ms": 2000,
+        "unknown_active_ms": 1000,
+        "coverage_completeness": "partial",
+        "moving_availability": "partial",
+        "conflicting_overlap_us": 1000000
+      }
+    },
+    {
+      "id": "P06_manual_pause_outside_active_and_clipping",
+      "active_us": [
+        [
+          0,
+          3000000
+        ],
+        [
+          5000000,
+          8000000
+        ]
+      ],
+      "moving_us": [
+        [
+          2000000,
+          6000000
+        ]
+      ],
+      "stationary_us": [],
+      "manual_paused_us": [
+        [
+          3000000,
+          5000000
+        ]
+      ],
+      "expected": {
+        "elapsed_active_ms": 6000,
+        "manual_paused_ms": 2000,
+        "supported_moving_ms": 2000,
+        "confirmed_stationary_ms": 0,
+        "unknown_active_ms": 4000,
+        "coverage_completeness": "partial",
+        "moving_availability": "partial",
+        "conflicting_overlap_us": 0
+      }
+    },
+    {
+      "id": "P07_wall_reversal_1900ms_oak_support",
+      "active_us": [
+        [
+          0,
+          5000000
+        ]
+      ],
+      "moving_us": [
+        [
+          0,
+          1900000
+        ]
+      ],
+      "stationary_us": [],
+      "manual_paused_us": [],
+      "expected": {
+        "elapsed_active_ms": 5000,
+        "manual_paused_ms": 0,
+        "supported_moving_ms": 1900,
+        "confirmed_stationary_ms": 0,
+        "unknown_active_ms": 3100,
+        "coverage_completeness": "partial",
+        "moving_availability": "partial",
+        "conflicting_overlap_us": 0
+      }
+    }
+  ]
+}
