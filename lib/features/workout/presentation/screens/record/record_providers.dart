@@ -184,6 +184,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
 
   double _weightKg = kMeasurementDefaultFallbackWeightKg;
   WeightProvenance _weightProvenance = WeightProvenance.defaultFallback60kg;
+  String? _weightOwnerId;
   double? _heightCm;
   String? _gender;
   DateTime? _lastAcceptedPositionTime;
@@ -198,7 +199,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
   StepSensorSource _stepSource = StepSensorSource.unknown;
   final _motionAccounting = WorkoutMotionAccounting();
   MotionCoverageSnapshot? _frozenCoverageSnapshot;
-  ({double kg, WeightProvenance provenance})? _frozenWeight;
+  ({double kg, WeightProvenance provenance, String? ownerId})? _frozenWeight;
   int _lastSessionSteps = 0;
   int _lastObservedActiveSensorSteps = 0;
   int _pausedStepsOffset = 0;
@@ -286,13 +287,20 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
 
   // Profile
 
-  void setUserProfile({double? weightKg, double? heightCm, String? gender}) {
+  void setUserProfile({
+    double? weightKg,
+    double? heightCm,
+    String? gender,
+    String? profileUserId,
+  }) {
     if (weightKg != null &&
         weightKg.isFinite &&
         weightKg > 0 &&
         weightKg <= kMeasurementMaxWeightKg) {
       _weightKg = weightKg;
       _weightProvenance = WeightProvenance.userProfile;
+      _weightOwnerId =
+          profileUserId ?? _ref.read(currentUserIdProvider) ?? 'local_user';
     }
     if (heightCm != null && heightCm > 0) _heightCm = heightCm;
     final normalizedGender = _normalizeGender(gender);
@@ -900,7 +908,11 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
           totalDistanceMeters: state.distanceMeters,
           finalDurationSec: finalDurationSec,
         );
-        _frozenWeight = (kg: _weightKg, provenance: _weightProvenance);
+        _frozenWeight = (
+          kg: _weightKg,
+          provenance: _weightProvenance,
+          ownerId: _weightOwnerId,
+        );
         state = _sessionLifecycle.stopping(
           state.copyWith(
             elapsedActiveMs: _stopwatch.elapsedMilliseconds,
@@ -937,15 +949,11 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       }
 
       final weight = _frozenWeight!;
-      final currentProfile = UserProfile(
-        id: 'active-session',
+      final currentProfile = _energyProfile(
         userId: resolvedUserId,
         weightKg: weight.kg,
-        heightCm: (_heightCm ?? 170).clamp(50.0, 250.0),
-        legacyAge: 0,
-        gender: _gender ?? 'male',
-        createdAt: DateTime.fromMillisecondsSinceEpoch(0),
-        updatedAt: DateTime.fromMillisecondsSinceEpoch(0),
+        provenance: weight.provenance,
+        weightOwnerId: weight.ownerId,
       );
 
       final frozen = _frozenStopState!;
@@ -1226,20 +1234,43 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
 
   // Calories
 
-  ({int value, bool available}) _computeCalories({
-    double? distanceMeters,
-    int? durationSec,
+  UserProfile? _energyProfile({
+    required String userId,
+    required double weightKg,
+    required WeightProvenance provenance,
+    required String? weightOwnerId,
   }) {
-    final profile = UserProfile(
+    // The Compendium's gross kcal equation requires the person's mass.
+    if ((provenance != WeightProvenance.userProfile || weightOwnerId != userId) &&
+        UserProfile.compendiumDistanceMet(activityType: state.activityType) !=
+            null) {
+      return null;
+    }
+    return UserProfile(
       id: 'active-session',
-      userId: _ref.read(currentUserIdProvider) ?? 'active-session',
-      weightKg: _weightKg,
+      userId: userId,
+      weightKg: weightKg,
       heightCm: (_heightCm ?? 170).clamp(50.0, 250.0),
       legacyAge: 0,
       gender: _gender ?? 'male',
       createdAt: DateTime.fromMillisecondsSinceEpoch(0),
       updatedAt: DateTime.fromMillisecondsSinceEpoch(0),
     );
+  }
+
+  ({int value, bool available}) _computeCalories({
+    double? distanceMeters,
+    int? durationSec,
+  }) {
+    final profile = _energyProfile(
+      userId:
+          _recordingOwnerId ?? _ref.read(currentUserIdProvider) ?? 'local_user',
+      weightKg: _weightKg,
+      provenance: _weightProvenance,
+      weightOwnerId: _weightOwnerId,
+    );
+    if (profile == null) return (value: 0, available: false);
+
     final activeDistanceMeters = distanceMeters ?? state.distanceMeters;
     final coverage = _motionAccounting.buildSnapshot(
       elapsedActiveUs: _stopwatch.elapsedMicroseconds,
@@ -1286,7 +1317,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
         liveCaloriesAvailable: kcal.available,
       );
       debugPrint(
-        '[Calories] ${kcal.value}kcal — dist=${(state.distanceMeters / 1000).toStringAsFixed(2)}km weight=${_weightKg}kg',
+        '[Calories] ${kcal.value}kcal — dist=${(state.distanceMeters / 1000).toStringAsFixed(2)}km weight_source=${_weightProvenance.name}',
       );
     });
   }
@@ -1306,7 +1337,9 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
         durationSeconds: state.durationSeconds,
         distanceMeters: state.distanceMeters,
         avgSpeedKmh: state.avgSpeedKmh,
-        caloriesBurned: state.caloriesBurned,
+        caloriesBurned: state.liveCaloriesAvailable == false
+            ? null
+            : state.caloriesBurned,
         useMetricUnits: useMetricUnits,
         languageCode: lang.name,
       ),
@@ -1325,7 +1358,9 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       durationSeconds: finalState.durationSeconds,
       distanceMeters: finalState.distanceMeters,
       avgSpeedKmh: finalState.avgSpeedKmh,
-      caloriesBurned: finalState.caloriesBurned,
+      caloriesBurned: finalState.liveCaloriesAvailable == false
+          ? null
+          : finalState.caloriesBurned,
       useMetricUnits: useMetricUnits,
       languageCode: lang.name,
     );
@@ -2729,15 +2764,11 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       final userId = _recordingOwnerId ??=
           _ref.read(currentUserIdProvider) ?? 'local_user';
       _flushRouteBufferToState(force: true);
-      final currentProfile = UserProfile(
-        id: 'active-session',
+      final currentProfile = _energyProfile(
         userId: userId,
         weightKg: _weightKg,
-        heightCm: (_heightCm ?? 170).clamp(50.0, 250.0),
-        legacyAge: 0,
-        gender: _gender ?? 'male',
-        createdAt: DateTime.fromMillisecondsSinceEpoch(0),
-        updatedAt: DateTime.fromMillisecondsSinceEpoch(0),
+        provenance: _weightProvenance,
+        weightOwnerId: _weightOwnerId,
       );
       final finalization = _sessionFinalizer.finalize(
         state: state,

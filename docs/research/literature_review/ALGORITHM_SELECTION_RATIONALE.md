@@ -1,5 +1,7 @@
 # Algorithm selection rationale
 
+The factorial configurations and scores below describe the frozen development study. Later verified components and their actual runtime dispatch are tracked in the [selected algorithm register](../FINAL_SELECTED_ALGORITHMS.md) and [implementation ledger](../RESEARCH_EXECUTION_STATUS.md#3-component-implementation-ledger).
+
 **4 December 2026.** Aetron retained the previous application controls in each activity under the registered architecture-aware comparison. The experiment selected compatible configurations. Component fidelity, thresholds, independent transfer and release readiness require separate evidence.
 
 ## Source branches and runtime authority

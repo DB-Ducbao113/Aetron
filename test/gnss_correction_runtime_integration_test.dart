@@ -1,4 +1,5 @@
 import 'package:fitness_exercise_application/features/workout/domain/services/ekf/extended_kalman_filter.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/ekf/matrix_math_4x4.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gnss_correction/adaptive_gnss_correction_engine.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gnss_correction/gnss_correction_models.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gps_smoothing_service.dart';
@@ -11,6 +12,48 @@ import 'package:latlong2/latlong.dart';
 void main() {
   group('Phase 2 (P02) GNSS Correction Runtime Integration Tests', () {
     const startPoint = LatLng(10.776889, 106.700806);
+
+    test('NIS uses the position innovation in the EKF covariance frame', () {
+      const origin = LatLng(65, 24);
+      const measurement = LatLng(65.000027, 24.000200);
+      const accuracy = 5.0;
+      final (east, north) = EquirectangularProjection(origin)
+          .project(measurement);
+      // Initial speed variance contributes along heading over one second.
+      for (final (heading, eastSpeedVar, northSpeedVar, crossCovariance) in [
+        (0.0, 0.0, 4.0, 0.0),
+        (45.0, 2.0, 2.0, 2.0),
+      ]) {
+        final filter = ExtendedKalmanFilter(
+          gnssCorrectionEngine: AdaptiveGnssCorrectionEngine(),
+          enableGnssCorrection: true,
+        )..init(
+            initialPoint: origin,
+            initialAccuracyMeters: accuracy,
+            initialHeadingDeg: heading,
+          );
+        final baseVariance =
+            2 * accuracy * accuracy +
+            filter.processPosStd * filter.processPosStd;
+        final eastVariance = baseVariance + eastSpeedVar;
+        final northVariance = baseVariance + northSpeedVar;
+        final determinant =
+            eastVariance * northVariance - crossCovariance * crossCovariance;
+        final expectedNis =
+            (east * east * northVariance -
+                2 * east * north * crossCovariance +
+                north * north * eastVariance) /
+            determinant;
+
+        final estimate = filter.update(
+          measurementPoint: measurement,
+          accuracyMeters: accuracy,
+          timeDeltaSec: 1,
+        );
+
+        expect(estimate.mahalanobisDistanceSq, closeTo(expectedNis, 1e-10));
+      }
+    });
 
     test('Feature Flag OFF: default GpsSmoothingService runs baseline EKF without modification', () {
       final defaultService = GpsSmoothingService(

@@ -1,5 +1,8 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kIsWeb;
+
 import '../models/indoor_outdoor_state.dart';
 import '../models/iod_prediction.dart';
 import '../models/iod_sensor_snapshot.dart';
@@ -213,7 +216,7 @@ class IodCompositeClassifier {
           snapshot.hasImuData &&
           (snapshot.accelMagnitudeMean?.isFinite ?? false) &&
           snapshot.accelMagnitudeMean! >= 0,
-      'daytime': true,
+      'daytime': snapshot.hasDaytimeContext,
       'gnss_status': snapshot.hasGnssStatus,
       'gps': snapshot.hasGpsFix,
       'rsrp':
@@ -229,6 +232,7 @@ class IodCompositeClassifier {
       'light',
       'mag',
       'acc',
+      'daytime',
     ].where((channel) => availability[channel] != true).toList();
     if (missing.isNotEmpty) {
       _mobileClassifier.reset();
@@ -306,7 +310,10 @@ class IodCompositeClassifier {
     String reason,
   ) {
     final accuracy = snapshot.horizontalAccuracy;
-    if (snapshot.hasGpsFix &&
+    // DeepIOD §4.5, Eq. (34) and Table 4 describe Android GPS accuracy.
+    if (!kIsWeb &&
+        defaultTargetPlatform == TargetPlatform.android &&
+        snapshot.hasGpsFix &&
         accuracy != null &&
         accuracy.isFinite &&
         accuracy > 0 &&
@@ -322,8 +329,7 @@ class IodCompositeClassifier {
         inferenceLatencyMs: 0,
         sensorAvailability: availability,
         reasoningSummary:
-            '$reason; GPS-only Table 4 adaptation '
-            '(Android-derived, uncalibrated on iOS); '
+            '$reason; Android GPS-only Table 4 cue; '
             'accuracy=${accuracy.toStringAsFixed(2)}m; advisory only',
         isObservationalOnly: true,
       );

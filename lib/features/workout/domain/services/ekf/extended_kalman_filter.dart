@@ -196,6 +196,7 @@ class ExtendedKalmanFilter {
 
     // 1. PREDICT STEP: x_k|k-1 = f(x_k-1, dt)
     _predict(dt);
+    final projectedMeasurement = _projection!.project(measurementPoint);
 
     var effectiveAccuracy = accuracyMeters;
     var effectiveHeading = headingDeg;
@@ -225,6 +226,10 @@ class ExtendedKalmanFilter {
         predictedPosVarianceEast: p00,
         predictedPosVarianceNorth: p11,
         predictedPosCovarianceEN: p01,
+        positionInnovation: (
+          eastMeters: projectedMeasurement.$1 - _x[0],
+          northMeters: projectedMeasurement.$2 - _x[1],
+        ),
         activityType: activityType ?? this.activityType,
       );
 
@@ -252,7 +257,7 @@ class ExtendedKalmanFilter {
     // 2. UPDATE STEP: calculate Kalman gain K and update with GPS measurement (if accepted)
     if (shouldApplyMeasurement) {
       _updateMeasurement(
-        measurementPoint: measurementPoint,
+        projectedMeasurement: projectedMeasurement,
         accuracyMeters: effectiveAccuracy,
         speedMs: speedMs,
         headingDeg: effectiveHeading,
@@ -315,13 +320,13 @@ class ExtendedKalmanFilter {
   }
 
   void _updateMeasurement({
-    required LatLng measurementPoint,
+    required (double, double) projectedMeasurement,
     required double accuracyMeters,
     double? speedMs,
     double? headingDeg,
     required double dt,
   }) {
-    final (zx, zy) = _projection!.project(measurementPoint);
+    final (zx, zy) = projectedMeasurement;
     final rPos = math.max(2.25, accuracyMeters * accuracyMeters);
 
     final hasValidSpeed = speedMs != null && speedMs >= 0.0;

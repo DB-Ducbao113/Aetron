@@ -57,7 +57,7 @@ class GpsInputQualityGate {
     required double? previousSpeedMs,
     required double? rawTimeSincePreviousSampleSec,
   }) {
-    // 1. Evaluate candidate using Candidate 2 (Mobile-GVIO Robust M-Estimator)
+    // 1. Evaluate the Aetron shifted-Cauchy GPS quality comparator
     final gateDecision = _mGvioGate.evaluatePoint(
       candidate: candidate,
       previousSample: previousRawSample,

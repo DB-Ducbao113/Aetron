@@ -421,6 +421,7 @@ class _MeasuredCorrection extends AdaptiveGnssCorrectionEngine {
     double? predictedPosVarianceEast,
     double? predictedPosVarianceNorth,
     double? predictedPosCovarianceEN,
+    ({double eastMeters, double northMeters})? positionInnovation,
     required String activityType,
   }) {
     final result = super.correctMeasurement(
@@ -435,6 +436,7 @@ class _MeasuredCorrection extends AdaptiveGnssCorrectionEngine {
       predictedPosVarianceEast: predictedPosVarianceEast,
       predictedPosVarianceNorth: predictedPosVarianceNorth,
       predictedPosCovarianceEN: predictedPosCovarianceEN,
+      positionInnovation: positionInnovation,
       activityType: activityType,
     );
     final name = result.isAccepted ? result.quality.name : 'rejected';

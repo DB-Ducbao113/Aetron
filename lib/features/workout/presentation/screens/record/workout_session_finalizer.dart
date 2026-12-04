@@ -123,17 +123,9 @@ class WorkoutSessionFinalizer {
           activityType: state.activityType,
           method:
               reconstructionMethod ??
-              switch ((
-                state.activityType.toLowerCase(),
-                const bool.hasEnvironment(
-                  'FLOWFIT_TRAJECTORY_RECONSTRUCTION_METHOD',
-                ),
-                kTrajectoryReconstructionMethod,
-              )) {
-                ('cycling', false, _) => ReconstructionMethod.monotonePchip,
-                (_, _, 'monotonePchip') => ReconstructionMethod.monotonePchip,
-                (_, _, 'fritschCarlsonS2') =>
-                  ReconstructionMethod.fritschCarlsonS2,
+              switch (kTrajectoryReconstructionMethod) {
+                'monotonePchip' => ReconstructionMethod.monotonePchip,
+                'fritschCarlsonS2' => ReconstructionMethod.fritschCarlsonS2,
                 _ => ReconstructionMethod.linearChord,
               },
         );

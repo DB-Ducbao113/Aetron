@@ -10,6 +10,7 @@ import 'package:latlong2/latlong.dart';
 /// 4. Low-speed heading deadband stabilization.
 abstract class IGnssCorrectionEngine {
   /// Evaluates and corrects a clean GNSS fix prior to or during EKF state update.
+  /// The position innovation, when supplied, is in the frame of the predicted covariance.
   GnssCorrectionResult correctMeasurement({
     required LatLng measurementPoint,
     required double reportedAccuracyMeters,
@@ -22,6 +23,7 @@ abstract class IGnssCorrectionEngine {
     double? predictedPosVarianceEast,
     double? predictedPosVarianceNorth,
     double? predictedPosCovarianceEN,
+    ({double eastMeters, double northMeters})? positionInnovation,
     required String activityType,
   });
 

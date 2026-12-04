@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:fitness_exercise_application/core/providers/app_providers.dart';
+import 'package:fitness_exercise_application/core/services/ios_live_activity_service.dart';
 import 'package:fitness_exercise_application/core/services/location_tracking_service.dart';
 import 'package:fitness_exercise_application/core/services/sensor/step_sensor_types.dart';
 import 'package:fitness_exercise_application/core/services/step_tracking_service.dart';
@@ -130,11 +131,17 @@ class _MemoryIodStorage extends IodExperimentStorage {
   Future<void> appendRecord(IodRecordEntry entry) async {}
 }
 
+class _IosLiveActivityOnHost extends IosLiveActivityService {
+  @override
+  bool get isSupportedPlatform => true;
+}
+
 class _RecordHarness {
   _RecordHarness(
     this.tester, {
     DateTime? origin,
     bool failGpsStartup = false,
+    bool simulateIosLiveActivity = false,
   }) : origin = origin ?? DateTime.utc(2026, 12, 1, 8, 0, 0),
        wallStart = tester.binding.clock.now() {
     locations.failStartup = failGpsStartup;
@@ -154,7 +161,11 @@ class _RecordHarness {
     );
     container = ProviderContainer(
       overrides: [
-        currentUserIdProvider.overrideWith((ref) => null),
+        currentUserIdProvider.overrideWith((ref) => profileOwner),
+        if (simulateIosLiveActivity)
+          iosLiveActivityServiceProvider.overrideWithValue(
+            _IosLiveActivityOnHost(),
+          ),
         metricUnitsPreferenceProvider.overrideWith((ref) => true),
         workoutRepositoryProvider.overrideWithValue(repository),
         workoutRecordingCoordinatorProvider.overrideWithValue(coordinator),
@@ -199,6 +210,7 @@ class _RecordHarness {
   late final WorkoutRecordingCoordinator coordinator;
   late final ProviderContainer container;
   int wallOffsetMs = 0;
+  String? profileOwner;
 
   Duration elapsed() => tester.binding.clock.now().difference(wallStart);
 
@@ -435,63 +447,142 @@ void main() {
     );
 
     testWidgets(
-      'RecordNotifier tracks user_profile vs default_fallback_60kg weight provenance through stopWorkout',
+      'Record uses profile mass for Compendium kcal and reports absence across modes',
       (tester) async {
-        // 1. Default fallback 60 kg (profile not hydrated)
-        final hDefault = _RecordHarness(tester);
-        try {
-          await hDefault.start('Walking');
-          await hDefault.pumpMs(100);
-          hDefault.locations.emit(hDefault.gpsAt(northMeters: 0, speed: 1.5));
-          for (var s = 1; s <= 10; s++) {
-            await hDefault.pumpMs(1000);
-            hDefault.locations.emit(
-              hDefault.gpsAt(northMeters: s * 1.5, speed: 1.5),
-            );
+        const liveActivityChannel = MethodChannel('aetron/live_activity');
+        final messages = <MethodCall>[];
+        final messenger =
+            TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+        messenger.setMockMethodCallHandler(liveActivityChannel, (call) async {
+          messages.add(call);
+          return null;
+        });
+        addTearDown(
+          () => messenger.setMockMethodCallHandler(liveActivityChannel, null),
+        );
+        for (final (mode, speedMs) in [
+          ('Walking', 1.5),
+          ('Running', 3.0),
+          ('Cycling', 6.0),
+        ]) {
+          for (final (weightKg, owner) in [
+            (double.nan, null),
+            (60.0, null),
+            (82.5, 'prior-account'),
+          ]) {
+            messages.clear();
+            final h = _RecordHarness(tester, simulateIosLiveActivity: true);
+            final hasWeight = owner == null && weightKg.isFinite;
+            final label = '$mode, profile weight $weightKg, owner $owner';
+            try {
+              h.profileOwner = owner;
+              h.notifier.setUserProfile(weightKg: weightKg, heightCm: 180);
+              h.profileOwner = null;
+              h.container.invalidate(currentUserIdProvider);
+              await h.start(mode);
+              await h.pumpMs(50);
+              h.locations.emit(h.gpsAt(northMeters: 0, speed: speedMs));
+              await h.pumpMs(450);
+              h.locations.emit(
+                h.gpsAt(northMeters: 0.5 * speedMs, speed: speedMs),
+              );
+              await h.pumpMs(500);
+              for (var second = 2; second <= 10; second++) {
+                h.locations.emit(
+                  h.gpsAt(northMeters: second * speedMs, speed: speedMs),
+                );
+                await h.pumpMs(1000);
+              }
+              expect(h.state.distanceMeters, greaterThan(0), reason: label);
+              if (!hasWeight) {
+                expect(h.state.liveCaloriesAvailable, isFalse, reason: label);
+                expect(h.state.caloriesBurned, 0, reason: label);
+              }
+              await h.stop();
+              final session = h.repository.saved.last;
+              final terminalMessage = messages.lastWhere(
+                (m) => m.method == 'endWorkout',
+              );
+              expect(
+                terminalMessage.arguments['caloriesBurned'],
+                hasWeight ? session.caloriesKcal.toInt() : null,
+                reason: label,
+              );
+              if (!hasWeight) {
+                final liveMessages = messages.where(
+                  (m) => m.method == 'syncWorkout',
+                );
+                expect(liveMessages, isNotEmpty, reason: label);
+                for (final message in liveMessages) {
+                  expect(message.arguments['caloriesBurned'], isNull, reason: label);
+                }
+              }
+              final audit =
+                  jsonDecode(session.routeMatchMetricsJson)
+                      as Map<String, dynamic>;
+              final coverage = extractMeasurementCoverage(audit);
+              expect(
+                coverage.isValid,
+                isTrue,
+                reason: '$label: ${coverage.errors}',
+              );
+              final result = coverage.coverage!;
+              final claim = WorkoutRemoteDataSource.buildResearchResult(
+                session,
+              )!;
+              final uploaded = extractMeasurementCoverage(claim);
+              expect(uploaded.isValid, isTrue, reason: label);
+              expect(uploaded.coverage!.weightKgUsed, result.weightKgUsed);
+              expect(
+                uploaded.coverage!.metricAvailability.calories,
+                result.metricAvailability.calories,
+              );
+              expect(
+                result.weightKgUsed,
+                hasWeight ? weightKg : null,
+                reason: label,
+              );
+              expect(
+                result.weightProvenance,
+                hasWeight
+                    ? WeightProvenance.userProfile
+                    : WeightProvenance.unavailable,
+                reason: label,
+              );
+              expect(
+                result.distanceTimeAlignment,
+                DistanceTimeAlignment.alignedGpsEdges,
+                reason: label,
+              );
+              if (hasWeight) {
+                expect(
+                  result.energyBasis,
+                  EnergyBasis.grossCompendium2024_1kcalPerKgH,
+                  reason: label,
+                );
+                expect(
+                  result.metricAvailability.calories,
+                  MetricAvailabilityStatus.partialEstimate,
+                  reason: label,
+                );
+                expect(result.metValueUsed, greaterThan(0), reason: label);
+              } else {
+                expect(
+                  result.energyBasis,
+                  EnergyBasis.unavailable,
+                  reason: label,
+                );
+                expect(
+                  result.metricAvailability.calories,
+                  MetricAvailabilityStatus.unavailable,
+                  reason: label,
+                );
+                expect(session.caloriesKcal, 0, reason: label);
+              }
+            } finally {
+              await h.dispose();
+            }
           }
-          await hDefault.stop();
-          final defaultSession = hDefault.repository.saved.last;
-          final defaultAudit =
-              jsonDecode(defaultSession.routeMatchMetricsJson)
-                  as Map<String, dynamic>;
-          final defaultCov = extractMeasurementCoverage(defaultAudit);
-          expect(defaultCov.isValid, isTrue, reason: '${defaultCov.errors}');
-          expect(defaultCov.coverage!.weightKgUsed, equals(60.0));
-          expect(
-            defaultCov.coverage!.weightProvenance,
-            equals(WeightProvenance.defaultFallback60kg),
-          );
-        } finally {
-          await hDefault.dispose();
-        }
-
-        // 2. Hydrated user profile weight (82.5 kg)
-        final hProfile = _RecordHarness(tester);
-        try {
-          hProfile.notifier.setUserProfile(weightKg: 82.5, heightCm: 180.0);
-          await hProfile.start('Walking');
-          await hProfile.pumpMs(100);
-          hProfile.locations.emit(hProfile.gpsAt(northMeters: 0, speed: 1.5));
-          for (var s = 1; s <= 10; s++) {
-            await hProfile.pumpMs(1000);
-            hProfile.locations.emit(
-              hProfile.gpsAt(northMeters: s * 1.5, speed: 1.5),
-            );
-          }
-          await hProfile.stop();
-          final profileSession = hProfile.repository.saved.last;
-          final profileAudit =
-              jsonDecode(profileSession.routeMatchMetricsJson)
-                  as Map<String, dynamic>;
-          final profileCov = extractMeasurementCoverage(profileAudit);
-          expect(profileCov.isValid, isTrue, reason: '${profileCov.errors}');
-          expect(profileCov.coverage!.weightKgUsed, equals(82.5));
-          expect(
-            profileCov.coverage!.weightProvenance,
-            equals(WeightProvenance.userProfile),
-          );
-        } finally {
-          await hProfile.dispose();
         }
       },
     );

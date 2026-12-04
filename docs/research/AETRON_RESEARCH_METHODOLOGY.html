@@ -152,7 +152,7 @@ details{border-top:1px solid var(--line);margin:0;scroll-margin-top:16px}details
 </section>
 <section id="architecture" aria-labelledby="architecture-title">
 <h2 id="architecture-title">Selected Algorithm Architecture</h2>
-<p class="section-intro">Ba cấu hình theo hoạt động. Chọn tên phương pháp để mở mục đích, benchmark và nguồn khoa học.</p>
+<p class="section-intro">Cấu hình đang chạy trên ekf. Finalizer của cả ba môn dùng Fritsch–Carlson S2 cho các khoảng trống hiển thị đủ điều kiện. <a href="FINAL_SELECTED_ALGORITHMS.md">Runtime and evidence</a></p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Selected components by activity">
 <table class="matrix">
 <caption>Selected components by activity</caption>
@@ -175,7 +175,7 @@ details{border-top:1px solid var(--line);margin:0;scroll-margin-top:16px}details
   <th scope="row">GNSS Correction</th>
   <td class="dash">—</td>
   <td><a href="#algorithm-nis" aria-label="Piché-style Normalized Innovation Squared (NIS) — view evidence" title="Piché-style Normalized Innovation Squared (NIS)"><span class="method-short">Piché-style NIS</span><span class="method-expanded">Normalized Innovation Squared</span></a></td>
-  <td><a href="#algorithm-cartesian-observation" aria-label="Cartesian Position/Velocity Observation Update — view evidence" title="Cartesian Position/Velocity Observation Update"><span class="method-short">Cartesian observation update</span><span class="method-expanded">Position / velocity</span></a></td>
+  <td><a href="#algorithm-cartesian-observation" aria-label="Cartesian Position Observation Update — view evidence" title="Cartesian Position Observation Update"><span class="method-short">Cartesian observation update</span><span class="method-expanded">Position only</span></a></td>
 </tr>
 <tr>
   <th scope="row">State Estimation</th>
@@ -193,7 +193,7 @@ details{border-top:1px solid var(--line);margin:0;scroll-margin-top:16px}details
   <th scope="row">Route Reconstruction</th>
   <td><a href="#algorithm-s2" aria-label="Fritsch–Carlson S2 Monotone Cubic Interpolation — view evidence" title="Fritsch–Carlson S2 Monotone Cubic Interpolation"><span class="method-short">Fritsch–Carlson S2</span><span class="method-expanded">Monotone cubic interpolation</span></a></td>
   <td><a href="#algorithm-s2" aria-label="Fritsch–Carlson S2 Monotone Cubic Interpolation — view evidence" title="Fritsch–Carlson S2 Monotone Cubic Interpolation"><span class="method-short">Fritsch–Carlson S2</span><span class="method-expanded">Monotone cubic interpolation</span></a></td>
-  <td><a href="#algorithm-pchip" aria-label="Monotone Piecewise Cubic Hermite Interpolation (PCHIP) — view evidence" title="Monotone Piecewise Cubic Hermite Interpolation (PCHIP)"><span class="method-short">Monotone PCHIP</span><span class="method-expanded">Piecewise Cubic Hermite</span></a></td>
+  <td><a href="#algorithm-s2" aria-label="Fritsch–Carlson S2 Monotone Cubic Interpolation — view evidence" title="Fritsch–Carlson S2 Monotone Cubic Interpolation"><span class="method-short">Fritsch–Carlson S2</span><span class="method-expanded">Monotone cubic interpolation</span></a></td>
 </tr>
 <tr class="group-start"><th scope="row">Step Counting</th>
   <td><a href="#algorithm-oak" aria-label="Forest Oak with OS Pedometer Fallback — view evidence" title="Forest Oak with OS Pedometer Fallback"><span class="method-short">Forest Oak</span><span class="method-expanded">OS pedometer fallback</span></a></td>
@@ -208,8 +208,8 @@ details{border-top:1px solid var(--line);margin:0;scroll-margin-top:16px}details
 </tr>
 <tr>
   <th scope="row">Step Length</th>
-  <td><a href="#algorithm-length" aria-label="Renaudin Height–Frequency Step Length with Fallback — view evidence" title="Renaudin Height–Frequency Step Length with Fallback"><span class="method-short">Renaudin step length</span><span class="method-expanded">Height–frequency + fallback</span></a></td>
-  <td><a href="#algorithm-length" aria-label="Renaudin Height–Frequency Step Length with Fallback — view evidence" title="Renaudin Height–Frequency Step Length with Fallback"><span class="method-short">Renaudin step length</span><span class="method-expanded">Height–frequency + fallback</span></a></td>
+  <td><a href="#algorithm-length" aria-label="Aetron Step-Length Fit Using Renaudin Eq. 8 — view evidence" title="Aetron Step-Length Fit Using Renaudin Eq. 8"><span class="method-short">Aetron step-length fit</span><span class="method-expanded">Height–frequency + fallback</span></a></td>
+  <td><a href="#algorithm-length" aria-label="Aetron Step-Length Fit Using Renaudin Eq. 8 — view evidence" title="Aetron Step-Length Fit Using Renaudin Eq. 8"><span class="method-short">Aetron step-length fit</span><span class="method-expanded">Height–frequency + fallback</span></a></td>
   <td class="dash">—</td>
 </tr>
 <tr class="group-start"><th scope="row">Stationary Detection</th>
@@ -233,16 +233,16 @@ details{border-top:1px solid var(--line);margin:0;scroll-margin-top:16px}details
 </table>
 </div>
 
-<p><strong>Running step authority.</strong> Core Motion cung cấp số bước chính thức. <a href="#algorithm-xu">Xu Running Step Detector</a> chỉ ghi quan sát để phân tích.</p>
+<p><strong>Running step authority.</strong> Core Motion trên iOS và bộ đếm bước Android trên thiết bị hỗ trợ cấp số bước chính thức khi dữ liệu khả dụng. <a href="#algorithm-xu">Xu Running Step Detector</a> chỉ ghi quan sát để phân tích.</p>
 <h3>Runtime data flow</h3>
 <div class="data-flow" aria-label="Sensor input separates display geometry from recorded metrics">
 <div class="flow-node"><b>Sensor input</b>GNSS · IMU<br>Native pedometer</div><span class="flow-arrow" aria-hidden="true">→</span>
-<div class="branch-stack"><div class="flow-node"><b>Display geometry</b><em>Activity estimator → S2 / PCHIP</em></div><div class="flow-node"><b>Recorded metrics</b><em>Accepted edges + step fallback</em></div></div><span class="flow-arrow" aria-hidden="true">→</span>
+<div class="branch-stack"><div class="flow-node"><b>Display geometry</b><em>Activity estimator → S2</em></div><div class="flow-node"><b>Recorded metrics</b><em>Accepted edges + step fallback</em></div></div><span class="flow-arrow" aria-hidden="true">→</span>
 <div class="branch-stack"><div class="flow-node terminal"><b>Live map / route</b>Display only</div><div class="flow-node terminal"><b>Isar → worker</b>Distance · time · provenance</div></div></div>
 <details class="subdetail"><summary>Data ownership &amp; runtime notes</summary><figure class="architecture" aria-label="Runtime data flow with separate display and recorded-distance paths">
   <figcaption>GNSS · IMU · native pedometer → Record capture and activity routing</figcaption>
   <dl class="definitions">
-    <dt>Display trajectory</dt><dd>Kinematic GNSS screening → activity-specific live estimator → map. Khi lưu, S2 hoặc PCHIP bổ sung hình học cho các khoảng trống hợp lệ.</dd>
+    <dt>Display trajectory</dt><dd>Kinematic GNSS screening → activity-specific live estimator → map. Khi lưu, Fritsch–Carlson S2 bổ sung hình học cho các khoảng trống hợp lệ.</dd>
     <dt>Recorded distance</dt><dd>Accepted GNSS edges + stationary rules → distance. Walking và Running có nguồn bước dự phòng đủ điều kiện. Cycling chỉ dùng GNSS. Các điểm dựng lại phục vụ hiển thị.</dd>
     <dt>Context and persistence</dt><dd>IOD tư vấn ngữ cảnh. Record lưu chỉ số, nguồn và độ phủ vào Isar. Worker đối soát số liệu với đầu vào đã lưu.</dd>
   </dl>
@@ -362,12 +362,12 @@ details{border-top:1px solid var(--line);margin:0;scroll-margin-top:16px}details
 </div>
 
 </details>
-<details class="algorithm" id="algorithm-cartesian-observation"><summary>Cartesian Position/Velocity Observation Update <small>Kalman measurement equation + engineering policy</small></summary>
-<p>Cycling cập nhật quan sát vị trí và vận tốc khả dụng trong hệ Cartesian. Nhánh này dùng quy tắc quan sát riêng của bộ lọc Cycling. Điểm số là của cả cấu hình.</p>
+<details class="algorithm" id="algorithm-cartesian-observation"><summary>Cartesian Position Observation Update <small>Kalman measurement equation + engineering policy</small></summary>
+<p>Cycling cập nhật bộ lọc Cartesian từ quan sát vị trí. Vận tốc là trạng thái ẩn, được suy ra qua mô hình chuyển tiếp và hiệp phương sai. Điểm số là của cả cấu hình.</p>
 <p class="sources">Kalman, R. E. (1960). <cite>A New Approach to Linear Filtering and Prediction Problems</cite>. <a href="https://doi.org/10.1115/1.3662552">10.1115/1.3662552</a> · <a href="https://eceweb1.rutgers.edu/~gajic/pdffiles/519KalmanFiltering/kalman1960.pdf">Paper copy at Rutgers</a></p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Cartesian Position/Velocity Observation Update evidence">
+<div class="table-scroll" tabindex="0" role="region" aria-label="Cartesian Position Observation Update evidence">
 <table class="evidence">
-<caption>Cartesian Position/Velocity Observation Update evidence</caption>
+<caption>Cartesian Position Observation Update evidence</caption>
 <thead>
 <tr>
   <th scope="col">Algorithm / Variant</th>
@@ -609,7 +609,7 @@ details{border-top:1px solid var(--line);margin:0;scroll-margin-top:16px}details
 
 </details>
 <details class="algorithm" id="algorithm-pchip"><summary>Monotone Piecewise Cubic Hermite Interpolation (PCHIP) <small>Research-inspired Hermite variant</small></summary>
-<p>Cycling dùng đạo hàm hai đầu đoạn từ vận tốc và hướng cùng giới hạn Fritsch–Carlson theo từng tọa độ. Fritsch–Butland là tài liệu liên quan về nội suy đơn điệu cục bộ.</p>
+<p>Đối chứng Cycling của factorial dùng đạo hàm hai đầu đoạn từ vận tốc và hướng cùng giới hạn Fritsch–Carlson theo từng tọa độ. Fritsch–Butland là tài liệu liên quan về nội suy đơn điệu cục bộ.</p>
 <p class="sources">Fritsch, F. N., &amp; Carlson, R. E. (1980). <cite>Monotone Piecewise Cubic Interpolation</cite>. <a href="https://doi.org/10.1137/0717021">10.1137/0717021</a> · Fritsch, F. N., &amp; Butland, J. (1984). <cite>A Method for Constructing Local Monotone Piecewise Cubic Interpolants</cite>. <a href="https://doi.org/10.1137/0905021">10.1137/0905021</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/lib/features/workout/domain/services/trajectory_reconstruction/kinematic_trajectory_reconstruction_engine.dart#L289">Hermite implementation</a></p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Monotone Piecewise Cubic Hermite Interpolation (PCHIP) evidence">
 <table class="evidence">
@@ -831,12 +831,12 @@ details{border-top:1px solid var(--line);margin:0;scroll-margin-top:16px}details
 </div>
 
 </details>
-<details class="algorithm" id="algorithm-length"><summary>Renaudin Height–Frequency Step Length with Fallback <small>Research-inspired model + engineering fallback</small></summary>
-<p>Aetron dùng dạng mô hình chiều cao–tần số của Renaudin Eq. 8, hệ số fit riêng theo môn, và dự phòng khi thiếu đầu vào.</p>
+<details class="algorithm" id="algorithm-length"><summary>Aetron Step-Length Fit Using Renaudin Eq. 8 <small>Published equation + Aetron coefficients and imputation</small></summary>
+<p>Aetron dùng dạng mô hình chiều cao–tần số của Renaudin Eq. 8 với hệ số và giá trị điền thiếu do Aetron chọn. Nguồn §5.1 và Fig. 8 báo cáo ứng dụng Walking với IMU cầm tay/chân và bánh xe tham chiếu. Các hệ số fit Walking và Running của Aetron có provenance riêng đang mở.</p>
 <p class="sources">Renaudin, V., Susi, M., &amp; Lachapelle, G. (2012). <cite>Step Length Estimation Using Handheld Inertial Sensors</cite>. <a href="https://doi.org/10.3390/s120708507">10.3390/s120708507</a></p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Renaudin Height–Frequency Step Length with Fallback evidence">
+<div class="table-scroll" tabindex="0" role="region" aria-label="Aetron Step-Length Fit Using Renaudin Eq. 8 evidence">
 <table class="evidence">
-<caption>Renaudin Height–Frequency Step Length with Fallback evidence</caption>
+<caption>Aetron Step-Length Fit Using Renaudin Eq. 8 evidence</caption>
 <thead>
 <tr>
   <th scope="col">Algorithm / Variant</th>
@@ -1118,7 +1118,7 @@ details{border-top:1px solid var(--line);margin:0;scroll-margin-top:16px}details
 
 </details>
 <details class="algorithm" id="algorithm-xu"><summary>Xu Running Step Detector <small>Research adaptation · observational only</small></summary>
-<p>Bộ phát hiện Xu dùng cửa sổ trượt và ngưỡng thích nghi. Luồng Aetron giữ số phát hiện để nghiên cứu; Core Motion cấp toàn bộ số bước Running chính thức.</p>
+<p>Cửa sổ trượt và ngưỡng thích nghi tham chiếu Xu. Aetron dùng lưới 50 Hz, warmup và cận noise contrast riêng trong luồng quan sát. Core Motion trên iOS và bộ đếm bước Android trên thiết bị hỗ trợ cung cấp số bước Running khi có dữ liệu hợp lệ.</p>
 <p class="sources">Xu, Y., Li, G., Li, Z., Yu, H., Cui, J., Wang, J., &amp; Chen, Y. (2022). <cite>Smartphone-Based Unconstrained Step Detection Fusing a Variable Sliding Window and an Adaptive Threshold</cite>. <a href="https://doi.org/10.3390/rs14122926">10.3390/rs14122926</a> · <a href="https://github.com/DB-Ducbao113/Aetron/blob/6a1fe13f20ad1b1f0250fa8d257546ce0d87b2fa/lib/core/services/step_tracking_service.dart">Step dispatch</a></p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Xu Running Step Detector evidence">
 <table class="evidence">
@@ -1224,12 +1224,12 @@ details{border-top:1px solid var(--line);margin:0;scroll-margin-top:16px}details
   <dt>Coverage and integrity</dt><dd>Kiểm tra đủ chỉ số, đúng danh sách phiên, đọc lại Isar, và các điều kiện đối soát. Loại cấu hình không đạt ngưỡng đã đăng ký.</dd>
   <dt>Selection</dt><dd>So sánh nhiều chỉ số theo thứ tự tổn thất chuẩn hóa, sau đó xét độ rộng giới hạn đồng thuận, độ lệch và số thay thế so với đối chứng.</dd>
 </dl></details>
-<h3>Selected combinations</h3>
+<h3>Selected combinations in the frozen factorial study</h3>
 <div class="table-scroll" role="region" tabindex="0" aria-label="Selected combination highlights"><table class="summary-table"><thead><tr><th>Activity</th><th>Live GNSS</th><th>Reconstruction</th><th>Step authority / distance</th></tr></thead><tbody>
 <tr><th scope="row">Walking</th><td>Accepted GNSS</td><td>Fritsch–Carlson S2</td><td>Forest Oak + OS fallback · GNSS-first</td></tr>
 <tr><th scope="row">Running</th><td>Heading AEKF · NIS · Joseph form</td><td>Fritsch–Carlson S2</td><td>Native Pedometer · GNSS-first</td></tr>
 <tr><th scope="row">Cycling</th><td>Cartesian CV Kalman Filter · Joseph form</td><td>Monotone PCHIP</td><td>GNSS-only</td></tr>
-</tbody></table></div><p class="secondary">Các cấu hình đều giữ nguyên đối chứng theo quy tắc ưu tiên ít thay thế. <a href="#architecture">View complete component matrix</a>.</p><details class="subdetail"><summary>Full selected combination matrix</summary><div class="table-scroll" tabindex="0" role="region" aria-label="Final algorithm combinations">
+</tbody></table></div><p class="secondary">Các cấu hình đều giữ nguyên đối chứng theo quy tắc ưu tiên ít thay thế. <a href="#architecture">View current runtime</a>.</p><details class="subdetail"><summary>Full selected combination matrix</summary><div class="table-scroll" tabindex="0" role="region" aria-label="Final algorithm combinations">
 <table class="matrix">
 <caption>Final algorithm combinations</caption>
 <thead>
@@ -1251,7 +1251,7 @@ details{border-top:1px solid var(--line);margin:0;scroll-margin-top:16px}details
   <th scope="row">GNSS Correction</th>
   <td class="dash">—</td>
   <td><a href="#algorithm-nis" aria-label="Piché-style Normalized Innovation Squared (NIS) — view evidence" title="Piché-style Normalized Innovation Squared (NIS)"><span class="method-short">Piché-style NIS</span><span class="method-expanded">Normalized Innovation Squared</span></a></td>
-  <td><a href="#algorithm-cartesian-observation" aria-label="Cartesian Position/Velocity Observation Update — view evidence" title="Cartesian Position/Velocity Observation Update"><span class="method-short">Cartesian observation update</span><span class="method-expanded">Position / velocity</span></a></td>
+  <td><a href="#algorithm-cartesian-observation" aria-label="Cartesian Position Observation Update — view evidence" title="Cartesian Position Observation Update"><span class="method-short">Cartesian observation update</span><span class="method-expanded">Position only</span></a></td>
 </tr>
 <tr>
   <th scope="row">State Estimation</th>
@@ -1284,8 +1284,8 @@ details{border-top:1px solid var(--line);margin:0;scroll-margin-top:16px}details
 </tr>
 <tr>
   <th scope="row">Step Length</th>
-  <td><a href="#algorithm-length" aria-label="Renaudin Height–Frequency Step Length with Fallback — view evidence" title="Renaudin Height–Frequency Step Length with Fallback"><span class="method-short">Renaudin step length</span><span class="method-expanded">Height–frequency + fallback</span></a></td>
-  <td><a href="#algorithm-length" aria-label="Renaudin Height–Frequency Step Length with Fallback — view evidence" title="Renaudin Height–Frequency Step Length with Fallback"><span class="method-short">Renaudin step length</span><span class="method-expanded">Height–frequency + fallback</span></a></td>
+  <td><a href="#algorithm-length" aria-label="Aetron Step-Length Fit Using Renaudin Eq. 8 — view evidence" title="Aetron Step-Length Fit Using Renaudin Eq. 8"><span class="method-short">Aetron step-length fit</span><span class="method-expanded">Height–frequency + fallback</span></a></td>
+  <td><a href="#algorithm-length" aria-label="Aetron Step-Length Fit Using Renaudin Eq. 8 — view evidence" title="Aetron Step-Length Fit Using Renaudin Eq. 8"><span class="method-short">Aetron step-length fit</span><span class="method-expanded">Height–frequency + fallback</span></a></td>
   <td class="dash">—</td>
 </tr>
 <tr class="group-start"><th scope="row">Stationary Detection</th>

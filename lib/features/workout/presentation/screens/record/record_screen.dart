@@ -148,6 +148,7 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
       if (profileAsync.hasValue && profileAsync.value != null) {
         final profile = profileAsync.value!;
         notifier.setUserProfile(
+          profileUserId: profile.userId,
           weightKg: profile.weightKg,
           heightCm: profile.heightCm,
           gender: profile.gender,
@@ -157,13 +158,17 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
         ref
             .read(userProfileProvider(userId).future)
             .then((profile) {
-              if (profile != null) {
-                notifier.setUserProfile(
-                  weightKg: profile.weightKg,
-                  heightCm: profile.heightCm,
-                  gender: profile.gender,
-                );
+              if (profile == null ||
+                  !mounted ||
+                  ref.read(currentUserIdProvider) != userId) {
+                return;
               }
+              notifier.setUserProfile(
+                profileUserId: profile.userId,
+                weightKg: profile.weightKg,
+                heightCm: profile.heightCm,
+                gender: profile.gender,
+              );
             })
             .catchError((_) {});
       }

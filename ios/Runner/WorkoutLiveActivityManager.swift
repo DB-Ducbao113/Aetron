@@ -105,7 +105,7 @@ final class WorkoutLiveActivityManager {
       activityType: stringValue(payload["activityType"], fallback: "Workout"),
       trackingMode: stringValue(payload["trackingMode"], fallback: "tracking"),
       status: stringValue(payload["status"], fallback: "active"),
-      durationSeconds: intValue(payload["durationSeconds"]),
+      durationSeconds: intValue(payload["durationSeconds"]) ?? 0,
       distanceMeters: doubleValue(payload["distanceMeters"]),
       avgSpeedKmh: doubleValue(payload["avgSpeedKmh"]),
       caloriesBurned: intValue(payload["caloriesBurned"]),
@@ -139,9 +139,9 @@ final class WorkoutLiveActivityManager {
     return 0
   }
 
-  private func intValue(_ value: Any?) -> Int {
+  private func intValue(_ value: Any?) -> Int? {
     if let number = value as? NSNumber { return number.intValue }
     if let string = value as? String, let parsed = Int(string) { return parsed }
-    return 0
+    return nil
   }
 }

@@ -57,20 +57,11 @@ class GpsQualityGateDecision {
   bool get isRejected => status == GpsQualityStatus.reject;
 }
 
-/// Candidate Algorithm 2: Mobile-GVIO Robust M-Estimator GNSS Quality Gate.
+/// Experimental Aetron GNSS-only quality gate using shifted-Cauchy weights.
 ///
-/// Grounded in:
-/// 1. Jiangbo Song et al. (2024–2026). "Mobile-GVIO: A Mobile Devices-Based
-///    GNSS-Visual-Inertial Adaptive Fusion Method for Complex Urban Environments."
-///    IEEE Internet of Things Journal.
-/// 2. Peter J. Huber (1981). "Robust Statistics." John Wiley & Sons.
-/// 3. Paul D. Groves (2013). "Principles of GNSS, Inertial, and Multisensor
-///    Integrated Navigation Systems." Artech House, 2nd Edition.
-///
-/// Under 1 Hz consumer GPS sampling, white noise produces apparent acceleration
-/// spikes (5-8 m/s^2) that trigger false rejections in rigid threshold filters.
-/// This quality gate applies continuous/piecewise M-estimator downweighting
-/// rather than hard-dropping valid mobile positions.
+/// The MobileGvio name identifies the historical comparator. Song et al.,
+/// DOI 10.1109/JIOT.2026.3728797, use visual, inertial and GNSS observations.
+/// The gate weights, tier multipliers and fallback rules are Aetron choices.
 class MobileGvioQualityGate {
   final KinematicLimits limits;
   static const Distance _distance = Distance();
@@ -264,7 +255,7 @@ class MobileGvioQualityGate {
     );
   }
 
-  /// Processes a complete trajectory sequence using the Mobile-GVIO Quality Gate.
+  /// Processes a complete trajectory sequence using Aetron’s experimental GPS quality gate.
   List<GpsQualityGateDecision> processBatch(List<TrajectoryRawSample> samples) {
     if (samples.isEmpty) return const [];
 

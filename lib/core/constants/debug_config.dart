@@ -18,9 +18,9 @@ const String kGpsFilterAlgoConfig = kReleaseMode
         defaultValue: 'ekf4State',
       );
 
-/// Enables research-based trajectory data preprocessing (Phase 1: Li et al., 2025 & Zheng, 2015).
-/// When enabled, incorporates modality-specific kinematic limits, sliding-window median filtering,
-/// Zheng (2009) stay point dwell detection, and blackout partitioning into live tracking and finalization.
+/// Enables Aetron's P01 kinematic admission and blackout partitioning.
+/// The median and dwell stages run in batch finalization. The dwell rules
+/// adapt the stay concept from Zheng with Aetron workout parameters.
 const bool kEnableTrajectoryPreprocessing =
     kReleaseMode ||
     bool.fromEnvironment(
@@ -36,9 +36,9 @@ const bool kEnableTrajectoryPreprocessingShadowMode =
       defaultValue: false,
     );
 
-/// Enables research-based GNSS error correction (Phase 2: Sukhenko et al., 2025; Groves, 2013).
-/// When enabled, incorporates Normalized Innovation Squared (Mahalanobis) gating,
-/// adaptive measurement covariance inflation, and centripetal turn process noise scaling.
+/// Enables P02 for callers that select the heading EKF.
+/// Aetron's gate uses the normalized innovation squared and project-specific
+/// covariance inflation, turn scaling, deadband and recovery policies.
 const bool kEnableGnssCorrection =
     kReleaseMode ||
     bool.fromEnvironment('FLOWFIT_ENABLE_GNSS_CORRECTION', defaultValue: true);
@@ -48,9 +48,8 @@ const bool kEnableGnssCorrectionShadowMode =
     !kReleaseMode &&
     bool.fromEnvironment('FLOWFIT_GNSS_CORRECTION_SHADOW', defaultValue: false);
 
-/// Enables offline display-only pairwise Hermite reconstruction with the
-/// Fritsch–Carlson (1980) monotonicity limiter; not a full reproduction of
-/// Czerwiński et al. (2026). Reconstructed points never feed live metrics.
+/// Enables offline display-only reconstruction. Reconstructed points never
+/// feed live metrics.
 const bool kEnableTrajectoryReconstruction =
     kReleaseMode ||
     bool.fromEnvironment(
@@ -58,8 +57,8 @@ const bool kEnableTrajectoryReconstruction =
       defaultValue: true,
     );
 
-/// Selects the display-gap interpolator: Fritsch–Carlson S2 by default,
-/// kinematic Hermite via 'monotonePchip', or 'linearChord'.
+/// Uses Fritsch–Carlson S2 by default for Walking, Running and Cycling.
+/// Non-Release builds can select 'monotonePchip' or 'linearChord' for research.
 const String kTrajectoryReconstructionMethod = kReleaseMode
     ? 'fritschCarlsonS2'
     : String.fromEnvironment(

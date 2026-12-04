@@ -6,19 +6,17 @@ import 'package:latlong2/latlong.dart';
 
 /// Phase 2 (P02) — Adaptive GNSS Correction Engine.
 ///
-/// Implements research-grounded error correction techniques derived from:
-/// - Sukhenko et al. (Applied Sciences 2025; DOI: 10.3390/app152212304)
-/// - Groves (2013, Artech House, "Principles of GNSS, Inertial, and Multisensor Integrated Navigation Systems", Sec. 11.4)
-/// - Bar-Shalom, Li & Kirubarajan (2001, Wiley, "Estimation with Applications to Tracking and Navigation", Sec. 2.3 & 3.2)
-/// - Rong Li & Jilkov (2003, IEEE TAES, "Survey of Maneuvering Target Tracking. Part I: Dynamic Models")
+/// Uses the NIS statistic from Piché §2.2 Eq. (7), DOI 10.1002/acs.2571.
+/// Aetron chooses the upper-tail decision bands, the turn and heading rules,
+/// covariance overrides and the policy for admitting repeated outliers.
 class AdaptiveGnssCorrectionEngine implements IGnssCorrectionEngine {
   static const double _earthRadiusMeters = 6378137.0;
   static const double _degToRad = math.pi / 180.0;
 
-  /// Chi-square 2-DOF 95% threshold: gamma_1 = 5.991 [Published: Bar-Shalom 2001; Groves 2013]
+  /// Aetron’s nominal gate at the rounded 95th percentile of χ² with 2 DOF.
   final double gammaNominal;
 
-  /// Chi-square 2-DOF 99.9% critical gate threshold: gamma_2 = 13.816 [Published: Bar-Shalom 2001; Sukhenko 2025]
+  /// Aetron’s critical gate at the rounded 99.9th percentile of χ² with 2 DOF.
   final double gammaCritical;
 
   /// Ablation feature flags (default true for production P02)
@@ -28,7 +26,7 @@ class AdaptiveGnssCorrectionEngine implements IGnssCorrectionEngine {
   final bool enableHeadingDeadband;
   final bool enableConsecutiveReanchor;
 
-  /// Number of consecutive critical outliers required before triggering a recovery re-anchor.
+  /// Consecutive critical fixes required to admit a recovery update with inflated R.
   final int consecutiveOutlierThreshold;
 
   double? _prevAcceptedHeadingDeg;
@@ -64,6 +62,7 @@ class AdaptiveGnssCorrectionEngine implements IGnssCorrectionEngine {
     double? predictedPosVarianceEast,
     double? predictedPosVarianceNorth,
     double? predictedPosCovarianceEN,
+    ({double eastMeters, double northMeters})? positionInnovation,
     required String activityType,
   }) {
     // Robust input validation and numerical sanitization
@@ -112,13 +111,11 @@ class AdaptiveGnssCorrectionEngine implements IGnssCorrectionEngine {
       );
     }
 
-    // 1. Calculate Local ENU Spatial Innovation Vector y = z - x_pred
-    final dLatRad = (measurementPoint.latitude - predictedPosition.latitude) * _degToRad;
-    final dLngRad = (measurementPoint.longitude - predictedPosition.longitude) * _degToRad;
-    final meanLatRad = (measurementPoint.latitude + predictedPosition.latitude) * 0.5 * _degToRad;
-
-    final yNorth = dLatRad * _earthRadiusMeters;
-    final yEast = dLngRad * math.cos(meanLatRad) * _earthRadiusMeters;
+    // Piché Eqs. 6–7 use the residual in the measurement model's frame.
+    // Standalone callers without an EKF frame retain the geodetic residual.
+    final (:eastMeters, :northMeters) =
+        positionInnovation ??
+        _geodeticResidual(measurementPoint, predictedPosition);
 
     // 2. Full 2x2 Innovation Covariance Matrix: S = H P^- H^T + R [Published: Bar-Shalom 2001, Eq. 1.4-12]
     // Android documents a 68% horizontal radius; Apple reports a radius of
@@ -150,7 +147,11 @@ class AdaptiveGnssCorrectionEngine implements IGnssCorrectionEngine {
     // 3. Normalized Innovation Squared (NIS / Mahalanobis Distance Squared d_M^2)
     // Piché (doi:10.1002/acs.2571), Eq. 7; see also Bar-Shalom (2001).
     // Closed-form exact 2D quadratic form: y^T S^-1 y = (yE^2 * S_NN - 2 * yE * yN * S_EN + yN^2 * S_EE) / det(S)
-    final dMSq = ((yEast * yEast * s11) - (2.0 * yEast * yNorth * s01) + (yNorth * yNorth * s00)) / safeDet;
+    final dMSq =
+        ((eastMeters * eastMeters * s11) -
+            (2.0 * eastMeters * northMeters * s01) +
+            (northMeters * northMeters * s00)) /
+        safeDet;
 
     // Mode-specific kinematic thresholds [Aetron-Adapted]
     final mode = activityType.toLowerCase();
@@ -283,5 +284,19 @@ class AdaptiveGnssCorrectionEngine implements IGnssCorrectionEngine {
         headingProcessNoiseMultiplier: 1.0,
       );
     }
+  }
+
+  static ({double eastMeters, double northMeters}) _geodeticResidual(
+    LatLng measurement,
+    LatLng prediction,
+  ) {
+    final dLatRad = (measurement.latitude - prediction.latitude) * _degToRad;
+    final dLngRad = (measurement.longitude - prediction.longitude) * _degToRad;
+    final meanLatRad =
+        (measurement.latitude + prediction.latitude) * 0.5 * _degToRad;
+    return (
+      eastMeters: dLngRad * math.cos(meanLatRad) * _earthRadiusMeters,
+      northMeters: dLatRad * _earthRadiusMeters,
+    );
   }
 }

@@ -1,0 +1,822 @@
+{
+  "scope_pin": "09d5093778e0349b12dc60974f79116d5681ade8",
+  "summary_scope": "Author vectors and exposed stage evaluations. No production candidate activation.",
+  "movingpandas_v0.23.0": {
+    "fidelity": {
+      "source_test_vectors": 3,
+      "default_author_equivalence": 1
+    },
+    "walking": {
+      "tracks": 10,
+      "raw": 3396,
+      "matched_phase": 2694,
+      "totals": {
+        "raw": {
+          "retained": {
+            "n": 2694,
+            "rmse_m": 2.113212656720028,
+            "mae_m": 1.8863215393483699,
+            "p95_m": 3.4285355906065433
+          },
+          "raw_rejected": {
+            "n": 0,
+            "rmse_m": null,
+            "mae_m": null,
+            "p95_m": null
+          }
+        },
+        "default": {
+          "retained": {
+            "n": 2694,
+            "rmse_m": 2.113212656720028,
+            "mae_m": 1.8863215393483699,
+            "p95_m": 3.4285355906065433
+          },
+          "raw_rejected": {
+            "n": 0,
+            "rmse_m": null,
+            "mae_m": null,
+            "p95_m": null
+          }
+        },
+        "iqr": {
+          "retained": {
+            "n": 2620,
+            "rmse_m": 2.118287036269376,
+            "mae_m": 1.8894527747278471,
+            "p95_m": 3.4502603351801158
+          },
+          "raw_rejected": {
+            "n": 74,
+            "rmse_m": 1.9249505265072604,
+            "mae_m": 1.7754588813182277,
+            "p95_m": 2.782090018969315
+          }
+        }
+      },
+      "kept": {
+        "raw": 3396,
+        "default": 3396,
+        "iqr": 3272
+      },
+      "no_phase_match": 0,
+      "parity": {
+        "default": 10,
+        "iqr": 10
+      }
+    },
+    "cycling": {
+      "tracks": 10,
+      "raw": 6067,
+      "matched_phase": 1315,
+      "totals": {
+        "raw": {
+          "retained": {
+            "n": 1315,
+            "rmse_m": 4.5554235309417805,
+            "mae_m": 3.602544141881044,
+            "p95_m": 9.264280842224887
+          },
+          "raw_rejected": {
+            "n": 0,
+            "rmse_m": null,
+            "mae_m": null,
+            "p95_m": null
+          }
+        },
+        "default": {
+          "retained": {
+            "n": 1315,
+            "rmse_m": 4.5554235309417805,
+            "mae_m": 3.602544141881044,
+            "p95_m": 9.264280842224887
+          },
+          "raw_rejected": {
+            "n": 0,
+            "rmse_m": null,
+            "mae_m": null,
+            "p95_m": null
+          }
+        },
+        "iqr": {
+          "retained": {
+            "n": 1237,
+            "rmse_m": 4.681843968081052,
+            "mae_m": 3.7465734885103186,
+            "p95_m": 9.506545647327915
+          },
+          "raw_rejected": {
+            "n": 78,
+            "rmse_m": 1.4940214392240025,
+            "mae_m": 1.3183864267475565,
+            "p95_m": 2.828107466339288
+          }
+        }
+      },
+      "kept": {
+        "raw": 6067,
+        "default": 6059,
+        "iqr": 5840
+      },
+      "no_phase_match": 3,
+      "parity": {
+        "default": 10,
+        "iqr": 10
+      }
+    }
+  },
+  "gnss_observation_control": {
+    "walking": {
+      "all_raw": {
+        "n": 2694.0,
+        "rmse_m": 2.1132118391896872,
+        "mae_m": 1.886320576111206
+      },
+      "admitted_identity": {
+        "n": 2044.0,
+        "rmse_m": 2.115340801528655,
+        "mae_m": 1.8809831537872173
+      },
+      "admitted_runtime": {
+        "n": 2044.0,
+        "rmse_m": 2.3965488233443737,
+        "mae_m": 2.010658582135257
+      },
+      "admitted_gnss_with_hold": {
+        "n": 2044.0,
+        "rmse_m": 2.3965488233443737,
+        "mae_m": 2.010658582135257
+      },
+      "raw_excluded": {
+        "n": 650.0,
+        "rmse_m": 2.1065030499744073,
+        "mae_m": 1.9031047164654054
+      }
+    },
+    "cycling": {
+      "all_raw": {
+        "n": 1315.0,
+        "rmse_m": 4.555423054454498,
+        "mae_m": 3.6025432832188597
+      },
+      "admitted_identity": {
+        "n": 396.0,
+        "rmse_m": 6.289318706190516,
+        "mae_m": 4.841681862075598
+      },
+      "admitted_runtime": {
+        "n": 396.0,
+        "rmse_m": 6.403713974638722,
+        "mae_m": 4.940607881597543
+      },
+      "admitted_gnss_with_hold": {
+        "n": 396.0,
+        "rmse_m": 6.304442413819536,
+        "mae_m": 4.874330790024595
+      },
+      "raw_excluded": {
+        "n": 919.0,
+        "rmse_m": 3.5565892132737216,
+        "mae_m": 3.0685945593589357
+      }
+    }
+  },
+  "vincenty": {
+    "table_ii": [
+      {
+        "actual_mm": -0.4037506878376007,
+        "table_mm": -0.4
+      },
+      {
+        "actual_mm": -0.3869878128170967,
+        "table_mm": -0.4
+      },
+      {
+        "actual_mm": -0.7025199010968208,
+        "table_mm": -0.7
+      },
+      {
+        "actual_mm": -0.19682571291923523,
+        "table_mm": -0.2
+      },
+      {
+        "actual_mm": 0.7861554622650146,
+        "table_mm": 0.8
+      }
+    ],
+    "walking": {
+      "tracks_offered": 10,
+      "tracks_with_support": 10,
+      "edges_offered": 3386,
+      "matched_edges": 2626,
+      "matched_gaps_gt_5s": 0,
+      "mean_absolute_vincenty_minus_sphere_m": 0.000977503411945206,
+      "max_absolute_vincenty_minus_sphere_m": 0.0036897964477531353,
+      "distance_arms": {
+        "vincenty_wgs84": {
+          "edge_mae_m": 0.16153448215422878,
+          "edge_bias_m": 0.03492542401751068,
+          "track_total_mae_on_common_support_m": 9.171416346998303
+        },
+        "aetron_radius_sphere": {
+          "edge_mae_m": 0.16149497967447607,
+          "edge_bias_m": 0.03470643152362095,
+          "track_total_mae_on_common_support_m": 9.119822197600914
+        }
+      }
+    },
+    "cycling": {
+      "tracks_offered": 10,
+      "tracks_with_support": 7,
+      "edges_offered": 6057,
+      "matched_edges": 1290,
+      "matched_gaps_gt_5s": 0,
+      "mean_absolute_vincenty_minus_sphere_m": 0.0012234191029043744,
+      "max_absolute_vincenty_minus_sphere_m": 0.011639747487379282,
+      "distance_arms": {
+        "vincenty_wgs84": {
+          "edge_mae_m": 0.2722114491269604,
+          "edge_bias_m": 0.0526783692927757,
+          "track_total_mae_on_common_support_m": 9.707870912525808
+        },
+        "aetron_radius_sphere": {
+          "edge_mae_m": 0.27204343863991115,
+          "edge_bias_m": 0.052499056393617086,
+          "track_total_mae_on_common_support_m": 9.67482610682372
+        }
+      }
+    }
+  },
+  "wp06_masked": {
+    "walking": {
+      "tracks_offered": 10,
+      "tracks_with_support": 10,
+      "fritsch_carlson_s2": {
+        "n": 2150,
+        "mae_m": 1.8877395879360905,
+        "rmse_m": 2.1162568560416117
+      },
+      "fritsch_butland_author": {
+        "n": 2150,
+        "mae_m": 1.8895219031055892,
+        "rmse_m": 2.118275338942888
+      },
+      "monotonePchip": {
+        "n": 2150,
+        "mae_m": 1.8933381326538012,
+        "rmse_m": 2.12461635599108
+      },
+      "linearChord": {
+        "n": 2150,
+        "mae_m": 1.8805376205852338,
+        "rmse_m": 2.1076505077782604
+      },
+      "fritschCarlsonS2": {
+        "n": 2150,
+        "mae_m": 1.887739586622398,
+        "rmse_m": 2.116256854595742
+      }
+    },
+    "cycling": {
+      "tracks_offered": 10,
+      "tracks_with_support": 7,
+      "fritsch_carlson_s2": {
+        "n": 1105,
+        "mae_m": 3.567882762232338,
+        "rmse_m": 4.480919569576483
+      },
+      "fritsch_butland_author": {
+        "n": 1105,
+        "mae_m": 3.5687695114307036,
+        "rmse_m": 4.483101654205441
+      },
+      "monotonePchip": {
+        "n": 1105,
+        "mae_m": 3.572335919900802,
+        "rmse_m": 4.487960749150755
+      },
+      "linearChord": {
+        "n": 1105,
+        "mae_m": 3.553227807315138,
+        "rmse_m": 4.448109715169126
+      },
+      "fritschCarlsonS2": {
+        "n": 1105,
+        "mae_m": 3.567882760865656,
+        "rmse_m": 4.4809195704540885
+      }
+    }
+  },
+  "solar": {
+    "comparison": {
+      "author_workbook_sha256": "d013d001a7620645c3d1dd23b8d876f76d6fbae577df295330cb494a0c6cd3b5",
+      "author_workbook_numeric_fidelity": {
+        "n": 240,
+        "workbook": {
+          "mean_absolute_deg": 4.6658608689649954e-12,
+          "max_absolute_deg": 2.013678113144124e-11,
+          "civil_label_disagreements": 0
+        },
+        "compact": {
+          "mean_absolute_deg": 0.05983493620293763,
+          "max_absolute_deg": 0.0919394056458529,
+          "civil_label_disagreements": 0
+        },
+        "aetron": {
+          "mean_absolute_deg": 0.044441418679421564,
+          "max_absolute_deg": 0.07829686016173554,
+          "civil_label_disagreements": 0
+        }
+      },
+      "independent_ephemeris_point_comparison": {
+        "n": 11,
+        "workbook": {
+          "mean_absolute_deg": 0.0016881138454190843,
+          "max_absolute_deg": 0.003642479925495934,
+          "civil_label_disagreements": 0
+        },
+        "compact": {
+          "mean_absolute_deg": 0.244834126675315,
+          "max_absolute_deg": 0.5355652335998329,
+          "civil_label_disagreements": 0
+        },
+        "aetron": {
+          "mean_absolute_deg": 0.17083655963116906,
+          "max_absolute_deg": 0.6954364026012314,
+          "civil_label_disagreements": 0
+        }
+      },
+      "exposed_aetron_phone_sensitivity": {
+        "files": 10,
+        "fixes": 3396,
+        "invalid_fixes": 0,
+        "reference": "NOAA workbook candidate, sensitivity only",
+        "civil_night": 0,
+        "workbook_elevation_min_max_deg": [
+          12.888951260728959,
+          17.3552181941063
+        ],
+        "differences": {
+          "compact": {
+            "mean_absolute_deg": 0.26167304310632306,
+            "max_absolute_deg": 0.26754145144283825,
+            "civil_label_disagreements": 0
+          },
+          "aetron": {
+            "mean_absolute_deg": 0.09075779234666069,
+            "max_absolute_deg": 0.0930838430593468,
+            "civil_label_disagreements": 0
+          }
+        }
+      }
+    },
+    "usno_almanac_requests": [
+      {
+        "id": "boulder",
+        "request": "https://aa.usno.navy.mil/api/celnav?date=2010-06-21&time=19%3A00%3A00&coords=40.0%2C-105.0",
+        "geometric_solar_elevation_deg": 73.433357
+      },
+      {
+        "id": "equator",
+        "request": "https://aa.usno.navy.mil/api/celnav?date=2025-03-20&time=13%3A00%3A00&coords=0.0%2C-17.5",
+        "geometric_solar_elevation_deg": 85.662467
+      },
+      {
+        "id": "greenwich",
+        "request": "https://aa.usno.navy.mil/api/celnav?date=2025-09-22&time=12%3A00%3A00&coords=51.4769%2C0.0",
+        "geometric_solar_elevation_deg": 38.602003
+      },
+      {
+        "id": "ho_chi_minh",
+        "request": "https://aa.usno.navy.mil/api/celnav?date=2025-06-21&time=07%3A00%3A00&coords=10.8231%2C106.6297",
+        "geometric_solar_elevation_deg": 57.747927
+      },
+      {
+        "id": "sydney_leap",
+        "request": "https://aa.usno.navy.mil/api/celnav?date=2024-02-29&time=05%3A00%3A00&coords=-33.8688%2C151.2093",
+        "geometric_solar_elevation_deg": 42.546239
+      },
+      {
+        "id": "vienna_120000",
+        "request": "https://aa.usno.navy.mil/api/celnav?date=2026-01-15&time=12%3A00%3A00&coords=48.1767%2C16.3158",
+        "geometric_solar_elevation_deg": 19.631613
+      },
+      {
+        "id": "vienna_124217",
+        "request": "https://aa.usno.navy.mil/api/celnav?date=2026-01-15&time=12%3A42%3A17&coords=48.2082%2C16.3738",
+        "geometric_solar_elevation_deg": 17.309125
+      },
+      {
+        "id": "vienna_124920",
+        "request": "https://aa.usno.navy.mil/api/celnav?date=2026-01-15&time=12%3A49%3A20&coords=48.2082%2C16.3738",
+        "geometric_solar_elevation_deg": 16.816976
+      },
+      {
+        "id": "vienna_131835",
+        "request": "https://aa.usno.navy.mil/api/celnav?date=2026-01-15&time=13%3A18%3A35&coords=48.2082%2C16.3738",
+        "geometric_solar_elevation_deg": 14.460458
+      },
+      {
+        "id": "vienna_132516",
+        "request": "https://aa.usno.navy.mil/api/celnav?date=2026-01-15&time=13%3A25%3A16&coords=48.2082%2C16.3738",
+        "geometric_solar_elevation_deg": 13.85439
+      },
+      {
+        "id": "vienna_133011",
+        "request": "https://aa.usno.navy.mil/api/celnav?date=2026-01-15&time=13%3A30%3A11&coords=48.2082%2C16.3738",
+        "geometric_solar_elevation_deg": 13.393292
+      }
+    ],
+    "civil_boundary_comparison": {
+      "n": 24,
+      "workbook": {
+        "mean_absolute_deg": 0.002358017139341991,
+        "max_absolute_deg": 0.005140435961926926,
+        "civil_label_disagreements": 0
+      },
+      "compact": {
+        "mean_absolute_deg": 0.1887553838974911,
+        "max_absolute_deg": 0.4424504884685607,
+        "civil_label_disagreements": 7
+      },
+      "aetron": {
+        "mean_absolute_deg": 0.1990910380168064,
+        "max_absolute_deg": 0.5558340928027707,
+        "civil_label_disagreements": 6
+      }
+    },
+    "usno_boundary_requests": [
+      {
+        "city": "boulder",
+        "event": "End Civil Twilight",
+        "offset_min": -1,
+        "endpoint": "https://aa.usno.navy.mil/api/celnav?date=2010-06-21&time=03%3A04%3A00&coords=40.0%2C-105.0",
+        "result": "ok"
+      },
+      {
+        "city": "boulder",
+        "event": "End Civil Twilight",
+        "offset_min": 1,
+        "endpoint": "https://aa.usno.navy.mil/api/celnav?date=2010-06-21&time=03%3A06%3A00&coords=40.0%2C-105.0",
+        "result": "ok"
+      },
+      {
+        "city": "boulder",
+        "event": "Begin Civil Twilight",
+        "offset_min": -1,
+        "endpoint": "https://aa.usno.navy.mil/api/celnav?date=2010-06-21&time=10%3A57%3A00&coords=40.0%2C-105.0",
+        "result": "ok"
+      },
+      {
+        "city": "boulder",
+        "event": "Begin Civil Twilight",
+        "offset_min": 1,
+        "endpoint": "https://aa.usno.navy.mil/api/celnav?date=2010-06-21&time=10%3A59%3A00&coords=40.0%2C-105.0",
+        "result": "ok"
+      },
+      {
+        "city": "equator",
+        "event": "Begin Civil Twilight",
+        "offset_min": -1,
+        "endpoint": "https://aa.usno.navy.mil/api/celnav?date=2025-03-20&time=06%3A52%3A00&coords=0.0%2C-17.5",
+        "result": "ok"
+      },
+      {
+        "city": "equator",
+        "event": "Begin Civil Twilight",
+        "offset_min": 1,
+        "endpoint": "https://aa.usno.navy.mil/api/celnav?date=2025-03-20&time=06%3A54%3A00&coords=0.0%2C-17.5",
+        "result": "ok"
+      },
+      {
+        "city": "equator",
+        "event": "End Civil Twilight",
+        "offset_min": -1,
+        "endpoint": "https://aa.usno.navy.mil/api/celnav?date=2025-03-20&time=19%3A40%3A00&coords=0.0%2C-17.5",
+        "result": "ok"
+      },
+      {
+        "city": "equator",
+        "event": "End Civil Twilight",
+        "offset_min": 1,
+        "endpoint": "https://aa.usno.navy.mil/api/celnav?date=2025-03-20&time=19%3A42%3A00&coords=0.0%2C-17.5",
+        "result": "ok"
+      },
+      {
+        "city": "greenwich",
+        "event": "Begin Civil Twilight",
+        "offset_min": -1,
+        "endpoint": "https://aa.usno.navy.mil/api/celnav?date=2025-09-22&time=05%3A12%3A00&coords=51.4769%2C0.0",
+        "result": "ok"
+      },
+      {
+        "city": "greenwich",
+        "event": "Begin Civil Twilight",
+        "offset_min": 1,
+        "endpoint": "https://aa.usno.navy.mil/api/celnav?date=2025-09-22&time=05%3A14%3A00&coords=51.4769%2C0.0",
+        "result": "ok"
+      },
+      {
+        "city": "greenwich",
+        "event": "End Civil Twilight",
+        "offset_min": -1,
+        "endpoint": "https://aa.usno.navy.mil/api/celnav?date=2025-09-22&time=18%3A30%3A00&coords=51.4769%2C0.0",
+        "result": "ok"
+      },
+      {
+        "city": "greenwich",
+        "event": "End Civil Twilight",
+        "offset_min": 1,
+        "endpoint": "https://aa.usno.navy.mil/api/celnav?date=2025-09-22&time=18%3A32%3A00&coords=51.4769%2C0.0",
+        "result": "ok"
+      },
+      {
+        "city": "ho_chi_minh",
+        "event": "End Civil Twilight",
+        "offset_min": -1,
+        "endpoint": "https://aa.usno.navy.mil/api/celnav?date=2025-06-21&time=11%3A40%3A00&coords=10.8231%2C106.6297",
+        "result": "ok"
+      },
+      {
+        "city": "ho_chi_minh",
+        "event": "End Civil Twilight",
+        "offset_min": 1,
+        "endpoint": "https://aa.usno.navy.mil/api/celnav?date=2025-06-21&time=11%3A42%3A00&coords=10.8231%2C106.6297",
+        "result": "ok"
+      },
+      {
+        "city": "ho_chi_minh",
+        "event": "Begin Civil Twilight",
+        "offset_min": -1,
+        "endpoint": "https://aa.usno.navy.mil/api/celnav?date=2025-06-21&time=22%3A09%3A00&coords=10.8231%2C106.6297",
+        "result": "ok"
+      },
+      {
+        "city": "ho_chi_minh",
+        "event": "Begin Civil Twilight",
+        "offset_min": 1,
+        "endpoint": "https://aa.usno.navy.mil/api/celnav?date=2025-06-21&time=22%3A11%3A00&coords=10.8231%2C106.6297",
+        "result": "ok"
+      },
+      {
+        "city": "sydney_leap",
+        "event": "End Civil Twilight",
+        "offset_min": -1,
+        "endpoint": "https://aa.usno.navy.mil/api/celnav?date=2024-02-29&time=08%3A57%3A00&coords=-33.8688%2C151.2093",
+        "result": "ok"
+      },
+      {
+        "city": "sydney_leap",
+        "event": "End Civil Twilight",
+        "offset_min": 1,
+        "endpoint": "https://aa.usno.navy.mil/api/celnav?date=2024-02-29&time=08%3A59%3A00&coords=-33.8688%2C151.2093",
+        "result": "ok"
+      },
+      {
+        "city": "sydney_leap",
+        "event": "Begin Civil Twilight",
+        "offset_min": -1,
+        "endpoint": "https://aa.usno.navy.mil/api/celnav?date=2024-02-29&time=19%3A17%3A00&coords=-33.8688%2C151.2093",
+        "result": "ok"
+      },
+      {
+        "city": "sydney_leap",
+        "event": "Begin Civil Twilight",
+        "offset_min": 1,
+        "endpoint": "https://aa.usno.navy.mil/api/celnav?date=2024-02-29&time=19%3A19%3A00&coords=-33.8688%2C151.2093",
+        "result": "ok"
+      },
+      {
+        "city": "vienna",
+        "event": "Begin Civil Twilight",
+        "offset_min": -1,
+        "endpoint": "https://aa.usno.navy.mil/api/celnav?date=2026-01-15&time=06%3A04%3A00&coords=48.2082%2C16.3738",
+        "result": "ok"
+      },
+      {
+        "city": "vienna",
+        "event": "Begin Civil Twilight",
+        "offset_min": 1,
+        "endpoint": "https://aa.usno.navy.mil/api/celnav?date=2026-01-15&time=06%3A06%3A00&coords=48.2082%2C16.3738",
+        "result": "ok"
+      },
+      {
+        "city": "vienna",
+        "event": "End Civil Twilight",
+        "offset_min": -1,
+        "endpoint": "https://aa.usno.navy.mil/api/celnav?date=2026-01-15&time=16%3A02%3A00&coords=48.2082%2C16.3738",
+        "result": "ok"
+      },
+      {
+        "city": "vienna",
+        "event": "End Civil Twilight",
+        "offset_min": 1,
+        "endpoint": "https://aa.usno.navy.mil/api/celnav?date=2026-01-15&time=16%3A04%3A00&coords=48.2082%2C16.3738",
+        "result": "ok"
+      }
+    ],
+    "usno_boundary_observations": [
+      {
+        "id": "boulder_Begin_+1",
+        "request": "https://aa.usno.navy.mil/api/celnav?date=2010-06-21&time=10%3A59%3A00&coords=40.0%2C-105.0",
+        "geometric_solar_elevation_deg": -5.914838
+      },
+      {
+        "id": "boulder_Begin_-1",
+        "request": "https://aa.usno.navy.mil/api/celnav?date=2010-06-21&time=10%3A57%3A00&coords=40.0%2C-105.0",
+        "geometric_solar_elevation_deg": -6.217903
+      },
+      {
+        "id": "boulder_End_+1",
+        "request": "https://aa.usno.navy.mil/api/celnav?date=2010-06-21&time=03%3A06%3A00&coords=40.0%2C-105.0",
+        "geometric_solar_elevation_deg": -6.150163
+      },
+      {
+        "id": "boulder_End_-1",
+        "request": "https://aa.usno.navy.mil/api/celnav?date=2010-06-21&time=03%3A04%3A00&coords=40.0%2C-105.0",
+        "geometric_solar_elevation_deg": -5.846782
+      },
+      {
+        "id": "equator_Begin_+1",
+        "request": "https://aa.usno.navy.mil/api/celnav?date=2025-03-20&time=06%3A54%3A00&coords=0.0%2C-17.5",
+        "geometric_solar_elevation_deg": -5.855884
+      },
+      {
+        "id": "equator_Begin_-1",
+        "request": "https://aa.usno.navy.mil/api/celnav?date=2025-03-20&time=06%3A52%3A00&coords=0.0%2C-17.5",
+        "geometric_solar_elevation_deg": -6.355987
+      },
+      {
+        "id": "equator_End_+1",
+        "request": "https://aa.usno.navy.mil/api/celnav?date=2025-03-20&time=19%3A42%3A00&coords=0.0%2C-17.5",
+        "geometric_solar_elevation_deg": -6.183657
+      },
+      {
+        "id": "equator_End_-1",
+        "request": "https://aa.usno.navy.mil/api/celnav?date=2025-03-20&time=19%3A40%3A00&coords=0.0%2C-17.5",
+        "geometric_solar_elevation_deg": -5.683557
+      },
+      {
+        "id": "greenwich_Begin_+1",
+        "request": "https://aa.usno.navy.mil/api/celnav?date=2025-09-22&time=05%3A14%3A00&coords=51.4769%2C0.0",
+        "geometric_solar_elevation_deg": -5.846959
+      },
+      {
+        "id": "greenwich_Begin_-1",
+        "request": "https://aa.usno.navy.mil/api/celnav?date=2025-09-22&time=05%3A12%3A00&coords=51.4769%2C0.0",
+        "geometric_solar_elevation_deg": -6.155042
+      },
+      {
+        "id": "greenwich_End_+1",
+        "request": "https://aa.usno.navy.mil/api/celnav?date=2025-09-22&time=18%3A32%3A00&coords=51.4769%2C0.0",
+        "geometric_solar_elevation_deg": -6.128026
+      },
+      {
+        "id": "greenwich_End_-1",
+        "request": "https://aa.usno.navy.mil/api/celnav?date=2025-09-22&time=18%3A30%3A00&coords=51.4769%2C0.0",
+        "geometric_solar_elevation_deg": -5.818809
+      },
+      {
+        "id": "ho_chi_minh_Begin_+1",
+        "request": "https://aa.usno.navy.mil/api/celnav?date=2025-06-21&time=22%3A11%3A00&coords=10.8231%2C106.6297",
+        "geometric_solar_elevation_deg": -5.678004
+      },
+      {
+        "id": "ho_chi_minh_Begin_-1",
+        "request": "https://aa.usno.navy.mil/api/celnav?date=2025-06-21&time=22%3A09%3A00&coords=10.8231%2C106.6297",
+        "geometric_solar_elevation_deg": -6.122055
+      },
+      {
+        "id": "ho_chi_minh_End_+1",
+        "request": "https://aa.usno.navy.mil/api/celnav?date=2025-06-21&time=11%3A42%3A00&coords=10.8231%2C106.6297",
+        "geometric_solar_elevation_deg": -6.173022
+      },
+      {
+        "id": "ho_chi_minh_End_-1",
+        "request": "https://aa.usno.navy.mil/api/celnav?date=2025-06-21&time=11%3A40%3A00&coords=10.8231%2C106.6297",
+        "geometric_solar_elevation_deg": -5.729024
+      },
+      {
+        "id": "sydney_leap_Begin_+1",
+        "request": "https://aa.usno.navy.mil/api/celnav?date=2024-02-29&time=19%3A19%3A00&coords=-33.8688%2C151.2093",
+        "geometric_solar_elevation_deg": -5.715888
+      },
+      {
+        "id": "sydney_leap_Begin_-1",
+        "request": "https://aa.usno.navy.mil/api/celnav?date=2024-02-29&time=19%3A17%3A00&coords=-33.8688%2C151.2093",
+        "geometric_solar_elevation_deg": -6.119781
+      },
+      {
+        "id": "sydney_leap_End_+1",
+        "request": "https://aa.usno.navy.mil/api/celnav?date=2024-02-29&time=08%3A59%3A00&coords=-33.8688%2C151.2093",
+        "geometric_solar_elevation_deg": -6.210739
+      },
+      {
+        "id": "sydney_leap_End_-1",
+        "request": "https://aa.usno.navy.mil/api/celnav?date=2024-02-29&time=08%3A57%3A00&coords=-33.8688%2C151.2093",
+        "geometric_solar_elevation_deg": -5.806683
+      },
+      {
+        "id": "vienna_Begin_+1",
+        "request": "https://aa.usno.navy.mil/api/celnav?date=2026-01-15&time=06%3A06%3A00&coords=48.2082%2C16.3738",
+        "geometric_solar_elevation_deg": -5.850969
+      },
+      {
+        "id": "vienna_Begin_-1",
+        "request": "https://aa.usno.navy.mil/api/celnav?date=2026-01-15&time=06%3A04%3A00&coords=48.2082%2C16.3738",
+        "geometric_solar_elevation_deg": -6.152572
+      },
+      {
+        "id": "vienna_End_+1",
+        "request": "https://aa.usno.navy.mil/api/celnav?date=2026-01-15&time=16%3A04%3A00&coords=48.2082%2C16.3738",
+        "geometric_solar_elevation_deg": -6.128655
+      },
+      {
+        "id": "vienna_End_-1",
+        "request": "https://aa.usno.navy.mil/api/celnav?date=2026-01-15&time=16%3A02%3A00&coords=48.2082%2C16.3738",
+        "geometric_solar_elevation_deg": -5.827219
+      }
+    ],
+    "ciod_model_input_sensitivity": [
+      {
+        "profile": "ciod_original",
+        "offered": 10400,
+        "baseline_decided": 10283,
+        "forced_day_then_night": {
+          "state_changes": [
+            130,
+            6
+          ],
+          "probability_pairs": [
+            10283,
+            10283
+          ],
+          "max_probability_difference": [
+            0.7149028454355586,
+            0.3633785469436946
+          ]
+        }
+      },
+      {
+        "profile": "ciod_light_masked",
+        "offered": 10400,
+        "baseline_decided": 10348,
+        "forced_day_then_night": {
+          "state_changes": [
+            2429,
+            158
+          ],
+          "probability_pairs": [
+            10348,
+            10348
+          ],
+          "max_probability_difference": [
+            0.9779812813266194,
+            0.956153791021812
+          ]
+        }
+      }
+    ]
+  },
+  "openmetabolics_author_example": {
+    "source_rows": 58678,
+    "estimates": 761,
+    "basal_estimates": 46,
+    "min_w": 117.27203354999999,
+    "median_w": 383.64569091796875,
+    "max_w": 737.917236328125,
+    "weight_artifacts_sha256": {
+      "data_driven_ee_model.pkl": "0013b9dbd86bb1105ab577202b2abfe03532184e5872abe781545ac5c52463dd",
+      "pocket_motion_correction_model.pkl": "a0b32192577ad9f03f323c9d8ee11e09b80bd598fe7a148319992340dc5c8a2a"
+    }
+  },
+  "raw_worker_stage": {
+    "walking": {
+      "offered_tracks": 10,
+      "supported_tracks": 10,
+      "contiguous_runs": 66,
+      "matched_edges": 2626,
+      "raw_total_mae_m": 9.151391015719351,
+      "worker_total_mae_m": 19.60184069527939,
+      "worker_audit_reasons": {
+        "stationary_or_too_short": 49,
+        "valid": 151,
+        "speed_too_fast": 4,
+        "pace_too_slow": 6
+      }
+    },
+    "cycling": {
+      "offered_tracks": 10,
+      "supported_tracks": 7,
+      "contiguous_runs": 25,
+      "matched_edges": 1290,
+      "raw_total_mae_m": 9.69549548234659,
+      "worker_total_mae_m": 7.903517770628496,
+      "worker_audit_reasons": {
+        "stationary_or_too_short": 36,
+        "pace_too_slow": 19,
+        "valid": 35
+      }
+    }
+  }
+}

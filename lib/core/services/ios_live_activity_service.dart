@@ -20,7 +20,7 @@ class IosLiveActivityService {
     required int durationSeconds,
     required double distanceMeters,
     required double avgSpeedKmh,
-    required int caloriesBurned,
+    required int? caloriesBurned,
     bool useMetricUnits = true,
     String languageCode = 'vi',
   }) async {
@@ -48,7 +48,7 @@ class IosLiveActivityService {
     required int durationSeconds,
     required double distanceMeters,
     required double avgSpeedKmh,
-    required int caloriesBurned,
+    required int? caloriesBurned,
     bool useMetricUnits = true,
     String languageCode = 'vi',
   }) async {

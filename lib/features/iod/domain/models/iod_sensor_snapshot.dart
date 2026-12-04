@@ -78,6 +78,9 @@ class IodSensorSnapshot {
 
   // Contextual flags
   final bool isNightTime;
+
+  /// True when the day/night bit is available for this epoch.
+  final bool hasDaytimeContext;
   final bool isScreenOff;
 
   const IodSensorSnapshot({
@@ -124,12 +127,16 @@ class IodSensorSnapshot {
     this.lastValidPressureReceivedAt,
     this.gpsFixAgeSeconds,
     this.isNightTime = false,
+    this.hasDaytimeContext = true,
     this.isScreenOff = false,
   });
 
   /// Factory for an empty snapshot when warming up or permissions are denied.
   factory IodSensorSnapshot.empty({DateTime? timestamp}) {
-    return IodSensorSnapshot(timestamp: timestamp ?? DateTime.now());
+    return IodSensorSnapshot(
+      timestamp: timestamp ?? DateTime.now(),
+      hasDaytimeContext: false,
+    );
   }
 
   /// Calculates total magnetic field magnitude from 3-axis readings:
@@ -192,7 +199,8 @@ class IodSensorSnapshot {
       if (lastValidPressureReceivedAt case final time?)
         'last_valid_pressure_received_at': time.toIso8601String(),
       'gps_fix_age_seconds': gpsFixAgeSeconds,
-      'is_night_time': isNightTime,
+      'is_night_time': hasDaytimeContext ? isNightTime : null,
+      'has_daytime_context': hasDaytimeContext,
       'is_screen_off': isScreenOff,
     };
   }
@@ -234,6 +242,8 @@ class IodSensorSnapshot {
       ),
       gpsFixAgeSeconds: json['gps_fix_age_seconds'] as int?,
       isNightTime: json['is_night_time'] as bool? ?? false,
+      hasDaytimeContext:
+          json['has_daytime_context'] != false && json['is_night_time'] is bool,
       isScreenOff: json['is_screen_off'] as bool? ?? false,
     );
   }

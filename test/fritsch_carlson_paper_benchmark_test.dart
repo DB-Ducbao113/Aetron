@@ -9,6 +9,8 @@ import 'package:fitness_exercise_application/features/workout/domain/services/tr
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 
+import 'helpers/benchmark/fritsch_butland_reference.dart';
+
 /// Fritsch & Carlson (1980), Section 4 and Fig. 4d. Three-point derivative
 /// initialization followed by the radius-three region S2. Knots share one
 /// derivative between adjacent intervals.
@@ -79,6 +81,78 @@ void main() {
     }
   });
 
+  test('Fritsch DPCHQ3 agrees with all nine author slopes', () {
+    const knots = [-2.2, -1.2, -1.0, -0.5, -0.01, 0.5, 1.0, 2.0, 2.2];
+    const author = [
+      0.0,
+      0.380027352,
+      0.717253009,
+      0.582014161,
+      0.0,
+      -0.568208031,
+      -0.513501618,
+      -0.0777910977,
+      -0.00245611117,
+    ];
+    final result = fritschButlandDerivatives(knots, [
+      for (final x in knots) math.exp(-x * x),
+    ]);
+    expect(result.directionChanges, 1);
+    var maxRelativeError = 0.0;
+    for (var i = 0; i < author.length; i++) {
+      final actual = result.derivatives[i];
+      if (author[i] == 0) {
+        expect(actual, 0);
+      } else {
+        final relativeError = ((actual - author[i]) / author[i]).abs();
+        expect(relativeError, lessThanOrEqualTo(1e-7));
+        maxRelativeError = math.max(maxRelativeError, relativeError);
+      }
+    }
+    stdout.writeln('DPCHQ3 max relative slope error: $maxRelativeError');
+  });
+
+  test('DCHFEV agrees with the DFDTRU cubic and two knots use secants', () {
+    double cubic(double x) => x * (x + 1) * (x - 2);
+    double derivative(double x) => (x + 1) * (x - 2) + x * (2 * x - 1);
+    const epsilon = 2.220446049250313e-16;
+    var maxRelativeError = 0.0;
+    for (final (a, b) in [(-1.5, 2.5), (2e-10, 3e-10), (1.0, 1e8)]) {
+      final h = b - a;
+      final tolerance = 4 * epsilon * math.max(math.sqrt(h), 1);
+      final errorFloor = math.max(
+        math.min(cubic(a).abs(), cubic(b).abs()),
+        1e-10,
+      );
+      for (var step = 0; step <= 4; step++) {
+        final elapsed = h * (step / 4);
+        final expected = cubic(a + elapsed);
+        final actual = fritschButlandInterval(
+          leftValue: cubic(a),
+          rightValue: cubic(b),
+          leftDerivative: derivative(a),
+          rightDerivative: derivative(b),
+          width: h,
+          elapsed: elapsed,
+        );
+        final relativeError =
+            (actual - expected).abs() / math.max(expected.abs(), errorFloor);
+        expect(relativeError, lessThanOrEqualTo(tolerance));
+        maxRelativeError = math.max(maxRelativeError, relativeError);
+      }
+    }
+    const times = [1.0, 3.0];
+    final two = fritschButlandDerivatives(times, [5, 1]);
+    expect(two.derivatives, [-2, -2]);
+    expect(
+      () => fritschButlandDerivatives([1, 1], [1, 2]),
+      throwsArgumentError,
+    );
+    stdout.writeln(
+      'DFDTRU max floored relative cubic error: $maxRelativeError',
+    );
+  });
+
   final roots = {
     'walking': Platform.environment['TU_WIEN_DATA'],
     'cycling': Platform.environment['TU_WIEN_CYCLING_DATA'],
@@ -91,6 +165,7 @@ void main() {
         const distance = Distance(roundResult: false);
         final errors = <String, List<double>>{
           'fritsch_carlson_s2': [],
+          'fritsch_butland_author': [],
           for (final method in ReconstructionMethod.values) method.name: [],
         };
         final files =
@@ -100,6 +175,7 @@ void main() {
                 .where((file) => file.uri.pathSegments.last == 'raw_gps.csv')
                 .toList()
               ..sort((a, b) => a.path.compareTo(b.path));
+        var tracksWithSupport = 0;
         for (final file in files) {
           final dir = file.parent.path;
           final fixes = file.readAsLinesSync();
@@ -174,6 +250,14 @@ void main() {
             final lng = section.map((p) => p.longitude).toList();
             final dLat = _derivatives(seconds, lat),
                 dLng = _derivatives(seconds, lng);
+            final butlandLat = fritschButlandDerivatives(
+              seconds,
+              lat,
+            ).derivatives;
+            final butlandLng = fritschButlandDerivatives(
+              seconds,
+              lng,
+            ).derivatives;
             for (var i = 0; i < ms.length - 1; i++) {
               final spanMs = ms[i + 1] - ms[i];
               final h = spanMs / 1000;
@@ -195,16 +279,41 @@ void main() {
                 errors['fritsch_carlson_s2']!.add(
                   distance(expected, reference),
                 );
+                final elapsed = (t - ms[i]) / 1000;
+                final butland = LatLng(
+                  fritschButlandInterval(
+                    leftValue: lat[i],
+                    rightValue: lat[i + 1],
+                    leftDerivative: butlandLat[i],
+                    rightDerivative: butlandLat[i + 1],
+                    width: h,
+                    elapsed: elapsed,
+                  ),
+                  fritschButlandInterval(
+                    leftValue: lng[i],
+                    rightValue: lng[i + 1],
+                    leftDerivative: butlandLng[i],
+                    rightDerivative: butlandLng[i + 1],
+                    width: h,
+                    elapsed: elapsed,
+                  ),
+                );
+                errors['fritsch_butland_author']!.add(
+                  distance(expected, butland),
+                );
                 for (final e in byMethod.entries) {
                   errors[e.key]!.add(distance(expected, e.value[t]!));
                 }
               }
             }
           }
+          if (observedTimes.isNotEmpty) tracksWithSupport++;
         }
         expect(errors.values.first, isNotEmpty);
         stdout.writeln(
           jsonEncode({
+            'tracks_offered': files.length,
+            'tracks_with_support': tracksWithSupport,
             for (final e in errors.entries)
               e.key: {
                 'n': e.value.length,
