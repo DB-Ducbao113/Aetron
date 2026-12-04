@@ -736,6 +736,46 @@
         "request": "https://aa.usno.navy.mil/api/celnav?date=2026-01-15&time=16%3A02%3A00&coords=48.2082%2C16.3738",
         "geometric_solar_elevation_deg": -5.827219
       }
+    ],
+    "ciod_model_input_sensitivity": [
+      {
+        "profile": "ciod_original",
+        "offered": 10400,
+        "baseline_decided": 10283,
+        "forced_day_then_night": {
+          "state_changes": [
+            130,
+            6
+          ],
+          "probability_pairs": [
+            10283,
+            10283
+          ],
+          "max_probability_difference": [
+            0.7149028454355586,
+            0.3633785469436946
+          ]
+        }
+      },
+      {
+        "profile": "ciod_light_masked",
+        "offered": 10400,
+        "baseline_decided": 10348,
+        "forced_day_then_night": {
+          "state_changes": [
+            2429,
+            158
+          ],
+          "probability_pairs": [
+            10348,
+            10348
+          ],
+          "max_probability_difference": [
+            0.9779812813266194,
+            0.956153791021812
+          ]
+        }
+      }
     ]
   },
   "openmetabolics_author_example": {

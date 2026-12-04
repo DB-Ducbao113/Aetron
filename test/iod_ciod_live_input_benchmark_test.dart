@@ -1,7 +1,10 @@
 // Explicit opt-in benchmark. CIOD is a separately downloaded research dataset.
 // ignore_for_file: avoid_print
+import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 import 'package:fitness_exercise_application/features/iod/domain/models/indoor_outdoor_state.dart';
+import 'package:fitness_exercise_application/features/iod/domain/models/iod_sensor_snapshot.dart';
 import 'package:fitness_exercise_application/features/iod/domain/services/iod_composite_classifier.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'helpers/iod/ciod_dataset_adapter.dart';
@@ -67,6 +70,83 @@ void main() {
     skip: path == null
         ? 'Set AETRON_CIOD_CSV to the original CIOD CSV for opt-in research replay'
         : false,
+    timeout: const Timeout(Duration(minutes: 15)),
+  );
+
+  test(
+    'CIOD frozen models: sensitivity to the daytime input bit',
+    () async {
+      final samples = await CiodDatasetAdapter.parseCsvFile(
+        file: File(path!),
+        targetSessionIndices: {
+          for (var session = 72; session <= 84; session++) session,
+        },
+        maxSamplesPerSession: 800,
+      );
+      expect(samples, hasLength(10400));
+      for (final useLight in [true, false]) {
+        final models = List.generate(
+          3,
+          (_) => IodCompositeClassifier.liveMobile(),
+        );
+        final stateChanges = [0, 0];
+        final probabilityPairs = [0, 0];
+        final maxProbabilityDifference = [0.0, 0.0];
+        var evaluated = 0;
+        String? sessionId;
+        for (final sample in samples) {
+          if (sample.sessionId != sessionId) {
+            sessionId = sample.sessionId;
+            for (final model in models) {
+              model.reset();
+            }
+          }
+          final fields = sample.snapshot.toJson();
+          if (!useLight) {
+            fields['has_light_sensor'] = false;
+            fields['ambient_lux'] = null;
+          }
+          final baseline = models[0].predict(
+            IodSensorSnapshot.fromJson(fields),
+          );
+          final forced = [
+            for (final (i, night) in [false, true].indexed)
+              models[i + 1].predict(
+                IodSensorSnapshot.fromJson({...fields, 'is_night_time': night}),
+              ),
+          ];
+          if (baseline.state == IndoorOutdoorState.unknown) continue;
+          evaluated++;
+          for (final (i, prediction) in forced.indexed) {
+            if (baseline.state != prediction.state) stateChanges[i]++;
+            final p = baseline.deepIodOutdoorProbability;
+            final q = prediction.deepIodOutdoorProbability;
+            if (p != null && q != null) {
+              probabilityPairs[i]++;
+              maxProbabilityDifference[i] = math.max(
+                maxProbabilityDifference[i],
+                (p - q).abs(),
+              );
+            }
+          }
+        }
+        expect(evaluated, greaterThan(0));
+        stdout.writeln(
+          jsonEncode({
+            'profile': useLight ? 'ciod_original' : 'ciod_light_masked',
+            'offered': samples.length,
+            'baseline_decided': evaluated,
+            'forced_day_then_night': {
+              'state_changes': stateChanges,
+              'probability_pairs': probabilityPairs,
+              'max_probability_difference': maxProbabilityDifference,
+            },
+          }),
+        );
+      }
+    },
+    skip: path == null,
+    tags: ['external-data'],
     timeout: const Timeout(Duration(minutes: 15)),
   );
 }

@@ -34,3 +34,5 @@ Dùng 10 trace mỗi môn như WP-05. Chia theo mỗi chuỗi fix liền nhau c�
 ## WP-13.07 · Kiểm tiếp quanh civil twilight
 
 Giữ hai phương trình NOAA và Aetron cũ. Kiểm bản ngày NOAA trên các cell có kết quả trước refraction. Với 6 địa điểm/ngày đã đăng ký từ dịch vụ USNO, lấy Begin và End Civil Twilight theo minute UTC của USNO. Tạo đúng hai epoch −1 và +1 phút quanh mỗi lần chuyển, gọi geometric almanac USNO `hc` làm đối chiếu độc lập và giữ mọi phản hồi thiếu. Không đổi boundary −6°. Điểm phone TU Wien chỉ làm sensitivity vì không có nhãn night độc lập. Bảng các tọa độ kiểm ephemeris là địa danh công khai.
+
+Với model CIOD đóng băng, kiểm sensitivity theo profile original và profile light-free mô phỏng. Dùng cùng 13 phiên 72–84 và 800 sample mỗi phiên theo harness CIOD hiện hành. Cho từng profile, chạy baseline giữ bit CSV và hai arm cố định bit về day/night. So state và xác suất model trên epoch original đã quyết định. Đây là counterfactual input test. CIOD ở đây không có tọa độ/timeline thật cho NOAA và light-free mô phỏng không thay cho iOS thực.

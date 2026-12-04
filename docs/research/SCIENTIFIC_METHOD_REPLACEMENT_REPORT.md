@@ -130,6 +130,15 @@ Stage cần nhãn/trạng thái không quyết định được với telemetry 
 
 Workbook nguồn `d013d001a7620645c3d1dd23b8d876f76d6fbae577df295330cb494a0c6cd3b5`. Ở 24 epoch quanh dawn/dusk, workbook có 0 khác biệt nhãn, compact 7 và công thức Aetron 6. Tất cả request cho 6 địa điểm/ngày đều có kết quả. Ba tập đối chiếu còn lại không có label disagreement. Tách kết luận về sai số góc khỏi quyết định model mà bit sẽ tác động. TU Wien chỉ có elevation workbook từ +12,89° đến +17,36°, nên phép so không kiểm trường hợp civil boundary, night hoặc mất fix. USNO là đối chứng ephemeris độc lập, không phải ground truth môi trường. Với 13.07, khó khăn lúc tích hợp là schema model CIOD đang bắt buộc bit và thiếu phép đo thay đổi model khi bit không xác định. Không gán night/day theo giờ máy cho case thiếu tọa độ. [USNO Celestial Navigation Data](https://aa.usno.navy.mil/data/celnav) · [Harness](../../test/helpers/benchmark/solar_position_alternatives_replay.py)
 
+**Sensitivity của model CIOD.** Giữ model và dữ liệu CIOD cố định, chỉ ép bit toàn ngày hoặc toàn đêm trong từng arm. Profile light-free mô phỏng bằng che lux trước phân loại. Trên 10.400 epoch mỗi profile, việc điền thiếu có thể đổi đầu ra dù các kênh khác giữ nguyên.
+
+| Profile test | Epoch được baseline quyết định | State đổi khi ép day / night | Δ xác suất tối đa day / night |
+| --- | ---: | ---: | ---: |
+| CIOD nguyên các kênh | 10.283 | 130 / 6 | 0,715 / 0,363 |
+| CIOD che lux | 10.348 | 2.429 / 158 | 0,978 / 0,956 |
+
+Kết quả định lượng tác động của việc điền bit khi thiếu vị trí. CIOD có clock replay tổng hợp và không có chuỗi tọa độ phù hợp, nên phép thử không đo accuracy của NOAA và không đại diện cho thiết bị iOS. Cần xác lập chính sách thiếu input và kiểm riêng độ bao phủ ngày đêm ngoài tập đã tiếp xúc trước khi tích hợp. Lệnh `AETRON_CIOD_CSV=… flutter test --no-pub test/iod_ciod_live_input_benchmark_test.dart --plain-name 'CIOD frozen models: sensitivity'`. [Harness](../../test/iod_ciod_live_input_benchmark_test.dart)
+
 Chạy `python3 test/helpers/benchmark/solar_position_alternatives_replay.py --workbook NOAA_Solar_Calculations_day.ods --usno-cases PATH --tu-wien PATH`; dùng bản ngày ODS từ trang NOAA và GEOMETRIC `hc` của USNO. Truy vấn UTC và tọa độ địa danh công khai có trong biên nhận. [Biên nhận tái lập](scientific_method_replacement_receipt.json) 13.02–13.05 không có so khớp source benchmark mới vì bản tác giả đủ sensor/protocol chưa đồng nhất với profile điện thoại hiện hành.
 
 ## WP-15 · Workout energy · 15.04, 15.06, 15.08
@@ -190,7 +199,7 @@ Trạng thái ghi mức bằng chứng của ứng viên trong điều kiện đ
 | 13.03 | Temporal inference | Ba trạng thái/Markov của IODetector không trùng iOS binary causal. Cần artifact transition/emission cùng schema và latency độc lập. |
 | 13.04 | Fused emission | Cue GPS DeepIOD là observer một input Android. Chưa tái lập được multisensor fusion qua smartphone có/không lux. Không điền xác suất cho GPS thiếu. |
 | 13.05 | Pressure feature | Thiếu pressure classifier có frozen model và ground truth cùng profile GNSS/pressure. Không có pressure/no-pressure ablation có cùng xác suất, sensor và label để quyết định tỷ trọng. |
-| 13.07 | Solar/daytime feature | NOAA workbook có fidelity nguồn và USNO stage ephemeris. NOAA workbook khớp cả 24 nhãn boundary USNO, compact lệch 7 và Aetron lệch 6. Cần quyết định bit thiếu tọa độ và kiểm model CIOD đóng băng. |
+| 13.07 | Solar/daytime feature | NOAA workbook có fidelity nguồn và USNO stage ephemeris. NOAA workbook khớp cả 24 nhãn boundary USNO, compact lệch 7 và Aetron lệch 6. CIOD counterfactual xác nhận điền bit làm đổi state, đặc biệt khi che lux. Cần semantics thiếu tọa độ và xác minh device. |
 | 15.04 | Walking MET selection | Author activity codes fidelity, OpenMetabolics sample chạy thành công trong túi quần. Vẫn thiếu surface/grade và calorimetry tương thích để thay speed lookup. |
 | 15.06 | Running MET selection | Author category code rõ nếu đúng mô tả. OpenMetabolics cần xác nhận miền Running/placement và chuẩn metabolic, chưa có benchmark phù hợp. |
 | 15.08 | Cycling MET selection | Bảng Cycling tách ride/assist/drafting, power method cần thiết bị. Chưa đầy đủ bối cảnh để dùng author code cho tất cả workout. |
