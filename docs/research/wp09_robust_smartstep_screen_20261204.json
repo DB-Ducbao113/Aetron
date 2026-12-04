@@ -70,6 +70,178 @@
   },
   "disposition": "Retain Forest Oak as the interim Walking detector. Defer Robust SmartStep runtime adoption pending compatible synchronized and calibrated live inputs, eligible license and mobile integration, and paired nuisance, genuine slow Walking and recovery evidence.",
   "license_file_sha256": "0388b0d32a57260f638c3907589b1c73ae42a5c4cb04cf2d61c38e808f7d8a88",
+  "mobile_and_input_feasibility": {
+    "aetron_live_inputs": {
+      "compatible_co_timed_calibrated_axes": false,
+      "gyroscope_consumer": "Advisory IOD. Requests the default 200 ms interval and retains magnitude without the axis values or capture timestamp in its buffer.",
+      "sensors_plus_version": "6.1.2",
+      "stationary_shake_and_genuine_slow_walking_recovery_reference": "No matched eligible reference on the required input path. Existing exposed ShakeUnlock replay offers acceleration only. The author demo has session-level video counts.",
+      "walking_raw_accelerometer_requested_interval_ms": 10
+    },
+    "aetron_source_pin": "c3abf8bd9294090d9c6882383934cead3f7ae95f",
+    "author_input_condition": {
+      "bundled_demo_effective_sample_rate_hz": 110.51737089700813,
+      "bundled_demo_max_inter_sample_s": 0.043000000005122274,
+      "dataset_processor": "Dataset_Robust_SmartStep_Evaluation/process_dataset.py",
+      "first_nonzero_averaged_error_elapsed_s": 2.5300000000279397,
+      "first_nonzero_averaged_error_row_zero_based": 279,
+      "processor_sha256": "de17dc4efab56942ca9f265bdbf76b48a133e0e224153ea444e0af585f4b9376",
+      "robust_demo_steps_before_first_nonzero_averaged_error": 0,
+      "runner": "Processes rows in order. No resampling to the nominal decision frequency or gyro alignment is performed by the input connector.",
+      "selection": "Reads six calibrated axes on the shared ACC.txt time grid. Gyroscope columns originally marked rad/s are renamed without numeric conversion."
+    },
+    "author_mirror": {
+      "byte_identical_files_checked_against_gitlab_pin": [
+        "README.md",
+        "LICENSE"
+      ],
+      "commit": "f292b07b237f7fb87ee79c572a1b72f9beb31d36",
+      "readme_sha256": "60d0529455ac7299aa3e520687e978b2f293e1fadf1f90ba15f94db5c3a3d219",
+      "rights_disposition": "README names GPLv3. Root LICENSE is AGPL-3.0. Model directory contains the three ONNX files and no separate license at the checked pin. Distribution terms and license scope for bundled model artifacts remain unresolved for Aetron.",
+      "url": "https://github.com/IssamSayyaf/Robust_SmartStep"
+    },
+    "decision": "Defer integration. The pinned input contract, artifact licensing, mobile execution and paired evidence each require verification before adoption. Keep the original ONNX files and parameters.",
+    "mobile_checker": {
+      "autoencoder_result": "Static tool predicts prebuilt support after ORT-format conversion, no conversion or target execution conducted.",
+      "command": "python -m onnxruntime.tools.check_onnx_model_mobile_usability <unchanged-model.onnx>",
+      "original_graphs_loaded_by_full_cpu_runtime": 3,
+      "prebuilt_ort_mobile_classifier_result": "Unknown. Both static checks aborted on strict Identity shape/type inference. Both full CPU host loads passed with legacy ai.onnx opset 1 warnings.",
+      "recommendation_for_coreml_with_original_shapes": "No for all three models",
+      "runtime": "ONNX Runtime 1.18.0, ONNX 1.16.1, linux/amd64",
+      "target_device_run": false
+    },
+    "native_preprocessing": "Author supplies C++ sources and Python bindings. The compiled Linux modules in the reproduced route are x86-64 CPython ELF, and the release also lists Windows libraries. No iOS target artifact or verified iOS port at the pin.",
+    "onnx_artifacts": [
+      {
+        "bytes": 58730,
+        "external_data": 0,
+        "file": "acc_v2.onnx",
+        "inputs": [
+          {
+            "name": "float_input",
+            "shape": [
+              null,
+              8
+            ],
+            "type": "tensor(float)"
+          }
+        ],
+        "ir": 3,
+        "operators": {
+          "ai.onnx.ml:TreeEnsembleClassifier": 1,
+          "ai.onnx:Identity": 2
+        },
+        "opsets": {
+          "ai.onnx": 1,
+          "ai.onnx.ml": 1
+        },
+        "outputs": [
+          {
+            "name": "label",
+            "shape": [
+              null
+            ],
+            "type": "tensor(int64)"
+          },
+          {
+            "name": "probabilities",
+            "shape": [
+              null,
+              2
+            ],
+            "type": "tensor(float)"
+          }
+        ],
+        "sha256": "1b6b470f096f332c972dc40de348dfa6d83d54d8a9e41bc7b37f341c44701f6b"
+      },
+      {
+        "bytes": 5977646,
+        "external_data": 0,
+        "file": "dense_autoencoder.onnx",
+        "inputs": [
+          {
+            "name": "x",
+            "shape": [
+              "unk__23",
+              12,
+              1,
+              18
+            ],
+            "type": "tensor(float)"
+          }
+        ],
+        "ir": 7,
+        "operators": {
+          "ai.onnx:Add": 4,
+          "ai.onnx:MatMul": 4,
+          "ai.onnx:Relu": 3,
+          "ai.onnx:Reshape": 2,
+          "ai.onnx:Sigmoid": 1
+        },
+        "opsets": {
+          "ai.onnx": 12,
+          "ai.onnx.ml": 2
+        },
+        "outputs": [
+          {
+            "name": "output",
+            "shape": [
+              "unk__24",
+              12,
+              1,
+              18
+            ],
+            "type": "tensor(float)"
+          }
+        ],
+        "sha256": "cccece680788320feade6d3d30044105c55a9adfc48476ccc54551d22de8910d"
+      },
+      {
+        "bytes": 313446,
+        "external_data": 0,
+        "file": "gyro_v2.onnx",
+        "inputs": [
+          {
+            "name": "float_input",
+            "shape": [
+              null,
+              8
+            ],
+            "type": "tensor(float)"
+          }
+        ],
+        "ir": 3,
+        "operators": {
+          "ai.onnx.ml:TreeEnsembleClassifier": 1,
+          "ai.onnx:Identity": 2
+        },
+        "opsets": {
+          "ai.onnx": 1,
+          "ai.onnx.ml": 1
+        },
+        "outputs": [
+          {
+            "name": "label",
+            "shape": [
+              null
+            ],
+            "type": "tensor(int64)"
+          },
+          {
+            "name": "probabilities",
+            "shape": [
+              null,
+              2
+            ],
+            "type": "tensor(float)"
+          }
+        ],
+        "sha256": "d4ddfb5b13d489870d43096162b74e1ab9d3d63cf73d5246185e813c84f867e9"
+      }
+    ],
+    "onnx_total_bytes": 6349822,
+    "paper_bibliographic_title": "Anomaly Filtering for Pedestrian Dead Reckoning Using Segment-Based Autoencoders"
+  },
   "onnx_sha256": {
     "acc_v2.onnx": "1b6b470f096f332c972dc40de348dfa6d83d54d8a9e41bc7b37f341c44701f6b",
     "dense_autoencoder.onnx": "cccece680788320feade6d3d30044105c55a9adfc48476ccc54551d22de8910d",
