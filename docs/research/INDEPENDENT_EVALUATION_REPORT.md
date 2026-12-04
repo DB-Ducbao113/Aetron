@@ -1,5 +1,19 @@
 # Independent dataset evaluation
 
+## Custody readiness, 4 December 2026
+
+The publisher-only check reproduced SHA-256 `c63ce12edb72e48ac6898901690571ecf029fe3da64944dad608d57619520a92` byte for byte. The offline FDA handoff reproduced SHA-256 `14eb3f7c3e8de548d4565e0bb79d78086f0d81ceb4d022d676552e5b24ed162d`. The 31 application-validation tests passed. The source version, public provenance and split checks below are ready for custodian review. The signed exact membership, private exposure attestations and signed G04 reference are still absent. [Versioned source and exposure register](closure_independent_membership_20261203.json) · [Sealed intake](protected_cohort_intake_template_20261203.json)
+
+| Source | Ready for custodian review | Permitted endpoint and outstanding support |
+| --- | --- | --- |
+| FDA Walking | 20 participant groups, 374 aligned offers, and 182 groups with all six raw source file versions pinned. The complete groups cover 362 offers. Nine groups covering 12 offers lack the Sensors file. | Prospective frozen iPhone step-count MAE on verified bilateral walkway passes. A custodian must confirm rights, connected acquisitions and exposure, placement, clocks and units. Derive the valid duration and contact masks independently of candidate output after approval. The registered claim covers pass counts. Route distance, speed and cadence event accuracy have no registered reference support. |
+| CiTIUS | Public source commit, 26 reserved recording paths and 364 reserved file entries verified. Participant split 45 development, 12 validation, 20 reserved. | Prospective Android scripted activity recognition and scope-limited overall foot-event count with reviewed clock and label support. Device placement, independent foot-event validity and prior exposure still need attestation. iOS route accuracy and live stop timing lack support. |
+| MotionSense | Public source commit and three archive object identifiers verified. Participant split 14 development, five validation, five reserved. | Script-level activity recognition with version, grouped exposure and iPhone 6/6s provenance verified by the custodian before scoring. Bilateral contact, native step count, distance, speed and precise stop truth remain unsupported. |
+
+The decision for each scope must bind the exact eligible members and exclusions, source versions, reference mask rules, frozen selected build and comparator, flags, scorer and endpoint. The custodian and scientific reviewer sign their respective parts of the registered intake. Access and scoring remain blocked under `EMPTY_NOT_AUTHORIZED`. There are **0 approved members, 0 protected payloads opened, 0 empirical masks and 0 protected scores**. Integrated Z3/G06 remains blocked. [Approval and endpoint contract](CLOSURE_INDEPENDENT_VALIDATION_20261203.md) · [Evaluator source and mask preparation](#sealed-metadata-handoff)
+
+## Prior publisher and eligibility verification
+
 **2026-12-03 · Workstream G · Publisher metadata PASS · Independent component scoring and integrated Z3/G06 BLOCKED.** The current check verified three publisher registrations and the existing eligibility rules. There are **0 approved exact members, 0 protected payloads opened and 0 protected scores**. The reviewed repository checkpoint is `87ebd83231758894eb30a17ac6cafa385bba3d48` (synchronized with `origin/ekf` at intake). Its application runtime is `43f769adfbd86ef481e9883610e62d0deb652744`. The seven intervening files are documentation and evidence. [Frozen protocol](CLOSURE_INDEPENDENT_VALIDATION_20261203.md) · [Release gates](PRODUCTION_RELEASE_VALIDATION.md)
 
 ## Executed checks
