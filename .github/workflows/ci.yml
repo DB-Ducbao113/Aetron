@@ -95,7 +95,7 @@ jobs:
           done
       - name: HTTP integration tests with local Auth, PostgREST and workers
         run: |
-          deno cache supabase/functions/workouts-start/index.ts supabase/functions/gps-track/index.ts supabase/functions/workouts-end/index.ts supabase/functions/deterministic-finalize-worker/index.ts supabase/functions/generate-workout-insight/index.ts supabase/functions/recovery-email-start/index.ts supabase/functions/recovery-email-verify/index.ts
+          deno cache supabase/functions/workouts-start/index.ts supabase/functions/gps-track/index.ts supabase/functions/workouts-end/index.ts supabase/functions/deterministic-finalize-worker/index.ts supabase/functions/route-correction-worker/index.ts supabase/functions/generate-workout-insight/index.ts supabase/functions/recovery-email-start/index.ts supabase/functions/recovery-email-verify/index.ts
           python3 tests/backend_http_e2e.py .aetron-e2e-ci
       - name: Run dispatcher retry regression in isolated database
         run: |

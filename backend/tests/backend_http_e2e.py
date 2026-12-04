@@ -15,6 +15,7 @@ import os
 from pathlib import Path
 import shutil
 import socket
+import struct
 import subprocess
 import sys
 import tempfile
@@ -124,33 +125,122 @@ def signup():
 owner, token = signup()
 other, other_token = signup()
 print("PASS: two local signups and password logins", flush=True)
-with function("workouts-start") as url:
-    request(url, 401, {"activity_type": "walking"})
-    workout = request(url, 200, {"activity_type": "walking", "mode": "outdoor"}, token)
-wid = workout["workout_id"]
-assert rest("workout_sessions?id=eq." + wid, 200, other_token) == []
 assert rest("v_user_stats?user_id=eq." + owner, 200, other_token) == []
-print("PASS: workout creation and cross-account RLS", flush=True)
 
-points = [{"workout_id": wid, "timestamp": (dt.datetime.now(dt.timezone.utc)
-           + dt.timedelta(seconds=i)).isoformat(), "latitude": 0.0,
-           "longitude": i * .00001, "accuracy": 5, "speed": 1.1}
+
+def local_sql(sql):
+    return subprocess.run(
+        ["docker", "exec", "supabase_db_" + QA.name.lstrip("."),
+         "psql", "-XAt", "-v", "ON_ERROR_STOP=1", "-U", "postgres", "-c", sql],
+        check=True, capture_output=True, text=True,
+    ).stdout.strip()
+
+
+def check_workouts_start():
+    # The production column lacks the UUID default created by the repo's initial migration.
+    local_sql("ALTER TABLE public.workout_sessions ALTER COLUMN id DROP DEFAULT")
+    try:
+        check_workouts_start_without_default()
+    finally:
+        local_sql("ALTER TABLE public.workout_sessions ALTER COLUMN id SET DEFAULT gen_random_uuid()")
+
+
+def check_workouts_start_without_default():
+    with function("workouts-start") as url:
+        request(url, 401, {"activity_type": "walking"})
+        request(url, 400, {"activity_type": "invalid"}, token)
+        for mode in ("walking", "running", "cycling"):
+            workout = request(url, 200, {"activity_type": mode, "mode": "outdoor"}, token)
+            workout_id = workout["workout_id"]
+            assert uuid.UUID(workout_id).version == 4
+            row = "workout_sessions?id=eq." + workout_id
+            session, = rest(row, 200, token)
+            assert session["user_id"] == owner and session["activity_type"] == mode
+            assert session["mode"] == "outdoor"
+            assert session["processing_status"] == "client_recording"
+            assert session["metrics_version"] == 1
+            assert dt.datetime.fromisoformat(session["started_at"]) == (
+                dt.datetime.fromisoformat(workout["started_at"]))
+            assert rest(row, 200, other_token) == []
+    print("PASS: Edge workout creation without a client UUID in all three modes", flush=True)
+
+
+# Match the app's PostgREST session shell, including its client-generated UUID.
+wid = str(uuid.uuid4())
+start_time = dt.datetime.now(dt.timezone.utc) - dt.timedelta(seconds=4)
+shell = {
+    "id": wid, "user_id": owner, "activity_type": "walking", "mode": "outdoor",
+    "started_at": start_time.isoformat(), "created_at": start_time.isoformat(),
+    "processing_status": "client_recording", "moving_time_sec": 0, "metrics_version": 1,
+}
+for expected in (201, 200):
+    rest("workout_sessions", expected, token, shell,
+         extra={"Prefer": "resolution=merge-duplicates"})
+assert len(rest("workout_sessions?id=eq." + wid, 200, token)) == 1
+assert rest("workout_sessions?id=eq." + wid, 200, other_token) == []
+points = [{"workout_id": wid, "timestamp": (start_time + dt.timedelta(seconds=i)).isoformat(),
+           "latitude": 0.0, "longitude": i * .00001, "accuracy": 5, "speed": 1.1}
           for i in range(3)]
-with function("gps-track") as url:
-    request(url, 404, points, other_token)
-    assert request(url, 200, points, token)["count"] == 3
-assert len(rest("raw_gps_points?workout_id=eq." + wid, 200, token)) == 3
-print("PASS: GPS upload and ownership enforcement", flush=True)
+
+
+def check_gps_retry():
+    first, second, third = points
+    # Same timestamp as the second sample but distinct coordinates.
+    fourth = {**second, "latitude": .00001}
+    # Conflicting metadata must never overwrite the original sample.
+    retry = {**first, "speed": 99}
+    with function("gps-track") as url:
+        request(url, 401, points)
+        request(url, 404, points, other_token)
+        assert request(url, 200, [first], token) == {"status": "ok", "count": 1}
+        request(url, 404, [first], other_token)
+        assert request(url, 200, [first], token) == {"status": "ok", "count": 1}
+        request(url, 400, [first, {**second, "latitude": 91}], token)
+        request(url, 400, [first, {**second, "workout_id": str(uuid.uuid4())}], token)
+        assert request(url, 200, [retry, second, third, third, fourth], token) == {
+            "status": "ok", "count": 5,
+        }
+        flagged = {**fourth, "device_source": "future_at_receipt_recovery"}
+        request(url, 404, [flagged], other_token)
+        audit_rows = "raw_gps_future_observations?workout_id=eq." + wid
+        assert rest(audit_rows, 200, service) == []
+        request(url, 200, [flagged, flagged], token)
+        observations = rest(audit_rows, 200, service)
+        assert len(observations) == 1 and observations[0]["is_recovery"] is True
+    row = "raw_gps_points?workout_id=eq." + wid
+    stored = rest(row, 200, token)
+    assert len(stored) == 4
+    assert next(p for p in stored if p["latitude"] == p["longitude"] == 0)["speed"] == 1.1
+    assert rest(row, 200, other_token) == []
+    # This is the contract already used by the released mobile client.
+    rest("raw_gps_points?on_conflict=workout_id,timestamp,latitude,longitude", 201,
+         token, points, extra={"Prefer": "resolution=ignore-duplicates"})
+    assert len(rest(row, 200, token)) == 4
+    print("PASS: GPS retries, mixed batch, first-write retention, legacy upsert and ownership",
+          flush=True)
+
+
+# Run both checks on the unpatched baseline so one failure cannot mask the other.
+transport_errors = []
+for check in (check_workouts_start, check_gps_retry):
+    try:
+        check()
+    except AssertionError as error:
+        transport_errors.append(f"{check.__name__}: {error}")
+if transport_errors:
+    raise SystemExit("\n".join(transport_errors))
 
 with function("workouts-end") as url:
     finish = {"workout_id": wid, "duration_sec": 3, "moving_time_sec": 3,
               "distance_km": .002, "avg_speed_kmh": 2.4, "calories_kcal": 1, "steps": 3}
     request(url, 404, finish, other_token)
     request(url, 200, finish, token)
+    request(url, 200, finish, token)
 
 
-def run_finalize(workout_id):
-    jobs = rest("workout_processing_jobs?workout_id=eq." + workout_id, 200, service)
+def run_worker(workout_id, worker, job_type):
+    jobs = rest("workout_processing_jobs?workout_id=eq." + workout_id
+                + "&job_type=eq." + job_type, 200, service)
     assert len(jobs) == 1 and jobs[0]["status"] == "queued"
     job = jobs[0]["id"]
     nonce = str(uuid.uuid4())
@@ -158,19 +248,25 @@ def run_finalize(workout_id):
          {"dispatch_nonce": nonce, "dispatch_attempt_count": 1}, "PATCH")
     ts = str(int(time.time()))
     signature = hmac.new(fixture_key.encode(),
-                         "\n".join(["deterministic-finalize-worker", job, workout_id, nonce, ts]).encode(),
+                         "\n".join([worker, job, workout_id, nonce, ts]).encode(),
                          hashlib.sha256).hexdigest()
     payload = {"job_id": job, "workout_id": workout_id, "dispatch_nonce": nonce}
     headers = {"X-Aetron-Worker-Timestamp": ts, "X-Aetron-Worker-Signature": signature}
-    with function("deterministic-finalize-worker") as url:
+    with function(worker) as url:
         request(url, 401, payload)
-        request(url, 200, payload, extra=headers)
+        result = request(url, 200, payload, extra=headers)
+        assert result["status"] == "completed"
         assert request(url, 200, payload, extra=headers)["status"] == "noop"
     job_after = rest("workout_processing_jobs?id=eq." + job, 200, service)[0]
-    session = rest("workout_sessions?id=eq." + workout_id, 200, token)[0]
     assert job_after["status"] == "completed" and job_after["attempt_count"] == 1
-    assert job_after["dispatch_nonce"] is None and session["metrics_version"] == 2
-    assert session["processing_status"] == "client_finalized"
+    assert job_after["dispatch_nonce"] is None and job_after["dispatch_attempt_count"] == 1
+    return result
+
+
+def run_finalize(workout_id):
+    run_worker(workout_id, "deterministic-finalize-worker", "deterministic_finalize")
+    session, = rest("workout_sessions?id=eq." + workout_id, 200, token)
+    assert session["metrics_version"] == 2 and session["processing_status"] == "client_finalized"
     return session
 
 
@@ -232,6 +328,96 @@ assert stationary_result["distance_km"] == 0
 assert stationary_result["steps"] == 120
 assert stationary_result["moving_time_sec"] == 60
 print("PASS: outdoor step claim without a GPS route is unverified and retains steps", flush=True)
+
+
+def start_outdoor(activity):
+    with function("workouts-start") as url:
+        return request(url, 200, {"activity_type": activity, "mode": "outdoor"}, token)["workout_id"]
+
+
+def upload_route(workout_id, count, sample_seconds, segment_m):
+    start = dt.datetime.now(dt.timezone.utc) - dt.timedelta(seconds=count * sample_seconds + 1)
+    rest("workout_sessions?id=eq." + workout_id, 204, service,
+         {"started_at": start.isoformat()}, "PATCH")
+    samples = [{
+        "workout_id": workout_id,
+        "timestamp": (start + dt.timedelta(seconds=i * sample_seconds)).isoformat(),
+        "latitude": 0.0, "longitude": i * segment_m / 111195,
+        "accuracy": 3, "speed": segment_m / sample_seconds,
+    } for i in range(count)]
+    with function("gps-track") as url:
+        assert request(url, 200, samples, token)["count"] == count
+    return samples
+
+
+def finish_outdoor(workout_id, distance_km, duration, steps, calories):
+    with function("workouts-end") as url:
+        request(url, 200, {
+            "workout_id": workout_id, "duration_sec": duration, "moving_time_sec": duration,
+            "distance_km": distance_km, "avg_speed_kmh": distance_km * 3600 / duration,
+            "steps": steps, "calories_kcal": calories,
+        }, token)
+
+
+# No measurement coverage or recorded GPS claim: persisted profile weight and
+# canonical moving distance select the MET. Missing weight retains client kcal.
+for weight, expected_kcal in ((None, 1), (75, 3)):
+    if weight is not None:
+        rest("user_profiles", 201, token, {"user_id": owner, "weight_kg": weight})
+    running_id = start_outdoor("running")
+    samples = upload_route(running_id, 8, 2, 34 / 7)
+    intervals = [{
+        "workout_id": running_id, "interval_start": first["timestamp"],
+        "interval_end": second["timestamp"], "steps_count": 6,
+    } for first, second in zip(samples, samples[1:])]
+    for _ in range(2):
+        rest("raw_step_intervals?on_conflict=workout_id,interval_start,interval_end",
+             201, token, intervals, extra={"Prefer": "resolution=ignore-duplicates"})
+    step_rows = "raw_step_intervals?workout_id=eq." + running_id
+    assert len(rest(step_rows, 200, token)) == 7 and rest(step_rows, 200, other_token) == []
+    finish_outdoor(running_id, .034, 14, 42, 1)
+    running = run_finalize(running_id)
+    assert (running["distance_km"], running["moving_time_sec"], running["steps"]) == (.034, 14, 42)
+    assert running["calories_kcal"] == expected_kcal
+    assert running["client_research_result_json"] is None
+print("PASS: Running legacy calories 1 without profile weight, 3 with 75 kg; step retries retained 42",
+      flush=True)
+
+cycling_id = start_outdoor("cycling")
+cycling_row = "workout_sessions?id=eq." + cycling_id
+samples = upload_route(cycling_id, 16, 1, 5)
+cycling_km = .09056225487872777
+finish_outdoor(cycling_id, cycling_km, 15, 0, 1)
+rest(cycling_row, 204, token, {"client_research_result_json": {
+    "version": 1, "session_id": cycling_id, "activity_type": "cycling",
+    "mode": "outdoor", "distance_km": cycling_km, "duration_sec": 15,
+    "moving_time_sec": 15, "steps": 0, "calories_kcal": 1,
+    "audit": {
+        "scientific_result_version": 1, "raw_gps_fix_count": len(samples),
+        "distance_selection_policy": "recorded_gps_distance", "live_distance_km": cycling_km,
+    },
+}}, "PATCH")
+cycling = run_finalize(cycling_id)
+reconciliation = cycling["route_match_metrics_json"]["client_scientific_reconciliation"]
+assert reconciliation["server_raw_distance_km"] == .075
+assert reconciliation["selected"] and not reconciliation["exact_replay"]
+assert reconciliation["reason"] == "client_recording_distance_preserved"
+# HTTP may display fewer significant digits for float8. Verify the stored bytes.
+bits = local_sql(
+    "SELECT encode(float8send(distance_km), 'hex') FROM public.workout_sessions "
+    f"WHERE id = '{uuid.UUID(cycling_id)}'"
+)
+assert bits == struct.pack("!d", cycling_km).hex()
+assert cycling["calories_kcal"] == 1
+
+rest("workout_processing_jobs", 201, service, {
+    "workout_id": cycling_id, "job_type": "route_correction_finalize", "status": "queued",
+})
+route = run_worker(cycling_id, "route-correction-worker", "route_correction_finalize")
+assert route["reason"] == "scientific_server_audit_preserved"
+assert rest(cycling_row, 200, token) == [cycling]
+print("PASS: Cycling persisted 90.56225487872777 m from the archive, 75 m raw audit, route replay safe",
+      flush=True)
 
 
 def replay_hervanta(archive):

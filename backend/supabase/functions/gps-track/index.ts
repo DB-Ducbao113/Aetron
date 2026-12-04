@@ -87,8 +87,12 @@ Deno.serve(async (req: Request) => {
       heading: point.heading ?? null,
       device_source: point.device_source ?? "edge_function",
     }));
-    const { error } = await supabase.from("raw_gps_points").insert(
+    const { error } = await supabase.from("raw_gps_points").upsert(
       pointsToInsert,
+      {
+        onConflict: "workout_id,timestamp,latitude,longitude",
+        ignoreDuplicates: true,
+      },
     );
     if (error) {
       logSecurityEvent("error", "gps_batch_insert_failed", requestId, {
@@ -105,6 +109,7 @@ Deno.serve(async (req: Request) => {
       point_count: pointsToInsert.length,
       duration_ms: Math.round(performance.now() - startedAt),
     });
+    // Count acknowledged samples, including duplicates already stored.
     return secureJsonResponse(
       req,
       { status: "ok", count: pointsToInsert.length },
