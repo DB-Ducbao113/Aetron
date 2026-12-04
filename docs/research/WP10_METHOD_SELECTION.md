@@ -1,6 +1,6 @@
 # WP-10 · Walking và Running cadence · 10.02, 10.03
 
-**Chọn `60 × Δbước / Δt_seconds` để biểu diễn cadence trung bình trên khoảng có cùng hỗ trợ count và thời gian.** Giữ cadence live từ bộ ước lượng Oak hiện hành khi Walking dùng Oak. Trên iOS, phép đổi đơn vị của scalar Core Motion có nguồn chính thức. Trên Android, dữ liệu tích lũy đủ để tính tốc độ đếm theo khoảng quan sát. Cấu hình hiện hành giữ nguyên trong nghiên cứu này. **10.02 và 10.03 còn mở.** [Giao thức đo](WP10_METHOD_SELECTION_PROTOCOL.md) · [Biên nhận Walking và Running](wp10_method_selection_receipt.json)
+**Chọn `60 × Δbước / Δt_seconds` để biểu diễn cadence trung bình trên khoảng có cùng hỗ trợ count và thời gian.** Giữ cadence live từ bộ ước lượng Oak hiện hành khi Walking dùng Oak. Trên iOS, phép đổi đơn vị của scalar Core Motion có nguồn chính thức. Trên Android, dữ liệu tích lũy đủ để tính tốc độ đếm theo khoảng quan sát. Cấu hình hiện hành giữ nguyên trong nghiên cứu này. Vòng lựa chọn WP-10 đã kết thúc. **10.02 và 10.03 vẫn OPEN.** [Giao thức đo](WP10_METHOD_SELECTION_PROTOCOL.md) · [Biên nhận Walking và Running](wp10_method_selection_receipt.json)
 
 ## Nguồn và dữ liệu ứng dụng thực sự sử dụng
 
