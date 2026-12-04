@@ -22,7 +22,7 @@ The original literal-union check yielded **0** eligible 10 s bouts. The pre-scor
 | user48 | 1 | 13 | 0 | 13.00 |
 | **Total** | **5** | **80** | **52** | **6.00** |
 
-Signed error averaged **−5.60 steps per bout**. The two zero-count outcomes remain in the result. Eighteen participants had no traceable count output or fewer than two bouts, and 16 had no eligible count bout at all. These sparse results compare against combined leg-IMU peaks. The extent of manual verification in this reserved subset and whether any true contacts are absent remain unknown.
+Signed error averaged **−5.60 steps per bout**. The two zero-count outcomes remain in the result. Four participants had eligible count bouts and 16 had none. These sparse results compare against combined leg-IMU peaks. The extent of manual verification in this reserved subset and whether any true contacts are absent remain unknown.
 
 ## Reproduction
 
