@@ -1101,3 +1101,16 @@ Literature Review traces sources; System Design describes selected actual paths;
 ## B14. Triển khai tiếp từ chứng cứ hiện có
 
 Cập nhật kế hoạch và ledger trước. Tích hợp các thành phần đủ điều kiện và đẩy từng checkpoint đã kiểm chứng lên `origin/ekf`. Dùng dữ liệu development hiện có cho Benchmark 1A và cải tiến theo nguyên nhân. Đóng băng cấu hình trước khi mở dữ liệu Benchmark 1B. Hoàn tất Benchmark 2 trên thiết bị thật và các cổng nghiệm thu mobile/backend theo §13.
+
+## B15. Campaign deliverable references
+
+- [Initial algorithm selection](INITIAL_ALGORITHM_SELECTION.md)
+- [Algorithm parameter registry](ALGORITHM_PARAMETER_REGISTRY.md)
+- [Algorithm reproduction matrix](ALGORITHM_REPRODUCTION_MATRIX.md)
+- [Core Engine integration matrix](CORE_ENGINE_INTEGRATION_MATRIX.md)
+- [Benchmark 1A report](BENCHMARK_1A_REPORT.md)
+- [Targeted improvement register](TARGETED_IMPROVEMENT_REGISTER.md)
+- [Benchmark 1B report](BENCHMARK_1B_REPORT.md)
+- [Benchmark 2 report](BENCHMARK_2_REPORT.md)
+- [Core Engine freeze manifest](CORE_ENGINE_FREEZE_MANIFEST.md) — pending T6b.
+- [Execution coordination board](EXECUTION_COORDINATION_BOARD.md)

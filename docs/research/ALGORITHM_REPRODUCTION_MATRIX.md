@@ -19,3 +19,18 @@
 | **NOAA Solar & USNO** (WP-13) | NOAA Day ODS (`Calculations!F2:AE2`) & USNO `-6°` civil twilight | 240 workbook cells: `MAE 4.67e-12°` (`max 2.01e-11°`); 11 USNO almanac `MAE 0.001688°`; 24 boundary labels `24/24` exact (`0` errors) | Dart matches workbook within `1e-8°` and `24/24` USNO civil dawn/dusk labels | **VERIFIED.** Does not classify indoor/outdoor alone; missing position sets daytime context unavailable. |
 | **DeepIOD & Model C-Mobile** (WP-13) | DeepIOD AMV (`w = 0.345, 0.321, 0.334`) | DeepIOD AMV on Cambridge CIOD (10,400 windows): `91.65%` acc, `83.60%` Macro-F1; `Model C-Mobile` (4 sensors): `89.66%` acc, `79.80%` Macro-F1 | PyTorch parity `< 1.4e-6` max AE (`100%` agreement on 500 vectors); SHL Running indoor `F1 = 0.00%` | **SCOPED PARITY / BLOCKED FOR IOS.** Missing iOS lux/raw GNSS; SHL Running fails indoor detection; Yoo radio-map unconfigured in live workouts. |
 | **Adult Compendium 2024** (WP-15) | `Adult Corrected METs!N4 = L4 * F4 * (M4 / 60)` (`doi:10.1016/j.jshs.2023.10.010`) | 35 MET codes / 38 checks verified; 6 exact Running ranges; OpenMetabolics smoke (`58,678` rows, `383.646 W` median) | Exact formula & table parity; owner mass (`60 kg` real vs `null` absent) verified across Record, Live Activity, & worker | **VERIFIED FORMULA & 6 RANGES.** W/C context codes & physiological calorimetry truth remain open. |
+
+## T7a — Compendium context and non-energy metric review
+
+The official 2024 Walking/Cycling entries were checked against the actual client and worker mappings. Available mode, speed, mass and time fail to establish all source conditions for firm/level Walking, self-selected pace, load, bicycle assistance, drafting, racing and equipment-specific rows. Published speed intervals also differ from legacy midpoint/open-ended bands. Additional exact live W/C mapping remains **EVIDENCE_GAP**. The existing six Running ranges and table/formula parity retain their scoped evidence. [Walking source](https://pacompendium.com/walking/) · [Cycling source](https://pacompendium.com/bicycling/) · [Row-level screen and source digests](wp15_mapping_screen_20261205.json)
+
+| Metric | Contract and evidence | Remaining limit |
+|---|---|---|
+| Distance | Haversine arithmetic and accepted-edge accounting, explicit Pratama/native/unavailable step source; WP-05 and P6 closure receipts | Admission, step nuisance and physical truth |
+| Speed / pace | Exact-ms numerator/denominator conversion in P6 M1/M3/M4 fixtures | Matched owned support required |
+| Cadence | Native scalar and count-over-supported-time arithmetic in WP-10 fixtures | Delivery attribution, generic window/gate and device behavior |
+| Duration | Active/pause/moving/stationary/unknown partition in Dart and Deno shared fixtures | Native/background clock observations |
+| Laps | Allocated plus unallocated totals conserve distance and duration in P6 fixtures | Physical lap boundary support |
+| Availability and parity | Valid zero, unavailable metadata and exact stored-unit comparisons in shared Dart/worker tests | Integrity parity and physiological accuracy have separate evidence |
+
+The focused rerun passed **38 Flutter tests with 2 skips and 0 failures**, and **69 Deno tests with 0 failures**. The skipped Oxford/Xu external cadence checks require their dataset environment paths. Earlier reference results remain linked through the row-level receipt. This task changed documentation and research receipts; the runtime policy remains an interim source-fidelity limitation.

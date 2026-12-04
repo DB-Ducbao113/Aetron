@@ -1,75 +1,102 @@
-# Final selected algorithms on the `ekf` branch
+# Selected Core Engine algorithms on the ekf branch
 
-This page records the integrated defaults on `ekf` under [Incremental Algorithm Selection and Integration](MASTER_RESEARCH_PLAN.md#4-incremental-algorithm-selection-and-integration). Record chooses the activity-specific live GNSS estimator. Finalization uses Fritsch–Carlson S2 for eligible display gaps in all three modes.
+**2026-12-04 · DEVELOPMENT CANDIDATE — NOT FROZEN.** D1 is integrated at `40c7da4` and D2 at `b09980b544dccf06fe413ee9c3204aeb602e203e`. This page describes the code integrated through `47c4ee0`. Benchmark 1A's paired source-fidelity replay is in progress under T4b. Final scientific acceptance and freeze depend on the recorded evidence and release gates. [Coordination board](EXECUTION_COORDINATION_BOARD.md) · [Research methodology](MASTER_RESEARCH_PLAN.md#4-incremental-algorithm-selection-and-integration)
 
-The [frozen factorial study](ARCHITECTURE_FACTORIAL_FINAL_SUMMARY_20261203.md) retains its historical combinations and scores, including Cycling's Kinematic Hermite arm. The later Cycling decision selects S2 for its source-backed slopes and limiter, supported by matched gap measurements and finalizer regression. [Implementation evidence](SCIENTIFIC_PARAMETER_PROVENANCE_REMEDIATION.md#kiểm-chứng-triển-khai-0602)
+| Configuration stage | Recorded meaning |
+|---|---|
+| Initial | `INITIAL_ALGORITHM_SELECTION.md` records the selected WP-01–16 setup and implementation decisions. |
+| Integrated development candidate | D1/D2 use the dispatch below. The system still includes interim admission, stillness, classification and audit rules with open provenance/evidence. |
+| Final | Freeze and final acceptance remain pending the benchmark, source-fidelity and physical gates. |
+
+## Integrated activity dispatch
 
 | Activity | Live GNSS display | Offline display reconstruction | Step and distance ownership |
-| --- | --- | --- | --- |
-| Walking | Accepted GNSS coordinates with a stationary marker hold | Fritsch–Carlson S2 monotone cubic | GNSS-first accepted edges. The causal Forest Oak adapter with operating-system counter fallback supplies authorized steps. The step-length fallback uses the form of Renaudin Eq. (8) with Aetron's Walking fit and imputation. |
-| Running | Four-state heading adaptive extended Kalman filter with Joseph covariance and Piché-style normalized innovation monitoring | Fritsch–Carlson S2 monotone cubic | GNSS-first accepted edges. The OS counter owns authorized steps. The Running step-length fallback applies Aetron's treadmill-based fit of Renaudin Eq. (8). The 50 Hz Xu adaptation, including the noise-contrast rule, is observational. |
-| Cycling | Four-state Cartesian constant-velocity Kalman filter with Joseph covariance and a position-only observation. Velocity is a latent state | Fritsch–Carlson S2 monotone cubic | GNSS-only accepted edges. Pedestrian step counts and distance do not enter Cycling metrics. |
+|---|---|---|---|
+| Walking | `acceptedGnss` (`accepted_gnss` audit ID), with stationary marker hold | Fritsch–Carlson S2 for eligible gaps | GNSS-first accepted edges. Forest Oak supplies authorized steps with OS fallback. In an indoor/outage step lane, valid owner-bound height/group uses Pratama Eq. 3 at every cadence. Otherwise use available native distance delta; missing eligible input yields `unavailable`. |
+| Running | `acceptedGnss` (`accepted_gnss` audit ID), with stationary marker hold | Fritsch–Carlson S2 for eligible gaps | GNSS-first accepted edges. Native counters supply official steps. Step lanes use available native distance delta; missing native distance yields `unavailable`. Xu is observational. |
+| Cycling | `acceptedGnss` (`accepted_gnss` audit ID), with stationary marker hold | Fritsch–Carlson S2 for eligible gaps | GNSS edges supply distance. Pedestrian counts and distance are excluded from Cycling metrics. |
 
-All three activities share kinematic GNSS admission and the existing GPS stationary evidence, source timers, indoor/outdoor advisory classifier and Auto-Pause policy. Walking and Cycling bypass the heading-specific innovation correction for display. The stationary distance rules still use the same accepted-fix evidence as Running. A gap or explicit route break reanchors each display estimator. A new workout receives fresh filter state.
+The Record session calls `GpsSmoothingService.forActivity` at `lib/features/workout/presentation/screens/record/record_providers.dart:315`. Its W/R/C defaults select `acceptedGnss` at `lib/features/workout/domain/services/gps_smoothing_service.dart:104`; the coordinate branch is at line 273. Explicit non-release filter overrides and standalone diagnostic callers can exercise historical estimators. Finalization's default audit identifier is `accepted_gnss` at `lib/features/workout/presentation/screens/record/workout_session_finalizer.dart:53`. [D1 integration](https://github.com/DB-Ducbao113/Aetron/commit/40c7da4)
 
-Record derives saved distance from accepted edges and authorized fallback, and it keeps elapsed and moving time, coverage, provenance and raw observation storage under the existing contract. The finalizer's interpolated coordinates are display-only. The persisted scientific audit identifies the live estimator and the interpolation method when reconstruction contributes geometry. The worker continues to apply the existing recorded-distance and coverage validation rules to the canonical client and raw observations. The historical heading-filter and interpolation compile-time switches and explicit finalizer override remain available for diagnostic callers. The selected app uses the mode defaults.
+### WP-11 distance sources and missingness
 
-The evidence used to choose these algorithms remains development evidence. Walking's stationary nuisance failure, unsupported Running accuracy, independent validation and the physical-device release gates remain open. See the [development results](GLOBAL_SYSTEM_CONFIGURATION_SEARCH.md) and [release gates](RESEARCH_EXECUTION_STATUS.md).
+Pratama §II.D Eq. 3 gives individual Walking step length `0.415 × H` for male and `0.413 × H` for female, with H in metres. The source function is `lib/features/workout/domain/services/research_walking_step_length.dart:11`, with coefficients at lines 17/18. Record constructs a finite positive height/group profile at `lib/features/workout/presentation/screens/record/record_providers.dart:271` and checks its owner against the recording owner at line 2119. The step-lane credit at line 2131 has no cadence or tracking-mode condition. [Pratama source and applicability review](WP11_METHOD_SELECTION.md)
 
-## Integrated provenance corrections
+Apple's `CMPedometerData.distance` is read with platform availability at `ios/Runner/AetronStepSensorPlugin.swift:163` and emitted as cumulative `distance` at line 172. `checkStatus` reports `isDistanceAvailable` at line 46. The Dart adapter validates finite, nonnegative, monotonic cumulative values at `lib/core/services/sensor/native_step_sensor_adapter.dart:143`, and resets its distance baseline on stream start/stop at lines 97/183. Batch delta handling is `lib/core/services/step_tracking_service.dart:562`. Record credits an eligible delta at `lib/features/workout/presentation/screens/record/record_providers.dart:2142`. [D2 integration](https://github.com/DB-Ducbao113/Aetron/commit/b09980b544dccf06fe413ee9c3204aeb602e203e)
 
-- The Heading EKF evaluates Piché's normalized innovation with the projected position residual and covariance in the same local East/North frame. The adaptation, noise values and gate policy retain their open findings. [WP-03 evidence](SCIENTIFIC_PARAMETER_PROVENANCE_REMEDIATION.md#kiểm-chứng-wp-03--residual-và-covariance-cùng-hệ-tọa-độ)
-- The IOD advisory receives geometric solar elevation from the NOAA workbook equations and the USNO civil twilight boundary of −6°. Missing or stale position leaves daytime unavailable. The DeepIOD GPS-only cue is scoped to Android's source input domain. [WP-13 evidence](SCIENTIFIC_PARAMETER_PROVENANCE_REMEDIATION.md#kiểm-chứng-triển-khai-1307)
-- New Compendium estimates require a valid mass from the workout owner's profile and supported active time. An unavailable estimate carries through Record, storage and iOS Live Activities. Activity-code mapping remains open. [WP-15 evidence](SCIENTIFIC_PARAMETER_PROVENANCE_REMEDIATION.md#kiểm-chứng-wp-15--khối-lượng-cơ-thể-trong-công-thức-compendium)
+| Step-lane condition | Recorded source | Distance behavior |
+|---|---|---|
+| Walking, eligible owner-bound profile | `pratama_2012_eq3` | Step delta × published height prior |
+| Walking without eligible profile, valid native delta | `apple_cmpedometer_distance` | Native distance delta |
+| Running, valid native delta | `apple_cmpedometer_distance` | Native distance delta |
+| W/R missing both eligible inputs | `unavailable` | Add zero meters, retain steps and missing-distance coverage |
+| Cycling | Pedestrian lane inapplicable | Zero pedestrian meters |
 
-## Scientific attribution
+Android's adapter supplies no cumulative distance field. Record marks unavailable step distance at `lib/features/workout/presentation/screens/record/record_providers.dart:2155` and retains a sticky missing-distance flag at line 2174. A session with both supported and unsupported portions keeps its available-source identity and records the missing portion through that flag. Finalization emits `step_length_source` and `step_distance_unavailable` at `lib/features/workout/presentation/screens/record/workout_session_finalizer.dart:424` and resolves coverage at line 666. The legacy `strideLengthMeters` state field initializes to zero and its canonical step-contribution caller receives the published Walking height prior. [Parameter registry](ALGORITHM_PARAMETER_REGISTRY.md) · [Integration and ownership matrix](CORE_ENGINE_INTEGRATION_MATRIX.md)
 
-The live research choices and the historical evaluation arms use different inputs and parameters. Piché §2.2 Eq. (7) gives the NIS statistic for a specified observation model. The Running decision bands, turn-driven process noise, measurement inflation, deadband and consecutive rejection recovery are Aetron policies with open provenance. The historical Cycling kinematic Hermite arm adds Aetron slope bounds. Renaudin §5.1 Fig. 8 reports the original Walking fit protocol. The published text does not supply the universal coefficients used in Aetron, and the Aetron Running fit is from a different activity and protocol. [Piché](https://doi.org/10.1002/acs.2571) · [Renaudin](https://doi.org/10.3390/s120708507) · [Remediation evidence](SCIENTIFIC_PARAMETER_PROVENANCE_REMEDIATION.md)
+### Coordinate authority and shared stillness finding
 
-| Recorded arm | Attribution and authority |
-| --- | --- |
-| Legacy GpsDbscanService and experimental MobileGvioQualityGate | Aetron's sequential-centroid dwell and shifted-Cauchy quality comparators, respectively. T-DBSCAN uses temporal continuity and density. Mobile-GVIO is a multimodal visual–inertial/GNSS method. |
-| Walking and Cycling P02 sets, IAE, IGG-III, fixed α and iteration v4 | Alternative or historical settings. Current modes bypass those parameter sets. IAE and IGG-III labels distinguish Aetron comparator branches from the navigation source implementations. |
-| Streaming Xu and StepMotionGate | Xu supplies a peak and adaptive-window reference. Aetron's fixed 50 Hz adapter, warmup and noise-contrast rule run only as observation for Running. StepMotionGate is an Aetron test/benchmark comparator. |
-| Legacy stride and energy | Aetron height-based or fixed-length fallbacks and the generic 0.95 energy multiplier belong to historical or noncanonical paths. Current W/R fit and missing-input imputation are tracked separately. |
-| Stop alternatives | Standalone Zheng-family stay comparisons and the fixed Aetron IMM experiment take no part in Record's live evidence ownership. Zheng reports 200 m/20 min place visits. The IMM persistence and velocities in the experiment are Aetron choices. |
-| Indoor/outdoor laboratory models | CAP-ALSTM and DeepIOD lab arms and the reduced-input artifacts are explicit scoped reproductions or adaptations. Model C-Mobile and the light-free HMM have their own live eligibility and provenance. The GPS-only Table 4 cue is advisory telemetry. |
-| Joint GNSS/PDR | Experimental Aetron joint estimator under H3. Current Walking/Running step fallback adds scalar distance. Cycling relies on accepted GNSS edges. |
+Smoothed coordinates feed display route geometry at `lib/features/workout/presentation/screens/record/record_providers.dart:2296`. Canonical edge meters come from the tracking decision. The requested independent check that the entire `GpsSmoothingService` is display-only is **FAIL** on the current code. Its accepted-fix stationary calculation at `lib/features/workout/domain/services/gps_smoothing_service.dart:160` emits `isStationary`, which Record passes to stationary evidence at `lib/features/workout/presentation/screens/record/record_providers.dart:2280` and unresolved-edge suppression at line 2287. Stationary evidence enters motion accounting at line 2213. Record reads moving seconds from that accounting at line 2589. The code therefore has a shared measurement dependency through accepted-fix stillness in addition to display output. This is an explicit interim WP-12 limitation in the candidate review. [Authority finding](CORE_ENGINE_INTEGRATION_MATRIX.md#independent-t6b-pre-authority-finding)
+
+Record combines accepted GNSS and eligible step-lane meters under source/timing ownership, then finalization persists distance, steps, time, coverage and raw custody. S2 contributes display geometry. The worker evaluates the versioned claim and raw observations under its existing reconciliation rules. Advisory IOD and NOAA/USNO solar context retain their scoped roles. Gross Compendium energy requires valid owner mass and supported time, with activity mapping limits recorded in the registry. [Parameter and source inventory](ALGORITHM_PARAMETER_REGISTRY.md)
+
+## Historical algorithms and diagnostic comparators
+
+The frozen factorial study retains the combinations and results evaluated on its pinned code, including Cycling's Hermite arm. Subsequent S2 and D1/D2 selections have separate commits and evidence. The interactive architecture pages retain their snapshot diagrams. [Factorial study](ARCHITECTURE_FACTORIAL_FINAL_SUMMARY_20261203.md) · [Historical interactive diagrams](../archify_review/aetron_archify.html) · [Historical floorplan](../archify_review/aetron_floorplan.html)
+
+| Historical arm | Attribution and present role |
+|---|---|
+| Heading EKF / Cartesian CV | Former Running/Cycling display defaults. Kalman/Joseph mathematics has scoped verification; Aetron noise, NIS decision bands, turn response, inflation and recovery retain their provenance limitations. Explicit diagnostics can exercise these branches after D1. |
+| Aetron Renaudin Eq. 8 fits and imputation | The SLEDataset2 Walking OLS fit, RBDS Running fit, cohort means and legacy fixed/height stride rules were removed from `lib/` by D2. They are benchmark comparators in `test/helpers/benchmark/legacy_step_length_comparators.dart:5`, `test/helpers/benchmark/legacy_step_length_comparators.dart:33`, `test/helpers/benchmark/legacy_step_length_comparators.dart:60` and `test/helpers/benchmark/legacy_step_length_comparators.dart:105`. |
+| GpsDbscanService / MobileGvioQualityGate | Aetron sequential-centroid dwell and shifted-Cauchy quality comparators, with source-method differences retained in the historical evidence. |
+| P02 sets, IAE, IGG-III, fixed alpha and iteration v4 | Diagnostic or historical configurations with their own input and parameter scopes. |
+| Xu and StepMotionGate | Xu's Running peak/window reference supports the observational adaptation. StepMotionGate is a test/benchmark comparator. |
+| Stop alternatives | Zheng-family batch stays and Aetron IMM experiments have scoped offline evidence; their original timing/support differs from causal exercise stops. |
+| Laboratory IOD models | CAP-ALSTM, DeepIOD and reduced-input artifacts retain scoped reproduction/adaptation and channel eligibility limits. |
+| Joint GNSS/PDR | Experimental H3 estimator. The integrated W/R fallback credits scalar distance under the selected source contract. |
+
+Renaudin §5.1/Fig. 8 describes the source Walking fit protocol. The universal coefficients used by the historical Aetron comparators came from Aetron datasets, including a Running protocol. Their historical development scores retain that attribution. Piché Eq. 7 supplies the NIS statistic under its observation model; Aetron's diagnostic adaptation retains separate open findings. [Renaudin source](https://doi.org/10.3390/s120708507) · [Piché source](https://doi.org/10.1002/acs.2571) · [Historical remediation evidence](SCIENTIFIC_PARAMETER_PROVENANCE_REMEDIATION.md)
 
 ## Runtime and authority diagrams
 
 ```mermaid
 flowchart LR
-    Sensors["GNSS fixes, IMU, native pedometer"]
-    Admission["Record capture and kinematic admission"]
-    Activity{"Activity"}
-    Walk["Walking · accepted GNSS display"]
-    Run["Running · heading AEKF"]
-    Bike["Cycling · Cartesian CV"]
-    HUD["Record position and route"]
-    Sensors --> Admission --> Activity
-    Activity --> Walk --> HUD
-    Activity --> Run --> HUD
-    Activity --> Bike --> HUD
-    Admission --> Edges["Accepted GNSS edges and stationary evidence"]
-    Sensors --> Steps["Forest Oak / native count by activity"]
-    Steps --> Metrics["Record metric and coverage ownership"]
-    Edges --> Metrics
-    Sensors --> IOD["Indoor/outdoor advice"]
-    IOD --> HUD
+    GNSS["Platform GNSS fixes"] --> Admission["Capture and kinematic admission"]
+    Admission --> W["Walking acceptedGnss"]
+    Admission --> R["Running acceptedGnss"]
+    Admission --> C["Cycling acceptedGnss"]
+    W --> Display["Marker and display route"]
+    R --> Display
+    C --> Display
+    Admission --> Edges["Canonical accepted-edge meters"]
+    Admission --> Still["Shared service isStationary"]
+    Still --> Suppress["Record stationary evidence and edge suppression"]
+    Edges --> Suppress --> Metrics["Distance and motion coverage"]
+    Still --> Motion["Stationary accounting and moving-time support"]
+    Motion --> Metrics
+    IMU["IMU and native step counter"] --> Steps["W Forest Oak or OS fallback; R native"]
+    Steps --> Policy{"Step-distance lane"}
+    Policy --> Height["W eligible owner profile: Pratama Eq. 3"]
+    Policy --> Native["W no profile or R: available CMPedometer distance delta"]
+    Policy --> Missing["W/R missing input: unavailable, zero added meters"]
+    Height --> Metrics
+    Native --> Metrics
+    Missing --> Metrics
+    Steps --> Counts["Authorized step count"]
+    Counts --> Metrics
 ```
 
 ```mermaid
 flowchart LR
-    Clock["Recorded distance, time, steps and coverage"] --> Final["Workout finalization"]
-    Geometry["Batch-preprocessed raw GNSS geometry"] --> S2["Fritsch–Carlson S2 for eligible gaps"]
-    S2 --> Display["Display reconstruction and provenance"]
-    Final --> Local["Isar terminal workout"]
-    Display --> Local
-    Observations["Raw observations with admission provenance and source intervals"] --> Raw["Isar raw GPS and steps"]
-    Local --> Claim["Versioned client claim"]
-    Raw --> Worker["Deterministic backend worker"]
+    Display["W/R/C acceptedGnss display geometry"] --> Local["Isar terminal workout"]
+    StepSource["Pratama or native distance or unavailable"] --> Record["Record distance, steps, time and coverage"]
+    Record --> Final["Workout finalization"] --> Local
+    Geometry["Batch-cleaned raw GNSS knots"] --> S2["Fritsch-Carlson S2 eligible display gaps"]
+    S2 --> DisplayArchive["Display reconstruction and provenance"] --> Local
+    Observations["Raw observations and source intervals"] --> Raw["Isar raw GPS and steps"]
+    Local --> Claim["Versioned claim with step source and unavailable flag"]
+    Raw --> Worker["Deterministic worker"]
     Claim --> Worker --> Canonical["Reconciled metrics and audit reason"]
 ```
 
-The [interactive runtime and GNSS diagrams](../archify_review/aetron_archify.html) and [Core Engine floorplan](../archify_review/aetron_floorplan.html) show the same activity routing.
+The diagrams describe the integrated development candidate. G08 nuisance failure, interim scientific parameters, Running reference gaps, protected evaluation and physical-device validation remain open. [Execution status and release gates](RESEARCH_EXECUTION_STATUS.md) · [Paired replay protocol](BENCHMARK_1A_REPORT.md)
