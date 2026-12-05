@@ -247,14 +247,38 @@
       "source_and_evidence": "https://usmile.at/downloads · WP09_RESULTS_20261201.md",
       "limitation": "Source-negative gait stress only; Running Xu counts stay observational; native-only absent on archive",
       "role": "historical_development_or_scoped_evidence",
-      "local_presence": "present_unverified",
+      "local_presence": "schema_verified_rights_pending",
       "independent_eligibility": "not_approved",
       "local_audit": {
-        "status": "PRESENT_UNVERIFIED",
-        "valid_units": 0,
+        "status": "SCHEMA_VERIFIED_RIGHTS_PENDING",
+        "valid_units": 579,
         "split": "historical_exposed_development",
         "source_path": "shakeunlock_2014",
-        "independent_eligible": false
+        "independent_eligible": false,
+        "unit": "observed_posture_labeled_trials",
+        "eligible_metrics": [
+          "false_gait_posture_stress_diagnostic"
+        ],
+        "publisher_url": "https://usmile.at/downloads",
+        "license": "not_explicitly_specified_on_publisher_page",
+        "redistribution_approved": false,
+        "label_counts": {
+          "sitting": 290,
+          "standing": 289
+        },
+        "participant_groups": 29,
+        "repeated_timestamps": 4710,
+        "excluded_trials": [
+          {
+            "file": "subj007-try018-GTI9505-Accel-left-standing-normal-r-m-35.log",
+            "reason": "nonmonotonic_author_timestamp",
+            "reversals": 1
+          }
+        ],
+        "metadata_sha256": "9dcf5a3bb236eb45a6322eab64dc159436f8c180c786d900c4e0ca9a75c67001",
+        "ordered_file_hash_manifest_sha256": "e1c9a77adedf4db49fe7d25db54c0e0cbf7792f8f992d7225473399ee94021be",
+        "reference": "original author sitting/standing posture metadata",
+        "limitation": "No independently counted step truth or GNSS; public download and citation requested, but redistribution license unspecified"
       }
     },
     {
@@ -301,14 +325,42 @@
       "source_and_evidence": "https://zenodo.org/records/8340005 · WP05_RESULTS_20261201.md",
       "limitation": "Three phones on one control; no stationary false pedometer count authority or stop onset truth",
       "role": "historical_development_or_scoped_evidence",
-      "local_presence": "present_unverified",
+      "local_presence": "ready_scoped_exposed",
       "independent_eligibility": "not_approved",
       "local_audit": {
-        "status": "PRESENT_UNVERIFIED",
-        "valid_units": 0,
+        "status": "READY_SCOPED_EXPOSED",
+        "valid_units": 3,
         "split": "historical_exposed_development",
         "source_path": "grenier_hervanta_20261130/hervanta-selected.zip",
-        "independent_eligible": false
+        "independent_eligible": false,
+        "unit": "observed_s1_stationary_phone_60s_windows",
+        "eligible_metrics": [
+          "stationary_false_gps_distance_m"
+        ],
+        "source_license": "CC BY 4.0",
+        "reference": "author independently stationary S1 open-sky capture scenario",
+        "verified_members": {
+          "GooglePixel7": {
+            "member": "log_GooglePixel7_20230217095501.txt",
+            "member_crc32": 892545061,
+            "observed_fixes_first_60s": 66
+          },
+          "OnePlusNord2": {
+            "member": "log_OnePlusNord2_20230303105504.txt",
+            "member_crc32": 3594336605,
+            "observed_fixes_first_60s": 63
+          },
+          "SamsungA52": {
+            "member": "log_SamsungA52_20230317141230.txt",
+            "member_crc32": 807049532,
+            "observed_fixes_first_60s": 60
+          }
+        },
+        "excluded_corrupt_members": [
+          "log_GooglePixelWatch_20230814145154.txt",
+          "log_Xiaomi11_20230303095606.txt"
+        ],
+        "limitation": "Three selected static phones share a stationary-scenario protocol; two other ZIP members are unreadable and cannot be used; no native step or pause truth"
       }
     },
     {
@@ -319,14 +371,42 @@
       "source_and_evidence": "https://doi.org/10.1109/EMBC.2018.8513319 · WP10_RESULTS_20261201.md",
       "limitation": "Two people; Android hardware column is observation, ground-truth column is evaluator-only",
       "role": "historical_development_or_scoped_evidence",
-      "local_presence": "present_unverified",
+      "local_presence": "ready_scoped_exposed",
       "independent_eligibility": "not_approved",
       "local_audit": {
-        "status": "PRESENT_UNVERIFIED",
-        "valid_units": 0,
+        "status": "READY_SCOPED_EXPOSED",
+        "valid_units": 12,
         "split": "historical_exposed_development",
         "source_path": "oxford_wpd_validation_20261118/validation",
-        "independent_eligible": false
+        "independent_eligible": false,
+        "unit": "author_annotated_walking_traces",
+        "eligible_metrics": [
+          "walking_step_count_error_against_reference_device"
+        ],
+        "source_revision": "922cc0d8511a7189f7a667d173c21e9472729603",
+        "source_license": "CC BY 4.0",
+        "source_sha256": {
+          "README.md": "15a2622a92da852bced4ada952af4db8daa57f68be99b3a9396f458e67c84281",
+          "validation/README.md": "584692168aa6cefe95564eede44a154093b0105e5e3c21d1385baa8893ae68bd",
+          "validation/analysis.xlsx": "2611a0e6197d6a53e27ef2becb7893c30c917d02ab6a79a57467f1ca42a215b2",
+          "validation/user1_armband_1506423438471.csv": "b0ff1e5dd5329c7fb36ee8d11823aa1546d034d74dbeede2f6012244082eff2a",
+          "validation/user1_backpocket_1506422470497.csv": "8a7760343d85db1d67687e8e47b17d99291a05526d64f609395f20723eb181ac",
+          "validation/user1_bag_1506423095164.csv": "14210a6f20d42af4f12d8f8289ad5e28f06afc9f7b78ad449ba77713d3afa4b3",
+          "validation/user1_frontpocket_1506422223341.csv": "4a190a8c0ba02831cb5a9e65b4f7f3a811f0f6afb53fb11da1444eec78681728",
+          "validation/user1_hand_1506421989895.csv": "698a95734cf601f407a87abfb3bafe64b036f9b1f9a46dca35a918a49f46faa9",
+          "validation/user1_neckpouch_1506422851785.csv": "2c8d86aac8e6ec01192a8289e6c03a36f79866820ba02ca683c059517549bef7",
+          "validation/user2_armband_1506423383401.csv": "4c7b063e1b64baa73df2ca7fa7950e232580269a449f1b5ee3b1a0297dfcabbf",
+          "validation/user2_backpocket_1506422483834.csv": "8f318842e37f09e4c6c5c81eb6c66aa8fffac2dd6692b4f6f7a6f2cf12a74b8b",
+          "validation/user2_bag_1506422838474.csv": "0d45523da03a97ceb5a61dd639733e60ea9d86871beb37a08052b42fbd7b34aa",
+          "validation/user2_frontpocket_1506422217391.csv": "26806d56ddd9a7a35bccfe22ab3e3c0aaf1c9439f3eae4211cce0cc453201a0c",
+          "validation/user2_hand_1506421987098.csv": "59b82f0b2f52e0286ebd0957e3c96995c872c9326f12478d12cfdbf51dc6c360",
+          "validation/user2_neckpouch_1506423094931.csv": "6d0e3c72032d47783dbcc50f6807e0014d8cf790885dd12a1f6e16b971842449"
+        },
+        "participant_groups": 2,
+        "hardware_counter_traces": 6,
+        "repeated_timestamps": 3,
+        "reference": "author ground-truth-device count (column 6), evaluator only",
+        "limitation": "Only 6/12 Android hardware columns have changing counts; not iOS native pedometer accuracy"
       }
     },
     {
