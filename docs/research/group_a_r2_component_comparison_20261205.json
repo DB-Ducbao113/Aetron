@@ -1,0 +1,1287 @@
+{
+  "author_pin": "722cfd27b9ca3c24f95c3f0ec123465270042473",
+  "benchmark_1b": "SEALED",
+  "benchmark_2": "NOT TESTED",
+  "dependencies": {
+    "numpy": "2.3.5",
+    "pandas": "2.3.3",
+    "pyproj": "3.7.2",
+    "shapely": "2.1.2"
+  },
+  "groups": {
+    "Hervanta": {
+      "counts": {
+        "biljecki_confirmations": 3,
+        "biljecki_stop": 135,
+        "biljecki_unknown": 9,
+        "both_admitted": 4,
+        "common_cue_disagreements": 0,
+        "common_stop_cue_epochs": 1,
+        "cycle_gate_keeps_during_pending_blackout": 0,
+        "cycle_retained": 183,
+        "gps_observations": 183,
+        "heading_rejections": 0,
+        "heading_rejections_kept_by_cycle_gate": 0,
+        "high_angle_reference_end_admitted_round1": 0,
+        "high_angle_reference_end_kept_by_cycle_gate": 0,
+        "high_angle_reference_end_round1_heading_rejects": 0,
+        "high_angle_reference_triples": 0,
+        "lissner_removals": 0,
+        "pending_blackout_decisions": 0,
+        "positive_speed_accuracy": 174,
+        "raw_returns_gt_5s": 0,
+        "raw_returns_kept_by_cycle_gate": 0,
+        "round1_gap_acceptances": 0,
+        "round1_raw_isar_fixes": 183,
+        "round1_route_admitted": 4,
+        "round1_stationary_cue": 1,
+        "round1_zero_freeze": 1,
+        "sessions": 3,
+        "valid_reported_speed": 174
+      },
+      "metrics": {
+        "first_static_confirmation_s": {
+          "mae": 13.0,
+          "max_abs": 13.0,
+          "n": 3,
+          "p95_abs": 13.0,
+          "rmse": 13.0,
+          "signed_bias": 13.0
+        },
+        "gate_only_static_path_m": {
+          "mae": 0.35211002350712856,
+          "max_abs": 0.7759140794106207,
+          "n": 3,
+          "p95_abs": 0.7759140794106207,
+          "rmse": 0.4763317424856559,
+          "signed_bias": 0.35211002350712856
+        },
+        "reference_high_angle_shorter_leg_m": {
+          "n": 0
+        },
+        "round1_false_distance_m": {
+          "mae": 0,
+          "max_abs": 0,
+          "n": 3,
+          "p95_abs": 0,
+          "rmse": 0.0,
+          "signed_bias": 0
+        }
+      }
+    },
+    "TuWienBike:phase_code_masked": {
+      "counts": {
+        "biljecki_confirmations": 18,
+        "biljecki_stop": 594,
+        "biljecki_unknown": 58,
+        "both_admitted": 1009,
+        "common_cue_disagreements": 21,
+        "common_stop_cue_epochs": 1000,
+        "cycle_gate_keeps_during_pending_blackout": 0,
+        "cycle_retained": 2554,
+        "gps_observations": 2558,
+        "heading_rejections": 588,
+        "heading_rejections_kept_by_cycle_gate": 588,
+        "high_angle_reference_end_admitted_round1": 4,
+        "high_angle_reference_end_kept_by_cycle_gate": 312,
+        "high_angle_reference_end_round1_heading_rejects": 174,
+        "high_angle_reference_triples": 312,
+        "lissner_removals": 0,
+        "pending_blackout_decisions": 0,
+        "positive_speed_accuracy": 2499,
+        "raw_returns_gt_5s": 0,
+        "raw_returns_kept_by_cycle_gate": 0,
+        "reference_epochs": 2093,
+        "round1_gap_acceptances": 0,
+        "round1_raw_isar_fixes": 2558,
+        "round1_route_admitted": 1011,
+        "round1_stationary_cue": 27,
+        "round1_zero_freeze": 1,
+        "sessions": 10,
+        "valid_reported_speed": 2500
+      },
+      "metrics": {
+        "cycle_gate_held_common_m": {
+          "mae": 3.8381499855257255,
+          "max_abs": 50.691234166209874,
+          "n": 2093,
+          "p95_abs": 10.354980935527294,
+          "rmse": 5.248065487775383,
+          "signed_bias": 3.8381499855257255
+        },
+        "cycle_gate_only_path_signed_error_m": {
+          "mae": 32.70142358248277,
+          "max_abs": 142.4965443138966,
+          "n": 10,
+          "p95_abs": 142.4965443138966,
+          "rmse": 51.039960423100766,
+          "signed_bias": 7.091757282117361
+        },
+        "cycle_gate_only_path_signed_error_pct": {
+          "mae": 19.278459325902602,
+          "max_abs": 146.2316059287629,
+          "n": 10,
+          "p95_abs": 146.2316059287629,
+          "rmse": 46.57649845161825,
+          "signed_bias": 13.47524517886836
+        },
+        "cycle_gate_rejected_m": {
+          "mae": 25.919961199937973,
+          "max_abs": 44.740319141184,
+          "n": 3,
+          "p95_abs": 44.740319141184,
+          "rmse": 29.196491133828555,
+          "signed_bias": 25.919961199937973
+        },
+        "cycle_gate_retained_m": {
+          "mae": 3.7874780798149086,
+          "max_abs": 50.691234166209874,
+          "n": 2090,
+          "p95_abs": 10.10973432332161,
+          "rmse": 5.020081849676116,
+          "signed_bias": 3.7874780798149086
+        },
+        "raw_matched_m": {
+          "mae": 3.8192016581046215,
+          "max_abs": 50.691234166209874,
+          "n": 2093,
+          "p95_abs": 10.354980935527294,
+          "rmse": 5.136821666783338,
+          "signed_bias": 3.8192016581046215
+        },
+        "reference_high_angle_shorter_leg_m": {
+          "mae": 0.018621521505818795,
+          "max_abs": 0.20315670697621058,
+          "n": 312,
+          "p95_abs": 0.1047093897716701,
+          "rmse": 0.04164106299826411,
+          "signed_bias": 0.018621521505818795
+        },
+        "round1_admitted_raw_m": {
+          "mae": 4.781898562032575,
+          "max_abs": 50.691234166209874,
+          "n": 898,
+          "p95_abs": 13.064125671940129,
+          "rmse": 6.312426830509118,
+          "signed_bias": 4.781898562032575
+        },
+        "round1_heading_rejected_gate_retained_raw_m": {
+          "mae": 3.984243824278985,
+          "max_abs": 47.0207690223505,
+          "n": 527,
+          "p95_abs": 5.99207173325914,
+          "rmse": 4.635062820610623,
+          "signed_bias": 3.984243824278985
+        },
+        "round1_heading_rejected_raw_m": {
+          "mae": 3.984243824278985,
+          "max_abs": 47.0207690223505,
+          "n": 527,
+          "p95_abs": 5.99207173325914,
+          "rmse": 4.635062820610623,
+          "signed_bias": 3.984243824278985
+        },
+        "round1_held_common_m": {
+          "mae": 4.409482075448941,
+          "max_abs": 50.75898687768444,
+          "n": 2093,
+          "p95_abs": 12.08526510750275,
+          "rmse": 5.8885293883028496,
+          "signed_bias": 4.409482075448941
+        },
+        "round1_terminal_signed_error_m": {
+          "mae": 26.67446968099826,
+          "max_abs": 122.24932214342196,
+          "n": 10,
+          "p95_abs": 122.24932214342196,
+          "rmse": 44.44065084257576,
+          "signed_bias": -1.9608598404487552
+        },
+        "round1_terminal_signed_error_pct": {
+          "mae": 16.879870437749265,
+          "max_abs": 125.45367178417875,
+          "n": 10,
+          "p95_abs": 125.45367178417875,
+          "rmse": 40.16754494916677,
+          "signed_bias": 8.288405781236904
+        }
+      }
+    },
+    "TuWienBike:phase_code_native": {
+      "counts": {
+        "biljecki_confirmations": 18,
+        "biljecki_stop": 599,
+        "biljecki_unknown": 59,
+        "both_admitted": 1014,
+        "common_cue_disagreements": 21,
+        "common_stop_cue_epochs": 1006,
+        "cycle_gate_keeps_during_pending_blackout": 0,
+        "cycle_retained": 2575,
+        "gps_observations": 2582,
+        "heading_rejections": 604,
+        "heading_rejections_kept_by_cycle_gate": 603,
+        "high_angle_reference_end_admitted_round1": 4,
+        "high_angle_reference_end_kept_by_cycle_gate": 318,
+        "high_angle_reference_end_round1_heading_rejects": 179,
+        "high_angle_reference_triples": 318,
+        "lissner_removals": 0,
+        "pending_blackout_decisions": 0,
+        "positive_speed_accuracy": 2522,
+        "raw_returns_gt_5s": 0,
+        "raw_returns_kept_by_cycle_gate": 0,
+        "reference_epochs": 2113,
+        "round1_gap_acceptances": 0,
+        "round1_raw_isar_fixes": 2582,
+        "round1_route_admitted": 1016,
+        "round1_stationary_cue": 27,
+        "round1_zero_freeze": 1,
+        "sessions": 10,
+        "valid_reported_speed": 2523
+      },
+      "metrics": {
+        "cycle_gate_held_common_m": {
+          "mae": 3.8783337133673528,
+          "max_abs": 50.691234166209874,
+          "n": 2113,
+          "p95_abs": 10.491583966652303,
+          "rmse": 5.441627515914312,
+          "signed_bias": 3.8783337133673528
+        },
+        "cycle_gate_only_path_signed_error_m": {
+          "mae": 32.70865954943724,
+          "max_abs": 142.4965443138966,
+          "n": 10,
+          "p95_abs": 142.4965443138966,
+          "rmse": 51.04192140591605,
+          "signed_bias": 7.105830560795799
+        },
+        "cycle_gate_only_path_signed_error_pct": {
+          "mae": 19.281321711645276,
+          "max_abs": 146.2316059287629,
+          "n": 10,
+          "p95_abs": 146.2316059287629,
+          "rmse": 46.57689645784362,
+          "signed_bias": 13.479205005691906
+        },
+        "cycle_gate_rejected_m": {
+          "mae": 18.66546718152419,
+          "max_abs": 44.740319141184,
+          "n": 5,
+          "p95_abs": 44.740319141184,
+          "rmse": 23.246524931408235,
+          "signed_bias": 18.66546718152419
+        },
+        "cycle_gate_retained_m": {
+          "mae": 3.7871415343507677,
+          "max_abs": 50.691234166209874,
+          "n": 2108,
+          "p95_abs": 10.274047787603548,
+          "rmse": 5.021587865954504,
+          "signed_bias": 3.7871415343507677
+        },
+        "raw_matched_m": {
+          "mae": 3.82234817336443,
+          "max_abs": 50.691234166209874,
+          "n": 2113,
+          "p95_abs": 10.443108871641394,
+          "rmse": 5.141539451782944,
+          "signed_bias": 3.82234817336443
+        },
+        "reference_high_angle_shorter_leg_m": {
+          "mae": 0.018655057229658815,
+          "max_abs": 0.20315670697621058,
+          "n": 318,
+          "p95_abs": 0.1047093897716701,
+          "rmse": 0.04148483491567851,
+          "signed_bias": 0.018655057229658815
+        },
+        "round1_admitted_raw_m": {
+          "mae": 4.7748632875592945,
+          "max_abs": 50.691234166209874,
+          "n": 902,
+          "p95_abs": 13.039282383942723,
+          "rmse": 6.315605604218054,
+          "signed_bias": 4.7748632875592945
+        },
+        "round1_heading_rejected_gate_retained_raw_m": {
+          "mae": 3.9375450780265466,
+          "max_abs": 47.0207690223505,
+          "n": 542,
+          "p95_abs": 5.99132900335152,
+          "rmse": 4.59193240423302,
+          "signed_bias": 3.9375450780265466
+        },
+        "round1_heading_rejected_raw_m": {
+          "mae": 3.938311963594027,
+          "max_abs": 47.0207690223505,
+          "n": 543,
+          "p95_abs": 5.99132900335152,
+          "rmse": 4.591505492447337,
+          "signed_bias": 3.938311963594027
+        },
+        "round1_held_common_m": {
+          "mae": 4.651433890613957,
+          "max_abs": 50.75898687768444,
+          "n": 2113,
+          "p95_abs": 13.24976457318419,
+          "rmse": 6.2351829455792736,
+          "signed_bias": 4.651433890613957
+        },
+        "round1_terminal_signed_error_m": {
+          "mae": 24.202879508458842,
+          "max_abs": 97.59312264777274,
+          "n": 10,
+          "p95_abs": 97.59312264777274,
+          "rmse": 37.85065901363058,
+          "signed_bias": -4.42050956703918
+        },
+        "round1_terminal_signed_error_pct": {
+          "mae": 14.34805158059324,
+          "max_abs": 100.15119398930412,
+          "n": 10,
+          "p95_abs": 100.15119398930412,
+          "rmse": 32.289141841209286,
+          "signed_bias": 5.759729079418003
+        }
+      }
+    },
+    "TuWienBike:phase_masked": {
+      "counts": {
+        "biljecki_confirmations": 11,
+        "biljecki_stop": 534,
+        "biljecki_unknown": 19,
+        "both_admitted": 59,
+        "common_cue_disagreements": 6,
+        "common_stop_cue_epochs": 55,
+        "cycle_gate_keeps_during_pending_blackout": 0,
+        "cycle_retained": 940,
+        "gps_observations": 940,
+        "heading_rejections": 529,
+        "heading_rejections_kept_by_cycle_gate": 529,
+        "high_angle_reference_end_admitted_round1": 2,
+        "high_angle_reference_end_kept_by_cycle_gate": 227,
+        "high_angle_reference_end_round1_heading_rejects": 157,
+        "high_angle_reference_triples": 227,
+        "lissner_removals": 0,
+        "pending_blackout_decisions": 0,
+        "positive_speed_accuracy": 921,
+        "raw_returns_gt_5s": 0,
+        "raw_returns_kept_by_cycle_gate": 0,
+        "reference_epochs": 785,
+        "round1_gap_acceptances": 0,
+        "round1_raw_isar_fixes": 940,
+        "round1_route_admitted": 59,
+        "round1_stationary_cue": 9,
+        "round1_zero_freeze": 1,
+        "sessions": 4,
+        "valid_reported_speed": 921
+      },
+      "metrics": {
+        "cycle_gate_held_common_m": {
+          "mae": 3.3213369851384007,
+          "max_abs": 10.008182268277487,
+          "n": 785,
+          "p95_abs": 5.9893118271532035,
+          "rmse": 3.6964841616571826,
+          "signed_bias": 3.3213369851384007
+        },
+        "cycle_gate_only_path_signed_error_m": {
+          "mae": 13.959098268405437,
+          "max_abs": 27.432875474560234,
+          "n": 4,
+          "p95_abs": 27.432875474560234,
+          "rmse": 16.48097130252664,
+          "signed_bias": 13.959098268405437
+        },
+        "cycle_gate_only_path_signed_error_pct": {
+          "mae": 31.33993436858053,
+          "max_abs": 61.521695320231565,
+          "n": 4,
+          "p95_abs": 61.521695320231565,
+          "rmse": 36.967540174804476,
+          "signed_bias": 31.33993436858053
+        },
+        "cycle_gate_retained_m": {
+          "mae": 3.3213369851384007,
+          "max_abs": 10.008182268277487,
+          "n": 785,
+          "p95_abs": 5.9893118271532035,
+          "rmse": 3.6964841616571826,
+          "signed_bias": 3.3213369851384007
+        },
+        "raw_matched_m": {
+          "mae": 3.3213369851384007,
+          "max_abs": 10.008182268277487,
+          "n": 785,
+          "p95_abs": 5.9893118271532035,
+          "rmse": 3.6964841616571826,
+          "signed_bias": 3.3213369851384007
+        },
+        "reference_high_angle_shorter_leg_m": {
+          "mae": 0.004489342758224912,
+          "max_abs": 0.02334280876820385,
+          "n": 227,
+          "p95_abs": 0.0105207476585948,
+          "rmse": 0.005955416056587932,
+          "signed_bias": 0.004489342758224912
+        },
+        "round1_admitted_raw_m": {
+          "mae": 2.7717168596662236,
+          "max_abs": 9.257621952942054,
+          "n": 50,
+          "p95_abs": 8.188565216300097,
+          "rmse": 3.608857910695622,
+          "signed_bias": 2.7717168596662236
+        },
+        "round1_heading_rejected_gate_retained_raw_m": {
+          "mae": 3.869745485477332,
+          "max_abs": 8.172637590285953,
+          "n": 469,
+          "p95_abs": 5.989582641432078,
+          "rmse": 4.102454891514768,
+          "signed_bias": 3.869745485477332
+        },
+        "round1_heading_rejected_raw_m": {
+          "mae": 3.869745485477332,
+          "max_abs": 8.172637590285953,
+          "n": 469,
+          "p95_abs": 5.989582641432078,
+          "rmse": 4.102454891514768,
+          "signed_bias": 3.869745485477332
+        },
+        "round1_held_common_m": {
+          "mae": 3.934216703152169,
+          "max_abs": 20.312485912689493,
+          "n": 785,
+          "p95_abs": 7.586776586122672,
+          "rmse": 5.009367004103285,
+          "signed_bias": 3.934216703152169
+        },
+        "round1_terminal_signed_error_m": {
+          "mae": 1.8671077769516362,
+          "max_abs": 3.3801752713489677,
+          "n": 4,
+          "p95_abs": 3.3801752713489677,
+          "rmse": 2.315872082937749,
+          "signed_bias": 1.3150834172047556
+        },
+        "round1_terminal_signed_error_pct": {
+          "mae": 4.187722240041837,
+          "max_abs": 7.580470861166474,
+          "n": 4,
+          "p95_abs": 7.580470861166474,
+          "rmse": 5.19364617652903,
+          "signed_bias": 2.948744269973252
+        }
+      }
+    },
+    "TuWienBike:phase_native": {
+      "counts": {
+        "biljecki_confirmations": 11,
+        "biljecki_stop": 540,
+        "biljecki_unknown": 19,
+        "both_admitted": 59,
+        "common_cue_disagreements": 6,
+        "common_stop_cue_epochs": 55,
+        "cycle_gate_keeps_during_pending_blackout": 0,
+        "cycle_retained": 948,
+        "gps_observations": 948,
+        "heading_rejections": 533,
+        "heading_rejections_kept_by_cycle_gate": 533,
+        "high_angle_reference_end_admitted_round1": 2,
+        "high_angle_reference_end_kept_by_cycle_gate": 230,
+        "high_angle_reference_end_round1_heading_rejects": 159,
+        "high_angle_reference_triples": 230,
+        "lissner_removals": 0,
+        "pending_blackout_decisions": 0,
+        "positive_speed_accuracy": 929,
+        "raw_returns_gt_5s": 0,
+        "raw_returns_kept_by_cycle_gate": 0,
+        "reference_epochs": 793,
+        "round1_gap_acceptances": 0,
+        "round1_raw_isar_fixes": 948,
+        "round1_route_admitted": 59,
+        "round1_stationary_cue": 9,
+        "round1_zero_freeze": 1,
+        "sessions": 4,
+        "valid_reported_speed": 929
+      },
+      "metrics": {
+        "cycle_gate_held_common_m": {
+          "mae": 3.3221722263954283,
+          "max_abs": 10.008182268277487,
+          "n": 793,
+          "p95_abs": 5.9893118271532035,
+          "rmse": 3.695312527188805,
+          "signed_bias": 3.3221722263954283
+        },
+        "cycle_gate_only_path_signed_error_m": {
+          "mae": 14.006531454748774,
+          "max_abs": 27.4722166077444,
+          "n": 4,
+          "p95_abs": 27.4722166077444,
+          "rmse": 16.50522237765461,
+          "signed_bias": 14.006531454748774
+        },
+        "cycle_gate_only_path_signed_error_pct": {
+          "mae": 31.44791587699007,
+          "max_abs": 61.60992279064579,
+          "n": 4,
+          "p95_abs": 61.60992279064579,
+          "rmse": 37.02256299529923,
+          "signed_bias": 31.44791587699007
+        },
+        "cycle_gate_retained_m": {
+          "mae": 3.3221722263954283,
+          "max_abs": 10.008182268277487,
+          "n": 793,
+          "p95_abs": 5.9893118271532035,
+          "rmse": 3.695312527188805,
+          "signed_bias": 3.3221722263954283
+        },
+        "raw_matched_m": {
+          "mae": 3.3221722263954283,
+          "max_abs": 10.008182268277487,
+          "n": 793,
+          "p95_abs": 5.9893118271532035,
+          "rmse": 3.695312527188805,
+          "signed_bias": 3.3221722263954283
+        },
+        "reference_high_angle_shorter_leg_m": {
+          "mae": 0.004635994965260762,
+          "max_abs": 0.02334280876820385,
+          "n": 230,
+          "p95_abs": 0.011051568006852535,
+          "rmse": 0.006184130499647342,
+          "signed_bias": 0.004635994965260762
+        },
+        "round1_admitted_raw_m": {
+          "mae": 2.7717168596662236,
+          "max_abs": 9.257621952942054,
+          "n": 50,
+          "p95_abs": 8.188565216300097,
+          "rmse": 3.608857910695622,
+          "signed_bias": 2.7717168596662236
+        },
+        "round1_heading_rejected_gate_retained_raw_m": {
+          "mae": 3.8736848869141385,
+          "max_abs": 8.172637590285953,
+          "n": 473,
+          "p95_abs": 5.989582641432078,
+          "rmse": 4.104685172834136,
+          "signed_bias": 3.8736848869141385
+        },
+        "round1_heading_rejected_raw_m": {
+          "mae": 3.8736848869141385,
+          "max_abs": 8.172637590285953,
+          "n": 473,
+          "p95_abs": 5.989582641432078,
+          "rmse": 4.104685172834136,
+          "signed_bias": 3.8736848869141385
+        },
+        "round1_held_common_m": {
+          "mae": 3.924371879162212,
+          "max_abs": 20.312485912689493,
+          "n": 793,
+          "p95_abs": 7.586776586122672,
+          "rmse": 5.000859427391895,
+          "signed_bias": 3.924371879162212
+        },
+        "round1_terminal_signed_error_m": {
+          "mae": 1.8671077769516362,
+          "max_abs": 3.3801752713489677,
+          "n": 4,
+          "p95_abs": 3.3801752713489677,
+          "rmse": 2.315872082937749,
+          "signed_bias": 1.3150834172047556
+        },
+        "round1_terminal_signed_error_pct": {
+          "mae": 4.187722240041837,
+          "max_abs": 7.580470861166474,
+          "n": 4,
+          "p95_abs": 7.580470861166474,
+          "rmse": 5.19364617652903,
+          "signed_bias": 2.948744269973252
+        }
+      }
+    },
+    "TuWienWalk": {
+      "counts": {
+        "biljecki_confirmations": 4,
+        "biljecki_stop": 192,
+        "biljecki_unknown": 0,
+        "both_admitted": 1212,
+        "common_cue_disagreements": 110,
+        "common_stop_cue_epochs": 1202,
+        "cycle_gate_keeps_during_pending_blackout": 0,
+        "cycle_retained": 1535,
+        "gps_observations": 1535,
+        "heading_rejections": 140,
+        "heading_rejections_kept_by_cycle_gate": 140,
+        "high_angle_reference_end_admitted_round1": 17,
+        "high_angle_reference_end_kept_by_cycle_gate": 128,
+        "high_angle_reference_end_round1_heading_rejects": 53,
+        "high_angle_reference_triples": 128,
+        "lissner_removals": 0,
+        "pending_blackout_decisions": 0,
+        "positive_speed_accuracy": 0,
+        "raw_returns_gt_5s": 0,
+        "raw_returns_kept_by_cycle_gate": 0,
+        "reference_epochs": 1535,
+        "round1_gap_acceptances": 0,
+        "round1_raw_isar_fixes": 1535,
+        "round1_route_admitted": 1212,
+        "round1_stationary_cue": 118,
+        "round1_zero_freeze": 0,
+        "sessions": 10,
+        "valid_reported_speed": 1535
+      },
+      "metrics": {
+        "cycle_gate_held_common_m": {
+          "mae": 1.8658028867694876,
+          "max_abs": 5.351110496620675,
+          "n": 1535,
+          "p95_abs": 3.0938033624785004,
+          "rmse": 2.0561342041568493,
+          "signed_bias": 1.8658028867694876
+        },
+        "cycle_gate_only_path_signed_error_m": {
+          "mae": 4.933615863057451,
+          "max_abs": 14.888147648344194,
+          "n": 10,
+          "p95_abs": 14.888147648344194,
+          "rmse": 6.535502742067382,
+          "signed_bias": 4.933615863057451
+        },
+        "cycle_gate_only_path_signed_error_pct": {
+          "mae": 6.043277904203958,
+          "max_abs": 33.28214548217057,
+          "n": 10,
+          "p95_abs": 33.28214548217057,
+          "rmse": 11.317449860700535,
+          "signed_bias": 6.043277904203958
+        },
+        "cycle_gate_retained_m": {
+          "mae": 1.8658028867694876,
+          "max_abs": 5.351110496620675,
+          "n": 1535,
+          "p95_abs": 3.0938033624785004,
+          "rmse": 2.0561342041568493,
+          "signed_bias": 1.8658028867694876
+        },
+        "raw_matched_m": {
+          "mae": 1.8658028867694876,
+          "max_abs": 5.351110496620675,
+          "n": 1535,
+          "p95_abs": 3.0938033624785004,
+          "rmse": 2.0561342041568493,
+          "signed_bias": 1.8658028867694876
+        },
+        "reference_high_angle_shorter_leg_m": {
+          "mae": 0.039029720418952266,
+          "max_abs": 0.21237141757626832,
+          "n": 128,
+          "p95_abs": 0.1422903660743093,
+          "rmse": 0.06124838993899242,
+          "signed_bias": 0.039029720418952266
+        },
+        "round1_admitted_raw_m": {
+          "mae": 1.8669316942455845,
+          "max_abs": 5.351110496620675,
+          "n": 1212,
+          "p95_abs": 3.2450965666066325,
+          "rmse": 2.061777430045822,
+          "signed_bias": 1.8669316942455845
+        },
+        "round1_heading_rejected_gate_retained_raw_m": {
+          "mae": 1.7543682731785386,
+          "max_abs": 3.0694074004281897,
+          "n": 140,
+          "p95_abs": 2.859074606108426,
+          "rmse": 1.9173660046378993,
+          "signed_bias": 1.7543682731785386
+        },
+        "round1_heading_rejected_raw_m": {
+          "mae": 1.7543682731785386,
+          "max_abs": 3.0694074004281897,
+          "n": 140,
+          "p95_abs": 2.859074606108426,
+          "rmse": 1.9173660046378993,
+          "signed_bias": 1.7543682731785386
+        },
+        "round1_held_common_m": {
+          "mae": 2.084329960610372,
+          "max_abs": 16.912860330772702,
+          "n": 1535,
+          "p95_abs": 3.366606667079009,
+          "rmse": 2.4551548578961047,
+          "signed_bias": 2.084329960610372
+        },
+        "round1_terminal_signed_error_m": {
+          "mae": 2.2702944480506924,
+          "max_abs": 5.845461021056565,
+          "n": 10,
+          "p95_abs": 5.845461021056565,
+          "rmse": 3.012467801564832,
+          "signed_bias": 2.0213808285705746
+        },
+        "round1_terminal_signed_error_pct": {
+          "mae": 1.2724156856268174,
+          "max_abs": 3.493024828566952,
+          "n": 10,
+          "p95_abs": 3.493024828566952,
+          "rmse": 1.5927578386997037,
+          "signed_bias": 1.0883458341630263
+        }
+      }
+    }
+  },
+  "input_sha256": "53b93263c010916ff46f9d66f86735bf1554800009ee6278ead116b46362d7b7",
+  "integrated_runs": 0,
+  "masked_resampling": {
+    "TuWienBike:phase_code_masked": {
+      "counts": {
+        "bracketed_withheld": 20,
+        "brackets_with_reference_endpoints": 9,
+        "grid_origin_future_of_tick": 6,
+        "grid_origin_future_of_withheld_epoch": 5,
+        "withheld": 20
+      },
+      "metrics": {
+        "author_nearest_path_signed_error_m": {
+          "mae": 4.387722082796237,
+          "max_abs": 29.621157004954668,
+          "n": 9,
+          "p95_abs": 29.621157004954668,
+          "rmse": 10.139876720375462,
+          "signed_bias": 2.300574845945159
+        },
+        "bracket_duration_s": {
+          "mae": 2.9351000000000003,
+          "max_abs": 3.013,
+          "n": 10,
+          "p95_abs": 3.013,
+          "rmse": 2.9376083299173836,
+          "signed_bias": 2.9351000000000003
+        },
+        "causal_last_fix_error_m": {
+          "mae": 7.642575028730775,
+          "max_abs": 23.456886606762243,
+          "n": 20,
+          "p95_abs": 19.096990983443497,
+          "rmse": 10.109809310931507,
+          "signed_bias": 7.642575028730775
+        },
+        "grid_error_m": {
+          "mae": 7.423110952211865,
+          "max_abs": 23.456886606762243,
+          "n": 20,
+          "p95_abs": 19.096990983443497,
+          "rmse": 9.94023991634668,
+          "signed_bias": 7.423110952211865
+        },
+        "grid_error_on_s2_support_m": {
+          "mae": 7.423110952211865,
+          "max_abs": 23.456886606762243,
+          "n": 20,
+          "p95_abs": 19.096990983443497,
+          "rmse": 9.94023991634668,
+          "signed_bias": 7.423110952211865
+        },
+        "round1_s2_error_m": {
+          "mae": 4.582926237411326,
+          "max_abs": 13.48665146033767,
+          "n": 20,
+          "p95_abs": 12.522267572645315,
+          "rmse": 5.979084276852448,
+          "signed_bias": 4.582926237411326
+        }
+      }
+    },
+    "TuWienBike:phase_masked": {
+      "counts": {
+        "bracketed_withheld": 8,
+        "brackets_with_reference_endpoints": 4,
+        "grid_origin_future_of_tick": 4,
+        "grid_origin_future_of_withheld_epoch": 3,
+        "withheld": 8
+      },
+      "metrics": {
+        "author_nearest_path_signed_error_m": {
+          "mae": 0.057128335672865765,
+          "max_abs": 0.15650207653943501,
+          "n": 4,
+          "p95_abs": 0.15650207653943501,
+          "rmse": 0.08151241395824751,
+          "signed_bias": 0.03455256516853932
+        },
+        "bracket_duration_s": {
+          "mae": 3.0315000000000003,
+          "max_abs": 3.113,
+          "n": 4,
+          "p95_abs": 3.113,
+          "rmse": 3.0318887677485797,
+          "signed_bias": 3.0315000000000003
+        },
+        "causal_last_fix_error_m": {
+          "mae": 3.356711475398908,
+          "max_abs": 4.783247868007005,
+          "n": 8,
+          "p95_abs": 4.783247868007005,
+          "rmse": 3.5408873534042864,
+          "signed_bias": 3.356711475398908
+        },
+        "grid_error_m": {
+          "mae": 3.3738627129216865,
+          "max_abs": 4.783247868007005,
+          "n": 8,
+          "p95_abs": 4.783247868007005,
+          "rmse": 3.5578969635756135,
+          "signed_bias": 3.3738627129216865
+        },
+        "grid_error_on_s2_support_m": {
+          "mae": 3.3738627129216865,
+          "max_abs": 4.783247868007005,
+          "n": 8,
+          "p95_abs": 4.783247868007005,
+          "rmse": 3.5578969635756135,
+          "signed_bias": 3.3738627129216865
+        },
+        "round1_s2_error_m": {
+          "mae": 3.3794193339960037,
+          "max_abs": 4.7832478658659845,
+          "n": 8,
+          "p95_abs": 4.7832478658659845,
+          "rmse": 3.561956319470762,
+          "signed_bias": 3.3794193339960037
+        }
+      }
+    }
+  },
+  "per_session_distance_and_retention": [
+    {
+      "cohort": "TuWienWalk",
+      "cycle_gate_kept": 122,
+      "cycle_gate_only_path_m": 135.6616457913638,
+      "id": "walking/TuWienWalk/01",
+      "offered": 122,
+      "reference_m": 135.22780482554046,
+      "round1_admitted": 99,
+      "round1_terminal_m": 133.98323672813987
+    },
+    {
+      "cohort": "TuWienWalk",
+      "cycle_gate_kept": 88,
+      "cycle_gate_only_path_m": 133.9759372482992,
+      "id": "walking/TuWienWalk/02",
+      "offered": 88,
+      "reference_m": 132.4452796890494,
+      "round1_admitted": 88,
+      "round1_terminal_m": 134.1258361582538
+    },
+    {
+      "cohort": "TuWienWalk",
+      "cycle_gate_kept": 241,
+      "cycle_gate_only_path_m": 331.58427795932226,
+      "id": "walking/TuWienWalk/03",
+      "offered": 241,
+      "reference_m": 326.2641098218837,
+      "round1_admitted": 229,
+      "round1_terminal_m": 331.6236177435287
+    },
+    {
+      "cohort": "TuWienWalk",
+      "cycle_gate_kept": 135,
+      "cycle_gate_only_path_m": 49.456349620806144,
+      "id": "walking/TuWienWalk/04",
+      "offered": 135,
+      "reference_m": 44.73313673939638,
+      "round1_admitted": 35,
+      "round1_terminal_m": 45.02202395051977
+    },
+    {
+      "cohort": "TuWienWalk",
+      "cycle_gate_kept": 182,
+      "cycle_gate_only_path_m": 169.6621560115695,
+      "id": "walking/TuWienWalk/05",
+      "offered": 182,
+      "reference_m": 167.35650294625322,
+      "round1_admitted": 153,
+      "round1_terminal_m": 167.54158475484832
+    },
+    {
+      "cohort": "TuWienWalk",
+      "cycle_gate_kept": 122,
+      "cycle_gate_only_path_m": 140.46975239205503,
+      "id": "walking/TuWienWalk/06",
+      "offered": 122,
+      "reference_m": 135.22780482554046,
+      "round1_admitted": 101,
+      "round1_terminal_m": 138.26505812107985
+    },
+    {
+      "cohort": "TuWienWalk",
+      "cycle_gate_kept": 88,
+      "cycle_gate_only_path_m": 133.87291188316723,
+      "id": "walking/TuWienWalk/07",
+      "offered": 88,
+      "reference_m": 132.4452796890494,
+      "round1_admitted": 88,
+      "round1_terminal_m": 134.02269552282488
+    },
+    {
+      "cohort": "TuWienWalk",
+      "cycle_gate_kept": 241,
+      "cycle_gate_only_path_m": 329.33302055956085,
+      "id": "walking/TuWienWalk/08",
+      "offered": 241,
+      "reference_m": 326.2641098218837,
+      "round1_admitted": 231,
+      "round1_terminal_m": 329.6768350049974
+    },
+    {
+      "cohort": "TuWienWalk",
+      "cycle_gate_kept": 135,
+      "cycle_gate_only_path_m": 59.62128438774057,
+      "id": "walking/TuWienWalk/09",
+      "offered": 135,
+      "reference_m": 44.73313673939638,
+      "round1_admitted": 38,
+      "round1_terminal_m": 44.80462437844978
+    },
+    {
+      "cohort": "TuWienWalk",
+      "cycle_gate_kept": 181,
+      "cycle_gate_only_path_m": 177.7426661247407,
+      "id": "walking/TuWienWalk/10",
+      "offered": 181,
+      "reference_m": 167.34667825005764,
+      "round1_admitted": 150,
+      "round1_terminal_m": 173.1921392711142
+    },
+    {
+      "cohort": "Hervanta",
+      "cycle_gate_kept": 61,
+      "cycle_gate_only_path_m": 0.7759140794106207,
+      "id": "walking/Hervanta/01",
+      "offered": 61,
+      "reference_m": 0,
+      "round1_admitted": 2,
+      "round1_terminal_m": 0
+    },
+    {
+      "cohort": "Hervanta",
+      "cycle_gate_kept": 61,
+      "cycle_gate_only_path_m": 0.0,
+      "id": "walking/Hervanta/02",
+      "offered": 61,
+      "reference_m": 0,
+      "round1_admitted": 1,
+      "round1_terminal_m": 0
+    },
+    {
+      "cohort": "Hervanta",
+      "cycle_gate_kept": 61,
+      "cycle_gate_only_path_m": 0.28041599111076493,
+      "id": "walking/Hervanta/03",
+      "offered": 61,
+      "reference_m": 0,
+      "round1_admitted": 1,
+      "round1_terminal_m": 0
+    },
+    {
+      "cohort": "TuWienBike:phase_native",
+      "cycle_gate_kept": 102,
+      "cycle_gate_only_path_m": 47.10985881609661,
+      "id": "cycling/phase/dataset_04/Google Pixel 7 Pro",
+      "offered": 102,
+      "reference_m": 43.74444265242548,
+      "round1_admitted": 18,
+      "round1_terminal_m": 43.69863724167065
+    },
+    {
+      "cohort": "TuWienBike:phase_masked",
+      "cycle_gate_kept": 100,
+      "cycle_gate_only_path_m": 46.96171174474423,
+      "id": "cycling/masked/phase/dataset_04/Google Pixel 7 Pro",
+      "offered": 100,
+      "reference_m": 43.74444265242548,
+      "round1_admitted": 18,
+      "round1_terminal_m": 43.69863724167065
+    },
+    {
+      "cohort": "TuWienBike:phase_code_native",
+      "cycle_gate_kept": 337,
+      "cycle_gate_only_path_m": 267.9558869302426,
+      "id": "cycling/phase_code/dataset_04/Google Pixel 7 Pro",
+      "offered": 337,
+      "reference_m": 257.94711222047954,
+      "round1_admitted": 111,
+      "round1_terminal_m": 257.50569024348476
+    },
+    {
+      "cohort": "TuWienBike:phase_code_masked",
+      "cycle_gate_kept": 333,
+      "cycle_gate_only_path_m": 267.9261434132504,
+      "id": "cycling/masked/phase_code/dataset_04/Google Pixel 7 Pro",
+      "offered": 333,
+      "reference_m": 257.94711222047954,
+      "round1_admitted": 108,
+      "round1_terminal_m": 257.4787142102741
+    },
+    {
+      "cohort": "TuWienBike:phase_code_native",
+      "cycle_gate_kept": 136,
+      "cycle_gate_only_path_m": 239.9423347836492,
+      "id": "cycling/phase_code/dataset_05/Google Pixel 7 Pro",
+      "offered": 142,
+      "reference_m": 97.4457904697526,
+      "round1_admitted": 39,
+      "round1_terminal_m": 195.03891311752534
+    },
+    {
+      "cohort": "TuWienBike:phase_code_masked",
+      "cycle_gate_kept": 136,
+      "cycle_gate_only_path_m": 239.9423347836492,
+      "id": "cycling/masked/phase_code/dataset_05/Google Pixel 7 Pro",
+      "offered": 139,
+      "reference_m": 97.4457904697526,
+      "round1_admitted": 41,
+      "round1_terminal_m": 219.69511261317456
+    },
+    {
+      "cohort": "TuWienBike:phase_code_native",
+      "cycle_gate_kept": 154,
+      "cycle_gate_only_path_m": 96.42772723624178,
+      "id": "cycling/phase_code/dataset_05/Google Pixel 9 Pro",
+      "offered": 154,
+      "reference_m": 96.67591247478515,
+      "round1_admitted": 33,
+      "round1_terminal_m": 87.86237916332868
+    },
+    {
+      "cohort": "TuWienBike:phase_code_masked",
+      "cycle_gate_kept": 152,
+      "cycle_gate_only_path_m": 96.42772723624178,
+      "id": "cycling/masked/phase_code/dataset_05/Google Pixel 9 Pro",
+      "offered": 152,
+      "reference_m": 96.67591247478515,
+      "round1_admitted": 33,
+      "round1_terminal_m": 87.86237916332868
+    },
+    {
+      "cohort": "TuWienBike:phase_code_native",
+      "cycle_gate_kept": 163,
+      "cycle_gate_only_path_m": 91.190209038421,
+      "id": "cycling/phase_code/dataset_05/Xiaomi 15T Pro",
+      "offered": 163,
+      "reference_m": 101.14796613402315,
+      "round1_admitted": 34,
+      "round1_terminal_m": 87.01953062811428
+    },
+    {
+      "cohort": "TuWienBike:phase_code_masked",
+      "cycle_gate_kept": 161,
+      "cycle_gate_only_path_m": 91.190209038421,
+      "id": "cycling/masked/phase_code/dataset_05/Xiaomi 15T Pro",
+      "offered": 161,
+      "reference_m": 101.14796613402315,
+      "round1_admitted": 34,
+      "round1_terminal_m": 87.01953062811428
+    },
+    {
+      "cohort": "TuWienBike:phase_native",
+      "cycle_gate_kept": 288,
+      "cycle_gate_only_path_m": 58.975161549852515,
+      "id": "cycling/phase/dataset_06/Google Pixel 7 Pro",
+      "offered": 288,
+      "reference_m": 44.59057139398898,
+      "round1_admitted": 12,
+      "round1_terminal_m": 43.53232808525004
+    },
+    {
+      "cohort": "TuWienBike:phase_masked",
+      "cycle_gate_kept": 286,
+      "cycle_gate_only_path_m": 58.97291700901572,
+      "id": "cycling/masked/phase/dataset_06/Google Pixel 7 Pro",
+      "offered": 286,
+      "reference_m": 44.59057139398898,
+      "round1_admitted": 12,
+      "round1_terminal_m": 43.53232808525004
+    },
+    {
+      "cohort": "TuWienBike:phase_code_native",
+      "cycle_gate_kept": 489,
+      "cycle_gate_only_path_m": 352.13584365645795,
+      "id": "cycling/phase_code/dataset_06/Google Pixel 7 Pro",
+      "offered": 489,
+      "reference_m": 340.132935360115,
+      "round1_admitted": 134,
+      "round1_terminal_m": 336.6296957577448
+    },
+    {
+      "cohort": "TuWienBike:phase_code_masked",
+      "cycle_gate_kept": 487,
+      "cycle_gate_only_path_m": 352.13472439264166,
+      "id": "cycling/masked/phase_code/dataset_06/Google Pixel 7 Pro",
+      "offered": 487,
+      "reference_m": 340.132935360115,
+      "round1_admitted": 134,
+      "round1_terminal_m": 336.6296957577448
+    },
+    {
+      "cohort": "TuWienBike:phase_native",
+      "cycle_gate_kept": 295,
+      "cycle_gate_only_path_m": 72.06278800173338,
+      "id": "cycling/phase/dataset_06/Google Pixel 9 Pro",
+      "offered": 295,
+      "reference_m": 44.59057139398898,
+      "round1_admitted": 13,
+      "round1_terminal_m": 47.5747785109528
+    },
+    {
+      "cohort": "TuWienBike:phase_masked",
+      "cycle_gate_kept": 293,
+      "cycle_gate_only_path_m": 72.02344686854921,
+      "id": "cycling/masked/phase/dataset_06/Google Pixel 9 Pro",
+      "offered": 293,
+      "reference_m": 44.59057139398898,
+      "round1_admitted": 13,
+      "round1_terminal_m": 47.5747785109528
+    },
+    {
+      "cohort": "TuWienBike:phase_code_native",
+      "cycle_gate_kept": 494,
+      "cycle_gate_only_path_m": 366.68596750245894,
+      "id": "cycling/phase_code/dataset_06/Google Pixel 9 Pro",
+      "offered": 494,
+      "reference_m": 340.132935360115,
+      "round1_admitted": 127,
+      "round1_terminal_m": 340.5455222202184
+    },
+    {
+      "cohort": "TuWienBike:phase_code_masked",
+      "cycle_gate_kept": 491,
+      "cycle_gate_only_path_m": 366.6102840551029,
+      "id": "cycling/masked/phase_code/dataset_06/Google Pixel 9 Pro",
+      "offered": 491,
+      "reference_m": 340.132935360115,
+      "round1_admitted": 127,
+      "round1_terminal_m": 340.5455222202184
+    },
+    {
+      "cohort": "TuWienBike:phase_native",
+      "cycle_gate_kept": 263,
+      "cycle_gate_only_path_m": 55.39447428570501,
+      "id": "cycling/phase/dataset_06/Xiaomi 15T Pro",
+      "offered": 263,
+      "reference_m": 44.59057139398898,
+      "round1_admitted": 16,
+      "round1_terminal_m": 47.97074666533795
+    },
+    {
+      "cohort": "TuWienBike:phase_masked",
+      "cycle_gate_kept": 261,
+      "cycle_gate_only_path_m": 55.39447428570501,
+      "id": "cycling/masked/phase/dataset_06/Xiaomi 15T Pro",
+      "offered": 261,
+      "reference_m": 44.59057139398898,
+      "round1_admitted": 16,
+      "round1_terminal_m": 47.97074666533795
+    },
+    {
+      "cohort": "TuWienBike:phase_code_native",
+      "cycle_gate_kept": 360,
+      "cycle_gate_only_path_m": 348.1441264489337,
+      "id": "cycling/phase_code/dataset_06/Xiaomi 15T Pro",
+      "offered": 360,
+      "reference_m": 340.132935360115,
+      "round1_admitted": 109,
+      "round1_terminal_m": 341.0390755593372
+    },
+    {
+      "cohort": "TuWienBike:phase_code_masked",
+      "cycle_gate_kept": 358,
+      "cycle_gate_only_path_m": 348.1441264489337,
+      "id": "cycling/masked/phase_code/dataset_06/Xiaomi 15T Pro",
+      "offered": 358,
+      "reference_m": 340.132935360115,
+      "round1_admitted": 109,
+      "round1_terminal_m": 341.0390755593372
+    },
+    {
+      "cohort": "TuWienBike:phase_code_native",
+      "cycle_gate_kept": 146,
+      "cycle_gate_only_path_m": 584.4342320633151,
+      "id": "cycling/phase_code/dataset_07/Google Pixel 7 Pro",
+      "offered": 147,
+      "reference_m": 623.0231256250013,
+      "round1_admitted": 142,
+      "round1_terminal_m": 585.0101489368942
+    },
+    {
+      "cohort": "TuWienBike:phase_code_masked",
+      "cycle_gate_kept": 144,
+      "cycle_gate_only_path_m": 584.4224837150975,
+      "id": "cycling/masked/phase_code/dataset_07/Google Pixel 7 Pro",
+      "offered": 145,
+      "reference_m": 623.0231256250013,
+      "round1_admitted": 142,
+      "round1_terminal_m": 584.9998860557354
+    },
+    {
+      "cohort": "TuWienBike:phase_code_native",
+      "cycle_gate_kept": 148,
+      "cycle_gate_only_path_m": 585.395073700865,
+      "id": "cycling/phase_code/dataset_07/Google Pixel 9 Pro",
+      "offered": 148,
+      "reference_m": 623.0231256250013,
+      "round1_admitted": 143,
+      "round1_terminal_m": 585.8630418252759
+    },
+    {
+      "cohort": "TuWienBike:phase_code_masked",
+      "cycle_gate_kept": 146,
+      "cycle_gate_only_path_m": 585.3773400995253,
+      "id": "cycling/masked/phase_code/dataset_07/Google Pixel 9 Pro",
+      "offered": 146,
+      "reference_m": 623.0231256250013,
+      "round1_admitted": 141,
+      "round1_terminal_m": 585.8452883826923
+    },
+    {
+      "cohort": "TuWienBike:phase_code_native",
+      "cycle_gate_kept": 148,
+      "cycle_gate_only_path_m": 581.431868501762,
+      "id": "cycling/phase_code/dataset_07/Xiaomi 15T Pro",
+      "offered": 148,
+      "reference_m": 623.0231256250013,
+      "round1_admitted": 144,
+      "round1_terminal_m": 581.965871132074
+    },
+    {
+      "cohort": "TuWienBike:phase_code_masked",
+      "cycle_gate_kept": 146,
+      "cycle_gate_only_path_m": 581.4271638926995,
+      "id": "cycling/masked/phase_code/dataset_07/Xiaomi 15T Pro",
+      "offered": 146,
+      "reference_m": 623.0231256250013,
+      "round1_admitted": 142,
+      "round1_terminal_m": 581.9611612592821
+    }
+  ],
+  "python": "3.11.17",
+  "reference_sha256": "1ba807774baa64d649e76da5e0c2bfeba4eed38b24aa3e57427bb307f5f111ff",
+  "round1_runtime_host_sha256": "84f28f0c72d137901bf286e74de75060814b73cb06206b80ac88f01495236b24",
+  "round1_variant_host_sha256": "bcc99df5f953ef5a2ef128ec8531330e83ccea4d50461b6b60f2676f0f53670c",
+  "runtime_control": "5ce3e8404de5d2a4ab85b13097134c138ec90552",
+  "scope": "Stand-alone source limbs and archived Round 1 comparisons. No runtime replacement.",
+  "vectors": {
+    "author_nearest_copies_future_fix_on_tie": "PASS",
+    "biljecki_confirmation_resume_missing_disruption": "PASS",
+    "cycle_gate_boundary_and_reanchor": "PASS",
+    "cycle_gate_rejects_supported_15_mps_fix": "PASS",
+    "lissner_boundary_and_missing": "PASS",
+    "speed_gate_cannot_separate_real_turn_from_position_error": "PASS"
+  }
+}

@@ -1,5 +1,7 @@
 # AETRON — Research Execution Status
 
+**Group A targeted improvement, Round 2 complete.** Retain executable `5ce3e84`. Reproduced source rules for Cycling outlier gating, sparse resampling and GNSS stop confirmation on 41 registered windows. The speed gate traded lower held-position error for larger chord-distance error and lost supported fast cycling in a controlled fixture. The resampling did not recover path support, and the evaluated stop rule could confirm across an Aetron blackout. No candidate qualified for integration, so Round 1 remains the integrated Benchmark 1A evidence. Benchmark 1B is sealed and Benchmark 2 is NOT TESTED. [Selection table and results](GROUP_A_TARGETED_IMPROVEMENT_ROUND2_20261205.md)
+
 **GroupA Targeted Improvement Round1 complete — executable5ce3e84.** Initial selected candidate02d353c remains the reference configuration. Live/active-segment anchor input correction (genuine startup fallback preserved) changes no threshold/equation/model. One full1752-session1A completed; Isar/worker1752/1752 at1mm,254 affected outputs match component variant, Flutter1110 pass/6 skip, analyzer0, SwiftparsePASS,16 integrity tests. Target distance gains and Carintegrated/SHLstillness adverse outcomes are disclosed; recovery labels22 rows change while captured values/order/rawsteps remain invariant. No raw/audit byte-identity claim. [Required report](GROUP_A_TARGETED_IMPROVEMENT_20261205.md) · [New full receipt](benchmark_1a_group_a_round1_20261205.json). DEVELOPMENT CANDIDATE—NOT FROZEN;1B sealed,2 NOT TESTED,main/production unchanged.
 
 
