@@ -128,3 +128,28 @@ and [aggregate evidence](adaptive_distance_loss_audit_20261205.json). The Nantes
 2.1321646359m gains are valid co-timed GPS interval closures, not duplicate
 accounting. Caramaschi8_4 and3_8 losses are traced to missing/admitted spans and
 filtering; source/reference alignment limits are retained, not filled in.
+
+## Startup and clock-boundary follow-up
+
+GPS startup errors now report acquisition failure without assigning Indoor or
+authorizing fallback. Record immediately asks the same source arbiter, which
+keeps distance unavailable until an actual supported native/GPS observation.
+The real step-only startup replay asserts Uncertain (`detecting`) and unavailable
+before native evidence arrives. Source labels say Pedometer/No distance rather
+than presenting the fallback lane as an Indoor environment classification.
+The environment badge remains independent; layout and design tokens are unchanged.
+
+Record expires previous GPS support before processing a new capture. A recovery
+between the five-second deadline and the next periodic clock tick therefore
+requires the same two new captures as any other recovery. The independent RED
+case at500,1500,6600,7600,8600ms formerly credited9m; the corrected actual Record
+credits6m, reanchors after the outage, and preserves6m through finalization and
+the deterministic worker. The generated bridge rejects late GPS before clock or
+environment updates, so a late1500ms capture after2000ms cannot poison ownership.
+
+Final Software Verification: standard Flutter1122pass/6existing declared skips,
+analyzer0issues, actual Record29pass, Deno187pass, adaptive Python33pass and
+benchmark Python106pass. The additional broad historical external-data attempt
+had27missing-fixture failures and is explicitly not claimed as passing. Exact
+commands, log identities and limitations are retained in
+[the verification receipt](adaptive_correction_final_software_20261205.json).

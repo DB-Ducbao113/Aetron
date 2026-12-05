@@ -625,10 +625,8 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
         state = _sensorBootstrapper.applyGpsStartupFailure(
           state,
           e.toString().replaceAll('Exception: ', ''),
-          supportsStepFallback: _trackingEngine.supportsStepFallback(
-            state.activityType,
-          ),
         );
+        _reconcileDistanceSource();
         _refreshIndoorWatchdog();
         _startCalorieTimer();
       }
@@ -1618,6 +1616,10 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       }
       return;
     }
+
+    // Expire existing support before this capture can refresh it. Recovery
+    // must not depend on whether the periodic clock tick has already run.
+    _reconcileDistanceSource();
 
     final rawSample = TrajectoryRawSample(
       index: _rawPositionSequence++,

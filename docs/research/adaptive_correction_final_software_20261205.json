@@ -1,0 +1,42 @@
+{
+  "scope": "Software Verification; synthetic integrated Record tests are not physical observations",
+  "checks": {
+    "standard_flutter": {
+      "log": "/private/tmp/aetron-correction-standard-flutter.log",
+      "log_sha256": "8c8f782f5dfc38e3a5b5bc111041a4a3f05a64b41ac4f443e554a57c4a4603b3",
+      "result": "1122 passed;6 existing declared skips;0 failures"
+    },
+    "record_canonical": {
+      "log": "/private/tmp/aetron-correction-final-record.log",
+      "log_sha256": "77d1d03485146feea3f4654884503d447e9b0c65b8a483415625a8eee6865749",
+      "result": "29 passed;11 actual Record canonical fixtures regenerated"
+    },
+    "static_analysis": {
+      "log": "/private/tmp/aetron-correction-final-analyze.log",
+      "log_sha256": "6ee3bf81b0f9dd73f4cccd90d15c92915191d41603da510ec35d075143ba2386",
+      "result": "0 issues"
+    },
+    "deno_canonical_and_shared": {
+      "log": "/private/tmp/aetron-correction-final-deno.log",
+      "log_sha256": "2b09b2b44142b65c6af06f576c2df9a83b2ecf32bd760adcd9e4334d77232dc5",
+      "result": "187 passed;0 failures"
+    },
+    "adaptive_python": {
+      "log": "/private/tmp/aetron-correction-final-python.log",
+      "log_sha256": "4d7f4bd50d780d569bd5e57916b16147661d6ae516b6f582cdce5e7a021a13ac",
+      "result": "33 passed"
+    },
+    "benchmark_python": {
+      "log": "/private/tmp/aetron-correction-benchmark-final-tests.log",
+      "log_sha256": "e8d81489229363c8abeae4906d55f3c8626ace4ee79064fa58b86247c057cabe",
+      "result": "106 passed"
+    },
+    "historical_external_attempt": {
+      "log": "/private/tmp/aetron-correction-final-flutter.log",
+      "log_sha256": "bf7964517920678056d9f5a898ea8890de6302707e0e0dc5ddb9d278039dec59",
+      "result": "1123 passed;25 declared skips;27 failures for missing historical external assets/backups/CSV/model fixtures; not an accepted complete run"
+    }
+  },
+  "standard_command": "flutter test --no-pub --exclude-tags external-data --concurrency 4 --reporter expanded",
+  "external_test_policy": "Existing external-data tag unchanged. Missing historical private exports/backups and inactive neural assets were not downloaded, fabricated or marked passing. Selected public datasets separately validated and fully replayed after freeze."
+}

@@ -210,6 +210,47 @@ void main() {
   );
 
   testWidgets(
+    'Record expires GPS support before a recovery between clock ticks',
+    (tester) async {
+      final wallStart = tester.binding.clock.now();
+      Duration elapsed() => tester.binding.clock.now().difference(wallStart);
+      DateTime now() => origin.add(elapsed());
+      final result = await _replay(
+        tester,
+        {
+          'id': 'W05-recovery-ticker-boundary',
+          'mode': 'Running',
+          'events': [
+            {'kind': 'start_gps', 'receipt_ms': 0},
+            for (final t in [500, 1500, 6600, 7600, 8600])
+              {
+                'kind': 'gps',
+                'receipt_ms': t,
+                'capture_ms': t,
+                'lat': 10.0,
+                'lon': 106.0,
+                'speed_ms': 3.0,
+                'hacc_m': 5.0,
+              },
+            {'kind': 'stop', 'receipt_ms': 9000},
+          ],
+        },
+        origin,
+        defaults,
+        now,
+        elapsed,
+      );
+      final gps = (result['observations'] as List)
+          .cast<_Row>()
+          .where((r) => r['kind'] == 'gps')
+          .toList();
+      expect(gps[2]['source'], 'unavailable');
+      expect(gps.last['distance_m'], closeTo(6, 1e-10));
+    _writeCanonicalRecordFixture(result['worker_input'] as _Row);
+    },
+  );
+
+  testWidgets(
     'Record integrates filtered Running speed once and preserves separate map geometry',
     (tester) async {
       final wallStart = tester.binding.clock.now();
@@ -1286,7 +1327,8 @@ Future<_Row> _replay(
       final iodState = container.read(iodControllerProvider);
       final snapshot = iodState.latestSnapshot;
       if (kind == 'start_step_only') {
-        expect(state.recordingSource, 'step_fallback');
+        expect(state.recordingSource, 'unavailable');
+        expect(state.environmentHint, 'detecting');
       }
       if (kind == 'gps' && stateBefore.status == RecordingState.active) {
         expect(rawGps.last.timestamp, stamp(capture!));

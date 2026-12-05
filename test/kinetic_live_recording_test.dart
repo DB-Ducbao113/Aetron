@@ -11,14 +11,41 @@ void main() {
   Widget buildTestable(Widget child, {ThemeData? theme}) {
     return MaterialApp(
       theme: theme ?? KineticTheme.darkTheme,
-      home: Scaffold(
-        body: Center(child: child),
-      ),
+      home: Scaffold(body: Center(child: child)),
     );
   }
 
   group('KineticLiveTopBar Widget Tests', () {
-    testWidgets('renders running label and handles view mode toggle', (tester) async {
+    for (final (source, label) in [
+      ('step_fallback', 'Pedometer'),
+      ('unavailable', 'No distance'),
+    ]) {
+      testWidgets(
+        '$source displays measurement source without claiming Indoor',
+        (tester) async {
+          await tester.pumpWidget(
+            buildTestable(
+              KineticLiveTopBar(
+                activityType: 'running',
+                isOutdoor: false,
+                distanceSource: source,
+                isGpsWeak: true,
+                isAutoPaused: false,
+                isPaused: false,
+                isLargeMetricsMode: false,
+                isVi: false,
+                onToggleMetricsMode: () {},
+              ),
+            ),
+          );
+          expect(find.bySemanticsLabel(label), findsOneWidget);
+          expect(find.text('Indoor'), findsNothing);
+        },
+      );
+    }
+    testWidgets('renders running label and handles view mode toggle', (
+      tester,
+    ) async {
       bool toggled = false;
 
       await tester.pumpWidget(
@@ -46,7 +73,9 @@ void main() {
       expect(toggled, isTrue);
     });
 
-    testWidgets('renders auto-paused indicator when paused by algorithm', (tester) async {
+    testWidgets('renders auto-paused indicator when paused by algorithm', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         buildTestable(
           KineticLiveTopBar(
@@ -68,7 +97,9 @@ void main() {
   });
 
   group('KineticLiveMetricsHud Widget Tests', () {
-    testWidgets('renders hero distance, speed, pace, and time correctly', (tester) async {
+    testWidgets('renders hero distance, speed, pace, and time correctly', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         buildTestable(
           const SingleChildScrollView(
@@ -101,7 +132,9 @@ void main() {
       expect(find.text('Bước chân'), findsOneWidget);
     });
 
-    testWidgets('renders cycling cadence/speed correctly without step count', (tester) async {
+    testWidgets('renders cycling cadence/speed correctly without step count', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         buildTestable(
           const SingleChildScrollView(
@@ -156,49 +189,50 @@ void main() {
       await tester.pump();
       expect(pauseResumed, isTrue);
 
-      await tester.tap(
-        find.byIcon(BladeIcon.iconDataFor(BladeIconName.flag)),
-      );
+      await tester.tap(find.byIcon(BladeIcon.iconDataFor(BladeIconName.flag)));
       await tester.pump();
       expect(stopped, isTrue);
 
-      await tester.tap(
-        find.byIcon(BladeIcon.iconDataFor(BladeIconName.lock)),
-      );
+      await tester.tap(find.byIcon(BladeIcon.iconDataFor(BladeIconName.lock)));
       await tester.pump();
       expect(lockToggled, isTrue);
     });
 
-    testWidgets('renders streamlined dock in paused state with correct semantics and labels', (tester) async {
-      await tester.pumpWidget(
-        buildTestable(
-          KineticLiveControlDock(
-            isPaused: true,
-            isLocked: true,
-            isSaving: false,
-            canToggle: true,
-            isVi: true,
-            onPauseResume: () {},
-            onStop: () {},
-            onToggleLock: () {},
+    testWidgets(
+      'renders streamlined dock in paused state with correct semantics and labels',
+      (tester) async {
+        await tester.pumpWidget(
+          buildTestable(
+            KineticLiveControlDock(
+              isPaused: true,
+              isLocked: true,
+              isSaving: false,
+              canToggle: true,
+              isVi: true,
+              onPauseResume: () {},
+              onStop: () {},
+              onToggleLock: () {},
+            ),
           ),
-        ),
-      );
+        );
 
-      // In paused state, hero button label is TIẾP TỤC
-      expect(find.text('Tiếp tục'), findsOneWidget);
-      expect(
-        find.byIcon(BladeIcon.iconDataFor(BladeIconName.lock)),
-        findsOneWidget,
-      );
-      expect(find.bySemanticsLabel('Tiếp tục bài tập'), findsOneWidget);
-      expect(find.bySemanticsLabel('Mở khóa màn hình'), findsOneWidget);
-      expect(find.bySemanticsLabel('Kết thúc bài tập'), findsOneWidget);
-    });
+        // In paused state, hero button label is TIẾP TỤC
+        expect(find.text('Tiếp tục'), findsOneWidget);
+        expect(
+          find.byIcon(BladeIcon.iconDataFor(BladeIconName.lock)),
+          findsOneWidget,
+        );
+        expect(find.bySemanticsLabel('Tiếp tục bài tập'), findsOneWidget);
+        expect(find.bySemanticsLabel('Mở khóa màn hình'), findsOneWidget);
+        expect(find.bySemanticsLabel('Kết thúc bài tập'), findsOneWidget);
+      },
+    );
   });
 
   group('KineticMiniMetricsCard Widget Tests', () {
-    testWidgets('renders 4 core telemetry metrics and responds to tap', (tester) async {
+    testWidgets('renders 4 core telemetry metrics and responds to tap', (
+      tester,
+    ) async {
       bool expanded = false;
 
       await tester.pumpWidget(
@@ -240,7 +274,9 @@ void main() {
     });
   });
 
-  testWidgets('stop confirmation exposes one actionable label per button', (tester) async {
+  testWidgets('stop confirmation exposes one actionable label per button', (
+    tester,
+  ) async {
     final handle = tester.ensureSemantics();
     try {
       await tester.pumpWidget(
@@ -266,32 +302,37 @@ void main() {
   });
 
   group('KineticWorkoutStopSheet Widget Tests', () {
-    testWidgets('renders confirmation title, quick telemetry bento and actions in Vietnamese', (tester) async {
-      await tester.pumpWidget(
-        buildTestable(
-          const KineticWorkoutStopSheet(
-            distanceMeters: 3450,
-            durationSeconds: 1245,
-            caloriesBurned: 240,
-            speedKmh: 10.0,
-            activityType: 'running',
-            useMetricUnits: true,
-            isVi: true,
+    testWidgets(
+      'renders confirmation title, quick telemetry bento and actions in Vietnamese',
+      (tester) async {
+        await tester.pumpWidget(
+          buildTestable(
+            const KineticWorkoutStopSheet(
+              distanceMeters: 3450,
+              durationSeconds: 1245,
+              caloriesBurned: 240,
+              speedKmh: 10.0,
+              activityType: 'running',
+              useMetricUnits: true,
+              isVi: true,
+            ),
           ),
-        ),
-      );
+        );
 
-      expect(find.text('Bạn có chắc chắn muốn dừng?'), findsOneWidget);
-      expect(find.text('Quãng đường'), findsOneWidget);
-      expect(find.text('3.45'), findsOneWidget);
-      expect(find.text('KM'), findsOneWidget);
-      expect(find.text('Thời gian'), findsOneWidget);
-      expect(find.text('20:45'), findsOneWidget);
-      expect(find.text('Tiếp tục tập luyện'), findsOneWidget);
-      expect(find.text('Kết thúc & lưu bài tập'), findsOneWidget);
-    });
+        expect(find.text('Bạn có chắc chắn muốn dừng?'), findsOneWidget);
+        expect(find.text('Quãng đường'), findsOneWidget);
+        expect(find.text('3.45'), findsOneWidget);
+        expect(find.text('KM'), findsOneWidget);
+        expect(find.text('Thời gian'), findsOneWidget);
+        expect(find.text('20:45'), findsOneWidget);
+        expect(find.text('Tiếp tục tập luyện'), findsOneWidget);
+        expect(find.text('Kết thúc & lưu bài tập'), findsOneWidget);
+      },
+    );
 
-    testWidgets('renders in English and works with light theme', (tester) async {
+    testWidgets('renders in English and works with light theme', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         buildTestable(
           const KineticWorkoutStopSheet(
@@ -313,9 +354,10 @@ void main() {
       expect(find.text('Continue workout'), findsOneWidget);
       expect(find.text('Finish & save session'), findsOneWidget);
 
-      final titleWidget = tester.widget<Text>(find.text('Finish this workout?'));
+      final titleWidget = tester.widget<Text>(
+        find.text('Finish this workout?'),
+      );
       expect(titleWidget.style?.color != Colors.white, isTrue);
     });
   });
 }
-

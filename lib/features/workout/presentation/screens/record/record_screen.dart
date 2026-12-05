@@ -763,12 +763,12 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
       'walking' => panelIsVi ? 'Đi bộ' : 'Walking',
       _ => panelIsVi ? 'Tập luyện' : 'Workout',
     };
-    final panelIsOutdoor = state.trackingMode != kIndoorMode;
-    final panelGpsLabel = !panelIsOutdoor
-        ? (panelIsVi ? 'Trong nhà' : 'Indoor')
-        : state.isGpsSignalWeak
-        ? (panelIsVi ? 'GPS Yếu' : 'Weak GPS')
-        : (panelIsVi ? 'GPS Mạnh' : 'GPS Good');
+    final panelIsOutdoor = state.recordingSource == 'gps';
+    final panelGpsLabel = recordDistanceSourceLabel(
+      source: state.recordingSource,
+      isGpsWeak: state.isGpsSignalWeak,
+      isVi: panelIsVi,
+    );
     final panelGpsColor = !panelIsOutdoor
         ? context.kinetic.textSecondary
         : state.isGpsSignalWeak
@@ -900,7 +900,8 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
                 right: 14,
                 child: KineticLiveTopBar(
                   activityType: widget.activityType,
-                  isOutdoor: state.trackingMode != kIndoorMode,
+                  isOutdoor: state.recordingSource == 'gps',
+                  distanceSource: state.recordingSource,
                   isGpsWeak: state.isGpsSignalWeak,
                   isAutoPaused: state.isAutoPaused,
                   isPaused: state.status == RecordingState.paused,

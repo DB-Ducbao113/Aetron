@@ -546,24 +546,28 @@ void main() {
       },
     );
 
-    test('converts GPS startup failure into indoor fallback state', () {
-      final base = WorkoutSessionState(
-        status: RecordingState.initializing,
-        activityType: 'Running',
-        trackingMode: 'outdoor',
-      );
+    test(
+      'GPS startup failure cannot classify Indoor or authorize a source',
+      () {
+        final base = WorkoutSessionState(
+          status: RecordingState.initializing,
+          activityType: 'Running',
+          trackingMode: 'outdoor',
+        );
 
-      final updated = bootstrapper.applyGpsStartupFailure(
-        base,
-        'location_disabled',
-        supportsStepFallback: true,
-      );
+        final updated = bootstrapper.applyGpsStartupFailure(
+          base,
+          'location_disabled',
+        );
 
-      expect(updated.trackingMode, 'indoor');
-      expect(updated.recordingSource, 'step_fallback');
-      expect(updated.gpsFallbackActive, isTrue);
-      expect(updated.errorMessage, 'location_disabled');
-    });
+        expect(updated.trackingMode, 'outdoor');
+        expect(updated.environmentHint, 'detecting');
+        expect(updated.recordingSource, 'gps');
+        expect(updated.gpsFallbackActive, isFalse);
+        expect(updated.isGpsSignalWeak, isTrue);
+        expect(updated.errorMessage, 'location_disabled');
+      },
+    );
 
     test('keeps cycling GPS-based when GPS cannot start', () {
       final base = WorkoutSessionState(
@@ -576,7 +580,6 @@ void main() {
       final updated = bootstrapper.applyGpsStartupFailure(
         base,
         'location_disabled',
-        supportsStepFallback: false,
       );
 
       expect(updated.trackingMode, 'outdoor');

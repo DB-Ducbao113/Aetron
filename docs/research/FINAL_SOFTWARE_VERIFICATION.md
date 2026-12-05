@@ -1,3 +1,10 @@
+> **Final clock/startup follow-up:** standard Flutter1122pass/6existing skips/0fail,
+> actual Record29pass with11 regenerated canonical payloads, Deno187pass,
+> adaptive Python33pass, benchmark Python106pass, analyzer0issues.
+> [Exact verification receipt](adaptive_correction_final_software_20261205.json)
+> also retains the additional historical external-data attempt and its27 missing
+> fixture failures. No external failure is represented as a passed test.
+
 > **Current unified runtime correction:** [implementation and provenance](ADAPTIVE_TRACKING_CORRECTION_20261205.md) and [independent APPROVE](ADAPTIVE_RUNTIME_INDEPENDENT_REVIEW_20261205.md) supersede the earlier completion/configuration interpretation. Standard Flutter: **1119 pass /6 declared skips /0fail**; analyzer0issues; adaptive Python33pass; Deno186pass including newly generated real Record fallback archives and permanent tampering checks. The final small iOS-channel availability guard additionally passed45focused tests and independent29Record tests. Historical numerical benchmarks/builds below keep their original source identity; corrected benchmark/builds are next, not yet claimed complete.
 
 # Final engine software verification — 2026-12-05
