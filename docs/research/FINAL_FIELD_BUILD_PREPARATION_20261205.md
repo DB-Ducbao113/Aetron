@@ -1,3 +1,5 @@
+> **Current corrected builds:** runtime7e1d9e6e Android profile APK and unsigned iOS profile Runner.app both compile successfully. [Current identifiable receipt](ADAPTIVE_CORRECTED_BUILD_RECEIPT_20261205.json) records full source identity, fingerprint, artifact hashes, commands and logs. No install, physical test or deployment is claimed. Prior receipts below retain historical identity. iOS device distribution still needs owner account/provisioning.
+
 # Frozen-engine build preparation and verification
 
 The selected runtime is `f89db54fa75b651a094cb88951e5a23ed83c3d37`, including the owner-required native-count calibration denominator correction. All **362** frozen source-file hashes match the build checkout. Outdoor methods/parameters and dataset manifests are unchanged. The [current machine receipt](FINAL_FIELD_BUILD_RECEIPT_NATIVE_20261205.json) records commands, build identity, artifact hashes, raw-log hashes and limitations. The [earlier receipt](FINAL_FIELD_BUILD_RECEIPT_20261205.json) and its separate artifacts preserve the previous `4e83c0b3` identity. Physical installation and evaluation remain **NOT_TESTED**.
