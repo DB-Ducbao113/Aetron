@@ -1,0 +1,14 @@
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[box, text width=3.0cm] (source) {Source reproduction\\Published protocol, examples\\or author execution};
+  \node[sbox, text width=3.0cm, right=of source] (dev) {Benchmark 1A\\Exposed integrated replay\\and scoped improvements};
+  \node[ebox, text width=3.0cm, right=of dev] (hold) {Benchmark 1B\\Frozen independent\\system verification};
+  \node[ebox, text width=3.0cm, right=of hold] (field) {Benchmark 2\\Physical functionality\\and wheel comparison};
+  \node[box, text width=13.1cm, below=9mm of $(dev.south)!0.5!(hold.south)$] (test)
+      {Software evidence across all levels: units, source ownership, lifecycle, readback and regression};
+  \draw[arr] (source) -- (dev);
+  \draw[arr] (dev) -- (hold);
+  \draw[arr] (hold) -- (field);
+  \foreach \stage in {source,dev,hold,field} {
+    \draw[darr] (\stage.south |- test.north) -- (\stage.south);
+  }
+\end{tikzpicture}

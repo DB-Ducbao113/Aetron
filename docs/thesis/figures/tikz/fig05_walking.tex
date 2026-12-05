@@ -1,0 +1,16 @@
+\begin{tikzpicture}
+\node[box,text width=4cm] (gnss) at (-5,0) {Admitted GNSS\par distance while supported};
+\node[box,text width=4cm] (oak) at (0,0) {Accelerometer\par Forest Oak batch and support};
+\node[box,text width=4cm] (os) at (5,0) {Native step fallback\par optional iOS cumulative distance};
+\node[sbox,text width=4cm] (steps) at (0,-1.5) {Authorised step count};
+\node[sbox,text width=4cm] (dist) at (0,-3.1) {Fallback source priority\par Pratama, iOS distance, unavailable};
+\node[ebox,text width=4cm] (obs) at (-5,-1.5) {Stationary-supported or future Oak evidence stays observational};
+\node[box,text width=4cm] (result) at (0,-4.45) {Metrics and coverage\par separate route display};
+\draw[arr] (oak) -- (steps);
+\draw[arr] (os) -- (steps.north east);
+\draw[darr] (oak.west) -- (obs.north east);
+\draw[arr] (steps) -- (dist);
+\draw[arr] (os.south) |- node[pos=.65,above,font=\scriptsize] {iOS value} (dist.east);
+\draw[arr] (gnss.west) -- ++(-.2,0) |- (result.west);
+\draw[arr] (dist) -- (result);
+\end{tikzpicture}

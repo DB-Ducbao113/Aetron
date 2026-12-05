@@ -1,0 +1,10 @@
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+Smartphone fitness measurements depend on uncertain satellite observations, device handling, asynchronous sensor delivery and the availability of compatible pedestrian inputs. This thesis reconstructs Aetron as a source-traceable Core Engine for Walking, Running and Cycling. Its contribution comprises the selection, implementation, integration and evaluation of existing methods within an offline-first mobile architecture.
+
+The selected configuration combines admitted platform GNSS observations, Haversine distance, offline trajectory cleaning, display-only monotone cubic reconstruction, Forest Oak Walking counts and native Running counts. Walking step-distance uses a published height prior when its profile conditions hold. Native cumulative distance is used on eligible alternative pedestrian paths, with explicit unavailability when inputs are absent. Metric support, source ownership and raw custody are retained through local persistence and backend reconciliation. Published methods, platform contracts, mathematical definitions and application engineering are attributed separately.
+
+The latest integrated development replay completed 1,752 sessions and found client and worker distances agreeing within one millimetre. A targeted GNSS input-consistency correction improved some distance outcomes while worsening others, including the integrated Caramaschi cohort and SHL stillness classification. Missing-GNSS phone shaking continued to produce false Walking steps in 77 of 290 seated trials and 78 of 290 standing trials. These results describe exposed development data. Matched Running distance truth, final independent evaluation, physical iPhone evidence and physiological energy validation remain unavailable. The Core Engine remains a development candidate with an open freeze decision. Benchmark 1B is sealed and the physical protocol remains unexecuted.
+
+\noindent\textbf{Keywords}\quad smartphone fitness tracking, GNSS, step counting, reproducibility, sensor orchestration, measurement provenance.
+\clearpage

@@ -1,0 +1,18 @@
+\begin{tikzpicture}
+\node[sbox,text width=4.4cm] (raw) at (0,0) {Platform fixes and capture metadata};
+\node[box,text width=4.25cm] (admit) at (-2.55,-1.25) {Live admission};
+\node[box,text width=4.25cm] (batch) at (4.8,-1.25) {Offline batch cleaner\par Karney speeds for screening};
+\node[box,text width=4.2cm] (edges) at (-4.85,-2.9) {Eligible Haversine edges\par independent motion evidence};
+\node[box,text width=3.8cm] (live) at (0,-2.9) {Admitted marker\par optional stillness hold};
+\node[box,text width=4.25cm] (s2) at (4.8,-2.9) {Fritsch--Carlson S2\par eligible gaps only};
+\node[sbox,text width=4.2cm] (total) at (-4.85,-4.25) {Credited workout distance};
+\node[sbox,text width=4.2cm] (map) at (2.4,-4.25) {Map geometry};
+\draw[arr] (raw.west) -| (admit);
+\draw[arr] (raw.east) -| (batch);
+\draw[arr] (admit.south west) -- (edges.north);
+\draw[arr] (admit.south east) -- (live.north);
+\draw[arr] (batch) -- (s2);
+\draw[arr] (edges) -- (total);
+\draw[arr] (live) -- (map.north west);
+\draw[arr] (s2) -- (map.north east);
+\end{tikzpicture}

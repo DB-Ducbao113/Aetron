@@ -1,0 +1,15 @@
+\begin{tikzpicture}
+\node[box,text width=3.5cm] (start) at (-5,0) {Start and establish sensor support};
+\node[sbox,text width=3.5cm] (gps) at (0,0) {GNSS owns eligible edges};
+\node[box,text width=3.5cm] (cycle) at (5,0) {Cycling gap\par await GNSS};
+\node[sbox,text width=3.5cm] (step) at (0,-2.1) {Walking or Running\par eligible step-owned increment};
+\node[box,text width=3.5cm] (recover) at (-5,-2.1) {First supported recovery fix\par start new segment};
+\node[ebox,text width=3.5cm] (pause) at (5,-2.1) {Manual pause and resume\par reset continuity as needed};
+\draw[arr] (start) -- (gps);
+\draw[arr] (gps) -- node[above,font=\scriptsize] {gap in Cycling} (cycle);
+\draw[arr] (gps) -- node[right,font=\scriptsize] {eligible fallback} (step);
+\draw[arr] (step) -- node[above,font=\scriptsize] {GNSS returns} (recover);
+\draw[arr] (recover.north east) -- (gps.south west);
+\draw[darr] (gps.south east) -- (pause.north west);
+\draw[darr] (step) -- (pause);
+\end{tikzpicture}

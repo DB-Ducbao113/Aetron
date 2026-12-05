@@ -1,0 +1,20 @@
+\begin{tikzpicture}
+\node[sbox,text width=4.1cm,align=left] (work) at (0,0) {\textbf{LocalWorkout}\par unique session ID\par owner, metrics, route, coverage};
+\node[box,text width=4.1cm,align=left] (lgps) at (-5,0) {\textbf{LocalGPSPoint}\par session ID index\par capture, coordinates, source};
+\node[box,text width=4.1cm,align=left] (lstep) at (5,0) {\textbf{LocalStepInterval}\par session ID index\par interval, count, source};
+\node[sbox,text width=4.1cm,align=left] (cloud) at (0,-2) {\textbf{workout\_sessions}\par primary key ID, owner reference\par result and route metadata};
+\node[box,text width=4.1cm,align=left] (rgps) at (-5,-2) {\textbf{raw\_gps\_points}\par workout FK, capture, coordinates\par audit projection via GPS key};
+\node[box,text width=4.1cm,align=left] (rstep) at (5,-2) {\textbf{raw\_step\_intervals}\par workout FK and interval bounds\par count and source};
+\node[box,text width=4.1cm,align=left] (jobs) at (0,-4) {\textbf{Processing jobs}\par workout FK, job status};
+\node[box,text width=4.1cm,align=left] (logs) at (5,-4) {\textbf{Processing logs}\par workout FK, optional job FK};
+\draw[darr] (lgps) -- (work);
+\draw[darr] (lstep) -- (work);
+\draw[darr] (work) -- node[right,font=\scriptsize] {sync projection} (cloud);
+\draw[darr] (lgps) -- (rgps);
+\draw[darr] (lstep) -- (rstep);
+\draw[arr] (rgps) -- (cloud);
+\draw[arr] (rstep) -- (cloud);
+\draw[arr] (jobs) -- (cloud);
+\draw[arr] (logs) -- (jobs);
+\draw[arr] (logs.north west) -- (cloud.south east);
+\end{tikzpicture}

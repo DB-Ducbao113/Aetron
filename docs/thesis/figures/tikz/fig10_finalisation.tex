@@ -1,0 +1,14 @@
+\begin{tikzpicture}
+\node[box,text width=4.2cm] (stop) at (-4.9,0) {Stop command and sensor flush};
+\node[box,text width=4.2cm] (policy) at (0,0) {Resolve terminal metric policy and moving support};
+\node[sbox,text width=4.2cm] (session) at (4.9,0) {Terminal session\par totals, laps and coverage};
+\node[box,text width=4.2cm] (raw) at (-4.9,-1.55) {Raw GPS and step custody};
+\node[box,text width=4.2cm] (route) at (0,-1.55) {Eligible display reconstruction};
+\node[sbox,text width=4.2cm] (isar) at (4.9,-1.55) {Isar local-first write\par pending remote synchronisation};
+\draw[arr] (stop) -- (policy);
+\draw[arr] (policy) -- (session);
+\draw[arr] (stop) -- (raw);
+\draw[arr] (raw) -- (route);
+\draw[arr] (route) -- (isar);
+\draw[arr] (session) -- (isar);
+\end{tikzpicture}

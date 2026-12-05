@@ -1,0 +1,25 @@
+\chapter{Complete Work-Package Traceability}
+\label{app:A-traceability}
+The functional trace in Table~\ref{tab:appA-map} covers all sixteen work packages at the report snapshot. S denotes a published scientific method, P an official platform contract, M a mathematical or physical definition, and E application engineering. A mixed category identifies distinct responsibilities within a package. The classification does not transfer the provenance of one method to every rule in its caller~\cite{aetron2026integration,aetron2026literaturereview}.
+\small\setlength{\LTpre}{6pt}
+\begin{longtable}{L{0.24\textwidth}L{0.68\textwidth}}
+\caption{Work-package function, foundation, source conditions and implementation seam.}\label{tab:appA-map}\\
+\toprule Scope & Recorded evidence \\\midrule\endfirsthead
+\toprule Scope & Recorded evidence (continued) \\\midrule\endhead
+WP-01 Platform acquisition & [P] Coordinates, units, capture/receipt time and native optional fields. Implementation seam: Native/Dart adapters and platform contracts. \\
+WP-02 GNSS validation and offline cleaning & [P, S, E] Platform validity and MovingPandas OutlierCleaner. Live kinematic and stay rules interim. Implementation seam: Record admission and batch preprocessor. \\
+WP-03 Innovation and filters & [S, M] Piché NIS and covariance methods retained as diagnostics. Implementation seam: GNSS correction diagnostics. \\
+WP-04 Live position & [P, E] Accepted platform coordinates for W/R/C. Marker hold has separate interim support. Implementation seam: GpsSmoothingService acceptedGnss. \\
+WP-05 Canonical GNSS distance & [M, E] Haversine on owned edges. Different client/worker radii. Gap and edge rules interim. Implementation seam: WorkoutTrackingEngine and deterministic worker. \\
+WP-06 Display reconstruction & [S, E] Fritsch–Carlson region S2 on eligible gaps. Implementation seam: Trajectory reconstruction and finalizer. \\
+WP-07 Walking counts & [S, E] Forest Oak split streaming adaptation and native fallback. Implementation seam: ForestOakStepDetector and Walking adapter. \\
+WP-08 Running counts & [P] Native step authority. Xu remains observer. Implementation seam: StepTrackingService and native pedometer. \\
+WP-09 Nuisance suppression & [E, unresolved S] GNSS-supported controls and open no-GNSS false-step problem. Implementation seam: Record credit and candidate evidence. \\
+WP-10 Cadence & [P, M, E] Native scalar and supported count/time. Generic windows interim. Implementation seam: CadenceCalculatorService. \\
+WP-11 Pedestrian distance & [S, P, E] Walking Pratama prior or conditional Apple native distance, otherwise unavailable. Implementation seam: Record pedestrian lane. \\
+WP-12 Motion and lifecycle & [P, E, unresolved S] Independent accepted-fix stillness and bounded foreground Apple cue. Implementation seam: Motion accounting, timers and native cue service. \\
+WP-13 Environment context & [M, E, unresolved S] NOAA/USNO solar context and advisory classifier. Implementation seam: IodController and acquisition/classifier services. \\
+WP-14 Ownership and fallback & [E] GNSS-first exclusive distance lanes and recovery boundary. Implementation seam: Record orchestration. \\
+WP-15 Metrics and energy & [S, M, E] Exact support arithmetic, gross MET formula and conditional Compendium mapping. Implementation seam: Record, finalizer and common metrics. \\
+WP-16 Finalization and persistence & [E] Isar, PostgreSQL custody, polyline display cache and worker reconciliation. Implementation seam: Local/remote repositories and deterministic worker. \\
+\bottomrule\end{longtable}\normalsize

@@ -1,0 +1,67 @@
+\chapter{Introduction}
+\label{ch1:introduction}
+
+\section{Research Background}
+A smartphone fitness record combines observations acquired at different times and under different physical conditions. A satellite receiver estimates location and uncertainty, an accelerometer records specific force, and a platform pedometer reports accumulated steps. None of these observations alone determines the complete distance, duration and energy expenditure of a workout. The reliability of the resulting record depends on the measurement method and on how the application handles invalid values, missing channels, delayed delivery and source changes~\cite{groves2013principles,harle2013survey}.
+
+Walking, Running and Cycling present different measurement requirements. Walking can support a step-based distance estimate when an applicable height prior or native distance observation exists. Running requires its own eligible distance source, since a Walking coefficient has a different activity domain. Cycling uses geographic displacement in the present system and has no pedestrian distance lane. Indoor and outdoor conditions further affect availability, but an environmental label alone supplies neither a step measurement nor a path length.
+
+The initial Aetron prototype used activity rules, step-length approximations and environment classification to maintain recording continuity. Its Pre-Thesis Report documented an application demonstration and a preliminary comparison with commercial applications. The current work reconstructs its measurement foundations through explicit source selection and evaluation. The scientific contribution concerns the selection, implementation, integration and assessment of existing methods within one mobile application~\cite{aetron2026prethesis,aetron2026masterplan}.
+
+\section{Measurement Uncertainty and Reproducibility}
+\subsection{Satellite and Pedestrian Observations}
+GNSS observations are affected by the receiver, obstruction, multipath and acquisition conditions. Accumulating short coordinate displacements can amplify positional noise, while sparse sampling can shorten a curved route. A lower point-position error therefore does not guarantee a lower route-distance error~\cite{ranacher2016gpsdistance}. Reported uncertainty must be interpreted according to its platform contract. An absent speed or invalid accuracy value cannot establish stationarity.
+
+Pedestrian sensing introduces a different ambiguity. A periodic acceleration pattern can arise from walking or from handling a stationary phone. Counts may also be reported cumulatively after the represented movement. Step counting, cadence calculation and distance estimation consequently require distinct input and time-support contracts~\cite{straczkiewicz2023step,xu2022step,findling2014shakeunlock}. A step is one foot contact. A stride ordinarily contains a pair of successive steps, so stride references require an explicit conversion before comparison with a step-length estimate.
+
+\subsection{Existing Applications and Scientific Transparency}
+Commercial fitness applications demonstrate practical recording, route presentation and social workflows. Their public interfaces generally provide less information about the exact internal filters, coefficients and missingness decisions than is needed to reproduce an entire measurement pipeline~\cite{strava2026docs,nrc2024indoor}. Comparing their displayed summaries can support usability observations, but it cannot identify which numerical method caused a difference or replace independently measured ground truth.
+
+An undocumented empirical parameter creates a similar reproducibility problem in an academic prototype. A related publication can motivate a component without prescribing the particular threshold used by an application. This thesis therefore identifies published scientific algorithms, official platform contracts, standard mathematical definitions and Aetron engineering design separately. Published equations, coefficients, trained artifacts and processing conditions retain their original values. Unresolved measurement rules remain explicitly interim~\cite{aetron2026parameters}.
+
+\section{Problem Statement}
+The research problem is to construct a smartphone workout engine whose outputs remain interpretable from acquisition through final persistence. A usable solution must preserve one owner for each distance contribution, distinguish display reconstruction from measured distance, retain unavailable observations, and expose the evidence supporting each metric. It must also provide a repeatable evaluation that can reveal adverse effects as well as improvements.
+
+The application may contain verified arithmetic alongside an unresolved admission policy. A source-faithful detector may also fail on a nuisance condition outside its validated domain. These cases require precise status descriptions. Implementation, component locking, numerical reproduction, integration testing, scientific validation, configuration freezing and production deployment represent different achievements.
+
+\section{Research Objectives and Questions}
+\label{ch1:objectives}
+The objectives address traceability, integration and evaluation across the sixteen measurement and engineering functions.
+\begin{enumerate}[label=RO\arabic*.,leftmargin=3em]
+\item Select suitable existing published methods, official platform contracts, standard definitions or explicitly identified engineering designs for Walking, Running and Cycling.
+\item Implement and integrate the selected methods into an offline-first Core Engine with explicit measurement ownership and mutually exclusive distance sources.
+\item Establish numerical parameter provenance and disclose remaining interim assumptions.
+\item Assess component reproduction and numerical or behavioural parity against original publications and author implementations where available.
+\item Characterise the integrated development candidate using exposed datasets, diagnose weaknesses and support source-faithful targeted improvements.
+\item Define frozen-system independent verification and a physical-device protocol with independently measured reference distance, retaining their actual execution status.
+\end{enumerate}
+These objectives give rise to five research questions.
+\begin{enumerate}[label=RQ\arabic*.,leftmargin=3em]
+\item Which methods and platform contracts meet the application's sensor, causality, activity and licensing requirements?
+\item How can these methods maintain exclusive metric ownership, continuity and explicit unavailable states?
+\item To what extent do the implementations reproduce the original method or available reference code?
+\item How does the integrated development candidate behave on exposed recordings, and which components or interactions limit its performance?
+\item What further evidence is required to assess a frozen configuration on held-out recordings and physical-device trials?
+\end{enumerate}
+
+\section{Scope, Constraints and Report Snapshot}
+The evaluated implementation concerns iOS acquisition and a Flutter application supporting Walking, Running and Cycling. Android contracts are discussed where they affect shared code or public dataset interpretation. Public datasets, reference programs and host replays provide the existing scientific evidence. Physical validation is limited to the approved one-iPhone, three-record functional outing and cannot support population-level claims. The planned distance reference is a measuring wheel. No physiological energy reference has been collected~\cite{aetron2026fieldprotocol}.
+
+The report uses a source snapshot inspected on 5 December 2026. The literature review describes the initial coordinated configuration, while subsequent GNSS work contains a separately evaluated input-consistency correction. The latest runtime represented here is \snapshotRuntime. Its full development replay and the later diagnostic candidate comparisons retain distinct evidence scopes. Appendix~\ref{app:I-reproducibility} records the complete revisions and source discrepancies. The system status is \stDevCandidate. Benchmark 1B remains \stSealed, and Benchmark 2 remains \stNotTested.
+
+The current corpus lacks matched Running distance ground truth and host observations of Apple's cumulative pedestrian distance. Consequently, available software contracts do not establish physical Running fallback accuracy. Missing owner profile inputs also restrict Walking distance support. These constraints are retained throughout the evaluation.
+
+\section{Research Methodology}
+The study follows an evidence-driven design-science process~\cite{peffers2007dsrm,aetron2026masterplan}. Literature review and application criteria precede method selection. Eligibility considers provenance, reproducibility, sensor compatibility, activity conditions, causal feasibility, computational cost, reported performance and integration constraints. A verified standard mathematical method can satisfy a function without a tournament of alternatives.
+
+Selected scientific methods are implemented using their source equations and processing conditions, then checked against numerical or behavioural references. The integrated engine is evaluated on the exposed development corpus in Benchmark 1A. A measured weakness initiates a targeted component investigation with unrelated components fixed. A suitable replacement requires source compatibility, isolated evidence and affected integration checks. The improved configuration is then frozen before independent Benchmark 1B evaluation. Benchmark 2 assesses the installed application on physical hardware under its approved protocol.
+
+The present document reports completed stages and defines the pending stages. It incorporates existing receipts without executing additional benchmarks. Its account of source fidelity distinguishes Aetron's authority over interfaces, ownership and lifecycle from the provenance of scientific measurement parameters.
+
+\section{Expected and Demonstrated Contributions}
+The work provides an implementation map linking official sources to operational components, an activity-dependent architecture with exclusive distance lanes, and a parameter registry that exposes interim assumptions. It also contributes reproducible development evidence spanning local recording, Isar readback and worker reconciliation. The targeted GNSS correction demonstrates how a defect in input support can be diagnosed without changing a published coefficient~\cite{aetron2026roundone}.
+
+The findings include adverse outcomes. Missing-GNSS phone shaking continues to generate false Walking steps. Running reference distance remains unavailable, and several context and admission rules remain interim. These findings delimit the demonstrated contribution and identify the evidence required for final verification. Completion of a mobile implementation does not by itself establish measurement accuracy.
+
+\section{Thesis Organisation}
+Chapter~\ref{ch2:review} reviews the scientific and engineering foundations and synthesises the initial selection. Chapter~\ref{ch3:design} explains the source snapshot's branching architecture, equations, contracts and persistence. Chapter~\ref{ch4:evaluation} distinguishes reproduction, development evaluation, pending independent verification and physical evaluation. Chapter~\ref{ch5:conclusion} assesses the objectives and future evidence needs. The appendices supply work-package traceability, selection and parameter tables, reproduction and dataset inventories, protocol details, verification receipts and historical-report provenance.

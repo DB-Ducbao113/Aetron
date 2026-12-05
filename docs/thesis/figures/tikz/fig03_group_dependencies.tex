@@ -1,0 +1,13 @@
+\begin{tikzpicture}
+\node[sbox,text width=4.3cm] (a) at (-4.9,0) {Group A ($\mathrm{WP}$--01--06)\par fixes, edges and display geometry};
+\node[sbox,text width=4.3cm] (b) at (4.9,0) {Group B ($\mathrm{WP}$--07--11)\par steps, cadence and fallback distance};
+\node[box,text width=5.8cm] (c) at (0,-1.9) {Group C ($\mathrm{WP}$--12--14)\par scoped motion evidence and distance ownership};
+\node[sbox,text width=5.8cm] (d) at (0,-3.65) {Group D ($\mathrm{WP}$--15--16)\par metrics, custody and reconciliation};
+\node[ebox,text width=3.35cm] (badge) at (5.15,-2.85) {Environmental hint for presentation};
+\draw[arr] (a) -- (c.north west);
+\draw[arr] (b) -- (c.north east);
+\draw[arr] (c) -- (d);
+\draw[darr] (c.east) -- (badge.north west);
+\draw[darr] (a.south) |- (d.west);
+\draw[darr] (b.south east) -- ++(.25,-.3) |- (d.east);
+\end{tikzpicture}

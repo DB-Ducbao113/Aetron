@@ -1,0 +1,223 @@
+\chapter{Literature Review}\label{ch2:review}
+
+This chapter examines the measurement problem, published methods and platform contracts that informed the initial Aetron Core Engine. Groups A--D address four connected concerns: route measurement, pedestrian measurement, tracking context and workout metrics. The review uses the coordinated configuration documented in the initial literature review and distinguishes the subsequent live geometry correction from that configuration. The original studies, the executable sources and the Aetron evaluations therefore supply different kinds of evidence \cite{aetron2026literaturereview,aetron2026selection,aetron2026roundone}.
+
+\section{Smartphone-Based Fitness Tracking Foundations}\label{ch2:foundations}
+
+A smartphone fitness tracker estimates the motion of a person from measurements of a device. The distinction matters because the phone can move independently of the user and because the operating system may deliver observations irregularly. Global Navigation Satellite System (GNSS) observations supply geographic position, whereas accelerometers and gyroscopes measure device acceleration and angular rate, respectively. Native fitness services expose derived observations such as cumulative pedestrian counts or, on supported Apple devices, estimated distance and current cadence. These services offer useful measurements at application level, with internal algorithms and uncertainty representations that are largely proprietary \cite{groves2013principles,harle2013survey,applecorelocation,androidlocation,applecoremotion,androidstepcounter}.
+
+Walking introduces short, low-speed displacements that can be difficult to distinguish from GNSS drift. A regular hand motion can also create acceleration patterns resembling footfalls. Running uses pedestrian measurements but differs from Walking in gait, cadence, phone movement and the relation between the distance traversed and the time intervals represented by a native step batch. Cycling does not admit a pedestrian step-distance estimate. Its higher sustained speed and abrupt changes in direction expose errors caused by sparse position observations and outlier rejection. Across the three activities, the quality of a route estimate depends jointly on fix accuracy, temporal support and the definition of the reference path. Comparisons of alternative source signals are therefore most meaningful under matched activity and temporal support \cite{ranacher2016gpsdistance,brajdic2013walk,mattfeld2021pedeval,gjoreski2018shl,caramaschi2024outdoor6mwt}.
+
+Table~\ref{tab:ch2-foundations} distinguishes the role of a published measurement method from the role of a scientific definition, a platform service and an application decision. A component can combine these foundations. For example, the radius in a spherical distance calculation has a mathematical role, while the decision to credit only admitted edges belongs to the application. The source-fidelity rule preserves published equations, parameters and processing assumptions while requiring the engineering decisions that affect measurement to remain traceable. An unresolved numerical assumption retains its interim status \cite{aetron2026masterplan,aetron2026literaturereview}.
+
+\begin{table}[htbp]
+\centering
+\caption{Technical foundation classes and the evidence they support.}
+\label{tab:ch2-foundations}
+\small
+\begin{tabularx}{\textwidth}{@{}L{0.23\textwidth} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+Foundation & Example & Appropriate evidence \\
+\midrule
+Published scientific algorithm or reference & Forest Oak, Fritsch--Carlson interpolation, or the Adult Compendium & Original publication and, if available, pinned reference implementation, with conditions of use and reproduction evidence \\
+Official platform application programming interface & Native location events, cumulative pedometer observations and motion-activity flags & Documented semantics, supported fields, units, lifecycle, and actual delivery conditions \\
+Standard mathematical or physical definition & Spherical great-circle distance, elapsed rate, or civil twilight & Formula, constants, dimensional consistency and numerical verification \\
+Aetron system engineering & Exclusive distance attribution, timestamp normalisation and offline synchronisation & Data-flow, lifecycle, custody, fault and end-to-end integration evidence \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{GNSS Measurement and Route Processing}\label{ch2:gnss}
+
+\subsection{Acquisition, validity and live estimation}
+
+Core Location and Android Location expose timestamped coordinates and accuracy information. The API contracts establish the admissible coordinate domain and the semantics of available fields \cite{applecorelocation,applecorelocationhorizontalaccuracy,androidlocation,nga2014wgs84}. Capture time identifies the instant represented by an observation, while receipt time establishes when Aetron could first use it. This distinction permits chronological processing of delayed observations and helps prevent invalid observations from becoming route anchors. Horizontal accuracy is scalar metadata rather than a device-supplied east--north covariance matrix. In particular, Android's documented confidence convention does not establish the same statistical interpretation for Apple observations. Reported zero speed also requires valid supporting metadata when the application uses it as stillness evidence \cite{androidlocation,applecorelocation,aetron2026integration}.
+
+Kalman filtering combines a dynamical prediction with an observation model. An extended Kalman filter (EKF) linearises nonlinear state or observation equations locally. Its behaviour depends on the transition model and the specification of process and measurement covariance. Normalised innovation squared provides a consistency diagnostic by comparing an innovation with its model-based innovation covariance. Its statistical interpretation depends on appropriate uncertainty assumptions and a common coordinate frame for the innovation and covariance \cite{kalman1960filter,barshalom2001estimation,piche2016online}. The study retained the earlier heading EKF and Cartesian constant-velocity estimator as diagnostic comparators. The One Euro Filter also remained a comparator. Its derivative-dependent cut-off addresses a lag--jitter trade-off in an interactive motion signal, and the paper's evaluation does not establish a smartphone route-distance gain \cite{casiez2012oneeuro,aetron2026selection}.
+
+The selected live display source for Walking, Running and Cycling is the admitted platform coordinate, denoted \code{acceptedGnss}. Aetron applies separate data-admission and display policies around this identity mapping. Selection follows support from the documented platform input and the ability to verify the mapping independently of any covariance calibration. Live kinematic, quality and heading rules remain interim. The later integrated correction took its position, timing and prior leg from the active segment when available, retaining the startup fallback. This placed geometry on coherent capture support without adopting a new numerical threshold or filtering method. Later Round~2 experiments retained the resulting executable and reported candidates as component diagnostics \cite{aetron2026selection,aetron2026roundone,aetron2026roundtwo}.
+
+\subsection{Post-workout cleaning and geodesic computation}
+
+MovingPandas provides structures for timestamped trajectories. Its separately pinned \code{OutlierCleaner} supplies a batch statistical rule \cite{graser2019movingpandas,movingpandas2026code}. The selected native offline pass operates on a normalised view with strictly ordered unique timestamps. For consecutive fixes $p_{i-1},p_i$ at capture times $t_{i-1},t_i$, let $s_i=d_{\mathrm{WGS84}}(p_{i-1},p_i)/(t_i-t_{i-1})$ be implied speed in metres per second. The pinned implementation uses
+\begin{equation}
+v_{\max}=3Q_{0.95}(s_1,s_1,s_2,\ldots,s_{n-1}),
+\label{eq:ch2-movingpandas}
+\end{equation}
+where $Q_{0.95}$ is the 95th percentile and the initial speed is duplicated by the source's first-row convention. A candidate is compared with the last retained point. The full trace is needed to determine the percentile, which places the method after recording. Aetron keeps original raw arrivals and recomputes dependent geometry after cleaning. This scope differs from causal live admission and from batch stay rules, which retain their own evidence requirements \cite{movingpandas2026code,aetron2026literaturereview,aetron2026integration}.
+
+Karney's WGS84 inverse supplies ellipsoidal point-to-point distances for the implied speeds in this cleaner. The ellipsoid uses a semi-major axis of $6{,}378{,}137\,\mathrm{m}$ and reciprocal flattening $298.257223563$ \cite{karney2013geodesics,nga2014wgs84}. Native batch geometry can also use that inverse elsewhere with the existing rounding policy where specified. The cleaner's verified native Pass~2 computation uses unrounded distances. Neither role substitutes ellipsoidal distances for the spherical distances accumulated by the selected live measurement path. The web inverse and its near-antipodal support retain a separate open scope \cite{aetron2026selection,aetron2026literaturereview}.
+
+\subsection{Measured distance and display interpolation}
+
+For latitudes $\phi_1,\phi_2$ and longitude difference $\Delta\lambda$ in radians, the spherical distance used to accumulate admitted edges is
+\begin{align}
+a &= \sin^2\!\left(\frac{\phi_2-\phi_1}{2}\right)
+    +\cos\phi_1\cos\phi_2\sin^2\!\left(\frac{\Delta\lambda}{2}\right),\notag\\
+a' &= \min(1,\max(0,a)), \qquad
+d=2R\operatorname{atan2}(\sqrt{a'},\sqrt{1-a'}).
+\label{eq:ch2-haversine}
+\end{align}
+The clamp protects the trigonometric domain under finite-precision arithmetic. The client sets $R$ to $6{,}378{,}137\,\mathrm{m}$, the WGS84 semi-major axis used as a spherical radius, while the worker's independent audit primitive uses a mean-radius convention of $6{,}371{,}000\,\mathrm{m}$. For identical edges the client convention yields approximately 0.112\% larger distances. That difference is preserved and disclosed. Canonical client--worker agreement concerns reconciliation decisions and does not depend on identical audit radii \cite{sinnott1984haversine,nga2014wgs84,moritz2000grs80,aetron2026literaturereview}. Even with exact geometry, position jitter can inflate measured distance and sparse fixes can omit curved segments of a travelled path. Sampling and edge support therefore require empirical validation distinct from the mathematical formula \cite{ranacher2016gpsdistance,caramaschi2024outdoor6mwt}.
+
+Fritsch and Carlson constrain a piecewise cubic Hermite interpolant using endpoint derivatives relative to the local secant slope \cite{fritsch1980pchip}. Let $m_i,m_{i+1}$ be the shared knot derivatives on interval $i$ and let $\delta_i$ be its nonzero secant slope. The selected sufficient region $S_2$ limits nonnegative ratios $\alpha_i=m_i/\delta_i$ and $\beta_i=m_{i+1}/\delta_i$ to $\alpha_i^2+\beta_i^2\leq9$ after sign handling. Flat intervals require zero slopes. Aetron starts from Bessel slopes, applies the $S_2$ constraint to each coordinate as a function of time, and unwraps longitude within a segment before interpolation. Its $2$--$15\,\mathrm{s}$ eligible gap window is application policy. The interpolated points form display geometry and contribute zero canonical metres. Coordinate-wise monotonicity controls overshoot in each scalar and does not recover an unobserved physical path through a gap \cite{fritsch1980pchip,aetron2026integration,aetron2026literaturereview}. Linear interpolation provides a transparent chord comparator. More complex gap-filling models require a basis for supplying credible trajectory support before they can be considered a measurement source \cite{mccool2024gaps,aetron2026roundtwo}.
+
+\section{Pedestrian Measurement}\label{ch2:pedestrian}
+
+\subsection{Walking and Running step detection}
+
+Forest Oak identifies walking by its intensity, periodicity and persistence. It interpolates the three acceleration axes to a regular grid, forms vector magnitude and screens one-second epochs. A synchrosqueezed continuous wavelet transform concentrates periodic energy into frequency ridges, then compares candidate peaks with the walking frequency band and checks continuity across epochs. The pinned method uses a $10\,\mathrm{Hz}$ grid, a peak-to-peak activity screen of $0.3g$ (where $g$ denotes standard gravity), generalised Morse parameters $\beta=90$ and $\gamma=3$, the $1.4$--$2.3\,\mathrm{Hz}$ candidate band, and at least three consecutive one-second epochs for valid walking continuity \cite{straczkiewicz2023walking,straczkiewicz2023step,onnela2023oaksource}. These parameters describe a specific walking detector. A frequency estimate is accumulated over supported epochs to estimate a count, with the current Dart core accumulating exact increments on the source $0.05\,\mathrm{Hz}$ grid. This yields neither direct heel-strike observations nor evidence of all forms of walking \cite{aetron2026reproduction,aetron2026literaturereview}.
+
+The Walking path uses the Forest Oak adaptation with native operating-system fallback as supported. Its causal ten-second partition differs from uninterrupted author processing, and agreement against the split oracle does not establish equivalence against the full-bout method. Rhythmic non-locomotor movement can satisfy the available acceleration criteria. Genuine low-speed walking can also fail the regularity or frequency assumptions. These limitations condition the use of counts as evidence for cadence or distance, and the development ShakeUnlock cases leave nuisance suppression open \cite{findling2014shakeunlock,onnela2023oaksource,aetron2026b1a,aetron2026literaturereview}.
+
+Running gives step authority to the native cumulative counter. Apple Core Motion reports counts over a pedometer interval and may provide current cadence and cumulative distance. Android's \code{TYPE_STEP_COUNTER} reports a cumulative count with the timestamp of the last step covered by the event. A batched cumulative count gives an endpoint and an increment. It does not supply the timestamp of each constituent step. The application therefore treats resets, delayed delivery and pauses as lifecycle and attribution issues. The paper by Xu et al. uses acceleration filtering, frequency recognition, an adaptive threshold and a variable window. Aetron retains its adapted detector as an observer because the available reproduction fell short of the original unconstrained count result. Observer detections do not add official Running steps. Cycling has no pedestrian channel for workout distance \cite{applecoremotion,applecmpedometerdistance,androidstepcounter,xu2022step,aetron2026selection,aetron2026reproduction}.
+
+\subsection{Nuisance motion and eligible alternatives}
+
+Any method that relies on the periodic motion of a single handset faces a distinction between a moving person and a moving phone. The Oxford method provides a reproducible acceleration-only comparator, but the exposed stationary-shake experiments reported substantial nuisance detections. Verisense variants provide wrist-based cadence and step evidence from their intended instrumentation. An earlier Aetron experiment recorded adverse genuine-Walking outcomes without refitting. The later component-lock correction superseded a performance-only suitability rejection. These results remain historical empirical evidence, while current selection depends on compatible placement, input and source conditions. DePedo addresses periodic non-step motion explicitly, with the original trained artefact and reference conditions unavailable for a verified transfer \cite{salvi2018oxford,rowlands2022verisense,maylor2022verisense,shao2018depedo,aetron2026selection,aetron2026literaturereview}.
+
+SmartStep uses learned inertial features, and the later Robust SmartStep method adds a reconstruction-error filter for motion that differs from its learned gait patterns \cite{alabiad2022smartstep,sayyaf2025robustsmartstep}. The candidate has a plausible scientific purpose and executable author artefacts. Its input requires synchronised, calibrated three-axis acceleration and three-axis gyroscope samples. The available Aetron shake replay provides acceleration only, and the current application does not deliver equivalent inputs to the step pipeline. The licence record and iOS execution also require resolution. The published study's performance, the released summary and the separate per-row demo replay have distinct provenance. Agreement with the per-row artefact cannot resolve their count discrepancy or establish a paired nuisance-recovery test on the application \cite{aetron2026literaturereview,aetron2026reproduction}. These compatibility limits also explain why a foreground motion cue restricted to fully supported GNSS edges cannot be extended to suppress step batches during loss of GNSS.
+
+\subsection{Cadence and pedestrian distance}
+
+Cadence represents steps per minute. For $\Delta N$ observed steps in an interval of $\Delta t>0$ seconds, the rate is $60\Delta N/\Delta t$. An eligible Apple cadence field is already a source-derived rate in steps per second, so the application converts its units by multiplying by 60. A retained count window requires explicit time support, and its temporal smoothing, warm-up and inactivity rules remain interim where specified. The host cadence contract distinguishes missing or warming-up data from measured zero. This distinction limits inappropriate distance estimates and prevents the absence of a valid rate from being treated as observed inactivity \cite{applecoremotion,aetron2026integration,aetron2026literaturereview}.
+
+Step length denotes distance between consecutive foot contacts. Stride length denotes distance between successive contacts of the same foot and typically spans two steps \cite{taborri2016gait,zrenner2018running}. For eligible Walking with a valid owner-bound height $H$ in metres and a supported source category, the static step-length relation from Pratama et al., Eq.~(3), is
+\begin{equation}
+\ell_{\mathrm{step}}=kH,
+\qquad k=0.415\text{ for men},\quad k=0.413\text{ for women}.
+\label{eq:ch2-pratama}
+\end{equation}
+For a credited Walking batch, the pedestrian distance model multiplies its step count by this per-step estimate. The formula can use batched counts and does not require a measured gait frequency for each contact. It assumes constant step length and cannot capture individual pace variation. In the authors' corridor experiment it produced greater displacement error than the dynamic alternatives they tested under the same protocol \cite{pratama2012pdr}.
+
+Event-based alternatives use step intervals, individual inertial features or independent speed observations. Tian et al.'s method requires event-level timing and mode information, and foot-mounted Running systems and treadmill regressions assume different sensors or reference inputs \cite{tian2016multimode,zrenner2018running,malisoux2023runners}. Renaudin et al.'s source does not supply the required universal coefficient vector in a form verified for the application \cite{renaudin2012step,aetron2026literaturereview}. The current candidate therefore uses a valid cumulative Apple distance increment in Running and as the alternative to the profile-based estimate in Walking. Its accuracy remains a platform and device question. Android's native step-counter contract supplies no equivalent distance field. An unsupported pedestrian distance is reported as unavailable, while the step count may still be retained. Earlier empirically fitted Aetron coefficients do not define the current runtime \cite{applecmpedometerdistance,androidstepcounter,aetron2026selection,aetron2026integration}.
+
+\section[Environment Context and Tracking Orchestration]{Environment Context\\and Tracking Orchestration}\label{ch2:context}
+
+\subsection{Context, activity and measurement authority}
+
+Indoor/outdoor detection (IOD) estimates an environmental class. Motion activity describes the user's movement or the motion represented by the handset. Source selection determines which observations may support a workout measurement. These are separate decisions. For example, a person may stand still outdoors, walk indoors or ride through a covered section while GNSS remains usable. Atmospheric and built-environment effects, radio coverage and phone placement change the quality of a measurement without uniquely identifying the surrounding environment \cite{zhou2012iodetector,ashraf2018magio,bakirtzis2022ciod,dastagir2024deepiod,aetron2026literaturereview}.
+
+IODetector combines context signals, while later studies explore magnetic features or learned combinations of radio and inertial observations. The Cambridge IOD work provides a multi-sensor setting in which the sensor configuration and observation availability are part of the experimental design. DeepIOD similarly relies on a defined input configuration and trained artefacts. A source method that depends on light, radio measurements or a checkpoint unavailable to the target iOS path cannot be transferred simply by substituting static defaults. The current engine keeps its environment estimates advisory, and its interim classifier parameters and limited generalisation remain explicit. An unavailable feature abstains from that input role \cite{zhou2012iodetector,ashraf2018magio,bakirtzis2022ciod,dastagir2024deepiod,aetron2026selection,aetron2026literaturereview}.
+
+Apple's \code{CMMotionActivity} describes motion activity through flags, an event start date and an ordinal confidence value. Flags can coexist. A stopped vehicle, for example, can be both stationary and automotive \cite{applecmmotionactivity}. Aetron admits the foreground observation only as additional prospective stationary evidence for a contiguous GNSS edge, under its native and application receipt-time support requirements. It treats conflicting or missing cues as unavailable and retains the supporting evidence on-device. The integration does not use this source to decide the phone's indoor/outdoor classification, to suppress pedestrian batches, to control Auto-Pause or to switch the distance lane. This limited scope follows the available temporal support and platform lifecycle. GNSS short-stop discrimination remains an open measurement question. The stop classifier evaluated on the STAGA dataset uses a different timescale and context, while a multi-model motion estimator requires transition and observation assumptions appropriate to the available data \cite{aetron2026integration,aetron2026literaturereview,spang2022classifier,spang2022staga,blom1988imm,aetron2026roundtwo}.
+
+\subsection{Astronomical context}
+
+The National Oceanic and Atmospheric Administration (NOAA) spreadsheet, based on the astronomical calculations of Meeus, derives solar declination and the equation of time from the observation instant \cite{meeus1998astronomical,noaa2024solcalc}. With geographic latitude $\phi$, solar declination $\delta$ and local hour angle $H_s$, geometric solar elevation $h$ obeys
+\begin{equation}
+h=\arcsin\!\left(\sin\phi\sin\delta+\cos\phi\cos\delta\cos H_s\right).
+\label{eq:ch2-solar}
+\end{equation}
+Longitude and coordinated universal time (UTC) determine local solar time through the equation of time. In equation~\eqref{eq:ch2-solar}, angular variables are evaluated in radians. The US Naval Observatory (USNO) civil-twilight boundary occurs when the geometric solar centre is $6^\circ$ below the horizon \cite{usno2024twilight}. The app uses the boundary within the supported time and coordinate domain; the NOAA spreadsheet is specified for calendar years 1901--2099. Without valid position or time the corresponding context is unavailable. Solar elevation estimates potential daylight and does not determine indoor location or measured illumination \cite{noaa2024solcalc,usno2024twilight,aetron2026literaturereview}.
+
+\subsection{GNSS-first orchestration and exclusive distance lanes}
+
+Published GNSS and pedestrian dead reckoning (PDR) systems can combine both sources through a common stochastic state and uncertainty model \cite{rehman2020gnsspdr}. Aetron selects an application-level ownership policy in which each credited distance interval has at most one measurement source. Accepted GNSS edges own measured distance while adequately supported. Pedestrian observations may still contribute steps and available cadence during those epochs. During pedestrian fallback, the eligible distance increment is supplied by the method described in Section~\ref{ch2:pedestrian}. The first accepted GNSS fix on return establishes an anchor without crediting a chord across an outage already handled by the fallback path. The route can also identify a discontinuity for display. Cycling has no step-distance lane. This scheme controls duplicate credit and exposes missing support; it does not reconstruct indoor geographic motion or promise real-time continuity where observations are unavailable \cite{aetron2026selection,aetron2026integration,aetron2026roundone}.
+
+\section{Workout Metrics and Energy Estimation}\label{ch2:metrics}
+
+\subsection{Temporal support and conservation}
+
+Elapsed workout exposure and supported moving time address different questions. Aetron excludes manual pauses from the active duration and represents its supported moving intervals, confirmed stationary intervals and unknown intervals separately. For mutually exclusive clock support, the active time satisfies
+\begin{equation}
+t_{\mathrm{active}}=t_{\mathrm{moving}}+t_{\mathrm{stationary}}+t_{\mathrm{unknown}}.
+\label{eq:ch2-coverage}
+\end{equation}
+The application tracks this support with millisecond precision. Missing observations leave time unknown. A motion interval produced by an applicable detector may support an estimate of moving time and retains its provenance. Average rates then use a denominator applicable to the intended metric. For a matched distance $d$ in metres and duration $t$ in seconds, speed is $3.6d/t$ in kilometres per hour for $t>0$, and pace is $1000t/d$ in seconds per kilometre for $d>0$. A moving speed or pace requires distance supported by the same moving intervals. Cadence uses steps over its documented temporal support and applies only to activities with eligible pedestrian measurements. Aetron allocates cumulative distance and time over complete laps and any remainder; their totals must recover the applicable workout totals. Comparisons of the same metric across Record, Summary and History therefore require common availability and denominator rules alongside common unit conversion \cite{compendium2024units,aetron2026literaturereview,aetron2026integration}.
+
+\subsection{Metabolic equivalents and gross energy}
+
+A metabolic equivalent of task (MET) expresses the activity energy rate relative to a standard resting rate. The 2024 Adult Compendium compiles published energy-cost evidence and supplies discrete activity codes and MET values for adults aged 19--59 years \cite{herrmann2024compendium,compendium2024tables}. The companion workbook converts a supported activity's MET value and recorded body mass to an energy estimate. For mass $m$ in kilograms, matched duration $t$ in seconds and the standard workbook approximation of one kilocalorie per kilogram per hour at one MET, Aetron uses
+\begin{equation}
+E_{\mathrm{gross}}=\operatorname{MET}\,m\,\frac{t}{3600}\quad\text{in kilocalories}.
+\label{eq:ch2-energy}
+\end{equation}
+Gross energy includes the resting expenditure within the duration evaluated. Active or net expenditure concerns the energy above an appropriate resting baseline and is a different quantity. A population-average MET value and owner-reported mass do not constitute individual calorimetry \cite{herrmann2024compendium,compendium2024tables,compendium2024units}.
+
+The locked speed-to-MET scope uses the six exact Running intervals shown in Table~\ref{tab:ch2-met}. The present worker does not enforce the Compendium age range in the incoming profile contract, so even these locked intervals retain that input-applicability limit. The application uses the posted bounds without inserting new intervals. Surface, incline, equipment, drafting, carried load and effort can require other Compendium descriptors. Walking, Cycling and unmatched Running mappings retain the documented interim limits. At finalisation, a qualified body-mass value must belong to the workout owner, and the Compendium-distance path requires aligned GNSS edge and time support. The estimate is unavailable where the required evidence is absent. This controls attribution and missingness without claiming that the remaining individual variation can be estimated from the phone \cite{herrmann2024compendium,compendium2024tables,aetron2026selection,aetron2026integration}.
+
+\begin{table}[htbp]
+\centering
+\caption{Six published Running ranges used in the verified Aetron lookup. Endpoints are in miles per hour. Compendium values are unchanged \cite{compendium2024tables}.}
+\label{tab:ch2-met}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Activity code & Speed interval (mph) & MET value \\
+\midrule
+12028 & $[4.0,4.2]$ & 6.5 \\
+12029 & $[4.3,4.8]$ & 7.8 \\
+12030 & $[5.0,5.2]$ & 8.5 \\
+12045 & $[5.5,5.8]$ & 9.0 \\
+12050 & $[6.0,6.3]$ & 9.3 \\
+12115 & $[9.3,9.6]$ & 14.8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{System Engineering Foundations}\label{ch2:engineering}
+
+Offline-first persistence separates the availability of a locally completed workout from network availability. Isar stores the workout, raw sensor observations and quality and coverage metadata on the device. A resumable synchronisation path projects eligible records into PostgreSQL through Supabase. Retry and replay can otherwise disagree if a local observation and a cloud row have different identity semantics. Aetron therefore makes the time and position conflict key explicit before raw-position upsert and reconciles the client claim with the worker's own evidence and custody checks. The worker distinguishes measurement provenance from floating-point transport precision and from independent raw-path auditing \cite{isar2024database,supabase2024backend,aetron2026integration,aetron2026literaturereview}. Section~\ref{ch2:gnss} explains the distinct numerical conventions of the two geometry paths.
+
+Google's Encoded Polyline specification provides a compact representation for coordinate differences. Aetron uses a precision-six adaptation for its display cache, preserving a separate measurement record. The compressed route can be rendered without assigning interpolated points to the workout distance calculation. This prevents user-interface choices and cache quantisation from determining the canonical result \cite{google2024polyline,aetron2026integration}.
+
+Privacy boundaries determine which metadata can leave the handset. The scoped platform motion-activity evidence is retained locally and stripped from remote result projections. Profile values used in a calculation belong to the recording owner. Display components and the worker should interpret the same saved coverage status, preserving the distinction among an unavailable metric, an estimate supported over only part of the session, and a measured zero. These are engineering contracts and their verification establishes reproducible handling of a result \cite{aetron2026literaturereview,aetron2026integration}.
+
+\section{Comparative Analysis of Existing Methods}\label{ch2:comparison}
+
+Tables~\ref{tab:ch2-comparison-a} and~\ref{tab:ch2-comparison-b} compare original inputs, targets, evidence and compatibility. Performance statements in the original-evidence column belong to the cited source and its stated protocol. Position residuals, interval classification, count bias and route error have different denominators. The direct comparison of Aetron outcomes in Chapter~\ref{ch4:evaluation} applies only where observations and references can be matched.
+
+\begingroup
+\small
+\begin{longtable}{@{}L{0.21\textwidth}L{0.22\textwidth}L{0.23\textwidth}L{0.25\textwidth}@{}}
+\caption{GNSS and context methods, their original evidence and their applicability to Aetron.}\label{tab:ch2-comparison-a}\\
+\toprule
+Source and method & Required input and output & Original dataset, reference and reported result & Strength, limitation and Aetron decision \\
+\midrule
+\endfirsthead
+\toprule
+Source and method & Required input and output & Original dataset, reference and reported result & Strength, limitation and Aetron decision \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Graser / MovingPandas \cite{graser2019movingpandas,movingpandas2026code} & Timestamped trajectory and geodesic speed; retained positions & Movement-data framework and library trajectory fixtures; no workout accuracy result for the cleaner & Trace-specific limit and last-retained anchor. Whole-trace dependence restricts selection to native offline cleaning. \\ \addlinespace
+Karney \cite{karney2013geodesics} & WGS84 coordinates and ellipsoid parameters; inverse distance and azimuth & Numerical geodesic test set with high-precision computations; numerical rather than field validation & Handles near-antipodal cases. Selected within compatible native batch geometry, separate from canonical spherical distance. \\ \addlinespace
+Kalman / Pich\'e \cite{kalman1960filter,piche2016online} & State and observation equations, model uncertainty, innovations; state estimates or consistency diagnostic & Theoretical filtering and consistency scope; no directly transferable fitness route benchmark & Expresses uncertainty explicitly, but platform metadata do not establish an application covariance model. Diagnostic role. \\ \addlinespace
+Casiez et al., One Euro Filter \cite{casiez2012oneeuro} & Timestamped signal; filtered signal under a speed-dependent cut-off & Interactive input examples and filter comparisons; no matched fitness route reference & Addresses jitter and lag. The source operating scope does not establish canonical GNSS distance or position gain here. Diagnostic alternative. \\ \addlinespace
+Fritsch and Carlson \cite{fritsch1980pchip} & Ordered scalar knots and slopes; shape-preserving interpolant & Mathematical analysis and tabulated examples; no observed in-gap trajectory reference & Controls scalar overshoot. Selected for display only because missing route geometry remains unobserved. \\ \addlinespace
+Spang et al., stop classification \cite{spang2022classifier,spang2022staga} & GPS trajectory and stop/move classification procedure; activity stops & STAGA everyday-mobility data with time-aligned stop and trip annotations; no short exercise pause reference & Uses trajectory context and dwell support beyond short workout pauses. No live adoption. \\ \addlinespace
+Bakirtzis et al., Cambridge IOD \cite{bakirtzis2022ciod,bakirtzis2022cioddata} & Multivariate mobile sensor and radio sequences; indoor/outdoor state & Cambridge IOD recordings with environment annotations; protocol-specific classifier assessment & Combines informative channels. Input mismatch prevents faithful transfer to the live iOS path. \\ \addlinespace
+NOAA and USNO \cite{noaa2024solcalc,usno2024twilight} & Time and geographic coordinates; solar elevation and civil-twilight context & Astronomical computations and definition; no indoor/outdoor field labels & Reproducible context without a sensor reading. Selected for advisory use. \\
+\end{longtable}
+\endgroup
+
+\begingroup
+\small
+\begin{longtable}{@{}L{0.21\textwidth}L{0.22\textwidth}L{0.23\textwidth}L{0.25\textwidth}@{}}
+\caption{Pedestrian and energy methods compared by original evaluation design and Aetron compatibility.}\label{tab:ch2-comparison-b}\\
+\toprule
+Source and method & Required input and output & Original dataset, reference and reported result & Strength, limitation and Aetron decision \\
+\midrule
+\endfirsthead
+\toprule
+Source and method & Required input and output & Original dataset, reference and reported result & Strength, limitation and Aetron decision \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Straczkiewicz et al., Forest Oak \cite{straczkiewicz2023step,straczkiewicz2023walking} & Raw tri-axial acceleration; walking epochs and step-count estimates & WalkRec and PedEval visually assessed sets: mean bias $-0.4$ steps, limits of agreement $-75.2$ to $74.3$ steps. Cross-body and Fitbit experiments are separate. & Input compatible with handset Walking. Selected core with an explicit streaming-boundary limitation; nuisance behaviour remains open. \\ \addlinespace
+Xu et al. \cite{xu2022step} & Accelerometer signal; adaptive peak-based step count & 50 recordings from 25 volunteers with actual step totals as references. Roughly 99.0\% constrained and 98.4\% unconstrained correct rate in the paper narrative. & Designed for constrained and unconstrained carriage. Aetron retains its adapted observer after a reproduction shortfall. \\ \addlinespace
+Sayyaf et al., Robust SmartStep \cite{sayyaf2025robustsmartstep} & Calibrated, synchronised accelerometer and gyroscope observations; anomaly-screened step detections & Over a 14~km experiment, the paper reports overdetection reductions of 20\% versus SmartStep and 15\% versus Android. The comparisons belong to its reference protocol. & Targets spurious movement directly. Required paired live inputs, artefact terms and iOS execution remain unresolved. No adoption. \\ \addlinespace
+Pratama et al., static Eq.~(3) \cite{pratama2012pdr} & Height and source category; per-step length to be combined with counts & Fifteen participants walked measured 10, 20 and 30~m corridors. Static displacement error averaged $2.5815\,\mathrm{m}$ (SD $1.5859\,\mathrm{m}$). & Applicable to batched counts without cadence calibration. Selected conditionally for Walking; individual pace variation remains. \\ \addlinespace
+Apple and Android pedometer APIs \cite{applecoremotion,applecmpedometerdistance,androidstepcounter} & Supported native sensing; cumulative steps and optional Apple cadence and distance & Vendor contracts; no published, comparable fitness-route accuracy protocol in the cited documentation & Low integration burden on eligible hardware. Selected for native Running counts and bounded pedestrian fallback. Device timing and distance remain open. \\ \addlinespace
+Herrmann et al., Adult Compendium \cite{herrmann2024compendium,compendium2024tables} & Activity classification, mass and duration; gross energy estimate using tabulated METs & Published physiological evidence synthesised into activity code values. No individual smartphone calorimetry study. & Transparent reference and reproducible arithmetic. Selected calculation with a verified subset of Running mappings; other contexts retain limits. \\
+\end{longtable}
+\endgroup
+
+\section{Research Gap and Research Synthesis}\label{ch2:synthesis}
+
+Existing literature provides methods for estimating position, identifying steps, deriving environment context and expressing energy cost. Most published evaluations answer narrower questions under particular devices, carriage, temporal support or reference methods. This study investigates how those conditions interact when a single offline-first smartphone application must produce workout metrics across three different activities. A system can reproduce an interpolation formula or a nominal count conversion and still be inaccurate in a workout because of missing source support, incomplete attribution, delivery timing or incompatible reference labels. The gap addressed here is an integration and evaluation problem under a documented application profile \cite{aetron2026masterplan,aetron2026literaturereview}.
+
+The resulting candidate uses admitted platform positioning with separately controlled geometry, a scoped Walking detector and Running native counter, eligible pedestrian distance fallback, advisory environmental context, exclusive distance ownership and traceable metric calculations. Each lock is limited to the verified component and conditions. The coherent live GNSS anchor correction was subsequently integrated with disclosed trade-offs; the later GNSS comparison retained the executable rather than introducing a new algorithm. The remaining shake-related false steps, unsupported admission and stillness rules, as well as missing device and held-out evidence, constrain any broader claim. The methodology in the subsequent evaluation chapter separates source reproduction, development characterisation, independent verification and physical-device validation \cite{aetron2026selection,aetron2026b1a,aetron2026roundone,aetron2026roundtwo}.

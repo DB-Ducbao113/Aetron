@@ -1,0 +1,14 @@
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[sbox, text width=5.6cm] (build) {Pin iPhone build and predeclare conditions};
+  \node[ebox, text width=4.9cm, below left=9mm and -7mm of build] (p8) {Functional outing\\Three workouts, 14 scenarios};
+  \node[ebox, text width=4.9cm, below right=9mm and -7mm of build] (wheel) {Wheel-referenced pilot\\Calibrate and mark each course};
+  \node[ebox, text width=4.9cm, below=of p8] (functional) {Record observed behaviour and evidence\\by activity and scenario};
+  \node[ebox, text width=4.9cm, below=of wheel] (trials) {Repeat in both directions\\Six traversals per mode};
+  \node[ebox, text width=4.9cm, below=of trials] (error) {Lock reference, score paired errors\\and disclose missing outputs};
+  \node[dbox, text width=4.9cm, below=of functional] (state) {Current physical status\\NOT TESTED};
+  \draw[arr] (build.south) -- ++(0,-3mm) -| (p8.north);
+  \draw[arr] (build.south) -- ++(0,-3mm) -| (wheel.north);
+  \draw[arr] (p8) -- (functional);
+  \draw[arr] (wheel) -- (trials);
+  \draw[arr] (trials) -- (error);
+\end{tikzpicture}

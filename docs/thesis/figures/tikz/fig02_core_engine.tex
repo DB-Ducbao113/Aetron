@@ -1,0 +1,21 @@
+\begin{tikzpicture}
+\node[sbox,text width=6cm] (input) at (0,0) {Platform observations with capture time and receipt time};
+\node[box,text width=4cm] (gps) at (-5,-1.35) {GNSS validity and live admission};
+\node[box,text width=4cm] (steps) at (0,-1.35) {Activity-specific pedestrian authority};
+\node[box,text width=4cm] (raw) at (5,-1.35) {Raw custody and provenance};
+\node[box,text width=4cm] (geom) at (-5,-2.8) {Display coordinates and eligible offline reconstruction};
+\node[sbox,text width=4cm] (owner) at (0,-2.8) {Distance owner, motion evidence and time support};
+\node[box,text width=4cm] (iod) at (5,-2.8) {Environmental context for presentation};
+\node[sbox,text width=4cm] (metrics) at (0,-4.2) {Metrics, coverage and versioned result};
+\node[box,text width=4cm] (worker) at (5,-4.2) {Isar and worker reconciliation};
+\draw[arr] (input) -- (steps);
+\draw[arr] (input.west) -| (gps);
+\draw[arr] (input.east) -| (raw);
+\draw[arr] (gps) -- (geom);
+\draw[arr] (gps.south east) -- (owner.north west);
+\draw[arr] (steps) -- (owner);
+\draw[darr] (steps.east) -- (iod.north west);
+\draw[arr] (owner) -- (metrics);
+\draw[arr] (metrics) -- (worker);
+\draw[arr] (raw.east) -- ++(.25,0) |- (worker.east);
+\end{tikzpicture}

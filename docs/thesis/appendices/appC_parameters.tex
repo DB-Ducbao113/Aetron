@@ -1,0 +1,167 @@
+\chapter{Parameter Provenance Registry}
+\label{app:C-parameters}
+This appendix preserves the numerical values in the source registry at the declared report snapshot. Its registry header refers to the earlier executable \texttt{2073864}. Source inspection and subsequent component locks qualify the entries. The Round 1 correction changed input anchors while preserving these numerical parameters. PUB denotes original published values, PLAT platform definitions, CONST standard constants, DER equation-derived values, ENG application policy and INT unresolved empirical values. Each row gives its recorded provenance instead of assigning every value a scientific status~\cite{aetron2026parameters,aetron2026locks,aetron2026roundone}.
+
+Forest Oak's 10-second segmentation and source algorithm constants require separate attribution. The segmentation is an Aetron causal adaptation with an open fidelity question. The 2--15 s reconstruction gap selection is also application policy. The source S2 bound applies to the interpolation primitive. The diagnostic and historical tables below have no canonical authority.
+
+\section{WP-02 — GPS Preprocessing}
+
+\small\setlength{\LTpre}{6pt}
+\begin{longtable}{L{0.24\textwidth}L{0.68\textwidth}}
+\caption{Recorded parameter values, units, applicability and provenance for WP-02 — GPS Preprocessing.}\label{tab:appC-2}\\
+\toprule Scope & Recorded evidence \\\midrule\endfirsthead
+\toprule Scope & Recorded evidence (continued) \\\midrule\endhead
+maxSpeedMs (P01 Live) & Value 3.5 (W) / 8.0 (R) / 22.0 (C). Unit m/s. UNSOURCED — interim (Finding 02.01). Scope W, R, C live admission. \\
+maxAccelerationMs2 (P01 Live) & Value 2.5 (W) / 4.5 (R) / 6.0 (C). Unit m/s². UNSOURCED — interim (Finding 02.01). Scope W, R, C live admission. \\
+maxAccuracyMeters (P01 Live) & Value 25.0 (W, R) / 30.0 (C). Unit m. UNSOURCED — interim (Finding 02.01). Scope W, R, C live admission. \\
+minSegmentMeters (P01 Live) & Value 0.8 (W) / 1.2 (R) / 2.5 (C). Unit m. UNSOURCED — interim (Finding 02.01). Scope W, R, C live admission. \\
+Outage gap threshold & Value 5.0. Unit s. UNSOURCED — interim (Finding 02.01/05.02). Scope W, R, C gap reset. \\
+Acute heading reversal & Value 140.0 (W, R) / 130.0 (C). Unit deg. UNSOURCED — interim (Finding 02.02). Scope W, R, C spike reversal. \\
+Stay-point distance / Minimum duration & Value 8.0 / 10.0 / 12.0 m; 10.0 s. Unit m, s. UNSOURCED — interim (Finding 02.07; Zheng uses 200 m / 20 min). Scope Batch stay detector. \\
+v\_max (P01 Batch Pass 2, MovingPandasOutlierCleaner) & Value 3 * Q\_0.95 over consecutive WGS84 geodesic speeds (zero fitted parameters; medianWindowSize = 5 kept in legacy TrajectoryOutlierDetector comparator only). Unit m/s. Graser (2019), MovingPandas v0.23.0 OutlierCleaner (doi:10.1553/giscience2019\_01\_s54, cd2ecb87, BSD-3-Clause). Scope Offline batch Pass 2 outlier cleaning (WP-02.06). \\
+Stock GPS initial accuracy ceiling & Value 18.0 (W) / 16.0 (R) / 20.0 (C). Unit m. UNSOURCED — interim (Finding 02.04). Scope W, R, C live tracking. \\
+Stock GPS subsequent accuracy ceiling & Value 50.0 (W) / 42.0 (R) / 32.0 (C). Unit m. UNSOURCED — interim (Finding 02.04). Scope W, R, C live tracking. \\
+Stock GPS hard speed \& reversal & Value 80.0 (×1.2 implied); >120° if <20.0 m. Unit m/s, deg, m. UNSOURCED — interim (Finding 02.04). Scope W, R, C live tracking. \\
+\bottomrule\end{longtable}\normalsize
+
+\section{WP-03 \& WP-04 — GNSS Correction \& State Estimation}
+
+\small\setlength{\LTpre}{6pt}
+\begin{longtable}{L{0.24\textwidth}L{0.68\textwidth}}
+\caption{Recorded parameter values, units, applicability and provenance for WP-03 \& WP-04 — GNSS Correction \& State Estimation.}\label{tab:appC-4}\\
+\toprule Scope & Recorded evidence \\\midrule\endfirsthead
+\toprule Scope & Recorded evidence (continued) \\\midrule\endhead
+acceptedGnss & Value Admitted coordinate with evidence-driven display marker hold. Unit —. Platform position contract; D1 40c7da4, B4 b0e2bc2 boundary. Scope W/R/C defaults; historical estimators diagnostic, One Euro suitable DIAGNOSTIC\_ONLY alternative. \\
+\bottomrule\end{longtable}\normalsize
+
+\section{WP-05 — GPS Distance Estimation}
+
+\small\setlength{\LTpre}{6pt}
+\begin{longtable}{L{0.24\textwidth}L{0.68\textwidth}}
+\caption{Recorded parameter values, units, applicability and provenance for WP-05 — GPS Distance Estimation.}\label{tab:appC-6}\\
+\toprule Scope & Recorded evidence \\\midrule\endfirsthead
+\toprule Scope & Recorded evidence (continued) \\\midrule\endhead
+Client Haversine Earth radius & Value 6,378,137.0. Unit m. NGA WGS84 semimajor axis (via geolocator\_platform\_interface 4.2.8). Scope W, R, C live edges. \\
+Worker Haversine Earth radius & Value 6,371,000. Unit m. Standard mean Earth sphere radius (R\_mean). Scope Backend raw GPS audit. \\
+Minimum accepted edge & Value 0.35 (W) / 0.30 (R) / 0.30 (C; 1.50 documented). Unit m. UNSOURCED — interim (Finding 05.02/05.05). Scope W, R, C edge admission. \\
+Sparse gap speed screen & Value d/dt < 0.3 m/s when dt > 5.0 s. Unit m/s, s. Adapted from Pedrelli doi:10.3389/fpsyt.2020.584711 A.3 (UNSOURCED for workout edges, Finding 05.02). Scope W, R, C sparse edges. \\
+\bottomrule\end{longtable}\normalsize
+
+\section{WP-06 — Trajectory Reconstruction}
+
+\small\setlength{\LTpre}{6pt}
+\begin{longtable}{L{0.24\textwidth}L{0.68\textwidth}}
+\caption{Recorded parameter values, units, applicability and provenance for WP-06 — Trajectory Reconstruction.}\label{tab:appC-8}\\
+\toprule Scope & Recorded evidence \\\midrule\endfirsthead
+\toprule Scope & Recorded evidence (continued) \\\midrule\endhead
+Fritsch–Carlson S2 bound & Value Radius squared <= 9 (alpha\textasciicircum{}2 + beta\textasciicircum{}2 <= 9, Bessel endpoint/interior slopes). Unit dimensionless. Fritsch \& Carlson (1980) doi:10.1137/0717021 §4, Fig. 4d. Scope W, R, C display-only gaps (2–15 s). \\
+\bottomrule\end{longtable}\normalsize
+
+\section{WP-07, WP-08 \& WP-09 — Step Detection \& False Motion}
+
+\small\setlength{\LTpre}{6pt}
+\begin{longtable}{L{0.24\textwidth}L{0.68\textwidth}}
+\caption{Recorded parameter values, units, applicability and provenance for WP-07, WP-08 \& WP-09 — Step Detection \& False Motion.}\label{tab:appC-10}\\
+\toprule Scope & Recorded evidence \\\midrule\endfirsthead
+\toprule Scope & Recorded evidence (continued) \\\midrule\endhead
+Forest Oak sampling \& bout & Value 10 Hz (100,000 µs), 100 samples (10 s), min 3 s, 9.80665 m/s², 0.05 Hz grid ([1.4, 2.3] Hz, bins 18..36), floor 10 * Float32 eps. Unit Hz, s, m/s². Onnela Lab Forest Oak (doi:10.2196/47646, 45fb410). Scope Walking canonical steps (causal 10 s adapter). \\
+Xu Running Observer (non-canonical) & Value 50 Hz (20,000 µs), gap reset 250,000 µs, block 50, bands 1.6/1.8/3.5 Hz, peaks 10.6/11.0/11.6 m/s², contrast 0.08174224971368503 m/s². Unit Hz, µs, m/s². Xu (doi:10.3390/rs14122926 Table 1); contrast threshold is Aetron observer heuristic (Findings 08.03–08.05). Scope Running observer-only. \\
+\bottomrule\end{longtable}\normalsize
+
+\section{WP-10 — Cadence Estimation}
+
+\small\setlength{\LTpre}{6pt}
+\begin{longtable}{L{0.24\textwidth}L{0.68\textwidth}}
+\caption{Recorded parameter values, units, applicability and provenance for WP-10 — Cadence Estimation.}\label{tab:appC-12}\\
+\toprule Scope & Recorded evidence \\\midrule\endfirsthead
+\toprule Scope & Recorded evidence (continued) \\\midrule\endhead
+Count-to-cadence conversion & Value 60 * steps / durationSec. Unit spm. Exact mathematical unit conversion. Scope W, R supported interval \& session average. \\
+Native scalar conversion & Value currentCadence * 60. Unit spm. Apple CMPedometerData.currentCadence (steps/s) and unit conversion. Scope W/R live iOS scalar. \\
+Trailing fallback window (legacy cap inactive) & Value window = 6 s, minDuration = 1.5 s, inactivity = 4 s, 270.0 is a legacy comparator constant with no runtime clamping. Unit s, spm. UNSOURCED — interim (Finding 10.02). Scope W, R fallback cadence. \\
+Generic step burst gate & Value deltaCount > 5 and rate > 4.5 steps/s; stale 15 s; emit 300 ms. Unit steps/s, s, ms. 4.5 steps/s UNSOURCED — interim (Finding 10.03); 15 s/300 ms engineering. Scope Generic plugin path (bypassed by native ordered Android/iOS batches). \\
+\bottomrule\end{longtable}\normalsize
+
+\section{WP-11 — Step Length \& Indoor Distance}
+
+\small\setlength{\LTpre}{6pt}
+\begin{longtable}{L{0.24\textwidth}L{0.68\textwidth}}
+\caption{Recorded parameter values, units, applicability and provenance for WP-11 — Step Length \& Indoor Distance.}\label{tab:appC-14}\\
+\toprule Scope & Recorded evidence \\\midrule\endfirsthead
+\toprule Scope & Recorded evidence (continued) \\\midrule\endhead
+Pratama Walking height prior & Value 0.415 * H (male), 0.413 * H (female), finite H > 0. Unit m per individual step, H in m. Pratama et al. (2012) doi:10.1109/ICSEngT.2012.6339316 §II.D Eq. (3); D2 b09980b. Scope Walking valid owner-bound height/group, all cadence and step-distance lanes. \\
+Apple CMPedometerData.distance & Value Available finite nonnegative cumulative meters, monotonic session baseline and batch delta. Unit m. Apple Core Motion specification; D2 b09980b. Scope Walking without eligible profile and Running, when native distance is available. \\
+Missing step-distance input & Value Add 0 m; retain steps, source unavailable, sticky missing-distance flag. Unit m / availability. Explicit missingness contract; D2 b09980b. Scope W/R without eligible Pratama or native distance. Cycling adds no step meters. \\
+\bottomrule\end{longtable}\normalsize
+
+\section{WP-12 — Stop Detection \& Auto-Pause}
+
+\small\setlength{\LTpre}{6pt}
+\begin{longtable}{L{0.24\textwidth}L{0.68\textwidth}}
+\caption{Recorded parameter values, units, applicability and provenance for WP-12 — Stop Detection \& Auto-Pause.}\label{tab:appC-16}\\
+\toprule Scope & Recorded evidence \\\midrule\endfirsthead
+\toprule Scope & Recorded evidence (continued) \\\midrule\endhead
+GPS stationary radius \& freeze & Value Radius 2.2/2.6/3.5 m W/R/C; speed <=0.8 m/s; display marker freeze 1.6/2.0/2.5 m. Unit m, m/s. UNSOURCED — interim (12.01), unchanged by B4. Scope Independent accepted-fix measurement evidence; display consumes it. Missing fix/gap is unavailable. \\
+Auto-Pause step/indoor timers & Value 3 s step fallback; 8 s indoor watchdog. Unit s. Aetron System Engineering policy. Scope W/R/C Auto-Pause workflow. \\
+\bottomrule\end{longtable}\normalsize
+
+\section{WP-13 — Indoor/Outdoor Detection}
+
+\small\setlength{\LTpre}{6pt}
+\begin{longtable}{L{0.24\textwidth}L{0.68\textwidth}}
+\caption{Recorded parameter values, units, applicability and provenance for WP-13 — Indoor/Outdoor Detection.}\label{tab:appC-18}\\
+\toprule Scope & Recorded evidence \\\midrule\endfirsthead
+\toprule Scope & Recorded evidence (continued) \\\midrule\endhead
+Civil twilight solar boundary & Value -6° geometric solar center elevation (NOAA Day ODS 1901–2099). Unit deg. NOAA GML Solar Calculations \& USNO Civil Twilight. Scope W, R, C advisory daytime context. \\
+Android GPS-only cue & Value < 5 m outdoor, > 5 m indoor, == 5 m / invalid / iOS → unknown. Unit m. DeepIOD §4.5 Eq. (34) / Table 4 (Android-only domain). Scope Android fallback advisory (conf=0). \\
+CIOD HMM transitions \& thresholds & Value pStayOut = 0.985 (normal) / 0.930 (fast); \_kMagIoValThreshold = 0.200, \_kIosMlpValThreshold = 0.700; emission weights. Unit prob. UNSOURCED — interim (Findings 13.02–13.05). Scope W, R, C advisory IOD classifier. \\
+\bottomrule\end{longtable}\normalsize
+
+\section{WP-15 — Workout Metrics \& Energy}
+
+\small\setlength{\LTpre}{6pt}
+\begin{longtable}{L{0.24\textwidth}L{0.68\textwidth}}
+\caption{Recorded parameter values, units, applicability and provenance for WP-15 — Workout Metrics \& Energy.}\label{tab:appC-20}\\
+\toprule Scope & Recorded evidence \\\midrule\endfirsthead
+\toprule Scope & Recorded evidence (continued) \\\midrule\endhead
+Gross energy equation & Value kcal = MET * massKg * (activeSeconds / 3600) (valid owner mass required). Unit kcal. Adult Compendium 2024 Workbook (Adult Corrected METs!N4, doi:10.1016/j.jshs.2023.10.010). Scope W, R, C terminal \& live energy. \\
+Exact Compendium Running ranges & Value [4.0, 4.2]→12028 (6.5), [4.3, 4.8]→12029 (7.8), [5.0, 5.2]→12030 (8.5), [5.5, 5.8]→12045 (9.0), [6.0, 6.3]→12050 (9.3), [9.3, 9.6]→12115 (14.8) mph (1.609344 km/mi). Unit mph, MET. Adult Compendium 2024 Running table (pacompendium.com/running/). Scope Running positive matched speed. \\
+Legacy midpoint speed-MET bands & Value W 2.0..4.95 mph; R 3.85..13.5 mph; C <10..>20 mph. Unit mph, MET. UNSOURCED — interim continuous bands \& missing context (Findings 15.04, 15.06, 15.08). Scope Legacy/unmatched speeds. \\
+\bottomrule\end{longtable}\normalsize
+
+\section{WP-16 — Backend Audit}
+
+\small\setlength{\LTpre}{6pt}
+\begin{longtable}{L{0.24\textwidth}L{0.68\textwidth}}
+\caption{Recorded parameter values, units, applicability and provenance for WP-16 — Backend Audit.}\label{tab:appC-22}\\
+\toprule Scope & Recorded evidence \\\midrule\endfirsthead
+\toprule Scope & Recorded evidence (continued) \\\midrule\endhead
+Raw GPS audit gap \& accuracy caps & Value GAP = 5 s, HARD\_GAP = 90 s, HIGH = 20 m, POOR = 50 m, MAX = 100 m, MIN\_SEG = 0.75 m. Unit s, m. UNSOURCED — interim (Finding 16.04). Scope Backend raw audit only. \\
+Segment pace \& speed audit bands & Value W 300–1800 s/km, 9 km/h; C 180–900 s/km, 20 m/s (72 km/h). Unit s/km, km/h. 20 m/s Cycling cap cited from Bergman §2.1 (doi:10.1111/tgis.12192); pace bands UNSOURCED — interim (Finding 16.05). Scope Backend segment audit only. \\
+\bottomrule\end{longtable}\normalsize
+
+\section{Diagnostic GNSS parameters retained after D1}
+
+\small\setlength{\LTpre}{6pt}
+\begin{longtable}{L{0.24\textwidth}L{0.68\textwidth}}
+\caption{Recorded parameter values, units, applicability and provenance for Diagnostic GNSS parameters retained after D1.}\label{tab:appC-24}\\
+\toprule Scope & Recorded evidence \\\midrule\endfirsthead
+\toprule Scope & Recorded evidence (continued) \\\midrule\endhead
+Heading EKF processPosStd / SpeedStd / HeadingStd & Value 0.6, 1.2, 0.5. Unit m/√s, m/s\textasciicircum{}1.5, rad/√s. UNSOURCED — interim (Finding 04.02). Scope Explicit diagnostic override after D1. \\
+Heading EKF NIS thresholds & Value <= 5.991 nominal; (5.991, 13.816] inflate; > 13.816 reject (4th critical re-anchor 2a). Unit $\chi$² (2 DoF). Piché Eq. (7) defines $\chi$² statistic; decision bands/inflation/4th-fix re-anchor UNSOURCED (Findings 03.03, 03.08, 03.10). Scope Explicit diagnostic override after D1. \\
+Heading EKF maneuver/deadband & Value > 15°/s, scale min(4, 1 + 0.8*(turn/15)\textasciicircum{}2), < 1.2 m/s null heading. Unit deg/s, m/s. UNSOURCED (Findings 03.06, 03.07, 03.09). Scope Explicit diagnostic override after D1. \\
+Cartesian CV processAccelStd, rMinVar, rMaxVar, maxGapSec & Value 1.0 m/s², 1.0 m², 2500.0 m², 5.0 s. Unit m/s², m², s. UNSOURCED (Finding 04.04). Scope Diagnostic Cartesian CV caller after D1. \\
+\bottomrule\end{longtable}\normalsize
+
+\section{Historical step-length comparators removed from runtime in D2}
+
+\small\setlength{\LTpre}{6pt}
+\begin{longtable}{L{0.24\textwidth}L{0.68\textwidth}}
+\caption{Recorded parameter values, units, applicability and provenance for Historical step-length comparators removed from runtime in D2.}\label{tab:appC-26}\\
+\toprule Scope & Recorded evidence \\\midrule\endfirsthead
+\toprule Scope & Recorded evidence (continued) \\\midrule\endhead
+Historical parameter & Value Value. Unit Unit. Source / Provenance. Scope Present role. \\
+Aetron Walking OLS fit (Renaudin Eq. 8) & Value a = 0.13276343484996747, b = 0.02165970371270505, c = 0.27545807799439775 (160–188 cm, 94–144 spm). Unit m. UNSOURCED — Aetron SLEDataset2 fit (Finding 11.02). Scope Historical benchmark comparator after D2. \\
+Aetron Running OLS fit (Renaudin Eq. 8) & Value a = 0.3210564550962659, b = 0.7252540911327735, c = -1.680950042382748 (162.7–187.2 cm, 143–223 spm). Unit m. UNSOURCED — Aetron RBDS fit (Finding 11.03). Scope Historical benchmark comparator after D2. \\
+Dataset-mean fallback constants & Value W 1.8835808833567846 Hz / 0.754066389702336 m; R 2.868713395240551 Hz / 1.213448418900747 m. Unit Hz, m. UNSOURCED — Aetron cohort means (Finding 11.04). Scope Historical benchmark comparator after D2. \\
+Legacy stride defaults \& factors & Value W 0.68/0.73 m, 0.40/0.43 * H; R 0.85/0.93 m, 0.62/0.67 * H; clamp [0.50, 1.50]. Unit m. UNSOURCED — legacy (Finding 11.06). Scope Historical benchmark comparator after D2. \\
+\bottomrule\end{longtable}\normalsize

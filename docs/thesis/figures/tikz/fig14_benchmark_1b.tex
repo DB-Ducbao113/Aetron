@@ -1,0 +1,13 @@
+\begin{tikzpicture}[node distance=6mm and 9mm]
+  \node[box, text width=4.2cm] (freeze) {Freeze executable and settings\\Bind comparator and scorer};
+  \node[box, text width=4.2cm, right=of freeze] (custody) {Custodian establishes rights,\\independence and reference groups};
+  \node[ebox, text width=4.2cm, below=of freeze] (review) {Approve exact membership,\\support masks and endpoint rules};
+  \node[ebox, text width=4.2cm, right=of review] (run) {Run once after approval\\with frozen inputs and settings};
+  \node[ebox, text width=4.2cm, below=of run] (results) {Record results and failures\\under preregistered criteria};
+  \node[dbox, text width=4.2cm, left=of results] (sealed) {Current state\\SEALED / NOT EXECUTED};
+  \draw[arr] (freeze) -- (review);
+  \draw[arr] (custody.south) -- ++(0,-3mm) -| (review.north east);
+  \draw[arr] (review) -- (run);
+  \draw[arr] (run) -- (results);
+  \draw[darr] (review) -- (sealed);
+\end{tikzpicture}

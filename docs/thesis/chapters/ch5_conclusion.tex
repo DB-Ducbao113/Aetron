@@ -1,0 +1,49 @@
+\chapter{Conclusion and Future Work}
+\label{ch5:conclusion}
+
+\section{Completed Contributions}
+This thesis describes a working development configuration for smartphone Walking, Running and Cycling measurement. Its principal contribution is a traceable integration of published methods, official platform contracts, standard definitions and application engineering. A component selection matrix and numerical provenance registry connect each measurement responsibility to its actual input conditions and implementation. The system preserves local workout custody and identifies the source and availability of distance, time and energy~\cite{aetron2026selection,aetron2026parameters,aetron2026integration}.
+
+The architecture separates the canonical distance ledger from display reconstruction. Walking uses an eligible published height prior or available native distance. Running uses available native distance on its pedestrian lane, and Cycling excludes pedestrian contributions. Explicit missingness avoids substituting unsupported fitted stride coefficients when compatible input is absent. The completed integration also isolates advisory environment classification and confines the optional foreground Apple stationary cue to its verified GNSS-edge scope.
+
+Component reproduction has established several bounded results, including numerical geometry and interpolation checks, analytical step-length equality, source-model checks and parity with the split Forest Oak reference. Full-bout Forest equivalence, nuisance suppression and real-device efficacy remain distinct questions. Published results, reproduced reference outputs and integrated Aetron outcomes are retained at their own scope~\cite{aetron2026reproduction}.
+
+\section{Development Findings and Objective Assessment}
+The integrated development evidence characterises 1,752 exposed sessions. A targeted repair aligned live geometry with the segment and capture time used for admission. The full replay verified the integrated source and local-worker consistency. It also retained mixed metric effects. Improvements on selected Walking and Cycling endpoints coexist with greater integrated Caramaschi error and poorer SHL stillness F1. The later source-method comparisons produced no eligible second runtime replacement~\cite{aetron2026roundone,aetron2026roundtwo}.
+
+Table~\ref{tab:ch5-objectives} records the status of the objectives introduced in Section~\ref{ch1:objectives}. The word ``achieved'' is restricted to the stated deliverable and its evidence.
+\begin{table}[htbp]
+\centering\small
+\caption{Objective verification at the report snapshot. Development integration and disclosure do not imply final scientific acceptance.}
+\label{tab:ch5-objectives}
+\begin{tabularx}{\textwidth}{L{0.12\textwidth}X L{0.26\textwidth}}
+\toprule
+Objective & Verified contribution & Remaining evidence \\\midrule
+RO1 & Initial component selection and source traceability documented & Open and blocked selections remain \\
+RO2 & Implemented development integration and exclusive source contracts & Physical acquisition and lifecycle efficacy \\
+RO3 & Parameter provenance and interim assumptions disclosed & Scientific justification of interim rules \\
+RO4 & Scoped numerical and behavioural reproduction & Original datasets or artifacts missing for some methods \\
+RO5 & Integrated development characterisation and targeted repair & Nuisance, stillness and coverage weaknesses \\
+RO6 & Independent and physical protocols defined & 1B sealed, 2 untested \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The research questions receive correspondingly bounded answers. Suitable components can be selected for defined sensor and activity contracts, and exclusive metric ownership can be implemented and tested. Numerical reproduction is demonstrable for specific primitives and source artifacts. The exposed replay identifies weaknesses that prevent a general accuracy conclusion. Independent and physical evidence are still required before scientific validation of a frozen configuration.
+
+\section{Unresolved Limitations}
+Missing-GNSS phone shaking continues to generate false Walking steps. Suppression of unsupported step-distance claims prevents those counts from automatically becoming a validated path, but the remaining count error still fails the nuisance criterion. Several admission, sparse-edge, cadence-window, stillness, environment and audit parameters remain interim. Source-backed alternatives have sensor, artifact, causal-support or licensing prerequisites that the present application cannot yet establish.
+
+Benchmark 1A has no matched Running distance ground truth and does not contain the iPhone native cumulative-distance stream required to establish real-device fallback efficacy. Its reused public recordings also contain shared participants, placements and routes. Their sessions cannot be treated as independent population samples. Energy verification establishes formulas, body-mass provenance and mapping conditions, while physiological accuracy requires a suitable reference.
+
+Benchmark 1B remains \stSealed. The final configuration has not been frozen for that evaluation. Benchmark 2 remains \stNotTested. Physical iPhone acquisition, background behaviour, permission handling, cadence and distance-source behaviour still require installed-build observations. The documented software receipts support correctness claims at their recorded scope~\cite{aetron2026witness}.
+
+\section{Future Work}
+The next scientific work should address the measured nuisance and stillness failures using methods whose original inputs and artifacts are available. Any replacement must preserve source parameters and processing conditions, retain genuine slow motion, and expose delay and abstention. Source and license uncertainty should be resolved before packaging a learned model. Development comparisons should preserve the fixed controls and the adverse cases already observed.
+
+Final verification requires an explicit configuration freeze, a valid independent dataset with recorded exposure boundaries, and predefined endpoint criteria. The physical pilot should use measured routes, recorded phone placement and independently counted steps where applicable. Repeated measurements, if feasible within the approved field scope, should disclose their actual number and dependence. Broader accuracy, durability, device diversity or energy-expenditure studies require their own evidence and scope~\cite{aetron2026fieldprotocol,aetron2026holdout}.
+
+\section{Title Continuity and Final Status}
+The historical Pre-Thesis title emphasised dual-mode tracking and rule-based environment classification. The existing institutional LaTeX title, \emph{A Mobile Fitness Tracking Application for Indoor and Outdoor Activities}, is retained on this revision's cover. Both refer to the same student's project, but the present contribution extends beyond that earlier classifier-centred framing. A proposed title for formal supervisor and committee consideration is \emph{Source-Traceable Design and Evaluation of a Smartphone Fitness Tracking Core Engine for Walking, Running and Cycling}. Approval of a title change remains an administrative decision.
+
+The report is complete as a reconstruction of the available implementation and evidence. The application remains a \stDevCandidate. Its pending-results register identifies the unresolved scientific and physical evidence required for final research closure.

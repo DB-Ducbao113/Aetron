@@ -1,0 +1,17 @@
+\begin{tikzpicture}
+\node[box,text width=4.1cm] (local) at (-4.9,0) {Owner-scoped local workout and unsynced evidence};
+\node[box,text width=4.1cm] (projection) at (0,0) {Versioned client result\par local-only motion block removed};
+\node[box,text width=4.1cm] (shell) at (4.9,0) {Cloud workout session and eligible claim};
+\node[box,text width=4.1cm] (raw) at (-4.9,-1.6) {Idempotent raw upload\par exact GPS key and step interval};
+\node[box,text width=4.1cm] (audit) at (0,-1.6) {Raw audit projection and readiness};
+\node[sbox,text width=4.1cm] (worker) at (4.9,-1.6) {Deterministic worker\par eligibility and reconciliation};
+\node[sbox,text width=4.1cm] (result) at (4.9,-3.1) {Canonical result and audit decision};
+\draw[arr] (local) -- (projection);
+\draw[arr] (projection) -- (shell);
+\draw[arr] (local) -- (raw);
+\draw[arr] (raw) -- (audit);
+\draw[arr] (audit) -- (worker);
+\draw[arr] (shell) -- (worker);
+\draw[arr] (worker) -- (result);
+\draw[darr] (result.west) -- node[above,font=\scriptsize] {subsequent owner-scoped readback} (-7.35,-3.1) |- (local.west);
+\end{tikzpicture}

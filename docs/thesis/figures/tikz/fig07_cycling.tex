@@ -1,0 +1,12 @@
+\begin{tikzpicture}
+\node[box,text width=4.2cm] (gps) at (-4.9,0) {GNSS fixes and capture metadata};
+\node[sbox,text width=4.2cm] (admit) at (0,0) {Cycling admission and stillness};
+\node[box,text width=4.2cm] (display) at (4.9,0) {Accepted marker and eligible offline reconstruction};
+\node[box,text width=4.2cm] (gap) at (-4.9,-1.55) {Unsupported interval\par await renewed GNSS support};
+\node[sbox,text width=4.2cm] (result) at (0,-1.55) {Credited distance and coverage\par pedestrian metrics inapplicable};
+\draw[arr] (gps) -- (admit);
+\draw[arr] (admit) -- (display);
+\draw[arr] (admit) -- (result);
+\draw[arr] (admit.south west) -- (gap.north east);
+\draw[darr] (gap.west) -- ++(-.28,0) |- (gps.west);
+\end{tikzpicture}

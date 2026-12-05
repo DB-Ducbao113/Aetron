@@ -1,0 +1,590 @@
+[
+  {
+    "key": "dastagir2024deepiod",
+    "doi": "10.3390/s24165125",
+    "registry": "RESOLVED",
+    "title": "DeepIOD: Towards A Context-Aware Indoor–Outdoor Detection Framework Using Smartphone Sensors",
+    "metadata_checked": [
+      "title",
+      "author metadata",
+      "publication metadata"
+    ],
+    "fallback": null
+  },
+  {
+    "key": "bakirtzis2022ciod",
+    "doi": "10.1109/JIOT.2022.3190555",
+    "registry": "RESOLVED",
+    "title": "Deep-Learning-Based Multivariate Time-Series Classification for Indoor/Outdoor Detection",
+    "metadata_checked": [
+      "title",
+      "author metadata",
+      "publication metadata"
+    ],
+    "fallback": null
+  },
+  {
+    "key": "ashraf2018magio",
+    "doi": "10.3390/mi9100534",
+    "registry": "RESOLVED",
+    "title": "MagIO: Magnetic Field Strength Based Indoor- Outdoor Detection with a Commercial Smartphone",
+    "metadata_checked": [
+      "title",
+      "author metadata",
+      "publication metadata"
+    ],
+    "fallback": null
+  },
+  {
+    "key": "gilgenammann2020wrist",
+    "doi": "10.2196/17118",
+    "registry": "UNRESOLVED",
+    "title": "Accuracy of Distance Recordings in Eight Positioning-Enabled Sport Watches: Instrument Validation Study",
+    "metadata_checked": [
+      "title",
+      "author metadata",
+      "publication metadata"
+    ],
+    "fallback": "Verified primary publisher/author page after Crossref HTTP429"
+  },
+  {
+    "key": "spang2022staga",
+    "doi": "10.5194/isprs-archives-XLVIII-4-W1-2022-443-2022",
+    "registry": "RESOLVED",
+    "title": "THE STAGA-DATASET: STOP AND TRIP ANNOTATED GPS AND ACCELEROMETER DATA OF EVERYDAY LIFE",
+    "metadata_checked": [
+      "title",
+      "author metadata",
+      "publication metadata"
+    ],
+    "fallback": null
+  },
+  {
+    "key": "salvi2018oxford",
+    "doi": "10.1109/EMBC.2018.8513319",
+    "registry": "RESOLVED",
+    "title": "An Optimised Algorithm for Accurate Steps Counting From Smart-Phone Accelerometry",
+    "metadata_checked": [
+      "title",
+      "author metadata",
+      "publication metadata"
+    ],
+    "fallback": null
+  },
+  {
+    "key": "xu2022step",
+    "doi": "10.3390/rs14122926",
+    "registry": "RESOLVED",
+    "title": "Smartphone-Based Unconstrained Step Detection Fusing a Variable Sliding Window and an Adaptive Threshold",
+    "metadata_checked": [
+      "title",
+      "author metadata",
+      "publication metadata"
+    ],
+    "fallback": null
+  },
+  {
+    "key": "renaudin2012step",
+    "doi": "10.3390/s120708507",
+    "registry": "RESOLVED",
+    "title": "Step Length Estimation Using Handheld Inertial Sensors",
+    "metadata_checked": [
+      "title",
+      "author metadata",
+      "publication metadata"
+    ],
+    "fallback": null
+  },
+  {
+    "key": "herrmann2024compendium",
+    "doi": "10.1016/j.jshs.2023.10.010",
+    "registry": "RESOLVED",
+    "title": "2024 Adult Compendium of Physical Activities: A third update of the energy costs of human activities",
+    "metadata_checked": [
+      "title",
+      "author metadata",
+      "publication metadata"
+    ],
+    "fallback": null
+  },
+  {
+    "key": "kalman1960filter",
+    "doi": "10.1115/1.3662552",
+    "registry": "RESOLVED",
+    "title": "A New Approach to Linear Filtering and Prediction Problems",
+    "metadata_checked": [
+      "title",
+      "author metadata",
+      "publication metadata"
+    ],
+    "fallback": null
+  },
+  {
+    "key": "fritsch1980pchip",
+    "doi": "10.1137/0717021",
+    "registry": "RESOLVED",
+    "title": "Monotone Piecewise Cubic Interpolation",
+    "metadata_checked": [
+      "title",
+      "author metadata",
+      "publication metadata"
+    ],
+    "fallback": null
+  },
+  {
+    "key": "vincenty1975direct",
+    "doi": "10.1179/sre.1975.23.176.88",
+    "registry": "RESOLVED",
+    "title": "DIRECT AND INVERSE SOLUTIONS OF GEODESICS ON THE ELLIPSOID WITH APPLICATION OF NESTED EQUATIONS",
+    "metadata_checked": [
+      "title",
+      "author metadata",
+      "publication metadata"
+    ],
+    "fallback": null
+  },
+  {
+    "key": "blom1988imm",
+    "doi": "10.1109/9.1299",
+    "registry": "RESOLVED",
+    "title": "The interacting multiple model algorithm for systems with Markovian switching coefficients",
+    "metadata_checked": [
+      "title",
+      "author metadata",
+      "publication metadata"
+    ],
+    "fallback": null
+  },
+  {
+    "key": "spang2022classifier",
+    "doi": "10.5194/isprs-archives-XLVIII-4-W1-2022-435-2022",
+    "registry": "RESOLVED",
+    "title": "MAKING SENSE OF THE NOISE: INTEGRATING MULTIPLE ANALYSES FOR STOP AND TRIP CLASSIFICATION",
+    "metadata_checked": [
+      "title",
+      "author metadata",
+      "publication metadata"
+    ],
+    "fallback": null
+  },
+  {
+    "key": "straczkiewicz2023walking",
+    "doi": "10.1038/s41746-022-00745-z",
+    "registry": "RESOLVED",
+    "title": "A “one-size-fits-most” walking recognition method for smartphones, smartwatches, and wearable accelerometers",
+    "metadata_checked": [
+      "title",
+      "author metadata",
+      "publication metadata"
+    ],
+    "fallback": null
+  },
+  {
+    "key": "straczkiewicz2023step",
+    "doi": "10.2196/47646",
+    "registry": "RESOLVED",
+    "title": "Open-Source, Step-Counting Algorithm for Smartphone Data Collected in Clinical and Nonclinical Settings: Algorithm Development and Validation Study",
+    "metadata_checked": [
+      "title",
+      "author metadata",
+      "publication metadata"
+    ],
+    "fallback": null
+  },
+  {
+    "key": "piche2016online",
+    "doi": "10.1002/acs.2571",
+    "registry": "RESOLVED",
+    "title": "Online tests of Kalman filter consistency",
+    "metadata_checked": [
+      "title",
+      "author metadata",
+      "publication metadata"
+    ],
+    "fallback": null
+  },
+  {
+    "key": "findling2014shakeunlock",
+    "doi": "10.1145/2684103.2684122",
+    "registry": "RESOLVED",
+    "title": "ShakeUnlock",
+    "metadata_checked": [
+      "title",
+      "author metadata",
+      "publication metadata"
+    ],
+    "fallback": null
+  },
+  {
+    "key": "rehman2020gnsspdr",
+    "doi": "10.1134/S2075108720020054",
+    "registry": "RESOLVED",
+    "title": "Accurate and Direct GNSS/PDR Integration Using Extended Kalman Filter for Pedestrian Smartphone Navigation",
+    "metadata_checked": [
+      "title",
+      "author metadata",
+      "publication metadata"
+    ],
+    "fallback": null
+  },
+  {
+    "key": "salvi2020outdoor6mwt",
+    "doi": "10.2196/13756",
+    "registry": "RESOLVED",
+    "title": "The Mobile-Based 6-Minute Walk Test: Usability Study and Algorithm Development and Validation",
+    "metadata_checked": [
+      "title",
+      "author metadata",
+      "publication metadata"
+    ],
+    "fallback": null
+  },
+  {
+    "key": "caramaschi2024outdoor6mwt",
+    "doi": "10.3390/s24082632",
+    "registry": "RESOLVED",
+    "title": "Assessing the Effect of Data Quality on Distance Estimation in Smartphone-Based Outdoor 6MWT",
+    "metadata_checked": [
+      "title",
+      "author metadata",
+      "publication metadata"
+    ],
+    "fallback": null
+  },
+  {
+    "key": "ranacher2016gpsdistance",
+    "doi": "10.1080/13658816.2015.1086924",
+    "registry": "RESOLVED",
+    "title": "Why GPS makes distances bigger than they are",
+    "metadata_checked": [
+      "title",
+      "author metadata",
+      "publication metadata"
+    ],
+    "fallback": null
+  },
+  {
+    "key": "shao2018depedo",
+    "doi": "10.1109/ICC.2018.8422308",
+    "registry": "RESOLVED",
+    "title": "DePedo: Anti Periodic Negative-Step Movement Pedometer with Deep Convolutional Neural Networks",
+    "metadata_checked": [
+      "title",
+      "author metadata",
+      "publication metadata"
+    ],
+    "fallback": null
+  },
+  {
+    "key": "bakirtzis2022cioddata",
+    "doi": "10.17863/CAM.82668",
+    "registry": "RESOLVED_DATACITE",
+    "title": "Research data supporting ''Deep Learning-based Multivariate Time Series Classification for Indoor Outdoor Detection\"",
+    "metadata_checked": [
+      "title",
+      "author metadata",
+      "publication metadata"
+    ],
+    "fallback": null
+  },
+  {
+    "key": "peffers2007dsrm",
+    "doi": "10.2753/MIS0742-1222240302",
+    "registry": "RESOLVED",
+    "title": "A Design Science Research Methodology for Information Systems Research",
+    "metadata_checked": [
+      "title",
+      "author metadata",
+      "publication metadata"
+    ],
+    "fallback": null
+  },
+  {
+    "key": "caramaschi2024dryad",
+    "doi": "10.5061/dryad.n2z34tn5q",
+    "registry": "RESOLVED_DATACITE",
+    "title": "An inertial and positioning dataset for the walking activity",
+    "metadata_checked": [
+      "title",
+      "author metadata",
+      "publication metadata"
+    ],
+    "fallback": null
+  },
+  {
+    "key": "gjoreski2018shl",
+    "doi": "10.1109/ACCESS.2018.2858933",
+    "registry": "RESOLVED",
+    "title": "The University of Sussex-Huawei Locomotion and Transportation Dataset for Multimodal Analytics With Mobile Devices",
+    "metadata_checked": [
+      "title",
+      "author metadata",
+      "publication metadata"
+    ],
+    "fallback": null
+  },
+  {
+    "key": "tuwien2026cycling",
+    "doi": "10.48436/0g1we-dm372",
+    "registry": "RESOLVED_DATACITE",
+    "title": "Smartphone GNSS and Sensor Data in various scenarios",
+    "metadata_checked": [
+      "title",
+      "author metadata",
+      "publication metadata"
+    ],
+    "fallback": null
+  },
+  {
+    "key": "graser2019movingpandas",
+    "doi": "10.1553/giscience2019_01_s54",
+    "registry": "RESOLVED",
+    "title": "MovingPandas: Efficient Structures for Movement Data in Python",
+    "metadata_checked": [
+      "title",
+      "author metadata",
+      "publication metadata"
+    ],
+    "fallback": null
+  },
+  {
+    "key": "karney2013geodesics",
+    "doi": "10.1007/s00190-012-0578-z",
+    "registry": "RESOLVED",
+    "title": "Algorithms for geodesics",
+    "metadata_checked": [
+      "title",
+      "author metadata",
+      "publication metadata"
+    ],
+    "fallback": null
+  },
+  {
+    "key": "moritz2000grs80",
+    "doi": "10.1007/s001900050278",
+    "registry": "RESOLVED",
+    "title": "Geodetic Reference System 1980",
+    "metadata_checked": [
+      "title",
+      "author metadata",
+      "publication metadata"
+    ],
+    "fallback": null
+  },
+  {
+    "key": "casiez2012oneeuro",
+    "doi": "10.1145/2207676.2208639",
+    "registry": "UNRESOLVED",
+    "title": "1{\\texteuro} Filter: A Simple Speed-Based Low-Pass Filter for Noisy Input in Interactive Systems",
+    "metadata_checked": [
+      "title",
+      "author metadata",
+      "publication metadata"
+    ],
+    "fallback": "Verified primary publisher/author page after Crossref HTTP429"
+  },
+  {
+    "key": "mccool2024gaps",
+    "doi": "10.1007/s11116-022-10328-2",
+    "registry": "RESOLVED",
+    "title": "Maximum interpolable gap length in missing smartphone-based GPS mobility data",
+    "metadata_checked": [
+      "title",
+      "author metadata",
+      "publication metadata"
+    ],
+    "fallback": null
+  },
+  {
+    "key": "pratama2012pdr",
+    "doi": "10.1109/ICSEngT.2012.6339316",
+    "registry": "RESOLVED",
+    "title": "Smartphone-based Pedestrian Dead Reckoning as an indoor positioning system",
+    "metadata_checked": [
+      "title",
+      "author metadata",
+      "publication metadata"
+    ],
+    "fallback": null
+  },
+  {
+    "key": "tian2016multimode",
+    "doi": "10.1109/JSEN.2015.2510364",
+    "registry": "RESOLVED",
+    "title": "A Multi-Mode Dead Reckoning System for Pedestrian Tracking Using Smartphones",
+    "metadata_checked": [
+      "title",
+      "author metadata",
+      "publication metadata"
+    ],
+    "fallback": null
+  },
+  {
+    "key": "zrenner2018running",
+    "doi": "10.3390/s18124194",
+    "registry": "RESOLVED",
+    "title": "Comparison of Different Algorithms for Calculating Velocity and Stride Length in Running Using Inertial Measurement Units",
+    "metadata_checked": [
+      "title",
+      "author metadata",
+      "publication metadata"
+    ],
+    "fallback": null
+  },
+  {
+    "key": "malisoux2023runners",
+    "doi": "10.1177/23259671231204629",
+    "registry": "RESOLVED",
+    "title": "Reference Values and Determinants of Spatiotemporal and Kinetic Variables in Recreational Runners",
+    "metadata_checked": [
+      "title",
+      "author metadata",
+      "publication metadata"
+    ],
+    "fallback": null
+  },
+  {
+    "key": "brajdic2013walk",
+    "doi": "10.1145/2493432.2493449",
+    "registry": "RESOLVED",
+    "title": "Walk detection and step counting on unconstrained smartphones",
+    "metadata_checked": [
+      "title",
+      "author metadata",
+      "publication metadata"
+    ],
+    "fallback": null
+  },
+  {
+    "key": "alabiad2022smartstep",
+    "doi": "10.1109/JSEN.2022.3169621",
+    "registry": "RESOLVED",
+    "title": "Smartstep: A Robust STEP Detection Method Based on SMARTphone Inertial Signals Driven by Gait Learning",
+    "metadata_checked": [
+      "title",
+      "author metadata",
+      "publication metadata"
+    ],
+    "fallback": null
+  },
+  {
+    "key": "rowlands2022verisense",
+    "doi": "10.1080/02640414.2022.2147134",
+    "registry": "RESOLVED",
+    "title": "Stepping up with GGIR: Validity of step cadence derived from wrist-worn research-grade accelerometers using the verisense step count algorithm",
+    "metadata_checked": [
+      "title",
+      "author metadata",
+      "publication metadata"
+    ],
+    "fallback": null
+  },
+  {
+    "key": "maylor2022verisense",
+    "doi": "10.3390/s22249984",
+    "registry": "RESOLVED",
+    "title": "Stepping towards More Intuitive Physical Activity Metrics with Wrist-Worn Accelerometry: Validity of an Open-Source Step-Count Algorithm",
+    "metadata_checked": [
+      "title",
+      "author metadata",
+      "publication metadata"
+    ],
+    "fallback": null
+  },
+  {
+    "key": "zhou2012iodetector",
+    "doi": "10.1145/2426656.2426668",
+    "registry": "RESOLVED",
+    "title": "IODetector",
+    "metadata_checked": [
+      "title",
+      "author metadata",
+      "publication metadata"
+    ],
+    "fallback": null
+  },
+  {
+    "key": "tuwien2026gnss",
+    "doi": "10.48436/y6gxm-6mg51",
+    "registry": "RESOLVED_DATACITE",
+    "title": "Smartphone GNSS and Sensor Data with RTK Reference Trajectory",
+    "metadata_checked": [
+      "title",
+      "author metadata",
+      "publication metadata"
+    ],
+    "fallback": null
+  },
+  {
+    "key": "mattfeld2021pedeval",
+    "doi": "10.3390/s21134260",
+    "registry": "RESOLVED",
+    "title": "Evaluating Pedometer Algorithms on Semi-Regular and Unstructured Gaits",
+    "metadata_checked": [
+      "title",
+      "author metadata",
+      "publication metadata"
+    ],
+    "fallback": null
+  },
+  {
+    "key": "grenier2023hervanta",
+    "doi": "10.5281/zenodo.8340005",
+    "registry": "RESOLVED_DATACITE",
+    "title": "Multi-Sensor Dataset From Android Smart Devices",
+    "metadata_checked": [
+      "title",
+      "author metadata",
+      "publication metadata"
+    ],
+    "fallback": null
+  },
+  {
+    "key": "reyesortiz2015hapt",
+    "doi": "10.24432/C54G7M",
+    "registry": "RESOLVED_DATACITE",
+    "title": "Smartphone-Based Recognition of Human Activities and Postural Transitions",
+    "metadata_checked": [
+      "title",
+      "author metadata",
+      "publication metadata"
+    ],
+    "fallback": null
+  },
+  {
+    "key": "sayyaf2025robustsmartstep",
+    "doi": "10.1109/PLANS61210.2025.11028276",
+    "registry": "RESOLVED",
+    "title": "Anomaly Filtering for Pedestrian Dead Reckoning Using Segment-Based Autoencoders",
+    "metadata_checked": [
+      "title",
+      "author metadata",
+      "publication metadata"
+    ],
+    "fallback": null
+  },
+  {
+    "key": "blandaltman1986agreement",
+    "doi": "10.1016/S0140-6736(86)90837-8",
+    "registry": "RESOLVED",
+    "title": "STATISTICAL METHODS FOR ASSESSING AGREEMENT BETWEEN TWO METHODS OF CLINICAL MEASUREMENT",
+    "metadata_checked": [
+      "title",
+      "author metadata",
+      "publication metadata"
+    ],
+    "fallback": null
+  },
+  {
+    "key": "johnston2021interlive",
+    "doi": "10.1136/bjsports-2020-103147",
+    "registry": "RESOLVED",
+    "title": "Recommendations for determining the validity of consumer wearable and smartphone step count: expert statement and checklist of the INTERLIVE network",
+    "metadata_checked": [
+      "title",
+      "author metadata",
+      "publication metadata"
+    ],
+    "fallback": null
+  }
+]

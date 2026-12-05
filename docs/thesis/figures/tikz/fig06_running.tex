@@ -1,0 +1,15 @@
+\begin{tikzpicture}
+\node[box,text width=4cm] (gnss) at (-5,0) {Admitted GNSS\par eligible distance edges};
+\node[box,text width=4cm] (native) at (0,0) {Native OS count\par optional iOS distance and cadence};
+\node[ebox,text width=4cm] (xu) at (5,0) {Accelerometer\par Xu observer};
+\node[box,text width=4cm] (dist) at (-5,-1.55) {Exclusive distance lane\par native delta when eligible};
+\node[sbox,text width=4cm] (steps) at (0,-1.55) {Official steps and supported cadence};
+\node[ebox,text width=4cm] (obs) at (5,-1.55) {Observational telemetry};
+\node[sbox,text width=5cm] (result) at (-2.5,-3.05) {Running metrics and coverage};
+\draw[arr] (gnss) -- (dist);
+\draw[arr] (native.south west) -- (dist.north east);
+\draw[arr] (native) -- (steps);
+\draw[darr] (xu) -- (obs);
+\draw[arr] (dist) -- (result.north west);
+\draw[arr] (steps) -- (result.north east);
+\end{tikzpicture}

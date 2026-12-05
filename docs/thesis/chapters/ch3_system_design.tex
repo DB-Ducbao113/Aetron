@@ -1,0 +1,242 @@
+\chapter{System Design and Implementation}
+\label{ch3:design}
+
+This chapter describes the executable development candidate at \snapshotRuntime, as inspected at thesis source snapshot \snapshotThesis. The underlying selection was coordinated at \snapshotCoordinated. The subsequent Group~A correction changed the points supplied to the live admission decision. The activity dispatch, mathematical distance operator and pedestrian methods remained the same. Round~2 examined component alternatives without adding another runtime change. The chapter distinguishes the operations that determine official workout metrics from the displays, diagnostics and archived observations that support interpretation \cite{aetron2026selection,aetron2026integration,aetron2026roundone,aetron2026roundtwo}.
+
+\section{Architecture and measurement responsibilities}
+\label{ch3:architecture}
+
+Aetron adopts a feature-oriented interpretation of Clean Architecture. Flutter views present state and forward workout commands to Riverpod providers. The Record session notifier coordinates the lifecycle, subscriptions, mode transitions and presentation state. Domain services implement admission, route reconstruction, motion accounting and metric policies. Repository abstractions define the workout operations used by presentation. The data layer implements these operations against Isar and Supabase, with platform bridges supplying sensor data. This division makes the authority for an individual metric visible at its first point of calculation and at its subsequent persistence boundaries. The session notifier still holds substantial orchestration logic and directly coordinates local durability, so the separation is best understood through the responsibilities of the implemented components \cite{flutter2024framework,isar2024database,supabase2024backend,aetron2026integration}.
+
+\begin{figure}[htbp]
+  \centering\input{figures/tikz/fig01_system_architecture}
+  \caption{System architecture showing the application layers, local persistence and cloud processing boundary.}
+  \label{fig:ch3-system}
+\end{figure}
+
+Figure~\ref{fig:ch3-pipeline} shows the point at which the processing paths diverge. Input adapters report values, observation times and sources. Admission distinguishes serialisable raw observations, usable measurements and the retained geometry for a particular activity. The policy layer assigns distance and time support. Presentation consumes the resulting metrics and route geometry. The worker separately reconciles a versioned result and eligible raw custody. A row may be retained in the archive even when its measurement is ineligible. Correspondingly, missing sensor support remains distinguishable from an observed zero.
+
+\begin{figure}[htbp]
+  \centering\input{figures/tikz/fig02_core_engine}
+  \caption{Core Engine pipeline from platform observations to independent measurement, display and custody outcomes.}
+  \label{fig:ch3-pipeline}
+\end{figure}
+
+Figure~\ref{fig:ch3-groups} and Table~\ref{tab:ch3-dependencies} describe the dependencies among the work packages. Context can constrain the admissibility of Group~A edges and Group~B step credit. Its separate environment prediction can advise a badge. Group~D consumes distance and time support, controls persistence and prepares the claim for reconciliation. The next sections describe the actual paths and their preconditions \cite{aetron2026integration,aetron2026locks}.
+
+\begin{figure}[htbp]
+  \centering\input{figures/tikz/fig03_group_dependencies}
+  \caption{Dependencies among the GNSS, pedestrian, context and metric groups.}
+  \label{fig:ch3-groups}
+\end{figure}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Cross-component dependencies and boundaries for the principal data products.}
+\label{tab:ch3-dependencies}
+\begin{tabularx}{\textwidth}{@{}L{.20\textwidth}L{.23\textwidth}X@{}}
+\toprule
+Consumer & Required input & Dependency and authority boundary \\
+\midrule
+Live admission and edges & \wpid{01} fixes, \wpid{02} screening, \wpid{12} evidence & \wpid{05} and \wpid{14} decide which distances are credited. \wpid{04} display output can be held without changing this decision. \\
+Display reconstruction & \wpid{02} ordered, batch-cleaned knots & \wpid{06} reconstructs eligible gaps for the map. The knots and their interpolants supply no credited distance. \\
+Pedestrian processing & \wpid{01} platform channels and \wpid{07}/\wpid{08} authorised counts & \wpid{09} qualifies nuisance evidence, \wpid{10} derives cadence, and \wpid{11} supplies an eligible distance increment under \wpid{14}. \\
+Motion and context & GNSS edges, motion observations, time and position & \wpid{12} contributes scoped eligibility or clock support. \wpid{13} supplies advisory environmental context independent of scientific metric ownership. \\
+Terminal metrics and reconciliation & Owned distance and interval support, raw custody, mass when eligible & \wpid{15} applies metric definitions. \wpid{16} transports the versioned claim and evaluates the custody and reconciliation rules. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{GNSS acquisition, admission and route representations}
+\label{ch3:gnss}
+
+\subsection{Acquisition and live admission}
+
+Core Location and Android Location provide platform positions. A position can include latitude and longitude, capture time, horizontal accuracy and optional motion attributes, with platform-specific indications of validity. The application records capture and receipt separately and uses a monotonic stopwatch for active time. It checks coordinate domain, horizontal-accuracy validity, time ordering and future capture before admitting a fix. Serialisable invalid and future observations may remain in raw custody with source annotations. A finite nonnegative accuracy can be a valid platform scalar while still being unsuitable under Aetron's current admission criteria. Stock and streaming policies additionally screen accuracy, speed, displacement, acceleration, heading reversal and gaps. Their numerical thresholds are interim rather than platform specifications \cite{applecorelocation,applecorelocationhorizontalaccuracy,androidlocation,aetron2026parameters}.
+
+At the runtime pin, \code{WorkoutSessionNotifier} calls \code{WorkoutTrackingEngine} with the mutable \code{GpsPipeline}'s current contiguous segment whenever that segment exists. Previously the decision could combine a fresh distance anchor with a throttled user-interface snapshot. At a recovery boundary its two reference legs could also span different segments. The fallback to the existing route snapshot is retained before the pipeline has established a segment, preserving the startup-lock anchor. This correction changes offered admission support without changing an empirical threshold or introducing a new filter. Its measured benefits and adverse effects belong to the scoped evaluations in Chapter~\ref{ch4:evaluation} \cite{aetron2026roundone}.
+
+\subsection{Canonical edge length and display isolation}
+
+For an eligible edge between geodetic coordinates $(\varphi_1,\lambda_1)$ and $(\varphi_2,\lambda_2)$, the spherical operator takes values in radians and returns metres. With $\Delta\varphi=\varphi_2-\varphi_1$ and $\Delta\lambda=\lambda_2-\lambda_1$, the implementation bounds the intermediate quantity in the presence of floating-point rounding \cite{sinnott1984haversine,nga2014wgs84}.
+\begin{align}
+ a&=\sin^2\!\left(\frac{\Delta\varphi}{2}\right)+
+        \cos\varphi_1\cos\varphi_2\sin^2\!\left(\frac{\Delta\lambda}{2}\right),\label{eq:ch3-haversine-a}\\
+ a_c&=\min\{1,\max\{0,a\}\},\qquad
+ d(R)=2R\operatorname{atan2}(\sqrt{a_c},\sqrt{1-a_c}).
+ \label{eq:ch3-haversine-d}
+\end{align}
+The client uses $R=6{,}378{,}137\,\mathrm{m}$, the numerical value of the WGS84 semi-major axis, in its spherical utility. The worker uses a mean spherical radius of $6{,}371{,}000\,\mathrm{m}$ for the raw audit. Their ratio gives an approximately $0.112\%$ scale difference for the same angular separation. Audit and measurement streams can also retain different edges. Neither backend audit lengths nor client approximations become WGS84 ellipsoidal distances by sharing a numerical constant \cite{aetron2026parameters,aetron2026integration}.
+
+All three activities use the admitted platform coordinate for live display via \code{GpsSmoothingService} in \code{acceptedGnss} mode, with an optional hold based on independent Record stillness evidence. The heading extended Kalman filter (EKF), Cartesian constant-velocity filter, Normalised Innovation Squared (NIS) and other comparison implementations sit outside this default authority. The display producer's compatibility stationary flag cannot determine credited distance. Figure~\ref{fig:ch3-gnss-display} distinguishes the coordinate, interval and storage paths. \code{WorkoutSessionFinalizer} preserves the accumulated recording distance for Walking, Running and Cycling when usable GPS positions exist. It keeps other terminal policies, including the explicit step-only result, identifiable in claim metadata \cite{piche2016online,aetron2026selection,aetron2026integration}.
+
+\begin{figure}[htbp]
+  \centering\input{figures/tikz/fig04_gnss_display}
+  \caption{Separation of credited GNSS distance, the live marker and post-workout map reconstruction.}
+  \label{fig:ch3-gnss-display}
+\end{figure}
+
+\subsection{Offline cleaning and reconstruction}
+
+The native offline batch path supplies a normalised, time-ordered accepted input view to the Dart port of MovingPandas \code{OutlierCleaner}. If $s_i$ denotes the unrounded Karney inverse distance divided by the elapsed seconds between successive input fixes, the source default is $v_{\max}=3Q_{0.95}(s_1,s_1,s_2,\ldots,s_{n-1})$. Scanning forward uses the last retained fix as the speed anchor. A candidate is retained if its implied speed is at most $v_{\max}$. The source fallback leaves the input unchanged if fewer than two points would remain. The adapter preserves raw custody and repairs retained-edge and outage metadata for downstream reconstruction. The supported native input view is the scope of the parity claim. The whole-trajectory quantile makes this processing intrinsically offline. Karney distance is used here to estimate a filtering speed and is separate from Equation~\eqref{eq:ch3-haversine-d} \cite{graser2019movingpandas,karney2013geodesics,aetron2026locks}.
+
+The optional display reconstruction applies the Fritsch--Carlson shape-preserving cubic to coordinate sequences over qualifying time gaps. With knots $(t_i,y_i)$, define $h_i=t_{i+1}-t_i>0$, $\delta_i=(y_{i+1}-y_i)/h_i$ and $u=(t-t_i)/h_i$. The implementation starts with Bessel slopes and limits incompatible signs and flat intervals. For a nonzero secant it defines $\alpha=m_i/\delta_i$ and $\beta=m_{i+1}/\delta_i$, where $m_i$ are shared knot derivatives, and scales the pair by $3/\sqrt{\alpha^2+\beta^2}$ when the squared norm exceeds $9$. It then evaluates
+\begin{equation}
+ y(t)=y_i+(3u^2-2u^3)(y_{i+1}-y_i)
+       +h_i\left[(u^3-2u^2+u)m_i+(u^3-u^2)m_{i+1}\right].
+ \label{eq:ch3-spline}
+\end{equation}
+The interpolation rule and coefficients follow the source. The candidate gap band of $2$--$15$ seconds and the eligibility restrictions are application parameters. At finalisation a suitable outdoor single-segment trace needs at least two usable GPS observations, no step-distance increment or unavailable step-distance interval, and no synthetic indoor route. Unqualified gaps remain unfilled. The procedure creates map points rather than observations of the trajectory inside the gaps \cite{fritsch1980pchip,aetron2026parameters,aetron2026selection}.
+
+\section{Activity-specific processing and pedestrian measurement}
+\label{ch3:activity}
+
+Table~\ref{tab:ch3-modes} outlines the activity-specific dispatch. Steps can remain available when distance is unsupported. The distance lanes and the source decisions within the pedestrian lane apply separately from the step-count policy.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Runtime applicability of the principal measurement paths by selected workout activity.}
+\label{tab:ch3-modes}
+\begin{tabularx}{\textwidth}{@{}L{.20\textwidth}*{3}{>{\raggedright\arraybackslash}X}@{}}
+\toprule
+Function & Walking & Running & Cycling \\
+\midrule
+GNSS live display and distance & Admitted positions and eligible GNSS edges & Same architecture with Running admission and stillness settings & Same architecture with Cycling admission and stillness settings \\
+Pedestrian count & Forest Oak, with eligible OS fallback & Native OS count. Xu telemetry is observational & Inapplicable \\
+Fallback distance & Owner-bound Pratama step length, otherwise eligible iOS distance or unavailable & Eligible iOS distance or unavailable & No pedestrian fallback. Distance support waits for GNSS \\
+Cadence & Supported Oak or OS cadence and count/time conversion & Supported OS cadence and count/time conversion & No pedestrian cadence \\
+Terminal geometry and energy & Eligible S2 display. Gross estimate requires aligned support and valid mass & Eligible S2 display. Six exact Running MET ranges plus interim unmatched mappings & Eligible S2 display. Activity-context mapping remains interim \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Walking and false-step containment}
+
+For Walking, \code{ForestOakStepDetector} processes accelerometer input via the source frequency grid and a causal application adapter. The source pipeline identifies walking bouts with a time--frequency transform and estimates steps by aggregating local dominant frequencies across supported epochs. The Aetron port resamples to $10$~Hz, retains the published $0.05$~Hz frequency grid and sums estimated counts before publishing the rounded count. Its causal $100$-sample ($10$~s) partition is an application adaptation. The split-oracle parity therefore covers the implemented segment scope and leaves continuous-bout equivalence open. \code{StepTrackingService} dispatches sources, debounces its own publication of updates and preserves the cumulative baseline through eligible changes of source. A platform stream can continue to provide auxiliary distance without taking over the Oak step authority \cite{straczkiewicz2023step,onnela2023oaksource,aetron2026locks,aetron2026motion}.
+
+The Record layer keeps a future-dated Oak count in observational custody when applicable and prevents it from advancing official steps. A batch wholly covered by contemporaneous stationary GNSS support can also be retained as an observation while official credit is withheld. Positive Oak intervals must have been observed by the relevant capture and receipt times. Each batch has a rounded total that cannot reliably be subdivided without additional temporal evidence. Absent GNSS leaves a persistent nuisance-motion failure, and absence of an Oak step supplies no stationary truth. Figure~\ref{fig:ch3-walking} shows how these decisions lead to independent count and distance paths \cite{aetron2026integration,aetron2026motion,aetron2026roundone}.
+
+\begin{figure}[htbp]
+  \centering\input{figures/tikz/fig05_walking}
+  \caption{Walking processing with Oak count authority, native fallback and mutually exclusive distance sources.}
+  \label{fig:ch3-walking}
+\end{figure}
+
+\subsection{Running and Cycling}
+
+In Running, \code{NativeStepSensorAdapter} and its platform bridge expose cumulative counts through \code{StepTrackingService}. The baseline and timestamp checks distinguish valid resets, absent fields and delayed deliveries. Confirmed native updates are admitted without the generic packet-rate burst gate. An independent Xu observer can log motion telemetry, which Record excludes from official steps, cadence and distance. With unavailable GNSS, eligible \code{CMPedometerData.distance} can supply a scalar increment. The selected runtime has no replacement running step-length fit. Figure~\ref{fig:ch3-running} shows the split between source authority and diagnostic custody \cite{applecoremotion,applecmpedometerdistance,androidstepcounter,aetron2026selection,aetron2026motion}.
+
+\begin{figure}[htbp]
+  \centering\input{figures/tikz/fig06_running}
+  \caption{Running processing with independent GNSS, native cumulative measurements and Xu observations.}
+  \label{fig:ch3-running}
+\end{figure}
+
+Cycling uses accepted GNSS edges, with no pedestrian distance or cadence and no inference of pedal revolutions. Loss of support creates unavailable distance for the affected interval and recovery starts another supported edge sequence. Route reconstruction is subject to the same display eligibility contract. Figure~\ref{fig:ch3-cycling} shows the resulting pipeline. The limited evidence at tighter turns, in sparse tracks and under poor location quality is evaluated independently of whether a workout and its metadata were successfully stored \cite{aetron2026selection,aetron2026roundone,aetron2026roundtwo}.
+
+\begin{figure}[htbp]
+  \centering\input{figures/tikz/fig07_cycling}
+  \caption{Cycling processing with GNSS distance ownership and a separate display path.}
+  \label{fig:ch3-cycling}
+\end{figure}
+
+\subsection{Cadence, step length and cumulative distance}
+
+When iOS reports a supported cadence $c_{\mathrm{native}}$ in steps per second, the application computes $60c_{\mathrm{native}}$ in steps per minute. In a supported count interval with elapsed time $T$ seconds and increment $\Delta N$, the corresponding value is $60\Delta N/T$ for $T>0$. A $6$~s trailing window, $1.5$~s minimum and $4$~s inactivity rule remain interim in the legacy fallback. The $4.5$ steps/s burst screen when a generic batch adds more than five steps is also interim and does not apply to the ordered native batches. The runtime can expose unsupported or incomplete cadence even when a count is available. Thus platform rate, count-derived rate and a genuine reported zero retain distinct timing and availability conditions \cite{applecoremotion,androidstepcounter,aetron2026parameters}.
+
+For Walking, the current distance fallback applies Pratama's Equation~(3) using the held profile snapshot with verified owner and group. With height $H$ in metres, the estimated distance for a positive step increment is
+\begin{equation}
+ \Delta d_{\mathrm{W}}=\Delta N\,\ell,\qquad
+ \ell=\begin{cases}
+ 0.415H,&\text{eligible male reference group},\\
+ 0.413H,&\text{eligible female reference group}.
+ \end{cases}
+ \label{eq:ch3-pratama}
+\end{equation}
+Here $\ell$ is the length per step. A stride comprises two successive steps in the usual alternating gait. This height prior is independent of cadence and carries no user-specific gait calibration. If the applicable profile is absent, Walking can instead use a positive eligible difference from the native iOS cumulative distance. Running uses the same platform difference when available. The service stores the native baseline per source, rejects invalid or regressing values, and preserves a valid distance update even if the step count is unchanged. The Android count bridge supplies no such cumulative distance field. Within one update the Pratama and platform distances are exclusive. The system adds no unsupported metres and marks the covered portion as unavailable when neither source supplies an estimate. Figure~\ref{fig:ch3-pedestrian} shows the count, cadence and distance dependencies \cite{pratama2012pdr,applecmpedometerdistance,aetron2026selection,aetron2026motion}.
+
+\begin{figure}[htbp]
+  \centering\input{figures/tikz/fig09_pedestrian_dependencies}
+  \caption{Pedestrian dependencies among the source contracts, authorised counts, cadence and eligible distance increments.}
+  \label{fig:ch3-pedestrian}
+\end{figure}
+
+\section{Motion evidence, context and source orchestration}
+\label{ch3:context}
+
+\subsection{Spatial stillness, platform activity and environment}
+
+\code{GnssStillnessService} assesses accepted-fix displacement, reported speed, capture timing and gap evidence for all three activities. Record uses this independent assessment to qualify distance suppression and drives the accepted-position marker hold from it. The currently used stationary radii of $2.2$, $2.6$ and $3.5$~m for Walking, Running and Cycling and the $0.8$~m/s speed criterion remain interim empirical rules. A fresh stationary distance lock has further conditions, including valid supporting accuracy. Positive moving and stationary intervals are assessed on the time axis before terminal aggregation \cite{aetron2026selection,aetron2026parameters}.
+
+The optional Apple \code{CMMotionActivity} path supplies categorical motion flags in the foreground. \code{MotionActivityEvidenceService} verifies order, timestamps and support. The additional eligibility veto can apply only when both anchors lie after native and application receipt of a valid stationary observation, within contiguous support without an intervening reset or outage. Missing, conflicting or unknown evidence abstains. A suppressed edge supplies no positive GPS moving support. This conditional integration leaves the shared step-stationarity and Auto-Pause rules intact \cite{applecmmotionactivity,aetron2026integration,aetron2026motion}.
+
+The indoor/outdoor detection (IOD) layer estimates environmental context from available phone channels, including magnetometer, acceleration, barometer and location. The NOAA solar calculation and the US Naval Observatory civil-twilight convention give a geometric solar-elevation context at a $-6^\circ$ boundary. This context is neither a locomotion classifier nor an observation of the room or route. The IOD composite prediction is read through \code{WorkoutEnvironmentController} as an advisory hint. The Record notifier separately subscribes to its legacy GPS/step environment workflow. That workflow can suggest entry to Walking or Running fallback only with an indoor event, independently weak GPS evidence and operational guards. The semantic hint remains distinct from the active distance owner, and the legacy empirical logic is identified as interim \cite{noaa2024solcalc,usno2024twilight,aetron2026parameters,aetron2026integration}.
+
+\subsection{Exclusive distance lanes and lifecycle}
+
+At workout start the application selects an activity, creates a session identifier and captures the owner. The stopwatch begins on activation and the platform channels start asynchronously. Atomically changing the active source limits the time intervals for which an increment can be credited. Let $\mathcal{G}$ be the credited GNSS edges and $\mathcal{P}$ eligible pedestrian updates attributed to a nonoverlapping step-owned epoch. The recording accumulator has the form
+\begin{equation}
+ D_{\mathrm{record}}=\sum_{e\in\mathcal{G}}d(e)+\sum_{j\in\mathcal{P}}\Delta d_j .
+ \label{eq:ch3-distance-ownership}
+\end{equation}
+The lane policy admits no pedestrian distance in Cycling. When the step lane has supplied distance or recorded missing step-distance support, a recovering accepted GNSS fix initiates a new segment without crediting a chord across the step-owned interval. Subsequent eligible contiguous GNSS edges resume normal credit. Capture order and support checks also protect handover from stale or future observations. In the recorded-GPS terminal path, the accumulator remains the canonical client distance. The finaliser labels the selected policy as part of the persisted evidence contract \cite{aetron2026selection,aetron2026integration,aetron2026roundone}.
+
+Manual pause suspends the active clock and makes measurements recorded during it ineligible for distance credit. Resume re-establishes observation continuity. Auto-Pause is a distinct live operational state informed by lane-specific evidence and timers. The $3$~s step fallback and $8$~s indoor watchdog are engineering-policy values. Their timer transitions do not certify measured stationary time or justify inference across missing observations. Figure~\ref{fig:ch3-states} shows the lane and lifecycle transitions \cite{aetron2026parameters,aetron2026integration}.
+
+\begin{figure}[htbp]
+  \centering\input{figures/tikz/fig08_fallback_state}
+  \caption{GNSS-first distance ownership, step fallback, recovery and lifecycle constraints.}
+  \label{fig:ch3-states}
+\end{figure}
+
+\section{Workout metrics and availability}
+\label{ch3:metrics}
+
+Terminal coverage partitions elapsed active time on a monotonic clock. Let $T_a$ be the active duration after excluding manual pauses. The accounting policy partitions it into mutually exclusive $T_m$ supported moving, $T_s$ confirmed stationary and $T_u$ unknown, using recorded support and interval ownership. In milliseconds,
+\begin{equation}
+ T_a=T_m+T_s+T_u .
+ \label{eq:ch3-time}
+\end{equation}
+The persisted integer-second compatibility values are derived from the detailed support. An elapsed-duration average uses the corresponding active clock. A moving-time normalised estimate is reported only when the requisite time and owned distance are aligned. For distance $D_{\mathrm{km}}>0$ and time $T_{\mathrm{s}}>0$, speed and pace on that time axis are $3600D_{\mathrm{km}}/T_{\mathrm{s}}$ in km/h and $T_{\mathrm{s}}/D_{\mathrm{km}}$ in s/km respectively. Frequency and absent-clock conditions similarly determine whether cadence can be reported \cite{aetron2026integration,aetron2026parameters}.
+
+Laps represent completed segments of accumulated distance and duration. \code{WorkoutSessionFinalizer} records unallocated portions where evidence is insufficient for credible splits. Allocated plus unallocated portions conserve the official total in the documented scope. The heads-up display publishes live estimates, whereas Summary, History and Details consume the terminal session and its availability metadata. Compatibility scalar zeros therefore require the accompanying coverage state. A map geometry length cannot silently substitute for claimed distance, and a total duration cannot silently substitute for moving-time support.
+
+The gross energy estimate uses the 2024 Adult Compendium and valid owner-bound mass. With activity MET value $M$, body mass $m$ in kilograms and supported time $T_h$ in hours, the implemented convention is $E_{\mathrm{gross}}=M m T_h$ kcal. The intended estimand includes resting energy during the covered time. Finalisation requires aligned supported positive distance and time for the Compendium distance path. The six verified Running ranges preserve their published limits and codes. The Adult Compendium applies to ages 19--59, and the current worker profile contract does not enforce that age restriction. This input-applicability gap also qualifies the locked ranges. The wider Walking, Cycling and unmatched Running mappings remain interim because recorded speed alone does not establish all published activity conditions. Unavailable mass, misaligned support or unsupported coverage is represented explicitly. The energy estimate therefore remains a model output with limited activity-context evidence \cite{herrmann2024compendium,compendium2024tables,compendium2024units,aetron2026parameters}.
+
+\section{Persistence, synchronisation and reconciliation}
+\label{ch3:persistence}
+
+\subsection{Local finalisation and persistence}
+
+At stop, Record flushes eligible pending Walking observations, stops input collection, captures terminal coverage, resolves the final metric policy and builds the terminal result. \code{WorkoutSessionFinalizer} persists coverage, distance-source annotations, lap conservation, display geometry and separate raw-custody counts as appropriate. The application writes the workout through the local repository and maintains raw GPS and step records in Isar before completing the remote phase. Checkpoints support interrupted-workout recovery. Failure to complete a network operation leaves a locally retrievable workout for eligible later synchronisation. Figure~\ref{fig:ch3-finalisation} outlines this process \cite{isar2024database,aetron2026integration}.
+
+\begin{figure}[htbp]
+  \centering\input{figures/tikz/fig10_finalisation}
+  \caption{Workout finalisation and persistence from input shutdown to the terminal session and raw custody.}
+  \label{fig:ch3-finalisation}
+\end{figure}
+
+\code{LocalWorkout} is keyed by its unique session identifier and contains owner, activity, terminal metrics, lap data and route/result metadata. \code{LocalGPSPoint} and \code{LocalStepInterval} index the application session identifier and retain their own observation timestamps and sync state. These are logical joins in Isar. PostgreSQL enforces foreign keys for \code{raw_gps_points}, \code{raw_step_intervals} and \code{workout_processing_jobs} against \code{workout_sessions}. The primary cloud session row carries owner and terminal fields. Raw GPS idempotency uses the observed timestamp and coordinate pair scoped to the workout. Step-interval idempotency uses the two interval timestamps scoped to the workout. Processing logs reference the workout and can also reference a job. Figure~\ref{fig:ch3-erd} focuses on these measurement entities. Server-confirmed display routes can be cached as a precision-six encoded polyline when suitable. This representation is restricted to map geometry and preserves richer route payloads when compression would lose metadata \cite{isar2024database,supabase2024backend,google2024polyline,aetron2026integration}.
+
+\begin{figure}[htbp]
+  \centering\input{figures/tikz/fig16_database_erd}
+  \caption{Local and cloud entity relationships for workout measurement, raw custody and processing.}
+  \label{fig:ch3-erd}
+\end{figure}
+
+\subsection{Worker reconciliation and privacy}
+
+The authenticated repository first establishes the owner-scoped session and uploads eligible raw custody with idempotent conflict keys. It submits a versioned client result and queues processing, retaining pending state when prerequisites fail. The client claim's expected raw GPS count uses distinct exact keys, whereas the observation count can also describe duplicate arrivals. A dedicated audit projection preserves relevant future-at-receipt evidence for the worker even when an otherwise duplicate raw insert is ignored. A mismatch can therefore reflect source ownership or storage semantics as well as arithmetic. The Deno deterministic worker checks data readiness, provenance and the claim. It preserves the recorded metrics when that claim is eligible, and stores an explicit reconciliation decision or audit status for unsupported and legacy scopes. The worker's raw-track calculation remains a separate diagnostic product. Server serializers and client readback preserve the selected outcome according to the result contract \cite{supabase2024backend,aetron2026integration,aetron2026roundone}.
+
+Minimum necessary disclosure is applied at the projection boundary. The iOS source-observation block for conditional motion eligibility is retained in local workout and checkpoint custody and removed by \code{ScientificResultMetadata.withoutLocalEvidence} before cloud and field-client projections. Owner-scoped access checks and Supabase row-level security constrain workout-linked records. These controls describe the implementation inspected for this revision. They do not establish physical sensor timing or independent scientific validity of the reconciled result. Figure~\ref{fig:ch3-reconciliation} follows the claim and audit path \cite{supabase2024backend,aetron2026integration,aetron2026motion}.
+
+\begin{figure}[htbp]
+  \centering\input{figures/tikz/fig11_reconciliation}
+  \caption{Client--server reconciliation of an owner-scoped result, raw custody and audit status.}
+  \label{fig:ch3-reconciliation}
+\end{figure}
+
+\section{Implementation and validation status}
+\label{ch3:implementation-status}
+
+The system is a \stDevCandidate. Scope-specific component locks cover the direct position dispatch, platform contracts, qualified native batch cleaning and display interpolation, and the demonstrated pedestrian source definitions. Unresolved live admission, stillness, nuisance detection, cadence support and energy applicability are visible in the same executable. A passing integration test can establish a boundary such as zero interpolation metres or exclusion of a diagnostic step source. A valid accuracy statement requires external ground truth and a separate measurement protocol. The source map and parameter appendix bind implementation details to official foundations, while Chapter~\ref{ch4:evaluation} distinguishes component reproduction, development evaluation and the two pending final evaluations \cite{aetron2026locks,aetron2026parameters,aetron2026roundone,aetron2026roundtwo}.

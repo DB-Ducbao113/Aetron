@@ -1,0 +1,23 @@
+{
+  "tex_files": 35,
+  "chapter_files": 5,
+  "appendix_files": 10,
+  "editable_figures": 16,
+  "table_environments": 37,
+  "bibliography_keys": 164,
+  "cited_keys": 93,
+  "labels": 104,
+  "checks": {
+    "duplicate_labels": [],
+    "duplicate_bibliography_keys": [],
+    "undefined_references": [],
+    "undefined_citations": [],
+    "missing_inputs": [],
+    "tex_errors": [],
+    "overfull_boxes": [],
+    "missing_glyphs": [],
+    "unresolved_build_references": [],
+    "bibtex_errors": []
+  },
+  "passed": true
+}

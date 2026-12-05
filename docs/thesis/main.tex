@@ -1,0 +1,307 @@
+\documentclass[12pt,a4paper,oneside]{report}
+
+% =========================================================
+% INSTRUCTIONS FOR OVERLEAF COMPILATION:
+% 1. Go to Overleaf -> Menu (top-left) -> Settings
+% 2. Set 'Compiler' to 'XeLaTeX' (for native Unicode & Vietnamese fonts)
+% =========================================================
+
+% ---------------------------------------------------------
+% Core Academic Packages & Engine Configuration
+% ---------------------------------------------------------
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T5,T1]{fontenc}
+  \usepackage{lmodern}
+\else
+  % Compile with XeLaTeX on Overleaf (uses Noto Serif), keeping default Latin Modern on headless containers
+  \usepackage{fontspec}
+  \defaultfontfeatures{Ligatures=TeX}
+  \IfFontExistsTF{Noto Serif}{%
+    \setmainfont{Noto Serif}%
+  }{%
+    % Keep default Latin Modern Roman from fontspec/lmodern with full Italic/Bold styles
+  }
+\fi
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{array}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{subcaption}
+\usepackage{cite}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage[ruled,vlined,linesnumbered]{algorithm2e}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc, backgrounds, fit}
+\usepackage{flafter}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{pdflscape}
+\usepackage{threeparttable}
+\usetikzlibrary{shapes.multipart, decorations.pathreplacing, matrix, fit, shadows}
+\input{preamble/aetron_macros}
+\usepackage[hidelinks,breaklinks=true,pdfencoding=auto]{hyperref}
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\_\do\-\do\.\do\/}
+
+% Typography & Spacing
+\onehalfspacing
+\raggedbottom
+\setlength{\parindent}{1.5em}
+\setlength{\parskip}{0.45em}
+\setlength{\footskip}{28pt}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\bottomfraction}{0.75}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.78}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{5}
+\emergencystretch=3em
+
+% Custom Colors
+\definecolor{aetronblue}{RGB}{20, 55, 94}
+\definecolor{aetroncyan}{RGB}{47, 138, 175}
+\definecolor{codegreen}{RGB}{40, 140, 70}
+\definecolor{codegray}{RGB}{110, 110, 110}
+\definecolor{codebg}{RGB}{247, 248, 250}
+
+% Dart Listings Style (matching pre-thesis readability)
+\lstdefinelanguage{Dart}{
+  morekeywords={abstract,as,assert,async,await,break,case,catch,class,const,continue,default,deferred,do,dynamic,else,enum,export,extends,external,factory,false,final,finally,for,Function,get,hide,if,implements,import,in,interface,is,late,library,mixin,new,null,on,operator,part,required,rethrow,return,set,show,static,super,switch,sync,this,throw,true,try,typedef,var,void,while,with,yield,double,int,bool,String,DateTime,Position,LatLng,Float64List,Duration,List,Map},
+  sensitive=true,
+  morecomment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  morestring=[b]',
+  morestring=[b]",
+}
+
+% TypeScript / Deno Edge Function Listings Style
+\lstdefinelanguage{TypeScript}{
+  morekeywords={as,async,await,break,case,catch,class,const,continue,default,do,else,enum,export,extends,false,finally,for,from,function,if,implements,import,in,interface,let,new,null,number,of,private,protected,public,readonly,return,static,string,super,switch,this,throw,true,try,type,typeof,undefined,var,void,while,boolean},
+  sensitive=true,
+  morecomment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  morestring=[b]',
+  morestring=[b]",
+}
+
+\lstset{
+  language=Dart,
+  basicstyle=\ttfamily\scriptsize,
+  columns=flexible,
+  keepspaces=true,
+  backgroundcolor=\color{codebg},
+  keywordstyle=\color{aetronblue}\bfseries,
+  commentstyle=\color{codegreen}\itshape,
+  stringstyle=\color{aetroncyan},
+  numberstyle=\tiny\color{codegray},
+  numbers=left,
+  stepnumber=1,
+  numbersep=8pt,
+  frame=tb,
+  framerule=0.5pt,
+  rulecolor=\color{codegray!40},
+  breaklines=true,
+  breakatwhitespace=true,
+  breakindent=12pt,
+  tabsize=2,
+  showstringspaces=false,
+  captionpos=t,
+  aboveskip=10pt,
+  belowskip=10pt,
+  xleftmargin=1.6em,
+  framexleftmargin=1.2em
+}
+
+% Header & Footer matching Pre-Thesis IU template
+\setlength{\headheight}{15pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textrm{Aetron: Mobile Fitness Tracking for Indoor and Outdoor Activities}}
+\fancyhead[R]{\small\textrm{\thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyfoot[C]{\small\textrm{\thepage}}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0pt}
+}
+
+% Chapter Header Styling (balanced chapter number and title, compact top margin)
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries}
+  {\chaptertitlename\ \thechapter}
+  {8pt}
+  {\huge}
+\titlespacing*{\chapter}{0pt}{-22pt}{16pt}
+
+% ---------------------------------------------------------
+% Document Metadata
+% ---------------------------------------------------------
+\title{\textbf{A MOBILE FITNESS TRACKING APPLICATION FOR INDOOR AND OUTDOOR ACTIVITIES}}
+\author{Nguyen Duc Bao -- ITITIU22238}
+\date{December 2026}
+
+\begin{document}
+
+% ---------------------------------------------------------
+% Title Page (Preserving Pre-Thesis IU Cover Format)
+% ---------------------------------------------------------
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+    \thispagestyle{empty}
+    \begin{center}
+    \vspace*{0.4cm}
+
+    {\fontsize{13}{16}\selectfont \textbf{VIETNAM NATIONAL UNIVERSITY HO CHI MINH CITY}}\par\vspace{0.15cm}
+    {\fontsize{13}{16}\selectfont \textbf{THE INTERNATIONAL UNIVERSITY}}\par\vspace{0.15cm}
+    {\fontsize{12}{15}\selectfont \textbf{SCHOOL OF COMPUTER SCIENCE AND ENGINEERING}}\par\vspace{1.4cm}
+
+    \IfFileExists{figures/iu_logo.png}{%
+        \includegraphics[width=0.20\textwidth]{figures/iu_logo.png}\par\vspace{1.4cm}
+    }{%
+        \vspace{3.2cm}%
+    }
+
+    {\fontsize{17}{23}\selectfont \textbf{A MOBILE FITNESS TRACKING APPLICATION FOR INDOOR AND OUTDOOR ACTIVITIES}}\par\vspace{2.0cm}
+
+    {\large By}\par\vspace{0.5cm}
+    {\large \textbf{Nguyen Duc Bao -- ITITIU22238}}\par\vspace{1.8cm}
+
+    \parbox{0.84\textwidth}{\centering\large
+      A thesis submitted to the School of Computer Science and Engineering\\
+      in partial fulfillment of the requirements for the degree of\\
+      Bachelor of Information Technology
+    }\par
+
+    \vfill
+    {\large Ho Chi Minh City, Vietnam}\par\vspace{0.1cm}
+    {\large December 2026}\par
+    \end{center}
+\end{titlepage}
+
+\clearpage
+\hypersetup{pageanchor=true}
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% ---------------------------------------------------------
+% Approval Page (Matching Old Pre-Thesis Structure)
+% ---------------------------------------------------------
+\thispagestyle{plain}
+\phantomsection
+\addcontentsline{toc}{chapter}{Approval}
+{\raggedright
+\vspace*{1.0cm}
+APPROVED BY:\par\vspace{1.3cm}
+
+\rule{7.5cm}{0.5pt},\par\vspace{0.25cm}
+Vo Thi Luu Phuong, Assoc.\ Prof.\par
+Supervisor\par\vspace{1.2cm}
+
+\rule{7.5cm}{0.5pt}\par\vspace{0.15cm}
+Committee member (appointment pending)\par\vspace{0.9cm}
+
+\rule{7.5cm}{0.5pt}\par\vspace{0.15cm}
+Committee member (appointment pending)\par\vspace{0.9cm}
+
+\rule{7.5cm}{0.5pt}\par\vspace{0.15cm}
+Committee member (appointment pending)\par\vspace{0.9cm}
+
+\rule{7.5cm}{0.5pt}\par\vspace{0.15cm}
+Committee member (appointment pending)\par\vspace{1.6cm}
+}
+
+\begin{center}
+  \textbf{THESIS COMMITTEE}\\
+  \par\vspace{1.1cm}
+  Nguyen Duc Bao
+\end{center}
+
+\clearpage
+
+% ---------------------------------------------------------
+% Acknowledgements (Matching Old Pre-Thesis Structure)
+% ---------------------------------------------------------
+\chapter*{Acknowledgements}
+\addcontentsline{toc}{chapter}{Acknowledgements}
+\thispagestyle{plain}
+
+I thank my supervisor, Assoc.\ Prof.\ Vo Thi Luu Phuong, for her guidance and feedback throughout this thesis. I also thank the lecturers at the School of Computer Science and Engineering, International University, Vietnam National University Ho Chi Minh City, for their teaching and academic support.
+
+I am grateful to my family for their encouragement and patience, and to my friends and classmates for their feedback on Aetron.
+
+\clearpage
+
+% ---------------------------------------------------------
+% Table of Contents, List of Figures, List of Tables
+% ---------------------------------------------------------
+\tableofcontents
+\clearpage
+
+\phantomsection
+\addcontentsline{toc}{chapter}{List of Figures}
+\listoffigures
+\clearpage
+
+\phantomsection
+\addcontentsline{toc}{chapter}{List of Tables}
+\listoftables
+\clearpage
+
+% ---------------------------------------------------------
+% Abstract and abbreviations
+% ---------------------------------------------------------
+\input{frontmatter/abstract}
+\input{frontmatter/abbreviations}
+
+% ---------------------------------------------------------
+% Chapters
+% ---------------------------------------------------------
+\input{chapters/ch1_introduction}
+\input{chapters/ch2_literature_review}
+\input{chapters/ch3_system_design}
+\input{chapters/ch4_evaluation}
+\input{chapters/ch5_conclusion}
+
+% ---------------------------------------------------------
+% Bibliography
+% ---------------------------------------------------------
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{Bibliography}
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+% ---------------------------------------------------------
+% Appendices
+% ---------------------------------------------------------
+\appendix
+\input{appendices/appA_traceability}
+\input{appendices/appB_selection}
+\input{appendices/appC_parameters}
+\input{appendices/appD_reproduction}
+\input{appendices/appE_datasets}
+\input{appendices/appF_protocols}
+\input{appendices/appG_results}
+\input{appendices/appH_verification}
+\input{appendices/appI_reproducibility}
+\input{appendices/appJ_historical}
+
+\end{document}

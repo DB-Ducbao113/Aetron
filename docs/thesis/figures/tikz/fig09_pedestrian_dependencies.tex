@@ -1,0 +1,15 @@
+\begin{tikzpicture}
+\node[box,text width=4cm] (raw) at (-5,0) {Walking accelerometer and native step contracts};
+\node[sbox,text width=4cm] (count) at (0,0) {Authorised step count with temporal support};
+\node[box,text width=4cm] (cad) at (5,0) {Cadence from supported rate or count/time};
+\node[box,text width=4cm] (native) at (-5,-1.6) {iOS cumulative distance and elapsed capture support};
+\node[box,text width=4cm] (prior) at (0,-1.6) {Walking count with owner-bound height prior};
+\node[sbox,text width=4cm] (entry) at (5,-1.6) {One eligible distance increment or unavailable};
+\node[ebox,text width=4cm] (lane) at (5,-2.95) {Admit only during step-owned intervals};
+\draw[arr] (raw) -- (count);
+\draw[arr] (count) -- (cad);
+\draw[arr] (count) -- (prior);
+\draw[arr] (prior) -- (entry);
+\draw[arr] (native.south) |- (2.7,-2.45) -- (entry.south west);
+\draw[arr] (entry) -- (lane);
+\end{tikzpicture}

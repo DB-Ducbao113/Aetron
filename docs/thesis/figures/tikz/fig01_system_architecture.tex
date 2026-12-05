@@ -1,0 +1,15 @@
+\begin{tikzpicture}
+\node[sbox,text width=4.5cm] (ui) at (0,0) {Flutter views\par Record, Summary, History, Details};
+\node[sbox,text width=4.5cm] (record) at (0,-1.5) {Application coordination\par Riverpod and Record lifecycle};
+\node[box,text width=4.5cm] (domain) at (0,-3) {Domain services\par admission, ownership and metrics};
+\node[box,text width=3.6cm] (platform) at (-5,-3) {Platform input\par location, inertial and motion};
+\node[box,text width=3.6cm] (repo) at (5,-3) {Workout repository\par local and remote adapters};
+\node[box,text width=4.5cm] (local) at (0,-4.5) {Isar device store\par terminal results and raw custody};
+\node[box,text width=3.6cm] (cloud) at (5,-4.5) {Supabase and PostgreSQL\par Deno reconciliation};
+\draw[arr] (ui) -- (record);
+\draw[arr] (record) -- (domain);
+\draw[arr] (platform) -- (domain);
+\draw[arr] (domain) -- (repo);
+\draw[arr] (repo.south west) -- (local.north east);
+\draw[arr] (repo) -- (cloud);
+\end{tikzpicture}

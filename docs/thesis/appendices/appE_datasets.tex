@@ -1,0 +1,32 @@
+\chapter{Dataset and Ground-Truth Inventory}
+\label{app:E-datasets}
+Membership below refers to the exposed development or separately scoped component material. Dataset names alone do not guarantee compatible sensors, reference labels or independent participants. Accuracy denominators retain the original masks. Benchmark 1B payloads were outside the documentation task~\cite{aetron2026b1a,aetron2026holdout}.
+
+\small\setlength{\LTpre}{6pt}
+\begin{longtable}{L{0.24\textwidth}L{0.68\textwidth}}
+\caption{Dataset input, ground truth, supported endpoints and exposure scope. Component records do not increase the 1,752-session integrated roster.}\label{tab:appE-data}\\
+\toprule Scope & Recorded evidence \\\midrule\endfirsthead
+\toprule Scope & Recorded evidence (continued) \\\midrule\endhead
+TU Wien Walking & Mode W. Input Smartphone GNSS. Reference Matched survey-grade RTK trajectory. Endpoint Position error and matched trajectory/distance diagnostics. Membership Exposed · 10 pairs. \\
+TU Wien Cycling & Mode C. Input Smartphone GNSS, phase/code receiver strata. Reference Matched survey-grade RTK trajectory. Endpoint Position error, reference-path distance, support by RTK stratum. Membership Exposed · 28 pairs. \\
+PedROAM & Mode W. Input Smartphone GNSS. Reference Timestamp-matched reference trajectory and derived speed. Endpoint Position, path distance, speed. Membership Exposed · 4 pairs. \\
+Caramaschi / Dryad v6 & Mode W. Input Smartphone GNSS, IMU and cumulative OS count where present. Reference Published per-track measuring-wheel total. Endpoint Terminal distance, coverage, client/worker parity. Device counts are inputs. Membership Exposed · 203 pairs. \\
+Hervanta & Mode W. Input Static smartphone GNSS. Reference Static/tripod condition. Endpoint False distance and stationary drift where supported. Membership Exposed · 3 pairs. \\
+ULISS & Mode W. Input Position and inertial channels by registered subset. Reference Reference trajectory and separate stride annotations. Endpoint Integrated path distance. Scoped position/gap and stride checks use separate component protocols. Membership Exposed · 6 pairs. \\
+Oxford WPD & Mode W. Input Accelerometer. Reference Annotated step events/counts. Endpoint Step MAE and matched cadence error. Membership Exposed · 12 pairs. \\
+Cambridge & Mode W. Input Accelerometer and available sensor streams. Reference Reference session step counts. Endpoint Step MAE, saved distance availability and reconciliation diagnostics. Membership Exposed · 117 pairs. \\
+PedEval & Mode W. Input Accelerometer. Reference Step annotation for regular/irregular bouts. Endpoint Step MAE and supported placement strata. Membership Exposed · 90 pairs. \\
+ShakeUnlock & Mode W/R dispatch. Input Accelerometer from seated and standing phone shakes. Reference Stationary protocol with zero true steps and route distance. Endpoint False-positive trials and counts, false meters, availability. R is a negative control. Membership Exposed · 580 replay cases per dispatch. \\
+SHL & Mode R dispatch. Input Phone inertial and available auxiliary streams. Reference Registered activity and indoor/outdoor labels on supported epochs. Endpoint Stop/move F1, environmental confusion/coverage. No matched Running position truth. Membership Exposed · 88 pairs. \\
+OxIOD & Mode R dispatch. Input Phone inertial trajectory recordings. Reference Indoor evaluation context. Local trajectory lacks the required matched GNSS comparison. Endpoint Observation and availability diagnostics. Membership Exposed · 7 pairs. \\
+HAPT & Mode W dispatch. Input Phone accelerometer and gyro. Reference Scripted activity/postural transitions. Endpoint Supported movement classification and unknown rate. Membership Exposed · 19 pairs. \\
+Xu flat Running & Mode R. Input Author accelerometer traces. Reference Author reported count by trial. Endpoint Xu observer count comparison. No synthetic native counts for the recorder. Membership Exposed · 5 pairs. \\
+SLEDataset2 & Mode W. Input Phone linear acceleration and anthropometry. Reference Optotrak stride reference. Endpoint Scoped step-length MAE/RMSE and input coverage. Membership Exposed component · includes historical fit cohort. \\
+RBDS & Mode R. Input Instrumented treadmill/force-plate and participant metadata. Reference Force/contact-derived stride reference. Endpoint Scoped stride/step-length error with explicit conversion/support. Membership Exposed component · includes historical fit cohort. \\
+STAGA & Mode Motion context. Input Author batch trajectory inputs. Reference Registered STOP/TRIP annotations. Endpoint Scoped stop/move precision, recall, F1. Batch and causal timing differ. Membership Scoped method evidence. \\
+CIOD & Mode Environment. Input Source-specific sensor features. Reference Indoor/outdoor labels and source split. Endpoint Scoped classification sensitivity, F1 and input coverage. Membership Scoped method evidence, no integrated pairs. \\
+SnapperGPS & Mode C lead. Input Receiver-specific GNSS. Reference Candidate reference trajectory and timing. Endpoint Pending protocol and receiver-domain eligibility. Membership Registry lead, outside this roster. \\
+HAR-PMD & Mode Environment lead. Input Phone sensor channels, channel compatibility open. Reference Candidate context labels. Endpoint Pending compatible input and reference review. Membership Registry lead, outside this roster. \\
+ADVIO & Mode Environment/position lead. Input Smartphone visual-inertial streams. Reference Candidate aligned trajectory/context. Endpoint Pending target availability and doorway-label review. Membership Registry lead, outside this roster. \\
+Seattle & Mode Map-matching lead. Input GNSS tracks and road graph. Reference Candidate reference route. Endpoint Optional offline matching under a separate protocol. Membership Registry lead, outside this roster. \\
+\bottomrule\end{longtable}\normalsize

@@ -1,0 +1,35 @@
+\chapter{Source Snapshot and Reproducibility}
+\label{app:I-reproducibility}
+\section{Snapshot Manifest}
+The source snapshot was established by fetching the shared research branch before writing. A subsequent documentation-only owner decision at \texttt{8a4725c} accepted the Group A closure at the same runtime and authorised later Group B work. It supplies no additional measurement result. Local application edits outside the thesis directory were excluded from the report's executable description. The four foundations and all benchmark outcomes are interpreted against the committed source, rather than the working directory.
+\begin{table}[htbp]\centering\small
+\caption{Source identities used in the thesis. A documentation publication and an executable runtime have distinct roles.}
+\label{tab:appI-pins}
+\begin{tabularx}{\textwidth}{L{0.29\textwidth}X}
+\toprule
+Role & Immutable identity \\\midrule
+Report source snapshot & \texttt{99f66da380998b7fcf08346125702a367534a8b2} \\
+Latest runtime change & \texttt{5ce3e8404de5d2a4ab85b13097134c138ec90552} \\
+Literature review v1.0 & \texttt{b79b88b4f87b6710094b6bdcd7cf5bd31b7d2092} \\
+Initial coordinated configuration & \texttt{02d353c983696beb4e8750a4ba61508e99232b4a} \\
+Initial runtime reference & \texttt{fa735368f82cff585f20645918f6b305e7409467} \\
+Complete Round 1 publication & \texttt{d95f3ab424077107ed31ca928ca8996491c81e1c} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Discrepancy Disposition}
+The v1.0 literature review describes the coordinated initial configuration. The later live segment-anchor correction has a separate full replay. Round 2 supplies diagnostic evidence and leaves that runtime in place. The parameter registry's earlier executable header and older code-line anchors require the later lock and source records to interpret their current role~\cite{aetron2026parameters,aetron2026roundone,aetron2026roundtwo}.
+
+The client uses a spherical radius of 6,378,137 m and the worker audit uses 6,371,000 m. Their ratio differs by approximately 0.112\%. The former is the WGS84 semi-major-axis value used as a spherical convention, while the latter is a rounded mean-radius convention. The report preserves the discrepancy. Karney's ellipsoidal inverse belongs to the offline cleaner's speed calculation. Neither convention converts the canonical path into an ellipsoidal geodesic accumulation.
+
+The scientific IOD pipeline remains advisory. The legacy GPS/step environment controller can request fallback under its application conditions. This is a separate orchestration dependency and prevents a blanket claim that every environment-related state has no runtime effect. Likewise, foreground Apple motion activity has only the verified contiguous-GNSS-edge eligibility role and has no accepted false-step or Auto-Pause role~\cite{aetron2026integration}.
+
+\section{Rebuilding the Document}
+The self-contained project starts at \texttt{main.tex}. It uses the institutional report class, IEEE BibTeX style, shared notation and editable TikZ figures. The locally verified engine is Tectonic 0.17.0. A normal build from the project directory uses
+\begin{verbatim}
+tectonic -X compile main.tex --keep-logs --keep-intermediates
+\end{verbatim}
+Tectonic performs the bibliography and cross-reference passes. Overleaf can use XeLaTeX with BibTeX. Its installed fonts and TeX distribution can alter pagination, so the supplied PDF and build report describe the locally verified artifact. Future result updates should preserve the chapter structure and replace only receipt-linked tables or explicitly versioned discussion.
+
+The claim traceability matrix maps report statements to source documents, runtime paths and citations. The pending-results register controls unexecuted evaluations. The build-validation report records the PDF digest, citation and reference checks, page inspection, and independent scientific review. None of these document checks executes a measurement benchmark.

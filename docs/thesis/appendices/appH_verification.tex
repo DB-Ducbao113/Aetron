@@ -1,0 +1,19 @@
+\chapter{Software Verification Receipts}
+\label{app:H-verification}
+The following receipts identify checks already completed before this documentation task. Their result counts are tied to their source revision and scope. They were inspected for this report. The thesis build is verified separately, and no measurement benchmark was rerun during reconstruction.
+
+\begin{table}[htbp]\centering\small
+\caption{Commit-pinned verification records and the claim each supports. Skipped external fixtures remain visible.}
+\label{tab:appH-receipts}
+\begin{tabularx}{\textwidth}{L{0.18\textwidth}X L{0.28\textwidth}}
+\toprule
+Revision / scope & Recorded result & Evidence meaning \\\midrule
+\texttt{a7841f7}, motion integration & Flutter 1,059 passed, 6 skipped, 0 failed. Deno 155 passed. Swift parse and analysis passed. & Host contracts and integration \\
+\texttt{2073864}, B8 & Flutter 1,077 passed, 6 skipped. & Native source continuity scope \\
+\texttt{02d353c}, coordinated & Flutter 1,107 passed, 6 skipped, 0 failed. Deno 161/161. Python 12/12. & Coordinated source regression \\
+\texttt{5ce3e84}, Round 1 & Flutter 1,110 passed, 6 skipped, 0 failed. 15 affected production-flag contracts. Analysis and Swift parse passed. 16 receipt integrity tests passed. & Source correction and receipt integrity \\
+\texttt{5ce3e84}, full replay & 1,752 Isar readbacks and worker distance agreements within 1 mm. & Registered host custody contract \\
+\bottomrule
+\end{tabularx}
+\end{table}
+The motion integration report, coordinated characterisation and Round 1 publication retain exact commands and raw-receipt provenance~\cite{aetron2026motion,aetron2026b1a,aetron2026roundone}. Native syntax or host channel mocks cannot establish permission behaviour, sensor fidelity or background continuity on an installed iPhone. Worker agreement establishes result consistency under its selection contract and leaves audit-rule validity open.

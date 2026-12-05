@@ -1,0 +1,302 @@
+\chapter[Research Methodology and Experimental Evaluation]{Research Methodology and\protect\\Experimental Evaluation}
+\label{ch4:evaluation}
+
+\section{Evaluation Framework}
+\label{ch4:framework}
+
+The central evaluation question is whether measurements retain an identifiable reference, time interval and source as they pass from smartphone acquisition to a finalised workout. A formula can be implemented accurately while the observations supplied to it remain incomplete. Conversely, a plausible saved total can conceal duplicate credit or an unsupported estimate. The evaluation therefore distinguishes source reproduction, software behaviour, development performance, independent verification and physical observation (Figure~\ref{fig:ch4-framework}) \cite{aetron2026masterplan,aetron2026literaturereview,aetron2026integration}.
+
+\begin{figure}[htbp]
+  \centering
+  \input{figures/tikz/fig12_evaluation_framework}
+  \caption{Evaluation hierarchy and the evidence needed for each type of claim. Software verification supports each stage.}
+  \label{fig:ch4-framework}
+\end{figure}
+
+The literature review at \snapshotLitReview{} describes the initial coordinated configuration \snapshotCoordinated{}, whose executable behaviour corresponds to the runtime reference \snapshotRuntimeRef{}. The later integrated runtime \snapshotRuntime{} contains an engineering correction to live GNSS segment inputs. The full post-correction development replay was completed and published separately. The subsequent source comparison found no eligible replacement, so its results describe component diagnostics rather than a further runtime change. The report snapshot is \snapshotThesis{}. The overall status of this evidence is \stDevCandidate{} \cite{aetron2026b1a,aetron2026roundone,aetron2026roundtwo}.
+
+\begin{table}[htbp]
+\centering\small\singlespacing
+\caption{Evaluation coverage and the maximum claim supported by each evidence level.}
+\label{tab:ch4-coverage}
+\begin{tabularx}{\textwidth}{@{}L{0.22\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Evidence level & Reference and purpose & Status and scope \\
+\midrule
+Source reproduction & Published example, author code, original corpus or a documented alternative dataset. & Scoped reproduction and numerical parity, with deviations recorded individually. \\
+Software verification & Synthetic boundary cases, real-path host tests, platform contracts and storage or worker readback. & Verified software and interface behaviour for the cases exercised. \\
+Benchmark 1A & Fixed, exposed public cohort replays with endpoint-specific truth and matched support. & Initial and post-correction characterisation completed. Results informed targeted development. \\
+Benchmark 1B & Prospective evaluation of a frozen integrated system under independent custody. & \stSealed{}. No authorised integrated cohort or final accuracy result. \\
+Benchmark 2 & Physical iPhone observation and a separate calibrated wheel-referenced distance pilot. & \stNotTested{}. Host readiness is documented separately. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Individual Algorithm Reproduction}
+\label{ch4:reproduction}
+
+For each method, the review recorded the original published result, the best available execution of the author implementation or mathematical specification, and the corresponding Aetron result on the same supported input where possible. These are distinct quantities. A pinned numerical vector can verify a kernel. Reproduction of a study requires that its data, reference, processing and metric definition also match. Where these conditions are absent, the scoped result in Table~\ref{tab:ch4-reproduction} retains its own denominator and interpretation \cite{aetron2026reproduction,aetron2026literaturereview}.
+
+\begingroup\small\singlespacing
+\begin{longtable}{@{}L{0.17\textwidth}L{0.25\textwidth}L{0.29\textwidth}L{0.20\textwidth}@{}}
+\caption{Published evidence, available reproduction inputs and the resulting interpretation.}
+\label{tab:ch4-reproduction}\\
+\toprule
+Method & Original evidence & Available reproduction and parity & Limitation \\
+\midrule
+\endfirsthead
+\multicolumn{4}{@{}l}{\tablename~\thetable\ continued}\\
+\toprule
+Method & Original evidence & Available reproduction and parity & Limitation \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Pich\'{e} NIS \cite{piche2016online} & Random-walk test of normalised innovation squared with its stated statistical interpretation. & The 20,000 pinned two-dimensional analytical/Dart comparisons passed an absolute tolerance of $10^{-10}$. & Full published simulation unresolved. Diagnostic only. \\
+Haversine and Vincenty \cite{sinnott1984haversine,vincenty1975direct} & Spherical definition and the ellipsoidal inverse geodesic examples in Vincenty's Table II. & Five published ellipsoidal reference cases match after rounding. Spherical arithmetic separately checked using eight analytic cases. & The client and worker use different spherical radii. Formula parity leaves admission and reference accuracy open. \\
+Six-minute walk distance \cite{salvi2020outdoor6mwt,caramaschi2024outdoor6mwt,caramaschi2024dryad} & Salvi's 30 outdoor tests report $13.39\,\mathrm{m}$ MAE. Caramaschi's study evaluates smartphone distance against its reference protocol. & A later Dryad v6 comparison on 183 tracks evaluated the Salvi method at $42.68\,\mathrm{m}$ MAE. Its port agreed with the implementation reference on these inputs. & The original comparison cohorts could not be reinstated at matching support. The later value is separate cohort evidence. \\
+Fritsch--Carlson S2 \cite{fritsch1980pchip} & Figure~4(d) examples give a source-level interpolation check. & The numerical reproduction of the example achieved a maximum residual at most $10^{-10}$ in the evaluated representation. & Scope is display geometry. Masked epochs and actual GNSS outages have different reference support. \\
+Forest Oak \cite{straczkiewicz2023step,mattfeld2021pedeval} & Published walking-bout evaluation uses labelled step-count and free-living data. & The Dart core matched all 509 split-oracle counts. The live adapter matched 432 of the same 509 counts. & The split oracle is a streaming comparator. The authors' full-bout results and live false steps retain separate scope. \\
+Oxford step detector \cite{salvi2018oxford} & Twelve validation recordings compare estimated steps with a manual count. & Dart matches all 12 count outputs from the pinned Java replay. That replay yields 4,224 steps and 23.58 steps MAE. & Comparator only. Stationary shaking yields substantial false detections. \\
+Xu Running detector \cite{xu2022step} & The study reports $98.35\%$ free-hand Running accuracy. & Author-code replay with repository labels gave $85.13\%$. The fixed-50~Hz Aetron comparison gave $86.24\%$. & Original preprocessing and a disputed reference count remain unresolved. Xu is an observational branch. \\
+Robust SmartStep \cite{sayyaf2025robustsmartstep} & The author aggregate demo summary gives 179 robust steps, against 170 video-corrected steps. & The author's published demo stream replay matches all 20,745 discrete row decisions and gives 171 robust steps, matching the released per-row trace. & Retain both author totals. Synchronous calibrated axes, licensing, iOS and matched nuisance evidence remain unresolved. \\
+Pratama step length \cite{pratama2012pdr} & Equation~(3) specifies the height-based estimate for the published Walking input categories. & Formula equality was checked on 114 matched inputs. At a height of $1.75\,\mathrm{m}$ the two estimates are $0.72625$ and $0.72275\,\mathrm{m}$. & Formula agreement leaves route and individual gait accuracy open. \\
+STAGA \cite{spang2022staga} & The daily mobility study reports $97.10\%$ F1 for its task. & Author inference produced 122,788 predictions and $97.40\%$ F1 on the retained diary support. & It uses mobility-scale and future support. The exercise-suitable stop method remains open. \\
+NOAA and USNO \cite{noaa2024solcalc,usno2024twilight} & Solar workbook and civil twilight definition. & 240 workbook cells yielded a mean absolute residual of $4.67\times10^{-12}$ degrees. All 24 checked boundary labels agreed. & The solar context feature supplies no standalone environment classification. \\
+Adult Compendium \cite{herrmann2024compendium,compendium2024tables} & Tabulated METs and the reference workbook expression for gross energy. & 35 distinct codes over 38 checks agreed across implementations. Six explicit Running ranges have scoped runtime support. & Formula and table agreement leave physiological accuracy and additional activity mappings open. \\
+\end{longtable}
+\endgroup
+
+There are also source-defined units and contracts without a transferable benchmark score. The cadence calculation verifies conversion of a reported scalar from steps per second to steps per minute and uses count divided by duration only where the support is defined. Similarly, an adopted platform counter contract identifies the semantics of a native observation, while device-specific nuisance performance and delayed-batch attribution remain empirical questions. The Walking comparison of fixed Verisense variants retained the adverse outcomes. For example, the Patterson variant reduced the number of false credited steps on seated ShakeUnlock inputs but increased positive trials from 77 to 86 and increased Oxford step MAE from 24.0 to 77.833 steps. These outcomes explain the historical non-adoption decision. The subsequent component-lock correction superseded rejection based on performance alone, and the current suitability decision retains its input and source prerequisites \cite{aetron2026reproduction,aetron2026motion}.
+
+\section{Benchmark 1A: Integrated-System Development Evaluation}
+\label{ch4:benchmark-1a}
+
+\subsection{Replay design and reference support}
+
+Benchmark 1A establishes a development baseline, localises failure modes and supplies a paired comparison after a targeted change (Figure~\ref{fig:ch4-b1a}). A versioned manifest defines the session identities, ordered event payloads and matching reference file. Both arms receive the same label-free events through the actual Record, Core Engine, finaliser, local Isar and deterministic Deno worker path. Reference labels and support masks enter at scoring. The paired design controls input membership, though recordings can share a participant, device or route. Consequently, it supports descriptive development inference on these cohorts \cite{aetron2026b1a,aetron2026roundone}.
+
+\begin{figure}[htbp]
+  \centering
+  \input{figures/tikz/fig13_benchmark_1a}
+  \caption{Development evaluation and targeted improvement. Candidate evaluation depends on input, source and reference eligibility.}
+  \label{fig:ch4-b1a}
+\end{figure}
+
+The fixed roster contains 1,752 sessions, including 1,044 Walking, 680 Running and 28 Cycling sessions. Table~\ref{tab:ch4-datasets} lists their registered reference roles. The 580 seated and standing phone-shake recordings were replayed under both pedestrian dispatches. The Running entries therefore form a negative control on the same measurement inputs, and count as replay sessions rather than a second set of independent acquisitions. The Caramaschi wheel reference is a terminal distance and cannot assign the error to any particular edge \cite{aetron2026b1a,caramaschi2024dryad,findling2014shakeunlock}.
+
+\begin{table}[htbp]
+\centering\small\singlespacing
+\caption{Registered Benchmark 1A inputs and ground truth. Counts refer to replay sessions and do not imply eligibility for every endpoint.}
+\label{tab:ch4-datasets}
+\begin{tabularx}{\textwidth}{@{}L{0.21\textwidth}L{0.16\textwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Cohort & Dispatch and $n$ & Reference used in evaluation \\
+\midrule
+TU Wien \cite{tuwien2026gnss,tuwien2026cycling} & W 10, C 28 & Matched real-time kinematic (RTK) positions and reference-path geometry. Cycling strata preserve carrier-phase, phase-code, native and masked support. \\
+PedROAM / ULISS & W 4 / 6 & Registered matching reference trajectories. ULISS also has separate stride and masked-epoch component evidence. \\
+Caramaschi, Dryad v6 \cite{caramaschi2024dryad} & W 203 & Measuring-wheel terminal total with complete and partial-GNSS strata. \\
+Hervanta \cite{grenier2023hervanta} & W 3 & Stationary tripod protocol for zero-reference false distance. \\
+Oxford, Cambridge, PedEval \cite{salvi2018oxford,mattfeld2021pedeval} & W 12, 117, 90 & Step annotations or session counts. Oxford also contributes paired cadence windows. \\
+HAPT \cite{reyesortiz2015hapt} & W 19 & Scripted activity and posture transitions. \\
+ShakeUnlock \cite{findling2014shakeunlock} & W 580, R 580 & Seated and standing zero-locomotion tasks. Running provides a dispatch control. \\
+SHL \cite{gjoreski2018shl,sussexshldata} & R 88 & Registered motion and environment labels. Matched Running position and route distance are absent. \\
+OxIOD / Xu flat Running \cite{xu2022step} & R 7 / 5 & Indoor observation context and author step totals for the Xu observer. Neither supplies reference distance for the integrated Running endpoint. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Endpoints and scoring}
+
+For an eligible pair $i$, let $d_i$ be the app distance and $r_i$ the reference distance in metres. Define signed error $e_i=d_i-r_i$. Let $\mathcal{E}$ be the set of reference-eligible outputs with supported numeric estimates, $\mathcal{E}_{+}=\{i\in\mathcal{E}: r_i>0\}$ and $n=|\mathcal{E}|$. The distance endpoints are
+\begin{align}
+  \operatorname{Bias} &= \frac{1}{n}\sum_{i\in\mathcal E} e_i,
+  &
+  \operatorname{MAE} &= \frac{1}{n}\sum_{i\in\mathcal E} |e_i|,
+  \label{eq:ch4-biasmae}\\
+  \operatorname{RMSE} &= \sqrt{\frac{1}{n}\sum_{i\in\mathcal E} e_i^2},
+  &
+  \operatorname{MAPE} &= \frac{100}{|\mathcal{E}_{+}|}
+       \sum_{i\in\mathcal{E}_{+}} \frac{|e_i|}{r_i}.
+  \label{eq:ch4-rmsemape}
+\end{align}
+Absolute percentage error (APE) is the individual percentage term in Equation~\eqref{eq:ch4-rmsemape}. These endpoints are unavailable when their denominators are empty. A finite supported zero remains a measurement, whereas a stored zero marked unavailable contributes to a separate all-stored sensitivity analysis. True zero reference is handled through false metres and false credited steps. Very short positive reference lengths are reported explicitly because small denominators can dominate MAPE. Position RMSE uses horizontal error on registered common epochs. Step count and cadence errors are expressed in steps and steps per minute. Classification assessments include the confusion counts, coverage and the F1 score $2\mathrm{TP}/(2\mathrm{TP}+\mathrm{FP}+\mathrm{FN})$, using the stated policy for unknown outcomes. Support, abstention and denominator counts accompany all scored endpoints \cite{aetron2026b1a,aetron2026roundone}.
+
+Aetron's registered Benchmark 1A distance bands are descriptive. For eligible positive route-distance references they label MAPE below $5\%$ as good, from $5\%$ to $10\%$ inclusive as moderate, and above $10\%$ as poor. They do not transfer to position, steps, context, field acceptance or physiological accuracy. Stationary false distance, common-support regression and client--worker consistency are assessed separately. Host recording and save time includes instrumentation and local I/O, so it characterises the replay environment rather than physical acquisition or publication latency \cite{aetron2026b1a,aetron2026roundone}.
+
+\subsection{Initial coordinated configuration and targeted correction}
+
+The initial coordinated comparison processed all 1,752 sessions in each arm. The current accepted-fix display dispatch was present in its control and candidate. Relative to that control, changes included unavailable rather than zero cadence at 24 Oxford warm-up epochs and changes to offline display reconstruction. Canonical client and worker distance did not change, and there were no Walking client--worker disagreements at 1~mm in either arm on the corrected transport. An earlier experiment observed six residual duplicate-key replay disagreements after removing unsupported step-distance claims. Those counts refer to different transport conditions. Host projection of identical database keys accounts for the six duplicate observations and does not demonstrate physical route accuracy \cite{aetron2026b1a,aetron2026runtimeb8}.
+
+The subsequent Group A correction put admission geometry and capture interval on a coherent active segment, with an explicit startup fallback. It also excluded an unsupported blackout chord as a recovery heading predecessor. Three production-flag contract cases reproduced the causal defect and checked the repair. In particular the first supported $5\,\mathrm{m}$ recovery edge is credited and the blackout itself receives no distance. The affected comparison uses 254 matched sessions with a fresh initial-runtime baseline. One later full replay on the integrated runtime completed all 1,752 sessions, and all 254 affected results agreed with the earlier component variant on exported fields other than timing and its diagnostic ledger. The published full invariant comparison uses a scoped archived baseline linked by the earlier control run. It is separate from the fresh paired 254-session comparison \cite{aetron2026roundone}.
+
+\begin{table}[htbp]
+\centering\small\singlespacing
+\caption{Paired Group A distance results. $n$ is paired supported distance relative to registered session count. The candidate is the integrated Round 1 runtime.}
+\label{tab:ch4-round1}
+\begin{tabularx}{\textwidth}{@{}L{0.27\textwidth}r>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}XL{0.13\textwidth}@{}}
+\toprule
+Cohort & $n$ & MAPE initial $\rightarrow$ candidate & MAE initial $\rightarrow$ candidate (m) & Rating \\
+\midrule
+TU Wien Walking & $10/10$ & $1.35\% \rightarrow 1.27\%$ & $2.06 \rightarrow 2.27$ & Good \\
+PedROAM Walking & $4/4$ & $7.48\% \rightarrow 7.45\%$ & $54.23 \rightarrow 54.44$ & Moderate \\
+Caramaschi integrated & $146/146$ & $15.32\% \rightarrow 15.78\%$ & $57.19 \rightarrow 58.51$ & Poor \\
+Caramaschi partial & $52/57$ & $21.14\% \rightarrow 20.00\%$ & $107.88 \rightarrow 101.82$ & Poor \\
+Cycling phase-code native & $10/10$ & $14.46\% \rightarrow 14.35\%$ & $24.49 \rightarrow 24.20$ & Poor \\
+Cycling phase-code masked & $10/10$ & $16.99\% \rightarrow 16.88\%$ & $26.96 \rightarrow 26.67$ & Poor \\
+Cycling carrier-phase native & $4/4$ & $5.53\% \rightarrow 4.19\%$ & $2.47 \rightarrow 1.87$ & Good \\
+Cycling carrier-phase masked & $4/4$ & $5.53\% \rightarrow 4.19\%$ & $2.47 \rightarrow 1.87$ & Good \\
+Cycling combined & $28/28$ & $12.81\% \rightarrow 12.35\%$ & $19.08 \rightarrow 18.70$ & Poor \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Table~\ref{tab:ch4-round1} illustrates the trade-off that motivated reporting several endpoints. Walking TU Wien and PedROAM MAPE declined while their absolute errors increased. Caramaschi's integrated subset deteriorated on both summaries while the partial subset improved, with five unavailable sessions still excluded from its supported-distance error. In the integrated subset, eight sessions changed from available to partial and four moved in the other direction. Across all 28 Cycling windows, distance RMSE decreased from $35.028$ to $34.908\,\mathrm{m}$ while signed bias changed from $-1.537$ to $-1.903\,\mathrm{m}$. The 1,535 common Walking TU Wien position epochs improved in held-marker RMSE from $2.997$ to $2.455\,\mathrm{m}$. Across 5,784 common Cycling epochs, held-marker RMSE increased from $5.767$ to $5.795\,\mathrm{m}$ while its 95th percentile fell from $11.717$ to $11.540\,\mathrm{m}$ and the maximum remained $50.759\,\mathrm{m}$. These distances and position errors describe different measured quantities \cite{aetron2026roundone}.
+
+The final replay retained all 1,752 local readbacks and client--worker distance agreement within 1~mm. Raw capture membership, order and values and raw step intervals were preserved. Twenty-two state-derived GNSS stream/recovery tags changed across five sessions, affecting inputs to the worker's recovery audit. Canonical agreement therefore provides no basis for asserting byte identity or full segment-audit equality. Scope-guarded comparisons show unchanged step, cadence, step-distance and calorie outcomes. No Apple motion-activity observations were present in these fixed replays, so there is no estimate of the effect of the conditional native cue. The post-correction host median save times were $21.873$, $39.834$ and $104.846$~ms for Walking, Running and Cycling respectively \cite{aetron2026roundone}.
+
+A second component search kept this runtime fixed. The CycleTrajectory causal speed limb was implemented at published settings for the comparison. On native phase-code Cycling it reduced the held-position RMSE from $6.235$ to $5.442\,\mathrm{m}$, while standalone chord-path MAPE was $19.28\%$ compared with $14.35\%$ for the Round 1 terminal metric. These values refer to distinct distance policies and expose the risk of treating the candidate gate's output as admitted measurement support. The gate rejected clean sustained Cycling at $15\,\mathrm{m/s}$ in a controlled case. Offline nearest-observation filling used later samples at some masked epochs. The Biljecki stop subrule confirmed all three stationary controls at 13~s but could also confirm across a simulated unsupported gap. Cycling short-stop reference labels were unavailable. This round changed no runtime and produced no new integrated replay \cite{aetron2026roundtwo}.
+
+\section{Benchmark 1B: Final Scientific Verification}
+\label{ch4:benchmark-1b}
+
+The proposed independent comparison tests the final assembled configuration against prospectively registered references under controlled custody. The configuration freeze binds the commit and executable build, mode dispatch, coefficients, source artefacts, flags, profile conditions, comparator, scorer and analysis protocol. It also binds the estimand and acceptance rule for each eligible endpoint. A versioned roster identifies exact source and reference identities, captures the relevant units and timing and commits their hashes. Custody records can preserve exact restricted identities privately with stable aliases or manifest digests in public evidence \cite{aetron2026masterplan,aetron2026holdout}.
+
+Participants, physical units, acquisition sessions, routes and shared reference streams are checked for exposure and partition dependence. Connected groups are assigned before resampling, segmentation or feature construction. A masked epoch or time window inherits its recording's assignment. Reference support is derived without candidate outputs. The custodian approves rights, membership, source clocks and masks, and scientific review approves the frozen comparison. Candidate outcomes and comparators are scored using the locked analysis. Where an independently supported endpoint has no approved quantitative acceptance margin, coverage and uncertainty can be reported with the verdict unresolved. A revision after unblinding requires a fresh approved holdout for the revised independent claim. Any retry limited to a technical failure must preserve the registered configuration and record the failure \cite{aetron2026holdout}.
+
+The proposed acceptance framework includes complete attempted membership, at least the comparator's primary reference coverage and preservation of critical engineering invariants. For a claim with sufficiently many independent exchangeable groups, the registered analysis uses the one-sided 95\% exact order-statistic upper bound on median paired group loss. No degradation requires that bound to be at or below zero, while superiority requires it to lie below a negative prospectively justified margin. If group independence or sample support is inadequate, the comparison remains descriptive. These rules are specific to the registered endpoint and hypothesis \cite{aetron2026holdout}.
+
+\begin{figure}[htbp]
+  \centering
+  \input{figures/tikz/fig14_benchmark_1b}
+  \caption{Prospective independent verification, from configuration freeze and custody approval to a locked analysis.}
+  \label{fig:ch4-b1b}
+\end{figure}
+
+\begin{table}[htbp]
+\centering\small\singlespacing
+\caption{Benchmark 1B evaluation plan and current evidence boundary.}
+\label{tab:ch4-1b}
+\begin{tabularx}{\textwidth}{@{}L{0.23\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Scope & Registered evidence needed & Status at the report snapshot \\
+\midrule
+Complete integrated candidate & Final freeze of executable, algorithm and analysis manifest. & \stDevCandidate{}. Existing component locks are scoped. \\
+Position and distance & Eligible matched position or independent route reference, with paired support and explicit exclusions. & No approved integrated membership. Running lacks development distance truth. \\
+Pedestrian and context & Paired steps, nuisance and transitions with compatible clocks, device provenance and condition labels. & Component evidence has narrower claims than the integrated evaluation. \\
+Acceptance and reporting & Predefined endpoint margins and integrity gates where applicable, independent review, preserved failures and audit trail. & \stSealed{}. Zero protected payloads opened and no integrated score. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Previously reported public component evaluations address restricted recognition or count questions. Those results retain their exposure and protocol identity. The current development configuration has neither a final system freeze nor an approved exact independent integrated membership. Benchmark 1B is therefore \stSealed{} \cite{aetron2026holdout,aetron2026roundone}.
+
+\section{Benchmark 2: Real-World Physical Evaluation}
+\label{ch4:benchmark-2}
+
+The device evaluation comprises two distinct parts. The agreed functional observation uses one physical iPhone to exercise 14 situations within three activity records. Its evidence includes background continuity, source transitions, recovery, persistence, synchronisation and step behaviour in conditions such as stationary shaking and measured slow Walking. A prescribed condition that cannot be observed safely remains untested. A separate proposed pilot provides a physical distance reference for steady marked course traversals. It registers the build, iPhone model, operating-system version, permissions, reference apparatus, participant, placement, route alias, surface and course deviation rules before any observation. Table~\ref{tab:ch4-2} distinguishes the two protocols \cite{aetron2026masterplan,aetron2026fieldprotocol}.
+
+Gilgen-Ammann et al. used a measuring wheel for repeated course subsections in their sports-watch study and reported the proportion of estimates within 5\% of the wheel reference in that study's conditions. Their criterion informs reporting, while Aetron's pilot has its own design, eligible reference support and interpretation. For the proposed Aetron pilot, each level, open-sky route has marked endpoints and an intended 400--800~m course. A safe Cycling route may have a different registered length. The plan uses six one-way trials per mode, three in each direction, distributed across two blocks. Mounting or carrying the iPhone is fixed and logged within each mode. Additional canopy, urban, indoor-context or placement evaluations require separately declared strata and compatible reference support \cite{gilgenammann2020wrist,aetron2026fieldprotocol}.
+
+\begin{figure}[htbp]
+  \centering
+  \input{figures/tikz/fig15_benchmark_2_field}
+  \caption{Physical iPhone evaluation. Functional observations and the proposed wheel-referenced pilot produce separate evidence.}
+  \label{fig:ch4-b2}
+\end{figure}
+
+The wheel procedure measures the marked line before the workouts. The same wheel and operator measure a known calibration line three times before and after, alternating direction. Let $L$ be the verified length of that line and $\bar R_{\mathrm{pre}}$, $\bar R_{\mathrm{post}}$ the mean wheel readings. The respective calibration factors are $k_{\mathrm{pre}}=L/\bar R_{\mathrm{pre}}$ and $k_{\mathrm{post}}=L/\bar R_{\mathrm{post}}$. The course reference is the mean of the eligible raw course readings multiplied by $k=(k_{\mathrm{pre}}+k_{\mathrm{post}})/2$. The course itself receives three wheel passes in each direction. The protocol registers line uncertainty, wheel resolution, pass variation, calibration drift and start/finish alignment separately. The calculation and reference are locked before saved app distances are examined. Participants follow the same marked route, start and stop safely, and operate the phone after coming to rest. Endpoint dwell is kept in the delivered app distance, while marked crossing time can support an independently aligned segment-average speed comparison \cite{aetron2026fieldprotocol}.
+
+The original finalised client distance is the primary paired observation. Where authorised readback is available, report the worker distance and its difference from the client separately. Preserve per-trial signed metres, absolute metres and APE, and report MAE, MAPE, bias and the paired range for eligible observations by activity and course. Include RMSE when tail sensitivity is meaningful. Record missing reads and safety exclusions along with their denominators. A wheel gives neither contact time nor physiological truth. Where the functional protocol provides an independently counted Walking interval, compare step counts using the documented observer or synchronised video. The step reference approach follows the general INTERLIVE principles of independent criterion and time alignment within the limited pilot design \cite{aetron2026fieldprotocol,johnston2021interlive}.
+
+For agreement visualisation where the paired support is sufficient, the mean of each paired measurement is plotted against its signed difference. With applicable distributional assumptions, descriptive limits may be reported as $\bar e\pm1.96s_e$, where $s_e$ is the sample standard deviation of differences. Six repetitions on one phone and participant share a course and often a calibration. These observations support within-pilot interpretation. Population-level agreement, confidence or equivalence requires an independently justified sample and dependence model \cite{blandaltman1986agreement,aetron2026fieldprotocol}.
+
+\begin{table}[htbp]
+\centering\small\singlespacing
+\caption{Benchmark 2 protocol and current physical evidence status.}
+\label{tab:ch4-2}
+\begin{tabularx}{\textwidth}{@{}L{0.23\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Activity or layer & Planned reference and observations & Status \\
+\midrule
+Functional outing & Three activity records and 14 physical iPhone observations. Document lifecycle and continuity, step response, no pedestrian Cycling credit and isolation of missing data. & \stNotTested{}. The agreed functional protocol is available. \\
+Walking distance & Six traversals if the pilot is authorised. Calibrated route length, fixed placement, and separately referenced step checks where available. & \stNotTested{}. \\
+Running distance & Six traversals if authorised. Calibrated route and documented placement, report missing distance support separately. & \stNotTested{}. \\
+Cycling distance & Six traversals if authorised. Calibrated cycle-safe route, safely fixed phone and single-source GNSS credit. & \stNotTested{}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Software Verification}
+\label{ch4:software}
+
+The verification programme exercises numerical functions, platform DTOs and native callback ordering, source handoff, pause and recovery, metric support and user ownership, local write/readback, precision and derivation in the worker, and protection of local-only observations. In integrated tests the running application code is exercised with harness inputs and local services. Platform parity remains scoped to observed codec, bridge and contract cases. A Swift parse check and a simulator or unsigned build witness establish readiness of a particular configuration. Actual motion permissions, hardware observation latency, background delivery and sensor accuracy still require physical evidence \cite{aetron2026integration,aetron2026b1a,aetron2026roundone}.
+
+\begin{table}[htbp]
+\centering\small\singlespacing
+\caption{Commit-pinned software verification receipts. Historical counts remain attached to their original test scope.}
+\label{tab:ch4-software}
+\begin{tabularx}{\textwidth}{@{}L{0.27\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Executable and receipt & Observed checks & Inference and limitation \\
+\midrule
+B8, 5 December 2026, \texttt{2073864} \cite{aetron2026runtimeb8}
+& 1,077 Flutter passed, six skipped. Deno 161 and Python 12 passed. Analyzer and Swift parse completed successfully.
+& Native handoff, persistence and corrected-projection checks at that integration pin. \\
+Coordinated Phase 4, 5 December 2026, \snapshotCoordinated{} \cite{aetron2026b1a,aetron2026witness}
+& 1,107 Flutter passed, six skipped and zero failed. Deno 161/161 and Python 12/12 passed. Analyzer and Swift parse completed successfully.
+& Full exposed replay and contract verification, including scoped offline display and native observation checks. \\
+Group A Round 1, 5 December 2026, \snapshotRuntime{} \cite{aetron2026roundone}
+& 1,110 Flutter passed, six skipped and zero failed. 15 affected production-flag and 16 receipt integrity cases passed. Analyzer and Swift parse completed successfully.
+& Full post-correction terminal readback and paired host comparison. Physical sensor, segmentation and device timing claims remain open. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Results and Discussion}
+\label{ch4:discussion}
+
+The integrated results delimit four important claims. First, the causes of route error cannot be identified from a terminal distance alone. The GNSS input correction improved specific route and marker comparisons while preserving a worse carried-device regime and exposed availability trade-offs. The original Caramaschi study used a physical wheel as a criterion. The host playback lacked a valid owner profile and native cumulative distance, so the comparison isolates the executable with inputs actually available to it. It cannot justify attributing all wheel error to GNSS, Haversine arithmetic or a single threshold \cite{caramaschi2024dryad,aetron2026roundone}.
+
+Second, pedestrian counts and distance availability represent different outcomes. The coordinated step count MAE was 18.436 for Cambridge (117), 77.389 for PedEval (90) and 24.0 for Oxford (12). Oxford's post-warm-up cadence MAE was 19.585~spm on 2,335 supported epochs. On missing-GNSS stationary phone-shake recordings, 77 of 290 seated trials produced 986 steps and 78 of 290 standing trials produced 976 steps. Running's separate negative dispatch produced zero credited steps in its 580 replay sessions. These acceleration-only recordings contain no native OS count stream. Their zero result verifies dispatch isolation of Oak and Xu from Running authority, with native-counter nuisance efficacy still unmeasured. The Walking nuisance defect survives the correction, and G08 fails. Those sessions lack an eligible distance source on the host, so their stored zero metres indicate abstention. The persistent count defect needs a compatible source and evidence establishing nuisance suppression together with genuine slow motion and recovery \cite{aetron2026b1a,aetron2026roundone,aetron2026motion}.
+
+Third, context endpoints remain difficult on the available inputs. In the 88 registered SHL Running sessions the Group A correction changes stillness F1 from $17.1998\%$ to $16.7094\%$ at unchanged $99.0987\%$ coverage. The true positives change from 164 to 163 and false positives from 1,562 to 1,607. Moving F1 changes from $99.3813\%$ to $99.3236\%$, while indoor F1 remains zero with 169 indoor positives missed. The stillness change follows altered admitted support without refitting the classifier, and the high moving-class F1 coexists with weak minority-class performance. Aetron retains the advisory scope of environment classification. In the same work, Running distance accuracy is unscorable for all 680 Running replay sessions because a matched route reference is absent. Energy arithmetic is checked separately and receives no physiological score \cite{aetron2026b1a,aetron2026roundone}.
+
+Fourth, system reliability claims must retain their unit of comparison. Repeated or related sessions can overstate the apparent evidence for generalisation. A fixed, deterministic replay bypasses physical acquisition delay and actual permission or background conditions. Display position and gap reconstruction use their own masks. The Pre-Thesis Report's single historical 2.5\% Google Maps comparison concerned the earlier prototype and an approximate map estimate. It is preserved only as a historical comparison and contributes no current ground truth \cite{aetron2026prethesis,aetron2026b1a,aetron2026roundone}.
+
+\begin{table}[htbp]
+\centering\small\singlespacing
+\caption{Threats to validity, their interpretation and the evidence needed to address them.}
+\label{tab:ch4-validity}
+\begin{tabularx}{\textwidth}{@{}L{0.21\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Validity concern & Consequence for the results & Mitigation or next evidence \\
+\midrule
+Construct & Endpoint wheel totals do not identify local trajectory errors. A zero without support is unavailable. & Distinguish position, route, steps and context estimands. Preserve coverage, masks and source attribution. \\
+Internal & Admission alters display and timing support as well as distance. Worker transport can create apparent inconsistencies. & Hold other algorithms fixed, register dependencies and compare matched support with raw/readback provenance. \\
+External & Exposed cohorts share data and lack several representative phone, carry and environment combinations. & Freeze and score independently approved groups. Record evidence by device and condition. \\
+Statistical conclusion & Short references, few Cycling windows, imbalanced activity labels and related observations affect summaries. & Report stratum denominators, endpoint tails, coverage and near-zero sensitivity. Interpret repeats descriptively. \\
+Reference limitations & No matched Running route truth in Benchmark 1A, no current physical calibration and no physiological criterion. & Reserve distance and field claims for valid matched references, and limit calories to an explicitly estimated gross measure. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\small\singlespacing
+\caption{Verification of the research objectives at the development-candidate snapshot.}
+\label{tab:ch4-objectives}
+\begin{tabularx}{\textwidth}{@{}L{0.11\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Objective & Established evidence & Remaining scope \\
+\midrule
+RO1 & Scoped justified selections with explicit source categories across all 16 work packages. & Some empirical methods remain interim or blocked by conditions and inputs. \\
+RO2 & Host integration of selected methods, source ownership and offline workout persistence. & Physical acquisition, delivery and continuity are unverified. \\
+RO3 & Source and numerical provenance recorded, including engineering values and empirical gaps. & Interim values retain open provenance and validation status. \\
+RO4 & Reproduced kernels, source examples and selected port equivalence. & Full-bout Oak, Xu original outcome and unsupported model transfers remain limited. \\
+RO5 & Completed initial and Round 1 development characterisation with both gains and degradations. & Persistent false steps and context errors, plus missing Running distance truth. \\
+RO6 & Independent custody, scoring and physical protocols specified. & Benchmark 1B \stSealed{}. Benchmark 2 \stNotTested{}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The evidence in Tables~\ref{tab:ch4-validity} and \ref{tab:ch4-objectives} supports continued development and qualification of individual claims. Selection or component-level closure alone provides no system-wide scientific acceptance. The pending independent and device evidence limits the conclusion of this thesis revision \cite{aetron2026masterplan,aetron2026roundone,aetron2026roundtwo}.

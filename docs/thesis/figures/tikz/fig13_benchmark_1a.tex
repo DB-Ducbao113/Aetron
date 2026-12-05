@@ -1,0 +1,16 @@
+\begin{tikzpicture}[node distance=6mm and 8mm]
+  \node[box, text width=3.3cm] (manifest) {Registered public inputs\\and reference manifests};
+  \node[sbox, text width=3.3cm, right=of manifest] (app) {Matched event replay\\Record, Isar and worker};
+  \node[box, text width=3.3cm, right=of app] (score) {Score matched support\\with references};
+  \node[box, text width=3.3cm, below=of score] (weak) {Diagnose a specific\\failure or dependency};
+  \node[box, text width=3.3cm, left=of weak] (screen) {Screen source, input\\and evidence eligibility};
+  \node[sbox, text width=3.3cm, left=of screen] (verify) {Isolated comparison,\\integration and regression};
+  \node[dbox, text width=3.3cm, below=of screen] (retain) {Retain and disclose\\open limitations};
+  \draw[arr] (manifest) -- (app);
+  \draw[arr] (app) -- (score);
+  \draw[arr] (score) -- (weak);
+  \draw[arr] (weak) -- (screen);
+  \draw[arr] (screen) -- (verify);
+  \draw[darr] (verify.west) -- ++(-4mm,0) |- (manifest.west);
+  \draw[darr] (screen) -- (retain);
+\end{tikzpicture}

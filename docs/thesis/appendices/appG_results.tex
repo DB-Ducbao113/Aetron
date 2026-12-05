@@ -1,0 +1,29 @@
+\chapter{Additional Experimental Results and Qualifications}
+\label{app:G-results}
+\section{Development Changes with Adverse Effects}
+The Group A correction completed the registered 1,752-session replay at \snapshotRuntime. The primary targeted baseline was a fresh 254-session comparison against the coordinated configuration. The full invariant comparison reused a retained earlier archive, whose relation to the coordinated source is documented in the receipt. This distinction prevents an older archived execution from being described as a freshly rerun full baseline~\cite{aetron2026roundone}.
+
+\begin{table}[htbp]\centering\small
+\caption{Selected Round 1 distance outcomes on fixed target cohorts. Percentages are MAPE for positive route-distance references, with each cohort's own denominator.}
+\label{tab:appG-tradeoffs}
+\begin{tabularx}{\textwidth}{X r r r}
+\toprule
+Cohort & Sessions & Before (\%) & After (\%) \\\midrule
+TU Wien Walking & 10 & 1.3470 & 1.2724 \\
+PedROAM Walking & 4 & 7.4769 & 7.4496 \\
+Caramaschi integrated & 146 & 15.3182 & 15.7795 \\
+Caramaschi partial, eligible & 52 & 21.1439 & 19.9956 \\
+Cycling phase-code native & 10 & 14.4595 & 14.3481 \\
+Cycling phase-code masked & 10 & 16.9913 & 16.8799 \\
+Cycling phase native & 4 & 5.5293 & 4.1877 \\
+Cycling phase masked & 4 & 5.5293 & 4.1877 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+Five partial Caramaschi sessions remained unavailable. The integrated cohort had eight available-to-partial and four partial-to-available changes. Static Hervanta false distance stayed zero in all three cases. Local and worker distance agreed within one millimetre for all 1,752 sessions. The directly scored SHL stillness F1 decreased from 17.1998\% to 16.7094\%, and indoor F1 stayed zero. These results quantify costs of changed GNSS support alongside its engineering rationale~\cite{aetron2026roundone}.
+
+\section{Diagnostic Round 2}
+CycleTrajectory's published retained-point speed rule matched the author helper on the checked windows. On native phase-code Cycling it reduced held-position RMSE from 6.235 to 5.442 m while standalone chord-path distance MAPE increased from 14.35\% to 19.28\%. The alternate path therefore describes a different component output from the integrated recorder. Its speed ceiling also rejected clean 15 m/s motion in a control. The released sparse resampling used nearest observations, including future observations. It provided no independent measured path support within a blackout. These findings resulted in no additional runtime candidate~\cite{aetron2026roundtwo}.
+
+\section{Nuisance and Missingness}
+Walking ShakeUnlock counts remain 986 seated and 976 standing, across 77 and 78 positive trials of 290 per posture. The current missing-input distance lane stores zero with unavailable support, so zero false distance in this host experiment cannot be read as successful step discrimination. Running's absence of a reference distance and native cumulative-distance input similarly requires an unavailable accuracy result~\cite{aetron2026b1a}.
