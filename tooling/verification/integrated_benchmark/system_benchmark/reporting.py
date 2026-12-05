@@ -24,7 +24,7 @@ from . import BENCHMARK_VERSION
 # Reading a verified legacy artifact never promotes its metrics to the current
 # scientific method: compare_runs still enforces exact benchmark/methodology
 # and scorer-source identities. Do not mutate historical artifacts.
-READABLE_BENCHMARK_VERSIONS = frozenset(("1.0.0", "1.0.1", BENCHMARK_VERSION))
+READABLE_BENCHMARK_VERSIONS = frozenset(("1.0.0", "1.0.1", "1.1.0", BENCHMARK_VERSION))
 STATUS_CATEGORIES = ("EVALUATED", "NOT_TESTED", "NOT_SUPPORTED",
                      "UNAVAILABLE", "ENGINE_FAILURE")
 
@@ -32,8 +32,8 @@ METRIC_ROWS = (
     ("Outdoor Walking MAPE", "outdoor", "walking", "distance_mape_pct"),
     ("Outdoor Running MAPE", "outdoor", "running", "distance_mape_pct"),
     ("Outdoor Cycling MAPE", "outdoor", "cycling", "distance_mape_pct"),
-    ("Indoor Walking MAPE", "indoor", "walking", "distance_mape_pct"),
-    ("Indoor Running MAPE", "indoor", "running", "distance_mape_pct"),
+    ("Walking fallback distance MAPE", "indoor", "walking", "distance_mape_pct"),
+    ("Running fallback distance MAPE", "indoor", "running", "distance_mape_pct"),
     ("Walking step-count error", "steps", "walking", "step_count_percentage_error"),
     ("Running step-count error", "steps", "running", "step_count_percentage_error"),
     ("Environment macro F1", "environment", None, "macro_f1"),

@@ -199,6 +199,10 @@ def _source_audit(session, output):
     missing_time = invalid_distance = missing_source = conflicting_disposition = 0
     unsupported_sources = Counter()
     source_changes = 0
+    credit_ids = set()
+    credit_n = unverified_gain_n = 0
+    duplicate_credit_m = 0.0
+    previous_credit_end = None
     prev_t = prev_d = prev_d_t = prev_source = None
     for row in samples:
         timestamp = _number(row.get("timestamp_ms"))
@@ -212,6 +216,17 @@ def _source_audit(session, output):
         if "distance_m" in row and (distance is None or distance < 0):
             invalid_distance += 1
         if timestamp is not None and distance is not None and distance >= 0:
+            gain = max(0.0, distance - (prev_d if prev_d is not None else 0.0))
+            start, end = _number(row.get("credit_start_ms")), _number(row.get("credit_end_ms"))
+            credit_id = row.get("credit_id")
+            if isinstance(credit_id, str) and start is not None and end is not None and start < end <= timestamp:
+                credit_n += 1
+                if credit_id in credit_ids or (previous_credit_end is not None and start < previous_credit_end):
+                    duplicate_credit_m += gain
+                credit_ids.add(credit_id)
+                previous_credit_end = max(end, previous_credit_end or end)
+            elif gain > 1e-9:
+                unverified_gain_n += 1
             if prev_d is not None and prev_d_t is not None:
                 delta = distance - prev_d
                 if delta < -1e-9:
@@ -241,8 +256,12 @@ def _source_audit(session, output):
         "backward_timestamp_n": backwards, "duplicate_timestamp_n": same_time,
         "same_timestamp_distance_gain_n": same_time_gain_n,
         "same_timestamp_distance_gain_m": same_time_gain,
-        "suspected_duplicate_distance_m": same_time_gain,
-        "confirmed_duplicate_distance_m": None,  # Cannot prove double credit without event-level provenance.
+        # Co-timed snapshots can precede a valid GPS interval closure. Time
+        # coincidence alone is not evidence of duplicated measurement credit.
+        "suspected_duplicate_distance_m": None,
+        "confirmed_duplicate_distance_m": duplicate_credit_m if credit_n and not unverified_gain_n else None,
+        "credited_intervals_checked_n": credit_n,
+        "unverified_distance_gain_n": unverified_gain_n,
         "distance_decrease_n": negative_delta,
         "invalid_distance_n": invalid_distance,
         "missing_or_uncertain_source_n": missing_source,

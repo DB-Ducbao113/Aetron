@@ -1,0 +1,64 @@
+// Observation adaptation only. Production Dart computes temporal features and
+// rules. No reference labels or invented sensor channels enter this adapter.
+class ObservedEnvironment {
+  final classifier = RuleBasedEnvironmentClassifier();
+  ClassifierEvent current = const ClassifierEvent(TrackingEnvironment.detecting, 'no_observed_environment');
+  int? bucket;
+  double sum = 0;
+  int count = 0;
+  double? gpsAtMs, gpsAccuracy, decidedAtMs;
+
+  void observe(Map<String, dynamic> event) {
+    final at = finite(event['timestamp_ms']);
+    if (at == null) {
+      current = const ClassifierEvent(TrackingEnvironment.detecting, 'untimed_no_temporal_evidence');
+      return;
+    }
+    final nextBucket = at ~/ 1000;
+    if (bucket != null && nextBucket > bucket! && count > 0) {
+      final endMs = (bucket! + 1) * 1000;
+      final age = gpsAtMs == null ? null : (endMs - gpsAtMs!) / 1000;
+      final fresh = age != null && age >= 0 && age < 5;
+      current = classifier.classify(IodSensorSnapshot(
+        timestamp: virtualDate(endMs), hasImuData: true,
+        magneticMagnitudeMean: sum / count,
+        hasGpsFix: fresh, horizontalAccuracy: fresh ? gpsAccuracy : null,
+        gpsFixAgeSeconds: age != null && age >= 0 ? age.floor() : null,
+      ));
+      decidedAtMs = endMs.toDouble();
+      sum = 0; count = 0;
+    }
+    if (bucket == null || nextBucket > bucket!) bucket = nextBucket;
+    if (decidedAtMs != null && at - decidedAtMs! > 2000) {
+      current = const ClassifierEvent(TrackingEnvironment.detecting, 'no_fresh_environment_snapshot');
+    }
+    if (event['type'] == 'gps') {
+      final accuracy = finite(event['horizontal_accuracy_m']);
+      if (accuracy != null && accuracy > 0) { gpsAtMs = at; gpsAccuracy = accuracy; }
+    } else if (event['type'] == 'imu') {
+      final values = event['magnetometer'];
+      if (values is List && values.length == 3) {
+        final axes = values.map(finite).toList();
+        if (axes.every((v) => v != null)) {
+          sum += IodSensorSnapshot.computeMagneticMagnitude(axes[0]!, axes[1]!, axes[2]!);
+          count++;
+        }
+      }
+    } else if (event['type'] == 'environment') {
+      final mag = finite(event['magnetic_magnitude']);
+      final accuracy = finite(event['gps_horizontal_accuracy_m']);
+      final age = finite(event['gps_fix_age_seconds']);
+      current = classifier.classify(IodSensorSnapshot(
+        timestamp: virtualDate(at),
+        hasImuData: mag != null, magneticMagnitudeMean: mag,
+        hasGpsFix: accuracy != null && age != null && age < 5,
+        horizontalAccuracy: accuracy, gpsFixAgeSeconds: age?.floor(),
+        hasLightSensor: event['daylight_context_observed'] == true && finite(event['ambient_lux']) != null,
+        ambientLux: finite(event['ambient_lux']), isNightTime: event['is_night_time'] == true,
+        hasProximitySensor: finite(event['proximity_cm']) != null,
+        proximityCm: finite(event['proximity_cm']),
+      ));
+      decidedAtMs = at;
+    }
+  }
+}

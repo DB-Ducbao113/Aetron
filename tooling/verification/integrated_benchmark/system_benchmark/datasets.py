@@ -25,11 +25,13 @@ IB = VERIFICATION / "integrated_benchmark"
 sys.path.insert(0, str(VERIFICATION))
 sys.path.insert(0, str(IB))
 sys.path.insert(0, str(ROOT / "tooling/benchmark"))
+sys.path.insert(0, str(VERIFICATION / "adaptive_tracking"))
 
 import audit_system_datasets as existing_audit  # noqa: E402
 import dataset as dryad  # noqa: E402
 import multisport  # noqa: E402
 from . import selected_datasets
+from calibrate_temporal_default import epochs as advio_original_epochs, ADVIO_ROUTES, check_archive
 
 DATASET_IDS = (
     "caramaschi", "tu-wien-walking", "tu-wien-cycling", "shl-running",
@@ -115,6 +117,9 @@ def validate(data_root: Path) -> list[dict]:
             if not _source_file(data_root, dataset_id).exists():
                 raise FileNotFoundError(str(_source_file(data_root, dataset_id)))
             observed = existing_audit.AUDITORS[name](data_root)
+            if dataset_id == 'advio':
+                for route, (_, _, md5) in ADVIO_ROUTES.items():
+                    check_archive(data_root / 'advio' / f'advio-{route}.zip', md5)
             if observed.get("valid_units") != previous["valid_units"]:
                 raise ValueError("Admitted unit count changed")
             if observed.get("split") != "historical_exposed_development":
@@ -331,7 +336,7 @@ def _normalized_epoch(data_root: Path, dataset_id: str):
             second = int(row["second"])
             sensor = {
                 "type": "environment",
-                "timestamp_ms": second * 1000,
+                "timestamp_ms": (second + 1) * 1000,
                 "sample_index": len(groups[ident]),
                 "ambient_lux": _number(row["light"]),
                 # 'mag' is observed magnetic magnitude; the Aetron rule
@@ -346,9 +351,20 @@ def _normalized_epoch(data_root: Path, dataset_id: str):
                 "time_basis": "source_normalized_epoch_second",
             }
             groups[ident].append(sensor)
-            labels[ident].append({"timestamp_ms": second * 1000, "label": row["label"]})
+            labels[ident].append({"timestamp_ms": (second + 1) * 1000, "label": row["label"]})
             scenarios[ident] = row.get("scenario", "")
     for ident, events in sorted(groups.items()):
+        if dataset_id == 'advio':
+            # Reuse authenticated raw ZIPs; restore original fix-age semantics
+            # discarded by the old normalized CSV, without changing labels.
+            raw = {r['second']: r for r in advio_original_epochs(
+                data_root / 'advio' / f'{ident}.zip', ident.split('-')[-1])}
+            for event in events:
+                source = raw[event['timestamp_ms'] // 1000 - 1]
+                event['gps_horizontal_accuracy_m'] = source['accuracy']
+                event['gps_fix_age_seconds'] = source['fix_age']
+        for event in events:
+            event['daylight_context_observed'] = False
         activity = "running" if "running" in scenarios[ident].lower() or "running" in ident.lower() else "walking"
         yield _session(
             dataset_id, f"{dataset_id}/{ident}", activity,

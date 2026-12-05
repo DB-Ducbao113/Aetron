@@ -9,6 +9,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/workout_tracking_engine.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gps_smoothing_service.dart';
 @@ENV_IMPORT@@
+@@SOURCE_IMPORT@@
 
 double? finite(Object? v) {
   if (v is! num) return null;
@@ -18,6 +19,8 @@ double? finite(Object? v) {
 
 DateTime virtualDate(Object? time) =>
   DateTime.utc(2024).add(Duration(milliseconds: (finite(time) ?? 0).round()));
+
+@@ENV_HELPER@@
 
 Map<String, Object?> replay(Map<String, dynamic> session) {
   final activity = (session['activity'] as String? ?? 'walking').toLowerCase();
@@ -43,12 +46,25 @@ Map<String, Object?> replay(Map<String, dynamic> session) {
     final kind = event['type'] as String?;
     final stamp = event['timestamp_ms'];
     final row = <String, Object?>{
-      'timestamp_ms': stamp, 'sample_index': event['sample_index'],
+      'timestamp_ms': stamp, 'sample_index': event['sample_index'], 'event_type': kind,
       'distance_m': null, 'step_count': null, 'environment': null,
       'active_source': activeSource, 'accepted': null, 'rejected': null,
     };
+    // Reject late GNSS before it can move the policy clock or sensor state.
+    if (kind == 'gps' && lastRawTime != null &&
+        !virtualDate(stamp).isAfter(lastRawTime)) {
+      rejected++;
+      row['rejected'] = true;
+      row['reason'] = 'raw_timestamp_not_monotonic';
+      row['distance_m'] = meters;
+      row['step_count'] = nativeSteps;
+      samples.add(row);
+      continue;
+    }
+    @@ENV_INGEST@@
     if (kind == 'pause' || kind == 'resume') {
       isPaused = kind == 'pause';
+      @@SOURCE_PAUSE@@
       needsAnchor = true;
       smoother.reset();
       if (isPaused) pauses++;
@@ -129,6 +145,7 @@ Map<String, Object?> replay(Map<String, dynamic> session) {
       shouldResetAnchorOnResume: needsAnchor,
     );
     row['reason'] = decision.skipReason ?? decision.reason.name;
+    @@SOURCE_ADMISSION@@
     if (decision.type == TrackingGpsDecisionType.skip) {
       rejected++;
       row['rejected'] = true;
@@ -140,7 +157,7 @@ Map<String, Object?> replay(Map<String, dynamic> session) {
       accepted++;
       row['accepted'] = true;
       if (decision.type == TrackingGpsDecisionType.seedRoute ||
-          decision.type == TrackingGpsDecisionType.resetAnchor) {
+          decision.type == TrackingGpsDecisionType.resetAnchor || needsAnchor) {
         smoother.reset();
         @@SPEED_ANCHOR@@
         needsAnchor = false;

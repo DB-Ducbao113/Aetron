@@ -44,7 +44,7 @@ SCORING_SOURCE_FILES = (
     # Changing eligibility, field admission, grouping, or reporting can change
     # the result despite identical events and the same production engine.
     "__init__.py", "cli.py", "datasets.py", "engine.py",
-    "engine_replay.dart.in", "evaluation.py", "field_evaluation.py",
+    "engine_replay.dart.in", "engine_environment.dart.in", "engine_74b190.dart.in", "evaluation.py", "field_evaluation.py",
     "reporting.py", "selected_datasets.py",
 )
 SCORING_DEPENDENCY_FILES = (
@@ -52,6 +52,8 @@ SCORING_DEPENDENCY_FILES = (
     "tooling/verification/audit_system_datasets.py",
     "tooling/verification/integrated_benchmark/dataset.py",
     "tooling/verification/integrated_benchmark/multisport.py",
+    "tooling/verification/adaptive_tracking/calibrate_temporal_default.py",
+    "test/helpers/iod/prepare_public_iod_epochs.py",
 )
 
 
@@ -119,6 +121,7 @@ def _engine_view(session: dict) -> dict:
         "lte_rsrp_dbm", "lte_rsrq_db", "proximity_cm", "is_night_time",
         "native_step_count", "native_distance_m",
         "sensor_capture_timestamp_ms",
+        "gps_fix_age_seconds", "daylight_context_observed",
     }
     safe_channel_keys = {
         "gps", "location", "gnss", "gps_accuracy", "native_steps",
@@ -377,6 +380,7 @@ def run_command(args) -> int:
                 raise ValueError(f"Dataset {dataset_id} failed admission: {audited}")
         manifest_hash = reporting.sha256_json({
             "historical": _sha(ROOT / "docs/research/SYSTEM_DATASET_PREPARATION.json"),
+            "temporal_raw_sources": _sha(ROOT / "docs/research/adaptive_temporal_default_development_20261205.json"),
             "selected_additions": _sha(ROOT / "docs/research/FINAL_DATASET_SELECTION.json")})
         designation = "EXPOSED_DEVELOPMENT"
 

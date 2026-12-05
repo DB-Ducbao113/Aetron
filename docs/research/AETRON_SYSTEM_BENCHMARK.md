@@ -1,3 +1,23 @@
+> **Current corrected execution (v1.2.0):** the Unified Workout Engine uses the
+> shared default temporal rules, source arbiter and exclusive ledger. Existing
+> adapters recover actual ADVIO GPS quality/fix age from the already-held raw
+> archives. Normalized one-second magnetic means become available only at the
+> epoch end, not its beginning. Raw SHL magnetic vectors are aggregated causally.
+> CIOD has no physical time and HAR-PMD lacks GPS quality, so unavailable joint
+> evidence remains Uncertain. No missing sensor channel is fabricated.
+>
+> The registered `full-thesis-74b190e` baseline compiles the exact archived host
+> bridge at checkpoint74b190e with its original domain services. Both baseline
+> and correction use identical v1.2.0 source adapters, labels, eligibility,
+> grouping and scorer. The older PRE proxy comparison stays sealed historical
+> context. These are scoped exposed/development domain evaluations, not a full
+> mobile OS replay or independent whole-application validation.
+>
+> Co-timed gains are observational diagnostics. Duplicate credit requires
+> interval/credit-ID evidence; unknown initial distance custody stays unknown.
+> The corrected bridge verifies exclusive intervals using the actual ledger.
+> Field Evaluation remains the primary physical application assessment.
+
 > **Superseded scope/planning — 2026-12-05:** [AETRON_FINAL_RESEARCH_REPORT.md](AETRON_FINAL_RESEARCH_REPORT.md) is the current authoritative record under the owner’s final DSRM/FEDS directive. The approved activity-specific methods are locked; justified development parameter refinement is authorized. Android and iOS Field Evaluation is primary and remains unperformed. Compatible supporting System Benchmark endpoints proceed independently; missing inputs/references are `NOT_SUPPORTED`. Publish research checkpoints to `research/adaptive-tracking`; preserve `ekf`/`main`. Earlier conflicting directions, selection searches, blanket tuning restrictions and holdout/readiness prerequisites below are historical. Original evidence is retained, not deleted.
 
 > **Governing owner update, 2026-12-05:** [Final core execution policy](FINAL_CORE_IMPLEMENTATION_20261205.md) authorizes the nine verified dataset groups for scoped execution after configuration freeze. No superiority, complete coverage, public holdout or physical calibration prerequisite. Assess only FitRec raw and Nantes/ULISS, then stop screening. Unsupported metrics are `NOT_SUPPORTED`; unperformed physical trials are `NOT_TESTED`. Earlier conflicting blockers below are historical.

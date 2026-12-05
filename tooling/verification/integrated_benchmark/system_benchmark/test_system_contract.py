@@ -131,7 +131,7 @@ class DatasetContract(unittest.TestCase):
             record, = list(datasets._normalized_epoch(root, "har-pmd"))
             self.assertEqual(record["activity"], "running")
             self.assertEqual(len(record["events"]), 2)
-            self.assertEqual([e["timestamp_ms"] for e in record["events"]], [0, 1000])
+            self.assertEqual([e["timestamp_ms"] for e in record["events"]], [1000, 2000])
             self.assertEqual([e["label"] for e in record["truth"]["environment_labels"]],
                              ["indoor", "outdoor"])
             self.assertNotIn("label", record["events"][0])
@@ -375,7 +375,7 @@ class ResultsAndComparison(unittest.TestCase):
                 ("evaluated_units", "not_tested_units", "not_supported_units",
                  "unavailable_units", "failed_units")))
         only_unsupported = reporting.metric_table([rows[0]])
-        indoor = next(r for r in only_unsupported if r["label"] == "Indoor Walking MAPE")
+        indoor = next(r for r in only_unsupported if r["label"] == "Walking fallback distance MAPE")
         self.assertEqual(indoor["status"], "NOT_SUPPORTED")
         self.assertIsNone(indoor["value"])
         with tempfile.TemporaryDirectory() as directory:
@@ -524,7 +524,7 @@ class ResultsAndComparison(unittest.TestCase):
                 ("evaluated_units", "not_tested_units", "not_supported_units",
                  "unavailable_units", "failed_units")))
         only_unsupported = reporting.metric_table([rows[0]])
-        indoor = next(r for r in only_unsupported if r["label"] == "Indoor Walking MAPE")
+        indoor = next(r for r in only_unsupported if r["label"] == "Walking fallback distance MAPE")
         self.assertEqual(indoor["status"], "NOT_SUPPORTED")
         self.assertIsNone(indoor["value"])
         with tempfile.TemporaryDirectory() as directory:

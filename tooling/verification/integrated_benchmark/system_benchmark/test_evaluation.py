@@ -308,12 +308,31 @@ class SwitchingAndDiagnostics(unittest.TestCase):
         self.assertEqual(diagnostic["duplicate_timestamp_n"], 1)
         self.assertEqual(diagnostic["same_timestamp_distance_gain_n"], 1)
         self.assertEqual(diagnostic["same_timestamp_distance_gain_m"], 5)
-        self.assertEqual(diagnostic["suspected_duplicate_distance_m"], 5)
+        self.assertIsNone(diagnostic["suspected_duplicate_distance_m"])
         self.assertIsNone(diagnostic["confirmed_duplicate_distance_m"])
         self.assertEqual(diagnostic["distance_decrease_n"], 1)
         self.assertEqual(diagnostic["backward_timestamp_n"], 1)
         self.assertEqual(diagnostic["explicitly_unavailable_source_n"], 2)
         self.assertEqual(diagnostic["accepted_and_rejected_n"], 1)
+
+    def test_co_timed_snapshot_and_gps_interval_are_not_duplicate_distance(self):
+        runtime = output(
+            {"timestamp_ms": 1000, "distance_m": 0, "event_type": "steps", "active_source": "gps"},
+            {"timestamp_ms": 1000, "distance_m": 2, "event_type": "gps", "active_source": "gps",
+             "credit_start_ms": 0, "credit_end_ms": 1000, "credit_id": "gps:0:1000"})
+        diag = evaluate(session(), runtime, "switching")["diagnostics"]
+        self.assertEqual(diag["same_timestamp_distance_gain_m"], 2)
+        self.assertIsNone(diag["suspected_duplicate_distance_m"])
+        self.assertEqual(diag["confirmed_duplicate_distance_m"], 0)
+
+    def test_initial_positive_total_has_unverified_custody(self):
+        runtime = output(
+            {"timestamp_ms": 1000, "distance_m": 10, "active_source": "gps"},
+            {"timestamp_ms": 2000, "distance_m": 11, "active_source": "gps",
+             "credit_start_ms": 1000, "credit_end_ms": 2000, "credit_id": "gps:1000:2000"})
+        diag = evaluate(session(), runtime, "switching")["diagnostics"]
+        self.assertEqual(diag["unverified_distance_gain_n"], 1)
+        self.assertIsNone(diag["confirmed_duplicate_distance_m"])
 
     def test_unspecified_channel_does_not_imply_source_is_invalid(self):
         diag = evaluate(session(channels={}), output({"timestamp_ms": 0,
