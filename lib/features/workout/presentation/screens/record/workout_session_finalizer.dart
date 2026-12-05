@@ -169,7 +169,18 @@ class WorkoutSessionFinalizer {
 
     final double distanceKm;
     final String distanceSelectionPolicy;
-    if (rawGpsPositions.isNotEmpty &&
+    if (state.stepDistanceMeters > 0) {
+      // Record has already assigned every accepted GPS/native interval to
+      // exactly one owner. Route display geometry must not replace either
+      // component at save time or create an independent distance authority.
+      final gpsMeters = state.gpsDistanceMeters;
+      distanceKm = WorkoutMetricsCalculator.distanceMetersToKm(
+        state.distanceMeters,
+      );
+      distanceSelectionPolicy = gpsMeters > 0
+          ? 'segmented_gps_plus_step_distance'
+          : 'live_step_distance_only';
+    } else if (rawGpsPositions.isNotEmpty &&
         const [
           'walking',
           'running',
@@ -179,18 +190,6 @@ class WorkoutSessionFinalizer {
         state.distanceMeters,
       );
       distanceSelectionPolicy = kRecordedGpsDistancePolicy;
-    } else if (state.stepDistanceMeters > 0) {
-      // The provider records step-only distance separately and breaks its
-      // genuine GNSS route when recovering. Do not re-add the gap or the
-      // display-only P03 route, and never discard step-only contributions.
-      final gpsMeters =
-          enableTrajectoryPreprocessing && filteredRouteDistanceM > 0
-          ? filteredRouteDistanceM
-          : state.gpsDistanceMeters;
-      distanceKm = (gpsMeters + state.stepDistanceMeters) / 1000.0;
-      distanceSelectionPolicy = gpsMeters > 0
-          ? 'segmented_gps_plus_step_distance'
-          : 'live_step_distance_only';
     } else if (state.adaptiveStepCount > 0 && state.trackingMode == 'indoor') {
       // Indoor estimated distance is accumulated from step contributions.
       // Mixed sessions ending outdoors retain the existing GPS validation policy.
@@ -422,13 +421,15 @@ class WorkoutSessionFinalizer {
       },
       'step_distance_m': state.stepDistanceMeters,
       'gps_live_distance_m': state.gpsDistanceMeters,
+      if (state.stepDistanceMeters > 0) ...{
+        'step_distance_source': 'ios_core_motion_device_estimate',
+        'distance_authority_version': 1,
+        'distance_owner_total_m': state.distanceMeters,
+      },
       'oxford_detected_step_count': state.researchDetectedSteps,
       if (state.activityType.toLowerCase() == 'walking')
         'forest_oak_detected_step_count': state.forestOakDetectedSteps,
       'xu_detected_step_count': state.xuDetectedSteps,
-      if (state.stepDistanceMeters > 0)
-        'step_length_fallback':
-            'renaudin_cohort_mean_frequency_or_population_step',
       'step_count_policy': isCycling ? 'not_applicable' : 'sensor_count_only',
       // Match the remote upsert conflict key, so duplicate observations
       // cannot leave deterministic finalization waiting for nonexistent rows.

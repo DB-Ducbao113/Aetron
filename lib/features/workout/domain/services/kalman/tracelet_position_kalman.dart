@@ -51,7 +51,7 @@ class TraceletPositionKalman {
         point.latitude.abs() > 90 ||
         point.longitude.abs() > 180 ||
         !accuracyMeters.isFinite ||
-        accuracyMeters <= 0) {
+        accuracyMeters < 0) {
       throw ArgumentError('GPS fix and horizontal accuracy must be valid');
     }
 

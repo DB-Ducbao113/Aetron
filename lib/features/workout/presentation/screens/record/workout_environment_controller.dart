@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fitness_exercise_application/core/services/environment_detector.dart';
 import 'package:fitness_exercise_application/features/iod/domain/models/indoor_outdoor_state.dart';
+import 'package:fitness_exercise_application/features/iod/domain/models/iod_sensor_snapshot.dart';
 import 'package:fitness_exercise_application/features/iod/domain/services/iod_composite_classifier.dart';
 import 'package:fitness_exercise_application/features/iod/presentation/providers/iod_controller.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_session_state.dart';
@@ -135,10 +136,23 @@ class WorkoutEnvironmentController {
   Future<void> start({
     required String activityType,
     required void Function(ClassifierEvent event) onEvent,
+    EnvironmentRuleCalibration? ruleCalibration,
+    String? deviceKey,
   }) async {
     await stop();
-    _classifier = EnvironmentClassifier(activityType: activityType);
+    _classifier = EnvironmentClassifier(
+      activityType: activityType,
+      calibration: ruleCalibration,
+      deviceKey: deviceKey,
+    );
     _subscription = _classifier!.stateStream.listen(onEvent);
+  }
+
+  /// Supply fresh actual IOD telemetry to the deterministic rule classifier.
+  /// The acquisition service already emits one normalized epoch per second.
+  /// GPS and step updates alone cannot establish the environment.
+  void addSensorSnapshot(IodSensorSnapshot snapshot, {DateTime? now}) {
+    _classifier?.addSensorSnapshot(snapshot, now: now);
   }
 
   void addPosition(Position position) {

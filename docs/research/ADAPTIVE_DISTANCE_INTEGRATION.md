@@ -1,0 +1,23 @@
+# Record distance integration — native acquisition checkpoint
+
+Status: implementation under review on detached adaptive worktree, 2026-12-05. No device accuracy, scientific benchmark, release, deployment or server parity acceptance is asserted.
+
+## Canonical distance authority
+
+Record accumulates `distanceMeters` once from its accepted GPS edges or qualifying `CMPedometer` native metre deltas, and maintains `gpsDistanceMeters` and `stepDistanceMeters` as the respective component totals. The saved `distance_km`, live UI, pause checkpoints and lap boundary calculations use Record's accumulated distance. Display-smoothed route geometry does not contribute a second distance estimate at finalization. In mixed sessions, the policy is `segmented_gps_plus_step_distance` even if raw GPS observations were collected; step-only sessions use `live_step_distance_only`. Sessions containing native distance expose `step_distance_source: ios_core_motion_device_estimate`, `distance_authority_version: 1`, and `distance_owner_total_m` in the route audit.
+
+`StepTrackingService` validates cumulative native distances, rebases after a counter reset, and breaks support on a missing value, pause or resume. `NativeStepDistanceAuthority` adds Record-level ownership: it admits only iOS `iosCoreMotion` updates captured within an active `step_fallback` lane for walking/running. The first capture after a lane change, source change, workout reset or resume is an anchor and contributes no delta, because the service's next delta may span the preceding GPS or paused period. Stale captures, future captures, unknown/mismatched sources, nonfinite deltas and repeated captures cannot add distance. Native metre updates without a step increment can still add distance. A GPS capture in a native interval cannot be double-counted because the active Record source owns the contribution. A recovered GPS capture is a new route anchor even when the native lane produced no distance.
+
+For environment classification, Record forwards only fresh `IodSensorSnapshot` epochs belonging to its active session to the rule-based `WorkoutEnvironmentController`. Canonical `environmentHint` is set by rule-classifier events, not by legacy IOD learned predictions or by GPS position acceptance. The selected GPS/native distance owner remains controlled by availability and the existing guarded handover logic.
+
+No pedestrian distance is computed for cycling. Android `TYPE_STEP_COUNTER` supplies counts/cadence only; Android walking and running distance remain unavailable until a separately validated and activity-specific length or distance model is selected. Legacy estimated-stride distance is no longer an accepted Record contribution. Step counts remain independent of distance availability. The iOS source reports device-estimated distance, not surveyed ground truth. A hardware batch spanning source handover loses its ambiguous first delta rather than allocating guessed metres to either lane.
+
+## Remaining fidelity limits
+
+- Existing `WorkoutMotionAccounting` establishes confirmed moving support for accepted GPS edges and available Oak detector intervals. Native cumulative metres do not prove where within a step batch the wearer moved, so native distance does **not** claim aligned moving-time coverage, aligned MET energy, or an exact indoor route. Native-only distance can have partial/unknown coverage in the stored audit.
+- The deterministic finalize worker currently applies independent route-corroboration, moving-time and raw-step checks to mixed/step distance claims. A client-native result can be preserved as an unverified result until the worker supports the same canonical interval contract. Do not present server reconciliation as verified before an end-to-end paired replay.
+- Recording and saving have not been exercised on physical Android/iOS hardware. iOS availability, background delivery, hardware capture delays and actual distance error require field evidence. In particular, zero-step native distance updates may be accepted by Record but do not establish the positive raw step count required by the existing worker's step policy.
+
+## Local verification
+
+`test/adaptive_distance_accounting_test.dart` covers native distance-only updates, duplicate captures, GPS/native handovers, pause/resume, delayed and future samples, source switching, Android and cycling exclusions, session resets and canonical saved distance. `test/adaptive_native_distance_test.dart` separately covers native adapter/service cumulative distance and reset behavior. Broader legacy tests may still expect stride-derived indoor distance; those expectations do not describe this native-only checkpoint.

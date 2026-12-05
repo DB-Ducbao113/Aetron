@@ -65,6 +65,72 @@ class MotionCoverageSnapshot {
       ownedGpsDistanceMeters! / 1000.0 == distanceKm;
 }
 
+/// Accepts only whole native pedometer distance intervals owned by the
+/// walking/running step lane. A delta is cumulative between sensor captures,
+/// so the first capture after a source switch or pause is an anchor, not
+/// distance. The service has already checked cumulative counter continuity;
+/// this second gate enforces Record's independent lane ownership.
+class NativeStepDistanceAuthority {
+  String? _lane;
+  DateTime? _laneStartedAt;
+  DateTime? _previousCapture;
+
+  void reset() {
+    _lane = null;
+    _laneStartedAt = null;
+    _previousCapture = null;
+  }
+
+  void changeLane(String? lane, DateTime at) {
+    if (lane == _lane) return;
+    _lane = lane;
+    _laneStartedAt = at;
+    _previousCapture = null;
+  }
+
+  void resume(DateTime at) {
+    _laneStartedAt = at;
+    _previousCapture = null;
+  }
+
+  double? accept(
+    WorkoutStepUpdate update, {
+    required String? lane,
+    required String activityType,
+    required bool active,
+    required DateTime receivedAt,
+  }) {
+    if (lane != _lane) changeLane(lane, receivedAt);
+    final capture = update.capturedAt;
+    final validActivity =
+        activityType.toLowerCase() == 'walking' ||
+        activityType.toLowerCase() == 'running';
+    if (!active ||
+        update.isPaused ||
+        lane != 'step_fallback' ||
+        !validActivity ||
+        update.source != StepSensorSource.iosCoreMotion ||
+        capture == null ||
+        capture.isAfter(receivedAt) ||
+        (_laneStartedAt != null && capture.isBefore(_laneStartedAt!))) {
+      _previousCapture = null;
+      return null;
+    }
+
+    final previous = _previousCapture;
+    if (previous != null && !capture.isAfter(previous)) {
+      // An older/equal native event never changes the accepted baseline.
+      return null;
+    }
+    _previousCapture = capture;
+    final delta = update.nativeDistanceDeltaMeters;
+    if (previous == null || delta == null || !delta.isFinite || delta <= 0) {
+      return null;
+    }
+    return delta;
+  }
+}
+
 /// Records accepted observations and maps support into active monotonic time.
 /// A lane epoch identifies both an owner and one contiguous wall clock mapping.
 class WorkoutMotionAccounting {

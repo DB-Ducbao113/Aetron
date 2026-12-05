@@ -1,17 +1,21 @@
 import 'dart:async';
-import 'dart:collection';
-import 'dart:math' as math;
 
-import 'package:fitness_exercise_application/core/constants/debug_config.dart';
+import 'package:fitness_exercise_application/features/iod/domain/models/iod_sensor_snapshot.dart';
 import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 
+/// 'detecting' is the legacy Record/UI spelling of the thesis' Uncertain state.
+/// Distance-source availability is tracked independently of this classification.
 enum TrackingEnvironment { detecting, outdoor, indoor }
 
 class ClassifierEvent {
   final TrackingEnvironment environment;
   final String reason;
+
+  /// Not a calibrated probability. Zero while field calibration is outstanding.
   final double confidence;
+
+  /// Environment evidence alone never authorizes step-distance handover.
   final bool fallbackSuggested;
 
   const ClassifierEvent(
@@ -22,355 +26,542 @@ class ClassifierEvent {
   });
 }
 
-const int _kMinWindowSize = 3;
-const int _kWindowSize = 10;
-const Duration _kGpsBlackoutThreshold = Duration(seconds: 8);
-const int _kMinStepsDuringGpsBlackout = 10;
-
-/// Probabilistic GPS + Pedometer Indoor/Outdoor Classifier with Causal 2-State HMM.
+/// Optional thresholds calibrated on separately labeled development recordings.
 ///
-/// Replaces ad-hoc linear score weights with peer-reviewed formulations:
-/// 1. Continuous sigmoid GNSS accuracy & speed likelihoods:
-///    Bui et al. (Applied Sciences 2020, 10(2), 500, doi:10.3390/app10020500) and
-///    Dastagir et al. (DeepIOD, Sensors 2024, 24(16), 5125, doi:10.3390/s24165125).
-/// 2. Path Straightness Index S = d_net / max(d_path, 1.0) in [0, 1]:
-///    Benhamou (Journal of Theoretical Biology 2004, 229(2), 209–220,
-///    doi:10.1016/j.jtbi.2004.03.016).
-/// 3. Confidence-weighted multi-cue emission fusion:
-///    Li et al. (IODetector, ACM TOSN 2014, 11(2), 28, doi:10.1145/2659466).
-/// 4. Causal 2-state Hidden Markov Model forward filter:
-///    Zhu et al. (Sensors 2019, 19(4), 786, doi:10.3390/s19040786).
+/// All fields are initially absent. Published IODetector light > 2000 lux is
+/// the sole built-in numerical classification threshold. A calibration ID is
+/// required whenever site/device-specific thresholds are supplied. The ID
+/// should identify the protocol, device and train/evaluation separation.
+class EnvironmentRuleCalibration {
+  final String reference;
+  final String? deviceKey;
+  final double? outdoorMaxGpsAccuracyMeters;
+  final double? outdoorMaxMagneticVariance;
+  final double? indoorMinMagneticVariance;
+  final double? outdoorMinTop4Cn0DbHz;
+  final double? indoorMinAbsPressureChange10sHpa;
+  final int? indoorMinGpsFixAgeSeconds;
+
+  const EnvironmentRuleCalibration({
+    required this.reference,
+    this.deviceKey,
+    this.outdoorMaxGpsAccuracyMeters,
+    this.outdoorMaxMagneticVariance,
+    this.indoorMinMagneticVariance,
+    this.outdoorMinTop4Cn0DbHz,
+    this.indoorMinAbsPressureChange10sHpa,
+    this.indoorMinGpsFixAgeSeconds,
+  });
+
+  void validate() {
+    if (reference.trim().isEmpty) {
+      throw ArgumentError.value(
+        reference,
+        'reference',
+        'Calibration needs provenance',
+      );
+    }
+    if (deviceKey != null && deviceKey!.trim().isEmpty) {
+      throw ArgumentError.value(deviceKey, 'deviceKey');
+    }
+    for (final item in <String, double?>{
+      'outdoorMaxGpsAccuracyMeters': outdoorMaxGpsAccuracyMeters,
+      'outdoorMaxMagneticVariance': outdoorMaxMagneticVariance,
+      'indoorMinMagneticVariance': indoorMinMagneticVariance,
+      'outdoorMinTop4Cn0DbHz': outdoorMinTop4Cn0DbHz,
+      'indoorMinAbsPressureChange10sHpa': indoorMinAbsPressureChange10sHpa,
+    }.entries) {
+      final value = item.value;
+      if (value != null && (!value.isFinite || value <= 0)) {
+        throw ArgumentError.value(
+          value,
+          item.key,
+          'Must be finite and positive',
+        );
+      }
+    }
+    if (indoorMinGpsFixAgeSeconds != null && indoorMinGpsFixAgeSeconds! <= 0) {
+      throw ArgumentError.value(
+        indoorMinGpsFixAgeSeconds,
+        'indoorMinGpsFixAgeSeconds',
+      );
+    }
+    if (indoorMinMagneticVariance != null &&
+        outdoorMaxMagneticVariance != null &&
+        indoorMinMagneticVariance! <= outdoorMaxMagneticVariance!) {
+      throw ArgumentError('Indoor magnetic variance must exceed outdoor bound');
+    }
+  }
+}
+
+/// Ground-truth labeled DEVELOPMENT observation. Uncertain and transitional
+/// regions should be excluded rather than relabeled to satisfy a binary fit.
+class EnvironmentDevelopmentObservation {
+  final String deviceKey;
+  final TrackingEnvironment groundTruth;
+  final IodSensorSnapshot snapshot;
+
+  const EnvironmentDevelopmentObservation({
+    required this.deviceKey,
+    required this.groundTruth,
+    required this.snapshot,
+  });
+}
+
+/// Calibration report describes a development fit, not held-out evaluation.
+class EnvironmentRuleCalibrationFit {
+  final EnvironmentRuleCalibration? calibration;
+  final int indoorCount;
+  final int outdoorCount;
+  final int excludedDifferentDevice;
+  final String status;
+
+  const EnvironmentRuleCalibrationFit({
+    required this.calibration,
+    required this.indoorCount,
+    required this.outdoorCount,
+    required this.excludedDifferentDevice,
+    required this.status,
+  });
+}
+
+/// Deterministic per-device development calibration with an explicitly
+/// predeclared maximum FALSE-POSITIVE rate. No default tolerance is assumed.
+/// Candidate boundaries are observed sensor values; ties prefer fewer false
+/// positives, then the stricter decision. Holdout rows must never be passed.
+class EnvironmentRuleDevelopmentCalibrator {
+  static EnvironmentRuleCalibrationFit fit({
+    required String reference,
+    required String deviceKey,
+    required double maximumDevelopmentFalsePositiveRate,
+    required Iterable<EnvironmentDevelopmentObservation> development,
+  }) {
+    if (reference.trim().isEmpty || deviceKey.trim().isEmpty) {
+      throw ArgumentError(
+        'Calibration requires dev data reference and device key',
+      );
+    }
+    if (!maximumDevelopmentFalsePositiveRate.isFinite ||
+        maximumDevelopmentFalsePositiveRate < 0 ||
+        maximumDevelopmentFalsePositiveRate > 1) {
+      throw ArgumentError.value(
+        maximumDevelopmentFalsePositiveRate,
+        'maximumDevelopmentFalsePositiveRate',
+      );
+    }
+    final all = development.toList();
+    final selected = all
+        .where(
+          (s) =>
+              s.deviceKey == deviceKey &&
+              s.groundTruth != TrackingEnvironment.detecting,
+        )
+        .toList();
+    final indoorCount = selected
+        .where((s) => s.groundTruth == TrackingEnvironment.indoor)
+        .length;
+    final outdoorCount = selected
+        .where((s) => s.groundTruth == TrackingEnvironment.outdoor)
+        .length;
+    EnvironmentRuleCalibrationFit missing(String status) =>
+        EnvironmentRuleCalibrationFit(
+          calibration: null,
+          indoorCount: indoorCount,
+          outdoorCount: outdoorCount,
+          excludedDifferentDevice: all
+              .where((s) => s.deviceKey != deviceKey)
+              .length,
+          status: status,
+        );
+    if (indoorCount == 0 || outdoorCount == 0) {
+      return missing('uncalibrated_missing_both_verified_classes');
+    }
+
+    final magIndoor = _chooseBound(
+      selected,
+      TrackingEnvironment.indoor,
+      false,
+      (s) => s.hasImuData ? s.magneticVariance : null,
+      maximumDevelopmentFalsePositiveRate,
+    );
+    final magOutdoor = _chooseBound(
+      selected,
+      TrackingEnvironment.outdoor,
+      true,
+      (s) => s.hasImuData ? s.magneticVariance : null,
+      maximumDevelopmentFalsePositiveRate,
+    );
+    final gpsOutdoor = _chooseBound(
+      selected,
+      TrackingEnvironment.outdoor,
+      true,
+      (s) => s.hasGpsFix ? s.horizontalAccuracy : null,
+      maximumDevelopmentFalsePositiveRate,
+    );
+    final cn0Outdoor = _chooseBound(
+      selected,
+      TrackingEnvironment.outdoor,
+      false,
+      (s) => s.hasGnssStatus ? s.top4Cn0DbHz : null,
+      maximumDevelopmentFalsePositiveRate,
+    );
+    final indoorPressure = _chooseBound(
+      selected,
+      TrackingEnvironment.indoor,
+      false,
+      (s) => s.hasBarometer ? s.pressureDelta10sHpa?.abs() : null,
+      maximumDevelopmentFalsePositiveRate,
+    );
+    final indoorOutage = _chooseBound(
+      selected,
+      TrackingEnvironment.indoor,
+      false,
+      (s) => s.gpsFixAgeSeconds?.toDouble(),
+      maximumDevelopmentFalsePositiveRate,
+    );
+
+    // No extrapolation when a feature cannot separate the labeled classes.
+    // An overlap of the two magnetic rules would be internally contradictory.
+    final canUseMag =
+        magIndoor != null && magOutdoor != null && magIndoor > magOutdoor;
+    final effectiveIndoorMag = canUseMag ? magIndoor : null;
+    final effectiveOutdoorMag = canUseMag ? magOutdoor : null;
+    final hasAnyRules =
+        effectiveIndoorMag != null &&
+        (gpsOutdoor != null ||
+            cn0Outdoor != null ||
+            (indoorPressure != null && indoorOutage != null));
+    if (!hasAnyRules) return missing('uncalibrated_no_multi_cue_separation');
+
+    final fit = EnvironmentRuleCalibration(
+      reference: reference,
+      deviceKey: deviceKey,
+      indoorMinMagneticVariance: effectiveIndoorMag,
+      outdoorMaxMagneticVariance: effectiveOutdoorMag,
+      outdoorMaxGpsAccuracyMeters: gpsOutdoor,
+      outdoorMinTop4Cn0DbHz: cn0Outdoor,
+      indoorMinAbsPressureChange10sHpa: indoorPressure,
+      indoorMinGpsFixAgeSeconds: indoorOutage?.ceil(),
+    );
+    fit.validate();
+    return EnvironmentRuleCalibrationFit(
+      calibration: fit,
+      indoorCount: indoorCount,
+      outdoorCount: outdoorCount,
+      excludedDifferentDevice: all
+          .where((s) => s.deviceKey != deviceKey)
+          .length,
+      status: 'development_fit_only_requires_heldout_validation',
+    );
+  }
+
+  static double? _chooseBound(
+    List<EnvironmentDevelopmentObservation> data,
+    TrackingEnvironment positiveClass,
+    bool lessOrEqual,
+    double? Function(IodSensorSnapshot) feature,
+    double maximumFalsePositiveRate,
+  ) {
+    final available = <(TrackingEnvironment, double)>[];
+    for (final sample in data) {
+      final value = feature(sample.snapshot);
+      if (value != null && value.isFinite && value >= 0) {
+        available.add((sample.groundTruth, value));
+      }
+    }
+    final positives = available.where((v) => v.$1 == positiveClass).length;
+    final negatives = available.where((v) => v.$1 != positiveClass).length;
+    if (positives == 0 || negatives == 0) return null;
+
+    final candidates = available.map((v) => v.$2).toSet().toList()..sort();
+    double? best;
+    var bestTruePositive = 0;
+    var bestFalsePositive = negatives + 1;
+    for (final cutoff in candidates) {
+      final truePositive = available
+          .where(
+            (v) =>
+                v.$1 == positiveClass &&
+                (lessOrEqual ? v.$2 <= cutoff : v.$2 >= cutoff),
+          )
+          .length;
+      final falsePositive = available
+          .where(
+            (v) =>
+                v.$1 != positiveClass &&
+                (lessOrEqual ? v.$2 <= cutoff : v.$2 >= cutoff),
+          )
+          .length;
+      if (truePositive == 0 ||
+          falsePositive / negatives > maximumFalsePositiveRate) {
+        continue;
+      }
+      if (truePositive > bestTruePositive ||
+          (truePositive == bestTruePositive &&
+              (falsePositive < bestFalsePositive ||
+                  (falsePositive == bestFalsePositive &&
+                      (best == null ||
+                          (lessOrEqual ? cutoff < best : cutoff > best)))))) {
+        best = cutoff;
+        bestTruePositive = truePositive;
+        bestFalsePositive = falsePositive;
+      }
+    }
+    return best;
+  }
+}
+
+/// Deterministic environment rules using only telemetry actually acquired.
+///
+/// The IODetector SenSys'12 §3.2 light rule (>2000 lux in daytime) is
+/// published empirical evidence, not a universal operating threshold.
+/// Its original proximity/cellular components are unavailable in the Aetron
+/// sensor path, and its low-light/night branches are NOT ported as indoor
+/// evidence because a covered phone or cloudy urban exterior can be dark.
+/// The optional multi-cue GPS/magnetic/barometer rules require independent
+/// device/site calibration. See docs/research/ADAPTIVE_CLASSIFIER_RULES.md.
+class RuleBasedEnvironmentClassifier {
+  RuleBasedEnvironmentClassifier({this.calibration, this.deviceKey}) {
+    calibration?.validate();
+    if (calibration?.deviceKey != null && calibration!.deviceKey != deviceKey) {
+      throw ArgumentError(
+        'Device-specific calibration cannot be applied to another device',
+      );
+    }
+  }
+
+  static const double iodetectorDaylightLux = 2000.0;
+  final EnvironmentRuleCalibration? calibration;
+  final String? deviceKey;
+
+  ClassifierEvent classify(IodSensorSnapshot snapshot) {
+    final hasLight =
+        snapshot.hasLightSensor &&
+        snapshot.ambientLux != null &&
+        snapshot.ambientLux!.isFinite &&
+        snapshot.ambientLux! >= 0;
+    final hasMagnetic =
+        snapshot.hasImuData &&
+        snapshot.magneticVariance != null &&
+        snapshot.magneticVariance!.isFinite &&
+        snapshot.magneticVariance! >= 0;
+    final hasGoodGpsFix =
+        snapshot.hasGpsFix &&
+        snapshot.horizontalAccuracy != null &&
+        snapshot.horizontalAccuracy!.isFinite &&
+        snapshot.horizontalAccuracy! >= 0;
+    final hasGnss =
+        snapshot.hasGnssStatus &&
+        snapshot.top4Cn0DbHz != null &&
+        snapshot.top4Cn0DbHz!.isFinite &&
+        snapshot.top4Cn0DbHz! >= 0;
+    final hasPressure =
+        snapshot.hasBarometer &&
+        snapshot.pressureDelta10sHpa != null &&
+        snapshot.pressureDelta10sHpa!.isFinite;
+
+    // Contradictory/invalid declarations never become evidence by coercion.
+    if ((snapshot.hasLightSensor && snapshot.ambientLux != null && !hasLight) ||
+        (snapshot.hasImuData &&
+            snapshot.magneticVariance != null &&
+            !hasMagnetic) ||
+        (snapshot.hasGpsFix &&
+            snapshot.horizontalAccuracy != null &&
+            !hasGoodGpsFix) ||
+        (snapshot.hasGnssStatus && snapshot.top4Cn0DbHz != null && !hasGnss) ||
+        (snapshot.hasBarometer &&
+            snapshot.pressureDelta10sHpa != null &&
+            !hasPressure)) {
+      return const ClassifierEvent(
+        TrackingEnvironment.detecting,
+        'invalid_sensor_measurement',
+      );
+    }
+
+    // A proximity reading of zero reports that the optical aperture is near
+    // an obstruction. Missing proximity data cannot validate low light.
+    final lightBlocked =
+        snapshot.hasProximitySensor &&
+        (snapshot.proximityCm == null ||
+            !snapshot.proximityCm!.isFinite ||
+            snapshot.proximityCm! <= 0);
+    final daylightLight = hasLight && !snapshot.isNightTime && !lightBlocked;
+    final brightDaylight =
+        daylightLight && snapshot.ambientLux! > iodetectorDaylightLux;
+    final dimDaylight =
+        daylightLight && snapshot.ambientLux! <= iodetectorDaylightLux;
+
+    final c = calibration;
+    final magIndoor =
+        hasMagnetic &&
+        c?.indoorMinMagneticVariance != null &&
+        snapshot.magneticVariance! >= c!.indoorMinMagneticVariance!;
+    final magOutdoor =
+        hasMagnetic &&
+        c?.outdoorMaxMagneticVariance != null &&
+        snapshot.magneticVariance! <= c!.outdoorMaxMagneticVariance!;
+    final gpsOutdoor =
+        hasGoodGpsFix &&
+        c?.outdoorMaxGpsAccuracyMeters != null &&
+        snapshot.horizontalAccuracy! <= c!.outdoorMaxGpsAccuracyMeters!;
+    final cn0Outdoor =
+        hasGnss &&
+        c?.outdoorMinTop4Cn0DbHz != null &&
+        snapshot.top4Cn0DbHz! >= c!.outdoorMinTop4Cn0DbHz!;
+
+    // Two independent calibrated cues support iOS without Android-only lux
+    // or raw GNSS status. A good GPS fix by itself is not an outdoor proof.
+    final outdoor =
+        brightDaylight || (magOutdoor && (gpsOutdoor || cn0Outdoor));
+
+    // iOS barometer corroboration is intentionally disabled unless both
+    // independent feature bounds AND GPS blackout age were calibrated.
+    final indoorPressureAndOutage =
+        magIndoor &&
+        hasPressure &&
+        c.indoorMinAbsPressureChange10sHpa != null &&
+        c.indoorMinGpsFixAgeSeconds != null &&
+        snapshot.gpsFixAgeSeconds != null &&
+        snapshot.gpsFixAgeSeconds! >= c.indoorMinGpsFixAgeSeconds! &&
+        snapshot.pressureDelta10sHpa!.abs() >=
+            c.indoorMinAbsPressureChange10sHpa!;
+
+    // A dim sensor alone or absent/degraded GPS is not indoor evidence.
+    final indoor = magIndoor && dimDaylight || indoorPressureAndOutage;
+
+    if (outdoor && indoor ||
+        (brightDaylight && magIndoor) ||
+        (indoor && (gpsOutdoor || cn0Outdoor))) {
+      return const ClassifierEvent(
+        TrackingEnvironment.detecting,
+        'conflicting_indoor_outdoor_cues',
+      );
+    }
+    if (outdoor) {
+      return ClassifierEvent(
+        TrackingEnvironment.outdoor,
+        brightDaylight
+            ? 'iodetector_daylight_above_2000_lux'
+            : 'calibrated_magnetic_and_gnss_outdoor',
+      );
+    }
+    if (indoor) {
+      return ClassifierEvent(
+        TrackingEnvironment.indoor,
+        indoorPressureAndOutage
+            ? 'calibrated_magnetic_pressure_and_gps_outage'
+            : 'calibrated_magnetic_and_daylight_indoor',
+      );
+    }
+    return const ClassifierEvent(
+      TrackingEnvironment.detecting,
+      'uncalibrated_or_insufficient_independent_evidence',
+    );
+  }
+}
+
+/// Record-facing state stream. The existing addPosition/addStepDelta API is
+/// preserved for session lifecycle compatibility. Only independent sensor
+/// snapshots can resolve an environmental state; position/step absence cannot.
 class EnvironmentClassifier {
-  EnvironmentClassifier({required this.activityType});
+  EnvironmentClassifier({
+    required this.activityType,
+    EnvironmentRuleCalibration? calibration,
+    String? deviceKey,
+  }) : _rules = RuleBasedEnvironmentClassifier(
+         calibration: calibration,
+         deviceKey: deviceKey,
+       );
 
   final String activityType;
-  final _window = Queue<Position>();
-  int _stepsDeltaSinceLastEval = 0;
-  int _stepsDuringGpsSilence = 0;
-  DateTime? _lastPositionTimestamp;
-  DateTime? _firstStepWithoutGpsAt;
-  TrackingEnvironment _hint = TrackingEnvironment.detecting;
+  final RuleBasedEnvironmentClassifier _rules;
   final _controller = StreamController<ClassifierEvent>.broadcast();
+  TrackingEnvironment _hint = TrackingEnvironment.detecting;
+  DateTime? _lastPositionAt;
+  DateTime? _lastSnapshotAt;
 
-  // Causal 2-state HMM posterior belief: P(Outdoor | o_{1:t})
-  double _alphaIndoor = 0.5;
-  double _alphaOutdoor = 0.5;
+  /// A 1 Hz normalized snapshot is retained for at most two sample epochs.
+  /// This is transport freshness, not an environment-classification threshold.
+  static const snapshotMaxAge = Duration(seconds: 2);
 
   Stream<ClassifierEvent> get stateStream => _controller.stream;
   TrackingEnvironment get currentState => _hint;
 
-  void addPosition(Position p) {
+  void addSensorSnapshot(IodSensorSnapshot snapshot, {DateTime? now}) {
     if (_controller.isClosed) return;
-
-    _lastPositionTimestamp = p.timestamp;
-    _stepsDuringGpsSilence = 0;
-    _firstStepWithoutGpsAt = null;
-
-    _window.addLast(p);
-    if (_window.length > _kWindowSize) _window.removeFirst();
-
-    if (_window.length < _kMinWindowSize) {
+    final ts = snapshot.timestamp;
+    final age = now?.difference(ts);
+    if (age != null && (age.isNegative || age > snapshotMaxAge)) {
       _emit(
-        TrackingEnvironment.detecting,
-        'warming_up samples=${_window.length}',
-        confidence: 0.0,
+        const ClassifierEvent(
+          TrackingEnvironment.detecting,
+          'stale_or_future_sensor_snapshot',
+        ),
       );
       return;
     }
+    if (_lastSnapshotAt != null && !ts.isAfter(_lastSnapshotAt!)) return;
+    _lastSnapshotAt = ts;
+    _emit(_rules.classify(snapshot));
+  }
 
-    _evaluate();
+  void addPosition(Position position) {
+    if (_controller.isClosed) return;
+    final valid =
+        position.latitude.isFinite &&
+        position.longitude.isFinite &&
+        position.latitude >= -90 &&
+        position.latitude <= 90 &&
+        position.longitude >= -180 &&
+        position.longitude <= 180 &&
+        position.accuracy.isFinite &&
+        position.accuracy >= 0;
+    if (!valid) {
+      _emit(
+        const ClassifierEvent(TrackingEnvironment.detecting, 'invalid_gps_fix'),
+      );
+      return;
+    }
+    if (_lastPositionAt != null &&
+        !position.timestamp.isAfter(_lastPositionAt!)) {
+      return;
+    }
+    _lastPositionAt = position.timestamp;
+    _expireIfOlderThan(position.timestamp);
   }
 
   void addStepDelta(int delta, {DateTime? now}) {
-    if (delta <= 0 || _controller.isClosed) return;
-    _stepsDeltaSinceLastEval += delta;
+    if (_controller.isClosed || delta <= 0) return;
+    if (now != null) _expireIfOlderThan(now);
+    // GPS blackout + steps can imply that GPS distance is unavailable,
+    // but cannot distinguish an indoor gym from an urban canyon.
+  }
 
-    // iOS CoreLocation blackout gate: inside deep indoor structures or gyms,
-    // CLLocationManager can stop emitting fixes altogether. When GPS has been
-    // silent >= 8s while verified pedometer steps accumulate, update the causal
-    // HMM with strong indoor emission without waiting for a 3rd GPS fix.
-    final evalNow = now ?? DateTime.now();
-    final lastPosAt = _lastPositionTimestamp;
-    if (lastPosAt == null) {
-      _firstStepWithoutGpsAt ??= evalNow;
-      _stepsDuringGpsSilence += delta;
-      final silence = evalNow.difference(_firstStepWithoutGpsAt!);
-      if (!silence.isNegative &&
-          silence >= _kGpsBlackoutThreshold &&
-          _stepsDuringGpsSilence >= _kMinStepsDuringGpsBlackout) {
-        final pOut = _stepHmm(0.06, strongSignal: true);
-        _emit(
-          TrackingEnvironment.indoor,
-          'gps_unacquired_active_steps silence=${silence.inSeconds}s '
-          'steps=$_stepsDuringGpsSilence pOut=${pOut.toStringAsFixed(2)}',
-          confidence: ((0.5 - pOut).abs() * 2.0).clamp(0.65, 1.0),
-          fallbackSuggested: true,
-        );
-        _stepsDuringGpsSilence = 0;
-        _firstStepWithoutGpsAt = evalNow;
-      }
-    } else {
-      final outage = evalNow.difference(lastPosAt);
-      if (!outage.isNegative && outage >= _kGpsBlackoutThreshold) {
-        _stepsDuringGpsSilence += delta;
-        if (_stepsDuringGpsSilence >= _kMinStepsDuringGpsBlackout) {
-          final pOut = _stepHmm(0.05, strongSignal: true);
-          _emit(
-            TrackingEnvironment.indoor,
-            'gps_blackout_active_steps outage=${outage.inSeconds}s '
-            'steps=$_stepsDuringGpsSilence pOut=${pOut.toStringAsFixed(2)}',
-            confidence: ((0.5 - pOut).abs() * 2.0).clamp(0.70, 1.0),
-            fallbackSuggested: true,
-          );
-          _stepsDuringGpsSilence = 0;
-        }
-      } else {
-        _stepsDuringGpsSilence = 0;
-      }
+  void _expireIfOlderThan(DateTime now) {
+    final observedAt = _lastSnapshotAt;
+    if (observedAt == null || now.difference(observedAt) > snapshotMaxAge) {
+      _emit(
+        const ClassifierEvent(
+          TrackingEnvironment.detecting,
+          'no_fresh_environment_snapshot',
+        ),
+      );
     }
+  }
+
+  void _emit(ClassifierEvent event) {
+    if (_controller.isClosed) return;
+    final changed = event.environment != _hint;
+    _hint = event.environment;
+    if (changed && kDebugMode) {
+      debugPrint(
+        '[Classifier] state=${event.environment} reason=${event.reason}',
+      );
+    }
+    _controller.add(event);
   }
 
   void dispose() {
     if (!_controller.isClosed) _controller.close();
   }
-
-  void _evaluate() {
-    final metrics = _computeMetrics();
-    final activity = activityType.toLowerCase();
-
-    final accMidpoint = _accuracyInflectionMeters(activity);
-    final outdoorDisplacement = _outdoorMinDisplacement(activity);
-    final outdoorSpeed = _outdoorMinSpeed(activity);
-    final indoorAccuracy = _indoorMinAccuracy(activity);
-    final indoorDisplacement = _indoorMaxDisplacement(activity);
-
-    // 1. Continuous sigmoid GNSS horizontal accuracy likelihood (Bui 2020 / DeepIOD 2024)
-    final pAccOut = _sigmoid(-0.14 * (metrics.avgAccuracy - accMidpoint));
-
-    // 2. Kinematic displacement & speed likelihoods
-    final pDispOut = _sigmoid(
-      0.35 * (metrics.netDisplacement - 0.5 * (outdoorDisplacement + indoorDisplacement)),
-    );
-    final pSpeedOut = _sigmoid(2.2 * (metrics.avgSpeed - outdoorSpeed));
-
-    // 3. Benhamou (2004) Straightness Index S = d_net / max(d_path, 1.0) in [0, 1]
-    final pStraightOut = _sigmoid(5.0 * (metrics.straightnessIndex - 0.35));
-
-    // 4. Confidence-weighted multi-cue emission (IODetector, Li et al. 2014)
-    var weightedSum =
-        0.45 * pAccOut +
-        0.25 * pDispOut +
-        0.15 * pSpeedOut +
-        0.15 * pStraightOut;
-    var totalWeight = 1.0;
-
-    // Pedometer–GPS kinematic discordance: active steps without spatial GPS displacement
-    final fallbackSuggested =
-        metrics.avgAccuracy >= indoorAccuracy &&
-        metrics.netDisplacement <= indoorDisplacement &&
-        metrics.stepsIncreasing;
-    if (fallbackSuggested) {
-      weightedSum += 0.45 * 0.05;
-      totalWeight += 0.45;
-    }
-
-    final emissionOutdoor = (weightedSum / totalWeight).clamp(0.02, 0.98);
-    final strongCue = (emissionOutdoor - 0.5).abs() >= 0.30;
-    final pPostOut = _stepHmm(emissionOutdoor, strongSignal: strongCue);
-
-    final nextHint = pPostOut >= 0.5
-        ? TrackingEnvironment.outdoor
-        : TrackingEnvironment.indoor;
-    final confidence = ((pPostOut - 0.5).abs() * 2.0).clamp(0.0, 1.0);
-    final reason =
-        'hmm_pOut=${pPostOut.toStringAsFixed(2)} '
-        'acc=${metrics.avgAccuracy.toStringAsFixed(1)}m '
-        'disp=${metrics.netDisplacement.toStringAsFixed(1)}m '
-        'S=${metrics.straightnessIndex.toStringAsFixed(2)} '
-        'speed=${metrics.avgSpeed.toStringAsFixed(2)}m/s '
-        'steps=$_stepsDeltaSinceLastEval';
-
-    _emit(
-      nextHint,
-      reason,
-      confidence: confidence,
-      fallbackSuggested: fallbackSuggested,
-    );
-    _stepsDeltaSinceLastEval = 0;
-  }
-
-  static double _sigmoid(double x) => 1.0 / (1.0 + math.exp(-x.clamp(-20.0, 20.0)));
-
-  /// Causal 2-state HMM forward filter (Zhu et al. 2019, Sensors 19(4), 786).
-  double _stepHmm(double emissionOutdoor, {required bool strongSignal}) {
-    final bOut = emissionOutdoor.clamp(0.02, 0.98);
-    final bIn = 1.0 - bOut;
-    final pStayOut = strongSignal ? 0.90 : 0.97;
-    final pStayIn = strongSignal ? 0.90 : 0.97;
-
-    final predIn = _alphaIndoor * pStayIn + _alphaOutdoor * (1.0 - pStayOut);
-    final predOut = _alphaIndoor * (1.0 - pStayIn) + _alphaOutdoor * pStayOut;
-    _alphaIndoor = predIn * bIn;
-    _alphaOutdoor = predOut * bOut;
-    final norm = _alphaIndoor + _alphaOutdoor;
-    if (norm > 0) {
-      _alphaIndoor /= norm;
-      _alphaOutdoor /= norm;
-    } else {
-      _alphaIndoor = 0.5;
-      _alphaOutdoor = 0.5;
-    }
-    return _alphaOutdoor;
-  }
-
-  void _emit(
-    TrackingEnvironment environment,
-    String reason, {
-    required double confidence,
-    bool fallbackSuggested = false,
-  }) {
-    if (_controller.isClosed) return;
-    final changed = environment != _hint;
-    _hint = environment;
-    if (changed || kDebugMode) {
-      debugPrint(
-        '[Classifier] hint=$environment confidence=${confidence.toStringAsFixed(2)} '
-        'fallbackSuggested=$fallbackSuggested $reason',
-      );
-    }
-    _controller.add(
-      ClassifierEvent(
-        environment,
-        reason,
-        confidence: confidence,
-        fallbackSuggested: fallbackSuggested,
-      ),
-    );
-  }
-
-  _WindowMetrics _computeMetrics() {
-    final pts = _window.toList();
-    final netDisplacement = Geolocator.distanceBetween(
-      pts.first.latitude,
-      pts.first.longitude,
-      pts.last.latitude,
-      pts.last.longitude,
-    );
-
-    double totalPath = 0;
-    double totalSpeed = 0;
-    double totalAccuracy = 0;
-
-    for (int i = 0; i < pts.length; i++) {
-      totalAccuracy += pts[i].accuracy;
-      totalSpeed += pts[i].speed.clamp(0.0, 50.0);
-      if (i > 0) {
-        totalPath += Geolocator.distanceBetween(
-          pts[i - 1].latitude,
-          pts[i - 1].longitude,
-          pts[i].latitude,
-          pts[i].longitude,
-        );
-      }
-    }
-
-    // Benhamou (2004) Straightness Index S = d_net / max(d_path, 1.0) in [0, 1]
-    final straightness =
-        (netDisplacement / math.max(totalPath, 1.0)).clamp(0.0, 1.0);
-
-    return _WindowMetrics(
-      netDisplacement: netDisplacement,
-      totalPath: totalPath,
-      avgAccuracy: totalAccuracy / pts.length,
-      avgSpeed: totalSpeed / pts.length,
-      straightnessIndex: straightness,
-      stepsIncreasing: _stepsDeltaSinceLastEval > 2,
-    );
-  }
-
-  double _accuracyInflectionMeters(String activity) {
-    if (kDebugLocationMode) return 55.0;
-    switch (activity) {
-      case 'walking':
-        return 30.0;
-      case 'running':
-        return 26.0;
-      case 'cycling':
-        return 22.0;
-      default:
-        return 26.0;
-    }
-  }
-
-  double _outdoorMinDisplacement(String activity) {
-    if (kDebugLocationMode) return 2.0;
-    switch (activity) {
-      case 'walking':
-        return 6.0;
-      case 'running':
-        return 10.0;
-      case 'cycling':
-        return 18.0;
-      default:
-        return 8.0;
-    }
-  }
-
-  double _outdoorMinSpeed(String activity) {
-    if (kDebugLocationMode) return 0.15;
-    switch (activity) {
-      case 'walking':
-        return 0.35;
-      case 'running':
-        return 0.85;
-      case 'cycling':
-        return 1.8;
-      default:
-        return 0.5;
-    }
-  }
-
-  double _indoorMinAccuracy(String activity) {
-    switch (activity) {
-      case 'walking':
-        return 45.0;
-      case 'running':
-        return 40.0;
-      case 'cycling':
-        return 35.0;
-      default:
-        return 40.0;
-    }
-  }
-
-  double _indoorMaxDisplacement(String activity) {
-    switch (activity) {
-      case 'walking':
-        return 5.0;
-      case 'running':
-        return 6.5;
-      case 'cycling':
-        return 10.0;
-      default:
-        return 6.0;
-    }
-  }
-}
-
-class _WindowMetrics {
-  final double netDisplacement;
-  final double totalPath;
-  final double avgAccuracy;
-  final double avgSpeed;
-  final double straightnessIndex;
-  final bool stepsIncreasing;
-
-  const _WindowMetrics({
-    required this.netDisplacement,
-    required this.totalPath,
-    required this.avgAccuracy,
-    required this.avgSpeed,
-    required this.straightnessIndex,
-    required this.stepsIncreasing,
-  });
 }

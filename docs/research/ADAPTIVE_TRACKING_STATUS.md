@@ -183,10 +183,10 @@ trial label before correction. Final evaluator suite: **34 tests PASS**.
 
 | Remaining work | Exact dependency / current state |
 |---|---|
-| Faithful GPS Kalman port and Dart/reference vectors | BLOCKED by concrete source/configuration eligibility; Kalman family is owner-selected, no concrete variant is accepted |
-| Native metres and supported Android distance → canonical Record/Isar/worker | Pending interval ownership/persistence integration; native acquisition alone does not complete indoor distance |
-| Rule-based environment classifier | Pending sourced rules or independent development calibration with real available signals; current legacy/ML hints are not accepted as the new classifier |
-| Source switching and complete canonical workout | Existing epoch accounting is reusable, but the simplified lane combination is not yet integrated/verified |
+| Faithful GPS Kalman port and Dart/reference vectors | IMPLEMENTED: pinned Apache-2.0 Tracelet CV source with complete F/H/Q/R/P0, analytical two-fix verification and all upstream published position-envelope vectors; exact Rust-state parity/real-device accuracy NOT TESTED |
+| Native metres and supported Android distance → canonical Record/Isar/worker | IMPLEMENTED: iOS CMPedometer interval authority, canonical Record save, worker preservation marked UNVERIFIED. Android counts only; scientifically eligible W/R distance model BLOCKED |
+| Rule-based environment classifier | IMPLEMENTED source-labeled daytime light and per-device DEV calibration API; actual per-device labeled DEV and held-out calibration/evaluation NOT AVAILABLE. iOS may remain Uncertain |
+| Source switching and complete canonical workout | IMPLEMENTED exclusive Record native/GPS lane gating, pause/gap/reanchor, canonical save and backend preservation; physical source handovers and direct server interval replay NOT VERIFIED |
 | System Benchmark | NOT RUN on a simplified engine; no frozen selected engine or eligible protected integrated roster. Do not relabel exposed legacy development replay as independent evidence |
 | Physical Field Evaluation | NOT TESTED; owner-collected wheel/manual-step/transition evidence absent |
 | Final freeze / release | NOT READY; no main merge or deployment authorized or performed |
@@ -195,3 +195,71 @@ Published implementation checkpoints are `1f36614` (Haversine) and `ee12eb0`
 (native acquisition/Record sensor selection). Both were pushed and checked as
 ancestors of `origin/research/adaptive-tracking`. The archive `ekf` and production
 `main` have not been modified by this work.
+
+## Checkpoint: causal GPS, calibrated rules and canonical native distance (2026-12-05)
+
+The selected Record GPS implementation is the **original source configuration**
+of the Tracelet four-state causal constant-velocity Kalman port; pinned
+source commit, equations, constants and limitations are in
+[ADAPTIVE_GPS_KALMAN_SELECTION.md](ADAPTIVE_GPS_KALMAN_SELECTION.md). All live
+Walking/Running/Cycling activity selectors use it. Previously tuned EKF/AEKF
+configurations remain explicit research comparators. The GPS input gate rejects
+nonfinite coordinates, accuracy and speed before Kalman state mutation,
+including the previously crashing WP12 C04 NaN observation.
+Commit `f413da4` was pushed and verified against origin (12 dedicated tests).
+
+[ADAPTIVE_CLASSIFIER_RULES.md](ADAPTIVE_CLASSIFIER_RULES.md) documents the
+published IODetector daytime `>2000 lux` rule and platform sensor availability.
+The Record classifier keeps low/weak GPS, a GPS outage, step batches, dim
+light and missing iOS optical/GNSS channels as `Uncertain` unless separate
+calibrated evidence supports a class. Its per-device deterministic calibration
+chooses cutoffs from **labeled development observations**, requires a predeclared
+false-positive tolerance and rejects cross-device reuse. No labeled real
+calibration dataset has been supplied, so no accuracy or F1 is claimed.
+Environment advice never directly authorizes distance source switching; old
+neural IOD advice is no longer promoted to the selected Record hint.
+
+[ADAPTIVE_DISTANCE_INTEGRATION.md](ADAPTIVE_DISTANCE_INTEGRATION.md) documents
+the Record iOS `CMPedometer` native distance authority. Distance-only updates
+can contribute to canonical live/final metres only when sensor capture intervals
+belong to a matching active fallback lane. Duplicate, stale, paused, wrong-source
+and unresolved intervals contribute no metres. Android W/R native steps count
+for steps/cadence only, with no unpublished stride coefficient; Cycling excludes
+pedometer distance. The finalizer uses the **same live accumulated metres** and
+persists component sums and source provenance in the research audit JSON;
+Isar/Supabase storage use the existing finalized session payload.
+
+The deterministic worker recognizes the new iOS-native provenance and checks
+source sums, numerical bounds, activity, duration, step totals, GPS observation
+count and persisted distance before preserving the canonical client total as
+**UNVERIFIED**. Its independent raw GPS audit remains available. It cannot
+replay native interval ownership from current raw step counts and therefore
+never claims verified interval overlap, exact native replay, supported MET
+calories, or field accuracy. Invalid provenance/conservation claims are rejected.
+
+Validation for this checkpoint:
+
+- Kalman and selector targeted Flutter tests: **13 PASS**, including the new
+  pinned upstream vector-envelope check.
+- Native distance/accounting/Record architecture tests: **34 PASS**.
+- Six-suite Flutter classifier, IOD, native, Kalman and WP12 regression:
+  **56 PASS, 1 SKIP, 0 FAIL**. Incompatible old expectations that GPS blackout
+  proves Indoor or that a bare step count implies measured distance were replaced.
+- Deterministic worker native+GPS preservation and rejection tests:
+  **39 PASS, 0 FAIL**.
+- Targeted Flutter static analysis: **0 issues**; Deno format and git diff
+  whitespace checks pass.
+- Full standard Flutter regression
+  `flutter test --no-pub --exclude-tags external-data --reporter expanded`:
+  **1,040 PASS, 6 SKIP, 0 FAIL**, exit 0.
+- Whole deterministic worker and shared module regression
+  `deno test --allow-env --allow-read backend/supabase/functions/deterministic-finalize-worker backend/supabase/functions/_shared`:
+  **153 PASS, 0 FAIL**, exit 0.
+
+Private external dataset/model/physical snapshot tests are unavailable in this
+workspace. The earlier **unfiltered** run produced 1,039 PASS / 25 SKIP /
+28 FAIL: 27 are missing physical/private model/dataset fixture baseline cases
+and one stale algorithm-configuration assertion, corrected and covered by
+the passing standard suite. The unfiltered run was not repeated afterward.
+No fake input data or benchmark result is substituted. No Benchmark 1A/1B,
+production merge or deployment occurred.

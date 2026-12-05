@@ -184,7 +184,8 @@ class WorkoutTrackingEngine {
       return false;
     }
     if (position.speed.isFinite && position.speed > 0) return false;
-    final hasReportedZero = position.speed == 0 &&
+    final hasReportedZero =
+        position.speed == 0 &&
         position.speedAccuracy.isFinite &&
         position.speedAccuracy > 0;
     return hasReportedZero || isStationaryByGps;
@@ -332,6 +333,26 @@ class WorkoutTrackingEngine {
     bool debugLocationMode = false,
   }) {
     final livePoint = LatLng(position.latitude, position.longitude);
+    // An unavailable/non-finite platform accuracy is not a usable covariance.
+    // Reject before route seeding, Haversine, or Kalman state mutation so a
+    // malformed fix cannot crash Record or add unsupported distance.
+    if (!position.latitude.isFinite ||
+        !position.longitude.isFinite ||
+        position.latitude.abs() > 90 ||
+        position.longitude.abs() > 180 ||
+        !position.accuracy.isFinite ||
+        position.accuracy < 0 ||
+        !position.speed.isFinite) {
+      return TrackingGpsDecision(
+        type: TrackingGpsDecisionType.skip,
+        livePoint: livePoint,
+        previewPoint: currentLatLng,
+        skipReason: 'invalid_sensor_measurement',
+        shouldAddDistance: false,
+        outcome: GpsPointOutcome.hardRejected,
+        reason: GpsRejectReason.lowAccuracy,
+      );
+    }
     final previewAccuracy = debugLocationMode
         ? 100.0
         : getPreviewAccuracy(activityType);

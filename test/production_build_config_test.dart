@@ -26,15 +26,15 @@ void main() {
     expect(kEnableGpsQualityGateShadowMode, isFalse);
     expect(
       GpsSmoothingService.forActivity('walking').algorithmName,
-      'accepted_gnss',
+      'tracelet_cv_kalman_0f392370',
     );
     expect(
       GpsSmoothingService.forActivity('running').algorithmName,
-      'aekf_4state',
+      'tracelet_cv_kalman_0f392370',
     );
     expect(
       GpsSmoothingService.forActivity('cycling').algorithmName,
-      'cartesian_cv',
+      'tracelet_cv_kalman_0f392370',
     );
   });
 }

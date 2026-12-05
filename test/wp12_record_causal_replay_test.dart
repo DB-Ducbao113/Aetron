@@ -135,74 +135,81 @@ void main() {
     );
   });
 
-  testWidgets('Running uses native count and cadence during GPS loss', (tester) async {
-    final wallStart = tester.binding.clock.now();
-    Duration elapsed() => tester.binding.clock.now().difference(wallStart);
-    DateTime now() => origin.add(elapsed());
-    final observations = await _replay(
-      tester,
-      {
-        'id': 'running-native-with-xu-observations',
-        'mode': 'Running',
-        'height_cm': 175.0,
-        'synthetic_cadence_spm': 168,
-        'events': [
-          {'kind': 'start_gps', 'receipt_ms': 0},
-          {'kind': 'gps', 'receipt_ms': 100, 'capture_ms': 100},
-          {
-            'kind': 'step_delivery',
-            'receipt_ms': 1500,
-            'capture_ms': 1400,
-            'delta_steps': 0,
-            'observed_xu_steps': 5,
-            'source': 'xu',
-          },
-          {
-            'kind': 'step_delivery',
-            'receipt_ms': 13000,
-            'capture_ms': 12900,
-            'delta_steps': 8,
-            'source': 'native',
-          },
-          {
-            'kind': 'step_delivery',
-            'receipt_ms': 13300,
-            'capture_ms': 13200,
-            'delta_steps': 0,
-            'observed_xu_steps': 3,
-            'source': 'xu',
-          },
-          {'kind': 'stop', 'receipt_ms': 14500},
-        ],
-      },
-      origin,
-      defaults,
-      now,
-      elapsed,
-    );
-    final rows = (observations['observations'] as List).cast<_Row>();
-    final firstXu = rows[2];
-    final native = rows[3];
-    final secondXu = rows[4];
-    expect(firstXu['steps'], 0);
-    expect(firstXu['source'], 'gps');
-    expect(native['steps'], 8);
-    expect(native['current_cadence_spm'], 168);
-    expect(native['source'], 'step_fallback');
-    expect(native['step_distance_m'], greaterThan(0));
-    expect(secondXu['xu_steps'], 8);
-    expect(secondXu['steps'], 8);
-    expect(secondXu['current_cadence_spm'], 168);
-    expect(secondXu['step_distance_m'], native['step_distance_m']);
-    expect(secondXu['raw_steps'], 16);
-    final saved = (observations['persisted'] as List).last as _Row;
-    expect(saved['steps'], 8);
-    expect(saved['distance_km'], greaterThan(0));
-    final workerPath = Platform.environment['AETRON_P0_WORKER_INPUT'];
-    if (workerPath != null) {
-      File(workerPath).writeAsStringSync(jsonEncode(observations['worker_input']));
-    }
-  });
+  testWidgets(
+    'Running keeps native count/cadence but does not invent metres during GPS loss',
+    (tester) async {
+      final wallStart = tester.binding.clock.now();
+      Duration elapsed() => tester.binding.clock.now().difference(wallStart);
+      DateTime now() => origin.add(elapsed());
+      final observations = await _replay(
+        tester,
+        {
+          'id': 'running-native-with-xu-observations',
+          'mode': 'Running',
+          'height_cm': 175.0,
+          'synthetic_cadence_spm': 168,
+          'events': [
+            {'kind': 'start_gps', 'receipt_ms': 0},
+            {'kind': 'gps', 'receipt_ms': 100, 'capture_ms': 100},
+            {
+              'kind': 'step_delivery',
+              'receipt_ms': 1500,
+              'capture_ms': 1400,
+              'delta_steps': 0,
+              'observed_xu_steps': 5,
+              'source': 'xu',
+            },
+            {
+              'kind': 'step_delivery',
+              'receipt_ms': 13000,
+              'capture_ms': 12900,
+              'delta_steps': 8,
+              'source': 'native',
+            },
+            {
+              'kind': 'step_delivery',
+              'receipt_ms': 13300,
+              'capture_ms': 13200,
+              'delta_steps': 0,
+              'observed_xu_steps': 3,
+              'source': 'xu',
+            },
+            {'kind': 'stop', 'receipt_ms': 14500},
+          ],
+        },
+        origin,
+        defaults,
+        now,
+        elapsed,
+      );
+      final rows = (observations['observations'] as List).cast<_Row>();
+      final firstXu = rows[2];
+      final native = rows[3];
+      final secondXu = rows[4];
+      expect(firstXu['steps'], 0);
+      expect(firstXu['source'], 'gps');
+      expect(native['steps'], 8);
+      expect(native['current_cadence_spm'], 168);
+      expect(native['source'], 'step_fallback');
+      // The fixture has step counts but no platform-native metre measurement.
+      // The former stride-based distance guess is no longer canonical.
+      expect(native['step_distance_m'], 0);
+      expect(secondXu['xu_steps'], 8);
+      expect(secondXu['steps'], 8);
+      expect(secondXu['current_cadence_spm'], 168);
+      expect(secondXu['step_distance_m'], native['step_distance_m']);
+      expect(secondXu['raw_steps'], 16);
+      final saved = (observations['persisted'] as List).last as _Row;
+      expect(saved['steps'], 8);
+      expect(saved['distance_km'], 0);
+      final workerPath = Platform.environment['AETRON_P0_WORKER_INPUT'];
+      if (workerPath != null) {
+        File(
+          workerPath,
+        ).writeAsStringSync(jsonEncode(observations['worker_input']));
+      }
+    },
+  );
 
   testWidgets(
     'Walking rejects fully bracketed stationary Oak counts and keeps recovery',
@@ -425,11 +432,13 @@ List<_Row> _captureCases() {
       final count = detector.addSample(ms * 1000, 0, 0, z);
       if (detector.activityEpoch case final epoch?) {
         final delay = delayQuiet && epoch.isQuiet ? 6000 : 0;
-        events.add(event(ms + 1 + delay, 'oak_activity', {
-          'capture_ms': ms,
-          'epoch_end_ms': epoch.endUs ~/ 1000,
-          'quiet': epoch.isQuiet,
-        }));
+        events.add(
+          event(ms + 1 + delay, 'oak_activity', {
+            'capture_ms': ms,
+            'epoch_end_ms': epoch.endUs ~/ 1000,
+            'quiet': epoch.isQuiet,
+          }),
+        );
       }
       final spans = [
         for (final span in detector.movingIntervals) (span.startUs, span.endUs),

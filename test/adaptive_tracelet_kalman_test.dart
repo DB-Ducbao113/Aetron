@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:fitness_exercise_application/features/workout/domain/services/gps_smoothing_service.dart';
@@ -7,6 +9,100 @@ import 'package:latlong2/latlong.dart';
 
 void main() {
   group('Pinned Tracelet GPS Kalman baseline', () {
+    test('matches every published upstream location-vector envelope', () {
+      // Exact upstream JSON copied from the pinned Tracelet commit, including
+      // cases for a GPS spike, time-series tracking and reset.
+      final source =
+          jsonDecode(
+                File(
+                  'test/fixtures/tracelet_kalman_source_vectors.json',
+                ).readAsStringSync(),
+              )
+              as Map<String, dynamic>;
+      final constants = source['constants'] as Map<String, dynamic>;
+      expect(
+        constants['process_noise_mps2'],
+        TraceletPositionKalman.processNoise,
+      );
+      expect(
+        constants['meters_per_degree_lat'],
+        TraceletPositionKalman.metersPerDegree,
+      );
+      expect(constants['initial_velocity_variance'], 100.0);
+      final sequences = source['sequences'] as List<dynamic>;
+      expect(sequences.length, 5);
+      for (final item in sequences) {
+        final sequence = item as Map<String, dynamic>;
+        final kalman = TraceletPositionKalman();
+        final inputs =
+            (sequence['inputs'] ?? sequence['inputs_before_reset'])
+                as List<dynamic>;
+        final expected = (sequence['expected_outputs'] as List<dynamic>?);
+        for (var i = 0; i < inputs.length; i++) {
+          final input = inputs[i] as Map<String, dynamic>;
+          final point = kalman.update(
+            point: LatLng(
+              (input['latitude'] as num).toDouble(),
+              (input['longitude'] as num).toDouble(),
+            ),
+            accuracyMeters: (input['accuracy'] as num).toDouble(),
+            timestampMs: input['timestamp_ms'] as int,
+          );
+          if (expected == null) continue;
+          final range = expected[i] as Map<String, dynamic>;
+          final latRange = range['latitude_range'] as List<dynamic>?;
+          final longRange = range['longitude_range'] as List<dynamic>?;
+          if (latRange != null) {
+            expect(
+              point.latitude,
+              inInclusiveRange(
+                (latRange[0] as num).toDouble(),
+                (latRange[1] as num).toDouble(),
+              ),
+              reason: '${sequence['description']}: input $i latitude',
+            );
+          }
+          if (longRange != null) {
+            expect(
+              point.longitude,
+              inInclusiveRange(
+                (longRange[0] as num).toDouble(),
+                (longRange[1] as num).toDouble(),
+              ),
+              reason: '${sequence['description']}: input $i longitude',
+            );
+          }
+          if (range['latitude_should_not_exceed'] != null) {
+            expect(
+              point.latitude,
+              lessThanOrEqualTo(
+                (range['latitude_should_not_exceed'] as num).toDouble(),
+              ),
+            );
+          }
+        }
+        if (sequence['action'] == 'reset_before_second_sequence') {
+          kalman.reset();
+          final entry =
+              (sequence['inputs_after_reset'] as List<dynamic>).single
+                  as Map<String, dynamic>;
+          expect(
+            kalman.update(
+              point: LatLng(
+                (entry['latitude'] as num).toDouble(),
+                (entry['longitude'] as num).toDouble(),
+              ),
+              accuracyMeters: (entry['accuracy'] as num).toDouble(),
+              timestampMs: entry['timestamp_ms'] as int,
+            ),
+            LatLng(
+              (entry['latitude'] as num).toDouble(),
+              (entry['longitude'] as num).toDouble(),
+            ),
+          );
+        }
+      }
+    });
     test('reference F, Q, R and P0 produce exact two-fix gain', () {
       final kalman = TraceletPositionKalman();
       const origin = LatLng(37.7749, -122.4194);

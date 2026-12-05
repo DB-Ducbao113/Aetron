@@ -878,6 +878,86 @@ function reconcileClientResearch(
   const policy = audit.distance_selection_policy;
   // 1% + 1m is an engineering tolerance for distance conventions and rounding.
   const tolerance = 0.001 + raw.distanceKm * 0.01;
+  // iOS CMPedometer reports cumulative device-estimated metres. The canonical
+  // Record authority assigns each native delta to a step-only lane epoch and
+  // separately records GPS-accepted distance. Raw GPS fixes cannot reproduce
+  // native metres or the exclusive lane timeline, so do not replace the saved
+  // result with an independent GPS-only calculation. Validate the bounded
+  // owner totals and preserve explicit UNVERIFIED provenance.
+  if (
+    audit.distance_authority_version === 1 &&
+    audit.step_distance_source === "ios_core_motion_device_estimate" &&
+    (policy === "segmented_gps_plus_step_distance" ||
+      policy === "live_step_distance_only")
+  ) {
+    const activity = input.workout.activity_type.toLowerCase();
+    const distance = record.distance_km;
+    const nativeMeters = audit.step_distance_m;
+    const gpsMeters = audit.gps_live_distance_m;
+    const ownerMeters = audit.distance_owner_total_m;
+    const rawSteps = resolveSteps(input.rawStepIntervals, 0);
+    const mixed = policy === "segmented_gps_plus_step_distance";
+    // Numerical tolerance is only for floating addition/serialization; this
+    // branch is never an accuracy oracle for the source interval authority.
+    const totalDeltaToleranceMeters = 1e-7 *
+      Math.max(1, typeof ownerMeters === "number" ? ownerMeters : 1);
+    if (
+      !["walking", "running"].includes(activity) ||
+      typeof nativeMeters !== "number" ||
+      !Number.isFinite(nativeMeters) || nativeMeters <= 0 ||
+      typeof gpsMeters !== "number" ||
+      !Number.isFinite(gpsMeters) || gpsMeters < 0 ||
+      typeof ownerMeters !== "number" ||
+      !Number.isFinite(ownerMeters) || ownerMeters <= 0 ||
+      (mixed && (gpsMeters <= 0 || input.rawGpsPoints.length === 0)) ||
+      (!mixed && gpsMeters !== 0) ||
+      typeof distance !== "number" ||
+      !Number.isFinite(distance) || distance <= 0 ||
+      Math.abs(gpsMeters + nativeMeters - ownerMeters) >
+        totalDeltaToleranceMeters ||
+      Math.abs(distance * 1000 - ownerMeters) >
+        totalDeltaToleranceMeters ||
+      audit.live_distance_km !== distance ||
+      !matchesPostgresFloat8RoundTrip(distance, input.workout.distance_km) ||
+      audit.raw_gps_fix_count !== input.rawGpsPoints.length ||
+      !Number.isInteger(record.steps) || record.steps !== raw.steps ||
+      rawSteps !== raw.steps ||
+      // The platform can emit a native metre update without an increment in
+      // its aggregated steps; zero steps must remain a valid observation.
+      record.duration_sec !== raw.durationSec ||
+      record.moving_time_sec !== raw.movingTimeSec ||
+      raw.durationSec <= 0 ||
+      distance * 1000 / raw.durationSec > maxExpectedSpeedMs(activity)
+    ) {
+      return mark("native_distance_authority_claim_inconsistent");
+    }
+    const selected = mark("client_native_distance_preserved_unverified", true);
+    const avgSpeedKmh = round2(distance / (raw.durationSec / 3600));
+    return {
+      ...selected,
+      distanceKm: distance,
+      avgSpeedKmh,
+      // No independent cadence/time alignment exists for native batches;
+      // never infer MET energy from these device-estimated intervals.
+      caloriesKcal: 0,
+      lapSplits: validClientLaps(record.lap_splits, distance, raw.durationSec),
+      routeMatchMetricsJson: {
+        ...selected.routeMatchMetricsJson,
+        distance_provenance: "client_ios_core_motion_exclusive_unreplayed",
+        workout_validity_status: "unverified",
+        step_distance_verified: false,
+        source_interval_overlap_verified: false,
+        lap_split_policy: "bounded_client_live_laps_not_replayed",
+      },
+      logSummary: {
+        ...selected.logSummary,
+        distanceKm: distance,
+        avgSpeedKmh,
+        caloriesKcal: 0,
+        workoutValidityStatus: "unverified",
+      },
+    };
+  }
   if (policy === "recorded_gps_distance") {
     const activity = input.workout.activity_type.toLowerCase();
     const distance = record.distance_km;
@@ -1549,13 +1629,18 @@ function processRawGpsPoints(rawPoints: RawGpsPoint[], activityType: string) {
   const excludedFutureRecoveryTimeSet = new Set<number>();
   const eligibleRawPoints: RawGpsPoint[] = [];
   for (const point of rawPoints) {
-    if (point.has_future_at_receipt || isFutureAtReceiptSource(point.device_source)) {
+    if (
+      point.has_future_at_receipt ||
+      isFutureAtReceiptSource(point.device_source)
+    ) {
       futureAtReceiptGpsCount += 1;
       const parsedMs = Date.parse(point.timestamp);
       if (Number.isFinite(parsedMs)) {
         excludedFutureTimeSet.add(parsedMs);
-        if (point.has_future_recovery_at_receipt ||
-          (point.device_source ?? "").toLowerCase().includes("recovery")) {
+        if (
+          point.has_future_recovery_at_receipt ||
+          (point.device_source ?? "").toLowerCase().includes("recovery")
+        ) {
           excludedFutureRecoveryTimeSet.add(parsedMs);
         }
       }

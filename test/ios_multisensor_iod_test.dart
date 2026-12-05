@@ -191,7 +191,7 @@ void main() {
 
   group('EnvironmentClassifier iOS GPS-Blackout Gate', () {
     test(
-      'emits indoor with fallbackSuggested when GPS fixes stall >= 8s while steps accumulate',
+      'GPS blackout plus steps remains uncertain without calibrated environment cues',
       () async {
         final classifier = EnvironmentClassifier(activityType: 'running');
         addTearDown(classifier.dispose);
@@ -225,10 +225,10 @@ void main() {
         classifier.addStepDelta(4, now: t0.add(const Duration(seconds: 11)));
         await Future<void>.delayed(Duration.zero);
 
-        expect(classifier.currentState, TrackingEnvironment.indoor);
-        expect(events.last.environment, TrackingEnvironment.indoor);
-        expect(events.last.fallbackSuggested, isTrue);
-        expect(events.last.reason, contains('gps_blackout_active_steps'));
+        expect(classifier.currentState, TrackingEnvironment.detecting);
+        expect(events.last.environment, TrackingEnvironment.detecting);
+        expect(events.last.fallbackSuggested, isFalse);
+        expect(events.last.reason, 'no_fresh_environment_snapshot');
       },
     );
   });

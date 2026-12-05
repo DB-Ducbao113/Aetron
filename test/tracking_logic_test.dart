@@ -1,4 +1,5 @@
 import 'package:fitness_exercise_application/core/services/environment_detector.dart';
+import 'package:fitness_exercise_application/features/iod/domain/models/iod_sensor_snapshot.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_providers.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/workout_tracking_engine.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -61,17 +62,15 @@ void main() {
     }
 
     test(
-      'classifier emits indoor hint and fallback suggestion on clearly weak GPS walking signal',
+      'weak outdoor GPS with active steps remains uncertain and cannot switch distance source',
       () async {
         final classifier = EnvironmentClassifier(activityType: 'walking');
         addTearDown(classifier.dispose);
 
         final now = DateTime.now();
-        final eventFuture = classifier.stateStream
-            .firstWhere(
-              (event) => event.environment != TrackingEnvironment.detecting,
-            )
-            .timeout(const Duration(seconds: 2));
+        final eventFuture = classifier.stateStream.first.timeout(
+          const Duration(seconds: 2),
+        );
 
         classifier.addPosition(
           makePosition(
@@ -113,11 +112,363 @@ void main() {
         );
 
         final event = await eventFuture;
-        expect(event.environment, TrackingEnvironment.indoor);
-        expect(event.fallbackSuggested, isTrue);
-        expect(event.confidence, greaterThan(0));
+        expect(event.environment, TrackingEnvironment.detecting);
+        expect(event.fallbackSuggested, isFalse);
+        expect(event.confidence, 0);
       },
     );
+  });
+
+  group('Adaptive deterministic rule-based environment classifier', () {
+    final at = DateTime.utc(2026, 12, 5, 12);
+
+    test('published daylight rule resolves outdoor without strong GPS', () {
+      final result = RuleBasedEnvironmentClassifier().classify(
+        IodSensorSnapshot(
+          timestamp: at,
+          hasLightSensor: true,
+          ambientLux: 2500,
+          hasGpsFix: true,
+          horizontalAccuracy: 78,
+        ),
+      );
+      expect(result.environment, TrackingEnvironment.outdoor);
+      expect(result.reason, 'iodetector_daylight_above_2000_lux');
+      expect(result.fallbackSuggested, isFalse);
+    });
+
+    test(
+      'missing light on iOS, GPS loss, and steps cannot infer indoor',
+      () async {
+        final classifier = EnvironmentClassifier(activityType: 'walking');
+        addTearDown(classifier.dispose);
+        final events = <ClassifierEvent>[];
+        final sub = classifier.stateStream.listen(events.add);
+        addTearDown(sub.cancel);
+
+        classifier.addSensorSnapshot(
+          IodSensorSnapshot(
+            timestamp: at,
+            hasImuData: true,
+            magneticVariance: 28,
+            hasGpsFix: false,
+            gpsFixAgeSeconds: 80,
+          ),
+          now: at,
+        );
+        classifier.addStepDelta(45, now: at.add(const Duration(seconds: 10)));
+        await Future<void>.delayed(Duration.zero);
+        expect(events, isNotEmpty);
+        expect(
+          events.every((e) => e.environment == TrackingEnvironment.detecting),
+          isTrue,
+        );
+        expect(events.every((e) => !e.fallbackSuggested), isTrue);
+      },
+    );
+
+    test('daylight below 2000 and darkness at night do not prove indoor', () {
+      final rules = RuleBasedEnvironmentClassifier();
+      for (final sample in [
+        IodSensorSnapshot(timestamp: at, hasLightSensor: true, ambientLux: 250),
+        IodSensorSnapshot(
+          timestamp: at,
+          hasLightSensor: true,
+          ambientLux: 0,
+          isNightTime: true,
+        ),
+        IodSensorSnapshot(
+          timestamp: at,
+          hasLightSensor: true,
+          ambientLux: 2200,
+          hasProximitySensor: true,
+          proximityCm: 0,
+        ),
+      ]) {
+        expect(
+          rules.classify(sample).environment,
+          TrackingEnvironment.detecting,
+        );
+      }
+    });
+
+    test(
+      'calibrated cross-platform magnetic plus GPS independently resolves outdoor',
+      () {
+        final rules = RuleBasedEnvironmentClassifier(
+          calibration: const EnvironmentRuleCalibration(
+            reference: 'development-trace-only/device-A',
+            outdoorMaxGpsAccuracyMeters: 8,
+            outdoorMaxMagneticVariance: 4,
+          ),
+        );
+        expect(
+          rules
+              .classify(
+                IodSensorSnapshot(
+                  timestamp: at,
+                  hasImuData: true,
+                  magneticVariance: 2,
+                  hasGpsFix: true,
+                  horizontalAccuracy: 5,
+                ),
+              )
+              .environment,
+          TrackingEnvironment.outdoor,
+        );
+        expect(
+          rules
+              .classify(
+                IodSensorSnapshot(
+                  timestamp: at,
+                  hasImuData: true,
+                  magneticVariance: 2,
+                  hasGpsFix: true,
+                  horizontalAccuracy: 55,
+                ),
+              )
+              .environment,
+          TrackingEnvironment.detecting,
+        );
+      },
+    );
+
+    test('calibrated indoor requires multiple corroborating measurements', () {
+      final rules = RuleBasedEnvironmentClassifier(
+        calibration: const EnvironmentRuleCalibration(
+          reference: 'development-trace-only/device-B',
+          indoorMinMagneticVariance: 18,
+          indoorMinAbsPressureChange10sHpa: 0.8,
+          indoorMinGpsFixAgeSeconds: 15,
+        ),
+      );
+      final ios = IodSensorSnapshot(
+        timestamp: at,
+        hasImuData: true,
+        magneticVariance: 27,
+        hasBarometer: true,
+        pressureDelta10sHpa: 1.3,
+        gpsFixAgeSeconds: 17,
+      );
+      expect(rules.classify(ios).environment, TrackingEnvironment.indoor);
+      expect(
+        rules
+            .classify(
+              IodSensorSnapshot(
+                timestamp: at,
+                hasImuData: true,
+                magneticVariance: 27,
+                hasBarometer: true,
+                pressureDelta10sHpa: 1.3,
+                gpsFixAgeSeconds: 1,
+              ),
+            )
+            .environment,
+        TrackingEnvironment.detecting,
+      );
+    });
+
+    test('conflicting and invalid measurements remain uncertain', () {
+      final rules = RuleBasedEnvironmentClassifier(
+        calibration: const EnvironmentRuleCalibration(
+          reference: 'development-trace-only/device-C',
+          indoorMinMagneticVariance: 18,
+          outdoorMaxMagneticVariance: 4,
+        ),
+      );
+      for (final sample in [
+        IodSensorSnapshot(
+          timestamp: at,
+          hasLightSensor: true,
+          ambientLux: 3000,
+          hasImuData: true,
+          magneticVariance: 25,
+        ),
+        IodSensorSnapshot(
+          timestamp: at,
+          hasLightSensor: true,
+          ambientLux: double.nan,
+        ),
+      ]) {
+        expect(
+          rules.classify(sample).environment,
+          TrackingEnvironment.detecting,
+        );
+      }
+    });
+
+    test(
+      'snapshot freshness, duplicate and out-of-order input are guarded',
+      () async {
+        final classifier = EnvironmentClassifier(activityType: 'running');
+        addTearDown(classifier.dispose);
+        final events = <ClassifierEvent>[];
+        final sub = classifier.stateStream.listen(events.add);
+        addTearDown(sub.cancel);
+        final bright = IodSensorSnapshot(
+          timestamp: at,
+          hasLightSensor: true,
+          ambientLux: 6000,
+        );
+        classifier.addSensorSnapshot(bright, now: at);
+        classifier.addSensorSnapshot(bright, now: at);
+        classifier.addSensorSnapshot(
+          IodSensorSnapshot(
+            timestamp: at.add(const Duration(seconds: 1)),
+            hasLightSensor: true,
+            ambientLux: 6000,
+          ),
+          now: at.add(const Duration(seconds: 5)),
+        );
+        await Future<void>.delayed(Duration.zero);
+        expect(events.length, 2);
+        expect(events.first.environment, TrackingEnvironment.outdoor);
+        expect(events.last.environment, TrackingEnvironment.detecting);
+      },
+    );
+
+    test('invalid calibration is rejected', () {
+      expect(
+        () => RuleBasedEnvironmentClassifier(
+          calibration: const EnvironmentRuleCalibration(
+            reference: '',
+            outdoorMaxGpsAccuracyMeters: 8,
+          ),
+        ),
+        throwsArgumentError,
+      );
+      expect(
+        () => RuleBasedEnvironmentClassifier(
+          calibration: const EnvironmentRuleCalibration(
+            reference: 'bad-development-config',
+            outdoorMaxGpsAccuracyMeters: double.nan,
+          ),
+        ),
+        throwsArgumentError,
+      );
+    });
+
+    test(
+      'development-only fit derives device-specific bounds without defaults',
+      () {
+        EnvironmentDevelopmentObservation row(
+          String device,
+          TrackingEnvironment truth,
+          double magneticVariance,
+          double gpsAccuracy,
+          double pressureChange,
+          int gpsFixAge,
+        ) => EnvironmentDevelopmentObservation(
+          deviceKey: device,
+          groundTruth: truth,
+          snapshot: IodSensorSnapshot(
+            timestamp: at,
+            hasImuData: true,
+            magneticVariance: magneticVariance,
+            hasGpsFix: gpsFixAge < 5,
+            horizontalAccuracy: gpsFixAge < 5 ? gpsAccuracy : null,
+            hasBarometer: true,
+            pressureDelta10sHpa: pressureChange,
+            gpsFixAgeSeconds: gpsFixAge,
+          ),
+        );
+
+        final development = [
+          row('iPhone-dev', TrackingEnvironment.indoor, 23, 43, 1.1, 18),
+          row('iPhone-dev', TrackingEnvironment.indoor, 21, 38, 0.9, 16),
+          // Indoor windows can retain a fresh GPS fix: use these observations
+          // as genuine negatives when fitting the outdoor-accuracy bound.
+          row('iPhone-dev', TrackingEnvironment.indoor, 24, 40, 1.0, 1),
+          row('iPhone-dev', TrackingEnvironment.indoor, 25, 35, 1.0, 2),
+          row('iPhone-dev', TrackingEnvironment.outdoor, 2, 5, 0.1, 1),
+          row('iPhone-dev', TrackingEnvironment.outdoor, 3, 7, 0.2, 2),
+          row('android-other', TrackingEnvironment.outdoor, 999, 999, 999, 999),
+        ];
+
+        final fit = EnvironmentRuleDevelopmentCalibrator.fit(
+          reference: 'DEV-ROSTER/heldout-excluded',
+          deviceKey: 'iPhone-dev',
+          maximumDevelopmentFalsePositiveRate: 0,
+          development: development,
+        );
+        expect(fit.status, 'development_fit_only_requires_heldout_validation');
+        expect(fit.indoorCount, 4);
+        expect(fit.outdoorCount, 2);
+        expect(fit.excludedDifferentDevice, 1);
+        final calibration = fit.calibration!;
+        expect(calibration.indoorMinMagneticVariance, 21);
+        expect(calibration.outdoorMaxMagneticVariance, 3);
+        expect(calibration.outdoorMaxGpsAccuracyMeters, 7);
+        expect(calibration.indoorMinAbsPressureChange10sHpa, 0.9);
+        expect(calibration.indoorMinGpsFixAgeSeconds, 16);
+
+        final rules = RuleBasedEnvironmentClassifier(
+          calibration: calibration,
+          deviceKey: 'iPhone-dev',
+        );
+        expect(
+          rules.classify(development.first.snapshot).environment,
+          TrackingEnvironment.indoor,
+        );
+        expect(
+          rules.classify(development[4].snapshot).environment,
+          TrackingEnvironment.outdoor,
+        );
+        expect(
+          () => RuleBasedEnvironmentClassifier(
+            calibration: calibration,
+            deviceKey: 'android-other',
+          ),
+          throwsArgumentError,
+        );
+      },
+    );
+
+    test('unseparated and one-label development data remain uncalibrated', () {
+      EnvironmentDevelopmentObservation row(
+        TrackingEnvironment state,
+        double variance,
+      ) => EnvironmentDevelopmentObservation(
+        deviceKey: 'dev',
+        groundTruth: state,
+        snapshot: IodSensorSnapshot(
+          timestamp: at,
+          hasImuData: true,
+          magneticVariance: variance,
+        ),
+      );
+      final oneLabel = EnvironmentRuleDevelopmentCalibrator.fit(
+        reference: 'DEV',
+        deviceKey: 'dev',
+        maximumDevelopmentFalsePositiveRate: 0,
+        development: [row(TrackingEnvironment.outdoor, 3)],
+      );
+      expect(oneLabel.calibration, isNull);
+      expect(oneLabel.status, contains('uncalibrated'));
+
+      final overlap = EnvironmentRuleDevelopmentCalibrator.fit(
+        reference: 'DEV',
+        deviceKey: 'dev',
+        maximumDevelopmentFalsePositiveRate: 0,
+        development: [
+          row(TrackingEnvironment.indoor, 3),
+          row(TrackingEnvironment.indoor, 5),
+          row(TrackingEnvironment.outdoor, 2),
+          row(TrackingEnvironment.outdoor, 8),
+        ],
+      );
+      expect(overlap.calibration, isNull);
+      expect(overlap.status, 'uncalibrated_no_multi_cue_separation');
+      expect(
+        () => EnvironmentRuleDevelopmentCalibrator.fit(
+          reference: 'DEV',
+          deviceKey: 'dev',
+          maximumDevelopmentFalsePositiveRate: double.nan,
+          development: [],
+        ),
+        throwsArgumentError,
+      );
+    });
   });
 
   group('WorkoutTrackingEngine live route breaks', () {

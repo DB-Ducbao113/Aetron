@@ -83,5 +83,9 @@ Q/R/P0 tuning, old ekf constants or added AEKF feedback was used.
 5. `test/adaptive_tracelet_kalman_test.dart` checks an analytically derived
    two-fix gain with original F/Q/R/P0, causal timestamp policy, initialization,
    reset, accuracy floor, input validation and Record per-mode selection.
-   External upstream vector parity, dataset comparisons and full real-device
-   verification remain separate gates.
+   It also checks every sequence against the **position-range envelopes** in
+   the pinned upstream `test/fixtures/tracelet_kalman_source_vectors.json`
+   (initialization, CV motion, low-accuracy spike and reset). Those original
+   vectors supply bounds rather than exact emitted positions or full covariance
+   trajectories, so exact Rust/Dart state parity remains NOT VERIFIED.
+   Dataset comparisons and physical-device verification remain separate gates.
