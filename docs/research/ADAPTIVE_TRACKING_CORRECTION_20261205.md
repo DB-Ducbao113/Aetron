@@ -59,14 +59,17 @@ configuration. Existing explicit device-profile behavior is preserved.
 The formula/fix-age Python verification checks an independently calculated
 1000/9 µT² variance, stale/future fix handling and abstention in confusion/F1.
 
-## Work remaining in this correction
+## Current completion boundary — 2026-12-06
 
-Benchmark input wiring, unified source arbitration, default Running estimator
-compatibility, recovery-quality regression, honest co-timed diagnostics,
-integrated Record verification, corrected freeze/benchmark/comparisons and
-identifiable builds remain in progress. The old `FINAL_ENGINE_FREEZE.json`
-continues to identify the historical runtime; it must reject changed sources
-until a new verified freeze is issued. Physical evaluation is NOT_TESTED.
+Unified source arbitration, Running fallback compatibility, recovery-quality
+regressions, co-timed credit diagnostics, integrated Record verification,
+corrected runtime/tooling freeze and identifiable builds are complete. Current
+`FINAL_ENGINE_FREEZE.json` identifies runtime9c7800d2; the original freeze is
+preserved in `FINAL_ENGINE_FREEZE_74b190e.json`. The two correction benchmark
+runs stopped before producing sealed results and must be rerun to complete
+paired evaluation/reporting. Physical evaluation is NOT_TESTED. Read the
+[current continuation handoff](ADAPTIVE_TRACKING_HANDOFF_20261206.md) before
+resuming; partial progress is not a completed benchmark result.
 
 ## Unified runtime correction
 
