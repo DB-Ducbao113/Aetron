@@ -75,3 +75,7 @@ Eight 23-field cards reuse verified author pins, source comparisons and negative
 | T7 screens | 12 complete 23-field cards, official table/context audit and cadence/audit boundary checks | No newly eligible runtime method under current inputs; statuses and termination explicit |
 
 [Benchmark receipt](benchmark_1a_source_fidelity_20261205.json) · [Benchmark report](BENCHMARK_1A_REPORT.md) · [Termination and limitations](TARGETED_IMPROVEMENT_REGISTER.md) · [Candidate manifest](CORE_ENGINE_FREEZE_MANIFEST.md)
+
+## B7 — Actual worker transport evidence
+
+The six retained Caramaschi host mismatches are reproduced as duplicate-key transport mismatches. The standard replay bridge now projects identical PostgreSQL GPS keys while preserving raw/client custody; a fresh six-case `9f6a36e` Record/Isar/worker replay agrees at 1 mm. This establishes consistency, not physical accuracy. The historical T4b receipt remains unchanged; 16.04/.05 audit rules and the Cycling 120 s/km fixture retain EVIDENCE_GAP. Both joint benchmark arms must use the same corrected transport. [B7 report](WP16_B7_MEASUREMENT_INTEGRITY_20261205.md) · [B7 receipt](wp16_b7_measurement_integrity_20261205.json)

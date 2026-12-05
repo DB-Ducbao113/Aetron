@@ -56,7 +56,9 @@
       "status": "PENDING"
     },
     "B7": {
-      "status": "PENDING"
+      "status": "DONE",
+      "receipt": "wp16_b7_measurement_integrity_20261205.json",
+      "result": "Verified host GPS transport correction; fresh six-case 9f6a36e replay 6/6 parity, immutable clients/raw; scientific audit thresholds remain evidence-gated."
     },
     "B8": {
       "status": "PENDING"

@@ -107,3 +107,7 @@ This campaign ends its eligible development-improvement loop at the measured `9f
 | Independent and physical evaluation | Protected roster/freeze and physical observations unavailable | Benchmark 1B BLOCKED, Benchmark 2 NOT TESTED, no freeze or release verdict |
 
 All T7 changes were research documentation/receipts. The §21 trigger for a new affected runtime replay was therefore inapplicable. The measured recovery fix `78ed461` belongs to T3/T4b and is included in the completed paired evaluation. [T7a](wp15_mapping_screen_20261205.json) · [T7b](wp0709_candidate_screen_20261205.json) · [T7c](wp10_fallback_audit_20261205.json) · [T7d](wp02051213_candidate_screen_20261205.json) · [T7e](wp16_audit_rules_review_20261205.json)
+
+## B7 — Transport correction and remaining audit scope
+
+The six retained Caramaschi host mismatches are reproduced as duplicate-key transport mismatches. The standard replay bridge now projects identical PostgreSQL GPS keys while preserving raw/client custody; a fresh six-case `9f6a36e` Record/Isar/worker replay agrees at 1 mm. This establishes consistency, not physical accuracy. The historical T4b receipt remains unchanged; 16.04/.05 audit rules and the Cycling 120 s/km fixture retain EVIDENCE_GAP. Both joint benchmark arms must use the same corrected transport. [B7 report](WP16_B7_MEASUREMENT_INTEGRITY_20261205.md) · [B7 receipt](wp16_b7_measurement_integrity_20261205.json)
