@@ -138,3 +138,8 @@ tool/
 !/tooling/step_benchmark/run_step_gate_and_cadence_ab_test.dart
 assets/models/
 reports/
+
+# Adaptive-tracking dataset preparation scripts; raw archives remain ignored.
+!/tooling/verification/
+/tooling/verification/*
+!/tooling/verification/provision_system_datasets.py
