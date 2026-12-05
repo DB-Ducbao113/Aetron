@@ -10,8 +10,10 @@ from collections import Counter
 import csv
 import hashlib
 import json
+import math
 from pathlib import Path
 import sys
+from zipfile import BadZipFile, ZipFile
 
 ROOT = Path(__file__).resolve().parents[2]
 REGISTRY = ROOT / "docs/research/SYSTEM_DATASET_PREPARATION.json"
@@ -215,6 +217,210 @@ def audit_tu_wien_cycling(data):
                  limitation="Two correlated reference tiers per phone; 14 views are not 14 independent rides")
 
 
+def audit_oxford_wpd(data):
+    """Verify publisher-pinned raw input and separately annotated reference counts."""
+    base = data / "oxford_wpd_validation_20261118"
+    manifest = json.loads((base / "manifest.json").read_text(encoding="utf-8"))
+    source_sha256 = {}
+    for entry in manifest["files"]:
+        source = base / entry["path"]
+        if not source.is_file() or source.stat().st_size != entry["bytes"]:
+            raise ValueError("Oxford publisher roster/size mismatch: " + entry["path"])
+        actual = digest(source)
+        if actual != entry["sha256"]:
+            raise ValueError("Oxford publisher SHA-256 mismatch: " + entry["path"])
+        source_sha256[entry["path"]] = actual
+    paths = sorted((base / "validation").glob("*.csv"))
+    if len(paths) != 12 or len({str(p.relative_to(base)) for p in paths} & source_sha256.keys()) != 12:
+        raise ValueError("Oxford 12-session validation roster incomplete")
+    valid = 0
+    hardware_observed = 0
+    device_groups = set()
+    repeated_timestamps = 0
+    for path in paths:
+        previous_ns = -1
+        reference = []
+        hardware = []
+        count = 0
+        with path.open(newline="", encoding="utf-8") as file:
+            for row in csv.reader(file):
+                if len(row) != 7:
+                    raise ValueError("Oxford 7-column source schema mismatch: " + path.name)
+                timestamp = int(row[0])
+                accel = [float(value) for value in row[1:4]]
+                if timestamp < previous_ns or not all(math.isfinite(v) for v in accel):
+                    raise ValueError("Oxford invalid clock/acceleration: " + path.name)
+                repeated_timestamps += int(timestamp == previous_ns)
+                previous_ns = timestamp
+                if row[5]:
+                    reference.append(int(row[5]))
+                if row[6]:
+                    hardware.append(int(row[6]))
+                count += 1
+        if count < 100 or len(reference) < 2 or min(reference) < 0:
+            raise ValueError("Oxford reference counts missing: " + path.name)
+        if any(a > b for a, b in zip(reference, reference[1:])):
+            raise ValueError("Oxford reference count goes backwards: " + path.name)
+        if reference[-1] <= reference[0]:
+            raise ValueError("Oxford reference has no counted steps: " + path.name)
+        if hardware and max(hardware) - min(hardware) > 0:
+            if any(a > b for a, b in zip(hardware, hardware[1:])):
+                raise ValueError("Oxford hardware counter decreases: " + path.name)
+            hardware_observed += 1
+        device_groups.add(path.name.split("_")[0])
+        valid += 1
+    if len(device_groups) != 2 or hardware_observed != 6:
+        raise ValueError("Oxford authors' participant/hardware support changed")
+    return ready(valid, "author_annotated_walking_traces",
+                 ["walking_step_count_error_against_reference_device"],
+                 source_revision=manifest["commit"], source_license="CC BY 4.0",
+                 source_sha256=source_sha256, participant_groups=len(device_groups),
+                 hardware_counter_traces=hardware_observed,
+                 repeated_timestamps=repeated_timestamps,
+                 reference="author ground-truth-device count (column 6), evaluator only",
+                 limitation="Only 6/12 Android hardware columns have changing counts; not iOS native pedometer accuracy")
+
+
+def audit_shakeunlock(data):
+    """Verify observed trial files and author posture labels; infer no step truth."""
+    base = data / "shakeunlock_2014"
+    metadata = base / "metadata.csv"
+    candidates = []
+    with metadata.open(newline="", encoding="utf-8") as source:
+        reader = csv.DictReader(source)
+        if not {"file_Name", "subject_ID", "device_Model", "experimentalPosture"} <= set(reader.fieldnames or []):
+            raise ValueError("ShakeUnlock metadata contract missing")
+        for row in reader:
+            if row["device_Model"] in {"GTI9505", "XT1032"} and (
+                    row["experimentalPosture"] in {"standing", "sitting"}):
+                candidates.append(row)
+    if len(candidates) != 580 or len({x["file_Name"] for x in candidates}) != 580:
+        raise ValueError("ShakeUnlock historical 580-trial roster incomplete")
+    sha = hashlib.sha256()
+    label_counts = Counter()
+    participants = set()
+    repeated_timestamps = 0
+    excluded = []
+    for item in sorted(candidates, key=lambda x: x["file_Name"]):
+        path = base / "acceleration" / item["file_Name"]
+        if not path.is_file():
+            raise ValueError("ShakeUnlock source log missing: " + path.name)
+        previous = -1
+        count = 0
+        reversed_timestamps = 0
+        with path.open(encoding="utf-8") as file:
+            for line in file:
+                values = line.split()
+                if len(values) != 4:
+                    raise ValueError("ShakeUnlock 4-column accelerometer schema mismatch")
+                stamp = int(values[0])
+                vector = [float(n) for n in values[1:]]
+                if not all(math.isfinite(v) for v in vector):
+                    raise ValueError("ShakeUnlock nonfinite accelerometer sample: " + path.name)
+                reversed_timestamps += int(stamp < previous)
+                repeated_timestamps += int(stamp == previous)
+                previous = stamp
+                count += 1
+        if count < 20:
+            raise ValueError("ShakeUnlock insufficient observed samples: " + path.name)
+        sha.update((item["file_Name"] + ":" + digest(path) + "\n").encode())
+        if reversed_timestamps:
+            excluded.append({"file": path.name,
+                             "reason": "nonmonotonic_author_timestamp",
+                             "reversals": reversed_timestamps})
+            continue
+        label_counts[item["experimentalPosture"]] += 1
+        participants.add(item["subject_ID"])
+    if len(excluded) != 1 or sum(label_counts.values()) != 579:
+        raise ValueError("ShakeUnlock expected 579 valid and one nonmonotonic excluded trial")
+    return {
+        "status": "SCHEMA_VERIFIED_RIGHTS_PENDING",
+        "valid_units": sum(label_counts.values()),
+        "unit": "observed_posture_labeled_trials",
+        "eligible_metrics": ["false_gait_posture_stress_diagnostic"],
+        "split": "historical_exposed_development",
+        "publisher_url": "https://usmile.at/downloads",
+        "license": "not_explicitly_specified_on_publisher_page",
+        "redistribution_approved": False,
+        "label_counts": dict(label_counts),
+        "participant_groups": len(participants),
+        "repeated_timestamps": repeated_timestamps,
+        "excluded_trials": excluded,
+        "metadata_sha256": digest(metadata),
+        "ordered_file_hash_manifest_sha256": sha.hexdigest(),
+        "reference": "original author sitting/standing posture metadata",
+        "limitation": "No independently counted step truth or GNSS; public download and citation requested, but redistribution license unspecified",
+    }
+
+
+def audit_hervanta_archive(data):
+    """Admit only three intact author-labeled S1 static smartphone captures.
+
+    Corrupt watch/Xiaomi members stay excluded; never certify the full ZIP.
+    """
+    archive = data / ASSETS["Hervanta"]
+    with ZipFile(archive) as source:
+        root = "Android_GNSS_Dataset_Hervanta/"
+        readme = source.read(root + "readme.md").decode("utf-8-sig")
+        license_text = source.read(root + "LICENSE.txt").decode("utf-8-sig")
+        if "S1 - Static acquisition in open-sky environment" not in readme:
+            raise ValueError("Hervanta S1 independent stationary description missing")
+        if "Creative Commons Attribution 4.0 International Public License" not in license_text:
+            raise ValueError("Hervanta license not verified")
+        logs = sorted(name for name in source.namelist()
+                      if "/S1_static/raw/log_" in name and name.endswith(".txt"))
+        if len(logs) != 5:
+            raise ValueError("Hervanta static member roster incomplete")
+        broken = []
+        selected = {}
+        for name in logs:
+            short = name.rsplit("/", 1)[-1]
+            selected_phone = next((phone for phone in
+                                  ("GooglePixel7", "OnePlusNord2", "SamsungA52")
+                                  if ("log_" + phone + "_") in short), None)
+            window = []
+            initial = None
+            previous = -1
+            try:
+                with source.open(name) as stream:
+                    for row in stream:
+                        if not selected_phone or not row.startswith(b"Fix,FLP,"):
+                            continue
+                        fields = row.decode("utf-8").strip().split(",")
+                        if len(fields) < 9:
+                            raise ValueError("Hervanta truncated phone fix: " + short)
+                        stamp = int(fields[8])
+                        if initial is None:
+                            initial = stamp
+                        if not initial <= stamp <= initial + 60000:
+                            continue
+                        lat, lon, accuracy = (float(fields[i]) for i in (2, 3, 6))
+                        if (stamp < previous or not -90 <= lat <= 90 or
+                                not -180 <= lon <= 180 or
+                                not math.isfinite(accuracy) or accuracy <= 0):
+                            raise ValueError("Hervanta invalid observed FLP field: " + short)
+                        previous = stamp
+                        window.append(stamp)
+                    # Reaching EOF checks that the selected compressed member's CRC matches.
+                if selected_phone:
+                    if len(window) < 60 or window[-1] - window[0] < 59000:
+                        raise ValueError("Hervanta S1 full 60-second phone fix span missing: " + short)
+                    selected[selected_phone] = {"member": short,
+                                                "member_crc32": source.getinfo(name).CRC,
+                                                "observed_fixes_first_60s": len(window)}
+            except (BadZipFile, OSError) as error:
+                if selected_phone:
+                    raise ValueError("Hervanta required static phone member corrupted: " + short) from error
+                broken.append(short)
+        if len(selected) != 3:
+            raise ValueError("Hervanta missing the three primary static phone observations")
+    return ready(3, "observed_s1_stationary_phone_60s_windows",
+                 ["stationary_false_gps_distance_m"],
+                 source_license="CC BY 4.0", reference="author independently stationary S1 open-sky capture scenario",
+                 verified_members=selected, excluded_corrupt_members=broken,
+                 limitation="Three selected static phones share a stationary-scenario protocol; two other ZIP members are unreadable and cannot be used; no native step or pause truth")
+
+
 AUDITORS = {
     "Caramaschi": audit_caramaschi,
     "CIOD": audit_ciod,
@@ -223,6 +429,9 @@ AUDITORS = {
     "SHL": audit_shl,
     "TU Wien Walking": audit_tu_wien_walking,
     "TU Wien Cycling": audit_tu_wien_cycling,
+    "Oxford WPD": audit_oxford_wpd,
+    "ShakeUnlock": audit_shakeunlock,
+    "Hervanta": audit_hervanta_archive,
 }
 
 
