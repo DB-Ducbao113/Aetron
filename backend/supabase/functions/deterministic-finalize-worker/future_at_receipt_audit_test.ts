@@ -8,6 +8,9 @@ type RawPoint = MetricsInput["rawGpsPoints"][number];
 
 const ORIGIN_MS = Date.parse(futureFixture.origin_utc);
 const DEFAULT_LON = futureFixture.defaults.gps.lon;
+// The client sphere gives 6378137 * (pi/180) * 0.00002 = 2.2263898158 m.
+// Audit metres are rounded to two decimal places under the shared convention.
+const AUDITED_EDGE_METERS = 2.23;
 
 function makePoint(
   offsetMs: number,
@@ -150,7 +153,7 @@ for (const entry of futureFixture.cases) {
       );
       assertEqual(
         result.segmentAudits[0].distanceM,
-        2.22,
+        AUDITED_EDGE_METERS,
         "Pre-gap valid segment length preserved",
       );
       // Canonical saved-client distance remains invariant
@@ -233,7 +236,7 @@ for (const activity of ["Walking", "Running", "Cycling"]) {
       );
       assertEqual(
         result.segmentAudits.map((s) => s.distanceM),
-        [2.22, 2.22],
+        [AUDITED_EDGE_METERS, AUDITED_EDGE_METERS],
         "Both genuine valid edges (2.226 m each) preserved without chord or future distance",
       );
       assertEqual(
@@ -300,7 +303,7 @@ Deno.test(
     );
     assertEqual(
       result.segmentAudits.map((s) => s.distanceM),
-      [2.22, 2.22],
+      [AUDITED_EDGE_METERS, AUDITED_EDGE_METERS],
       "Genuine pre-gap and post-recovery 2.226 m edges preserved",
     );
   },
