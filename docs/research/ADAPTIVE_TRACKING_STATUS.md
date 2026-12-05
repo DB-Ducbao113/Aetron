@@ -30,7 +30,7 @@ there is no additional planning approval gate. Production release is not authori
 | REQ-01 | Changes preserve main, ekf and existing uncommitted work | Isolation COMPLETE |
 | REQ-02 | Selected GPS Kalman preserves author model, equations, parameters, initialization and timing | Source screening IN PROGRESS; no eligible source selected yet |
 | REQ-03 | Invalid GPS/count/timestamp/accuracy inputs and duplicates cannot add distance | Native boundary and existing GPS validation checks pending |
-| REQ-04 | Client and worker use one explicit Haversine radius and metre convention | Geometry integration pending |
+| REQ-04 | Client and worker use one explicit Haversine radius and metre convention | VERIFIED: worker matches the installed Dart Geolocator sphere |
 | REQ-05 | Walking/running use native steps and optional native metre distance | Native port pending |
 | REQ-06 | Android distance needs mode-specific published calibration; cycling never uses steps | No running coefficient invented; unavailable contract pending |
 | REQ-07 | Environment has indoor/outdoor/uncertain, with available, sourced/calibrated inputs | Rule source/input audit pending |
@@ -61,9 +61,40 @@ there is no additional planning approval gate. Production release is not authori
   27 failed**, including missing ML models, public/private dataset fixtures and
   physical-device database captures. This is a **FAILING BASELINE**, not an
   accepted system or scientific result. Raw log:
-  `/private/tmp/aetron-adaptive-baseline-tests.log`. A standard run excluding
-  `external-data` is being recorded separately.
-- No runtime change, scientific accuracy, original-paper reproduction, independent
+  `/private/tmp/aetron-adaptive-baseline-tests.log`. Standard baseline command
+  `flutter test --no-pub --exclude-tags external-data --reporter expanded`:
+  **1,010 passed, 6 skipped, zero failed** (exit 0), log
+  `/private/tmp/aetron-adaptive-baseline-standard.log`.
+- No scientific accuracy, original-paper reproduction, independent
   System Benchmark result, physical result or production acceptance is claimed.
 - Seven-day sequence remains the owner's Day 1–7 plan. Hardware collection and
   unavailable source artifacts cannot be replaced by synthetic accuracy claims.
+
+## Checkpoint: Haversine convention
+
+The installed `geolocator_platform_interface` 4.2.8 `distanceBetween` explicitly
+implements Haversine with radius **6,378,137 m**. The worker used **6,371,000 m**.
+The worker now uses the client convention, preserving the already verified client
+arithmetic on ekf; this is a spherical model using the WGS84 semi-major radius,
+not a claim of ellipsoidal geodesic accuracy. The worker clamps the Haversine
+intermediate to [0,1] to avoid numerical domain errors at antipodes.
+
+Verification uses the same eight deterministic vectors in Dart and TypeScript:
+repeat point, quarter equator/meridian, antipode, dateline, short equatorial and
+oblique edges, and near-polar motion. Expected values were calculated independently
+with Cartesian unit-vector cross/dot products and `atan2`; tolerance 10 micrometres
+for these vectors. A real `computeCanonicalMetrics` replay separately verifies
+worker dispatch, with its existing per-segment 0.01 m rounding accounted for.
+
+| Command | Actual result |
+|---|---|
+| `flutter test --no-pub test/adaptive_haversine_parity_test.dart --reporter expanded` | `+1: All tests passed!` |
+| `deno test --allow-env --allow-read --allow-net backend/supabase/functions/deterministic-finalize-worker/adaptive_haversine_parity_test.ts backend/supabase/functions/deterministic-finalize-worker/index_test.ts backend/supabase/functions/deterministic-finalize-worker/equal_stamp_anchor_test.ts` | `ok: 42 passed; 0 failed` |
+| Initial worker regression before radius correction | FAIL: client expects 111.31949079327359 m, worker audit 111.2 m |
+| Independent reviewer | APPROVE for arithmetic/radius parity; regenerated all eight fixture values and reran Dart 1 / Deno 42 checks |
+
+Files: worker `index.ts`, its new `adaptive_haversine_parity_test.ts`,
+`test/adaptive_haversine_parity_test.dart`,
+`test/fixtures/adaptive_haversine_vectors.json`. No database migration or hosted
+worker deployment. Stored canonical-result reconciliation remains separate from
+this arithmetic check; no historical workout is rewritten here.

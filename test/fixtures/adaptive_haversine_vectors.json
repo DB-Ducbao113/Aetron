@@ -1,0 +1,110 @@
+{
+  "radius_m": 6378137,
+  "reference": "Python stdlib unit-vector cross/dot atan2 spherical angle; independent of Haversine identity",
+  "vectors": [
+    {
+      "id": "same",
+      "start": [
+        10,
+        106
+      ],
+      "end": [
+        10,
+        106
+      ],
+      "meters": 0.0,
+      "tolerance_m": 1e-05
+    },
+    {
+      "id": "equator_quarter",
+      "start": [
+        0,
+        0
+      ],
+      "end": [
+        0,
+        90
+      ],
+      "meters": 10018754.171394622,
+      "tolerance_m": 1e-05
+    },
+    {
+      "id": "meridian_quarter",
+      "start": [
+        0,
+        0
+      ],
+      "end": [
+        90,
+        0
+      ],
+      "meters": 10018754.171394622,
+      "tolerance_m": 1e-05
+    },
+    {
+      "id": "antipodal",
+      "start": [
+        0,
+        0
+      ],
+      "end": [
+        0,
+        180
+      ],
+      "meters": 20037508.342789244,
+      "tolerance_m": 1e-05
+    },
+    {
+      "id": "dateline",
+      "start": [
+        10,
+        179.999
+      ],
+      "end": [
+        10,
+        -179.999
+      ],
+      "meters": 219.25659519259457,
+      "tolerance_m": 1e-05
+    },
+    {
+      "id": "short_equator",
+      "start": [
+        0,
+        0
+      ],
+      "end": [
+        0,
+        0.001
+      ],
+      "meters": 111.31949079327357,
+      "tolerance_m": 1e-05
+    },
+    {
+      "id": "short_oblique",
+      "start": [
+        10,
+        106
+      ],
+      "end": [
+        10.00001,
+        106.00002
+      ],
+      "meters": 2.458973000792306,
+      "tolerance_m": 1e-05
+    },
+    {
+      "id": "near_pole",
+      "start": [
+        89.999,
+        0
+      ],
+      "end": [
+        89.999,
+        90
+      ],
+      "meters": 157.42953363246002,
+      "tolerance_m": 1e-05
+    }
+  ]
+}

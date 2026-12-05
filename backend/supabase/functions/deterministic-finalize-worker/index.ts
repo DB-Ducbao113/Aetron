@@ -2151,19 +2151,22 @@ function sanitizeNonNegative(value: number | null | undefined): number {
   return safe;
 }
 
-function haversineMeters(
+export function haversineMeters(
   a: { lat: number; lng: number },
   b: { lat: number; lng: number },
 ): number {
   const toRadians = (degrees: number) => (degrees * Math.PI) / 180;
-  const earthRadiusMeters = 6371000;
+  // Same spherical convention as geolocator_platform_interface 4.2.8 on Dart.
+  // This is WGS84's semi-major radius used as a sphere, not ellipsoidal distance.
+  const earthRadiusMeters = 6378137;
   const dLat = toRadians(b.lat - a.lat);
   const dLng = toRadians(b.lng - a.lng);
   const lat1 = toRadians(a.lat);
   const lat2 = toRadians(b.lat);
   const hav = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
     Math.sin(dLng / 2) * Math.sin(dLng / 2) * Math.cos(lat1) * Math.cos(lat2);
-  const c = 2 * Math.atan2(Math.sqrt(hav), Math.sqrt(1 - hav));
+  const boundedHav = Math.max(0, Math.min(1, hav));
+  const c = 2 * Math.atan2(Math.sqrt(boundedHav), Math.sqrt(1 - boundedHav));
   return earthRadiusMeters * c;
 }
 
