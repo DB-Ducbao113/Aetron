@@ -1,0 +1,11 @@
+{
+  "upstream": "https://github.com/geographiclib/geographiclib-c",
+  "tag": "v2.2",
+  "commit": "321c9a61359661fc2afa650dc888f5b1f5652443",
+  "sha256": {
+    "third_party/geographiclib/geodesic.c": "87a91e0e30e7db839cbd1ef5aafea77487524958070565ff9155e50e9bead550",
+    "third_party/geographiclib/geodesic.h": "a964a747bc4f388fb3a93cc9bc379aebe4cdd78b3ee909c071be711b82db4b10",
+    "third_party/geographiclib/LICENSE.txt": "44e8d5e992a01915a3522d48296b8a684df5641e8162be44431c9911b9e9f32b"
+  },
+  "upstream_files_modified": false
+}

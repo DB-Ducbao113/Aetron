@@ -1,0 +1,44 @@
+{
+  "scope": "SC-B2 dependency checkpoint; no canonical Haversine or radius changes; no benchmark superiority gate",
+  "baseline": "c0bc7a12ea9832da1067b8a17c388edb346269fa",
+  "method": "Unmodified GeographicLib-C inverse, WGS84 at geopy kilometre scale; output metres",
+  "official_source": "https://github.com/geographiclib/geographiclib-c/tree/321c9a61359661fc2afa650dc888f5b1f5652443",
+  "source_manifest": "../../packages/aetron_geodesic/third_party/geographiclib/SOURCE.json",
+  "parameters": {
+    "a_km": 6378.137,
+    "flattening": "1/298.257223563",
+    "output_conversion": 1000,
+    "coefficients_tolerances_processing": "Upstream unchanged; no fast-math, no admission epsilon"
+  },
+  "integration": {
+    "build": "Dart code assets CBuilder.library hook; offline vendored source",
+    "ffi": "ffigen23 NativeExternalBindings plus generated record-use mapping",
+    "concurrency": "pthread_once / Windows InitOnceExecuteOnce protects source initialization",
+    "root_lock": "Only local package and five transitive packages added; no existing package versions changed"
+  },
+  "evidence": {
+    "native_tests": "2/2 PASS, 64 geopy golden pairs plus eight concurrent isolates x32 first calls; verification tolerance5e-8m never used in admission",
+    "source": "C/header/license SHA2563/3; generated bindings2/2 reproducible",
+    "independent_review": "/root/b7_review APPROVE; source hashes, native tests and both iOS bundles inspected independently",
+    "native_host": "macOS Flutter test and standalone Dart native-asset smoke PASS",
+    "ios_simulator": "flutter build ios --simulator --debug --no-codesign PASS",
+    "ios_device": "flutter build ios --debug --no-codesign PASS; unsigned build only, no deployment/physical measurement",
+    "packaging": "Both app bundles contain exported aetron_wgs84_metres and MovingPandas/Charles Karney NOTICES.Z entries",
+    "web_library": "Dart-to-JavaScript compile and Node smoke PASS for local inverse; near-antipodal Vincenty failure explicitly verified"
+  },
+  "limitations": [
+    "Native global inverse verified on macOS host and iOS build targets; Android/Linux/Windows execution not claimed.",
+    "Web retains existing latlong2 Vincenty with unrounded output; local result differs about4.2micrometres on smoke pair, not full GeographicLib fidelity/global convergence.",
+    "Full Flutter Web app build blocked: project not configured for web; no web scaffolding added.",
+    "Mathematical source verification and build packaging do not establish workout accuracy, physical delivery or production approval."
+  ],
+  "corrected_failed_invocations": [
+    "Initial hooks1 requirement conflicted with ffigen23 hooks2; resolved to compatible2.2 with explicit pub get.",
+    "External temporary native CLI had no bundled asset; package-local Dart smoke and actual Flutter tests pass.",
+    "Package-local analyzer initially used stale config after adding latlong2; package pub get refreshed config and analysis rerun.",
+    "First Web smoke incorrectly required native-level parity from Vincenty; actual numerical difference disclosed; final smoke verifies preserved local capability and documented global limitation."
+  ],
+  "protected_payloads_opened": 0,
+  "full_engine_replays": 0,
+  "status": "DEVELOPMENT CANDIDATE \u2014 NOT FROZEN"
+}
