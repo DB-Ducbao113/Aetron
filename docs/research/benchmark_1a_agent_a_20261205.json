@@ -1,0 +1,161 @@
+{
+  "task": "A8",
+  "comparison_scope": "Paired Benchmark 1A under current B7 PostgreSQL-key-preserving final_replay.py controller (historical T4b/T8 receipts preserved immutable)",
+  "protected_evaluation_opened": false,
+  "historical_t4b_preserved_immutable": true,
+  "arm1_baseline_pin": "9f6a36ef7b2410c9138b80a6a5932bb07ff4f889",
+  "arm2_joint_candidate_pin": "e53a32b81f21da6e32402bb28d5efdde1614343a",
+  "sessions_total": 1752,
+  "digests": {
+    "input_jsonl_sha256": "a54e3668b2ccc08591a2025292ab676b2cabbe685be832b333b126352aa33aac",
+    "reference_json_sha256": "1ba807774baa64d649e76da5e0c2bfeba4eed38b24aa3e57427bb307f5f111ff",
+    "arm1_post_results_sha256": "d2844b35e1820fcc31c3ba022fc5c937242991b243bff21f56ab94cb444f6d93",
+    "arm1_scored_json_sha256": "015016c318aa4cd00267f93c6cfb6252f4fc35e54fdb9ad550c7faef14acc680",
+    "arm2_post_results_sha256": "ee2ad21bb2baa7c61994c1035a4c5f96a0c351a52d3d6168a90a868c5a63734d",
+    "arm2_scored_json_sha256": "2776efd410f12b9b19ac01b24b71254d150b7f03c1c6313e262c5313ac0b2ad5"
+  },
+  "guards": {
+    "G-a_step_count": {
+      "status": "PASS",
+      "matched_pairs": 1752,
+      "mismatches": []
+    },
+    "G-b_gnss_ownership": {
+      "status": "PASS",
+      "pure_gnss_checked": 43,
+      "pure_gnss_mismatches": [],
+      "gps_live_distance_diffs": []
+    },
+    "G-c_change_boundary": {
+      "step_distance_diffs_count": 0,
+      "diff_counts_by_field": {
+        "top.cadence_epochs": 12
+      },
+      "sample_diff_sids": {
+        "top.cadence_epochs": [
+          "walking/OxfordWPD/01",
+          "walking/OxfordWPD/02",
+          "walking/OxfordWPD/03",
+          "walking/OxfordWPD/04",
+          "walking/OxfordWPD/05",
+          "walking/OxfordWPD/06"
+        ]
+      }
+    },
+    "G-d_walking_worker_parity": {
+      "arm1_disagreements_count": 0,
+      "arm1_disagreements": [],
+      "arm2_disagreements_count": 0,
+      "arm2_disagreements": [],
+      "status": "PASS"
+    }
+  },
+  "mode_scientific_metric_diffs": {
+    "walking/OxfordWPD": {
+      "cadence_exact_comparisons": {
+        "arm1_9f6a36e": 12,
+        "arm2_e53a32b": 0
+      }
+    }
+  },
+  "oxford_wpd_cadence_epoch_diffs": {
+    "affected_sessions": 12,
+    "total_epoch_transitions_0_to_unavailable_none": 24,
+    "sample_session_walking_OxfordWPD_01": [
+      [
+        0,
+        [
+          1000000,
+          0
+        ],
+        [
+          1000000,
+          null
+        ]
+      ],
+      [
+        1,
+        [
+          2000000,
+          0
+        ],
+        [
+          2000000,
+          null
+        ]
+      ]
+    ]
+  },
+  "arm2_key_cohorts": {
+    "walking_OxfordWPD": {
+      "n": 12,
+      "step_mae": 24,
+      "cadence_mae_spm": 19.58458244111349,
+      "cadence_scored": 2335,
+      "cadence_offered": 2335,
+      "cadence_coverage": 1.0
+    },
+    "walking_Cambridge": {
+      "n": 117,
+      "step_mae": 18.435897435897434,
+      "distance_availability": {
+        "unavailable": 117
+      }
+    },
+    "walking_PedEval": {
+      "n": 90,
+      "step_mae": 77.38888888888889,
+      "distance_availability": {
+        "unavailable": 90
+      }
+    },
+    "walking_ShakeUnlock_sitting": {
+      "n": 290,
+      "stationary_false_step_workouts": 77,
+      "stationary_false_steps": 3.4,
+      "distance_mae_m": 0,
+      "distance_availability": {
+        "unavailable": 290
+      }
+    },
+    "walking_ShakeUnlock_standing": {
+      "n": 290,
+      "stationary_false_step_workouts": 78,
+      "stationary_false_steps": 3.3655172413793104,
+      "distance_mae_m": 0,
+      "distance_availability": {
+        "unavailable": 290
+      }
+    },
+    "walking_Caramaschi_integrated": {
+      "n": 146,
+      "distance_mae_m": 57.19087008302163,
+      "worker_mae_m": 57.19087008302163,
+      "distance_agreement_mm": 146,
+      "distance_availability": {
+        "available": 110,
+        "partial_estimate": 36
+      }
+    },
+    "walking_Caramaschi_partial": {
+      "n": 57,
+      "distance_mae_m": 135.46691615670022,
+      "worker_mae_m": 135.46691615670022,
+      "distance_agreement_mm": 57,
+      "distance_availability": {
+        "available": 40,
+        "partial_estimate": 12,
+        "unavailable": 5
+      }
+    },
+    "running_SHL": {
+      "n": 88,
+      "distance_mae_m": null
+    },
+    "cycling_TuWienBike_phase_code_native": {
+      "n": 10,
+      "distance_mae_m": 24.4849694065421,
+      "position_rmse_m": 6.217290626986408
+    }
+  }
+}

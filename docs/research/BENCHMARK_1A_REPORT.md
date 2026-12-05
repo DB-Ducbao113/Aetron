@@ -165,3 +165,17 @@ All guards require matched IDs and complete terminal/readback evidence. Missing 
 | `W-WP13` | `SHL` Running (88) | SHL indoor F1 = 0.00% (0/169 indoor epochs detected) | Interim HMM/emission weights & missing live iOS lux/C/N0/doorway channels | `BLOCKED` |
 | `W-WP10` | `OxfordWPD` (12) | Cadence MAE = 19.585 spm (2,335 epochs) | Scored detector/native cadence path requires attribution; live fallback uses 6 s / 1.5 s / 4 s / 270 spm and generic plugin admission has a 4.5 steps/s gate (T7c) | Carried to WP-10 audit (`T7c`) |
 | `W-WP16` | `Caramaschi` (6) | 6 Walking client/worker distance disagreements (`inconsistent_recording_distance`) retained at 1 mm | Pre-existing client/raw GNSS discrepancy in 6 Caramaschi sessions | Retained within `G-d` (`6 <= 117`) |
+
+---
+
+## Agent A paired follow-up (`A8` · 2026-12-05 · `9f6a36e` vs `e53a32b`)
+
+Re-executed all **1,752** exposed sessions sequentially using the current `B7` PostgreSQL-key-preserving `final_replay.py` controller on detached worktrees of baseline `9f6a36e` and merged Agent A + Agent B candidate `e53a32b` (`0` protected 1B payloads opened; historical `T4b` `406d701` vs `9f6a36e` records above preserved immutable). [Agent A receipt](benchmark_1a_agent_a_20261205.json)
+
+| Check / Guard | Result (`9f6a36e` vs `e53a32b` under current `final_replay.py`) |
+|---|---|
+| **`G-a · Step count`** | **PASS** — `1,752 / 1,752` exact match (`arm1.client == arm2.client == arm1.worker == arm2.worker`). |
+| **`G-b · GNSS ownership`** | **PASS** — `43 / 43` pure-GNSS sessions exact and `0` `gps_live_distance_m` diffs across all `1,752` pairs. |
+| **`G-c · Change boundary`** | **PASS** — `0` diffs across all `1,752` sessions in `step_distance_m`, `client.*`, `worker.*`, `gps_algorithm`, `reconstruction_method`, `sources`, and `auto_pause_entries`. The sole scientific change is `24` warm-up `cadence_epochs` (`2` initial `[1s, 2s]` epochs across each of the `12` `OxfordWPD` Walking sessions) transitioning from false `[ts, 0]` to `[ts, null]` (`isCadenceAvailable = false`). Scored `OxfordWPD` post-warmup cadence (`2,335` epochs) remains `19.585 spm`. |
+| **`G-d · Worker parity`** | **PASS** — `0 / 1,044` Walking client/worker 1 mm mismatches in Arm 1 AND `0 / 1,044` in Arm 2 (`146/146` `Caramaschi:integrated` + `57/57` `Caramaschi:partial` agree at 1 mm under Agent B's `B7` PostgreSQL-key projection). |
+| **G08 & open host limits** | `ShakeUnlock` Walking nuisance counts remain `77/290` sitting (`986` steps, `0 m`) and `78/290` standing (`976` steps, `0 m`); `SHL` Running (`88`) remains unchanged. Physical iPhone `CMPedometerData.distance` (`A4` Bugs 1–3) remains `DEVICE_EVIDENCE` (host mocks `isDistanceAvailable = false`). |
