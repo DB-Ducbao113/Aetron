@@ -2,6 +2,7 @@
 """Acquire unassigned public Zenodo candidates. No extraction, scoring or holdout approval."""
 import argparse
 import collections
+from datetime import date
 import hashlib
 import json
 import shutil
@@ -21,6 +22,13 @@ RECORDS = {
     "IPIN2025_TRACK3": "17087349",
     "IDOL_CMU": "4484093",
     "TAMPERE_NANTES_2024": "12566912",
+}
+# ExtraSensory is served by its author, not Zenodo. No publisher SHA/MD5 is
+# published for these files; record the absence rather than inventing one.
+EXTRASENSORY_FILES = {
+    "ExtraSensory.per_uuid_features_labels.zip": (
+        "https://extrasensory.ucsd.edu/data/primary_data_files/ExtraSensory.per_uuid_features_labels.zip", 225374973),
+    "cv5Folds.zip": ("https://extrasensory.ucsd.edu/data/cv5Folds.zip", 10803),
 }
 OPEN_LICENSES = {"cc-by-4.0", "cc-by-3.0", "cc0-1.0", "cc-by-sa-4.0"}
 UA = {"User-Agent": "Aetron-Dataset-Provisioner/1.0"}
@@ -61,6 +69,68 @@ def check_ignored(path):
     proc = subprocess.run(["git", "check-ignore", "-q", str(path)], cwd=ROOT)
     if proc.returncode:
         raise ValueError("Refusing to write non-ignored path: " + str(path))
+
+def provision_extrasensory(download):
+    result = {"id": "EXTRASENSORY", "source": "https://extrasensory.ucsd.edu/",
+              "license": "public_download_and_use_with_original_paper_citation",
+              "redistribution_rights": "not_verified", "role": "development_candidate_unassigned",
+              "ground_truth_verified": False, "replay_verified": False,
+              "independent_eligible": False, "scoring_executed": False, "files": []}
+    for name, (url, pinned_size) in EXTRASENSORY_FILES.items():
+        head = urllib.request.Request(url, headers=UA, method="HEAD")
+        with urllib.request.urlopen(head, timeout=30) as response:
+            advertised_size = int(response.headers.get("Content-Length", 0))
+            etag = response.headers.get("ETag")
+            modified = response.headers.get("Last-Modified")
+        if advertised_size != pinned_size:
+            raise ValueError("ExtraSensory publisher byte size changed: " + name)
+        dest = DATA / "EXTRASENSORY" / name
+        entry = {"name": name, "url": url, "publisher_size_bytes": pinned_size,
+                 "publisher_md5": None, "publisher_sha256": None, "publisher_etag": etag,
+                 "publisher_last_modified": modified,
+                 "path": str(dest.relative_to(ROOT)), "status": "METADATA_ONLY"}
+        if not dest.exists() and download:
+            check_ignored(dest)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            if shutil.disk_usage(dest.parent).free < pinned_size:
+                raise OSError("Insufficient disk space for " + name)
+            partial = dest.with_suffix(dest.suffix + ".part")
+            check_ignored(partial)
+            current = partial.stat().st_size if partial.exists() else 0
+            if current >= pinned_size:
+                if current != pinned_size:
+                    raise ValueError("Oversize partial ExtraSensory download: " + name)
+            else:
+                headers = dict(UA)
+                if current:
+                    headers["Range"] = f"bytes={current}-"
+                with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=120) as source:
+                    if current and (source.status != 206 or
+                                    not source.headers.get("Content-Range", "").startswith(
+                                        f"bytes {current}-")):
+                        raise ValueError("Publisher cannot safely resume from verified offset")
+                    with partial.open("ab" if current else "xb") as target:
+                        shutil.copyfileobj(source, target, length=1024 * 1024)
+            if partial.stat().st_size != pinned_size:
+                raise ValueError("Incomplete ExtraSensory download: " + name)
+            with zipfile.ZipFile(partial) as archive:
+                if archive.testzip() is not None:
+                    raise ValueError("ZIP member CRC mismatch: " + name)
+            partial.replace(dest)
+        if dest.exists():
+            if dest.stat().st_size != pinned_size:
+                raise ValueError("ExtraSensory local byte size mismatch: " + name)
+            entry.update(hashes(dest))
+            with zipfile.ZipFile(dest) as archive:
+                if archive.testzip() is not None:
+                    raise ValueError("ExtraSensory ZIP CRC mismatch: " + name)
+            entry["inventory"] = archive_inventory(dest)
+            entry["status"] = "LOCAL_SHA256_AND_ZIP_CRC_VERIFIED"
+        result["files"].append(entry)
+    result["status"] = ("ARCHIVES_VERIFIED_SELF_HASH_SCHEMA_PENDING"
+                        if all(x["status"] == "LOCAL_SHA256_AND_ZIP_CRC_VERIFIED" for x in result["files"])
+                        else "METADATA_VERIFIED_UNPINNED_HASH")
+    return result
 
 def provision(candidate, metadata, download):
     dataset_id = candidate["id"]
@@ -127,8 +197,9 @@ def provision(candidate, metadata, download):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--dataset", nargs="+", choices=sorted(RECORDS), default=["IPIN2021_TRACK3", "IDOL_CMU"])
+    parser.add_argument("--dataset", nargs="+", choices=sorted([*RECORDS, "EXTRASENSORY"]), default=["IPIN2021_TRACK3", "IDOL_CMU"])
     parser.add_argument("--download", action="store_true", help="Acquire public unassigned candidate archives, not approved protected holdouts")
+    parser.add_argument("--update-registry", action="store_true", help="Copy verified provenance/status to the candidate registry without promoting eligibility")
     args = parser.parse_args()
     catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
     candidates = {d["id"]: d for d in catalog["new_or_gap_candidates"]}
@@ -139,13 +210,16 @@ def main():
     failed = False
     for ident in args.dataset:
         try:
-            item = provision(candidates[ident], fetch_metadata(RECORDS[ident]), args.download)
+            item = (provision_extrasensory(args.download) if ident == "EXTRASENSORY"
+                    else provision(candidates[ident], fetch_metadata(RECORDS[ident]), args.download))
         except Exception as exc:
             item = {"id": ident, "status": "BLOCKED", "error": str(exc),
                     "independent_eligible": False, "scoring_executed": False}
         results.append(item)
         print(ident + ": " + item["status"], flush=True)
-        if item["status"] not in {"METADATA_VERIFIED", "ARCHIVES_VERIFIED_SCHEMA_PENDING"}:
+        if item["status"] not in {"METADATA_VERIFIED", "ARCHIVES_VERIFIED_SCHEMA_PENDING",
+                                  "METADATA_VERIFIED_UNPINNED_HASH",
+                                  "ARCHIVES_VERIFIED_SELF_HASH_SCHEMA_PENDING"}:
             failed = True
     receipt = {"schema_version": 1, "scoring_executed": False,
                "existing_data_directories": sorted(p.name for p in (ROOT / "tooling/data").iterdir() if p.is_dir()),
@@ -154,6 +228,29 @@ def main():
     check_ignored(tmp)
     tmp.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
     tmp.replace(out)
+    if args.update_registry:
+        for item in results:
+            candidate = candidates[item["id"]]
+            candidate["acquisition_audit"] = {
+                "checked_utc_date": date.today().isoformat(),
+                "status": item["status"],
+                "record": item.get("record"),
+                "doi": item.get("doi"),
+                "license": item.get("license"),
+                "ground_truth_verified": False,
+                "replay_verified": False,
+                "independent_eligible": False,
+                "files": [{k: f.get(k) for k in (
+                    "name", "size_bytes", "publisher_size_bytes", "publisher_md5",
+                    "publisher_sha256", "sha256", "status", "publisher_etag",
+                    "publisher_last_modified")} for f in item.get("files", [])],
+            }
+            # Publisher metadata is useful but not equivalent to file-level
+            # reference integrity or full application replay admission.
+            if item["status"] == "BLOCKED":
+                candidate["acquisition_audit"]["error"] = item.get("error")
+        CATALOG.write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n",
+                           encoding="utf-8")
     print(out)
     return int(failed)
 

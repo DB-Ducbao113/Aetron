@@ -6,7 +6,7 @@
     "path": "docs/research/global_system_dataset_coverage.tsv",
     "blob_sha": "711255076d29d3230516a006463a2b086644f3ac"
   },
-  "status": "catalogue_expanded_payloads_not_provisioned",
+  "status": "historical_local_audit_completed_new_candidates_unassigned",
   "rules": [
     "Reuse historical sources for development, regression or clearly labeled exposed evaluation only; do not reclassify as independent automatically.",
     "Candidates are not approved held-out members; resolve rights, version, digest, observed input fields, ground truth and exposure/group overlap before assignment.",
@@ -23,8 +23,27 @@
       "source_and_evidence": "https://doi.org/10.5061/dryad.n2z34tn5q · INTEGRATED_SYSTEM_BENCHMARK_20261203.md",
       "limitation": "No measured height or independent footfall/cadence; full 19-person cross-device roster",
       "role": "historical_development_or_scoped_evidence",
-      "local_presence": "not_rechecked",
-      "independent_eligibility": "not_approved"
+      "local_presence": "ready_scoped_exposed",
+      "independent_eligibility": "not_approved",
+      "local_audit": {
+        "status": "READY_SCOPED_EXPOSED",
+        "valid_units": 203,
+        "split": "historical_exposed_development",
+        "source_path": "caramaschi_dryad_2024/Data.zip",
+        "independent_eligible": false,
+        "unit": "measured_walk_tracks",
+        "eligible_metrics": [
+          "walking_distance_mae",
+          "walking_distance_mape"
+        ],
+        "integrated_input_tracks": 146,
+        "partial_input_tracks": 57,
+        "reference": "independent trundle wheel",
+        "participants": 19,
+        "source_sha256": "6b99cfd72b4917ac38464186d6b0ce1ad11a6c9da2709602993d2f5d2bbcee63",
+        "version": "Dryad v6",
+        "limitation": "Full event replay only on integrated tracks"
+      }
     },
     {
       "dataset": "TU Wien Walking",
@@ -34,8 +53,44 @@
       "source_and_evidence": "https://doi.org/10.48436/y6gxm-6mg51 · POST_IMPLEMENTATION_VALIDATION_20261203.md",
       "limitation": "No synchronized native pedometer or whole-body stop truth",
       "role": "historical_development_or_scoped_evidence",
-      "local_presence": "not_rechecked",
-      "independent_eligibility": "not_approved"
+      "local_presence": "ready_scoped_exposed",
+      "independent_eligibility": "not_approved",
+      "local_audit": {
+        "status": "READY_SCOPED_EXPOSED",
+        "valid_units": 10,
+        "split": "historical_exposed_development",
+        "source_path": "tu_wien_scientific",
+        "independent_eligible": false,
+        "unit": "paired_phone_rtk_windows",
+        "eligible_metrics": [
+          "walking_distance_mae",
+          "walking_distance_mape"
+        ],
+        "reference": "independent phase RTK trajectory",
+        "local_file_sha256": {
+          "tu_wien_scientific/Pixel_7_Pro/dataset_31/raw_gps.csv": "abb91901e1bc797b8d996e5f0667b8941a33d612a3bbe205aeb61489c5ce5125",
+          "tu_wien_scientific/Pixel_7_Pro/dataset_31/truth.csv": "0a3554eb6c1b6050764e6f66babc85a9779465170ece0792ad66e56f8738d640",
+          "tu_wien_scientific/Pixel_7_Pro/dataset_32/raw_gps.csv": "bf3c9007ea2bc988df9a99138d6b384c788bb3ae48cf640364dfc01d1a6a5ded",
+          "tu_wien_scientific/Pixel_7_Pro/dataset_32/truth.csv": "a237eb161de90855c50d4b748e09c91d55a4e7ef66da30ff9070cb565e86ae72",
+          "tu_wien_scientific/Pixel_7_Pro/dataset_33/raw_gps.csv": "2d357e85fc32ef5886010b6d8bc1a62679c4efc5aa68ffb47354dfe8b6257b7a",
+          "tu_wien_scientific/Pixel_7_Pro/dataset_33/truth.csv": "3bb00f9135c2f2f7b3593ac218f10486d16319129bdbfd5ab430206cd8d9193f",
+          "tu_wien_scientific/Pixel_7_Pro/dataset_34/raw_gps.csv": "14daa74e24476fc1b77f21defb1834d9a22e73b7e6d296e6c639506679c6a9c3",
+          "tu_wien_scientific/Pixel_7_Pro/dataset_34/truth.csv": "94690a5583cbb56f1b0c28ab3a21d3ea6cbc0a18aca5b79de5329032a1ea21a7",
+          "tu_wien_scientific/Pixel_7_Pro/dataset_35/raw_gps.csv": "faa4913b4e930d5a0cadd82e6acc34e68007ff108a18c5ae6d1d5334a6495dd5",
+          "tu_wien_scientific/Pixel_7_Pro/dataset_35/truth.csv": "835e2c3c11f2fb462613bf98d947511be8807bbadf106b782e9a2e3b915e3b67",
+          "tu_wien_scientific/Pixel_9a/dataset_31/raw_gps.csv": "5bf5c2c5966251f6f70706dc96abae2e408f710053dbfdedab846b7c7d56ae31",
+          "tu_wien_scientific/Pixel_9a/dataset_31/truth.csv": "0a3554eb6c1b6050764e6f66babc85a9779465170ece0792ad66e56f8738d640",
+          "tu_wien_scientific/Pixel_9a/dataset_32/raw_gps.csv": "643a28142e47cf7a7c53dd0932c98c806d4dd43c4307e95ef42895aec160b80e",
+          "tu_wien_scientific/Pixel_9a/dataset_32/truth.csv": "2c03483f0b0db4675686281e41f02f6de6dd28f324367d9370bf7df6990d0fbe",
+          "tu_wien_scientific/Pixel_9a/dataset_33/raw_gps.csv": "2632185f4fa0c91407c892a6f0f53cb071d8caf4a31d870dda29d815dbee13af",
+          "tu_wien_scientific/Pixel_9a/dataset_33/truth.csv": "3bb00f9135c2f2f7b3593ac218f10486d16319129bdbfd5ab430206cd8d9193f",
+          "tu_wien_scientific/Pixel_9a/dataset_34/raw_gps.csv": "61d29f56bbfc4abb799aa884955bbce2af51b4423f3d459039e54b37f872e498",
+          "tu_wien_scientific/Pixel_9a/dataset_34/truth.csv": "fa93740be018665055e9f030cccb72a128b7f50ff1a0e31fc38038526496d8ff",
+          "tu_wien_scientific/Pixel_9a/dataset_35/raw_gps.csv": "2352a8e7193676d820e66054c3ec2ad5e72fd7d4778b7bda85260175b8a32ee1",
+          "tu_wien_scientific/Pixel_9a/dataset_35/truth.csv": "6bab58a22bbeb5fd4905a6d5e17478350dd5dc4c4ec1ad85cacb04048a3717cb"
+        },
+        "limitation": "Exposed 10 phone windows, no native pedometer or independent steps"
+      }
     },
     {
       "dataset": "TU Wien Cycling",
@@ -45,8 +100,25 @@
       "source_and_evidence": "https://doi.org/10.48436/0g1we-dm372 · INTEGRATED_CYCLING_BENCHMARK_20261203.md",
       "limitation": "Four phase phone windows on two distinct rides; correlated copies retained separately",
       "role": "historical_development_or_scoped_evidence",
-      "local_presence": "not_rechecked",
-      "independent_eligibility": "not_approved"
+      "local_presence": "ready_scoped_exposed",
+      "independent_eligibility": "not_approved",
+      "local_audit": {
+        "status": "READY_SCOPED_EXPOSED",
+        "valid_units": 14,
+        "split": "historical_exposed_development",
+        "source_path": "tu_wien_scenarios_20261117/bike_fix_reference_source.zip",
+        "independent_eligible": false,
+        "unit": "paired_reference_tier_views",
+        "eligible_metrics": [
+          "cycling_distance_mae",
+          "cycling_distance_mape"
+        ],
+        "phone_recordings": 10,
+        "independent_rides": 4,
+        "source_sha256": "f5d8e32d615ecda8f45fb5db8eed76dd5630803bb091f11b0a671851decd2238",
+        "reference": "independent phase or phase+code RTK trajectory",
+        "limitation": "Two correlated reference tiers per phone; 14 views are not 14 independent rides"
+      }
     },
     {
       "dataset": "CiTIUS",
@@ -56,8 +128,15 @@
       "source_and_evidence": "https://doi.org/10.3390/s20041189 · v2_locomotion/walking_oak_results_20261202.json",
       "limitation": "Two exposed pinned GitLab recordings returned empty directory listings and HTTP 404 for scoped archives; local normalized fixture unavailable. Protected split left unread",
       "role": "historical_development_or_scoped_evidence",
-      "local_presence": "not_rechecked",
-      "independent_eligibility": "not_approved"
+      "local_presence": "not_located",
+      "independent_eligibility": "not_approved",
+      "local_audit": {
+        "status": "NOT_LOCATED",
+        "valid_units": 0,
+        "split": "historical_exposed_development",
+        "source_path": null,
+        "independent_eligible": false
+      }
     },
     {
       "dataset": "SHL",
@@ -67,8 +146,80 @@
       "source_and_evidence": "https://doi.org/10.1109/ACCESS.2018.2858933 · INTEGRATED_RUNNING_BENCHMARK_20261203.md",
       "limitation": "Solved phone position is sensor input; no independent distance, native step/cadence or physical Auto-Pause onset truth",
       "role": "historical_development_or_scoped_evidence",
-      "local_presence": "not_rechecked",
-      "independent_eligibility": "not_approved"
+      "local_presence": "ready_scoped_exposed",
+      "independent_eligibility": "not_approved",
+      "local_audit": {
+        "status": "READY_SCOPED_EXPOSED",
+        "valid_units": 88,
+        "split": "historical_exposed_development",
+        "source_path": "shl_2018/replay-manifest.json",
+        "independent_eligible": false,
+        "unit": "labeled_running_windows",
+        "eligible_metrics": [
+          "environment_accuracy",
+          "macro_f1",
+          "iod_precision_recall"
+        ],
+        "source_recordings": 54,
+        "reference": "SHL activity/environment annotation",
+        "local_shard_sha256": {
+          "shl-001.jsonl": "4fe34b0ef725fc7983ce6c679c1586e105a81704133f4c3631c7cbd7b023f68c",
+          "shl-002.jsonl": "03e387ba99653867eac77aa4c542f5aa3769126da31d2f748972270d4ffbd54b",
+          "shl-003.jsonl": "68a1949bdde9157424e6dc5d153d1defd30066e4b53352afc08c801252490e6b",
+          "shl-004.jsonl": "f93cb75032ce7f4ca7eb39fc0f70b5d24e3b111ddbd0a25d4fa32e75332bdb7c",
+          "shl-005.jsonl": "84d8f3730618055770f023f931bba8df4879747eb6c9d15578d036fa0820db7f",
+          "shl-006.jsonl": "fcb9bb769f6f05375b29712796269b94cacc65269baf61308fb9471ebae7cf05",
+          "shl-007.jsonl": "ba76df4ae5b2b0c7f8b08d902b5b9019d79aa30f49f677f64321550b85c70bf4",
+          "shl-008.jsonl": "8296dbd4b3f32baba0e4d0d024f7aafef3a661eff5cde93826ce363d872baf06",
+          "shl-009.jsonl": "adc4e6709d20761d15794cc11fb22d0e438b373660fc366dc61199d9206dddb9",
+          "shl-010.jsonl": "c84aa8447e80a5b36d5662c578bd96ca6e842843df750382be723abb68c5172f",
+          "shl-011.jsonl": "1ed0c6cca0ebcbea6141aeabcc90eea041eff24cc0d4c2baec5933725c62d51f",
+          "shl-012.jsonl": "c68a4e780605353eb651887f8407718ef37c8458a4315cb0d37a9330d68d1bfe",
+          "shl-013.jsonl": "cad0684615e8ced2d4c16fedab9fa0616bd604e6b884110b87f7e073817234fa",
+          "shl-014.jsonl": "988b3cda4248bd916e1ec362552f77a3a10570d3a3b0db9110a44bee4a6a2478",
+          "shl-015.jsonl": "5ec228693f8a632f559b2e424af697da3e06f84f2de9cdb6ff18a2a79108a930",
+          "shl-016.jsonl": "5b95da123f9bfab6c5f93ce33e1dbbaa3b3fadba9c1af6ea9adb346e5265d0f8",
+          "shl-017.jsonl": "83035282f5c492005a240a380b0375ed8ccbd45e0310e9e25f50d1369aaee7fc",
+          "shl-018.jsonl": "1d953b9a9c4051ddee096d69bf778a0e336a28a10e6562f4bdc93953d03fc448",
+          "shl-019.jsonl": "b3585d830c938a5595695ffebca0dec3a4694db2bb88459aab25304749cef08e",
+          "shl-020.jsonl": "91a80b2c9f4cc787c74d990828fa7f3837096415050ceee9c396bf467c82ac72",
+          "shl-021.jsonl": "75b421bf2b093fde3f90e52975009321c6d69255cf68715db0f18b39ac21afe4",
+          "shl-022.jsonl": "b32a252e15c926a08dda9cc4a55a74427ce8a3c3f4ae83ac1169ab44b6fba2c1",
+          "shl-023.jsonl": "c01a7059854ec8a51d84a278e5825e4fd62d2037a5d866905f1913d96509b045",
+          "shl-024.jsonl": "46e91fc9f90a14dadd58723fa57780fa55cc4616e196e48d84a13b8800c6c774",
+          "shl-025.jsonl": "fa17d42d48c46b3ff4c1f5c59fdf3702944888c74a95facc829905b4602b1e91",
+          "shl-026.jsonl": "d848c6953979fd57491864e6c8da3194f75f5f84a709a2ec6f5880dc5f691657",
+          "shl-027.jsonl": "1e7be58cdb89b25ac9e5b24f146d9562bd2abfc4dccfe177c6c060314552cf2f",
+          "shl-028.jsonl": "ffa66a99917d7b86632f43bb825b3dfc9b42a1522ca6093b4f1b43521d844a4a",
+          "shl-029.jsonl": "affd719731e0687b55e8ab838a1d0186be200a70a4aa5981f27c8264971cf73f",
+          "shl-030.jsonl": "a138bb7cb8fb04e8a15bac976385412e8b8899e5429df7bbc90d64a4b6fbff2b",
+          "shl-031.jsonl": "ae0f1b5aeec21a8aa01cd184465a9aa3a8602108c8315de9a5e7682b7de265b7",
+          "shl-032.jsonl": "e2b5a48338d9aa11a5ee048a3d63f4b30d262c05608cde350bdef2d1efb927fe",
+          "shl-033.jsonl": "434d6f57169a011c917dd380336623a879c2468bd3035f7c1a43e45d682195ef",
+          "shl-034.jsonl": "e58939dba844ade526d34d8cb945c5c5222f0238fc29d1b3ccb35868f9405d19",
+          "shl-035.jsonl": "ebee162c95d60e79721d4b3b4f23ea489322f3d0f5d70e131ab34d0c3c5412c6",
+          "shl-036.jsonl": "2a2a0c51a1e01cb98573c72f26ca0bdb6df7bb357f9664a6a09401eac15a231f",
+          "shl-037.jsonl": "2f900a4765b29f21fee66df9257af967b7f2cdcd88e3d934422864887b54678e",
+          "shl-038.jsonl": "39bbba5833802df5f0df0ca3e3cac6515c68ab6ddfa328d1ea41faa17cbb168e",
+          "shl-039.jsonl": "ff7fbb1fd6ca68c95007c962d73553bdfdb681d486d2909863d571f8a5fdac27",
+          "shl-040.jsonl": "f819813c74eadac1a682067dee2205b8ff49bbefeb66278f2966c1dbc24d7818",
+          "shl-041.jsonl": "49199640d07014795cb1c2c74239f2a25972c49c7d21e4ca5bb2f20962650b55",
+          "shl-042.jsonl": "35bddad03bb27ab76566f8694fae82e3eb89b3c1a44d12d5ac22d0090ca46f6f",
+          "shl-043.jsonl": "72498e71d3fb24f023146a12fe5e0658c8b0482665f3af3444d913408d22f322",
+          "shl-044.jsonl": "bbb09eef78bff00e258b561180b0d0080cd68f1ff0b847941eb57c8378cd73fe",
+          "shl-045.jsonl": "e6e471234f935eaab7ab0fbd5767578be4fe63781e6103e23523ec5eafe2f2da",
+          "shl-046.jsonl": "a32a6492ad82f07a0c4dcf6d6a0085f8088fc58e7ef8368cb7744d4d764d2c7b",
+          "shl-047.jsonl": "9de214d9b667e18c8f8dedf0bd5ca4a0225333faa5ee00fd67dd039fa91161ab",
+          "shl-048.jsonl": "5742f64c80cb360f583f82906f2d9b99e7c96f2a4e07c7022801e9687667af9f",
+          "shl-049.jsonl": "287567e5c15b5beaf7adbc89d062ed2b8db315222f18275e3e30da08aef3ea6c",
+          "shl-050.jsonl": "4de039b5c13cf1d620898862599ff9e3f67ded8d3e6a84105ea339799869deb7",
+          "shl-051.jsonl": "af871b9b4565b83f888acf2cb81bc3f15595f74a95a367c1dab02b92303704a2",
+          "shl-052.jsonl": "a12d1703070c0a31cc4d81fe99d52f7ccdf3026b89dfcce3620c79a4330871a2",
+          "shl-053.jsonl": "338e19c4e0bcca0b847cc891514f3ad9d86cf33f47910389dcfe097272758410",
+          "shl-054.jsonl": "ad075347928f3427aee7505322395a9256337ff528cfb86821a1500fb1ced279"
+        },
+        "limitation": "No independent distance, native steps or transition instant ground truth"
+      }
     },
     {
       "dataset": "OxIOD Running",
@@ -78,8 +229,15 @@
       "source_and_evidence": "https://arxiv.org/abs/1809.07491 · INTEGRATED_RUNNING_BENCHMARK_20261203.md",
       "limitation": "Raw phone IMU is unsynchronized to ground truth and has no GNSS/native counter; no trajectory/step accuracy scoring",
       "role": "historical_development_or_scoped_evidence",
-      "local_presence": "not_rechecked",
-      "independent_eligibility": "not_approved"
+      "local_presence": "present_unverified",
+      "independent_eligibility": "not_approved",
+      "local_audit": {
+        "status": "PRESENT_UNVERIFIED",
+        "valid_units": 0,
+        "split": "historical_exposed_development",
+        "source_path": "oxiod_running_2_0/Oxford Inertial Odometry Dataset/running/data1",
+        "independent_eligible": false
+      }
     },
     {
       "dataset": "ShakeUnlock",
@@ -89,8 +247,15 @@
       "source_and_evidence": "https://usmile.at/downloads · WP09_RESULTS_20261201.md",
       "limitation": "Source-negative gait stress only; Running Xu counts stay observational; native-only absent on archive",
       "role": "historical_development_or_scoped_evidence",
-      "local_presence": "not_rechecked",
-      "independent_eligibility": "not_approved"
+      "local_presence": "present_unverified",
+      "independent_eligibility": "not_approved",
+      "local_audit": {
+        "status": "PRESENT_UNVERIFIED",
+        "valid_units": 0,
+        "split": "historical_exposed_development",
+        "source_path": "shakeunlock_2014",
+        "independent_eligible": false
+      }
     },
     {
       "dataset": "ULISS",
@@ -100,8 +265,15 @@
       "source_and_evidence": "https://doi.org/10.57745/ZCBIIB · WP14_TARGETED_CLOSURE_20261201.md",
       "limitation": "Local ground truth frame has no verified absolute coordinate transform for this Record benchmark; foot intervals are not a native counter stream",
       "role": "historical_development_or_scoped_evidence",
-      "local_presence": "not_rechecked",
-      "independent_eligibility": "not_approved"
+      "local_presence": "present_unverified",
+      "independent_eligibility": "not_approved",
+      "local_audit": {
+        "status": "PRESENT_UNVERIFIED",
+        "valid_units": 0,
+        "split": "historical_exposed_development",
+        "source_path": "uliss_zcbiib",
+        "independent_eligible": false
+      }
     },
     {
       "dataset": "PedROAM",
@@ -111,8 +283,15 @@
       "source_and_evidence": "https://github.com/IPNL-POLYU/PedROAM-Dataset · P0_RESEARCH_REGISTRY_20261130.md",
       "limitation": "One session group; no truth that all locomotion is exercise Walking; measurement labels of other features remain unavailable",
       "role": "historical_development_or_scoped_evidence",
-      "local_presence": "not_rechecked",
-      "independent_eligibility": "not_approved"
+      "local_presence": "present_unverified",
+      "independent_eligibility": "not_approved",
+      "local_audit": {
+        "status": "PRESENT_UNVERIFIED",
+        "valid_units": 0,
+        "split": "historical_exposed_development",
+        "source_path": "pedroam",
+        "independent_eligible": false
+      }
     },
     {
       "dataset": "Hervanta",
@@ -122,8 +301,15 @@
       "source_and_evidence": "https://zenodo.org/records/8340005 · WP05_RESULTS_20261201.md",
       "limitation": "Three phones on one control; no stationary false pedometer count authority or stop onset truth",
       "role": "historical_development_or_scoped_evidence",
-      "local_presence": "not_rechecked",
-      "independent_eligibility": "not_approved"
+      "local_presence": "present_unverified",
+      "independent_eligibility": "not_approved",
+      "local_audit": {
+        "status": "PRESENT_UNVERIFIED",
+        "valid_units": 0,
+        "split": "historical_exposed_development",
+        "source_path": "grenier_hervanta_20261130/hervanta-selected.zip",
+        "independent_eligible": false
+      }
     },
     {
       "dataset": "Oxford WPD",
@@ -133,8 +319,15 @@
       "source_and_evidence": "https://doi.org/10.1109/EMBC.2018.8513319 · WP10_RESULTS_20261201.md",
       "limitation": "Two people; Android hardware column is observation, ground-truth column is evaluator-only",
       "role": "historical_development_or_scoped_evidence",
-      "local_presence": "not_rechecked",
-      "independent_eligibility": "not_approved"
+      "local_presence": "present_unverified",
+      "independent_eligibility": "not_approved",
+      "local_audit": {
+        "status": "PRESENT_UNVERIFIED",
+        "valid_units": 0,
+        "split": "historical_exposed_development",
+        "source_path": "oxford_wpd_validation_20261118/validation",
+        "independent_eligible": false
+      }
     },
     {
       "dataset": "Cambridge",
@@ -144,8 +337,15 @@
       "source_and_evidence": "https://doi.org/10.1145/2493432.2493449 · WP07_RESULTS_20261201.md",
       "limitation": "Original paper's smaller exact comparison roster differs; no native counter",
       "role": "historical_development_or_scoped_evidence",
-      "local_presence": "not_rechecked",
-      "independent_eligibility": "not_approved"
+      "local_presence": "present_unverified",
+      "independent_eligibility": "not_approved",
+      "local_audit": {
+        "status": "PRESENT_UNVERIFIED",
+        "valid_units": 0,
+        "split": "historical_exposed_development",
+        "source_path": "brajdic_harle_2013",
+        "independent_eligible": false
+      }
     },
     {
       "dataset": "PedEval",
@@ -155,8 +355,15 @@
       "source_and_evidence": "https://cecas.clemson.edu/~ahoover/pedometer/ · DATASET_RECONCILIATION.md",
       "limitation": "Published and archive count disagreement retained; raw source outside repository",
       "role": "historical_development_or_scoped_evidence",
-      "local_presence": "not_rechecked",
-      "independent_eligibility": "not_approved"
+      "local_presence": "not_located",
+      "independent_eligibility": "not_approved",
+      "local_audit": {
+        "status": "NOT_LOCATED",
+        "valid_units": 0,
+        "split": "historical_exposed_development",
+        "source_path": null,
+        "independent_eligible": false
+      }
     },
     {
       "dataset": "CIOD",
@@ -166,8 +373,30 @@
       "source_and_evidence": "https://www.repository.cam.ac.uk/items/7e5b7161-c3a9-465a-8595-c04cb356ecfa · WP13_RESULTS_20261201.md",
       "limitation": "No matched exercise Record authorities, native iOS positioning/pressure and some transport channels missing",
       "role": "historical_development_or_scoped_evidence",
-      "local_presence": "not_rechecked",
-      "independent_eligibility": "not_approved"
+      "local_presence": "ready_scoped_exposed",
+      "independent_eligibility": "not_approved",
+      "local_audit": {
+        "status": "READY_SCOPED_EXPOSED",
+        "valid_units": 85,
+        "split": "historical_exposed_development",
+        "source_path": "ciod/Data_Supporting_IOD_DL_MTSC_JIoT.csv",
+        "independent_eligible": false,
+        "unit": "recordings",
+        "eligible_metrics": [
+          "environment_accuracy",
+          "macro_f1",
+          "iod_precision_recall"
+        ],
+        "labeled_rows": 1473287,
+        "label_counts": {
+          "1.0": 913917,
+          "0.0": 559370
+        },
+        "source_md5": "c44eb2fee44d853fed9c8b0f4ba1c42b",
+        "source_sha256": "46da63af4ee24190f7db0524a1ae3b8d685a11078548c8ece4489b1a751abfe1",
+        "reference": "author indoor/outdoor label",
+        "limitation": "No physical timestamps or doorway-event truth; offline feature classifier only"
+      }
     },
     {
       "dataset": "HAR-PMD",
@@ -177,8 +406,29 @@
       "source_and_evidence": "https://zenodo.org/records/7939223 · WP13_RESULTS_20261201.md",
       "limitation": "Epoch input and context labels are not raw asynchronous workout sessions",
       "role": "historical_development_or_scoped_evidence",
-      "local_presence": "not_rechecked",
-      "independent_eligibility": "not_approved"
+      "local_presence": "ready_scoped_exposed",
+      "independent_eligibility": "not_approved",
+      "local_audit": {
+        "status": "READY_SCOPED_EXPOSED",
+        "valid_units": 52,
+        "split": "historical_exposed_development",
+        "source_path": "har_pmd/public_iod_epochs.csv",
+        "independent_eligible": false,
+        "unit": "recordings",
+        "eligible_metrics": [
+          "environment_accuracy",
+          "macro_f1",
+          "iod_precision_recall"
+        ],
+        "labeled_rows": 31250,
+        "label_counts": {
+          "indoor": 15624,
+          "outdoor": 15626
+        },
+        "normalized_source_sha256": "ca1b6f159d60dbf97dc39c032b1826420e2ca72a8d6563a18d0917441df50bd7",
+        "reference": "existing annotated scene/route context",
+        "limitation": "Normalized epochs; not complete asynchronous phone workout or measured transition truth"
+      }
     },
     {
       "dataset": "ADVIO",
@@ -188,8 +438,29 @@
       "source_and_evidence": "https://doi.org/10.5281/zenodo.1320824 · WP13_RESULTS_20261201.md",
       "limitation": "Mixed-doorway references are not independent exercise-transition labels",
       "role": "historical_development_or_scoped_evidence",
-      "local_presence": "not_rechecked",
-      "independent_eligibility": "not_approved"
+      "local_presence": "ready_scoped_exposed",
+      "independent_eligibility": "not_approved",
+      "local_audit": {
+        "status": "READY_SCOPED_EXPOSED",
+        "valid_units": 8,
+        "split": "historical_exposed_development",
+        "source_path": "advio/public_iod_epochs.csv",
+        "independent_eligible": false,
+        "unit": "recordings",
+        "eligible_metrics": [
+          "environment_accuracy",
+          "macro_f1",
+          "iod_precision_recall"
+        ],
+        "labeled_rows": 1619,
+        "label_counts": {
+          "indoor": 406,
+          "outdoor": 1213
+        },
+        "normalized_source_sha256": "0722119aa3de3ecd9a156b584bdc1b8c02923e612cb259de117eb9acdb0bdd6b",
+        "reference": "existing annotated scene/route context",
+        "limitation": "Normalized epochs; not complete asynchronous phone workout or measured transition truth"
+      }
     },
     {
       "dataset": "HAPT",
@@ -199,8 +470,15 @@
       "source_and_evidence": "https://archive.ics.uci.edu/dataset/341/smartphone+based+recognition+of+human+activities+and+postural+transitions · WP09_RESULTS_20261201.md",
       "limitation": "No genuine fix/counter and no exercise step/precise auto-pause event definition; retained scoped evidence",
       "role": "historical_development_or_scoped_evidence",
-      "local_presence": "not_rechecked",
-      "independent_eligibility": "not_approved"
+      "local_presence": "present_unverified",
+      "independent_eligibility": "not_approved",
+      "local_audit": {
+        "status": "PRESENT_UNVERIFIED",
+        "valid_units": 0,
+        "split": "historical_exposed_development",
+        "source_path": "hapt",
+        "independent_eligible": false
+      }
     },
     {
       "dataset": "STAGA",
@@ -210,8 +488,15 @@
       "source_and_evidence": "https://osf.io/34sft/ · WP12_RESULTS_20261201.md",
       "limitation": "Coarse diary and slow fixes are not equivalent button or exercise pause labels",
       "role": "historical_development_or_scoped_evidence",
-      "local_presence": "not_rechecked",
-      "independent_eligibility": "not_approved"
+      "local_presence": "present_unverified",
+      "independent_eligibility": "not_approved",
+      "local_audit": {
+        "status": "PRESENT_UNVERIFIED",
+        "valid_units": 0,
+        "split": "historical_exposed_development",
+        "source_path": "staga",
+        "independent_eligible": false
+      }
     },
     {
       "dataset": "SnapperGPS",
@@ -221,8 +506,15 @@
       "source_and_evidence": "https://ora.ox.ac.uk/objects/uuid%3Acf48364c-c837-4dbd-b615-982eb6eb7aff · CYCLING_GNSS_SNAPPERGPS_BENCHMARK_20261119.md",
       "limitation": "No actual phone-style horizontal accuracy/source metadata; no fabricated quality for Record admission",
       "role": "historical_development_or_scoped_evidence",
-      "local_presence": "not_rechecked",
-      "independent_eligibility": "not_approved"
+      "local_presence": "present_unverified",
+      "independent_eligibility": "not_approved",
+      "local_audit": {
+        "status": "PRESENT_UNVERIFIED",
+        "valid_units": 0,
+        "split": "historical_exposed_development",
+        "source_path": "snappergps_cycling_20261119",
+        "independent_eligible": false
+      }
     },
     {
       "dataset": "SLEDataset2",
@@ -232,8 +524,15 @@
       "source_and_evidence": "https://github.com/repositoryadmin/SLERepository/tree/master/SLEDataset2 · WP11_RESULTS_20261201.md",
       "limitation": "Training source and inertial reference; lacks equipped phone native count and full ownership support",
       "role": "historical_development_or_scoped_evidence",
-      "local_presence": "not_rechecked",
-      "independent_eligibility": "not_approved"
+      "local_presence": "present_unverified",
+      "independent_eligibility": "not_approved",
+      "local_audit": {
+        "status": "PRESENT_UNVERIFIED",
+        "valid_units": 0,
+        "split": "historical_exposed_development",
+        "source_path": "sle_research_2026",
+        "independent_eligible": false
+      }
     },
     {
       "dataset": "RBDS",
@@ -243,8 +542,15 @@
       "source_and_evidence": "https://doi.org/10.6084/m9.figshare.4543435.v5 · WP11_RESULTS_20261201.md",
       "limitation": "No synchronized platform phone counter/pose, hence not used as a surrogate Running stream",
       "role": "historical_development_or_scoped_evidence",
-      "local_presence": "not_rechecked",
-      "independent_eligibility": "not_approved"
+      "local_presence": "present_unverified",
+      "independent_eligibility": "not_approved",
+      "local_audit": {
+        "status": "PRESENT_UNVERIFIED",
+        "valid_units": 0,
+        "split": "historical_exposed_development",
+        "source_path": "rbds_research_2026",
+        "independent_eligible": false
+      }
     },
     {
       "dataset": "Xu author",
@@ -254,8 +560,15 @@
       "source_and_evidence": "https://doi.org/10.3390/rs14122926 · WP08_WP09_NOISE_CONTRAST_RESULTS_20261201.md",
       "limitation": "Reference count is not native input and Xu cannot be promoted into metric authority",
       "role": "historical_development_or_scoped_evidence",
-      "local_presence": "not_rechecked",
-      "independent_eligibility": "not_approved"
+      "local_presence": "present_unverified",
+      "independent_eligibility": "not_approved",
+      "local_audit": {
+        "status": "PRESENT_UNVERIFIED",
+        "valid_units": 0,
+        "split": "historical_exposed_development",
+        "source_path": "xu_step_counting_20261118",
+        "independent_eligible": false
+      }
     },
     {
       "dataset": "MotionSense",
@@ -265,8 +578,15 @@
       "source_and_evidence": "https://github.com/mmalekzadeh/motion-sense · v2_locomotion/COMPONENT_BENCHMARK_RESULTS.md",
       "limitation": "Pocket placement and annotation scope do not supply exercise Record source/metric truth",
       "role": "historical_development_or_scoped_evidence",
-      "local_presence": "not_rechecked",
-      "independent_eligibility": "not_approved"
+      "local_presence": "not_located",
+      "independent_eligibility": "not_approved",
+      "local_audit": {
+        "status": "NOT_LOCATED",
+        "valid_units": 0,
+        "split": "historical_exposed_development",
+        "source_path": null,
+        "independent_eligible": false
+      }
     },
     {
       "dataset": "Seattle",
@@ -276,8 +596,15 @@
       "source_and_evidence": "https://doi.org/10.1145/1653771.1653818 · PUBLISHED_METHOD_BENCHMARK_20261128.md",
       "limitation": "Moving road vehicle and graph reference are outside eligible fitness mode",
       "role": "historical_development_or_scoped_evidence",
-      "local_presence": "not_rechecked",
-      "independent_eligibility": "not_approved"
+      "local_presence": "present_unverified",
+      "independent_eligibility": "not_approved",
+      "local_audit": {
+        "status": "PRESENT_UNVERIFIED",
+        "valid_units": 0,
+        "split": "historical_exposed_development",
+        "source_path": "newson_krumm_seattle",
+        "independent_eligible": false
+      }
     },
     {
       "dataset": "Verisense",
@@ -287,8 +614,15 @@
       "source_and_evidence": "https://doi.org/10.3390/s22176368 · PUBLISHED_METHOD_BENCHMARK_20261128.md",
       "limitation": "No comparable phone capture contract",
       "role": "historical_development_or_scoped_evidence",
-      "local_presence": "not_rechecked",
-      "independent_eligibility": "not_approved"
+      "local_presence": "not_located",
+      "independent_eligibility": "not_approved",
+      "local_audit": {
+        "status": "NOT_LOCATED",
+        "valid_units": 0,
+        "split": "historical_exposed_development",
+        "source_path": null,
+        "independent_eligible": false
+      }
     },
     {
       "dataset": "OpenShoe",
@@ -298,8 +632,15 @@
       "source_and_evidence": "https://doi.org/10.1109/TBME.2010.2060723 · PUBLISHED_METHOD_BENCHMARK_20261128.md",
       "limitation": "Foot ZUPT stance is not a stationary phone or participant stop",
       "role": "historical_development_or_scoped_evidence",
-      "local_presence": "not_rechecked",
-      "independent_eligibility": "not_approved"
+      "local_presence": "not_located",
+      "independent_eligibility": "not_approved",
+      "local_audit": {
+        "status": "NOT_LOCATED",
+        "valid_units": 0,
+        "split": "historical_exposed_development",
+        "source_path": null,
+        "independent_eligible": false
+      }
     },
     {
       "dataset": "SignAlign",
@@ -309,8 +650,15 @@
       "source_and_evidence": "https://doi.org/10.1109/PerCom67906.2026.11524343 · INTEGRATED_CYCLING_BENCHMARK_20261203.md",
       "limitation": "No registered complete stream/reference join with suitable accuracy",
       "role": "historical_development_or_scoped_evidence",
-      "local_presence": "not_rechecked",
-      "independent_eligibility": "not_approved"
+      "local_presence": "not_located",
+      "independent_eligibility": "not_approved",
+      "local_audit": {
+        "status": "NOT_LOCATED",
+        "valid_units": 0,
+        "split": "historical_exposed_development",
+        "source_path": null,
+        "independent_eligible": false
+      }
     }
   ],
   "new_or_gap_candidates": [
@@ -323,7 +671,41 @@
       "observations": "phone motion bursts, magnetometer, location and context labels from 60 users",
       "reference": "self-reported context labels; verify exact indoor/outdoor label mapping and missingness",
       "scope": "classification at minute-scale only",
-      "blocker": "raw access/terms and required classifier channels not verified; no seconds-scale switching claim; no position ground truth"
+      "blocker": "raw access/terms and required classifier channels not verified; no seconds-scale switching claim; no position ground truth",
+      "acquisition_audit": {
+        "checked_utc_date": "2026-12-05",
+        "status": "METADATA_VERIFIED_UNPINNED_HASH",
+        "record": null,
+        "doi": null,
+        "license": "public_download_and_use_with_original_paper_citation",
+        "ground_truth_verified": false,
+        "replay_verified": false,
+        "independent_eligible": false,
+        "files": [
+          {
+            "name": "ExtraSensory.per_uuid_features_labels.zip",
+            "size_bytes": null,
+            "publisher_size_bytes": 225374973,
+            "publisher_md5": null,
+            "publisher_sha256": null,
+            "sha256": null,
+            "status": "METADATA_ONLY",
+            "publisher_etag": "\"d6ef2fd-55036bf8f1954\"",
+            "publisher_last_modified": "Tue, 23 May 2017 20:22:35 GMT"
+          },
+          {
+            "name": "cv5Folds.zip",
+            "size_bytes": 10803,
+            "publisher_size_bytes": 10803,
+            "publisher_md5": null,
+            "publisher_sha256": null,
+            "sha256": "66183635452d8c1b250b570fba3000296bf29e4d54eda6af270d2b4f5a3b9ee6",
+            "status": "LOCAL_SHA256_AND_ZIP_CRC_VERIFIED",
+            "publisher_etag": "\"2a33-54fd354f43903\"",
+            "publisher_last_modified": "Thu, 18 May 2017 21:46:05 GMT"
+          }
+        ]
+      }
     },
     {
       "id": "TAMPERE_NANTES_2024",
@@ -340,7 +722,30 @@
         "publisher_md5": "45b7b1e3893609bc219b57a7f75dee27",
         "license": "CC BY 4.0"
       },
-      "blocker": "archive not downloaded; prior overlap with ULISS/Mimir and labels must be checked"
+      "blocker": "archive not downloaded; prior overlap with ULISS/Mimir and labels must be checked",
+      "acquisition_audit": {
+        "checked_utc_date": "2026-12-05",
+        "status": "METADATA_VERIFIED",
+        "record": "12566912",
+        "doi": "10.5281/zenodo.12566912",
+        "license": "cc-by-4.0",
+        "ground_truth_verified": false,
+        "replay_verified": false,
+        "independent_eligible": false,
+        "files": [
+          {
+            "name": "Android_GNSS_Dataset_Nantes.zip",
+            "size_bytes": 5596780847,
+            "publisher_size_bytes": null,
+            "publisher_md5": "45b7b1e3893609bc219b57a7f75dee27",
+            "publisher_sha256": null,
+            "sha256": null,
+            "status": "METADATA_ONLY",
+            "publisher_etag": null,
+            "publisher_last_modified": null
+          }
+        ]
+      }
     },
     {
       "id": "MOBILE_GVIO_V1",
@@ -422,7 +827,30 @@
         "size": "294.4 MB",
         "publisher_md5": "9c15e88766bf6044b6b80537ae3b7f3d"
       },
-      "blocker": "license, exact channels, scene boundaries, exposure and file-level eligibility not yet verified; floor transitions are not indoor/outdoor transitions; sparse checkpoints cannot be treated as continuous distance truth"
+      "blocker": "license, exact channels, scene boundaries, exposure and file-level eligibility not yet verified; floor transitions are not indoor/outdoor transitions; sparse checkpoints cannot be treated as continuous distance truth",
+      "acquisition_audit": {
+        "checked_utc_date": "2026-12-05",
+        "status": "METADATA_VERIFIED",
+        "record": "5948678",
+        "doi": "10.5281/zenodo.5948678",
+        "license": "cc-by-4.0",
+        "ground_truth_verified": false,
+        "replay_verified": false,
+        "independent_eligible": false,
+        "files": [
+          {
+            "name": "2021_IPIN_Competition_Track03.zip",
+            "size_bytes": 294367376,
+            "publisher_size_bytes": null,
+            "publisher_md5": "9c15e88766bf6044b6b80537ae3b7f3d",
+            "publisher_sha256": null,
+            "sha256": null,
+            "status": "METADATA_ONLY",
+            "publisher_etag": null,
+            "publisher_last_modified": null
+          }
+        ]
+      }
     },
     {
       "id": "IPIN2023_TRACK3",
@@ -432,7 +860,30 @@
       "observations": "54 training, 4 validation, 2 blind scoring trials",
       "reference": "two ground-truth CSVs",
       "scope": "indoor navigation stress; classification only for documented scene labels",
-      "blocker": "archive and scene labels/coverage, license and device groups unverified"
+      "blocker": "archive and scene labels/coverage, license and device groups unverified",
+      "acquisition_audit": {
+        "checked_utc_date": "2026-12-05",
+        "status": "METADATA_VERIFIED",
+        "record": "8362205",
+        "doi": "10.5281/zenodo.8362205",
+        "license": "cc-by-4.0",
+        "ground_truth_verified": false,
+        "replay_verified": false,
+        "independent_eligible": false,
+        "files": [
+          {
+            "name": "2023_IPIN_Competition_Track03.zip",
+            "size_bytes": 99458898,
+            "publisher_size_bytes": null,
+            "publisher_md5": "6b29fe32c3c7bd1e7361b605b33d32ae",
+            "publisher_sha256": null,
+            "sha256": null,
+            "status": "METADATA_ONLY",
+            "publisher_etag": null,
+            "publisher_last_modified": null
+          }
+        ]
+      }
     },
     {
       "id": "IPIN2025_TRACK3",
@@ -447,7 +898,30 @@
         "size": "148.3 MB",
         "publisher_md5": "e2d7c6101e9565d857abf228d52c93f4"
       },
-      "blocker": "metadata only; full page access failed, archive/license/labels unverified"
+      "blocker": "metadata only; full page access failed, archive/license/labels unverified",
+      "acquisition_audit": {
+        "checked_utc_date": "2026-12-05",
+        "status": "METADATA_VERIFIED",
+        "record": "17087349",
+        "doi": "10.5281/zenodo.17087349",
+        "license": "cc-by-4.0",
+        "ground_truth_verified": false,
+        "replay_verified": false,
+        "independent_eligible": false,
+        "files": [
+          {
+            "name": "2025_IPIN_Competition_Track03.zip",
+            "size_bytes": 148299059,
+            "publisher_size_bytes": null,
+            "publisher_md5": "e2d7c6101e9565d857abf228d52c93f4",
+            "publisher_sha256": null,
+            "sha256": null,
+            "status": "METADATA_ONLY",
+            "publisher_etag": null,
+            "publisher_last_modified": null
+          }
+        ]
+      }
     },
     {
       "id": "IDOL_CMU",
@@ -473,7 +947,52 @@
           "publisher_md5": "ed0743f9fb3dbc05938713eba266231a"
         }
       ],
-      "blocker": "license, archive, participant overlap and feature compatibility to verify; never score two-class accuracy on indoor-only set as full classification"
+      "blocker": "license, archive, participant overlap and feature compatibility to verify; never score two-class accuracy on indoor-only set as full classification",
+      "acquisition_audit": {
+        "checked_utc_date": "2026-12-05",
+        "status": "METADATA_VERIFIED",
+        "record": "4484093",
+        "doi": "10.5281/zenodo.4484093",
+        "license": "cc-by-4.0",
+        "ground_truth_verified": false,
+        "replay_verified": false,
+        "independent_eligible": false,
+        "files": [
+          {
+            "name": "building3.zip",
+            "size_bytes": 259367888,
+            "publisher_size_bytes": null,
+            "publisher_md5": "ed0743f9fb3dbc05938713eba266231a",
+            "publisher_sha256": null,
+            "sha256": null,
+            "status": "METADATA_ONLY",
+            "publisher_etag": null,
+            "publisher_last_modified": null
+          },
+          {
+            "name": "building2.zip",
+            "size_bytes": 281164824,
+            "publisher_size_bytes": null,
+            "publisher_md5": "1ced63665db2c5dffc014f97d6efe66e",
+            "publisher_sha256": null,
+            "sha256": null,
+            "status": "METADATA_ONLY",
+            "publisher_etag": null,
+            "publisher_last_modified": null
+          },
+          {
+            "name": "building1.zip",
+            "size_bytes": 580418073,
+            "publisher_size_bytes": null,
+            "publisher_md5": "4e676daf04e1b3db2646af34f68cd487",
+            "publisher_sha256": null,
+            "sha256": null,
+            "status": "METADATA_ONLY",
+            "publisher_etag": null,
+            "publisher_last_modified": null
+          }
+        ]
+      }
     },
     {
       "id": "WUDATASET",
