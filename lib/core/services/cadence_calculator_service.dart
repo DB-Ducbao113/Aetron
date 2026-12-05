@@ -17,25 +17,28 @@ class _StepTimestampEntry {
 /// Provenance (WP-10 audit):
 /// - Formula `steps * 60 / dt` is a standard mathematical definition.
 /// - [windowDuration] (6 s), [kMinWindowDurationSec] (1.5 s), and
-///   [inactivityTimeout] (4 s) are Aetron engineering publication/freshness
-///   policies applied only when native hardware cadence is absent.
-/// - [kMaxCadenceSpm] is retained solely as a legacy diagnostic reference for
-///   benchmark comparison; instantaneous count-window cadence does not replace
-///   valid high-cadence rates with `0`.
+///   [inactivityTimeout] (4 s) are measurement-affecting interim observation
+///   window and timeout parameters (UNSOURCED — interim, Finding 10.02,
+///   EVIDENCE_GAP) applied only when native hardware cadence is absent: they
+///   directly alter the smoothing horizon, warm-up abstention vs rate
+///   availability boundary, and zero-transition latency.
+/// - Pure engineering publication/liveness rules live in
+///   `StepTrackingService` (`kSensorStaleThreshold` 15 s, `_kEmitThrottleMs`
+///   300 ms) alongside inactive diagnostic constant [kMaxCadenceSpm] (270.0 spm).
 ///   Average cadence uses the reported count and its matching duration.
 class CadenceCalculatorService {
-  /// Engineering freshness window for fallback count-window cadence (default 6 s).
+  /// Measurement-affecting interim trailing observation horizon (default 6 s; Finding 10.02).
   final Duration windowDuration;
 
-  /// Engineering inactivity timeout after which instantaneous cadence reports 0 (default 4 s).
+  /// Measurement-affecting interim inactivity latency before reporting 0 spm (default 4 s; Finding 10.02).
   final Duration inactivityTimeout;
 
   /// Legacy diagnostic ceiling (270 spm) retained for benchmark reporting only;
   /// no longer used to clamp or zero-out instantaneous cadence.
   static const double kMaxCadenceSpm = 270.0;
 
-  /// Minimum span (seconds) required by engineering policy before publishing a
-  /// fallback count-window rate.
+  /// Measurement-affecting interim minimum span (seconds) separating warm-up
+  /// unavailability (`null`) from finite fallback rate (Finding 10.02).
   static const double kMinWindowDurationSec = 1.5;
 
   final Queue<_StepTimestampEntry> _windowQueue = Queue<_StepTimestampEntry>();

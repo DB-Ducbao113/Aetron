@@ -4,16 +4,20 @@
   "runtime_pin_notes": "Adds CadenceCalculatorService.computeInstantCadenceOrNull and wires _hasInstantCadence into StepTrackingService.isCadenceAvailable; removes 270 spm false-zero suppression from live count-window cadence.",
   "scientific_vs_engineering_separation": {
     "scientific_definition": "rate_spm = round((steps * 60) / dt_sec) via CadenceCalculatorService.computeCountRateSpm; native hardware cadence via round(nativeCadenceStepsPerSec * 60) via sourceCadenceSpm.",
-    "engineering_publication_policy": {
+    "measurement_affecting_interim_observation_rules": {
       "window_duration_sec": 6,
       "min_window_duration_sec": 1.5,
       "inactivity_timeout_sec": 4,
-      "classification": "Aetron engineering freshness/publication policy (not scientific gait constants). Separated from native hardware scalar and whole-session average cadence.",
-      "delayed_batch_anchor_retention": "_windowQueue retains minimum 2 entries so delayed OS step batches arriving > 6s apart still compute a valid count/time rate."
+      "classification": "UNSOURCED — interim (Finding 10.02, EVIDENCE_GAP). Not pure engineering publication policy: 6 s alters smoothing horizon of measured rate, 1.5 s governs warm-up unavailability vs finite rate coverage, and 4 s governs stationary zero-transition latency when native hardware cadence is absent.",
+      "delayed_batch_anchor_retention": "_windowQueue retains minimum 2 entries so delayed OS step batches arriving > 6s apart still compute a valid count/time rate over their observed interval."
     },
-    "removed_or_isolated_policies": {
-      "kMaxCadenceSpm_270": "No longer replaces valid instantaneous cadence > 270 spm with 0; constant retained strictly as a legacy diagnostic benchmark field.",
-      "legacy_burst_gate_4_5_steps_per_sec": "Bypassed for native OS sources (iosCoreMotion, androidStepCounter, research adapters) in StepTrackingService; applies only to unbatched legacy mock/unknown/pedometerPlugin streams."
+    "pure_engineering_publication_and_liveness_rules": {
+      "sensor_stale_threshold_sec": 15,
+      "emit_throttle_ms": 300,
+      "kMaxCadenceSpm_270": "Inactive legacy diagnostic constant retained solely for wp10_cadence_selection_test benchmark comparison; zero runtime clamp effect."
+    },
+    "step_admission_burst_gate_isolated_from_cadence": {
+      "legacy_burst_gate_4_5_steps_per_sec": "UNSOURCED — interim (Finding 10.03, DEVICE_EVIDENCE) applied only to unbatched legacy mock/unknown/pedometerPlugin streams; bypassed by ordered iosCoreMotion, androidStepCounter, and research adapters."
     },
     "zero_vs_unavailable_contract": {
       "unavailable_states": [

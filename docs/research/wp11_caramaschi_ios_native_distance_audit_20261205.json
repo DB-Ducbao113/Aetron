@@ -1,0 +1,91 @@
+{
+  "task": "Caramaschi iOS Native Distance Audit",
+  "wp": "WP-11 / WP-14",
+  "protected_evaluation_opened": false,
+  "dataset": "tooling/data/caramaschi_dryad_2024/Data.zip",
+  "tracks_total_dataset": 203,
+  "ios_tracks_with_steps_csv_distance": 77,
+  "ios_total_steps_csv_rows": 9792,
+  "source_semantics": {
+    "field": "steps.csv:distance (alongside steps, startDate, endDate, ms; currentCadence absent)",
+    "author_readme_statement": "distance estimated by the smartphone (not to consider)",
+    "units_and_monotonicity": {
+      "units": "cumulative meters from CMPedometer query window startDate",
+      "null_or_negative_rows": 0,
+      "non_monotonic_distance_rows": 0,
+      "devices": {
+        "Apple iPhone11,8": 15,
+        "Apple iPhone13,2": 30,
+        "Apple iPhone14,4": 10,
+        "Apple iPhone12,8": 11,
+        "Apple iPhone6,2": 4,
+        "Apple iPhone12,1": 7
+      },
+      "all_tracks_placement_and_app": "100% hand held Timed Walk (77/77)"
+    },
+    "row0_baseline_phenomenon": {
+      "tracks_with_row0_distance_gt_2m": 77,
+      "row0_steps_always_1": true,
+      "row0_distance_m": {
+        "min": 2.463,
+        "median": 7.6,
+        "max": 14.4
+      },
+      "row0_startDate_le_0ms": 72,
+      "row0_startDate_gt_0ms": 5,
+      "implication": "Because Aetron NativeStepSensorAdapter/StepTrackingService initializes session baseline on the first received sample (_lastRawDistanceMeters = valid), subtracting d0 discards 2.46\u201314.40 m (median 7.60 m) that CMPedometer accumulated on step 1/pre-baseline query span."
+    }
+  },
+  "timing_and_delta_semantics": {
+    "ms_receipt_regressions": 0,
+    "endDate_regressions": 1,
+    "endDate_regression_examples": [
+      {
+        "track": "0_8",
+        "row": 1,
+        "prev_endDate_ms": 14446.0,
+        "curr_endDate_ms": 13446.0
+      }
+    ],
+    "rows_with_delta_steps_eq_0_and_delta_distance_gt_0": 47,
+    "rows_with_delta_steps_gt_0_and_delta_distance_eq_0": 12,
+    "cadence_field_present": false,
+    "pipeline_compatibility_note": "Confirmed empirical occurrence of delta_steps == 0 & delta_distance > 0 (47 real CoreMotion updates), directly matching A4 BUG-2 fixed in StepTrackingService and Record."
+  },
+  "reference_and_replay_compatibility": {
+    "all_ios_have_gnss": "77 / 77",
+    "ios_with_imu_motion_csv": "25 / 77",
+    "ios_without_imu_motion_csv": "52 / 77",
+    "ios_with_gnss_gaps_gt_0": 52,
+    "ios_with_gnss_gaps_eq_0_or_empty": 25,
+    "trundle_wheel_reference_scope": "Whole-track total distance (distanceReference m) only; no segmented outage-only trundle-wheel ground truth exists to isolate GPS-outage step-distance segments.",
+    "descriptive_whole_track_comparison_vs_distanceReference_m": {
+      "raw_d_last": {
+        "mae_m": 37.126,
+        "median_abs_err_m": 21.001,
+        "bias_m": -28.987,
+        "median_ape_pct": 5.811,
+        "max_ape_pct": 40.707
+      },
+      "aetron_baseline_subtracted_d_last_minus_d0": {
+        "mae_m": 42.463,
+        "median_abs_err_m": 26.149,
+        "bias_m": -36.795,
+        "median_ape_pct": 6.251,
+        "max_ape_pct": 43.17
+      }
+    }
+  },
+  "disposition": {
+    "eligible_for_calibrated_accuracy_claim": false,
+    "eligible_for_canonical_benchmark_1a_mutation": false,
+    "eligible_for_non_canonical_input_semantics_and_pipeline_diagnostic": true,
+    "reasons": [
+      "1. Author documentation explicitly flags steps.csv distance as '(not to consider)' rather than a calibrated reference.",
+      "2. Row-0 CMPedometer distance starts between 2.46 m and 14.40 m (median 7.60 m) at steps == 1, causing systematic baseline subtraction loss vs whole-track trundle-wheel reference; all 77 tracks also have outdoor GNSS so fallback-only accuracy cannot be isolated against segmented ground truth.",
+      "3. 52/77 tracks have hasMotion=FALSE (no IMU), and all 77 omit currentCadence; frozen Benchmark 1A inputs omit CMPedometer distance deliberately so 1A tests deterministic host parity without device synthesis.",
+      "4. Valid strictly as a non-canonical CoreMotion input-semantics & pipeline diagnostic verifying zero negative/regressing distances, 47 real zero-step positive-distance events (A4 Bug 2), and baseline-truncation behavior."
+    ],
+    "physical_benchmark_2_status": "NOT TESTED \u2014 calibrated CMPedometerData.distance accuracy on modern iOS still requires Benchmark 2 physical iPhone execution."
+  }
+}
