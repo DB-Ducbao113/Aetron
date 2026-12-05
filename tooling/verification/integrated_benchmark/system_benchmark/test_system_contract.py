@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 from argparse import Namespace
+import csv
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -315,6 +316,49 @@ class ResultsAndComparison(unittest.TestCase):
         by_label = {row["label"]: row for row in table}
         self.assertEqual(by_label["Outdoor Running MAPE"]["status"], "NOT_TESTED")
         self.assertIsNone(by_label["Environment macro F1"]["value"])
+
+    def test_component_not_supported_is_counted_and_never_renamed_not_tested(self):
+        rows = [
+            {"dataset_id": "oxford-wpd", "session_id": "w1", "module": "indoor",
+             "activity": "walking", "status": "NOT_SUPPORTED", "metrics": {}},
+            {"dataset_id": "oxford-wpd", "session_id": "w2", "module": "indoor",
+             "activity": "walking", "status": "NOT_TESTED", "metrics": {}},
+            {"dataset_id": "hervanta", "session_id": "h1", "module": "outdoor",
+             "activity": "stationary", "status": "NOT_SUPPORTED", "metrics": {}},
+            {"dataset_id": "hervanta", "session_id": "h2", "module": "outdoor",
+             "activity": "stationary", "status": "UNAVAILABLE", "metrics": {}},
+            self.record("a", 12),
+        ]
+        groups = {r["dataset_id"]: r for r in reporting.coverage_rows(rows)}
+        self.assertEqual(groups["oxford-wpd"]["not_supported_units"], 1)
+        self.assertEqual(groups["oxford-wpd"]["not_tested_units"], 1)
+        self.assertEqual(groups["hervanta"]["not_supported_units"], 1)
+        self.assertEqual(groups["hervanta"]["unavailable_units"], 1)
+        for group in groups.values():
+            self.assertEqual(group["attempted_units"], sum(group[name] for name in
+                ("evaluated_units", "not_tested_units", "not_supported_units",
+                 "unavailable_units", "failed_units")))
+        only_unsupported = reporting.metric_table([rows[0]])
+        indoor = next(r for r in only_unsupported if r["label"] == "Indoor Walking MAPE")
+        self.assertEqual(indoor["status"], "NOT_SUPPORTED")
+        self.assertIsNone(indoor["value"])
+        with tempfile.TemporaryDirectory() as directory:
+            destination = reporting.new_result_directory(Path(directory))
+            doc = self.fixture_run(destination.name, rows)
+            reporting.publish_run(destination, doc)
+            with (destination / "coverage.csv").open(newline="") as source:
+                exported = list(csv.DictReader(source))
+            self.assertEqual(len(exported), 3)
+            self.assertEqual(
+                next(r for r in exported if r["dataset_id"] == "oxford-wpd")
+                ["not_supported_units"], "1")
+            self.assertIn("Not supported", (destination / "report.md").read_text())
+            self.assertIn("NOT_SUPPORTED: 2", reporting.baseline_markdown(doc))
+            self.assertEqual(reporting.read_run(destination)["results"], rows)
+
+    def test_unknown_result_status_fails_closed(self):
+        with self.assertRaisesRegex(ValueError, "Unsupported benchmark result status"):
+            reporting.coverage_rows([{"dataset_id": "unknown", "status": "REALLY_GOOD"}])
 
     def test_immutable_run_result_and_file_types(self):
         with tempfile.TemporaryDirectory() as directory:

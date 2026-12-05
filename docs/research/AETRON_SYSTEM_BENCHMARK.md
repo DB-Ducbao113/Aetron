@@ -128,6 +128,14 @@ Each run gets a new immutable `run-<UTC>-<UUID>` directory under ignored `toolin
 - `charts/*.svg`: distance distribution, confusion matrix, and dataset coverage.
 - `artifacts_sha256.json`: SHA-256 receipts for the exact report output files; reading a sealed run detects changed result bytes.
 
+**Coverage denominator invariant (v1.0.1):** every attempted module unit is
+partitioned exactly once into `EVALUATED`, `NOT_TESTED`,
+`NOT_SUPPORTED`, `UNAVAILABLE`, or `ENGINE_FAILURE`. The `coverage.csv`
+and Markdown per-dataset table show `NOT_SUPPORTED` separately; they do
+not disguise the Oxford/Hervanta component-only exclusions as unperformed
+independent trials. Unknown statuses fail report generation instead of being
+dropped from the denominator. Legacy sealed v1.0.0 reports remain unchanged.
+
 The comparison command rejects missing scoring-source receipts and differing benchmark/methodology/source/manifest/split identities, uses **common support** for paired differences, and separately reports each engine's actual metric coverage. The `comparison.csv`, `comparison.json`, `comparison.md` and separate distance, step, environment, transition and mixed-route SVG charts live in an immutable `compare-...` directory. Differences are **candidate minus baseline**; signs must be interpreted according to each metric (smaller error or latency is better, larger F1 is better), never combined into one score. Legacy runs lacking the scoring-source SHA-256 cannot be compared to current runs without a new reproducible replay.
 
 **Method receipt correction (v1.0.1):** the source hash now covers the CLI input allowlist, module eligibility and runtime-scope exclusions, the native Dart replay template/engine, raw-source adapters and their imported historical helpers, the field importer, evaluator, aggregation and reporter. The earlier v1.0.0 PRE baseline remains immutable and **readable with its original checksum seal** and narrower receipt. Its recorded numbers are historical exposed diagnostics; for a new **method-locked comparison**, replay both engines under the same v1.0.1 scorer and source roster. Direct v1.0.0/v1.0.1 comparison is explicitly rejected. Never rewrite old result hashes or re-label the old baseline as newly validated.

@@ -561,7 +561,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--checkout", type=Path, default=ROOT,
                         help="Checkout containing the registered Aetron Dart engine")
     sub = parser.add_subparsers(dest="command", required=True)
-    listing = sub.add_parser("inventory", help="Show the seven verified historical groups")
+    listing = sub.add_parser("inventory", help="Show the nine scoped historical dataset groups")
     listing.add_argument("--json", action="store_true")
     listing.set_defaults(func=inventory_command)
     validation = sub.add_parser("validate", help="Validate data checksums, schemas and input contracts")
