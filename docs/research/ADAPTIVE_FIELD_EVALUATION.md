@@ -1,5 +1,7 @@
 # Adaptive tracking — field collection sheet
 
+The corrected frozen engine has [verified Android/iOS build artifacts and host checks](FINAL_FIELD_BUILD_PREPARATION_20261205.md). The [build receipt](FINAL_FIELD_BUILD_RECEIPT_20261205.json) records exact identity and hashes; iOS still requires signing before installation. Physical measurements remain NOT_TESTED.
+
 **Prepared, not measured.** Run after the simplified engine is selected and its
 build/configuration is frozen. Physical Field Evaluation is the primary assessment of the completed application.
 The exposed System Benchmark provides supporting empirical evidence. Do not tune algorithms on either final

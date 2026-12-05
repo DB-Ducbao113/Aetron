@@ -1,0 +1,109 @@
+{
+  "android": {
+    "artifact": "/private/tmp/aetron-final-completion-checks-20261205/build/app/outputs/flutter-apk/app-debug.apk",
+    "artifact_bytes": 209597004,
+    "artifact_sha256": "1df1381757e956270fb1ad246c91d2949cc1649100ce76db4a527270f98d9bad",
+    "command": "flutter build apk --debug --no-pub --dart-define=GIT_COMMIT_SHA=4e83c0b389540a6c6670e4fa66797d068cb5caeb --dart-define=FLOWFIT_SOURCE_FINGERPRINT=96c0f23202463671f0cb9a4948742c491149ea25313e1407144a460b83b3b04a --dart-define=FLOWFIT_DEBUG_LOCATION=false --dart-define=FLOWFIT_DEBUG_MOCK_PLAYBACK=false",
+    "installed_on_physical_device": false,
+    "log": "/private/tmp/aetron-final-completion-android-source.log",
+    "log_sha256": "187582eb2bc10481d975830b9c9bfde54040482986e13f6ec9f1852d5090d78f",
+    "status": "BUILT_DEBUG_APK"
+  },
+  "android_running_measured_profile": "PENDING_PHYSICAL_MEASUREMENT",
+  "build_checkout_commit": "958e0f8cceeb491fac2a067323a90da07cb9f2df",
+  "created_at_utc": "2026-12-05T15:27:52.750991+00:00",
+  "dart_defines": {
+    "FLOWFIT_DEBUG_LOCATION": "false",
+    "FLOWFIT_DEBUG_MOCK_PLAYBACK": "false",
+    "FLOWFIT_SOURCE_FINGERPRINT": "96c0f23202463671f0cb9a4948742c491149ea25313e1407144a460b83b3b04a",
+    "GIT_COMMIT_SHA": "4e83c0b389540a6c6670e4fa66797d068cb5caeb"
+  },
+  "dataset_admission": {
+    "command": "python3 aetron-benchmark validate --json",
+    "historical_approved_groups": 9,
+    "receipt": "/private/tmp/aetron-final-completion-validation.json",
+    "receipt_sha256": "6e060e5186f9e49f3129ed4376ef75d679e55d83916954b606eb3f8ddc5f404b",
+    "source_groups": 12,
+    "source_units": 914,
+    "status": "READY_SCOPED_EXPOSED"
+  },
+  "freeze_file_sha256": "076ad715dc134e3b8eca5fe668cd2de53d88dfaf98e9264fbbd078640987f198",
+  "frozen_source_files_verified": 362,
+  "ios": {
+    "artifact": "/private/tmp/aetron-final-completion-checks-20261205/build/ios/iphoneos/Runner.app",
+    "bundle_tree_file_count": 183,
+    "bundle_tree_hash_definition": "SHA256 of canonical JSON relative-file-path to file SHA256 roster; symlinked files read as file bytes",
+    "bundle_tree_sha256": "05026195c9583d7c9054051e0a44c44ae953930f723ec69927b0b8bc06773e34",
+    "command": "flutter build ios --profile --no-codesign --no-pub --dart-define=GIT_COMMIT_SHA=4e83c0b389540a6c6670e4fa66797d068cb5caeb --dart-define=FLOWFIT_SOURCE_FINGERPRINT=96c0f23202463671f0cb9a4948742c491149ea25313e1407144a460b83b3b04a --dart-define=FLOWFIT_DEBUG_LOCATION=false --dart-define=FLOWFIT_DEBUG_MOCK_PLAYBACK=false",
+    "executable_sha256": "db346ce99b12c4c23836abdfe1aa1889b136fbc7caca703ace257eabdf3b1b00",
+    "installed_on_physical_device": false,
+    "log": "/private/tmp/aetron-final-completion-ios.log",
+    "log_sha256": "4fcb095040397d9f8a9b92f31aecc6bd360b79829fb10a9d57963b6cee436fb2",
+    "requires_device_signing_before_install": true,
+    "status": "BUILT_UNSIGNED_PROFILE_APP"
+  },
+  "ios_generated_defines_verified": true,
+  "limitations": [
+    "Debug APK and unsigned iOS profile packaging are preparation, not physical installation or accuracy evidence.",
+    "Standard Flutter regression excludes the explicitly tagged external-data experiments; six declared skips are preserved.",
+    "Android Gradle/Kotlin and iOS CocoaPods/Swift Package Manager future-compatibility warnings were retained; no validation bypass was used.",
+    "Initial unbootstrapped analyzer invocation failed because package_config was absent; dependency bootstrap and complete analyzer rerun passed.",
+    "Duplicate sandbox benchmark attempts were interrupted and are not accepted results; the already-running frozen paired execution supplies separate sealed empirical artifacts."
+  ],
+  "physical_field_evaluation": "NOT_TESTED",
+  "production_deployment_authorized": false,
+  "runtime_commit": "4e83c0b389540a6c6670e4fa66797d068cb5caeb",
+  "runtime_source_differences": [],
+  "schema_version": 1,
+  "selected_configuration_sha256": "51aa7bff6187cc834b378d3433269776ac98afcee126fb06e20f376a9f1d9c3c",
+  "source_fingerprint_definition": "SHA256 of canonical JSON frozen relative-file-path to SHA256 roster; sorted keys, compact separators",
+  "source_fingerprint_sha256": "96c0f23202463671f0cb9a4948742c491149ea25313e1407144a460b83b3b04a",
+  "status": "HOST_VERIFIED_BUILDS_PREPARED_PHYSICAL_NOT_TESTED",
+  "verification": {
+    "analyzer": {
+      "command": "flutter analyze --no-pub",
+      "log": "/private/tmp/aetron-final-completion-analyze-ready.log",
+      "log_sha256": "731350a2ad98c985cbe78d4766920e39460b4fdc8fdadedbd9d5ef74b62f3071",
+      "result": {
+        "issues": 0
+      }
+    },
+    "deno": {
+      "command": "deno test --cached-only --allow-env --allow-read --allow-net backend/supabase/functions/deterministic-finalize-worker backend/supabase/functions/_shared",
+      "log": "/private/tmp/aetron-final-completion-deno.log",
+      "log_sha256": "ed0699d2333e284f8b53b91e0be596eb7480a618a9deb367534209ddaaf30ae9",
+      "result": {
+        "failed": 0,
+        "passed": 182
+      }
+    },
+    "flutter": {
+      "command": "flutter test --no-pub --exclude-tags external-data --concurrency=4 --reporter expanded",
+      "log": "/private/tmp/aetron-final-completion-regression.log",
+      "log_sha256": "d083ad116c0ec6f4c2800e6e5cec37af7b018f19c4562af7300e98af82ed7e7e",
+      "result": {
+        "failed": 0,
+        "passed": 1106,
+        "skipped": 6
+      }
+    },
+    "python_benchmark": {
+      "command": "python3 -m unittest discover -s tooling/verification/integrated_benchmark/system_benchmark -p 'test_*.py' -v",
+      "log": "/private/tmp/aetron-final-completion-python.log",
+      "log_sha256": "14be04a4bdb20e0f6992e5bbf41fc7c3f46aff4e9111ec8b37bc25f64e710479",
+      "result": {
+        "failed": 0,
+        "passed": 101
+      }
+    },
+    "python_field": {
+      "command": "python3 -m unittest discover -s tooling/verification/app_validation -p 'test_*.py' -v",
+      "log": "/private/tmp/aetron-final-completion-field-tests.log",
+      "log_sha256": "2e63ccd8f9a6f29bbdf63b96b6d9aff7600b969879b4e95408e72335f67f9dd5",
+      "result": {
+        "failed": 0,
+        "passed": 34
+      }
+    }
+  }
+}
