@@ -79,3 +79,7 @@ Eight 23-field cards reuse verified author pins, source comparisons and negative
 ## B7 — Actual worker transport evidence
 
 The six retained Caramaschi host mismatches are reproduced as duplicate-key transport mismatches. The standard replay bridge now projects identical PostgreSQL GPS keys while preserving raw/client custody; a fresh six-case `9f6a36e` Record/Isar/worker replay agrees at 1 mm. This establishes consistency, not physical accuracy. The historical T4b receipt remains unchanged; 16.04/.05 audit rules and the Cycling 120 s/km fixture retain EVIDENCE_GAP. Both joint benchmark arms must use the same corrected transport. [B7 report](WP16_B7_MEASUREMENT_INTEGRITY_20261205.md) · [B7 receipt](wp16_b7_measurement_integrity_20261205.json)
+
+## B1 — Targeted GNSS admission decision
+
+Platform validity, scientific outliers, application route segmentation and canonical edges have separate responsibilities. Existing MovingPandas matched-RTK negative evidence and TRDM/Zheng/Li applicability limits are reused. Additional centered Hampel screening requires an unspecified temporal window/geospatial embedding and future samples, so no live or batch replacement is eligible. Existing source parameters and all difficult observations are retained. Findings 02.01/.02/.04/.06/.07 and 05.02/.05 remain explicit evidence gaps; 23 focused host contract tests passed. [Decision and exact prerequisites](wp02_b1_admission_decision_20261205.json) · [New 23-field card](ALGORITHM_RESEARCH_CARDS_20261205.md#b1-hampel-pracma)

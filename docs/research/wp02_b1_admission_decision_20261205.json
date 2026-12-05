@@ -1,0 +1,148 @@
+{
+  "task": "B1",
+  "status": "INVESTIGATION_COMPLETE_NO_ELIGIBLE_REPLACEMENT",
+  "runtime_changes": [],
+  "responsibility_boundaries": [
+    {
+      "scope": "Platform validity",
+      "role": "Finite/range coordinates, usable accuracy, capture timestamp/future flags and immutable raw custody",
+      "implementation": [
+        "lib/features/workout/presentation/screens/record/record_providers.dart",
+        "lib/features/workout/presentation/screens/record/workout_recording_coordinator.dart"
+      ],
+      "decision": "Preserve WP-01 corrections; not an empirical outlier detector."
+    },
+    {
+      "scope": "Scientific outlier detection",
+      "role": "P01 kinematics, reversal rules, offline median and stay classification",
+      "implementation": [
+        "lib/features/workout/domain/services/trajectory_preprocessing/kinematic_limits.dart",
+        "lib/features/workout/domain/services/trajectory_preprocessing/streaming_trajectory_preprocessor.dart",
+        "lib/features/workout/domain/services/trajectory_preprocessing/batch_trajectory_preprocessor.dart"
+      ],
+      "decision": "02.01/.02/.04/.06/.07 remain interim; source-supported replacement prerequisites absent."
+    },
+    {
+      "scope": "Application route segmentation",
+      "role": "Capture ordering, seeding, route breaks, outage/recovery boundaries",
+      "implementation": [
+        "lib/features/workout/domain/services/workout_tracking_engine.dart:resolveTrajectoryPreprocessingDecision"
+      ],
+      "decision": "Engineering ownership and continuity, not a physical-outlier verdict."
+    },
+    {
+      "scope": "Canonical edge admission",
+      "role": "Distance between eligible admitted endpoints over supported source intervals; shared stillness tracked in B4",
+      "implementation": [
+        "lib/features/workout/domain/services/workout_tracking_engine.dart:evaluateGpsUpdate"
+      ],
+      "decision": "No S2/display meters credited; 05.02/.05 still distinct from geometry."
+    }
+  ],
+  "reused_sources": [
+    {
+      "method": "MovingPandas OutlierCleaner / IqrCleaner",
+      "pin": "cd2ecb87f269ebcdeb392ef4af6948dc8e224b38",
+      "prior_fidelity": "5 source tests; 20/20 file timestamp-list parity; independent source vectors",
+      "live": "REJECTED: whole-trace quantiles",
+      "batch": "No measured matched-RTK benefit; IQR discards lower-error fixes",
+      "evidence": "SCIENTIFIC_METHOD_REPLACEMENT_REPORT.md"
+    },
+    {
+      "method": "TRDM Chen et al.",
+      "doi": "10.3390/s16122036",
+      "live": "BLOCKED: full-trace spline/residual and incomplete matched causal artifact/protocol",
+      "batch": "No complete unchanged-parameter compatible adoption evidence"
+    },
+    {
+      "method": "Zheng / Li source reviews",
+      "doi": [
+        "10.1145/2743025",
+        "10.3390/electronics14234694",
+        "10.1145/1526709.1526816"
+      ],
+      "decision": "No prescription for the existing sport-mode speed/acceleration/heading tuples. Long Geolife dwell differs from short workout support; no copied threshold."
+    }
+  ],
+  "new_card": {
+    "id": "B1-HAMPEL-PRACMA",
+    "fields": {
+      "Algorithm name": "pracma centered scalar Hampel filter",
+      "Full citation and DOI": "Hans W. Borchers, pracma 2.4.6. Original GNSS workout publication/DOI: not recorded.",
+      "Official implementation URL": "https://github.com/cran/pracma/blob/cdbf2d271faf031bc28bed3389de81a9fabc3504/R/hampel.R",
+      "Source version or commit": "cdbf2d271faf031bc28bed3389de81a9fabc3504",
+      "Formula and equations": "Local median, MAD × 1.4826; replace when deviation exceeds t0 × scale.",
+      "Published parameter table": "t0 = 3; k is required, with no default.",
+      "Input/output contract": "Scalar vector to corrected vector and outlier indices.",
+      "Sampling requirements": "Centered 2k+1-sample window.",
+      "Sensor requirements": "Scalar time series; geospatial embedding not specified.",
+      "Activity assumptions": "Generic scalar signals.",
+      "Device/carry conditions": "not recorded",
+      "Causal or offline processing": "Centered window requires future samples.",
+      "Original datasets": "not recorded",
+      "Ground truth": "not recorded",
+      "Original benchmark protocol": "not recorded",
+      "Published benchmark results": "not recorded",
+      "Implementation availability": "Released R function.",
+      "License": "GPL (>= 3), package metadata; redistribution review required before bundling.",
+      "Existing Aetron implementation": "None in runtime.",
+      "Known differences": "A source-backed smartphone/GNSS window and coordinate/noise representation are absent.",
+      "Selection criteria results": "Live causality FAIL; batch parameter/coordinate applicability BLOCKED; source artifact available, matched benefit unestablished.",
+      "Selection decision": "REJECTED as live replacement; BLOCKED for batch adoption.",
+      "Limitations": "Choosing k, scalarizing position or changing to a trailing window without a compatible source would introduce unsupported procedure choices. No experiment or runtime adoption."
+    }
+  },
+  "new_source_sha256": "6b3695e052978b2f628d5e6063ded747f972eae57eee9f61708a7cd3628c1680",
+  "retained_matched_support_benchmark": {
+    "scope": "Historical source component result reused; no fresh scoring or excluded hard samples",
+    "walking": {
+      "raw_fixes": 3396,
+      "rtk_fixes": 2694,
+      "raw_rmse_m": 2.11321,
+      "outlier_kept": 3396,
+      "outlier_rtk_kept": 2694,
+      "outlier_rmse_m": 2.11321,
+      "iqr_kept": 3272,
+      "iqr_rtk_kept": 2620,
+      "iqr_kept_rmse_m": 2.11829,
+      "iqr_rejected_raw_rmse_m": 1.92495
+    },
+    "cycling": {
+      "raw_fixes": 6067,
+      "rtk_fixes": 1315,
+      "raw_rmse_m": 4.55542,
+      "outlier_kept": 6059,
+      "outlier_rtk_kept": 1315,
+      "outlier_rmse_m": 4.55542,
+      "iqr_kept": 5840,
+      "iqr_rtk_kept": 1237,
+      "iqr_kept_rmse_m": 4.68184,
+      "iqr_rejected_raw_rmse_m": 1.49402
+    }
+  },
+  "cohort_support": {
+    "TU_Wien_Walking_Cycling": "Matched RTK retention/error evidence above; no independent outlier labels.",
+    "PedROAM": "Existing matched position/coverage reference; no newly eligible method or labeled outlier/turn protocol.",
+    "Caramaschi": "Wheel totals/later-data 183-track source comparisons retained; no per-fix outlier ground truth or original trial equivalence.",
+    "Hervanta": "Prior static/dynamic/long-stop negative evidence retained; no eligible causal cleaner.",
+    "Running": "No registered compatible matched position truth."
+  },
+  "metric_limits": {
+    "valid_fix_retention": "Measured only at registered source/RTK support above.",
+    "rejected_point_error": "Available for IQR rejected RTK fixes above.",
+    "outlier_detection": "Missing independently labeled outlier classes.",
+    "turns_sparse_stationary_distance_latency": "Previous scoped evidence retained; no new candidate experiment or fresh claim."
+  },
+  "checks": {
+    "flutter": "23 pass, 0 skip, 0 fail: preprocessing runtime/unit + WP01 contract",
+    "source_pin_sha256": "verified"
+  },
+  "reopen_prerequisites": [
+    "Complete causal or prescribed batch source procedure with compatible position/speed/time observations",
+    "Unchanged parameter artifact, including required temporal window/noise/geospatial representation",
+    "Registered outlier/turn/short-stop/gap labels and matched all-mode retention/distance/latency evaluation",
+    "License compatibility before bundling source artifacts"
+  ],
+  "affected_endpoint_rerun_required": false,
+  "protected_payloads_opened": 0
+}

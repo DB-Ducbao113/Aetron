@@ -38,7 +38,9 @@
       ]
     },
     "B1": {
-      "status": "PENDING"
+      "status": "DONE",
+      "receipt": "wp02_b1_admission_decision_20261205.json",
+      "result": "Four responsibilities separated; source screens yield no eligible replacement, parameters unchanged and exact prerequisites explicit; 23 contract tests pass."
     },
     "B2": {
       "status": "PENDING"
