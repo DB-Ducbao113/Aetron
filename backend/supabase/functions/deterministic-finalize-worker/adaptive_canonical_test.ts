@@ -29,6 +29,36 @@ const run = (fixture: typeof fixtures[number], weight = 200) =>
     rawStepIntervals: [],
     userProfile: { weight_kg: weight, gender: "male" },
   });
+Deno.test("Running development fallback from actual Record preserves metres and rejects provenance tampering", () => {
+  const source = "android_rbds_height_cadence_running_development_estimate";
+  const fixture = fixtures.find((f: any) =>
+    Object.hasOwn(
+      f.workout.client_research_result_json.audit.step_distance_sources_m ?? {},
+      source,
+    )
+  );
+  if (!fixture) {
+    throw new Error("Missing actual Record Running default fallback fixture");
+  }
+  assertEquals(run(fixture).distanceKm, fixture.expected_snapshot.distance_km);
+  for (
+    const invalidName of [
+      "android_pratama_population_estimate",
+      "ios_personally_calibrated_running_estimate",
+      "invented_running_coefficient",
+    ]
+  ) {
+    const changed = structuredClone(fixture);
+    const audit = changed.workout.client_research_result_json.audit;
+    audit.step_distance_sources_m = { [invalidName]: audit.step_distance_m };
+    audit.step_distance_source = invalidName;
+    assertThrows(() => run(changed), Error, "ADAPTIVE_CANONICAL_INVALID");
+  }
+  const changed = structuredClone(fixture);
+  changed.workout.client_research_result_json.audit
+    .step_distance_sources_m[source] += 1;
+  assertThrows(() => run(changed), Error, "ADAPTIVE_CANONICAL_INVALID");
+});
 for (const fixture of fixtures) {
   Deno.test(`actual Dart canonical archive: ${fixture.workout.activity_type}`, () => {
     const metrics = run(fixture);

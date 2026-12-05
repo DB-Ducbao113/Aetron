@@ -398,15 +398,6 @@ class WorkoutTrackingEngine {
       );
     }
 
-    if (shouldResetAnchorOnResume) {
-      return TrackingGpsDecision(
-        type: TrackingGpsDecisionType.resetAnchor,
-        livePoint: livePoint,
-        previewPoint: livePoint,
-        outcome: GpsPointOutcome.accepted,
-      );
-    }
-
     final minSegmentMeters = debugLocationMode
         ? 0.25
         : getMinSegmentMeters(activityType);
@@ -454,6 +445,15 @@ class WorkoutTrackingEngine {
         routeSegmentMeters: routeSegmentMeters,
         outcome: GpsPointOutcome.hardRejected,
         reason: GpsRejectReason.gpsSpeedHardSpike,
+      );
+    }
+
+    if (shouldResetAnchorOnResume) {
+      return TrackingGpsDecision(
+        type: TrackingGpsDecisionType.resetAnchor,
+        livePoint: livePoint,
+        previewPoint: livePoint,
+        outcome: GpsPointOutcome.accepted,
       );
     }
 

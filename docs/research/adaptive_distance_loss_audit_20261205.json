@@ -1,0 +1,135 @@
+{
+  "artifact_sha256": {
+    "diagnostic_replay.dart": "d5133a9926818ef6e4e3a33ec9aa0c695aeabdab039aee026b684cbb5a693aa7",
+    "recovery_quality_regression.dart": "707236bc82d6ae9cbd7baaeb79d972115b3a70f65527b3516e02938819653d03"
+  },
+  "caramaschi": {
+    "3_8": {
+      "admitted_non_gap_raw_m": 46.47107909455631,
+      "filter_distance_reduction_m": 3.709375157960615,
+      "first_gps_s": 0.0,
+      "gps_accepted_n": 27,
+      "gps_observation_n": 34,
+      "gps_rejected_n": 7,
+      "heading_rejected_n": 5,
+      "kalman_filtered_distance_m": 42.761703936595694,
+      "last_gps_s": 177.269,
+      "last_sensor_event_s": 370.137,
+      "notes": [
+        "Raw Haversine is only a source-geometry diagnostic, not independent ground truth.",
+        "Gap chords remain uncredited; no missing route is invented."
+      ],
+      "post_rejection_anchor_n": 5,
+      "publisher_metadata": {
+        "distance_by_original_app_m": 160.9436393,
+        "duration_s": 177,
+        "gnss_gap_metadata_s": 74,
+        "limitation": "GPS ends177.269s while native sensor events continue to370.137s and testEnd is371.535s. No timed wheel trace exists; cannot assign whole541m wheel truth to the observed GPS span.",
+        "test_end_s": 371.5350000858307
+      },
+      "raw_gap_chords_excluded_m": 79.29304902795096,
+      "raw_gap_duration_s": 112.022,
+      "raw_gap_n": 14,
+      "raw_haversine_m": 181.8265652572623,
+      "raw_non_gap_haversine_m": 102.53351622931135,
+      "rejection_and_reanchor_difference_m": 56.06243713475504,
+      "selected_stationary_suppression_n": 0,
+      "whole_reference_m": 541
+    },
+    "8_4": {
+      "admitted_non_gap_raw_m": 97.99356712431205,
+      "filter_distance_reduction_m": 10.998930889667264,
+      "first_gps_s": 0.955,
+      "gps_accepted_n": 42,
+      "gps_observation_n": 45,
+      "gps_rejected_n": 3,
+      "heading_rejected_n": 1,
+      "kalman_filtered_distance_m": 86.99463623464479,
+      "last_gps_s": 420.005,
+      "last_sensor_event_s": 420.054,
+      "notes": [
+        "Raw Haversine is only a source-geometry diagnostic, not independent ground truth.",
+        "Gap chords remain uncredited; no missing route is invented."
+      ],
+      "post_rejection_anchor_n": 1,
+      "publisher_metadata": {
+        "distance_by_original_app_m": 635.2564037,
+        "duration_s": 422,
+        "gnss_gap_metadata_s": 380,
+        "test_end_s": 420.0789999961853,
+        "test_start_s": 0.955
+      },
+      "raw_gap_chords_excluded_m": 552.3535671161598,
+      "raw_gap_duration_s": 381.099,
+      "raw_gap_n": 2,
+      "raw_haversine_m": 657.127297922627,
+      "raw_non_gap_haversine_m": 104.77373080646727,
+      "rejection_and_reanchor_difference_m": 6.780163682155219,
+      "selected_stationary_suppression_n": 0,
+      "whole_reference_m": 661
+    }
+  },
+  "confirmed_defects": [
+    {
+      "actual_result": "exit1; expected TrackingGpsDecisionType.skip, actual TrackingGpsDecisionType.resetAnchor",
+      "file": "lib/features/workout/domain/services/workout_tracking_engine.dart",
+      "issue": "shouldResetAnchorOnResume returns resetAnchor before route accuracy and hard speed admission checks. A100m-accuracy walking recovery fix is admitted despite50m maximum.",
+      "line": 401,
+      "regression_command": "flutter test --no-pub --concurrency=1 --reporter expanded test/independent_recovery_quality_test.dart",
+      "severity": "SHOULD_FIX",
+      "status": "PRE_EXISTING_RED_REPRODUCED",
+      "suggestion": "Apply finite/quality/hard-speed safety checks before recovery/reset-anchor authorization. Add repeated bad-fix and valid recovery tests."
+    }
+  ],
+  "coordinate_data_in_artifact": false,
+  "independent_reviewer": "independent_audit",
+  "nantes": {
+    "co_timed_positive_snapshot_delta_m": 2.1321646358673547,
+    "co_timed_positive_snapshot_delta_n": 2,
+    "confirmed_duplicate_distance_m_for_these_observations": 0,
+    "gps_observation_n": 429,
+    "observations": [
+      {
+        "conclusion": "Valid GPS interval closure after co-timed native step snapshot; step snapshot added zero distance.",
+        "credited_event_type": "gps",
+        "distance_gain_m": 1.4039676845085296,
+        "interval_end_ms": 218000,
+        "interval_start_ms": 217000,
+        "new_total_m": 228.37200443517068,
+        "preceding_event_type": "steps",
+        "preceding_snapshot_total_m": 226.96803675066215,
+        "timestamp_ms": 218000
+      },
+      {
+        "conclusion": "Valid GPS interval closure after co-timed native step snapshot; step snapshot added zero distance.",
+        "credited_event_type": "gps",
+        "distance_gain_m": 0.7281969513588251,
+        "interval_end_ms": 358000,
+        "interval_start_ms": 357000,
+        "new_total_m": 288.9319455646291,
+        "preceding_event_type": "steps",
+        "preceding_snapshot_total_m": 288.20374861327025,
+        "timestamp_ms": 358000
+      }
+    ],
+    "physical_accuracy_status": "NOT_SUPPORTED",
+    "record_runtime_ownership_status": "NOT_ESTABLISHED_BY_DOMAIN_HARNESS",
+    "session_id": "nantes/S2/A1/GP7"
+  },
+  "schema_version": 1,
+  "scope": "Actual Dart domain-service benchmark bridge, not complete Record runtime or physical ownership accuracy",
+  "source_commit": "74b190edf61bbd0d5612387dfbf68cede61d1efa",
+  "verification": {
+    "commits_or_pushes": false,
+    "dependencies": "flutter pub get --offline completed successfully in isolated scratch checkout",
+    "diagnostic_replay": {
+      "command": "AETRON_BENCHMARK_INPUT=/private/tmp/aetron-distance-audit-input.json AETRON_BENCHMARK_OUTPUT=/private/tmp/aetron-distance-audit-output.json flutter test --no-pub --concurrency=1 --reporter expanded test/independent_distance_audit_test.dart",
+      "cwd": "/private/tmp/aetron-distance-audit-20261205",
+      "result": "1 passed; exact published totals reproduced for all3 selected recordings"
+    },
+    "original_checkout_modifications": false,
+    "recovery_red": {
+      "result": "1 failed intentionally to reproduce confirmed pre-existing quality-check bypass"
+    }
+  }
+}

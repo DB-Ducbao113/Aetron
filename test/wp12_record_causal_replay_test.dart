@@ -411,6 +411,163 @@ void main() {
     },
   );
 
+  testWidgets('Running missing GNSS speed uses available native fallback', (
+    tester,
+  ) async {
+    final fixture = jsonDecode(File(_fixture).readAsStringSync()) as _Row;
+    final origin = DateTime.parse(fixture['origin_utc'] as String);
+    final defaults = (fixture['defaults'] as _Row)['gps'] as _Row;
+    final wallStart = tester.binding.clock.now();
+    Duration elapsed() => tester.binding.clock.now().difference(wallStart);
+    DateTime now() => origin.add(elapsed());
+    final result = await _replay(
+      tester,
+      {
+        'id': 'W05-independent-missing-running-speed',
+        'mode': 'Running',
+        'height_cm': 175.0,
+        'gender': 'male',
+        'synthetic_cadence_spm': 180,
+        'events': [
+          {'kind': 'start_gps', 'receipt_ms': 0},
+          {
+            'kind': 'step_delivery',
+            'receipt_ms': 500,
+            'capture_ms': 500,
+            'delta_steps': 0,
+            'source': 'android',
+          },
+          for (var i = 1; i <= 8; i++) ...[
+            {
+              'kind': 'gps',
+              'receipt_ms': i * 1000 - 50,
+              'capture_ms': i * 1000 - 50,
+              'lat': 10.0,
+              'lon': 106.0 + i * .00002,
+              'speed_ms': -1.0,
+              'hacc_m': 5.0,
+            },
+            {
+              'kind': 'step_delivery',
+              'receipt_ms': i * 1000 + 10,
+              'capture_ms': i * 1000 + 10,
+              'delta_steps': 3,
+              'source': 'android',
+            },
+          ],
+          {'kind': 'stop', 'receipt_ms': 9000},
+        ],
+      },
+      origin,
+      defaults,
+      now,
+      elapsed,
+    );
+    final rows = (result['observations'] as List).cast<_Row>();
+    final steps = rows.where((r) => r['kind'] == 'step_delivery').toList();
+    _writeCanonicalRecordFixture(result['worker_input'] as _Row);
+    expect(
+      steps.last['source'],
+      'step_fallback',
+      reason:
+          'Admitted route coordinates do not supply speed-derived GPS distance',
+    );
+  });
+
+  for (final activity in ['Walking', 'Running']) {
+    testWidgets(
+      '$activity real Record classifies and switches repeatedly with default rules',
+      (tester) async {
+        final wallStart = tester.binding.clock.now();
+        Duration elapsed() => tester.binding.clock.now().difference(wallStart);
+        DateTime now() => origin.add(elapsed());
+        final result = await _replay(
+          tester,
+          {
+            'id': 'W05-adaptive-default-$activity',
+            'mode': activity,
+            'height_cm': 175.0,
+            'gender': 'male',
+            'synthetic_cadence_spm': 180,
+            'events': [
+              {'kind': 'start_gps', 'receipt_ms': 0},
+              for (var i = 1; i <= 48; i++) ...[
+                {
+                  'kind': 'magnetic',
+                  'receipt_ms': i * 1000 - 100,
+                  'capture_ms': i * 1000 - 100,
+                  'magnitude': (i > 12 && i <= 24 || i > 36)
+                      ? (i.isEven ? 40.0 : 60.0)
+                      : 50.0,
+                },
+                {
+                  'kind': 'gps',
+                  'receipt_ms': i * 1000 - 50,
+                  'capture_ms': i * 1000 - 50,
+                  'lat': 10.0,
+                  'lon': 106.0 + i * .00002,
+                  'speed_ms': 2.0,
+                  'hacc_m': (i > 12 && i <= 24 || i > 36) ? 100.0 : 5.0,
+                },
+                {
+                  'kind': 'step_delivery',
+                  'receipt_ms': i * 1000 + 10,
+                  'capture_ms': i * 1000 + 10,
+                  'delta_steps': 3,
+                  'source': 'android',
+                },
+              ],
+              {'kind': 'stop', 'receipt_ms': 49000},
+            ],
+          },
+          origin,
+          defaults,
+          now,
+          elapsed,
+        );
+        final rows = (result['observations'] as List).cast<_Row>();
+        final steps = rows.where((r) => r['kind'] == 'step_delivery').toList();
+        expect(steps[11]['environment'], 'outdoor');
+        expect(steps[23]['environment'], 'indoor');
+        expect(steps[35]['environment'], 'outdoor');
+        expect(steps[47]['environment'], 'indoor');
+        expect(steps[11]['source'], 'gps');
+        expect(steps[23]['source'], 'step_fallback');
+        expect(steps[35]['source'], 'gps');
+        expect(steps[47]['source'], 'step_fallback');
+        expect(steps[47]['step_distance_m'], greaterThan(0));
+        expect(
+          steps[47]['iod_model'],
+          'aetron-rule-temporal-advio-development-v1',
+        );
+        final worker = result['worker_input'] as _Row;
+        final claim =
+            (worker['workout'] as _Row)['client_research_result_json'] as _Row;
+        final audit = claim['audit'] as _Row;
+        final ledger = audit['adaptive_tracking'] as _Row;
+        final intervals = (ledger['intervals'] as List).cast<_Row>();
+        for (var i = 1; i < intervals.length; i++) {
+          expect(
+            intervals[i]['start_us'],
+            greaterThanOrEqualTo(intervals[i - 1]['end_us']),
+          );
+        }
+        expect(intervals.map((r) => r['source']).toSet(), {'gps', 'motion'});
+        final finalDistance =
+            (result['persisted'] as List).last['distance_km'] as double;
+        expect(
+          finalDistance * 1000,
+          closeTo(ledger['distance_m'] as double, 1e-8),
+        );
+        expect(
+          ledger['distance_m'],
+          closeTo(steps.last['distance_m'] as double, 1e-8),
+        );
+        _writeCanonicalRecordFixture(worker);
+      },
+    );
+  }
+
   testWidgets(
     'Running keeps native count/cadence but does not invent metres during GPS loss',
     (tester) async {
@@ -1064,6 +1221,17 @@ Future<_Row> _replay(
             ]),
             (_) {},
           );
+        case 'magnetic':
+          await messenger.handlePlatformMessage(
+            '$_sensorChannel/magnetometer',
+            const StandardMethodCodec().encodeSuccessEnvelope([
+              (event['magnitude'] as num).toDouble(),
+              0.0,
+              0.0,
+              stamp(capture!).microsecondsSinceEpoch.toDouble(),
+            ]),
+            (_) {},
+          );
         case 'pause':
         case 'stop':
           if (event['future_capture_ms'] case final int futureCapture) {
@@ -1237,6 +1405,11 @@ Future<_Row> _replay(
         'capture_ms': capture,
         'kind': kind,
         'source': state.recordingSource,
+        'environment': state.environmentHint,
+        'iod_model': container
+            .read(iodControllerProvider)
+            .currentPrediction
+            .modelVersion,
         'status': state.status.name,
         'auto_pause': state.isAutoPaused,
         'gps_weak': state.isGpsSignalWeak,

@@ -67,3 +67,64 @@ integrated Record verification, corrected freeze/benchmark/comparisons and
 identifiable builds remain in progress. The old `FINAL_ENGINE_FREEZE.json`
 continues to identify the historical runtime; it must reject changed sources
 until a new verified freeze is issued. Physical evaluation is NOT_TESTED.
+
+## Unified runtime correction
+
+`AdaptiveSourceArbiter` now owns Walking/Running source selection in Record's
+GPS, native-step, environment and ticker paths. The obsolete
+`fallbackSuggested` dependency and watchdog GPS handover have been removed.
+GPS is primary when fresh and distance-usable. Indoor evidence uses the
+existing first-fix quality gate (Walking18m/Running16m), whereas other states
+use activity route admission (50m/42m); strong fixes remain usable indoors.
+The existing five-second continuity guard is retained. Two new admitted
+captures after support loss prevent label jitter from recycling old GPS.
+These are documented engineering safeguards, not source-paper constants.
+Cycling's GPS-only mode excludes native distance, environment and pedestrian
+recovery hysteresis. A source change/pause/reset anchors new capture spans;
+the exclusive ledger remains the only distance sum.
+
+A valid Running coordinate with missing OS speed (`-1`) is not a usable
+speed-distance observation. It can still update the map preview, but cannot
+seize GPS distance authority from supported fallback. The recovery anchor
+branch now applies quality/speed safety checks before authorization. The
+independent RED regression for100m accuracy now passes. No Kalman/IIR/cycling
+parameter was changed or gap chord restored.
+
+Walking and Running share `NativeStepDistanceAuthority`. Actual iOS captured
+metres replace any step-derived estimate for that interval. Android does not
+invent a native metre channel. Otherwise supported native counts use one
+selected step length. Counter resets, stale/duplicate/future captures, lane
+boundaries and pause/resume cannot create overlapping or retroactive credit.
+Activity-time evidence remains independent of whether a distance scale exists.
+
+Running reuses `ResearchRunningStepLength.estimateMeters`, already present in
+Aetron: `L=H*(0.3210564550962659*f+0.7252540911327735)-1.680950042382748`, H metres,
+f=observed native cadence/60. Supported height162.7–187.2cm/cadence143–223spm;
+no guessed cadence, speed input or universal missing-height coefficient.
+This is an Aetron fit of the Renaudin equation form on the existing Fukuchi
+RBDS Running data, not the original Renaudin Walking implementation/parameters.
+The existing [WP11 development receipt](wp11_results_20261201.json) contains
+84trials/28people LOSO: MAE17.7979cm, RMSE20.9354cm, MAPE15.2855%. Its reference
+is treadmill speed/force cadence, sharing cadence with the predictor;27male,
+1female and steady laboratory trials limit transfer. All84 retained force
+files match original metadata MD5. No new fitting, acquisition or algorithm
+screening occurred. Native Android capture timestamps support observed count
+cadence; phone-native distance accuracy remains physical evaluation work.
+Optional Android personal calibration takes priority only on that platform
+and matching profile. It cannot transfer to iOS. Missing supported inputs
+retain explicit unavailable distance.
+
+Workout IOD telemetry uses the selected rules; historical neural/HMM modes
+are not invoked for active workout predictions. Real Record tests feed actual
+sensor-channel epochs through acquisition/default classification and exercise
+48second repeated transitions for Walking/Running, plus missing GNSS speed.
+Finalization exports the same ledger total to the actual worker. Its narrowly
+extended provenance contract accepts Running development estimates and rejects
+wrong gait, invented source names or altered source totals. No backend deploy
+or production write occurred.
+
+Distance audit: [independent report](ADAPTIVE_DISTANCE_LOSS_AUDIT_20261205.md)
+and [aggregate evidence](adaptive_distance_loss_audit_20261205.json). The Nantes
+2.1321646359m gains are valid co-timed GPS interval closures, not duplicate
+accounting. Caramaschi8_4 and3_8 losses are traced to missing/admitted spans and
+filtering; source/reference alignment limits are retained, not filled in.

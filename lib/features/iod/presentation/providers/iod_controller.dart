@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:fitness_exercise_application/core/services/environment_detector.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 
@@ -8,6 +9,7 @@ import '../../domain/models/ground_truth_label.dart';
 import '../../domain/models/iod_prediction.dart';
 import '../../domain/models/iod_record_entry.dart';
 import '../../domain/models/iod_sensor_snapshot.dart';
+import '../../domain/models/indoor_outdoor_state.dart';
 import '../../domain/services/iod_composite_classifier.dart';
 
 class IodState {
@@ -83,6 +85,8 @@ class IodController extends StateNotifier<IodState> {
   final IodSensorAcquisitionService _acquisition;
   final IodExperimentStorage _storage;
   final IodCompositeClassifier _classifier;
+  RuleBasedEnvironmentClassifier? _workoutRules;
+  static const workoutRuleVersion = 'aetron-rule-temporal-advio-development-v1';
 
   StreamSubscription<IodSensorSnapshot>? _snapshotSub;
   int _epochCounter = 0;
@@ -103,20 +107,23 @@ class IodController extends StateNotifier<IodState> {
        );
 
   /// Starts IOD recording linked to the active workout session ID.
-  void startSession(String sessionId) {
+  void startSession(String sessionId, {bool ruleBasedWorkout = false}) {
     if (state.isRecording) stopSession();
 
     _epochCounter = 0;
     _currentGroundTruth = null;
     _currentGroundTruthNote = null;
-    _classifier.reset();
+    _workoutRules = ruleBasedWorkout ? RuleBasedEnvironmentClassifier() : null;
+    if (!ruleBasedWorkout) _classifier.reset();
 
     state = IodState(
       isRecording: true,
       sessionId: sessionId,
       currentPrediction: IodPrediction.unknown(
         reason: 'new_session_warmup',
-        modelVersion: _classifier.activeModelVersion,
+        modelVersion: ruleBasedWorkout
+            ? workoutRuleVersion
+            : _classifier.activeModelVersion,
       ),
       totalSamplesCount: 0,
       activeGroundTruth: null,
@@ -179,7 +186,30 @@ class IodController extends StateNotifier<IodState> {
   void _handleSnapshot(IodSensorSnapshot snapshot) {
     if (!state.isRecording) return;
 
-    final prediction = _classifier.predict(snapshot);
+    final rules = _workoutRules;
+    // The workout path never invokes historical neural/HMM research models.
+    // Both Record and this telemetry archive use the selected shared rule.
+    final verdict = rules?.classify(snapshot);
+    final prediction = verdict == null
+        ? _classifier.predict(snapshot)
+        : IodPrediction(
+            state: switch (verdict.environment) {
+              TrackingEnvironment.indoor => IndoorOutdoorState.indoor,
+              TrackingEnvironment.outdoor => IndoorOutdoorState.outdoor,
+              TrackingEnvironment.detecting => IndoorOutdoorState.unknown,
+            },
+            confidence: verdict.confidence,
+            nativeClass: verdict.environment.name,
+            modelVersion: workoutRuleVersion,
+            inferenceLatencyMs: 0,
+            sensorAvailability: {
+              'mag':
+                  snapshot.hasImuData && snapshot.magneticMagnitudeMean != null,
+              'gps': snapshot.hasGpsFix,
+              'light': snapshot.hasLightSensor,
+            },
+            reasoningSummary: verdict.reason,
+          );
     final sessionId = state.sessionId ?? 'unknown_session';
 
     final entry = IodRecordEntry(

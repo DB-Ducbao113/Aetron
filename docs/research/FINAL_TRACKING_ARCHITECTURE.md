@@ -1,34 +1,57 @@
-# Final tracking architecture
+# Unified Workout Engine
+
+Walking and Running share one adaptive architecture. Activity selects the primary
+GPS processor, fallback step-length strategy and workout metrics. Indoor is an
+environment state, not a separate engine.
 
 ```mermaid
-flowchart LR
-  GPS[Recorded GNSS observations] --> V[Acquisition and causal validation]
-  V --> A{Activity}
-  A -->|Walking| K[Caramaschi two axis Kalman adaptation]
-  K --> H[Haversine edges]
-  A -->|Running| I[Adaptive IIR speed adaptation]
-  I --> SD[One speed integrated distance]
-  A -->|Cycling| B[Bicycle quality subset and Haversine]
-  V --> Map[Independent route geometry]
-  N[Native pedestrian counter] --> P{iOS or Android}
-  P -->|iOS| M[Captured native metre spans]
-  P -->|Android Walking| W[Pratama measured height]
-  P -->|Android Running| R[Measured profile or unavailable]
-  H --> L[Exclusive interval distance ledger]
-  SD --> L
-  B --> L
-  M --> L
+flowchart TD
+  G[Primary GPS Tracking] --> V[Acquisition and activity-specific validation]
+  V --> W[Walking: Caramaschi Kalman 1D and Haversine]
+  V --> R[Running: Biernacki Adaptive IIR speed and one distance integral]
+  V --> C[Cycling: bicycle-specific GPS processing and Haversine]
+  N[Native Pedometer Fallback] --> D[Valid iOS native metres; otherwise native steps times supported step length]
+  Sensors[Actual fresh GPS quality and temporal magnetic observations; optional light] --> E[Rule-Based Environment Classification: Indoor Outdoor Uncertain]
+  E --> A[Shared Adaptive Source Switching for Walking and Running]
+  V --> A
+  D --> A
+  A --> L[Exclusive Distance Accounting on captured intervals]
   W --> L
   R --> L
-  Sensors[Available sensor evidence] --> E[Corroborated Indoor Outdoor Uncertain]
-  E -->|Walking and Running advice only| Control[Separate source availability authorization]
-  Control --> L
-  L --> Canonical[Live final Isar JSON worker canonical result]
-  Canonical --> UI[Existing summary history statistics details]
+  C --> L
+  D --> L
+  L --> U[Unified Workout Engine: canonical live and final result]
+  U --> P[Isar and Supabase payload and deterministic worker]
+  P --> UI[History Summary Details Statistics]
+  V --> Map[Independent observed route geometry]
 ```
 
-Cycling starts GPS without pedometer or environment classification. Walking and Running preserve bidirectional handover, missing sensors, delayed native batches, counter reset and pause/resume. A quality-rejected fix invalidates the next metric edge; a recovery sample anchors without drawing or crediting a gap chord. Running consumes every valid speed observation, including zero speed with repeated coordinates. Its route distance is never added to speed-derived distance.
+`AdaptiveSourceArbiter` is the sole pedestrian source policy used by Record.
+Reliable fresh GPS is primary for Outdoor or Uncertain. Indoor evidence tightens
+quality to the existing first-fix accuracy gate but permits strong valid fixes.
+GPS outages/rejections use supported native fallback regardless of whether the
+environment is Indoor, Outdoor or Uncertain. Neither supported source means
+explicit unavailable distance. Two new valid captures are required to recover
+GPS after losing support; label jitter cannot recycle old captures. A first
+startup GPS fix may seed the initial source. Running requires actual nonnegative
+GNSS speed for distance even when its coordinates remain useful for preview.
 
-Environment is descriptive sensor evidence and never directly grants a distance source. Missing classifier calibration abstains. Missing measured Android Running profile or iOS native distance withholds distance. Android Walking uses explicitly measured height and known coefficient category; it is an uncalibrated population estimate.
+Native steps share capture validation, reset handling, lane boundaries,
+pause/resume and persistence. iOS captured native metres take priority.
+Walking can use Pratama height coefficients. Running can use the existing
+bounded Aetron RBDS height/native-cadence development estimate; Android personal
+calibration is optional and cannot transfer to iOS. Missing scale/cadence/height
+remains unavailable. A source switch anchors the next interval and never
+retroactively credits the activation batch. Only the exclusive ledger sums
+metres. Activity-time evidence remains separate from distance availability.
 
-The actual Record integration is verified through finalization, isolated Isar persistence and the deterministic worker. The public benchmark invokes actual Dart domain services and reports its narrower scope; it does not claim public recordings exercise mobile permissions, background acquisition, cloud services or physical crossings.
+Cycling starts GPS without pedometer or classifier and never acquires motion
+distance. Its validation and Haversine remain unchanged. Historical custom step
+and classifier experiments remain outside the selected runtime; workout IOD
+telemetry invokes the same rule family, not historical neural/HMM prediction.
+
+Real Record tests exercise actual acquisition epochs, default classifier,
+repeated transitions and canonical payloads. The public benchmark reuses actual
+Dart domain services and the shared arbiter/ledger; native fallback accuracy,
+physical transitions, permissions, background behavior and synchronization on
+devices still require the primary Physical Field Evaluation.

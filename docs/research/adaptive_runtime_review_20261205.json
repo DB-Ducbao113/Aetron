@@ -1,0 +1,51 @@
+{
+  "base_commit": "98f29e61",
+  "blocking_findings": [],
+  "checks": [
+    {
+      "fail": 0,
+      "log": "/private/tmp/aetron-correction-runtime-rereview.log",
+      "name": "targeted runtime and independent regressions",
+      "pass": 47
+    },
+    {
+      "fail": 0,
+      "log": "/private/tmp/aetron-correction-ios-support-rereview.log",
+      "name": "final iOS-support gate and actual Record rerun",
+      "pass": 29
+    },
+    {
+      "fail": 0,
+      "log": "/private/tmp/aetron-correction-final-worker-rereview.log",
+      "name": "canonical worker plus independent provenance tests",
+      "pass": 41
+    },
+    {
+      "fail": 0,
+      "log": "/private/tmp/aetron-correction-coverage-rereview.log",
+      "name": "P6 shared coverage contract",
+      "pass": 63
+    },
+    {
+      "fail": 0,
+      "log": "/private/tmp/aetron-correction-oak-coverage-rereview.log",
+      "name": "exact legacy Oak coverage Record regression",
+      "pass": 1
+    }
+  ],
+  "closed_findings": [
+    "GPS recovery quality bypass",
+    "Environment-only source oscillation from recycled captures",
+    "Running missing-speed observations starving supported fallback",
+    "Worker rejection of new development fallback provenance",
+    "Android personal calibration transferred to iOS fallback",
+    "Unsupported Android native metre observations advertising fallback capability"
+  ],
+  "open_findings": [],
+  "raw_coordinates_in_receipt": false,
+  "reviewed_roster_sha256": "ff06e0593d608043ff697e0c2b7708df165bae36e96fa9fe6b25848897a92e7c",
+  "reviewer": "independent_audit",
+  "scope": "Unified runtime correction and canonical worker provenance acceptance; excludes pending benchmark adapters, freeze, final builds and physical evaluation",
+  "verdict": "APPROVE",
+  "whole_suite_limit": "Parent-reported Flutter1119pass/6skip and Deno186/full analyzer0 were not independently rerun in full; narrow changes and related regression cases were rerun as listed. Counts across overlapping commands are not independent totals."
+}

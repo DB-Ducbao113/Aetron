@@ -13,6 +13,54 @@ void main() {
   final origin = DateTime.utc(2026, 12, 5, 10);
   DateTime at(int seconds) => origin.add(Duration(seconds: seconds));
 
+  test(
+    'both native platforms share step fallback and prefer actual native metres',
+    () {
+      for (final source in [
+        StepSensorSource.iosCoreMotion,
+        StepSensorSource.androidStepCounter,
+      ]) {
+        final authority = NativeStepDistanceAuthority();
+        authority.changeLane('step_fallback', at(0));
+        WorkoutStepUpdate count(int second, int steps, {double? meters}) =>
+            WorkoutStepUpdate(
+              totalSessionSteps: steps,
+              activeSessionSteps: steps,
+              deltaSteps: 0,
+              currentCadenceSpm: 180,
+              avgCadenceSpm: 0,
+              timestamp: at(second),
+              capturedAt: at(second),
+              source: source,
+              isPaused: false,
+              nativeDistanceDeltaMeters: meters,
+              nativeDistanceStartedAt: meters == null ? null : at(second - 1),
+            );
+        double? accept(WorkoutStepUpdate u) => authority.accept(
+          u,
+          lane: 'step_fallback',
+          activityType: 'running',
+          active: true,
+          receivedAt: u.timestamp,
+          metersPerStep: 1.2,
+        );
+        expect(accept(count(1, 0)), isNull);
+        expect(
+          accept(count(2, 3, meters: 4)),
+          source == StepSensorSource.iosCoreMotion ? 4 : closeTo(3.6, 1e-12),
+          reason: 'native metres replace, never add to 3×1.2',
+        );
+        expect(accept(count(3, 6)), closeTo(3.6, 1e-12));
+        expect(
+          accept(count(4, 0)),
+          isNull,
+          reason: 'reset anchors a new counter epoch',
+        );
+        expect(accept(count(5, 3)), closeTo(3.6, 1e-12));
+      }
+    },
+  );
+
   WorkoutStepUpdate update(
     int seconds, {
     double? meters,
@@ -67,7 +115,7 @@ void main() {
       expect(accept(authority, 3, meters: 0.75, steps: 5), 0.75);
       expect(accept(authority, 3, meters: 0.75, steps: 5), isNull);
       expect(accept(authority, 4, meters: 1, steps: 7), 1);
-      expect(accept(authority, 5, meters: 0), 0);
+      expect(accept(authority, 5, meters: 0, steps: 7), 0);
       expect(authority.acceptedStart, at(4));
     });
 
@@ -120,35 +168,38 @@ void main() {
       expect(accept(authority, 13, meters: 2), 2);
     });
 
-    test('no Android running distance or cycling pedometer distance', () {
-      final authority = NativeStepDistanceAuthority()
-        ..changeLane('step_fallback', at(0));
-      expect(
-        accept(
-          authority,
-          1,
-          source: StepSensorSource.androidStepCounter,
-          activity: 'Running',
-        ),
-        isNull,
-      );
-      expect(
-        accept(
-          authority,
-          2,
-          meters: 6,
-          source: StepSensorSource.androidStepCounter,
-        ),
-        isNull,
-      );
-      expect(accept(authority, 3, meters: 50), isNull);
-      expect(accept(authority, 4, meters: 2), 2);
-      expect(accept(authority, 5, meters: 8, activity: 'Cycling'), isNull);
-      expect(accept(authority, 6, meters: 8), isNull);
-      expect(accept(authority, 7, meters: double.nan), isNull);
-      expect(accept(authority, 8, meters: double.infinity), isNull);
-      expect(accept(authority, 9, meters: 1), 1);
-    });
+    test(
+      'native metres need valid custody and Cycling rejects every pedometer',
+      () {
+        final authority = NativeStepDistanceAuthority()
+          ..changeLane('step_fallback', at(0));
+        expect(
+          accept(
+            authority,
+            1,
+            source: StepSensorSource.androidStepCounter,
+            activity: 'Running',
+          ),
+          isNull,
+        );
+        expect(
+          accept(
+            authority,
+            2,
+            meters: 6,
+            source: StepSensorSource.androidStepCounter,
+          ),
+          isNull,
+        );
+        expect(accept(authority, 3, meters: 50), isNull);
+        expect(accept(authority, 4, meters: 2), 2);
+        expect(accept(authority, 5, meters: 8, activity: 'Cycling'), isNull);
+        expect(accept(authority, 6, meters: 8), isNull);
+        expect(accept(authority, 7, meters: double.nan), isNull);
+        expect(accept(authority, 8, meters: double.infinity), isNull);
+        expect(accept(authority, 9, meters: 1), 1);
+      },
+    );
 
     test(
       'source changes and a new workout cannot borrow old native anchors',

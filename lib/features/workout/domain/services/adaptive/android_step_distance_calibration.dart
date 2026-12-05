@@ -1,8 +1,9 @@
 import 'package:fitness_exercise_application/core/services/sensor/step_sensor_types.dart';
 
 /// Android TYPE_STEP_COUNTER reports cumulative counts and last-step capture
-/// time, but never metres. AETRON cannot create any distance without a
-/// separately measured, mode- and placement-specific calibration.
+/// time, but never metres. This optional accuracy refinement supplies a
+/// measured mode/placement-specific scale. Normal fallback may instead use
+/// the selected population/development estimator within its supported inputs.
 ///
 /// Measurement source: Adamakis (2021), Section 2.3,
 /// DOI 10.3390/technologies9030055, measures separate walking and jogging

@@ -77,6 +77,7 @@ class NativeStepDistanceAuthority {
   DateTime? acceptedStart;
   int? _previousSteps;
   StepSensorSource? _previousSource;
+  bool usedNativeDistance = false;
 
   void reset() {
     _lane = null;
@@ -108,6 +109,7 @@ class NativeStepDistanceAuthority {
     double? metersPerStep,
   }) {
     acceptedStart = null;
+    usedNativeDistance = false;
     if (lane != _lane) changeLane(lane, receivedAt);
     final capture = update.capturedAt;
     final validActivity =
@@ -118,8 +120,7 @@ class NativeStepDistanceAuthority {
         lane != 'step_fallback' ||
         !validActivity ||
         (update.source != StepSensorSource.iosCoreMotion &&
-            (update.source != StepSensorSource.androidStepCounter ||
-                metersPerStep == null)) ||
+            update.source != StepSensorSource.androidStepCounter) ||
         capture == null ||
         capture.isAfter(receivedAt) ||
         (_laneStartedAt != null && capture.isBefore(_laneStartedAt!))) {
@@ -141,30 +142,32 @@ class NativeStepDistanceAuthority {
     final previousSteps = _previousSteps;
     _previousCapture = capture;
     _previousSteps = update.activeSessionSteps;
-    if (previous != null &&
-        previousSteps != null &&
-        metersPerStep != null &&
+    if (previous == null ||
+        previousSteps == null ||
+        update.activeSessionSteps < previousSteps) {
+      return null;
+    }
+    final delta = update.nativeDistanceDeltaMeters;
+    final start = update.nativeDistanceStartedAt;
+    if (update.source == StepSensorSource.iosCoreMotion &&
+        start != null &&
+        !start.isBefore(previous) &&
+        capture.isAfter(start) &&
+        delta != null &&
+        delta.isFinite &&
+        delta >= 0) {
+      acceptedStart = start;
+      usedNativeDistance = true;
+      return delta;
+    }
+    if (metersPerStep != null &&
         metersPerStep.isFinite &&
         metersPerStep > 0 &&
-        update.activeSessionSteps >= previousSteps &&
-        update.source == StepSensorSource.androidStepCounter) {
+        update.activeSessionSteps >= previousSteps) {
       acceptedStart = previous;
       return (update.activeSessionSteps - previousSteps) * metersPerStep;
     }
-    if (update.source != StepSensorSource.iosCoreMotion) return null;
-    final delta = update.nativeDistanceDeltaMeters;
-    final start = update.nativeDistanceStartedAt;
-    if (previous == null ||
-        start == null ||
-        start.isBefore(previous) ||
-        !capture.isAfter(start) ||
-        delta == null ||
-        !delta.isFinite ||
-        delta < 0) {
-      return null;
-    }
-    acceptedStart = start;
-    return delta;
+    return null;
   }
 }
 
@@ -512,7 +515,9 @@ class WorkoutMotionAccounting {
     }
     for (final candidate in candidates) {
       final epoch = candidate.epoch;
-      if (epoch.lane != 'step_fallback' ||
+      // Activity-time evidence remains independent of distance availability.
+      // A missing distance scale must not erase captured positive intervals.
+      if ((epoch.lane != 'step_fallback' && epoch.lane != 'unavailable') ||
           (epoch.stepSource != StepSensorSource.forestOak &&
               epoch.stepSource != StepSensorSource.unknown)) {
         continue;

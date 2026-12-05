@@ -1,0 +1,15 @@
+{
+  "backend/supabase/functions/deterministic-finalize-worker/adaptive_canonical_contract.ts": "bd6989978b0ce7911e042d16beeed7baf9a0f4067e5f0c0f20e8cdeaa6fcb6ca",
+  "backend/supabase/functions/deterministic-finalize-worker/adaptive_canonical_test.ts": "9f570aae4a8f77209d036205bef18d3219d7d31b6625fce9979ec3547d229b3f",
+  "lib/features/iod/presentation/providers/iod_controller.dart": "b5235b5768db1c3ea155de1b6d6df0b90df48d4ad2494a470086fc0f4dba4742",
+  "lib/features/workout/domain/services/adaptive/adaptive_source_arbiter.dart": "9eb2d2cb8407f9c51a3212f2367c2773c266fc9ab6422c967453bd62fc41aea7",
+  "lib/features/workout/domain/services/research_running_step_length.dart": "bcf51491fe5d732803178ae13c0e5d4c3be8b21379117e7217f8b30f980897d1",
+  "lib/features/workout/domain/services/workout_tracking_engine.dart": "e5cf23bc7a040f04be3efa5ae3248b04de668dccf7597393181a14a4d0ccbdc3",
+  "lib/features/workout/presentation/screens/record/record_providers.dart": "fb2ff2ebe34a40111fb8679c46cb58f566e5c1632bcd2bff1a38c3393f319959",
+  "lib/features/workout/presentation/screens/record/workout_motion_accounting.dart": "bce7a60fe83c1ecb6534010d298641c9a2f3d9a231af2336a8bd9ffa9c951f30",
+  "test/adaptive_distance_accounting_test.dart": "19c3052e4c10a08b7719916e028c3395de753ca64e925c9a63c89628f0109808",
+  "test/adaptive_gps_recovery_quality_test.dart": "3c5796f7d12c63172b3177b63e44e075c4e9ed5597f1c0e812ea4a76f495cf95",
+  "test/adaptive_source_arbiter_test.dart": "4873798aa1d26bf972c1b96f0c4977ca82f76a2c5ef6895db7e087157ea5b139",
+  "test/fixtures/adaptive_record_dart.json": "7db43f7fbee7f6cfb1eff953c1399b32ca898801ae87aa0b9a76cacf13380db0",
+  "test/wp12_record_causal_replay_test.dart": "fcdf014f7a92c2cc7f681464dbd4a90e65ab66ec741307ea085721731ea13c2a"
+}

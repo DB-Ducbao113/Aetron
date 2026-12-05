@@ -150,8 +150,16 @@ export function validateAdaptiveCanonical(
     for (const name of names) {
       if (
         name !== "ios_core_motion_device_estimate" &&
-        !(name === "android_pratama_population_estimate" &&
+        !([
+          "android_pratama_population_estimate",
+          "ios_pratama_population_estimate",
+        ].includes(name) &&
           activity === "walking") &&
+        !([
+          "android_rbds_height_cadence_running_development_estimate",
+          "ios_rbds_height_cadence_running_development_estimate",
+        ].includes(name) &&
+          activity === "running") &&
         !(name === "android_personally_calibrated_running_estimate" &&
           activity === "running")
       ) invalid();
