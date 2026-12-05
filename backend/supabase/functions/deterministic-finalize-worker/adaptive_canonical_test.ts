@@ -158,3 +158,35 @@ Deno.test("Cycling cannot claim a motion-owned interval", () => {
     .intervals[0].source = "motion";
   assertThrows(() => run(changed), Error, "ADAPTIVE_CANONICAL_INVALID");
 });
+
+Deno.test("Android population distance keeps its own source and rejects false source totals", () => {
+  const fixture = fixtures.find((f: Record<string, unknown>) => {
+    const workout = f.workout as Record<string, unknown>;
+    const claim = workout.client_research_result_json as Record<
+      string,
+      unknown
+    >;
+    const audit = claim.audit as Record<string, unknown>;
+    return audit.step_distance_source === "android_pratama_population_estimate";
+  });
+  if (!fixture) throw new Error("Missing generated Android Record fixture");
+  const result = run(fixture);
+  assertEquals(result.distanceKm, fixture.expected_snapshot.distance_km);
+  const corrupt = structuredClone(fixture);
+  const claim = corrupt.workout.client_research_result_json;
+  claim.audit.step_distance_sources_m.android_pratama_population_estimate += 1;
+  assertThrows(() => run(corrupt), Error, "ADAPTIVE_CANONICAL_INVALID");
+  for (const version of [1, 3, null]) {
+    const bypass = structuredClone(corrupt);
+    bypass.workout.client_research_result_json.audit
+      .distance_authority_version = version;
+    assertThrows(() => run(bypass), Error, "ADAPTIVE_CANONICAL_INVALID");
+  }
+  const wrongGait = structuredClone(fixture);
+  const audit = wrongGait.workout.client_research_result_json.audit;
+  audit.step_distance_sources_m = {
+    android_personally_calibrated_running_estimate: audit.step_distance_m,
+  };
+  audit.step_distance_source = "android_personally_calibrated_running_estimate";
+  assertThrows(() => run(wrongGait), Error, "ADAPTIVE_CANONICAL_INVALID");
+});

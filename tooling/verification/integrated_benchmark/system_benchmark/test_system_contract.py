@@ -286,7 +286,7 @@ class EngineBoundary(unittest.TestCase):
 
 
     def test_dirty_current_engine_cannot_misattribute_uncommitted_dart_to_git_sha(self):
-        with mock.patch.object(
+        with tempfile.TemporaryDirectory() as temporary, mock.patch.object(
             engine,
             "_git",
             side_effect=lambda checkout, *args: (
@@ -296,7 +296,7 @@ class EngineBoundary(unittest.TestCase):
             ),
         ):
             with self.assertRaisesRegex(ValueError, "dirty"):
-                engine.engine_info("full-thesis", Path("."))
+                engine.engine_info("full-thesis", Path(temporary))
 
 
 

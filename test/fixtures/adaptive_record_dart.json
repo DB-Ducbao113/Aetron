@@ -1,7 +1,7 @@
 [
   {
     "workout": {
-      "id": "919489d1-3728-4d51-8e7a-370dcbaface8",
+      "id": "4fafb499-37c3-407e-903e-8708012281fc",
       "user_id": "local_user",
       "activity_type": "Cycling",
       "mode": "outdoor",
@@ -15,7 +15,7 @@
       "steps": 0,
       "client_research_result_json": {
         "version": 1,
-        "session_id": "919489d1-3728-4d51-8e7a-370dcbaface8",
+        "session_id": "4fafb499-37c3-407e-903e-8708012281fc",
         "activity_type": "cycling",
         "mode": "outdoor",
         "distance_km": 0.004385131903617464,
@@ -130,7 +130,7 @@
           "step_distance_m": 0.0,
           "adaptive_tracking": {
             "version": 1,
-            "session_id": "919489d1-3728-4d51-8e7a-370dcbaface8",
+            "session_id": "4fafb499-37c3-407e-903e-8708012281fc",
             "activity_type": "cycling",
             "elapsed_active_ms": 5000,
             "moving_time_sec": 0,
@@ -202,7 +202,7 @@
           "preprocessing_accel_spikes": 0,
           "preprocessing_heading_spikes": 0,
           "preprocessing_signal_gaps": 0,
-          "preprocessing_latency_us_per_sample": 18.0,
+          "preprocessing_latency_us_per_sample": 28.5,
           "legacy_vs_clean_delta_km": 0.0003851319036174642,
           "aekf_vs_clean_delta_km": 0.0003851319036174639,
           "reconstruction_enabled": false
@@ -247,7 +247,7 @@
     "userProfile": null,
     "expected_snapshot": {
       "version": 1,
-      "session_id": "919489d1-3728-4d51-8e7a-370dcbaface8",
+      "session_id": "4fafb499-37c3-407e-903e-8708012281fc",
       "activity_type": "cycling",
       "elapsed_active_ms": 5000,
       "moving_time_sec": 0,
@@ -297,7 +297,7 @@
   },
   {
     "workout": {
-      "id": "d59d7188-b0c7-4e73-beb7-9842eed65a7f",
+      "id": "8d5131de-2452-4855-8164-be7bdcecd583",
       "user_id": "local_user",
       "activity_type": "Cycling",
       "mode": "outdoor",
@@ -311,7 +311,7 @@
       "steps": 0,
       "client_research_result_json": {
         "version": 1,
-        "session_id": "d59d7188-b0c7-4e73-beb7-9842eed65a7f",
+        "session_id": "8d5131de-2452-4855-8164-be7bdcecd583",
         "activity_type": "cycling",
         "mode": "outdoor",
         "distance_km": 0.0438513190377324,
@@ -438,7 +438,7 @@
           "step_distance_m": 0.0,
           "adaptive_tracking": {
             "version": 1,
-            "session_id": "d59d7188-b0c7-4e73-beb7-9842eed65a7f",
+            "session_id": "8d5131de-2452-4855-8164-be7bdcecd583",
             "activity_type": "cycling",
             "elapsed_active_ms": 5000,
             "moving_time_sec": 3,
@@ -510,7 +510,7 @@
           "preprocessing_accel_spikes": 0,
           "preprocessing_heading_spikes": 0,
           "preprocessing_signal_gaps": 0,
-          "preprocessing_latency_us_per_sample": 29.0,
+          "preprocessing_latency_us_per_sample": 37.6,
           "legacy_vs_clean_delta_km": -0.0001486809622675972,
           "aekf_vs_clean_delta_km": -0.00014868096226759774,
           "reconstruction_enabled": false
@@ -597,7 +597,7 @@
     "userProfile": null,
     "expected_snapshot": {
       "version": 1,
-      "session_id": "d59d7188-b0c7-4e73-beb7-9842eed65a7f",
+      "session_id": "8d5131de-2452-4855-8164-be7bdcecd583",
       "activity_type": "cycling",
       "elapsed_active_ms": 5000,
       "moving_time_sec": 3,
@@ -647,7 +647,7 @@
   },
   {
     "workout": {
-      "id": "08c9bc3b-21ae-4c1c-927a-9df276194cd3",
+      "id": "7297e6d3-34c1-41fc-a1b4-77049d13f448",
       "user_id": "local_user",
       "activity_type": "Running",
       "mode": "outdoor",
@@ -661,7 +661,7 @@
       "steps": 0,
       "client_research_result_json": {
         "version": 1,
-        "session_id": "08c9bc3b-21ae-4c1c-927a-9df276194cd3",
+        "session_id": "7297e6d3-34c1-41fc-a1b4-77049d13f448",
         "activity_type": "running",
         "mode": "outdoor",
         "distance_km": 0.009000000000000005,
@@ -784,7 +784,7 @@
           "step_distance_m": 0.0,
           "adaptive_tracking": {
             "version": 1,
-            "session_id": "08c9bc3b-21ae-4c1c-927a-9df276194cd3",
+            "session_id": "7297e6d3-34c1-41fc-a1b4-77049d13f448",
             "activity_type": "running",
             "elapsed_active_ms": 5000,
             "moving_time_sec": 2,
@@ -856,7 +856,7 @@
           "preprocessing_accel_spikes": 0,
           "preprocessing_heading_spikes": 0,
           "preprocessing_signal_gaps": 0,
-          "preprocessing_latency_us_per_sample": 15.75,
+          "preprocessing_latency_us_per_sample": 45.0,
           "legacy_vs_clean_delta_km": 0.0011553957108523926,
           "aekf_vs_clean_delta_km": 0.0011553957108523924,
           "reconstruction_enabled": false
@@ -929,7 +929,7 @@
     "userProfile": null,
     "expected_snapshot": {
       "version": 1,
-      "session_id": "08c9bc3b-21ae-4c1c-927a-9df276194cd3",
+      "session_id": "7297e6d3-34c1-41fc-a1b4-77049d13f448",
       "activity_type": "running",
       "elapsed_active_ms": 5000,
       "moving_time_sec": 2,
@@ -979,7 +979,7 @@
   },
   {
     "workout": {
-      "id": "3d65a407-6690-470b-ab23-1ed16b57e754",
+      "id": "5bbb791c-60e5-4d30-9de4-5af85f3f531c",
       "user_id": "local_user",
       "activity_type": "Running",
       "mode": "outdoor",
@@ -993,7 +993,7 @@
       "steps": 0,
       "client_research_result_json": {
         "version": 1,
-        "session_id": "3d65a407-6690-470b-ab23-1ed16b57e754",
+        "session_id": "5bbb791c-60e5-4d30-9de4-5af85f3f531c",
         "activity_type": "running",
         "mode": "outdoor",
         "distance_km": 0.003,
@@ -1112,7 +1112,7 @@
           "step_distance_m": 0.0,
           "adaptive_tracking": {
             "version": 1,
-            "session_id": "3d65a407-6690-470b-ab23-1ed16b57e754",
+            "session_id": "5bbb791c-60e5-4d30-9de4-5af85f3f531c",
             "activity_type": "running",
             "elapsed_active_ms": 4000,
             "moving_time_sec": 0,
@@ -1184,7 +1184,7 @@
           "preprocessing_accel_spikes": 0,
           "preprocessing_heading_spikes": 0,
           "preprocessing_signal_gaps": 0,
-          "preprocessing_latency_us_per_sample": 8.666666666666666,
+          "preprocessing_latency_us_per_sample": 9.0,
           "legacy_vs_clean_delta_km": 0.003,
           "aekf_vs_clean_delta_km": 0.0,
           "reconstruction_enabled": false
@@ -1243,7 +1243,7 @@
     "userProfile": null,
     "expected_snapshot": {
       "version": 1,
-      "session_id": "3d65a407-6690-470b-ab23-1ed16b57e754",
+      "session_id": "5bbb791c-60e5-4d30-9de4-5af85f3f531c",
       "activity_type": "running",
       "elapsed_active_ms": 4000,
       "moving_time_sec": 0,
@@ -1293,7 +1293,7 @@
   },
   {
     "workout": {
-      "id": "efa0cf64-b23d-4147-9171-ff98101bd105",
+      "id": "c2254e00-4eef-4c21-b4d8-abafd4cc974e",
       "user_id": "local_user",
       "activity_type": "Running",
       "mode": "outdoor",
@@ -1307,7 +1307,7 @@
       "steps": 0,
       "client_research_result_json": {
         "version": 1,
-        "session_id": "efa0cf64-b23d-4147-9171-ff98101bd105",
+        "session_id": "c2254e00-4eef-4c21-b4d8-abafd4cc974e",
         "activity_type": "running",
         "mode": "outdoor",
         "distance_km": 0.006000000000000003,
@@ -1426,7 +1426,7 @@
           "step_distance_m": 0.0,
           "adaptive_tracking": {
             "version": 1,
-            "session_id": "efa0cf64-b23d-4147-9171-ff98101bd105",
+            "session_id": "c2254e00-4eef-4c21-b4d8-abafd4cc974e",
             "activity_type": "running",
             "elapsed_active_ms": 4000,
             "moving_time_sec": 1,
@@ -1498,7 +1498,7 @@
           "preprocessing_accel_spikes": 0,
           "preprocessing_heading_spikes": 0,
           "preprocessing_signal_gaps": 0,
-          "preprocessing_latency_us_per_sample": 19.333333333333332,
+          "preprocessing_latency_us_per_sample": 22.333333333333332,
           "legacy_vs_clean_delta_km": 0.006000000000000003,
           "aekf_vs_clean_delta_km": 0.0,
           "reconstruction_enabled": false
@@ -1557,7 +1557,7 @@
     "userProfile": null,
     "expected_snapshot": {
       "version": 1,
-      "session_id": "efa0cf64-b23d-4147-9171-ff98101bd105",
+      "session_id": "c2254e00-4eef-4c21-b4d8-abafd4cc974e",
       "activity_type": "running",
       "elapsed_active_ms": 4000,
       "moving_time_sec": 1,
@@ -1607,7 +1607,7 @@
   },
   {
     "workout": {
-      "id": "51484567-82fe-4910-a1fd-15c5390f730a",
+      "id": "ca33d0b5-0d05-4da4-89d6-16d696af9d7e",
       "user_id": "local_user",
       "activity_type": "Walking",
       "mode": "indoor",
@@ -1621,7 +1621,7 @@
       "steps": 14,
       "client_research_result_json": {
         "version": 1,
-        "session_id": "51484567-82fe-4910-a1fd-15c5390f730a",
+        "session_id": "ca33d0b5-0d05-4da4-89d6-16d696af9d7e",
         "activity_type": "walking",
         "mode": "indoor",
         "distance_km": 0.004482,
@@ -1732,7 +1732,7 @@
           "step_distance_m": 4.482,
           "adaptive_tracking": {
             "version": 1,
-            "session_id": "51484567-82fe-4910-a1fd-15c5390f730a",
+            "session_id": "ca33d0b5-0d05-4da4-89d6-16d696af9d7e",
             "activity_type": "walking",
             "elapsed_active_ms": 17000,
             "moving_time_sec": 0,
@@ -1786,8 +1786,11 @@
             ]
           },
           "gps_live_distance_m": 0.0,
-          "step_distance_source": "ios_core_motion_device_estimate",
-          "distance_authority_version": 1,
+          "step_distance_source": "android_pratama_population_estimate",
+          "distance_authority_version": 2,
+          "step_distance_sources_m": {
+            "android_pratama_population_estimate": 4.482
+          },
           "distance_owner_total_m": 4.482,
           "oxford_detected_step_count": 0,
           "forest_oak_detected_step_count": 0,
@@ -1814,7 +1817,7 @@
           "preprocessing_accel_spikes": 0,
           "preprocessing_heading_spikes": 0,
           "preprocessing_signal_gaps": 0,
-          "preprocessing_latency_us_per_sample": 10.0,
+          "preprocessing_latency_us_per_sample": 13.0,
           "legacy_vs_clean_delta_km": 0.004482,
           "aekf_vs_clean_delta_km": 0.0,
           "reconstruction_enabled": false
@@ -1845,7 +1848,7 @@
     "userProfile": null,
     "expected_snapshot": {
       "version": 1,
-      "session_id": "51484567-82fe-4910-a1fd-15c5390f730a",
+      "session_id": "ca33d0b5-0d05-4da4-89d6-16d696af9d7e",
       "activity_type": "walking",
       "elapsed_active_ms": 17000,
       "moving_time_sec": 0,
@@ -1901,7 +1904,7 @@
   },
   {
     "workout": {
-      "id": "185d157f-3d2f-4579-81fc-27821ba2812d",
+      "id": "d5e155ee-8065-4cb2-963f-a8cafda63c0c",
       "user_id": "local_user",
       "activity_type": "Running",
       "mode": "indoor",
@@ -1915,7 +1918,7 @@
       "steps": 8,
       "client_research_result_json": {
         "version": 1,
-        "session_id": "185d157f-3d2f-4579-81fc-27821ba2812d",
+        "session_id": "d5e155ee-8065-4cb2-963f-a8cafda63c0c",
         "activity_type": "running",
         "mode": "indoor",
         "distance_km": 0.002,
@@ -2026,7 +2029,7 @@
           "step_distance_m": 2.0,
           "adaptive_tracking": {
             "version": 1,
-            "session_id": "185d157f-3d2f-4579-81fc-27821ba2812d",
+            "session_id": "d5e155ee-8065-4cb2-963f-a8cafda63c0c",
             "activity_type": "running",
             "elapsed_active_ms": 16000,
             "moving_time_sec": 0,
@@ -2082,6 +2085,9 @@
           "gps_live_distance_m": 0.0,
           "step_distance_source": "ios_core_motion_device_estimate",
           "distance_authority_version": 1,
+          "step_distance_sources_m": {
+            "ios_core_motion_device_estimate": 2.0
+          },
           "distance_owner_total_m": 2.0,
           "oxford_detected_step_count": 0,
           "xu_detected_step_count": 0,
@@ -2107,7 +2113,7 @@
           "preprocessing_accel_spikes": 0,
           "preprocessing_heading_spikes": 0,
           "preprocessing_signal_gaps": 0,
-          "preprocessing_latency_us_per_sample": 27.0,
+          "preprocessing_latency_us_per_sample": 43.0,
           "legacy_vs_clean_delta_km": 0.002,
           "aekf_vs_clean_delta_km": 0.0,
           "reconstruction_enabled": false
@@ -2138,7 +2144,7 @@
     "userProfile": null,
     "expected_snapshot": {
       "version": 1,
-      "session_id": "185d157f-3d2f-4579-81fc-27821ba2812d",
+      "session_id": "d5e155ee-8065-4cb2-963f-a8cafda63c0c",
       "activity_type": "running",
       "elapsed_active_ms": 16000,
       "moving_time_sec": 0,

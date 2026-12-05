@@ -55,6 +55,8 @@ class WorkoutSessionFinalizer {
     WeightProvenance? weightProvenance,
     MotionCoverageSnapshot? motionCoverage,
     AdaptiveDistanceLedger? distanceLedger,
+    Map<String, double>? motionDistanceSources,
+    String? runningCalibrationReference,
     bool hasUnallocatableLapJump = false,
     bool enableTrajectoryPreprocessing = kEnableTrajectoryPreprocessing,
     bool enableTrajectoryReconstruction = kEnableTrajectoryReconstruction,
@@ -454,8 +456,27 @@ class WorkoutSessionFinalizer {
       'adaptive_tracking': ?adaptiveSnapshot,
       'gps_live_distance_m': state.gpsDistanceMeters,
       if (state.stepDistanceMeters > 0) ...{
-        'step_distance_source': 'ios_core_motion_device_estimate',
-        'distance_authority_version': 1,
+        // Legacy callers only supplied native iOS distance. Selected Record
+        // supplies explicit source totals so Android estimates are never
+        // presented as a CMPedometer measurement.
+        'step_distance_source': motionDistanceSources == null
+            ? 'ios_core_motion_device_estimate'
+            : motionDistanceSources.length == 1
+            ? motionDistanceSources.keys.single
+            : 'mixed_motion_estimates',
+        'distance_authority_version':
+            motionDistanceSources == null ||
+                motionDistanceSources.keys.every(
+                  (s) => s == 'ios_core_motion_device_estimate',
+                )
+            ? 1
+            : 2,
+        'step_distance_sources_m': ?motionDistanceSources,
+        if (motionDistanceSources?.containsKey(
+              'android_personally_calibrated_running_estimate',
+            ) ==
+            true)
+          'running_calibration_reference': runningCalibrationReference,
         'distance_owner_total_m': state.distanceMeters,
       },
       'oxford_detected_step_count': state.researchDetectedSteps,

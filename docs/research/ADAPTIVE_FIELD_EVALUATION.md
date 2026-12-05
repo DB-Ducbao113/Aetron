@@ -1,9 +1,9 @@
 # Adaptive tracking — field collection sheet
 
 **Prepared, not measured.** Run after the simplified engine is selected and its
-build/configuration is frozen. This is a within-device thesis pilot, separate
-from the independent System Benchmark. Do not tune algorithms on either final
-evaluation set. Calibrate Android walking/running distance on different trials.
+build/configuration is frozen. Physical Field Evaluation is the primary assessment of the completed application.
+The exposed System Benchmark provides supporting empirical evidence. Do not tune algorithms on either final
+evaluation set. Android Walking uses the Pratama population estimate with measured height; Android Running requires separate measured calibration trials before evaluation.
 
 ## Collection
 

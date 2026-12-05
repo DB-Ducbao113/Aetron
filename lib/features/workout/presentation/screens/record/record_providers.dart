@@ -183,6 +183,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
   StepSensorSource _stepSource = StepSensorSource.unknown;
   final _motionAccounting = WorkoutMotionAccounting();
   final _nativeDistanceAuthority = NativeStepDistanceAuthority();
+  final _motionDistanceSources = <String, double>{};
   AdaptiveDistanceLedger? _distanceLedger;
   bool _hasNativeDistanceSupport = false;
   double? get _pedestrianStepMeters {
@@ -1026,6 +1027,11 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
           weightProvenance: weight.provenance,
           motionCoverage: _frozenCoverageSnapshot,
           distanceLedger: _distanceLedger,
+          motionDistanceSources: Map.unmodifiable(_motionDistanceSources),
+          runningCalibrationReference: _ref
+              .read(androidRunningCalibrationProvider)
+              ?.profile
+              .evidenceRevision,
           hasUnallocatableLapJump: _hasUnallocatableLapJump,
         ),
       );
@@ -1245,8 +1251,10 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     _stepSource = StepSensorSource.unknown;
     _motionAccounting.reset();
     _nativeDistanceAuthority.reset();
+    _motionDistanceSources.clear();
     _distanceLedger = null;
     _hasNativeDistanceSupport = false;
+    _motionDistanceSources.clear();
     _frozenCoverageSnapshot = null;
     _frozenWeight = null;
     _pauseStopwatch.stop();
@@ -2174,6 +2182,18 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
 
   void _applyIndoorNativeDistance(double nativeDistanceMeters) {
     _allowOfflineReconstruction = false;
+    if (nativeDistanceMeters > 0) {
+      final source = _stepSource == StepSensorSource.iosCoreMotion
+          ? 'ios_core_motion_device_estimate'
+          : state.activityType.toLowerCase() == 'walking'
+          ? 'android_pratama_population_estimate'
+          : 'android_personally_calibrated_running_estimate';
+      _motionDistanceSources.update(
+        source,
+        (m) => m + nativeDistanceMeters,
+        ifAbsent: () => nativeDistanceMeters,
+      );
+    }
     // CMPedometer measures cumulative metres, including distance-only events.
     // Packet cadence does not determine instantaneous speed or a route.
     final newDistanceM =
@@ -2890,6 +2910,11 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
           manualPausedUs: _pauseStopwatch.elapsedMicroseconds,
         ),
         distanceLedger: _distanceLedger,
+        motionDistanceSources: Map.unmodifiable(_motionDistanceSources),
+        runningCalibrationReference: _ref
+            .read(androidRunningCalibrationProvider)
+            ?.profile
+            .evidenceRevision,
         hasUnallocatableLapJump: _hasUnallocatableLapJump,
       );
 

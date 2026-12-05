@@ -129,6 +129,45 @@ export function validateAdaptiveCanonical(
   equal(s.distance_km, meters / 1000);
   equal(audit.gps_live_distance_m, gpsMeters);
   equal(audit.step_distance_m, nativeMeters);
+  if (nativeMeters > 0) {
+    if (
+      audit.distance_authority_version !== 1 &&
+      audit.distance_authority_version !== 2
+    ) invalid();
+    if (
+      audit.distance_authority_version === 1 &&
+      audit.step_distance_source !== "ios_core_motion_device_estimate"
+    ) invalid();
+  }
+  if (
+    nativeMeters > 0 && (audit.distance_authority_version === 2 ||
+      Object.hasOwn(audit, "step_distance_sources_m"))
+  ) {
+    const sources = row(audit.step_distance_sources_m);
+    const names = Object.keys(sources);
+    if (!names.length) invalid();
+    let declaredMeters = 0;
+    for (const name of names) {
+      if (
+        name !== "ios_core_motion_device_estimate" &&
+        !(name === "android_pratama_population_estimate" &&
+          activity === "walking") &&
+        !(name === "android_personally_calibrated_running_estimate" &&
+          activity === "running")
+      ) invalid();
+      declaredMeters += amount(sources[name], 2000000);
+    }
+    equal(declaredMeters, nativeMeters);
+    if (
+      audit.step_distance_source !==
+        (names.length === 1 ? names[0] : "mixed_motion_estimates")
+    ) invalid();
+    if (
+      names.includes("android_personally_calibrated_running_estimate") &&
+      (typeof audit.running_calibration_reference !== "string" ||
+        !audit.running_calibration_reference.trim())
+    ) invalid();
+  }
   const availability = measuredMs === 0
     ? "unavailable"
     : measuredMs === activeMs

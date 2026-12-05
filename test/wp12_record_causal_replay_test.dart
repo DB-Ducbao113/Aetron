@@ -338,6 +338,17 @@ void main() {
       final claim =
           (worker['workout'] as _Row)['client_research_result_json'] as _Row;
       final snapshot = (claim['audit'] as _Row)['adaptive_tracking'] as _Row;
+      final audit = claim['audit'] as _Row;
+      expect(
+        audit['step_distance_source'],
+        'android_pratama_population_estimate',
+      );
+      expect(audit['distance_authority_version'], 2);
+      expect(
+        (audit['step_distance_sources_m']
+            as _Row)['android_pratama_population_estimate'],
+        closeTo(6 * .415 * 1.8, 1e-8),
+      );
       // Transition packet is an anchor; only subsequent owned capture spans count.
       expect(snapshot['distance_m'], closeTo(6 * .415 * 1.8, 1e-8));
       expect(
