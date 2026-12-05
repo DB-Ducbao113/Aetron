@@ -1,6 +1,6 @@
 # Selected Core Engine algorithms on the ekf branch
 
-**2026-12-05 · DEVELOPMENT CANDIDATE — NOT FROZEN.** Current integrated source is `fa735368f82cff585f20645918f6b305e7409467`; the latest full-engine-characterized candidate is historical `2073864ea409af5342ddd938c4174e17651e7180`, combining Agent A motion/cadence/native-distance fixes with B3 geometry, B4 stillness ownership, B5 input guards, B6 energy metadata and B8 native-stream continuity. Historical T4b measures `406d701` vs `9f6a36e`; A8 measures `9f6a36e` vs `e53a32b`. B8 verifies the final combined source and replay separately. [Coordination board](EXECUTION_COORDINATION_BOARD.md) · [Research methodology](MASTER_RESEARCH_PLAN.md#4-incremental-algorithm-selection-and-integration)
+**2026-12-05 · DEVELOPMENT CANDIDATE — NOT FROZEN.** Current coordinated integrated source is `02d353c983696beb4e8750a4ba61508e99232b4a` (runtime `fa735368f82cff585f20645918f6b305e7409467` with `SC-A4` closure), characterized by one sequential 1,752-session Benchmark 1A run in [the coordinated receipt](benchmark_1a_coordinated_final_20261205.json). Historical `T4b` (`406d701` vs `9f6a36e`), `A8` (`e53a32b`), and `B8` (`2073864`) receipts remain immutable. [Coordination board](EXECUTION_COORDINATION_BOARD.md) · [Research methodology](MASTER_RESEARCH_PLAN.md#4-incremental-algorithm-selection-and-integration)
 
 | Configuration stage | Recorded meaning |
 |---|---|

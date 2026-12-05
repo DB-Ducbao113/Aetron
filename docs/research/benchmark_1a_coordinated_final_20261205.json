@@ -1,0 +1,1102 @@
+{
+  "task": "SC-A3",
+  "date": "2026-12-05",
+  "candidate_status": "DEVELOPMENT CANDIDATE - NOT FROZEN",
+  "g08_verdict": "FAIL",
+  "protected_evaluation_opened": false,
+  "protected_payloads_opened": 0,
+  "benchmark_1b_status": "SEALED",
+  "benchmark_2_status": "NOT TESTED",
+  "control_pin": "9f6a36ef7b2410c9138b80a6a5932bb07ff4f889",
+  "candidate_pin": "02d353c983696beb4e8750a4ba61508e99232b4a",
+  "manifest": {
+    "confirmation": {
+      "walking": {
+        "input_sha256": "a50abc5e0a726426783b8cd3b40ce9d556cec2f19b081daff3bf7c437aa750c1",
+        "reference_sha256": "003e8503487a2264b7051b96d408110a811ce87e308b74aabb0969e1e6017c93",
+        "windows": {
+          "Caramaschi": 203,
+          "TuWienWalk": 10,
+          "PedROAM": 4,
+          "Hervanta": 3,
+          "ULISS": 6,
+          "OxfordWPD": 12,
+          "ShakeUnlock": 580
+        },
+        "ids_sha256": "a33a461be0ee59736f29310554700296ebd18f7cc91b2a75f1a1788774113941"
+      },
+      "running": {
+        "input_sha256": "a8af6f9c3b07ba05ef22810a83e999a62b5aabcea0bf4ee69a25f9cda7042b51",
+        "reference_sha256": "a83df5e86b0b2ecf023700920a9984f4c7f6d6c88382467c987faef21e8db9a6",
+        "windows": {
+          "SHL": 88,
+          "OxIOD": 7,
+          "ShakeUnlock": 580
+        },
+        "ids_sha256": "5ff8986bdf99f4e7f45bb01e37a2077ef805db42a63fb830f634e7630606c55b"
+      },
+      "cycling": {
+        "input_sha256": "2eb38cc6c3bc0a50a19d7f6991e32e3ee48db6b83fde4e82098a0c9c514257d1",
+        "reference_sha256": "1a11e13ba4f18cc2c77f4faae207ed7282134cab7e3941908587147fc2dcace6",
+        "windows": {
+          "TuWienBike": 28
+        },
+        "ids_sha256": "d8edeaddcc9f1563863e0083b8ab884c8c0466d72ba5db803243ff875f15c711"
+      }
+    },
+    "auxiliary": {
+      "walking": {
+        "input_sha256": "e3d733598d393035a712d9e298bc5a4bcbf366621e100a0ece1aa783356022ab",
+        "reference_sha256": "aa42e9f8fe824896c06e92aa371db12d1e247ddd4726a8e2da1de4c6639557f9",
+        "windows": {
+          "OxfordWPD": 12,
+          "Cambridge": 117,
+          "PedEval": 90,
+          "ShakeUnlock": 580
+        }
+      }
+    },
+    "input_sha256": "a54e3668b2ccc08591a2025292ab676b2cabbe685be832b333b126352aa33aac",
+    "reference_sha256": "1ba807774baa64d649e76da5e0c2bfeba4eed38b24aa3e57427bb307f5f111ff",
+    "windows": {
+      "walking/Caramaschi": 203,
+      "walking/TuWienWalk": 10,
+      "walking/PedROAM": 4,
+      "walking/Hervanta": 3,
+      "walking/ULISS": 6,
+      "walking/OxfordWPD": 12,
+      "walking/ShakeUnlock": 580,
+      "running/SHL": 88,
+      "running/OxIOD": 7,
+      "running/ShakeUnlock": 580,
+      "cycling/TuWienBike": 28,
+      "walking/Cambridge": 117,
+      "walking/PedEval": 90,
+      "walking/HAPT": 19,
+      "running/XuFlatRunning": 5
+    }
+  },
+  "control_receipt": {
+    "runtime_sha": "9f6a36ef7b2410c9138b80a6a5932bb07ff4f889",
+    "input_sha256": "a54e3668b2ccc08591a2025292ab676b2cabbe685be832b333b126352aa33aac",
+    "debug_location": false,
+    "debug_mock_playback": false,
+    "host_result_sha256": "d30a92b7a5012524f41f9804c4c9e5d505150a64df3058bb0deccd81f6827566",
+    "application_defaults": true,
+    "observation_only_probes": true,
+    "probes": {
+      "test/integrated_archive_host_replay_test.dart": "78cfa48caa1c96c666aac5d095693ef6d3fddac92c7f438b2ea0267a4cc8558c",
+      "lib/features/workout/presentation/screens/record/workout_session_finalizer.dart": "11d01b9cb6973beb48c5630b07e3e878e483c9b22f7e71f72e2aa5efd8bccf38",
+      "lib/core/services/final_replay_witness.dart": "458e4a6e1977465630447df96feb14c53c24ce5eed7ca4b91313909b6ad059b1"
+    },
+    "worker_gps_transport": "identical_postgres_sample_keys_v1",
+    "worker_instrumentation_sha256": "02d9ddac9bd15ba2ee9220f6da691c932ec95294aed6d7f067ed88e9ccaee134"
+  },
+  "candidate_receipt": {
+    "runtime_sha": "02d353c983696beb4e8750a4ba61508e99232b4a",
+    "input_sha256": "a54e3668b2ccc08591a2025292ab676b2cabbe685be832b333b126352aa33aac",
+    "debug_location": false,
+    "debug_mock_playback": false,
+    "host_result_sha256": "36a2bae050cc09041124119a1048de3abc00544a6f2bed8d3b9c606b740573e9",
+    "application_defaults": true,
+    "observation_only_probes": true,
+    "probes": {
+      "test/integrated_archive_host_replay_test.dart": "78cfa48caa1c96c666aac5d095693ef6d3fddac92c7f438b2ea0267a4cc8558c",
+      "lib/features/workout/presentation/screens/record/workout_session_finalizer.dart": "1b2f5f33e298677d0c7bd780704212f52658b97c5f3808f787efd75e192a002f",
+      "lib/core/services/final_replay_witness.dart": "458e4a6e1977465630447df96feb14c53c24ce5eed7ca4b91313909b6ad059b1"
+    },
+    "worker_gps_transport": "identical_postgres_sample_keys_v1",
+    "worker_instrumentation_sha256": "02d9ddac9bd15ba2ee9220f6da691c932ec95294aed6d7f067ed88e9ccaee134"
+  },
+  "candidate_scored_sha256": "58869c1d3237c37e2ac705bf5fd16f63a66232616df7840682f6d2def0bd08c7",
+  "guards": {
+    "G-a_steps": {
+      "status": "PASS",
+      "pairs": 1752,
+      "mismatches": []
+    },
+    "G-b_credited_GNSS_ownership": {
+      "status": "PASS",
+      "positive_GNSS_only_credited_sessions": 334,
+      "partial_support_included": true,
+      "distance_diffs": [],
+      "gps_live_checked": 1752,
+      "gps_live_diffs": []
+    },
+    "G-c_boundary_and_custody": {
+      "status_strict_b8_baseline": "FAIL",
+      "status_coordinated_sc_a3": "PASS_WITH_EXPECTED_WP02_BATCH_RECONSTRUCTION_AND_A3_WARMUP",
+      "raw_custody_diffs": [],
+      "a3_oxford_warmup_cadence_zero_to_null_epochs": 24,
+      "wp02_06_movingpandas_display_only_timed_reconstruction_sessions": 26,
+      "wp02_06_reconstruction_method_changes": [
+        "cycling/phase/dataset_06/Google Pixel 9 Pro"
+      ],
+      "unexpected_non_wp02_non_a3": [],
+      "canonical_client_or_worker_distance_changes_from_wp02_or_a3_or_sc_a4": 0
+    },
+    "G-d_Walking_worker": {
+      "status": "PASS",
+      "sessions": 1044,
+      "control_mismatches": [],
+      "candidate_mismatches": []
+    }
+  },
+  "aetron_distance_evaluation_criteria": {
+    "applies_to": "Eligible nonzero-reference canonical distance endpoints reported separately by activity and dataset only; never applied to position, steps, cadence, F1, or zero-reference cohorts.",
+    "bands": {
+      "Good": "MAPE < 5.0%",
+      "Moderate": "5.0% <= MAPE <= 10.0%",
+      "Poor": "MAPE > 10.0%"
+    }
+  },
+  "distance_evaluation_by_activity_and_dataset": {
+    "walking": {
+      "Cambridge": {
+        "n_total": 117,
+        "availability": {
+          "available": 0,
+          "partial_estimate": 0,
+          "unavailable": 117
+        },
+        "avail_or_partial_metrics": null,
+        "stored_all_metrics": null,
+        "zero_ref_positive_distance_sessions": 0,
+        "distance_ground_truth": "UNAVAILABLE"
+      },
+      "Caramaschi:integrated": {
+        "n_total": 146,
+        "availability": {
+          "available": 110,
+          "partial_estimate": 36,
+          "unavailable": 0
+        },
+        "avail_or_partial_metrics": {
+          "n": 146,
+          "n_nonzero_ref": 146,
+          "mae_m": 57.19087008302163,
+          "rmse_m": 101.1324164715194,
+          "bias_m": -30.478052823533147,
+          "mape_pct": 15.318202226424143,
+          "median_ape_pct": 7.00043366114469,
+          "rating": "Poor"
+        },
+        "stored_all_metrics": {
+          "n": 146,
+          "n_nonzero_ref": 146,
+          "mae_m": 57.19087008302163,
+          "rmse_m": 101.1324164715194,
+          "bias_m": -30.478052823533147,
+          "mape_pct": 15.318202226424143,
+          "median_ape_pct": 7.00043366114469,
+          "rating": "Poor"
+        },
+        "zero_ref_positive_distance_sessions": 0,
+        "published_equivalent_caramaschi_distanceByApp": {
+          "n": 146,
+          "mae_m": 36.22020751178082,
+          "rmse_m": 60.32694513224226,
+          "bias_m": -11.638737936438353,
+          "mape_pct": 10.000490866247658,
+          "median_ape_pct": 4.352209622931378,
+          "rating": "Poor",
+          "protocol_note": "Exact same Caramaschi (2024) trundle-wheel ground truth on identical tracks; host Aetron executes with userProfile=null (D2) and no iOS CMPedometerData.distance."
+        }
+      },
+      "Caramaschi:partial": {
+        "n_total": 57,
+        "availability": {
+          "available": 40,
+          "partial_estimate": 12,
+          "unavailable": 5
+        },
+        "avail_or_partial_metrics": {
+          "n": 52,
+          "n_nonzero_ref": 52,
+          "mae_m": 107.87719655638294,
+          "rmse_m": 159.2723259946341,
+          "bias_m": -107.15688299485448,
+          "mape_pct": 21.143882118796245,
+          "median_ape_pct": 11.547145418012365,
+          "rating": "Poor"
+        },
+        "stored_all_metrics": {
+          "n": 57,
+          "n_nonzero_ref": 57,
+          "mae_m": 135.46691615670022,
+          "rmse_m": 198.1027129937473,
+          "bias_m": -134.80978799530584,
+          "mape_pct": 28.061085441708858,
+          "median_ape_pct": 13.899971523830038,
+          "rating": "Poor"
+        },
+        "zero_ref_positive_distance_sessions": 0,
+        "published_equivalent_caramaschi_distanceByApp": {
+          "n": 52,
+          "mae_m": 60.665475359615385,
+          "rmse_m": 109.31178807119541,
+          "bias_m": -58.45529429423077,
+          "mape_pct": 11.42459002760984,
+          "median_ape_pct": 3.9472710647767792,
+          "rating": "Poor",
+          "protocol_note": "Exact same Caramaschi (2024) trundle-wheel ground truth on identical tracks; host Aetron executes with userProfile=null (D2) and no iOS CMPedometerData.distance."
+        }
+      },
+      "HAPT": {
+        "n_total": 19,
+        "availability": {
+          "available": 0,
+          "partial_estimate": 0,
+          "unavailable": 19
+        },
+        "avail_or_partial_metrics": null,
+        "stored_all_metrics": null,
+        "zero_ref_positive_distance_sessions": 0,
+        "distance_ground_truth": "UNAVAILABLE"
+      },
+      "Hervanta": {
+        "n_total": 3,
+        "availability": {
+          "available": 3,
+          "partial_estimate": 0,
+          "unavailable": 0
+        },
+        "avail_or_partial_metrics": {
+          "n": 3,
+          "n_nonzero_ref": 0,
+          "mae_m": 0.0,
+          "rmse_m": 0.0,
+          "bias_m": 0.0,
+          "mape_pct": null,
+          "median_ape_pct": null,
+          "rating": "N/A"
+        },
+        "stored_all_metrics": {
+          "n": 3,
+          "n_nonzero_ref": 0,
+          "mae_m": 0.0,
+          "rmse_m": 0.0,
+          "bias_m": 0.0,
+          "mape_pct": null,
+          "median_ape_pct": null,
+          "rating": "N/A"
+        },
+        "zero_ref_positive_distance_sessions": 0
+      },
+      "OxfordWPD": {
+        "n_total": 12,
+        "availability": {
+          "available": 0,
+          "partial_estimate": 0,
+          "unavailable": 12
+        },
+        "avail_or_partial_metrics": null,
+        "stored_all_metrics": null,
+        "zero_ref_positive_distance_sessions": 0,
+        "distance_ground_truth": "UNAVAILABLE"
+      },
+      "PedEval": {
+        "n_total": 90,
+        "availability": {
+          "available": 0,
+          "partial_estimate": 0,
+          "unavailable": 90
+        },
+        "avail_or_partial_metrics": null,
+        "stored_all_metrics": null,
+        "zero_ref_positive_distance_sessions": 0,
+        "distance_ground_truth": "UNAVAILABLE"
+      },
+      "PedROAM": {
+        "n_total": 4,
+        "availability": {
+          "available": 4,
+          "partial_estimate": 0,
+          "unavailable": 0
+        },
+        "avail_or_partial_metrics": {
+          "n": 4,
+          "n_nonzero_ref": 4,
+          "mae_m": 54.23333796266522,
+          "rmse_m": 56.4457139653233,
+          "bias_m": 54.23333796266522,
+          "mape_pct": 7.476888692791455,
+          "median_ape_pct": 7.882555861731403,
+          "rating": "Moderate"
+        },
+        "stored_all_metrics": {
+          "n": 4,
+          "n_nonzero_ref": 4,
+          "mae_m": 54.23333796266522,
+          "rmse_m": 56.4457139653233,
+          "bias_m": 54.23333796266522,
+          "mape_pct": 7.476888692791455,
+          "median_ape_pct": 7.882555861731403,
+          "rating": "Moderate"
+        },
+        "zero_ref_positive_distance_sessions": 0
+      },
+      "ShakeUnlock:sitting": {
+        "n_total": 290,
+        "availability": {
+          "available": 0,
+          "partial_estimate": 0,
+          "unavailable": 290
+        },
+        "avail_or_partial_metrics": null,
+        "stored_all_metrics": {
+          "n": 290,
+          "n_nonzero_ref": 0,
+          "mae_m": 0.0,
+          "rmse_m": 0.0,
+          "bias_m": 0.0,
+          "mape_pct": null,
+          "median_ape_pct": null,
+          "rating": "N/A"
+        },
+        "zero_ref_positive_distance_sessions": 0
+      },
+      "ShakeUnlock:standing": {
+        "n_total": 290,
+        "availability": {
+          "available": 0,
+          "partial_estimate": 0,
+          "unavailable": 290
+        },
+        "avail_or_partial_metrics": null,
+        "stored_all_metrics": {
+          "n": 290,
+          "n_nonzero_ref": 0,
+          "mae_m": 0.0,
+          "rmse_m": 0.0,
+          "bias_m": 0.0,
+          "mape_pct": null,
+          "median_ape_pct": null,
+          "rating": "N/A"
+        },
+        "zero_ref_positive_distance_sessions": 0
+      },
+      "TuWienWalk": {
+        "n_total": 10,
+        "availability": {
+          "available": 10,
+          "partial_estimate": 0,
+          "unavailable": 0
+        },
+        "avail_or_partial_metrics": {
+          "n": 10,
+          "n_nonzero_ref": 10,
+          "mae_m": 2.0593611387187645,
+          "rmse_m": 2.7624794394873056,
+          "bias_m": 1.795641031773362,
+          "mape_pct": 1.347038833454814,
+          "median_ape_pct": 1.2299314519282265,
+          "rating": "Good"
+        },
+        "stored_all_metrics": {
+          "n": 10,
+          "n_nonzero_ref": 10,
+          "mae_m": 2.0593611387187645,
+          "rmse_m": 2.7624794394873056,
+          "bias_m": 1.795641031773362,
+          "mape_pct": 1.347038833454814,
+          "median_ape_pct": 1.2299314519282265,
+          "rating": "Good"
+        },
+        "zero_ref_positive_distance_sessions": 0
+      },
+      "ULISS": {
+        "n_total": 6,
+        "availability": {
+          "available": 6,
+          "partial_estimate": 0,
+          "unavailable": 0
+        },
+        "avail_or_partial_metrics": {
+          "n": 6,
+          "n_nonzero_ref": 6,
+          "mae_m": 0.7930254505370441,
+          "rmse_m": 0.9840187096078609,
+          "bias_m": 0.3475597637422419,
+          "mape_pct": 1450.9372193662857,
+          "median_ape_pct": 3.3722737833895975,
+          "rating": "Poor"
+        },
+        "stored_all_metrics": {
+          "n": 6,
+          "n_nonzero_ref": 6,
+          "mae_m": 0.7930254505370441,
+          "rmse_m": 0.9840187096078609,
+          "bias_m": 0.3475597637422419,
+          "mape_pct": 1450.9372193662857,
+          "median_ape_pct": 3.3722737833895975,
+          "rating": "Poor"
+        },
+        "zero_ref_positive_distance_sessions": 0,
+        "near_zero_denominator_sensitivity_ref_ge_1m": {
+          "excluded_track": "walking/ULISS/TEST_01 (ref=0.004231 m, predicted=0.372061 m, APE=8693.40%)",
+          "metrics": {
+            "n": 5,
+            "n_nonzero_ref": 5,
+            "mae_m": 0.8780645434654488,
+            "rmse_m": 1.0653129142769637,
+            "bias_m": 0.34350571931168616,
+            "mape_pct": 2.444671490912792,
+            "median_ape_pct": 3.2571345847953124,
+            "rating": "Good"
+          }
+        }
+      },
+      "Caramaschi:all_203": {
+        "n_total": 203,
+        "availability": {
+          "available": 150,
+          "partial_estimate": 48,
+          "unavailable": 5
+        },
+        "avail_or_partial_metrics": {
+          "n": 198,
+          "n_nonzero_ref": 198,
+          "mae_m": 70.50243057097511,
+          "rmse_m": 119.18012904678363,
+          "bias_m": -50.615927413981176,
+          "mape_pct": 16.848178763814797,
+          "median_ape_pct": 7.88540833493993,
+          "rating": "Poor"
+        },
+        "stored_all_metrics": {
+          "n": 203,
+          "n_nonzero_ref": 203,
+          "mae_m": 79.169858389424,
+          "rmse_m": 135.5557948784739,
+          "bias_m": -59.773170581124496,
+          "mape_pct": 18.896253178499162,
+          "median_ape_pct": 8.1942659310054,
+          "rating": "Poor"
+        },
+        "zero_ref_positive_distance_sessions": 0,
+        "published_equivalent_caramaschi_distanceByApp": {
+          "n": 198,
+          "mae_m": 42.64017684555555,
+          "rmse_m": 76.30001819310425,
+          "bias_m": -23.93399516171717,
+          "mape_pct": 10.374496706605402,
+          "median_ape_pct": 4.087141207352048,
+          "rating": "Poor"
+        }
+      }
+    },
+    "running": {
+      "OxIOD": {
+        "n_total": 7,
+        "availability": {
+          "available": 0,
+          "partial_estimate": 0,
+          "unavailable": 7
+        },
+        "avail_or_partial_metrics": null,
+        "stored_all_metrics": null,
+        "zero_ref_positive_distance_sessions": 0,
+        "distance_ground_truth": "UNAVAILABLE"
+      },
+      "SHL": {
+        "n_total": 88,
+        "availability": {
+          "available": 88,
+          "partial_estimate": 0,
+          "unavailable": 0
+        },
+        "avail_or_partial_metrics": null,
+        "stored_all_metrics": null,
+        "zero_ref_positive_distance_sessions": 0,
+        "distance_ground_truth": "UNAVAILABLE"
+      },
+      "ShakeUnlock:sitting": {
+        "n_total": 290,
+        "availability": {
+          "available": 0,
+          "partial_estimate": 0,
+          "unavailable": 290
+        },
+        "avail_or_partial_metrics": null,
+        "stored_all_metrics": {
+          "n": 290,
+          "n_nonzero_ref": 0,
+          "mae_m": 0.0,
+          "rmse_m": 0.0,
+          "bias_m": 0.0,
+          "mape_pct": null,
+          "median_ape_pct": null,
+          "rating": "N/A"
+        },
+        "zero_ref_positive_distance_sessions": 0
+      },
+      "ShakeUnlock:standing": {
+        "n_total": 290,
+        "availability": {
+          "available": 0,
+          "partial_estimate": 0,
+          "unavailable": 290
+        },
+        "avail_or_partial_metrics": null,
+        "stored_all_metrics": {
+          "n": 290,
+          "n_nonzero_ref": 0,
+          "mae_m": 0.0,
+          "rmse_m": 0.0,
+          "bias_m": 0.0,
+          "mape_pct": null,
+          "median_ape_pct": null,
+          "rating": "N/A"
+        },
+        "zero_ref_positive_distance_sessions": 0
+      },
+      "XuFlatRunning": {
+        "n_total": 5,
+        "availability": {
+          "available": 0,
+          "partial_estimate": 0,
+          "unavailable": 5
+        },
+        "avail_or_partial_metrics": null,
+        "stored_all_metrics": null,
+        "zero_ref_positive_distance_sessions": 0,
+        "distance_ground_truth": "UNAVAILABLE"
+      }
+    },
+    "cycling": {
+      "TuWienBike:phase_code_masked": {
+        "n_total": 10,
+        "availability": {
+          "available": 10,
+          "partial_estimate": 0,
+          "unavailable": 0
+        },
+        "avail_or_partial_metrics": {
+          "n": 10,
+          "n_nonzero_ref": 10,
+          "mae_m": 26.956559579081514,
+          "rmse_m": 44.55807642114469,
+          "bias_m": -1.6876430038745796,
+          "mape_pct": 16.991318116187315,
+          "median_ape_pct": 6.03517539867682,
+          "rating": "Poor"
+        },
+        "stored_all_metrics": {
+          "n": 10,
+          "n_nonzero_ref": 10,
+          "mae_m": 26.956559579081514,
+          "rmse_m": 44.55807642114469,
+          "bias_m": -1.6876430038745796,
+          "mape_pct": 16.991318116187315,
+          "median_ape_pct": 6.03517539867682,
+          "rating": "Poor"
+        },
+        "zero_ref_positive_distance_sessions": 0
+      },
+      "TuWienBike:phase_code_native": {
+        "n_total": 10,
+        "availability": {
+          "available": 10,
+          "partial_estimate": 0,
+          "unavailable": 0
+        },
+        "avail_or_partial_metrics": {
+          "n": 10,
+          "n_nonzero_ref": 10,
+          "mae_m": 24.4849694065421,
+          "rmse_m": 37.963542754745994,
+          "bias_m": -4.14729273046501,
+          "mape_pct": 14.459499259031292,
+          "median_ape_pct": 6.03292698103467,
+          "rating": "Poor"
+        },
+        "stored_all_metrics": {
+          "n": 10,
+          "n_nonzero_ref": 10,
+          "mae_m": 24.4849694065421,
+          "rmse_m": 37.963542754745994,
+          "bias_m": -4.14729273046501,
+          "mape_pct": 14.459499259031292,
+          "median_ape_pct": 6.03292698103467,
+          "rating": "Poor"
+        },
+        "zero_ref_positive_distance_sessions": 0
+      },
+      "TuWienBike:phase_masked": {
+        "n_total": 4,
+        "availability": {
+          "available": 4,
+          "partial_estimate": 0,
+          "unavailable": 0
+        },
+        "avail_or_partial_metrics": {
+          "n": 4,
+          "n_nonzero_ref": 4,
+          "mae_m": 2.4653239846857424,
+          "rmse_m": 3.3080095061183585,
+          "bias_m": 1.9132657371374506,
+          "mape_pct": 5.529297799700955,
+          "median_ape_pct": 4.451251590432926,
+          "rating": "Moderate"
+        },
+        "stored_all_metrics": {
+          "n": 4,
+          "n_nonzero_ref": 4,
+          "mae_m": 2.4653239846857424,
+          "rmse_m": 3.3080095061183585,
+          "bias_m": 1.9132657371374506,
+          "mape_pct": 5.529297799700955,
+          "median_ape_pct": 4.451251590432926,
+          "rating": "Moderate"
+        },
+        "zero_ref_positive_distance_sessions": 0
+      },
+      "TuWienBike:phase_native": {
+        "n_total": 4,
+        "availability": {
+          "available": 4,
+          "partial_estimate": 0,
+          "unavailable": 0
+        },
+        "avail_or_partial_metrics": {
+          "n": 4,
+          "n_nonzero_ref": 4,
+          "mae_m": 2.4653239846857424,
+          "rmse_m": 3.3080095061183585,
+          "bias_m": 1.9132657371374506,
+          "mape_pct": 5.529297799700955,
+          "median_ape_pct": 4.451251590432926,
+          "rating": "Moderate"
+        },
+        "stored_all_metrics": {
+          "n": 4,
+          "n_nonzero_ref": 4,
+          "mae_m": 2.4653239846857424,
+          "rmse_m": 3.3080095061183585,
+          "bias_m": 1.9132657371374506,
+          "mape_pct": 5.529297799700955,
+          "median_ape_pct": 4.451251590432926,
+          "rating": "Moderate"
+        },
+        "zero_ref_positive_distance_sessions": 0
+      },
+      "TuWienBike:all_28": {
+        "n_total": 28,
+        "availability": {
+          "available": 28,
+          "partial_estimate": 0,
+          "unavailable": 0
+        },
+        "avail_or_partial_metrics": {
+          "n": 28,
+          "n_nonzero_ref": 28,
+          "mae_m": 19.076352919061502,
+          "rmse_m": 35.02757635246658,
+          "bias_m": -1.5372582659391532,
+          "mape_pct": 12.812234148206919,
+          "median_ape_pct": 6.034351763025372,
+          "rating": "Poor"
+        },
+        "stored_all_metrics": {
+          "n": 28,
+          "n_nonzero_ref": 28,
+          "mae_m": 19.076352919061502,
+          "rmse_m": 35.02757635246658,
+          "bias_m": -1.5372582659391532,
+          "mape_pct": 12.812234148206919,
+          "median_ape_pct": 6.034351763025372,
+          "rating": "Poor"
+        },
+        "zero_ref_positive_distance_sessions": 0
+      }
+    }
+  },
+  "published_comparisons": [
+    {
+      "cohort": "walking/Caramaschi (146 integrated, 57 partial, 203 combined)",
+      "equivalent_protocol": true,
+      "published_source": "Caramaschi et al. (2024) Dryad v6 metadata_tracks.csv distanceByApp vs trundle-wheel distanceReference (m)",
+      "note": "Exact same 203 tracks and trundle-wheel ground truth. Under host D2 abstention (userProfile=null, no iOS CMPedometerData.distance), 36 integrated + 12 partial fallback tracks credit 0 step meters and 5 partial tracks become unavailable."
+    },
+    {
+      "cohort": "walking/TuWienWalk, walking/PedROAM, walking/ULISS, cycling/TuWienBike",
+      "equivalent_protocol": false,
+      "note": "Original source benchmarks report RTK/INS epoch position or stride RMSE, whereas Aetron characterizes whole-session Haversine distance MAPE against trajectory/RTK totals. Evaluated against Aetron predefined consumer distance bands derived from Scott et al. (2016) / Gilgen-Ammann et al. (2020) (< 5% Good, 5%-10% Moderate, > 10% Poor)."
+    },
+    {
+      "cohort": "running (SHL 88, OxIOD 7, XuFlatRunning 5, ShakeUnlock 580) & walking IMU-only (Cambridge 117, PedEval 90, OxfordWPD 12, HAPT 19)",
+      "equivalent_protocol": false,
+      "note": "Distance ground truth is UNAVAILABLE in these Benchmark 1A exposed cohorts (evaluating step counts, cadence, or classification only). Zero-reference stationary cohorts (Hervanta n=3, ShakeUnlock n=580 W / 580 R) have undefined MAPE (N/A) and are evaluated by false positive meters and nuisance trial counts."
+    }
+  ],
+  "non_distance_metrics": {
+    "position_common_epochs": {
+      "walking/PedROAM": {
+        "control": {
+          "n": 2753,
+          "mae_m": 13.23115433884346,
+          "rmse_m": 16.720078610809576,
+          "p95_m": 36.99626708661596,
+          "max_m": 51.64932366141997
+        },
+        "candidate": {
+          "n": 2753,
+          "mae_m": 13.23115433884346,
+          "rmse_m": 16.720078610809576,
+          "p95_m": 36.99626708661596,
+          "max_m": 51.64932366141997
+        }
+      },
+      "walking/TuWienWalk": {
+        "control": {
+          "n": 1535,
+          "mae_m": 2.269831386882076,
+          "rmse_m": 2.9969932554983956,
+          "p95_m": 4.2578162900253735,
+          "max_m": 19.76480240431383
+        },
+        "candidate": {
+          "n": 1535,
+          "mae_m": 2.269831386882076,
+          "rmse_m": 2.9969932554983956,
+          "p95_m": 4.2578162900253735,
+          "max_m": 19.76480240431383
+        }
+      },
+      "cycling/TuWienBike:phase_code_masked": {
+        "control": {
+          "n": 2093,
+          "mae_m": 4.3880406236950265,
+          "rmse_m": 5.869399091594435,
+          "p95_m": 12.191971067181724,
+          "max_m": 50.75898687768444
+        },
+        "candidate": {
+          "n": 2093,
+          "mae_m": 4.3880406236950265,
+          "rmse_m": 5.869399091594435,
+          "p95_m": 12.191971067181724,
+          "max_m": 50.75898687768444
+        }
+      },
+      "cycling/TuWienBike:phase_code_native": {
+        "control": {
+          "n": 2113,
+          "mae_m": 4.630195386817959,
+          "rmse_m": 6.217290626986408,
+          "p95_m": 13.375425612396024,
+          "max_m": 50.75898687768444
+        },
+        "candidate": {
+          "n": 2113,
+          "mae_m": 4.630195386817959,
+          "rmse_m": 6.217290626986408,
+          "p95_m": 13.375425612396024,
+          "max_m": 50.75898687768444
+        }
+      },
+      "cycling/TuWienBike:phase_masked": {
+        "control": {
+          "n": 785,
+          "mae_m": 3.8727427292163923,
+          "rmse_m": 4.948138064075838,
+          "p95_m": 7.5781381481083985,
+          "max_m": 20.312485912689493
+        },
+        "candidate": {
+          "n": 785,
+          "mae_m": 3.8727427292163923,
+          "rmse_m": 4.948138064075838,
+          "p95_m": 7.5781381481083985,
+          "max_m": 20.312485912689493
+        }
+      },
+      "cycling/TuWienBike:phase_native": {
+        "control": {
+          "n": 793,
+          "mae_m": 3.863518071419987,
+          "rmse_m": 4.9401475914455535,
+          "p95_m": 7.5781381481083985,
+          "max_m": 20.312485912689493
+        },
+        "candidate": {
+          "n": 793,
+          "mae_m": 3.863518071419987,
+          "rmse_m": 4.9401475914455535,
+          "p95_m": 7.5781381481083985,
+          "max_m": 20.312485912689493
+        }
+      }
+    },
+    "steps_cadence_and_classification": {
+      "walking/Cambridge": {
+        "n": 117,
+        "step_mae": 18.435897435897434,
+        "stationary_false_steps": null,
+        "auto_pause_entries": 20,
+        "cadence_mae_spm": null,
+        "cadence_scored": 0,
+        "cadence_offered": 0
+      },
+      "walking/Caramaschi:integrated": {
+        "n": 146,
+        "step_mae": null,
+        "stationary_false_steps": null,
+        "auto_pause_entries": 19,
+        "cadence_mae_spm": null,
+        "cadence_scored": 0,
+        "cadence_offered": 0
+      },
+      "walking/Caramaschi:partial": {
+        "n": 57,
+        "step_mae": null,
+        "stationary_false_steps": null,
+        "auto_pause_entries": 20,
+        "cadence_mae_spm": null,
+        "cadence_scored": 0,
+        "cadence_offered": 0
+      },
+      "walking/HAPT": {
+        "n": 19,
+        "step_mae": null,
+        "stationary_false_steps": null,
+        "auto_pause_entries": 115,
+        "cadence_mae_spm": null,
+        "cadence_scored": 0,
+        "cadence_offered": 0,
+        "moving": {
+          "tp": 1880,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "coverage": 0.4379221989284882,
+          "precision": 1.0,
+          "recall": 0.9117361784675073,
+          "f1": 0.9538305428716387,
+          "decided_f1": 1.0
+        }
+      },
+      "walking/Hervanta": {
+        "n": 3,
+        "step_mae": null,
+        "stationary_false_steps": null,
+        "auto_pause_entries": 0,
+        "cadence_mae_spm": null,
+        "cadence_scored": 0,
+        "cadence_offered": 0
+      },
+      "walking/OxfordWPD": {
+        "n": 12,
+        "step_mae": 24,
+        "stationary_false_steps": null,
+        "auto_pause_entries": 3,
+        "cadence_mae_spm": 19.58458244111349,
+        "cadence_scored": 2335,
+        "cadence_offered": 2335
+      },
+      "walking/PedEval": {
+        "n": 90,
+        "step_mae": 77.38888888888889,
+        "stationary_false_steps": null,
+        "auto_pause_entries": 1084,
+        "cadence_mae_spm": null,
+        "cadence_scored": 0,
+        "cadence_offered": 0
+      },
+      "walking/PedROAM": {
+        "n": 4,
+        "step_mae": null,
+        "stationary_false_steps": null,
+        "auto_pause_entries": 0,
+        "cadence_mae_spm": null,
+        "cadence_scored": 0,
+        "cadence_offered": 0
+      },
+      "walking/ShakeUnlock:sitting": {
+        "n": 290,
+        "step_mae": 3.4,
+        "stationary_false_steps": 3.4,
+        "auto_pause_entries": 37,
+        "cadence_mae_spm": null,
+        "cadence_scored": 0,
+        "cadence_offered": 0
+      },
+      "walking/ShakeUnlock:standing": {
+        "n": 290,
+        "step_mae": 3.3655172413793104,
+        "stationary_false_steps": 3.3655172413793104,
+        "auto_pause_entries": 41,
+        "cadence_mae_spm": null,
+        "cadence_scored": 0,
+        "cadence_offered": 0
+      },
+      "walking/TuWienWalk": {
+        "n": 10,
+        "step_mae": null,
+        "stationary_false_steps": null,
+        "auto_pause_entries": 0,
+        "cadence_mae_spm": null,
+        "cadence_scored": 0,
+        "cadence_offered": 0
+      },
+      "walking/ULISS": {
+        "n": 6,
+        "step_mae": null,
+        "stationary_false_steps": null,
+        "auto_pause_entries": 0,
+        "cadence_mae_spm": null,
+        "cadence_scored": 0,
+        "cadence_offered": 0
+      },
+      "running/OxIOD": {
+        "n": 7,
+        "step_mae": null,
+        "stationary_false_steps": null,
+        "auto_pause_entries": 0,
+        "cadence_mae_spm": null,
+        "cadence_scored": 0,
+        "cadence_offered": 0
+      },
+      "running/SHL": {
+        "n": 88,
+        "step_mae": null,
+        "stationary_false_steps": null,
+        "auto_pause_entries": 0,
+        "cadence_mae_spm": null,
+        "cadence_scored": 0,
+        "cadence_offered": 0,
+        "still": {
+          "tp": 164,
+          "fp": 1562,
+          "fn": 17,
+          "tn": 78521,
+          "coverage": 0.9909869866903721,
+          "precision": 0.09501738122827347,
+          "recall": 0.9060773480662984,
+          "f1": 0.17199790246460409,
+          "decided_f1": 0.17199790246460409
+        },
+        "indoor": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 169,
+          "tn": 2026,
+          "coverage": 1.0,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "decided_f1": 0.0
+        },
+        "moving": {
+          "tp": 79833,
+          "fp": 62,
+          "fn": 0,
+          "tn": 0,
+          "coverage": 0.9870770067085902,
+          "precision": 0.9992239814756868,
+          "recall": 0.9884603479229864,
+          "f1": 0.9938130212871903,
+          "decided_f1": 0.999611840128218
+        }
+      },
+      "running/ShakeUnlock:sitting": {
+        "n": 290,
+        "step_mae": null,
+        "stationary_false_steps": null,
+        "auto_pause_entries": 0,
+        "cadence_mae_spm": null,
+        "cadence_scored": 0,
+        "cadence_offered": 0
+      },
+      "running/ShakeUnlock:standing": {
+        "n": 290,
+        "step_mae": null,
+        "stationary_false_steps": null,
+        "auto_pause_entries": 0,
+        "cadence_mae_spm": null,
+        "cadence_scored": 0,
+        "cadence_offered": 0
+      },
+      "running/XuFlatRunning": {
+        "n": 5,
+        "step_mae": null,
+        "stationary_false_steps": null,
+        "auto_pause_entries": 0,
+        "cadence_mae_spm": null,
+        "cadence_scored": 0,
+        "cadence_offered": 0
+      },
+      "cycling/TuWienBike:phase_code_masked": {
+        "n": 10,
+        "step_mae": null,
+        "stationary_false_steps": null,
+        "auto_pause_entries": 0,
+        "cadence_mae_spm": null,
+        "cadence_scored": 0,
+        "cadence_offered": 0
+      },
+      "cycling/TuWienBike:phase_code_native": {
+        "n": 10,
+        "step_mae": null,
+        "stationary_false_steps": null,
+        "auto_pause_entries": 0,
+        "cadence_mae_spm": null,
+        "cadence_scored": 0,
+        "cadence_offered": 0
+      },
+      "cycling/TuWienBike:phase_masked": {
+        "n": 4,
+        "step_mae": null,
+        "stationary_false_steps": null,
+        "auto_pause_entries": 0,
+        "cadence_mae_spm": null,
+        "cadence_scored": 0,
+        "cadence_offered": 0
+      },
+      "cycling/TuWienBike:phase_native": {
+        "n": 4,
+        "step_mae": null,
+        "stationary_false_steps": null,
+        "auto_pause_entries": 0,
+        "cadence_mae_spm": null,
+        "cadence_scored": 0,
+        "cadence_offered": 0
+      }
+    },
+    "reconstruction_rmse_m": {
+      "cycling/TuWienBike:phase_code_masked": {
+        "control_sessions": 10,
+        "control_mean_rmse_m": 4.423833061534926,
+        "candidate_sessions": 10,
+        "candidate_mean_rmse_m": 4.621322734078128
+      },
+      "cycling/TuWienBike:phase_masked": {
+        "control_sessions": 4,
+        "control_mean_rmse_m": 3.37944495340832,
+        "candidate_sessions": 4,
+        "candidate_mean_rmse_m": 3.37944495340832
+      }
+    },
+    "host_latency_ms": {
+      "walking": {
+        "n": 1044,
+        "p50": 24.472,
+        "p95": 238.928,
+        "max": 946.143
+      },
+      "running": {
+        "n": 680,
+        "p50": 38.004,
+        "p95": 949.936,
+        "max": 2812.298
+      },
+      "cycling": {
+        "n": 28,
+        "p50": 99.219,
+        "p95": 159.949,
+        "max": 167.713
+      }
+    }
+  }
+}
