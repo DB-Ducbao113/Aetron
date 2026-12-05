@@ -1,0 +1,175 @@
+{
+  "arithmetic_errors": [],
+  "checked_environment_confusions": 183,
+  "checked_exported_metric_rows": 12,
+  "checked_scalar_metrics": 231,
+  "independent_dataset_summaries": {
+    "advio": {
+      "environment": {
+        "accuracy": 0.6087480477144777,
+        "coverage": 0.6249397575590372,
+        "macro_f1": 0.7018802383535929,
+        "observation_coverage": 1.0
+      }
+    },
+    "caramaschi": {
+      "outdoor": {
+        "bias_m": -69.86398028731341,
+        "mae_m": 87.19673845166376,
+        "mape_pct": 20.841590276554246,
+        "physical_groups": 198,
+        "rmse_m": 145.2580883755949
+      }
+    },
+    "ciod": {
+      "environment": {
+        "accuracy": 0.0,
+        "coverage": 0.0,
+        "macro_f1": 0.0,
+        "observation_coverage": 1.0
+      }
+    },
+    "fitrec-raw-prefix": {},
+    "har-pmd": {
+      "environment": {
+        "accuracy": 0.0,
+        "coverage": 0.0,
+        "macro_f1": 0.0,
+        "observation_coverage": 1.0
+      }
+    },
+    "hervanta": {
+      "stationary": {
+        "bias_m": 2.464495050383304,
+        "mae_m": 2.464495050383304,
+        "mape_pct": null,
+        "physical_groups": 3,
+        "rmse_m": 2.923379927708985
+      }
+    },
+    "nantes-mixed": {},
+    "oxford-wpd": {
+      "steps": {
+        "bias_steps": 0.0,
+        "mae_steps": 3.3333333333333335,
+        "mape_pct": 0.9701609745923566,
+        "physical_groups": 1,
+        "rmse_steps": 4.0
+      }
+    },
+    "shl-running": {
+      "environment": {
+        "accuracy": 0.5484726785331158,
+        "coverage": 0.5643448410181815,
+        "macro_f1": 0.645838918649712,
+        "observation_coverage": 1.0
+      }
+    },
+    "tu-wien-cycling": {
+      "outdoor": {
+        "bias_m": -5.012898587092591,
+        "mae_m": 20.10954155304723,
+        "mape_pct": 12.498258776838854,
+        "physical_groups": 4,
+        "rmse_m": 31.652112211551152
+      }
+    },
+    "tu-wien-walking": {
+      "outdoor": {
+        "bias_m": 7.161208900377616,
+        "mae_m": 7.783178475558131,
+        "mape_pct": 2.220664277942301,
+        "physical_groups": 5,
+        "rmse_m": 10.07852634695493
+      }
+    },
+    "uliss-existing": {}
+  },
+  "independent_metric_table": [
+    {
+      "datasets": 2,
+      "label": "Outdoor Walking MAPE",
+      "physical_groups": 203,
+      "status": "AVAILABLE",
+      "value": 11.531127277248274
+    },
+    {
+      "datasets": 0,
+      "label": "Outdoor Running MAPE",
+      "physical_groups": 0,
+      "status": "NOT_SUPPORTED",
+      "value": null
+    },
+    {
+      "datasets": 1,
+      "label": "Outdoor Cycling MAPE",
+      "physical_groups": 4,
+      "status": "AVAILABLE",
+      "value": 12.498258776838854
+    },
+    {
+      "datasets": 0,
+      "label": "Walking fallback distance MAPE",
+      "physical_groups": 0,
+      "status": "NOT_SUPPORTED",
+      "value": null
+    },
+    {
+      "datasets": 0,
+      "label": "Running fallback distance MAPE",
+      "physical_groups": 0,
+      "status": "NOT_SUPPORTED",
+      "value": null
+    },
+    {
+      "datasets": 1,
+      "label": "Walking step-count error",
+      "physical_groups": 1,
+      "status": "AVAILABLE",
+      "value": 0.9701609745923566
+    },
+    {
+      "datasets": 0,
+      "label": "Running step-count error",
+      "physical_groups": 0,
+      "status": "NOT_SUPPORTED",
+      "value": null
+    },
+    {
+      "datasets": 4,
+      "label": "Environment macro F1",
+      "physical_groups": 160,
+      "status": "AVAILABLE",
+      "value": 0.33692978925082623
+    },
+    {
+      "datasets": 0,
+      "label": "Indoor-to-Outdoor latency",
+      "physical_groups": 0,
+      "status": "NOT_SUPPORTED",
+      "value": null
+    },
+    {
+      "datasets": 0,
+      "label": "Outdoor-to-Indoor latency",
+      "physical_groups": 0,
+      "status": "NOT_SUPPORTED",
+      "value": null
+    },
+    {
+      "datasets": 0,
+      "label": "Mixed-route distance error",
+      "physical_groups": 0,
+      "status": "NOT_SUPPORTED",
+      "value": null
+    },
+    {
+      "datasets": 1,
+      "label": "Stationary false GPS distance",
+      "physical_groups": 3,
+      "status": "AVAILABLE",
+      "value": 2.464495050383304
+    }
+  ],
+  "run_id": "run-20261205T170834Z-2e356730a37e"
+}

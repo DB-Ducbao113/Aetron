@@ -1,0 +1,38 @@
+{
+  "baseline_archive_regeneration": {
+    "archive_header": "// Exact archived full-thesis host bridge at74b190e; unchanged domain scope.",
+    "archive_sha256": "b7ba2bcede8a4dae85aaefba7ad56da9f39e7987591e51a736b84706118483a5",
+    "commit": "74b190edf61bbd0d5612387dfbf68cede61d1efa",
+    "exact_match": false,
+    "matches_after_single_provenance_comment": true,
+    "regenerated_sha256": "5e4c628334fe250ad7d577e5cfadf40063ba8aefa0efebe3098bbb88df7e231e"
+  },
+  "dataset_manifest_hash": "d5493c8122b70cd45cd8667885cee51a1548c2c158a8550ece9caaba8ee3d3b8",
+  "derivation_note": "First attempt requested a separate historical engine_environment.dart.in which does not exist at checkpoint74; corrected reconstruction reads only its actual inline materializer and template. No source changes.",
+  "expected_dataset_source_units": {
+    "advio": 8,
+    "caramaschi": 203,
+    "ciod": 85,
+    "fitrec-raw-prefix": 432,
+    "har-pmd": 52,
+    "hervanta": 3,
+    "nantes-mixed": 1,
+    "oxford-wpd": 12,
+    "shl-running": 88,
+    "tu-wien-cycling": 14,
+    "tu-wien-walking": 10,
+    "uliss-existing": 6
+  },
+  "expected_module_attempts": 6398,
+  "expected_total_source_units": 914,
+  "methodology_hash": "82ca242119defba87da15f2aac807379771c64fd5b0045274dd70dc7c453818b",
+  "modules": [
+    "outdoor",
+    "indoor",
+    "environment",
+    "switching",
+    "steps",
+    "coverage",
+    "stationary"
+  ]
+}

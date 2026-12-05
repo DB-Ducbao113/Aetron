@@ -1,0 +1,23 @@
+# Independent candidate sealed-result review — APPROVE, scoped
+
+Reviewed at 2026-12-05T17:12:13.646677+00:00. Reviewer did not author runtime, scorer, candidate results or root summary. No primary sources were modified.
+
+Candidate: run-20261205T170834Z-2e356730a37e. Runtime: 9c7800d2e77475b801787752f089a97a8a2af6f7. Run JSON SHA-256: ad44181b0577bf765936723f7c7a007142f6830972985d64ed880c39e78195cb. Seal SHA-256: 1c096cc4bcadc58ce16cf9357d6c2a81abd9d887e0c5f389c75face19cf0384d.
+
+Stage 1 — compliance PASS. Independently verified all 15 listed artifact hashes and exact exhaustive artifact roster, including run.json. Full invocation has no limit, all seven modules and all twelve frozen datasets. Grid contains exactly 914 source units and 6,398 unique session-module attempts, with each source appearing exactly once per module. Actual partition: 1,328 EVALUATED + 5,070 NOT_SUPPORTED; zero ENGINE_FAILURE, UNAVAILABLE or NOT_TESTED rows. Runtime, config, scorer, manifests and methodology match independently observed frozen identities. No raw coordinates/events or sensitive credential keys were found in run.json.
+
+Eligibility remains scoped. There are 914 coverage, 222 outdoor, 183 environment, six Oxford component-step and three Hervanta stationary evaluated rows. Caramaschi retains five no-GPS exclusions; SHL retains fifty recordings without eligible scene labels. Running outdoor/steps, indoor fallback, physical transitions/mixed-route accuracy remain unsupported. FitRec/Nantes/ULISS add coverage diagnostics only.
+
+Stage 2 — arithmetic/quality PASS within sealed numerical-reporting scope. Independently recalculated 231 scalar error metrics from their error arrays and all 183 environment confusion/per-class summaries. Independently recomputed physical-group/dataset means for all twelve exported metric rows; no mismatch. Candidate descriptive Walking MAPE 11.531127277248274%, Cycling MAPE 12.498258776838854%, Oxford component-step error 0.9701609745923566%, grouped environment Macro F1 0.33692978925082623, stationary mean false distance 2.464495050383304 m. These are exposed-development domain diagnostics, not physical application accuracy or an adoption claim.
+
+Pre-existing findings/limitations, mitigated for this review:
+
+- [SHOULD FIX] tooling/verification/integrated_benchmark/system_benchmark/reporting.py:76 — read_run accepts absent/empty/incomplete checksum manifests and validates only named entries. A generic read is not proof of an exhaustive seal. For these concrete candidate artifacts the reviewer separately checked the exact nonempty file roster and every hash. Track stricter seal-reader enforcement separately; do not change the frozen scorer during this pair.
+- [SHOULD FIX] tooling/verification/integrated_benchmark/system_benchmark/evaluation.py:216 — distance_m:null on a non-distance sensor observation contributes to invalid_distance_n, yielding 14,734,073 such diagnostics. This counter does not establish corrupt/negative metre estimates. Describe it as null/nonmetric observation diagnostics, and track clearer future semantics separately. Actual cumulative-decrease and backward-time counts are zero in this candidate.
+- Known duplicate custody is numeric in 230 sessions and unknown in 684. The 58,390 checked credit intervals show zero known duplicate metres; this cannot prove absence of duplicates across all 914 sessions or physical source correctness. Nantes has two co-timed positive gains totalling 2.1329555475202255 m and zero confirmed duplicated credit; co-timing alone is not double counting.
+
+Independent evidence: candidate_seal_grid_audit.json, candidate_independent_arithmetic.json, candidate_eligibility_scope_audit.json, candidate_source_custody_diagnostics.json, protocol_expected_roster.json and initial_identity_observation.json. Also independently reran 41 bounded protocol/summary tests and 11 fresh Record-to-worker tests; raw logs and the earlier invocation/import error are retained in the software checkpoint review.
+
+Not checked: baseline result or final paired comparison (still executing at review time), full source-to-native replay rerun, physical tests, OS/native accuracy, queue/database deployment, iOS signing or production readiness. Previously approved runtime/scorer implementation was identity-reconciled; this review does not reopen or claim an exhaustive new runtime-code audit. Root owns publication and remote verification.
+
+Verdict: **APPROVE** this sealed candidate diagnostic result and the recorded scoped arithmetic. Blockers: none in that scope. Final paired closure remains pending a completed baseline and independently verified comparison. Physical Field Evaluation remains NOT_TESTED.

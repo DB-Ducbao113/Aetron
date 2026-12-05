@@ -1,0 +1,25 @@
+{
+  "unsupported_endpoint_violations": [],
+  "raw_or_sensitive_key_hits": [],
+  "csv_rows_consistent_with_grid": true,
+  "stationary_rows": [
+    {
+      "session_id": "hervanta-s1/GooglePixel7/20230217095501",
+      "false_distance_m": 0.767412683129792,
+      "mape_pct": null,
+      "zero_reference_n": 1
+    },
+    {
+      "session_id": "hervanta-s1/OnePlusNord2/20230303105504",
+      "false_distance_m": 2.068626694662226,
+      "mape_pct": null,
+      "zero_reference_n": 1
+    },
+    {
+      "session_id": "hervanta-s1/SamsungA52/20230317141230",
+      "false_distance_m": 4.557445773357895,
+      "mape_pct": null,
+      "zero_reference_n": 1
+    }
+  ]
+}
