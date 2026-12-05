@@ -20,8 +20,9 @@
     "benchmark_results": "Historical component numbers remain unchanged and descriptive, not an admission gate."
   },
   "SC-B2": {
-    "status": "IN_PROGRESS",
-    "selection": "MovingPandas OutlierCleaner suitable/selected offline, fidelity correction being completed against actual source oracle, not efficacy tuning."
+    "status": "DONE",
+    "selection": "Native normalized offline source core LOCKED_SELECTION; WP02 overall PARTIALLY_LOCKED",
+    "receipt": "wp02_source_cleaner_integration_20261205.json"
   },
   "SC-B3": {
     "status": "PENDING",
@@ -29,5 +30,5 @@
   },
   "protected_payloads_opened": 0,
   "new_full_engine_benchmark_runs": 0,
-  "status": "DEVELOPMENT CANDIDATE — NOT FROZEN"
+  "status": "DEVELOPMENT CANDIDATE \u2014 NOT FROZEN"
 }

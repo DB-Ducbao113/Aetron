@@ -66,7 +66,9 @@ class StayPointSegmenter {
   final KinematicLimits limits;
   static const Distance _distance = Distance();
 
-  const StayPointSegmenter({required this.limits});
+  final double Function(LatLng, LatLng)? distanceMetres;
+
+  const StayPointSegmenter({required this.limits, this.distanceMetres});
 
   /// Segments an accepted time-ordered sequence of trajectory points into
   /// alternating Move segments, Stay segments, and Outage segments.
@@ -132,7 +134,7 @@ class StayPointSegmenter {
           break;
         }
 
-        final dist = _distance.distance(points[i].point, points[j].point);
+        final dist = (distanceMetres ?? _distance.distance)(points[i].point, points[j].point);
         if (dist > dMax) {
           final dtTotal = points[j]
                   .timestamp
@@ -185,6 +187,17 @@ class StayPointSegmenter {
     var cursor = 0;
 
     while (cursor < n) {
+      // Check for outage gap at cursor
+      if (cursor > 0 && points[cursor].isGapRecovery) {
+        segments.add(TrajectorySegment(
+          type: TrajectorySegmentType.outage,
+          points: [points[cursor - 1], points[cursor]],
+          startTime: points[cursor - 1].timestamp,
+          endTime: points[cursor].timestamp,
+          distanceMeters: 0.0, // Never interpolate or accumulate distance across outages!
+        ));
+      }
+
       // Check for stay point starting at cursor
       if (stayEndIndices.containsKey(cursor)) {
         final endIndex = stayEndIndices[cursor]!;
@@ -219,17 +232,6 @@ class StayPointSegmenter {
 
         cursor = endIndex + 1;
         continue;
-      }
-
-      // Check for outage gap at cursor
-      if (cursor > 0 && points[cursor].isGapRecovery) {
-        segments.add(TrajectorySegment(
-          type: TrajectorySegmentType.outage,
-          points: [points[cursor - 1], points[cursor]],
-          startTime: points[cursor - 1].timestamp,
-          endTime: points[cursor].timestamp,
-          distanceMeters: 0.0, // Never interpolate or accumulate distance across outages!
-        ));
       }
 
       // Accumulate move segment until next stay point or outage gap

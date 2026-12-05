@@ -1,0 +1,58 @@
+{
+  "task": "SC-B2",
+  "status": "DONE",
+  "source_dependency_checkpoint": "1adddebfa20c48e9b4d0455ccf39feec5b836f50",
+  "selection": "LOCKED_SELECTION for MovingPandas OutlierCleaner source core on normalized accepted native WGS84 offline batch input; WP02 overall PARTIALLY_LOCKED",
+  "source": {
+    "method": "MovingPandas0.23.0 OutlierCleaner",
+    "commit": "cd2ecb87f269ebcdeb392ef4af6948dc8e224b38",
+    "doi": "10.1553/giscience2019_01_s54",
+    "algorithm": "3 x Q0.95, first speed padded, strict last-retained speed threshold, retain original if fewer than two survive",
+    "inverse": "Official GeographicLib-C at1adddeb, geopy original WGS84 kilometre scale, unrounded source decisions; no epsilon"
+  },
+  "input_adapter": "Aetron deterministic stable timestamp order, first arrival per UTC epoch; every raw arrival retained in original order. Source parity applies to normalized view, not pandas unstable quicksort tie choice.",
+  "corrections": [
+    "Unrounded geopy-equivalent speed calculation fixes sub-half-metre misclassification.",
+    "Rebuild removed-predecessor edges and dependent speed/acceleration/inherited bearing until stable; preserve unaffected seed/outage metadata and Pass1 admission.",
+    "Carry removed recovery boundary to surviving anchor; emit outage before stay branch consumes anchor.",
+    "Native global inverse is injected into batch Pass1/stay only, rounded as existing engineering policy. Live detector/default distances and all thresholds unchanged."
+  ],
+  "verification": {
+    "source_python": {
+      "fidelity": {
+        "source_test_vectors": 3,
+        "default_author_equivalence": 1
+      }
+    },
+    "focused_tests": "12/12 PASS; independently rerun by reviewer",
+    "full_flutter": "1094 PASS /6 SKIP /0 FAIL, --exclude-tags external-data --concurrency=2",
+    "analyzer": "flutter analyze --no-pub:0 issues; standalone package analyzer:0 issues",
+    "swift": "xcrun swiftc -parse ios/Runner/AetronStepSensorPlugin.swift PASS",
+    "review": "Independent /root/b7_review APPROVE; successor RED reproduced then green; upstream SHA256 and both iOS bundles verified",
+    "builds": "iOS simulator and device no-codesign PASS; mathematical dependency receipt contains target/notice/Web limits"
+  },
+  "checksums": {
+    "lib/features/workout/domain/services/trajectory_preprocessing/trajectory_sample.dart": "a337b8a741cb3c41aae0ee30dd25bb9ee69bf009ffe6feb3217a7a8456727b8b",
+    "lib/features/workout/domain/services/trajectory_preprocessing/trajectory_outlier_detector.dart": "dcbcb0b5455d2ea2947b7754de284d7f87c7d4769237b12aea2f4830922617ab",
+    "lib/features/workout/domain/services/trajectory_preprocessing/stay_point_segmenter.dart": "ed3ef322349ea835b0a9f974526199a08ff04d8df7dfa6509f3da7f8a757ae83",
+    "lib/features/workout/domain/services/trajectory_preprocessing/movingpandas_outlier_cleaner.dart": "e375e1fd0d0d982a0642ff31897ca50940e868f7dc55ac4cd5692ccfc928ec57",
+    "lib/features/workout/domain/services/trajectory_preprocessing/batch_trajectory_preprocessor.dart": "bc92cafaf42db15e604b30cc10ae2dd534d856b699066969e87bd970ddc44689",
+    "test/wp02_source_cleaner_integration_contract_test.dart": "a14e48bc7811a8fc424b65c2565c0cab7e60d62dc28148afe57475f84461306c"
+  },
+  "failed_invocations_disclosed": [
+    "Initial five independent adversarial regressions failed before fixes; successor bearing RED \u221290 vs+90 fixed with dependency propagation.",
+    "First unrounded Pass1 callback changed an existing threshold-boundary fixture; restored original whole-metre policy in Pass1 only.",
+    "Two mistyped test filenames caused load failures; corrected to actual trajectory_preprocessing_unit_test.dart and trajectory_preprocessing_runtime_integration_test.dart; all actual suites pass.",
+    "Formatter exposed five existing brace lint sites in touched batch file; corrected without behavior change; final analyzer0.",
+    "Additional dependency setup/Web smoke invocation corrections recorded in native dependency receipt; final app Web build remains unavailable because no Web configuration."
+  ],
+  "remaining_limits": [
+    "Source core lock does not validate interim live kinematic/edge/stay policies.",
+    "Web retains limited Vincenty; global Web fidelity remains OPEN_SELECTION. Android runtime not executed.",
+    "No efficacy superiority required or claimed; prior benchmark measurements remain immutable."
+  ],
+  "new_full_engine_replays": 0,
+  "protected_1b_payloads_opened": 0,
+  "main_deployment": false,
+  "candidate_status": "DEVELOPMENT CANDIDATE \u2014 NOT FROZEN"
+}

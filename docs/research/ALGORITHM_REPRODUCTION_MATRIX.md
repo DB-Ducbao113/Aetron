@@ -56,7 +56,7 @@ The focused cadence/lifecycle rerun passed **27 tests**, skipped **2** external 
 | Scope | Candidate evidence | Disposition and remaining input |
 |---|---|---|
 | 02.01/.02/.04 live admission | MovingPandas Outlier/IQR and TRDM use complete traces | EVIDENCE_GAP for a faithful causal replacement; platform validity remains verified |
-| 02.06 batch median | MovingPandas existing parity and negative matched RTK retention; TRDM modelling protocol | EVIDENCE_GAP for adopting a replacement with preserved turns/coverage |
+| 02.06 offline cleaner | MovingPandas source-default OutlierCleaner; official native WGS84 inverse | LOCKED_SELECTION source core on normalized native input; SC-B2 fixes fidelity/derived metadata, no efficacy superiority gate |
 | 02.07 batch stays | StopFinder source dwell and STAGA future-context analyses | EVIDENCE_GAP on batch stay labels and dynamic/short-static trade-offs |
 | 05.02 live sparse edges | Salvi 6MWT comparator and verified geometry primitives | EVIDENCE_GAP on all-mode edge ownership and sparse support |
 | 05.05 legacy/batch edges | Separate source/time/admission audit | EVIDENCE_GAP; arithmetic parity supplies no edge-selection validity |
@@ -112,3 +112,7 @@ Current executable candidate `2073864` includes native stream continuity through
 ## Initial selection correction — performance is not an admission gate
 
 One Euro's previous benchmark-only default rejection is superseded. Its fixed source defaults pass numerical/causal compatibility and remain a suitable DIAGNOSTIC_ONLY alternative; the locked direct admitted-platform position function does not require another smoother. Existing development results are preserved without a superiority requirement. Reopened offline MovingPandas selection is suitability-based; only actual mathematical/runtime fidelity dependencies are being corrected. Use the five scoped selection statuses and preserve the component locks. [Component locks](COMPONENT_SELECTION_LOCKS_20261205.md) · [Decision correction](component_selection_correction_20261205.json)
+
+## SC-B2 source and dependency verification
+
+MovingPandas default source core is selected and verified for normalized accepted native offline trajectories. Unmodified GeographicLib-C provides geopy-scale unrounded inverse; dependent edges, inherited bearing/acceleration and removed recovery boundaries are repaired without admission/threshold changes. All raw arrivals survive normalization. Twelve focused tests, original Python source fixture and full Flutter1,094 pass/6 skip/0 fail verify the integration. Earlier B1 negative-performance rejection of02.06 is historical and superseded. Live/stay policies remain interim; Web global inverse remains open. [Exact receipt](wp02_source_cleaner_integration_20261205.json) · [Source/packaging](wp02_native_geodesic_dependency_20261205.json)

@@ -29,7 +29,7 @@ enum TrajectoryQualityFlag {
   /// Point falls within a verified stationary stay point (Zheng et al., 2009).
   stayPoint,
 
-  /// Point is flagged as a spatial outlier by the sliding-window median filter.
+  /// Point is flagged by the selected batch outlier method or legacy median diagnostic.
   statisticalOutlier,
 }
 

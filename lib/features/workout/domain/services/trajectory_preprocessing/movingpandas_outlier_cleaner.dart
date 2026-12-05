@@ -1,6 +1,37 @@
+// BSD 3-Clause License
+//
+// Copyright (c) 2018-2026, MovingPandas developers
+// All rights reserved.
+//
+// Redistribution and use in source and binary forms, with or without
+// modification, are permitted provided that the following conditions are met:
+//
+// 1. Redistributions of source code must retain the above copyright notice, this
+//    list of conditions and the following disclaimer.
+//
+// 2. Redistributions in binary form must reproduce the above copyright notice,
+//    this list of conditions and the following disclaimer in the documentation
+//    and/or other materials provided with the distribution.
+//
+// 3. Neither the name of the copyright holder nor the names of its
+//    contributors may be used to endorse or promote products derived from
+//    this software without specific prior written permission.
+//
+// THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+// AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+// IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+// DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+// FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+// DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+// SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+// CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+// OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+// OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
 import 'dart:math' as math;
 
 import 'package:latlong2/latlong.dart';
+import 'package:aetron_geodesic/aetron_geodesic.dart';
 
 import 'trajectory_sample.dart';
 
@@ -19,7 +50,9 @@ import 'trajectory_sample.dart';
 /// as `TrajectoryQualityFlag.statisticalOutlier` with `isAccepted: false`
 /// while preserving raw sample records intact.
 class MovingPandasOutlierCleaner {
-  static const Distance _wgs84Distance = Distance();
+  /// Unrounded WGS84 inverse, using the same Karney method/units as geopy.
+  static double distanceMetres(LatLng a, LatLng b) =>
+      wgs84GeodesicMetres(a.latitude, a.longitude, b.latitude, b.longitude);
 
   /// Optional explicit speed ceiling (m/s) for source vector verification;
   /// `null` computes MovingPandas' default `3 * Q_0.95` threshold.
@@ -37,6 +70,15 @@ class MovingPandasOutlierCleaner {
       return points;
     }
 
+    for (var i = 1; i < acceptedIndices.length; i++) {
+      if (!points[acceptedIndices[i]].timestamp.isAfter(
+        points[acceptedIndices[i - 1]].timestamp,
+      )) {
+        throw ArgumentError(
+          'OutlierCleaner requires the ordered unique source trajectory',
+        );
+      }
+    }
     final limit = vMaxMs ?? _defaultSpeedLimitMs(points, acceptedIndices);
     if (limit == null || !limit.isFinite) {
       return points;
@@ -50,7 +92,7 @@ class MovingPandasOutlierCleaner {
       final dtSec =
           curr.timestamp.difference(prev.timestamp).inMicroseconds /
           Duration.microsecondsPerSecond;
-      if (dtSec <= 0 || _speedMs(prev.point, curr.point, dtSec) <= limit) {
+      if (_speedMs(prev.point, curr.point, dtSec) <= limit) {
         kept.add(candidateIdx);
       }
     }
@@ -113,7 +155,7 @@ class MovingPandasOutlierCleaner {
     if (a.latitude == b.latitude && a.longitude == b.longitude) {
       return 0.0;
     }
-    final distM = _wgs84Distance.distance(a, b);
+    final distM = distanceMetres(a, b);
     return distM / dtSec;
   }
 

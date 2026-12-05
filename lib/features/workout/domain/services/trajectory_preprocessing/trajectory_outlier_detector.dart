@@ -17,7 +17,9 @@ class TrajectoryOutlierDetector {
   final KinematicLimits limits;
   static const Distance _distance = Distance();
 
-  const TrajectoryOutlierDetector({required this.limits});
+  final double Function(LatLng, LatLng)? distanceMetres;
+
+  const TrajectoryOutlierDetector({required this.limits, this.distanceMetres});
 
   /// Evaluates a single candidate point against its predecessor(s) in streaming mode.
   ///
@@ -68,7 +70,7 @@ class TrajectoryOutlierDetector {
     }
 
     // 3. Segment displacement
-    final segmentDistanceMeters = _distance.distance(
+    final segmentDistanceMeters = (distanceMetres ?? _distance.distance)(
       previousAcceptedPoint.point,
       candidate.point,
     );

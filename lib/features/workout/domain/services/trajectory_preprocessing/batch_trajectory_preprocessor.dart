@@ -20,6 +20,9 @@ class TrajectoryPreprocessingResult {
   /// Total count of raw input fixes.
   final int totalRawCount;
 
+  /// Rows excluded from the normalized source view; rawSamples keeps all arrivals.
+  final int duplicateTimestampCount;
+
   /// Number of points accepted as clean and valid.
   final int acceptedCleanCount;
 
@@ -64,6 +67,7 @@ class TrajectoryPreprocessingResult {
     required this.processedPoints,
     required this.segments,
     required this.totalRawCount,
+    this.duplicateTimestampCount = 0,
     required this.acceptedCleanCount,
     required this.speedSpikeCount,
     required this.accelerationSpikeCount,
@@ -80,8 +84,9 @@ class TrajectoryPreprocessingResult {
   });
 
   /// Outlier percentage in the dataset.
-  double get outlierPercentage =>
-      totalRawCount > 0 ? (totalRawCount - acceptedCleanCount) / totalRawCount * 100.0 : 0.0;
+  double get outlierPercentage => totalRawCount > 0
+      ? (totalRawCount - acceptedCleanCount) / totalRawCount * 100.0
+      : 0.0;
 
   /// Average processing latency in microseconds per sample.
   double get latencyPerSampleUs =>
@@ -102,9 +107,18 @@ class BatchTrajectoryPreprocessor {
   final StayPointSegmenter _segmenter;
 
   BatchTrajectoryPreprocessor({required this.limits})
-      : _detector = TrajectoryOutlierDetector(limits: limits),
-        _batchOutlierCleaner = const MovingPandasOutlierCleaner(),
-        _segmenter = StayPointSegmenter(limits: limits);
+    : _detector = TrajectoryOutlierDetector(
+        limits: limits,
+        // Keep existing rounded Pass 1 policy separate from source Pass 2.
+        distanceMetres: (a, b) =>
+            MovingPandasOutlierCleaner.distanceMetres(a, b).roundToDouble(),
+      ),
+      _batchOutlierCleaner = const MovingPandasOutlierCleaner(),
+      _segmenter = StayPointSegmenter(
+        limits: limits,
+        distanceMetres: (a, b) =>
+            MovingPandasOutlierCleaner.distanceMetres(a, b).roundToDouble(),
+      );
 
   /// Executes full batch preprocessing on an immutable sequence of raw GPS samples.
   TrajectoryPreprocessingResult process(List<TrajectoryRawSample> samples) {
@@ -132,6 +146,21 @@ class BatchTrajectoryPreprocessor {
       );
     }
 
+    // Aetron's explicit input adapter supplies an ordered unique trajectory,
+    // choosing first arrival per epoch and preserving every raw arrival.
+    // Source parity is verified on this normalized input; pandas' unstable
+    // raw duplicate ordering is not emulated or claimed equivalent.
+    final ordered = [for (var i = 0; i < samples.length; i++) (i, samples[i])]
+      ..sort((a, b) {
+        final time = a.$2.timestamp.compareTo(b.$2.timestamp);
+        return time != 0 ? time : a.$1.compareTo(b.$1);
+      });
+    final seenTimes = <DateTime>{};
+    final normalized = [
+      for (final row in ordered)
+        if (seenTimes.add(row.$2.timestamp.toUtc())) row.$2,
+    ];
+
     // Pass 1: Streaming kinematic outlier detection
     final pass1Points = <ProcessedTrajectoryPoint>[];
     ProcessedTrajectoryPoint? prevAccepted;
@@ -144,10 +173,11 @@ class BatchTrajectoryPreprocessor {
     var lowAccCount = 0;
     var signalGaps = 0;
 
-    for (final sample in samples) {
+    for (final sample in normalized) {
       double? rawDtSec;
       if (prevRawTime != null) {
-        rawDtSec = sample.timestamp.difference(prevRawTime).inMilliseconds / 1000.0;
+        rawDtSec =
+            sample.timestamp.difference(prevRawTime).inMilliseconds / 1000.0;
       }
       prevRawTime = sample.timestamp;
 
@@ -160,11 +190,21 @@ class BatchTrajectoryPreprocessor {
 
       pass1Points.add(pt);
 
-      if (pt.qualityFlags.contains(TrajectoryQualityFlag.speedSpike)) speedSpikes++;
-      if (pt.qualityFlags.contains(TrajectoryQualityFlag.accelerationSpike)) accSpikes++;
-      if (pt.qualityFlags.contains(TrajectoryQualityFlag.headingSpike)) headingSpikes++;
-      if (pt.qualityFlags.contains(TrajectoryQualityFlag.lowAccuracy)) lowAccCount++;
-      if (pt.qualityFlags.contains(TrajectoryQualityFlag.signalGap)) signalGaps++;
+      if (pt.qualityFlags.contains(TrajectoryQualityFlag.speedSpike)) {
+        speedSpikes++;
+      }
+      if (pt.qualityFlags.contains(TrajectoryQualityFlag.accelerationSpike)) {
+        accSpikes++;
+      }
+      if (pt.qualityFlags.contains(TrajectoryQualityFlag.headingSpike)) {
+        headingSpikes++;
+      }
+      if (pt.qualityFlags.contains(TrajectoryQualityFlag.lowAccuracy)) {
+        lowAccCount++;
+      }
+      if (pt.qualityFlags.contains(TrajectoryQualityFlag.signalGap)) {
+        signalGaps++;
+      }
 
       if (pt.isAccepted) {
         twoAgoAccepted = prevAccepted;
@@ -173,7 +213,9 @@ class BatchTrajectoryPreprocessor {
     }
 
     // Pass 2: MovingPandas OutlierCleaner (WP-02.06, v_max = 3 * Q_0.95).
-    final pass2Points = _batchOutlierCleaner.clean(pass1Points);
+    final pass2Points = _rebaseRetainedEdges(
+      _batchOutlierCleaner.clean(pass1Points),
+    );
     var statOutliers = 0;
     for (final pt in pass2Points) {
       if (pt.qualityFlags.contains(TrajectoryQualityFlag.statisticalOutlier)) {
@@ -208,12 +250,17 @@ class BatchTrajectoryPreprocessor {
 
     // Calculate raw total distance (sum of all consecutive raw sample displacements)
     var rawDistM = 0.0;
-    const distanceCalc = Distance();
+    final distanceCalc = MovingPandasOutlierCleaner.distanceMetres;
     for (var i = 1; i < samples.length; i++) {
-      rawDistM += distanceCalc.distance(samples[i - 1].point, samples[i].point);
+      rawDistM += distanceCalc(
+        samples[i - 1].point,
+        samples[i].point,
+      ).roundToDouble();
     }
 
-    final acceptedCleanCount = pass2Points.where((p) => p.isAccepted && !p.isOutlier).length;
+    final acceptedCleanCount = pass2Points
+        .where((p) => p.isAccepted && !p.isOutlier)
+        .length;
 
     stopwatch.stop();
 
@@ -222,6 +269,7 @@ class BatchTrajectoryPreprocessor {
       processedPoints: List<ProcessedTrajectoryPoint>.unmodifiable(pass2Points),
       segments: List<TrajectorySegment>.unmodifiable(segments),
       totalRawCount: samples.length,
+      duplicateTimestampCount: samples.length - normalized.length,
       acceptedCleanCount: acceptedCleanCount,
       speedSpikeCount: speedSpikes,
       accelerationSpikeCount: accSpikes,
@@ -236,5 +284,83 @@ class BatchTrajectoryPreprocessor {
       stationaryDriftEliminatedMeters: stationaryDriftEliminatedM,
       executionTimeMicroseconds: stopwatch.elapsedMicroseconds,
     );
+  }
+
+  // Repair removed-predecessor edges and metadata that depends on those edges.
+  // Unaffected Pass 1 values, seed semantics and admission flags are preserved.
+  List<ProcessedTrajectoryPoint> _rebaseRetainedEdges(
+    List<ProcessedTrajectoryPoint> points,
+  ) {
+    final result = <ProcessedTrajectoryPoint>[];
+    ProcessedTrajectoryPoint? previous;
+    var pendingGap = false, removed = false, changedPredecessor = false;
+    const bearing = Distance();
+    for (final point in points) {
+      pendingGap = pendingGap || point.isGapRecovery;
+      if (!point.isAccepted) {
+        removed =
+            removed ||
+            point.qualityFlags.contains(
+              TrajectoryQualityFlag.statisticalOutlier,
+            );
+        result.add(point);
+        continue;
+      }
+      if (previous == null ||
+          (!removed &&
+              !changedPredecessor &&
+              (!pendingGap || point.isGapRecovery))) {
+        result.add(point);
+        previous = point;
+        pendingGap = false;
+        removed = false;
+        continue;
+      }
+      final dt =
+          point.timestamp.difference(previous.timestamp).inMilliseconds /
+          1000.0;
+      final gap = pendingGap || dt > limits.outageGapThresholdSeconds;
+      final distance = MovingPandasOutlierCleaner.distanceMetres(
+        previous.point,
+        point.point,
+      ).roundToDouble();
+      var speed = point.rawSample.sensorSpeedMs ?? 0.0;
+      if (!gap && dt > 0.05) speed = distance / dt;
+      final canAccelerate =
+          !gap &&
+          (!previous.isGapRecovery || previous.impliedSpeedMs > 0) &&
+          dt > 0.1;
+      final flags = {...point.qualityFlags};
+      if (gap) {
+        flags.add(TrajectoryQualityFlag.signalGap);
+        flags.remove(TrajectoryQualityFlag.clean);
+      }
+      final rebuilt = ProcessedTrajectoryPoint(
+        rawSample: point.rawSample,
+        qualityFlags: flags,
+        segmentDistanceMeters: distance,
+        timeDeltaSec: dt,
+        impliedSpeedMs: speed,
+        impliedAccelerationMs2: canAccelerate
+            ? (speed - previous.impliedSpeedMs).abs() / dt
+            : 0,
+        forwardBearingDeg: gap
+            ? point.rawSample.sensorHeadingDeg
+            : distance > 0.1
+            ? bearing.bearing(previous.point, point.point)
+            : previous.forwardBearingDeg,
+        isAccepted: true,
+        isGapRecovery: gap,
+      );
+      changedPredecessor =
+          rebuilt.impliedSpeedMs != point.impliedSpeedMs ||
+          rebuilt.forwardBearingDeg != point.forwardBearingDeg ||
+          rebuilt.isGapRecovery != point.isGapRecovery;
+      result.add(rebuilt);
+      previous = rebuilt;
+      pendingGap = false;
+      removed = false;
+    }
+    return result;
   }
 }
