@@ -1,0 +1,80 @@
+diff --git a/backend/supabase/functions/deterministic-finalize-worker/index.ts b/backend/supabase/functions/deterministic-finalize-worker/index.ts
+index b2f2af8..25877a3 100644
+--- a/backend/supabase/functions/deterministic-finalize-worker/index.ts
++++ b/backend/supabase/functions/deterministic-finalize-worker/index.ts
+@@ -1993,7 +1993,12 @@ function segmentThresholdForActivity(activityType: string) {
+   switch (activityType.toLowerCase()) {
+     case "cycling":
+       return {
+-        minPaceSecPerKm: 180,
++        // UR-D-C1 Aetron adaptation: reciprocal of the retained 20 m/s cap.
++        // The former 180 s/km veto rejected 30 km/h below that same cap.
++        // Bergman's pointwise routing-data screen does not calibrate workout
++        // validity; this aggregate consistency rule is not its reproduction.
++        // docs/research/group_d_refinement_protocol_20261205.json
++        minPaceSecPerKm: 1000 / maxExpectedSpeedMs(activityType),
+         maxPaceSecPerKm: 900,
+         // The 20 m/s cycling GPS screening threshold is documented in
+         // Bergman and Oksanen, section 2.1 (doi:10.1111/tgis.12192).
+diff --git a/backend/supabase/functions/deterministic-finalize-worker/index_test.ts b/backend/supabase/functions/deterministic-finalize-worker/index_test.ts
+index fb39c54..2a5b991 100644
+--- a/backend/supabase/functions/deterministic-finalize-worker/index_test.ts
++++ b/backend/supabase/functions/deterministic-finalize-worker/index_test.ts
+@@ -377,7 +377,7 @@ Deno.test("ordinary walking with a corroborated raw route can still be verified"
+   );
+ });
+ 
+-Deno.test("cycling at 2:00/km is flagged and excluded from canonical distance", () => {
++Deno.test("cycling at 2:00/km remains below the retained speed cap", () => {
+   const metrics = computeCanonicalMetrics({
+     workout,
+     rawGpsPoints: [
+@@ -391,14 +391,14 @@ Deno.test("cycling at 2:00/km is flagged and excluded from canonical distance",
+     userProfile: null,
+   });
+ 
+-  assertEquals(metrics.distanceKm, 0);
+-  assertEquals(metrics.segmentAudits[0].status, "suspicious");
+-  assertEquals(metrics.segmentAudits[0].reason, "suspicious_fast_for_cycling");
+-  assertEquals(metrics.routeMatchMetricsJson.suspicious_segment_count, 2);
+-  assertEquals(metrics.logSummary.workoutValidityStatus, "unverified");
++  assert(metrics.distanceKm > 0.165 && metrics.distanceKm < 0.168);
++  assertEquals(metrics.segmentAudits[0].status, "valid");
++  assertEquals(metrics.segmentAudits[0].features.min_pace_sec_per_km, 50);
++  assertEquals(metrics.segmentAudits[0].features.max_speed_kmh_threshold, 72);
++  assertEquals(metrics.routeMatchMetricsJson.suspicious_segment_count, 0);
+ });
+ 
+-Deno.test("fast cycling followed by idle time remains flagged", () => {
++Deno.test("cycling below the cap followed by idle time has no false fast flag", () => {
+   const idlePoints = Array.from(
+     { length: 13 },
+     (_, index) => gpsPoint(15 + index * 5, 125.01),
+@@ -416,13 +416,21 @@ Deno.test("fast cycling followed by idle time remains flagged", () => {
+     userProfile: null,
+   });
+ 
++  assert(metrics.distanceKm > 0.12 && metrics.distanceKm < 0.126);
++  assertEquals(metrics.segmentAudits[0].status, "valid");
++  assertEquals(metrics.routeMatchMetricsJson.suspicious_segment_count, 0);
++  assertEquals(metrics.routeMatchMetricsJson.rest_after_fast_duration_sec, 0);
++});
++
++Deno.test("Cycling reciprocal pace rule retains the existing excessive-speed screen", () => {
++  const metrics = computeCanonicalMetrics({
++    workout,
++    rawGpsPoints: Array.from({ length: 21 }, (_, i) => gpsPoint(i, i * 80 / 3.6)),
++    rawStepIntervals: [],
++    userProfile: null,
++  });
+   assertEquals(metrics.distanceKm, 0);
+-  assertEquals(metrics.segmentAudits[0].status, "suspicious");
+-  assertEquals(metrics.routeMatchMetricsJson.suspicious_segment_count, 1);
+-  assert(
+-    Number(metrics.routeMatchMetricsJson.rest_after_fast_duration_sec ?? 0) >=
+-      60,
+-  );
++  assertEquals(metrics.segmentAudits[0].reason, "suspicious_fast_for_cycling");
+ });
+ 
+ // --- Route preservation: never wipe the client's live-snapshot route ---
