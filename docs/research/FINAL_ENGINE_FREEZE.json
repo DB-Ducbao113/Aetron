@@ -2,7 +2,7 @@
   "schema_version": 1,
   "authorization": "Owner final core implementation and Final Dataset Selection and Benchmark Policy, 2026-12-05",
   "status": "FROZEN_FOR_SCOPED_SYSTEM_BENCHMARK",
-  "runtime_commit": "4e83c0b389540a6c6670e4fa66797d068cb5caeb",
+  "runtime_commit": "f89db54fa75b651a094cb88951e5a23ed83c3d37",
   "configuration": {
     "outdoor_walking": {
       "method": "caramaschi_1d_causal_adaptation_v1",
@@ -54,7 +54,9 @@
     "indoor_running_android": {
       "method": "measured_reference_distance/native_count",
       "installed_profile": null,
-      "missing_profile": "unavailable"
+      "missing_profile": "unavailable",
+      "calibration_denominator": "sum_synchronized_native_android_counter_increments",
+      "manual_video_steps": "independent_counter_validation_only"
     },
     "ios_motion_distance": "captured_native_metres_or_unavailable",
     "environment": {
@@ -278,7 +280,7 @@
     "lib/features/workout/domain/models/measurement_coverage_contract.dart": "0b84b7956904c4e1cc4b1c1638644f2d1c57a4cceb14c1ce163483542325c633",
     "lib/features/workout/domain/repositories/workout_repository.dart": "b98d131dc2d3ab928103e06774963a4087abbadc668af2c9228622123dd78f58",
     "lib/features/workout/domain/services/adaptive/adaptive_distance_ledger.dart": "c25fd564e6b5fe629adb404738d7fbf4a897c71f016f784537eb42a328683657",
-    "lib/features/workout/domain/services/adaptive/android_step_distance_calibration.dart": "59456067f2d4ca8d8f8e55a045651148de559283565a612b77e733aa7e837023",
+    "lib/features/workout/domain/services/adaptive/android_step_distance_calibration.dart": "6b2ad46ee6aa4f8dcfa12416b1d4f9ab31b8f035ecdffccc873a8c27a4103f90",
     "lib/features/workout/domain/services/adaptive/caramaschi_walking_kalman.dart": "128a8081aa67d29a88163eace986538df89bf5567748abcc0ff45d6197aa2856",
     "lib/features/workout/domain/services/adaptive/one_euro_filter.dart": "ca1c8b9b4cfce1835172aec379d9ce2c77f27075c68334a4f6113fcab32cdd38",
     "lib/features/workout/domain/services/adaptive/pratama_walking_step_length.dart": "42d3fbe66753933629941f17661df041c78c970e603aadbb45774c04f0c9d884",
@@ -471,5 +473,8 @@
   "independent_public_holdout_required": false,
   "physical_field_evaluation": "NOT_TESTED",
   "production_release_authorized": false,
-  "supersedes_unexecuted_local_freeze": "9b539551/bbe89ac5 attempt interrupted; no accepted results"
+  "supersedes_unexecuted_local_freeze": "9b539551/bbe89ac5 attempt interrupted; no accepted results",
+  "supersedes_runtime_commit": "4e83c0b389540a6c6670e4fa66797d068cb5caeb",
+  "replacement_reason": "Owner-required native-count calibration denominator corrected before any measured profile activation; all other selected methods and parameters unchanged.",
+  "prior_frozen_run_preserved": "run-20261205T153214Z-3383588aa9f1"
 }

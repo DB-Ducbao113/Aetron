@@ -4,6 +4,8 @@
 
 # Simplified thesis execution — 2026-12-05
 
+**Latest native calibration correction:** [the native-count denominator correction](FINAL_NATIVE_CALIBRATION_CORRECTION_20261205.md) supersedes earlier manual-denominator wording. Runtime `f89db54fa75b651a094cb88951e5a23ed83c3d37` is frozen for final replay in [FINAL_ENGINE_FREEZE.json](FINAL_ENGINE_FREEZE.json). Full standard Flutter: 1,108 pass / 6 declared skips / 0 fail; analyzer 0 issues; adaptive Python 31 pass. All outdoor methods/parameters, source manifests and scorer are unchanged. No physical Running profile is installed. Earlier `4e83c0b3` results/builds retain their exact historical identity; the final source requires its own Full Thesis replay and identifiable builds.
+
 Thesis: **Design and Evaluation of a Dual-Mode Mobile Fitness Tracking Application with Rule-Based Environment Classification.**
 
 Owner's supplied implementation brief and the latest calibration directive in
