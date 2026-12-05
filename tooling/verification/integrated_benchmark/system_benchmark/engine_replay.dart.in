@@ -1,0 +1,216 @@
+// Generated exclusively into the selected engine checkout's temporary test path.
+// This is a deterministic host harness over actual Aetron Dart domain services.
+// It never reads a label, reference measurement or application UI.
+import 'dart:convert';
+import 'dart:io';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/workout_tracking_engine.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/gps_smoothing_service.dart';
+@@ENV_IMPORT@@
+
+double? finite(Object? v) {
+  if (v is! num) return null;
+  final x = v.toDouble();
+  return x.isFinite ? x : null;
+}
+
+DateTime virtualDate(Object? time) =>
+  DateTime.utc(2024).add(Duration(milliseconds: (finite(time) ?? 0).round()));
+
+Map<String, Object?> replay(Map<String, dynamic> session) {
+  final activity = (session['activity'] as String? ?? 'walking').toLowerCase();
+  final tracker = const WorkoutTrackingEngine();
+  final smoother = @@SMOOTHER@@;
+  final route = <LatLng>[];
+  LatLng? anchor, smoothed, previousRouteSmooth;
+  DateTime? lastAcceptedTime;
+  DateTime? lastRawTime;
+  var meters = 0.0;
+  var accepted = 0;
+  var rejected = 0;
+  final samples = <Map<String, Object?>>[];
+  final events = (session['events'] as List).cast<Map<String, dynamic>>();
+  final sourceSwitches = <Map<String, Object?>>[];
+  String activeSource = 'unavailable';
+  var nativeSteps = 0;
+  var pauses = 0;
+  var isPaused = false;
+  @@ENV_SETUP@@
+  for (final event in events) {
+    final kind = event['type'] as String?;
+    final stamp = event['timestamp_ms'];
+    final row = <String, Object?>{
+      'timestamp_ms': stamp, 'sample_index': event['sample_index'],
+      'distance_m': null, 'step_count': null, 'environment': null,
+      'active_source': activeSource, 'accepted': null, 'rejected': null,
+    };
+    if (kind == 'pause' || kind == 'resume') {
+      isPaused = kind == 'pause';
+      if (isPaused) pauses++;
+      final previous = activeSource;
+      activeSource = 'unavailable';
+      if (previous != activeSource) {
+        sourceSwitches.add({'timestamp_ms': stamp,
+                            'from_source': previous, 'to_source': activeSource});
+      }
+      row['active_source'] = activeSource;
+      row['distance_m'] = meters;
+      row['step_count'] = nativeSteps;
+      samples.add(row);
+      continue;
+    }
+    if (kind == 'steps') {
+      final count = finite(event['native_step_count']);
+      if (count != null && count >= 0) {
+        nativeSteps = count.round();
+      }
+      row['step_count'] = nativeSteps;
+      row['distance_m'] = meters;
+      samples.add(row);
+      continue;
+    }
+    if (kind == 'environment' || kind == 'imu') {
+      @@ENV_EVENT@@
+      row['distance_m'] = null;
+      row['step_count'] = null;
+      samples.add(row);
+      continue;
+    }
+    if (kind != 'gps') continue;
+    final at = virtualDate(stamp);
+    final lat = finite(event['latitude']) ?? double.nan;
+    final lon = finite(event['longitude']) ?? double.nan;
+    final accuracy = finite(event['horizontal_accuracy_m']) ?? double.nan;
+    final speed = finite(event['speed_mps']) ?? -1.0;
+    final heading = finite(event['heading_deg']) ?? -1.0;
+    final position = Position(
+      timestamp: at, latitude: lat, longitude: lon,
+      accuracy: accuracy, speed: speed, heading: heading,
+      altitude: finite(event['altitude_m']) ?? double.nan,
+      speedAccuracy: finite(event['speed_accuracy_mps']) ?? 0,
+      headingAccuracy: finite(event['heading_accuracy_deg']) ?? 0,
+      altitudeAccuracy: 0,
+    );
+    if (isPaused) {
+      rejected++;
+      row['rejected'] = true;
+      row['reason'] = 'paused';
+      row['distance_m'] = meters;
+      row['step_count'] = nativeSteps;
+      samples.add(row);
+      lastRawTime = at;
+      continue;
+    }
+    final rawGap = lastRawTime == null ? 0.0 :
+      at.difference(lastRawTime).inMicroseconds / 1000000.0;
+    if (lastRawTime != null && !at.isAfter(lastRawTime)) {
+      rejected++;
+      row['rejected'] = true;
+      row['reason'] = 'raw_timestamp_not_monotonic';
+      row['distance_m'] = meters;
+      row['step_count'] = nativeSteps;
+      samples.add(row);
+      continue;
+    }
+    lastRawTime = at;
+    // Same admission policy invoked by Record. Source is the actual observed
+    // GNSS stream; no reference distance or annotation enters this decision.
+    final decision = tracker.evaluateGpsUpdate(
+      position: position, activityType: activity,
+      routePoints: route, currentLatLng: route.isEmpty ? null : route.last,
+      distanceAnchorPoint: anchor,
+      lastAcceptedPositionTime: lastAcceptedTime,
+      @@RAW_GAP_ARG@@
+      shouldResetAnchorOnResume: false,
+    );
+    row['reason'] = decision.skipReason ?? decision.reason.name;
+    if (decision.type == TrackingGpsDecisionType.skip) {
+      rejected++;
+      row['rejected'] = true;
+    } else {
+      accepted++;
+      row['accepted'] = true;
+      if (decision.type == TrackingGpsDecisionType.seedRoute ||
+          decision.type == TrackingGpsDecisionType.resetAnchor) {
+        smoother.reset();
+        route.add(decision.livePoint);
+        anchor = decision.livePoint;
+        smoothed = decision.livePoint;
+        previousRouteSmooth = decision.livePoint;
+        lastAcceptedTime = at;
+      } else {
+        final gap = decision.gpsGapDurationSec;
+        final previous = route.isEmpty ? null : route.last;
+        final deltaSec = lastAcceptedTime == null ? 0.0 :
+          at.difference(lastAcceptedTime).inMicroseconds / 1000000.0;
+        final filtered = smoother.smoothAcceptedPoint(
+          activityType: activity,
+          acceptedPoint: decision.livePoint,
+          previousAcceptedPoint: previous,
+          previousSmoothedPoint: smoothed,
+          lastSmoothedRoutePoint: previousRouteSmooth,
+          accuracyMeters: accuracy,
+          speedMs: speed,
+          timeDeltaSec: gap > 0 ? gap : deltaSec,
+          gpsGapDurationSec: gap,
+        );
+        @@DISTANCE_RULE@@
+        smoothed = filtered.smoothedPoint;
+        if (filtered.shouldAppendRoutePoint) previousRouteSmooth = smoothed;
+        anchor = decision.livePoint;
+        route.add(decision.livePoint);
+        lastAcceptedTime = at;
+      }
+      if (activeSource != 'gps') {
+        sourceSwitches.add({'timestamp_ms': stamp,
+                            'from_source': activeSource, 'to_source': 'gps'});
+        activeSource = 'gps';
+      }
+    }
+    row['distance_m'] = meters;
+    row['step_count'] = nativeSteps;
+    row['active_source'] = activeSource;
+    samples.add(row);
+  }
+  final timed = samples.where((r) => r['timestamp_ms'] is num).toList();
+  final endMs = timed.isEmpty ? null : timed.last['timestamp_ms'];
+  return {
+    'session_id': session['session_id'],
+    'samples': samples, 'source_switches': sourceSwitches,
+    'distance_m': meters, 'step_count': nativeSteps,
+    'duration_ms': endMs, 'coverage': {
+      'gps_accepted': accepted, 'gps_rejected': rejected,
+      'sample_count': samples.length, 'pause_events': pauses,
+      'scope': 'actual_aetron_domain_services_without_mobile_os',
+    },
+    'diagnostics': {
+      'replay_clock': 'deterministic_relative_capture',
+      'scope': 'host_domain_services',
+      'environment_subsystem': @@ENV_STATUS@@,
+      'native_platform_provenance_required_for_native_steps': true,
+    },
+  };
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  test('Aetron native domain replay batch', () async {
+    final input = File(Platform.environment['AETRON_BENCHMARK_INPUT']!);
+    final output = File(Platform.environment['AETRON_BENCHMARK_OUTPUT']!);
+    final cases = (jsonDecode(input.readAsStringSync()) as List).cast<Map<String, dynamic>>();
+    final results = <Map<String, Object?>>[];
+    for (final session in cases) {
+      try {
+        results.add(replay(session));
+      } catch (error) {
+        results.add({'session_id': session['session_id'],
+                     'error': 'Native Dart replay failure: $error',
+                     'samples': <Object>[]});
+      }
+    }
+    output.writeAsStringSync(jsonEncode(results));
+    expect(results.length, cases.length);
+  });
+}

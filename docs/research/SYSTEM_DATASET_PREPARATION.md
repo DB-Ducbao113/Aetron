@@ -1,6 +1,6 @@
 # AETRON Scientific Dataset Preparation
 
-**Preparation audit: 2026-12-05.** This is a data registry, a coverage matrix, and the proposed **unified system benchmark protocol**. It is a supporting scientific exercise for the thesis; **smartphone Field Evaluation remains the primary application assessment**. No integrated System Benchmark was executed as part of this preparation. The core engine configuration and protected evaluation membership have not been frozen here.
+**Preparation audit: 2026-12-05; implementation follow-up: 2026-12-05.** This is a data registry, a coverage matrix, and the original **unified system benchmark preparation protocol**. It is a supporting scientific exercise for the thesis; **smartphone Field Evaluation remains the primary application assessment**. No integrated System Benchmark was executed during the original preparation phase. A separate runnable domain-service System Benchmark and actual historical baseline diagnostic were subsequently implemented on `research/adaptive-tracking`; see [AETRON_SYSTEM_BENCHMARK.md](AETRON_SYSTEM_BENCHMARK.md) and [SYSTEM_BENCHMARK_BASELINE.md](SYSTEM_BENCHMARK_BASELINE.md). The Full Thesis configuration and independent protected evaluation membership remain unfrozen.
 
 ## 1. Dataset Registry
 
@@ -58,7 +58,7 @@ Actual publisher metadata was retrieved successfully for **IPIN 2021 Track 3, IP
 
 Rows should be excluded from a particular metric when required sensor channels or independent reference are absent. Do not create position accuracy, native step streams, artificial timestamps or environment labels. Environment labels must remain **evaluator-only**, not part of the engine input. No GPS-vs-GPS self-validation.
 
-## 3. Unified System Benchmark Protocol (preparation only)
+## 3. Unified System Benchmark Protocol (original preparation, retained as provenance)
 
 1. **Freeze once.** Wait for the selected Aetron core engine, native API contracts and a single coherent versioned configuration to be finished and locked. Record commit SHA, platform, configuration hash, exact software revisions and all parameter provenance. No Benchmark 1A and no paper-by-paper recreation.
 2. **Re-use the real adapters.** The existing `tooling/verification/integrated_benchmark/` pipeline provides label-free observed events and separate reference manifests. Use `dataset.py` for Caramaschi, `multisport.py` for TU Wien Cycling and existing SHL/IOD replay utilities as applicable. Normalize only actual documented channels, with original timestamp units, origin, sampling/gap metadata and provenance. Keep reference positions, distance/steps and class labels separate from engine input. Dataset-specific missingness must remain missing.
@@ -84,4 +84,19 @@ python3 tooling/verification/provision_system_datasets.py \
 
 The local audit receipt goes to `tooling/data/adaptive_tracking_candidates/local_inventory_receipt.json`; metadata/acquisition receipt goes to `provisioning_receipt.json`. Both are **ignored**. `--update-registry` records publisher checksums, observed archive hashes, rights/access status and file sizes in the tracked JSON registry without approving ground truth or independent status. Archive bytes stay under ignored `tooling/data/`. The acquisition CLI only downloads with `--download`; check exact source, terms, existing ignored files and free disk space before choosing a candidate. `--download` performs **acquisition and archive checks**, never dataset approval, independent membership or scoring. One CLI invocation overwrites its earlier receipt, so acquire and verify selected groups together or preserve the ignored run receipt elsewhere for internal custody.
 
-No official System Benchmark, training/calibration, runtime change, or new thesis-grade independent results are claimed in this document. Open field gaps are deliberate; do not prolong public dataset collection once enough scoped background evidence exists.
+The statements above record the original **preparation-stage** scope. An executable host-based benchmark and PRE history diagnostic were subsequently added; this does **not** reclassify any exposed dataset as independent, imply a complete mobile application test, or freeze the Full Thesis candidate. Open field gaps are deliberate; do not prolong public dataset collection once enough scoped background evidence exists.
+
+## 4. Executable System Benchmark integration
+
+The runner at `aetron-benchmark` reuses this registry and the existing source audits. It does **not** acquire, copy, regenerate, or commit the historical dataset payloads. The seven initial groups retain their original audited unit counts and `historical_exposed_development` designation. Compatibility is checked separately for each metric, so the number of schema-verified recordings does **not** equal the number of eligible full Record engine sessions.
+
+```bash
+python3 aetron-benchmark inventory
+python3 aetron-benchmark validate
+python3 aetron-benchmark run --engine pre-thesis
+python3 -m unittest discover -s tooling/verification/integrated_benchmark/system_benchmark -p 'test_*.py' -v
+```
+
+Output defaults to ignored `tooling/data/system_benchmark/results/run-.../`; each run records its own engine SHA, configuration hash, audit manifest hash, methodology hash, per-dataset reference/availability support, independent-group denominator and `NOT_TESTED`/`UNAVAILABLE` cases. Baseline figures belong in [SYSTEM_BENCHMARK_BASELINE.md](SYSTEM_BENCHMARK_BASELINE.md); they must not be treated as a new paper reproduction or a Full Thesis acceptance gate.
+
+The public-scene datasets have different input types. Caramaschi wheel reference belongs to **walking outdoor distance** only; it is not an independently verified indoor workout. CIOD ordinal rows support environment classification without physical transition timing. SHL running labels support classification only on scene-labeled portions. Normalized HAR-PMD/ADVIO features support classifier diagnostics, not OS-native workout integration. TU Wien cycling tier views must be grouped by physical ride before aggregate comparisons. Missing native Android/iOS pedometer data, manually counted steps and physically observed doorway times are deliberately **not synthesized**; those validation claims remain for physical Field Evaluation.

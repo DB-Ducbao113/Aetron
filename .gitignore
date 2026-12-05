@@ -147,3 +147,11 @@ reports/
 /tooling/verification/adaptive_tracking/*
 !/tooling/verification/adaptive_tracking/*.py
 !/tooling/verification/adaptive_tracking/*.dart
+
+# Reusable System Benchmark code; recordings/results continue to live under ignored tooling/data.
+!/tooling/verification/integrated_benchmark/
+!/tooling/verification/integrated_benchmark/system_benchmark/
+!/tooling/verification/integrated_benchmark/system_benchmark/**
+# Keep Python bytecode and test caches out of benchmark source commits.
+/tooling/verification/integrated_benchmark/system_benchmark/**/__pycache__/
+/tooling/verification/integrated_benchmark/system_benchmark/**/*.pyc
