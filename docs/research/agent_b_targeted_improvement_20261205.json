@@ -45,7 +45,9 @@
       "checkpoint": "ae973e7"
     },
     "B2": {
-      "status": "PENDING"
+      "status": "DONE",
+      "receipt": "wp0304_b2_position_selection_20261205.json",
+      "result": "Author default numerical parity verified;20native+28registered component comparisons reject marker lowpass due MAE/P95/masked degradation; acceptedGnss remains, no tuning."
     },
     "B3": {
       "status": "DONE",

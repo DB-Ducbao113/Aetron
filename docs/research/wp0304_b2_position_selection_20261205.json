@@ -1,0 +1,1783 @@
+{
+  "task": "B2",
+  "decision": "REJECTED_FIXED_AUTHOR_DEFAULT_MARKER_POSTFILTER",
+  "runtime_changes": [],
+  "default": "acceptedGnss for Walking/Running/Cycling",
+  "card": {
+    "id": "B2-ONE-EURO-AUTHOR-DEFAULTS",
+    "fields": {
+      "Algorithm name": "One Euro fixed author constructor-default branch",
+      "Full citation and DOI": "Casiez, Roussel, Vogel (2012), CHI, pp.2527–2530, DOI 10.1145/2207676.2208639.",
+      "Official implementation URL": "https://github.com/casiez/OneEuroFilter/blob/3e2b68b692be3465444057698819ac258ddcdc71/python/OneEuroFilter/OneEuroFilter.py",
+      "Source version or commit": "3e2b68b692be3465444057698819ac258ddcdc71; Python SHA256 cdd79ec70e001a671bd8cc72351c074815e529d33a378d97725c7986404d7d14.",
+      "Formula and equations": "Paper Eqs.1/4/5: lowpass alpha=1/(1+tau/Te), tau=1/(2*pi*cutoff); derivative from prior filtered signal in pinned Python; cutoff=mincutoff+beta*abs(filteredDerivative).",
+      "Published parameter table": "Pinned constructor mincutoff=1Hz, beta=0, dcutoff=1Hz. Required positive frequency bootstrap affects no first identity output; subsequent frequency observed from positive timestamp intervals. No fitting/tuning.",
+      "Input/output contract": "Scalar signal+time to filtered scalar. Aetron comparator uses independent latitude/unwrapped longitude after accepted-GNSS marker hold; output rewrapped.",
+      "Sampling requirements": "Event timestamps determine sampling interval; first value identity. Positive time-origin adapter preserves relative intervals.",
+      "Sensor requirements": "Scalar observations; no raw satellite/IMU input required.",
+      "Activity assumptions": "Original interactive cursor/limb tracking; GNSS transfer evaluated separately.",
+      "Device/carry conditions": "Original screen/input-device context, not a published iPhone workout validation.",
+      "Causal or offline processing": "Causal constant-memory lowpass; beta0 is fixed cutoff, not speed-adaptive benefit.",
+      "Original datasets": "Paper noisy interactive signals and author Figure1 data (archive SHA43477bb977dbf24dc024211b3af60e1e112858295ec22ce52f7d59310be62932).",
+      "Ground truth": "Original controlled true signal; separate Aetron TU Wien RTK development support.",
+      "Original benchmark protocol": "Original 60Hz cursor illustrative comparison; final paper arm beta.007 differs from tested constructor defaults.",
+      "Published benchmark results": "Paper reports lower lag at comparable jitter; no GNSS accuracy result. Defaults are not a reproduction of the tuned original benchmark.",
+      "Implementation availability": "Author Python available; 30 generated numeric observations across three irregular/zero-time vectors reproduced to1e-12.",
+      "License": "BSD3; copyright/conditions/disclaimer retained in comparator.",
+      "Existing Aetron implementation": "Test/helper only; acceptedGnss default unchanged; no dormant runtime enum.",
+      "Known differences": "Aetron marker post-filter, reset/unwrapping adapter and registered component replay explicitly separate from original source benchmark and full Record.",
+      "Selection criteria results": "Numerical parity PASS; matched default benefit FAIL overall: Walking/native Cycling RMSE and phase-code masked RMSE/MAE/P95 worsen despite lower phase-code maximum.",
+      "Selection decision": "REJECTED for runtime default adoption; retain reproducible comparator without tuning.",
+      "Limitations": "Running matched position truth absent. Reference bearing>=60deg is a noisy geometry proxy, not semantic turns. No physical onset/short-stop/latency labels; no canonical efficacy claimed."
+    }
+  },
+  "benchmarks": {
+    "b2_walking": {
+      "mode": "walking",
+      "pipeline": "Current admitted acceptedGnss marker -> per-axis source-default lowpass; full held/rejected epochs not scored as accepted; existing append contract unchanged and candidate route adoption not claimed.",
+      "offered_rtk": 2694,
+      "admitted_all": 2574,
+      "matched_metrics": {
+        "accepted": {
+          "n": 2044,
+          "mae_m": 2.010658582135257,
+          "rmse_m": 2.3965488233443737,
+          "p95_m": 3.975353330580441,
+          "max_m": 16.93393468008065
+        },
+        "one_euro": {
+          "n": 2044,
+          "mae_m": 2.04136486371912,
+          "rmse_m": 2.429861494886105,
+          "p95_m": 4.032953227106387,
+          "max_m": 16.933934678813213
+        }
+      },
+      "resets": 10,
+      "scalar_pair_total_us": 471,
+      "scalar_pair_us_per_admitted": 0.18298368298368298,
+      "routes": [
+        {
+          "route": "Pixel_7_Pro/dataset_31",
+          "raw": 397,
+          "accepted": 286,
+          "matched": 199,
+          "route_appended": 184,
+          "canonical_control_m": 430.9084554342137,
+          "reset_identity_error_m": 4.723697956816882e-10,
+          "metrics": {
+            "accepted": {
+              "n": 199,
+              "mae_m": 2.095847480630213,
+              "rmse_m": 2.200751473022625,
+              "p95_m": 3.1781382289908464,
+              "max_m": 4.124169461901506
+            },
+            "one_euro": {
+              "n": 199,
+              "mae_m": 2.017462797756009,
+              "rmse_m": 2.151031619672929,
+              "p95_m": 3.219857456628532,
+              "max_m": 4.280906476942598
+            }
+          }
+        },
+        {
+          "route": "Pixel_7_Pro/dataset_32",
+          "raw": 275,
+          "accepted": 242,
+          "matched": 161,
+          "route_appended": 171,
+          "canonical_control_m": 382.2535922706732,
+          "reset_identity_error_m": 7.085529683341259e-10,
+          "metrics": {
+            "accepted": {
+              "n": 161,
+              "mae_m": 3.118998032326623,
+              "rmse_m": 3.3033690856608096,
+              "p95_m": 4.866043920784502,
+              "max_m": 5.354618076340339
+            },
+            "one_euro": {
+              "n": 161,
+              "mae_m": 3.2055111260253,
+              "rmse_m": 3.4275177754975847,
+              "p95_m": 5.077549672635133,
+              "max_m": 5.605036133317089
+            }
+          }
+        },
+        {
+          "route": "Pixel_7_Pro/dataset_33",
+          "raw": 396,
+          "accepted": 316,
+          "matched": 261,
+          "route_appended": 212,
+          "canonical_control_m": 471.10172075354444,
+          "reset_identity_error_m": 1.180582095515211e-09,
+          "metrics": {
+            "accepted": {
+              "n": 261,
+              "mae_m": 2.249662717836314,
+              "rmse_m": 2.342035594360054,
+              "p95_m": 3.1832520594285265,
+              "max_m": 3.4370432210845783
+            },
+            "one_euro": {
+              "n": 261,
+              "mae_m": 2.2701899598370727,
+              "rmse_m": 2.3553165361030484,
+              "p95_m": 3.1218535813476427,
+              "max_m": 3.5835536222345303
+            }
+          }
+        },
+        {
+          "route": "Pixel_7_Pro/dataset_34",
+          "raw": 278,
+          "accepted": 113,
+          "matched": 97,
+          "route_appended": 63,
+          "canonical_control_m": 179.89919818796585,
+          "reset_identity_error_m": 0.0,
+          "metrics": {
+            "accepted": {
+              "n": 97,
+              "mae_m": 1.4128161547510534,
+              "rmse_m": 1.6211148849533557,
+              "p95_m": 3.1092356566396764,
+              "max_m": 4.525681075791699
+            },
+            "one_euro": {
+              "n": 97,
+              "mae_m": 1.460856563095181,
+              "rmse_m": 1.6561716590032678,
+              "p95_m": 3.109235021632492,
+              "max_m": 4.525681073964858
+            }
+          }
+        },
+        {
+          "route": "Pixel_7_Pro/dataset_35",
+          "raw": 351,
+          "accepted": 295,
+          "matched": 281,
+          "route_appended": 155,
+          "canonical_control_m": 384.6165159539723,
+          "reset_identity_error_m": 9.444709644186608e-10,
+          "metrics": {
+            "accepted": {
+              "n": 281,
+              "mae_m": 2.1358389759837735,
+              "rmse_m": 3.2501951058154765,
+              "p95_m": 6.544725827316673,
+              "max_m": 16.93393468008065
+            },
+            "one_euro": {
+              "n": 281,
+              "mae_m": 2.1142277557130282,
+              "rmse_m": 3.2353748835532414,
+              "p95_m": 6.5447258260410095,
+              "max_m": 16.933934678813213
+            }
+          }
+        },
+        {
+          "route": "Pixel_9a/dataset_31",
+          "raw": 398,
+          "accepted": 306,
+          "matched": 214,
+          "route_appended": 193,
+          "canonical_control_m": 441.2782649833727,
+          "reset_identity_error_m": 7.085548624923585e-10,
+          "metrics": {
+            "accepted": {
+              "n": 214,
+              "mae_m": 2.3838103587573207,
+              "rmse_m": 2.707753610817877,
+              "p95_m": 4.906535268803396,
+              "max_m": 6.502129751352855
+            },
+            "one_euro": {
+              "n": 214,
+              "mae_m": 2.467915114247273,
+              "rmse_m": 2.7712436644538836,
+              "p95_m": 4.909158665143442,
+              "max_m": 6.403015625913883
+            }
+          }
+        },
+        {
+          "route": "Pixel_9a/dataset_32",
+          "raw": 277,
+          "accepted": 256,
+          "matched": 175,
+          "route_appended": 174,
+          "canonical_control_m": 388.073898434578,
+          "reset_identity_error_m": 9.447377102558308e-10,
+          "metrics": {
+            "accepted": {
+              "n": 175,
+              "mae_m": 1.4217258072178154,
+              "rmse_m": 1.5195648071535124,
+              "p95_m": 2.337342604224718,
+              "max_m": 2.8730361785052376
+            },
+            "one_euro": {
+              "n": 175,
+              "mae_m": 1.359789769202347,
+              "rmse_m": 1.4822163511629571,
+              "p95_m": 2.2641110001587585,
+              "max_m": 2.867287969336883
+            }
+          }
+        },
+        {
+          "route": "Pixel_9a/dataset_33",
+          "raw": 399,
+          "accepted": 331,
+          "matched": 274,
+          "route_appended": 207,
+          "canonical_control_m": 476.0650978744028,
+          "reset_identity_error_m": 2.361166559767455e-10,
+          "metrics": {
+            "accepted": {
+              "n": 274,
+              "mae_m": 1.876575381595961,
+              "rmse_m": 2.0337498437042276,
+              "p95_m": 3.137537650323442,
+              "max_m": 4.032953226994213
+            },
+            "one_euro": {
+              "n": 274,
+              "mae_m": 1.9341107861729594,
+              "rmse_m": 2.0838233151262564,
+              "p95_m": 3.2150271741737684,
+              "max_m": 4.032953227106387
+            }
+          }
+        },
+        {
+          "route": "Pixel_9a/dataset_34",
+          "raw": 274,
+          "accepted": 121,
+          "matched": 98,
+          "route_appended": 64,
+          "canonical_control_m": 177.76732375950823,
+          "reset_identity_error_m": 2.3611243451147904e-10,
+          "metrics": {
+            "accepted": {
+              "n": 98,
+              "mae_m": 1.588483999775321,
+              "rmse_m": 1.8538473163935236,
+              "p95_m": 3.559532420415718,
+              "max_m": 4.591361400330921
+            },
+            "one_euro": {
+              "n": 98,
+              "mae_m": 1.6875831916405606,
+              "rmse_m": 1.944794836574075,
+              "p95_m": 3.6082004306202147,
+              "max_m": 4.595051343916553
+            }
+          }
+        },
+        {
+          "route": "Pixel_9a/dataset_35",
+          "raw": 351,
+          "accepted": 308,
+          "matched": 284,
+          "route_appended": 167,
+          "canonical_control_m": 396.36833245009916,
+          "reset_identity_error_m": 2.361177704942844e-10,
+          "metrics": {
+            "accepted": {
+              "n": 284,
+              "mae_m": 1.5400964853677384,
+              "rmse_m": 1.8005614133109586,
+              "p95_m": 3.13177532286869,
+              "max_m": 6.188081085633291
+            },
+            "one_euro": {
+              "n": 284,
+              "mae_m": 1.6381696325838053,
+              "rmse_m": 1.8879711432852844,
+              "p95_m": 3.2611404873309198,
+              "max_m": 6.188081086250341
+            }
+          }
+        }
+      ]
+    },
+    "b2_cycling": {
+      "mode": "cycling",
+      "pipeline": "Current admitted acceptedGnss marker -> per-axis source-default lowpass; full held/rejected epochs not scored as accepted; existing append contract unchanged and candidate route adoption not claimed.",
+      "offered_rtk": 1315,
+      "admitted_all": 2802,
+      "matched_metrics": {
+        "accepted": {
+          "n": 396,
+          "mae_m": 4.874330790024595,
+          "rmse_m": 6.304442413819536,
+          "p95_m": 13.695369877415597,
+          "max_m": 17.116280519120735
+        },
+        "one_euro": {
+          "n": 396,
+          "mae_m": 4.950181441275357,
+          "rmse_m": 6.487883324494663,
+          "p95_m": 14.240431796153066,
+          "max_m": 17.381259034750975
+        }
+      },
+      "resets": 22,
+      "scalar_pair_total_us": 276,
+      "scalar_pair_us_per_admitted": 0.09850107066381156,
+      "routes": [
+        {
+          "route": "Google Pixel 7 Pro/dataset_04",
+          "raw": 1083,
+          "accepted": 151,
+          "matched": 50,
+          "route_appended": 83,
+          "canonical_control_m": 392.5530921560718,
+          "reset_identity_error_m": 1.1804180023620179e-09,
+          "metrics": {
+            "accepted": {
+              "n": 50,
+              "mae_m": 1.4314508377316602,
+              "rmse_m": 1.5870399584839403,
+              "p95_m": 2.8281074612488544,
+              "max_m": 2.977546070250514
+            },
+            "one_euro": {
+              "n": 50,
+              "mae_m": 1.2519094786361953,
+              "rmse_m": 1.3849215578694922,
+              "p95_m": 2.4074132318915376,
+              "max_m": 2.651925428624536
+            }
+          }
+        },
+        {
+          "route": "Google Pixel 7 Pro/dataset_05",
+          "raw": 292,
+          "accepted": 109,
+          "matched": 12,
+          "route_appended": 73,
+          "canonical_control_m": 429.967617860934,
+          "reset_identity_error_m": 7.082557018847611e-10,
+          "metrics": {
+            "accepted": {
+              "n": 12,
+              "mae_m": 2.5325480164118757,
+              "rmse_m": 2.766451214873335,
+              "p95_m": 5.2872730298590405,
+              "max_m": 5.2872730298590405
+            },
+            "one_euro": {
+              "n": 12,
+              "mae_m": 2.485248796188533,
+              "rmse_m": 2.7334458282787906,
+              "p95_m": 5.287280072705593,
+              "max_m": 5.287280072705593
+            }
+          }
+        },
+        {
+          "route": "Google Pixel 7 Pro/dataset_06",
+          "raw": 732,
+          "accepted": 384,
+          "matched": 104,
+          "route_appended": 309,
+          "canonical_control_m": 1595.199085899065,
+          "reset_identity_error_m": 2.3608075810577547e-10,
+          "metrics": {
+            "accepted": {
+              "n": 104,
+              "mae_m": 2.0798727641572494,
+              "rmse_m": 2.2524031255898436,
+              "p95_m": 3.23403485878799,
+              "max_m": 3.363164198167205
+            },
+            "one_euro": {
+              "n": 104,
+              "mae_m": 1.7411289324012267,
+              "rmse_m": 1.8516754937179267,
+              "p95_m": 2.5215222307193086,
+              "max_m": 2.987019376756518
+            }
+          }
+        },
+        {
+          "route": "Google Pixel 7 Pro/dataset_07",
+          "raw": 691,
+          "accepted": 404,
+          "matched": 0,
+          "route_appended": 344,
+          "canonical_control_m": 1870.661706242878,
+          "reset_identity_error_m": 2.3613556432559946e-10,
+          "metrics": {
+            "accepted": {
+              "n": 0
+            },
+            "one_euro": {
+              "n": 0
+            }
+          }
+        },
+        {
+          "route": "Google Pixel 9 Pro/dataset_05",
+          "raw": 241,
+          "accepted": 85,
+          "matched": 9,
+          "route_appended": 58,
+          "canonical_control_m": 316.94383359469714,
+          "reset_identity_error_m": 9.443399519074002e-10,
+          "metrics": {
+            "accepted": {
+              "n": 9,
+              "mae_m": 4.801019413820077,
+              "rmse_m": 4.953910867394717,
+              "p95_m": 6.629569474277438,
+              "max_m": 6.629569474277438
+            },
+            "one_euro": {
+              "n": 9,
+              "mae_m": 4.989940649522304,
+              "rmse_m": 5.13762522309995,
+              "p95_m": 6.875361009656991,
+              "max_m": 6.875361009656991
+            }
+          }
+        },
+        {
+          "route": "Google Pixel 9 Pro/dataset_06",
+          "raw": 659,
+          "accepted": 358,
+          "matched": 98,
+          "route_appended": 259,
+          "canonical_control_m": 1620.699878378595,
+          "reset_identity_error_m": 0.0,
+          "metrics": {
+            "accepted": {
+              "n": 98,
+              "mae_m": 7.816060792412066,
+              "rmse_m": 8.577978944281226,
+              "p95_m": 14.869961138811082,
+              "max_m": 16.91789661311317
+            },
+            "one_euro": {
+              "n": 98,
+              "mae_m": 8.357743375133431,
+              "rmse_m": 9.117951889025116,
+              "p95_m": 15.445594395046285,
+              "max_m": 17.381259034750975
+            }
+          }
+        },
+        {
+          "route": "Google Pixel 9 Pro/dataset_07",
+          "raw": 670,
+          "accepted": 406,
+          "matched": 0,
+          "route_appended": 346,
+          "canonical_control_m": 1898.7605113602165,
+          "reset_identity_error_m": 4.722708657639511e-10,
+          "metrics": {
+            "accepted": {
+              "n": 0
+            },
+            "one_euro": {
+              "n": 0
+            }
+          }
+        },
+        {
+          "route": "Xiaomi 15T Pro/dataset_05",
+          "raw": 307,
+          "accepted": 99,
+          "matched": 10,
+          "route_appended": 60,
+          "canonical_control_m": 322.0698147644638,
+          "reset_identity_error_m": 7.082537779804663e-10,
+          "metrics": {
+            "accepted": {
+              "n": 10,
+              "mae_m": 1.669978175830949,
+              "rmse_m": 1.8387411191288252,
+              "p95_m": 3.415416446856895,
+              "max_m": 3.415416446856895
+            },
+            "one_euro": {
+              "n": 10,
+              "mae_m": 1.8992205391005446,
+              "rmse_m": 2.0055084841208846,
+              "p95_m": 3.4161360867313864,
+              "max_m": 3.4161360867313864
+            }
+          }
+        },
+        {
+          "route": "Xiaomi 15T Pro/dataset_06",
+          "raw": 712,
+          "accepted": 396,
+          "matched": 113,
+          "route_appended": 332,
+          "canonical_control_m": 1623.376120426369,
+          "reset_identity_error_m": 7.082403105300667e-10,
+          "metrics": {
+            "accepted": {
+              "n": 113,
+              "mae_m": 6.956479585440602,
+              "rmse_m": 8.162251220794285,
+              "p95_m": 16.509535933655663,
+              "max_m": 17.116280519120735
+            },
+            "one_euro": {
+              "n": 113,
+              "mae_m": 7.113411153004077,
+              "rmse_m": 8.255503619149762,
+              "p95_m": 16.440350693149252,
+              "max_m": 17.00256930367503
+            }
+          }
+        },
+        {
+          "route": "Xiaomi 15T Pro/dataset_07",
+          "raw": 680,
+          "accepted": 410,
+          "matched": 0,
+          "route_appended": 341,
+          "canonical_control_m": 1851.175425227573,
+          "reset_identity_error_m": 0.0,
+          "metrics": {
+            "accepted": {
+              "n": 0
+            },
+            "one_euro": {
+              "n": 0
+            }
+          }
+        }
+      ]
+    },
+    "b2_registered_cycling": {
+      "scope": "Actual frozen registered Cycling GPS events; component replay of admission and held marker (not full Record); same UTC-ms matched support, rejected epochs retained as marker holds, no source masks changed. Native metadata other than speed/heading/accuracy are not injected in this component.",
+      "tiers": {
+        "phase_native": {
+          "accepted": {
+            "n": 793,
+            "mae_m": 3.9302661895201427,
+            "rmse_m": 5.009023490870558,
+            "p95_m": 7.599062149602102,
+            "max_m": 20.360605794996577
+          },
+          "one_euro": {
+            "n": 793,
+            "mae_m": 3.9225599649153193,
+            "rmse_m": 5.002886988721846,
+            "p95_m": 7.57703340294154,
+            "max_m": 20.37100376647138
+          },
+          "accepted_turn_proxy": {
+            "n": 471,
+            "mae_m": 3.7508517264102403,
+            "rmse_m": 4.67316334728889,
+            "p95_m": 7.555976821770579,
+            "max_m": 9.510403138618077
+          },
+          "one_euro_turn_proxy": {
+            "n": 471,
+            "mae_m": 3.7438511774188683,
+            "rmse_m": 4.661937496393232,
+            "p95_m": 7.533775591607261,
+            "max_m": 9.486149612028369
+          }
+        },
+        "phase_masked": {
+          "accepted": {
+            "n": 785,
+            "mae_m": 3.9401270873802665,
+            "rmse_m": 5.017548403347533,
+            "p95_m": 7.599062149602102,
+            "max_m": 20.360605794996577
+          },
+          "one_euro": {
+            "n": 785,
+            "mae_m": 3.932398819134574,
+            "rmse_m": 5.01144476812827,
+            "p95_m": 7.57703340294154,
+            "max_m": 20.37100376647138
+          },
+          "accepted_turn_proxy": {
+            "n": 466,
+            "mae_m": 3.7491034343658667,
+            "rmse_m": 4.669767810209758,
+            "p95_m": 7.555976821770579,
+            "max_m": 9.510403138618077
+          },
+          "one_euro_turn_proxy": {
+            "n": 466,
+            "mae_m": 3.742122934289639,
+            "rmse_m": 4.658566942271748,
+            "p95_m": 7.533775591607261,
+            "max_m": 9.486149612028369
+          }
+        },
+        "phase_code_native": {
+          "accepted": {
+            "n": 2113,
+            "mae_m": 4.6586178323459375,
+            "rmse_m": 6.245569279031071,
+            "p95_m": 13.260273672077922,
+            "max_m": 50.90723635502028
+          },
+          "one_euro": {
+            "n": 2113,
+            "mae_m": 4.696733040905619,
+            "rmse_m": 6.2287665968513535,
+            "p95_m": 13.621121588988833,
+            "max_m": 48.962106243032885
+          },
+          "accepted_turn_proxy": {
+            "n": 662,
+            "mae_m": 4.369602092282242,
+            "rmse_m": 6.20585881866848,
+            "p95_m": 11.20532417494982,
+            "max_m": 50.90723635502028
+          },
+          "one_euro_turn_proxy": {
+            "n": 662,
+            "mae_m": 4.283423788989783,
+            "rmse_m": 5.972293720998663,
+            "p95_m": 9.55167461611657,
+            "max_m": 48.962106243032885
+          }
+        },
+        "phase_code_masked": {
+          "accepted": {
+            "n": 2093,
+            "mae_m": 4.416390753737445,
+            "rmse_m": 5.898637043739434,
+            "p95_m": 12.097386174642464,
+            "max_m": 50.90723635502028
+          },
+          "one_euro": {
+            "n": 2093,
+            "mae_m": 4.486129007649521,
+            "rmse_m": 5.955496706090445,
+            "p95_m": 12.729570596756949,
+            "max_m": 48.962106243032885
+          },
+          "accepted_turn_proxy": {
+            "n": 652,
+            "mae_m": 4.021961571450848,
+            "rmse_m": 5.7151604635431505,
+            "p95_m": 7.591016268623543,
+            "max_m": 50.90723635502028
+          },
+          "one_euro_turn_proxy": {
+            "n": 652,
+            "mae_m": 3.986387072519721,
+            "rmse_m": 5.588301255160846,
+            "p95_m": 7.568690357680845,
+            "max_m": 48.962106243032885
+          }
+        }
+      },
+      "routes": [
+        {
+          "id": "cycling/phase/dataset_04/Google Pixel 7 Pro",
+          "tier": "phase_native",
+          "raw": 102,
+          "rtk_offered": 78,
+          "matched_marker": 78,
+          "admitted": 18,
+          "metrics": {
+            "accepted": {
+              "n": 78,
+              "mae_m": 0.8349926247166928,
+              "rmse_m": 1.0004399083911368,
+              "p95_m": 2.196593133158767,
+              "max_m": 2.730792840064244
+            },
+            "one_euro": {
+              "n": 78,
+              "mae_m": 0.7751223346649239,
+              "rmse_m": 0.8972444739056534,
+              "p95_m": 2.0403520863676774,
+              "max_m": 2.416200569598871
+            },
+            "accepted_turn_proxy": {
+              "n": 41,
+              "mae_m": 0.5666443225185357,
+              "rmse_m": 0.5667218066419046,
+              "p95_m": 0.5775532975578032,
+              "max_m": 0.5814176035938359
+            },
+            "one_euro_turn_proxy": {
+              "n": 41,
+              "mae_m": 0.5666443226906752,
+              "rmse_m": 0.5667218068140466,
+              "p95_m": 0.5775532977320214,
+              "max_m": 0.5814176037654959
+            }
+          }
+        },
+        {
+          "id": "cycling/masked/phase/dataset_04/Google Pixel 7 Pro",
+          "tier": "phase_masked",
+          "raw": 100,
+          "rtk_offered": 76,
+          "matched_marker": 76,
+          "admitted": 18,
+          "metrics": {
+            "accepted": {
+              "n": 76,
+              "mae_m": 0.8420174758173544,
+              "rmse_m": 1.0093202138731834,
+              "p95_m": 2.196593133158767,
+              "max_m": 2.730792840064244
+            },
+            "one_euro": {
+              "n": 76,
+              "mae_m": 0.780571651812336,
+              "rmse_m": 0.9042905763680944,
+              "p95_m": 2.0403520863676774,
+              "max_m": 2.416200569598871
+            },
+            "accepted_turn_proxy": {
+              "n": 41,
+              "mae_m": 0.5665169892657753,
+              "rmse_m": 0.5665942776484821,
+              "p95_m": 0.5775532975578032,
+              "max_m": 0.5814176035938359
+            },
+            "one_euro_turn_proxy": {
+              "n": 41,
+              "mae_m": 0.566516989437956,
+              "rmse_m": 0.5665942778206657,
+              "p95_m": 0.5775532977320214,
+              "max_m": 0.5814176037654959
+            }
+          }
+        },
+        {
+          "id": "cycling/phase_code/dataset_04/Google Pixel 7 Pro",
+          "tier": "phase_code_native",
+          "raw": 337,
+          "rtk_offered": 257,
+          "matched_marker": 257,
+          "admitted": 111,
+          "metrics": {
+            "accepted": {
+              "n": 257,
+              "mae_m": 1.3679540095412381,
+              "rmse_m": 1.5910537706929646,
+              "p95_m": 2.872148996846992,
+              "max_m": 3.7003379115500965
+            },
+            "one_euro": {
+              "n": 257,
+              "mae_m": 1.304515490735159,
+              "rmse_m": 1.500068071584434,
+              "p95_m": 2.6626311730983736,
+              "max_m": 3.646518320604302
+            },
+            "accepted_turn_proxy": {
+              "n": 76,
+              "mae_m": 1.0191459698854146,
+              "rmse_m": 1.2277515035955093,
+              "p95_m": 2.0866143119630154,
+              "max_m": 2.797396959521627
+            },
+            "one_euro_turn_proxy": {
+              "n": 76,
+              "mae_m": 1.0384820065499665,
+              "rmse_m": 1.2366813541589365,
+              "p95_m": 2.1837304545095972,
+              "max_m": 2.7489544717264276
+            }
+          }
+        },
+        {
+          "id": "cycling/masked/phase_code/dataset_04/Google Pixel 7 Pro",
+          "tier": "phase_code_masked",
+          "raw": 333,
+          "rtk_offered": 255,
+          "matched_marker": 255,
+          "admitted": 108,
+          "metrics": {
+            "accepted": {
+              "n": 255,
+              "mae_m": 1.373912461357013,
+              "rmse_m": 1.5963583433049162,
+              "p95_m": 2.872148996846992,
+              "max_m": 3.7003379115500965
+            },
+            "one_euro": {
+              "n": 255,
+              "mae_m": 1.3121631821244837,
+              "rmse_m": 1.5055945387162066,
+              "p95_m": 2.6626311730983736,
+              "max_m": 3.646518320604302
+            },
+            "accepted_turn_proxy": {
+              "n": 76,
+              "mae_m": 1.0191459698854146,
+              "rmse_m": 1.2277515035955093,
+              "p95_m": 2.0866143119630154,
+              "max_m": 2.797396959521627
+            },
+            "one_euro_turn_proxy": {
+              "n": 76,
+              "mae_m": 1.0384820065499665,
+              "rmse_m": 1.2366813541589365,
+              "p95_m": 2.1837304545095972,
+              "max_m": 2.7489544717264276
+            }
+          }
+        },
+        {
+          "id": "cycling/phase_code/dataset_05/Google Pixel 7 Pro",
+          "tier": "phase_code_native",
+          "raw": 142,
+          "rtk_offered": 136,
+          "matched_marker": 136,
+          "admitted": 39,
+          "metrics": {
+            "accepted": {
+              "n": 136,
+              "mae_m": 11.059623717594546,
+              "rmse_m": 13.458340462655539,
+              "p95_m": 18.62123204093012,
+              "max_m": 50.90723635502028
+            },
+            "one_euro": {
+              "n": 136,
+              "mae_m": 10.248874688681767,
+              "rmse_m": 12.490204167207867,
+              "p95_m": 17.17397616713378,
+              "max_m": 48.962106243032885
+            },
+            "accepted_turn_proxy": {
+              "n": 48,
+              "mae_m": 13.840345538398815,
+              "rmse_m": 16.580551750981797,
+              "p95_m": 18.83406980534459,
+              "max_m": 50.90723635502028
+            },
+            "one_euro_turn_proxy": {
+              "n": 48,
+              "mae_m": 12.678898754807733,
+              "rmse_m": 15.37658344388839,
+              "p95_m": 17.369617817692475,
+              "max_m": 48.962106243032885
+            }
+          }
+        },
+        {
+          "id": "cycling/masked/phase_code/dataset_05/Google Pixel 7 Pro",
+          "tier": "phase_code_masked",
+          "raw": 139,
+          "rtk_offered": 134,
+          "matched_marker": 134,
+          "admitted": 41,
+          "metrics": {
+            "accepted": {
+              "n": 134,
+              "mae_m": 7.278657442363453,
+              "rmse_m": 10.812784454622616,
+              "p95_m": 19.840539541034428,
+              "max_m": 50.90723635502028
+            },
+            "one_euro": {
+              "n": 134,
+              "mae_m": 6.96155631335406,
+              "rmse_m": 10.28254698909196,
+              "p95_m": 19.207577906398274,
+              "max_m": 48.962106243032885
+            },
+            "accepted_turn_proxy": {
+              "n": 46,
+              "mae_m": 9.081945568521915,
+              "rmse_m": 14.061390585913939,
+              "p95_m": 21.7416196103818,
+              "max_m": 50.90723635502028
+            },
+            "one_euro_turn_proxy": {
+              "n": 46,
+              "mae_m": 8.600331304883545,
+              "rmse_m": 13.347391373662115,
+              "p95_m": 20.549787105394135,
+              "max_m": 48.962106243032885
+            }
+          }
+        },
+        {
+          "id": "cycling/phase_code/dataset_05/Google Pixel 9 Pro",
+          "tier": "phase_code_native",
+          "raw": 154,
+          "rtk_offered": 121,
+          "matched_marker": 121,
+          "admitted": 33,
+          "metrics": {
+            "accepted": {
+              "n": 121,
+              "mae_m": 4.553952658034749,
+              "rmse_m": 4.800622408669255,
+              "p95_m": 6.8222466238217905,
+              "max_m": 9.868790479772489
+            },
+            "one_euro": {
+              "n": 121,
+              "mae_m": 4.615088082062957,
+              "rmse_m": 4.877383563295464,
+              "p95_m": 7.212147945856503,
+              "max_m": 10.09360933481801
+            },
+            "accepted_turn_proxy": {
+              "n": 38,
+              "mae_m": 3.9878815779397163,
+              "rmse_m": 4.165236027576788,
+              "p95_m": 5.20447605108347,
+              "max_m": 5.91044710326119
+            },
+            "one_euro_turn_proxy": {
+              "n": 38,
+              "mae_m": 3.9931102478817495,
+              "rmse_m": 4.171902605613744,
+              "p95_m": 5.205157876270595,
+              "max_m": 5.910451967986982
+            }
+          }
+        },
+        {
+          "id": "cycling/masked/phase_code/dataset_05/Google Pixel 9 Pro",
+          "tier": "phase_code_masked",
+          "raw": 152,
+          "rtk_offered": 119,
+          "matched_marker": 119,
+          "admitted": 33,
+          "metrics": {
+            "accepted": {
+              "n": 119,
+              "mae_m": 4.58976120987155,
+              "rmse_m": 4.830566687999862,
+              "p95_m": 7.100441187568505,
+              "max_m": 9.868790479772489
+            },
+            "one_euro": {
+              "n": 119,
+              "mae_m": 4.653002214657135,
+              "rmse_m": 4.908656009728604,
+              "p95_m": 7.33182003210837,
+              "max_m": 10.09360933481801
+            },
+            "accepted_turn_proxy": {
+              "n": 36,
+              "mae_m": 4.069774592079309,
+              "rmse_m": 4.23815153668713,
+              "p95_m": 5.20447605108347,
+              "max_m": 5.91044710326119
+            },
+            "one_euro_turn_proxy": {
+              "n": 36,
+              "mae_m": 4.078632385048403,
+              "rmse_m": 4.247021000854725,
+              "p95_m": 5.205157876270595,
+              "max_m": 5.910451967986982
+            }
+          }
+        },
+        {
+          "id": "cycling/phase_code/dataset_05/Xiaomi 15T Pro",
+          "tier": "phase_code_native",
+          "raw": 163,
+          "rtk_offered": 155,
+          "matched_marker": 155,
+          "admitted": 34,
+          "metrics": {
+            "accepted": {
+              "n": 155,
+              "mae_m": 2.900889351262291,
+              "rmse_m": 3.2079867507485766,
+              "p95_m": 5.446009397209729,
+              "max_m": 5.6072332365198
+            },
+            "one_euro": {
+              "n": 155,
+              "mae_m": 2.9186562814368537,
+              "rmse_m": 3.2187940751428092,
+              "p95_m": 5.446009860420088,
+              "max_m": 5.607233709768054
+            },
+            "accepted_turn_proxy": {
+              "n": 55,
+              "mae_m": 3.0330029011818396,
+              "rmse_m": 3.314125346811433,
+              "p95_m": 5.471952616902235,
+              "max_m": 5.6072332365198
+            },
+            "one_euro_turn_proxy": {
+              "n": 55,
+              "mae_m": 3.0299496051885177,
+              "rmse_m": 3.3142777857090655,
+              "p95_m": 5.471953080269675,
+              "max_m": 5.607233709768054
+            }
+          }
+        },
+        {
+          "id": "cycling/masked/phase_code/dataset_05/Xiaomi 15T Pro",
+          "tier": "phase_code_masked",
+          "raw": 161,
+          "rtk_offered": 153,
+          "matched_marker": 153,
+          "admitted": 34,
+          "metrics": {
+            "accepted": {
+              "n": 153,
+              "mae_m": 2.9098524723771813,
+              "rmse_m": 3.2189359272967586,
+              "p95_m": 5.446009397209729,
+              "max_m": 5.6072332365198
+            },
+            "one_euro": {
+              "n": 153,
+              "mae_m": 2.9286220949625554,
+              "rmse_m": 3.2303685158874895,
+              "p95_m": 5.446009860420088,
+              "max_m": 5.607233709768054
+            },
+            "accepted_turn_proxy": {
+              "n": 53,
+              "mae_m": 3.063862988548204,
+              "rmse_m": 3.348535731797314,
+              "p95_m": 5.471952616902235,
+              "max_m": 5.6072332365198
+            },
+            "one_euro_turn_proxy": {
+              "n": 53,
+              "mae_m": 3.0629185885269257,
+              "rmse_m": 3.350143707253591,
+              "p95_m": 5.471953080269675,
+              "max_m": 5.607233709768054
+            }
+          }
+        },
+        {
+          "id": "cycling/phase/dataset_06/Google Pixel 7 Pro",
+          "tier": "phase_native",
+          "raw": 288,
+          "rtk_offered": 252,
+          "matched_marker": 252,
+          "admitted": 12,
+          "metrics": {
+            "accepted": {
+              "n": 252,
+              "mae_m": 3.271035049243241,
+              "rmse_m": 3.8459535152799322,
+              "p95_m": 5.432802179713492,
+              "max_m": 18.27838407644823
+            },
+            "one_euro": {
+              "n": 252,
+              "mae_m": 3.271353942344836,
+              "rmse_m": 3.8465391040784462,
+              "p95_m": 5.432802180125391,
+              "max_m": 18.278384076879824
+            },
+            "accepted_turn_proxy": {
+              "n": 155,
+              "mae_m": 2.993011600766661,
+              "rmse_m": 3.0262724177265325,
+              "p95_m": 3.117098146216611,
+              "max_m": 5.433622044946724
+            },
+            "one_euro_turn_proxy": {
+              "n": 155,
+              "mae_m": 2.9930116009860397,
+              "rmse_m": 3.0262724179643463,
+              "p95_m": 3.1170981465355014,
+              "max_m": 5.433622045358614
+            }
+          }
+        },
+        {
+          "id": "cycling/masked/phase/dataset_06/Google Pixel 7 Pro",
+          "tier": "phase_masked",
+          "raw": 286,
+          "rtk_offered": 250,
+          "matched_marker": 250,
+          "admitted": 12,
+          "metrics": {
+            "accepted": {
+              "n": 250,
+              "mae_m": 3.273123739105704,
+              "rmse_m": 3.8519099679590583,
+              "p95_m": 5.432802179713492,
+              "max_m": 18.27838407644823
+            },
+            "one_euro": {
+              "n": 250,
+              "mae_m": 3.2734451833496037,
+              "rmse_m": 3.852499328469493,
+              "p95_m": 5.432802180125391,
+              "max_m": 18.278384076879824
+            },
+            "accepted_turn_proxy": {
+              "n": 154,
+              "mae_m": 2.992846665940103,
+              "rmse_m": 3.026323395506534,
+              "p95_m": 3.117098146216611,
+              "max_m": 5.433622044946724
+            },
+            "one_euro_turn_proxy": {
+              "n": 154,
+              "mae_m": 2.9928466661588677,
+              "rmse_m": 3.0263233957438547,
+              "p95_m": 3.1170981465355014,
+              "max_m": 5.433622045358614
+            }
+          }
+        },
+        {
+          "id": "cycling/phase_code/dataset_06/Google Pixel 7 Pro",
+          "tier": "phase_code_native",
+          "raw": 489,
+          "rtk_offered": 349,
+          "matched_marker": 349,
+          "admitted": 134,
+          "metrics": {
+            "accepted": {
+              "n": 349,
+              "mae_m": 2.9113374731017405,
+              "rmse_m": 3.5277849060056123,
+              "p95_m": 5.432802179713492,
+              "max_m": 18.27838407644823
+            },
+            "one_euro": {
+              "n": 349,
+              "mae_m": 2.9413534473034,
+              "rmse_m": 3.5507018269484236,
+              "p95_m": 5.432802180125391,
+              "max_m": 18.278384076879824
+            },
+            "accepted_turn_proxy": {
+              "n": 155,
+              "mae_m": 2.993011600766661,
+              "rmse_m": 3.0262724177265325,
+              "p95_m": 3.117098146216611,
+              "max_m": 5.433622044946724
+            },
+            "one_euro_turn_proxy": {
+              "n": 155,
+              "mae_m": 2.9930116009860397,
+              "rmse_m": 3.0262724179643463,
+              "p95_m": 3.1170981465355014,
+              "max_m": 5.433622045358614
+            }
+          }
+        },
+        {
+          "id": "cycling/masked/phase_code/dataset_06/Google Pixel 7 Pro",
+          "tier": "phase_code_masked",
+          "raw": 487,
+          "rtk_offered": 347,
+          "matched_marker": 347,
+          "admitted": 134,
+          "metrics": {
+            "accepted": {
+              "n": 347,
+              "mae_m": 2.9106792467174785,
+              "rmse_m": 3.530472600874269,
+              "p95_m": 5.432802179713492,
+              "max_m": 18.27838407644823
+            },
+            "one_euro": {
+              "n": 347,
+              "mae_m": 2.940868223650478,
+              "rmse_m": 3.553503746355572,
+              "p95_m": 5.432802180125391,
+              "max_m": 18.278384076879824
+            },
+            "accepted_turn_proxy": {
+              "n": 153,
+              "mae_m": 2.9925848928399565,
+              "rmse_m": 3.0262804817079467,
+              "p95_m": 3.117098146216611,
+              "max_m": 5.433622044946724
+            },
+            "one_euro_turn_proxy": {
+              "n": 153,
+              "mae_m": 2.9925848930580936,
+              "rmse_m": 3.0262804819447595,
+              "p95_m": 3.1170981465355014,
+              "max_m": 5.433622045358614
+            }
+          }
+        },
+        {
+          "id": "cycling/phase/dataset_06/Google Pixel 9 Pro",
+          "tier": "phase_native",
+          "raw": 295,
+          "rtk_offered": 211,
+          "matched_marker": 211,
+          "admitted": 13,
+          "metrics": {
+            "accepted": {
+              "n": 211,
+              "mae_m": 1.9949075957521774,
+              "rmse_m": 3.6044651052132584,
+              "p95_m": 8.113100672159273,
+              "max_m": 20.360605794996577
+            },
+            "one_euro": {
+              "n": 211,
+              "mae_m": 2.0030709140120804,
+              "rmse_m": 3.623590160667832,
+              "p95_m": 8.432135007309741,
+              "max_m": 20.37100376647138
+            },
+            "accepted_turn_proxy": {
+              "n": 120,
+              "mae_m": 1.0321257979778249,
+              "rmse_m": 1.2945136318447041,
+              "p95_m": 1.849942224569614,
+              "max_m": 4.583770741027818
+            },
+            "one_euro_turn_proxy": {
+              "n": 120,
+              "mae_m": 1.032079519905651,
+              "rmse_m": 1.2944866634729684,
+              "p95_m": 1.8499422253144029,
+              "max_m": 4.583770741304851
+            }
+          }
+        },
+        {
+          "id": "cycling/masked/phase/dataset_06/Google Pixel 9 Pro",
+          "tier": "phase_masked",
+          "raw": 293,
+          "rtk_offered": 209,
+          "matched_marker": 209,
+          "admitted": 13,
+          "metrics": {
+            "accepted": {
+              "n": 209,
+              "mae_m": 2.007015352751616,
+              "rmse_m": 3.620966867378679,
+              "p95_m": 8.113100672159273,
+              "max_m": 20.360605794996577
+            },
+            "one_euro": {
+              "n": 209,
+              "mae_m": 2.0152568053802336,
+              "rmse_m": 3.6401869290192264,
+              "p95_m": 8.432135007309741,
+              "max_m": 20.37100376647138
+            },
+            "accepted_turn_proxy": {
+              "n": 118,
+              "mae_m": 1.0372525574467568,
+              "rmse_m": 1.3019772805329402,
+              "p95_m": 2.539830660123666,
+              "max_m": 4.583770741027818
+            },
+            "one_euro_turn_proxy": {
+              "n": 118,
+              "mae_m": 1.0372055242084577,
+              "rmse_m": 1.3019500286509995,
+              "p95_m": 2.5398309036950026,
+              "max_m": 4.583770741304851
+            }
+          }
+        },
+        {
+          "id": "cycling/phase_code/dataset_06/Google Pixel 9 Pro",
+          "tier": "phase_code_native",
+          "raw": 494,
+          "rtk_offered": 308,
+          "matched_marker": 308,
+          "admitted": 127,
+          "metrics": {
+            "accepted": {
+              "n": 308,
+              "mae_m": 3.380405451985439,
+              "rmse_m": 4.808222929901724,
+              "p95_m": 9.368466228191869,
+              "max_m": 20.360605794996577
+            },
+            "one_euro": {
+              "n": 308,
+              "mae_m": 3.5311394277999497,
+              "rmse_m": 5.02137662782328,
+              "p95_m": 9.660398792289005,
+              "max_m": 20.37100376647138
+            },
+            "accepted_turn_proxy": {
+              "n": 120,
+              "mae_m": 1.0321257979778249,
+              "rmse_m": 1.2945136318447041,
+              "p95_m": 1.849942224569614,
+              "max_m": 4.583770741027818
+            },
+            "one_euro_turn_proxy": {
+              "n": 120,
+              "mae_m": 1.032079519905651,
+              "rmse_m": 1.2944866634729684,
+              "p95_m": 1.8499422253144029,
+              "max_m": 4.583770741304851
+            }
+          }
+        },
+        {
+          "id": "cycling/masked/phase_code/dataset_06/Google Pixel 9 Pro",
+          "tier": "phase_code_masked",
+          "raw": 491,
+          "rtk_offered": 306,
+          "matched_marker": 306,
+          "admitted": 127,
+          "metrics": {
+            "accepted": {
+              "n": 306,
+              "mae_m": 3.397759204499497,
+              "rmse_m": 4.82355410910637,
+              "p95_m": 9.368466228191869,
+              "max_m": 20.360605794996577
+            },
+            "one_euro": {
+              "n": 306,
+              "mae_m": 3.5494783696935124,
+              "rmse_m": 5.0374183821881795,
+              "p95_m": 9.660398792289005,
+              "max_m": 20.37100376647138
+            },
+            "accepted_turn_proxy": {
+              "n": 119,
+              "mae_m": 1.0347278206148052,
+              "rmse_m": 1.2982531751876252,
+              "p95_m": 2.539830660123666,
+              "max_m": 4.583770741027818
+            },
+            "one_euro_turn_proxy": {
+              "n": 119,
+              "mae_m": 1.0346811536452785,
+              "rmse_m": 1.2982260585204737,
+              "p95_m": 2.5398309036950026,
+              "max_m": 4.583770741304851
+            }
+          }
+        },
+        {
+          "id": "cycling/phase/dataset_06/Xiaomi 15T Pro",
+          "tier": "phase_native",
+          "raw": 263,
+          "rtk_offered": 252,
+          "matched_marker": 252,
+          "admitted": 16,
+          "metrics": {
+            "accepted": {
+              "n": 252,
+              "mae_m": 7.16803701765303,
+              "rmse_m": 7.2784151119795535,
+              "p95_m": 8.17536321940106,
+              "max_m": 10.007223087826056
+            },
+            "one_euro": {
+              "n": 252,
+              "mae_m": 7.1551641021687935,
+              "rmse_m": 7.261016158543109,
+              "p95_m": 8.152164927664504,
+              "max_m": 9.982778915276514
+            },
+            "accepted_turn_proxy": {
+              "n": 155,
+              "mae_m": 7.455786142192201,
+              "rmse_m": 7.471283649301275,
+              "p95_m": 7.599062149602102,
+              "max_m": 9.510403138618077
+            },
+            "one_euro_turn_proxy": {
+              "n": 155,
+              "mae_m": 7.434549334144867,
+              "rmse_m": 7.449945873093676,
+              "p95_m": 7.576713526733384,
+              "max_m": 9.486149612028369
+            }
+          }
+        },
+        {
+          "id": "cycling/masked/phase/dataset_06/Xiaomi 15T Pro",
+          "tier": "phase_masked",
+          "raw": 261,
+          "rtk_offered": 250,
+          "matched_marker": 250,
+          "admitted": 16,
+          "metrics": {
+            "accepted": {
+              "n": 250,
+              "mae_m": 7.165037167719501,
+              "rmse_m": 7.276259481122662,
+              "p95_m": 8.17536321940106,
+              "max_m": 10.007223087826056
+            },
+            "one_euro": {
+              "n": 250,
+              "mae_m": 7.152238637284133,
+              "rmse_m": 7.258900001734905,
+              "p95_m": 8.152164927664504,
+              "max_m": 9.982778915276514
+            },
+            "accepted_turn_proxy": {
+              "n": 153,
+              "mae_m": 7.454645853079106,
+              "rmse_m": 7.470341367543766,
+              "p95_m": 7.599062149602102,
+              "max_m": 9.510403138618077
+            },
+            "one_euro_turn_proxy": {
+              "n": 153,
+              "mae_m": 7.433421257300335,
+              "rmse_m": 7.449014576314105,
+              "p95_m": 7.576713526733384,
+              "max_m": 9.486149612028369
+            }
+          }
+        },
+        {
+          "id": "cycling/phase_code/dataset_06/Xiaomi 15T Pro",
+          "tier": "phase_code_native",
+          "raw": 360,
+          "rtk_offered": 349,
+          "matched_marker": 349,
+          "admitted": 109,
+          "metrics": {
+            "accepted": {
+              "n": 349,
+              "mae_m": 7.021927116880368,
+              "rmse_m": 7.533484376784223,
+              "p95_m": 11.913727280751319,
+              "max_m": 17.116280519120735
+            },
+            "one_euro": {
+              "n": 349,
+              "mae_m": 7.073293256407443,
+              "rmse_m": 7.5579632541357284,
+              "p95_m": 12.03428844502044,
+              "max_m": 17.00256930367503
+            },
+            "accepted_turn_proxy": {
+              "n": 155,
+              "mae_m": 7.455786142192201,
+              "rmse_m": 7.471283649301275,
+              "p95_m": 7.599062149602102,
+              "max_m": 9.510403138618077
+            },
+            "one_euro_turn_proxy": {
+              "n": 155,
+              "mae_m": 7.434549334144867,
+              "rmse_m": 7.449945873093676,
+              "p95_m": 7.576713526733384,
+              "max_m": 9.486149612028369
+            }
+          }
+        },
+        {
+          "id": "cycling/masked/phase_code/dataset_06/Xiaomi 15T Pro",
+          "tier": "phase_code_masked",
+          "raw": 358,
+          "rtk_offered": 347,
+          "matched_marker": 347,
+          "admitted": 109,
+          "metrics": {
+            "accepted": {
+              "n": 347,
+              "mae_m": 7.018847020202831,
+              "rmse_m": 7.53335253571275,
+              "p95_m": 11.913727280751319,
+              "max_m": 17.116280519120735
+            },
+            "one_euro": {
+              "n": 347,
+              "mae_m": 7.070637215485044,
+              "rmse_m": 7.558100481634347,
+              "p95_m": 12.03428844502044,
+              "max_m": 17.00256930367503
+            },
+            "accepted_turn_proxy": {
+              "n": 154,
+              "mae_m": 7.455117738073579,
+              "rmse_m": 7.470712538001874,
+              "p95_m": 7.599062149602102,
+              "max_m": 9.510403138618077
+            },
+            "one_euro_turn_proxy": {
+              "n": 154,
+              "mae_m": 7.433887215852244,
+              "rmse_m": 7.449380448618643,
+              "p95_m": 7.576713526733384,
+              "max_m": 9.486149612028369
+            }
+          }
+        },
+        {
+          "id": "cycling/phase_code/dataset_07/Google Pixel 7 Pro",
+          "tier": "phase_code_native",
+          "raw": 147,
+          "rtk_offered": 146,
+          "matched_marker": 146,
+          "admitted": 142,
+          "metrics": {
+            "accepted": {
+              "n": 146,
+              "mae_m": 2.7751531961341565,
+              "rmse_m": 3.532211879001047,
+              "p95_m": 7.469953017065218,
+              "max_m": 12.051410228797861
+            },
+            "one_euro": {
+              "n": 146,
+              "mae_m": 2.8686810973384422,
+              "rmse_m": 3.5402654030071354,
+              "p95_m": 7.364505400533146,
+              "max_m": 12.819369318466714
+            },
+            "accepted_turn_proxy": {
+              "n": 5,
+              "mae_m": 6.354207746680777,
+              "rmse_m": 6.84888591431575,
+              "p95_m": 9.565909992889079,
+              "max_m": 9.565909992889079
+            },
+            "one_euro_turn_proxy": {
+              "n": 5,
+              "mae_m": 6.151084527708224,
+              "rmse_m": 6.61892815811163,
+              "p95_m": 9.24030319682491,
+              "max_m": 9.24030319682491
+            }
+          }
+        },
+        {
+          "id": "cycling/masked/phase_code/dataset_07/Google Pixel 7 Pro",
+          "tier": "phase_code_masked",
+          "raw": 145,
+          "rtk_offered": 144,
+          "matched_marker": 144,
+          "admitted": 142,
+          "metrics": {
+            "accepted": {
+              "n": 144,
+              "mae_m": 2.751867421226387,
+              "rmse_m": 3.432537851313606,
+              "p95_m": 7.336765604876391,
+              "max_m": 9.565909992889079
+            },
+            "one_euro": {
+              "n": 144,
+              "mae_m": 2.8380712837310704,
+              "rmse_m": 3.423259293591711,
+              "p95_m": 7.190114856531714,
+              "max_m": 9.24030319682491
+            },
+            "accepted_turn_proxy": {
+              "n": 5,
+              "mae_m": 6.354207746680777,
+              "rmse_m": 6.84888591431575,
+              "p95_m": 9.565909992889079,
+              "max_m": 9.565909992889079
+            },
+            "one_euro_turn_proxy": {
+              "n": 5,
+              "mae_m": 6.151084527708224,
+              "rmse_m": 6.61892815811163,
+              "p95_m": 9.24030319682491,
+              "max_m": 9.24030319682491
+            }
+          }
+        },
+        {
+          "id": "cycling/phase_code/dataset_07/Google Pixel 9 Pro",
+          "tier": "phase_code_native",
+          "raw": 148,
+          "rtk_offered": 146,
+          "matched_marker": 146,
+          "admitted": 143,
+          "metrics": {
+            "accepted": {
+              "n": 146,
+              "mae_m": 10.04998164847377,
+              "rmse_m": 10.552315646390557,
+              "p95_m": 14.828480876752526,
+              "max_m": 16.72332658053777
+            },
+            "one_euro": {
+              "n": 146,
+              "mae_m": 10.645446604335477,
+              "rmse_m": 11.159307826966046,
+              "p95_m": 15.534985990621719,
+              "max_m": 17.537402146916744
+            },
+            "accepted_turn_proxy": {
+              "n": 5,
+              "mae_m": 6.421602663245901,
+              "rmse_m": 7.31342184777672,
+              "p95_m": 13.390890518601497,
+              "max_m": 13.390890518601497
+            },
+            "one_euro_turn_proxy": {
+              "n": 5,
+              "mae_m": 6.72113042853245,
+              "rmse_m": 7.648379604109802,
+              "p95_m": 13.988278232839093,
+              "max_m": 13.988278232839093
+            }
+          }
+        },
+        {
+          "id": "cycling/masked/phase_code/dataset_07/Google Pixel 9 Pro",
+          "tier": "phase_code_masked",
+          "raw": 146,
+          "rtk_offered": 144,
+          "matched_marker": 144,
+          "admitted": 141,
+          "metrics": {
+            "accepted": {
+              "n": 144,
+              "mae_m": 10.007256380182737,
+              "rmse_m": 10.51178618629638,
+              "p95_m": 14.828480876752526,
+              "max_m": 16.72332658053777
+            },
+            "one_euro": {
+              "n": 144,
+              "mae_m": 10.598475446864695,
+              "rmse_m": 11.113994394327008,
+              "p95_m": 15.534985990621719,
+              "max_m": 17.537402146916744
+            },
+            "accepted_turn_proxy": {
+              "n": 5,
+              "mae_m": 6.421602663245901,
+              "rmse_m": 7.31342184777672,
+              "p95_m": 13.390890518601497,
+              "max_m": 13.390890518601497
+            },
+            "one_euro_turn_proxy": {
+              "n": 5,
+              "mae_m": 6.72113042853245,
+              "rmse_m": 7.648379604109802,
+              "p95_m": 13.988278232839093,
+              "max_m": 13.988278232839093
+            }
+          }
+        },
+        {
+          "id": "cycling/phase_code/dataset_07/Xiaomi 15T Pro",
+          "tier": "phase_code_native",
+          "raw": 148,
+          "rtk_offered": 146,
+          "matched_marker": 146,
+          "admitted": 144,
+          "metrics": {
+            "accepted": {
+              "n": 146,
+              "mae_m": 4.157372905521482,
+              "rmse_m": 4.829050672699952,
+              "p95_m": 7.470924740450542,
+              "max_m": 12.425736211036426
+            },
+            "one_euro": {
+              "n": 146,
+              "mae_m": 4.304841145888538,
+              "rmse_m": 4.956442957071837,
+              "p95_m": 7.878451363766183,
+              "max_m": 12.765051069688695
+            },
+            "accepted_turn_proxy": {
+              "n": 5,
+              "mae_m": 5.0464896088199165,
+              "rmse_m": 5.419624238147611,
+              "p95_m": 7.470924740450542,
+              "max_m": 7.470924740450542
+            },
+            "one_euro_turn_proxy": {
+              "n": 5,
+              "mae_m": 5.049359152524291,
+              "rmse_m": 5.415496184110111,
+              "p95_m": 7.515046922659453,
+              "max_m": 7.515046922659453
+            }
+          }
+        },
+        {
+          "id": "cycling/masked/phase_code/dataset_07/Xiaomi 15T Pro",
+          "tier": "phase_code_masked",
+          "raw": 146,
+          "rtk_offered": 144,
+          "matched_marker": 144,
+          "admitted": 142,
+          "metrics": {
+            "accepted": {
+              "n": 144,
+              "mae_m": 4.193439595834814,
+              "rmse_m": 4.858558117155438,
+              "p95_m": 7.470924740450542,
+              "max_m": 12.425736211036426
+            },
+            "one_euro": {
+              "n": 144,
+              "mae_m": 4.341916068012159,
+              "rmse_m": 4.9868450766792165,
+              "p95_m": 7.878451363766183,
+              "max_m": 12.765051069688695
+            },
+            "accepted_turn_proxy": {
+              "n": 5,
+              "mae_m": 5.0464896088199165,
+              "rmse_m": 5.419624238147611,
+              "p95_m": 7.470924740450542,
+              "max_m": 7.470924740450542
+            },
+            "one_euro_turn_proxy": {
+              "n": 5,
+              "mae_m": 5.049359152524291,
+              "rmse_m": 5.415496184110111,
+              "p95_m": 7.515046922659453,
+              "max_m": 7.515046922659453
+            }
+          }
+        }
+      ]
+    }
+  },
+  "custody": {
+    "parent_input_sha256": "a54e3668b2ccc08591a2025292ab676b2cabbe685be832b333b126352aa33aac",
+    "parent_reference_sha256": "1ba807774baa64d649e76da5e0c2bfeba4eed38b24aa3e57427bb307f5f111ff",
+    "extracted_registered_cycling_sha256": "b35d768d16e402ea85bb8a6327ab9db762d267d2b081e76936823ff7df6c1810",
+    "python_vector_fixture_sha256": "64c30ce044ebadf6052bcfa462ce7b66e07c6c15d364330c65917b4e10cb3658"
+  },
+  "interpretation": {
+    "common_support": "Same admitted UTC-ms epochs in native-file arm; all baseline matched held marker epochs in registered28 arm. Rejected/hard samples and unchanged masks disclosed, no treatment-specific exclusion.",
+    "coverage": "Registered28 exact tiers4+4+10+10, nonempty support asserted. Native20 paths10W+10C; zero-reference routes retained in route tables.",
+    "distance": "Baseline canonical control only; comparator has no runtime connection to canonical distance, stillness or moving time. No runtime-candidate canonical invariance claimed.",
+    "turns": "Existing WP06>=60deg bearing proxy on RTK triples can trigger on stationary jitter; not independent turn labels or exact corner/append evidence.",
+    "reacquisition": "Existing boundaries reset to identity (<1e-7m roundoff native checks); missing satellite reacquisition truth remains.",
+    "stationary_latency": "Marker-held input retained; no labeled stationary event/onset or mobile compute/battery benchmark. Host paired-scalar timing is informational only.",
+    "running": "No registered compatible matched truth; no accuracy claim.",
+    "tail": "Registered phase-code native component maximum50.9072->48.9621 differs from full Record50.759; native MAE4.6586->4.6967 and P9513.2603->13.6211 worsen; masked RMSE5.89864->5.95550 worsens. This does not resolve adverse full-engine excursions."
+  },
+  "checks": {
+    "flutter": "5 passed with all external inputs; 2 default tests plus3 registered/native dataset checks.",
+    "analyze": "No issues found after four mechanical brace lint fixes.",
+    "review": "Independent read-only review found and corrected unwrap continuity, duplicate timestamp weighting, BSD disclaimer tail and empty cohort guard.",
+    "initial_failures": [
+      "Fixture directory missing during generation (created); initial Dart fold generic missing (corrected before successful run).",
+      "No source parameter changes in response to benchmark."
+    ]
+  },
+  "protected_payloads_opened": 0
+}

@@ -393,3 +393,31 @@ Each card contains the 23 fields required by Master Plan §8. Missing published 
 | Selection criteria results | Platform API compatible in principle; native contract/clock/device/carry/short-stop truth BLOCKED. |
 | Selection decision | DEVICE_EVIDENCE candidate, not adopted as canonical stillness classifier. |
 | Limitations | Need observed native flags/presence/confidence/timestamps, replay support and independently labeled slow motion/short stops/outage/recovery before comparison. |
+
+## B2-ONE-EURO-AUTHOR-DEFAULTS
+
+| Field | Recorded evidence |
+|---|---|
+| Algorithm name | One Euro fixed author constructor-default branch |
+| Full citation and DOI | Casiez, Roussel, Vogel (2012), CHI, pp.2527–2530, DOI 10.1145/2207676.2208639. |
+| Official implementation URL | https://github.com/casiez/OneEuroFilter/blob/3e2b68b692be3465444057698819ac258ddcdc71/python/OneEuroFilter/OneEuroFilter.py |
+| Source version or commit | 3e2b68b692be3465444057698819ac258ddcdc71; Python SHA256 cdd79ec70e001a671bd8cc72351c074815e529d33a378d97725c7986404d7d14. |
+| Formula and equations | Paper Eqs.1/4/5: lowpass alpha=1/(1+tau/Te), tau=1/(2*pi*cutoff); derivative from prior filtered signal in pinned Python; cutoff=mincutoff+beta*abs(filteredDerivative). |
+| Published parameter table | Pinned constructor mincutoff=1Hz, beta=0, dcutoff=1Hz. Required positive frequency bootstrap affects no first identity output; subsequent frequency observed from positive timestamp intervals. No fitting/tuning. |
+| Input/output contract | Scalar signal+time to filtered scalar. Aetron comparator uses independent latitude/unwrapped longitude after accepted-GNSS marker hold; output rewrapped. |
+| Sampling requirements | Event timestamps determine sampling interval; first value identity. Positive time-origin adapter preserves relative intervals. |
+| Sensor requirements | Scalar observations; no raw satellite/IMU input required. |
+| Activity assumptions | Original interactive cursor/limb tracking; GNSS transfer evaluated separately. |
+| Device/carry conditions | Original screen/input-device context, not a published iPhone workout validation. |
+| Causal or offline processing | Causal constant-memory lowpass; beta0 is fixed cutoff, not speed-adaptive benefit. |
+| Original datasets | Paper noisy interactive signals and author Figure1 data (archive SHA43477bb977dbf24dc024211b3af60e1e112858295ec22ce52f7d59310be62932). |
+| Ground truth | Original controlled true signal; separate Aetron TU Wien RTK development support. |
+| Original benchmark protocol | Original 60Hz cursor illustrative comparison; final paper arm beta.007 differs from tested constructor defaults. |
+| Published benchmark results | Paper reports lower lag at comparable jitter; no GNSS accuracy result. Defaults are not a reproduction of the tuned original benchmark. |
+| Implementation availability | Author Python available; 30 generated numeric observations across three irregular/zero-time vectors reproduced to1e-12. |
+| License | BSD3; copyright/conditions/disclaimer retained in comparator. |
+| Existing Aetron implementation | Test/helper only; acceptedGnss default unchanged; no dormant runtime enum. |
+| Known differences | Aetron marker post-filter, reset/unwrapping adapter and registered component replay explicitly separate from original source benchmark and full Record. |
+| Selection criteria results | Numerical parity PASS; matched default benefit FAIL overall: Walking/native Cycling RMSE and phase-code masked RMSE/MAE/P95 worsen despite lower phase-code maximum. |
+| Selection decision | REJECTED for runtime default adoption; retain reproducible comparator without tuning. |
+| Limitations | Running matched position truth absent. Reference bearing>=60deg is a noisy geometry proxy, not semantic turns. No physical onset/short-stop/latency labels; no canonical efficacy claimed. |
