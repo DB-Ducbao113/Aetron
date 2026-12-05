@@ -23,7 +23,7 @@ import math
 import statistics
 
 
-MODULES = ("outdoor", "indoor", "environment", "switching", "steps", "coverage")
+MODULES = ("outdoor", "indoor", "environment", "switching", "steps", "coverage", "stationary")
 EVALUATED = "EVALUATED"
 NOT_TESTED = "NOT_SUPPORTED"  # No eligible independent reference was supplied.
 UNAVAILABLE = "UNAVAILABLE"  # Eligible reference, but runtime output is missing.
@@ -474,7 +474,7 @@ def evaluate(session, output, module):
     truth = truth if isinstance(truth, dict) else {}
     samples = _output_samples(output)
     metrics = {}
-    if module in ("outdoor", "indoor"):
+    if module in ("outdoor", "indoor", "stationary"):
         if module == "indoor" and _name(session.get("activity")) == "cycling":
             metrics["distance"] = _metric_status(NOT_TESTED, "INDOOR_CYCLING_DISTANCE_UNSUPPORTED", n=0)
         else:
@@ -486,7 +486,7 @@ def evaluate(session, output, module):
                                                      "ZERO_DISTANCE_REFERENCE")
         metrics["step_count_percentage_error"] = _report_value(
             metrics["steps"], "mape_pct", "ZERO_STEP_REFERENCE")
-        if module == "outdoor":
+        if module in ("outdoor", "stationary"):
             if (truth.get("distance_m") == 0 and
                     metrics["distance"]["status"] == EVALUATED):
                 metrics["stationary_false_distance_m"] = _report_value(
@@ -541,7 +541,7 @@ def evaluate(session, output, module):
     statuses = [metrics[key]["status"] for key in (
         ("steps",) if module == "steps" else
         ("observed_input_coverage",) if module == "coverage" else
-        ("distance", "steps") if module in ("outdoor", "indoor") else
+        ("distance", "steps") if module in ("outdoor", "indoor", "stationary") else
         ("environment",) if module == "environment" else
         ("switching", "environment_transitions", "distance"))]
     status = (EVALUATED if EVALUATED in statuses else

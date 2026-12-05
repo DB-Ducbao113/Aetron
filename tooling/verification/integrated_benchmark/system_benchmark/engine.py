@@ -45,6 +45,8 @@ def engine_info(engine_id: str, checkout: Path) -> dict:
     revision = REGISTRY[engine_id]
     freeze_path = checkout / "docs/research/FINAL_ENGINE_FREEZE.json"
     freeze = json.loads(freeze_path.read_text()) if revision is None and freeze_path.exists() else None
+    if revision is None and freeze is None and _git(checkout, "status", "--porcelain", "--untracked-files=all"):
+        raise ValueError("Full-thesis engine source is dirty; commit source before revision-attributed execution")
     if freeze is not None:
         revision_pin = freeze["runtime_commit"]
         changed = _git(checkout, "diff", "--name-only", revision_pin, "--", "lib", "ios", "android", "backend")

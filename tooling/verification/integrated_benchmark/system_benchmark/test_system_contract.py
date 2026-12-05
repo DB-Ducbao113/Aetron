@@ -174,6 +174,33 @@ class DatasetContract(unittest.TestCase):
     def test_missing_physical_transitions_not_zero_latency(self):
         self.assertFalse(cli._eligible({"activity": "walking", "truth": {}}, "switching")[0])
 
+    def test_component_only_original_count_and_static_source_cannot_be_upgraded_to_workout(self):
+        for activity, module in [
+            ("walking", "indoor"),
+            ("stationary", "outdoor"),
+        ]:
+            candidate = {
+                "activity": activity,
+                "component_only": True,
+                "channels": {"gps": True, "native_steps": True},
+                "truth": {
+                    "distance_m": 0,
+                    "steps": 20,
+                    "indoor_reference_verified": True,
+                    "outdoor_reference_verified": True,
+                },
+                "events": [{"type": "gps", "timestamp_ms": 1000}],
+                "scoped_support": {
+                    "indoor_distance": "NOT_SUPPORTED",
+                    "outdoor_moving_distance": "NOT_SUPPORTED",
+                },
+            }
+            allowed, reason = cli._eligible(candidate, module)
+            self.assertFalse(allowed)
+            self.assertIn("SCOPED_COMPONENT_ONLY_NOT_SUPPORTED", reason)
+
+
+
 
 class EngineBoundary(unittest.TestCase):
     def fixture(self):
@@ -224,6 +251,54 @@ class EngineBoundary(unittest.TestCase):
         self.assertNotIn("RuleBasedEnvironmentClassifier()", pre)
         self.assertIn("const GpsSmoothingService()", pre)
 
+    def test_channel_presence_is_projected_without_ground_truth_or_evidence_metadata(self):
+        record = self.fixture()
+        record["channels"]["gps"] = {
+            "available": True,
+            "origin": "phone_native",
+            "source_device_id": "phone-private",
+            "observer_evidence": {"reference_distance_m": 400.0},
+        }
+        record["channels"]["native_steps"] = {
+            "available": False,
+            "reason": "permission_denied",
+        }
+        original = deepcopy(record)
+        observed = cli._engine_view(record)
+        self.assertEqual(observed["channels"], {"gps": True, "native_steps": False})
+        self.assertNotIn("reference_distance_m", json.dumps(observed))
+        self.assertNotIn("phone-private", json.dumps(observed))
+        self.assertEqual(record, original)
+
+
+    def test_channel_label_key_and_nested_event_oracle_fail_closed(self):
+        record = self.fixture()
+        record["channels"]["truth_label"] = "indoor"
+        with self.assertRaisesRegex(ValueError, "leaked into channels"):
+            cli._engine_view(record)
+        del record["channels"]["truth_label"]
+        record["events"][0]["magnetometer"] = {
+            "x": 2.0, "ground_truth": "indoor",
+        }
+        with self.assertRaisesRegex(ValueError, "Nested/untrusted"):
+            cli._engine_view(record)
+
+
+    def test_dirty_current_engine_cannot_misattribute_uncommitted_dart_to_git_sha(self):
+        with mock.patch.object(
+            engine,
+            "_git",
+            side_effect=lambda checkout, *args: (
+                " M lib/features/workout/domain/services/gps_smoothing_service.dart"
+                if args[0] == "status"
+                else "e" * 40
+            ),
+        ):
+            with self.assertRaisesRegex(ValueError, "dirty"):
+                engine.engine_info("full-thesis", Path("."))
+
+
+
 
 class ResultsAndComparison(unittest.TestCase):
     def record(self, name, error):
@@ -254,7 +329,7 @@ class ResultsAndComparison(unittest.TestCase):
 
     def test_missing_metrics_remain_not_supported(self):
         table = reporting.metric_table([self.record("a", 15)])
-        self.assertEqual(len(table), 11)
+        self.assertEqual(len(table), 12)
         by_label = {row["label"]: row for row in table}
         self.assertEqual(by_label["Outdoor Running MAPE"]["status"], "NOT_SUPPORTED")
         self.assertIsNone(by_label["Environment macro F1"]["value"])
@@ -336,6 +411,54 @@ class ResultsAndComparison(unittest.TestCase):
         self.assertEqual(table["common_physical_groups"], 1)
         self.assertEqual(table["candidate_actual_groups"], 1)
         self.assertEqual(table["baseline_actual_groups"], 1)
+
+
+
+    def test_component_not_supported_is_counted_and_never_renamed_not_tested(self):
+        rows = [
+            {"dataset_id": "oxford-wpd", "session_id": "w1", "module": "indoor",
+             "activity": "walking", "status": "NOT_SUPPORTED", "metrics": {}},
+            {"dataset_id": "oxford-wpd", "session_id": "w2", "module": "indoor",
+             "activity": "walking", "status": "NOT_TESTED", "metrics": {}},
+            {"dataset_id": "hervanta", "session_id": "h1", "module": "outdoor",
+             "activity": "stationary", "status": "NOT_SUPPORTED", "metrics": {}},
+            {"dataset_id": "hervanta", "session_id": "h2", "module": "outdoor",
+             "activity": "stationary", "status": "UNAVAILABLE", "metrics": {}},
+            self.record("a", 12),
+        ]
+        groups = {r["dataset_id"]: r for r in reporting.coverage_rows(rows)}
+        self.assertEqual(groups["oxford-wpd"]["not_supported_units"], 1)
+        self.assertEqual(groups["oxford-wpd"]["not_tested_units"], 1)
+        self.assertEqual(groups["hervanta"]["not_supported_units"], 1)
+        self.assertEqual(groups["hervanta"]["unavailable_units"], 1)
+        for group in groups.values():
+            self.assertEqual(group["attempted_units"], sum(group[name] for name in
+                ("evaluated_units", "not_tested_units", "not_supported_units",
+                 "unavailable_units", "failed_units")))
+        only_unsupported = reporting.metric_table([rows[0]])
+        indoor = next(r for r in only_unsupported if r["label"] == "Indoor Walking MAPE")
+        self.assertEqual(indoor["status"], "NOT_SUPPORTED")
+        self.assertIsNone(indoor["value"])
+        with tempfile.TemporaryDirectory() as directory:
+            destination = reporting.new_result_directory(Path(directory))
+            doc = self.fixture_run(destination.name, rows)
+            reporting.publish_run(destination, doc)
+            with (destination / "coverage.csv").open(newline="") as source:
+                exported = list(csv.DictReader(source))
+            self.assertEqual(len(exported), 3)
+            self.assertEqual(
+                next(r for r in exported if r["dataset_id"] == "oxford-wpd")
+                ["not_supported_units"], "1")
+            self.assertIn("Not supported", (destination / "report.md").read_text())
+            self.assertIn("NOT_SUPPORTED: 2", reporting.baseline_markdown(doc))
+            self.assertEqual(reporting.read_run(destination)["results"], rows)
+
+
+    def test_unknown_result_status_fails_closed(self):
+        with self.assertRaisesRegex(ValueError, "Unsupported benchmark result status"):
+            reporting.coverage_rows([{"dataset_id": "unknown", "status": "REALLY_GOOD"}])
+
+
 
 
 class FieldCliBridge(unittest.TestCase):

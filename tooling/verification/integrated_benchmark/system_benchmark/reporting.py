@@ -25,6 +25,8 @@ from . import BENCHMARK_VERSION
 # methodology and scorer-source checks. Do not regenerate or overwrite it.
 READABLE_BENCHMARK_VERSIONS = frozenset(("1.0.0", BENCHMARK_VERSION))
 
+STATUS_CATEGORIES = ("EVALUATED", "NOT_TESTED", "NOT_SUPPORTED", "UNAVAILABLE", "ENGINE_FAILURE")
+
 METRIC_ROWS = (
     ("Outdoor Walking MAPE", "outdoor", "walking", "distance_mape_pct"),
     ("Outdoor Running MAPE", "outdoor", "running", "distance_mape_pct"),
@@ -37,6 +39,7 @@ METRIC_ROWS = (
     ("Indoor-to-Outdoor latency", "switching", None, "indoor_to_outdoor_latency_s"),
     ("Outdoor-to-Indoor latency", "switching", None, "outdoor_to_indoor_latency_s"),
     ("Mixed-route distance error", "switching", None, "mixed_route_distance_error_m"),
+    ("Stationary false GPS distance", "stationary", "stationary", "stationary_false_distance_m"),
 )
 
 
@@ -269,15 +272,7 @@ def publish_run(run_dir: Path, document: dict) -> None:
     activity_table = scoped_metrics(rows, "activity")
     _csv(run_dir / "dataset_metrics.csv", dataset_table, ["dataset_id"] + metric_headings)
     _csv(run_dir / "activity_metrics.csv", activity_table, ["activity"] + metric_headings)
-    coverage = [
-        {"dataset_id": d, "attempted_units": len(items),
-         "evaluated_units": sum(r.get("status") == "EVALUATED" for r in items),
-         "not_supported_units": sum(r.get("status") == "NOT_SUPPORTED" for r in items),
-         "not_tested_units": sum(r.get("status") == "NOT_TESTED" for r in items),
-         "unavailable_units": sum(r.get("status") == "UNAVAILABLE" for r in items),
-         "failed_units": sum(r.get("status") == "ENGINE_FAILURE" for r in items)}
-        for d, items in sorted(_by_dataset(rows).items())
-    ]
+    coverage = coverage_rows(rows)
     _csv(run_dir / "coverage.csv", coverage,
          ["dataset_id", "attempted_units", "evaluated_units",
           "not_supported_units", "not_tested_units", "unavailable_units", "failed_units"])
@@ -622,3 +617,32 @@ def baseline_markdown(run: dict) -> str:
               "comparison until rerun with the complete SHA-256 receipt.",
               ""]
     return "\n".join(lines)
+
+
+def coverage_rows(rows: list[dict]) -> list[dict]:
+    """Partition *every* module unit, including component-only exclusions.
+
+    A source admitted for one component is not silently counted as NOT_TESTED
+    for every unrelated module. Any unknown result status fails closed rather
+    than disappearing from the CSV/report denominator.
+    """
+    result = []
+    for dataset_id, items in sorted(_by_dataset(rows).items()):
+        counts = Counter(row.get("status") for row in items)
+        unknown = set(counts) - set(STATUS_CATEGORIES)
+        if unknown:
+            raise ValueError(f"Unsupported benchmark result status for {dataset_id}: {unknown}")
+        record = {"dataset_id": dataset_id, "attempted_units": len(items)}
+        record.update({
+            "evaluated_units": counts["EVALUATED"],
+            "not_tested_units": counts["NOT_TESTED"],
+            "not_supported_units": counts["NOT_SUPPORTED"],
+            "unavailable_units": counts["UNAVAILABLE"],
+            "failed_units": counts["ENGINE_FAILURE"],
+        })
+        assert sum(record[key] for key in (
+            "evaluated_units", "not_tested_units", "not_supported_units",
+            "unavailable_units", "failed_units")) == record["attempted_units"]
+        result.append(record)
+    return result
+
