@@ -1,0 +1,72 @@
+{
+  "campaign": "Agent B targeted GNSS/motion/environment/measurement integrity",
+  "baseline": "b75a6681a8fa3aff24797b8759832339f8e82289",
+  "measured_control": "9f6a36ef7b2410c9138b80a6a5932bb07ff4f889",
+  "request_sha256": "d32be8992bea5eb0e8f0d1a6d525f37c588ba2498d90fdad0c18092d4b6a9690",
+  "started_at_utc": "2026-12-05T01:42:29.231952+00:00",
+  "candidate_status": "DEVELOPMENT CANDIDATE — NOT FROZEN",
+  "main_refs": {
+    "main": "1e0f8d062239617b3218e89a58b4e4f9a8608d37",
+    "origin/main": "067b3591c2ba913d47c8323c65f6f50d8afa42c4"
+  },
+  "protected_payloads_opened": 0,
+  "tasks": {
+    "B0": {
+      "status": "DONE",
+      "checks": {
+        "prior_T_tasks_done": 17,
+        "prior_deliverable_digests_match": 12,
+        "paired_receipt_hash_matches": true,
+        "published_checkpoint_ancestry": true,
+        "application_source_unchanged_from_baseline": true,
+        "dirty_files_preserved": true
+      },
+      "baseline_reading": [
+        "MASTER_RESEARCH_PLAN.md",
+        "EXECUTION_COORDINATION_BOARD.md",
+        "RESEARCH_EXECUTION_STATUS.md",
+        "INITIAL_ALGORITHM_SELECTION.md",
+        "FINAL_SELECTED_ALGORITHMS.md",
+        "ALGORITHM_PARAMETER_REGISTRY.md",
+        "ALGORITHM_REPRODUCTION_MATRIX.md",
+        "CORE_ENGINE_INTEGRATION_MATRIX.md",
+        "BENCHMARK_1A_REPORT.md",
+        "TARGETED_IMPROVEMENT_REGISTER.md",
+        "CORE_ENGINE_FREEZE_MANIFEST.md",
+        "core_engine_final_gate_20261205.json",
+        "benchmark_1a_source_fidelity_20261205.json"
+      ]
+    },
+    "B1": {
+      "status": "PENDING"
+    },
+    "B2": {
+      "status": "PENDING"
+    },
+    "B3": {
+      "status": "PENDING"
+    },
+    "B4": {
+      "status": "PENDING"
+    },
+    "B5": {
+      "status": "PENDING"
+    },
+    "B6": {
+      "status": "PENDING"
+    },
+    "B7": {
+      "status": "PENDING"
+    },
+    "B8": {
+      "status": "PENDING"
+    }
+  },
+  "execution_contract": {
+    "scientific_parameters": "Official source values/procedures unchanged; no fitting/tuning or exhaustive combinations",
+    "shared_record": "Requires Agent A coordination before changing shared motion/step accounting",
+    "benchmark": "Existing development inputs only; affected endpoint replay after runtime changes; no concurrent full replay",
+    "historical_evidence": "T4b/T8 receipts remain immutable baseline evidence; new measurements use dedicated B receipts",
+    "completion": "All B0-B8 investigated; eligible improvements integrated and tested; blocked prerequisites explicit; B8 joint review requires Agent A published integration"
+  }
+}
