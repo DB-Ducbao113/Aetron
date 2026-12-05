@@ -1259,11 +1259,26 @@ def evaluate_suite(payload: dict[str, Any]) -> dict[str, Any]:
     if not isinstance(payload, dict) or not isinstance(payload.get("trials"), list):
         raise ValueError("Suite payload must be a JSON object with a 'trials' list")
 
+    declared_runtime = "runtime_commit" in payload
+    runtime_commit = payload.get("runtime_commit", p8.RUNTIME)
+    if runtime_commit is not None and (
+        not isinstance(runtime_commit, str)
+        or len(runtime_commit) != 40
+        or any(c not in "0123456789abcdef" for c in runtime_commit)
+    ):
+        raise ValueError("runtime_commit must be a full lowercase Git SHA or null")
+
     # AV-03: Reject duplicate trial IDs.
     seen_ids: set[str] = set()
     for raw_t in payload["trials"]:
         if not isinstance(raw_t, dict):
             raise ValueError("Each trial must be a JSON object")
+        if (
+            runtime_commit != p8.RUNTIME
+            and isinstance(raw_t.get("aetron_source"), dict)
+            and raw_t["aetron_source"].get("kind") == "p8_private_dir"
+        ):
+            raise ValueError("p8_private_dir extraction verifies only the historical P8 runtime; use matched export_json for other builds")
         tid = str(raw_t.get("trial_id") or "").strip()
         if not tid:
             raise ValueError("Every trial must specify a non-empty 'trial_id'")
@@ -1272,6 +1287,11 @@ def evaluate_suite(payload: dict[str, Any]) -> dict[str, Any]:
         seen_ids.add(tid)
 
     trials = [evaluate_trial(t) for t in payload["trials"]]
+    if runtime_commit != p8.RUNTIME:
+        for trial in trials:
+            # The historical defect annotation belongs only to that build.
+            # Preserve all observed custody/reconciliation failures verbatim.
+            trial["data_integrity"]["ec_p6_03_active_defect"] = "NOT_REASSESSED"
 
     # Mode-specific aggregates (Walking, Running, Cycling never mask each other).
     by_mode: dict[str, Any] = {}
@@ -1373,7 +1393,8 @@ def evaluate_suite(payload: dict[str, Any]) -> dict[str, Any]:
 
     return {
         "schema_version": SCHEMA_VERSION,
-        "frozen_runtime_commit": p8.RUNTIME,
+        "frozen_runtime_commit": runtime_commit,
+        "runtime_identity_basis": "declared_input_unverified" if declared_runtime else "legacy_p8_frozen_default",
         "composite_application_score": None,
         "global_application_pass": False,
         "global_acceptance_policy": (
@@ -1384,7 +1405,7 @@ def evaluate_suite(payload: dict[str, Any]) -> dict[str, Any]:
         "n_trials": len(trials),
         "integrity_failures": integrity_failures,
         "integrity_partial_only": integrity_partial,
-        "ec_p6_03_active_defect": "FAIL",
+        "ec_p6_03_active_defect": "FAIL" if runtime_commit == p8.RUNTIME else "NOT_REASSESSED",
         "by_mode": by_mode,
         "grouped_aggregates": grouped_aggregates,
         "pooled_descriptive": pooled_descriptive,

@@ -1,6 +1,6 @@
 # Adaptive tracking research plan
 
-Status: proposed architecture; no runtime change or benchmark claim. Base: main 067b3591c2ba913d47c8323c65f6f50d8afa42c4. Preserve ekf as research archive.
+Status: implementation checkpoints in progress; no simplified-engine freeze or benchmark acceptance. Base: main 067b3591c2ba913d47c8323c65f6f50d8afa42c4. Preserve ekf as research archive. Actual changes, checks and unresolved gates are recorded in [ADAPTIVE_TRACKING_STATUS.md](ADAPTIVE_TRACKING_STATUS.md); dated selection discussions below retain their historical scope.
 
 ## Scope
 Primary thesis contribution: deterministic rule-based environment classification and source arbitration for smartphone-only fitness tracking. Keep existing UI, persistence, sync, authentication and historical workouts. Outdoor walking/running/cycling; indoor walking/running; indoor cycling distance unavailable without a suitable sensor. Do not conflate weak GPS with indoor environment.

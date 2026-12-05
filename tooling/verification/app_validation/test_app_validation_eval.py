@@ -18,6 +18,42 @@ import app_validation_eval as ave  # noqa: E402
 
 
 class AppValidationEvalV2Test(unittest.TestCase):
+    def test_runtime_identity_is_explicit_for_new_field_suites(self):
+        for revision in [None, "ee12eb0" + "0" * 33]:
+            with self.subTest(revision=revision):
+                report = ave.evaluate_suite({"runtime_commit": revision, "trials": []})
+                self.assertEqual(report["frozen_runtime_commit"], revision)
+                self.assertEqual(report["runtime_identity_basis"], "declared_input_unverified")
+                self.assertEqual(report["ec_p6_03_active_defect"], "NOT_REASSESSED")
+                self.assertFalse(report["global_application_pass"])
+        legacy = ave.evaluate_suite({"trials": []})
+        self.assertEqual(legacy["frozen_runtime_commit"], ave.p8.RUNTIME)
+        self.assertEqual(legacy["ec_p6_03_active_defect"], "FAIL")
+
+    def test_rejects_malformed_runtime_and_incompatible_p8_extraction(self):
+        for revision in [True, 123, "main", "ee12eb0", "z" * 40]:
+            with self.subTest(revision=revision), self.assertRaises(ValueError):
+                ave.evaluate_suite({"runtime_commit": revision, "trials": []})
+        with self.assertRaisesRegex(ValueError, "p8_private_dir"):
+            ave.evaluate_suite({
+                "runtime_commit": "a" * 40,
+                "trials": [{"trial_id": "new-build", "aetron_source": {"kind": "p8_private_dir"}}],
+            })
+
+    def test_new_runtime_trial_integrity_preserves_observed_failures_without_legacy_defect(self):
+        trials = [
+            {"trial_id": "missing", "activity_mode": "walking", "aetron_source": {"kind": "inline", "outputs": {}}},
+            {"trial_id": "mismatch", "activity_mode": "running", "aetron_source": {
+                "kind": "inline", "outputs": {"integrity_checks": {"distance": {"expected": 1, "observed": 2}}},
+            }},
+        ]
+        for revision in [None, "a" * 40]:
+            report = ave.evaluate_suite({"runtime_commit": revision, "trials": trials})
+            self.assertTrue(all(t["data_integrity"]["ec_p6_03_active_defect"] == "NOT_REASSESSED" for t in report["trials"]))
+            self.assertEqual(report["trials"][1]["data_integrity"]["status"], "FAIL")
+        legacy = ave.evaluate_suite({"trials": trials})
+        self.assertTrue(all(t["data_integrity"]["ec_p6_03_active_defect"] == "FAIL" for t in legacy["trials"]))
+
     # --- AV-01: Matched step-count intervals ---
 
     def test_av01_matched_sub_bout_steps_vs_full_workout(self):

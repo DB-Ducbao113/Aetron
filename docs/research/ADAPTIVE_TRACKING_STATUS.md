@@ -53,6 +53,22 @@ there is no additional planning approval gate. Production release is not authori
 | Ashraf, Hur & Park (2018), *MagIO*, DOI [10.3390/mi9100534](https://doi.org/10.3390/mi9100534) | Magnetic feature study with supervised classifiers; NB 83.26%, stacking 85.30% in its study | Related work only; not a published universal magnetic threshold or cross-platform rule classifier |
 | Zhou et al. (2012), *IODetector*, DOI [10.1145/2426656.2426668](https://doi.org/10.1145/2426656.2426668) | Light, magnetic and cellular detectors; input availability and author code still require audit | Do not claim faithful iOS implementation without light/cellular inputs; adapted rules need explicit calibration |
 
+Additional bounded source inspection (no algorithm substitution or tuning):
+
+| Pinned reference | Observed compatibility / license | Disposition |
+|---|---|---|
+| [TimedWalkApp `d67ccace`](https://github.com/dariosalvi78/TimedWalkApp/tree/d67ccacec338196e3433bae397579c399af9144d) | `src/modules/outdoorDistance.js` implements QSS, with 2 m/s maximum speed, not Kalman | Not a Kalman reference; do not substitute for the owner's choice |
+| [Wilhelm `c2e2611f`](https://github.com/FlorianWilhelm/gps_data_with_python/tree/c2e2611fa4e554a70bafa585488c22fd0030968e) | Notebook `4-pykalman.ipynb` gives six-state F/H, R/P0 and learned Q, but executes backward `kf.smooth`, including repeated full-track passes; no license grant established in the inspected tree | Incompatible with causal live tracking as written; converting it to another configuration would be an adaptation |
+| [Balzer `61b1ec4e`](https://github.com/balzer82/Kalman/tree/61b1ec4e4a5aaf18e1caa8f3bcd99113daa3d2ca) | README declares CC-BY-SA 2.0. `Kalman-Filter-CV.py` H observes x/y velocity, with fixed dt=0.1 s and wheel/heading inputs; other examples are different models | This inspected CV configuration does not consume Aetron's GPS position observations; no qualifying smartphone comparison paper established |
+| [IODetector repo `bff4853e`](https://github.com/zhoupf/IODetector/tree/bff4853e0c715fcf49c313f1b5aff9348b6c371a) | Android demo exposes light/magnetic rules; no LICENSE file found. Its 1,500 lux branch is not the paper's 2,000 lux daytime rule | Reference only; do not label an unaudited demo/partial iOS adaptation a faithful original implementation |
+
+The current Aetron native IOD bridge explicitly exposes light/GNSS-status only
+on Android; it returns unavailable/empty streams on iOS. Cross-platform
+magnetometer and barometer acquisition already exist. No cellular-strength input
+was established in this path. **Open selection:** a complete compatible causal
+Kalman source and a rule/calibration configuration for the actual available
+inputs. No November Q/R/P0, synthetic channel or invented threshold was selected.
+
 ## Evidence and blockers
 
 - `flutter pub get --offline`: exit 0; no dependency change.
@@ -92,6 +108,14 @@ worker dispatch, with its existing per-segment 0.01 m rounding accounted for.
 | `deno test --allow-env --allow-read --allow-net backend/supabase/functions/deterministic-finalize-worker/adaptive_haversine_parity_test.ts backend/supabase/functions/deterministic-finalize-worker/index_test.ts backend/supabase/functions/deterministic-finalize-worker/equal_stamp_anchor_test.ts` | `ok: 42 passed; 0 failed` |
 | Initial worker regression before radius correction | FAIL: client expects 111.31949079327359 m, worker audit 111.2 m |
 | Independent reviewer | APPROVE for arithmetic/radius parity; regenerated all eight fixture values and reran Dart 1 / Deno 42 checks |
+
+Broader worker/shared regression subsequently found 10 old audit oracles still
+rounding the previous sphere's short edges to 2.22 m (140 PASS / 10 FAIL).
+The independent meridian arc `6378137 × pi/180 × 0.00002` is 2.2263898158 m,
+which rounds to 2.23 m. Checkpoint `8cd443b` corrects those three oracle locations
+without weakening custody, gap or saved-distance assertions. Final broad command
+`deno test --allow-env --allow-read --allow-net backend/supabase/functions/deterministic-finalize-worker backend/supabase/functions/_shared`:
+**150 PASS / 0 FAIL**. Independent affected-suite review: **14 PASS**, APPROVE.
 
 Files: worker `index.ts`, its new `adaptive_haversine_parity_test.ts`,
 `test/adaptive_haversine_parity_test.dart`,
@@ -140,3 +164,34 @@ promote them into canonical Record/Isar/worker distance. Existing legacy stride
 and estimator paths are not the approved simplified pipeline. Native batching
 cannot identify individual step times inside a batch crossing a pause. Physical
 sensor accuracy, background delivery and a full signed app build remain unverified.
+
+## Checkpoint: field preparation and remaining gates
+
+[Collection guide](ADAPTIVE_FIELD_EVALUATION.md) and an empty 12-scenario input
+template reuse the existing application evaluator. All measurements remain null;
+previewing it produces zero evaluated distance pairs, null MAPE and NOT_TESTED
+for every mode. This is template validation, not Field Evaluation evidence.
+
+Reusing the evaluator exposed its unconditional old runtime/EC-P6-03 annotations.
+The tool now accepts an explicit full runtime SHA or null, labels it caller
+declared/unverified, preserves legacy defaults when omitted, rejects historical
+P8 extraction for other runtimes, and retains actual custody mismatches. Both
+suite and trial annotations preserve the historical defect only for the original
+build; a new/unknown build is NOT_REASSESSED. Initial tests reproduced eight
+assertion failures; a populated-suite regression reproduced the remaining stale
+trial label before correction. Final evaluator suite: **34 tests PASS**.
+
+| Remaining work | Exact dependency / current state |
+|---|---|
+| Faithful GPS Kalman port and Dart/reference vectors | BLOCKED by concrete source/configuration eligibility; Kalman family is owner-selected, no concrete variant is accepted |
+| Native metres and supported Android distance → canonical Record/Isar/worker | Pending interval ownership/persistence integration; native acquisition alone does not complete indoor distance |
+| Rule-based environment classifier | Pending sourced rules or independent development calibration with real available signals; current legacy/ML hints are not accepted as the new classifier |
+| Source switching and complete canonical workout | Existing epoch accounting is reusable, but the simplified lane combination is not yet integrated/verified |
+| System Benchmark | NOT RUN on a simplified engine; no frozen selected engine or eligible protected integrated roster. Do not relabel exposed legacy development replay as independent evidence |
+| Physical Field Evaluation | NOT TESTED; owner-collected wheel/manual-step/transition evidence absent |
+| Final freeze / release | NOT READY; no main merge or deployment authorized or performed |
+
+Published implementation checkpoints are `1f36614` (Haversine) and `ee12eb0`
+(native acquisition/Record sensor selection). Both were pushed and checked as
+ancestors of `origin/research/adaptive-tracking`. The archive `ekf` and production
+`main` have not been modified by this work.

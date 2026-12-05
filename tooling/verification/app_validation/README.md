@@ -19,6 +19,15 @@ Test-only evaluation harness comparing AETRON final workout outputs against owne
 python tooling/verification/app_validation/app_validation_eval.py path/to/suite.json --output path/to/report.json
 ```
 
+For a new research build, supply `runtime_commit` (full lowercase 40-character
+Git SHA, or `null` when undeclared). The report labels this identity as caller
+declared and unverified; it does not verify a frozen build. Omitting the key
+preserves the historical P8 default. `p8_private_dir` supports only that historical
+runtime; use matched `export_json` inputs for other builds. Historical defect
+annotations become `NOT_REASSESSED` for a new/undeclared runtime, while actual
+observed custody failures remain failures. The empty
+`adaptive_field_reference_template.json` contains no measured results.
+
 ## Deterministic Verification
 ```bash
 python -m unittest discover -s tooling/verification/app_validation -v

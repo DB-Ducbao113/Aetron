@@ -1,0 +1,73 @@
+# Adaptive tracking — field collection sheet
+
+**Prepared, not measured.** Run after the simplified engine is selected and its
+build/configuration is frozen. This is a within-device thesis pilot, separate
+from the independent System Benchmark. Do not tune algorithms on either final
+evaluation set. Calibrate Android walking/running distance on different trials.
+
+## Collection
+
+Use the existing [field protocol](app_validation/CLOSURE_PHYSICAL_FIELD_PROTOCOL_20261203.md)
+for device/build custody and matched intervals, with the owner's new simplified
+scope taking precedence over historical estimator or algorithm restrictions.
+Distance reference: independently surveyed measuring-wheel path. Record wheel
+model, pre/post checks over a known length, resolution, repeat measurements and
+observed spread; display resolution is not measurement uncertainty. This follows
+the reference-instrument approach of [Gilgen-Ammann et al. (2020)](https://mhealth.jmir.org/2020/6/e17118/),
+without claiming their watch experiment was reproduced on an iPhone.
+
+Count walking/running steps manually or from independently reviewed video for
+the exact recorded interval. Mark indoor/outdoor entry boundaries physically
+and record observer timestamps, direction, clock offset/uncertainty and stable
+environment labels. Keep `uncertain` output visible. GPS quality is not the
+environment ground truth. A second observer or synchronized video establishes
+transition time independently of the application's classifier.
+
+| Scenario | Reference / checks |
+|---|---|
+| Outdoor Walking, Running, Cycling | Wheel distance over each actual path; same start/end marks and recording interval |
+| Indoor Walking, Running | Wheel-measured path, manual steps; record phone placement and native-distance availability |
+| Indoor → Outdoor; Outdoor → Indoor | Wheel distance and independently timed environment boundaries; retain partial coverage |
+| Weak GPS outdoors | Observer confirms outdoor location; record naturally degraded reception, no fabricated indoor label |
+| Stationary | Independently observed stationary interval; absolute false metres/steps, no percentage error against zero |
+| Sensor interruption and source switching | Record interruption/return times; inspect missing intervals, reanchors and duplicate distance |
+| Client/backend consistency | On every trial compare live → local completed → synced worker → History after offline/reconnect and pause/resume |
+
+Indoor Cycling without a suitable distance sensor is an **unavailable** functional
+case. Pedometer movement cannot serve as Cycling distance. Record failed and
+unattempted cases explicitly. Repeat trials where feasible; report individual
+trials and device/placement conditions, without population generalization.
+
+## Input and analysis
+
+Copy [the empty template](../../tooling/verification/app_validation/adaptive_field_reference_template.json)
+into private storage. All reference values and outputs are intentionally absent.
+Fill actual wheel/time/manual-step observations, then use the existing evaluator's
+`export_json` source for real recorded results from the new build. Set
+`runtime_commit` to its full 40-character Git SHA after checking the private build
+receipt. A caller-declared SHA is labelled unverified by the evaluator; it does not
+replace build custody. Null means no build is yet declared. The historical
+`p8_private_dir` extractor supports only its original frozen P8 build and is
+rejected for a different or undeclared runtime. Keep raw GPS,
+device exports and observer video private. Preserve build SHA, configuration,
+trial/session IDs, acquisition metadata and hashes with each private result.
+
+```sh
+python3 tooling/verification/app_validation/app_validation_eval.py /private/tmp/adaptive-field-input.json --output /private/tmp/adaptive-field-report.json
+python3 -m unittest discover -s tooling/verification/app_validation -v
+```
+
+The evaluator already preserves unavailable values, matched step intervals,
+single-trial APE versus multi-trial MAPE, MAE and signed bias. Use the existing
+System Benchmark `shl_score.py` classification helpers only on their documented
+epoch schema. Their 1 Hz boundary-response proxy is **not physical transition
+latency**. Real classifier accuracy/F1 and physical latency require actual
+observer labels and application emission timestamps; that input bridge remains
+pending. Likewise, do not infer zero duplicate distance merely from equal totals.
+
+Report distance/step errors separately by mode and condition, denominator and
+missing-measurement coverage, stationary false distance, classification confusion
+including abstentions, transition misses/latency, duplicate intervals and
+client/worker disagreements. Compare frozen baseline/GPS-only/pedometer-only/
+adaptive outputs only where the same measurements support each arm. Calories
+remain a MET estimate; wheel/step measurements do not validate physiology.
