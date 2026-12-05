@@ -1,0 +1,76 @@
+{
+  "protocol": "UR-D-C1",
+  "status": "PREREGISTERED_BEFORE_CANDIDATE_SCORING",
+  "baseline_runtime": "5ce3e8404de5d2a4ab85b13097134c138ec90552",
+  "diagnosis": "Synthetic30km/h is excluded by180s/km Cycling minpace despite less than the existing20m/s cap. OtherGroups/parameters remain fixed.",
+  "source": "Bergman and Oksanen2016 DOI10.1111/tgis.12192 section2.1:20m/s consecutivepoint screen in Cycling routing data; not universal workout validity.",
+  "approach": "C: Aetron adaptation aligning aggregate pace veto with retained source-scoped leg-speed cap; not exact Bergman reproduction.",
+  "search_range": {
+    "baseline": 180,
+    "candidate_reciprocal": 50,
+    "sensitivity_disable": 0
+  },
+  "units": "seconds per kilometre",
+  "range_rationale": "180 current unchanged baseline;50=1000/20 algebraic reciprocal;0 disables only this lowerpace condition as mechanistic ablation. No fitted or gridoptimized thresholds.",
+  "prediction": "50 and0 should be equivalent when constituent maxleg speed is bounded by20m/s; do not count their agreement as independent confirmation.",
+  "source_file": "backend/supabase/functions/deterministic-finalize-worker/index.ts",
+  "source_sha256": "f582823782fbf91b7a8a6c52fc07705e28229e462bc64a9a55dc071c5a6489ab",
+  "exact_edit": "Only Cycling minPaceSecPerKm180 becomes50 or0 in isolated copies; allother bytes identical.",
+  "archive_hashes": {
+    "post-client.jsonl": "2b4ef113b603702a0dfaf016ff499e7188f4d9f15b7a285a5be387b603995d46",
+    "post-results.jsonl": "84f28f0c72d137901bf286e74de75060814b73cb06206b80ac88f01495236b24",
+    "reference.json": "1ba807774baa64d649e76da5e0c2bfeba4eed38b24aa3e57427bb307f5f111ff"
+  },
+  "split_rationale": "Keep all phones, phase/phase-code and masked/native views from one physical dataset group together. Selection04/06, validation05/07. All previouslyexposed development; not untouched/independent.",
+  "membership": {
+    "development_selection": [
+      "cycling/masked/phase/dataset_04/Google Pixel 7 Pro",
+      "cycling/masked/phase/dataset_06/Google Pixel 7 Pro",
+      "cycling/masked/phase/dataset_06/Google Pixel 9 Pro",
+      "cycling/masked/phase/dataset_06/Xiaomi 15T Pro",
+      "cycling/masked/phase_code/dataset_04/Google Pixel 7 Pro",
+      "cycling/masked/phase_code/dataset_06/Google Pixel 7 Pro",
+      "cycling/masked/phase_code/dataset_06/Google Pixel 9 Pro",
+      "cycling/masked/phase_code/dataset_06/Xiaomi 15T Pro",
+      "cycling/phase/dataset_04/Google Pixel 7 Pro",
+      "cycling/phase/dataset_06/Google Pixel 7 Pro",
+      "cycling/phase/dataset_06/Google Pixel 9 Pro",
+      "cycling/phase/dataset_06/Xiaomi 15T Pro",
+      "cycling/phase_code/dataset_04/Google Pixel 7 Pro",
+      "cycling/phase_code/dataset_06/Google Pixel 7 Pro",
+      "cycling/phase_code/dataset_06/Google Pixel 9 Pro",
+      "cycling/phase_code/dataset_06/Xiaomi 15T Pro"
+    ],
+    "development_validation": [
+      "cycling/masked/phase_code/dataset_05/Google Pixel 7 Pro",
+      "cycling/masked/phase_code/dataset_05/Google Pixel 9 Pro",
+      "cycling/masked/phase_code/dataset_05/Xiaomi 15T Pro",
+      "cycling/masked/phase_code/dataset_07/Google Pixel 7 Pro",
+      "cycling/masked/phase_code/dataset_07/Google Pixel 9 Pro",
+      "cycling/masked/phase_code/dataset_07/Xiaomi 15T Pro",
+      "cycling/phase_code/dataset_05/Google Pixel 7 Pro",
+      "cycling/phase_code/dataset_05/Google Pixel 9 Pro",
+      "cycling/phase_code/dataset_05/Xiaomi 15T Pro",
+      "cycling/phase_code/dataset_07/Google Pixel 7 Pro",
+      "cycling/phase_code/dataset_07/Google Pixel 9 Pro",
+      "cycling/phase_code/dataset_07/Xiaomi 15T Pro"
+    ]
+  },
+  "component_metrics": [
+    "All28 raw-audit terminal errors against existing matched RTK reference totals; report MAE,signedbias,maxabsoluteerror without excludingzero/rejected outputs",
+    "Per-case raw distance, suspicious/invalid segment reasons,acceptedpoints and gaps; no fabricated errorlabels",
+    "Compare reference coverage unchanged and subgroup results separately; no crosssource ranking"
+  ],
+  "regression": [
+    "Replay all1752 existing archived worker inputs with identical PostgreSQL-key projection; compare distance,time,steps,energy to unmodifiedworker and Round1outputs",
+    "Original raw input custody remains unchanged; GroupsA-C product hashes unchanged",
+    "Synthetic stationary,30km/h,above20m/s,slowCycling,Walking,Running and gap controls; userclaims remain distinct from rawaudit"
+  ],
+  "selection_rule": "Only candidate50 can be adopted. It must fix the30km/h control; have a realRTK-supported raw-audit outcome change with no selection or validation MAE/max-error worsening beyond1e-9m arithmetic tolerance; no canonical/time/steps/energy regression on1752 archivedclaims; preserve above-cap/stationary/custody controls. Otherwise retainbaseline. Equal component arms without an observed target effect are insufficient to claim empirical improvement.",
+  "validation_limits": "Only4physicalroutegroups, previouslyexposed data, no legitimate/error/fraudlabels. No FAR/FRR, universal speedlimit or individualaccuracy claim. MissingWP15 descriptors/age/mass cannot be recovered by threshold tuning.",
+  "integration_gate": "If selected, version/document Aetron adaptation, run affected contracts and necessary integratedBenchmark1A before publishingruntime. If retained, no new fullRecordreplay; worker-only analysis identified as such.",
+  "protected_payloads_opened": 0,
+  "benchmark_1b": "SEALED",
+  "benchmark_2": "NOT TESTED",
+  "production_authorized": false
+}
