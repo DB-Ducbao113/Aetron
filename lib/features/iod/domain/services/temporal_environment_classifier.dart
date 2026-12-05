@@ -150,16 +150,18 @@ class TemporalEnvironmentClassifier {
         'iodetector_observed_daylight_above_2000_lux',
       );
     }
-    if (config == null)
+    if (config == null) {
       return result(
         TemporalEnvironmentLabel.uncertain,
         'temporal_thresholds_uncalibrated',
       );
-    if (variance == null)
+    }
+    if (variance == null) {
       return result(
         TemporalEnvironmentLabel.uncertain,
         'missing_or_warming_temporal_magnetic_window',
       );
+    }
     final accuracy = snapshot.horizontalAccuracy,
         age = snapshot.gpsFixAgeSeconds;
     if ((accuracy != null && (!accuracy.isFinite || accuracy <= 0)) ||

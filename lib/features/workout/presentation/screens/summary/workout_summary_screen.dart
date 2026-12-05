@@ -206,6 +206,9 @@ class WorkoutSummaryScreen extends ConsumerWidget {
                           useMetricUnits: useMetricUnits,
                           validityFlag: gpsAnalysis.validityFlag,
                           currentLang: currentLang,
+                          distanceAvailability:
+                              measurement.coverage?.metricAvailability.distance,
+                          isCoverageMalformed: measurement.isMalformed,
                         ),
                       ),
                       const SizedBox(height: 16),

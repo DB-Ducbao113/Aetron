@@ -57,18 +57,25 @@ class KineticWorkoutHistoryCard extends StatelessWidget {
     final timeStr = DateFormat('HH:mm').format(workout.startedAt.toLocal());
 
     final distanceKm = workout.distanceKm;
-
-    final distanceStr = WorkoutFormatters.formatDistance(
-      distanceKm,
-      useMetric: useMetricUnits,
-      decimals: 2,
-    );
+    final measurement = workout.measurementCoverage;
+    final distanceStr =
+        WorkoutFormatters.canDisplayDistance(
+          distanceKm: distanceKm,
+          distanceAvailability:
+              measurement.coverage?.metricAvailability.distance,
+          isCoverageMalformed: measurement.isMalformed,
+        )
+        ? WorkoutFormatters.formatDistance(
+            distanceKm,
+            useMetric: useMetricUnits,
+            decimals: 2,
+          )
+        : '--';
 
     final durationStr = workout.durationSec > 0
         ? WorkoutFormatters.formatDurationFromSeconds(workout.durationSec)
         : '0s';
 
-    final measurement = workout.measurementCoverage;
     final primarySpeedKmh = WorkoutFormatters.computePrimaryAvgSpeedKmh(
       distanceKm: distanceKm,
       elapsedActiveSec: workout.durationSec,
@@ -78,8 +85,8 @@ class KineticWorkoutHistoryCard extends StatelessWidget {
 
     final paceSpeedStr = isCycling
         ? (primarySpeedKmh != null
-            ? '${(useMetricUnits ? primarySpeedKmh : WorkoutFormatters.kmhToMph(primarySpeedKmh)).toStringAsFixed(1)} ${WorkoutFormatters.speedUnitLabel(useMetric: useMetricUnits)}'
-            : '--')
+              ? '${(useMetricUnits ? primarySpeedKmh : WorkoutFormatters.kmhToMph(primarySpeedKmh)).toStringAsFixed(1)} ${WorkoutFormatters.speedUnitLabel(useMetric: useMetricUnits)}'
+              : '--')
         : WorkoutFormatters.formatPaceFromDistanceAndDuration(
             distanceKm: distanceKm,
             durationSec: workout.durationSec,

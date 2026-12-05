@@ -43,12 +43,6 @@ class KineticDetailsTelemetryListCard extends StatelessWidget {
     final distanceUnit = WorkoutFormatters.distanceUnitLabel(
       useMetric: useMetricUnits,
     );
-    final formattedDistance =
-        (useMetricUnits
-            ? displayDistanceKm
-            : WorkoutFormatters.kmToMi(displayDistanceKm))
-        .toStringAsFixed(2);
-
     final totalDurationSec = workout.durationSec;
     final durationFormatted = WorkoutFormatters.formatDurationFromSeconds(
       totalDurationSec,
@@ -57,6 +51,14 @@ class KineticDetailsTelemetryListCard extends StatelessWidget {
     final coverageResolution = workout.measurementCoverage;
     final coverage = coverageResolution.coverage;
     final isMalformed = coverageResolution.isMalformed;
+    final formattedDistance =
+        WorkoutFormatters.canDisplayDistance(
+          distanceKm: displayDistanceKm,
+          distanceAvailability: coverage?.metricAvailability.distance,
+          isCoverageMalformed: isMalformed,
+        )
+        ? '${(useMetricUnits ? displayDistanceKm : WorkoutFormatters.kmToMi(displayDistanceKm)).toStringAsFixed(2)} $distanceUnit'
+        : '--';
 
     // Honest Moving Time: never substitute totalDurationSec when moving time is 0.
     final String movingTimeFormatted;
@@ -249,7 +251,7 @@ class KineticDetailsTelemetryListCard extends StatelessWidget {
           _TelemetryRow(
             icon: Icons.straighten_rounded,
             label: isVi ? 'Quãng đường' : 'Distance',
-            value: '$formattedDistance $distanceUnit',
+            value: formattedDistance,
             colors: colors,
             isHighlighted: true,
           ),
@@ -371,10 +373,10 @@ class KineticDetailsTelemetryListCard extends StatelessWidget {
   }
 
   Widget _divider(KineticColors colors) => Divider(
-        height: 18,
-        thickness: 0.8,
-        color: colors.borderSubtle.withValues(alpha: 0.6),
-      );
+    height: 18,
+    thickness: 0.8,
+    color: colors.borderSubtle.withValues(alpha: 0.6),
+  );
 }
 
 class _TelemetryRow extends StatelessWidget {
