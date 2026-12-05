@@ -2,10 +2,36 @@
 
 Thesis: **Design and Evaluation of a Dual-Mode Mobile Fitness Tracking Application with Rule-Based Environment Classification.**
 
-Owner's supplied implementation brief and the final scope lock in
+Owner's supplied implementation brief and the latest calibration directive in
 [ADAPTIVE_TRACKING_PLAN.md](ADAPTIVE_TRACKING_PLAN.md) govern this branch.
 Implementation is authorized by the owner's instruction to begin immediately;
 there is no additional planning approval gate. Production release is not authorized.
+
+## Current owner directive — supersedes parameter lock
+
+The 2026-12-05 update permits development calibration and requires progress
+despite incomplete Kalman artifacts. Use One Euro after the completed bounded
+source audit; do not repeat that selection search. Preserve the mathematical
+structure, source defaults, baseline and exposed-data status. The registered
+[calibration protocol](ADAPTIVE_CALIBRATION_PROTOCOL.md) governs new searches;
+the earlier source-blocker notes below are historical, not a stop-work gate.
+
+Concurrent checkpoint `f413da4` added a fully specified Tracelet software
+Kalman baseline. It was fast-forwarded without changing other agents' work;
+retain it and its runtime selector for comparison. Its report explicitly leaves
+fitness-specific evaluation and external vector parity open. The One Euro
+checkpoint adds a verified configurable alternative; it does not silently remove
+the newly published baseline or declare independent selection from calibration.
+
+Official source `3e2b68b692be3465444057698819ac258ddcdc71`, Python SHA-256
+`cdd79ec70e001a671bd8cc72351c074815e529d33a378d97725c7986404d7d14`,
+BSD-3-Clause. The ekf default-only comparator was inspected and extended into
+`adaptive/one_euro_filter.dart` with full min_cutoff/beta/d_cutoff support, retaining
+the official Python derivative convention and license. Defaults remain 1 Hz / 0 /
+1 Hz; no calibrated GPS parameter is claimed yet. GPS metre projection, positive
+relative time, longitude unwrapping and reset boundaries are documented adapters.
+New verification: 28 deterministic official-Python outputs across four parameter
+sets agree to 1e-12; ordering/reset/invalid-input checks also pass (3 Dart tests).
 
 ## Starting state and reusable components
 
@@ -28,7 +54,7 @@ there is no additional planning approval gate. Production release is not authori
 | ID | Observable requirement / acceptance | Work unit / status |
 |---|---|---|
 | REQ-01 | Changes preserve main, ekf and existing uncommitted work | Isolation COMPLETE |
-| REQ-02 | Selected GPS Kalman preserves author model, equations, parameters, initialization and timing | Source screening IN PROGRESS; no eligible source selected yet |
+| REQ-02 | Preserve selected filtering mathematics; calibrate documented parameters on development data | One Euro fallback selected; full scalar port VERIFIED; calibration pending |
 | REQ-03 | Invalid GPS/count/timestamp/accuracy inputs and duplicates cannot add distance | Native boundary and existing GPS validation checks pending |
 | REQ-04 | Client and worker use one explicit Haversine radius and metre convention | VERIFIED: worker matches the installed Dart Geolocator sphere |
 | REQ-05 | Walking/running use native steps and optional native metre distance | Native acquisition and Record source selection VERIFIED; metre-distance consumption/finalization still pending |
@@ -183,7 +209,7 @@ trial label before correction. Final evaluator suite: **34 tests PASS**.
 
 | Remaining work | Exact dependency / current state |
 |---|---|
-| Faithful GPS Kalman port and Dart/reference vectors | BLOCKED by concrete source/configuration eligibility; Kalman family is owner-selected, no concrete variant is accepted |
+| GPS filtering | Kalman selection blocker superseded by owner; full One Euro port verified, development calibration/integration pending |
 | Native metres and supported Android distance → canonical Record/Isar/worker | Pending interval ownership/persistence integration; native acquisition alone does not complete indoor distance |
 | Rule-based environment classifier | Pending sourced rules or independent development calibration with real available signals; current legacy/ML hints are not accepted as the new classifier |
 | Source switching and complete canonical workout | Existing epoch accounting is reusable, but the simplified lane combination is not yet integrated/verified |
