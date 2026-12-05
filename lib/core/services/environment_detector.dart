@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fitness_exercise_application/features/iod/domain/models/iod_sensor_snapshot.dart';
+import 'package:fitness_exercise_application/features/iod/domain/services/temporal_environment_classifier.dart';
 import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 
@@ -357,7 +358,15 @@ class EnvironmentRuleDevelopmentCalibrator {
 /// The optional multi-cue GPS/magnetic/barometer rules require independent
 /// device/site calibration. See docs/research/ADAPTIVE_CLASSIFIER_RULES.md.
 class RuleBasedEnvironmentClassifier {
-  RuleBasedEnvironmentClassifier({this.calibration, this.deviceKey}) {
+  RuleBasedEnvironmentClassifier({
+    this.calibration,
+    this.deviceKey,
+    TemporalEnvironmentCalibration? temporalCalibration,
+  }) : _temporal = calibration == null || temporalCalibration != null
+           ? TemporalEnvironmentClassifier(
+               calibration: temporalCalibration ?? defaultTemporalCalibration,
+             )
+           : null {
     calibration?.validate();
     if (calibration?.deviceKey != null && calibration!.deviceKey != deviceKey) {
       throw ArgumentError(
@@ -367,10 +376,29 @@ class RuleBasedEnvironmentClassifier {
   }
 
   static const double iodetectorDaylightLux = 2000.0;
+
+  /// Aetron exposed ADVIO development fit, not IODetector/SUNS constants.
+  /// Same default on Android/iOS and host replay; optional device profiles can
+  /// refine it. See adaptive_temporal_default_development_20261205.json.
+  static const defaultTemporalCalibration = TemporalEnvironmentCalibration(
+    magneticVarianceThreshold: 5.586760182306787,
+    gpsAccuracyThresholdMeters: 10.0,
+    reference: 'ADVIO-venue-development-20261205',
+  );
   final EnvironmentRuleCalibration? calibration;
   final String? deviceKey;
+  final TemporalEnvironmentClassifier? _temporal;
 
   ClassifierEvent classify(IodSensorSnapshot snapshot) {
+    final temporal = _temporal;
+    if (temporal != null) {
+      final decision = temporal.update(snapshot);
+      return ClassifierEvent(switch (decision.label) {
+        TemporalEnvironmentLabel.indoor => TrackingEnvironment.indoor,
+        TemporalEnvironmentLabel.outdoor => TrackingEnvironment.outdoor,
+        TemporalEnvironmentLabel.uncertain => TrackingEnvironment.detecting,
+      }, decision.reason);
+    }
     final hasLight =
         snapshot.hasLightSensor &&
         snapshot.ambientLux != null &&
@@ -511,9 +539,11 @@ class EnvironmentClassifier {
     required this.activityType,
     EnvironmentRuleCalibration? calibration,
     String? deviceKey,
+    TemporalEnvironmentCalibration? temporalCalibration,
   }) : _rules = RuleBasedEnvironmentClassifier(
          calibration: calibration,
          deviceKey: deviceKey,
+         temporalCalibration: temporalCalibration,
        );
 
   final String activityType;

@@ -1,6 +1,19 @@
 # Temporal GPS/magnetic classifier — targeted development protocol
 
-Status: source selection complete; calibration/evaluation not yet run. This replaces no GPS, native or canonical algorithm. The magnitude-only search is closed.
+**Current correction:** the shared temporal rule now has an exposed ADVIO default
+V=5.586760182306787 µT² and G=10m, recovered from the existing raw ZIPs with
+original fix times. The bounded search retained the five FIT quantiles and
+venue split below, but deliberately selected on **FIT** Macro F1; validation
+was reported once. Only ADVIO supplied jointly compatible features for this
+fit. No CIOD row timestamps or HAR-PMD GPS quality were invented. See
+[correction and limitations](ADAPTIVE_TRACKING_CORRECTION_20261205.md) and
+[full development receipt](adaptive_temporal_default_development_20261205.json).
+The default propagates to Record; benchmark wiring and integrated verification
+are in progress. The magnitude-only search remains closed.
+
+The following is the historical pre-fit protocol and verification record;
+its former uncalibrated status and validation-selection proposal are superseded
+by the explicit correction above.
 
 ## Bounded source decision
 

@@ -136,6 +136,18 @@ class TemporalEnvironmentClassifier {
             (snapshot.proximityCm == null ||
                 !snapshot.proximityCm!.isFinite ||
                 snapshot.proximityCm! <= 0));
+    final accuracy = snapshot.horizontalAccuracy,
+        age = snapshot.gpsFixAgeSeconds;
+    final fresh =
+        snapshot.hasGpsFix &&
+        accuracy != null &&
+        accuracy.isFinite &&
+        accuracy > 0 &&
+        (age == null || age >= 0 && age < gpsFreshnessSeconds);
+    final good =
+        fresh &&
+        config != null &&
+        accuracy <= config.gpsAccuracyThresholdMeters;
     if (bright) {
       if (config != null &&
           variance != null &&
@@ -145,10 +157,15 @@ class TemporalEnvironmentClassifier {
           'conflicting_daylight_and_magnetic_variation',
         );
       }
-      return result(
-        TemporalEnvironmentLabel.outdoor,
-        'iodetector_observed_daylight_above_2000_lux',
-      );
+      if (good ||
+          config != null &&
+              variance != null &&
+              variance <= config.magneticVarianceThreshold) {
+        return result(
+          TemporalEnvironmentLabel.outdoor,
+          'iodetector_daylight_with_independent_corroboration',
+        );
+      }
     }
     if (config == null) {
       return result(
@@ -162,17 +179,10 @@ class TemporalEnvironmentClassifier {
         'missing_or_warming_temporal_magnetic_window',
       );
     }
-    final accuracy = snapshot.horizontalAccuracy,
-        age = snapshot.gpsFixAgeSeconds;
     if ((accuracy != null && (!accuracy.isFinite || accuracy <= 0)) ||
         (age != null && age < 0)) {
       return result(TemporalEnvironmentLabel.uncertain, 'invalid_gps_quality');
     }
-    final fresh =
-        snapshot.hasGpsFix &&
-        accuracy != null &&
-        (age == null || age < gpsFreshnessSeconds);
-    final good = fresh && accuracy <= config.gpsAccuracyThresholdMeters;
     final poor =
         (fresh && accuracy > config.gpsAccuracyThresholdMeters) ||
         (!snapshot.hasGpsFix && age != null && age >= gpsFreshnessSeconds);

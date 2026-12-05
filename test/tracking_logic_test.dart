@@ -132,7 +132,7 @@ void main() {
       expect(result.environment, TrackingEnvironment.detecting);
       expect(
         result.reason,
-        'uncalibrated_or_insufficient_independent_evidence',
+        'missing_or_warming_temporal_magnetic_window',
       );
       expect(result.fallbackSuggested, isFalse);
     });
