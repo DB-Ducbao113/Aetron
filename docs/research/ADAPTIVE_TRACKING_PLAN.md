@@ -31,3 +31,12 @@ Metrics: time, distance, steps, speed, pace and estimated MET calories; explicit
 
 ## Deferred
 Complex map matching, custom step detectors, additional ML, and per-WP optimization unless necessary to resolve a demonstrated failure. This plan does not assert that One Euro or any candidate is superior on Aetron.
+
+## Selection and implementation direction (2026-12-05)
+Owner direction: prioritize appropriate methods with a clear paper, comparative evaluation and accessible reference implementation; port and verify code, integrate once, then run the existing independent System Benchmark. No full paper reproduction. Standard formulas and platform API contracts need not have comparative papers. No mandatory superiority over every comparator.
+- One Euro candidate: https://github.com/casiez/OneEuroFilter includes groundTruth.csv for port verification. Pin exact code and license before reuse; audit existing ekf port before writing another. Published jitter/lag comparisons are not GPS accuracy evidence. Validate actual W/R/C applicability on System Benchmark.
+- IODetector reference: https://doi.org/10.1145/2426656.2426668 ; https://github.com/zhoupf/IODetector . Android light/cellular/magnetic channels are not universally available on iOS; do not claim faithful cross-platform port with missing inputs. Retain rule-based classification focus and explicitly document adaptations.
+- Smartphone distance-specific comparison: https://doi.org/10.3390/s24082632 (walking 6MWT, measuring wheel, Alpha-Beta/Kalman variants). Not evidence for running or cycling.
+- Reuse audited ekf Haversine, native sensor/counter contracts, Pratama Eq.3 walking candidate, native distance, exclusive source ownership and MET formula; inspect actual dependencies before cherry-picking. Prefer native steps for both walking and running. Android running distance remains unresolved; no fabricated stride coefficients. Preserve unavailable coverage and exclude pedestrian distance for cycling.
+- Reuse existing independent System Benchmark protocol/fixtures; preserve held-out data and do not tune to pass its results. Compare complete systems, including GPS-only and pedometer-only where applicable, rather than reranking every isolated algorithm. Report failures and limitations, no forced pass.
+Execution blocker this session: local coding tunnel unavailable (NOT_FOUND, client disconnected). No runtime changes or benchmark execution claimed.
