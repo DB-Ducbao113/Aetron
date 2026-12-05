@@ -1,0 +1,79 @@
+{
+  "task": "B3",
+  "status": "DONE_NUMERICAL_FIX_WITH_EDGE_EVIDENCE_GAPS_RETAINED",
+  "baseline": "b75a6681a8fa3aff24797b8759832339f8e82289",
+  "source": "https://github.com/cran/geosphere/blob/master/R/distHaversine.R",
+  "source_sha256": "8af798ccc26eab0aed407d480e70d2d988a47821f36c9782fd2c01200e0db703",
+  "method": "Same spherical Haversine and radius; bound haversine to its exact upper domain 1 before square root/inverse. No epsilon, new edge threshold or Earth-model change.",
+  "reproduction": {
+    "coordinates": [
+      [
+        -12,
+        0
+      ],
+      [
+        12,
+        180
+      ]
+    ],
+    "unbounded_haversine": 1.0000000000000002,
+    "old_primitive_distance": "NaN",
+    "old_public_canonical_distance_km": 0,
+    "old_segment_audits": {
+      "count": 1,
+      "status": "valid",
+      "distance_m": "NaN"
+    },
+    "new_primitive_distance_m": 20015086.79602057,
+    "new_public_canonical_distance_km": 0,
+    "new_segment_audits": 0,
+    "new_dropped_legs": 1,
+    "meaning": "Repairs numerical primitive and downstream audit classification; does not claim previously stored canonical NaN."
+  },
+  "unchanged_conventions": {
+    "client_sphere_radius_m": 6378137,
+    "worker_sphere_radius_m": 6371000,
+    "P01_limits": "unchanged",
+    "sparse_gap_and_min_edge_rules": "unchanged interim 05.02/.05",
+    "stillness": "unchanged 12.01",
+    "WP06_S2": "display-only unchanged",
+    "ownership": "same canonical raw/client rules, no reconstructed meters"
+  },
+  "checks": {
+    "targeted_deno": "6 pass including antipode kernel and all-mode audit, dateline short arc, worker radius",
+    "full_deno": "161 pass, 0 fail",
+    "flutter_gps_contracts": "24 pass, 0 fail",
+    "independent_review": "APPROVE",
+    "affected_worker_replays": {
+      "historical1752": {
+        "pairs": 1752,
+        "input_sha256": "cfacf3d4c91157343c5c3f0cef1813d984b511d78c374343e37b336e6fe918dd",
+        "result_sha256": "2bbd2e65e76fa2b6a466e4ae5a0767ae5f8fd955c5b50f0d7b445f9cd044b20c",
+        "byte_identical_to_pre_B3_control": true
+      },
+      "fresh9f_six": {
+        "pairs": 6,
+        "input_sha256": "79755bd4ec78fce7838e74bfa045c33ce5adbc121177afd433f2ca155844792f",
+        "result_sha256": "ba6534d82a2f5cd04a1111c560393a017925a25b36dbd5728333293bef1145e6",
+        "byte_identical_to_pre_B3_control": true
+      },
+      "B5_SHL88": {
+        "pairs": 88,
+        "input_sha256": "7df1b5305bf3dbb52349524a0eb01828e1d7c01e5718ee7656be07826878899a",
+        "result_sha256": "788747e5ebd670017c29a744f71ab6ad2e84922bb13f9cd28bfff9f54621fe59",
+        "byte_identical_to_pre_B3_control": true
+      }
+    }
+  },
+  "interfaces": "haversineMeters is now a named module export for direct mathematical contract tests; no wire/schema changes.",
+  "remaining_requirements": [
+    "Minimum-edge/sparse/legacy selection needs independent source/applicability evidence",
+    "Stationary distance suppression belongs to B4, with slow-motion/short-stop truth",
+    "No Running matched position reference; preserved known partial/unknown support",
+    "Preserve original physical/independent gates; no Earth-radius change to fit results"
+  ],
+  "runtime_changes": [
+    "backend/supabase/functions/deterministic-finalize-worker/index.ts"
+  ],
+  "protected_payloads_opened": 0
+}

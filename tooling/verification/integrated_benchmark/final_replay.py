@@ -125,6 +125,16 @@ class ApplicationReplay:
         self.pin = pin
         self.receipt = {"application_defaults": True, "observation_only_probes": True}
 
+    def worker_source(self, source):
+        custody = (HERE / "postgres_gps_custody.ts").read_text().replace("export function", "function", 1)
+        self.receipt["worker_gps_transport"] = "identical_postgres_sample_keys_v1"
+        instrumented = custody + "\n" + replace(
+            source, "const canonical = computeCanonicalMetrics(input);",
+            "const canonical = computeCanonicalMetrics({...input, "
+            "rawGpsPoints: projectIdenticalGpsRows(input.rawGpsPoints)});")
+        self.receipt["worker_instrumentation_sha256"] = digest(instrumented.encode()).hexdigest()
+        return instrumented
+
     def install(self, stack, checkout, test, env):
         env["TZ"] = "UTC"
         witness_import = dart_import(WITNESS.removeprefix("lib/")) + "\n"

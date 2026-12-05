@@ -107,3 +107,17 @@ This campaign ends its eligible development-improvement loop at the measured `9f
 | Independent and physical evaluation | Protected roster/freeze and physical observations unavailable | Benchmark 1B BLOCKED, Benchmark 2 NOT TESTED, no freeze or release verdict |
 
 All T7 changes were research documentation/receipts. The §21 trigger for a new affected runtime replay was therefore inapplicable. The measured recovery fix `78ed461` belongs to T3/T4b and is included in the completed paired evaluation. [T7a](wp15_mapping_screen_20261205.json) · [T7b](wp0709_candidate_screen_20261205.json) · [T7c](wp10_fallback_audit_20261205.json) · [T7d](wp02051213_candidate_screen_20261205.json) · [T7e](wp16_audit_rules_review_20261205.json)
+
+## B7 — Transport correction and remaining audit scope
+
+The six retained Caramaschi host mismatches are reproduced as duplicate-key transport mismatches. The standard replay bridge now projects identical PostgreSQL GPS keys while preserving raw/client custody; a fresh six-case `9f6a36e` Record/Isar/worker replay agrees at 1 mm. This establishes consistency, not physical accuracy. The historical T4b receipt remains unchanged; 16.04/.05 audit rules and the Cycling 120 s/km fixture retain EVIDENCE_GAP. Both joint benchmark arms must use the same corrected transport. [B7 report](WP16_B7_MEASUREMENT_INTEGRITY_20261205.md) · [B7 receipt](wp16_b7_measurement_integrity_20261205.json)
+
+## B5 — IOD input reliability and unchanged SHL weakness
+
+Runtime `a7fd356` rejects duplicate/reversed classifier epochs before updating its state, validates barometer input, and preserves unavailable native speed through the Apple bridge. Because geolocator erases field presence, Apple `(speed, speedAccuracy) = (0,0)` is ambiguous and now abstains, including genuine native zero/zero; distinguishable measured zero and nonzero speed are preserved. Android legacy zero-pair behavior is unchanged. This is an input/clock repair, with existing weights, thresholds and source-model limitations retained.
+
+Both complete 88-record SHL affected replays (`9f6a36e` and `a7fd356`) use identical frozen rows and reference masks with corrected transport in both arms. Indoor remains TP=0 / FN=169 / TN=2026 / FP=0, F1=0 and coverage=100% over 2,195 labeled epochs. Outdoor F1 is 95.9962%, macro-F1 47.9981%. Stillness F1 remains 17.1998%. All canonical distance/count/time outputs and per-epoch states match; unknown observations are retained. No classification-accuracy improvement is claimed. iOS compatible source weights/channels and transition truth still block 13.02–05. [Input and paired replay receipt](wp13_b5_input_reliability_20261205.json)
+
+## B3 — Haversine domain and distance integrity
+
+The worker Haversine intermediate rounds above 1 for the antipodal fixture, producing a NaN primitive and a spurious `valid` segment audit. The public canonical result was already finite zero; the fix bounds the exact mathematical domain and lets the unchanged impossible-speed gate drop the leg. Client radius 6,378,137 m, worker radius 6,371,000 m, sparse/minimum-edge policies and display-only S2 remain unchanged. Six targeted mathematical/worker tests, all 161 backend tests and 24 Flutter GNSS contracts passed. Worker outputs match byte for byte across historical 1,752 archives, six fresh Caramaschi archives and the 88-record B5 archive. This closes the numerical defect, while 05.02/.05 and scientific audit limits remain open. [Source, tests and paired hashes](wp05_b3_distance_integrity_20261205.json)

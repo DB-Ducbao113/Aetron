@@ -75,3 +75,15 @@ Eight 23-field cards reuse verified author pins, source comparisons and negative
 | T7 screens | 12 complete 23-field cards, official table/context audit and cadence/audit boundary checks | No newly eligible runtime method under current inputs; statuses and termination explicit |
 
 [Benchmark receipt](benchmark_1a_source_fidelity_20261205.json) · [Benchmark report](BENCHMARK_1A_REPORT.md) · [Termination and limitations](TARGETED_IMPROVEMENT_REGISTER.md) · [Candidate manifest](CORE_ENGINE_FREEZE_MANIFEST.md)
+
+## B7 — Actual worker transport evidence
+
+The six retained Caramaschi host mismatches are reproduced as duplicate-key transport mismatches. The standard replay bridge now projects identical PostgreSQL GPS keys while preserving raw/client custody; a fresh six-case `9f6a36e` Record/Isar/worker replay agrees at 1 mm. This establishes consistency, not physical accuracy. The historical T4b receipt remains unchanged; 16.04/.05 audit rules and the Cycling 120 s/km fixture retain EVIDENCE_GAP. Both joint benchmark arms must use the same corrected transport. [B7 report](WP16_B7_MEASUREMENT_INTEGRITY_20261205.md) · [B7 receipt](wp16_b7_measurement_integrity_20261205.json)
+
+## B1 — Targeted GNSS admission decision
+
+Platform validity, scientific outliers, application route segmentation and canonical edges have separate responsibilities. Existing MovingPandas matched-RTK negative evidence and TRDM/Zheng/Li applicability limits are reused. Additional centered Hampel screening requires an unspecified temporal window/geospatial embedding and future samples, so no live or batch replacement is eligible. Existing source parameters and all difficult observations are retained. Findings 02.01/.02/.04/.06/.07 and 05.02/.05 remain explicit evidence gaps; 23 focused host contract tests passed. [Decision and exact prerequisites](wp02_b1_admission_decision_20261205.json) · [New 23-field card](ALGORITHM_RESEARCH_CARDS_20261205.md#b1-hampel-pracma)
+
+## B5 — IOD input and affected integration evidence
+
+`a7fd356` integrates engineering input/ordering guards with byte-identical model matrices and unchanged decision weights. Three hundred valid ordered synthetic frame outputs match `b75a668` exactly across all three iOS modes. The real `Position.fromMap` → acquisition → live classifier regression distinguishes missing/ambiguous speed from supported measured zero; explicit Apple zero/zero support loss remains recorded. All 88 registered SHL records replayed against `9f6a36e`: no epoch/canonical differences, indoor F1 remains zero with all 169 positives missed, outdoor F1=95.9962%, macro-F1=47.9981%. These are exposed development results and engineering parity, not original source-model reproduction or scientific acceptance. [B5 receipt](wp13_b5_input_reliability_20261205.json)

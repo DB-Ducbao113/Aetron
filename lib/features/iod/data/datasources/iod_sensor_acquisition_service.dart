@@ -330,6 +330,21 @@ class IodSensorAcquisitionService {
         ? cachedGnss
         : null;
     final hasFix = pos != null;
+    final speed = pos?.speed;
+    final speedAccuracy = pos?.speedAccuracy;
+    // geolocator_apple omits invalid speed fields; Position.fromMap defaults
+    // both to zero. On Apple that pair is ambiguous, not evidence of rest.
+    // Preserve nonzero speed with valid zero accuracy, and measured zero with
+    // positive accuracy. Native (0,0) needs presence bits to disambiguate.
+    final hasSpeed =
+        speed != null &&
+        speed.isFinite &&
+        speed >= 0 &&
+        (_nativeChannel.isAndroid ||
+            (speedAccuracy != null &&
+                speedAccuracy.isFinite &&
+                speedAccuracy >= 0 &&
+                (speed != 0 || speedAccuracy != 0)));
 
     final utc = now.toUtc();
     final hasDaytimeContext =
@@ -362,7 +377,7 @@ class IodSensorAcquisitionService {
       latitude: pos?.latitude,
       longitude: pos?.longitude,
       horizontalAccuracy: pos?.accuracy,
-      speed: pos?.speed,
+      speed: hasSpeed ? speed : null,
       altitude: pos?.altitude,
       heading: pos?.heading,
       hasLightSensor: ambientLux != null,

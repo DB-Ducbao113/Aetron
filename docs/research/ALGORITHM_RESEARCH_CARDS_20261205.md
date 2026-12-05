@@ -337,3 +337,31 @@ Each card contains the 23 fields required by Master Plan §8. Missing published 
 | Selection criteria results | Scoped numerical port parity PASS; full source checkpoint/input parity BLOCKED; iOS light-free compatibility FAIL. |
 | Selection decision | BLOCKED for replacing 13.02–13.05. |
 | Limitations | Current HMM/pressure/emission weights remain interim. NOAA/USNO solar verification is a separate resolved scope. |
+
+## B1-HAMPEL-PRACMA
+
+| Field | Recorded evidence |
+|---|---|
+| Algorithm name | pracma centered scalar Hampel filter |
+| Full citation and DOI | Hans W. Borchers, pracma 2.4.6. Original GNSS workout publication/DOI: not recorded. |
+| Official implementation URL | https://github.com/cran/pracma/blob/cdbf2d271faf031bc28bed3389de81a9fabc3504/R/hampel.R |
+| Source version or commit | cdbf2d271faf031bc28bed3389de81a9fabc3504 |
+| Formula and equations | Local median, MAD × 1.4826; replace when deviation exceeds t0 × scale. |
+| Published parameter table | t0 = 3; k is required, with no default. |
+| Input/output contract | Scalar vector to corrected vector and outlier indices. |
+| Sampling requirements | Centered 2k+1-sample window. |
+| Sensor requirements | Scalar time series; geospatial embedding not specified. |
+| Activity assumptions | Generic scalar signals. |
+| Device/carry conditions | not recorded |
+| Causal or offline processing | Centered window requires future samples. |
+| Original datasets | not recorded |
+| Ground truth | not recorded |
+| Original benchmark protocol | not recorded |
+| Published benchmark results | not recorded |
+| Implementation availability | Released R function. |
+| License | GPL (>= 3), package metadata; redistribution review required before bundling. |
+| Existing Aetron implementation | None in runtime. |
+| Known differences | A source-backed smartphone/GNSS window and coordinate/noise representation are absent. |
+| Selection criteria results | Live causality FAIL; batch parameter/coordinate applicability BLOCKED; source artifact available, matched benefit unestablished. |
+| Selection decision | REJECTED as live replacement; BLOCKED for batch adoption. |
+| Limitations | Choosing k, scalarizing position or changing to a trailing window without a compatible source would introduce unsupported procedure choices. No experiment or runtime adoption. |
