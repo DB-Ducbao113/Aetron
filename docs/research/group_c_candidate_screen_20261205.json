@@ -1,0 +1,306 @@
+{
+  "task": "Group C bounded targeted improvement",
+  "date": "2026-12-05",
+  "baseline_checkout": "2374e6a",
+  "selected_runtime": "5ce3e8404de5d2a4ab85b13097134c138ec90552",
+  "candidate_comparisons": [
+    {
+      "id": "C12-REUSE",
+      "wp": "WP-12",
+      "candidate": "StopFinder / STAGA / POSMIT / Biljecki / IMM",
+      "source": "GROUP_A_TARGETED_IMPROVEMENT_ROUND2_20261205.md; WP12_RESULTS_20261201.md; wp12_results_20261201.json",
+      "evidence": "REUSED",
+      "decision": "NO_NEW_APPLICABILITY; retain scientific stillness selected-interim",
+      "blockers": [
+        "Long dwell or future context; short-stop/slow-walk mismatch; Biljecki can confirm across blackout",
+        "IMM workout-specific transitions/noise not supplied by general target-tracking theory"
+      ],
+      "component": "Existing fixed-source results reused; no rejected experiment repeated",
+      "integrated": "Reuse Benchmark 1A Round 1 at 5ce3e84"
+    },
+    {
+      "id": "C13-IODETECTOR",
+      "wp": "WP-13",
+      "candidate": "IODetector full framework and magnetic sub-detector",
+      "doi": "10.1145/2426656.2426668",
+      "source": "https://zhoupf.github.io/assets/papers/SenSys12_IODetector.pdf",
+      "locator": "Sections 3.4, 3.5, 4.2.1; pp. 6-9 (zero-based PDF pages)",
+      "parameters": {
+        "magnetic_variance_alpha": 18,
+        "magnetic_window_seconds": 10,
+        "magnetic_confidence": "tau/10"
+      },
+      "inputs": [
+        "light",
+        "cellular RSS",
+        "magnetic field",
+        "accelerometer movement gate",
+        "proximity/time"
+      ],
+      "missing": "Full integration needs light/cell observations; magnetic sub-detector is applicable only while moving and merges indoor with semi-outdoor",
+      "blockers": [
+        "No full iOS light/cellular path",
+        "Published accelerometer movement-gate implementation not established; choosing its parameters is prohibited",
+        "Pinned historical Android code differs from paper; no faithful full missing-input fusion port verified"
+      ],
+      "decision": "BLOCKED full replacement; magnetic sub-detector DIAGNOSTIC_ONLY concept, not an active algorithm",
+      "component": "NOT RUN after role/input screen",
+      "integrated": "NOT RUN",
+      "license": "Paper ACM; executable redistribution/fidelity not established"
+    },
+    {
+      "id": "C13-MAGIO",
+      "wp": "WP-13",
+      "candidate": "MagIO original trained ensemble",
+      "doi": "10.3390/mi9100534",
+      "source": "https://www.mdpi.com/2072-666X/9/10/534",
+      "locator": "Section 6.2 Eq. 7; Section 4 Table 1; Section 6.3",
+      "equation": "F=sqrt(mx^2+my^2+mz^2)",
+      "parameters": {
+        "sampling_hz": 10,
+        "samples": 20,
+        "window_seconds": 2,
+        "feature_count": 16
+      },
+      "conditions": "Walking with commercial Android phones; orientation varied",
+      "missing": "No verified source rule for missing magnetic samples, source-trained artifacts not established",
+      "blockers": [
+        "Aetron uses ten 1 Hz means and a different ten-feature GNB / fifteen-feature MLP",
+        "Original trained ensemble and preprocessing artifact with distribution terms not established in inspected article/links; no retraining authorized"
+      ],
+      "decision": "BLOCKED original replacement; existing Aetron model is selected-interim adaptation",
+      "component": "Reuse prior feature/method screen and new observed current-path attribution",
+      "integrated": "Reuse existing selected-interim result; no original MagIO result claimed",
+      "license": "Paper CC BY 4.0; executable/model terms not established"
+    },
+    {
+      "id": "C13-DEEPIOD",
+      "wp": "WP-13",
+      "candidate": "DeepIOD full framework / GPS-only auxiliary",
+      "doi": "10.3390/s24165125",
+      "source": "https://www.mdpi.com/1424-8220/24/16/5125",
+      "locator": "Sections 4.5 Eq. 34 Table 4; 4.6 Eq. 35; data availability statement",
+      "equations": [
+        "T_GPS=fixedThreshold(GPS(t)); Android accuracy >5 m indoor, <5 m outdoor",
+        "C_hat=argmax_j sum_i(w_i*p_ij)"
+      ],
+      "conditions": "Full framework uses IMU, light and GPS; threshold stated for Android",
+      "blockers": [
+        "iOS has no observed lux input",
+        "Original complete inference checkpoints and final fusion weights not established",
+        "Applying Android 5 m rule to Core Location without verified applicability is not a source-faithful iOS replacement"
+      ],
+      "decision": "BLOCKED full iOS replacement; retain existing Android-only advisory fallback scope",
+      "component": "Reuse historical numerical parity/adaptation results; no new neural training",
+      "integrated": "NOT RUN as replacement",
+      "license": "Paper CC BY 4.0; original weight terms not established"
+    },
+    {
+      "id": "C13-CAP-CIOD",
+      "wp": "WP-13",
+      "candidate": "CAP-ALSTM / CIOD",
+      "doi": "10.1109/JIOT.2022.3190555",
+      "source": "https://www.repository.cam.ac.uk/bitstreams/b524fd65-e551-466b-8811-2c5f2106ce19/download",
+      "locator": "Sections III-IV; original eight-channel profile and six-epoch window; WP13_G04_20261201.md",
+      "parameters": {
+        "channels": 8,
+        "window_epochs": 6,
+        "sampling_hz": 1
+      },
+      "blockers": [
+        "Original profile includes cellular/light/proximity/audio not present in live iOS acquisition",
+        "Existing reduced-channel model and changed windows are local adaptation, not original trained artifact",
+        "Author-equivalent missing-channel model and executable rights not established"
+      ],
+      "decision": "BLOCKED original iOS replacement; laboratory adaptation DIAGNOSTIC_ONLY",
+      "component": "Reuse WP13_RESULTS_20261201.md matched input comparisons",
+      "integrated": "NOT RUN as replacement",
+      "license": "Accepted paper IEEE; CIOD dataset CC BY-NC-SA 4.0; original deployable model rights not established"
+    },
+    {
+      "id": "C13-BUI",
+      "wp": "WP-13",
+      "candidate": "Bui et al. GPS signal classifier",
+      "doi": "10.3390/app10020500",
+      "source": "https://www.mdpi.com/2076-3417/10/2/500",
+      "locator": "Sections 4.1.1 and 5.3",
+      "parameters": {
+        "max_satellite_signals": 9,
+        "strengths_below": 6,
+        "missing_signals": "zero fill after raw signal observation",
+        "ordering": "descending received signal strength"
+      },
+      "inputs": [
+        "per-satellite received GPS signal strength"
+      ],
+      "blockers": [
+        "CLLocation accuracy/speed are not per-satellite signal strengths",
+        "No compatible original trained inference artifact/rights established from article",
+        "Source zero-fill does not authorize fabrication of an entire unavailable iOS GNSS-status channel"
+      ],
+      "decision": "BLOCKED input/artifact; current GPS-accuracy heuristic is not Bui reproduction",
+      "component": "NOT RUN after new original-publication screen",
+      "integrated": "NOT RUN",
+      "license": "Paper CC BY 4.0; model distribution terms not established"
+    },
+    {
+      "id": "C13-KELISHOMI",
+      "wp": "WP-13",
+      "candidate": "Kelishomi et al. physical-activity RF/AdaBoost",
+      "doi": "10.3390/s19030511",
+      "source": "https://www.mdpi.com/1424-8220/19/3/511",
+      "locator": "Sections 4.1-4.3, 5; supplementary materials",
+      "parameters": {
+        "resample_hz": 100,
+        "butterworth_order": 3,
+        "cutoff_hz": 20,
+        "median_filter_n": 3,
+        "window_seconds": 2,
+        "overlap_fraction": 0.5,
+        "initial_seconds_removed": 2,
+        "terminal_seconds_removed": 5
+      },
+      "inputs": [
+        "accelerometer axes",
+        "gyroscope axes"
+      ],
+      "conditions": "Six HASC2016 activities; trained Random Forest/AdaBoost",
+      "blockers": [
+        "Live advisory gyro path retains magnitude and does not supply source 100 Hz aligned axes",
+        "No trained forest/boosting artifact found in inspected paper and graph-only supplementary description",
+        "Terminal trimming is offline protocol; causal deployment procedure not established; no local fitting authorized"
+      ],
+      "decision": "BLOCKED input/artifact/causal reproduction",
+      "component": "NOT RUN after new original-publication screen",
+      "integrated": "NOT RUN",
+      "license": "Paper CC BY 4.0; trained artifact distribution terms not established"
+    },
+    {
+      "id": "C13-IWATA",
+      "wp": "WP-13",
+      "candidate": "Iwata et al. sparse-position random forest",
+      "doi": "10.1587/transfun.E102.A.860",
+      "source": "https://www.jstage.jst.go.jp/article/transfun/E102.A/6/E102.A_860/_article/-char/en",
+      "locator": "Publisher abstract and PDF subscription redirect, inspected 2026-12-05",
+      "inputs": [
+        "GPS positioning accuracy",
+        "spatial/temporal cluster features"
+      ],
+      "blockers": [
+        "Full equations, parameters, trained model and causal cluster finalization not verified; PDF requires subscription",
+        "Publisher lists zero supplementary items; no compatible licensed inference artifact established"
+      ],
+      "decision": "BLOCKED source/artifact verification; no inferred equations or parameters",
+      "component": "NOT RUN",
+      "integrated": "NOT RUN",
+      "license": "IEICE copyright; no executable distribution terms established"
+    },
+    {
+      "id": "C13-ZHU-YOO",
+      "wp": "WP-13",
+      "candidate": "Zhu GNSS transition / Yoo handover",
+      "source": "https://www.mdpi.com/1424-8220/19/4/786; https://www.mdpi.com/2079-9292/14/13/2598",
+      "evidence": "REUSED WP13_G04_20261201.md and DEEPIOD_METHOD_REPRODUCTION_REPORT.md, Zhu original rechecked",
+      "blockers": [
+        "Zhu needs Android satellite geometry/CN0 and trained stacked classifier; its Viterbi differs from current causal binary recurrence",
+        "Yoo needs observed GNSS signal channels and/or surveyed radio maps/doorways absent from actual iOS input; synthetic map check is not field efficacy"
+      ],
+      "decision": "BLOCKED; no new active switching authority",
+      "component": "Reuse original input/algorithm screens; no new score",
+      "integrated": "NOT RUN as replacement"
+    },
+    {
+      "id": "C14-GATE",
+      "wp": "WP-14",
+      "candidate": "Classifier-driven source arbitration",
+      "source": "SC_A4_SHARED_MOTION_DEPENDENCY_20261205.md; WP12_PLATFORM_MOTION_CONTRACT_20261205.md",
+      "blockers": [
+        "No newly verified eligible classifier in this pass"
+      ],
+      "decision": "NOT EVALUATED; retain locked exclusive GNSS/step ownership and recovery",
+      "component": "Existing ownership contracts rerun",
+      "integrated": "Reuse Round 1; no runtime change"
+    }
+  ],
+  "source_scope": "Original publications and existing pinned screens, no claim of exhaustive literature search",
+  "selected_change": null,
+  "runtime_changes": false,
+  "original_reproductions": "No new eligible full method; prior scoped evidence reused with exact blockers above",
+  "mobile_resources": "No new eligible inference binary; iPhone latency/memory/energy not measured",
+  "protected_payloads_opened": 0,
+  "benchmark_1b": "SEALED",
+  "benchmark_2": "NOT TESTED",
+  "decision": "Retain configuration; close bounded Group C scope; Group D is next",
+  "toolchain": {
+    "python": "3.15.0",
+    "flutter": "3.47.1",
+    "dart": "3.13.1",
+    "deno": "2.9.7",
+    "new_dependencies": []
+  },
+  "verification": [
+    {
+      "command": "flutter test --no-pub --reporter expanded test/wp13_b5_iod_input_contract_test.dart test/iod_live_input_policy_test.dart test/iod_gps_cache_order_regression_test.dart test/wp12_platform_motion_contract_test.dart test/sc_a4_shared_motion_dependency_test.dart test/group_a_live_anchor_contract_test.dart test/group_b_dependency_contract_test.dart test/wp12_b4_gnss_stillness_contract_test.dart",
+      "passed": 43,
+      "skipped": 1,
+      "failed": 0,
+      "skip_reason": "Set AETRON_WP13_SOLAR_CASES; resolved by separate data-enabled solar invocation",
+      "log_sha256": "8c67f09e6c8d644dbd436a717ea5b0820e79aec983a96dfc6b33b682677b858a"
+    },
+    {
+      "command": "flutter test --no-pub --reporter expanded test/wp12_record_causal_replay_test.dart test/wp12_platform_motion_channel_contract_test.dart test/wp12_platform_motion_record_contract_test.dart test/iod_workout_integration_test.dart test/workout_motion_accounting_test.dart test/wp14_a5_step_orchestration_test.dart test/wp14_b8_native_transition_contract_test.dart test/wp14_b8_native_transition_stop_contract_test.dart",
+      "passed": 39,
+      "skipped": 1,
+      "failed": 0,
+      "skip_reason": "Set AETRON_CIOD_CSV for optional original source replay; prior approved WP13 comparisons reused",
+      "log_sha256": "82af0c44ff766d546fd7792b12d13314041651c62647197e7143bd412c330b08"
+    },
+    {
+      "command": "AETRON_WP13_SOLAR_CASES=/tmp/aetron-provenance-wp13-solar.json flutter test --no-pub --reporter expanded test/iod_live_input_policy_test.dart",
+      "passed": 11,
+      "skipped": 0,
+      "failed": 0,
+      "scope": "Includes all 240 NOAA cells and 24 USNO boundary labels",
+      "fixture_sha256": "60fefed5e7bdb85f092b63bbee8495dc4edf9e3c65fa196b706aaf5b0a3e19bc",
+      "log_sha256": "e81cfaabcb1cae4d75afb942c5016c10bd89daa34f69cdd3f2aaf72551dc0d39"
+    },
+    {
+      "command": "python3 -m py_compile tooling/verification/integrated_benchmark/group_c_diagnosis.py",
+      "result": "PASS"
+    },
+    {
+      "command": "git diff --check",
+      "result": "PASS"
+    },
+    {
+      "check": "Original sixteen selection rows and first five columns preserved; six Group C rows; historical Group A/B evidence and component locks identical to 2374e6a",
+      "result": "PASS"
+    },
+    {
+      "command": "git diff 5ce3e84 --name-only -- lib ios backend pubspec.yaml pubspec.lock",
+      "result": "PASS: no changed shipping/dependency paths"
+    }
+  ],
+  "verification_limits": [
+    "Offline fixture remote-save/pending-sync methods log unimplemented mock methods; no hosted integration evidence",
+    "No fresh full Flutter suite, analyzer or physical iPhone run needed for unchanged shipping code; scoped regression checks recorded above",
+    "Initial observer run corrected inherited probe hashes and parent-subset binding after independent review; final diagnostic execution repeated"
+  ],
+  "independent_review": {
+    "reviewer": "group_c_review (separate agent, no implementation edits)",
+    "verdict": "APPROVE",
+    "scope": "Bounded research/tooling/documentation, not source artifact or iPhone efficacy acceptance",
+    "verified": [
+      "Independent summary recomputation exactly equals published diagnosis",
+      "All 14 diagnostic guards pass",
+      "Test log hashes and pass/skip counts match",
+      "Fine labels 5=169, 4=1845, 0=181; host Android fallback outside I/O labeled support",
+      "Shipping code and dependencies unchanged from 5ce3e84",
+      "All 16 history rows and first five columns preserved; six established Group C scopes"
+    ],
+    "resolved_findings": [
+      "Correct final observer probe hashes",
+      "Bind traced inputs directly to exact frozen parent subset"
+    ]
+  }
+}

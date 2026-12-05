@@ -1,0 +1,316 @@
+{
+  "benchmark_1b": "SEALED",
+  "benchmark_2": "NOT TESTED",
+  "boundary_proxy": {
+    "gps_stationary": {},
+    "iod_indoor": {}
+  },
+  "checks": {
+    "final_observer_harness_hash": true,
+    "input": true,
+    "observer_preserves_all_archived_measurements": true,
+    "published_metrics": true,
+    "receipt": true,
+    "reference": true,
+    "results": true,
+    "roster_88": true,
+    "runtime": true,
+    "trace_hash": true,
+    "trace_input": true,
+    "trace_matches_parent_inputs": true,
+    "trace_pin": true,
+    "trace_roster": true
+  },
+  "classification": {
+    "gps_stationary": {
+      "coverage": 0.9909869866903721,
+      "decided": 80264,
+      "decided_f1": 0.1670937980522809,
+      "decided_recall": 0.9005524861878453,
+      "eligible": 80994,
+      "f1": 0.1670937980522809,
+      "fn": 18,
+      "fp": 1607,
+      "precision": 0.09209039548022599,
+      "recall": 0.9005524861878453,
+      "tn": 78476,
+      "tp": 163,
+      "unknown_negative": 730,
+      "unknown_positive": 0
+    },
+    "iod_indoor": {
+      "coverage": 1.0,
+      "decided": 2195,
+      "decided_f1": 0.0,
+      "decided_recall": 0.0,
+      "eligible": 2195,
+      "f1": 0.0,
+      "fn": 169,
+      "fp": 0,
+      "precision": null,
+      "recall": 0.0,
+      "tn": 2026,
+      "tp": 0,
+      "unknown_negative": 0,
+      "unknown_positive": 0
+    },
+    "terminal_moving": {
+      "coverage": 0.985841538898704,
+      "decided": 79795,
+      "decided_f1": 0.9996364365769876,
+      "decided_recall": 1.0,
+      "eligible": 80941,
+      "f1": 0.9932361733931241,
+      "fn": 0,
+      "fp": 58,
+      "precision": 0.999273137414625,
+      "recall": 0.9872717142326503,
+      "tn": 0,
+      "tp": 79737,
+      "unknown_negative": 118,
+      "unknown_positive": 1028
+    }
+  },
+  "decisions": {
+    "activity:run": 78799,
+    "activity:still": 181,
+    "activity:unscored": 7967,
+    "activity:walk": 2014,
+    "activity_lane:run:gps": 78799,
+    "activity_lane:still:gps": 181,
+    "activity_lane:unscored:gps": 7967,
+    "activity_lane:walk:gps": 2014,
+    "hint:detecting": 785,
+    "hint:indoor": 644,
+    "hint:outdoor": 87532,
+    "iod:indoor": 568,
+    "iod:outdoor": 88393,
+    "lane:gps": 88961
+  },
+  "intermediates": {
+    "all:emission_out": {
+      "max": 0.98,
+      "mean": 0.9049046391169037,
+      "min": 0.06230817825152537,
+      "n": 88960
+    },
+    "all:imu_out": {
+      "max": 0.9999999995864837,
+      "mean": 0.9641665943342215,
+      "min": 0.0962770234774114,
+      "n": 88129
+    },
+    "all:imu_weight": {
+      "max": 0.45,
+      "mean": 0.45,
+      "min": 0.45,
+      "n": 88129
+    },
+    "all:mlp_raw_out": {
+      "max": 0.9999999997518902,
+      "mean": 0.9764826977657437,
+      "min": 0.13478783286837595,
+      "n": 88129
+    },
+    "all:posterior_out": {
+      "max": 0.9996828773485562,
+      "mean": 0.9854792387397568,
+      "min": 0.001499183249212238,
+      "n": 88960
+    },
+    "all:total_weight": {
+      "max": 1.3,
+      "mean": 0.9731283723021583,
+      "min": 0.35,
+      "n": 88960
+    },
+    "indoor:emission_out": {
+      "max": 0.98,
+      "mean": 0.8609004155767066,
+      "min": 0.3502605697925403,
+      "n": 169
+    },
+    "indoor:imu_out": {
+      "max": 0.9923347652517629,
+      "mean": 0.8944832990747126,
+      "min": 0.3810947438991516,
+      "n": 152
+    },
+    "indoor:imu_weight": {
+      "max": 0.45,
+      "mean": 0.45,
+      "min": 0.45,
+      "n": 152
+    },
+    "indoor:mlp_raw_out": {
+      "max": 0.9954008591510577,
+      "mean": 0.9348091275874776,
+      "min": 0.5335326414588122,
+      "n": 152
+    },
+    "indoor:posterior_out": {
+      "max": 0.9996828773485562,
+      "mean": 0.9909023067130144,
+      "min": 0.9354832183001603,
+      "n": 169
+    },
+    "indoor:total_weight": {
+      "max": 1,
+      "mean": 0.8636094674556214,
+      "min": 0.35,
+      "n": 169
+    },
+    "outdoor:emission_out": {
+      "max": 0.9339739225902719,
+      "mean": 0.8361232761318051,
+      "min": 0.5072272148014546,
+      "n": 2026
+    },
+    "outdoor:imu_out": {
+      "max": 0.999942050200604,
+      "mean": 0.8308830411078696,
+      "min": 0.24763944233169705,
+      "n": 2026
+    },
+    "outdoor:imu_weight": {
+      "max": 0.45,
+      "mean": 0.45,
+      "min": 0.45,
+      "n": 2026
+    },
+    "outdoor:mlp_raw_out": {
+      "max": 0.9999652301203624,
+      "mean": 0.8955294310833396,
+      "min": 0.34669521926437585,
+      "n": 2026
+    },
+    "outdoor:posterior_out": {
+      "max": 0.996823552444135,
+      "mean": 0.9841173296187494,
+      "min": 0.8814345456165084,
+      "n": 2026
+    },
+    "outdoor:total_weight": {
+      "max": 1,
+      "mean": 0.9586870681145113,
+      "min": 0.65,
+      "n": 2026
+    }
+  },
+  "protected_payloads_opened": 0,
+  "runtime": "5ce3e8404de5d2a4ab85b13097134c138ec90552",
+  "runtime_changed": false,
+  "scope": "Frozen development observation-only diagnostic; not a new selected configuration",
+  "sessions": 88,
+  "strata": {
+    "all": {
+      "available:acc": 88960,
+      "available:barometer": 88960,
+      "available:daytime": 88130,
+      "available:gnss_status": 0,
+      "available:gps": 88130,
+      "available:light": 0,
+      "available:mag": 88960,
+      "available:proximity": 0,
+      "available:rsrp": 0,
+      "available:rsrq": 0,
+      "available:sound": 0,
+      "cue:Baro(dP=": 35,
+      "cue:GPS(acc=": 88129,
+      "cue:GPS(blackout=": 0,
+      "cue:MagIMU=": 88129,
+      "cue:MagIO=": 831,
+      "emission_outdoor": 88255,
+      "epochs": 88961,
+      "fusion_observed": 88960,
+      "gps_accuracy:ge42": 264,
+      "gps_accuracy:le12": 78996,
+      "gps_accuracy:le25": 8291,
+      "gps_accuracy:lt42": 579,
+      "model:aetron-deepiod-gps-table4-adapted-v1.0": 1,
+      "model:aetron-ios-magio-hmm-v1.0": 88960,
+      "night": 2759,
+      "positive_steps": 0,
+      "posterior_outdoor": 88393,
+      "prediction:indoor": 568,
+      "prediction:outdoor": 88393,
+      "raw_mlp_outdoor": 86157,
+      "speed_present": 0
+    },
+    "indoor": {
+      "available:acc": 169,
+      "available:barometer": 169,
+      "available:daytime": 152,
+      "available:gnss_status": 0,
+      "available:gps": 152,
+      "available:light": 0,
+      "available:mag": 169,
+      "cue:Baro(dP=": 0,
+      "cue:GPS(acc=": 152,
+      "cue:GPS(blackout=": 0,
+      "cue:MagIMU=": 152,
+      "cue:MagIO=": 17,
+      "emission_outdoor": 168,
+      "epochs": 169,
+      "fusion_observed": 169,
+      "gps_accuracy:le12": 92,
+      "gps_accuracy:le25": 60,
+      "model:aetron-ios-magio-hmm-v1.0": 169,
+      "night": 0,
+      "positive_steps": 0,
+      "posterior_outdoor": 169,
+      "prediction:outdoor": 169,
+      "raw_mlp_outdoor": 145,
+      "speed_present": 0
+    },
+    "outdoor": {
+      "available:acc": 2026,
+      "available:barometer": 2026,
+      "available:daytime": 2026,
+      "available:gnss_status": 0,
+      "available:gps": 2026,
+      "available:light": 0,
+      "available:mag": 2026,
+      "cue:Baro(dP=": 0,
+      "cue:GPS(acc=": 2026,
+      "cue:GPS(blackout=": 0,
+      "cue:MagIMU=": 2026,
+      "cue:MagIO=": 0,
+      "emission_outdoor": 2026,
+      "epochs": 2026,
+      "fusion_observed": 2026,
+      "gps_accuracy:le12": 1627,
+      "gps_accuracy:le25": 373,
+      "gps_accuracy:lt42": 26,
+      "model:aetron-ios-magio-hmm-v1.0": 2026,
+      "night": 0,
+      "positive_steps": 0,
+      "posterior_outdoor": 2026,
+      "prediction:outdoor": 2026,
+      "raw_mlp_outdoor": 1900,
+      "speed_present": 0
+    }
+  },
+  "trace_receipt": {
+    "application_defaults": true,
+    "debug_location": false,
+    "debug_mock_playback": false,
+    "group_c_observer": {
+      "classifier_sha256": "b35f1356b810da138fe42824d22f19ebf9a01a4971fddc0303a1a06230374395",
+      "controller_sha256": "b92099b5d12e6f1c09333fc0fb2b6a92ca3ab1d2ab907e3c51d86cfdeb91e018",
+      "harness_sha256": "6da54edeecfeef15689fd60fd77e6b659104f490d26d1afa8e027e882e657678",
+      "scope": "Pure observation of existing snapshots, predictions and live fusion intermediates"
+    },
+    "host_result_sha256": "1ad436213daa4dcd2293572b36048e92d0f81e729a494597234dab1a81b4655c",
+    "input_sha256": "ebf55b59ce15e03e6a21cc958107701b1698c800bad637f8747240840ce714c5",
+    "observation_only_probes": true,
+    "probes": {
+      "lib/core/services/final_replay_witness.dart": "93e2355640d04a52eb38c0f76e11fd658ecd7ffadbd819319b1d4dc3ecc3de96",
+      "lib/features/workout/presentation/screens/record/workout_session_finalizer.dart": "1b2f5f33e298677d0c7bd780704212f52658b97c5f3808f787efd75e192a002f",
+      "test/integrated_archive_host_replay_test.dart": "6da54edeecfeef15689fd60fd77e6b659104f490d26d1afa8e027e882e657678"
+    },
+    "runtime_sha": "5ce3e8404de5d2a4ab85b13097134c138ec90552",
+    "worker_gps_transport": "identical_postgres_sample_keys_v1",
+    "worker_instrumentation_sha256": "02d9ddac9bd15ba2ee9220f6da691c932ec95294aed6d7f067ed88e9ccaee134"
+  }
+}

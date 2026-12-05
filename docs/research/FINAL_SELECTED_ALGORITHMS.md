@@ -1,5 +1,7 @@
 # Selected Core Engine algorithms on the ekf branch
 
+**Latest targeted-pass disposition (2026-12-05):** Groups A/B/C retain executable `5ce3e84`. Group C closes its bounded research scope with scientific stillness/IOD unresolved and no classifier-driven measurement authority. The initial coordinated configuration and historical evidence below retain their original pins; the current integrated evidence is the [Round 1 receipt](benchmark_1a_group_a_round1_20261205.json). [Group C decisions](GROUP_C_TARGETED_IMPROVEMENT_20261205.md). Group D is next; DEVELOPMENT CANDIDATE — NOT FROZEN, Benchmark 1B SEALED, Benchmark 2 NOT TESTED.
+
 **2026-12-05 · DEVELOPMENT CANDIDATE — NOT FROZEN.** Current coordinated integrated source is `02d353c983696beb4e8750a4ba61508e99232b4a` (runtime `fa735368f82cff585f20645918f6b305e7409467` with `SC-A4` closure), characterized by one sequential 1,752-session Benchmark 1A run in [the coordinated receipt](benchmark_1a_coordinated_final_20261205.json). Historical `T4b` (`406d701` vs `9f6a36e`), `A8` (`e53a32b`), and `B8` (`2073864`) receipts remain immutable. [Coordination board](EXECUTION_COORDINATION_BOARD.md) · [Research methodology](MASTER_RESEARCH_PLAN.md#4-incremental-algorithm-selection-and-integration)
 
 | Configuration stage | Recorded meaning |
