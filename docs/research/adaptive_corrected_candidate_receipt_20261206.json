@@ -1,0 +1,78 @@
+{
+  "status": "COMPLETED_SCOPED_CANDIDATE_PAIRED_PENDING",
+  "designation": "EXPOSED_DEVELOPMENT",
+  "runtime_commit": "9c7800d2e77475b801787752f089a97a8a2af6f7",
+  "runtime_source_fingerprint": "6ea955c114024ef9bb8ad93e0b70bad212eea645ffd4a0fb37e44442ff1e76a6",
+  "frozen_sources_verified": 363,
+  "benchmark_version": "1.2.0",
+  "scoring_source_sha256": "263aea9fb5081589f0ffb986c773c0f4f63588080a8bb6b40377f64358aac046",
+  "methodology_hash": "82ca242119defba87da15f2aac807379771c64fd5b0045274dd70dc7c453818b",
+  "dataset_manifest_hash": "d5493c8122b70cd45cd8667885cee51a1548c2c158a8550ece9caaba8ee3d3b8",
+  "configuration_hash": "9a3e56be844ace19469139aa276823d1b6be395dbf952ea8ce0521c9526fce65",
+  "run_id": "run-20261205T170834Z-2e356730a37e",
+  "source_units": 914,
+  "attempted_module_units": 6398,
+  "status_counts": {
+    "EVALUATED": 1328,
+    "NOT_SUPPORTED": 5070
+  },
+  "archive": "docs/research/final_system_benchmark_evidence/run-20261205T170834Z-2e356730a37e.tar.gz",
+  "archive_sha256": "850cb7593497f4a7f60bd602a6ce8f6f99c6275737369712bc5fb11e13d5531c",
+  "run_json_sha256": "ad44181b0577bf765936723f7c7a007142f6830972985d64ed880c39e78195cb",
+  "archive_round_trip_seal_verified": true,
+  "selected_results": {
+    "caramaschi": {
+      "mae_m": 87.19673845166376,
+      "mae_m_physical_groups": 198,
+      "mae_m_datasets": 1,
+      "bias_m": -69.86398028731341,
+      "bias_m_physical_groups": 198,
+      "bias_m_datasets": 1,
+      "mape_pct": 20.841590276554246,
+      "mape_pct_physical_groups": 198,
+      "mape_pct_datasets": 1,
+      "rmse_m": 145.2580883755949,
+      "rmse_physical_groups": 198,
+      "attempted_units": 203,
+      "supported_units": 198,
+      "status": "EVALUATED"
+    },
+    "tu_wien_walking": {
+      "mae_m": 7.783178475558131,
+      "mae_m_physical_groups": 5,
+      "mae_m_datasets": 1,
+      "bias_m": 7.161208900377616,
+      "bias_m_physical_groups": 5,
+      "bias_m_datasets": 1,
+      "mape_pct": 2.220664277942301,
+      "mape_pct_physical_groups": 5,
+      "mape_pct_datasets": 1,
+      "rmse_m": 10.07852634695493,
+      "rmse_physical_groups": 5,
+      "attempted_units": 10,
+      "supported_units": 10,
+      "status": "EVALUATED"
+    },
+    "advio": {
+      "group_mean_macro_f1": 0.7018802383535929,
+      "group_mean_accuracy": 0.6087480477144777,
+      "group_mean_coverage": 0.6249397575590372,
+      "group_mean_observation_coverage": 1.0,
+      "group_mean_uncertain_rate": 0.37506024244096275
+    },
+    "shl": {
+      "group_mean_macro_f1": 0.645838918649712,
+      "group_mean_accuracy": 0.5484726785331158,
+      "group_mean_coverage": 0.5643448410181815,
+      "group_mean_observation_coverage": 1.0,
+      "group_mean_uncertain_rate": 0.4356551589818185
+    }
+  },
+  "limitations": [
+    "Paired checkpoint74 rerun still in progress; no same-scorer difference claimed by this receipt.",
+    "Walking underestimation remains severe; Caramaschi MAPE20.8416% and worst signed error\u2212596.3376m. This is not a uniformly improved or accuracy-accepted engine.",
+    "CIOD and HAR-PMD remain100% Uncertain/MacroF1zero due unsupported joint temporal/quality inputs; results remain scored abstention misses.",
+    "ADVIO overlaps exposed default development; SHL is also exposed evidence, not independent validation.",
+    "No physical Field Evaluation, native fallback metre accuracy or independently timed physical transition result."
+  ]
+}
