@@ -7,7 +7,7 @@ Primary thesis contribution: deterministic rule-based environment classification
 
 ## Target pipeline
 Native sensor acquisition -> input validation -> parallel GPS and motion lanes -> environment classification and source arbitration -> canonical interval ledger -> workout metrics -> UI/Isar/Supabase.
-GPS lane: validation, owner-selected Kalman filter in metric coordinates using sensor timestamps (linear 2D constant-velocity candidate; exact source/model/parameters pending verification), explicit Haversine. Compare against the pre-thesis fixed-alpha method and unfiltered validated fixes on development data; assess the complete selected system on independent held-out data. Distinguish display smoothing from distance authority in the original pre-thesis. Use a single accepted route geometry for distance and display, with gaps explicitly represented; never add a second independent distance calculation.
+GPS lane: validation, causal One Euro filtering with sensor timestamps, explicit Haversine. The owner's updated directive below supersedes the earlier exclusive Kalman selection and prohibition on calibration. The bounded Kalman source audit is retained; do not prolong it. Compare author-default One Euro, validated raw fixes and the preserved pre-thesis method on development data. Use one filtered geometry for distance and display, with gaps explicitly represented.
 Motion lane: native step count; iOS native distance if available; Android step length calibrated independently for walking and running. Handle cumulative counter resets, late batches, permission and availability. Never use steps for cycling.
 Classifier: Indoor/Outdoor/Uncertain; source availability is independent of environment. Rule inputs and thresholds need traceable evidence or documented calibration, not invented literature attribution. FSM arbitration must allocate each time interval to at most one source, reset/reanchor on handover, avoid bridging unmeasured gaps, and preserve pause semantics. Unknown distance is not zero.
 Metrics: time, distance, steps, speed, pace and estimated MET calories; explicit active vs gross energy convention. One versioned canonical result; backend validates/idempotently stores or deterministically replays identical contract, never silently substitutes independent metrics.
@@ -47,8 +47,44 @@ Kalman Filter is selected as the GPS filtering family for the new runtime, repla
 ## Mandatory original-author baseline and parameter provenance
 Owner requirement: avoid repeating November's independently hand-tuned Kalman parameters. Before selecting a concrete Kalman variant, inspect the original application paper and author implementation/supplement, pin revision/license and exact locations for F/H/Q/R/P0, state, initialization, time-step handling and all thresholds. Prefer a reference with complete runnable code and configuration or an unambiguous published specification. If a parameter or input is missing, disclose it and either select another complete reference or explicitly seek owner approval for a documented adaptation; never attribute invented defaults to the authors. Keep Original Kalman (reference configuration) separate from Calibrated Kalman (Aetron development-data calibration). Record parameter-by-parameter before/after, provenance, optimization objective, dataset split, and verification tests. Compare on untouched System Benchmark with other pipeline components held constant. No paper reproduction required. Do not import historical November or ekf tuning as author defaults. This is a selection requirement, not a claim that a complete reference has been found.
 
-## Owner scope lock — unchanged original Kalman configuration
+## Historical scope lock — unchanged original Kalman configuration (SUPERSEDED)
 Supersedes earlier proposed Kalman calibration for this iteration. Select a concrete author reference only after verifying complete original model/configuration and compatible input; port faithfully and verify implementation. Keep author Q/R/P0 and their original computation rules unchanged (including dynamic measurement covariance if specified). No Aetron-specific Kalman parameter tuning or invented defaults; concentrate development on validation, indoor distance, environment classification and exclusive source switching. System Benchmark evaluates the integrated result without forcing a pass. If the original reference is incomplete or incompatible, disclose the blocker and select a different complete reference rather than silently adapting it. Caramaschi 2024 describes walking-only evaluation and 1 Hz resampling; the linked repository is explicitly published for classification models, not established as the original Kalman implementation. It is a candidate source, not a verified runnable Kalman baseline. No runtime changes or benchmark results claimed.
 
 ## Dataset-first evaluation preparation
 Use [SYSTEM_DATASET_PREPARATION.json](SYSTEM_DATASET_PREPARATION.json) as the inventory of historical scoped evidence and prioritized new/gap candidates. Reuse existing integrated replay tooling from ekf; prepare adapters only for real observed channels and valid ground truth. Prioritize Environment Classification, Running distance, indoor native distance and timestamped source-switch transitions. Catalogue readiness is not local payload readiness or held-out approval. Report per-dataset metrics, comparable macro averages, worst-case datasets and coverage, with development/exposure separate from independent test results. No local data provisioning or scoring was performed in this session because the development tunnel is unavailable.
+
+## Binding owner update — calibration and One Euro fallback (2026-12-05)
+
+This section overrides earlier requirements to keep every original parameter
+unchanged, restrict One Euro to a comparator, or block the whole system on a
+missing Kalman/EKF/AEKF configuration. Preserve the concurrently published
+Tracelet software baseline `f413da4` and its existing selector; it has a complete
+configuration but no demonstrated fitness-specific paper validation. Do not
+repeat the source search. Add the calibrated alternative from Casiez, Roussel & Vogel (2012), DOI
+[10.1145/2207676.2208639](https://doi.org/10.1145/2207676.2208639), official
+[OneEuroFilter source](https://github.com/casiez/OneEuroFilter), pinned at
+`3e2b68b692be3465444057698819ac258ddcdc71` (Python BSD-3-Clause).
+
+Preserve the mathematical structure. Verify the existing ekf default comparator
+before extending it to variable `min_cutoff`, `beta`, `d_cutoff`. Author defaults
+are a separately reported baseline; GPS coordinates/units and Aetron calibration
+are adaptations. Calibration may change scientifically motivated parameters
+throughout the system, particularly filtering and rule-based classification,
+using labeled **development** data. Keep baseline, bounds, grouped splits,
+search method, dataset-wise outcomes and sensitivity in the
+[calibration protocol](ADAPTIVE_CALIBRATION_PROTOCOL.md).
+
+Prefer one common W/R/C configuration. Activity-specific variants require
+measured evidence. Do not fabricate absent reference distance, position, corner,
+stationary, latency or native-counter labels. GPS weakness alone cannot imply
+Indoor. Report classification Accuracy, Macro F1 and per-class precision/recall,
+including abstention coverage; measure physical transition latency only from
+appropriate timed truth. Preserve a more suitable baseline when search does
+not improve the measured trade-offs across multiple development datasets.
+
+Prioritize classifier → source FSM → canonical client/persistence/worker
+integration. No Benchmark 1A or full original-paper reproduction. After the
+complete core and parameters are frozen, run the independent multi-dataset
+System Benchmark, report compatible per-dataset/macro metrics, then Field
+Evaluation. Exposed development data remain exposed; test-driven retuning
+invalidates an independence claim. No production merge/deployment is authorized.
