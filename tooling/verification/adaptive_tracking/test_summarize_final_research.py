@@ -45,6 +45,18 @@ class FinalSummaryTests(unittest.TestCase):
         self.assertEqual(result["datasets"]["synthetic"]["observational_diagnostics"]["source_change_n"], 1)
         self.assertEqual(result["datasets"]["synthetic"]["physical_source_ownership_accuracy"], "NOT_SUPPORTED")
 
+    def test_reference_tiers_are_reported_separately_for_the_same_ride(self):
+        phase, phase_code = row("a", "ride", 1), row("b", "ride", 9)
+        phase["reference_tier"], phase_code["reference_tier"] = "phase", "phase_code"
+        result = summarize_run({"results": [phase, phase_code], **{key: "synthetic" for key in (
+            "run_id", "engine_commit", "configuration_hash", "benchmark_version",
+            "methodology_hash", "scoring_source_sha256", "dataset_manifest_hash")}})
+        tiers = result["datasets"]["synthetic"]["modules"]["outdoor"]["reference_tiers"]
+        self.assertEqual(tiers["phase"]["mae_m"], 1)
+        self.assertEqual(tiers["phase_code"]["mae_m"], 9)
+        self.assertEqual(tiers["phase"]["mae_m_physical_groups"], 1)
+        self.assertEqual(result["datasets"]["synthetic"]["modules"]["outdoor"]["distance"]["mae_m"], 5)
+
     def test_real_unsupported_status_rows_preserve_supported_diagnostics(self):
         supported = row("a", "a", 1)
         unsupported = _status_row(supported, "indoor", "NOT_SUPPORTED", "No reference")

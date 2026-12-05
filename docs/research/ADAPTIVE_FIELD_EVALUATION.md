@@ -2,10 +2,7 @@
 
 The corrected frozen engine has [verified Android/iOS build artifacts and host checks](FINAL_FIELD_BUILD_PREPARATION_20261205.md). The [build receipt](FINAL_FIELD_BUILD_RECEIPT_20261205.json) records exact identity and hashes; iOS still requires signing before installation. Physical measurements remain NOT_TESTED.
 
-**Prepared, not measured.** Run after the simplified engine is selected and its
-build/configuration is frozen. Physical Field Evaluation is the primary assessment of the completed application.
-The exposed System Benchmark provides supporting empirical evidence. Do not tune algorithms on either final
-evaluation set. Android Walking uses the Pratama population estimate with measured height; Android Running requires separate measured calibration trials before evaluation.
+**Prepared, not measured.** This is the primary assessment of the completed application under [the final DSRM/FEDS record](AETRON_FINAL_RESEARCH_REPORT.md#16-field-evaluation-methodology-and-results-where-available). Use Android and iOS devices after runtime, build, configuration and profiles are frozen. The exposed System Benchmark is supporting evidence. Android Walking uses measured height and the approved Pratama coefficient; it does not require a personal stride fit. Android Running requires separately measured calibration and development-validation sessions. Any field-driven tuning makes those sessions formative; refreeze and use new summative sessions.
 
 ## Collection
 
@@ -29,14 +26,13 @@ transition time independently of the application's classifier.
 |---|---|
 | Outdoor Walking, Running, Cycling | Wheel distance over each actual path; same start/end marks and recording interval |
 | Indoor Walking, Running | Wheel-measured path, manual steps; record phone placement and native-distance availability |
-| Indoor → Outdoor; Outdoor → Indoor | Wheel distance and independently timed environment boundaries; retain partial coverage |
+| Walking and Running: Indoor → Outdoor; Outdoor → Indoor | Wheel distance and independently timed environment boundaries; retain partial coverage |
 | Weak GPS outdoors | Observer confirms outdoor location; record naturally degraded reception, no fabricated indoor label |
 | Stationary | Independently observed stationary interval; absolute false metres/steps, no percentage error against zero |
 | Sensor interruption and source switching | Record interruption/return times; inspect missing intervals, reanchors and duplicate distance |
 | Client/backend consistency | On every trial compare live → local completed → synced worker → History after offline/reconnect and pause/resume |
 
-Indoor Cycling without a suitable distance sensor is an **unavailable** functional
-case. Pedometer movement cannot serve as Cycling distance. Record failed and
+Cycling remains **outdoor-only** in the selected application scope. Pedometer movement cannot serve as Cycling distance. Record failed and
 unattempted cases explicitly. Repeat trials where feasible; report individual
 trials and device/placement conditions, without population generalization.
 
@@ -73,3 +69,5 @@ including abstentions, transition misses/latency, duplicate intervals and
 client/worker disagreements. Compare frozen baseline/GPS-only/pedometer-only/
 adaptive outputs only where the same measurements support each arm. Calories
 remain a MET estimate; wheel/step measurements do not validate physiology.
+
+The `field-v1` importer checks separately recorded reference/channel custody; `aetron-benchmark run --field` remains a host replay diagnostic. For physical conclusions use actual saved application metrics with `app_validation_eval.py`, and actual timestamped application emissions or synchronized screen video for classification/latency. Neither importer invents physical observations. All final Android/iOS trial outcomes remain `NOT_TESTED`.

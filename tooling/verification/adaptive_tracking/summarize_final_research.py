@@ -61,6 +61,11 @@ def summarize_run(run: dict) -> dict:
             metrics = {"status_counts": dict(Counter(r["status"] for r in subset))}
             if module in ("outdoor", "stationary"):
                 metrics["distance"] = scalar_summary(subset, "distance", "m")
+                tiers = sorted({row.get("reference_tier") for row in subset if row.get("reference_tier")})
+                if tiers:
+                    metrics["reference_tiers"] = {tier: scalar_summary(
+                        [row for row in subset if row.get("reference_tier") == tier], "distance", "m")
+                        for tier in tiers}
             if module == "steps":
                 metrics["steps"] = scalar_summary(subset, "steps", "steps")
             if module == "environment":

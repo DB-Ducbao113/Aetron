@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "scope": "software_and_document_verification_not_physical_accuracy",
+  "runtime_commit": "4e83c0b389540a6c6670e4fa66797d068cb5caeb",
+  "verification_checkout_commit": "44984a22c64285505fa79766f6f670d23260e046",
+  "checks": {
+    "focused_flutter": {
+      "retained_local_log": "/Users/baobungbu/Aetron/tooling/data/final_research_20261205/verification/focused_flutter-e82a51bb01c7.log",
+      "sha256": "e82a51bb01c7dafa205958073878201e11cff10327357df3ac93dc9655534b43",
+      "result": "39 passed, 0 failures"
+    },
+    "full_flutter_on_source_equivalent_958e0f8c": {
+      "retained_local_log": "/Users/baobungbu/Aetron/tooling/data/final_research_20261205/verification/full_flutter_on_source_equivalent_958e0f8c-d083ad116c0e.log",
+      "sha256": "d083ad116c0ec6f4c2800e6e5cec37af7b018f19c4562af7300e98af82ed7e7e",
+      "result": "1106 passed, 6 declared skips, 0 failures; external-data tag excluded"
+    },
+    "project_analyzer": {
+      "retained_local_log": "/Users/baobungbu/Aetron/tooling/data/final_research_20261205/verification/project_analyzer-ab27eeb2ca72.log",
+      "sha256": "ab27eeb2ca7206d10f1be9d1f36452cdc3b578b36530b998453a7d01a1c056da",
+      "result": "No issues"
+    },
+    "benchmark_python": {
+      "retained_local_log": "/Users/baobungbu/Aetron/tooling/data/final_research_20261205/verification/benchmark_python-cc2ef12c4ab8.log",
+      "sha256": "cc2ef12c4ab8558944d1776e0a5b9c93ef32dfff96b92c15f8b209efb6a0114f",
+      "result": "101 passed"
+    },
+    "summary_python": {
+      "retained_local_log": "/Users/baobungbu/Aetron/tooling/data/final_research_20261205/verification/summary_python-976dd2829994.log",
+      "sha256": "976dd2829994f88fc14ef225d654b3b6e46b057ca7439f751c01e73103da80e5",
+      "result": "4 passed"
+    },
+    "deno": {
+      "retained_local_log": "/Users/baobungbu/Aetron/tooling/data/final_research_20261205/verification/deno-78601c3b8ec4.log",
+      "sha256": "78601c3b8ec4de9f61165071bb2f9c7690b8507ef5fa722d1a57a510033905be",
+      "result": "182 passed, 0 failures"
+    },
+    "formative_search": {
+      "retained_local_log": "/Users/baobungbu/Aetron/tooling/data/final_research_20261205/verification/formative_search-67579209fd48.log",
+      "sha256": "67579209fd488fc74279f812f75d47aaf7447aa2bd971f0f04904e462d630602",
+      "result": "three candidates complete; original uncertainty retained"
+    },
+    "summary_regression_red": {
+      "retained_local_log": "/Users/baobungbu/Aetron/tooling/data/final_research_20261205/verification/summary_regression_red-05acabbf636e.log",
+      "sha256": "05acabbf636ee6e0c40185cb978aa915d86e0a89ef2be3955b2c0631f2c85c91",
+      "result": "expected regression failure before correction; final four-test suite passes"
+    },
+    "final_summary_python": {
+      "retained_local_log": "/Users/baobungbu/Aetron/tooling/data/final_research_20261205/verification/final_summary_python-89a160711388.log",
+      "sha256": "89a160711388fa1f56c0543d479d15995fa43b462ec70225e0a7b979e7959c9b",
+      "result": "6 passed"
+    },
+    "summary_diagnostics_red": {
+      "retained_local_log": "/Users/baobungbu/Aetron/tooling/data/final_research_20261205/verification/summary_diagnostics_red-936479526aac.log",
+      "sha256": "936479526aac76c26b3089760514256a1ab9b4a96129ac580b57881a677da7d9",
+      "result": "expected unsupported-row diagnostic regression error before correction"
+    }
+  },
+  "scope_notes": [
+    "No raw logs or GPS recordings copied into Git.",
+    "Full suite and selected runtime have identical lib/ios/android/backend sources; development tool/test additions have their own revision scope.",
+    "Six declared skips and the excluded external-data tag are not scientific acceptance.",
+    "Separate fresh-checkout analysis initially lacked dependency resolution and reported unresolved imports; after dependencies were resolved its analyzer passed.",
+    "An earlier BLE timing failure and its successful rerun remain recorded in FINAL_SOFTWARE_VERIFICATION.md.",
+    "Physical Android/iOS trials remain NOT_TESTED."
+  ],
+  "document_checks": [
+    "all 19 required numbered report sections in order",
+    "all report local links resolve",
+    "all frozen source files match recorded SHA-256",
+    "dataset manifest hashes and scorer source hash match freeze",
+    "git diff --check passes"
+  ],
+  "identified_build_receipt": "FINAL_FIELD_BUILD_RECEIPT_20261205.json"
+}

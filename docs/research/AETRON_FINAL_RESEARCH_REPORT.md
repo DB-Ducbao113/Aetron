@@ -98,7 +98,7 @@ The [canonical contract](ADAPTIVE_CANONICAL_CONTRACT.md), [distance integration 
 
 ## 6. Scientific equations and parameter provenance
 
-Let each Walking axis have state x=[p,v]ᵀ, F=[[1,Δt],[0,1]], H=[1,0]. Predict x⁻=Fx and P⁻=FPFᵀ+Q; update K=P⁻Hᵀ/(HP⁻Hᵀ+R), x=x⁻+K(z−Hx⁻), P=(I−KH)P⁻. The selected Q=[[36,12],[12,4]] and R=a² use the published process-noise terms and reported horizontal uncertainty a. Aetron initializes v=0 and P0=diag(a²,4); these initialization choices are adaptations. Local north/east metre projection, longitude wrapping, reanchoring at origin latitude magnitude >=89.999 degrees and a causal latest observation after at least one observed second are also adaptations. Record initializes the filter from the actual preceding accepted fix using the current valid accuracy; no fictitious earlier observation is created. Actual elapsed Δt is used without inventing resampled fixes.
+Let each Walking axis have state x=[p,v]ᵀ, F=[[1,Δt],[0,1]], H=[1,0]. Predict x⁻=Fx and P⁻=FPFᵀ+Q; update K=P⁻Hᵀ/(HP⁻Hᵀ+R), x=x⁻+K(z−Hx⁻), P=(I−KH)P⁻. The selected Q=[[36,12],[12,4]] and R=a² use the published process-noise terms and reported horizontal uncertainty a. Aetron initializes v=0 and P0=diag(a²,4); these initialization choices are adaptations. Local north/east metre projection, longitude wrapping, reanchoring at origin latitude magnitude >=89.999 degrees and a causal latest observation after at least one observed second are also adaptations. Record initializes the filter from the actual preceding accepted fix using the current valid accuracy; no fictitious earlier observation is created. Actual elapsed Δt is used without inventing resampled fixes; Q stays fixed per retained update rather than being rescaled by Δt, another explicit causal adaptation.
 
 For each Running biquad, k=tan(π min(0.1,0.4/Δt)Δt), n=1/(1+√2k+k²), b0=k²n, b1=2b0, b2=b0, a1=2(k²−1)n, a2=(1−√2k+k²)n. The stage computes y=b0x+b1x₋₁+b2x₋₂−a1y₋₁−a2y₋₂. Two stages are cascaded. Both are seeded on a change of at least 3/3.6 m/s in consecutive observed speeds. The cascade/reset rationale comes from the Running publication; the exact coefficients, 0.1 Hz cutoff, Nyquist cap and available-speed reset adaptation are explicitly Aetron choices. A nonnegative output clamp prevents negative distance from filter ringing. Each eligible captured interval contributes filtered vΔt once. Missing speed, seed, source boundary and gap spans contribute no invented distance.
 
@@ -166,11 +166,13 @@ Optimize on declared development objectives. Retain unsupported endpoints and ou
 
 ## 11. Software verification
 
-The [software verification artifact](FINAL_SOFTWARE_VERIFICATION.md) records the selected engine's integrated checks: merged source `9b539551` passed 1,103 Flutter tests with six declared skips and zero failures; analyzer reported zero issues; Python benchmark checks passed 100. Its earlier unchanged worker source passed 181 Deno tests. Successful Android debug and unsigned iOS profile builds establish buildability, not installation/background or hosted acceptance. The corrected canonical source at `4e83c0b3` subsequently passed 32 focused Dart integration/accounting checks, the full 1,103-pass/six-skip Flutter suite and analyzer with zero issues; its 182-test Deno suite was repeated successfully for this consolidation. The original commands and retained local logs are identified in that artifact. These counts have their stated revision scopes and are not silently carried to a later modified runtime.
+The [software verification artifact](FINAL_SOFTWARE_VERIFICATION.md) records the selected engine's integrated checks: merged source `9b539551` passed 1,103 Flutter tests with six declared skips and zero failures; analyzer reported zero issues; Python benchmark checks passed 100. Its earlier unchanged worker source passed 181 Deno tests. Successful Android debug and unsigned iOS profile builds establish buildability, not installation/background or hosted acceptance. The corrected runtime has [identifiable frozen build artifacts](FINAL_FIELD_BUILD_PREPARATION_20261205.md) and an [exact build/verification receipt](FINAL_FIELD_BUILD_RECEIPT_20261205.json), with runtime/source fingerprints embedded. No artifact was installed or deployed. The corrected canonical source at `4e83c0b3` subsequently passed 32 focused Dart integration/accounting checks, the full 1,103-pass/six-skip Flutter suite and analyzer with zero issues; its 182-test Deno suite was repeated successfully for this consolidation. The original commands and retained local logs are identified in that artifact. These counts have their stated revision scopes and are not silently carried to a later modified runtime.
+
+The [consolidation verification receipt](final_research_software_verification_20261205.json) binds actual check logs by digest. A subsequent clean checkout at `958e0f8c`, with identical runtime source, passed 1,106 Flutter tests with six declared skips and zero failures; analysis passed after dependency setup. The original broader counts above retain their historical revision scope.
 
 The selected-filter hand calculation verifies P⁻=[[44,16],[16,8]], R=4, K=[11/12,1/3] and measurement 12 giving position 11 and velocity 4. Actual Record tests distinguish Running route geometry from one speed integral, repeated coordinates, observed zero speed, missing data, native source/reset/pause ownership and Android Walking boundaries. Canonical synthetic exports traverse finalization, isolated Isar and worker JSON. These are implementation fixtures, never physical accuracy results.
 
-For the formative checkpoint, five tests passed and scoped analyzer found no issues. Consolidation verification on the corrected source subsequently passed 39 focused Flutter integration/accounting/formative checks, 101 existing Python benchmark checks, 182 Deno checks and full-project analyzer with zero issues. The final summary tool passed four additional synthetic invariants: weighted RMSE, correlated-view grouping, missing endpoints, and failure/diagnostic accounting. Its deliberately failing regression first exposed an execution failure being mislabeled unsupported; the correction preserves `UNAVAILABLE` and the full status partition. Counts are reported per suite without adding overlapping runs. Regression-policy tests reject lost endpoint support and position regressions hidden by better distance, and verify equal physical-group weighting. Full source, manifest and scoring checks for the final supporting replay are reported with section 14. Declared test skips and unavailable owner snapshots remain visible; no failed check is suppressed or converted to acceptance.
+For the formative checkpoint, five tests passed and scoped analyzer found no issues. Consolidation verification on the corrected source subsequently passed 39 focused Flutter integration/accounting/formative checks, 101 existing Python benchmark checks, 182 Deno checks and full-project analyzer with zero issues. The final summary tool passed six additional synthetic invariants covering weighted RMSE, correlated-view grouping, separate reference tiers, missing endpoints and failure/diagnostic accounting. Its deliberately failing regression first exposed an execution failure being mislabeled unsupported; the correction preserves `UNAVAILABLE` and the full status partition. The first full-result read also exposed list-form diagnostics on unsupported rows; the independent real-status-row regression and correction were integrated, then the complete six-test suite passed. No sealed score changed. Counts are reported per suite without adding overlapping runs. Regression-policy tests reject lost endpoint support and position regressions hidden by better distance, and verify equal physical-group weighting. Full source, manifest and scoring checks for the final supporting replay are reported with section 14. Declared test skips and unavailable owner snapshots remain visible; no failed check is suppressed or converted to acceptance.
 
 ## 12. Final dataset registry and metric coverage matrix
 
@@ -215,11 +217,61 @@ The [historical One Euro study](ADAPTIVE_GPS_CALIBRATION.md) retains its origina
 
 ## 14. Final frozen System Benchmark results
 
-The source/configuration freeze and source-file digest roster are in [FINAL_ENGINE_FREEZE.json](FINAL_ENGINE_FREEZE.json). The current runtime pin is `4e83c0b389540a6c6670e4fa66797d068cb5caeb`; absence of personal/device profiles is part of the configuration. The formative study retains the same selected values, so no runtime parameter change follows it. The freeze is rechecked against actual source before replay; inference receives allowlisted observed inputs only. Runtime/source compatibility, native zero/repeated-coordinate speed behavior and Record/worker canonical contracts have separate verification evidence.
+**Completed frozen Full Thesis replay:** `run-20261205T153214Z-3383588aa9f1`, runtime `4e83c0b389540a6c6670e4fa66797d068cb5caeb`. The [freeze](FINAL_ENGINE_FREEZE.json) retains the selected parameters and absence of unsupported profiles. The [checksum-sealed artifact archive](final_system_benchmark_evidence/run-20261205T153214Z-3383588aa9f1.tar.gz) contains the original run, per-unit metrics, complete coverage, confusion charts and file digests; no raw sensor recordings are included. The original `run.json` SHA-256 is `f685b30ec0f98dc8a0866c13366a308ecd184b12e2d70dde2517db3421493880`.
 
-The initial `9b539551` candidate run was deliberately interrupted before publication after a concurrent canonical Android provenance correction. The corrected `4e83c0b3` runtime and freeze supersede it; no partial result is promoted. The final matched full-source runs are executing under the same benchmark source, manifests and scoring methodology. Their exact immutable run IDs, hashes, per-source errors/confusion matrices/coverage and failure cases will be recorded here after completion. No in-progress or earlier-runtime run is represented as the final result. Existing immutable source receipts remain historical supporting evidence.
+All **914** admitted source recordings/views completed across **6,398** session-module units: **1,328 EVALUATED**, **5,070 NOT_SUPPORTED**, **zero ENGINE_FAILURE** and **zero UNAVAILABLE**. The seven-module grid deliberately includes unsupported combinations. EVALUATED includes 914 operational coverage units; it is not a count of independent accuracy trials. The final matched PRE comparison is completing separately in section 15.
 
-The replay executes actual Dart domain services, not a separate Python tracker. It bypasses physical native acquisition, mobile background operation and hosted synchronization. Integration fixtures cover the actual Record/Isar/worker boundaries separately; domain replay does not claim complete application field validity. Public recordings remain `EXPOSED_DEVELOPMENT` even when the run has a summative fixed-configuration purpose.
+The initial `9b539551` attempt was deliberately interrupted before publication after the canonical Android source-provenance defect was found. The corrected runtime supersedes it. The selected Walking formative search retained the original values, so no parameter was changed using this final replay. Input/source/scorer hashes are verified against the freeze. Inference receives observations only; reference labels and metrics remain evaluator-only.
+
+### Distance and stationary endpoints
+
+MAE/bias/MAPE average within the manifest's physical groups; RMSE takes the square root after averaging squared errors. Correlated phone/reference views stay grouped. Caramaschi's groups here are recording sessions, not independent participants; the source has repeated participant recordings and no population confidence claim is made.
+
+| Source / reference tier | Supported / attempted views | Manifest groups | MAE (m) | RMSE (m) | MAPE (%) | Signed bias (m) |
+|---|---:|---:|---:|---:|---:|---:|
+| Caramaschi Walking | 198 / 203 | 198 sessions | 68.9008 | 117.0554 | 16.5615 | -49.8528 |
+| TU Wien Walking phase RTK | 10 / 10 | 5 acquisitions | 8.5341 | 10.7756 | 2.4973 | +8.3820 |
+| TU Wien Cycling phase-only | 4 / 4 | 2 rides | 2.7947 | 3.7833 | 6.2756 | -0.1544 |
+| TU Wien Cycling phase-plus-code | 10 / 10 | 4 rides | 20.1877 | 31.6717 | 11.1594 | -5.3909 |
+| TU Wien Cycling, all correlated tiers | 14 / 14 | 4 rides | 20.1095 | 31.6521 | 12.4983 | -5.0129 |
+
+Five Caramaschi recordings (`15_0`–`15_4`) have no GPS stream and remain NOT_SUPPORTED, rather than fabricated zero error. Other partial-input recordings remain evaluated with their actual failures. The two Cycling tiers overlap rides; their view/group counts must not be added as independent trials. Running distance/speed accuracy and indoor fallback distance are NOT_SUPPORTED on the admitted public inputs.
+
+Hervanta S1 returns mean false distance **2.6758 m**, RMSE **3.2568 m**, across three source phone windows grouped by their three recorded collection dates. This is an absolute stationary probe under publisher-declared zero movement, not a moving-workout or wheel measurement; MAPE is NOT_SUPPORTED against zero. Its 18 admitted and 171 rejected GPS observations remain recorded. The formative filter-only study used its separate retained development manifest, grouping and admission boundary; its stationary value is not a paired System Benchmark gain.
+
+### Step-count endpoint
+
+Oxford WPD supports six changing hardware-counter traces out of 12 attempted recordings, representing one participant in the supported subset of the two-participant source. Hardware versus separate reference-device count gives **3.3333 steps MAE**, **4.0000 steps RMSE**, **0.9702% MAPE** and **0 signed step bias**. The other six hardware streams are NOT_SUPPORTED. These are co-logged component counts, not manual footfalls, native event capture times or a new Android/iOS API accuracy validation. Running native steps and independent indoor distance remain NOT_SUPPORTED.
+
+### Environment endpoints and full confusion matrices
+
+| Source | Eligible recordings | Labeled observations | Accuracy | Group-mean Macro F1 | Uncertain rate |
+|---|---:|---:|---:|---:|---:|
+| ciod | 85 | 1,473,287 | 0.0000 | 0.0000 | 100.00% |
+| har-pmd | 52 | 31,250 | 0.0000 | 0.0000 | 100.00% |
+| advio | 8 | 1,619 | 0.0000 | 0.0000 | 100.00% |
+| shl-running | 38 | 2,404 | 0.0000 | 0.0000 | 100.00% |
+
+All eligible labels are retained as abstention misses. Decision coverage is zero; this is a material efficacy limitation, not successful classification. No device-calibration profile is installed, and the compatible observations do not establish the required independent calibrated corroboration. Undefined class precision remains unavailable, not zero. Fifty SHL windows have no compatible scene-label overlap and remain NOT_SUPPORTED for environment scoring. CIOD uses original ordinal row indices; no physical clock or crossing time is inferred.
+
+Each source's full confusion matrix is below. Rows are reference classes (I=Indoor, O=Outdoor); columns are predictions (I/O/U=Uncertain). These are descriptive epoch counts, not independent trials.
+
+| Source | I→I | I→O | I→U | O→I | O→O | O→U |
+|---|---:|---:|---:|---:|---:|---:|
+| ciod | 0 | 0 | 913,917 | 0 | 0 | 559,370 |
+| har-pmd | 0 | 0 | 15,624 | 0 | 0 | 15,626 |
+| advio | 0 | 0 | 406 | 0 | 0 | 1,213 |
+| shl-running | 0 | 0 | 180 | 0 | 0 | 2,224 |
+
+### Coverage, ownership and failure cases
+
+FitRec's 432 bounded-prefix Running records provide observed route/time diagnostics only: **zero GPS admissions and 203,461 rejections** because required GNSS quality input is absent. No Running accuracy is inferred from these operational outputs. Nantes has **315 admitted/114 rejected** GPS observations and recorded native counts, but lacks independent metres, footfalls, scenes and crossing times. ULISS has **1,581 admitted/364 rejected** GPS observations, without an independent phone-distance or native step reference. Missing inputs do not block compatible datasets.
+
+The host trace flags **two same-timestamp Nantes distance gains totaling 2.1322 m**. These remain suspected-duplicate diagnostics, not confirmed physical double accounting: co-timed observation rows and an accumulated GPS trace do not prove overlapping owned intervals. Physical ownership accuracy and transition latency are NOT_SUPPORTED; Record/ledger/worker invariants are tested separately. Raw diagnostic `invalid_distance_n` also counts null fields on non-distance IMU/environment rows; those counts must not be relabeled corrupted measured distances.
+
+The worst retained Caramaschi errors include recording `8_4` at **−574.0054 m** and `3_8` at **−498.2383 m** (estimate minus wheel reference). They remain in the scores and archived failure roster. A frozen replay does not erase partial coverage or undercounting failures, establish independent validation, or reopen method selection.
+
+The replay executes actual Dart domain services and is compatible with the finalized selected source; separate actual Record/Isar/worker fixtures verify integration. It bypasses physical native acquisition, mobile background operation and hosted synchronization. All public results remain EXPOSED_DEVELOPMENT. Extract the archive and use `aetron-benchmark report --run PATH` to verify its original checksum seals; the summary script recomputes descriptive tables from sealed run pairs without changing inference.
 
 ## 15. Pre-Thesis versus Full Thesis comparison, where supported
 
@@ -239,14 +291,14 @@ Use a measuring wheel over each exact path, with model, resolution, known-length
 |---|---|
 | Outdoor Walking, Running and Cycling | Wheel-referenced distance, live/final metrics and failure cases |
 | Indoor Walking and Running | Wheel distance, independently counted steps, actual native distance or calibrated fallback availability |
-| Mixed indoor/outdoor pedestrian routes in both directions | Independently timed crossings, classification confusion/Uncertain, missed/late transitions, ownership and route error |
+| Mixed indoor/outdoor Walking and Running routes in both directions | Independently timed crossings, classification confusion/Uncertain, missed/late transitions, ownership and route error |
 | Weak GNSS outdoors, interruption/recovery, stationary and slow motion | Correct abstention, false metres/steps, gaps/reanchor and coverage |
 | Pause/resume, background, screen lock and permitted process/lifecycle conditions | Continuity, captured/received timings and missing intervals |
 | Offline save/reconnect and synchronization | Live → completed local → reopened Isar → synchronized worker → History consistency |
 
 Report individual trials and denominators by activity, device, placement and condition; calculate MAE/MAPE/bias only on eligible independent references. Retain failed/missed transitions and unavailable outputs. Inspect actual owned intervals to establish duplicate accounting, rather than infer zero duplication from equal totals. Wheel and footfall references do not validate physiological energy expenditure. Cycling has no indoor/pedestrian-distance trial.
 
-The [field collection artifact](ADAPTIVE_FIELD_EVALUATION.md), existing wheel/reference worksheets and field-v1 importer provide the collection workflow. Empty templates contain no physical measurements. Device calibration, participant recruitment/consent where applicable and actual outing execution remain owner-dependent. If tuning follows an outing, identify it as formative, refreeze and collect new summative trials.
+The [field collection artifact](ADAPTIVE_FIELD_EVALUATION.md), existing wheel/reference worksheets and field-v1 importer provide the collection workflow. Importer validation and `aetron-benchmark run --field` are host diagnostics, not physical performance evidence. Compare actual saved application metrics with `app_validation_eval.py`; physical classification and latency require actual timestamped emissions or synchronized application screen video plus the independent observer reference. Empty templates contain no physical measurements. Device calibration, participant recruitment/consent where applicable and actual outing execution remain owner-dependent. If tuning follows an outing, identify it as formative, refreeze and collect new summative trials.
 
 ## 17. Limitations and unsupported evaluation endpoints
 
@@ -262,7 +314,7 @@ Historical failed gates, negative nuisance results, source-fidelity gaps and res
 
 Aetron's research contribution is a traceable mobile application artifact combining approved activity-specific estimators, actual native pedestrian sources, explicit environment uncertainty, exclusive distance ownership and canonical persisted metrics. Published mechanisms, engineering adaptations, tested parameters and unperformed calibration are distinguished.
 
-Formative Walking refinement retained the original uncertainty because competing improvements introduced measured regressions at equal coverage. Historical environment negative transfer is preserved. Software verification supports the stated implementation boundaries. The frozen supporting System Benchmark is being completed with compatible endpoints and honest unsupported states; its final numerical conclusions depend on the sealed evidence in sections 14–15.
+Formative Walking refinement retained the original uncertainty because competing improvements introduced measured regressions at equal coverage. Historical environment negative transfer is preserved. Software verification supports the stated implementation boundaries. The frozen Full Thesis System Benchmark completed all supported endpoints with explicit unsupported states and retained errors. Its classifier abstained on every eligible observation, and substantial Walking undercounts remain. The matched historical PRE comparison is recorded in section 15.
 
 The primary Android/iOS Field Evaluation remains `NOT_TESTED`. Application accuracy, physical switching, native pedometer effectiveness, background behavior and real synchronization cannot yet be concluded. No production merge or deployment is authorized.
 
