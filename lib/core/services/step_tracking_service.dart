@@ -14,7 +14,7 @@ import 'sensor/step_sensor_types.dart';
 
 final stepTrackingServiceProvider = Provider((ref) => StepTrackingService());
 
-/// Max realistic step rate (4.5 steps/sec = 270 spm).
+/// Legacy burst guard for counters without a native source contract.
 const double _kMaxStepsPerSec = 4.5;
 
 /// Emit throttle for integer step count stream.
@@ -58,9 +58,14 @@ class StepTrackingService {
 
   /// Baseline raw steps when workout started.
   int _baselineSteps = -1;
+  bool _hasBaseline = false;
 
   /// Last raw step count seen from sensor.
   int _lastRawSteps = -1;
+
+  /// Last valid cumulative native distance seen in this session.
+  double? _lastRawDistanceMeters;
+  DateTime? _resumeCaptureBoundary;
 
   /// Total steps taken while paused (offset deducted from session total).
   int _pausedStepsOffset = 0;
@@ -73,6 +78,7 @@ class StepTrackingService {
 
   // Cadence state
   int _currentCadenceSpm = 0;
+  bool _hasInstantCadence = false;
   int _avgCadenceSpm = 0;
   DateTime? _activeTrackingStartTime;
   int _accumulatedActiveDurationMs = 0;
@@ -118,9 +124,13 @@ class StepTrackingService {
   /// Max duration without any sensor events before cadence is considered unavailable/stale.
   static const Duration kSensorStaleThreshold = Duration(seconds: 15);
 
-  /// Whether real-time cadence is currently available (sensor active and not stale).
+  /// Whether real-time cadence is currently available (sensor active, not stale,
+  /// and an observation window or native cadence sample has been established).
   bool get isCadenceAvailable {
-    if (!_isTracking || _baselineSteps == -1 || _lastReceivedTime == null) {
+    if (!_isTracking ||
+        !_hasBaseline ||
+        _lastReceivedTime == null ||
+        !_hasInstantCadence) {
       return false;
     }
     final now = DateTime.now();
@@ -182,11 +192,15 @@ class StepTrackingService {
     if (generation != _trackingGeneration) return;
     _isPaused = false;
     _baselineSteps = -1;
+    _hasBaseline = false;
     _lastRawSteps = -1;
+    _lastRawDistanceMeters = null;
+    _resumeCaptureBoundary = null;
     _pausedStepsOffset = 0;
     _activeWorkoutSteps = 0;
     _totalSessionSteps = 0;
     _currentCadenceSpm = 0;
+    _hasInstantCadence = false;
     _avgCadenceSpm = 0;
     _lastEventTime = null;
     _lastReceivedTime = null;
@@ -229,19 +243,19 @@ class StepTrackingService {
       );
       _sensorSub = subscription;
       if (identical(adapter, _researchAdapter)) {
-        activitySubscription = _researchAdapter.oakActivityStream.listen(
-          (observation) {
-            if (generation == _trackingGeneration && _isTracking && !_isPaused) {
-              _emitUpdate(
-                delta: 0,
-                timestamp: observation.capturedAt,
-                capturedAt: observation.capturedAt,
-                source: StepSensorSource.forestOak,
-                oakActivity: observation.epoch,
-              );
-            }
-          },
-        );
+        activitySubscription = _researchAdapter.oakActivityStream.listen((
+          observation,
+        ) {
+          if (generation == _trackingGeneration && _isTracking && !_isPaused) {
+            _emitUpdate(
+              delta: 0,
+              timestamp: observation.capturedAt,
+              capturedAt: observation.capturedAt,
+              source: StepSensorSource.forestOak,
+              oakActivity: observation.epoch,
+            );
+          }
+        });
         _oakActivitySub = activitySubscription;
       }
       await adapter.startStream();
@@ -254,7 +268,9 @@ class StepTrackingService {
         _oakActivitySub = null;
         _isTracking = false;
         _pendingStop = _releaseSensor(
-          adapter, subscription, activitySubscription,
+          adapter,
+          subscription,
+          activitySubscription,
         );
         await _pendingStop;
       }
@@ -271,8 +287,10 @@ class StepTrackingService {
     _activeResearchAdapter?.flushWalkingBout();
     final now = timestamp ?? _lastEventTime ?? DateTime.now();
     _isPaused = true;
+    _lastRawDistanceMeters = null;
     _activeResearchAdapter?.resetSegment();
     _currentCadenceSpm = 0;
+    _hasInstantCadence = false;
 
     if (_lastResumeTime != null) {
       final diff = now.difference(_lastResumeTime!).inMilliseconds;
@@ -291,9 +309,12 @@ class StepTrackingService {
     if (!_isTracking || !_isPaused) return;
 
     _isPaused = false;
+    _lastRawDistanceMeters = null;
+    _resumeCaptureBoundary = timestamp ?? DateTime.now();
     _activeResearchAdapter?.resetSegment();
     _activeResearchAdapter?.resumeWalkingBouts();
     _lastResumeTime = timestamp;
+    _hasInstantCadence = false;
     _cadenceCalculator.reset();
 
     debugPrint(
@@ -320,11 +341,15 @@ class StepTrackingService {
     );
 
     _baselineSteps = -1;
+    _hasBaseline = false;
     _lastRawSteps = -1;
+    _lastRawDistanceMeters = null;
+    _resumeCaptureBoundary = null;
     _pausedStepsOffset = 0;
     _activeWorkoutSteps = 0;
     _totalSessionSteps = 0;
     _currentCadenceSpm = 0;
+    _hasInstantCadence = false;
     _avgCadenceSpm = 0;
     _lastEventTime = null;
     _lastReceivedTime = null;
@@ -384,15 +409,31 @@ class StepTrackingService {
 
     final rawSteps = sample.rawSteps;
     final now = sample.timestamp;
+    final beforeResume =
+        _resumeCaptureBoundary != null && !now.isAfter(_resumeCaptureBoundary!);
+    final nativeDistance = !_isPaused && !beforeResume
+        ? sample.nativeDistanceMeters
+        : null;
     _lastReceivedTime = sample.receivedTimestamp ?? DateTime.now();
 
     // 1. Initial baseline capture
-    if (_baselineSteps == -1) {
+    if (!_hasBaseline) {
+      _hasBaseline = true;
       _baselineSteps = rawSteps;
       _lastRawSteps = rawSteps;
+      _lastRawDistanceMeters = _validDistanceOrNull(nativeDistance);
       _lastEventTime = now;
       _activeTrackingStartTime = now;
-      _lastResumeTime = now;
+      _lastResumeTime = _resumeCaptureBoundary ?? now;
+      final cadence = _isPaused || beforeResume
+          ? null
+          : _cadenceCalculator.computeInstantCadenceOrNull(
+              activeSteps: 0,
+              timestamp: now,
+              nativeCadenceStepsPerSec: sample.nativeCadenceStepsPerSec,
+            );
+      _hasInstantCadence = cadence != null;
+      _currentCadenceSpm = cadence ?? 0;
       debugPrint(
         '[Steps] baseline=$_baselineSteps at $now (source=${sample.source})',
       );
@@ -401,6 +442,7 @@ class StepTrackingService {
         delta: 0,
         timestamp: now,
         source: sample.source,
+        isCadenceAvailable: _hasInstantCadence && isCadenceAvailable,
         capturedAt: sample.capturedAt,
         motionIntervals: sample.motionIntervals,
       );
@@ -422,8 +464,13 @@ class StepTrackingService {
     final rawDelta = rawSteps - _lastRawSteps;
 
     // 3. Duplicate packet rejection
+    final validIncomingDistance = _validDistanceOrNull(nativeDistance);
+    final hasFreshNativeDistance =
+        validIncomingDistance != null &&
+        validIncomingDistance != _lastRawDistanceMeters;
     if (rawDelta == 0 &&
         sample.motionIntervals.isEmpty &&
+        !hasFreshNativeDistance &&
         _lastEventTime != null &&
         now.isAtSameMomentAs(_lastEventTime!)) {
       debugPrint(
@@ -442,28 +489,39 @@ class StepTrackingService {
       // New baseline ensures _totalSessionSteps remains consistent
       _baselineSteps = rawSteps - _totalSessionSteps;
       _lastRawSteps = rawSteps;
+      _lastRawDistanceMeters = _validDistanceOrNull(nativeDistance);
       _lastEventTime = now;
       return;
     }
 
     if (rawDelta == 0) {
+      final distanceDeltaMeters = _consumeNativeDistanceDelta(nativeDistance);
       _lastEventTime = now;
       // No new steps; compute cadence decay if time has passed
-      if (!_isPaused) {
-        _currentCadenceSpm = _cadenceCalculator.computeInstantCadence(
+      if (!_isPaused && !beforeResume) {
+        final instantCadence = _cadenceCalculator.computeInstantCadenceOrNull(
           activeSteps: _activeWorkoutSteps,
           timestamp: now,
           nativeCadenceStepsPerSec: sample.nativeCadenceStepsPerSec,
         );
+        _hasInstantCadence = instantCadence != null;
+        _currentCadenceSpm = instantCadence ?? 0;
         _updateAverageCadence(now);
       }
-      // Raw IMU sends periodic heartbeats even when there are no steps.
-      // Publish the decay and provenance without manufacturing a step.
-      if (_activeResearchAdapter != null) {
+      // Publish cadence reports, native distance increments, and raw IMU
+      // heartbeats without adding steps.
+      final hasNativeDistanceDelta =
+          !_isPaused && distanceDeltaMeters != null && distanceDeltaMeters > 0;
+      if (_activeResearchAdapter != null ||
+          hasNativeDistanceDelta ||
+          (!_isPaused && sample.nativeCadenceStepsPerSec != null)) {
         _emitUpdate(
           delta: 0,
           timestamp: now,
           source: sample.source,
+          nativeDistanceDeltaMeters: hasNativeDistanceDelta
+              ? distanceDeltaMeters
+              : null,
           capturedAt: sample.capturedAt,
           motionIntervals: sample.motionIntervals,
         );
@@ -471,18 +529,16 @@ class StepTrackingService {
       return;
     }
 
-    // Native cumulative counters may report stale batched spikes. Research
-    // detectors emit their own confirmed steps.
-    // 5. Spike filtering with Batch Burst Awareness:
-    // Physical human limit is _kMaxStepsPerSec (4.5 st/s = 270 spm).
-    // However, hardware sensor hubs (Android HAL / CoreMotion) deliver batched updates.
-    // In low-latency bursts, a normal stride burst of <= 5 steps can arrive within a small interval (< 1s).
-    // We only reject if rawDelta > 5 (cannot be a single stride/micro-batch burst)
-    // AND the rate over elapsed time exceeds _kMaxStepsPerSec.
-    if (sample.source != StepSensorSource.forestOak &&
-        sample.source != StepSensorSource.oxfordWpd &&
-        sample.source != StepSensorSource.xuRunning &&
-        _lastEventTime != null) {
+    // Android timestamps the last step in an event. Core Motion timestamps the
+    // end of its cumulative reporting interval. Admit ordered count increases
+    // from both without deriving a gait rate from packet spacing.
+    final usesLegacyBurstGuard = switch (sample.source) {
+      StepSensorSource.pedometerPlugin ||
+      StepSensorSource.mock ||
+      StepSensorSource.unknown => true,
+      _ => false,
+    };
+    if (usesLegacyBurstGuard && _lastEventTime != null) {
       final elapsedSec =
           now.difference(_lastEventTime!).inMilliseconds / 1000.0;
       if (rawDelta > 5 && elapsedSec > 0) {
@@ -497,14 +553,16 @@ class StepTrackingService {
       }
     }
 
+    final distanceDeltaMeters = _consumeNativeDistanceDelta(nativeDistance);
     _lastRawSteps = rawSteps;
     _lastEventTime = now;
     _totalSessionSteps = math.max(0, rawSteps - _baselineSteps);
 
-    if (_isPaused) {
+    if (_isPaused || beforeResume) {
       // Accumulate paused steps offset
       _pausedStepsOffset += rawDelta;
       _currentCadenceSpm = 0;
+      _hasInstantCadence = false;
       _emitUpdate(delta: 0, timestamp: now, source: sample.source);
       return;
     }
@@ -513,11 +571,13 @@ class StepTrackingService {
     _activeWorkoutSteps = math.max(0, _totalSessionSteps - _pausedStepsOffset);
 
     // 6. Cadence calculations
-    _currentCadenceSpm = _cadenceCalculator.computeInstantCadence(
+    final instantCadence = _cadenceCalculator.computeInstantCadenceOrNull(
       activeSteps: _activeWorkoutSteps,
       timestamp: now,
       nativeCadenceStepsPerSec: sample.nativeCadenceStepsPerSec,
     );
+    _hasInstantCadence = instantCadence != null;
+    _currentCadenceSpm = instantCadence ?? 0;
 
     _updateAverageCadence(now);
 
@@ -532,9 +592,36 @@ class StepTrackingService {
       delta: rawDelta,
       timestamp: now,
       source: sample.source,
+      nativeDistanceDeltaMeters: distanceDeltaMeters,
       capturedAt: sample.capturedAt,
       motionIntervals: sample.motionIntervals,
     );
+  }
+
+  static double? _validDistanceOrNull(double? distance) {
+    if (distance == null || !distance.isFinite || distance < 0) return null;
+    return distance;
+  }
+
+  double? _consumeNativeDistanceDelta(double? rawDistance) {
+    final valid = _validDistanceOrNull(rawDistance);
+    if (valid == null) {
+      // Missing support breaks the interval. Its next valid cumulative value
+      // reanchors instead of backfilling distance across an interruption.
+      _lastRawDistanceMeters = null;
+      return null;
+    }
+    final previous = _lastRawDistanceMeters;
+    if (previous == null) {
+      _lastRawDistanceMeters = valid;
+      return null;
+    }
+    if (valid < previous) {
+      // Reject distance regression just like malformed/regressing counts.
+      return null;
+    }
+    _lastRawDistanceMeters = valid;
+    return _isPaused ? 0.0 : (valid - previous);
   }
 
   void _updateAverageCadence(DateTime now) {
@@ -545,10 +632,9 @@ class StepTrackingService {
         totalActiveMs += diff;
       }
     }
-    final activeSec = totalActiveMs ~/ 1000;
-    _avgCadenceSpm = CadenceCalculatorService.computeAverageCadence(
-      activeSteps: _activeWorkoutSteps,
-      activeMovingDurationSec: activeSec,
+    _avgCadenceSpm = CadenceCalculatorService.computeIntervalCadence(
+      stepDelta: _activeWorkoutSteps,
+      intervalDuration: Duration(milliseconds: totalActiveMs),
     );
   }
 
@@ -568,6 +654,7 @@ class StepTrackingService {
     required DateTime timestamp,
     required StepSensorSource source,
     bool? isCadenceAvailable,
+    double? nativeDistanceDeltaMeters,
     List<StepMotionInterval> motionIntervals = const [],
     DateTime? capturedAt,
     int observedXuSteps = 0,
@@ -589,6 +676,7 @@ class StepTrackingService {
           observedXuSteps: observedXuSteps,
           oakActivity: oakActivity,
           isCadenceAvailable: isCadenceAvailable ?? this.isCadenceAvailable,
+          nativeDistanceDeltaMeters: nativeDistanceDeltaMeters,
         ),
       );
     }

@@ -43,6 +43,7 @@ public class AetronStepSensorPlugin: NSObject, FlutterPlugin, FlutterStreamHandl
                 "isAvailable": isAvailable,
                 "hasPermission": hasPermission,
                 "isCadenceAvailable": isCadenceAvailable,
+                "isDistanceAvailable": CMPedometer.isDistanceAvailable(),
                 "isHistoricalQueryAvailable": isAvailable,
                 "message": isAvailable ? nil : "CMPedometer step counting is not available"
             ])
@@ -159,10 +160,16 @@ public class AetronStepSensorPlugin: NSObject, FlutterPlugin, FlutterStreamHandl
                 nativeCadence = cadence.doubleValue
             }
 
+            var nativeDistanceMeters: Double? = nil
+            if CMPedometer.isDistanceAvailable(), let dist = data.distance {
+                nativeDistanceMeters = dist.doubleValue
+            }
+
             let payload: [String: Any] = [
                 "rawSteps": data.numberOfSteps.intValue,
                 "timestampMs": Int64(data.endDate.timeIntervalSince1970 * 1000),
                 "nativeCadenceSps": nativeCadence as Any,
+                "distance": nativeDistanceMeters as Any,
                 "source": "iosCoreMotion"
             ]
 

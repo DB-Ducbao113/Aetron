@@ -31,7 +31,7 @@ there is no additional planning approval gate. Production release is not authori
 | REQ-02 | Selected GPS Kalman preserves author model, equations, parameters, initialization and timing | Source screening IN PROGRESS; no eligible source selected yet |
 | REQ-03 | Invalid GPS/count/timestamp/accuracy inputs and duplicates cannot add distance | Native boundary and existing GPS validation checks pending |
 | REQ-04 | Client and worker use one explicit Haversine radius and metre convention | VERIFIED: worker matches the installed Dart Geolocator sphere |
-| REQ-05 | Walking/running use native steps and optional native metre distance | Native port pending |
+| REQ-05 | Walking/running use native steps and optional native metre distance | Native acquisition and Record source selection VERIFIED; metre-distance consumption/finalization still pending |
 | REQ-06 | Android distance needs mode-specific published calibration; cycling never uses steps | No running coefficient invented; unavailable contract pending |
 | REQ-07 | Environment has indoor/outdoor/uncertain, with available, sourced/calibrated inputs | Rule source/input audit pending |
 | REQ-08 | Each interval has at most one distance authority; no retroactive handover credit or gap chord | Existing ownership audit and regression pending |
@@ -98,3 +98,45 @@ Files: worker `index.ts`, its new `adaptive_haversine_parity_test.ts`,
 `test/fixtures/adaptive_haversine_vectors.json`. No database migration or hosted
 worker deployment. Stored canonical-result reconciliation remains separate from
 this arithmetic check; no historical workout is rewritten here.
+
+## Checkpoint: native pedometer acquisition and selection
+
+Reused native/cadence implementations from ekf `4fd43ad6`, with new boundary
+regressions. Record now selects the existing native-first composite adapter for
+Walking and Running; the research IMU detector remains available for explicit
+research callers. iOS forwards optional CMPedometer metre distance and its
+availability. Android supplies native counts, without fabricated distance.
+
+Native ingress validates counts/capture clocks before distance state changes.
+Counter resets start a new distance epoch; malformed/missing distances stay null.
+The service preserves native count batches, emits distance-only updates, breaks
+distance support on missing values and pause/resume, and excludes delayed
+pre-resume captures. An explicit baseline flag fixes the old counter-reset case
+where offset -1 collided with the uninitialized sentinel. Cadence retains nullable
+warm-up and platform steps/second to steps/minute conversion.
+
+| Check | Actual result |
+|---|---|
+| New acquisition API test before port | FAIL: native distance fields absent |
+| Direct ekf port against new boundary tests | FAIL: stale distance poisoning and missing-distance backfill |
+| Independent boundary probes and permanent regressions | Initial pause/reset failures retained in `/private/tmp/aetron-native-review`; fixed and independently rerun |
+| Native dispatch test before selection change | 2 FAIL: Record requested research IMU |
+| Native/cadence related suite | 29 PASS; source-selection cases 2 PASS |
+| Standard full Flutter regression after native selection | `+1018 ~6: All tests passed!`, exit 0; `/private/tmp/aetron-adaptive-standard-selected.log` |
+| `flutter analyze --no-pub` | No issues found, exit 0 after final native selection |
+| `xcrun swiftc -frontend -parse ios/Runner/AetronStepSensorPlugin.swift` | exit 0; syntax only, not device execution |
+| Independent review | APPROVE native acquisition/lifecycle (40 tests/probes) and Record dispatch (2 tests) |
+
+Native files changed: Swift plugin, `native_step_sensor_adapter.dart`,
+`step_sensor_types.dart`, `mock_step_sensor_adapter.dart`, `step_tracking_service.dart`,
+`cadence_calculator_service.dart`, `workout_sensor_controller.dart`; new
+`adaptive_native_distance_test.dart` and `adaptive_native_selection_test.dart`.
+An initial related-suite command named a nonexistent orchestration test file
+(31 PASS / 1 load error); the corrected full regression above passed. No check
+was disabled to hide that command error.
+
+**Limit:** this checkpoint exposes native metre observations but does not yet
+promote them into canonical Record/Isar/worker distance. Existing legacy stride
+and estimator paths are not the approved simplified pipeline. Native batching
+cannot identify individual step times inside a batch crossing a pause. Physical
+sensor accuracy, background delivery and a full signed app build remain unverified.
