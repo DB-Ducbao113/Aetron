@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+mkdir -p build
+tectonic -X compile main.tex --outdir build --keep-logs --keep-intermediates
+python3 tools/validate_document.py --build build
+cp build/main.pdf main.pdf

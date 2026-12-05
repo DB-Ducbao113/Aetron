@@ -9,3 +9,4 @@ __pycache__/
 *.lot
 *.out
 *.synctex.gz
+!/build.sh
