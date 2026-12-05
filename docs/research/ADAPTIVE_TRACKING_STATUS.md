@@ -436,3 +436,8 @@ Nine approved source groups and the three explicitly bounded additions/reuses pa
 ## Concurrent checkpoint reconciliation
 
 Remote89ecbb0e was integrated deliberately after it raced the local selected-engine push. Its robust original-source Oxford/Hervanta adapters, validation tests, inactive source comparators and channel firewall are preserved. The reviewed second-order IIR speed-distance runtime and integrated Android Pratama authority remain selected. Oxford co-logged counts keep unknown native-event capture times. Hervanta retains stationary activity and is scored in a separate stationary probe module with the selected Walking engine; it is never presented as an exercise workout. The unpublished pre-merge freeze was never scored and is superseded before execution.
+
+
+## Final scoped execution freeze
+
+Selected runtime `9b539551bae7f1169811f6d398c34725a935fe13` is frozen in [FINAL_ENGINE_FREEZE.json](FINAL_ENGINE_FREEZE.json). Merged verification:Flutter1103 pass/6 skip/0 fail; analyzer0; Python100 pass. Android debug and unsigned iOS profile packaging succeeded. Scope: nine approved historical groups, bounded432-record FitRec raw Running prefix, one original Nantes mixed smartphone record, six reused ULISS observations. Missing physical reference/calibration remains explicit; no further screening, no score-driven re-selection, no production deployment. Paired supported System Benchmark execution begins from this immutable source.

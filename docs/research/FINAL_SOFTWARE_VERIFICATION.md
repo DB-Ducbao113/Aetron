@@ -21,3 +21,9 @@ Deterministic evidence includes Caramaschi Eq.8 hand calculation P-=[[44,16],[16
 Independent review closed activity-method dispatch, filtered canonical distance, rejected-span reanchor, Cycling exclusion, Android source authorization, native source resets and Running zero-speed sample handling. The review covers runtime/bridge correctness with documented adaptations; it does not assert scientific reproduction, dataset adequacy or device accuracy. No further review cycle is needed absent a concrete defect.
 
 No owner-only datasets or physical results were fabricated. Hardware/background/network effectiveness and measured Android Running calibration remain for the [field protocol](ADAPTIVE_FIELD_EVALUATION.md). The benchmark reuses exposed data as supporting empirical evidence and marks unsupported endpoints NOT_SUPPORTED.
+
+## Merged source verification
+
+After deliberate integration of concurrent89ecbb0e and94a85d03, the final integrated source is9b53955. Full Flutter:1103 pass/6 declared skips/0 failures. Analyzer:0 issues. Python benchmark:100 pass, including imported source provenance/firewall/coverage tests. Runtime and bridge code retain the independently approved selected methods. Additional concurrently published filter classes are inactive comparators. Oxford's original co-logged hardware counts keep missing native event capture times; Hervanta is an explicit stationary probe rather than a fabricated Walking workout.
+
+A local intermediate merge exposed `NameError: Counter` while reconciling the coverage reporter. The complete concurrent helper/import and its tests were integrated before publication or scoring. No result was scored from that intermediate source. Final merged checks above pass. Android debug and unsigned iOS profile builds both succeeded; neither was installed or deployed. Exact artifact pins are recorded with the final results.
