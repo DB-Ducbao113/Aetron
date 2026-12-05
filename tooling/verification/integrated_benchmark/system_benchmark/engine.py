@@ -43,6 +43,13 @@ def engine_info(engine_id: str, checkout: Path) -> dict:
     if engine_id not in REGISTRY:
         raise ValueError(f"Unregistered engine revision: {engine_id}; available {list(REGISTRY)}")
     revision = REGISTRY[engine_id]
+    if revision is None and _git(
+        checkout, "status", "--porcelain", "--untracked-files=all"
+    ):
+        raise ValueError(
+            "Full-thesis engine source is dirty: commit the actual Dart and "
+            "benchmark source before producing a revision-attributed run"
+        )
     commit = _git(checkout, "rev-parse", revision or "HEAD")
     if revision and not _git(checkout, "cat-file", "-t", commit) == "commit":
         raise ValueError("Historical engine source commit is unavailable")
@@ -51,8 +58,15 @@ def engine_info(engine_id: str, checkout: Path) -> dict:
         "code_path": "WorkoutTrackingEngine + GpsSmoothingService" +
                      ("" if is_pre else " + RuleBasedEnvironmentClassifier"),
         "clock": "deterministic_observed_capture",
-        "smoother": "historical_fixed_alpha" if is_pre else "current_record_one_euro",
+        "smoother": "historical_fixed_alpha" if is_pre else (
+            "walking_caramaschi_cv;running_accepted_gnss;"
+            "cycling_accepted_gnss"
+        ),
         "scope": "native_domain_without_platform_or_mobile_ui",
+        "unexercised_by_host": None if is_pre else (
+            "Record-only RunningSpeedIir, native Android/iOS acquisition, "
+            "canonical motion/GPS ledger, Isar and cloud"
+        ),
         "pre_thesis_exact_submission_source": False if is_pre else None,
     }
     return {"engine_id": engine_id, "commit": commit,

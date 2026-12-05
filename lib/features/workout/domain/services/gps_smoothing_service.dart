@@ -9,6 +9,7 @@ import 'package:fitness_exercise_application/features/workout/domain/services/gn
 import 'package:fitness_exercise_application/features/workout/domain/services/gnss_correction/gnss_correction_interface.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/kalman/tracelet_position_kalman.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/adaptive/one_euro_filter.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/adaptive/caramaschi_walking_kalman.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gps_validation_models.dart';
 import 'package:latlong2/latlong.dart';
 
@@ -48,6 +49,9 @@ enum GpsFilterAlgorithm {
 
   /// Official One Euro Python equations with metre-axis development calibration.
   oneEuro,
+
+  /// Caramaschi et al. (2024) independent 1D position/velocity filters.
+  caramaschiWalkingCv,
 }
 
 class GpsSmoothingService {
@@ -62,6 +66,8 @@ class GpsSmoothingService {
   );
   final _traceletCv = TraceletPositionKalman();
   final _oneEuro = OneEuroGpsFilter(aetronOneEuroParameters);
+  final _walkingKalman = CaramaschiWalkingKalman();
+  DateTime _walkingKalmanTime = _cartesianOrigin;
   DateTime _oneEuroTime = _cartesianOrigin;
   bool _oneEuroAnchored = false;
   int _traceletTimestampMs = 0;
@@ -111,14 +117,18 @@ class GpsSmoothingService {
                  enableShadowMode ?? kEnableGnssCorrectionShadowMode,
            );
 
-  /// Selects the common calibrated One Euro candidate for GPS workout modes.
-  /// Research comparators remain selectable explicitly via [algorithm].
+  /// The owner policy selects the published 1D Kalman for Walking. Running
+  /// smooths GNSS *speed* independently with RunningSpeedIir, and Cycling
+  /// keeps the accepted GNSS geometry for causal Haversine distance. Neither
+  /// mode may integrate velocity into an invented geographic route.
   factory GpsSmoothingService.forActivity(String activityType) {
     if (!kReleaseMode && const bool.hasEnvironment('FLOWFIT_GPS_FILTER_ALGO')) {
       return GpsSmoothingService();
     }
     return GpsSmoothingService(
-      algorithm: GpsFilterAlgorithm.oneEuro,
+      algorithm: activityType.toLowerCase() == 'walking'
+          ? GpsFilterAlgorithm.caramaschiWalkingCv
+          : GpsFilterAlgorithm.acceptedGnss,
       enableGnssCorrection: false,
       enableShadowMode: false,
     );
@@ -133,10 +143,16 @@ class GpsSmoothingService {
     GpsFilterAlgorithm.cartesianCv => 'cartesian_cv',
     GpsFilterAlgorithm.traceletCv => 'tracelet_cv_kalman_0f392370',
     GpsFilterAlgorithm.oneEuro => 'one_euro_m025_b0_d1',
+    GpsFilterAlgorithm.caramaschiWalkingCv => 'caramaschi_2024_1d_cv_q36_12_4',
   };
 
   /// Resets filter state (e.g. at workout start, mode flip, or after long GPS blackout)
   void reset() {
+    if (algorithm == GpsFilterAlgorithm.caramaschiWalkingCv) {
+      _walkingKalman.reset();
+      _walkingKalmanTime = _cartesianOrigin;
+      return;
+    }
     if (algorithm == GpsFilterAlgorithm.oneEuro) {
       _oneEuro.reset();
       _oneEuroTime = _cartesianOrigin;
@@ -217,6 +233,7 @@ class GpsSmoothingService {
         : _gpsDistance.distance(lastSmoothedRoutePoint, smoothedPoint);
     final shouldAppendRoutePoint =
         algorithm == GpsFilterAlgorithm.oneEuro ||
+        algorithm == GpsFilterAlgorithm.caramaschiWalkingCv ||
         resetAnchor ||
         gpsGapDurationSec > kGpsGapThresholdSec ||
         lastSmoothedRoutePoint == null ||
@@ -273,7 +290,14 @@ class GpsSmoothingService {
     if (resetAnchor ||
         previousSmoothedPoint == null ||
         gpsGapDurationSec > kGpsGapThresholdSec) {
-      if (algorithm == GpsFilterAlgorithm.oneEuro) {
+      if (algorithm == GpsFilterAlgorithm.caramaschiWalkingCv) {
+        reset();
+        _walkingKalman.update(
+          position: acceptedPoint,
+          capturedAt: _walkingKalmanTime,
+          reportedAccuracyMeters: accuracyMeters,
+        );
+      } else if (algorithm == GpsFilterAlgorithm.oneEuro) {
         reset();
         _oneEuro.update(acceptedPoint, _oneEuroTime);
         _oneEuroAnchored = true;
@@ -301,6 +325,21 @@ class GpsSmoothingService {
         );
       }
       return acceptedPoint;
+    }
+
+    if (algorithm == GpsFilterAlgorithm.caramaschiWalkingCv) {
+      if (!timeDeltaSec.isFinite || timeDeltaSec <= 0) {
+        return previousSmoothedPoint;
+      }
+      _walkingKalmanTime = _walkingKalmanTime.add(
+        Duration(microseconds: (timeDeltaSec * 1e6).round()),
+      );
+      return _walkingKalman.update(
+            position: acceptedPoint,
+            capturedAt: _walkingKalmanTime,
+            reportedAccuracyMeters: accuracyMeters,
+          ) ??
+          previousSmoothedPoint;
     }
 
     if (algorithm == GpsFilterAlgorithm.oneEuro) {

@@ -136,7 +136,7 @@ void main() {
   });
 
   testWidgets(
-    'Record uses the filtered GPS geometry for canonical distance and display',
+    'Cycling preserves accepted Haversine geometry and canonical distance',
     (tester) async {
       for (final (count, longitudeStep, speed) in [
         (2, .00004, 4.0),
@@ -192,13 +192,14 @@ void main() {
         expect(snapshot['distance_m'], closeTo(geometryMeters, 1e-6));
         expect(
           snapshot['distance_m'],
-          lessThan(
+          closeTo(
             Geolocator.distanceBetween(
               10,
               106,
               10,
               106 + (count - 1) * longitudeStep,
             ),
+            1e-5,
           ),
         );
         _writeCanonicalRecordFixture(worker);

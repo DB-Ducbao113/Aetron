@@ -81,12 +81,37 @@ class MethodReceiptIntegrity(unittest.TestCase):
 
 
 class DatasetContract(unittest.TestCase):
-    def test_seven_registry_members_and_provenance(self):
-        self.assertEqual(len(datasets.DATASET_IDS), 7)
+    def test_nine_registry_members_and_provenance(self):
+        self.assertEqual(len(datasets.DATASET_IDS), 9)
         for item in datasets.inventory(Path("/absent")):
             self.assertEqual(item["designation"], "EXPOSED_DEVELOPMENT")
             self.assertIs(item["independent_eligible"], False)
             self.assertEqual(item["status"], "MISSING")
+
+    def test_component_only_original_count_and_static_source_cannot_be_upgraded_to_workout(self):
+        for activity, module in [
+            ("walking", "indoor"),
+            ("stationary", "outdoor"),
+        ]:
+            candidate = {
+                "activity": activity,
+                "component_only": True,
+                "channels": {"gps": True, "native_steps": True},
+                "truth": {
+                    "distance_m": 0,
+                    "steps": 20,
+                    "indoor_reference_verified": True,
+                    "outdoor_reference_verified": True,
+                },
+                "events": [{"type": "gps", "timestamp_ms": 1000}],
+                "scoped_support": {
+                    "indoor_distance": "NOT_SUPPORTED",
+                    "outdoor_moving_distance": "NOT_SUPPORTED",
+                },
+            }
+            allowed, reason = cli._eligible(candidate, module)
+            self.assertFalse(allowed)
+            self.assertIn("SCOPED_COMPONENT_ONLY_NOT_SUPPORTED", reason)
 
     def test_event_timestamp_and_native_steps_units(self):
         self.assertEqual(datasets._event([1_234_567, "gps", 48, 16, 4, 1, 90, 200]),
@@ -191,6 +216,37 @@ class EngineBoundary(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "leaked"):
             cli._engine_view(record)
 
+    def test_channel_presence_is_projected_without_ground_truth_or_evidence_metadata(self):
+        record = self.fixture()
+        record["channels"]["gps"] = {
+            "available": True,
+            "origin": "phone_native",
+            "source_device_id": "phone-private",
+            "observer_evidence": {"reference_distance_m": 400.0},
+        }
+        record["channels"]["native_steps"] = {
+            "available": False,
+            "reason": "permission_denied",
+        }
+        original = deepcopy(record)
+        observed = cli._engine_view(record)
+        self.assertEqual(observed["channels"], {"gps": True, "native_steps": False})
+        self.assertNotIn("reference_distance_m", json.dumps(observed))
+        self.assertNotIn("phone-private", json.dumps(observed))
+        self.assertEqual(record, original)
+
+    def test_channel_label_key_and_nested_event_oracle_fail_closed(self):
+        record = self.fixture()
+        record["channels"]["truth_label"] = "indoor"
+        with self.assertRaisesRegex(ValueError, "leaked into channels"):
+            cli._engine_view(record)
+        del record["channels"]["truth_label"]
+        record["events"][0]["magnetometer"] = {
+            "x": 2.0, "ground_truth": "indoor",
+        }
+        with self.assertRaisesRegex(ValueError, "Nested/untrusted"):
+            cli._engine_view(record)
+
     def test_pinned_historical_engine_revision_declared(self):
         self.assertEqual(engine.REGISTRY["pre-thesis"], engine.PRE_PIN)
         self.assertIsNone(engine.REGISTRY["full-thesis"])
@@ -201,6 +257,19 @@ class EngineBoundary(unittest.TestCase):
         self.assertEqual(info["status"], "HISTORICAL_PRE_PROXY")
         with self.assertRaises(ValueError):
             engine.engine_info("invented-baseline", Path("."))
+
+    def test_dirty_current_engine_cannot_misattribute_uncommitted_dart_to_git_sha(self):
+        with mock.patch.object(
+            engine,
+            "_git",
+            side_effect=lambda checkout, *args: (
+                " M lib/features/workout/domain/services/gps_smoothing_service.dart"
+                if args[0] == "status"
+                else "e" * 40
+            ),
+        ):
+            with self.assertRaisesRegex(ValueError, "dirty"):
+                engine.engine_info("full-thesis", Path("."))
 
     def test_native_harness_uses_actual_dart_services(self):
         dart = engine._materialize_template(is_pre=False)

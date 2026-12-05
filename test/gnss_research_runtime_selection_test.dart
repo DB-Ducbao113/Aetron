@@ -17,9 +17,9 @@ void main() {
     const third = LatLng(10.00001, 106.00009);
     const reanchor = LatLng(10.01, 106);
     for (final (mode, name) in [
-      ('Walking', 'one_euro_m025_b0_d1'),
-      ('Running', 'one_euro_m025_b0_d1'),
-      ('Cycling', 'one_euro_m025_b0_d1'),
+      ('Walking', 'caramaschi_2024_1d_cv_q36_12_4'),
+      ('Running', 'accepted_gnss'),
+      ('Cycling', 'accepted_gnss'),
     ]) {
       final service = GpsSmoothingService.forActivity(mode);
       expect(service.algorithmName, name, reason: mode);

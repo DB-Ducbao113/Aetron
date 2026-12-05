@@ -1,10 +1,15 @@
-"""Seven already-audited historical source adapters for System Benchmark v1.
+"""Nine already-audited historical source adapters for System Benchmark v1.
 
 Sources remain in their existing ignored data directory. The original audit
 functions and manifests enforce archive membership and checksum integrity.
 Ground truth is returned only under session['truth']; every event is label-free.
 Normalized, untimed classification epochs use their original row order; no
 physical transition timing is inferred from that order.
+
+Oxford WPD author-device step counts and Hervanta S1 author-static GNSS are
+**component-only** evidence, not complete Record/native source-switch tests.
+Their raw timestamps and original provenance must not be upgraded to physical
+transition truth or mobile-native sensor callback timing.
 """
 
 from __future__ import annotations
@@ -32,7 +37,7 @@ import multisport  # noqa: E402
 
 DATASET_IDS = (
     "caramaschi", "tu-wien-walking", "tu-wien-cycling", "shl-running",
-    "ciod", "har-pmd", "advio",
+    "ciod", "har-pmd", "advio", "oxford-wpd", "hervanta",
 )
 TITLES = {
     "caramaschi": "Caramaschi",
@@ -42,11 +47,17 @@ TITLES = {
     "ciod": "CIOD",
     "har-pmd": "HAR-PMD",
     "advio": "ADVIO",
+    "oxford-wpd": "Oxford WPD",
+    "hervanta": "Hervanta",
 }
 MODULES = {
     "caramaschi": "outdoor", "tu-wien-walking": "outdoor",
     "tu-wien-cycling": "outdoor", "shl-running": "environment",
     "ciod": "environment", "har-pmd": "environment", "advio": "environment",
+    # These do not imply compatibility with the current host's indoor/native
+    # distance authority or outdoor exercise distance module.
+    "oxford-wpd": "indoor",
+    "hervanta": "outdoor",
 }
 REFERENCE_ENV = {0: "outdoor", 1: "indoor", 2: "outdoor",
                  3: "indoor", 4: "outdoor", 5: "indoor"}
@@ -109,14 +120,20 @@ def validate(data_root: Path) -> list[dict]:
             if observed.get("split") != "historical_exposed_development":
                 raise ValueError("Historical exposure split changed")
             for key in ("source_sha256", "source_md5", "normalized_source_sha256",
-                        "local_file_sha256", "local_shard_sha256"):
+                        "local_file_sha256", "local_shard_sha256",
+                        "verified_members", "excluded_corrupt_members"):
                 if key in previous and observed.get(key) != previous[key]:
                     raise ValueError(f"Source checksum or manifest mismatch: {key}")
+            if dataset_id == "oxford-wpd":
+                compatibility = "author_hardware_vs_reference_device_steps_only"
+            elif dataset_id == "hervanta":
+                compatibility = "author_static_s1_flp_false_distance_only"
+            else:
+                compatibility = ("scoped_real_gps" if MODULES[dataset_id] == "outdoor"
+                                 else "observed_features_only_no_native_workout_stream")
             results.append({**base, "status": "READY_SCOPED_EXPOSED",
                             "reason": "Checksum, source schema, reference and unit roster verified",
-                            "compatibility": (
-                                "scoped_real_gps" if MODULES[dataset_id] == "outdoor"
-                                else "observed_features_only_no_native_workout_stream"),
+                            "compatibility": compatibility,
                             "source_hash": observed.get("source_sha256") or
                             observed.get("source_md5") or observed.get("normalized_source_sha256")})
         except Exception as exc:
@@ -440,11 +457,216 @@ def _shl(data_root: Path):
                     sensor_provenance="SHL pinned raw motion/phone GNSS shard; no independently measured running distance")
 
 
+def _oxford_wpd(data_root: Path):
+    """Author's 12 Android walking recordings, **not** manual-step truth.
+
+    Validation README: columns 0..6 are elapsedRealtime nanoseconds, raw
+    acceleration XYZ, author's algorithm steps, reference *device* count and
+    Samsung S6 hardware counter count. We never replay the author's algorithm
+    as phone-native steps. Hardware counts are included only for files with an
+    observed positive change (user1 six traces are all zero). IMU row time is
+    the sampling time of the hardware-count *observation*, not the actual last
+    step's native SensorEvent timestamp; no fake capture start is generated.
+    """
+    root = data_root / "oxford_wpd_validation_20261118/validation"
+    records = sorted(root.glob("user*_*.csv"))
+    if len(records) != 12:
+        raise ValueError("Oxford WPD original 12-recording roster unavailable")
+    for file in records:
+        fields = file.stem.split("_")
+        if len(fields) != 3 or fields[0] not in ("user1", "user2"):
+            raise ValueError("Oxford WPD participant/placement file naming changed")
+        participant, placement, source_start = fields
+        if not source_start.isdigit():
+            raise ValueError("Oxford WPD original start identifier missing")
+        events = []
+        last_reference = first_reference = None
+        first_ns = previous_ns = None
+        first_hardware = last_hardware = None
+        has_hardware_change = False
+        with file.open(newline="", encoding="utf-8") as source:
+            for sample_index, row in enumerate(csv.reader(source)):
+                if len(row) != 7:
+                    raise ValueError(f"Oxford WPD 7-column original schema changed: {file.name}")
+                nanos = int(row[0])
+                if nanos <= 0 or (previous_ns is not None and nanos < previous_ns):
+                    raise ValueError(f"Oxford WPD invalid source clock: {file.name}")
+                if first_ns is None:
+                    first_ns = nanos
+                previous_ns = nanos
+                stamp_ms = round((nanos - first_ns) / 1_000_000)
+                accel = [_number(value) for value in row[1:4]]
+                if any(value is None for value in accel):
+                    raise ValueError(f"Oxford WPD invalid observed accelerometer: {file.name}")
+                events.append({
+                    "type": "imu", "timestamp_ms": stamp_ms,
+                    "sample_index": sample_index,
+                    "acceleration_mps2": accel,
+                    "time_basis": "source_elapsed_realtime_nanos_converted_to_relative_ms",
+                })
+                # Column 4 is the *author's algorithm output*, not a phone
+                # hardware sensor. Column 5 is evaluator-only reference.
+                if row[5]:
+                    reference = int(row[5])
+                    if reference < 0 or (last_reference is not None and reference < last_reference):
+                        raise ValueError(f"Oxford WPD reference-device counter regressed: {file.name}")
+                    if first_reference is None:
+                        first_reference = reference
+                    last_reference = reference
+                if row[6]:
+                    counter = int(row[6])
+                    if counter < 0 or (last_hardware is not None and counter < last_hardware):
+                        raise ValueError(f"Oxford WPD hardware count regressed: {file.name}")
+                    if first_hardware is None:
+                        first_hardware = counter
+                    if last_hardware is not None and counter != last_hardware:
+                        has_hardware_change = True
+                        events.append({
+                            "type": "steps", "timestamp_ms": stamp_ms,
+                            "sample_index": sample_index,
+                            "native_step_count": counter,
+                            # Co-logged count; original hardware event capture
+                            # timestamp is unknown and must not be fabricated.
+                            "sensor_capture_timestamp_ms": None,
+                            "time_basis": "observed_at_imu_row_not_native_sensor_event_time",
+                        })
+                    last_hardware = counter
+        if not events or first_reference is None or last_reference is None or \
+                last_reference <= first_reference:
+            raise ValueError(f"Oxford WPD reference-device series unavailable: {file.name}")
+        if not has_hardware_change:
+            # No positive hardware evidence: a constant zero must never be
+            # interpreted as measured Android native zero steps.
+            events = [event for event in events if event["type"] != "steps"]
+        reference_delta = last_reference - first_reference
+        record = _session(
+            "oxford-wpd", f"oxford-wpd/{file.stem}", "walking",
+            group_id=f"oxford-wpd/{participant}", participant_id=participant,
+            recording_id=file.stem, device_id="Samsung S6",
+            platform="android",
+            channels={"gps": False, "gps_accuracy": False,
+                      "imu": True, "native_steps": has_hardware_change,
+                      "native_distance": False},
+            events=events,
+            truth={"distance_m": None, "steps": reference_delta,
+                   "steps_reference_kind": "author_ground_truth_device_not_manual",
+                   "indoor_reference_verified": False,
+                   "environment_labels": [], "transitions": []},
+            reference_provenance="Oxford WPD pinned publisher validation CSV column 5; "
+                                 "independent reference *device* count, not manual footfalls",
+            sensor_provenance="Oxford WPD original Samsung S6 elapsedRealtime IMU and "
+                              "author-logged HW counter column 6; not a captured "
+                              "Android TYPE_STEP_COUNTER SensorEvent; algorithm column 4 excluded")
+        record["component_only"] = True
+        record["scoped_support"] = {
+            "reference_device_step_count": "COMPONENT_ONLY" if has_hardware_change
+                                           else "NOT_SUPPORTED",
+            "outdoor_distance": "NOT_SUPPORTED",
+            "indoor_distance": "NOT_SUPPORTED",
+            "independent_manual_steps": "NOT_SUPPORTED",
+            "physical_transitions": "NOT_TESTED",
+        }
+        record["source_device_placement"] = placement
+        yield record
+
+
+def _hervanta_s1(data_root: Path):
+    """Three Android GNSSLogger open-sky *stationary* 60-second source windows.
+
+    Original S1 is stationary rather than an observed walking/running workout.
+    Its author-stated zero travelled metres are a stationary *context* reference,
+    not a measured wheel distance. Never label S1 motion as walking or imply
+    manually timestamped transitions, native steps or OS lifecycle callbacks.
+    """
+    archive = data_root / "grenier_hervanta_20261130/hervanta-selected.zip"
+    devices = {"GooglePixel7": "Google Pixel 7",
+               "OnePlusNord2": "OnePlus Nord 2",
+               "SamsungA52": "Samsung A52"}
+    with ZipFile(archive) as packed:
+        root = "Android_GNSS_Dataset_Hervanta/S1_static/raw/"
+        members = sorted(name for name in packed.namelist()
+                         if name.startswith(root) and name.endswith(".txt"))
+        selected = {}
+        for device in devices:
+            matches = [name for name in members
+                       if name.rsplit("/", 1)[-1].startswith(f"log_{device}_")]
+            if len(matches) != 1:
+                raise ValueError(f"Hervanta selected S1 phone source missing: {device}")
+            selected[device] = matches[0]
+        for key, name in selected.items():
+            first_ms = previous_ms = None
+            fixes = []
+            with packed.open(name) as raw:
+                for row in raw:
+                    if not row.startswith(b"Fix,FLP,"):
+                        continue
+                    cells = row.decode("utf-8").strip().split(",")
+                    if len(cells) < 9:
+                        raise ValueError(f"Hervanta FLP record truncated: {name}")
+                    capture_ms = int(cells[8])
+                    if first_ms is None:
+                        first_ms = capture_ms
+                    if capture_ms < first_ms or (
+                            previous_ms is not None and capture_ms < previous_ms):
+                        raise ValueError(f"Hervanta S1 FLP capture-time reversal: {name}")
+                    if capture_ms > first_ms + 60_000:
+                        break
+                    latitude, longitude = _number(cells[2]), _number(cells[3])
+                    accuracy = _number(cells[6])
+                    if (latitude is None or longitude is None or
+                            not -90 <= latitude <= 90 or
+                            not -180 <= longitude <= 180 or
+                            accuracy is None or accuracy <= 0):
+                        raise ValueError(f"Hervanta S1 invalid observed location/accuracy: {name}")
+                    previous_ms = capture_ms
+                    fixes.append({
+                        "type": "gps", "timestamp_ms": capture_ms - first_ms,
+                        "sample_index": len(fixes),
+                        "latitude": latitude, "longitude": longitude,
+                        "horizontal_accuracy_m": accuracy,
+                        "speed_mps": _number(cells[5]),
+                        "heading_deg": _number(cells[7]),
+                        "altitude_m": _number(cells[4]),
+                        "time_basis": "original_FLP_UnixTimeMillis_relative_to_first_fix",
+                    })
+            if len(fixes) < 60 or fixes[-1]["timestamp_ms"] < 59_000:
+                raise ValueError(f"Hervanta S1 60-second captured GNSS window incomplete: {name}")
+            stamp = name.rsplit("/", 1)[-1].split("_")[-1].removesuffix(".txt")
+            date = stamp[:8]  # Author's original GNSSLogger recording date.
+            session = _session(
+                "hervanta", f"hervanta-s1/{key}/{stamp}", "stationary",
+                group_id=f"hervanta-s1/{date}", participant_id=None,
+                recording_id=stamp, device_id=devices[key], platform="android",
+                reference_tier="publisher_open_sky_static_s1",
+                channels={"gps": True, "gps_accuracy": True, "imu": False,
+                          "native_steps": False, "native_distance": False},
+                events=fixes,
+                truth={"distance_m": 0.0, "steps": None,
+                       "distance_reference_kind": "publisher_static_scenario_not_wheel",
+                       "indoor_reference_verified": False,
+                       "environment_labels": [], "transitions": []},
+                reference_provenance="Hervanta GNSSLogger original S1 stationary open-sky "
+                                     "scenario; nominal zero travel, no surveyed wheel course",
+                sensor_provenance="Hervanta original Android GNSSLogger Fix,FLP "
+                                  "timestamped latitude/longitude/AccuracyMeters, "
+                                  "first real 60 seconds; no observed native counter")
+            session["component_only"] = True
+            session["scoped_support"] = {
+                "stationary_false_gps_distance": "COMPONENT_ONLY",
+                "outdoor_moving_distance": "NOT_SUPPORTED",
+                "indoor_distance": "NOT_SUPPORTED",
+                "native_steps": "NOT_SUPPORTED",
+                "physical_transitions": "NOT_TESTED",
+            }
+            yield session
+
+
 LOADERS = {
     "caramaschi": _caramaschi, "tu-wien-walking": _tu_walking,
     "tu-wien-cycling": _tu_cycling, "shl-running": _shl,
     "ciod": _ciod, "har-pmd": lambda data_root: _normalized_epoch(data_root, "har-pmd"),
     "advio": lambda data_root: _normalized_epoch(data_root, "advio"),
+    "oxford-wpd": _oxford_wpd, "hervanta": _hervanta_s1,
 }
 
 

@@ -421,3 +421,18 @@ gates have separate deterministic tests; no synthetic source is used to
 install a threshold or Android metres. This remains a research branch only:
 no Field Evaluation, untouched independent System Benchmark scoring,
 production merge or deployment has been performed.
+
+## Owner-directed final-core methods (2026-12-05)
+
+The [final-core receipt](ADAPTIVE_FINAL_CORE_CHECKPOINT.md) implements the
+owner's distinct GPS mode selection after the earlier One Euro development
+checkpoint: Walking Caramaschi independent position/velocity Kalman filters,
+Running native-speed-only IIR (separate accepted GNSS distance geometry),
+Cycling admitted GNSS/Haversine, and the optional **not-yet-activated**
+Pratama height-ratio Android Walking estimator. These changes do not
+supersede the independent native capture/provenance and client/worker
+requirements for Android motion distance. The nine scoped exposed benchmark
+groups include Oxford WPD and Hervanta without promoting their component
+evidence into field reference truth. The original One Euro path remains an
+explicit research comparator, not the new default. Earlier GPS development
+scores in this document apply only to their own pinned revision.

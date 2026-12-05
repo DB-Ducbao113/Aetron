@@ -15,6 +15,7 @@ import 'package:fitness_exercise_application/features/workout/domain/repositorie
 import 'package:fitness_exercise_application/features/workout/domain/constants/workout_processing_contract.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gps_pipeline.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/adaptive/adaptive_distance_ledger.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/adaptive/running_speed_iir.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gps_raw_signal_continuity.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gps_smoothing_service.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gps_validation_models.dart';
@@ -176,6 +177,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
   late final Stopwatch _pauseStopwatch = _clock.stopwatch();
 
   final _speedSamples = Queue<double>();
+  final _runningSpeedIir = RunningSpeedIir();
   static const int _speedWindowSize = 12;
 
   double _weightKg = kMeasurementDefaultFallbackWeightKg;
@@ -870,6 +872,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     final stepService = _ref.read(stepTrackingServiceProvider);
     _sensorController.resumeStepTracking(stepService);
     _speedSamples.clear();
+    _runningSpeedIir.reset();
     _stationaryDistanceFixAt = null;
     _motionAccounting.clearStationaryAnchor();
     _shouldResetGpsAnchorOnResume = true;
@@ -1215,6 +1218,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     _gpsPipeline.reset();
     _lastRouteSnapshotTime = null;
     _speedSamples.clear();
+    _runningSpeedIir.reset();
     _lastAcceptedPositionTime = null;
     _stationaryDistanceFixAt = null;
     _motionAccounting.clearStationaryAnchor();
@@ -2194,6 +2198,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     );
     _stationaryDistanceFixAt = position.timestamp;
     _speedSamples.clear();
+    _runningSpeedIir.reset();
     return true;
   }
 
@@ -2217,6 +2222,12 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     if (recoveringFromSteps) {
       shouldAddDistance = false;
       shouldBreakRouteForDisplay = true;
+    }
+    if (shouldBreakRouteForDisplay ||
+        recoveringFromSteps ||
+        gpsGapDurationSec > GpsSmoothingService.kGpsGapThresholdSec) {
+      // No Running speed memory may span an unmeasured route/source epoch.
+      _runningSpeedIir.reset();
     }
     final lastRoutePoint = _gpsPipeline.filteredRoutePoints.isNotEmpty
         ? _gpsPipeline.filteredRoutePoints.last
@@ -2267,11 +2278,28 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
           isStationaryByGps: smoothingUpdate.isStationary,
         );
     if (shouldAddDistance && candidateSpeedKmh > 0) {
-      _addSpeedSample(candidateSpeedKmh);
+      if (state.activityType.toLowerCase() == 'running') {
+        final observedSpeedMs = _runningSpeedIir.update(
+          speedMetersPerSecond: position.speed,
+          horizontalAccuracyMeters: position.accuracy,
+          capturedAt: position.timestamp,
+        );
+        if (observedSpeedMs != null) {
+          // The native speed IIR is display telemetry only. It never enters
+          // Haversine distance, canonical ledger, or segment ownership.
+          _speedSamples
+            ..clear()
+            ..addLast(observedSpeedMs * 3.6);
+        }
+      } else {
+        _addSpeedSample(candidateSpeedKmh);
+      }
     }
     final displayRoutePoint = shouldBreakRouteForDisplay
         ? routeCandidate
-        : _gpsSmoothingService.algorithm == GpsFilterAlgorithm.oneEuro &&
+        : (_gpsSmoothingService.algorithm == GpsFilterAlgorithm.oneEuro ||
+                  _gpsSmoothingService.algorithm ==
+                      GpsFilterAlgorithm.caramaschiWalkingCv) &&
               !shouldAddDistance
         ? state.smoothedCurrentLatLng ?? smoothingUpdate.smoothedPoint
         : smoothingUpdate.smoothedPoint;
@@ -2280,7 +2308,9 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     // accounting and display. Legacy research comparators keep their baseline.
     final filteredAnchor = state.smoothedCurrentLatLng;
     var distanceDelta = shouldAddDistance
-        ? _gpsSmoothingService.algorithm == GpsFilterAlgorithm.oneEuro &&
+        ? (_gpsSmoothingService.algorithm == GpsFilterAlgorithm.oneEuro ||
+                      _gpsSmoothingService.algorithm ==
+                          GpsFilterAlgorithm.caramaschiWalkingCv) &&
                   filteredAnchor != null
               ? Geolocator.distanceBetween(
                   filteredAnchor.latitude,
@@ -2318,7 +2348,9 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
         distanceDelta = 0;
         // A rejected capture span must also break the stored display geometry.
         // It cannot create a chord which the canonical ledger did not own.
-        if (_gpsSmoothingService.algorithm == GpsFilterAlgorithm.oneEuro) {
+        if (_gpsSmoothingService.algorithm == GpsFilterAlgorithm.oneEuro ||
+            _gpsSmoothingService.algorithm ==
+                GpsFilterAlgorithm.caramaschiWalkingCv) {
           shouldBreakRouteForDisplay = true;
         }
       }
@@ -2519,6 +2551,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
         _lastModeFlipTime = now;
         _shouldResetGpsAnchorOnResume = true;
         _speedSamples.clear();
+        _runningSpeedIir.reset();
         state = state.copyWith(
           trackingMode: kOutdoorMode,
           recordingSource: 'gps',

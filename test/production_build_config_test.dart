@@ -26,15 +26,15 @@ void main() {
     expect(kEnableGpsQualityGateShadowMode, isFalse);
     expect(
       GpsSmoothingService.forActivity('walking').algorithmName,
-      'one_euro_m025_b0_d1',
+      'caramaschi_2024_1d_cv_q36_12_4',
     );
     expect(
       GpsSmoothingService.forActivity('running').algorithmName,
-      'one_euro_m025_b0_d1',
+      'accepted_gnss',
     );
     expect(
       GpsSmoothingService.forActivity('cycling').algorithmName,
-      'one_euro_m025_b0_d1',
+      'accepted_gnss',
     );
   });
 }

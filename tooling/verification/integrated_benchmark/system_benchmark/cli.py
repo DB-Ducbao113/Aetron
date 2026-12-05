@@ -29,6 +29,8 @@ DATASET_MODULES = {
     "ciod": "environment",
     "har-pmd": "environment",
     "advio": "environment",
+    "oxford-wpd": "indoor",
+    "hervanta": "outdoor",
 }
 METHOD = {
     "version": BENCHMARK_VERSION,
@@ -119,6 +121,28 @@ def _engine_view(session: dict) -> dict:
         "native_step_count", "native_distance_m",
         "sensor_capture_timestamp_ms",
     }
+    safe_channel_keys = {
+        "gps", "location", "gnss", "gps_accuracy", "native_steps",
+        "native_step_count", "native_distance", "imu", "ambient_lux",
+        "magnetic_magnitude", "magnetic_variance", "telephony_lte",
+        "proximity", "pressure", "acceleration", "gyroscope",
+    }
+    raw_channels = session.get("channels") or {}
+    if not isinstance(raw_channels, dict):
+        raise ValueError("Native channel provenance must be a mapping")
+    if any(("truth" in str(k).lower() or "reference" in str(k).lower()
+            or "label" in str(k).lower()) for k in raw_channels):
+        raise ValueError("Reference/ground-truth key leaked into channels")
+    # The native engine only needs presence, not evidence IDs, observers,
+    # references or arbitrary metadata. Keep original provenance in the
+    # evaluator-side source session. Never forward a nested unrestricted map.
+    observed_channels = {}
+    for key in safe_channel_keys & raw_channels.keys():
+        value = raw_channels[key]
+        available = value.get("available") if isinstance(value, dict) else value
+        if not isinstance(available, bool):
+            raise ValueError(f"Native channel {key} must declare boolean availability")
+        observed_channels[key] = available
     events = session.get("events", [])
     if not isinstance(events, list):
         raise ValueError("Normalized events must be a list")
@@ -130,6 +154,14 @@ def _engine_view(session: dict) -> dict:
                 "label" in k.lower()) for k in event):
             raise ValueError("Reference/ground-truth key leaked into engine event")
         observed = {key: event[key] for key in safe_event_keys if key in event}
+        # Do not allow reference-bearing nested structures behind an otherwise
+        # safe outer key (e.g. event.magnetometer={"truth": ...}).
+        for key, value in observed.items():
+            if isinstance(value, dict) or (
+                isinstance(value, (list, tuple)) and
+                any(isinstance(part, (dict, list, tuple)) for part in value)
+            ):
+                raise ValueError(f"Nested/untrusted engine observation: {key}")
         observed["type"] = {
             "native_steps": "steps", "pedometer": "steps",
             "location": "gps", "gnss": "gps",
@@ -147,7 +179,7 @@ def _engine_view(session: dict) -> dict:
         "session_id": opaque_id,
         "activity": session["activity"],
         "events": sanitized,
-        "channels": session.get("channels", {}),
+        "channels": observed_channels,
         "platform": session.get("platform"),
     }
 
@@ -185,6 +217,17 @@ def _channel_available(channels: dict, *names: str) -> bool:
 
 
 def _eligible(session: dict, module: str) -> tuple[bool, str]:
+    # Oxford has author reference-device steps, not observed manual steps or
+    # trustworthy native event-capture time. Hervanta has an author-named
+    # stationary scene, not a measured exercise course. They remain explicit
+    # component diagnoses in the nine-group roster, not full thesis endpoints.
+    if session.get("component_only") is True:
+        reason = (session.get("scoped_support") or {}).get(
+            "indoor_distance" if module == "indoor" else
+            "outdoor_moving_distance" if module == "outdoor" else module,
+            "NOT_SUPPORTED",
+        )
+        return False, f"SCOPED_COMPONENT_ONLY_{reason}"
     truth = session.get("truth") or {}
     channels = session.get("channels") or {}
     if module == "outdoor":
@@ -386,7 +429,13 @@ def run_command(args) -> int:
             for module in modules:
                 eligible, reason = _eligible(session, module)
                 if not eligible:
-                    docs.append(_status_row(session, module, "NOT_TESTED", reason))
+                    docs.append(_status_row(
+                        session,
+                        module,
+                        "NOT_SUPPORTED" if reason.startswith("SCOPED_COMPONENT_ONLY_")
+                        else "NOT_TESTED",
+                        reason,
+                    ))
                 elif session["session_id"] in failures:
                     docs.append(_status_row(session, module, "ENGINE_FAILURE",
                                             failures[session["session_id"]]))
