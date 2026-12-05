@@ -1,0 +1,74 @@
+{
+  "task": "SC-A4",
+  "date": "2026-12-05",
+  "owner": "Agent A",
+  "coordinated_with": "Agent B (SC-B3 WP-12 platform motion contract)",
+  "evaluated_runtime_sha": "fa735368f82cff585f20645918f6b305e7409467",
+  "baseline_sync_sha": "59b5738",
+  "runtime_code_modified_by_sc_a4": false,
+  "candidate_status": "DEVELOPMENT CANDIDATE - NOT FROZEN",
+  "g08_verdict": "FAIL",
+  "protected_evaluation_opened": false,
+  "protected_payloads_opened": 0,
+  "benchmark_1b_status": "SEALED",
+  "benchmark_2_status": "NOT TESTED",
+  "main_branch_touched": false,
+  "platform_contract_evaluated": {
+    "plugin": "ios/Runner/AetronMotionActivityPlugin.swift",
+    "dart_service": "lib/features/workout/domain/services/motion_activity_evidence_service.dart",
+    "official_sources": [
+      "https://developer.apple.com/documentation/coremotion/cmmotionactivity",
+      "https://developer.apple.com/documentation/coremotion/cmmotionactivitymanager/startactivityupdates(to:withhandler:)",
+      "https://developer.apple.com/documentation/coremotion/cmmotionactivitymanager/authorizationstatus()"
+    ],
+    "key_constraints": [
+      "Foreground active state only (willResignActive stops updates and emits available=false reason=inactive)",
+      "No suspended history backfill",
+      "Coarse uncalibrated ordinal confidence {0, 1, 2} without published slow-walking recall or stationary-shake specificity",
+      "Non-exclusive overlapping boolean flags (stationary+locomotion abstains; stationary+automotive supported per Apple docs)",
+      "Absent from Android and offline host IMU benchmarks (ShakeUnlock, OxfordWPD, Cambridge, PedEval)"
+    ]
+  },
+  "dependency_decisions": [
+    {
+      "id": "DEP-A4-01",
+      "scope": "WP-05 / WP-12 prospective contiguous admitted GNSS edges",
+      "status": "LOCKED_SELECTION",
+      "eligible": true,
+      "decision": "Retain fa73536 scoped GNSS-edge suppression as implemented; abstain on seeds, gaps, route resets, 78ed461 recovery, overlapping locomotion, unknown, all-false, and inactive/denied/stream errors.",
+      "remaining_blocker": "Physical iPhone stationary GNSS-edge specificity/sensitivity remains Benchmark 2 DEVICE_EVIDENCE."
+    },
+    {
+      "id": "DEP-A4-02",
+      "scope": "WP-09 false-motion step suppression & WP-07 / WP-08 step counts",
+      "status": "BLOCKED",
+      "repository_tracker_status": "OPEN_SELECTION",
+      "eligible": false,
+      "decision": "Reject Apple CMMotionActivity as a WP-09 step-count suppressor; preserve locked Forest Oak (WP-07) and OS Running counter (WP-08) step authority unmodified.",
+      "rejection_reasons": [
+        "Temporal/causal mismatch against indivisible 10s Forest Oak bout intervals and delayed native OS cumulative step batches",
+        "Foreground-only availability invalidates suppression whenever workout runs screen-locked or backgrounded",
+        "Cannot filter by confidence or dwell without inventing unsourced scientific thresholds (prohibited)",
+        "Risks dropping legitimate slow walking steps and delayed native batches",
+        "Unavailable on Android and offline host ShakeUnlock/OxfordWPD/Cambridge/PedEval datasets"
+      ],
+      "remaining_blocker": "G08 = FAIL retained honestly; SmartStep/ADI/Khedr blocked; native CMPedometer nuisance suppression requires Benchmark 2 DEVICE_EVIDENCE."
+    },
+    {
+      "id": "DEP-A4-03",
+      "scope": "WP-10 cadence & WP-11 step length / step distance",
+      "status": "LOCKED_SELECTION",
+      "eligible": false,
+      "decision": "Reject CMMotionActivity override on WP-10 cadence arithmetic/states and WP-11 Pratama Eq. 3 / apple_cmpedometer_distance / unavailable lanes; keep strict isolation."
+    },
+    {
+      "id": "DEP-A4-04",
+      "scope": "Full WP-12 Auto-Pause & WP-14 step_fallback / 78ed461 recovery",
+      "status": "PARTIALLY_LOCKED",
+      "eligible": false,
+      "decision": "Reject CMMotionActivity for triggering isAutoPaused or blocking step_fallback / 78ed461 GNSS recovery; preserve existing engineering Auto-Pause timers and fa73536 pause/resume lifecycle cleanup."
+    }
+  ],
+  "verification_test": "test/sc_a4_shared_motion_dependency_test.dart",
+  "unblocks": "SC-A3 (single coordinated Benchmark 1A characterization)"
+}

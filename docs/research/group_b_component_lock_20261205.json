@@ -191,6 +191,11 @@
       "id": "DEP-B4",
       "relation": "WP-07/08 + WP-14 (Handover & Zero-Step Distance Ticks) -> WP-11 (Native Distance Continuity)",
       "contract": "Walking aux->OS stream handover (2073864) preserves baseline without reset; deltaSteps==0 ticks with positive nativeDistanceDeltaMeters credit apple_cmpedometer_distance in Running and profile-less Walking; Cycling excludes step counts and native distance."
+    },
+    {
+      "id": "DEP-B5",
+      "relation": "WP-12 (Apple foreground CMMotionActivity at fa73536) -X-> Group B (WP-07/08/09/10/11) & WP-14 step_fallback / Auto-Pause (SC-A4)",
+      "contract": "Scoped foreground CMMotionActivity applies only to contiguous prospective admitted GNSS edges; isolated from WP-07/08 step counts, WP-09 no-GNSS nuisance (G08=FAIL retained), WP-10 cadence, WP-11 step distance, step_fallback Auto-Pause, and 78ed461 GNSS recovery. Verified in docs/research/SC_A4_SHARED_MOTION_DEPENDENCY_20261205.md and test/sc_a4_shared_motion_dependency_test.dart."
     }
   ]
 }
