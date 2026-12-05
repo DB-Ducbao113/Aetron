@@ -825,6 +825,12 @@
             "publisher_last_modified": null
           }
         ]
+      },
+      "final_scoped_selection": {
+        "manifest": "FINAL_DATASET_SELECTION.json",
+        "selected": true,
+        "independent_distance_error_supported": false,
+        "acquisition_scope": "one original mixed Android smartphone recording, exact ZIP member CRC and SHA-256"
       }
     },
     {
@@ -1117,7 +1123,13 @@
       "observations": "real workout GPS, speed and sport type",
       "reference": "no verified independent reference distance",
       "scope": "long-session robustness where recorded inputs match",
-      "blocker": "rights, archive, provenance and quality fields unverified; no MAPE accuracy claims"
+      "blocker": "rights, archive, provenance and quality fields unverified; no MAPE accuracy claims",
+      "final_scoped_selection": {
+        "manifest": "FINAL_DATASET_SELECTION.json",
+        "selected": true,
+        "independent_distance_error_supported": false,
+        "acquisition_scope": "bounded raw prefix"
+      }
     }
   ],
   "latest_search": {
@@ -1133,5 +1145,17 @@
       "FITREC"
     ],
     "notes": "Public source metadata and selected author documentation checked; no new archive bytes or independent membership verified. WHU driving-only dataset excluded as non-fitness; Running GNSS paired phone+independent reference gap persists."
+  },
+  "final_owner_policy": {
+    "date": "2026-12-05",
+    "approved_scoped_groups": 9,
+    "selection_manifest": "FINAL_DATASET_SELECTION.json",
+    "screening_complete": true,
+    "further_screening": false,
+    "independent_public_holdout_required": false,
+    "algorithm_superiority_required": false,
+    "complete_coverage_required": false,
+    "unsupported_metric_status": "NOT_SUPPORTED",
+    "physical_field_evaluation_is_primary": true
   }
 }

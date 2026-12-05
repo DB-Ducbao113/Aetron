@@ -3,4 +3,4 @@
 Benchmark evaluators do not implement production tracking algorithms.
 """
 
-BENCHMARK_VERSION = "1.0.1"
+BENCHMARK_VERSION = "1.1.0"

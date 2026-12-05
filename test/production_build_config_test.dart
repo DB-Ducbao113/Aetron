@@ -26,15 +26,15 @@ void main() {
     expect(kEnableGpsQualityGateShadowMode, isFalse);
     expect(
       GpsSmoothingService.forActivity('walking').algorithmName,
-      'one_euro_m025_b0_d1',
+      'caramaschi_1d_causal_adaptation_v1',
     );
     expect(
       GpsSmoothingService.forActivity('running').algorithmName,
-      'one_euro_m025_b0_d1',
+      'adaptive_iir_speed_butterworth_v1',
     );
     expect(
       GpsSmoothingService.forActivity('cycling').algorithmName,
-      'one_euro_m025_b0_d1',
+      'lissner_huber_causal_quality_subset_v1',
     );
   });
 }

@@ -60,6 +60,17 @@ class DataRootDiscovery(unittest.TestCase):
 
 
 class MethodReceiptIntegrity(unittest.TestCase):
+    def test_frozen_engine_rejects_changed_runtime_source(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            receipt = root / "docs/research/FINAL_ENGINE_FREEZE.json"
+            receipt.parent.mkdir(parents=True)
+            receipt.write_text(json.dumps({"runtime_commit": "a"*40, "configuration": {}}))
+            with mock.patch.object(engine, "_git", side_effect=lambda _, *args:
+                                   "lib/changed.dart" if args[0] == "diff" else ""):
+                with self.assertRaisesRegex(ValueError, "Frozen engine source differs"):
+                    engine.engine_info("full-thesis", root)
+
     def test_scoring_receipt_covers_cli_field_reporting_and_source_adapters(self):
         expected = {"cli.py", "field_evaluation.py", "reporting.py",
                     "evaluation.py", "engine_replay.dart.in", "datasets.py"}
@@ -81,8 +92,9 @@ class MethodReceiptIntegrity(unittest.TestCase):
 
 
 class DatasetContract(unittest.TestCase):
-    def test_seven_registry_members_and_provenance(self):
-        self.assertEqual(len(datasets.DATASET_IDS), 7)
+    def test_nine_registry_members_and_provenance(self):
+        self.assertEqual(len(datasets.TITLES), 9)
+        self.assertEqual(len(datasets.DATASET_IDS), 12)
         for item in datasets.inventory(Path("/absent")):
             self.assertEqual(item["designation"], "EXPOSED_DEVELOPMENT")
             self.assertIs(item["independent_eligible"], False)
@@ -240,11 +252,11 @@ class ResultsAndComparison(unittest.TestCase):
         self.assertEqual(reporting._grouped_metric(rows, "distance.mae_m"),
                          (10, 1, 1))
 
-    def test_missing_metrics_remain_not_tested(self):
+    def test_missing_metrics_remain_not_supported(self):
         table = reporting.metric_table([self.record("a", 15)])
         self.assertEqual(len(table), 11)
         by_label = {row["label"]: row for row in table}
-        self.assertEqual(by_label["Outdoor Running MAPE"]["status"], "NOT_TESTED")
+        self.assertEqual(by_label["Outdoor Running MAPE"]["status"], "NOT_SUPPORTED")
         self.assertIsNone(by_label["Environment macro F1"]["value"])
 
     def test_immutable_run_result_and_file_types(self):

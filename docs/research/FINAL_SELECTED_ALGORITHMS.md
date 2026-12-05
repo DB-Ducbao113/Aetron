@@ -1,58 +1,18 @@
-# Final selected algorithms on the `ekf` branch
+# Final selected methods — 2026-12-05
 
-These adopted defaults are the controls for the subsequent exhaustive search. Its [execution checkpoint](EXHAUSTIVE_CONFIGURATION_RESULTS.md) preserves this build and report while new selection is unresolved.
+The owner’s final core brief supersedes the historical AEKF/One Euro selection. These methods are fixed for scoped AETRON System Benchmark execution. Scores do not reselect them. Production release and physical efficacy are separate decisions.
 
-Record selects the activity's live GNSS display estimator at session start. The finalizer selects the offline display interpolator using the same activity. The [frozen development manifest](global_system_development_selection.json) supplies the selected settings. This adoption applies to the research integration branch.
+| Component | Selected method and scientific rationale | Actual parameters / adaptation | Implementation | Verification / evaluation |
+|---|---|---|---|---|
+| Outdoor Walking | [Caramaschi 2024 §3.3](https://doi.org/10.3390/s24082632), two independent position/velocity Kalman filters | Published Q=[[36,12],[12,4]], H=[1,0], R=reported accuracy². Aetron metre projection, P0=diag(R,4), zero initial velocity; causal latest observation at >=1 s, actual elapsed dt, no backward resampling. These unresolved original conventions are documented adaptations. | `selected_outdoor_filters.dart`: `CaramaschiAxis`, `CaramaschiWalkingFilter`; `GpsSmoothingService.forActivity` | Independent hand-calculated update; Record/final/Isar/worker fixtures; wheel/RTK scoped benchmark |
+| Outdoor Running | [Sensors 2023 §§5–6](https://doi.org/10.3390/s23052678), two cascaded second-order IIR speed filters | Numeric coefficients absent from paper. Explicit Aetron Butterworth biquads, 0.1 Hz cutoff capped below Nyquist for observed dt, 3 km/h observed pace-change reset. Backward-rectangle speed integration once per owned interval. No invented satellite/acceleration channels, no simultaneous coordinate-distance accumulation. | `AdaptiveIirRunningSpeed`; activity-selected service; Record distance ledger | Constant-speed/stop/missing/gap tests; repeated coordinates [3,3,3] ->6m and [3,0,3] ->3m in real Dart and Record. Public running distance error only with an independent reference. |
+| Outdoor Cycling | [Lißner & Huber §3.3](https://doi.org/10.1186/s12544-020-00462-2), causal quality subset | Reject reported speed>25m/s or accuracy>50m; existing causal acquisition/kinematic validation retained; Haversine sphere radius6378137m. Offline Gaussian smoothing excluded. No native-step or environment path. | `WorkoutTrackingEngine.evaluateGpsUpdate`, activity-selected service, Record | Threshold/admission, source exclusion, route/accounting parity; TU Wien RTK benchmark |
+| Steps | [Apple CMPedometer](https://developer.apple.com/documentation/coremotion/cmpedometer), [Android TYPE_STEP_COUNTER](https://developer.android.com/reference/android/hardware/Sensor#TYPE_STEP_COUNTER) | Actual native cumulative counter; no selected custom IMU detector | Native adapters, `StepTrackingService` | Capture/reset/pause tests; Oxford hardware/reference-device scoped comparison; physical native accuracy NOT_TESTED |
+| Indoor Walking | [Pratama 2012 Eq.3](https://doi.org/10.1109/ICSEngT.2012.6339316) / native iOS distance | Android male0.415H/female0.413H, H metres, no default height/gender and no clamp. Population estimate, not personal measurement. iOS uses actual CMPedometer metre spans. | `ResearchWalkingStepLength.pratamaMeters`, `NativeStepDistanceAuthority`, exclusive ledger | Real Record Android GNSS-outage integration; iOS capture-span regressions; unsupported independent indoor distance NOT_SUPPORTED |
+| Indoor Running | Measured reference distance/native count; native iOS distance | Android profile from existing measured calibration workflow, device/person/placement/gait bound. No universal coefficient. Missing profile unavailable. iOS missing native metres unavailable. | `android_step_distance_calibration.dart`, typed `androidRunningCalibrationProvider`, native authority | Existing calibration tests and native lane/pause/reset integration; physical profile pending |
+| Environment | [IODetector](https://doi.org/10.1145/2426656.2426668), [SUNS](https://doi.org/10.3390/rs14205263), adapted corroborated rules | Indoor/Outdoor/Uncertain, Walking/Running only. Original daylight2000lux needs independent corroboration; missing/conflicting/stale/uncalibrated cues abstain. No invented magnetic/GPS thresholds. Device-calibrated rules are supported; no physical calibration is installed by this run. | `RuleBasedEnvironmentClassifier`, existing temporal features/acquisition/controller | Freshness/conflict/calibration tests; labeled dataset benchmark reports abstentions honestly |
+| Switching / metrics | Existing exclusive interval accounting, canonical application contract | One owner per captured span; capture/receipt boundaries, no backfill or gap chords; uncalibrated Running unavailable | `AdaptiveDistanceLedger`, `WorkoutMotionAccounting`, Record/finalizer, adaptive worker contract | Real Record -> final -> Isar -> worker JSON -> Deno canonical checks; physical transitions NOT_TESTED |
 
-| Activity | Live GNSS display | Offline display reconstruction | Step and distance ownership |
-| --- | --- | --- | --- |
-| Walking | Accepted GNSS coordinates with a stationary marker hold | Fritsch–Carlson S2 monotone cubic | GNSS-first accepted edges. The causal Forest Oak adapter with operating-system counter fallback supplies authorized steps. Existing source cadence and Renaudin height–frequency step-length estimator retain their fallbacks. |
-| Running | Four-state heading adaptive extended Kalman filter with Joseph covariance and Piché-style normalized innovation monitoring | Fritsch–Carlson S2 monotone cubic | GNSS-first accepted edges. The native pedometer owns steps and authorized step-distance fallback. Xu's detector stays observational. |
-| Cycling | Four-state Cartesian constant-velocity Kalman filter with Joseph covariance and its own fixed observation update | Monotone piecewise cubic Hermite interpolation with kinematic bounds | GNSS-only accepted edges. Pedestrian step counts and distance do not enter Cycling metrics. |
+No publicly available executable Caramaschi Kalman implementation or numeric original IIR coefficient set was established in the bounded source audit. Aetron does not claim exact paper reproduction. Historical comparators remain explicitly selectable and do not own the selected runtime.
 
-All three activities share kinematic GNSS admission and the existing GPS stationary evidence, source timers, indoor/outdoor advisory classifier and Auto-Pause policy. Walking and Cycling bypass the heading-specific innovation correction for display. The stationary distance rules still use the same accepted-fix evidence as Running. A gap or explicit route break reanchors each display estimator. A new workout receives fresh filter state.
-
-Record derives saved distance from accepted edges and authorized fallback, and it keeps elapsed and moving time, coverage, provenance and raw observation storage under the existing contract. The finalizer's interpolated coordinates are display-only. The persisted scientific audit identifies the live estimator and the interpolation method when reconstruction contributes geometry. The worker continues to apply the existing recorded-distance and coverage validation rules to the canonical client and raw observations. The historical heading-filter and interpolation compile-time switches and explicit finalizer override remain available for diagnostic callers. The selected app uses the mode defaults.
-
-The evidence used to choose these algorithms remains development evidence. Walking's stationary nuisance failure, unsupported Running accuracy, independent validation and the physical-device release gates remain open. See the [development results](GLOBAL_SYSTEM_CONFIGURATION_SEARCH.md) and [release gates](RESEARCH_EXECUTION_STATUS.md).
-
-## Runtime and authority diagrams
-
-```mermaid
-flowchart LR
-    Sensors["GNSS fixes, IMU, native pedometer"]
-    Admission["Record capture and kinematic admission"]
-    Activity{"Activity"}
-    Walk["Walking · accepted GNSS display"]
-    Run["Running · heading AEKF"]
-    Bike["Cycling · Cartesian CV"]
-    HUD["Record position and route"]
-    Sensors --> Admission --> Activity
-    Activity --> Walk --> HUD
-    Activity --> Run --> HUD
-    Activity --> Bike --> HUD
-    Admission --> Edges["Accepted GNSS edges and stationary evidence"]
-    Sensors --> Steps["Forest Oak / native count by activity"]
-    Steps --> Metrics["Record metric and coverage ownership"]
-    Edges --> Metrics
-    Sensors --> IOD["Indoor/outdoor advice"]
-    IOD --> HUD
-```
-
-```mermaid
-flowchart LR
-    Clock["Recorded distance, time, steps and coverage"] --> Final["Workout finalization"]
-    Geometry["Batch-preprocessed raw GNSS geometry"] --> Split{"Activity"}
-    Split --> S2["Walking / Running · Fritsch–Carlson S2"]
-    Split --> PCHIP["Cycling · Monotone PCHIP"]
-    S2 --> Display["Display reconstruction and provenance"]
-    PCHIP --> Display
-    Final --> Local["Isar terminal workout"]
-    Display --> Local
-    Observations["Raw observations with admission provenance and source intervals"] --> Raw["Isar raw GPS and steps"]
-    Local --> Claim["Versioned client claim"]
-    Raw --> Worker["Deterministic backend worker"]
-    Claim --> Worker --> Canonical["Reconciled metrics and audit reason"]
-```
-
-The [interactive runtime and GNSS diagrams](../archify_review/aetron_archify.html) and [Core Engine floorplan](../archify_review/aetron_floorplan.html) show the same activity routing.
+See [parameter registry](ALGORITHM_PARAMETER_REGISTRY.md), [architecture](FINAL_TRACKING_ARCHITECTURE.md), [software verification](FINAL_SOFTWARE_VERIFICATION.md), [final dataset selection](FINAL_DATASET_SELECTION.json), and [benchmark results](FINAL_SYSTEM_BENCHMARK_RESULTS.md).

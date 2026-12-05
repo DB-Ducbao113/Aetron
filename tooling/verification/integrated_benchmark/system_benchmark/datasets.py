@@ -29,10 +29,12 @@ sys.path.insert(0, str(ROOT / "tooling/benchmark"))
 import audit_system_datasets as existing_audit  # noqa: E402
 import dataset as dryad  # noqa: E402
 import multisport  # noqa: E402
+from . import selected_datasets
 
 DATASET_IDS = (
     "caramaschi", "tu-wien-walking", "tu-wien-cycling", "shl-running",
-    "ciod", "har-pmd", "advio",
+    "ciod", "har-pmd", "advio", "oxford-wpd", "hervanta",
+    *selected_datasets.SPECS,
 )
 TITLES = {
     "caramaschi": "Caramaschi",
@@ -41,12 +43,13 @@ TITLES = {
     "shl-running": "SHL",
     "ciod": "CIOD",
     "har-pmd": "HAR-PMD",
-    "advio": "ADVIO",
+    "advio": "ADVIO", "oxford-wpd": "Oxford WPD", "hervanta": "Hervanta",
 }
 MODULES = {
     "caramaschi": "outdoor", "tu-wien-walking": "outdoor",
     "tu-wien-cycling": "outdoor", "shl-running": "environment",
     "ciod": "environment", "har-pmd": "environment", "advio": "environment",
+    "oxford-wpd": "steps", "hervanta": "outdoor",
 }
 REFERENCE_ENV = {0: "outdoor", 1: "indoor", 2: "outdoor",
                  3: "indoor", 4: "outdoor", 5: "indoor"}
@@ -65,6 +68,8 @@ def _registry() -> dict[str, dict]:
 
 
 def _source_file(data_root: Path, dataset_id: str) -> Path:
+    if dataset_id in selected_datasets.SPECS:
+        return selected_datasets.source_file(data_root, dataset_id)
     mapped = existing_audit.ASSETS[TITLES[dataset_id]]
     return data_root / mapped
 
@@ -73,6 +78,9 @@ def inventory(data_root: Path) -> list[dict]:
     registry = _registry()
     entries = []
     for dataset_id in DATASET_IDS:
+        if dataset_id in selected_datasets.SPECS:
+            entries.append(selected_datasets.inventory(data_root, dataset_id))
+            continue
         report = registry[TITLES[dataset_id]]["local_audit"]
         entries.append({
             "dataset_id": dataset_id,
@@ -95,6 +103,9 @@ def validate(data_root: Path) -> list[dict]:
     registry = _registry()
     results = []
     for dataset_id in DATASET_IDS:
+        if dataset_id in selected_datasets.SPECS:
+            results.append(selected_datasets.validate(data_root, dataset_id))
+            continue
         name = TITLES[dataset_id]
         previous = registry[name]["local_audit"]
         base = {"dataset_id": dataset_id, "units": previous["valid_units"],
@@ -440,7 +451,68 @@ def _shl(data_root: Path):
                     sensor_provenance="SHL pinned raw motion/phone GNSS shard; no independently measured running distance")
 
 
+def _oxford(data_root: Path):
+    for path in sorted(_source_file(data_root, "oxford-wpd").glob("*.csv")):
+        observations, reference, hardware = [], [], []
+        origin = None
+        previous = None
+        with path.open(newline="") as stream:
+            for fields in csv.reader(stream):
+                ns = int(fields[0])
+                if origin is None: origin = ns
+                if fields[5]: reference.append(int(fields[5]))
+                if fields[6]:
+                    count = int(fields[6])
+                    hardware.append(count)
+                    if previous != count:
+                        observations.append({"type": "steps", "timestamp_ms": (ns-origin)//1_000_000,
+                            "native_step_count": count-hardware[0],
+                            "sensor_capture_timestamp_ms": (ns-origin)//1_000_000})
+                    previous = count
+        available = bool(hardware and max(hardware) > min(hardware))
+        yield _session("oxford-wpd", "oxford/"+path.stem, "walking",
+            group_id="oxford/"+path.stem, device_id=None, recording_id=path.stem,
+            participant_id=path.stem.split("_")[0], platform="android",
+            channels={"gps": False, "native_steps": available, "native_distance": False},
+            events=observations if available else [],
+            truth={"steps": reference[-1]-reference[0], "distance_m": None,
+                   "environment_labels": [], "transitions": []},
+            reference_provenance="Author ground-truth device cumulative counter, not manual footfalls; whole-trace endpoints",
+            sensor_provenance="Oxford pinned original column 7 hardware counter; missing/constant counters unsupported")
+
+
+def _hervanta(data_root: Path):
+    with ZipFile(_source_file(data_root, "hervanta")) as archive:
+        for name in sorted(archive.namelist()):
+            if "/S1_static/raw/log_" not in name or not name.endswith(".txt"): continue
+            phone = next((p for p in ("GooglePixel7", "OnePlusNord2", "SamsungA52")
+                          if "log_"+p+"_" in name), None)
+            if phone is None: continue
+            events, origin = [], None
+            with archive.open(name) as stream:
+                for line in stream:
+                    if not line.startswith(b"Fix,FLP,"): continue
+                    fields = line.decode().strip().split(",")
+                    at = int(fields[8])
+                    if origin is None: origin = at
+                    if not origin <= at <= origin+60000: continue
+                    events.append({"type": "gps", "timestamp_ms": at-origin,
+                        "latitude": float(fields[2]), "longitude": float(fields[3]),
+                        "horizontal_accuracy_m": float(fields[6]),
+                        "speed_mps": _number(fields[5]), "altitude_m": _number(fields[4]),
+                        "heading_deg": _number(fields[7])})
+            yield _session("hervanta", "hervanta/S1/"+phone, "walking",
+                group_id="hervanta/S1", participant_id=None, device_id=phone,
+                recording_id="S1/"+phone, platform="android",
+                channels={"gps": True, "native_steps": False, "native_distance": False},
+                events=events, truth={"distance_m": 0, "steps": None,
+                    "environment_labels": [], "transitions": []},
+                reference_provenance="Author S1 static scenario, zero true displacement; MAPE undefined",
+                sensor_provenance="Original checksum-audited FLP fixes, first 60 seconds of three intact phone members")
+
+
 LOADERS = {
+    "oxford-wpd": _oxford, "hervanta": _hervanta,
     "caramaschi": _caramaschi, "tu-wien-walking": _tu_walking,
     "tu-wien-cycling": _tu_cycling, "shl-running": _shl,
     "ciod": _ciod, "har-pmd": lambda data_root: _normalized_epoch(data_root, "har-pmd"),
@@ -449,6 +521,9 @@ LOADERS = {
 
 
 def iter_sessions(data_root: Path, dataset_id: str):
+    if dataset_id in selected_datasets.SPECS:
+        yield from selected_datasets.iter_sessions(Path(data_root), dataset_id)
+        return
     if dataset_id not in LOADERS:
         raise ValueError(f"Unknown historical dataset {dataset_id}")
     yield from LOADERS[dataset_id](Path(data_root))

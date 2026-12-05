@@ -86,6 +86,7 @@ void main() {
           longitude: 106.0,
           timestamp: t0.add(const Duration(seconds: 5)),
           accuracy: 4,
+          speed: 2.2,
         ),
         activityType: 'running',
         routePoints: const [LatLng(10.0, 106.0)],
@@ -97,7 +98,7 @@ void main() {
 
       expect(decision.type, TrackingGpsDecisionType.acceptRoute);
       expect(decision.segmentMeters, greaterThan(0.3));
-      expect(decision.candidateSpeedKmh, greaterThan(0));
+      expect(decision.candidateSpeedKmh, closeTo(2.2 * 3.6, 1e-12));
     });
 
     test(

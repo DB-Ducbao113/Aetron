@@ -23,9 +23,9 @@ import math
 import statistics
 
 
-MODULES = ("outdoor", "indoor", "environment", "switching")
+MODULES = ("outdoor", "indoor", "environment", "switching", "steps", "coverage")
 EVALUATED = "EVALUATED"
-NOT_TESTED = "NOT_TESTED"  # No eligible independent reference was supplied.
+NOT_TESTED = "NOT_SUPPORTED"  # No eligible independent reference was supplied.
 UNAVAILABLE = "UNAVAILABLE"  # Eligible reference, but runtime output is missing.
 ENVIRONMENTS = ("indoor", "outdoor")
 UNKNOWN = "uncertain"
@@ -511,6 +511,17 @@ def evaluate(session, output, module):
             else:
                 metrics["gps_observation_admission"] = _metric_status(
                     UNAVAILABLE, "NO_GPS_ADMISSION_COUNTS")
+    elif module == "steps":
+        metrics["steps"] = _reference_pairs(
+            truth, samples, "steps", "step_samples", "step_count", "steps", output)
+        metrics["step_count_percentage_error"] = _report_value(metrics["steps"], "mape_pct")
+    elif module == "coverage":
+        runtime = output.get("coverage", {}) if output else {}
+        metrics["observed_input_coverage"] = _metric_status(
+            EVALUATED if samples else UNAVAILABLE,
+            "OPERATIONAL_DIAGNOSTIC_NO_ACCURACY_REFERENCE", sample_n=len(samples),
+            input_n=len(session.get("events", [])),
+            gps_accepted=runtime.get("gps_accepted"), gps_rejected=runtime.get("gps_rejected"))
     elif module == "environment":
         metrics["environment"] = _environment_metric(truth, samples)
         metrics["macro_f1"] = _report_value(metrics["environment"], "macro_f1")
@@ -528,6 +539,8 @@ def evaluate(session, output, module):
     # Operational observations (e.g. GPS admission rate) are diagnostic only:
     # they must never promote a session with no independent target to EVALUATED.
     statuses = [metrics[key]["status"] for key in (
+        ("steps",) if module == "steps" else
+        ("observed_input_coverage",) if module == "coverage" else
         ("distance", "steps") if module in ("outdoor", "indoor") else
         ("environment",) if module == "environment" else
         ("switching", "environment_transitions", "distance"))]

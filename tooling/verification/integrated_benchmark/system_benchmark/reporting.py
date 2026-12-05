@@ -31,8 +31,8 @@ METRIC_ROWS = (
     ("Outdoor Cycling MAPE", "outdoor", "cycling", "distance_mape_pct"),
     ("Indoor Walking MAPE", "indoor", "walking", "distance_mape_pct"),
     ("Indoor Running MAPE", "indoor", "running", "distance_mape_pct"),
-    ("Walking step-count error", "indoor", "walking", "step_count_percentage_error"),
-    ("Running step-count error", "indoor", "running", "step_count_percentage_error"),
+    ("Walking step-count error", "steps", "walking", "step_count_percentage_error"),
+    ("Running step-count error", "steps", "running", "step_count_percentage_error"),
     ("Environment macro F1", "environment", None, "macro_f1"),
     ("Indoor-to-Outdoor latency", "switching", None, "indoor_to_outdoor_latency_s"),
     ("Outdoor-to-Indoor latency", "switching", None, "outdoor_to_indoor_latency_s"),
@@ -137,7 +137,7 @@ def metric_table(rows: list[dict]) -> list[dict]:
         value, groups, datasets = _grouped_metric(eligible, metric)
         status = ("AVAILABLE" if value is not None else
                   "UNAVAILABLE" if any(r.get("status") in ("UNAVAILABLE", "ENGINE_FAILURE")
-                                       for r in eligible) else "NOT_TESTED")
+                                       for r in eligible) else "NOT_SUPPORTED")
         table.append({"label": label, "module": module, "activity": activity,
                       "key": metric, "value": value, "physical_groups": groups,
                       "datasets": datasets, "attempted_units": len(eligible),
@@ -272,6 +272,7 @@ def publish_run(run_dir: Path, document: dict) -> None:
     coverage = [
         {"dataset_id": d, "attempted_units": len(items),
          "evaluated_units": sum(r.get("status") == "EVALUATED" for r in items),
+         "not_supported_units": sum(r.get("status") == "NOT_SUPPORTED" for r in items),
          "not_tested_units": sum(r.get("status") == "NOT_TESTED" for r in items),
          "unavailable_units": sum(r.get("status") == "UNAVAILABLE" for r in items),
          "failed_units": sum(r.get("status") == "ENGINE_FAILURE" for r in items)}
@@ -279,7 +280,7 @@ def publish_run(run_dir: Path, document: dict) -> None:
     ]
     _csv(run_dir / "coverage.csv", coverage,
          ["dataset_id", "attempted_units", "evaluated_units",
-          "not_tested_units", "unavailable_units", "failed_units"])
+          "not_supported_units", "not_tested_units", "unavailable_units", "failed_units"])
     plots = run_dir / "charts"
     plots.mkdir()
     dist = [r for r in rows if r.get("module") in ("outdoor", "indoor")]
@@ -316,10 +317,10 @@ def publish_run(run_dir: Path, document: dict) -> None:
     lines += [f"| {r['label']} | {_format(r['value'])} | {r['physical_groups']} | "
               f"{r['datasets']} | {r['status']} |" for r in summary]
     lines += ["", "## Per-dataset coverage", "",
-              "| Dataset | Attempted | Evaluated | Not tested | Unavailable | Engine failures |",
+              "| Dataset | Attempted | Evaluated | Not supported | Unavailable | Engine failures |",
               "|---|---:|---:|---:|---:|---:|"]
     lines += [f"| {r['dataset_id']} | {r['attempted_units']} | {r['evaluated_units']} | "
-              f"{r['not_tested_units']} | {r['unavailable_units']} | "
+              f"{r['not_supported_units']} | {r['unavailable_units']} | "
               f"{r['failed_units']} |" for r in coverage]
     lines += ["", "## Per-dataset available metrics", "",
               "| Dataset | Metric | Value | Physical groups |",
@@ -543,7 +544,7 @@ def baseline_markdown(run: dict) -> str:
               "means, not 203 independent participants or 14 independent cycling "
               "rides. A missing value is never interpreted as zero error.", "",
               "## Per-dataset module support", "",
-              "| Dataset | Module units | Evaluated | Not tested | Unavailable | Engine failures |",
+              "| Dataset | Module units | Evaluated | Not supported | Unavailable | Engine failures |",
               "|---|---:|---:|---:|---:|---:|"]
     for dataset, items in sorted(counts.items()):
         lines.append(

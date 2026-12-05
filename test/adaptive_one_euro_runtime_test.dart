@@ -5,10 +5,14 @@ import 'package:latlong2/latlong.dart';
 
 void main() {
   test(
-    'one common calibrated One Euro path matches the actual GPS adapter',
+    'explicit historical One Euro comparator matches the official adapter',
     () {
       for (final mode in ['Walking', 'Running', 'Cycling']) {
-        final service = GpsSmoothingService.forActivity(mode);
+        final service = GpsSmoothingService(
+          algorithm: GpsFilterAlgorithm.oneEuro,
+          enableGnssCorrection: false,
+          enableShadowMode: false,
+        );
         expect(service.algorithmName, 'one_euro_m025_b0_d1');
         final reference = OneEuroGpsFilter(
           const OneEuroParameters(minCutoff: .25),

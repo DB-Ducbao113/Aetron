@@ -5,6 +5,16 @@
 class ResearchWalkingStepLength {
   const ResearchWalkingStepLength._();
 
+  /// Pratama (2012) §II.D Eq.3; uncalibrated population estimate in metres.
+  static double? pratamaMeters({required double heightMeters, String? gender}) {
+    if (!heightMeters.isFinite || heightMeters <= 0) return null;
+    return switch (gender?.trim().toLowerCase()) {
+      'male' => 0.415 * heightMeters,
+      'female' => 0.413 * heightMeters,
+      _ => null,
+    };
+  }
+
   // Full-cohort fit after leave-one-subject-out evaluation.
   static const double a = 0.13276343484996747;
   static const double b = 0.02165970371270505;

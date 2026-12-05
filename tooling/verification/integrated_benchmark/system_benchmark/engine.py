@@ -43,7 +43,15 @@ def engine_info(engine_id: str, checkout: Path) -> dict:
     if engine_id not in REGISTRY:
         raise ValueError(f"Unregistered engine revision: {engine_id}; available {list(REGISTRY)}")
     revision = REGISTRY[engine_id]
-    commit = _git(checkout, "rev-parse", revision or "HEAD")
+    freeze_path = checkout / "docs/research/FINAL_ENGINE_FREEZE.json"
+    freeze = json.loads(freeze_path.read_text()) if revision is None and freeze_path.exists() else None
+    if freeze is not None:
+        revision_pin = freeze["runtime_commit"]
+        changed = _git(checkout, "diff", "--name-only", revision_pin, "--", "lib", "ios", "android", "backend")
+        untracked = _git(checkout, "ls-files", "--others", "--exclude-standard", "--", "lib", "ios", "android", "backend")
+        if changed or untracked:
+            raise ValueError("Frozen engine source differs from runtime receipt: " + changed + untracked)
+    commit = _git(checkout, "rev-parse", revision or (freeze["runtime_commit"] if freeze else "HEAD"))
     if revision and not _git(checkout, "cat-file", "-t", commit) == "commit":
         raise ValueError("Historical engine source commit is unavailable")
     is_pre = revision is not None
@@ -51,16 +59,18 @@ def engine_info(engine_id: str, checkout: Path) -> dict:
         "code_path": "WorkoutTrackingEngine + GpsSmoothingService" +
                      ("" if is_pre else " + RuleBasedEnvironmentClassifier"),
         "clock": "deterministic_observed_capture",
-        "smoother": "historical_fixed_alpha" if is_pre else "current_record_one_euro",
+        "smoother": "historical_fixed_alpha" if is_pre else "walking_caramaschi1d_running_adaptive_iir_cycling_lissner_causal_v1",
         "scope": "native_domain_without_platform_or_mobile_ui",
         "pre_thesis_exact_submission_source": False if is_pre else None,
     }
+    if freeze is not None:
+        config["selected_configuration"] = freeze["configuration"]
     return {"engine_id": engine_id, "commit": commit,
             "algorithm_version": (
                 "Aetron PRE confidence-fixed-alpha @ 52b774a"
                 if is_pre else "Aetron adaptive tracking domain @ "+commit[:12]),
             "configuration": config, "config_hash": _digest(config),
-            "status": "HISTORICAL_PRE_PROXY" if is_pre else "UNFROZEN_DEVELOPMENT",
+            "status": "HISTORICAL_PRE_PROXY" if is_pre else ("FROZEN_SCOPED_SYSTEM_BENCHMARK" if freeze else "UNFROZEN_DEVELOPMENT"),
             "source_provenance": (
                 "docs/research/FINAL_ALGORITHM_SUMMARY.md PRE source audit"
                 if is_pre else "checked-out research/adaptive-tracking Dart source"),
@@ -72,14 +82,18 @@ def _materialize_template(is_pre: bool) -> str:
     substitutions = {
         "@@SMOOTHER@@": "const GpsSmoothingService()" if is_pre
                         else "GpsSmoothingService.forActivity(activity)",
+        "@@SPEED_ANCHOR@@": "" if is_pre else "smoother.anchorRunningSpeed(speed);",
         "@@RAW_GAP_ARG@@": "" if is_pre else "rawGpsGapDurationSec: rawGap,",
         "@@DISTANCE_RULE@@": (
             "if (decision.shouldAddDistance && gap == 0) "
             "meters += decision.segmentMeters;" if is_pre else
             "if (decision.shouldAddDistance && gap == 0 && !filtered.isStationary) {"
-            "  final from = smoothed;"
-            "  if (from != null) {"
-            "    meters += const Distance(roundResult: false).distance(from, filtered.smoothedPoint);"
+            "  if (smoother.algorithm == GpsFilterAlgorithm.adaptiveIirSpeed) {"
+            "    meters += filtered.speedDistanceMeters ?? 0;"
+            "  } else {"
+            "    final from = smoothed;"
+            "    if (from != null) meters += Geolocator.distanceBetween("
+            "      from.latitude, from.longitude, filtered.smoothedPoint.latitude, filtered.smoothedPoint.longitude);"
             "  }"
             "}"
         ),
@@ -88,9 +102,9 @@ def _materialize_template(is_pre: bool) -> str:
             "import 'package:fitness_exercise_application/features/iod/domain/models/iod_sensor_snapshot.dart';"
         ),
         "@@ENV_SETUP@@": "" if is_pre else "final classifier = RuleBasedEnvironmentClassifier();",
-        "@@ENV_STATUS@@": "'not_exercised'" if is_pre else "'rule_based_native'",
+        "@@ENV_STATUS@@": "'not_exercised'" if is_pre else "(activity == 'cycling' ? 'not_applicable_cycling' : 'rule_based_native')",
         "@@ENV_EVENT@@": "row['environment'] = null;" if is_pre else (
-            "final s = IodSensorSnapshot("
+            "if (activity != 'cycling') { final s = IodSensorSnapshot("
             "timestamp: virtualDate(stamp),"
             "hasLightSensor: finite(event['ambient_lux']) != null,"
             "ambientLux: finite(event['ambient_lux']),"
@@ -105,7 +119,7 @@ def _materialize_template(is_pre: bool) -> str:
             "final verdict = classifier.classify(s);"
             "row['environment'] = verdict.environment == TrackingEnvironment.detecting"
             " ? 'uncertain' : verdict.environment.name;"
-            "row['reason'] = verdict.reason;"
+            "row['reason'] = verdict.reason; }"
         ),
     }
     for key, value in substitutions.items():

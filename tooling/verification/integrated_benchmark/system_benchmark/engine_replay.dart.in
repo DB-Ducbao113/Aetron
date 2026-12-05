@@ -37,6 +37,7 @@ Map<String, Object?> replay(Map<String, dynamic> session) {
   var nativeSteps = 0;
   var pauses = 0;
   var isPaused = false;
+  var needsAnchor = false;
   @@ENV_SETUP@@
   for (final event in events) {
     final kind = event['type'] as String?;
@@ -48,6 +49,8 @@ Map<String, Object?> replay(Map<String, dynamic> session) {
     };
     if (kind == 'pause' || kind == 'resume') {
       isPaused = kind == 'pause';
+      needsAnchor = true;
+      smoother.reset();
       if (isPaused) pauses++;
       final previous = activeSource;
       activeSource = 'unavailable';
@@ -123,18 +126,24 @@ Map<String, Object?> replay(Map<String, dynamic> session) {
       distanceAnchorPoint: anchor,
       lastAcceptedPositionTime: lastAcceptedTime,
       @@RAW_GAP_ARG@@
-      shouldResetAnchorOnResume: false,
+      shouldResetAnchorOnResume: needsAnchor,
     );
     row['reason'] = decision.skipReason ?? decision.reason.name;
     if (decision.type == TrackingGpsDecisionType.skip) {
       rejected++;
       row['rejected'] = true;
+      if (decision.reason.name != 'tinySegment') {
+        needsAnchor = true;
+        smoother.reset();
+      }
     } else {
       accepted++;
       row['accepted'] = true;
       if (decision.type == TrackingGpsDecisionType.seedRoute ||
           decision.type == TrackingGpsDecisionType.resetAnchor) {
         smoother.reset();
+        @@SPEED_ANCHOR@@
+        needsAnchor = false;
         route.add(decision.livePoint);
         anchor = decision.livePoint;
         smoothed = decision.livePoint;

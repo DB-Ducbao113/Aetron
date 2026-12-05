@@ -454,7 +454,8 @@ class RuleBasedEnvironmentClassifier {
     // Two independent calibrated cues support iOS without Android-only lux
     // or raw GNSS status. A good GPS fix by itself is not an outdoor proof.
     final outdoor =
-        brightDaylight || (magOutdoor && (gpsOutdoor || cn0Outdoor));
+        (brightDaylight && (magOutdoor || gpsOutdoor || cn0Outdoor)) ||
+        (magOutdoor && (gpsOutdoor || cn0Outdoor));
 
     // iOS barometer corroboration is intentionally disabled unless both
     // independent feature bounds AND GPS blackout age were calibrated.

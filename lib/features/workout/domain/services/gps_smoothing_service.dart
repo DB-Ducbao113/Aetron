@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'adaptive/selected_outdoor_filters.dart';
 import 'package:flutter/foundation.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gnss_correction/gnss_correction_models.dart';
 
@@ -20,17 +21,25 @@ class GpsSmoothingUpdate {
   final bool shouldAppendRoutePoint;
   final bool isStationary;
   final GpsConfidence confidence;
+  final double? speedDistanceMeters;
+  final double? filteredSpeedMs;
 
   const GpsSmoothingUpdate({
     required this.smoothedPoint,
     required this.shouldAppendRoutePoint,
     required this.isStationary,
     required this.confidence,
+    this.speedDistanceMeters,
+    this.filteredSpeedMs,
   });
 }
 
 /// Filter algorithm selection for GPS trajectory smoothing.
 enum GpsFilterAlgorithm {
+  caramaschi1d,
+  adaptiveIirSpeed,
+  bicycleCausal,
+
   /// Standard 4-State Extended Kalman Filter (State: [px, py, v, theta]).
   ekf4State,
 
@@ -61,6 +70,14 @@ class GpsSmoothingService {
     enableIgg3: false,
   );
   final _traceletCv = TraceletPositionKalman();
+  final _walking = CaramaschiWalkingFilter();
+  final _running = AdaptiveIirRunningSpeed();
+
+  bool get usesSelectedDistance =>
+      algorithm == GpsFilterAlgorithm.caramaschi1d ||
+      algorithm == GpsFilterAlgorithm.adaptiveIirSpeed ||
+      algorithm == GpsFilterAlgorithm.bicycleCausal ||
+      algorithm == GpsFilterAlgorithm.oneEuro;
   final _oneEuro = OneEuroGpsFilter(aetronOneEuroParameters);
   DateTime _oneEuroTime = _cartesianOrigin;
   bool _oneEuroAnchored = false;
@@ -111,14 +128,18 @@ class GpsSmoothingService {
                  enableShadowMode ?? kEnableGnssCorrectionShadowMode,
            );
 
-  /// Selects the common calibrated One Euro candidate for GPS workout modes.
+  /// Owner-selected activity methods; comparator overrides remain explicit.
   /// Research comparators remain selectable explicitly via [algorithm].
   factory GpsSmoothingService.forActivity(String activityType) {
     if (!kReleaseMode && const bool.hasEnvironment('FLOWFIT_GPS_FILTER_ALGO')) {
       return GpsSmoothingService();
     }
     return GpsSmoothingService(
-      algorithm: GpsFilterAlgorithm.oneEuro,
+      algorithm: switch (activityType.toLowerCase()) {
+        'walking' => GpsFilterAlgorithm.caramaschi1d,
+        'cycling' => GpsFilterAlgorithm.bicycleCausal,
+        _ => GpsFilterAlgorithm.adaptiveIirSpeed,
+      },
       enableGnssCorrection: false,
       enableShadowMode: false,
     );
@@ -126,6 +147,10 @@ class GpsSmoothingService {
 
   /// Human-readable identifier of the active smoothing algorithm.
   String get algorithmName => switch (algorithm) {
+    GpsFilterAlgorithm.caramaschi1d => 'caramaschi_1d_causal_adaptation_v1',
+    GpsFilterAlgorithm.adaptiveIirSpeed => 'adaptive_iir_speed_butterworth_v1',
+    GpsFilterAlgorithm.bicycleCausal =>
+      'lissner_huber_causal_quality_subset_v1',
     GpsFilterAlgorithm.ekf4State =>
       enableGnssCorrection ? 'aekf_4state' : 'ekf_4state',
     GpsFilterAlgorithm.fixedAlpha => 'fixed_alpha',
@@ -135,8 +160,12 @@ class GpsSmoothingService {
     GpsFilterAlgorithm.oneEuro => 'one_euro_m025_b0_d1',
   };
 
+  void anchorRunningSpeed(double observation) => _running.anchor(observation);
+
   /// Resets filter state (e.g. at workout start, mode flip, or after long GPS blackout)
   void reset() {
+    _walking.reset();
+    _running.reset();
     if (algorithm == GpsFilterAlgorithm.oneEuro) {
       _oneEuro.reset();
       _oneEuroTime = _cartesianOrigin;
@@ -185,6 +214,7 @@ class GpsSmoothingService {
             acceptedPoint,
           );
     final isStationary =
+        !usesSelectedDistance &&
         previousAcceptedPoint != null &&
         gpsGapDurationSec <= 0 &&
         acceptedDelta <= _stationaryRadiusMeters(activityType) &&
@@ -216,7 +246,7 @@ class GpsSmoothingService {
         ? double.infinity
         : _gpsDistance.distance(lastSmoothedRoutePoint, smoothedPoint);
     final shouldAppendRoutePoint =
-        algorithm == GpsFilterAlgorithm.oneEuro ||
+        usesSelectedDistance ||
         resetAnchor ||
         gpsGapDurationSec > kGpsGapThresholdSec ||
         lastSmoothedRoutePoint == null ||
@@ -224,11 +254,21 @@ class GpsSmoothingService {
             routeDelta >= appendThreshold &&
             confidence != GpsConfidence.low);
 
+    final speedDistance =
+        algorithm == GpsFilterAlgorithm.adaptiveIirSpeed &&
+            !resetAnchor &&
+            gpsGapDurationSec == 0
+        ? _running.update(speedMs, timeDeltaSec)
+        : null;
     return GpsSmoothingUpdate(
+      filteredSpeedMs: algorithm == GpsFilterAlgorithm.adaptiveIirSpeed
+          ? _running.speed
+          : null,
       smoothedPoint: smoothedPoint,
       shouldAppendRoutePoint: shouldAppendRoutePoint,
       isStationary: isStationary,
       confidence: confidence,
+      speedDistanceMeters: speedDistance,
     );
   }
 
@@ -263,6 +303,29 @@ class GpsSmoothingService {
     required bool resetAnchor,
     required bool researchMotion,
   }) {
+    if (algorithm == GpsFilterAlgorithm.caramaschi1d) {
+      if (resetAnchor ||
+          previousSmoothedPoint == null ||
+          gpsGapDurationSec > 0) {
+        _walking.reset();
+      }
+      // Seed with the actual previous accepted fix, never an invented position.
+      if (!_walking.isInitialized &&
+          previousSmoothedPoint != null &&
+          previousAcceptedPoint != null &&
+          !resetAnchor &&
+          gpsGapDurationSec == 0) {
+        _walking.update(previousAcceptedPoint, accuracyMeters, 0);
+      }
+      return _walking.update(acceptedPoint, accuracyMeters, timeDeltaSec);
+    }
+    if (algorithm == GpsFilterAlgorithm.adaptiveIirSpeed ||
+        algorithm == GpsFilterAlgorithm.bicycleCausal) {
+      if (resetAnchor || gpsGapDurationSec > 0) _running.anchor(speedMs);
+      // Running filters speed, never latitude/longitude. Cycling retains the
+      // admitted raw geometry; the offline Gaussian smoother is not causal.
+      return acceptedPoint;
+    }
     final validHeading =
         sensorHeadingDeg != null &&
             sensorHeadingDeg.isFinite &&

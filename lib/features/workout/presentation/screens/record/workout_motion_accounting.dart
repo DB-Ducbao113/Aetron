@@ -75,11 +75,14 @@ class NativeStepDistanceAuthority {
   DateTime? _laneStartedAt;
   DateTime? _previousCapture;
   DateTime? acceptedStart;
+  int? _previousSteps;
+  StepSensorSource? _previousSource;
 
   void reset() {
     _lane = null;
     _laneStartedAt = null;
     _previousCapture = null;
+    _previousSteps = null;
   }
 
   void changeLane(String? lane, DateTime at) {
@@ -87,11 +90,13 @@ class NativeStepDistanceAuthority {
     _lane = lane;
     _laneStartedAt = at;
     _previousCapture = null;
+    _previousSteps = null;
   }
 
   void resume(DateTime at) {
     _laneStartedAt = at;
     _previousCapture = null;
+    _previousSteps = null;
   }
 
   double? accept(
@@ -100,6 +105,7 @@ class NativeStepDistanceAuthority {
     required String activityType,
     required bool active,
     required DateTime receivedAt,
+    double? metersPerStep,
   }) {
     acceptedStart = null;
     if (lane != _lane) changeLane(lane, receivedAt);
@@ -111,20 +117,41 @@ class NativeStepDistanceAuthority {
         update.isPaused ||
         lane != 'step_fallback' ||
         !validActivity ||
-        update.source != StepSensorSource.iosCoreMotion ||
+        (update.source != StepSensorSource.iosCoreMotion &&
+            (update.source != StepSensorSource.androidStepCounter ||
+                metersPerStep == null)) ||
         capture == null ||
         capture.isAfter(receivedAt) ||
         (_laneStartedAt != null && capture.isBefore(_laneStartedAt!))) {
       _previousCapture = null;
+      _previousSteps = null;
       return null;
     }
 
+    if (_previousSource != update.source) {
+      _previousCapture = null;
+      _previousSteps = null;
+      _previousSource = update.source;
+    }
     final previous = _previousCapture;
     if (previous != null && !capture.isAfter(previous)) {
       // An older/equal native event never changes the accepted baseline.
       return null;
     }
+    final previousSteps = _previousSteps;
     _previousCapture = capture;
+    _previousSteps = update.activeSessionSteps;
+    if (previous != null &&
+        previousSteps != null &&
+        metersPerStep != null &&
+        metersPerStep.isFinite &&
+        metersPerStep > 0 &&
+        update.activeSessionSteps >= previousSteps &&
+        update.source == StepSensorSource.androidStepCounter) {
+      acceptedStart = previous;
+      return (update.activeSessionSteps - previousSteps) * metersPerStep;
+    }
+    if (update.source != StepSensorSource.iosCoreMotion) return null;
     final delta = update.nativeDistanceDeltaMeters;
     final start = update.nativeDistanceStartedAt;
     if (previous == null ||

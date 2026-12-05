@@ -1,0 +1,107 @@
+{
+  "policy": "Owner Final Dataset Selection and Benchmark Policy, 2026-12-05",
+  "screening_complete": true,
+  "further_screening_authorized": false,
+  "approved_historical_groups": 9,
+  "primary_application_assessment": "Physical Field Evaluation",
+  "independent_holdout_required": false,
+  "unsupported_status": "NOT_SUPPORTED",
+  "selected_additions": {
+    "FITREC": {
+      "units": 432,
+      "unit": "complete raw running records in bounded prefix",
+      "assets": [
+        {
+          "path": "adaptive_tracking_candidates/FITREC/running-raw-prefix.jsonl",
+          "bytes": 9505821,
+          "sha256": "22731d1f612c3fe3de077385371420df1b905a56a9917b6e1a977730bc54b399"
+        }
+      ],
+      "source": "https://mcauleylab.ucsd.edu/public_datasets/gdrive/fitrec/endomondoHR.json.gz",
+      "rights": "academic use only; no redistribution or commercial use",
+      "acquisition": {
+        "source": "https://mcauleylab.ucsd.edu/public_datasets/gdrive/fitrec/endomondoHR.json.gz",
+        "scope": "first 8 MiB compressed raw prefix; complete newline-delimited records only; not whole corpus",
+        "prefix_bytes": 8388608,
+        "prefix_sha256": "e887173e424e3bbc60952e0eb5c1406da81570bd29bf674ac3cddb30d04712c7",
+        "whole_gzip_crc_verified": false,
+        "publisher_sha256": null,
+        "records": 995,
+        "running_records": 432,
+        "running_file_sha256": "22731d1f612c3fe3de077385371420df1b905a56a9917b6e1a977730bc54b399",
+        "rights": "academic use only; no redistribution or commercial use",
+        "unsupported": [
+          "independent distance error",
+          "native steps",
+          "GNSS accuracy",
+          "verified raw speed units and provenance",
+          "physical environment labels/transitions"
+        ],
+        "supported": [
+          "raw route/time availability and input-contract rejection diagnostics"
+        ],
+        "scoring_executed": false
+      },
+      "limitations": "First 8 MiB compressed raw prefix only (995 complete records, 432 Running); no complete gzip CRC or publisher hash. Raw speed missing on some records; its unit/origin is unverified. No accuracy, independent distance, native steps or timestamped scene truth. Operational input-availability/rejection diagnostics only; no GPS-to-GPS accuracy."
+    },
+    "TAMPERE_NANTES_2024": {
+      "units": 1,
+      "unit": "selected original mixed Walking smartphone recording",
+      "assets": [
+        {
+          "path": "adaptive_tracking_candidates/TAMPERE_NANTES_2024/selected/S2-A1-GP7.txt",
+          "bytes": 36141023,
+          "sha256": "23dd6cb3fc6d03735186512148d86378a6e1ac84ff1cd0c7bb07ec683dde987e"
+        }
+      ],
+      "source": "https://zenodo.org/records/12566912",
+      "publisher_archive_bytes": 5596780847,
+      "publisher_archive_md5": "45b7b1e3893609bc219b57a7f75dee27",
+      "whole_archive_downloaded": false,
+      "selected_zip_member": "Android_GNSS_Dataset_Nantes/dataset/S2/A1/GP7/log_mimir_20240313154931.txt",
+      "member_zip_crc_verified": true,
+      "license": "CC BY 4.0",
+      "limitations": "Selected S2/A1/Pixel7 acquired by HTTP range with ZIP member CRC; full 5.6GB archive not downloaded or MD5 verified. Android GPS and native counters present. No measured profile height/native distance, independent route length/count, per-epoch environment labels or timed crossings. Fallback/source behavior diagnostics only, not distance or transition accuracy.",
+      "selected_zip_member_crc32": 2126027581
+    },
+    "ULISS_EXISTING": {
+      "units": 6,
+      "unit": "existing observed NAV-PVT recordings",
+      "assets": [
+        {
+          "path": "uliss_zcbiib/nav_pvt/TEST_01.csv",
+          "bytes": 12838,
+          "sha256": "1333f76c7fbb7c48cb598fd7cfaa1a3d006fa5f902bb29c66566615fe7d0b0c9"
+        },
+        {
+          "path": "uliss_zcbiib/nav_pvt/TEST_02.csv",
+          "bytes": 8202,
+          "sha256": "ac71f818233cf9d906d50cc4a4bc2d4de126ec81b422cf9e1f8d4efeb179b3a7"
+        },
+        {
+          "path": "uliss_zcbiib/nav_pvt/TEST_03.csv",
+          "bytes": 11705,
+          "sha256": "52bec5607e39080577a9044a3a71d6ed4aa8ec264f19fabfb28c3389da6159eb"
+        },
+        {
+          "path": "uliss_zcbiib/nav_pvt/TEST_04.csv",
+          "bytes": 12699,
+          "sha256": "a91c3d68c752ad2b376f0a99cd072ba2e82b91d0d1f74fb15950b6526c2c2c23"
+        },
+        {
+          "path": "uliss_zcbiib/nav_pvt/TEST_05.csv",
+          "bytes": 14579,
+          "sha256": "00f9c18e718262fd7a16a3f929187ca23e3914dafae64708c2e4087fccfd6d95"
+        },
+        {
+          "path": "uliss_zcbiib/nav_pvt/TEST_06.csv",
+          "bytes": 15590,
+          "sha256": "9e0c509de868d6a9555d64d8649460661c816e7e37094459e387eabfbd9fd7c1"
+        }
+      ],
+      "source": "existing uliss_zcbiib/uliss_v2_1_verified.7z; original extracted member hashes in nav_pvt/manifest.json",
+      "new_download": false,
+      "limitations": "Existing six ULISS recordings reused. No native phone counter or independent route/environment reference; observational GNSS availability and controlled interruption diagnostics only."
+    }
+  }
+}

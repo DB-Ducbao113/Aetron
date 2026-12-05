@@ -20,7 +20,7 @@ from . import reporting
 
 ROOT = Path(__file__).resolve().parents[4]
 IB = Path(__file__).resolve().parents[1]
-MODULES = ("outdoor", "indoor", "environment", "switching")
+MODULES = ("outdoor", "indoor", "environment", "switching", "steps", "coverage")
 DATASET_MODULES = {
     "caramaschi": "outdoor",
     "tu-wien-walking": "outdoor",
@@ -28,7 +28,8 @@ DATASET_MODULES = {
     "shl-running": "environment",
     "ciod": "environment",
     "har-pmd": "environment",
-    "advio": "environment",
+    "advio": "environment", "oxford-wpd": "steps", "hervanta": "outdoor",
+    "fitrec-raw-prefix": "coverage", "nantes-mixed": "coverage", "uliss-existing": "coverage",
 }
 METHOD = {
     "version": BENCHMARK_VERSION,
@@ -44,7 +45,7 @@ SCORING_SOURCE_FILES = (
     # the result despite identical events and the same production engine.
     "__init__.py", "cli.py", "datasets.py", "engine.py",
     "engine_replay.dart.in", "evaluation.py", "field_evaluation.py",
-    "reporting.py",
+    "reporting.py", "selected_datasets.py",
 )
 SCORING_DEPENDENCY_FILES = (
     # These legacy adapters are imported by datasets.py during source replay.
@@ -187,6 +188,11 @@ def _channel_available(channels: dict, *names: str) -> bool:
 def _eligible(session: dict, module: str) -> tuple[bool, str]:
     truth = session.get("truth") or {}
     channels = session.get("channels") or {}
+    if module == "steps":
+        return (_channel_available(channels, "native_steps", "native_step_count") and truth.get("steps") is not None,
+                "Recorded native counter or independent step reference unavailable")
+    if module == "coverage":
+        return (bool(session.get("events")), "No recorded compatible observations")
     if module == "outdoor":
         if session.get("activity") not in ("walking", "running", "cycling"):
             return False, "Activity has no outdoor tracking contract"
@@ -334,7 +340,9 @@ def run_command(args) -> int:
             audited = audits.get(dataset_id)
             if audited is None or audited.get("status") in ("FAILED", "INVALID", "MISSING", "BLOCKED"):
                 raise ValueError(f"Dataset {dataset_id} failed admission: {audited}")
-        manifest_hash = _sha(ROOT / "docs/research/SYSTEM_DATASET_PREPARATION.json")
+        manifest_hash = reporting.sha256_json({
+            "historical": _sha(ROOT / "docs/research/SYSTEM_DATASET_PREPARATION.json"),
+            "selected_additions": _sha(ROOT / "docs/research/FINAL_DATASET_SELECTION.json")})
         designation = "EXPOSED_DEVELOPMENT"
 
     info = engine.engine_info(args.engine, args.checkout)
@@ -386,7 +394,7 @@ def run_command(args) -> int:
             for module in modules:
                 eligible, reason = _eligible(session, module)
                 if not eligible:
-                    docs.append(_status_row(session, module, "NOT_TESTED", reason))
+                    docs.append(_status_row(session, module, "NOT_SUPPORTED", reason))
                 elif session["session_id"] in failures:
                     docs.append(_status_row(session, module, "ENGINE_FAILURE",
                                             failures[session["session_id"]]))
@@ -512,7 +520,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--checkout", type=Path, default=ROOT,
                         help="Checkout containing the registered Aetron Dart engine")
     sub = parser.add_subparsers(dest="command", required=True)
-    listing = sub.add_parser("inventory", help="Show the seven verified historical groups")
+    listing = sub.add_parser("inventory", help="Show the nine approved verified historical groups")
     listing.add_argument("--json", action="store_true")
     listing.set_defaults(func=inventory_command)
     validation = sub.add_parser("validate", help="Validate data checksums, schemas and input contracts")

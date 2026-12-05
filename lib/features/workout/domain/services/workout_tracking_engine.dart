@@ -341,7 +341,7 @@ class WorkoutTrackingEngine {
         position.latitude.abs() > 90 ||
         position.longitude.abs() > 180 ||
         !position.accuracy.isFinite ||
-        position.accuracy < 0 ||
+        position.accuracy <= 0 ||
         !position.speed.isFinite) {
       return TrackingGpsDecision(
         type: TrackingGpsDecisionType.skip,
@@ -351,6 +351,21 @@ class WorkoutTrackingEngine {
         shouldAddDistance: false,
         outcome: GpsPointOutcome.hardRejected,
         reason: GpsRejectReason.lowAccuracy,
+      );
+    }
+    // Lißner & Huber §3.3 causal quality subset. No offline Gaussian
+    // window or future observation is used by the mobile engine.
+    if (activityType.toLowerCase() == 'cycling' &&
+        (position.accuracy > 50 || position.speed > 25)) {
+      return TrackingGpsDecision(
+        type: TrackingGpsDecisionType.skip,
+        livePoint: livePoint,
+        previewPoint: currentLatLng,
+        skipReason: 'bicycle_quality_limit',
+        outcome: GpsPointOutcome.hardRejected,
+        reason: position.accuracy > 50
+            ? GpsRejectReason.lowAccuracy
+            : GpsRejectReason.gpsSpeedHardSpike,
       );
     }
     final previewAccuracy = debugLocationMode
@@ -467,7 +482,9 @@ class WorkoutTrackingEngine {
       );
     }
 
-    if (segmentMeters < minSegmentMeters) {
+    final hasRunningSpeed =
+        activityType.toLowerCase() == 'running' && position.speed >= 0;
+    if (segmentMeters < minSegmentMeters && !hasRunningSpeed) {
       return TrackingGpsDecision(
         type: TrackingGpsDecisionType.skip,
         livePoint: livePoint,
@@ -524,7 +541,7 @@ class WorkoutTrackingEngine {
       }
     }
 
-    final canUseBearingFilter = routePoints.length >= 2;
+    final canUseBearingFilter = routePoints.length >= 2 && !hasRunningSpeed;
     if (canUseBearingFilter) {
       final previousBearing = computeBearing(
         routePoints[routePoints.length - 2],
@@ -553,7 +570,9 @@ class WorkoutTrackingEngine {
     final segmentSpeedKmh = timeDeltaSec > 0
         ? (segmentMeters / timeDeltaSec) * 3.6
         : sensorSpeedKmh;
-    final candidateSpeedKmh = segmentSpeedKmh > 0
+    final candidateSpeedKmh = hasRunningSpeed
+        ? sensorSpeedKmh
+        : segmentSpeedKmh > 0
         ? segmentSpeedKmh
         : sensorSpeedKmh;
 

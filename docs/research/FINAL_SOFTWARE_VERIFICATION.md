@@ -1,0 +1,23 @@
+# Final engine software verification — 2026-12-05
+
+These are implementation checks, not paper reproduction or physical accuracy measurements. The owner-approved methods and transparent adaptations are in [the selection table](FINAL_SELECTED_ALGORITHMS.md) and [parameter registry](ALGORITHM_PARAMETER_REGISTRY.md).
+
+| Check | Actual result |
+|---|---|
+| `flutter test --no-pub --exclude-tags external-data --reporter expanded` | 1089 passed,6 declared skips,0 failures; raw log `/private/tmp/aetron-final-regression.log` |
+| `flutter analyze --no-pub` | 0 issues |
+| `deno test --cached-only --allow-env --allow-read --allow-net backend/supabase/functions/deterministic-finalize-worker backend/supabase/functions/_shared` | 181 passed,0 failures |
+| Python System Benchmark suite | 87 passed |
+| Python readiness / original dataset audit / provisioning | 8/9/5 passed respectively |
+| `xcrun swiftc -parse ios/Runner/AetronStepSensorPlugin.swift` | exit0 |
+| Android `flutter build apk --debug --no-pub` | exit0, `build/app/outputs/flutter-apk/app-debug.apk`; AGP/Kotlin future-deprecation warnings retained, no check bypass |
+| Actual Dart Record->final->isolated Isar->JSON->Deno worker |25 Record tests passed; regenerated synthetic `adaptive_record_dart.json`; canonical contract28 passed |
+| Independent reviewer | APPROVE;41 targeted Flutter and25 Python bridge checks passed, no unresolved defect |
+
+The first broad run exposed obsolete One Euro/stride expectations and the new Android boundary test. Those failures were recorded and corrected. A later broad run exposed three GPS geometry-speed expectations after Running began consuming actual zero/repeated-coordinate speed samples. The final broad run above has zero failures; no failed test was suppressed or converted to a skip.
+
+Deterministic evidence includes Caramaschi Eq.8 hand calculation P-=[[44,16],[16,8]], R=4, K=[11/12,1/3], observation12 -> position11, velocity4. Source/capture/duplicate/reset/pause tests preserve the native and exclusive ledger contracts. Real Record tests verify3m/s over3s gives9m while route geometry exceeds12m; `[3,0,3]` over two intervals gives3m, and `[3,3,3]` gives6m despite repeated coordinates. Android Walking gives6*.415*1.8m across owned native intervals, with no pre-handover backfill. The same canonical totals reach storage and worker processing.
+
+Independent review closed activity-method dispatch, filtered canonical distance, rejected-span reanchor, Cycling exclusion, Android source authorization, native source resets and Running zero-speed sample handling. The review covers runtime/bridge correctness with documented adaptations; it does not assert scientific reproduction, dataset adequacy or device accuracy. No further review cycle is needed absent a concrete defect.
+
+No owner-only datasets or physical results were fabricated. Hardware/background/network effectiveness and measured Android Running calibration remain for the [field protocol](ADAPTIVE_FIELD_EVALUATION.md). The benchmark reuses exposed data as supporting empirical evidence and marks unsupported endpoints NOT_SUPPORTED.

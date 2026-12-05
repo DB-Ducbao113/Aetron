@@ -131,12 +131,9 @@ class _MemoryIodStorage extends IodExperimentStorage {
 }
 
 class _RecordHarness {
-  _RecordHarness(
-    this.tester, {
-    DateTime? origin,
-    bool failGpsStartup = false,
-  }) : origin = origin ?? DateTime.utc(2026, 12, 1, 8, 0, 0),
-       wallStart = tester.binding.clock.now() {
+  _RecordHarness(this.tester, {DateTime? origin, bool failGpsStartup = false})
+    : origin = origin ?? DateTime.utc(2026, 12, 1, 8, 0, 0),
+      wallStart = tester.binding.clock.now() {
     locations.failStartup = failGpsStartup;
     final remote = _NoRemote();
     final iod = IodSensorAcquisitionService(
@@ -312,13 +309,14 @@ void main() {
           ('Running', 5000.0, 1500),
           ('Cycling', 10000.0, 1800),
         ]) {
-          final expectedFreshKcal = WorkoutMetricsCalculator.computeCaloriesKcal(
-            profile: profile,
-            activityType: activity,
-            distanceMeters: distanceM,
-            durationSec: movingSec,
-            movingDurationSec: movingSec,
-          );
+          final expectedFreshKcal =
+              WorkoutMetricsCalculator.computeCaloriesKcal(
+                profile: profile,
+                activityType: activity,
+                distanceMeters: distanceM,
+                durationSec: movingSec,
+                movingDurationSec: movingSec,
+              );
           final staleKcal = expectedFreshKcal - 15;
           expect(staleKcal, greaterThan(0));
 
@@ -513,7 +511,9 @@ void main() {
             await h.pumpMs(50);
             h.locations.emit(h.gpsAt(northMeters: 0, speed: speedMs));
             await h.pumpMs(450);
-            h.locations.emit(h.gpsAt(northMeters: speedMs * 0.5, speed: speedMs));
+            h.locations.emit(
+              h.gpsAt(northMeters: speedMs * 0.5, speed: speedMs),
+            );
             await h.pumpMs(500);
             if (mode == 'Cycling') {
               h.steps.emit(
@@ -532,7 +532,7 @@ void main() {
             }
             for (var s = 2; s <= 10; s++) {
               h.locations.emit(
-                h.gpsAt(northMeters: s * speedMs, speed: speedMs),
+                h.gpsAt(northMeters: (s - 1) * speedMs, speed: speedMs),
               );
               await h.pumpMs(1000);
             }
@@ -560,8 +560,11 @@ void main() {
             expect(cov.manualPausedMs, equals(0));
             // The first admitted seed is at 50 ms and the final input
             // capture at 9,000 ms. The start and silence at stop lack support.
-            expect(cov.supportedMovingMs, equals(8950), reason: mode);
-            expect(cov.unknownActiveMs, equals(1050), reason: mode);
+            // The Walking 1 Hz causal observation grid has no positive
+            // filtered displacement before the first full update at 1 s.
+            final movingMs = mode == 'Walking' ? 8000 : 8950;
+            expect(cov.supportedMovingMs, equals(movingMs), reason: mode);
+            expect(cov.unknownActiveMs, equals(10000 - movingMs), reason: mode);
             expect(
               cov.coverageCompleteness,
               equals(CoverageCompleteness.partial),
@@ -752,7 +755,10 @@ void main() {
             equals(StationaryEvidenceBasis.none),
           );
           expect(cov.unknownActiveMs, greaterThanOrEqualTo(9000));
-          expect(cov.coverageCompleteness, equals(CoverageCompleteness.partial));
+          expect(
+            cov.coverageCompleteness,
+            equals(CoverageCompleteness.partial),
+          );
           expect(cov.movingAvailability, equals(MovingAvailability.partial));
         } finally {
           await h.dispose();
@@ -927,7 +933,10 @@ void main() {
             revCov.movingSupportSources,
             equals([MovingSupportSource.oakEstimatedPositiveIntervals]),
           );
-          expect(revCov.coverageCompleteness, equals(CoverageCompleteness.partial));
+          expect(
+            revCov.coverageCompleteness,
+            equals(CoverageCompleteness.partial),
+          );
           expect(revCov.movingAvailability, equals(MovingAvailability.partial));
           expect(revSession.movingTimeSec, equals(1));
         } finally {
@@ -936,7 +945,9 @@ void main() {
       },
     );
 
-    testWidgets('zero active elapsed emits valid empty coverage', (tester) async {
+    testWidgets('zero active elapsed emits valid empty coverage', (
+      tester,
+    ) async {
       final h = _RecordHarness(tester);
       try {
         await h.start('Cycling');
@@ -995,8 +1006,8 @@ void main() {
             0.0,
             (sum, lap) => sum + lap.distanceKm,
           );
-          final unallocDist =
-              (audit['unallocated_lap_distance_km'] as num?)?.toDouble();
+          final unallocDist = (audit['unallocated_lap_distance_km'] as num?)
+              ?.toDouble();
           final unallocDur = audit['unallocated_lap_duration_sec'] as int?;
 
           expect(
@@ -1007,7 +1018,10 @@ void main() {
           );
           expect(unallocDist, isNotNull);
           expect(unallocDur, isNotNull);
-          expect(totalLapDist + unallocDist!, closeTo(session.distanceKm, 1e-9));
+          expect(
+            totalLapDist + unallocDist!,
+            closeTo(session.distanceKm, 1e-9),
+          );
           expect(totalLapDur + unallocDur!, equals(session.durationSec));
         } finally {
           await h.dispose();
@@ -1049,8 +1063,8 @@ void main() {
             0,
             (sum, lap) => sum + lap.durationSeconds,
           );
-          final unallocDist =
-              (audit['unallocated_lap_distance_km'] as num).toDouble();
+          final unallocDist = (audit['unallocated_lap_distance_km'] as num)
+              .toDouble();
           final unallocDur = audit['unallocated_lap_duration_sec'] as int;
 
           expect(totalLapDist + unallocDist, closeTo(session.distanceKm, 1e-9));
@@ -1100,8 +1114,8 @@ void main() {
             0,
             (sum, lap) => sum + lap.durationSeconds,
           );
-          final unallocDist =
-              (audit['unallocated_lap_distance_km'] as num).toDouble();
+          final unallocDist = (audit['unallocated_lap_distance_km'] as num)
+              .toDouble();
           final unallocDur = audit['unallocated_lap_duration_sec'] as int;
 
           expect(totalLapDist + unallocDist, closeTo(session.distanceKm, 1e-9));

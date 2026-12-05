@@ -8,33 +8,30 @@ import 'package:latlong2/latlong.dart';
 
 void main() {
   group('StrideLength', () {
-    test(
-      'running missing-cadence fallback is based on RBDS frequency, not gender',
-      () {
-        final male = computeStrideLength(
-          activityType: 'Running',
-          heightCm: 175,
-          gender: 'male',
-        );
-        final female = computeStrideLength(
-          activityType: 'Running',
-          heightCm: 175,
-          gender: 'female',
-        );
+    test('uncalibrated running has no universal step length', () {
+      final male = computeStrideLength(
+        activityType: 'Running',
+        heightCm: 175,
+        gender: 'male',
+      );
+      final female = computeStrideLength(
+        activityType: 'Running',
+        heightCm: 175,
+        gender: 'female',
+      );
 
-        expect(male, closeTo(1.2000277854850385, .000001));
-        expect(female, male);
-      },
-    );
+      expect(male, 0);
+      expect(female, male);
+    });
 
-    test('walking fallback uses SLEDataset2 mean without height', () {
+    test('walking without measured height has unavailable step length', () {
       final male = computeStrideLength(activityType: 'Walking', gender: 'male');
       final female = computeStrideLength(
         activityType: 'Walking',
         gender: 'female',
       );
 
-      expect(male, closeTo(0.7540663897, 0.0001));
+      expect(male, 0);
       expect(female, male);
     });
   });
@@ -122,7 +119,7 @@ void main() {
   group('Adaptive deterministic rule-based environment classifier', () {
     final at = DateTime.utc(2026, 12, 5, 12);
 
-    test('published daylight rule resolves outdoor without strong GPS', () {
+    test('daylight without independent corroboration remains uncertain', () {
       final result = RuleBasedEnvironmentClassifier().classify(
         IodSensorSnapshot(
           timestamp: at,
@@ -132,8 +129,11 @@ void main() {
           horizontalAccuracy: 78,
         ),
       );
-      expect(result.environment, TrackingEnvironment.outdoor);
-      expect(result.reason, 'iodetector_daylight_above_2000_lux');
+      expect(result.environment, TrackingEnvironment.detecting);
+      expect(
+        result.reason,
+        'uncalibrated_or_insufficient_independent_evidence',
+      );
       expect(result.fallbackSuggested, isFalse);
     });
 
@@ -302,13 +302,24 @@ void main() {
     test(
       'snapshot freshness, duplicate and out-of-order input are guarded',
       () async {
-        final classifier = EnvironmentClassifier(activityType: 'running');
+        final classifier = EnvironmentClassifier(
+          activityType: 'running',
+          calibration: const EnvironmentRuleCalibration(
+            reference: 'synthetic software test',
+            outdoorMaxGpsAccuracyMeters: 10,
+            outdoorMaxMagneticVariance: 2,
+          ),
+        );
         addTearDown(classifier.dispose);
         final events = <ClassifierEvent>[];
         final sub = classifier.stateStream.listen(events.add);
         addTearDown(sub.cancel);
         final bright = IodSensorSnapshot(
           timestamp: at,
+          hasImuData: true,
+          magneticVariance: 1,
+          hasGpsFix: true,
+          horizontalAccuracy: 5,
           hasLightSensor: true,
           ambientLux: 6000,
         );
@@ -317,6 +328,10 @@ void main() {
         classifier.addSensorSnapshot(
           IodSensorSnapshot(
             timestamp: at.add(const Duration(seconds: 1)),
+            hasImuData: true,
+            magneticVariance: 1,
+            hasGpsFix: true,
+            horizontalAccuracy: 5,
             hasLightSensor: true,
             ambientLux: 6000,
           ),
@@ -513,7 +528,7 @@ void main() {
     });
 
     test(
-      'combined rule must satisfy declared DEV class false-positive budget',
+      'corroboration prevents light-only false positives during DEV fit',
       () {
         EnvironmentDevelopmentObservation row(
           TrackingEnvironment truth, {
@@ -546,11 +561,15 @@ void main() {
             row(TrackingEnvironment.indoor, gps: 55, bright: true),
           ],
         );
-        expect(fit.calibration, isNull);
-        expect(
-          fit.status,
-          'uncalibrated_composite_false_positive_budget_exceeded',
-        );
+        expect(fit.calibration, isNotNull);
+        final verdict =
+            RuleBasedEnvironmentClassifier(
+              calibration: fit.calibration,
+              deviceKey: 'device-composite',
+            ).classify(
+              row(TrackingEnvironment.indoor, gps: 55, bright: true).snapshot,
+            );
+        expect(verdict.environment, TrackingEnvironment.detecting);
       },
     );
 
@@ -587,13 +606,24 @@ void main() {
     test(
       'older stale packets are ignored and a silent heartbeat expires label',
       () async {
-        final classifier = EnvironmentClassifier(activityType: 'walking');
+        final classifier = EnvironmentClassifier(
+          activityType: 'walking',
+          calibration: const EnvironmentRuleCalibration(
+            reference: 'synthetic software test',
+            outdoorMaxGpsAccuracyMeters: 10,
+            outdoorMaxMagneticVariance: 2,
+          ),
+        );
         addTearDown(classifier.dispose);
         final received = <ClassifierEvent>[];
         final subscription = classifier.stateStream.listen(received.add);
         addTearDown(subscription.cancel);
         IodSensorSnapshot bright(DateTime timestamp) => IodSensorSnapshot(
           timestamp: timestamp,
+          hasImuData: true,
+          magneticVariance: 1,
+          hasGpsFix: true,
+          horizontalAccuracy: 5,
           hasLightSensor: true,
           ambientLux: 3000,
         );

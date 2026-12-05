@@ -190,19 +190,161 @@ void main() {
         final snapshot = audit['adaptive_tracking'] as _Row;
         expect(snapshot['distance_m'], greaterThan(0));
         expect(snapshot['distance_m'], closeTo(geometryMeters, 1e-6));
+        // Cycling uses the selected causal quality subset and Haversine;
+        // no smoothing superiority requirement belongs in this contract.
         expect(
           snapshot['distance_m'],
-          lessThan(
+          closeTo(
             Geolocator.distanceBetween(
               10,
               106,
               10,
               106 + (count - 1) * longitudeStep,
             ),
+            1e-6,
           ),
         );
         _writeCanonicalRecordFixture(worker);
       }
+    },
+  );
+
+  testWidgets(
+    'Record integrates filtered Running speed once and preserves separate map geometry',
+    (tester) async {
+      final wallStart = tester.binding.clock.now();
+      Duration elapsed() => tester.binding.clock.now().difference(wallStart);
+      DateTime now() => origin.add(elapsed());
+      final observations = await _replay(
+        tester,
+        {
+          'id': 'W05-final-running-speed',
+          'mode': 'Running',
+          'events': [
+            {'kind': 'start_gps', 'receipt_ms': 0},
+            for (var i = 0; i < 4; i++)
+              {
+                'kind': 'gps',
+                'receipt_ms': 100 + i * 1000,
+                'capture_ms': 100 + i * 1000,
+                'lat': 10.0,
+                'lon': 106.0 + i * .00004,
+                'hacc_m': 4.0,
+                'speed_ms': 3.0,
+              },
+            {'kind': 'stop', 'receipt_ms': 5000},
+          ],
+        },
+        origin,
+        defaults,
+        now,
+        elapsed,
+      );
+      final worker = observations['worker_input'] as _Row;
+      final claim =
+          (worker['workout'] as _Row)['client_research_result_json'] as _Row;
+      final snapshot = (claim['audit'] as _Row)['adaptive_tracking'] as _Row;
+      expect(snapshot['distance_m'], closeTo(9, 1e-8));
+      expect(
+        Geolocator.distanceBetween(10, 106, 10, 106.00012),
+        greaterThan(12),
+      );
+      expect(
+        (observations['persisted'] as List).last['distance_km'],
+        closeTo(.009, 1e-10),
+      );
+      _writeCanonicalRecordFixture(worker);
+    },
+  );
+
+  testWidgets(
+    'Running zero speed and repeated coordinates do not hide a stop interval',
+    (tester) async {
+      for (final speeds in [
+        [3.0, 0.0, 3.0],
+        [3.0, 3.0, 3.0],
+      ]) {
+        final wallStart = tester.binding.clock.now();
+        Duration elapsed() => tester.binding.clock.now().difference(wallStart);
+        DateTime now() => origin.add(elapsed());
+        final observations = await _replay(
+          tester,
+          {
+            'id': 'W05-final-running-stationary-geometry',
+            'mode': 'Running',
+            'events': [
+              {'kind': 'start_gps', 'receipt_ms': 0},
+              for (var i = 0; i < 3; i++)
+                {
+                  'kind': 'gps',
+                  'receipt_ms': 100 + i * 1000,
+                  'capture_ms': 100 + i * 1000,
+                  'lat': 10.0,
+                  'lon': 106.0,
+                  'hacc_m': 4.0,
+                  'speed_ms': speeds[i],
+                },
+              {'kind': 'stop', 'receipt_ms': 4000},
+            ],
+          },
+          origin,
+          defaults,
+          now,
+          elapsed,
+        );
+        final worker = observations['worker_input'] as _Row;
+        final claim =
+            (worker['workout'] as _Row)['client_research_result_json'] as _Row;
+        final snapshot = (claim['audit'] as _Row)['adaptive_tracking'] as _Row;
+        expect(snapshot['distance_m'], closeTo(speeds[1] + speeds[2], 1e-8));
+        _writeCanonicalRecordFixture(worker);
+      }
+    },
+  );
+
+  testWidgets(
+    'Android Walking uses measured height Pratama during GNSS outage and saves exclusive distance',
+    (tester) async {
+      final wallStart = tester.binding.clock.now();
+      Duration elapsed() => tester.binding.clock.now().difference(wallStart);
+      DateTime now() => origin.add(elapsed());
+      final observations = await _replay(
+        tester,
+        {
+          'id': 'W05-final-android-walking',
+          'mode': 'Walking',
+          'height_cm': 180.0,
+          'gender': 'male',
+          'events': [
+            {'kind': 'start_gps', 'receipt_ms': 0},
+            {'kind': 'gps', 'receipt_ms': 100, 'capture_ms': 100},
+            for (var i = 0; i < 4; i++)
+              {
+                'kind': 'step_delivery',
+                'receipt_ms': 13000 + i * 1000,
+                'capture_ms': 13000 + i * 1000,
+                'delta_steps': i == 0 ? 8 : 2,
+                'source': 'android',
+              },
+            {'kind': 'stop', 'receipt_ms': 17000},
+          ],
+        },
+        origin,
+        defaults,
+        now,
+        elapsed,
+      );
+      final worker = observations['worker_input'] as _Row;
+      final claim =
+          (worker['workout'] as _Row)['client_research_result_json'] as _Row;
+      final snapshot = (claim['audit'] as _Row)['adaptive_tracking'] as _Row;
+      // Transition packet is an anchor; only subsequent owned capture spans count.
+      expect(snapshot['distance_m'], closeTo(6 * .415 * 1.8, 1e-8));
+      expect(
+        (observations['persisted'] as List).last['distance_km'],
+        closeTo(6 * .415 * 1.8 / 1000, 1e-10),
+      );
+      _writeCanonicalRecordFixture(worker);
     },
   );
 
@@ -761,7 +903,10 @@ Future<_Row> _replay(
   });
   final notifier = container.read(workoutSessionProvider.notifier);
   if (entry['height_cm'] case final double height) {
-    notifier.setUserProfile(heightCm: height);
+    notifier.setUserProfile(
+      heightCm: height,
+      gender: entry['gender'] as String?,
+    );
   }
   DateTime stamp(int ms) => origin.add(Duration(milliseconds: ms));
   int? pressureCaptureMs;
@@ -1288,6 +1433,7 @@ class _CaptureStepAdapter extends MockStepSensorAdapter {
 StepSensorSource _stepSource(Object? source) => switch (source) {
   'xu' => StepSensorSource.xuRunning,
   'native' => StepSensorSource.iosCoreMotion,
+  'android' => StepSensorSource.androidStepCounter,
   'plugin' => StepSensorSource.pedometerPlugin,
   _ => StepSensorSource.forestOak,
 };

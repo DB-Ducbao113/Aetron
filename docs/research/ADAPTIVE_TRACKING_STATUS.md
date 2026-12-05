@@ -421,3 +421,13 @@ gates have separate deterministic tests; no synthetic source is used to
 install a threshold or Android metres. This remains a research branch only:
 no Field Evaluation, untouched independent System Benchmark scoring,
 production merge or deployment has been performed.
+
+## Final selected engine implementation checkpoint — 2026-12-05
+
+The final owner brief is implemented with documented adaptations: Caramaschi Walking, speed-domain cascaded second-order IIR Running, causal bicycle quality subset, native pedestrian counters, Android Pratama Walking and measured/unavailable Running, corroborated tri-state classification and exclusive distance accounting. One Euro remains an explicit historical comparator. Cycling skips environment and pedometer acquisition.
+
+Independent bounded review: **APPROVE**, all six original defects closed, no unresolved defect; focused Flutter41/41, Python bridge25/25. Actual Dart stop/repeated-coordinate, quality recovery and Cycling-exclusion probes passed. No cross-model review was requested after the owner chose option1.
+
+Broad software verification: Flutter1089 passed/6 declared skips/0 failures; analyzer0 issues; Deno181/181; Python benchmark87/87, readiness8/8, dataset audit9/9, provisioning5/5; Swift native pedometer parse passed. Actual Record -> finalization -> Isar -> JSON -> worker replay passed, including Android Walking and Running speed distance. Android debug APK built successfully. iOS profile packaging is in progress and will be reported with its actual result.
+
+Nine approved source groups and the three explicitly bounded additions/reuses pass local source admission. Dataset screening is closed. See [selected methods](FINAL_SELECTED_ALGORITHMS.md), [parameters](ALGORITHM_PARAMETER_REGISTRY.md), [architecture](FINAL_TRACKING_ARCHITECTURE.md), and [source selection](FINAL_DATASET_SELECTION.json). Engine/configuration freeze and paired supported benchmark execution follow immediately. Physical measurements remain NOT_TESTED; missing measured Running calibration and unsupported public targets do not gate this checkpoint.
