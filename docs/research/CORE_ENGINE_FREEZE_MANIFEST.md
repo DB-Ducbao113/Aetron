@@ -16,11 +16,11 @@ Measured executable runtime is `9f6a36ef7b2410c9138b80a6a5932bb07ff4f889`. PRE i
 | WP-04 | D1 `GpsSmoothingService.forActivity` selects `acceptedGnss` for W/R/C | Integrated 40c7da4; stationary output also has WP-12 measurement responsibility |
 | WP-05 | Client spherical Haversine via Geolocator, radius 6,378,137 m; worker sphere 6,371,000 m | Arithmetic verified; sparse/legacy edge rules 05.02/.05 open |
 | WP-06 | Fritsch–Carlson S2 monotone cubic, eligible display gaps | Source mathematics verified; display geometry ownership |
-| WP-07 | Forest Oak causal 10 s adapter, OS counter fallback | Split parity scoped; full-bout/physical/nuisance limits |
-| WP-08 | Native OS Running count; Xu 50 Hz observational adaptation | Native authority contract; Xu original reproduction open |
-| WP-09 | GNSS stationary suppression with no eligible no-GNSS nuisance replacement | G08 FAIL; T7b screens blocked/device-gated |
-| WP-10 | Native scalar and supported count/time; interim fallback window/generic gate | Exact conversions verified; 10.02/.03 evidence/device gaps |
-| WP-11 | D2 Pratama Eq. 3 / Apple cumulative-distance delta / unavailable | Integrated b09980b, recovery fix 78ed461 |
+| WP-07 | Forest Oak causal 10 s adapter, OS counter fallback | Split parity scoped; Verisense Patterson/Rowlands rejected under G08; G08 FAIL retained ([Agent A report](AGENT_A_MOTION_IMPROVEMENT_REPORT_20261205.md)) |
+| WP-08 | Native OS Running count; Xu 50 Hz observational adaptation | Native authority, reset/batch/pause contracts & Defect 1 native distance fixed (`a7841f7`); Xu observer-only |
+| WP-09 | GNSS stationary suppression with no eligible no-GNSS nuisance replacement | G08 FAIL; Verisense/SmartStep/ADI/Khedr blocked or rejected; native `DEVICE_EVIDENCE` |
+| WP-10 | Native scalar, supported count/time (`computeInstantCadenceOrNull`), engineering `6s/1.5s/4s` freshness policy | `null` unavailable vs `0` measured zero & `270 spm` clamp removal integrated (`a7841f7`); `10.02/.03` `DEVICE_EVIDENCE` open |
+| WP-11 | D2 Pratama Eq. 3 / fixed Apple cumulative-distance delta / `unavailable` | Integrated `b09980b`, recovery `78ed461`, and `a7841f7` iOS native distance Defects 1–3; `brajdic_harle_2013` & `caramaschi_dryad_2024` receipts complete |
 | WP-12 | Shared accepted-fix stillness plus Record Auto-Pause/quiet timers | 12.01 BLOCKED, source/application and physical timing gaps |
 | WP-13 | iOS light-free advisory fusion/HMM; platform-dependent mobile/lab IOD; NOAA/USNO context | Solar standard verified; 13.02–05 classification blocked |
 | WP-14 | GNSS-first scalar ownership, step fallback and explicit outage/recovery boundaries | Host accounting guards pass; physical accuracy remains gated |
