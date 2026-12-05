@@ -20,10 +20,11 @@ import uuid
 
 from . import BENCHMARK_VERSION
 
-# The sealed v1.0.0 PRE run remains readable for historical custody. Replaying
-# or comparing it under v1.0.1 is forbidden by compare_runs's exact version,
-# methodology and scorer-source checks. Do not regenerate or overwrite it.
-READABLE_BENCHMARK_VERSIONS = frozenset(("1.0.0", BENCHMARK_VERSION))
+# Preserve both sealed pre-freeze result formats for historical custody.
+# Reading a verified legacy artifact never promotes its metrics to the current
+# scientific method: compare_runs still enforces exact benchmark/methodology
+# and scorer-source identities. Do not mutate historical artifacts.
+READABLE_BENCHMARK_VERSIONS = frozenset(("1.0.0", "1.0.1", BENCHMARK_VERSION))
 STATUS_CATEGORIES = ("EVALUATED", "NOT_TESTED", "NOT_SUPPORTED",
                      "UNAVAILABLE", "ENGINE_FAILURE")
 

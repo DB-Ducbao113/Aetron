@@ -419,23 +419,24 @@ class ResultsAndComparison(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "checksum"):
                 reporting.read_run(result_dir)
 
-    def test_sealed_v100_remains_readable_but_cannot_compare_to_v101(self):
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            directory = reporting.new_result_directory(root)
-            original = self.fixture_run(directory.name, [self.record("old", 12)])
-            original["benchmark_version"] = "1.0.0"
-            reporting.publish_run(directory, original)
-            observed = reporting.read_run(directory)
-            self.assertEqual(observed["benchmark_version"], "1.0.0")
-            self.assertEqual(observed["results"], original["results"])
-            current = self.fixture_run("current", [self.record("old", 11)])
-            with self.assertRaisesRegex(ValueError, "benchmark_version"):
-                reporting.compare_runs(observed, current)
-            with (directory / "sessions.csv").open("a") as output:
-                output.write("\n# tampered legacy result")
-            with self.assertRaisesRegex(ValueError, "checksum"):
-                reporting.read_run(directory)
+    def test_sealed_v100_and_v101_remain_readable_but_not_method_comparable(self):
+        for version in ("1.0.0", "1.0.1"):
+            with self.subTest(version=version), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                directory = reporting.new_result_directory(root)
+                original = self.fixture_run(directory.name, [self.record("old", 12)])
+                original["benchmark_version"] = version
+                reporting.publish_run(directory, original)
+                observed = reporting.read_run(directory)
+                self.assertEqual(observed["benchmark_version"], version)
+                self.assertEqual(observed["results"], original["results"])
+                current = self.fixture_run("current", [self.record("old", 11)])
+                with self.assertRaisesRegex(ValueError, "benchmark_version"):
+                    reporting.compare_runs(observed, current)
+                with (directory / "sessions.csv").open("a") as output:
+                    output.write("\n# tampered legacy result")
+                with self.assertRaisesRegex(ValueError, "checksum"):
+                    reporting.read_run(directory)
 
     def test_comparison_requires_identical_method_and_manifest(self):
         old = self.fixture_run("old", [self.record("a", 50)])
