@@ -6,11 +6,12 @@ Authoritative record: [AETRON_FINAL_RESEARCH_REPORT.md](AETRON_FINAL_RESEARCH_RE
 
 | Work | Actual status |
 |---|---|
-| Approved algorithm families and integration | Implemented; selected values retained. Corrected canonical source provenance frozen at `4e83c0b389540a6c6670e4fa66797d068cb5caeb` |
+| Approved algorithm families and integration | Implemented; selected outdoor values retained. Personal calibration now uses the owner-required native-count denominator. Final runtime frozen at `f89db54fa75b651a094cb88951e5a23ed83c3d37` |
 | Formative parameter refinement | Complete bounded selected Walking sensitivity; original retained after candidate regressions. [Evidence](SELECTED_ENGINE_FORMATIVE_EVALUATION.md), remotely verified checkpoint `8965feb1` |
-| Software verification | Corrected source: full Flutter 1103 pass/6 declared skips/0 fail; 182 Deno. Scope and prior failures retained in [verification](FINAL_SOFTWARE_VERIFICATION.md) |
+| Software verification | Final source: Flutter 1108 pass/6 declared skips/0 fail; analyzer 0; calibration/packet 13; adaptive Python 31; benchmark Python 103 after presentation correction. Backend Deno 182 retained on unchanged source. [Verification](FINAL_SOFTWARE_VERIFICATION.md) |
 | Dataset compatibility | Nine historical groups plus inspected FitRec raw and Nantes/ULISS. No further screening or separate indoor dataset requirement |
-| Frozen supporting System Benchmark | Corrected Full Thesis and matched historical PRE replay in progress; no accepted partial or earlier-runtime result |
+| Frozen supporting System Benchmark | COMPLETE at scoped endpoints: Full 914 source units / 6398 module attempts, 1328 EVALUATED / 5070 NOT_SUPPORTED / 0 engine failures. Matched sealed PRE comparison: 6398 keys, 231 numeric endpoint pairs. Regressions and 100% classifier Uncertain are retained. [Results and comparison](AETRON_FINAL_RESEARCH_REPORT.md#14-final-frozen-system-benchmark-results) |
+| Field builds | Android debug/profile APKs and unsigned iOS profile app built. Signed IPA blocked by missing Xcode account and development profiles; no device installation. [Build receipt](FINAL_FIELD_BUILD_RECEIPT_NATIVE_20261205.json) |
 | Primary Field Evaluation | Android and iOS `NOT_TESTED`; independent wheel/footfall/crossing measurements and separate calibration/evaluation sessions pending |
 | Production | No merge/deployment authorized; main and ekf preserved |
 

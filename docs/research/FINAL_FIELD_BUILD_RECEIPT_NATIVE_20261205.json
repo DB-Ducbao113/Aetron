@@ -4,10 +4,22 @@
     "artifact_bytes": 178436504,
     "artifact_sha256": "60b944842a46e0471a81bd579383dedf93dec3583fa3282bb3aae83d7f085b1d",
     "command": "flutter build apk --debug --no-pub --dart-define=GIT_COMMIT_SHA=f89db54fa75b651a094cb88951e5a23ed83c3d37 --dart-define=FLOWFIT_SOURCE_FINGERPRINT=a1c216d2e8bc4d52cea49c7796debf948c5078437a902482b2410f6e03e10cf9 --dart-define=FLOWFIT_DEBUG_LOCATION=false --dart-define=FLOWFIT_DEBUG_MOCK_PLAYBACK=false",
+    "compiled_kernel_source_identity_strings_verified": true,
     "installed_on_physical_device": false,
     "log": "/private/tmp/aetron-final-native-ratio-android.log",
     "log_sha256": "027afc816a83cdf045a6ad775b647929cd11fd696a0fb5f8a1bf2118cc73590b",
     "status": "BUILT_DEBUG_APK"
+  },
+  "android_profile": {
+    "artifact": "/private/tmp/aetron-final-native-ratio-build-20261205/build/app/outputs/flutter-apk/app-profile.apk",
+    "artifact_bytes": 73005669,
+    "artifact_sha256": "ce112377e463c84c5da16555927df537f8a6c7d30bc29869d9ef0e315ce85ffd",
+    "command": "flutter build apk --profile --no-pub --dart-define=GIT_COMMIT_SHA=f89db54fa75b651a094cb88951e5a23ed83c3d37 --dart-define=FLOWFIT_SOURCE_FINGERPRINT=a1c216d2e8bc4d52cea49c7796debf948c5078437a902482b2410f6e03e10cf9 --dart-define=FLOWFIT_DEBUG_LOCATION=false --dart-define=FLOWFIT_DEBUG_MOCK_PLAYBACK=false",
+    "field_performance_build": true,
+    "installed_on_physical_device": false,
+    "log": "/private/tmp/aetron-final-native-ratio-android-profile.log",
+    "log_sha256": "9aadcb0f4f8145c8b802a60bf4435b6867c8de32341d388857374df92a99fbd1",
+    "status": "BUILT_PROFILE_APK"
   },
   "android_running_measured_profile": "PENDING_PHYSICAL_MEASUREMENT",
   "build_checkout_commit": "6025ccdfc0f287e35bb139961a7d144d81c12d8d",
@@ -40,9 +52,26 @@
     "log": "/private/tmp/aetron-final-native-ratio-ios.log",
     "log_sha256": "653e2a6f5060fb9e1d7f48dbd1d75eb7c3ed3add12a7c71d57b683c57315f2d9",
     "requires_device_signing_before_install": true,
+    "source_identity_verification_scope": "Exact generated Dart compile definitions and frozen source hashes; no installed-device export was observed.",
     "status": "BUILT_UNSIGNED_PROFILE_APP"
   },
   "ios_generated_defines_verified": true,
+  "ios_signed_build_attempt": {
+    "command": "flutter build ipa --profile --no-pub --export-method development --dart-define=GIT_COMMIT_SHA=f89db54fa75b651a094cb88951e5a23ed83c3d37 --dart-define=FLOWFIT_SOURCE_FINGERPRINT=a1c216d2e8bc4d52cea49c7796debf948c5078437a902482b2410f6e03e10cf9 --dart-define=FLOWFIT_DEBUG_LOCATION=false --dart-define=FLOWFIT_DEBUG_MOCK_PLAYBACK=false",
+    "deployed_or_installed": false,
+    "existing_valid_apple_development_identity_count": 1,
+    "exit_code": 1,
+    "ipa_produced": false,
+    "log": "/private/tmp/aetron-final-signed-ios-build.log",
+    "log_sha256": "39d1538bafd11a04839504ee5b137712ddbdf13c47192924de5b58d3ffef94d6",
+    "missing_requirements": [
+      "Xcode Apple Developer account",
+      "iOS App Development provisioning profile for com.aetron.app",
+      "iOS App Development provisioning profile for com.aetron.app.WorkoutLiveActivity"
+    ],
+    "source_checkout": "/private/tmp/aetron-final-signed-ios-20261205",
+    "status": "BLOCKED_XCODE_ACCOUNT_AND_DEVELOPMENT_PROFILES"
+  },
   "limitations": [
     "No physical device installation or measurement; unsigned iOS profile requires signing before installation.",
     "No measured Android Running or environmental device profile installed.",
@@ -60,6 +89,18 @@
   "source_fingerprint_sha256": "a1c216d2e8bc4d52cea49c7796debf948c5078437a902482b2410f6e03e10cf9",
   "status": "HOST_VERIFIED_BUILDS_PREPARED_PHYSICAL_NOT_TESTED",
   "supersedes_build_receipt": "FINAL_FIELD_BUILD_RECEIPT_20261205.json",
+  "toolchain": {
+    "channel": "stable",
+    "dartSdkVersion": "3.13.1",
+    "deno": "2.9.7",
+    "devToolsVersion": "2.60.0",
+    "engineRevision": "5d531788691ec3404cac0cee66ead4007b177363",
+    "frameworkRevision": "6655482ec06e547f90abf8ae7590466f4415978d",
+    "frameworkVersion": "3.47.1",
+    "python": "3.15.0",
+    "xcode": "27.2",
+    "xcode_build": "27B52"
+  },
   "verification": {
     "analyzer": {
       "command": "flutter analyze --no-pub",

@@ -1,0 +1,85 @@
+{
+  "archives": {
+    "compare-20261205T155442Z-9bb214123a54.tar.gz": {
+      "bytes": 2822,
+      "sha256": "d40a22bf5673b48ce5ca678939b13c755671c34eb98f8ba32ecc5feec0a08b9b"
+    },
+    "run-20261205T153214Z-3383588aa9f1.tar.gz": {
+      "bytes": 351587,
+      "sha256": "68c0b76e32261a1c6e8e10600505d2f975b388b7d6768628b25968239b72dbf1"
+    },
+    "run-20261205T154046Z-03be635da834.tar.gz": {
+      "bytes": 330070,
+      "sha256": "ce2746d01afe5f6a8c52b564f795d80df6265725155ad1b4006d05a3000472db"
+    },
+    "run-20261205T155230Z-87a5ad35a4c6.tar.gz": {
+      "bytes": 351635,
+      "sha256": "928e3a1c3e57d1e110138f730f346b99eeae0f84f0a34f76a904907607f48977"
+    }
+  },
+  "baseline_run": "run-20261205T154046Z-03be635da834",
+  "baseline_status_counts": {
+    "EVALUATED": 1145,
+    "NOT_SUPPORTED": 5070,
+    "UNAVAILABLE": 183
+  },
+  "candidate_run": "run-20261205T155230Z-87a5ad35a4c6",
+  "candidate_status_counts": {
+    "EVALUATED": 1328,
+    "NOT_SUPPORTED": 5070
+  },
+  "comparison_reporter_commit": "3f2a91f9a963de76dce30da30efddf9908676dbf",
+  "comparison_reporting_source_sha256": "b32ca10203b9f1c78e356a2e2121208bf5752c2eb638915c237ae4d99815d54d",
+  "comparison_run": "compare-20261205T155442Z-9bb214123a54",
+  "created_at_utc": "2026-12-05T15:57:34.299768+00:00",
+  "current_build_receipt": "FINAL_FIELD_BUILD_RECEIPT_NATIVE_20261205.json",
+  "current_build_receipt_sha256": "370d902109ff9114504fef9bafe2cbcf1d23b076cf5646a33c8c785168ad70b7",
+  "execution_runner_commit": "6025ccdfc0f287e35bb139961a7d144d81c12d8d",
+  "execution_scoring_source_sha256": "a89925f1b8f8aff30acf9aa028b44cc5061977f4001d9a91ecd8f0a10d9a6685",
+  "freeze_sha256": "991662863b093ff4e4cc074e0eeca86a61dd10a65bbbc2850fcbf6194c94a0c5",
+  "frozen_source_files_verified": 362,
+  "historical_exposure": "EXPOSED_DEVELOPMENT",
+  "matched_numeric_endpoint_pairs": 231,
+  "matched_session_module_keys": 6398,
+  "negative_results_preserved": [
+    "Walking paired MAPE increases by 0.08313481580309201 percentage points",
+    "Stationary false distance increases by 0.7420603765918861 metres",
+    "Final environment classifier Uncertain rate 100%, accuracy and Macro F1 zero",
+    "Native ownership/physical latency accuracy unsupported; Nantes same-timestamp gain diagnostics retained"
+  ],
+  "paired_summary_file": "final_system_benchmark_native_20261205.json",
+  "paired_summary_sha256": "03bab406cd77e8b4956f366cf0bff07081c78d6e4c68f3be2454ca19f37d2aa2",
+  "physical_field_evaluation": "NOT_TESTED",
+  "production_merge_or_deployment_authorized": false,
+  "remaining_physical_requirements": [
+    "Xcode account and development provisioning profiles for signed iOS installation",
+    "Actual Android Running personal calibration and separate validation/evaluation sessions",
+    "Compatible device-specific environmental calibration where required",
+    "Independent Android/iOS wheel, manual-step, boundary-crossing, background, persistence and synchronization trials"
+  ],
+  "rendering_provenance_note": "Original execution scorer/runner is pinned and archives are immutable. Later SVG/status presentation fixes have a distinct reporting-source hash; numeric paired values were checked unchanged.",
+  "runtime_commit": "f89db54fa75b651a094cb88951e5a23ed83c3d37",
+  "schema_version": 1,
+  "software_verification": {
+    "adaptive_python_passed": 31,
+    "analyzer_issues": 0,
+    "backend_deno_passed_retained_unchanged_source": 182,
+    "benchmark_python_after_presentation_fix_passed": 103,
+    "benchmark_python_at_execution_passed": 101,
+    "field_evaluator_python_passed_retained_unchanged_source": 34,
+    "flutter": {
+      "declared_skips": 6,
+      "excluded_tag": "external-data",
+      "failed": 0,
+      "passed": 1108
+    },
+    "native_calibration_packet_passed": 13,
+    "summary_python_passed": 6
+  },
+  "source_manifest_sha256": {
+    "FINAL_DATASET_SELECTION.json": "0fdf29b4e625c7f11891de2e8e164c537567b3f764c66c5ffe36d90a9a1d5a68",
+    "SYSTEM_DATASET_PREPARATION.json": "25ef71cc667783ca5aa60aa82c6f6e1c51a2c5bcdd3c77db6a68d6afea30658d"
+  },
+  "status": "SUPPORTED_HOST_EXECUTION_COMPLETE_PHYSICAL_NOT_TESTED",
+  "unsupported_metrics": "NOT_SUPPORTED"
+}

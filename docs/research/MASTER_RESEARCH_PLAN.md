@@ -4,6 +4,8 @@
 
 Use [AETRON_FINAL_RESEARCH_REPORT.md](AETRON_FINAL_RESEARCH_REPORT.md) for the DSRM/FEDS research question, approved algorithms, architecture, equations, licenses, code mapping, adaptations, formative protocol/results, software verification, dataset metric coverage, final supporting System Benchmark, comparison and primary Android/iOS Field Evaluation.
 
+**Scoped execution complete:** final runtime `f89db54f` has completed all supported endpoints over the nine approved groups and bounded FitRec/Nantes/ULISS scope. The [sealed paired results](final_system_benchmark_native_20261205.json) retain unsupported metrics, exposed-data status, negative outcomes and actual source identities. Android profile/debug and unsigned iOS builds are ready; iOS signing and independent physical calibration/evaluation remain pending. This closes the executable host benchmark work, without scientific acceptance, main/ekf integration or production authorization.
+
 The task is application design, implementation, integration and empirical evaluation. Algorithm families are fixed; scientifically justified parameter calibration is authorized. Preserve all exposure, unsupported endpoints, negative results and original evidence. Freeze the actual selected runtime and manifests before final replay and physical evaluation. Compatible computation continues while physical collection is pending. Publish verified checkpoints only to `research/adaptive-tracking`; do not restart sixteen work packages or create Benchmark 1A/1B. No main/ekf integration or production deployment is authorized by this directive.
 
 ---

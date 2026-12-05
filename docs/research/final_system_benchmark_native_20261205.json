@@ -1,0 +1,4947 @@
+{
+  "aggregation": "mean within physical group, then equal dataset means; RMSE is sqrt of weighted mean squared error; pooled confusion is descriptive epochs only",
+  "baseline": {
+    "attempted_module_units": 6398,
+    "benchmark_version": "1.1.0",
+    "configuration_hash": "a9b9aa2a314ca9f7d9f45f209d430f0511029a4a3a16ec10fa0d558d5da1058e",
+    "coverage": [
+      {
+        "attempted_units": 56,
+        "dataset_id": "advio",
+        "evaluated_units": 8,
+        "failed_units": 0,
+        "not_supported_units": 40,
+        "not_tested_units": 0,
+        "unavailable_units": 8
+      },
+      {
+        "attempted_units": 1421,
+        "dataset_id": "caramaschi",
+        "evaluated_units": 401,
+        "failed_units": 0,
+        "not_supported_units": 1020,
+        "not_tested_units": 0,
+        "unavailable_units": 0
+      },
+      {
+        "attempted_units": 595,
+        "dataset_id": "ciod",
+        "evaluated_units": 85,
+        "failed_units": 0,
+        "not_supported_units": 425,
+        "not_tested_units": 0,
+        "unavailable_units": 85
+      },
+      {
+        "attempted_units": 3024,
+        "dataset_id": "fitrec-raw-prefix",
+        "evaluated_units": 432,
+        "failed_units": 0,
+        "not_supported_units": 2592,
+        "not_tested_units": 0,
+        "unavailable_units": 0
+      },
+      {
+        "attempted_units": 364,
+        "dataset_id": "har-pmd",
+        "evaluated_units": 52,
+        "failed_units": 0,
+        "not_supported_units": 260,
+        "not_tested_units": 0,
+        "unavailable_units": 52
+      },
+      {
+        "attempted_units": 21,
+        "dataset_id": "hervanta",
+        "evaluated_units": 6,
+        "failed_units": 0,
+        "not_supported_units": 15,
+        "not_tested_units": 0,
+        "unavailable_units": 0
+      },
+      {
+        "attempted_units": 7,
+        "dataset_id": "nantes-mixed",
+        "evaluated_units": 1,
+        "failed_units": 0,
+        "not_supported_units": 6,
+        "not_tested_units": 0,
+        "unavailable_units": 0
+      },
+      {
+        "attempted_units": 84,
+        "dataset_id": "oxford-wpd",
+        "evaluated_units": 18,
+        "failed_units": 0,
+        "not_supported_units": 66,
+        "not_tested_units": 0,
+        "unavailable_units": 0
+      },
+      {
+        "attempted_units": 616,
+        "dataset_id": "shl-running",
+        "evaluated_units": 88,
+        "failed_units": 0,
+        "not_supported_units": 490,
+        "not_tested_units": 0,
+        "unavailable_units": 38
+      },
+      {
+        "attempted_units": 98,
+        "dataset_id": "tu-wien-cycling",
+        "evaluated_units": 28,
+        "failed_units": 0,
+        "not_supported_units": 70,
+        "not_tested_units": 0,
+        "unavailable_units": 0
+      },
+      {
+        "attempted_units": 70,
+        "dataset_id": "tu-wien-walking",
+        "evaluated_units": 20,
+        "failed_units": 0,
+        "not_supported_units": 50,
+        "not_tested_units": 0,
+        "unavailable_units": 0
+      },
+      {
+        "attempted_units": 42,
+        "dataset_id": "uliss-existing",
+        "evaluated_units": 6,
+        "failed_units": 0,
+        "not_supported_units": 36,
+        "not_tested_units": 0,
+        "unavailable_units": 0
+      }
+    ],
+    "dataset_manifest_hash": "98652d3192da5ec9b1a4e3bfc766443b5769d16f8b92960201d22ef2d4db0755",
+    "datasets": {
+      "advio": {
+        "gps_observations": {
+          "gps_accepted": 0,
+          "gps_rejected": 0
+        },
+        "modules": {
+          "coverage": {
+            "status_counts": {
+              "EVALUATED": 8
+            }
+          },
+          "environment": {
+            "accuracy_physical_groups": 0,
+            "coverage_physical_groups": 0,
+            "group_mean_accuracy": null,
+            "group_mean_coverage": null,
+            "group_mean_macro_f1": null,
+            "group_mean_observation_coverage": null,
+            "group_mean_uncertain_rate": null,
+            "macro_f1_physical_groups": 0,
+            "observation_coverage_physical_groups": 0,
+            "pooled_reference_epochs": {},
+            "status_counts": {
+              "UNAVAILABLE": 8
+            }
+          },
+          "indoor": {
+            "status_counts": {
+              "NOT_SUPPORTED": 8
+            }
+          },
+          "outdoor": {
+            "distance": {
+              "attempted_units": 8,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 8
+            }
+          },
+          "stationary": {
+            "distance": {
+              "attempted_units": 8,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 8
+            }
+          },
+          "steps": {
+            "status_counts": {
+              "NOT_SUPPORTED": 8
+            },
+            "steps": {
+              "attempted_units": 8,
+              "bias_steps": null,
+              "bias_steps_datasets": 0,
+              "bias_steps_physical_groups": 0,
+              "mae_steps": null,
+              "mae_steps_datasets": 0,
+              "mae_steps_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_physical_groups": 0,
+              "rmse_steps": null,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            }
+          },
+          "switching": {
+            "status_counts": {
+              "NOT_SUPPORTED": 8
+            }
+          }
+        },
+        "observational_diagnostics": {
+          "backward_timestamp_n": 0,
+          "distance_decrease_n": 0,
+          "explicitly_unavailable_source_n": 0,
+          "invalid_distance_n": 1619,
+          "same_timestamp_distance_gain_m": 0,
+          "same_timestamp_distance_gain_n": 0,
+          "sample_n": 1619,
+          "source_change_n": 0
+        },
+        "physical_source_ownership_accuracy": "NOT_SUPPORTED",
+        "source_units": 8
+      },
+      "caramaschi": {
+        "gps_observations": {
+          "gps_accepted": 55252,
+          "gps_rejected": 4368
+        },
+        "modules": {
+          "coverage": {
+            "status_counts": {
+              "EVALUATED": 203
+            }
+          },
+          "environment": {
+            "accuracy_physical_groups": 0,
+            "coverage_physical_groups": 0,
+            "group_mean_accuracy": null,
+            "group_mean_coverage": null,
+            "group_mean_macro_f1": null,
+            "group_mean_observation_coverage": null,
+            "group_mean_uncertain_rate": null,
+            "macro_f1_physical_groups": 0,
+            "observation_coverage_physical_groups": 0,
+            "pooled_reference_epochs": {},
+            "status_counts": {
+              "NOT_SUPPORTED": 203
+            }
+          },
+          "indoor": {
+            "status_counts": {
+              "NOT_SUPPORTED": 203
+            }
+          },
+          "outdoor": {
+            "distance": {
+              "attempted_units": 203,
+              "bias_m": -44.139297291006855,
+              "bias_m_datasets": 1,
+              "bias_m_physical_groups": 198,
+              "mae_m": 67.05389099242083,
+              "mae_m_datasets": 1,
+              "mae_m_physical_groups": 198,
+              "mape_pct": 16.186269106922374,
+              "mape_pct_datasets": 1,
+              "mape_pct_physical_groups": 198,
+              "rmse_m": 112.15514396774128,
+              "rmse_physical_groups": 198,
+              "status": "EVALUATED",
+              "supported_units": 198
+            },
+            "status_counts": {
+              "EVALUATED": 198,
+              "NOT_SUPPORTED": 5
+            }
+          },
+          "stationary": {
+            "distance": {
+              "attempted_units": 203,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 203
+            }
+          },
+          "steps": {
+            "status_counts": {
+              "NOT_SUPPORTED": 203
+            },
+            "steps": {
+              "attempted_units": 203,
+              "bias_steps": null,
+              "bias_steps_datasets": 0,
+              "bias_steps_physical_groups": 0,
+              "mae_steps": null,
+              "mae_steps_datasets": 0,
+              "mae_steps_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_physical_groups": 0,
+              "rmse_steps": null,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            }
+          },
+          "switching": {
+            "status_counts": {
+              "NOT_SUPPORTED": 203
+            }
+          }
+        },
+        "observational_diagnostics": {
+          "backward_timestamp_n": 0,
+          "distance_decrease_n": 0,
+          "explicitly_unavailable_source_n": 0,
+          "invalid_distance_n": 3325279,
+          "same_timestamp_distance_gain_m": 0,
+          "same_timestamp_distance_gain_n": 0,
+          "sample_n": 3459687,
+          "source_change_n": 138
+        },
+        "physical_source_ownership_accuracy": "NOT_SUPPORTED",
+        "source_units": 203
+      },
+      "ciod": {
+        "gps_observations": {
+          "gps_accepted": 0,
+          "gps_rejected": 0
+        },
+        "modules": {
+          "coverage": {
+            "status_counts": {
+              "EVALUATED": 85
+            }
+          },
+          "environment": {
+            "accuracy_physical_groups": 0,
+            "coverage_physical_groups": 0,
+            "group_mean_accuracy": null,
+            "group_mean_coverage": null,
+            "group_mean_macro_f1": null,
+            "group_mean_observation_coverage": null,
+            "group_mean_uncertain_rate": null,
+            "macro_f1_physical_groups": 0,
+            "observation_coverage_physical_groups": 0,
+            "pooled_reference_epochs": {},
+            "status_counts": {
+              "UNAVAILABLE": 85
+            }
+          },
+          "indoor": {
+            "status_counts": {
+              "NOT_SUPPORTED": 85
+            }
+          },
+          "outdoor": {
+            "distance": {
+              "attempted_units": 85,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 85
+            }
+          },
+          "stationary": {
+            "distance": {
+              "attempted_units": 85,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 85
+            }
+          },
+          "steps": {
+            "status_counts": {
+              "NOT_SUPPORTED": 85
+            },
+            "steps": {
+              "attempted_units": 85,
+              "bias_steps": null,
+              "bias_steps_datasets": 0,
+              "bias_steps_physical_groups": 0,
+              "mae_steps": null,
+              "mae_steps_datasets": 0,
+              "mae_steps_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_physical_groups": 0,
+              "rmse_steps": null,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            }
+          },
+          "switching": {
+            "status_counts": {
+              "NOT_SUPPORTED": 85
+            }
+          }
+        },
+        "observational_diagnostics": {
+          "backward_timestamp_n": 0,
+          "distance_decrease_n": 0,
+          "explicitly_unavailable_source_n": 0,
+          "invalid_distance_n": 1473287,
+          "same_timestamp_distance_gain_m": 0,
+          "same_timestamp_distance_gain_n": 0,
+          "sample_n": 1473287,
+          "source_change_n": 0
+        },
+        "physical_source_ownership_accuracy": "NOT_SUPPORTED",
+        "source_units": 85
+      },
+      "fitrec-raw-prefix": {
+        "gps_observations": {
+          "gps_accepted": 202555,
+          "gps_rejected": 906
+        },
+        "modules": {
+          "coverage": {
+            "status_counts": {
+              "EVALUATED": 432
+            }
+          },
+          "environment": {
+            "accuracy_physical_groups": 0,
+            "coverage_physical_groups": 0,
+            "group_mean_accuracy": null,
+            "group_mean_coverage": null,
+            "group_mean_macro_f1": null,
+            "group_mean_observation_coverage": null,
+            "group_mean_uncertain_rate": null,
+            "macro_f1_physical_groups": 0,
+            "observation_coverage_physical_groups": 0,
+            "pooled_reference_epochs": {},
+            "status_counts": {
+              "NOT_SUPPORTED": 432
+            }
+          },
+          "indoor": {
+            "status_counts": {
+              "NOT_SUPPORTED": 432
+            }
+          },
+          "outdoor": {
+            "distance": {
+              "attempted_units": 432,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 432
+            }
+          },
+          "stationary": {
+            "distance": {
+              "attempted_units": 432,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 432
+            }
+          },
+          "steps": {
+            "status_counts": {
+              "NOT_SUPPORTED": 432
+            },
+            "steps": {
+              "attempted_units": 432,
+              "bias_steps": null,
+              "bias_steps_datasets": 0,
+              "bias_steps_physical_groups": 0,
+              "mae_steps": null,
+              "mae_steps_datasets": 0,
+              "mae_steps_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_physical_groups": 0,
+              "rmse_steps": null,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            }
+          },
+          "switching": {
+            "status_counts": {
+              "NOT_SUPPORTED": 432
+            }
+          }
+        },
+        "observational_diagnostics": {
+          "backward_timestamp_n": 0,
+          "distance_decrease_n": 0,
+          "explicitly_unavailable_source_n": 0,
+          "invalid_distance_n": 0,
+          "same_timestamp_distance_gain_m": 0,
+          "same_timestamp_distance_gain_n": 0,
+          "sample_n": 203461,
+          "source_change_n": 0
+        },
+        "physical_source_ownership_accuracy": "NOT_SUPPORTED",
+        "source_units": 432
+      },
+      "har-pmd": {
+        "gps_observations": {
+          "gps_accepted": 0,
+          "gps_rejected": 0
+        },
+        "modules": {
+          "coverage": {
+            "status_counts": {
+              "EVALUATED": 52
+            }
+          },
+          "environment": {
+            "accuracy_physical_groups": 0,
+            "coverage_physical_groups": 0,
+            "group_mean_accuracy": null,
+            "group_mean_coverage": null,
+            "group_mean_macro_f1": null,
+            "group_mean_observation_coverage": null,
+            "group_mean_uncertain_rate": null,
+            "macro_f1_physical_groups": 0,
+            "observation_coverage_physical_groups": 0,
+            "pooled_reference_epochs": {},
+            "status_counts": {
+              "UNAVAILABLE": 52
+            }
+          },
+          "indoor": {
+            "status_counts": {
+              "NOT_SUPPORTED": 52
+            }
+          },
+          "outdoor": {
+            "distance": {
+              "attempted_units": 52,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 52
+            }
+          },
+          "stationary": {
+            "distance": {
+              "attempted_units": 52,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 52
+            }
+          },
+          "steps": {
+            "status_counts": {
+              "NOT_SUPPORTED": 52
+            },
+            "steps": {
+              "attempted_units": 52,
+              "bias_steps": null,
+              "bias_steps_datasets": 0,
+              "bias_steps_physical_groups": 0,
+              "mae_steps": null,
+              "mae_steps_datasets": 0,
+              "mae_steps_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_physical_groups": 0,
+              "rmse_steps": null,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            }
+          },
+          "switching": {
+            "status_counts": {
+              "NOT_SUPPORTED": 52
+            }
+          }
+        },
+        "observational_diagnostics": {
+          "backward_timestamp_n": 0,
+          "distance_decrease_n": 0,
+          "explicitly_unavailable_source_n": 0,
+          "invalid_distance_n": 31250,
+          "same_timestamp_distance_gain_m": 0,
+          "same_timestamp_distance_gain_n": 0,
+          "sample_n": 31250,
+          "source_change_n": 0
+        },
+        "physical_source_ownership_accuracy": "NOT_SUPPORTED",
+        "source_units": 52
+      },
+      "hervanta": {
+        "gps_observations": {
+          "gps_accepted": 19,
+          "gps_rejected": 170
+        },
+        "modules": {
+          "coverage": {
+            "status_counts": {
+              "EVALUATED": 3
+            }
+          },
+          "environment": {
+            "accuracy_physical_groups": 0,
+            "coverage_physical_groups": 0,
+            "group_mean_accuracy": null,
+            "group_mean_coverage": null,
+            "group_mean_macro_f1": null,
+            "group_mean_observation_coverage": null,
+            "group_mean_uncertain_rate": null,
+            "macro_f1_physical_groups": 0,
+            "observation_coverage_physical_groups": 0,
+            "pooled_reference_epochs": {},
+            "status_counts": {
+              "NOT_SUPPORTED": 3
+            }
+          },
+          "indoor": {
+            "status_counts": {
+              "NOT_SUPPORTED": 3
+            }
+          },
+          "outdoor": {
+            "distance": {
+              "attempted_units": 3,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "reference_tiers": {
+              "publisher_open_sky_static_s1": {
+                "attempted_units": 3,
+                "bias_m": null,
+                "bias_m_datasets": 0,
+                "bias_m_physical_groups": 0,
+                "mae_m": null,
+                "mae_m_datasets": 0,
+                "mae_m_physical_groups": 0,
+                "mape_pct": null,
+                "mape_pct_datasets": 0,
+                "mape_pct_physical_groups": 0,
+                "rmse_m": null,
+                "rmse_physical_groups": 0,
+                "status": "NOT_SUPPORTED",
+                "supported_units": 0
+              }
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 3
+            }
+          },
+          "stationary": {
+            "distance": {
+              "attempted_units": 3,
+              "bias_m": 1.9337699555277226,
+              "bias_m_datasets": 1,
+              "bias_m_physical_groups": 3,
+              "mae_m": 1.9337699555277226,
+              "mae_m_datasets": 1,
+              "mae_m_physical_groups": 3,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": 2.9904470140307517,
+              "rmse_physical_groups": 3,
+              "status": "EVALUATED",
+              "supported_units": 3
+            },
+            "reference_tiers": {
+              "publisher_open_sky_static_s1": {
+                "attempted_units": 3,
+                "bias_m": 1.9337699555277226,
+                "bias_m_datasets": 1,
+                "bias_m_physical_groups": 3,
+                "mae_m": 1.9337699555277226,
+                "mae_m_datasets": 1,
+                "mae_m_physical_groups": 3,
+                "mape_pct": null,
+                "mape_pct_datasets": 0,
+                "mape_pct_physical_groups": 0,
+                "rmse_m": 2.9904470140307517,
+                "rmse_physical_groups": 3,
+                "status": "EVALUATED",
+                "supported_units": 3
+              }
+            },
+            "status_counts": {
+              "EVALUATED": 3
+            }
+          },
+          "steps": {
+            "status_counts": {
+              "NOT_SUPPORTED": 3
+            },
+            "steps": {
+              "attempted_units": 3,
+              "bias_steps": null,
+              "bias_steps_datasets": 0,
+              "bias_steps_physical_groups": 0,
+              "mae_steps": null,
+              "mae_steps_datasets": 0,
+              "mae_steps_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_physical_groups": 0,
+              "rmse_steps": null,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            }
+          },
+          "switching": {
+            "status_counts": {
+              "NOT_SUPPORTED": 3
+            }
+          }
+        },
+        "observational_diagnostics": {
+          "backward_timestamp_n": 0,
+          "distance_decrease_n": 0,
+          "explicitly_unavailable_source_n": 0,
+          "invalid_distance_n": 0,
+          "same_timestamp_distance_gain_m": 0,
+          "same_timestamp_distance_gain_n": 0,
+          "sample_n": 189,
+          "source_change_n": 0
+        },
+        "physical_source_ownership_accuracy": "NOT_SUPPORTED",
+        "source_units": 3
+      },
+      "nantes-mixed": {
+        "gps_observations": {
+          "gps_accepted": 315,
+          "gps_rejected": 114
+        },
+        "modules": {
+          "coverage": {
+            "status_counts": {
+              "EVALUATED": 1
+            }
+          },
+          "environment": {
+            "accuracy_physical_groups": 0,
+            "coverage_physical_groups": 0,
+            "group_mean_accuracy": null,
+            "group_mean_coverage": null,
+            "group_mean_macro_f1": null,
+            "group_mean_observation_coverage": null,
+            "group_mean_uncertain_rate": null,
+            "macro_f1_physical_groups": 0,
+            "observation_coverage_physical_groups": 0,
+            "pooled_reference_epochs": {},
+            "status_counts": {
+              "NOT_SUPPORTED": 1
+            }
+          },
+          "indoor": {
+            "status_counts": {
+              "NOT_SUPPORTED": 1
+            }
+          },
+          "outdoor": {
+            "distance": {
+              "attempted_units": 1,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 1
+            }
+          },
+          "stationary": {
+            "distance": {
+              "attempted_units": 1,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 1
+            }
+          },
+          "steps": {
+            "status_counts": {
+              "NOT_SUPPORTED": 1
+            },
+            "steps": {
+              "attempted_units": 1,
+              "bias_steps": null,
+              "bias_steps_datasets": 0,
+              "bias_steps_physical_groups": 0,
+              "mae_steps": null,
+              "mae_steps_datasets": 0,
+              "mae_steps_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_physical_groups": 0,
+              "rmse_steps": null,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            }
+          },
+          "switching": {
+            "status_counts": {
+              "NOT_SUPPORTED": 1
+            }
+          }
+        },
+        "observational_diagnostics": {
+          "backward_timestamp_n": 0,
+          "distance_decrease_n": 0,
+          "explicitly_unavailable_source_n": 0,
+          "invalid_distance_n": 0,
+          "same_timestamp_distance_gain_m": 2.2099599937363053,
+          "same_timestamp_distance_gain_n": 2,
+          "sample_n": 834,
+          "source_change_n": 0
+        },
+        "physical_source_ownership_accuracy": "NOT_SUPPORTED",
+        "source_units": 1
+      },
+      "oxford-wpd": {
+        "gps_observations": {
+          "gps_accepted": 0,
+          "gps_rejected": 0
+        },
+        "modules": {
+          "coverage": {
+            "status_counts": {
+              "EVALUATED": 12
+            }
+          },
+          "environment": {
+            "accuracy_physical_groups": 0,
+            "coverage_physical_groups": 0,
+            "group_mean_accuracy": null,
+            "group_mean_coverage": null,
+            "group_mean_macro_f1": null,
+            "group_mean_observation_coverage": null,
+            "group_mean_uncertain_rate": null,
+            "macro_f1_physical_groups": 0,
+            "observation_coverage_physical_groups": 0,
+            "pooled_reference_epochs": {},
+            "status_counts": {
+              "NOT_SUPPORTED": 12
+            }
+          },
+          "indoor": {
+            "status_counts": {
+              "NOT_SUPPORTED": 12
+            }
+          },
+          "outdoor": {
+            "distance": {
+              "attempted_units": 12,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 12
+            }
+          },
+          "stationary": {
+            "distance": {
+              "attempted_units": 12,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 12
+            }
+          },
+          "steps": {
+            "status_counts": {
+              "EVALUATED": 6,
+              "NOT_SUPPORTED": 6
+            },
+            "steps": {
+              "attempted_units": 12,
+              "bias_steps": 0.0,
+              "bias_steps_datasets": 1,
+              "bias_steps_physical_groups": 1,
+              "mae_steps": 3.3333333333333335,
+              "mae_steps_datasets": 1,
+              "mae_steps_physical_groups": 1,
+              "mape_pct": 0.9701609745923566,
+              "mape_pct_datasets": 1,
+              "mape_pct_physical_groups": 1,
+              "rmse_physical_groups": 1,
+              "rmse_steps": 4.0,
+              "status": "EVALUATED",
+              "supported_units": 6
+            }
+          },
+          "switching": {
+            "status_counts": {
+              "NOT_SUPPORTED": 12
+            }
+          }
+        },
+        "observational_diagnostics": {
+          "backward_timestamp_n": 0,
+          "distance_decrease_n": 0,
+          "explicitly_unavailable_source_n": 0,
+          "invalid_distance_n": 242411,
+          "same_timestamp_distance_gain_m": 0,
+          "same_timestamp_distance_gain_n": 0,
+          "sample_n": 244434,
+          "source_change_n": 0
+        },
+        "physical_source_ownership_accuracy": "NOT_SUPPORTED",
+        "source_units": 12
+      },
+      "shl-running": {
+        "gps_observations": {
+          "gps_accepted": 85823,
+          "gps_rejected": 2662
+        },
+        "modules": {
+          "coverage": {
+            "status_counts": {
+              "EVALUATED": 88
+            }
+          },
+          "environment": {
+            "accuracy_physical_groups": 0,
+            "coverage_physical_groups": 0,
+            "group_mean_accuracy": null,
+            "group_mean_coverage": null,
+            "group_mean_macro_f1": null,
+            "group_mean_observation_coverage": null,
+            "group_mean_uncertain_rate": null,
+            "macro_f1_physical_groups": 0,
+            "observation_coverage_physical_groups": 0,
+            "pooled_reference_epochs": {},
+            "status_counts": {
+              "NOT_SUPPORTED": 50,
+              "UNAVAILABLE": 38
+            }
+          },
+          "indoor": {
+            "status_counts": {
+              "NOT_SUPPORTED": 88
+            }
+          },
+          "outdoor": {
+            "distance": {
+              "attempted_units": 88,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 88
+            }
+          },
+          "stationary": {
+            "distance": {
+              "attempted_units": 88,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 88
+            }
+          },
+          "steps": {
+            "status_counts": {
+              "NOT_SUPPORTED": 88
+            },
+            "steps": {
+              "attempted_units": 88,
+              "bias_steps": null,
+              "bias_steps_datasets": 0,
+              "bias_steps_physical_groups": 0,
+              "mae_steps": null,
+              "mae_steps_datasets": 0,
+              "mae_steps_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_physical_groups": 0,
+              "rmse_steps": null,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            }
+          },
+          "switching": {
+            "status_counts": {
+              "NOT_SUPPORTED": 88
+            }
+          }
+        },
+        "observational_diagnostics": {
+          "backward_timestamp_n": 0,
+          "distance_decrease_n": 0,
+          "explicitly_unavailable_source_n": 0,
+          "invalid_distance_n": 8988219,
+          "same_timestamp_distance_gain_m": 0,
+          "same_timestamp_distance_gain_n": 0,
+          "sample_n": 9076704,
+          "source_change_n": 88
+        },
+        "physical_source_ownership_accuracy": "NOT_SUPPORTED",
+        "source_units": 88
+      },
+      "tu-wien-cycling": {
+        "gps_observations": {
+          "gps_accepted": 1169,
+          "gps_rejected": 2361
+        },
+        "modules": {
+          "coverage": {
+            "status_counts": {
+              "EVALUATED": 14
+            }
+          },
+          "environment": {
+            "accuracy_physical_groups": 0,
+            "coverage_physical_groups": 0,
+            "group_mean_accuracy": null,
+            "group_mean_coverage": null,
+            "group_mean_macro_f1": null,
+            "group_mean_observation_coverage": null,
+            "group_mean_uncertain_rate": null,
+            "macro_f1_physical_groups": 0,
+            "observation_coverage_physical_groups": 0,
+            "pooled_reference_epochs": {},
+            "status_counts": {
+              "NOT_SUPPORTED": 14
+            }
+          },
+          "indoor": {
+            "status_counts": {
+              "NOT_SUPPORTED": 14
+            }
+          },
+          "outdoor": {
+            "distance": {
+              "attempted_units": 14,
+              "bias_m": -9.707289709878586,
+              "bias_m_datasets": 1,
+              "bias_m_physical_groups": 4,
+              "mae_m": 22.48486946592235,
+              "mae_m_datasets": 1,
+              "mae_m_physical_groups": 4,
+              "mape_pct": 14.490539610610831,
+              "mape_pct_datasets": 1,
+              "mape_pct_physical_groups": 4,
+              "rmse_m": 30.899036349952482,
+              "rmse_physical_groups": 4,
+              "status": "EVALUATED",
+              "supported_units": 14
+            },
+            "reference_tiers": {
+              "phase": {
+                "attempted_units": 4,
+                "bias_m": -5.035528883899837,
+                "bias_m_datasets": 1,
+                "bias_m_physical_groups": 2,
+                "mae_m": 5.035528883899837,
+                "mae_m_datasets": 1,
+                "mae_m_physical_groups": 2,
+                "mape_pct": 11.320866617188345,
+                "mape_pct_datasets": 1,
+                "mape_pct_physical_groups": 2,
+                "rmse_m": 7.6850902129429,
+                "rmse_physical_groups": 2,
+                "status": "EVALUATED",
+                "supported_units": 4
+              },
+              "phase_code": {
+                "attempted_units": 10,
+                "bias_m": -10.886971775331359,
+                "bias_m_datasets": 1,
+                "bias_m_physical_groups": 4,
+                "mae_m": 23.664551531375125,
+                "mae_m_datasets": 1,
+                "mae_m_physical_groups": 4,
+                "mape_pct": 12.473516498478512,
+                "mape_pct_datasets": 1,
+                "mape_pct_physical_groups": 4,
+                "rmse_m": 31.13412904906,
+                "rmse_physical_groups": 4,
+                "status": "EVALUATED",
+                "supported_units": 10
+              }
+            },
+            "status_counts": {
+              "EVALUATED": 14
+            }
+          },
+          "stationary": {
+            "distance": {
+              "attempted_units": 14,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "reference_tiers": {
+              "phase": {
+                "attempted_units": 4,
+                "bias_m": null,
+                "bias_m_datasets": 0,
+                "bias_m_physical_groups": 0,
+                "mae_m": null,
+                "mae_m_datasets": 0,
+                "mae_m_physical_groups": 0,
+                "mape_pct": null,
+                "mape_pct_datasets": 0,
+                "mape_pct_physical_groups": 0,
+                "rmse_m": null,
+                "rmse_physical_groups": 0,
+                "status": "NOT_SUPPORTED",
+                "supported_units": 0
+              },
+              "phase_code": {
+                "attempted_units": 10,
+                "bias_m": null,
+                "bias_m_datasets": 0,
+                "bias_m_physical_groups": 0,
+                "mae_m": null,
+                "mae_m_datasets": 0,
+                "mae_m_physical_groups": 0,
+                "mape_pct": null,
+                "mape_pct_datasets": 0,
+                "mape_pct_physical_groups": 0,
+                "rmse_m": null,
+                "rmse_physical_groups": 0,
+                "status": "NOT_SUPPORTED",
+                "supported_units": 0
+              }
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 14
+            }
+          },
+          "steps": {
+            "status_counts": {
+              "NOT_SUPPORTED": 14
+            },
+            "steps": {
+              "attempted_units": 14,
+              "bias_steps": null,
+              "bias_steps_datasets": 0,
+              "bias_steps_physical_groups": 0,
+              "mae_steps": null,
+              "mae_steps_datasets": 0,
+              "mae_steps_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_physical_groups": 0,
+              "rmse_steps": null,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            }
+          },
+          "switching": {
+            "status_counts": {
+              "NOT_SUPPORTED": 14
+            }
+          }
+        },
+        "observational_diagnostics": {
+          "backward_timestamp_n": 0,
+          "distance_decrease_n": 0,
+          "explicitly_unavailable_source_n": 0,
+          "invalid_distance_n": 672008,
+          "same_timestamp_distance_gain_m": 0,
+          "same_timestamp_distance_gain_n": 0,
+          "sample_n": 675538,
+          "source_change_n": 0
+        },
+        "physical_source_ownership_accuracy": "NOT_SUPPORTED",
+        "source_units": 14
+      },
+      "tu-wien-walking": {
+        "gps_observations": {
+          "gps_accepted": 2741,
+          "gps_rejected": 583
+        },
+        "modules": {
+          "coverage": {
+            "status_counts": {
+              "EVALUATED": 10
+            }
+          },
+          "environment": {
+            "accuracy_physical_groups": 0,
+            "coverage_physical_groups": 0,
+            "group_mean_accuracy": null,
+            "group_mean_coverage": null,
+            "group_mean_macro_f1": null,
+            "group_mean_observation_coverage": null,
+            "group_mean_uncertain_rate": null,
+            "macro_f1_physical_groups": 0,
+            "observation_coverage_physical_groups": 0,
+            "pooled_reference_epochs": {},
+            "status_counts": {
+              "NOT_SUPPORTED": 10
+            }
+          },
+          "indoor": {
+            "status_counts": {
+              "NOT_SUPPORTED": 10
+            }
+          },
+          "outdoor": {
+            "distance": {
+              "attempted_units": 10,
+              "bias_m": 7.914370079330288,
+              "bias_m_datasets": 1,
+              "bias_m_physical_groups": 5,
+              "mae_m": 9.017157313724912,
+              "mae_m_datasets": 1,
+              "mae_m_physical_groups": 5,
+              "mape_pct": 2.7062714910880863,
+              "mape_pct_datasets": 1,
+              "mape_pct_physical_groups": 5,
+              "rmse_m": 10.930004124294582,
+              "rmse_physical_groups": 5,
+              "status": "EVALUATED",
+              "supported_units": 10
+            },
+            "reference_tiers": {
+              "phase": {
+                "attempted_units": 10,
+                "bias_m": 7.914370079330288,
+                "bias_m_datasets": 1,
+                "bias_m_physical_groups": 5,
+                "mae_m": 9.017157313724912,
+                "mae_m_datasets": 1,
+                "mae_m_physical_groups": 5,
+                "mape_pct": 2.7062714910880863,
+                "mape_pct_datasets": 1,
+                "mape_pct_physical_groups": 5,
+                "rmse_m": 10.930004124294582,
+                "rmse_physical_groups": 5,
+                "status": "EVALUATED",
+                "supported_units": 10
+              }
+            },
+            "status_counts": {
+              "EVALUATED": 10
+            }
+          },
+          "stationary": {
+            "distance": {
+              "attempted_units": 10,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "reference_tiers": {
+              "phase": {
+                "attempted_units": 10,
+                "bias_m": null,
+                "bias_m_datasets": 0,
+                "bias_m_physical_groups": 0,
+                "mae_m": null,
+                "mae_m_datasets": 0,
+                "mae_m_physical_groups": 0,
+                "mape_pct": null,
+                "mape_pct_datasets": 0,
+                "mape_pct_physical_groups": 0,
+                "rmse_m": null,
+                "rmse_physical_groups": 0,
+                "status": "NOT_SUPPORTED",
+                "supported_units": 0
+              }
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 10
+            }
+          },
+          "steps": {
+            "status_counts": {
+              "NOT_SUPPORTED": 10
+            },
+            "steps": {
+              "attempted_units": 10,
+              "bias_steps": null,
+              "bias_steps_datasets": 0,
+              "bias_steps_physical_groups": 0,
+              "mae_steps": null,
+              "mae_steps_datasets": 0,
+              "mae_steps_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_physical_groups": 0,
+              "rmse_steps": null,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            }
+          },
+          "switching": {
+            "status_counts": {
+              "NOT_SUPPORTED": 10
+            }
+          }
+        },
+        "observational_diagnostics": {
+          "backward_timestamp_n": 0,
+          "distance_decrease_n": 0,
+          "explicitly_unavailable_source_n": 0,
+          "invalid_distance_n": 0,
+          "same_timestamp_distance_gain_m": 0,
+          "same_timestamp_distance_gain_n": 0,
+          "sample_n": 3324,
+          "source_change_n": 0
+        },
+        "physical_source_ownership_accuracy": "NOT_SUPPORTED",
+        "source_units": 10
+      },
+      "uliss-existing": {
+        "gps_observations": {
+          "gps_accepted": 1582,
+          "gps_rejected": 363
+        },
+        "modules": {
+          "coverage": {
+            "status_counts": {
+              "EVALUATED": 6
+            }
+          },
+          "environment": {
+            "accuracy_physical_groups": 0,
+            "coverage_physical_groups": 0,
+            "group_mean_accuracy": null,
+            "group_mean_coverage": null,
+            "group_mean_macro_f1": null,
+            "group_mean_observation_coverage": null,
+            "group_mean_uncertain_rate": null,
+            "macro_f1_physical_groups": 0,
+            "observation_coverage_physical_groups": 0,
+            "pooled_reference_epochs": {},
+            "status_counts": {
+              "NOT_SUPPORTED": 6
+            }
+          },
+          "indoor": {
+            "status_counts": {
+              "NOT_SUPPORTED": 6
+            }
+          },
+          "outdoor": {
+            "distance": {
+              "attempted_units": 6,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 6
+            }
+          },
+          "stationary": {
+            "distance": {
+              "attempted_units": 6,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 6
+            }
+          },
+          "steps": {
+            "status_counts": {
+              "NOT_SUPPORTED": 6
+            },
+            "steps": {
+              "attempted_units": 6,
+              "bias_steps": null,
+              "bias_steps_datasets": 0,
+              "bias_steps_physical_groups": 0,
+              "mae_steps": null,
+              "mae_steps_datasets": 0,
+              "mae_steps_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_physical_groups": 0,
+              "rmse_steps": null,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            }
+          },
+          "switching": {
+            "status_counts": {
+              "NOT_SUPPORTED": 6
+            }
+          }
+        },
+        "observational_diagnostics": {
+          "backward_timestamp_n": 0,
+          "distance_decrease_n": 0,
+          "explicitly_unavailable_source_n": 0,
+          "invalid_distance_n": 0,
+          "same_timestamp_distance_gain_m": 0,
+          "same_timestamp_distance_gain_n": 0,
+          "sample_n": 1945,
+          "source_change_n": 0
+        },
+        "physical_source_ownership_accuracy": "NOT_SUPPORTED",
+        "source_units": 6
+      }
+    },
+    "failures_and_unavailable": [
+      {
+        "dataset_id": "shl-running",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "shl-001-01",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "shl-running",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "shl-002-01",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "shl-running",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "shl-003-01",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "shl-running",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "shl-007-01",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "shl-running",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "shl-007-02",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "shl-running",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "shl-007-03",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "shl-running",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "shl-008-01",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "shl-running",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "shl-008-02",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "shl-running",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "shl-008-03",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "shl-running",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "shl-009-01",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "shl-running",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "shl-009-02",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "shl-running",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "shl-009-03",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "shl-running",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "shl-010-01",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "shl-running",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "shl-010-02",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "shl-running",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "shl-010-03",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "shl-running",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "shl-011-01",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "shl-running",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "shl-012-01",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "shl-running",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "shl-013-01",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "shl-running",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "shl-014-01",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "shl-running",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "shl-018-01",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "shl-running",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "shl-018-02",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "shl-running",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "shl-018-03",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "shl-running",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "shl-019-02",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "shl-running",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "shl-020-02",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "shl-running",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "shl-020-03",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "shl-running",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "shl-020-04",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "shl-running",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "shl-021-01",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "shl-running",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "shl-024-04",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "shl-running",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "shl-026-01",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "shl-running",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "shl-031-03",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "shl-running",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "shl-034-01",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "shl-running",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "shl-034-02",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "shl-running",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "shl-036-03",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "shl-running",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "shl-038-01",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "shl-running",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "shl-039-01",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "shl-running",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "shl-045-01",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "shl-running",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "shl-045-02",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "shl-running",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "shl-046-01",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/000",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/001",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/002",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/003",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/004",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/005",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/006",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/007",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/008",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/009",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/010",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/011",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/012",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/013",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/014",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/015",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/016",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/017",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/018",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/019",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/020",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/021",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/022",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/023",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/024",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/025",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/026",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/027",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/028",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/029",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/030",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/031",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/032",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/033",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/034",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/035",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/036",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/037",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/038",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/039",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/040",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/041",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/042",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/043",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/044",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/045",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/046",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/047",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/048",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/049",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/050",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/051",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/052",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/053",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/054",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/055",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/056",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/057",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/058",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/059",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/060",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/061",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/062",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/063",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/064",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/065",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/066",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/067",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/068",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/069",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/070",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/071",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/072",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/073",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/074",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/075",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/076",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/077",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/078",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/079",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/080",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/081",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/082",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/083",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "ciod",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "ciod/084",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/11_still_indoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/11_still_outdoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/11_walking_indoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/11_walking_outdoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/19_still_indoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/19_still_outdoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/19_walking_indoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/19_walking_outdoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/1_still_indoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/1_still_outdoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/1_walking_indoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/1_walking_outdoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/20_still_indoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/20_still_outdoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/20_walking_indoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/20_walking_outdoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/22_still_indoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/22_still_outdoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/22_walking_indoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/22_walking_outdoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/28_still_indoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/28_still_outdoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/28_walking_indoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/28_walking_outdoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/2_still_indoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/2_still_outdoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/2_walking_indoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/2_walking_outdoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/32_still_indoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/32_still_outdoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/32_walking_indoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/32_walking_outdoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/39_still_indoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/39_still_outdoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/39_walking_indoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/39_walking_outdoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/45_still_indoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/45_still_outdoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/45_walking_indoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/45_walking_outdoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/54_still_indoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/54_still_outdoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/54_walking_indoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/54_walking_outdoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/78_still_indoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/78_still_outdoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/78_walking_indoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/78_walking_outdoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/9_still_indoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/9_still_outdoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/9_walking_indoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "har-pmd",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "har-pmd/9_walking_outdoor",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "advio",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "advio/advio-07",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "advio",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "advio/advio-12",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "advio",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "advio/advio-15",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "advio",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "advio/advio-19",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "advio",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "advio/advio-20",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "advio",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "advio/advio-21",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "advio",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "advio/advio-22",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "dataset_id": "advio",
+        "module": "environment",
+        "reason": "Historical PRE environment classifier not exercised by this replay harness",
+        "session_id": "advio/advio-23",
+        "status": "UNAVAILABLE"
+      }
+    ],
+    "methodology_hash": "dbc56a1a2bf7390e5127d46df8e7cbd9264165d85186ca5ed4e59b83401bdfd8",
+    "run_id": "run-20261205T154046Z-03be635da834",
+    "runtime_commit": "52b774a877fb0898836e82a51ec6a774a5af9246",
+    "scoring_source_sha256": "a89925f1b8f8aff30acf9aa028b44cc5061977f4001d9a91ecd8f0a10d9a6685",
+    "source_units": 914,
+    "status_counts": {
+      "EVALUATED": 1145,
+      "NOT_SUPPORTED": 5070,
+      "UNAVAILABLE": 183
+    },
+    "worst_outdoor_recordings": [
+      {
+        "absolute_error_m": 563.0064328756879,
+        "dataset_id": "caramaschi",
+        "group_id": "dryad-subject-8-track-8_4",
+        "reference_tier": null,
+        "session_id": "8_4",
+        "signed_error_m": -563.0064328756879
+      },
+      {
+        "absolute_error_m": 494.52892090544367,
+        "dataset_id": "caramaschi",
+        "group_id": "dryad-subject-3-track-3_8",
+        "reference_tier": null,
+        "session_id": "3_8",
+        "signed_error_m": -494.52892090544367
+      },
+      {
+        "absolute_error_m": 371.7695456107441,
+        "dataset_id": "caramaschi",
+        "group_id": "dryad-subject-3-track-3_5",
+        "reference_tier": null,
+        "session_id": "3_5",
+        "signed_error_m": -371.7695456107441
+      },
+      {
+        "absolute_error_m": 339.68399006946674,
+        "dataset_id": "caramaschi",
+        "group_id": "dryad-subject-3-track-3_9",
+        "reference_tier": null,
+        "session_id": "3_9",
+        "signed_error_m": -339.68399006946674
+      },
+      {
+        "absolute_error_m": 311.55287173515757,
+        "dataset_id": "caramaschi",
+        "group_id": "dryad-subject-0-track-0_6",
+        "reference_tier": null,
+        "session_id": "0_6",
+        "signed_error_m": -311.55287173515757
+      },
+      {
+        "absolute_error_m": 293.34699892023093,
+        "dataset_id": "caramaschi",
+        "group_id": "dryad-subject-8-track-8_2",
+        "reference_tier": null,
+        "session_id": "8_2",
+        "signed_error_m": -293.34699892023093
+      },
+      {
+        "absolute_error_m": 274.0,
+        "dataset_id": "caramaschi",
+        "group_id": "dryad-subject-11-track-11_11",
+        "reference_tier": null,
+        "session_id": "11_11",
+        "signed_error_m": -274.0
+      },
+      {
+        "absolute_error_m": 265.65670016739136,
+        "dataset_id": "caramaschi",
+        "group_id": "dryad-subject-8-track-8_6",
+        "reference_tier": null,
+        "session_id": "8_6",
+        "signed_error_m": -265.65670016739136
+      },
+      {
+        "absolute_error_m": 265.4488130669931,
+        "dataset_id": "caramaschi",
+        "group_id": "dryad-subject-3-track-3_6",
+        "reference_tier": null,
+        "session_id": "3_6",
+        "signed_error_m": -265.4488130669931
+      },
+      {
+        "absolute_error_m": 261.97410140566706,
+        "dataset_id": "caramaschi",
+        "group_id": "dryad-subject-10-track-10_13",
+        "reference_tier": null,
+        "session_id": "10_13",
+        "signed_error_m": -261.97410140566706
+      }
+    ]
+  },
+  "candidate": {
+    "attempted_module_units": 6398,
+    "benchmark_version": "1.1.0",
+    "configuration_hash": "b089c50b2c81a8c593560b8dff399ddf8aa5138276a6ab24b17dfdcb1a3f2482",
+    "coverage": [
+      {
+        "attempted_units": 56,
+        "dataset_id": "advio",
+        "evaluated_units": 16,
+        "failed_units": 0,
+        "not_supported_units": 40,
+        "not_tested_units": 0,
+        "unavailable_units": 0
+      },
+      {
+        "attempted_units": 1421,
+        "dataset_id": "caramaschi",
+        "evaluated_units": 401,
+        "failed_units": 0,
+        "not_supported_units": 1020,
+        "not_tested_units": 0,
+        "unavailable_units": 0
+      },
+      {
+        "attempted_units": 595,
+        "dataset_id": "ciod",
+        "evaluated_units": 170,
+        "failed_units": 0,
+        "not_supported_units": 425,
+        "not_tested_units": 0,
+        "unavailable_units": 0
+      },
+      {
+        "attempted_units": 3024,
+        "dataset_id": "fitrec-raw-prefix",
+        "evaluated_units": 432,
+        "failed_units": 0,
+        "not_supported_units": 2592,
+        "not_tested_units": 0,
+        "unavailable_units": 0
+      },
+      {
+        "attempted_units": 364,
+        "dataset_id": "har-pmd",
+        "evaluated_units": 104,
+        "failed_units": 0,
+        "not_supported_units": 260,
+        "not_tested_units": 0,
+        "unavailable_units": 0
+      },
+      {
+        "attempted_units": 21,
+        "dataset_id": "hervanta",
+        "evaluated_units": 6,
+        "failed_units": 0,
+        "not_supported_units": 15,
+        "not_tested_units": 0,
+        "unavailable_units": 0
+      },
+      {
+        "attempted_units": 7,
+        "dataset_id": "nantes-mixed",
+        "evaluated_units": 1,
+        "failed_units": 0,
+        "not_supported_units": 6,
+        "not_tested_units": 0,
+        "unavailable_units": 0
+      },
+      {
+        "attempted_units": 84,
+        "dataset_id": "oxford-wpd",
+        "evaluated_units": 18,
+        "failed_units": 0,
+        "not_supported_units": 66,
+        "not_tested_units": 0,
+        "unavailable_units": 0
+      },
+      {
+        "attempted_units": 616,
+        "dataset_id": "shl-running",
+        "evaluated_units": 126,
+        "failed_units": 0,
+        "not_supported_units": 490,
+        "not_tested_units": 0,
+        "unavailable_units": 0
+      },
+      {
+        "attempted_units": 98,
+        "dataset_id": "tu-wien-cycling",
+        "evaluated_units": 28,
+        "failed_units": 0,
+        "not_supported_units": 70,
+        "not_tested_units": 0,
+        "unavailable_units": 0
+      },
+      {
+        "attempted_units": 70,
+        "dataset_id": "tu-wien-walking",
+        "evaluated_units": 20,
+        "failed_units": 0,
+        "not_supported_units": 50,
+        "not_tested_units": 0,
+        "unavailable_units": 0
+      },
+      {
+        "attempted_units": 42,
+        "dataset_id": "uliss-existing",
+        "evaluated_units": 6,
+        "failed_units": 0,
+        "not_supported_units": 36,
+        "not_tested_units": 0,
+        "unavailable_units": 0
+      }
+    ],
+    "dataset_manifest_hash": "98652d3192da5ec9b1a4e3bfc766443b5769d16f8b92960201d22ef2d4db0755",
+    "datasets": {
+      "advio": {
+        "gps_observations": {
+          "gps_accepted": 0,
+          "gps_rejected": 0
+        },
+        "modules": {
+          "coverage": {
+            "status_counts": {
+              "EVALUATED": 8
+            }
+          },
+          "environment": {
+            "accuracy_physical_groups": 8,
+            "coverage_physical_groups": 8,
+            "group_mean_accuracy": 0.0,
+            "group_mean_coverage": 0.0,
+            "group_mean_macro_f1": 0.0,
+            "group_mean_observation_coverage": 1.0,
+            "group_mean_uncertain_rate": 1.0,
+            "macro_f1_physical_groups": 8,
+            "observation_coverage_physical_groups": 8,
+            "pooled_reference_epochs": {
+              "accuracy": 0.0,
+              "confusion": {
+                "indoor": {
+                  "indoor": 0,
+                  "outdoor": 0,
+                  "uncertain": 406
+                },
+                "outdoor": {
+                  "indoor": 0,
+                  "outdoor": 0,
+                  "uncertain": 1213
+                }
+              },
+              "coverage": 0.0,
+              "evaluated_recording_n": 8,
+              "matched_n": 0,
+              "recording_n": 8,
+              "reference_coverage": 0.0,
+              "reference_n": 1619,
+              "status_counts": {
+                "EVALUATED": 8
+              },
+              "support": 1619
+            },
+            "status_counts": {
+              "EVALUATED": 8
+            }
+          },
+          "indoor": {
+            "status_counts": {
+              "NOT_SUPPORTED": 8
+            }
+          },
+          "outdoor": {
+            "distance": {
+              "attempted_units": 8,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 8
+            }
+          },
+          "stationary": {
+            "distance": {
+              "attempted_units": 8,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 8
+            }
+          },
+          "steps": {
+            "status_counts": {
+              "NOT_SUPPORTED": 8
+            },
+            "steps": {
+              "attempted_units": 8,
+              "bias_steps": null,
+              "bias_steps_datasets": 0,
+              "bias_steps_physical_groups": 0,
+              "mae_steps": null,
+              "mae_steps_datasets": 0,
+              "mae_steps_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_physical_groups": 0,
+              "rmse_steps": null,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            }
+          },
+          "switching": {
+            "status_counts": {
+              "NOT_SUPPORTED": 8
+            }
+          }
+        },
+        "observational_diagnostics": {
+          "backward_timestamp_n": 0,
+          "distance_decrease_n": 0,
+          "explicitly_unavailable_source_n": 0,
+          "invalid_distance_n": 1619,
+          "same_timestamp_distance_gain_m": 0,
+          "same_timestamp_distance_gain_n": 0,
+          "sample_n": 1619,
+          "source_change_n": 0
+        },
+        "physical_source_ownership_accuracy": "NOT_SUPPORTED",
+        "source_units": 8
+      },
+      "caramaschi": {
+        "gps_observations": {
+          "gps_accepted": 55245,
+          "gps_rejected": 4375
+        },
+        "modules": {
+          "coverage": {
+            "status_counts": {
+              "EVALUATED": 203
+            }
+          },
+          "environment": {
+            "accuracy_physical_groups": 0,
+            "coverage_physical_groups": 0,
+            "group_mean_accuracy": null,
+            "group_mean_coverage": null,
+            "group_mean_macro_f1": null,
+            "group_mean_observation_coverage": null,
+            "group_mean_uncertain_rate": null,
+            "macro_f1_physical_groups": 0,
+            "observation_coverage_physical_groups": 0,
+            "pooled_reference_epochs": {},
+            "status_counts": {
+              "NOT_SUPPORTED": 203
+            }
+          },
+          "indoor": {
+            "status_counts": {
+              "NOT_SUPPORTED": 203
+            }
+          },
+          "outdoor": {
+            "distance": {
+              "attempted_units": 203,
+              "bias_m": -49.852849238652794,
+              "bias_m_datasets": 1,
+              "bias_m_physical_groups": 198,
+              "mae_m": 68.90080567978298,
+              "mae_m_datasets": 1,
+              "mae_m_physical_groups": 198,
+              "mape_pct": 16.561496610064605,
+              "mape_pct_datasets": 1,
+              "mape_pct_physical_groups": 198,
+              "rmse_m": 117.05535903405509,
+              "rmse_physical_groups": 198,
+              "status": "EVALUATED",
+              "supported_units": 198
+            },
+            "status_counts": {
+              "EVALUATED": 198,
+              "NOT_SUPPORTED": 5
+            }
+          },
+          "stationary": {
+            "distance": {
+              "attempted_units": 203,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 203
+            }
+          },
+          "steps": {
+            "status_counts": {
+              "NOT_SUPPORTED": 203
+            },
+            "steps": {
+              "attempted_units": 203,
+              "bias_steps": null,
+              "bias_steps_datasets": 0,
+              "bias_steps_physical_groups": 0,
+              "mae_steps": null,
+              "mae_steps_datasets": 0,
+              "mae_steps_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_physical_groups": 0,
+              "rmse_steps": null,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            }
+          },
+          "switching": {
+            "status_counts": {
+              "NOT_SUPPORTED": 203
+            }
+          }
+        },
+        "observational_diagnostics": {
+          "backward_timestamp_n": 0,
+          "distance_decrease_n": 0,
+          "explicitly_unavailable_source_n": 0,
+          "invalid_distance_n": 3325279,
+          "same_timestamp_distance_gain_m": 0,
+          "same_timestamp_distance_gain_n": 0,
+          "sample_n": 3459687,
+          "source_change_n": 138
+        },
+        "physical_source_ownership_accuracy": "NOT_SUPPORTED",
+        "source_units": 203
+      },
+      "ciod": {
+        "gps_observations": {
+          "gps_accepted": 0,
+          "gps_rejected": 0
+        },
+        "modules": {
+          "coverage": {
+            "status_counts": {
+              "EVALUATED": 85
+            }
+          },
+          "environment": {
+            "accuracy_physical_groups": 85,
+            "coverage_physical_groups": 85,
+            "group_mean_accuracy": 0.0,
+            "group_mean_coverage": 0.0,
+            "group_mean_macro_f1": 0.0,
+            "group_mean_observation_coverage": 1.0,
+            "group_mean_uncertain_rate": 1.0,
+            "macro_f1_physical_groups": 85,
+            "observation_coverage_physical_groups": 85,
+            "pooled_reference_epochs": {
+              "accuracy": 0.0,
+              "confusion": {
+                "indoor": {
+                  "indoor": 0,
+                  "outdoor": 0,
+                  "uncertain": 913917
+                },
+                "outdoor": {
+                  "indoor": 0,
+                  "outdoor": 0,
+                  "uncertain": 559370
+                }
+              },
+              "coverage": 0.0,
+              "evaluated_recording_n": 85,
+              "matched_n": 0,
+              "recording_n": 85,
+              "reference_coverage": 0.0,
+              "reference_n": 1473287,
+              "status_counts": {
+                "EVALUATED": 85
+              },
+              "support": 1473287
+            },
+            "status_counts": {
+              "EVALUATED": 85
+            }
+          },
+          "indoor": {
+            "status_counts": {
+              "NOT_SUPPORTED": 85
+            }
+          },
+          "outdoor": {
+            "distance": {
+              "attempted_units": 85,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 85
+            }
+          },
+          "stationary": {
+            "distance": {
+              "attempted_units": 85,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 85
+            }
+          },
+          "steps": {
+            "status_counts": {
+              "NOT_SUPPORTED": 85
+            },
+            "steps": {
+              "attempted_units": 85,
+              "bias_steps": null,
+              "bias_steps_datasets": 0,
+              "bias_steps_physical_groups": 0,
+              "mae_steps": null,
+              "mae_steps_datasets": 0,
+              "mae_steps_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_physical_groups": 0,
+              "rmse_steps": null,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            }
+          },
+          "switching": {
+            "status_counts": {
+              "NOT_SUPPORTED": 85
+            }
+          }
+        },
+        "observational_diagnostics": {
+          "backward_timestamp_n": 0,
+          "distance_decrease_n": 0,
+          "explicitly_unavailable_source_n": 0,
+          "invalid_distance_n": 1473287,
+          "same_timestamp_distance_gain_m": 0,
+          "same_timestamp_distance_gain_n": 0,
+          "sample_n": 1473287,
+          "source_change_n": 0
+        },
+        "physical_source_ownership_accuracy": "NOT_SUPPORTED",
+        "source_units": 85
+      },
+      "fitrec-raw-prefix": {
+        "gps_observations": {
+          "gps_accepted": 0,
+          "gps_rejected": 203461
+        },
+        "modules": {
+          "coverage": {
+            "status_counts": {
+              "EVALUATED": 432
+            }
+          },
+          "environment": {
+            "accuracy_physical_groups": 0,
+            "coverage_physical_groups": 0,
+            "group_mean_accuracy": null,
+            "group_mean_coverage": null,
+            "group_mean_macro_f1": null,
+            "group_mean_observation_coverage": null,
+            "group_mean_uncertain_rate": null,
+            "macro_f1_physical_groups": 0,
+            "observation_coverage_physical_groups": 0,
+            "pooled_reference_epochs": {},
+            "status_counts": {
+              "NOT_SUPPORTED": 432
+            }
+          },
+          "indoor": {
+            "status_counts": {
+              "NOT_SUPPORTED": 432
+            }
+          },
+          "outdoor": {
+            "distance": {
+              "attempted_units": 432,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 432
+            }
+          },
+          "stationary": {
+            "distance": {
+              "attempted_units": 432,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 432
+            }
+          },
+          "steps": {
+            "status_counts": {
+              "NOT_SUPPORTED": 432
+            },
+            "steps": {
+              "attempted_units": 432,
+              "bias_steps": null,
+              "bias_steps_datasets": 0,
+              "bias_steps_physical_groups": 0,
+              "mae_steps": null,
+              "mae_steps_datasets": 0,
+              "mae_steps_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_physical_groups": 0,
+              "rmse_steps": null,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            }
+          },
+          "switching": {
+            "status_counts": {
+              "NOT_SUPPORTED": 432
+            }
+          }
+        },
+        "observational_diagnostics": {
+          "backward_timestamp_n": 0,
+          "distance_decrease_n": 0,
+          "explicitly_unavailable_source_n": 0,
+          "invalid_distance_n": 0,
+          "same_timestamp_distance_gain_m": 0,
+          "same_timestamp_distance_gain_n": 0,
+          "sample_n": 203461,
+          "source_change_n": 0
+        },
+        "physical_source_ownership_accuracy": "NOT_SUPPORTED",
+        "source_units": 432
+      },
+      "har-pmd": {
+        "gps_observations": {
+          "gps_accepted": 0,
+          "gps_rejected": 0
+        },
+        "modules": {
+          "coverage": {
+            "status_counts": {
+              "EVALUATED": 52
+            }
+          },
+          "environment": {
+            "accuracy_physical_groups": 52,
+            "coverage_physical_groups": 52,
+            "group_mean_accuracy": 0.0,
+            "group_mean_coverage": 0.0,
+            "group_mean_macro_f1": 0.0,
+            "group_mean_observation_coverage": 1.0,
+            "group_mean_uncertain_rate": 1.0,
+            "macro_f1_physical_groups": 52,
+            "observation_coverage_physical_groups": 52,
+            "pooled_reference_epochs": {
+              "accuracy": 0.0,
+              "confusion": {
+                "indoor": {
+                  "indoor": 0,
+                  "outdoor": 0,
+                  "uncertain": 15624
+                },
+                "outdoor": {
+                  "indoor": 0,
+                  "outdoor": 0,
+                  "uncertain": 15626
+                }
+              },
+              "coverage": 0.0,
+              "evaluated_recording_n": 52,
+              "matched_n": 0,
+              "recording_n": 52,
+              "reference_coverage": 0.0,
+              "reference_n": 31250,
+              "status_counts": {
+                "EVALUATED": 52
+              },
+              "support": 31250
+            },
+            "status_counts": {
+              "EVALUATED": 52
+            }
+          },
+          "indoor": {
+            "status_counts": {
+              "NOT_SUPPORTED": 52
+            }
+          },
+          "outdoor": {
+            "distance": {
+              "attempted_units": 52,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 52
+            }
+          },
+          "stationary": {
+            "distance": {
+              "attempted_units": 52,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 52
+            }
+          },
+          "steps": {
+            "status_counts": {
+              "NOT_SUPPORTED": 52
+            },
+            "steps": {
+              "attempted_units": 52,
+              "bias_steps": null,
+              "bias_steps_datasets": 0,
+              "bias_steps_physical_groups": 0,
+              "mae_steps": null,
+              "mae_steps_datasets": 0,
+              "mae_steps_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_physical_groups": 0,
+              "rmse_steps": null,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            }
+          },
+          "switching": {
+            "status_counts": {
+              "NOT_SUPPORTED": 52
+            }
+          }
+        },
+        "observational_diagnostics": {
+          "backward_timestamp_n": 0,
+          "distance_decrease_n": 0,
+          "explicitly_unavailable_source_n": 0,
+          "invalid_distance_n": 31250,
+          "same_timestamp_distance_gain_m": 0,
+          "same_timestamp_distance_gain_n": 0,
+          "sample_n": 31250,
+          "source_change_n": 0
+        },
+        "physical_source_ownership_accuracy": "NOT_SUPPORTED",
+        "source_units": 52
+      },
+      "hervanta": {
+        "gps_observations": {
+          "gps_accepted": 18,
+          "gps_rejected": 171
+        },
+        "modules": {
+          "coverage": {
+            "status_counts": {
+              "EVALUATED": 3
+            }
+          },
+          "environment": {
+            "accuracy_physical_groups": 0,
+            "coverage_physical_groups": 0,
+            "group_mean_accuracy": null,
+            "group_mean_coverage": null,
+            "group_mean_macro_f1": null,
+            "group_mean_observation_coverage": null,
+            "group_mean_uncertain_rate": null,
+            "macro_f1_physical_groups": 0,
+            "observation_coverage_physical_groups": 0,
+            "pooled_reference_epochs": {},
+            "status_counts": {
+              "NOT_SUPPORTED": 3
+            }
+          },
+          "indoor": {
+            "status_counts": {
+              "NOT_SUPPORTED": 3
+            }
+          },
+          "outdoor": {
+            "distance": {
+              "attempted_units": 3,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "reference_tiers": {
+              "publisher_open_sky_static_s1": {
+                "attempted_units": 3,
+                "bias_m": null,
+                "bias_m_datasets": 0,
+                "bias_m_physical_groups": 0,
+                "mae_m": null,
+                "mae_m_datasets": 0,
+                "mae_m_physical_groups": 0,
+                "mape_pct": null,
+                "mape_pct_datasets": 0,
+                "mape_pct_physical_groups": 0,
+                "rmse_m": null,
+                "rmse_physical_groups": 0,
+                "status": "NOT_SUPPORTED",
+                "supported_units": 0
+              }
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 3
+            }
+          },
+          "stationary": {
+            "distance": {
+              "attempted_units": 3,
+              "bias_m": 2.6758303321196086,
+              "bias_m_datasets": 1,
+              "bias_m_physical_groups": 3,
+              "mae_m": 2.6758303321196086,
+              "mae_m_datasets": 1,
+              "mae_m_physical_groups": 3,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": 3.256752397507756,
+              "rmse_physical_groups": 3,
+              "status": "EVALUATED",
+              "supported_units": 3
+            },
+            "reference_tiers": {
+              "publisher_open_sky_static_s1": {
+                "attempted_units": 3,
+                "bias_m": 2.6758303321196086,
+                "bias_m_datasets": 1,
+                "bias_m_physical_groups": 3,
+                "mae_m": 2.6758303321196086,
+                "mae_m_datasets": 1,
+                "mae_m_physical_groups": 3,
+                "mape_pct": null,
+                "mape_pct_datasets": 0,
+                "mape_pct_physical_groups": 0,
+                "rmse_m": 3.256752397507756,
+                "rmse_physical_groups": 3,
+                "status": "EVALUATED",
+                "supported_units": 3
+              }
+            },
+            "status_counts": {
+              "EVALUATED": 3
+            }
+          },
+          "steps": {
+            "status_counts": {
+              "NOT_SUPPORTED": 3
+            },
+            "steps": {
+              "attempted_units": 3,
+              "bias_steps": null,
+              "bias_steps_datasets": 0,
+              "bias_steps_physical_groups": 0,
+              "mae_steps": null,
+              "mae_steps_datasets": 0,
+              "mae_steps_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_physical_groups": 0,
+              "rmse_steps": null,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            }
+          },
+          "switching": {
+            "status_counts": {
+              "NOT_SUPPORTED": 3
+            }
+          }
+        },
+        "observational_diagnostics": {
+          "backward_timestamp_n": 0,
+          "distance_decrease_n": 0,
+          "explicitly_unavailable_source_n": 0,
+          "invalid_distance_n": 0,
+          "same_timestamp_distance_gain_m": 0,
+          "same_timestamp_distance_gain_n": 0,
+          "sample_n": 189,
+          "source_change_n": 0
+        },
+        "physical_source_ownership_accuracy": "NOT_SUPPORTED",
+        "source_units": 3
+      },
+      "nantes-mixed": {
+        "gps_observations": {
+          "gps_accepted": 315,
+          "gps_rejected": 114
+        },
+        "modules": {
+          "coverage": {
+            "status_counts": {
+              "EVALUATED": 1
+            }
+          },
+          "environment": {
+            "accuracy_physical_groups": 0,
+            "coverage_physical_groups": 0,
+            "group_mean_accuracy": null,
+            "group_mean_coverage": null,
+            "group_mean_macro_f1": null,
+            "group_mean_observation_coverage": null,
+            "group_mean_uncertain_rate": null,
+            "macro_f1_physical_groups": 0,
+            "observation_coverage_physical_groups": 0,
+            "pooled_reference_epochs": {},
+            "status_counts": {
+              "NOT_SUPPORTED": 1
+            }
+          },
+          "indoor": {
+            "status_counts": {
+              "NOT_SUPPORTED": 1
+            }
+          },
+          "outdoor": {
+            "distance": {
+              "attempted_units": 1,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 1
+            }
+          },
+          "stationary": {
+            "distance": {
+              "attempted_units": 1,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 1
+            }
+          },
+          "steps": {
+            "status_counts": {
+              "NOT_SUPPORTED": 1
+            },
+            "steps": {
+              "attempted_units": 1,
+              "bias_steps": null,
+              "bias_steps_datasets": 0,
+              "bias_steps_physical_groups": 0,
+              "mae_steps": null,
+              "mae_steps_datasets": 0,
+              "mae_steps_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_physical_groups": 0,
+              "rmse_steps": null,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            }
+          },
+          "switching": {
+            "status_counts": {
+              "NOT_SUPPORTED": 1
+            }
+          }
+        },
+        "observational_diagnostics": {
+          "backward_timestamp_n": 0,
+          "distance_decrease_n": 0,
+          "explicitly_unavailable_source_n": 0,
+          "invalid_distance_n": 0,
+          "same_timestamp_distance_gain_m": 2.1321646358673547,
+          "same_timestamp_distance_gain_n": 2,
+          "sample_n": 834,
+          "source_change_n": 0
+        },
+        "physical_source_ownership_accuracy": "NOT_SUPPORTED",
+        "source_units": 1
+      },
+      "oxford-wpd": {
+        "gps_observations": {
+          "gps_accepted": 0,
+          "gps_rejected": 0
+        },
+        "modules": {
+          "coverage": {
+            "status_counts": {
+              "EVALUATED": 12
+            }
+          },
+          "environment": {
+            "accuracy_physical_groups": 0,
+            "coverage_physical_groups": 0,
+            "group_mean_accuracy": null,
+            "group_mean_coverage": null,
+            "group_mean_macro_f1": null,
+            "group_mean_observation_coverage": null,
+            "group_mean_uncertain_rate": null,
+            "macro_f1_physical_groups": 0,
+            "observation_coverage_physical_groups": 0,
+            "pooled_reference_epochs": {},
+            "status_counts": {
+              "NOT_SUPPORTED": 12
+            }
+          },
+          "indoor": {
+            "status_counts": {
+              "NOT_SUPPORTED": 12
+            }
+          },
+          "outdoor": {
+            "distance": {
+              "attempted_units": 12,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 12
+            }
+          },
+          "stationary": {
+            "distance": {
+              "attempted_units": 12,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 12
+            }
+          },
+          "steps": {
+            "status_counts": {
+              "EVALUATED": 6,
+              "NOT_SUPPORTED": 6
+            },
+            "steps": {
+              "attempted_units": 12,
+              "bias_steps": 0.0,
+              "bias_steps_datasets": 1,
+              "bias_steps_physical_groups": 1,
+              "mae_steps": 3.3333333333333335,
+              "mae_steps_datasets": 1,
+              "mae_steps_physical_groups": 1,
+              "mape_pct": 0.9701609745923566,
+              "mape_pct_datasets": 1,
+              "mape_pct_physical_groups": 1,
+              "rmse_physical_groups": 1,
+              "rmse_steps": 4.0,
+              "status": "EVALUATED",
+              "supported_units": 6
+            }
+          },
+          "switching": {
+            "status_counts": {
+              "NOT_SUPPORTED": 12
+            }
+          }
+        },
+        "observational_diagnostics": {
+          "backward_timestamp_n": 0,
+          "distance_decrease_n": 0,
+          "explicitly_unavailable_source_n": 0,
+          "invalid_distance_n": 242411,
+          "same_timestamp_distance_gain_m": 0,
+          "same_timestamp_distance_gain_n": 0,
+          "sample_n": 244434,
+          "source_change_n": 0
+        },
+        "physical_source_ownership_accuracy": "NOT_SUPPORTED",
+        "source_units": 12
+      },
+      "shl-running": {
+        "gps_observations": {
+          "gps_accepted": 85826,
+          "gps_rejected": 2659
+        },
+        "modules": {
+          "coverage": {
+            "status_counts": {
+              "EVALUATED": 88
+            }
+          },
+          "environment": {
+            "accuracy_physical_groups": 15,
+            "coverage_physical_groups": 15,
+            "group_mean_accuracy": 0.0,
+            "group_mean_coverage": 0.0,
+            "group_mean_macro_f1": 0.0,
+            "group_mean_observation_coverage": 1.0,
+            "group_mean_uncertain_rate": 1.0,
+            "macro_f1_physical_groups": 15,
+            "observation_coverage_physical_groups": 15,
+            "pooled_reference_epochs": {
+              "accuracy": 0.0,
+              "confusion": {
+                "indoor": {
+                  "indoor": 0,
+                  "outdoor": 0,
+                  "uncertain": 180
+                },
+                "outdoor": {
+                  "indoor": 0,
+                  "outdoor": 0,
+                  "uncertain": 2224
+                }
+              },
+              "coverage": 0.0,
+              "evaluated_recording_n": 38,
+              "matched_n": 0,
+              "recording_n": 38,
+              "reference_coverage": 0.0,
+              "reference_n": 2404,
+              "status_counts": {
+                "EVALUATED": 38
+              },
+              "support": 2404
+            },
+            "status_counts": {
+              "EVALUATED": 38,
+              "NOT_SUPPORTED": 50
+            }
+          },
+          "indoor": {
+            "status_counts": {
+              "NOT_SUPPORTED": 88
+            }
+          },
+          "outdoor": {
+            "distance": {
+              "attempted_units": 88,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 88
+            }
+          },
+          "stationary": {
+            "distance": {
+              "attempted_units": 88,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 88
+            }
+          },
+          "steps": {
+            "status_counts": {
+              "NOT_SUPPORTED": 88
+            },
+            "steps": {
+              "attempted_units": 88,
+              "bias_steps": null,
+              "bias_steps_datasets": 0,
+              "bias_steps_physical_groups": 0,
+              "mae_steps": null,
+              "mae_steps_datasets": 0,
+              "mae_steps_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_physical_groups": 0,
+              "rmse_steps": null,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            }
+          },
+          "switching": {
+            "status_counts": {
+              "NOT_SUPPORTED": 88
+            }
+          }
+        },
+        "observational_diagnostics": {
+          "backward_timestamp_n": 0,
+          "distance_decrease_n": 0,
+          "explicitly_unavailable_source_n": 0,
+          "invalid_distance_n": 8988219,
+          "same_timestamp_distance_gain_m": 0,
+          "same_timestamp_distance_gain_n": 0,
+          "sample_n": 9076704,
+          "source_change_n": 88
+        },
+        "physical_source_ownership_accuracy": "NOT_SUPPORTED",
+        "source_units": 88
+      },
+      "tu-wien-cycling": {
+        "gps_observations": {
+          "gps_accepted": 1171,
+          "gps_rejected": 2359
+        },
+        "modules": {
+          "coverage": {
+            "status_counts": {
+              "EVALUATED": 14
+            }
+          },
+          "environment": {
+            "accuracy_physical_groups": 0,
+            "coverage_physical_groups": 0,
+            "group_mean_accuracy": null,
+            "group_mean_coverage": null,
+            "group_mean_macro_f1": null,
+            "group_mean_observation_coverage": null,
+            "group_mean_uncertain_rate": null,
+            "macro_f1_physical_groups": 0,
+            "observation_coverage_physical_groups": 0,
+            "pooled_reference_epochs": {},
+            "status_counts": {
+              "NOT_SUPPORTED": 14
+            }
+          },
+          "indoor": {
+            "status_counts": {
+              "NOT_SUPPORTED": 14
+            }
+          },
+          "outdoor": {
+            "distance": {
+              "attempted_units": 14,
+              "bias_m": -5.012898587092597,
+              "bias_m_datasets": 1,
+              "bias_m_physical_groups": 4,
+              "mae_m": 20.109541553047233,
+              "mae_m_datasets": 1,
+              "mae_m_physical_groups": 4,
+              "mape_pct": 12.498258776838856,
+              "mape_pct_datasets": 1,
+              "mape_pct_physical_groups": 4,
+              "rmse_m": 31.652112211551145,
+              "rmse_physical_groups": 4,
+              "status": "EVALUATED",
+              "supported_units": 14
+            },
+            "reference_tiers": {
+              "phase": {
+                "attempted_units": 4,
+                "bias_m": -0.1544096904720244,
+                "bias_m_datasets": 1,
+                "bias_m_physical_groups": 2,
+                "mae_m": 2.79470532519994,
+                "mae_m_datasets": 1,
+                "mae_m_physical_groups": 2,
+                "mape_pct": 6.2756119871999,
+                "mape_pct_datasets": 1,
+                "mape_pct_physical_groups": 2,
+                "rmse_m": 3.7833172257266225,
+                "rmse_physical_groups": 2,
+                "status": "EVALUATED",
+                "supported_units": 4
+              },
+              "phase_code": {
+                "attempted_units": 10,
+                "bias_m": -5.390907444874648,
+                "bias_m_datasets": 1,
+                "bias_m_physical_groups": 4,
+                "mae_m": 20.187651717352303,
+                "mae_m_datasets": 1,
+                "mae_m_physical_groups": 4,
+                "mape_pct": 11.159350129949424,
+                "mape_pct_datasets": 1,
+                "mape_pct_physical_groups": 4,
+                "rmse_m": 31.671660378524933,
+                "rmse_physical_groups": 4,
+                "status": "EVALUATED",
+                "supported_units": 10
+              }
+            },
+            "status_counts": {
+              "EVALUATED": 14
+            }
+          },
+          "stationary": {
+            "distance": {
+              "attempted_units": 14,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "reference_tiers": {
+              "phase": {
+                "attempted_units": 4,
+                "bias_m": null,
+                "bias_m_datasets": 0,
+                "bias_m_physical_groups": 0,
+                "mae_m": null,
+                "mae_m_datasets": 0,
+                "mae_m_physical_groups": 0,
+                "mape_pct": null,
+                "mape_pct_datasets": 0,
+                "mape_pct_physical_groups": 0,
+                "rmse_m": null,
+                "rmse_physical_groups": 0,
+                "status": "NOT_SUPPORTED",
+                "supported_units": 0
+              },
+              "phase_code": {
+                "attempted_units": 10,
+                "bias_m": null,
+                "bias_m_datasets": 0,
+                "bias_m_physical_groups": 0,
+                "mae_m": null,
+                "mae_m_datasets": 0,
+                "mae_m_physical_groups": 0,
+                "mape_pct": null,
+                "mape_pct_datasets": 0,
+                "mape_pct_physical_groups": 0,
+                "rmse_m": null,
+                "rmse_physical_groups": 0,
+                "status": "NOT_SUPPORTED",
+                "supported_units": 0
+              }
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 14
+            }
+          },
+          "steps": {
+            "status_counts": {
+              "NOT_SUPPORTED": 14
+            },
+            "steps": {
+              "attempted_units": 14,
+              "bias_steps": null,
+              "bias_steps_datasets": 0,
+              "bias_steps_physical_groups": 0,
+              "mae_steps": null,
+              "mae_steps_datasets": 0,
+              "mae_steps_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_physical_groups": 0,
+              "rmse_steps": null,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            }
+          },
+          "switching": {
+            "status_counts": {
+              "NOT_SUPPORTED": 14
+            }
+          }
+        },
+        "observational_diagnostics": {
+          "backward_timestamp_n": 0,
+          "distance_decrease_n": 0,
+          "explicitly_unavailable_source_n": 0,
+          "invalid_distance_n": 672008,
+          "same_timestamp_distance_gain_m": 0,
+          "same_timestamp_distance_gain_n": 0,
+          "sample_n": 675538,
+          "source_change_n": 0
+        },
+        "physical_source_ownership_accuracy": "NOT_SUPPORTED",
+        "source_units": 14
+      },
+      "tu-wien-walking": {
+        "gps_observations": {
+          "gps_accepted": 2737,
+          "gps_rejected": 587
+        },
+        "modules": {
+          "coverage": {
+            "status_counts": {
+              "EVALUATED": 10
+            }
+          },
+          "environment": {
+            "accuracy_physical_groups": 0,
+            "coverage_physical_groups": 0,
+            "group_mean_accuracy": null,
+            "group_mean_coverage": null,
+            "group_mean_macro_f1": null,
+            "group_mean_observation_coverage": null,
+            "group_mean_uncertain_rate": null,
+            "macro_f1_physical_groups": 0,
+            "observation_coverage_physical_groups": 0,
+            "pooled_reference_epochs": {},
+            "status_counts": {
+              "NOT_SUPPORTED": 10
+            }
+          },
+          "indoor": {
+            "status_counts": {
+              "NOT_SUPPORTED": 10
+            }
+          },
+          "outdoor": {
+            "distance": {
+              "attempted_units": 10,
+              "bias_m": 8.382031752477786,
+              "bias_m_datasets": 1,
+              "bias_m_physical_groups": 5,
+              "mae_m": 8.534053012354082,
+              "mae_m_datasets": 1,
+              "mae_m_physical_groups": 5,
+              "mape_pct": 2.4973136195520387,
+              "mape_pct_datasets": 1,
+              "mape_pct_physical_groups": 5,
+              "rmse_m": 10.775593251850461,
+              "rmse_physical_groups": 5,
+              "status": "EVALUATED",
+              "supported_units": 10
+            },
+            "reference_tiers": {
+              "phase": {
+                "attempted_units": 10,
+                "bias_m": 8.382031752477786,
+                "bias_m_datasets": 1,
+                "bias_m_physical_groups": 5,
+                "mae_m": 8.534053012354082,
+                "mae_m_datasets": 1,
+                "mae_m_physical_groups": 5,
+                "mape_pct": 2.4973136195520387,
+                "mape_pct_datasets": 1,
+                "mape_pct_physical_groups": 5,
+                "rmse_m": 10.775593251850461,
+                "rmse_physical_groups": 5,
+                "status": "EVALUATED",
+                "supported_units": 10
+              }
+            },
+            "status_counts": {
+              "EVALUATED": 10
+            }
+          },
+          "stationary": {
+            "distance": {
+              "attempted_units": 10,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "reference_tiers": {
+              "phase": {
+                "attempted_units": 10,
+                "bias_m": null,
+                "bias_m_datasets": 0,
+                "bias_m_physical_groups": 0,
+                "mae_m": null,
+                "mae_m_datasets": 0,
+                "mae_m_physical_groups": 0,
+                "mape_pct": null,
+                "mape_pct_datasets": 0,
+                "mape_pct_physical_groups": 0,
+                "rmse_m": null,
+                "rmse_physical_groups": 0,
+                "status": "NOT_SUPPORTED",
+                "supported_units": 0
+              }
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 10
+            }
+          },
+          "steps": {
+            "status_counts": {
+              "NOT_SUPPORTED": 10
+            },
+            "steps": {
+              "attempted_units": 10,
+              "bias_steps": null,
+              "bias_steps_datasets": 0,
+              "bias_steps_physical_groups": 0,
+              "mae_steps": null,
+              "mae_steps_datasets": 0,
+              "mae_steps_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_physical_groups": 0,
+              "rmse_steps": null,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            }
+          },
+          "switching": {
+            "status_counts": {
+              "NOT_SUPPORTED": 10
+            }
+          }
+        },
+        "observational_diagnostics": {
+          "backward_timestamp_n": 0,
+          "distance_decrease_n": 0,
+          "explicitly_unavailable_source_n": 0,
+          "invalid_distance_n": 0,
+          "same_timestamp_distance_gain_m": 0,
+          "same_timestamp_distance_gain_n": 0,
+          "sample_n": 3324,
+          "source_change_n": 0
+        },
+        "physical_source_ownership_accuracy": "NOT_SUPPORTED",
+        "source_units": 10
+      },
+      "uliss-existing": {
+        "gps_observations": {
+          "gps_accepted": 1581,
+          "gps_rejected": 364
+        },
+        "modules": {
+          "coverage": {
+            "status_counts": {
+              "EVALUATED": 6
+            }
+          },
+          "environment": {
+            "accuracy_physical_groups": 0,
+            "coverage_physical_groups": 0,
+            "group_mean_accuracy": null,
+            "group_mean_coverage": null,
+            "group_mean_macro_f1": null,
+            "group_mean_observation_coverage": null,
+            "group_mean_uncertain_rate": null,
+            "macro_f1_physical_groups": 0,
+            "observation_coverage_physical_groups": 0,
+            "pooled_reference_epochs": {},
+            "status_counts": {
+              "NOT_SUPPORTED": 6
+            }
+          },
+          "indoor": {
+            "status_counts": {
+              "NOT_SUPPORTED": 6
+            }
+          },
+          "outdoor": {
+            "distance": {
+              "attempted_units": 6,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 6
+            }
+          },
+          "stationary": {
+            "distance": {
+              "attempted_units": 6,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 6
+            }
+          },
+          "steps": {
+            "status_counts": {
+              "NOT_SUPPORTED": 6
+            },
+            "steps": {
+              "attempted_units": 6,
+              "bias_steps": null,
+              "bias_steps_datasets": 0,
+              "bias_steps_physical_groups": 0,
+              "mae_steps": null,
+              "mae_steps_datasets": 0,
+              "mae_steps_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_physical_groups": 0,
+              "rmse_steps": null,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            }
+          },
+          "switching": {
+            "status_counts": {
+              "NOT_SUPPORTED": 6
+            }
+          }
+        },
+        "observational_diagnostics": {
+          "backward_timestamp_n": 0,
+          "distance_decrease_n": 0,
+          "explicitly_unavailable_source_n": 0,
+          "invalid_distance_n": 0,
+          "same_timestamp_distance_gain_m": 0,
+          "same_timestamp_distance_gain_n": 0,
+          "sample_n": 1945,
+          "source_change_n": 0
+        },
+        "physical_source_ownership_accuracy": "NOT_SUPPORTED",
+        "source_units": 6
+      }
+    },
+    "failures_and_unavailable": [],
+    "methodology_hash": "dbc56a1a2bf7390e5127d46df8e7cbd9264165d85186ca5ed4e59b83401bdfd8",
+    "run_id": "run-20261205T155230Z-87a5ad35a4c6",
+    "runtime_commit": "f89db54fa75b651a094cb88951e5a23ed83c3d37",
+    "scoring_source_sha256": "a89925f1b8f8aff30acf9aa028b44cc5061977f4001d9a91ecd8f0a10d9a6685",
+    "source_units": 914,
+    "status_counts": {
+      "EVALUATED": 1328,
+      "NOT_SUPPORTED": 5070
+    },
+    "worst_outdoor_recordings": [
+      {
+        "absolute_error_m": 574.0053637653552,
+        "dataset_id": "caramaschi",
+        "group_id": "dryad-subject-8-track-8_4",
+        "reference_tier": null,
+        "session_id": "8_4",
+        "signed_error_m": -574.0053637653552
+      },
+      {
+        "absolute_error_m": 498.2382960634043,
+        "dataset_id": "caramaschi",
+        "group_id": "dryad-subject-3-track-3_8",
+        "reference_tier": null,
+        "session_id": "3_8",
+        "signed_error_m": -498.2382960634043
+      },
+      {
+        "absolute_error_m": 392.98739294499075,
+        "dataset_id": "caramaschi",
+        "group_id": "dryad-subject-3-track-3_5",
+        "reference_tier": null,
+        "session_id": "3_5",
+        "signed_error_m": -392.98739294499075
+      },
+      {
+        "absolute_error_m": 362.7945981479884,
+        "dataset_id": "caramaschi",
+        "group_id": "dryad-subject-3-track-3_9",
+        "reference_tier": null,
+        "session_id": "3_9",
+        "signed_error_m": -362.7945981479884
+      },
+      {
+        "absolute_error_m": 335.19144598330905,
+        "dataset_id": "caramaschi",
+        "group_id": "dryad-subject-0-track-0_6",
+        "reference_tier": null,
+        "session_id": "0_6",
+        "signed_error_m": -335.19144598330905
+      },
+      {
+        "absolute_error_m": 332.86975859903333,
+        "dataset_id": "caramaschi",
+        "group_id": "dryad-subject-8-track-8_2",
+        "reference_tier": null,
+        "session_id": "8_2",
+        "signed_error_m": -332.86975859903333
+      },
+      {
+        "absolute_error_m": 321.6070423510978,
+        "dataset_id": "caramaschi",
+        "group_id": "dryad-subject-8-track-8_6",
+        "reference_tier": null,
+        "session_id": "8_6",
+        "signed_error_m": -321.6070423510978
+      },
+      {
+        "absolute_error_m": 284.21247138666973,
+        "dataset_id": "caramaschi",
+        "group_id": "dryad-subject-3-track-3_6",
+        "reference_tier": null,
+        "session_id": "3_6",
+        "signed_error_m": -284.21247138666973
+      },
+      {
+        "absolute_error_m": 270.37075684778614,
+        "dataset_id": "caramaschi",
+        "group_id": "dryad-subject-3-track-3_7",
+        "reference_tier": null,
+        "session_id": "3_7",
+        "signed_error_m": -270.37075684778614
+      },
+      {
+        "absolute_error_m": 268.31997735609565,
+        "dataset_id": "caramaschi",
+        "group_id": "dryad-subject-11-track-11_11",
+        "reference_tier": null,
+        "session_id": "11_11",
+        "signed_error_m": -268.31997735609565
+      }
+    ]
+  },
+  "comparison": {
+    "baseline_attempted_units": 6398,
+    "baseline_run": "run-20261205T154046Z-03be635da834",
+    "benchmark_version": "1.1.0",
+    "candidate_attempted_units": 6398,
+    "candidate_run": "run-20261205T155230Z-87a5ad35a4c6",
+    "comparison_method": "common physical groups; dataset-balanced macro means",
+    "comparison_reporting_source_sha256": "b32ca10203b9f1c78e356a2e2121208bf5752c2eb638915c237ae4d99815d54d",
+    "dataset_manifest_hash": "98652d3192da5ec9b1a4e3bfc766443b5769d16f8b92960201d22ef2d4db0755",
+    "matched_evaluable_units": 231,
+    "matched_units": 6398,
+    "table": [
+      {
+        "baseline": 9.44627029900523,
+        "baseline_actual_groups": 203,
+        "candidate": 9.529405114808322,
+        "candidate_actual_groups": 203,
+        "common_physical_groups": 203,
+        "difference": 0.08313481580309201,
+        "label": "Outdoor Walking MAPE",
+        "status": "AVAILABLE"
+      },
+      {
+        "baseline": null,
+        "baseline_actual_groups": 0,
+        "candidate": null,
+        "candidate_actual_groups": 0,
+        "common_physical_groups": 0,
+        "difference": null,
+        "label": "Outdoor Running MAPE",
+        "status": "NOT_SUPPORTED"
+      },
+      {
+        "baseline": 14.490539610610831,
+        "baseline_actual_groups": 4,
+        "candidate": 12.498258776838856,
+        "candidate_actual_groups": 4,
+        "common_physical_groups": 4,
+        "difference": -1.992280833771975,
+        "label": "Outdoor Cycling MAPE",
+        "status": "AVAILABLE"
+      },
+      {
+        "baseline": null,
+        "baseline_actual_groups": 0,
+        "candidate": null,
+        "candidate_actual_groups": 0,
+        "common_physical_groups": 0,
+        "difference": null,
+        "label": "Indoor Walking MAPE",
+        "status": "NOT_SUPPORTED"
+      },
+      {
+        "baseline": null,
+        "baseline_actual_groups": 0,
+        "candidate": null,
+        "candidate_actual_groups": 0,
+        "common_physical_groups": 0,
+        "difference": null,
+        "label": "Indoor Running MAPE",
+        "status": "NOT_SUPPORTED"
+      },
+      {
+        "baseline": 0.9701609745923566,
+        "baseline_actual_groups": 1,
+        "candidate": 0.9701609745923566,
+        "candidate_actual_groups": 1,
+        "common_physical_groups": 1,
+        "difference": 0.0,
+        "label": "Walking step-count error",
+        "status": "AVAILABLE"
+      },
+      {
+        "baseline": null,
+        "baseline_actual_groups": 0,
+        "candidate": null,
+        "candidate_actual_groups": 0,
+        "common_physical_groups": 0,
+        "difference": null,
+        "label": "Running step-count error",
+        "status": "NOT_SUPPORTED"
+      },
+      {
+        "baseline": null,
+        "baseline_actual_groups": 0,
+        "candidate": null,
+        "candidate_actual_groups": 160,
+        "common_physical_groups": 0,
+        "difference": null,
+        "label": "Environment macro F1",
+        "status": "UNAVAILABLE"
+      },
+      {
+        "baseline": null,
+        "baseline_actual_groups": 0,
+        "candidate": null,
+        "candidate_actual_groups": 0,
+        "common_physical_groups": 0,
+        "difference": null,
+        "label": "Indoor-to-Outdoor latency",
+        "status": "NOT_SUPPORTED"
+      },
+      {
+        "baseline": null,
+        "baseline_actual_groups": 0,
+        "candidate": null,
+        "candidate_actual_groups": 0,
+        "common_physical_groups": 0,
+        "difference": null,
+        "label": "Outdoor-to-Indoor latency",
+        "status": "NOT_SUPPORTED"
+      },
+      {
+        "baseline": null,
+        "baseline_actual_groups": 0,
+        "candidate": null,
+        "candidate_actual_groups": 0,
+        "common_physical_groups": 0,
+        "difference": null,
+        "label": "Mixed-route distance error",
+        "status": "NOT_SUPPORTED"
+      },
+      {
+        "baseline": 1.9337699555277226,
+        "baseline_actual_groups": 3,
+        "candidate": 2.6758303321196086,
+        "candidate_actual_groups": 3,
+        "common_physical_groups": 3,
+        "difference": 0.7420603765918861,
+        "label": "Stationary false GPS distance",
+        "status": "AVAILABLE"
+      }
+    ]
+  },
+  "designation": "EXPOSED_DEVELOPMENT",
+  "limitations": [
+    "Domain service replay, not physical application evaluation.",
+    "Source diagnostics do not prove physical ownership or double counting.",
+    "Null precision and unavailable/unsupported endpoints are not zero error.",
+    "Repeated executions of the same recordings do not add independent samples."
+  ],
+  "schema_version": 1,
+  "source_run_sha256": {
+    "run-20261205T154046Z-03be635da834": "2ae1818b365084f4e8bbd29628291b2067766d861b4fa3be565d2c9fc6ee3cfb",
+    "run-20261205T155230Z-87a5ad35a4c6": "f4b6d3262845936f42c0aea81bfa55094d4254553b8d1dfab8514920b4e1fda1"
+  },
+  "tool_sha256": "5ac05ecb39b26eba553ec3470d86c3e5fa0cb4612b5220ccb8ab361527af7e0a"
+}
