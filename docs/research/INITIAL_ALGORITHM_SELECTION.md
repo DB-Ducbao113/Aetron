@@ -183,3 +183,30 @@ Platform validity, scientific outliers, application route segmentation and canon
 ## Component selection lock continuation
 
 The [component lock register](COMPONENT_SELECTION_LOCKS_20261205.md) supersedes stale blanket completion/benchmark-veto interpretations at the exact verified scope. Direct platform display remains locked. One Euro author defaults are a suitable causal alternative retained as DIAGNOSTIC_ONLY because additional smoothing is not required by that locked function; inferior development error alone is no rejection. Offline MovingPandas is selected on suitability, with native numerical/input/derived-edge integration defects being corrected before its implementation lock. Unsupported interim rules remain OPEN_SELECTION/PARTIALLY_LOCKED. [Reconsideration receipt](component_selection_correction_20261205.json)
+
+## Owner selection closure and round history — 2026-12-05
+
+Group A is closed by owner decision at executable `5ce3e84`, with Round 1 integrated evidence at `d95f3ab` and Round 2 screening at `99f66da`. Round 2 supplied no eligible improvement for immediate integration. The selected configuration retains its documented interim scientific assumptions, adverse outcomes and missing inputs. This closure authorizes continuation to Group B WP-07, WP-09 and the unsupported WP-10 observation-window policies. The verified WP-08, WP-10 arithmetic/native cadence, WP-11 and WP-14 scopes retain their existing evidence.
+
+The table carries the same sixteen WP/function rows as the function definition table above. Round entries record Group A history. Group B component comparisons and decisions have their own register.
+
+| WP | Function | Initial Selection | Round 1 | Round 2 | Current Status |
+|---|---|---|---|---|---|
+| **WP-01** | Normalize platform sensor contracts (units, UTC timestamps, availability, ordering, custody) | Platform sensor contracts | Retained at existing scope | Retained at existing scope | Retain scoped selection and documented limitations |
+| **WP-02** | Screen raw GPS fixes for validity and kinematic plausibility; batch clean before offline geometry | Live admission plus MovingPandas offline cleaner | Select coherent live/segment anchors, 5ce3e84 | Retain after source gate screening | Group A CLOSED, live thresholds remain interim |
+| **WP-03** | Handle GNSS observation uncertainty, innovation consistency, and reacquisition | Diagnostic NIS / canonical bypass | Retained at existing scope | Retained at existing scope | Retain scoped selection and documented limitations |
+| **WP-04** | Estimate live display position and motion state per activity | Admitted GNSS display | Retained at existing scope | Retained at existing scope | Retain scoped selection and documented limitations |
+| **WP-05** | Compute canonical GNSS distance from accepted edges | Haversine accepted edges | Select supported live edges / recovery, 5ce3e84 | Retain, resampling adds no path support | Group A CLOSED, edge/gap assumptions remain interim |
+| **WP-06** | Reconstruct missing GPS display geometry over eligible gaps | Display-only Fritsch–Carlson S2 | Retained at existing scope | Retained at existing scope | Retain scoped selection and documented limitations |
+| **WP-07** | Detect Walking steps, especially during GNSS absence | Forest Oak 10 s plus native fallback | Retained at existing scope | Retained at existing scope | Group B targeted review, partition fidelity open |
+| **WP-08** | Provide authorized Running step count and observational telemetry | Native Running counter, Xu observer | Retained at existing scope | Retained at existing scope | Retain scoped selection and documented limitations |
+| **WP-09** | Distinguish genuine locomotion from stationary phone handling/shaking | Stationary-GNSS suppression, no-GNSS gap | Retained at existing scope | Retained at existing scope | Group B priority, G08 FAIL |
+| **WP-10** | Estimate cadence (spm) over valid observation support | Native cadence and count/time, interim windows | Retained at existing scope | Retained at existing scope | Group B window review, 10.02/.03 interim |
+| **WP-11** | Estimate step length / step-based distance for indoor and GNSS-outage lanes | Pratama Eq. 3 / native distance / unavailable | Retained at existing scope | Retained at existing scope | Retain scoped selection and documented limitations |
+| **WP-12** | Classify motion stillness vs slow movement and orchestrate Auto-Pause | GNSS stillness and conditional Apple cue | Retain, changed admission support has adverse SHL trade-off | Retain, long-dwell stop rules unsuitable for short stops | Group A CLOSED, scientific stillness remains open |
+| **WP-13** | Detect Indoor/Outdoor environment as advisory context | Solar context and advisory IOD | Retained at existing scope | Retained at existing scope | Retain scoped selection and documented limitations |
+| **WP-14** | Orchestrate GNSS and step-based sources and manage fallback transitions | Exclusive GNSS / step measurement ownership | Retained at existing scope | Retained at existing scope | Retain scoped selection and documented limitations |
+| **WP-15** | Compute distance, speed, pace, cadence, duration, laps, and gross energy | Owner-bound metrics and Compendium scope | Retained at existing scope | Retained at existing scope | Retain scoped selection and documented limitations |
+| **WP-16** | Persist local workouts, sync raw custody, and audit/reconcile on backend | Isar custody and worker reconciliation | Retained at existing scope | Retained at existing scope | Retain scoped selection and documented limitations |
+
+[Group A Round 1](GROUP_A_TARGETED_IMPROVEMENT_20261205.md) · [Group A Round 2](GROUP_A_TARGETED_IMPROVEMENT_ROUND2_20261205.md) · [Group B scoped locks](GROUP_B_COMPONENT_LOCK_20261205.md). Benchmark 1B remains SEALED. Benchmark 2 remains NOT TESTED. Final system freeze and release authorization remain outstanding.

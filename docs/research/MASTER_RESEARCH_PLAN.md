@@ -96,6 +96,8 @@ Complete the eligible selected configuration before one coordinated Benchmark 1A
 
 ### Targeted improvement after Benchmark 1A
 
+**Owner continuation, 2026-12-05.** Group A selection scope is closed at `5ce3e84`, using Round 1 integrated evidence and Round 2 screening `99f66da`. Group B targeted work covers WP-07 Walking steps, WP-09 nuisance suppression and unsupported WP-10 observation windows. Reuse the existing screens and diagnose G08 before selecting a replacement. Retain suitable existing methods when no eligible improvement is supported, with scientific limitations explicit. Preserve all Group A history and the verified WP-08, WP-10 arithmetic/native, WP-11 and WP-14 scopes. Run affected Benchmark 1A after eligible runtime changes and a full integrated Benchmark 1A only for a materially changed configuration. [Selection history](INITIAL_ALGORITHM_SELECTION.md#owner-selection-closure-and-round-history--2026-12-05)
+
 1. Diagnose the responsible component and its dependencies.
 2. Establish a specific improvement objective and the guard metrics.
 3. Search for suitable published alternatives, starting with the existing literature and results.
