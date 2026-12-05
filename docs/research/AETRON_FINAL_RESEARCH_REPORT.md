@@ -1,4 +1,4 @@
-> **Corrected paired replay completed (6 December 2026 ICT):** frozen runtime `9c7800d2` and checkpoint `74b190e` each completed all914 source units /6398 module attempts under the same v1.2.0 scorer:1328 EVALUATED,5070 NOT_SUPPORTED,0 failures/unavailable. [Complete corrected results](ADAPTIVE_CORRECTED_SYSTEM_BENCHMARK_20261206.md), [machine summary](adaptive_corrected_system_benchmark_20261206.json) and [sealed archives/receipts](adaptive_corrected_paired_receipt_20261206.json) now supersede the candidate-only pending state. Dataset-balanced environment accuracy is28.9305%, MacroF1 0.336930 and Uncertain70.2679%; pooled epoch Uncertain remains99.8566% because CIOD dominates unsupported joint-input epochs. Walking MAPE regresses9.5294→11.5311%; no uniform improvement or accuracy acceptance is claimed. Sections14–15 retain the historical v1.1.0 checkpoint/PRE results. Physical evaluation remains NOT_TESTED.
+> **Corrected paired replay completed (6 December 2026 ICT):** frozen runtime `9c7800d2` and checkpoint `74b190e` each completed all914 source units /6398 module attempts under the same v1.2.0 scorer:1328 EVALUATED,5070 NOT_SUPPORTED,0 failures/unavailable. [Complete corrected results](ADAPTIVE_CORRECTED_SYSTEM_BENCHMARK_20261206.md), [machine summary](adaptive_corrected_system_benchmark_20261206.json) and [sealed archives/receipts](adaptive_corrected_paired_receipt_20261206.json) now supersede the candidate-only pending state. Dataset-balanced environment accuracy is28.9305%, MacroF1 0.336930 and Uncertain70.2679%; pooled epoch Uncertain remains99.8566% because CIOD dominates unsupported joint-input epochs. Walking MAPE regresses9.5294→11.5311%; no uniform improvement or accuracy acceptance is claimed. Sections 14–15 consolidate the corrected results and comparison; historical v1.1.0 checkpoint/PRE evidence remains linked separately. Physical evaluation remains NOT_TESTED.
 >
 > **Owner-directed adaptive architecture correction:** the active architecture is Primary GPS Tracking + Native Pedometer Fallback + Rule-Based Environment Classification + Adaptive Source Switching + Exclusive Distance Accounting within one Unified Workout Engine. [Correction evidence](ADAPTIVE_TRACKING_CORRECTION_20261205.md), [current architecture](FINAL_TRACKING_ARCHITECTURE.md), [parameters](ALGORITHM_PARAMETER_REGISTRY.md) and [independent runtime approval](ADAPTIVE_RUNTIME_INDEPENDENT_REVIEW_20261205.md) supersede conflicting statements below about separate indoor engines, unconfigured rules or mandatory personal Running calibration.
 
@@ -6,7 +6,7 @@
 
 **Authority:** the project owner's final architecture, benchmark and research methodology directive, 5 December 2026. This is the current research record on `research/adaptive-tracking`. The contribution is the scientifically informed design, implementation, integration and empirical evaluation of a mobile fitness application. Algorithm invention is not claimed. Physical evaluation is pending; this document does not imply scientific acceptance or production readiness.
 
-**LaTeX thesis companion:** [active manuscript](../thesis/main.tex), [compiled PDF](../thesis/main.pdf), [claim traceability](../thesis/THESIS_CLAIM_TRACEABILITY_MATRIX.md) and [document verification](../thesis/THESIS_BUILD_VALIDATION_REPORT.md). The English manuscript follows this report's final architecture and DSRM/FEDS scope and uses the native-count-corrected sealed replay and matched PRE proxy. It retains unsupported endpoints, adverse results and unperformed physical evaluation. This consolidated report remains the research authority.
+**LaTeX thesis companion:** [active manuscript](../thesis/main.tex), [compiled PDF](../thesis/main.pdf), [claim traceability](../thesis/THESIS_CLAIM_TRACEABILITY_MATRIX.md) and [document verification](../thesis/THESIS_BUILD_VALIDATION_REPORT.md). The approved thesis title is **A Mobile Fitness Tracking Application for Indoor and Outdoor Activities**. Its correction describes one unified engine, distinct activity/environment/source concepts and the corrected same-scorer Full Thesis comparison. The rebuilt PDF is published with its own verified manuscript checkpoint. It retains unsupported endpoints, adverse results and unperformed physical evaluation. This consolidated report remains the research authority.
 
 This report supersedes conflicting algorithm selection, parameter-calibration restrictions and benchmark planning in `MASTER_RESEARCH_PLAN.md`, `RESEARCH_EXECUTION_STATUS.md`, `ADAPTIVE_TRACKING_PLAN.md`, `ADAPTIVE_TRACKING_STATUS.md`, `ADAPTIVE_FINAL_TARGETED_PLAN.md`, `FINAL_ALGORITHM_SUMMARY.md`, `FINAL_INTEGRATED_SYSTEM_BENCHMARK.md`, and the historical factorial/selection protocols. Their observations, failed candidates, licenses and original evidence remain preserved. No historical work package is restarted and no new Benchmark 1A/1B is created. Incremental research publication is authorized only to `research/adaptive-tracking`; preserve `main`, `ekf`, production data and unrelated local work.
 
@@ -232,80 +232,165 @@ The earlier [environment magnitude/light experiment](ADAPTIVE_ENVIRONMENT_CALIBR
 
 The [historical One Euro study](ADAPTIVE_GPS_CALIBRATION.md) retains its original/default and calibrated comparator evidence. Its coefficients are not the selected final engine. Running accuracy refinement is `NOT_SUPPORTED` without compatible independent speed/distance truth. Android personal Running calibration and device environmental calibration have no measured profile installed. Their physical experiments are `NOT_TESTED`, not fitted using invented labels or generic strides.
 
-## 14. Historical checkpoint74 frozen System Benchmark results
+The corrected operational temporal default uses the existing [development receipt](adaptive_temporal_default_development_20261205.json): 15 distinct joint candidates from FIT quantiles, selected by FIT Macro F1 with venue validation reported once. FIT has 912 epochs (Macro F1 0.820509, accuracy 0.676535, Uncertain 0.323465); venue validation has 707 (Macro F1 0.572957, accuracy 0.367751, Uncertain 0.561528). Fifty outdoor-to-Indoor validation errors remain retained. The default is exposed ADVIO development evidence from one iPhone rig, not a universal sensor calibration or independent final result. This supersedes the earlier validation-selection proposal explicitly.
 
-**Completed final frozen Full Thesis replay:** `run-20261205T155230Z-87a5ad35a4c6`, runtime `f89db54fa75b651a094cb88951e5a23ed83c3d37`. The [freeze](FINAL_ENGINE_FREEZE.json) includes the native-count calibration correction and absence of unsupported profiles. The [checksum-sealed artifact archive](final_system_benchmark_evidence/run-20261205T155230Z-87a5ad35a4c6.tar.gz) contains the original run, per-unit metrics, complete coverage, confusion charts and file digests; no raw sensor recordings are included. The original `run.json` SHA-256 is `f4b6d3262845936f42c0aea81bfa55094d4254553b8d1dfab8514920b4e1fda1`. The [earlier 4e83c0b3 run](final_system_benchmark_evidence/run-20261205T153214Z-3383588aa9f1.tar.gz) remains separately archived. Every final session/module result was checked equal to that earlier run; it is the new execution, not a relabeled old result.
+The retained Running fallback fit has [historical development evidence](wp11_results_20261201.json) over 84 treadmill trials from 28 people: leave-one-person-out MAE 17.7979 cm, RMSE 20.9354 cm, MAPE 15.2855%. At 3.5 m/s its 9.9234% MAPE regresses against the retained historical comparator's 5.1879%. The belt-speed/force-cadence reference shares cadence with the predictor, and 27 male/one female participants plus steady treadmill conditions limit transfer. The existing bounded coefficients are reused without new fitting. Missing-cadence cohort-mean alternatives remain historical and are not installed. No native-phone distance validation or physical personal profile is inferred.
 
-All **914** admitted source recordings/views completed across **6,398** session-module units: **1,328 EVALUATED**, **5,070 NOT_SUPPORTED**, **zero ENGINE_FAILURE** and **zero UNAVAILABLE**. The seven-module grid deliberately includes unsupported combinations. EVALUATED includes 914 operational coverage units; it is not a count of independent accuracy trials. The [complete machine summary](final_system_benchmark_native_20261205.json) and section 15 contain the completed matched PRE comparison.
+## 14. Final corrected frozen System Benchmark results
 
-The initial `9b539551` attempt was deliberately interrupted before publication after the canonical Android source-provenance defect was found. The corrected runtime supersedes it. The selected Walking formative search retained the original values, so no parameter was changed using this final replay. Input/source/scorer hashes are verified against the freeze. Inference receives observations only; reference labels and metrics remain evaluator-only.
+This section consolidates the completed corrected evaluation. [Original supporting report](ADAPTIVE_CORRECTED_SYSTEM_BENCHMARK_20261206.md), [machine summary](adaptive_corrected_system_benchmark_20261206.json), [paired receipt](adaptive_corrected_paired_receipt_20261206.json) and [independent numerical review](adaptive_closure_review_20261206/06-code-review-numerical-closure.md) retain their exact identities. No earlier runtime inherits these scores.
 
-### Distance and stationary endpoints
+### Identity and completeness
 
-MAE/bias/MAPE average within the manifest's physical groups; RMSE takes the square root after averaging squared errors. Correlated phone/reference views stay grouped. Caramaschi's groups here are recording sessions, not independent participants; the source has repeated participant recordings and no population confidence claim is made.
+- Candidate: `run-20261205T170834Z-2e356730a37e`, runtime `9c7800d2e77475b801787752f089a97a8a2af6f7`.
+- Checkpoint 74: `run-20261205T172300Z-aebdc2220382`, runtime `74b190edf61bbd0d5612387dfbf68cede61d1efa`.
+- Both executions were already running in `/private/tmp/aetron-thesis-lock-20261205` when continuation began. Their source bytes, freezes and invocations were independently checked before reusing their completed sealed outputs. They are separate executions from the interrupted correction logs; no partial run was relabeled.
+- Both use benchmark **1.2.0**, identical source adapters, eligibility, labels, grouping and scorer. Each includes all 12 dataset groups, **914 source recording/views and 6,398 module attempts**; no recording limit or exclusion was added.
+- Candidate statuses: `{'EVALUATED': 1328, 'NOT_SUPPORTED': 5070}`. Baseline statuses: `{'EVALUATED': 1328, 'NOT_SUPPORTED': 5070}`. Each includes 914 operational coverage attempts; EVALUATED does not mean 1,328 independent accuracy trials. The pair has6,398 matched keys and414 scored common-support endpoint pairs (222outdoor,183environment,6steps,3stationary).
+- Scorer SHA-256: `263aea9fb5081589f0ffb986c773c0f4f63588080a8bb6b40377f64358aac046`.
+- Methodology SHA-256: `82ca242119defba87da15f2aac807379771c64fd5b0045274dd70dc7c453818b`.
+- Dataset manifest SHA-256: `d5493c8122b70cd45cd8667885cee51a1548c2c158a8550ece9caaba8ee3d3b8`.
+- Candidate configuration: `9a3e56be844ace19469139aa276823d1b6be395dbf952ea8ce0521c9526fce65`; baseline configuration: `d9499a984b124f7639635c1c384d695d7412196cfa6a1ae5dc32767e8335486c`.
+- [Complete machine summary](adaptive_corrected_system_benchmark_20261206.json), [descriptive custody/class audit](adaptive_corrected_system_audit_20261206.json), [frozen parameters](FINAL_ENGINE_FREEZE.json), [independent review](adaptive_closure_review_20261206/06-code-review-numerical-closure.md).
 
-| Source / reference tier | Supported / attempted views | Manifest groups | MAE (m) | RMSE (m) | MAPE (%) | Signed bias (m) |
-|---|---:|---:|---:|---:|---:|---:|
-| Caramaschi Walking | 198 / 203 | 198 sessions | 68.9008 | 117.0554 | 16.5615 | -49.8528 |
-| TU Wien Walking phase RTK | 10 / 10 | 5 acquisitions | 8.5341 | 10.7756 | 2.4973 | +8.3820 |
-| TU Wien Cycling phase-only | 4 / 4 | 2 rides | 2.7947 | 3.7833 | 6.2756 | -0.1544 |
-| TU Wien Cycling phase-plus-code | 10 / 10 | 4 rides | 20.1877 | 31.6717 | 11.1594 | -5.3909 |
-| TU Wien Cycling, all correlated tiers | 14 / 14 | 4 rides | 20.1095 | 31.6521 | 12.4983 | -5.0129 |
+### Distance and step errors
 
-Five Caramaschi recordings (`15_0`–`15_4`) have no GPS stream and remain NOT_SUPPORTED, rather than fabricated zero error. Other partial-input recordings remain evaluated with their actual failures. The two Cycling tiers overlap rides; their view/group counts must not be added as independent trials. Running distance/speed accuracy and indoor fallback distance are NOT_SUPPORTED on the admitted public inputs.
+| Dataset / endpoint | Supported source units | Physical groups | Baseline MAE | Corrected MAE | Baseline MAPE % | Corrected MAPE % | Corrected bias | Corrected RMSE |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| caramaschi (m) | 198 | 198 | 68.9008 | 87.1967 | 16.5615 | 20.8416 | -69.8640 | 145.2581 |
+| tu-wien-walking (m) | 10 | 5 | 8.5341 | 7.7832 | 2.4973 | 2.2207 | 7.1612 | 10.0785 |
+| tu-wien-cycling (m) | 14 | 4 | 20.1095 | 20.1095 | 12.4983 | 12.4983 | -5.0129 | 31.6521 |
+| oxford-wpd (steps) | 6 | 1 | 3.3333 | 3.3333 | 0.9702 | 0.9702 | 0.0000 | 4.0000 |
+| hervanta (m) | 3 | 3 | 2.6758 | 2.4645 | NOT_SUPPORTED | NOT_SUPPORTED | 2.4645 | 2.9234 |
 
-Hervanta S1 returns mean false distance **2.6758 m**, RMSE **3.2568 m**, across three source phone windows grouped by their three recorded collection dates. This is an absolute stationary probe under publisher-declared zero movement, not a moving-workout or wheel measurement; MAPE is NOT_SUPPORTED against zero. Its 18 admitted and 171 rejected GPS observations remain recorded. The formative filter-only study used its separate retained development manifest, grouping and admission boundary; its stationary value is not a paired System Benchmark gain.
+Overall walking outdoor MAE: 38.7174 → 47.4900 m; MAPE: 9.5294 → 11.5311%.
 
-### Step-count endpoint
+Overall running outdoor MAE: NOT_SUPPORTED → NOT_SUPPORTED m; MAPE: NOT_SUPPORTED → NOT_SUPPORTED%.
 
-Oxford WPD supports six changing hardware-counter traces out of 12 attempted recordings, representing one participant in the supported subset of the two-participant source. Hardware versus separate reference-device count gives **3.3333 steps MAE**, **4.0000 steps RMSE**, **0.9702% MAPE** and **0 signed step bias**. The other six hardware streams are NOT_SUPPORTED. These are co-logged component counts, not manual footfalls, native event capture times or a new Android/iOS API accuracy validation. Running native steps and independent indoor distance remain NOT_SUPPORTED.
+Overall cycling outdoor MAE: 20.1095 → 20.1095 m; MAPE: 12.4983 → 12.4983%.
 
-### Environment endpoints and full confusion matrices
+TU Wien phase/phase-code reference tiers remain separate in the machine summary; correlated device/reference views are grouped. Oxford evaluates six co-logged hardware/reference step-count views from one physical group (MAE in steps), not Android TYPE_STEP_COUNTER or Apple CMPedometer accuracy on a live phone. Native event capture times are absent. Native fallback-distance error and independent Running step-count error remain **NOT_SUPPORTED**.
 
-| Source | Eligible recordings | Labeled observations | Accuracy | Group-mean Macro F1 | Uncertain rate |
+### Environment classification
+
+Classification accuracy counts Uncertain as a miss. Macro F1 averages defined class F1 values within each source recording, then the existing physical-group/dataset aggregation. Per-class precision is undefined when there are no predictions; this is shown as NOT_SUPPORTED rather than zero precision. Pooled epoch counts are descriptive and are not independent trials.
+
+| Dataset | Reference epochs | Corrected group accuracy % | Corrected group Macro F1 | Corrected group Uncertain % | Baseline Uncertain % |
 |---|---:|---:|---:|---:|---:|
-| ciod | 85 | 1,473,287 | 0.0000 | 0.0000 | 100.00% |
-| har-pmd | 52 | 31,250 | 0.0000 | 0.0000 | 100.00% |
-| advio | 8 | 1,619 | 0.0000 | 0.0000 | 100.00% |
-| shl-running | 38 | 2,404 | 0.0000 | 0.0000 | 100.00% |
+| advio | 1619 | 60.8748 | 0.7019 | 37.5060 | 100.0000 |
+| shl-running | 2404 | 54.8473 | 0.6458 | 43.5655 | 100.0000 |
+| ciod | 1473287 | 0.0000 | 0.0000 | 100.0000 | 100.0000 |
+| har-pmd | 31250 | 0.0000 | 0.0000 | 100.0000 | 100.0000 |
 
-All eligible labels are retained as abstention misses. Decision coverage is zero; this is a material efficacy limitation, not successful classification. No device-calibration profile is installed, and the compatible observations do not establish the required independent calibrated corroboration. Undefined class precision remains unavailable, not zero. Fifty SHL windows have no compatible scene-label overlap and remain NOT_SUPPORTED for environment scoring. CIOD uses original ordinal row indices; no physical clock or crossing time is inferred.
+Dataset-balanced group accuracy: 0.0000% → 28.9305%; Uncertain: 100.0000% → 70.2679%. These denominators cover 160 physical groups across four datasets.
 
-Each source's full confusion matrix is below. Rows are reference classes (I=Indoor, O=Outdoor); columns are predictions (I/O/U=Uncertain). These are descriptive epoch counts, not independent trials.
+| Pooled candidate dataset | Indoor truth → [Indoor, Outdoor, Uncertain] | Outdoor truth → [Indoor, Outdoor, Uncertain] | Accuracy % | Uncertain % |
+|---|---|---|---:|---:|
+| advio | [308, 0, 98] | [50, 569, 594] | 54.1692 | 42.7424 |
+| shl-running | [48, 13, 119] | [86, 1090, 1048] | 47.3378 | 48.5441 |
+| ciod | [0, 0, 913917] | [0, 0, 559370] | 0.0000 | 100.0000 |
+| har-pmd | [0, 0, 15624] | [0, 0, 15626] | 0.0000 | 100.0000 |
+| All pooled epochs (1508560) | [356, 13, 929758] | [136, 1659, 576638] | 0.1336 | 99.8566 |
 
-| Source | I→I | I→O | I→U | O→I | O→O | O→U |
-|---|---:|---:|---:|---:|---:|---:|
-| ciod | 0 | 0 | 913,917 | 0 | 0 | 559,370 |
-| har-pmd | 0 | 0 | 15,624 | 0 | 0 | 15,626 |
-| advio | 0 | 0 | 406 | 0 | 0 | 1,213 |
-| shl-running | 0 | 0 | 180 | 0 | 0 | 2,224 |
-
-### Coverage, ownership and failure cases
-
-FitRec's 432 bounded-prefix Running records provide observed route/time diagnostics only: **zero GPS admissions and 203,461 rejections** because required GNSS quality input is absent. No Running accuracy is inferred from these operational outputs. Nantes has **315 admitted/114 rejected** GPS observations and recorded native counts, but lacks independent metres, footfalls, scenes and crossing times. ULISS has **1,581 admitted/364 rejected** GPS observations, without an independent phone-distance or native step reference. Missing inputs do not block compatible datasets.
-
-The host trace flags **two same-timestamp Nantes distance gains totaling 2.1322 m**. These remain suspected-duplicate diagnostics, not confirmed physical double accounting: co-timed observation rows and an accumulated GPS trace do not prove overlapping owned intervals. Physical ownership accuracy and transition latency are NOT_SUPPORTED; Record/ledger/worker invariants are tested separately. Raw diagnostic `invalid_distance_n` also counts null fields on non-distance IMU/environment rows; those counts must not be relabeled corrupted measured distances.
-
-The worst retained Caramaschi errors include recording `8_4` at **−574.0054 m** and `3_8` at **−498.2383 m** (estimate minus wheel reference). They remain in the scores and archived failure roster. A frozen replay does not erase partial coverage or undercounting failures, establish independent validation, or reopen method selection.
-
-The replay executes actual Dart domain services and is compatible with the finalized selected source; separate actual Record/Isar/worker fixtures verify integration. It bypasses physical native acquisition, mobile background operation and hosted synchronization. All public results remain EXPOSED_DEVELOPMENT. Extract the archive and use `aetron-benchmark report --run PATH` to verify its original checksum seals; the summary script recomputes descriptive tables from sealed run pairs without changing inference.
-
-## 15. Historical Pre-Thesis proxy versus checkpoint74 comparison
-
-The recoverable PRE pin is `52b774a877fb0898836e82a51ec6a774a5af9246`, registered as `HISTORICAL_PRE_PROXY`. Its source audit supports the historical tracking behavior but does not prove an exact original thesis-submission release. The comparison must use identical input/reference manifests, exact scoring-source/methodology hashes and common eligible support. Report candidate-minus-baseline changes by endpoint, source, activity and physical group, plus each engine's full coverage. There is no universal combined accuracy score.
-
-The completed PRE run is `run-20261205T154046Z-03be635da834`: [sealed baseline](final_system_benchmark_evidence/run-20261205T154046Z-03be635da834.tar.gz). Both runs use benchmark 1.1.0, dataset manifest `98652d3192da5ec9b1a4e3bfc766443b5769d16f8b92960201d22ef2d4db0755`, identical scoring source and methodology. All 6,398 session/module keys match; **231** pairs have a common numeric endpoint. PRE has 1,145 EVALUATED, 5,070 NOT_SUPPORTED and 183 UNAVAILABLE outputs, with no engine failures. Its unavailable outputs are the legacy classifier scope, not fabricated zero scores.
-
-| Supported endpoint | Common manifest groups | PRE | Full Thesis | Full minus PRE |
+| Candidate pooled dataset / class | Precision | Recall | F1 | Reference support |
 |---|---:|---:|---:|---:|
-| Outdoor Walking MAPE (%) | 203 | 9.4463 | 9.5294 | +0.0831 percentage points |
-| Outdoor Cycling MAPE (%) | 4 rides | 14.4905 | 12.4983 | −1.9923 percentage points |
-| Oxford hardware/reference-device count MAPE (%) | 1 participant | 0.9702 | 0.9702 | 0.0000 percentage points |
-| Hervanta stationary false distance (m) | 3 phone/date groups | 1.9338 | 2.6758 | +0.7421 m |
+| advio / indoor | 0.8603 | 0.7586 | 0.8063 | 406 |
+| advio / outdoor | 1.0000 | 0.4691 | 0.6386 | 1213 |
+| shl-running / indoor | 0.3582 | 0.2667 | 0.3057 | 180 |
+| shl-running / outdoor | 0.9882 | 0.4901 | 0.6552 | 2224 |
+| ciod / indoor | NOT_SUPPORTED | 0.0000 | 0.0000 | 913917 |
+| ciod / outdoor | NOT_SUPPORTED | 0.0000 | 0.0000 | 559370 |
+| har-pmd / indoor | NOT_SUPPORTED | 0.0000 | 0.0000 | 15624 |
+| har-pmd / outdoor | NOT_SUPPORTED | 0.0000 | 0.0000 | 15626 |
+| All pooled epochs / indoor | 0.7236 | 0.0004 | 0.0008 | 930127 |
+| All pooled epochs / outdoor | 0.9922 | 0.0029 | 0.0057 | 578433 |
 
-These dataset-balanced/grouped descriptive results retain the Walking/stationary regressions and Cycling improvement without reselecting any method or imposing superiority. The Oxford endpoint remains a reference-device component comparison, not manual footfall accuracy. Independent Running distance, indoor distance, Running steps, physical transition latency and mixed-route distance remain **NOT_SUPPORTED**. The Full classifier has F1=0 and 100% Uncertain on eligible labels; its PRE comparison is **UNAVAILABLE**, because the PRE classifier was not exercised. No claim of improved classification is supported.
+All baseline reference epochs were Uncertain: both predicted-class columns are zero, reference supports are unchanged, accuracy/recall/F1 are zero and precision is undefined. The baseline full confusion matrices remain in its sealed archive.
 
-The [sealed comparison and charts](final_system_benchmark_evidence/compare-20261205T155442Z-9bb214123a54.tar.gz) and [machine summary](final_system_benchmark_native_20261205.json) retain exact values, support and status. Both engine runs preserve their original execution scoring-source hash `a89925f1b8f8aff30acf9aa028b44cc5061977f4001d9a91ecd8f0a10d9a6685`. A later [presentation-only correction](FINAL_COMPARISON_RENDERING_CORRECTION_20261205.md) fixes all-zero SVG scaling and missing-comparison labels; its separate source hash identifies the renderer. All numeric values/group counts were checked unchanged. For an exact execution rerun use pinned runner commit `6025ccdf`; do not replace its recorded source fingerprint with the newer renderer hash.
+ADVIO overlaps the documented bounded development calibration; it is not an independent holdout. The 50 outdoor→Indoor errors are retained. SHL also retains 86 outdoor→Indoor and 13 indoor→Outdoor errors. CIOD lacks physical timestamps for the temporal feature; HAR-PMD lacks observed GPS quality. No missing feature was invented to force a decision. The pooled corpus remains overwhelmingly Uncertain because CIOD dominates epoch counts. Operational decisions on compatible observations do not establish universal cross-device classifier accuracy.
+
+### Source switching, exclusive ownership and coverage
+
+| Dataset | Sources | Module attempts | EVALUATED | NOT_SUPPORTED | UNAVAILABLE | ENGINE_FAILURE |
+|---|---:|---:|---:|---:|---:|---:|
+| advio | 8 | 56 | 16 | 40 | 0 | 0 |
+| caramaschi | 203 | 1421 | 401 | 1020 | 0 | 0 |
+| ciod | 85 | 595 | 170 | 425 | 0 | 0 |
+| fitrec-raw-prefix | 432 | 3024 | 432 | 2592 | 0 | 0 |
+| har-pmd | 52 | 364 | 104 | 260 | 0 | 0 |
+| hervanta | 3 | 21 | 6 | 15 | 0 | 0 |
+| nantes-mixed | 1 | 7 | 1 | 6 | 0 | 0 |
+| oxford-wpd | 12 | 84 | 18 | 66 | 0 | 0 |
+| shl-running | 88 | 616 | 126 | 490 | 0 | 0 |
+| tu-wien-cycling | 14 | 98 | 28 | 70 | 0 | 0 |
+| tu-wien-walking | 10 | 70 | 20 | 50 | 0 | 0 |
+| uliss-existing | 6 | 42 | 6 | 36 | 0 | 0 |
+
+| Dataset | GPS accepted | GPS rejected | Source-label changes |
+|---|---:|---:|---:|
+| advio | 0 | 0 | 0 |
+| caramaschi | 53931 | 5689 | 2113 |
+| ciod | 0 | 0 | 0 |
+| fitrec-raw-prefix | 0 | 203461 | 0 |
+| har-pmd | 0 | 0 | 0 |
+| hervanta | 17 | 172 | 2 |
+| nantes-mixed | 305 | 124 | 24 |
+| oxford-wpd | 0 | 0 | 0 |
+| shl-running | 0 | 88485 | 0 |
+| tu-wien-cycling | 1171 | 2359 | 52 |
+| tu-wien-walking | 2718 | 606 | 66 |
+| uliss-existing | 1562 | 383 | 52 |
+
+The corrected outputs contain 2,309 source-label changes (including GPS↔unavailable), 58,390 checked credit spans, and 0 unexplained positive gains. Duplicate-custody diagnostics are supported for 230/914 source units and show 0.0 m confirmed duplicate credit there; 684 source units retain unknown custody. This is software interval evidence, not independently observed physical ownership. No backward output timestamps or decreasing cumulative distance were observed.
+
+Nantes: two co-timed gains total 2.1329555475202 m in this corrected execution; 292 credit spans, 24 source-label changes, confirmed duplicate credit 0.0 m. These are valid GPS interval closures following co-timed step snapshots. The original audited 2.1321646358673547 m belongs to checkpoint74 and is preserved separately; neither coincidence is itself evidence of double counting.
+
+Public native-count streams lack eligible captured fallback intervals/profile/reference distance. These data therefore do not establish physical GPS↔pedometer switching accuracy, pedometer distance coverage or crossing latency. Real Record software tests supply those integration scenarios with synthetic captures and the actual default classifier/arbiter, without substituting mocked environment outputs. [Continuation verification](adaptive_correction_closure_verification_20261206.json) records 29 Record tests, 11 fresh canonical worker exports, standard Flutter1122/6existing skips/0fail, Deno187, Python33/106/34 and analyzer0issues. Physical synchronization/background/lifecycle results remain NOT_TESTED.
+
+The inherited `invalid_distance_n` diagnostic also counts explicit null distance on non-distance sensor snapshots. It is not a count of negative, fabricated or corrupt canonical metre totals. The scorer was not changed during frozen evaluation.
+
+### Failure cases and completion boundary
+
+| Recording | Baseline absolute error m | Corrected absolute error m |
+|---|---:|---:|
+| 8_4 | 574.0054 | 596.3376 |
+| 3_8 | 498.2383 | 505.9034 |
+
+The [distance-loss audit](ADAPTIVE_DISTANCE_LOSS_AUDIT_20261205.md) traces acquisition outages, admission, reanchoring, stationary suppression and Kalman reduction for these retained recordings. The corrected arbitration additionally enforces fresh support and two-capture recovery. The paired results measure the combined integration change; they do not isolate a causal contribution from each guard. No gap chord or invented fallback distance was added to close the large wheel-reference gaps.
+
+The historical [PRE proxy comparison](AETRON_FINAL_RESEARCH_REPORT.md#15-historical-pre-thesis-proxy-versus-checkpoint74-comparison) and all earlier sealed runs remain unchanged. PRE is not an authenticated original thesis submission. Do not directly compare scores across the 1.1.0 and 1.2.0 methodologies as an algorithm effect.
+
+The selected Caramaschi, Biernacki, Lißner/Huber, native pedometer and rule-based families are preserved. This completes the supported frozen host evaluation; it does not confer scientific superiority or production readiness. Identifiable [Android and unsigned iOS builds](ADAPTIVE_CORRECTED_BUILD_RECEIPT_20261205.json) retain runtime9c7800d2. Remaining work requires physical phones, measuring-wheel/manual-step/crossing references, and owner iOS signing/provisioning. Optional personal calibration must remain separate from final evaluation. No merge to main/ekf, backend deployment or physical result is claimed.
+
+Archive and original run SHA-256: [paired publication receipt](adaptive_corrected_paired_receipt_20261206.json). The [sealed comparison archive](final_system_benchmark_evidence/compare-20261205T172318Z-e39fb5dcb466.tar.gz) contains the existing CLI Markdown/CSV/JSON and five SVG charts. To reproduce descriptive tables, extract the sealed runs and use `aetron-benchmark compare` or `summarize_final_research.py` with a fresh output path; existing evidence must not be overwritten.
+
+## 15. Corrected versus preceding Full Thesis and the historical Pre-Thesis boundary
+
+Values use mean within physical recording groups, then equal dataset means on common support. Percentage-error values are percent; F1 is on [0,1]; stationary error is metres. Unsupported cells remain NOT_SUPPORTED. The checkpoint74 bridge lacks the historical Record ledger, so this compares pinned domain integrations rather than two complete mobile application versions.
+
+| Endpoint | Checkpoint 74 | Corrected | Difference | Common groups | Status |
+|---|---:|---:|---:|---:|---|
+| Outdoor Walking MAPE | 9.5294 | 11.5311 | 2.0017 | 203 | AVAILABLE |
+| Outdoor Running MAPE | NOT_SUPPORTED | NOT_SUPPORTED | NOT_SUPPORTED | 0 | NOT_SUPPORTED |
+| Outdoor Cycling MAPE | 12.4983 | 12.4983 | 0.0000 | 4 | AVAILABLE |
+| Walking fallback distance MAPE | NOT_SUPPORTED | NOT_SUPPORTED | NOT_SUPPORTED | 0 | NOT_SUPPORTED |
+| Running fallback distance MAPE | NOT_SUPPORTED | NOT_SUPPORTED | NOT_SUPPORTED | 0 | NOT_SUPPORTED |
+| Walking step-count error | 0.9702 | 0.9702 | 0.0000 | 1 | AVAILABLE |
+| Running step-count error | NOT_SUPPORTED | NOT_SUPPORTED | NOT_SUPPORTED | 0 | NOT_SUPPORTED |
+| Environment macro F1 | 0.0000 | 0.3369 | 0.3369 | 160 | AVAILABLE |
+| Indoor-to-Outdoor latency | NOT_SUPPORTED | NOT_SUPPORTED | NOT_SUPPORTED | 0 | NOT_SUPPORTED |
+| Outdoor-to-Indoor latency | NOT_SUPPORTED | NOT_SUPPORTED | NOT_SUPPORTED | 0 | NOT_SUPPORTED |
+| Mixed-route distance error | NOT_SUPPORTED | NOT_SUPPORTED | NOT_SUPPORTED | 0 | NOT_SUPPORTED |
+| Stationary false GPS distance | 2.6758 | 2.4645 | -0.2113 | 3 | AVAILABLE |
+
+The Walking regression is retained. No selected GPS method, threshold, eligibility rule or difficult recording was changed after seeing these scores. Cycling remains GPS-only; Running accuracy is unsupported on admitted inputs even though its speed authority is verified in software.
+
+
+### Historical PRE comparison retained at its original scope
+
+The recoverable PRE pin is `52b774a877fb0898836e82a51ec6a774a5af9246`, a historical proxy rather than an authenticated original thesis-submission release. Its version 1.1.0 pair with runtime `f89db54f` remains in the [original machine summary](final_system_benchmark_native_20261205.json) and [sealed comparison](final_system_benchmark_evidence/compare-20261205T155442Z-9bb214123a54.tar.gz). The [historical freeze](FINAL_ENGINE_FREEZE_74b190e.json) and original run archives remain unchanged. They are not directly compared with the corrected 1.2.0 scores or relabeled as new evaluation.
+
+The corrected paired experiment uses the exact archived preceding Full Thesis integration as the supported original-configuration baseline. This preserves a defensible common-input comparison while stating the historical bridge and exact-submission limitations. No universal superiority, independent validation or production acceptance follows from these results. The preceding consolidated narrative and numerical tables remain preserved in Git at `3e3e9d46` and earlier checkpoints.
 
 ## 16. Field Evaluation methodology and results, where available
 
@@ -342,7 +427,7 @@ Historical failed gates, negative nuisance results, source-fidelity gaps and res
 
 Aetron's research contribution is a traceable mobile application artifact combining approved activity-specific estimators, actual native pedestrian sources, explicit environment uncertainty, exclusive distance ownership and canonical persisted metrics. Published mechanisms, engineering adaptations, tested parameters and unperformed calibration are distinguished.
 
-Formative Walking refinement retained the original uncertainty because competing improvements introduced measured regressions at equal coverage. Historical environment negative transfer is preserved. Software verification supports the stated implementation boundaries. The frozen Full Thesis System Benchmark completed all supported endpoints with explicit unsupported states and retained errors. That historical checkpoint classifier abstained on every eligible observation. The corrected default and shared source policy completed the [paired74b190e evaluation](ADAPTIVE_CORRECTED_SYSTEM_BENCHMARK_20261206.md) with identical v1.2 methodology: group MacroF1 rises0→0.336930, but Walking MAPE regresses9.5294→11.5311%. CIOD/HAR-PMD remain fully Uncertain; missing fallback/crossing references remain NOT_SUPPORTED. Substantial Walking acquisition/gap losses remain explicit; [the independent audit](ADAPTIVE_DISTANCE_LOSS_AUDIT_20261205.md) separates them from Kalman effects. The matched historical PRE comparison is recorded in section 15.
+Formative Walking refinement retained the original uncertainty because competing changes introduced regressions at equal component coverage. The operational temporal default is development-fitted and remains distinct from device validation. Both corrected paired runs completed all 914 source views and 6,398 module attempts under the same frozen 1.2.0 contract. Dataset-balanced environment Macro F1 is 0.3369, but pooled Uncertain remains 99.8566%; CIOD and HAR-PMD retain complete abstention. Walking MAPE regresses by 2.0017 percentage points to 11.5311%. The mean and severe case losses remain unresolved accuracy limits. Software/canonical consistency and known credit custody are verified at their scoped boundaries, with unknown custody retained. These results establish a traceable implementation and exposed supporting evidence, not uniformly improved estimation or independent whole-application effectiveness.
 
 The primary Android/iOS Field Evaluation remains `NOT_TESTED`. Application accuracy, physical switching, native pedometer effectiveness, background behavior and real synchronization cannot yet be concluded. No production merge or deployment is authorized.
 
@@ -360,3 +445,6 @@ The primary Android/iOS Field Evaluation remains `NOT_TESTED`. Application accur
 10. Apple. [CMPedometer](https://developer.apple.com/documentation/coremotion/cmpedometer); Android. [TYPE_STEP_COUNTER](https://developer.android.com/reference/android/hardware/Sensor#TYPE_STEP_COUNTER).
 11. Source datasets and rights: [historical file/metric registry](SYSTEM_DATASET_PREPARATION.json), [final additions/compatibility registry](FINAL_DATASET_SELECTION.json), [local audit summary](SYSTEM_DATASET_PREPARATION.md). These retain publisher URLs, versions, member/digest evidence and exposure restrictions rather than equating a dataset title with metric eligibility.
 12. Aetron evidence: [freeze](FINAL_ENGINE_FREEZE.json), [parameter registry](ALGORITHM_PARAMETER_REGISTRY.md), [software verification](FINAL_SOFTWARE_VERIFICATION.md), [selected-family formative record](SELECTED_ENGINE_FORMATIVE_EVALUATION.md), [complete formative receipt](selected_walking_formative_20261205.json), [historical environment receipt](adaptive_environment_development_20261205.json), [historical GPS receipt](adaptive_gps_development_20261205.json).
+
+13. Renaudin, V., Susi, M., & Lachapelle, G. (2012). *Step Length Estimation Using Handheld Inertial Sensors*. Sensors, 12(7), 8507–8525. [DOI](https://doi.org/10.3390/s120708507). Its Walking model form is distinguished from Aetron's retained Running fit.
+14. Fukuchi, R. K., Fukuchi, C. A., & Duarte, M. (2017). *A public dataset of running biomechanics and the effects of running speed on lower extremity kinematics and kinetics*. PeerJ, 5, e3298. [DOI](https://doi.org/10.7717/peerj.3298). Retained model-development evidence is not native-phone fallback validation.
