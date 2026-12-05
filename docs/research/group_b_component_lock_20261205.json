@@ -1,0 +1,196 @@
+{
+  "task": "SC-A1/SC-A2",
+  "date": "2026-12-05",
+  "owner": "Agent A",
+  "scope": "Group B (WP-07, WP-09, WP-10, WP-11), locked WP-08, and WP-14 step-lane portion",
+  "development_status": "DEVELOPMENT CANDIDATE - NOT FROZEN",
+  "runtime_checkpoint_sha": "2073864ea409af5342ddd938c4174e17651e7180",
+  "branch_baseline_sha": "77c1cf3739c59f12cb18daea20fb7fde407ce18c",
+  "protected_evaluation_opened": false,
+  "protected_payloads_opened": 0,
+  "g08_verdict": "FAIL",
+  "benchmark_1b_status": "SEALED",
+  "benchmark_2_status": "NOT TESTED",
+  "main_branch_touched": false,
+  "components": [
+    {
+      "wp": "WP-07",
+      "function": "Walking step detection",
+      "status": "PARTIALLY_LOCKED",
+      "selected_method": "Onnela Lab Forest Oak (causal 10s adapter) with native OS pedometer fallback",
+      "official_source": "Boutaina et al. / Onnela Lab Forest Oak (DOI 10.2196/47646, author commit 45fb410, BSD-3-Clause); Apple CMPedometer & Android TYPE_STEP_COUNTER",
+      "exact_parameters": {
+        "sampling_hz": 10,
+        "window_seconds": 10,
+        "step_frequency_band_hz": [1.4, 2.3],
+        "source_grid_and_weights": "unchanged from author commit 45fb410",
+        "split_core_parity": "509/509"
+      },
+      "runtime_anchors": [
+        "lib/core/services/sensor/forest_oak_step_detector.dart",
+        "lib/core/services/sensor/research_walking_step_sensor_adapter.dart"
+      ],
+      "dependencies": ["WP-01", "WP-09", "WP-10", "WP-11", "WP-14"],
+      "evidence_scope": "509/509 split-core author parity; ShakeUnlock cascade & OxfordWPD/Cambridge/PedEval replay in docs/research/wp0709_a1_motion_evaluation_20261205.json",
+      "remaining_limitations_and_blockers": [
+        "Finding 07.03: causal 10 s partition gap relative to Forest offline full-bout execution remains OPEN",
+        "Coupled with WP-09 on non-locomotion nuisance under no-GNSS indoor/shake conditions (G08 = FAIL)",
+        "Suitability re-audit: Verisense Patterson 2020 and Rowlands 2022 and Oxford Salvi 2018 fail functionally (86/290 to 290/290 ShakeUnlock false-positive trials and worse Walking MAE across OxfordWPD/Cambridge/PedEval)"
+      ]
+    },
+    {
+      "wp": "WP-08",
+      "function": "Running step detection",
+      "status": "LOCKED_SELECTION",
+      "auxiliary_component_status": "DIAGNOSTIC_ONLY",
+      "selected_method": "Canonical: Native OS cumulative step counter (iOS CMPedometer / Android TYPE_STEP_COUNTER); Diagnostic observer: Xu et al. (2022) 50 Hz detector",
+      "official_source": "Apple Core Motion CMPedometer & Android Sensor TYPE_STEP_COUNTER platform contracts; Xu et al. (2022) DOI 10.3390/rs14122926 (observer-only)",
+      "exact_parameters": {
+        "canonical_credit_rule": "OS native counters supply 100% of canonical Running steps; Xu contributes 0 canonical steps (xuRunningObservationSource only)",
+        "ordered_native_sources_bypass_legacy_burst_gate": ["iosCoreMotion", "androidStepCounter"],
+        "xu_sampling_hz": 50
+      },
+      "runtime_anchors": [
+        "lib/core/services/sensor/research_walking_step_sensor_adapter.dart",
+        "lib/core/services/step_tracking_service.dart",
+        "lib/features/workout/presentation/screens/record/record_providers.dart"
+      ],
+      "dependencies": ["WP-01", "WP-10", "WP-11", "WP-14"],
+      "evidence_scope": "Native counter reset/batch/equal-timestamp/pause contracts verified in test/wp08_running_native_contract_test.dart; Xu observer MAE 2.023 spm on 5 flat-running trials",
+      "remaining_limitations_and_blockers": [
+        "Xu free-hand original accuracy not reproduced without contrast guard; permanently restricted to DIAGNOSTIC_ONLY",
+        "Physical iPhone Running count and packet delivery timing remain Benchmark 2 DEVICE_EVIDENCE"
+      ]
+    },
+    {
+      "wp": "WP-09",
+      "function": "False-motion / non-locomotion nuisance suppression (G08)",
+      "status": "BLOCKED",
+      "repository_tracker_status": "OPEN_SELECTION (pending Benchmark 2 native DEVICE_EVIDENCE per docs/research/COMPONENT_SELECTION_LOCKS_20261205.md)",
+      "selected_method": "Interim stationary-GNSS distance suppression on Walking; no causal no-GNSS IMU classifier locked",
+      "official_source": "None locked for causal no-GNSS IMU suppression",
+      "exact_parameters": {
+        "interim_walking_gnss_guard": "_hasFreshStationaryDistanceEvidence",
+        "shakeunlock_sitting_terminal": "77/290 positive trials (986 steps, 0 m post-D2)",
+        "shakeunlock_standing_terminal": "78/290 positive trials (976 steps, 0 m post-D2)"
+      },
+      "runtime_anchors": [
+        "lib/features/workout/presentation/screens/record/record_providers.dart"
+      ],
+      "dependencies": ["WP-07", "WP-11", "WP-12"],
+      "evidence_scope": "ShakeUnlock n=290 sitting + n=290 standing cascade and third-party screens in docs/research/wp0709_a1_motion_evaluation_20261205.json and docs/research/wp0709_candidate_screen_20261205.json",
+      "remaining_limitations_and_blockers": [
+        "G08 = FAIL preserved honestly",
+        "Robust SmartStep: BLOCKED (AGPL-3.0/GPLv3/ONNX distribution terms, missing synchronized 100 Hz calibrated 6-axis gyro+acc in host 3-axis datasets, unverified iOS CoreML/ONNX runtime)",
+        "ADI AN-2554: BLOCKED (wrist ADXL367 14-bit ADC firmware profile & unverified redistribution terms)",
+        "Khedr & El-Sheimy 2017: BLOCKED (missing pinned executable artifact & 3-axis+gyro+mag channel unavailability)",
+        "Oxford (290/290), Verisense Patterson 2020 (86/290 & 83/290), Rowlands 2022 (260/290 & 246/290): rejected by genuine functional failure on non-locomotion suppression",
+        "Native Apple CMPedometer / Android step counter stationary nuisance suppression: DEVICE_EVIDENCE (Benchmark 2)"
+      ]
+    },
+    {
+      "wp": "WP-10",
+      "function": "Cadence estimation",
+      "status": "PARTIALLY_LOCKED",
+      "locked_subscope": "Standard biomechanical count/time rate (round(60 * steps / dt_sec)), Apple currentCadence * 60 scalar conversion, computeInstantCadenceOrNull unavailable (null) vs measured zero (0) contract, removal of 270 spm false-zero runtime clamp, engineering 15 s stale / 300 ms legacy throttle",
+      "open_subscope": "OPEN_SELECTION / EVIDENCE_GAP for Finding 10.02 measurement-affecting observation window (6 s horizon, 1.5 s warm-up span, 4 s zero-transition latency, >=2 anchor retention) and Finding 10.03 legacy unbatched 4.5 steps/s burst gate",
+      "official_source": "Standard biomechanical cadence definition; Apple Core Motion CMPedometerData.currentCadence; Finding 10.02/10.03 remain UNSOURCED - interim",
+      "exact_parameters": {
+        "count_rate_formula": "round((steps * 60.0) / durationSec)",
+        "native_scalar_conversion": "round(nativeCadenceStepsPerSec * 60.0)",
+        "interim_window_duration_sec": 6,
+        "interim_min_window_duration_sec": 1.5,
+        "interim_inactivity_timeout_sec": 4,
+        "engineering_sensor_stale_sec": 15,
+        "engineering_legacy_emit_throttle_ms": 300,
+        "legacy_diagnostic_kMaxCadenceSpm": 270.0,
+        "interim_legacy_unbatched_burst_gate_steps_per_sec": 4.5
+      },
+      "runtime_anchors": [
+        "lib/core/services/cadence_calculator_service.dart",
+        "lib/core/services/step_tracking_service.dart"
+      ],
+      "dependencies": ["WP-07", "WP-08", "WP-11"],
+      "evidence_scope": "4/4 contract tests in test/wp10_a3_cadence_contract_test.dart; 14/14 OxfordWPD & Xu flat-running tests in test/wp10_cadence_selection_test.dart; docs/research/wp10_a3_cadence_evaluation_20261205.json",
+      "remaining_limitations_and_blockers": [
+        "Finding 10.02 (6s/1.5s/4s measurement-affecting observation window rules) & Finding 10.03 (legacy unbatched 4.5 steps/s gate) remain UNSOURCED - interim (EVIDENCE_GAP / DEVICE_EVIDENCE)",
+        "Physical iPhone CoreMotion currentCadence latency & burst packet timing remain Benchmark 2 DEVICE_EVIDENCE"
+      ]
+    },
+    {
+      "wp": "WP-11",
+      "function": "Step length & step-based indoor/outage distance",
+      "status": "LOCKED_SELECTION",
+      "auxiliary_component_status": "DIAGNOSTIC_ONLY (Caramaschi 77 iOS steps.csv)",
+      "selected_method": "Walking w/ valid owner height & sex: Pratama et al. (2012) Eq. (3); Walking w/o profile & all Running: Apple CMPedometerData.distance cumulative monotonic delta; missing both: explicit unavailable (0 m)",
+      "official_source": "Pratama et al. (2012) Eq. (3) DOI 10.1109/ICSEngT.2012.6339316; Apple Core Motion CMPedometerData.distance",
+      "exact_parameters": {
+        "pratama_male_coefficient": 0.415,
+        "pratama_female_coefficient": 0.413,
+        "apple_distance_contract": "non-negative finite monotonic delta with per-session rebase; no double-counting with Pratama Eq. (3)",
+        "unavailable_fallback": "0.0 m with hasUnavailableStepDistance=true and retained steps",
+        "removed_aetron_fits_and_means": "permanently excluded (Findings 11.02-11.04)"
+      },
+      "runtime_anchors": [
+        "lib/features/workout/domain/services/research_walking_step_length.dart",
+        "lib/core/services/sensor/native_step_sensor_adapter.dart",
+        "lib/core/services/sensor/research_walking_step_sensor_adapter.dart",
+        "lib/core/services/step_tracking_service.dart",
+        "lib/features/workout/presentation/screens/record/record_providers.dart"
+      ],
+      "dependencies": ["WP-01", "WP-07", "WP-08", "WP-09", "WP-10", "WP-14"],
+      "evidence_scope": "SLEDataset2 (n=114), RBDS (n=84), Brajdic & Harle 2013 (45 simultaneous dual-phone runs: 1.989x median / 2.989x max accel excursion ratio vs Pratama 0.0% placement sensitivity), Caramaschi 77 iOS track semantic audit (47 delta_steps==0 & delta_distance>0 rows); docs/research/wp11_a4_step_distance_evaluation_20261205.json, docs/research/wp11_caramaschi_ios_native_distance_audit_20261205.json",
+      "remaining_limitations_and_blockers": [
+        "Tian Eq. (9) lacks per-step delta-t from 10 s Forest Oak & batched OS counters",
+        "Zrenner Table 3 requires 200 Hz foot-mounted same-side stride time; Malisoux Table 5 requires independent treadmill speed; Renaudin Eq. (8) universal vector unpublished (11.05)",
+        "Android adapter supplies no native cumulative distance (explicit unavailable without owner Walking profile)",
+        "Physical iPhone CMPedometerData.distance accuracy remains Benchmark 2 DEVICE_EVIDENCE"
+      ]
+    },
+    {
+      "wp": "WP-14 (Step Lane)",
+      "function": "Step-source orchestration, fallback boundary, and Cycling exclusion",
+      "status": "LOCKED_SELECTION",
+      "selected_method": "GNSS-first accepted edges; mutually exclusive step outage lane; 78ed461 monotonic GNSS recovery; 2073864 Walking auxiliary->OS handover continuity; Cycling step/distance exclusion",
+      "official_source": "Aetron system architecture & platform lifecycle contracts",
+      "exact_parameters": {
+        "concurrent_gnss_live_step_distance_m": 0.0,
+        "forward_zero_step_positive_native_distance": true,
+        "cycling_pedestrian_steps_and_distance": 0
+      },
+      "runtime_anchors": [
+        "lib/core/services/step_tracking_service.dart",
+        "lib/core/services/sensor/research_walking_step_sensor_adapter.dart",
+        "lib/features/workout/presentation/screens/record/record_providers.dart"
+      ],
+      "dependencies": ["WP-07", "WP-08", "WP-11", "WP-12", "WP-13"],
+      "evidence_scope": "test/wp14_a5_step_orchestration_test.dart, test/wp14_b8_native_transition_contract_test.dart, test/wp14_b8_native_transition_stop_contract_test.dart, test/group_b_dependency_contract_test.dart",
+      "remaining_limitations_and_blockers": [
+        "Group C classifier-driven outage triggers remain coupled to WP-12/WP-13 (Agent B)",
+        "Physical multi-outage continuous transitions on iPhone remain Benchmark 2 NOT TESTED"
+      ]
+    }
+  ],
+  "group_b_explicit_dependencies": [
+    {
+      "id": "DEP-B1",
+      "relation": "WP-07 (10 s Forest Oak / delayed OS counter batches) -> WP-10 (Cadence)",
+      "contract": "Forest Oak epoch rate passes via nativeCadenceStepsPerSec while CadenceCalculatorService keeps >=2 window entries across >6 s batch delays, returns null (unavailable) for <1.5 s warm-up spans without scalar, and preserves rates >270 spm without false-zero clamping."
+    },
+    {
+      "id": "DEP-B2",
+      "relation": "WP-07/08 (Batched counts) + WP-10 (Cadence) -> WP-11 (Step Distance)",
+      "contract": "Batched step outputs preclude per-step delta-t required by Tian Eq. (9); Pratama Eq. (3) and Apple CMPedometerData.distance are invariant to live WP-10 cadence (null/0/120/>270 spm) and never double-count concurrent Pratama + native distance."
+    },
+    {
+      "id": "DEP-B3",
+      "relation": "WP-07 + WP-09 (No-GNSS Stationary Nuisance) -> WP-11 (Abstention Isolation)",
+      "contract": "Stationary shake nuisance admitted when GNSS is absent yields 0.0 m (stepLengthSource='unavailable', hasUnavailableStepDistance=true) whenever owner height/sex profile and native distance are absent, keeping G08=FAIL visible in step counts without false distance."
+    },
+    {
+      "id": "DEP-B4",
+      "relation": "WP-07/08 + WP-14 (Handover & Zero-Step Distance Ticks) -> WP-11 (Native Distance Continuity)",
+      "contract": "Walking aux->OS stream handover (2073864) preserves baseline without reset; deltaSteps==0 ticks with positive nativeDistanceDeltaMeters credit apple_cmpedometer_distance in Running and profile-less Walking; Cycling excludes step counts and native distance."
+    }
+  ]
+}
