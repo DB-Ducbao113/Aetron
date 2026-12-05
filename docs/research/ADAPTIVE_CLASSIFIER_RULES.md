@@ -1,3 +1,5 @@
+> **Current authority:** [AETRON_FINAL_RESEARCH_REPORT.md](AETRON_FINAL_RESEARCH_REPORT.md) supersedes conflicting historical activation/planning statements below. Android Walking now uses the approved Pratama path, Android Running requires measured calibration, and the selected environment rule requires independent corroboration even for strong light. This artifact retains its original evidence and protocol scope.
+
 # Adaptive environment rules: implementation and evidence
 
 Status: **DEV implementation only; scientifically uncalibrated on real AETRON recordings.**
