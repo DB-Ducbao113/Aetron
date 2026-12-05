@@ -2,7 +2,7 @@
   "schema_version": 1,
   "authorization": "Owner final core implementation and Final Dataset Selection and Benchmark Policy, 2026-12-05",
   "status": "FROZEN_FOR_SCOPED_SYSTEM_BENCHMARK",
-  "runtime_commit": "9b539551bae7f1169811f6d398c34725a935fe13",
+  "runtime_commit": "4e83c0b389540a6c6670e4fa66797d068cb5caeb",
   "configuration": {
     "outdoor_walking": {
       "method": "caramaschi_1d_causal_adaptation_v1",
@@ -89,6 +89,13 @@
       ],
       "stationary_probe_engine_activity": "walking",
       "oxford_native_event_capture_timing": "unavailable; co-logged hardware/reference-device counts only"
+    },
+    "motion_provenance": {
+      "ios_legacy_version": 1,
+      "android_or_mixed_version": 2,
+      "source_totals_checked": true,
+      "unknown_or_downgraded_versions": "rejected",
+      "running_calibration_reference_required": true
     }
   },
   "source_files_sha256": {
@@ -325,14 +332,14 @@
     "lib/features/workout/presentation/screens/details/workout_ai_insight_detail_screen.dart": "f95e69d3c26edac301e49fba95dac009078d07d825fb8fe8c95d68990c9c8c35",
     "lib/features/workout/presentation/screens/details/workout_details_screen.dart": "5acb19a38ee1dcba44001267c7494d257e153e10c6d7dac5de290fabb99cd0ac",
     "lib/features/workout/presentation/screens/details/workout_route_full_map_screen.dart": "08cd0c7777f316e584abfa2e1644220e02f0a948d12bf7dbe4f66b9f2a1ae779",
-    "lib/features/workout/presentation/screens/record/record_providers.dart": "8be9e9c53115a5794e3084b6e2844e1462ae5a5282cefe63416dfc1fbe3f7288",
+    "lib/features/workout/presentation/screens/record/record_providers.dart": "6189fb83ddb1bf21eb2116a179b018447d49a15c24036790f4d2047391c0a005",
     "lib/features/workout/presentation/screens/record/record_screen.dart": "0ae0e3f7c4209f1de1d42442a0d78e3169aeff5ccc8153d8bd9f44e9484f60c7",
     "lib/features/workout/presentation/screens/record/workout_environment_controller.dart": "4182e787d26caa9168d003e375e32285909703b52af9ef5319641493d154f551",
     "lib/features/workout/presentation/screens/record/workout_motion_accounting.dart": "f088a5ea825884bcca1b5a29c9a3c8b75fc9b6bf3363fdb6aa2feec31377d7eb",
     "lib/features/workout/presentation/screens/record/workout_recording_coordinator.dart": "20aa9ee16b3b179c6c22555e307a13bff802e304c00a5beb58ee97419a92acbc",
     "lib/features/workout/presentation/screens/record/workout_sensor_bootstrapper.dart": "2f65bf2d6ee15b16228c4eb6a7da2d8a62afc9fc72754f6cd9be7d2efd7d6e1e",
     "lib/features/workout/presentation/screens/record/workout_sensor_controller.dart": "56a7e4041c99d02dfda2cd8b1728ec7e48b4f6d559ba76cc2a2cf026b9333ecb",
-    "lib/features/workout/presentation/screens/record/workout_session_finalizer.dart": "64ab33c3a04156ed5482266239afecc126f042b99748ead3e6bbe90de7c2461e",
+    "lib/features/workout/presentation/screens/record/workout_session_finalizer.dart": "a243c6c67b227594a4a2d7c9ddf3e7bd80a8c909816e369d25ed3b90860f7cc1",
     "lib/features/workout/presentation/screens/record/workout_session_lifecycle.dart": "c830228bf16d65247f5da3a93e8dd7bace72e2916b13740f05785f7831be5acc",
     "lib/features/workout/presentation/screens/record/workout_session_starter.dart": "a76ab896611f0688c8a15ac5fcb1bac461ff2f94bff1bd839d2ec79a20f317e3",
     "lib/features/workout/presentation/screens/record/workout_session_state.dart": "510cbe4553f65939f020a6cb5cad4bc7a147dc47b296a421756de31f6061764a",
@@ -416,8 +423,8 @@
     "backend/supabase/functions/_shared/workout_dispatch_auth_test.ts": "46f823b52d4cbf160aed9700d28adeffe1b1e3b665b23e36a4bb574c8e642e72",
     "backend/supabase/functions/_shared/wp15_g04_met_energy_test.ts": "89a8d175f69b5efcb656aa4d751523b5698df600c062a2723697bdf643b44df8",
     "backend/supabase/functions/delete-account/index.ts": "1a6e6e2aabc4939803726b1b8a214b90443a3f10a4047f2cd8720c45af144f2f",
-    "backend/supabase/functions/deterministic-finalize-worker/adaptive_canonical_contract.ts": "2a388c1ba6804cdeddbbdf61d38f41f7409bde0faac82c47f6f10fd683207e97",
-    "backend/supabase/functions/deterministic-finalize-worker/adaptive_canonical_test.ts": "bf5f9ee90e6a6947a46df31725480aabe0b0ffd4bd568a32e765dd17ed9124ba",
+    "backend/supabase/functions/deterministic-finalize-worker/adaptive_canonical_contract.ts": "33fce8bc9903a3fb0492572e2444a602695136ba28fe754f01b052e5dafb8e75",
+    "backend/supabase/functions/deterministic-finalize-worker/adaptive_canonical_test.ts": "6e7587b771803840a60b99d4b610496eaaef3de192d74771547696515ef90ba2",
     "backend/supabase/functions/deterministic-finalize-worker/adaptive_haversine_parity_test.ts": "220f0ebdc53d0c6ef0b469040d795b6ee01de4d9db42b1ff09a9c1dd5a3a17c7",
     "backend/supabase/functions/deterministic-finalize-worker/d1_walking_v2_prototype.ts": "e6d3816407ec6272d64bbb1b41a68e7b4f90cfe2a28d7c45650ddb465065286c",
     "backend/supabase/functions/deterministic-finalize-worker/d1_walking_v2_prototype_test.ts": "641ee43bf6c2ec1cd381ae7965b4e386ef3a080914ba7f0d1610175bdbbca96c",
@@ -455,7 +462,7 @@
     "android/app/src/main/res/values-night/styles.xml": "8c5bad5152f217e837519f9c15211d19f39bd45f5f67faf6dd81cb4b299e518f",
     "android/app/src/profile/AndroidManifest.xml": "30b0832ed8b92dfbd6ae2abfa939ccf26333d37600056b1572bd4a397a18a74b"
   },
-  "scoring_source_sha256": "688d7e6c10ba62146fe3feb3fdcb6bab330873384e4fa5c8459d36e35727bf3b",
+  "scoring_source_sha256": "a89925f1b8f8aff30acf9aa028b44cc5061977f4001d9a91ecd8f0a10d9a6685",
   "manifest_sha256": {
     "SYSTEM_DATASET_PREPARATION.json": "25ef71cc667783ca5aa60aa82c6f6e1c51a2c5bcdd3c77db6a68d6afea30658d",
     "FINAL_DATASET_SELECTION.json": "0fdf29b4e625c7f11891de2e8e164c537567b3f764c66c5ffe36d90a9a1d5a68"
@@ -464,5 +471,5 @@
   "independent_public_holdout_required": false,
   "physical_field_evaluation": "NOT_TESTED",
   "production_release_authorized": false,
-  "supersedes_unexecuted_local_freeze": "8f7cc4fd"
+  "supersedes_unexecuted_local_freeze": "9b539551/bbe89ac5 attempt interrupted; no accepted results"
 }

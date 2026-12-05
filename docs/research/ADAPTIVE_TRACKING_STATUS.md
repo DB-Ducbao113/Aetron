@@ -441,3 +441,8 @@ Remote89ecbb0e was integrated deliberately after it raced the local selected-eng
 ## Final scoped execution freeze
 
 Selected runtime `9b539551bae7f1169811f6d398c34725a935fe13` is frozen in [FINAL_ENGINE_FREEZE.json](FINAL_ENGINE_FREEZE.json). Merged verification:Flutter1103 pass/6 skip/0 fail; analyzer0; Python100 pass. Android debug and unsigned iOS profile packaging succeeded. Scope: nine approved historical groups, bounded432-record FitRec raw Running prefix, one original Nantes mixed smartphone record, six reused ULISS observations. Missing physical reference/calibration remains explicit; no further screening, no score-driven re-selection, no production deployment. Paired supported System Benchmark execution begins from this immutable source.
+
+
+## Final source-provenance freeze replacement
+
+Saved motion audit provenance and version validation are corrected, independently APPROVED and verified through Record/Isar/worker. Final runtime `4e83c0b389540a6c6670e4fa66797d068cb5caeb` replaces the unexecuted9b53955 freeze. Parameters/methods are unchanged. Actual final checks:Flutter1103 passed/6 declared skip/0 fail at concurrency4, added concurrent policy3/3, Deno182, Python101, analyzer0. Earlier BLE timing failure passed isolated8/8 and complete rerun without suppression. Historical concurrent formative receipts are preserved; no scale/cutoff/default changed from their results. Restart the paired frozen System Benchmark now; no further screening or calibration search.
