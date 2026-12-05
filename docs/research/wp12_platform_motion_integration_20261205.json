@@ -32,7 +32,7 @@
     "analysis": "flutter analyze --no-pub:0 issues",
     "swift": "xcrun swiftc -parse motion plugin, step plugin and AppDelegate PASS",
     "ios_device": "flutter build ios --debug --no-codesign PASS; unsigned only, not physical execution",
-    "ios_simulator": "bridge build PASS; final invalidation timestamp addition subsequently verified by device build",
+    "ios_simulator": "Final source flutter build ios --simulator --debug --no-codesign PASS (27.5s); unsigned only",
     "independent": "APPROVE /root/b7_review:9 target+25 existing scientific metadata/Isar/motion+1 real isolated Isar/captured-HTTP sync/history-refresh =35 PASS",
     "independent_private_custody": "Actual WorkoutRepositoryImpl/Isar+mock HTTP: raw key absent anywhere in outgoing payload including nested audit, ordinary audit retained, local raw block survives remote refresh and fresh server field preserved"
   },

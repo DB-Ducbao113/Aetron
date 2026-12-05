@@ -26,7 +26,7 @@
 
 | Parameter | Value | Unit | Source / Provenance | Applicability | Runtime Location |
 |---|---|---|---|---|---|
-| `acceptedGnss` | Admitted coordinate with evidence-driven display marker hold | — | Platform position contract; D1 `40c7da4`, B4 `b0e2bc2` boundary | W/R/C defaults; historical estimators diagnostic, One Euro comparator rejected | `lib/features/workout/domain/services/gps_smoothing_service.dart:107`, `lib/features/workout/domain/services/gps_smoothing_service.dart:284`, `lib/features/workout/presentation/screens/record/record_providers.dart:321` |
+| `acceptedGnss` | Admitted coordinate with evidence-driven display marker hold | — | Platform position contract; D1 `40c7da4`, B4 `b0e2bc2` boundary | W/R/C defaults; historical estimators diagnostic, One Euro suitable DIAGNOSTIC_ONLY alternative | `lib/features/workout/domain/services/gps_smoothing_service.dart:107`, `lib/features/workout/domain/services/gps_smoothing_service.dart:284`, `lib/features/workout/presentation/screens/record/record_providers.dart:337` |
 
 ## WP-05 — GPS Distance Estimation
 
@@ -54,25 +54,25 @@
 
 | Parameter | Value | Unit | Source / Provenance | Applicability | Runtime Location |
 |---|---|---|---|---|---|
-| Count-to-cadence conversion | `60 * steps / durationSec` | spm | Exact mathematical unit conversion | W, R supported interval & session average | `lib/core/services/cadence_calculator_service.dart:177` |
-| Native scalar conversion | `currentCadence * 60` | spm | Apple `CMPedometerData.currentCadence` (steps/s) and unit conversion | W/R live iOS scalar | `ios/Runner/AetronStepSensorPlugin.swift:158` (source), `lib/core/services/cadence_calculator_service.dart:143` (conversion) |
-| Trailing fallback window (legacy cap inactive) | `window = 6` s, `minDuration = 1.5` s, `inactivity = 4` s, `270.0` is a legacy comparator constant with no runtime clamping | s, spm | `UNSOURCED — interim` (Finding 10.02) | W, R fallback cadence | `lib/core/services/cadence_calculator_service.dart:35` |
+| Count-to-cadence conversion | `60 * steps / durationSec` | spm | Exact mathematical unit conversion | W, R supported interval & session average | `lib/core/services/cadence_calculator_service.dart:180` |
+| Native scalar conversion | `currentCadence * 60` | spm | Apple `CMPedometerData.currentCadence` (steps/s) and unit conversion | W/R live iOS scalar | `ios/Runner/AetronStepSensorPlugin.swift:159` (source), `lib/core/services/cadence_calculator_service.dart:146` (conversion) |
+| Trailing fallback window (legacy cap inactive) | `window = 6` s, `minDuration = 1.5` s, `inactivity = 4` s, `270.0` is a legacy comparator constant with no runtime clamping | s, spm | `UNSOURCED — interim` (Finding 10.02) | W, R fallback cadence | `lib/core/services/cadence_calculator_service.dart:49` |
 | Generic step burst gate | `deltaCount > 5` and `rate > 4.5` steps/s; stale `15` s; emit `300` ms | steps/s, s, ms | `4.5 steps/s` `UNSOURCED — interim` (Finding 10.03); `15 s`/`300 ms` engineering | Generic plugin path (bypassed by native ordered Android/iOS batches) | `lib/core/services/step_tracking_service.dart:18`, `lib/core/services/step_tracking_service.dart:528` |
 
 ## WP-11 — Step Length & Indoor Distance
 
 | Parameter | Value | Unit | Source / Provenance | Applicability | Runtime Location |
 |---|---|---|---|---|---|
-| Pratama Walking height prior | `0.415 * H` (male), `0.413 * H` (female), finite `H > 0` | m per individual step, H in m | Pratama et al. (2012) `doi:10.1109/ICSEngT.2012.6339316` §II.D Eq. (3); D2 `b09980b` | Walking valid owner-bound height/group, all cadence and step-distance lanes | `lib/features/workout/domain/services/research_walking_step_length.dart:11` (formula at 17/18), `lib/features/workout/presentation/screens/record/record_providers.dart:2135` (owner check), `lib/features/workout/presentation/screens/record/record_providers.dart:2151` (credit) |
-| Apple `CMPedometerData.distance` | Available finite nonnegative cumulative meters, monotonic session baseline and batch delta | m | Apple Core Motion specification; D2 `b09980b` | Walking without eligible profile and Running, when native distance is available | `ios/Runner/AetronStepSensorPlugin.swift:46` (availability), `ios/Runner/AetronStepSensorPlugin.swift:163` (read), `ios/Runner/AetronStepSensorPlugin.swift:172` (event), `lib/core/services/sensor/native_step_sensor_adapter.dart:143` (validation/rebase), `lib/core/services/step_tracking_service.dart:595` (delta), `lib/features/workout/presentation/screens/record/record_providers.dart:2163` (credit) |
-| Missing step-distance input | Add `0 m`; retain steps, source `unavailable`, sticky missing-distance flag | m / availability | Explicit missingness contract; D2 `b09980b` | W/R without eligible Pratama or native distance. Cycling adds no step meters | `lib/features/workout/presentation/screens/record/record_providers.dart:2176`, `lib/features/workout/presentation/screens/record/record_providers.dart:2195`, `lib/features/workout/presentation/screens/record/workout_session_finalizer.dart:426`, `lib/features/workout/presentation/screens/record/workout_session_finalizer.dart:668` |
+| Pratama Walking height prior | `0.415 * H` (male), `0.413 * H` (female), finite `H > 0` | m per individual step, H in m | Pratama et al. (2012) `doi:10.1109/ICSEngT.2012.6339316` §II.D Eq. (3); D2 `b09980b` | Walking valid owner-bound height/group, all cadence and step-distance lanes | `lib/features/workout/domain/services/research_walking_step_length.dart:11` (formula at 17/18), `lib/features/workout/presentation/screens/record/record_providers.dart:2152` (owner check), `lib/features/workout/presentation/screens/record/record_providers.dart:2165` (credit) |
+| Apple `CMPedometerData.distance` | Available finite nonnegative cumulative meters, monotonic session baseline and batch delta | m | Apple Core Motion specification; D2 `b09980b` | Walking without eligible profile and Running, when native distance is available | `ios/Runner/AetronStepSensorPlugin.swift:46` (availability), `ios/Runner/AetronStepSensorPlugin.swift:164` (read), `ios/Runner/AetronStepSensorPlugin.swift:172` (event), `lib/core/services/sensor/native_step_sensor_adapter.dart:143` (validation/rebase), `lib/core/services/step_tracking_service.dart:595` (delta), `lib/features/workout/presentation/screens/record/record_providers.dart:2199` (credit) |
+| Missing step-distance input | Add `0 m`; retain steps, source `unavailable`, sticky missing-distance flag | m / availability | Explicit missingness contract; D2 `b09980b` | W/R without eligible Pratama or native distance. Cycling adds no step meters | `lib/features/workout/presentation/screens/record/record_providers.dart:2203`, `lib/features/workout/presentation/screens/record/record_providers.dart:2220`, `lib/features/workout/presentation/screens/record/workout_session_finalizer.dart:437`, `lib/features/workout/presentation/screens/record/workout_session_finalizer.dart:660` |
 
 ## WP-12 — Stop Detection & Auto-Pause
 
 | Parameter | Value | Unit | Source / Provenance | Applicability | Runtime Location |
 |---|---|---|---|---|---|
-| GPS stationary radius & freeze | Radius `2.2/2.6/3.5` m W/R/C; speed `<=0.8` m/s; display marker freeze `1.6/2.0/2.5` m | m, m/s | `UNSOURCED — interim` (12.01), unchanged by B4 | Independent accepted-fix measurement evidence; display consumes it. Missing fix/gap is unavailable | `lib/features/workout/domain/services/gnss_stillness_service.dart:19`, `lib/features/workout/domain/services/gnss_stillness_service.dart:42`, `lib/features/workout/presentation/screens/record/record_providers.dart:2286`, `lib/features/workout/domain/services/gps_smoothing_service.dart:412` |
-| Auto-Pause step/indoor timers | `3 s` step fallback; `8 s` indoor watchdog | s | Aetron System Engineering policy | W/R/C Auto-Pause workflow | `lib/features/workout/presentation/screens/record/record_providers.dart:199` |
+| GPS stationary radius & freeze | Radius `2.2/2.6/3.5` m W/R/C; speed `<=0.8` m/s; display marker freeze `1.6/2.0/2.5` m | m, m/s | `UNSOURCED — interim` (12.01), unchanged by B4 | Independent accepted-fix measurement evidence; display consumes it. Missing fix/gap is unavailable | `lib/features/workout/domain/services/gnss_stillness_service.dart:19`, `lib/features/workout/domain/services/gnss_stillness_service.dart:42`, `lib/features/workout/presentation/screens/record/record_providers.dart:2311`, `lib/features/workout/domain/services/gps_smoothing_service.dart:412` |
+| Auto-Pause step/indoor timers | `3 s` step fallback; `8 s` indoor watchdog | s | Aetron System Engineering policy | W/R/C Auto-Pause workflow | `lib/features/workout/presentation/screens/record/record_providers.dart:216` |
 
 ## WP-13 — Indoor/Outdoor Detection
 
@@ -86,7 +86,7 @@
 
 | Parameter | Value | Unit | Source / Provenance | Applicability | Runtime Location |
 |---|---|---|---|---|---|
-| Gross energy equation | `kcal = MET * massKg * (activeSeconds / 3600)` (valid owner mass required) | kcal | Adult Compendium 2024 Workbook (`Adult Corrected METs!N4`, `doi:10.1016/j.jshs.2023.10.010`) | W, R, C terminal & live energy | `lib/features/workout/presentation/screens/record/workout_session_finalizer.dart:265` |
+| Gross energy equation | `kcal = MET * massKg * (activeSeconds / 3600)` (valid owner mass required) | kcal | Adult Compendium 2024 Workbook (`Adult Corrected METs!N4`, `doi:10.1016/j.jshs.2023.10.010`) | W, R, C terminal & live energy | `lib/features/workout/presentation/screens/record/workout_session_finalizer.dart:277` |
 | Exact Compendium Running ranges | `[4.0, 4.2]→12028 (6.5)`, `[4.3, 4.8]→12029 (7.8)`, `[5.0, 5.2]→12030 (8.5)`, `[5.5, 5.8]→12045 (9.0)`, `[6.0, 6.3]→12050 (9.3)`, `[9.3, 9.6]→12115 (14.8)` mph (`1.609344 km/mi`) | mph, MET | Adult Compendium 2024 Running table (`pacompendium.com/running/`) | Running positive matched speed | `lib/features/profile/domain/entities/user_profile.dart:121` |
 | Legacy midpoint speed-MET bands | W `2.0..4.95 mph`; R `3.85..13.5 mph`; C `<10..>20 mph` | mph, MET | `UNSOURCED — interim` continuous bands & missing context (Findings 15.04, 15.06, 15.08) | Legacy/unmatched speeds | `lib/features/profile/domain/entities/user_profile.dart:144` |
 
@@ -99,7 +99,7 @@
 
 ## Independent authority check after D1/D2
 
-Historical `9f6a36e` failed display-only authority because its `isStationary` output entered canonical Record. B4 `b0e2bc2` supersedes that architecture: current Record computes raw admitted-fix evidence at `lib/features/workout/presentation/screens/record/record_providers.dart:2286` through `lib/features/workout/domain/services/gnss_stillness_service.dart:19`. It supplies that evidence to display and canonical suppression without reading the producer's output cue. Two inverted-cue/mutation tests verify this boundary. Existing interim 12.01 values, seed/tiny-edge policies and classifier validity remain open. [B4 receipt](wp12_b4_stillness_ownership_20261205.json)
+Historical `9f6a36e` failed display-only authority because its `isStationary` output entered canonical Record. B4 `b0e2bc2` supersedes that architecture: current Record computes raw admitted-fix evidence at `lib/features/workout/presentation/screens/record/record_providers.dart:2311` through `lib/features/workout/domain/services/gnss_stillness_service.dart:19`. It supplies that evidence to display and canonical suppression without reading the producer's output cue. Two inverted-cue/mutation tests verify this boundary. Existing interim 12.01 values, seed/tiny-edge policies and classifier validity remain open. [B4 receipt](wp12_b4_stillness_ownership_20261205.json)
 
 ## Diagnostic GNSS parameters retained after D1
 
@@ -140,3 +140,9 @@ Candidate `2073864` preserves source coefficients, HMM/model values, radius conv
 Current executable candidate `2073864` includes native stream continuity through Walking handover. Fresh `9f6a36e` control and final `2073864` POST each completed 1,752 Record/Isar/worker sessions sequentially: all four guards pass,334 positive credited-GNSS cases and all gps_live/raw-custody outputs are unchanged, only 24 Oxford warm-up cadence epochs change 0 → null, and Walking worker mismatches are 0/1,044 in both arms. SHL stillness 17.20%/indoor 0%, Cycling max 50.759 m and G08 FAIL remain. Full-source Flutter 1,077 pass/ 6 skip, analyzer 0, Swift parse exit 0, Deno 161 and Python 12 pass. DEVELOPMENT CANDIDATE — NOT FROZEN; Benchmark 1B sealed and Benchmark 2 NOT TESTED. [Handoff](AGENT_B_GNSS_MEASUREMENT_IMPROVEMENT_REPORT_20261205.md) · [Exact pins, hashes, support and guards](agent_b_b8_joint_verification_20261205.json)
 
 SC-B2 WP02 source scope: speed decisions use unrounded official GeographicLib WGS84 inverse with geopy6378.137km / flattening1/298.257223563; no source epsilon or tuned parameter. Existing whole-metre batch Pass1/stay policy remains separate and interim. [Native source manifest](../../packages/aetron_geodesic/third_party/geographiclib/SOURCE.json) · [Runtime fidelity receipt](wp02_source_cleaner_integration_20261205.json).
+
+## Conditional platform-motion scope atfa73536
+
+Apple CMMotionActivity emits original stationary/walking/running/cycling/automotive/unknown flags and confidence0/1/2; its model coefficients, rates and windows are unexposed platform internals. Aetron applies no confidence threshold or expiry. Conditional GNSS-edge eligibility requires a contiguous edge fully after both actual receipt times; unavailable does not become stationary. This application support condition is distinct from the still-interim0.8m/s/radii policy. [Source/processing and limitations](WP12_PLATFORM_MOTION_CONTRACT_20261205.md).
+
+Verified runtime anchors: `ios/Runner/AetronMotionActivityPlugin.swift:7`, `lib/features/workout/domain/services/motion_activity_evidence_service.dart:195`, `lib/features/workout/presentation/screens/record/record_providers.dart:2321`, `lib/features/workout/presentation/screens/record/workout_session_finalizer.dart:416`, `lib/features/workout/domain/services/scientific_result_metadata.dart:154`.

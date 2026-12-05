@@ -25,10 +25,19 @@
     "receipt": "wp02_source_cleaner_integration_20261205.json"
   },
   "SC-B3": {
-    "status": "PENDING",
-    "scope": "Only GroupsA/C and coordinatedD dependencies; AgentA GroupB locks/5 dependency contracts at a09fdaa reused."
+    "status": "DONE_OWNED_SELECTION_AND_DEPENDENCY_HANDOFF",
+    "runtime_checkpoint": "fa735368f82cff585f20645918f6b305e7409467",
+    "receipt": "wp12_platform_motion_integration_20261205.json",
+    "disposition": "LINKED_COMPONENT_SELECTION_20261205.md",
+    "not_complete_scientific_configuration": true
   },
   "protected_payloads_opened": 0,
   "new_full_engine_benchmark_runs": 0,
-  "status": "DEVELOPMENT CANDIDATE \u2014 NOT FROZEN"
+  "status": "DEVELOPMENT CANDIDATE \u2014 NOT FROZEN",
+  "next_dependency": {
+    "task": "SC-A4",
+    "status": "OPEN_SELECTION",
+    "owner": "Agent A whole shared Record implementation after explicit board claim; Agent B source-contract coordination",
+    "phase4": "PENDING until dependency resolved; one coordinated characterization only"
+  }
 }
