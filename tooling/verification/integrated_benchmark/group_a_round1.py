@@ -55,7 +55,7 @@ final List<Map<String, Object?>> groupALedger = [];
                     '      // Admission geometry must share the live anchor\'s capture support.\n'
                     '      // UI snapshots can lag several fixes; a gap chord is not a prior leg.\n'
                     '      routePoints: _gpsPipeline.routeSegments.isEmpty\n'
-                    '          ? const <LatLng>[]\n'
+                    '          ? state.routePoints\n'
                     '          : _gpsPipeline.routeSegments.last,\n'
                     '      currentLatLng: state.currentLatLng,\n'
                     '      distanceAnchorPoint: _distanceAnchorPoint,')

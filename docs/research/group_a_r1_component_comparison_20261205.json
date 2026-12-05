@@ -1,0 +1,2053 @@
+{
+  "baseline_pin": "02d353c983696beb4e8750a4ba61508e99232b4a",
+  "initial_input_sha256": "53b93263c010916ff46f9d66f86735bf1554800009ee6278ead116b46362d7b7",
+  "comparison_role": "matched_candidate_comparison",
+  "initial_receipt": {
+    "runtime_sha": "02d353c983696beb4e8750a4ba61508e99232b4a",
+    "input_sha256": "53b93263c010916ff46f9d66f86735bf1554800009ee6278ead116b46362d7b7",
+    "debug_location": false,
+    "debug_mock_playback": false,
+    "host_result_sha256": "105572247af82ff8f5b2318d41c9674f71a4e5bdb12d68f28e392194784ecc9b",
+    "application_defaults": true,
+    "observation_only_probes": true,
+    "probes": {
+      "test/integrated_archive_host_replay_test.dart": "78cfa48caa1c96c666aac5d095693ef6d3fddac92c7f438b2ea0267a4cc8558c",
+      "lib/features/workout/presentation/screens/record/workout_session_finalizer.dart": "1b2f5f33e298677d0c7bd780704212f52658b97c5f3808f787efd75e192a002f",
+      "lib/core/services/final_replay_witness.dart": "458e4a6e1977465630447df96feb14c53c24ce5eed7ca4b91313909b6ad059b1"
+    },
+    "group_a_trace": {
+      "record_source_sha256": "97a81322ff66798ed3367729fd5152487f69b8505cc64565e0e65290307327cd",
+      "harness_sha256": "df5ff1e3b3f87caa8046a68934307a80277ad33037f37cdff0aafda62fbec1b1",
+      "scope": "Observation-only decision/edge ledger; no scientific policy override"
+    },
+    "worker_gps_transport": "identical_postgres_sample_keys_v1",
+    "worker_instrumentation_sha256": "02d9ddac9bd15ba2ee9220f6da691c932ec95294aed6d7f067ed88e9ccaee134"
+  },
+  "candidate_receipt": {
+    "runtime_sha": "02d353c983696beb4e8750a4ba61508e99232b4a",
+    "input_sha256": "53b93263c010916ff46f9d66f86735bf1554800009ee6278ead116b46362d7b7",
+    "debug_location": false,
+    "debug_mock_playback": false,
+    "host_result_sha256": "bcc99df5f953ef5a2ef128ec8531330e83ccea4d50461b6b60f2676f0f53670c",
+    "application_defaults": false,
+    "observation_only_probes": true,
+    "probes": {
+      "test/integrated_archive_host_replay_test.dart": "78cfa48caa1c96c666aac5d095693ef6d3fddac92c7f438b2ea0267a4cc8558c",
+      "lib/features/workout/presentation/screens/record/workout_session_finalizer.dart": "1b2f5f33e298677d0c7bd780704212f52658b97c5f3808f787efd75e192a002f",
+      "lib/core/services/final_replay_witness.dart": "458e4a6e1977465630447df96feb14c53c24ce5eed7ca4b91313909b6ad059b1"
+    },
+    "candidate": "GroupA consistent live/active-segment anchor input; other defaults unchanged",
+    "group_a_trace": {
+      "record_source_sha256": "00130c80fe07bceb46e110d4dd1609b6fdb70cc85c0637b9fe9015daae790b34",
+      "harness_sha256": "df5ff1e3b3f87caa8046a68934307a80277ad33037f37cdff0aafda62fbec1b1",
+      "scope": "Observation-only decision/edge ledger; no scientific policy override"
+    },
+    "worker_gps_transport": "identical_postgres_sample_keys_v1",
+    "worker_instrumentation_sha256": "02d9ddac9bd15ba2ee9220f6da691c932ec95294aed6d7f067ed88e9ccaee134"
+  },
+  "matched_sessions": 254,
+  "groups": {
+    "walking/Caramaschi:partial": {
+      "n_total": 57,
+      "common_eligible_n": 52,
+      "availability_transitions": {
+        "available->available": 40,
+        "partial_estimate->partial_estimate": 12,
+        "unavailable->unavailable": 5
+      },
+      "record_mode_changes": [
+        {
+          "id": "walking/3_7",
+          "before": "indoor",
+          "after": "outdoor"
+        }
+      ],
+      "initial": {
+        "availability": {
+          "available": 40,
+          "partial_estimate": 12,
+          "unavailable": 5
+        },
+        "eligible_distance": {
+          "n": 52,
+          "n_nonzero_ref": 52,
+          "mae_m": 107.87719655638294,
+          "rmse_m": 159.2723259946341,
+          "signed_bias_m": -107.15688299485448,
+          "mape_pct": 21.143882118796245,
+          "median_ape_pct": 11.547145418012363,
+          "rating": "Poor"
+        },
+        "fixed_common_eligible_distance": {
+          "n": 52,
+          "n_nonzero_ref": 52,
+          "mae_m": 107.87719655638294,
+          "rmse_m": 159.2723259946341,
+          "signed_bias_m": -107.15688299485448,
+          "mape_pct": 21.143882118796245,
+          "median_ape_pct": 11.547145418012363,
+          "rating": "Poor"
+        },
+        "stored_all_distance_diagnostic": {
+          "n": 57,
+          "n_nonzero_ref": 57,
+          "mae_m": 135.46691615670022,
+          "rmse_m": 198.1027129937473,
+          "signed_bias_m": -134.80978799530584,
+          "mape_pct": 28.061085441708858,
+          "median_ape_pct": 13.899971523830038,
+          "rating": "Poor"
+        },
+        "position": {
+          "n": 0,
+          "offered": 0
+        },
+        "common_position": {
+          "n": 0,
+          "offered": 0
+        },
+        "diagnostic": {
+          "counts": {
+            "raw_isar_fixes": 4608,
+            "decision_fixes": 4603,
+            "admitted_route_fixes": 4384,
+            "legacy_nonblackout_gap": 8,
+            "zero_freeze_edges": 0,
+            "native_stationary_edges": 0,
+            "route_break_edges": 524,
+            "step_recovery_edges": 23,
+            "uncredited_positive_candidate_edges": 6,
+            "route_fix_retention": 0.9513888888888888
+          },
+          "final_decision_reasons": {
+            "none": 3866,
+            "staleSignalGap": 518,
+            "gpsSpeedHardSpike": 22,
+            "headingSpike": 178,
+            "tinySegment": 12,
+            "impliedSpeedHardSpike": 3,
+            "waitingForBetterFirstFix": 2,
+            "lowAccuracy": 2
+          },
+          "streaming_flags": {
+            "clean": 4049,
+            "signalGap": 520,
+            "speedSpike": 28,
+            "accelerationSpike": 20,
+            "headingSpike": 1,
+            "lowAccuracy": 4
+          },
+          "host_record_save_us_per_offered_event_median": 151.36752136752136,
+          "latency_scope": "Host full Record/Isar/save wall time including instrumentation/I/O, not isolated algorithm or physical-phone latency"
+        }
+      },
+      "candidate": {
+        "availability": {
+          "available": 40,
+          "partial_estimate": 12,
+          "unavailable": 5
+        },
+        "eligible_distance": {
+          "n": 52,
+          "n_nonzero_ref": 52,
+          "mae_m": 101.81691299239827,
+          "rmse_m": 147.72699468492613,
+          "signed_bias_m": -100.97110345029255,
+          "mape_pct": 19.995616173597806,
+          "median_ape_pct": 11.547145418012363,
+          "rating": "Poor"
+        },
+        "fixed_common_eligible_distance": {
+          "n": 52,
+          "n_nonzero_ref": 52,
+          "mae_m": 101.81691299239827,
+          "rmse_m": 147.72699468492613,
+          "signed_bias_m": -100.97110345029255,
+          "mape_pct": 19.995616173597806,
+          "median_ape_pct": 11.547145418012363,
+          "rating": "Poor"
+        },
+        "stored_all_distance_diagnostic": {
+          "n": 57,
+          "n_nonzero_ref": 57,
+          "mae_m": 129.93823641411774,
+          "rmse_m": 189.7661431474942,
+          "signed_bias_m": -129.16662069149496,
+          "mape_pct": 27.01354457942256,
+          "median_ape_pct": 13.899971523830038,
+          "rating": "Poor"
+        },
+        "position": {
+          "n": 0,
+          "offered": 0
+        },
+        "common_position": {
+          "n": 0,
+          "offered": 0
+        },
+        "diagnostic": {
+          "counts": {
+            "raw_isar_fixes": 4608,
+            "decision_fixes": 4603,
+            "admitted_route_fixes": 4447,
+            "legacy_nonblackout_gap": 6,
+            "zero_freeze_edges": 0,
+            "native_stationary_edges": 0,
+            "route_break_edges": 519,
+            "step_recovery_edges": 22,
+            "uncredited_positive_candidate_edges": 3,
+            "route_fix_retention": 0.9650607638888888
+          },
+          "final_decision_reasons": {
+            "none": 3931,
+            "staleSignalGap": 516,
+            "gpsSpeedHardSpike": 24,
+            "headingSpike": 112,
+            "tinySegment": 13,
+            "impliedSpeedHardSpike": 3,
+            "waitingForBetterFirstFix": 2,
+            "lowAccuracy": 2
+          },
+          "streaming_flags": {
+            "clean": 4049,
+            "signalGap": 520,
+            "speedSpike": 28,
+            "accelerationSpike": 20,
+            "headingSpike": 1,
+            "lowAccuracy": 4
+          },
+          "host_record_save_us_per_offered_event_median": 148.46610169491527,
+          "latency_scope": "Host full Record/Isar/save wall time including instrumentation/I/O, not isolated algorithm or physical-phone latency"
+        }
+      }
+    },
+    "walking/Caramaschi:all_203": {
+      "n_total": 203,
+      "common_eligible_n": 198,
+      "availability_transitions": {
+        "available->available": 142,
+        "partial_estimate->partial_estimate": 44,
+        "available->partial_estimate": 8,
+        "partial_estimate->available": 4,
+        "unavailable->unavailable": 5
+      },
+      "record_mode_changes": [
+        {
+          "id": "walking/3_7",
+          "before": "indoor",
+          "after": "outdoor"
+        }
+      ],
+      "initial": {
+        "availability": {
+          "available": 150,
+          "partial_estimate": 48,
+          "unavailable": 5
+        },
+        "eligible_distance": {
+          "n": 198,
+          "n_nonzero_ref": 198,
+          "mae_m": 70.50243057097511,
+          "rmse_m": 119.18012904678363,
+          "signed_bias_m": -50.615927413981176,
+          "mape_pct": 16.848178763814797,
+          "median_ape_pct": 7.88540833493993,
+          "rating": "Poor"
+        },
+        "fixed_common_eligible_distance": {
+          "n": 198,
+          "n_nonzero_ref": 198,
+          "mae_m": 70.50243057097511,
+          "rmse_m": 119.18012904678363,
+          "signed_bias_m": -50.615927413981176,
+          "mape_pct": 16.848178763814797,
+          "median_ape_pct": 7.88540833493993,
+          "rating": "Poor"
+        },
+        "stored_all_distance_diagnostic": {
+          "n": 203,
+          "n_nonzero_ref": 203,
+          "mae_m": 79.169858389424,
+          "rmse_m": 135.5557948784739,
+          "signed_bias_m": -59.773170581124496,
+          "mape_pct": 18.896253178499162,
+          "median_ape_pct": 8.194265931005399,
+          "rating": "Poor"
+        },
+        "position": {
+          "n": 0,
+          "offered": 0
+        },
+        "common_position": {
+          "n": 0,
+          "offered": 0
+        },
+        "diagnostic": {
+          "counts": {
+            "raw_isar_fixes": 59620,
+            "decision_fixes": 59614,
+            "admitted_route_fixes": 50091,
+            "legacy_nonblackout_gap": 87,
+            "zero_freeze_edges": 0,
+            "native_stationary_edges": 0,
+            "route_break_edges": 1058,
+            "step_recovery_edges": 81,
+            "uncredited_positive_candidate_edges": 46,
+            "route_fix_retention": 0.8401710835290171
+          },
+          "final_decision_reasons": {
+            "none": 49071,
+            "staleSignalGap": 1020,
+            "gpsSpeedHardSpike": 1243,
+            "headingSpike": 2117,
+            "tinySegment": 3408,
+            "impliedSpeedHardSpike": 2548,
+            "waitingForBetterFirstFix": 100,
+            "lowAccuracy": 107
+          },
+          "streaming_flags": {
+            "clean": 53467,
+            "signalGap": 1103,
+            "speedSpike": 1369,
+            "accelerationSpike": 4578,
+            "headingSpike": 16,
+            "lowAccuracy": 172
+          },
+          "host_record_save_us_per_offered_event_median": 8.281935797235837,
+          "latency_scope": "Host full Record/Isar/save wall time including instrumentation/I/O, not isolated algorithm or physical-phone latency"
+        }
+      },
+      "candidate": {
+        "availability": {
+          "available": 146,
+          "partial_estimate": 52,
+          "unavailable": 5
+        },
+        "eligible_distance": {
+          "n": 198,
+          "n_nonzero_ref": 198,
+          "mae_m": 69.88218785938108,
+          "rmse_m": 115.35369591189902,
+          "signed_bias_m": -50.8157405287947,
+          "mape_pct": 16.88674257647591,
+          "median_ape_pct": 7.840868380111546,
+          "rating": "Poor"
+        },
+        "fixed_common_eligible_distance": {
+          "n": 198,
+          "n_nonzero_ref": 198,
+          "mae_m": 69.88218785938108,
+          "rmse_m": 115.35369591189902,
+          "signed_bias_m": -50.8157405287947,
+          "mape_pct": 16.88674257647591,
+          "median_ape_pct": 7.840868380111546,
+          "rating": "Poor"
+        },
+        "stored_all_distance_diagnostic": {
+          "n": 203,
+          "n_nonzero_ref": 203,
+          "mae_m": 78.56489259190863,
+          "rmse_m": 132.28775326525871,
+          "signed_bias_m": -59.968062190647046,
+          "mape_pct": 18.933867143557784,
+          "median_ape_pct": 8.382793461342397,
+          "rating": "Poor"
+        },
+        "position": {
+          "n": 0,
+          "offered": 0
+        },
+        "common_position": {
+          "n": 0,
+          "offered": 0
+        },
+        "diagnostic": {
+          "counts": {
+            "raw_isar_fixes": 59620,
+            "decision_fixes": 59614,
+            "admitted_route_fixes": 49582,
+            "legacy_nonblackout_gap": 76,
+            "zero_freeze_edges": 0,
+            "native_stationary_edges": 0,
+            "route_break_edges": 1056,
+            "step_recovery_edges": 88,
+            "uncredited_positive_candidate_edges": 53,
+            "route_fix_retention": 0.8316336799731634
+          },
+          "final_decision_reasons": {
+            "none": 48571,
+            "staleSignalGap": 1011,
+            "gpsSpeedHardSpike": 1229,
+            "headingSpike": 2817,
+            "tinySegment": 3254,
+            "impliedSpeedHardSpike": 2515,
+            "waitingForBetterFirstFix": 100,
+            "lowAccuracy": 117
+          },
+          "streaming_flags": {
+            "clean": 53467,
+            "signalGap": 1103,
+            "speedSpike": 1369,
+            "accelerationSpike": 4578,
+            "headingSpike": 16,
+            "lowAccuracy": 172
+          },
+          "host_record_save_us_per_offered_event_median": 8.374062069884118,
+          "latency_scope": "Host full Record/Isar/save wall time including instrumentation/I/O, not isolated algorithm or physical-phone latency"
+        }
+      }
+    },
+    "walking/Caramaschi:integrated": {
+      "n_total": 146,
+      "common_eligible_n": 146,
+      "availability_transitions": {
+        "available->available": 102,
+        "partial_estimate->partial_estimate": 32,
+        "available->partial_estimate": 8,
+        "partial_estimate->available": 4
+      },
+      "record_mode_changes": [],
+      "initial": {
+        "availability": {
+          "available": 110,
+          "partial_estimate": 36
+        },
+        "eligible_distance": {
+          "n": 146,
+          "n_nonzero_ref": 146,
+          "mae_m": 57.19087008302163,
+          "rmse_m": 101.1324164715194,
+          "signed_bias_m": -30.478052823533147,
+          "mape_pct": 15.318202226424143,
+          "median_ape_pct": 7.00043366114469,
+          "rating": "Poor"
+        },
+        "fixed_common_eligible_distance": {
+          "n": 146,
+          "n_nonzero_ref": 146,
+          "mae_m": 57.19087008302163,
+          "rmse_m": 101.1324164715194,
+          "signed_bias_m": -30.478052823533147,
+          "mape_pct": 15.318202226424143,
+          "median_ape_pct": 7.00043366114469,
+          "rating": "Poor"
+        },
+        "stored_all_distance_diagnostic": {
+          "n": 146,
+          "n_nonzero_ref": 146,
+          "mae_m": 57.19087008302163,
+          "rmse_m": 101.1324164715194,
+          "signed_bias_m": -30.478052823533147,
+          "mape_pct": 15.318202226424143,
+          "median_ape_pct": 7.00043366114469,
+          "rating": "Poor"
+        },
+        "position": {
+          "n": 0,
+          "offered": 0
+        },
+        "common_position": {
+          "n": 0,
+          "offered": 0
+        },
+        "diagnostic": {
+          "counts": {
+            "raw_isar_fixes": 55012,
+            "decision_fixes": 55011,
+            "admitted_route_fixes": 45707,
+            "legacy_nonblackout_gap": 79,
+            "zero_freeze_edges": 0,
+            "native_stationary_edges": 0,
+            "route_break_edges": 534,
+            "step_recovery_edges": 58,
+            "uncredited_positive_candidate_edges": 40,
+            "route_fix_retention": 0.830855086163019
+          },
+          "final_decision_reasons": {
+            "none": 45205,
+            "gpsSpeedHardSpike": 1221,
+            "lowAccuracy": 105,
+            "staleSignalGap": 502,
+            "tinySegment": 3396,
+            "impliedSpeedHardSpike": 2545,
+            "waitingForBetterFirstFix": 98,
+            "headingSpike": 1939
+          },
+          "streaming_flags": {
+            "clean": 49418,
+            "speedSpike": 1341,
+            "accelerationSpike": 4558,
+            "signalGap": 583,
+            "lowAccuracy": 168,
+            "headingSpike": 15
+          },
+          "host_record_save_us_per_offered_event_median": 7.9154038545415535,
+          "latency_scope": "Host full Record/Isar/save wall time including instrumentation/I/O, not isolated algorithm or physical-phone latency"
+        }
+      },
+      "candidate": {
+        "availability": {
+          "available": 106,
+          "partial_estimate": 40
+        },
+        "eligible_distance": {
+          "n": 146,
+          "n_nonzero_ref": 146,
+          "mae_m": 58.50817616816946,
+          "rmse_m": 101.35629221794072,
+          "signed_bias_m": -32.952186611548896,
+          "mape_pct": 15.779472528185918,
+          "median_ape_pct": 7.480904812425607,
+          "rating": "Poor"
+        },
+        "fixed_common_eligible_distance": {
+          "n": 146,
+          "n_nonzero_ref": 146,
+          "mae_m": 58.50817616816946,
+          "rmse_m": 101.35629221794072,
+          "signed_bias_m": -32.952186611548896,
+          "mape_pct": 15.779472528185918,
+          "median_ape_pct": 7.480904812425607,
+          "rating": "Poor"
+        },
+        "stored_all_distance_diagnostic": {
+          "n": 146,
+          "n_nonzero_ref": 146,
+          "mae_m": 58.50817616816946,
+          "rmse_m": 101.35629221794072,
+          "signed_bias_m": -32.952186611548896,
+          "mape_pct": 15.779472528185918,
+          "median_ape_pct": 7.480904812425607,
+          "rating": "Poor"
+        },
+        "position": {
+          "n": 0,
+          "offered": 0
+        },
+        "common_position": {
+          "n": 0,
+          "offered": 0
+        },
+        "diagnostic": {
+          "counts": {
+            "raw_isar_fixes": 55012,
+            "decision_fixes": 55011,
+            "admitted_route_fixes": 45135,
+            "legacy_nonblackout_gap": 70,
+            "zero_freeze_edges": 0,
+            "native_stationary_edges": 0,
+            "route_break_edges": 537,
+            "step_recovery_edges": 66,
+            "uncredited_positive_candidate_edges": 50,
+            "route_fix_retention": 0.8204573547589616
+          },
+          "final_decision_reasons": {
+            "none": 44640,
+            "gpsSpeedHardSpike": 1205,
+            "lowAccuracy": 115,
+            "staleSignalGap": 495,
+            "tinySegment": 3241,
+            "impliedSpeedHardSpike": 2512,
+            "waitingForBetterFirstFix": 98,
+            "headingSpike": 2705
+          },
+          "streaming_flags": {
+            "clean": 49418,
+            "speedSpike": 1341,
+            "accelerationSpike": 4558,
+            "signalGap": 583,
+            "lowAccuracy": 168,
+            "headingSpike": 15
+          },
+          "host_record_save_us_per_offered_event_median": 7.835382388906455,
+          "latency_scope": "Host full Record/Isar/save wall time including instrumentation/I/O, not isolated algorithm or physical-phone latency"
+        }
+      }
+    },
+    "walking/TuWienWalk": {
+      "n_total": 10,
+      "common_eligible_n": 10,
+      "availability_transitions": {
+        "available->available": 10
+      },
+      "record_mode_changes": [],
+      "initial": {
+        "availability": {
+          "available": 10
+        },
+        "eligible_distance": {
+          "n": 10,
+          "n_nonzero_ref": 10,
+          "mae_m": 2.0593611387187645,
+          "rmse_m": 2.7624794394873056,
+          "signed_bias_m": 1.795641031773362,
+          "mape_pct": 1.347038833454814,
+          "median_ape_pct": 1.2299314519282265,
+          "rating": "Good"
+        },
+        "fixed_common_eligible_distance": {
+          "n": 10,
+          "n_nonzero_ref": 10,
+          "mae_m": 2.0593611387187645,
+          "rmse_m": 2.7624794394873056,
+          "signed_bias_m": 1.795641031773362,
+          "mape_pct": 1.347038833454814,
+          "median_ape_pct": 1.2299314519282265,
+          "rating": "Good"
+        },
+        "stored_all_distance_diagnostic": {
+          "n": 10,
+          "n_nonzero_ref": 10,
+          "mae_m": 2.0593611387187645,
+          "rmse_m": 2.7624794394873056,
+          "signed_bias_m": 1.795641031773362,
+          "mape_pct": 1.347038833454814,
+          "median_ape_pct": 1.2299314519282265,
+          "rating": "Good"
+        },
+        "position": {
+          "n": 1535,
+          "offered": 1535,
+          "rmse_m": 2.9969932554983956,
+          "mae_m": 2.269831386882076,
+          "p95_m": 4.2578162900253735,
+          "max_m": 19.76480240431383
+        },
+        "common_position": {
+          "n": 1535,
+          "offered": 1535,
+          "rmse_m": 2.9969932554983956,
+          "mae_m": 2.269831386882076,
+          "p95_m": 4.2578162900253735,
+          "max_m": 19.76480240431383
+        },
+        "diagnostic": {
+          "counts": {
+            "raw_isar_fixes": 1535,
+            "decision_fixes": 1535,
+            "admitted_route_fixes": 1186,
+            "legacy_nonblackout_gap": 1,
+            "zero_freeze_edges": 0,
+            "native_stationary_edges": 0,
+            "route_break_edges": 1,
+            "step_recovery_edges": 0,
+            "uncredited_positive_candidate_edges": 1,
+            "route_fix_retention": 0.7726384364820847
+          },
+          "final_decision_reasons": {
+            "none": 1185,
+            "tinySegment": 225,
+            "headingSpike": 124,
+            "staleSignalGap": 1
+          },
+          "streaming_flags": {
+            "clean": 1535
+          },
+          "host_record_save_us_per_offered_event_median": 188.03712332494388,
+          "latency_scope": "Host full Record/Isar/save wall time including instrumentation/I/O, not isolated algorithm or physical-phone latency"
+        }
+      },
+      "candidate": {
+        "availability": {
+          "available": 10
+        },
+        "eligible_distance": {
+          "n": 10,
+          "n_nonzero_ref": 10,
+          "mae_m": 2.2702944480506924,
+          "rmse_m": 3.012467801564832,
+          "signed_bias_m": 2.0213808285705746,
+          "mape_pct": 1.2724156856268174,
+          "median_ape_pct": 1.1184975861174902,
+          "rating": "Good"
+        },
+        "fixed_common_eligible_distance": {
+          "n": 10,
+          "n_nonzero_ref": 10,
+          "mae_m": 2.2702944480506924,
+          "rmse_m": 3.012467801564832,
+          "signed_bias_m": 2.0213808285705746,
+          "mape_pct": 1.2724156856268174,
+          "median_ape_pct": 1.1184975861174902,
+          "rating": "Good"
+        },
+        "stored_all_distance_diagnostic": {
+          "n": 10,
+          "n_nonzero_ref": 10,
+          "mae_m": 2.2702944480506924,
+          "rmse_m": 3.012467801564832,
+          "signed_bias_m": 2.0213808285705746,
+          "mape_pct": 1.2724156856268174,
+          "median_ape_pct": 1.1184975861174902,
+          "rating": "Good"
+        },
+        "position": {
+          "n": 1535,
+          "offered": 1535,
+          "rmse_m": 2.4551548578961047,
+          "mae_m": 2.084329960610372,
+          "p95_m": 3.366606667079009,
+          "max_m": 16.912860330772702
+        },
+        "common_position": {
+          "n": 1535,
+          "offered": 1535,
+          "rmse_m": 2.4551548578961047,
+          "mae_m": 2.084329960610372,
+          "p95_m": 3.366606667079009,
+          "max_m": 16.912860330772702
+        },
+        "diagnostic": {
+          "counts": {
+            "raw_isar_fixes": 1535,
+            "decision_fixes": 1535,
+            "admitted_route_fixes": 1212,
+            "legacy_nonblackout_gap": 0,
+            "zero_freeze_edges": 0,
+            "native_stationary_edges": 0,
+            "route_break_edges": 0,
+            "step_recovery_edges": 0,
+            "uncredited_positive_candidate_edges": 1,
+            "route_fix_retention": 0.7895765472312704
+          },
+          "final_decision_reasons": {
+            "none": 1212,
+            "tinySegment": 183,
+            "headingSpike": 140
+          },
+          "streaming_flags": {
+            "clean": 1535
+          },
+          "host_record_save_us_per_offered_event_median": 198.9084774929807,
+          "latency_scope": "Host full Record/Isar/save wall time including instrumentation/I/O, not isolated algorithm or physical-phone latency"
+        }
+      }
+    },
+    "walking/PedROAM": {
+      "n_total": 4,
+      "common_eligible_n": 4,
+      "availability_transitions": {
+        "available->available": 4
+      },
+      "record_mode_changes": [],
+      "initial": {
+        "availability": {
+          "available": 4
+        },
+        "eligible_distance": {
+          "n": 4,
+          "n_nonzero_ref": 4,
+          "mae_m": 54.23333796266522,
+          "rmse_m": 56.4457139653233,
+          "signed_bias_m": 54.23333796266522,
+          "mape_pct": 7.476888692791455,
+          "median_ape_pct": 7.882555861731403,
+          "rating": "Moderate"
+        },
+        "fixed_common_eligible_distance": {
+          "n": 4,
+          "n_nonzero_ref": 4,
+          "mae_m": 54.23333796266522,
+          "rmse_m": 56.4457139653233,
+          "signed_bias_m": 54.23333796266522,
+          "mape_pct": 7.476888692791455,
+          "median_ape_pct": 7.882555861731403,
+          "rating": "Moderate"
+        },
+        "stored_all_distance_diagnostic": {
+          "n": 4,
+          "n_nonzero_ref": 4,
+          "mae_m": 54.23333796266522,
+          "rmse_m": 56.4457139653233,
+          "signed_bias_m": 54.23333796266522,
+          "mape_pct": 7.476888692791455,
+          "median_ape_pct": 7.882555861731403,
+          "rating": "Moderate"
+        },
+        "position": {
+          "n": 2753,
+          "offered": 2753,
+          "rmse_m": 16.720078610809576,
+          "mae_m": 13.23115433884346,
+          "p95_m": 36.99626708661596,
+          "max_m": 51.64932366141997
+        },
+        "common_position": {
+          "n": 2753,
+          "offered": 2753,
+          "rmse_m": 16.720078610809576,
+          "mae_m": 13.23115433884346,
+          "p95_m": 36.99626708661596,
+          "max_m": 51.64932366141997
+        },
+        "diagnostic": {
+          "counts": {
+            "raw_isar_fixes": 2753,
+            "decision_fixes": 2753,
+            "admitted_route_fixes": 2470,
+            "legacy_nonblackout_gap": 1,
+            "zero_freeze_edges": 0,
+            "native_stationary_edges": 0,
+            "route_break_edges": 1,
+            "step_recovery_edges": 0,
+            "uncredited_positive_candidate_edges": 0,
+            "route_fix_retention": 0.8972030512168543
+          },
+          "final_decision_reasons": {
+            "none": 2469,
+            "tinySegment": 138,
+            "headingSpike": 94,
+            "staleSignalGap": 1,
+            "lowAccuracy": 51
+          },
+          "streaming_flags": {
+            "clean": 2692,
+            "lowAccuracy": 53,
+            "signalGap": 21
+          },
+          "host_record_save_us_per_offered_event_median": 270.20187879578737,
+          "latency_scope": "Host full Record/Isar/save wall time including instrumentation/I/O, not isolated algorithm or physical-phone latency"
+        }
+      },
+      "candidate": {
+        "availability": {
+          "available": 4
+        },
+        "eligible_distance": {
+          "n": 4,
+          "n_nonzero_ref": 4,
+          "mae_m": 54.44189731021805,
+          "rmse_m": 56.91951048336053,
+          "signed_bias_m": 54.44189731021805,
+          "mape_pct": 7.449565155633318,
+          "median_ape_pct": 8.072141197390234,
+          "rating": "Moderate"
+        },
+        "fixed_common_eligible_distance": {
+          "n": 4,
+          "n_nonzero_ref": 4,
+          "mae_m": 54.44189731021805,
+          "rmse_m": 56.91951048336053,
+          "signed_bias_m": 54.44189731021805,
+          "mape_pct": 7.449565155633318,
+          "median_ape_pct": 8.072141197390234,
+          "rating": "Moderate"
+        },
+        "stored_all_distance_diagnostic": {
+          "n": 4,
+          "n_nonzero_ref": 4,
+          "mae_m": 54.44189731021805,
+          "rmse_m": 56.91951048336053,
+          "signed_bias_m": 54.44189731021805,
+          "mape_pct": 7.449565155633318,
+          "median_ape_pct": 8.072141197390234,
+          "rating": "Moderate"
+        },
+        "position": {
+          "n": 2753,
+          "offered": 2753,
+          "rmse_m": 16.72169655910257,
+          "mae_m": 13.231395278782916,
+          "p95_m": 36.99626708661596,
+          "max_m": 51.64932366141997
+        },
+        "common_position": {
+          "n": 2753,
+          "offered": 2753,
+          "rmse_m": 16.72169655910257,
+          "mae_m": 13.231395278782916,
+          "p95_m": 36.99626708661596,
+          "max_m": 51.64932366141997
+        },
+        "diagnostic": {
+          "counts": {
+            "raw_isar_fixes": 2753,
+            "decision_fixes": 2753,
+            "admitted_route_fixes": 2454,
+            "legacy_nonblackout_gap": 0,
+            "zero_freeze_edges": 0,
+            "native_stationary_edges": 0,
+            "route_break_edges": 0,
+            "step_recovery_edges": 0,
+            "uncredited_positive_candidate_edges": 0,
+            "route_fix_retention": 0.8913912095895387
+          },
+          "final_decision_reasons": {
+            "none": 2454,
+            "tinySegment": 106,
+            "headingSpike": 142,
+            "lowAccuracy": 51
+          },
+          "streaming_flags": {
+            "clean": 2692,
+            "lowAccuracy": 53,
+            "signalGap": 21
+          },
+          "host_record_save_us_per_offered_event_median": 281.1620723027822,
+          "latency_scope": "Host full Record/Isar/save wall time including instrumentation/I/O, not isolated algorithm or physical-phone latency"
+        }
+      }
+    },
+    "walking/Hervanta": {
+      "n_total": 3,
+      "common_eligible_n": 3,
+      "availability_transitions": {
+        "available->available": 3
+      },
+      "record_mode_changes": [],
+      "initial": {
+        "availability": {
+          "available": 3
+        },
+        "eligible_distance": {
+          "n": 3,
+          "n_nonzero_ref": 0,
+          "mae_m": 0,
+          "rmse_m": 0.0,
+          "signed_bias_m": 0,
+          "mape_pct": null,
+          "median_ape_pct": null,
+          "rating": "N/A"
+        },
+        "fixed_common_eligible_distance": {
+          "n": 3,
+          "n_nonzero_ref": 0,
+          "mae_m": 0,
+          "rmse_m": 0.0,
+          "signed_bias_m": 0,
+          "mape_pct": null,
+          "median_ape_pct": null,
+          "rating": "N/A"
+        },
+        "stored_all_distance_diagnostic": {
+          "n": 3,
+          "n_nonzero_ref": 0,
+          "mae_m": 0,
+          "rmse_m": 0.0,
+          "signed_bias_m": 0,
+          "mape_pct": null,
+          "median_ape_pct": null,
+          "rating": "N/A"
+        },
+        "position": {
+          "n": 0,
+          "offered": 0
+        },
+        "common_position": {
+          "n": 0,
+          "offered": 0
+        },
+        "diagnostic": {
+          "counts": {
+            "raw_isar_fixes": 183,
+            "decision_fixes": 183,
+            "admitted_route_fixes": 4,
+            "legacy_nonblackout_gap": 0,
+            "zero_freeze_edges": 1,
+            "native_stationary_edges": 0,
+            "route_break_edges": 0,
+            "step_recovery_edges": 0,
+            "uncredited_positive_candidate_edges": 1,
+            "route_fix_retention": 0.02185792349726776
+          },
+          "final_decision_reasons": {
+            "none": 4,
+            "tinySegment": 179
+          },
+          "streaming_flags": {
+            "clean": 183
+          },
+          "host_record_save_us_per_offered_event_median": 246.68852459016392,
+          "latency_scope": "Host full Record/Isar/save wall time including instrumentation/I/O, not isolated algorithm or physical-phone latency"
+        },
+        "stationary_false_distance_m": [
+          0,
+          0,
+          0
+        ]
+      },
+      "candidate": {
+        "availability": {
+          "available": 3
+        },
+        "eligible_distance": {
+          "n": 3,
+          "n_nonzero_ref": 0,
+          "mae_m": 0,
+          "rmse_m": 0.0,
+          "signed_bias_m": 0,
+          "mape_pct": null,
+          "median_ape_pct": null,
+          "rating": "N/A"
+        },
+        "fixed_common_eligible_distance": {
+          "n": 3,
+          "n_nonzero_ref": 0,
+          "mae_m": 0,
+          "rmse_m": 0.0,
+          "signed_bias_m": 0,
+          "mape_pct": null,
+          "median_ape_pct": null,
+          "rating": "N/A"
+        },
+        "stored_all_distance_diagnostic": {
+          "n": 3,
+          "n_nonzero_ref": 0,
+          "mae_m": 0,
+          "rmse_m": 0.0,
+          "signed_bias_m": 0,
+          "mape_pct": null,
+          "median_ape_pct": null,
+          "rating": "N/A"
+        },
+        "position": {
+          "n": 0,
+          "offered": 0
+        },
+        "common_position": {
+          "n": 0,
+          "offered": 0
+        },
+        "diagnostic": {
+          "counts": {
+            "raw_isar_fixes": 183,
+            "decision_fixes": 183,
+            "admitted_route_fixes": 4,
+            "legacy_nonblackout_gap": 0,
+            "zero_freeze_edges": 1,
+            "native_stationary_edges": 0,
+            "route_break_edges": 0,
+            "step_recovery_edges": 0,
+            "uncredited_positive_candidate_edges": 1,
+            "route_fix_retention": 0.02185792349726776
+          },
+          "final_decision_reasons": {
+            "none": 4,
+            "tinySegment": 179
+          },
+          "streaming_flags": {
+            "clean": 183
+          },
+          "host_record_save_us_per_offered_event_median": 251.34426229508196,
+          "latency_scope": "Host full Record/Isar/save wall time including instrumentation/I/O, not isolated algorithm or physical-phone latency"
+        },
+        "stationary_false_distance_m": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "walking/ULISS": {
+      "n_total": 6,
+      "common_eligible_n": 6,
+      "availability_transitions": {
+        "available->available": 6
+      },
+      "record_mode_changes": [],
+      "initial": {
+        "availability": {
+          "available": 6
+        },
+        "eligible_distance": {
+          "n": 6,
+          "n_nonzero_ref": 6,
+          "mae_m": 0.7930254505370441,
+          "rmse_m": 0.9840187096078609,
+          "signed_bias_m": 0.3475597637422419,
+          "mape_pct": 1450.9372193662857,
+          "median_ape_pct": 3.3722737833895984,
+          "rating": "Poor"
+        },
+        "fixed_common_eligible_distance": {
+          "n": 6,
+          "n_nonzero_ref": 6,
+          "mae_m": 0.7930254505370441,
+          "rmse_m": 0.9840187096078609,
+          "signed_bias_m": 0.3475597637422419,
+          "mape_pct": 1450.9372193662857,
+          "median_ape_pct": 3.3722737833895984,
+          "rating": "Poor"
+        },
+        "stored_all_distance_diagnostic": {
+          "n": 6,
+          "n_nonzero_ref": 6,
+          "mae_m": 0.7930254505370441,
+          "rmse_m": 0.9840187096078609,
+          "signed_bias_m": 0.3475597637422419,
+          "mape_pct": 1450.9372193662857,
+          "median_ape_pct": 3.3722737833895984,
+          "rating": "Poor"
+        },
+        "position": {
+          "n": 0,
+          "offered": 0
+        },
+        "common_position": {
+          "n": 0,
+          "offered": 0
+        },
+        "diagnostic": {
+          "counts": {
+            "raw_isar_fixes": 156,
+            "decision_fixes": 156,
+            "admitted_route_fixes": 131,
+            "legacy_nonblackout_gap": 0,
+            "zero_freeze_edges": 0,
+            "native_stationary_edges": 0,
+            "route_break_edges": 0,
+            "step_recovery_edges": 0,
+            "uncredited_positive_candidate_edges": 0,
+            "route_fix_retention": 0.8397435897435898
+          },
+          "final_decision_reasons": {
+            "none": 131,
+            "tinySegment": 14,
+            "headingSpike": 10,
+            "impliedSpeedHardSpike": 1
+          },
+          "streaming_flags": {
+            "clean": 155,
+            "accelerationSpike": 1
+          },
+          "host_record_save_us_per_offered_event_median": 3.840206652187624,
+          "latency_scope": "Host full Record/Isar/save wall time including instrumentation/I/O, not isolated algorithm or physical-phone latency"
+        }
+      },
+      "candidate": {
+        "availability": {
+          "available": 6
+        },
+        "eligible_distance": {
+          "n": 6,
+          "n_nonzero_ref": 6,
+          "mae_m": 0.7930254505370441,
+          "rmse_m": 0.9840187096078609,
+          "signed_bias_m": 0.3475597637422419,
+          "mape_pct": 1450.9372193662857,
+          "median_ape_pct": 3.3722737833895984,
+          "rating": "Poor"
+        },
+        "fixed_common_eligible_distance": {
+          "n": 6,
+          "n_nonzero_ref": 6,
+          "mae_m": 0.7930254505370441,
+          "rmse_m": 0.9840187096078609,
+          "signed_bias_m": 0.3475597637422419,
+          "mape_pct": 1450.9372193662857,
+          "median_ape_pct": 3.3722737833895984,
+          "rating": "Poor"
+        },
+        "stored_all_distance_diagnostic": {
+          "n": 6,
+          "n_nonzero_ref": 6,
+          "mae_m": 0.7930254505370441,
+          "rmse_m": 0.9840187096078609,
+          "signed_bias_m": 0.3475597637422419,
+          "mape_pct": 1450.9372193662857,
+          "median_ape_pct": 3.3722737833895984,
+          "rating": "Poor"
+        },
+        "position": {
+          "n": 0,
+          "offered": 0
+        },
+        "common_position": {
+          "n": 0,
+          "offered": 0
+        },
+        "diagnostic": {
+          "counts": {
+            "raw_isar_fixes": 156,
+            "decision_fixes": 156,
+            "admitted_route_fixes": 131,
+            "legacy_nonblackout_gap": 0,
+            "zero_freeze_edges": 0,
+            "native_stationary_edges": 0,
+            "route_break_edges": 0,
+            "step_recovery_edges": 0,
+            "uncredited_positive_candidate_edges": 0,
+            "route_fix_retention": 0.8397435897435898
+          },
+          "final_decision_reasons": {
+            "none": 131,
+            "tinySegment": 14,
+            "headingSpike": 10,
+            "impliedSpeedHardSpike": 1
+          },
+          "streaming_flags": {
+            "clean": 155,
+            "accelerationSpike": 1
+          },
+          "host_record_save_us_per_offered_event_median": 2.133061469706953,
+          "latency_scope": "Host full Record/Isar/save wall time including instrumentation/I/O, not isolated algorithm or physical-phone latency"
+        }
+      }
+    },
+    "cycling/TuWienBike:phase_native": {
+      "n_total": 4,
+      "common_eligible_n": 4,
+      "availability_transitions": {
+        "available->available": 4
+      },
+      "record_mode_changes": [],
+      "initial": {
+        "availability": {
+          "available": 4
+        },
+        "eligible_distance": {
+          "n": 4,
+          "n_nonzero_ref": 4,
+          "mae_m": 2.4653239846857424,
+          "rmse_m": 3.3080095061183585,
+          "signed_bias_m": 1.9132657371374506,
+          "mape_pct": 5.529297799700955,
+          "median_ape_pct": 4.451251590432926,
+          "rating": "Moderate"
+        },
+        "fixed_common_eligible_distance": {
+          "n": 4,
+          "n_nonzero_ref": 4,
+          "mae_m": 2.4653239846857424,
+          "rmse_m": 3.3080095061183585,
+          "signed_bias_m": 1.9132657371374506,
+          "mape_pct": 5.529297799700955,
+          "median_ape_pct": 4.451251590432926,
+          "rating": "Moderate"
+        },
+        "stored_all_distance_diagnostic": {
+          "n": 4,
+          "n_nonzero_ref": 4,
+          "mae_m": 2.4653239846857424,
+          "rmse_m": 3.3080095061183585,
+          "signed_bias_m": 1.9132657371374506,
+          "mape_pct": 5.529297799700955,
+          "median_ape_pct": 4.451251590432926,
+          "rating": "Moderate"
+        },
+        "position": {
+          "n": 793,
+          "offered": 793,
+          "rmse_m": 4.9401475914455535,
+          "mae_m": 3.863518071419987,
+          "p95_m": 7.5781381481083985,
+          "max_m": 20.312485912689493
+        },
+        "common_position": {
+          "n": 793,
+          "offered": 793,
+          "rmse_m": 4.9401475914455535,
+          "mae_m": 3.863518071419987,
+          "p95_m": 7.5781381481083985,
+          "max_m": 20.312485912689493
+        },
+        "diagnostic": {
+          "counts": {
+            "raw_isar_fixes": 948,
+            "decision_fixes": 948,
+            "admitted_route_fixes": 60,
+            "legacy_nonblackout_gap": 0,
+            "zero_freeze_edges": 2,
+            "native_stationary_edges": 0,
+            "route_break_edges": 0,
+            "step_recovery_edges": 0,
+            "uncredited_positive_candidate_edges": 2,
+            "route_fix_retention": 0.06329113924050633
+          },
+          "final_decision_reasons": {
+            "none": 60,
+            "tinySegment": 584,
+            "impliedSpeedHardSpike": 4,
+            "headingSpike": 300
+          },
+          "streaming_flags": {
+            "clean": 937,
+            "accelerationSpike": 11
+          },
+          "host_record_save_us_per_offered_event_median": 1.5009959737151815,
+          "latency_scope": "Host full Record/Isar/save wall time including instrumentation/I/O, not isolated algorithm or physical-phone latency"
+        }
+      },
+      "candidate": {
+        "availability": {
+          "available": 4
+        },
+        "eligible_distance": {
+          "n": 4,
+          "n_nonzero_ref": 4,
+          "mae_m": 1.8671077769516362,
+          "rmse_m": 2.315872082937749,
+          "signed_bias_m": 1.3150834172047556,
+          "mape_pct": 4.187722240041837,
+          "median_ape_pct": 4.532853358151511,
+          "rating": "Good"
+        },
+        "fixed_common_eligible_distance": {
+          "n": 4,
+          "n_nonzero_ref": 4,
+          "mae_m": 1.8671077769516362,
+          "rmse_m": 2.315872082937749,
+          "signed_bias_m": 1.3150834172047556,
+          "mape_pct": 4.187722240041837,
+          "median_ape_pct": 4.532853358151511,
+          "rating": "Good"
+        },
+        "stored_all_distance_diagnostic": {
+          "n": 4,
+          "n_nonzero_ref": 4,
+          "mae_m": 1.8671077769516362,
+          "rmse_m": 2.315872082937749,
+          "signed_bias_m": 1.3150834172047556,
+          "mape_pct": 4.187722240041837,
+          "median_ape_pct": 4.532853358151511,
+          "rating": "Good"
+        },
+        "position": {
+          "n": 793,
+          "offered": 793,
+          "rmse_m": 5.000859427391895,
+          "mae_m": 3.924371879162212,
+          "p95_m": 7.586776586122672,
+          "max_m": 20.312485912689493
+        },
+        "common_position": {
+          "n": 793,
+          "offered": 793,
+          "rmse_m": 5.000859427391895,
+          "mae_m": 3.924371879162212,
+          "p95_m": 7.586776586122672,
+          "max_m": 20.312485912689493
+        },
+        "diagnostic": {
+          "counts": {
+            "raw_isar_fixes": 948,
+            "decision_fixes": 948,
+            "admitted_route_fixes": 59,
+            "legacy_nonblackout_gap": 0,
+            "zero_freeze_edges": 1,
+            "native_stationary_edges": 0,
+            "route_break_edges": 0,
+            "step_recovery_edges": 0,
+            "uncredited_positive_candidate_edges": 1,
+            "route_fix_retention": 0.06223628691983123
+          },
+          "final_decision_reasons": {
+            "none": 59,
+            "tinySegment": 353,
+            "impliedSpeedHardSpike": 3,
+            "headingSpike": 533
+          },
+          "streaming_flags": {
+            "clean": 937,
+            "accelerationSpike": 11
+          },
+          "host_record_save_us_per_offered_event_median": 1.1581353576735225,
+          "latency_scope": "Host full Record/Isar/save wall time including instrumentation/I/O, not isolated algorithm or physical-phone latency"
+        }
+      }
+    },
+    "cycling/TuWienBike:all_28": {
+      "n_total": 28,
+      "common_eligible_n": 28,
+      "availability_transitions": {
+        "available->available": 28
+      },
+      "record_mode_changes": [],
+      "initial": {
+        "availability": {
+          "available": 28
+        },
+        "eligible_distance": {
+          "n": 28,
+          "n_nonzero_ref": 28,
+          "mae_m": 19.076352919061502,
+          "rmse_m": 35.02757635246658,
+          "signed_bias_m": -1.5372582659391532,
+          "mape_pct": 12.812234148206919,
+          "median_ape_pct": 6.034351763025372,
+          "rating": "Poor"
+        },
+        "fixed_common_eligible_distance": {
+          "n": 28,
+          "n_nonzero_ref": 28,
+          "mae_m": 19.076352919061502,
+          "rmse_m": 35.02757635246658,
+          "signed_bias_m": -1.5372582659391532,
+          "mape_pct": 12.812234148206919,
+          "median_ape_pct": 6.034351763025372,
+          "rating": "Poor"
+        },
+        "stored_all_distance_diagnostic": {
+          "n": 28,
+          "n_nonzero_ref": 28,
+          "mae_m": 19.076352919061502,
+          "rmse_m": 35.02757635246658,
+          "signed_bias_m": -1.5372582659391532,
+          "mape_pct": 12.812234148206919,
+          "median_ape_pct": 6.034351763025372,
+          "rating": "Poor"
+        },
+        "position": {
+          "n": 5784,
+          "offered": 5784,
+          "rmse_m": 5.766822770276803,
+          "mae_m": 4.334655039905075,
+          "p95_m": 11.716496281807729,
+          "max_m": 50.75898687768444
+        },
+        "common_position": {
+          "n": 5784,
+          "offered": 5784,
+          "rmse_m": 5.766822770276803,
+          "mae_m": 4.334655039905075,
+          "p95_m": 11.716496281807729,
+          "max_m": 50.75898687768444
+        },
+        "diagnostic": {
+          "counts": {
+            "raw_isar_fixes": 7028,
+            "decision_fixes": 7028,
+            "admitted_route_fixes": 2149,
+            "legacy_nonblackout_gap": 0,
+            "zero_freeze_edges": 10,
+            "native_stationary_edges": 0,
+            "route_break_edges": 0,
+            "step_recovery_edges": 0,
+            "uncredited_positive_candidate_edges": 10,
+            "route_fix_retention": 0.3057768924302789
+          },
+          "final_decision_reasons": {
+            "none": 2149,
+            "tinySegment": 3497,
+            "impliedSpeedHardSpike": 53,
+            "headingSpike": 1327,
+            "gpsSpeedHardSpike": 2
+          },
+          "streaming_flags": {
+            "clean": 6841,
+            "accelerationSpike": 186,
+            "headingSpike": 1,
+            "speedSpike": 2
+          },
+          "host_record_save_us_per_offered_event_median": 1.1516415412894596,
+          "latency_scope": "Host full Record/Isar/save wall time including instrumentation/I/O, not isolated algorithm or physical-phone latency"
+        }
+      },
+      "candidate": {
+        "availability": {
+          "available": 28
+        },
+        "eligible_distance": {
+          "n": 28,
+          "n_nonzero_ref": 28,
+          "mae_m": 18.703941218220862,
+          "rmse_m": 34.90770712015107,
+          "signed_bias_m": -1.9033223834729038,
+          "mape_pct": 12.349321360848561,
+          "median_ape_pct": 6.034351763025372,
+          "rating": "Poor"
+        },
+        "fixed_common_eligible_distance": {
+          "n": 28,
+          "n_nonzero_ref": 28,
+          "mae_m": 18.703941218220862,
+          "rmse_m": 34.90770712015107,
+          "signed_bias_m": -1.9033223834729038,
+          "mape_pct": 12.349321360848561,
+          "median_ape_pct": 6.034351763025372,
+          "rating": "Poor"
+        },
+        "stored_all_distance_diagnostic": {
+          "n": 28,
+          "n_nonzero_ref": 28,
+          "mae_m": 18.703941218220862,
+          "rmse_m": 34.90770712015107,
+          "signed_bias_m": -1.9033223834729038,
+          "mape_pct": 12.349321360848561,
+          "median_ape_pct": 6.034351763025372,
+          "rating": "Poor"
+        },
+        "position": {
+          "n": 5784,
+          "offered": 5784,
+          "rmse_m": 5.7952157760522045,
+          "mae_m": 4.366859060672892,
+          "p95_m": 11.53957340657228,
+          "max_m": 50.75898687768444
+        },
+        "common_position": {
+          "n": 5784,
+          "offered": 5784,
+          "rmse_m": 5.7952157760522045,
+          "mae_m": 4.366859060672892,
+          "p95_m": 11.53957340657228,
+          "max_m": 50.75898687768444
+        },
+        "diagnostic": {
+          "counts": {
+            "raw_isar_fixes": 7028,
+            "decision_fixes": 7028,
+            "admitted_route_fixes": 2145,
+            "legacy_nonblackout_gap": 0,
+            "zero_freeze_edges": 4,
+            "native_stationary_edges": 0,
+            "route_break_edges": 0,
+            "step_recovery_edges": 0,
+            "uncredited_positive_candidate_edges": 4,
+            "route_fix_retention": 0.3052077404667046
+          },
+          "final_decision_reasons": {
+            "none": 2145,
+            "tinySegment": 2579,
+            "impliedSpeedHardSpike": 48,
+            "headingSpike": 2254,
+            "gpsSpeedHardSpike": 2
+          },
+          "streaming_flags": {
+            "clean": 6841,
+            "accelerationSpike": 186,
+            "headingSpike": 1,
+            "speedSpike": 2
+          },
+          "host_record_save_us_per_offered_event_median": 1.1996584955799952,
+          "latency_scope": "Host full Record/Isar/save wall time including instrumentation/I/O, not isolated algorithm or physical-phone latency"
+        }
+      }
+    },
+    "cycling/TuWienBike:phase_masked": {
+      "n_total": 4,
+      "common_eligible_n": 4,
+      "availability_transitions": {
+        "available->available": 4
+      },
+      "record_mode_changes": [],
+      "initial": {
+        "availability": {
+          "available": 4
+        },
+        "eligible_distance": {
+          "n": 4,
+          "n_nonzero_ref": 4,
+          "mae_m": 2.4653239846857424,
+          "rmse_m": 3.3080095061183585,
+          "signed_bias_m": 1.9132657371374506,
+          "mape_pct": 5.529297799700955,
+          "median_ape_pct": 4.451251590432926,
+          "rating": "Moderate"
+        },
+        "fixed_common_eligible_distance": {
+          "n": 4,
+          "n_nonzero_ref": 4,
+          "mae_m": 2.4653239846857424,
+          "rmse_m": 3.3080095061183585,
+          "signed_bias_m": 1.9132657371374506,
+          "mape_pct": 5.529297799700955,
+          "median_ape_pct": 4.451251590432926,
+          "rating": "Moderate"
+        },
+        "stored_all_distance_diagnostic": {
+          "n": 4,
+          "n_nonzero_ref": 4,
+          "mae_m": 2.4653239846857424,
+          "rmse_m": 3.3080095061183585,
+          "signed_bias_m": 1.9132657371374506,
+          "mape_pct": 5.529297799700955,
+          "median_ape_pct": 4.451251590432926,
+          "rating": "Moderate"
+        },
+        "position": {
+          "n": 785,
+          "offered": 785,
+          "rmse_m": 4.948138064075838,
+          "mae_m": 3.8727427292163923,
+          "p95_m": 7.5781381481083985,
+          "max_m": 20.312485912689493
+        },
+        "common_position": {
+          "n": 785,
+          "offered": 785,
+          "rmse_m": 4.948138064075838,
+          "mae_m": 3.8727427292163923,
+          "p95_m": 7.5781381481083985,
+          "max_m": 20.312485912689493
+        },
+        "diagnostic": {
+          "counts": {
+            "raw_isar_fixes": 940,
+            "decision_fixes": 940,
+            "admitted_route_fixes": 60,
+            "legacy_nonblackout_gap": 0,
+            "zero_freeze_edges": 2,
+            "native_stationary_edges": 0,
+            "route_break_edges": 0,
+            "step_recovery_edges": 0,
+            "uncredited_positive_candidate_edges": 2,
+            "route_fix_retention": 0.06382978723404255
+          },
+          "final_decision_reasons": {
+            "none": 60,
+            "tinySegment": 578,
+            "impliedSpeedHardSpike": 4,
+            "headingSpike": 298
+          },
+          "streaming_flags": {
+            "clean": 929,
+            "accelerationSpike": 11
+          },
+          "host_record_save_us_per_offered_event_median": 1.4490407811637778,
+          "latency_scope": "Host full Record/Isar/save wall time including instrumentation/I/O, not isolated algorithm or physical-phone latency"
+        }
+      },
+      "candidate": {
+        "availability": {
+          "available": 4
+        },
+        "eligible_distance": {
+          "n": 4,
+          "n_nonzero_ref": 4,
+          "mae_m": 1.8671077769516362,
+          "rmse_m": 2.315872082937749,
+          "signed_bias_m": 1.3150834172047556,
+          "mape_pct": 4.187722240041837,
+          "median_ape_pct": 4.532853358151511,
+          "rating": "Good"
+        },
+        "fixed_common_eligible_distance": {
+          "n": 4,
+          "n_nonzero_ref": 4,
+          "mae_m": 1.8671077769516362,
+          "rmse_m": 2.315872082937749,
+          "signed_bias_m": 1.3150834172047556,
+          "mape_pct": 4.187722240041837,
+          "median_ape_pct": 4.532853358151511,
+          "rating": "Good"
+        },
+        "stored_all_distance_diagnostic": {
+          "n": 4,
+          "n_nonzero_ref": 4,
+          "mae_m": 1.8671077769516362,
+          "rmse_m": 2.315872082937749,
+          "signed_bias_m": 1.3150834172047556,
+          "mape_pct": 4.187722240041837,
+          "median_ape_pct": 4.532853358151511,
+          "rating": "Good"
+        },
+        "position": {
+          "n": 785,
+          "offered": 785,
+          "rmse_m": 5.009367004103285,
+          "mae_m": 3.934216703152169,
+          "p95_m": 7.586776586122672,
+          "max_m": 20.312485912689493
+        },
+        "common_position": {
+          "n": 785,
+          "offered": 785,
+          "rmse_m": 5.009367004103285,
+          "mae_m": 3.934216703152169,
+          "p95_m": 7.586776586122672,
+          "max_m": 20.312485912689493
+        },
+        "diagnostic": {
+          "counts": {
+            "raw_isar_fixes": 940,
+            "decision_fixes": 940,
+            "admitted_route_fixes": 59,
+            "legacy_nonblackout_gap": 0,
+            "zero_freeze_edges": 1,
+            "native_stationary_edges": 0,
+            "route_break_edges": 0,
+            "step_recovery_edges": 0,
+            "uncredited_positive_candidate_edges": 1,
+            "route_fix_retention": 0.0627659574468085
+          },
+          "final_decision_reasons": {
+            "none": 59,
+            "tinySegment": 349,
+            "impliedSpeedHardSpike": 3,
+            "headingSpike": 529
+          },
+          "streaming_flags": {
+            "clean": 929,
+            "accelerationSpike": 11
+          },
+          "host_record_save_us_per_offered_event_median": 1.4637587099581273,
+          "latency_scope": "Host full Record/Isar/save wall time including instrumentation/I/O, not isolated algorithm or physical-phone latency"
+        }
+      }
+    },
+    "cycling/TuWienBike:phase_code_native": {
+      "n_total": 10,
+      "common_eligible_n": 10,
+      "availability_transitions": {
+        "available->available": 10
+      },
+      "record_mode_changes": [],
+      "initial": {
+        "availability": {
+          "available": 10
+        },
+        "eligible_distance": {
+          "n": 10,
+          "n_nonzero_ref": 10,
+          "mae_m": 24.4849694065421,
+          "rmse_m": 37.963542754745994,
+          "signed_bias_m": -4.14729273046501,
+          "mape_pct": 14.459499259031292,
+          "median_ape_pct": 6.03292698103467,
+          "rating": "Poor"
+        },
+        "fixed_common_eligible_distance": {
+          "n": 10,
+          "n_nonzero_ref": 10,
+          "mae_m": 24.4849694065421,
+          "rmse_m": 37.963542754745994,
+          "signed_bias_m": -4.14729273046501,
+          "mape_pct": 14.459499259031292,
+          "median_ape_pct": 6.03292698103467,
+          "rating": "Poor"
+        },
+        "stored_all_distance_diagnostic": {
+          "n": 10,
+          "n_nonzero_ref": 10,
+          "mae_m": 24.4849694065421,
+          "rmse_m": 37.963542754745994,
+          "signed_bias_m": -4.14729273046501,
+          "mape_pct": 14.459499259031292,
+          "median_ape_pct": 6.03292698103467,
+          "rating": "Poor"
+        },
+        "position": {
+          "n": 2113,
+          "offered": 2113,
+          "rmse_m": 6.217290626986408,
+          "mae_m": 4.630195386817959,
+          "p95_m": 13.375425612396024,
+          "max_m": 50.75898687768444
+        },
+        "common_position": {
+          "n": 2113,
+          "offered": 2113,
+          "rmse_m": 6.217290626986408,
+          "mae_m": 4.630195386817959,
+          "p95_m": 13.375425612396024,
+          "max_m": 50.75898687768444
+        },
+        "diagnostic": {
+          "counts": {
+            "raw_isar_fixes": 2582,
+            "decision_fixes": 2582,
+            "admitted_route_fixes": 1017,
+            "legacy_nonblackout_gap": 0,
+            "zero_freeze_edges": 3,
+            "native_stationary_edges": 0,
+            "route_break_edges": 0,
+            "step_recovery_edges": 0,
+            "uncredited_positive_candidate_edges": 3,
+            "route_fix_retention": 0.39388071262587143
+          },
+          "final_decision_reasons": {
+            "none": 1017,
+            "tinySegment": 1169,
+            "impliedSpeedHardSpike": 23,
+            "headingSpike": 372,
+            "gpsSpeedHardSpike": 1
+          },
+          "streaming_flags": {
+            "clean": 2498,
+            "accelerationSpike": 83,
+            "headingSpike": 1,
+            "speedSpike": 1
+          },
+          "host_record_save_us_per_offered_event_median": 1.1673106766108279,
+          "latency_scope": "Host full Record/Isar/save wall time including instrumentation/I/O, not isolated algorithm or physical-phone latency"
+        }
+      },
+      "candidate": {
+        "availability": {
+          "available": 10
+        },
+        "eligible_distance": {
+          "n": 10,
+          "n_nonzero_ref": 10,
+          "mae_m": 24.202879508458842,
+          "rmse_m": 37.85065901363058,
+          "signed_bias_m": -4.42050956703918,
+          "mape_pct": 14.34805158059324,
+          "median_ape_pct": 6.03292698103467,
+          "rating": "Poor"
+        },
+        "fixed_common_eligible_distance": {
+          "n": 10,
+          "n_nonzero_ref": 10,
+          "mae_m": 24.202879508458842,
+          "rmse_m": 37.85065901363058,
+          "signed_bias_m": -4.42050956703918,
+          "mape_pct": 14.34805158059324,
+          "median_ape_pct": 6.03292698103467,
+          "rating": "Poor"
+        },
+        "stored_all_distance_diagnostic": {
+          "n": 10,
+          "n_nonzero_ref": 10,
+          "mae_m": 24.202879508458842,
+          "rmse_m": 37.85065901363058,
+          "signed_bias_m": -4.42050956703918,
+          "mape_pct": 14.34805158059324,
+          "median_ape_pct": 6.03292698103467,
+          "rating": "Poor"
+        },
+        "position": {
+          "n": 2113,
+          "offered": 2113,
+          "rmse_m": 6.2351829455792736,
+          "mae_m": 4.651433890613957,
+          "p95_m": 13.24976457318419,
+          "max_m": 50.75898687768444
+        },
+        "common_position": {
+          "n": 2113,
+          "offered": 2113,
+          "rmse_m": 6.2351829455792736,
+          "mae_m": 4.651433890613957,
+          "p95_m": 13.24976457318419,
+          "max_m": 50.75898687768444
+        },
+        "diagnostic": {
+          "counts": {
+            "raw_isar_fixes": 2582,
+            "decision_fixes": 2582,
+            "admitted_route_fixes": 1016,
+            "legacy_nonblackout_gap": 0,
+            "zero_freeze_edges": 1,
+            "native_stationary_edges": 0,
+            "route_break_edges": 0,
+            "step_recovery_edges": 0,
+            "uncredited_positive_candidate_edges": 1,
+            "route_fix_retention": 0.3934934159566228
+          },
+          "final_decision_reasons": {
+            "none": 1016,
+            "tinySegment": 939,
+            "impliedSpeedHardSpike": 22,
+            "headingSpike": 604,
+            "gpsSpeedHardSpike": 1
+          },
+          "streaming_flags": {
+            "clean": 2498,
+            "accelerationSpike": 83,
+            "headingSpike": 1,
+            "speedSpike": 1
+          },
+          "host_record_save_us_per_offered_event_median": 1.0974994707754981,
+          "latency_scope": "Host full Record/Isar/save wall time including instrumentation/I/O, not isolated algorithm or physical-phone latency"
+        }
+      }
+    },
+    "cycling/TuWienBike:phase_code_masked": {
+      "n_total": 10,
+      "common_eligible_n": 10,
+      "availability_transitions": {
+        "available->available": 10
+      },
+      "record_mode_changes": [],
+      "initial": {
+        "availability": {
+          "available": 10
+        },
+        "eligible_distance": {
+          "n": 10,
+          "n_nonzero_ref": 10,
+          "mae_m": 26.956559579081514,
+          "rmse_m": 44.55807642114469,
+          "signed_bias_m": -1.6876430038745796,
+          "mape_pct": 16.991318116187315,
+          "median_ape_pct": 6.03517539867682,
+          "rating": "Poor"
+        },
+        "fixed_common_eligible_distance": {
+          "n": 10,
+          "n_nonzero_ref": 10,
+          "mae_m": 26.956559579081514,
+          "rmse_m": 44.55807642114469,
+          "signed_bias_m": -1.6876430038745796,
+          "mape_pct": 16.991318116187315,
+          "median_ape_pct": 6.03517539867682,
+          "rating": "Poor"
+        },
+        "stored_all_distance_diagnostic": {
+          "n": 10,
+          "n_nonzero_ref": 10,
+          "mae_m": 26.956559579081514,
+          "rmse_m": 44.55807642114469,
+          "signed_bias_m": -1.6876430038745796,
+          "mape_pct": 16.991318116187315,
+          "median_ape_pct": 6.03517539867682,
+          "rating": "Poor"
+        },
+        "position": {
+          "n": 2093,
+          "offered": 2093,
+          "rmse_m": 5.869399091594435,
+          "mae_m": 4.3880406236950265,
+          "p95_m": 12.191971067181724,
+          "max_m": 50.75898687768444
+        },
+        "common_position": {
+          "n": 2093,
+          "offered": 2093,
+          "rmse_m": 5.869399091594435,
+          "mae_m": 4.3880406236950265,
+          "p95_m": 12.191971067181724,
+          "max_m": 50.75898687768444
+        },
+        "diagnostic": {
+          "counts": {
+            "raw_isar_fixes": 2558,
+            "decision_fixes": 2558,
+            "admitted_route_fixes": 1012,
+            "legacy_nonblackout_gap": 0,
+            "zero_freeze_edges": 3,
+            "native_stationary_edges": 0,
+            "route_break_edges": 0,
+            "step_recovery_edges": 0,
+            "uncredited_positive_candidate_edges": 3,
+            "route_fix_retention": 0.3956215793588741
+          },
+          "final_decision_reasons": {
+            "none": 1012,
+            "tinySegment": 1166,
+            "impliedSpeedHardSpike": 22,
+            "headingSpike": 357,
+            "gpsSpeedHardSpike": 1
+          },
+          "streaming_flags": {
+            "clean": 2477,
+            "accelerationSpike": 81,
+            "speedSpike": 1
+          },
+          "host_record_save_us_per_offered_event_median": 1.1295634383870223,
+          "latency_scope": "Host full Record/Isar/save wall time including instrumentation/I/O, not isolated algorithm or physical-phone latency"
+        }
+      },
+      "candidate": {
+        "availability": {
+          "available": 10
+        },
+        "eligible_distance": {
+          "n": 10,
+          "n_nonzero_ref": 10,
+          "mae_m": 26.67446968099826,
+          "rmse_m": 44.44065084257576,
+          "signed_bias_m": -1.9608598404487552,
+          "mape_pct": 16.879870437749265,
+          "median_ape_pct": 6.03517539867682,
+          "rating": "Poor"
+        },
+        "fixed_common_eligible_distance": {
+          "n": 10,
+          "n_nonzero_ref": 10,
+          "mae_m": 26.67446968099826,
+          "rmse_m": 44.44065084257576,
+          "signed_bias_m": -1.9608598404487552,
+          "mape_pct": 16.879870437749265,
+          "median_ape_pct": 6.03517539867682,
+          "rating": "Poor"
+        },
+        "stored_all_distance_diagnostic": {
+          "n": 10,
+          "n_nonzero_ref": 10,
+          "mae_m": 26.67446968099826,
+          "rmse_m": 44.44065084257576,
+          "signed_bias_m": -1.9608598404487552,
+          "mape_pct": 16.879870437749265,
+          "median_ape_pct": 6.03517539867682,
+          "rating": "Poor"
+        },
+        "position": {
+          "n": 2093,
+          "offered": 2093,
+          "rmse_m": 5.8885293883028496,
+          "mae_m": 4.409482075448941,
+          "p95_m": 12.08526510750275,
+          "max_m": 50.75898687768444
+        },
+        "common_position": {
+          "n": 2093,
+          "offered": 2093,
+          "rmse_m": 5.8885293883028496,
+          "mae_m": 4.409482075448941,
+          "p95_m": 12.08526510750275,
+          "max_m": 50.75898687768444
+        },
+        "diagnostic": {
+          "counts": {
+            "raw_isar_fixes": 2558,
+            "decision_fixes": 2558,
+            "admitted_route_fixes": 1011,
+            "legacy_nonblackout_gap": 0,
+            "zero_freeze_edges": 1,
+            "native_stationary_edges": 0,
+            "route_break_edges": 0,
+            "step_recovery_edges": 0,
+            "uncredited_positive_candidate_edges": 1,
+            "route_fix_retention": 0.3952306489444879
+          },
+          "final_decision_reasons": {
+            "none": 1011,
+            "tinySegment": 938,
+            "impliedSpeedHardSpike": 20,
+            "headingSpike": 588,
+            "gpsSpeedHardSpike": 1
+          },
+          "streaming_flags": {
+            "clean": 2477,
+            "accelerationSpike": 81,
+            "speedSpike": 1
+          },
+          "host_record_save_us_per_offered_event_median": 1.1996584955799952,
+          "latency_scope": "Host full Record/Isar/save wall time including instrumentation/I/O, not isolated algorithm or physical-phone latency"
+        }
+      }
+    }
+  },
+  "non_target_invariants": {
+    "steps": true,
+    "gps_raw_count": true,
+    "step_raw_count": true,
+    "step_sources": true,
+    "calories_kcal": true,
+    "xu_observations": true
+  },
+  "protected_payloads_opened": 0,
+  "running_distance_ground_truth": "UNAVAILABLE",
+  "changed_session_counts": {
+    "sessions": 123,
+    "distance": 123,
+    "moving_time": 83
+  },
+  "selection": {
+    "candidate": "GA-R1-C1 live/segment anchor input coherence, with startup fallback",
+    "decision": "SELECTED_ENGINEERING_CORRECTION_WITH_DISCLOSED_TRADEOFFS",
+    "reason": "Three functional/mathematical support regressions corrected without tuning; matched endpoint gains and adverse strata retained, not aggregate-only selection.",
+    "not_new_scientific_parameter_selection": true,
+    "integrated_full_benchmark": "PENDING one coordinated1752-session run after source checkpoint"
+  },
+  "checks": {
+    "focused_production_flags": "15/15 PASS incl3 new Record cases + WP12/SC-A4/GroupB contracts",
+    "full_flutter": "1110 PASS /6 SKIP /0 FAIL",
+    "analyzer": "0 issues",
+    "swift_parse": "step/motion plugins PASS; unchanged native source",
+    "receipt_integrity": "7/7 synthetic tamper/role/reference tests PASS",
+    "review": "Independent APPROVE after reproduced startup blocker corrected;3/3 independent Record tests and254/254 artifact/metric/Isar/worker verification"
+  },
+  "corrected_failed_invocations": [
+    "First focused run used default debug-location=true; recovery RED, straight case passed. Explicit production flags made both intended REDs reproduce (165 vs180m and0 vs5m).",
+    "Initial empty-live-segment variant lost legitimate startup lock\u2192first fix5m; independent RED, fallback corrected,3 regression cases now PASS.",
+    "Full regression repeated after genuine startup-source change, not to hide failure.",
+    "Unused copied fixture import warning removed; final analyzer0.",
+    "Receipt reader ResourceWarning fixed with context-managed stream; strict warning mode and7 tamper tests pass."
+  ],
+  "product_sha256": "3d6204f7e791a837ada3f85340e80668ed53bf2a49d31a47bc5a2087b0349047",
+  "coverage_note": "Integrated8 available\u2192partial and4 partial\u2192available; eligibility unchanged146 integrated/52 partial;1 partial Record mode indoor\u2192outdoor. No unavailable output counted as success."
+}

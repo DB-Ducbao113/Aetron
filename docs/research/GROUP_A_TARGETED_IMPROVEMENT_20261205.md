@@ -10,25 +10,39 @@ Measure distance MAPE/MAE/RMSE/signed bias, matched-reference position RMSE/P95/
 
 Implementation/review route: source-specific diagnosis → literature/compatibility → reference and mathematical reproduction → isolated component tests/matched comparison → dependency/regression review → affected1A → one final coordinated1A. The owner's detailed request supplies scope/criteria/authorization; no new product decisions or production approval are inferred.
 
-## Component comparison (pending diagnosis)
+## Component comparison
 
 | WP | Initial method | Diagnosed problem | Candidate | Original source | Component benchmark | Integrated benchmark | Decision |
 |---|---|---|---|---|---|---|---|
-| WP02/05/12 | Baseline live interim admission/edge/stillness policies; verified scopes locked | IN_PROGRESS: trace source decisions on fixed cohorts | Not selected | Existing screens reused; additional mechanism-specific review pending | Pending | Baseline coordinated receipt retained | Investigation active; no change adopted |
+| WP02 live | Existing kinematic/admission chain using UI snapshot geometry | Point geometry and capture interval have different anchors | GA-R1-C1 current active-segment input; genuine startup fallback | Existing Aetron orchestration and official CLLocation coordinate/timestamp contract | Three real-Record RED→GREEN; unchanged math/thresholds |254 matched Record/Isar/worker sessions; final full1A pending | Select engineering correction with trade-offs |
+| WP05 edge/gaps | Same Haversine and real-blackout non-credit | Unsupported gap chord used as predecessor bearing | Same C1 active-segment scope | Standard geometry and existing source-boundary contracts | First supported recovery5m restored; blackout still0m; startup5m preserved |254/254 worker agreement at1mm in both arms | Same C1 selection; no distance imputation |
+| WP05 measurement bias | Coordinate-displacement distance | Noise can inflate short edges; sampling/turns can shorten paths | Ranacher2016; Rawstorn2014 mechanism studies |10.1080/13658816.2015.1086924;10.1371/journal.pone.0093693 | Diagnostic studies supply no faithful fixed-parameter live admission replacement | No new accuracy experiment for non-operational candidates | DIAGNOSTIC_ONLY; no borrowed thresholds |
+| WP05 sparse gaps | Existing sparse source/timing policy | Missing intermediate direction/distance cannot be reconstructed from endpoints alone | Jiang2022 PDR/GNSS KF/FGO |10.1007/s10291-022-01260-0; official NOAA index | Blocked before implementation: actual per-step heading/stride, coefficient bundle and executable license unavailable | Not run; would cross GroupB ownership and W-only source domain | BLOCKED; keep existing policy, no synthetic gap meters |
+| WP12 GNSS stillness | Interim accepted-fix radii/speed; reported-zero freeze, sparse suppression, conditional Apple cue | Tiny labels and true freezes are different; no Apple observations in frozen cohorts | Existing source screens reused, no newly eligible GNSS-only classifier | Existing source cards and parameters unchanged | Distinct cue/label/freeze counts retained | No native cue effects falsely inferred; static3/3 remain0m | Retain interim limitations; no new threshold/model |
 
-## Before/after benchmark
+[23-field original-source/compatibility cards](group_a_r1_literature_20261205.json) · [Exact paired metrics, receipts, coverage and limits](group_a_r1_component_comparison_20261205.json).
+
+## Before/after benchmark (matched254 affected-session experiment)
 
 | Activity | Dataset | Initial result | Improved result | Difference | Coverage | Decision |
 |---|---|---|---|---|---|---|
-| walking | TuWienWalk | MAPE1.3470%; MAE2.0594m; RMSE2.7625m; bias+1.7956m | Pending | Pending | {'available': 10, 'partial_estimate': 0, 'unavailable': 0} | Baseline only |
-| walking | PedROAM | MAPE7.4769%; MAE54.2333m; RMSE56.4457m; bias+54.2333m | Pending | Pending | {'available': 4, 'partial_estimate': 0, 'unavailable': 0} | Baseline only |
-| walking | Caramaschi:integrated | MAPE15.3182%; MAE57.1909m; RMSE101.1324m; bias-30.4781m | Pending | Pending | {'available': 110, 'partial_estimate': 36, 'unavailable': 0} | Baseline only |
-| walking | Caramaschi:partial | MAPE21.1439%; MAE107.8772m; RMSE159.2723m; bias-107.1569m | Pending | Pending | {'available': 40, 'partial_estimate': 12, 'unavailable': 5} | Baseline only |
-| cycling | TuWienBike:phase_code_native | MAPE14.4595%; MAE24.4850m; RMSE37.9635m; bias-4.1473m | Pending | Pending | {'available': 10, 'partial_estimate': 0, 'unavailable': 0} | Baseline only |
-| cycling | TuWienBike:phase_code_masked | MAPE16.9913%; MAE26.9566m; RMSE44.5581m; bias-1.6876m | Pending | Pending | {'available': 10, 'partial_estimate': 0, 'unavailable': 0} | Baseline only |
-| cycling | TuWienBike:all_28 | MAPE12.8122%; MAE19.0764m; RMSE35.0276m; bias-1.5373m | Pending | Pending | {'available': 28, 'partial_estimate': 0, 'unavailable': 0} | Baseline only |
+| walking | TuWienWalk | MAPE1.3470%; MAE2.059m; RMSE2.762m; bias+1.796m | MAPE1.2724%; MAE2.270m; RMSE3.012m; bias+2.021m | -0.0746pp | n=10/10; Good | Improves |
+| walking | PedROAM | MAPE7.4769%; MAE54.233m; RMSE56.446m; bias+54.233m | MAPE7.4496%; MAE54.442m; RMSE56.920m; bias+54.442m | -0.0273pp | n=4/4; Moderate | Improves |
+| walking | Caramaschi:integrated | MAPE15.3182%; MAE57.191m; RMSE101.132m; bias-30.478m | MAPE15.7795%; MAE58.508m; RMSE101.356m; bias-32.952m | +0.4613pp | n=146/146; Poor | Adverse trade-off disclosed |
+| walking | Caramaschi:partial | MAPE21.1439%; MAE107.877m; RMSE159.272m; bias-107.157m | MAPE19.9956%; MAE101.817m; RMSE147.727m; bias-100.971m | -1.1483pp | n=52/57; Poor | Improves |
+| cycling | TuWienBike:phase_code_native | MAPE14.4595%; MAE24.485m; RMSE37.964m; bias-4.147m | MAPE14.3481%; MAE24.203m; RMSE37.851m; bias-4.421m | -0.1114pp | n=10/10; Poor | Improves |
+| cycling | TuWienBike:phase_code_masked | MAPE16.9913%; MAE26.957m; RMSE44.558m; bias-1.688m | MAPE16.8799%; MAE26.674m; RMSE44.441m; bias-1.961m | -0.1114pp | n=10/10; Poor | Improves |
+| cycling | TuWienBike:phase_native | MAPE5.5293%; MAE2.465m; RMSE3.308m; bias+1.913m | MAPE4.1877%; MAE1.867m; RMSE2.316m; bias+1.315m | -1.3416pp | n=4/4; Good | Improves |
+| cycling | TuWienBike:phase_masked | MAPE5.5293%; MAE2.465m; RMSE3.308m; bias+1.913m | MAPE4.1877%; MAE1.867m; RMSE2.316m; bias+1.315m | -1.3416pp | n=4/4; Good | Improves |
+| cycling | TuWienBike:all_28 | MAPE12.8122%; MAE19.076m; RMSE35.028m; bias-1.537m | MAPE12.3493%; MAE18.704m; RMSE34.908m; bias-1.903m | -0.4629pp | n=28/28; Poor | Improves |
 
-Exact initial metrics/support: [immutable coordinated1A receipt](benchmark_1a_coordinated_final_20261205.json). Investigation status is not a claim of improvement or scientific acceptance.
+Selection is not based on one aggregate score. C1 restores coherent capture support and excludes unsupported gap headings, fixes3 separate production behaviors, and improves Walking TU Wien/partial Caramaschi/Cycling distance endpoints. It also worsens integrated Caramaschi15.3182→15.7795% (MAE57.191→58.508m); combined eligible Caramaschi16.8482→16.8867%. Four integrated availability downgrades NET comprise8 available→partial plus4 partial→available, while eligible memberships146/52 and5 unavailable partial cases stay unchanged. One partial session changes indoor→outdoor through existing source lanes. No source profile/native pedometer distance is fabricated. These are disclosed adverse trade-offs, not a universal accuracy claim or a retuning opportunity.
+
+Position means the existing held/display marker at registered reference epochs, not retained-fix measurement error or a new estimator. On1535 common TU Wien Walking epochs RMSE2.9970→2.4552m and max19.765→16.913m; PedROAM RMSE16.7201→16.7217m. Across5784 common Cycling epochs RMSE5.7668→5.7952m and MAE4.3347→4.3669m worsen, P95 improves11.7165→11.5396m and max remains50.759m. No reference epochs are dropped. Exact strata/counts, valid-fix retention and full host recording/save time per offered event (includes instrumentation/Isar I/O, not isolated or phone latency) are in the receipt. Hervanta stationary false distance stays0/0/0m. ULISS is retained as an unchanged non-target guard, with no new scope/accuracy claim. Running ground truth remains UNAVAILABLE.
+
+The correction preserves scientific implementations/parameters, not every GNSS-derived outcome. Expected targeted differences include admitted sets, distance/speed/moving support, gap/turn/recovery behavior, marker/reconstruction knots, coverage and GNSS-driven lane/mode outcomes. Raw custody, step counts/source authority, native distance exclusivity and locked mathematics remain invariant. The source timing relationship is supported by [Apple capture timestamp](https://developer.apple.com/documentation/corelocation/cllocation/timestamp) and [coordinate contract](https://developer.apple.com/documentation/corelocation/cllocation/coordinate); this is an application input-consistency repair, not a newly published filter or new covariance model.
+
+Before publication of source, full Flutter1110 pass/6 skip/0 fail, analyzer0, Swift parsePASS,15 affected production-flag contracts and7 receipt-tamper tests pass; independent review approves product and confirms actual254 Isar readbacks/worker agreements in both arms. The original startup-empty variant was rejected and corrected before adoption. One coordinated full1A is still pending.
 
 ## Diagnosis checkpoint (GA-R1-0)
 

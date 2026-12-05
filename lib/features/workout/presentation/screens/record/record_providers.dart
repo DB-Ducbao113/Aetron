@@ -1642,7 +1642,11 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     final legacyDecision = _trackingEngine.evaluateGpsUpdate(
       position: position,
       activityType: state.activityType,
-      routePoints: state.routePoints,
+      // Admission geometry must share the live anchor's capture support.
+      // UI snapshots can lag several fixes; a gap chord is not a prior leg.
+      routePoints: _gpsPipeline.routeSegments.isEmpty
+          ? state.routePoints
+          : _gpsPipeline.routeSegments.last,
       currentLatLng: state.currentLatLng,
       distanceAnchorPoint: _distanceAnchorPoint,
       lastAcceptedPositionTime: _lastAcceptedPositionTime,
