@@ -6,7 +6,7 @@
     "path": "docs/research/global_system_dataset_coverage.tsv",
     "blob_sha": "711255076d29d3230516a006463a2b086644f3ac"
   },
-  "status": "catalogue_prepared_payloads_not_provisioned",
+  "status": "catalogue_expanded_payloads_not_provisioned",
   "rules": [
     "Reuse historical sources for development, regression or clearly labeled exposed evaluation only; do not reclassify as independent automatically.",
     "Candidates are not approved held-out members; resolve rights, version, digest, observed input fields, ground truth and exposure/group overlap before assignment.",
@@ -407,6 +407,132 @@
       "reference": "wheel/measured corridor and independently marked door crossings, manual steps",
       "scope": "indoor W/R distance and both directions of source switching; weak GPS outdoors",
       "blocker": "requires owner physical collection; no synthetic substitution"
+    },
+    {
+      "id": "IPIN2021_TRACK3",
+      "priority": 1,
+      "url": "https://zenodo.org/records/5948678",
+      "doi": "10.5281/zenodo.5948678",
+      "role": "candidate_unassigned",
+      "observations": "105 training, 20 validation, 3 blind evaluation logs; 80 single-floor indoor and 10 outdoor training logs plus other categories",
+      "reference": "author scene categories and 82 sparse evaluation checkpoints in three GT CSVs",
+      "scope": "scene classification where independently supported; indoor/outdoor stress",
+      "archive": {
+        "name": "2021_IPIN_Competition_Track03.zip",
+        "size": "294.4 MB",
+        "publisher_md5": "9c15e88766bf6044b6b80537ae3b7f3d"
+      },
+      "blocker": "license, exact channels, scene boundaries, exposure and file-level eligibility not yet verified; floor transitions are not indoor/outdoor transitions; sparse checkpoints cannot be treated as continuous distance truth"
+    },
+    {
+      "id": "IPIN2023_TRACK3",
+      "priority": 2,
+      "url": "https://zenodo.org/records/8362205",
+      "role": "candidate_unassigned",
+      "observations": "54 training, 4 validation, 2 blind scoring trials",
+      "reference": "two ground-truth CSVs",
+      "scope": "indoor navigation stress; classification only for documented scene labels",
+      "blocker": "archive and scene labels/coverage, license and device groups unverified"
+    },
+    {
+      "id": "IPIN2025_TRACK3",
+      "priority": 1,
+      "url": "https://zenodo.org/records/17087349",
+      "role": "candidate_unassigned",
+      "observations": "smartphone GNSS, inertial, magnetic, pressure and radio signals per publisher metadata",
+      "reference": "competition positioning reference, check independent context labels",
+      "scope": "sensor-rich navigation stress, potential classification",
+      "archive": {
+        "name": "2025_IPIN_Competition_Track03.zip",
+        "size": "148.3 MB",
+        "publisher_md5": "e2d7c6101e9565d857abf228d52c93f4"
+      },
+      "blocker": "metadata only; full page access failed, archive/license/labels unverified"
+    },
+    {
+      "id": "IDOL_CMU",
+      "priority": 1,
+      "url": "https://zenodo.org/records/4484093",
+      "doi": "10.5281/zenodo.4484093",
+      "role": "candidate_unassigned",
+      "platform": "iPhone 8",
+      "observations": "20+ hours indoor walking, 15 users, 3 buildings; 100 Hz iPhone accelerometer/gyroscope/magnetometer/orientation",
+      "reference": "Kaarta Stencil LiDAR-VI SLAM synchronized processedPos; indoor scene",
+      "scope": "indoor-only classification recall and IMU-related component evaluation; no native pedometer/GNSS efficacy",
+      "archives": [
+        {
+          "name": "building1.zip",
+          "publisher_md5": "4e676daf04e1b3db2646af34f68cd487"
+        },
+        {
+          "name": "building2.zip",
+          "publisher_md5": "1ced63665db2c5dffc014f97d6efe66e"
+        },
+        {
+          "name": "building3.zip",
+          "publisher_md5": "ed0743f9fb3dbc05938713eba266231a"
+        }
+      ],
+      "blocker": "license, archive, participant overlap and feature compatibility to verify; never score two-class accuracy on indoor-only set as full classification"
+    },
+    {
+      "id": "WUDATASET",
+      "priority": 1,
+      "url": "https://github.com/Kyson9/WUDataset-ds",
+      "role": "candidate_unassigned",
+      "platform": "Android",
+      "observations": "original 120 trajectories, 28 participants, >40 km, 200 Hz phone IMU, slow/normal walk and running; released subset only",
+      "reference": "Vicon indoor, LiDAR-SLAM outdoor local trajectories",
+      "scope": "IMU-based distance/feature evaluation only where input contract supports; not GNSS/native pedometer accuracy",
+      "license": "MIT per author README",
+      "blocker": "public subset size/labels and associated paper not verified, no archive bytes obtained; no absolute GNSS"
+    },
+    {
+      "id": "ZHU_IO_2019",
+      "priority": 2,
+      "url": "https://doi.org/10.3390/s19040786",
+      "role": "candidate_unassigned",
+      "platform": "Android",
+      "observations": "58 scenarios, four handset models, user-updated transition labels",
+      "reference": "manually marked indoor/outdoor events",
+      "scope": "classification and transition if accessible and source inputs match",
+      "blocker": "no verified public data download; not count as ready"
+    },
+    {
+      "id": "BIKE_SAFE_V2",
+      "priority": 3,
+      "url": "https://doi.org/10.17632/3j9yh8znj4.2",
+      "role": "diagnostic_candidate",
+      "platform": "Android",
+      "observations": "handlebar phone GPS timestamp, latitude, longitude, speed; accelerometer/gyro/magnetometer",
+      "reference": "no independent distance or position truth documented",
+      "scope": "cycling replay robustness only",
+      "license": "CC BY 4.0",
+      "blocker": "no reported accuracy field in GPS CSV; do not invent; no distance accuracy scoring"
+    },
+    {
+      "id": "FITREC",
+      "priority": 3,
+      "url": "https://cseweb.ucsd.edu/~jmcauley/datasets/fitrec.html",
+      "role": "diagnostic_candidate",
+      "observations": "real workout GPS, speed and sport type",
+      "reference": "no verified independent reference distance",
+      "scope": "long-session robustness where recorded inputs match",
+      "blocker": "rights, archive, provenance and quality fields unverified; no MAPE accuracy claims"
     }
-  ]
+  ],
+  "latest_search": {
+    "date": "2026-12-05",
+    "new_entries": [
+      "IPIN2021_TRACK3",
+      "IPIN2023_TRACK3",
+      "IPIN2025_TRACK3",
+      "IDOL_CMU",
+      "WUDATASET",
+      "ZHU_IO_2019",
+      "BIKE_SAFE_V2",
+      "FITREC"
+    ],
+    "notes": "Public source metadata and selected author documentation checked; no new archive bytes or independent membership verified. WHU driving-only dataset excluded as non-fitness; Running GNSS paired phone+independent reference gap persists."
+  }
 }
