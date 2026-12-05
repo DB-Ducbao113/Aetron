@@ -1,0 +1,17 @@
+{
+  "task": "Owner requirement adoption and exclusive ownership",
+  "base": "02bcc640f94000d2f9ce83b5a50787e4ee803b1b",
+  "owner_request_sha256": "3b0cc7dc9eac0144b4ad8004b5580afe83daf6f81df4cc39b770dd610ad4d85b",
+  "checks": {
+    "request_verbatim_preserved": true,
+    "explicit_supersession": true,
+    "A_B_C_parameter_process": true,
+    "exclusive_documentation_owners": true,
+    "product_and_history_unchanged": true
+  },
+  "runtime_pin": "5ce3e8404de5d2a4ab85b13097134c138ec90552",
+  "status": "GOVERNANCE_ADOPTED_IMPLEMENTATION_DELIVERABLES_IN_PROGRESS",
+  "benchmark_1b": "SEALED",
+  "benchmark_2": "NOT TESTED",
+  "main_or_deployment_authorized": false
+}

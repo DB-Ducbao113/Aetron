@@ -1,5 +1,20 @@
 # Aetron Core Engine — Multi-Agent Execution Coordination & Task Lock Board
 
+## Current owner update — documentation and Group D refinement (2026-12-05)
+
+This newer section supersedes stale historical ownership/parameter-ban wording below. Current base `02bcc64`, executable `5ce3e84`. Shared working changes outside this task remain excluded. Agents use the isolated `/private/tmp/aetron-updated-research-20261205` checkout; root alone stages, integrates and pushes. Source/parameter changes require an explicit justified protocol before edits.
+
+| Task | Status | Exclusive owner | Owned files / boundary |
+|---|---|---|---|
+| UR-0 | DONE | root | Governing update, verbatim requirements, board/status; publish first checkpoint |
+| UR-L | IN_PROGRESS | literature agent | `ALGORITHM_SELECTION_COMPARISON.md`, `updated_literature_evidence_20261205.json`; original author comparisons/results, no shared registry edits |
+| UR-A | IN_PROGRESS | traceability A agent | `code_traceability/wp01_06.json` only; actual WP-01–06 selected/interim/implemented diagnostic methods and call chains |
+| UR-BC | IN_PROGRESS | traceability B/C agent | `code_traceability/wp07_14.json` only; actual WP-07–14 selected/interim/implemented diagnostic methods and call chains |
+| UR-D | IN_PROGRESS | root | WP-15/16 trace data; parameter-refinement register, mandatory matrix/flow generation and validation; updated Group D assessment and targeted/parameter registries |
+| UR-R | PENDING | independent reviewer after authoring | Read-only evidence/anchor/protocol review; root resolves/integrates |
+
+No authoring agent edits another owner's files. The literature agent coordinates source IDs/claims through root; root serializes shared documentation and remote publication. A–C remain closed except a specifically justified opportunity/defect. Benchmark 1B SEALED, Benchmark 2 NOT TESTED; no final freeze/main/deployment.
+
 **Last updated:** 2026-12-05 08:46 +07:00
 **Integration branch:** `ekf`
 **Baseline SHA (`BASE` for Benchmark 1A `pre` arm):** `406d701f449913e56cd2f76d2ded38057671e0d3` (`32fc021` is an ancestor)

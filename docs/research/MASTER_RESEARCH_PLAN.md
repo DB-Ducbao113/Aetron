@@ -1,5 +1,7 @@
 # AETRON — Research-Driven Core Engine Master Plan
 
+**Governing owner update — 2026-12-05:** The previous absolute prohibition on parameter adjustment is superseded by [the updated requirements](UPDATED_RESEARCH_REQUIREMENTS_20261205.md). Permit (A) original parameters, (B) another compatible publication's parameters, or (C) explicitly labeled Aetron adaptation with diagnosis, justified search range, predefined controlled protocol, unchanged baseline, matched development-selection/validation support where feasible, sensitivity/regression/dependency checks and reproducible receipts. Original-method reproduction still preserves original values; adaptations must not claim exact reproduction. Earlier no-fit/no-tune statements below remain historical and do not override this update. No arbitrary adjustment, predetermined-MAPE optimization, protected Benchmark 1B use or tuning on physical data later claimed independent. Consolidate completed A–C evidence without automatic reopening; apply the update to Group D. Final freeze, main merge and production require owner authorization.
+
 **Research direction:** Context-Aware Recursive Bayesian Estimation for Indoor and Outdoor Activity Tracking  
 **Hướng nghiên cứu:** Ước lượng Bayes đệ quy nhận biết ngữ cảnh cho theo dõi hoạt động trong nhà và ngoài trời.  
 **Thesis title (unchanged):** A Mobile Fitness Tracking Application for Indoor and Outdoor Activities  
@@ -128,6 +130,8 @@ Use the [current findings disposition](SCIENTIFIC_PARAMETER_PROVENANCE_REMEDIATI
 **VN:** Aetron tự xác lập tiêu chí chọn thuật toán, lựa chọn cấu hình theo môn và thiết kế sự kết hợp giữa các tầng. Sau khi tích hợp cấu hình ban đầu, dùng Benchmark 1A để xác định chỉ số yếu, truy nguyên và thay thế/cải tiến có mục tiêu. Không xem 35 nhóm lịch sử là 35 lỗi hoặc 35 thuật toán bắt buộc thay. Phân biệt thiết kế hệ thống với hệ số đo lường thiếu căn cứ; giữ nguyên bằng chứng và giới hạn, không tự fit/tune. Chưa mở Benchmark 1B khi chưa freeze.
 
 ### Binding source-fidelity rule (owner clarification)
+
+**Current interpretation:** Source traceability, original reference values and honest fidelity labels remain binding. The later owner update above supersedes this section's historical absolute parameter-change ban. Verified Aetron adaptations follow the controlled A/B/C process and preserve original results and unsuccessful experiments separately.
 
 Aetron owns the system design: requirements, architecture, component selection, combinations, mode dispatch, interfaces, source ownership, data transport, clock validation, storage, presentation, fallback orchestration, and evaluation criteria. These choices need engineering rationale and appropriate integration tests, not a single paper prescribing the entire system.
 
