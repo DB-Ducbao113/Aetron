@@ -4,14 +4,24 @@ import {
 } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import { computeCanonicalMetrics } from "./index.ts";
 
-const fixtures = JSON.parse(
-  await Deno.readTextFile(
-    new URL(
-      "../../../../test/fixtures/adaptive_canonical_dart.json",
-      import.meta.url,
+const fixtures = [
+  ...JSON.parse(
+    await Deno.readTextFile(
+      new URL(
+        "../../../../test/fixtures/adaptive_canonical_dart.json",
+        import.meta.url,
+      ),
     ),
   ),
-);
+  ...JSON.parse(
+    await Deno.readTextFile(
+      new URL(
+        "../../../../test/fixtures/adaptive_record_dart.json",
+        import.meta.url,
+      ),
+    ),
+  ),
+];
 const run = (fixture: typeof fixtures[number], weight = 200) =>
   computeCanonicalMetrics({
     workout: fixture.workout,

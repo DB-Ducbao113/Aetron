@@ -49,6 +49,11 @@ class OneEuroParameters {
   };
 }
 
+// Common development configuration selected by the registered multi-dataset
+// grid. Author defaults remain the constructor defaults above. See the
+// calibration receipt; this is not independent accuracy acceptance.
+const aetronOneEuroParameters = OneEuroParameters(minCutoff: 0.25);
+
 class OneEuroFilter {
   OneEuroFilter({
     double frequency = 1,

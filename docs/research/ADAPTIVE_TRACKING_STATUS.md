@@ -18,8 +18,8 @@ the earlier source-blocker notes below are historical, not a stop-work gate.
 
 Concurrent checkpoint `f413da4` added a fully specified Tracelet software
 Kalman baseline. It was fast-forwarded without changing other agents' work;
-retain it and its runtime selector for comparison. Its report explicitly leaves
-fitness-specific evaluation and external vector parity open. The One Euro
+retain it as an explicit comparator. The current selector follows the updated One Euro fallback directive; see the calibration checkpoint below. Its report explicitly leaves
+fitness-specific evaluation open; subsequent synchronized source-vector tests verify the software port. The One Euro
 checkpoint adds a verified configurable alternative; it does not silently remove
 the newly published baseline or declare independent selection from calibration.
 
@@ -54,16 +54,16 @@ sets agree to 1e-12; ordering/reset/invalid-input checks also pass (3 Dart tests
 | ID | Observable requirement / acceptance | Work unit / status |
 |---|---|---|
 | REQ-01 | Changes preserve main, ekf and existing uncommitted work | Isolation COMPLETE |
-| REQ-02 | Preserve selected filtering mathematics; calibrate documented parameters on development data | One Euro fallback selected; full scalar port VERIFIED; calibration pending |
+| REQ-02 | Preserve selected filtering mathematics; calibrate documented parameters on development data | One Euro source/port VERIFIED; shared 0.25/0/1 development calibration and runtime integration complete |
 | REQ-03 | Invalid GPS/count/timestamp/accuracy inputs and duplicates cannot add distance | Native boundary and existing GPS validation checks pending |
 | REQ-04 | Client and worker use one explicit Haversine radius and metre convention | VERIFIED: worker matches the installed Dart Geolocator sphere |
-| REQ-05 | Walking/running use native steps and optional native metre distance | Native acquisition and Record source selection VERIFIED; metre-distance consumption/finalization still pending |
-| REQ-06 | Android distance needs mode-specific published calibration; cycling never uses steps | No running coefficient invented; unavailable contract pending |
-| REQ-07 | Environment has indoor/outdoor/uncertain, with available, sourced/calibrated inputs | Rule source/input audit pending |
-| REQ-08 | Each interval has at most one distance authority; no retroactive handover credit or gap chord | Existing ownership audit and regression pending |
-| REQ-09 | Pause/resume, delayed/restarted sensors and missing measurement preserve explicit coverage | Lifecycle regressions pending |
-| REQ-10 | Live/final/UI/local/cloud/worker metrics agree | Integration pending |
-| REQ-11 | Code verification uses deterministic vectors and edge cases | Native/geometry/ownership checks pending; no full paper reproduction |
+| REQ-05 | Walking/running use native steps and optional native metre distance | Native acquisition and Record source selection VERIFIED; metre-distance consumption/finalization and interval custody VERIFIED |
+| REQ-06 | Android distance needs mode-specific published calibration; cycling never uses steps | No coefficient invented; unsupported Android and Cycling motion distance explicitly unavailable |
+| REQ-07 | Environment has indoor/outdoor/uncertain, with available, sourced/calibrated inputs | Corroborated tri-state rule source/input audit complete; magnitude calibration rejected, iOS thresholds uncalibrated |
+| REQ-08 | Each interval has at most one distance authority; no retroactive handover credit or gap chord | Exclusive ledger, handover/gap/duplicate/pause regressions VERIFIED |
+| REQ-09 | Pause/resume, delayed/restarted sensors and missing measurement preserve explicit coverage | Capture-span, delayed/reset and pause/resume code regressions VERIFIED |
+| REQ-10 | Live/final/UI/local/cloud/worker metrics agree | Actual Record/final/Isar/JSON/worker parity VERIFIED; hosted/device verification remains pending |
+| REQ-11 | Code verification uses deterministic vectors and edge cases | Native/geometry/ownership/source vectors VERIFIED; no full paper reproduction |
 | REQ-12 | System evaluation reports error, classification, latency, coverage and duplicate distance without tuning | BLOCKED until selected pipeline and eligible evaluation roster exist |
 | REQ-13 | Physical evaluation uses independently measured distance/steps/transition times | NOT TESTED; collection protocol/tooling pending |
 | REQ-14 | Every checkpoint includes actual checks, limitations and verified remote commit | Required throughout |
@@ -300,3 +300,15 @@ The [480-configuration magnitude/light development search](ADAPTIVE_ENVIRONMENT_
 [Contract and verification](ADAPTIVE_CANONICAL_CONTRACT.md) · [bounded security review](ADAPTIVE_CANONICAL_SECURITY.md). Walking/Running/Cycling Record totals now come from one compact source ledger. Native batches require actual capture spans, reject cross-epoch/pause/late/duplicate support and preserve measured zero. Unsupported Android pedestrian distance and Cycling motion distance stay unavailable. Environment remains separate from source eligibility.
 
 The finalizer freezes distance, elapsed-active milliseconds, rates, steps, existing calorie/profile result and availability into `audit.adaptive_tracking`. Actual Dart → remote JSON → worker tests preserve all scalars despite later profile changes; malformed claims fail `ADAPTIVE_CANONICAL_INVALID` without another distance calculation. The real host Isar round-trip and Record native replay pass. Worker/shared 174 pass. Final post-review standard Flutter: **1051 pass / 6 skip / 0 fail**; `flutter analyze --no-pub`: **no issues**. Logs `/private/tmp/aetron-canonical-flutter-final.log` and `/private/tmp/aetron-canonical-analyze.log`. Independent review APPROVE is limited to code/integration, not sensor accuracy, hosted authorization or release.
+
+## One Euro development selection and single GPS geometry
+
+[Source, exact parameters, search, results and limits](ADAPTIVE_GPS_CALIBRATION.md). Original min/beta/derivative cutoff is 1/0/1; one shared development selection is **0.25/0/1** after the 90-point grouped multi-dataset grid. Tracelet is preserved as an explicit comparator. One Euro mathematical structure is unchanged. Record now uses its filtered geometry for Haversine distance and display, then the same exclusive ledger result through storage/worker.
+
+Distance MAE improves over author defaults on four development sources, while positional RMSE, derived corner error and coarse response lag regress on some RTK sources. Those negative results are retained. Running has 88 GPS-bearing traces but no independent distance truth; no accuracy claim is made. Environment magnitude transfer remains rejected. No final-test tuning, Benchmark 1A, independent-system accuracy, field completion or production deployment is claimed. Final standard regression (`--exclude-tags external-data`): **1058 passed, 6 skipped, 0 failed**; worker/shared: **177 passed, 0 failed**; analyzer: **no issues**. Logs `/private/tmp/aetron-one-euro-flutter-final.log`, `/private/tmp/aetron-one-euro-worker-final.log`, `/private/tmp/aetron-one-euro-analyze-final.log`. Independent review APPROVE `/private/tmp/aetron-gps-review/05-code-review.md` independently verified hashes, grouping/ranking, selected/default metrics on 77 validation traces and the route-geometry defect fix. Existing external-data baseline failures remain documented, not silently converted to passes.
+
+### Outstanding evaluation limits at this handoff
+
+- The current audited local sources are exposed development/scoped analysis units; their calibration results cannot become independent test results by renaming them. A compatible frozen independent roster/adapters and source custody remain required for the separately owned System Benchmark. No new independent scoring was run here.
+- iOS magnetic thresholds remain uncalibrated; with unavailable optical/GNSS-status inputs the selected rule classifier can remain Uncertain. No weak-GPS Indoor rule or magnitude threshold from the rejected experiment is installed. Android native steps have no validated distance model; Cycling motion distance is unavailable.
+- Physical wheel/manual-step/transition recordings and sensor-to-screen latency are still NOT TESTED. The existing field protocol and empty template remain ready; no synthetic fixture replaces them. No production merge, deployment or device accuracy acceptance.

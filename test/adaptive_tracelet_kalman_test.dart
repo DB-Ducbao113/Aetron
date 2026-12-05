@@ -202,10 +202,14 @@ void main() {
     });
 
     test(
-      'live Walking, Running and Cycling choose identical reference code',
+      'explicit Tracelet comparator retains identical reference code for all modes',
       () {
         for (final activity in ['Walking', 'Running', 'Cycling']) {
-          final service = GpsSmoothingService.forActivity(activity);
+          final service = GpsSmoothingService(
+            algorithm: GpsFilterAlgorithm.traceletCv,
+            enableGnssCorrection: false,
+            enableShadowMode: false,
+          );
           expect(service.algorithmName, 'tracelet_cv_kalman_0f392370');
           final first = service.smoothAcceptedPoint(
             activityType: activity,

@@ -136,6 +136,77 @@ void main() {
   });
 
   testWidgets(
+    'Record uses the filtered GPS geometry for canonical distance and display',
+    (tester) async {
+      for (final (count, longitudeStep, speed) in [
+        (2, .00004, 4.0),
+        (5, .0001, 12.0),
+      ]) {
+        final wallStart = tester.binding.clock.now();
+        Duration elapsed() => tester.binding.clock.now().difference(wallStart);
+        DateTime now() => origin.add(elapsed());
+        final observations = await _replay(
+          tester,
+          {
+            'id': 'W05-adaptive-filtered-ledger',
+            'mode': 'Cycling',
+            'events': [
+              {'kind': 'start_gps', 'receipt_ms': 0},
+              for (var i = 0; i < count; i++)
+                {
+                  'kind': 'gps',
+                  'receipt_ms': 100 + i * 1000,
+                  'capture_ms': 100 + i * 1000,
+                  'lat': 10.0,
+                  'lon': 106.0 + i * longitudeStep,
+                  'hacc_m': 4.0,
+                  'speed_ms': speed,
+                },
+              {'kind': 'stop', 'receipt_ms': 5000},
+            ],
+          },
+          origin,
+          defaults,
+          now,
+          elapsed,
+        );
+        final worker = observations['worker_input'] as _Row;
+        final claim =
+            (worker['workout'] as _Row)['client_research_result_json'] as _Row;
+        final audit = claim['audit'] as _Row;
+        final route = claim['filtered_route'] as List;
+        var geometryMeters = 0.0;
+        for (final segment in route.cast<List>()) {
+          for (var i = 1; i < segment.length; i++) {
+            final a = segment[i - 1] as Map, b = segment[i] as Map;
+            geometryMeters += Geolocator.distanceBetween(
+              (a['lat'] as num).toDouble(),
+              (a['lng'] as num).toDouble(),
+              (b['lat'] as num).toDouble(),
+              (b['lng'] as num).toDouble(),
+            );
+          }
+        }
+        final snapshot = audit['adaptive_tracking'] as _Row;
+        expect(snapshot['distance_m'], greaterThan(0));
+        expect(snapshot['distance_m'], closeTo(geometryMeters, 1e-6));
+        expect(
+          snapshot['distance_m'],
+          lessThan(
+            Geolocator.distanceBetween(
+              10,
+              106,
+              10,
+              106 + (count - 1) * longitudeStep,
+            ),
+          ),
+        );
+        _writeCanonicalRecordFixture(worker);
+      }
+    },
+  );
+
+  testWidgets(
     'Record credits native capture spans once and saves the same canonical total',
     (tester) async {
       final wallStart = tester.binding.clock.now();
@@ -183,6 +254,7 @@ void main() {
       final snapshot = (claim['audit'] as _Row)['adaptive_tracking'] as _Row;
       expect(snapshot['distance_m'], 2);
       expect(snapshot['distance_availability'], 'partial_estimate');
+      _writeCanonicalRecordFixture(worker);
     },
   );
 
@@ -1514,4 +1586,19 @@ class _Sessions implements WorkoutRepository {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+final _canonicalRecordFixtures = <_Row>[];
+void _writeCanonicalRecordFixture(_Row worker) {
+  final output = Platform.environment['AETRON_CANONICAL_RECORD_OUTPUT'];
+  if (output == null) return;
+  final workout = worker['workout'] as _Row;
+  final claim = workout['client_research_result_json'] as _Row;
+  _canonicalRecordFixtures.add({
+    ...worker,
+    'expected_snapshot': (claim['audit'] as _Row)['adaptive_tracking'],
+  });
+  File(output).writeAsStringSync(
+    '${const JsonEncoder.withIndent('  ').convert(_canonicalRecordFixtures)}\n',
+  );
 }

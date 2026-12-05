@@ -81,3 +81,9 @@ Canonical totals, availability and the frozen profile/calorie snapshot must
 survive live → final → Isar → Supabase → worker without a second calculation.
 Deterministic synthetic fixtures prove these contracts only. No deployment or
 independent/field result is claimed until those separate gates are actually run.
+
+## GPS replay membership and split — recorded before score
+
+The new Dart component search uses the already exposed `global_system_search/confirm` input manifest and requires all three input/reference SHA-256s to match. Masked duplicates are excluded. Only actual GPS channels enter filtering; Running SHL without distance truth contributes causal behavior only. Group IDs come from the retained reference manifest. Within each source with at least two groups, sort group IDs, take the first floor(2N/3) for fit and remaining groups for development validation. Single-group PedROAM/Hervanta are diagnostic only. Each physical group has equal weight before dataset aggregation. The component is not Record or a whole-system benchmark; native observations and unavailable truth endpoints are not fabricated.
+
+Secondary RTK diagnostics are defined after the primary development selection and cannot retune it: truth-derived turn centers use a 5-second arm on each side, at least 5 m per arm and a turn of at least 30 degrees; report position RMSE at those centers. Estimate trajectory phase lag over integer offsets -5..5 seconds using moving truth (>=1 m/s), nearest RTK samples within 0.5 s, common eligible outputs for all offsets, and at least 20 observations. This is coarse trace response, not measured sensor-to-screen latency; RTK/GPS adapter alignment can affect it. No surveyed corner radius or device receipt/display timestamps are invented.

@@ -2271,18 +2271,25 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     }
     final displayRoutePoint = shouldBreakRouteForDisplay
         ? routeCandidate
+        : _gpsSmoothingService.algorithm == GpsFilterAlgorithm.oneEuro &&
+              !shouldAddDistance
+        ? state.smoothedCurrentLatLng ?? smoothingUpdate.smoothedPoint
         : smoothingUpdate.smoothedPoint;
 
-    // Append to mutable GpsPipeline buffer O(1)
-    _gpsPipeline.appendAcceptedSegment(
-      routeCandidate: routeCandidate,
-      displayRoutePoint: displayRoutePoint,
-      shouldBreakRouteForDisplay: shouldBreakRouteForDisplay,
-      gpsGapDurationSec: gpsGapDurationSec,
-      shouldAppendSmoothedPoint: smoothingUpdate.shouldAppendRoutePoint,
-    );
-
-    var distanceDelta = shouldAddDistance ? segmentMeters : 0.0;
+    // The selected causal filter supplies one geometry for both Haversine
+    // accounting and display. Legacy research comparators keep their baseline.
+    final filteredAnchor = state.smoothedCurrentLatLng;
+    var distanceDelta = shouldAddDistance
+        ? _gpsSmoothingService.algorithm == GpsFilterAlgorithm.oneEuro &&
+                  filteredAnchor != null
+              ? Geolocator.distanceBetween(
+                  filteredAnchor.latitude,
+                  filteredAnchor.longitude,
+                  displayRoutePoint.latitude,
+                  displayRoutePoint.longitude,
+                )
+              : segmentMeters
+        : 0.0;
     final captureReceipt = _clock.now();
     final ledger = _distanceLedger;
     final origin = state.startedAt;
@@ -2307,8 +2314,24 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
             meters: distanceDelta,
             receivedAtUs: captureReceipt.difference(origin).inMicroseconds,
           );
-      if (!credited) distanceDelta = 0;
+      if (!credited) {
+        distanceDelta = 0;
+        // A rejected capture span must also break the stored display geometry.
+        // It cannot create a chord which the canonical ledger did not own.
+        if (_gpsSmoothingService.algorithm == GpsFilterAlgorithm.oneEuro) {
+          shouldBreakRouteForDisplay = true;
+        }
+      }
     }
+    // Append to mutable GpsPipeline buffer O(1)
+    _gpsPipeline.appendAcceptedSegment(
+      routeCandidate: routeCandidate,
+      displayRoutePoint: displayRoutePoint,
+      shouldBreakRouteForDisplay: shouldBreakRouteForDisplay,
+      gpsGapDurationSec: gpsGapDurationSec,
+      shouldAppendSmoothedPoint: smoothingUpdate.shouldAppendRoutePoint,
+    );
+
     final activeUs = _stopwatch.elapsedMicroseconds;
     _motionAccounting.recordGpsAnchor(
       position.timestamp,

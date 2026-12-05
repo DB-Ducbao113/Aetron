@@ -8,6 +8,7 @@ import 'package:fitness_exercise_application/features/workout/domain/services/ek
 import 'package:fitness_exercise_application/features/workout/domain/services/gnss_correction/adaptive_gnss_correction_engine.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gnss_correction/gnss_correction_interface.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/kalman/tracelet_position_kalman.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/adaptive/one_euro_filter.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gps_validation_models.dart';
 import 'package:latlong2/latlong.dart';
 
@@ -44,6 +45,9 @@ enum GpsFilterAlgorithm {
 
   /// Tracelet's pinned causal CV Kalman reference (original noise configuration).
   traceletCv,
+
+  /// Official One Euro Python equations with metre-axis development calibration.
+  oneEuro,
 }
 
 class GpsSmoothingService {
@@ -57,6 +61,9 @@ class GpsSmoothingService {
     enableIgg3: false,
   );
   final _traceletCv = TraceletPositionKalman();
+  final _oneEuro = OneEuroGpsFilter(aetronOneEuroParameters);
+  DateTime _oneEuroTime = _cartesianOrigin;
+  bool _oneEuroAnchored = false;
   int _traceletTimestampMs = 0;
   static final _cartesianOrigin = DateTime.fromMillisecondsSinceEpoch(
     0,
@@ -104,14 +111,14 @@ class GpsSmoothingService {
                  enableShadowMode ?? kEnableGnssCorrectionShadowMode,
            );
 
-  /// Selects the one pinned causal Kalman baseline for all GPS workout modes.
+  /// Selects the common calibrated One Euro candidate for GPS workout modes.
   /// Research comparators remain selectable explicitly via [algorithm].
   factory GpsSmoothingService.forActivity(String activityType) {
     if (!kReleaseMode && const bool.hasEnvironment('FLOWFIT_GPS_FILTER_ALGO')) {
       return GpsSmoothingService();
     }
     return GpsSmoothingService(
-      algorithm: GpsFilterAlgorithm.traceletCv,
+      algorithm: GpsFilterAlgorithm.oneEuro,
       enableGnssCorrection: false,
       enableShadowMode: false,
     );
@@ -125,10 +132,17 @@ class GpsSmoothingService {
     GpsFilterAlgorithm.acceptedGnss => 'accepted_gnss',
     GpsFilterAlgorithm.cartesianCv => 'cartesian_cv',
     GpsFilterAlgorithm.traceletCv => 'tracelet_cv_kalman_0f392370',
+    GpsFilterAlgorithm.oneEuro => 'one_euro_m025_b0_d1',
   };
 
   /// Resets filter state (e.g. at workout start, mode flip, or after long GPS blackout)
   void reset() {
+    if (algorithm == GpsFilterAlgorithm.oneEuro) {
+      _oneEuro.reset();
+      _oneEuroTime = _cartesianOrigin;
+      _oneEuroAnchored = false;
+      return;
+    }
     if (algorithm == GpsFilterAlgorithm.traceletCv) {
       _traceletCv.reset();
       _traceletTimestampMs = 0;
@@ -202,6 +216,7 @@ class GpsSmoothingService {
         ? double.infinity
         : _gpsDistance.distance(lastSmoothedRoutePoint, smoothedPoint);
     final shouldAppendRoutePoint =
+        algorithm == GpsFilterAlgorithm.oneEuro ||
         resetAnchor ||
         gpsGapDurationSec > kGpsGapThresholdSec ||
         lastSmoothedRoutePoint == null ||
@@ -258,7 +273,11 @@ class GpsSmoothingService {
     if (resetAnchor ||
         previousSmoothedPoint == null ||
         gpsGapDurationSec > kGpsGapThresholdSec) {
-      if (algorithm == GpsFilterAlgorithm.traceletCv) {
+      if (algorithm == GpsFilterAlgorithm.oneEuro) {
+        reset();
+        _oneEuro.update(acceptedPoint, _oneEuroTime);
+        _oneEuroAnchored = true;
+      } else if (algorithm == GpsFilterAlgorithm.traceletCv) {
         reset();
         _traceletCv.update(
           point: acceptedPoint,
@@ -282,6 +301,24 @@ class GpsSmoothingService {
         );
       }
       return acceptedPoint;
+    }
+
+    if (algorithm == GpsFilterAlgorithm.oneEuro) {
+      if (!timeDeltaSec.isFinite || timeDeltaSec <= 0) {
+        return previousSmoothedPoint;
+      }
+      if (!_oneEuroAnchored) {
+        _oneEuro.update(
+          previousAcceptedPoint ?? previousSmoothedPoint,
+          _oneEuroTime,
+        );
+        _oneEuroAnchored = true;
+      }
+      _oneEuroTime = _oneEuroTime.add(
+        Duration(microseconds: (timeDeltaSec * 1e6).round()),
+      );
+      return _oneEuro.update(acceptedPoint, _oneEuroTime) ??
+          previousSmoothedPoint;
     }
 
     if (algorithm == GpsFilterAlgorithm.traceletCv) {
