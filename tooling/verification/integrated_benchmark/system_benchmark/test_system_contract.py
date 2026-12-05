@@ -475,6 +475,31 @@ class ResultsAndComparison(unittest.TestCase):
         self.assertEqual(table["candidate_actual_groups"], 1)
         self.assertEqual(table["baseline_actual_groups"], 1)
 
+    def test_equal_comparison_renders_zero_and_preserves_missing_support(self):
+        old = self.fixture_run("old", [self.record("a", 10)])
+        new = self.fixture_run("new", [self.record("a", 10)])
+        comparison = reporting.compare_runs(old, new)
+        unsupported = next(row for row in comparison["table"]
+                           if row["label"] == "Outdoor Running MAPE")
+        with tempfile.TemporaryDirectory() as directory:
+            destination = Path(directory)
+            reporting.publish_comparison(destination, comparison)
+            svg = (destination / "comparison-distance-mape.svg").read_text()
+            self.assertIn('width="0"', svg)
+            self.assertIn("0.000%", svg)
+            self.assertIn("NO_SCORE", svg)
+            self.assertTrue((destination / "artifacts_sha256.json").is_file())
+        self.assertEqual(unsupported["status"], "NOT_SUPPORTED")
+
+    def test_comparison_missing_legacy_classifier_is_unavailable(self):
+        unavailable = {**self.record("a", 10), "module": "environment",
+                       "status": "UNAVAILABLE", "metrics": {}}
+        old = self.fixture_run("old", [unavailable])
+        new = self.fixture_run("new", [unavailable])
+        environment = next(row for row in reporting.compare_runs(old, new)["table"]
+                           if row["label"] == "Environment macro F1")
+        self.assertEqual(environment["status"], "UNAVAILABLE")
+
 
 
     def test_component_not_supported_is_counted_and_never_renamed_not_tested(self):

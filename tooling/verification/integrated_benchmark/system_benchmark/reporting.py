@@ -189,7 +189,7 @@ def _svg(path: Path, title: str, labels: list[str], values: list[float | None],
     step = 37
     height = max(165, 110 + step * len(labels))
     valid = [abs(v) for v in values if v is not None and math.isfinite(v)]
-    scale = max(valid) if valid else 1
+    scale = (max(valid) or 1) if valid else 1
     elements = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
         '<rect width="100%" height="100%" fill="#fff"/>',
@@ -450,6 +450,12 @@ def compare_runs(baseline: dict, candidate: dict) -> dict:
              a.get("reference_tier")) for a, _ in eligible)
         a_score, a_groups, _ = _grouped_metric([a for a, _ in eligible], metric)
         b_score, b_groups, _ = _grouped_metric([b for _, b in eligible], metric)
+        endpoint_rows = [r for r in base_rows + cand_rows
+                         if r.get("module") == module and
+                         (activity is None or r.get("activity") == activity)]
+        missing_status = ("UNAVAILABLE" if any(
+            r.get("status") in ("UNAVAILABLE", "ENGINE_FAILURE")
+            for r in endpoint_rows) else "NOT_SUPPORTED")
         table.append({"label": label, "baseline": a_score, "candidate": b_score,
                       "difference": b_score-a_score if a_score is not None and b_score is not None else None,
                       "common_physical_groups": min(a_groups, b_groups),
@@ -459,11 +465,13 @@ def compare_runs(baseline: dict, candidate: dict) -> dict:
                       "candidate_actual_groups": _grouped_metric(
                           [r for r in candidate.get("results", []) if r.get("module") == module and
                            (activity is None or r.get("activity") == activity)], metric)[1],
-                      "status": "AVAILABLE" if a_score is not None else "NOT_TESTED"})
+                      "status": "AVAILABLE" if a_score is not None else missing_status})
     return {"benchmark_version": BENCHMARK_VERSION,
             "baseline_run": baseline["run_id"], "candidate_run": candidate["run_id"],
             "dataset_manifest_hash": baseline["dataset_manifest_hash"],
             "comparison_method": "common physical groups; dataset-balanced macro means",
+            "comparison_reporting_source_sha256": hashlib.sha256(
+                Path(__file__).read_bytes()).hexdigest(),
             "matched_units": len(base_rows),
             "matched_evaluable_units": len(supported_pair_keys),
             "baseline_attempted_units": len(baseline.get("results", [])),
@@ -489,11 +497,14 @@ def publish_comparison(directory: Path, comparison: dict) -> None:
     for row in comparison["table"]:
         support = (f"{row['common_physical_groups']} common groups; "
                    f"{row['baseline_actual_groups']} baseline, {row['candidate_actual_groups']} candidate")
-        lines.append(f"| {row['label']} | {_format(row['baseline'])} | "
-                     f"{_format(row['candidate'])} | {_format(row['difference'])} | {support} |")
+        values = [_format(row[key]) if row[key] is not None else row["status"]
+                  for key in ("baseline", "candidate", "difference")]
+        lines.append(f"| {row['label']} | {values[0]} | "
+                     f"{values[1]} | {values[2]} | {support} |")
     lines += ["", "A signed difference is candidate minus baseline. Lower is better for "
               "distance errors and latency; higher is better for macro F1. "
-              "Missing support is NOT_TESTED and cannot be called an improvement.", "",
+              "Missing common reference/input support is NOT_SUPPORTED; missing engine output "
+              "is UNAVAILABLE. Neither can be called an improvement or a physical experiment.", "",
               "![Distance MAPE differences](comparison-distance-mape.svg)",
               "![Step-count differences](comparison-step-count.svg)",
               "![Environment F1 differences](comparison-environment-f1.svg)",
