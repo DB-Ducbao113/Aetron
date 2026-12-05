@@ -187,6 +187,41 @@ def _report_row(session: dict, module: str, evaluated: dict) -> dict:
     return row
 
 
+def _enforce_runtime_scope(evaluated: dict, module: str, output: dict | None) -> dict:
+    """Do not score subsystems that the native Dart host bridge cannot exercise.
+
+    A real recorded native step count can be scored against independently
+    counted steps, but the host domain replay does not run Record's native
+    indoor distance authority or its exclusive handover ledger. Treat those
+    outputs as unavailable even if another GPS-only total happens to be zero.
+    """
+    if not isinstance(output, dict) or output.get("diagnostics", {}).get("scope") != "host_domain_services":
+        return evaluated
+    if module not in ("indoor", "switching"):
+        return evaluated
+    metrics = evaluated.get("metrics", {})
+    unavailable = {"status": "UNAVAILABLE",
+                   "reason": "NOT_EXERCISED_BY_NATIVE_DOMAIN_REPLAY"}
+    if "distance" in metrics:
+        metrics["distance"] = dict(unavailable)
+    if "distance_mape_pct" in metrics:
+        metrics["distance_mape_pct"] = {**unavailable, "value": None}
+    if "mixed_route_distance_error_m" in metrics:
+        metrics["mixed_route_distance_error_m"] = {**unavailable, "value": None}
+    if module == "switching" and "switching" in metrics:
+        metrics["switching"] = dict(unavailable)
+    kept = ("steps",) if module == "indoor" else ("environment_transitions",)
+    evaluated["status"] = (
+        "EVALUATED" if any(metrics.get(k, {}).get("status") == "EVALUATED" for k in kept)
+        else "UNAVAILABLE"
+    )
+    evaluated.setdefault("diagnostics", {})["native_runtime_scope_exclusion"] = (
+        "Indoor native distance authority" if module == "indoor" else
+        "Mixed-route GPS/motion exclusive source ledger"
+    )
+    return evaluated
+
+
 def _print_table(rows: list[dict], headings: list[str]) -> None:
     widths = {key: max(len(key), *(len(str(row.get(key, ""))) for row in rows))
               for key in headings}
@@ -325,6 +360,7 @@ def run_command(args) -> int:
                                 "Historical PRE environment classifier not exercised by this replay harness"))
                         else:
                             evaluated = evaluation.evaluate(session, output, module)
+                            evaluated = _enforce_runtime_scope(evaluated, module, output)
                             docs.append(_report_row(session, module, evaluated))
                     except Exception as error:
                         docs.append(_status_row(session, module, "UNAVAILABLE",

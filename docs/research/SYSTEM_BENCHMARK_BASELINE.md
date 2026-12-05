@@ -2,8 +2,8 @@
 
 **Purpose:** actually executed, previously exposed historical development evidence. **Not** an official independent benchmark, protected holdout, complete mobile application evaluation or Full Thesis acceptance.
 
-- Run ID: `run-20261205T141438Z-2c3dcd164e20`
-- UTC capture: `2026-12-05T14:14:38.127569+00:00`
+- Run ID: `run-20261205T142819Z-4265a117624d`
+- UTC capture: `2026-12-05T14:28:19.370562+00:00`
 - Engine: `pre-thesis`
 - Source Git SHA: `52b774a877fb0898836e82a51ec6a774a5af9246`
 - Algorithm: `Aetron PRE confidence-fixed-alpha @ 52b774a`
@@ -11,8 +11,8 @@
 - Engine configuration SHA-256: `a9b9aa2a314ca9f7d9f45f209d430f0511029a4a3a16ec10fa0d558d5da1058e`
 - Data manifest SHA-256: `fbc9e8ddd9a04701d5edb9b62e0e55fc0938e569fe31298efe87586df8afeec1`
 - Benchmark version: `1.0.0`
-- Scoring source SHA-256: `LEGACY_RECEIPT_UNAVAILABLE`
-- Methodology SHA-256: `11401137afcce5edec1fb21b2db88b58718ef9d0948258e2917ee708f2576ac4`
+- Scoring source SHA-256: `1ce034c2b88473aff24e68f7d3694bf7df2876ed49a623b7102f51e432f85d45`
+- Methodology SHA-256: `2abcc085697ddaa5d8c587721f5537e05e1de2521156b8737145e8474a255773`
 - Designation: `EXPOSED_DEVELOPMENT`
 - Execution scope: all locally admitted dataset groups
 - Source recording/view units: 460
@@ -87,14 +87,32 @@ Values are dataset-balanced macro means of physical session/group means, not 203
 - No initial historical source has independently counted steps paired with verified native platform input and indoor distance, or physically timestamped Indoor↔Outdoor crossover truth. These measurements remain `NOT_TESTED`.
 - Host replay exercises actual Aetron Dart domain components, not OS permissions, complete Record/Isar/cloud worker, or background application execution. These require physical Field Evaluation and complete-system integration evidence.
 
+## Scoped baseline versus unfrozen candidate comparison
+
+An additional **single-window development diagnostic** compared the baseline
+against a checked-out, **unfrozen** upgraded engine `08b0f1b007a3556232484d2173a21d61951b6ea9`
+on the same TU Wien Walking / Pixel 7 Pro / dataset 31 observations and
+independent RTK reference. Both inputs and the exact scoring source SHA-256
+were matched. PRE MAPE was **0.6458%** and candidate MAPE **94.6003%**,
+a **+93.9545 percentage-point regression** for this one common-support recording.
+The 4 matched module keys contained **only one eligible measured comparison**;
+the baseline has 203 outdoor Walking physical groups overall, while the
+candidate in this diagnostic has just one. The other comparison cells are
+`NOT_TESTED`. This single paired observation **does not** establish a
+population-level improvement/regression, a frozen Full Thesis evaluation, or
+independent validation.
+
+The machine-readable comparison and its separate-unit charts are preserved at
+`tooling/data/system_benchmark/results/compare-20261205T142835Z-f0e388379681/`.
+
 ## Reproduce and inspect
 
 ```bash
 python3 aetron-benchmark inventory
 python3 aetron-benchmark validate
 python3 aetron-benchmark run --engine pre-thesis
-python3 aetron-benchmark report --run run-20261205T141438Z-2c3dcd164e20
+python3 aetron-benchmark report --run run-20261205T142819Z-4265a117624d
 python3 -m unittest discover -s tooling/verification/integrated_benchmark/system_benchmark -p 'test_*.py' -v
 ```
 
-Run artifacts live under ignored `tooling/data/system_benchmark/results/<run-id>/`. Each attempt receives a new result folder, and JSON/CSV/SVG artifacts have no raw scientific archive copies. A baseline with no scoring-source receipt is retained as a legacy diagnostic and is ineligible for direct method-locked comparison until rerun with the complete SHA-256 receipt.
+Run artifacts live under ignored `tooling/data/system_benchmark/results/<run-id>/`. Each attempt receives a new result folder, and JSON/CSV/SVG artifacts have no raw scientific archive copies. **This baseline** has a scoring-source SHA-256 receipt and sealed per-file artifacts. Earlier diagnostics without that receipt remain legacy outputs and are ineligible for direct method-locked comparison.

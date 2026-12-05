@@ -246,6 +246,37 @@ class ResultsAndComparison(unittest.TestCase):
 
 
 class FieldCliBridge(unittest.TestCase):
+    def test_domain_replay_does_not_claim_native_indoor_distance(self):
+        replay = {"diagnostics": {"scope": "host_domain_services"}}
+        outcome = {
+            "status": "EVALUATED", "metrics": {
+                "distance": {"status": "EVALUATED", "mae_m": 100},
+                "distance_mape_pct": {"status": "EVALUATED", "value": 100},
+                "steps": {"status": "EVALUATED", "mae_steps": 2},
+            },
+            "diagnostics": {},
+        }
+        corrected = cli._enforce_runtime_scope(outcome, "indoor", replay)
+        self.assertEqual(corrected["status"], "EVALUATED")  # Step count only
+        self.assertEqual(corrected["metrics"]["distance"]["status"], "UNAVAILABLE")
+        self.assertIsNone(corrected["metrics"]["distance_mape_pct"]["value"])
+        self.assertEqual(corrected["metrics"]["steps"]["mae_steps"], 2)
+
+    def test_domain_replay_does_not_claim_mixed_route_source_handover(self):
+        replay = {"diagnostics": {"scope": "host_domain_services"}}
+        outcome = {
+            "status": "EVALUATED", "metrics": {
+                "switching": {"status": "EVALUATED", "mean_latency_s": 0.0},
+                "distance": {"status": "EVALUATED", "mae_m": 0},
+                "mixed_route_distance_error_m": {"status": "EVALUATED", "value": 0},
+                "environment_transitions": {"status": "NOT_TESTED"},
+            },
+        }
+        corrected = cli._enforce_runtime_scope(outcome, "switching", replay)
+        self.assertEqual(corrected["status"], "UNAVAILABLE")
+        self.assertEqual(corrected["metrics"]["switching"]["status"], "UNAVAILABLE")
+        self.assertIsNone(corrected["metrics"]["mixed_route_distance_error_m"]["value"])
+
     def test_synthetic_field_import_reuses_runner_without_historical_split_leak(self):
         """Software-only fixture in temp dir; never published as science."""
         with tempfile.TemporaryDirectory() as directory:
