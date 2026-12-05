@@ -1,3 +1,15 @@
+> **Superseded scope/planning — 2026-12-05:** [AETRON_FINAL_RESEARCH_REPORT.md](AETRON_FINAL_RESEARCH_REPORT.md) is the current authoritative record under the owner’s final DSRM/FEDS directive. The approved activity-specific methods are locked; justified development parameter refinement is authorized. Android and iOS Field Evaluation is primary and remains unperformed. Compatible supporting System Benchmark endpoints proceed independently; missing inputs/references are `NOT_SUPPORTED`. Publish research checkpoints to `research/adaptive-tracking`; preserve `ekf`/`main`. Earlier conflicting directions, selection searches, blanket tuning restrictions and holdout/readiness prerequisites below are historical. Original evidence is retained, not deleted.
+
+# Current research scope — owner final directive
+
+Use [AETRON_FINAL_RESEARCH_REPORT.md](AETRON_FINAL_RESEARCH_REPORT.md) for the DSRM/FEDS research question, approved algorithms, architecture, equations, licenses, code mapping, adaptations, formative protocol/results, software verification, dataset metric coverage, final supporting System Benchmark, comparison and primary Android/iOS Field Evaluation.
+
+The task is application design, implementation, integration and empirical evaluation. Algorithm families are fixed; scientifically justified parameter calibration is authorized. Preserve all exposure, unsupported endpoints, negative results and original evidence. Freeze the actual selected runtime and manifests before final replay and physical evaluation. Compatible computation continues while physical collection is pending. Publish verified checkpoints only to `research/adaptive-tracking`; do not restart sixteen work packages or create Benchmark 1A/1B. No main/ekf integration or production deployment is authorized by this directive.
+
+---
+
+# Historical master plan (retained)
+
 # AETRON — Research-Driven Core Engine Master Plan
 
 **Research direction:** Context-Aware Recursive Bayesian Estimation for Indoor and Outdoor Activity Tracking  

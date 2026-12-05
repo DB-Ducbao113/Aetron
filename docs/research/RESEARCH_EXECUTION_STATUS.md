@@ -1,3 +1,25 @@
+> **Superseded scope/planning — 2026-12-05:** [AETRON_FINAL_RESEARCH_REPORT.md](AETRON_FINAL_RESEARCH_REPORT.md) is the current authoritative record under the owner’s final DSRM/FEDS directive. The approved activity-specific methods are locked; justified development parameter refinement is authorized. Android and iOS Field Evaluation is primary and remains unperformed. Compatible supporting System Benchmark endpoints proceed independently; missing inputs/references are `NOT_SUPPORTED`. Publish research checkpoints to `research/adaptive-tracking`; preserve `ekf`/`main`. Earlier conflicting directions, selection searches, blanket tuning restrictions and holdout/readiness prerequisites below are historical. Original evidence is retained, not deleted.
+
+# Current execution status — final architecture and methodology lock
+
+Authoritative record: [AETRON_FINAL_RESEARCH_REPORT.md](AETRON_FINAL_RESEARCH_REPORT.md). Active publication branch: `research/adaptive-tracking`.
+
+| Work | Actual status |
+|---|---|
+| Approved algorithm families and integration | Implemented; selected values retained. Corrected canonical source provenance frozen at `4e83c0b389540a6c6670e4fa66797d068cb5caeb` |
+| Formative parameter refinement | Complete bounded selected Walking sensitivity; original retained after candidate regressions. [Evidence](SELECTED_ENGINE_FORMATIVE_EVALUATION.md), remotely verified checkpoint `8965feb1` |
+| Software verification | Corrected source: full Flutter 1103 pass/6 declared skips/0 fail; 182 Deno. Scope and prior failures retained in [verification](FINAL_SOFTWARE_VERIFICATION.md) |
+| Dataset compatibility | Nine historical groups plus inspected FitRec raw and Nantes/ULISS. No further screening or separate indoor dataset requirement |
+| Frozen supporting System Benchmark | Corrected Full Thesis and matched historical PRE replay in progress; no accepted partial or earlier-runtime result |
+| Primary Field Evaluation | Android and iOS `NOT_TESTED`; independent wheel/footfall/crossing measurements and separate calibration/evaluation sessions pending |
+| Production | No merge/deployment authorized; main and ekf preserved |
+
+The earlier Bayesian/iOS-only scope, selection searches, tuning bans, Benchmark 1A/1B plans and all-dataset/independent-holdout readiness prerequisites below are historical wherever they conflict with the final directive. Their evidence and failed-gate dispositions are preserved within their original scopes.
+
+---
+
+# Historical execution ledger (retained)
+
 # AETRON — Research Execution Status
 
 **Direction:** Context-Aware Recursive Bayesian Estimation for Indoor and Outdoor Activity Tracking  
