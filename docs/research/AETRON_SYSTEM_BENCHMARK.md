@@ -1,3 +1,5 @@
+> **Governing owner update, 2026-12-05:** [Final core execution policy](FINAL_CORE_IMPLEMENTATION_20261205.md) authorizes the nine verified dataset groups for scoped execution after configuration freeze. No superiority, complete coverage, public holdout or physical calibration prerequisite. Assess only FitRec raw and Nantes/ULISS, then stop screening. Unsupported metrics are `NOT_SUPPORTED`; unperformed physical trials are `NOT_TESTED`. Earlier conflicting blockers below are historical.
+
 # AETRON System Benchmark v1.0
 
 **Status:** implemented reusable host-based development diagnostics. **Not** a frozen Full Thesis acceptance evaluation. The independently observed mobile Field Evaluation is the primary assessment of the complete phone application.

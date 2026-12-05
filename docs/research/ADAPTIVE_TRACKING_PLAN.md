@@ -1,3 +1,5 @@
+> **Governing owner update, 2026-12-05:** [Final core execution policy](FINAL_CORE_IMPLEMENTATION_20261205.md) authorizes the nine verified dataset groups for scoped execution after configuration freeze. No superiority, complete coverage, public holdout or physical calibration prerequisite. Assess only FitRec raw and Nantes/ULISS, then stop screening. Unsupported metrics are `NOT_SUPPORTED`; unperformed physical trials are `NOT_TESTED`. Earlier conflicting blockers below are historical.
+
 # Adaptive tracking research plan
 
 Status: implementation checkpoints in progress; no simplified-engine freeze or benchmark acceptance. Base: main 067b3591c2ba913d47c8323c65f6f50d8afa42c4. Preserve ekf as research archive. Actual changes, checks and unresolved gates are recorded in [ADAPTIVE_TRACKING_STATUS.md](ADAPTIVE_TRACKING_STATUS.md); dated selection discussions below retain their historical scope.

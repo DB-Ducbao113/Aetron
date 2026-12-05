@@ -13,6 +13,17 @@ class ReadinessGateTests(unittest.TestCase):
     def _registry(self):
         return json.loads(REGISTRY.read_text(encoding="utf-8"))
 
+    def test_owner_authorizes_all_nine_scoped_groups_without_holdout(self):
+        report = assess(self._registry(), registry_sha256="synthetic-test")
+        scoped = report["scoped_system_benchmark"]
+        self.assertTrue(scoped["authorized"])
+        self.assertEqual(len(scoped["approved_dataset_groups"]), 9)
+        self.assertFalse(scoped["independent_holdout_required"])
+        self.assertFalse(scoped["algorithm_superiority_required"])
+        self.assertFalse(scoped["complete_dataset_coverage_required"])
+        self.assertEqual(scoped["unsupported_metric_status"], "NOT_SUPPORTED")
+        self.assertEqual(scoped["remaining_screening"], ["FITREC", "TAMPERE_NANTES_2024"])
+
     def test_actual_historical_roster_stays_nonindependent(self):
         registry = self._registry()
         raw = REGISTRY.read_bytes()

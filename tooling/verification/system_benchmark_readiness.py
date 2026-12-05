@@ -8,9 +8,9 @@ manufactures an independently measured reference.
 The current registry contains historical, already-exposed cohorts. A source may
 be READY_SCOPED_EXPOSED for one component's observed channel/reference pair
 without being usable as a complete-app replay or a protected independent test.
-Only a separately reviewed, frozen engine and an independently custodied roster
-can authorize an official system result. This audit deliberately has no CLI
-flag that can override those external acceptance gates.
+The owner authorized the nine verified groups for scoped System Benchmark
+execution on 2026-12-05. Independent custody remains a separate evidence claim,
+not a prerequisite for scoped execution. Freeze the engine before scoring.
 
 Usage:
     python3 tooling/verification/system_benchmark_readiness.py
@@ -157,6 +157,23 @@ def assess(registry, *, registry_sha256):
         "historical_dataset_groups": len(entries),
         "historical_status_counts": statuses,
         "scoped_development_endpoints": endpoints,
+        "scoped_system_benchmark": {
+            "decision": "AUTHORIZED",
+            "authorized": True,
+            "authorization": "Owner final dataset selection and benchmark policy, 2026-12-05",
+            "approved_dataset_groups": sorted(
+                name for name, local in by_name.items()
+                if local["status"] == "READY_SCOPED_EXPOSED"),
+            "engine_configuration_freeze_required_before_scoring": True,
+            "independent_holdout_required": False,
+            "algorithm_superiority_required": False,
+            "complete_dataset_coverage_required": False,
+            "unsupported_metric_status": "NOT_SUPPORTED",
+            "remaining_screening": ["FITREC", "TAMPERE_NANTES_2024"],
+            "screening_stops_after_remaining": True,
+            "physical_calibration_blocks_unrelated_work": False,
+            "primary_application_assessment": "Physical Field Evaluation",
+        },
         "official_system_benchmark": {
             "decision": "HOLD",
             "authorized": False,
