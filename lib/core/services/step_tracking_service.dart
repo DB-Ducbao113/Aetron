@@ -65,6 +65,7 @@ class StepTrackingService {
 
   /// Last valid cumulative native distance seen in this session.
   double? _lastRawDistanceMeters;
+  DateTime? _lastRawDistanceAt;
   DateTime? _resumeCaptureBoundary;
 
   /// Total steps taken while paused (offset deducted from session total).
@@ -195,6 +196,7 @@ class StepTrackingService {
     _hasBaseline = false;
     _lastRawSteps = -1;
     _lastRawDistanceMeters = null;
+    _lastRawDistanceAt = null;
     _resumeCaptureBoundary = null;
     _pausedStepsOffset = 0;
     _activeWorkoutSteps = 0;
@@ -288,6 +290,7 @@ class StepTrackingService {
     final now = timestamp ?? _lastEventTime ?? DateTime.now();
     _isPaused = true;
     _lastRawDistanceMeters = null;
+    _lastRawDistanceAt = null;
     _activeResearchAdapter?.resetSegment();
     _currentCadenceSpm = 0;
     _hasInstantCadence = false;
@@ -310,6 +313,7 @@ class StepTrackingService {
 
     _isPaused = false;
     _lastRawDistanceMeters = null;
+    _lastRawDistanceAt = null;
     _resumeCaptureBoundary = timestamp ?? DateTime.now();
     _activeResearchAdapter?.resetSegment();
     _activeResearchAdapter?.resumeWalkingBouts();
@@ -344,6 +348,7 @@ class StepTrackingService {
     _hasBaseline = false;
     _lastRawSteps = -1;
     _lastRawDistanceMeters = null;
+    _lastRawDistanceAt = null;
     _resumeCaptureBoundary = null;
     _pausedStepsOffset = 0;
     _activeWorkoutSteps = 0;
@@ -422,6 +427,9 @@ class StepTrackingService {
       _baselineSteps = rawSteps;
       _lastRawSteps = rawSteps;
       _lastRawDistanceMeters = _validDistanceOrNull(nativeDistance);
+      _lastRawDistanceAt = _lastRawDistanceMeters == null
+          ? null
+          : sample.capturedAt;
       _lastEventTime = now;
       _activeTrackingStartTime = now;
       _lastResumeTime = _resumeCaptureBoundary ?? now;
@@ -490,12 +498,19 @@ class StepTrackingService {
       _baselineSteps = rawSteps - _totalSessionSteps;
       _lastRawSteps = rawSteps;
       _lastRawDistanceMeters = _validDistanceOrNull(nativeDistance);
+      _lastRawDistanceAt = _lastRawDistanceMeters == null
+          ? null
+          : sample.capturedAt;
       _lastEventTime = now;
       return;
     }
 
     if (rawDelta == 0) {
-      final distanceDeltaMeters = _consumeNativeDistanceDelta(nativeDistance);
+      final distanceInterval = _consumeNativeDistanceDelta(
+        nativeDistance,
+        sample.capturedAt,
+      );
+      final distanceDeltaMeters = distanceInterval?.meters;
       _lastEventTime = now;
       // No new steps; compute cadence decay if time has passed
       if (!_isPaused && !beforeResume) {
@@ -511,7 +526,7 @@ class StepTrackingService {
       // Publish cadence reports, native distance increments, and raw IMU
       // heartbeats without adding steps.
       final hasNativeDistanceDelta =
-          !_isPaused && distanceDeltaMeters != null && distanceDeltaMeters > 0;
+          !_isPaused && distanceDeltaMeters != null && distanceDeltaMeters >= 0;
       if (_activeResearchAdapter != null ||
           hasNativeDistanceDelta ||
           (!_isPaused && sample.nativeCadenceStepsPerSec != null)) {
@@ -521,6 +536,9 @@ class StepTrackingService {
           source: sample.source,
           nativeDistanceDeltaMeters: hasNativeDistanceDelta
               ? distanceDeltaMeters
+              : null,
+          nativeDistanceStartedAt: hasNativeDistanceDelta
+              ? distanceInterval?.start
               : null,
           capturedAt: sample.capturedAt,
           motionIntervals: sample.motionIntervals,
@@ -553,7 +571,10 @@ class StepTrackingService {
       }
     }
 
-    final distanceDeltaMeters = _consumeNativeDistanceDelta(nativeDistance);
+    final distanceInterval = _consumeNativeDistanceDelta(
+      nativeDistance,
+      sample.capturedAt,
+    );
     _lastRawSteps = rawSteps;
     _lastEventTime = now;
     _totalSessionSteps = math.max(0, rawSteps - _baselineSteps);
@@ -592,7 +613,8 @@ class StepTrackingService {
       delta: rawDelta,
       timestamp: now,
       source: sample.source,
-      nativeDistanceDeltaMeters: distanceDeltaMeters,
+      nativeDistanceDeltaMeters: distanceInterval?.meters,
+      nativeDistanceStartedAt: distanceInterval?.start,
       capturedAt: sample.capturedAt,
       motionIntervals: sample.motionIntervals,
     );
@@ -603,25 +625,32 @@ class StepTrackingService {
     return distance;
   }
 
-  double? _consumeNativeDistanceDelta(double? rawDistance) {
+  ({double meters, DateTime start})? _consumeNativeDistanceDelta(
+    double? rawDistance,
+    DateTime? capturedAt,
+  ) {
     final valid = _validDistanceOrNull(rawDistance);
-    if (valid == null) {
+    if (valid == null || capturedAt == null) {
       // Missing support breaks the interval. Its next valid cumulative value
       // reanchors instead of backfilling distance across an interruption.
       _lastRawDistanceMeters = null;
+      _lastRawDistanceAt = null;
       return null;
     }
     final previous = _lastRawDistanceMeters;
-    if (previous == null) {
+    final previousAt = _lastRawDistanceAt;
+    if (previous == null || previousAt == null) {
       _lastRawDistanceMeters = valid;
+      _lastRawDistanceAt = capturedAt;
       return null;
     }
-    if (valid < previous) {
+    if (valid < previous || !capturedAt.isAfter(previousAt)) {
       // Reject distance regression just like malformed/regressing counts.
       return null;
     }
     _lastRawDistanceMeters = valid;
-    return _isPaused ? 0.0 : (valid - previous);
+    _lastRawDistanceAt = capturedAt;
+    return _isPaused ? null : (meters: valid - previous, start: previousAt);
   }
 
   void _updateAverageCadence(DateTime now) {
@@ -655,6 +684,7 @@ class StepTrackingService {
     required StepSensorSource source,
     bool? isCadenceAvailable,
     double? nativeDistanceDeltaMeters,
+    DateTime? nativeDistanceStartedAt,
     List<StepMotionInterval> motionIntervals = const [],
     DateTime? capturedAt,
     int observedXuSteps = 0,
@@ -677,6 +707,7 @@ class StepTrackingService {
           oakActivity: oakActivity,
           isCadenceAvailable: isCadenceAvailable ?? this.isCadenceAvailable,
           nativeDistanceDeltaMeters: nativeDistanceDeltaMeters,
+          nativeDistanceStartedAt: nativeDistanceStartedAt,
         ),
       );
     }

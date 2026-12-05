@@ -294,3 +294,9 @@ production merge or deployment occurred.
 ## Development calibration checkpoint — negative transfer retained
 
 The [480-configuration magnitude/light development search](ADAPTIVE_ENVIRONMENT_CALIBRATION.md) completed on CIOD, HAR-PMD and ADVIO with grouped validation and explicit missing-daytime handling. Best equal-dataset/profile Macro F1 is 0.417308; ADVIO is 0.1399. This alternative is not adopted. The synchronized corroborated tri-state classifier remains selected and no unvalidated magnetic threshold is installed. Three calibration scoring tests pass. These exposed sources are not independent evaluation.
+
+## Canonical integration checkpoint — exclusive interval custody
+
+[Contract and verification](ADAPTIVE_CANONICAL_CONTRACT.md) · [bounded security review](ADAPTIVE_CANONICAL_SECURITY.md). Walking/Running/Cycling Record totals now come from one compact source ledger. Native batches require actual capture spans, reject cross-epoch/pause/late/duplicate support and preserve measured zero. Unsupported Android pedestrian distance and Cycling motion distance stay unavailable. Environment remains separate from source eligibility.
+
+The finalizer freezes distance, elapsed-active milliseconds, rates, steps, existing calorie/profile result and availability into `audit.adaptive_tracking`. Actual Dart → remote JSON → worker tests preserve all scalars despite later profile changes; malformed claims fail `ADAPTIVE_CANONICAL_INVALID` without another distance calculation. The real host Isar round-trip and Record native replay pass. Worker/shared 174 pass. Final post-review standard Flutter: **1051 pass / 6 skip / 0 fail**; `flutter analyze --no-pub`: **no issues**. Logs `/private/tmp/aetron-canonical-flutter-final.log` and `/private/tmp/aetron-canonical-analyze.log`. Independent review APPROVE is limited to code/integration, not sensor accuracy, hosted authorization or release.

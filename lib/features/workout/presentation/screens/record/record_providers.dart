@@ -14,6 +14,7 @@ import 'package:fitness_exercise_application/features/workout/domain/models/meas
 import 'package:fitness_exercise_application/features/workout/domain/repositories/workout_repository.dart';
 import 'package:fitness_exercise_application/features/workout/domain/constants/workout_processing_contract.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gps_pipeline.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/adaptive/adaptive_distance_ledger.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gps_raw_signal_continuity.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gps_smoothing_service.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gps_validation_models.dart';
@@ -193,6 +194,8 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
   StepSensorSource _stepSource = StepSensorSource.unknown;
   final _motionAccounting = WorkoutMotionAccounting();
   final _nativeDistanceAuthority = NativeStepDistanceAuthority();
+  AdaptiveDistanceLedger? _distanceLedger;
+  bool _hasNativeDistanceSupport = false;
   MotionCoverageSnapshot? _frozenCoverageSnapshot;
   ({double kg, WeightProvenance provenance})? _frozenWeight;
   int _lastSessionSteps = 0;
@@ -249,6 +252,29 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       final lane = next.status == RecordingState.active
           ? next.recordingSource
           : null;
+      final ledger = _distanceLedger;
+      final startedAt = next.startedAt;
+      if (ledger != null && startedAt != null) {
+        final atUs = _clock.now().difference(startedAt).inMicroseconds;
+        if (next.status == RecordingState.paused && !ledger.isPaused) {
+          ledger.pause(atUs);
+        } else if (next.status == RecordingState.active && ledger.isPaused) {
+          ledger.resume(atUs);
+        }
+        ledger.updateSources(
+          atUs: atUs,
+          gpsAvailable: lane == 'gps',
+          motionAvailable:
+              lane == 'step_fallback' &&
+              _hasNativeDistanceSupport &&
+              _stepSource == StepSensorSource.iosCoreMotion,
+          environment: switch (next.environmentHint) {
+            'indoor' => MeasurementEnvironment.indoor,
+            'outdoor' => MeasurementEnvironment.outdoor,
+            _ => MeasurementEnvironment.uncertain,
+          },
+        );
+      }
       if (lane != _motionAccounting.lane) {
         final now = _clock.now();
         _motionAccounting.changeLane(
@@ -337,6 +363,11 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       recordingSource: _defaultRecordingSource(activityType),
     );
     _resetRuntimeTrackingState();
+    if (_requiresGpsTracking(startPlan.activityType)) {
+      _distanceLedger = AdaptiveDistanceLedger(
+        activityType: startPlan.activityType,
+      );
+    }
     _gpsSmoothingService = GpsSmoothingService.forActivity(
       startPlan.activityType,
     );
@@ -974,6 +1005,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
           userProfile: currentProfile,
           weightProvenance: weight.provenance,
           motionCoverage: _frozenCoverageSnapshot,
+          distanceLedger: _distanceLedger,
           hasUnallocatableLapJump: _hasUnallocatableLapJump,
         ),
       );
@@ -1193,6 +1225,8 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     _stepSource = StepSensorSource.unknown;
     _motionAccounting.reset();
     _nativeDistanceAuthority.reset();
+    _distanceLedger = null;
+    _hasNativeDistanceSupport = false;
     _frozenCoverageSnapshot = null;
     _frozenWeight = null;
     _pauseStopwatch.stop();
@@ -1820,6 +1854,9 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       _stepSource = update.source;
       _motionAccounting.observeStepSource(_stepSource);
     }
+    _hasNativeDistanceSupport =
+        update.nativeDistanceDeltaMeters != null &&
+        update.nativeDistanceStartedAt != null;
     if (update.source != StepSensorSource.iosCoreMotion) {
       // A different step producer cannot complete an iOS distance interval.
       _nativeDistanceAuthority.reset();
@@ -1979,8 +2016,22 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
         receivedAt: receipt,
       );
       if (nativeDistanceMeters != null) {
-        _lastStepTime = receipt;
-        _applyIndoorNativeDistance(nativeDistanceMeters);
+        final ledger = _distanceLedger;
+        final start = _nativeDistanceAuthority.acceptedStart;
+        final origin = state.startedAt;
+        if (ledger == null ||
+            (start != null &&
+                origin != null &&
+                ledger.credit(
+                  DistanceSource.motion,
+                  startUs: start.difference(origin).inMicroseconds,
+                  endUs: update.capturedAt!.difference(origin).inMicroseconds,
+                  meters: nativeDistanceMeters,
+                  receivedAtUs: receipt.difference(origin).inMicroseconds,
+                ))) {
+          if (nativeDistanceMeters > 0) _lastStepTime = receipt;
+          _applyIndoorNativeDistance(nativeDistanceMeters);
+        }
       }
     } else {
       _nativeDistanceAuthority.accept(
@@ -2091,8 +2142,12 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     _allowOfflineReconstruction = false;
     // CMPedometer measures cumulative metres, including distance-only events.
     // Packet cadence does not determine instantaneous speed or a route.
-    final newDistanceM = state.distanceMeters + nativeDistanceMeters;
-    final autoPaused = _usesOakTiming && state.isAutoPaused;
+    final newDistanceM =
+        _distanceLedger?.distanceMeters ??
+        (state.distanceMeters + nativeDistanceMeters);
+    final autoPaused = nativeDistanceMeters == 0
+        ? state.isAutoPaused
+        : _usesOakTiming && state.isAutoPaused;
     final newCalories = _computeCalories(
       distanceMeters: newDistanceM,
       durationSec: state.durationSeconds,
@@ -2227,8 +2282,33 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       shouldAppendSmoothedPoint: smoothingUpdate.shouldAppendRoutePoint,
     );
 
-    final distanceDelta = shouldAddDistance ? segmentMeters : 0.0;
+    var distanceDelta = shouldAddDistance ? segmentMeters : 0.0;
     final captureReceipt = _clock.now();
+    final ledger = _distanceLedger;
+    final origin = state.startedAt;
+    if (ledger != null && origin != null) {
+      final previousCapture = _lastAcceptedPositionTime;
+      // A recovery fix only anchors the next GPS-owned interval.
+      if (recoveringFromSteps) {
+        ledger.updateSources(
+          atUs: captureReceipt.difference(origin).inMicroseconds,
+          gpsAvailable: true,
+          motionAvailable: false,
+        );
+      }
+      final credited =
+          !shouldBreakRouteForDisplay &&
+          gpsGapDurationSec == 0 &&
+          previousCapture != null &&
+          ledger.credit(
+            DistanceSource.gps,
+            startUs: previousCapture.difference(origin).inMicroseconds,
+            endUs: position.timestamp.difference(origin).inMicroseconds,
+            meters: distanceDelta,
+            receivedAtUs: captureReceipt.difference(origin).inMicroseconds,
+          );
+      if (!credited) distanceDelta = 0;
+    }
     final activeUs = _stopwatch.elapsedMicroseconds;
     _motionAccounting.recordGpsAnchor(
       position.timestamp,
@@ -2240,7 +2320,8 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
           gpsGapDurationSec == 0 &&
           _isMoving(candidateSpeedKmh, state.activityType),
     );
-    final newDistanceM = state.distanceMeters + distanceDelta;
+    final newDistanceM =
+        ledger?.distanceMeters ?? (state.distanceMeters + distanceDelta);
     final newCalories = _computeCalories(
       distanceMeters: newDistanceM,
       durationSec: state.durationSeconds,
@@ -2740,6 +2821,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
           elapsedActiveUs: _stopwatch.elapsedMicroseconds,
           manualPausedUs: _pauseStopwatch.elapsedMicroseconds,
         ),
+        distanceLedger: _distanceLedger,
         hasUnallocatableLapJump: _hasUnallocatableLapJump,
       );
 

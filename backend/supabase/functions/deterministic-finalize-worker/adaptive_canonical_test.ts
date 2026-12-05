@@ -1,0 +1,150 @@
+import {
+  assertEquals,
+  assertThrows,
+} from "https://deno.land/std@0.224.0/assert/mod.ts";
+import { computeCanonicalMetrics } from "./index.ts";
+
+const fixtures = JSON.parse(
+  await Deno.readTextFile(
+    new URL(
+      "../../../../test/fixtures/adaptive_canonical_dart.json",
+      import.meta.url,
+    ),
+  ),
+);
+const run = (fixture: typeof fixtures[number], weight = 200) =>
+  computeCanonicalMetrics({
+    workout: fixture.workout,
+    rawGpsPoints: [],
+    rawStepIntervals: [],
+    userProfile: { weight_kg: weight, gender: "male" },
+  });
+for (const fixture of fixtures) {
+  Deno.test(`actual Dart canonical archive: ${fixture.workout.activity_type}`, () => {
+    const metrics = run(fixture);
+    const expected = fixture.expected_snapshot;
+    assertEquals(metrics.distanceKm, expected.distance_km);
+    assertEquals(metrics.avgSpeedKmh, expected.avg_speed_kmh ?? 0);
+    assertEquals(metrics.steps, expected.steps);
+    assertEquals(
+      metrics.durationSec,
+      Math.floor(expected.elapsed_active_ms / 1000),
+    );
+    assertEquals(metrics.caloriesKcal, expected.calories_kcal);
+    assertEquals(run(fixture, 20).caloriesKcal, metrics.caloriesKcal);
+    assertEquals(metrics.routeMatchMetricsJson.adaptive_tracking, expected);
+    assertEquals(
+      metrics.routeMatchMetricsJson.workout_validity_status,
+      "unverified",
+    );
+  });
+}
+Deno.test("partial distance cannot retain complete distance/rate availability", () => {
+  const changed = structuredClone(fixtures[0]);
+  const snapshot =
+    changed.workout.client_research_result_json.audit.adaptive_tracking;
+  snapshot.intervals[0].end_us /= 2;
+  snapshot.measured_ms /= 2;
+  snapshot.distance_availability = "partial_estimate";
+  assertThrows(() => run(changed), Error, "ADAPTIVE_CANONICAL_INVALID");
+});
+Deno.test("paused and moving metadata must match the frozen snapshot", () => {
+  for (const key of ["manual_paused_ms", "supported_moving_ms"]) {
+    const changed = structuredClone(fixtures[0]);
+    changed.workout.client_research_result_json.audit.coverage[key] += 1000;
+    changed.workout.client_research_result_json.coverage[key] += 1000;
+    assertThrows(() => run(changed), Error, "ADAPTIVE_CANONICAL_INVALID");
+  }
+});
+const changes: Array<[string, (f: any) => void]> = [
+  [
+    "foreign session",
+    (f) =>
+      f.workout.client_research_result_json.audit.adaptive_tracking.session_id =
+        "foreign",
+  ],
+  [
+    "wrong activity",
+    (f) =>
+      f.workout.client_research_result_json.audit.adaptive_tracking
+        .activity_type = "cycling",
+  ],
+  [
+    "unsupported version",
+    (f) =>
+      f.workout.client_research_result_json.audit.adaptive_tracking.version = 2,
+  ],
+  [
+    "negative distance",
+    (f) =>
+      f.workout.client_research_result_json.audit.adaptive_tracking.intervals[0]
+        .meters = -1,
+  ],
+  [
+    "nonfinite distance",
+    (f) =>
+      f.workout.client_research_result_json.audit.adaptive_tracking.intervals[0]
+        .meters = Infinity,
+  ],
+  [
+    "overlap",
+    (f) =>
+      f.workout.client_research_result_json.audit.adaptive_tracking.intervals
+        .push({
+          ...f.workout.client_research_result_json.audit.adaptive_tracking
+            .intervals[0],
+        }),
+  ],
+  [
+    "epoch mismatch",
+    (f) =>
+      f.workout.client_research_result_json.audit.adaptive_tracking.intervals[0]
+        .epoch = 100,
+  ],
+  [
+    "pause crossing",
+    (f) =>
+      f.workout.client_research_result_json.audit.adaptive_tracking.epochs[1]
+        .paused = true,
+  ],
+  [
+    "future capture",
+    (f) =>
+      f.workout.client_research_result_json.audit.adaptive_tracking.intervals[0]
+        .end_us = 999999999,
+  ],
+  ["scalar mismatch", (f) => f.workout.distance_km = 99],
+  ["step mismatch", (f) => f.workout.steps = 123],
+  [
+    "rate mismatch",
+    (f) => f.workout.client_research_result_json.avg_speed_kmh = 123,
+  ],
+  ["calorie mismatch", (f) => f.workout.calories_kcal = 123],
+  [
+    "coverage overclaim",
+    (f) =>
+      f.workout.client_research_result_json.audit.adaptive_tracking
+        .measured_ms = 999999999,
+  ],
+  [
+    "unsafe clock",
+    (f) =>
+      f.workout.client_research_result_json.audit.adaptive_tracking.end_us =
+        Number.MAX_SAFE_INTEGER + 1,
+  ],
+];
+for (const [name, mutate] of changes) {
+  Deno.test(`adaptive archive rejects ${name} without recalculation fallback`, () => {
+    const changed = structuredClone(fixtures[0]);
+    mutate(changed);
+    assertThrows(() => run(changed), Error, "ADAPTIVE_CANONICAL_INVALID");
+  });
+}
+Deno.test("Cycling cannot claim a motion-owned interval", () => {
+  const changed = structuredClone(fixtures[2]);
+  changed.workout.client_research_result_json.audit.adaptive_tracking.epochs[1]
+    .source = "motion";
+  changed.workout.client_research_result_json.audit.adaptive_tracking
+    .intervals[0].source = "motion";
+  assertThrows(() => run(changed), Error, "ADAPTIVE_CANONICAL_INVALID");
+});

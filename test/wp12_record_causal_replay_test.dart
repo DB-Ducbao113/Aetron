@@ -136,6 +136,57 @@ void main() {
   });
 
   testWidgets(
+    'Record credits native capture spans once and saves the same canonical total',
+    (tester) async {
+      final wallStart = tester.binding.clock.now();
+      Duration elapsed() => tester.binding.clock.now().difference(wallStart);
+      DateTime now() => origin.add(elapsed());
+      final observations = await _replay(
+        tester,
+        {
+          'id': 'W05-adaptive-native-ledger',
+          'mode': 'Running',
+          'events': [
+            {'kind': 'start_gps', 'receipt_ms': 0},
+            {'kind': 'gps', 'receipt_ms': 100, 'capture_ms': 100},
+            for (final (receipt, capture, start) in [
+              (13000, 12900, 12000),
+              (14000, 13900, 12900),
+              (15000, 14900, 13900),
+              (15100, 14900, 13900),
+            ])
+              {
+                'kind': 'step_delivery',
+                'receipt_ms': receipt,
+                'capture_ms': capture,
+                'delta_steps': receipt == 13000 ? 8 : 0,
+                'source': 'native',
+                'native_distance_m': 2.0,
+                'native_start_ms': start,
+              },
+            {'kind': 'stop', 'receipt_ms': 16000},
+          ],
+        },
+        origin,
+        defaults,
+        now,
+        elapsed,
+      );
+      final saved = (observations['persisted'] as List).last as _Row;
+      expect(saved['distance_km'], .002);
+      final rows = (observations['observations'] as List).cast<_Row>();
+      expect(rows[4]['distance_m'], 2);
+      expect(rows[5]['distance_m'], 2);
+      final worker = observations['worker_input'] as _Row;
+      final claim =
+          (worker['workout'] as _Row)['client_research_result_json'] as _Row;
+      final snapshot = (claim['audit'] as _Row)['adaptive_tracking'] as _Row;
+      expect(snapshot['distance_m'], 2);
+      expect(snapshot['distance_availability'], 'partial_estimate');
+    },
+  );
+
+  testWidgets(
     'Running keeps native count/cadence but does not invent metres during GPS loss',
     (tester) async {
       final wallStart = tester.binding.clock.now();
@@ -717,6 +768,11 @@ Future<_Row> _replay(
             _stepSource(event['source']),
             motionIntervals: _motionSupport(event['support'], origin),
             observedXuSteps: event['observed_xu_steps'] as int? ?? 0,
+            nativeDistanceMeters: (event['native_distance_m'] as num?)
+                ?.toDouble(),
+            nativeStartedAt: event['native_start_ms'] is int
+                ? stamp(event['native_start_ms'] as int)
+                : null,
           );
         case 'oak_activity':
           steps.deliver(
@@ -1332,6 +1388,8 @@ class _StepUpdates implements StepTrackingService {
     StepSensorSource source, {
     List<StepMotionInterval> motionIntervals = const [],
     int observedXuSteps = 0,
+    double? nativeDistanceMeters,
+    DateTime? nativeStartedAt,
     OakActivityEpoch? oakActivity,
   }) {
     _observedUpdate = true;
@@ -1352,6 +1410,8 @@ class _StepUpdates implements StepTrackingService {
         isCadenceAvailable: isCadenceAvailable,
         observedXuSteps: observedXuSteps,
         oakActivity: oakActivity,
+        nativeDistanceDeltaMeters: nativeDistanceMeters,
+        nativeDistanceStartedAt: nativeStartedAt,
       ),
     );
   }

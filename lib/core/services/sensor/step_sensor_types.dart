@@ -180,6 +180,10 @@ class WorkoutStepUpdate {
   /// Per-batch native distance delta in meters when reported and valid (e.g. CMPedometerData.distance).
   final double? nativeDistanceDeltaMeters;
 
+  /// Actual capture baseline of the cumulative native metre delta.
+  /// Missing support has no interval and cannot authorize distance.
+  final DateTime? nativeDistanceStartedAt;
+
   const WorkoutStepUpdate({
     required this.totalSessionSteps,
     required this.activeSessionSteps,
@@ -192,6 +196,7 @@ class WorkoutStepUpdate {
     required this.source,
     this.isCadenceAvailable = true,
     this.nativeDistanceDeltaMeters,
+    this.nativeDistanceStartedAt,
     this.motionIntervals = const [],
     this.observedXuSteps = 0,
     this.oakActivity,

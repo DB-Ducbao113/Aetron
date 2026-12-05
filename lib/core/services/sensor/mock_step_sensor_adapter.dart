@@ -63,6 +63,7 @@ class MockStepSensorAdapter implements StepSensorAdapter {
   void emitSample({
     required int rawSteps,
     DateTime? timestamp,
+    DateTime? capturedAt,
     DateTime? receivedTimestamp,
     double? nativeCadenceStepsPerSec,
     double? nativeDistanceMeters,
@@ -75,6 +76,7 @@ class MockStepSensorAdapter implements StepSensorAdapter {
         StepSensorSample(
           rawSteps: rawSteps,
           timestamp: time,
+          capturedAt: capturedAt,
           receivedTimestamp: receivedTimestamp,
           nativeCadenceStepsPerSec: nativeCadenceStepsPerSec,
           nativeDistanceMeters: nativeDistanceMeters,

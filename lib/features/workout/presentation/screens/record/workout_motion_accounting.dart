@@ -74,6 +74,7 @@ class NativeStepDistanceAuthority {
   String? _lane;
   DateTime? _laneStartedAt;
   DateTime? _previousCapture;
+  DateTime? acceptedStart;
 
   void reset() {
     _lane = null;
@@ -100,6 +101,7 @@ class NativeStepDistanceAuthority {
     required bool active,
     required DateTime receivedAt,
   }) {
+    acceptedStart = null;
     if (lane != _lane) changeLane(lane, receivedAt);
     final capture = update.capturedAt;
     final validActivity =
@@ -124,9 +126,17 @@ class NativeStepDistanceAuthority {
     }
     _previousCapture = capture;
     final delta = update.nativeDistanceDeltaMeters;
-    if (previous == null || delta == null || !delta.isFinite || delta <= 0) {
+    final start = update.nativeDistanceStartedAt;
+    if (previous == null ||
+        start == null ||
+        start.isBefore(previous) ||
+        !capture.isAfter(start) ||
+        delta == null ||
+        !delta.isFinite ||
+        delta < 0) {
       return null;
     }
+    acceptedStart = start;
     return delta;
   }
 }

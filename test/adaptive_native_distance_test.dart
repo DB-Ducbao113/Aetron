@@ -102,6 +102,7 @@ void main() {
       void send(int second, int steps, double? distance) => adapter.emitSample(
         rawSteps: steps,
         timestamp: t0.add(Duration(seconds: second)),
+        capturedAt: t0.add(Duration(seconds: second)),
         nativeDistanceMeters: distance,
         source: StepSensorSource.iosCoreMotion,
       );
@@ -112,6 +113,7 @@ void main() {
         await pumpEventQueue();
         expect(updates.last.activeSessionSteps, 20);
         expect(updates.last.nativeDistanceDeltaMeters, 20);
+        expect(updates.last.nativeDistanceStartedAt, t0);
         service.pauseTracking(t0.add(const Duration(seconds: 2)));
         send(3, 125, 25);
         await pumpEventQueue();
@@ -124,6 +126,10 @@ void main() {
         await pumpEventQueue();
         expect(updates.last.deltaSteps, 0);
         expect(updates.last.nativeDistanceDeltaMeters, 1.5);
+        expect(
+          updates.last.nativeDistanceStartedAt,
+          t0.add(const Duration(seconds: 5)),
+        );
         send(7, 131, null);
         send(8, 132, 35.0);
         await pumpEventQueue();
@@ -133,6 +139,13 @@ void main() {
         send(9, 133, 36.0);
         await pumpEventQueue();
         expect(updates.last.nativeDistanceDeltaMeters, 1);
+        send(10, 133, 36.0);
+        await pumpEventQueue();
+        expect(updates.last.nativeDistanceDeltaMeters, 0);
+        expect(
+          updates.last.nativeDistanceStartedAt,
+          t0.add(const Duration(seconds: 9)),
+        );
       } finally {
         await sub.cancel();
         service.dispose();
@@ -158,6 +171,7 @@ void main() {
           adapter.emitSample(
             rawSteps: steps,
             timestamp: t0.add(Duration(seconds: second)),
+            capturedAt: t0.add(Duration(seconds: second)),
             source: StepSensorSource.androidStepCounter,
           );
           await pumpEventQueue();
@@ -215,6 +229,7 @@ void main() {
       void send(int second, int steps, double distance) => adapter.emitSample(
         rawSteps: steps,
         timestamp: t0.add(Duration(seconds: second)),
+        capturedAt: t0.add(Duration(seconds: second)),
         nativeDistanceMeters: distance,
         source: StepSensorSource.iosCoreMotion,
       );

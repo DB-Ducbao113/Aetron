@@ -9,6 +9,7 @@ import {
   type MeasurementCoverageResolution,
 } from "../_shared/measurement_coverage_contract.ts";
 import { MAX_WORKOUT_CALORIES_KCAL } from "../_shared/security.ts";
+import { validateAdaptiveCanonical } from "./adaptive_canonical_contract.ts";
 
 type WorkoutRow = {
   id: string;
@@ -543,6 +544,80 @@ export function computeCanonicalMetrics(input: {
   userProfile: UserProfileRow | null;
   clientFilteredRoute?: unknown;
 }): CanonicalMetrics {
+  const adaptive = validateAdaptiveCanonical(input.workout);
+  if (adaptive) {
+    const claim = objectRecord(input.workout.client_research_result_json)!;
+    const audit = objectRecord(claim.audit)!;
+    const coverage = resolveClientCoverageMetadata(
+      claim,
+      input.workout.duration_sec,
+      input.workout.moving_time_sec,
+    );
+    if (coverage.status === "malformed") {
+      throw new Error("ADAPTIVE_CANONICAL_INVALID");
+    }
+    if (coverage.status === "valid") {
+      const c = coverage.coverage!;
+      const s = adaptive.snapshot;
+      const distanceStatus = s.elapsed_active_ms === 0
+        ? "not_applicable"
+        : s.distance_availability;
+      const paceStatus = s.elapsed_active_ms === 0
+        ? "not_applicable"
+        : adaptive.distanceKm > 0
+        ? distanceStatus
+        : "unavailable";
+      if (
+        c.elapsed_active_ms !== s.elapsed_active_ms ||
+        c.manual_paused_ms !== s.manual_paused_ms ||
+        Math.floor(c.supported_moving_ms / 1000) !== adaptive.movingTimeSec ||
+        c.metric_availability.distance !== distanceStatus ||
+        c.metric_availability.avg_speed !== distanceStatus ||
+        c.metric_availability.avg_pace !== paceStatus ||
+        ((c.metric_availability.calories === "available" ||
+          c.metric_availability.calories === "partial_estimate") !==
+          s.calories_available)
+      ) {
+        throw new Error("ADAPTIVE_CANONICAL_INVALID");
+      }
+    }
+    const reconciliation = {
+      version: 1,
+      selected: true,
+      exact_replay: false,
+      reason: "adaptive_canonical_integrity_preserved_physical_unverified",
+      declared_interval_overlap_checked: true,
+    };
+    return {
+      durationSec: adaptive.durationSec,
+      movingTimeSec: adaptive.movingTimeSec,
+      distanceKm: adaptive.distanceKm,
+      avgSpeedKmh: adaptive.avgSpeedKmh,
+      steps: adaptive.steps,
+      caloriesKcal: adaptive.caloriesKcal,
+      lapSplits: validClientLaps(
+        claim.lap_splits,
+        adaptive.distanceKm,
+        adaptive.durationSec,
+      ),
+      filteredRouteJson: parseClientRoute(claim.filtered_route),
+      reconstructedRouteJson: [],
+      dataQualityScore: 0,
+      routeMatchStatus: "not_requested",
+      routeDistanceSource: "filtered",
+      segmentAudits: [],
+      routeMatchMetricsJson: {
+        ...audit,
+        adaptive_tracking: adaptive.snapshot,
+        ...(coverage.status === "valid" ? { coverage: coverage.coverage } : {}),
+        workout_validity_status: "unverified",
+        distance_provenance: "client_exclusive_intervals_integrity_checked",
+        step_distance_verified: false,
+        client_scientific_reconciliation: reconciliation,
+      },
+      logSummary: { adaptive_contract_version: 1, ...reconciliation },
+    };
+  }
   const durationSec = resolveDurationSec(input.workout, input.rawGpsPoints);
   const stepCount = input.workout.activity_type.toLowerCase() === "cycling"
     ? 0

@@ -30,6 +30,7 @@ void main() {
     isPaused: paused,
     source: source,
     nativeDistanceDeltaMeters: meters,
+    nativeDistanceStartedAt: meters == null ? null : at(seconds - 1),
   );
 
   double? accept(
@@ -66,7 +67,8 @@ void main() {
       expect(accept(authority, 3, meters: 0.75, steps: 5), 0.75);
       expect(accept(authority, 3, meters: 0.75, steps: 5), isNull);
       expect(accept(authority, 4, meters: 1, steps: 7), 1);
-      expect(accept(authority, 5, meters: 0), isNull);
+      expect(accept(authority, 5, meters: 0), 0);
+      expect(authority.acceptedStart, at(4));
     });
 
     test(

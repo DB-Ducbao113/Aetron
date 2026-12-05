@@ -1,0 +1,180 @@
+// Additive custody validation. This does not authenticate physical measurements.
+// See docs/research/ADAPTIVE_CANONICAL_CONTRACT.md and ADAPTIVE_CANONICAL_SECURITY.md.
+type Row = Record<string, unknown>;
+export type AdaptiveCanonical = {
+  snapshot: Row;
+  durationSec: number;
+  movingTimeSec: number;
+  distanceKm: number;
+  avgSpeedKmh: number;
+  steps: number;
+  caloriesKcal: number;
+};
+const invalid = (): never => {
+  throw new Error("ADAPTIVE_CANONICAL_INVALID");
+};
+const row = (v: unknown): Row =>
+  v !== null && typeof v === "object" && !Array.isArray(v)
+    ? v as Row
+    : invalid();
+const amount = (v: unknown, max = Number.MAX_SAFE_INTEGER): number =>
+  typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= max
+    ? v
+    : invalid();
+const integer = (v: unknown, max = Number.MAX_SAFE_INTEGER): number => {
+  const n = amount(v, max);
+  return Number.isSafeInteger(n) ? n : invalid();
+};
+const equal = (v: unknown, expected: number): void => {
+  const n = amount(v);
+  if (Math.abs(n - expected) > 1e-10 * Math.max(1, expected)) invalid();
+};
+const utcUs = (v: unknown): number => {
+  if (typeof v !== "string" || !/(Z|[+-]\d\d:\d\d)$/.test(v)) invalid();
+  const text = v as string;
+  const tail = /\.(\d+)(?:Z|[+-]\d\d:\d\d)$/.exec(text)?.[1] ?? "";
+  const time = Date.parse(text) * 1000 +
+    Number(tail.padEnd(6, "0").slice(3, 6));
+  return Number.isSafeInteger(time) ? time : invalid();
+};
+
+/** Returns null only for legacy records without the additive key. */
+export function validateAdaptiveCanonical(
+  workout: Row,
+): AdaptiveCanonical | null {
+  const claimValue = workout.client_research_result_json;
+  if (claimValue === null || claimValue === undefined) return null;
+  if (typeof claimValue !== "object" || Array.isArray(claimValue)) return null;
+  const claim = row(claimValue);
+  const auditValue = claim.audit;
+  if (
+    !auditValue || typeof auditValue !== "object" || Array.isArray(auditValue)
+  ) return null;
+  const audit = row(auditValue);
+  if (!Object.hasOwn(audit, "adaptive_tracking")) return null;
+  const s = row(audit.adaptive_tracking);
+  const activity = String(workout.activity_type).toLowerCase();
+  if (
+    claim.version !== 1 || audit.scientific_result_version !== 1 ||
+    audit.distance_selection_policy !== "adaptive_exclusive_intervals_v1" ||
+    claim.session_id !== workout.id || s.session_id !== workout.id ||
+    claim.activity_type !== activity || s.activity_type !== activity ||
+    !["walking", "running", "cycling"].includes(activity) ||
+    claim.mode !== workout.mode || s.version !== 1 ||
+    !["indoor", "outdoor", "uncertain"].includes(String(s.environment))
+  ) invalid();
+  const activeMs = integer(s.elapsed_active_ms, 7 * 24 * 60 * 60 * 1000);
+  const endUs = integer(s.end_us);
+  const manualPausedMs = integer(s.manual_paused_ms);
+  const wallUs = utcUs(workout.ended_at) - utcUs(workout.started_at);
+  if (wallUs < 0 || endUs !== wallUs || activeMs > Math.floor(endUs / 1000)) {
+    invalid();
+  }
+  if (manualPausedMs + activeMs > Math.floor(endUs / 1000)) invalid();
+  const epochs = s.epochs;
+  const intervals = s.intervals;
+  if (
+    !Array.isArray(epochs) || !Array.isArray(intervals) ||
+    epochs.length === 0 ||
+    epochs.length > 100000 || intervals.length > 100000
+  ) invalid();
+  const checkedEpochs: Row[] = [];
+  let epochEnd = 0, pausedUs = 0;
+  for (const value of epochs as unknown[]) {
+    const e = row(value);
+    const start = integer(e.start_us), end = integer(e.end_us);
+    if (
+      start !== epochEnd || end < start || end > endUs ||
+      typeof e.paused !== "boolean" ||
+      !["gps", "motion", "unavailable"].includes(String(e.source)) ||
+      (e.paused && e.source !== "unavailable") ||
+      (activity === "cycling" && e.source === "motion")
+    ) invalid();
+    if (e.paused) pausedUs += end - start;
+    epochEnd = end;
+    checkedEpochs.push(e);
+  }
+  if (epochEnd !== endUs || activeMs > Math.floor((endUs - pausedUs) / 1000)) {
+    invalid();
+  }
+  let previousEnd = 0,
+    measuredUs = 0,
+    meters = 0,
+    gpsMeters = 0,
+    nativeMeters = 0;
+  for (const value of intervals as unknown[]) {
+    const i = row(value);
+    const start = integer(i.start_us), end = integer(i.end_us);
+    const received = integer(i.received_at_us), index = integer(i.epoch);
+    const m = amount(i.meters, 2000000);
+    const e = checkedEpochs[index];
+    if (
+      !e || e.paused || i.source !== e.source || i.source === "unavailable" ||
+      start < (e.start_us as number) || end > (e.end_us as number) ||
+      end <= start || start < previousEnd || end > received || received > endUs
+    ) invalid();
+    previousEnd = end;
+    measuredUs += end - start;
+    meters += m;
+    if (i.source === "gps") gpsMeters += m;
+    else nativeMeters += m;
+  }
+  const measuredMs = Math.floor(measuredUs / 1000);
+  if (
+    !Number.isFinite(meters) || meters > 2000000 || measuredMs > activeMs ||
+    (activeMs === 0 && meters > 0)
+  ) invalid();
+  equal(s.measured_ms, measuredMs);
+  equal(s.distance_m, meters);
+  equal(s.distance_km, meters / 1000);
+  equal(audit.gps_live_distance_m, gpsMeters);
+  equal(audit.step_distance_m, nativeMeters);
+  const availability = measuredMs === 0
+    ? "unavailable"
+    : measuredMs === activeMs
+    ? "available"
+    : "partial_estimate";
+  if (s.distance_availability !== availability) invalid();
+  const speed = measuredMs > 0 && activeMs > 0
+    ? meters * 3600 / activeMs
+    : null;
+  const pace = meters > 0 ? activeMs / (60 * meters) : null;
+  if (speed === null ? s.avg_speed_kmh !== null : false) invalid();
+  if (speed !== null) {
+    equal(s.avg_speed_kmh, speed);
+    amount(speed, 200);
+  }
+  if (pace === null ? s.avg_pace_min_per_km !== null : false) invalid();
+  if (pace !== null) equal(s.avg_pace_min_per_km, pace);
+  const steps = integer(s.steps, 1000000);
+  if (activity === "cycling" && steps !== 0) invalid();
+  const calories = integer(s.calories_kcal, 100000);
+  if (
+    typeof s.calories_available !== "boolean" ||
+    (!s.calories_available && calories !== 0)
+  ) invalid();
+  const durationSec = Math.floor(activeMs / 1000);
+  const movingTimeSec = integer(s.moving_time_sec, durationSec);
+  for (
+    const [key, value] of Object.entries({
+      distance_km: meters / 1000,
+      duration_sec: durationSec,
+      moving_time_sec: movingTimeSec,
+      steps,
+      avg_speed_kmh: speed ?? 0,
+      calories_kcal: calories,
+    })
+  ) {
+    equal(claim[key], value);
+    equal(workout[key], value);
+  }
+  return {
+    snapshot: s,
+    durationSec,
+    movingTimeSec,
+    distanceKm: meters / 1000,
+    avgSpeedKmh: speed ?? 0,
+    caloriesKcal: calories,
+    steps,
+  };
+}

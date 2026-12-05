@@ -12,6 +12,7 @@ import 'package:fitness_exercise_application/features/workout/domain/services/tr
 import 'package:fitness_exercise_application/features/workout/domain/services/trajectory_reconstruction/kinematic_trajectory_reconstruction_engine.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/trajectory_reconstruction/trajectory_reconstruction_models.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/workout_metrics_calculator.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/adaptive/adaptive_distance_ledger.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/workout_tracking_engine.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_motion_accounting.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_session_state.dart';
@@ -53,6 +54,7 @@ class WorkoutSessionFinalizer {
     UserProfile? userProfile,
     WeightProvenance? weightProvenance,
     MotionCoverageSnapshot? motionCoverage,
+    AdaptiveDistanceLedger? distanceLedger,
     bool hasUnallocatableLapJump = false,
     bool enableTrajectoryPreprocessing = kEnableTrajectoryPreprocessing,
     bool enableTrajectoryReconstruction = kEnableTrajectoryReconstruction,
@@ -169,7 +171,13 @@ class WorkoutSessionFinalizer {
 
     final double distanceKm;
     final String distanceSelectionPolicy;
-    if (state.stepDistanceMeters > 0) {
+    if (distanceLedger != null) {
+      if ((distanceLedger.distanceMeters - state.distanceMeters).abs() > 1e-7) {
+        throw StateError('Canonical distance differs from Record');
+      }
+      distanceKm = distanceLedger.distanceMeters / 1000;
+      distanceSelectionPolicy = 'adaptive_exclusive_intervals_v1';
+    } else if (state.stepDistanceMeters > 0) {
       // Record has already assigned every accepted GPS/native interval to
       // exactly one owner. Route display geometry must not replace either
       // component at save time or create an independent distance authority.
@@ -254,7 +262,9 @@ class WorkoutSessionFinalizer {
                 movingSupportSources.length == 1 &&
                 movingSupportSources.first ==
                     MovingSupportSource.gpsAcceptedEdgeTicks &&
-                distanceSelectionPolicy == kRecordedGpsDistancePolicy &&
+                (distanceSelectionPolicy == kRecordedGpsDistancePolicy ||
+                    distanceSelectionPolicy ==
+                        'adaptive_exclusive_intervals_v1') &&
                 motionCoverage.matchesGpsDistanceKm(distanceKm)
           ? DistanceTimeAlignment.alignedGpsEdges
           : DistanceTimeAlignment.unalignedPartialOrAggregate;
@@ -340,6 +350,9 @@ class WorkoutSessionFinalizer {
               state.gpsDistanceMeters > 0,
           isCycling: isCycling,
           caloriesAvailability: caloriesAvailability,
+          measuredDistanceAvailability: distanceLedger?.availabilityFor(
+            partition.elapsedActiveMs,
+          ),
         ),
         weightKgUsed: weightKgUsed,
         weightProvenance: resolvedWeightProvenance,
@@ -398,6 +411,24 @@ class WorkoutSessionFinalizer {
     final sessionId = _isUuid(state.sessionId)
         ? state.sessionId!
         : const Uuid().v4();
+    final adaptiveSnapshot = distanceLedger?.snapshot(
+      sessionId: sessionId,
+      endUs: finishedAt.difference(state.startedAt!).inMicroseconds,
+      elapsedActiveMs:
+          partition?.elapsedActiveMs ??
+          state.elapsedActiveMs ??
+          durationSec * 1000,
+      movingTimeSec: movingTimeSec,
+      manualPausedMs: partition?.manualPausedMs ?? 0,
+      steps: finalSteps,
+      caloriesKcal: resolvedCalories,
+      caloriesAvailable: coverage == null
+          ? state.liveCaloriesAvailable == true
+          : coverage.metricAvailability.calories ==
+                    MetricAvailabilityStatus.available ||
+                coverage.metricAvailability.calories ==
+                    MetricAvailabilityStatus.partialEstimate,
+    );
 
     final routeMetrics = <String, dynamic>{
       if (state.status == RecordingState.stopping ||
@@ -420,6 +451,7 @@ class WorkoutSessionFinalizer {
         'adaptive_step_count': state.adaptiveStepCount,
       },
       'step_distance_m': state.stepDistanceMeters,
+      'adaptive_tracking': ?adaptiveSnapshot,
       'gps_live_distance_m': state.gpsDistanceMeters,
       if (state.stepDistanceMeters > 0) ...{
         'step_distance_source': 'ios_core_motion_device_estimate',
@@ -644,6 +676,7 @@ CoverageMetricAvailability _resolveMetricAvailability({
   required bool hasAcceptedGpsDistance,
   required bool isCycling,
   required MetricAvailabilityStatus caloriesAvailability,
+  String? measuredDistanceAvailability,
 }) {
   if (partition.elapsedActiveMs == 0) {
     return const CoverageMetricAvailability(
@@ -659,7 +692,13 @@ CoverageMetricAvailability _resolveMetricAvailability({
   }
 
   final MetricAvailabilityStatus distanceAvail;
-  if (distanceTimeAlignment ==
+  if (measuredDistanceAvailability != null) {
+    distanceAvail = switch (measuredDistanceAvailability) {
+      'available' => MetricAvailabilityStatus.available,
+      'partial_estimate' => MetricAvailabilityStatus.partialEstimate,
+      _ => MetricAvailabilityStatus.unavailable,
+    };
+  } else if (distanceTimeAlignment ==
           DistanceTimeAlignment.unalignedPartialOrAggregate &&
       distanceKm > 0 &&
       !hasAcceptedGpsDistance) {
