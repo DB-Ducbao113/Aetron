@@ -1,0 +1,130 @@
+{
+  "android": {
+    "artifact": "/private/tmp/aetron-final-native-ratio-build-20261205/build/app/outputs/flutter-apk/app-debug.apk",
+    "artifact_bytes": 178436504,
+    "artifact_sha256": "60b944842a46e0471a81bd579383dedf93dec3583fa3282bb3aae83d7f085b1d",
+    "command": "flutter build apk --debug --no-pub --dart-define=GIT_COMMIT_SHA=f89db54fa75b651a094cb88951e5a23ed83c3d37 --dart-define=FLOWFIT_SOURCE_FINGERPRINT=a1c216d2e8bc4d52cea49c7796debf948c5078437a902482b2410f6e03e10cf9 --dart-define=FLOWFIT_DEBUG_LOCATION=false --dart-define=FLOWFIT_DEBUG_MOCK_PLAYBACK=false",
+    "installed_on_physical_device": false,
+    "log": "/private/tmp/aetron-final-native-ratio-android.log",
+    "log_sha256": "027afc816a83cdf045a6ad775b647929cd11fd696a0fb5f8a1bf2118cc73590b",
+    "status": "BUILT_DEBUG_APK"
+  },
+  "android_running_measured_profile": "PENDING_PHYSICAL_MEASUREMENT",
+  "build_checkout_commit": "6025ccdfc0f287e35bb139961a7d144d81c12d8d",
+  "created_at_utc": "2026-12-05T15:47:21.615958+00:00",
+  "dart_defines": {
+    "FLOWFIT_DEBUG_LOCATION": "false",
+    "FLOWFIT_DEBUG_MOCK_PLAYBACK": "false",
+    "FLOWFIT_SOURCE_FINGERPRINT": "a1c216d2e8bc4d52cea49c7796debf948c5078437a902482b2410f6e03e10cf9",
+    "GIT_COMMIT_SHA": "f89db54fa75b651a094cb88951e5a23ed83c3d37"
+  },
+  "dataset_admission": {
+    "command": "python3 aetron-benchmark validate --json",
+    "historical_approved_groups": 9,
+    "receipt": "/private/tmp/aetron-final-completion-validation.json",
+    "receipt_sha256": "6e060e5186f9e49f3129ed4376ef75d679e55d83916954b606eb3f8ddc5f404b",
+    "source_groups": 12,
+    "source_units": 914,
+    "status": "READY_SCOPED_EXPOSED"
+  },
+  "freeze_file_sha256": "991662863b093ff4e4cc074e0eeca86a61dd10a65bbbc2850fcbf6194c94a0c5",
+  "frozen_source_files_verified": 362,
+  "ios": {
+    "artifact": "/private/tmp/aetron-final-native-ratio-build-20261205/build/ios/iphoneos/Runner.app",
+    "bundle_tree_file_count": 183,
+    "bundle_tree_hash_definition": "SHA256 of canonical JSON relative-file-path to file SHA256 roster; symlinked files read as file bytes",
+    "bundle_tree_sha256": "5d26d64a429b1e964d0ec1187f372f4cf41ba02a4a17bcd3ddb4dbfa15184340",
+    "command": "flutter build ios --profile --no-codesign --no-pub --dart-define=GIT_COMMIT_SHA=f89db54fa75b651a094cb88951e5a23ed83c3d37 --dart-define=FLOWFIT_SOURCE_FINGERPRINT=a1c216d2e8bc4d52cea49c7796debf948c5078437a902482b2410f6e03e10cf9 --dart-define=FLOWFIT_DEBUG_LOCATION=false --dart-define=FLOWFIT_DEBUG_MOCK_PLAYBACK=false",
+    "executable_sha256": "631b96706db398c49c5590817fbd3630052440d96d35bb34b30c17c706543de2",
+    "installed_on_physical_device": false,
+    "log": "/private/tmp/aetron-final-native-ratio-ios.log",
+    "log_sha256": "653e2a6f5060fb9e1d7f48dbd1d75eb7c3ed3add12a7c71d57b683c57315f2d9",
+    "requires_device_signing_before_install": true,
+    "status": "BUILT_UNSIGNED_PROFILE_APP"
+  },
+  "ios_generated_defines_verified": true,
+  "limitations": [
+    "No physical device installation or measurement; unsigned iOS profile requires signing before installation.",
+    "No measured Android Running or environmental device profile installed.",
+    "Six declared Flutter skips and external-data exclusion are preserved.",
+    "Build-system future-compatibility warnings were retained; no validation bypass.",
+    "Earlier build receipt and its artifacts remain at their original identity; this source-corrected build is separate."
+  ],
+  "physical_field_evaluation": "NOT_TESTED",
+  "production_deployment_authorized": false,
+  "runtime_commit": "f89db54fa75b651a094cb88951e5a23ed83c3d37",
+  "runtime_source_differences": [],
+  "schema_version": 1,
+  "selected_configuration_sha256": "f37a56815b70a62461aa171a2797656054267affb12e4a33af8d777aa4d206cf",
+  "source_fingerprint_definition": "SHA256 of canonical JSON frozen relative-file-path to SHA256 roster; sorted keys, compact separators",
+  "source_fingerprint_sha256": "a1c216d2e8bc4d52cea49c7796debf948c5078437a902482b2410f6e03e10cf9",
+  "status": "HOST_VERIFIED_BUILDS_PREPARED_PHYSICAL_NOT_TESTED",
+  "supersedes_build_receipt": "FINAL_FIELD_BUILD_RECEIPT_20261205.json",
+  "verification": {
+    "analyzer": {
+      "command": "flutter analyze --no-pub",
+      "log": "/private/tmp/aetron-final-native-ratio-analyze.log",
+      "log_sha256": "34df62cac9ae59b1628ecc0cd57e8ae957c9b0fffefbcaaab62d8e5d50d6d108",
+      "result": {
+        "issues": 0
+      }
+    },
+    "deno": {
+      "command": "deno test --cached-only --allow-env --allow-read --allow-net backend/supabase/functions/deterministic-finalize-worker backend/supabase/functions/_shared",
+      "evidence_scope": "Retained executed check on identical corresponding backend/field-evaluator source; native calibration correction does not modify those modules.",
+      "log": "/private/tmp/aetron-final-completion-deno.log",
+      "log_sha256": "ed0699d2333e284f8b53b91e0be596eb7480a618a9deb367534209ddaaf30ae9",
+      "result": {
+        "failed": 0,
+        "passed": 182
+      }
+    },
+    "flutter": {
+      "command": "flutter test --no-pub --exclude-tags external-data --concurrency=4 --reporter expanded",
+      "log": "/private/tmp/aetron-final-native-ratio-regression.log",
+      "log_sha256": "533a6446bc8472215af25660706fb3790bcf95c2d5fef1b4b8eff05c72c5c234",
+      "result": {
+        "failed": 0,
+        "passed": 1108,
+        "skipped": 6
+      }
+    },
+    "native_calibration": {
+      "command": "flutter test --no-pub --concurrency=1 --reporter expanded test/adaptive_android_step_calibration_test.dart test/adaptive_android_calibration_packet_test.dart",
+      "log": "/private/tmp/aetron-final-native-ratio-green.log",
+      "log_sha256": "fe725acae71ff7c0d8586fff7f508b530f30c7cbbc807e812d808bfe463ef167",
+      "result": {
+        "failed": 0,
+        "passed": 13
+      }
+    },
+    "python_adaptive": {
+      "command": "python3 -m unittest discover -s tooling/verification/adaptive_tracking -p 'test_*.py' -v",
+      "log": "/private/tmp/aetron-final-native-ratio-python.log",
+      "log_sha256": "cfa1511a1c396008ea1e2ef9673b5342f04514f44be233321a29fd16421918c6",
+      "result": {
+        "failed": 0,
+        "passed": 31
+      }
+    },
+    "python_benchmark": {
+      "command": "python3 -m unittest discover -s tooling/verification/integrated_benchmark/system_benchmark -p 'test_*.py' -v",
+      "log": "/private/tmp/aetron-final-frozen-benchmark-tests.log",
+      "log_sha256": "164aa8ecf3130ba1939639bf8ddb942ce0ef1b6e5d178b3b3268268dc55c80b0",
+      "result": {
+        "failed": 0,
+        "passed": 101
+      }
+    },
+    "python_field": {
+      "command": "python3 -m unittest discover -s tooling/verification/app_validation -p 'test_*.py' -v",
+      "evidence_scope": "Retained executed check on identical corresponding backend/field-evaluator source; native calibration correction does not modify those modules.",
+      "log": "/private/tmp/aetron-final-completion-field-tests.log",
+      "log_sha256": "2e63ccd8f9a6f29bbdf63b96b6d9aff7600b969879b4e95408e72335f67f9dd5",
+      "result": {
+        "failed": 0,
+        "passed": 34
+      }
+    }
+  }
+}

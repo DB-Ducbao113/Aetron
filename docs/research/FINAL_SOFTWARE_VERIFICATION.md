@@ -1,5 +1,7 @@
 # Final engine software verification — 2026-12-05
 
+**Latest verified source:** runtime `f89db54fa75b651a094cb88951e5a23ed83c3d37` corrects the personal native-count denominator in both runtime calibration and packet diagnostics. Two regression tests failed before correction; focused calibration/packet tests pass 13/13, full standard Flutter passes 1,108 with 6 declared skips and 0 failures, analyzer reports 0 issues, adaptive Python passes 31/31, and benchmark Python passes 101/101. The [correction evidence](FINAL_NATIVE_CALIBRATION_CORRECTION_20261205.md) and [current build receipt](FINAL_FIELD_BUILD_RECEIPT_NATIVE_20261205.json) preserve raw-log hashes and exact source identity. Backend and field-evaluator sources are unchanged from their retained 182/34 passing checks. Historical receipts below keep their original source scope.
+
 These are implementation checks, not paper reproduction or physical accuracy measurements. The owner-approved methods and transparent adaptations are in [the selection table](FINAL_SELECTED_ALGORITHMS.md) and [parameter registry](ALGORITHM_PARAMETER_REGISTRY.md).
 
 | Check | Actual result |

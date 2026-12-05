@@ -1,6 +1,6 @@
 # Adaptive tracking — field collection sheet
 
-The corrected frozen engine has [verified Android/iOS build artifacts and host checks](FINAL_FIELD_BUILD_PREPARATION_20261205.md). The [build receipt](FINAL_FIELD_BUILD_RECEIPT_20261205.json) records exact identity and hashes; iOS still requires signing before installation. Physical measurements remain NOT_TESTED.
+The corrected frozen engine has [verified Android/iOS build artifacts and host checks](FINAL_FIELD_BUILD_PREPARATION_20261205.md). The [current build receipt](FINAL_FIELD_BUILD_RECEIPT_NATIVE_20261205.json) records exact identity and hashes for runtime `f89db54f`; iOS still requires signing before installation. Physical measurements remain NOT_TESTED.
 
 **Prepared, not measured.** This is the primary assessment of the completed application under [the final DSRM/FEDS record](AETRON_FINAL_RESEARCH_REPORT.md#16-field-evaluation-methodology-and-results-where-available). Use Android and iOS devices after runtime, build, configuration and profiles are frozen. The exposed System Benchmark is supporting evidence. Android Walking uses measured height and the approved Pratama coefficient; it does not require a personal stride fit. Android Running requires separately measured calibration and development-validation sessions. Any field-driven tuning makes those sessions formative; refreeze and use new summative sessions.
 
