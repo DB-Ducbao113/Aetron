@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "scope": "Continuation verification on unchanged frozen adaptive runtime; no physical evidence",
+  "observed_at_utc": "2026-12-05T17:06:16.778800+00:00",
+  "checkout_base": "deb27eaf05d1c49eba9fdd6ed2b38cf4b30db39e",
+  "runtime_commit": "9c7800d2e77475b801787752f089a97a8a2af6f7",
+  "runtime_source_fingerprint": "6ea955c114024ef9bb8ad93e0b70bad212eea645ffd4a0fb37e44442ff1e76a6",
+  "source_files_verified": 363,
+  "scoring_source_sha256": "263aea9fb5081589f0ffb986c773c0f4f63588080a8bb6b40377f64358aac046",
+  "checks": {
+    "standard_flutter": {
+      "command": "flutter test --no-pub --exclude-tags external-data --concurrency 4 --reporter expanded",
+      "exit_code": 0,
+      "result": "1122 passed; 6 declared skips; 0 failures",
+      "log": "/private/tmp/aetron-adaptive-closure-standard-flutter-20261206.log",
+      "log_sha256": "185769eb54f5e68ae24969dccfaec9a3c3c25e1eb731a722f257ec38fc076009",
+      "completed_at_utc": "2026-12-05T17:05:47.115460+00:00"
+    },
+    "actual_record": {
+      "command": "AETRON_CANONICAL_RECORD_OUTPUT=/private/tmp/aetron-adaptive-closure-record-fixtures-20261206.json flutter test --no-pub --reporter expanded test/wp12_record_causal_replay_test.dart",
+      "exit_code": 0,
+      "result": "29 passed; 11 fresh actual Record canonical exports",
+      "log": "/private/tmp/aetron-adaptive-closure-record-tests-20261206.log",
+      "log_sha256": "241ab08e0bde362de6c7b98f026c24198065394b2e02ad58a41956b87a4ba5bc",
+      "completed_at_utc": "2026-12-05T17:04:39.658829+00:00"
+    },
+    "focused_adaptive": {
+      "command": "flutter test --no-pub --reporter expanded test/adaptive_default_environment_test.dart test/adaptive_source_arbiter_test.dart test/adaptive_distance_ledger_test.dart test/adaptive_native_distance_test.dart test/adaptive_distance_accounting_test.dart test/adaptive_gps_recovery_quality_test.dart test/adaptive_canonical_integration_test.dart",
+      "exit_code": 0,
+      "result": "27 passed",
+      "log": "/private/tmp/aetron-adaptive-closure-flutter-tests-20261206.log",
+      "log_sha256": "204c408a2445753a60dc5a98d058ac77af782a59aee0d478275d6f53adae48fe",
+      "completed_at_utc": "2026-12-05T17:04:19.716392+00:00"
+    },
+    "deno": {
+      "command": "deno test --allow-env --allow-read backend/supabase/functions/_shared backend/supabase/functions/deterministic-finalize-worker",
+      "exit_code": 0,
+      "result": "187 passed; 0 failures",
+      "log": "/private/tmp/aetron-adaptive-closure-deno-tests-20261206.log",
+      "log_sha256": "0036072092c6dfeed0d9387f68572bf87c49e8b8292033178c096292533b1283",
+      "completed_at_utc": "2026-12-05T17:04:17.612236+00:00"
+    },
+    "fresh_record_worker": {
+      "command": "deno test --allow-env --allow-read /private/tmp/aetron-adaptive-closure-fresh-worker-20261206_test.ts",
+      "exit_code": 0,
+      "result": "11 passed; 0 failures",
+      "log": "/private/tmp/aetron-adaptive-closure-fresh-worker-tests-20261206.log",
+      "log_sha256": "ac749a286af368c47ba219e9a3012cadfeb6d2f6365768c6d1bd5a125376e50a",
+      "completed_at_utc": "2026-12-05T17:05:56.354983+00:00"
+    },
+    "adaptive_python": {
+      "command": "python3 -m unittest discover -s tooling/verification/adaptive_tracking -p 'test_*.py' -v",
+      "exit_code": 0,
+      "result": "33 passed",
+      "log": "/private/tmp/aetron-adaptive-closure-python-tests-20261206.log",
+      "log_sha256": "deb914e594dd15fafda8cc9a5b2f84826b310b5d51293ae306022dc43815e1ed",
+      "completed_at_utc": "2026-12-05T17:04:06.094481+00:00"
+    },
+    "benchmark_python": {
+      "command": "python3 -m unittest discover -s tooling/verification/integrated_benchmark/system_benchmark -p 'test_*.py' -v",
+      "exit_code": 0,
+      "result": "106 passed",
+      "log": "/private/tmp/aetron-adaptive-closure-benchmark-tests-20261206.log",
+      "log_sha256": "115b88ccaf880a4796ed70f2be167d364c17593ed10183a598a12f89e9226545",
+      "completed_at_utc": "2026-12-05T17:04:08.063059+00:00"
+    },
+    "field_evaluator_python": {
+      "command": "python3 -m unittest discover -s tooling/verification/app_validation -v",
+      "exit_code": 0,
+      "result": "34 passed",
+      "log": "/private/tmp/aetron-adaptive-closure-field-tests-20261206.log",
+      "log_sha256": "fc16f766712866b8a5d9ba83950740b57c9e9c13d91855db710aea68847fa53d",
+      "completed_at_utc": "2026-12-05T17:04:48.788486+00:00"
+    },
+    "static_analysis": {
+      "command": "flutter analyze --no-pub",
+      "exit_code": 0,
+      "result": "0 issues",
+      "log": "/private/tmp/aetron-adaptive-closure-analyze-20261206.log",
+      "log_sha256": "13bfc01eb1fd674065bca34f77e9260276c4c2dddb59f8207fbec988fa843438",
+      "completed_at_utc": "2026-12-05T17:04:28.596784+00:00"
+    }
+  },
+  "fresh_record_export": {
+    "path": "/private/tmp/aetron-adaptive-closure-record-fixtures-20261206.json",
+    "sha256": "0199d5bc69a1fc78e66855f359e1614feb4d02dba8c4a59820d6082d92b5bf37",
+    "count": 11,
+    "comparison_with_frozen_exports": "Only generated session UUIDs and measured host preprocessing latency differ; all other JSON fields match."
+  },
+  "android_apk_rechecked_sha256": "f82fe90292513351807e58b98423ab93192070f6c4a75f6a9105676f9bbc233f",
+  "ios_unsigned_bundle_present": true,
+  "historical_external_data_failures": "Unchanged earlier attempt: 1123 passed, 25 skips, 27 missing historical fixture/model/private CSV/device backup failures; not a passing full run. See adaptive_correction_final_software_20261205.json.",
+  "physical_evaluation": "NOT_TESTED",
+  "ios_signing": "Owner Xcode account and app/extension provisioning required",
+  "production_deployment": "NOT_PERFORMED"
+}

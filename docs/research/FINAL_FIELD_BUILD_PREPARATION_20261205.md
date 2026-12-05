@@ -7,11 +7,18 @@
 > and app/extension provisioning. No device installation or physical measurement
 > is claimed; Field Evaluation remains **NOT_TESTED**.
 
-> **Current corrected builds:** runtime7e1d9e6e Android profile APK and unsigned iOS profile Runner.app both compile successfully. [Current identifiable receipt](ADAPTIVE_CORRECTED_BUILD_RECEIPT_20261205.json) records full source identity, fingerprint, artifact hashes, commands and logs. No install, physical test or deployment is claimed. Prior receipts below retain historical identity. iOS device distribution still needs owner account/provisioning.
-
 # Frozen-engine build preparation and verification
 
-The selected runtime is `f89db54fa75b651a094cb88951e5a23ed83c3d37`, including the owner-required native-count calibration denominator correction. All **362** frozen source-file hashes match the build checkout. Outdoor methods/parameters and dataset manifests are unchanged. The [current machine receipt](FINAL_FIELD_BUILD_RECEIPT_NATIVE_20261205.json) records commands, build identity, artifact hashes, raw-log hashes and limitations. The [earlier receipt](FINAL_FIELD_BUILD_RECEIPT_20261205.json) and its separate artifacts preserve the previous `4e83c0b3` identity. Physical installation and evaluation remain **NOT_TESTED**.
+Walking and Running use the current corrected build above. Native distance or
+the supported activity estimate enables fallback without a personal calibration
+session. Walking uses the Pratama height estimate. Running uses the bounded
+RBDS height/native-cadence development estimate, with optional personal Android
+refinement. Missing supported inputs yield explicit unavailable distance.
+Keep any optional calibration sessions separate from final evaluation.
+
+## Historical build verification before the adaptive correction
+
+The earlier runtime was `f89db54fa75b651a094cb88951e5a23ed83c3d37`, including the native-count calibration denominator correction. All **362** frozen source-file hashes matched that build checkout. The [historical machine receipt](FINAL_FIELD_BUILD_RECEIPT_NATIVE_20261205.json) records its commands, build identity, artifact hashes, raw-log hashes and limitations. The [earlier receipt](FINAL_FIELD_BUILD_RECEIPT_20261205.json) and its separate artifacts preserve the previous `4e83c0b3` identity. The intermediate `7e1d9e6e` builds were superseded by the corrected `9c7800d2` artifacts above. Physical installation and evaluation remain **NOT_TESTED**.
 
 | Executed check | Actual result |
 |---|---|
@@ -32,4 +39,4 @@ Both builds embed the full runtime SHA and `FLOWFIT_SOURCE_FINGERPRINT=a1c216d2e
 
 Android Gradle/Kotlin and iOS CocoaPods/Swift Package Manager compatibility warnings remain in the raw logs. No dependency-validation bypass was used. Deno and field-evaluator checks are retained executions on byte-identical corresponding sources; the current native-calibration, Flutter, analyzer and benchmark Python checks were executed after the correction. Earlier bootstrap/sandbox failures remain in the earlier receipt. The separately running frozen paired System Benchmark will have its own sealed result receipts; packaging is not a benchmark score.
 
-Use the [field protocol](ADAPTIVE_FIELD_EVALUATION.md) and its private empty collection template. Android Running still needs a separately measured personal calibration profile. Keep calibration and evaluation outings separate, and independently record wheel distance, manual/video steps and boundary timestamps. Confirm the installed build identity before collecting evidence. An unsigned iOS bundle is not an installable signed IPA: the attempted local archive confirmed that an available Apple Development certificate does not supply the missing Xcode account/profiles. No artifact has been installed on a physical device, and no production deployment or merge into `main`/`ekf` is authorized by this checkpoint.
+Use the current [field protocol](ADAPTIVE_FIELD_EVALUATION.md) and its private empty collection template. The historical runtime required an Android Running personal profile; the corrected build supports the default estimate described above. Independently record wheel distance, manual/video steps and boundary timestamps, and confirm the installed build identity before collecting evidence. An unsigned iOS bundle is not an installable signed IPA: the attempted local archive confirmed that an available Apple Development certificate does not supply the missing Xcode account/profiles. No artifact has been installed on a physical device, and no production deployment or merge into `main`/`ekf` is authorized by this checkpoint.

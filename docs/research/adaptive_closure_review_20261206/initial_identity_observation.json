@@ -1,0 +1,562 @@
+{
+  "checkouts": {
+    "/private/tmp/aetron-final-completion-20261205": {
+      "baseline_info": {
+        "algorithm_version": "Aetron adaptive tracking domain @ 74b190edf61b",
+        "commit": "74b190edf61bbd0d5612387dfbf68cede61d1efa",
+        "config_hash": "d9499a984b124f7639635c1c384d695d7412196cfa6a1ae5dc32767e8335486c",
+        "configuration": {
+          "bridge_scope": "exact_archived_74b190e_domain_bridge_without_Record_ledger",
+          "clock": "deterministic_observed_capture",
+          "code_path": "WorkoutTrackingEngine + GpsSmoothingService + RuleBasedEnvironmentClassifier",
+          "pre_thesis_exact_submission_source": null,
+          "scope": "native_domain_without_platform_or_mobile_ui",
+          "selected_configuration": {
+            "benchmark_scope": {
+              "historical_groups": 9,
+              "modules": [
+                "outdoor",
+                "indoor",
+                "environment",
+                "switching",
+                "steps",
+                "coverage",
+                "stationary"
+              ],
+              "oxford_native_event_capture_timing": "unavailable; co-logged hardware/reference-device counts only",
+              "selected_additions": [
+                "fitrec-raw-prefix",
+                "nantes-mixed",
+                "uliss-existing"
+              ],
+              "stationary_probe_engine_activity": "walking"
+            },
+            "environment": {
+              "daylight_lux": 2000,
+              "independent_corroboration_required": true,
+              "installed_device_profile": null,
+              "method": "corroborated_rule_based",
+              "states": [
+                "indoor",
+                "outdoor",
+                "uncertain"
+              ],
+              "uncalibrated_features": "uncertain"
+            },
+            "haversine_radius_m": 6378137,
+            "historical_exposure": "EXPOSED_DEVELOPMENT",
+            "indoor_running_android": {
+              "calibration_denominator": "sum_synchronized_native_android_counter_increments",
+              "installed_profile": null,
+              "manual_video_steps": "independent_counter_validation_only",
+              "method": "measured_reference_distance/native_count",
+              "missing_profile": "unavailable"
+            },
+            "indoor_walking_android": {
+              "female_height_coefficient": 0.413,
+              "height_unit": "metres",
+              "male_height_coefficient": 0.415,
+              "method": "Pratama",
+              "profile_required": [
+                "measured_height",
+                "coefficient_category"
+              ]
+            },
+            "ios_motion_distance": "captured_native_metres_or_unavailable",
+            "motion_provenance": {
+              "android_or_mixed_version": 2,
+              "ios_legacy_version": 1,
+              "running_calibration_reference_required": true,
+              "source_totals_checked": true,
+              "unknown_or_downgraded_versions": "rejected"
+            },
+            "outdoor_cycling": {
+              "environment_classification": false,
+              "max_reported_accuracy_m": 50,
+              "max_reported_speed_mps": 25,
+              "method": "lissner_huber_causal_quality_subset_v1",
+              "offline_gaussian_smoothing": false,
+              "pedometer": false
+            },
+            "outdoor_running": {
+              "cascade_stages": 2,
+              "cutoff_hz": 0.1,
+              "distance": "backward_rectangle_once",
+              "geometry": "independent",
+              "method": "adaptive_iir_speed_butterworth_v1",
+              "nyquist_cap_hz": "0.4/dt",
+              "order_per_stage": 2,
+              "pace_reset_mps": "3/3.6"
+            },
+            "outdoor_walking": {
+              "P0": "diag(first_used_accuracy_squared,4)",
+              "Q": [
+                [
+                  36,
+                  12
+                ],
+                [
+                  12,
+                  4
+                ]
+              ],
+              "R": "reported_accuracy_m_squared",
+              "initial_velocity_mps": 0,
+              "method": "caramaschi_1d_causal_adaptation_v1",
+              "minimum_observation_interval_s": 1,
+              "timing": "causal_actual_dt"
+            },
+            "ownership": "exclusive_capture_intervals"
+          },
+          "smoother": "walking_caramaschi1d_running_adaptive_iir_cycling_lissner_causal_v1"
+        },
+        "engine_id": "full-thesis-74b190e",
+        "source_provenance": "checked-out research/adaptive-tracking Dart source",
+        "status": "FROZEN_SCOPED_SYSTEM_BENCHMARK",
+        "verified_as_original_pre_thesis_release": null
+      },
+      "freeze_sha256": "a847aaf915762ec57aab4f232bde92ec442a4ed5ae1f84d90d91110395457557",
+      "frozen_file_mismatches": [],
+      "frozen_files_checked": 363,
+      "head": "deb27eaf05d1c49eba9fdd6ed2b38cf4b30db39e",
+      "runtime_info": {
+        "algorithm_version": "Aetron adaptive tracking domain @ 9c7800d2e774",
+        "commit": "9c7800d2e77475b801787752f089a97a8a2af6f7",
+        "config_hash": "9a3e56be844ace19469139aa276823d1b6be395dbf952ea8ce0521c9526fce65",
+        "configuration": {
+          "clock": "deterministic_observed_capture",
+          "code_path": "WorkoutTrackingEngine + GpsSmoothingService + RuleBasedEnvironmentClassifier + AdaptiveSourceArbiter + AdaptiveDistanceLedger",
+          "pre_thesis_exact_submission_source": null,
+          "scope": "native_domain_without_platform_or_mobile_ui",
+          "selected_configuration": {
+            "architecture": "Unified Workout Engine; primary GPS with native pedometer fallback for Walking/Running; Cycling GPS-only",
+            "benchmark_scope": {
+              "historical_groups": 9,
+              "modules": [
+                "outdoor",
+                "indoor",
+                "environment",
+                "switching",
+                "steps",
+                "coverage",
+                "stationary"
+              ],
+              "oxford_native_event_capture_timing": "unavailable; co-logged hardware/reference-device counts only",
+              "selected_additions": [
+                "fitrec-raw-prefix",
+                "nantes-mixed",
+                "uliss-existing"
+              ],
+              "stationary_probe_engine_activity": "walking"
+            },
+            "environment": {
+              "daylight_lux": 2000,
+              "default_profile": "ADVIO-venue-development-20261205",
+              "development_receipt": "adaptive_temporal_default_development_20261205.json",
+              "gps_accuracy_threshold_m": 10.0,
+              "gps_freshness_s": 5,
+              "independent_corroboration_required": true,
+              "magnetic_sample_variance_threshold_uT2": 5.586760182306787,
+              "magnetic_window": "ten consecutive observed 1-Hz means; sample variance denominator9",
+              "method": "IODetector/SUNS-inspired causal temporal magnetic and observed GPS corroboration",
+              "missing_or_conflicting_evidence": "uncertain",
+              "optional_device_refinement": true,
+              "states": [
+                "indoor",
+                "outdoor",
+                "uncertain"
+              ]
+            },
+            "haversine_radius_m": 6378137,
+            "historical_exposure": "EXPOSED_DEVELOPMENT",
+            "motion_provenance": {
+              "android_or_mixed_version": 2,
+              "ios_legacy_version": 1,
+              "running_calibration_reference_required": "only optional personally calibrated Android estimate; RBDS/native estimates retain their own source label",
+              "source_totals_checked": true,
+              "unknown_or_downgraded_versions": "rejected"
+            },
+            "native_pedometer_fallback": {
+              "authority": "valid captured iOS native metres, otherwise native count times supported activity step length; never both",
+              "capture_policy": "exclusive capture intervals, reanchor on activation/pause/reset, no retroactive batch credit",
+              "running": {
+                "equation": "H_m*(0.3210564550962659*cadence_spm/60+0.7252540911327735)-1.680950042382748",
+                "height_cm_range": [
+                  162.7,
+                  187.2
+                ],
+                "method": "existing Aetron RBDS height/native-cadence development fit of Renaudin equation form, not original paper Running coefficients",
+                "missing_supported_scale": "unavailable",
+                "native_cadence_spm_range": [
+                  143,
+                  223
+                ],
+                "personal_android_profile": "optional measuredReferenceDistance/synchronizedNativeCount; priority on matching Android source only"
+              },
+              "steps": "Android TYPE_STEP_COUNTER / Apple CMPedometer",
+              "walking": {
+                "female_height_coefficient": 0.413,
+                "height_unit": "metres",
+                "male_height_coefficient": 0.415,
+                "method": "Pratama population estimate",
+                "profile_required": [
+                  "measured_height",
+                  "coefficient_category"
+                ]
+              }
+            },
+            "outdoor_cycling": {
+              "environment_classification": false,
+              "max_reported_accuracy_m": 50,
+              "max_reported_speed_mps": 25,
+              "method": "lissner_huber_causal_quality_subset_v1",
+              "offline_gaussian_smoothing": false,
+              "pedometer": false
+            },
+            "outdoor_running": {
+              "cascade_stages": 2,
+              "cutoff_hz": 0.1,
+              "distance": "backward_rectangle_once",
+              "geometry": "independent",
+              "method": "adaptive_iir_speed_butterworth_v1",
+              "nyquist_cap_hz": "0.4/dt",
+              "order_per_stage": 2,
+              "pace_reset_mps": "3/3.6"
+            },
+            "outdoor_walking": {
+              "P0": "diag(first_used_accuracy_squared,4)",
+              "Q": [
+                [
+                  36,
+                  12
+                ],
+                [
+                  12,
+                  4
+                ]
+              ],
+              "R": "reported_accuracy_m_squared",
+              "initial_velocity_mps": 0,
+              "method": "caramaschi_1d_causal_adaptation_v1",
+              "minimum_observation_interval_s": 1,
+              "timing": "causal_actual_dt"
+            },
+            "ownership": "exclusive_capture_intervals",
+            "source_arbitration": {
+              "cycling": "GPS-only; bypass pedestrian environment/fallback/recovery hysteresis",
+              "gps_expiry": "reconciled before new capture and periodic tick",
+              "gps_freshness_s": 5,
+              "gps_recovery_new_admitted_captures": 2,
+              "gps_startup": "first usable capture may seed",
+              "implementation": "AdaptiveSourceArbiter",
+              "indoor_quality": "existing initial-fix accuracy gates: Walking18m,Running16m; valid strong GPS allowed indoors",
+              "missing_sources": "unavailable; environment independent",
+              "other_environments": "existing activity route admission quality gates",
+              "running_distance": "observed nonnegative GNSS speed required; independent geometry"
+            }
+          },
+          "smoother": "walking_caramaschi1d_running_adaptive_iir_cycling_lissner_causal_v1"
+        },
+        "engine_id": "full-thesis",
+        "source_provenance": "checked-out research/adaptive-tracking Dart source",
+        "status": "FROZEN_SCOPED_SYSTEM_BENCHMARK",
+        "verified_as_original_pre_thesis_release": null
+      }
+    },
+    "/private/tmp/aetron-thesis-lock-20261205": {
+      "baseline_info": {
+        "algorithm_version": "Aetron adaptive tracking domain @ 74b190edf61b",
+        "commit": "74b190edf61bbd0d5612387dfbf68cede61d1efa",
+        "config_hash": "d9499a984b124f7639635c1c384d695d7412196cfa6a1ae5dc32767e8335486c",
+        "configuration": {
+          "bridge_scope": "exact_archived_74b190e_domain_bridge_without_Record_ledger",
+          "clock": "deterministic_observed_capture",
+          "code_path": "WorkoutTrackingEngine + GpsSmoothingService + RuleBasedEnvironmentClassifier",
+          "pre_thesis_exact_submission_source": null,
+          "scope": "native_domain_without_platform_or_mobile_ui",
+          "selected_configuration": {
+            "benchmark_scope": {
+              "historical_groups": 9,
+              "modules": [
+                "outdoor",
+                "indoor",
+                "environment",
+                "switching",
+                "steps",
+                "coverage",
+                "stationary"
+              ],
+              "oxford_native_event_capture_timing": "unavailable; co-logged hardware/reference-device counts only",
+              "selected_additions": [
+                "fitrec-raw-prefix",
+                "nantes-mixed",
+                "uliss-existing"
+              ],
+              "stationary_probe_engine_activity": "walking"
+            },
+            "environment": {
+              "daylight_lux": 2000,
+              "independent_corroboration_required": true,
+              "installed_device_profile": null,
+              "method": "corroborated_rule_based",
+              "states": [
+                "indoor",
+                "outdoor",
+                "uncertain"
+              ],
+              "uncalibrated_features": "uncertain"
+            },
+            "haversine_radius_m": 6378137,
+            "historical_exposure": "EXPOSED_DEVELOPMENT",
+            "indoor_running_android": {
+              "calibration_denominator": "sum_synchronized_native_android_counter_increments",
+              "installed_profile": null,
+              "manual_video_steps": "independent_counter_validation_only",
+              "method": "measured_reference_distance/native_count",
+              "missing_profile": "unavailable"
+            },
+            "indoor_walking_android": {
+              "female_height_coefficient": 0.413,
+              "height_unit": "metres",
+              "male_height_coefficient": 0.415,
+              "method": "Pratama",
+              "profile_required": [
+                "measured_height",
+                "coefficient_category"
+              ]
+            },
+            "ios_motion_distance": "captured_native_metres_or_unavailable",
+            "motion_provenance": {
+              "android_or_mixed_version": 2,
+              "ios_legacy_version": 1,
+              "running_calibration_reference_required": true,
+              "source_totals_checked": true,
+              "unknown_or_downgraded_versions": "rejected"
+            },
+            "outdoor_cycling": {
+              "environment_classification": false,
+              "max_reported_accuracy_m": 50,
+              "max_reported_speed_mps": 25,
+              "method": "lissner_huber_causal_quality_subset_v1",
+              "offline_gaussian_smoothing": false,
+              "pedometer": false
+            },
+            "outdoor_running": {
+              "cascade_stages": 2,
+              "cutoff_hz": 0.1,
+              "distance": "backward_rectangle_once",
+              "geometry": "independent",
+              "method": "adaptive_iir_speed_butterworth_v1",
+              "nyquist_cap_hz": "0.4/dt",
+              "order_per_stage": 2,
+              "pace_reset_mps": "3/3.6"
+            },
+            "outdoor_walking": {
+              "P0": "diag(first_used_accuracy_squared,4)",
+              "Q": [
+                [
+                  36,
+                  12
+                ],
+                [
+                  12,
+                  4
+                ]
+              ],
+              "R": "reported_accuracy_m_squared",
+              "initial_velocity_mps": 0,
+              "method": "caramaschi_1d_causal_adaptation_v1",
+              "minimum_observation_interval_s": 1,
+              "timing": "causal_actual_dt"
+            },
+            "ownership": "exclusive_capture_intervals"
+          },
+          "smoother": "walking_caramaschi1d_running_adaptive_iir_cycling_lissner_causal_v1"
+        },
+        "engine_id": "full-thesis-74b190e",
+        "source_provenance": "checked-out research/adaptive-tracking Dart source",
+        "status": "FROZEN_SCOPED_SYSTEM_BENCHMARK",
+        "verified_as_original_pre_thesis_release": null
+      },
+      "freeze_sha256": "a847aaf915762ec57aab4f232bde92ec442a4ed5ae1f84d90d91110395457557",
+      "frozen_file_mismatches": [],
+      "frozen_files_checked": 363,
+      "head": "acc0b7f1de3fba7149db75b7728c636095608954",
+      "runtime_info": {
+        "algorithm_version": "Aetron adaptive tracking domain @ 9c7800d2e774",
+        "commit": "9c7800d2e77475b801787752f089a97a8a2af6f7",
+        "config_hash": "9a3e56be844ace19469139aa276823d1b6be395dbf952ea8ce0521c9526fce65",
+        "configuration": {
+          "clock": "deterministic_observed_capture",
+          "code_path": "WorkoutTrackingEngine + GpsSmoothingService + RuleBasedEnvironmentClassifier + AdaptiveSourceArbiter + AdaptiveDistanceLedger",
+          "pre_thesis_exact_submission_source": null,
+          "scope": "native_domain_without_platform_or_mobile_ui",
+          "selected_configuration": {
+            "architecture": "Unified Workout Engine; primary GPS with native pedometer fallback for Walking/Running; Cycling GPS-only",
+            "benchmark_scope": {
+              "historical_groups": 9,
+              "modules": [
+                "outdoor",
+                "indoor",
+                "environment",
+                "switching",
+                "steps",
+                "coverage",
+                "stationary"
+              ],
+              "oxford_native_event_capture_timing": "unavailable; co-logged hardware/reference-device counts only",
+              "selected_additions": [
+                "fitrec-raw-prefix",
+                "nantes-mixed",
+                "uliss-existing"
+              ],
+              "stationary_probe_engine_activity": "walking"
+            },
+            "environment": {
+              "daylight_lux": 2000,
+              "default_profile": "ADVIO-venue-development-20261205",
+              "development_receipt": "adaptive_temporal_default_development_20261205.json",
+              "gps_accuracy_threshold_m": 10.0,
+              "gps_freshness_s": 5,
+              "independent_corroboration_required": true,
+              "magnetic_sample_variance_threshold_uT2": 5.586760182306787,
+              "magnetic_window": "ten consecutive observed 1-Hz means; sample variance denominator9",
+              "method": "IODetector/SUNS-inspired causal temporal magnetic and observed GPS corroboration",
+              "missing_or_conflicting_evidence": "uncertain",
+              "optional_device_refinement": true,
+              "states": [
+                "indoor",
+                "outdoor",
+                "uncertain"
+              ]
+            },
+            "haversine_radius_m": 6378137,
+            "historical_exposure": "EXPOSED_DEVELOPMENT",
+            "motion_provenance": {
+              "android_or_mixed_version": 2,
+              "ios_legacy_version": 1,
+              "running_calibration_reference_required": "only optional personally calibrated Android estimate; RBDS/native estimates retain their own source label",
+              "source_totals_checked": true,
+              "unknown_or_downgraded_versions": "rejected"
+            },
+            "native_pedometer_fallback": {
+              "authority": "valid captured iOS native metres, otherwise native count times supported activity step length; never both",
+              "capture_policy": "exclusive capture intervals, reanchor on activation/pause/reset, no retroactive batch credit",
+              "running": {
+                "equation": "H_m*(0.3210564550962659*cadence_spm/60+0.7252540911327735)-1.680950042382748",
+                "height_cm_range": [
+                  162.7,
+                  187.2
+                ],
+                "method": "existing Aetron RBDS height/native-cadence development fit of Renaudin equation form, not original paper Running coefficients",
+                "missing_supported_scale": "unavailable",
+                "native_cadence_spm_range": [
+                  143,
+                  223
+                ],
+                "personal_android_profile": "optional measuredReferenceDistance/synchronizedNativeCount; priority on matching Android source only"
+              },
+              "steps": "Android TYPE_STEP_COUNTER / Apple CMPedometer",
+              "walking": {
+                "female_height_coefficient": 0.413,
+                "height_unit": "metres",
+                "male_height_coefficient": 0.415,
+                "method": "Pratama population estimate",
+                "profile_required": [
+                  "measured_height",
+                  "coefficient_category"
+                ]
+              }
+            },
+            "outdoor_cycling": {
+              "environment_classification": false,
+              "max_reported_accuracy_m": 50,
+              "max_reported_speed_mps": 25,
+              "method": "lissner_huber_causal_quality_subset_v1",
+              "offline_gaussian_smoothing": false,
+              "pedometer": false
+            },
+            "outdoor_running": {
+              "cascade_stages": 2,
+              "cutoff_hz": 0.1,
+              "distance": "backward_rectangle_once",
+              "geometry": "independent",
+              "method": "adaptive_iir_speed_butterworth_v1",
+              "nyquist_cap_hz": "0.4/dt",
+              "order_per_stage": 2,
+              "pace_reset_mps": "3/3.6"
+            },
+            "outdoor_walking": {
+              "P0": "diag(first_used_accuracy_squared,4)",
+              "Q": [
+                [
+                  36,
+                  12
+                ],
+                [
+                  12,
+                  4
+                ]
+              ],
+              "R": "reported_accuracy_m_squared",
+              "initial_velocity_mps": 0,
+              "method": "caramaschi_1d_causal_adaptation_v1",
+              "minimum_observation_interval_s": 1,
+              "timing": "causal_actual_dt"
+            },
+            "ownership": "exclusive_capture_intervals",
+            "source_arbitration": {
+              "cycling": "GPS-only; bypass pedestrian environment/fallback/recovery hysteresis",
+              "gps_expiry": "reconciled before new capture and periodic tick",
+              "gps_freshness_s": 5,
+              "gps_recovery_new_admitted_captures": 2,
+              "gps_startup": "first usable capture may seed",
+              "implementation": "AdaptiveSourceArbiter",
+              "indoor_quality": "existing initial-fix accuracy gates: Walking18m,Running16m; valid strong GPS allowed indoors",
+              "missing_sources": "unavailable; environment independent",
+              "other_environments": "existing activity route admission quality gates",
+              "running_distance": "observed nonnegative GNSS speed required; independent geometry"
+            }
+          },
+          "smoother": "walking_caramaschi1d_running_adaptive_iir_cycling_lissner_causal_v1"
+        },
+        "engine_id": "full-thesis",
+        "source_provenance": "checked-out research/adaptive-tracking Dart source",
+        "status": "FROZEN_SCOPED_SYSTEM_BENCHMARK",
+        "verified_as_original_pre_thesis_release": null
+      }
+    }
+  },
+  "computed_scorer": "263aea9fb5081589f0ffb986c773c0f4f63588080a8bb6b40377f64358aac046",
+  "expected_runtime": "9c7800d2e77475b801787752f089a97a8a2af6f7",
+  "expected_scorer": "263aea9fb5081589f0ffb986c773c0f4f63588080a8bb6b40377f64358aac046",
+  "freeze_fingerprint": "6ea955c114024ef9bb8ad93e0b70bad212eea645ffd4a0fb37e44442ff1e76a6",
+  "freeze_source_map_sha256_canonical": "6ea955c114024ef9bb8ad93e0b70bad212eea645ffd4a0fb37e44442ff1e76a6",
+  "manifest_hashes": {
+    "FINAL_DATASET_SELECTION.json": "0fdf29b4e625c7f11891de2e8e164c537567b3f764c66c5ffe36d90a9a1d5a68",
+    "SYSTEM_DATASET_PREPARATION.json": "25ef71cc667783ca5aa60aa82c6f6e1c51a2c5bcdd3c77db6a68d6afea30658d",
+    "adaptive_temporal_default_development_20261205.json": "224ee44ce9aaa76dd0f5f7dcdeb8ede885f9d88a98913ac373c6fe0e0b2f2fb1"
+  },
+  "manifest_mismatches": [],
+  "observed_utc": "2026-12-05T17:04:55.300970+00:00",
+  "scope": "read-only frozen identity observation; does not seal in-flight runs",
+  "scorer_file_mismatches_between_checkouts": [],
+  "scoring_sources_sha256": {
+    "system_benchmark/__init__.py": "62f51692996b35eb6831979ddaedea2d4c77bf7dd7e8aa0ef4ac159442647daa",
+    "system_benchmark/cli.py": "7d5639510cf98fa2705d789df0ada62dc69c4735450778b4e2f73d23aebc1c2e",
+    "system_benchmark/datasets.py": "ce1bbfdfe7ef91365c4dad6a858f99683321fababc24756a1abb9f29d532622e",
+    "system_benchmark/engine.py": "e5d9e06a1de43b0715d0cb20d1cbeaff4b59f9301f89958ecf211abf13ad0c48",
+    "system_benchmark/engine_74b190.dart.in": "b7ba2bcede8a4dae85aaefba7ad56da9f39e7987591e51a736b84706118483a5",
+    "system_benchmark/engine_environment.dart.in": "19af806794ea685207661e309ae98efe8363ae855d750595dc92c09f99b11b79",
+    "system_benchmark/engine_replay.dart.in": "577d674725f82aa9ac76966ad9cae317419a6db4434a5ec7d8e436b50f8cb176",
+    "system_benchmark/evaluation.py": "53a461c68f0b7abc271d21d3cac0c14788b80f69c8ab99b4ae38855b95260807",
+    "system_benchmark/field_evaluation.py": "f2bec8f05db68f7ce054fbab19c4e8bb0cbbf8f6fb83aca3cb047773863cf9ac",
+    "system_benchmark/reporting.py": "ca6691f2573c60666709942cb75f58f8577ed0f1c0336fa32feae389ec53f86f",
+    "system_benchmark/selected_datasets.py": "40bba77f9ecbad0d6cd76bfbd8951f90d835f4e383e5c1790afb3e9e6de02187",
+    "test/helpers/iod/prepare_public_iod_epochs.py": "f5f23d7ee672188bb54fc0af2f0f92f8b08e047e619b7530ff228d023d971381",
+    "tooling/verification/adaptive_tracking/calibrate_temporal_default.py": "78649f777c4da418be1a3b5c007cbdf35c20afa98241fc41c0608f3c4f9f3060",
+    "tooling/verification/audit_system_datasets.py": "6ac10721a8db15be324025c53c6af8e5c26354bb5324b745104f1fa91d7956de",
+    "tooling/verification/integrated_benchmark/dataset.py": "63138fc27fa27476fc9366680086e6f2466d3c740ec4b2fe688db7a1fbd2d866",
+    "tooling/verification/integrated_benchmark/multisport.py": "28b799332a2bb3b090c03bc30741fd966aaeb152308fc1f8aaad6f6ced42c2fe"
+  }
+}

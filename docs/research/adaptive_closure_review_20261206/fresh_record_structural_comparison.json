@@ -1,0 +1,171 @@
+{
+  "frozen_fixture": "test/fixtures/adaptive_record_dart.json",
+  "fresh_count": 11,
+  "frozen_count": 11,
+  "difference_count": 54,
+  "difference_paths": [
+    {
+      "path": "/0/workout/id"
+    },
+    {
+      "path": "/0/workout/client_research_result_json/audit/adaptive_tracking/session_id"
+    },
+    {
+      "path": "/0/workout/client_research_result_json/audit/preprocessing_latency_us_per_sample"
+    },
+    {
+      "path": "/0/workout/client_research_result_json/session_id"
+    },
+    {
+      "path": "/0/expected_snapshot/session_id"
+    },
+    {
+      "path": "/1/workout/id"
+    },
+    {
+      "path": "/1/workout/client_research_result_json/audit/adaptive_tracking/session_id"
+    },
+    {
+      "path": "/1/workout/client_research_result_json/audit/preprocessing_latency_us_per_sample"
+    },
+    {
+      "path": "/1/workout/client_research_result_json/session_id"
+    },
+    {
+      "path": "/1/expected_snapshot/session_id"
+    },
+    {
+      "path": "/2/workout/id"
+    },
+    {
+      "path": "/2/workout/client_research_result_json/audit/adaptive_tracking/session_id"
+    },
+    {
+      "path": "/2/workout/client_research_result_json/session_id"
+    },
+    {
+      "path": "/2/expected_snapshot/session_id"
+    },
+    {
+      "path": "/3/workout/id"
+    },
+    {
+      "path": "/3/workout/client_research_result_json/audit/adaptive_tracking/session_id"
+    },
+    {
+      "path": "/3/workout/client_research_result_json/audit/preprocessing_latency_us_per_sample"
+    },
+    {
+      "path": "/3/workout/client_research_result_json/session_id"
+    },
+    {
+      "path": "/3/expected_snapshot/session_id"
+    },
+    {
+      "path": "/4/workout/id"
+    },
+    {
+      "path": "/4/workout/client_research_result_json/audit/adaptive_tracking/session_id"
+    },
+    {
+      "path": "/4/workout/client_research_result_json/audit/preprocessing_latency_us_per_sample"
+    },
+    {
+      "path": "/4/workout/client_research_result_json/session_id"
+    },
+    {
+      "path": "/4/expected_snapshot/session_id"
+    },
+    {
+      "path": "/5/workout/id"
+    },
+    {
+      "path": "/5/workout/client_research_result_json/audit/adaptive_tracking/session_id"
+    },
+    {
+      "path": "/5/workout/client_research_result_json/audit/preprocessing_latency_us_per_sample"
+    },
+    {
+      "path": "/5/workout/client_research_result_json/session_id"
+    },
+    {
+      "path": "/5/expected_snapshot/session_id"
+    },
+    {
+      "path": "/6/workout/id"
+    },
+    {
+      "path": "/6/workout/client_research_result_json/audit/adaptive_tracking/session_id"
+    },
+    {
+      "path": "/6/workout/client_research_result_json/audit/preprocessing_latency_us_per_sample"
+    },
+    {
+      "path": "/6/workout/client_research_result_json/session_id"
+    },
+    {
+      "path": "/6/expected_snapshot/session_id"
+    },
+    {
+      "path": "/7/workout/id"
+    },
+    {
+      "path": "/7/workout/client_research_result_json/audit/adaptive_tracking/session_id"
+    },
+    {
+      "path": "/7/workout/client_research_result_json/audit/preprocessing_latency_us_per_sample"
+    },
+    {
+      "path": "/7/workout/client_research_result_json/session_id"
+    },
+    {
+      "path": "/7/expected_snapshot/session_id"
+    },
+    {
+      "path": "/8/workout/id"
+    },
+    {
+      "path": "/8/workout/client_research_result_json/audit/adaptive_tracking/session_id"
+    },
+    {
+      "path": "/8/workout/client_research_result_json/audit/preprocessing_latency_us_per_sample"
+    },
+    {
+      "path": "/8/workout/client_research_result_json/session_id"
+    },
+    {
+      "path": "/8/expected_snapshot/session_id"
+    },
+    {
+      "path": "/9/workout/id"
+    },
+    {
+      "path": "/9/workout/client_research_result_json/audit/adaptive_tracking/session_id"
+    },
+    {
+      "path": "/9/workout/client_research_result_json/audit/preprocessing_latency_us_per_sample"
+    },
+    {
+      "path": "/9/workout/client_research_result_json/session_id"
+    },
+    {
+      "path": "/9/expected_snapshot/session_id"
+    },
+    {
+      "path": "/10/workout/id"
+    },
+    {
+      "path": "/10/workout/client_research_result_json/audit/adaptive_tracking/session_id"
+    },
+    {
+      "path": "/10/workout/client_research_result_json/audit/preprocessing_latency_us_per_sample"
+    },
+    {
+      "path": "/10/workout/client_research_result_json/session_id"
+    },
+    {
+      "path": "/10/expected_snapshot/session_id"
+    }
+  ],
+  "note": "Earlier scratch comparison used unrelated 3-case adaptive_canonical_dart.json; it is not evidence of export disagreement."
+}

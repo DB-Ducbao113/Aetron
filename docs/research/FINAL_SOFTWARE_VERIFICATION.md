@@ -1,3 +1,11 @@
+> **Continuation verification — 2026-12-06:** unchanged frozen runtime
+> `9c7800d2` passed standard Flutter1122/6existing skips/0fail, actual Record29,
+> focused adaptive27, Deno187, adaptive Python33, benchmark Python106,
+> field-evaluator Python34 and analyzer0issues. Eleven fresh Record exports
+> also passed direct deterministic-worker canonical checks. Commands and log
+> hashes: [continuation receipt](adaptive_correction_closure_verification_20261206.json).
+> These checks do not establish physical accuracy or a completed benchmark run.
+
 > **Final clock/startup follow-up:** standard Flutter1122pass/6existing skips/0fail,
 > actual Record29pass with11 regenerated canonical payloads, Deno187pass,
 > adaptive Python33pass, benchmark Python106pass, analyzer0issues.
@@ -9,7 +17,7 @@
 
 # Final engine software verification — 2026-12-05
 
-**Latest verified source:** runtime `f89db54fa75b651a094cb88951e5a23ed83c3d37` corrects the personal native-count denominator in both runtime calibration and packet diagnostics. Two regression tests failed before correction; focused calibration/packet tests pass 13/13, full standard Flutter passes 1,108 with 6 declared skips and 0 failures, analyzer reports 0 issues, adaptive Python passes 31/31, and benchmark Python passes 101/101. The [correction evidence](FINAL_NATIVE_CALIBRATION_CORRECTION_20261205.md) and [current build receipt](FINAL_FIELD_BUILD_RECEIPT_NATIVE_20261205.json) preserve raw-log hashes and exact source identity. Backend and field-evaluator sources are unchanged from their retained 182/34 passing checks. Historical receipts below keep their original source scope.
+**Historical native-calibration verification:** runtime `f89db54fa75b651a094cb88951e5a23ed83c3d37` corrected the personal native-count denominator in both runtime calibration and packet diagnostics. Two regression tests failed before correction; focused calibration/packet tests passed 13/13, full standard Flutter passed 1,108 with 6 declared skips and 0 failures, analyzer reported 0 issues, adaptive Python passed 31/31, and benchmark Python passed 101/101. The [correction evidence](FINAL_NATIVE_CALIBRATION_CORRECTION_20261205.md) and [historical build receipt](FINAL_FIELD_BUILD_RECEIPT_NATIVE_20261205.json) preserve raw-log hashes and exact source identity. That checkpoint retained 182/34 backend and field-evaluator checks on unchanged corresponding source. Historical receipts below keep their original source scope; current verification is recorded above.
 
 These are implementation checks, not paper reproduction or physical accuracy measurements. The owner-approved methods and transparent adaptations are in [the selection table](FINAL_SELECTED_ALGORITHMS.md) and [parameter registry](ALGORITHM_PARAMETER_REGISTRY.md).
 

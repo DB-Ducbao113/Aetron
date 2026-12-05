@@ -1,0 +1,51 @@
+{
+  "standard_flutter": {
+    "log_hash_matches": true,
+    "reported_exit": 0,
+    "log_tail": "uts on login button tap\n00:47 +1118 ~6: /private/tmp/aetron-final-completion-20261205/test/kinetic_login_screen_test.dart: Kinetic LoginScreen Widget Tests rejects email input because login is username-only\n00:48 +1119 ~6: /private/tmp/aetron-final-completion-20261205/test/kinetic_login_screen_test.dart: Kinetic LoginScreen Widget Tests wraps GoogleLogo.jpg in circular white badge with ClipOval in Dark Mode\n00:48 +1120 ~6: /private/tmp/aetron-final-completion-20261205/test/kinetic_login_screen_test.dart: Kinetic LoginScreen Widget Tests centers login form card vertically on standard mobile viewport (390x844)\n00:48 +1121 ~6: /private/tmp/aetron-final-completion-20261205/test/kinetic_login_screen_test.dart: Kinetic LoginScreen Widget Tests LoginScreen renders without horizontal overflow at 360x640 and 320x568 with 1.3x textScaler in vi and en\n00:48 +1122 ~6: /private/tmp/aetron-final-completion-20261205/test/kinetic_login_screen_test.dart: (tearDownAll)\n00:48 +1122 ~6: All tests passed!\n"
+  },
+  "actual_record": {
+    "log_hash_matches": true,
+    "reported_exit": 0,
+    "log_tail": "k=false\n[Workout][RawTracking] buffered raw fix #3: lat=10.000000, lng=106.000000, acc=5.0m, time=2026-11-30T00:00:02.900Z\n[GPS-VALIDATION] outcome=softRejected reason=tinySegment lat=10.000000 lng=106.000000 acc=5.0 speed=2.00 segment=0.00 route=0.00 detail=segment=0.00m < 0.25\n[GPS-SKIP] segment=0.00m < 0.25\n[Calories] 0kcal \u2014 dist=0.00km weight=60.0kg\n[Calories] 0kcal \u2014 dist=0.00km weight=60.0kg\n[Workout] GPS watchdog detected stalled stream after 7s\n[Workout] attempting GPS recovery reason=stale_stream\n[WorkoutList] Ignored optimistic session 0b359c33-5498-4294-ac38-9d79c470bee5: owner local_user does not match active user null\n[Workout] Session kept local only \u2014 no authenticated user (userId=local_user, session=0b359c33-5498-4294-ac38-9d79c470bee5). It is NOT in Supabase yet and will sync on next sign-in.\n[WorkoutRecordingCoordinator] reset called with 3 GPS points and 0 step intervals pending in memory (persisted in LocalDB).\n00:01 +29: (tearDownAll)\n00:01 +29: All tests passed!\n"
+  },
+  "focused_adaptive": {
+    "log_hash_matches": true,
+    "reported_exit": 0,
+    "log_tail": "r subscription active\n[Steps] baseline=100 at 2026-12-06 00:02:18.396509 (source=StepSensorSource.iosCoreMotion)\n[Steps] active=2 (total=2, pausedOffset=0) delta=2 cadence=0 spm (avg=120 spm)\n[Steps] pauseTracking at rawSteps=102\n[Steps] resumeTracking at rawSteps=102 (pausedOffset=0)\n[Steps] active=8 (total=12, pausedOffset=4) delta=6 cadence=0 spm (avg=160 spm)\n[Steps] active=10 (total=14, pausedOffset=4) delta=2 cadence=0 spm (avg=150 spm)\n[Steps] stopTracking (final active=10, offset=4)\n00:00 +24: /private/tmp/aetron-final-completion-20261205/test/adaptive_gps_recovery_quality_test.dart: recovery cannot admit a low-quality GPS fix\n00:01 +25: /private/tmp/aetron-final-completion-20261205/test/adaptive_canonical_integration_test.dart: Dart finalizer and remote archive preserve the exclusive ledger\n00:01 +26: /private/tmp/aetron-final-completion-20261205/test/adaptive_canonical_integration_test.dart: canonical archive survives actual isolated Isar storage\n00:01 +27: All tests passed!\n"
+  },
+  "deno": {
+    "log_hash_matches": true,
+    "reported_exit": 0,
+    "log_tail": "ly ... ok (229\u00b5s)\nunverified remote P03 geometry is never promoted by a clean AEKF claim ... ok (303\u00b5s)\nmixed walking ending indoors or outdoors retains bounded reported total and raw audit ... ok (469\u00b5s)\nmixed claim cannot replace audit with missing step observations ... ok (272\u00b5s)\nnative iOS distance-only update preserves canonical metres with zero aggregate steps ... ok (116\u00b5s)\nexclusive native/GPS owner totals remain canonical despite raw GPS discrepancy ... ok (155\u00b5s)\nnative distance policy rejects inconsistent source totals and cycling claims ... ok (53\u00b5s)\nraw route and audit do not bridge a gap inside one audit bucket ... ok (87\u00b5s)\nscientific marker does not bypass suspicious raw audit ... ok (221\u00b5s)\nincomplete raw data, mixed contributions and malformed payload do not select client ... ok (607\u00b5s)\ncycling never produces steps even when raw pedometer counts exist ... ok (61\u00b5s)\nraw paging reads all samples and empty terminal page ... ok (51\u00b5s)\n\nok | 187 passed | 0 failed (525ms)\n\n"
+  },
+  "fresh_record_worker": {
+    "log_hash_matches": true,
+    "reported_exit": 0,
+    "log_tail": "Check ../aetron-adaptive-closure-fresh-worker-20261206_test.ts\nrunning 11 tests from ../aetron-adaptive-closure-fresh-worker-20261206_test.ts\nfresh actual Record canonical export 0: Cycling ... ok (1ms)\nfresh actual Record canonical export 1: Cycling ... ok (240\u00b5s)\nfresh actual Record canonical export 2: Running ... ok (276\u00b5s)\nfresh actual Record canonical export 3: Running ... ok (124\u00b5s)\nfresh actual Record canonical export 4: Running ... ok (240\u00b5s)\nfresh actual Record canonical export 5: Running ... ok (163\u00b5s)\nfresh actual Record canonical export 6: Walking ... ok (131\u00b5s)\nfresh actual Record canonical export 7: Running ... ok (149\u00b5s)\nfresh actual Record canonical export 8: Running ... ok (125\u00b5s)\nfresh actual Record canonical export 9: Walking ... ok (179\u00b5s)\nfresh actual Record canonical export 10: Running ... ok (103\u00b5s)\n\nok | 11 passed | 0 failed (5ms)\n\n"
+  },
+  "adaptive_python": {
+    "log_hash_matches": true,
+    "reported_exit": 0,
+    "log_tail": "cal_epochs) ... ok\ntest_invalid_accuracy_naive_timestamps_and_invalid_json_are_not_evidence (test_temporal_environment_development.TemporalEnvironmentDevelopmentAuditTests.test_invalid_accuracy_naive_timestamps_and_invalid_json_are_not_evidence) ... ok\ntest_magnetometer_window_only_requires_gps_at_decision_epoch (test_temporal_environment_development.TemporalEnvironmentDevelopmentAuditTests.test_magnetometer_window_only_requires_gps_at_decision_epoch) ... ok\ntest_missing_exposed_source_is_a_blocker_and_never_emits_scores (test_temporal_environment_development.TemporalEnvironmentDevelopmentAuditTests.test_missing_exposed_source_is_a_blocker_and_never_emits_scores) ... ok\ntest_normalized_columns_cannot_masquerade_as_native_fix_timestamps (test_temporal_environment_development.TemporalEnvironmentDevelopmentAuditTests.test_normalized_columns_cannot_masquerade_as_native_fix_timestamps) ... ok\n\n----------------------------------------------------------------------\nRan 33 tests in 0.022s\n\nOK\n"
+  },
+  "benchmark_python": {
+    "log_hash_matches": true,
+    "reported_exit": 0,
+    "log_tail": ".test_equal_comparison_renders_zero_and_preserves_missing_support) ... ok\ntest_immutable_run_result_and_file_types (test_system_contract.ResultsAndComparison.test_immutable_run_result_and_file_types) ... ok\ntest_missing_metrics_remain_not_supported (test_system_contract.ResultsAndComparison.test_missing_metrics_remain_not_supported) ... ok\ntest_sealed_v100_and_v101_remain_readable_but_not_method_comparable (test_system_contract.ResultsAndComparison.test_sealed_v100_and_v101_remain_readable_but_not_method_comparable) ... ok\ntest_unknown_result_status_fails_closed (test_system_contract.ResultsAndComparison.test_unknown_result_status_fails_closed) ... ok\n\n----------------------------------------------------------------------\nRan 106 tests in 2.069s\n\nOK\nRun: run-20261205T170408Z-282ac37e2001\nEngine: full-thesis ffffffffffffffffffffffffffffffffffffffff\nResults: /var/folders/_k/24_gf0hj5z16w4l3whtq8z2r0000gn/T/tmpiq643exg/results/run-20261205T170408Z-282ac37e2001\nEvaluated: 1/1 module units\n"
+  },
+  "field_evaluator_python": {
+    "log_hash_matches": true,
+    "reported_exit": 0,
+    "log_tail": "pter.OfflineReplayAdapterSyntheticSmokeTest.test_tu_wien_walking_and_cycling_synthetic_smoke) ... ok\ntest_assigns_six_exact_assets_to_one_custodian_acquisition (test_prepare_fda_walking_custody.FdaWalkingCustodyTest.test_assigns_six_exact_assets_to_one_custodian_acquisition) ... ok\ntest_blocks_entire_acquisition_without_sensors (test_prepare_fda_walking_custody.FdaWalkingCustodyTest.test_blocks_entire_acquisition_without_sensors) ... ok\ntest_cannot_reclassify_role_or_silently_reuse_asset (test_prepare_fda_walking_custody.FdaWalkingCustodyTest.test_cannot_reclassify_role_or_silently_reuse_asset) ... ok\ntest_rejects_payload_receipt (test_prepare_fda_walking_custody.FdaWalkingCustodyTest.test_rejects_payload_receipt) ... ok\ntest_rejects_placement_change_against_frozen_version (test_prepare_fda_walking_custody.FdaWalkingCustodyTest.test_rejects_placement_change_against_frozen_version) ... ok\n\n----------------------------------------------------------------------\nRan 34 tests in 0.004s\n\nOK\n"
+  },
+  "static_analysis": {
+    "log_hash_matches": true,
+    "reported_exit": 0,
+    "log_tail": "Analyzing aetron-final-completion-20261205...                   \nNo issues found! (ran in 3.1s)\n"
+  },
+  "fresh_record_export": {
+    "hash_matches": true,
+    "count": 11
+  }
+}
