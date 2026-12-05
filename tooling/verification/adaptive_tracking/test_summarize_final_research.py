@@ -2,6 +2,7 @@
 import math
 import unittest
 from summarize_final_research import scalar_summary, summarize_run
+from system_benchmark.cli import _status_row
 
 
 def row(key, group, error, module="outdoor"):
@@ -43,6 +44,19 @@ class FinalSummaryTests(unittest.TestCase):
         self.assertEqual(result["attempted_module_units"], 2)
         self.assertEqual(result["datasets"]["synthetic"]["observational_diagnostics"]["source_change_n"], 1)
         self.assertEqual(result["datasets"]["synthetic"]["physical_source_ownership_accuracy"], "NOT_SUPPORTED")
+
+    def test_real_unsupported_status_rows_preserve_supported_diagnostics(self):
+        supported = row("a", "a", 1)
+        unsupported = _status_row(supported, "indoor", "NOT_SUPPORTED", "No reference")
+        for rows in ([unsupported, supported], [supported, unsupported], [unsupported]):
+            with self.subTest(rows=rows):
+                result = summarize_run({"results": rows, **{key: "synthetic" for key in (
+                    "run_id", "engine_commit", "configuration_hash", "benchmark_version",
+                    "methodology_hash", "scoring_source_sha256", "dataset_manifest_hash")}})
+                diagnostics = result["datasets"]["synthetic"]["observational_diagnostics"]
+                self.assertEqual(diagnostics["sample_n"], 2 if supported in rows else 0)
+                self.assertEqual(result["source_units"], 1)
+                self.assertEqual(result["status_counts"]["NOT_SUPPORTED"], 1)
 
 
 if __name__ == "__main__":

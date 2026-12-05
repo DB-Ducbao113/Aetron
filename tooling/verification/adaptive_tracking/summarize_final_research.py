@@ -82,8 +82,12 @@ def summarize_run(run: dict) -> dict:
         representatives = {}
         for row in selected:
             key = row["session_id"]
-            if row.get("diagnostics", {}).get("sample_n", 0) > representatives.get(key, {}).get("sample_n", -1):
-                representatives[key] = row.get("diagnostics", {})
+            diagnostics = row.get("diagnostics")
+            # Admission/status rows carry a list, without native observations.
+            if not isinstance(diagnostics, dict):
+                continue
+            if diagnostics.get("sample_n", 0) > representatives.get(key, {}).get("sample_n", -1):
+                representatives[key] = diagnostics
         entry["observational_diagnostics"] = {
             field: sum(v.get(field, 0) for v in representatives.values())
             for field in ("sample_n", "source_change_n", "backward_timestamp_n",

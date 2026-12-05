@@ -1,0 +1,9 @@
+# Final empirical summary correction
+
+The first complete frozen Full Thesis run, `run-20261205T153214Z-3383588aa9f1`, exposed a reporting-tool defect: the native diagnostic summary is an object, while an unsupported admission row carries `diagnostics: []`. `summarize_final_research.py` called `.get()` on both and failed with `AttributeError`. This was a summary failure, not an engine failure or a change to recorded empirical scores.
+
+The regression uses the real benchmark `_status_row` factory and checks unsupported rows before/after a supported row, plus an unsupported-only recording. It failed in all three cases before correction (`/private/tmp/aetron-final-summary-red.log`). The summarizer now includes only diagnostic objects when selecting one representative per source recording. The complete five-test summary suite passes (`/private/tmp/aetron-final-summary-green.log`). Source/module counts, unsupported status and original-session diagnostic counts remain intact.
+
+The corrected tool successfully reads and verifies every checksum-sealed artifact from the actual Full Thesis run: **914** source recording/view units, **6,398** module attempts, **1,328 EVALUATED**, **5,070 NOT_SUPPORTED**, **0 ENGINE_FAILURE**, **0 UNAVAILABLE**. Supported environment recordings in ADVIO, CIOD, HAR-PMD and SHL all have an Uncertain rate of **1.0** and accuracy/Macro F1 of **0.0**. This limitation is retained; no feature/profile threshold is fitted to change the result. A complete PRE comparison follows the separately running matched baseline.
+
+The selected runtime remains `4e83c0b389540a6c6670e4fa66797d068cb5caeb`; the sealed scoring-source SHA-256 remains `a89925f1b8f8aff30acf9aa028b44cc5061977f4001d9a91ecd8f0a10d9a6685`. This correction changes only the downstream summary and its verification. It does not mutate a sealed run, change a method/parameter, acquire data, or claim physical application validation.
