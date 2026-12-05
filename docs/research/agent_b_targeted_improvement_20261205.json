@@ -35,12 +35,14 @@
         "CORE_ENGINE_FREEZE_MANIFEST.md",
         "core_engine_final_gate_20261205.json",
         "benchmark_1a_source_fidelity_20261205.json"
-      ]
+      ],
+      "checkpoint": "0bf854c"
     },
     "B1": {
       "status": "DONE",
       "receipt": "wp02_b1_admission_decision_20261205.json",
-      "result": "Four responsibilities separated; source screens yield no eligible replacement, parameters unchanged and exact prerequisites explicit; 23 contract tests pass."
+      "result": "Four responsibilities separated; source screens yield no eligible replacement, parameters unchanged and exact prerequisites explicit; 23 contract tests pass.",
+      "checkpoint": "ae973e7"
     },
     "B2": {
       "status": "PENDING"
@@ -52,9 +54,10 @@
       "status": "PENDING"
     },
     "B5": {
-      "status": "IN_PROGRESS",
+      "status": "DONE",
+      "code_checkpoint": "a7fd356",
       "receipt": "wp13_b5_input_reliability_20261205.json",
-      "result": "Verified classifier/acquisition input fixes; affected SHL replay pending"
+      "result": "Input/capture guards integrated. All 88 SHL pairs unchanged; indoor F1=0 and 169 misses persist, stillness F1=.1719979, canonical outputs unchanged. Hardware/source-model gates remain open."
     },
     "B6": {
       "status": "PENDING"
@@ -62,7 +65,8 @@
     "B7": {
       "status": "DONE",
       "receipt": "wp16_b7_measurement_integrity_20261205.json",
-      "result": "Verified host GPS transport correction; fresh six-case 9f6a36e replay 6/6 parity, immutable clients/raw; scientific audit thresholds remain evidence-gated."
+      "result": "Verified host GPS transport correction; fresh six-case 9f6a36e replay 6/6 parity, immutable clients/raw; scientific audit thresholds remain evidence-gated.",
+      "checkpoint": "9c391d0"
     },
     "B8": {
       "status": "PENDING"
