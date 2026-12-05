@@ -86,6 +86,14 @@ Credit satisfactory prior evidence at its recorded scope. Use the following sequ
 
 Choose suitable source-backed methods before extensive system benchmarking. A verified standard method or a single suitable published method can satisfy a stage. Engineering decisions require contract and regression evidence. Preserve necessary runtime behavior where a replacement is blocked, with the exact open finding and evidence needed.
 
+### Owner correction — component selection locks before evaluation (2026-12-05)
+
+The current objective is a scientifically referenced, technically compatible and functionally complete initial WP-01–WP-16 configuration. Define each required function, reuse official-source and implementation evidence, select suitable methods, preserve source equations/parameters/processing conditions, and verify mathematics, faithful runtime wiring and cross-component compatibility. Development MAE/RMSE/F1 superiority over an unsupported Aetron implementation is **not an initial selection requirement**. Published and prior performance inform suitability and trade-offs; worse error alone is not rejection. Reconsider earlier performance-only vetoes without restarting research or comprehensive audits.
+
+Lock verified standards, suitable methods, platform contracts and legitimate engineering at their demonstrated scopes. Use `LOCKED_SELECTION`, `PARTIALLY_LOCKED`, `OPEN_SELECTION`, `BLOCKED` and `DIAGNOSTIC_ONLY`; never label unsupported interim rules a completed scientific selection. A lock is not final scientific acceptance or production approval, and weak downstream metrics do not reopen it. Resolve only explicit dependencies in groups A (WP02/05/12), B (WP07/09/10/11), C (WP12/13/14), D (WP15/16), with one implementation owner per shared file. The [component lock register](COMPONENT_SELECTION_LOCKS_20261205.md) records methods, parameters, checkpoints, dependencies, evidence scopes and genuine prerequisites.
+
+Complete the eligible selected configuration before one coordinated Benchmark 1A characterization. Targeted optimization is a separate later phase. Preserve previous results and genuine source/input/causality/license/functional blockers. Benchmark 1B stays sealed; no main merge or production deployment. The Binding Source-Fidelity Rule below remains unchanged.
+
 ### Targeted improvement after Benchmark 1A
 
 1. Diagnose the responsible component and its dependencies.
