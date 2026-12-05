@@ -84,4 +84,17 @@ python3 tooling/verification/provision_system_datasets.py \
 
 The local audit receipt goes to `tooling/data/adaptive_tracking_candidates/local_inventory_receipt.json`; metadata/acquisition receipt goes to `provisioning_receipt.json`. Both are **ignored**. `--update-registry` records publisher checksums, observed archive hashes, rights/access status and file sizes in the tracked JSON registry without approving ground truth or independent status. Archive bytes stay under ignored `tooling/data/`. The acquisition CLI only downloads with `--download`; check exact source, terms, existing ignored files and free disk space before choosing a candidate. `--download` performs **acquisition and archive checks**, never dataset approval, independent membership or scoring. One CLI invocation overwrites its earlier receipt, so acquire and verify selected groups together or preserve the ignored run receipt elsewhere for internal custody.
 
+### Readiness handoff: fail-closed
+
+`tooling/verification/system_benchmark_readiness.py` validates the tracked 27-entry source inventory, **scope-limited reference/metric compatibility**, historical-exposure status, missing evaluation evidence, and rights gates. It does not read raw archives or execute the engine. Its output is an independently reproducible **preparation receipt**, not an accuracy score or permission to execute the official benchmark.
+
+```sh
+python3 tooling/verification/system_benchmark_readiness.py --output /tmp/aetron-system-readiness.json
+python3 -m unittest discover -s tooling/verification -p 'test_system_benchmark_readiness.py' -v
+# Nonzero by design while protected membership and reviewed engine freeze are absent:
+python3 tooling/verification/system_benchmark_readiness.py --require-official-ready
+```
+
+At the 2026-12-05 handoff the gate reports `HOLD`. There are nine READY **scoped development** groups, **zero approved independent historical groups**, and no supplied/verified complete-system input/reference roster. In particular, author-supplied running context labels do not imply an independently measured running distance, and Oxford's annotated Android reference-device counter does not establish live CMPedometer/TYPE_STEP_COUNTER accuracy. A real sensor/configuration freeze, disjoint independent source custody, verified whole-system input channels, actual wheel/manual step/observer references, and physical-device execution remain necessary. The gate intentionally provides **no CLI flag to promote a historical source to an independent holdout** or bypass external review. A later human-reviewed system benchmark must establish its own frozen manifest and eligible cohort.
+
 No official System Benchmark, training/calibration, runtime change, or new thesis-grade independent results are claimed in this document. Open field gaps are deliberate; do not prolong public dataset collection once enough scoped background evidence exists.
