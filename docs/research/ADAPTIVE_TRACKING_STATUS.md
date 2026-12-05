@@ -342,3 +342,36 @@ Classifier-specific suites: **29 PASS / 1 SKIP / 0 FAIL**, including fresh
 versus expired pressure, zero variance, combined-rule false-positive budget,
 out-of-order packets and complete sensor silence. No System Benchmark, device
 accuracy test, production merge or deployment was performed.
+
+## Android individually measured step calibration implementation — 2026-12-05
+
+[Source/method, strict input contract and handover limits](ADAPTIVE_ANDROID_STEP_CALIBRATION.md).
+The optional Android Walking/Running distance method uses a **predeclared**
+validation gate and an independently measured per-person/device/placement/gait
+ratio: development measured metres divided by independently counted steps.
+The model follows the individual-calibration rationale in Renaudin et al.
+(2012), DOI 10.3390/s120708507; it does not claim to port their
+accelerometer-frequency model. The caller must provide disjoint DEV and
+validation trials with measuring-wheel/surveyed-track distance, independent
+manual/video step count, raw Android counter evidence, and declared count
+and distance error bounds. No coefficient is installed by default.
+
+An optional causal Android counter authority produces nullable bounded
+intervals only after a valid profile, distinct positive cumulative counters
+and two ordered hardware capture timestamps in one motion-owned epoch.
+It rejects first handover packets, resets, duplicates, out-of-order receipts,
+device/placement/gait mismatches, and non-motion ownership; the existing
+AdaptiveDistanceLedger remains the final sole distance authority.
+**Production Record remains unchanged for Android:** there are no eligible
+measured AETRON DEV+validation profiles, and a standalone Android counter
+does not itself provide metres. All Android indoor step-derived distance
+must remain unavailable until evidence exists and platform provenance/worker
+contracts are integrated. Cycling remains excluded.
+
+New Android calibration/authority tests: **6 PASS / 0 FAIL** (the numeric
+examples are synthetic unit fixtures, not calibration evidence).
+After adding the optional module, standard full Flutter regression:
+**1,068 PASS / 6 SKIP / 0 FAIL**; backend worker/shared:
+**177 PASS / 0 FAIL**; full Flutter analyzer: **0 issues**.
+No independent System Benchmark, field measurement, production release,
+merge or deployment was performed.
