@@ -8,7 +8,7 @@ than correlated reference views as independent observations.
 from __future__ import annotations
 
 import csv
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from html import escape
 import hashlib
@@ -24,8 +24,8 @@ from . import BENCHMARK_VERSION
 # or comparing it under v1.0.1 is forbidden by compare_runs's exact version,
 # methodology and scorer-source checks. Do not regenerate or overwrite it.
 READABLE_BENCHMARK_VERSIONS = frozenset(("1.0.0", BENCHMARK_VERSION))
-
-STATUS_CATEGORIES = ("EVALUATED", "NOT_TESTED", "NOT_SUPPORTED", "UNAVAILABLE", "ENGINE_FAILURE")
+STATUS_CATEGORIES = ("EVALUATED", "NOT_TESTED", "NOT_SUPPORTED",
+                     "UNAVAILABLE", "ENGINE_FAILURE")
 
 METRIC_ROWS = (
     ("Outdoor Walking MAPE", "outdoor", "walking", "distance_mape_pct"),
@@ -140,7 +140,10 @@ def metric_table(rows: list[dict]) -> list[dict]:
         value, groups, datasets = _grouped_metric(eligible, metric)
         status = ("AVAILABLE" if value is not None else
                   "UNAVAILABLE" if any(r.get("status") in ("UNAVAILABLE", "ENGINE_FAILURE")
-                                       for r in eligible) else "NOT_SUPPORTED")
+                                       for r in eligible) else
+                  "NOT_SUPPORTED" if eligible and
+                  all(r.get("status") == "NOT_SUPPORTED" for r in eligible)
+                  else "NOT_SUPPORTED")
         table.append({"label": label, "module": module, "activity": activity,
                       "key": metric, "value": value, "physical_groups": groups,
                       "datasets": datasets, "attempted_units": len(eligible),
@@ -196,7 +199,7 @@ def _svg(path: Path, title: str, labels: list[str], values: list[float | None],
         y = 66 + index * step
         elements.append(f'<text x="375" y="{y + 16}" text-anchor="end" font-family="sans-serif" font-size="12">{escape(str(label)[:53])}</text>')
         if value is None or not math.isfinite(value):
-            elements.append(f'<text x="401" y="{y + 16}" fill="#777" font-family="sans-serif" font-size="12">NOT_TESTED</text>')
+            elements.append(f'<text x="401" y="{y + 16}" fill="#777" font-family="sans-serif" font-size="12">NO_SCORE</text>')
             continue
         bar_width = round(430 * abs(value) / scale)
         color = "#9f3535" if value < 0 else "#266b8a"
@@ -227,7 +230,7 @@ def _environment_svg(path: Path, records: list[dict]) -> None:
             '<text x="20" y="35" font-family="sans-serif" font-size="18">'
             'Environment confusion matrix</text>'
             '<text x="20" y="70" font-family="sans-serif" font-size="14">'
-            'NOT_TESTED / UNAVAILABLE — no eligible classifier outputs</text>'
+            'NO_SCORE — no eligible classifier outputs</text>'
             '</svg>\n', encoding="utf-8")
         return
     shapes = ['<svg xmlns="http://www.w3.org/2000/svg" width="580" height="400">',
@@ -275,7 +278,8 @@ def publish_run(run_dir: Path, document: dict) -> None:
     coverage = coverage_rows(rows)
     _csv(run_dir / "coverage.csv", coverage,
          ["dataset_id", "attempted_units", "evaluated_units",
-          "not_supported_units", "not_tested_units", "unavailable_units", "failed_units"])
+          "not_tested_units", "not_supported_units", "unavailable_units",
+          "failed_units"])
     plots = run_dir / "charts"
     plots.mkdir()
     dist = [r for r in rows if r.get("module") in ("outdoor", "indoor")]
@@ -312,10 +316,11 @@ def publish_run(run_dir: Path, document: dict) -> None:
     lines += [f"| {r['label']} | {_format(r['value'])} | {r['physical_groups']} | "
               f"{r['datasets']} | {r['status']} |" for r in summary]
     lines += ["", "## Per-dataset coverage", "",
-              "| Dataset | Attempted | Evaluated | Not supported | Unavailable | Engine failures |",
-              "|---|---:|---:|---:|---:|---:|"]
+              "| Dataset | Attempted | Evaluated | Not tested | Not supported | Unavailable | Engine failures |",
+              "|---|---:|---:|---:|---:|---:|---:|"]
     lines += [f"| {r['dataset_id']} | {r['attempted_units']} | {r['evaluated_units']} | "
-              f"{r['not_supported_units']} | {r['unavailable_units']} | "
+              f"{r['not_tested_units']} | {r['not_supported_units']} | "
+              f"{r['unavailable_units']} | "
               f"{r['failed_units']} |" for r in coverage]
     lines += ["", "## Per-dataset available metrics", "",
               "| Dataset | Metric | Value | Physical groups |",
@@ -372,6 +377,34 @@ def _by_dataset(rows: list[dict]) -> dict[str, list[dict]]:
     for row in rows:
         data[row.get("dataset_id", "unknown")].append(row)
     return data
+
+
+def coverage_rows(rows: list[dict]) -> list[dict]:
+    """Partition *every* module unit, including component-only exclusions.
+
+    A source admitted for one component is not silently counted as NOT_TESTED
+    for every unrelated module. Any unknown result status fails closed rather
+    than disappearing from the CSV/report denominator.
+    """
+    result = []
+    for dataset_id, items in sorted(_by_dataset(rows).items()):
+        counts = Counter(row.get("status") for row in items)
+        unknown = set(counts) - set(STATUS_CATEGORIES)
+        if unknown:
+            raise ValueError(f"Unsupported benchmark result status for {dataset_id}: {unknown}")
+        record = {"dataset_id": dataset_id, "attempted_units": len(items)}
+        record.update({
+            "evaluated_units": counts["EVALUATED"],
+            "not_tested_units": counts["NOT_TESTED"],
+            "not_supported_units": counts["NOT_SUPPORTED"],
+            "unavailable_units": counts["UNAVAILABLE"],
+            "failed_units": counts["ENGINE_FAILURE"],
+        })
+        assert sum(record[key] for key in (
+            "evaluated_units", "not_tested_units", "not_supported_units",
+            "unavailable_units", "failed_units")) == record["attempted_units"]
+        result.append(record)
+    return result
 
 
 def _paired(baseline: list[dict], candidate: list[dict]) -> tuple[list[dict], list[dict]]:
@@ -486,13 +519,13 @@ def baseline_markdown(run: dict) -> str:
     invokes a tracking algorithm, invents a reference, or changes any result.
     """
     rows = run.get("results", [])
-    statuses = {s: sum(r.get("status") == s for r in rows)
-                for s in ("EVALUATED", "NOT_TESTED", "UNAVAILABLE", "ENGINE_FAILURE")}
+    statuses = Counter(r.get("status") for r in rows)
+    coverage_rows(rows)  # Verify that every unit has a recognized status.
     counts = _by_dataset(rows)
     metrics = metric_table(rows)
     limited = run.get("invocation", {}).get("limit") is not None
     lines = [
-        "# AETRON System Benchmark — Recorded PRE Baseline Diagnostics",
+        "# AETRON System Benchmark — Recorded Engine Baseline Diagnostics",
         "",
         "**Purpose:** actually executed, previously exposed historical development evidence. "
         "**Not** an official independent benchmark, protected holdout, complete mobile "
@@ -515,14 +548,17 @@ def baseline_markdown(run: dict) -> str:
         f"- Module-level attempted units: {len(rows)}",
         f"- Module-level EVALUATED: {statuses['EVALUATED']}",
         f"- Module-level NOT_TESTED: {statuses['NOT_TESTED']}",
+        f"- Module-level NOT_SUPPORTED: {statuses['NOT_SUPPORTED']}",
         f"- Module-level UNAVAILABLE: {statuses['UNAVAILABLE']}",
         f"- Module-level ENGINE_FAILURE: {statuses['ENGINE_FAILURE']}",
         "",
-        "The historical PRE pin corresponds to Aetron's 2026-10-13 Fixed Alpha "
-        "tracking source audited in `FINAL_ALGORITHM_SUMMARY.md`. It is an actual "
-        "historical revision, but equivalence to the original thesis submission "
-        "binary has not been independently established. Only a compatible "
-        "limited host replay of the real Dart domain services was executed.",
+        ("The historical PRE pin corresponds to Aetron's fixed-alpha tracking source. "
+         "It is an actual historical revision, but equivalence to the original thesis "
+         "submission binary has not been independently established. Only a compatible "
+         "limited host replay of the real Dart domain services was executed."
+         if run.get("engine_id") in ("pre-thesis", "historical-pre-52b774")
+         else "The upgraded engine is a checked-out development revision, not a "
+         "scientifically frozen Full Thesis system or a complete mobile-Record replay."),
         "",
         "## Standardized metric support",
         "",
@@ -539,13 +575,14 @@ def baseline_markdown(run: dict) -> str:
               "means, not 203 independent participants or 14 independent cycling "
               "rides. A missing value is never interpreted as zero error.", "",
               "## Per-dataset module support", "",
-              "| Dataset | Module units | Evaluated | Not supported | Unavailable | Engine failures |",
-              "|---|---:|---:|---:|---:|---:|"]
+              "| Dataset | Module units | Evaluated | Not tested | Not supported | Unavailable | Engine failures |",
+              "|---|---:|---:|---:|---:|---:|---:|"]
     for dataset, items in sorted(counts.items()):
         lines.append(
             f"| {dataset} | {len(items)} | "
             f"{sum(r.get('status') == 'EVALUATED' for r in items)} | "
             f"{sum(r.get('status') == 'NOT_TESTED' for r in items)} | "
+            f"{sum(r.get('status') == 'NOT_SUPPORTED' for r in items)} | "
             f"{sum(r.get('status') == 'UNAVAILABLE' for r in items)} | "
             f"{sum(r.get('status') == 'ENGINE_FAILURE' for r in items)} |")
     lines += ["", "## Scoped distance error components", "",
@@ -574,7 +611,7 @@ def baseline_markdown(run: dict) -> str:
     if not worst:
         lines.append("| — | — | — | NOT_TESTED |")
     lines += ["", "## Scientific and implementation limitations", "",
-              "- All seven sources were previously exposed during development. "
+              f"- All {len(counts)} sources in this run were previously exposed during development. "
               "The independent readiness audit remains `HOLD`; these measurements "
               "must not be used as protected acceptance or empirical validation.",
               "- Caramaschi independent wheel lengths are outdoor Walking route "
@@ -617,32 +654,3 @@ def baseline_markdown(run: dict) -> str:
               "comparison until rerun with the complete SHA-256 receipt.",
               ""]
     return "\n".join(lines)
-
-
-def coverage_rows(rows: list[dict]) -> list[dict]:
-    """Partition *every* module unit, including component-only exclusions.
-
-    A source admitted for one component is not silently counted as NOT_TESTED
-    for every unrelated module. Any unknown result status fails closed rather
-    than disappearing from the CSV/report denominator.
-    """
-    result = []
-    for dataset_id, items in sorted(_by_dataset(rows).items()):
-        counts = Counter(row.get("status") for row in items)
-        unknown = set(counts) - set(STATUS_CATEGORIES)
-        if unknown:
-            raise ValueError(f"Unsupported benchmark result status for {dataset_id}: {unknown}")
-        record = {"dataset_id": dataset_id, "attempted_units": len(items)}
-        record.update({
-            "evaluated_units": counts["EVALUATED"],
-            "not_tested_units": counts["NOT_TESTED"],
-            "not_supported_units": counts["NOT_SUPPORTED"],
-            "unavailable_units": counts["UNAVAILABLE"],
-            "failed_units": counts["ENGINE_FAILURE"],
-        })
-        assert sum(record[key] for key in (
-            "evaluated_units", "not_tested_units", "not_supported_units",
-            "unavailable_units", "failed_units")) == record["attempted_units"]
-        result.append(record)
-    return result
-
