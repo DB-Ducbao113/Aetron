@@ -1270,11 +1270,11 @@ function applyVersionedMetrics(
     routeMatchMetricsJson: {
       ...metadata,
       coverage: canonicalCoverage,
-      energy_provenance: entry != null
+      energy_provenance: !qualified
+        ? "unavailable"
+        : entry != null
         ? "client_aligned_gps_support_unreplayed"
-        : qualified
-        ? "confirmed_zero_estimate_policy"
-        : "unavailable",
+        : "confirmed_zero_estimate_policy",
     },
     logSummary: { ...selected.logSummary, avgSpeedKmh, caloriesKcal },
   };

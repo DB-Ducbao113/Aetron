@@ -1,0 +1,55 @@
+{
+  "task": "B6",
+  "status": "ENGINEERING_METADATA_FIX_INTEGRATED_MAPPING_BLOCKED",
+  "source_doi": "10.1016/j.jshs.2023.10.010",
+  "official_sources": [
+    "https://pacompendium.com/adult-compendium/",
+    "https://pacompendium.com/walking/",
+    "https://pacompendium.com/bicycling/",
+    "https://pacompendium.com/running/"
+  ],
+  "source_scope": "Adult19-59 population estimates; age applicability is not enforced by current lookup/worker profile inputs. No individual physiological accuracy claim.",
+  "reused_mapping_receipt": "wp15_mapping_screen_20261205.json",
+  "observed_context": [
+    "activity type",
+    "scalar speed",
+    "valid workout-owner mass when supplied",
+    "exact-ms elapsed and supported moving time"
+  ],
+  "unobserved_context": [
+    "terrain/grade/surface/load",
+    "equipment/assistance",
+    "drafting/racing/effort",
+    "validated jogging vs Running gait context",
+    "eligible adult age in backend energy contract"
+  ],
+  "preserved": {
+    "running_ranges": "Six exact inclusive published Running ranges unchanged; no interpolation or additional bins.",
+    "legacy_running": "Outside six explicit ranges Dart retains disclosed interim midpoint mapping; worker preserves eligible untagged legacy claims, but published-range-tagged outside-range claims abstain. Jogging12026 cannot be promoted just from average speed.",
+    "walking_cycling": "No eligible additional exact speed-only mapping; level/firm surfaces, equipment, effort and source-row boundaries unobserved. Missing speed does not prove self-selected or general activity.",
+    "units": "MET*kg*supportedMovingMs/3600000; speed/pace exact time support retained.",
+    "missingness": "owner-mass provenance, unknown time support and confirmed zero remain distinct; later profile mass cannot rewrite valid session snapshot.",
+    "historical": "No migration or hosted/workout rewrite."
+  },
+  "engineering_defect": {
+    "trigger": "Aligned accepted GPS distance,70kg session snapshot, but coverage explicitly marks calories and basis unavailable with null MET fields and zero kcal.",
+    "before": "distance preserved,0kcal/unavailable coverage, false client_aligned_gps_support_unreplayed energy provenance.",
+    "after": "same distance,0kcal/unavailable coverage, energy_provenance unavailable.",
+    "scope": "Qualification-first metadata label only; no formula,scientific parameter,source generation or metric value change."
+  },
+  "checks": {
+    "red": "Existing WP15 aligned integration regression:8pass1fail at false energy_provenance.",
+    "green_wp15_coverage": "69pass0fail",
+    "flutter_metrics_units_time": "50pass0skip0fail",
+    "full_backend": "161pass0fail",
+    "review": "Independent read-only APPROVE; standalone WP159/9pass.",
+    "source_table_and_boundary": "Existing immutable fixtures and exact six-range boundary/gap checks pass in both Dart/TS; retained legacy mapping parity does not validate applicability."
+  },
+  "reopen_prerequisites": [
+    "Versioned observed activity context covering exact source descriptors before new W/C mappings.",
+    "Full source adult/gait applicability contract; no invented terrain/equipment/age assumptions.",
+    "Suitable energy expenditure ground truth for physiological validation; unavailable in current cohorts."
+  ],
+  "affected_replay": "B8 final joint paired replay will verify metric values and permitted metadata-only output boundary.",
+  "protected_payloads_opened": 0
+}

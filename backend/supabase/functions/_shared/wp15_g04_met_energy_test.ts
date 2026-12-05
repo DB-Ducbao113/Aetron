@@ -442,6 +442,50 @@ Deno.test("P6-M1 Worker: unsupported indoor energy is unavailable; matched GPS u
   assertEquals(matched.caloriesKcal, 133, "Matched GPS support must retain the 70 kg snapshot, not the later 100 kg profile");
   assertEquals(matched.routeMatchMetricsJson.energy_provenance, "client_aligned_gps_support_unreplayed");
 
+  // B6: a compatible MET row alone cannot claim an energy calculation when
+  // the versioned client contract explicitly withholds energy support.
+  const unavailableCoverage = {
+    ...gpsCoverage,
+    metric_availability: {
+      ...gpsCoverage.metric_availability,
+      calories: "unavailable",
+    },
+    energy_basis: "unavailable",
+    met_code_used: null,
+    met_value_used: null,
+  };
+  const abstained = computeCanonicalMetrics({
+    ...input,
+    rawGpsPoints,
+    workout: {
+      ...input.workout,
+      mode: "outdoor",
+      calories_kcal: 0,
+      client_research_result_json: {
+        ...input.workout.client_research_result_json,
+        mode: "outdoor",
+        calories_kcal: 0,
+        coverage: unavailableCoverage,
+        audit: {
+          scientific_result_version: 1,
+          distance_selection_policy: "recorded_gps_distance",
+          raw_gps_fix_count: rawGpsPoints.length,
+          step_distance_m: 0,
+          gps_live_distance_m: distanceKm * 1000,
+          live_distance_km: distanceKm,
+          coverage: unavailableCoverage,
+        },
+      },
+    },
+  });
+  assertEquals(abstained.distanceKm, distanceKm);
+  assertEquals(abstained.caloriesKcal, 0);
+  const abstainedCoverage = abstained.routeMatchMetricsJson.coverage as Record<string, unknown>;
+  assertEquals(abstainedCoverage.energy_basis, "unavailable");
+  assertEquals((abstainedCoverage.metric_availability as Record<string, unknown>).calories, "unavailable");
+  assertEquals((abstained.routeMatchMetricsJson.client_scientific_reconciliation as Record<string, unknown>).reason, "client_recording_distance_preserved");
+  assertEquals(abstained.routeMatchMetricsJson.energy_provenance, "unavailable");
+
   for (const [mph, expectedCode, expectedCalories] of [
     [4.5, "12029", 273],
     [4.25, null, 0],

@@ -67,7 +67,9 @@
       "measurement_checkpoint": "056ed1f"
     },
     "B6": {
-      "status": "PENDING"
+      "status": "DONE",
+      "receipt": "wp15_b6_metric_applicability_20261205.json",
+      "result": "Worker abstention energy-provenance corrected, no mapping/formula/value changes;50Flutter69focused/161fullDeno pass. Exact W/C and legacyRunning applicability remains blocked by context."
     },
     "B7": {
       "status": "DONE",

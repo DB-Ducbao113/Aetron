@@ -140,3 +140,9 @@ The radii 2.2/2.6/3.5 m and 0.8 m/s remain **unsourced interim 12.01**. This bou
 ## B2 — Fixed author-default position comparator
 
 The pinned author One Euro constructor defaults (`mincutoff=1 Hz`, `beta=0`, `dcutoff=1 Hz`) reproduce 30 Python vector outputs within 1e-12. The branch is a fixed cutoff at beta zero; no tuning or original cursor-benchmark equivalence is claimed. A marker post-filter on 20 TU Wien native files and all 28 registered native/masked Cycling cases preserves comparison support but worsens Walking and native Cycling error, phase-code MAE/P95 and masked RMSE. A smaller phase-code maximum (component 50.907 → 48.962 m) does not justify default adoption. `acceptedGnss` remains W/R/C default. Running truth and labeled turn/short-stop/reacquisition evidence remain unavailable. [Source, exact scope and results](wp0304_b2_position_selection_20261205.json) · [23-field card](ALGORITHM_RESEARCH_CARDS_20261205.md#b2-one-euro-author-defaults)
+
+## B6 — Metric applicability and energy metadata
+
+The six exact Running ranges, owner-mass snapshot, units, boundaries and exact-ms support remain unchanged. Worker energy provenance now follows qualification: an aligned GPS distance with explicitly unavailable energy retains distance/zero kcal and reports unavailable provenance. The regression fails before this fix and passes after; 50 Flutter, 69 focused and 161 full backend tests pass.
+
+Official W/C descriptors still require unobserved surface/grade/equipment/effort conditions. Legacy out-of-range Running midpoint estimates remain interim; published-range-tagged unsupported claims abstain. Adult Compendium age19–59 applicability is not enforced in the current worker profile input. No new bins, interpolation, invented context or physiological calorie accuracy claim. [B6 evidence, source links and prerequisites](wp15_b6_metric_applicability_20261205.json)
