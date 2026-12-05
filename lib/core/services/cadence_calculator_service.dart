@@ -1,7 +1,5 @@
 import 'dart:collection';
 
-import 'package:flutter/foundation.dart';
-
 /// Timestamped step sample for sliding-window cadence calculation.
 class _StepTimestampEntry {
   final DateTime timestamp;
@@ -16,21 +14,28 @@ class _StepTimestampEntry {
 /// Service that computes instantaneous and average cadence according to
 /// standard biomechanical definition (`steps/min = steps * 60 / duration_sec`).
 ///
-/// Provenance (per SDD-05 audit):
+/// Provenance (WP-10 audit):
 /// - Formula `steps * 60 / dt` is a standard mathematical definition.
-/// - The fallback count window, timeout and ceiling are legacy Aetron policy.
+/// - [windowDuration] (6 s), [kMinWindowDurationSec] (1.5 s), and
+///   [inactivityTimeout] (4 s) are Aetron engineering publication/freshness
+///   policies applied only when native hardware cadence is absent.
+/// - [kMaxCadenceSpm] is retained solely as a legacy diagnostic reference for
+///   benchmark comparison; instantaneous count-window cadence does not replace
+///   valid high-cadence rates with `0`.
 ///   Average cadence uses the reported count and its matching duration.
 class CadenceCalculatorService {
-  /// Window duration for instantaneous cadence calculation (default 6 seconds).
+  /// Engineering freshness window for fallback count-window cadence (default 6 s).
   final Duration windowDuration;
 
-  /// Inactivity timeout after which instantaneous cadence drops to zero.
+  /// Engineering inactivity timeout after which instantaneous cadence reports 0 (default 4 s).
   final Duration inactivityTimeout;
 
-  /// Legacy ceiling for the fallback count-window estimate used by Record.
+  /// Legacy diagnostic ceiling (270 spm) retained for benchmark reporting only;
+  /// no longer used to clamp or zero-out instantaneous cadence.
   static const double kMaxCadenceSpm = 270.0;
 
-  /// Min duration (seconds) needed to compute a reliable window rate.
+  /// Minimum span (seconds) required by engineering policy before publishing a
+  /// fallback count-window rate.
   static const double kMinWindowDurationSec = 1.5;
 
   final Queue<_StepTimestampEntry> _windowQueue = Queue<_StepTimestampEntry>();
@@ -49,13 +54,16 @@ class CadenceCalculatorService {
     _lastActiveSteps = 0;
   }
 
-  /// Evaluates real-time cadence given a new sample.
+  /// Evaluates real-time cadence given a new sample, returning `null` when
+  /// instantaneous cadence is genuinely unavailable (e.g. warm-up window
+  /// `< 1.5 s` or single-sample anchor) vs `0` when stationary zero cadence is
+  /// observed (native `0.0` or inactivity timeout / zero step delta over `>= 1.5 s`).
   ///
   /// If [nativeCadenceStepsPerSec] is supplied by hardware (e.g. iOS CoreMotion),
-  /// it is verified and converted to steps per minute ($spm = sps \times 60$).
+  /// it is verified and converted to steps per minute (`spm = round(sps * 60)`).
   /// Otherwise, windowed interval calculation is applied:
-  /// Cadence (spm) = (steps in window * 60) / (window duration in seconds).
-  int computeInstantCadence({
+  /// `Cadence (spm) = round((steps in window * 60) / (window duration in seconds))`.
+  int? computeInstantCadenceOrNull({
     required int activeSteps,
     required DateTime timestamp,
     double? nativeCadenceStepsPerSec,
@@ -76,24 +84,25 @@ class CadenceCalculatorService {
       ),
     );
 
-    // 3. Prune entries older than windowDuration.
+    // 3. Prune entries older than windowDuration while preserving at least
+    // 2 samples so delayed OS step batches (> 6 s) retain a valid rate anchor.
     final cutoff = timestamp.subtract(windowDuration);
     while (_windowQueue.length > 2 && _windowQueue.first.timestamp.isBefore(cutoff)) {
       _windowQueue.removeFirst();
     }
 
-    // Check if new steps occurred
+    // Check if new steps occurred.
     if (activeSteps > _lastActiveSteps) {
       _lastStepTime = timestamp;
       _lastActiveSteps = activeSteps;
     } else if (_lastStepTime != null &&
         timestamp.difference(_lastStepTime!) > inactivityTimeout) {
-      // Inactivity timeout reached: user has stopped moving.
+      // Measured zero cadence after inactivity timeout: user has stopped moving.
       return 0;
     }
 
     if (_windowQueue.length < 2) {
-      return 0;
+      return null;
     }
 
     final oldest = _windowQueue.first;
@@ -103,22 +112,31 @@ class CadenceCalculatorService {
         newest.timestamp.difference(oldest.timestamp).inMilliseconds / 1000.0;
     final stepDelta = newest.cumulativeSteps - oldest.cumulativeSteps;
 
-    if (durationSec < kMinWindowDurationSec || stepDelta <= 0) {
+    if (durationSec < kMinWindowDurationSec) {
+      // Warm-up span too brief for fallback rate: unavailable, not zero.
+      return null;
+    }
+    if (stepDelta <= 0) {
+      // Observed >= 1.5 s with zero new steps: measured zero.
       return 0;
     }
 
-    final rawCadenceSpm = (stepDelta * 60.0) / durationSec;
+    return computeCountRateSpm(steps: stepDelta, durationSec: durationSec);
+  }
 
-    // Keep the existing live window policy for the step-distance consumer.
-    if (rawCadenceSpm > kMaxCadenceSpm) {
-      debugPrint(
-        '[CadenceCalculator] Spike rejected: ${rawCadenceSpm.toStringAsFixed(1)} spm '
-        '(delta=$stepDelta steps in ${durationSec.toStringAsFixed(2)}s)',
-      );
-      return 0;
-    }
-
-    return rawCadenceSpm.round();
+  /// Legacy int-returning wrapper around [computeInstantCadenceOrNull] that
+  /// maps unavailable (`null`) to `0` for non-nullable int callers.
+  int computeInstantCadence({
+    required int activeSteps,
+    required DateTime timestamp,
+    double? nativeCadenceStepsPerSec,
+  }) {
+    return computeInstantCadenceOrNull(
+          activeSteps: activeSteps,
+          timestamp: timestamp,
+          nativeCadenceStepsPerSec: nativeCadenceStepsPerSec,
+        ) ??
+        0;
   }
 
   /// Converts a valid source cadence in steps per second to whole steps per minute.

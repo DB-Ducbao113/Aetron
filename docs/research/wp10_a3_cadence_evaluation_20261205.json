@@ -1,0 +1,53 @@
+{
+  "task": "A3",
+  "wp": "WP-10",
+  "runtime_pin_notes": "Adds CadenceCalculatorService.computeInstantCadenceOrNull and wires _hasInstantCadence into StepTrackingService.isCadenceAvailable; removes 270 spm false-zero suppression from live count-window cadence.",
+  "scientific_vs_engineering_separation": {
+    "scientific_definition": "rate_spm = round((steps * 60) / dt_sec) via CadenceCalculatorService.computeCountRateSpm; native hardware cadence via round(nativeCadenceStepsPerSec * 60) via sourceCadenceSpm.",
+    "engineering_publication_policy": {
+      "window_duration_sec": 6,
+      "min_window_duration_sec": 1.5,
+      "inactivity_timeout_sec": 4,
+      "classification": "Aetron engineering freshness/publication policy (not scientific gait constants). Separated from native hardware scalar and whole-session average cadence.",
+      "delayed_batch_anchor_retention": "_windowQueue retains minimum 2 entries so delayed OS step batches arriving > 6s apart still compute a valid count/time rate."
+    },
+    "removed_or_isolated_policies": {
+      "kMaxCadenceSpm_270": "No longer replaces valid instantaneous cadence > 270 spm with 0; constant retained strictly as a legacy diagnostic benchmark field.",
+      "legacy_burst_gate_4_5_steps_per_sec": "Bypassed for native OS sources (iosCoreMotion, androidStepCounter, research adapters) in StepTrackingService; applies only to unbatched legacy mock/unknown/pedometerPlugin streams."
+    },
+    "zero_vs_unavailable_contract": {
+      "unavailable_states": [
+        "Before baseline sample received (isCadenceAvailable = false, currentCadenceSpm = 0)",
+        "Warm-up single sample or span < 1.5 s without native scalar (computeInstantCadenceOrNull = null, isCadenceAvailable = false)",
+        "Paused tracking (isCadenceAvailable = false, currentCadenceSpm = 0)",
+        "Sensor stale > 15 s (isCadenceAvailable = false)"
+      ],
+      "measured_zero_states": [
+        "Native CoreMotion currentCadence == 0.0 (computeInstantCadenceOrNull = 0, isCadenceAvailable = true)",
+        "Active session observation >= 1.5 s with zero step delta (computeInstantCadenceOrNull = 0, isCadenceAvailable = true)",
+        "Confirmed inactivity > 4 s without new steps (computeInstantCadenceOrNull = 0, isCadenceAvailable = true)"
+      ]
+    }
+  },
+  "empirical_validation": {
+    "oxford_wpd_walking": {
+      "total_tracks": 12,
+      "android_paired_tracks": 6,
+      "all_whole_record_oak_mae_spm": 7.226099807772182,
+      "all_whole_record_oak_bias_spm": -7.1270781244820265,
+      "android_whole_record_mae_spm": 0.9981370268728801,
+      "android_whole_record_bias_spm": 0.031103161754129378,
+      "android_window_stock_on_1s_mae_spm": 6.641414141414141,
+      "android_window_fixed_snapshot_mae_spm": 6.582491582491582
+    },
+    "xu_constrained_flat_running": {
+      "trials": 5,
+      "xu_observer_whole_record_mae_spm": 2.023417520659956,
+      "xu_observer_whole_record_bias_spm": 0.25488787703343974,
+      "max_abs_spm": 5.024742670365981
+    },
+    "open_device_evidence": [
+      "WP-10 findings 10.02 (6s/1.5s/4s policy validation on continuous free-living streams) and 10.03 (real CoreMotion high-cadence / burst packet behavior) remain DEVICE_EVIDENCE pending Benchmark 2 physical iPhone testing."
+    ]
+  }
+}

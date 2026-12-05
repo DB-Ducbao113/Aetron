@@ -8,6 +8,7 @@ import 'package:fitness_exercise_application/core/services/environment_detector.
 import 'package:fitness_exercise_application/core/services/location_tracking_service.dart';
 import 'package:fitness_exercise_application/core/services/sensor/mock_step_sensor_adapter.dart';
 import 'package:fitness_exercise_application/core/services/sensor/native_step_sensor_adapter.dart';
+import 'package:fitness_exercise_application/core/services/sensor/research_walking_step_sensor_adapter.dart';
 import 'package:fitness_exercise_application/core/services/sensor/step_sensor_types.dart';
 import 'package:fitness_exercise_application/core/services/step_tracking_service.dart';
 import 'package:fitness_exercise_application/features/iod/data/datasources/iod_sensor_acquisition_service.dart';
@@ -32,6 +33,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:sensors_plus/sensors_plus.dart';
 
 const _codec = StandardMethodCodec();
 
@@ -782,4 +784,147 @@ void main() {
     }
     expect(violations, isEmpty);
   });
+
+  test(
+    'A4 Defects 1-3: ResearchWalkingStepSensorAdapter and StepTrackingService preserve iOS distance across OS fallback, Walking aux listener, and rawDelta==0 ticks',
+    () async {
+      // Defect 1 + 2: Running OS fallback forwards nativeDistanceMeters including rawDelta == 0 ticks
+      final runningFallback = _ConfigurableDistanceAdapter(
+        isDistanceAvailable: true,
+      );
+      final runningAdapter = ResearchWalkingStepSensorAdapter(
+        fallback: runningFallback,
+        running: true,
+        preferOperatingSystem: true,
+        rawStream: () => const Stream<AccelerometerEvent>.empty(),
+      );
+      final runningService = StepTrackingService(
+        adapter: runningFallback,
+        runningResearchAdapter: runningAdapter,
+      );
+      final runningUpdates = <WorkoutStepUpdate>[];
+      final runSub = runningService.updateStream.listen(runningUpdates.add);
+      final t0 = DateTime.now().toUtc().subtract(const Duration(seconds: 20));
+
+      try {
+        await runningService.startTracking(
+          activityType: 'Running',
+          useResearchImu: true,
+        );
+        await pumpEventQueue();
+        runningFallback.emitSample(
+          rawSteps: 100,
+          timestamp: t0,
+          nativeDistanceMeters: 0.0,
+          source: StepSensorSource.iosCoreMotion,
+        );
+        runningFallback.emitSample(
+          rawSteps: 100, // rawDelta == 0 while native distance advances!
+          timestamp: t0.add(const Duration(seconds: 2)),
+          nativeDistanceMeters: 4.8,
+          source: StepSensorSource.iosCoreMotion,
+        );
+        await pumpEventQueue();
+        expect(runningService.currentActiveSteps, equals(0));
+        expect(
+          runningUpdates.any(
+            (u) =>
+                u.deltaSteps == 0 &&
+                (u.nativeDistanceDeltaMeters ?? 0) > 4.79,
+          ),
+          isTrue,
+        );
+      } finally {
+        await runSub.cancel();
+        runningService.dispose();
+      }
+
+      // Defect 3a: When fallback isDistanceAvailable == false, Forest Oak never starts fallback stream
+      final noDistFallback = _ConfigurableDistanceAdapter(
+        isDistanceAvailable: false,
+      );
+      final noDistRawCtrl = StreamController<AccelerometerEvent>.broadcast();
+      final walkNoDistAdapter = ResearchWalkingStepSensorAdapter(
+        fallback: noDistFallback,
+        rawStream: () => noDistRawCtrl.stream,
+      );
+      final noDistStartFut = walkNoDistAdapter.startStream();
+      await pumpEventQueue();
+      noDistRawCtrl.add(AccelerometerEvent(0, 9.81, 0, t0));
+      await noDistStartFut;
+      await pumpEventQueue();
+      expect(noDistFallback.isStreaming, isFalse);
+      await walkNoDistAdapter.stopStream();
+      walkNoDistAdapter.dispose();
+      await noDistRawCtrl.close();
+
+      // Defect 3b: When fallback isDistanceAvailable == true, Forest Oak forwards aux native distance with source forestOak
+      final distFallback = _ConfigurableDistanceAdapter(
+        isDistanceAvailable: true,
+      );
+      final rawCtrl = StreamController<AccelerometerEvent>.broadcast();
+      final walkDistAdapter = ResearchWalkingStepSensorAdapter(
+        fallback: distFallback,
+        rawStream: () => rawCtrl.stream,
+      );
+      final walkService = StepTrackingService(
+        adapter: distFallback,
+        researchAdapter: walkDistAdapter,
+      );
+      final walkUpdates = <WorkoutStepUpdate>[];
+      final walkSub = walkService.updateStream.listen(walkUpdates.add);
+      try {
+        final startFut = walkService.startTracking(
+          activityType: 'Walking',
+          useResearchImu: true,
+        );
+        await pumpEventQueue();
+        rawCtrl.add(AccelerometerEvent(0, 9.81, 0, t0));
+        await startFut;
+        await pumpEventQueue();
+        expect(distFallback.isStreaming, isTrue);
+
+        distFallback.emitSample(
+          rawSteps: 200,
+          timestamp: t0.add(const Duration(seconds: 1)),
+          nativeDistanceMeters: 0.0,
+          source: StepSensorSource.iosCoreMotion,
+        );
+        distFallback.emitSample(
+          rawSteps: 210,
+          timestamp: t0.add(const Duration(seconds: 3)),
+          nativeDistanceMeters: 6.2,
+          source: StepSensorSource.iosCoreMotion,
+        );
+        await pumpEventQueue();
+        final auxUpdate = walkUpdates.firstWhere(
+          (u) => (u.nativeDistanceDeltaMeters ?? 0) > 0,
+        );
+        expect(auxUpdate.source, equals(StepSensorSource.forestOak));
+        expect(auxUpdate.deltaSteps, equals(0));
+        expect(auxUpdate.nativeDistanceDeltaMeters, closeTo(6.2, 1e-9));
+      } finally {
+        await walkSub.cancel();
+        walkService.dispose();
+        await rawCtrl.close();
+      }
+    },
+  );
+}
+
+class _ConfigurableDistanceAdapter extends MockStepSensorAdapter {
+  final bool _distanceAvailable;
+  _ConfigurableDistanceAdapter({required bool isDistanceAvailable})
+    : _distanceAvailable = isDistanceAvailable;
+
+  @override
+  Future<StepSensorStatus> checkStatus() async {
+    return StepSensorStatus(
+      isAvailable: isAvailable,
+      hasPermission: hasPermission,
+      isCadenceAvailable: isCadenceAvailable,
+      isDistanceAvailable: _distanceAvailable,
+      isHistoricalQueryAvailable: isHistoricalQueryAvailable,
+    );
+  }
 }

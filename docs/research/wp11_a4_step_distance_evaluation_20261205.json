@@ -1,0 +1,178 @@
+{
+  "task": "A4",
+  "wp": "WP-11",
+  "canonical_runtime_policy": {
+    "walking_with_valid_owner_height_and_gender": "Pratama et al. (2012) \u00a7II.D Eq. (3) [0.415*H male, 0.413*H female]",
+    "walking_without_valid_height_or_gender": "Apple CMPedometerData.distance (auxiliary native distance listener) -> explicit unavailable (0 m, hasUnavailableStepDistance=true) if native distance missing",
+    "running_indoor_or_gps_fallback": "Apple CMPedometerData.distance -> explicit unavailable (0 m, hasUnavailableStepDistance=true) if native distance missing",
+    "no_legacy_fallbacks": "Aetron OLS fits, dataset-mean fallbacks (0.754m/1.213m), and cross-mode parameter borrowing remain removed"
+  },
+  "defects_identified_and_targeted": [
+    {
+      "id": "A4-BUG-1",
+      "location": "lib/core/services/sensor/research_walking_step_sensor_adapter.dart:_startFallback",
+      "defect": "OS fallback emitter drops sample.nativeDistanceMeters for all Running sessions and OS-fallback Walking sessions."
+    },
+    {
+      "id": "A4-BUG-2",
+      "location": "lib/core/services/step_tracking_service.dart:_onSensorSample + record_providers.dart:_onStepUpdate",
+      "defect": "When rawDelta == 0, StepTrackingService consumes nativeDistanceMeters delta in _consumeNativeDistanceDelta and discards it; Record early-returns on delta <= 0."
+    },
+    {
+      "id": "A4-BUG-3",
+      "location": "lib/core/services/sensor/research_walking_step_sensor_adapter.dart:startStream",
+      "defect": "Walking Forest Oak path never subscribes to fallback CMPedometerData.distance when isDistanceAvailable == true, causing Walking sessions without valid owner height/gender to report unavailable on iPhone even when CoreMotion distance exists."
+    }
+  ],
+  "sle_and_rbds_receipt_summary": {
+    "walking_sle_dataset2_offered": 114,
+    "walking_sle_pratama": {
+      "scored": 114,
+      "unavailable": 0,
+      "mae_cm": 9.229022624296178,
+      "rmse_cm": 11.127839837860806,
+      "bias_cm": -2.393998619356419
+    },
+    "walking_sle_tian": {
+      "scored": 114,
+      "unavailable": 0,
+      "mae_cm": 7.9650651187955965,
+      "rmse_cm": 10.238099980500383,
+      "bias_cm": -1.2016705356495228
+    },
+    "walking_sle_removed_aetron_fit": {
+      "scored": 114,
+      "unavailable": 0,
+      "mae_cm": 7.484567890521377,
+      "rmse_cm": 9.616077053387908,
+      "bias_cm": -0.03303579585003138
+    },
+    "tian_runtime_rejection_reason": "Forest Oak (10s bout emissions) and batched OS pedometers do not provide single-step \u0394t timestamps required by Tian \u00a7III.D Eq. (9); Tian has 0/114 coverage when cadence/dt is missing whereas Pratama maintains 114/114.",
+    "running_rbds_offered": 84,
+    "running_rbds_zrenner": {
+      "scored": 84,
+      "unavailable": 0,
+      "mae_cm": 27.473873077742073,
+      "rmse_cm": 34.99444129831638,
+      "bias_cm": 14.566664062306248
+    },
+    "running_rbds_malisoux_with_lab_speed": {
+      "scored": 84,
+      "unavailable": 0,
+      "mae_cm": 5.81093004232031,
+      "rmse_cm": 7.918483463380631,
+      "bias_cm": 3.3531973956395857
+    },
+    "running_rbds_removed_aetron_fit": {
+      "scored": 84,
+      "unavailable": 0,
+      "mae_cm": 17.065213361276243,
+      "rmse_cm": 20.106960984729447,
+      "bias_cm": 0.019271816084417425
+    }
+  },
+  "brajdic_harle_2013_analysis": {
+    "dataset_path": "tooling/data/brajdic_harle_2013/ubicomp13",
+    "participants_count": 27,
+    "total_traces": 132,
+    "unique_runs_with_gt_steps": 77,
+    "dual_phone_simultaneous_runs": 46,
+    "height_metadata_resolution": "10 cm brackets (150-159cm, 160-169cm, 170-179cm, 180-189cm), midpoint evaluated +/- 5 cm width",
+    "height_bracket_step_length_uncertainty_pct_mean": 5.184,
+    "pratama_midpoint_implied_route_distance_m": {
+      "median": 56.15,
+      "min": 45.52,
+      "max": 76.76,
+      "same_participant_cross_run_spread_median_m": 4.09,
+      "carry_placement_sensitivity": "0.0% (Pratama depends only on height and sex, invariant across simultaneous placements for the same step count)"
+    },
+    "simultaneous_dual_phone_acc_amplitude_ratio_p95_p05": {
+      "n_runs": 45,
+      "median_ratio_max_over_min": 1.989,
+      "max_ratio": 2.989,
+      "interpretation": "Simultaneous phones carried by the same participant on the same walk show up to ~2.99x difference in vertical/magnitude acceleration excursion across placements (hand vs trouser pocket vs backpack), demonstrating empirically why unfitted Weinberg/Scarlett/Kim acceleration-amplitude K constants violate carry-mode invariance."
+    },
+    "placement_acc_excursion_summary": {
+      "Backpack": {
+        "n_traces": 21,
+        "median_p95_p05_acc_mag_mps2": 10.875,
+        "min_p95_p05": 7.169,
+        "max_p95_p05": 16.511
+      },
+      "Hand_held": {
+        "n_traces": 27,
+        "median_p95_p05_acc_mag_mps2": 7.041,
+        "min_p95_p05": 3.516,
+        "max_p95_p05": 10.885
+      },
+      "Handbag": {
+        "n_traces": 6,
+        "median_p95_p05_acc_mag_mps2": 9.429,
+        "min_p95_p05": 5.865,
+        "max_p95_p05": 12.263
+      },
+      "Handheld_using": {
+        "n_traces": 26,
+        "median_p95_p05_acc_mag_mps2": 6.194,
+        "min_p95_p05": 3.272,
+        "max_p95_p05": 9.705
+      },
+      "Shirt_pocket": {
+        "n_traces": 2,
+        "median_p95_p05_acc_mag_mps2": 8.418,
+        "min_p95_p05": 8.414,
+        "max_p95_p05": 8.422
+      },
+      "Trousers_back_pocket": {
+        "n_traces": 25,
+        "median_p95_p05_acc_mag_mps2": 11.51,
+        "min_p95_p05": 6.889,
+        "max_p95_p05": 16.429
+      },
+      "Trousers_front_pocket": {
+        "n_traces": 24,
+        "median_p95_p05_acc_mag_mps2": 14.646,
+        "min_p95_p05": 8.018,
+        "max_p95_p05": 18.982
+      }
+    }
+  },
+  "caramaschi_dryad_2024_analysis": {
+    "total_tracks_in_archive": 203,
+    "unique_subjects": 19,
+    "metadata_columns": [
+      "subject",
+      "testID",
+      "testName",
+      "isPatient",
+      "distanceReference",
+      "hasMotion",
+      "hasGNSS",
+      "device",
+      "distanceByApp",
+      "totSteps",
+      "path curvature",
+      "total_gaps_time_inertial",
+      "total_gaps_time_gnss",
+      "gt_type",
+      "country",
+      "gnss_anonimized",
+      "duration [s]",
+      "fs_acc",
+      "fs_gnss",
+      "fs_steps",
+      "average_walking_speed",
+      "smartphone_position",
+      "smartphone app"
+    ],
+    "has_participant_height_or_sex": false,
+    "pratama_height_prior_coverage": "0 / 203 in Benchmark 1A (no height/sex metadata in archive)",
+    "ios_tracks": 77,
+    "android_tracks": 126,
+    "ios_tracks_with_native_steps_csv_distance": 77,
+    "android_tracks_with_native_steps_csv_distance": 0,
+    "note_on_steps_csv_distance": "Archive README notes native steps.csv distance column exists on iOS but warns it was uncalibrated/noisy in their older collection; physical iPhone validation remains Benchmark 2 DEVICE_EVIDENCE",
+    "distanceByApp_abs_pct_err_median": 4.087,
+    "distanceByApp_abs_pct_err_p95": 41.703
+  }
+}

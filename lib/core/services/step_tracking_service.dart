@@ -76,6 +76,7 @@ class StepTrackingService {
 
   // Cadence state
   int _currentCadenceSpm = 0;
+  bool _hasInstantCadence = false;
   int _avgCadenceSpm = 0;
   DateTime? _activeTrackingStartTime;
   int _accumulatedActiveDurationMs = 0;
@@ -121,9 +122,13 @@ class StepTrackingService {
   /// Max duration without any sensor events before cadence is considered unavailable/stale.
   static const Duration kSensorStaleThreshold = Duration(seconds: 15);
 
-  /// Whether real-time cadence is currently available (sensor active and not stale).
+  /// Whether real-time cadence is currently available (sensor active, not stale,
+  /// and an observation window or native cadence sample has been established).
   bool get isCadenceAvailable {
-    if (!_isTracking || _baselineSteps == -1 || _lastReceivedTime == null) {
+    if (!_isTracking ||
+        _baselineSteps == -1 ||
+        _lastReceivedTime == null ||
+        !_hasInstantCadence) {
       return false;
     }
     final now = DateTime.now();
@@ -191,6 +196,7 @@ class StepTrackingService {
     _activeWorkoutSteps = 0;
     _totalSessionSteps = 0;
     _currentCadenceSpm = 0;
+    _hasInstantCadence = false;
     _avgCadenceSpm = 0;
     _lastEventTime = null;
     _lastReceivedTime = null;
@@ -277,6 +283,7 @@ class StepTrackingService {
     _isPaused = true;
     _activeResearchAdapter?.resetSegment();
     _currentCadenceSpm = 0;
+    _hasInstantCadence = false;
 
     if (_lastResumeTime != null) {
       final diff = now.difference(_lastResumeTime!).inMilliseconds;
@@ -298,6 +305,7 @@ class StepTrackingService {
     _activeResearchAdapter?.resetSegment();
     _activeResearchAdapter?.resumeWalkingBouts();
     _lastResumeTime = timestamp;
+    _hasInstantCadence = false;
     _cadenceCalculator.reset();
 
     debugPrint(
@@ -330,6 +338,7 @@ class StepTrackingService {
     _activeWorkoutSteps = 0;
     _totalSessionSteps = 0;
     _currentCadenceSpm = 0;
+    _hasInstantCadence = false;
     _avgCadenceSpm = 0;
     _lastEventTime = null;
     _lastReceivedTime = null;
@@ -401,9 +410,12 @@ class StepTrackingService {
       _lastResumeTime = now;
       final cadence = _isPaused
           ? null
-          : CadenceCalculatorService.sourceCadenceSpm(
-              sample.nativeCadenceStepsPerSec,
+          : _cadenceCalculator.computeInstantCadenceOrNull(
+              activeSteps: 0,
+              timestamp: now,
+              nativeCadenceStepsPerSec: sample.nativeCadenceStepsPerSec,
             );
+      _hasInstantCadence = cadence != null;
       _currentCadenceSpm = cadence ?? 0;
       debugPrint(
         '[Steps] baseline=$_baselineSteps at $now (source=${sample.source})',
@@ -413,7 +425,7 @@ class StepTrackingService {
         delta: 0,
         timestamp: now,
         source: sample.source,
-        isCadenceAvailable: cadence != null && isCadenceAvailable,
+        isCadenceAvailable: _hasInstantCadence && isCadenceAvailable,
         capturedAt: sample.capturedAt,
         motionIntervals: sample.motionIntervals,
       );
@@ -435,8 +447,15 @@ class StepTrackingService {
     final rawDelta = rawSteps - _lastRawSteps;
 
     // 3. Duplicate packet rejection
+    final validIncomingDistance = _validDistanceOrNull(
+      sample.nativeDistanceMeters,
+    );
+    final hasFreshNativeDistance =
+        validIncomingDistance != null &&
+        validIncomingDistance != _lastRawDistanceMeters;
     if (rawDelta == 0 &&
         sample.motionIntervals.isEmpty &&
+        !hasFreshNativeDistance &&
         _lastEventTime != null &&
         now.isAtSameMomentAs(_lastEventTime!)) {
       debugPrint(
@@ -461,24 +480,35 @@ class StepTrackingService {
     }
 
     if (rawDelta == 0) {
-      _consumeNativeDistanceDelta(sample.nativeDistanceMeters);
+      final distanceDeltaMeters = _consumeNativeDistanceDelta(
+        sample.nativeDistanceMeters,
+      );
       _lastEventTime = now;
       // No new steps; compute cadence decay if time has passed
       if (!_isPaused) {
-        _currentCadenceSpm = _cadenceCalculator.computeInstantCadence(
+        final instantCadence = _cadenceCalculator.computeInstantCadenceOrNull(
           activeSteps: _activeWorkoutSteps,
           timestamp: now,
           nativeCadenceStepsPerSec: sample.nativeCadenceStepsPerSec,
         );
+        _hasInstantCadence = instantCadence != null;
+        _currentCadenceSpm = instantCadence ?? 0;
         _updateAverageCadence(now);
       }
-      // Publish cadence reports and raw IMU heartbeats without adding steps.
+      // Publish cadence reports, native distance increments, and raw IMU
+      // heartbeats without adding steps.
+      final hasNativeDistanceDelta =
+          !_isPaused && distanceDeltaMeters != null && distanceDeltaMeters > 0;
       if (_activeResearchAdapter != null ||
+          hasNativeDistanceDelta ||
           (!_isPaused && sample.nativeCadenceStepsPerSec != null)) {
         _emitUpdate(
           delta: 0,
           timestamp: now,
           source: sample.source,
+          nativeDistanceDeltaMeters: hasNativeDistanceDelta
+              ? distanceDeltaMeters
+              : null,
           capturedAt: sample.capturedAt,
           motionIntervals: sample.motionIntervals,
         );
@@ -521,6 +551,7 @@ class StepTrackingService {
       // Accumulate paused steps offset
       _pausedStepsOffset += rawDelta;
       _currentCadenceSpm = 0;
+      _hasInstantCadence = false;
       _emitUpdate(delta: 0, timestamp: now, source: sample.source);
       return;
     }
@@ -529,11 +560,13 @@ class StepTrackingService {
     _activeWorkoutSteps = math.max(0, _totalSessionSteps - _pausedStepsOffset);
 
     // 6. Cadence calculations
-    _currentCadenceSpm = _cadenceCalculator.computeInstantCadence(
+    final instantCadence = _cadenceCalculator.computeInstantCadenceOrNull(
       activeSteps: _activeWorkoutSteps,
       timestamp: now,
       nativeCadenceStepsPerSec: sample.nativeCadenceStepsPerSec,
     );
+    _hasInstantCadence = instantCadence != null;
+    _currentCadenceSpm = instantCadence ?? 0;
 
     _updateAverageCadence(now);
 

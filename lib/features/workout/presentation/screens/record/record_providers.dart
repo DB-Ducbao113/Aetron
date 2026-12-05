@@ -1976,7 +1976,21 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
         liveCaloriesAvailable: kcal.available,
       );
     }
-    if (delta <= 0) return;
+    final nativeDistanceDeltaMeters = update.nativeDistanceDeltaMeters;
+    if (delta <= 0) {
+      if (delta == 0 &&
+          nativeDistanceDeltaMeters != null &&
+          nativeDistanceDeltaMeters.isFinite &&
+          nativeDistanceDeltaMeters > 0 &&
+          !(requiresGps && _hasFreshStationaryDistanceEvidence(update.timestamp)) &&
+          (!requiresGps || state.gpsFallbackActive)) {
+        _updateIndoorDistanceFromSteps(
+          0,
+          nativeDistanceDeltaMeters: nativeDistanceDeltaMeters,
+        );
+      }
+      return;
+    }
 
     _recordingCoordinator.bufferRawStepInterval(
       delta,
@@ -2129,6 +2143,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     double? instantSpeedKmh;
 
     if (walkingHeightPrior != null) {
+      if (newSteps <= 0) return;
       final contribution = _trackingEngine.computeIndoorStepContribution(
         stepDelta: newSteps,
         strideLengthMeters: walkingHeightPrior,

@@ -35,6 +35,9 @@ class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
   StreamSubscription<AccelerometerEvent>? _rawSub;
   StreamSubscription<StepSensorSample>? _osSub;
   Future<void>? _osStart;
+  StreamSubscription<StepSensorSample>? _auxDistanceSub;
+  Future<void>? _auxDistanceStart;
+  double? _latestAuxNativeDistance;
   Timer? _watchdog;
   DateTime? _lastReceipt, _lastEmit;
   DateTime? _clockAnchor, _lastOsTimestamp;
@@ -99,12 +102,16 @@ class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
     _clockAnchor = null;
     _sensorAnchorUs = _lastSensorUs = null;
     _slowIntervals = 0;
+    _latestAuxNativeDistance = null;
     final metricStart = preferOperatingSystem
         ? _startFallback(generation, keepRaw: true)
         : null;
     if (!_supported) {
       await (metricStart ?? _startFallback(generation, propagateError: true));
       return;
+    }
+    if (!running && !preferOperatingSystem) {
+      unawaited(_startAuxNativeDistance(generation));
     }
     final ready = Completer<void>();
     _usingRaw = true;
@@ -285,6 +292,21 @@ class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
       flushWalkingBout();
       await _stopRaw();
     }
+    final auxSub = _auxDistanceSub;
+    final auxStart = _auxDistanceStart;
+    _auxDistanceSub = null;
+    _auxDistanceStart = null;
+    if (auxSub != null || auxStart != null) {
+      await auxSub?.cancel();
+      if (auxStart != null) {
+        try {
+          await auxStart;
+        } catch (_) {
+          // Ignore startup failure when upgrading to full OS fallback.
+        }
+      }
+      await fallback.stopStream();
+    }
     if (generation != _generation || _osSub != null) return;
     _fallbackOffset = null;
     _lastOsTimestamp = null;
@@ -320,6 +342,7 @@ class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
           capturedAt: sample.capturedAt,
           receivedTimestamp: sample.receivedTimestamp,
           nativeCadenceStepsPerSec: sample.nativeCadenceStepsPerSec,
+          nativeDistanceMeters: sample.nativeDistanceMeters,
           source: sample.source,
         ),
       );
@@ -337,6 +360,43 @@ class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
         if (propagateError) rethrow;
         _controller.addError(error, stack);
       }
+    }
+  }
+
+  Future<void> _startAuxNativeDistance(int generation) async {
+    try {
+      final status = await fallback.checkStatus();
+      if (generation != _generation ||
+          _osSub != null ||
+          _auxDistanceSub != null ||
+          !status.isDistanceAvailable) {
+        return;
+      }
+      _auxDistanceSub = fallback.sampleStream.listen((sample) {
+        if (generation != _generation || _osSub != null) return;
+        final distance = sample.nativeDistanceMeters;
+        if (distance == null || !distance.isFinite || distance < 0) return;
+        final prevDistance = _latestAuxNativeDistance;
+        if (prevDistance != null && distance <= prevDistance) return;
+        _latestAuxNativeDistance = distance;
+        _emit(
+          StepSensorSample(
+            rawSteps: _count,
+            timestamp: sample.timestamp,
+            capturedAt: sample.capturedAt,
+            receivedTimestamp: sample.receivedTimestamp,
+            nativeDistanceMeters: distance,
+            source: _rawSource,
+          ),
+        );
+      }, onError: (_) {});
+      final start = fallback.startStream();
+      _auxDistanceStart = start;
+      await start;
+    } catch (_) {
+      await _auxDistanceSub?.cancel();
+      _auxDistanceSub = null;
+      _auxDistanceStart = null;
     }
   }
 
@@ -363,8 +423,26 @@ class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
 
   void _emit(StepSensorSample sample) {
     if (_controller.isClosed) return;
-    _lastEmit = sample.timestamp;
-    _controller.add(sample);
+    final prevEmit = _lastEmit;
+    final effectiveTimestamp =
+        prevEmit != null && sample.timestamp.isBefore(prevEmit)
+        ? prevEmit.add(const Duration(microseconds: 1))
+        : sample.timestamp;
+    final outgoing = effectiveTimestamp == sample.timestamp
+        ? sample
+        : StepSensorSample(
+            rawSteps: sample.rawSteps,
+            timestamp: effectiveTimestamp,
+            capturedAt: sample.capturedAt,
+            receivedTimestamp: sample.receivedTimestamp,
+            nativeCadenceStepsPerSec: sample.nativeCadenceStepsPerSec,
+            nativeDistanceMeters: sample.nativeDistanceMeters,
+            source: sample.source,
+            observedXuSteps: sample.observedXuSteps,
+            motionIntervals: sample.motionIntervals,
+          );
+    _lastEmit = effectiveTimestamp;
+    _controller.add(outgoing);
   }
 
   void _captureOakMotion(ForestOakStepDetector detector) {
@@ -435,14 +513,18 @@ class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
     final raw = _rawSub;
     final os = _osSub;
     final startingOs = _osStart;
+    final aux = _auxDistanceSub;
+    final startingAux = _auxDistanceStart;
     final capture = _oakBenchmarkCapture;
     final capturedSteps = _count;
     _oakBenchmarkCapture = null;
-    _rawSub = _osSub = null;
-    _osStart = null;
+    _rawSub = _osSub = _auxDistanceSub = null;
+    _osStart = _auxDistanceStart = null;
+    _latestAuxNativeDistance = null;
     resetSegment();
     await raw?.cancel();
     await os?.cancel();
+    await aux?.cancel();
     if (startingOs != null) {
       try {
         await startingOs;
@@ -450,7 +532,19 @@ class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
         // Startup already failed; still release platform resources.
       }
     }
-    if (os != null || startingOs != null) await fallback.stopStream();
+    if (startingAux != null) {
+      try {
+        await startingAux;
+      } catch (_) {
+        // Auxiliary startup already failed; still release platform resources.
+      }
+    }
+    if (os != null ||
+        startingOs != null ||
+        aux != null ||
+        startingAux != null) {
+      await fallback.stopStream();
+    }
     if (capture != null) {
       try {
         final documents = await getApplicationDocumentsDirectory();
