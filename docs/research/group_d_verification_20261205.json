@@ -1,0 +1,386 @@
+{
+  "task": "Group D targeted improvement and retained-configuration verification",
+  "date": "2026-12-05",
+  "base_sha": "78d3c66",
+  "selected_executable": "5ce3e8404de5d2a4ab85b13097134c138ec90552",
+  "tools": {
+    "flutter": "3.47.1",
+    "dart": "3.13.1",
+    "deno": "2.9.7",
+    "python": "3.15.0"
+  },
+  "decision": "RETAIN_RUNTIME_CLOSE_BOUNDED_PASS; owner freeze-readiness review pending",
+  "source_screen_sha256": "866627d722b72e26c638ddaad3958287a8ed7372299e7e13eec48e48072494b9",
+  "diagnostic_sources_sha256": {
+    "group_d_archive_audit.py": "ef22d1b955768e5057c85009bc497d6009da04b72f6beb7285e45c114f3d0c5e",
+    "group_d_audit_witness.ts": "b409770cbbeae265301180f6a1f228e3d50f12b947cca1c36aed15c52828e5da",
+    "test_group_d_archive_audit.py": "ecf99a9b9251520a3b9f11ec483f1ff93563c3f721d4b26e861cf8f79881b095"
+  },
+  "archive_reanalysis": {
+    "archive_sha256": {
+      "post-client.jsonl": "2b4ef113b603702a0dfaf016ff499e7188f4d9f15b7a285a5be387b603995d46",
+      "post-results.jsonl": "84f28f0c72d137901bf286e74de75060814b73cb06206b80ac88f01495236b24",
+      "reference.json": "1ba807774baa64d649e76da5e0c2bfeba4eed38b24aa3e57427bb307f5f111ff",
+      "sensor-input.jsonl": "a54e3668b2ccc08591a2025292ab676b2cabbe685be832b333b126352aa33aac"
+    },
+    "availability": {
+      "cycling/alignment": {
+        "unaligned_partial_or_aggregate": 28
+      },
+      "cycling/calories": {
+        "unavailable": 28
+      },
+      "cycling/distance": {
+        "available": 28
+      },
+      "cycling/moving_pace": {
+        "unavailable": 28
+      },
+      "cycling/moving_speed": {
+        "unavailable": 28
+      },
+      "running/alignment": {
+        "not_applicable": 592,
+        "unaligned_partial_or_aggregate": 88
+      },
+      "running/calories": {
+        "unavailable": 680
+      },
+      "running/distance": {
+        "available": 88,
+        "unavailable": 592
+      },
+      "running/moving_pace": {
+        "unavailable": 680
+      },
+      "running/moving_speed": {
+        "unavailable": 680
+      },
+      "walking/alignment": {
+        "not_applicable": 578,
+        "unaligned_partial_or_aggregate": 466
+      },
+      "walking/calories": {
+        "unavailable": 1044
+      },
+      "walking/distance": {
+        "available": 169,
+        "partial_estimate": 52,
+        "unavailable": 823
+      },
+      "walking/moving_pace": {
+        "unavailable": 1044
+      },
+      "walking/moving_speed": {
+        "unavailable": 1044
+      }
+    },
+    "benchmark_1b": "SEALED",
+    "benchmark_2": "NOT TESTED",
+    "by_activity": {
+      "cycling": {
+        "calories_kcal_agreement": 28,
+        "confirmed_zero_kcal": 0,
+        "distance_agreement_1mm": 28,
+        "duration_s_agreement": 28,
+        "energy_basis_unavailable": 28,
+        "exact_active_partition": 28,
+        "isar_readback": 28,
+        "moving_s_agreement": 28,
+        "owner_mass_missing": 28,
+        "positive_distance_without_energy": 28,
+        "raw_audit_distance_differs_over_1mm": 28,
+        "sessions": 28,
+        "steps_agreement": 28,
+        "zero_kcal_sentinel": 28
+      },
+      "running": {
+        "calories_kcal_agreement": 680,
+        "confirmed_zero_kcal": 0,
+        "distance_agreement_1mm": 680,
+        "duration_s_agreement": 680,
+        "energy_basis_unavailable": 680,
+        "exact_active_partition": 680,
+        "isar_readback": 680,
+        "moving_s_agreement": 680,
+        "owner_mass_missing": 680,
+        "positive_distance_without_energy": 88,
+        "raw_audit_distance_differs_over_1mm": 88,
+        "sessions": 680,
+        "steps_agreement": 680,
+        "zero_kcal_sentinel": 680
+      },
+      "walking": {
+        "calories_kcal_agreement": 1044,
+        "confirmed_zero_kcal": 0,
+        "distance_agreement_1mm": 1044,
+        "duration_s_agreement": 1044,
+        "energy_basis_unavailable": 1044,
+        "exact_active_partition": 1044,
+        "isar_readback": 1044,
+        "moving_s_agreement": 1044,
+        "owner_mass_missing": 1044,
+        "positive_distance_without_energy": 218,
+        "raw_audit_distance_differs_over_1mm": 218,
+        "sessions": 1044,
+        "steps_agreement": 1044,
+        "zero_kcal_sentinel": 1044
+      }
+    },
+    "checks": {
+      "calories_kcal_agreement": true,
+      "complete_unique_roster": true,
+      "distance_agreement_1mm": true,
+      "duration_s_agreement": true,
+      "exact_active_partition": true,
+      "isar_readback": true,
+      "mode_roster": true,
+      "moving_s_agreement": true,
+      "published_client_hash": true,
+      "published_input_hash": true,
+      "published_results_hash": true,
+      "receipt": true,
+      "reference_hash": true,
+      "selected_runtime": true,
+      "steps_agreement": true,
+      "unchanged_selected_product": true
+    },
+    "limitations": [
+      "Integer worker time and kcal agreement does not prove exact-ms replay or physiological accuracy.",
+      "Archive exports omit full worker coverage, energy provenance and segment audits; use focused contracts for these.",
+      "No labeled workout-validity or calorimetry reference; false acceptance/rejection and calorie error unavailable.",
+      "Raw-audit/client differences are diagnostics, not proof either is physically correct."
+    ],
+    "protected_payloads_opened": 0,
+    "published_round1_sha256": "3e46d9547d7aba9f41d103349e82762732779620dc5025bd7942afa3c15de932",
+    "runtime_sha": "5ce3e8404de5d2a4ab85b13097134c138ec90552",
+    "scope": "Reanalysis of existing development outputs; not a new Benchmark 1A run"
+  },
+  "worker_witnesses": {
+    "scope": "12 synthetic raw-worker controls; no claims, no ground-truth classification or product changes",
+    "witnesses": [
+      {
+        "activity": "walking",
+        "speed_mps": 1.2,
+        "interval_s": 1,
+        "accuracy_m": 8,
+        "reasons": [
+          "valid"
+        ],
+        "raw_canonical_distance_km": 0.072,
+        "raw_validity": "verified",
+        "gap_count": 0
+      },
+      {
+        "activity": "walking",
+        "speed_mps": 0.6,
+        "interval_s": 1,
+        "accuracy_m": 8,
+        "reasons": [],
+        "raw_canonical_distance_km": 0,
+        "raw_validity": "unverified",
+        "gap_count": 0
+      },
+      {
+        "activity": "walking",
+        "speed_mps": 0.6,
+        "interval_s": 2,
+        "accuracy_m": 8,
+        "reasons": [
+          "valid"
+        ],
+        "raw_canonical_distance_km": 0.036,
+        "raw_validity": "verified",
+        "gap_count": 0
+      },
+      {
+        "activity": "running",
+        "speed_mps": 3,
+        "interval_s": 1,
+        "accuracy_m": 8,
+        "reasons": [
+          "valid"
+        ],
+        "raw_canonical_distance_km": 0.18,
+        "raw_validity": "verified",
+        "gap_count": 0
+      },
+      {
+        "activity": "running",
+        "speed_mps": 1.2,
+        "interval_s": 1,
+        "accuracy_m": 8,
+        "reasons": [
+          "pace_too_slow"
+        ],
+        "raw_canonical_distance_km": 0,
+        "raw_validity": "unverified",
+        "gap_count": 0
+      },
+      {
+        "activity": "cycling",
+        "speed_mps": 4,
+        "interval_s": 1,
+        "accuracy_m": 8,
+        "reasons": [
+          "valid"
+        ],
+        "raw_canonical_distance_km": 0.24,
+        "raw_validity": "verified",
+        "gap_count": 0
+      },
+      {
+        "activity": "cycling",
+        "speed_mps": 8.333333333333334,
+        "interval_s": 1,
+        "accuracy_m": 8,
+        "reasons": [
+          "suspicious_fast_for_cycling"
+        ],
+        "raw_canonical_distance_km": 0,
+        "raw_validity": "unverified",
+        "gap_count": 0
+      },
+      {
+        "activity": "walking",
+        "speed_mps": 1.2,
+        "interval_s": 5,
+        "accuracy_m": 8,
+        "reasons": [
+          "valid"
+        ],
+        "raw_canonical_distance_km": 0.072,
+        "raw_validity": "verified",
+        "gap_count": 0
+      },
+      {
+        "activity": "walking",
+        "speed_mps": 1.2,
+        "interval_s": 6,
+        "accuracy_m": 8,
+        "reasons": [],
+        "raw_canonical_distance_km": 0,
+        "raw_validity": "unverified",
+        "gap_count": 10
+      },
+      {
+        "activity": "walking",
+        "speed_mps": 1.2,
+        "interval_s": 91,
+        "accuracy_m": 8,
+        "reasons": [],
+        "raw_canonical_distance_km": 0,
+        "raw_validity": "unverified",
+        "gap_count": 1
+      },
+      {
+        "activity": "walking",
+        "speed_mps": 1.2,
+        "interval_s": 1,
+        "accuracy_m": 60,
+        "reasons": [
+          "valid"
+        ],
+        "raw_canonical_distance_km": 0.072,
+        "raw_validity": "verified",
+        "gap_count": 0
+      },
+      {
+        "activity": "walking",
+        "speed_mps": 1.2,
+        "interval_s": 1,
+        "accuracy_m": 101,
+        "reasons": [],
+        "raw_canonical_distance_km": 0,
+        "raw_validity": "unverified",
+        "gap_count": 0
+      }
+    ],
+    "checks_passed": 12
+  },
+  "fresh_checks": [
+    {
+      "command": "flutter test --no-pub --concurrency=1 --reporter expanded test/wp15_g04_metrics_and_energy_test.dart test/wp15_g04_unit_format_and_display_test.dart test/p6_m1_m3_m4_metrics_contract_test.dart test/p6_measurement_coverage_contract_test.dart test/wp16_g04_persistence_sync_test.dart test/wp16_s2_raw_ack_regression_test.dart",
+      "exit_code": 0,
+      "passed": 129,
+      "failed": 0,
+      "skipped": 0,
+      "local_log": "/private/tmp/aetron-group-d-evidence/flutter-metrics-custody.log",
+      "log_sha256": "45671d586a624ceff1c92964e0e4e0f2bc50df34718e40c0c9580b4bcbd1e8ea"
+    },
+    {
+      "command": "flutter test --no-pub --concurrency=1 --reporter expanded --dart-define=FLOWFIT_DEBUG_LOCATION=false --dart-define=FLOWFIT_DEBUG_MOCK_PLAYBACK=false test/group_a_live_anchor_contract_test.dart test/group_b_dependency_contract_test.dart test/sc_a4_shared_motion_dependency_test.dart test/wp08_running_native_contract_test.dart test/wp10_a3_cadence_contract_test.dart test/wp11_d2_step_length_contract_test.dart test/wp14_a5_step_orchestration_test.dart test/wp12_platform_motion_contract_test.dart test/wp12_platform_motion_record_contract_test.dart test/wp13_b5_iod_input_contract_test.dart",
+      "exit_code": 0,
+      "passed": 44,
+      "failed": 0,
+      "skipped": 0,
+      "local_log": "/private/tmp/aetron-group-d-evidence/flutter-abc-final.log",
+      "log_sha256": "9c29c030f659c162ed91affda441dd9d62c6562666f4780870f2ea7f5daf22a3"
+    },
+    {
+      "command": "deno test --cached-only --allow-read --allow-env backend/supabase/functions",
+      "exit_code": 0,
+      "passed": 161,
+      "failed": 0,
+      "skipped": 0,
+      "local_log": "/private/tmp/aetron-group-d-evidence/deno-backend.log",
+      "log_sha256": "0189cda03cda25d466a4f8e29e57bdd0f787ce7e25f91596c11b17ba1422a8a9"
+    },
+    {
+      "command": "AETRON_GROUP_D_ARCHIVE=/private/tmp/aetron-group-a-r1/full python3 -W error::ResourceWarning -m unittest discover -s tooling/verification/integrated_benchmark -p test_group_d_archive_audit.py -v",
+      "exit_code": 0,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "local_log": "/private/tmp/aetron-group-d-evidence/archive-guards.log",
+      "log_sha256": "d3b924cfe9fecaf3a9e3f7e1bc8d4bd8eb3bd0eae5fca2c0e87ca1c2b2588b75"
+    }
+  ],
+  "additional_commands": [
+    "python3 tooling/verification/integrated_benchmark/group_d_archive_audit.py /private/tmp/aetron-group-a-r1/full /private/tmp/aetron-group-d-evidence/archive-audit.json",
+    "deno run --cached-only --allow-read --allow-env tooling/verification/integrated_benchmark/group_d_audit_witness.ts",
+    "deno check --cached-only tooling/verification/integrated_benchmark/group_d_audit_witness.ts",
+    "python3 -m py_compile tooling/verification/integrated_benchmark/group_d_archive_audit.py"
+  ],
+  "initial_failures": [
+    {
+      "scope": "Protected Flutter command",
+      "result": "26 passed;1 load failure due to nonexistent group_a_r1_integration_contract_test.dart; no product failure.",
+      "resolution": "Corrected to group_a_live_anchor_contract_test.dart; final combined44/44 passes.",
+      "local_log": "/private/tmp/aetron-group-d-evidence/flutter-protected.log",
+      "log_sha256": "dcddd618eaccc966899323c66a9be20f4310a4c87e3e3d8b2348ee55697078d4"
+    },
+    {
+      "scope": "Synthetic witness expectation",
+      "result": "Expected0.6m/s Walking at2s to fail pace; worker correctly accepts1000/0.6=1666.67s/km within300-1800.",
+      "resolution": "Correct diagnostic expectation to valid, retaining product unchanged; final12/12 controls pass."
+    }
+  ],
+  "negative_controls": [
+    "Changed receipt rejected",
+    "Duplicate client ID rejected",
+    "Missing result roster rejected"
+  ],
+  "independent_review": {
+    "verdict": "APPROVE",
+    "blocking_findings": 0,
+    "reviewed_staged_diff_sha256": "35db45344e9c4e4522c9eff592ae2a58346772785d06ab2acf47504154389495",
+    "evidence": "Independent read-only reviewer reproduced both diagnostics and3 negative guards exactly; recomputed1752 unavailable-energy cases and334 positive-distance preserved claims, verified source conditions, hashes,6/16 function rows and unchanged product. This receipt review-result update follows that reviewed diff."
+  },
+  "runtime_changes": [],
+  "new_affected_benchmark_1a_runs": 0,
+  "new_full_benchmark_1a_runs": 0,
+  "reuse_reason": "Runtime configuration unchanged; archive reduction is not a new candidate run.",
+  "limitations": [
+    "15.04/.06/.08 activity/age context remains unsupported",
+    "16.04/.05 scientific threshold calibration remains unresolved",
+    "No calorimetry or labeled workout-validity ground truth",
+    "Physical/device and protected evaluation unchanged",
+    "Local checks do not verify hosted deployment"
+  ],
+  "candidate_status": "DEVELOPMENT CANDIDATE — NOT FROZEN",
+  "benchmark_1b": "SEALED",
+  "benchmark_2": "NOT TESTED",
+  "protected_payloads_opened": 0,
+  "main_or_production_changes": false
+}

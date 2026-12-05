@@ -1,5 +1,7 @@
 # Aetron Core Engine — Initial Algorithm Selection (WP-01 to WP-16)
 
+**Latest continuation (2026-12-05):** Groups A–D bounded targeted passes are complete at retained executable `5ce3e84`. Original selections, sixteen rows, round columns and all historical evidence below remain preserved. [Consolidated current scoped inventory](CONSOLIDATED_SELECTION_INVENTORY_20261205.md) · [Group D six-function history](GROUP_D_TARGETED_IMPROVEMENT_20261205.md). Owner freeze-readiness review remains pending; no scientific acceptance, final freeze or release is declared.
+
 **Baseline checkpoint:** `406d701f449913e56cd2f76d2ded38057671e0d3` (`origin/ekf`, preserving `c3abf8b` and `32fc021`)  
 **Governing framework:** [Master Research Plan v2.1](MASTER_RESEARCH_PLAN.md) · Binding Source-Fidelity Rule  
 **Target status:** Unfrozen Development Configuration (`DEVELOPMENT CANDIDATE — NOT FROZEN`)

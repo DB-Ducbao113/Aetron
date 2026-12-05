@@ -1,0 +1,36 @@
+# Consolidated selection inventory — Groups A, B, C and D
+
+**Owner-review configuration: `5ce3e8404de5d2a4ab85b13097134c138ec90552`.** Initial coordinated setup `02d353c` and all earlier selections/rounds remain historical. Group A Round 1 selected the live-anchor correction; Group A Round 2 and bounded B/C/D passes retained it. Integrated characterization reuses the one [Round 1 Benchmark 1A](benchmark_1a_group_a_round1_20261205.json), not four independent integrated runs. This is a selection and limitation inventory, not an accepted freeze manifest.
+
+| Status | Meaning |
+|---|---|
+| `LOCKED_SELECTION` | Verified source, mathematics or engineering contract at the stated scope; no universal accuracy or release implication |
+| `SELECTED_INTERIM` | Currently executed unsupported or incompletely faithful scientific policy; retained openly for continuity |
+| `DIAGNOSTIC_ONLY` | Comparator, observer or reference calculation without new canonical authority |
+| `BLOCKED` | Particular missing input, source procedure, artifact, rights or reference prevents completion |
+| `OPEN_SELECTION` | Required scientific function remains unresolved; may currently execute a selected-interim policy |
+
+Earlier `PARTIALLY_LOCKED` WP labels remain valid aggregate descriptions. This table names the underlying scoped statuses so partial verification cannot be mistaken for complete scientific selection. Original WP membership is unchanged.
+
+| WP | Initial selection (historical) | Improvement history | Current selected scope | Residual scope / status |
+|---|---|---|---|---|
+| WP-01 | Platform acquisition, units, timestamps and raw custody | Native/input guards and lifecycle integration retained through A–D | `LOCKED_SELECTION` platform/engineering contracts | Physical timing and efficacy require Benchmark 2 |
+| WP-02 | Interim live admission; offline MovingPandas | Source cleaner fidelity integrated before coordinated setup; A-R1 coherent anchors selected; A-R2 retained | `LOCKED_SELECTION` platform validity and demonstrated native offline cleaner | `SELECTED_INTERIM` live kinematic/stay rules; `OPEN_SELECTION` scientific admission |
+| WP-03 | Direct-observation bypass; NIS reference | Retained A–D | Bypass is the selected architecture | `DIAGNOSTIC_ONLY` Piché statistic and historical filters; calibrated covariance absent |
+| WP-04 | Admitted GNSS display W/R/C | D1 and B4 ownership retained; A-R1 changes admitted support | `LOCKED_SELECTION` direct observation/display boundary | Stillness marker hold depends on interim WP-12; One Euro `DIAGNOSTIC_ONLY` |
+| WP-05 | Haversine with accepted-edge policy | Numerical domain guard; A-R1 anchor/recovery support; A-R2 retained | `LOCKED_SELECTION` geometry and scoped native foreground-edge contract | `SELECTED_INTERIM` legacy gap/min-edge/stillness support; `OPEN_SELECTION` edge validity |
+| WP-06 | Display-only Fritsch–Carlson S2 | Source slope/native-cleaner integration retained | `LOCKED_SELECTION` interpolation mathematics and display-only ownership | Gap/knot eligibility depends on open source policies; no synthetic canonical meters |
+| WP-07 | Forest Oak causal adapter + native fallback | B stage diagnosis and fixed-source comparisons; retained | `LOCKED_SELECTION` split-oracle source core and native contract | `SELECTED_INTERIM` causal/full-bout partition adaptation; fidelity `OPEN_SELECTION` |
+| WP-08 | Native Running count; Xu observer | Native order/reset/batch contracts retained | `LOCKED_SELECTION` canonical native source | Xu `DIAGNOSTIC_ONLY`; actual iPhone efficacy remains untested |
+| WP-09 | GNSS-stationary suppression; no-GNSS nuisance gap | B compares published candidates and retains current path | `SELECTED_INTERIM` existing suppression; G08 FAIL retained | `OPEN_SELECTION` nuisance rejection; SmartStep/ADI/Khedr `BLOCKED` on documented inputs/artifacts/rights |
+| WP-10 | Native cadence/count-time plus interim windows | Missing warm-up and high-rate truncation repairs predate rounds; B retained | `LOCKED_SELECTION` native units and supported count/time | `SELECTED_INTERIM` 6/1.5/4 s observation policy and generic rate gate; `OPEN_SELECTION` 10.02/.03; RRACE `DIAGNOSTIC_ONLY` |
+| WP-11 | Pratama Walking profile / native distance / unavailable | D2, recovery and A5 handover/forwarding retained through B | `LOCKED_SELECTION` conditional source contracts and exclusivity | Missing owner profile/native input yields unavailable; physical accuracy unestablished |
+| WP-12 | GNSS stillness + conditional Apple cue; Auto-Pause lifecycle | A-R2 source stops unsuitable; C diagnosis/screens retained | `LOCKED_SELECTION` lifecycle/ownership and prospective Apple foreground GNSS-edge cue | `SELECTED_INTERIM` scientific stillness; `OPEN_SELECTION` 12.01; compatible short-stop references `BLOCKED`; F1 16.7094% |
+| WP-13 | Solar plus advisory CIOD/HMM | Input guards predate rounds; C attributes SHL failure, retains model | `LOCKED_SELECTION` NOAA/USNO and advisory/input boundary | `SELECTED_INTERIM` classifier; original iOS replacement `BLOCKED` on actual inputs/artifacts/procedure; indoor F1 0% |
+| WP-14 | Exclusive GNSS/step lanes and recovery | D2/native continuity/SC-A4 and A-R1 support retained; C no new authority | `LOCKED_SELECTION` engineering ownership, no Cycling step meters, recovery | `OPEN_SELECTION` classifier-driven arbitration where dependent on open WP-12/13; no new classifier authority |
+| WP-15 | Owner-bound exact metrics and gross Compendium energy; six R ranges; legacy W/C/gaps | B6 unavailable metadata fix predates rounds; D sources/inputs and archive reviewed, retained | `LOCKED_SELECTION` arithmetic, equation, provenance and six numerical ranges | `SELECTED_INTERIM` 15.04/.06/.08; full descriptor/age extension `BLOCKED`; scientific mapping `OPEN_SELECTION`; no calorimetry accuracy |
+| WP-16 | Isar, raw/key custody and deterministic worker; interim raw audit | B7 transport and numerical guards predate rounds; D threshold controls/source review retained | `LOCKED_SELECTION` tested engineering persistence/reconciliation | `SELECTED_INTERIM` raw gap/accuracy/pace rules; `OPEN_SELECTION` 16.04/.05; FAR/FRR calibration `BLOCKED` on labels |
+
+Authoritative history: [Initial sixteen selections and Group A rounds](INITIAL_ALGORITHM_SELECTION.md), [component locks](COMPONENT_SELECTION_LOCKS_20261205.md), [parameters](ALGORITHM_PARAMETER_REGISTRY.md), [targeted register](TARGETED_IMPROVEMENT_REGISTER.md). Full pass records: [A Round 1](GROUP_A_TARGETED_IMPROVEMENT_20261205.md), [A Round 2](GROUP_A_TARGETED_IMPROVEMENT_ROUND2_20261205.md), [B](GROUP_B_TARGETED_IMPROVEMENT_20261205.md), [C](GROUP_C_TARGETED_IMPROVEMENT_20261205.md), [D and six-function history](GROUP_D_TARGETED_IMPROVEMENT_20261205.md). No historical source card or receipt is overwritten by this inventory.
+
+Freeze-readiness review must retain interim thresholds, G08 failure, absent Running distance truth, weak SHL classification, adverse Cycling tails and Caramaschi results, unavailable energy support, uncalibrated audit validity, and unobserved device behavior. Completion of bounded research is distinct from resolution of these limitations. **Benchmark 1B SEALED; Benchmark 2 NOT TESTED; final scientific acceptance/freeze pending owner review; no `main` merge or production deployment.**

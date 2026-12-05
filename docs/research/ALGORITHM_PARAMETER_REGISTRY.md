@@ -1,5 +1,7 @@
 # Aetron Core Engine — Algorithm Parameter Registry
 
+**Latest scope check (2026-12-05, Group D):** Selected executable remains `5ce3e84`; no parameter below was changed. Earlier candidate pins/anchors retain historical meaning. W/C and unmatched Running mappings15.04/.06/.08 remain `SELECTED_INTERIM`; six Running numerical ranges and gross-equation/owner-mass scopes retain their locks. Worker age/descriptor context is absent. Publisher verification now establishes Bergman §2.1's20m/s **Cycling routing-data** screen; it does not validate the all-mode pace bands, raw5/90s gaps,20/50/100m tiers or0.75m edge rule. Findings16.04/.05 remain `OPEN_SELECTION` with interim runtime behavior. [Source and actual-input review](group_d_source_screen_20261205.json) · [Bounded decision](GROUP_D_TARGETED_IMPROVEMENT_20261205.md)
+
 **Current executable candidate:** `2073864ea409af5342ddd938c4174e17651e7180`; code anchors below refer to this source. Historical checkpoints: D1 `40c7da4`, D2 `b09980b`, T4b `9f6a36e` after recovery `78ed461`.
 **Governing rule:** Binding Source-Fidelity Rule ([MASTER_RESEARCH_PLAN.md](MASTER_RESEARCH_PLAN.md))
 **Status:** `DEVELOPMENT CANDIDATE — NOT FROZEN`. Entries marked `UNSOURCED — interim` remain freeze blockers. Historical and diagnostic parameters are listed separately below.

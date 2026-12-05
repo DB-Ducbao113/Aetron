@@ -1,0 +1,269 @@
+{
+  "task": "Group D bounded original-source and runtime-input screen",
+  "date": "2026-12-05",
+  "base_sha": "78d3c66",
+  "selected_executable": "5ce3e8404de5d2a4ab85b13097134c138ec90552",
+  "decision": "RETAIN_RUNTIME_CLOSE_BOUNDED_PASS_SCIENTIFIC_LIMITATIONS_OPEN",
+  "sources": [
+    {
+      "id": "compendium",
+      "url": "https://pacompendium.com/",
+      "resolved_url": "https://pacompendium.com/",
+      "bytes": 140858,
+      "sha256": "e1d7deaef669bb31caa9a7f257385234fd1d181dd60d6dcba4b73c6c29da3442"
+    },
+    {
+      "id": "adult",
+      "url": "https://pacompendium.com/adult-compendium/",
+      "resolved_url": "https://pacompendium.com/adult-compendium/",
+      "bytes": 77894,
+      "sha256": "2bcba2b0a1ea6a9e124f656f575c98c73e8aff872411a67984418c9cc9c7103b"
+    },
+    {
+      "id": "walking",
+      "url": "https://pacompendium.com/walking/",
+      "resolved_url": "https://pacompendium.com/walking/",
+      "bytes": 73370,
+      "sha256": "55190e4ddfbfc4db5217f7d7b486242c914350a4d7ff3beb7f0b408b83e7a38e"
+    },
+    {
+      "id": "running",
+      "url": "https://pacompendium.com/running/",
+      "resolved_url": "https://pacompendium.com/running/",
+      "bytes": 70315,
+      "sha256": "95dfaf5c968190f56e99b230af8e89e1d7003b05f48561fec740f28c837e3437"
+    },
+    {
+      "id": "cycling",
+      "url": "https://pacompendium.com/bicycling/",
+      "resolved_url": "https://pacompendium.com/bicycling/",
+      "bytes": 68712,
+      "sha256": "ac5759d83b60a13d71170608df8e20f7bb19ac84a2e5f5b12df92ceb89eb81b0"
+    },
+    {
+      "id": "herrmann",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10818145/",
+      "resolved_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10818145/",
+      "bytes": 192212,
+      "sha256": "9086e1dd86f451f8621d6b3b7ad5c818d7e04204ca6e1a194336cbb872bfdee9"
+    },
+    {
+      "id": "carlson",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4289119/",
+      "resolved_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4289119/",
+      "bytes": 165207,
+      "sha256": "896b8e222e6bf0c50980ff460f18b73452d95aac67fa173c823dc402b0e54c80"
+    },
+    {
+      "id": "bergman",
+      "url": "https://onlinelibrary.wiley.com/doi/10.1111/tgis.12192",
+      "error": "HTTP Error 403: Forbidden",
+      "browser_full_text": "VERIFIED: publisher section 2.1 in research browser; original HTTP retrieval failure retained",
+      "source_locator": "Section 2.1 Sports Tracking GPS Trajectories"
+    },
+    {
+      "id": "schipperijn",
+      "url": "https://www.frontiersin.org/journals/public-health/articles/10.3389/fpubh.2014.00021/full",
+      "resolved_url": "https://www.frontiersin.org/journals/public-health/articles/10.3389/fpubh.2014.00021/full",
+      "bytes": 775829,
+      "sha256": "68c33ea784efbf0319073da0762724bea9e467a40a173e49ad80df181769a28a"
+    }
+  ],
+  "numeric_source_check": {
+    "official_numeric_rows": 38,
+    "unique_codes": 35,
+    "scope": "Numeric source values only; legacy fixture speed representatives do not prove descriptor applicability."
+  },
+  "actual_runtime_inputs": {
+    "client_profile": "Owner id, mass, height, gender and optional DOB/legacy age exist; calculation does not enforce session age.",
+    "client_metric_lookup": "Activity, scalar speed, owner mass, exact supported duration; no source descriptor context.",
+    "worker_profile": "UserProfileRow = weight_kg, gender. No age, grade, assistance, power, SNR or calorimetry.",
+    "worker_audit": "Raw coordinates, time, optional platform accuracy/speed, device-source provenance, raw steps and versioned client claim/coverage.",
+    "locators": [
+      "lib/features/profile/domain/entities/user_profile.dart:6",
+      "lib/features/profile/domain/entities/user_profile.dart:121",
+      "lib/features/workout/domain/services/workout_metrics_calculator.dart:70",
+      "lib/features/workout/presentation/screens/record/workout_session_finalizer.dart:242",
+      "backend/supabase/functions/deterministic-finalize-worker/index.ts:62",
+      "backend/supabase/functions/deterministic-finalize-worker/index.ts:1590"
+    ]
+  },
+  "candidates": [
+    {
+      "id": "D15-W",
+      "finding": "15.04",
+      "source": "Official Walking table; Herrmann 2024 sections 2.2/4.3/4.4",
+      "equation": "E_gross_kcal = source_MET * owner_mass_kg * supported_ms / 3600000",
+      "parameters": "Original individual codes and exact descriptor speeds only; no new bins.",
+      "conditions": "Adult 19-59 population, appropriate activity context; level/firm surface, exercise, grade, load or treadmill as row requires.",
+      "observed": "Mode, scalar speed, mass/time if qualified.",
+      "missing": "Source population applicability and row-specific surface/grade/equipment/context.",
+      "component": "38 official numerical fixture rows /35 codes rechecked across W/R/C; no applicable new descriptor-qualified branch.",
+      "integrated": "Reuse Round 1; Walking 1044 energy unavailable,0 confirmed zero.",
+      "decision": "SELECTED_INTERIM legacy mapping; OPEN_SELECTION scientific mapping; BLOCKED extension on inputs."
+    },
+    {
+      "id": "D15-R",
+      "finding": "15.06",
+      "source": "Official Running table; Herrmann 2024",
+      "equation": "Inclusive comparison in km/h = mph * 1.609344, then gross energy equation.",
+      "parameters": "Preserve six ranges:12028,12029,12030,12045,12050,12115. Outside these, published point speeds are not intervals.",
+      "conditions": "Point-speed, jogging, self-selected, general, slope/track/load/treadmill descriptions remain distinct.",
+      "observed": "Selected Running mode and supported scalar speed.",
+      "missing": "Adult session applicability at worker; subtype and specialized conditions not established.",
+      "component": "Dart/TS exact range endpoints and source gaps pass; no tolerance or interpolation.",
+      "integrated": "Reuse Round 1; Running680 energy unavailable.",
+      "decision": "LOCKED_SELECTION six numerical ranges; SELECTED_INTERIM unmatched policy; no new qualified branch."
+    },
+    {
+      "id": "D15-C",
+      "finding": "15.08",
+      "source": "Official Bicycling table; Herrmann 2024",
+      "equation": "Original code MET * owner kg * supported hours.",
+      "parameters": "01010/20/30/40/50/60 distinct speed and effort contexts;01050 does not authorize a continuous16-20mph band.",
+      "conditions": "Racing/leisure/effort/drafting as described; conventional/e-bike/stationary/power contexts distinguish other rows.",
+      "observed": "Cycling activity and speed; no pedal cadence/power measurement.",
+      "missing": "Equipment, assistance, drafting/effort and adult session applicability.",
+      "component": "Numeric reference matches; condition screen does not supply unavailable descriptors.",
+      "integrated": "28 energy unavailable; no positive-energy accuracy endpoint.",
+      "decision": "Retain SELECTED_INTERIM; extension BLOCKED."
+    },
+    {
+      "id": "D15-other",
+      "finding": "15.04/15.06/15.08",
+      "source": "Reuse SCIENTIFIC_METHOD_REPLACEMENT_REPORT.md WP15, Minetti DOI10.1152/japplphysiol.01177.2001, OpenMetabolics author955f52b; additional McDaniel DOI10.1152/japplphysiol.00982.2001 input screen",
+      "equation": "No replacement equation or coefficients applied; full new McDaniel executable procedure unverified.",
+      "parameters": "Prior OpenMetabolics fixed artifact and 50Hz/4s/6Hz source procedure remain historical.",
+      "conditions": "Gradient/gait or prescribed pocket IMU context or mechanical power/pedal speed.",
+      "missing": "Actual matching input path and metabolic ground truth; new full method access incomplete.",
+      "component": "Prior OpenMetabolics smoke reused; new physiology publisher retrieval unavailable; no numeric reproduction claimed.",
+      "integrated": "NOT RUN: screening prerequisites not met.",
+      "decision": "BLOCKED for canonical replacement; prior smoke DIAGNOSTIC_ONLY."
+    },
+    {
+      "id": "D16-Bergman",
+      "finding": "16.04/16.05",
+      "source": "Bergman and Oksanen2016 DOI10.1111/tgis.12192 section2.1; full publisher text verified via browser",
+      "equation": "v_i = distance(p_i,p_(i-1))/delta_t; source consecutive-point screen v>20m/s.",
+      "parameters": {
+        "point_speed_mps": 20,
+        "track_average_exclusion_kmh": 40,
+        "reduction_m": 30,
+        "slice_gap_m": 200,
+        "interpolate_gap_m": [
+          70,
+          200
+        ],
+        "minimum_track_points": 20
+      },
+      "conditions": "Cycling-tagged Helsinki Sports Tracker2010-2013 data for routing; high-speed velodrome tracks deliberately excluded.",
+      "observed": "Coordinates,time,Cycling mode permit statistic, not universal validity inference.",
+      "component": "12 retained worker controls include30km/h excluded by180s/km pace despite<72km/h.",
+      "integrated": "Raw diagnostic differs on all334 positive-distance archived claims, canonical claims retained.",
+      "decision": "No W/R transfer; source-readable Cycling routing filter does not validate pace/min-edge/quality/gap rules; retain interim scope."
+    },
+    {
+      "id": "D16-PALMS",
+      "finding": "16.04/16.05",
+      "source": "Carlson et al.2015 DOI10.1249/MSS.0000000000000446, GPS data collection/processing",
+      "equation": "Sequential distance/time; trip90th-percentile speed, not individual-edge speed limit.",
+      "parameters": {
+        "epoch_s": 15,
+        "scoring_s": 60,
+        "minimum_trip_s": 120,
+        "minimum_trip_m": 100,
+        "minimum_average_kmh": 1.5,
+        "allowed_pause_s": 300,
+        "vehicle_p90_kmh": 35,
+        "cycling_p90_kmh": [
+          10,
+          35
+        ],
+        "walking_running_p90_kmh_lt": 9
+      },
+      "conditions": "40 adult cyclists, Qstarz and SenseCam; sample-specific travel classification, Walking/Running combined.",
+      "missing": "Matching trip support,original SNR path and labeled reference; paper leaves other filter parameters unspecified.",
+      "component": "Source/role screen only; no substituted130km/h filter, no original protocol reproduction.",
+      "integrated": "NOT RUN as replacement.",
+      "decision": "DIAGNOSTIC_ONLY comparison concept; not transferable100m edge cutoff or sport validity band."
+    },
+    {
+      "id": "D16-quality",
+      "finding": "16.04",
+      "source": "Schipperijn et al.2014 DOI10.3389/fpubh.2014.00021 methods; Apple CLLocation.horizontalAccuracy official contract",
+      "equation": "Point-to-digitized-lane error distributions and within-buffer fraction. Apple uncertainty is an observed radius, not actual reference error.",
+      "parameters": {
+        "source_epochs_s": [
+          5,
+          15,
+          30
+        ],
+        "lane_buffers_m": [
+          2.5,
+          5,
+          10
+        ]
+      },
+      "conditions": "Qstarz dynamic travel/environment-stratified accuracy; no outlier removal in measurement.",
+      "missing": "Equivalent lane/reference/device support; Running-specific validation.",
+      "component": "Source screen; no original accuracy score reproduced; Apple negative-radius validity already retained.",
+      "integrated": "NOT RUN as replacement.",
+      "decision": "Quality evaluation concept DIAGNOSTIC_ONLY; worker20/50/100m cutoffs remain OPEN_SELECTION."
+    },
+    {
+      "id": "D16-cleaner",
+      "finding": "16.04/16.05",
+      "source": "Reuse locked MovingPandas source, WP05 raw_worker_audit_comparison.ts and SCIENTIFIC_METHOD_REPLACEMENT_REPORT.md",
+      "equation": "Consecutive-chord distance comparator and source offline3*Q0.95 cleaner; no new scientific audit equation.",
+      "conditions": "Batch geometry/reference support, not fraud/legitimate workout labels.",
+      "component": "Reuse existing opposite W/C trade-offs; do not repeat locked selection or alter GroupA admission.",
+      "integrated": "Existing Round1 only.",
+      "decision": "DIAGNOSTIC_ONLY for audit classification; original offline source lock remains intact."
+    }
+  ],
+  "remaining_thresholds": {
+    "finding16.04": {
+      "gap_s": 5,
+      "hard_gap_s": 90,
+      "quality_m": [
+        20,
+        50,
+        100
+      ],
+      "minimum_edge_m": 0.75,
+      "other_rules": "100m/30s segment batching;1.35x max-speed drop;0.3m/s and1m rest conditions retain unsupported measurement scope.",
+      "effective_quality_scope": "20m declared but unused;50m counts poor-accuracy points;100m rejects mean edge uncertainty. Not calibrated true-position error."
+    },
+    "finding16.05": {
+      "segment_pace_s_per_km": {
+        "walking": [
+          300,
+          1800
+        ],
+        "running": [
+          150,
+          720
+        ],
+        "cycling": [
+          180,
+          900
+        ]
+      },
+      "segment_speed_kmh": {
+        "walking": 9,
+        "running": 24,
+        "cycling": 72
+      },
+      "claim_max_mps": {
+        "walking": 3,
+        "running": 7.2,
+        "cycling": 20
+      },
+      "status": "SELECTED_INTERIM; original source domain does not establish universal workout validation."
+    }
+  },
+  "runtime_changes": [],
+  "protected_payloads_opened": 0,
+  "benchmark_1b": "SEALED",
+  "benchmark_2": "NOT TESTED"
+}
