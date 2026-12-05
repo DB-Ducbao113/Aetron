@@ -1,0 +1,255 @@
+{
+  "runtime_pin": "5ce3e8404de5d2a4ab85b13097134c138ec90552",
+  "author_pin": "45fb41038bd46c25d9e6a4442aa74fa03b501317",
+  "checks": {
+    "input": true,
+    "reference": true,
+    "results": true,
+    "receipt": true,
+    "author_pin": true,
+    "author_clean": true,
+    "author_source": true,
+    "observation_preserves_author_output": true,
+    "periodic_handling_witness_positive": true,
+    "quiet_witness_zero": true
+  },
+  "input_sha256": "a54e3668b2ccc08591a2025292ab676b2cabbe685be832b333b126352aa33aac",
+  "results_sha256": "84f28f0c72d137901bf286e74de75060814b73cb06206b80ac88f01495236b24",
+  "scope": "New stage attribution on 799 exposed trials. Whole-clip preprocessing and 10 s source chunks, without adapter gap resets or Record lifecycle. Integrated results reused from verified Round 1 archives.",
+  "cohorts": {
+    "Cambridge": {
+      "trials": 117,
+      "stages": {
+        "epochs": 5345,
+        "amplitude_epochs": 4967,
+        "spectral_epochs": 4063,
+        "continuous_epochs": 3771
+      },
+      "source_positive_trials": 117,
+      "source_steps": 6985,
+      "source_step_mae": 18.435897435897434,
+      "accepted_epoch_frequency_hz": {
+        "1.4": 74,
+        "1.45": 80,
+        "1.5": 112,
+        "1.55": 143,
+        "1.6": 217,
+        "1.65": 230,
+        "1.7": 284,
+        "1.75": 349,
+        "1.8": 264,
+        "1.85": 288,
+        "1.9": 284,
+        "1.95": 294,
+        "2.0": 331,
+        "2.05": 193,
+        "2.1": 165,
+        "2.15": 140,
+        "2.2": 118,
+        "2.25": 112,
+        "2.3": 93
+      },
+      "integrated_steps": 6985,
+      "integrated_positive_trials": 117,
+      "integrated_step_agreement": 117,
+      "integrated_step_distance_m": 0,
+      "archived_integrated_metrics": {
+        "step_mae": 18.435897435897434,
+        "distance_availability": {
+          "unavailable": 117
+        },
+        "cadence_mae_spm": null,
+        "cadence_scored": 0,
+        "cadence_offered": 0
+      }
+    },
+    "OxfordWPD": {
+      "trials": 12,
+      "stages": {
+        "duplicate_capture_samples": 3,
+        "epochs": 2411,
+        "amplitude_epochs": 2353,
+        "spectral_epochs": 2195,
+        "continuous_epochs": 2155
+      },
+      "source_positive_trials": 12,
+      "source_steps": 3823,
+      "source_step_mae": 24.0,
+      "accepted_epoch_frequency_hz": {
+        "1.4": 7,
+        "1.45": 2,
+        "1.5": 4,
+        "1.55": 6,
+        "1.6": 15,
+        "1.65": 96,
+        "1.7": 266,
+        "1.75": 778,
+        "1.8": 547,
+        "1.85": 358,
+        "1.9": 41,
+        "1.95": 3,
+        "2.0": 2,
+        "2.05": 4,
+        "2.1": 4,
+        "2.15": 8,
+        "2.2": 13,
+        "2.25": 1
+      },
+      "integrated_steps": 3823,
+      "integrated_positive_trials": 12,
+      "integrated_step_agreement": 12,
+      "integrated_step_distance_m": 0,
+      "archived_integrated_metrics": {
+        "step_mae": 24,
+        "distance_availability": {
+          "unavailable": 12
+        },
+        "cadence_mae_spm": 19.58458244111349,
+        "cadence_scored": 2335,
+        "cadence_offered": 2335
+      }
+    },
+    "PedEval": {
+      "trials": 90,
+      "stages": {
+        "epochs": 63410,
+        "amplitude_epochs": 32116,
+        "spectral_epochs": 29347,
+        "continuous_epochs": 27407
+      },
+      "source_positive_trials": 90,
+      "source_steps": 50297,
+      "source_step_mae": 77.38888888888889,
+      "accepted_epoch_frequency_hz": {
+        "1.4": 121,
+        "1.45": 244,
+        "1.5": 384,
+        "1.55": 632,
+        "1.6": 1097,
+        "1.65": 1201,
+        "1.7": 1410,
+        "1.75": 3263,
+        "1.8": 4220,
+        "1.85": 3761,
+        "1.9": 3562,
+        "1.95": 3440,
+        "2.0": 2373,
+        "2.05": 774,
+        "2.1": 387,
+        "2.15": 183,
+        "2.2": 106,
+        "2.25": 119,
+        "2.3": 130
+      },
+      "integrated_steps": 50297,
+      "integrated_positive_trials": 90,
+      "integrated_step_agreement": 90,
+      "integrated_step_distance_m": 0,
+      "archived_integrated_metrics": {
+        "step_mae": 77.38888888888889,
+        "distance_availability": {
+          "unavailable": 90
+        },
+        "cadence_mae_spm": null,
+        "cadence_scored": 0,
+        "cadence_offered": 0
+      }
+    },
+    "ShakeUnlock:sitting": {
+      "trials": 290,
+      "stages": {
+        "duplicate_capture_samples": 2390,
+        "epochs": 7025,
+        "amplitude_epochs": 3395,
+        "spectral_epochs": 954,
+        "continuous_epochs": 667
+      },
+      "source_positive_trials": 102,
+      "source_steps": 1314,
+      "source_step_mae": 4.531034482758621,
+      "accepted_epoch_frequency_hz": {
+        "1.4": 8,
+        "1.45": 15,
+        "1.5": 18,
+        "1.55": 17,
+        "1.6": 15,
+        "1.65": 19,
+        "1.7": 14,
+        "1.75": 32,
+        "1.8": 37,
+        "1.85": 46,
+        "1.9": 42,
+        "1.95": 71,
+        "2.0": 66,
+        "2.05": 46,
+        "2.1": 32,
+        "2.15": 33,
+        "2.2": 39,
+        "2.25": 55,
+        "2.3": 62
+      },
+      "integrated_steps": 986,
+      "integrated_positive_trials": 77,
+      "integrated_step_agreement": 290,
+      "integrated_step_distance_m": 0,
+      "archived_integrated_metrics": {
+        "step_mae": 3.4,
+        "distance_availability": {
+          "unavailable": 290
+        },
+        "cadence_mae_spm": null,
+        "cadence_scored": 0,
+        "cadence_offered": 0
+      }
+    },
+    "ShakeUnlock:standing": {
+      "trials": 290,
+      "stages": {
+        "duplicate_capture_samples": 2363,
+        "epochs": 6028,
+        "amplitude_epochs": 3431,
+        "spectral_epochs": 972,
+        "continuous_epochs": 666
+      },
+      "source_positive_trials": 112,
+      "source_steps": 1312,
+      "source_step_mae": 4.524137931034483,
+      "accepted_epoch_frequency_hz": {
+        "1.4": 3,
+        "1.45": 1,
+        "1.5": 7,
+        "1.55": 14,
+        "1.6": 16,
+        "1.65": 31,
+        "1.7": 39,
+        "1.75": 49,
+        "1.8": 26,
+        "1.85": 46,
+        "1.9": 46,
+        "1.95": 43,
+        "2.0": 60,
+        "2.05": 46,
+        "2.1": 32,
+        "2.15": 46,
+        "2.2": 75,
+        "2.25": 46,
+        "2.3": 40
+      },
+      "integrated_steps": 976,
+      "integrated_positive_trials": 78,
+      "integrated_step_agreement": 290,
+      "integrated_step_distance_m": 0,
+      "archived_integrated_metrics": {
+        "step_mae": 3.3655172413793104,
+        "distance_availability": {
+          "unavailable": 290
+        },
+        "cadence_mae_spm": null,
+        "cadence_scored": 0,
+        "cadence_offered": 0
+      }
+    }
+  },
+  "runtime_changes": [],
+  "protected_payloads_opened": 0
+}

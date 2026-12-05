@@ -188,7 +188,7 @@ The [component lock register](COMPONENT_SELECTION_LOCKS_20261205.md) supersedes 
 
 Group A is closed by owner decision at executable `5ce3e84`, with Round 1 integrated evidence at `d95f3ab` and Round 2 screening at `99f66da`. Round 2 supplied no eligible improvement for immediate integration. The selected configuration retains its documented interim scientific assumptions, adverse outcomes and missing inputs. This closure authorizes continuation to Group B WP-07, WP-09 and the unsupported WP-10 observation-window policies. The verified WP-08, WP-10 arithmetic/native cadence, WP-11 and WP-14 scopes retain their existing evidence.
 
-The table carries the same sixteen WP/function rows as the function definition table above. Round entries record Group A history. Group B component comparisons and decisions have their own register.
+The table carries the same sixteen WP/function rows as the function definition table above. Round entries record Group A history. Group B component comparisons and decisions are in the [targeted improvement register](GROUP_B_TARGETED_IMPROVEMENT_20261205.md).
 
 | WP | Function | Initial Selection | Round 1 | Round 2 | Current Status |
 |---|---|---|---|---|---|
@@ -198,10 +198,10 @@ The table carries the same sixteen WP/function rows as the function definition t
 | **WP-04** | Estimate live display position and motion state per activity | Admitted GNSS display | Retained at existing scope | Retained at existing scope | Retain scoped selection and documented limitations |
 | **WP-05** | Compute canonical GNSS distance from accepted edges | Haversine accepted edges | Select supported live edges / recovery, 5ce3e84 | Retain, resampling adds no path support | Group A CLOSED, edge/gap assumptions remain interim |
 | **WP-06** | Reconstruct missing GPS display geometry over eligible gaps | Display-only Fritsch–Carlson S2 | Retained at existing scope | Retained at existing scope | Retain scoped selection and documented limitations |
-| **WP-07** | Detect Walking steps, especially during GNSS absence | Forest Oak 10 s plus native fallback | Retained at existing scope | Retained at existing scope | Group B targeted review, partition fidelity open |
+| **WP-07** | Detect Walking steps, especially during GNSS absence | Forest Oak 10 s plus native fallback | Retained at existing scope | Retained at existing scope | Group B pass complete, retain PARTIALLY_LOCKED, partition fidelity open |
 | **WP-08** | Provide authorized Running step count and observational telemetry | Native Running counter, Xu observer | Retained at existing scope | Retained at existing scope | Retain scoped selection and documented limitations |
-| **WP-09** | Distinguish genuine locomotion from stationary phone handling/shaking | Stationary-GNSS suppression, no-GNSS gap | Retained at existing scope | Retained at existing scope | Group B priority, G08 FAIL |
-| **WP-10** | Estimate cadence (spm) over valid observation support | Native cadence and count/time, interim windows | Retained at existing scope | Retained at existing scope | Group B window review, 10.02/.03 interim |
+| **WP-09** | Distinguish genuine locomotion from stationary phone handling/shaking | Stationary-GNSS suppression, no-GNSS gap | Retained at existing scope | Retained at existing scope | Group B pass complete, retain interim, G08 FAIL |
+| **WP-10** | Estimate cadence (spm) over valid observation support | Native cadence and count/time, interim windows | Retained at existing scope | Retained at existing scope | Group B pass complete, native/math verified, 10.02/.03 interim |
 | **WP-11** | Estimate step length / step-based distance for indoor and GNSS-outage lanes | Pratama Eq. 3 / native distance / unavailable | Retained at existing scope | Retained at existing scope | Retain scoped selection and documented limitations |
 | **WP-12** | Classify motion stillness vs slow movement and orchestrate Auto-Pause | GNSS stillness and conditional Apple cue | Retain, changed admission support has adverse SHL trade-off | Retain, long-dwell stop rules unsuitable for short stops | Group A CLOSED, scientific stillness remains open |
 | **WP-13** | Detect Indoor/Outdoor environment as advisory context | Solar context and advisory IOD | Retained at existing scope | Retained at existing scope | Retain scoped selection and documented limitations |

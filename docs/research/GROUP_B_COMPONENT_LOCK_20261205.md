@@ -41,3 +41,7 @@ Only explicit functional/mathematical couplings within `WP-07`, `WP-09`, `WP-10`
 - Group B (`WP-07`, `WP-08`, `WP-09`, `WP-10`, `WP-11`), step-lane `WP-14`, AND shared motion dependency **`SC-A4`** (`WP-12` / Group B / Group C interaction at `fa73536`) are **COMPLETE** (`SC-A1`, `SC-A2`, `SC-A4` done).
 - **Phase 4 unblocked:** With `SC-B0`–`SC-B3` (`59b5738`), `SC-A1`–`SC-A2` (`a09fdaa`), and `SC-A4` complete, `SC-A3` is authorized to run one coordinated Benchmark 1A characterization comparing `9f6a36e` vs the final integrated candidate.
 - Prior immutable receipts (`406d701` PRE, `9f6a36e` T4b, `e53a32b` A8 intermediate, `2073864` B8) remain preserved untouched.
+
+## Targeted improvement continuation — 2026-12-05
+
+The owner closed Group A at executable `5ce3e84` and authorized targeted Group B work. The bounded pass retains this runtime after new 799-trial source-stage attribution, reuse of prior matched comparisons and original-publication screening. The lock table above remains historical scoped evidence. G08 is still FAIL, full-bout equivalence remains open and the WP-10 observation policies remain interim. Existing WP-08, WP-10 arithmetic/native, WP-11 and WP-14 verified scopes retain their boundaries. [Current targeted decisions and checks](GROUP_B_TARGETED_IMPROVEMENT_20261205.md)
