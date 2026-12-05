@@ -1,0 +1,44 @@
+# Agent B targeted GNSS and measurement improvement handoff — 2026-12-05
+
+**B0–B8 complete. DEVELOPMENT CANDIDATE — NOT FROZEN.** Final executable source: `2073864ea409af5342ddd938c4174e17651e7180`. It contains Agent A's merged motion/cadence/native-distance work and Agent B's verified corrections. Publication SHA for this handoff is the commit containing this report; the measured source pin above is fixed. No `main` merge/deployment or protected Benchmark 1B access occurred.
+
+| Task | Result and evidence |
+|---|---|
+| B0 | Baseline/coordination and immutable T0–T8 evidence verified; private worktree and explicit locks. [Campaign](agent_b_targeted_improvement_20261205.json) |
+| B1 | Platform validity, outlier decisions, segmentation and canonical edge admission separated in the source screen. Reused MovingPandas/TRDM/Zheng/Li results; centered Hampel lacks live support/required window. No eligible replacement or parameter tuning. [B1](wp02_b1_admission_decision_20261205.json) |
+| B2 | Pinned One Euro defaults reproduce 30 author-Python observations. Twenty native TU Wien files plus 28 registered Cycling component cases expose adverse MAE/P95/masked behavior despite a smaller phase-code maximum. Rejected, comparator-only; W/R/C acceptedGnss remains. [B2](wp0304_b2_position_selection_20261205.json) |
+| B3 | `3c40a76`: upper-bound Haversine inverse domain prevents antipode NaN/spurious valid audit. Existing radii/edge rules unchanged. [B3](wp05_b3_distance_integrity_20261205.json) |
+| B4 | `b0e2bc2`: Record owns independent accepted-fix stillness evidence; an inverted display cue cannot change canonical distance/moving time. Timers/step interfaces unchanged. Scientific 12.01 remains interim. [B4](wp12_b4_stillness_ownership_20261205.json) |
+| B5 | `a7fd356`: reject duplicate/reversed classifier epochs, invalid pressure and unsupported native speed. Published/model weights unchanged; ambiguous Apple(0,0) abstains, including genuine indistinguishable zero/zero. [B5](wp13_b5_input_reliability_20261205.json) |
+| B6 | `b1efafd`: unqualified energy reports unavailable provenance. No MET values/bins/formulas changed; W/C, legacy Running and adult-age applicability still require observed context. [B6](wp15_b6_metric_applicability_20261205.json) |
+| B7 | `9c391d0`: standard replay matches PostgreSQL identical-key custody, rejects conflicting payloads, preserves raw archives. Fresh six Caramaschi cases 6/6 parity; local PostgreSQL 17.11 rollback-only probe. Harness correction, not hosted defect/accuracy proof. [B7](WP16_B7_MEASUREMENT_INTEGRITY_20261205.md) |
+| B8 | `2073864`: independent review found native distance lost during Walking auxiliary→OS handover; transfer listener without restarting successful native stream and serialize lifecycle. Actual Composite/Native/Research/StepTracking fixture preserves steps while correcting distance deltas `null/null/1 m → 1/1/10 m`. [Native regression](wp14_b8_native_transition_20261205.json) · [Final joint verification](agent_b_b8_joint_verification_20261205.json) |
+
+The new runtime boundary is `GnssStillnessService.evaluate` plus a fresh per-session display factory. Record passes measurement evidence into display; its canonical code never reads `GpsSmoothingUpdate.isStationary`. The existing display result field stays as a direct-caller compatibility cue. Diagnostic Fixed Alpha/P02-disabled Record paths now use the common canonical evidence policy; source thresholds remain explicitly interim. Native handover changes private listener/lifecycle ownership with no public count/distance schema change. B7 changes the host bridge only; B3/B6 correct worker numeric domain and metadata respectively.
+
+The main changed runtime files are `gps_smoothing_service.dart`, new `gnss_stillness_service.dart`, GNSS-only `record_providers.dart`, IOD acquisition/classifier guards, `research_walking_step_sensor_adapter.dart`, and worker `index.ts`. Focused contract tests accompany each behavioral fix. New benchmark/receipt tooling and research documents retain raw data outside Git. The complete joint changed-file inventory and source pins are available from `git diff --name-only b75a668..2073864` and the campaign receipt. Agent A step bodies and interfaces were preserved by B4; the separately locked B8 platform continuity defect has its own regression/receipt.
+
+Official references include [Apple Core Motion distance](https://developer.apple.com/documentation/coremotion/cmpedometerdata/distance), [Apple motion-activity delivery](https://developer.apple.com/documentation/coremotion/cmmotionactivitymanager/startactivityupdates(to:withhandler:)), [One Euro authors and code](https://gery.casiez.net/1euro/), [geosphere Haversine reference](https://github.com/rspatial/geosphere/blob/master/R/distHaversine.R), and the [2024 Adult Compendium](https://pacompendium.com/adult-compendium/). Exact pins, rights, applicability and source-equation limits are in the linked component receipts and [23-field cards](ALGORITHM_RESEARCH_CARDS_20261205.md). These references supply no new fitted Aetron coefficients.
+
+## Final paired development evidence
+
+Fresh control `9f6a36e` and final POST `2073864` each completed 1,752 actual Record→Finalizer→Isar→local-worker sessions under the same B7 bridge. An intermediate `b1efafd` POST was completed before the discovered native lifecycle correction; the final POST then ran serially and reused the verified control. The frozen input and reference hashes match the registered development archive. Every arm has 1,752 Isar readbacks/worker results and selected acceptedGnss; S2 executes 47 Walking/24 Running/16 Cycling cases. Historical T4b/T8/A8 receipts remain unchanged.
+
+| Final guard | Result |
+|---|---|
+| G-a counts | 1,752/1,752 unchanged |
+| G-b credited GNSS ownership | 334 positive-meter sessions with zero credited step meters, including partial support, unchanged; audit gps_live meters unchanged on all 1,752. This predicate is explicit and differs from prior A8's 43-case scope. |
+| G-c boundary/custody | Only 24 Oxford initial cadence epochs 0 → null across 12 sessions; no unexpected changes; raw GPS/step custody unchanged across 1,752 |
+| G-d Walking worker | 0/1,044 distance mismatches in both fresh arms; all modes have 1,752/1,752 worker/client parity at existing 1 mm precision |
+
+These are consistency and coverage results. No physical accuracy improvement is inferred from zero worker mismatches. B3 segment-audit and B6 energy-provenance changes are verified by focused tests because the full export does not expose those metadata fields. The native distance-available transition is verified by actual platform-channel composition fixtures; archive mocks do not supply that support.
+
+SHL stillness remains 17.1998% F1, indoor F1 remains 0 with all 169 indoor positives missed, and labeled/unknown coverage is unchanged. Cycling phase-code native RMSE remains 6.21729 m and maximum 50.75899 m. G08 remains FAIL (77/290 seated and 78/290 standing false-step workouts). Caramaschi integrated stored-distance MAE remains 57.19087 m; retained partial/unknown support is disclosed. Running matched position truth and physiological energy truth remain unavailable.
+
+## Verification and remaining prerequisites
+
+Final-source Flutter suite: **1,077 pass / 6 skip / 0 fail** (external-data tag excluded); analyzer 0 issues; Swift parse exit 0; backend Deno 161/161; Python 12/12 (historical scorer 5, actual GPS bridge 1, B8 evidence guards 6). B2's three external component cases and two fixture tests pass 5/5 when supplied registered inputs. Native/lifecycle/source contracts pass 38/38. Independent read-only reviews approved the runtime corrections, rejection scope and hardened receipt guards. Six pre-existing Flutter skips retain their fixture/device scope; no failed invocation is hidden in the component receipts. Eleven bundled IOD model artifacts match baseline byte-for-byte.
+
+Eligible additional preprocessing/stillness/IOD/MET methods still require source-prescribed causal procedures, unchanged compatible artifacts/inputs, short-stop/slow-motion/transition truth and observed activity context. No threshold tuning, synthetic missing sensor features, long-dwell substitution or exhaustive combinations were used. Source 12.01/13.02–05, WP02/05/10/15/16 applicability, native device efficacy and G08 remain open. Benchmark 1B remains BLOCKED/sealed, Benchmark 2 NOT TESTED; all 14 physical scenarios remain unexecuted. Existing release gates and explicit production authorization still apply.
+
+Agent A handoff: use measured runtime `2073864`, the final B8 receipt and current dispatch/parameter/integration/manifest documents. All B locks are released DONE. Keep the three foreign dirty files in the main worktree and protected cohorts untouched. Any new scientific candidate requires a separately pinned eligible source and affected development comparison.

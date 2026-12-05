@@ -42,6 +42,7 @@
     "independent_review": "APPROVE;3/3 actual-composition and pending-stop cases independently pass.",
     "device": "NOT TESTED; host platform channels do not prove physical OS behavior."
   },
-  "affected_replay": "b1ef full1752 retained as interim candidate; final native-fix source gets fresh serial POST using existing independent9f control. No concurrent full replay.",
-  "protected_payloads_opened": 0
+  "affected_replay": "Final207 POST1752 complete vs fresh9f control; all four guardsPASS. Native-distance-available transition separately verified by actual platform-channel fixture; archive mocks omit that physical support.",
+  "protected_payloads_opened": 0,
+  "runtime_checkpoint": "2073864ea409af5342ddd938c4174e17651e7180"
 }

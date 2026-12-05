@@ -50,6 +50,6 @@
     "Full source adult/gait applicability contract; no invented terrain/equipment/age assumptions.",
     "Suitable energy expenditure ground truth for physiological validation; unavailable in current cohorts."
   ],
-  "affected_replay": "B8 final joint paired replay will verify metric values and permitted metadata-only output boundary.",
+  "affected_replay": "B8 final207 vs9f all1752 canonical values unchanged. Worker export omits energy_provenance; focused regression, not full output equality, verifies the metadata repair.",
   "protected_payloads_opened": 0
 }

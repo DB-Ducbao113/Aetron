@@ -1,6 +1,6 @@
 # Aetron Core Engine — Algorithm Parameter Registry
 
-**Runtime checkpoints:** D1 `40c7da4`, D2 `b09980b544dccf06fe413ee9c3204aeb602e203e`, measured runtime `9f6a36e` after recovery fix `78ed461`. Code line anchors below were checked on this source tree.
+**Current executable candidate:** `2073864ea409af5342ddd938c4174e17651e7180`; code anchors below refer to this source. Historical checkpoints: D1 `40c7da4`, D2 `b09980b`, T4b `9f6a36e` after recovery `78ed461`.
 **Governing rule:** Binding Source-Fidelity Rule ([MASTER_RESEARCH_PLAN.md](MASTER_RESEARCH_PLAN.md))
 **Status:** `DEVELOPMENT CANDIDATE — NOT FROZEN`. Entries marked `UNSOURCED — interim` remain freeze blockers. Historical and diagnostic parameters are listed separately below.
 
@@ -26,7 +26,7 @@
 
 | Parameter | Value | Unit | Source / Provenance | Applicability | Runtime Location |
 |---|---|---|---|---|---|
-| `acceptedGnss` | Admitted coordinate, subject to stationary marker hold | — | Apple `CLLocation` / Android `Location` position contract; D1 `40c7da4` | W/R/C Record defaults; non-release diagnostic override available | `lib/features/workout/domain/services/gps_smoothing_service.dart:104` (factory), `lib/features/workout/domain/services/gps_smoothing_service.dart:273` (coordinate branch), `lib/features/workout/presentation/screens/record/record_providers.dart:315` (session dispatch) |
+| `acceptedGnss` | Admitted coordinate with evidence-driven display marker hold | — | Platform position contract; D1 `40c7da4`, B4 `b0e2bc2` boundary | W/R/C defaults; historical estimators diagnostic, One Euro comparator rejected | `lib/features/workout/domain/services/gps_smoothing_service.dart:107`, `lib/features/workout/domain/services/gps_smoothing_service.dart:284`, `lib/features/workout/presentation/screens/record/record_providers.dart:321` |
 
 ## WP-05 — GPS Distance Estimation
 
@@ -54,33 +54,33 @@
 
 | Parameter | Value | Unit | Source / Provenance | Applicability | Runtime Location |
 |---|---|---|---|---|---|
-| Count-to-cadence conversion | `60 * steps / durationSec` | spm | Exact mathematical unit conversion | W, R supported interval & session average | `lib/core/services/cadence_calculator_service.dart:159` |
-| Native scalar conversion | `currentCadence * 60` | spm | Apple `CMPedometerData.currentCadence` (steps/s) and unit conversion | W/R live iOS scalar | `ios/Runner/AetronStepSensorPlugin.swift:158` (source), `lib/core/services/cadence_calculator_service.dart:125` (conversion) |
-| Trailing fallback window & cap | `window = 6` s, `minDuration = 1.5` s, `inactivity = 4` s, `kMaxCadenceSpm = 270.0` | s, spm | `UNSOURCED — interim` (Finding 10.02) | W, R fallback cadence | `lib/core/services/cadence_calculator_service.dart:31` |
-| Generic step burst gate | `deltaCount > 5` and `rate > 4.5` steps/s; stale `15` s; emit `300` ms | steps/s, s, ms | `4.5 steps/s` `UNSOURCED — interim` (Finding 10.03); `15 s`/`300 ms` engineering | Generic plugin path (bypassed by native ordered Android/iOS batches) | `lib/core/services/step_tracking_service.dart:18`, `lib/core/services/step_tracking_service.dart:498` |
+| Count-to-cadence conversion | `60 * steps / durationSec` | spm | Exact mathematical unit conversion | W, R supported interval & session average | `lib/core/services/cadence_calculator_service.dart:177` |
+| Native scalar conversion | `currentCadence * 60` | spm | Apple `CMPedometerData.currentCadence` (steps/s) and unit conversion | W/R live iOS scalar | `ios/Runner/AetronStepSensorPlugin.swift:158` (source), `lib/core/services/cadence_calculator_service.dart:143` (conversion) |
+| Trailing fallback window (legacy cap inactive) | `window = 6` s, `minDuration = 1.5` s, `inactivity = 4` s, `270.0` is a legacy comparator constant with no runtime clamping | s, spm | `UNSOURCED — interim` (Finding 10.02) | W, R fallback cadence | `lib/core/services/cadence_calculator_service.dart:35` |
+| Generic step burst gate | `deltaCount > 5` and `rate > 4.5` steps/s; stale `15` s; emit `300` ms | steps/s, s, ms | `4.5 steps/s` `UNSOURCED — interim` (Finding 10.03); `15 s`/`300 ms` engineering | Generic plugin path (bypassed by native ordered Android/iOS batches) | `lib/core/services/step_tracking_service.dart:18`, `lib/core/services/step_tracking_service.dart:528` |
 
 ## WP-11 — Step Length & Indoor Distance
 
 | Parameter | Value | Unit | Source / Provenance | Applicability | Runtime Location |
 |---|---|---|---|---|---|
-| Pratama Walking height prior | `0.415 * H` (male), `0.413 * H` (female), finite `H > 0` | m per individual step, H in m | Pratama et al. (2012) `doi:10.1109/ICSEngT.2012.6339316` §II.D Eq. (3); D2 `b09980b` | Walking valid owner-bound height/group, all cadence and step-distance lanes | `lib/features/workout/domain/services/research_walking_step_length.dart:11` (formula at 17/18), `lib/features/workout/presentation/screens/record/record_providers.dart:2115` (owner check), `lib/features/workout/presentation/screens/record/record_providers.dart:2131` (credit) |
-| Apple `CMPedometerData.distance` | Available finite nonnegative cumulative meters, monotonic session baseline and batch delta | m | Apple Core Motion specification; D2 `b09980b` | Walking without eligible profile and Running, when native distance is available | `ios/Runner/AetronStepSensorPlugin.swift:46` (availability), `ios/Runner/AetronStepSensorPlugin.swift:163` (read), `ios/Runner/AetronStepSensorPlugin.swift:172` (event), `lib/core/services/sensor/native_step_sensor_adapter.dart:143` (validation/rebase), `lib/core/services/step_tracking_service.dart:562` (delta), `lib/features/workout/presentation/screens/record/record_providers.dart:2142` (credit) |
-| Missing step-distance input | Add `0 m`; retain steps, source `unavailable`, sticky missing-distance flag | m / availability | Explicit missingness contract; D2 `b09980b` | W/R without eligible Pratama or native distance. Cycling adds no step meters | `lib/features/workout/presentation/screens/record/record_providers.dart:2155`, `lib/features/workout/presentation/screens/record/record_providers.dart:2174`, `lib/features/workout/presentation/screens/record/workout_session_finalizer.dart:426`, `lib/features/workout/presentation/screens/record/workout_session_finalizer.dart:668` |
+| Pratama Walking height prior | `0.415 * H` (male), `0.413 * H` (female), finite `H > 0` | m per individual step, H in m | Pratama et al. (2012) `doi:10.1109/ICSEngT.2012.6339316` §II.D Eq. (3); D2 `b09980b` | Walking valid owner-bound height/group, all cadence and step-distance lanes | `lib/features/workout/domain/services/research_walking_step_length.dart:11` (formula at 17/18), `lib/features/workout/presentation/screens/record/record_providers.dart:2135` (owner check), `lib/features/workout/presentation/screens/record/record_providers.dart:2151` (credit) |
+| Apple `CMPedometerData.distance` | Available finite nonnegative cumulative meters, monotonic session baseline and batch delta | m | Apple Core Motion specification; D2 `b09980b` | Walking without eligible profile and Running, when native distance is available | `ios/Runner/AetronStepSensorPlugin.swift:46` (availability), `ios/Runner/AetronStepSensorPlugin.swift:163` (read), `ios/Runner/AetronStepSensorPlugin.swift:172` (event), `lib/core/services/sensor/native_step_sensor_adapter.dart:143` (validation/rebase), `lib/core/services/step_tracking_service.dart:595` (delta), `lib/features/workout/presentation/screens/record/record_providers.dart:2163` (credit) |
+| Missing step-distance input | Add `0 m`; retain steps, source `unavailable`, sticky missing-distance flag | m / availability | Explicit missingness contract; D2 `b09980b` | W/R without eligible Pratama or native distance. Cycling adds no step meters | `lib/features/workout/presentation/screens/record/record_providers.dart:2176`, `lib/features/workout/presentation/screens/record/record_providers.dart:2195`, `lib/features/workout/presentation/screens/record/workout_session_finalizer.dart:426`, `lib/features/workout/presentation/screens/record/workout_session_finalizer.dart:668` |
 
 ## WP-12 — Stop Detection & Auto-Pause
 
 | Parameter | Value | Unit | Source / Provenance | Applicability | Runtime Location |
 |---|---|---|---|---|---|
-| GPS stationary radius & freeze | Radius `2.2` (W) / `2.6` (R) / `3.5` (C); marker freeze `1.6` (W) / `2.0` (R) / `2.5` (C); speed branch `<= 0.8` m/s, with mode/flag-dependent time condition | m, m/s | `UNSOURCED — interim` (Finding 12.01) | W/R/C shared accepted-fix stillness and marker hold; Record consumes the stationary flag for distance suppression and motion accounting | `lib/features/workout/domain/services/gps_smoothing_service.dart:160`, `lib/features/workout/domain/services/gps_smoothing_service.dart:401`, `lib/features/workout/domain/services/gps_smoothing_service.dart:413`, `lib/features/workout/presentation/screens/record/record_providers.dart:2283` |
-| Auto-Pause step/indoor timers | `3 s` step fallback; `8 s` indoor watchdog | s | Aetron System Engineering policy | W/R/C Auto-Pause workflow | `lib/features/workout/presentation/screens/record/record_providers.dart:193` |
+| GPS stationary radius & freeze | Radius `2.2/2.6/3.5` m W/R/C; speed `<=0.8` m/s; display marker freeze `1.6/2.0/2.5` m | m, m/s | `UNSOURCED — interim` (12.01), unchanged by B4 | Independent accepted-fix measurement evidence; display consumes it. Missing fix/gap is unavailable | `lib/features/workout/domain/services/gnss_stillness_service.dart:19`, `lib/features/workout/domain/services/gnss_stillness_service.dart:42`, `lib/features/workout/presentation/screens/record/record_providers.dart:2286`, `lib/features/workout/domain/services/gps_smoothing_service.dart:412` |
+| Auto-Pause step/indoor timers | `3 s` step fallback; `8 s` indoor watchdog | s | Aetron System Engineering policy | W/R/C Auto-Pause workflow | `lib/features/workout/presentation/screens/record/record_providers.dart:199` |
 
 ## WP-13 — Indoor/Outdoor Detection
 
 | Parameter | Value | Unit | Source / Provenance | Applicability | Runtime Location |
 |---|---|---|---|---|---|
-| Civil twilight solar boundary | `-6°` geometric solar center elevation (NOAA Day ODS `1901–2099`) | deg | NOAA GML Solar Calculations & USNO Civil Twilight | W, R, C advisory daytime context | `lib/features/iod/data/datasources/iod_sensor_acquisition_service.dart:344` |
+| Civil twilight solar boundary | `-6°` geometric solar center elevation (NOAA Day ODS `1901–2099`) | deg | NOAA GML Solar Calculations & USNO Civil Twilight | W, R, C advisory daytime context | `lib/features/iod/data/datasources/iod_sensor_acquisition_service.dart:359` |
 | Android GPS-only cue | `< 5 m` outdoor, `> 5 m` indoor, `== 5 m` / invalid / iOS → `unknown` | m | DeepIOD §4.5 Eq. (34) / Table 4 (Android-only domain) | Android fallback advisory (`conf=0`) | `lib/features/iod/domain/services/iod_composite_classifier.dart:307` |
-| CIOD HMM transitions & thresholds | `pStayOut = 0.985` (normal) / `0.930` (fast); `_kMagIoValThreshold = 0.200`, `_kIosMlpValThreshold = 0.700`; emission weights | prob | `UNSOURCED — interim` (Findings 13.02–13.05) | W, R, C advisory IOD classifier | `lib/features/iod/domain/services/ios_multisensor_iod_classifier.dart:337`, `lib/features/iod/domain/services/ios_multisensor_iod_classifier.dart:476` |
+| CIOD HMM transitions & thresholds | `pStayOut = 0.985` (normal) / `0.930` (fast); `_kMagIoValThreshold = 0.200`, `_kIosMlpValThreshold = 0.700`; emission weights | prob | `UNSOURCED — interim` (Findings 13.02–13.05) | W, R, C advisory IOD classifier | `lib/features/iod/domain/services/ios_multisensor_iod_classifier.dart:351`, `lib/features/iod/domain/services/ios_multisensor_iod_classifier.dart:490` |
 
 ## WP-15 — Workout Metrics & Energy
 
@@ -99,7 +99,7 @@
 
 ## Independent authority check after D1/D2
 
-Smoothed coordinates feed marker/route geometry at `lib/features/workout/presentation/screens/record/record_providers.dart:2299`. The assertion that the entire service only controls display is **FAIL** on the current tree. `GpsSmoothingService.smoothAcceptedPoint` derives `isStationary` from accepted-fix displacement/speed/time at `lib/features/workout/domain/services/gps_smoothing_service.dart:160`. Record consumes that flag for stationary evidence and GNSS distance suppression at `lib/features/workout/presentation/screens/record/record_providers.dart:2283` and `lib/features/workout/presentation/screens/record/record_providers.dart:2290`. Stationary evidence enters motion accounting at `lib/features/workout/presentation/screens/record/record_providers.dart:2213`; moving time is read from that accounting at `lib/features/workout/presentation/screens/record/record_providers.dart:2592`. This shared stillness responsibility remains an explicit WP-12 limitation.
+Historical `9f6a36e` failed display-only authority because its `isStationary` output entered canonical Record. B4 `b0e2bc2` supersedes that architecture: current Record computes raw admitted-fix evidence at `lib/features/workout/presentation/screens/record/record_providers.dart:2286` through `lib/features/workout/domain/services/gnss_stillness_service.dart:19`. It supplies that evidence to display and canonical suppression without reading the producer's output cue. Two inverted-cue/mutation tests verify this boundary. Existing interim 12.01 values, seed/tiny-edge policies and classifier validity remain open. [B4 receipt](wp12_b4_stillness_ownership_20261205.json)
 
 ## Diagnostic GNSS parameters retained after D1
 
@@ -107,14 +107,14 @@ These branches remain available to explicit diagnostic callers. The W/R/C Record
 
 | Parameter | Value | Unit | Source / Provenance | Applicability | Code location |
 |---|---|---|---|---|---|
-| Heading EKF `processPosStd` / `SpeedStd` / `HeadingStd` | `0.6`, `1.2`, `0.5` | m/√s, m/s^1.5, rad/√s | `UNSOURCED — interim` (Finding 04.02) | Explicit diagnostic override after D1 | `lib/features/workout/domain/services/gps_smoothing_service.dart:85` |
+| Heading EKF `processPosStd` / `SpeedStd` / `HeadingStd` | `0.6`, `1.2`, `0.5` | m/√s, m/s^1.5, rad/√s | `UNSOURCED — interim` (Finding 04.02) | Explicit diagnostic override after D1 | `lib/features/workout/domain/services/gps_smoothing_service.dart:88` |
 | Heading EKF NIS thresholds | `<= 5.991` nominal; `(5.991, 13.816]` inflate; `> 13.816` reject (`4th` critical re-anchor `2a`) | χ² (2 DoF) | Piché Eq. (7) defines χ² statistic; decision bands/inflation/4th-fix re-anchor `UNSOURCED` (Findings 03.03, 03.08, 03.10) | Explicit diagnostic override after D1 | `lib/features/workout/domain/services/gnss_correction/adaptive_gnss_correction_engine.dart:36` |
 | Heading EKF maneuver/deadband | `> 15°/s`, scale `min(4, 1 + 0.8*(turn/15)^2)`, `< 1.2 m/s` null heading | deg/s, m/s | `UNSOURCED` (Findings 03.06, 03.07, 03.09) | Explicit diagnostic override after D1 | `lib/features/workout/domain/services/gnss_correction/adaptive_gnss_correction_engine.dart:159` |
 | Cartesian CV `processAccelStd`, `rMinVar`, `rMaxVar`, `maxGapSec` | `1.0` m/s², `1.0` m², `2500.0` m², `5.0` s | m/s², m², s | `UNSOURCED` (Finding 04.04) | Diagnostic Cartesian CV caller after D1 | `lib/features/workout/domain/services/ekf/innovation_adaptive_filter.dart:78` |
 
 ## Historical step-length comparators removed from runtime in D2
 
-The historical Aetron fits, means and legacy stride rules are retained solely in `test/helpers/benchmark/legacy_step_length_comparators.dart` after `b09980b`. The D2 static check scans `lib/` for the removed coefficients/source IDs at `test/wp11_d2_step_length_contract_test.dart:755`.
+The historical Aetron fits, means and legacy stride rules are retained solely in `test/helpers/benchmark/legacy_step_length_comparators.dart` after `b09980b`. The D2 static check scans `lib/` for the removed coefficients/source IDs at `test/wp11_d2_step_length_contract_test.dart:757`.
 
 | Historical parameter | Value | Unit | Source / Provenance | Present role | Comparator location |
 |---|---|---|---|---|---|
@@ -127,6 +127,14 @@ The historical Aetron fits, means and legacy stride rules are retained solely in
 
 Native source cadence and supported count/time use exact units without the fallback 270 spm ceiling. Existing fixtures preserve source 276/300 spm, count-rate 360 spm and fractional-time 96 spm. Ordered Android/Core Motion counters bypass the generic packet-rate heuristic. These scoped conversions and admission semantics are verified. [Apple source unit/optional contract](https://developer.apple.com/documentation/coremotion/cmpedometerdata/currentcadence.md) · [Android cumulative-count contract](https://developer.android.com/reference/android/hardware/Sensor#TYPE_STEP_COUNTER)
 
-The fallback window retains 6 s, a 1.5 s minimum, 4 s timeout and 270 spm ceiling as **EVIDENCE_GAP** (10.02). Its retained anchor can exceed six seconds. The generic plugin/mock/unknown gate rejects deltas above five when packet-derived rate exceeds 4.5 steps/s; device batching and attribution remain **DEVICE_EVIDENCE** (10.03). D2 step distance depends on owner height or native distance availability. A changed cadence estimate or count gate would require source/input evidence and affected regression/replay. Finite/nonnegative validation, ordering, reset and duplicate handling retain their engineering scope. [Audit and policy boundaries](wp10_fallback_audit_20261205.json)
+The fallback window retains 6 s, a 1.5 s minimum and 4 s timeout as **EVIDENCE_GAP** (10.02). Agent A removed the 270 spm runtime ceiling; its named constant remains a legacy diagnostic reference. Its retained anchor can exceed six seconds. The generic plugin/mock/unknown gate rejects deltas above five when packet-derived rate exceeds 4.5 steps/s; device batching and attribution remain **DEVICE_EVIDENCE** (10.03). D2 step distance depends on owner height or native distance availability. A changed cadence estimate or count gate would require source/input evidence and affected regression/replay. Finite/nonnegative validation, ordering, reset and duplicate handling retain their engineering scope. [Audit and policy boundaries](wp10_fallback_audit_20261205.json)
 
 The focused cadence/lifecycle rerun passed **27 tests**, skipped **2** external Oxford/Xu checks and failed **0**. The runtime policy has no new threshold or physiological ceiling.
+
+## Agent B targeted runtime delta
+
+Candidate `2073864` preserves source coefficients, HMM/model values, radius conventions and all interim scientific thresholds. B3 bounds Haversine's mathematical inverse domain; B4 separates measurement evidence from display output; B5 validates available/ordered inputs; B6 corrects unavailable-energy metadata. The author-default One Euro implementation exists only under test helpers after rejection; it introduces no active scientific parameter. Native cadence `270 spm` is diagnostic only after Agent A; warm-up unknown differs from measured zero. [Campaign receipts](agent_b_targeted_improvement_20261205.json)
+
+## B8 — Final Agent A/B integration verification
+
+Current executable candidate `2073864` includes native stream continuity through Walking handover. Fresh `9f6a36e` control and final `2073864` POST each completed 1,752 Record/Isar/worker sessions sequentially: all four guards pass,334 positive credited-GNSS cases and all gps_live/raw-custody outputs are unchanged, only 24 Oxford warm-up cadence epochs change 0 → null, and Walking worker mismatches are 0/1,044 in both arms. SHL stillness 17.20%/indoor 0%, Cycling max 50.759 m and G08 FAIL remain. Full-source Flutter 1,077 pass/ 6 skip, analyzer 0, Swift parse exit 0, Deno 161 and Python 12 pass. DEVELOPMENT CANDIDATE — NOT FROZEN; Benchmark 1B sealed and Benchmark 2 NOT TESTED. [Handoff](AGENT_B_GNSS_MEASUREMENT_IMPROVEMENT_REPORT_20261205.md) · [Exact pins, hashes, support and guards](agent_b_b8_joint_verification_20261205.json)
