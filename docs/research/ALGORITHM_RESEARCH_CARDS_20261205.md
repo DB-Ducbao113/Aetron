@@ -365,3 +365,31 @@ Each card contains the 23 fields required by Master Plan §8. Missing published 
 | Selection criteria results | Live causality FAIL; batch parameter/coordinate applicability BLOCKED; source artifact available, matched benefit unestablished. |
 | Selection decision | REJECTED as live replacement; BLOCKED for batch adoption. |
 | Limitations | Choosing k, scalarizing position or changing to a trailing window without a compatible source would introduce unsupported procedure choices. No experiment or runtime adoption. |
+
+## B4-APPLE-MOTION-ACTIVITY
+
+| Field | Recorded evidence |
+|---|---|
+| Algorithm name | Apple CMMotionActivity platform evidence |
+| Full citation and DOI | Apple Core Motion API documentation; scientific-model DOI not published. |
+| Official implementation URL | https://developer.apple.com/documentation/coremotion/cmmotionactivity |
+| Source version or commit | Apple API documentation accessed 2026-12-05; OS internal model unexposed. |
+| Formula and equations | Platform stationary/walking/running/cycling/automotive/unknown flags plus confidence and startDate; internal equations unpublished. |
+| Published parameter table | Internal weights, windows and thresholds unpublished; no Aetron parameters selected. |
+| Input/output contract | Hardware-dependent asynchronous motion changes to overlapping flags; all-false does not imply stationary. |
+| Sampling requirements | Change-driven best-effort delivery; no periodic rate guarantee; suspended apps receive last update on resume, history uses separate query. |
+| Sensor requirements | Compatible Core Motion activity hardware, permission and native callback bridge. |
+| Activity assumptions | General motion classes; automotive plus stationary may coexist at a red light. |
+| Device/carry conditions | Apple supported devices; workout/carry-specific accuracy not supplied. |
+| Causal or offline processing | Live event inference; suspended history retrieval distinct from live delivery. |
+| Original datasets | Not published in API documentation. |
+| Ground truth | Not published in API documentation. |
+| Original benchmark protocol | Not published in API documentation. |
+| Published benchmark results | No source workout F1/latency benchmark supplied. |
+| Implementation availability | Platform API available; source scientific classifier unavailable. |
+| License | Apple platform SDK terms; no copied model. |
+| Existing Aetron implementation | No CMMotionActivity feed in registered Record/SHL input contract. |
+| Known differences | No source-to-Aetron equivalence or synthetic flags permitted; absent GNSS cannot substitute for activity evidence. |
+| Selection criteria results | Platform API compatible in principle; native contract/clock/device/carry/short-stop truth BLOCKED. |
+| Selection decision | DEVICE_EVIDENCE candidate, not adopted as canonical stillness classifier. |
+| Limitations | Need observed native flags/presence/confidence/timestamps, replay support and independently labeled slow motion/short stops/outage/recovery before comparison. |

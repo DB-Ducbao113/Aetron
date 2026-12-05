@@ -28,6 +28,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/gps_smoothing_service.dart';
 
 class _FakeLocations implements LocationTrackingService {
   final fixes = StreamController<Position>.broadcast(sync: true);
@@ -126,9 +128,12 @@ class _MemoryIodStorage extends IodExperimentStorage {
 }
 
 class _A5Harness {
-  _A5Harness(this.tester, {bool failGpsStartup = true})
-    : origin = DateTime.utc(2026, 12, 5, 10, 0, 0),
-      wallStart = tester.binding.clock.now() {
+  _A5Harness(
+    this.tester, {
+    bool failGpsStartup = true,
+    GpsSmoothingService Function(String)? gpsFactory,
+  }) : origin = DateTime.utc(2026, 12, 5, 10, 0, 0),
+       wallStart = tester.binding.clock.now() {
     locations.failStartup = failGpsStartup;
     final remote = _NoRemote();
     final iod = IodSensorAcquisitionService(
@@ -146,6 +151,8 @@ class _A5Harness {
     );
     container = ProviderContainer(
       overrides: [
+        if (gpsFactory != null)
+          workoutGpsSmoothingFactoryProvider.overrideWithValue(gpsFactory),
         appConnectionProvider.overrideWith((ref) => Stream.value(false)),
         currentUserIdProvider.overrideWith((ref) => profileOwner),
         metricUnitsPreferenceProvider.overrideWith((ref) => true),
@@ -231,8 +238,106 @@ class _A5Harness {
   }
 }
 
+class _MisleadingDisplay extends GpsSmoothingService {
+  _MisleadingDisplay() : super(algorithm: GpsFilterAlgorithm.acceptedGnss);
+  int calls = 0;
+  bool? lastEvidence;
+  bool? lastReturnedCue;
+
+  @override
+  GpsSmoothingUpdate smoothAcceptedPoint({
+    required String activityType,
+    required LatLng acceptedPoint,
+    required LatLng? previousAcceptedPoint,
+    required LatLng? previousSmoothedPoint,
+    required LatLng? lastSmoothedRoutePoint,
+    required double accuracyMeters,
+    required double speedMs,
+    required double timeDeltaSec,
+    required double gpsGapDurationSec,
+    double? sensorHeadingDeg,
+    bool resetAnchor = false,
+    bool? stationaryEvidence,
+  }) {
+    calls++;
+    lastEvidence = stationaryEvidence;
+    final display = super.smoothAcceptedPoint(
+      activityType: activityType,
+      acceptedPoint: acceptedPoint,
+      previousAcceptedPoint: previousAcceptedPoint,
+      previousSmoothedPoint: previousSmoothedPoint,
+      lastSmoothedRoutePoint: lastSmoothedRoutePoint,
+      accuracyMeters: accuracyMeters,
+      speedMs: speedMs,
+      timeDeltaSec: timeDeltaSec,
+      gpsGapDurationSec: gpsGapDurationSec,
+      sensorHeadingDeg: sensorHeadingDeg,
+      resetAnchor: resetAnchor,
+      stationaryEvidence: stationaryEvidence,
+    );
+    lastReturnedCue = !display.isStationary;
+    return GpsSmoothingUpdate(
+      smoothedPoint: display.smoothedPoint,
+      shouldAppendRoutePoint: display.shouldAppendRoutePoint,
+      isStationary: lastReturnedCue!,
+      confidence: display.confidence,
+    );
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  for (final speed in [0.0, 2.0]) {
+    testWidgets(
+      'B4: misleading display cue cannot own stillness at $speed m/s',
+      (tester) async {
+        final display = _MisleadingDisplay();
+        final h = _A5Harness(
+          tester,
+          failGpsStartup: false,
+          gpsFactory: (_) => display,
+        );
+        try {
+          await h.start('Walking');
+          Position fix(double latitude) => Position(
+            latitude: latitude,
+            longitude: 106,
+            timestamp: h.now(),
+            accuracy: 5,
+            altitude: 0,
+            altitudeAccuracy: 0,
+            heading: 0,
+            headingAccuracy: 0,
+            speed: speed,
+            speedAccuracy: 1,
+          );
+          await h.pumpMs(1000);
+          h.locations.emit(fix(10));
+          await h.pumpMs(1000);
+          h.locations.emit(fix(10.000018));
+          await h.pumpMs(1000);
+          h.locations.emit(fix(10.000036));
+          await h.pumpMs(1000);
+          expect(h.rawGps.length, greaterThanOrEqualTo(3));
+          expect(display.calls, greaterThanOrEqualTo(2));
+          expect(display.lastEvidence, speed == 0);
+          expect(display.lastReturnedCue, speed != 0);
+          expect(h.state.isStationaryByGps, speed == 0);
+          if (speed == 0) {
+            expect(h.state.distanceMeters, 0);
+            expect(h.state.movingTimeSeconds, 0);
+          } else {
+            expect(h.state.distanceMeters, greaterThan(0));
+            expect(h.state.movingTimeSeconds, greaterThan(0));
+          }
+        } finally {
+          await h.stop();
+          await h.dispose();
+        }
+      },
+    );
+  }
 
   group('WP-14 A5 Step-Based Orchestration Contracts', () {
     testWidgets(

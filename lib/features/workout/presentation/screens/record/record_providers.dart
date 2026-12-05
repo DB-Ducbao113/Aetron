@@ -16,6 +16,7 @@ import 'package:fitness_exercise_application/features/workout/domain/constants/w
 import 'package:fitness_exercise_application/features/workout/domain/services/gps_pipeline.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gps_raw_signal_continuity.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gps_smoothing_service.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/gnss_stillness_service.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gps_validation_models.dart';
 import 'package:fitness_exercise_application/core/providers/app_providers.dart';
 import 'package:fitness_exercise_application/core/services/ios_live_activity_service.dart';
@@ -79,6 +80,11 @@ String? _normalizeGender(String? gender) {
 final workoutRecordingClockProvider =
     Provider<({DateTime Function() now, Stopwatch Function() stopwatch})>(
       (ref) => (now: DateTime.now, stopwatch: Stopwatch.new),
+    );
+
+final workoutGpsSmoothingFactoryProvider =
+    Provider<GpsSmoothingService Function(String)>(
+      (ref) => GpsSmoothingService.forActivity,
     );
 
 final workoutSessionProvider =
@@ -312,7 +318,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       recordingSource: _defaultRecordingSource(activityType),
     );
     _resetRuntimeTrackingState();
-    _gpsSmoothingService = GpsSmoothingService.forActivity(
+    _gpsSmoothingService = _ref.read(workoutGpsSmoothingFactoryProvider)(
       startPlan.activityType,
     );
     _recordingOwnerId = _ref.read(currentUserIdProvider) ?? 'local_user';
@@ -2277,6 +2283,15 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     final effectiveAccuracy = covarianceScale > 1.0
         ? position.accuracy * math.sqrt(covarianceScale)
         : position.accuracy;
+    final stationaryEvidence = const GnssStillnessService().evaluate(
+      activityType: state.activityType,
+      acceptedPoint: routeCandidate,
+      previousAcceptedPoint: lastRoutePoint,
+      speedMs: position.speed,
+      timeDeltaSec: timeDeltaSec,
+      gpsGapDurationSec: gpsGapDurationSec,
+    );
+    final isStationaryByGps = stationaryEvidence.isStationary;
     final smoothingUpdate = _gpsSmoothingService.smoothAcceptedPoint(
       activityType: state.activityType,
       acceptedPoint: routeCandidate,
@@ -2294,10 +2309,11 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
           ? position.heading
           : null,
       resetAnchor: shouldBreakRouteForDisplay,
+      stationaryEvidence: isStationaryByGps,
     );
     final freezeMetrics = _recordStationaryDistanceEvidence(
       position,
-      isStationaryByGps: smoothingUpdate.isStationary,
+      isStationaryByGps: isStationaryByGps,
     );
     shouldAddDistance =
         shouldAddDistance &&
@@ -2306,7 +2322,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
           position: position,
           rawSegmentMeters: rawSegmentMeters,
           captureDeltaSec: timeDeltaSec,
-          isStationaryByGps: smoothingUpdate.isStationary,
+          isStationaryByGps: isStationaryByGps,
         );
     if (shouldAddDistance && candidateSpeedKmh > 0) {
       _addSpeedSample(candidateSpeedKmh);
@@ -2363,7 +2379,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
           : state.gpsGapMarker,
       isIndoorSyntheticRoute: false,
       gpsConfidence: smoothingUpdate.confidence,
-      isStationaryByGps: smoothingUpdate.isStationary,
+      isStationaryByGps: isStationaryByGps,
       distanceMeters: newDistanceM,
       gpsDistanceMeters: state.gpsDistanceMeters + distanceDelta,
       speedKmh: shouldAddDistance ? _computeSmoothedSpeed() : 0,

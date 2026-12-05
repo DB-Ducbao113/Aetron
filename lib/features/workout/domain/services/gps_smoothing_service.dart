@@ -9,6 +9,7 @@ import 'package:fitness_exercise_application/features/workout/domain/services/gn
 import 'package:fitness_exercise_application/features/workout/domain/services/gnss_correction/gnss_correction_interface.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gps_validation_models.dart';
 import 'package:latlong2/latlong.dart';
+import 'gnss_stillness_service.dart';
 
 const Distance _gpsDistance = Distance();
 const Distance _preciseGpsDistance = Distance(roundResult: false);
@@ -16,6 +17,8 @@ const Distance _preciseGpsDistance = Distance(roundResult: false);
 class GpsSmoothingUpdate {
   final LatLng smoothedPoint;
   final bool shouldAppendRoutePoint;
+
+  /// Compatibility display cue; Record owns its separate measurement evidence.
   final bool isStationary;
   final GpsConfidence confidence;
 
@@ -105,9 +108,7 @@ class GpsSmoothingService {
     if (!kReleaseMode && const bool.hasEnvironment('FLOWFIT_GPS_FILTER_ALGO')) {
       return GpsSmoothingService();
     }
-    return GpsSmoothingService(
-      algorithm: GpsFilterAlgorithm.acceptedGnss,
-    );
+    return GpsSmoothingService(algorithm: GpsFilterAlgorithm.acceptedGnss);
   }
 
   /// Human-readable identifier of the active smoothing algorithm.
@@ -142,6 +143,7 @@ class GpsSmoothingService {
     required double gpsGapDurationSec,
     double? sensorHeadingDeg,
     bool resetAnchor = false,
+    bool? stationaryEvidence,
   }) {
     final researchMotion =
         algorithm != GpsFilterAlgorithm.fixedAlpha && enableGnssCorrection;
@@ -158,14 +160,23 @@ class GpsSmoothingService {
             acceptedPoint,
           );
     final isStationary =
-        previousAcceptedPoint != null &&
-        gpsGapDurationSec <= 0 &&
-        acceptedDelta <= _stationaryRadiusMeters(activityType) &&
+        stationaryEvidence ??
         (researchMotion
-            ? (speedMs.isFinite && speedMs >= 0
-                  ? speedMs <= 0.8
-                  : timeDeltaSec > 0 && acceptedDelta / timeDeltaSec <= 0.8)
-            : (speedMs <= 0.8 || timeDeltaSec >= 1.0));
+            ? const GnssStillnessService()
+                  .evaluate(
+                    activityType: activityType,
+                    acceptedPoint: acceptedPoint,
+                    previousAcceptedPoint: previousAcceptedPoint,
+                    speedMs: speedMs,
+                    timeDeltaSec: timeDeltaSec,
+                    gpsGapDurationSec: gpsGapDurationSec,
+                  )
+                  .isStationary
+            : previousAcceptedPoint != null &&
+                  gpsGapDurationSec <= 0 &&
+                  acceptedDelta <=
+                      GnssStillnessService.interimRadiusMeters(activityType) &&
+                  (speedMs <= 0.8 || timeDeltaSec >= 1.0));
 
     final smoothedPoint = _smoothPoint(
       acceptedPoint: acceptedPoint,
@@ -395,18 +406,6 @@ class GpsSmoothingService {
       case 'running':
       default:
         return 2.5;
-    }
-  }
-
-  double _stationaryRadiusMeters(String activityType) {
-    switch (activityType.toLowerCase()) {
-      case 'walking':
-        return 2.2;
-      case 'cycling':
-        return 3.5;
-      case 'running':
-      default:
-        return 2.6;
     }
   }
 

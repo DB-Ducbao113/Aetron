@@ -1,0 +1,76 @@
+{
+  "task": "B4",
+  "status": "ENGINEERING_BOUNDARY_INTEGRATED_SCIENTIFIC_CLASSIFIER_BLOCKED",
+  "coordination": "Agent A e53a32b explicit GNSS-only Record ack; step methods and timer/lifecycle unchanged.",
+  "ownership": {
+    "display": "GpsSmoothingService consumes explicit accepted-fix evidence for marker hold; compatibility output cue remains for direct diagnostic callers.",
+    "classification": "GnssStillnessService stateless accepted-fix interim policy; unknown on absent previous fix/gap or missing speed and interval support.",
+    "canonical": "Record uses independent evidence for stationary suppression, stored state and downstream motion accounting; never reads smoother isStationary.",
+    "lifecycle": "Existing application AutoPause/motion timers unchanged."
+  },
+  "parameters": {
+    "walking_radius_m": 2.2,
+    "running_radius_m": 2.6,
+    "cycling_radius_m": 3.5,
+    "speed_ms": 0.8,
+    "provenance": "UNSOURCED interim 12.01; relocation is not source-fidelity remediation.",
+    "changes": []
+  },
+  "default_parity": "Existing acceptedGnss valid-input policy preserved; full SHL and joint affected replay deferred to B8.",
+  "diagnostic_difference": "Record fixedAlpha or disabled-P02 display overrides now share canonical accepted-fix policy; direct smoother callers retain legacy compatibility cue. Seed/tiny-edge rules remain separate interim scopes.",
+  "reused_source_decisions": {
+    "StopFinder": "Long dwell (200 s) does not supply causal short workout-stop support.",
+    "STAGA": "Future/context and 63 s scope incompatible with short causal stops.",
+    "POSMIT": "Prior 61/61 slow-Walking stopped finding preserved; no adoption.",
+    "IMM": "Unpublished/fitted numerical choices cannot replace current interim thresholds."
+  },
+  "new_source_card": {
+    "id": "B4-APPLE-MOTION-ACTIVITY",
+    "fields": {
+      "Algorithm name": "Apple CMMotionActivity platform evidence",
+      "Full citation and DOI": "Apple Core Motion API documentation; scientific-model DOI not published.",
+      "Official implementation URL": "https://developer.apple.com/documentation/coremotion/cmmotionactivity",
+      "Source version or commit": "Apple API documentation accessed 2026-12-05; OS internal model unexposed.",
+      "Formula and equations": "Platform stationary/walking/running/cycling/automotive/unknown flags plus confidence and startDate; internal equations unpublished.",
+      "Published parameter table": "Internal weights, windows and thresholds unpublished; no Aetron parameters selected.",
+      "Input/output contract": "Hardware-dependent asynchronous motion changes to overlapping flags; all-false does not imply stationary.",
+      "Sampling requirements": "Change-driven best-effort delivery; no periodic rate guarantee; suspended apps receive last update on resume, history uses separate query.",
+      "Sensor requirements": "Compatible Core Motion activity hardware, permission and native callback bridge.",
+      "Activity assumptions": "General motion classes; automotive plus stationary may coexist at a red light.",
+      "Device/carry conditions": "Apple supported devices; workout/carry-specific accuracy not supplied.",
+      "Causal or offline processing": "Live event inference; suspended history retrieval distinct from live delivery.",
+      "Original datasets": "Not published in API documentation.",
+      "Ground truth": "Not published in API documentation.",
+      "Original benchmark protocol": "Not published in API documentation.",
+      "Published benchmark results": "No source workout F1/latency benchmark supplied.",
+      "Implementation availability": "Platform API available; source scientific classifier unavailable.",
+      "License": "Apple platform SDK terms; no copied model.",
+      "Existing Aetron implementation": "No CMMotionActivity feed in registered Record/SHL input contract.",
+      "Known differences": "No source-to-Aetron equivalence or synthetic flags permitted; absent GNSS cannot substitute for activity evidence.",
+      "Selection criteria results": "Platform API compatible in principle; native contract/clock/device/carry/short-stop truth BLOCKED.",
+      "Selection decision": "DEVICE_EVIDENCE candidate, not adopted as canonical stillness classifier.",
+      "Limitations": "Need observed native flags/presence/confidence/timestamps, replay support and independently labeled slow motion/short stops/outage/recovery before comparison."
+    }
+  },
+  "official_sources": [
+    "https://developer.apple.com/documentation/coremotion/cmmotionactivity",
+    "https://developer.apple.com/documentation/coremotion/cmmotionactivitymanager/startactivityupdates(to:withhandler:)"
+  ],
+  "checks": {
+    "unit_and_integration": "48 pass / 0 skip / 0 fail across B4, A5, WP12 causal, motion accounting, smoothing, runtime selection and WP01.",
+    "mutation": "Restoring old three Record display-cue reads fails both adversarial cases; restored implementation passes. Fake invocation/evidence/opposite cue asserted.",
+    "analyze": "No issues found",
+    "test_run_notes": [
+      "First focused invocation listed nonexistent wp12_stillness_epoch_contract_test.dart; corrected to actual wp12_record_causal_replay_test.dart; failed invocation not hidden.",
+      "Mutation script first refused because an unrelated fourth matching use existed; rerun scoped to three owned GNSS uses.",
+      "A5 memory repository emits pre-existing caught remote-method test-double warnings; no hosted claim."
+    ]
+  },
+  "benchmark_scope": "No newly eligible causal classifier with preserved source procedure and compatible registered observations. No accuracy gain claimed; existing SHL stillness F1 .17199790246460409 and current source blocks remain until B8 paired measurement.",
+  "reopen_prerequisites": [
+    "Source-prescribed causal short-stop/slow-motion classifier with exact coefficients/windows and actual smartphone input compatibility.",
+    "Native CMMotionActivity input/clock/presence support plus actual physical labels, not inferred flags.",
+    "Paired false-pause/resume, onset latency, moving-time truth and GPS loss/recovery labels; registered SHL epoch labels alone do not supply every endpoint."
+  ],
+  "protected_payloads_opened": 0
+}

@@ -53,7 +53,9 @@
       "result": "Source-backed numerical-domain fix; antipode NaN audit removed without changing canonical zero/radii/edge thresholds; 161 backend tests and archived worker parity pass."
     },
     "B4": {
-      "status": "PENDING"
+      "status": "DONE",
+      "receipt": "wp12_b4_stillness_ownership_20261205.json",
+      "result": "Canonical evidence independent of display cue; 48 focused tests and mutation check pass, no scientific threshold change or F1 gain; affected replay scheduled B8."
     },
     "B5": {
       "status": "DONE",
