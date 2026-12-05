@@ -19,3 +19,5 @@ The original cover identifies a Bachelor of Information Technology. That degree 
 Historical2.5% Google Maps comparison is confined to the historical appendix. Its original charts were not imported into current evidence. The original PDF was found at the private local ThesisReport location and inspected without publishing personal route screenshots. Original editable Pre-Thesis files were absent from that folder. Existing historical Overleaf source remains available.
 
 Only thesis documentation, diagram sources, bibliography and compiled PDF are part of this change. Application edits in the workspace remain outside its staged scope. No benchmark or production operation is part of reconstruction.
+
+Clean-package verification exported Git revision `0ebce0f` and rebuilt the supplied project successfully. A narrow ignore exception ensures the delivered `build.sh` is included despite the repository-wide shell-script ignore rule. Concurrent Group B documentation checkpoint `250ed2f` was inspected and adds no runtime change. Its new stage-diagnostic values are outside the report's declared source snapshot.

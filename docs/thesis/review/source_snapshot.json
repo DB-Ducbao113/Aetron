@@ -35,5 +35,7 @@
     "docs/research/literature_review/UNSUPPORTED_MODIFICATIONS_REGISTER.md": "56f07729e1bd542fb5aa7da3d3048d38dc8884013cc4f18c2c0f5beec1cb3f9b"
   },
   "benchmark_execution_during_task": false,
-  "protected_payloads_accessed": 0
+  "protected_payloads_accessed": 0,
+  "later_diagnostic_checkpoint_inspected": "250ed2f",
+  "later_diagnostic_runtime_changed": false
 }

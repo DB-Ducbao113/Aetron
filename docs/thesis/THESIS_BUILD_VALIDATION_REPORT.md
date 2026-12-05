@@ -17,11 +17,13 @@ Validated on 2026-12-05. The complete reconstructed project is `docs/thesis/` an
 | Citations | 93 cited identities from 164 unique BibTeX entries, IEEE automatic numbering |
 | Original report | 54 pages, retained at its existing private source location, SHA-256 `1279396a2a3eb40d5b9d3fe8d09c0d50083cfb1b614724c8baf9616671c89a36` |
 
+Concurrent checkpoint `250ed2f` was inspected after writing. It records further Group B diagnostics and retains the same runtime and open nuisance finding. Its new diagnostic numbers are outside the declared manuscript snapshot.
+
 `review/source_snapshot.json` records checksums for 26 research inputs at the source snapshot. The old Overleaf source and PDF remain historical. The original editable Pre-Thesis source was absent from the inspected original report folder. The maintained institutional LaTeX template supplies the editable formatting baseline.
 
 ## Build and static checks
 
-The delivered `build.sh` was executed successfully from the repository. It invokes Tectonic 0.17.0 and the document validator, then copies the complete PDF to `main.pdf`. The bibliography pass used IEEEtran.bst 1.14 with BibTeX 0.99d. The final build exits 0. The validator reports 35 TeX files, 104 unique labels, zero missing input files, zero undefined citations/references, zero duplicate labels/keys, zero TeX or BibTeX errors, zero overfull boxes and zero missing glyphs.
+The delivered `build.sh` was executed successfully from the repository. It invokes Tectonic 0.17.0 and the document validator, then copies the complete PDF to `main.pdf`. The bibliography pass used IEEEtran.bst 1.14 with BibTeX 0.99d. The final build exits 0. A second build from a clean Git archive of `0ebce0f` also exited 0 with all 106 pages and all validator checks passing. This verifies that the published source package contains the build entry point and every required input. The validator reports 35 TeX files, 104 unique labels, zero missing input files, zero undefined citations/references, zero duplicate labels/keys, zero TeX or BibTeX errors, zero overfull boxes and zero missing glyphs.
 
 The command for future builds is `./docs/thesis/build.sh`. Build intermediates are locally ignored. `python3 docs/thesis/tools/validate_document.py --build docs/thesis/build` repeats the static and log checks without a measurement experiment. Its actual receipt is `review/document_validation.json`.
 
