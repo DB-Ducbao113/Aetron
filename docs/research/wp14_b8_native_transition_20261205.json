@@ -1,0 +1,47 @@
+{
+  "task": "B8-01",
+  "kind": "Verified engineering integration defect",
+  "parent_candidate": "b1efafd8053119efa80190137471e3210f7c7b36",
+  "source_change": "research_walking_step_sensor_adapter.dart only; no Record/step-count contract/scientific parameter change.",
+  "reproduction": "Actual CompositeStepSensorAdapter + NativeStepSensorAdapter method/event channels + ResearchWalkingStepSensorAdapter + StepTrackingService. Auxiliary cumulative100->110m credits10m; raw acceleration fails; restarted platform cumulative111->112->122m.",
+  "before": {
+    "platform_starts": 2,
+    "handover_platform_stops": 1,
+    "native_step_totals": [
+      0,
+      1,
+      11
+    ],
+    "native_distance_deltas_m": [
+      null,
+      null,
+      1
+    ]
+  },
+  "after": {
+    "platform_starts": 1,
+    "handover_platform_stops": 0,
+    "native_step_totals": [
+      0,
+      1,
+      11
+    ],
+    "native_distance_deltas_m": [
+      1,
+      1,
+      10
+    ]
+  },
+  "cause": "Native stream restart resets its distance baseline, while rebased cumulative step counts conceal the new epoch; StepTrackingService correctly refuses lower cumulative distance until old baseline is exceeded.",
+  "correction": "Transfer auxiliary listener to OS metric listener while preserving successful live platform stream. Serialize raw error/done/watchdog handovers before await. Generation checks protect stale owners; stop awaits pending transition and releases platform once. Failed auxiliary startup retains normal OS recovery.",
+  "checks": {
+    "red": "Real platform-channel integration fails expectedcontinuity beforefix; steps already correct.",
+    "focused": "38pass0fail across transition, stop-pending, research adapter, lifecycle,A2/A5,D2,WP01.",
+    "full_flutter": "1077pass6skip0fail (external-data excluded); priorb1ef run1074pass6skip recorded separately.",
+    "analyze": "No issues found",
+    "independent_review": "APPROVE;3/3 actual-composition and pending-stop cases independently pass.",
+    "device": "NOT TESTED; host platform channels do not prove physical OS behavior."
+  },
+  "affected_replay": "b1ef full1752 retained as interim candidate; final native-fix source gets fresh serial POST using existing independent9f control. No concurrent full replay.",
+  "protected_payloads_opened": 0
+}

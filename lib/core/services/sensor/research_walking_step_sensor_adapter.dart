@@ -35,6 +35,7 @@ class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
   StreamSubscription<AccelerometerEvent>? _rawSub;
   StreamSubscription<StepSensorSample>? _osSub;
   Future<void>? _osStart;
+  Future<void>? _fallbackTransition;
   StreamSubscription<StepSensorSample>? _auxDistanceSub;
   Future<void>? _auxDistanceStart;
   double? _latestAuxNativeDistance;
@@ -286,26 +287,57 @@ class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
     int generation, {
     bool propagateError = false,
     bool keepRaw = false,
+  }) {
+    if (generation != _generation || _osSub != null) return Future.value();
+    final pending = _fallbackTransition;
+    if (pending != null) return pending;
+    // Claim before awaiting cancellation/startup: raw error, done and watchdog
+    // can request this same handover concurrently.
+    final transition = Future<void>.microtask(
+      () => _startFallbackOnce(
+        generation,
+        propagateError: propagateError,
+        keepRaw: keepRaw,
+      ),
+    );
+    _fallbackTransition = transition;
+    return transition.whenComplete(() {
+      if (identical(_fallbackTransition, transition)) {
+        _fallbackTransition = null;
+      }
+    });
+  }
+
+  Future<void> _startFallbackOnce(
+    int generation, {
+    required bool propagateError,
+    required bool keepRaw,
   }) async {
     if (generation != _generation || _osSub != null) return;
     if (!keepRaw) {
       flushWalkingBout();
       await _stopRaw();
     }
+    if (generation != _generation || _osSub != null) return;
     final auxSub = _auxDistanceSub;
     final auxStart = _auxDistanceStart;
     _auxDistanceSub = null;
     _auxDistanceStart = null;
+    var reuseNativeStream = false;
     if (auxSub != null || auxStart != null) {
       await auxSub?.cancel();
       if (auxStart != null) {
         try {
           await auxStart;
+          reuseNativeStream = auxSub != null;
         } catch (_) {
-          // Ignore startup failure when upgrading to full OS fallback.
+          // Recover failed auxiliary startup through the normal OS start.
         }
       }
-      await fallback.stopStream();
+      // A successful auxiliary stream already owns a continuous cumulative
+      // distance epoch. Restarting it would reset distance while rebased counts
+      // hide that reset from the consumer. Transfer the listener instead.
+      if (!reuseNativeStream) await fallback.stopStream();
     }
     if (generation != _generation || _osSub != null) return;
     _fallbackOffset = null;
@@ -348,7 +380,9 @@ class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
       );
     }, onError: _controller.addError);
     try {
-      final start = fallback.startStream();
+      final start = reuseNativeStream
+          ? Future<void>.value()
+          : fallback.startStream();
       _osStart = start;
       await start;
     } catch (error, stack) {
@@ -513,6 +547,8 @@ class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
     final raw = _rawSub;
     final os = _osSub;
     final startingOs = _osStart;
+    final switching = _fallbackTransition;
+    _fallbackTransition = null;
     final aux = _auxDistanceSub;
     final startingAux = _auxDistanceStart;
     final capture = _oakBenchmarkCapture;
@@ -539,7 +575,15 @@ class ResearchWalkingStepSensorAdapter implements StepSensorAdapter {
         // Auxiliary startup already failed; still release platform resources.
       }
     }
+    if (switching != null) {
+      try {
+        await switching;
+      } catch (_) {
+        // A canceled/failed handover still releases the platform stream.
+      }
+    }
     if (os != null ||
+        switching != null ||
         startingOs != null ||
         aux != null ||
         startingAux != null) {
