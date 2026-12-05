@@ -143,3 +143,7 @@ reports/
 !/tooling/verification/
 /tooling/verification/*
 !/tooling/verification/provision_system_datasets.py
+!/tooling/verification/adaptive_tracking/
+/tooling/verification/adaptive_tracking/*
+!/tooling/verification/adaptive_tracking/*.py
+!/tooling/verification/adaptive_tracking/*.dart

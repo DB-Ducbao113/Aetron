@@ -1,0 +1,948 @@
+{
+  "schema_version": 1,
+  "scope": "multi_dataset_development_calibration_not_independent_test",
+  "numpy_version": "2.5.5",
+  "original_light_threshold_lux": 2000,
+  "original_magnetic_thresholds": null,
+  "magnetic_threshold_origin": "Aetron development quantiles, not MagIO author defaults",
+  "sources": {
+    "CIOD": {
+      "source": "ciod/Data_Supporting_IOD_DL_MTSC_JIoT.csv",
+      "sha256": "46da63af4ee24190f7db0524a1ae3b8d685a11078548c8ece4489b1a751abfe1",
+      "role": "exposed_development",
+      "groups": {
+        "fit": [
+          "CIOD-00",
+          "CIOD-01",
+          "CIOD-02",
+          "CIOD-03",
+          "CIOD-04",
+          "CIOD-05",
+          "CIOD-06",
+          "CIOD-07",
+          "CIOD-08",
+          "CIOD-09",
+          "CIOD-10",
+          "CIOD-11",
+          "CIOD-12",
+          "CIOD-13",
+          "CIOD-14",
+          "CIOD-15",
+          "CIOD-16",
+          "CIOD-17",
+          "CIOD-18",
+          "CIOD-19",
+          "CIOD-20",
+          "CIOD-21",
+          "CIOD-22",
+          "CIOD-23",
+          "CIOD-24",
+          "CIOD-25",
+          "CIOD-26",
+          "CIOD-27",
+          "CIOD-28",
+          "CIOD-29",
+          "CIOD-30",
+          "CIOD-31",
+          "CIOD-32",
+          "CIOD-33",
+          "CIOD-34",
+          "CIOD-35",
+          "CIOD-36",
+          "CIOD-37",
+          "CIOD-38",
+          "CIOD-39",
+          "CIOD-40",
+          "CIOD-41",
+          "CIOD-42",
+          "CIOD-43",
+          "CIOD-44",
+          "CIOD-45",
+          "CIOD-46",
+          "CIOD-47",
+          "CIOD-48",
+          "CIOD-49",
+          "CIOD-50",
+          "CIOD-51",
+          "CIOD-52",
+          "CIOD-53",
+          "CIOD-54",
+          "CIOD-55",
+          "CIOD-56",
+          "CIOD-57",
+          "CIOD-58",
+          "CIOD-59"
+        ],
+        "validation": [
+          "CIOD-60",
+          "CIOD-61",
+          "CIOD-62",
+          "CIOD-63",
+          "CIOD-64",
+          "CIOD-65",
+          "CIOD-66",
+          "CIOD-67",
+          "CIOD-68",
+          "CIOD-69",
+          "CIOD-70",
+          "CIOD-71"
+        ]
+      },
+      "rows": {
+        "fit": 1046997,
+        "validation": 224559
+      },
+      "signal_coverage": {
+        "fit": {
+          "magnetic": 1.0,
+          "light": 1.0,
+          "observed_daytime": 1.0
+        },
+        "validation": {
+          "magnetic": 1.0,
+          "light": 1.0,
+          "observed_daytime": 1.0
+        }
+      },
+      "physical_transition_latency_available": false
+    },
+    "HAR-PMD": {
+      "source": "har_pmd/public_iod_epochs.csv",
+      "sha256": "ca1b6f159d60dbf97dc39c032b1826420e2ca72a8d6563a18d0917441df50bd7",
+      "role": "exposed_development",
+      "groups": {
+        "fit": [
+          "11",
+          "2",
+          "20",
+          "32",
+          "39",
+          "45",
+          "54",
+          "78",
+          "9"
+        ],
+        "validation": [
+          "1",
+          "19",
+          "22",
+          "28"
+        ]
+      },
+      "rows": {
+        "fit": 21636,
+        "validation": 9614
+      },
+      "signal_coverage": {
+        "fit": {
+          "magnetic": 1.0,
+          "light": 1.0,
+          "observed_daytime": 0.0
+        },
+        "validation": {
+          "magnetic": 1.0,
+          "light": 1.0,
+          "observed_daytime": 0.0
+        }
+      },
+      "physical_transition_latency_available": false
+    },
+    "ADVIO": {
+      "source": "advio/public_iod_epochs.csv",
+      "sha256": "0722119aa3de3ecd9a156b584bdc1b8c02923e612cb259de117eb9acdb0bdd6b",
+      "role": "exposed_development",
+      "groups": {
+        "fit": [
+          "mall",
+          "office",
+          "outdoor"
+        ],
+        "validation": [
+          "metro",
+          "urban_outdoor"
+        ]
+      },
+      "rows": {
+        "fit": 912,
+        "validation": 707
+      },
+      "signal_coverage": {
+        "fit": {
+          "magnetic": 1.0,
+          "light": 0.0,
+          "observed_daytime": 0.0
+        },
+        "validation": {
+          "magnetic": 1.0,
+          "light": 0.0,
+          "observed_daytime": 0.0
+        }
+      },
+      "physical_transition_latency_available": false
+    }
+  },
+  "grid": {
+    "magnetic_quantiles": [
+      0.1,
+      0.25,
+      0.5,
+      0.75,
+      0.9
+    ],
+    "magnetic_cutoffs": [
+      31.889199,
+      37.035294,
+      38.626268,
+      40.90073,
+      43.87492,
+      45.299095,
+      51.870371,
+      54.775616,
+      63.826944,
+      84.971493,
+      623.909587,
+      628.046026,
+      638.136881,
+      646.913748,
+      661.097133
+    ],
+    "daylight_cutoffs": [
+      500,
+      1000,
+      2000,
+      5000
+    ],
+    "configurations": 480
+  },
+  "selection": "equal dataset/profile mean Macro F1 on grouped development validation; abstentions count as misses",
+  "baseline": {
+    "parameters": {
+      "magnetic_outdoor_max": null,
+      "magnetic_indoor_min": null,
+      "daylight_outdoor_lux": 2000
+    },
+    "scope": "scoped daylight-positive rule, not full IODetector",
+    "validation": {
+      "CIOD": {
+        "observed_channels": {
+          "n": 224559,
+          "confusion": [
+            [
+              0,
+              152,
+              129665
+            ],
+            [
+              0,
+              899,
+              93843
+            ]
+          ],
+          "accuracy": 0.0040034022239144275,
+          "coverage": 0.004680284468669704,
+          "macro_f1": 0.009384819350056894,
+          "classes": {
+            "indoor": {
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "outdoor": {
+              "precision": 0.8553758325404377,
+              "recall": 0.009488927825040636,
+              "f1": 0.018769638700113788
+            }
+          }
+        },
+        "light_free": {
+          "n": 224559,
+          "confusion": [
+            [
+              0,
+              0,
+              129817
+            ],
+            [
+              0,
+              0,
+              94742
+            ]
+          ],
+          "accuracy": 0.0,
+          "coverage": 0.0,
+          "macro_f1": 0.0,
+          "classes": {
+            "indoor": {
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "outdoor": {
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0
+            }
+          }
+        }
+      },
+      "HAR-PMD": {
+        "observed_channels": {
+          "n": 9614,
+          "confusion": [
+            [
+              0,
+              0,
+              4806
+            ],
+            [
+              0,
+              0,
+              4808
+            ]
+          ],
+          "accuracy": 0.0,
+          "coverage": 0.0,
+          "macro_f1": 0.0,
+          "classes": {
+            "indoor": {
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "outdoor": {
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0
+            }
+          }
+        },
+        "light_free": {
+          "n": 9614,
+          "confusion": [
+            [
+              0,
+              0,
+              4806
+            ],
+            [
+              0,
+              0,
+              4808
+            ]
+          ],
+          "accuracy": 0.0,
+          "coverage": 0.0,
+          "macro_f1": 0.0,
+          "classes": {
+            "indoor": {
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "outdoor": {
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0
+            }
+          }
+        }
+      },
+      "ADVIO": {
+        "observed_channels": {
+          "n": 707,
+          "confusion": [
+            [
+              0,
+              0,
+              115
+            ],
+            [
+              0,
+              0,
+              592
+            ]
+          ],
+          "accuracy": 0.0,
+          "coverage": 0.0,
+          "macro_f1": 0.0,
+          "classes": {
+            "indoor": {
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "outdoor": {
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0
+            }
+          }
+        },
+        "light_free": {
+          "n": 707,
+          "confusion": [
+            [
+              0,
+              0,
+              115
+            ],
+            [
+              0,
+              0,
+              592
+            ]
+          ],
+          "accuracy": 0.0,
+          "coverage": 0.0,
+          "macro_f1": 0.0,
+          "classes": {
+            "indoor": {
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "outdoor": {
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0
+            }
+          }
+        }
+      }
+    }
+  },
+  "selected": {
+    "parameters": {
+      "magnetic_outdoor_max": 54.775616,
+      "magnetic_indoor_min": 54.775616,
+      "daylight_outdoor_lux": 2000
+    },
+    "fit_macro_f1": 0.3371493478022785,
+    "validation_macro_f1": 0.41730801391390887,
+    "fit": {
+      "CIOD": {
+        "observed_channels": {
+          "n": 1046997,
+          "confusion": [
+            [
+              69658,
+              595476,
+              2
+            ],
+            [
+              34339,
+              346821,
+              701
+            ]
+          ],
+          "accuracy": 0.39778432985003775,
+          "coverage": 0.9993285558602365,
+          "macro_f1": 0.3524850507325905,
+          "classes": {
+            "indoor": {
+              "precision": 0.6698077829168149,
+              "recall": 0.10472745423492338,
+              "f1": 0.18113382210879003
+            },
+            "outdoor": {
+              "precision": 0.36805911511975525,
+              "recall": 0.9082388617847855,
+              "f1": 0.523836279356391
+            }
+          }
+        },
+        "light_free": {
+          "n": 1046997,
+          "confusion": [
+            [
+              69660,
+              595476,
+              0
+            ],
+            [
+              35040,
+              346821,
+              0
+            ]
+          ],
+          "accuracy": 0.3977862400751865,
+          "coverage": 1.0,
+          "macro_f1": 0.3524049446600358,
+          "classes": {
+            "indoor": {
+              "precision": 0.6653295128939828,
+              "recall": 0.10473046113877463,
+              "f1": 0.1809736099636806
+            },
+            "outdoor": {
+              "precision": 0.36805911511975525,
+              "recall": 0.9082388617847855,
+              "f1": 0.523836279356391
+            }
+          }
+        }
+      },
+      "HAR-PMD": {
+        "observed_channels": {
+          "n": 21636,
+          "confusion": [
+            [
+              3597,
+              7221,
+              0
+            ],
+            [
+              5290,
+              5528,
+              0
+            ]
+          ],
+          "accuracy": 0.4217507857274912,
+          "coverage": 1.0,
+          "macro_f1": 0.4171077838651359,
+          "classes": {
+            "indoor": {
+              "precision": 0.4047485090581749,
+              "recall": 0.33250138657792566,
+              "f1": 0.36508500380614056
+            },
+            "outdoor": {
+              "precision": 0.4336026355008236,
+              "recall": 0.5110001848770568,
+              "f1": 0.4691305639241312
+            }
+          }
+        },
+        "light_free": {
+          "n": 21636,
+          "confusion": [
+            [
+              3597,
+              7221,
+              0
+            ],
+            [
+              5290,
+              5528,
+              0
+            ]
+          ],
+          "accuracy": 0.4217507857274912,
+          "coverage": 1.0,
+          "macro_f1": 0.4171077838651359,
+          "classes": {
+            "indoor": {
+              "precision": 0.4047485090581749,
+              "recall": 0.33250138657792566,
+              "f1": 0.36508500380614056
+            },
+            "outdoor": {
+              "precision": 0.4336026355008236,
+              "recall": 0.5110001848770568,
+              "f1": 0.4691305639241312
+            }
+          }
+        }
+      },
+      "ADVIO": {
+        "observed_channels": {
+          "n": 912,
+          "confusion": [
+            [
+              291,
+              0,
+              0
+            ],
+            [
+              621,
+              0,
+              0
+            ]
+          ],
+          "accuracy": 0.3190789473684211,
+          "coverage": 1.0,
+          "macro_f1": 0.24189526184538654,
+          "classes": {
+            "indoor": {
+              "precision": 0.3190789473684211,
+              "recall": 1.0,
+              "f1": 0.4837905236907731
+            },
+            "outdoor": {
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0
+            }
+          }
+        },
+        "light_free": {
+          "n": 912,
+          "confusion": [
+            [
+              291,
+              0,
+              0
+            ],
+            [
+              621,
+              0,
+              0
+            ]
+          ],
+          "accuracy": 0.3190789473684211,
+          "coverage": 1.0,
+          "macro_f1": 0.24189526184538654,
+          "classes": {
+            "indoor": {
+              "precision": 0.3190789473684211,
+              "recall": 1.0,
+              "f1": 0.4837905236907731
+            },
+            "outdoor": {
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0
+            }
+          }
+        }
+      }
+    },
+    "validation": {
+      "CIOD": {
+        "observed_channels": {
+          "n": 224559,
+          "confusion": [
+            [
+              35775,
+              94039,
+              3
+            ],
+            [
+              15675,
+              79035,
+              32
+            ]
+          ],
+          "accuracy": 0.5112687534233765,
+          "coverage": 0.9998441389567998,
+          "macro_f1": 0.49247012805586826,
+          "classes": {
+            "indoor": {
+              "precision": 0.6953352769679301,
+              "recall": 0.27558023987613334,
+              "f1": 0.39472159852593136
+            },
+            "outdoor": {
+              "precision": 0.4566543790517351,
+              "recall": 0.8342129150746237,
+              "f1": 0.5902186575858052
+            }
+          }
+        },
+        "light_free": {
+          "n": 224559,
+          "confusion": [
+            [
+              35778,
+              94039,
+              0
+            ],
+            [
+              15707,
+              79035,
+              0
+            ]
+          ],
+          "accuracy": 0.511282112941365,
+          "coverage": 1.0,
+          "macro_f1": 0.4924485749126365,
+          "classes": {
+            "indoor": {
+              "precision": 0.6949208507332233,
+              "recall": 0.27560334933021097,
+              "f1": 0.3946784922394678
+            },
+            "outdoor": {
+              "precision": 0.4566543790517351,
+              "recall": 0.8342129150746237,
+              "f1": 0.5902186575858052
+            }
+          }
+        }
+      },
+      "HAR-PMD": {
+        "observed_channels": {
+          "n": 9614,
+          "confusion": [
+            [
+              2003,
+              2803,
+              0
+            ],
+            [
+              675,
+              4133,
+              0
+            ]
+          ],
+          "accuracy": 0.6382359059704598,
+          "coverage": 1.0,
+          "macro_f1": 0.6195620138584476,
+          "classes": {
+            "indoor": {
+              "precision": 0.7479462285287528,
+              "recall": 0.4167707032875572,
+              "f1": 0.5352752538749332
+            },
+            "outdoor": {
+              "precision": 0.595876585928489,
+              "recall": 0.8596089850249584,
+              "f1": 0.7038487738419619
+            }
+          }
+        },
+        "light_free": {
+          "n": 9614,
+          "confusion": [
+            [
+              2003,
+              2803,
+              0
+            ],
+            [
+              675,
+              4133,
+              0
+            ]
+          ],
+          "accuracy": 0.6382359059704598,
+          "coverage": 1.0,
+          "macro_f1": 0.6195620138584476,
+          "classes": {
+            "indoor": {
+              "precision": 0.7479462285287528,
+              "recall": 0.4167707032875572,
+              "f1": 0.5352752538749332
+            },
+            "outdoor": {
+              "precision": 0.595876585928489,
+              "recall": 0.8596089850249584,
+              "f1": 0.7038487738419619
+            }
+          }
+        }
+      },
+      "ADVIO": {
+        "observed_channels": {
+          "n": 707,
+          "confusion": [
+            [
+              115,
+              0,
+              0
+            ],
+            [
+              592,
+              0,
+              0
+            ]
+          ],
+          "accuracy": 0.16265912305516267,
+          "coverage": 1.0,
+          "macro_f1": 0.13990267639902676,
+          "classes": {
+            "indoor": {
+              "precision": 0.16265912305516267,
+              "recall": 1.0,
+              "f1": 0.2798053527980535
+            },
+            "outdoor": {
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0
+            }
+          }
+        },
+        "light_free": {
+          "n": 707,
+          "confusion": [
+            [
+              115,
+              0,
+              0
+            ],
+            [
+              592,
+              0,
+              0
+            ]
+          ],
+          "accuracy": 0.16265912305516267,
+          "coverage": 1.0,
+          "macro_f1": 0.13990267639902676,
+          "classes": {
+            "indoor": {
+              "precision": 0.16265912305516267,
+              "recall": 1.0,
+              "f1": 0.2798053527980535
+            },
+            "outdoor": {
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0
+            }
+          }
+        }
+      }
+    }
+  },
+  "sensitivity_top_candidates": [
+    {
+      "parameters": {
+        "magnetic_outdoor_max": 54.775616,
+        "magnetic_indoor_min": 54.775616,
+        "daylight_outdoor_lux": 2000
+      },
+      "validation_macro_f1": 0.41730801391390887
+    },
+    {
+      "parameters": {
+        "magnetic_outdoor_max": 54.775616,
+        "magnetic_indoor_min": 54.775616,
+        "daylight_outdoor_lux": 1000
+      },
+      "validation_macro_f1": 0.41730800178045596
+    },
+    {
+      "parameters": {
+        "magnetic_outdoor_max": 54.775616,
+        "magnetic_indoor_min": 54.775616,
+        "daylight_outdoor_lux": 5000
+      },
+      "validation_macro_f1": 0.4173053287950359
+    },
+    {
+      "parameters": {
+        "magnetic_outdoor_max": 54.775616,
+        "magnetic_indoor_min": 54.775616,
+        "daylight_outdoor_lux": 500
+      },
+      "validation_macro_f1": 0.4167845557548498
+    },
+    {
+      "parameters": {
+        "magnetic_outdoor_max": 51.870371,
+        "magnetic_indoor_min": 51.870371,
+        "daylight_outdoor_lux": 2000
+      },
+      "validation_macro_f1": 0.4138619773782266
+    },
+    {
+      "parameters": {
+        "magnetic_outdoor_max": 51.870371,
+        "magnetic_indoor_min": 51.870371,
+        "daylight_outdoor_lux": 1000
+      },
+      "validation_macro_f1": 0.41386136900291054
+    },
+    {
+      "parameters": {
+        "magnetic_outdoor_max": 51.870371,
+        "magnetic_indoor_min": 51.870371,
+        "daylight_outdoor_lux": 5000
+      },
+      "validation_macro_f1": 0.41385737105681414
+    },
+    {
+      "parameters": {
+        "magnetic_outdoor_max": 51.870371,
+        "magnetic_indoor_min": 51.870371,
+        "daylight_outdoor_lux": 500
+      },
+      "validation_macro_f1": 0.4133740569777551
+    },
+    {
+      "parameters": {
+        "magnetic_outdoor_max": 51.870371,
+        "magnetic_indoor_min": 54.775616,
+        "daylight_outdoor_lux": 2000
+      },
+      "validation_macro_f1": 0.4061013879042192
+    },
+    {
+      "parameters": {
+        "magnetic_outdoor_max": 51.870371,
+        "magnetic_indoor_min": 54.775616,
+        "daylight_outdoor_lux": 1000
+      },
+      "validation_macro_f1": 0.4061011876564759
+    },
+    {
+      "parameters": {
+        "magnetic_outdoor_max": 51.870371,
+        "magnetic_indoor_min": 54.775616,
+        "daylight_outdoor_lux": 5000
+      },
+      "validation_macro_f1": 0.40609505258139994
+    },
+    {
+      "parameters": {
+        "magnetic_outdoor_max": 51.870371,
+        "magnetic_indoor_min": 54.775616,
+        "daylight_outdoor_lux": 500
+      },
+      "validation_macro_f1": 0.4055781698308421
+    }
+  ],
+  "sensitivity_neighbors": [
+    {
+      "parameters": {
+        "magnetic_outdoor_max": 51.870371,
+        "magnetic_indoor_min": 54.775616,
+        "daylight_outdoor_lux": 2000
+      },
+      "validation_macro_f1": 0.4061013879042192,
+      "changed_parameter": "magnetic_outdoor_max",
+      "macro_f1_delta": -0.01120662600968969
+    },
+    {
+      "parameters": {
+        "magnetic_outdoor_max": 54.775616,
+        "magnetic_indoor_min": 63.826944,
+        "daylight_outdoor_lux": 2000
+      },
+      "validation_macro_f1": 0.32101330956189095,
+      "changed_parameter": "magnetic_indoor_min",
+      "macro_f1_delta": -0.09629470435201792
+    },
+    {
+      "parameters": {
+        "magnetic_outdoor_max": 54.775616,
+        "magnetic_indoor_min": 54.775616,
+        "daylight_outdoor_lux": 1000
+      },
+      "validation_macro_f1": 0.41730800178045596,
+      "changed_parameter": "daylight_outdoor_lux",
+      "macro_f1_delta": -1.2133452909068865e-08
+    },
+    {
+      "parameters": {
+        "magnetic_outdoor_max": 54.775616,
+        "magnetic_indoor_min": 54.775616,
+        "daylight_outdoor_lux": 5000
+      },
+      "validation_macro_f1": 0.4173053287950359,
+      "changed_parameter": "daylight_outdoor_lux",
+      "macro_f1_delta": -2.6851188729692943e-06
+    }
+  ],
+  "adoption_status": "rejected_for_runtime_adoption; retain synchronized corroborated tri-state classifier with uncalibrated magnetic rules",
+  "limitations": [
+    "exposed development sources only",
+    "not causal acquisition/Record replay",
+    "no physical doorway timing or native source-switch truth",
+    "dataset magnetometer/device bias can limit transfer",
+    "daytime is missing for HAR-PMD and ADVIO",
+    "no Running/Cycling-specific classification accuracy claim"
+  ]
+}

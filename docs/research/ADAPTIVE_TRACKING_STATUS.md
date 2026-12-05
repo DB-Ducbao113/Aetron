@@ -290,3 +290,7 @@ and one stale algorithm-configuration assertion, corrected and covered by
 the passing standard suite. The unfiltered run was not repeated afterward.
 No fake input data or benchmark result is substituted. No Benchmark 1A/1B,
 production merge or deployment occurred.
+
+## Development calibration checkpoint — negative transfer retained
+
+The [480-configuration magnitude/light development search](ADAPTIVE_ENVIRONMENT_CALIBRATION.md) completed on CIOD, HAR-PMD and ADVIO with grouped validation and explicit missing-daytime handling. Best equal-dataset/profile Macro F1 is 0.417308; ADVIO is 0.1399. This alternative is not adopted. The synchronized corroborated tri-state classifier remains selected and no unvalidated magnetic threshold is installed. Three calibration scoring tests pass. These exposed sources are not independent evaluation.
