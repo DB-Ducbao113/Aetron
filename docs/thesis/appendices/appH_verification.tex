@@ -1,0 +1,7 @@
+\chapter{Software and Document Verification}
+\label{app:H-verification}
+Application verification is reported at the source revisions in Table~\ref{tab:ch4-checks}. The author receipts retain actual commands, logs, digests, declared skips and build limits~\cite{aetron2026software,aetron2026builds,aetron2026nativecorrection}. Repeating the document build does not rerun those application experiments.
+
+For this rewrite the document build checks the complete active source graph, citation keys, labels, required inputs and TeX/BibTeX diagnostics. The evidence check verifies the final run seals and regenerates the descriptive tables against their retained sources. The generated PDF is checked for page-boundary overflow and visually sampled for table, figure and equation readability. Exact execution results are recorded in the companion \code{THESIS_BUILD_VALIDATION_REPORT.md}; planned checks are not counted as passed.
+
+Build using \code{./docs/thesis/build.sh}. The retained institutional cover uses the supplied author and supervisor identities; committee appointments remain pending. Physical test status and thesis committee approval are distinct from a successful document build.

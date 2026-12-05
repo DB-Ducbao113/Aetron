@@ -1,0 +1,34 @@
+\chapter{Equations and Parameter Provenance}
+\label{app:C-parameters}
+The authoritative values are recorded in \code{ALGORITHM_PARAMETER_REGISTRY.md} and \code{FINAL_ENGINE_FREEZE.json}~\cite{aetron2026finalparameters,aetron2026freeze}. The table distinguishes source values from adaptations and absent physical calibration. Equations are given in Chapter~\ref{ch3:design}.
+
+\begingroup\small\singlespacing
+\begin{longtable}{@{}L{.22\textwidth}L{.33\textwidth}L{.36\textwidth}@{}}
+\caption{Selected parameter provenance. No absent measured profile is replaced by an invented coefficient.}\\
+\toprule Item & Value / rule & Attribution \\
+\midrule\endfirsthead
+\toprule Item & Value / rule & Attribution \\
+\midrule\endhead\bottomrule\endfoot
+Walking state & $[p,v]^T$, $F=[1,\Delta t;0,1]$, $H=[1,0]$ & Selected source state mechanism with metre-axis adaptation. \\
+Walking process noise & $Q=[36,12;12,4]$ & Published terms; retained per causal update. \\
+Walking observation & $R=a^2$ & Source uncertainty mechanism; eligible reported accuracy input. \\
+Walking initialization & $v_0=0$, $P_0=\operatorname{diag}(a_0^2,4)$ & Engineering adaptation. \\
+Walking sampling & Latest actual observation after at least one observed second & Engineering causal timing; actual $\Delta t$, no filler samples. \\
+Projection / polar handling & Local east/north, wrapped longitude, reanchor at $|\varphi_0|\ge89.999^\circ$ & Engineering unit and numerical adapter. \\
+Uncertainty refinement & Tested standard scales $0.5,1,2$; retained $1$ & Exposed formative sensitivity; alternatives rejected by guards. \\
+Running filter & Two second-order Butterworth stages & Published cascade motivation; engineering coefficient realization. \\
+Running cutoff & $\min(0.1,0.4/\Delta t)$ Hz & Engineering smoothing period / Nyquist cap, not fitted author coefficients. \\
+Running reset & Observed speed change $\ge3/3.6$ m/s & Published trigger adapted to available speed. \\
+Running distance & Filtered speed times actual eligible interval & Engineering backward-rectangle integration; one authority. \\
+Cycling subset & Reject speed $>25$ m/s or accuracy $>50$ m & Selected publication's compatible causal subset. \\
+Geographic radius & $6{,}378{,}137$ m & Existing spherical arithmetic convention. \\
+Android Walking & $0.415H$ or $0.413H$ & Pratama source relation; measured inputs required. \\
+Android Running & Measured calibration metres / synchronized native count & Aetron effective coefficient; physical profile absent. \\
+Apple pedestrian distance & Actual captured native metre differences & Platform observation, not a synthetic fallback. \\
+Environment daylight & $2{,}000$ lux plus independent corroboration & Source-motivated threshold in adapted rule system. \\
+Magnetic / pressure windows & One-second variance / ten-second pressure change & Actual acquisition scope; source magnetic thresholds not transplanted. \\
+Freshness & Two seconds for snapshot/pressure receipt & Engineering transport constraint. \\
+Other device thresholds & No profile installed & Physical development calibration not performed. \\
+\end{longtable}\endgroup
+
+The inherited acquisition, lifecycle and workout policies remain engineering rules. Their complete source hashes belong to the freeze. A short selected-parameter table is not evidence that every inherited constant is scientifically published or empirically validated.

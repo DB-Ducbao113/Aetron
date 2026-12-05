@@ -1,0 +1,77 @@
+\chapter{Literature Review and Selected Foundations}
+\label{ch2:review}
+
+\section{Review Purpose and Evidence Categories}
+The literature review explains why the approved mechanisms suit their assigned functions and where their original assumptions differ from Aetron. The architecture is fixed by the final research directive. Historical comparisons are retained as development evidence; a lower benchmark score does not initiate another algorithm-selection process~\cite{aetron2026finalreport}.
+
+Four foundations require different forms of attribution. A published algorithm supplies equations or a procedure under stated assumptions. A platform contract specifies the meaning and availability of an API observation. A mathematical definition supplies a calculation without establishing sensor accuracy. Application engineering determines interfaces, causal timing, ownership, missingness and persistence. A citation in one category does not validate decisions in another.
+
+\section{GNSS Tracking and Activity-Specific Processing}
+Coordinate uncertainty and route-distance uncertainty are related but distinct. Summing noisy successive positions can inflate distance; sparse sampling can omit curvature. Smoothing can reduce jitter while increasing lag or corner cutting. The practical assessment must therefore retain route error, positional diagnostics where referenced, coverage and failure cases~\cite{ranacher2016gpsdistance}.
+
+\subsection{Outdoor Walking: Caramaschi Kalman 1D}
+Caramaschi et al. study smartphone outdoor walking-distance estimation and describe independent position/velocity coordinate filters~\cite{caramaschi2024outdoor6mwt}. This gives Aetron a transparent estimator with explicit observation uncertainty. The selected implementation applies independent filters to local metre coordinates and uses actual causal elapsed time. Initialization, projection, sampling, admission and gap handling are application adaptations. The full offline paper protocol and its reported performance are not claimed as reproduced.
+
+The accompanying Caramaschi recordings supply independently measured terminal walking distances. Their complete and partial observation support must remain visible; no GPS stream is created for recordings lacking it~\cite{caramaschi2024dryad}. TU Wien Walking provides a separate RTK reference tier. Several phone views can describe the same physical acquisition, so they require grouped interpretation~\cite{tuwien2026gnss}.
+
+\subsection{Outdoor Running: Adaptive IIR}
+Biernacki investigates low-pass correction of GNSS-derived Running speed and describes adaptive cascaded second-order filtering~\cite{biernacki2023running}. Aetron retains that selected family and uses two Butterworth biquads, explicit causal coefficients and an observed-speed reset. The audited source did not establish a numeric coefficient set transferable to the available runtime inputs. The cutoff, irregular-sample coefficient calculation and distance integration are therefore attributed to Aetron engineering.
+
+A geographic route remains useful for display while canonical Running distance follows one supported speed integral. Missing speed or rejected intervals cannot be repaired by treating the same filtered signal as ground truth. SHL and the inspected FitRec raw prefix supply useful compatibility and behavior evidence, but do not establish the independent Running distance/speed reference required for accuracy claims in this admission~\cite{gjoreski2018shl,aetron2026datasets}.
+
+\subsection{Outdoor Cycling: Bicycle-Specific GPS Processing}
+Lißner and Huber propose bicycle-specific processing involving cleaning and broader offline stages~\cite{lissner2021bicycle}. Aetron adopts the compatible causal speed/quality subset. It does not claim the publication's complete smoothing, trip segmentation or transport recognition pipeline. Cycling uses eligible geographic edges and remains outdoor-only, without pedestrian fallback or environment-controlled source switching.
+
+TU Wien Cycling offers different reference tiers. Carrier-phase-only and phase-plus-code references retain separate summaries because reference quality and repeated ride support differ. Pooled views must not be described as additional independent rides~\cite{tuwien2026cycling,aetron2026datasets}.
+
+\section{Native Steps and Indoor Pedestrian Distance}
+Apple's CMPedometer and Android's native step-counter API define cumulative pedestrian observations~\cite{applecoremotion,applecmpedometerdistance,androidstepcounter}. The selected architecture uses native steps for both Walking and Running. Counter resets, delayed receipt and paused intervals require application accounting. A count packet's receipt time is not the timestamp of each footfall. Vendor documentation provides semantics, not an independent error estimate for Aetron.
+
+Where captured Apple distance is available, native metre differences can supply the pedestrian distance lane. On Android, the selected Walking fallback uses Pratama's height-based relation and requires measured height and the applicable source coefficient category~\cite{pratama2012pdr}. This population estimate is not personal gait calibration. Android Running uses measured course distance divided by synchronized native counter increments, then separately validates native count against independent footfalls and the resulting distance against disjoint measured trials. That effective metres-per-native-count procedure is an Aetron adaptation. The earlier manual-reference denominator was corrected before any physical profile was installed~\cite{aetron2026nativecorrection}.
+
+Oxford WPD permits a scoped hardware-counter comparison against a separate reference device on the changing streams. It does not supply manual footfalls, complete native-event capture timing or a general Android/iOS validation~\cite{salvi2018oxford,aetron2026datasets}. Independent step accuracy and indoor fallback effectiveness remain field endpoints.
+
+\section{Environment Classification and Source Switching}
+IODetector and SUNS motivate using corroborating environmental cues rather than treating GPS strength as indoor truth~\cite{zhou2012iodetector,mansour2022suns}. Aetron's selected rule-based adaptation emits Indoor, Outdoor or Uncertain. Compatible daylight, magnetic, pressure and GNSS observations can corroborate a decision under a documented device profile. Magnetic magnitude cannot be relabeled variance. Missing or conflicting cues remain unavailable or cause abstention.
+
+The classifier supplies advice. The source-availability policy and exclusive interval ledger determine distance credit independently. This distinction prevents an environment prediction from manufacturing a pedestrian measurement or creating overlap with GNSS distance. Bidirectional indoor/outdoor switching is supported for Walking and Running when eligible source observations exist. Independently measured crossings are needed to assess physical transition latency.
+
+CIOD, HAR-PMD, ADVIO and SHL contribute only their compatible scene/reference endpoints~\cite{bakirtzis2022ciod,harpmd2025dataset,cortes2018advio,gjoreski2018shl}. Ordinal rows, normalized features and sparse labels impose different restrictions. The selected Nantes mixed recording and existing ULISS receiver files can characterize observed source availability and controlled GNSS interruption. They do not establish independently timed phone source changes or reference indoor metres~\cite{fu2023uliss,aetron2026datasets}.
+
+\section{Geometry, Workout Metrics and Application Integrity}
+Haversine supplies the existing spherical geographic-distance convention~\cite{sinnott1984haversine}. It is a distance calculation between supplied coordinates, not evidence that those coordinates trace the actual path. Running's speed integral and pedestrian fallback require separate source labels and must never be added again as geographic distance.
+
+Aetron retains its existing duration, speed, pace, cadence and energy policies. Mean speed and cadence require a stated time denominator. Energy based on population activity values and owner mass remains an estimate; arithmetic agreement cannot establish individual calorimetry~\cite{herrmann2024compendium,compendium2024units}. No physiological-energy reference is collected in the current evaluation.
+
+The implemented feature-oriented Flutter/Riverpod architecture, Isar local persistence and Supabase synchronization are retained~\cite{flutter2024framework,riverpod2024state,isar2024database,supabase2024backend}. Their role in the contribution is preserving a canonical workout and its measurement provenance across recording, local reopening and deterministic reconciliation. Sensor efficacy, local consistency and cloud delivery require different verification evidence.
+
+\section{Final Selected Configuration}
+\label{ch2:selection}
+\begin{table}[htbp]
+\centering\small
+\caption{Final method selection and implementation scope. Selection remains fixed during parameter refinement.}
+\label{tab:ch2-selected}
+\begin{tabularx}{\textwidth}{@{}L{.25\textwidth}L{.32\textwidth}X@{}}
+\toprule
+Component & Selected method & Scope and condition \\
+\midrule
+Outdoor Walking & Caramaschi Kalman 1D & Causal independent metre-axis adaptation. \\
+Outdoor Running & Adaptive IIR & Observed-speed filtering and one distance integral. \\
+Outdoor Cycling & Lißner--Huber GPS processing & Compatible causal bicycle-quality subset; outdoor-only. \\
+Step counting & Android / Apple native pedometer & Actual supported counter streams. \\
+Indoor Walking & Pratama or Apple native distance & Measured Android height/category or captured native metres. \\
+Indoor Running & Personal calibration or Apple native distance & Separate Android measured profile or captured native metres. \\
+Environment & IODetector/SUNS-inspired rules & Calibrated corroboration; Uncertain permitted. \\
+Source switching & Existing exclusive accounting & One distance owner per captured interval. \\
+Distance geometry & Haversine & Existing spherical arithmetic. \\
+Workout metrics & Existing Aetron implementation & Retained policies and support metadata. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Historical EKF, One Euro, Oak and alternative detector experiments remain in their original records. They do not describe the final selected dispatch. The research gap addressed by the thesis is the integration and evidence problem: making a complete application useful and its measurement claims auditable across heterogeneous inputs. The selected families supply mechanisms; the application and its staged evaluation constitute the artifact contribution.
+
+\section{Original Implementations, Rights and Reuse}
+The selected outdoor filters and Pratama relation are Aetron equation/rule implementations with publication attribution. The bounded audit did not establish a runnable author Kalman implementation or a complete author numeric IIR coefficient set. Consequently, equation checks and source-inspired adaptation are claimed at their actual scope, rather than byte-for-byte author-code reproduction~\cite{aetron2026finalreport,aetron2026finalarchitecture}.
+
+Platform interfaces remain subject to their vendor terms. Existing project dependencies retain their original notices and licenses. Article access, implementation license and dataset permission are separate issues. The final acquisition registry records publisher URLs and admission evidence; FitRec is subject to academic-use restrictions and the selected Nantes member has a CC BY 4.0 record. Raw archives, private traces and credentials are excluded from the thesis package~\cite{aetron2026datasets}. Appendix~\ref{app:D-reproduction} identifies the limits on source reproduction and redistribution.

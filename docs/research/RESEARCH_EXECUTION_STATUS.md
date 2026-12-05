@@ -4,6 +4,8 @@
 
 Authoritative record: [AETRON_FINAL_RESEARCH_REPORT.md](AETRON_FINAL_RESEARCH_REPORT.md). Active publication branch: `research/adaptive-tracking`.
 
+**Thesis rewrite:** [active English LaTeX manuscript](../thesis/main.tex) and [PDF](../thesis/main.pdf) now follow the locked architecture and DSRM/FEDS, including the completed native-count-corrected System Benchmark and supported historical PRE comparison. [Document checks](../thesis/THESIS_BUILD_VALIDATION_REPORT.md) and [remaining physical evidence](../thesis/THESIS_PENDING_RESULTS_REGISTER.md) preserve the completion boundary. Primary Android/iOS Field Evaluation is still `NOT_TESTED`.
+
 | Work | Actual status |
 |---|---|
 | Approved algorithm families and integration | Implemented; selected outdoor values retained. Personal calibration now uses the owner-required native-count denominator. Final runtime frozen at `f89db54fa75b651a094cb88951e5a23ed83c3d37` |

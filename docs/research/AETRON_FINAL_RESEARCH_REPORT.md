@@ -2,6 +2,8 @@
 
 **Authority:** the project owner's final architecture, benchmark and research methodology directive, 5 December 2026. This is the current research record on `research/adaptive-tracking`. The contribution is the scientifically informed design, implementation, integration and empirical evaluation of a mobile fitness application. Algorithm invention is not claimed. Physical evaluation is pending; this document does not imply scientific acceptance or production readiness.
 
+**LaTeX thesis companion:** [active manuscript](../thesis/main.tex), [compiled PDF](../thesis/main.pdf), [claim traceability](../thesis/THESIS_CLAIM_TRACEABILITY_MATRIX.md) and [document verification](../thesis/THESIS_BUILD_VALIDATION_REPORT.md). The English manuscript follows this report's final architecture and DSRM/FEDS scope and uses the native-count-corrected sealed replay and matched PRE proxy. It retains unsupported endpoints, adverse results and unperformed physical evaluation. This consolidated report remains the research authority.
+
 This report supersedes conflicting algorithm selection, parameter-calibration restrictions and benchmark planning in `MASTER_RESEARCH_PLAN.md`, `RESEARCH_EXECUTION_STATUS.md`, `ADAPTIVE_TRACKING_PLAN.md`, `ADAPTIVE_TRACKING_STATUS.md`, `ADAPTIVE_FINAL_TARGETED_PLAN.md`, `FINAL_ALGORITHM_SUMMARY.md`, `FINAL_INTEGRATED_SYSTEM_BENCHMARK.md`, and the historical factorial/selection protocols. Their observations, failed candidates, licenses and original evidence remain preserved. No historical work package is restarted and no new Benchmark 1A/1B is created. Incremental research publication is authorized only to `research/adaptive-tracking`; preserve `main`, `ekf`, production data and unrelated local work.
 
 ## 1. Research objectives and scope

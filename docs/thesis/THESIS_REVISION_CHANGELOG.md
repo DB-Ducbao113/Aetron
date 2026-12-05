@@ -1,0 +1,14 @@
+# Thesis revision changelog
+
+## Final architecture / DSRM-FEDS rewrite — 5 December 2026
+
+- Imported the tracked institutional `docs/thesis` template from `origin/ekf` into an isolated research worktree after the user explicitly selected it. Preserved the original branch, PDF/history, older Overleaf source and unrelated uncommitted files.
+- Rewrote all five chapters, abstract, terminology and ten appendices around the final application-design contribution and DSRM/FEDS evaluation strategy.
+- Replaced obsolete active Oak/accepted-GNSS dispatch descriptions and iOS-only scope with the fixed final activity estimators, native pedestrian sources, bidirectional pedestrian switching and Android/iOS field scope.
+- Added actual selected equations, parameter provenance, source/rights boundaries, code mapping and causal adaptations, including the corrected Android Running native-count calibration denominator.
+- Reused the original selected-family formative evidence and retained rejected alternatives, equal coverage and negative transfer.
+- Inspected the completed final runtime/PRE sealed outputs and generated their result tables. Preserved all unsupported/unavailable endpoints, complete abstention and adverse comparative outcomes. Earlier scored runtimes retain their original identity.
+- Added a numerical-table check using the existing sealed reader and descriptive summary; retained the original document checker and build entry point.
+- Preserved primary physical evaluation as NOT_TESTED and separated host implementation checks from sensor/physical claims.
+
+The original institutional manuscript and its 106-page PDF remain at their prior `ekf` history. The final directive supersedes their conflicting research framing; it does not delete the historical experiments or recreate the old work packages/benchmark stages.

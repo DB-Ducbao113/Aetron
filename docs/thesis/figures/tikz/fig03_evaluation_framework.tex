@@ -1,0 +1,8 @@
+\begin{tikzpicture}[node distance=7mm]
+\node[box,text width=11cm] (form) {Formative / artificial: bounded parameter experiments and failure diagnosis};
+\node[box,below=of form,text width=11cm] (verify) {Software verification and versioned freeze of runtime, profiles and manifests};
+\node[sbox,below=of verify,text width=11cm] (system) {Supporting System Benchmark: artificial setting, fixed configuration, exposed data};
+\node[box,below=of system,text width=11cm] (cal) {Formative / naturalistic: separate physical calibration and pilot sessions};
+\node[sbox,below=of cal,text width=11cm] (field) {Primary Field Evaluation: new summative Android / iOS trials after build / profile freeze};
+\foreach \a/\b in {form/verify,verify/system,system/cal,cal/field} \draw[arr] (\a)--(\b);
+\end{tikzpicture}

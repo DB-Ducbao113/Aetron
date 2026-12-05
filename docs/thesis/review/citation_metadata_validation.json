@@ -1,0 +1,35 @@
+{
+  "checked_on": "2026-12-05",
+  "scope": "New methodological and selected-method references; retained existing bibliography is not claimed newly revalidated in full.",
+  "sources": [
+    {
+      "doi": "10.2753/MIS0742-1222240302",
+      "check": "Existing Peffers entry checked against publisher identity and six-activity abstract."
+    },
+    {
+      "doi": "10.2307/25148625",
+      "check": "Crossref title/authors/year/volume/issue verified. Page range omitted because source metadata differ."
+    },
+    {
+      "doi": "10.1057/ejis.2014.36",
+      "check": "Crossref authors/issue year 2016/pages 77–89; online year 2014 distinguished."
+    },
+    {
+      "doi": "10.3390/s23052678",
+      "check": "Primary publisher content and Crossref article metadata; filter-family attribution separated from Aetron coefficients."
+    },
+    {
+      "doi": "10.1186/s12544-020-00462-2",
+      "check": "Primary publisher content and Crossref metadata; causal subset distinguished from full offline processing."
+    },
+    {
+      "doi": "10.3390/rs14205263",
+      "check": "Primary publisher content and Crossref metadata; Mansour and Chen attribution."
+    },
+    {
+      "doi": "10.3390/s24082632",
+      "check": "Primary publisher Kalman 1D/sampling description checked; causal adaptations explicit."
+    }
+  ],
+  "internal_evidence": "Commit-pinned final research record 74b190edf61bbd0d5612387dfbf68cede61d1efa; separate native build and presentation-fix receipts retain their exact revisions."
+}

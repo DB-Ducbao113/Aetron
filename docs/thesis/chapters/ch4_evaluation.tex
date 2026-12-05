@@ -1,0 +1,185 @@
+\chapter{Evaluation Methodology and Results}
+\label{ch4:evaluation}
+
+\section{Evaluation Strategy and Evidence Status}
+Evaluation follows the DSRM/FEDS strategy in Section~\ref{ch1:methodology}. Artificial formative experiments diagnose components and parameters. Software verification establishes implementation contracts. A frozen supporting System Benchmark characterizes compatible public endpoints. Naturalistic calibration and final Android/iOS Field Evaluation assess the completed application, with the latter remaining primary~\cite{aetron2026finalreport,venable2016feds}.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig03_evaluation_framework}
+\caption{Aetron's evaluation episodes. Reusing exposed data preserves development exposure; physical tuning requires new summative sessions.}
+\label{fig:ch4-framework}
+\end{figure}
+
+\textsc{Not supported} means that required input, reference or implementation scope is absent. \textsc{Unavailable} means an eligible result is missing. \textsc{Engine failure} means execution failed. \textsc{Not tested} describes an unperformed physical experiment. A measured zero is distinct from each of these states. Missing support affects the relevant endpoint rather than blocking unrelated datasets.
+
+The final freeze and completed sealed run in Section~\ref{ch4:system} identify \snapshotRuntime. The native-count calibration correction was frozen before its replacement Full Thesis replay. A complete matched historical PRE proxy is also available. Earlier results at \code{4e83c0b} remain archived under that earlier runtime and are not relabeled~\cite{aetron2026freeze,aetron2026nativecorrection}.
+
+\section{Final Dataset Registry and Metric Coverage}
+\label{ch4:datasets}
+The final policy reuses the existing collection, adapters and benchmark infrastructure. FitRec and Nantes/ULISS were inspected for compatible channels and rights before admission. No separate public Indoor Walking or Indoor Running collection is required. Table~\ref{tab:ch4-datasets} records the supported roles; Appendix~\ref{app:E-datasets} supplies the endpoint matrix and restrictions~\cite{aetron2026datasets,aetron2026preparation}.
+
+\begingroup\small\singlespacing
+\begin{longtable}{@{}L{.22\textwidth}L{.20\textwidth}L{.49\textwidth}@{}}
+\caption{Final admitted dataset roles. Counts are recording/view units and do not imply independent trials or support for every endpoint.}\label{tab:ch4-datasets}\\
+\toprule
+Dataset & Admitted units & Supported role and reference restriction \\
+\midrule\endfirsthead
+\toprule Dataset & Admitted units & Supported role and reference restriction \\
+\midrule\endhead
+\bottomrule\endfoot
+Caramaschi & 203 Walking & Wheel terminal distance; absent GPS remains unsupported. Repeated participant sessions. \\
+TU Wien Walking & 10 views & Phase-RTK distance and compatible position diagnostics; five physical acquisitions. \\
+SHL Running & 88 windows & Compatible scene labels in 38 windows; no independent admitted Running distance/speed truth. \\
+FitRec raw & 432 complete prefix records & Observed route/time diagnostics; absent GNSS accuracy and unverified speed semantics prevent admitted Running error. Prefix acquisition lacks whole-file CRC. \\
+TU Wien Cycling & 14 tier/device views & RTK-derived distance tiers; four physical rides with overlapping reference support. \\
+CIOD & 85 recordings & Ordinal scene-row classification; no physical row clock or crossing latency. \\
+HAR-PMD & 52 normalized recordings & Compatible scene/feature evaluation; not a complete raw workout stream. \\
+ADVIO & 8 routes & Compatible normalized scene labels; no admitted whole-route workout-distance or independently timed doorway endpoint. \\
+Nantes & 1 mixed Walking recording & Observed GNSS/native count and controlled interruption; no independent metres, steps or scene/crossing truth. \\
+Existing ULISS & 6 receiver recordings & GNSS availability/interruption diagnostics; no phone native counter or admitted scene truth. \\
+Oxford WPD & 12 placement traces & Six changing hardware streams support count comparison against a separate reference device; not manual-footfall truth. \\
+Hervanta S1 & 3 phone windows & Publisher-declared stationary zero-distance probe; zero-reference MAPE unsupported. \\
+\end{longtable}\endgroup
+
+No native stream, physical clock, crossing timestamp or independent reference is fabricated. File-level eligibility, acquisition limits and licenses remain in the registries. Correlated device views, masked copies and overlapping windows do not become separate physical sessions.
+
+\section{Metrics, Grouping and Failure Accounting}
+Let $e_i=\hat d_i-r_i$ for a supported estimate and reference. On eligible outputs $\mathcal E$, with positive-reference subset $\mathcal E_+$,
+\begin{align}
+\operatorname{MAE}&=\frac{1}{|\mathcal E|}\sum_{i\in\mathcal E}|e_i|,&
+\operatorname{Bias}&=\frac{1}{|\mathcal E|}\sum_{i\in\mathcal E}e_i,\\
+\operatorname{RMSE}&=\sqrt{\frac{1}{|\mathcal E|}\sum_{i\in\mathcal E}e_i^2},&
+\operatorname{MAPE}&=\frac{100}{|\mathcal E_+|}\sum_{i\in\mathcal E_+}\frac{|e_i|}{r_i}.
+\label{eq:ch4-errors}
+\end{align}
+Empty denominators are unsupported or unavailable according to their cause, never zero error. Stationary reference zero remains in absolute-error measures but outside MAPE. Step metrics use the same definitions in steps. Position diagnostics require matched referenced epochs and do not substitute for distance error.
+
+Accuracy treats Uncertain as incorrect against a known Indoor/Outdoor label. Per-class F1 uses $2PR/(P+R)$ or its count equivalent with disclosed denominator handling. Macro F1 averages the supported reference classes; undefined precision remains unavailable where there are no predictions. Full confusion matrices retain abstentions. Uncertain rate divides abstentions by all eligible labeled observations. Transition latency is output time minus independently observed crossing time and must retain misses and clock uncertainty.
+
+Final summaries average within the manifest's physical groups and preserve distinct reference tiers. RMSE is computed from grouped squared error before taking the square root. Epoch-pooled confusion counts are descriptive and do not imply independent observations. Caramaschi's final manifest groups are sessions rather than participants; its repeated-person structure limits inference. The formative study uses its separately recorded participant/acquisition grouping and must not be silently combined with the System Benchmark.
+
+Every result retains offered, supported, unsupported, unavailable and failed counts. Inference receives observation inputs only; references remain evaluator-only. The public corpus remains development-exposed after freeze. Neither grouping nor repeated replay creates independent validation~\cite{aetron2026finalreport,aetron2026systemevidence}.
+
+\section{Formative Parameter Evaluation}
+\label{ch4:formative}
+\subsection{Protocol and Selection Guards}
+For each refinement the protocol records the original configuration/performance, specific limitation, candidate parameter and justified bounds, objective, eligible common data, grouping, all candidate outcomes, coverage and regressions. The selection must be explained even when no candidate is adopted. Source defaults, engineering ranges and empirical calibration have separate provenance~\cite{aetron2026formative}.
+
+The selected Walking study varies the reported-uncertainty standard-deviation multiplier over $\{0.5,1,2\}$. It retains the published process covariance, common admission and all supported endpoints. These are engineering sensitivity bounds around the original input interpretation, not author-prescribed alternatives. All three configurations attempt 216 recordings, of which 211 have at least two valid fixes, and retain the same 61,299 accepted component inputs.
+
+Caramaschi's 19 participant groups split into 12 fit and seven development-validation groups. TU Wien's five acquisition groups split into three and two. Hervanta's single collection group is diagnostic only. These exposed component splits support development assessment rather than independent final validation. The declared objective combines fit distance behavior with guards against losing coverage or regressing any available distance, position, corner or stationary endpoint.
+
+\input{tables/formative_results}
+
+The scale-$0.5$ setting regresses TU distance and stationary behavior. Scale $2$ improves a fit utility but regresses Caramaschi distance and TU position/corner endpoints. The original multiplier $1$ is retained. A rejected candidate is a valid formative result; the study does not claim a continuous optimum beyond the tested grid. Its component stationary output is not a paired gain over the final runtime's stationary probe because the admission and grouping boundaries differ~\cite{aetron2026formative}.
+
+\subsection{Other Calibration Evidence and Unperformed Experiments}
+The historical environment magnitude/light study tested 480 development configurations. Its best equal-source validation Macro F1 was $0.417308$, with source values $0.4925$ for CIOD, $0.6196$ for HAR-PMD and $0.1399$ for ADVIO. Poor transfer was retained; no magnitude threshold was installed as magnetic variance. These results belong to the historical experiment and do not score the selected final classifier~\cite{aetron2026envcalibration}.
+
+Historical One Euro experiments remain comparator evidence rather than the selected final engine. Running distance/speed accuracy refinement is unsupported without compatible independent truth. Personal Android Running and device environment calibration have no physical profile installed; they are unperformed physical experiments, not fitted generic coefficients.
+
+\section{Software Verification}
+\label{ch4:software}
+Verification checks the selected equations, activity dispatch, missing-data behavior, Running route/integral separation, native reset/pause boundaries, exclusive accounting, finalization, Isar and worker serialization. It does not establish physical measurement efficacy. Table~\ref{tab:ch4-checks} preserves revision-specific author receipts rather than adding overlapping suites into a misleading total~\cite{aetron2026software,aetron2026nativebuilds,aetron2026nativecorrection,aetron2026comparisonfix}.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Final runtime software/build evidence. Revision-specific author receipts were inspected for this manuscript; application suites are not rerun by the document build.}
+\label{tab:ch4-checks}
+\begin{tabularx}{\textwidth}{@{}L{.25\textwidth}X@{}}
+\toprule
+Check at final source scope & Recorded outcome \\
+\midrule
+Standard Flutter regression & 1,108 passed; six declared skips; zero failed. \\
+Native calibration/packet checks & 13 passed; two regression cases failed before correction. \\
+Static analysis & Zero issues after dependency bootstrap. \\
+Deterministic worker / shared Deno & 182 passed on byte-identical corresponding sources. \\
+Benchmark / adaptive Python & 101 / 31 passed after the native correction; later presentation-only suite 103 passed. \\
+Application / field evaluator Python & 34 passed on byte-identical evaluator sources; host scope. \\
+Android debug / unsigned iOS profile & Both built with embedded runtime/source identity; no physical installation. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The Walking numerical fixture checks the predicted covariance, Kalman gain and a controlled measurement update against a hand calculation. Running fixtures distinguish repeated coordinates with observed speed from missing-speed intervals and prohibit double geographic credit. Canonical exports distinguish Apple metres from Android population/personal estimates and exercise the actual serialization contract. All such constructed values are software fixtures.
+
+The later Android Running correction uses synchronized native counts in both guarded calibration and packet diagnostics. Independent manual/video steps remain count-validation references. No physical profile was installed. It changes the frozen source identity, so earlier software counts and benchmark outputs are not silently reassigned to the corrected runtime~\cite{aetron2026nativecorrection}.
+
+\section{Final Frozen System Benchmark}
+\label{ch4:system}
+\subsection{Run Identity and Scope}
+The completed final run is \code{run-20261205T155230Z-87a5ad35a4c6} at runtime \snapshotScoredRuntime. The checksum-sealed archive contains the original per-unit results, coverage, failures, diagnostics and reference confusion matrices. Its original \code{run.json} digest and the final freeze are recorded in Appendix~\ref{app:I-reproducibility}~\cite{aetron2026systemevidence}.
+
+All 914 admitted recording/view units completed across 6,398 session-module units: 1,328 evaluated, 5,070 unsupported, zero engine failures and zero unavailable results. The seven-module grid includes unsupported combinations deliberately. The evaluated total includes 914 operational coverage units; it is not a count of independent accuracy trials. A complete execution is not evidence that all endpoint requirements were met.
+
+The replay exercises actual selected Dart domain services. Separate Record/Isar/worker fixtures support integration compatibility. The public replay bypasses physical native acquisition, mobile background operation and hosted synchronization. All source recordings remain exposed development evidence.
+
+\subsection{Distance and Stationary Behavior}
+\input{tables/distance_results}
+
+Caramaschi has 198 supported sessions from 203 offered. The five recordings \code{15_0}--\code{15_4} lack a GPS stream and remain unsupported. Partial-input failures stay in the scored cohort. The final grouping contains 198 session groups, while TU Walking uses five acquisitions and TU Cycling four rides. The phase-only Cycling tier covers two of those rides. No population confidence claim is inferred from these denominators.
+
+Hervanta S1 yields $2.6758$ m mean false distance and $3.2568$ m RMSE over three phone windows grouped by the recorded collection dates. Eighteen GPS observations were admitted and 171 rejected. This is an absolute false-distance probe under the publisher's stationary condition; MAPE against zero is unsupported. Running distance/speed error and indoor fallback distance error remain unsupported on the admitted public inputs.
+
+The adverse cases remain visible: Caramaschi recording \code{8_4} undercounts by $574.0054$ m, and \code{3_8} by $498.2383$ m. Freeze and successful execution do not erase these errors or justify reopening algorithm selection solely on the scores.
+
+\subsection{Hardware Step-Count Endpoint}
+Oxford WPD supports six changing hardware streams from 12 attempted placement traces. Hardware versus separate reference-device count gives MAE $3.3333$ steps, RMSE $4.0000$ steps, MAPE $0.9702\%$ and zero signed bias. The supported subset represents one participant within the two-participant source. The other streams are unsupported. This is a co-logged component comparison, without independent manual footfalls, complete native capture times or final Android/iOS API validation.
+
+\subsection{Environment Classification and Abstention}
+\input{tables/environment_results}
+
+\input{tables/confusion_results}
+
+Every eligible label remains an abstention miss. Decision coverage is zero. The absence of compatible independent calibrated corroboration explains the output contract but does not make it successful classification. Undefined class precision remains unavailable. Fifty SHL windows lack compatible scene-label overlap and remain unsupported. CIOD row indices are not physical timestamps, so physical transition latency cannot be inferred.
+
+\subsection{Operational Coverage and Ownership Diagnostics}
+FitRec's bounded prefix produces zero admitted GPS observations and 203,461 rejections because the required quality channel is absent. Nantes records 315 admitted and 114 rejected observations; ULISS records 1,581 and 364. These counts characterize operational input support, not Running accuracy or independently measured indoor distance.
+
+The host trace flags two same-timestamp Nantes distance gains totaling $2.1322$ m. These are suspected-duplicate diagnostics, not confirmed overlapping physical distance ownership: co-timed observation rows and accumulated traces do not establish the owned intervals. Physical ownership accuracy and transition latency remain unsupported. Null distance fields on non-distance sensor rows must not be relabeled corrupted measured distances.
+
+\section{Pre-Thesis versus Full Thesis Comparison}
+\label{ch4:comparison}
+The recoverable PRE pin is \code{52b774a877fb0898836e82a51ec6a774a5af9246}, designated a historical PRE proxy. Its audit does not prove identity with an exact thesis-submission release. A valid numeric comparison requires identical observation/reference manifests, matching scoring and methodology hashes, supported endpoints and common eligibility, together with each engine's full coverage~\cite{aetron2026finalreport}.
+
+Both sealed runs use benchmark version 1.1.0, identical dataset manifests and matching scoring/methodology hashes. They share 6,398 module identities, with 231 commonly evaluable non-coverage module outputs. PRE has 1,145 evaluated, 5,070 unsupported and 183 unavailable outputs; final has 1,328 evaluated and 5,070 unsupported. Neither has an engine failure. PRE's 183 unavailable environment outputs reflect absent legacy-classifier harness support, not perfect classification.
+
+\input{tables/comparison_results}
+
+The Walking aggregate is dataset-balanced across the common Caramaschi and TU Walking groups. Cycling uses the correlated all-tier ride grouping; the more specific tiers remain in Table~\ref{tab:ch4-distance}. Differences in MAPE are percentage points. The stationary increase is an adverse result and remains in the conclusion. Oxford's unchanged value is a component counter comparison, not a manual-step validation. Independent Running, indoor distance and physical transition comparisons remain unsupported; environment superiority is unavailable because the PRE classifier is not exercised.
+
+There is no universal combined accuracy score. The comparison supports a mixed result on this exposed corpus, not a claim that the full application is uniformly more accurate. The original Walking configuration also supplies the formative study's narrower within-family baseline. No paper figure or raw self-derived path is substituted for independent reference truth.
+
+\section{Primary Field Evaluation}
+\label{ch4:field}
+\subsection{Protocol and Independent References}
+The final application's primary assessment is Android and iOS Field Evaluation. It remains \stNotTested. Freeze the runtime, build identity, parameters, installed device/person profiles and trial manifest before final collection. Record device/OS, sensor availability, placement, activity, source support and independent reference uncertainty~\cite{aetron2026finalfield}.
+
+Measure the exact path with a measuring wheel, recording model, resolution, known-length pre/post checks and repeated readings. Independently count Walking/Running footfalls manually or from reviewed video over the same interval. Mark environment boundaries physically. An observer or synchronized video records actual crossing direction and time, with scene, clock offset and timing uncertainty independently of GNSS recovery and app predictions.
+
+Calibration, pilots and evaluation use separate sessions. A Running profile must preserve native counts and independent step counts separately. Device environmental calibration must use actual compatible sensor channels. If evaluation outcomes cause tuning, identify those sessions as formative, refreeze, and collect new final sessions. Trial membership and repetition must be declared before collection, rather than chosen after inspecting errors.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Required field scope on both platforms. Every group is currently unperformed. Cycling has no indoor/pedestrian-distance trial.}
+\label{tab:ch4-field}
+\begin{tabularx}{\textwidth}{@{}L{.34\textwidth}X@{}}
+\toprule
+Trial group & Assessment and required evidence \\
+\midrule
+Outdoor Walking, Running and Cycling & Wheel distance, live/final metrics, raw support and failure cases. \\
+Indoor Walking and Running & Wheel distance, independent footfalls, native metres or calibrated fallback availability. \\
+Mixed pedestrian routes in both directions & Independent crossings, confusion/Uncertain, misses, latency and source ownership. \\
+Weak GNSS, interruption/recovery, stationary and slow movement & False metres/steps, gaps, anchors, source availability and coverage. \\
+Pause/resume, background and screen lock & Captured/received timing, continuity and missing intervals under actual lifecycle conditions. \\
+Offline save/reconnect and synchronization & Live, completed local, reopened Isar, worker and History consistency. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Report individual trials and denominators by activity, platform, condition and placement. Retain failed transitions and unavailable outputs. Inspect owned intervals to assess duplication rather than assuming equal totals imply correct ownership. Actual timestamped classifier emissions or synchronized screen video are needed for physical classification/latency scoring. Empty collection templates and importer checks contain no physical measurements.
+
+\subsection{Current Results and Validity Limits}
+No final wheel distances, independently counted footfalls, environment crossings, installed-device background results or synchronization outcomes have been collected for this configuration. Host builds and simulator evidence retain their narrower scopes. The primary summative evaluation is therefore outstanding, and final application efficacy cannot yet be concluded.
+
+The supporting corpus is development-exposed, includes repeated participants and correlated devices, and has incomplete inputs and unequal references. Group-aware descriptive aggregation reduces pseudoreplication without creating population inference. Domain replay does not evaluate battery, permissions, mobile background delivery or real cloud behavior. Wheel and step references do not validate physiological energy expenditure.

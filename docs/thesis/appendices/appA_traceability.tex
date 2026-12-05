@@ -1,0 +1,17 @@
+\chapter{Research and Claim Traceability}
+\label{app:A-traceability}
+The consolidated research report is the current research authority. This thesis reorganizes its content into an academic manuscript without changing the selected methods or expanding the evidence scope~\cite{aetron2026finalreport}. The accompanying \code{THESIS_CLAIM_TRACEABILITY_MATRIX.md} maps claims to exact artifacts.
+
+\begin{longtable}{@{}L{.20\textwidth}L{.31\textwidth}L{.40\textwidth}@{}}
+\caption{Research questions, evidence and limits.}\\
+\toprule Question & Evidence location & Interpretation \\
+\midrule\endfirsthead
+\toprule Question & Evidence location & Interpretation \\
+\midrule\endhead\bottomrule\endfoot
+RQ1 integration & Chapter~\ref{ch3:design}; canonical/accounting sources & Implemented source and scoped integration fixtures; physical switching not established. \\
+RQ2 adaptations & Equations~\eqref{eq:ch3-kalman}--\eqref{eq:ch3-running-calibration}; Appendix~\ref{app:C-parameters} & Source mechanisms, engineering values and pending calibration remain distinct. \\
+RQ3 empirical behavior & Section~\ref{ch4:formative}; Section~\ref{ch4:system} & Exposed component study and final runtime results; no independent validation. \\
+RQ4 consistency & Section~\ref{ch4:software}; Appendix~\ref{app:H-verification} & Revision-specific software contracts; no installed-device efficacy claim. \\
+RQ5 field effectiveness & Section~\ref{ch4:field}; Appendix~\ref{app:F-protocols} & Protocol specified, physical results not tested. \\
+\end{longtable}
+The machine-readable \code{review/source_snapshot.json} identifies inspected research files by SHA-256. \code{review/benchmark_snapshot.json} is derived from the checksum-verified final run. Numerical tables retain their metric, source and runtime rather than citing an unversioned project summary.

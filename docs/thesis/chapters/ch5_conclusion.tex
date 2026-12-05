@@ -1,0 +1,30 @@
+\chapter{Conclusions and Remaining Evaluation}
+\label{ch5:conclusion}
+
+\section{Research Contribution}
+This thesis presents Aetron as a design-science application artifact. Its contribution is the scientifically informed design, implementation, integration and empirical evaluation of mobile fitness tracking. The selected mechanisms are established algorithm families and platform services; their combination, causal adaptations, provenance and evaluation are the subject of the work. Novel algorithm invention and exact reproduction of every cited paper are not claimed.
+
+The final architecture combines Caramaschi Kalman 1D Walking, Adaptive IIR Running and a causal Lißner--Huber bicycle-processing subset. Android and Apple native pedometers supply pedestrian counts. Eligible native distance, measured-profile Walking estimates and separately calibrated Running distance support pedestrian fallback. Corroborated environment rules remain advisory. Exclusive interval accounting and versioned canonical metadata preserve the meaning of a workout across recording, local storage and reconciliation~\cite{aetron2026finalreport}.
+
+\section{Answers to the Research Questions}
+RQ1 concerns integration of the approved methods. The implementation assigns activity-specific outdoor processing and native pedestrian observations to distinct responsibilities, then admits one distance source per captured interval. Walking and Running support bidirectional source handover; Cycling remains outdoor-only. Actual domain services and Record/accounting/serialization fixtures establish these software boundaries.
+
+RQ2 concerns adaptations and parameters. The manuscript records metre projection, causal Kalman timing and initialization, explicit IIR coefficients and integration, bicycle-quality scope, native counter epochs, measured-profile requirements and environment calibration. Published terms are separated from engineering choices, tested alternatives and unperformed physical calibration. The corrected Android Running coefficient uses synchronized native counts while retaining independent footfalls for counter validation.
+
+RQ3 concerns empirical behavior. The selected Walking sensitivity study retained the original uncertainty setting because alternatives introduced measured regressions under unchanged coverage. The final System Benchmark at \snapshotScoredRuntime completed supported endpoints and disclosed unsupported combinations. It retained substantial Walking undercounts and complete environment abstention. The matched historical PRE comparison retains a Cycling MAPE reduction, a slight Walking MAPE increase and increased stationary false distance. These exposed-data observations characterize the frozen runtime and are not independent validation.
+
+RQ4 concerns consistency. Revision-specific numerical, ownership, lifecycle and canonical integration checks support consistent handling of the constructed and recorded software inputs. Successful builds establish buildability. They do not establish physical source accuracy, installed-device background reliability or actual hosted synchronization. Equal totals alone cannot prove correct physical ownership.
+
+RQ5 concerns physical effectiveness. It remains unanswered because final Android/iOS Field Evaluation has not been performed. The thesis specifies measuring-wheel distance, independently counted steps, independently timed crossings and separate calibration/evaluation sessions. No physical outcome or application acceptance is inferred from protocol readiness.
+
+\section{Limitations}
+The public corpus has development exposure, correlated device/reference views, repeated participants and incomplete channels. Independent Running distance/speed, indoor fallback metres, manual native-step accuracy and physical transition latency are unsupported in the admitted replay scope. Device environmental calibration and personal Android Running calibration are absent. The selected classifier's all-Uncertain output is a material efficacy limitation, even though it follows the missing-input contract.
+
+Paper assumptions and offline procedures differ from the causal application. Parameter provenance makes those differences visible but does not remove their empirical consequences. Component results and whole-runtime results have different admission/grouping boundaries. Earlier scored runtimes remain archived separately. The completed matched comparison uses common inputs and supported endpoints; its historical PRE proxy is not an authenticated thesis-submission release.
+
+The evidence does not support population generalization, physiological-energy accuracy or production readiness. Historical failures and source limitations remain preserved; the current architecture lock does not mark them resolved.
+
+\section{Remaining Work and Completion Boundary}
+The selected-engine System Benchmark and compatible historical PRE-proxy comparison are complete at their stated computational scope. Method selection remains locked. Physical work requires actual Android/iOS devices, independently referenced calibration where needed, build/profile freeze and new final evaluation sessions. If those sessions inform further tuning, they become formative and another set of final sessions is required.
+
+The thesis rewrite provides a coherent, evidence-bounded account of the current artifact and the remaining empirical work. Its current conclusion is that the approved architecture is implemented and has scoped software and supporting computational evidence. Final physical application effectiveness remains to be established. Research publication is confined to the authorized branch; no production merge or deployment follows from this manuscript.

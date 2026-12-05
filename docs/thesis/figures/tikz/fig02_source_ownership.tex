@@ -1,0 +1,13 @@
+\begin{tikzpicture}[node distance=7mm and 10mm]
+\node[box,text width=4.6cm] (gps) {Eligible Walking / Cycling geographic edges or Running speed integral};
+\node[box,right=of gps,text width=4.6cm] (native) {Eligible Apple metres or Android Walking / calibrated Running fallback};
+\node[sbox,below=of gps,text width=4.6cm] (env) {Independent environment observations: Indoor / Outdoor / Uncertain advice};
+\node[box,below=of native,text width=4.6cm] (available) {Actual source availability and captured interval support};
+\node[sbox,below=17mm of env,xshift=2.8cm,text width=8.5cm] (ledger) {Exclusive ledger: one distance owner per captured span; missing support remains unavailable};
+\node[box,below=of ledger,text width=8.5cm] (out) {Canonical distance and source metadata; independent display geometry};
+\draw[arr] (native)--(available);
+\draw[darr] (env)--node[above,sloped,lbl]{advice}(available);
+\draw[arr] (available.south)--(ledger.east);
+\draw[arr] (gps.west)--++(-.4,0)|-(ledger.west);
+\draw[arr] (ledger)--(out);
+\end{tikzpicture}

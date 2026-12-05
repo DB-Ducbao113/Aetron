@@ -1,0 +1,24 @@
+\chapter{Dataset and Endpoint Coverage Matrix}
+\label{app:E-datasets}
+Table~\ref{tab:app-coverage} records admitted endpoints. ``NS'' means \textsc{Not supported}; ``diagnostic'' means operational observations without the independent accuracy reference. The registries retain member hashes, acquisition limitations, exposure and rights~\cite{aetron2026datasets,aetron2026preparation}.
+
+\begingroup\footnotesize\singlespacing
+\begin{longtable}{@{}L{.19\textwidth}L{.18\textwidth}L{.18\textwidth}L{.15\textwidth}L{.19\textwidth}@{}}
+\caption{Metric coverage by admitted dataset scope.}\label{tab:app-coverage}\\
+\toprule Source & Distance / speed & Steps & Environment & Switching / fallback \\
+\midrule\endfirsthead
+\toprule Source & Distance / speed & Steps & Environment & Switching / fallback \\
+\midrule\endhead\bottomrule\endfoot
+Caramaschi & Wheel total distance where GPS exists & NS accuracy & NS & Behavior only; fallback error NS \\
+TU Walking & RTK distance / compatible position & NS & NS & NS \\
+SHL Running & NS accuracy & NS native accuracy & Matched scenes & Physical latency NS \\
+FitRec prefix & Route/time diagnostic; accuracy NS & NS & NS & NS \\
+TU Cycling & RTK distance tiers & Inapplicable & Inapplicable & Outdoor-only \\
+CIOD & NS & NS & Ordinal-row classification & Physical timing NS \\
+HAR-PMD & NS & NS & Normalized scene features & Crossings NS \\
+ADVIO & Whole-workout endpoint NS & NS & Compatible scenes & Doorway latency NS \\
+Nantes & Observed GNSS diagnostic & Native count observed; accuracy NS & NS truth & Availability / controlled interruption \\
+ULISS receiver & GNSS availability & Phone counter NS & NS truth & Interruption diagnostic \\
+Oxford WPD & NS & Hardware vs. reference device count & NS & Capture ownership NS \\
+Hervanta S1 & Zero-motion false metres; MAPE NS & NS & Publisher context only & Physical transition NS \\
+\end{longtable}\endgroup

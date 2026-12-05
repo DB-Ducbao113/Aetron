@@ -2,6 +2,8 @@
 
 # Current research scope — owner final directive
 
+The active LaTeX thesis is [docs/thesis/main.tex](../thesis/main.tex), with [document verification](../thesis/THESIS_BUILD_VALIDATION_REPORT.md). It reorganizes the authoritative consolidated report into the institutional manuscript; historical plans below remain preserved.
+
 Use [AETRON_FINAL_RESEARCH_REPORT.md](AETRON_FINAL_RESEARCH_REPORT.md) for the DSRM/FEDS research question, approved algorithms, architecture, equations, licenses, code mapping, adaptations, formative protocol/results, software verification, dataset metric coverage, final supporting System Benchmark, comparison and primary Android/iOS Field Evaluation.
 
 **Scoped execution complete:** final runtime `f89db54f` has completed all supported endpoints over the nine approved groups and bounded FitRec/Nantes/ULISS scope. The [sealed paired results](final_system_benchmark_native_20261205.json) retain unsupported metrics, exposed-data status, negative outcomes and actual source identities. Android profile/debug and unsigned iOS builds are ready; iOS signing and independent physical calibration/evaluation remain pending. This closes the executable host benchmark work, without scientific acceptance, main/ekf integration or production authorization.
