@@ -6,6 +6,7 @@ from copy import deepcopy
 from argparse import Namespace
 import json
 from pathlib import Path
+from types import SimpleNamespace
 import sys
 import tempfile
 import unittest
@@ -15,6 +16,68 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from system_benchmark import datasets, reporting, cli, engine
 from test_field_evaluation import field as synthetic_field
 from system_benchmark.field_evaluation import validate_field
+
+
+class DataRootDiscovery(unittest.TestCase):
+    def _make_source(self, root: Path, dataset_id: str) -> None:
+        source = datasets._source_file(root / "tooling/data", dataset_id)
+        source.parent.mkdir(parents=True, exist_ok=True)
+        source.touch()
+
+    def test_worktree_metadata_directory_does_not_hide_main_archives(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            sandbox = Path(temporary)
+            isolated = sandbox / "isolated"
+            main = sandbox / "main"
+            (isolated / "tooling/data/adaptive_tracking_candidates").mkdir(parents=True)
+            self._make_source(main, "caramaschi")
+            self._make_source(main, "tu-wien-cycling")
+            with mock.patch.object(cli, "ROOT", isolated), mock.patch.object(
+                    cli.subprocess, "run",
+                    return_value=SimpleNamespace(stdout=str(main / ".git") + "\n")):
+                self.assertEqual(cli._default_data_root(), main / "tooling/data")
+
+    def test_local_complete_store_wins_over_incomplete_main_store(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            sandbox = Path(temporary)
+            isolated = sandbox / "isolated"
+            main = sandbox / "main"
+            self._make_source(isolated, "caramaschi")
+            self._make_source(isolated, "tu-wien-walking")
+            self._make_source(main, "caramaschi")
+            with mock.patch.object(cli, "ROOT", isolated), mock.patch.object(
+                    cli.subprocess, "run",
+                    return_value=SimpleNamespace(stdout=str(main / ".git") + "\n")):
+                self.assertEqual(cli._default_data_root(), isolated / "tooling/data")
+
+    def test_absent_git_metadata_falls_back_without_inventing_a_source(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            isolated = Path(temporary) / "isolated"
+            with mock.patch.object(cli, "ROOT", isolated), mock.patch.object(
+                    cli.subprocess, "run",
+                    side_effect=FileNotFoundError("git unavailable")):
+                self.assertEqual(cli._default_data_root(), isolated / "tooling/data")
+
+
+class MethodReceiptIntegrity(unittest.TestCase):
+    def test_scoring_receipt_covers_cli_field_reporting_and_source_adapters(self):
+        expected = {"cli.py", "field_evaluation.py", "reporting.py",
+                    "evaluation.py", "engine_replay.dart.in", "datasets.py"}
+        self.assertTrue(expected <= set(cli.SCORING_SOURCE_FILES))
+        self.assertIn("tooling/verification/audit_system_datasets.py",
+                      cli.SCORING_DEPENDENCY_FILES)
+        self.assertIn("tooling/verification/integrated_benchmark/multisport.py",
+                      cli.SCORING_DEPENDENCY_FILES)
+        original = cli._scoring_code_hash()
+        sha = cli._sha
+        for changed in ("cli.py", "field_evaluation.py", "reporting.py",
+                        "audit_system_datasets.py"):
+            with self.subTest(changed=changed):
+                with mock.patch.object(
+                        cli, "_sha",
+                        side_effect=lambda path: "0" * 64 if path.name == changed
+                        else sha(path)):
+                    self.assertNotEqual(cli._scoring_code_hash(), original)
 
 
 class DatasetContract(unittest.TestCase):
@@ -206,6 +269,24 @@ class ResultsAndComparison(unittest.TestCase):
                 handle.write("\n# tampered")
             with self.assertRaisesRegex(ValueError, "checksum"):
                 reporting.read_run(result_dir)
+
+    def test_sealed_v100_remains_readable_but_cannot_compare_to_v101(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            directory = reporting.new_result_directory(root)
+            original = self.fixture_run(directory.name, [self.record("old", 12)])
+            original["benchmark_version"] = "1.0.0"
+            reporting.publish_run(directory, original)
+            observed = reporting.read_run(directory)
+            self.assertEqual(observed["benchmark_version"], "1.0.0")
+            self.assertEqual(observed["results"], original["results"])
+            current = self.fixture_run("current", [self.record("old", 11)])
+            with self.assertRaisesRegex(ValueError, "benchmark_version"):
+                reporting.compare_runs(observed, current)
+            with (directory / "sessions.csv").open("a") as output:
+                output.write("\n# tampered legacy result")
+            with self.assertRaisesRegex(ValueError, "checksum"):
+                reporting.read_run(directory)
 
     def test_comparison_requires_identical_method_and_manifest(self):
         old = self.fixture_run("old", [self.record("a", 50)])

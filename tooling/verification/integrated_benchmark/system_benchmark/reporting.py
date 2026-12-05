@@ -20,6 +20,10 @@ import uuid
 
 from . import BENCHMARK_VERSION
 
+# The sealed v1.0.0 PRE run remains readable for historical custody. Replaying
+# or comparing it under v1.0.1 is forbidden by compare_runs's exact version,
+# methodology and scorer-source checks. Do not regenerate or overwrite it.
+READABLE_BENCHMARK_VERSIONS = frozenset(("1.0.0", BENCHMARK_VERSION))
 
 METRIC_ROWS = (
     ("Outdoor Walking MAPE", "outdoor", "walking", "distance_mape_pct"),
@@ -78,7 +82,7 @@ def read_run(directory: Path) -> dict:
                     hashlib.sha256(artifact.read_bytes()).hexdigest() != digest):
                 raise ValueError(f"Benchmark artifact checksum mismatch: {relative}")
     result = json.loads(path.read_text(encoding="utf-8"))
-    if result.get("benchmark_version") != BENCHMARK_VERSION:
+    if result.get("benchmark_version") not in READABLE_BENCHMARK_VERSIONS:
         raise ValueError("Incompatible benchmark results version")
     return result
 

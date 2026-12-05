@@ -40,23 +40,65 @@ METHOD = {
     "independent_transition_truth": "required for latency",
 }
 SCORING_SOURCE_FILES = (
-    "datasets.py", "engine.py", "engine_replay.dart.in", "evaluation.py",
+    # Changing eligibility, field admission, grouping, or reporting can change
+    # the result despite identical events and the same production engine.
+    "__init__.py", "cli.py", "datasets.py", "engine.py",
+    "engine_replay.dart.in", "evaluation.py", "field_evaluation.py",
+    "reporting.py",
+)
+SCORING_DEPENDENCY_FILES = (
+    # These legacy adapters are imported by datasets.py during source replay.
+    "tooling/verification/audit_system_datasets.py",
+    "tooling/verification/integrated_benchmark/dataset.py",
+    "tooling/verification/integrated_benchmark/multisport.py",
 )
 
 
 def _scoring_code_hash() -> str:
-    """Bind a run to the actual adapter, Dart harness, and scoring source."""
+    """Bind all result-affecting local Python and Dart sources to the run.
+
+    This stricter v1.0.1 receipt differs from the historical v1.0.0 PRE run,
+    which stays sealed. Both engines must be replayed with the same current
+    scorer before they can be compared under the method-lock contract.
+    """
     source = Path(__file__).resolve().parent
-    return reporting.sha256_json(
-        {name: _sha(source / name) for name in SCORING_SOURCE_FILES}
-    )
+    files = {f"system_benchmark/{name}": _sha(source / name)
+             for name in SCORING_SOURCE_FILES}
+    files.update({name: _sha(ROOT / name) for name in SCORING_DEPENDENCY_FILES})
+    return reporting.sha256_json(files)
 
 
 def _default_data_root() -> Path:
-    for path in (ROOT / "tooling/data", ROOT.parent / "tooling/data"):
-        if path.is_dir():
-            return path
-    return ROOT / "tooling/data"
+    """Find the richest existing source store, not merely any data directory.
+
+    Isolated research worktrees may contain ignored metadata/receipts under
+    tooling/data while the seven original archives remain in the main checkout.
+    Directory existence alone would choose the wrong root and falsely report
+    every dataset MISSING. An explicit --data-root still takes precedence.
+    """
+    candidates = [ROOT / "tooling/data"]
+    try:
+        common = subprocess.run(
+            ["git", "-C", str(ROOT), "rev-parse", "--path-format=absolute",
+             "--git-common-dir"],
+            capture_output=True, text=True, check=True, timeout=10,
+        ).stdout.strip()
+        shared_git_dir = Path(common)
+        if shared_git_dir.name == ".git":
+            candidates.append(shared_git_dir.parent / "tooling/data")
+    except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
+        pass
+    candidates.append(ROOT.parent / "tooling/data")
+    sources = _datasets()
+    best = candidates[0]
+    best_count = -1
+    for candidate in dict.fromkeys(candidates):
+        count = sum(sources._source_file(candidate, dataset_id).exists()
+                    for dataset_id in sources.DATASET_IDS)
+        if count > best_count:
+            best = candidate
+            best_count = count
+    return best
 
 
 def _sha(path: Path) -> str:
