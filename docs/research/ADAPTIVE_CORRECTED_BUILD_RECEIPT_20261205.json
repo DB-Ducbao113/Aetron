@@ -1,6 +1,6 @@
 {
-  "runtime_commit": "7e1d9e6e6c06697d1f9271c2e595c8cda19d1c11",
-  "runtime_source_fingerprint": "2cc54b2c437cc72060184e0fc1ad62b5015154543178d49fe20d32aababefa25",
+  "runtime_commit": "9c7800d2e77475b801787752f089a97a8a2af6f7",
+  "runtime_source_fingerprint": "6ea955c114024ef9bb8ad93e0b70bad212eea645ffd4a0fb37e44442ff1e76a6",
   "builds": [
     {
       "platform": "apk",
@@ -10,17 +10,17 @@
         "apk",
         "--profile",
         "--no-pub",
-        "--dart-define=GIT_COMMIT_SHA=7e1d9e6e6c06697d1f9271c2e595c8cda19d1c11",
-        "--dart-define=FLOWFIT_SOURCE_FINGERPRINT=2cc54b2c437cc72060184e0fc1ad62b5015154543178d49fe20d32aababefa25",
+        "--dart-define=GIT_COMMIT_SHA=9c7800d2e77475b801787752f089a97a8a2af6f7",
+        "--dart-define=FLOWFIT_SOURCE_FINGERPRINT=6ea955c114024ef9bb8ad93e0b70bad212eea645ffd4a0fb37e44442ff1e76a6",
         "--dart-define=FLOWFIT_DEBUG_LOCATION=false",
         "--dart-define=FLOWFIT_DEBUG_MOCK_PLAYBACK=false"
       ],
       "exit_code": 0,
-      "log": "/private/tmp/aetron-corrected-apk-build.log",
-      "seconds": 28.524791717529297,
-      "artifact": "/private/tmp/aetron-corrected-build-20261205/build/app/outputs/flutter-apk/app-profile.apk",
-      "sha256": "1093994158f8b0ceffffd9d0ca63b2a190c3da6aa473bda92a4e74190a9fb9f7",
-      "log_sha256": "953e8020b1fbcab6d0be3aeed089eae3cbaebec5c40b3fec91e5af6b50a28690"
+      "seconds": 31.38987400010228,
+      "log": "/private/tmp/aetron-corrected-final-apk-build.log",
+      "log_sha256": "4201cc18ab1cf6557451ae2d72c8c4b8e73eb811ff9604ce016b506362feae73",
+      "artifact": "/private/tmp/aetron-corrected-final-build-20261205/build/app/outputs/flutter-apk/app-profile.apk",
+      "sha256": "f82fe90292513351807e58b98423ab93192070f6c4a75f6a9105676f9bbc233f"
     },
     {
       "platform": "ios",
@@ -30,30 +30,30 @@
         "ios",
         "--profile",
         "--no-pub",
-        "--dart-define=GIT_COMMIT_SHA=7e1d9e6e6c06697d1f9271c2e595c8cda19d1c11",
-        "--dart-define=FLOWFIT_SOURCE_FINGERPRINT=2cc54b2c437cc72060184e0fc1ad62b5015154543178d49fe20d32aababefa25",
+        "--dart-define=GIT_COMMIT_SHA=9c7800d2e77475b801787752f089a97a8a2af6f7",
+        "--dart-define=FLOWFIT_SOURCE_FINGERPRINT=6ea955c114024ef9bb8ad93e0b70bad212eea645ffd4a0fb37e44442ff1e76a6",
         "--dart-define=FLOWFIT_DEBUG_LOCATION=false",
         "--dart-define=FLOWFIT_DEBUG_MOCK_PLAYBACK=false",
         "--no-codesign"
       ],
       "exit_code": 0,
-      "log": "/private/tmp/aetron-corrected-ios-build.log",
-      "seconds": 75.39340305328369,
-      "artifact": "/private/tmp/aetron-corrected-build-20261205/build/ios/iphoneos/Runner.app",
+      "seconds": 80.89444404188544,
+      "log": "/private/tmp/aetron-corrected-final-ios-build.log",
+      "log_sha256": "e1df885d179ecef1462c2288ccdbf6c6810d59026a03f0a1ff5a507f37ea2133",
+      "artifact": "/private/tmp/aetron-corrected-final-build-20261205/build/ios/iphoneos/Runner.app",
       "file_count": 183,
-      "tree_sha256": "68b16e49935e014d35fa16181683a70dbac178f67f51f9426f3d21f1505bbe62",
-      "log_sha256": "d6e6ed3ad89d731759eeffc48e9bfee32c3d6af26f3b5003f9b9399921ea97f7"
+      "tree_sha256": "de5a7538d83caa0520d3a4a0a8b638e9ebf809b689c1415c8ce086c079cdbe0e"
     }
   ],
   "physical_evaluation": "NOT_TESTED",
+  "deployment": "NOT_PERFORMED",
   "source_roster_verified": true,
   "source_file_count": 363,
   "ios_verified_build_defines": [
-    "GIT_COMMIT_SHA=7e1d9e6e6c06697d1f9271c2e595c8cda19d1c11",
-    "FLOWFIT_SOURCE_FINGERPRINT=2cc54b2c437cc72060184e0fc1ad62b5015154543178d49fe20d32aababefa25",
+    "GIT_COMMIT_SHA=9c7800d2e77475b801787752f089a97a8a2af6f7",
+    "FLOWFIT_SOURCE_FINGERPRINT=6ea955c114024ef9bb8ad93e0b70bad212eea645ffd4a0fb37e44442ff1e76a6",
     "FLOWFIT_DEBUG_LOCATION=false",
     "FLOWFIT_DEBUG_MOCK_PLAYBACK=false"
   ],
-  "ios_installation": "unsigned app; distribution/signing requires owner Xcode account and app/extension provisioning. Prior export attempt has documented No Accounts/no profiles; current unsigned compile succeeded, no installation attempted.",
-  "deployment": "NOT_PERFORMED"
+  "ios_installation": "Unsigned profile compiled; owner Xcode account and app/extension provisioning still required for installation. No installation or export attempted in this build."
 }

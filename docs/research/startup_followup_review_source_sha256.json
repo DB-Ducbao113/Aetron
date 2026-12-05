@@ -1,0 +1,14 @@
+{
+  "checkout": "/private/tmp/aetron-final-completion-20261205",
+  "files": {
+    "lib/features/workout/presentation/screens/record/record_providers.dart": "3c58122c868c04cf97785ae42291444127d4b18cfde72f7770f38df6c38b2da1",
+    "lib/features/workout/presentation/screens/record/record_screen.dart": "ad2051045a6b5b030e6d3525e3bd3d6b7d2951b4fb9a8948b7861fcbf523e1e7",
+    "lib/features/workout/presentation/screens/record/workout_sensor_bootstrapper.dart": "e5acb125ee23624e33ecfa4909589f96b7325e8461796c52fc43ec897500a0f3",
+    "lib/features/workout/presentation/widgets/record/kinetic_live_top_bar.dart": "c7957df11d20f67afe5f18090ffdcb90ff2406e95e8b126b35cc8bf42626eac0",
+    "test/kinetic_live_recording_test.dart": "7a0f77adf0b9561fbf5ccefd474bee51a573a8c596e74fea5cb75e0a0caddbc8",
+    "test/workout_recording_architecture_test.dart": "24aeece62b49eb7094ccb87c84bf33dd37cf6b66c9381fbe055ca2fa05cbb2ac",
+    "test/wp12_record_causal_replay_test.dart": "8fb3373586797ac46a16239f40f20ebda93ae60cf58563299e6b7d7618004edf"
+  },
+  "head_at_review": "bf44895d3991a21e3eaf4b30370b651694e4ad94",
+  "reviewed_at_utc": "2026-12-05T16:52:09.197521+00:00"
+}

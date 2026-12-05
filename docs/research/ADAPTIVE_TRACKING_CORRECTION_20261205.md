@@ -153,3 +153,12 @@ benchmark Python106pass. The additional broad historical external-data attempt
 had27missing-fixture failures and is explicitly not claimed as passing. Exact
 commands, log identities and limitations are retained in
 [the verification receipt](adaptive_correction_final_software_20261205.json).
+
+Independent follow-up: [runtime/startup APPROVE](ADAPTIVE_STARTUP_FOLLOWUP_INDEPENDENT_REVIEW_20261205.md)
+and [benchmark tooling APPROVE](ADAPTIVE_BENCHMARK_INDEPENDENT_REVIEW_20261205.md).
+The reviewer independently ran64 targeted Flutter and106 Python tests, exact
+Record/host clock-boundary cases and archived baseline/reader custody checks.
+These scopes exclude physical evaluation and subsequent frozen numerical results.
+Current runtime9c7800d2 and tooling/freeze bf44895d are published on
+`research/adaptive-tracking` and remote ancestry verified. The current Android
+and unsigned iOS profile builds are [identified here](ADAPTIVE_CORRECTED_BUILD_RECEIPT_20261205.json).

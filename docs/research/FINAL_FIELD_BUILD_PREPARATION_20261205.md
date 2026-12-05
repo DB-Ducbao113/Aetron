@@ -1,3 +1,12 @@
+> **Current corrected build:** runtime `9c7800d2e77475b801787752f089a97a8a2af6f7`,
+> source fingerprint `6ea955c114024ef9bb8ad93e0b70bad212eea645ffd4a0fb37e44442ff1e76a6`.
+> Android profile APK and unsigned iOS profile both compiled successfully with
+> real-location/mock-playback flags false. [Current artifact receipt](ADAPTIVE_CORRECTED_BUILD_RECEIPT_20261205.json)
+> verifies363 source files and embedded iOS identity. Earlier receipts keep their
+> own historical pins. iOS installation still needs the owner's Xcode account
+> and app/extension provisioning. No device installation or physical measurement
+> is claimed; Field Evaluation remains **NOT_TESTED**.
+
 > **Current corrected builds:** runtime7e1d9e6e Android profile APK and unsigned iOS profile Runner.app both compile successfully. [Current identifiable receipt](ADAPTIVE_CORRECTED_BUILD_RECEIPT_20261205.json) records full source identity, fingerprint, artifact hashes, commands and logs. No install, physical test or deployment is claimed. Prior receipts below retain historical identity. iOS device distribution still needs owner account/provisioning.
 
 # Frozen-engine build preparation and verification

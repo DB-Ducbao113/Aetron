@@ -1,0 +1,133 @@
+{
+  "cases": {
+    "ordered": {
+      "distance_m": 9.000000000000005,
+      "source_switches": [
+        {
+          "timestamp_ms": 0.0,
+          "from_source": "unavailable",
+          "to_source": "gps"
+        }
+      ],
+      "credit_audit": {
+        "sample_n": 4,
+        "missing_timestamp_n": 0,
+        "backward_timestamp_n": 0,
+        "duplicate_timestamp_n": 0,
+        "same_timestamp_distance_gain_n": 0,
+        "same_timestamp_distance_gain_m": 0,
+        "suspected_duplicate_distance_m": null,
+        "confirmed_duplicate_distance_m": 0.0,
+        "credited_intervals_checked_n": 3,
+        "unverified_distance_gain_n": 0,
+        "distance_decrease_n": 0,
+        "invalid_distance_n": 0,
+        "missing_or_uncertain_source_n": 0,
+        "source_change_n": 0,
+        "explicitly_unavailable_source_n": 0,
+        "explicitly_unavailable_sources": {},
+        "accepted_and_rejected_n": 0,
+        "engine_diagnostics_present": true,
+        "engine_coverage_present": true
+      }
+    },
+    "late": {
+      "distance_m": 9.000000000000005,
+      "source_switches": [
+        {
+          "timestamp_ms": 0.0,
+          "from_source": "unavailable",
+          "to_source": "gps"
+        }
+      ],
+      "credit_audit": {
+        "sample_n": 5,
+        "missing_timestamp_n": 0,
+        "backward_timestamp_n": 1,
+        "duplicate_timestamp_n": 0,
+        "same_timestamp_distance_gain_n": 0,
+        "same_timestamp_distance_gain_m": 0,
+        "suspected_duplicate_distance_m": null,
+        "confirmed_duplicate_distance_m": 0.0,
+        "credited_intervals_checked_n": 3,
+        "unverified_distance_gain_n": 0,
+        "distance_decrease_n": 0,
+        "invalid_distance_n": 0,
+        "missing_or_uncertain_source_n": 0,
+        "source_change_n": 0,
+        "explicitly_unavailable_source_n": 0,
+        "explicitly_unavailable_sources": {},
+        "accepted_and_rejected_n": 0,
+        "engine_diagnostics_present": true,
+        "engine_coverage_present": true
+      }
+    },
+    "ticker": {
+      "distance_m": 6.000000000000002,
+      "source_switches": [
+        {
+          "timestamp_ms": 500.0,
+          "from_source": "unavailable",
+          "to_source": "gps"
+        },
+        {
+          "timestamp_ms": 6500.001,
+          "from_source": "gps",
+          "to_source": "unavailable"
+        },
+        {
+          "timestamp_ms": 7600.0,
+          "from_source": "unavailable",
+          "to_source": "gps"
+        }
+      ],
+      "credit_audit": {
+        "sample_n": 5,
+        "missing_timestamp_n": 0,
+        "backward_timestamp_n": 0,
+        "duplicate_timestamp_n": 0,
+        "same_timestamp_distance_gain_n": 0,
+        "same_timestamp_distance_gain_m": 0,
+        "suspected_duplicate_distance_m": null,
+        "confirmed_duplicate_distance_m": 0.0,
+        "credited_intervals_checked_n": 2,
+        "unverified_distance_gain_n": 0,
+        "distance_decrease_n": 0,
+        "invalid_distance_n": 0,
+        "missing_or_uncertain_source_n": 0,
+        "source_change_n": 2,
+        "explicitly_unavailable_source_n": 0,
+        "explicitly_unavailable_sources": {},
+        "accepted_and_rejected_n": 0,
+        "engine_diagnostics_present": true,
+        "engine_coverage_present": true
+      }
+    }
+  },
+  "legacy_read": {
+    "path": "/Users/baobungbu/Aetron/tooling/data/system_benchmark/results/run-20261205T155230Z-87a5ad35a4c6",
+    "version": "1.1.0",
+    "checksum_verification": "passed_by_read_run"
+  },
+  "initial_unknown_gain_audit": {
+    "sample_n": 2,
+    "missing_timestamp_n": 0,
+    "backward_timestamp_n": 0,
+    "duplicate_timestamp_n": 0,
+    "same_timestamp_distance_gain_n": 0,
+    "same_timestamp_distance_gain_m": 0,
+    "suspected_duplicate_distance_m": null,
+    "confirmed_duplicate_distance_m": null,
+    "credited_intervals_checked_n": 1,
+    "unverified_distance_gain_n": 1,
+    "distance_decrease_n": 0,
+    "invalid_distance_n": 0,
+    "missing_or_uncertain_source_n": 0,
+    "source_change_n": 0,
+    "explicitly_unavailable_source_n": 0,
+    "explicitly_unavailable_sources": {},
+    "accepted_and_rejected_n": 0,
+    "engine_diagnostics_present": false,
+    "engine_coverage_present": false
+  }
+}

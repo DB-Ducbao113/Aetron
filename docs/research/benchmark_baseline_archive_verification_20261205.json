@@ -1,0 +1,7 @@
+{
+  "baseline_commit": "74b190edf61bbd0d5612387dfbf68cede61d1efa",
+  "match": "exact_generated_program_except_one_provenance_comment",
+  "provenance_comment": "// Exact archived full-thesis host bridge at74b190e; unchanged domain scope.",
+  "archived_file_sha256": "b7ba2bcede8a4dae85aaefba7ad56da9f39e7987591e51a736b84706118483a5",
+  "original_generated_sha256": "5e4c628334fe250ad7d577e5cfadf40063ba8aefa0efebe3098bbb88df7e231e"
+}

@@ -1,0 +1,22 @@
+{
+  "checkout": "/private/tmp/aetron-final-completion-20261205",
+  "documentation": {
+    "docs/research/AETRON_SYSTEM_BENCHMARK.md": "381738d0a8bb571301afc96dd1f383c741fe475ff897cef83e475d9822e500d8"
+  },
+  "files": {
+    "tooling/verification/integrated_benchmark/system_benchmark/__init__.py": "62f51692996b35eb6831979ddaedea2d4c77bf7dd7e8aa0ef4ac159442647daa",
+    "tooling/verification/integrated_benchmark/system_benchmark/cli.py": "7d5639510cf98fa2705d789df0ada62dc69c4735450778b4e2f73d23aebc1c2e",
+    "tooling/verification/integrated_benchmark/system_benchmark/datasets.py": "ce1bbfdfe7ef91365c4dad6a858f99683321fababc24756a1abb9f29d532622e",
+    "tooling/verification/integrated_benchmark/system_benchmark/engine.py": "e5d9e06a1de43b0715d0cb20d1cbeaff4b59f9301f89958ecf211abf13ad0c48",
+    "tooling/verification/integrated_benchmark/system_benchmark/engine_74b190.dart.in": "b7ba2bcede8a4dae85aaefba7ad56da9f39e7987591e51a736b84706118483a5",
+    "tooling/verification/integrated_benchmark/system_benchmark/engine_environment.dart.in": "19af806794ea685207661e309ae98efe8363ae855d750595dc92c09f99b11b79",
+    "tooling/verification/integrated_benchmark/system_benchmark/engine_replay.dart.in": "577d674725f82aa9ac76966ad9cae317419a6db4434a5ec7d8e436b50f8cb176",
+    "tooling/verification/integrated_benchmark/system_benchmark/evaluation.py": "53a461c68f0b7abc271d21d3cac0c14788b80f69c8ab99b4ae38855b95260807",
+    "tooling/verification/integrated_benchmark/system_benchmark/reporting.py": "ca6691f2573c60666709942cb75f58f8577ed0f1c0336fa32feae389ec53f86f",
+    "tooling/verification/integrated_benchmark/system_benchmark/test_evaluation.py": "91f9df49906728407788e2551f2efebb28a53145897c5e97f9a730d6edb48604",
+    "tooling/verification/integrated_benchmark/system_benchmark/test_native_runtime.py": "e088e6f57ab0ba932fbed90b255993825ecfc426f5b780eeaa75e99ecfa68874",
+    "tooling/verification/integrated_benchmark/system_benchmark/test_system_contract.py": "066a1270e0157508a88cfe610cd4ee4013c1b5bc24355cd42515863564cfa90d"
+  },
+  "head_at_review": "bf44895d3991a21e3eaf4b30370b651694e4ad94",
+  "reviewed_at_utc": "2026-12-05T16:52:09.197521+00:00"
+}
