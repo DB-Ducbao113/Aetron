@@ -61,15 +61,16 @@ The formula/fix-age Python verification checks an independently calculated
 
 ## Current completion boundary — 2026-12-06
 
-Unified source arbitration, Running fallback compatibility, recovery-quality
-regressions, co-timed credit diagnostics, integrated Record verification,
-corrected runtime/tooling freeze and identifiable builds are complete. Current
-`FINAL_ENGINE_FREEZE.json` identifies runtime9c7800d2; the original freeze is
-preserved in `FINAL_ENGINE_FREEZE_74b190e.json`. The two correction benchmark
-runs stopped before producing sealed results and must be rerun to complete
-paired evaluation/reporting. Physical evaluation is NOT_TESTED. Read the
-[current continuation handoff](ADAPTIVE_TRACKING_HANDOFF_20261206.md) before
-resuming; partial progress is not a completed benchmark result.
+Unified source arbitration, Running fallback, recovery/startup regressions,
+co-timed credit diagnostics, integrated Record verification, identifiable builds
+and the full paired frozen benchmark are complete within their software/host
+scopes. Runtime9c7800d2 and checkpoint74 each have914 source units/6398 module
+attempts,1328 EVALUATED/5070 NOT_SUPPORTED and no failures/unavailable outputs.
+[Current paired report](ADAPTIVE_CORRECTED_SYSTEM_BENCHMARK_20261206.md) retains
+the Walking regression, missing joint-input abstentions and all unsupported
+endpoints. Original interrupted logs remain partial evidence; they were not
+relabelled as completed runs. Physical evaluation is NOT_TESTED; iOS signing
+requires the owner account/profiles. [Current handoff](ADAPTIVE_TRACKING_HANDOFF_20261206.md).
 
 ## Unified runtime correction
 

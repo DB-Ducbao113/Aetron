@@ -1,0 +1,11 @@
+{
+  "same_source_eligibility_metadata": true,
+  "metadata_differences": [],
+  "matching_dataset_audit_receipts": true,
+  "baseline_raw_or_sensitive_key_hits": [],
+  "comparison_seal_artifact_n": 8,
+  "comparison_seal_exhaustive": true,
+  "comparison_seal_mismatches": [],
+  "comparison_json_sha256": "f171a361308a79312bb443691dbd915513b551df528b3deca193956858a81306",
+  "comparison_seal_sha256": "dd1770970bf58bfee1f04f9d7dfc7799d82933df5a4c70b9a2522d5bc9d51ccd"
+}

@@ -1,0 +1,14 @@
+{
+  "archive_receipt_hash_matches": {
+    "compare-20261205T172318Z-e39fb5dcb466": true,
+    "run-20261205T170834Z-2e356730a37e": true,
+    "run-20261205T172300Z-aebdc2220382": true
+  },
+  "audit_receipt_hash_matches": true,
+  "ios_bundle_file_count": 183,
+  "ios_expected_file_count": 183,
+  "ios_expected_tree_sha256": "de5a7538d83caa0520d3a4a0a8b638e9ebf809b689c1415c8ce086c079cdbe0e",
+  "ios_tree_matches": true,
+  "ios_tree_sha256": "de5a7538d83caa0520d3a4a0a8b638e9ebf809b689c1415c8ce086c079cdbe0e",
+  "summary_receipt_hash_matches": true
+}

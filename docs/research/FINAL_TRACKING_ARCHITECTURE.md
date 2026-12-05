@@ -55,3 +55,5 @@ repeated transitions and canonical payloads. The public benchmark reuses actual
 Dart domain services and the shared arbiter/ledger; native fallback accuracy,
 physical transitions, permissions, background behavior and synchronization on
 devices still require the primary Physical Field Evaluation.
+
+**Completed corrected evaluation — 2026-12-06:** [paired report](ADAPTIVE_CORRECTED_SYSTEM_BENCHMARK_20261206.md), [complete summary](adaptive_corrected_system_benchmark_20261206.json) and [seals/build identity](adaptive_corrected_paired_receipt_20261206.json) evaluate the unchanged frozen runtime9c7800d2. [Continuation software checks](adaptive_correction_closure_verification_20261206.json) include the actual default-classifier Record path. Unsupported fallback/native-device/physical-transition accuracy remains explicit; physical Field Evaluation is NOT_TESTED.

@@ -7,7 +7,7 @@
 > and app/extension provisioning. No device installation or physical measurement
 > is claimed; Field Evaluation remains **NOT_TESTED**.
 
-> **Current correction:** evaluate the Unified Workout Engine and repeated GPS/native-fallback transitions using the next corrected identifiable build. Historical build hashes below remain historical. The default temporal rules and Running development estimate need device-transfer assessment; optional personal calibration is not a prerequisite for normal tracking. Every physical result remains NOT_TESTED.
+> **Current correction:** evaluate the Unified Workout Engine and repeated GPS/native-fallback transitions using the current corrected identifiable build. Historical build hashes below remain historical. The default temporal rules and Running development estimate need device-transfer assessment; optional personal calibration is not a prerequisite for normal tracking. Every physical result remains NOT_TESTED.
 
 # Adaptive tracking — field collection sheet
 

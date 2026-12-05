@@ -1,5 +1,50 @@
 # AETRON — Final Adaptive Tracking: bàn giao để tiếp tục
 
+
+## Trạng thái đã tiếp tục — 2026-12-06
+
+**Phần host có thể thực thi đã hoàn tất trong phạm vi đã kiểm chứng.** Đọc
+[báo cáo paired mới](ADAPTIVE_CORRECTED_SYSTEM_BENCHMARK_20261206.md),
+[summary](adaptive_corrected_system_benchmark_20261206.json),
+[receipt/seals](adaptive_corrected_paired_receipt_20261206.json) và
+[review số liệu](adaptive_closure_review_20261206/06-code-review-numerical-closure.md).
+Snapshot cũ phía dưới được giữ để truy vết; các mục benchmark còn thiếu trong
+snapshot đó đã được hoàn tất, không còn là lệnh cần chạy lại.
+
+- Runtime giữ nguyên9c7800d2, source fingerprint6ea955c1…; scorer1.2.0 giữ nguyên.
+- Candidate: `run-20261205T170834Z-2e356730a37e`.
+- Checkpoint74: `run-20261205T172300Z-aebdc2220382`.
+- Compare: `compare-20261205T172318Z-e39fb5dcb466`.
+- Mỗi run:914 source units/6398 module attempts;1328 EVALUATED,
+  5070 NOT_SUPPORTED;0 ENGINE_FAILURE/UNAVAILABLE. Cả hai đã kết thúc và có
+  exhaustive checksum seal, không phải hai partial logs cũ.
+- MacroF1 theo nhóm/dataset:0→0.336930; accuracy28.9305%;
+  Uncertain100→70.2679%. Pooled epoch Uncertain99.8566% vẫn được báo cáo.
+  CIOD/HAR-PMD vẫn100% Uncertain;50 false Indoor ADVIO được giữ nguyên.
+- Walking MAPE9.5294→11.5311% là regression, không được che hoặc tune sau freeze.
+  Cycling giữ12.4983%; Running/fallback/physical latency accuracy NOT_SUPPORTED.
+- Ledger:58,390 checked spans;0 known duplicate metres ở230 source units
+  có bằng chứng;684 còn unknown. Không suy diễn thành physical ownership proof.
+- Software chạy lại:Flutter1122 pass/6 declared skips/0fail;Record29;
+  fresh worker11;Deno187;Python33/106/34;analyzer0issues.
+  Lần historical external-data27fail do thiếu fixtures vẫn được ghi rõ.
+- [APK và unsigned iOS bundle](ADAPTIVE_CORRECTED_BUILD_RECEIPT_20261205.json)
+  đã rehash khớp receipt; không đổi runtime hoặc rebuild khác cấu hình.
+- Software checkpoint3b85dd07 và candidate/review integration635785cc đã push,
+  fetch và xác minh trên origin/research/adaptive-tracking. Checkpoint chứa
+  báo cáo paired này được xuất bản sau review; xem Git log/remote cho SHA đó.
+- Giữ nguyên dirty root/worktree cũ, main và ekf. Không deploy production.
+
+**Còn lại:** owner signing/provisioning iOS và Physical Field Evaluation trên
+Android/iOS với wheel distance, independently counted steps và crossing times,
+background/lifecycle, native APIs, mixed-route totals, persistence/sync.
+Các kết quả vật lý vẫn **NOT_TESTED**. Calibration cá nhân tùy chọn phải tách
+khỏi final evaluation. Hai hạn chế tooling về strict seal-reader/null-distance
+diagnostics được review ghi riêng; cả hai run cụ thể đã được kiểm tra seal
+đầy đủ, không đổi scorer giữa cặp chạy.
+
+## Snapshot bàn giao trước khi tiếp tục (giữ nguyên bên dưới)
+
 Cập nhật: **2026-12-06 00:02 ICT** (2026-12-05 UTC).
 Đây là bản lưu đọc được của tiến độ làm việc; bản compact nội bộ của hội thoại
 không phải một file tự động trong repository. Đọc file này trước khi tiếp tục.

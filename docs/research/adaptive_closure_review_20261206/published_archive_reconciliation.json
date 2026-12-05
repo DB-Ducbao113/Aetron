@@ -1,0 +1,26 @@
+[
+  {
+    "id": "run-20261205T170834Z-2e356730a37e",
+    "archive_sha256": "850cb7593497f4a7f60bd602a6ce8f6f99c6275737369712bc5fb11e13d5531c",
+    "archive_file_n": 16,
+    "actual_file_n": 16,
+    "roster_matches": true,
+    "byte_mismatches": []
+  },
+  {
+    "id": "run-20261205T172300Z-aebdc2220382",
+    "archive_sha256": "ede6798d936171949a1bc596fc08a80b555d9ee76895ba3475f2e5203642e838",
+    "archive_file_n": 16,
+    "actual_file_n": 16,
+    "roster_matches": true,
+    "byte_mismatches": []
+  },
+  {
+    "id": "compare-20261205T172318Z-e39fb5dcb466",
+    "archive_sha256": "61891bcd6528a94eb46eadca3ff49cbfdc2070df9b93c423736e3784620a482b",
+    "archive_file_n": 9,
+    "actual_file_n": 9,
+    "roster_matches": true,
+    "byte_mismatches": []
+  }
+]

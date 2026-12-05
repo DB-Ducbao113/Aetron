@@ -1,0 +1,36 @@
+{
+  "base_commit": "635785cc6e697d87a9f5515d248506cdbb69b005",
+  "files_sha256": {
+    "docs/research/ADAPTIVE_CORRECTED_SYSTEM_BENCHMARK_20261206.md": "9b8f410611c0447a4ea5937d65a832d92ed95912b55b509cce96c41a80d18ae4",
+    "docs/research/ADAPTIVE_FIELD_EVALUATION.md": "7698e3bcb8a77dcf7d270f21c310647bda47dfe88dfc656c3a1985b4717e3ee8",
+    "docs/research/ADAPTIVE_TRACKING_CORRECTION_20261205.md": "93003c1cc6ca17841cf6702e32f835550b88725549bc5729b7a95ca791769176",
+    "docs/research/ADAPTIVE_TRACKING_HANDOFF_20261206.md": "addea3f9f69aaa8206663fe5f4682e9fb1cacffd687dc49dbbe927be1ea121c3",
+    "docs/research/AETRON_FINAL_RESEARCH_REPORT.md": "bde511dda2a2417c9b7de6d18d70c6a49b7a7f0609c813bd049a3f3cbf822de6",
+    "docs/research/ALGORITHM_PARAMETER_REGISTRY.md": "8ff81992689fcec3e1a6f7257ec270cc579a3d5de3413342275c6e9c9e281fdb",
+    "docs/research/FINAL_METHOD_EVIDENCE_MAP_20261205.md": "f9e9d75dcd8689b04e4f935df403455845ef8f6a6dbc620d914ec03df69477f7",
+    "docs/research/FINAL_SELECTED_ALGORITHMS.md": "6cf3b38aa4085cf9e50b36beb2990104beae5556275246db968763d9316600d8",
+    "docs/research/FINAL_TRACKING_ARCHITECTURE.md": "34cb32e765295989a637975b3091e868b339f1f4365e20cd9b5a6c385962b240",
+    "docs/research/MASTER_RESEARCH_PLAN.md": "ffe2951dc1f038a0510c755477c27859bca2c4b119583b6f44742484de118c08",
+    "docs/research/RESEARCH_EXECUTION_STATUS.md": "11318faaf09c22d7c4aaa4f2b8a11310db55b732e295d51e9364f42e464a23d7",
+    "docs/research/adaptive_corrected_paired_receipt_20261206.json": "18c96dc668bc86fe237adea7be46955aacf7dd9f899c2632a534a3c0e0266a7a",
+    "docs/research/adaptive_corrected_system_audit_20261206.json": "773dd24270e4129eca0e23234581c699d10de6afdbda6bf2e6b9e54dca959ecb",
+    "docs/research/adaptive_corrected_system_benchmark_20261206.json": "25e119e50dfd97b3e737eb11eebd3b4680b6a8efdd01abb785140add31791799",
+    "docs/research/final_system_benchmark_evidence/README.md": "97e29adef6cfbed270823414960d70b4182fa2f9401208d2a71d77babefc942c",
+    "docs/research/final_system_benchmark_evidence/compare-20261205T172318Z-e39fb5dcb466.tar.gz": "61891bcd6528a94eb46eadca3ff49cbfdc2070df9b93c423736e3784620a482b",
+    "docs/research/final_system_benchmark_evidence/run-20261205T170834Z-2e356730a37e.tar.gz": "850cb7593497f4a7f60bd602a6ce8f6f99c6275737369712bc5fb11e13d5531c",
+    "docs/research/final_system_benchmark_evidence/run-20261205T172300Z-aebdc2220382.tar.gz": "ede6798d936171949a1bc596fc08a80b555d9ee76895ba3475f2e5203642e838"
+  },
+  "observed_utc": "2026-12-05T17:26:00.762719+00:00",
+  "review_evidence_sha256": {
+    "baseline_seal_grid_audit.json": "0d31005bb8fcab356b7342098123e3e404fe703a94bb9a4d0a8dcc53faa6e0b8",
+    "candidate_seal_grid_audit.json": "234a7cd65264a83f0dc17118b25a04f9726b17b5f3f2fd1fc41badcf173c2c26",
+    "final_identity_recheck.json": "8a0471674c69099527efb03072b1826db0ac96fc192860884abca1833289462e",
+    "final_receipt_build_hash_reconciliation.json": "3973cc69c2ae4754c974243ccffedac44011c1a7df646dbba72a32f399c500da",
+    "initial_identity_observation.json": "f69570184fc60f07a8bbf91cba426ad05430db51b54da08bbd0a6a4feeb04c4e",
+    "paired_independent_arithmetic_audit.json": "962c0a031abcf7cd1f2ed6683ddc6268c2f5ef18517870c187d471ad70cf3b54",
+    "paired_metadata_and_comparison_seal_audit.json": "ae629340fbdca746e798dbd2bf3e0177a0477b7f3c79415419b9a68dc5a4bf92",
+    "protocol_expected_roster.json": "06d5524177e96021c7e7df6e412033968a28d5a722c0458fbfa145149644685b",
+    "published_archive_reconciliation.json": "27fc5d51f21e64143b191ecbe5584998f182843c3d6a12d0db453357356f77d6"
+  },
+  "reviewer_primary_source_changes": false
+}

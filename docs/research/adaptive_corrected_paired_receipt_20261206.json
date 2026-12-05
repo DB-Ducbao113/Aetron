@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "status": "COMPLETED_SCOPED_PAIRED_EVALUATION",
+  "designation": "EXPOSED_DEVELOPMENT",
+  "runtime_commit": "9c7800d2e77475b801787752f089a97a8a2af6f7",
+  "baseline_commit": "74b190edf61bbd0d5612387dfbf68cede61d1efa",
+  "candidate_run": "run-20261205T170834Z-2e356730a37e",
+  "baseline_run": "run-20261205T172300Z-aebdc2220382",
+  "comparison": "compare-20261205T172318Z-e39fb5dcb466",
+  "source_units_per_run": 914,
+  "module_attempts_per_run": 6398,
+  "status_counts_per_run": {
+    "EVALUATED": 1328,
+    "NOT_SUPPORTED": 5070
+  },
+  "methodology_hash": "82ca242119defba87da15f2aac807379771c64fd5b0045274dd70dc7c453818b",
+  "scoring_source_sha256": "263aea9fb5081589f0ffb986c773c0f4f63588080a8bb6b40377f64358aac046",
+  "dataset_manifest_hash": "d5493c8122b70cd45cd8667885cee51a1548c2c158a8550ece9caaba8ee3d3b8",
+  "source_run_sha256": {
+    "run-20261205T170834Z-2e356730a37e": "ad44181b0577bf765936723f7c7a007142f6830972985d64ed880c39e78195cb",
+    "run-20261205T172300Z-aebdc2220382": "7e9a4c3642394ec8e4eef12ff01f8894416c49676dadaf1748615330f086a328"
+  },
+  "archives": {
+    "run-20261205T170834Z-2e356730a37e": {
+      "path": "docs/research/final_system_benchmark_evidence/run-20261205T170834Z-2e356730a37e.tar.gz",
+      "sha256": "850cb7593497f4a7f60bd602a6ce8f6f99c6275737369712bc5fb11e13d5531c",
+      "sealed_files": 16,
+      "round_trip_seal_verified": true
+    },
+    "run-20261205T172300Z-aebdc2220382": {
+      "path": "docs/research/final_system_benchmark_evidence/run-20261205T172300Z-aebdc2220382.tar.gz",
+      "sha256": "ede6798d936171949a1bc596fc08a80b555d9ee76895ba3475f2e5203642e838",
+      "sealed_files": 16,
+      "round_trip_seal_verified": true
+    },
+    "compare-20261205T172318Z-e39fb5dcb466": {
+      "path": "docs/research/final_system_benchmark_evidence/compare-20261205T172318Z-e39fb5dcb466.tar.gz",
+      "sha256": "61891bcd6528a94eb46eadca3ff49cbfdc2070df9b93c423736e3784620a482b",
+      "sealed_files": 9,
+      "round_trip_seal_verified": true
+    }
+  },
+  "summary": "docs/research/adaptive_corrected_system_benchmark_20261206.json",
+  "summary_sha256": "25e119e50dfd97b3e737eb11eebd3b4680b6a8efdd01abb785140add31791799",
+  "audit": "docs/research/adaptive_corrected_system_audit_20261206.json",
+  "audit_sha256": "773dd24270e4129eca0e23234581c699d10de6afdbda6bf2e6b9e54dca959ecb",
+  "physical_evaluation": "NOT_TESTED",
+  "production_deployment": "NOT_PERFORMED",
+  "limitations": [
+    "Existing independently identity-checked concurrent executions reused after complete sealing; interrupted correction logs remain partial and unaccepted.",
+    "914 coverage rows per run are operational diagnostics, not independent accuracy trials.",
+    "Baseline74 domain bridge lacks historical Record exclusive ledger.",
+    "Walking distance regression and all unsupported endpoints retained.",
+    "ADVIO development overlap and high pooled Uncertain rate explicitly reported.",
+    "Physical phones/independent distance, step and crossing references and owner iOS signing still required."
+  ]
+}

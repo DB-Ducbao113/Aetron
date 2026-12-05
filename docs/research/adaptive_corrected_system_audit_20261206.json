@@ -1,0 +1,234 @@
+{
+  "build_artifacts_reverified": {
+    "android_apk_sha256": "f82fe90292513351807e58b98423ab93192070f6c4a75f6a9105676f9bbc233f",
+    "ios_bundle_file_count": 183,
+    "ios_unsigned_tree_sha256": "de5a7538d83caa0520d3a4a0a8b638e9ebf809b689c1415c8ce086c079cdbe0e"
+  },
+  "runs": {
+    "baseline": {
+      "complete_seal_artifacts": 15,
+      "confirmed_duplicate_metres_on_supported_sessions": null,
+      "duplicate_custody_supported_sessions": 0,
+      "duplicate_custody_unknown_sessions": 914,
+      "environment_group_accuracy": 0.0,
+      "environment_group_uncertain_rate": 1.0,
+      "environment_pooled": {
+        "accuracy": 0.0,
+        "confusion": {
+          "indoor": {
+            "indoor": 0,
+            "outdoor": 0,
+            "uncertain": 930127
+          },
+          "outdoor": {
+            "indoor": 0,
+            "outdoor": 0,
+            "uncertain": 578433
+          }
+        },
+        "coverage": 0.0,
+        "evaluated_recording_n": 183,
+        "matched_n": 0,
+        "recording_n": 183,
+        "reference_coverage": 0.0,
+        "reference_n": 1508560,
+        "status_counts": {
+          "EVALUATED": 183
+        },
+        "support": 1508560
+      },
+      "environment_pooled_per_class": {
+        "indoor": {
+          "f1": 0.0,
+          "fn": 930127,
+          "fp": 0,
+          "precision": null,
+          "recall": 0.0,
+          "support": 930127,
+          "tp": 0
+        },
+        "outdoor": {
+          "f1": 0.0,
+          "fn": 578433,
+          "fp": 0,
+          "precision": null,
+          "recall": 0.0,
+          "support": 578433,
+          "tp": 0
+        }
+      },
+      "nantes": {
+        "accepted_and_rejected_n": 0,
+        "backward_timestamp_n": 0,
+        "confirmed_duplicate_distance_m": null,
+        "credited_intervals_checked_n": 0,
+        "distance_decrease_n": 0,
+        "duplicate_timestamp_n": 2,
+        "engine_coverage": {
+          "gps_accepted": 315,
+          "gps_rejected": 114,
+          "pause_events": 0,
+          "sample_count": 834,
+          "scope": "actual_aetron_domain_services_without_mobile_os"
+        },
+        "engine_coverage_present": true,
+        "engine_diagnostics_present": true,
+        "explicitly_unavailable_source_n": 0,
+        "explicitly_unavailable_sources": {},
+        "invalid_distance_n": 0,
+        "missing_or_uncertain_source_n": 0,
+        "missing_timestamp_n": 0,
+        "same_timestamp_distance_gain_m": 2.1321646358673547,
+        "same_timestamp_distance_gain_n": 2,
+        "sample_n": 834,
+        "source_change_n": 0,
+        "suspected_duplicate_distance_m": null,
+        "unverified_distance_gain_n": 303
+      },
+      "operational_counts": {
+        "accepted_and_rejected_n": 0,
+        "backward_timestamp_n": 0,
+        "credited_intervals_checked_n": 0,
+        "distance_decrease_n": 0,
+        "explicitly_unavailable_source_n": 0,
+        "same_timestamp_distance_gain_m": 2.1321646358673547,
+        "same_timestamp_distance_gain_n": 2,
+        "source_change_n": 226,
+        "unverified_distance_gain_n": 43609
+      },
+      "outdoor_by_activity": {
+        "cycling": {
+          "bias_m": -5.012898587092597,
+          "mae_m": 20.109541553047233,
+          "mape_pct": 12.498258776838856
+        },
+        "running": {
+          "bias_m": null,
+          "mae_m": null,
+          "mape_pct": null
+        },
+        "walking": {
+          "bias_m": -20.735408743087504,
+          "mae_m": 38.71742934606853,
+          "mape_pct": 9.529405114808322
+        }
+      },
+      "run_id": "run-20261205T172300Z-aebdc2220382",
+      "run_json_sha256": "7e9a4c3642394ec8e4eef12ff01f8894416c49676dadaf1748615330f086a328"
+    },
+    "candidate": {
+      "complete_seal_artifacts": 15,
+      "confirmed_duplicate_metres_on_supported_sessions": 0,
+      "duplicate_custody_supported_sessions": 230,
+      "duplicate_custody_unknown_sessions": 684,
+      "environment_group_accuracy": 0.28930518156189833,
+      "environment_group_uncertain_rate": 0.7026788503556953,
+      "environment_pooled": {
+        "accuracy": 0.00133571087659755,
+        "confusion": {
+          "indoor": {
+            "indoor": 356,
+            "outdoor": 13,
+            "uncertain": 929758
+          },
+          "outdoor": {
+            "indoor": 136,
+            "outdoor": 1659,
+            "uncertain": 576638
+          }
+        },
+        "coverage": 0.0014344805642466988,
+        "evaluated_recording_n": 183,
+        "matched_n": 2164,
+        "recording_n": 183,
+        "reference_coverage": 0.0014344805642466988,
+        "reference_n": 1508560,
+        "status_counts": {
+          "EVALUATED": 183
+        },
+        "support": 1508560
+      },
+      "environment_pooled_per_class": {
+        "indoor": {
+          "f1": 0.0007650821657412969,
+          "fn": 929771,
+          "fp": 136,
+          "precision": 0.7235772357723578,
+          "recall": 0.00038274343181092475,
+          "support": 930127,
+          "tp": 356
+        },
+        "outdoor": {
+          "f1": 0.005719654200532662,
+          "fn": 576774,
+          "fp": 13,
+          "precision": 0.9922248803827751,
+          "recall": 0.0028680936253636983,
+          "support": 578433,
+          "tp": 1659
+        }
+      },
+      "nantes": {
+        "accepted_and_rejected_n": 0,
+        "backward_timestamp_n": 0,
+        "confirmed_duplicate_distance_m": 0.0,
+        "credited_intervals_checked_n": 292,
+        "distance_decrease_n": 0,
+        "duplicate_timestamp_n": 2,
+        "engine_coverage": {
+          "gps_accepted": 305,
+          "gps_rejected": 124,
+          "pause_events": 0,
+          "sample_count": 834,
+          "scope": "actual_aetron_domain_services_without_mobile_os"
+        },
+        "engine_coverage_present": true,
+        "engine_diagnostics_present": true,
+        "explicitly_unavailable_source_n": 0,
+        "explicitly_unavailable_sources": {},
+        "invalid_distance_n": 0,
+        "missing_or_uncertain_source_n": 0,
+        "missing_timestamp_n": 0,
+        "same_timestamp_distance_gain_m": 2.1329555475202255,
+        "same_timestamp_distance_gain_n": 2,
+        "sample_n": 834,
+        "source_change_n": 24,
+        "suspected_duplicate_distance_m": null,
+        "unverified_distance_gain_n": 0
+      },
+      "operational_counts": {
+        "accepted_and_rejected_n": 0,
+        "backward_timestamp_n": 0,
+        "credited_intervals_checked_n": 58390,
+        "distance_decrease_n": 0,
+        "explicitly_unavailable_source_n": 0,
+        "same_timestamp_distance_gain_m": 2.1329555475202255,
+        "same_timestamp_distance_gain_n": 2,
+        "source_change_n": 2309,
+        "unverified_distance_gain_n": 0
+      },
+      "outdoor_by_activity": {
+        "cycling": {
+          "bias_m": -5.012898587092591,
+          "mae_m": 20.10954155304723,
+          "mape_pct": 12.498258776838854
+        },
+        "running": {
+          "bias_m": null,
+          "mae_m": null,
+          "mape_pct": null
+        },
+        "walking": {
+          "bias_m": -31.351385693467897,
+          "mae_m": 47.48995846361095,
+          "mape_pct": 11.531127277248274
+        }
+      },
+      "run_id": "run-20261205T170834Z-2e356730a37e",
+      "run_json_sha256": "ad44181b0577bf765936723f7c7a007142f6830972985d64ed880c39e78195cb"
+    }
+  },
+  "schema_version": 1,
+  "scope": "Descriptive sealed-output audit; no new engine/scorer or physical evidence",
+  "summary": "adaptive_corrected_system_benchmark_20261206.json"
+}

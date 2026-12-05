@@ -1,0 +1,3760 @@
+{
+  "aggregation": "mean within physical group, then equal dataset means; RMSE is sqrt of weighted mean squared error; pooled confusion is descriptive epochs only",
+  "baseline": {
+    "attempted_module_units": 6398,
+    "benchmark_version": "1.2.0",
+    "configuration_hash": "d9499a984b124f7639635c1c384d695d7412196cfa6a1ae5dc32767e8335486c",
+    "coverage": [
+      {
+        "attempted_units": 56,
+        "dataset_id": "advio",
+        "evaluated_units": 16,
+        "failed_units": 0,
+        "not_supported_units": 40,
+        "not_tested_units": 0,
+        "unavailable_units": 0
+      },
+      {
+        "attempted_units": 1421,
+        "dataset_id": "caramaschi",
+        "evaluated_units": 401,
+        "failed_units": 0,
+        "not_supported_units": 1020,
+        "not_tested_units": 0,
+        "unavailable_units": 0
+      },
+      {
+        "attempted_units": 595,
+        "dataset_id": "ciod",
+        "evaluated_units": 170,
+        "failed_units": 0,
+        "not_supported_units": 425,
+        "not_tested_units": 0,
+        "unavailable_units": 0
+      },
+      {
+        "attempted_units": 3024,
+        "dataset_id": "fitrec-raw-prefix",
+        "evaluated_units": 432,
+        "failed_units": 0,
+        "not_supported_units": 2592,
+        "not_tested_units": 0,
+        "unavailable_units": 0
+      },
+      {
+        "attempted_units": 364,
+        "dataset_id": "har-pmd",
+        "evaluated_units": 104,
+        "failed_units": 0,
+        "not_supported_units": 260,
+        "not_tested_units": 0,
+        "unavailable_units": 0
+      },
+      {
+        "attempted_units": 21,
+        "dataset_id": "hervanta",
+        "evaluated_units": 6,
+        "failed_units": 0,
+        "not_supported_units": 15,
+        "not_tested_units": 0,
+        "unavailable_units": 0
+      },
+      {
+        "attempted_units": 7,
+        "dataset_id": "nantes-mixed",
+        "evaluated_units": 1,
+        "failed_units": 0,
+        "not_supported_units": 6,
+        "not_tested_units": 0,
+        "unavailable_units": 0
+      },
+      {
+        "attempted_units": 84,
+        "dataset_id": "oxford-wpd",
+        "evaluated_units": 18,
+        "failed_units": 0,
+        "not_supported_units": 66,
+        "not_tested_units": 0,
+        "unavailable_units": 0
+      },
+      {
+        "attempted_units": 616,
+        "dataset_id": "shl-running",
+        "evaluated_units": 126,
+        "failed_units": 0,
+        "not_supported_units": 490,
+        "not_tested_units": 0,
+        "unavailable_units": 0
+      },
+      {
+        "attempted_units": 98,
+        "dataset_id": "tu-wien-cycling",
+        "evaluated_units": 28,
+        "failed_units": 0,
+        "not_supported_units": 70,
+        "not_tested_units": 0,
+        "unavailable_units": 0
+      },
+      {
+        "attempted_units": 70,
+        "dataset_id": "tu-wien-walking",
+        "evaluated_units": 20,
+        "failed_units": 0,
+        "not_supported_units": 50,
+        "not_tested_units": 0,
+        "unavailable_units": 0
+      },
+      {
+        "attempted_units": 42,
+        "dataset_id": "uliss-existing",
+        "evaluated_units": 6,
+        "failed_units": 0,
+        "not_supported_units": 36,
+        "not_tested_units": 0,
+        "unavailable_units": 0
+      }
+    ],
+    "dataset_manifest_hash": "d5493c8122b70cd45cd8667885cee51a1548c2c158a8550ece9caaba8ee3d3b8",
+    "datasets": {
+      "advio": {
+        "gps_observations": {
+          "gps_accepted": 0,
+          "gps_rejected": 0
+        },
+        "modules": {
+          "coverage": {
+            "status_counts": {
+              "EVALUATED": 8
+            }
+          },
+          "environment": {
+            "accuracy_physical_groups": 8,
+            "coverage_physical_groups": 8,
+            "group_mean_accuracy": 0.0,
+            "group_mean_coverage": 0.0,
+            "group_mean_macro_f1": 0.0,
+            "group_mean_observation_coverage": 1.0,
+            "group_mean_uncertain_rate": 1.0,
+            "macro_f1_physical_groups": 8,
+            "observation_coverage_physical_groups": 8,
+            "pooled_reference_epochs": {
+              "accuracy": 0.0,
+              "confusion": {
+                "indoor": {
+                  "indoor": 0,
+                  "outdoor": 0,
+                  "uncertain": 406
+                },
+                "outdoor": {
+                  "indoor": 0,
+                  "outdoor": 0,
+                  "uncertain": 1213
+                }
+              },
+              "coverage": 0.0,
+              "evaluated_recording_n": 8,
+              "matched_n": 0,
+              "recording_n": 8,
+              "reference_coverage": 0.0,
+              "reference_n": 1619,
+              "status_counts": {
+                "EVALUATED": 8
+              },
+              "support": 1619
+            },
+            "status_counts": {
+              "EVALUATED": 8
+            }
+          },
+          "indoor": {
+            "status_counts": {
+              "NOT_SUPPORTED": 8
+            }
+          },
+          "outdoor": {
+            "distance": {
+              "attempted_units": 8,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 8
+            }
+          },
+          "stationary": {
+            "distance": {
+              "attempted_units": 8,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 8
+            }
+          },
+          "steps": {
+            "status_counts": {
+              "NOT_SUPPORTED": 8
+            },
+            "steps": {
+              "attempted_units": 8,
+              "bias_steps": null,
+              "bias_steps_datasets": 0,
+              "bias_steps_physical_groups": 0,
+              "mae_steps": null,
+              "mae_steps_datasets": 0,
+              "mae_steps_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_physical_groups": 0,
+              "rmse_steps": null,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            }
+          },
+          "switching": {
+            "status_counts": {
+              "NOT_SUPPORTED": 8
+            }
+          }
+        },
+        "observational_diagnostics": {
+          "backward_timestamp_n": 0,
+          "distance_decrease_n": 0,
+          "explicitly_unavailable_source_n": 0,
+          "invalid_distance_n": 1619,
+          "same_timestamp_distance_gain_m": 0,
+          "same_timestamp_distance_gain_n": 0,
+          "sample_n": 1619,
+          "source_change_n": 0
+        },
+        "physical_source_ownership_accuracy": "NOT_SUPPORTED",
+        "source_units": 8
+      },
+      "caramaschi": {
+        "gps_observations": {
+          "gps_accepted": 55245,
+          "gps_rejected": 4375
+        },
+        "modules": {
+          "coverage": {
+            "status_counts": {
+              "EVALUATED": 203
+            }
+          },
+          "environment": {
+            "accuracy_physical_groups": 0,
+            "coverage_physical_groups": 0,
+            "group_mean_accuracy": null,
+            "group_mean_coverage": null,
+            "group_mean_macro_f1": null,
+            "group_mean_observation_coverage": null,
+            "group_mean_uncertain_rate": null,
+            "macro_f1_physical_groups": 0,
+            "observation_coverage_physical_groups": 0,
+            "pooled_reference_epochs": {},
+            "status_counts": {
+              "NOT_SUPPORTED": 203
+            }
+          },
+          "indoor": {
+            "status_counts": {
+              "NOT_SUPPORTED": 203
+            }
+          },
+          "outdoor": {
+            "distance": {
+              "attempted_units": 203,
+              "bias_m": -49.852849238652794,
+              "bias_m_datasets": 1,
+              "bias_m_physical_groups": 198,
+              "mae_m": 68.90080567978298,
+              "mae_m_datasets": 1,
+              "mae_m_physical_groups": 198,
+              "mape_pct": 16.561496610064605,
+              "mape_pct_datasets": 1,
+              "mape_pct_physical_groups": 198,
+              "rmse_m": 117.05535903405509,
+              "rmse_physical_groups": 198,
+              "status": "EVALUATED",
+              "supported_units": 198
+            },
+            "status_counts": {
+              "EVALUATED": 198,
+              "NOT_SUPPORTED": 5
+            }
+          },
+          "stationary": {
+            "distance": {
+              "attempted_units": 203,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 203
+            }
+          },
+          "steps": {
+            "status_counts": {
+              "NOT_SUPPORTED": 203
+            },
+            "steps": {
+              "attempted_units": 203,
+              "bias_steps": null,
+              "bias_steps_datasets": 0,
+              "bias_steps_physical_groups": 0,
+              "mae_steps": null,
+              "mae_steps_datasets": 0,
+              "mae_steps_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_physical_groups": 0,
+              "rmse_steps": null,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            }
+          },
+          "switching": {
+            "status_counts": {
+              "NOT_SUPPORTED": 203
+            }
+          }
+        },
+        "observational_diagnostics": {
+          "backward_timestamp_n": 0,
+          "distance_decrease_n": 0,
+          "explicitly_unavailable_source_n": 0,
+          "invalid_distance_n": 3325279,
+          "same_timestamp_distance_gain_m": 0,
+          "same_timestamp_distance_gain_n": 0,
+          "sample_n": 3459687,
+          "source_change_n": 138
+        },
+        "physical_source_ownership_accuracy": "NOT_SUPPORTED",
+        "source_units": 203
+      },
+      "ciod": {
+        "gps_observations": {
+          "gps_accepted": 0,
+          "gps_rejected": 0
+        },
+        "modules": {
+          "coverage": {
+            "status_counts": {
+              "EVALUATED": 85
+            }
+          },
+          "environment": {
+            "accuracy_physical_groups": 85,
+            "coverage_physical_groups": 85,
+            "group_mean_accuracy": 0.0,
+            "group_mean_coverage": 0.0,
+            "group_mean_macro_f1": 0.0,
+            "group_mean_observation_coverage": 1.0,
+            "group_mean_uncertain_rate": 1.0,
+            "macro_f1_physical_groups": 85,
+            "observation_coverage_physical_groups": 85,
+            "pooled_reference_epochs": {
+              "accuracy": 0.0,
+              "confusion": {
+                "indoor": {
+                  "indoor": 0,
+                  "outdoor": 0,
+                  "uncertain": 913917
+                },
+                "outdoor": {
+                  "indoor": 0,
+                  "outdoor": 0,
+                  "uncertain": 559370
+                }
+              },
+              "coverage": 0.0,
+              "evaluated_recording_n": 85,
+              "matched_n": 0,
+              "recording_n": 85,
+              "reference_coverage": 0.0,
+              "reference_n": 1473287,
+              "status_counts": {
+                "EVALUATED": 85
+              },
+              "support": 1473287
+            },
+            "status_counts": {
+              "EVALUATED": 85
+            }
+          },
+          "indoor": {
+            "status_counts": {
+              "NOT_SUPPORTED": 85
+            }
+          },
+          "outdoor": {
+            "distance": {
+              "attempted_units": 85,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 85
+            }
+          },
+          "stationary": {
+            "distance": {
+              "attempted_units": 85,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 85
+            }
+          },
+          "steps": {
+            "status_counts": {
+              "NOT_SUPPORTED": 85
+            },
+            "steps": {
+              "attempted_units": 85,
+              "bias_steps": null,
+              "bias_steps_datasets": 0,
+              "bias_steps_physical_groups": 0,
+              "mae_steps": null,
+              "mae_steps_datasets": 0,
+              "mae_steps_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_physical_groups": 0,
+              "rmse_steps": null,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            }
+          },
+          "switching": {
+            "status_counts": {
+              "NOT_SUPPORTED": 85
+            }
+          }
+        },
+        "observational_diagnostics": {
+          "backward_timestamp_n": 0,
+          "distance_decrease_n": 0,
+          "explicitly_unavailable_source_n": 0,
+          "invalid_distance_n": 1473287,
+          "same_timestamp_distance_gain_m": 0,
+          "same_timestamp_distance_gain_n": 0,
+          "sample_n": 1473287,
+          "source_change_n": 0
+        },
+        "physical_source_ownership_accuracy": "NOT_SUPPORTED",
+        "source_units": 85
+      },
+      "fitrec-raw-prefix": {
+        "gps_observations": {
+          "gps_accepted": 0,
+          "gps_rejected": 203461
+        },
+        "modules": {
+          "coverage": {
+            "status_counts": {
+              "EVALUATED": 432
+            }
+          },
+          "environment": {
+            "accuracy_physical_groups": 0,
+            "coverage_physical_groups": 0,
+            "group_mean_accuracy": null,
+            "group_mean_coverage": null,
+            "group_mean_macro_f1": null,
+            "group_mean_observation_coverage": null,
+            "group_mean_uncertain_rate": null,
+            "macro_f1_physical_groups": 0,
+            "observation_coverage_physical_groups": 0,
+            "pooled_reference_epochs": {},
+            "status_counts": {
+              "NOT_SUPPORTED": 432
+            }
+          },
+          "indoor": {
+            "status_counts": {
+              "NOT_SUPPORTED": 432
+            }
+          },
+          "outdoor": {
+            "distance": {
+              "attempted_units": 432,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 432
+            }
+          },
+          "stationary": {
+            "distance": {
+              "attempted_units": 432,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 432
+            }
+          },
+          "steps": {
+            "status_counts": {
+              "NOT_SUPPORTED": 432
+            },
+            "steps": {
+              "attempted_units": 432,
+              "bias_steps": null,
+              "bias_steps_datasets": 0,
+              "bias_steps_physical_groups": 0,
+              "mae_steps": null,
+              "mae_steps_datasets": 0,
+              "mae_steps_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_physical_groups": 0,
+              "rmse_steps": null,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            }
+          },
+          "switching": {
+            "status_counts": {
+              "NOT_SUPPORTED": 432
+            }
+          }
+        },
+        "observational_diagnostics": {
+          "backward_timestamp_n": 0,
+          "distance_decrease_n": 0,
+          "explicitly_unavailable_source_n": 0,
+          "invalid_distance_n": 0,
+          "same_timestamp_distance_gain_m": 0,
+          "same_timestamp_distance_gain_n": 0,
+          "sample_n": 203461,
+          "source_change_n": 0
+        },
+        "physical_source_ownership_accuracy": "NOT_SUPPORTED",
+        "source_units": 432
+      },
+      "har-pmd": {
+        "gps_observations": {
+          "gps_accepted": 0,
+          "gps_rejected": 0
+        },
+        "modules": {
+          "coverage": {
+            "status_counts": {
+              "EVALUATED": 52
+            }
+          },
+          "environment": {
+            "accuracy_physical_groups": 52,
+            "coverage_physical_groups": 52,
+            "group_mean_accuracy": 0.0,
+            "group_mean_coverage": 0.0,
+            "group_mean_macro_f1": 0.0,
+            "group_mean_observation_coverage": 1.0,
+            "group_mean_uncertain_rate": 1.0,
+            "macro_f1_physical_groups": 52,
+            "observation_coverage_physical_groups": 52,
+            "pooled_reference_epochs": {
+              "accuracy": 0.0,
+              "confusion": {
+                "indoor": {
+                  "indoor": 0,
+                  "outdoor": 0,
+                  "uncertain": 15624
+                },
+                "outdoor": {
+                  "indoor": 0,
+                  "outdoor": 0,
+                  "uncertain": 15626
+                }
+              },
+              "coverage": 0.0,
+              "evaluated_recording_n": 52,
+              "matched_n": 0,
+              "recording_n": 52,
+              "reference_coverage": 0.0,
+              "reference_n": 31250,
+              "status_counts": {
+                "EVALUATED": 52
+              },
+              "support": 31250
+            },
+            "status_counts": {
+              "EVALUATED": 52
+            }
+          },
+          "indoor": {
+            "status_counts": {
+              "NOT_SUPPORTED": 52
+            }
+          },
+          "outdoor": {
+            "distance": {
+              "attempted_units": 52,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 52
+            }
+          },
+          "stationary": {
+            "distance": {
+              "attempted_units": 52,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 52
+            }
+          },
+          "steps": {
+            "status_counts": {
+              "NOT_SUPPORTED": 52
+            },
+            "steps": {
+              "attempted_units": 52,
+              "bias_steps": null,
+              "bias_steps_datasets": 0,
+              "bias_steps_physical_groups": 0,
+              "mae_steps": null,
+              "mae_steps_datasets": 0,
+              "mae_steps_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_physical_groups": 0,
+              "rmse_steps": null,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            }
+          },
+          "switching": {
+            "status_counts": {
+              "NOT_SUPPORTED": 52
+            }
+          }
+        },
+        "observational_diagnostics": {
+          "backward_timestamp_n": 0,
+          "distance_decrease_n": 0,
+          "explicitly_unavailable_source_n": 0,
+          "invalid_distance_n": 31250,
+          "same_timestamp_distance_gain_m": 0,
+          "same_timestamp_distance_gain_n": 0,
+          "sample_n": 31250,
+          "source_change_n": 0
+        },
+        "physical_source_ownership_accuracy": "NOT_SUPPORTED",
+        "source_units": 52
+      },
+      "hervanta": {
+        "gps_observations": {
+          "gps_accepted": 18,
+          "gps_rejected": 171
+        },
+        "modules": {
+          "coverage": {
+            "status_counts": {
+              "EVALUATED": 3
+            }
+          },
+          "environment": {
+            "accuracy_physical_groups": 0,
+            "coverage_physical_groups": 0,
+            "group_mean_accuracy": null,
+            "group_mean_coverage": null,
+            "group_mean_macro_f1": null,
+            "group_mean_observation_coverage": null,
+            "group_mean_uncertain_rate": null,
+            "macro_f1_physical_groups": 0,
+            "observation_coverage_physical_groups": 0,
+            "pooled_reference_epochs": {},
+            "status_counts": {
+              "NOT_SUPPORTED": 3
+            }
+          },
+          "indoor": {
+            "status_counts": {
+              "NOT_SUPPORTED": 3
+            }
+          },
+          "outdoor": {
+            "distance": {
+              "attempted_units": 3,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "reference_tiers": {
+              "publisher_open_sky_static_s1": {
+                "attempted_units": 3,
+                "bias_m": null,
+                "bias_m_datasets": 0,
+                "bias_m_physical_groups": 0,
+                "mae_m": null,
+                "mae_m_datasets": 0,
+                "mae_m_physical_groups": 0,
+                "mape_pct": null,
+                "mape_pct_datasets": 0,
+                "mape_pct_physical_groups": 0,
+                "rmse_m": null,
+                "rmse_physical_groups": 0,
+                "status": "NOT_SUPPORTED",
+                "supported_units": 0
+              }
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 3
+            }
+          },
+          "stationary": {
+            "distance": {
+              "attempted_units": 3,
+              "bias_m": 2.6758303321196086,
+              "bias_m_datasets": 1,
+              "bias_m_physical_groups": 3,
+              "mae_m": 2.6758303321196086,
+              "mae_m_datasets": 1,
+              "mae_m_physical_groups": 3,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": 3.256752397507756,
+              "rmse_physical_groups": 3,
+              "status": "EVALUATED",
+              "supported_units": 3
+            },
+            "reference_tiers": {
+              "publisher_open_sky_static_s1": {
+                "attempted_units": 3,
+                "bias_m": 2.6758303321196086,
+                "bias_m_datasets": 1,
+                "bias_m_physical_groups": 3,
+                "mae_m": 2.6758303321196086,
+                "mae_m_datasets": 1,
+                "mae_m_physical_groups": 3,
+                "mape_pct": null,
+                "mape_pct_datasets": 0,
+                "mape_pct_physical_groups": 0,
+                "rmse_m": 3.256752397507756,
+                "rmse_physical_groups": 3,
+                "status": "EVALUATED",
+                "supported_units": 3
+              }
+            },
+            "status_counts": {
+              "EVALUATED": 3
+            }
+          },
+          "steps": {
+            "status_counts": {
+              "NOT_SUPPORTED": 3
+            },
+            "steps": {
+              "attempted_units": 3,
+              "bias_steps": null,
+              "bias_steps_datasets": 0,
+              "bias_steps_physical_groups": 0,
+              "mae_steps": null,
+              "mae_steps_datasets": 0,
+              "mae_steps_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_physical_groups": 0,
+              "rmse_steps": null,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            }
+          },
+          "switching": {
+            "status_counts": {
+              "NOT_SUPPORTED": 3
+            }
+          }
+        },
+        "observational_diagnostics": {
+          "backward_timestamp_n": 0,
+          "distance_decrease_n": 0,
+          "explicitly_unavailable_source_n": 0,
+          "invalid_distance_n": 0,
+          "same_timestamp_distance_gain_m": 0,
+          "same_timestamp_distance_gain_n": 0,
+          "sample_n": 189,
+          "source_change_n": 0
+        },
+        "physical_source_ownership_accuracy": "NOT_SUPPORTED",
+        "source_units": 3
+      },
+      "nantes-mixed": {
+        "gps_observations": {
+          "gps_accepted": 315,
+          "gps_rejected": 114
+        },
+        "modules": {
+          "coverage": {
+            "status_counts": {
+              "EVALUATED": 1
+            }
+          },
+          "environment": {
+            "accuracy_physical_groups": 0,
+            "coverage_physical_groups": 0,
+            "group_mean_accuracy": null,
+            "group_mean_coverage": null,
+            "group_mean_macro_f1": null,
+            "group_mean_observation_coverage": null,
+            "group_mean_uncertain_rate": null,
+            "macro_f1_physical_groups": 0,
+            "observation_coverage_physical_groups": 0,
+            "pooled_reference_epochs": {},
+            "status_counts": {
+              "NOT_SUPPORTED": 1
+            }
+          },
+          "indoor": {
+            "status_counts": {
+              "NOT_SUPPORTED": 1
+            }
+          },
+          "outdoor": {
+            "distance": {
+              "attempted_units": 1,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 1
+            }
+          },
+          "stationary": {
+            "distance": {
+              "attempted_units": 1,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 1
+            }
+          },
+          "steps": {
+            "status_counts": {
+              "NOT_SUPPORTED": 1
+            },
+            "steps": {
+              "attempted_units": 1,
+              "bias_steps": null,
+              "bias_steps_datasets": 0,
+              "bias_steps_physical_groups": 0,
+              "mae_steps": null,
+              "mae_steps_datasets": 0,
+              "mae_steps_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_physical_groups": 0,
+              "rmse_steps": null,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            }
+          },
+          "switching": {
+            "status_counts": {
+              "NOT_SUPPORTED": 1
+            }
+          }
+        },
+        "observational_diagnostics": {
+          "backward_timestamp_n": 0,
+          "distance_decrease_n": 0,
+          "explicitly_unavailable_source_n": 0,
+          "invalid_distance_n": 0,
+          "same_timestamp_distance_gain_m": 2.1321646358673547,
+          "same_timestamp_distance_gain_n": 2,
+          "sample_n": 834,
+          "source_change_n": 0
+        },
+        "physical_source_ownership_accuracy": "NOT_SUPPORTED",
+        "source_units": 1
+      },
+      "oxford-wpd": {
+        "gps_observations": {
+          "gps_accepted": 0,
+          "gps_rejected": 0
+        },
+        "modules": {
+          "coverage": {
+            "status_counts": {
+              "EVALUATED": 12
+            }
+          },
+          "environment": {
+            "accuracy_physical_groups": 0,
+            "coverage_physical_groups": 0,
+            "group_mean_accuracy": null,
+            "group_mean_coverage": null,
+            "group_mean_macro_f1": null,
+            "group_mean_observation_coverage": null,
+            "group_mean_uncertain_rate": null,
+            "macro_f1_physical_groups": 0,
+            "observation_coverage_physical_groups": 0,
+            "pooled_reference_epochs": {},
+            "status_counts": {
+              "NOT_SUPPORTED": 12
+            }
+          },
+          "indoor": {
+            "status_counts": {
+              "NOT_SUPPORTED": 12
+            }
+          },
+          "outdoor": {
+            "distance": {
+              "attempted_units": 12,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 12
+            }
+          },
+          "stationary": {
+            "distance": {
+              "attempted_units": 12,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 12
+            }
+          },
+          "steps": {
+            "status_counts": {
+              "EVALUATED": 6,
+              "NOT_SUPPORTED": 6
+            },
+            "steps": {
+              "attempted_units": 12,
+              "bias_steps": 0.0,
+              "bias_steps_datasets": 1,
+              "bias_steps_physical_groups": 1,
+              "mae_steps": 3.3333333333333335,
+              "mae_steps_datasets": 1,
+              "mae_steps_physical_groups": 1,
+              "mape_pct": 0.9701609745923566,
+              "mape_pct_datasets": 1,
+              "mape_pct_physical_groups": 1,
+              "rmse_physical_groups": 1,
+              "rmse_steps": 4.0,
+              "status": "EVALUATED",
+              "supported_units": 6
+            }
+          },
+          "switching": {
+            "status_counts": {
+              "NOT_SUPPORTED": 12
+            }
+          }
+        },
+        "observational_diagnostics": {
+          "backward_timestamp_n": 0,
+          "distance_decrease_n": 0,
+          "explicitly_unavailable_source_n": 0,
+          "invalid_distance_n": 242411,
+          "same_timestamp_distance_gain_m": 0,
+          "same_timestamp_distance_gain_n": 0,
+          "sample_n": 244434,
+          "source_change_n": 0
+        },
+        "physical_source_ownership_accuracy": "NOT_SUPPORTED",
+        "source_units": 12
+      },
+      "shl-running": {
+        "gps_observations": {
+          "gps_accepted": 85826,
+          "gps_rejected": 2659
+        },
+        "modules": {
+          "coverage": {
+            "status_counts": {
+              "EVALUATED": 88
+            }
+          },
+          "environment": {
+            "accuracy_physical_groups": 15,
+            "coverage_physical_groups": 15,
+            "group_mean_accuracy": 0.0,
+            "group_mean_coverage": 0.0,
+            "group_mean_macro_f1": 0.0,
+            "group_mean_observation_coverage": 1.0,
+            "group_mean_uncertain_rate": 1.0,
+            "macro_f1_physical_groups": 15,
+            "observation_coverage_physical_groups": 15,
+            "pooled_reference_epochs": {
+              "accuracy": 0.0,
+              "confusion": {
+                "indoor": {
+                  "indoor": 0,
+                  "outdoor": 0,
+                  "uncertain": 180
+                },
+                "outdoor": {
+                  "indoor": 0,
+                  "outdoor": 0,
+                  "uncertain": 2224
+                }
+              },
+              "coverage": 0.0,
+              "evaluated_recording_n": 38,
+              "matched_n": 0,
+              "recording_n": 38,
+              "reference_coverage": 0.0,
+              "reference_n": 2404,
+              "status_counts": {
+                "EVALUATED": 38
+              },
+              "support": 2404
+            },
+            "status_counts": {
+              "EVALUATED": 38,
+              "NOT_SUPPORTED": 50
+            }
+          },
+          "indoor": {
+            "status_counts": {
+              "NOT_SUPPORTED": 88
+            }
+          },
+          "outdoor": {
+            "distance": {
+              "attempted_units": 88,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 88
+            }
+          },
+          "stationary": {
+            "distance": {
+              "attempted_units": 88,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 88
+            }
+          },
+          "steps": {
+            "status_counts": {
+              "NOT_SUPPORTED": 88
+            },
+            "steps": {
+              "attempted_units": 88,
+              "bias_steps": null,
+              "bias_steps_datasets": 0,
+              "bias_steps_physical_groups": 0,
+              "mae_steps": null,
+              "mae_steps_datasets": 0,
+              "mae_steps_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_physical_groups": 0,
+              "rmse_steps": null,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            }
+          },
+          "switching": {
+            "status_counts": {
+              "NOT_SUPPORTED": 88
+            }
+          }
+        },
+        "observational_diagnostics": {
+          "backward_timestamp_n": 0,
+          "distance_decrease_n": 0,
+          "explicitly_unavailable_source_n": 0,
+          "invalid_distance_n": 8988219,
+          "same_timestamp_distance_gain_m": 0,
+          "same_timestamp_distance_gain_n": 0,
+          "sample_n": 9076704,
+          "source_change_n": 88
+        },
+        "physical_source_ownership_accuracy": "NOT_SUPPORTED",
+        "source_units": 88
+      },
+      "tu-wien-cycling": {
+        "gps_observations": {
+          "gps_accepted": 1171,
+          "gps_rejected": 2359
+        },
+        "modules": {
+          "coverage": {
+            "status_counts": {
+              "EVALUATED": 14
+            }
+          },
+          "environment": {
+            "accuracy_physical_groups": 0,
+            "coverage_physical_groups": 0,
+            "group_mean_accuracy": null,
+            "group_mean_coverage": null,
+            "group_mean_macro_f1": null,
+            "group_mean_observation_coverage": null,
+            "group_mean_uncertain_rate": null,
+            "macro_f1_physical_groups": 0,
+            "observation_coverage_physical_groups": 0,
+            "pooled_reference_epochs": {},
+            "status_counts": {
+              "NOT_SUPPORTED": 14
+            }
+          },
+          "indoor": {
+            "status_counts": {
+              "NOT_SUPPORTED": 14
+            }
+          },
+          "outdoor": {
+            "distance": {
+              "attempted_units": 14,
+              "bias_m": -5.012898587092597,
+              "bias_m_datasets": 1,
+              "bias_m_physical_groups": 4,
+              "mae_m": 20.109541553047233,
+              "mae_m_datasets": 1,
+              "mae_m_physical_groups": 4,
+              "mape_pct": 12.498258776838856,
+              "mape_pct_datasets": 1,
+              "mape_pct_physical_groups": 4,
+              "rmse_m": 31.652112211551145,
+              "rmse_physical_groups": 4,
+              "status": "EVALUATED",
+              "supported_units": 14
+            },
+            "reference_tiers": {
+              "phase": {
+                "attempted_units": 4,
+                "bias_m": -0.1544096904720244,
+                "bias_m_datasets": 1,
+                "bias_m_physical_groups": 2,
+                "mae_m": 2.79470532519994,
+                "mae_m_datasets": 1,
+                "mae_m_physical_groups": 2,
+                "mape_pct": 6.2756119871999,
+                "mape_pct_datasets": 1,
+                "mape_pct_physical_groups": 2,
+                "rmse_m": 3.7833172257266225,
+                "rmse_physical_groups": 2,
+                "status": "EVALUATED",
+                "supported_units": 4
+              },
+              "phase_code": {
+                "attempted_units": 10,
+                "bias_m": -5.390907444874648,
+                "bias_m_datasets": 1,
+                "bias_m_physical_groups": 4,
+                "mae_m": 20.187651717352303,
+                "mae_m_datasets": 1,
+                "mae_m_physical_groups": 4,
+                "mape_pct": 11.159350129949424,
+                "mape_pct_datasets": 1,
+                "mape_pct_physical_groups": 4,
+                "rmse_m": 31.671660378524933,
+                "rmse_physical_groups": 4,
+                "status": "EVALUATED",
+                "supported_units": 10
+              }
+            },
+            "status_counts": {
+              "EVALUATED": 14
+            }
+          },
+          "stationary": {
+            "distance": {
+              "attempted_units": 14,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "reference_tiers": {
+              "phase": {
+                "attempted_units": 4,
+                "bias_m": null,
+                "bias_m_datasets": 0,
+                "bias_m_physical_groups": 0,
+                "mae_m": null,
+                "mae_m_datasets": 0,
+                "mae_m_physical_groups": 0,
+                "mape_pct": null,
+                "mape_pct_datasets": 0,
+                "mape_pct_physical_groups": 0,
+                "rmse_m": null,
+                "rmse_physical_groups": 0,
+                "status": "NOT_SUPPORTED",
+                "supported_units": 0
+              },
+              "phase_code": {
+                "attempted_units": 10,
+                "bias_m": null,
+                "bias_m_datasets": 0,
+                "bias_m_physical_groups": 0,
+                "mae_m": null,
+                "mae_m_datasets": 0,
+                "mae_m_physical_groups": 0,
+                "mape_pct": null,
+                "mape_pct_datasets": 0,
+                "mape_pct_physical_groups": 0,
+                "rmse_m": null,
+                "rmse_physical_groups": 0,
+                "status": "NOT_SUPPORTED",
+                "supported_units": 0
+              }
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 14
+            }
+          },
+          "steps": {
+            "status_counts": {
+              "NOT_SUPPORTED": 14
+            },
+            "steps": {
+              "attempted_units": 14,
+              "bias_steps": null,
+              "bias_steps_datasets": 0,
+              "bias_steps_physical_groups": 0,
+              "mae_steps": null,
+              "mae_steps_datasets": 0,
+              "mae_steps_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_physical_groups": 0,
+              "rmse_steps": null,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            }
+          },
+          "switching": {
+            "status_counts": {
+              "NOT_SUPPORTED": 14
+            }
+          }
+        },
+        "observational_diagnostics": {
+          "backward_timestamp_n": 0,
+          "distance_decrease_n": 0,
+          "explicitly_unavailable_source_n": 0,
+          "invalid_distance_n": 672008,
+          "same_timestamp_distance_gain_m": 0,
+          "same_timestamp_distance_gain_n": 0,
+          "sample_n": 675538,
+          "source_change_n": 0
+        },
+        "physical_source_ownership_accuracy": "NOT_SUPPORTED",
+        "source_units": 14
+      },
+      "tu-wien-walking": {
+        "gps_observations": {
+          "gps_accepted": 2737,
+          "gps_rejected": 587
+        },
+        "modules": {
+          "coverage": {
+            "status_counts": {
+              "EVALUATED": 10
+            }
+          },
+          "environment": {
+            "accuracy_physical_groups": 0,
+            "coverage_physical_groups": 0,
+            "group_mean_accuracy": null,
+            "group_mean_coverage": null,
+            "group_mean_macro_f1": null,
+            "group_mean_observation_coverage": null,
+            "group_mean_uncertain_rate": null,
+            "macro_f1_physical_groups": 0,
+            "observation_coverage_physical_groups": 0,
+            "pooled_reference_epochs": {},
+            "status_counts": {
+              "NOT_SUPPORTED": 10
+            }
+          },
+          "indoor": {
+            "status_counts": {
+              "NOT_SUPPORTED": 10
+            }
+          },
+          "outdoor": {
+            "distance": {
+              "attempted_units": 10,
+              "bias_m": 8.382031752477786,
+              "bias_m_datasets": 1,
+              "bias_m_physical_groups": 5,
+              "mae_m": 8.534053012354082,
+              "mae_m_datasets": 1,
+              "mae_m_physical_groups": 5,
+              "mape_pct": 2.4973136195520387,
+              "mape_pct_datasets": 1,
+              "mape_pct_physical_groups": 5,
+              "rmse_m": 10.775593251850461,
+              "rmse_physical_groups": 5,
+              "status": "EVALUATED",
+              "supported_units": 10
+            },
+            "reference_tiers": {
+              "phase": {
+                "attempted_units": 10,
+                "bias_m": 8.382031752477786,
+                "bias_m_datasets": 1,
+                "bias_m_physical_groups": 5,
+                "mae_m": 8.534053012354082,
+                "mae_m_datasets": 1,
+                "mae_m_physical_groups": 5,
+                "mape_pct": 2.4973136195520387,
+                "mape_pct_datasets": 1,
+                "mape_pct_physical_groups": 5,
+                "rmse_m": 10.775593251850461,
+                "rmse_physical_groups": 5,
+                "status": "EVALUATED",
+                "supported_units": 10
+              }
+            },
+            "status_counts": {
+              "EVALUATED": 10
+            }
+          },
+          "stationary": {
+            "distance": {
+              "attempted_units": 10,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "reference_tiers": {
+              "phase": {
+                "attempted_units": 10,
+                "bias_m": null,
+                "bias_m_datasets": 0,
+                "bias_m_physical_groups": 0,
+                "mae_m": null,
+                "mae_m_datasets": 0,
+                "mae_m_physical_groups": 0,
+                "mape_pct": null,
+                "mape_pct_datasets": 0,
+                "mape_pct_physical_groups": 0,
+                "rmse_m": null,
+                "rmse_physical_groups": 0,
+                "status": "NOT_SUPPORTED",
+                "supported_units": 0
+              }
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 10
+            }
+          },
+          "steps": {
+            "status_counts": {
+              "NOT_SUPPORTED": 10
+            },
+            "steps": {
+              "attempted_units": 10,
+              "bias_steps": null,
+              "bias_steps_datasets": 0,
+              "bias_steps_physical_groups": 0,
+              "mae_steps": null,
+              "mae_steps_datasets": 0,
+              "mae_steps_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_physical_groups": 0,
+              "rmse_steps": null,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            }
+          },
+          "switching": {
+            "status_counts": {
+              "NOT_SUPPORTED": 10
+            }
+          }
+        },
+        "observational_diagnostics": {
+          "backward_timestamp_n": 0,
+          "distance_decrease_n": 0,
+          "explicitly_unavailable_source_n": 0,
+          "invalid_distance_n": 0,
+          "same_timestamp_distance_gain_m": 0,
+          "same_timestamp_distance_gain_n": 0,
+          "sample_n": 3324,
+          "source_change_n": 0
+        },
+        "physical_source_ownership_accuracy": "NOT_SUPPORTED",
+        "source_units": 10
+      },
+      "uliss-existing": {
+        "gps_observations": {
+          "gps_accepted": 1581,
+          "gps_rejected": 364
+        },
+        "modules": {
+          "coverage": {
+            "status_counts": {
+              "EVALUATED": 6
+            }
+          },
+          "environment": {
+            "accuracy_physical_groups": 0,
+            "coverage_physical_groups": 0,
+            "group_mean_accuracy": null,
+            "group_mean_coverage": null,
+            "group_mean_macro_f1": null,
+            "group_mean_observation_coverage": null,
+            "group_mean_uncertain_rate": null,
+            "macro_f1_physical_groups": 0,
+            "observation_coverage_physical_groups": 0,
+            "pooled_reference_epochs": {},
+            "status_counts": {
+              "NOT_SUPPORTED": 6
+            }
+          },
+          "indoor": {
+            "status_counts": {
+              "NOT_SUPPORTED": 6
+            }
+          },
+          "outdoor": {
+            "distance": {
+              "attempted_units": 6,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 6
+            }
+          },
+          "stationary": {
+            "distance": {
+              "attempted_units": 6,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 6
+            }
+          },
+          "steps": {
+            "status_counts": {
+              "NOT_SUPPORTED": 6
+            },
+            "steps": {
+              "attempted_units": 6,
+              "bias_steps": null,
+              "bias_steps_datasets": 0,
+              "bias_steps_physical_groups": 0,
+              "mae_steps": null,
+              "mae_steps_datasets": 0,
+              "mae_steps_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_physical_groups": 0,
+              "rmse_steps": null,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            }
+          },
+          "switching": {
+            "status_counts": {
+              "NOT_SUPPORTED": 6
+            }
+          }
+        },
+        "observational_diagnostics": {
+          "backward_timestamp_n": 0,
+          "distance_decrease_n": 0,
+          "explicitly_unavailable_source_n": 0,
+          "invalid_distance_n": 0,
+          "same_timestamp_distance_gain_m": 0,
+          "same_timestamp_distance_gain_n": 0,
+          "sample_n": 1945,
+          "source_change_n": 0
+        },
+        "physical_source_ownership_accuracy": "NOT_SUPPORTED",
+        "source_units": 6
+      }
+    },
+    "failures_and_unavailable": [],
+    "methodology_hash": "82ca242119defba87da15f2aac807379771c64fd5b0045274dd70dc7c453818b",
+    "run_id": "run-20261205T172300Z-aebdc2220382",
+    "runtime_commit": "74b190edf61bbd0d5612387dfbf68cede61d1efa",
+    "scoring_source_sha256": "263aea9fb5081589f0ffb986c773c0f4f63588080a8bb6b40377f64358aac046",
+    "source_units": 914,
+    "status_counts": {
+      "EVALUATED": 1328,
+      "NOT_SUPPORTED": 5070
+    },
+    "worst_outdoor_recordings": [
+      {
+        "absolute_error_m": 574.0053637653552,
+        "dataset_id": "caramaschi",
+        "group_id": "dryad-subject-8-track-8_4",
+        "reference_tier": null,
+        "session_id": "8_4",
+        "signed_error_m": -574.0053637653552
+      },
+      {
+        "absolute_error_m": 498.2382960634043,
+        "dataset_id": "caramaschi",
+        "group_id": "dryad-subject-3-track-3_8",
+        "reference_tier": null,
+        "session_id": "3_8",
+        "signed_error_m": -498.2382960634043
+      },
+      {
+        "absolute_error_m": 392.98739294499075,
+        "dataset_id": "caramaschi",
+        "group_id": "dryad-subject-3-track-3_5",
+        "reference_tier": null,
+        "session_id": "3_5",
+        "signed_error_m": -392.98739294499075
+      },
+      {
+        "absolute_error_m": 362.7945981479884,
+        "dataset_id": "caramaschi",
+        "group_id": "dryad-subject-3-track-3_9",
+        "reference_tier": null,
+        "session_id": "3_9",
+        "signed_error_m": -362.7945981479884
+      },
+      {
+        "absolute_error_m": 335.19144598330905,
+        "dataset_id": "caramaschi",
+        "group_id": "dryad-subject-0-track-0_6",
+        "reference_tier": null,
+        "session_id": "0_6",
+        "signed_error_m": -335.19144598330905
+      },
+      {
+        "absolute_error_m": 332.86975859903333,
+        "dataset_id": "caramaschi",
+        "group_id": "dryad-subject-8-track-8_2",
+        "reference_tier": null,
+        "session_id": "8_2",
+        "signed_error_m": -332.86975859903333
+      },
+      {
+        "absolute_error_m": 321.6070423510978,
+        "dataset_id": "caramaschi",
+        "group_id": "dryad-subject-8-track-8_6",
+        "reference_tier": null,
+        "session_id": "8_6",
+        "signed_error_m": -321.6070423510978
+      },
+      {
+        "absolute_error_m": 284.21247138666973,
+        "dataset_id": "caramaschi",
+        "group_id": "dryad-subject-3-track-3_6",
+        "reference_tier": null,
+        "session_id": "3_6",
+        "signed_error_m": -284.21247138666973
+      },
+      {
+        "absolute_error_m": 270.37075684778614,
+        "dataset_id": "caramaschi",
+        "group_id": "dryad-subject-3-track-3_7",
+        "reference_tier": null,
+        "session_id": "3_7",
+        "signed_error_m": -270.37075684778614
+      },
+      {
+        "absolute_error_m": 268.31997735609565,
+        "dataset_id": "caramaschi",
+        "group_id": "dryad-subject-11-track-11_11",
+        "reference_tier": null,
+        "session_id": "11_11",
+        "signed_error_m": -268.31997735609565
+      }
+    ]
+  },
+  "candidate": {
+    "attempted_module_units": 6398,
+    "benchmark_version": "1.2.0",
+    "configuration_hash": "9a3e56be844ace19469139aa276823d1b6be395dbf952ea8ce0521c9526fce65",
+    "coverage": [
+      {
+        "attempted_units": 56,
+        "dataset_id": "advio",
+        "evaluated_units": 16,
+        "failed_units": 0,
+        "not_supported_units": 40,
+        "not_tested_units": 0,
+        "unavailable_units": 0
+      },
+      {
+        "attempted_units": 1421,
+        "dataset_id": "caramaschi",
+        "evaluated_units": 401,
+        "failed_units": 0,
+        "not_supported_units": 1020,
+        "not_tested_units": 0,
+        "unavailable_units": 0
+      },
+      {
+        "attempted_units": 595,
+        "dataset_id": "ciod",
+        "evaluated_units": 170,
+        "failed_units": 0,
+        "not_supported_units": 425,
+        "not_tested_units": 0,
+        "unavailable_units": 0
+      },
+      {
+        "attempted_units": 3024,
+        "dataset_id": "fitrec-raw-prefix",
+        "evaluated_units": 432,
+        "failed_units": 0,
+        "not_supported_units": 2592,
+        "not_tested_units": 0,
+        "unavailable_units": 0
+      },
+      {
+        "attempted_units": 364,
+        "dataset_id": "har-pmd",
+        "evaluated_units": 104,
+        "failed_units": 0,
+        "not_supported_units": 260,
+        "not_tested_units": 0,
+        "unavailable_units": 0
+      },
+      {
+        "attempted_units": 21,
+        "dataset_id": "hervanta",
+        "evaluated_units": 6,
+        "failed_units": 0,
+        "not_supported_units": 15,
+        "not_tested_units": 0,
+        "unavailable_units": 0
+      },
+      {
+        "attempted_units": 7,
+        "dataset_id": "nantes-mixed",
+        "evaluated_units": 1,
+        "failed_units": 0,
+        "not_supported_units": 6,
+        "not_tested_units": 0,
+        "unavailable_units": 0
+      },
+      {
+        "attempted_units": 84,
+        "dataset_id": "oxford-wpd",
+        "evaluated_units": 18,
+        "failed_units": 0,
+        "not_supported_units": 66,
+        "not_tested_units": 0,
+        "unavailable_units": 0
+      },
+      {
+        "attempted_units": 616,
+        "dataset_id": "shl-running",
+        "evaluated_units": 126,
+        "failed_units": 0,
+        "not_supported_units": 490,
+        "not_tested_units": 0,
+        "unavailable_units": 0
+      },
+      {
+        "attempted_units": 98,
+        "dataset_id": "tu-wien-cycling",
+        "evaluated_units": 28,
+        "failed_units": 0,
+        "not_supported_units": 70,
+        "not_tested_units": 0,
+        "unavailable_units": 0
+      },
+      {
+        "attempted_units": 70,
+        "dataset_id": "tu-wien-walking",
+        "evaluated_units": 20,
+        "failed_units": 0,
+        "not_supported_units": 50,
+        "not_tested_units": 0,
+        "unavailable_units": 0
+      },
+      {
+        "attempted_units": 42,
+        "dataset_id": "uliss-existing",
+        "evaluated_units": 6,
+        "failed_units": 0,
+        "not_supported_units": 36,
+        "not_tested_units": 0,
+        "unavailable_units": 0
+      }
+    ],
+    "dataset_manifest_hash": "d5493c8122b70cd45cd8667885cee51a1548c2c158a8550ece9caaba8ee3d3b8",
+    "datasets": {
+      "advio": {
+        "gps_observations": {
+          "gps_accepted": 0,
+          "gps_rejected": 0
+        },
+        "modules": {
+          "coverage": {
+            "status_counts": {
+              "EVALUATED": 8
+            }
+          },
+          "environment": {
+            "accuracy_physical_groups": 8,
+            "coverage_physical_groups": 8,
+            "group_mean_accuracy": 0.6087480477144777,
+            "group_mean_coverage": 0.6249397575590372,
+            "group_mean_macro_f1": 0.7018802383535929,
+            "group_mean_observation_coverage": 1.0,
+            "group_mean_uncertain_rate": 0.37506024244096275,
+            "macro_f1_physical_groups": 8,
+            "observation_coverage_physical_groups": 8,
+            "pooled_reference_epochs": {
+              "accuracy": 0.541692402717727,
+              "confusion": {
+                "indoor": {
+                  "indoor": 308,
+                  "outdoor": 0,
+                  "uncertain": 98
+                },
+                "outdoor": {
+                  "indoor": 50,
+                  "outdoor": 569,
+                  "uncertain": 594
+                }
+              },
+              "coverage": 0.5725756639901174,
+              "evaluated_recording_n": 8,
+              "matched_n": 927,
+              "recording_n": 8,
+              "reference_coverage": 0.5725756639901174,
+              "reference_n": 1619,
+              "status_counts": {
+                "EVALUATED": 8
+              },
+              "support": 1619
+            },
+            "status_counts": {
+              "EVALUATED": 8
+            }
+          },
+          "indoor": {
+            "status_counts": {
+              "NOT_SUPPORTED": 8
+            }
+          },
+          "outdoor": {
+            "distance": {
+              "attempted_units": 8,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 8
+            }
+          },
+          "stationary": {
+            "distance": {
+              "attempted_units": 8,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 8
+            }
+          },
+          "steps": {
+            "status_counts": {
+              "NOT_SUPPORTED": 8
+            },
+            "steps": {
+              "attempted_units": 8,
+              "bias_steps": null,
+              "bias_steps_datasets": 0,
+              "bias_steps_physical_groups": 0,
+              "mae_steps": null,
+              "mae_steps_datasets": 0,
+              "mae_steps_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_physical_groups": 0,
+              "rmse_steps": null,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            }
+          },
+          "switching": {
+            "status_counts": {
+              "NOT_SUPPORTED": 8
+            }
+          }
+        },
+        "observational_diagnostics": {
+          "backward_timestamp_n": 0,
+          "distance_decrease_n": 0,
+          "explicitly_unavailable_source_n": 0,
+          "invalid_distance_n": 1619,
+          "same_timestamp_distance_gain_m": 0,
+          "same_timestamp_distance_gain_n": 0,
+          "sample_n": 1619,
+          "source_change_n": 0
+        },
+        "physical_source_ownership_accuracy": "NOT_SUPPORTED",
+        "source_units": 8
+      },
+      "caramaschi": {
+        "gps_observations": {
+          "gps_accepted": 53931,
+          "gps_rejected": 5689
+        },
+        "modules": {
+          "coverage": {
+            "status_counts": {
+              "EVALUATED": 203
+            }
+          },
+          "environment": {
+            "accuracy_physical_groups": 0,
+            "coverage_physical_groups": 0,
+            "group_mean_accuracy": null,
+            "group_mean_coverage": null,
+            "group_mean_macro_f1": null,
+            "group_mean_observation_coverage": null,
+            "group_mean_uncertain_rate": null,
+            "macro_f1_physical_groups": 0,
+            "observation_coverage_physical_groups": 0,
+            "pooled_reference_epochs": {},
+            "status_counts": {
+              "NOT_SUPPORTED": 203
+            }
+          },
+          "indoor": {
+            "status_counts": {
+              "NOT_SUPPORTED": 203
+            }
+          },
+          "outdoor": {
+            "distance": {
+              "attempted_units": 203,
+              "bias_m": -69.86398028731341,
+              "bias_m_datasets": 1,
+              "bias_m_physical_groups": 198,
+              "mae_m": 87.19673845166376,
+              "mae_m_datasets": 1,
+              "mae_m_physical_groups": 198,
+              "mape_pct": 20.841590276554246,
+              "mape_pct_datasets": 1,
+              "mape_pct_physical_groups": 198,
+              "rmse_m": 145.2580883755949,
+              "rmse_physical_groups": 198,
+              "status": "EVALUATED",
+              "supported_units": 198
+            },
+            "status_counts": {
+              "EVALUATED": 198,
+              "NOT_SUPPORTED": 5
+            }
+          },
+          "stationary": {
+            "distance": {
+              "attempted_units": 203,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 203
+            }
+          },
+          "steps": {
+            "status_counts": {
+              "NOT_SUPPORTED": 203
+            },
+            "steps": {
+              "attempted_units": 203,
+              "bias_steps": null,
+              "bias_steps_datasets": 0,
+              "bias_steps_physical_groups": 0,
+              "mae_steps": null,
+              "mae_steps_datasets": 0,
+              "mae_steps_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_physical_groups": 0,
+              "rmse_steps": null,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            }
+          },
+          "switching": {
+            "status_counts": {
+              "NOT_SUPPORTED": 203
+            }
+          }
+        },
+        "observational_diagnostics": {
+          "backward_timestamp_n": 0,
+          "distance_decrease_n": 0,
+          "explicitly_unavailable_source_n": 0,
+          "invalid_distance_n": 3325279,
+          "same_timestamp_distance_gain_m": 0,
+          "same_timestamp_distance_gain_n": 0,
+          "sample_n": 3459687,
+          "source_change_n": 2113
+        },
+        "physical_source_ownership_accuracy": "NOT_SUPPORTED",
+        "source_units": 203
+      },
+      "ciod": {
+        "gps_observations": {
+          "gps_accepted": 0,
+          "gps_rejected": 0
+        },
+        "modules": {
+          "coverage": {
+            "status_counts": {
+              "EVALUATED": 85
+            }
+          },
+          "environment": {
+            "accuracy_physical_groups": 85,
+            "coverage_physical_groups": 85,
+            "group_mean_accuracy": 0.0,
+            "group_mean_coverage": 0.0,
+            "group_mean_macro_f1": 0.0,
+            "group_mean_observation_coverage": 1.0,
+            "group_mean_uncertain_rate": 1.0,
+            "macro_f1_physical_groups": 85,
+            "observation_coverage_physical_groups": 85,
+            "pooled_reference_epochs": {
+              "accuracy": 0.0,
+              "confusion": {
+                "indoor": {
+                  "indoor": 0,
+                  "outdoor": 0,
+                  "uncertain": 913917
+                },
+                "outdoor": {
+                  "indoor": 0,
+                  "outdoor": 0,
+                  "uncertain": 559370
+                }
+              },
+              "coverage": 0.0,
+              "evaluated_recording_n": 85,
+              "matched_n": 0,
+              "recording_n": 85,
+              "reference_coverage": 0.0,
+              "reference_n": 1473287,
+              "status_counts": {
+                "EVALUATED": 85
+              },
+              "support": 1473287
+            },
+            "status_counts": {
+              "EVALUATED": 85
+            }
+          },
+          "indoor": {
+            "status_counts": {
+              "NOT_SUPPORTED": 85
+            }
+          },
+          "outdoor": {
+            "distance": {
+              "attempted_units": 85,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 85
+            }
+          },
+          "stationary": {
+            "distance": {
+              "attempted_units": 85,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 85
+            }
+          },
+          "steps": {
+            "status_counts": {
+              "NOT_SUPPORTED": 85
+            },
+            "steps": {
+              "attempted_units": 85,
+              "bias_steps": null,
+              "bias_steps_datasets": 0,
+              "bias_steps_physical_groups": 0,
+              "mae_steps": null,
+              "mae_steps_datasets": 0,
+              "mae_steps_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_physical_groups": 0,
+              "rmse_steps": null,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            }
+          },
+          "switching": {
+            "status_counts": {
+              "NOT_SUPPORTED": 85
+            }
+          }
+        },
+        "observational_diagnostics": {
+          "backward_timestamp_n": 0,
+          "distance_decrease_n": 0,
+          "explicitly_unavailable_source_n": 0,
+          "invalid_distance_n": 1473287,
+          "same_timestamp_distance_gain_m": 0,
+          "same_timestamp_distance_gain_n": 0,
+          "sample_n": 1473287,
+          "source_change_n": 0
+        },
+        "physical_source_ownership_accuracy": "NOT_SUPPORTED",
+        "source_units": 85
+      },
+      "fitrec-raw-prefix": {
+        "gps_observations": {
+          "gps_accepted": 0,
+          "gps_rejected": 203461
+        },
+        "modules": {
+          "coverage": {
+            "status_counts": {
+              "EVALUATED": 432
+            }
+          },
+          "environment": {
+            "accuracy_physical_groups": 0,
+            "coverage_physical_groups": 0,
+            "group_mean_accuracy": null,
+            "group_mean_coverage": null,
+            "group_mean_macro_f1": null,
+            "group_mean_observation_coverage": null,
+            "group_mean_uncertain_rate": null,
+            "macro_f1_physical_groups": 0,
+            "observation_coverage_physical_groups": 0,
+            "pooled_reference_epochs": {},
+            "status_counts": {
+              "NOT_SUPPORTED": 432
+            }
+          },
+          "indoor": {
+            "status_counts": {
+              "NOT_SUPPORTED": 432
+            }
+          },
+          "outdoor": {
+            "distance": {
+              "attempted_units": 432,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 432
+            }
+          },
+          "stationary": {
+            "distance": {
+              "attempted_units": 432,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 432
+            }
+          },
+          "steps": {
+            "status_counts": {
+              "NOT_SUPPORTED": 432
+            },
+            "steps": {
+              "attempted_units": 432,
+              "bias_steps": null,
+              "bias_steps_datasets": 0,
+              "bias_steps_physical_groups": 0,
+              "mae_steps": null,
+              "mae_steps_datasets": 0,
+              "mae_steps_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_physical_groups": 0,
+              "rmse_steps": null,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            }
+          },
+          "switching": {
+            "status_counts": {
+              "NOT_SUPPORTED": 432
+            }
+          }
+        },
+        "observational_diagnostics": {
+          "backward_timestamp_n": 0,
+          "distance_decrease_n": 0,
+          "explicitly_unavailable_source_n": 0,
+          "invalid_distance_n": 0,
+          "same_timestamp_distance_gain_m": 0,
+          "same_timestamp_distance_gain_n": 0,
+          "sample_n": 203461,
+          "source_change_n": 0
+        },
+        "physical_source_ownership_accuracy": "NOT_SUPPORTED",
+        "source_units": 432
+      },
+      "har-pmd": {
+        "gps_observations": {
+          "gps_accepted": 0,
+          "gps_rejected": 0
+        },
+        "modules": {
+          "coverage": {
+            "status_counts": {
+              "EVALUATED": 52
+            }
+          },
+          "environment": {
+            "accuracy_physical_groups": 52,
+            "coverage_physical_groups": 52,
+            "group_mean_accuracy": 0.0,
+            "group_mean_coverage": 0.0,
+            "group_mean_macro_f1": 0.0,
+            "group_mean_observation_coverage": 1.0,
+            "group_mean_uncertain_rate": 1.0,
+            "macro_f1_physical_groups": 52,
+            "observation_coverage_physical_groups": 52,
+            "pooled_reference_epochs": {
+              "accuracy": 0.0,
+              "confusion": {
+                "indoor": {
+                  "indoor": 0,
+                  "outdoor": 0,
+                  "uncertain": 15624
+                },
+                "outdoor": {
+                  "indoor": 0,
+                  "outdoor": 0,
+                  "uncertain": 15626
+                }
+              },
+              "coverage": 0.0,
+              "evaluated_recording_n": 52,
+              "matched_n": 0,
+              "recording_n": 52,
+              "reference_coverage": 0.0,
+              "reference_n": 31250,
+              "status_counts": {
+                "EVALUATED": 52
+              },
+              "support": 31250
+            },
+            "status_counts": {
+              "EVALUATED": 52
+            }
+          },
+          "indoor": {
+            "status_counts": {
+              "NOT_SUPPORTED": 52
+            }
+          },
+          "outdoor": {
+            "distance": {
+              "attempted_units": 52,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 52
+            }
+          },
+          "stationary": {
+            "distance": {
+              "attempted_units": 52,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 52
+            }
+          },
+          "steps": {
+            "status_counts": {
+              "NOT_SUPPORTED": 52
+            },
+            "steps": {
+              "attempted_units": 52,
+              "bias_steps": null,
+              "bias_steps_datasets": 0,
+              "bias_steps_physical_groups": 0,
+              "mae_steps": null,
+              "mae_steps_datasets": 0,
+              "mae_steps_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_physical_groups": 0,
+              "rmse_steps": null,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            }
+          },
+          "switching": {
+            "status_counts": {
+              "NOT_SUPPORTED": 52
+            }
+          }
+        },
+        "observational_diagnostics": {
+          "backward_timestamp_n": 0,
+          "distance_decrease_n": 0,
+          "explicitly_unavailable_source_n": 0,
+          "invalid_distance_n": 31250,
+          "same_timestamp_distance_gain_m": 0,
+          "same_timestamp_distance_gain_n": 0,
+          "sample_n": 31250,
+          "source_change_n": 0
+        },
+        "physical_source_ownership_accuracy": "NOT_SUPPORTED",
+        "source_units": 52
+      },
+      "hervanta": {
+        "gps_observations": {
+          "gps_accepted": 17,
+          "gps_rejected": 172
+        },
+        "modules": {
+          "coverage": {
+            "status_counts": {
+              "EVALUATED": 3
+            }
+          },
+          "environment": {
+            "accuracy_physical_groups": 0,
+            "coverage_physical_groups": 0,
+            "group_mean_accuracy": null,
+            "group_mean_coverage": null,
+            "group_mean_macro_f1": null,
+            "group_mean_observation_coverage": null,
+            "group_mean_uncertain_rate": null,
+            "macro_f1_physical_groups": 0,
+            "observation_coverage_physical_groups": 0,
+            "pooled_reference_epochs": {},
+            "status_counts": {
+              "NOT_SUPPORTED": 3
+            }
+          },
+          "indoor": {
+            "status_counts": {
+              "NOT_SUPPORTED": 3
+            }
+          },
+          "outdoor": {
+            "distance": {
+              "attempted_units": 3,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "reference_tiers": {
+              "publisher_open_sky_static_s1": {
+                "attempted_units": 3,
+                "bias_m": null,
+                "bias_m_datasets": 0,
+                "bias_m_physical_groups": 0,
+                "mae_m": null,
+                "mae_m_datasets": 0,
+                "mae_m_physical_groups": 0,
+                "mape_pct": null,
+                "mape_pct_datasets": 0,
+                "mape_pct_physical_groups": 0,
+                "rmse_m": null,
+                "rmse_physical_groups": 0,
+                "status": "NOT_SUPPORTED",
+                "supported_units": 0
+              }
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 3
+            }
+          },
+          "stationary": {
+            "distance": {
+              "attempted_units": 3,
+              "bias_m": 2.464495050383304,
+              "bias_m_datasets": 1,
+              "bias_m_physical_groups": 3,
+              "mae_m": 2.464495050383304,
+              "mae_m_datasets": 1,
+              "mae_m_physical_groups": 3,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": 2.923379927708985,
+              "rmse_physical_groups": 3,
+              "status": "EVALUATED",
+              "supported_units": 3
+            },
+            "reference_tiers": {
+              "publisher_open_sky_static_s1": {
+                "attempted_units": 3,
+                "bias_m": 2.464495050383304,
+                "bias_m_datasets": 1,
+                "bias_m_physical_groups": 3,
+                "mae_m": 2.464495050383304,
+                "mae_m_datasets": 1,
+                "mae_m_physical_groups": 3,
+                "mape_pct": null,
+                "mape_pct_datasets": 0,
+                "mape_pct_physical_groups": 0,
+                "rmse_m": 2.923379927708985,
+                "rmse_physical_groups": 3,
+                "status": "EVALUATED",
+                "supported_units": 3
+              }
+            },
+            "status_counts": {
+              "EVALUATED": 3
+            }
+          },
+          "steps": {
+            "status_counts": {
+              "NOT_SUPPORTED": 3
+            },
+            "steps": {
+              "attempted_units": 3,
+              "bias_steps": null,
+              "bias_steps_datasets": 0,
+              "bias_steps_physical_groups": 0,
+              "mae_steps": null,
+              "mae_steps_datasets": 0,
+              "mae_steps_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_physical_groups": 0,
+              "rmse_steps": null,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            }
+          },
+          "switching": {
+            "status_counts": {
+              "NOT_SUPPORTED": 3
+            }
+          }
+        },
+        "observational_diagnostics": {
+          "backward_timestamp_n": 0,
+          "distance_decrease_n": 0,
+          "explicitly_unavailable_source_n": 0,
+          "invalid_distance_n": 0,
+          "same_timestamp_distance_gain_m": 0,
+          "same_timestamp_distance_gain_n": 0,
+          "sample_n": 189,
+          "source_change_n": 2
+        },
+        "physical_source_ownership_accuracy": "NOT_SUPPORTED",
+        "source_units": 3
+      },
+      "nantes-mixed": {
+        "gps_observations": {
+          "gps_accepted": 305,
+          "gps_rejected": 124
+        },
+        "modules": {
+          "coverage": {
+            "status_counts": {
+              "EVALUATED": 1
+            }
+          },
+          "environment": {
+            "accuracy_physical_groups": 0,
+            "coverage_physical_groups": 0,
+            "group_mean_accuracy": null,
+            "group_mean_coverage": null,
+            "group_mean_macro_f1": null,
+            "group_mean_observation_coverage": null,
+            "group_mean_uncertain_rate": null,
+            "macro_f1_physical_groups": 0,
+            "observation_coverage_physical_groups": 0,
+            "pooled_reference_epochs": {},
+            "status_counts": {
+              "NOT_SUPPORTED": 1
+            }
+          },
+          "indoor": {
+            "status_counts": {
+              "NOT_SUPPORTED": 1
+            }
+          },
+          "outdoor": {
+            "distance": {
+              "attempted_units": 1,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 1
+            }
+          },
+          "stationary": {
+            "distance": {
+              "attempted_units": 1,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 1
+            }
+          },
+          "steps": {
+            "status_counts": {
+              "NOT_SUPPORTED": 1
+            },
+            "steps": {
+              "attempted_units": 1,
+              "bias_steps": null,
+              "bias_steps_datasets": 0,
+              "bias_steps_physical_groups": 0,
+              "mae_steps": null,
+              "mae_steps_datasets": 0,
+              "mae_steps_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_physical_groups": 0,
+              "rmse_steps": null,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            }
+          },
+          "switching": {
+            "status_counts": {
+              "NOT_SUPPORTED": 1
+            }
+          }
+        },
+        "observational_diagnostics": {
+          "backward_timestamp_n": 0,
+          "distance_decrease_n": 0,
+          "explicitly_unavailable_source_n": 0,
+          "invalid_distance_n": 0,
+          "same_timestamp_distance_gain_m": 2.1329555475202255,
+          "same_timestamp_distance_gain_n": 2,
+          "sample_n": 834,
+          "source_change_n": 24
+        },
+        "physical_source_ownership_accuracy": "NOT_SUPPORTED",
+        "source_units": 1
+      },
+      "oxford-wpd": {
+        "gps_observations": {
+          "gps_accepted": 0,
+          "gps_rejected": 0
+        },
+        "modules": {
+          "coverage": {
+            "status_counts": {
+              "EVALUATED": 12
+            }
+          },
+          "environment": {
+            "accuracy_physical_groups": 0,
+            "coverage_physical_groups": 0,
+            "group_mean_accuracy": null,
+            "group_mean_coverage": null,
+            "group_mean_macro_f1": null,
+            "group_mean_observation_coverage": null,
+            "group_mean_uncertain_rate": null,
+            "macro_f1_physical_groups": 0,
+            "observation_coverage_physical_groups": 0,
+            "pooled_reference_epochs": {},
+            "status_counts": {
+              "NOT_SUPPORTED": 12
+            }
+          },
+          "indoor": {
+            "status_counts": {
+              "NOT_SUPPORTED": 12
+            }
+          },
+          "outdoor": {
+            "distance": {
+              "attempted_units": 12,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 12
+            }
+          },
+          "stationary": {
+            "distance": {
+              "attempted_units": 12,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 12
+            }
+          },
+          "steps": {
+            "status_counts": {
+              "EVALUATED": 6,
+              "NOT_SUPPORTED": 6
+            },
+            "steps": {
+              "attempted_units": 12,
+              "bias_steps": 0.0,
+              "bias_steps_datasets": 1,
+              "bias_steps_physical_groups": 1,
+              "mae_steps": 3.3333333333333335,
+              "mae_steps_datasets": 1,
+              "mae_steps_physical_groups": 1,
+              "mape_pct": 0.9701609745923566,
+              "mape_pct_datasets": 1,
+              "mape_pct_physical_groups": 1,
+              "rmse_physical_groups": 1,
+              "rmse_steps": 4.0,
+              "status": "EVALUATED",
+              "supported_units": 6
+            }
+          },
+          "switching": {
+            "status_counts": {
+              "NOT_SUPPORTED": 12
+            }
+          }
+        },
+        "observational_diagnostics": {
+          "backward_timestamp_n": 0,
+          "distance_decrease_n": 0,
+          "explicitly_unavailable_source_n": 0,
+          "invalid_distance_n": 242411,
+          "same_timestamp_distance_gain_m": 0,
+          "same_timestamp_distance_gain_n": 0,
+          "sample_n": 244434,
+          "source_change_n": 0
+        },
+        "physical_source_ownership_accuracy": "NOT_SUPPORTED",
+        "source_units": 12
+      },
+      "shl-running": {
+        "gps_observations": {
+          "gps_accepted": 0,
+          "gps_rejected": 88485
+        },
+        "modules": {
+          "coverage": {
+            "status_counts": {
+              "EVALUATED": 88
+            }
+          },
+          "environment": {
+            "accuracy_physical_groups": 15,
+            "coverage_physical_groups": 15,
+            "group_mean_accuracy": 0.5484726785331158,
+            "group_mean_coverage": 0.5643448410181815,
+            "group_mean_macro_f1": 0.645838918649712,
+            "group_mean_observation_coverage": 1.0,
+            "group_mean_uncertain_rate": 0.4356551589818185,
+            "macro_f1_physical_groups": 15,
+            "observation_coverage_physical_groups": 15,
+            "pooled_reference_epochs": {
+              "accuracy": 0.4733777038269551,
+              "confusion": {
+                "indoor": {
+                  "indoor": 48,
+                  "outdoor": 13,
+                  "uncertain": 119
+                },
+                "outdoor": {
+                  "indoor": 86,
+                  "outdoor": 1090,
+                  "uncertain": 1048
+                }
+              },
+              "coverage": 0.5145590682196339,
+              "evaluated_recording_n": 38,
+              "matched_n": 1237,
+              "recording_n": 38,
+              "reference_coverage": 0.5145590682196339,
+              "reference_n": 2404,
+              "status_counts": {
+                "EVALUATED": 38
+              },
+              "support": 2404
+            },
+            "status_counts": {
+              "EVALUATED": 38,
+              "NOT_SUPPORTED": 50
+            }
+          },
+          "indoor": {
+            "status_counts": {
+              "NOT_SUPPORTED": 88
+            }
+          },
+          "outdoor": {
+            "distance": {
+              "attempted_units": 88,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 88
+            }
+          },
+          "stationary": {
+            "distance": {
+              "attempted_units": 88,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 88
+            }
+          },
+          "steps": {
+            "status_counts": {
+              "NOT_SUPPORTED": 88
+            },
+            "steps": {
+              "attempted_units": 88,
+              "bias_steps": null,
+              "bias_steps_datasets": 0,
+              "bias_steps_physical_groups": 0,
+              "mae_steps": null,
+              "mae_steps_datasets": 0,
+              "mae_steps_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_physical_groups": 0,
+              "rmse_steps": null,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            }
+          },
+          "switching": {
+            "status_counts": {
+              "NOT_SUPPORTED": 88
+            }
+          }
+        },
+        "observational_diagnostics": {
+          "backward_timestamp_n": 0,
+          "distance_decrease_n": 0,
+          "explicitly_unavailable_source_n": 0,
+          "invalid_distance_n": 8988219,
+          "same_timestamp_distance_gain_m": 0,
+          "same_timestamp_distance_gain_n": 0,
+          "sample_n": 9076704,
+          "source_change_n": 0
+        },
+        "physical_source_ownership_accuracy": "NOT_SUPPORTED",
+        "source_units": 88
+      },
+      "tu-wien-cycling": {
+        "gps_observations": {
+          "gps_accepted": 1171,
+          "gps_rejected": 2359
+        },
+        "modules": {
+          "coverage": {
+            "status_counts": {
+              "EVALUATED": 14
+            }
+          },
+          "environment": {
+            "accuracy_physical_groups": 0,
+            "coverage_physical_groups": 0,
+            "group_mean_accuracy": null,
+            "group_mean_coverage": null,
+            "group_mean_macro_f1": null,
+            "group_mean_observation_coverage": null,
+            "group_mean_uncertain_rate": null,
+            "macro_f1_physical_groups": 0,
+            "observation_coverage_physical_groups": 0,
+            "pooled_reference_epochs": {},
+            "status_counts": {
+              "NOT_SUPPORTED": 14
+            }
+          },
+          "indoor": {
+            "status_counts": {
+              "NOT_SUPPORTED": 14
+            }
+          },
+          "outdoor": {
+            "distance": {
+              "attempted_units": 14,
+              "bias_m": -5.012898587092591,
+              "bias_m_datasets": 1,
+              "bias_m_physical_groups": 4,
+              "mae_m": 20.10954155304723,
+              "mae_m_datasets": 1,
+              "mae_m_physical_groups": 4,
+              "mape_pct": 12.498258776838854,
+              "mape_pct_datasets": 1,
+              "mape_pct_physical_groups": 4,
+              "rmse_m": 31.652112211551152,
+              "rmse_physical_groups": 4,
+              "status": "EVALUATED",
+              "supported_units": 14
+            },
+            "reference_tiers": {
+              "phase": {
+                "attempted_units": 4,
+                "bias_m": -0.15440969047202202,
+                "bias_m_datasets": 1,
+                "bias_m_physical_groups": 2,
+                "mae_m": 2.794705325199935,
+                "mae_m_datasets": 1,
+                "mae_m_physical_groups": 2,
+                "mape_pct": 6.275611987199889,
+                "mape_pct_datasets": 1,
+                "mape_pct_physical_groups": 2,
+                "rmse_m": 3.7833172257266168,
+                "rmse_physical_groups": 2,
+                "status": "EVALUATED",
+                "supported_units": 4
+              },
+              "phase_code": {
+                "attempted_units": 10,
+                "bias_m": -5.390907444874641,
+                "bias_m_datasets": 1,
+                "bias_m_physical_groups": 4,
+                "mae_m": 20.1876517173523,
+                "mae_m_datasets": 1,
+                "mae_m_physical_groups": 4,
+                "mape_pct": 11.159350129949425,
+                "mape_pct_datasets": 1,
+                "mape_pct_physical_groups": 4,
+                "rmse_m": 31.671660378524937,
+                "rmse_physical_groups": 4,
+                "status": "EVALUATED",
+                "supported_units": 10
+              }
+            },
+            "status_counts": {
+              "EVALUATED": 14
+            }
+          },
+          "stationary": {
+            "distance": {
+              "attempted_units": 14,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "reference_tiers": {
+              "phase": {
+                "attempted_units": 4,
+                "bias_m": null,
+                "bias_m_datasets": 0,
+                "bias_m_physical_groups": 0,
+                "mae_m": null,
+                "mae_m_datasets": 0,
+                "mae_m_physical_groups": 0,
+                "mape_pct": null,
+                "mape_pct_datasets": 0,
+                "mape_pct_physical_groups": 0,
+                "rmse_m": null,
+                "rmse_physical_groups": 0,
+                "status": "NOT_SUPPORTED",
+                "supported_units": 0
+              },
+              "phase_code": {
+                "attempted_units": 10,
+                "bias_m": null,
+                "bias_m_datasets": 0,
+                "bias_m_physical_groups": 0,
+                "mae_m": null,
+                "mae_m_datasets": 0,
+                "mae_m_physical_groups": 0,
+                "mape_pct": null,
+                "mape_pct_datasets": 0,
+                "mape_pct_physical_groups": 0,
+                "rmse_m": null,
+                "rmse_physical_groups": 0,
+                "status": "NOT_SUPPORTED",
+                "supported_units": 0
+              }
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 14
+            }
+          },
+          "steps": {
+            "status_counts": {
+              "NOT_SUPPORTED": 14
+            },
+            "steps": {
+              "attempted_units": 14,
+              "bias_steps": null,
+              "bias_steps_datasets": 0,
+              "bias_steps_physical_groups": 0,
+              "mae_steps": null,
+              "mae_steps_datasets": 0,
+              "mae_steps_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_physical_groups": 0,
+              "rmse_steps": null,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            }
+          },
+          "switching": {
+            "status_counts": {
+              "NOT_SUPPORTED": 14
+            }
+          }
+        },
+        "observational_diagnostics": {
+          "backward_timestamp_n": 0,
+          "distance_decrease_n": 0,
+          "explicitly_unavailable_source_n": 0,
+          "invalid_distance_n": 672008,
+          "same_timestamp_distance_gain_m": 0,
+          "same_timestamp_distance_gain_n": 0,
+          "sample_n": 675538,
+          "source_change_n": 52
+        },
+        "physical_source_ownership_accuracy": "NOT_SUPPORTED",
+        "source_units": 14
+      },
+      "tu-wien-walking": {
+        "gps_observations": {
+          "gps_accepted": 2718,
+          "gps_rejected": 606
+        },
+        "modules": {
+          "coverage": {
+            "status_counts": {
+              "EVALUATED": 10
+            }
+          },
+          "environment": {
+            "accuracy_physical_groups": 0,
+            "coverage_physical_groups": 0,
+            "group_mean_accuracy": null,
+            "group_mean_coverage": null,
+            "group_mean_macro_f1": null,
+            "group_mean_observation_coverage": null,
+            "group_mean_uncertain_rate": null,
+            "macro_f1_physical_groups": 0,
+            "observation_coverage_physical_groups": 0,
+            "pooled_reference_epochs": {},
+            "status_counts": {
+              "NOT_SUPPORTED": 10
+            }
+          },
+          "indoor": {
+            "status_counts": {
+              "NOT_SUPPORTED": 10
+            }
+          },
+          "outdoor": {
+            "distance": {
+              "attempted_units": 10,
+              "bias_m": 7.161208900377616,
+              "bias_m_datasets": 1,
+              "bias_m_physical_groups": 5,
+              "mae_m": 7.783178475558131,
+              "mae_m_datasets": 1,
+              "mae_m_physical_groups": 5,
+              "mape_pct": 2.220664277942301,
+              "mape_pct_datasets": 1,
+              "mape_pct_physical_groups": 5,
+              "rmse_m": 10.07852634695493,
+              "rmse_physical_groups": 5,
+              "status": "EVALUATED",
+              "supported_units": 10
+            },
+            "reference_tiers": {
+              "phase": {
+                "attempted_units": 10,
+                "bias_m": 7.161208900377616,
+                "bias_m_datasets": 1,
+                "bias_m_physical_groups": 5,
+                "mae_m": 7.783178475558131,
+                "mae_m_datasets": 1,
+                "mae_m_physical_groups": 5,
+                "mape_pct": 2.220664277942301,
+                "mape_pct_datasets": 1,
+                "mape_pct_physical_groups": 5,
+                "rmse_m": 10.07852634695493,
+                "rmse_physical_groups": 5,
+                "status": "EVALUATED",
+                "supported_units": 10
+              }
+            },
+            "status_counts": {
+              "EVALUATED": 10
+            }
+          },
+          "stationary": {
+            "distance": {
+              "attempted_units": 10,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "reference_tiers": {
+              "phase": {
+                "attempted_units": 10,
+                "bias_m": null,
+                "bias_m_datasets": 0,
+                "bias_m_physical_groups": 0,
+                "mae_m": null,
+                "mae_m_datasets": 0,
+                "mae_m_physical_groups": 0,
+                "mape_pct": null,
+                "mape_pct_datasets": 0,
+                "mape_pct_physical_groups": 0,
+                "rmse_m": null,
+                "rmse_physical_groups": 0,
+                "status": "NOT_SUPPORTED",
+                "supported_units": 0
+              }
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 10
+            }
+          },
+          "steps": {
+            "status_counts": {
+              "NOT_SUPPORTED": 10
+            },
+            "steps": {
+              "attempted_units": 10,
+              "bias_steps": null,
+              "bias_steps_datasets": 0,
+              "bias_steps_physical_groups": 0,
+              "mae_steps": null,
+              "mae_steps_datasets": 0,
+              "mae_steps_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_physical_groups": 0,
+              "rmse_steps": null,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            }
+          },
+          "switching": {
+            "status_counts": {
+              "NOT_SUPPORTED": 10
+            }
+          }
+        },
+        "observational_diagnostics": {
+          "backward_timestamp_n": 0,
+          "distance_decrease_n": 0,
+          "explicitly_unavailable_source_n": 0,
+          "invalid_distance_n": 0,
+          "same_timestamp_distance_gain_m": 0,
+          "same_timestamp_distance_gain_n": 0,
+          "sample_n": 3324,
+          "source_change_n": 66
+        },
+        "physical_source_ownership_accuracy": "NOT_SUPPORTED",
+        "source_units": 10
+      },
+      "uliss-existing": {
+        "gps_observations": {
+          "gps_accepted": 1562,
+          "gps_rejected": 383
+        },
+        "modules": {
+          "coverage": {
+            "status_counts": {
+              "EVALUATED": 6
+            }
+          },
+          "environment": {
+            "accuracy_physical_groups": 0,
+            "coverage_physical_groups": 0,
+            "group_mean_accuracy": null,
+            "group_mean_coverage": null,
+            "group_mean_macro_f1": null,
+            "group_mean_observation_coverage": null,
+            "group_mean_uncertain_rate": null,
+            "macro_f1_physical_groups": 0,
+            "observation_coverage_physical_groups": 0,
+            "pooled_reference_epochs": {},
+            "status_counts": {
+              "NOT_SUPPORTED": 6
+            }
+          },
+          "indoor": {
+            "status_counts": {
+              "NOT_SUPPORTED": 6
+            }
+          },
+          "outdoor": {
+            "distance": {
+              "attempted_units": 6,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 6
+            }
+          },
+          "stationary": {
+            "distance": {
+              "attempted_units": 6,
+              "bias_m": null,
+              "bias_m_datasets": 0,
+              "bias_m_physical_groups": 0,
+              "mae_m": null,
+              "mae_m_datasets": 0,
+              "mae_m_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_m": null,
+              "rmse_physical_groups": 0,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            },
+            "status_counts": {
+              "NOT_SUPPORTED": 6
+            }
+          },
+          "steps": {
+            "status_counts": {
+              "NOT_SUPPORTED": 6
+            },
+            "steps": {
+              "attempted_units": 6,
+              "bias_steps": null,
+              "bias_steps_datasets": 0,
+              "bias_steps_physical_groups": 0,
+              "mae_steps": null,
+              "mae_steps_datasets": 0,
+              "mae_steps_physical_groups": 0,
+              "mape_pct": null,
+              "mape_pct_datasets": 0,
+              "mape_pct_physical_groups": 0,
+              "rmse_physical_groups": 0,
+              "rmse_steps": null,
+              "status": "NOT_SUPPORTED",
+              "supported_units": 0
+            }
+          },
+          "switching": {
+            "status_counts": {
+              "NOT_SUPPORTED": 6
+            }
+          }
+        },
+        "observational_diagnostics": {
+          "backward_timestamp_n": 0,
+          "distance_decrease_n": 0,
+          "explicitly_unavailable_source_n": 0,
+          "invalid_distance_n": 0,
+          "same_timestamp_distance_gain_m": 0,
+          "same_timestamp_distance_gain_n": 0,
+          "sample_n": 1945,
+          "source_change_n": 52
+        },
+        "physical_source_ownership_accuracy": "NOT_SUPPORTED",
+        "source_units": 6
+      }
+    },
+    "failures_and_unavailable": [],
+    "methodology_hash": "82ca242119defba87da15f2aac807379771c64fd5b0045274dd70dc7c453818b",
+    "run_id": "run-20261205T170834Z-2e356730a37e",
+    "runtime_commit": "9c7800d2e77475b801787752f089a97a8a2af6f7",
+    "scoring_source_sha256": "263aea9fb5081589f0ffb986c773c0f4f63588080a8bb6b40377f64358aac046",
+    "source_units": 914,
+    "status_counts": {
+      "EVALUATED": 1328,
+      "NOT_SUPPORTED": 5070
+    },
+    "worst_outdoor_recordings": [
+      {
+        "absolute_error_m": 596.3375559167995,
+        "dataset_id": "caramaschi",
+        "group_id": "dryad-subject-8-track-8_4",
+        "reference_tier": null,
+        "session_id": "8_4",
+        "signed_error_m": -596.3375559167995
+      },
+      {
+        "absolute_error_m": 505.9034479969614,
+        "dataset_id": "caramaschi",
+        "group_id": "dryad-subject-3-track-3_8",
+        "reference_tier": null,
+        "session_id": "3_8",
+        "signed_error_m": -505.9034479969614
+      },
+      {
+        "absolute_error_m": 484.9264779437324,
+        "dataset_id": "caramaschi",
+        "group_id": "dryad-subject-3-track-3_6",
+        "reference_tier": null,
+        "session_id": "3_6",
+        "signed_error_m": -484.9264779437324
+      },
+      {
+        "absolute_error_m": 474.4236361982398,
+        "dataset_id": "caramaschi",
+        "group_id": "dryad-subject-3-track-3_5",
+        "reference_tier": null,
+        "session_id": "3_5",
+        "signed_error_m": -474.4236361982398
+      },
+      {
+        "absolute_error_m": 458.2852966980987,
+        "dataset_id": "caramaschi",
+        "group_id": "dryad-subject-3-track-3_9",
+        "reference_tier": null,
+        "session_id": "3_9",
+        "signed_error_m": -458.2852966980987
+      },
+      {
+        "absolute_error_m": 395.25511892818076,
+        "dataset_id": "caramaschi",
+        "group_id": "dryad-subject-0-track-0_6",
+        "reference_tier": null,
+        "session_id": "0_6",
+        "signed_error_m": -395.25511892818076
+      },
+      {
+        "absolute_error_m": 387.9360755787077,
+        "dataset_id": "caramaschi",
+        "group_id": "dryad-subject-3-track-3_7",
+        "reference_tier": null,
+        "session_id": "3_7",
+        "signed_error_m": -387.9360755787077
+      },
+      {
+        "absolute_error_m": 348.42751645616323,
+        "dataset_id": "caramaschi",
+        "group_id": "dryad-subject-1-track-1_7",
+        "reference_tier": null,
+        "session_id": "1_7",
+        "signed_error_m": -348.42751645616323
+      },
+      {
+        "absolute_error_m": 346.7841165912276,
+        "dataset_id": "caramaschi",
+        "group_id": "dryad-subject-8-track-8_2",
+        "reference_tier": null,
+        "session_id": "8_2",
+        "signed_error_m": -346.7841165912276
+      },
+      {
+        "absolute_error_m": 346.4486446640673,
+        "dataset_id": "caramaschi",
+        "group_id": "dryad-subject-0-track-0_11",
+        "reference_tier": null,
+        "session_id": "0_11",
+        "signed_error_m": -346.4486446640673
+      }
+    ]
+  },
+  "comparison": {
+    "baseline_attempted_units": 6398,
+    "baseline_run": "run-20261205T172300Z-aebdc2220382",
+    "benchmark_version": "1.2.0",
+    "candidate_attempted_units": 6398,
+    "candidate_run": "run-20261205T170834Z-2e356730a37e",
+    "comparison_method": "common physical groups; dataset-balanced macro means",
+    "comparison_reporting_source_sha256": "ca6691f2573c60666709942cb75f58f8577ed0f1c0336fa32feae389ec53f86f",
+    "dataset_manifest_hash": "d5493c8122b70cd45cd8667885cee51a1548c2c158a8550ece9caaba8ee3d3b8",
+    "matched_evaluable_units": 414,
+    "matched_units": 6398,
+    "table": [
+      {
+        "baseline": 9.529405114808322,
+        "baseline_actual_groups": 203,
+        "candidate": 11.531127277248274,
+        "candidate_actual_groups": 203,
+        "common_physical_groups": 203,
+        "difference": 2.001722162439952,
+        "label": "Outdoor Walking MAPE",
+        "status": "AVAILABLE"
+      },
+      {
+        "baseline": null,
+        "baseline_actual_groups": 0,
+        "candidate": null,
+        "candidate_actual_groups": 0,
+        "common_physical_groups": 0,
+        "difference": null,
+        "label": "Outdoor Running MAPE",
+        "status": "NOT_SUPPORTED"
+      },
+      {
+        "baseline": 12.498258776838856,
+        "baseline_actual_groups": 4,
+        "candidate": 12.498258776838854,
+        "candidate_actual_groups": 4,
+        "common_physical_groups": 4,
+        "difference": -1.7763568394002505e-15,
+        "label": "Outdoor Cycling MAPE",
+        "status": "AVAILABLE"
+      },
+      {
+        "baseline": null,
+        "baseline_actual_groups": 0,
+        "candidate": null,
+        "candidate_actual_groups": 0,
+        "common_physical_groups": 0,
+        "difference": null,
+        "label": "Walking fallback distance MAPE",
+        "status": "NOT_SUPPORTED"
+      },
+      {
+        "baseline": null,
+        "baseline_actual_groups": 0,
+        "candidate": null,
+        "candidate_actual_groups": 0,
+        "common_physical_groups": 0,
+        "difference": null,
+        "label": "Running fallback distance MAPE",
+        "status": "NOT_SUPPORTED"
+      },
+      {
+        "baseline": 0.9701609745923566,
+        "baseline_actual_groups": 1,
+        "candidate": 0.9701609745923566,
+        "candidate_actual_groups": 1,
+        "common_physical_groups": 1,
+        "difference": 0.0,
+        "label": "Walking step-count error",
+        "status": "AVAILABLE"
+      },
+      {
+        "baseline": null,
+        "baseline_actual_groups": 0,
+        "candidate": null,
+        "candidate_actual_groups": 0,
+        "common_physical_groups": 0,
+        "difference": null,
+        "label": "Running step-count error",
+        "status": "NOT_SUPPORTED"
+      },
+      {
+        "baseline": 0.0,
+        "baseline_actual_groups": 160,
+        "candidate": 0.33692978925082623,
+        "candidate_actual_groups": 160,
+        "common_physical_groups": 160,
+        "difference": 0.33692978925082623,
+        "label": "Environment macro F1",
+        "status": "AVAILABLE"
+      },
+      {
+        "baseline": null,
+        "baseline_actual_groups": 0,
+        "candidate": null,
+        "candidate_actual_groups": 0,
+        "common_physical_groups": 0,
+        "difference": null,
+        "label": "Indoor-to-Outdoor latency",
+        "status": "NOT_SUPPORTED"
+      },
+      {
+        "baseline": null,
+        "baseline_actual_groups": 0,
+        "candidate": null,
+        "candidate_actual_groups": 0,
+        "common_physical_groups": 0,
+        "difference": null,
+        "label": "Outdoor-to-Indoor latency",
+        "status": "NOT_SUPPORTED"
+      },
+      {
+        "baseline": null,
+        "baseline_actual_groups": 0,
+        "candidate": null,
+        "candidate_actual_groups": 0,
+        "common_physical_groups": 0,
+        "difference": null,
+        "label": "Mixed-route distance error",
+        "status": "NOT_SUPPORTED"
+      },
+      {
+        "baseline": 2.6758303321196086,
+        "baseline_actual_groups": 3,
+        "candidate": 2.464495050383304,
+        "candidate_actual_groups": 3,
+        "common_physical_groups": 3,
+        "difference": -0.21133528173630456,
+        "label": "Stationary false GPS distance",
+        "status": "AVAILABLE"
+      }
+    ]
+  },
+  "designation": "EXPOSED_DEVELOPMENT",
+  "limitations": [
+    "Domain service replay, not physical application evaluation.",
+    "Source diagnostics do not prove physical ownership or double counting.",
+    "Null precision and unavailable/unsupported endpoints are not zero error.",
+    "Repeated executions of the same recordings do not add independent samples."
+  ],
+  "schema_version": 1,
+  "source_run_sha256": {
+    "run-20261205T170834Z-2e356730a37e": "ad44181b0577bf765936723f7c7a007142f6830972985d64ed880c39e78195cb",
+    "run-20261205T172300Z-aebdc2220382": "7e9a4c3642394ec8e4eef12ff01f8894416c49676dadaf1748615330f086a328"
+  },
+  "tool_sha256": "5ac05ecb39b26eba553ec3470d86c3e5fa0cb4612b5220ccb8ab361527af7e0a"
+}

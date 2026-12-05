@@ -1,0 +1,582 @@
+{
+  "artifact_seal_sha256": "8d123304e19eefe319412eebeefd4c4ba740fae371c89c9265fa959b1cc4eb76",
+  "dataset_audits": [
+    {
+      "compatibility": "scoped_real_gps",
+      "dataset_id": "caramaschi",
+      "designation": "EXPOSED_DEVELOPMENT",
+      "module": "outdoor",
+      "reason": "Checksum, source schema, reference and unit roster verified",
+      "source_hash": "6b99cfd72b4917ac38464186d6b0ce1ad11a6c9da2709602993d2f5d2bbcee63",
+      "source_path": "caramaschi_dryad_2024/Data.zip",
+      "status": "READY_SCOPED_EXPOSED",
+      "units": 203
+    },
+    {
+      "compatibility": "scoped_real_gps",
+      "dataset_id": "tu-wien-walking",
+      "designation": "EXPOSED_DEVELOPMENT",
+      "module": "outdoor",
+      "reason": "Checksum, source schema, reference and unit roster verified",
+      "source_hash": null,
+      "source_path": "tu_wien_scientific",
+      "status": "READY_SCOPED_EXPOSED",
+      "units": 10
+    },
+    {
+      "compatibility": "scoped_real_gps",
+      "dataset_id": "tu-wien-cycling",
+      "designation": "EXPOSED_DEVELOPMENT",
+      "module": "outdoor",
+      "reason": "Checksum, source schema, reference and unit roster verified",
+      "source_hash": "f5d8e32d615ecda8f45fb5db8eed76dd5630803bb091f11b0a671851decd2238",
+      "source_path": "tu_wien_scenarios_20261117/bike_fix_reference_source.zip",
+      "status": "READY_SCOPED_EXPOSED",
+      "units": 14
+    },
+    {
+      "compatibility": "observed_features_only_no_native_workout_stream",
+      "dataset_id": "shl-running",
+      "designation": "EXPOSED_DEVELOPMENT",
+      "module": "environment",
+      "reason": "Checksum, source schema, reference and unit roster verified",
+      "source_hash": null,
+      "source_path": "shl_2018/replay-manifest.json",
+      "status": "READY_SCOPED_EXPOSED",
+      "units": 88
+    },
+    {
+      "compatibility": "observed_features_only_no_native_workout_stream",
+      "dataset_id": "ciod",
+      "designation": "EXPOSED_DEVELOPMENT",
+      "module": "environment",
+      "reason": "Checksum, source schema, reference and unit roster verified",
+      "source_hash": "46da63af4ee24190f7db0524a1ae3b8d685a11078548c8ece4489b1a751abfe1",
+      "source_path": "ciod/Data_Supporting_IOD_DL_MTSC_JIoT.csv",
+      "status": "READY_SCOPED_EXPOSED",
+      "units": 85
+    },
+    {
+      "compatibility": "observed_features_only_no_native_workout_stream",
+      "dataset_id": "har-pmd",
+      "designation": "EXPOSED_DEVELOPMENT",
+      "module": "environment",
+      "reason": "Checksum, source schema, reference and unit roster verified",
+      "source_hash": "ca1b6f159d60dbf97dc39c032b1826420e2ca72a8d6563a18d0917441df50bd7",
+      "source_path": "har_pmd/public_iod_epochs.csv",
+      "status": "READY_SCOPED_EXPOSED",
+      "units": 52
+    },
+    {
+      "compatibility": "observed_features_only_no_native_workout_stream",
+      "dataset_id": "advio",
+      "designation": "EXPOSED_DEVELOPMENT",
+      "module": "environment",
+      "reason": "Checksum, source schema, reference and unit roster verified",
+      "source_hash": "0722119aa3de3ecd9a156b584bdc1b8c02923e612cb259de117eb9acdb0bdd6b",
+      "source_path": "advio/public_iod_epochs.csv",
+      "status": "READY_SCOPED_EXPOSED",
+      "units": 8
+    },
+    {
+      "compatibility": "observed_features_only_no_native_workout_stream",
+      "dataset_id": "oxford-wpd",
+      "designation": "EXPOSED_DEVELOPMENT",
+      "module": "steps",
+      "reason": "Checksum, source schema, reference and unit roster verified",
+      "source_hash": {
+        "README.md": "15a2622a92da852bced4ada952af4db8daa57f68be99b3a9396f458e67c84281",
+        "validation/README.md": "584692168aa6cefe95564eede44a154093b0105e5e3c21d1385baa8893ae68bd",
+        "validation/analysis.xlsx": "2611a0e6197d6a53e27ef2becb7893c30c917d02ab6a79a57467f1ca42a215b2",
+        "validation/user1_armband_1506423438471.csv": "b0ff1e5dd5329c7fb36ee8d11823aa1546d034d74dbeede2f6012244082eff2a",
+        "validation/user1_backpocket_1506422470497.csv": "8a7760343d85db1d67687e8e47b17d99291a05526d64f609395f20723eb181ac",
+        "validation/user1_bag_1506423095164.csv": "14210a6f20d42af4f12d8f8289ad5e28f06afc9f7b78ad449ba77713d3afa4b3",
+        "validation/user1_frontpocket_1506422223341.csv": "4a190a8c0ba02831cb5a9e65b4f7f3a811f0f6afb53fb11da1444eec78681728",
+        "validation/user1_hand_1506421989895.csv": "698a95734cf601f407a87abfb3bafe64b036f9b1f9a46dca35a918a49f46faa9",
+        "validation/user1_neckpouch_1506422851785.csv": "2c8d86aac8e6ec01192a8289e6c03a36f79866820ba02ca683c059517549bef7",
+        "validation/user2_armband_1506423383401.csv": "4c7b063e1b64baa73df2ca7fa7950e232580269a449f1b5ee3b1a0297dfcabbf",
+        "validation/user2_backpocket_1506422483834.csv": "8f318842e37f09e4c6c5c81eb6c66aa8fffac2dd6692b4f6f7a6f2cf12a74b8b",
+        "validation/user2_bag_1506422838474.csv": "0d45523da03a97ceb5a61dd639733e60ea9d86871beb37a08052b42fbd7b34aa",
+        "validation/user2_frontpocket_1506422217391.csv": "26806d56ddd9a7a35bccfe22ab3e3c0aaf1c9439f3eae4211cce0cc453201a0c",
+        "validation/user2_hand_1506421987098.csv": "59b82f0b2f52e0286ebd0957e3c96995c872c9326f12478d12cfdbf51dc6c360",
+        "validation/user2_neckpouch_1506423094931.csv": "6d0e3c72032d47783dbcc50f6807e0014d8cf790885dd12a1f6e16b971842449"
+      },
+      "source_path": "oxford_wpd_validation_20261118/validation",
+      "status": "READY_SCOPED_EXPOSED",
+      "units": 12
+    },
+    {
+      "compatibility": "observed_features_only_no_native_workout_stream",
+      "dataset_id": "hervanta",
+      "designation": "EXPOSED_DEVELOPMENT",
+      "module": "stationary",
+      "reason": "Checksum, source schema, reference and unit roster verified",
+      "source_hash": null,
+      "source_path": "grenier_hervanta_20261130/hervanta-selected.zip",
+      "status": "READY_SCOPED_EXPOSED",
+      "units": 3
+    },
+    {
+      "dataset_id": "fitrec-raw-prefix",
+      "designation": "EXPOSED_DEVELOPMENT",
+      "independent_eligible": false,
+      "limitations": "First 8 MiB compressed raw prefix only (995 complete records, 432 Running); no complete gzip CRC or publisher hash. Raw speed missing on some records; its unit/origin is unverified. No accuracy, independent distance, native steps or timestamped scene truth. Operational input-availability/rejection diagnostics only; no GPS-to-GPS accuracy.",
+      "module": "coverage",
+      "name": "FITREC",
+      "reason": "Selected source bytes match frozen manifest",
+      "status": "READY_SCOPED_EXPOSED",
+      "unit_type": "complete raw running records in bounded prefix",
+      "units": 432
+    },
+    {
+      "dataset_id": "nantes-mixed",
+      "designation": "EXPOSED_DEVELOPMENT",
+      "independent_eligible": false,
+      "limitations": "Selected S2/A1/Pixel7 acquired by HTTP range with ZIP member CRC; full 5.6GB archive not downloaded or MD5 verified. Android GPS and native counters present. No measured profile height/native distance, independent route length/count, per-epoch environment labels or timed crossings. Fallback/source behavior diagnostics only, not distance or transition accuracy.",
+      "module": "coverage",
+      "name": "TAMPERE_NANTES_2024",
+      "reason": "Selected source bytes match frozen manifest",
+      "status": "READY_SCOPED_EXPOSED",
+      "unit_type": "selected original mixed Walking smartphone recording",
+      "units": 1
+    },
+    {
+      "dataset_id": "uliss-existing",
+      "designation": "EXPOSED_DEVELOPMENT",
+      "independent_eligible": false,
+      "limitations": "Existing six ULISS recordings reused. No native phone counter or independent route/environment reference; observational GNSS availability and controlled interruption diagnostics only.",
+      "module": "coverage",
+      "name": "ULISS_EXISTING",
+      "reason": "Selected source bytes match frozen manifest",
+      "status": "READY_SCOPED_EXPOSED",
+      "unit_type": "existing observed NAV-PVT recordings",
+      "units": 6
+    }
+  ],
+  "datasets": {
+    "advio": {
+      "attempted_units": 56,
+      "modules": {
+        "coverage": {
+          "EVALUATED": 8
+        },
+        "environment": {
+          "EVALUATED": 8
+        },
+        "indoor": {
+          "NOT_SUPPORTED": 8
+        },
+        "outdoor": {
+          "NOT_SUPPORTED": 8
+        },
+        "stationary": {
+          "NOT_SUPPORTED": 8
+        },
+        "steps": {
+          "NOT_SUPPORTED": 8
+        },
+        "switching": {
+          "NOT_SUPPORTED": 8
+        }
+      },
+      "source_units": 8,
+      "status_counts": {
+        "EVALUATED": 16,
+        "NOT_SUPPORTED": 40
+      }
+    },
+    "caramaschi": {
+      "attempted_units": 1421,
+      "modules": {
+        "coverage": {
+          "EVALUATED": 203
+        },
+        "environment": {
+          "NOT_SUPPORTED": 203
+        },
+        "indoor": {
+          "NOT_SUPPORTED": 203
+        },
+        "outdoor": {
+          "EVALUATED": 198,
+          "NOT_SUPPORTED": 5
+        },
+        "stationary": {
+          "NOT_SUPPORTED": 203
+        },
+        "steps": {
+          "NOT_SUPPORTED": 203
+        },
+        "switching": {
+          "NOT_SUPPORTED": 203
+        }
+      },
+      "source_units": 203,
+      "status_counts": {
+        "EVALUATED": 401,
+        "NOT_SUPPORTED": 1020
+      }
+    },
+    "ciod": {
+      "attempted_units": 595,
+      "modules": {
+        "coverage": {
+          "EVALUATED": 85
+        },
+        "environment": {
+          "EVALUATED": 85
+        },
+        "indoor": {
+          "NOT_SUPPORTED": 85
+        },
+        "outdoor": {
+          "NOT_SUPPORTED": 85
+        },
+        "stationary": {
+          "NOT_SUPPORTED": 85
+        },
+        "steps": {
+          "NOT_SUPPORTED": 85
+        },
+        "switching": {
+          "NOT_SUPPORTED": 85
+        }
+      },
+      "source_units": 85,
+      "status_counts": {
+        "EVALUATED": 170,
+        "NOT_SUPPORTED": 425
+      }
+    },
+    "fitrec-raw-prefix": {
+      "attempted_units": 3024,
+      "modules": {
+        "coverage": {
+          "EVALUATED": 432
+        },
+        "environment": {
+          "NOT_SUPPORTED": 432
+        },
+        "indoor": {
+          "NOT_SUPPORTED": 432
+        },
+        "outdoor": {
+          "NOT_SUPPORTED": 432
+        },
+        "stationary": {
+          "NOT_SUPPORTED": 432
+        },
+        "steps": {
+          "NOT_SUPPORTED": 432
+        },
+        "switching": {
+          "NOT_SUPPORTED": 432
+        }
+      },
+      "source_units": 432,
+      "status_counts": {
+        "EVALUATED": 432,
+        "NOT_SUPPORTED": 2592
+      }
+    },
+    "har-pmd": {
+      "attempted_units": 364,
+      "modules": {
+        "coverage": {
+          "EVALUATED": 52
+        },
+        "environment": {
+          "EVALUATED": 52
+        },
+        "indoor": {
+          "NOT_SUPPORTED": 52
+        },
+        "outdoor": {
+          "NOT_SUPPORTED": 52
+        },
+        "stationary": {
+          "NOT_SUPPORTED": 52
+        },
+        "steps": {
+          "NOT_SUPPORTED": 52
+        },
+        "switching": {
+          "NOT_SUPPORTED": 52
+        }
+      },
+      "source_units": 52,
+      "status_counts": {
+        "EVALUATED": 104,
+        "NOT_SUPPORTED": 260
+      }
+    },
+    "hervanta": {
+      "attempted_units": 21,
+      "modules": {
+        "coverage": {
+          "EVALUATED": 3
+        },
+        "environment": {
+          "NOT_SUPPORTED": 3
+        },
+        "indoor": {
+          "NOT_SUPPORTED": 3
+        },
+        "outdoor": {
+          "NOT_SUPPORTED": 3
+        },
+        "stationary": {
+          "EVALUATED": 3
+        },
+        "steps": {
+          "NOT_SUPPORTED": 3
+        },
+        "switching": {
+          "NOT_SUPPORTED": 3
+        }
+      },
+      "source_units": 3,
+      "status_counts": {
+        "EVALUATED": 6,
+        "NOT_SUPPORTED": 15
+      }
+    },
+    "nantes-mixed": {
+      "attempted_units": 7,
+      "modules": {
+        "coverage": {
+          "EVALUATED": 1
+        },
+        "environment": {
+          "NOT_SUPPORTED": 1
+        },
+        "indoor": {
+          "NOT_SUPPORTED": 1
+        },
+        "outdoor": {
+          "NOT_SUPPORTED": 1
+        },
+        "stationary": {
+          "NOT_SUPPORTED": 1
+        },
+        "steps": {
+          "NOT_SUPPORTED": 1
+        },
+        "switching": {
+          "NOT_SUPPORTED": 1
+        }
+      },
+      "source_units": 1,
+      "status_counts": {
+        "EVALUATED": 1,
+        "NOT_SUPPORTED": 6
+      }
+    },
+    "oxford-wpd": {
+      "attempted_units": 84,
+      "modules": {
+        "coverage": {
+          "EVALUATED": 12
+        },
+        "environment": {
+          "NOT_SUPPORTED": 12
+        },
+        "indoor": {
+          "NOT_SUPPORTED": 12
+        },
+        "outdoor": {
+          "NOT_SUPPORTED": 12
+        },
+        "stationary": {
+          "NOT_SUPPORTED": 12
+        },
+        "steps": {
+          "EVALUATED": 6,
+          "NOT_SUPPORTED": 6
+        },
+        "switching": {
+          "NOT_SUPPORTED": 12
+        }
+      },
+      "source_units": 12,
+      "status_counts": {
+        "EVALUATED": 18,
+        "NOT_SUPPORTED": 66
+      }
+    },
+    "shl-running": {
+      "attempted_units": 616,
+      "modules": {
+        "coverage": {
+          "EVALUATED": 88
+        },
+        "environment": {
+          "EVALUATED": 38,
+          "NOT_SUPPORTED": 50
+        },
+        "indoor": {
+          "NOT_SUPPORTED": 88
+        },
+        "outdoor": {
+          "NOT_SUPPORTED": 88
+        },
+        "stationary": {
+          "NOT_SUPPORTED": 88
+        },
+        "steps": {
+          "NOT_SUPPORTED": 88
+        },
+        "switching": {
+          "NOT_SUPPORTED": 88
+        }
+      },
+      "source_units": 88,
+      "status_counts": {
+        "EVALUATED": 126,
+        "NOT_SUPPORTED": 490
+      }
+    },
+    "tu-wien-cycling": {
+      "attempted_units": 98,
+      "modules": {
+        "coverage": {
+          "EVALUATED": 14
+        },
+        "environment": {
+          "NOT_SUPPORTED": 14
+        },
+        "indoor": {
+          "NOT_SUPPORTED": 14
+        },
+        "outdoor": {
+          "EVALUATED": 14
+        },
+        "stationary": {
+          "NOT_SUPPORTED": 14
+        },
+        "steps": {
+          "NOT_SUPPORTED": 14
+        },
+        "switching": {
+          "NOT_SUPPORTED": 14
+        }
+      },
+      "source_units": 14,
+      "status_counts": {
+        "EVALUATED": 28,
+        "NOT_SUPPORTED": 70
+      }
+    },
+    "tu-wien-walking": {
+      "attempted_units": 70,
+      "modules": {
+        "coverage": {
+          "EVALUATED": 10
+        },
+        "environment": {
+          "NOT_SUPPORTED": 10
+        },
+        "indoor": {
+          "NOT_SUPPORTED": 10
+        },
+        "outdoor": {
+          "EVALUATED": 10
+        },
+        "stationary": {
+          "NOT_SUPPORTED": 10
+        },
+        "steps": {
+          "NOT_SUPPORTED": 10
+        },
+        "switching": {
+          "NOT_SUPPORTED": 10
+        }
+      },
+      "source_units": 10,
+      "status_counts": {
+        "EVALUATED": 20,
+        "NOT_SUPPORTED": 50
+      }
+    },
+    "uliss-existing": {
+      "attempted_units": 42,
+      "modules": {
+        "coverage": {
+          "EVALUATED": 6
+        },
+        "environment": {
+          "NOT_SUPPORTED": 6
+        },
+        "indoor": {
+          "NOT_SUPPORTED": 6
+        },
+        "outdoor": {
+          "NOT_SUPPORTED": 6
+        },
+        "stationary": {
+          "NOT_SUPPORTED": 6
+        },
+        "steps": {
+          "NOT_SUPPORTED": 6
+        },
+        "switching": {
+          "NOT_SUPPORTED": 6
+        }
+      },
+      "source_units": 6,
+      "status_counts": {
+        "EVALUATED": 6,
+        "NOT_SUPPORTED": 36
+      }
+    }
+  },
+  "errors": [],
+  "failure_rows": [],
+  "identity": {
+    "benchmark_version": "1.2.0",
+    "configuration_hash": "d9499a984b124f7639635c1c384d695d7412196cfa6a1ae5dc32767e8335486c",
+    "dataset_manifest_hash": "d5493c8122b70cd45cd8667885cee51a1548c2c158a8550ece9caaba8ee3d3b8",
+    "designation": "EXPOSED_DEVELOPMENT",
+    "engine_commit": "74b190edf61bbd0d5612387dfbf68cede61d1efa",
+    "engine_id": "full-thesis-74b190e",
+    "invocation": {
+      "datasets": [
+        "caramaschi",
+        "tu-wien-walking",
+        "tu-wien-cycling",
+        "shl-running",
+        "ciod",
+        "har-pmd",
+        "advio",
+        "oxford-wpd",
+        "hervanta",
+        "fitrec-raw-prefix",
+        "nantes-mixed",
+        "uliss-existing"
+      ],
+      "field_import": false,
+      "limit": null,
+      "modules": [
+        "outdoor",
+        "indoor",
+        "environment",
+        "switching",
+        "steps",
+        "coverage",
+        "stationary"
+      ]
+    },
+    "methodology_hash": "82ca242119defba87da15f2aac807379771c64fd5b0045274dd70dc7c453818b",
+    "scoring_source_sha256": "263aea9fb5081589f0ffb986c773c0f4f63588080a8bb6b40377f64358aac046"
+  },
+  "observed_utc": "2026-12-05T17:23:28.997028+00:00",
+  "review_head": "635785cc6e697d87a9f5515d248506cdbb69b005",
+  "run_id": "run-20261205T172300Z-aebdc2220382",
+  "run_json_sha256": "7e9a4c3642394ec8e4eef12ff01f8894416c49676dadaf1748615330f086a328",
+  "seal_exhaustive": true,
+  "sealed_artifact_n": 15,
+  "status_counts": {
+    "EVALUATED": 1328,
+    "NOT_SUPPORTED": 5070
+  }
+}

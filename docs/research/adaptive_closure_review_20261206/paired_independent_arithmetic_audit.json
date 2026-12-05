@@ -1,0 +1,160 @@
+{
+  "checked_environment_confusions_both_runs": 366,
+  "checked_scalar_metrics_both_runs": 462,
+  "checked_summary_scalar_tables_including_tiers": 88,
+  "comparison": {
+    "baseline_attempted_units": 6398,
+    "baseline_run": "run-20261205T172300Z-aebdc2220382",
+    "benchmark_version": "1.2.0",
+    "candidate_attempted_units": 6398,
+    "candidate_run": "run-20261205T170834Z-2e356730a37e",
+    "comparison_method": "common physical groups; dataset-balanced macro means",
+    "comparison_reporting_source_sha256": "ca6691f2573c60666709942cb75f58f8577ed0f1c0336fa32feae389ec53f86f",
+    "dataset_manifest_hash": "d5493c8122b70cd45cd8667885cee51a1548c2c158a8550ece9caaba8ee3d3b8",
+    "matched_evaluable_units": 414,
+    "matched_units": 6398,
+    "table": [
+      {
+        "baseline": 9.529405114808322,
+        "baseline_actual_groups": 203,
+        "candidate": 11.531127277248274,
+        "candidate_actual_groups": 203,
+        "common_physical_groups": 203,
+        "difference": 2.001722162439952,
+        "label": "Outdoor Walking MAPE",
+        "status": "AVAILABLE"
+      },
+      {
+        "baseline": null,
+        "baseline_actual_groups": 0,
+        "candidate": null,
+        "candidate_actual_groups": 0,
+        "common_physical_groups": 0,
+        "difference": null,
+        "label": "Outdoor Running MAPE",
+        "status": "NOT_SUPPORTED"
+      },
+      {
+        "baseline": 12.498258776838856,
+        "baseline_actual_groups": 4,
+        "candidate": 12.498258776838854,
+        "candidate_actual_groups": 4,
+        "common_physical_groups": 4,
+        "difference": -1.7763568394002505e-15,
+        "label": "Outdoor Cycling MAPE",
+        "status": "AVAILABLE"
+      },
+      {
+        "baseline": null,
+        "baseline_actual_groups": 0,
+        "candidate": null,
+        "candidate_actual_groups": 0,
+        "common_physical_groups": 0,
+        "difference": null,
+        "label": "Walking fallback distance MAPE",
+        "status": "NOT_SUPPORTED"
+      },
+      {
+        "baseline": null,
+        "baseline_actual_groups": 0,
+        "candidate": null,
+        "candidate_actual_groups": 0,
+        "common_physical_groups": 0,
+        "difference": null,
+        "label": "Running fallback distance MAPE",
+        "status": "NOT_SUPPORTED"
+      },
+      {
+        "baseline": 0.9701609745923566,
+        "baseline_actual_groups": 1,
+        "candidate": 0.9701609745923566,
+        "candidate_actual_groups": 1,
+        "common_physical_groups": 1,
+        "difference": 0.0,
+        "label": "Walking step-count error",
+        "status": "AVAILABLE"
+      },
+      {
+        "baseline": null,
+        "baseline_actual_groups": 0,
+        "candidate": null,
+        "candidate_actual_groups": 0,
+        "common_physical_groups": 0,
+        "difference": null,
+        "label": "Running step-count error",
+        "status": "NOT_SUPPORTED"
+      },
+      {
+        "baseline": 0.0,
+        "baseline_actual_groups": 160,
+        "candidate": 0.33692978925082623,
+        "candidate_actual_groups": 160,
+        "common_physical_groups": 160,
+        "difference": 0.33692978925082623,
+        "label": "Environment macro F1",
+        "status": "AVAILABLE"
+      },
+      {
+        "baseline": null,
+        "baseline_actual_groups": 0,
+        "candidate": null,
+        "candidate_actual_groups": 0,
+        "common_physical_groups": 0,
+        "difference": null,
+        "label": "Indoor-to-Outdoor latency",
+        "status": "NOT_SUPPORTED"
+      },
+      {
+        "baseline": null,
+        "baseline_actual_groups": 0,
+        "candidate": null,
+        "candidate_actual_groups": 0,
+        "common_physical_groups": 0,
+        "difference": null,
+        "label": "Outdoor-to-Indoor latency",
+        "status": "NOT_SUPPORTED"
+      },
+      {
+        "baseline": null,
+        "baseline_actual_groups": 0,
+        "candidate": null,
+        "candidate_actual_groups": 0,
+        "common_physical_groups": 0,
+        "difference": null,
+        "label": "Mixed-route distance error",
+        "status": "NOT_SUPPORTED"
+      },
+      {
+        "baseline": 2.6758303321196086,
+        "baseline_actual_groups": 3,
+        "candidate": 2.464495050383304,
+        "candidate_actual_groups": 3,
+        "common_physical_groups": 3,
+        "difference": -0.21133528173630456,
+        "label": "Stationary false GPS distance",
+        "status": "AVAILABLE"
+      }
+    ]
+  },
+  "errors": [],
+  "independent_runs": {
+    "baseline": {
+      "environment_support": 1508560,
+      "pooled_uncertain_pct": 100.0,
+      "status_counts": {
+        "EVALUATED": 1328,
+        "NOT_SUPPORTED": 5070
+      }
+    },
+    "candidate": {
+      "environment_support": 1508560,
+      "pooled_uncertain_pct": 99.85655194357533,
+      "status_counts": {
+        "EVALUATED": 1328,
+        "NOT_SUPPORTED": 5070
+      }
+    }
+  },
+  "matched_evaluable_endpoint_pairs": 414,
+  "matched_session_module_keys": 6398
+}
