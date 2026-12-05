@@ -101,7 +101,7 @@ class WorkoutRemoteDataSource {
         'reconstruction_status': session.routeMatchStatus,
         if (audit.containsKey(kMeasurementCoverageKey))
           kMeasurementCoverageKey: audit[kMeasurementCoverageKey],
-        'audit': audit,
+        'audit': ScientificResultMetadata.withoutLocalEvidence(audit),
       };
     } on FormatException {
       return null;

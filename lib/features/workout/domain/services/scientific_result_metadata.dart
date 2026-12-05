@@ -4,6 +4,9 @@ import 'package:fitness_exercise_application/features/workout/domain/constants/w
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/features/workout/domain/models/measurement_coverage_contract.dart';
 
+/// Local-only raw activity inputs; excluded from cloud/field-client projection.
+const kPlatformMotionActivityKey = 'platform_motion_activity';
+
 /// Keeps client research evidence separate from server validation. The full
 /// original geometry stays in the cloud client_research_result_json archive;
 /// cached metadata intentionally contains only its metrics and audit.
@@ -146,10 +149,33 @@ class ScientificResultMetadata {
             audit['distance_selection_policy'] == kRecordedGpsDistancePolicy);
   }
 
+  /// The raw platform timeline stays on this device, including nested cache
+  /// summaries. Other audit values preserve their existing wire meaning.
+  static Map<String, dynamic> withoutLocalEvidence(Map<String, dynamic> data) {
+    Object? project(Object? value) {
+      if (value is Map) {
+        return <String, dynamic>{
+          for (final entry in value.entries)
+            if (entry.key != kPlatformMotionActivityKey)
+              entry.key as String: project(entry.value),
+        };
+      }
+      if (value is List) return value.map(project).toList();
+      return value;
+    }
+
+    return project(data) as Map<String, dynamic>;
+  }
+
   static String mergeCache(String local, String remote) {
     final previous = decode(local);
     final next = decode(remote);
     if (next.isEmpty) return local;
+    if (previous.containsKey(kPlatformMotionActivityKey)) {
+      next[kPlatformMotionActivityKey] = previous[kPlatformMotionActivityKey];
+    } else {
+      next.remove(kPlatformMotionActivityKey);
+    }
     if (previous['client_research_summary'] is Map &&
         !next.containsKey('client_research_summary')) {
       next['client_research_summary'] = previous['client_research_summary'];

@@ -319,7 +319,7 @@ Each card contains the 23 fields required by Master Plan §8. Missing published 
 | Official implementation URL | https://www.mdpi.com/1424-8220/24/16/5125 |
 | Source version or commit | Published 2024 framework; Aetron artifact pins in DEEPIOD_METHOD_REPRODUCTION_REPORT.md. |
 | Formula and equations | Multiple neural sensor predictors and published weighted fusion. |
-| Published parameter table | AMV weights 0.345/0.321/0.334; original-model and input artifacts remain scope-dependent. |
+| Published parameter table | Original full-source model/input checkpoint unresolved. Aetron validation-derived AMV weights 0.345367/0.320728/0.333905 are experimental artifacts, not published source coefficients; unchanged. |
 | Input/output contract | Supported IMU/light/GPS features to indoor/outdoor. |
 | Sampling requirements | Source feature windows. |
 | Sensor requirements | IMU, light, GPS/context. |
@@ -388,11 +388,11 @@ Each card contains the 23 fields required by Master Plan §8. Missing published 
 | Published benchmark results | No source workout F1/latency benchmark supplied. |
 | Implementation availability | Platform API available; source scientific classifier unavailable. |
 | License | Apple platform SDK terms; no copied model. |
-| Existing Aetron implementation | No CMMotionActivity feed in registered Record/SHL input contract. |
-| Known differences | No source-to-Aetron equivalence or synthetic flags permitted; absent GNSS cannot substitute for activity evidence. |
-| Selection criteria results | Platform API compatible in principle; native contract/clock/device/carry/short-stop truth BLOCKED. |
-| Selection decision | DEVICE_EVIDENCE candidate, not adopted as canonical stillness classifier. |
-| Limitations | Need observed native flags/presence/confidence/timestamps, replay support and independently labeled slow motion/short stops/outage/recovery before comparison. |
+| Existing Aetron implementation | Conditional foreground iOS bridge AetronMotionActivityPlugin → MotionActivityEvidenceService → prospective GNSS-edge eligibility; original values retained in local-only Isar workout metadata. |
+| Known differences | Foreground-only app ownership; original platform classifier internal model is opaque. Native stationary only adds contiguous GNSS-edge suppression; legacy stationary/step locks remain separate. Source and app receipt times retained. |
+| Selection criteria results | Source platform contract and runtime compatibility PASS at simulated-channel/iOS-build scope; no benchmark superiority gate. Physical delivery/carry/short-stop efficacy unmeasured, not prerequisite for selecting this platform contract. |
+| Selection decision | LOCKED_SELECTION conditional platform transport and GNSS-edge cue; WP12 overall PARTIALLY_LOCKED, full stillness/AutoPause and shared no-GNSS nuisance behavior unresolved. |
+| Limitations | Only actual supported authorized foreground events are eligible. Unknown/all-false/conflicting flags abstain. GPS gaps/reset/source recovery and edge starts before either receipt abstain. No clinical or workout F1/latency claim; no internal-model reproduction claim. |
 
 ## B2-ONE-EURO-AUTHOR-DEFAULTS
 

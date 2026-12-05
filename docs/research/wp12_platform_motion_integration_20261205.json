@@ -1,0 +1,64 @@
+{
+  "task": "SC-B3 conditional platform dependency checkpoint",
+  "source_baseline": "8a5eadc",
+  "status": "LOCKED_SELECTION at source transport/prospective native GNSS-edge scope; WP12 remains PARTIALLY_LOCKED",
+  "method": "Apple CMMotionActivity current/change-driven platform flags; no Aetron confidence cutoff, temporal filter or classifier coefficients",
+  "official_sources": [
+    "https://developer.apple.com/documentation/coremotion/cmmotionactivity",
+    "https://developer.apple.com/documentation/coremotion/cmmotionactivitymanager/startactivityupdates(to:withhandler:)",
+    "https://developer.apple.com/documentation/coremotion/cmmotionactivitymanager/authorizationstatus()"
+  ],
+  "contract": "WP12_PLATFORM_MOTION_CONTRACT_20261205.md",
+  "source_conditions": [
+    "Actual supported authorized foreground native input only; app inactive/nil/denied/stream failure invalidates cue.",
+    "Unknown/all-false/overlapping stationary+locomotion abstain; stationary+automotive follows Apple stopped-car example.",
+    "Confidence0/1/2 is retained, not thresholded. Internal model opaque under official platform contract.",
+    "Native stationary can add suppression only to a contiguous admitted GNSS edge starting at/after BOTH native receipt and app delivery; gap/reset/recovery abstain."
+  ],
+  "locked_interactions": {
+    "unchanged": "GnssStillnessService and legacy shared stationary anchors/step-owned code; GroupB count/cadence/distance acceptance locks unchanged",
+    "effect": "Suppressed GPS edges lose positive GPS moving-time support through existing accounting. No identical-moving-time claim. Native moving/unknown never overrides interim rules.",
+    "boundary": "No no-GNSS step suppression or full source-backed AutoPause replacement claimed."
+  },
+  "custody": {
+    "local": "Optional version1 platform_motion_activity block in existing routeMatchMetricsJson; local checkpoints/terminal Isar result; no schema migration",
+    "cloud_field_client": "Recursive raw timeline strip in buildResearchResult; existing local copy retained across remote summary merge",
+    "malformed": "Preserve exact valid contract fields with separate app receipt; JSON-unsafe or arbitrary extra fields cannot poison checkpoint. Malformed source maps become unavailable envelope.",
+    "limit": "Does not claim arbitrary suspended-history/full-engine identical replay. No private activity timeline in committed fixtures or benchmark exports."
+  },
+  "checks": {
+    "focused": "9/9 PASS; actual EventChannel->Record includes pre-receipt7.79m retained, native-supported edge suppressed with3 ForestOak steps retained, NaN callback terminal save PASS",
+    "full_flutter": "1103 PASS /6 SKIP /0 FAIL --exclude-tags external-data --concurrency=2",
+    "analysis": "flutter analyze --no-pub:0 issues",
+    "swift": "xcrun swiftc -parse motion plugin, step plugin and AppDelegate PASS",
+    "ios_device": "flutter build ios --debug --no-codesign PASS; unsigned only, not physical execution",
+    "ios_simulator": "bridge build PASS; final invalidation timestamp addition subsequently verified by device build",
+    "independent": "APPROVE /root/b7_review:9 target+25 existing scientific metadata/Isar/motion+1 real isolated Isar/captured-HTTP sync/history-refresh =35 PASS",
+    "independent_private_custody": "Actual WorkoutRepositoryImpl/Isar+mock HTTP: raw key absent anywhere in outgoing payload including nested audit, ordinary audit retained, local raw block survives remote refresh and fresh server field preserved"
+  },
+  "corrected_failed_invocations": [
+    "Initial Record integration suppressed pre-receipt GPS support and3 ForestOak steps; both independently RED then corrected/green.",
+    "Initial unsanitized NaN callback blocked checkpoint and both terminal retries; safe envelope fixes actual Record reproduction.",
+    "Original best-effort processing logger removed; it did not provide offline custody.",
+    "Native timeline initially appeared in normal sync audit; now recursively stripped, with cache retention regression.",
+    "One source-format brace lint and unused copied fixture imports corrected; final analyzer0.",
+    "Initial channel test fake-async cancellation harness deadlocked; independent normal binding test passes. Reviewer actual-Isar HTTP fixture initially lacked correct PostgREST response request; corrected mock passes."
+  ],
+  "remaining": [
+    "Physical iPhone callback delivery/timing/carry and classifier accuracy unmeasured (Benchmark2); no efficacy/superiority assertion.",
+    "Foreground-only iOS scope, Android/no-native/unavailable/fallback stillness remains explicit interim12.01.",
+    "Full motion/AutoPause and GroupB no-GNSS nuisance integration require coordinated source policy/ownership and verified dependency support."
+  ],
+  "file_sha256": {
+    "ios/Runner/AetronMotionActivityPlugin.swift": "381778df267ec8182b38b963d11ba52c9d32b19d5d24b6767bc26a13198d1fe4",
+    "ios/Runner/AppDelegate.swift": "40f9bb754a654ab6305a5e9b0d182dfe2bd7fa1399444ab0d89a22e0f62848bd",
+    "lib/features/workout/domain/services/motion_activity_evidence_service.dart": "bdb6290c6a3a944d8a8e423a0fec5a45128157063da13466c1c80fb2cc7f9945",
+    "lib/features/workout/presentation/screens/record/record_providers.dart": "a891e036859c5320906dce5fc74dd891c667b0a445c5020cd91860847f6e08a8",
+    "lib/features/workout/presentation/screens/record/workout_session_finalizer.dart": "f9974c6b0eab92d7636d423720bcf498b54399eee2e0f26146d9a88786c8fb0e",
+    "lib/features/workout/domain/services/scientific_result_metadata.dart": "a92ec69b968178b4893734aba22151fea0a4f85cec3ef9367f0b60df33d13500",
+    "lib/features/workout/data/datasources/remote/workout_remote_datasource.dart": "166224d6dc6d744938b5158afed463aa5a17d562a638baa497e2f5f84d35a108"
+  },
+  "full_engine_replays": 0,
+  "protected_1b_payloads_opened": 0,
+  "candidate_status": "DEVELOPMENT CANDIDATE \u2014 NOT FROZEN"
+}

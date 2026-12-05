@@ -45,6 +45,9 @@ import flutter_local_notifications
     WorkoutLiveActivityPlugin.register(
       with: engineBridge.pluginRegistry.registrar(forPlugin: "WorkoutLiveActivityPlugin")!
     )
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "AetronMotionActivityPlugin") {
+      AetronMotionActivityPlugin.register(with: registrar)
+    }
     AetronStepSensorPlugin.register(
       with: engineBridge.pluginRegistry.registrar(forPlugin: "AetronStepSensorPlugin")!
     )

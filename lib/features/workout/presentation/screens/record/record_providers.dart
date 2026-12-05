@@ -17,6 +17,7 @@ import 'package:fitness_exercise_application/features/workout/domain/services/gp
 import 'package:fitness_exercise_application/features/workout/domain/services/gps_raw_signal_continuity.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gps_smoothing_service.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gnss_stillness_service.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/motion_activity_evidence_service.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gps_validation_models.dart';
 import 'package:fitness_exercise_application/core/providers/app_providers.dart';
 import 'package:fitness_exercise_application/core/services/ios_live_activity_service.dart';
@@ -122,6 +123,21 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
   final WorkoutEnvironmentController _environmentController =
       WorkoutEnvironmentController();
   final WorkoutSessionStarter _sessionStarter = const WorkoutSessionStarter();
+
+  final _nativeMotionEvents = <Map<String, Object?>>[];
+  late final _motionActivity = MotionActivityEvidenceService(
+    now: _clock.now,
+    onObservation: (payload) {
+      if (!mounted || state.status != RecordingState.active || _isStopping) {
+        return;
+      }
+      _nativeMotionEvents.add(
+        Map<String, Object?>.unmodifiable(
+          payload.map((key, value) => MapEntry(key.toString(), value)),
+        ),
+      );
+    },
+  );
 
   // Subscriptions
   StreamSubscription<Position>? _locationSub;
@@ -481,6 +497,11 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
   // GPS
 
   Future<void> _startGpsBackground(String activityType) async {
+    await _motionActivity.start();
+    if (!mounted || state.status != RecordingState.active || _isStopping) {
+      await _motionActivity.stop();
+      return;
+    }
     debugPrint('[Workout] GPS startup begin at ${_clock.now()}');
     final locationService = _ref.read(locationTrackingServiceProvider);
 
@@ -781,6 +802,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     final checkpoint = _persistCheckpoint(force: true);
     _startCheckpointTimer(); // Retry a failed pause checkpoint while paused.
     final pause = () async {
+      await _motionActivity.stop();
       try {
         final locationService = _ref.read(locationTrackingServiceProvider);
         await _sensorController.stopGpsTracking(
@@ -951,6 +973,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
           userProfile: currentProfile,
           weightProvenance: weight.provenance,
           motionCoverage: _frozenCoverageSnapshot,
+          platformMotionEvents: List.unmodifiable(_nativeMotionEvents),
           hasUnallocatableLapJump: _hasUnallocatableLapJump,
         ),
       );
@@ -1117,6 +1140,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
   }
 
   Future<void> _shutdownTrackingInfrastructure() async {
+    await _motionActivity.stop();
     final locationService = _ref.read(locationTrackingServiceProvider);
     final stepService = _ref.read(stepTrackingServiceProvider);
 
@@ -1180,6 +1204,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     _distanceAnchorPoint = null;
     _recordingCoordinator.reset();
     _rawGpsPositions.clear();
+    _nativeMotionEvents.clear();
     _lastSplitElapsedSec = 0;
     _lastSplitDistanceMeters = 0;
     _nextLapIndex = 1;
@@ -2291,6 +2316,18 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       timeDeltaSec: timeDeltaSec,
       gpsGapDurationSec: gpsGapDurationSec,
     );
+    // Keep the legacy shared cue/step lock separate. Native source evidence
+    // only controls GNSS-edge eligibility on its complete prospective support.
+    final nativeStationary = _motionActivity
+        .evidenceForEdge(
+          start: _lastAcceptedPositionTime,
+          end: position.timestamp,
+          hasGap:
+              gpsGapDurationSec > 0 ||
+              shouldBreakRouteForDisplay ||
+              recoveringFromSteps,
+        )
+        .isStationary;
     final isStationaryByGps = stationaryEvidence.isStationary;
     final smoothingUpdate = _gpsSmoothingService.smoothAcceptedPoint(
       activityType: state.activityType,
@@ -2317,6 +2354,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     );
     shouldAddDistance =
         shouldAddDistance &&
+        !nativeStationary &&
         !freezeMetrics &&
         !_trackingEngine.shouldSuppressUnresolvedGpsEdge(
           position: position,
@@ -2847,6 +2885,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
         enableTrajectoryReconstruction: false,
         userProfile: currentProfile,
         weightProvenance: _weightProvenance,
+        platformMotionEvents: List.unmodifiable(_nativeMotionEvents),
         motionCoverage: _motionAccounting.buildSnapshot(
           elapsedActiveUs: _stopwatch.elapsedMicroseconds,
           manualPausedUs: _pauseStopwatch.elapsedMicroseconds,
@@ -2906,6 +2945,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     _checkpointTimer?.cancel();
     _locationSub?.cancel();
     _stepSub?.cancel();
+    unawaited(_motionActivity.stop());
     unawaited(_environmentController.stop());
     _recordingCoordinator.dispose();
     super.dispose();

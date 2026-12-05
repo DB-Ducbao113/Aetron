@@ -19,6 +19,7 @@ import 'package:fitness_exercise_application/features/workout/presentation/scree
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:uuid/uuid.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/scientific_result_metadata.dart';
 
 class WorkoutSessionFinalization {
   final String sessionId;
@@ -54,6 +55,7 @@ class WorkoutSessionFinalizer {
     UserProfile? userProfile,
     WeightProvenance? weightProvenance,
     MotionCoverageSnapshot? motionCoverage,
+    List<Map<String, Object?>> platformMotionEvents = const [],
     bool hasUnallocatableLapJump = false,
     bool enableTrajectoryPreprocessing = kEnableTrajectoryPreprocessing,
     bool enableTrajectoryReconstruction = kEnableTrajectoryReconstruction,
@@ -409,6 +411,14 @@ class WorkoutSessionFinalizer {
         : const Uuid().v4();
 
     final routeMetrics = <String, dynamic>{
+      // Raw conditional platform inputs survive local checkpoints and terminal
+      // Isar persistence together with the result they can influence.
+      if (platformMotionEvents.isNotEmpty)
+        kPlatformMotionActivityKey: {
+          'version': 1,
+          'scope': 'foreground_gnss_edge_eligibility_only',
+          'events': platformMotionEvents,
+        },
       if (state.status == RecordingState.stopping ||
           state.status == RecordingState.finished)
         'scientific_result_version': 1,
