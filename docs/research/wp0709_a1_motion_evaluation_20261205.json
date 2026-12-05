@@ -1,0 +1,241 @@
+{
+  "task": "A1",
+  "runtime_pin": "9f6a36ef7b2410c9138b80a6a5932bb07ff4f889",
+  "protected_evaluation_opened": false,
+  "g08_verdict": "FAIL",
+  "pre_registered_criteria": {
+    "mandatory_gates": [
+      "official_scientific_source_and_fixed_parameters",
+      "permissive_non_copyleft_distribution_license",
+      "causal_execution_on_compatible_ios_sensors",
+      "no_self_fitted_or_arbitrarily_tuned_parameters"
+    ],
+    "nuisance_target": "<= 24 / 290 positive trials on ShakeUnlock sitting and standing without degrading genuine Walking accuracy on OxfordWPD, Cambridge, or PedEval"
+  },
+  "detector_to_record_cascade": {
+    "forest_oak_author_commit": "45fb41038bd46c25d9e6a4442aa74fa03b501317",
+    "p0_input_sha256": "e6ef56c2a3ab1eb580919907c1ff6804f4a203b97334976993a8efc3fc50964b",
+    "shakeunlock_standing_cascade": {
+      "forest_full_bout_round": {
+        "steps": 1532,
+        "positive_trials": 110,
+        "exact_reference_trials": 180,
+        "mae_steps_per_trial": 5.2827586206896555,
+        "bias_steps_per_trial": 5.2827586206896555
+      },
+      "forest_10s_split_core": {
+        "steps": 1312,
+        "positive_trials": 112,
+        "exact_reference_trials": 178,
+        "mae_steps_per_trial": 4.524137931034483,
+        "bias_steps_per_trial": 4.524137931034483
+      },
+      "research_adapter_gap_reset_flush": {
+        "steps": 1208,
+        "positive_trials": 97,
+        "exact_reference_trials": 193,
+        "mae_steps_per_trial": 4.165517241379311,
+        "bias_steps_per_trial": 4.165517241379311
+      },
+      "record_9f6a36e_terminal": {
+        "sitting": {
+          "post_client_steps": 986,
+          "post_sessions_with_positive_distance": 0,
+          "post_sessions_with_positive_steps": 77,
+          "post_worker_steps": 986,
+          "pre_client_steps": 986,
+          "pre_sessions_with_positive_distance": 55,
+          "pre_sessions_with_positive_steps": 77,
+          "pre_worker_steps": 986,
+          "running_negative_control_positive_distance": 0,
+          "running_negative_control_positive_steps": 0,
+          "sessions": 290
+        },
+        "standing": {
+          "post_client_steps": 976,
+          "post_sessions_with_positive_distance": 0,
+          "post_sessions_with_positive_steps": 78,
+          "post_worker_steps": 976,
+          "pre_client_steps": 976,
+          "pre_sessions_with_positive_distance": 53,
+          "pre_sessions_with_positive_steps": 78,
+          "pre_worker_steps": 976,
+          "running_negative_control_positive_distance": 0,
+          "running_negative_control_positive_steps": 0,
+          "sessions": 290
+        }
+      }
+    },
+    "genuine_walking_forest_oak_9f6a36e": {
+      "oxford_12": {
+        "mae_steps": 24,
+        "core_full_round_mae": 13.833333333333334
+      },
+      "cambridge_117": {
+        "mae_steps": 18.435897435897434,
+        "core_full_round_mae": 15.615384615384615
+      },
+      "pedeval_90": {
+        "mae_steps": 77.38888888888889,
+        "core_full_round_mae": 56.91111111111111
+      }
+    }
+  },
+  "evaluated_3axis_candidates_zero_tuning": {
+    "verisense_original_patterson_2020": {
+      "citation": "Gu et al. (2017) DOI 10.1109/JSEN.2017.2685999; Patterson (2020) Verisense-Toolbox / wadpac GGIR",
+      "license": "MIT / Apache-2.0",
+      "parameters": [
+        3,
+        5,
+        15,
+        -0.5,
+        4,
+        4,
+        0.001,
+        1.2
+      ],
+      "sampling_hz": 15,
+      "units": "g",
+      "cohorts": {
+        "ShakeUnlock:sitting": {
+          "trials": 290,
+          "positive_trials": 86,
+          "total_steps": 431,
+          "duration_min": 117.74540000000007,
+          "false_steps_per_min": 3.6604402380050494
+        },
+        "ShakeUnlock:standing": {
+          "trials": 290,
+          "positive_trials": 83,
+          "total_steps": 513,
+          "duration_min": 101.03061666666662,
+          "false_steps_per_min": 5.077668700098669
+        },
+        "OxfordWPD": {
+          "trials": 12,
+          "predicted_steps": 3173,
+          "ref_steps": 4107,
+          "mae_steps": 77.83333333333333,
+          "bias_steps": -77.83333333333333
+        },
+        "Cambridge": {
+          "trials": 117,
+          "predicted_steps": 4797,
+          "ref_steps": 9122,
+          "mae_steps": 36.965811965811966,
+          "bias_steps": -36.965811965811966
+        },
+        "PedEval": {
+          "trials": 90,
+          "predicted_steps": 44251,
+          "ref_steps": 56668,
+          "mae_steps": 140.4777777777778,
+          "bias_steps": -137.96666666666667
+        },
+        "HAPT": {
+          "trials": 19,
+          "steps": 3856
+        }
+      },
+      "decision": "REJECTED",
+      "reason": "Fails G08 nuisance (86/290 sitting, 83/290 standing positive trials; 3.66 and 5.08 false steps/min) AND severely degrades genuine Walking MAE (Oxford 77.83 vs 24.00, Cambridge 36.97 vs 18.44, PedEval 140.48 vs 77.39)."
+    },
+    "verisense_revised_rowlands_2022": {
+      "citation": "Rowlands et al. (2022) Journal of Sports Sciences (revised Verisense parameters in GGIR)",
+      "license": "MIT / Apache-2.0",
+      "parameters": [
+        4,
+        4,
+        20,
+        -1.0,
+        4,
+        4,
+        0.01,
+        1.25
+      ],
+      "sampling_hz": 15,
+      "units": "g",
+      "cohorts": {
+        "ShakeUnlock:sitting": {
+          "trials": 290,
+          "positive_trials": 260,
+          "total_steps": 2479,
+          "duration_min": 117.74540000000007,
+          "false_steps_per_min": 21.053901044117207
+        },
+        "ShakeUnlock:standing": {
+          "trials": 290,
+          "positive_trials": 246,
+          "total_steps": 2298,
+          "duration_min": 101.03061666666662,
+          "false_steps_per_min": 22.745580258921525
+        },
+        "OxfordWPD": {
+          "trials": 12,
+          "predicted_steps": 3888,
+          "ref_steps": 4107,
+          "mae_steps": 18.75,
+          "bias_steps": -18.25
+        },
+        "Cambridge": {
+          "trials": 117,
+          "predicted_steps": 5207,
+          "ref_steps": 9122,
+          "mae_steps": 33.52991452991453,
+          "bias_steps": -33.46153846153846
+        },
+        "PedEval": {
+          "trials": 90,
+          "predicted_steps": 48086,
+          "ref_steps": 56668,
+          "mae_steps": 97.4888888888889,
+          "bias_steps": -95.35555555555555
+        },
+        "HAPT": {
+          "trials": 19,
+          "steps": 3738
+        }
+      },
+      "decision": "REJECTED",
+      "reason": "Fails G08 nuisance severely (260/290 sitting = 2,479 false steps; 246/290 standing = 2,298 false steps; 21.05 and 22.75 false steps/min) and degrades Cambridge (33.53 vs 18.44) & PedEval (97.49 vs 77.39) while improving OxfordWPD (18.75 vs 24.00)."
+    },
+    "oxford_reference_salvi_2018": {
+      "citation": "Salvi et al. (2018) EMBC; Oxford Step Counter Java-Step-Counter MIT",
+      "decision": "REJECTED",
+      "reason": "Historical WP-07 replay produced 290/290 sitting and 289/290 standing false-positive ShakeUnlock trials."
+    }
+  },
+  "blocked_candidates": {
+    "robust_smartstep": {
+      "decision": "BLOCKED",
+      "preserved_screen_receipt": "docs/research/wp09_robust_smartstep_screen_20261204.json",
+      "window_samples": 200,
+      "shift_samples": 20,
+      "anomaly_mse_cutoff": 0.0028,
+      "nominal_hz": 100,
+      "matched_demo_rows": 20745,
+      "runnable_steps": 171,
+      "table_steps": 179,
+      "video_reference_steps": 170,
+      "ios_input_engineering_feasibility": "VERIFIED FEASIBLE: Apple CMMotionManager.startDeviceMotionUpdates (deviceMotionUpdateInterval=0.01) provides synchronized, hardware-calibrated 6-axis userAcceleration+gravity and rotationRate at 100 Hz on physical iPhone without fabricating calibration.",
+      "blocking_gaps": [
+        "Distribution license conflict (root AGPL-3.0 / README GPLv3 / unresolved ONNX weight terms)",
+        "Unverified iOS CoreML/ONNX runtime parity, memory, and battery latency",
+        "ShakeUnlock, OxfordWPD, Cambridge, and PedEval host datasets contain 3-axis accelerometer only (missing co-timed calibrated 6-axis gyro)"
+      ]
+    },
+    "adi_an2554": {
+      "decision": "BLOCKED",
+      "receipt": "docs/research/wp0709_candidate_screen_20261205.json"
+    },
+    "khedr_el_sheimy_2017": {
+      "decision": "BLOCKED",
+      "receipt": "docs/research/wp0709_candidate_screen_20261205.json"
+    }
+  },
+  "native_os_pedometer_status": {
+    "decision": "DEVICE_EVIDENCE",
+    "reason": "Host IMU replay cannot simulate iOS CoreMotion CMPedometer or Android TYPE_STEP_COUNTER nuisance rejection during stationary phone handling. Physical Benchmark 2 tests on iPhone required for genuine slow walking, carry transitions, stop/resume, and sitting/standing handling."
+  }
+}
