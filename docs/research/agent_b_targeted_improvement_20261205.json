@@ -50,7 +50,9 @@
       "status": "PENDING"
     },
     "B5": {
-      "status": "PENDING"
+      "status": "IN_PROGRESS",
+      "receipt": "wp13_b5_input_reliability_20261205.json",
+      "result": "Verified classifier/acquisition input fixes; affected SHL replay pending"
     },
     "B6": {
       "status": "PENDING"

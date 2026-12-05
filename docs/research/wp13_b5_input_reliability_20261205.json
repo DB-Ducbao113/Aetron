@@ -1,0 +1,70 @@
+{
+  "task": "B5",
+  "status": "COMPONENT_VERIFIED_AFFECTED_SHL_REPLAY_PENDING",
+  "baseline": "b75a6681a8fa3aff24797b8759832339f8e82289",
+  "scientific_replacement": "No newly eligible source model. Existing iOS MLP/HMM weights and classification rules remain interim 13.02–05, not source-fidelity closed.",
+  "runtime_changes": [
+    "lib/features/iod/data/datasources/iod_sensor_acquisition_service.dart",
+    "lib/features/iod/domain/services/ios_multisensor_iod_classifier.dart"
+  ],
+  "source_references": [
+    "https://developer.apple.com/documentation/corelocation/cllocation/speed.md",
+    "https://developer.apple.com/documentation/corelocation/cllocation/speedaccuracy.md",
+    "https://developer.apple.com/documentation/coremotion/cmaltitudedata/pressure.md"
+  ],
+  "dependency_evidence": {
+    "geolocator_apple": "2.3.14 LocationMapper.m omits both speed fields when native speed/accuracy is invalid",
+    "geolocator_platform_interface": "4.2.8 Position.fromMap defaults absent numbers to 0.0",
+    "presence_limit": "Apple/non-Android (speed,speedAccuracy)==(0,0) is ambiguous. New acquisition policy abstains, including genuine native(0,0) because presence bits are already lost. Nonzero speed with zero accuracy and measured zero with positive accuracy are retained. Android existing zero pair behavior is unchanged; no cross-platform missing-speed guarantee."
+  },
+  "engineering_fixes": [
+    "Strictly reject duplicate/reversed classifier epochs before window/timestamp/HMM mutation",
+    "Do not treat missing/negative/nonfinite speed as measured zero in iOS fusion",
+    "Gate barometer cues on positive finite pressure and finite delta",
+    "Handle ambiguous Apple bridge zero pair before live classifier"
+  ],
+  "unchanged_scientific_artifacts": {
+    "model_matrix_tail_sha256": "60e06e42a5a4a070abb14de7bcaef3e914823d866e61fe2ef77d9e260c9c31f4",
+    "all_model_values_unchanged": true,
+    "HMM_weights_and_decision_thresholds_unchanged": true,
+    "solar_source_unchanged": true,
+    "valid_ordered_classifier_parity": {
+      "frames": 300,
+      "modes": 3,
+      "baseline": "b75a668",
+      "mismatches": 0,
+      "compared": [
+        "state",
+        "posterior",
+        "confidence",
+        "reasoning"
+      ],
+      "limit": "Synthetic engineering parity; not accuracy/transition benchmark. Acquisition ambiguous(0,0) support change is explicitly outside this unchanged-input domain."
+    }
+  },
+  "checks": {
+    "new_RED": "Five original input/chronology tests failed before classifier fix; real Apple bridge regression failed before acquisition fix",
+    "focused_affected_suites": "31 passed / 2 skipped / 0 failed before adding the Android preservation regression",
+    "new_contract_suite": "7 passed / 0 failed including added Android preservation regression",
+    "analyze": "0 issues",
+    "independent_review": "APPROVE for scoped B5 engineering contract"
+  },
+  "skip_reasons": [
+    "NOAA/USNO external source case path absent",
+    "Original CIOD source path absent for opt-in workout replay"
+  ],
+  "scope_limits": [
+    "Capture/raw archiving and upstream pressure history remain preserved; chronology guarantee covers classifier state only",
+    "Genuine native Apple(0,0) now abstains until presence information can be retained by an upstream platform interface",
+    "Original SHL 169 indoor positives / F1=0 remains the published baseline; affected source replay must report every label and unknown observation",
+    "Original DeepIOD/MagIO/CAP-ALSTM/CIOD source models still lack complete compatible iOS features/checkpoints/transition references; no new weights or fabricated lux/pressure/GNSS channels"
+  ],
+  "affected_benchmark": {
+    "required": true,
+    "cohort": "all 88 registered SHL Running records, reference masks unchanged",
+    "baseline_runtime": "9f6a36ef7b2410c9138b80a6a5932bb07ff4f889",
+    "candidate_runtime": "next published B5 code checkpoint",
+    "status": "PENDING"
+  },
+  "protected_payloads_opened": 0
+}

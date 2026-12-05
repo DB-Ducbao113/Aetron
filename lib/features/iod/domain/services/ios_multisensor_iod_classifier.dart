@@ -90,7 +90,9 @@ class IosMultiSensorIodClassifier {
         (snapshot.horizontalAccuracy?.isFinite ?? false) &&
         snapshot.horizontalAccuracy! > 0.0;
     final hasBaro =
-        snapshot.hasBarometer && (snapshot.pressureHpa?.isFinite ?? false);
+        snapshot.hasBarometer &&
+        (snapshot.pressureHpa?.isFinite ?? false) &&
+        snapshot.pressureHpa! > 0;
 
     final availability = <String, bool>{
       'light': snapshot.hasLightSensor,
@@ -103,9 +105,18 @@ class IosMultiSensorIodClassifier {
     };
 
     final prevTs = _lastTimestamp;
+    if (prevTs != null && !snapshot.timestamp.isAfter(prevTs)) {
+      sw.stop();
+      return IodPrediction.unknown(
+        reason: 'ios_nonmonotonic_epoch',
+        modelVersion: activeModelVersion,
+        latencyMs: sw.elapsedMilliseconds,
+        sensorAvailability: availability,
+      );
+    }
     if (prevTs != null) {
       final gap = snapshot.timestamp.difference(prevTs);
-      if (gap <= Duration.zero || gap > const Duration(seconds: 3)) {
+      if (gap > const Duration(seconds: 3)) {
         _magWindow.clear();
         _accWindow.clear();
       }
@@ -240,9 +251,12 @@ class IosMultiSensorIodClassifier {
     bool unambiguousGpsSignal = false;
     if (hasGps) {
       final acc = snapshot.horizontalAccuracy!;
-      final spd = snapshot.speed ?? 0.0;
+      // Core Location marks negative speed invalid. Missing/invalid speed is
+      // not measured zero: https://developer.apple.com/documentation/corelocation/cllocation/speed
+      final spd = snapshot.speed;
+      final hasSpeed = spd != null && spd.isFinite && spd >= 0;
       if (acc <= 12.0) {
-        final pGps = spd >= 0.7 ? 0.94 : 0.88;
+        final pGps = hasSpeed && spd >= 0.7 ? 0.94 : 0.88;
         weightedSum += 0.55 * pGps;
         totalWeight += 0.55;
         unambiguousGpsSignal = true;
@@ -258,7 +272,7 @@ class IosMultiSensorIodClassifier {
         cues.add('GPS(acc=${acc.toStringAsFixed(1)}m,Canyon)');
       } else {
         // Severe indoor attenuation (acc >= 42m)
-        final movingIndoors = snapshot.stepDelta > 0 && spd < 0.5;
+        final movingIndoors = snapshot.stepDelta > 0 && hasSpeed && spd < 0.5;
         final pGps = movingIndoors ? 0.06 : 0.14;
         weightedSum += 0.55 * pGps;
         totalWeight += 0.55;
@@ -274,7 +288,7 @@ class IosMultiSensorIodClassifier {
     }
 
     // 3. Barometric Altimeter Multi-Floor Transition Cue (CMAltimeter, Kelishomi 2019)
-    if (hasBaro && snapshot.pressureDelta10sHpa != null) {
+    if (hasBaro && (snapshot.pressureDelta10sHpa?.isFinite ?? false)) {
       final absDeltaP = snapshot.pressureDelta10sHpa!.abs();
       // >= 0.35 hPa over 10s corresponds to ~3.0m vertical floor/stair/elevator shift
       if (absDeltaP >= 0.35 && snapshot.isGpsWeak) {
