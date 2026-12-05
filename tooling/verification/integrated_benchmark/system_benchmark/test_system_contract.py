@@ -286,16 +286,34 @@ class EngineBoundary(unittest.TestCase):
 
 
     def test_dirty_current_engine_cannot_misattribute_uncommitted_dart_to_git_sha(self):
+        # The no-freeze mode rejects any dirty working tree. Use a temporary
+        # checkout without FINAL_ENGINE_FREEZE.json so this branch remains
+        # independent of the real repository's recently added freeze receipt.
+        with tempfile.TemporaryDirectory() as checkout:
+            with mock.patch.object(
+                engine,
+                "_git",
+                side_effect=lambda root, *args: (
+                    " M lib/features/workout/domain/services/gps_smoothing_service.dart"
+                    if args[0] == "status" else "e" * 40
+                ),
+            ):
+                with self.assertRaisesRegex(ValueError, "dirty"):
+                    engine.engine_info("full-thesis", Path(checkout))
+
+    def test_frozen_engine_refuses_uncommitted_or_different_production_source(self):
+        # A frozen receipt allows evaluation tooling changes but must reject
+        # changes under the captured production source directories.
         with mock.patch.object(
-            engine,
-            "_git",
-            side_effect=lambda checkout, *args: (
-                " M lib/features/workout/domain/services/gps_smoothing_service.dart"
-                if args[0] == "status"
-                else "e" * 40
+            engine, "_git",
+            side_effect=lambda root, *args: (
+                "lib/features/workout/domain/services/gps_smoothing_service.dart"
+                if args[0] == "diff" else
+                "" if args[0] == "ls-files" else
+                "e" * 40
             ),
         ):
-            with self.assertRaisesRegex(ValueError, "dirty"):
+            with self.assertRaisesRegex(ValueError, "Frozen engine source differs"):
                 engine.engine_info("full-thesis", Path("."))
 
 
