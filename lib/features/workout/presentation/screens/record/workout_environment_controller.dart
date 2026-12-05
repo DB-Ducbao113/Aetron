@@ -163,6 +163,10 @@ class WorkoutEnvironmentController {
     _classifier?.addStepDelta(delta, now: now);
   }
 
+  /// Expire environment classifications during complete sensor silence.
+  /// Invoked by Record's existing one-second ticker, without a second timer.
+  void heartbeat(DateTime now) => _classifier?.heartbeat(now);
+
   Future<void> stop() async {
     await _subscription?.cancel();
     _subscription = null;

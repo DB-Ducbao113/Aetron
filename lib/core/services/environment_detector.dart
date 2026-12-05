@@ -72,11 +72,20 @@ class EnvironmentRuleCalibration {
       'indoorMinAbsPressureChange10sHpa': indoorMinAbsPressureChange10sHpa,
     }.entries) {
       final value = item.value;
-      if (value != null && (!value.isFinite || value <= 0)) {
+      // A perfectly stable one-second magnetic window has variance zero.
+      // Device-calibrated variance bounds therefore admit zero, unlike
+      // strictly positive accuracy, CN0 and pressure-change thresholds.
+      final isVariance =
+          item.key == 'outdoorMaxMagneticVariance' ||
+          item.key == 'indoorMinMagneticVariance';
+      if (value != null &&
+          (!value.isFinite || (isVariance ? value < 0 : value <= 0))) {
         throw ArgumentError.value(
           value,
           item.key,
-          'Must be finite and positive',
+          isVariance
+              ? 'Must be finite and nonnegative'
+              : 'Must be finite and positive',
         );
       }
     }
@@ -244,6 +253,33 @@ class EnvironmentRuleDevelopmentCalibrator {
       indoorMinGpsFixAgeSeconds: indoorOutage?.ceil(),
     );
     fit.validate();
+    // Per-feature false-positive constraints do not automatically constrain
+    // the combined AND/OR decision rule. Reject a fitted profile if its
+    // actual end-to-end DEV decisions exceed the declared class budget.
+    final rules = RuleBasedEnvironmentClassifier(
+      calibration: fit,
+      deviceKey: deviceKey,
+    );
+    final falseIndoor = selected
+        .where(
+          (observation) =>
+              observation.groundTruth == TrackingEnvironment.outdoor &&
+              rules.classify(observation.snapshot).environment ==
+                  TrackingEnvironment.indoor,
+        )
+        .length;
+    final falseOutdoor = selected
+        .where(
+          (observation) =>
+              observation.groundTruth == TrackingEnvironment.indoor &&
+              rules.classify(observation.snapshot).environment ==
+                  TrackingEnvironment.outdoor,
+        )
+        .length;
+    if (falseIndoor / outdoorCount > maximumDevelopmentFalsePositiveRate ||
+        falseOutdoor / indoorCount > maximumDevelopmentFalsePositiveRate) {
+      return missing('uncalibrated_composite_false_positive_budget_exceeded');
+    }
     return EnvironmentRuleCalibrationFit(
       calibration: fit,
       indoorCount: indoorCount,
@@ -358,7 +394,13 @@ class RuleBasedEnvironmentClassifier {
     final hasPressure =
         snapshot.hasBarometer &&
         snapshot.pressureDelta10sHpa != null &&
-        snapshot.pressureDelta10sHpa!.isFinite;
+        snapshot.pressureDelta10sHpa!.isFinite &&
+        snapshot.lastValidPressureReceivedAt != null &&
+        !snapshot.timestamp
+            .difference(snapshot.lastValidPressureReceivedAt!)
+            .isNegative &&
+        snapshot.timestamp.difference(snapshot.lastValidPressureReceivedAt!) <=
+            EnvironmentClassifier.snapshotMaxAge;
 
     // Contradictory/invalid declarations never become evidence by coercion.
     if ((snapshot.hasLightSensor && snapshot.ambientLux != null && !hasLight) ||
@@ -490,6 +532,9 @@ class EnvironmentClassifier {
   void addSensorSnapshot(IodSensorSnapshot snapshot, {DateTime? now}) {
     if (_controller.isClosed) return;
     final ts = snapshot.timestamp;
+    // Delayed packets cannot invalidate a fresher label merely because their
+    // own receipt age exceeds the freshness contract.
+    if (_lastSnapshotAt != null && !ts.isAfter(_lastSnapshotAt!)) return;
     final age = now?.difference(ts);
     if (age != null && (age.isNegative || age > snapshotMaxAge)) {
       _emit(
@@ -500,7 +545,6 @@ class EnvironmentClassifier {
       );
       return;
     }
-    if (_lastSnapshotAt != null && !ts.isAfter(_lastSnapshotAt!)) return;
     _lastSnapshotAt = ts;
     _emit(_rules.classify(snapshot));
   }
@@ -537,9 +581,17 @@ class EnvironmentClassifier {
     // but cannot distinguish an indoor gym from an urban canyon.
   }
 
-  void _expireIfOlderThan(DateTime now) {
+  /// Called from the existing session clock, including complete sensor
+  /// silence. A label's freshness is independent from GPS/step availability.
+  void heartbeat(DateTime now) {
+    if (_controller.isClosed) return;
+    _expireIfOlderThan(now, emitIfAlreadyUnknown: false);
+  }
+
+  void _expireIfOlderThan(DateTime now, {bool emitIfAlreadyUnknown = true}) {
     final observedAt = _lastSnapshotAt;
-    if (observedAt == null || now.difference(observedAt) > snapshotMaxAge) {
+    if ((observedAt == null || now.difference(observedAt) > snapshotMaxAge) &&
+        (emitIfAlreadyUnknown || _hint != TrackingEnvironment.detecting)) {
       _emit(
         const ClassifierEvent(
           TrackingEnvironment.detecting,

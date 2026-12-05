@@ -248,6 +248,7 @@ void main() {
         magneticVariance: 27,
         hasBarometer: true,
         pressureDelta10sHpa: 1.3,
+        lastValidPressureReceivedAt: at,
         gpsFixAgeSeconds: 17,
       );
       expect(rules.classify(ios).environment, TrackingEnvironment.indoor);
@@ -260,6 +261,7 @@ void main() {
                 magneticVariance: 27,
                 hasBarometer: true,
                 pressureDelta10sHpa: 1.3,
+                lastValidPressureReceivedAt: at,
                 gpsFixAgeSeconds: 1,
               ),
             )
@@ -369,6 +371,7 @@ void main() {
             horizontalAccuracy: gpsFixAge < 5 ? gpsAccuracy : null,
             hasBarometer: true,
             pressureDelta10sHpa: pressureChange,
+            lastValidPressureReceivedAt: at,
             gpsFixAgeSeconds: gpsFixAge,
           ),
         );
@@ -469,6 +472,150 @@ void main() {
         throwsArgumentError,
       );
     });
+
+    test('zero magnetic variance is a valid observed DEV boundary', () {
+      EnvironmentDevelopmentObservation row(
+        TrackingEnvironment truth,
+        double variance,
+        double gpsAccuracy,
+      ) => EnvironmentDevelopmentObservation(
+        deviceKey: 'device-zero',
+        groundTruth: truth,
+        snapshot: IodSensorSnapshot(
+          timestamp: at,
+          hasImuData: true,
+          magneticVariance: variance,
+          hasGpsFix: true,
+          horizontalAccuracy: gpsAccuracy,
+        ),
+      );
+      final rows = [
+        row(TrackingEnvironment.outdoor, 0, 3),
+        row(TrackingEnvironment.outdoor, 0, 4),
+        row(TrackingEnvironment.indoor, 5, 40),
+        row(TrackingEnvironment.indoor, 6, 50),
+      ];
+      final fit = EnvironmentRuleDevelopmentCalibrator.fit(
+        reference: 'paired-measured-DEV',
+        deviceKey: 'device-zero',
+        maximumDevelopmentFalsePositiveRate: 0,
+        development: rows,
+      );
+      expect(fit.calibration, isNotNull);
+      expect(fit.calibration!.outdoorMaxMagneticVariance, 0);
+      expect(
+        RuleBasedEnvironmentClassifier(
+          calibration: fit.calibration,
+          deviceKey: 'device-zero',
+        ).classify(rows.first.snapshot).environment,
+        TrackingEnvironment.outdoor,
+      );
+    });
+
+    test(
+      'combined rule must satisfy declared DEV class false-positive budget',
+      () {
+        EnvironmentDevelopmentObservation row(
+          TrackingEnvironment truth, {
+          double? mag,
+          required double gps,
+          bool bright = false,
+        }) => EnvironmentDevelopmentObservation(
+          deviceKey: 'device-composite',
+          groundTruth: truth,
+          snapshot: IodSensorSnapshot(
+            timestamp: at,
+            hasImuData: mag != null,
+            magneticVariance: mag,
+            hasGpsFix: true,
+            horizontalAccuracy: gps,
+            hasLightSensor: bright,
+            ambientLux: bright ? 4000 : null,
+          ),
+        );
+        final fit = EnvironmentRuleDevelopmentCalibrator.fit(
+          reference: 'paired-composite-DEV',
+          deviceKey: 'device-composite',
+          maximumDevelopmentFalsePositiveRate: 0,
+          development: [
+            row(TrackingEnvironment.outdoor, mag: 0, gps: 4),
+            row(TrackingEnvironment.outdoor, mag: 1, gps: 5),
+            row(TrackingEnvironment.indoor, mag: 20, gps: 40),
+            row(TrackingEnvironment.indoor, mag: 25, gps: 45),
+            row(TrackingEnvironment.indoor, mag: 30, gps: 50),
+            row(TrackingEnvironment.indoor, gps: 55, bright: true),
+          ],
+        );
+        expect(fit.calibration, isNull);
+        expect(
+          fit.status,
+          'uncalibrated_composite_false_positive_budget_exceeded',
+        );
+      },
+    );
+
+    test('stale pressure cannot establish Indoor and fresh pressure can', () {
+      final rules = RuleBasedEnvironmentClassifier(
+        calibration: const EnvironmentRuleCalibration(
+          reference: 'paired-pressure-DEV',
+          indoorMinMagneticVariance: 10,
+          indoorMinAbsPressureChange10sHpa: 0.8,
+          indoorMinGpsFixAgeSeconds: 15,
+        ),
+      );
+      IodSensorSnapshot measured(DateTime received) => IodSensorSnapshot(
+        timestamp: at.add(const Duration(seconds: 4)),
+        hasImuData: true,
+        magneticVariance: 20,
+        hasBarometer: true,
+        pressureDelta10sHpa: 1.2,
+        lastValidPressureReceivedAt: received,
+        gpsFixAgeSeconds: 20,
+      );
+      expect(
+        rules.classify(measured(at)).environment,
+        TrackingEnvironment.detecting,
+      );
+      expect(
+        rules
+            .classify(measured(at.add(const Duration(seconds: 3))))
+            .environment,
+        TrackingEnvironment.indoor,
+      );
+    });
+
+    test(
+      'older stale packets are ignored and a silent heartbeat expires label',
+      () async {
+        final classifier = EnvironmentClassifier(activityType: 'walking');
+        addTearDown(classifier.dispose);
+        final received = <ClassifierEvent>[];
+        final subscription = classifier.stateStream.listen(received.add);
+        addTearDown(subscription.cancel);
+        IodSensorSnapshot bright(DateTime timestamp) => IodSensorSnapshot(
+          timestamp: timestamp,
+          hasLightSensor: true,
+          ambientLux: 3000,
+        );
+        classifier.addSensorSnapshot(bright(at), now: at);
+        await Future<void>.delayed(Duration.zero);
+        expect(classifier.currentState, TrackingEnvironment.outdoor);
+        classifier.addSensorSnapshot(
+          bright(at.subtract(const Duration(seconds: 1))),
+          now: at.add(const Duration(seconds: 10)),
+        );
+        await Future<void>.delayed(Duration.zero);
+        expect(classifier.currentState, TrackingEnvironment.outdoor);
+        expect(received.length, 1);
+        classifier.heartbeat(at.add(const Duration(seconds: 3)));
+        await Future<void>.delayed(Duration.zero);
+        expect(classifier.currentState, TrackingEnvironment.detecting);
+        expect(received.last.reason, 'no_fresh_environment_snapshot');
+        classifier.heartbeat(at.add(const Duration(seconds: 4)));
+        await Future<void>.delayed(Duration.zero);
+        expect(received.length, 2);
+      },
+    );
   });
 
   group('WorkoutTrackingEngine live route breaks', () {

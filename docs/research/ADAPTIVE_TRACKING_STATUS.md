@@ -312,3 +312,33 @@ Distance MAE improves over author defaults on four development sources, while po
 - The current audited local sources are exposed development/scoped analysis units; their calibration results cannot become independent test results by renaming them. A compatible frozen independent roster/adapters and source custody remain required for the separately owned System Benchmark. No new independent scoring was run here.
 - iOS magnetic thresholds remain uncalibrated; with unavailable optical/GNSS-status inputs the selected rule classifier can remain Uncertain. No weak-GPS Indoor rule or magnitude threshold from the rejected experiment is installed. Android native steps have no validated distance model; Cycling motion distance is unavailable.
 - Physical wheel/manual-step/transition recordings and sensor-to-screen latency are still NOT TESTED. The existing field protocol and empty template remain ready; no synthetic fixture replaces them. No production merge, deployment or device accuracy acceptance.
+
+## Runtime environment-classifier safety checkpoint — 2026-12-05
+
+The selected rule classifier now accepts a physically valid **zero magnetic
+variance** in device-calibrated development cutoffs. Development fitting checks
+the entire combined tri-state decision against the caller's declared maximum
+false-positive rate for each labeled class, in addition to existing individual
+feature boundaries. This remains in-sample development screening, not an
+independent performance claim; no rejected magnetic-magnitude threshold has
+been installed.
+
+Delayed or duplicate IOD packets are rejected before freshness handling so
+they cannot erase a newer valid environment state. The existing Record
+one-second ticker expires even the last valid classification to Uncertain when
+all sensor streams go silent, without switching distance authority or creating
+a new timer. Barometer state now requires a recent actual hardware receipt
+and ten preceding consecutive one-second epochs before exporting a
+10-second change; sensor interruptions clear the evidence history.
+Stale/unsupported pressure cannot satisfy the indoor corroboration rule.
+There is still no scientifically eligible per-device iOS magnetic-variance
+calibration or Android walking/running distance coefficient.
+
+Verification on the code checkpoint: full standard Flutter regression
+`flutter test --no-pub --exclude-tags external-data --reporter expanded`:
+**1,062 PASS / 6 SKIP / 0 FAIL**. Deterministic worker/shared:
+**177 PASS / 0 FAIL**. Full `flutter analyze --no-pub`: **0 issues**.
+Classifier-specific suites: **29 PASS / 1 SKIP / 0 FAIL**, including fresh
+versus expired pressure, zero variance, combined-rule false-positive budget,
+out-of-order packets and complete sensor silence. No System Benchmark, device
+accuracy test, production merge or deployment was performed.

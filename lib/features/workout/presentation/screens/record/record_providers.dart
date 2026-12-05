@@ -2557,6 +2557,9 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       var isAutoPaused = state.isAutoPaused;
 
       final tickNow = _clock.now();
+      if (state.status == RecordingState.active) {
+        _environmentController.heartbeat(tickNow);
+      }
       if (state.recordingSource == 'step_fallback') {
         if (_usesOakTiming) {
           isAutoPaused = _resolveOakAutoPause(tickNow);

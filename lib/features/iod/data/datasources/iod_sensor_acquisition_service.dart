@@ -301,16 +301,25 @@ class IodSensorAcquisitionService {
         : _latestLux; // Android TYPE_LIGHT is an on-change sensor.
 
     // Barometer stats (hPa) & 10-second vertical pressure delta
-    final double? pressureHpa = _recentPressuresHpa.isNotEmpty
+    // Barometer is an on-change stream. A cached reading may be reused for
+    // display only while its actual receipt is within two 1-Hz epochs;
+    // otherwise it cannot support an indoor/outdoor rule or a 10-second
+    // pressure change. The interval is a transport freshness guard.
+    final pressureReceivedAt = _lastValidPressureReceivedAt;
+    final pressureFresh =
+        pressureReceivedAt != null &&
+        !now.difference(pressureReceivedAt).isNegative &&
+        now.difference(pressureReceivedAt) <= const Duration(seconds: 2);
+    final double? pressureHpa = !pressureFresh
+        ? null
+        : _recentPressuresHpa.isNotEmpty
         ? _computeMean(_recentPressuresHpa)
         : _latestPressureHpa;
     double? pressureDelta10sHpa;
-    if (pressureHpa != null) {
-      if (_pressureEpochHistory.isNotEmpty) {
-        pressureDelta10sHpa = pressureHpa - _pressureEpochHistory.first;
-      } else {
-        pressureDelta10sHpa = 0.0;
-      }
+    // Ten *previous* consecutive 1-Hz epochs are required for an actual
+    // 10-second delta. An uninitialized or interrupted history is unknown.
+    if (pressureHpa != null && _pressureEpochHistory.length == 10) {
+      pressureDelta10sHpa = pressureHpa - _pressureEpochHistory.first;
     }
 
     // GPS fix & silence age
@@ -422,6 +431,8 @@ class IodSensorAcquisitionService {
       while (_pressureEpochHistory.length > 10) {
         _pressureEpochHistory.removeFirst();
       }
+    } else {
+      _pressureEpochHistory.clear();
     }
     _snapshotController.add(snapshot);
 

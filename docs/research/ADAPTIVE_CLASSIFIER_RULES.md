@@ -72,6 +72,21 @@ epochs and is a transport-freshness safeguard, not an environment threshold.
 ClassifierEvent.fallbackSuggested is always false; distance authorization
 belongs to a separate interval source arbiter.
 
+The existing Record one-second ticker also checks whether the last IOD epoch
+has expired. Therefore, even if GPS, steps and IOD all stop, a previously
+resolved environment returns to Uncertain; this does not switch distance
+authority. Older/repeated packets are rejected before a packet-age check, so
+a delayed sample cannot erase a newer valid decision.
+
+The barometer's last valid **received** timestamp must be within the same
+two-epoch transport freshness window as the IOD snapshot. The acquisition
+path no longer fills a 10-second pressure-change feature from a stale cached
+reading, or from a partial 10-second history. Missing support yields null
+and cannot trigger the pressure/GPS-outage indoor rule. A zero magnetic
+variance is physically valid in a constant sensor epoch, and is accepted as
+a device-calibrated bound; all other positive-valued rules retain their
+existing validation.
+
 Device-specific DEV fitting exists in
 EnvironmentRuleDevelopmentCalibrator.fit. The caller supplies independently
 labeled EnvironmentDevelopmentObservation rows with actual snapshots, a
@@ -88,6 +103,11 @@ calibration=null with an explicit uncalibrated_* status. Different-device
 rows and unknown/transition labels are excluded from the binary fit.
 The fitted calibration retains its device key and data reference. Applying
 it to a different device is rejected.
+After fitting individual cutoffs, the complete combined classifier is
+evaluated against the same labeled development observations; calibration
+is rejected if either class exceeds the **caller-declared** false-positive
+budget. This is a development sanity check only. It cannot replace grouped
+out-of-sample development validation or guarantee field accuracy.
 
 **A DEV fit is not a held-out accuracy result.** No independent labeled
 AETRON DEV dataset or approved per-device thresholds were loaded for this
