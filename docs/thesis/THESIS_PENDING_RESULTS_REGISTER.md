@@ -1,11 +1,11 @@
 # Remaining empirical work and thesis completion boundary
 
-The LaTeX rewrite, final selected-engine replay and supported matched PRE comparison are documented. The primary naturalistic summative evaluation is not complete.
+The corrected LaTeX manuscript reports the unified engine, supporting frozen replay and compatible matched comparison at their exact evidence identities. The primary naturalistic summative evaluation is not complete.
 
 | Item | Actual status | Evidence required to complete |
 |---|---|---|
-| Physical Android Running profile | NOT_TESTED; no profile installed | Separately measured course/native counts, independent footfalls, device/person/placement/gait provenance and disjoint validation |
-| Device environment calibration | NOT_TESTED; no profile installed | Compatible real sensor calibration with independent scenes; current public final output is all Uncertain |
+| Optional personal step-length refinement | NOT_TESTED; no physical profile installed | If used, separately measured course/native counts, independent footfalls, profile provenance and disjoint validation. Not a prerequisite for GPS or other valid supported fallback |
+| Optional device-specific environment refinement | NOT_TESTED physically | Assess the corrected operational default and any chosen refinement against independently recorded scenes; preserve the earlier all-Uncertain failure |
 | Final Android/iOS application evaluation | NOT_TESTED | Actual wheel distances, independent step counts and timed crossings for all required activities/conditions |
 | Background, screen lock, pause/resume | Physical NOT_TESTED | Actual installed-device timing, continuity and missing-interval records |
 | Final persistence/synchronization field assessment | Physical NOT_TESTED | Live → saved local → reopened → synchronized → History evidence under actual offline/reconnect conditions |
@@ -15,6 +15,6 @@ The LaTeX rewrite, final selected-engine replay and supported matched PRE compar
 
 Installing measured profiles changes the configuration, so freeze the installed profiles/build before final evaluation. If an evaluation outing informs tuning, reclassify it as formative and use new final sessions.
 
-Independent Running distance/speed, indoor fallback metres, manual native-footfall accuracy and physical transition timing are NOT_SUPPORTED by the admitted public corpus. Those missing endpoints do not block supported System Benchmark rows. The PRE baseline is a recoverable historical proxy, not an authenticated original submitted release. Final all-Uncertain classification and adverse Walking/stationary results remain limitations; completing a replay does not resolve them.
+Independent Running distance/speed, indoor fallback metres, manual native-footfall accuracy and physical transition timing are NOT_SUPPORTED by the admitted public corpus. Those missing endpoints do not block supported System Benchmark rows. The corrected paired baseline is the previous Full Thesis implementation; the older PRE comparison remains historical context and its proxy is not an authenticated original submitted release. Residual classifier abstention/misclassification, Walking underestimation and adverse results remain visible; completing a replay does not resolve them.
 
 No production merge or deployment is authorized or performed.

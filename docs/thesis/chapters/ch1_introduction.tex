@@ -4,7 +4,9 @@
 \section{Background and Motivation}
 A fitness application must turn intermittent smartphone observations into a coherent workout record. Satellite positions, reported speed, native pedestrian counts and environmental sensors differ in uncertainty, sampling and delivery time. Indoors, a coordinate stream can become unavailable or unreliable; outdoors, stationary noise can accumulate false displacement. A complete application must explain how its live distance relates to the value saved locally and later synchronized, including intervals for which no eligible measurement exists~\cite{groves2013principles,harle2013survey,ranacher2016gpsdistance}.
 
-Walking, Running and Cycling impose different requirements. Walking can use a pedestrian distance estimate when measured profile attributes or native distance are available. Running requires activity-specific processing and a separately measured calibration when no native distance is available. Cycling remains an outdoor geographic-distance activity in Aetron. An indoor label supplies context but cannot supply missing metres or steps.
+The application uses one adaptive tracking architecture across Walking, Running and Cycling. Activity mode selects the applicable processing policy. Environment state describes Indoor, Outdoor or Uncertain conditions. Distance source identifies GPS, Pedometer Fallback or Unavailable. These are independent concepts: an Outdoor pedestrian recording can use fallback during GPS degradation, and an Uncertain environmental state does not by itself make usable GPS unavailable. Cycling retains its outdoor-only, GPS-only scope.
+
+The thesis covers Indoor and Outdoor environmental conditions. The activity modes remain Walking, Running and Cycling. Native pedometer observations support the primary GPS source when GPS is unsuitable or unavailable and an eligible pedestrian distance estimate exists. Personal step-length calibration can refine accuracy where supported; application operation and the unified architecture do not depend on completing a standalone personal-calibration subsystem.
 
 The earlier Aetron prototype demonstrated mobile recording and application workflows. The present thesis develops that artifact through a literature-informed tracking architecture, explicit measurement ownership and empirical evaluation. Its contribution is the design, implementation, integration and evaluation of the application. It does not claim a novel tracking algorithm or inherit the performance reported for a cited method~\cite{aetron2026prethesis,aetron2026finalreport}.
 
@@ -17,30 +19,30 @@ This problem includes an evidence boundary. A deterministic software check can s
 \label{ch1:objectives}
 The objectives are to:
 \begin{enumerate}[label=RO\arabic*.,leftmargin=3em]
-\item Implement the approved activity-specific methods while retaining the existing application architecture, persistence, synchronization and canonical workout contract.
-\item Document scientific equations, source rights, code mappings, parameters and every Aetron-specific adaptation.
-\item Conduct justified formative parameter experiments within the selected algorithm families, preserving original configurations, coverage and adverse outcomes.
-\item Verify numerical behavior, exclusive distance accounting, missingness and canonical consistency across the actual software boundaries.
-\item Execute all supported endpoints of a versioned System Benchmark and disclose unsupported metrics and development exposure.
-\item Assess the completed application primarily through separately referenced Android and iOS Field Evaluation after configuration freeze.
+\item Design and evaluate rule-based Indoor, Outdoor and Uncertain classification with explicit sensor support, missingness, confusion and abstention.
+\item Integrate GPS-primary tracking and supported native-pedometer fallback through one adaptive source arbiter for Walking and Running, including temporary outdoor GPS degradation.
+\item Preserve a single distance total with exclusive captured-interval ownership and consistent live, saved and reconciled workout metrics; retain Cycling's outdoor-only/GPS-only scope.
+\item Document the selected processing methods, equations, causal adaptations and parameter provenance, including optional supported personal step-length refinement.
+\item Diagnose the observed failures, verify the corrected runtime, freeze its configuration and rerun all supported System Benchmark endpoints without hiding coverage losses or unsupported metrics.
+\item Assess the completed adaptive application through independently referenced Android and iOS Field Evaluation with separate calibration and final evaluation sessions where calibration is used.
 \end{enumerate}
 
 The research questions are:
 \begin{enumerate}[label=RQ\arabic*.,leftmargin=3em]
-\item How can the selected activity-specific methods be integrated with native pedestrian sources and exclusive distance accounting?
-\item What adaptations and parameter decisions are required by the application's causal inputs and existing architecture?
-\item What strengths, regressions, coverage losses and failures are revealed by formative experiments and the supporting System Benchmark?
-\item To what extent does software verification establish consistent live, persisted and reconciled workout metrics?
-\item How effectively does the frozen application track the required activities and mixed environments during independently referenced Android and iOS field trials?
+\item How accurately and with what decision coverage can the available sensors support rule-based Indoor, Outdoor and Uncertain classification?
+\item How can one adaptive arbiter select GPS, supported Pedometer Fallback or Unavailable as observation quality changes, including degradation outdoors?
+\item How can the application maintain exclusive distance ownership and canonical metric consistency through source transitions, delayed reports, gaps and lifecycle changes?
+\item What errors, coverage limits and unresolved failures remain after the approved correction, as assessed by activity, environment, switching and fallback endpoints on compatible recordings?
+\item How effectively does the frozen unified application operate during independently referenced Android/iOS field trials across the required activities and environmental conditions?
 \end{enumerate}
 RQ5 remains unanswered by physical evidence at this manuscript's snapshot. The protocol is specified; no physical result is invented to complete the question.
 
 \section{Scope and Current Evidence Boundary}
-Walking and Running support indoor/outdoor source switching. Cycling is outdoor-only. Native Android and Apple pedometers are the selected step sources. Existing workout metrics, storage, synchronization, backend and user workflows are preserved within the approved tracking changes~\cite{aetron2026finalreport,aetron2026finalarchitecture}.
+Walking and Running use the same adaptive source policy in Indoor and Outdoor conditions. Source switching responds to GPS suitability and valid fallback support; environment changes and source changes are separately observed events. Cycling is outdoor-only and GPS-only. Native Android and Apple pedometers are the selected pedestrian step sources. Existing workout metrics, storage, synchronization, backend and user workflows are preserved within the approved tracking changes~\cite{aetron2026finalreport,aetron2026finalarchitecture}.
 
 The computational corpus contains compatible public recordings and historical development evidence. Each dataset is evaluated only on supported inputs and references. Independent Running distance, indoor fallback distance, native manual-footfall accuracy and physically timed transitions are not established by the admitted public data. No population-level, physiological-energy or production-readiness conclusion is made.
 
-The research record inspected for this rewrite is \snapshotThesis. The final freeze and completed supporting System Benchmark identify runtime \snapshotRuntime, following an Android Running calibration correction. The earlier scored runtime \code{4e83c0b} remains archived at its original identity. The final replay and matched historical PRE proxy are reported from their own sealed artifacts. Appendix~\ref{app:I-reproducibility} records their full identities and the reproducibility boundary.
+The research record inspected for this rewrite is \snapshotThesis. The corrected freeze and supporting System Benchmark identify runtime \snapshotRuntime, including the operational rule default, shared source arbiter and startup/recovery corrections. The paired comparison replays the preceding Full Thesis implementation under the same current input/scoring contract. Earlier runs and the historical PRE-proxy comparison remain separately archived. Appendix~\ref{app:I-reproducibility} records their identities and the reproducibility boundary.
 
 \section{Research Methodology: DSRM and FEDS}
 \label{ch1:methodology}
@@ -55,7 +57,7 @@ The study follows the Design Science Research Methodology (DSRM). Peffers et al.
 Activity & Aetron realization \\
 \midrule
 Problem and motivation & Unreliable observations, indoor GNSS loss, source continuity and consistent saved workouts. \\
-Solution objectives & Activity-specific tracking, native steps, honest uncertainty and exclusive metric ownership. \\
+Solution objectives & Rule-based environmental awareness, GPS-primary adaptive source integration and exclusive metric ownership. \\
 Design and development & Locked method families, documented causal adaptations and bounded formative refinement. \\
 Demonstration & Executable domain services, Record integration, local storage and worker contracts. \\
 Evaluation & Software verification, exposed-data System Benchmark and primary physical Field Evaluation. \\
@@ -69,6 +71,6 @@ FEDS structures evaluation by purpose, including formative and summative evaluat
 Parameter refinement is permitted within the fixed method families. Every refinement records its original configuration, observed failure, justified candidate bounds, eligible common data, objective, improvements, regressions, coverage and selection rationale. If physical evaluation subsequently informs tuning, those sessions become formative and new sessions are required for final summative evaluation. Historical work packages and superseded benchmark plans remain evidence rather than new execution stages~\cite{aetron2026finalreport}.
 
 \section{Contributions and Thesis Organization}
-The demonstrated contribution is a traceable application artifact combining the approved estimators, native pedestrian observations, an uncertainty-aware advisory classifier and canonical distance ownership. The work also contributes reproducible formative and supporting benchmark evidence, including retained adverse outcomes. Empirical effectiveness of physical switching, mobile background acquisition and synchronization remains subject to Field Evaluation.
+The contribution is a unified application artifact combining rule-based environment classification, activity-dependent GPS processing, supporting native-pedometer fallback and one adaptive source arbiter with exclusive distance accounting. The work also contributes reproducible formative and supporting benchmark evidence, including retained adverse outcomes. Empirical effectiveness of physical switching, mobile background acquisition and synchronization remains subject to Field Evaluation.
 
 Chapter~\ref{ch2:review} reviews the selected foundations and their limitations. Chapter~\ref{ch3:design} explains the architecture, equations, parameters and implementation adaptations. Chapter~\ref{ch4:evaluation} presents formative experiments, software verification, the final System Benchmark and the physical protocol. Chapter~\ref{ch5:conclusion} answers the research questions within those evidence limits. The appendices provide traceability, parameter and dataset registries, protocols, result identities and historical continuity.

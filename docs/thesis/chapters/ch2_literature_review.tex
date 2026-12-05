@@ -24,17 +24,19 @@ Lißner and Huber propose bicycle-specific processing involving cleaning and bro
 
 TU Wien Cycling offers different reference tiers. Carrier-phase-only and phase-plus-code references retain separate summaries because reference quality and repeated ride support differ. Pooled views must not be described as additional independent rides~\cite{tuwien2026cycling,aetron2026datasets}.
 
-\section{Native Steps and Indoor Pedestrian Distance}
+\section{Native Pedometer Support and Fallback Distance}
 Apple's CMPedometer and Android's native step-counter API define cumulative pedestrian observations~\cite{applecoremotion,applecmpedometerdistance,androidstepcounter}. The selected architecture uses native steps for both Walking and Running. Counter resets, delayed receipt and paused intervals require application accounting. A count packet's receipt time is not the timestamp of each footfall. Vendor documentation provides semantics, not an independent error estimate for Aetron.
 
-Where captured Apple distance is available, native metre differences can supply the pedestrian distance lane. On Android, the selected Walking fallback uses Pratama's height-based relation and requires measured height and the applicable source coefficient category~\cite{pratama2012pdr}. This population estimate is not personal gait calibration. Android Running uses measured course distance divided by synchronized native counter increments, then separately validates native count against independent footfalls and the resulting distance against disjoint measured trials. That effective metres-per-native-count procedure is an Aetron adaptation. The earlier manual-reference denominator was corrected before any physical profile was installed~\cite{aetron2026nativecorrection}.
+Where captured Apple distance is available, native metre differences can supply the pedestrian distance lane. Otherwise, eligible native counts on either platform can use Pratama's Walking relation with measured height and the applicable source coefficient category~\cite{pratama2012pdr}. This population estimate is not personal gait calibration. Optional personal refinement can use measured course distance divided by synchronized native counter increments, with independent footfalls and disjoint measured trials validating count and distance respectively. That effective metres-per-native-count procedure is an Aetron accuracy refinement where supported; it does not define another workout engine or replace the primary GPS policy. The earlier manual-reference denominator was corrected before any physical profile was installed~\cite{aetron2026nativecorrection}.
 
-Oxford WPD permits a scoped hardware-counter comparison against a separate reference device on the changing streams. It does not supply manual footfalls, complete native-event capture timing or a general Android/iOS validation~\cite{salvi2018oxford,aetron2026datasets}. Independent step accuracy and indoor fallback effectiveness remain field endpoints.
+A height-and-frequency model can support a documented nonpersonal estimate where its inputs and activity domain are eligible. Renaudin's model form concerns pedestrian Walking; applying that form to Running with coefficients fitted on retained Fukuchi treadmill development data is an Aetron adaptation~\cite{renaudin2012step,fukuchi2017public}. Its coefficients and evidence do not come from Renaudin's published Walking parameters. Treadmill belt-speed/force-cadence reference behavior does not validate native-phone distance. Independently observed native cadence, measured profile height and the model's supported range are required; cadence derived from the estimated distance would introduce circular input. Optional personal refinement is a separate accuracy choice within the same fallback path.
+
+Oxford WPD permits a scoped hardware-counter comparison against a separate reference device on the changing streams. It does not supply manual footfalls, complete native-event capture timing or a general Android/iOS validation~\cite{salvi2018oxford,aetron2026datasets}. Independent step accuracy and fallback-distance effectiveness across Indoor and Outdoor conditions remain field endpoints.
 
 \section{Environment Classification and Source Switching}
-IODetector and SUNS motivate using corroborating environmental cues rather than treating GPS strength as indoor truth~\cite{zhou2012iodetector,mansour2022suns}. Aetron's selected rule-based adaptation emits Indoor, Outdoor or Uncertain. Compatible daylight, magnetic, pressure and GNSS observations can corroborate a decision under a documented device profile. Magnetic magnitude cannot be relabeled variance. Missing or conflicting cues remain unavailable or cause abstention.
+IODetector and SUNS motivate using corroborating environmental cues rather than treating GPS strength as indoor truth~\cite{zhou2012iodetector,mansour2022suns}. Aetron's selected rule-based adaptation emits Indoor, Outdoor or Uncertain. Its operational default corroborates temporal magnetic evidence with actual GNSS support and an optional corroborated daylight branch. Optional device profiles retain their own feature definitions. Magnetic magnitude cannot be relabeled variance. Missing or conflicting cues remain unavailable or cause abstention.
 
-The classifier supplies advice. The source-availability policy and exclusive interval ledger determine distance credit independently. This distinction prevents an environment prediction from manufacturing a pedestrian measurement or creating overlap with GNSS distance. Bidirectional indoor/outdoor switching is supported for Walking and Running when eligible source observations exist. Independently measured crossings are needed to assess physical transition latency.
+The classifier supplies environmental evidence to a unified tracking system. One adaptive source arbiter applies GPS suitability, fallback support and lifecycle constraints, then exclusive accounting credits the chosen source. A scene label cannot manufacture pedestrian metres. Source switching can occur while the environmental state stays Outdoor. Independently measured environmental crossings and actual source changes must be evaluated as separate events.
 
 CIOD, HAR-PMD, ADVIO and SHL contribute only their compatible scene/reference endpoints~\cite{bakirtzis2022ciod,harpmd2025dataset,cortes2018advio,gjoreski2018shl}. Ordinal rows, normalized features and sparse labels impose different restrictions. The selected Nantes mixed recording and existing ULISS receiver files can characterize observed source availability and controlled GNSS interruption. They do not establish independently timed phone source changes or reference indoor metres~\cite{fu2023uliss,aetron2026datasets}.
 
@@ -55,14 +57,14 @@ The implemented feature-oriented Flutter/Riverpod architecture, Isar local persi
 \toprule
 Component & Selected method & Scope and condition \\
 \midrule
-Outdoor Walking & Caramaschi Kalman 1D & Causal independent metre-axis adaptation. \\
-Outdoor Running & Adaptive IIR & Observed-speed filtering and one distance integral. \\
-Outdoor Cycling & Lißner--Huber GPS processing & Compatible causal bicycle-quality subset; outdoor-only. \\
+Walking GPS processing & Caramaschi Kalman 1D & Causal independent metre-axis adaptation. \\
+Running GPS processing & Adaptive IIR & Observed-speed filtering and one distance integral. \\
+Cycling GPS processing & Lißner--Huber GPS processing & Compatible causal bicycle-quality subset; outdoor-only. \\
 Step counting & Android / Apple native pedometer & Actual supported counter streams. \\
-Indoor Walking & Pratama or Apple native distance & Measured Android height/category or captured native metres. \\
-Indoor Running & Personal calibration or Apple native distance & Separate Android measured profile or captured native metres. \\
-Environment & IODetector/SUNS-inspired rules & Calibrated corroboration; Uncertain permitted. \\
-Source switching & Existing exclusive accounting & One distance owner per captured interval. \\
+Native Pedometer Fallback & Native metres or supported Pratama / Running height-frequency estimate & Shared Walking/Running fallback when GPS is unsuitable; optional personal refinement where supported. \\
+Environment & IODetector/SUNS-inspired rules & Operational temporal default; optional device refinement; Uncertain permitted. \\
+Source switching & Shared adaptive source arbiter & Eligible GPS primary; supported pedestrian fallback; otherwise Unavailable. \\
+Distance accounting & Existing exclusive ledger & One distance owner per captured interval. \\
 Distance geometry & Haversine & Existing spherical arithmetic. \\
 Workout metrics & Existing Aetron implementation & Retained policies and support metadata. \\
 \bottomrule

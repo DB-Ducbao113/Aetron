@@ -1,0 +1,11 @@
+{
+  "scope": "Final documentation guard; frozen scorer unchanged",
+  "valid_complete_roster": "PASS",
+  "negative_controls": {
+    "empty_manifest": "REJECTED",
+    "manifest_omits_run_json": "REJECTED",
+    "changed_digest": "REJECTED",
+    "extra_unsealed_artifact": "REJECTED"
+  },
+  "passed": true
+}

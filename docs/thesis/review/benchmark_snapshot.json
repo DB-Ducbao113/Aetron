@@ -1,13 +1,17 @@
 {
-  "archive_sha256": "928e3a1c3e57d1e110138f730f346b99eeae0f84f0a34f76a904907607f48977",
-  "baseline_archive_sha256": "ce2746d01afe5f6a8c52b564f795d80df6265725155ad1b4006d05a3000472db",
-  "baseline_run_id": "run-20261205T154046Z-03be635da834",
-  "baseline_run_json_sha256": "2ae1818b365084f4e8bbd29628291b2067766d861b4fa3be565d2c9fc6ee3cfb",
-  "baseline_runtime_commit": "52b774a877fb0898836e82a51ec6a774a5af9246",
+  "archive_sha256": "850cb7593497f4a7f60bd602a6ce8f6f99c6275737369712bc5fb11e13d5531c",
+  "baseline_archive_sha256": "ede6798d936171949a1bc596fc08a80b555d9ee76895ba3475f2e5203642e838",
+  "baseline_run_id": "run-20261205T172300Z-aebdc2220382",
+  "baseline_run_json_sha256": "7e9a4c3642394ec8e4eef12ff01f8894416c49676dadaf1748615330f086a328",
+  "baseline_runtime_commit": "74b190edf61bbd0d5612387dfbf68cede61d1efa",
+  "comparison_archive_sha256": "61891bcd6528a94eb46eadca3ff49cbfdc2070df9b93c423736e3784620a482b",
+  "comparison_id": "compare-20261205T172318Z-e39fb5dcb466",
+  "comparison_json_sha256": "f171a361308a79312bb443691dbd915513b551df528b3deca193956858a81306",
   "designation": "EXPOSED_DEVELOPMENT",
-  "interpretation": "Final native-count-corrected frozen runtime; historical PRE proxy is not an authenticated thesis-submission release.",
-  "run_id": "run-20261205T155230Z-87a5ad35a4c6",
-  "run_json_sha256": "f4b6d3262845936f42c0aea81bfa55094d4254553b8d1dfab8514920b4e1fda1",
-  "runtime_commit": "f89db54fa75b651a094cb88951e5a23ed83c3d37",
-  "summary_artifact": "docs/research/final_system_benchmark_native_20261205.json"
+  "interpretation": "Corrected unified runtime versus exact archived preceding Full Thesis bridge under matching1.2.0 inputs/scorer. Historical PRE comparison stays separate under1.1.0; no physical/independent validation is inferred.",
+  "run_id": "run-20261205T170834Z-2e356730a37e",
+  "run_json_sha256": "ad44181b0577bf765936723f7c7a007142f6830972985d64ed880c39e78195cb",
+  "runtime_commit": "9c7800d2e77475b801787752f089a97a8a2af6f7",
+  "summary_artifact": "docs/research/adaptive_corrected_system_benchmark_20261206.json",
+  "supersedes_runtime_commit": "f89db54fa75b651a094cb88951e5a23ed83c3d37"
 }

@@ -1,13 +1,12 @@
-\begin{tikzpicture}[node distance=7mm and 10mm]
-\node[box,text width=4.6cm] (gps) {Eligible Walking / Cycling geographic edges or Running speed integral};
-\node[box,right=of gps,text width=4.6cm] (native) {Eligible Apple metres or Android Walking / calibrated Running fallback};
-\node[sbox,below=of gps,text width=4.6cm] (env) {Independent environment observations: Indoor / Outdoor / Uncertain advice};
-\node[box,below=of native,text width=4.6cm] (available) {Actual source availability and captured interval support};
-\node[sbox,below=17mm of env,xshift=2.8cm,text width=8.5cm] (ledger) {Exclusive ledger: one distance owner per captured span; missing support remains unavailable};
-\node[box,below=of ledger,text width=8.5cm] (out) {Canonical distance and source metadata; independent display geometry};
-\draw[arr] (native)--(available);
-\draw[darr] (env)--node[above,sloped,lbl]{advice}(available);
-\draw[arr] (available.south)--(ledger.east);
-\draw[arr] (gps.west)--++(-.4,0)|-(ledger.west);
-\draw[arr] (ledger)--(out);
+\begin{tikzpicture}[node distance=10mm and 25mm]
+\node[sbox,text width=3.6cm] (gps) {GPS\\Primary eligible distance source};
+\node[box,right=of gps,text width=3.6cm] (fallback) {Pedometer Fallback\\\mbox{Walking / Running}\\with valid\\\mbox{distance support}};
+\node[ebox,below=23mm of gps,xshift=3.2cm,text width=4.8cm] (unavailable) {Unavailable\\\mbox{Neither source eligible,}\\or lifecycle inactive};
+\draw[arr] (gps.north) to[bend left=25] node[above,lbl,align=center]{GPS unsuitable;\\fallback supported} (fallback.north);
+\draw[arr] (fallback.south west) to[bend left=15] node[below,lbl]{GPS recovery eligible} (gps.south east);
+\draw[arr] (gps.south west) to[bend right=10] node[left,lbl,align=center]{GPS unsuitable;\\no fallback} (unavailable.west);
+\draw[arr] (fallback.south east) to[bend left=10] node[right,lbl,align=center]{fallback support\\lost} (unavailable.east);
+\draw[arr] (unavailable.north west) to[bend left=10] node[pos=.45,right,lbl,align=left]{GPS\\eligible} (gps.south);
+\draw[arr] (unavailable.north east) to[bend right=10] node[pos=.45,left,lbl,align=right]{fallback\\supported} (fallback.south);
+\node[lbl,below=7mm of unavailable,text width=11.2cm,align=center] {Environment states: \mbox{Indoor}, \mbox{Outdoor}, \mbox{Uncertain}. Outdoor fallback is permitted.\\Cycling is outdoor-only and follows GPS / Unavailable exclusively.};
 \end{tikzpicture}

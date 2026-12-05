@@ -1,7 +1,9 @@
 {
   "passed": true,
-  "source_files": 30,
-  "sealed_run": "run-20261205T155230Z-87a5ad35a4c6",
-  "tables_checked": 5,
-  "runtime_commit": "f89db54fa75b651a094cb88951e5a23ed83c3d37"
+  "source_files": 68,
+  "sealed_run": "run-20261205T170834Z-2e356730a37e",
+  "tables_checked": 6,
+  "frozen_runtime_source_files": 363,
+  "internal_evidence_links_checked": 40,
+  "runtime_commit": "9c7800d2e77475b801787752f089a97a8a2af6f7"
 }

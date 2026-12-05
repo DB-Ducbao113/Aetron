@@ -6,7 +6,7 @@
 
 Authoritative record: [AETRON_FINAL_RESEARCH_REPORT.md](AETRON_FINAL_RESEARCH_REPORT.md). Active publication branch: `research/adaptive-tracking`.
 
-**Research/manuscript custody:** the current correction and paired results are in [the research report](AETRON_FINAL_RESEARCH_REPORT.md) and [complete numerical report](ADAPTIVE_CORRECTED_SYSTEM_BENCHMARK_20261206.md). The [English LaTeX manuscript](../thesis/main.tex), [PDF](../thesis/main.pdf), [document checks](../thesis/THESIS_BUILD_VALIDATION_REPORT.md) and [pending-results register](../thesis/THESIS_PENDING_RESULTS_REGISTER.md) retain their own build/evidence dates; an older PDF is not proof of this new paired execution. Primary Android/iOS Field Evaluation remains `NOT_TESTED`.
+**Research/manuscript custody:** the authoritative [consolidated report](AETRON_FINAL_RESEARCH_REPORT.md) now contains current corrected results in sections 14–15. The [English LaTeX manuscript](../thesis/main.tex) and [74-page PDF](../thesis/main.pdf) use the approved title, one adaptive architecture and frozen runtime 9c7800d2 with the same-scorer preceding Full Thesis comparison. [Document/evidence checks](../thesis/THESIS_BUILD_VALIDATION_REPORT.md) verify 53 cited keys, 60 labels, six exact result tables and 363 frozen sources. Previous manuscripts/results remain in Git. [Physical evidence](../thesis/THESIS_PENDING_RESULTS_REGISTER.md) remains NOT_TESTED; a successful document build does not establish physical effectiveness.
 
 | Work | Actual status |
 |---|---|

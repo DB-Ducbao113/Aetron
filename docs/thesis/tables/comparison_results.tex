@@ -1,15 +1,16 @@
 \begin{table}[htbp]
 \centering\small
-\caption{Completed historical PRE proxy versus final runtime. Differences are final minus PRE; lower is better for these errors. MAPE differences are percentage points. Groups follow the manifest and are not independent participants.}
+\caption{Corrected versus preceding Full Thesis under the same version 1.2.0 contract. Differences are corrected minus previous; lower errors and higher F1 are better. MAPE differences are percentage points. Groups are not independent participants.}
 \label{tab:ch4-comparison}
 \begin{tabularx}{\textwidth}{@{}Xrrrr@{}}
 \toprule
-Endpoint & PRE & Final & Difference & Groups \\
+Endpoint & Previous & Corrected & Difference & Groups \\
 \midrule
-Walking MAPE (\%) & 9.4463 & 9.5294 & +0.0831 & 203 \\
-Cycling MAPE (\%) & 14.4905 & 12.4983 & -1.9923 & 4 \\
+Walking MAPE (\%) & 9.5294 & 11.5311 & +2.0017 & 203 \\
+Cycling MAPE (\%) & 12.4983 & 12.4983 & +0.0000 & 4 \\
 Hardware count MAPE (\%) & 0.9702 & 0.9702 & +0.0000 & 1 \\
-Stationary false distance (m) & 1.9338 & 2.6758 & +0.7421 & 3 \\
+Environment Macro F1 & 0.0000 & 0.3369 & +0.3369 & 160 \\
+Stationary false distance (m) & 2.6758 & 2.4645 & -0.2113 & 3 \\
 \bottomrule
 \end{tabularx}
 \end{table}

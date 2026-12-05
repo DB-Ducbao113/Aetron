@@ -22,13 +22,20 @@ Running reset & Observed speed change $\ge3/3.6$ m/s & Published trigger adapted
 Running distance & Filtered speed times actual eligible interval & Engineering backward-rectangle integration; one authority. \\
 Cycling subset & Reject speed $>25$ m/s or accuracy $>50$ m & Selected publication's compatible causal subset. \\
 Geographic radius & $6{,}378{,}137$ m & Existing spherical arithmetic convention. \\
-Android Walking & $0.415H$ or $0.413H$ & Pratama source relation; measured inputs required. \\
-Android Running & Measured calibration metres / synchronized native count & Aetron effective coefficient; physical profile absent. \\
-Apple pedestrian distance & Actual captured native metre differences & Platform observation, not a synthetic fallback. \\
+Walking fallback estimate & $0.415H$ or $0.413H$ & Pratama source relation; measured inputs required. \\
+Running fallback model & $\ell=H(af+b)+c$ & Retained Aetron RBDS fit using Renaudin model form; supported on either native platform. \\
+Running model coefficients & $a=0.3210564550962659$, $b=0.7252540911327735$, $c=-1.680950042382748$ m & Empirically fitted development values; not Renaudin published parameters. \\
+Running model input domain & Height $162.7$--$187.2$ cm; native cadence $143$--$223$ steps/min & Development-domain guard; no height or cadence is invented. \\
+Optional personal refinement & Measured calibration metres / synchronized native count & Aetron effective coefficient where supported; no personal physical profile installed. \\
+Native metre fallback & Actual captured native metre differences & Platform observation, not a synthetic fallback. \\
 Environment daylight & $2{,}000$ lux plus independent corroboration & Source-motivated threshold in adapted rule system. \\
-Magnetic / pressure windows & One-second variance / ten-second pressure change & Actual acquisition scope; source magnetic thresholds not transplanted. \\
-Freshness & Two seconds for snapshot/pressure receipt & Engineering transport constraint. \\
-Other device thresholds & No profile installed & Physical development calibration not performed. \\
+Temporal magnetic default & Variance of ten contiguous one-Hz means & Empirical feature in $\mu\mathrm{T}^2$, distinct from optional profile features. \\
+Temporal bounds & $V^*=5.586760182306787\,\mu\mathrm{T}^2$, $G^*=10$ m & ADVIO FIT-selected development values; validation reported once. \\
+Temporal timing & Two-second gap reset; known GPS outage at five seconds & Engineering acquisition constraints. \\
+Pedestrian GPS support & Five-second freshness; Indoor accuracy at most 18 m Walking / 16 m Running; other states 50 m / 42 m & Existing engineering quality/continuity guards; strong GPS remains eligible indoors. \\
+Pedestrian GPS recovery & Two new admitted captures after support loss; first eligible startup fix may seed & Engineering ownership safeguard; expiry reconciled before a new capture and periodic tick. \\
+Running GPS eligibility & Actual nonnegative GNSS speed required & Observation contract; coordinates alone do not support the speed integral. \\
+Optional device profiles & No physical owner-specific profile installed & Refinement where supported, separate from the operational temporal default. \\
 \end{longtable}\endgroup
 
 The inherited acquisition, lifecycle and workout policies remain engineering rules. Their complete source hashes belong to the freeze. A short selected-parameter table is not evidence that every inherited constant is scientifically published or empirically validated.

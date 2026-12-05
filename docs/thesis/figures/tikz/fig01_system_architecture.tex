@@ -1,9 +1,18 @@
-\begin{tikzpicture}[node distance=6mm and 8mm]
-\node[sbox,text width=11cm] (ui) {Flutter views and Riverpod Record orchestration};
-\node[box,below=of ui,text width=11cm] (input) {Actual GNSS, native pedestrian observations and available environment cues};
-\node[box,below=of input,text width=11cm] (engine) {Activity-specific estimators, admission and exclusive captured-interval accounting};
-\node[box,below=of engine,text width=11cm] (metrics) {Supported live / final metrics with source and coverage metadata};
-\node[sbox,below=of metrics,text width=11cm] (storage) {Existing Isar durability, synchronization and deterministic worker};
-\node[box,below=of storage,text width=11cm] (history) {Canonical workout consumed by History, summary and statistics};
-\foreach \a/\b in {ui/input,input/engine,engine/metrics,metrics/storage,storage/history} \draw[arr] (\a)--(\b);
+\begin{tikzpicture}[node distance=7mm and 7mm]
+\node[sbox,text width=11.5cm] (record) {One workout lifecycle: Record / Riverpod orchestration};
+\node[box,below=of record,text width=3.35cm,xshift=-4.0cm] (activity) {Activity mode\\\mbox{Walking / Running}\\Cycling};
+\node[box,right=of activity,text width=3.35cm] (environment) {Environment state\\(rule-based)\\\mbox{Indoor / Outdoor}\\Uncertain};
+\node[box,right=of environment,text width=3.35cm] (observations) {Actual observations\\GPS\\Native pedometer\\\mbox{Magnetic / light}};
+\node[sbox,below=17mm of environment,text width=11.5cm] (arbiter) {Single adaptive source arbiter\\GPS primary; supported Pedometer Fallback; otherwise Unavailable};
+\node[box,below=of arbiter,text width=11.5cm] (ledger) {Exclusive captured-interval accounting: one canonical distance total};
+\node[box,below=of ledger,text width=11.5cm] (canonical) {Existing finalization and Isar durability\\Synchronization and worker consistency};
+\draw[arr] (record)--(activity);
+\draw[arr] (record)--(environment);
+\draw[arr] (record)--(observations);
+\draw[arr] (observations.west)--(environment.east);
+\draw[arr] (activity.south)--(arbiter.north west);
+\draw[arr] (environment)--(arbiter);
+\draw[arr] (observations.south)--(arbiter.north east);
+\draw[arr] (arbiter)--(ledger);
+\draw[arr] (ledger)--(canonical);
 \end{tikzpicture}

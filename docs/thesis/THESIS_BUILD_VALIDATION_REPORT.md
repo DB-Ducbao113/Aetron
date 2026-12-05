@@ -1,34 +1,39 @@
-# Thesis build and evidence validation — 5 December 2026
+# Thesis build and evidence validation — 6 December 2026
 
-The user selected `docs/thesis` for the final architecture / DSRM-FEDS rewrite. The institutional template was imported from tracked `origin/ekf` into an isolated worktree. The research base is `74b190edf61bbd0d5612387dfbf68cede61d1efa`; the scored runtime is `f89db54fa75b651a094cb88951e5a23ed83c3d37`. Application source, production data, `main`, `ekf`, the older Overleaf source and unrelated working changes were not edited by this task.
+The approved title is **A Mobile Fitness Tracking Application for Indoor and Outdoor Activities**. The corrected manuscript follows one adaptive engine and DSRM/FEDS. Research authority: `c41b8401d58ae259e3bb3544ec83358e9e83e2e9`; frozen/scored runtime: `9c7800d2e77475b801787752f089a97a8a2af6f7`. Previous manuscript `128b2e70` remains in Git. Work used an isolated research worktree; `main`, `ekf`, production data, the older Overleaf source and unrelated local files were preserved.
 
-## Executed document checks
+## Executed checks
 
 | Check | Actual outcome |
 |---|---|
-| `./docs/thesis/build.sh`, Tectonic 0.17.0 | Exit 0; complete 57-page A4 PDF |
-| Document source/build validator | PASS: 5 chapters, 10 appendices, 3 editable figures, 18 table environments |
-| Bibliography and cross-references | 47 cited identities, 49 labels; zero undefined citations/references, duplicate labels/keys or missing inputs |
-| TeX/BibTeX and layout logs | Zero errors, overfull boxes or missing glyphs |
-| `python3 docs/thesis/tools/check_evidence.py` | PASS: 30 source-file digests, original final/PRE seals and 5 exact evidence-derived tables |
-| Published machine summary versus thesis | Final summary, PRE summary and matched comparison all exactly equal |
-| PDF text-block geometry | Zero off-page blocks; zero empty pages |
-| `git diff --check` | Exit 0 before staging; staged check repeated before publication |
+| `./docs/thesis/build.sh`, Tectonic 0.17.0 | Exit 0; complete **74-page A4 PDF** |
+| Source/build validation | PASS: 5 chapters, 10 appendices, 3 editable figures, 21 table environments |
+| Citations and references | 53 cited keys, 60 labels; zero undefined citations/references, duplicate bibliography keys/labels or missing inputs |
+| TeX/BibTeX/layout | 0 errors, 0 overfull boxes, 0 missing glyphs |
+| Evidence guard | PASS: 68 inspected source digests, 363 frozen runtime sources, frozen manifests/scorer and 40 Git-resolving evidence links |
+| Concrete original seals | Both full runs require exactly15 hashed artifacts plus each seal; comparison exactly8 plus its seal. Every digest and archive identity verified |
+| Numerical tables | Six exact rounded tables match the recomputed candidate, baseline and comparison summaries; status and unsupported partitions retained |
+| Seal negative controls | Valid roster accepted; empty, omitted-run, altered-digest and extra-unsealed-artifact controls rejected |
+| Local Markdown links / publication diff | 267 local targets resolve; staged diff check exits 0 |
+| PDF metadata/geometry | Exact approved title; 0 empty pages and0 off-page text blocks |
+| Visual review | Four complete contact sheets; detailed cover/Abstract, all three figures, error/confusion/comparison/support tables, parameter appendix and full-identity appendix checked |
 
-Final PDF SHA-256: `9f0a899d5a9c0a50e3088a54e350743bdfd309968b2b8da0b8f47ccec2b4936d`.
+PDF SHA-256: `337c371adb4ff22383f86cd366b543bf0f19aa9961b250fe82f7a8aad5e800c6`.
 
-The final log retains 25 nonfatal underfull-box notices, primarily bibliography URL wrapping. Initial authoring builds exposed a generated table/input alignment error and line/table overflow. Those issues were corrected before the accepted final build. A later long execution SHA also exposed an overfull line and was reformatted. No failed build is represented as the final result.
+The final log retains **30 nonfatal underfull-box notices** (mostly bibliography URL wrapping) and **3 invalid-UTF8 notices in the inherited algorithm2e package**. There are no missing-glyph, undefined-reference or overflow errors in the accepted PDF. Draft overflow from a long source digest was corrected before this accepted build; earlier stale-evidence rejection is not represented as a passing corrected build.
 
-Actual final build log: `/private/tmp/aetron-thesis-rewrite-build.log`. Machine receipts are [document validation](review/document_validation.json), [evidence validation](review/evidence_validation.json), [PDF geometry](review/pdf_geometry_validation.json), [source snapshot](review/source_snapshot.json) and [benchmark snapshot](review/benchmark_snapshot.json).
+Build log: `/private/tmp/aetron-thesis-correction-final-build.log`. Visual artifacts: `/private/tmp/aetron-thesis-correction-final-visual-20261206`. Machine receipts: [document](review/document_validation.json), [evidence](review/evidence_validation.json), [geometry](review/pdf_geometry_validation.json), [seal controls](review/seal_guard_validation.json), [source snapshot](review/source_snapshot.json), [benchmark snapshot](review/benchmark_snapshot.json) and [citation scope](review/citation_metadata_validation.json). The build command now saves fresh evidence/document receipts and stops before replacing main.pdf if a gate fails.
 
-## Content and visual verification
+## Experiment and review identities
 
-The rewrite covers the final directive's nineteen content requirements through five chapters and ten appendices; the [claim matrix](THESIS_CLAIM_TRACEABILITY_MATRIX.md) records the mapping. All pages were inspected on seven contact sheets, with full-size checks of numeric tables, source-ownership diagram, code-map continuation and appendix pagination. The final pagination changes were rechecked on the affected pages. Local inspection artifacts remain at `/private/tmp/aetron-thesis-visual-final-20261205`.
+Candidate `run-20261205T170834Z-2e356730a37e` and baseline `run-20261205T172300Z-aebdc2220382` were fully executed from this thesis worktree using the unchanged selected engine and existing runner. Each covers 914 source views and 6398 module attempts: 1328 EVALUATED, 5070 NOT_SUPPORTED, 0 failures/unavailable. The committed comparison archive is `compare-20261205T172318Z-e39fb5dcb466`, recomputed independently from the same runs and exactly equal to the thesis comparison. Each pair has 414 commonly evaluated non-coverage outputs. Prior interrupted 245/180-unit logs are not used as completed results.
 
-New methodological/selected-method citations were checked against primary publisher pages and Crossref metadata. The [citation receipt](review/citation_metadata_validation.json) states the exact scope. Retained uncited historical bibliography entries are not claimed newly revalidated. This is an author documentation check, not an independent scientific-review approval.
+The [published numerical closure](../research/adaptive_closure_review_20261206/06-code-review-numerical-closure.md) independently reconciles the original seals, runtime/manifests, eligibility and arithmetic. That review does not approve this entire manuscript or physical efficacy. The final document guard applies exhaustive seals itself without modifying the frozen scorer. The inherited general reader's permissive seal behavior and null non-distance diagnostic semantics remain disclosed.
 
-## Experimental scope and remaining work
+Software outcomes retain their actual source-specific receipts: standard Flutter 1122 pass/6 existing skips; Record 29; Deno 187; adaptive Python 33; benchmark Python 106; analyzer 0 issues; identifiable Android and unsigned iOS profile builds. The wider historical external-data attempt retains 27 missing-fixture failures and is not claimed passing. Overlapping suites and host tests are not added into an invented empirical sample count.
 
-This task inspected and recomputed descriptive tables from sealed outputs; it did not rerun sensor inference or collect physical results. Original software counts and build outcomes in the thesis are attributed to their actual author receipts and revisions, with skips and earlier failures retained. Execution scoring and the later comparison-presentation correction keep their separate hashes.
+## Completion boundary
 
-The final public corpus remains EXPOSED_DEVELOPMENT. The classifier's complete abstention, Walking undercounts, stationary regression and unsupported Running/indoor/physical endpoints remain disclosed. Primary Android/iOS Field Evaluation and required physical calibration are NOT_TESTED. No production merge or deployment is performed. See the [pending register](THESIS_PENDING_RESULTS_REGISTER.md).
+The unified architecture, equations/provenance/code mapping, source diagrams, six result tables, appendices, comparison and conclusions agree with the corrected freeze. The nineteen report requirements are mapped in [claim traceability](THESIS_CLAIM_TRACEABILITY_MATRIX.md). No standalone Indoor engine or universally mandatory personal calibration is described.
+
+The public corpus is EXPOSED_DEVELOPMENT. Walking MAPE worsens by 2.0017 percentage points; CIOD/HAR-PMD retain complete abstention, pooled Uncertain is 99.8566%, false environmental predictions remain, and 684 source units have unknown credit custody. These limitations and unsupported Running/fallback/transition endpoints are retained. Primary Android/iOS Field Evaluation and optional physical refinements remain NOT_TESTED. No physical result, independent whole-application claim or production deployment was fabricated. See [remaining work](THESIS_PENDING_RESULTS_REGISTER.md).

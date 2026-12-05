@@ -1,0 +1,21 @@
+{
+  "scope": "Read-only aggregate input-compatibility audit; no acquisition, native inference or accuracy scoring",
+  "source_asset": "adaptive_tracking_candidates/FITREC/running-raw-prefix.jsonl",
+  "source_sha256": "22731d1f612c3fe3de077385371420df1b905a56a9917b6e1a977730bc54b399",
+  "counts": {
+    "records": 432,
+    "timestamp_latitude_longitude_aligned_records": 432,
+    "observed_gps_rows": 203461,
+    "records_with_any_quality_key": 0,
+    "records_with_any_native_step_key": 0,
+    "raw_speed_key_present_records": 38
+  },
+  "interpretation": [
+    "Missing GPS quality is preserved as missing rather than zero or a guessed constant.",
+    "Raw speed key presence does not verify speed units or independent measurement provenance.",
+    "Existing source registry supplies no independently referenced Running distance/speed truth.",
+    "Rejection/availability diagnostics do not imply supported accuracy or a new dataset acquisition."
+  ],
+  "adapter": "tooling/verification/integrated_benchmark/system_benchmark/selected_datasets.py",
+  "raw_coordinates_or_identifiers_in_artifact": false
+}

@@ -2,7 +2,7 @@
 
 Open [main.tex](main.tex) or the compiled [main.pdf](main.pdf). This is the English institutional manuscript selected by the owner. The older `docs/thesis_overleaf` source remains historical.
 
-The research authority is [AETRON_FINAL_RESEARCH_REPORT.md](../research/AETRON_FINAL_RESEARCH_REPORT.md). The manuscript uses DSRM/FEDS, the fixed final architecture, completed frozen runtime `f89db54f` results and the supported historical PRE-proxy comparison. Physical Android/iOS Field Evaluation remains unperformed.
+The research authority is [AETRON_FINAL_RESEARCH_REPORT.md](../research/AETRON_FINAL_RESEARCH_REPORT.md). The manuscript uses DSRM/FEDS, the fixed final architecture, corrected frozen runtime `9c7800d2` results and the same-scorer preceding Full Thesis comparison. Older PRE results remain historical context. Physical Android/iOS Field Evaluation remains unperformed.
 
 From the repository root, run `./docs/thesis/build.sh` with Python 3.12+ and Tectonic 0.17.0. The script checks sealed evidence and numerical tables, compiles, validates citations/references/layout diagnostics and updates `main.pdf`. Its evidence check uses the tracked research artifacts and existing benchmark modules; keep the repository context when using this command.
 

@@ -12,7 +12,7 @@
     },
     {
       "doi": "10.1057/ejis.2014.36",
-      "check": "Crossref authors/issue year 2016/pages 77–89; online year 2014 distinguished."
+      "check": "Crossref authors/issue year 2016/pages 77\u201389; online year 2014 distinguished."
     },
     {
       "doi": "10.3390/s23052678",
@@ -31,5 +31,29 @@
       "check": "Primary publisher Kalman 1D/sampling description checked; causal adaptations explicit."
     }
   ],
-  "internal_evidence": "Commit-pinned final research record 74b190edf61bbd0d5612387dfbf68cede61d1efa; separate native build and presentation-fix receipts retain their exact revisions."
+  "internal_evidence": "Current authority/source snapshot c41b8401d58ae259e3bb3544ec83358e9e83e2e9; corrected runtime 9c7800d2 and paired 1.2.0 artifacts; historical source receipts retain separate pins.",
+  "architecture_correction_recheck": [
+    {
+      "doi": "10.2753/MIS0742-1222240302",
+      "url": "https://www.jmis-web.org/articles/765",
+      "check": "Publisher title/authors, issue 24(3), 2007, pages45\u201377 and six DSRM activities checked."
+    },
+    {
+      "doi": "10.2307/25148625",
+      "url": "https://aisel.aisnet.org/misq/vol28/iss1/10/",
+      "check": "MIS Quarterly primary repository identity checked; existing citation retained."
+    },
+    {
+      "doi": "10.1057/ejis.2014.36",
+      "url": "https://link.springer.com/article/10.1057/ejis.2014.36",
+      "check": "Publisher FEDS title and issue-year2016, volume25, pages77\u201389 checked; online2014 distinguished."
+    },
+    {
+      "doi": "10.3390/s120708507",
+      "url": "https://www.mdpi.com/1424-8220/12/7/8507",
+      "check": "Publisher authors/title/volume/pages and Walking height-frequency model checked; Aetron Running coefficients explicitly attributed to retained development fitting, not to the paper."
+    }
+  ],
+  "internal_links_rechecked_on": "2026-12-06",
+  "internal_evidence_links_checked": 40
 }
