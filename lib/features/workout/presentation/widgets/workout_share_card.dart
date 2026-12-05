@@ -61,11 +61,15 @@ class WorkoutShareCardSheet extends StatefulWidget {
   }) {
     final isVi = currentLang == AppLanguage.vi;
     final isCycling = activityType.toLowerCase() == 'cycling';
-    final distStr = WorkoutFormatters.formatDistance(
+    final distStr = WorkoutFormatters.canDisplayDistance(
+      distanceKm: distanceKm,
+      distanceAvailability: coverage?.metricAvailability.distance,
+      isCoverageMalformed: isCoverageMalformed,
+    ) ? WorkoutFormatters.formatDistance(
       distanceKm,
       useMetric: useMetricUnits,
       decimals: 2,
-    );
+    ) : '--';
     final durationStr = WorkoutFormatters.formatDurationFromSeconds(
       durationSeconds,
     );
@@ -91,6 +95,22 @@ class WorkoutShareCardSheet extends StatefulWidget {
             )
         ? ' 🔥 $calories kcal'
         : '';
+    if (distStr == '--') {
+      final activityVi = isCycling
+          ? 'đạp xe'
+          : activityType.toLowerCase() == 'walking'
+          ? 'đi bộ'
+          : 'chạy bộ';
+      final activityEn = isCycling
+          ? 'cycling'
+          : activityType.toLowerCase() == 'walking'
+          ? 'walking'
+          : 'running';
+      if (isVi) {
+        return 'Đã ghi buổi $activityVi $durationStr (Quãng đường: chưa có dữ liệu) cùng Aetron!$energy\n\n#Aetron #Fitness #Workout';
+      }
+      return 'Recorded a $activityEn session lasting $durationStr (Distance unavailable) with Aetron!$energy\n\n#Aetron #Fitness #Workout';
+    }
     if (isCycling) {
       final speedStr = primarySpeedKmh != null
           ? '${(useMetricUnits ? primarySpeedKmh : WorkoutFormatters.kmhToMph(primarySpeedKmh)).toStringAsFixed(1)} ${WorkoutFormatters.speedUnitLabel(useMetric: useMetricUnits)}'
@@ -858,11 +878,15 @@ class _ShareCardContent extends StatelessWidget {
     final dateStr =
         '${now.day.toString().padLeft(2, '0')}.${now.month.toString().padLeft(2, '0')}.${now.year}';
     final isCycling = activityType.toLowerCase() == 'cycling';
-    final distStr = WorkoutFormatters.formatDistance(
+    final distStr = WorkoutFormatters.canDisplayDistance(
+      distanceKm: distanceKm,
+      distanceAvailability: coverage?.metricAvailability.distance,
+      isCoverageMalformed: isCoverageMalformed,
+    ) ? WorkoutFormatters.formatDistance(
       distanceKm,
       useMetric: useMetricUnits,
       decimals: 2,
-    );
+    ) : '--';
     final primarySpeedKmh =
         WorkoutFormatters.computePrimaryAvgSpeedKmh(
           distanceKm: distanceKm,

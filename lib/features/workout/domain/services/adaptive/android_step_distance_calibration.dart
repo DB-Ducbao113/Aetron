@@ -4,10 +4,13 @@ import 'package:fitness_exercise_application/core/services/sensor/step_sensor_ty
 /// time, but never metres. AETRON cannot create any distance without a
 /// separately measured, mode- and placement-specific calibration.
 ///
-/// Measurement rationale: Renaudin, Susi & Lachapelle (2012),
-/// DOI 10.3390/s120708507 (individual gait calibration). This **measured
-/// distance / independent step count** ratio is an AETRON calibration method,
-/// not a reproduction of the authors' accelerometer-frequency model.
+/// Measurement source: Adamakis (2021), Section 2.3,
+/// DOI 10.3390/technologies9030055, measures separate walking and jogging
+/// step lengths as distance over independently counted steps. AETRON pools
+/// measured development trials and verifies native counts on disjoint groups;
+/// no population coefficient or promise of distance accuracy is imported.
+/// Renaudin et al. (2012), DOI 10.3390/s120708507, is related walking-model
+/// literature, not the implementation or evidence for Running transfer.
 enum AndroidStepGait { walking, running }
 
 enum AndroidDistanceReference { measuringWheel, independentlySurveyedTrack }

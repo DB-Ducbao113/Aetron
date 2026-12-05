@@ -177,18 +177,25 @@ class _RecentWorkoutItem extends ConsumerWidget {
     final isCycling = workout.activityType.toLowerCase() == 'cycling';
 
     final effectiveDistanceKm = workout.distanceKm;
+    final measurement = workout.measurementCoverage;
     final distanceNumber =
-        (useMetricUnits
-                ? effectiveDistanceKm
-                : WorkoutFormatters.kmToMi(effectiveDistanceKm))
-            .toStringAsFixed(2);
+        WorkoutFormatters.canDisplayDistance(
+          distanceKm: effectiveDistanceKm,
+          distanceAvailability:
+              measurement.coverage?.metricAvailability.distance,
+          isCoverageMalformed: measurement.isMalformed,
+        )
+        ? (useMetricUnits
+                  ? effectiveDistanceKm
+                  : WorkoutFormatters.kmToMi(effectiveDistanceKm))
+              .toStringAsFixed(2)
+        : '--';
     final distanceUnit = useMetricUnits ? 'km' : 'mi';
 
     final durationStr = WorkoutFormatters.formatElapsedClock(
       workout.durationSec,
     );
 
-    final measurement = workout.measurementCoverage;
     final primarySpeedKmh = WorkoutFormatters.computePrimaryAvgSpeedKmh(
       distanceKm: effectiveDistanceKm,
       elapsedActiveSec: workout.durationSec,

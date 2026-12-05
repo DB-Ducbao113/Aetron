@@ -100,3 +100,18 @@ python3 -m unittest discover -s tooling/verification/integrated_benchmark/system
 Output defaults to ignored `tooling/data/system_benchmark/results/run-.../`; each run records its own engine SHA, configuration hash, audit manifest hash, methodology hash, per-dataset reference/availability support, independent-group denominator and `NOT_TESTED`/`UNAVAILABLE` cases. Baseline figures belong in [SYSTEM_BENCHMARK_BASELINE.md](SYSTEM_BENCHMARK_BASELINE.md); they must not be treated as a new paper reproduction or a Full Thesis acceptance gate.
 
 The public-scene datasets have different input types. Caramaschi wheel reference belongs to **walking outdoor distance** only; it is not an independently verified indoor workout. CIOD ordinal rows support environment classification without physical transition timing. SHL running labels support classification only on scene-labeled portions. Normalized HAR-PMD/ADVIO features support classifier diagnostics, not OS-native workout integration. TU Wien cycling tier views must be grouped by physical ride before aggregate comparisons. Missing native Android/iOS pedometer data, manually counted steps and physically observed doorway times are deliberately **not synthesized**; those validation claims remain for physical Field Evaluation.
+
+### Readiness handoff: fail-closed
+
+`tooling/verification/system_benchmark_readiness.py` validates the tracked 27-entry source inventory, **scope-limited reference/metric compatibility**, historical-exposure status, missing evaluation evidence, and rights gates. It does not read raw archives or execute the engine. Its output is an independently reproducible **preparation receipt**, not an accuracy score or permission to execute the official benchmark.
+
+```sh
+python3 tooling/verification/system_benchmark_readiness.py --output /tmp/aetron-system-readiness.json
+python3 -m unittest discover -s tooling/verification -p 'test_system_benchmark_readiness.py' -v
+# Nonzero by design while protected membership and reviewed engine freeze are absent:
+python3 tooling/verification/system_benchmark_readiness.py --require-official-ready
+```
+
+At the 2026-12-05 handoff the gate reports `HOLD`. There are nine READY **scoped development** groups, **zero approved independent historical groups**, and no supplied/verified complete-system input/reference roster. In particular, author-supplied running context labels do not imply an independently measured running distance, and Oxford's annotated Android reference-device counter does not establish live CMPedometer/TYPE_STEP_COUNTER accuracy. A real sensor/configuration freeze, disjoint independent source custody, verified whole-system input channels, actual wheel/manual step/observer references, and physical-device execution remain necessary. The gate intentionally provides **no CLI flag to promote a historical source to an independent holdout** or bypass external review. A later human-reviewed system benchmark must establish its own frozen manifest and eligible cohort.
+
+No official System Benchmark, training/calibration, runtime change, or new thesis-grade independent results are claimed in this document. Open field gaps are deliberate; do not prolong public dataset collection once enough scoped background evidence exists.

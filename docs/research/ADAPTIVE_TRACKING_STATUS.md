@@ -375,3 +375,47 @@ After adding the optional module, standard full Flutter regression:
 **177 PASS / 0 FAIL**; full Flutter analyzer: **0 issues**.
 No independent System Benchmark, field measurement, production release,
 merge or deployment was performed.
+
+## Final targeted work — source/feature contract checkpoint
+
+Owner’s final directive is recorded in [the targeted plan](ADAPTIVE_FINAL_TARGETED_PLAN.md). Synced08b0f1b without modifying dirty root ekf. Untouched-code standard baseline: **1068pass /6skip /0fail**, `/private/tmp/aetron-targeted-baseline.log`. One Euro0.25/0/1, Haversine, native acquisition and canonical custody remain unchanged.
+
+[Temporal classifier source/feature protocol](ADAPTIVE_TEMPORAL_CLASSIFIER.md): bounded IODetector/SUNS-inspired statistical corroboration of10observed1Hz magnetic epoch means and actual GPS uncertainty/outage. This is an explicit Aetron adaptation; no unavailable satellite/cellular inputs or transplanted ambiguous variance constants. Pure module6tests pass and independent pre-fit review APPROVE; calibration/whole-classifier scoring and activation remain pending. Android measured calibration and actual replay readiness are handled in separate targeted work units.
+
+## Android targeted calibration packet — verified unavailable default
+
+[Physical protocol and executable blank pack](ANDROID_STEP_LENGTH_FIELD_PROTOCOL.md) uses Adamakis2021 separate normal-walking/jogging measurement procedure and independent-reference guidance from INTERLIVE. The runner calls the existing gated Dart calibrator; no formula or platform counter was replaced. **11tests pass**, independently reviewed APPROVE; root rerun `/private/tmp/aetron-targeted-android-packet.log`. Actual blank template is rejected (`FormatException: protocol_id`, exit1) without creating a report or coefficient, `/private/tmp/aetron-android-blank-rejection.log`. The synthetic runner check is labeled code verification only.
+
+No available cohort jointly provides synchronized Android native counts, independent reference steps and measured distance for both gaits. No physical packet was collected and no coefficient/profile is activated. Walking/Running fit independently; Android indoor distance remains unavailable, Cycling motion remains excluded. This completes the owner-authorized ready-to-collect fallback, not a physical accuracy or final test claim.
+
+## Continuation: unavailable-distance presentation and evidence gates — 2026-12-05
+
+The canonical stored distance scalar is unchanged in Record, Isar, Supabase and
+the deterministic worker. The presentation layer now consistently respects the
+versioned coverage claim: an explicit `distance: unavailable` /
+`not_applicable` or malformed coverage displays `--`, not a fabricated
+`0.00 km`. A genuine available zero remains zero; existing legacy rows with no
+versioned coverage retain their stored scalar **without acquiring a new
+verified claim**. This applies to the Summary hero, History, Home recent
+workout, Details and share-card/caption surfaces. A missing-distance caption
+describes a timed recorded session, not an invented distance.
+
+The temporal-classifier development eligibility audit
+([protocol](ADAPTIVE_TEMPORAL_DEVELOPMENT_EVALUATION.md)) does **not** fit or
+score a joint V/G threshold without original per-fix GPS timestamps/quality,
+ten contiguous physical 1 Hz magnetic epoch means, independently labeled
+Indoor/Outdoor ground truth and physical-session/device split provenance.
+Available CIOD, HAR-PMD and normalized ADVIO sources fail one or more of those
+requirements. The separate [physical raw-data replay audit](ADAPTIVE_DATASET_REPLAY_READINESS.md)
+distinguishes component evidence from a valid full selected-pipeline replay:
+even a wheel reference, RTK reference or phone magnetometer alone cannot
+establish the unavailable complementary inputs. Both Python gates retain
+negative results rather than emit accuracy claims.
+
+Checkpoint verification: standard Flutter suite **1,084 passed / 6 skipped /
+0 failed**, `flutter analyze --no-pub` **0 issues**; deterministic
+worker/shared Deno **177 passed / 0 failed**. New physical/source readiness
+gates have separate deterministic tests; no synthetic source is used to
+install a threshold or Android metres. This remains a research branch only:
+no Field Evaluation, untouched independent System Benchmark scoring,
+production merge or deployment has been performed.

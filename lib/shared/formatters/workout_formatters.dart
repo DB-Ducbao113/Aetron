@@ -127,7 +127,8 @@ class WorkoutFormatters {
       return null;
     }
     final exactMs = coverage?.elapsedActiveMs ?? elapsedActiveMs;
-    if (distanceKm == 0 && (exactMs ?? 0) > 0 &&
+    if (distanceKm == 0 &&
+        (exactMs ?? 0) > 0 &&
         coverage?.movingAvailability == MovingAvailability.confirmedZero) {
       return 0;
     }
@@ -174,6 +175,20 @@ class WorkoutFormatters {
   static bool isMetricAvailable(MetricAvailabilityStatus? availability) =>
       availability != MetricAvailabilityStatus.unavailable &&
       availability != MetricAvailabilityStatus.notApplicable;
+
+  /// The stored scalar remains a compatibility field even when a versioned
+  /// measurement claim explicitly marks distance as unavailable. Absence of
+  /// coverage on legacy rows is not proof either way; display the stored
+  /// scalar without manufacturing a new verified claim.
+  static bool canDisplayDistance({
+    required double distanceKm,
+    MetricAvailabilityStatus? distanceAvailability,
+    bool isCoverageMalformed = false,
+  }) =>
+      !isCoverageMalformed &&
+      distanceKm.isFinite &&
+      distanceKm >= 0 &&
+      isMetricAvailable(distanceAvailability);
 
   /// Standardized cadence (steps per minute) across Summary and Details.
   ///
@@ -288,7 +303,10 @@ class WorkoutFormatters {
     return speed.toStringAsFixed(speed >= 10 ? 0 : 1);
   }
 
-  static double splitOrderingPace(WorkoutLapSplit split, {required bool showSpeed}) {
+  static double splitOrderingPace(
+    WorkoutLapSplit split, {
+    required bool showSpeed,
+  }) {
     if (!showSpeed) return split.paceMinPerKm;
     return computePrimaryPaceMinPerKm(
           distanceKm: split.distanceKm,
@@ -297,13 +315,18 @@ class WorkoutFormatters {
         0;
   }
 
-  static String formatSplitSpeed(WorkoutLapSplit split, {required bool useMetric}) {
+  static String formatSplitSpeed(
+    WorkoutLapSplit split, {
+    required bool useMetric,
+  }) {
     final speed = formatSpeedFromDistanceAndDuration(
       distanceKm: split.distanceKm,
       durationSec: split.durationSeconds,
       useMetric: useMetric,
     );
-    return speed == '--' ? speed : '$speed ${speedUnitLabel(useMetric: useMetric)}';
+    return speed == '--'
+        ? speed
+        : '$speed ${speedUnitLabel(useMetric: useMetric)}';
   }
 
   /// Format activity label with translation support.

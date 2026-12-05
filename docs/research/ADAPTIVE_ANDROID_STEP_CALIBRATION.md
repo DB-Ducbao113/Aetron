@@ -8,6 +8,8 @@ measured development and validation trials are supplied.
 
 ## Scientific and platform sources
 
+- Adamakis (2021), *Criterion Validity of iOS and Android Applications to Measure Steps and Distance in Adults*, [DOI 10.3390/technologies9030055](https://doi.org/10.3390/technologies9030055), Section 2.3: measure the distance over 20 normal steps, then repeat the procedure separately for jogging. The study used both mobile platforms; its distance errors remained substantial. This supplies a concrete per-gait measurement procedure, not a transferable numerical coefficient or an Aetron accuracy result.
+- Johnston et al. (2021), *Recommendations for determining the validity of consumer wearable and smartphone step count: expert statement and checklist of the INTERLIVE network*, [DOI 10.1136/bjsports-2020-103147](https://doi.org/10.1136/bjsports-2020-103147): supports independent video/manual references, explicit synchronization, carry-position coverage and honest reporting. The small personal calibration procedure below is not a full population validation under that protocol.
 - Renaudin, Susi and Lachapelle (2012), *Step Length Estimation Using
   Handheld Inertial Sensors*, DOI
   [10.3390/s120708507](https://doi.org/10.3390/s120708507): individual
@@ -96,3 +98,7 @@ counter reset, source switching, GPS-owned interval and non-overlap in
 the real distance ledger. These are deterministic unit tests, **not**
 device-accuracy results. No independent System Benchmark or Field Evaluation
 was performed. Benchmark-owned dataset adapters were not modified.
+
+## Ready-to-collect physical packet
+
+[The measured collection procedure](ANDROID_STEP_LENGTH_FIELD_PROTOCOL.md) now supplies the source-backed separate Walking/Running procedure, pre-registration fields, empty JSON and CSV forms, and a runner that invokes the **existing Dart calibrator**. It validates role, units, timestamps, no counter reset within a trial, unique/disjoint custody, explicit error budgets and measured references. The report includes step MAPE, distance MAE/MAPE/bias and rejected fits, with `runtime_enabled:false` throughout. No physical measurements or fitted app profile were created.

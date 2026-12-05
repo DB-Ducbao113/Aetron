@@ -1,0 +1,1 @@
+trial_id,group_id,evidence_id,split,started_at_utc,ended_at_utc,distance_reference,step_reference,reference_distance_m,reference_steps,android_counter_start,android_counter_end,pace_context,observer_1_steps,observer_2_steps,adjudication_evidence
