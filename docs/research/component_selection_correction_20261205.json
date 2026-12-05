@@ -1,0 +1,33 @@
+{
+  "continuation_of": "Owner algorithm-selection correction and component lock instruction,2026-12-05",
+  "not_a_new_research_campaign": true,
+  "policy": "Initial selection uses required function, provenance, unchanged source parameters/procedure, sensor/license/causal/integration compatibility. Worse development error alone is not rejection.",
+  "SC-B0": {
+    "status": "DONE",
+    "checkpoint": "77c1cf3",
+    "register": "COMPONENT_SELECTION_LOCKS_20261205.md"
+  },
+  "SC-B1": {
+    "status": "DONE",
+    "method": "One Euro fixed author defaults1Hz/beta0/dcutoff1Hz",
+    "source_pin": "3e2b68b692be3465444057698819ac258ddcdc71",
+    "source_fidelity": "Existing30 Python scalar observations and adapter contract evidence reused; numerical parity remains valid.",
+    "prior_error": "B2 treated inferior development MAE/RMSE/P95 as mandatory default-adoption veto. This is withdrawn for initial suitability.",
+    "eligibility": "Suitable causal scalar temporal smoother with required timestamps; independent of GNSS covariance or raw satellite inputs. No original GNSS accuracy validation claimed.",
+    "configuration_status": "DIAGNOSTIC_ONLY",
+    "configuration_reason": "Locked WP04 function is display of admitted official platform observations. Direct acceptedGnss already supplies that function; adding another smoothing stage is not required. No source or mathematical incompatibility is asserted for the generic lowpass default branch.",
+    "runtime_change": false,
+    "benchmark_results": "Historical component numbers remain unchanged and descriptive, not an admission gate."
+  },
+  "SC-B2": {
+    "status": "IN_PROGRESS",
+    "selection": "MovingPandas OutlierCleaner suitable/selected offline, fidelity correction being completed against actual source oracle, not efficacy tuning."
+  },
+  "SC-B3": {
+    "status": "PENDING",
+    "scope": "Only GroupsA/C and coordinatedD dependencies; AgentA GroupB locks/5 dependency contracts at a09fdaa reused."
+  },
+  "protected_payloads_opened": 0,
+  "new_full_engine_benchmark_runs": 0,
+  "status": "DEVELOPMENT CANDIDATE — NOT FROZEN"
+}

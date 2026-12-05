@@ -418,6 +418,6 @@ Each card contains the 23 fields required by Master Plan §8. Missing published 
 | License | BSD3; copyright/conditions/disclaimer retained in comparator. |
 | Existing Aetron implementation | Test/helper only; acceptedGnss default unchanged; no dormant runtime enum. |
 | Known differences | Aetron marker post-filter, reset/unwrapping adapter and registered component replay explicitly separate from original source benchmark and full Record. |
-| Selection criteria results | Numerical parity PASS; matched default benefit FAIL overall: Walking/native Cycling RMSE and phase-code masked RMSE/MAE/P95 worsen despite lower phase-code maximum. |
-| Selection decision | REJECTED for runtime default adoption; retain reproducible comparator without tuning. |
+| Selection criteria results | Source scalar numerical parity PASS; causal timestamp/input/license compatibility PASS. Prior development error/tail trade-offs remain descriptive evidence, not a suitability veto. |
+| Selection decision | DIAGNOSTIC_ONLY suitable alternative. Direct admitted platform observation remains the locked WP04 function/selection; no additional smoothing is required. Prior benchmark-only rejection is superseded. |
 | Limitations | Running matched position truth absent. Reference bearing>=60deg is a noisy geometry proxy, not semantic turns. No physical onset/short-stop/latency labels; no canonical efficacy claimed. |

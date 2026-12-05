@@ -1,6 +1,6 @@
 {
   "task": "B2",
-  "decision": "REJECTED_FIXED_AUTHOR_DEFAULT_MARKER_POSTFILTER",
+  "decision": "HISTORICAL_OPTIMIZATION_REJECTION_SUPERSEDED_FOR_INITIAL_SELECTION",
   "runtime_changes": [],
   "default": "acceptedGnss for Walking/Running/Cycling",
   "card": {
@@ -1779,5 +1779,18 @@
       "No source parameter changes in response to benchmark."
     ]
   },
-  "protected_payloads_opened": 0
+  "protected_payloads_opened": 0,
+  "historical_optimization_decision": "REJECTED_FIXED_AUTHOR_DEFAULT_MARKER_POSTFILTER",
+  "initial_selection_reconsideration": {
+    "status": "DONE",
+    "method": "One Euro fixed author defaults1Hz/beta0/dcutoff1Hz",
+    "source_pin": "3e2b68b692be3465444057698819ac258ddcdc71",
+    "source_fidelity": "Existing30 Python scalar observations and adapter contract evidence reused; numerical parity remains valid.",
+    "prior_error": "B2 treated inferior development MAE/RMSE/P95 as mandatory default-adoption veto. This is withdrawn for initial suitability.",
+    "eligibility": "Suitable causal scalar temporal smoother with required timestamps; independent of GNSS covariance or raw satellite inputs. No original GNSS accuracy validation claimed.",
+    "configuration_status": "DIAGNOSTIC_ONLY",
+    "configuration_reason": "Locked WP04 function is display of admitted official platform observations. Direct acceptedGnss already supplies that function; adding another smoothing stage is not required. No source or mathematical incompatibility is asserted for the generic lowpass default branch.",
+    "runtime_change": false,
+    "benchmark_results": "Historical component numbers remain unchanged and descriptive, not an admission gate."
+  }
 }
