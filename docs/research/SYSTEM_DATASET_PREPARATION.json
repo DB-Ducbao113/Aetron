@@ -1,0 +1,412 @@
+{
+  "schema_version": "aetron.system_dataset_preparation.v1",
+  "date": "2026-12-05",
+  "historical_source": {
+    "branch": "ekf",
+    "path": "docs/research/global_system_dataset_coverage.tsv",
+    "blob_sha": "711255076d29d3230516a006463a2b086644f3ac"
+  },
+  "status": "catalogue_prepared_payloads_not_provisioned",
+  "rules": [
+    "Reuse historical sources for development, regression or clearly labeled exposed evaluation only; do not reclassify as independent automatically.",
+    "Candidates are not approved held-out members; resolve rights, version, digest, observed input fields, ground truth and exposure/group overlap before assignment.",
+    "No fabricated sensor channels or ground truth. Keep truth outside engine input.",
+    "Report metrics per dataset and activity, unweighted macro averages for comparable metrics, pooled support separately, worst dataset and missingness. No average across unlike metrics.",
+    "Raw archives remain gitignored. Freeze final config before protected independent payload access/scoring."
+  ],
+  "historical_sources": [
+    {
+      "dataset": "Caramaschi",
+      "phase_modes": "Walking",
+      "evaluation_scope": "203 full Walking factorial and expanded Record comparison; 10 screen tracks",
+      "reference": "trundle wheel distance; matched archived Timed Walk comparator",
+      "source_and_evidence": "https://doi.org/10.5061/dryad.n2z34tn5q · INTEGRATED_SYSTEM_BENCHMARK_20261203.md",
+      "limitation": "No measured height or independent footfall/cadence; full 19-person cross-device roster",
+      "role": "historical_development_or_scoped_evidence",
+      "local_presence": "not_rechecked",
+      "independent_eligibility": "not_approved"
+    },
+    {
+      "dataset": "TU Wien Walking",
+      "phase_modes": "Walking",
+      "evaluation_scope": "10 exposed phase-only Record windows",
+      "reference": "phase-measured RTK trajectory, path length and nominal 1 Hz chord speed",
+      "source_and_evidence": "https://doi.org/10.48436/y6gxm-6mg51 · POST_IMPLEMENTATION_VALIDATION_20261203.md",
+      "limitation": "No synchronized native pedometer or whole-body stop truth",
+      "role": "historical_development_or_scoped_evidence",
+      "local_presence": "not_rechecked",
+      "independent_eligibility": "not_approved"
+    },
+    {
+      "dataset": "TU Wien Cycling",
+      "phase_modes": "Cycling",
+      "evaluation_scope": "14 recorded windows and 14 imposed-gap copies",
+      "reference": "phase and phase+code RTK trajectory and chord speed",
+      "source_and_evidence": "https://doi.org/10.48436/0g1we-dm372 · INTEGRATED_CYCLING_BENCHMARK_20261203.md",
+      "limitation": "Four phase phone windows on two distinct rides; correlated copies retained separately",
+      "role": "historical_development_or_scoped_evidence",
+      "local_presence": "not_rechecked",
+      "independent_eligibility": "not_approved"
+    },
+    {
+      "dataset": "CiTIUS",
+      "phase_modes": "Walking",
+      "evaluation_scope": "Historical exposed detector/adapter and scoped persistence evidence; no new Record replay",
+      "reference": "52 reference-labelled 10 s Walking bouts, 833 manual steps",
+      "source_and_evidence": "https://doi.org/10.3390/s20041189 · v2_locomotion/walking_oak_results_20261202.json",
+      "limitation": "Two exposed pinned GitLab recordings returned empty directory listings and HTTP 404 for scoped archives; local normalized fixture unavailable. Protected split left unread",
+      "role": "historical_development_or_scoped_evidence",
+      "local_presence": "not_rechecked",
+      "independent_eligibility": "not_approved"
+    },
+    {
+      "dataset": "SHL",
+      "phase_modes": "Running",
+      "evaluation_scope": "6 selected whole Record windows in screen and all 88 in expanded development comparison",
+      "reference": "independent coarse activity and indoor/outdoor labels where available",
+      "source_and_evidence": "https://doi.org/10.1109/ACCESS.2018.2858933 · INTEGRATED_RUNNING_BENCHMARK_20261203.md",
+      "limitation": "Solved phone position is sensor input; no independent distance, native step/cadence or physical Auto-Pause onset truth",
+      "role": "historical_development_or_scoped_evidence",
+      "local_presence": "not_rechecked",
+      "independent_eligibility": "not_approved"
+    },
+    {
+      "dataset": "OxIOD Running",
+      "phase_modes": "Running",
+      "evaluation_scope": "2 observed IMU-only windows in screen and all 7 in expanded Record comparison",
+      "reference": "synchronized Vicon reference exists as separate observational context",
+      "source_and_evidence": "https://arxiv.org/abs/1809.07491 · INTEGRATED_RUNNING_BENCHMARK_20261203.md",
+      "limitation": "Raw phone IMU is unsynchronized to ground truth and has no GNSS/native counter; no trajectory/step accuracy scoring",
+      "role": "historical_development_or_scoped_evidence",
+      "local_presence": "not_rechecked",
+      "independent_eligibility": "not_approved"
+    },
+    {
+      "dataset": "ShakeUnlock",
+      "phase_modes": "Walking and Running",
+      "evaluation_scope": "12 distinct source phone trials in each screen; 580 real phone trials in auxiliary Walking and expanded Record comparisons",
+      "reference": "known stationary nuisance posture, zero locomotor step reference",
+      "source_and_evidence": "https://usmile.at/downloads · WP09_RESULTS_20261201.md",
+      "limitation": "Source-negative gait stress only; Running Xu counts stay observational; native-only absent on archive",
+      "role": "historical_development_or_scoped_evidence",
+      "local_presence": "not_rechecked",
+      "independent_eligibility": "not_approved"
+    },
+    {
+      "dataset": "ULISS",
+      "phase_modes": "Walking",
+      "evaluation_scope": "6 short whole synchronized handheld windows with GNSS retained in current Record, prior 28 masked component windows retained separately",
+      "reference": "1 Hz foot-reference chord length",
+      "source_and_evidence": "https://doi.org/10.57745/ZCBIIB · WP14_TARGETED_CLOSURE_20261201.md",
+      "limitation": "Local ground truth frame has no verified absolute coordinate transform for this Record benchmark; foot intervals are not a native counter stream",
+      "role": "historical_development_or_scoped_evidence",
+      "local_presence": "not_rechecked",
+      "independent_eligibility": "not_approved"
+    },
+    {
+      "dataset": "PedROAM",
+      "phase_modes": "Walking-position stress",
+      "evaluation_scope": "4 previously exposed P02/P04 normalized solved-fix Record spans",
+      "reference": "independent CPT7 GNSS/INS position, path length and nominal chord speed",
+      "source_and_evidence": "https://github.com/IPNL-POLYU/PedROAM-Dataset · P0_RESEARCH_REGISTRY_20261130.md",
+      "limitation": "One session group; no truth that all locomotion is exercise Walking; measurement labels of other features remain unavailable",
+      "role": "historical_development_or_scoped_evidence",
+      "local_presence": "not_rechecked",
+      "independent_eligibility": "not_approved"
+    },
+    {
+      "dataset": "Hervanta",
+      "phase_modes": "Walking stationary GPS stress",
+      "evaluation_scope": "3 previously exposed 60-second phone windows",
+      "reference": "truth-labelled tripod zero movement/distance case",
+      "source_and_evidence": "https://zenodo.org/records/8340005 · WP05_RESULTS_20261201.md",
+      "limitation": "Three phones on one control; no stationary false pedometer count authority or stop onset truth",
+      "role": "historical_development_or_scoped_evidence",
+      "local_presence": "not_rechecked",
+      "independent_eligibility": "not_approved"
+    },
+    {
+      "dataset": "Oxford WPD",
+      "phase_modes": "Walking",
+      "evaluation_scope": "12 pre-exposed author validation traces in screen and auxiliary Record",
+      "reference": "count labels and trailing 6 s cadence from author counter changes",
+      "source_and_evidence": "https://doi.org/10.1109/EMBC.2018.8513319 · WP10_RESULTS_20261201.md",
+      "limitation": "Two people; Android hardware column is observation, ground-truth column is evaluator-only",
+      "role": "historical_development_or_scoped_evidence",
+      "local_presence": "not_rechecked",
+      "independent_eligibility": "not_approved"
+    },
+    {
+      "dataset": "Cambridge",
+      "phase_modes": "Walking",
+      "evaluation_scope": "117 prior prepared Brajdic–Harle Record paths in auxiliary",
+      "reference": "archived annotated walking step counts under the earlier mapping",
+      "source_and_evidence": "https://doi.org/10.1145/2493432.2493449 · WP07_RESULTS_20261201.md",
+      "limitation": "Original paper's smaller exact comparison roster differs; no native counter",
+      "role": "historical_development_or_scoped_evidence",
+      "local_presence": "not_rechecked",
+      "independent_eligibility": "not_approved"
+    },
+    {
+      "dataset": "PedEval",
+      "phase_modes": "Walking",
+      "evaluation_scope": "90 prior archive-prepared Record paths in auxiliary",
+      "reference": "previous mapped count of locomotor steps separate from weight shifts",
+      "source_and_evidence": "https://cecas.clemson.edu/~ahoover/pedometer/ · DATASET_RECONCILIATION.md",
+      "limitation": "Published and archive count disagreement retained; raw source outside repository",
+      "role": "historical_development_or_scoped_evidence",
+      "local_presence": "not_rechecked",
+      "independent_eligibility": "not_approved"
+    },
+    {
+      "dataset": "CIOD",
+      "phase_modes": "IOD component",
+      "evaluation_scope": "Exposed platform-profile offline replay with recorded capture availability",
+      "reference": "binary indoors/outdoors labels",
+      "source_and_evidence": "https://www.repository.cam.ac.uk/items/7e5b7161-c3a9-465a-8595-c04cb356ecfa · WP13_RESULTS_20261201.md",
+      "limitation": "No matched exercise Record authorities, native iOS positioning/pressure and some transport channels missing",
+      "role": "historical_development_or_scoped_evidence",
+      "local_presence": "not_rechecked",
+      "independent_eligibility": "not_approved"
+    },
+    {
+      "dataset": "HAR-PMD",
+      "phase_modes": "IOD component",
+      "evaluation_scope": "Previously exposed normalized epoch profiles",
+      "reference": "binary route-context environment labels",
+      "source_and_evidence": "https://zenodo.org/records/7939223 · WP13_RESULTS_20261201.md",
+      "limitation": "Epoch input and context labels are not raw asynchronous workout sessions",
+      "role": "historical_development_or_scoped_evidence",
+      "local_presence": "not_rechecked",
+      "independent_eligibility": "not_approved"
+    },
+    {
+      "dataset": "ADVIO",
+      "phase_modes": "IOD component",
+      "evaluation_scope": "Previously exposed eight normalized device routes",
+      "reference": "reference route context indoors/outdoors",
+      "source_and_evidence": "https://doi.org/10.5281/zenodo.1320824 · WP13_RESULTS_20261201.md",
+      "limitation": "Mixed-doorway references are not independent exercise-transition labels",
+      "role": "historical_development_or_scoped_evidence",
+      "local_presence": "not_rechecked",
+      "independent_eligibility": "not_approved"
+    },
+    {
+      "dataset": "HAPT",
+      "phase_modes": "Motion component",
+      "evaluation_scope": "Previously exposed posture/motion diagnostic evidence",
+      "reference": "video posture and activity intervals",
+      "source_and_evidence": "https://archive.ics.uci.edu/dataset/341/smartphone+based+recognition+of+human+activities+and+postural+transitions · WP09_RESULTS_20261201.md",
+      "limitation": "No genuine fix/counter and no exercise step/precise auto-pause event definition; retained scoped evidence",
+      "role": "historical_development_or_scoped_evidence",
+      "local_presence": "not_rechecked",
+      "independent_eligibility": "not_approved"
+    },
+    {
+      "dataset": "STAGA",
+      "phase_modes": "Motion component",
+      "evaluation_scope": "Existing exposed diary STOP/TRIP benchmarks",
+      "reference": "long-duration coarse diary episodes",
+      "source_and_evidence": "https://osf.io/34sft/ · WP12_RESULTS_20261201.md",
+      "limitation": "Coarse diary and slow fixes are not equivalent button or exercise pause labels",
+      "role": "historical_development_or_scoped_evidence",
+      "local_presence": "not_rechecked",
+      "independent_eligibility": "not_approved"
+    },
+    {
+      "dataset": "SnapperGPS",
+      "phase_modes": "Cycling component",
+      "evaluation_scope": "Previously exposed native snapshot receiver and separate RTK",
+      "reference": "cycling RTK trajectory",
+      "source_and_evidence": "https://ora.ox.ac.uk/objects/uuid%3Acf48364c-c837-4dbd-b615-982eb6eb7aff · CYCLING_GNSS_SNAPPERGPS_BENCHMARK_20261119.md",
+      "limitation": "No actual phone-style horizontal accuracy/source metadata; no fabricated quality for Record admission",
+      "role": "historical_development_or_scoped_evidence",
+      "local_presence": "not_rechecked",
+      "independent_eligibility": "not_approved"
+    },
+    {
+      "dataset": "SLEDataset2",
+      "phase_modes": "Step-length component",
+      "evaluation_scope": "Existing exposed height-frequency development/LOPO evidence",
+      "reference": "treadmill stride and polygon distance",
+      "source_and_evidence": "https://github.com/repositoryadmin/SLERepository/tree/master/SLEDataset2 · WP11_RESULTS_20261201.md",
+      "limitation": "Training source and inertial reference; lacks equipped phone native count and full ownership support",
+      "role": "historical_development_or_scoped_evidence",
+      "local_presence": "not_rechecked",
+      "independent_eligibility": "not_approved"
+    },
+    {
+      "dataset": "RBDS",
+      "phase_modes": "Running length component",
+      "evaluation_scope": "Existing benchmark and LOPO fit artifact",
+      "reference": "treadmill force and distance",
+      "source_and_evidence": "https://doi.org/10.6084/m9.figshare.4543435.v5 · WP11_RESULTS_20261201.md",
+      "limitation": "No synchronized platform phone counter/pose, hence not used as a surrogate Running stream",
+      "role": "historical_development_or_scoped_evidence",
+      "local_presence": "not_rechecked",
+      "independent_eligibility": "not_approved"
+    },
+    {
+      "dataset": "Xu author",
+      "phase_modes": "Running step component",
+      "evaluation_scope": "Existing exposed constrained/unconstrained observations",
+      "reference": "manual count with original annotation discrepancy",
+      "source_and_evidence": "https://doi.org/10.3390/rs14122926 · WP08_WP09_NOISE_CONTRAST_RESULTS_20261201.md",
+      "limitation": "Reference count is not native input and Xu cannot be promoted into metric authority",
+      "role": "historical_development_or_scoped_evidence",
+      "local_presence": "not_rechecked",
+      "independent_eligibility": "not_approved"
+    },
+    {
+      "dataset": "MotionSense",
+      "phase_modes": "Walking-state component",
+      "evaluation_scope": "Existing participant-disjoint scoped recognition evidence",
+      "reference": "activity labels for constrained phone placement",
+      "source_and_evidence": "https://github.com/mmalekzadeh/motion-sense · v2_locomotion/COMPONENT_BENCHMARK_RESULTS.md",
+      "limitation": "Pocket placement and annotation scope do not supply exercise Record source/metric truth",
+      "role": "historical_development_or_scoped_evidence",
+      "local_presence": "not_rechecked",
+      "independent_eligibility": "not_approved"
+    },
+    {
+      "dataset": "Seattle",
+      "phase_modes": "Vehicle map-matching component",
+      "evaluation_scope": "Existing Newson–Krumm reproduction",
+      "reference": "correct road edge sequence",
+      "source_and_evidence": "https://doi.org/10.1145/1653771.1653818 · PUBLISHED_METHOD_BENCHMARK_20261128.md",
+      "limitation": "Moving road vehicle and graph reference are outside eligible fitness mode",
+      "role": "historical_development_or_scoped_evidence",
+      "local_presence": "not_rechecked",
+      "independent_eligibility": "not_approved"
+    },
+    {
+      "dataset": "Verisense",
+      "phase_modes": "wrist step component",
+      "evaluation_scope": "Existing reference-method and count comparison",
+      "reference": "step counts in wrist protocols",
+      "source_and_evidence": "https://doi.org/10.3390/s22176368 · PUBLISHED_METHOD_BENCHMARK_20261128.md",
+      "limitation": "No comparable phone capture contract",
+      "role": "historical_development_or_scoped_evidence",
+      "local_presence": "not_rechecked",
+      "independent_eligibility": "not_approved"
+    },
+    {
+      "dataset": "OpenShoe",
+      "phase_modes": "foot ZUPT component",
+      "evaluation_scope": "Existing published Skog comparator reproduction",
+      "reference": "foot-mounted stance and motion epochs",
+      "source_and_evidence": "https://doi.org/10.1109/TBME.2010.2060723 · PUBLISHED_METHOD_BENCHMARK_20261128.md",
+      "limitation": "Foot ZUPT stance is not a stationary phone or participant stop",
+      "role": "historical_development_or_scoped_evidence",
+      "local_presence": "not_rechecked",
+      "independent_eligibility": "not_approved"
+    },
+    {
+      "dataset": "SignAlign",
+      "phase_modes": "Cycling unavailable reference",
+      "evaluation_scope": "Existing access and archive eligibility audit",
+      "reference": "author Trajectory study support not recovered in comparable corpus",
+      "source_and_evidence": "https://doi.org/10.1109/PerCom67906.2026.11524343 · INTEGRATED_CYCLING_BENCHMARK_20261203.md",
+      "limitation": "No registered complete stream/reference join with suitable accuracy",
+      "role": "historical_development_or_scoped_evidence",
+      "local_presence": "not_rechecked",
+      "independent_eligibility": "not_approved"
+    }
+  ],
+  "new_or_gap_candidates": [
+    {
+      "id": "EXTRASENSORY",
+      "priority": 1,
+      "url": "https://extrasensory.ucsd.edu/",
+      "role": "candidate_unassigned",
+      "platform": "iOS and Android",
+      "observations": "phone motion bursts, magnetometer, location and context labels from 60 users",
+      "reference": "self-reported context labels; verify exact indoor/outdoor label mapping and missingness",
+      "scope": "classification at minute-scale only",
+      "blocker": "raw access/terms and required classifier channels not verified; no seconds-scale switching claim; no position ground truth"
+    },
+    {
+      "id": "TAMPERE_NANTES_2024",
+      "priority": 1,
+      "url": "https://zenodo.org/records/12566912",
+      "role": "candidate_unassigned",
+      "platform": "Android smartphones/watches and ULISS",
+      "observations": "GNSS fixes, IMU, magnetic field, pressure, native step counter/detector",
+      "reference": "survey environment contexts; inspect notes.txt and independently timed labels/reference joins",
+      "scope": "classification, GPS availability, possible source switching",
+      "archive": {
+        "name": "Android_GNSS_Dataset_Nantes.zip",
+        "size": "5.6 GB",
+        "publisher_md5": "45b7b1e3893609bc219b57a7f75dee27",
+        "license": "CC BY 4.0"
+      },
+      "blocker": "archive not downloaded; prior overlap with ULISS/Mimir and labels must be checked"
+    },
+    {
+      "id": "MOBILE_GVIO_V1",
+      "priority": 2,
+      "url": "https://zenodo.org/records/20525157",
+      "role": "candidate_unassigned",
+      "platform": "iPhone GNSS and Honor IMU",
+      "observations": "seven ROS bags, three indoor/outdoor sequences",
+      "reference": "LiDAR-IMU trajectory; exact boundary labels not established",
+      "scope": "outage/recovery stress; switching accuracy only after label/clock audit",
+      "blocker": "different devices, clock/lever arm and labels unresolved; prior exposure audit required"
+    },
+    {
+      "id": "HASC2016",
+      "priority": 3,
+      "url": "https://doi.org/10.3390/s19030511",
+      "role": "candidate_unassigned",
+      "platform": "Android and iOS in paper",
+      "observations": "accelerometer/gyroscope",
+      "reference": "environment labels as reported by paper",
+      "scope": "classification if input feature coverage and license confirmed",
+      "blocker": "raw dataset access not established"
+    },
+    {
+      "id": "WEALLWALK",
+      "priority": 2,
+      "url": "https://doi.org/10.7291/D17P46",
+      "role": "candidate_unassigned",
+      "platform": "iPhone and MetaWear",
+      "observations": "inertial recordings and annotated pauses",
+      "reference": "timestamped momentary stops and obstacles",
+      "scope": "stop/resume stress only",
+      "blocker": "device/version, exact label and runtime input compatibility not verified"
+    },
+    {
+      "id": "SIGNaLIGN",
+      "priority": 2,
+      "url": "https://github.com/PositionRequirements/SignAlign-Dataset",
+      "role": "candidate_unassigned",
+      "platform": "bicycle smartphone and professional RTK",
+      "observations": "bicycle tracks; inspect actual phone fix fields",
+      "reference": "RTK fixed trajectory",
+      "scope": "cycling position/distance if paired phone fix stream exists",
+      "blocker": "historical archive join unavailable; do not count as new independent source without exposure and schema audit"
+    },
+    {
+      "id": "RUNNING_400M_FIELD",
+      "priority": 1,
+      "url": null,
+      "role": "planned_field",
+      "platform": "actual Aetron smartphone",
+      "observations": "full Aetron runtime log and native steps",
+      "reference": "measuring wheel or surveyed track measured along actual running path; independent synchronized start/stop; manual/video steps where feasible",
+      "scope": "outdoor Running distance, separate from public benchmark",
+      "blocker": "requires owner physical collection; reserve independent field sessions"
+    },
+    {
+      "id": "INDOOR_FIELD_TRANSITIONS",
+      "priority": 1,
+      "url": null,
+      "role": "planned_field",
+      "platform": "actual Aetron smartphone",
+      "observations": "GNSS and native motion timeline",
+      "reference": "wheel/measured corridor and independently marked door crossings, manual steps",
+      "scope": "indoor W/R distance and both directions of source switching; weak GPS outdoors",
+      "blocker": "requires owner physical collection; no synthetic substitution"
+    }
+  ]
+}
