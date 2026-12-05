@@ -1,6 +1,7 @@
 import 'package:latlong2/latlong.dart';
 
 import 'kinematic_limits.dart';
+import 'movingpandas_outlier_cleaner.dart';
 import 'stay_point_segmenter.dart';
 import 'trajectory_outlier_detector.dart';
 import 'trajectory_sample.dart';
@@ -89,18 +90,20 @@ class TrajectoryPreprocessingResult {
 
 /// Offline / post-workout batch trajectory preprocessor.
 ///
-/// Executes multi-stage preprocessing conforming to:
-/// - Li, Tian, Yang & Lin (2025). "Trajectory Data Preprocessing: Methods and Models."
-///   Electronics, 14(23), 4694. DOI: 10.3390/electronics14234694.
-/// - Zheng (2015). "Trajectory Data Mining: An Overview." ACM TIST, 6(3), 29.
-/// - Zheng et al. (2009). "Mining Interesting Locations and Travel Sequences from GPS Trajectories." WWW '09.
+/// Executes multi-stage preprocessing:
+/// - Pass 1: causal streaming kinematic gate (WP-02.01/.02 interim).
+/// - Pass 2: MovingPandas v0.23.0 `OutlierCleaner` (`v_max = 3 * Q_0.95`,
+///   Graser 2019, `doi:10.1553/giscience2019_01_s54`, WP-02.06).
+/// - Pass 3: stay-point segmentation (Zheng et al. 2009 / interim 02.07).
 class BatchTrajectoryPreprocessor {
   final KinematicLimits limits;
   final TrajectoryOutlierDetector _detector;
+  final MovingPandasOutlierCleaner _batchOutlierCleaner;
   final StayPointSegmenter _segmenter;
 
   BatchTrajectoryPreprocessor({required this.limits})
       : _detector = TrajectoryOutlierDetector(limits: limits),
+        _batchOutlierCleaner = const MovingPandasOutlierCleaner(),
         _segmenter = StayPointSegmenter(limits: limits);
 
   /// Executes full batch preprocessing on an immutable sequence of raw GPS samples.
@@ -169,8 +172,8 @@ class BatchTrajectoryPreprocessor {
       }
     }
 
-    // Pass 2: Symmetric sliding-window median filtering
-    final pass2Points = _detector.applyBatchMedianFilter(pass1Points);
+    // Pass 2: MovingPandas OutlierCleaner (WP-02.06, v_max = 3 * Q_0.95).
+    final pass2Points = _batchOutlierCleaner.clean(pass1Points);
     var statOutliers = 0;
     for (final pt in pass2Points) {
       if (pt.qualityFlags.contains(TrajectoryQualityFlag.statisticalOutlier)) {

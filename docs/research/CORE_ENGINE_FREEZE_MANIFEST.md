@@ -11,7 +11,7 @@ Current executable candidate is `2073864ea409af5342ddd938c4174e17651e7180`, comb
 | WP | Integrated version / method | Scope and evidence state |
 |---|---|---|
 | WP-01 | Platform location, native counter, capture/receipt and validity contracts | Host contracts verified; physical delivery pending |
-| WP-02 | P01 kinematic admission and batch median/stay rules | Interim 02.01/.02/.04/.06/.07, T7d EVIDENCE_GAP |
+| WP-02 | Platform validity; MovingPandas v0.23.0 `OutlierCleaner` (`02.06`, `v_max = 3 * Q_0.95`) in offline batch Pass 2; interim `02.01/.02/.04/.07` rules | `02.06` resolved by MovingPandas `OutlierCleaner` under suitability objective; live/stay `02.01/.02/.04/.07` open |
 | WP-03 | Default direct admitted GNSS bypasses Heading EKF/CV correction | Explicit diagnostic filter parameters retain historical provenance limits |
 | WP-04 | D1 `GpsSmoothingService.forActivity` selects `acceptedGnss` for W/R/C | Integrated40c7da4; B4 measurement evidence separated from display output |
 | WP-05 | Client spherical Haversine via Geolocator, radius 6,378,137 m; worker sphere 6,371,000 m | Arithmetic verified; sparse/legacy edge rules 05.02/.05 open |
