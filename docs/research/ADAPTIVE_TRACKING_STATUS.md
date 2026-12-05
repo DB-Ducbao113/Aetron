@@ -375,3 +375,9 @@ After adding the optional module, standard full Flutter regression:
 **177 PASS / 0 FAIL**; full Flutter analyzer: **0 issues**.
 No independent System Benchmark, field measurement, production release,
 merge or deployment was performed.
+
+## Final targeted work — source/feature contract checkpoint
+
+Owner’s final directive is recorded in [the targeted plan](ADAPTIVE_FINAL_TARGETED_PLAN.md). Synced08b0f1b without modifying dirty root ekf. Untouched-code standard baseline: **1068pass /6skip /0fail**, `/private/tmp/aetron-targeted-baseline.log`. One Euro0.25/0/1, Haversine, native acquisition and canonical custody remain unchanged.
+
+[Temporal classifier source/feature protocol](ADAPTIVE_TEMPORAL_CLASSIFIER.md): bounded IODetector/SUNS-inspired statistical corroboration of10observed1Hz magnetic epoch means and actual GPS uncertainty/outage. This is an explicit Aetron adaptation; no unavailable satellite/cellular inputs or transplanted ambiguous variance constants. Pure module6tests pass and independent pre-fit review APPROVE; calibration/whole-classifier scoring and activation remain pending. Android measured calibration and actual replay readiness are handled in separate targeted work units.
