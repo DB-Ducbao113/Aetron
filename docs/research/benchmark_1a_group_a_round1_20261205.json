@@ -1,0 +1,2278 @@
+{
+  "task": "GA-R1-4",
+  "candidate_pin": "5ce3e8404de5d2a4ab85b13097134c138ec90552",
+  "initial_selection_baseline_pin": "02d353c983696beb4e8750a4ba61508e99232b4a",
+  "full_engine_replay_attempts": 1,
+  "full_engine_replay_completions": 1,
+  "candidate": {
+    "receipt": {
+      "runtime_sha": "5ce3e8404de5d2a4ab85b13097134c138ec90552",
+      "input_sha256": "a54e3668b2ccc08591a2025292ab676b2cabbe685be832b333b126352aa33aac",
+      "debug_location": false,
+      "debug_mock_playback": false,
+      "host_result_sha256": "84f28f0c72d137901bf286e74de75060814b73cb06206b80ac88f01495236b24",
+      "application_defaults": true,
+      "observation_only_probes": true,
+      "probes": {
+        "test/integrated_archive_host_replay_test.dart": "78cfa48caa1c96c666aac5d095693ef6d3fddac92c7f438b2ea0267a4cc8558c",
+        "lib/features/workout/presentation/screens/record/workout_session_finalizer.dart": "1b2f5f33e298677d0c7bd780704212f52658b97c5f3808f787efd75e192a002f",
+        "lib/core/services/final_replay_witness.dart": "458e4a6e1977465630447df96feb14c53c24ce5eed7ca4b91313909b6ad059b1"
+      },
+      "worker_gps_transport": "identical_postgres_sample_keys_v1",
+      "worker_instrumentation_sha256": "02d9ddac9bd15ba2ee9220f6da691c932ec95294aed6d7f067ed88e9ccaee134"
+    },
+    "client_archive_sha256": "2b4ef113b603702a0dfaf016ff499e7188f4d9f15b7a285a5be387b603995d46",
+    "cohorts": {
+      "walking": {
+        "Caramaschi:partial": {
+          "n": 57,
+          "distance_mae_m": 129.93823641411774,
+          "distance_mape_pct": 27.01354457942256,
+          "worker_mae_m": 129.93823641411774,
+          "step_mae": null,
+          "stationary_false_steps": null,
+          "step_missing": null,
+          "step_accuracy_support": 0,
+          "stationary_saved_step_observations": 0,
+          "xu_observations": 0,
+          "auto_pause_entries": 19,
+          "distance_availability": {
+            "available": 40,
+            "partial_estimate": 12,
+            "unavailable": 5
+          },
+          "distances_scored": 57,
+          "position_missing": null,
+          "position_support": 0,
+          "position_reference_support": 0,
+          "reconstructed_support": 0,
+          "reconstructed_reference_support": 0,
+          "reconstructed_missing": null,
+          "distance_partial": 0.2982456140350877,
+          "motion_unknown_fraction": 0.2952949716768976,
+          "host_record_median_ms": 31.972,
+          "host_avg_us_per_event": 188.3844375719052,
+          "isar_readbacks": 57,
+          "distance_agreement_mm": 57,
+          "step_agreement": 57,
+          "integrity": {
+            "ok": 57
+          },
+          "worker_policy": {
+            "client_recording_distance_preserved": 52,
+            "indoor_client_distance_unreplayed": 5
+          },
+          "position_common": 0,
+          "position_rmse_m": null,
+          "speed_common": 0,
+          "speed_mae_mps": null,
+          "reconstructed_common": 0,
+          "reconstructed_rmse_m": null,
+          "timed_walk_same_track": {
+            "n": 52,
+            "archive_mae": 60.665475359615385,
+            "record_mae": 101.81691299239827
+          },
+          "witness": {},
+          "signed_distance_bias_m": -129.16662069149496,
+          "distance_rmse_m": 189.7661431474942,
+          "distance_agreement_95_m": [
+            -404.0722637491019,
+            145.73902236611204
+          ],
+          "cadence_mae_spm": null,
+          "cadence_coverage": null,
+          "cadence_scored": 0,
+          "cadence_offered": 0,
+          "stationary_false_step_workouts": null,
+          "speed_reference_support": 0,
+          "estimator_counts": {
+            "accepted_gnss": 57
+          },
+          "reconstruction_counts": {
+            "fritschCarlsonS2": 2,
+            "not_used": 55
+          },
+          "exact_prior_comparisons": 0,
+          "prior_difference_counts": {},
+          "cadence_exact_comparisons": 0,
+          "position_all": null
+        },
+        "Caramaschi:integrated": {
+          "n": 146,
+          "distance_mae_m": 58.50817616816946,
+          "distance_mape_pct": 15.779472528185918,
+          "worker_mae_m": 58.50817616816946,
+          "step_mae": null,
+          "stationary_false_steps": null,
+          "step_missing": null,
+          "step_accuracy_support": 0,
+          "stationary_saved_step_observations": 0,
+          "xu_observations": 0,
+          "auto_pause_entries": 19,
+          "distance_availability": {
+            "available": 106,
+            "partial_estimate": 40
+          },
+          "distances_scored": 146,
+          "position_missing": null,
+          "position_support": 0,
+          "position_reference_support": 0,
+          "reconstructed_support": 0,
+          "reconstructed_reference_support": 0,
+          "reconstructed_missing": null,
+          "distance_partial": 0.273972602739726,
+          "motion_unknown_fraction": 0.18631222669086053,
+          "host_record_median_ms": 160.204,
+          "host_avg_us_per_event": 7.635938666094972,
+          "isar_readbacks": 146,
+          "distance_agreement_mm": 146,
+          "step_agreement": 146,
+          "integrity": {
+            "ok": 146
+          },
+          "worker_policy": {
+            "client_recording_distance_preserved": 146
+          },
+          "position_common": 0,
+          "position_rmse_m": null,
+          "speed_common": 0,
+          "speed_mae_mps": null,
+          "reconstructed_common": 0,
+          "reconstructed_rmse_m": null,
+          "timed_walk_same_track": {
+            "n": 131,
+            "archive_mae": 36.94174534061069,
+            "record_mae": 62.832451718971114
+          },
+          "witness": {},
+          "signed_distance_bias_m": -32.952186611548896,
+          "distance_rmse_m": 101.35629221794072,
+          "distance_agreement_95_m": [
+            -221.46518350769009,
+            155.56081028459226
+          ],
+          "cadence_mae_spm": null,
+          "cadence_coverage": null,
+          "cadence_scored": 0,
+          "cadence_offered": 0,
+          "stationary_false_step_workouts": null,
+          "speed_reference_support": 0,
+          "estimator_counts": {
+            "accepted_gnss": 146
+          },
+          "reconstruction_counts": {
+            "not_used": 100,
+            "fritschCarlsonS2": 46
+          },
+          "exact_prior_comparisons": 0,
+          "prior_difference_counts": {},
+          "cadence_exact_comparisons": 0,
+          "position_all": null
+        },
+        "TuWienWalk": {
+          "n": 10,
+          "distance_mae_m": 2.2702944480506924,
+          "distance_mape_pct": 1.2724156856268174,
+          "worker_mae_m": 2.2702944480506924,
+          "step_mae": null,
+          "stationary_false_steps": null,
+          "step_missing": null,
+          "step_accuracy_support": 0,
+          "stationary_saved_step_observations": 0,
+          "xu_observations": 0,
+          "auto_pause_entries": 0,
+          "distance_availability": {
+            "available": 10
+          },
+          "distances_scored": 10,
+          "position_missing": 0.0,
+          "position_support": 1535,
+          "position_reference_support": 1535,
+          "reconstructed_support": 0,
+          "reconstructed_reference_support": 0,
+          "reconstructed_missing": null,
+          "distance_partial": 0.0,
+          "motion_unknown_fraction": 0.20192789333179614,
+          "host_record_median_ms": 23.183500000000002,
+          "host_avg_us_per_event": 183.65944919360788,
+          "isar_readbacks": 10,
+          "distance_agreement_mm": 10,
+          "step_agreement": 10,
+          "integrity": {
+            "ok": 10
+          },
+          "worker_policy": {
+            "client_recording_distance_preserved": 10
+          },
+          "position_common": 1535,
+          "position_rmse_m": 2.4551548578961047,
+          "speed_common": 1525,
+          "speed_mae_mps": 0.15159989764766196,
+          "reconstructed_common": 0,
+          "reconstructed_rmse_m": null,
+          "witness": {},
+          "signed_distance_bias_m": 2.0213808285705746,
+          "distance_rmse_m": 3.012467801564832,
+          "distance_agreement_95_m": [
+            -2.5932905197939204,
+            6.6360521769350695
+          ],
+          "cadence_mae_spm": null,
+          "cadence_coverage": null,
+          "cadence_scored": 0,
+          "cadence_offered": 0,
+          "stationary_false_step_workouts": null,
+          "speed_reference_support": 1525,
+          "estimator_counts": {
+            "accepted_gnss": 10
+          },
+          "reconstruction_counts": {
+            "not_used": 10
+          },
+          "exact_prior_comparisons": 0,
+          "prior_difference_counts": {},
+          "cadence_exact_comparisons": 0,
+          "position_all": {
+            "n": 1535,
+            "mae_m": 2.084329960610372,
+            "rmse_m": 2.4551548578961047,
+            "p95_m": 3.366606667079009,
+            "max_m": 16.912860330772702
+          }
+        },
+        "PedROAM": {
+          "n": 4,
+          "distance_mae_m": 54.44189731021805,
+          "distance_mape_pct": 7.449565155633318,
+          "worker_mae_m": 54.44189731021805,
+          "step_mae": null,
+          "stationary_false_steps": null,
+          "step_missing": null,
+          "step_accuracy_support": 0,
+          "stationary_saved_step_observations": 0,
+          "xu_observations": 0,
+          "auto_pause_entries": 0,
+          "distance_availability": {
+            "available": 4
+          },
+          "distances_scored": 4,
+          "position_missing": 0.0,
+          "position_support": 2753,
+          "position_reference_support": 2753,
+          "reconstructed_support": 0,
+          "reconstructed_reference_support": 0,
+          "reconstructed_missing": null,
+          "distance_partial": 0.0,
+          "motion_unknown_fraction": 0.09026224735581515,
+          "host_record_median_ms": 154.538,
+          "host_avg_us_per_event": 269.89651181353514,
+          "isar_readbacks": 4,
+          "distance_agreement_mm": 4,
+          "step_agreement": 4,
+          "integrity": {
+            "ok": 4
+          },
+          "worker_policy": {
+            "client_recording_distance_preserved": 4
+          },
+          "position_common": 2753,
+          "position_rmse_m": 16.72169655910257,
+          "speed_common": 2749,
+          "speed_mae_mps": 0.1963138758468482,
+          "reconstructed_common": 0,
+          "reconstructed_rmse_m": null,
+          "witness": {},
+          "signed_distance_bias_m": 54.44189731021805,
+          "distance_rmse_m": 56.91951048336053,
+          "distance_agreement_95_m": [
+            16.848675546127247,
+            92.03511907430885
+          ],
+          "cadence_mae_spm": null,
+          "cadence_coverage": null,
+          "cadence_scored": 0,
+          "cadence_offered": 0,
+          "stationary_false_step_workouts": null,
+          "speed_reference_support": 2749,
+          "estimator_counts": {
+            "accepted_gnss": 4
+          },
+          "reconstruction_counts": {
+            "not_used": 2,
+            "fritschCarlsonS2": 2
+          },
+          "exact_prior_comparisons": 0,
+          "prior_difference_counts": {},
+          "cadence_exact_comparisons": 0,
+          "position_all": {
+            "n": 2753,
+            "mae_m": 13.231395278782916,
+            "rmse_m": 16.72169655910257,
+            "p95_m": 36.99626708661596,
+            "max_m": 51.64932366141997
+          }
+        },
+        "Hervanta": {
+          "n": 3,
+          "distance_mae_m": 0,
+          "distance_mape_pct": null,
+          "worker_mae_m": 0,
+          "step_mae": null,
+          "stationary_false_steps": null,
+          "step_missing": null,
+          "step_accuracy_support": 0,
+          "stationary_saved_step_observations": 0,
+          "xu_observations": 0,
+          "auto_pause_entries": 0,
+          "distance_availability": {
+            "available": 3
+          },
+          "distances_scored": 3,
+          "position_missing": null,
+          "position_support": 0,
+          "position_reference_support": 0,
+          "reconstructed_support": 0,
+          "reconstructed_reference_support": 0,
+          "reconstructed_missing": null,
+          "distance_partial": null,
+          "motion_unknown_fraction": 0.049999999999999996,
+          "host_record_median_ms": 13.747,
+          "host_avg_us_per_event": 223.40983606557376,
+          "isar_readbacks": 3,
+          "distance_agreement_mm": 3,
+          "step_agreement": 3,
+          "integrity": {
+            "ok": 3
+          },
+          "worker_policy": {
+            "client_recording_distance_preserved": 3
+          },
+          "position_common": 0,
+          "position_rmse_m": null,
+          "speed_common": 0,
+          "speed_mae_mps": null,
+          "reconstructed_common": 0,
+          "reconstructed_rmse_m": null,
+          "witness": {},
+          "signed_distance_bias_m": 0,
+          "distance_rmse_m": 0.0,
+          "distance_agreement_95_m": [
+            0.0,
+            0.0
+          ],
+          "cadence_mae_spm": null,
+          "cadence_coverage": null,
+          "cadence_scored": 0,
+          "cadence_offered": 0,
+          "stationary_false_step_workouts": null,
+          "speed_reference_support": 0,
+          "estimator_counts": {
+            "accepted_gnss": 3
+          },
+          "reconstruction_counts": {
+            "not_used": 3
+          },
+          "exact_prior_comparisons": 0,
+          "prior_difference_counts": {},
+          "cadence_exact_comparisons": 0,
+          "position_all": null
+        },
+        "ULISS": {
+          "n": 6,
+          "distance_mae_m": 0.7930254505370441,
+          "distance_mape_pct": 1450.9372193662857,
+          "worker_mae_m": 0.7930254505370441,
+          "step_mae": null,
+          "stationary_false_steps": null,
+          "step_missing": null,
+          "step_accuracy_support": 0,
+          "stationary_saved_step_observations": 0,
+          "xu_observations": 0,
+          "auto_pause_entries": 0,
+          "distance_availability": {
+            "available": 6
+          },
+          "distances_scored": 6,
+          "position_missing": null,
+          "position_support": 0,
+          "position_reference_support": 0,
+          "reconstructed_support": 0,
+          "reconstructed_reference_support": 0,
+          "reconstructed_missing": null,
+          "distance_partial": 0.0,
+          "motion_unknown_fraction": 0.20666666666666667,
+          "host_record_median_ms": 25.355,
+          "host_avg_us_per_event": 2.0167199567172736,
+          "isar_readbacks": 6,
+          "distance_agreement_mm": 6,
+          "step_agreement": 6,
+          "integrity": {
+            "ok": 6
+          },
+          "worker_policy": {
+            "client_recording_distance_preserved": 6
+          },
+          "position_common": 0,
+          "position_rmse_m": null,
+          "speed_common": 0,
+          "speed_mae_mps": null,
+          "reconstructed_common": 0,
+          "reconstructed_rmse_m": null,
+          "witness": {},
+          "signed_distance_bias_m": 0.3475597637422419,
+          "distance_rmse_m": 0.9840187096078609,
+          "distance_agreement_95_m": [
+            -1.6290242328404532,
+            2.324143760324937
+          ],
+          "cadence_mae_spm": null,
+          "cadence_coverage": null,
+          "cadence_scored": 0,
+          "cadence_offered": 0,
+          "stationary_false_step_workouts": null,
+          "speed_reference_support": 0,
+          "estimator_counts": {
+            "accepted_gnss": 6
+          },
+          "reconstruction_counts": {
+            "not_used": 6
+          },
+          "exact_prior_comparisons": 0,
+          "prior_difference_counts": {},
+          "cadence_exact_comparisons": 0,
+          "position_all": null
+        },
+        "OxfordWPD": {
+          "n": 12,
+          "distance_mae_m": null,
+          "distance_mape_pct": null,
+          "worker_mae_m": null,
+          "step_mae": 24,
+          "stationary_false_steps": null,
+          "step_missing": 0,
+          "step_accuracy_support": 12,
+          "stationary_saved_step_observations": 0,
+          "xu_observations": 0,
+          "auto_pause_entries": 3,
+          "distance_availability": {
+            "unavailable": 12
+          },
+          "distances_scored": 0,
+          "position_missing": null,
+          "position_support": 0,
+          "position_reference_support": 0,
+          "reconstructed_support": 0,
+          "reconstructed_reference_support": 0,
+          "reconstructed_missing": null,
+          "distance_partial": null,
+          "motion_unknown_fraction": 0.1603001613318224,
+          "host_record_median_ms": 92.15100000000001,
+          "host_avg_us_per_event": 4.559959023640716,
+          "isar_readbacks": 12,
+          "distance_agreement_mm": 12,
+          "step_agreement": 12,
+          "integrity": {
+            "ok": 12
+          },
+          "worker_policy": {
+            "indoor_client_distance_unreplayed": 12
+          },
+          "position_common": 0,
+          "position_rmse_m": null,
+          "speed_common": 0,
+          "speed_mae_mps": null,
+          "reconstructed_common": 0,
+          "reconstructed_rmse_m": null,
+          "witness": {},
+          "signed_distance_bias_m": null,
+          "distance_rmse_m": null,
+          "distance_agreement_95_m": null,
+          "cadence_mae_spm": 19.58458244111349,
+          "cadence_coverage": 1.0,
+          "cadence_scored": 2335,
+          "cadence_offered": 2335,
+          "stationary_false_step_workouts": null,
+          "speed_reference_support": 0,
+          "estimator_counts": {
+            "accepted_gnss": 12
+          },
+          "reconstruction_counts": {
+            "not_used": 12
+          },
+          "exact_prior_comparisons": 0,
+          "prior_difference_counts": {},
+          "cadence_exact_comparisons": 0,
+          "position_all": null
+        },
+        "ShakeUnlock:standing": {
+          "n": 290,
+          "distance_mae_m": 0,
+          "distance_mape_pct": null,
+          "worker_mae_m": 0,
+          "step_mae": 3.3655172413793104,
+          "stationary_false_steps": 3.3655172413793104,
+          "step_missing": 0,
+          "step_accuracy_support": 290,
+          "stationary_saved_step_observations": 976,
+          "xu_observations": 0,
+          "auto_pause_entries": 41,
+          "distance_availability": {
+            "unavailable": 290
+          },
+          "distances_scored": 290,
+          "position_missing": null,
+          "position_support": 0,
+          "position_reference_support": 0,
+          "reconstructed_support": 0,
+          "reconstructed_reference_support": 0,
+          "reconstructed_missing": null,
+          "distance_partial": null,
+          "motion_unknown_fraction": 0.997561992606238,
+          "host_record_median_ms": 14.745000000000001,
+          "host_avg_us_per_event": 10.182420175004697,
+          "isar_readbacks": 290,
+          "distance_agreement_mm": 290,
+          "step_agreement": 290,
+          "integrity": {
+            "ok": 290
+          },
+          "worker_policy": {
+            "unsupported_client_contract": 237,
+            "indoor_client_distance_unreplayed": 53
+          },
+          "position_common": 0,
+          "position_rmse_m": null,
+          "speed_common": 0,
+          "speed_mae_mps": null,
+          "reconstructed_common": 0,
+          "reconstructed_rmse_m": null,
+          "witness": {},
+          "signed_distance_bias_m": 0,
+          "distance_rmse_m": 0.0,
+          "distance_agreement_95_m": [
+            0.0,
+            0.0
+          ],
+          "cadence_mae_spm": null,
+          "cadence_coverage": null,
+          "cadence_scored": 0,
+          "cadence_offered": 0,
+          "stationary_false_step_workouts": 78,
+          "speed_reference_support": 0,
+          "estimator_counts": {
+            "accepted_gnss": 290
+          },
+          "reconstruction_counts": {
+            "not_used": 290
+          },
+          "exact_prior_comparisons": 0,
+          "prior_difference_counts": {},
+          "cadence_exact_comparisons": 0,
+          "position_all": null
+        },
+        "ShakeUnlock:sitting": {
+          "n": 290,
+          "distance_mae_m": 0,
+          "distance_mape_pct": null,
+          "worker_mae_m": 0,
+          "step_mae": 3.4,
+          "stationary_false_steps": 3.4,
+          "step_missing": 0,
+          "step_accuracy_support": 290,
+          "stationary_saved_step_observations": 986,
+          "xu_observations": 0,
+          "auto_pause_entries": 37,
+          "distance_availability": {
+            "unavailable": 290
+          },
+          "distances_scored": 290,
+          "position_missing": null,
+          "position_support": 0,
+          "position_reference_support": 0,
+          "reconstructed_support": 0,
+          "reconstructed_reference_support": 0,
+          "reconstructed_missing": null,
+          "distance_partial": null,
+          "motion_unknown_fraction": 0.9981867892758924,
+          "host_record_median_ms": 17.253999999999998,
+          "host_avg_us_per_event": 12.051178625514439,
+          "isar_readbacks": 290,
+          "distance_agreement_mm": 290,
+          "step_agreement": 290,
+          "integrity": {
+            "ok": 290
+          },
+          "worker_policy": {
+            "unsupported_client_contract": 235,
+            "indoor_client_distance_unreplayed": 55
+          },
+          "position_common": 0,
+          "position_rmse_m": null,
+          "speed_common": 0,
+          "speed_mae_mps": null,
+          "reconstructed_common": 0,
+          "reconstructed_rmse_m": null,
+          "witness": {},
+          "signed_distance_bias_m": 0,
+          "distance_rmse_m": 0.0,
+          "distance_agreement_95_m": [
+            0.0,
+            0.0
+          ],
+          "cadence_mae_spm": null,
+          "cadence_coverage": null,
+          "cadence_scored": 0,
+          "cadence_offered": 0,
+          "stationary_false_step_workouts": 77,
+          "speed_reference_support": 0,
+          "estimator_counts": {
+            "accepted_gnss": 290
+          },
+          "reconstruction_counts": {
+            "not_used": 290
+          },
+          "exact_prior_comparisons": 0,
+          "prior_difference_counts": {},
+          "cadence_exact_comparisons": 0,
+          "position_all": null
+        },
+        "Cambridge": {
+          "n": 117,
+          "distance_mae_m": null,
+          "distance_mape_pct": null,
+          "worker_mae_m": null,
+          "step_mae": 18.435897435897434,
+          "stationary_false_steps": null,
+          "step_missing": 0,
+          "step_accuracy_support": 117,
+          "stationary_saved_step_observations": 0,
+          "xu_observations": 0,
+          "auto_pause_entries": 20,
+          "distance_availability": {
+            "unavailable": 117
+          },
+          "distances_scored": 0,
+          "position_missing": null,
+          "position_support": 0,
+          "position_reference_support": 0,
+          "reconstructed_support": 0,
+          "reconstructed_reference_support": 0,
+          "reconstructed_missing": null,
+          "distance_partial": null,
+          "motion_unknown_fraction": 0.48220537041444733,
+          "host_record_median_ms": 48.828,
+          "host_avg_us_per_event": 14.135482154537238,
+          "isar_readbacks": 117,
+          "distance_agreement_mm": 117,
+          "step_agreement": 117,
+          "integrity": {
+            "ok": 117
+          },
+          "worker_policy": {
+            "indoor_client_distance_unreplayed": 117
+          },
+          "position_common": 0,
+          "position_rmse_m": null,
+          "speed_common": 0,
+          "speed_mae_mps": null,
+          "reconstructed_common": 0,
+          "reconstructed_rmse_m": null,
+          "witness": {},
+          "signed_distance_bias_m": null,
+          "distance_rmse_m": null,
+          "distance_agreement_95_m": null,
+          "cadence_mae_spm": null,
+          "cadence_coverage": null,
+          "cadence_scored": 0,
+          "cadence_offered": 0,
+          "stationary_false_step_workouts": null,
+          "speed_reference_support": 0,
+          "estimator_counts": {
+            "accepted_gnss": 117
+          },
+          "reconstruction_counts": {
+            "not_used": 117
+          },
+          "exact_prior_comparisons": 0,
+          "prior_difference_counts": {},
+          "cadence_exact_comparisons": 0,
+          "position_all": null
+        },
+        "PedEval": {
+          "n": 90,
+          "distance_mae_m": null,
+          "distance_mape_pct": null,
+          "worker_mae_m": null,
+          "step_mae": 77.38888888888889,
+          "stationary_false_steps": null,
+          "step_missing": 0,
+          "step_accuracy_support": 90,
+          "stationary_saved_step_observations": 0,
+          "xu_observations": 0,
+          "auto_pause_entries": 1084,
+          "distance_availability": {
+            "unavailable": 90
+          },
+          "distances_scored": 0,
+          "position_missing": null,
+          "position_support": 0,
+          "position_reference_support": 0,
+          "reconstructed_support": 0,
+          "reconstructed_reference_support": 0,
+          "reconstructed_missing": null,
+          "distance_partial": null,
+          "motion_unknown_fraction": 0.5123286815422854,
+          "host_record_median_ms": 176.3025,
+          "host_avg_us_per_event": 18.92995197210229,
+          "isar_readbacks": 90,
+          "distance_agreement_mm": 90,
+          "step_agreement": 90,
+          "integrity": {
+            "ok": 90
+          },
+          "worker_policy": {
+            "indoor_client_distance_unreplayed": 90
+          },
+          "position_common": 0,
+          "position_rmse_m": null,
+          "speed_common": 0,
+          "speed_mae_mps": null,
+          "reconstructed_common": 0,
+          "reconstructed_rmse_m": null,
+          "witness": {},
+          "signed_distance_bias_m": null,
+          "distance_rmse_m": null,
+          "distance_agreement_95_m": null,
+          "cadence_mae_spm": null,
+          "cadence_coverage": null,
+          "cadence_scored": 0,
+          "cadence_offered": 0,
+          "stationary_false_step_workouts": null,
+          "speed_reference_support": 0,
+          "estimator_counts": {
+            "accepted_gnss": 90
+          },
+          "reconstruction_counts": {
+            "not_used": 90
+          },
+          "exact_prior_comparisons": 0,
+          "prior_difference_counts": {},
+          "cadence_exact_comparisons": 0,
+          "position_all": null
+        },
+        "HAPT": {
+          "n": 19,
+          "distance_mae_m": null,
+          "distance_mape_pct": null,
+          "worker_mae_m": null,
+          "step_mae": null,
+          "stationary_false_steps": null,
+          "step_missing": null,
+          "step_accuracy_support": 0,
+          "stationary_saved_step_observations": 0,
+          "xu_observations": 0,
+          "auto_pause_entries": 115,
+          "distance_availability": {
+            "unavailable": 19
+          },
+          "distances_scored": 0,
+          "position_missing": null,
+          "position_support": 0,
+          "position_reference_support": 0,
+          "reconstructed_support": 0,
+          "reconstructed_reference_support": 0,
+          "reconstructed_missing": null,
+          "distance_partial": null,
+          "motion_unknown_fraction": 0.6666777575228171,
+          "host_record_median_ms": 110.116,
+          "host_avg_us_per_event": 6.6306151344957645,
+          "isar_readbacks": 19,
+          "distance_agreement_mm": 19,
+          "step_agreement": 19,
+          "integrity": {
+            "ok": 19
+          },
+          "worker_policy": {
+            "indoor_client_distance_unreplayed": 18,
+            "unsupported_client_contract": 1
+          },
+          "position_common": 0,
+          "position_rmse_m": null,
+          "speed_common": 0,
+          "speed_mae_mps": null,
+          "reconstructed_common": 0,
+          "reconstructed_rmse_m": null,
+          "moving": {
+            "tp": 1880,
+            "fp": 0,
+            "fn": 0,
+            "tn": 0,
+            "unknown_positive": 182,
+            "unknown_negative": 2231,
+            "eligible": 4293,
+            "decided": 1880,
+            "coverage": 0.4379221989284882,
+            "precision": 1.0,
+            "recall": 0.9117361784675073,
+            "f1": 0.9538305428716387,
+            "decided_recall": 1.0,
+            "decided_f1": 1.0
+          },
+          "moving_f1_loss": 0.04616945712836129,
+          "moving_false_rate": 0.0,
+          "witness": {},
+          "signed_distance_bias_m": null,
+          "distance_rmse_m": null,
+          "distance_agreement_95_m": null,
+          "cadence_mae_spm": null,
+          "cadence_coverage": null,
+          "cadence_scored": 0,
+          "cadence_offered": 0,
+          "stationary_false_step_workouts": null,
+          "speed_reference_support": 0,
+          "estimator_counts": {
+            "accepted_gnss": 19
+          },
+          "reconstruction_counts": {
+            "not_used": 19
+          },
+          "exact_prior_comparisons": 0,
+          "prior_difference_counts": {},
+          "cadence_exact_comparisons": 0,
+          "position_all": null
+        }
+      },
+      "running": {
+        "SHL": {
+          "n": 88,
+          "distance_mae_m": null,
+          "distance_mape_pct": null,
+          "worker_mae_m": null,
+          "step_mae": null,
+          "stationary_false_steps": null,
+          "step_missing": null,
+          "step_accuracy_support": 0,
+          "stationary_saved_step_observations": 0,
+          "xu_observations": 214674,
+          "auto_pause_entries": 0,
+          "distance_availability": {
+            "available": 88
+          },
+          "distances_scored": 0,
+          "position_missing": null,
+          "position_support": 0,
+          "position_reference_support": 0,
+          "reconstructed_support": 0,
+          "reconstructed_reference_support": 0,
+          "reconstructed_missing": null,
+          "distance_partial": null,
+          "motion_unknown_fraction": 0.07954114406846673,
+          "host_record_median_ms": 644.973,
+          "host_avg_us_per_event": 7.2856755892812215,
+          "isar_readbacks": 88,
+          "distance_agreement_mm": 88,
+          "step_agreement": 88,
+          "integrity": {
+            "ok": 88
+          },
+          "worker_policy": {
+            "client_recording_distance_preserved": 88
+          },
+          "position_common": 0,
+          "position_rmse_m": null,
+          "speed_common": 0,
+          "speed_mae_mps": null,
+          "reconstructed_common": 0,
+          "reconstructed_rmse_m": null,
+          "still": {
+            "tp": 163,
+            "fp": 1607,
+            "fn": 18,
+            "tn": 78476,
+            "unknown_positive": 0,
+            "unknown_negative": 730,
+            "eligible": 80994,
+            "decided": 80264,
+            "coverage": 0.9909869866903721,
+            "precision": 0.09209039548022599,
+            "recall": 0.9005524861878453,
+            "f1": 0.1670937980522809,
+            "decided_recall": 0.9005524861878453,
+            "decided_f1": 0.1670937980522809
+          },
+          "still_f1_loss": 0.8329062019477191,
+          "still_false_rate": 0.01988541447539381,
+          "indoor": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 169,
+            "tn": 2026,
+            "unknown_positive": 0,
+            "unknown_negative": 0,
+            "eligible": 2195,
+            "decided": 2195,
+            "coverage": 1.0,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "decided_recall": 0.0,
+            "decided_f1": 0.0
+          },
+          "indoor_f1_loss": 1.0,
+          "indoor_false_rate": 0.0,
+          "moving": {
+            "tp": 79737,
+            "fp": 58,
+            "fn": 0,
+            "tn": 0,
+            "unknown_positive": 1028,
+            "unknown_negative": 118,
+            "eligible": 80941,
+            "decided": 79795,
+            "coverage": 0.985841538898704,
+            "precision": 0.999273137414625,
+            "recall": 0.9872717142326503,
+            "f1": 0.9932361733931241,
+            "decided_recall": 1.0,
+            "decided_f1": 0.9996364365769876
+          },
+          "moving_f1_loss": 0.006763826606875911,
+          "moving_false_rate": 0.32954545454545453,
+          "sensor_available_epochs": {
+            "mag": 88960,
+            "acc": 88960,
+            "daytime": 88130,
+            "gps": 88130,
+            "barometer": 88960
+          },
+          "gps_stationary_boundary_proxy": {
+            "eligible": 0,
+            "already_in_target": 0,
+            "missed": 0,
+            "detected": 0,
+            "median_delay_s": null
+          },
+          "iod_indoor_boundary_proxy": {
+            "eligible": 0,
+            "already_in_target": 0,
+            "missed": 0,
+            "detected": 0,
+            "median_delay_s": null
+          },
+          "witness": {},
+          "signed_distance_bias_m": null,
+          "distance_rmse_m": null,
+          "distance_agreement_95_m": null,
+          "cadence_mae_spm": null,
+          "cadence_coverage": null,
+          "cadence_scored": 0,
+          "cadence_offered": 0,
+          "stationary_false_step_workouts": null,
+          "speed_reference_support": 0,
+          "estimator_counts": {
+            "accepted_gnss": 88
+          },
+          "reconstruction_counts": {
+            "not_used": 56,
+            "fritschCarlsonS2": 32
+          },
+          "exact_prior_comparisons": 0,
+          "prior_difference_counts": {},
+          "cadence_exact_comparisons": 0,
+          "position_all": null
+        },
+        "OxIOD": {
+          "n": 7,
+          "distance_mae_m": null,
+          "distance_mape_pct": null,
+          "worker_mae_m": null,
+          "step_mae": null,
+          "stationary_false_steps": null,
+          "step_missing": null,
+          "step_accuracy_support": 0,
+          "stationary_saved_step_observations": 0,
+          "xu_observations": 9286,
+          "auto_pause_entries": 0,
+          "distance_availability": {
+            "unavailable": 7
+          },
+          "distances_scored": 0,
+          "position_missing": null,
+          "position_support": 0,
+          "position_reference_support": 0,
+          "reconstructed_support": 0,
+          "reconstructed_reference_support": 0,
+          "reconstructed_missing": null,
+          "distance_partial": null,
+          "motion_unknown_fraction": 1.0,
+          "host_record_median_ms": 243.395,
+          "host_avg_us_per_event": 2.253620656423485,
+          "isar_readbacks": 7,
+          "distance_agreement_mm": 7,
+          "step_agreement": 7,
+          "integrity": {
+            "ok": 7
+          },
+          "worker_policy": {
+            "unsupported_client_contract": 7
+          },
+          "position_common": 0,
+          "position_rmse_m": null,
+          "speed_common": 0,
+          "speed_mae_mps": null,
+          "reconstructed_common": 0,
+          "reconstructed_rmse_m": null,
+          "witness": {},
+          "signed_distance_bias_m": null,
+          "distance_rmse_m": null,
+          "distance_agreement_95_m": null,
+          "cadence_mae_spm": null,
+          "cadence_coverage": null,
+          "cadence_scored": 0,
+          "cadence_offered": 0,
+          "stationary_false_step_workouts": null,
+          "speed_reference_support": 0,
+          "estimator_counts": {
+            "accepted_gnss": 7
+          },
+          "reconstruction_counts": {
+            "not_used": 7
+          },
+          "exact_prior_comparisons": 0,
+          "prior_difference_counts": {},
+          "cadence_exact_comparisons": 0,
+          "position_all": null
+        },
+        "ShakeUnlock:standing": {
+          "n": 290,
+          "distance_mae_m": 0,
+          "distance_mape_pct": null,
+          "worker_mae_m": 0,
+          "step_mae": null,
+          "stationary_false_steps": null,
+          "step_missing": null,
+          "step_accuracy_support": 0,
+          "stationary_saved_step_observations": 0,
+          "xu_observations": 5551,
+          "auto_pause_entries": 0,
+          "distance_availability": {
+            "unavailable": 290
+          },
+          "distances_scored": 290,
+          "position_missing": null,
+          "position_support": 0,
+          "position_reference_support": 0,
+          "reconstructed_support": 0,
+          "reconstructed_reference_support": 0,
+          "reconstructed_missing": null,
+          "distance_partial": null,
+          "motion_unknown_fraction": 1.0,
+          "host_record_median_ms": 31.105,
+          "host_avg_us_per_event": 26.566208852493006,
+          "isar_readbacks": 290,
+          "distance_agreement_mm": 290,
+          "step_agreement": 290,
+          "integrity": {
+            "ok": 290
+          },
+          "worker_policy": {
+            "unsupported_client_contract": 290
+          },
+          "position_common": 0,
+          "position_rmse_m": null,
+          "speed_common": 0,
+          "speed_mae_mps": null,
+          "reconstructed_common": 0,
+          "reconstructed_rmse_m": null,
+          "witness": {},
+          "signed_distance_bias_m": 0,
+          "distance_rmse_m": 0.0,
+          "distance_agreement_95_m": [
+            0.0,
+            0.0
+          ],
+          "cadence_mae_spm": null,
+          "cadence_coverage": null,
+          "cadence_scored": 0,
+          "cadence_offered": 0,
+          "stationary_false_step_workouts": null,
+          "speed_reference_support": 0,
+          "estimator_counts": {
+            "accepted_gnss": 290
+          },
+          "reconstruction_counts": {
+            "not_used": 290
+          },
+          "exact_prior_comparisons": 0,
+          "prior_difference_counts": {},
+          "cadence_exact_comparisons": 0,
+          "position_all": null
+        },
+        "ShakeUnlock:sitting": {
+          "n": 290,
+          "distance_mae_m": 0,
+          "distance_mape_pct": null,
+          "worker_mae_m": 0,
+          "step_mae": null,
+          "stationary_false_steps": null,
+          "step_missing": null,
+          "step_accuracy_support": 0,
+          "stationary_saved_step_observations": 0,
+          "xu_observations": 5434,
+          "auto_pause_entries": 0,
+          "distance_availability": {
+            "unavailable": 290
+          },
+          "distances_scored": 290,
+          "position_missing": null,
+          "position_support": 0,
+          "position_reference_support": 0,
+          "reconstructed_support": 0,
+          "reconstructed_reference_support": 0,
+          "reconstructed_missing": null,
+          "distance_partial": null,
+          "motion_unknown_fraction": 1.0,
+          "host_record_median_ms": 43.681,
+          "host_avg_us_per_event": 34.038765812689995,
+          "isar_readbacks": 290,
+          "distance_agreement_mm": 290,
+          "step_agreement": 290,
+          "integrity": {
+            "ok": 290
+          },
+          "worker_policy": {
+            "unsupported_client_contract": 290
+          },
+          "position_common": 0,
+          "position_rmse_m": null,
+          "speed_common": 0,
+          "speed_mae_mps": null,
+          "reconstructed_common": 0,
+          "reconstructed_rmse_m": null,
+          "witness": {},
+          "signed_distance_bias_m": 0,
+          "distance_rmse_m": 0.0,
+          "distance_agreement_95_m": [
+            0.0,
+            0.0
+          ],
+          "cadence_mae_spm": null,
+          "cadence_coverage": null,
+          "cadence_scored": 0,
+          "cadence_offered": 0,
+          "stationary_false_step_workouts": null,
+          "speed_reference_support": 0,
+          "estimator_counts": {
+            "accepted_gnss": 290
+          },
+          "reconstruction_counts": {
+            "not_used": 290
+          },
+          "exact_prior_comparisons": 0,
+          "prior_difference_counts": {},
+          "cadence_exact_comparisons": 0,
+          "position_all": null
+        },
+        "XuFlatRunning": {
+          "n": 5,
+          "distance_mae_m": null,
+          "distance_mape_pct": null,
+          "worker_mae_m": null,
+          "step_mae": null,
+          "stationary_false_steps": null,
+          "step_missing": null,
+          "step_accuracy_support": 0,
+          "stationary_saved_step_observations": 0,
+          "xu_observations": 1279,
+          "auto_pause_entries": 0,
+          "distance_availability": {
+            "unavailable": 5
+          },
+          "distances_scored": 0,
+          "position_missing": null,
+          "position_support": 0,
+          "position_reference_support": 0,
+          "reconstructed_support": 0,
+          "reconstructed_reference_support": 0,
+          "reconstructed_missing": null,
+          "distance_partial": null,
+          "motion_unknown_fraction": 1.0,
+          "host_record_median_ms": 66.865,
+          "host_avg_us_per_event": 13.536390402459295,
+          "isar_readbacks": 5,
+          "distance_agreement_mm": 5,
+          "step_agreement": 5,
+          "integrity": {
+            "ok": 5
+          },
+          "worker_policy": {
+            "unsupported_client_contract": 5
+          },
+          "position_common": 0,
+          "position_rmse_m": null,
+          "speed_common": 0,
+          "speed_mae_mps": null,
+          "reconstructed_common": 0,
+          "reconstructed_rmse_m": null,
+          "witness": {},
+          "signed_distance_bias_m": null,
+          "distance_rmse_m": null,
+          "distance_agreement_95_m": null,
+          "cadence_mae_spm": null,
+          "cadence_coverage": null,
+          "cadence_scored": 0,
+          "cadence_offered": 0,
+          "stationary_false_step_workouts": null,
+          "speed_reference_support": 0,
+          "estimator_counts": {
+            "accepted_gnss": 5
+          },
+          "reconstruction_counts": {
+            "not_used": 5
+          },
+          "exact_prior_comparisons": 0,
+          "prior_difference_counts": {},
+          "cadence_exact_comparisons": 0,
+          "position_all": null
+        }
+      },
+      "cycling": {
+        "TuWienBike:phase_native": {
+          "n": 4,
+          "distance_mae_m": 1.8671077769516362,
+          "distance_mape_pct": 4.187722240041837,
+          "worker_mae_m": 1.8671077769516362,
+          "step_mae": null,
+          "stationary_false_steps": null,
+          "step_missing": null,
+          "step_accuracy_support": 0,
+          "stationary_saved_step_observations": 0,
+          "xu_observations": 0,
+          "auto_pause_entries": 0,
+          "distance_availability": {
+            "available": 4
+          },
+          "distances_scored": 4,
+          "position_missing": 0.0,
+          "position_support": 793,
+          "position_reference_support": 793,
+          "reconstructed_support": 0,
+          "reconstructed_reference_support": 0,
+          "reconstructed_missing": null,
+          "distance_partial": 0.0,
+          "motion_unknown_fraction": 0.9071766702099786,
+          "host_record_median_ms": 120.90299999999999,
+          "host_avg_us_per_event": 2.556810617676424,
+          "isar_readbacks": 4,
+          "distance_agreement_mm": 4,
+          "step_agreement": 4,
+          "integrity": {
+            "ok": 4
+          },
+          "worker_policy": {
+            "client_recording_distance_preserved": 4
+          },
+          "position_common": 793,
+          "position_rmse_m": 5.000859427391895,
+          "speed_common": 675,
+          "speed_mae_mps": 0.11691756431933886,
+          "reconstructed_common": 0,
+          "reconstructed_rmse_m": null,
+          "witness": {},
+          "signed_distance_bias_m": 1.3150834172047556,
+          "distance_rmse_m": 2.315872082937749,
+          "distance_agreement_95_m": [
+            -2.9991843065569057,
+            5.629351140966417
+          ],
+          "cadence_mae_spm": null,
+          "cadence_coverage": null,
+          "cadence_scored": 0,
+          "cadence_offered": 0,
+          "stationary_false_step_workouts": null,
+          "speed_reference_support": 675,
+          "estimator_counts": {
+            "accepted_gnss": 4
+          },
+          "reconstruction_counts": {
+            "not_used": 3,
+            "fritschCarlsonS2": 1
+          },
+          "exact_prior_comparisons": 0,
+          "prior_difference_counts": {},
+          "cadence_exact_comparisons": 0,
+          "position_all": {
+            "n": 793,
+            "mae_m": 3.924371879162212,
+            "rmse_m": 5.000859427391895,
+            "p95_m": 7.586776586122672,
+            "max_m": 20.312485912689493
+          }
+        },
+        "TuWienBike:phase_masked": {
+          "n": 4,
+          "distance_mae_m": 1.8671077769516362,
+          "distance_mape_pct": 4.187722240041837,
+          "worker_mae_m": 1.8671077769516362,
+          "step_mae": null,
+          "stationary_false_steps": null,
+          "step_missing": null,
+          "step_accuracy_support": 0,
+          "stationary_saved_step_observations": 0,
+          "xu_observations": 0,
+          "auto_pause_entries": 0,
+          "distance_availability": {
+            "available": 4
+          },
+          "distances_scored": 4,
+          "position_missing": 0.0,
+          "position_support": 785,
+          "position_reference_support": 785,
+          "reconstructed_support": 8,
+          "reconstructed_reference_support": 8,
+          "reconstructed_missing": 0.0,
+          "distance_partial": 0.0,
+          "motion_unknown_fraction": 0.9071766702099786,
+          "host_record_median_ms": 131.925,
+          "host_avg_us_per_event": 2.8527056112288216,
+          "isar_readbacks": 4,
+          "distance_agreement_mm": 4,
+          "step_agreement": 4,
+          "integrity": {
+            "ok": 4
+          },
+          "worker_policy": {
+            "client_recording_distance_preserved": 4
+          },
+          "position_common": 785,
+          "position_rmse_m": 5.009367004103285,
+          "speed_common": 663,
+          "speed_mae_mps": 0.11885910477413927,
+          "reconstructed_common": 8,
+          "reconstructed_rmse_m": 3.561956319470762,
+          "witness": {},
+          "signed_distance_bias_m": 1.3150834172047556,
+          "distance_rmse_m": 2.315872082937749,
+          "distance_agreement_95_m": [
+            -2.9991843065569057,
+            5.629351140966417
+          ],
+          "cadence_mae_spm": null,
+          "cadence_coverage": null,
+          "cadence_scored": 0,
+          "cadence_offered": 0,
+          "stationary_false_step_workouts": null,
+          "speed_reference_support": 663,
+          "estimator_counts": {
+            "accepted_gnss": 4
+          },
+          "reconstruction_counts": {
+            "fritschCarlsonS2": 4
+          },
+          "exact_prior_comparisons": 0,
+          "prior_difference_counts": {},
+          "cadence_exact_comparisons": 0,
+          "position_all": {
+            "n": 785,
+            "mae_m": 3.934216703152169,
+            "rmse_m": 5.009367004103285,
+            "p95_m": 7.586776586122672,
+            "max_m": 20.312485912689493
+          }
+        },
+        "TuWienBike:phase_code_native": {
+          "n": 10,
+          "distance_mae_m": 24.202879508458842,
+          "distance_mape_pct": 14.34805158059324,
+          "worker_mae_m": 24.202879508458842,
+          "step_mae": null,
+          "stationary_false_steps": null,
+          "step_missing": null,
+          "step_accuracy_support": 0,
+          "stationary_saved_step_observations": 0,
+          "xu_observations": 0,
+          "auto_pause_entries": 0,
+          "distance_availability": {
+            "available": 10
+          },
+          "distances_scored": 10,
+          "position_missing": 0.0,
+          "position_support": 2113,
+          "position_reference_support": 2113,
+          "reconstructed_support": 0,
+          "reconstructed_reference_support": 0,
+          "reconstructed_missing": null,
+          "distance_partial": 0.0,
+          "motion_unknown_fraction": 0.3727872702391616,
+          "host_record_median_ms": 104.1925,
+          "host_avg_us_per_event": 2.033429867699072,
+          "isar_readbacks": 10,
+          "distance_agreement_mm": 10,
+          "step_agreement": 10,
+          "integrity": {
+            "ok": 10
+          },
+          "worker_policy": {
+            "client_recording_distance_preserved": 10
+          },
+          "position_common": 2113,
+          "position_rmse_m": 6.2351829455792736,
+          "speed_common": 1823,
+          "speed_mae_mps": 0.4803765670422996,
+          "reconstructed_common": 0,
+          "reconstructed_rmse_m": null,
+          "witness": {},
+          "signed_distance_bias_m": -4.42050956703918,
+          "distance_rmse_m": 37.85065901363058,
+          "distance_agreement_95_m": [
+            -82.08564477968481,
+            73.24462564560646
+          ],
+          "cadence_mae_spm": null,
+          "cadence_coverage": null,
+          "cadence_scored": 0,
+          "cadence_offered": 0,
+          "stationary_false_step_workouts": null,
+          "speed_reference_support": 1823,
+          "estimator_counts": {
+            "accepted_gnss": 10
+          },
+          "reconstruction_counts": {
+            "not_used": 8,
+            "fritschCarlsonS2": 2
+          },
+          "exact_prior_comparisons": 0,
+          "prior_difference_counts": {},
+          "cadence_exact_comparisons": 0,
+          "position_all": {
+            "n": 2113,
+            "mae_m": 4.651433890613957,
+            "rmse_m": 6.2351829455792736,
+            "p95_m": 13.24976457318419,
+            "max_m": 50.75898687768444
+          }
+        },
+        "TuWienBike:phase_code_masked": {
+          "n": 10,
+          "distance_mae_m": 26.67446968099826,
+          "distance_mape_pct": 16.879870437749265,
+          "worker_mae_m": 26.67446968099826,
+          "step_mae": null,
+          "stationary_false_steps": null,
+          "step_missing": null,
+          "step_accuracy_support": 0,
+          "stationary_saved_step_observations": 0,
+          "xu_observations": 0,
+          "auto_pause_entries": 0,
+          "distance_availability": {
+            "available": 10
+          },
+          "distances_scored": 10,
+          "position_missing": 0.0,
+          "position_support": 2093,
+          "position_reference_support": 2093,
+          "reconstructed_support": 20,
+          "reconstructed_reference_support": 20,
+          "reconstructed_missing": 0.0,
+          "distance_partial": 0.0,
+          "motion_unknown_fraction": 0.36465206139322437,
+          "host_record_median_ms": 93.81700000000001,
+          "host_avg_us_per_event": 1.6194960365442648,
+          "isar_readbacks": 10,
+          "distance_agreement_mm": 10,
+          "step_agreement": 10,
+          "integrity": {
+            "ok": 10
+          },
+          "worker_policy": {
+            "client_recording_distance_preserved": 10
+          },
+          "position_common": 2093,
+          "position_rmse_m": 5.8885293883028496,
+          "speed_common": 1793,
+          "speed_mae_mps": 0.5063004809038318,
+          "reconstructed_common": 20,
+          "reconstructed_rmse_m": 5.979084276852448,
+          "witness": {},
+          "signed_distance_bias_m": -1.9608598404487552,
+          "distance_rmse_m": 44.44065084257576,
+          "distance_agreement_95_m": [
+            -93.68677687467826,
+            89.76505719378076
+          ],
+          "cadence_mae_spm": null,
+          "cadence_coverage": null,
+          "cadence_scored": 0,
+          "cadence_offered": 0,
+          "stationary_false_step_workouts": null,
+          "speed_reference_support": 1793,
+          "estimator_counts": {
+            "accepted_gnss": 10
+          },
+          "reconstruction_counts": {
+            "fritschCarlsonS2": 10
+          },
+          "exact_prior_comparisons": 0,
+          "prior_difference_counts": {},
+          "cadence_exact_comparisons": 0,
+          "position_all": {
+            "n": 2093,
+            "mae_m": 4.409482075448941,
+            "rmse_m": 5.8885293883028496,
+            "p95_m": 12.08526510750275,
+            "max_m": 50.75898687768444
+          }
+        }
+      }
+    }
+  },
+  "full_invariant_control": {
+    "runtime_sha": "2073864ea409af5342ddd938c4174e17651e7180",
+    "host_result_sha256": "d79e61e1a134cfbb0f55e7ab267b3de7719640b65f05bf3eff971c75fea2291b",
+    "scope": "Archived207 full output for scoped non-target invariants plus separately labeled descriptive counters; scoped equivalence chain uses same9f pinned control configuration on independently hashed B8/SC-A3 executions. Not a fresh02d1752 rerun. Fresh02d254 supplies actual target baseline.",
+    "equivalence_receipts": [
+      "agent_b_b8_joint_verification_20261205.json",
+      "benchmark_1a_coordinated_final_20261205.json"
+    ],
+    "control_execution_note": "Same pinned9f control configuration and frozen data; separately executed controls have different host-result hashes/timings. Not a shared execution or shared terminal digest."
+  },
+  "guards": {
+    "non_target_invariants": {
+      "status": "PASS",
+      "sessions": 1752,
+      "mismatches": {},
+      "raw_scope": "Exact captured fields, membership/order and raw step payloads preserved; only explicitly reported state-derived GPS recovery tags may differ"
+    },
+    "canonical_ownership": {
+      "status": "PASS",
+      "mismatches": []
+    },
+    "client_worker_1mm": {
+      "status": "PASS",
+      "sessions": 1752,
+      "mismatches": []
+    },
+    "affected_variant_vs_integrated_defaults": {
+      "status": "PASS",
+      "sessions": 254,
+      "mismatches": []
+    }
+  },
+  "strict_raw_archive_hash_differences": [
+    "walking/8_2",
+    "running/shl-020-02",
+    "running/shl-034-03",
+    "running/shl-036-01",
+    "running/shl-046-01"
+  ],
+  "targeted_recovery_metadata_changes": [
+    {
+      "id": "walking/8_2",
+      "transitions": {
+        "geolocator_position_stream -> geolocator_position_stream_recovery": 10
+      },
+      "rows": 10
+    },
+    {
+      "id": "running/shl-020-02",
+      "transitions": {
+        "geolocator_position_stream -> geolocator_position_stream_recovery": 2,
+        "geolocator_position_stream_recovery -> geolocator_position_stream": 1
+      },
+      "rows": 3
+    },
+    {
+      "id": "running/shl-034-03",
+      "transitions": {
+        "geolocator_position_stream -> geolocator_position_stream_recovery": 1
+      },
+      "rows": 1
+    },
+    {
+      "id": "running/shl-036-01",
+      "transitions": {
+        "geolocator_position_stream -> geolocator_position_stream_recovery": 3
+      },
+      "rows": 3
+    },
+    {
+      "id": "running/shl-046-01",
+      "transitions": {
+        "geolocator_position_stream -> geolocator_position_stream_recovery": 5
+      },
+      "rows": 5
+    }
+  ],
+  "raw_recovery_scope": "Recovery tags are consumed by worker audit, so this is not byte-identical raw payload or cosmetic metadata. Worker source/schema unchanged; all canonical results validated. Segment-audit output is not fully exported.",
+  "corrected_failed_guard": "Initial strict raw-hash comparison flagged5 sessions; localized22 state-derived recovery-label changes. Final guard admits only ordinary/recovery tag transitions and requires every actual captured field/order/step interval unchanged.",
+  "endpoints": {
+    "walking/Caramaschi:partial": {
+      "n_total": 57,
+      "availability": {
+        "available": 40,
+        "partial_estimate": 12,
+        "unavailable": 5
+      },
+      "eligible_distance": {
+        "n": 52,
+        "n_nonzero_ref": 52,
+        "mae_m": 101.81691299239827,
+        "rmse_m": 147.72699468492613,
+        "signed_bias_m": -100.97110345029255,
+        "mape_pct": 19.995616173597806,
+        "median_ape_pct": 11.547145418012363,
+        "rating": "Poor"
+      },
+      "stored_all_distance_diagnostic": {
+        "n": 57,
+        "n_nonzero_ref": 57,
+        "mae_m": 129.93823641411774,
+        "rmse_m": 189.7661431474942,
+        "signed_bias_m": -129.16662069149496,
+        "mape_pct": 27.01354457942256,
+        "median_ape_pct": 13.899971523830038,
+        "rating": "Poor"
+      },
+      "position": {
+        "n": 0,
+        "offered": 0
+      }
+    },
+    "walking/Caramaschi:all_203": {
+      "n_total": 203,
+      "availability": {
+        "available": 146,
+        "partial_estimate": 52,
+        "unavailable": 5
+      },
+      "eligible_distance": {
+        "n": 198,
+        "n_nonzero_ref": 198,
+        "mae_m": 69.88218785938108,
+        "rmse_m": 115.35369591189902,
+        "signed_bias_m": -50.8157405287947,
+        "mape_pct": 16.88674257647591,
+        "median_ape_pct": 7.840868380111546,
+        "rating": "Poor"
+      },
+      "stored_all_distance_diagnostic": {
+        "n": 203,
+        "n_nonzero_ref": 203,
+        "mae_m": 78.56489259190863,
+        "rmse_m": 132.28775326525871,
+        "signed_bias_m": -59.968062190647046,
+        "mape_pct": 18.933867143557784,
+        "median_ape_pct": 8.382793461342397,
+        "rating": "Poor"
+      },
+      "position": {
+        "n": 0,
+        "offered": 0
+      }
+    },
+    "walking/Caramaschi:integrated": {
+      "n_total": 146,
+      "availability": {
+        "available": 106,
+        "partial_estimate": 40
+      },
+      "eligible_distance": {
+        "n": 146,
+        "n_nonzero_ref": 146,
+        "mae_m": 58.50817616816946,
+        "rmse_m": 101.35629221794072,
+        "signed_bias_m": -32.952186611548896,
+        "mape_pct": 15.779472528185918,
+        "median_ape_pct": 7.480904812425607,
+        "rating": "Poor"
+      },
+      "stored_all_distance_diagnostic": {
+        "n": 146,
+        "n_nonzero_ref": 146,
+        "mae_m": 58.50817616816946,
+        "rmse_m": 101.35629221794072,
+        "signed_bias_m": -32.952186611548896,
+        "mape_pct": 15.779472528185918,
+        "median_ape_pct": 7.480904812425607,
+        "rating": "Poor"
+      },
+      "position": {
+        "n": 0,
+        "offered": 0
+      }
+    },
+    "walking/TuWienWalk": {
+      "n_total": 10,
+      "availability": {
+        "available": 10
+      },
+      "eligible_distance": {
+        "n": 10,
+        "n_nonzero_ref": 10,
+        "mae_m": 2.2702944480506924,
+        "rmse_m": 3.012467801564832,
+        "signed_bias_m": 2.0213808285705746,
+        "mape_pct": 1.2724156856268174,
+        "median_ape_pct": 1.1184975861174902,
+        "rating": "Good"
+      },
+      "stored_all_distance_diagnostic": {
+        "n": 10,
+        "n_nonzero_ref": 10,
+        "mae_m": 2.2702944480506924,
+        "rmse_m": 3.012467801564832,
+        "signed_bias_m": 2.0213808285705746,
+        "mape_pct": 1.2724156856268174,
+        "median_ape_pct": 1.1184975861174902,
+        "rating": "Good"
+      },
+      "position": {
+        "n": 1535,
+        "offered": 1535,
+        "rmse_m": 2.4551548578961047,
+        "mae_m": 2.084329960610372,
+        "p95_m": 3.366606667079009,
+        "max_m": 16.912860330772702
+      }
+    },
+    "walking/PedROAM": {
+      "n_total": 4,
+      "availability": {
+        "available": 4
+      },
+      "eligible_distance": {
+        "n": 4,
+        "n_nonzero_ref": 4,
+        "mae_m": 54.44189731021805,
+        "rmse_m": 56.91951048336053,
+        "signed_bias_m": 54.44189731021805,
+        "mape_pct": 7.449565155633318,
+        "median_ape_pct": 8.072141197390234,
+        "rating": "Moderate"
+      },
+      "stored_all_distance_diagnostic": {
+        "n": 4,
+        "n_nonzero_ref": 4,
+        "mae_m": 54.44189731021805,
+        "rmse_m": 56.91951048336053,
+        "signed_bias_m": 54.44189731021805,
+        "mape_pct": 7.449565155633318,
+        "median_ape_pct": 8.072141197390234,
+        "rating": "Moderate"
+      },
+      "position": {
+        "n": 2753,
+        "offered": 2753,
+        "rmse_m": 16.72169655910257,
+        "mae_m": 13.231395278782916,
+        "p95_m": 36.99626708661596,
+        "max_m": 51.64932366141997
+      }
+    },
+    "walking/Hervanta": {
+      "n_total": 3,
+      "availability": {
+        "available": 3
+      },
+      "eligible_distance": {
+        "n": 3,
+        "n_nonzero_ref": 0,
+        "mae_m": 0,
+        "rmse_m": 0.0,
+        "signed_bias_m": 0,
+        "mape_pct": null,
+        "median_ape_pct": null,
+        "rating": "N/A"
+      },
+      "stored_all_distance_diagnostic": {
+        "n": 3,
+        "n_nonzero_ref": 0,
+        "mae_m": 0,
+        "rmse_m": 0.0,
+        "signed_bias_m": 0,
+        "mape_pct": null,
+        "median_ape_pct": null,
+        "rating": "N/A"
+      },
+      "position": {
+        "n": 0,
+        "offered": 0
+      }
+    },
+    "walking/ULISS": {
+      "n_total": 6,
+      "availability": {
+        "available": 6
+      },
+      "eligible_distance": {
+        "n": 6,
+        "n_nonzero_ref": 6,
+        "mae_m": 0.7930254505370441,
+        "rmse_m": 0.9840187096078609,
+        "signed_bias_m": 0.3475597637422419,
+        "mape_pct": 1450.9372193662857,
+        "median_ape_pct": 3.3722737833895984,
+        "rating": "Poor"
+      },
+      "stored_all_distance_diagnostic": {
+        "n": 6,
+        "n_nonzero_ref": 6,
+        "mae_m": 0.7930254505370441,
+        "rmse_m": 0.9840187096078609,
+        "signed_bias_m": 0.3475597637422419,
+        "mape_pct": 1450.9372193662857,
+        "median_ape_pct": 3.3722737833895984,
+        "rating": "Poor"
+      },
+      "position": {
+        "n": 0,
+        "offered": 0
+      }
+    },
+    "walking/OxfordWPD": {
+      "n_total": 12,
+      "availability": {
+        "unavailable": 12
+      },
+      "eligible_distance": null,
+      "stored_all_distance_diagnostic": null,
+      "position": {
+        "n": 0,
+        "offered": 0
+      }
+    },
+    "walking/ShakeUnlock": {
+      "n_total": 580,
+      "availability": {
+        "unavailable": 580
+      },
+      "eligible_distance": null,
+      "stored_all_distance_diagnostic": {
+        "n": 580,
+        "n_nonzero_ref": 0,
+        "mae_m": 0,
+        "rmse_m": 0.0,
+        "signed_bias_m": 0,
+        "mape_pct": null,
+        "median_ape_pct": null,
+        "rating": "N/A"
+      },
+      "position": {
+        "n": 0,
+        "offered": 0
+      }
+    },
+    "running/SHL": {
+      "n_total": 88,
+      "availability": {
+        "available": 88
+      },
+      "eligible_distance": null,
+      "stored_all_distance_diagnostic": null,
+      "position": {
+        "n": 0,
+        "offered": 0
+      }
+    },
+    "running/OxIOD": {
+      "n_total": 7,
+      "availability": {
+        "unavailable": 7
+      },
+      "eligible_distance": null,
+      "stored_all_distance_diagnostic": null,
+      "position": {
+        "n": 0,
+        "offered": 0
+      }
+    },
+    "running/ShakeUnlock": {
+      "n_total": 580,
+      "availability": {
+        "unavailable": 580
+      },
+      "eligible_distance": null,
+      "stored_all_distance_diagnostic": {
+        "n": 580,
+        "n_nonzero_ref": 0,
+        "mae_m": 0,
+        "rmse_m": 0.0,
+        "signed_bias_m": 0,
+        "mape_pct": null,
+        "median_ape_pct": null,
+        "rating": "N/A"
+      },
+      "position": {
+        "n": 0,
+        "offered": 0
+      }
+    },
+    "cycling/TuWienBike:phase_native": {
+      "n_total": 4,
+      "availability": {
+        "available": 4
+      },
+      "eligible_distance": {
+        "n": 4,
+        "n_nonzero_ref": 4,
+        "mae_m": 1.8671077769516362,
+        "rmse_m": 2.315872082937749,
+        "signed_bias_m": 1.3150834172047556,
+        "mape_pct": 4.187722240041837,
+        "median_ape_pct": 4.532853358151511,
+        "rating": "Good"
+      },
+      "stored_all_distance_diagnostic": {
+        "n": 4,
+        "n_nonzero_ref": 4,
+        "mae_m": 1.8671077769516362,
+        "rmse_m": 2.315872082937749,
+        "signed_bias_m": 1.3150834172047556,
+        "mape_pct": 4.187722240041837,
+        "median_ape_pct": 4.532853358151511,
+        "rating": "Good"
+      },
+      "position": {
+        "n": 793,
+        "offered": 793,
+        "rmse_m": 5.000859427391895,
+        "mae_m": 3.924371879162212,
+        "p95_m": 7.586776586122672,
+        "max_m": 20.312485912689493
+      }
+    },
+    "cycling/TuWienBike:all_28": {
+      "n_total": 28,
+      "availability": {
+        "available": 28
+      },
+      "eligible_distance": {
+        "n": 28,
+        "n_nonzero_ref": 28,
+        "mae_m": 18.703941218220862,
+        "rmse_m": 34.90770712015107,
+        "signed_bias_m": -1.9033223834729038,
+        "mape_pct": 12.349321360848561,
+        "median_ape_pct": 6.034351763025372,
+        "rating": "Poor"
+      },
+      "stored_all_distance_diagnostic": {
+        "n": 28,
+        "n_nonzero_ref": 28,
+        "mae_m": 18.703941218220862,
+        "rmse_m": 34.90770712015107,
+        "signed_bias_m": -1.9033223834729038,
+        "mape_pct": 12.349321360848561,
+        "median_ape_pct": 6.034351763025372,
+        "rating": "Poor"
+      },
+      "position": {
+        "n": 5784,
+        "offered": 5784,
+        "rmse_m": 5.7952157760522045,
+        "mae_m": 4.366859060672892,
+        "p95_m": 11.53957340657228,
+        "max_m": 50.75898687768444
+      }
+    },
+    "cycling/TuWienBike:phase_masked": {
+      "n_total": 4,
+      "availability": {
+        "available": 4
+      },
+      "eligible_distance": {
+        "n": 4,
+        "n_nonzero_ref": 4,
+        "mae_m": 1.8671077769516362,
+        "rmse_m": 2.315872082937749,
+        "signed_bias_m": 1.3150834172047556,
+        "mape_pct": 4.187722240041837,
+        "median_ape_pct": 4.532853358151511,
+        "rating": "Good"
+      },
+      "stored_all_distance_diagnostic": {
+        "n": 4,
+        "n_nonzero_ref": 4,
+        "mae_m": 1.8671077769516362,
+        "rmse_m": 2.315872082937749,
+        "signed_bias_m": 1.3150834172047556,
+        "mape_pct": 4.187722240041837,
+        "median_ape_pct": 4.532853358151511,
+        "rating": "Good"
+      },
+      "position": {
+        "n": 785,
+        "offered": 785,
+        "rmse_m": 5.009367004103285,
+        "mae_m": 3.934216703152169,
+        "p95_m": 7.586776586122672,
+        "max_m": 20.312485912689493
+      }
+    },
+    "cycling/TuWienBike:phase_code_native": {
+      "n_total": 10,
+      "availability": {
+        "available": 10
+      },
+      "eligible_distance": {
+        "n": 10,
+        "n_nonzero_ref": 10,
+        "mae_m": 24.202879508458842,
+        "rmse_m": 37.85065901363058,
+        "signed_bias_m": -4.42050956703918,
+        "mape_pct": 14.34805158059324,
+        "median_ape_pct": 6.03292698103467,
+        "rating": "Poor"
+      },
+      "stored_all_distance_diagnostic": {
+        "n": 10,
+        "n_nonzero_ref": 10,
+        "mae_m": 24.202879508458842,
+        "rmse_m": 37.85065901363058,
+        "signed_bias_m": -4.42050956703918,
+        "mape_pct": 14.34805158059324,
+        "median_ape_pct": 6.03292698103467,
+        "rating": "Poor"
+      },
+      "position": {
+        "n": 2113,
+        "offered": 2113,
+        "rmse_m": 6.2351829455792736,
+        "mae_m": 4.651433890613957,
+        "p95_m": 13.24976457318419,
+        "max_m": 50.75898687768444
+      }
+    },
+    "cycling/TuWienBike:phase_code_masked": {
+      "n_total": 10,
+      "availability": {
+        "available": 10
+      },
+      "eligible_distance": {
+        "n": 10,
+        "n_nonzero_ref": 10,
+        "mae_m": 26.67446968099826,
+        "rmse_m": 44.44065084257576,
+        "signed_bias_m": -1.9608598404487552,
+        "mape_pct": 16.879870437749265,
+        "median_ape_pct": 6.03517539867682,
+        "rating": "Poor"
+      },
+      "stored_all_distance_diagnostic": {
+        "n": 10,
+        "n_nonzero_ref": 10,
+        "mae_m": 26.67446968099826,
+        "rmse_m": 44.44065084257576,
+        "signed_bias_m": -1.9608598404487552,
+        "mape_pct": 16.879870437749265,
+        "median_ape_pct": 6.03517539867682,
+        "rating": "Poor"
+      },
+      "position": {
+        "n": 2093,
+        "offered": 2093,
+        "rmse_m": 5.8885293883028496,
+        "mae_m": 4.409482075448941,
+        "p95_m": 12.08526510750275,
+        "max_m": 50.75898687768444
+      }
+    },
+    "walking/Cambridge": {
+      "n_total": 117,
+      "availability": {
+        "unavailable": 117
+      },
+      "eligible_distance": null,
+      "stored_all_distance_diagnostic": null,
+      "position": {
+        "n": 0,
+        "offered": 0
+      }
+    },
+    "walking/PedEval": {
+      "n_total": 90,
+      "availability": {
+        "unavailable": 90
+      },
+      "eligible_distance": null,
+      "stored_all_distance_diagnostic": null,
+      "position": {
+        "n": 0,
+        "offered": 0
+      }
+    },
+    "walking/HAPT": {
+      "n_total": 19,
+      "availability": {
+        "unavailable": 19
+      },
+      "eligible_distance": null,
+      "stored_all_distance_diagnostic": null,
+      "position": {
+        "n": 0,
+        "offered": 0
+      }
+    },
+    "running/XuFlatRunning": {
+      "n_total": 5,
+      "availability": {
+        "unavailable": 5
+      },
+      "eligible_distance": null,
+      "stored_all_distance_diagnostic": null,
+      "position": {
+        "n": 0,
+        "offered": 0
+      }
+    }
+  },
+  "g08_verdict": "FAIL retained",
+  "running_distance_ground_truth": "UNAVAILABLE",
+  "protected_payloads_opened": 0,
+  "benchmark_1b": "SEALED",
+  "benchmark_2": "NOT TESTED",
+  "candidate_status": "DEVELOPMENT CANDIDATE \u2014 NOT FROZEN",
+  "fresh_02d_affected_field_change_counts": {
+    "gps_algorithm": 0,
+    "reconstruction_method": 13,
+    "timed_reconstruction": 13,
+    "epochs": 24,
+    "sources": 10,
+    "auto_pause_entries": 1,
+    "cadence_epochs": 0,
+    "step_distance_m": 0
+  },
+  "host_latency_ms": {
+    "walking": {
+      "n": 1044,
+      "p50_ms": 21.872999999999998,
+      "p95_ms": 210.378,
+      "max_ms": 784.72
+    },
+    "running": {
+      "n": 680,
+      "p50_ms": 39.834,
+      "p95_ms": 834.23,
+      "max_ms": 4000.372
+    },
+    "cycling": {
+      "n": 28,
+      "p50_ms": 104.84649999999999,
+      "p95_ms": 216.533,
+      "max_ms": 419.779
+    }
+  },
+  "host_latency_scope": "Observed host recording/Isar/finalization wall time; includes model, instrumentation and I/O, not isolated algorithm or physical-device latency.",
+  "shl_direct_published_initial_comparison": {
+    "baseline_pin": "02d353c983696beb4e8750a4ba61508e99232b4a",
+    "initial": {
+      "still": {
+        "tp": 164,
+        "fp": 1562,
+        "fn": 17,
+        "tn": 78521,
+        "coverage": 0.9909869866903721,
+        "precision": 0.09501738122827347,
+        "recall": 0.9060773480662984,
+        "f1": 0.17199790246460409,
+        "decided_f1": 0.17199790246460409
+      },
+      "moving": {
+        "tp": 79833,
+        "fp": 62,
+        "fn": 0,
+        "tn": 0,
+        "coverage": 0.9870770067085902,
+        "precision": 0.9992239814756868,
+        "recall": 0.9884603479229864,
+        "f1": 0.9938130212871903,
+        "decided_f1": 0.999611840128218
+      },
+      "indoor": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 169,
+        "tn": 2026,
+        "coverage": 1.0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "decided_f1": 0.0
+      }
+    },
+    "round1": {
+      "still": {
+        "tp": 163,
+        "fp": 1607,
+        "fn": 18,
+        "tn": 78476,
+        "unknown_positive": 0,
+        "unknown_negative": 730,
+        "eligible": 80994,
+        "decided": 80264,
+        "coverage": 0.9909869866903721,
+        "precision": 0.09209039548022599,
+        "recall": 0.9005524861878453,
+        "f1": 0.1670937980522809,
+        "decided_recall": 0.9005524861878453,
+        "decided_f1": 0.1670937980522809
+      },
+      "moving": {
+        "tp": 79737,
+        "fp": 58,
+        "fn": 0,
+        "tn": 0,
+        "unknown_positive": 1028,
+        "unknown_negative": 118,
+        "eligible": 80941,
+        "decided": 79795,
+        "coverage": 0.985841538898704,
+        "precision": 0.999273137414625,
+        "recall": 0.9872717142326503,
+        "f1": 0.9932361733931241,
+        "decided_recall": 1.0,
+        "decided_f1": 0.9996364365769876
+      },
+      "indoor": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 169,
+        "tn": 2026,
+        "unknown_positive": 0,
+        "unknown_negative": 0,
+        "eligible": 2195,
+        "decided": 2195,
+        "coverage": 1.0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "decided_recall": 0.0,
+        "decided_f1": 0.0
+      }
+    },
+    "distance_accuracy": "UNAVAILABLE (no Running ground truth)"
+  },
+  "checks": {
+    "full_flutter": "1110 PASS /6 SKIP /0 FAIL",
+    "focused_production_flags": "15/15 PASS incl3 functional regressions",
+    "analyzer": "0 issues",
+    "swift_parse": "Step/motion plugin source unchanged, parsePASS",
+    "receipt_and_metadata_integrity_tests": "16/16 PASS under ResourceWarning error mode",
+    "independent_review": "APPROVE source correction after startup fix;3/3 independent Record tests,254 matched component and1752 full artifacts independently checked",
+    "full_replay": "One completed1752-session run on5ce3e84; no second full replay during round1"
+  },
+  "source_proof": {
+    "product_record_sha256": "3d6204f7e791a837ada3f85340e80668ed53bf2a49d31a47bc5a2087b0349047",
+    "frozen_source_parameter_edits": 0,
+    "note": "Only Record admission routePoints input changes; native/platform/math/algorithm parameter implementations unchanged."
+  },
+  "scientific_tradeoff": "Engineering support correction selected with explicit endpoint trade-offs; not universal accuracy improvement. Caramaschi integrated worsens and SHL GNSS stillness worsens; residual Poor endpoints and interim rules remain.",
+  "archived_207_descriptive_target_change_counts": {
+    "distance_m": 197,
+    "moving_s": 143,
+    "avg_speed_kmh": 197,
+    "coverage": 146,
+    "mode": 1
+  }
+}
