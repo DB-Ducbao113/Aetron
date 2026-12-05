@@ -6,8 +6,9 @@ import 'package:fitness_exercise_application/core/services/sensor/step_sensor_ty
 ///
 /// Measurement source: Adamakis (2021), Section 2.3,
 /// DOI 10.3390/technologies9030055, measures separate walking and jogging
-/// step lengths as distance over independently counted steps. AETRON pools
-/// measured development trials and verifies native counts on disjoint groups;
+/// step lengths as distance over independently counted steps. AETRON adapts
+/// this to measured metres per native counter increment, separately checking
+/// native counts against manual/video references and disjoint validation;
 /// no population coefficient or promise of distance accuracy is imported.
 /// Renaudin et al. (2012), DOI 10.3390/s120708507, is related walking-model
 /// literature, not the implementation or evidence for Running transfer.
@@ -128,7 +129,7 @@ class AndroidStepCalibrationFit {
 }
 
 class AndroidStepLengthDevelopmentCalibrator {
-  /// Ratio is total **independently measured** DEV metres / manual DEV steps.
+  /// Ratio is total **independently measured** DEV metres / native DEV steps.
   /// Native count errors and distances are checked on disjoint validation
   /// groups; no calibration may be fitted to final independent test results.
   static AndroidStepCalibrationFit fit({
@@ -188,11 +189,11 @@ class AndroidStepLengthDevelopmentCalibrator {
       0,
       (sum, trial) => sum + trial.referenceDistanceMeters,
     );
-    final manualSteps = development.fold<int>(
+    final nativeSteps = development.fold<int>(
       0,
-      (sum, trial) => sum + trial.referenceSteps,
+      (sum, trial) => sum + trial.androidCounterSteps,
     );
-    final metersPerStep = measuredMeters / manualSteps;
+    final metersPerStep = measuredMeters / nativeSteps;
     if (!metersPerStep.isFinite || metersPerStep <= 0) {
       return rejected('unavailable_measured_step_length');
     }

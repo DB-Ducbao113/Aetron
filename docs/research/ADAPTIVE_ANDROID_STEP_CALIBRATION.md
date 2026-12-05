@@ -45,7 +45,12 @@ maxNativeCountRelativeError and maxValidationDistanceRelativeError.
 Neither has a default threshold. The fitted coefficient is exactly
 
     metres_per_step = sum(DEV measured reference metres) /
-                      sum(DEV independently counted reference steps).
+                      sum(DEV Android native counter increments).
+
+This is an Aetron effective metres-per-native-count adaptation, as required by
+the owner's final implementation brief. Manual/video counts validate the native
+counter separately; they are not the fitting denominator. The earlier
+manual-reference ratio is superseded before any physical profile is installed.
 
 Every DEV and validation trial must satisfy the preregistered relative
 native-step count error. Every **independent development-validation**

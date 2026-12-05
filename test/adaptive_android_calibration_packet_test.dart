@@ -80,6 +80,32 @@ void main() {
     },
   );
   test(
+    'Running packet and guarded profile use the same native-count ratio',
+    () {
+      final input = packet();
+      input['gait'] = 'running';
+      input['acceptance'] = {
+        'max_native_count_relative_error': 0.1,
+        'max_validation_distance_relative_error': 1e-12,
+      };
+      final trials = input['trials'] as List;
+      trials.first['android_counter_end'] = 1110;
+      trials.last['android_counter_end'] = 1088;
+      final report = fitAndroidCalibrationPacket(input);
+      expect(report['eligible_development_profile'], isTrue);
+      expect(report['candidate_metres_per_step'], closeTo(80 / 110, 1e-12));
+      expect(
+        report['verified_development_metres_per_step'],
+        closeTo(80 / 110, 1e-12),
+      );
+      expect(
+        (report['validation_metrics'] as Map)['distance_mae_m'],
+        closeTo(0, 1e-12),
+      );
+      expect(report['runtime_enabled'], false);
+    },
+  );
+  test(
     'counter reset, fractional counts, unknown gait and negative duration reject',
     () {
       for (final mutate in <void Function(Map<String, dynamic>)>[

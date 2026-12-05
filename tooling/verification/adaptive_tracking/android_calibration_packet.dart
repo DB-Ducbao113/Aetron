@@ -143,9 +143,9 @@ Map<String, dynamic> fitAndroidCalibrationPacket(Map<String, dynamic> packet) {
   }
   final summedSteps = development.fold<double>(
     0,
-    (n, t) => n + t.referenceSteps,
+    (n, t) => n + t.androidCounterSteps,
   );
-  if (summedSteps > 9007199254740991) _invalid('aggregate reference steps');
+  if (summedSteps > 9007199254740991) _invalid('aggregate native steps');
   final fit = AndroidStepLengthDevelopmentCalibrator.fit(
     evidenceRevision: revision,
     gait: gait,
@@ -156,7 +156,10 @@ Map<String, dynamic> fitAndroidCalibrationPacket(Map<String, dynamic> packet) {
     validation: validation,
     preregisteredAcceptance: policy,
   );
-  final totalSteps = development.fold<int>(0, (n, t) => n + t.referenceSteps);
+  final totalSteps = development.fold<int>(
+    0,
+    (n, t) => n + t.androidCounterSteps,
+  );
   final totalMeters = development.fold<double>(
     0,
     (n, t) => n + t.referenceDistanceMeters,

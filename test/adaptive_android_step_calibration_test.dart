@@ -135,6 +135,45 @@ void main() {
       expect(result.calibration!.metersPerStep, closeTo(1.2, 1e-12));
     });
 
+    test(
+      'Running calibrates metres per native count, with manual count validation',
+      () {
+        final result = fit(
+          gait: AndroidStepGait.running,
+          policy: const AndroidStepCalibrationAcceptance(
+            maxNativeCountRelativeError: 0.1,
+            maxValidationDistanceRelativeError: 1e-12,
+          ),
+          development: [
+            measured(
+              id: 'native-dev',
+              group: 'native-dev',
+              meters: 120,
+              manual: 100,
+              android: 110,
+              gait: AndroidStepGait.running,
+            ),
+          ],
+          validation: [
+            measured(
+              id: 'native-val',
+              group: 'native-val',
+              meters: 60,
+              manual: 50,
+              android: 55,
+              gait: AndroidStepGait.running,
+            ),
+          ],
+        );
+        expect(result.isEligible, isTrue);
+        expect(result.calibration!.metersPerStep, closeTo(120 / 110, 1e-12));
+        expect(
+          result.calibration!.maxObservedValidationRelativeError,
+          closeTo(0, 1e-12),
+        );
+      },
+    );
+
     test('no input or overlapping custody never activates a profile', () {
       expect(fit(development: []).calibration, isNull);
       expect(fit(validation: []).calibration, isNull);

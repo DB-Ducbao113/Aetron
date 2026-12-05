@@ -17,10 +17,10 @@ The selected method table is [FINAL_SELECTED_ALGORITHMS.md](FINAL_SELECTED_ALGOR
 | Cycling quality | speed>25m/s, accuracy>50m rejected | Lißner & Huber causal subset; inherited independent validation also applies |
 | Haversine radius | 6378137m | Existing verified Geolocator/worker parity convention |
 | Walking population stride | male0.415H; female0.413H; H metres | Owner-approved Pratama Eq.3; missing measurements unavailable |
-| Running stride | sum(measured development metres) / sum(independent manual/video steps), native count and distance separately validated, profile-specific | Existing measured calibration workflow, pending actual profile; no coefficient invented |
+| Running stride | sum(measured development metres) / sum(Android native counter increments), native count and distance separately validated, profile-specific | Owner-required effective metres-per-native-count adaptation; pending actual physical profile, no coefficient invented |
 | Environment daylight | 2000lux + independent corroboration | IODetector source threshold adapted to multi-cue authorization |
 | Other environment thresholds | absent until a valid device development profile is supplied | No arbitrary or unverified cross-platform threshold installed; Uncertain is a valid output |
 
 The current benchmark freezes absence of unsupported profiles as well as numerical parameters. Missing calibration remains an explicit configuration state; it does not gate unrelated components. New physical calibration later requires a new configuration receipt and separate evaluation sessions.
 
-Authoritative interpretation: [consolidated report, section 6](AETRON_FINAL_RESEARCH_REPORT.md#6-scientific-equations-and-parameter-provenance). The freeze’s historical `measured_reference_distance/native_count` label does not change the implemented manual-reference fitting denominator; no Running profile is installed.
+Authoritative interpretation: [consolidated report, section 6](AETRON_FINAL_RESEARCH_REPORT.md#6-scientific-equations-and-parameter-provenance). The native-count denominator is implemented in both the guarded calibrator and packet diagnostics. Manual/video references remain separate count-validation evidence; no Running profile is installed.

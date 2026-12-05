@@ -11,11 +11,11 @@ The [INTERLIVE statement](https://doi.org/10.1136/bjsports-2020-103147) motivate
 The existing Dart implementation computes:
 
 ```
-L_dev = sum(development reference metres) / sum(development reference steps)
+L_dev = sum(development reference metres) / sum(development Android native steps)
 distance_estimate = Android counted steps * L_dev
 ```
 
-Reference steps validate the native counter separately. The caller preregisters an error budget for native-count agreement and for development-validation distance error; there is no default target in the pack. A coefficient that fails validation remains unavailable rather than being adjusted using validation/test outcomes.
+Reference manual/video steps validate the native counter separately and are not the fitting denominator. The effective metres-per-native-count ratio is an explicit Aetron adaptation of the measurement procedure. The caller preregisters an error budget for native-count agreement and for development-validation distance error; there is no default target in the pack. A coefficient that fails validation remains unavailable rather than being adjusted using validation/test outcomes.
 
 ## Local data audit and choice
 
@@ -55,6 +55,6 @@ This uses the Flutter VM because existing domain interval types import Flutter f
 
 ## Activation boundary
 
-The optional estimator already produces capture-owned native intervals and is tested with the canonical ledger. Actual Record activation still needs measured eligible Walking/Running packets, immutable profile custody/storage, matching device/person/placement identity and worker provenance, plus hardware handover/background verification. Until then the frozen configuration must explicitly keep Android step-derived distance unavailable. Counts/cadence continue to work; Cycling never uses this estimator. Changing pace or placement outside the measured scope invalidates the personal constant model.
+The optional estimator produces capture-owned native intervals and is integrated with the canonical ledger and worker provenance. Android Running still needs an eligible measured profile with matching device/person/placement identity and hardware handover/background evaluation. Without that profile its distance remains unavailable. Selected Android Walking uses the separate Pratama population estimate when measured height and coefficient category are available. Counts/cadence continue to work; Cycling never uses this estimator. Changing pace or placement outside the measured scope invalidates the personal constant model.
 
 Code verification: the original six Android tests pass. Five packet tests cover actual fit/report arithmetic, no final-test fitting, timestamp/counter/schema errors, custody rejection and unavailable templates. No original-paper benchmark, real-device accuracy result or physical Field Evaluation is claimed.
