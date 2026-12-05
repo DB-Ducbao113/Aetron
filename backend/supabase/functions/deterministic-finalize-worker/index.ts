@@ -2168,7 +2168,7 @@ function sanitizeNonNegative(value: number | null | undefined): number {
   return safe;
 }
 
-function haversineMeters(
+export function haversineMeters(
   a: { lat: number; lng: number },
   b: { lat: number; lng: number },
 ): number {
@@ -2180,7 +2180,10 @@ function haversineMeters(
   const lat2 = toRadians(b.lat);
   const hav = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
     Math.sin(dLng / 2) * Math.sin(dLng / 2) * Math.cos(lat1) * Math.cos(lat2);
-  const c = 2 * Math.atan2(Math.sqrt(hav), Math.sqrt(1 - hav));
+  // Floating point can exceed the exact haversine upper bound at antipodes.
+  // Reference: https://github.com/cran/geosphere/blob/master/R/distHaversine.R
+  const boundedHav = Math.min(1, hav);
+  const c = 2 * Math.atan2(Math.sqrt(boundedHav), Math.sqrt(1 - boundedHav));
   return earthRadiusMeters * c;
 }
 

@@ -48,7 +48,9 @@
       "status": "PENDING"
     },
     "B3": {
-      "status": "PENDING"
+      "status": "DONE",
+      "receipt": "wp05_b3_distance_integrity_20261205.json",
+      "result": "Source-backed numerical-domain fix; antipode NaN audit removed without changing canonical zero/radii/edge thresholds; 161 backend tests and archived worker parity pass."
     },
     "B4": {
       "status": "PENDING"
@@ -57,7 +59,8 @@
       "status": "DONE",
       "code_checkpoint": "a7fd356",
       "receipt": "wp13_b5_input_reliability_20261205.json",
-      "result": "Input/capture guards integrated. All 88 SHL pairs unchanged; indoor F1=0 and 169 misses persist, stillness F1=.1719979, canonical outputs unchanged. Hardware/source-model gates remain open."
+      "result": "Input/capture guards integrated. All 88 SHL pairs unchanged; indoor F1=0 and 169 misses persist, stillness F1=.1719979, canonical outputs unchanged. Hardware/source-model gates remain open.",
+      "measurement_checkpoint": "056ed1f"
     },
     "B6": {
       "status": "PENDING"
