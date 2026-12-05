@@ -7,6 +7,7 @@ import 'package:fitness_exercise_application/features/workout/domain/services/ek
 import 'package:fitness_exercise_application/features/workout/domain/services/ekf/innovation_adaptive_filter.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gnss_correction/adaptive_gnss_correction_engine.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gnss_correction/gnss_correction_interface.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/kalman/tracelet_position_kalman.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gps_validation_models.dart';
 import 'package:latlong2/latlong.dart';
 
@@ -40,6 +41,9 @@ enum GpsFilterAlgorithm {
 
   /// Cartesian constant-velocity Kalman filter with fixed observation model.
   cartesianCv,
+
+  /// Tracelet's pinned causal CV Kalman reference (original noise configuration).
+  traceletCv,
 }
 
 class GpsSmoothingService {
@@ -52,6 +56,8 @@ class GpsSmoothingService {
     enableIae: false,
     enableIgg3: false,
   );
+  final _traceletCv = TraceletPositionKalman();
+  int _traceletTimestampMs = 0;
   static final _cartesianOrigin = DateTime.fromMillisecondsSinceEpoch(
     0,
     isUtc: true,
@@ -98,17 +104,16 @@ class GpsSmoothingService {
                  enableShadowMode ?? kEnableGnssCorrectionShadowMode,
            );
 
-  /// Selects a fresh live display estimator for one Record session.
+  /// Selects the one pinned causal Kalman baseline for all GPS workout modes.
+  /// Research comparators remain selectable explicitly via [algorithm].
   factory GpsSmoothingService.forActivity(String activityType) {
     if (!kReleaseMode && const bool.hasEnvironment('FLOWFIT_GPS_FILTER_ALGO')) {
       return GpsSmoothingService();
     }
     return GpsSmoothingService(
-      algorithm: switch (activityType.toLowerCase()) {
-        'walking' => GpsFilterAlgorithm.acceptedGnss,
-        'cycling' => GpsFilterAlgorithm.cartesianCv,
-        _ => GpsFilterAlgorithm.ekf4State,
-      },
+      algorithm: GpsFilterAlgorithm.traceletCv,
+      enableGnssCorrection: false,
+      enableShadowMode: false,
     );
   }
 
@@ -119,10 +124,16 @@ class GpsSmoothingService {
     GpsFilterAlgorithm.fixedAlpha => 'fixed_alpha',
     GpsFilterAlgorithm.acceptedGnss => 'accepted_gnss',
     GpsFilterAlgorithm.cartesianCv => 'cartesian_cv',
+    GpsFilterAlgorithm.traceletCv => 'tracelet_cv_kalman_0f392370',
   };
 
   /// Resets filter state (e.g. at workout start, mode flip, or after long GPS blackout)
   void reset() {
+    if (algorithm == GpsFilterAlgorithm.traceletCv) {
+      _traceletCv.reset();
+      _traceletTimestampMs = 0;
+      return;
+    }
     if (algorithm == GpsFilterAlgorithm.cartesianCv) {
       _cartesian.reset();
       _cartesianTime = _cartesianOrigin;
@@ -247,7 +258,14 @@ class GpsSmoothingService {
     if (resetAnchor ||
         previousSmoothedPoint == null ||
         gpsGapDurationSec > kGpsGapThresholdSec) {
-      if (algorithm == GpsFilterAlgorithm.cartesianCv) {
+      if (algorithm == GpsFilterAlgorithm.traceletCv) {
+        reset();
+        _traceletCv.update(
+          point: acceptedPoint,
+          timestampMs: _traceletTimestampMs,
+          accuracyMeters: accuracyMeters,
+        );
+      } else if (algorithm == GpsFilterAlgorithm.cartesianCv) {
         reset();
         _cartesian.update(
           point: acceptedPoint,
@@ -264,6 +282,17 @@ class GpsSmoothingService {
         );
       }
       return acceptedPoint;
+    }
+
+    if (algorithm == GpsFilterAlgorithm.traceletCv) {
+      // Preserve reference filtering with the actual interval between fixes.
+      // No previously tuned EKF/AEKF or fixed-alpha coefficients enter here.
+      _traceletTimestampMs += (timeDeltaSec * 1000).round();
+      return _traceletCv.update(
+        point: acceptedPoint,
+        accuracyMeters: accuracyMeters,
+        timestampMs: _traceletTimestampMs,
+      );
     }
 
     final freezeMarker =

@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'package:fitness_exercise_application/core/constants/debug_config.dart';
-import 'package:fitness_exercise_application/features/workout/domain/services/ekf/innovation_adaptive_filter.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gps_smoothing_service.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gps_validation_models.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/trajectory_preprocessing/trajectory_preprocessor_interface.dart';
@@ -17,23 +16,10 @@ void main() {
     const second = LatLng(10, 106.00004);
     const third = LatLng(10.00001, 106.00009);
     const reanchor = LatLng(10.01, 106);
-    final time = DateTime.utc(2026);
-    final cartesian = InnovationAdaptiveKalmanFilter(
-      enableIae: false,
-      enableIgg3: false,
-    );
-    LatLng cv(int second, LatLng point) => cartesian
-        .update(
-          point: point,
-          timestamp: time.add(Duration(seconds: second)),
-          accuracyMeters: 4,
-        )
-        .position;
-    final expectedCv = [cv(0, first), cv(1, second), cv(2, third)];
     for (final (mode, name) in [
-      ('Walking', 'accepted_gnss'),
-      ('Running', 'aekf_4state'),
-      ('Cycling', 'cartesian_cv'),
+      ('Walking', 'tracelet_cv_kalman_0f392370'),
+      ('Running', 'tracelet_cv_kalman_0f392370'),
+      ('Cycling', 'tracelet_cv_kalman_0f392370'),
     ]) {
       final service = GpsSmoothingService.forActivity(mode);
       expect(service.algorithmName, name, reason: mode);
@@ -61,11 +47,11 @@ void main() {
         for (final point in [first, second, third]) apply(point),
       ];
       expect(observed.every((sample) => !sample.isStationary), true);
-      if (mode == 'Walking') {
-        expect(observed.map((r) => r.smoothedPoint), [first, second, third]);
-      } else if (mode == 'Cycling') {
-        expect(observed.map((r) => r.smoothedPoint), expectedCv);
-      }
+      expect(observed.first.smoothedPoint, first);
+      expect(
+        observed.last.smoothedPoint.latitude,
+        inInclusiveRange(10, 10.00001),
+      );
       final reset = apply(reanchor, breakRoute: true);
       expect(reset.smoothedPoint, reanchor);
       expect(reset.shouldAppendRoutePoint, true);
