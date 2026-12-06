@@ -1147,6 +1147,12 @@
         "build": "1.0.1(6120609)",
         "evidence": "STATS06-IOS-personal-bests; HIST08-IOS-before-isar.json",
         "note": "Visible records match saved cohort: max distance0.248972km rounds0.2km; best average speed12.345209kmh yields4:52/km; longest duration190s→3m10s. Locked unsupported1K/5K/10K/half-marathon/calorie awards remain locked."
+      },
+      "android": {
+        "status": "PASS",
+        "build": "1.0.1(6120613), source39cff1aa, Android35 emulator-5580, APK SHA256 5294a5d570a0ae572e21d13b6571bcda462fd704a1ea899927c6436e3e2645fb",
+        "evidence": "STATS06_RECORDS_READONLY_RECEIPT.md; ANDW2-20261206-PROF06-6120613-vi-records-{running,walking,cycling}.xml/png SHA256 6/6 verified; owner10 coverage source b909dd3ffdf6073fd0cbe9974fadb424fae3fcd7fc524b0fe5b3284b4e8c87c9 and sanitized Isar 2ece7dfb7c0aa0b6a167f7ba2bd0858d6b44f7b4c2c5362e80e13a1161c12a3b",
+        "note": "Native Vietnamese Personal Records tabs show Running3/8, Walking3/4, Cycling3/4. Independent QA source/read-only oracle joined exact ten owner saved sessions (excluding extra 15-second Cycling row), verified longest distances0.0586211/0.0680521/0.00520786km rounded0.1/0.1/0.0km, fastest Running31:45/km Walking28:49/km Cycling0.9km/h, duration1m51s/1m57s/21s, applicable distance milestones locked. Original screenshots/XML and source SHA checked by QA Lead; unsupported calorie locked cards visible but complete calorie provenance was not included in the sanitized fixture. Scoped saved positive-metric/record rendering PASS; English/Imperial, detail-sheet taps, long-list scrolling and physical accuracy not asserted."
       }
     }
   },

@@ -293,6 +293,7 @@ def render():
     (OUT/'BUG_REGISTER.md').write_text('# Bug register\n\n'+scope+(OUT/'DEFECT_DETAILS.md').read_text())
     (OUT/'REGRESSION_TEST_REPORT.md').write_text('# Regression execution\n\n'+scope+
       '|Check|Actual result|Evidence|\n|---|---|---|\n'
+      '|QA20261206 STATS-05/QA-017 reviewed source regression|Full standard Flutter **1202 PASS /6 SKIP /0 FAIL** excluding external-data, exit0; full Flutter analyzer **0 issues**, exit0. STATS-05 interactive chart + Imperial label and QA-017 false Program Master rule independently code-reviewed APPROVE; neither case gains native PASS from source tests alone.|Commits f215ae38 and 6917a41e; STATS05_CHART_INTERACTION_FIX.md; QA_ACHIEVEMENT_PROGRAM_MASTER_20261206.md; STATS07_NEGATIVE_PATH_HANDOFF.md|\n'
       '|iOS UI correction source6140ec60|1188 PASS /6 SKIP /0 FAIL; independent22Analytics/63relatedPASS; analyzer0; Simulator6120612built, scoped native STATS-02/STATS-04/UI-05 retests PASS with independent original-capture review|IOS_PRIORITY_EXECUTION.md; OWNER_STOP_REVIEW.md; evidence/IOSP-standard-1188.log.gz|\n'
       '|Prior QA-011 source regression|1161 PASS /6 SKIP /0 FAIL;34 relatedPASS; analyzer0; native6120610 now scopedPASS both platforms|QA011_INDEPENDENT_VERIFICATION.md|\n'
       '|Keyboard inset correction QA-010|1157 PASS /6 SKIP /0 FAIL; direct native hour/minute input and saved/reopened value verified PASS on both iOS and Android6120610, no notification-delivery claim|FIN-qa010-flutter-standard.log; DEFECT_DETAILS.md; QA011_ANDROID_NATIVE_REVIEW.md|\n'
