@@ -110,3 +110,11 @@ Chốt checkpoint sau mỗi batch nhất quán: kiểm tra phù hợp phần đ�
 Kiểm tra thực tế tại checkpoint này: script Python chỉ đọc pinned JSON và bảng batch trả **PASS: 20 batches, 55/55 cặp được giao, 0 trùng, 0 thiếu, status khớp từng cặp**; baseline 222 PASS/5 FAIL/2 BLOCKED/48 NOT_TESTED, 227/277 đã chạy, 16 physical tách riêng đều khớp. Bốn liên kết được kiểm tra tồn tại trong repo/Git snapshot. `git diff --check` trả exit 0; kiểm tra staged diff được thực hiện lại trước commit. Không chạy Flutter/native/worker suite trong checkpoint chỉ lập phân công này.
 
 Review độc lập tài liệu và pinned ledger: **APPROVE**, không có finding trọng yếu; không review/chấp nhận candidate Anti-Shake hoặc kết quả thiết bị trong verdict này.
+
+## Checkpoint thực thi iOS đầu tiên
+
+Người dùng đã cho bắt đầu thực thi và ưu tiên iOS. Checkpoint bằng chứng [e55d7aa2](https://github.com/DB-Ducbao113/Aetron/commit/e55d7aa2) đã push lên `origin/research/adaptive-tracking`, fetch và xác minh ancestry exit 0. Báo cáo canonical: [IOS_PRIORITY_EXECUTION.md](https://github.com/DB-Ducbao113/Aetron/blob/e55d7aa2/docs/qa/pre_field_20261206/IOS_PRIORITY_EXECUTION.md). Code/candidate motion dở ở các checkout cũ được giữ nguyên; không merge QA vào `ekf`.
+
+Đối soát độc lập capture thật chốt HIST-04, ONB-02, PERF-04 iOS PASS; UI-05 FAIL với overflow chữ lớn (QA-014). Dated-fixture coverage phát hiện thêm STATS-02/04 iOS FAIL (QA-013), giữ lịch sử PASS một ngày. Sổ hiện **231/277 đã chạy: 223 PASS, 8 FAIL, 2 BLOCKED, 44 chưa chạy**; iOS 110/126 đã chạy, 107 PASS/3 FAIL/16 chưa chạy. Các bảng phân công phía trên giữ snapshot ban đầu tại 9eb8161b.
+
+Kiểm tra: generator exit 0, manifest 1.780/1.780 path/hash hợp lệ, staged diff check exit 0; review độc lập xác nhận phạm vi 3 PASS/3 FAIL và từ chối các claim chưa đủ. Đây là checkpoint bằng chứng, chưa chạy lại Flutter application suite. QA-011 iOS tiếp tục thực thi; QA-013/014 đang sửa và cần review/rebuild/retest; QA-001 OPEN, physical 16 cặp NOT_TESTED, **PRE-FIELD NOT READY**.
