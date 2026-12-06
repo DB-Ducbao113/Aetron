@@ -1,0 +1,19 @@
+# iOS 6120617 regression of reviewed chart and badge changes
+
+**Disposition: scoped cross-platform regression PASS, no new canonical case promotions.** `STATS-05` and `PROF-06` were already PASS in the iOS ledger; this verifies the new shared Flutter code after Android fixes on native iOS. This evidence does not count a second PASS, assert physical measurement accuracy, or certify complete VoiceOver traversal.
+
+## Source, binary and data custody
+
+- Two isolated iOS QA simulators (primary and small 375pt) updated with a source-identical Debug `com.aetron.app` build **1.0.1(6120617)**, reviewed source `1a86a3519aa374e50235ef1ac2f77062587e663f` containing chart commit `f215ae38` and achievement commit `6917a41e`. Executable SHA256 `2cb0d890c60044b7051d502c283ad063a85d313ee340bf29e569b2e6a1ccb274` matched both installed apps.
+- **Preinstall, postinstall and post-test Isar byte-identical** on both simulators. Primary retained **143/143** workouts, small simulator **9/9**, no new session, auth, backend dispatch, mock GPS route, production or physical phone interaction. Both ended at **English, Metric, Light, Home**; XCTest drivers released.
+- Independent private receipt `captures/IOSW2-20261207-6120617-final-native-sha-manifest.json` SHA256 `2f11656686ef3b35f5183f2d9f903cc0adafaaa920194bb86e42815adeba72b3` lists **67/67 actual native screenshot/tree/receipt files verified for size and SHA256** in the private capture directory. Source focused tests20 PASS and analyzer0 accompany the native receipts.
+
+## Chart selection and local-day rollover
+
+Native iOS tree/screenshot captures show the selected-day readable detail and button selected semantics in Week, Month and Year; an absent day is explicitly `0 km`. The actual local device date passed midnight **Dec 6 → Dec 7, 2026 (Asia/Ho_Chi_Minh)** during the run. At Dec7, the trailing seven local calendar dates exclude Monday Nov30 (40km) and retain Dec6 Sunday20.642km; Week therefore shows **Mon0 / Sun20.642km**. Month retains Mon40/Sun20.642km, Year Mon40/Sun140.642km; source and native labels agree. Moving between periods clears selection, then tapping the new weekday displays the correct value. Imperial Week Sunday displays **12.826344150163047mi**, the conversion of 20.642km; a Year Sunday selection displays **87.39088721864312mi**, the conversion of140.642km. The file name `main-analytics-imperial-week` represents the navigation step, **but its UI still had `YEAR 2026` selected** until the subsequent explicit Week reset capture; the native selected-period header, rather than a filename, determines the oracle. EN and VI native labels are responsive. On the smaller simulator a horizontal scroll permits reaching/selecting Sunday.
+
+## Program Master false-earned regression
+
+The primary iOS saved owner displays 5/18 legitimate badges; its pre-fix GPS/lap predicate was false, so it serves as a preservation control, not a positive false-award reproduction. On the separate small QA owner with **9 saved workouts**, three rows would have satisfied the **old erroneous ordinary GPS/lap predicate**. Under the corrected source, the native vault shows **3/18** legitimate awards; Program Master remains **locked** with detail **0%, 0/1 session**, while other valid badges remain. The small device is a meaningful positive regression fixture without altering its saved records. The program-completion persistence model is still missing, so genuine guided completions cannot presently unlock the badge.
+
+**Unverified:** audible VoiceOver/TalkBack, all keyboard-navigation gestures, actual OS Reduce Motion behavior end-to-end, fully verified physical step/distance accuracy, and the iOS `SET-03` nonzero Live→Summary conversion and clipped third Summary action in `UI-04`. The native regression strengthens existing iOS PASS cases without promoting any pending lab or physical case.
