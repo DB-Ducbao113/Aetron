@@ -118,3 +118,9 @@ Người dùng đã cho bắt đầu thực thi và ưu tiên iOS. Checkpoint b�
 Đối soát độc lập capture thật chốt HIST-04, ONB-02, PERF-04 iOS PASS; UI-05 FAIL với overflow chữ lớn (QA-014). Dated-fixture coverage phát hiện thêm STATS-02/04 iOS FAIL (QA-013), giữ lịch sử PASS một ngày. Sổ hiện **231/277 đã chạy: 223 PASS, 8 FAIL, 2 BLOCKED, 44 chưa chạy**; iOS 110/126 đã chạy, 107 PASS/3 FAIL/16 chưa chạy. Các bảng phân công phía trên giữ snapshot ban đầu tại 9eb8161b.
 
 Kiểm tra: generator exit 0, manifest 1.780/1.780 path/hash hợp lệ, staged diff check exit 0; review độc lập xác nhận phạm vi 3 PASS/3 FAIL và từ chối các claim chưa đủ. Đây là checkpoint bằng chứng, chưa chạy lại Flutter application suite. QA-011 iOS tiếp tục thực thi; QA-013/014 đang sửa và cần review/rebuild/retest; QA-001 OPEN, physical 16 cặp NOT_TESTED, **PRE-FIELD NOT READY**.
+
+### QA-011 iOS đạt và bản sửa UI đã kiểm tra
+
+[59d19a6d](https://github.com/DB-Ducbao113/Aetron/commit/59d19a6d) đã push/verify ancestry trên `origin/research/adaptive-tracking`: QA-011 iOS scoped PASS qua confirm/cancel lặp, phản hồi chậm, 503 queue, relaunch và native retry. Chỉ 3 UUID fixture bị xóa; 142 bản export local (14 trường gồm metrics/audit) và 152 fullrows backend còn lại khớp baseline; 12 fullrows user1/raw counts giữ nguyên. Không gọi export local là full Isar serialization. Review bằng chứng độc lập APPROVE.
+
+QA-013/014 đã sửa và review nguồn độc lập APPROVE; Flutter tiêu chuẩn **1.188 PASS / 6 SKIP / 0 FAIL**, analyzer 0; Simulator Debug **6120612** build thành công, source `6140ec60`, chưa đóng lỗi trước native retest. ONB-02 được chạy lại trên simulator mới với screenshot UDID/hash rõ ràng, thay bộ capture cũ chưa gắn chắc thiết bị. Manifest 1.887/1.887 hợp lệ; sổ **232/277: 224 PASS, 8 FAIL, 2 BLOCKED, 43 chưa chạy**. QA-001 và physical/release gates giữ nguyên; iOS tiếp tục được ưu tiên.
