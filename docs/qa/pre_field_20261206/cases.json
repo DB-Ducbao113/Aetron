@@ -404,10 +404,10 @@
         "build": "1.0.1(6120607)"
       },
       "android": {
-        "status": "BLOCKED",
-        "evidence": "FIN-AND109-google-open; FIN-android-google-capability.json",
-        "note": "Google button returns recoverable error on this AOSP image without Google Play Services. No native chooser opened, so cancellation is blocked by fixture capability.",
-        "build": "1.0.1(6120607)"
+        "status": "PASS",
+        "evidence": "WORKER4-AUTH17-gms-manifest.json;WORKER4-AUTH17-gms-login-before.xml/png;WORKER4-AUTH17-gms-chooser-attempt.png;WORKER4-AUTH17-gms-google-signin.xml;WORKER4-AUTH17-gms-after-back.xml/png; screenshot SHA256 9dc4798f91d4e813c4e3cc04763362ea06bc1a6cccb8fb4da99eca742f095531",
+        "note": "QA Lead independently checked private native XML and receipt: new isolated Android35 Play Services emulator-5582 opened com.google.android.gms SignInHubActivity then MinuteMaidActivity; official Google Sign in / add-account screen appeared. Physical OS Back returned focus to com.aetron.app MainActivity, with both credential fields empty and enabled Sign in/Continue with Google. Prior AOSP Android BLOCKED remains historical evidence; no pre-existing Google account chooser tested, no credentials entered or backend auth mutation. Test scope is open/cancel to usable signed-out form only.",
+        "build": "1.0.1(6120611), official Android35 google_apis_playstore arm64-v8a, APK SHA256 c3305e527f2221e58900afcb591dd52a9f1b77dc4442a923fbdf21d5a5404fd8"
       }
     }
   },
@@ -872,7 +872,14 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "build": "1.0.1(6120612), source6140ec60",
+        "evidence": "IOSP-PRO-hist05-01..07 screenshot/fulltree;captures/IOSW1-hist05-reconciliation.json SHA256 47dcfd71adc128fbbd3e6f3784f9bf7e9548ad8514f044a1f6dcf416bf7e8019",
+        "note": "Seven distinct synthetic QA-owner History Details captures matched the corresponding remote workout sessions by local activity/start time and the Isar source snapshot; all durations and nonzero distances agree under 2-decimal UI rounding. Zero-distance fields correctly show unavailable or zero as source permits. One additional unrelated cached historical Running record remains intact and outside the UI/remote owner-list cohort. QA Lead independently checked seven existing full trees and the new 7-row reconciliation receipt; no worker processing/canonical accuracy claim."
+      }
+    }
   },
   {
     "id": "HIST-06",

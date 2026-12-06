@@ -5,6 +5,7 @@ import 'package:fitness_exercise_application/core/localization/app_translations.
 import 'package:fitness_exercise_application/core/providers/app_providers.dart';
 import 'package:fitness_exercise_application/core/providers/connectivity_providers.dart';
 import 'package:fitness_exercise_application/core/utils/date_time_helper.dart';
+import 'package:fitness_exercise_application/features/home/domain/weekly_distance_goal.dart';
 import 'package:fitness_exercise_application/features/home/presentation/providers/streak_providers.dart';
 import 'package:fitness_exercise_application/features/home/presentation/widgets/kinetic_explore_routes.dart';
 import 'package:fitness_exercise_application/features/home/presentation/widgets/kinetic_home_top_bar.dart';
@@ -142,7 +143,9 @@ final _weeklyHeroProvider = Provider<_WeeklyHeroData>((ref) {
       current: current,
       target: target,
       unit: unit,
-      distanceTargetKm: goal.goalType == GoalType.distance ? rawTarget : 50.0,
+      distanceTargetKm: goal.goalType == GoalType.distance
+          ? rawTarget
+          : kFallbackWeeklyDistanceTargetKm,
     );
   }
 
@@ -155,9 +158,9 @@ final _weeklyHeroProvider = Provider<_WeeklyHeroData>((ref) {
 
   return _WeeklyHeroData(
     current: dist,
-    target: useMetricUnits ? 50.0 : 30.0,
+    target: fallbackWeeklyDistanceTargetDisplay(useMetricUnits: useMetricUnits),
     unit: distUnit,
-    distanceTargetKm: 50.0,
+    distanceTargetKm: kFallbackWeeklyDistanceTargetKm,
   );
 });
 

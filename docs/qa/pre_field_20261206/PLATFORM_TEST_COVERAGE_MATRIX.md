@@ -6,8 +6,8 @@ Only the present execution is counted. Historical research/simulator receipts ar
 
 |Environment|PASS|FAIL|BLOCKED|NOT_SUPPORTED|NOT_TESTED|Executed/applicable|
 |---|---|---|---|---|---|---|
-|ios|111|0|0|0|15|111/126|
-|android|94|3|1|0|28|97/126|
+|ios|112|0|0|0|14|112/126|
+|android|95|3|0|0|28|98/126|
 |host|22|2|1|1|0|24/25|
 |physical_ios|0|0|0|0|8|0/8|
 |physical_android|0|0|0|0|8|0/8|

@@ -8,7 +8,7 @@ Only the present execution is counted. Historical research/simulator receipts ar
 |---|---|---|
 |iOS UI correction source6140ec60|1188 PASS /6 SKIP /0 FAIL; independent22Analytics/63relatedPASS; analyzer0; Simulator6120612built, scoped native STATS-02/STATS-04/UI-05 retests PASS with independent original-capture review|IOS_PRIORITY_EXECUTION.md; OWNER_STOP_REVIEW.md; evidence/IOSP-standard-1188.log.gz|
 |Prior QA-011 source regression|1161 PASS /6 SKIP /0 FAIL;34 relatedPASS; analyzer0; native6120610 now scopedPASS both platforms|QA011_INDEPENDENT_VERIFICATION.md|
-|Keyboard inset correction|1157 PASS /6 SKIP /0 FAIL; native direct-minute completion pending|FIN-qa010-flutter-standard.log; COMPLETION_EXECUTION.md|
+|Keyboard inset correction QA-010|1157 PASS /6 SKIP /0 FAIL; direct native hour/minute input and saved/reopened value verified PASS on both iOS and Android6120610, no notification-delivery claim|FIN-qa010-flutter-standard.log; DEFECT_DETAILS.md; QA011_ANDROID_NATIVE_REVIEW.md|
 |Real-clock selected native controls|12 synthetic combinations;1 Flutter test PASS;13 real canonical checks PASS; analyzer0|FIN-native-custody-controls.json; FIN-native-controls-worker.log; FIN-qa009-analyze.log|
 |Strict historical WP14 baseline/candidate|Contract32PASS/6FAIL; future19PASS/2FAIL; service15PASS/2FAIL; identical failures on cleanf04 and candidate|FIN-qa009-baseline-contract.log; FIN-qa009-wp14-contract-pinned.log; FIN-qa009-wp14-baseline-comparison.json|
 |Resumed targeted verification|11 copied-Isar reads PASS; avatar security3 PASS; helper analyzer0; legacy output unchanged|RESUME-*-workouts.json; RESUME-*-raw.json; RESUME-legacy-snapshot.log; RESUME-avatar-security.log; RESUMPTION_VERIFICATION.md|

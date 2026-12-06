@@ -2,6 +2,8 @@
 
 **Owner-authorized resumption / execution in progress / PRE-FIELD NOT READY.** The previous stop is superseded only as permission to continue execution. Prior test verdicts stay unchanged until new evidence is reviewed and entered into `cases.json` by the QA Lead.
 
+Post-resumption QA Lead verdicts are recorded only in the canonical ledger: iOS `HIST-05` PASS after seven native Details/Isar/remote readbacks, Android `AUTH-17` PASS after a genuine GMS Google sign-in screen and OS cancellation on an isolated new AVD. The reviewed tally is now **229 PASS / 5 FAIL / 1 BLOCKED / 42 NOT_TESTED**, with **234/277 PASS-or-FAIL executed**; **48 laboratory pairs** still need action. New native regressions `QA-015` (fallback unit mismatch; source corrected, independent review approved) and `QA-016` (Android Record start CTA occluded) are tracked in `DEFECT_DETAILS.md`; neither is a new PASS.
+
 ## Pinned checkpoint
 
 - Source: `origin/research/adaptive-tracking` at `2bd660f6f725f489ecd89e53bbfdbf70fe3718d8`; the existing independent motion candidate remains unaccepted and is not installed in the approved native QA build.
@@ -23,7 +25,7 @@
 
 ## Execution priority and shared-resource gates
 
-1. **Read-only preflight:** ensure devices, installed build identity, local storage/queued jobs and private evidence are intact. Existing iOS Walking record/queue and the 8 queued route-correction jobs must not be overwritten or implicitly drained.
+1. **Read-only preflight:** ensure devices, installed build identity, local storage/queued jobs and private evidence are intact. Existing iOS Walking record and all queued processing jobs must not be overwritten or implicitly drained. A read-only check at resumed execution observed 14 queued deterministic-finalize and 18 queued route-correction jobs; recheck live queue before any specific dispatch.
 2. **Non-destructive parallel runs:** iOS History/units/maps/UI and Android Analytics/History/UI with separate test accounts and independently computed numeric oracles. These do not need shared backend faults or GPS replay.
 3. **Exclusive backend windows:** only one platform at a time for `503`, delayed requests, token refresh, account deletion, worker signed dispatch, or shared fixture changes. QA Lead controls the window; record pre/post backend state and release the window with faults cleared.
 4. **GPS-dependent native runs:** record the exact platform location/source state and observed missingness, ensure replay is stopped/cleared afterward; do not equate stopping coordinate input with loss of OS GPS service. Save one session UUID and compare client Isar/raw rows with the real canonical worker before claim.

@@ -6,16 +6,18 @@
 |QA-004|High / P1|FIXED; both native recovery retests|6120604 →6120605|
 |QA-005|Medium / P2|FIXED; lifecycle regression and cold launches|6120604 →6120605|
 |QA-006|Low / P3|FIXED; both native History retests|6120605 →6120606|
-|QA-007|Low / P3|CODE FIXED; native rebuild/retest pending|6120607 Analytics|
-|QA-008|High / P1|CODE FIXED; source review/real canonical controls PASS; native rebuild pending|Native distance event ordering|
-|QA-009|High / P1|CODE FIXED; source review/real canonical controls PASS; native rebuild pending|Resume duration/epoch ordering|
+|QA-007|Low / P3|CODE FIXED; iOS native PASS; Android negative-path retest pending|6120607 Analytics|
+|QA-008|High / P1|CODE FIXED; source review/real canonical controls PASS; genuine native-channel proof pending|Native distance event ordering|
+|QA-009|High / P1|CODE FIXED; source review/real canonical controls PASS; genuine native-channel proof pending|Resume duration/epoch ordering|
 |QA-010|Medium / P2|FIXED; direct keyboard and persistence nativePASS both platforms|6120610|
 |QA-011|Medium / P2|FIXED; scoped nativePASS both platforms; local-store thrown error host-only|56656bb2 →6120610|
 |QA-012|Medium / P2|Source FIXED; independent11PASS/APPROVE; native retest pending|6120609→next rebuild|
 |QA-013|Medium / P2|FIXED within iOS scope; independent native retest PASS; Android regression pending|iOS6120610→6120612|
 |QA-014|Medium / P2|FIXED within iOS scope; independent native retest PASS; cosmetic limits retained|iOS6120610→6120612|
+|QA-015|Medium / P2|Native iOS confirmed; source fix independently APPROVED; native retest pending|iOS6120612 Home fallback distance goal|
+|QA-016|High / P1|OPEN; Android native Record start action occluded by dock; source fix pending|Android6120611, three-button navigation|
 
-Total14 defects: Critical0, Blocking0, High5, Medium7, Low2. Five previously corrected/native-verified defects; six source corrections require completion of their platform-specific retests; QA-001 remains OPEN. Source review and host test approval do not conclude the release gate.
+Total16 defects: Critical0, Blocking0, High6, Medium8, Low2. Some corrected defects still require platform-specific retests and positive native-sensor controls; QA-001 and QA-016 remain OPEN. Source review and host tests do not conclude the release gate.
 
 ## QA-011: repeated delete confirmation races navigation
 
@@ -28,7 +30,7 @@ Medium/P2; source FIXED, independently reviewed; native baseline6120609. UI-01/U
 
 ## QA-007: short saved workouts described as no workouts
 
-On6120607, register a disposable owner, save a short Running workout and open Analytics. Android0.06km/1session and iOS0km/1session both display “No workouts tracked yet”. FIN-AND94..97 and FIN-IOS95 establish the baseline. Root cause: the narrative tested total distance<0.1 rather than an empty workout list. The correction uses list emptiness and a session-only narrative when total distance is zero, avoiding a measured-zero claim when distance support is unavailable. Six EN/VI zero/short cases failed before the correction; two true-empty controls passed. All14 Analytics widget tests now pass. Native retest on the rebuilt artifact remains pending.
+On6120607, register a disposable owner, save a short Running workout and open Analytics. Android0.06km/1session and iOS0km/1session both display “No workouts tracked yet”. FIN-AND94..97 and FIN-IOS95 establish the baseline. Root cause: the narrative tested total distance<0.1 rather than an empty workout list. The correction uses list emptiness and a session-only narrative when total distance is zero, avoiding a measured-zero claim when distance support is unavailable. Six EN/VI zero/short cases failed before the correction; two true-empty controls passed. All14 Analytics widget tests now pass. The rebuilt iOS native retest passed; Android still requires separately verified zero/short canonical saved cohorts, true-empty control, and EN/VI with Week/Month/Year proof.
 
 ## QA-008: native distance rejected after synchronous source controls
 
@@ -113,4 +115,12 @@ QA-013 source ee58f130 (reviewed original69297c0e) uses localstartedAt weekday a
 
 ## Owner-stop native retest reconciliation
 
-Execution stopped at the owner's explicit request. QA013 STATS02/STATS04 andQA014UI05 iOS6120612 now scopedPASS after independent original-image/tree/oracle/artifact review. Week/Month use existing trailing7/30days:42sessions60.642km,Mon40/Sun20.642;Year82sessions180.642km,Mon40/Sun140.642. EN/VI footers verified. ActualXLHome/Details overflow markers removed;7coreviews, Adjust, vertical/horizontal chart scrolling and fullpeakvalue usable. Supporting-label/footer ellipses and wrappedhero remain disclosed; notfullWCAG certification. OS restoredlarge/English/Metric/Light. Correctedad-hoc Simulator executableSHA2560dd9ab603269086f3d67a638748afa3db6f4012c75cb7e1acebd678fa133339f. No physical/release acceptance. See OWNER_STOP_REVIEW.md for exact uncompleted scope.
+Execution was stopped at the owner's earlier request, before the newly authorized QA resumption. QA013 STATS02/STATS04 andQA014UI05 iOS6120612 now scopedPASS after independent original-image/tree/oracle/artifact review. Week/Month use existing trailing7/30days:42sessions60.642km,Mon40/Sun20.642;Year82sessions180.642km,Mon40/Sun140.642. EN/VI footers verified. ActualXLHome/Details overflow markers removed;7coreviews, Adjust, vertical/horizontal chart scrolling and fullpeakvalue usable. Supporting-label/footer ellipses and wrappedhero remain disclosed; notfullWCAG certification. OS restoredlarge/English/Metric/Light. Correctedad-hoc Simulator executableSHA2560dd9ab603269086f3d67a638748afa3db6f4012c75cb7e1acebd678fa133339f. No physical/release acceptance. See OWNER_STOP_REVIEW.md for exact uncompleted scope.
+
+## QA-015: fallback weekly distance changes physical goal on unit switch
+
+Medium/P2. Native iOS6120612/source6140ec60, linked to unfinished SET-03: when there is no explicit saved distance goal, Home displays 60.6/50 km and121% weekly progress in Metric. Switching the same account to Imperial displays37.7/30 mi and126% progress; workouts and physical goal have not changed. Native screenshots and full accessibility trees are retained privately as `IOSW1-home-baseline` and `IOSW1-home-imperial`. The fallback is hardcoded separately to50km and30mi, although50km equals31.0685596mi. The correction derives the displayed target from one canonical50km distance with `WorkoutFormatters.kmToMi`, while preserving existing user-configured goals. A focused red test demonstrated expected31.0685596 versus actual30.0; after the correction,14 related Flutter widget tests PASS, full standard1189PASS/6SKIP/0FAIL and targeted Dart analyzer reports0 issues. Independent code review APPROVED the scoped correction, including98 explicit-goal screen test passes. Rebuilt native retest and complete live/Summary unit comparisons are still required before SET-03 may be marked PASS.
+
+## QA-016: Android Activity start button occluded by floating dock
+
+High/P1. The Android6120611 native post-QA-012 retest proves the floating dock itself clears the system three-button navigation area across five tabs in Light and Dark, yet the essential `Start Running` CTA in the Activity/Record tab remains partly underneath the floating dock. On emulator-5580, 1080×2400 pixels, density420dpi, OS navigation region y=2274..2400, native CTA full accessibility bounds y=2027..2143 and dock y=2086..2239: **57px vertical overlap (about22dp)**. Android native screenshot crop and full trees are preserved as `ANDW2-20261206-QA012-dark-record-crop.jpg` and paired QA012 light/dark Record captures. Swiping the sheet did not move the CTA. `ActivityScreen` computes its sheet gap using `AetronBottomBar.bottomFootprintOf(context)` inside a nested `Scaffold`, while `MainShell` renders the dock in the outer `Scaffold(extendBody:true)`; device inset/context mismatch is suspected, not yet established. A simple 360×800 widget harness does *not* reproduce the native overlap and cannot close the defect. Determine the runtime inner/outer MediaQuery viewPadding and viewport geometry, correct layout without hiding the CTA, then retest Android three-button/gesture navigation, both themes, five tabs and actual Start tap. `UI-01`/`UI-02` remain FAIL; QA-012 system-navigation-only improvement is insufficient to close complete interaction usability.
