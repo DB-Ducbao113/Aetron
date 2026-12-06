@@ -884,6 +884,12 @@
         "build": "1.0.1(6120612), source6140ec60",
         "evidence": "IOSP-PRO-hist05-01..07 screenshot/fulltree;captures/IOSW1-hist05-reconciliation.json SHA256 47dcfd71adc128fbbd3e6f3784f9bf7e9548ad8514f044a1f6dcf416bf7e8019",
         "note": "Seven distinct synthetic QA-owner History Details captures matched the corresponding remote workout sessions by local activity/start time and the Isar source snapshot; all durations and nonzero distances agree under 2-decimal UI rounding. Zero-distance fields correctly show unavailable or zero as source permits. One additional unrelated cached historical Running record remains intact and outside the UI/remote owner-list cohort. QA Lead independently checked seven existing full trees and the new 7-row reconciliation receipt; no worker processing/canonical accuracy claim."
+      },
+      "android": {
+        "status": "PASS",
+        "build": "1.0.1(6120613), source39cff1aa, APK SHA256 5294a5d570a0ae572e21d13b6571bcda462fd704a1ea899927c6436e3e2645fb",
+        "evidence": "ANDW2-20261206-HIST05-6120613-all10-native-oracle-receipt.json SHA256 2a0a4251c98e5e9fbf7b665b8c8dcb2692839cac9ffe65b1641a51f2d297bb9f; ten ANDW2-20261206-HIST05-6120613-{running,walking,cycling}-{HHMM}.png/xml pairs independently verified SHA256 20/20; native Isar SHA256 d8d467953076eb9928b091df6f0f242d4215e0096666cdb4ed3be9c5711e862a",
+        "note": "Ten of ten actual synced saved workout Details were opened via native History, independently joined against read-only original Isar3 rows by activity/start local time. All activity, two-decimal distance under coverage availability, and full duration values match. Walking20:15 unsupported distance correctly displayed --, Running20:29 valid zero displayed 0.00km; Cycling20:32 0.00520786km rounded0.01km in21s. QA Lead independently checked original PNG/XML hashes20/20 and receipt row comparisons; no new save, no inference of physical GPS accuracy or canonical worker processing."
       }
     }
   },
@@ -1587,11 +1593,24 @@
         "note": "Core Home/History/Analytics/Profile/Settings translate EN→VI; previously retained6120608 VI Record selector supplies missing selector evidence;6120609 restoresEN. Scope combines identified builds6120608/09 without claiming a new VI Record execution."
       },
       "android": {
-        "status": "NOT_TESTED",
-        "evidence": "AND-SET05-vietnamese; AND-REC01-activity",
-        "build": "0098f942 /1.0.1(6120601)",
-        "note": "Partial: preference selectors exercised. Full live/saved unit conversion or all core-screen localization still requires native UI verification."
+        "status": "PASS",
+        "build": "1.0.1(6120613), source39cff1aa, APK SHA256 5294a5d570a0ae572e21d13b6571bcda462fd704a1ea899927c6436e3e2645fb",
+        "evidence": "ANDW2-20261206-SET04-6120613-localization-roundtrip-receipt.json SHA256 23d2da96c588048fae6aad44487e2afe90c314f34022c604944f5f52b408b8a2; 21 matched native screenshot/full XML sets ANDW2-20261206-SET04-6120613-{en,vi}-*.png/xml, SHA256 42/42 verified",
+        "note": "Actual native Android English→Vietnamese→English preference and all five core screens in each language, saved Details, and Running/Cycling/Walking selectors with correctly localized Start actions. Preference persisted across tab navigation; restored English/Running. Independent QA Lead checked source assertion receipt and all42 private image/tree hashes; original Isar SHA unchanged. Scope core localization only; no claim of all OS/error dialogs or unit conversions."
       }
+    },
+    "result_history": {
+      "android": [
+        {
+          "result": {
+            "status": "NOT_TESTED",
+            "evidence": "AND-SET05-vietnamese; AND-REC01-activity",
+            "build": "0098f942 /1.0.1(6120601)",
+            "note": "Partial: preference selectors exercised; full core localization not yet verified."
+          },
+          "superseded_reason": "Android6120613 full native EN→VI→EN five-tab/Details/three-activity selector retest"
+        }
+      ]
     }
   },
   {
