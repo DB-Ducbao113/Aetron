@@ -1,0 +1,15 @@
+{
+  "documentation_checkpoint": "45063665ebc1fe881097e5ed1173c7c9d05de92b",
+  "remote_head_verified": "45063665ebc1fe881097e5ed1173c7c9d05de92b",
+  "push_status": "SUCCESS",
+  "fetch_exit_code": 0,
+  "ancestry_exit_code": 0,
+  "publication_branch": "research/adaptive-tracking",
+  "all_other_initial_remote_branch_heads_unchanged": true,
+  "all_five_original_dirty_file_hashes_unchanged": true,
+  "runtime_commit": "3cbc33331e02c2c84625c2c75f2353250857e62f",
+  "physical_field_evaluation": "NOT_TESTED",
+  "remote_branch_deletions": 0,
+  "production_deployments": 0,
+  "note": "Receipt committed as immediate documentation-only descendant; final handoff reports that descendant SHA."
+}
