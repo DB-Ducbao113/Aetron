@@ -344,7 +344,7 @@
       "android": {
         "status": "PASS",
         "evidence": "FIN-AND34..37; FIN-profile-and-isolation-receipt.json",
-        "note": "Disposable account logout, force-stop/relaunch remained signed out; fresh login returned its own saved profile and empty-workout Home. A→B→A saved-workout isolation remains DATA-06 scope.",
+        "note": "Disposable account logout, force-stop/relaunch remained signed out; fresh login returned its own saved profile and empty-workout Home. A\u2192B\u2192A saved-workout isolation remains DATA-06 scope.",
         "build": "1.0.1(6120606)"
       }
     }
@@ -400,7 +400,7 @@
       "ios": {
         "status": "PASS",
         "evidence": "FIN-IOS100..103; FIN-IOS102-google-system.tree",
-        "note": "Real iOS Google web authentication consent alert observed; explicit native Hủy/Cancel returned to enabled signed-out form without account creation.",
+        "note": "Real iOS Google web authentication consent alert observed; explicit native H\u1ee7y/Cancel returned to enabled signed-out form without account creation.",
         "build": "1.0.1(6120607)"
       },
       "android": {
@@ -669,13 +669,13 @@
       "ios": {
         "status": "PASS",
         "evidence": "FIN-IOS63..66",
-        "note": "Native Running plans/Guide displayed Couch to5K18-step timeline, target pace/cadence/duration; Start program now opened Running Record with Warm up walk STEP1/18 and target10:00–12:00/km. Program starts recording directly.",
+        "note": "Native Running plans/Guide displayed Couch to5K18-step timeline, target pace/cadence/duration; Start program now opened Running Record with Warm up walk STEP1/18 and target10:00\u201312:00/km. Program starts recording directly.",
         "build": "1.0.1(6120607)"
       },
       "android": {
         "status": "PASS",
         "evidence": "FIN-AND76..78",
-        "note": "Native Running plans/Guide displayed Couch to5K18-step timeline, target pace/cadence/duration; Start program now opened Running Record with Warm up walk STEP1/18 and target10:00–12:00/km. Program starts recording directly.",
+        "note": "Native Running plans/Guide displayed Couch to5K18-step timeline, target pace/cadence/duration; Start program now opened Running Record with Warm up walk STEP1/18 and target10:00\u201312:00/km. Program starts recording directly.",
         "build": "1.0.1(6120607)"
       }
     }
@@ -930,7 +930,7 @@
       "ios": {
         "status": "PASS",
         "evidence": "RESUME-IOS25-stats-week; RESUME-IOS28-stats-telemetry; RESUME-stats-oracle.json",
-        "note": "Single-day synthetic cohort:11 finalized sessions,1.752099232km→1.8km; exact elapsed1311753ms→21m51s;11workouts/ unavailable calories and Sunday chart agree. Multi-date period boundaries are not covered by this execution.",
+        "note": "Single-day synthetic cohort:11 finalized sessions,1.752099232km\u21921.8km; exact elapsed1311753ms\u219221m51s;11workouts/ unavailable calories and Sunday chart agree. Multi-date period boundaries are not covered by this execution.",
         "build": "1.0.1(6120606)"
       }
     }
@@ -949,7 +949,7 @@
       "ios": {
         "status": "PASS",
         "evidence": "RESUME-IOS26-stats-month; RESUME-IOS28-stats-telemetry; RESUME-stats-oracle.json",
-        "note": "Single-day synthetic cohort:11 finalized sessions,1.752099232km→1.8km; exact elapsed1311753ms→21m51s;11workouts/ unavailable calories and Sunday chart agree. Multi-date period boundaries are not covered by this execution.",
+        "note": "Single-day synthetic cohort:11 finalized sessions,1.752099232km\u21921.8km; exact elapsed1311753ms\u219221m51s;11workouts/ unavailable calories and Sunday chart agree. Multi-date period boundaries are not covered by this execution.",
         "build": "1.0.1(6120606)"
       }
     }
@@ -968,7 +968,7 @@
       "ios": {
         "status": "PASS",
         "evidence": "RESUME-IOS27-stats-year; RESUME-IOS28-stats-telemetry; RESUME-stats-oracle.json",
-        "note": "Single-day synthetic cohort:11 finalized sessions,1.752099232km→1.8km; exact elapsed1311753ms→21m51s;11workouts/ unavailable calories and Sunday chart agree. Multi-date period boundaries are not covered by this execution.",
+        "note": "Single-day synthetic cohort:11 finalized sessions,1.752099232km\u21921.8km; exact elapsed1311753ms\u219221m51s;11workouts/ unavailable calories and Sunday chart agree. Multi-date period boundaries are not covered by this execution.",
         "build": "1.0.1(6120606)"
       }
     }
@@ -1036,7 +1036,7 @@
       "android": {
         "status": "PASS",
         "evidence": "RESUME-AND29..31",
-        "note": "Actual Satellite→Clean street map and3D/2D toggle; recording remained live. Tile availability and physical rendering performance are separate.",
+        "note": "Actual Satellite\u2192Clean street map and3D/2D toggle; recording remained live. Tile availability and physical rendering performance are separate.",
         "build": "1.0.1(6120606)"
       }
     }
@@ -1055,7 +1055,7 @@
       "android": {
         "status": "PASS",
         "evidence": "RESUME-AND32-recenter; RESUMPTION_VERIFICATION.md",
-        "note": "Actual map drag(500,800)→(850,1050), then Center on my location; synthetic position centered again while recording continued.",
+        "note": "Actual map drag(500,800)\u2192(850,1050), then Center on my location; synthetic position centered again while recording continued.",
         "build": "1.0.1(6120606)"
       }
     }
@@ -1135,13 +1135,13 @@
       "ios": {
         "status": "PASS",
         "evidence": "RESUME-IOS05..11; RESUME-pause-profile-verification.json",
-        "note": "Actual native edit70→72kg, save, cold relaunch, reopen72; restore70kg. No biometric algorithm change.",
+        "note": "Actual native edit70\u219272kg, save, cold relaunch, reopen72; restore70kg. No biometric algorithm change.",
         "build": "1.0.1(6120606)"
       },
       "android": {
         "status": "PASS",
         "evidence": "RESUME-AND07..11; RESUME-pause-profile-verification.json",
-        "note": "Actual native edit70→71kg, save, force-stop/relaunch, reopen71; restore70kg.",
+        "note": "Actual native edit70\u219271kg, save, force-stop/relaunch, reopen71; restore70kg.",
         "build": "1.0.1(6120606)"
       }
     }
@@ -1425,6 +1425,12 @@
         "evidence": "NOTIF-23..26",
         "note": "",
         "build": "2f1d6282 +b312d5ad /1.0.1(6120605)"
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "FIN-AND123..124",
+        "note": "Native XML confirms masterOff plus3dependent switches disabled/unchecked; masterOn restores enabled/checked dependents and scheduling rows.",
+        "build": "1.0.1(6120607)"
       }
     }
   },
@@ -1443,7 +1449,7 @@
         "status": "PASS",
         "evidence": "NOTIF-27..28; NOTIF-35-time-readback.tree",
         "build": "6120605",
-        "note": "Reminder17:30 reopened as Hour17/Minute30; quiet20:00–08:00 persisted after leaving/reopening. Notification delivery itself unverified."
+        "note": "Reminder17:30 reopened as Hour17/Minute30; quiet20:00\u201308:00 persisted after leaving/reopening. Notification delivery itself unverified."
       }
     }
   },
@@ -1462,7 +1468,7 @@
         "status": "PASS",
         "evidence": "NOTIF-30..34",
         "build": "6120605",
-        "note": "Reminder17:30 reopened as Hour17/Minute30; quiet20:00–08:00 persisted after leaving/reopening. Notification delivery itself unverified."
+        "note": "Reminder17:30 reopened as Hour17/Minute30; quiet20:00\u201308:00 persisted after leaving/reopening. Notification delivery itself unverified."
       }
     }
   },
@@ -1664,6 +1670,12 @@
         "evidence": "NOTIF-21-enable-result; AVATAR-IOS03-after-prompt; permission-handler log",
         "note": "",
         "build": "2f1d6282 +b312d5ad /1.0.1(6120605)"
+      },
+      "android": {
+        "status": "PASS",
+        "build": "1.0.1(6120607)",
+        "evidence": "FIN-AND117..122; FIN-android-notification-grant.json",
+        "note": "Real native notification request denied; OS Settings confirmed not allowed. Enabling All Aetron notifications granted POST_NOTIFICATIONS; Back returned to Aetron with permission warning absent and reminder/quiet-window dependents available."
       }
     }
   },
@@ -1707,7 +1719,7 @@
         "status": "PASS",
         "build": "1.0.1(6120607)",
         "evidence": "FIN-IOS108..113; FIN-ios-limited-camera-authorization.json; FIN-ios-full-camera-authorization.json; FIN-IOS37..42",
-        "note": "Native Photos denied→blocked Full Access guidance; actual Limited selection committed with TCC3→Full photo access needed guidance and no upload; Full restoredTCC2 and earlier same-build native full-access JPEG upload/persistence proven. App intentionally requires full access, not limited-library upload."
+        "note": "Native Photos denied\u2192blocked Full Access guidance; actual Limited selection committed with TCC3\u2192Full photo access needed guidance and no upload; Full restoredTCC2 and earlier same-build native full-access JPEG upload/persistence proven. App intentionally requires full access, not limited-library upload."
       },
       "android": {
         "status": "PASS",
@@ -1732,7 +1744,7 @@
         "status": "PASS",
         "evidence": "isar-ios-offline-results.json; isar-ios-restored-results.json; isar-reconnection-comparison.json",
         "build": "0098f942 /1.0.1(6120601)",
-        "note": "Real copied simulator Isar opened with host engine:3UUIDs retained;GPS431/10/117 unchanged;offlineCycling5pending→0;distance delta≤2.3e-13m."
+        "note": "Real copied simulator Isar opened with host engine:3UUIDs retained;GPS431/10/117 unchanged;offlineCycling5pending\u21920;distance delta\u22642.3e-13m."
       },
       "android": {
         "status": "PASS",
@@ -1876,7 +1888,20 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "FIN-raw-idempotency-custody.json",
+        "note": "Host against real isolated PostgREST with two temporary authenticated owners and platform-tagged GPS/step payloads; exact/conflicting natural-key duplicates ignored, original rows unchanged (one each), foreign read0/insert403. Temporary owners/workouts cleaned; originaluser1 remains12. Verifies shared datasource backend contract, not OS replay; native upload retries separately DATA04/05.",
+        "build": "backend fixture; shared RawTrackingRemoteDataSource contract"
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "FIN-raw-idempotency-custody.json",
+        "note": "Host against real isolated PostgREST with two temporary authenticated owners and platform-tagged GPS/step payloads; exact/conflicting natural-key duplicates ignored, original rows unchanged (one each), foreign read0/insert403. Temporary owners/workouts cleaned; originaluser1 remains12. Verifies shared datasource backend contract, not OS replay; native upload retries separately DATA04/05.",
+        "build": "backend fixture; shared RawTrackingRemoteDataSource contract"
+      }
+    }
   },
   {
     "id": "LIFE-01",
@@ -1948,7 +1973,7 @@
       "ios": {
         "status": "PASS",
         "evidence": "RESUME-IOS15..18; RESUME-pause-profile-verification.json",
-        "note": "Actual pause→Home→activate retains distance/time; same session resumes. Physical background reliability remains unverified.",
+        "note": "Actual pause\u2192Home\u2192activate retains distance/time; same session resumes. Physical background reliability remains unverified.",
         "build": "1.0.1(6120606)"
       }
     }
@@ -2129,7 +2154,14 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "FIN-IOS137; FIN-ios-navigation20.json",
+        "note": "Twenty native transitions across Home/History/Analytics/Profile completed; final Profile usable. Record selector is separately visited. Timings include external driver overhead.",
+        "build": "1.0.1(6120608)"
+      }
+    }
   },
   {
     "id": "PERF-03",
@@ -2594,7 +2626,7 @@
       "ios": {
         "status": "PASS",
         "evidence": "FIN-IOS74..78",
-        "note": "Real simulatedGPSGood, simctlclear→WeakGPS/No distance after25seconds, newwaypointstream→GPSGood. iOS native speed remained0; not a positive speed/accuracy control.",
+        "note": "Real simulatedGPSGood, simctlclear\u2192WeakGPS/No distance after25seconds, newwaypointstream\u2192GPSGood. iOS native speed remained0; not a positive speed/accuracy control.",
         "build": "1.0.1(6120607)"
       }
     }
@@ -2732,7 +2764,7 @@
       "android": {
         "status": "PASS",
         "evidence": "RESUME-AND27..28; RESUME-AND-offline-reconnect-custody.json",
-        "note": "Active Cycling→OS Home→foreground continued one session, observed elapsed00:03→00:17; exactly one saved UUID afterward. Emulator lifecycle only.",
+        "note": "Active Cycling\u2192OS Home\u2192foreground continued one session, observed elapsed00:03\u219200:17; exactly one saved UUID afterward. Emulator lifecycle only.",
         "build": "1.0.1(6120606)"
       }
     }
@@ -3057,7 +3089,7 @@
       "host": {
         "status": "PASS",
         "evidence": "FIN-native-custody-controls.json; FIN-native-custody-controls.log; FIN-native-controls-worker.log",
-        "note": "Ambient native/Record clocks plus real stopwatch and1ms clock-read latency:7pre-pause steps,193paused reports excluded,9newpost-resume→16total. Pause and first resume anchor hold distance; later owned intervals positive. iOS14ownedstep-equivalents×.75m=10.5m. Captures<=receipt, live/saved/realcanonical fields and strict paused-epoch duration bound match. QA008/009 corrections; no physical anti-shake claim.",
+        "note": "Ambient native/Record clocks plus real stopwatch and1ms clock-read latency:7pre-pause steps,193paused reports excluded,9newpost-resume\u219216total. Pause and first resume anchor hold distance; later owned intervals positive. iOS14ownedstep-equivalents\u00d7.75m=10.5m. Captures<=receipt, live/saved/realcanonical fields and strict paused-epoch duration bound match. QA008/009 corrections; no physical anti-shake claim.",
         "build": "QA008/009 source candidate; FIN-qa009-source-manifest.json"
       }
     }
@@ -3213,16 +3245,35 @@
     ],
     "results": {
       "ios": {
-        "status": "FAIL",
-        "build": "1.0.1(6120607)",
-        "evidence": "FIN-IOS95-qa007-baseline-analytics",
-        "note": "QA-007 reproduced on installed baseline; code correction/green14 ready, native rebuild and retest pending."
+        "status": "PASS",
+        "evidence": "FIN-IOS124..126; FIN-IOS131..133",
+        "note": "Actual rebuilt6120608 zero-distance1session narrative confirmed visually in EN/VI Week/Month/Year: session count shown, no false empty message. Baseline failure FIN-IOS95 retained in defect record.",
+        "build": "1.0.1(6120608)"
       },
       "android": {
         "status": "FAIL",
         "build": "1.0.1(6120607)",
         "evidence": "FIN-AND94..97",
         "note": "QA-007 reproduced on installed baseline; code correction/green14 ready, native rebuild and retest pending."
+      }
+    }
+  },
+  {
+    "id": "SET-11",
+    "area": "SET",
+    "title": "Direct time keyboard entry",
+    "steps": "Open reminder time; focus hour; type09 then minute30; confirm and reopen",
+    "expected": "IME connection survives opening keyboard;09:30 persists",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {
+      "android": {
+        "status": "FAIL",
+        "evidence": "FIN-AND125..138; FIN-qa010-keyboard-red.log",
+        "build": "1.0.1(6120607/08)",
+        "note": "Native focused field loses served IME client as keyboard insets change; typing ignored. Source fix and widget regression green; native rebuilt retest pending."
       }
     }
   }

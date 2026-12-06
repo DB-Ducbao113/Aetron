@@ -15,6 +15,7 @@ Only the present execution is counted. Historical research/simulator receipts ar
 |QA-007|Low / P3|CODE FIXED; native rebuild/retest pending|6120607 Analytics|
 |QA-008|High / P1|CODE FIXED; source review/real canonical controls PASS; native rebuild pending|Native distance event ordering|
 |QA-009|High / P1|CODE FIXED; source review/real canonical controls PASS; native rebuild pending|Resume duration/epoch ordering|
+|QA-010|Medium / P2|Source FIXED; native rebuilt retest pending|Android6120607/08; shared modal|
 
 Total9 defects: Critical0, Blocking0, High5, Medium2, Low2. Resolved/native verified:5; three corrections await the next native Debug build; QA-001 remains open without owner acceptance. Source review approval does not conclude the release gate.
 
@@ -73,3 +74,10 @@ Root cause: asynchronous goal load success/error paths write state without check
 ## QA-006: Calendar icon has no action
 
 Severity Low/P3, FIXED and retested. iOS/Android6120604/05 →6120606. Steps: open History; tap the top-right Calendar icon. Expected: an exposed action works or is absent. Actual: no change. Source: CalendarScreen constructs KineticHistoryTopBar without onCalendarTap; its default callback is empty. Actual History supports All/Week/Month/Year and sport filters; no day-picker route is implemented. Evidence: HIST-25-calendar-open and AND-CAL01-calendar plus source. Root cause confirmed; smallest correction is to omit the unavailable action, without inventing a calendar feature. Correction omits the control when no callback exists. Native6120606 History screenshots/trees on both platforms confirm absence, retained count/list and working sport filters. Red10 PASS/1 FAIL; green11 PASS; related21 PASS; full standard1147 PASS/6 SKIP; analyzer0. Independent scoped review APPROVE. Fix commit:6781d51b, published and remote-verified; see PUBLICATION.md.
+
+
+## QA-010: keyboard opening detaches the time input client
+
+Severity Medium/P2. Actual Android reminder/quiet-time sheets focus the hour but ignore keyboard entry. OS dumpsys confirms inputShown=false and no served input connection while native accessibility reports the field focused. KineticGlassBottomSheet switched its root from the glass container to Padding only when keyboard insets became positive, unmounting the editable subtree while owner-held FocusNodes survived. The correction always retains the Padding element, including zero insets; dimensions and respectViewInsets behavior remain the same.
+
+The real-modal widget reproduction fails RED when the existing IME client disappears after an inset change. It types through tester.testTextInput without reopening the client, then confirms09:30. Targeted16PASS; standard1157PASS/6SKIP/0FAIL; analyzer0. Independent scoped review APPROVE. Native rebuilt6120609 retest remains pending. No tracking algorithm or policy changed.

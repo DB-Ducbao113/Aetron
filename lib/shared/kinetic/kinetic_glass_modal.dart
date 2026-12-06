@@ -148,13 +148,11 @@ class KineticGlassBottomSheet extends StatelessWidget {
       );
     }
 
-    if (viewInsetsBottom > 0) {
-      return Padding(
-        padding: EdgeInsets.only(bottom: viewInsetsBottom),
-        child: glassContainer,
-      );
-    }
-    return glassContainer;
+    // Keep the editable subtree mounted while the keyboard changes insets.
+    return Padding(
+      padding: EdgeInsets.only(bottom: viewInsetsBottom),
+      child: glassContainer,
+    );
   }
 }
 

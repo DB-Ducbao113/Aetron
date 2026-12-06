@@ -39,3 +39,10 @@ QA-007/008/009 were discovered and corrected test-first. See NATIVE_TIMING_CORRE
 Installed apps remain6120607 with the olderf71588f0fingerprint. The candidate changes two of403runtime source files; its full fingerprint is in FIN-qa009-source-manifest.json. Rebuilt6120608native smoke/retest is the next step. QA-007native results are not prematurely markedPASS. The strict historical WP14 overlays are not reported green.
 
 Google cancellation on Android is BLOCKED by this AOSP image's missing Google Play Services: the real button reports a recoverable failure before opening a chooser. iOS cancellation used the actual native Google consent alert. iOS Photos denial and Limited(TCC3) produce Full Access guidance; native full upload was proven earlier on this same build, and Full(TCC2) was restored. Android uses a scoped picker, with successful selection/upload and cancellation; it does not request broad library grants. Native camera denial/permanent denial produced Settings guidance on both platforms.
+
+
+## Continuing checkpoint: keyboard inset correction
+
+Debug6120608 was installed on both dedicated runtimes and the SE3 simulator. QA-007 iOS EN/VI Week/Month/Year native retest passes. Android EN periods also show the existing short workout; VI retest remains pending. Additional native notification permission/master and navigation checks and explicit shared-backend raw idempotency/isolation checks are recorded in FIN-result-updates-6.json.
+
+QA-010 blocks direct time entry on the installed baseline. Its minimal stable-wrapper correction passes targeted16, full standard1157 with6 declared skips and analyzer0; independent scoped review APPROVE. Native rebuild and retest are next, followed by all executable remaining lab cases. This checkpoint is not task completion or release acceptance.

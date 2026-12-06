@@ -25,3 +25,8 @@ A separate native evidence audit confirmed Android publishCount omits native cad
 ## QA-006
 
 Independent source/test APPROVE: Calendar omitted only when callback absent; supplied callback still invoked once, title/count/offline state unchanged. Red10 PASS/1 FAIL, green11 PASS, analyzer0; root completed21 related tests,1147 standard tests with6 skips and native6120606 retests on both platforms. Initial missing-import harness compile failure retained. This closes the inert action defect, not the release gate.
+
+
+## QA-010 keyboard inset correction
+
+Independent qa_increment_review verdict APPROVE for the two-file diff onf70251f0; no findings. Stable Padding preserves element ancestry while retaining zero/positive inset geometry and respectViewInsets=false. The regression observes the original lost-client failure without reopening input. Reviewer reconciled targeted16PASS, standard1157PASS/6SKIP/0FAIL, analyzer0 and scoped diff check. Native runtime verification remains separate.

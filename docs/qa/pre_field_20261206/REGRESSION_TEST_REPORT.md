@@ -6,7 +6,7 @@ Only the present execution is counted. Historical research/simulator receipts ar
 
 |Check|Actual result|Evidence|
 |---|---|---|
-|Receipt/Resume corrections latest standard|1156 PASS /6 SKIP /0 FAIL; source candidate, native rebuild pending|FIN-qa009-flutter-standard.log; NATIVE_TIMING_CORRECTIONS.md|
+|Keyboard inset correction latest standard|1157 PASS /6 SKIP /0 FAIL; source candidate, native rebuild pending|FIN-qa010-flutter-standard.log; COMPLETION_EXECUTION.md|
 |Real-clock selected native controls|12 synthetic combinations;1 Flutter test PASS;13 real canonical checks PASS; analyzer0|FIN-native-custody-controls.json; FIN-native-controls-worker.log; FIN-qa009-analyze.log|
 |Strict historical WP14 baseline/candidate|Contract32PASS/6FAIL; future19PASS/2FAIL; service15PASS/2FAIL; identical failures on cleanf04 and candidate|FIN-qa009-baseline-contract.log; FIN-qa009-wp14-contract-pinned.log; FIN-qa009-wp14-baseline-comparison.json|
 |Resumed targeted verification|11 copied-Isar reads PASS; avatar security3 PASS; helper analyzer0; legacy output unchanged|RESUME-*-workouts.json; RESUME-*-raw.json; RESUME-legacy-snapshot.log; RESUME-avatar-security.log; RESUMPTION_VERIFICATION.md|

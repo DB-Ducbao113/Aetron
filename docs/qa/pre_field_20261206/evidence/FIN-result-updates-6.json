@@ -1,0 +1,50 @@
+[
+  {
+    "id": "PERM-06",
+    "platform": "android",
+    "status": "PASS",
+    "build": "1.0.1(6120607)",
+    "evidence": "FIN-AND117..122; FIN-android-notification-grant.json",
+    "note": "Real native notification request denied; OS Settings confirmed not allowed. Enabling All Aetron notifications granted POST_NOTIFICATIONS; Back returned to Aetron with permission warning absent and reminder/quiet-window dependents available."
+  },
+  {
+    "id": "STATS-07",
+    "platform": "ios",
+    "status": "PASS",
+    "evidence": "FIN-IOS124..126; FIN-IOS131..133",
+    "note": "Actual rebuilt6120608 zero-distance1session narrative confirmed visually in EN/VI Week/Month/Year: session count shown, no false empty message. Baseline failure FIN-IOS95 retained in defect record.",
+    "build": "1.0.1(6120608)"
+  },
+  {
+    "id": "PERF-02",
+    "platform": "ios",
+    "status": "PASS",
+    "evidence": "FIN-IOS137; FIN-ios-navigation20.json",
+    "note": "Twenty native transitions across Home/History/Analytics/Profile completed; final Profile usable. Record selector is separately visited. Timings include external driver overhead.",
+    "build": "1.0.1(6120608)"
+  },
+  {
+    "id": "SET-05",
+    "platform": "android",
+    "status": "PASS",
+    "evidence": "FIN-AND123..124",
+    "note": "Native XML confirms masterOff plus3dependent switches disabled/unchecked; masterOn restores enabled/checked dependents and scheduling rows.",
+    "build": "1.0.1(6120607)"
+  },
+  {
+    "id": "DATA-08",
+    "platform": "ios",
+    "status": "PASS",
+    "evidence": "FIN-raw-idempotency-custody.json",
+    "note": "Host against real isolated PostgREST with two temporary authenticated owners and platform-tagged GPS/step payloads; exact/conflicting natural-key duplicates ignored, original rows unchanged (one each), foreign read0/insert403. Temporary owners/workouts cleaned; originaluser1 remains12. Verifies shared datasource backend contract, not OS replay; native upload retries separately DATA04/05.",
+    "build": "backend fixture; shared RawTrackingRemoteDataSource contract"
+  },
+  {
+    "id": "DATA-08",
+    "platform": "android",
+    "status": "PASS",
+    "evidence": "FIN-raw-idempotency-custody.json",
+    "note": "Host against real isolated PostgREST with two temporary authenticated owners and platform-tagged GPS/step payloads; exact/conflicting natural-key duplicates ignored, original rows unchanged (one each), foreign read0/insert403. Temporary owners/workouts cleaned; originaluser1 remains12. Verifies shared datasource backend contract, not OS replay; native upload retries separately DATA04/05.",
+    "build": "backend fixture; shared RawTrackingRemoteDataSource contract"
+  }
+]
