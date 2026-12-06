@@ -12,8 +12,10 @@
 |QA-010|Medium / P2|FIXED; direct keyboard and persistence nativePASS both platforms|6120610|
 |QA-011|Medium / P2|Android nativePASS; iOS native retest pending|56656bb2 →6120610|
 |QA-012|Medium / P2|Source FIXED; independent11PASS/APPROVE; native retest pending|6120609→next rebuild|
+|QA-013|Medium / P2|OPEN; dated-fixture native reproduction confirmed|iOS6120610 Analytics|
+|QA-014|Medium / P2|OPEN; actual OS large-text overflow confirmed|iOS6120610 Home/Details/Analytics|
 
-Total12 defects: Critical0, Blocking0, High5, Medium5, Low2. Five previously corrected/native-verified defects; six source corrections require completion of their platform-specific retests; QA-001 remains OPEN. Source review and host test approval do not conclude the release gate.
+Total14 defects: Critical0, Blocking0, High5, Medium7, Low2. Five previously corrected/native-verified defects; six source corrections require completion of their platform-specific retests; QA-001 remains OPEN. Source review and host test approval do not conclude the release gate.
 
 ## QA-011: repeated delete confirmation races navigation
 
@@ -93,3 +95,12 @@ The real-modal widget reproduction fails RED when the existing IME client disapp
 QA-010 native retest PASS on both platforms: actual keyboard hours/minutes entered08:45 then09:30; saved/reopened values match. Android live first-minute-digit3 confirms served InputConnectionAdaptor/softIME while the inset is present; second digit intentionally unfocuses. Original emulator soft-keyboard preference restored. iOS numeric keyboard screenshot and complete trees retained. No notification delivery claim.
 
 QA-011 Android native repeated confirmation/cancel, delayed navigation,503queued failure and retry, exact local+remote target UUIDs, relaunch and unrelated fullrecord preservation PASS. See QA011_ANDROID_NATIVE_REVIEW.md. The real repository queues remote503 rather than throwing a Details error; local-store error/retry remains host-injected coverage only. iOS counterparts remain pending. QA is still IN PROGRESS and NOT READY.
+
+
+## QA-013: Analytics chart uses upload weekday and wrong period footer
+
+Medium/P2 OPEN. Linked cases STATS-02/STATS-04 iOS. On Debug6120610/source56656bb2, independently reviewed120 synthetic dated fixtures:20km started Sunday Dec6,40km Monday Nov30, all uploaded Dec6. Open AnalyticsThisWeek thenThisYear. Expected Week Mon40/Sun20 and footer identifying the selected period. Actual WeekSun60km/PeakSun100%;Year180km/80sessions still says7-DayTotal. Evidence REV-IOS-volume-dates-vs-created.json and REV-IOS-volume-analytics-initial/year screenshot+fulltree. Stored scalars stay unchanged. Original one-day PASS evidence retained in cases.json result_history. Source correction, independent review, rebuilt-native retest and affected regression remain pending; no measurement-algorithm change authorized by this defect.
+
+## QA-014: OS large text overflows core screen content
+
+Medium/P2 OPEN. Linked case UI-05 iOS. On6120610 set simctl content_size accessibility-extra-large, open Home, savedDetails andAnalytics. Expected essential values/labels remain usable without clipped/overlapping rendering. Actual Home weekly-goal heading shows OVERFLOWED BY89PIXELS;DetailsAvgSpeed shows OVERFLOWED BY14PIXELS and label/value collision;Analytics fixed badge and weekdays clip/wrap. Evidence REV-IOS-large-text-setting.json plus original Home/Details/Analytics screenshots/fulltrees. Independent visual review rejected the unpublished helper PASS; semantic labels alone are insufficient. OS preference subsequently read by the current executor as large. Responsive correction and native retest pending; do not disable OS scaling to call this fixed.

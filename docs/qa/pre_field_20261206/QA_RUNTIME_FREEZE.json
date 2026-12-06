@@ -64,5 +64,43 @@
     "real_canonical_tests_pass": 13,
     "strict_legacy_wp14": "Contract32PASS/6FAIL, future19PASS/2FAIL, service15PASS/2FAIL; identical clean f04 baseline/candidate failures",
     "evidence": "NATIVE_TIMING_CORRECTIONS.md"
+  },
+  "latest_ios_priority_checkpoint": {
+    "status": "QA_IN_PROGRESS_NOT_READY",
+    "installed_build": "6120610",
+    "runtime_source": "56656bb28c093f1dc0812642ee8befb645934303",
+    "runtime_source_fingerprint": "30fea284b8b86dc5eaf3d98220c52f45ef5fe3c0efc995deffc399c90b333f3f",
+    "installed_executable_sha256": "d31ff8e58e55188207444d3419acab290655631373ef4f4a1a4b2766193a121b",
+    "candidate_motion_installed": false,
+    "lab": {
+      "counts": {
+        "PASS": 223,
+        "NOT_TESTED": 44,
+        "BLOCKED": 2,
+        "FAIL": 8,
+        "NOT_SUPPORTED": 1
+      },
+      "applicable": 277,
+      "executed": 231,
+      "passed": 223,
+      "failed": 8,
+      "blocked": 2,
+      "unexecuted": 46
+    },
+    "ios": {
+      "counts": {
+        "PASS": 107,
+        "NOT_TESTED": 16,
+        "FAIL": 3
+      },
+      "applicable": 126,
+      "executed": 110,
+      "passed": 107,
+      "failed": 3,
+      "blocked": 0,
+      "unexecuted": 16
+    },
+    "report": "IOS_PRIORITY_EXECUTION.md",
+    "note": "Earlier build fields retained as historical; per-case provenance is authoritative."
   }
 }

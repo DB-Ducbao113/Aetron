@@ -1,3 +1,5 @@
+> iOS-priority continuation: read docs/qa/pre_field_20261206/IOS_PRIORITY_EXECUTION.md. Independently reconciled History ranges, fresh onboarding Back/Skip and120-row volume usability. NewQA-013 Analytics date/footer andQA-014 OS-large-text overflows are confirmed; fixes/rebuilt-native retests pending. QA-011 iOS is being executed on installed6120610; candidate motion remains untouched/uninstalled. QA remains NOT READY.
+
 > Latest published continuation: native6120610 QA-010 direct keyboard+reopen PASS both platforms; QA-011 Android repeated confirm/cancel, delayed navigation,503queue+retry, UUID/relaunch/survivor custody PASS. Read QA011_ANDROID_NATIVE_REVIEW.md. iOS counterpart and remaining cases continue. Uncommitted candidate motion refinement is in progress; it is not yet a frozen/installed native runtime. QA-001 remainsOPEN, no physical results/release authorization.
 
 # Current continuation — reconciled 6 December 2026

@@ -4,7 +4,7 @@ Status: **IN PROGRESS; QA INCOMPLETE; PRE-FIELD GATE NOT PASSED**. Baseline0098f
 
 Only the present execution is counted. Historical research/simulator receipts are context, not fresh passes. Software QA is separate from the32 research requirements and measurement accuracy. See [resumption evidence](RESUMPTION_VERIFICATION.md) and [completion execution](COMPLETION_EXECUTION.md) for the executed scope. Evidence working directory: `/Users/baobungbu/.gemini/antigravity-cli/brain/cb8bb1ef-7ce9-4066-b023-9f4c571d6100/scratch/qa-evidence-20261206/`. Synthetic account/data only; no production deployment or production writes. Raw logs/trees and large JSON receipts are retained as gzip with original uncompressed hashes in evidence/manifest.json.
 
-Lab execution: **227/277 applicable environment-case pairs**; **222/227 passed/executed**; failures5; blocked2; unexecuted50. NOT_SUPPORTED1. Execution rate 81.95%; pass rate among executed 97.80%. Physical cases are reported separately. See EVIDENCE_RECONCILIATION_REVIEW.md for reviewed captures and non-promotions.
+Lab execution: **231/277 applicable environment-case pairs**; **223/231 passed/executed**; failures8; blocked2; unexecuted46. NOT_SUPPORTED1. Execution rate 83.39%; pass rate among executed 96.54%. Physical cases are reported separately. See EVIDENCE_RECONCILIATION_REVIEW.md for reviewed captures and non-promotions.
 
 |ID|Case; steps|Expected|iOS|Android/host|
 |---|---|---|---|---|
@@ -26,7 +26,7 @@ Lab execution: **227/277 applicable environment-case pairs**; **222/227 passed/e
 |AUTH-16|Delete synthetic account: Delete a disposable secondary account and attempt relogin|Only that account is deleted|NOT_TESTED|android: NOT_TESTED|
 |AUTH-17|Google cancellation: Open Google sign-in then cancel|Returns to usable signed-out form|PASS (FIN-IOS100..103; FIN-IOS102-google-system.tree)|android: BLOCKED (FIN-AND109-google-open; FIN-android-google-capability.json)|
 |ONB-01|Welcome sequence: Advance through all four welcome pages|Four distinct pages and Get started appear|PASS (ONB-01-welcome; ONB-02-welcome; ONB-03-welcome; ONB-04-welcome)|android: PASS (FIN-AND11..15)|
-|ONB-02|Welcome back/skip: Use Back then Skip during fresh onboarding|Navigation reaches intended setup once|NOT_TESTED|android: PASS (FIN-AND12..16)|
+|ONB-02|Welcome back/skip: Use Back then Skip during fresh onboarding|Navigation reaches intended setup once|PASS (REV-SE3-fresh-welcome-settled;REV-SE3-welcome-next-page2;REV-SE3-welcome-back-page1;REV-SE3-welcome-skip-setup-settled)|android: PASS (FIN-AND12..16)|
 |ONB-03|Empty athlete name: Continue with no name|At least two characters required|PASS (ONB-07-empty-name-validation)|android: PASS (FIN-AND17-name-empty)|
 |ONB-04|Valid athlete name: Enter Aetron QA and continue|Biometric setup displays the name|PASS (ONB-08-profile-setup)|android: PASS (FIN-AND18-profile-empty; FIN-AND20-profile-ready)|
 |ONB-05|Required profile: Submit blank weight, height and age|All required fields identified|PASS (ONB-09-profile-validation)|android: PASS (FIN-AND21-profile-required)|
@@ -42,15 +42,15 @@ Lab execution: **227/277 applicable environment-case pairs**; **222/227 passed/e
 |HIST-01|Empty History: Open History before saving workouts|No workouts recorded yet|PASS (HIST-01-empty)|android: PASS (FIN-AND27-new-empty-history)|
 |HIST-02|Saved list: Open History after saving all three activities|Own saved workouts appear once|PASS (HIST-21-list; AND-HIST20..22)|android: PASS (HIST-21-list; AND-HIST20..22)|
 |HIST-03|Activity filters: Select Walking, Running, Cycling and All filters|Only matching workouts appear|PASS (HIST-21..24; LIGHT-05-history)|android: PASS (AND-HIST20..22)|
-|HIST-04|History period ranges: Select implemented All/Week/Month/Year controls using dated fixtures, including an empty period|Correct period selection, eligible rows and empty state|NOT_TESTED|android: NOT_TESTED|
+|HIST-04|History period ranges: Select implemented All/Week/Month/Year controls using dated fixtures, including an empty period|Correct period selection, eligible rows and empty state|PASS (REV-IOS-volume-dated-fixture.json;REV-IOS-dated-all-sports-all/week/month/year;REV-IOS-dated-all-control-empty-month-cycling)|android: NOT_TESTED|
 |HIST-05|Details readback: Open each saved workout from History|Distance, activity and duration match saved record|NOT_TESTED|android: NOT_TESTED|
 |HIST-06|Details charts/splits: Scroll Details and interact with telemetry/splits|Supported values render; missing values remain unavailable|PASS (HIST05-IOS-details-top; HIST06-IOS-details-charts-splits; HIST08-IOS-before-isar.json)|android: NOT_TESTED|
 |HIST-07|Delete cancel: Choose delete workout then cancel|Workout remains|PASS (HIST-DELETE01..02)|android: PASS (IV-AND-QA011-{cancel-dialog,rapid-cancel-after,rapid-cancel-receipt})|
 |HIST-08|Delete saved workout: Delete a disposable saved workout; relaunch|That workout disappears locally and remotely|NOT_TESTED|android: PASS (IV-AND-QA011-{repeat-confirm-receipt,navigation-receipt,offline-failure-receipt,retry-receipt,survivor-receipt})|
 |STATS-01|Empty statistics: Open Analytics on fresh account|No workouts in this period|PASS (STATS-01-empty)|android: PASS (FIN-AND28-new-empty-stats)|
-|STATS-02|Week statistics: Open This Week after saves|Total agrees with canonical eligible saved workouts|PASS (RESUME-IOS25-stats-week; RESUME-IOS28-stats-telemetry; RESUME-stats-oracle.json)|android: NOT_TESTED|
+|STATS-02|Week statistics: Open This Week after saves|Total agrees with canonical eligible saved workouts|FAIL (REV-IOS-volume-dates-vs-created.json;REV-IOS-volume-analytics-initial)|android: NOT_TESTED|
 |STATS-03|Month statistics: Open This Month after saves|Correct period total and chart|PASS (RESUME-IOS26-stats-month; RESUME-IOS28-stats-telemetry; RESUME-stats-oracle.json)|android: NOT_TESTED|
-|STATS-04|Year statistics: Open This Year after saves|Correct period total and chart|PASS (RESUME-IOS27-stats-year; RESUME-IOS28-stats-telemetry; RESUME-stats-oracle.json)|android: NOT_TESTED|
+|STATS-04|Year statistics: Open This Year after saves|Correct period total and chart|FAIL (REV-IOS-volume-dates-vs-created.json;REV-IOS-volume-analytics-year)|android: NOT_TESTED|
 |STATS-05|Chart exploration: Tap supported chart positions and change period|Chart/tooltip responds without crash|PASS (STATS05-IOS-{week,month,year}-chart-tap)|android: NOT_TESTED|
 |STATS-06|Personal records: Open records/trophy content after saves|Records use saved activity metrics|PASS (STATS06-IOS-personal-bests; HIST08-IOS-before-isar.json)|android: NOT_TESTED|
 |MAP-01|Live route: Record moving synthetic GPS route|Admitted route renders without duplicate chord|PASS (REC-W07-paused.png)|android: PASS (FIN-AND78..82; FIN-android-offline-running-*)|
@@ -103,13 +103,13 @@ Lab execution: **227/277 applicable environment-case pairs**; **222/227 passed/e
 |UI-02|Light core screens: Inspect actual light counterparts|Readable content, controls and layout|PASS (UI02-IOS-{home,record,history,details,analytics,profile,settings})|android: FAIL (UI02-AND-{home,history,record,analytics,profile})|
 |UI-03|Loading/error/empty: Apply backend delay/outage on main data screens|Loading, error, empty and retry are coherent|NOT_TESTED|android: NOT_TESTED|
 |UI-04|Small display: Run core flows on small supported simulator/emulator|No clipped core controls or horizontal overflow|NOT_TESTED|android: NOT_TESTED|
-|UI-05|Large text: Enable OS large text and inspect core screens|Essential actions remain usable|NOT_TESTED|android: NOT_TESTED|
+|UI-05|Large text: Enable OS large text and inspect core screens|Essential actions remain usable|FAIL (REV-IOS-large-text-setting.json; REV-IOS-large-text-home; REV-IOS-large-text-details; REV-IOS-large-text-analytics)|android: NOT_TESTED|
 |UI-06|Live accessibility values: Inspect runtime accessibility tree for compact/expanded/paused live metrics|Metric labels include values/units; controls named|PASS (QA002-03-live-accessibility.tree; QA002-04-large-accessibility.tree; QA002-05-paused-accessibility.tree)|android: PASS (AND-RUN04..06; AND-RAPID02)|
 |UI-07|Unavailable metrics: Record native-only spans without moving-duration support|Unavailable pace/energy shown as unavailable, not confirmed zero|PASS (UI07-IOS-running-unavailable-live; UI07-IOS-running-unavailable-summary)|android: PASS (RECR05-AND-running-rapid-controls; UI07-AND-running-unavailable-summary)|
 |PERF-01|Cold start measurement: Measure launch to usable app in identified build|Measured result retained; debug scope declared|PASS (FIN-ios-cold-launch.json; FIN-IOS87)|android: PASS (FIN-android-cold-launch.json; FIN-AND98)|
 |PERF-02|Repeated navigation: Rapidly switch supported tabs twenty times|No unexplained crash or duplicate navigation|PASS (FIN-IOS137; FIN-ios-navigation20.json)|android: NOT_TESTED|
 |PERF-03|Sustained recording: Record for at least five minutes in simulator|Metrics/save remain usable; duration documented|PASS (REC-W12-summary)|android: PASS (RESUME-AND-cycle-clock.json; RESUME-AND39-offline-summary; RESUME-AND-offline-reconnect-custody.json)|
-|PERF-04|Large history: Seed isolated account with synthetic volume and explore list/charts|Loading and scrolling remain usable; volume documented|NOT_TESTED|android: NOT_TESTED|
+|PERF-04|Large history: Seed isolated account with synthetic volume and explore list/charts|Loading and scrolling remain usable; volume documented|PASS (REV-IOS-volume-dated-fixture.json;REV-IOS-volume-verified-all120-before-scroll;REV-IOS-volume-scroll-4/8/12;REV-IOS-volume-analytics-initial/year/year-scrolled;REV-IOS-volume-navigation-timings.json)|android: NOT_TESTED|
 |SEC-01|Anonymous API: Read/write protected workout/profile endpoints without session|No protected data returned or mutated|—|host: PASS (security-http-results.json)|
 |SEC-02|Cross-user read: UserB requests userA workout/profile IDs|No data disclosure|—|host: PASS (security-http-results.json)|
 |SEC-03|Cross-user write: UserB mutates userA workout/profile/raw IDs|No unauthorized mutation|—|host: PASS (security-http-results.json)|
