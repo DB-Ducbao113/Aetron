@@ -4,7 +4,7 @@ Status: **IN PROGRESS; QA INCOMPLETE; PRE-FIELD GATE NOT PASSED**. Baseline0098f
 
 Only the present execution is counted. Historical research/simulator receipts are context, not fresh passes. Software QA is separate from the32 research requirements and measurement accuracy. See [resumption evidence](RESUMPTION_VERIFICATION.md) and [completion execution](COMPLETION_EXECUTION.md) for the executed scope. Evidence working directory: `/Users/baobungbu/.gemini/antigravity-cli/brain/cb8bb1ef-7ce9-4066-b023-9f4c571d6100/scratch/qa-evidence-20261206/`. Synthetic account/data only; no production deployment or production writes. Raw logs/trees and large JSON receipts are retained as gzip with original uncompressed hashes in evidence/manifest.json.
 
-Lab execution: **231/277 applicable environment-case pairs**; **223/231 passed/executed**; failures8; blocked2; unexecuted46. NOT_SUPPORTED1. Execution rate 83.39%; pass rate among executed 96.54%. Physical cases are reported separately. See EVIDENCE_RECONCILIATION_REVIEW.md for reviewed captures and non-promotions.
+Lab execution: **232/277 applicable environment-case pairs**; **224/232 passed/executed**; failures8; blocked2; unexecuted45. NOT_SUPPORTED1. Execution rate 83.75%; pass rate among executed 96.55%. Physical cases are reported separately. See EVIDENCE_RECONCILIATION_REVIEW.md for reviewed captures and non-promotions.
 
 |ID|Case; steps|Expected|iOS|Android/host|
 |---|---|---|---|---|
@@ -26,7 +26,7 @@ Lab execution: **231/277 applicable environment-case pairs**; **223/231 passed/e
 |AUTH-16|Delete synthetic account: Delete a disposable secondary account and attempt relogin|Only that account is deleted|NOT_TESTED|android: NOT_TESTED|
 |AUTH-17|Google cancellation: Open Google sign-in then cancel|Returns to usable signed-out form|PASS (FIN-IOS100..103; FIN-IOS102-google-system.tree)|android: BLOCKED (FIN-AND109-google-open; FIN-android-google-capability.json)|
 |ONB-01|Welcome sequence: Advance through all four welcome pages|Four distinct pages and Get started appear|PASS (ONB-01-welcome; ONB-02-welcome; ONB-03-welcome; ONB-04-welcome)|android: PASS (FIN-AND11..15)|
-|ONB-02|Welcome back/skip: Use Back then Skip during fresh onboarding|Navigation reaches intended setup once|PASS (REV-SE3-fresh-welcome-settled;REV-SE3-welcome-next-page2;REV-SE3-welcome-back-page1;REV-SE3-welcome-skip-setup-settled)|android: PASS (FIN-AND12..16)|
+|ONB-02|Welcome back/skip: Use Back then Skip during fresh onboarding|Navigation reaches intended setup once|PASS (IOSP-ONB-provenance.json; IOSP-ONB-welcome-page1; IOSP-ONB-next-page2; IOSP-ONB-back-page1; IOSP-ONB-skip-setup-settled)|android: PASS (FIN-AND12..16)|
 |ONB-03|Empty athlete name: Continue with no name|At least two characters required|PASS (ONB-07-empty-name-validation)|android: PASS (FIN-AND17-name-empty)|
 |ONB-04|Valid athlete name: Enter Aetron QA and continue|Biometric setup displays the name|PASS (ONB-08-profile-setup)|android: PASS (FIN-AND18-profile-empty; FIN-AND20-profile-ready)|
 |ONB-05|Required profile: Submit blank weight, height and age|All required fields identified|PASS (ONB-09-profile-validation)|android: PASS (FIN-AND21-profile-required)|
@@ -46,7 +46,7 @@ Lab execution: **231/277 applicable environment-case pairs**; **223/231 passed/e
 |HIST-05|Details readback: Open each saved workout from History|Distance, activity and duration match saved record|NOT_TESTED|android: NOT_TESTED|
 |HIST-06|Details charts/splits: Scroll Details and interact with telemetry/splits|Supported values render; missing values remain unavailable|PASS (HIST05-IOS-details-top; HIST06-IOS-details-charts-splits; HIST08-IOS-before-isar.json)|android: NOT_TESTED|
 |HIST-07|Delete cancel: Choose delete workout then cancel|Workout remains|PASS (HIST-DELETE01..02)|android: PASS (IV-AND-QA011-{cancel-dialog,rapid-cancel-after,rapid-cancel-receipt})|
-|HIST-08|Delete saved workout: Delete a disposable saved workout; relaunch|That workout disappears locally and remotely|NOT_TESTED|android: PASS (IV-AND-QA011-{repeat-confirm-receipt,navigation-receipt,offline-failure-receipt,retry-receipt,survivor-receipt})|
+|HIST-08|Delete saved workout: Delete a disposable saved workout; relaunch|That workout disappears locally and remotely|PASS (IOSP-qa011-{cancel,repeat,delay,offline,relaunch,final}-check.json; matching screenshots/fulltrees; Isar/SQLite receipts)|android: PASS (IV-AND-QA011-{repeat-confirm-receipt,navigation-receipt,offline-failure-receipt,retry-receipt,survivor-receipt})|
 |STATS-01|Empty statistics: Open Analytics on fresh account|No workouts in this period|PASS (STATS-01-empty)|android: PASS (FIN-AND28-new-empty-stats)|
 |STATS-02|Week statistics: Open This Week after saves|Total agrees with canonical eligible saved workouts|FAIL (REV-IOS-volume-dates-vs-created.json;REV-IOS-volume-analytics-initial)|android: NOT_TESTED|
 |STATS-03|Month statistics: Open This Month after saves|Correct period total and chart|PASS (RESUME-IOS26-stats-month; RESUME-IOS28-stats-telemetry; RESUME-stats-oracle.json)|android: NOT_TESTED|

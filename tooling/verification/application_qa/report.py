@@ -292,14 +292,15 @@ def render():
     (OUT/'BUG_REGISTER.md').write_text('# Bug register\n\n'+scope+(OUT/'DEFECT_DETAILS.md').read_text())
     (OUT/'REGRESSION_TEST_REPORT.md').write_text('# Regression execution\n\n'+scope+
       '|Check|Actual result|Evidence|\n|---|---|---|\n'
-      '|QA-011 source checkpoint latest standard|1161 PASS /6 SKIP /0 FAIL;34 relatedPASS; analyzer0; native6120610 retest pending|QA011_INDEPENDENT_VERIFICATION.md|\n'
+      '|iOS UI correction source6140ec60|1188 PASS /6 SKIP /0 FAIL; independent22Analytics/63relatedPASS; analyzer0; Simulator6120612built, nativeUIretetpending|IOS_PRIORITY_EXECUTION.md; evidence/IOSP-standard-1188.log.gz|\n'
+      '|Prior QA-011 source regression|1161 PASS /6 SKIP /0 FAIL;34 relatedPASS; analyzer0; native6120610 now scopedPASS both platforms|QA011_INDEPENDENT_VERIFICATION.md|\n'
       '|Keyboard inset correction|1157 PASS /6 SKIP /0 FAIL; native direct-minute completion pending|FIN-qa010-flutter-standard.log; COMPLETION_EXECUTION.md|\n'
       '|Real-clock selected native controls|12 synthetic combinations;1 Flutter test PASS;13 real canonical checks PASS; analyzer0|FIN-native-custody-controls.json; FIN-native-controls-worker.log; FIN-qa009-analyze.log|\n'
       '|Strict historical WP14 baseline/candidate|Contract32PASS/6FAIL; future19PASS/2FAIL; service15PASS/2FAIL; identical failures on cleanf04 and candidate|FIN-qa009-baseline-contract.log; FIN-qa009-wp14-contract-pinned.log; FIN-qa009-wp14-baseline-comparison.json|\n'
       '|Resumed targeted verification|11 copied-Isar reads PASS; avatar security3 PASS; helper analyzer0; legacy output unchanged|RESUME-*-workouts.json; RESUME-*-raw.json; RESUME-legacy-snapshot.log; RESUME-avatar-security.log; RESUMPTION_VERIFICATION.md|\n'
       '|All Flutter, including external-data|1130 PASS /25 SKIP /27 FAIL; exit1|logs/flutter-baseline.log; automated-baseline-failures.json|\n'
       '|Standard Flutter excluding declared external-data|1129 PASS /6 SKIP /0 FAIL; exit0|logs/flutter-standard-baseline.log|\n'
-      '|Latest standard Flutter|1147 PASS /6 SKIP /0 FAIL; exit0|logs/flutter-standard-qa006.log|\n'
+      '|Historical QA006 standard Flutter|1147 PASS /6 SKIP /0 FAIL; exit0|logs/flutter-standard-qa006.log|\n'
       '|Calendar related regression|21 PASS /0 FAIL; component/platform-layout layer|logs/qa006-related-regression.log|\n'
       '|Recovery/goal related regression|106 PASS /0 FAIL; exit0|logs/qa004-qa005-expanded-final.log|\n'
       '|Native boundary regression|46 PASS /0 FAIL; host layer|logs/native-boundary-regression.log|\n'

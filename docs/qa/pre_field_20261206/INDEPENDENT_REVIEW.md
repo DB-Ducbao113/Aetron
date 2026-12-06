@@ -30,3 +30,13 @@ Independent source/test APPROVE: Calendar omitted only when callback absent; sup
 ## QA-010 keyboard inset correction
 
 Independent qa_increment_review verdict APPROVE for the two-file diff onf70251f0; no findings. Stable Padding preserves element ancestry while retaining zero/positive inset geometry and respectViewInsets=false. The regression observes the original lost-client failure without reopening input. Reviewer reconciled targeted16PASS, standard1157PASS/6SKIP/0FAIL, analyzer0 and scoped diff check. Native runtime verification remains separate.
+
+
+## iOS priority checkpoint independent reviews
+
+- QA013 original69297c0e (integratedee58f130): APPROVE, no findings. Clean pinned reviewer checkout independently ran22AnalyticswidgetPASS/0FAIL, targetedanalyzer0issues, diffcheck0. Source groups by localstartedAt and labels selectedperiod; no measurement/filter/total change. Logs IOSP-qa013-independent-{widget,analyze}.log.gz.
+- QA014 originalee8e792a plus5f063ddf (integrated46e5b36e/6140ec60): APPROVE, no blockingfindings. Separate reviewer independently ran63relatedwidgetPASS/0FAIL, analyzer0, diffcheck0; formattingfollowup is whitespaceonly. Scaling stays enabled. Logs IOSP-qa014-independent-{widget,analyze}.log.gz. NativeUIretets still pending.
+- QA011 iOS6120610/source56656bb2: scopedAPPROVE after actualscreenshots/fulltrees, SQLite and independentrecomputation of sixstablecustody stages. Three exactfixtureUUIDs removed,142survivinglocal14-fieldexports/152remotecomplete rows equal baseline survivors; originaluser1 twelve rows/rawcount dictionaries unchanged. Automaticnativequeue retry drained before explicitrefresh. CompleteIsarserialization and native-local-store exceptions notclaimed. Prior unstablecomparisons/harnessfailures excluded and disclosed in IOS_PRIORITY_EXECUTION.md.
+- ONB02 freshrerun6120610: APPROVE. Independentvisual/tree review of fiveIOSP-ONBframes, tenfilehashes and explicitUDID28358169; samePID86744,375×667trees/750×1334PNGs.01→02→01→Skip→loading→initialsetup verified. Supersedes ambiguousREV-SE3devicebinding; profilecompletion/small-displayfullflow remain separate.
+
+Integrated standardFlutter1188PASS/6SKIP/0FAIL, analyzer0, DebugSimulator6120612buildexit0. Manifest1887/1887path/hashchecksPASS at checkpoint; no physical/release/scientificacceptance.

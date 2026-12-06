@@ -34,3 +34,21 @@ QA-013 and QA-014 are recorded immediately in `DEFECT_DETAILS.md`. Bounded fixes
 Baseline227/277 becomes **231/277 executed;223 PASS,8 FAIL,2 BLOCKED,44 NOT_TESTED**. Four previously unexecuted pairs gained results:three PASS and one FAIL; two earlier single-day PASS results became FAIL after stronger dated-fixture coverage. iOS is110/126 executed:107 PASS,3 FAIL,16 NOT_TESTED. No new denominator or physical result was introduced.
 
 The report generator completed exit0. All1,780 curated manifest entries passed path/SHA256 checks, including43 evidence entries curated for this checkpoint. The independent reviewer accepted the three scoped PASS results, confirmed the three FAIL results and rejected the incomplete/incorrect helper claims. No Flutter application suite was rerun for this evidence-only checkpoint. Code corrections and remaining native execution continue; this checkpoint does not conclude QA.
+
+
+## QA-011 iOS native completion and source corrections
+
+Fresh6120610 native execution and independent evidence review scopedAPPROVE: rapidCancel/staleConfirm/repeatedConfirm,8second gatewaydelay with Back→Profile preserved, real503queued deletion, process restart and native scheduled retry after networkrestoration. Three exact fixtureUUIDs removed; two deletioncontrols retained. Final142local exported records (14selected fields including metrics/audit/sync/rawcounts) equal surviving baseline exports;152complete remote rows equal surviving baseline fullrows. Originaluser1 twelve complete rows retain SHA256a251f74668a1965d54e00ceea1a7f0b598281d3ec0aaeebdb452116bd41c292e. RawGPS/step count dictionaries unchanged. Complete localIsarserialization and native local-store exception handling are not claimed.
+
+Evidence: IOSP-qa011-{cancel,repeat,delay,offline,relaunch,final}-check.json; screenshot/fulltree sets, copiedIsar exports/SQLite tombstones and privately retained remote fullrows. Initial145local/155remote become142/152. Remote503 records one attempt1/PostgrestException deletiontombstone with30second backoff, survives relaunch, then drains automatically; no hostdispatch or manualrefresh is credited.
+
+Harness failures are retained and excluded from productPASS: stalecompiled driver lackedrapid_tap; freshdriver recompiled. A375×667 input attempt used a helper fallback402×874 and failedkeyboardfocus; actualMainWindow parsing fixed and checked against both dimensions. Earlyglobal comparisons found an unrelated preexisting liveCycling writer onA7CBDD3D (historical helper usedFE4 screenshotconstant); both isolatedsmallapp databases were preserved, actualA7writer stopped withcheckpointretained and stablebaseline/retests repeated. No reset/clear/restore or routejob drain occurred.
+
+Sourcecorrections6140ec60 contain reviewedQA013/QA014 only plus the previously publishedAndroiddock layout. StandardFlutter1188PASS/6SKIP/0FAIL exit0; analyzer0issues exit0; SimulatorDebug6120612 buildexit0 (CocoaPods/SPMversionwarnings retained privately). Both independent source reviewsAPPROVE (22Analytics/63relatedPASS). Rawlogs are curated in evidence/IOSP-*.log.gz; source/artifact hashes in IOSP-build-6120612-provenance.json.gz. UIcases stayFAIL until nativeverification.
+
+Currentlab232/277 executed:224PASS,8FAIL,2BLOCKED,43NOT_TESTED; iOS111/126executed:108PASS/3FAIL/15NOT_TESTED. QA001OPEN; physical16NOT_TESTED.
+
+
+### Fresh onboarding provenance correction
+
+The earlier REV-SE3 images and trees lacked an explicit per-capture device binding; the historical helper usedFE4 while its daemon destination wasA7. Its visual evidence was therefore superseded rather than assumed. The executor created a new isolated375×667simulator28358169-E72C-4403-9DE4-6CB78C3DDB89, installed the preserved6120610 artifact (same executableSHA256d31ff8e5), trusted the localQA rootCA and used a newdisposableowner. Every IOSP-ONB capture passes that exactUDID to simctl, records matching375×667tree/750×1334PNG dimensions and the sameappPID. Native sequence01→02→01→Skip→loading→initialbiometriccalibration is now verified. Initial helper assertions ran during loading or expectedContinue rather than the implementedSaveprofile form; those attempts are retained and not product failures. No existing environment was reset.

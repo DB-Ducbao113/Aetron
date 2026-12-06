@@ -74,33 +74,46 @@
     "candidate_motion_installed": false,
     "lab": {
       "counts": {
-        "PASS": 223,
-        "NOT_TESTED": 44,
+        "PASS": 224,
+        "NOT_TESTED": 43,
         "BLOCKED": 2,
         "FAIL": 8,
         "NOT_SUPPORTED": 1
       },
       "applicable": 277,
-      "executed": 231,
-      "passed": 223,
+      "executed": 232,
+      "passed": 224,
       "failed": 8,
       "blocked": 2,
-      "unexecuted": 46
+      "unexecuted": 45
     },
     "ios": {
       "counts": {
-        "PASS": 107,
-        "NOT_TESTED": 16,
+        "PASS": 108,
+        "NOT_TESTED": 15,
         "FAIL": 3
       },
       "applicable": 126,
-      "executed": 110,
-      "passed": 107,
+      "executed": 111,
+      "passed": 108,
       "failed": 3,
       "blocked": 0,
-      "unexecuted": 16
+      "unexecuted": 15
     },
     "report": "IOS_PRIORITY_EXECUTION.md",
-    "note": "Earlier build fields retained as historical; per-case provenance is authoritative."
+    "note": "Earlier build fields retained as historical; per-case provenance is authoritative.",
+    "qa011_scoped_native_pass": true
+  },
+  "ios_ui_candidate": {
+    "source": "6140ec609f81f069b9245dd394d29db86823aa3e",
+    "build": "6120612",
+    "fingerprint": "77c28430cf6ebea5dae1db411fb5fc52e6c88ff2971db29c1f9506ee944f28e1",
+    "standard_pass": 1188,
+    "standard_skip": 6,
+    "standard_fail": 0,
+    "analyzer_issues": 0,
+    "simulator_build_exit": 0,
+    "installed_for_ui_retest": false,
+    "motion_candidate_included": false
   }
 }

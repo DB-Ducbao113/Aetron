@@ -455,10 +455,23 @@
       },
       "ios": {
         "status": "PASS",
-        "evidence": "REV-SE3-fresh-welcome-settled;REV-SE3-welcome-next-page2;REV-SE3-welcome-back-page1;REV-SE3-welcome-skip-setup-settled",
-        "note": "NewdedicatediPhoneSE3A7CBDD3D source6120610,controlledemptyownerC. NativeNext01→02,Back02→01,Skip→initialbiometricsetup once. ExistingPro/SE3environmentsunchanged. Independently reviewed screenshots and complete trees; evidence reconciliation, not a fresh execution.",
-        "build": "1.0.1(6120610), source56656bb2"
+        "build": "1.0.1(6120610), source56656bb2",
+        "evidence": "IOSP-ONB-provenance.json; IOSP-ONB-welcome-page1; IOSP-ONB-next-page2; IOSP-ONB-back-page1; IOSP-ONB-skip-setup-settled",
+        "note": "Fresh dedicated375x667sim28358169; explicit screenshotUDID and sameappPID/hash for every capture. Actual01→02→01→Skip→loading→Initialbiometriccalibration form once. Prior ambiguousREV-SE3capturebinding superseded; prematureloading/Continueassertions excluded."
       }
+    },
+    "result_history": {
+      "ios": [
+        {
+          "result": {
+            "status": "PASS",
+            "evidence": "REV-SE3-fresh-welcome-settled;REV-SE3-welcome-next-page2;REV-SE3-welcome-back-page1;REV-SE3-welcome-skip-setup-settled",
+            "note": "NewdedicatediPhoneSE3A7CBDD3D source6120610,controlledemptyownerC. NativeNext01→02,Back02→01,Skip→initialbiometricsetup once. ExistingPro/SE3environmentsunchanged. Independently reviewed screenshots and complete trees; evidence reconciliation, not a fresh execution.",
+            "build": "1.0.1(6120610), source56656bb2"
+          },
+          "superseded_reason": "Earlier screenshotUDID not explicit; replaced by fresh explicitly bound native rerun"
+        }
+      ]
     }
   },
   {
@@ -921,6 +934,12 @@
         "build": "1.0.1(6120610)",
         "evidence": "IV-AND-QA011-{repeat-confirm-receipt,navigation-receipt,offline-failure-receipt,retry-receipt,survivor-receipt}",
         "note": "Three disposable deletion-only synthetic targets removed exactly locally/remotely; process restart retained deletions; all surviving fullrecords/rows unchanged, originaluser1 twelve preserved. Selected data are setup fixtures, not recorded accuracy trials."
+      },
+      "ios": {
+        "build": "1.0.1(6120610), source56656bb2",
+        "evidence": "IOSP-qa011-{cancel,repeat,delay,offline,relaunch,final}-check.json; matching screenshots/fulltrees; Isar/SQLite receipts",
+        "note": "Native6120610 rapid Cancel/staleConfirm/repeatedConfirm,8s late navigation,real503queue/relaunch/retry. Exactly3fixtureUUIDs removed;142local exported metrics/audit projections and152remote fullrow survivors and originaluser1 twelve rows unchanged; raw GPS/step counts unchanged. No physical or local-corruption claim.",
+        "status": "PASS"
       }
     }
   },
