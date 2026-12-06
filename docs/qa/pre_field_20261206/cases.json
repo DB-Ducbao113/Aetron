@@ -903,6 +903,12 @@
         "build": "1.0.1(6120609)",
         "evidence": "HIST05-IOS-details-top; HIST06-IOS-details-charts-splits; HIST08-IOS-before-isar.json",
         "note": "Cycling telemetry/single split render0.04km/36s/3.6kmh, agreeing with saved0.036212586626434km/36s/3.59331069060536kmh. Unsupported calories/stationary remain --. Scope one supported split, not a many-split chart."
+      },
+      "android": {
+        "status": "PASS",
+        "build": "1.0.1(6120611), Android35 emulator-5580",
+        "evidence": "ANDW2-20261206-HIST05-running1611-details.xml/png, XML SHA256 76b4ad1b5bea960642984f34423a39286fcce72b025b063ea2cd6aa4c111d046; ANDW2-20261206-HIST06-running1611-splits-0.xml/png, XML SHA256 b136480a82dca5111395cf2402915760a83400805de440268a8851c71903d20c",
+        "note": "Native Running Details at local16:11 displayed0.06km and1m51s; independent read-only QA-owner DB row started09:11:10Z has0.058621101km and111s, consistent with two-decimal rounding. Scrolled native split displays0.06km/1m51s and supported pace; unsupported Calories and Moving Pace remain --. Scope is one actual supported split, not a claim of multi-split charts or physical accuracy."
       }
     }
   },
