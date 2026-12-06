@@ -1,3 +1,5 @@
+> Latest published continuation: native6120610 QA-010 direct keyboard+reopen PASS both platforms; QA-011 Android repeated confirm/cancel, delayed navigation,503queue+retry, UUID/relaunch/survivor custody PASS. Read QA011_ANDROID_NATIVE_REVIEW.md. iOS counterpart and remaining cases continue. Uncommitted candidate motion refinement is in progress; it is not yet a frozen/installed native runtime. QA-001 remainsOPEN, no physical results/release authorization.
+
 # Current continuation — reconciled 6 December 2026
 
 QA remains IN PROGRESS / PRE-FIELD NOT READY. Read docs/qa/pre_field_20261206/EVIDENCE_RECONCILIATION_REVIEW.md and cases.json before new execution. Relocated worktree verified at `/Users/baobungbu/.gemini/antigravity-cli/brain/cb8bb1ef-7ce9-4066-b023-9f4c571d6100/scratch/aetron-qa-worktree`; private evidence is its sibling `qa-evidence-20261206`. Cleanly integrated remote56656bb2; original ekf/uncommitted files preserved. No reset/clear/restore performed. Pre-continuation database/app snapshots retained privately.

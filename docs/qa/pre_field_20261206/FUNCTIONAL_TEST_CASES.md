@@ -4,7 +4,7 @@ Status: **IN PROGRESS; QA INCOMPLETE; PRE-FIELD GATE NOT PASSED**. Baseline0098f
 
 Only the present execution is counted. Historical research/simulator receipts are context, not fresh passes. Software QA is separate from the32 research requirements and measurement accuracy. See [resumption evidence](RESUMPTION_VERIFICATION.md) and [completion execution](COMPLETION_EXECUTION.md) for the executed scope. Evidence working directory: `/Users/baobungbu/.gemini/antigravity-cli/brain/cb8bb1ef-7ce9-4066-b023-9f4c571d6100/scratch/qa-evidence-20261206/`. Synthetic account/data only; no production deployment or production writes. Raw logs/trees and large JSON receipts are retained as gzip with original uncompressed hashes in evidence/manifest.json.
 
-Lab execution: **223/277 applicable environment-case pairs**; **217/223 passed/executed**; failures6; blocked2; unexecuted54. NOT_SUPPORTED1. Execution rate 80.51%; pass rate among executed 97.31%. Physical cases are reported separately. See EVIDENCE_RECONCILIATION_REVIEW.md for reviewed captures and non-promotions.
+Lab execution: **227/277 applicable environment-case pairs**; **222/227 passed/executed**; failures5; blocked2; unexecuted50. NOT_SUPPORTED1. Execution rate 81.95%; pass rate among executed 97.80%. Physical cases are reported separately. See EVIDENCE_RECONCILIATION_REVIEW.md for reviewed captures and non-promotions.
 
 |ID|Case; steps|Expected|iOS|Android/host|
 |---|---|---|---|---|
@@ -45,8 +45,8 @@ Lab execution: **223/277 applicable environment-case pairs**; **217/223 passed/e
 |HIST-04|History period ranges: Select implemented All/Week/Month/Year controls using dated fixtures, including an empty period|Correct period selection, eligible rows and empty state|NOT_TESTED|android: NOT_TESTED|
 |HIST-05|Details readback: Open each saved workout from History|Distance, activity and duration match saved record|NOT_TESTED|android: NOT_TESTED|
 |HIST-06|Details charts/splits: Scroll Details and interact with telemetry/splits|Supported values render; missing values remain unavailable|PASS (HIST05-IOS-details-top; HIST06-IOS-details-charts-splits; HIST08-IOS-before-isar.json)|android: NOT_TESTED|
-|HIST-07|Delete cancel: Choose delete workout then cancel|Workout remains|PASS (HIST-DELETE01..02)|android: NOT_TESTED|
-|HIST-08|Delete saved workout: Delete a disposable saved workout; relaunch|That workout disappears locally and remotely|NOT_TESTED|android: NOT_TESTED|
+|HIST-07|Delete cancel: Choose delete workout then cancel|Workout remains|PASS (HIST-DELETE01..02)|android: PASS (IV-AND-QA011-{cancel-dialog,rapid-cancel-after,rapid-cancel-receipt})|
+|HIST-08|Delete saved workout: Delete a disposable saved workout; relaunch|That workout disappears locally and remotely|NOT_TESTED|android: PASS (IV-AND-QA011-{repeat-confirm-receipt,navigation-receipt,offline-failure-receipt,retry-receipt,survivor-receipt})|
 |STATS-01|Empty statistics: Open Analytics on fresh account|No workouts in this period|PASS (STATS-01-empty)|android: PASS (FIN-AND28-new-empty-stats)|
 |STATS-02|Week statistics: Open This Week after saves|Total agrees with canonical eligible saved workouts|PASS (RESUME-IOS25-stats-week; RESUME-IOS28-stats-telemetry; RESUME-stats-oracle.json)|android: NOT_TESTED|
 |STATS-03|Month statistics: Open This Month after saves|Correct period total and chart|PASS (RESUME-IOS26-stats-month; RESUME-IOS28-stats-telemetry; RESUME-stats-oracle.json)|android: NOT_TESTED|
@@ -74,7 +74,7 @@ Lab execution: **223/277 applicable environment-case pairs**; **217/223 passed/e
 |SET-04|English and Vietnamese: Choose both supported languages|Core screens and selectors update|PASS (SET04-IOS-en-settings; SET04-IOS-vi-{settings,profile,home,history,analytics,analytics-month}; FIN-IOS138-record-selector-vi; SET04-IOS-en-restored)|android: NOT_TESTED (AND-SET05-vietnamese; AND-REC01-activity)|
 |SET-05|Notification master: Toggle master reminder preference|Dependents enable/disable consistently|PASS (NOTIF-23..26)|android: PASS (FIN-AND123..124)|
 |SET-06|Reminder schedule: Enable workout reminders and set time|Schedule persists and matches selected time|PASS (NOTIF-27..28; NOTIF-35-time-readback.tree)|android: PASS (FIN-AND-SET11-reminders-0930; FIN-AND-SET11-reopened-0930; FIN-AND-SET06-reminders)|
-|SET-07|Quiet hours: Enable quiet mode and change start/end|Quiet-window settings persist|PASS (NOTIF-30..34)|android: NOT_TESTED|
+|SET-07|Quiet hours: Enable quiet mode and change start/end|Quiet-window settings persist|PASS (NOTIF-30..34)|android: PASS (FIN-AND-SET07-quiet-hours; IV-AND-SET07-{before-1800-0800,reopened-2000-0800,persistence-receipt})|
 |SET-08|Clear cache: Tap Clear cache; relaunch and inspect retained workouts, including an unsynced save|Usable app; unsynced workouts preserved|PASS (FIN-IOS83..85; FIN-ios-offline-cache-custody.json; FIN-ios-cache-verified-*)|android: PASS (RESUME-AND43..48; RESUME-AND-cache-custody.json)|
 |SET-09|Privacy: Open and scroll Privacy policy|Legal content and Back work|PASS (RESUME-IOS45..46; RESUME-IOS49..50)|android: PASS (RESUME-AND52..53)|
 |SET-10|Terms: Open and scroll Terms of service|Legal content and Back work|PASS (RESUME-IOS47..48)|android: PASS (RESUME-AND54..55)|
@@ -167,4 +167,4 @@ Lab execution: **223/277 applicable environment-case pairs**; **217/223 passed/e
 |ANTI-14|Actual native counter accuracy and recovery: Collect independently counted physical trials; retain placement, duration, native streams and footfalls|False steps/min, false metres, trial failure percentage, genuine error/retention and recovery measured independently|—|physical_ios: NOT_TESTED; physical_android: NOT_TESTED|
 |HIST-09|Calendar action: Tap the exposed top-right Calendar action in History|Exposed action operates or is omitted when unavailable|PASS (QA006-IOS02-history; QA006-IOS03-filter)|android: PASS (QA006-AND02-history; QA006-AND03-filter)|
 |STATS-07|Short and zero-distance session narrative: Save a zero/short-distance workout; open Analytics in both languages and periods|A non-empty saved-session cohort is not described as empty; unavailable distance is not narrated as measured zero|PASS (FIN-IOS124..126; FIN-IOS131..133)|android: FAIL (FIN-AND94..97)|
-|SET-11|Direct time keyboard entry: Open reminder time; focus hour; type09 then minute30; confirm and reopen|IME connection survives opening keyboard;09:30 persists|NOT_TESTED|android: FAIL (FIN-AND125..138; FIN-qa010-keyboard-red.log)|
+|SET-11|Direct time keyboard entry: Open reminder time; focus hour; type09 then minute30; confirm and reopen|IME connection survives opening keyboard;09:30 persists|PASS (CONT-QA010-IOS-actions; CONT-QA010-IOS-{changed-0,changed-1,changed-reopened,restored-0,restored-1,restored-reopened})|android: PASS (IV-AND-QA010-{soft-0845,soft-minute3-connected,soft-minute30-complete,soft-reopened-0930,soft-input-receipt})|

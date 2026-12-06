@@ -11777,5 +11777,936 @@
     "uncompressed_sha256": "fdd55948b92104e0bd36cda5e27bb947d6201a2f87908ea6bc133d0b6e787f1b",
     "compression": "gzip",
     "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "CONT-QA010-IOS-actions.json.gz",
+    "sha256": "6e04712369ab6252190940106976966f2b84fbfca9b10f98af305bab35386a12",
+    "bytes": 367,
+    "uncompressed_sha256": "af637123e54659267741def2751102a0f92b0a8873d25b797643ec4efa6f536e",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "CONT-QA010-IOS-changed-0.jpg",
+    "sha256": "ca023d74f774fa88f7935d291dbb8ed740c9c384e41d45dc1678c499fc299ceb",
+    "original_png_sha256": "c50aa8904bc59a6a685ca9fdee9145b4b49f82484dad1befcdbfd1c0889e251a",
+    "type": "actual_ios_simulator_screenshot",
+    "bytes": 347808
+  },
+  {
+    "path": "CONT-QA010-IOS-changed-0.tree.gz",
+    "sha256": "6dbe52e2aa98845b43fb56fe44bfde82faaab3242a4372d61a1f1d1defff6d82",
+    "bytes": 1175,
+    "uncompressed_sha256": "342ae7036560f6862ae5eae771447c186716d1e4f95e7a31586d36789a6a56da",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "CONT-QA010-IOS-changed-1.jpg",
+    "sha256": "af4649f642552b03b57fe64b1ee09bd58643f2421a95b6ee90d4a779002ce71c",
+    "original_png_sha256": "3ae0c2ed1b4a19c3502a4aa4d3e6ea9520ca42e9d1758a707b62224a3e62a052",
+    "type": "actual_ios_simulator_screenshot",
+    "bytes": 357847
+  },
+  {
+    "path": "CONT-QA010-IOS-changed-1.tree.gz",
+    "sha256": "97d00e320645a0266c0d92ac3d908c526807893f7fb357d65d78ee6d4ddc8739",
+    "bytes": 813,
+    "uncompressed_sha256": "53d8055e2a3808655552577721d5b7289199fef7bbe9b3037fee580c2adbcf25",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "CONT-QA010-IOS-changed-reopened.jpg",
+    "sha256": "9c0aab765405af0e99f9c6d5ea703b47cd85e03482dd3a27af5235bde0741117",
+    "original_png_sha256": "8c71e2492faa2b569d22d809a01a47b1b2af769b9c864c54c7deffa8edb4fa86",
+    "type": "actual_ios_simulator_screenshot",
+    "bytes": 357897
+  },
+  {
+    "path": "CONT-QA010-IOS-changed-reopened.tree.gz",
+    "sha256": "e2dddc95172b10c822ed0d312b7304318beebcaf005e49e46594820156851959",
+    "bytes": 815,
+    "uncompressed_sha256": "7b9ac0a95dcd3fc344cccaaba9c88e3fdf214e055988c077f4b63f497730ec1b",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "CONT-QA010-IOS-changed-saved.jpg",
+    "sha256": "132b157fd40e430ab6de95e3836fb7a0d90219a3fa56cc56cf79d9711c02bc70",
+    "original_png_sha256": "3f51f259b4d692b758ca3c2cfc5418c8816b3fb3bf87f2f14b9a3b1654793f45",
+    "type": "actual_ios_simulator_screenshot",
+    "bytes": 466021
+  },
+  {
+    "path": "CONT-QA010-IOS-changed-saved.tree.gz",
+    "sha256": "2b388ca96c8c8809f748760afdce5783a8e9ce69966e5900b279000cd59fdaa9",
+    "bytes": 1035,
+    "uncompressed_sha256": "711e78afcc566edd33f1b398ee540acdb600e3b5b5e5ef7be8b174ce3597d06c",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "CONT-QA010-IOS-restored-0.jpg",
+    "sha256": "f38ea6a23dcf15485d6b0d9ccd698680e6c0af03a5e5795fdd769a1dde589f00",
+    "original_png_sha256": "93556b4824b72e68fb7597e717761de882362857a4dd5d4120da6012de5dc06a",
+    "type": "actual_ios_simulator_screenshot",
+    "bytes": 346082
+  },
+  {
+    "path": "CONT-QA010-IOS-restored-0.tree.gz",
+    "sha256": "341b49e8cfdcf1f0d27cd0184e02b913e10770e290aa4a672a3f78dc09bc81ff",
+    "bytes": 1177,
+    "uncompressed_sha256": "4ccab55ea4874a6a37a23a2b59163d2437ca1225490ac447c75582039563faa6",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "CONT-QA010-IOS-restored-1.jpg",
+    "sha256": "9738572fa7d9d48361ae91c03fe1c0ba87be2801e27223ed78c57c75fff15159",
+    "original_png_sha256": "b6a580952a07cefa2db9e4f7ca640966add50ba0ebdc9bcd1beb12bb0848e735",
+    "type": "actual_ios_simulator_screenshot",
+    "bytes": 357564
+  },
+  {
+    "path": "CONT-QA010-IOS-restored-1.tree.gz",
+    "sha256": "f81733b574d10ed4a95b2d741117a92af91ea6b1899a495e91ffe2ecb155083a",
+    "bytes": 816,
+    "uncompressed_sha256": "7b79149b8d919b9ac532aa6f70010b09de08b3650cc2b6730349c95fb67cb1d9",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "CONT-QA010-IOS-restored-reopened.jpg",
+    "sha256": "ea758f11e2879dd093c9d98f7d9cd358799b86c6a85e6d7a02e26a54b59b1103",
+    "original_png_sha256": "92e4334c7322d498a5352f1e184110fa1f6495bea6f5fed01b9dc2281442fe99",
+    "type": "actual_ios_simulator_screenshot",
+    "bytes": 360095
+  },
+  {
+    "path": "CONT-QA010-IOS-restored-reopened.tree.gz",
+    "sha256": "e9d901d9cf26b901a9d0cc5a093a29c07c471fe3b5d300d35b4e86eb1cbe4b24",
+    "bytes": 811,
+    "uncompressed_sha256": "cf5017729d4448b18c44ae073225b3e6bfed9fe4dcc49e7a53297c3ffbf17ed3",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "CONT-QA010-IOS-time-before.jpg",
+    "sha256": "1069e9645586bacaf9c88891d133009fdbd3252a112e4062cf7e69ffd6b6a93a",
+    "original_png_sha256": "2083ef28944fd18b3f9d6fff73539931add2d3e041fdf4f31e5a8e950b213869",
+    "type": "actual_ios_simulator_screenshot",
+    "bytes": 358227
+  },
+  {
+    "path": "CONT-QA010-IOS-time-before.tree.gz",
+    "sha256": "f11f4277b5a828eb9c2c8de9f0a9dd2a762f6d1e6e9f44f1d96a96c6a22ccd11",
+    "bytes": 810,
+    "uncompressed_sha256": "bd7b80d5007d2c1cab1deea369084dcead2f5b1f6cd02b2cc548d2a1e1bb2ca7",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "CONT-build-6120611-provenance.json.gz",
+    "sha256": "0a1170f11d6016cde63688253673a75fe57447baca48dec94819faadf8fa748d",
+    "bytes": 20928,
+    "uncompressed_sha256": "87f35df8d453d204ade07005f601d4144246eab38c365eeeb10f338ffa88e318",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA010-actual-soft-keyboard.android.xml.gz",
+    "sha256": "b214bfc3ce009b17fb69c40dbf047abc73110fc0addb9d4b0b1bd2360550a205",
+    "bytes": 876,
+    "uncompressed_sha256": "a339576f18c61389b07957c949063ff1e17d128c78d00ab3d8e98d84170290a8",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA010-actual-soft-keyboard.jpg",
+    "sha256": "bbafc5dc5dc0f5f8d684ff4e71e7ba486c1f2ce55e0729a94d27d791794366de",
+    "original_png_sha256": "9d687f574860b60b7e7c185bab90bde3f5d1726d297b5c4e8e4acb3a220e149d",
+    "type": "actual_android_emulator_screenshot",
+    "bytes": 192080
+  },
+  {
+    "path": "IV-AND-QA010-ime-receipt.json.gz",
+    "sha256": "8ab424ccf49d81940ce01d15b254c7dfd10cc581c951df1434a8138c3da53e49",
+    "bytes": 342,
+    "uncompressed_sha256": "5c7b1210a472e130fcb19e07eb47bff32f9427b10b070fd54a8a431dcb999257",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA010-keyboard-0930.android.xml.gz",
+    "sha256": "db46be2fec02af3ae88c9f8300958d168cfae4bbd0a18e0a913ce5ebaaa9d7ff",
+    "bytes": 873,
+    "uncompressed_sha256": "de5175bae212930c7bf4061c0d7aeb82f6947297d51b71d100859acc614276ab",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA010-keyboard-0930.jpg",
+    "sha256": "7505e277083f6c90d9297b88e91834d4b85a35a626715bf6cddc716693d4956e",
+    "original_png_sha256": "898980d9238f2eb0790f7f234f6c1bb3a8b44354bec74656579ad57480e38d81",
+    "type": "actual_android_emulator_screenshot",
+    "bytes": 188425
+  },
+  {
+    "path": "IV-AND-QA010-keyboard-0931.android.xml.gz",
+    "sha256": "46c0c186ac08eadd1dfd5796cc6c1a3793e7a29a45aaa4fed240e07b6d748a27",
+    "bytes": 873,
+    "uncompressed_sha256": "b49bc327b4d8a6fc282aa5af93f66a16227252d79a5f5db29c9ee42e568a596b",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA010-keyboard-0931.jpg",
+    "sha256": "ad3e217f625076e05f94473d9f29774fce87af7acaad35b15918c83721c9a685",
+    "original_png_sha256": "862b8fd779bf8851bbb91caf3311dc2675f93f17dfc1912d3147cabde3ed10c9",
+    "type": "actual_android_emulator_screenshot",
+    "bytes": 187324
+  },
+  {
+    "path": "IV-AND-QA010-reopened-0930.android.xml.gz",
+    "sha256": "db46be2fec02af3ae88c9f8300958d168cfae4bbd0a18e0a913ce5ebaaa9d7ff",
+    "bytes": 873,
+    "uncompressed_sha256": "de5175bae212930c7bf4061c0d7aeb82f6947297d51b71d100859acc614276ab",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA010-reopened-0930.jpg",
+    "sha256": "d85c86d90e554f8989763a72c7f470349a02c0ed7eef235941e9c5276021f11d",
+    "original_png_sha256": "430647541f4b66ba1ad58245c1ed0ed5cfd19a2d3e990804a41616463e64f4f7",
+    "type": "actual_android_emulator_screenshot",
+    "bytes": 187955
+  },
+  {
+    "path": "IV-AND-QA010-saved-0930.android.xml.gz",
+    "sha256": "dbe64c23e6781d7a76893426d74df0d80edfc8bf98d30f3ee9983e2f6af58242",
+    "bytes": 1043,
+    "uncompressed_sha256": "b2194b3c234ca93360221278b13570847a6a47a290cf42beb746b62282add2b9",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA010-saved-0930.jpg",
+    "sha256": "052dd83ddb5953f19dc03513c79ba5b0a930c06fc16ac39a64d1714d79bdccfb",
+    "original_png_sha256": "56f54565737c465c70b247f982de5470a69ae60d0a3c58aded974fb1c4c47400",
+    "type": "actual_android_emulator_screenshot",
+    "bytes": 246904
+  },
+  {
+    "path": "IV-AND-QA010-soft-0845.android.xml.gz",
+    "sha256": "365ef8fa334751da76bd399721791296e9c23acb952fa5dfc8c8f37ded2f09f2",
+    "bytes": 873,
+    "uncompressed_sha256": "ff4c2853750557a6502012331c9d647f2cff393810ecc75843c6fb0e51d556f4",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA010-soft-0845.jpg",
+    "sha256": "448d926db789c2fb555fb230ee1b514e7f92f933b342b610acd126cdfe4411aa",
+    "original_png_sha256": "3eeb69a2dbea40dd73df3479c3c2ee17ff065943b9612ca4beab1c9901d64a09",
+    "type": "actual_android_emulator_screenshot",
+    "bytes": 188410
+  },
+  {
+    "path": "IV-AND-QA010-soft-0930.android.xml.gz",
+    "sha256": "db46be2fec02af3ae88c9f8300958d168cfae4bbd0a18e0a913ce5ebaaa9d7ff",
+    "bytes": 873,
+    "uncompressed_sha256": "de5175bae212930c7bf4061c0d7aeb82f6947297d51b71d100859acc614276ab",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA010-soft-0930.jpg",
+    "sha256": "9b015ea2fbfde75753b190f0c925e53fba7424f0cec7b0971865333e4559c561",
+    "original_png_sha256": "f07ef770f9a66e3223f6e33b564a91708697a6df5d74813737a56a79626ace38",
+    "type": "actual_android_emulator_screenshot",
+    "bytes": 188453
+  },
+  {
+    "path": "IV-AND-QA010-soft-hour-cleared.android.xml.gz",
+    "sha256": "891fedc8813296e59462e2431c6a0ec4b6a5131d0f6b270a7b4a9dc42ed08641",
+    "bytes": 872,
+    "uncompressed_sha256": "23753e923c7c22e201ef1f9b0e2ba9dfdc630baac4d844c41f3ef16cad539273",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA010-soft-hour-cleared.jpg",
+    "sha256": "351fa4dbb20bc8a76ccee640558d93ebd09fcdefb35d0df48d998f16915a5f57",
+    "original_png_sha256": "785eb91d46ef4149277f2051d4dda749204fb4b5b6f4ff22147801dd8a551ed6",
+    "type": "actual_android_emulator_screenshot",
+    "bytes": 185040
+  },
+  {
+    "path": "IV-AND-QA010-soft-input-receipt.json.gz",
+    "sha256": "0de9dfaa253382dd5184cb8f9c566b88a268e0b216e2776bbde8d22a7c38da45",
+    "bytes": 627,
+    "uncompressed_sha256": "317fa286b80b874ba90996527cb23f88eaa95d9aea4b512519a0fadcdafe868b",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA010-soft-minute3-connected.android.xml.gz",
+    "sha256": "dab0088633b46a18fc127dac667e53359d3cc4d3f2ce351664ef77e2b042f151",
+    "bytes": 873,
+    "uncompressed_sha256": "889fef1b272d4a2632c795b8166c3d1f2e0ca4101bcfd0e965d034a4c011f502",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA010-soft-minute3-connected.jpg",
+    "sha256": "ba1d4502fe8a74bf53e653579bc52a6568bbfa6851d4265b6c3371039c763204",
+    "original_png_sha256": "7ceaafe9803ee65f2a224fdb49b7a9b384d34ba1a255ff8956ee88f68e873471",
+    "type": "actual_android_emulator_screenshot",
+    "bytes": 187170
+  },
+  {
+    "path": "IV-AND-QA010-soft-minute30-complete.android.xml.gz",
+    "sha256": "db46be2fec02af3ae88c9f8300958d168cfae4bbd0a18e0a913ce5ebaaa9d7ff",
+    "bytes": 873,
+    "uncompressed_sha256": "de5175bae212930c7bf4061c0d7aeb82f6947297d51b71d100859acc614276ab",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA010-soft-minute30-complete.jpg",
+    "sha256": "f1037fcf319896f221771afe46da27dac8b07a58bf67313c078c9395c5d505e9",
+    "original_png_sha256": "adb40757bfeed7dc2c3e4edf92be5a8d6cf75b946fa0ac6a9be6f0b91c02cd43",
+    "type": "actual_android_emulator_screenshot",
+    "bytes": 188383
+  },
+  {
+    "path": "IV-AND-QA010-soft-reopened-0930.android.xml.gz",
+    "sha256": "db46be2fec02af3ae88c9f8300958d168cfae4bbd0a18e0a913ce5ebaaa9d7ff",
+    "bytes": 873,
+    "uncompressed_sha256": "de5175bae212930c7bf4061c0d7aeb82f6947297d51b71d100859acc614276ab",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA010-soft-reopened-0930.jpg",
+    "sha256": "8d9ffa445f77db311acd0bb860d867f8a30534953be549b88f636e9ab2ff71be",
+    "original_png_sha256": "cf59b7e4312d7ad8c773a6f7e1e10ea8702a0580ff26961cc02757eb35db9750",
+    "type": "actual_android_emulator_screenshot",
+    "bytes": 187910
+  },
+  {
+    "path": "IV-AND-QA010-time-before.android.xml.gz",
+    "sha256": "5b51cd802cf9981daa83f03b5b9dc5c5e1116d479a48d06a9469005984250e42",
+    "bytes": 870,
+    "uncompressed_sha256": "040aee0ede5899b19202b7dffb274c89427a3cc452761f30e3af7755a134dcf3",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-artifact-runtime-receipt.json.gz",
+    "sha256": "f05a3006633abd24cbdb4a21dfdb7c5077409b9473339e2a400a77c8ab6381c6",
+    "bytes": 551,
+    "uncompressed_sha256": "86d35053633a1ab3426ec7136904e8cde47a66b21c07adb1500ef7a8aa45439c",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-cancel-details-before.android.xml.gz",
+    "sha256": "2428c65768a073811204b04f90e32dfcd7b4c41bdf477da7c40fafd3eb61633f",
+    "bytes": 733,
+    "uncompressed_sha256": "b80b97ffde8c22d5975a3c5fec4549757961f363920b8ea70cff3cdee5a6f572",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-cancel-details-before.jpg",
+    "sha256": "85af37a30f77726606ee51c5a4589148d627609337a0d630ccc1feeb1f4304d0",
+    "original_png_sha256": "8fb66c629f3d108af5e5189c89a0c78bfda3292362b107cde7dfbac819e89fa7",
+    "type": "actual_android_emulator_screenshot",
+    "bytes": 201034
+  },
+  {
+    "path": "IV-AND-QA011-cancel-dialog.android.xml.gz",
+    "sha256": "b5da7371108e743d093234298c77dc80b7c2237256c267f5ba3b519625416ec7",
+    "bytes": 499,
+    "uncompressed_sha256": "c02923efb59f2d66b7ff55b5fcbfc24f6f7af71cf2b1aa234508d50ab04862b9",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-cancel-dialog.jpg",
+    "sha256": "87837f91c03cf74cc7959b8285a824c64401a3c5eba3c876d40b61b660dc32be",
+    "original_png_sha256": "63361c0ec6f72011e2820d3a40d5b3ebf8a9e0a1fd1f1f456293e30d9922416b",
+    "type": "actual_android_emulator_screenshot",
+    "bytes": 171729
+  },
+  {
+    "path": "IV-AND-QA011-fixture-receipt.json.gz",
+    "sha256": "d37993c67d51b237480cca6ed6342cc916515a3c18967c636b9a66b8ea1d7046",
+    "bytes": 339,
+    "uncompressed_sha256": "649c6a20fe0497601078677bb8c620d64203d5dcb58a317f50d44a5e53831eb7",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-fixtures-history.android.xml.gz",
+    "sha256": "4176af8b607025f16e0cf345bdeae7ccd2f35f9584d50f0a56043a171796fd2f",
+    "bytes": 1047,
+    "uncompressed_sha256": "70713083d3d918e4bb2bad17ad40609bbd9dd7cbc28f5d9dd24d0e21ab13ae03",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-fixtures-history.jpg",
+    "sha256": "a5b9a0442b5a9a959d471f056ca76ddc8c6e960bad8c0290355e234635871246",
+    "original_png_sha256": "546e06d1ace9e8e43852ce338a96b3dd157775d06448e44cd99042a694e45ad8",
+    "type": "actual_android_emulator_screenshot",
+    "bytes": 228393
+  },
+  {
+    "path": "IV-AND-QA011-independent-results.json.gz",
+    "sha256": "79a5a75759d834878b55fe824c6bb6139a0f3ea145672430723bac7477498110",
+    "bytes": 1845,
+    "uncompressed_sha256": "6aec613a01c1419a04cd9c450ea999b9306ceb7084c05fa0091ff5af6d36d24c",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-initial-isar.json.gz",
+    "sha256": "8bd62f7b23e43b72653a24453ee7cd1ab75238fdccb45c77fee63925c043554c",
+    "bytes": 8868,
+    "uncompressed_sha256": "303deeeb848e948d6bda66f37d0964e9751df353ef367056a4e5beb4b1a87025",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-initial-raw.json.gz",
+    "sha256": "83e684eaf6c0c4fb4591d49238e0e39c507502360b54cef8bf559342e026266e",
+    "bytes": 338,
+    "uncompressed_sha256": "2915181fe25abb685dce8a017cfd72e9dade0cd258c6ab0f8b68956cae9a87a7",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-initial-receipt.json.gz",
+    "sha256": "7ad988cda40eacbf91256b3652ed53e32a2371e675def1534feba1b8a1bfdf10",
+    "bytes": 504,
+    "uncompressed_sha256": "6872a568ed537d523b9602626be6e520d9e5017a1e4efdc1ec0ecd1ac327770d",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-initial-tombstones.json.gz",
+    "sha256": "64406e753d82e11c6bd63d1d04bb6aa083eefa0a46949bbfce994d556b989f0f",
+    "bytes": 22,
+    "uncompressed_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-installed-version.android.xml.gz",
+    "sha256": "6b17a1b838076efa464276a9ef2d2d139d44d8caa5e794da0bf4f5dd3a0c086d",
+    "bytes": 1153,
+    "uncompressed_sha256": "1d99b44df8666e33b4064a64121f2cc8df00213594a09dc9b3ac9d0eb4b72b3c",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-installed-version.jpg",
+    "sha256": "51d539a2331edc33367cf746244fbeeaf86c8f7f260a2c3f3e439b2080fe92d4",
+    "original_png_sha256": "984bde895ab5c5e56e4e565dbf9033c3fa29557c88e4315d7423a8edaa347016",
+    "type": "actual_android_emulator_screenshot",
+    "bytes": 238202
+  },
+  {
+    "path": "IV-AND-QA011-launch.android.xml.gz",
+    "sha256": "25df1560b3d39412a4e45c510ffc5060233e9f240d6955f63831175485a94784",
+    "bytes": 390,
+    "uncompressed_sha256": "f721428f19871304c6cd7b9fd4b7cb14672111530154fed5e8683e4854be9450",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-launch.jpg",
+    "sha256": "0ad3743b38f197d5e487cb1cbfb86699d9107df09ed009fa11a6830fc8c458c1",
+    "original_png_sha256": "18844a5a6181ce6bc6c3241e8fdab7bf67ad7812195e68c46a2afed4caad6b3d",
+    "type": "actual_android_emulator_screenshot",
+    "bytes": 150318
+  },
+  {
+    "path": "IV-AND-QA011-nav-after-completion-profile.android.xml.gz",
+    "sha256": "cc94398efba8c419abc2059ba00c5484c410f9cf48e5d324fdcb969c7408e01c",
+    "bytes": 1023,
+    "uncompressed_sha256": "acb3ce56a84dd73f84554e1a7552263a248c1bc1997d0220e4aed2fcd6e4e16e",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-nav-after-completion-profile.jpg",
+    "sha256": "1293702f4768f93f506c6d455d7c6d26623ab22e5f55b58f94c2df149bd5809f",
+    "original_png_sha256": "b1426c5e9c1d4a178fa1f6bcc962c5f4745a56ef6ff7f63a0198aa14b9f5e6f8",
+    "type": "actual_android_emulator_screenshot",
+    "bytes": 233428
+  },
+  {
+    "path": "IV-AND-QA011-nav-after-isar.json.gz",
+    "sha256": "45d4503ac4617d4679fddfa4a0f632a5cbfb44869e71bd9918fc91788fa72823",
+    "bytes": 8996,
+    "uncompressed_sha256": "17cd1de56d3bb09a72a49d339ddcd506d1a14247511c3f92274ca9e6a7daf344",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-nav-after-raw.json.gz",
+    "sha256": "79b596d3f5e40d4b9431d60ca30b694e85c176ce020189ffce982163aa4e2f77",
+    "bytes": 401,
+    "uncompressed_sha256": "5499e081515bdb7bc02f526dce2fc6efca6ceb2846117d7710fe3dc1a4343963",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-nav-after-receipt.json.gz",
+    "sha256": "422d44032d18bb7031e97ef063a0f52364efc1b85c28fd442789dcddf97101d1",
+    "bytes": 480,
+    "uncompressed_sha256": "3ffacf925e008562534e714fd1b38c5f836e380bb12ce77d8960d4dc8aec6f79",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-nav-after-tombstones.json.gz",
+    "sha256": "64406e753d82e11c6bd63d1d04bb6aa083eefa0a46949bbfce994d556b989f0f",
+    "bytes": 22,
+    "uncompressed_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-nav-during-delete-profile.android.xml.gz",
+    "sha256": "84f7fe0920fcc2b486bc66246c43cb692d36a40f69923160535b61335f100237",
+    "bytes": 1023,
+    "uncompressed_sha256": "bdb73d1cc60587f8278c42375105dcdbd6f5a880a8a9e707f9ad5e60e19959ef",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-nav-during-delete-profile.jpg",
+    "sha256": "fc00a79405ab726fb87a9babc6abc2fb25c05e4eba083efc531bbeada33909a3",
+    "original_png_sha256": "41ee7ba8e95d39490a89d47fb59db683a82073c0c3301993f48152ef45f5c4c3",
+    "type": "actual_android_emulator_screenshot",
+    "bytes": 233623
+  },
+  {
+    "path": "IV-AND-QA011-navigation-receipt.json.gz",
+    "sha256": "fa216a7d84519d30d70a07de68903079911a91192f7616de1cec55ec6311fa77",
+    "bytes": 244,
+    "uncompressed_sha256": "8427ac2c41d422df1678ca61ed5a1e95f6f58701b483aaf09bc09e35a635196b",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-offline-after-isar.json.gz",
+    "sha256": "9abc5dbbafe26e4af3590b7a28ca75fbd61338ac94a05b5cf853a65f8eb533a4",
+    "bytes": 8965,
+    "uncompressed_sha256": "694940f96e5365a833ccf85b90a4cdec7c1faf82627350e7299afe8502132720",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-offline-after-raw.json.gz",
+    "sha256": "4a419c92b2c3fd172001e5b68af654bae2e91057c62197c037929b7280e37203",
+    "bytes": 381,
+    "uncompressed_sha256": "c90c075561728fa4b59a89b3f2d7d15cf4fecb9268642a402556d10228ef61d1",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-offline-after-receipt.json.gz",
+    "sha256": "3324cc2cb3ad49281fde869b034eb1632eb7b9ff643de32fa9fc0e37e8dfe5c2",
+    "bytes": 646,
+    "uncompressed_sha256": "e288b7f94877e20b6612a277e69eec2cd39715b2198df5f7c67f94a4082b1c4c",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-offline-after-tombstones.json.gz",
+    "sha256": "5c619a93b054b84367d4d4f5efe7242e7ca0fc2293c289e8c36bc8ab5f764b7e",
+    "bytes": 248,
+    "uncompressed_sha256": "8f99d84fa582d6ba9637cee492e0006019bf8775c0bb42ad7651f4212aa8f430",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-offline-delete-dialog.android.xml.gz",
+    "sha256": "b5da7371108e743d093234298c77dc80b7c2237256c267f5ba3b519625416ec7",
+    "bytes": 499,
+    "uncompressed_sha256": "c02923efb59f2d66b7ff55b5fcbfc24f6f7af71cf2b1aa234508d50ab04862b9",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-offline-delete-dialog.jpg",
+    "sha256": "7982897715747e4456877117004d8e2bc34fc2787ec6422db95818f3ac2393c1",
+    "original_png_sha256": "274d1ecae8422ef8f120826304a33c4fbfed1b9973fec5719d5bd927f50fdcf5",
+    "type": "actual_android_emulator_screenshot",
+    "bytes": 171717
+  },
+  {
+    "path": "IV-AND-QA011-offline-failure-receipt.json.gz",
+    "sha256": "2a055d8389054145144f5740ae00e81d288c0b78495445377d6ae562f71f0dfd",
+    "bytes": 445,
+    "uncompressed_sha256": "268e94c05c2f0ddafaea92d20f1b133dd0d59426e39dd3e67d5cb38f7758c932",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-offline-relaunch-history.android.xml.gz",
+    "sha256": "4fc48324e7bbfdc3a1d496375d0786394368c0d7169d7aed8577c5c1cceafbf5",
+    "bytes": 1062,
+    "uncompressed_sha256": "473f7573e76b11b7760d166e1a3b9c003c6503674ea30aed19f07e728428dc5f",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-offline-relaunch-history.jpg",
+    "sha256": "8a8d960ad1390efae3e8e0d49f272a5e7214b68bf74d5463e4fffd3433195b13",
+    "original_png_sha256": "1c08b692f1214e9f1d2e7449789e030bef69921ac2554119153c306cb5f6e3a2",
+    "type": "actual_android_emulator_screenshot",
+    "bytes": 227985
+  },
+  {
+    "path": "IV-AND-QA011-offline-relaunch-isar.json.gz",
+    "sha256": "9abc5dbbafe26e4af3590b7a28ca75fbd61338ac94a05b5cf853a65f8eb533a4",
+    "bytes": 8965,
+    "uncompressed_sha256": "694940f96e5365a833ccf85b90a4cdec7c1faf82627350e7299afe8502132720",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-offline-relaunch-raw.json.gz",
+    "sha256": "4a419c92b2c3fd172001e5b68af654bae2e91057c62197c037929b7280e37203",
+    "bytes": 381,
+    "uncompressed_sha256": "c90c075561728fa4b59a89b3f2d7d15cf4fecb9268642a402556d10228ef61d1",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-offline-relaunch-receipt.json.gz",
+    "sha256": "d7770184bb4b736e7a99cd5d7cff474575a9f9c211c93761236c1712c73300bb",
+    "bytes": 645,
+    "uncompressed_sha256": "c0f4ba4d2d939175bf70116cb34f8ffc2dc238d5dee010273c64580dda7b5f40",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-offline-relaunch-tombstones.json.gz",
+    "sha256": "5c619a93b054b84367d4d4f5efe7242e7ca0fc2293c289e8c36bc8ab5f764b7e",
+    "bytes": 248,
+    "uncompressed_sha256": "8f99d84fa582d6ba9637cee492e0006019bf8775c0bb42ad7651f4212aa8f430",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-offline-return-history.android.xml.gz",
+    "sha256": "0f11fca49843225c8607d0b8c4ed2c5cc685b91c8b490f07abbe1a5f4a697beb",
+    "bytes": 1089,
+    "uncompressed_sha256": "6233ffa2b3385bd6dfab398621182ddd2bf827af251bfe02119f18ab404e8d0d",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-offline-return-history.jpg",
+    "sha256": "4db97c6d5650a2090881bb6528966d2014045556502111d3346576ca20a4c6a6",
+    "original_png_sha256": "594f4b6432444d772bb08299cc39d04f88ab65da429cce117399d83bbf2d01cd",
+    "type": "actual_android_emulator_screenshot",
+    "bytes": 231946
+  },
+  {
+    "path": "IV-AND-QA011-rapid-cancel-after-isar.json.gz",
+    "sha256": "8fe48b05311513ce8eabdbc52a54d5014693dc05c05dc492c0e6ba8499ae682e",
+    "bytes": 9057,
+    "uncompressed_sha256": "ad9a092ff79be43b35806e90b713dff5a177d6d0cd11790c129f24bc053f40a5",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-rapid-cancel-after-raw.json.gz",
+    "sha256": "5ae6928aa3a8963c686b4d428a74f569741c54ee95e1328c2e5f720308608a1e",
+    "bytes": 445,
+    "uncompressed_sha256": "63fd4356ecb60601235c9f84e3ac2f8531f296785f3d9ede92f00e54201b283b",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-rapid-cancel-after-receipt.json.gz",
+    "sha256": "339b50e06b91737f05f605982097d96cf759d24a621b32dc4c113faead2f8166",
+    "bytes": 527,
+    "uncompressed_sha256": "f4c430005804933a62af4231d7dbc4ac4727568c84094259e078f949c5b4ab66",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-rapid-cancel-after-tombstones.json.gz",
+    "sha256": "64406e753d82e11c6bd63d1d04bb6aa083eefa0a46949bbfce994d556b989f0f",
+    "bytes": 22,
+    "uncompressed_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-rapid-cancel-after.android.xml.gz",
+    "sha256": "2428c65768a073811204b04f90e32dfcd7b4c41bdf477da7c40fafd3eb61633f",
+    "bytes": 733,
+    "uncompressed_sha256": "b80b97ffde8c22d5975a3c5fec4549757961f363920b8ea70cff3cdee5a6f572",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-rapid-cancel-after.jpg",
+    "sha256": "661283f5dd2ac5b110c801524a5ab4b4be141c492b30e2459cb060c16d694523",
+    "original_png_sha256": "073597b505b3aaabb4440c567b7f11955fac94a1a9968220e81e384c49343ef1",
+    "type": "actual_android_emulator_screenshot",
+    "bytes": 201002
+  },
+  {
+    "path": "IV-AND-QA011-rapid-cancel-receipt.json.gz",
+    "sha256": "392d5612c1d8a7b055cdf61a5fd91be30f3cda8e83791f60d265f7fd73987e74",
+    "bytes": 272,
+    "uncompressed_sha256": "e12d6aa570fcd84e600a7804807f885dcfa792047c13ce9d347f80dc734c4620",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-ready.android.xml.gz",
+    "sha256": "e9cfd62ff1bc88ad27f0e99ee509648782b3f9b3c6f9be56b4d568d08ea890f4",
+    "bytes": 1418,
+    "uncompressed_sha256": "1d8f977b9820bd3259c381214353b99d6fb28e02130b0b95479391482609e106",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-ready.jpg",
+    "sha256": "12cea1b86c258c04ba33c47147c8e3806e3377ce96dd69a46162fef837e8ed0f",
+    "original_png_sha256": "41164356013e7cde8f6e61aa121efef86d13ea593cfbc6f78d264acb7359a299",
+    "type": "actual_android_emulator_screenshot",
+    "bytes": 269024
+  },
+  {
+    "path": "IV-AND-QA011-repeat-confirm-after-isar.json.gz",
+    "sha256": "4ce32f7d906d44345d655a1e78eb7980ee168ac2cf5575acfb1731fc25b4de1b",
+    "bytes": 9027,
+    "uncompressed_sha256": "59598137e9534ee5e6c8f1c91440517efd3f84338f9a567ac365b75bd8efeace",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-repeat-confirm-after-raw.json.gz",
+    "sha256": "8cfbb0e241f3f195949528da3ff1696a108dad4408c74a41dedb3780e930e6b2",
+    "bytes": 422,
+    "uncompressed_sha256": "022f41081e27fb090b63f40af2258c4dd8a9d1a0bf13a5c572dae0a3ff46ea05",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-repeat-confirm-after-receipt.json.gz",
+    "sha256": "81c541b7491b51934ae1eb95558b3544e6e16c3e1efd4d3ee2070050aec73f45",
+    "bytes": 502,
+    "uncompressed_sha256": "d76843bf94eef727d20d567a58c71ca4a6f23723a8cb6109b8ed5b41851c15cf",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-repeat-confirm-after-tombstones.json.gz",
+    "sha256": "64406e753d82e11c6bd63d1d04bb6aa083eefa0a46949bbfce994d556b989f0f",
+    "bytes": 22,
+    "uncompressed_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-repeat-confirm-dialog.android.xml.gz",
+    "sha256": "b5da7371108e743d093234298c77dc80b7c2237256c267f5ba3b519625416ec7",
+    "bytes": 499,
+    "uncompressed_sha256": "c02923efb59f2d66b7ff55b5fcbfc24f6f7af71cf2b1aa234508d50ab04862b9",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-repeat-confirm-dialog.jpg",
+    "sha256": "12fcdb06440d79d835150f49a532f3593a66295fcbe1dd6fad66f0ec56e17e36",
+    "original_png_sha256": "b4401a1aa69d03975b46e0b15d236973abd7e95bce3d1ac335abff2d74621d77",
+    "type": "actual_android_emulator_screenshot",
+    "bytes": 171772
+  },
+  {
+    "path": "IV-AND-QA011-repeat-confirm-history.android.xml.gz",
+    "sha256": "bbd5c5e4de899beba83b21353223a88e4e83e0cf0c0cde317ad59300227616f4",
+    "bytes": 1046,
+    "uncompressed_sha256": "dec20b520f3171d22cce46021db56c510a51044ef0f4a4da0494510365258942",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-repeat-confirm-history.jpg",
+    "sha256": "f11e832f944492714f5690e6254a77d04f2dcdfe05112a961ce7d1506f59cb41",
+    "original_png_sha256": "55ff4984360edf05fbf638ba56b4d9b56d5ec2b6de61418c9a275eb187d42650",
+    "type": "actual_android_emulator_screenshot",
+    "bytes": 228430
+  },
+  {
+    "path": "IV-AND-QA011-repeat-confirm-inflight.android.xml.gz",
+    "sha256": "2428c65768a073811204b04f90e32dfcd7b4c41bdf477da7c40fafd3eb61633f",
+    "bytes": 733,
+    "uncompressed_sha256": "b80b97ffde8c22d5975a3c5fec4549757961f363920b8ea70cff3cdee5a6f572",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-repeat-confirm-inflight.jpg",
+    "sha256": "3f90278a43a273838433578407d7b408d73937680aa36b293f990fe8cd079891",
+    "original_png_sha256": "f4a0c45eee17f06b188ce810f309cdf87bb667a6221464e8ca782552d5473488",
+    "type": "actual_android_emulator_screenshot",
+    "bytes": 200991
+  },
+  {
+    "path": "IV-AND-QA011-repeat-confirm-receipt.json.gz",
+    "sha256": "55af73504c204df6080414b931fb92d705d0b9a9bb57ff2874bd5ceda5001152",
+    "bytes": 286,
+    "uncompressed_sha256": "8bee33cd99e63ee1ae82de3bf8d0bef2306d01d3ef4faa74644092f884518e22",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-retry-after-isar.json.gz",
+    "sha256": "9abc5dbbafe26e4af3590b7a28ca75fbd61338ac94a05b5cf853a65f8eb533a4",
+    "bytes": 8965,
+    "uncompressed_sha256": "694940f96e5365a833ccf85b90a4cdec7c1faf82627350e7299afe8502132720",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-retry-after-raw.json.gz",
+    "sha256": "4a419c92b2c3fd172001e5b68af654bae2e91057c62197c037929b7280e37203",
+    "bytes": 381,
+    "uncompressed_sha256": "c90c075561728fa4b59a89b3f2d7d15cf4fecb9268642a402556d10228ef61d1",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-retry-after-receipt.json.gz",
+    "sha256": "7658a7c37f870c13fff7aeee836e6f96f3e1972eada6ae498475b0aa5cb6ab2a",
+    "bytes": 458,
+    "uncompressed_sha256": "b088180f1a21501baff243e0324d8b6d1f4e1421d21e13f30235574062db9fd3",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-retry-after-tombstones.json.gz",
+    "sha256": "64406e753d82e11c6bd63d1d04bb6aa083eefa0a46949bbfce994d556b989f0f",
+    "bytes": 22,
+    "uncompressed_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-retry-online-history.android.xml.gz",
+    "sha256": "b3574e30a8322e9b5c8cc259d15bee5f539d4fdb3b80fec1be8db7c32e96c195",
+    "bytes": 975,
+    "uncompressed_sha256": "5f00d521a8e8c1e6ca00eaf7f144e0ce78a81b45df4f7429a06bf7b88d7e3292",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-retry-online-history.jpg",
+    "sha256": "770a7d6e859cc182b6e0e48c8df27deb9ce75d5c0af6e6aa20973da3e1966678",
+    "original_png_sha256": "039a3898b84af1c4c78815768c479af6e749678ee59c2606dc827cf24887cd03",
+    "type": "actual_android_emulator_screenshot",
+    "bytes": 227964
+  },
+  {
+    "path": "IV-AND-QA011-retry-receipt.json.gz",
+    "sha256": "60bca639fccce19fea706835810118f84f720bcf17b0546db850a90b408a25e3",
+    "bytes": 249,
+    "uncompressed_sha256": "b14733656216d1f68cdedf5f437ac9b2d58d149961b0fe18d7cc8918344a8082",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-seeded-before-isar.json.gz",
+    "sha256": "8fe48b05311513ce8eabdbc52a54d5014693dc05c05dc492c0e6ba8499ae682e",
+    "bytes": 9057,
+    "uncompressed_sha256": "ad9a092ff79be43b35806e90b713dff5a177d6d0cd11790c129f24bc053f40a5",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-seeded-before-raw.json.gz",
+    "sha256": "5ae6928aa3a8963c686b4d428a74f569741c54ee95e1328c2e5f720308608a1e",
+    "bytes": 445,
+    "uncompressed_sha256": "63fd4356ecb60601235c9f84e3ac2f8531f296785f3d9ede92f00e54201b283b",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-seeded-before-receipt.json.gz",
+    "sha256": "6c7a1cedb3b2fca20d75b7845800d2f4e6125cce1888c0298e9141888ee696a9",
+    "bytes": 526,
+    "uncompressed_sha256": "3b3a172a5c12b85d0f8292b5e0fd58b7a8acd025e9e53dc9b6edc4e36885eac7",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-seeded-before-tombstones.json.gz",
+    "sha256": "64406e753d82e11c6bd63d1d04bb6aa083eefa0a46949bbfce994d556b989f0f",
+    "bytes": 22,
+    "uncompressed_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-QA011-survivor-receipt.json.gz",
+    "sha256": "c1d512f107d71aea1ee2df4a00dfa9a3873d4a9ab5504e384c91ae28b2b399ab",
+    "bytes": 253,
+    "uncompressed_sha256": "540b7ecc590ee1735de67c9bf3c3f24d632c390a43f83537f5175fd74228142d",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-SET07-before-1800-0800.android.xml.gz",
+    "sha256": "dbe64c23e6781d7a76893426d74df0d80edfc8bf98d30f3ee9983e2f6af58242",
+    "bytes": 1043,
+    "uncompressed_sha256": "b2194b3c234ca93360221278b13570847a6a47a290cf42beb746b62282add2b9",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-SET07-before-1800-0800.jpg",
+    "sha256": "611de0dbd0206446ea900b0e71c26eb293471b28f1ec0052aa29b6ba8e4044d4",
+    "original_png_sha256": "a8ad3646ea2d2675647da120c38d90f12e038ce2a38a4a9907002c3c448482c3",
+    "type": "actual_android_emulator_screenshot",
+    "bytes": 246940
+  },
+  {
+    "path": "IV-AND-SET07-persistence-receipt.json.gz",
+    "sha256": "4059fcc63e2ecc9589b8d9f1c6c1ba4f41db6d4c338a3b176a158e5071cc8a82",
+    "bytes": 128,
+    "uncompressed_sha256": "afeb3426a4c0303a4779c2861af63ad73fcba4e223e27e9aec720c4118f241a5",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-SET07-reopened-2000-0800.android.xml.gz",
+    "sha256": "4e5d3e7f427c778d0cc6610491a216845f8c278a5210b3e65fca57bd0814cc2d",
+    "bytes": 1044,
+    "uncompressed_sha256": "0029da96c9f6b8569b1a8a42d1e7eda5ddcb5832412059253735f264cd9e3ef8",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IV-AND-SET07-reopened-2000-0800.jpg",
+    "sha256": "7a0f17a45bf17f9fe1764070cd3fcf115161aa749ce248e2627b105b4cc2e8b9",
+    "original_png_sha256": "45264a4a24f742b9129d3c98042c74b6bb2a8968e01c8e097f0a17e4b6d70137",
+    "type": "actual_android_emulator_screenshot",
+    "bytes": 247127
   }
 ]

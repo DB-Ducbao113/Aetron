@@ -883,6 +883,12 @@
         "evidence": "HIST-DELETE01..02",
         "note": "Cancel retains same Running details.",
         "build": "2f1d6282 +88ddaa56 /6120604"
+      },
+      "android": {
+        "status": "PASS",
+        "build": "1.0.1(6120610)",
+        "evidence": "IV-AND-QA011-{cancel-dialog,rapid-cancel-after,rapid-cancel-receipt}",
+        "note": "Native Cancel\u2192staleConfirm\u2192Cancel burst retains Details and every local/remote workout UUID. No deletion occurred."
       }
     }
   },
@@ -896,7 +902,14 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "android": {
+        "status": "PASS",
+        "build": "1.0.1(6120610)",
+        "evidence": "IV-AND-QA011-{repeat-confirm-receipt,navigation-receipt,offline-failure-receipt,retry-receipt,survivor-receipt}",
+        "note": "Three disposable deletion-only synthetic targets removed exactly locally/remotely; process restart retained deletions; all surviving fullrecords/rows unchanged, originaluser1 twelve preserved. Selected data are setup fixtures, not recorded accuracy trials."
+      }
+    }
   },
   {
     "id": "STATS-01",
@@ -1522,6 +1535,12 @@
         "evidence": "NOTIF-30..34",
         "build": "6120605",
         "note": "Reminder17:30 reopened as Hour17/Minute30; quiet20:00\u201308:00 persisted after leaving/reopening. Notification delivery itself unverified."
+      },
+      "android": {
+        "status": "PASS",
+        "build": "1.0.1(6120610)",
+        "evidence": "FIN-AND-SET07-quiet-hours; IV-AND-SET07-{before-1800-0800,reopened-2000-0800,persistence-receipt}",
+        "note": "Earlier native22:00\u201307:00\u219218:00\u201308:00 change followed by rebuilt6120610 native start20:00; leave/reopen retains20:00\u201308:00. Delivery remains unmeasured."
       }
     }
   },
@@ -3393,10 +3412,16 @@
     ],
     "results": {
       "android": {
-        "status": "FAIL",
-        "evidence": "FIN-AND125..138; FIN-qa010-keyboard-red.log",
-        "build": "1.0.1(6120607/08)",
-        "note": "Native focused field loses served IME client as keyboard insets change; typing ignored. Source fix and widget regression green; native rebuilt retest pending."
+        "status": "PASS",
+        "build": "1.0.1(6120610)",
+        "evidence": "IV-AND-QA010-{soft-0845,soft-minute3-connected,soft-minute30-complete,soft-reopened-0930,soft-input-receipt}",
+        "note": "Actual onscreen numeric key taps08:45\u219209:30; live minute3 shows IME/InputConnectionAdaptor active, second digit0 intentionally auto-unfocuses, confirm/leave/reopen09:30. Hardware softIME override1 restored to original0."
+      },
+      "ios": {
+        "status": "PASS",
+        "build": "1.0.1(6120610)",
+        "evidence": "CONT-QA010-IOS-actions; CONT-QA010-IOS-{changed-0,changed-1,changed-reopened,restored-0,restored-1,restored-reopened}",
+        "note": "Actual XCUI keyboard entry08:45 then09:30, live numeric keyboard/insets and both fields captured; confirm/reopen preserves each value. Initial helper omitted unquoted accessibility values; full trees retained and parser correction verified actual values."
       }
     }
   }

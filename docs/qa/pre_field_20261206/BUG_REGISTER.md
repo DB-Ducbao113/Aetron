@@ -15,8 +15,8 @@ Only the present execution is counted. Historical research/simulator receipts ar
 |QA-007|Low / P3|CODE FIXED; native rebuild/retest pending|6120607 Analytics|
 |QA-008|High / P1|CODE FIXED; source review/real canonical controls PASS; native rebuild pending|Native distance event ordering|
 |QA-009|High / P1|CODE FIXED; source review/real canonical controls PASS; native rebuild pending|Resume duration/epoch ordering|
-|QA-010|Medium / P2|Source FIXED; direct-minute native evidence incomplete|Android6120607/08 →6120609|
-|QA-011|Medium / P2|Source FIXED; native retest pending|56656bb2 →6120610|
+|QA-010|Medium / P2|FIXED; direct keyboard and persistence nativePASS both platforms|6120610|
+|QA-011|Medium / P2|Android nativePASS; iOS native retest pending|56656bb2 →6120610|
 |QA-012|Medium / P2|Source FIXED; independent11PASS/APPROVE; native retest pending|6120609→next rebuild|
 
 Total12 defects: Critical0, Blocking0, High5, Medium5, Low2. Five previously corrected/native-verified defects; six source corrections require completion of their platform-specific retests; QA-001 remains OPEN. Source review and host test approval do not conclude the release gate.
@@ -92,3 +92,10 @@ Severity Low/P3, FIXED and retested. iOS/Android6120604/05 →6120606. Steps: op
 Severity Medium/P2. Actual Android reminder/quiet-time sheets focus the hour but ignore keyboard entry. OS dumpsys confirms inputShown=false and no served input connection while native accessibility reports the field focused. KineticGlassBottomSheet switched its root from the glass container to Padding only when keyboard insets became positive, unmounting the editable subtree while owner-held FocusNodes survived. The correction always retains the Padding element, including zero insets; dimensions and respectViewInsets behavior remain the same.
 
 The real-modal widget reproduction fails RED when the existing IME client disappears after an inset change. It types through tester.testTextInput without reopening the client, then confirms09:30. Targeted16PASS; standard1157PASS/6SKIP/0FAIL; analyzer0. Independent scoped review APPROVE. Native rebuilt6120609 retest remains pending. No tracking algorithm or policy changed.
+
+
+## Rebuilt6120610 verification update
+
+QA-010 native retest PASS on both platforms: actual keyboard hours/minutes entered08:45 then09:30; saved/reopened values match. Android live first-minute-digit3 confirms served InputConnectionAdaptor/softIME while the inset is present; second digit intentionally unfocuses. Original emulator soft-keyboard preference restored. iOS numeric keyboard screenshot and complete trees retained. No notification delivery claim.
+
+QA-011 Android native repeated confirmation/cancel, delayed navigation,503queued failure and retry, exact local+remote target UUIDs, relaunch and unrelated fullrecord preservation PASS. See QA011_ANDROID_NATIVE_REVIEW.md. The real repository queues remote503 rather than throwing a Details error; local-store error/retry remains host-injected coverage only. iOS counterparts remain pending. QA is still IN PROGRESS and NOT READY.
