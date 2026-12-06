@@ -257,7 +257,20 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen>
     final hPad = AetronBottomBar.horizontalPagePaddingOf(context);
     final dockFootprint = AetronBottomBar.bottomFootprintOf(context);
     final isCompactHeight = MediaQuery.sizeOf(context).height < 700;
-    final sheetBottomGap = dockFootprint + (isCompactHeight ? 8.0 : 10.0);
+    // The outer MainShell paints its dock using the OS bottom inset, while an
+    // inner Scaffold may inherit a MediaQuery with that inset removed. Using
+    // only the inner dock footprint would place the Start CTA under the dock
+    // on Android three-button navigation devices.
+    final inheritedBottomInset = MediaQuery.viewPaddingOf(context).bottom;
+    final physicalBottomInset =
+        MediaQueryData.fromView(View.of(context)).viewPadding.bottom;
+    final missingAndroidInset =
+        Theme.of(context).platform == TargetPlatform.android &&
+            physicalBottomInset > inheritedBottomInset
+        ? physicalBottomInset - inheritedBottomInset
+        : 0.0;
+    final sheetBottomGap =
+        dockFootprint + missingAndroidInset + (isCompactHeight ? 8.0 : 10.0);
 
     return Scaffold(
       backgroundColor: colors.background,

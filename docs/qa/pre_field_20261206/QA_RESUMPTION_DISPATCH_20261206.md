@@ -4,6 +4,8 @@
 
 Post-resumption QA Lead verdicts are recorded only in the canonical ledger: iOS `HIST-05` PASS after seven native Details/Isar/remote readbacks, Android `AUTH-17` PASS after a genuine GMS Google sign-in screen and OS cancellation on an isolated new AVD. The reviewed tally is now **229 PASS / 5 FAIL / 1 BLOCKED / 42 NOT_TESTED**, with **234/277 PASS-or-FAIL executed**; **48 laboratory pairs** still need action. New native regressions `QA-015` (fallback unit mismatch; source corrected, independent review approved) and `QA-016` (Android Record start CTA occluded) are tracked in `DEFECT_DETAILS.md`; neither is a new PASS.
 
+An independent [QA-001 motion candidate audit](MOTION_CANDIDATE_INDEPENDENT_AUDIT.md) found two passing synthetic controls and three failing boundary hypotheses, including false rejection of late native steps using stale inertial data. The candidate is **not accepted**; no new anti-shake validation or physical PASS follows from isolated host controls. The QA-016 native overlap is reproducible as a failed Android nested-Scaffold widget test; source correction has been independently APPROVED, but rebuilt native retest is still pending.
+
 ## Pinned checkpoint
 
 - Source: `origin/research/adaptive-tracking` at `2bd660f6f725f489ecd89e53bbfdbf70fe3718d8`; the existing independent motion candidate remains unaccepted and is not installed in the approved native QA build.
