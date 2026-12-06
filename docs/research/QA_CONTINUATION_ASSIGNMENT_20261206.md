@@ -124,3 +124,11 @@ Kiểm tra: generator exit 0, manifest 1.780/1.780 path/hash hợp lệ, staged 
 [59d19a6d](https://github.com/DB-Ducbao113/Aetron/commit/59d19a6d) đã push/verify ancestry trên `origin/research/adaptive-tracking`: QA-011 iOS scoped PASS qua confirm/cancel lặp, phản hồi chậm, 503 queue, relaunch và native retry. Chỉ 3 UUID fixture bị xóa; 142 bản export local (14 trường gồm metrics/audit) và 152 fullrows backend còn lại khớp baseline; 12 fullrows user1/raw counts giữ nguyên. Không gọi export local là full Isar serialization. Review bằng chứng độc lập APPROVE.
 
 QA-013/014 đã sửa và review nguồn độc lập APPROVE; Flutter tiêu chuẩn **1.188 PASS / 6 SKIP / 0 FAIL**, analyzer 0; Simulator Debug **6120612** build thành công, source `6140ec60`, chưa đóng lỗi trước native retest. ONB-02 được chạy lại trên simulator mới với screenshot UDID/hash rõ ràng, thay bộ capture cũ chưa gắn chắc thiết bị. Manifest 1.887/1.887 hợp lệ; sổ **232/277: 224 PASS, 8 FAIL, 2 BLOCKED, 43 chưa chạy**. QA-001 và physical/release gates giữ nguyên; iOS tiếp tục được ưu tiên.
+
+## Đã dừng theo yêu cầu người dùng
+
+Người dùng yêu cầu dừng và rà soát tiến độ; không tự tiếp tục. Checkpoint bàn giao [2bd660f6](https://github.com/DB-Ducbao113/Aetron/commit/2bd660f6) đã push lên `origin/research/adaptive-tracking`, fetch/verify ancestry exit 0. [OWNER_STOP_REVIEW.md](https://github.com/DB-Ducbao113/Aetron/blob/2bd660f6/docs/qa/pre_field_20261206/OWNER_STOP_REVIEW.md) là trạng thái mới nhất và liệt kê đầy đủ việc dở.
+
+Đã chốt ba native retest iOS STATS-02/STATS-04/UI-05 PASS qua review độc lập. Sổ cuối **232/277 đã chạy (83,75%): 227 PASS, 5 FAIL, 2 BLOCKED, 43 chưa chạy**; iOS **111 PASS/126**, còn **15** chưa hoàn tất; Android còn 28 chưa chạy. So mốc227/277 ban đầu tăng5 cặp đã chạy. Manifest1.955/1.955 hợp lệ, generator/staged diff checks exit0; không chạy thêm test hoặc sửa product code sau yêu cầu dừng.
+
+Đã dừng driver/GPS mô phỏng và console/discovery; không còn faultflags. Buổi Walking mới lưu0,183248787km/193s, có History nhưng canonical vẫn queued; DATA-06/HIST-05 còn đối soát, DATA-07 chưa refresh thật, MAP-06 chưa thực thi. Không ghi PASS cho phần dở. Worker restart/dispatch chưa làm; dữ liệu/checkpoint cũ giữ nguyên. QA-001 OPEN; physical16 NOT_TESTED; PRE-FIELD NOT READY. Chỉ tiếp tục khi người dùng yêu cầu lại.
