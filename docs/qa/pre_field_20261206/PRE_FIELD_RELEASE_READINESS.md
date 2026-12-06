@@ -4,7 +4,7 @@ Status: **RESUMED BY OWNER 2026-12-06; QA INCOMPLETE; PRE-FIELD GATE NOT PASSED*
 
 Only the present execution is counted. Historical research/simulator receipts are context, not fresh passes. Software QA is separate from the32 research requirements and measurement accuracy. See [resumption evidence](RESUMPTION_VERIFICATION.md) and [completion execution](COMPLETION_EXECUTION.md) for the executed scope. Current remaining-case ownership and shared-environment scheduling are in [QA resumption dispatch](QA_RESUMPTION_DISPATCH_20261206.md); no new result is credited by assigning a worker. Evidence working directory: `/Users/baobungbu/.gemini/antigravity-cli/brain/cb8bb1ef-7ce9-4066-b023-9f4c571d6100/scratch/qa-evidence-20261206/`. Synthetic account/data only; no production deployment or production writes. Raw logs/trees and large JSON receipts are retained as gzip with original uncompressed hashes in evidence/manifest.json.
 
-Lab execution: **247/277 applicable environment-case pairs**; **244/247 passed/executed**; failures3; blocked1; unexecuted30. NOT_SUPPORTED1. Execution rate 89.17%; pass rate among executed 98.79%. Physical cases are reported separately. See EVIDENCE_RECONCILIATION_REVIEW.md for reviewed captures and non-promotions.
+Lab execution: **249/277 applicable environment-case pairs**; **246/249 passed/executed**; failures3; blocked1; unexecuted28. NOT_SUPPORTED1. Execution rate 89.89%; pass rate among executed 98.80%. Physical cases are reported separately. See EVIDENCE_RECONCILIATION_REVIEW.md for reviewed captures and non-promotions.
 
 **Verdict: NOT READY; QA resumed from QA_CONTINUE.md.** No physical-device release artifacts are approved by this checkpoint.
 

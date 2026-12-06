@@ -1128,6 +1128,12 @@
         "build": "1.0.1(6120609)",
         "evidence": "STATS05-IOS-{week,month,year}-chart-tap",
         "note": "Supported chart positions tapped and Week/Month/Year controls switch content without crash. Existing Sunday peak annotation renders. No distinct tooltip behavior was evidenced and no unsupported tooltip feature is claimed."
+      },
+      "android": {
+        "status": "PASS",
+        "build": "1.0.1(6120615), source6917a41e, APK SHA256 1ddd9996701dbda2a30d65b9217341a0fa69e15318bc958abdfd8b84a73a0b5a, emulator-5580",
+        "evidence": "ANDW2-STATS05-QA017-6120615-decisive-native-receipt.json SHA256 82cafb189b023026bd0ae602d7050cdc6228b0ffe50a998b9f6a94f887f3c3a9; extended-native-receipt.json SHA256 df087c4ac7135d4ad9a02b50eba530f1585ded9b5821e5a2d889f952301a1f32; native 16 screenshot/XML pairs SHA256 32/32 verified; saved owner Isar SHA256 d8d467953076eb9928b091df6f0f242d4215e0096666cdb4ed3be9c5711e862a",
+        "note": "Real Android6120615 native taps on Week Sun and Mon produce selected semantics and visible localized detail; saved Sunday0.18077786063142348km versus independent Isar oracle0.18077786063142345km, absent Monday0km, no crashes. Changing Week/Month/Year resets selection and permits retap; Imperial Sunday0.1123301547906622mi matches exact conversion, VI CN and 320dp horizontal scroll/selection respond. 16 screen+complete XML pairs independently SHA-verified, source fingerprint7c6b506cdbda73556406fa07682d529a1884ff6157fcc43acac5416c379cca16, pre/post Isar byte-identical, no backend writes. This accepts chart interaction only. Actual TalkBack voice/Android reduce-motion not certified; rightmost Sun accessible hit width124px at2.625px/dp=47.24dp, 0.76dp below strict48dp target, so complete accessibility/size compliance not claimed."
       }
     }
   },
@@ -1428,6 +1434,12 @@
         "evidence": "ACH-01..03",
         "note": "",
         "build": "2f1d6282 +b312d5ad /1.0.1(6120605)"
+      },
+      "android": {
+        "status": "PASS",
+        "build": "1.0.1(6120615), source6917a41e, APK SHA256 1ddd9996701dbda2a30d65b9217341a0fa69e15318bc958abdfd8b84a73a0b5a, emulator-5580",
+        "evidence": "ANDW2-STATS05-QA017-6120615-decisive-native-receipt.json SHA256 82cafb189b023026bd0ae602d7050cdc6228b0ffe50a998b9f6a94f887f3c3a9; ANDW2-QA017-6120615-badges-overview.png/xml and program-master-locked-detail.png/xml SHA256 4/4 verified; 12 extended pairs include Records tab, private original Isar SHA d8d467953076eb9928b091df6f0f242d4215e0096666cdb4ed3be9c5711e862a",
+        "note": "Native saved owner10 after source correction shows 3/18 earned badges versus pre-fix4/18; Program Master locked at0% /0 of1 session despite ordinary GPS/lapSplits, while First Signal and GPS Locked remain earned, and badge filters/records remain navigable. Full pre/post Isar byte-identical; baseline native18-card filters and no-earned Streak/Distance groups already tested on6120613 with no source change to filtering. This scoped PASS covers truthful earned/locked state and UI selection, not proof of durable guided-program completion (currently absent from workout model), full VoiceOver/TalkBack or other accounts."
       }
     }
   },
