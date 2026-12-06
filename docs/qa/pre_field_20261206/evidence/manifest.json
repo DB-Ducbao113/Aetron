@@ -1,0 +1,334 @@
+[
+  {
+    "path": "flutter-baseline.log.gz",
+    "sha256": "6b32cec47fdc5c73f8cf181311b53bdda216eb4db4633dad3e8bef116b934327",
+    "bytes": 1008237,
+    "type": "synthetic_or_automated_evidence",
+    "uncompressed_sha256": "69258a37f264c532f3352e1560f52a55b46ddd47aad72e02c0ff664870a12b6d",
+    "compression": "gzip"
+  },
+  {
+    "path": "flutter-standard-baseline.log.gz",
+    "sha256": "2074ac3e0f3e0cd7a19c94d00ac2cda1cf7cb3c34673fb974b62b4b571f2befc",
+    "bytes": 974670,
+    "type": "synthetic_or_automated_evidence",
+    "uncompressed_sha256": "c539fbcfc9fc9defe1e7ed8185ea97101ca025f51b581189d29d859ced708243",
+    "compression": "gzip"
+  },
+  {
+    "path": "analyze-baseline.log.gz",
+    "sha256": "15b3d44b7828c7ef0e946cccd23317c02319fb3bbcf8ba06fbb1541ba5ad02d6",
+    "bytes": 96,
+    "type": "synthetic_or_automated_evidence",
+    "uncompressed_sha256": "96bfc09cae93f5d7c6d3a7cd3d4b7177035b238d9f4671e6c61e31e0020ca6ff",
+    "compression": "gzip"
+  },
+  {
+    "path": "deno-baseline.log.gz",
+    "sha256": "570c37c26aa57b6a25709746dcdb64485199d112270da1745d74da839302d67e",
+    "bytes": 20040,
+    "type": "synthetic_or_automated_evidence",
+    "uncompressed_sha256": "9c5b41d7baad4b597891dfd4b6c809be9b7d391e025d04ccbde893fa3fcf8843",
+    "compression": "gzip"
+  },
+  {
+    "path": "adaptive-python-baseline.log.gz",
+    "sha256": "9e28e3072033ecd97663938cec80fc11eca85e83c5fe9b2cd4cb039a3d017478",
+    "bytes": 6179,
+    "type": "synthetic_or_automated_evidence",
+    "uncompressed_sha256": "57488aa0cc00e86ccd390cd9e4e1cba0f2f07fff8563f81c4816a79b454bd06b",
+    "compression": "gzip"
+  },
+  {
+    "path": "backend-startup.log.gz",
+    "sha256": "e47313adbf678b4ab08250a03e2c2f6207885d9561ee5b72315c7b30935054b6",
+    "bytes": 12410,
+    "type": "synthetic_or_automated_evidence",
+    "uncompressed_sha256": "0b0db6b4d7e147e5cee3124240f563f1a702e39248785222ec1bd7148437b405",
+    "compression": "gzip"
+  },
+  {
+    "path": "automated-baseline-failures.json",
+    "sha256": "e70a69340330f4c9e6e22af65a6be9cd1177e848bd09fda6da8d9733501575cd",
+    "bytes": 7056,
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "native-motion-pipeline.json.gz",
+    "sha256": "15902517a2c32d032fe7ab11a05b8edcebba0101e4f88920a1a340e54d54f937",
+    "bytes": 2274799,
+    "type": "synthetic_or_automated_evidence",
+    "uncompressed_sha256": "28ab2747ebd400d7881447c06b1082d101a183b38bbe118740631469419669bc",
+    "compression": "gzip"
+  },
+  {
+    "path": "native-worker-results.json",
+    "sha256": "23e677747e3b8f5fc22be1cd6178ec5b0eb72a9485eb059a34cbad4dda2708aa",
+    "bytes": 2200,
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "native-motion-pipeline-retest.log.gz",
+    "sha256": "928bb72699aabdfdcacf8439e5fdf86c7029737ef01c304fc43d1f8f69075c16",
+    "bytes": 340812,
+    "type": "synthetic_or_automated_evidence",
+    "uncompressed_sha256": "ee017619dc5df61cc8980f95acb6ff87f5d081036270b0c1ec149714623d772b",
+    "compression": "gzip"
+  },
+  {
+    "path": "native-worker.log.gz",
+    "sha256": "5fa26f7eed6410ea90dc868719f49936b13350a01286e0d5c4ddd5064f690b86",
+    "bytes": 1202,
+    "type": "synthetic_or_automated_evidence",
+    "uncompressed_sha256": "7067f9fec7ac94182f1464ed037eadd739f0d6e9bdab3bafcfb36d7231c02d56",
+    "compression": "gzip"
+  },
+  {
+    "path": "worker-dispatch-1796536067467211000.json",
+    "sha256": "1e3f92c2cfdf56bb3c04d278693fbe70d34761a304143068d3f9f84b32046328",
+    "bytes": 8114,
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "AUTH-01-login-initial.jpg",
+    "sha256": "99f64d9c588fa6c482a197360e9ac059864d4ac64b40567d5e2860f5539853a5",
+    "original_png_sha256": "c164c6c9f7e082c1f63cb96dfb236846c49b7dc6c561b1213657a6caed169313",
+    "type": "actual_ios_simulator_screenshot"
+  },
+  {
+    "path": "AUTH-02-empty-validation.jpg",
+    "sha256": "38e177a5397378a12fcfbf858d5149aed6a0c20b68332e60167b363c62a7350d",
+    "original_png_sha256": "bae13a81cbbdd619ab41bd44109f19314cafb35bd973cb3ba8b4e7a35d1a5d3b",
+    "type": "actual_ios_simulator_screenshot"
+  },
+  {
+    "path": "AUTH-03-invalid-login.jpg",
+    "sha256": "417eec7f3ba756c1a5ad0264074b30eeee9cf0ec8e3cc6ed70a30b13103d2092",
+    "original_png_sha256": "4dca27c9f4b3a4509044a37ac166b128bd7b11a8820854fc52bbc93521609618",
+    "type": "actual_ios_simulator_screenshot"
+  },
+  {
+    "path": "ONB-04-welcome.jpg",
+    "sha256": "e972b20246bb4785ab56015aa1944037958fb196ab4c7a4306643dd125728874",
+    "original_png_sha256": "60ad50f4d0a02039c4ac80d2211d43278dc8baadcbb1067716581542848a461f",
+    "type": "actual_ios_simulator_screenshot"
+  },
+  {
+    "path": "ONB-11-profile-state.jpg",
+    "sha256": "d6d840e15f4a5a32cbc0093c3c9b4fc58c8a788b653d11616aa2f6aa3479ad65",
+    "original_png_sha256": "f2ea6a8e51ca30e9559381ef41b5faad745c522836aaffcec3481ccdb434140f",
+    "type": "actual_ios_simulator_screenshot"
+  },
+  {
+    "path": "HOME-01-empty.jpg",
+    "sha256": "8af78a83ca85e5f439da23fcf51d91625c4ed187a6ca6d0ca3f367e23c8b3fe2",
+    "original_png_sha256": "05d73f51023f61aef9bdd2a79fba3ebac8b32ec9d270012c3fe47a7f83d0f4f6",
+    "type": "actual_ios_simulator_screenshot"
+  },
+  {
+    "path": "HIST-01-empty.jpg",
+    "sha256": "86e867db677df6e8e0133324e655abe29e8c8568d52c60f28f163ab645e33d92",
+    "original_png_sha256": "35d1ccd740dafef999373ed39f6cc391212b6b12c02746bd01f99346657a8529",
+    "type": "actual_ios_simulator_screenshot"
+  },
+  {
+    "path": "STATS-01-empty.jpg",
+    "sha256": "3469a8b076e473607b0bef77c1dffdde0bb6b848a71584a7604ef6b8cb1de5ff",
+    "original_png_sha256": "a85e7ec26c611d2cce00c18c4cb04e3207e29e5142186967facdf1402925d197",
+    "type": "actual_ios_simulator_screenshot"
+  },
+  {
+    "path": "SET-01-light.jpg",
+    "sha256": "33dcff0181e140f3710f5cdea628bf931f95cf010ded325808525a8ef7563a0d",
+    "original_png_sha256": "018e25dc6e01eef494758a6df5a7eb42dbb30742c61d53a4c56f57eaffeeb8de",
+    "type": "actual_ios_simulator_screenshot"
+  },
+  {
+    "path": "SET-03-dark.jpg",
+    "sha256": "caddde70965f492337a9c2acb9f0d40025a377dcdd8637574c7f05ad5581a3a8",
+    "original_png_sha256": "f71b998011b1448c1efae7fc48ec3d9d623a7f7f1e8dd986dbeb88a8c12b1474",
+    "type": "actual_ios_simulator_screenshot"
+  },
+  {
+    "path": "PERM-01-location-dialog.jpg",
+    "sha256": "3fa756d053d1ac527be956d7adbf78caabcebac5df3f4321bf0d49a97120b779",
+    "original_png_sha256": "e74f403f5dd972d800ce8d549bf72013ec88de5927448cdad3fee336985ddc00",
+    "type": "actual_ios_simulator_screenshot"
+  },
+  {
+    "path": "REC-W05-live.jpg",
+    "sha256": "2b1f706e0aaf49991ea1d2b4a506ca54bccd6fa3041fef21bdea4281eeb97a74",
+    "original_png_sha256": "a97345ae53cc6c46c2e3671f8d1ef4daf70d7499e25efe1677a95ad3b21001b1",
+    "type": "actual_ios_simulator_screenshot"
+  },
+  {
+    "path": "PERM-05-motion-allowed.jpg",
+    "sha256": "8842b766693c37d274bc9cd83b34abc1a46f02aa11cc2c9dede3a41978dae3a2",
+    "original_png_sha256": "2eb5d479072ed32291f04a4683c5e3ca151f65a687ba7c15916f2c2029dd959a",
+    "type": "actual_ios_simulator_screenshot"
+  },
+  {
+    "path": "REC-W07-paused.jpg",
+    "sha256": "1c404b0c40245640b51342d344f153c8070c0493f908a60dd0aca50677d3b4e7",
+    "original_png_sha256": "e6703916d2d4e7bc89165b99c909edd648f5c6fd3654fa39b19ca5bf894d2bf5",
+    "type": "actual_ios_simulator_screenshot"
+  },
+  {
+    "path": "REC-W08-paused-later.jpg",
+    "sha256": "66907a697d4c5a7712040bac3f491fa0e0d70aaef413104b8946c3060d8f83e5",
+    "original_png_sha256": "972d2922777f15d23f8dba3b18a287e8278601017572f17de2ef033fdc3d0dbc",
+    "type": "actual_ios_simulator_screenshot"
+  },
+  {
+    "path": "REC-W12-summary.jpg",
+    "sha256": "8c5523b06fb26aaaf8a3cd97adbddbc3e90e8d65adfbcecb8e7f8fa9d5344966",
+    "original_png_sha256": "4daf344f92d0fd62f458be713c1a4d0341e1d5728467b9e6274890606a12d7d7",
+    "type": "actual_ios_simulator_screenshot"
+  },
+  {
+    "path": "HIST-02-walking-details.jpg",
+    "sha256": "8a2a89ec20a1ac959ae1e952572e59210210f5c3bc56df87feac5cde2eb72d9b",
+    "original_png_sha256": "d0c8316b683bca93061dda2cb3798d734966616394a20428fdbbfa141c40678f",
+    "type": "actual_ios_simulator_screenshot"
+  },
+  {
+    "path": "AUTH-01-login-initial.tree.gz",
+    "sha256": "a04237d2046441cad2e0b648df97276e353d4c2d3c5676d36e48352c28cfed63",
+    "bytes": 4735,
+    "uncompressed_sha256": "c15cfa3ce3e8425a64ddae366b42757a44123baf656471b77bdd8aa3d22d9f34",
+    "compression": "gzip"
+  },
+  {
+    "path": "AUTH-02-empty-validation.tree.gz",
+    "sha256": "81cca2d122467753719afbe9a80e2d7d567919065e27df791097cbfd6151e1fa",
+    "bytes": 5031,
+    "uncompressed_sha256": "e15eb477acf8f420797d6cb7c78b08cd0d3ade36f244aa91cff23d3689bd9dfe",
+    "compression": "gzip"
+  },
+  {
+    "path": "AUTH-03-invalid-login.tree.gz",
+    "sha256": "40a9aa951818b547fa1d000a27d27a0b8c9af902d8dd8c0d751b5a4848550cdf",
+    "bytes": 10377,
+    "uncompressed_sha256": "11e0d14f403adc1fcccae6fa89a691f7810ed731634f655e85cb5c061c802343",
+    "compression": "gzip"
+  },
+  {
+    "path": "HIST-01-empty.tree.gz",
+    "sha256": "3a21d2143473a1aa16ce79f15c30757ee334fad73ec009caad4b6fc41800950e",
+    "bytes": 4368,
+    "uncompressed_sha256": "462e8b75a541f911ed16e16e03130561e6775d34d2da5c23a5b7cb29cd7ad10b",
+    "compression": "gzip"
+  },
+  {
+    "path": "HIST-02-walking-details.tree.gz",
+    "sha256": "ce1d462c1d7e38f8dd9aa7a9fce94064127e6857e5e75ef9ad27b8847152a0e7",
+    "bytes": 4068,
+    "uncompressed_sha256": "d30e8fcedaf5dfd9360f8a9cff52facb6be064f6a16491703bc36b369c74ee8b",
+    "compression": "gzip"
+  },
+  {
+    "path": "HOME-01-empty.tree.gz",
+    "sha256": "c535ea4fc3e7dc736b2a0968a9b4a41f64123c8ef58caf78679f1bb1e69e80bd",
+    "bytes": 8365,
+    "uncompressed_sha256": "e4e1457287b419778892bde64ec51d84108fceb6074c6a532c52e83ae918f0c8",
+    "compression": "gzip"
+  },
+  {
+    "path": "ONB-04-welcome.tree.gz",
+    "sha256": "b466c14c2490d2945074048875c63da98bfc8770cc04027e30f14f475135c07f",
+    "bytes": 4815,
+    "uncompressed_sha256": "f755ae224f1c9f043b80d39051b9d21113ccfb9548848a7e57a446439d1781df",
+    "compression": "gzip"
+  },
+  {
+    "path": "ONB-11-profile-state.tree.gz",
+    "sha256": "6d87d7bb73e2d647f0ce7cb5a7407c591b5696f22429f8cde22da5adc22e64d5",
+    "bytes": 7140,
+    "uncompressed_sha256": "b2f3fe81a260205cada124f845be6b7cd680011be3d60c70d2de14edf6a72762",
+    "compression": "gzip"
+  },
+  {
+    "path": "PERM-01-location-dialog.tree.gz",
+    "sha256": "85db49caeb289c5a558080bc490834386e5600b6505c89083672475eeb7b8331",
+    "bytes": 2137,
+    "uncompressed_sha256": "4bc3e4481d2aa5029bf90490cc8254abd76980e6ca0abf46693e5c44ad129ea1",
+    "compression": "gzip"
+  },
+  {
+    "path": "PERM-05-motion-allowed.tree.gz",
+    "sha256": "eb1a4da683fe97e17a3330087d1ec36ac28455b0a0b8574c993b84847e84fd61",
+    "bytes": 5145,
+    "uncompressed_sha256": "71bc2abba3a70e16bab961e46402ead0883c5936bb6b4bb8d47b51143453e6cb",
+    "compression": "gzip"
+  },
+  {
+    "path": "REC-W05-live.tree.gz",
+    "sha256": "db98d1b7f915abd8a0f36702b4f42f69efbee5df07bfb209799b218d93dc43f6",
+    "bytes": 1720,
+    "uncompressed_sha256": "7d57953d23f44c4488f4a4745dedec4891d3e9285a2b0fd214128ae53157d644",
+    "compression": "gzip"
+  },
+  {
+    "path": "REC-W07-paused.tree.gz",
+    "sha256": "049c362dc1a63a0cb502a545fe85be3b8bee6ef0da31c392d9c28629f8c2a326",
+    "bytes": 5254,
+    "uncompressed_sha256": "54008f381228780f1b4e2965e5e12a61a6c86bf24a144c24683b7940fb67d8fb",
+    "compression": "gzip"
+  },
+  {
+    "path": "REC-W08-paused-later.tree.gz",
+    "sha256": "7452e013f400eb65bc04e5c8d4c629c0284100341a541ce8de248c86407225ed",
+    "bytes": 5256,
+    "uncompressed_sha256": "55f5f60d48f007b3f0e9acba85e5853eb24447d047c5d5d301b3357b23322ffd",
+    "compression": "gzip"
+  },
+  {
+    "path": "REC-W12-summary.tree.gz",
+    "sha256": "53de1ef6adb22c418e1ba4ac20c4fa1f15a0980569da3814cf5cef30b9e5fc4f",
+    "bytes": 5818,
+    "uncompressed_sha256": "4dec347bf1399b60fc1bd1366497bf0ff33ed443dfd43c45efd32a7ef4f53abe",
+    "compression": "gzip"
+  },
+  {
+    "path": "SET-01-light.tree.gz",
+    "sha256": "177189a91cb9bf2df066873e3c2e9f9972df472980a4c38b7d161279e558acb9",
+    "bytes": 7023,
+    "uncompressed_sha256": "151696526454b61b8bd9a50742e94096810972ba5f4fc45ae19182f72e681b5e",
+    "compression": "gzip"
+  },
+  {
+    "path": "SET-03-dark.tree.gz",
+    "sha256": "c5a56a52f868a2aea07f80d959ee2260270677cec2897e891bf992848b54380f",
+    "bytes": 7126,
+    "uncompressed_sha256": "04456b1bea797c850f2c8104d1d051a06a069e9a8ea83c846aaeaf72f2745be6",
+    "compression": "gzip"
+  },
+  {
+    "path": "STATS-01-empty.tree.gz",
+    "sha256": "1f53731460cae0cc75429915daae199818fe1b2bb3fb61613b3d710e4b12e65e",
+    "bytes": 6510,
+    "uncompressed_sha256": "4e75a7e0c5f4a3683209aaaccf65b8f1dc9b4542f6a0c69b78ac25ae6b69ee0b",
+    "compression": "gzip"
+  },
+  {
+    "path": "native-motion-pipeline-final.json.gz",
+    "sha256": "88ff47cf6f9108dcf7410099b8b0d102e56fb92814b18914660406e7fcc62dd5",
+    "bytes": 3452991,
+    "uncompressed_sha256": "e74fd79495f67d0087adeb05ed9e38b57f84800c8cd86763430f56ad7c0ffb67",
+    "compression": "gzip"
+  },
+  {
+    "path": "native-motion-pipeline-final.log.gz",
+    "sha256": "72f9a91e14d6893d8ef789a78bc8ed6b9b2276134eb85b1a8de89ed29b2ec347",
+    "bytes": 488236,
+    "uncompressed_sha256": "b5e838ca4bb1451736230f086bcbe6ce101608a48349d23350c404e94f1b8576",
+    "compression": "gzip"
+  },
+  {
+    "path": "native-worker-final-retest.log.gz",
+    "sha256": "4a71737da8146c0846e0e4ab43457cb1a7c513a2c26425c7442e1098988b7421",
+    "bytes": 1546,
+    "uncompressed_sha256": "0ab6abc3dffb8f1562345fb12d69b5eb086084f84321d8e9333bef43426e6af0",
+    "compression": "gzip"
+  }
+]

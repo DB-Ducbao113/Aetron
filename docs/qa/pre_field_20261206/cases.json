@@ -1,0 +1,2046 @@
+[
+  {
+    "id": "AUTH-01",
+    "area": "AUTH",
+    "title": "Cold launch",
+    "steps": "Launch fresh install",
+    "expected": "Username/password form appears without crash",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "AUTH-01-login-initial",
+        "note": "Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case."
+      }
+    }
+  },
+  {
+    "id": "AUTH-02",
+    "area": "AUTH",
+    "title": "Empty credentials",
+    "steps": "Submit empty sign-in form",
+    "expected": "Username validation appears; no session created",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "AUTH-02-empty-validation",
+        "note": "Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case."
+      }
+    }
+  },
+  {
+    "id": "AUTH-03",
+    "area": "AUTH",
+    "title": "Username boundary",
+    "steps": "Submit email, two-character and invalid-character usernames",
+    "expected": "Invalid usernames rejected",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "AUTH-04",
+    "area": "AUTH",
+    "title": "Wrong password",
+    "steps": "Submit user1 with incorrect password",
+    "expected": "Invalid credentials shown; signed out",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "AUTH-03-invalid-login",
+        "note": "Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case."
+      }
+    }
+  },
+  {
+    "id": "AUTH-05",
+    "area": "AUTH",
+    "title": "Valid login",
+    "steps": "Submit dedicated isolated user credentials",
+    "expected": "Authenticated onboarding or Home appears",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "ONB-01-welcome",
+        "note": "Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case."
+      }
+    }
+  },
+  {
+    "id": "AUTH-06",
+    "area": "AUTH",
+    "title": "Registration validation",
+    "steps": "Open Create account; submit empty, weak and mismatched fields",
+    "expected": "Field errors prevent registration",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "AUTH-07",
+    "area": "AUTH",
+    "title": "Duplicate registration",
+    "steps": "Register the existing isolated username",
+    "expected": "Existing account is not replaced",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "AUTH-08",
+    "area": "AUTH",
+    "title": "New registration",
+    "steps": "Register a new synthetic username with valid password",
+    "expected": "New isolated account reaches onboarding",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "AUTH-09",
+    "area": "AUTH",
+    "title": "Recovery validation",
+    "steps": "Submit empty and malformed recovery email",
+    "expected": "Invalid email rejected",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "AUTH-10",
+    "area": "AUTH",
+    "title": "Recovery error",
+    "steps": "Submit synthetic recovery address during controlled backend outage",
+    "expected": "Recoverable error; no false success",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "AUTH-11",
+    "area": "AUTH",
+    "title": "Legacy password upgrade",
+    "steps": "Sign in seeded isolated account without upgrade flag; upgrade password",
+    "expected": "Strong policy enforced and new password works",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "AUTH-12",
+    "area": "AUTH",
+    "title": "Password update",
+    "steps": "Profile > Security > update password; test invalid then valid input",
+    "expected": "Policy enforced and fresh sign-in uses updated password",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "AUTH-13",
+    "area": "AUTH",
+    "title": "Logout cancel",
+    "steps": "Profile > Logout; cancel",
+    "expected": "Session retained",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "AUTH-14",
+    "area": "AUTH",
+    "title": "Logout and relogin",
+    "steps": "Confirm logout, relaunch, sign in again",
+    "expected": "No unauthorized account view; own data retained",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "AUTH-15",
+    "area": "AUTH",
+    "title": "Delete account cancel",
+    "steps": "Settings > Delete Account; cancel",
+    "expected": "Account and workouts remain",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "AUTH-16",
+    "area": "AUTH",
+    "title": "Delete synthetic account",
+    "steps": "Delete a disposable secondary account and attempt relogin",
+    "expected": "Only that account is deleted",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "AUTH-17",
+    "area": "AUTH",
+    "title": "Google cancellation",
+    "steps": "Open Google sign-in then cancel",
+    "expected": "Returns to usable signed-out form",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "ONB-01",
+    "area": "ONB",
+    "title": "Welcome sequence",
+    "steps": "Advance through all four welcome pages",
+    "expected": "Four distinct pages and Get started appear",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "ONB-01-welcome; ONB-02-welcome; ONB-03-welcome; ONB-04-welcome",
+        "note": "Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case."
+      }
+    }
+  },
+  {
+    "id": "ONB-02",
+    "area": "ONB",
+    "title": "Welcome back/skip",
+    "steps": "Use Back then Skip during fresh onboarding",
+    "expected": "Navigation reaches intended setup once",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "ONB-03",
+    "area": "ONB",
+    "title": "Empty athlete name",
+    "steps": "Continue with no name",
+    "expected": "At least two characters required",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "ONB-07-empty-name-validation",
+        "note": "Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case."
+      }
+    }
+  },
+  {
+    "id": "ONB-04",
+    "area": "ONB",
+    "title": "Valid athlete name",
+    "steps": "Enter Aetron QA and continue",
+    "expected": "Biometric setup displays the name",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "ONB-08-profile-setup",
+        "note": "Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case."
+      }
+    }
+  },
+  {
+    "id": "ONB-05",
+    "area": "ONB",
+    "title": "Required profile",
+    "steps": "Submit blank weight, height and age",
+    "expected": "All required fields identified",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "ONB-09-profile-validation",
+        "note": "Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case."
+      }
+    }
+  },
+  {
+    "id": "ONB-06",
+    "area": "ONB",
+    "title": "Profile bounds",
+    "steps": "Try weight/height/age just below and above implemented bounds",
+    "expected": "Invalid values rejected",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "ONB-07",
+    "area": "ONB",
+    "title": "Metric/imperial profile",
+    "steps": "Switch units, fill supported biometric values and save",
+    "expected": "Conversions preserve supported profile",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "ONB-08",
+    "area": "ONB",
+    "title": "Profile save",
+    "steps": "Save male, 170cm, 70kg, age30 profile",
+    "expected": "Home shows Aetron QA; backend profile matches",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "HOME-01-empty; service.jsonl",
+        "note": "Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case."
+      }
+    }
+  },
+  {
+    "id": "NAV-01",
+    "area": "NAV",
+    "title": "Empty Home",
+    "steps": "Open Home on fresh account",
+    "expected": "Empty recent activities and zero weekly distance",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "HOME-01-empty",
+        "note": "Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case."
+      }
+    }
+  },
+  {
+    "id": "NAV-02",
+    "area": "NAV",
+    "title": "Five tabs",
+    "steps": "Visit Home, History, Record, Analytics and Profile",
+    "expected": "Each intended screen appears",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "HOME-01-empty; HIST-01-empty; REC-01-activity; STATS-01-empty; PROF-01-overview",
+        "note": "Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case."
+      }
+    }
+  },
+  {
+    "id": "NAV-03",
+    "area": "NAV",
+    "title": "Training programs",
+    "steps": "Open Guided training programs; select a program/target",
+    "expected": "Implemented program content and Record target appear",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "NAV-04",
+    "area": "NAV",
+    "title": "Goal navigation",
+    "steps": "Open Home weekly-goal Adjust",
+    "expected": "Goal screen appears",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "NAV-05",
+    "area": "NAV",
+    "title": "Achievement navigation",
+    "steps": "Open Profile > Achievements and filters",
+    "expected": "Achievement screen and filters respond",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "NAV-06",
+    "area": "NAV",
+    "title": "Notification shortcut",
+    "steps": "Open Home notifications",
+    "expected": "Notification settings appears",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "HIST-01",
+    "area": "HIST",
+    "title": "Empty History",
+    "steps": "Open History before saving workouts",
+    "expected": "No workouts recorded yet",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "HIST-01-empty",
+        "note": "Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case."
+      }
+    }
+  },
+  {
+    "id": "HIST-02",
+    "area": "HIST",
+    "title": "Saved list",
+    "steps": "Open History after saving all three activities",
+    "expected": "Own saved workouts appear once",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "HIST-03",
+    "area": "HIST",
+    "title": "Activity filters",
+    "steps": "Select Walking, Running, Cycling and All filters",
+    "expected": "Only matching workouts appear",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "HIST-04",
+    "area": "HIST",
+    "title": "Calendar range",
+    "steps": "Navigate calendar/range controls and empty dates",
+    "expected": "Correct selection and empty state",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "HIST-05",
+    "area": "HIST",
+    "title": "Details readback",
+    "steps": "Open each saved workout from History",
+    "expected": "Distance, activity and duration match saved record",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "HIST-06",
+    "area": "HIST",
+    "title": "Details charts/splits",
+    "steps": "Scroll Details and interact with telemetry/splits",
+    "expected": "Supported values render; missing values remain unavailable",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "HIST-07",
+    "area": "HIST",
+    "title": "Delete cancel",
+    "steps": "Choose delete workout then cancel",
+    "expected": "Workout remains",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "HIST-08",
+    "area": "HIST",
+    "title": "Delete saved workout",
+    "steps": "Delete a disposable saved workout; relaunch",
+    "expected": "That workout disappears locally and remotely",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "STATS-01",
+    "area": "STATS",
+    "title": "Empty statistics",
+    "steps": "Open Analytics on fresh account",
+    "expected": "No workouts in this period",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "STATS-01-empty",
+        "note": "Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case."
+      }
+    }
+  },
+  {
+    "id": "STATS-02",
+    "area": "STATS",
+    "title": "Week statistics",
+    "steps": "Open This Week after saves",
+    "expected": "Total agrees with canonical eligible saved workouts",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "STATS-03",
+    "area": "STATS",
+    "title": "Month statistics",
+    "steps": "Open This Month after saves",
+    "expected": "Correct period total and chart",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "STATS-04",
+    "area": "STATS",
+    "title": "Year statistics",
+    "steps": "Open This Year after saves",
+    "expected": "Correct period total and chart",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "STATS-05",
+    "area": "STATS",
+    "title": "Chart exploration",
+    "steps": "Tap supported chart positions and change period",
+    "expected": "Chart/tooltip responds without crash",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "STATS-06",
+    "area": "STATS",
+    "title": "Personal records",
+    "steps": "Open records/trophy content after saves",
+    "expected": "Records use saved activity metrics",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "MAP-01",
+    "area": "MAP",
+    "title": "Live route",
+    "steps": "Record moving synthetic GPS route",
+    "expected": "Admitted route renders without duplicate chord",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "REC-W07-paused.png",
+        "note": "Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case."
+      }
+    }
+  },
+  {
+    "id": "MAP-02",
+    "area": "MAP",
+    "title": "Map styles",
+    "steps": "Select supported map styles and 3D toggle",
+    "expected": "Map responds and recording continues",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "MAP-03",
+    "area": "MAP",
+    "title": "Recenter",
+    "steps": "Pan away, press recenter",
+    "expected": "Current synthetic position returns to view",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "MAP-04",
+    "area": "MAP",
+    "title": "Saved full map",
+    "steps": "Open Details route and full-screen map",
+    "expected": "Saved route renders; Back returns",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "MAP-05",
+    "area": "MAP",
+    "title": "Route gaps",
+    "steps": "Interrupt GPS and recover during recording",
+    "expected": "Unsupported gap is not connected as credited distance",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "MAP-06",
+    "area": "MAP",
+    "title": "Offline map",
+    "steps": "Exercise map with unavailable tiles",
+    "expected": "App remains usable; missing tiles do not block save",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "PROF-01",
+    "area": "PROF",
+    "title": "Account overview",
+    "steps": "Open Profile with saved profile",
+    "expected": "Own name/biometric and account actions appear",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "PROF-01-overview",
+        "note": "Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case."
+      }
+    }
+  },
+  {
+    "id": "PROF-02",
+    "area": "PROF",
+    "title": "Edit profile",
+    "steps": "Edit a valid biometric field, save and reopen",
+    "expected": "Persisted profile changes correctly",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "PROF-03",
+    "area": "PROF",
+    "title": "Goal create",
+    "steps": "Create a valid weekly target",
+    "expected": "Goal appears on Home",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "PROF-04",
+    "area": "PROF",
+    "title": "Goal edit",
+    "steps": "Change existing goal with valid then invalid values",
+    "expected": "Valid changes persist; invalid values rejected",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "PROF-05",
+    "area": "PROF",
+    "title": "Goal delete",
+    "steps": "Delete a synthetic goal",
+    "expected": "Default/empty goal state is coherent",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "PROF-06",
+    "area": "PROF",
+    "title": "Achievements",
+    "steps": "Open achievement filters with and without earned records",
+    "expected": "Correct empty/earned content",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "PROF-07",
+    "area": "PROF",
+    "title": "Security sheet",
+    "steps": "Open Security and recovery-link options",
+    "expected": "Implemented account actions appear",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "PROF-08",
+    "area": "PROF",
+    "title": "Avatar denied",
+    "steps": "Open avatar picker with denied photos/camera access",
+    "expected": "Permission recovery is usable",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "PROF-09",
+    "area": "PROF",
+    "title": "Avatar upload",
+    "steps": "Choose bundled synthetic image and upload to isolated storage",
+    "expected": "Avatar persists after relaunch",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "SET-01",
+    "area": "SET",
+    "title": "Build identity",
+    "steps": "Open Settings",
+    "expected": "Version/build matches installed artifact",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "SET-01-light; SET-08-footer",
+        "note": "Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case."
+      }
+    }
+  },
+  {
+    "id": "SET-02",
+    "area": "SET",
+    "title": "Light and dark",
+    "steps": "Choose Dark then Light",
+    "expected": "Palette changes on Settings and main screens",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "SET-03",
+    "area": "SET",
+    "title": "Metric and imperial",
+    "steps": "Choose both measurement systems",
+    "expected": "Labels and displayed values convert consistently",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "SET-05-imperial; SET-06-language-options",
+        "note": "Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case."
+      }
+    }
+  },
+  {
+    "id": "SET-04",
+    "area": "SET",
+    "title": "English and Vietnamese",
+    "steps": "Choose both supported languages",
+    "expected": "Core screens and selectors update",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "SET-07-vietnamese; NOTIF-01-settings",
+        "note": "Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case."
+      }
+    }
+  },
+  {
+    "id": "SET-05",
+    "area": "SET",
+    "title": "Notification master",
+    "steps": "Toggle master reminder preference",
+    "expected": "Dependents enable/disable consistently",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "SET-06",
+    "area": "SET",
+    "title": "Reminder schedule",
+    "steps": "Enable workout reminders and set time",
+    "expected": "Schedule persists and matches selected time",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "SET-07",
+    "area": "SET",
+    "title": "Quiet hours",
+    "steps": "Enable quiet mode and change start/end",
+    "expected": "Quiet-window settings persist",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "SET-08",
+    "area": "SET",
+    "title": "Clear cache",
+    "steps": "Cancel then confirm cache clearing",
+    "expected": "Usable app; unsynced workouts preserved",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "SET-09",
+    "area": "SET",
+    "title": "Privacy",
+    "steps": "Open and scroll Privacy policy",
+    "expected": "Legal content and Back work",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "SET-10",
+    "area": "SET",
+    "title": "Terms",
+    "steps": "Open and scroll Terms of service",
+    "expected": "Legal content and Back work",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "PERM-01",
+    "area": "PERM",
+    "title": "Denied GPS recovery",
+    "steps": "Attempt Start with Location denied; Cancel then Open Settings; return",
+    "expected": "No recording starts silently; guidance and retry available",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "PERM-01-location-dialog; PERM-02-denied-recovered; PERM-03-settings-opened; PERM-04-return-from-settings",
+        "note": "Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case."
+      }
+    }
+  },
+  {
+    "id": "PERM-02",
+    "area": "PERM",
+    "title": "Allowed GPS",
+    "steps": "Grant Location on dedicated simulator and start",
+    "expected": "GPS ready and live workout reachable",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "REC-W02-gps-ready; REC-W06-active",
+        "note": "Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case."
+      }
+    }
+  },
+  {
+    "id": "PERM-03",
+    "area": "PERM",
+    "title": "Native motion prompt",
+    "steps": "Accept actual Motion & Fitness system prompt",
+    "expected": "Authorization is granted and startup continues",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "REC-W05-live.png; PERM-05-motion-allowed; logs/driver-run.log",
+        "note": "XCTest default interruption handler tapped Cho ph\u00e9p; dedicated TCC auth_value=2 verified. No native counter accuracy claim."
+      }
+    }
+  },
+  {
+    "id": "PERM-04",
+    "area": "PERM",
+    "title": "Denied motion",
+    "steps": "Deny Motion, attempt pedestrian startup, then recover",
+    "expected": "Honest guidance and usable recovery",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "PERM-05",
+    "area": "PERM",
+    "title": "Unavailable pedometer",
+    "steps": "Start with simulator-native counter unavailable",
+    "expected": "No fabricated steps; GPS remains usable where supported",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "PERM-06",
+    "area": "PERM",
+    "title": "Notifications permission",
+    "steps": "Request/deny/grant notifications and return",
+    "expected": "Settings reflect observed permission",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "PERM-07",
+    "area": "PERM",
+    "title": "Camera permission",
+    "steps": "Request/deny camera; return to app",
+    "expected": "Honest unavailable/denied state without crash",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "PERM-08",
+    "area": "PERM",
+    "title": "Photo permission",
+    "steps": "Request photos; select limited/full/denied where supported",
+    "expected": "Only authorized photos accessible",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "DATA-01",
+    "area": "DATA",
+    "title": "Isar save/read",
+    "steps": "Snapshot dedicated simulator DB; open with real host Isar",
+    "expected": "Same UUID and canonical metrics preserved",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "DATA-02",
+    "area": "DATA",
+    "title": "Backend sync",
+    "steps": "Save UI workout and inspect isolated PostgREST",
+    "expected": "Exactly one matching session and expected raw rows",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "DATA-03",
+    "area": "DATA",
+    "title": "Worker reconciliation",
+    "steps": "Sign-dispatch real queued worker job; inspect result",
+    "expected": "Canonical distance/coverage preserved; repeated dispatch is noop",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "DATA-04",
+    "area": "DATA",
+    "title": "Offline save/reconnect",
+    "steps": "Return backend503 during finish; restore and relaunch",
+    "expected": "Local save survives and syncs exactly once",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "DATA-05",
+    "area": "DATA",
+    "title": "Partial upload retry",
+    "steps": "Interrupt raw upload then restore service",
+    "expected": "Drain before finalize; no duplicate rows",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "DATA-06",
+    "area": "DATA",
+    "title": "Account isolation",
+    "steps": "Switch between two synthetic users and inspect UI/API",
+    "expected": "Each sees own data; no cross-account upload",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "DATA-07",
+    "area": "DATA",
+    "title": "Token refresh",
+    "steps": "Refresh isolated Auth session then navigate/save",
+    "expected": "Session and ownership remain valid",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "DATA-08",
+    "area": "DATA",
+    "title": "Raw retry custody",
+    "steps": "Replay duplicate/conflicting raw sensor IDs",
+    "expected": "Idempotency preserves raw custody without double credit",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "LIFE-01",
+    "area": "LIFE",
+    "title": "Kill/recover",
+    "steps": "Terminate during active workout; relaunch; Recover & Save",
+    "expected": "Checkpoint saved once with same UUID",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "LIFE-02",
+    "area": "LIFE",
+    "title": "Kill/discard",
+    "steps": "Terminate active workout; relaunch; discard checkpoint",
+    "expected": "Checkpoint and its pending raw data removed",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "LIFE-03",
+    "area": "LIFE",
+    "title": "Paused interruption",
+    "steps": "Pause, background/foreground and resume",
+    "expected": "Paused time/distance excluded",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "LIFE-04",
+    "area": "LIFE",
+    "title": "Relaunch persistence",
+    "steps": "Terminate after saves then relaunch",
+    "expected": "History, settings and profile persist",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "LIFE-05",
+    "area": "LIFE",
+    "title": "Interruption while saving",
+    "steps": "Interrupt during finish where controllable; relaunch",
+    "expected": "No corrupted or duplicate workout",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "UI-01",
+    "area": "UI",
+    "title": "Dark core screens",
+    "steps": "Inspect actual dark Home/Record/History/Details/Stats/Profile screenshots",
+    "expected": "Readable content, controls and layout",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "UI-02",
+    "area": "UI",
+    "title": "Light core screens",
+    "steps": "Inspect actual light counterparts",
+    "expected": "Readable content, controls and layout",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "UI-03",
+    "area": "UI",
+    "title": "Loading/error/empty",
+    "steps": "Apply backend delay/outage on main data screens",
+    "expected": "Loading, error, empty and retry are coherent",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "UI-04",
+    "area": "UI",
+    "title": "Small display",
+    "steps": "Run core flows on small supported simulator/emulator",
+    "expected": "No clipped core controls or horizontal overflow",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "UI-05",
+    "area": "UI",
+    "title": "Large text",
+    "steps": "Enable OS large text and inspect core screens",
+    "expected": "Essential actions remain usable",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "UI-06",
+    "area": "UI",
+    "title": "Accessibility values",
+    "steps": "Inspect runtime accessibility tree for live/saved metrics",
+    "expected": "Metric labels include values/units; controls named",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "UI-07",
+    "area": "UI",
+    "title": "Unavailable metrics",
+    "steps": "Record native-only spans without moving-duration support",
+    "expected": "Unavailable pace/energy shown as unavailable, not confirmed zero",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "PERF-01",
+    "area": "PERF",
+    "title": "Cold start measurement",
+    "steps": "Measure launch to usable app in identified build",
+    "expected": "Measured result retained; debug scope declared",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "PERF-02",
+    "area": "PERF",
+    "title": "Repeated navigation",
+    "steps": "Rapidly switch supported tabs twenty times",
+    "expected": "No unexplained crash or duplicate navigation",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "PERF-03",
+    "area": "PERF",
+    "title": "Sustained recording",
+    "steps": "Record for at least five minutes in simulator",
+    "expected": "Metrics/save remain usable; duration documented",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "REC-W12-summary",
+        "note": "Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case."
+      }
+    }
+  },
+  {
+    "id": "PERF-04",
+    "area": "PERF",
+    "title": "Large history",
+    "steps": "Seed isolated account with synthetic volume and explore list/charts",
+    "expected": "Loading and scrolling remain usable; volume documented",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "SEC-01",
+    "area": "SEC",
+    "title": "Anonymous API",
+    "steps": "Read/write protected workout/profile endpoints without session",
+    "expected": "No protected data returned or mutated",
+    "platforms": [
+      "host"
+    ],
+    "results": {}
+  },
+  {
+    "id": "SEC-02",
+    "area": "SEC",
+    "title": "Cross-user read",
+    "steps": "UserB requests userA workout/profile IDs",
+    "expected": "No data disclosure",
+    "platforms": [
+      "host"
+    ],
+    "results": {}
+  },
+  {
+    "id": "SEC-03",
+    "area": "SEC",
+    "title": "Cross-user write",
+    "steps": "UserB mutates userA workout/profile/raw IDs",
+    "expected": "No unauthorized mutation",
+    "platforms": [
+      "host"
+    ],
+    "results": {}
+  },
+  {
+    "id": "SEC-04",
+    "area": "SEC",
+    "title": "Tampered/expired token",
+    "steps": "Use tampered and expired tokens on protected endpoints",
+    "expected": "Requests rejected",
+    "platforms": [
+      "host"
+    ],
+    "results": {}
+  },
+  {
+    "id": "SEC-05",
+    "area": "SEC",
+    "title": "Forged worker call",
+    "steps": "POST unsigned/bad-HMAC request to real local worker",
+    "expected": "401; no job processed",
+    "platforms": [
+      "host"
+    ],
+    "results": {}
+  },
+  {
+    "id": "SEC-06",
+    "area": "SEC",
+    "title": "Repeated worker dispatch",
+    "steps": "Repeat consumed signed dispatch",
+    "expected": "Noop; metrics unchanged",
+    "platforms": [
+      "host"
+    ],
+    "results": {
+      "host": {
+        "status": "PASS",
+        "evidence": "worker-dispatch-1796536067467211000.json",
+        "note": "Real isolated HTTP worker completed then returned noop for consumed signed nonce."
+      }
+    }
+  },
+  {
+    "id": "SEC-07",
+    "area": "SEC",
+    "title": "Input validation",
+    "steps": "Submit negative/extreme fields and SQL-like strings on isolated API",
+    "expected": "Constraints/validation prevent corruption",
+    "platforms": [
+      "host"
+    ],
+    "results": {}
+  },
+  {
+    "id": "SEC-08",
+    "area": "SEC",
+    "title": "Account deletion ownership",
+    "steps": "Attempt deleting another synthetic account",
+    "expected": "Ownership enforced",
+    "platforms": [
+      "host"
+    ],
+    "results": {}
+  },
+  {
+    "id": "REC-W01",
+    "area": "REC",
+    "title": "Walking: Start",
+    "steps": "Select Walking, complete preflight and start",
+    "expected": "Exactly one active session; correct activity",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "REC-W06-active",
+        "note": "Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case."
+      }
+    }
+  },
+  {
+    "id": "REC-W02",
+    "area": "REC",
+    "title": "Walking: Pause/resume",
+    "steps": "Pause; observe frozen metrics; resume",
+    "expected": "Only active interval credited; no recovery chord",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "REC-W03",
+    "area": "REC",
+    "title": "Walking: Stop cancel",
+    "steps": "Finish workout > Continue workout",
+    "expected": "Same session continues",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "REC-W10-stop-confirm; REC-W11-interruption-return",
+        "note": "Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case."
+      }
+    }
+  },
+  {
+    "id": "REC-W04",
+    "area": "REC",
+    "title": "Walking: Save",
+    "steps": "Finish & save session; inspect Summary",
+    "expected": "One durable saved workout and correct activity",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "REC-W12-summary",
+        "note": "Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case."
+      }
+    }
+  },
+  {
+    "id": "REC-W05",
+    "area": "REC",
+    "title": "Walking: Rapid controls",
+    "steps": "Rapid repeated Start/Pause/Resume/Finish taps",
+    "expected": "No duplicate session, save or corrupt state",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "REC-W06",
+    "area": "REC",
+    "title": "Walking: Background",
+    "steps": "Home/foreground during active recording",
+    "expected": "Same session continues with honest missingness",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "REC-W11-interruption-return",
+        "note": "Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case."
+      }
+    }
+  },
+  {
+    "id": "REC-W07",
+    "area": "REC",
+    "title": "Walking: GPS loss/recovery",
+    "steps": "Stop synthetic GPS then restart",
+    "expected": "No invented metres across gap; fresh source recovery",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "REC-R01",
+    "area": "REC",
+    "title": "Running: Start",
+    "steps": "Select Running, complete preflight and start",
+    "expected": "Exactly one active session; correct activity",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "REC-R02",
+    "area": "REC",
+    "title": "Running: Pause/resume",
+    "steps": "Pause; observe frozen metrics; resume",
+    "expected": "Only active interval credited; no recovery chord",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "REC-R03",
+    "area": "REC",
+    "title": "Running: Stop cancel",
+    "steps": "Finish workout > Continue workout",
+    "expected": "Same session continues",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "REC-R04",
+    "area": "REC",
+    "title": "Running: Save",
+    "steps": "Finish & save session; inspect Summary",
+    "expected": "One durable saved workout and correct activity",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "REC-R05",
+    "area": "REC",
+    "title": "Running: Rapid controls",
+    "steps": "Rapid repeated Start/Pause/Resume/Finish taps",
+    "expected": "No duplicate session, save or corrupt state",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "REC-R06",
+    "area": "REC",
+    "title": "Running: Background",
+    "steps": "Home/foreground during active recording",
+    "expected": "Same session continues with honest missingness",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "REC-R07",
+    "area": "REC",
+    "title": "Running: GPS loss/recovery",
+    "steps": "Stop synthetic GPS then restart",
+    "expected": "No invented metres across gap; fresh source recovery",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "REC-C01",
+    "area": "REC",
+    "title": "Cycling: Start",
+    "steps": "Select Cycling, complete preflight and start",
+    "expected": "Exactly one active session; correct activity",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "REC-C02",
+    "area": "REC",
+    "title": "Cycling: Pause/resume",
+    "steps": "Pause; observe frozen metrics; resume",
+    "expected": "Only active interval credited; no recovery chord",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "REC-C03",
+    "area": "REC",
+    "title": "Cycling: Stop cancel",
+    "steps": "Finish workout > Continue workout",
+    "expected": "Same session continues",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "REC-C04",
+    "area": "REC",
+    "title": "Cycling: Save",
+    "steps": "Finish & save session; inspect Summary",
+    "expected": "One durable saved workout and correct activity",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "REC-C05",
+    "area": "REC",
+    "title": "Cycling: Rapid controls",
+    "steps": "Rapid repeated Start/Pause/Resume/Finish taps",
+    "expected": "No duplicate session, save or corrupt state",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "REC-C06",
+    "area": "REC",
+    "title": "Cycling: Background",
+    "steps": "Home/foreground during active recording",
+    "expected": "Same session continues with honest missingness",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "REC-C07",
+    "area": "REC",
+    "title": "Cycling: GPS loss/recovery",
+    "steps": "Stop synthetic GPS then restart",
+    "expected": "No invented metres across gap; fresh source recovery",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "TRK-01",
+    "area": "TRK",
+    "title": "Activity-specific source ownership",
+    "steps": "Run named controlled replay with captured/received clocks and inspect persisted/worker output",
+    "expected": "Activity/source, monotone exclusive credit and missingness satisfy the frozen contract",
+    "platforms": [
+      "host"
+    ],
+    "results": {}
+  },
+  {
+    "id": "TRK-02",
+    "area": "TRK",
+    "title": "Repeated source switching",
+    "steps": "Run named controlled replay with captured/received clocks and inspect persisted/worker output",
+    "expected": "Activity/source, monotone exclusive credit and missingness satisfy the frozen contract",
+    "platforms": [
+      "host"
+    ],
+    "results": {}
+  },
+  {
+    "id": "TRK-03",
+    "area": "TRK",
+    "title": "Missing observations",
+    "steps": "Run named controlled replay with captured/received clocks and inspect persisted/worker output",
+    "expected": "Activity/source, monotone exclusive credit and missingness satisfy the frozen contract",
+    "platforms": [
+      "host"
+    ],
+    "results": {}
+  },
+  {
+    "id": "TRK-04",
+    "area": "TRK",
+    "title": "Counter reset",
+    "steps": "Run named controlled replay with captured/received clocks and inspect persisted/worker output",
+    "expected": "Activity/source, monotone exclusive credit and missingness satisfy the frozen contract",
+    "platforms": [
+      "host"
+    ],
+    "results": {}
+  },
+  {
+    "id": "TRK-05",
+    "area": "TRK",
+    "title": "Delayed native batch",
+    "steps": "Run named controlled replay with captured/received clocks and inspect persisted/worker output",
+    "expected": "Activity/source, monotone exclusive credit and missingness satisfy the frozen contract",
+    "platforms": [
+      "host"
+    ],
+    "results": {}
+  },
+  {
+    "id": "TRK-06",
+    "area": "TRK",
+    "title": "Pause/resume capture boundary",
+    "steps": "Run named controlled replay with captured/received clocks and inspect persisted/worker output",
+    "expected": "Activity/source, monotone exclusive credit and missingness satisfy the frozen contract",
+    "platforms": [
+      "host"
+    ],
+    "results": {}
+  },
+  {
+    "id": "TRK-07",
+    "area": "TRK",
+    "title": "GPS recovery without backfill",
+    "steps": "Run named controlled replay with captured/received clocks and inspect persisted/worker output",
+    "expected": "Activity/source, monotone exclusive credit and missingness satisfy the frozen contract",
+    "platforms": [
+      "host"
+    ],
+    "results": {}
+  },
+  {
+    "id": "TRK-08",
+    "area": "TRK",
+    "title": "Cycling pedestrian isolation",
+    "steps": "Run named controlled replay with captured/received clocks and inspect persisted/worker output",
+    "expected": "Activity/source, monotone exclusive credit and missingness satisfy the frozen contract",
+    "platforms": [
+      "host"
+    ],
+    "results": {}
+  },
+  {
+    "id": "TRK-09",
+    "area": "TRK",
+    "title": "Canonical Record/saved/worker distance",
+    "steps": "Run named controlled replay with captured/received clocks and inspect persisted/worker output",
+    "expected": "Activity/source, monotone exclusive credit and missingness satisfy the frozen contract",
+    "platforms": [
+      "host"
+    ],
+    "results": {
+      "host": {
+        "status": "PASS",
+        "evidence": "native-motion-pipeline-final.json; native-worker-results.json; logs/native-worker-final-retest.log",
+        "note": "Record in-memory persistence versus real canonical worker; full adaptive snapshot and coverage compared. Actual simulator Isar readback tracked separately in DATA-01."
+      }
+    }
+  },
+  {
+    "id": "TRK-10",
+    "area": "TRK",
+    "title": "Rejected packet cannot poison later baseline",
+    "steps": "Run named controlled replay with captured/received clocks and inspect persisted/worker output",
+    "expected": "Activity/source, monotone exclusive credit and missingness satisfy the frozen contract",
+    "platforms": [
+      "host"
+    ],
+    "results": {}
+  },
+  {
+    "id": "TRK-11",
+    "area": "TRK",
+    "title": "Native distance missing/recovery",
+    "steps": "Run named controlled replay with captured/received clocks and inspect persisted/worker output",
+    "expected": "Activity/source, monotone exclusive credit and missingness satisfy the frozen contract",
+    "platforms": [
+      "host"
+    ],
+    "results": {}
+  },
+  {
+    "id": "TRK-12",
+    "area": "TRK",
+    "title": "Physical source transition latency",
+    "steps": "Run named controlled replay with captured/received clocks and inspect persisted/worker output",
+    "expected": "Activity/source, monotone exclusive credit and missingness satisfy the frozen contract",
+    "platforms": [
+      "host"
+    ],
+    "results": {}
+  },
+  {
+    "id": "ANTI-01",
+    "area": "ANTI",
+    "title": "Stationary no-GPS native counter injection",
+    "steps": "Inject controlled native packets through selected adapter/service/Record; compare live/saved/canonical fields",
+    "expected": "No false step/distance credit for supported rejection evidence; controls preserved; no retrocredit",
+    "platforms": [
+      "host"
+    ],
+    "results": {
+      "host": {
+        "status": "FAIL",
+        "evidence": "native-motion-pipeline.json; native-worker-results.json",
+        "note": "Conditional false counter reports credited under synthetic stationary ground truth. Hardware false event frequency unmeasured; QA-001."
+      }
+    }
+  },
+  {
+    "id": "ANTI-02",
+    "area": "ANTI",
+    "title": "Stationary established-GPS injection",
+    "steps": "Inject controlled native packets through selected adapter/service/Record; compare live/saved/canonical fields",
+    "expected": "No false step/distance credit for supported rejection evidence; controls preserved; no retrocredit",
+    "platforms": [
+      "host"
+    ],
+    "results": {
+      "host": {
+        "status": "FAIL",
+        "evidence": "native-motion-pipeline-final.json",
+        "note": "Established stationary GPS holds distance at zero but injected native counts/cadence still receive credit. No physical sensor false-trigger rate claim."
+      }
+    }
+  },
+  {
+    "id": "ANTI-03",
+    "area": "ANTI",
+    "title": "Native valid-counter controls",
+    "steps": "Inject controlled native packets through selected adapter/service/Record; compare live/saved/canonical fields",
+    "expected": "No false step/distance credit for supported rejection evidence; controls preserved; no retrocredit",
+    "platforms": [
+      "host"
+    ],
+    "results": {
+      "host": {
+        "status": "PASS",
+        "evidence": "native-motion-pipeline.json",
+        "note": "Only synthetic valid-counter retention, not real gait/treadmill accuracy."
+      }
+    }
+  },
+  {
+    "id": "ANTI-04",
+    "area": "ANTI",
+    "title": "False movement to genuine counter recovery",
+    "steps": "Inject controlled native packets through selected adapter/service/Record; compare live/saved/canonical fields",
+    "expected": "No false step/distance credit for supported rejection evidence; controls preserved; no retrocredit",
+    "platforms": [
+      "host"
+    ],
+    "results": {}
+  },
+  {
+    "id": "ANTI-05",
+    "area": "ANTI",
+    "title": "Native pause/resume and denied intervals",
+    "steps": "Inject controlled native packets through selected adapter/service/Record; compare live/saved/canonical fields",
+    "expected": "No false step/distance credit for supported rejection evidence; controls preserved; no retrocredit",
+    "platforms": [
+      "host"
+    ],
+    "results": {}
+  },
+  {
+    "id": "ANTI-06",
+    "area": "ANTI",
+    "title": "Cycling isolation from native counts",
+    "steps": "Inject controlled native packets through selected adapter/service/Record; compare live/saved/canonical fields",
+    "expected": "No false step/distance credit for supported rejection evidence; controls preserved; no retrocredit",
+    "platforms": [
+      "host"
+    ],
+    "results": {}
+  },
+  {
+    "id": "ANTI-07",
+    "area": "ANTI",
+    "title": "Actual sitting",
+    "steps": "Collect independently counted physical trials; retain placement, duration, native streams and footfalls",
+    "expected": "False steps/min, false metres, trial failure percentage, genuine error/retention and recovery measured independently",
+    "platforms": [
+      "physical_ios",
+      "physical_android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "ANTI-08",
+    "area": "ANTI",
+    "title": "Actual standing",
+    "steps": "Collect independently counted physical trials; retain placement, duration, native streams and footfalls",
+    "expected": "False steps/min, false metres, trial failure percentage, genuine error/retention and recovery measured independently",
+    "platforms": [
+      "physical_ios",
+      "physical_android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "ANTI-09",
+    "area": "ANTI",
+    "title": "Actual rhythmic shaking",
+    "steps": "Collect independently counted physical trials; retain placement, duration, native streams and footfalls",
+    "expected": "False steps/min, false metres, trial failure percentage, genuine error/retention and recovery measured independently",
+    "platforms": [
+      "physical_ios",
+      "physical_android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "ANTI-10",
+    "area": "ANTI",
+    "title": "Actual random shaking",
+    "steps": "Collect independently counted physical trials; retain placement, duration, native streams and footfalls",
+    "expected": "False steps/min, false metres, trial failure percentage, genuine error/retention and recovery measured independently",
+    "platforms": [
+      "physical_ios",
+      "physical_android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "ANTI-11",
+    "area": "ANTI",
+    "title": "Actual screen tapping/repositioning",
+    "steps": "Collect independently counted physical trials; retain placement, duration, native streams and footfalls",
+    "expected": "False steps/min, false metres, trial failure percentage, genuine error/retention and recovery measured independently",
+    "platforms": [
+      "physical_ios",
+      "physical_android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "ANTI-12",
+    "area": "ANTI",
+    "title": "Actual indoor GPS loss/stationary outdoor GPS",
+    "steps": "Collect independently counted physical trials; retain placement, duration, native streams and footfalls",
+    "expected": "False steps/min, false metres, trial failure percentage, genuine error/retention and recovery measured independently",
+    "platforms": [
+      "physical_ios",
+      "physical_android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "ANTI-13",
+    "area": "ANTI",
+    "title": "Actual Walking/Running/treadmill controls",
+    "steps": "Collect independently counted physical trials; retain placement, duration, native streams and footfalls",
+    "expected": "False steps/min, false metres, trial failure percentage, genuine error/retention and recovery measured independently",
+    "platforms": [
+      "physical_ios",
+      "physical_android"
+    ],
+    "results": {}
+  },
+  {
+    "id": "ANTI-14",
+    "area": "ANTI",
+    "title": "Actual native counter accuracy and recovery",
+    "steps": "Collect independently counted physical trials; retain placement, duration, native streams and footfalls",
+    "expected": "False steps/min, false metres, trial failure percentage, genuine error/retention and recovery measured independently",
+    "platforms": [
+      "physical_ios",
+      "physical_android"
+    ],
+    "results": {}
+  }
+]

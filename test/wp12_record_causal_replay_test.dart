@@ -9,6 +9,7 @@ import 'package:fitness_exercise_application/core/services/environment_detector.
 import 'package:fitness_exercise_application/core/services/location_tracking_service.dart';
 import 'package:fitness_exercise_application/core/services/sensor/forest_oak_step_detector.dart';
 import 'package:fitness_exercise_application/core/services/sensor/mock_step_sensor_adapter.dart';
+import 'package:fitness_exercise_application/core/services/sensor/native_step_sensor_adapter.dart';
 import 'package:fitness_exercise_application/core/services/sensor/research_walking_step_sensor_adapter.dart';
 import 'package:fitness_exercise_application/core/services/sensor/step_sensor_types.dart';
 import 'package:fitness_exercise_application/core/services/step_tracking_service.dart';
@@ -869,6 +870,140 @@ void main() {
     },
   );
 
+  // Opt-in application QA characterization. Synthetic counter events test
+  // application credit/custody, never hardware shake rejection or gait accuracy.
+  final nativeQaOutput = Platform.environment['AETRON_QA_NATIVE_MOTION_OUTPUT'];
+  if (nativeQaOutput != null) {
+    testWidgets('QA characterizes selected native false-motion credit', (
+      tester,
+    ) async {
+      final results = <_Row>[];
+      for (final mode in ['Walking', 'Running']) {
+        for (final source in ['native', 'android']) {
+          for (final context in [
+            'stationary_no_gps',
+            'stationary_gps',
+            'stationary_gps_warm',
+            'genuine_control',
+          ]) {
+            final offset = context == 'stationary_gps_warm' ? 6000 : 0;
+            final hasGps = context.startsWith('stationary_gps');
+            final wallStart = tester.binding.clock.now();
+            Duration elapsed() =>
+                tester.binding.clock.now().difference(wallStart);
+            DateTime now() => origin.add(elapsed());
+            final entry = <String, dynamic>{
+              'id': 'W14-qa-$mode-$source-$context',
+              'mode': mode,
+              'height_cm': 170.0,
+              'gender': 'male',
+              'real_steps': true,
+              'native_wire': true,
+              'events': [
+                {'kind': 'start_gps', 'receipt_ms': 0},
+                if (!hasGps)
+                  {'kind': 'fixture_select_step_fallback', 'receipt_ms': 1},
+                for (var ms = 100; ms < offset; ms += 1000)
+                  {
+                    'kind': 'gps',
+                    'receipt_ms': ms,
+                    'capture_ms': ms,
+                    'speed_ms': 0.0,
+                    'lat': 10.0,
+                    'lon': 106.0,
+                    'hacc_m': 4.0,
+                  },
+                {
+                  'kind': 'sensor_count',
+                  'receipt_ms': offset + 10,
+                  'capture_ms': offset + 10,
+                  'source': source,
+                  'raw': 1000,
+                  'native_cadence_sps': mode == 'Running' ? 2.8 : 2.0,
+                  if (source == 'native') 'native_distance_m': 0.0,
+                },
+                for (var second = 1; second <= 60; second++) ...[
+                  if (hasGps)
+                    {
+                      'kind': 'gps',
+                      'receipt_ms': offset + second * 1000 - 100,
+                      'capture_ms': offset + second * 1000 - 100,
+                      'speed_ms': 0.0,
+                      'lat': 10.0,
+                      'lon': 106.0,
+                      'hacc_m': 4.0,
+                    },
+                  {
+                    'kind': 'sensor_count',
+                    'receipt_ms': offset + second * 1000,
+                    'capture_ms': offset + second * 1000,
+                    'source': source,
+                    'raw':
+                        1000 + (second * (mode == 'Running' ? 2.8 : 2)).floor(),
+                    'native_cadence_sps': mode == 'Running' ? 2.8 : 2.0,
+                    if (source == 'native') 'native_distance_m': second * 1.5,
+                  },
+                ],
+                {'kind': 'stop', 'receipt_ms': offset + 61000},
+              ],
+            };
+            final result = await _replay(
+              tester,
+              entry,
+              origin,
+              defaults,
+              now,
+              elapsed,
+            );
+            final rows = (result['observations'] as List).cast<_Row>();
+            final live = rows.lastWhere((row) => row['kind'] == 'sensor_count');
+            final saved = (result['persisted'] as List).last as _Row;
+            // Verify the characterization's own transport and canonical fields.
+            final offeredSteps = mode == 'Running' ? 168 : 120;
+            expect(live['steps'], offeredSteps);
+            expect(
+              (live['actual_service_update'] as _Row)['source'],
+              source == 'native' ? 'iosCoreMotion' : 'androidStepCounter',
+            );
+            expect(saved['steps'], live['steps']);
+            expect(
+              (saved['distance_km'] as num) * 1000,
+              closeTo((live['distance_m'] as num).toDouble(), 0.001),
+            );
+            results.add({
+              'id': entry['id'],
+              'mode': mode,
+              'source': source,
+              'context': context,
+              'evidence_type':
+                  'native_adapter_service_record_synthetic_injection',
+              'clock_scope':
+                  'Native adapter uses ambient receipt clock; Record uses fixture clock. These ordered past captures do not test native future rejection or cadence staleness.',
+              'offered_steps': offeredSteps,
+              'offered_duration_sec': 60,
+              'assigned_ground_truth_steps': context == 'genuine_control'
+                  ? offeredSteps
+                  : 0,
+              'final_live': live,
+              'final_saved': saved,
+              'false_steps_per_minute': context == 'genuine_control'
+                  ? null
+                  : live['steps'],
+              'synthetic_counter_retention_percent':
+                  context == 'genuine_control'
+                  ? (live['steps'] as num) / offeredSteps * 100
+                  : null,
+              'result': result,
+            });
+          }
+        }
+      }
+      File(
+        nativeQaOutput,
+      ).writeAsStringSync(const JsonEncoder.withIndent('  ').convert(results));
+    });
+  }
+
   final results = <_Row>[];
   for (final entry in cases) {
     testWidgets(entry['id'] as String, (tester) async {
@@ -1127,7 +1262,10 @@ Future<_Row> _replay(
   final locations = _Locations();
   final steps = _StepUpdates(entry['synthetic_cadence_spm'] as int?);
   final sensors = entry['real_steps'] == true
-      ? _StepTransport(rawOak: entry['raw_oak'] == true)
+      ? _StepTransport(
+          rawOak: entry['raw_oak'] == true,
+          nativeWire: entry['native_wire'] == true,
+        )
       : null;
   final remote = _NoRemote();
   final repository = _Sessions();
@@ -1256,6 +1394,16 @@ Future<_Row> _replay(
                 : null,
           );
           await tester.pump(Duration.zero);
+          if (sensors?.nativeWire == true && activity != 'Cycling') {
+            for (var turn = 0; turn < 20 && !sensors!.nativeStarted; turn++) {
+              await tester.pump(Duration.zero);
+            }
+            expect(
+              sensors!.nativeStarted,
+              isTrue,
+              reason: 'native stream must start before packet injection',
+            );
+          }
           if (sensors == null) {
             expect(steps.events.hasListener, activity != 'Cycling');
           } else {
@@ -1264,7 +1412,16 @@ Future<_Row> _replay(
           }
           expect(locations.fixes.hasListener, !locations.failStartup);
         case 'sensor_count':
-          sensors!.publishCount(event['raw'] as int, stamp(capture!), now());
+          sensors!.publishCount(
+            event['raw'] as int,
+            stamp(capture!),
+            now(),
+            source: event['source'] == null
+                ? StepSensorSource.mock
+                : _stepSource(event['source']),
+            cadence: (event['native_cadence_sps'] as num?)?.toDouble(),
+            distance: (event['native_distance_m'] as num?)?.toDouble(),
+          );
         case 'oak_batch':
           sensors!.feedOak(origin, from: 1, through: 675);
         case 'oak_handoff':
@@ -1557,7 +1714,8 @@ Future<_Row> _replay(
         'steps': state.stepCount,
         'oak_steps': state.forestOakDetectedSteps,
         'xu_steps': state.xuDetectedSteps,
-        'available_cadence': steps.isCadenceAvailable,
+        'available_cadence':
+            sensors?.service.isCadenceAvailable ?? steps.isCadenceAvailable,
         'current_cadence_spm': state.currentCadenceSpm,
         'step_distance_m': state.stepDistanceMeters,
         'adaptive_steps': state.adaptiveStepCount,
@@ -1618,7 +1776,7 @@ Future<_Row> _replay(
       expect(xu.stepsCount, 5);
     }
     return {
-      if (sensors == null &&
+      if ((sensors == null || entry['native_wire'] == true) &&
           (isContract ||
               (entry['id'] as String).startsWith('W05-') ||
               (entry['id'] as String).startsWith('quality-') ||
@@ -1669,6 +1827,7 @@ Future<_Row> _replay(
     ]);
     await tester.pump(Duration.zero);
     await closing;
+    sensors?.unregisterChannels();
     for (final channel in channels) {
       messenger.setMockMethodCallHandler(channel, null);
     }
@@ -1681,12 +1840,48 @@ class _StepTransport {
   late final StepTrackingService service;
   late final StreamSubscription<WorkoutStepUpdate> _sub;
   final bool rawOak;
+  final bool nativeWire;
+  bool nativeStarted = false;
+  bool nativeCancelled = false;
   int handoffSteps = 0;
   _Row? lastUpdate;
 
-  _StepTransport({required this.rawOak}) {
+  _StepTransport({required this.rawOak, this.nativeWire = false}) {
+    if (nativeWire) {
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(
+        const MethodChannel('flutter.baseflow.com/permissions/methods'),
+        (call) async => call.method == 'requestPermissions'
+            ? {for (final id in call.arguments as List) id: 1}
+            : 1,
+      );
+      messenger.setMockMethodCallHandler(
+        const MethodChannel('com.aetron.app/step_sensor'),
+        (call) async {
+          if (call.method == 'startTracking') nativeStarted = true;
+          return switch (call.method) {
+            'checkStatus' => {
+              'isAvailable': true,
+              'hasPermission': true,
+              'isCadenceAvailable': true,
+              'isDistanceAvailable': true,
+            },
+            'startTracking' || 'stopTracking' => true,
+            _ => null,
+          };
+        },
+      );
+      messenger.setMockMethodCallHandler(
+        const MethodChannel('com.aetron.app/step_sensor_events'),
+        (call) async {
+          if (call.method == 'cancel') nativeCancelled = true;
+          return null;
+        },
+      );
+    }
     service = StepTrackingService(
-      adapter: os,
+      adapter: nativeWire ? NativeStepSensorAdapter() : os,
       researchAdapter: rawOak
           ? ResearchWalkingStepSensorAdapter(
               fallback: os,
@@ -1708,14 +1903,37 @@ class _StepTransport {
     });
   }
 
-  void publishCount(int count, DateTime capture, DateTime receipt) {
+  void publishCount(
+    int count,
+    DateTime capture,
+    DateTime receipt, {
+    StepSensorSource source = StepSensorSource.mock,
+    double? cadence,
+    double? distance,
+  }) {
+    if (nativeWire) {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .handlePlatformMessage(
+            'com.aetron.app/step_sensor_events',
+            const StandardMethodCodec().encodeSuccessEnvelope({
+              'rawSteps': count,
+              'timestampMs': capture.millisecondsSinceEpoch,
+              'source': source.name,
+              if (source == StepSensorSource.iosCoreMotion)
+                'nativeCadenceSps': cadence,
+              'distance': ?distance,
+            }),
+            (_) {},
+          );
+      return;
+    }
     os.samples.add(
       StepSensorSample(
         rawSteps: count,
         timestamp: capture,
         capturedAt: capture,
         receivedTimestamp: receipt,
-        source: StepSensorSource.mock,
+        source: source,
       ),
     );
   }
@@ -1738,6 +1956,34 @@ class _StepTransport {
     unawaited(_sub.cancel());
     service.dispose();
     unawaited(raw.close());
+    if (nativeWire) os.dispose();
+  }
+
+  void unregisterChannels() {
+    if (nativeWire) {
+      if (nativeStarted) {
+        expect(
+          nativeCancelled,
+          isTrue,
+          reason:
+              'native cancellation must drain before removing platform mocks',
+        );
+      }
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(
+        const MethodChannel('com.aetron.app/step_sensor'),
+        null,
+      );
+      messenger.setMockMethodCallHandler(
+        const MethodChannel('com.aetron.app/step_sensor_events'),
+        null,
+      );
+      messenger.setMockMethodCallHandler(
+        const MethodChannel('flutter.baseflow.com/permissions/methods'),
+        null,
+      );
+    }
   }
 }
 

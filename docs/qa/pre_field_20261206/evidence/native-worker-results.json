@@ -1,0 +1,130 @@
+[
+  {
+    "id": "W14-qa-Walking-native-stationary_no_gps",
+    "steps": 120,
+    "distance_km": 0.09,
+    "duration_sec": 61,
+    "calories": 0,
+    "checked_scalar_fields_match": true
+  },
+  {
+    "id": "W14-qa-Walking-native-stationary_gps",
+    "steps": 120,
+    "distance_km": 0.0015,
+    "duration_sec": 61,
+    "calories": 0,
+    "checked_scalar_fields_match": true
+  },
+  {
+    "id": "W14-qa-Walking-native-stationary_gps_warm",
+    "steps": 120,
+    "distance_km": 0,
+    "duration_sec": 67,
+    "calories": 0,
+    "checked_scalar_fields_match": true
+  },
+  {
+    "id": "W14-qa-Walking-native-genuine_control",
+    "steps": 120,
+    "distance_km": 0.09,
+    "duration_sec": 61,
+    "calories": 0,
+    "checked_scalar_fields_match": true
+  },
+  {
+    "id": "W14-qa-Walking-android-stationary_no_gps",
+    "steps": 120,
+    "distance_km": 0.08466000000000005,
+    "duration_sec": 61,
+    "calories": 0,
+    "checked_scalar_fields_match": true
+  },
+  {
+    "id": "W14-qa-Walking-android-stationary_gps",
+    "steps": 120,
+    "distance_km": 0.0014109999999999997,
+    "duration_sec": 61,
+    "calories": 0,
+    "checked_scalar_fields_match": true
+  },
+  {
+    "id": "W14-qa-Walking-android-stationary_gps_warm",
+    "steps": 120,
+    "distance_km": 0,
+    "duration_sec": 67,
+    "calories": 0,
+    "checked_scalar_fields_match": true
+  },
+  {
+    "id": "W14-qa-Walking-android-genuine_control",
+    "steps": 120,
+    "distance_km": 0.08466000000000005,
+    "duration_sec": 61,
+    "calories": 0,
+    "checked_scalar_fields_match": true
+  },
+  {
+    "id": "W14-qa-Running-native-stationary_no_gps",
+    "steps": 168,
+    "distance_km": 0.09,
+    "duration_sec": 61,
+    "calories": 0,
+    "checked_scalar_fields_match": true
+  },
+  {
+    "id": "W14-qa-Running-native-stationary_gps",
+    "steps": 168,
+    "distance_km": 0.0015,
+    "duration_sec": 61,
+    "calories": 0,
+    "checked_scalar_fields_match": true
+  },
+  {
+    "id": "W14-qa-Running-native-stationary_gps_warm",
+    "steps": 168,
+    "distance_km": 0,
+    "duration_sec": 67,
+    "calories": 0,
+    "checked_scalar_fields_match": true
+  },
+  {
+    "id": "W14-qa-Running-native-genuine_control",
+    "steps": 168,
+    "distance_km": 0.09,
+    "duration_sec": 61,
+    "calories": 0,
+    "checked_scalar_fields_match": true
+  },
+  {
+    "id": "W14-qa-Running-android-stationary_no_gps",
+    "steps": 168,
+    "distance_km": 0.1765109709035253,
+    "duration_sec": 61,
+    "calories": 0,
+    "checked_scalar_fields_match": true
+  },
+  {
+    "id": "W14-qa-Running-android-stationary_gps",
+    "steps": 168,
+    "distance_km": 0,
+    "duration_sec": 61,
+    "calories": 0,
+    "checked_scalar_fields_match": true
+  },
+  {
+    "id": "W14-qa-Running-android-stationary_gps_warm",
+    "steps": 168,
+    "distance_km": 0,
+    "duration_sec": 67,
+    "calories": 0,
+    "checked_scalar_fields_match": true
+  },
+  {
+    "id": "W14-qa-Running-android-genuine_control",
+    "steps": 168,
+    "distance_km": 0.1765109709035253,
+    "duration_sec": 61,
+    "calories": 0,
+    "checked_scalar_fields_match": true
+  }
+]

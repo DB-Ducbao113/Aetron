@@ -1,0 +1,346 @@
+"""Render QA reports from explicit per-environment results, never suite totals."""
+import collections
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+OUT = ROOT / 'docs/qa/pre_field_20261206'
+STATUSES = {'PASS', 'FAIL', 'BLOCKED', 'NOT_SUPPORTED', 'NOT_TESTED'}
+
+# Cases derive from implemented navigation/actions and the owner's QA brief.
+# A listed case is not evidence that its steps have been executed.
+GROUPS = {
+ 'AUTH': [
+  ('Cold launch', 'Launch fresh install', 'Username/password form appears without crash'),
+  ('Empty credentials', 'Submit empty sign-in form', 'Username validation appears; no session created'),
+  ('Username boundary', 'Submit email, two-character and invalid-character usernames', 'Invalid usernames rejected'),
+  ('Wrong password', 'Submit user1 with incorrect password', 'Invalid credentials shown; signed out'),
+  ('Valid login', 'Submit dedicated isolated user credentials', 'Authenticated onboarding or Home appears'),
+  ('Registration validation', 'Open Create account; submit empty, weak and mismatched fields', 'Field errors prevent registration'),
+  ('Duplicate registration', 'Register the existing isolated username', 'Existing account is not replaced'),
+  ('New registration', 'Register a new synthetic username with valid password', 'New isolated account reaches onboarding'),
+  ('Recovery validation', 'Submit empty and malformed recovery email', 'Invalid email rejected'),
+  ('Recovery error', 'Submit synthetic recovery address during controlled backend outage', 'Recoverable error; no false success'),
+  ('Legacy password upgrade', 'Sign in seeded isolated account without upgrade flag; upgrade password', 'Strong policy enforced and new password works'),
+  ('Password update', 'Profile > Security > update password; test invalid then valid input', 'Policy enforced and fresh sign-in uses updated password'),
+  ('Logout cancel', 'Profile > Logout; cancel', 'Session retained'),
+  ('Logout and relogin', 'Confirm logout, relaunch, sign in again', 'No unauthorized account view; own data retained'),
+  ('Delete account cancel', 'Settings > Delete Account; cancel', 'Account and workouts remain'),
+  ('Delete synthetic account', 'Delete a disposable secondary account and attempt relogin', 'Only that account is deleted'),
+  ('Google cancellation', 'Open Google sign-in then cancel', 'Returns to usable signed-out form'),
+ ],
+ 'ONB': [
+  ('Welcome sequence', 'Advance through all four welcome pages', 'Four distinct pages and Get started appear'),
+  ('Welcome back/skip', 'Use Back then Skip during fresh onboarding', 'Navigation reaches intended setup once'),
+  ('Empty athlete name', 'Continue with no name', 'At least two characters required'),
+  ('Valid athlete name', 'Enter Aetron QA and continue', 'Biometric setup displays the name'),
+  ('Required profile', 'Submit blank weight, height and age', 'All required fields identified'),
+  ('Profile bounds', 'Try weight/height/age just below and above implemented bounds', 'Invalid values rejected'),
+  ('Metric/imperial profile', 'Switch units, fill supported biometric values and save', 'Conversions preserve supported profile'),
+  ('Profile save', 'Save male, 170cm, 70kg, age30 profile', 'Home shows Aetron QA; backend profile matches'),
+ ],
+ 'NAV': [
+  ('Empty Home', 'Open Home on fresh account', 'Empty recent activities and zero weekly distance'),
+  ('Five tabs', 'Visit Home, History, Record, Analytics and Profile', 'Each intended screen appears'),
+  ('Training programs', 'Open Guided training programs; select a program/target', 'Implemented program content and Record target appear'),
+  ('Goal navigation', 'Open Home weekly-goal Adjust', 'Goal screen appears'),
+  ('Achievement navigation', 'Open Profile > Achievements and filters', 'Achievement screen and filters respond'),
+  ('Notification shortcut', 'Open Home notifications', 'Notification settings appears'),
+ ],
+ 'HIST': [
+  ('Empty History', 'Open History before saving workouts', 'No workouts recorded yet'),
+  ('Saved list', 'Open History after saving all three activities', 'Own saved workouts appear once'),
+  ('Activity filters', 'Select Walking, Running, Cycling and All filters', 'Only matching workouts appear'),
+  ('Calendar range', 'Navigate calendar/range controls and empty dates', 'Correct selection and empty state'),
+  ('Details readback', 'Open each saved workout from History', 'Distance, activity and duration match saved record'),
+  ('Details charts/splits', 'Scroll Details and interact with telemetry/splits', 'Supported values render; missing values remain unavailable'),
+  ('Delete cancel', 'Choose delete workout then cancel', 'Workout remains'),
+  ('Delete saved workout', 'Delete a disposable saved workout; relaunch', 'That workout disappears locally and remotely'),
+ ],
+ 'STATS': [
+  ('Empty statistics', 'Open Analytics on fresh account', 'No workouts in this period'),
+  ('Week statistics', 'Open This Week after saves', 'Total agrees with canonical eligible saved workouts'),
+  ('Month statistics', 'Open This Month after saves', 'Correct period total and chart'),
+  ('Year statistics', 'Open This Year after saves', 'Correct period total and chart'),
+  ('Chart exploration', 'Tap supported chart positions and change period', 'Chart/tooltip responds without crash'),
+  ('Personal records', 'Open records/trophy content after saves', 'Records use saved activity metrics'),
+ ],
+ 'MAP': [
+  ('Live route', 'Record moving synthetic GPS route', 'Admitted route renders without duplicate chord'),
+  ('Map styles', 'Select supported map styles and 3D toggle', 'Map responds and recording continues'),
+  ('Recenter', 'Pan away, press recenter', 'Current synthetic position returns to view'),
+  ('Saved full map', 'Open Details route and full-screen map', 'Saved route renders; Back returns'),
+  ('Route gaps', 'Interrupt GPS and recover during recording', 'Unsupported gap is not connected as credited distance'),
+  ('Offline map', 'Exercise map with unavailable tiles', 'App remains usable; missing tiles do not block save'),
+ ],
+ 'PROF': [
+  ('Account overview', 'Open Profile with saved profile', 'Own name/biometric and account actions appear'),
+  ('Edit profile', 'Edit a valid biometric field, save and reopen', 'Persisted profile changes correctly'),
+  ('Goal create', 'Create a valid weekly target', 'Goal appears on Home'),
+  ('Goal edit', 'Change existing goal with valid then invalid values', 'Valid changes persist; invalid values rejected'),
+  ('Goal delete', 'Delete a synthetic goal', 'Default/empty goal state is coherent'),
+  ('Achievements', 'Open achievement filters with and without earned records', 'Correct empty/earned content'),
+  ('Security sheet', 'Open Security and recovery-link options', 'Implemented account actions appear'),
+  ('Avatar denied', 'Open avatar picker with denied photos/camera access', 'Permission recovery is usable'),
+  ('Avatar upload', 'Choose bundled synthetic image and upload to isolated storage', 'Avatar persists after relaunch'),
+ ],
+ 'SET': [
+  ('Build identity', 'Open Settings', 'Version/build matches installed artifact'),
+  ('Light and dark', 'Choose Dark then Light', 'Palette changes on Settings and main screens'),
+  ('Metric and imperial', 'Choose both measurement systems', 'Labels and displayed values convert consistently'),
+  ('English and Vietnamese', 'Choose both supported languages', 'Core screens and selectors update'),
+  ('Notification master', 'Toggle master reminder preference', 'Dependents enable/disable consistently'),
+  ('Reminder schedule', 'Enable workout reminders and set time', 'Schedule persists and matches selected time'),
+  ('Quiet hours', 'Enable quiet mode and change start/end', 'Quiet-window settings persist'),
+  ('Clear cache', 'Cancel then confirm cache clearing', 'Usable app; unsynced workouts preserved'),
+  ('Privacy', 'Open and scroll Privacy policy', 'Legal content and Back work'),
+  ('Terms', 'Open and scroll Terms of service', 'Legal content and Back work'),
+ ],
+ 'PERM': [
+  ('Denied GPS recovery', 'Attempt Start with Location denied; Cancel then Open Settings; return', 'No recording starts silently; guidance and retry available'),
+  ('Allowed GPS', 'Grant Location on dedicated simulator and start', 'GPS ready and live workout reachable'),
+  ('Native motion prompt', 'Accept actual Motion & Fitness system prompt', 'Authorization is granted and startup continues'),
+  ('Denied motion', 'Deny Motion, attempt pedestrian startup, then recover', 'Honest guidance and usable recovery'),
+  ('Unavailable pedometer', 'Start with simulator-native counter unavailable', 'No fabricated steps; GPS remains usable where supported'),
+  ('Notifications permission', 'Request/deny/grant notifications and return', 'Settings reflect observed permission'),
+  ('Camera permission', 'Request/deny camera; return to app', 'Honest unavailable/denied state without crash'),
+  ('Photo permission', 'Request photos; select limited/full/denied where supported', 'Only authorized photos accessible'),
+ ],
+ 'DATA': [
+  ('Isar save/read', 'Snapshot dedicated simulator DB; open with real host Isar', 'Same UUID and canonical metrics preserved'),
+  ('Backend sync', 'Save UI workout and inspect isolated PostgREST', 'Exactly one matching session and expected raw rows'),
+  ('Worker reconciliation', 'Sign-dispatch real queued worker job; inspect result', 'Canonical distance/coverage preserved; repeated dispatch is noop'),
+  ('Offline save/reconnect', 'Return backend503 during finish; restore and relaunch', 'Local save survives and syncs exactly once'),
+  ('Partial upload retry', 'Interrupt raw upload then restore service', 'Drain before finalize; no duplicate rows'),
+  ('Account isolation', 'Switch between two synthetic users and inspect UI/API', 'Each sees own data; no cross-account upload'),
+  ('Token refresh', 'Refresh isolated Auth session then navigate/save', 'Session and ownership remain valid'),
+  ('Raw retry custody', 'Replay duplicate/conflicting raw sensor IDs', 'Idempotency preserves raw custody without double credit'),
+ ],
+ 'LIFE': [
+  ('Kill/recover', 'Terminate during active workout; relaunch; Recover & Save', 'Checkpoint saved once with same UUID'),
+  ('Kill/discard', 'Terminate active workout; relaunch; discard checkpoint', 'Checkpoint and its pending raw data removed'),
+  ('Paused interruption', 'Pause, background/foreground and resume', 'Paused time/distance excluded'),
+  ('Relaunch persistence', 'Terminate after saves then relaunch', 'History, settings and profile persist'),
+  ('Interruption while saving', 'Interrupt during finish where controllable; relaunch', 'No corrupted or duplicate workout'),
+ ],
+ 'UI': [
+  ('Dark core screens', 'Inspect actual dark Home/Record/History/Details/Stats/Profile screenshots', 'Readable content, controls and layout'),
+  ('Light core screens', 'Inspect actual light counterparts', 'Readable content, controls and layout'),
+  ('Loading/error/empty', 'Apply backend delay/outage on main data screens', 'Loading, error, empty and retry are coherent'),
+  ('Small display', 'Run core flows on small supported simulator/emulator', 'No clipped core controls or horizontal overflow'),
+  ('Large text', 'Enable OS large text and inspect core screens', 'Essential actions remain usable'),
+  ('Accessibility values', 'Inspect runtime accessibility tree for live/saved metrics', 'Metric labels include values/units; controls named'),
+  ('Unavailable metrics', 'Record native-only spans without moving-duration support', 'Unavailable pace/energy shown as unavailable, not confirmed zero'),
+ ],
+ 'PERF': [
+  ('Cold start measurement', 'Measure launch to usable app in identified build', 'Measured result retained; debug scope declared'),
+  ('Repeated navigation', 'Rapidly switch supported tabs twenty times', 'No unexplained crash or duplicate navigation'),
+  ('Sustained recording', 'Record for at least five minutes in simulator', 'Metrics/save remain usable; duration documented'),
+  ('Large history', 'Seed isolated account with synthetic volume and explore list/charts', 'Loading and scrolling remain usable; volume documented'),
+ ],
+ 'SEC': [
+  ('Anonymous API', 'Read/write protected workout/profile endpoints without session', 'No protected data returned or mutated'),
+  ('Cross-user read', 'UserB requests userA workout/profile IDs', 'No data disclosure'),
+  ('Cross-user write', 'UserB mutates userA workout/profile/raw IDs', 'No unauthorized mutation'),
+  ('Tampered/expired token', 'Use tampered and expired tokens on protected endpoints', 'Requests rejected'),
+  ('Forged worker call', 'POST unsigned/bad-HMAC request to real local worker', '401; no job processed'),
+  ('Repeated worker dispatch', 'Repeat consumed signed dispatch', 'Noop; metrics unchanged'),
+  ('Input validation', 'Submit negative/extreme fields and SQL-like strings on isolated API', 'Constraints/validation prevent corruption'),
+  ('Account deletion ownership', 'Attempt deleting another synthetic account', 'Ownership enforced'),
+ ],
+}
+
+def initial_cases():
+    cases = []
+    for group, entries in GROUPS.items():
+        for n, (title, steps, expected) in enumerate(entries, 1):
+            platforms = ['host'] if group == 'SEC' else ['ios', 'android']
+            cases.append(dict(id=f'{group}-{n:02}', area=group, title=title, steps=steps,
+                              expected=expected, platforms=platforms, results={}))
+    for mode in ['Walking', 'Running', 'Cycling']:
+        for n, (title, steps, expected) in enumerate([
+            ('Start', f'Select {mode}, complete preflight and start', 'Exactly one active session; correct activity'),
+            ('Pause/resume', 'Pause; observe frozen metrics; resume', 'Only active interval credited; no recovery chord'),
+            ('Stop cancel', 'Finish workout > Continue workout', 'Same session continues'),
+            ('Save', 'Finish & save session; inspect Summary', 'One durable saved workout and correct activity'),
+            ('Rapid controls', 'Rapid repeated Start/Pause/Resume/Finish taps', 'No duplicate session, save or corrupt state'),
+            ('Background', 'Home/foreground during active recording', 'Same session continues with honest missingness'),
+            ('GPS loss/recovery', 'Stop synthetic GPS then restart', 'No invented metres across gap; fresh source recovery'),
+        ], 1):
+            cases.append(dict(id=f'REC-{mode[0]}{n:02}', area='REC', title=f'{mode}: {title}',
+                              steps=steps, expected=expected, platforms=['ios','android'], results={}))
+    for n, title in enumerate([
+        'Activity-specific source ownership', 'Repeated source switching', 'Missing observations',
+        'Counter reset', 'Delayed native batch', 'Pause/resume capture boundary',
+        'GPS recovery without backfill', 'Cycling pedestrian isolation',
+        'Canonical Record/saved/worker distance', 'Rejected packet cannot poison later baseline',
+        'Native distance missing/recovery', 'Physical source transition latency',
+    ], 1):
+        cases.append(dict(id=f'TRK-{n:02}',area='TRK',title=title,
+                          steps='Run named controlled replay with captured/received clocks and inspect persisted/worker output',
+                          expected='Activity/source, monotone exclusive credit and missingness satisfy the frozen contract',
+                          platforms=['host'],results={}))
+    for n, title in enumerate([
+        'Stationary no-GPS native counter injection', 'Stationary established-GPS injection',
+        'Native valid-counter controls', 'False movement to genuine counter recovery',
+        'Native pause/resume and denied intervals', 'Cycling isolation from native counts',
+        'Actual sitting', 'Actual standing', 'Actual rhythmic shaking', 'Actual random shaking',
+        'Actual screen tapping/repositioning', 'Actual indoor GPS loss/stationary outdoor GPS',
+        'Actual Walking/Running/treadmill controls', 'Actual native counter accuracy and recovery',
+    ], 1):
+        physical = n >= 7
+        cases.append(dict(id=f'ANTI-{n:02}',area='ANTI',title=title,
+                          steps=('Collect independently counted physical trials; retain placement, duration, native streams and footfalls'
+                                 if physical else 'Inject controlled native packets through selected adapter/service/Record; compare live/saved/canonical fields'),
+                          expected=('False steps/min, false metres, trial failure percentage, genuine error/retention and recovery measured independently'
+                                    if physical else 'No false step/distance credit for supported rejection evidence; controls preserved; no retrocredit'),
+                          platforms=['physical_ios','physical_android'] if physical else ['host'],results={}))
+    return cases
+
+def summary(cases, platforms):
+    counts = collections.Counter()
+    for c in cases:
+        for p in c['platforms']:
+            if p in platforms:
+                counts[c['results'].get(p,{}).get('status','NOT_TESTED')] += 1
+    applicable = sum(counts.values()) - counts['NOT_SUPPORTED']
+    executed = counts['PASS'] + counts['FAIL']
+    return dict(counts=counts, applicable=applicable, executed=executed,
+                passed=counts['PASS'], failed=counts['FAIL'], blocked=counts['BLOCKED'],
+                unexecuted=counts['BLOCKED']+counts['NOT_TESTED'])
+
+def render():
+    OUT.mkdir(parents=True,exist_ok=True)
+    path = OUT/'cases.json'
+    if not path.exists(): path.write_text(json.dumps(initial_cases(),indent=2)+'\n')
+    cases = json.loads(path.read_text())
+    for c in cases:
+        for result in c['results'].values():
+            assert result['status'] in STATUSES
+            if result['status'] in {'PASS','FAIL'}: assert result.get('evidence')
+    s = summary(cases, ['ios','android','host'])
+    identity = 'Baseline application0098f9420fc25d74dd5ae126f6813c533e3ec9f1; iOS1.0.1(6120601), Debug, iPhone17Pro/iOS26.5, dedicated simulatorEE14940A-27AF-432E-92BA-4B3A0DB5BF9C.'
+    scope = ('Status: **IN_PROGRESS; PRE-FIELD GATE NOT PASSED**. '+identity+'\n\n'
+             'Only the present execution is counted. Historical research/simulator receipts are context, not fresh passes. '
+             'Software QA is separate from the32 research requirements and measurement accuracy. '
+             'Evidence working directory: `/private/tmp/aetron-application-qa-evidence-20261206/`. '
+             'Synthetic account/data only; no production deployment or production writes. Raw logs/trees and large JSON receipts are retained as gzip with original uncompressed hashes in evidence/manifest.json.\n\n')
+    counts = (f"Lab execution: **{s['executed']}/{s['applicable']} applicable environment-case pairs**; "
+              f"**{s['passed']}/{s['executed']} passed/executed**; failures{s['failed']}; blocked{s['blocked']}; "
+              f"unexecuted{s['unexecuted']}. NOT_SUPPORTED{s['counts']['NOT_SUPPORTED']}. "
+              'Physical cases are reported separately.\n\n')
+    screen_paths = sorted(p.relative_to(ROOT).as_posix() for p in (ROOT/'lib').rglob('*.dart')
+                          if '/presentation/screens/' in p.as_posix() and
+                          ('class ' in p.read_text()))
+    inventory = '\n'.join(f'- `{p}`' for p in screen_paths)
+    (OUT/'QA_MASTER_TEST_PLAN.md').write_text('# Application QA master plan\n\n'+scope+
+      '## Authorized scope and acceptance\n\n'
+      'Owner brief sections1–11 are the acceptance contract: actual implemented inventory; isolated mobile/backend environments; '
+      'actual manual-style UI interaction; smoke/functional/integration/E2E/exploratory/negative/boundary/UI/regression/performance; '
+      'unified tracking custody; complete defect/retest records; no unresolved blocking/critical defects or unaccepted high defects; '
+      'eight reports with honest denominators; explicit simulator limits; gated physical builds; selected-native anti-shake checks. '
+      'Latest owner instruction publishes only to research/adaptive-tracking and preserves ekf/main. '
+      'Consolidation prerequisite is recorded at docs/research/consolidation/FINAL_VERIFICATION_REPORT.md and PUBLICATION.md.\n\n'
+      '## Environments, data and instrumentation\n\n'
+      'Clean detached checkout; dedicated iOS simulator; separate Docker PostgreSQL17.11/GoTrue2.197/PostgREST16.4 stack, '
+      '35 migrations and6 SQL suites, internal Docker network, loopback gateway, real Deno worker. '
+      'Android35 arm64 AVD is booted; baseline Debug APK installed. Auth bypass, relaxed location and mock playback are false; GPS is injected at OS level. '
+      'XCUI taps/keyboard/swipes produce action logs, trees and screenshots. Sensor replay is a separately labeled host layer. '
+      'Native counter injection never establishes hardware shake accuracy. Credentials, service keys, raw app containers and build configs stay private.\n\n'
+      '## Strategy and states\n\n'
+      'Run backbone flows first, then abnormal boundaries and data custody, then related regression. '
+      'Equivalence partitions: authenticated/anonymous/other owner; available/missing/malformed observations; online/offline/reconnected. '
+      'Boundary values: implemented profile/auth limits, pause and capture edges, resets and stale/future events. '
+      'State transitions: signed out→onboarding→Home; ready→active→paused→active→saved/discarded/interrupted→recovered; pending→synced→canonical. '
+      'Inspect default, loading, empty, error and success separately. PASS/FAIL require evidence; BLOCKED identifies dependency; '
+      'NOT_SUPPORTED identifies an environment capability limit; NOT_TESTED remains unexecuted. '
+      'Suite assertion totals are never substituted for UI case coverage.\n\n'
+      '## Actual screen/source inventory\n\n'+inventory+'\n\n'
+      'Navigation uses AuthWrapper and imperative Navigator routes, with MainShell indices Home/Activity/History/Analytics/Profile. '
+      'Additional states include security/recovery/password sheets, goal editing, notification times/quiet hours, avatar picker, '
+      'activity/program targets, live countdown/touch lock/stop sheet, recovery banner, saved telemetry/map/share and AI-insight errors. '
+      'Platform dependencies: location and motion permissions, native CMPedometer/TYPE_STEP_COUNTER, sensors_plus, notifications/timezone, '
+      'photo/camera, secure storage, Isar, wakelock, native Liquid Glass/Live Activities, external map tiles, Google identity, Supabase Auth/REST/storage/jobs/functions. '
+      'External identity/email/AI success requires those services to be provisioned; an unavailable provider is not a pass.\n\n'+counts)
+    table = ['|ID|Case; steps|Expected|iOS|Android/host|','|---|---|---|---|---|']
+    for c in cases:
+        def cell(p):
+            if p not in c['platforms']: return '—'
+            r=c['results'].get(p,{})
+            return r.get('status','NOT_TESTED')+(f" ({r['evidence']})" if r.get('evidence') else '')
+        other='; '.join(f'{p}: {cell(p)}' for p in c['platforms'] if p!='ios')
+        table.append(f"|{c['id']}|{c['title']}: {c['steps']}|{c['expected']}|{cell('ios')}|{other}|")
+    (OUT/'FUNCTIONAL_TEST_CASES.md').write_text('# Functional test cases\n\n'+scope+counts+'\n'.join(table)+'\n')
+    executed=[]
+    for c in cases:
+        for p,r in c['results'].items():
+            executed.append(f"|{c['id']}|{p}|{r['status']}|{r.get('evidence','—')}|{r.get('note','')}|")
+    (OUT/'MANUAL_TEST_EXECUTION_REPORT.md').write_text('# Application execution report\n\n'+scope+counts+
+      'Only ios/android UI entries with action/tree/screenshot evidence are manual-style application tests. '
+      'Host replay, SQL, HTTP and automated widget checks retain their separate layers. '
+      'Native system-prompt acceptance may be performed by XCTest’s default interruption handler; the actual chosen button must be recorded.\n\n'
+      '|Case|Environment|Result|Evidence|Observation|\n|---|---|---|---|---|\n'+'\n'.join(executed)+'\n')
+    (OUT/'UI_UX_TEST_REPORT.md').write_text('# UI and UX execution\n\n'+scope+
+      'Observed baseline: English light login, invalid/empty validation, four welcome pages, profile validation, empty Home/History/Analytics, '
+      'Profile, Settings light/dark, metric/imperial and English/Vietnamese selectors, notification denied state, Privacy/Terms, '
+      'Walking ready/countdown/live/paused/stop/Summary. Runtime screenshots and accessibility trees retained. '
+      'Pending: all counterpart screens, small-screen/large-text runtime checks, complete five-state coverage and screen-reader traversal. '
+      'Possible live-metric accessibility omission is being reproduced; no VoiceOver/TalkBack accuracy or announcement claim.\n')
+    (OUT/'BUG_REGISTER.md').write_text('# Bug register\n\n'+scope+
+      '|ID|Severity / priority|Status|Platform/build|\n|---|---|---|---|\n'
+      '|QA-001|High / P1|OPEN acceptance gap; physical false-trigger frequency unmeasured|Native pipeline host injection, baseline0098f942|\n'
+      '|QA-002|Medium / P2|UNDER INVESTIGATION; live accessibility metric values|iOS1.0.1(6120601)|\n\n'
+      '## QA-001: false native reports receive workout credit\n\n'
+      'Preconditions: selected NativeStepSensorAdapter→StepTrackingService→Record; synthetic170cm male profile; Walking120spm or Running168spm. '
+      'Reproduce: inject native cumulative baseline and60seconds of counter increases under assigned stationary ground truth; '
+      'repeat with no GPS, startup stationary GPS and genuine-counter labels. Expected owner criterion: false motion must not inflate workout metrics. '
+      'Actual: injected counter increases receive steps/cadence; eligible native/step-derived distance is credited without GPS. '
+      'Evidence: native-motion-pipeline.json, native-motion-pipeline-retest.log and native-worker-results.json. '
+      'Root cause: native counter is trusted step authority; historical Oak-only suppression is not a native discriminator. '
+      'Stationary and genuine labeled streams can be identical; GPS no-displacement alone would also reject treadmill movement. '
+      'No arbitrary rejection threshold is justified by these data. Hardware false-trigger frequency and real valid-movement retention remain NOT_TESTED. '
+      'Fix commit: none. Retest: conditional-credit behavior reproduced. Regression: opt-in native pipeline characterization plus native/source/ledger tests. '
+      'Release disposition: owner has not accepted this high acceptance gap; no QA release PASS.\n\n'
+      '## QA-002: live values absent from runtime accessibility snapshot\n\n'
+      'Preconditions: live or paused Walking on dedicated iOS simulator. Reproduce: start GPS replay, pause and capture XCUI tree. '
+      'Expected: distance, time, pace/speed and energy have readable values/units or unavailable status. '
+      'Actual observation: tree exposes Distance and controls while screenshots show metric values. '
+      'Evidence: REC-W06-active/REC-W07-paused tree and screenshot. Root cause/fix/retest/regression: investigation pending; '
+      'not yet classified as a confirmed Flutter defect.\n\n'
+      'Environment limitations are tracked separately:27 historical fixture/model/private-snapshot failures; Android provisioning; '
+      'third-party identity/email/AI; physical sensors; iOS distribution signing. They are not silently closed application defects.\n')
+    (OUT/'REGRESSION_TEST_REPORT.md').write_text('# Regression execution\n\n'+scope+
+      '|Check|Actual result|Evidence|\n|---|---|---|\n'
+      '|All Flutter, including external-data|1130 PASS /25 SKIP /27 FAIL; exit1|logs/flutter-baseline.log; automated-baseline-failures.json|\n'
+      '|Standard Flutter excluding declared external-data|1129 PASS /6 SKIP /0 FAIL; exit0|logs/flutter-standard-baseline.log|\n'
+      '|Analyzer baseline|0 issues; exit0|logs/analyze-baseline.log|\n'
+      '|Deno baseline|201 PASS /0 FAIL|logs/deno-baseline.log|\n'
+      '|Adaptive Python baseline|Executed; inspect retained log|logs/adaptive-python-baseline.log|\n'
+      '|Native pipeline characterization|33 PASS including1 opt-in matrix test;16 synthetic trials; assertions pass does not mean anti-shake criterion passes|logs/native-motion-pipeline-final.log|\n'
+      '|Fresh native Record exports to real canonical computation|17 PASS;16 fixture comparisons|logs/native-worker-final-retest.log|\n'
+      '|Isolated backend|35 migrations and6 SQL suites passed|logs/backend-startup.log|\n\n'
+      'Initial harness runs and their failures remain in logs/native-motion-pipeline.log. '
+      'No runtime tracking behavior has been changed. Related correction/regression and final source/build verification are still pending.\n')
+    matrix=['|Environment|PASS|FAIL|BLOCKED|NOT_SUPPORTED|NOT_TESTED|Executed/applicable|','|---|---|---|---|---|---|---|']
+    for p in ['ios','android','host','physical_ios','physical_android']:
+        q=summary(cases,[p]);n=q['counts']
+        matrix.append('|'+p+'|'+ '|'.join(str(n[x]) for x in ['PASS','FAIL','BLOCKED','NOT_SUPPORTED','NOT_TESTED'])+f"|{q['executed']}/{q['applicable']}|")
+    (OUT/'PLATFORM_TEST_COVERAGE_MATRIX.md').write_text('# Platform coverage\n\n'+scope+'\n'.join(matrix)+'\n\n'
+      'Actual GPS reception, native pedometer false-trigger/step accuracy, magnetometer behavior, battery use, real indoor/outdoor transitions, '
+      'background reliability and signed installation require physical devices. Simulator-native counter injection is a software contract exercise. '
+      'Physical trials are neither counted as lab passes nor substituted by the existing research32 requirements.\n')
+    (OUT/'PRE_FIELD_RELEASE_READINESS.md').write_text('# Pre-field readiness\n\n'+scope+counts+
+      '**Verdict: NOT READY; execution continues.** No physical-device release artifacts are approved by this checkpoint.\n\n'
+      'Open gates: QA-001 motion-validation acceptance gap; QA-002 investigation; unexecuted critical platform/UI/E2E cases; '
+      'all relevant regression checks and preserved actual evidence; isolated backend live/client/Isar/worker reconciliation; '
+      'remaining Android runtime coverage; iOS signing/provisioning. No scientific accuracy, physical anti-shake protection or unexplained-crash absence is inferred '
+      'from aggregate test counts. No main/ekf merge or production deployment.\n\n'
+      'Physical pilot must independently measure sitting/standing/rhythmic/random shaking/tapping/repositioning, indoor loss and outdoor stationary GPS, '
+      'Walking/Running/treadmill controls, pause/resume/recovery/Cycling isolation, false steps/min, false distance, failure-trial percentage, '
+      'genuine count error, valid retention and canonical consistency on iPhone and Android. '
+      'Benchmark/runtime freeze updates are required if a correction changes tracking behavior; no such correction is claimed here.\n')
+    for p in OUT.glob('*.md'):
+        p.write_text(p.read_text().rstrip()+'\n')
+    print(json.dumps({'cases':len(cases),'lab':s},default=dict))
+
+if __name__ == '__main__': render()
