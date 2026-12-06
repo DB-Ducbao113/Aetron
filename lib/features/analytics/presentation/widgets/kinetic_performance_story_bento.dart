@@ -323,11 +323,11 @@ class KineticPerformanceStoryBento extends StatelessWidget {
                                     SizedBox(
                                       height: 22 * chartScale,
                                       child: OverflowBox(
-                                      alignment: i == 0
-                                          ? Alignment.centerLeft
-                                          : (i == 6
-                                              ? Alignment.centerRight
-                                              : Alignment.center),
+                                        alignment: i == 0
+                                            ? Alignment.centerLeft
+                                            : (i == 6
+                                                  ? Alignment.centerRight
+                                                  : Alignment.center),
                                         maxWidth: 76 * chartScale,
                                         minWidth: 0,
                                         maxHeight: 22 * chartScale,
