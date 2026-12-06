@@ -11,3 +11,9 @@ This approval applies only to synthetic application credit/custody characterizat
 Independent verdict APPROVE; no outstanding source-review blockers. Reviewer independently ran14 HUD and6 permission tests, then reconciled final combined20-pass log/analyzer0. QA-002 earlier hint-only secondary-note issue was fixed; compact/expanded/paused iOS6120602 runtime trees expose values and notes. QA-003 Android6120603 evidence includes denied permission identity and live/paused/saved progression. Root subsequently completed iOS6120604 revoked-Motion Cycling plus both-platform denied Walking controls.
 
 Custody:6120602/03 manifests retain their exact earlier HUD syntax. Final6120604 fingerprint88ddaa56 includes the analyzer-equivalent nullable collection simplification; tests and analyzer were rerun after that edit. Each runtime result cites its own build. Audible screen-reader traversal and physical accuracy remain unverified. Review did not approve the overall release gate or QA-001.
+
+## QA-004 and QA-005
+
+Final scoped source/test APPROVE. Initial review blocked four added mock lifecycle cases because PostgREST requires response.request; the transport was corrected and all106 related cases passed. Reviewer reconciled analyzer0 and full-field recovery preservation. Native6120605 root retests subsequently recovered the original Android and a new iOS checkpoint; signed workers completed both. Approval does not accept QA-001 or the release gate.
+
+A separate native evidence audit confirmed Android publishCount omits native cadence on the wire; its fixture cadence field is unused. Production Android supplies raw count/capture/source; derived final Running cadence170spm is distinct from168 offered steps/min. No matrix relabeling or accuracy claim follows. Dataset source presence/limits are retained in ANTI_SHAKE_EVIDENCE_SCOPE.md.

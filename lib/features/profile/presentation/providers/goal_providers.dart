@@ -80,9 +80,10 @@ class UserGoalNotifier extends StateNotifier<AsyncValue<UserGoal?>> {
       return;
     }
     try {
-      state = AsyncValue.data(await _fetchGoal(userId));
+      final goal = await _fetchGoal(userId);
+      if (mounted) state = AsyncValue.data(goal);
     } catch (e, st) {
-      state = AsyncValue.error(e, st);
+      if (mounted) state = AsyncValue.error(e, st);
     }
   }
 
@@ -92,9 +93,9 @@ class UserGoalNotifier extends StateNotifier<AsyncValue<UserGoal?>> {
   Future<void> saveGoal(UserGoal goal) async {
     try {
       await _upsertGoal(goal);
-      state = AsyncValue.data(goal);
+      if (mounted) state = AsyncValue.data(goal);
     } catch (e, st) {
-      state = AsyncValue.error(e, st);
+      if (mounted) state = AsyncValue.error(e, st);
       rethrow;
     }
   }
@@ -105,7 +106,7 @@ class UserGoalNotifier extends StateNotifier<AsyncValue<UserGoal?>> {
     final userId = client.auth.currentUser?.id;
     if (userId == null) return;
     await client.from(DbTables.userGoals).delete().eq('user_id', userId);
-    state = const AsyncValue.data(null);
+    if (mounted) state = const AsyncValue.data(null);
   }
 }
 

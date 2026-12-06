@@ -1,10 +1,10 @@
 # Application execution report
 
-Status: **IN_PROGRESS; PRE-FIELD GATE NOT PASSED**. Baseline0098f942, build1.0.1(6120601); corrected Debug QA build1.0.1(6120604), base d5ad2ecf plus source fingerprint88ddaa56. iPhone17Pro/iOS26.5 simulatorEE14940A-27AF-432E-92BA-4B3A0DB5BF9C; Android35 arm64 emulator-5580. Per-case build identities distinguish executions.
+Status: **IN_PROGRESS; PRE-FIELD GATE NOT PASSED**. Baseline0098f942, build1.0.1(6120601); corrected Debug QA build1.0.1(6120605), base2f1d6282 plus source fingerprintb312d5ad. iPhone17Pro/iOS26.5 simulatorEE14940A-27AF-432E-92BA-4B3A0DB5BF9C; Android35 arm64 emulator-5580. Per-case build identities distinguish executions.
 
 Only the present execution is counted. Historical research/simulator receipts are context, not fresh passes. Software QA is separate from the32 research requirements and measurement accuracy. Evidence working directory: `/private/tmp/aetron-application-qa-evidence-20261206/`. Synthetic account/data only; no production deployment or production writes. Raw logs/trees and large JSON receipts are retained as gzip with original uncompressed hashes in evidence/manifest.json.
 
-Lab execution: **63/272 applicable environment-case pairs**; **61/63 passed/executed**; failures2; blocked0; unexecuted209. NOT_SUPPORTED0. Physical cases are reported separately.
+Lab execution: **110/273 applicable environment-case pairs**; **106/110 passed/executed**; failures4; blocked1; unexecuted163. NOT_SUPPORTED1. Physical cases are reported separately.
 
 Only ios/android UI entries with action/tree/screenshot evidence are manual-style application tests. Host replay, SQL, HTTP and automated widget checks retain their separate layers. Native system-prompt acceptance may be performed by XCTest’s default interruption handler; the actual chosen button must be recorded.
 
@@ -17,6 +17,9 @@ Only ios/android UI entries with action/tree/screenshot evidence are manual-styl
 |AUTH-04|ios|PASS|AUTH-03-invalid-login|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
 |AUTH-05|ios|PASS|ONB-01-welcome|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
 |AUTH-05|android|PASS|AND-AUTH03-signed-in|Actual ADB UI interaction on Android35 arm64 emulator; screenshots/XML retained.|
+|AUTH-12|ios|PASS|AUTH-UPDATE02..07; password-restore-verification.json||
+|AUTH-13|ios|PASS|AUTH-LOGOUT05..06||
+|AUTH-14|ios|PASS|AUTH-LOGOUT07; AUTH-UPDATE07-relogin||
 |ONB-01|ios|PASS|ONB-01-welcome; ONB-02-welcome; ONB-03-welcome; ONB-04-welcome|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
 |ONB-03|ios|PASS|ONB-07-empty-name-validation|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
 |ONB-04|ios|PASS|ONB-08-profile-setup|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
@@ -25,26 +28,52 @@ Only ios/android UI entries with action/tree/screenshot evidence are manual-styl
 |NAV-01|ios|PASS|HOME-01-empty|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
 |NAV-02|ios|PASS|HOME-01-empty; HIST-01-empty; REC-01-activity; STATS-01-empty; PROF-01-overview|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
 |NAV-02|android|PASS|AND-HIST01-synced; AND-STATS01-week; AND-PROF01-overview; AND-REC01-activity; AND-PERM02-location-denied|Actual ADB UI interaction on Android35 arm64 emulator; screenshots/XML retained.|
+|NAV-04|ios|PASS|GOAL-01-open||
+|NAV-05|ios|PASS|ACH-01..03||
+|NAV-06|ios|PASS|NOTIF-20-current||
 |HIST-01|ios|PASS|HIST-01-empty|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
+|HIST-02|ios|PASS|HIST-21-list; AND-HIST20..22|All implemented activity types observed; no claim every backend row immediately refreshes retained tabs.|
+|HIST-02|android|PASS|HIST-21-list; AND-HIST20..22|All implemented activity types observed; no claim every backend row immediately refreshes retained tabs.|
+|HIST-03|ios|PASS|HIST-21..24; LIGHT-05-history|All source implementation plus actual sport selections; screenshot and full merged accessibility labels inspected.|
+|HIST-03|android|PASS|AND-HIST20..22|Walking/Running/Cycling filters show3/2/5 workouts respectively; retained tab cache refresh scope.|
+|HIST-07|ios|PASS|HIST-DELETE01..02|Cancel retains same Running details.|
 |STATS-01|ios|PASS|STATS-01-empty|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
 |MAP-01|ios|PASS|REC-W07-paused.png|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
 |PROF-01|ios|PASS|PROF-01-overview|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
 |PROF-01|android|PASS|AND-PROF01-overview|Actual ADB UI interaction on Android35 arm64 emulator; screenshots/XML retained.|
+|PROF-03|ios|PASS|GOAL-01..03||
+|PROF-05|ios|PASS|GOAL-05..06||
+|PROF-06|ios|PASS|ACH-01..03||
+|PROF-07|ios|PASS|SEC-UI01-security||
 |SET-01|ios|PASS|SET-01-light; SET-08-footer|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
 |SET-01|android|PASS|AND-SET01-light|Actual ADB UI interaction on Android35 arm64 emulator; screenshots/XML retained.|
+|SET-02|ios|PASS|SET-20-theme-options; LIGHT-01..07||
 |SET-03|ios|PASS|SET-05-imperial; SET-06-language-options|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
 |SET-03|android|PASS|AND-SET04-imperial; AND-SET05-vietnamese|Actual ADB UI interaction on Android35 arm64 emulator; screenshots/XML retained.|
 |SET-04|ios|PASS|SET-07-vietnamese; NOTIF-01-settings|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
 |SET-04|android|PASS|AND-SET05-vietnamese; AND-REC01-activity|Actual ADB UI interaction on Android35 arm64 emulator; screenshots/XML retained.|
+|SET-05|ios|PASS|NOTIF-23..26||
 |PERM-01|ios|PASS|PERM-01-location-dialog; PERM-02-denied-recovered; PERM-03-settings-opened; PERM-04-return-from-settings|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
 |PERM-02|ios|PASS|REC-W02-gps-ready; REC-W06-active|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
+|PERM-02|android|PASS|AND-PERM04..05; AND-RUN04-moving|Actual Location prompt allowed while using; usable live GPS.|
 |PERM-03|ios|PASS|REC-W05-live.png; PERM-05-motion-allowed; logs/driver-run.log|Actual Motion system prompt accepted by XCTest default interruption handler; TCC grant verified. Hardware step accuracy unmeasured.|
+|PERM-03|android|PASS|AND-RUN01-motion-system; AND-RUN02-start|Actual physical-activity prompt ALLOW selected; no physical step accuracy claim.|
 |PERM-04|android|PASS|AND-PERM07-motion-denied; AND-PERM09-cancel|Actual ADB UI interaction on Android35 arm64 emulator; screenshots/XML retained.|
 |PERM-04|ios|PASS|QA004-IOS07-walk-denied; qa004-ios-permissions.json|Motion revoked via simulator control; actual denied pedestrian guidance. Recovery grant tested separately.|
+|PERM-06|ios|PASS|NOTIF-21-enable-result; AVATAR-IOS03-after-prompt; permission-handler log||
 |DATA-01|ios|PASS|isar-ios-offline-results.json; isar-ios-restored-results.json; isar-reconnection-comparison.json|Real copied simulator Isar opened with host engine:3UUIDs retained;GPS431/10/117 unchanged;offlineCycling5pending→0;distance delta≤2.3e-13m.|
+|DATA-02|ios|PASS|canonical-ui-worker-comparison.json; worker-dispatch-1796539220587738000.json; worker-dispatch-1796539317474888000.json|UI saves/recovered checkpoints have unique UUIDs and canonical client/server scalar comparisons within1e-9.|
+|DATA-02|android|PASS|canonical-ui-worker-comparison.json; worker-dispatch-1796539220587738000.json; worker-dispatch-1796539317474888000.json|UI saves/recovered checkpoints have unique UUIDs and canonical client/server scalar comparisons within1e-9.|
+|DATA-03|ios|PASS|canonical-ui-worker-comparison.json; worker-dispatch-1796539220587738000.json; worker-dispatch-1796539317474888000.json|Actual signed HTTP worker completion and repeated noop; no physical accuracy claim.|
+|DATA-03|android|PASS|canonical-ui-worker-comparison.json; worker-dispatch-1796539220587738000.json; worker-dispatch-1796539317474888000.json|Actual signed HTTP worker completion and repeated noop; no physical accuracy claim.|
 |DATA-04|ios|PASS|REC-C09-offline-summary; isar-reconnection-comparison.json; worker-dispatch-1796537053468810000.json|Controlled HTTP503, local save, process relaunch, reconnect, raw drain and real worker completion. This is backend outage, not cellular outage.|
+|LIFE-01|ios|PASS|QA005-IOS03; QA004-FIX05..06||
+|LIFE-01|android|PASS|QA004-before-fix-checkpoint; QA004-FIX04-result; qa004-recovered-custody.json|QA-004 fixed;76 GPS rows retained; original archive metadata preserved; worker completed.|
+|LIFE-02|ios|PASS|LIFE-IOS12..17||
+|LIFE-03|android|PASS|AND-RUN06..08|Background/foreground while paused freezes elapsed51s and distance0.09km; resumed same session.|
 |LIFE-04|ios|PASS|LIFE-02-home-restored; HIST-04-three-activities|Actual XCUI interaction; no physical accuracy claim.|
 |UI-06|ios|PASS|QA002-03-live-accessibility.tree; QA002-04-large-accessibility.tree; QA002-05-paused-accessibility.tree|QA-002 corrected native live metric values/units and secondary notes; audible VoiceOver traversal remains unverified. Saved metrics separate scope.|
+|UI-06|android|PASS|AND-RUN04..06; AND-RAPID02|Compact/expanded/paused semantic values, units and notes visible; audible TalkBack unexecuted.|
 |PERF-03|ios|PASS|REC-W12-summary|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
 |SEC-01|host|PASS|security-http-results.json|{'anonymous_read_http': 200, 'returned_rows': 0}|
 |SEC-02|host|PASS|security-http-results.json|{'workout_http': 200, 'workout_rows': 0, 'profile_rows': 0}|
@@ -55,12 +84,17 @@ Only ios/android UI entries with action/tree/screenshot evidence are manual-styl
 |SEC-07|host|PASS|security-http-results.json|{'invalid_numeric_profile_http': 400, 'sqlstate': '22P02'}|
 |SEC-08|host|PASS|security-http-results.json|{'forged_delete_owner_argument_http': 404, 'other_owner_workout_retained': True, 'scope': 'unexpected owner argument rejected; own-account UI deletion separate'}|
 |REC-W01|ios|PASS|REC-W06-active|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
+|REC-W01|android|PASS|AND-WALK01..05|Walking active; synthetic GPS changed from out-of-domain3.2 to1.4m/s.|
 |REC-W03|ios|PASS|REC-W10-stop-confirm; REC-W11-interruption-return|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
 |REC-W04|ios|PASS|REC-W12-summary|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
 |REC-W06|ios|PASS|REC-W11-interruption-return|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
 |REC-R01|ios|PASS|REC-R02-live|Actual XCUI interaction; no physical accuracy claim.|
+|REC-R01|android|PASS|AND-RUN04..10|Actual Running native UI with OS-injected3.2m/s GPS; save0.11km.|
+|REC-R02|android|PASS|AND-RUN04..10|Actual Running native UI with OS-injected3.2m/s GPS; save0.11km.|
 |REC-R03|ios|PASS|REC-R04-continued|Actual XCUI interaction; no physical accuracy claim.|
+|REC-R03|android|PASS|AND-RUN04..10|Actual Running native UI with OS-injected3.2m/s GPS; save0.11km.|
 |REC-R04|ios|PASS|REC-R05-summary|Actual XCUI interaction; no physical accuracy claim.|
+|REC-R04|android|PASS|AND-RUN04..10|Actual Running native UI with OS-injected3.2m/s GPS; save0.11km.|
 |REC-C01|android|PASS|QA003-AND03-cycling-live; QA003-AND04-cycling-paused; QA003-AND06-summary; qa003-android-permission-identity.json|QA-003 denied Motion regression. Synthetic GPS; no hardware accuracy claim.|
 |REC-C01|ios|PASS|QA004-IOS03-cycle-live; QA004-IOS04-cycle-pause; QA004-IOS06-cycle-summary; qa004-ios-permissions.json|QA-003 denied Motion regression. Synthetic GPS; no hardware accuracy claim.|
 |REC-C02|android|PASS|QA003-AND03-cycling-live; QA003-AND04-cycling-paused; QA003-AND06-summary; qa003-android-permission-identity.json|QA-003 denied Motion regression. Synthetic GPS; no hardware accuracy claim.|
@@ -69,7 +103,22 @@ Only ios/android UI entries with action/tree/screenshot evidence are manual-styl
 |REC-C03|android|PASS|QA003-AND05-finish-confirm; QA003-AND06-summary|Continue workout then finish/save on same session.|
 |REC-C04|ios|PASS|QA004-IOS03-cycle-live; QA004-IOS04-cycle-pause; QA004-IOS06-cycle-summary; qa004-ios-permissions.json|QA-003 denied Motion regression. Synthetic GPS; no hardware accuracy claim.|
 |REC-C04|android|PASS|QA003-AND03-cycling-live; QA003-AND04-cycling-paused; QA003-AND06-summary; qa003-android-permission-identity.json|QA-003 denied Motion regression. Synthetic GPS; no hardware accuracy claim.|
+|REC-C05|android|PASS|AND-RAPID01..06; android-actions.jsonl; canonical-ui-worker-comparison.json|Three repeated Start/Pause/Resume/Save taps; resulting paused state verified then single Resume; one saved UUID929b239b. Rapid Resume parity is not assumed.|
+|TRK-01|host|PASS|logs/native-boundary-regression.log|Activity-specific native selection plus actual Record C04 Cycling source traces.|
+|TRK-02|host|PASS|logs/native-boundary-regression.log|Walking/Running repeatedly classify/switch with default rules.|
+|TRK-03|host|PASS|logs/native-boundary-regression.log|Missing native metres remain unavailable; missing GNSS speed uses available native fallback.|
+|TRK-04|host|PASS|logs/native-boundary-regression.log|Ordered counter restart and sentinel collision regression.|
+|TRK-05|host|PASS|logs/native-boundary-regression.log|Native cumulative batches do not infer gait from delivery spacing.|
+|TRK-06|host|PASS|logs/native-boundary-regression.log|Paused/delayed captures cannot reanchor resumed native distance.|
+|TRK-07|host|PASS|logs/native-boundary-regression.log|C05 GPS recovery and ticker boundary preserve exclusive credit.|
+|TRK-08|host|PASS|logs/native-boundary-regression.log|C04 Cycling traces preserve pedestrian source isolation.|
 |TRK-09|host|PASS|native-motion-pipeline-final.json; native-worker-results.json; logs/native-worker-final-retest.log|Record in-memory persistence versus real canonical worker; full adaptive snapshot and coverage compared. Actual simulator Isar readback tracked separately in DATA-01.|
+|TRK-10|host|PASS|logs/native-boundary-regression.log|Stale/conflicting native captures cannot poison distance baseline; corrupt startup recovers.|
+|TRK-11|host|PASS|logs/native-boundary-regression.log|Native distance absence/regression/recovery preserves missingness.|
+|TRK-12|host|NOT_SUPPORTED|PLATFORM_TEST_COVERAGE_MATRIX.md|Physical source transition latency requires physical devices.|
 |ANTI-01|host|FAIL|native-motion-pipeline.json; native-worker-results.json|Conditional false counter reports credited under synthetic stationary ground truth. Hardware false event frequency unmeasured; QA-001.|
 |ANTI-02|host|FAIL|native-motion-pipeline-final.json|Established stationary GPS holds distance at zero but injected native counts/cadence still receive credit. No physical sensor false-trigger rate claim.|
 |ANTI-03|host|PASS|native-motion-pipeline.json|Only synthetic valid-counter retention, not real gait/treadmill accuracy.|
+|ANTI-04|host|BLOCKED|ANTI_SHAKE_EVIDENCE_SCOPE.md|QA-001 has no supported false-motion rejection discriminator; no rejection/recovery PASS inferred.|
+|HIST-09|ios|FAIL|HIST-25-calendar-open; AND-CAL01-calendar; CalendarScreen source|QA-006 optional callback is not wired; no date-picker feature is implemented.|
+|HIST-09|android|FAIL|HIST-25-calendar-open; AND-CAL01-calendar; CalendarScreen source|QA-006 optional callback is not wired; no date-picker feature is implemented.|

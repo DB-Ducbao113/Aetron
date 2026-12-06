@@ -187,7 +187,14 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "AUTH-UPDATE02..07; password-restore-verification.json",
+        "note": "",
+        "build": "2f1d6282 +b312d5ad /1.0.1(6120605)"
+      }
+    }
   },
   {
     "id": "AUTH-13",
@@ -199,7 +206,14 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "AUTH-LOGOUT05..06",
+        "note": "",
+        "build": "2f1d6282 +b312d5ad /1.0.1(6120605)"
+      }
+    }
   },
   {
     "id": "AUTH-14",
@@ -211,7 +225,14 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "AUTH-LOGOUT07; AUTH-UPDATE07-relogin",
+        "note": "",
+        "build": "2f1d6282 +b312d5ad /1.0.1(6120605)"
+      }
+    }
   },
   {
     "id": "AUTH-15",
@@ -446,7 +467,14 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "GOAL-01-open",
+        "note": "",
+        "build": "2f1d6282 +b312d5ad /1.0.1(6120605)"
+      }
+    }
   },
   {
     "id": "NAV-05",
@@ -458,7 +486,14 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "ACH-01..03",
+        "note": "",
+        "build": "2f1d6282 +b312d5ad /1.0.1(6120605)"
+      }
+    }
   },
   {
     "id": "NAV-06",
@@ -470,7 +505,14 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "NOTIF-20-current",
+        "note": "",
+        "build": "2f1d6282 +b312d5ad /1.0.1(6120605)"
+      }
+    }
   },
   {
     "id": "HIST-01",
@@ -501,7 +543,20 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "HIST-21-list; AND-HIST20..22",
+        "note": "All implemented activity types observed; no claim every backend row immediately refreshes retained tabs.",
+        "build": "2f1d6282 +b312d5ad /1.0.1(6120605)"
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "HIST-21-list; AND-HIST20..22",
+        "note": "All implemented activity types observed; no claim every backend row immediately refreshes retained tabs.",
+        "build": "2f1d6282 +b312d5ad /1.0.1(6120605)"
+      }
+    }
   },
   {
     "id": "HIST-03",
@@ -513,7 +568,20 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "HIST-21..24; LIGHT-05-history",
+        "note": "All source implementation plus actual sport selections; screenshot and full merged accessibility labels inspected.",
+        "build": "2f1d6282 +88ddaa56 /6120604"
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "AND-HIST20..22",
+        "note": "Walking/Running/Cycling filters show3/2/5 workouts respectively; retained tab cache refresh scope.",
+        "build": "2f1d6282 +b312d5ad /1.0.1(6120605)"
+      }
+    }
   },
   {
     "id": "HIST-04",
@@ -561,7 +629,14 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "HIST-DELETE01..02",
+        "note": "Cancel retains same Running details.",
+        "build": "2f1d6282 +88ddaa56 /6120604"
+      }
+    }
   },
   {
     "id": "HIST-08",
@@ -780,7 +855,14 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "GOAL-01..03",
+        "note": "",
+        "build": "2f1d6282 +b312d5ad /1.0.1(6120605)"
+      }
+    }
   },
   {
     "id": "PROF-04",
@@ -804,7 +886,14 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "GOAL-05..06",
+        "note": "",
+        "build": "2f1d6282 +b312d5ad /1.0.1(6120605)"
+      }
+    }
   },
   {
     "id": "PROF-06",
@@ -816,7 +905,14 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "ACH-01..03",
+        "note": "",
+        "build": "2f1d6282 +b312d5ad /1.0.1(6120605)"
+      }
+    }
   },
   {
     "id": "PROF-07",
@@ -828,7 +924,14 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "SEC-UI01-security",
+        "note": "",
+        "build": "2f1d6282 +b312d5ad /1.0.1(6120605)"
+      }
+    }
   },
   {
     "id": "PROF-08",
@@ -889,7 +992,14 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "SET-20-theme-options; LIGHT-01..07",
+        "note": "",
+        "build": "2f1d6282 +b312d5ad /1.0.1(6120605)"
+      }
+    }
   },
   {
     "id": "SET-03",
@@ -951,7 +1061,14 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "NOTIF-23..26",
+        "note": "",
+        "build": "2f1d6282 +b312d5ad /1.0.1(6120605)"
+      }
+    }
   },
   {
     "id": "SET-06",
@@ -1048,6 +1165,12 @@
         "evidence": "REC-W02-gps-ready; REC-W06-active",
         "note": "Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.",
         "build": "0098f942 /1.0.1(6120601)"
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "AND-PERM04..05; AND-RUN04-moving",
+        "note": "Actual Location prompt allowed while using; usable live GPS.",
+        "build": "0098f942 /6120601 then6120604"
       }
     }
   },
@@ -1067,6 +1190,12 @@
         "evidence": "REC-W05-live.png; PERM-05-motion-allowed; logs/driver-run.log",
         "note": "Actual Motion system prompt accepted by XCTest default interruption handler; TCC grant verified. Hardware step accuracy unmeasured.",
         "build": "0098f942 /1.0.1(6120601)"
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "AND-RUN01-motion-system; AND-RUN02-start",
+        "note": "Actual physical-activity prompt ALLOW selected; no physical step accuracy claim.",
+        "build": "2f1d6282 +88ddaa56 /6120604"
       }
     }
   },
@@ -1117,7 +1246,14 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "NOTIF-21-enable-result; AVATAR-IOS03-after-prompt; permission-handler log",
+        "note": "",
+        "build": "2f1d6282 +b312d5ad /1.0.1(6120605)"
+      }
+    }
   },
   {
     "id": "PERM-07",
@@ -1172,7 +1308,20 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "canonical-ui-worker-comparison.json; worker-dispatch-1796539220587738000.json; worker-dispatch-1796539317474888000.json",
+        "note": "UI saves/recovered checkpoints have unique UUIDs and canonical client/server scalar comparisons within1e-9.",
+        "build": "2f1d6282 +b312d5ad /1.0.1(6120605)"
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "canonical-ui-worker-comparison.json; worker-dispatch-1796539220587738000.json; worker-dispatch-1796539317474888000.json",
+        "note": "UI saves/recovered checkpoints have unique UUIDs and canonical client/server scalar comparisons within1e-9.",
+        "build": "2f1d6282 +b312d5ad /1.0.1(6120605)"
+      }
+    }
   },
   {
     "id": "DATA-03",
@@ -1184,7 +1333,20 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "canonical-ui-worker-comparison.json; worker-dispatch-1796539220587738000.json; worker-dispatch-1796539317474888000.json",
+        "note": "Actual signed HTTP worker completion and repeated noop; no physical accuracy claim.",
+        "build": "2f1d6282 +b312d5ad /1.0.1(6120605)"
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "canonical-ui-worker-comparison.json; worker-dispatch-1796539220587738000.json; worker-dispatch-1796539317474888000.json",
+        "note": "Actual signed HTTP worker completion and repeated noop; no physical accuracy claim.",
+        "build": "2f1d6282 +b312d5ad /1.0.1(6120605)"
+      }
+    }
   },
   {
     "id": "DATA-04",
@@ -1263,7 +1425,20 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "QA005-IOS03; QA004-FIX05..06",
+        "note": "",
+        "build": "2f1d6282 +b312d5ad /1.0.1(6120605)"
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "QA004-before-fix-checkpoint; QA004-FIX04-result; qa004-recovered-custody.json",
+        "note": "QA-004 fixed;76 GPS rows retained; original archive metadata preserved; worker completed.",
+        "build": "2f1d6282 +b312d5ad /1.0.1(6120605)"
+      }
+    }
   },
   {
     "id": "LIFE-02",
@@ -1275,7 +1450,14 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "LIFE-IOS12..17",
+        "note": "",
+        "build": "2f1d6282 +b312d5ad /1.0.1(6120605)"
+      }
+    }
   },
   {
     "id": "LIFE-03",
@@ -1287,7 +1469,14 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "android": {
+        "status": "PASS",
+        "evidence": "AND-RUN06..08",
+        "note": "Background/foreground while paused freezes elapsed51s and distance0.09km; resumed same session.",
+        "build": "2f1d6282 +88ddaa56 /6120604"
+      }
+    }
   },
   {
     "id": "LIFE-04",
@@ -1396,6 +1585,12 @@
         "evidence": "QA002-03-live-accessibility.tree; QA002-04-large-accessibility.tree; QA002-05-paused-accessibility.tree",
         "build": "d5ad2ecf +74c7bdb4 source fingerprint /1.0.1(6120602)",
         "note": "QA-002 corrected native live metric values/units and secondary notes; audible VoiceOver traversal remains unverified. Saved metrics separate scope."
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "AND-RUN04..06; AND-RAPID02",
+        "note": "Compact/expanded/paused semantic values, units and notes visible; audible TalkBack unexecuted.",
+        "build": "2f1d6282 +b312d5ad /1.0.1(6120605)"
       }
     }
   },
@@ -1626,6 +1821,12 @@
         "evidence": "REC-W06-active",
         "note": "Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.",
         "build": "0098f942 /1.0.1(6120601)"
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "AND-WALK01..05",
+        "note": "Walking active; synthetic GPS changed from out-of-domain3.2 to1.4m/s.",
+        "build": "2f1d6282 +88ddaa56 /6120604"
       }
     }
   },
@@ -1738,6 +1939,12 @@
         "evidence": "REC-R02-live",
         "build": "0098f942 /1.0.1(6120601)",
         "note": "Actual XCUI interaction; no physical accuracy claim."
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "AND-RUN04..10",
+        "note": "Actual Running native UI with OS-injected3.2m/s GPS; save0.11km.",
+        "build": "2f1d6282 +88ddaa56 /6120604"
       }
     }
   },
@@ -1751,7 +1958,14 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "android": {
+        "status": "PASS",
+        "evidence": "AND-RUN04..10",
+        "note": "Actual Running native UI with OS-injected3.2m/s GPS; save0.11km.",
+        "build": "2f1d6282 +88ddaa56 /6120604"
+      }
+    }
   },
   {
     "id": "REC-R03",
@@ -1769,6 +1983,12 @@
         "evidence": "REC-R04-continued",
         "build": "0098f942 /1.0.1(6120601)",
         "note": "Actual XCUI interaction; no physical accuracy claim."
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "AND-RUN04..10",
+        "note": "Actual Running native UI with OS-injected3.2m/s GPS; save0.11km.",
+        "build": "2f1d6282 +88ddaa56 /6120604"
       }
     }
   },
@@ -1788,6 +2008,12 @@
         "evidence": "REC-R05-summary",
         "build": "0098f942 /1.0.1(6120601)",
         "note": "Actual XCUI interaction; no physical accuracy claim."
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "AND-RUN04..10",
+        "note": "Actual Running native UI with OS-injected3.2m/s GPS; save0.11km.",
+        "build": "2f1d6282 +88ddaa56 /6120604"
       }
     }
   },
@@ -1937,7 +2163,14 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "android": {
+        "status": "PASS",
+        "evidence": "AND-RAPID01..06; android-actions.jsonl; canonical-ui-worker-comparison.json",
+        "note": "Three repeated Start/Pause/Resume/Save taps; resulting paused state verified then single Resume; one saved UUID929b239b. Rapid Resume parity is not assumed.",
+        "build": "2f1d6282 +b312d5ad /1.0.1(6120605)"
+      }
+    }
   },
   {
     "id": "REC-C06",
@@ -1972,7 +2205,14 @@
     "platforms": [
       "host"
     ],
-    "results": {}
+    "results": {
+      "host": {
+        "status": "PASS",
+        "evidence": "logs/native-boundary-regression.log",
+        "note": "Activity-specific native selection plus actual Record C04 Cycling source traces.",
+        "build": "2f1d6282 /46 automated tests, host layer"
+      }
+    }
   },
   {
     "id": "TRK-02",
@@ -1983,7 +2223,14 @@
     "platforms": [
       "host"
     ],
-    "results": {}
+    "results": {
+      "host": {
+        "status": "PASS",
+        "evidence": "logs/native-boundary-regression.log",
+        "note": "Walking/Running repeatedly classify/switch with default rules.",
+        "build": "2f1d6282 /46 automated tests, host layer"
+      }
+    }
   },
   {
     "id": "TRK-03",
@@ -1994,7 +2241,14 @@
     "platforms": [
       "host"
     ],
-    "results": {}
+    "results": {
+      "host": {
+        "status": "PASS",
+        "evidence": "logs/native-boundary-regression.log",
+        "note": "Missing native metres remain unavailable; missing GNSS speed uses available native fallback.",
+        "build": "2f1d6282 /46 automated tests, host layer"
+      }
+    }
   },
   {
     "id": "TRK-04",
@@ -2005,7 +2259,14 @@
     "platforms": [
       "host"
     ],
-    "results": {}
+    "results": {
+      "host": {
+        "status": "PASS",
+        "evidence": "logs/native-boundary-regression.log",
+        "note": "Ordered counter restart and sentinel collision regression.",
+        "build": "2f1d6282 /46 automated tests, host layer"
+      }
+    }
   },
   {
     "id": "TRK-05",
@@ -2016,7 +2277,14 @@
     "platforms": [
       "host"
     ],
-    "results": {}
+    "results": {
+      "host": {
+        "status": "PASS",
+        "evidence": "logs/native-boundary-regression.log",
+        "note": "Native cumulative batches do not infer gait from delivery spacing.",
+        "build": "2f1d6282 /46 automated tests, host layer"
+      }
+    }
   },
   {
     "id": "TRK-06",
@@ -2027,7 +2295,14 @@
     "platforms": [
       "host"
     ],
-    "results": {}
+    "results": {
+      "host": {
+        "status": "PASS",
+        "evidence": "logs/native-boundary-regression.log",
+        "note": "Paused/delayed captures cannot reanchor resumed native distance.",
+        "build": "2f1d6282 /46 automated tests, host layer"
+      }
+    }
   },
   {
     "id": "TRK-07",
@@ -2038,7 +2313,14 @@
     "platforms": [
       "host"
     ],
-    "results": {}
+    "results": {
+      "host": {
+        "status": "PASS",
+        "evidence": "logs/native-boundary-regression.log",
+        "note": "C05 GPS recovery and ticker boundary preserve exclusive credit.",
+        "build": "2f1d6282 /46 automated tests, host layer"
+      }
+    }
   },
   {
     "id": "TRK-08",
@@ -2049,7 +2331,14 @@
     "platforms": [
       "host"
     ],
-    "results": {}
+    "results": {
+      "host": {
+        "status": "PASS",
+        "evidence": "logs/native-boundary-regression.log",
+        "note": "C04 Cycling traces preserve pedestrian source isolation.",
+        "build": "2f1d6282 /46 automated tests, host layer"
+      }
+    }
   },
   {
     "id": "TRK-09",
@@ -2078,7 +2367,14 @@
     "platforms": [
       "host"
     ],
-    "results": {}
+    "results": {
+      "host": {
+        "status": "PASS",
+        "evidence": "logs/native-boundary-regression.log",
+        "note": "Stale/conflicting native captures cannot poison distance baseline; corrupt startup recovers.",
+        "build": "2f1d6282 /46 automated tests, host layer"
+      }
+    }
   },
   {
     "id": "TRK-11",
@@ -2089,7 +2385,14 @@
     "platforms": [
       "host"
     ],
-    "results": {}
+    "results": {
+      "host": {
+        "status": "PASS",
+        "evidence": "logs/native-boundary-regression.log",
+        "note": "Native distance absence/regression/recovery preserves missingness.",
+        "build": "2f1d6282 /46 automated tests, host layer"
+      }
+    }
   },
   {
     "id": "TRK-12",
@@ -2100,7 +2403,14 @@
     "platforms": [
       "host"
     ],
-    "results": {}
+    "results": {
+      "host": {
+        "status": "NOT_SUPPORTED",
+        "evidence": "PLATFORM_TEST_COVERAGE_MATRIX.md",
+        "note": "Physical source transition latency requires physical devices.",
+        "build": "host simulation"
+      }
+    }
   },
   {
     "id": "ANTI-01",
@@ -2165,7 +2475,14 @@
     "platforms": [
       "host"
     ],
-    "results": {}
+    "results": {
+      "host": {
+        "status": "BLOCKED",
+        "evidence": "ANTI_SHAKE_EVIDENCE_SCOPE.md",
+        "note": "QA-001 has no supported false-motion rejection discriminator; no rejection/recovery PASS inferred.",
+        "build": "selected native runtime"
+      }
+    }
   },
   {
     "id": "ANTI-05",
@@ -2284,5 +2601,30 @@
       "physical_android"
     ],
     "results": {}
+  },
+  {
+    "id": "HIST-09",
+    "area": "HIST",
+    "title": "Calendar action",
+    "steps": "Tap the exposed top-right Calendar action in History",
+    "expected": "Exposed action operates or is omitted when unavailable",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {
+      "ios": {
+        "status": "FAIL",
+        "evidence": "HIST-25-calendar-open; AND-CAL01-calendar; CalendarScreen source",
+        "build": "1.0.1(6120604/05)",
+        "note": "QA-006 optional callback is not wired; no date-picker feature is implemented."
+      },
+      "android": {
+        "status": "FAIL",
+        "evidence": "HIST-25-calendar-open; AND-CAL01-calendar; CalendarScreen source",
+        "build": "1.0.1(6120604/05)",
+        "note": "QA-006 optional callback is not wired; no date-picker feature is implemented."
+      }
+    }
   }
 ]

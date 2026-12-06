@@ -1,0 +1,10 @@
+{
+  "id": "21edd30f-27d0-43a3-8db1-d95a3817d12e",
+  "archive_metadata_preserved_exactly": true,
+  "raw_gps_rows_before": 76,
+  "raw_gps_rows_after": 76,
+  "max_distance_readback_delta_m": 2.2551405187698492e-14,
+  "scalar_roundtrip_within_1e-9": true,
+  "archive_original_source_pin_retained": true,
+  "note": "Cached remote metadata projects a client summary; recovery provenance is retained in original client archive and cloud client artifact, not asserted on the cache outer map."
+}

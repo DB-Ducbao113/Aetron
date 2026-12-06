@@ -219,7 +219,7 @@ def render():
             assert result['status'] in STATUSES
             if result['status'] in {'PASS','FAIL'}: assert result.get('evidence')
     s = summary(cases, ['ios','android','host'])
-    identity = 'Baseline0098f942, build1.0.1(6120601); corrected Debug QA build1.0.1(6120604), base d5ad2ecf plus source fingerprint88ddaa56. iPhone17Pro/iOS26.5 simulatorEE14940A-27AF-432E-92BA-4B3A0DB5BF9C; Android35 arm64 emulator-5580. Per-case build identities distinguish executions.'
+    identity = 'Baseline0098f942, build1.0.1(6120601); corrected Debug QA build1.0.1(6120605), base2f1d6282 plus source fingerprintb312d5ad. iPhone17Pro/iOS26.5 simulatorEE14940A-27AF-432E-92BA-4B3A0DB5BF9C; Android35 arm64 emulator-5580. Per-case build identities distinguish executions.'
     scope = ('Status: **IN_PROGRESS; PRE-FIELD GATE NOT PASSED**. '+identity+'\n\n'
              'Only the present execution is counted. Historical research/simulator receipts are context, not fresh passes. '
              'Software QA is separate from the32 research requirements and measurement accuracy. '
@@ -291,6 +291,9 @@ def render():
       '|Check|Actual result|Evidence|\n|---|---|---|\n'
       '|All Flutter, including external-data|1130 PASS /25 SKIP /27 FAIL; exit1|logs/flutter-baseline.log; automated-baseline-failures.json|\n'
       '|Standard Flutter excluding declared external-data|1129 PASS /6 SKIP /0 FAIL; exit0|logs/flutter-standard-baseline.log|\n'
+      '|Latest standard Flutter|1145 PASS /6 SKIP /0 FAIL; exit0|logs/flutter-standard-qa005.log|\n'
+      '|Recovery/goal related regression|106 PASS /0 FAIL; exit0|logs/qa004-qa005-expanded-final.log|\n'
+      '|Native boundary regression|46 PASS /0 FAIL; host layer|logs/native-boundary-regression.log|\n'
       '|Corrected standard Flutter|1137 PASS /6 SKIP /0 FAIL; exit0|logs/flutter-standard-corrections.log|\n'
       '|Corrected focused widget regression|20 PASS /0 FAIL; exit0|logs/qa002-qa003-final-focused.log|\n'
       '|Corrected analyzer|0 issues; exit0|logs/analyze-corrections-final.log|\n'
@@ -301,7 +304,7 @@ def render():
       '|Fresh native Record exports to real canonical computation|17 PASS;16 fixture comparisons|logs/native-worker-final-retest.log|\n'
       '|Isolated backend|35 migrations and6 SQL suites passed|logs/backend-startup.log|\n\n'
       'Initial harness runs and their failures remain in logs/native-motion-pipeline.log. '
-      'No distance/sensor algorithm or runtime tracking policy changed. QA-002 adds metric semantics; QA-003 removes the pedestrian permission prerequisite from GPS-only Cycling. Red/green tests, independent review and native retests are documented in CORRECTION_VERIFICATION.md. Earlier failed harness runs remain retained, including the corrected worker coverage-key assertion.\n')
+      'Recovery lifecycle metadata now finalizes partial checkpoints; sensor/distance algorithms remain unchanged. QA-002 adds metric semantics; QA-003 removes the pedestrian permission prerequisite from GPS-only Cycling. Red/green tests, independent review and native retests are documented in CORRECTION_VERIFICATION.md. Earlier failed harness runs remain retained, including the corrected worker coverage-key assertion.\n')
     matrix=['|Environment|PASS|FAIL|BLOCKED|NOT_SUPPORTED|NOT_TESTED|Executed/applicable|','|---|---|---|---|---|---|---|']
     for p in ['ios','android','host','physical_ios','physical_android']:
         q=summary(cases,[p]);n=q['counts']
@@ -312,7 +315,7 @@ def render():
       'Physical trials are neither counted as lab passes nor substituted by the existing research32 requirements.\n')
     (OUT/'PRE_FIELD_RELEASE_READINESS.md').write_text('# Pre-field readiness\n\n'+scope+counts+
       '**Verdict: NOT READY; execution continues.** No physical-device release artifacts are approved by this checkpoint.\n\n'
-      'Open gates: QA-001 motion-validation acceptance gap; unexecuted critical platform/UI/E2E cases; '
+      'Open gates: QA-001 motion-validation acceptance gap; QA-006 inert Calendar action; unexecuted critical platform/UI/E2E cases; '
       'all relevant regression checks and preserved actual evidence; isolated backend live/client/Isar/worker reconciliation; '
       'remaining Android runtime coverage; iOS signing/provisioning. No scientific accuracy, physical anti-shake protection or unexplained-crash absence is inferred '
       'from aggregate test counts. No main/ekf merge or production deployment.\n\n'

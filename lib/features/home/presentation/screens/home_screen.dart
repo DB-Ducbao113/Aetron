@@ -656,7 +656,10 @@ class _RecoverableWorkoutBannerState
                                     widget.session.routeMatchMetricsJson,
                                   )
                                   ..remove('recording_checkpoint')
-                                  ..['recording_recovered'] = true;
+                                  ..['recording_recovered'] = true
+                                  // Explicit recovery finalizes the partial
+                                  // client snapshot without changing its metrics.
+                                  ..['scientific_result_version'] = 1;
                             final recovered = widget.session.copyWith(
                               routeMatchMetricsJson: jsonEncode(metadata),
                             );

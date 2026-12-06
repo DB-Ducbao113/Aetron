@@ -1,0 +1,31 @@
+{
+  "status": "QA_CANDIDATE_NOT_FIELD_APPROVED",
+  "git_base": "2f1d6282f2346e8f7e9e7d278b32b356c7fde869",
+  "runtime_source_fingerprint": "b312d5ad0e58485f9dbfcc2dccc139ddbb6bc99f27ef6bd1213587adb0258133",
+  "build_number": "6120605",
+  "build_type": "Debug isolated QA only",
+  "measurement_algorithm_changed": false,
+  "selected_native_pedometer_preserved": true,
+  "research_baseline_and_results_preserved": true,
+  "fix_scope": [
+    "explicit partial recovery lifecycle metadata",
+    "post-disposal goal state writes"
+  ],
+  "recovered_canonical_endpoint_evidence": [
+    "worker-dispatch-1796539220587738000.json",
+    "worker-dispatch-1796539317474888000.json",
+    "qa004-recovered-custody.json"
+  ],
+  "regression": {
+    "standard_flutter_pass": 1145,
+    "standard_flutter_skip": 6,
+    "related_pass": 106,
+    "native_boundary_pass": 46,
+    "analyzer_issues": 0
+  },
+  "release_blockers": [
+    "QA-001 unaccepted High motion-validation gap",
+    "unexecuted critical application flows",
+    "physical-device sensor and signing verification"
+  ]
+}

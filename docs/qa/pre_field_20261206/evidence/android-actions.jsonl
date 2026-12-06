@@ -1,0 +1,95 @@
+{"time": 1796536431.8019981, "op": "tap", "label": "Sign in", "x": 540, "y": 1453}
+{"time": 1796536471.412707, "op": "text", "characters": 5}
+{"time": 1796536473.810532, "op": "text", "characters": 9}
+{"time": 1796536476.168658, "op": "tap", "label": "Sign in", "x": 540, "y": 1508}
+{"time": 1796536595.944432, "op": "tap", "label": "History", "x": 340, "y": 2270}
+{"time": 1796536600.823482, "op": "tap", "label": "Analytics", "x": 740, "y": 2270}
+{"time": 1796536605.677614, "op": "tap", "label": "Profile", "x": 940, "y": 2270}
+{"time": 1796536610.054455, "op": "tap", "label": "Settings", "x": 540, "y": 1849}
+{"time": 1796536635.504135, "op": "tap", "label": "Appearance", "x": 540, "y": 1246}
+{"time": 1796536639.849194, "op": "tap", "label": "Dark Mode", "x": 540, "y": 1654}
+{"time": 1796536644.3278599, "op": "tap", "label": "Units", "x": 540, "y": 1012}
+{"time": 1796536646.5726578, "op": "tap", "label": "Imperial System", "x": 540, "y": 2081}
+{"time": 1796536650.978374, "op": "tap", "label": "Units", "x": 540, "y": 1012}
+{"time": 1796536653.171413, "op": "tap", "label": "Metric System", "x": 540, "y": 1835}
+{"time": 1796536655.397365, "op": "tap", "label": "App language", "x": 540, "y": 779}
+{"time": 1796536657.725733, "op": "tap", "label": "Ti\u1ebfng Vi\u1ec7t", "x": 540, "y": 1926}
+{"time": 1796536662.292493, "op": "tap", "label": "Ng\u00f4n ng\u1eef \u1ee9ng d\u1ee5ng", "x": 540, "y": 779}
+{"time": 1796536664.520363, "op": "tap", "label": "English", "x": 540, "y": 2111}
+{"time": 1796536666.768568, "op": "tap", "label": "Back", "x": 101, "y": 216}
+{"time": 1796536669.345783, "op": "tap", "label": "Record", "x": 540, "y": 2270}
+{"time": 1796536758.636596, "op": "tap", "label": "DON\u2019T ALLOW", "x": 540, "y": 1758}
+{"time": 1796536764.039658, "op": "tap", "label": "Start Running", "x": 540, "y": 2085}
+{"time": 1796536893.128397, "op": "tap", "label": "WHILE USING THE APP", "x": 540, "y": 1444}
+{"time": 1796536950.456382, "op": "tap", "label": "Continue", "x": 750, "y": 2122}
+{"time": 1796536997.5274298, "op": "tap", "label": "DON\u2019T ALLOW", "x": 540, "y": 1441}
+{"time": 1796537015.868427, "op": "tap", "label": "Cancel", "x": 581, "y": 1331}
+{"time": 1796537047.844548, "op": "tap", "label": "Record", "x": 540, "y": 2270}
+{"time": 1796537049.988018, "op": "tap", "label": "Cycling", "x": 540, "y": 1838}
+{"time": 1796537052.0654368, "op": "tap", "label": "Start Cycling", "x": 540, "y": 2085}
+{"time": 1796537102.443645, "op": "tap", "label": "Not now", "x": 281, "y": 2122}
+{"time": 1796537109.709385, "op": "tap", "label": "Cancel", "x": 581, "y": 1331}
+{"time": 1796537477.2144089, "op": "tap", "label": "Record", "x": 540, "y": 2270}
+{"time": 1796537479.6327832, "op": "tap", "label": "Cycling", "x": 540, "y": 1838}
+{"time": 1796537481.817833, "op": "tap", "label": "Start Cycling", "x": 540, "y": 2085}
+{"time": 1796537649.7351801, "op": "tap", "label": "Pause", "x": 540, "y": 2185}
+{"time": 1796537655.919753, "op": "tap", "label": "Resume", "x": 432, "y": 2185}
+{"time": 1796537673.8906188, "op": "tap", "label": "Finish workout", "x": 980, "y": 2185}
+{"time": 1796537691.6826491, "op": "tap", "label": "Continue workout", "x": 540, "y": 2122}
+{"time": 1796537693.962854, "op": "tap", "label": "Finish workout", "x": 980, "y": 2185}
+{"time": 1796537696.7560902, "op": "tap", "label": "Finish & save session", "x": 540, "y": 1980}
+{"time": 1796537779.306356, "op": "tap", "label": "Record", "x": 540, "y": 2270}
+{"time": 1796537782.225127, "op": "tap", "label": "Walking", "x": 826, "y": 1838}
+{"time": 1796537784.6190999, "op": "tap", "label": "Start Walking", "x": 540, "y": 2085}
+{"time": 1796537800.7839942, "op": "tap", "label": "Not now", "x": 281, "y": 2122}
+{"time": 1796538128.042075, "op": "tap", "label": "Cancel", "x": 581, "y": 1331}
+{"time": 1796538130.650014, "op": "tap", "label": "Running", "x": 253, "y": 1838}
+{"time": 1796538132.972615, "op": "tap", "label": "Start Running", "x": 540, "y": 2085}
+{"time": 1796538168.3353689, "op": "tap", "label": "Continue", "x": 750, "y": 2122}
+{"time": 1796538188.199512, "op": "tap", "label": "ALLOW", "x": 540, "y": 1284}
+{"time": 1796538236.403384, "op": "tap", "label": "Big Metrics", "x": 888, "y": 209}
+{"time": 1796538243.350841, "op": "tap", "label": "Pause workout", "x": 540, "y": 2185}
+{"time": 1796538259.5881898, "op": "tap", "label": "Resume workout", "x": 432, "y": 2185}
+{"time": 1796538266.701438, "op": "tap", "label": "Finish workout", "x": 980, "y": 2185}
+{"time": 1796538274.5783901, "op": "tap", "label": "Continue workout", "x": 540, "y": 2122}
+{"time": 1796538280.535436, "op": "tap", "label": "Finish workout", "x": 980, "y": 2185}
+{"time": 1796538283.575358, "op": "tap", "label": "Finish & save session", "x": 540, "y": 1980}
+{"time": 1796538309.361672, "op": "tap", "label": "Return to home", "x": 110, "y": 225}
+{"time": 1796538312.227556, "op": "tap", "label": "Record", "x": 540, "y": 2270}
+{"time": 1796538314.8855932, "op": "tap", "label": "Walking", "x": 826, "y": 1838}
+{"time": 1796538317.349012, "op": "tap", "label": "Start Walking", "x": 540, "y": 2085}
+{"time": 1796538340.356968, "op": "tap", "label": "Lock screen", "x": 100, "y": 2185}
+{"time": 1796538375.236625, "op": "tap", "label": "Pause workout", "x": 540, "y": 2185}
+{"time": 1796538390.073243, "op": "tap", "label": "Unlock screen", "x": 100, "y": 2185}
+{"time": 1796538429.595348, "op": "tap", "label": "Recover & Save", "x": 766, "y": 585}
+{"time": 1796538436.627112, "op": "tap", "label": "History", "x": 340, "y": 2270}
+{"time": 1796538449.4979682, "op": "tap", "label": "Home", "x": 140, "y": 2270}
+{"time": 1796538455.187645, "op": "tap", "label": "Recover & Save", "x": 766, "y": 585}
+{"time": 1796538642.968359, "op": "tap", "label": "Record", "x": 540, "y": 2270}
+{"time": 1796538645.249474, "op": "tap", "label": "Cycling", "x": 540, "y": 1838}
+{"time": 1796538647.4267251, "op": "tap", "label": "Start Cycling", "x": 540, "y": 2085}
+{"time": 1796538874.422323, "op": "tap", "label": "Pause workout", "x": 540, "y": 2185}
+{"time": 1796538876.656917, "op": "tap", "label": "Finish workout", "x": 872, "y": 2185}
+{"time": 1796538879.244511, "op": "tap", "label": "Finish & save session", "x": 540, "y": 1980}
+{"time": 1796538899.003723, "op": "tap", "label": "Return to home", "x": 110, "y": 225}
+{"time": 1796538901.687545, "op": "tap", "label": "Home", "x": 140, "y": 2270}
+{"time": 1796538994.215599, "op": "tap", "label": "Recover & Save", "x": 766, "y": 585}
+{"time": 1796539034.410181, "op": "tap", "label": "Record", "x": 540, "y": 2270}
+{"time": 1796539037.20492, "op": "tap", "label": "Cycling", "x": 540, "y": 1838}
+{"time": 1796539040.6082869, "op": "rapid_tap", "label": "Start Cycling", "count": 3, "x": 540, "y": 2085}
+{"time": 1796539076.669184, "op": "rapid_tap", "label": "Pause workout", "count": 3, "x": 540, "y": 2185}
+{"time": 1796539084.935837, "op": "tap", "label": "Lock screen", "x": 100, "y": 2185}
+{"time": 1796539091.356759, "op": "tap", "label": "Tap to unlock", "x": 540, "y": 1461}
+{"time": 1796539100.155852, "op": "rapid_tap", "label": "Resume workout", "count": 3, "x": 432, "y": 2185}
+{"time": 1796539179.740119, "op": "tap", "label": "Resume workout", "x": 432, "y": 2185}
+{"time": 1796539194.94912, "op": "tap", "label": "Finish workout", "x": 980, "y": 2185}
+{"time": 1796539197.784214, "op": "rapid_tap", "label": "Finish & save session", "count": 3, "x": 540, "y": 1980}
+{"time": 1796539265.507835, "op": "tap", "label": "Return to home", "x": 110, "y": 225}
+{"time": 1796539278.014959, "op": "tap", "label": "History", "x": 340, "y": 2270}
+{"time": 1796539280.7872279, "op": "tap", "label": "Walking", "x": 895, "y": 1193}
+{"time": 1796539285.465914, "op": "tap", "label": "Running", "x": 421, "y": 1195}
+{"time": 1796539290.092076, "op": "tap", "label": "Cycling", "x": 658, "y": 1195}
+{"time": 1796539939.193855, "op": "tap", "label": "Saved activities", "x": 540, "y": 233}
+{"time": 1796540101.7389288, "op": "tap", "label": "Profile", "x": 940, "y": 2270}
+{"time": 1796540103.912232, "op": "tap", "label": "Change avatar", "x": 268, "y": 548}
+{"time": 1796540108.260606, "op": "tap", "label": "Choose from gallery", "x": 540, "y": 1909}
