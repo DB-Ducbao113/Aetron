@@ -740,6 +740,12 @@
         "evidence": "ACH-01..03",
         "note": "",
         "build": "2f1d6282 +b312d5ad /1.0.1(6120605)"
+      },
+      "android": {
+        "status": "PASS",
+        "build": "1.0.1(6120611), Android35 emulator-5580",
+        "evidence": "ANDW2-20261206-NAV05-all/milestones/streak/distance/filter-streak/filter-distance screenshot+full XML; ANDW2-20261206-NAV05-all.xml SHA256 487ff312be29d2fadcce3d920dc07a32ef71d4094b55c774439d48053fac158d; filter-distance.xml SHA256 b58a9413e34ac50725f7631dafbe2bba4f96fcb678a700a10b06db79e57ea137",
+        "note": "Independent QA Lead XML review confirms Profile Achievements opens and All, Milestones, Streak, Distance badge filters yield distinct relevant list content (All4/18, Milestones2/3, Streak0/4, Distance0/5) with responsive controls. Records tab also opens. Correct achievement scoring and unseen 0-earned account are separately scoped and not claimed by NAV-05."
       }
     }
   },
@@ -2387,6 +2393,12 @@
         "evidence": "FIN-IOS137; FIN-ios-navigation20.json",
         "note": "Twenty native transitions across Home/History/Analytics/Profile completed; final Profile usable. Record selector is separately visited. Timings include external driver overhead.",
         "build": "1.0.1(6120608)"
+      },
+      "android": {
+        "status": "PASS",
+        "build": "1.0.1(6120611), Android35 emulator-5580",
+        "evidence": "ANDW2-20261206-PERF02-20-switch.json SHA256 ae57c82594ad5e39df43bd47f25f17f0186dbd5fb659041454e4df6e0a66bcca; ANDW2-20261206-PERF02-20-switch.png/xml, XML SHA256 bffdfe96ed1c51aadec277aca7c65e661e33d10abb46d7dc78f38535ff1b39e2",
+        "note": "Twenty actual Android native tab switches in a recorded Home→History→Record→Analytics→Profile sequence repeated four times; app process PID stable throughout, final Profile visible and accessible. No unexplained process crash or duplicate navigation observed. Timing and battery metrics are not inferred."
       }
     }
   },
