@@ -1,0 +1,10 @@
+{
+  "ios_paused_distance": "0.02 KM",
+  "ios_paused_time": "00:17",
+  "ios_pause_background_unchanged": true,
+  "android_pause_time_before": "00:08",
+  "android_pause_time_after": "00:08",
+  "ios_weight_saved_and_reopened": 72,
+  "android_weight_saved_and_reopened": 71,
+  "restored_weight": 70
+}

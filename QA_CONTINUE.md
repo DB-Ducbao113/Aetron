@@ -1,5 +1,7 @@
 # Aetron QA — điểm bàn giao để tiếp tục
 
+> **Đã tiếp tục ngày2026-12-06 theo yêu cầu người dùng.** Đọc cập nhật mới nhất tại `docs/qa/pre_field_20261206/RESUMPTION_VERIFICATION.md` và cases.json. Checkpoint đầu bổ sung8 cặp PASS (hồ sơ, Isar Android, Walking pause, kill/discard kèm raw purge). Runtime Debug6120606 không đổi; QA vẫn IN PROGRESS/NOT READY. Nội dung bàn giao bên dưới giữ lại làm lịch sử và hướng dẫn môi trường. Avatar được xác định là HTTP fixture mismatch; không nới guard HTTPS.
+
 **Chốt ngày 2026-12-06, theo yêu cầu người dùng chuyển phiên. QA CHƯA HOÀN TẤT, CHƯA SẴN SÀNG PRE-FIELD.** Đọc file này trước; không cần đọc lại toàn bộ hội thoại. Chỉ tiếp tục thực thi khi người dùng yêu cầu tiếp tục.
 
 ## 1. Bắt đầu lại

@@ -1,10 +1,10 @@
 # Functional test cases
 
-Status: **OWNER HANDOFF; QA INCOMPLETE; PRE-FIELD GATE NOT PASSED**. Baseline0098f942, build1.0.1(6120601); corrected Debug QA build1.0.1(6120606), base8175aeaa plus source fingerprintf71588f0. iPhone17Pro/iOS26.5 simulatorEE14940A-27AF-432E-92BA-4B3A0DB5BF9C; Android35 arm64 emulator-5580. Per-case build identities distinguish executions.
+Status: **IN PROGRESS; QA INCOMPLETE; PRE-FIELD GATE NOT PASSED**. Baseline0098f942, build1.0.1(6120601); corrected Debug QA build1.0.1(6120606), base8175aeaa plus source fingerprintf71588f0. iPhone17Pro/iOS26.5 simulatorEE14940A-27AF-432E-92BA-4B3A0DB5BF9C; Android35 arm64 emulator-5580. Per-case build identities distinguish executions.
 
-Only the present execution is counted. Historical research/simulator receipts are context, not fresh passes. Software QA is separate from the32 research requirements and measurement accuracy. Evidence working directory: `/private/tmp/aetron-application-qa-evidence-20261206/`. Synthetic account/data only; no production deployment or production writes. Raw logs/trees and large JSON receipts are retained as gzip with original uncompressed hashes in evidence/manifest.json.
+Only the present execution is counted. Historical research/simulator receipts are context, not fresh passes. Software QA is separate from the32 research requirements and measurement accuracy. See [resumption evidence](RESUMPTION_VERIFICATION.md) for the latest executed scope. Evidence working directory: `/private/tmp/aetron-application-qa-evidence-20261206/`. Synthetic account/data only; no production deployment or production writes. Raw logs/trees and large JSON receipts are retained as gzip with original uncompressed hashes in evidence/manifest.json.
 
-Lab execution: **109/273 applicable environment-case pairs**; **107/109 passed/executed**; failures2; blocked3; unexecuted164. NOT_SUPPORTED1. Physical cases are reported separately.
+Lab execution: **117/273 applicable environment-case pairs**; **115/117 passed/executed**; failures2; blocked3; unexecuted156. NOT_SUPPORTED1. Physical cases are reported separately.
 
 |ID|Case; steps|Expected|iOS|Android/host|
 |---|---|---|---|---|
@@ -60,7 +60,7 @@ Lab execution: **109/273 applicable environment-case pairs**; **107/109 passed/e
 |MAP-05|Route gaps: Interrupt GPS and recover during recording|Unsupported gap is not connected as credited distance|NOT_TESTED|android: NOT_TESTED|
 |MAP-06|Offline map: Exercise map with unavailable tiles|App remains usable; missing tiles do not block save|NOT_TESTED|android: NOT_TESTED|
 |PROF-01|Account overview: Open Profile with saved profile|Own name/biometric and account actions appear|PASS (PROF-01-overview)|android: PASS (AND-PROF01-overview)|
-|PROF-02|Edit profile: Edit a valid biometric field, save and reopen|Persisted profile changes correctly|NOT_TESTED|android: NOT_TESTED|
+|PROF-02|Edit profile: Edit a valid biometric field, save and reopen|Persisted profile changes correctly|PASS (RESUME-IOS05..11; RESUME-pause-profile-verification.json)|android: PASS (RESUME-AND07..11; RESUME-pause-profile-verification.json)|
 |PROF-03|Goal create: Create a valid weekly target|Goal appears on Home|PASS (GOAL-01..03)|android: NOT_TESTED|
 |PROF-04|Goal edit: Change existing goal with valid then invalid values|Valid changes persist; invalid values rejected|NOT_TESTED|android: NOT_TESTED|
 |PROF-05|Goal delete: Delete a synthetic goal|Default/empty goal state is coherent|PASS (GOAL-05..06)|android: NOT_TESTED|
@@ -86,7 +86,7 @@ Lab execution: **109/273 applicable environment-case pairs**; **107/109 passed/e
 |PERM-06|Notifications permission: Request/deny/grant notifications and return|Settings reflect observed permission|PASS (NOTIF-21-enable-result; AVATAR-IOS03-after-prompt; permission-handler log)|android: NOT_TESTED|
 |PERM-07|Camera permission: Request/deny camera; return to app|Honest unavailable/denied state without crash|NOT_TESTED|android: NOT_TESTED|
 |PERM-08|Photo permission: Request photos; select limited/full/denied where supported|Only authorized photos accessible|NOT_TESTED (AVATAR-IOS13-system.tree; AVATAR-IOS14-allow-receipt.json; HANDOFF-IOS-current)|android: NOT_TESTED|
-|DATA-01|Isar save/read: Snapshot dedicated simulator DB; open with real host Isar|Same UUID and canonical metrics preserved|PASS (isar-ios-offline-results.json; isar-ios-restored-results.json; isar-reconnection-comparison.json)|android: NOT_TESTED|
+|DATA-01|Isar save/read: Snapshot dedicated simulator DB; open with real host Isar|Same UUID and canonical metrics preserved|PASS (isar-ios-offline-results.json; isar-ios-restored-results.json; isar-reconnection-comparison.json)|android: PASS (RESUME-AND-baseline-workouts.json; RESUME-AND-isar-canonical.json; RESUME-AND-baseline.log)|
 |DATA-02|Backend sync: Save UI workout and inspect isolated PostgREST|Exactly one matching session and expected raw rows|PASS (canonical-ui-worker-comparison.json; worker-dispatch-1796539220587738000.json; worker-dispatch-1796539317474888000.json)|android: PASS (canonical-ui-worker-comparison.json; worker-dispatch-1796539220587738000.json; worker-dispatch-1796539317474888000.json)|
 |DATA-03|Worker reconciliation: Sign-dispatch real queued worker job; inspect result|Canonical distance/coverage preserved; repeated dispatch is noop|PASS (canonical-ui-worker-comparison.json; worker-dispatch-1796539220587738000.json; worker-dispatch-1796539317474888000.json)|android: PASS (canonical-ui-worker-comparison.json; worker-dispatch-1796539220587738000.json; worker-dispatch-1796539317474888000.json)|
 |DATA-04|Offline save/reconnect: Return backend503 during finish; restore and relaunch|Local save survives and syncs exactly once|PASS (REC-C09-offline-summary; isar-reconnection-comparison.json; worker-dispatch-1796537053468810000.json)|android: NOT_TESTED|
@@ -95,8 +95,8 @@ Lab execution: **109/273 applicable environment-case pairs**; **107/109 passed/e
 |DATA-07|Token refresh: Refresh isolated Auth session then navigate/save|Session and ownership remain valid|NOT_TESTED|android: NOT_TESTED|
 |DATA-08|Raw retry custody: Replay duplicate/conflicting raw sensor IDs|Idempotency preserves raw custody without double credit|NOT_TESTED|android: NOT_TESTED|
 |LIFE-01|Kill/recover: Terminate during active workout; relaunch; Recover & Save|Checkpoint saved once with same UUID|PASS (QA005-IOS03; QA004-FIX05..06)|android: PASS (QA004-before-fix-checkpoint; QA004-FIX04-result; qa004-recovered-custody.json)|
-|LIFE-02|Kill/discard: Terminate active workout; relaunch; discard checkpoint|Checkpoint and its pending raw data removed|NOT_TESTED (LIFE-IOS12..17)|android: NOT_TESTED|
-|LIFE-03|Paused interruption: Pause, background/foreground and resume|Paused time/distance excluded|NOT_TESTED|android: PASS (AND-RUN06..08)|
+|LIFE-02|Kill/discard: Terminate active workout; relaunch; discard checkpoint|Checkpoint and its pending raw data removed|PASS (RESUME-IOS19..23; RESUME-IOS-discard-custody.json; RESUME-IOS-killed-raw.json; RESUME-IOS-discarded-raw.json)|android: PASS (RESUME-AND21..25; RESUME-AND-discard-custody.json; RESUME-AND-killed-raw.json; RESUME-AND-discarded-raw.json)|
+|LIFE-03|Paused interruption: Pause, background/foreground and resume|Paused time/distance excluded|PASS (RESUME-IOS15..18; RESUME-pause-profile-verification.json)|android: PASS (AND-RUN06..08)|
 |LIFE-04|Relaunch persistence: Terminate after saves then relaunch|History, settings and profile persist|PASS (LIFE-02-home-restored; HIST-04-three-activities)|android: NOT_TESTED|
 |LIFE-05|Interruption while saving: Interrupt during finish where controllable; relaunch|No corrupted or duplicate workout|NOT_TESTED|android: NOT_TESTED|
 |UI-01|Dark core screens: Inspect actual dark Home/Record/History/Details/Stats/Profile screenshots|Readable content, controls and layout|NOT_TESTED|android: NOT_TESTED|
@@ -119,7 +119,7 @@ Lab execution: **109/273 applicable environment-case pairs**; **107/109 passed/e
 |SEC-07|Input validation: Submit malformed numeric profile value to isolated REST API|Invalid numeric input rejected without mutation|—|host: PASS (security-http-results.json)|
 |SEC-08|Account deletion ownership: Attempt account-delete RPC with a forged owner argument|Unsupported owner argument rejected; other account retained|—|host: PASS (security-http-results.json)|
 |REC-W01|Walking: Start: Select Walking, complete preflight and start|Exactly one active session; correct activity|PASS (REC-W06-active)|android: PASS (AND-WALK01..05)|
-|REC-W02|Walking: Pause/resume: Pause; observe frozen metrics; resume|Only active interval credited; no recovery chord|NOT_TESTED|android: NOT_TESTED|
+|REC-W02|Walking: Pause/resume: Pause; observe frozen metrics; resume|Only active interval credited; no recovery chord|PASS (RESUME-IOS14..18; RESUME-pause-profile-verification.json)|android: PASS (RESUME-AND17..20; RESUME-pause-profile-verification.json)|
 |REC-W03|Walking: Stop cancel: Finish workout > Continue workout|Same session continues|PASS (REC-W10-stop-confirm; REC-W11-interruption-return)|android: NOT_TESTED|
 |REC-W04|Walking: Save: Finish & save session; inspect Summary|One durable saved workout and correct activity|PASS (REC-W12-summary)|android: NOT_TESTED|
 |REC-W05|Walking: Rapid controls: Rapid repeated Start/Pause/Resume/Finish taps|No duplicate session, save or corrupt state|NOT_TESTED|android: NOT_TESTED|

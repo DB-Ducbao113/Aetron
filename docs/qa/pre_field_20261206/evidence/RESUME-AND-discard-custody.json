@@ -1,0 +1,14 @@
+{
+  "platform": "android",
+  "case": "LIFE-02",
+  "session": "7174860b-3885-4afc-809e-c2d345934628",
+  "raw_gps_before": 22,
+  "raw_gps_after": 0,
+  "baseline_restored_exactly": true,
+  "no_raw_only_sessions": true,
+  "backend_remaining": {
+    "workouts": 0,
+    "gps": 0,
+    "steps": 0
+  }
+}

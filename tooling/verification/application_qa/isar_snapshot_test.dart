@@ -25,6 +25,22 @@ void main() {
       final steps = await isar.localStepIntervals.where().findAll();
       final ids = workouts.map((w) => w.sessionId).toSet();
       expect(ids.length, workouts.length, reason: 'no duplicate session UUID');
+      final rawOutput = Platform.environment['AETRON_QA_ISAR_RAW_OUTPUT'];
+      if (rawOutput != null) {
+        File(rawOutput).writeAsStringSync(
+          const JsonEncoder.withIndent('  ').convert({
+            'workout_ids': ids.toList()..sort(),
+            'gps_by_session': {
+              for (final id in gps.map((p) => p.sessionId).toSet())
+                id: gps.where((p) => p.sessionId == id).length,
+            },
+            'steps_by_session': {
+              for (final id in steps.map((p) => p.sessionId).toSet())
+                id: steps.where((p) => p.sessionId == id).length,
+            },
+          }),
+        );
+      }
       for (final w in workouts) {
         expect(w.distanceKm, isNonNegative);
         expect(w.distanceKm.isFinite, isTrue);

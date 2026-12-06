@@ -1,10 +1,10 @@
 # Application execution report
 
-Status: **OWNER HANDOFF; QA INCOMPLETE; PRE-FIELD GATE NOT PASSED**. Baseline0098f942, build1.0.1(6120601); corrected Debug QA build1.0.1(6120606), base8175aeaa plus source fingerprintf71588f0. iPhone17Pro/iOS26.5 simulatorEE14940A-27AF-432E-92BA-4B3A0DB5BF9C; Android35 arm64 emulator-5580. Per-case build identities distinguish executions.
+Status: **IN PROGRESS; QA INCOMPLETE; PRE-FIELD GATE NOT PASSED**. Baseline0098f942, build1.0.1(6120601); corrected Debug QA build1.0.1(6120606), base8175aeaa plus source fingerprintf71588f0. iPhone17Pro/iOS26.5 simulatorEE14940A-27AF-432E-92BA-4B3A0DB5BF9C; Android35 arm64 emulator-5580. Per-case build identities distinguish executions.
 
-Only the present execution is counted. Historical research/simulator receipts are context, not fresh passes. Software QA is separate from the32 research requirements and measurement accuracy. Evidence working directory: `/private/tmp/aetron-application-qa-evidence-20261206/`. Synthetic account/data only; no production deployment or production writes. Raw logs/trees and large JSON receipts are retained as gzip with original uncompressed hashes in evidence/manifest.json.
+Only the present execution is counted. Historical research/simulator receipts are context, not fresh passes. Software QA is separate from the32 research requirements and measurement accuracy. See [resumption evidence](RESUMPTION_VERIFICATION.md) for the latest executed scope. Evidence working directory: `/private/tmp/aetron-application-qa-evidence-20261206/`. Synthetic account/data only; no production deployment or production writes. Raw logs/trees and large JSON receipts are retained as gzip with original uncompressed hashes in evidence/manifest.json.
 
-Lab execution: **109/273 applicable environment-case pairs**; **107/109 passed/executed**; failures2; blocked3; unexecuted164. NOT_SUPPORTED1. Physical cases are reported separately.
+Lab execution: **117/273 applicable environment-case pairs**; **115/117 passed/executed**; failures2; blocked3; unexecuted156. NOT_SUPPORTED1. Physical cases are reported separately.
 
 Only ios/android UI entries with action/tree/screenshot evidence are manual-style application tests. Host replay, SQL, HTTP and automated widget checks retain their separate layers. Native system-prompt acceptance may be performed by XCTest’s default interruption handler; the actual chosen button must be recorded.
 
@@ -43,6 +43,8 @@ Only ios/android UI entries with action/tree/screenshot evidence are manual-styl
 |MAP-01|ios|PASS|REC-W07-paused.png|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
 |PROF-01|ios|PASS|PROF-01-overview|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
 |PROF-01|android|PASS|AND-PROF01-overview|Actual ADB UI interaction on Android35 arm64 emulator; screenshots/XML retained.|
+|PROF-02|ios|PASS|RESUME-IOS05..11; RESUME-pause-profile-verification.json|Actual native edit70→72kg, save, cold relaunch, reopen72; restore70kg. No biometric algorithm change.|
+|PROF-02|android|PASS|RESUME-AND07..11; RESUME-pause-profile-verification.json|Actual native edit70→71kg, save, force-stop/relaunch, reopen71; restore70kg.|
 |PROF-03|ios|PASS|GOAL-01..03||
 |PROF-05|ios|PASS|GOAL-05..06||
 |PROF-06|ios|PASS|ACH-01..03||
@@ -69,6 +71,7 @@ Only ios/android UI entries with action/tree/screenshot evidence are manual-styl
 |PERM-06|ios|PASS|NOTIF-21-enable-result; AVATAR-IOS03-after-prompt; permission-handler log||
 |PERM-08|ios|NOT_TESTED|AVATAR-IOS13-system.tree; AVATAR-IOS14-allow-receipt.json; HANDOFF-IOS-current|Partial: native Deny observed earlier, explicit Full Access tapped in SpringBoard and picker reached. Limited-access path not executed.|
 |DATA-01|ios|PASS|isar-ios-offline-results.json; isar-ios-restored-results.json; isar-reconnection-comparison.json|Real copied simulator Isar opened with host engine:3UUIDs retained;GPS431/10/117 unchanged;offlineCycling5pending→0;distance delta≤2.3e-13m.|
+|DATA-01|android|PASS|RESUME-AND-baseline-workouts.json; RESUME-AND-isar-canonical.json; RESUME-AND-baseline.log|Copied stopped emulator DB read with real Isar:11 unique workouts,614 raw GPS rows; all11 saved scalar records match isolated backend within1e-9.|
 |DATA-02|ios|PASS|canonical-ui-worker-comparison.json; worker-dispatch-1796539220587738000.json; worker-dispatch-1796539317474888000.json|UI saves/recovered checkpoints have unique UUIDs and canonical client/server scalar comparisons within1e-9.|
 |DATA-02|android|PASS|canonical-ui-worker-comparison.json; worker-dispatch-1796539220587738000.json; worker-dispatch-1796539317474888000.json|UI saves/recovered checkpoints have unique UUIDs and canonical client/server scalar comparisons within1e-9.|
 |DATA-03|ios|PASS|canonical-ui-worker-comparison.json; worker-dispatch-1796539220587738000.json; worker-dispatch-1796539317474888000.json|Actual signed HTTP worker completion and repeated noop; no physical accuracy claim.|
@@ -76,8 +79,10 @@ Only ios/android UI entries with action/tree/screenshot evidence are manual-styl
 |DATA-04|ios|PASS|REC-C09-offline-summary; isar-reconnection-comparison.json; worker-dispatch-1796537053468810000.json|Controlled HTTP503, local save, process relaunch, reconnect, raw drain and real worker completion. This is backend outage, not cellular outage.|
 |LIFE-01|ios|PASS|QA005-IOS03; QA004-FIX05..06||
 |LIFE-01|android|PASS|QA004-before-fix-checkpoint; QA004-FIX04-result; qa004-recovered-custody.json|QA-004 fixed;76 GPS rows retained; original archive metadata preserved; worker completed.|
-|LIFE-02|ios|NOT_TESTED|LIFE-IOS12..17|Partial: actual discard/cancel/relaunch UI observed. Purge of its pending raw rows has not been independently reconciled; do not infer complete cleanup from disappearance of banner.|
+|LIFE-02|ios|PASS|RESUME-IOS19..23; RESUME-IOS-discard-custody.json; RESUME-IOS-killed-raw.json; RESUME-IOS-discarded-raw.json|Cancel retains recovery; confirm discard removes checkpoint and43 raw GPS rows;11 existing workouts/655 GPS unchanged, no orphan session, no target backend rows; relaunch banner absent.|
+|LIFE-02|android|PASS|RESUME-AND21..25; RESUME-AND-discard-custody.json; RESUME-AND-killed-raw.json; RESUME-AND-discarded-raw.json|Cancel retains recovery; confirm discard removes checkpoint and22 raw GPS rows; exact baseline11workouts/614GPS restored, no orphan session/backend target rows; relaunch banner absent.|
 |LIFE-03|android|PASS|AND-RUN06..08|Background/foreground while paused freezes elapsed51s and distance0.09km; resumed same session.|
+|LIFE-03|ios|PASS|RESUME-IOS15..18; RESUME-pause-profile-verification.json|Actual pause→Home→activate retains distance/time; same session resumes. Physical background reliability remains unverified.|
 |LIFE-04|ios|PASS|LIFE-02-home-restored; HIST-04-three-activities|Actual XCUI interaction; no physical accuracy claim.|
 |UI-06|ios|PASS|QA002-03-live-accessibility.tree; QA002-04-large-accessibility.tree; QA002-05-paused-accessibility.tree|QA-002 corrected native live metric values/units and secondary notes; audible VoiceOver traversal remains unverified. Saved metrics separate scope.|
 |UI-06|android|PASS|AND-RUN04..06; AND-RAPID02|Compact/expanded/paused semantic values, units and notes visible; audible TalkBack unexecuted.|
@@ -92,6 +97,8 @@ Only ios/android UI entries with action/tree/screenshot evidence are manual-styl
 |SEC-08|host|PASS|security-http-results.json|{'forged_delete_owner_argument_http': 404, 'other_owner_workout_retained': True, 'scope': 'unexpected owner argument rejected; own-account UI deletion separate'}|
 |REC-W01|ios|PASS|REC-W06-active|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
 |REC-W01|android|PASS|AND-WALK01..05|Walking active; synthetic GPS changed from out-of-domain3.2 to1.4m/s.|
+|REC-W02|ios|PASS|RESUME-IOS14..18; RESUME-pause-profile-verification.json|Distance0.02KM/time00:17 freeze through pause/background; resume continues same live session. Software lifecycle only.|
+|REC-W02|android|PASS|RESUME-AND17..20; RESUME-pause-profile-verification.json|Paused time00:08/distance0.00KM remain fixed through background; resume time00:12. No hardware counter accuracy claim.|
 |REC-W03|ios|PASS|REC-W10-stop-confirm; REC-W11-interruption-return|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
 |REC-W04|ios|PASS|REC-W12-summary|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
 |REC-W06|ios|PASS|REC-W11-interruption-return|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|

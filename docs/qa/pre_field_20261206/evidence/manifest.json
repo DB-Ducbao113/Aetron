@@ -3507,5 +3507,888 @@
     "bytes": 98609,
     "source_png_sha256": "e999a9699891c910dfff5aa6550e620ac3da14603eeb3e081c815d0d8c66ba81",
     "type": "actual_UI_capture"
+  },
+  {
+    "path": "RESUME-IOS20-discard-confirm.jpg",
+    "sha256": "8578a57830c50b28b5644e38d591fba60653de2705fcc3b739625c74f787adbb",
+    "bytes": 152820,
+    "source_png_sha256": "bda0d699959cad136adfde7d57031bbf73f85cbd0201543c8f37c449fe292a4f",
+    "type": "actual_UI_capture"
+  },
+  {
+    "path": "RESUME-AND-cycle-clock.json",
+    "sha256": "74874ddb40debcc7d021d4baff1768748e4d656c952a96698c7ffe9d6ac1634d",
+    "bytes": 84,
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-AND28-cycle-active-return.android.jpg",
+    "sha256": "77ed9b5e101e3d872dfa5553dd49887ae7ea35bdc6f19fb7f2618f8fbb1d642b",
+    "bytes": 214410,
+    "source_png_sha256": "654c9e1c596dce9d744a8ad048a393013f888aede3a4178012c7c1cf1a257a4a",
+    "type": "actual_UI_capture"
+  },
+  {
+    "path": "RESUME-IOS13-walking-ready.jpg",
+    "sha256": "30b1f2e46712abcb0b23113970202aede2e7d0e39866fc05af035af8e1e72fa2",
+    "bytes": 410805,
+    "source_png_sha256": "8f22675a248070c58fa7c67714752913c376a4b5b4a5c967770745cabe667c30",
+    "type": "actual_UI_capture"
+  },
+  {
+    "path": "RESUME-AND28-cycle-active-return.android.xml.gz",
+    "sha256": "e2fa993b28cfb36e95feb5d8a95211f23c6264f52b5db19a375d7eca1df0b9ab",
+    "bytes": 7889,
+    "uncompressed_sha256": "66a04980b7fce143faa0e615353209230c9c50ebbb9cbefad303f94cdd3f2500",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-IOS11-restored.tree.gz",
+    "sha256": "2fda63ef9c0a650e4a71dc26e23ef980e58184fe76e1987bd17b30edc332b290",
+    "bytes": 6505,
+    "uncompressed_sha256": "cfd9aec6f9d3ef544e70bb2fc577b0c47890646eb0043b5e832b7a390aed0723",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-AND11-restored.android.xml.gz",
+    "sha256": "28e6311880249eaca2c9f6737b2b686ff3288bb895cf77dc16f9018468bd4ec1",
+    "bytes": 10051,
+    "uncompressed_sha256": "cce1fa5a059b0d73f516a386d913a8f206a91056efc5ef80587f36989f149f7b",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-IOS18-active-return.jpg",
+    "sha256": "fe126c732b13984a30455463dd9699b5a09fdab52d543f41de9b6b97f38ba9a5",
+    "bytes": 180786,
+    "source_png_sha256": "485ad257ddfaa8daadefe1146ca09ebcee9664e69ef52a902ae010c35e5e2b62",
+    "type": "actual_UI_capture"
+  },
+  {
+    "path": "RESUME-AND11-restored.android.jpg",
+    "sha256": "43373fab0f60cc1e4ba4508d5f0d571713dc1728b1a7a827428f789358cd5147",
+    "bytes": 144780,
+    "source_png_sha256": "044b4b4666d83bce915fdaf9145f94a407846b52eb9b941fd6001625949279dc",
+    "type": "actual_UI_capture"
+  },
+  {
+    "path": "RESUME-AND-discard-custody.json",
+    "sha256": "e652d38053a95fc51b5fac5e88b15e7822d915c3493098f28bd8d46522798410",
+    "bytes": 294,
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-IOS-discard-custody.json",
+    "sha256": "dff0402f876361c73fbaeeadf687a5edd15a02068112060a7b2c8aa96310804a",
+    "bytes": 289,
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-AND17-walking-active.android.xml.gz",
+    "sha256": "9c9009b4fff2003826282e1b0c5922235aff5d8da5f28fc7c0b7fd8ac51d64ff",
+    "bytes": 7882,
+    "uncompressed_sha256": "91b14f9011862203ff701dc5fcfb98d5a1be024a57b10528913c4c39eebf23aa",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-AND17-walking-active.android.jpg",
+    "sha256": "6561c89bc896de568cbfc29b501644313caed73ee38a8a9aeba23965d48b1abb",
+    "bytes": 102785,
+    "source_png_sha256": "8c8e0da6120ae4a72feb7819fb8cebac81b4986935deca1f2ddea0e4ff82e78b",
+    "type": "actual_UI_capture"
+  },
+  {
+    "path": "RESUME-IOS06-edited.tree.gz",
+    "sha256": "179f4bd5ea67dc5abfe80fc3d585054b9137bd1225fd24d4791a225121012101",
+    "bytes": 6554,
+    "uncompressed_sha256": "e3953237fcf38a7fff15068f1df06e68f34d0013bb914e12f378d54e86380390",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-IOS07-save-visible.jpg",
+    "sha256": "c3e92b7029a8ef911e04d39fc92451b12150a71557b65668c6595df227a6afc9",
+    "bytes": 115751,
+    "source_png_sha256": "3a3002849f2002d62f1be035d356e55122cd4541c4e2738e7c72e55986e75ffd",
+    "type": "actual_UI_capture"
+  },
+  {
+    "path": "RESUME-IOS03-profile.tree.gz",
+    "sha256": "4b533446ee55867ddc1f6e3b296166da886b2fd60b9a4e255c7402f32bae3e22",
+    "bytes": 6230,
+    "uncompressed_sha256": "50fe5afd9f2e0989f0d4e5e05c84f1e2ca61471fc4a32ffd767a1c38764f9024",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-IOS10-reopen.jpg",
+    "sha256": "116799bbf6a9852cf760de71f3927439c13b2c5fb89bea99064d2e74eb316da0",
+    "bytes": 118350,
+    "source_png_sha256": "ce0b94fc15d54048b785c2a577a24c245b1d2b9d23a5bf12e4f99192c9be677f",
+    "type": "actual_UI_capture"
+  },
+  {
+    "path": "RESUME-IOS09-relaunch.tree.gz",
+    "sha256": "35f32e750caeaa1841de9dc1646d382d0f61a6be69cc63cdf1bc1976d132d664",
+    "bytes": 7221,
+    "uncompressed_sha256": "9506548ce0a6305eb2d564ba434b603e25c8b148f40ed1823ac5fff780d561ad",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-AND15-record.android.jpg",
+    "sha256": "613c58eab1407c850df1d66c0ebad70ad00d03c79003d37f441c0b0edda1c7fc",
+    "bytes": 76854,
+    "source_png_sha256": "73cd1627b73f393a88520df9b0133cbe8cef4ca434bf4b0a12b7bc822a53e53e",
+    "type": "actual_UI_capture"
+  },
+  {
+    "path": "RESUME-AND06-current.jpg",
+    "sha256": "7db7a3040b1494002f6f92644b490e7f378bd2f9e1495938ae59474b227dde18",
+    "bytes": 134963,
+    "source_png_sha256": "294c579e3c03af81b8a9e649942a6d1272223d65f2823c6e2d11430153dc163c",
+    "type": "actual_UI_capture"
+  },
+  {
+    "path": "RESUME-IOS12-record.tree.gz",
+    "sha256": "aa68ec59897cc9917b6889de43505ee2713ec6037fd2b1ce2a27416626a3cb62",
+    "bytes": 8231,
+    "uncompressed_sha256": "78636a447423b50c539016cc5792ea37e7886452166482022d3046323936fb2e",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-AND15-record.android.xml.gz",
+    "sha256": "0544521e9d0b35e3abf7127b686924fc6078e2ef210c4a6964b6fca037734862",
+    "bytes": 7241,
+    "uncompressed_sha256": "1ef944f4a01de895b29807fd3266e168839c761c94e3ffbcc27aef080db4ea7a",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-IOS-discarded-raw.json",
+    "sha256": "1c0ab7810ec6b9ed9419fc2afff5803d08bdc5a6354537ca35d06c7d7cd86e54",
+    "bytes": 851,
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-IOS17-resumed.tree.gz",
+    "sha256": "34f0a56c80640192263ee52d7834bc2c12973129baa421c08a4b55446fbb0c7c",
+    "bytes": 5447,
+    "uncompressed_sha256": "52cf58f8eaa068e41dcace7a51ba6ac9eb2d1fca48aea06f0190bb1ebabcb3da",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-IOS08-after-save.tree.gz",
+    "sha256": "b90ec544f27d35fb8464a2b86d7bf52b9b3ede0ac4be60d8828fc66b3541faef",
+    "bytes": 6400,
+    "uncompressed_sha256": "1d118685a923971d676a42af60f0ba5c1f5b13a8d044b11084a7bd5845c1d26e",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-IOS22-discarded.jpg",
+    "sha256": "32eb859f613b75c312955eabba62dcc6a6095bd09f4e9ae4af20aa46174aed8d",
+    "bytes": 194334,
+    "source_png_sha256": "994b4a2b0b9e9e538d30e0855f1657a8d5d8db371c150f3a589336b47f72eca4",
+    "type": "actual_UI_capture"
+  },
+  {
+    "path": "RESUME-AND23-discard-cancel.android.xml.gz",
+    "sha256": "a11ac93c8600420e462d0cf3cedf6f6b1582e2089793e10eebfa55a61bffcdab",
+    "bytes": 15221,
+    "uncompressed_sha256": "392d3fad2c60e5b36295c91c2d210420fdfb35a405cab7960d1bdf6c6909a21d",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-AND-killed-raw.json",
+    "sha256": "e0776a5e3cb4574aa2f4a54207328bcf7db4f33cc62f475c27a7f15793d5e79f",
+    "bytes": 895,
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-AND27-cycle-active.android.xml.gz",
+    "sha256": "f3ee0565ccb863c090d9319fe2c862951186e3e61dc6a967ac5259ed11b42b5d",
+    "bytes": 7889,
+    "uncompressed_sha256": "ae3a46465433750a087e2d81bd9d9f60ef6ffc40d14ea1e699dd5598282e4318",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-AND27-cycle-active.android.jpg",
+    "sha256": "f84f4bbfb84826ee1e88f0123412f53f517c9135ecf2413c96fee75ca375fe4b",
+    "bytes": 199008,
+    "source_png_sha256": "c36d65fdce80f827db8c20d95df22afe4b1094eefaba2391b193b86ab77204c4",
+    "type": "actual_UI_capture"
+  },
+  {
+    "path": "RESUME-AND23-discard-cancel.android.jpg",
+    "sha256": "9eb2acff6f8c76bb90af71c0317ef4f8ff3a6b21c0cb1722a9048b980822a05e",
+    "bytes": 172904,
+    "source_png_sha256": "a97081bea8eb351238eb3d16edc9a0b1185b57e0ff077b9ef576173c50ab4211",
+    "type": "actual_UI_capture"
+  },
+  {
+    "path": "RESUME-AND-discarded.log.gz",
+    "sha256": "4d3302dad478b565351033b411cb1b05a0741eac1314af99594c2f61485cf9a7",
+    "bytes": 216,
+    "uncompressed_sha256": "3c564498f9acb63fd2f8cf62da0704fdc0f78a8597f150d15e920769ea6d153e",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-AND10-reopened.android.jpg",
+    "sha256": "6f72ff4ec668f578b0b360ef56d2e5c47d8ac60bc1fbdf75503f77ee8b12910c",
+    "bytes": 98378,
+    "source_png_sha256": "2bbb2bddd1685c60fe86e7465ab6f91e8e64f83691814064661cbe665982794a",
+    "type": "actual_UI_capture"
+  },
+  {
+    "path": "RESUME-AND10-reopened.android.xml.gz",
+    "sha256": "4bc49a421db9b1543b5b8ea1d611287b1dd38052dd6a0d5f60df0cbb28087979",
+    "bytes": 8472,
+    "uncompressed_sha256": "7481ce9b3295b95671f3e583297b62d8931f2ed8f4b68659217369c66013a4a8",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-IOS15-paused.tree.gz",
+    "sha256": "4e74181e9aa22a8fb8ab68f9b5d8caf556260dccf1e64fa3f0a763ead6fa3196",
+    "bytes": 5552,
+    "uncompressed_sha256": "26d3e01d8a0d794bec724c37ef579ef590364421595ad5785e7fa57c3f789f84",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-IOS12-record.jpg",
+    "sha256": "13272b8901808dc0a91930f5d5bee110e55cb20c097b0a41912ae3df0213510e",
+    "bytes": 410667,
+    "source_png_sha256": "73099b9d0e561a391ef844f2e8504c740b867eff30472b4dab363db018e53d31",
+    "type": "actual_UI_capture"
+  },
+  {
+    "path": "RESUME-AND-baseline-raw.json",
+    "sha256": "d706e944921b3eb4e7f2bb8d91990201658cdefb305b72b25b1a6a85d758dc9c",
+    "bytes": 803,
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-AND24-discarded.android.xml.gz",
+    "sha256": "a11ac93c8600420e462d0cf3cedf6f6b1582e2089793e10eebfa55a61bffcdab",
+    "bytes": 15221,
+    "uncompressed_sha256": "392d3fad2c60e5b36295c91c2d210420fdfb35a405cab7960d1bdf6c6909a21d",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-AND24-discarded.android.jpg",
+    "sha256": "d6338c3be01e99eb83e847169e42b7d4689bb6781751be6966b4bb16408d02be",
+    "bytes": 166171,
+    "source_png_sha256": "618e56eb6e28d2adbd672c6109216c211f8ba965ab4eade4aca86f21029a5131",
+    "type": "actual_UI_capture"
+  },
+  {
+    "path": "RESUME-AND18-walking-paused.android.xml.gz",
+    "sha256": "dca13ac0f332e4cb408c3ffb30bbc48a5b8bec9b9f29548c444f542fa4c51d84",
+    "bytes": 7887,
+    "uncompressed_sha256": "7c101e45bf2e8abdce23a636fcaf793688094c5e94c39e699285b3f301373d35",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-IOS11-restored.jpg",
+    "sha256": "59bd3ca6b0055502976112bf87b01df1b8b99c9806c15e0bdb8e921c2c880757",
+    "bytes": 165558,
+    "source_png_sha256": "c51392c5fb0529ab13d8034838cfaa21d34b59e482647b44fb4bd785cc994d9a",
+    "type": "actual_UI_capture"
+  },
+  {
+    "path": "RESUME-AND18-walking-paused.android.jpg",
+    "sha256": "6c7797ae418d2b0945380d6241a7616db69f97a8634cc90870407900bb2437a9",
+    "bytes": 106538,
+    "source_png_sha256": "a7e69092485be608210da280804e6a9de043583887dc094aac280062265034d7",
+    "type": "actual_UI_capture"
+  },
+  {
+    "path": "RESUME-IOS02-settled.tree.gz",
+    "sha256": "c02a1384cd3f2b3748c6270917875d59af3d2bd2afb0ce1a9017c1ba827e60fa",
+    "bytes": 8307,
+    "uncompressed_sha256": "e47592bcac80628359d30b1510b225497bdd21a63906fa262f8fdc53c9f65634",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-IOS02-settled.jpg",
+    "sha256": "c165ce3293f88aa22ec0e180735eb07e1b30438dcec99fbb4ab4b3fb5367d829",
+    "bytes": 194431,
+    "source_png_sha256": "3bb87e66e900bea7122ab3cd5e43d8d30f049014e959beaabc41d815ac4487ba",
+    "type": "actual_UI_capture"
+  },
+  {
+    "path": "RESUME-IOS01-state.jpg",
+    "sha256": "6f467af4c9d35dc49e177421c41248aa5a4cafeebed3dc891d98f3bc1ea70ce7",
+    "bytes": 47338,
+    "source_png_sha256": "c935eb840c60248dcb43f8f56c2047e3def838f2daac11c2f22cc9d9ca50014f",
+    "type": "actual_UI_capture"
+  },
+  {
+    "path": "RESUME-AND09-profile-saved.android.xml.gz",
+    "sha256": "a5059d96eb98a960d9f7d558945215e3c00a94549835820127ea76133c7b5a21",
+    "bytes": 10051,
+    "uncompressed_sha256": "68351d4e9b7725aac8c1d9dcdbcb6740bc37ad866220b34017ff3f9e7d7198de",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-AND09-profile-saved.android.jpg",
+    "sha256": "41c2542b261552c50818c006da40deb4b06f9b60f0bdd75d0f7f60dcc4e9336b",
+    "bytes": 134729,
+    "source_png_sha256": "c3c30f7ab5c6e46470440696afd10114aa429235a692725fbeb5bdc7c634418b",
+    "type": "actual_UI_capture"
+  },
+  {
+    "path": "RESUME-IOS06-edited.jpg",
+    "sha256": "6de863fc25059fc936a5897d6a0dfb0f2e9b89e48c4a561001e2953f402bb8c4",
+    "bytes": 118234,
+    "source_png_sha256": "12926a7183a0b1d76df71767ed53e27246cb06fbda5587fa0c2b0e131a8de46e",
+    "type": "actual_UI_capture"
+  },
+  {
+    "path": "RESUME-IOS17-resumed.jpg",
+    "sha256": "3f87cd68696eff87ab922185bb37994d4bee5f44b32a6a73ecde857110b729b6",
+    "bytes": 177334,
+    "source_png_sha256": "b353e59e91ef123dbda2695065706a6f35b71647911acee87aaf75cff911d430",
+    "type": "actual_UI_capture"
+  },
+  {
+    "path": "RESUME-IOS22-discarded.tree.gz",
+    "sha256": "cd203860be8edde64520b7e84e46c3d306d16baebebdea42edf6fe13d1b4078b",
+    "bytes": 10145,
+    "uncompressed_sha256": "2330b98713f37d8a823c8adf21acd3266212db6c3fc05b928f0bb630e76bcd20",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-IOS16-paused-return.tree.gz",
+    "sha256": "556005cb97de310d93a8e8ee0b67ed3dc3395b9973575ff9b9701a747961dbcd",
+    "bytes": 5554,
+    "uncompressed_sha256": "c8d31acc18a4b6000d15a53e58387e1896b49fb877c4f0c3c52d41526a73379c",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-AND12-activity.android.jpg",
+    "sha256": "3cc401f9cee88d86e4fd4bb99571655e5b6ac583a1337c2d5309405a5386839a",
+    "bytes": 129383,
+    "source_png_sha256": "355630fce248c7f0737a184adbcf512fae835ae7993018ee5cb929d0370a2269",
+    "type": "actual_UI_capture"
+  },
+  {
+    "path": "RESUME-AND12-activity.android.xml.gz",
+    "sha256": "84eb798403fd32a4de52ebb06b1165bbc42aca6cdbfcad7abc4b2eb065bb7a32",
+    "bytes": 7240,
+    "uncompressed_sha256": "83393f1aab5959b334bf709b26b0994d248259c698af3e490cdb0e02f450f7ce",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-IOS14-walking-active.tree.gz",
+    "sha256": "6d7e39de21a19c3701c2136143012ddab7680c516c0d75bbf262af5337cfaaee",
+    "bytes": 5447,
+    "uncompressed_sha256": "f343462fa66fd52e59cc8f71b2081fb18c9b4ac19fc275f1d91f71c2cf1b1863",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-AND-discarded-workouts.json.gz",
+    "sha256": "5487116e85d7d61799e155281d3886e891b092cc22c11336496e2ff2fb4650f9",
+    "bytes": 204748,
+    "uncompressed_sha256": "88a87315c7fb935b095d3ba9d2525582b76a5175779cee3a4c4902c712d92bf8",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-IOS-killed-raw.json",
+    "sha256": "0fd4eb1b60a7ba5ac3fb363e1b8043324259c58ee2a956d7f0da56abd043cfa5",
+    "bytes": 943,
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-AND26-cycle-ready.android.jpg",
+    "sha256": "f5ef46363e0614beae6368bc5f96e43a8d5cbe0d2c3f60c7f80845a8e820999b",
+    "bytes": 242232,
+    "source_png_sha256": "7dcea9e543674e00bb10cdeeb0bcd2cfc7deebfbf0828cddb806f48728ee97e2",
+    "type": "actual_UI_capture"
+  },
+  {
+    "path": "RESUME-AND26-cycle-ready.android.xml.gz",
+    "sha256": "bafd66a3c02c1ce949d097e6b86a4ea4a10a48bbfbb499ce7b463efc3bf7ea35",
+    "bytes": 7241,
+    "uncompressed_sha256": "6074ab61d7f3ff2a2b5763e53e9f2e51e81654bab2ef4ec0c4569b0dde8cda07",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-AND14-current.android.jpg",
+    "sha256": "55c3a1818b55f1aff8a31abba25d31b5637b8e950afec96dd7805c7f3bec19fd",
+    "bytes": 170836,
+    "source_png_sha256": "023405274fc735387c95345700693882c54c30e58bba7486cf11bd920ab6ad06",
+    "type": "actual_UI_capture"
+  },
+  {
+    "path": "RESUME-AND14-current.android.xml.gz",
+    "sha256": "992b71434ae51bc6dc67966f811f9fa2e3648d8027499504a33f337a1bb62553",
+    "bytes": 13866,
+    "uncompressed_sha256": "47a7744258f3027f88aa91271c351bc2092d144cb7472f94027c647de0132c5a",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-AND04-profile.android.xml.gz",
+    "sha256": "ea1b38c73d2c8b9796617db1796a301b81a7202fdf10751f1e370bd5d612c396",
+    "bytes": 9712,
+    "uncompressed_sha256": "bf460111cb2f36dda2356be22c8890180649861ac70881df80be4c1684690930",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-AND16-walking-ready.android.jpg",
+    "sha256": "36f0a37bd7250c8a902776dc0b2770adadfe8ed66d0cc998597e153915604aad",
+    "bytes": 156886,
+    "source_png_sha256": "462a54570e670cd152181b9a70aac4a7d15bce058160df0610f67b96c57cfe7b",
+    "type": "actual_UI_capture"
+  },
+  {
+    "path": "RESUME-AND04-profile.android.jpg",
+    "sha256": "7db7a3040b1494002f6f92644b490e7f378bd2f9e1495938ae59474b227dde18",
+    "bytes": 134963,
+    "source_png_sha256": "294c579e3c03af81b8a9e649942a6d1272223d65f2823c6e2d11430153dc163c",
+    "type": "actual_UI_capture"
+  },
+  {
+    "path": "RESUME-AND16-walking-ready.android.xml.gz",
+    "sha256": "efad68a1149971686c678de79c918bb71f67bec19e66c6f0f8acde714c7fc817",
+    "bytes": 7241,
+    "uncompressed_sha256": "2b7dedaf759691d6ad14b6769c307b0a2ccb0293b5d3939610ebe3e37c8adadb",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-AND-killed.log.gz",
+    "sha256": "4d3302dad478b565351033b411cb1b05a0741eac1314af99594c2f61485cf9a7",
+    "bytes": 216,
+    "uncompressed_sha256": "3c564498f9acb63fd2f8cf62da0704fdc0f78a8597f150d15e920769ea6d153e",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-IOS10-reopen.tree.gz",
+    "sha256": "48642f93b3bfd115543112add80596c10585b974681c73b9790b5d968999a456",
+    "bytes": 4409,
+    "uncompressed_sha256": "0de860f5a15b2dec3ff8ed79eec6aa2e0bbc507075e168112c7b864ffe91d4c1",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-IOS08-after-save.jpg",
+    "sha256": "345dae63c0555cfb3e4fcdcf54bf50cbba1cc224ce5a6f225f66d950a730de96",
+    "bytes": 157441,
+    "source_png_sha256": "7d87d1d788a5e2e9af1a8de593808da5e3dacd428e4d59cd18d6a78d750374b6",
+    "type": "actual_UI_capture"
+  },
+  {
+    "path": "RESUME-android-gps.log.gz",
+    "sha256": "ac73670af3abed54ac6fb4695131f4099be9fbe39d6076c5d0264a6bbdae9d83",
+    "bytes": 0,
+    "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-IOS05-edit.tree.gz",
+    "sha256": "87c738819f3b04005b68923fee72df5568140e9846f337cbd791d00f1cc9a5e3",
+    "bytes": 4409,
+    "uncompressed_sha256": "33cc04be6a44e9bcb571925e1495b47866c306ee9c2d382b25904793a681cd57",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-AND08-valid-edit.android.jpg",
+    "sha256": "a7194a52b424ccaa6c42b3119cf69535809f2111948fa8bc6370e4ee9b87e37c",
+    "bytes": 101110,
+    "source_png_sha256": "ad5014205298a35f846e761102639b61fbbce60dd22e641381d1512bd637cfee",
+    "type": "actual_UI_capture"
+  },
+  {
+    "path": "RESUME-IOS23-discard-relaunch.jpg",
+    "sha256": "340d4e48c2a7566134b81760ef32b5f956c960505aec086a3fe240f1085a70e9",
+    "bytes": 194626,
+    "source_png_sha256": "c30bec31145c395d1dee2c1dd72189b2331de6063b58f910f67ea7e1e5b82ce6",
+    "type": "actual_UI_capture"
+  },
+  {
+    "path": "RESUME-AND08-valid-edit.android.xml.gz",
+    "sha256": "6791bbeaaaf928836a583c6774a62d47dc1c3c9d13db9ef52fd329a3895eca9e",
+    "bytes": 8470,
+    "uncompressed_sha256": "2128a0047fcf4e206cd88cdd94341fbfad1ac1901dd7961e0bb600df82164165",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-IOS14-walking-active.jpg",
+    "sha256": "41822b207d32eaa5ebe988aa5aeb5bab11de620a0f8edf6100c66cfd83eef72d",
+    "bytes": 174392,
+    "source_png_sha256": "7c664b448b2f5caaeee1222879ea8530c62545305462244cff8893d71bd7dc0a",
+    "type": "actual_UI_capture"
+  },
+  {
+    "path": "RESUME-AND25-discard-relaunch.android.jpg",
+    "sha256": "ebfc9627e4967145179f214753fbbc31384160937b9f8753674f1298b68332a7",
+    "bytes": 139213,
+    "source_png_sha256": "dfae0a04e3b835210b96eb353756eed996136bb81573ed56d605029aa3592f56",
+    "type": "actual_UI_capture"
+  },
+  {
+    "path": "RESUME-AND25-discard-relaunch.android.xml.gz",
+    "sha256": "992b71434ae51bc6dc67966f811f9fa2e3648d8027499504a33f337a1bb62553",
+    "bytes": 13866,
+    "uncompressed_sha256": "47a7744258f3027f88aa91271c351bc2092d144cb7472f94027c647de0132c5a",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-avatar-security.log.gz",
+    "sha256": "870c8e5695fde0f6a5ec7abae7e261f3293ec69fc4abc531b3b5f521c3fe9346",
+    "bytes": 341,
+    "uncompressed_sha256": "7266b3c6d105387cd2ee3c4eac257f1df18cf21764583d8c7942772fd8855afe",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-AND21-recovery-banner.android.xml.gz",
+    "sha256": "a11ac93c8600420e462d0cf3cedf6f6b1582e2089793e10eebfa55a61bffcdab",
+    "bytes": 15221,
+    "uncompressed_sha256": "392d3fad2c60e5b36295c91c2d210420fdfb35a405cab7960d1bdf6c6909a21d",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-IOS19-recovery.tree.gz",
+    "sha256": "d45568f132f0d77d2988ddecaed448362482ac86fef92944b094285855e4bc5a",
+    "bytes": 10145,
+    "uncompressed_sha256": "61e4199057a5a489724d75e82a93a701a50cb6da1192ebc600fc7635312a844e",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-AND21-recovery-banner.android.jpg",
+    "sha256": "b558c61954bd2215980760e8c1c7c0fc353ae87d7c0d1e073be6b4d8c9420bf1",
+    "bytes": 144947,
+    "source_png_sha256": "8c6d70f0a853b2a646034585108853bac99952bf9fae7409cf5ce7a1e9c074cf",
+    "type": "actual_UI_capture"
+  },
+  {
+    "path": "RESUME-AND-discarded-raw.json",
+    "sha256": "d706e944921b3eb4e7f2bb8d91990201658cdefb305b72b25b1a6a85d758dc9c",
+    "bytes": 803,
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-IOS07-save-visible.tree.gz",
+    "sha256": "1f0793db5256619535f529af32fe53735ae6dd04d969d6af0d22728abe4cc7b5",
+    "bytes": 6555,
+    "uncompressed_sha256": "c487c8e79f486b717a7e837f9e734fb0fbe2fc7f3cfe9481680b6202a06c6ff4",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-AND29-map-styles.android.xml.gz",
+    "sha256": "3581b0b4bfa2be56638e7c8b35f43beb13fd2bde4062db5e662fb51e5396f49e",
+    "bytes": 4733,
+    "uncompressed_sha256": "df7deae544e4c1dc3277dd0ed0dbc12ec5d3ac16c69d9e63a6055bda968e57ba",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-AND29-map-styles.android.jpg",
+    "sha256": "9ff892beb0357e47ea79b473c5d44bb7f34dc235ba0103ba5b30441be2d81900",
+    "bytes": 197966,
+    "source_png_sha256": "eec14486af0548e5552104787514e217c1e7019998b34e4547a062d637ff13cc",
+    "type": "actual_UI_capture"
+  },
+  {
+    "path": "RESUME-AND01-state.android.jpg",
+    "sha256": "60bb4912637f58a25a158028be676d3478d8d9b913c950d2af76ae5b3d605154",
+    "bytes": 27872,
+    "source_png_sha256": "f96436d74c4a7490b52d9496ab6ad9910fa11f955acb19a96196a941129e149c",
+    "type": "actual_UI_capture"
+  },
+  {
+    "path": "RESUME-IOS18-active-return.tree.gz",
+    "sha256": "7628689c4e59478b20a4b6d7807365d6e96f795218922a3792b1d4232f30de6c",
+    "bytes": 5447,
+    "uncompressed_sha256": "00f7c3674b52c9370daba23d0ca411db75c1d5a9103a4cdb356029bc8543d352",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-IOS01-state.tree.gz",
+    "sha256": "15ba9d4db6ddad35d5e364139754c729c4d01d6b910d64ade9100870ef5bb16e",
+    "bytes": 1195,
+    "uncompressed_sha256": "1fe41b7bafdd4b448e4478710ce38f6909e8ef040d10dc66bef9eeaf90fed2b6",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-AND01-state.android.xml.gz",
+    "sha256": "310bf7d90adf28f57fc6a2ca24d7f92701c25d120f63667e160e8ba671e25e2c",
+    "bytes": 8472,
+    "uncompressed_sha256": "01cfe65e2bc8b95f99c6a7f4cdc961adbaced651e2090c88175956e360121bfc",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-backend-before.json",
+    "sha256": "3797b6892a5fce321a186116d4b0da22890d7034514e8906aa3450d22dd3995f",
+    "bytes": 166,
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-IOS13-walking-ready.tree.gz",
+    "sha256": "99688f84a9bb2f4505520e40764cae616a0fc46851377f1c2417fe23ce082c3f",
+    "bytes": 8233,
+    "uncompressed_sha256": "e356d41a2b6aae6ee0107a3b4b6110f8087b77c351ebb6ebc5975360d84ddbd3",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-AND-isar-canonical.json",
+    "sha256": "d742a44881702f5f02215f83e572b5f8ae38714330f11c2410906e8e3ddd01d1",
+    "bytes": 2876,
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-IOS21-discard-cancel.jpg",
+    "sha256": "10ab732efc48098b82479fda8e001dbe4a156c7e17d80d62a360faf4ed23d6ff",
+    "bytes": 202912,
+    "source_png_sha256": "2416e5626e7849062160e6e7c39d1705f3a3dbd272a2109ed93a862de963113c",
+    "type": "actual_UI_capture"
+  },
+  {
+    "path": "RESUME-pause-profile-verification.json",
+    "sha256": "e0193a96e2a3c76a8e38500dc9ed7723146d856354c6ee1554775eb98be06e1a",
+    "bytes": 296,
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-AND22-discard-confirm.android.jpg",
+    "sha256": "1cf3cd3c3c6120c9314fd448c62cf8a9bc9f0b4b5844cff0c6e137c4203326b9",
+    "bytes": 133938,
+    "source_png_sha256": "1119b5e4925ca42b139c2c4b59eb2daedbf39fc7f65febaa109a5533465ac630",
+    "type": "actual_UI_capture"
+  },
+  {
+    "path": "RESUME-AND22-discard-confirm.android.xml.gz",
+    "sha256": "bce7f1bba16cb910cbf9358c28742da4789a05a57376faccf30c71c4ec896943",
+    "bytes": 4300,
+    "uncompressed_sha256": "e0c224fc113ee74a4d4afac2ed5874b4429287af6df62de7671e7180545284e8",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-IOS23-discard-relaunch.tree.gz",
+    "sha256": "b3c1459b282ee691f168df98536ed58ca941ccfaf4b0daeba6f96fd3973433ea",
+    "bytes": 6717,
+    "uncompressed_sha256": "f94f3bc6bf6f93396585a92f35519ad2f95666eb8024b391ba2391df72461392",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-AND03-settled.android.jpg",
+    "sha256": "4624f114fe414b7f5e78ee39b4f8e5f154bc69beee819fd20d820f9de6cc1a96",
+    "bytes": 170802,
+    "source_png_sha256": "ce5b8a1560ef3c6c4a731892fa9738399d81f655c6214a72d835738307ce2163",
+    "type": "actual_UI_capture"
+  },
+  {
+    "path": "RESUME-AND-baseline.log.gz",
+    "sha256": "4d3302dad478b565351033b411cb1b05a0741eac1314af99594c2f61485cf9a7",
+    "bytes": 216,
+    "uncompressed_sha256": "3c564498f9acb63fd2f8cf62da0704fdc0f78a8597f150d15e920769ea6d153e",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-AND03-settled.android.xml.gz",
+    "sha256": "992b71434ae51bc6dc67966f811f9fa2e3648d8027499504a33f337a1bb62553",
+    "bytes": 13866,
+    "uncompressed_sha256": "47a7744258f3027f88aa91271c351bc2092d144cb7472f94027c647de0132c5a",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-IOS04-edit.tree.gz",
+    "sha256": "564275ae28456ff5c7604307304e5c8d42acb8cdeefb2af52df5fabcbf809a00",
+    "bytes": 6230,
+    "uncompressed_sha256": "e453691ace57e806056b24bf559b8481ad6d4ffc50d0764f6686fe8a7d791690",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-IOS05-edit.jpg",
+    "sha256": "0005cdd80a8a98fbae2710431cead87d1f33b6f872d59a4beae4a8ae15453bec",
+    "bytes": 118299,
+    "source_png_sha256": "16e54a646323ed8e9865bc4d1a784b2c0e7528c825ac28469148c1d552fbd766",
+    "type": "actual_UI_capture"
+  },
+  {
+    "path": "RESUME-IOS-killed-workouts.json.gz",
+    "sha256": "af4d68f155cb58de599f462960bd328f2de793644eb53033aa8d5ece7b970fd6",
+    "bytes": 210967,
+    "uncompressed_sha256": "03f3c10029d6958a717ae2fcaefa9d3837fdffbbb2796d4687b2d889056b61ca",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-IOS16-paused-return.jpg",
+    "sha256": "d852c6919a14586dafa309d37c6739dabec97a705817560488405b2f8588fd5f",
+    "bytes": 178249,
+    "source_png_sha256": "6ceeefa48dbc6fd8d134b82f90813bc21a666b76ac51166301442f76b3ce5b25",
+    "type": "actual_UI_capture"
+  },
+  {
+    "path": "RESUME-IOS15-paused.jpg",
+    "sha256": "3ad61673b1dd21e3429bd36b0b6cccaf94c4c7f690499c661f2fd8849a72b427",
+    "bytes": 174744,
+    "source_png_sha256": "87c965c9fd8f88b0d05c7fa029f0eacc2ef63cffdf5f21f8193108c46f22d566",
+    "type": "actual_UI_capture"
+  },
+  {
+    "path": "RESUME-AND-killed-workouts.json.gz",
+    "sha256": "921bf88634049499b068e866a5e46b571752f0d42869249c6e02e896777d5cbb",
+    "bytes": 210194,
+    "uncompressed_sha256": "c80e1ef1e013f2078a6b7620e21ab643c0edb48d6aa9834fd19944e2286a69ed",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-IOS20-discard-confirm.tree.gz",
+    "sha256": "399388cec8382a4d0d6cd8f2ff99105a299295dea3903e91278b81cc0b878666",
+    "bytes": 1979,
+    "uncompressed_sha256": "679b3ab43b8f860dd5deea9233605e71072492d95e8d1f895486c7c76f4c6a8c",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-IOS-killed.log.gz",
+    "sha256": "4d3302dad478b565351033b411cb1b05a0741eac1314af99594c2f61485cf9a7",
+    "bytes": 216,
+    "uncompressed_sha256": "3c564498f9acb63fd2f8cf62da0704fdc0f78a8597f150d15e920769ea6d153e",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-IOS19-recovery.jpg",
+    "sha256": "3a04f4b445fd920edec882877d399ebe885e7438d26fbc9e870ffe0f6cca8053",
+    "bytes": 202887,
+    "source_png_sha256": "37bcddf55178230d8d728f50ee5703caf0c6678c2dae96bbe961717bbc7ce065",
+    "type": "actual_UI_capture"
+  },
+  {
+    "path": "RESUME-snapshot-analyze.log.gz",
+    "sha256": "e2abdac50d9dfb260d80973f642650772a667ff66df3be188d4c4eaa5d44aa82",
+    "bytes": 54,
+    "uncompressed_sha256": "335975940941e9b5448d3f9c68542ab3a5bb56b2c1f27b712391394434e2790a",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-IOS09-relaunch.jpg",
+    "sha256": "74b6a703dc04ed92ea0b93527132be65c3ad67000d97f028846ec86f3713c861",
+    "bytes": 194823,
+    "source_png_sha256": "fc904e35e40e3ee54571a39fd2f3f475072514bef9c90b6f93451a17a667059d",
+    "type": "actual_UI_capture"
+  },
+  {
+    "path": "RESUME-AND19-paused-return.android.jpg",
+    "sha256": "58df9ddc35bb4e55f55dc22689b17be87cf350db75fbf12ea00a84ee6cd3d442",
+    "bytes": 107142,
+    "source_png_sha256": "0bbf9dbaac52e2c34f5ba5335694f393561f1d6c4ecb75c0043a18c5565a3fbe",
+    "type": "actual_UI_capture"
+  },
+  {
+    "path": "RESUME-IOS-discarded.log.gz",
+    "sha256": "4d3302dad478b565351033b411cb1b05a0741eac1314af99594c2f61485cf9a7",
+    "bytes": 216,
+    "uncompressed_sha256": "3c564498f9acb63fd2f8cf62da0704fdc0f78a8597f150d15e920769ea6d153e",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-AND20-walking-resumed.android.xml.gz",
+    "sha256": "ffcb0823518d413ae8c652b07c18b984f52be74dc66278abd48010fdcc42537d",
+    "bytes": 7878,
+    "uncompressed_sha256": "3f448cab5edf4893cc0defab5480e73ba4aae06e8170aef54caf4f921f7ead87",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-AND20-walking-resumed.android.jpg",
+    "sha256": "6694e66e1e04fab3dd8830d03209372e34f48a7f1922c71663cd05c0840aef2c",
+    "bytes": 101671,
+    "source_png_sha256": "a8797c87bf2a3f416d0695cce5e8087fb92a2238fa42b4afbf42de94f30d141e",
+    "type": "actual_UI_capture"
+  },
+  {
+    "path": "RESUME-AND19-paused-return.android.xml.gz",
+    "sha256": "fdf0c9c6ea0fb5b4192582edae54f3a344b72d837641cac8fdbcd7f0af510e44",
+    "bytes": 7891,
+    "uncompressed_sha256": "eb700cf93b1df4fcbeeb380c64d5e74d40b933ed0669e5d97b55a1e72ce36190",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-IOS-discarded-workouts.json.gz",
+    "sha256": "06e286c760f8770cd61f2418863cc98ee3405a0120d712c0866be244b32c429b",
+    "bytes": 204749,
+    "uncompressed_sha256": "0019aba7046935202a64bfbc4061511d5990ff75931d4bbff8b4b105f353ba03",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-IOS21-discard-cancel.tree.gz",
+    "sha256": "10473229231847d485b4b17942d03c9366c4cfe0961cdf0c3f5511cbc8b71ae6",
+    "bytes": 10145,
+    "uncompressed_sha256": "b51d1949f0aaf9d33276016a00363da296e73089cdeeccb22b343cc34a1f7f88",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-AND-baseline-workouts.json.gz",
+    "sha256": "5487116e85d7d61799e155281d3886e891b092cc22c11336496e2ff2fb4650f9",
+    "bytes": 204748,
+    "uncompressed_sha256": "88a87315c7fb935b095d3ba9d2525582b76a5175779cee3a4c4902c712d92bf8",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "RESUME-AND07-edit.android.jpg",
+    "sha256": "7136b99499b4861d578b4ec2f9f686d516f644df916957062aede7fe5f901544",
+    "bytes": 98625,
+    "source_png_sha256": "2f740e35ac3f52a90338c54121cd835766326f7cdb09f72bd90ae0d0a9d5847b",
+    "type": "actual_UI_capture"
+  },
+  {
+    "path": "RESUME-AND07-edit.android.xml.gz",
+    "sha256": "310bf7d90adf28f57fc6a2ca24d7f92701c25d120f63667e160e8ba671e25e2c",
+    "bytes": 8472,
+    "uncompressed_sha256": "01cfe65e2bc8b95f99c6a7f4cdc961adbaced651e2090c88175956e360121bfc",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
   }
 ]

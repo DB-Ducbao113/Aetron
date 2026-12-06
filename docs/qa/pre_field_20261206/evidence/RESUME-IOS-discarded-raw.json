@@ -1,0 +1,24 @@
+{
+  "workout_ids": [
+    "0cd22fa3-9658-445f-8ecb-4d94ad3bd756",
+    "182b688e-85bf-4d58-bd8d-621f2f766d15",
+    "21edd30f-27d0-43a3-8db1-d95a3817d12e",
+    "235dc207-a5ad-4c24-aa04-50eaa84ec0be",
+    "36083e71-de4f-4c64-b673-2540940ce148",
+    "3ae74974-d836-45b1-9774-da484d87b9ec",
+    "43b92c11-0d0b-4fa1-b0b4-cca74f87c065",
+    "5b09bfea-8128-4b61-bd23-94bbaf7205fa",
+    "7659dc90-8e29-4c30-aa15-eff11177bed3",
+    "929b239b-013b-4b04-bd66-f76147398cba",
+    "a191338d-3778-4aef-acbd-a6ec47325b9a"
+  ],
+  "gps_by_session": {
+    "3ae74974-d836-45b1-9774-da484d87b9ec": 431,
+    "235dc207-a5ad-4c24-aa04-50eaa84ec0be": 10,
+    "0cd22fa3-9658-445f-8ecb-4d94ad3bd756": 117,
+    "43b92c11-0d0b-4fa1-b0b4-cca74f87c065": 38,
+    "36083e71-de4f-4c64-b673-2540940ce148": 40,
+    "5b09bfea-8128-4b61-bd23-94bbaf7205fa": 19
+  },
+  "steps_by_session": {}
+}

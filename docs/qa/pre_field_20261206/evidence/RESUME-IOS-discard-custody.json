@@ -1,0 +1,14 @@
+{
+  "platform": "ios",
+  "case": "LIFE-02",
+  "session": "7cb96066-2a18-4fd6-b3cc-2b18de376510",
+  "raw_gps_before": 43,
+  "raw_gps_after": 0,
+  "other_sessions_unchanged": true,
+  "no_raw_only_sessions": true,
+  "backend_remaining": {
+    "workouts": 0,
+    "gps": 0,
+    "steps": 0
+  }
+}

@@ -856,7 +856,20 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "RESUME-IOS05..11; RESUME-pause-profile-verification.json",
+        "note": "Actual native edit70→72kg, save, cold relaunch, reopen72; restore70kg. No biometric algorithm change.",
+        "build": "1.0.1(6120606)"
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "RESUME-AND07..11; RESUME-pause-profile-verification.json",
+        "note": "Actual native edit70→71kg, save, force-stop/relaunch, reopen71; restore70kg.",
+        "build": "1.0.1(6120606)"
+      }
+    }
   },
   {
     "id": "PROF-03",
@@ -1111,7 +1124,7 @@
         "status": "PASS",
         "evidence": "NOTIF-27..28; NOTIF-35-time-readback.tree",
         "build": "6120605",
-        "note": "Reminder17:30 reopened as Hour17/Minute30; quiet20:00\u201308:00 persisted after leaving/reopening. Notification delivery itself unverified."
+        "note": "Reminder17:30 reopened as Hour17/Minute30; quiet20:00–08:00 persisted after leaving/reopening. Notification delivery itself unverified."
       }
     }
   },
@@ -1130,7 +1143,7 @@
         "status": "PASS",
         "evidence": "NOTIF-30..34",
         "build": "6120605",
-        "note": "Reminder17:30 reopened as Hour17/Minute30; quiet20:00\u201308:00 persisted after leaving/reopening. Notification delivery itself unverified."
+        "note": "Reminder17:30 reopened as Hour17/Minute30; quiet20:00–08:00 persisted after leaving/reopening. Notification delivery itself unverified."
       }
     }
   },
@@ -1341,7 +1354,13 @@
         "status": "PASS",
         "evidence": "isar-ios-offline-results.json; isar-ios-restored-results.json; isar-reconnection-comparison.json",
         "build": "0098f942 /1.0.1(6120601)",
-        "note": "Real copied simulator Isar opened with host engine:3UUIDs retained;GPS431/10/117 unchanged;offlineCycling5pending\u21920;distance delta\u22642.3e-13m."
+        "note": "Real copied simulator Isar opened with host engine:3UUIDs retained;GPS431/10/117 unchanged;offlineCycling5pending→0;distance delta≤2.3e-13m."
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "RESUME-AND-baseline-workouts.json; RESUME-AND-isar-canonical.json; RESUME-AND-baseline.log",
+        "note": "Copied stopped emulator DB read with real Isar:11 unique workouts,614 raw GPS rows; all11 saved scalar records match isolated backend within1e-9.",
+        "build": "1.0.1(6120606)"
       }
     }
   },
@@ -1499,10 +1518,16 @@
     ],
     "results": {
       "ios": {
-        "status": "NOT_TESTED",
-        "evidence": "LIFE-IOS12..17",
-        "note": "Partial: actual discard/cancel/relaunch UI observed. Purge of its pending raw rows has not been independently reconciled; do not infer complete cleanup from disappearance of banner.",
-        "build": "2f1d6282 +b312d5ad /1.0.1(6120605)"
+        "status": "PASS",
+        "evidence": "RESUME-IOS19..23; RESUME-IOS-discard-custody.json; RESUME-IOS-killed-raw.json; RESUME-IOS-discarded-raw.json",
+        "note": "Cancel retains recovery; confirm discard removes checkpoint and43 raw GPS rows;11 existing workouts/655 GPS unchanged, no orphan session, no target backend rows; relaunch banner absent.",
+        "build": "1.0.1(6120606)"
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "RESUME-AND21..25; RESUME-AND-discard-custody.json; RESUME-AND-killed-raw.json; RESUME-AND-discarded-raw.json",
+        "note": "Cancel retains recovery; confirm discard removes checkpoint and22 raw GPS rows; exact baseline11workouts/614GPS restored, no orphan session/backend target rows; relaunch banner absent.",
+        "build": "1.0.1(6120606)"
       }
     }
   },
@@ -1522,6 +1547,12 @@
         "evidence": "AND-RUN06..08",
         "note": "Background/foreground while paused freezes elapsed51s and distance0.09km; resumed same session.",
         "build": "2f1d6282 +88ddaa56 /6120604"
+      },
+      "ios": {
+        "status": "PASS",
+        "evidence": "RESUME-IOS15..18; RESUME-pause-profile-verification.json",
+        "note": "Actual pause→Home→activate retains distance/time; same session resumes. Physical background reliability remains unverified.",
+        "build": "1.0.1(6120606)"
       }
     }
   },
@@ -1887,7 +1918,20 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "RESUME-IOS14..18; RESUME-pause-profile-verification.json",
+        "note": "Distance0.02KM/time00:17 freeze through pause/background; resume continues same live session. Software lifecycle only.",
+        "build": "1.0.1(6120606)"
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "RESUME-AND17..20; RESUME-pause-profile-verification.json",
+        "note": "Paused time00:08/distance0.00KM remain fixed through background; resume time00:12. No hardware counter accuracy claim.",
+        "build": "1.0.1(6120606)"
+      }
+    }
   },
   {
     "id": "REC-W03",

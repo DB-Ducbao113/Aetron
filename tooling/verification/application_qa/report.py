@@ -220,9 +220,9 @@ def render():
             if result['status'] in {'PASS','FAIL'}: assert result.get('evidence')
     s = summary(cases, ['ios','android','host'])
     identity = 'Baseline0098f942, build1.0.1(6120601); corrected Debug QA build1.0.1(6120606), base8175aeaa plus source fingerprintf71588f0. iPhone17Pro/iOS26.5 simulatorEE14940A-27AF-432E-92BA-4B3A0DB5BF9C; Android35 arm64 emulator-5580. Per-case build identities distinguish executions.'
-    scope = ('Status: **OWNER HANDOFF; QA INCOMPLETE; PRE-FIELD GATE NOT PASSED**. '+identity+'\n\n'
+    scope = ('Status: **IN PROGRESS; QA INCOMPLETE; PRE-FIELD GATE NOT PASSED**. '+identity+'\n\n'
              'Only the present execution is counted. Historical research/simulator receipts are context, not fresh passes. '
-             'Software QA is separate from the32 research requirements and measurement accuracy. '
+             'Software QA is separate from the32 research requirements and measurement accuracy. See [resumption evidence](RESUMPTION_VERIFICATION.md) for the latest executed scope. '
              'Evidence working directory: `/private/tmp/aetron-application-qa-evidence-20261206/`. '
              'Synthetic account/data only; no production deployment or production writes. Raw logs/trees and large JSON receipts are retained as gzip with original uncompressed hashes in evidence/manifest.json.\n\n')
     counts = (f"Lab execution: **{s['executed']}/{s['applicable']} applicable environment-case pairs**; "
@@ -315,7 +315,7 @@ def render():
       'background reliability and signed installation require physical devices. Simulator-native counter injection is a software contract exercise. '
       'Physical trials are neither counted as lab passes nor substituted by the existing research32 requirements.\n')
     (OUT/'PRE_FIELD_RELEASE_READINESS.md').write_text('# Pre-field readiness\n\n'+scope+counts+
-      '**Verdict: NOT READY; stopped for owner-requested handoff. Resume using QA_CONTINUE.md.** No physical-device release artifacts are approved by this checkpoint.\n\n'
+      '**Verdict: NOT READY; QA resumed from QA_CONTINUE.md.** No physical-device release artifacts are approved by this checkpoint.\n\n'
       'Open gates: QA-001 motion-validation acceptance gap; unexecuted critical platform/UI/E2E cases; '
       'all relevant regression checks and preserved actual evidence; isolated backend live/client/Isar/worker reconciliation; '
       'remaining Android runtime coverage; iOS signing/provisioning. No scientific accuracy, physical anti-shake protection or unexplained-crash absence is inferred '
