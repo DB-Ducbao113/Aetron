@@ -9,3 +9,16 @@ From the repository root, run `./docs/thesis/build.sh` with Python 3.12+ and Tec
 For Overleaf, upload `main.tex`, `references.bib`, `chapters/`, `appendices/`, `frontmatter/`, `preamble/`, `figures/` and `tables/`, then select XeLaTeX and `main.tex`. The checked-in tables are already generated; Overleaf does not need the Python evidence checker.
 
 Use [claim traceability](THESIS_CLAIM_TRACEABILITY_MATRIX.md), [pending results](THESIS_PENDING_RESULTS_REGISTER.md), [revision history](THESIS_REVISION_CHANGELOG.md) and [build validation](THESIS_BUILD_VALIDATION_REPORT.md) when continuing the thesis. Do not replace unsupported results with zero or describe exposed public replay as independent validation.
+
+
+## Quality-aware continuation — 6 December 2026
+
+Current selected runtime3cbc3333 and its final914-view replay extend the
+preserved9c7800d2 Development Baseline. Chapter4 adds endpoint-specific B01–B06,
+fixed Q1–Q4 strata and the bounded D1/H1/H2 results; chapter1/5 retain the practical
+application contribution and conditional§21 selection policy. Exact title:
+**A Mobile Fitness Tracking Application for Indoor and Outdoor Activities**.
+Original six historical tables/source snapshots are checked against immutable
+Git/archive evidence. The new quality snapshot independently binds current
+source, configuration, registry, final sealed run and the added table. Physical
+measurement, iOS provisioning and production acceptance are not implied.

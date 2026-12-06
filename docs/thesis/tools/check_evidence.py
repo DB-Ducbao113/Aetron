@@ -62,17 +62,26 @@ def main():
         subprocess.run(['git', 'cat-file', '-e', f'{revision}:{name}'],
                        cwd=ROOT, check=True, capture_output=True)
     sources = json.loads((THESIS / 'review/source_snapshot.json').read_text())
+    # Original six tables remain a historical correction checkpoint. Verify
+    # their original source bytes, not current files intentionally refined later.
     for name, expected in sources['files_sha256'].items():
-        if digest(ROOT / name) != expected:
-            raise ValueError(f'Inspected source changed: {name}')
+        original = subprocess.check_output(
+            ['git', 'show', sources['research_snapshot'] + ':' + name], cwd=ROOT)
+        if hashlib.sha256(original).hexdigest() != expected:
+            raise ValueError(f'Historical inspected source changed: {name}')
     snapshot = json.loads((THESIS / 'review/benchmark_snapshot.json').read_text())
     recorded = json.loads((ROOT / snapshot['summary_artifact']).read_text())
-    freeze = json.loads((ROOT / 'docs/research/FINAL_ENGINE_FREEZE.json').read_text())
+    historical_freeze = ROOT / 'docs/research/DEVELOPMENT_BASELINE_ENGINE_FREEZE_20261206.json'
+    if digest(historical_freeze) != sources['files_sha256']['docs/research/FINAL_ENGINE_FREEZE.json']:
+        raise ValueError('Preserved historical freeze differs from the original snapshot')
+    freeze = json.loads(historical_freeze.read_text())
     if freeze['runtime_commit'] != snapshot['runtime_commit']:
         raise ValueError('Benchmark does not identify the current frozen runtime')
     for name, expected in freeze['source_files_sha256'].items():
-        if digest(ROOT / name) != expected:
-            raise ValueError(f'Runtime source differs from freeze: {name}')
+        original = subprocess.check_output(
+            ['git', 'show', freeze['runtime_commit'] + ':' + name], cwd=ROOT)
+        if hashlib.sha256(original).hexdigest() != expected:
+            raise ValueError(f'Historical runtime source differs from freeze: {name}')
     for name, expected in freeze['manifest_sha256'].items():
         if digest(ROOT / 'docs/research' / name) != expected:
             raise ValueError(f'Evaluation manifest differs from freeze: {name}')
@@ -197,11 +206,66 @@ def main():
         rows.append(f"{label} & {a['gps_accepted']:,} / {a['gps_rejected']:,}"
                     f" & {b['gps_accepted']:,} / {b['gps_rejected']:,} {end}")
     check_rows('source_support_results.tex', rows)
+    # The quality-aware continuation is mandatory and independently reconciled
+    # to its current freeze, full sealed execution and fixed input registry.
+    quality = json.loads((THESIS / 'review/quality_aware_snapshot.json').read_text())
+    for name, expected in quality['files_sha256'].items():
+        if digest(ROOT / name) != expected:
+            raise ValueError(f'Current quality-aware evidence changed: {name}')
+    current_freeze = json.loads((ROOT / 'docs/research/FINAL_ENGINE_FREEZE.json').read_text())
+    if quality['runtime_commit'] != current_freeze['runtime_commit']:
+        raise ValueError('Quality-aware manuscript is not the current freeze')
+    for name, expected in current_freeze['source_files_sha256'].items():
+        if digest(ROOT / name) != expected:
+            raise ValueError(f'Current runtime source differs from freeze: {name}')
+    from system_benchmark import quality_aware
+    registry = json.loads((ROOT / quality['registry']).read_text())
+    current_report = json.loads((ROOT / quality['final_report']).read_text())
+    archive = ROOT / quality['final_archive']
+    if digest(archive) != quality['final_archive_sha256']:
+        raise ValueError('Quality-aware final archive identity changed')
+    with tempfile.TemporaryDirectory(prefix='aetron-quality-thesis-') as temporary:
+        with tarfile.open(archive) as stream:
+            stream.extractall(temporary, filter='data')
+        directory = next(Path(temporary).glob('run-*'))
+        current_run = read_sealed_run(directory, summary_tool.reporting)
+        if current_run['engine_commit'] != current_freeze['runtime_commit']:
+            raise ValueError('Quality-aware sealed run is not current runtime')
+        if digest(directory / 'run.json') != quality['final_run_json_sha256']:
+            raise ValueError('Quality-aware original run identity changed')
+        recomputed = quality_aware.summarize(current_run, registry)
+    if any(current_report.get(k) != value for k, value in recomputed.items()):
+        raise ValueError('Quality-aware report disagrees with sealed execution')
+    if current_report['registry_sha256'] != current_freeze['configuration']['quality_registry_sha256']:
+        raise ValueError('Quality registry differs from predeclared freeze')
+    if digest(ROOT / 'tooling/verification/integrated_benchmark/system_benchmark/quality_aware.py') != current_report['reporting_source_sha256']:
+        raise ValueError('Quality reporting source changed')
+    if digest(ROOT / 'docs/research/QUALITY_AWARE_SYSTEM_BENCHMARK_PROTOCOL.md') != current_report['protocol_sha256']:
+        raise ValueError('Predeclared quality protocol changed')
+    baseline_quality = json.loads((ROOT / quality['baseline_report']).read_text())
+    recomputed_baseline = quality_aware.summarize(run, registry)
+    if any(baseline_quality.get(k) != value for k, value in recomputed_baseline.items()):
+        raise ValueError('Quality-aware baseline disagrees with preserved sealed execution')
+    rows = []
+    for dataset, category, label in [('caramaschi', 'Q1', 'Caramaschi Q1'),
+                                      ('caramaschi', 'Q2', 'Caramaschi Q2'),
+                                      ('tu-wien-walking', 'Q1', 'TU Wien Walking Q1'),
+                                      ('tu-wien-cycling', 'Q1', 'TU Wien Cycling Q1')]:
+        def table(doc):
+            return next(t for t in doc['tables'] if t['dataset_id'] == dataset and t['endpoint'] == 'gps_distance' and t['quality'] == category)
+        a, b = table(baseline_quality), table(current_report)
+        rows.append(f"{label} & {b['evaluated_eligible_n']}/{b['applicable_n']}"
+                    f" & {a['physical_group_errors']['mape_pct']:.4f}"
+                    f" & {b['physical_group_errors']['mape_pct']:.4f} {end}")
+    check_rows('quality_aware_results.tex', rows)
     print(json.dumps({'passed': True, 'source_files': len(sources['files_sha256']),
                       'sealed_run': summary['run_id'], 'tables_checked': 6,
                       'frozen_runtime_source_files': len(freeze['source_files_sha256']),
                       'internal_evidence_links_checked': len(evidence_links),
-                      'runtime_commit': summary['runtime_commit']}, indent=2))
+                      'historical_runtime_commit': summary['runtime_commit'],
+                      'current_runtime_commit': current_freeze['runtime_commit'],
+                      'quality_aware_table_checked': True,
+                      'quality_aware_source_units': current_report['original_full_scope']['source_units']}, indent=2))
 
 
 def distance_row(label, values, end):

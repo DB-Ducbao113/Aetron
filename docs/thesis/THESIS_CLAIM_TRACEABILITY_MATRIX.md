@@ -38,3 +38,17 @@ The research authority is [the consolidated report](../research/AETRON_FINAL_RES
 | Physical numerical results | None | Not collected, not fabricated |
 
 The final table checker requires a complete nonempty artifact seal, verifies every original file digest, recomputes summaries and checks exact rounded table rows. The document checker verifies bibliography identities, labels, inputs and build diagnostics. These are documentation checks, not independent scientific review or physical validation.
+
+
+## Quality-aware continuation — 6 December 2026
+
+| Claim | Current evidence | Limit |
+|---|---|---|
+| Practical integrated application, conditional component selection | Owner§21; chapter1/4/5 continuation; FINAL_CONFIGURATION_REGISTRY_20261206.json | No algorithm invention or replacement claimed |
+| Fixed input-based Q1–Q4/B01–B06 reporting | Quality protocol/914-view registry and final sealed3cbc3333 run | Exposed development; difficult recordings retained |
+| Walking aggregate11.531127→11.522549% | quality_aware_frozen_comparison_20261206.json | One recording improves; no broad accuracy acceptance |
+| Caramaschi complete/degraded7.1672/34.4817% | quality_aware_final_20261206.json; current thesis table | Paper169/14 vs release203/19 prevents direct threshold comparison |
+| Environment conditional accuracy with coverage | Final pooled confusion: ADVIO877/927decision927/1619; SHL1138/1237decision1237/2404 | False Indoor and CIOD/HAR abstention retained |
+| Native capture199rows are diagnostics | quality_aware_reporting_scope_20261206.json | Native authority/measurement coverage NOT_SUPPORTED |
+| Software/native/ownership contracts verified | Software Verification report and named24/32requirement matrix | Eight physical requirements NOT_TESTED; unknown custody retained |
+| Prepared Android/unsigned iOS artifacts | QUALITY_AWARE_FIELD_BUILD_RECEIPT_20261206.json | iOS account/provisioning blocked; no installation or physical result |

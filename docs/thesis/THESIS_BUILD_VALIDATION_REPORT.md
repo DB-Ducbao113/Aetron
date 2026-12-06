@@ -37,3 +37,21 @@ Software outcomes retain their actual source-specific receipts: standard Flutter
 The unified architecture, equations/provenance/code mapping, source diagrams, six result tables, appendices, comparison and conclusions agree with the corrected freeze. The nineteen report requirements are mapped in [claim traceability](THESIS_CLAIM_TRACEABILITY_MATRIX.md). No standalone Indoor engine or universally mandatory personal calibration is described.
 
 The public corpus is EXPOSED_DEVELOPMENT. Walking MAPE worsens by 2.0017 percentage points; CIOD/HAR-PMD retain complete abstention, pooled Uncertain is 99.8566%, false environmental predictions remain, and 684 source units have unknown credit custody. These limitations and unsupported Running/fallback/transition endpoints are retained. Primary Android/iOS Field Evaluation and optional physical refinements remain NOT_TESTED. No physical result, independent whole-application claim or production deployment was fabricated. See [remaining work](THESIS_PENDING_RESULTS_REGISTER.md).
+
+
+## Quality-aware continuation build — 6 December 2026
+
+- Runtime3cbc3333; final report checkpoint6995939e. Exact thesis title preserved.
+- `docs/thesis/build.sh`: PASS;78pages, 414191bytes.
+- PDF SHA-256: `72202a852ef7689fab1be41da781abd81d6d1813d88c6dcc157025c829ecd45f`.
+- Six historical tables/source pins plus the current quality table, both quality
+  reports and all363frozen source files independently reconciled.
+- 196bibliography keys/57cited keys/62labels; no undefined citations/references,
+  missing inputs, overfull boxes, missing glyphs, BibTeX or TeX errors.
+- Added table and nearby scientific interpretation visually checked on PDFpage50
+  (printed49). Existing package-comment UTF-8/underfull warnings remain logged.
+- Independent reference_review: APPROVE scoped documentation integrity. Both
+  checker gaps were fixed: historical-freeze byte binding and baseline quality
+  recomputation from the verified preserved run.
+- [Machine build receipt](review/quality_aware_build_validation.json). Physical
+  assessment stays NOT_TESTED; iOS signing/provisioning remains externally blocked.

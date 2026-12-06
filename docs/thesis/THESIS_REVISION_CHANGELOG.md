@@ -16,3 +16,10 @@ The original institutional manuscript and its 106-page PDF remain at their prior
 ## Unified architecture correction — 6 December 2026
 
 The latest owner instruction retains the title A Mobile Fitness Tracking Application for Indoor and Outdoor Activities. Activity, Environment and Distance Source are independent. The algorithm table consolidates Native Pedometer Fallback, Chapter 3 and its figures describe one adaptive source arbiter, and benchmark reporting separates activity distance, classification, switching/fallback and canonical consistency. Personal calibration is optional where supported. DSRM/FEDS, the original source corpus and historical results are retained. The corrected runtime 9c7800d2 and the preceding Full Thesis 74b190e were fully replayed on 914 source units each under the same 1.2.0 contract. Six evidence-derived tables and current conclusions replace obsolete active values; the old f89db54 results remain in Git and their original archives. The 74-page PDF passes complete artifact/source/table checks and document validation. Severe Walking regression, residual abstention/misclassification, unknown custody and physical NOT_TESTED states remain explicit.
+
+
+- 2026-12-06: preserved historical correction tables/source identities; added
+current quality-aware table, input-quality/applicability coverage, scientific
+comparison limitations, bounded D1/H1/H2 selection and physical/signing gaps.
+Evidence checker validates both historical Git pins and current363-file freeze,
+registry and final sealed run. No physical data or replacement algorithm added.

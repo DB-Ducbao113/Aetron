@@ -1,0 +1,27 @@
+{
+  "research_snapshot": "6995939ec06e9c94e421622305ccdca07237733c",
+  "runtime_commit": "3cbc33331e02c2c84625c2c75f2353250857e62f",
+  "source_fingerprint": "13d420957df637a8f51167e560721b11d42b9a81174d942309f5a1023b98241b",
+  "registry": "docs/research/dataset_quality_registry_20261206.json",
+  "registry_sha256": "58af4b7374d05907d43eaa3343eee7b3f1b6aedfe9fb24b49dd9e461a2e555ad",
+  "final_report": "docs/research/quality_aware_final_20261206.json",
+  "baseline_report": "docs/research/quality_aware_development_baseline_20261206.json",
+  "final_archive": "docs/research/quality_aware_benchmark_evidence/run-20261206T042735Z-3dfdd67f55f2.tar.gz",
+  "final_archive_sha256": "48cd3d695fae01699753b07814673199537c58c6edb3965cfebe3f4b5c1eb006",
+  "final_run_json_sha256": "0600c85730acf71aef20dacb0664c36d291b6587cab59d660b5ddb71c7d1e261",
+  "files_sha256": {
+    "docs/research/FINAL_SYSTEM_BENCHMARK_QUALITY_AWARE_20261206.md": "342a4f5f884fb5bd9cccac96b9b5ad82d8e1d02dc81cd6ce2abb50f0e49ec0ac",
+    "docs/research/quality_aware_final_receipt_20261206.json": "2d59fd88fa3be113ddb5968f2f039fc20515b60eafb47b87600fcbadcea190de",
+    "docs/research/quality_aware_reporting_scope_20261206.json": "c5a99334a78953daf53fda2743c37b62c8eeedfe92ea66917b7c172cd26e8df1",
+    "docs/research/SCIENTIFIC_REFERENCE_PERFORMANCE_MATRIX.md": "04e3a02283092b92233d8130ee09040e88d2da065830a1f7da9b211e5f8c4015",
+    "docs/research/QUALITY_AWARE_SYSTEM_BENCHMARK_PROTOCOL.md": "4351d7458831c4b404711b4a2a80d7e966b51ee6cd68632e71a9a8ad9cdcf7b8",
+    "docs/research/FINAL_CONFIGURATION_REGISTRY_20261206.json": "5a2f341956e4ba331cceb4d4e51a8739d82a35bbe59bb1621c6e502b9ad9b062",
+    "docs/research/FUNCTIONAL_REQUIREMENT_AND_PERFORMANCE_COVERAGE.md": "86ef9a79f0a1b8bd58c5c6115d0799b1eb05935b59443a834c8fe66b6f9ba2a0",
+    "docs/research/SOFTWARE_VERIFICATION_QUALITY_AWARE_20261206.md": "9371647d0326e9cb370804add039572ecdf3701c237f54c3b4775aeb2d403771",
+    "docs/research/QUALITY_AWARE_FIELD_BUILD_RECEIPT_20261206.json": "f580d61616148208842eb9a0e6f20e9668d4c399f4064340c19b43ded9b258fb",
+    "docs/research/quality_aware_development_baseline_20261206.json": "701c37f2927286be1b9817cd52841ca8f63ffcfca7f4eeb263ec040c7c549213",
+    "docs/research/quality_aware_final_20261206.json": "3ba42160e0d316f1672b34213dab7c9078bbed9520c7834cb882b375cf14d539",
+    "docs/research/FINAL_ENGINE_FREEZE.json": "52d38dbfe1c547c6faa51da8541981f1e6b17361c7489028256a0b2b6470de31"
+  },
+  "scope": "Current frozen continuation; historical six-table source snapshot preserved separately; no physical evidence"
+}

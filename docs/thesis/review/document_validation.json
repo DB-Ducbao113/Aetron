@@ -1,12 +1,12 @@
 {
-  "tex_files": 28,
+  "tex_files": 29,
   "chapter_files": 5,
   "appendix_files": 10,
   "editable_figures": 3,
-  "table_environments": 21,
-  "bibliography_keys": 192,
-  "cited_keys": 53,
-  "labels": 60,
+  "table_environments": 22,
+  "bibliography_keys": 196,
+  "cited_keys": 57,
+  "labels": 62,
   "checks": {
     "duplicate_labels": [],
     "duplicate_bibliography_keys": [],
