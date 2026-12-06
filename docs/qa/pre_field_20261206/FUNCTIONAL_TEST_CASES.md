@@ -4,7 +4,7 @@ Status: **RESUMED BY OWNER 2026-12-06; QA INCOMPLETE; PRE-FIELD GATE NOT PASSED*
 
 Only the present execution is counted. Historical research/simulator receipts are context, not fresh passes. Software QA is separate from the32 research requirements and measurement accuracy. See [resumption evidence](RESUMPTION_VERIFICATION.md) and [completion execution](COMPLETION_EXECUTION.md) for the executed scope. Current remaining-case ownership and shared-environment scheduling are in [QA resumption dispatch](QA_RESUMPTION_DISPATCH_20261206.md); no new result is credited by assigning a worker. Evidence working directory: `/Users/baobungbu/.gemini/antigravity-cli/brain/cb8bb1ef-7ce9-4066-b023-9f4c571d6100/scratch/qa-evidence-20261206/`. Synthetic account/data only; no production deployment or production writes. Raw logs/trees and large JSON receipts are retained as gzip with original uncompressed hashes in evidence/manifest.json.
 
-Lab execution: **236/277 applicable environment-case pairs**; **231/236 passed/executed**; failures5; blocked1; unexecuted41. NOT_SUPPORTED1. Execution rate 85.20%; pass rate among executed 97.88%. Physical cases are reported separately. See EVIDENCE_RECONCILIATION_REVIEW.md for reviewed captures and non-promotions.
+Lab execution: **237/277 applicable environment-case pairs**; **232/237 passed/executed**; failures5; blocked1; unexecuted40. NOT_SUPPORTED1. Execution rate 85.56%; pass rate among executed 97.89%. Physical cases are reported separately. See EVIDENCE_RECONCILIATION_REVIEW.md for reviewed captures and non-promotions.
 
 |ID|Case; steps|Expected|iOS|Android/host|
 |---|---|---|---|---|
@@ -54,7 +54,7 @@ Lab execution: **236/277 applicable environment-case pairs**; **231/236 passed/e
 |STATS-05|Chart exploration: Tap supported chart positions and change period|Chart/tooltip responds without crash|PASS (STATS05-IOS-{week,month,year}-chart-tap)|android: NOT_TESTED|
 |STATS-06|Personal records: Open records/trophy content after saves|Records use saved activity metrics|PASS (STATS06-IOS-personal-bests; HIST08-IOS-before-isar.json)|android: NOT_TESTED|
 |MAP-01|Live route: Record moving synthetic GPS route|Admitted route renders without duplicate chord|PASS (REC-W07-paused.png)|android: PASS (FIN-AND78..82; FIN-android-offline-running-*)|
-|MAP-02|Map styles: Select supported map styles and 3D toggle|Map responds and recording continues|NOT_TESTED|android: PASS (RESUME-AND29..31)|
+|MAP-02|Map styles: Select supported map styles and 3D toggle|Map responds and recording continues|PASS (IOSW1-map02-live-style-picker/live-streets/live-2d screenshots/fulltrees; IOSW1-small-map02-full-saved/style-picker/streets-saved/satellite-restored screenshots/fulltrees; IOSW1-map02-live-2d.tree SHA256 b9e081048834b49717f4f1775edddc60ce5aa21efe719aecba46ec3f7027d01d)|android: PASS (RESUME-AND29..31)|
 |MAP-03|Recenter: Pan away, press recenter|Current synthetic position returns to view|PASS (MAP03-IOS-panned-away; MAP03-IOS-recentered)|android: PASS (RESUME-AND32-recenter; RESUMPTION_VERIFICATION.md)|
 |MAP-04|Saved full map: Open Details route and full-screen map|Saved route renders; Back returns|PASS (MAP04-IOS-full-map; HIST06-IOS-details-charts-splits)|android: NOT_TESTED|
 |MAP-05|Route gaps: Interrupt GPS and recover during recording|Unsupported gap is not connected as credited distance|NOT_TESTED|android: NOT_TESTED|

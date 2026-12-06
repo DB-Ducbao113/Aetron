@@ -1156,6 +1156,12 @@
       "android"
     ],
     "results": {
+      "ios": {
+        "status": "PASS",
+        "build": "1.0.1(6120612), iOS primary EE14940A and isolated small FE4FB369",
+        "evidence": "IOSW1-map02-live-style-picker/live-streets/live-2d screenshots/fulltrees; IOSW1-small-map02-full-saved/style-picker/streets-saved/satellite-restored screenshots/fulltrees; IOSW1-map02-live-2d.tree SHA256 b9e081048834b49717f4f1775edddc60ce5aa21efe719aecba46ec3f7027d01d",
+        "note": "Native iOS primary Cycling recording retained an enabled Pause control and advancing live timer while Satellite→Streets and 3D→2D toggles responded. The live map's base tiles were unavailable/gray; a separately saved Cycling route on isolated small iOS displayed actual aerial imagery, then actual Clean Streets imagery while the same blue route endpoints stayed visible, and restored Satellite afterward. This combined scope accepts style selection and recording continuity, not a claim of full live map tile availability or GPS accuracy; MAP-06 and gap-credit checks remain independent."
+      },
       "android": {
         "status": "PASS",
         "evidence": "RESUME-AND29..31",
