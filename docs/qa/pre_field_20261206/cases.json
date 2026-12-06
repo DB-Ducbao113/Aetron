@@ -827,9 +827,9 @@
   {
     "id": "HIST-04",
     "area": "HIST",
-    "title": "Calendar range",
-    "steps": "Navigate calendar/range controls and empty dates",
-    "expected": "Correct selection and empty state",
+    "title": "History period ranges",
+    "steps": "Select implemented All/Week/Month/Year controls using dated fixtures, including an empty period",
+    "expected": "Correct period selection, eligible rows and empty state",
     "platforms": [
       "ios",
       "android"
@@ -858,7 +858,14 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "build": "1.0.1(6120609)",
+        "evidence": "HIST05-IOS-details-top; HIST06-IOS-details-charts-splits; HIST08-IOS-before-isar.json",
+        "note": "Cycling telemetry/single split render0.04km/36s/3.6kmh, agreeing with saved0.036212586626434km/36s/3.59331069060536kmh. Unsupported calories/stationary remain --. Scope one supported split, not a many-split chart."
+      }
+    }
   },
   {
     "id": "HIST-07",
@@ -983,7 +990,14 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "build": "1.0.1(6120609)",
+        "evidence": "STATS05-IOS-{week,month,year}-chart-tap",
+        "note": "Supported chart positions tapped and Week/Month/Year controls switch content without crash. Existing Sunday peak annotation renders. No distinct tooltip behavior was evidenced and no unsupported tooltip feature is claimed."
+      }
+    }
   },
   {
     "id": "STATS-06",
@@ -995,7 +1009,14 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "build": "1.0.1(6120609)",
+        "evidence": "STATS06-IOS-personal-bests; HIST08-IOS-before-isar.json",
+        "note": "Visible records match saved cohort: max distance0.248972km rounds0.2km; best average speed12.345209kmh yields4:52/km; longest duration190s\u21923m10s. Locked unsupported1K/5K/10K/half-marathon/calorie awards remain locked."
+      }
+    }
   },
   {
     "id": "MAP-01",
@@ -1057,6 +1078,12 @@
         "evidence": "RESUME-AND32-recenter; RESUMPTION_VERIFICATION.md",
         "note": "Actual map drag(500,800)\u2192(850,1050), then Center on my location; synthetic position centered again while recording continued.",
         "build": "1.0.1(6120606)"
+      },
+      "ios": {
+        "status": "PASS",
+        "build": "1.0.1(6120609)",
+        "evidence": "MAP03-IOS-panned-away; MAP03-IOS-recentered",
+        "note": "Actual panned map moves synthetic marker away; Recenter brings current marker back into view on prestart Record. Both screenshot and full tree inspected."
       }
     }
   },
@@ -1070,7 +1097,14 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "build": "1.0.1(6120609)",
+        "evidence": "MAP04-IOS-full-map; HIST06-IOS-details-charts-splits",
+        "note": "Saved Cycling full-route map with separated endpoints opens; later Details capture demonstrates return via Back. No claim that unsupported gaps are credited."
+      }
+    }
   },
   {
     "id": "MAP-05",
@@ -1094,7 +1128,14 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "android": {
+        "status": "PASS",
+        "build": "1.0.1(6120609)",
+        "evidence": "MAP06-AND-offline-tiles-live; MAP06-AND-offline-save-summary",
+        "note": "Network-unreachable live capture confirms unavailable service/tiles; Cycling remains usable and saves21s/0.01km afterward. Network was restored before finish; this case is map unavailability, not a claim that this save occurred offline."
+      }
+    }
   },
   {
     "id": "PROF-01",
@@ -1356,6 +1397,12 @@
         "evidence": "SET-20-theme-options; LIGHT-01..07",
         "note": "",
         "build": "2f1d6282 +b312d5ad /1.0.1(6120605)"
+      },
+      "android": {
+        "status": "PASS",
+        "build": "1.0.1(6120609)",
+        "evidence": "UI01-AND-{home,record,history,details,analytics,profile,settings}; UI02-AND-{home,record,history,details,analytics,profile,settings}",
+        "note": "Actual Dark\u2192Light changes palettes on all seven captured screens. Existing Android OS navigation overlap is separately a UI-01/UI-02 failure, not a failure to change theme."
       }
     }
   },
@@ -1377,10 +1424,10 @@
         "build": "0098f942 /1.0.1(6120601)"
       },
       "android": {
-        "status": "NOT_TESTED",
-        "evidence": "AND-SET04-imperial; AND-SET05-vietnamese",
-        "build": "0098f942 /1.0.1(6120601)",
-        "note": "Partial: preference selectors exercised. Full live/saved unit conversion or all core-screen localization still requires native UI verification."
+        "status": "PASS",
+        "build": "1.0.1(6120609)",
+        "evidence": "UI01-AND-details; SET03-AND-imperial-details; SET03-AND-imperial-live; SET03-AND-imperial-summary; SET03-AND-metric-restored",
+        "note": "Same Running18:44 record:74:38/km\u2192120:07/mi (1.609344 factor), duration1m1s unchanged; live and summary useMI, settings restoreMetric. Rounded distance labels alone are not treated as precise conversion proof."
       }
     }
   },
@@ -1396,10 +1443,10 @@
     ],
     "results": {
       "ios": {
-        "status": "NOT_TESTED",
-        "evidence": "SET-07-vietnamese; NOTIF-01-settings",
-        "note": "Partial: preference selectors exercised. Full live/saved unit conversion or all core-screen localization still requires native UI verification.",
-        "build": "0098f942 /1.0.1(6120601)"
+        "status": "PASS",
+        "build": "1.0.1(6120608/09)",
+        "evidence": "SET04-IOS-en-settings; SET04-IOS-vi-{settings,profile,home,history,analytics,analytics-month}; FIN-IOS138-record-selector-vi; SET04-IOS-en-restored",
+        "note": "Core Home/History/Analytics/Profile/Settings translate EN\u2192VI; previously retained6120608 VI Record selector supplies missing selector evidence;6120609 restoresEN. Scope combines identified builds6120608/09 without claiming a new VI Record execution."
       },
       "android": {
         "status": "NOT_TESTED",
@@ -1450,6 +1497,12 @@
         "evidence": "NOTIF-27..28; NOTIF-35-time-readback.tree",
         "build": "6120605",
         "note": "Reminder17:30 reopened as Hour17/Minute30; quiet20:00\u201308:00 persisted after leaving/reopening. Notification delivery itself unverified."
+      },
+      "android": {
+        "status": "PASS",
+        "build": "1.0.1(6120609)",
+        "evidence": "FIN-AND-SET11-reminders-0930; FIN-AND-SET11-reopened-0930; FIN-AND-SET06-reminders",
+        "note": "Enabled reminders show09:30, reopening modal retains hour09/minute30. Delivery unmeasured; direct minute keyboard entry remains separate SET-11 incomplete evidence."
       }
     }
   },
@@ -1652,7 +1705,20 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "build": "1.0.1(6120609)",
+        "evidence": "PERM05-IOS-walking-live-no-pedometer; PERM05-IOS-walking-summary",
+        "note": "Actual simulator Walking starts without native hardware steps; GPSGood/0.01km live and saved0.01km, steps unavailable--, calories unavailable. No hardware accuracy conclusion."
+      },
+      "android": {
+        "status": "PASS",
+        "build": "1.0.1(6120609)",
+        "evidence": "PERM05-AND-walking-live-no-pedometer; RECW04-AND-walking-summary",
+        "note": "AOSP emulator Walking starts with hardware counter unavailable, GPSGood and no fabricated steps; summary preserves unavailable native metrics. GPS distance stayed unsupported/zero in this trial; positive Android GPS activity exists in other cases."
+      }
+    }
   },
   {
     "id": "PERM-06",
@@ -2032,7 +2098,20 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "build": "1.0.1(6120609)",
+        "evidence": "UI01-IOS-{home,record,history,details,analytics,profile,settings}",
+        "note": "All seven native screenshot/tree pairs visually reviewed at default text scale. Core content/actions render; scrollable Details/Settings continue below viewport. Small-display/large-text/audible screen reader are separate, unverified cases."
+      },
+      "android": {
+        "status": "FAIL",
+        "build": "1.0.1(6120609)",
+        "evidence": "UI01-AND-{home,history,record,analytics,profile}",
+        "note": "Android three-button OS navigation strip overlaps bottom app-tab labels/actions at1080x2400. Native targets extend into system-navigation area; old runners capped taps at2245 as workaround. Independent screenshot/XML review confirms obscured essential labels. QA-012 confirmed; source correction/rebuilt native retest pending."
+      }
+    }
   },
   {
     "id": "UI-02",
@@ -2044,7 +2123,20 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "build": "1.0.1(6120609)",
+        "evidence": "UI02-IOS-{home,record,history,details,analytics,profile,settings}",
+        "note": "All seven native screenshot/tree pairs visually reviewed at default text scale. Core content/actions render; scrollable Details/Settings continue below viewport. Small-display/large-text/audible screen reader are separate, unverified cases."
+      },
+      "android": {
+        "status": "FAIL",
+        "build": "1.0.1(6120609)",
+        "evidence": "UI02-AND-{home,history,record,analytics,profile}",
+        "note": "Android three-button OS navigation strip overlaps bottom app-tab labels/actions at1080x2400. Native targets extend into system-navigation area; old runners capped taps at2245 as workaround. Independent screenshot/XML review confirms obscured essential labels. QA-012 confirmed; source correction/rebuilt native retest pending."
+      }
+    }
   },
   {
     "id": "UI-03",
@@ -2117,7 +2209,20 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "build": "1.0.1(6120609)",
+        "evidence": "UI07-IOS-running-unavailable-live; UI07-IOS-running-unavailable-summary",
+        "note": "Native Running live/summary shows unavailable pace, moving time, calories and native steps as --/dash. No physical-native movement accuracy is inferred."
+      },
+      "android": {
+        "status": "PASS",
+        "build": "1.0.1(6120609)",
+        "evidence": "RECR05-AND-running-rapid-controls; UI07-AND-running-unavailable-summary",
+        "note": "Native Running live pace/calories unavailable; saved summary uses -- for unsupported moving time/pace/energy/steps rather than measured zero."
+      }
+    }
   },
   {
     "id": "PERF-01",
@@ -2410,6 +2515,12 @@
         "evidence": "REC-W10-stop-confirm; REC-W11-interruption-return",
         "note": "Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.",
         "build": "0098f942 /1.0.1(6120601)"
+      },
+      "android": {
+        "status": "PASS",
+        "build": "1.0.1(6120609)",
+        "evidence": "RECW03-AND-stop-sheet; RECW03-AND-resumed-after-cancel",
+        "note": "Finish sheet at00:36 followed by Continue/Resume returns same Walking session at00:42; no new countdown/session displayed."
       }
     }
   },
@@ -2460,6 +2571,12 @@
         "evidence": "REC-W11-interruption-return",
         "note": "Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.",
         "build": "0098f942 /1.0.1(6120601)"
+      },
+      "android": {
+        "status": "PASS",
+        "build": "1.0.1(6120609)",
+        "evidence": "RECW05-AND-rapid-controls; RECW06-AND-walking-foreground",
+        "note": "Walking active00:18 before OS Home; foreground remains Walking at00:28 with GPSGood. Simulator lifecycle scope; no hardware background-retention claim."
       }
     }
   },
@@ -2766,6 +2883,12 @@
         "evidence": "RESUME-AND27..28; RESUME-AND-offline-reconnect-custody.json",
         "note": "Active Cycling\u2192OS Home\u2192foreground continued one session, observed elapsed00:03\u219200:17; exactly one saved UUID afterward. Emulator lifecycle only.",
         "build": "1.0.1(6120606)"
+      },
+      "ios": {
+        "status": "PASS",
+        "build": "1.0.1(6120609)",
+        "evidence": "RECC05-IOS-cycling-rapid-controls; RECC06-IOS-cycling-foreground-resumed; RECC07-IOS-cycling-summary",
+        "note": "OS Home/foreground returns same Cycling session; honest No distance status at00:14; subsequent one-session summary remains usable. No physical background sensor claim."
       }
     }
   },

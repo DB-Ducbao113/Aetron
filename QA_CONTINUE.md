@@ -1,3 +1,13 @@
+# Current continuation — reconciled 6 December 2026
+
+QA remains IN PROGRESS / PRE-FIELD NOT READY. Read docs/qa/pre_field_20261206/EVIDENCE_RECONCILIATION_REVIEW.md and cases.json before new execution. Relocated worktree verified at `/Users/baobungbu/.gemini/antigravity-cli/brain/cb8bb1ef-7ce9-4066-b023-9f4c571d6100/scratch/aetron-qa-worktree`; private evidence is its sibling `qa-evidence-20261206`. Cleanly integrated remote56656bb2; original ekf/uncommitted files preserved. No reset/clear/restore performed. Pre-continuation database/app snapshots retained privately.
+
+Independent existing-capture reconciliation adds19PASS and2confirmed Android UI FAIL pairs (QA-012 dock overlaps system buttons). Incomplete captures remain unexecuted; see report generator for actual counts/rates. QA-007 Android VI zero/short cohort, QA-010 direct minute keyboard entry and full QA-011 deletion custody still need native completion. QA-008/009 positive native counters cannot be produced by the simulator; host native-channel/real canonical controls and native lifecycle evidence retain separate scopes. Build6120610 from56656bb2 installed both platforms without clearing data; frozen artifacts/private provenance retained. Gateway/TLS/worker/driver and dedicated devices preserved. Android/iOS currently signed out/launcher at inventory. QA-001 priority refinement/evaluation active; no new sensor parameters accepted yet. Native Pedometer remains selected. Publish only research/adaptive-tracking and verify remote ancestry after every coherent checkpoint; no main/ekf/production actions.
+
+---
+
+Historical handoff follows; its older counts/paths/states are superseded above.
+
 # Aetron QA — điểm bàn giao để tiếp tục
 
 > **Đang tiếp tục sauf70251f0:**6120608đã cài cảhai runtime vàSE3. QA-007iOS đãnativePASS; AndroidENđúng,VIcònchờ. QA-010lỗiIMEkhiinsetđổi đãsửa source,16targeted/1157standardPASS/6SKIP/analyzer0/reviewAPPROVE. Chờ6120609retest. Xemcases.jsonvàCOMPLETION_EXECUTION.md; khôngdừngởcheckpoint. 

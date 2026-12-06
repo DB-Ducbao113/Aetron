@@ -1,8 +1,8 @@
 # Bug register
 
-Status: **IN PROGRESS; QA INCOMPLETE; PRE-FIELD GATE NOT PASSED**. Baseline0098f942, build1.0.1(6120601); corrected Debug QA build1.0.1(6120606), base8175aeaa plus source fingerprintf71588f0. iPhone17Pro/iOS26.5 simulatorEE14940A-27AF-432E-92BA-4B3A0DB5BF9C; Android35 arm64 emulator-5580. Trusted TLS Debug build1.0.1(6120607) at5736aefa preserves403 runtime source hashes and the same fingerprint; backend transport changes to trusted TLS18867. Per-case build identities distinguish executions.
+Status: **IN PROGRESS; QA INCOMPLETE; PRE-FIELD GATE NOT PASSED**. Baseline0098f942, build1.0.1(6120601); corrected Debug QA build1.0.1(6120606), base8175aeaa plus source fingerprintf71588f0. iPhone17Pro/iOS26.5 simulatorEE14940A-27AF-432E-92BA-4B3A0DB5BF9C; Android35 arm64 emulator-5580. Trusted TLS Debug build1.0.1(6120607) at5736aefa preserves403 runtime source hashes and the same fingerprint; backend transport changes to trusted TLS18867. Per-case build identities distinguish executions. Relocated QA environment verified;6120609 captures reconciled independently. Source56656bb2 rebuilt as6120610 on both platforms with data retained; per-case provenance in CONT-build-6120610-provenance.json.
 
-Only the present execution is counted. Historical research/simulator receipts are context, not fresh passes. Software QA is separate from the32 research requirements and measurement accuracy. See [resumption evidence](RESUMPTION_VERIFICATION.md) and [completion execution](COMPLETION_EXECUTION.md) for the executed scope. Evidence working directory: `/private/tmp/aetron-application-qa-evidence-20261206/`. Synthetic account/data only; no production deployment or production writes. Raw logs/trees and large JSON receipts are retained as gzip with original uncompressed hashes in evidence/manifest.json.
+Only the present execution is counted. Historical research/simulator receipts are context, not fresh passes. Software QA is separate from the32 research requirements and measurement accuracy. See [resumption evidence](RESUMPTION_VERIFICATION.md) and [completion execution](COMPLETION_EXECUTION.md) for the executed scope. Evidence working directory: `/Users/baobungbu/.gemini/antigravity-cli/brain/cb8bb1ef-7ce9-4066-b023-9f4c571d6100/scratch/qa-evidence-20261206/`. Synthetic account/data only; no production deployment or production writes. Raw logs/trees and large JSON receipts are retained as gzip with original uncompressed hashes in evidence/manifest.json.
 
 |ID|Severity / priority|Disposition|Platform/build|
 |---|---|---|---|
@@ -15,9 +15,20 @@ Only the present execution is counted. Historical research/simulator receipts ar
 |QA-007|Low / P3|CODE FIXED; native rebuild/retest pending|6120607 Analytics|
 |QA-008|High / P1|CODE FIXED; source review/real canonical controls PASS; native rebuild pending|Native distance event ordering|
 |QA-009|High / P1|CODE FIXED; source review/real canonical controls PASS; native rebuild pending|Resume duration/epoch ordering|
-|QA-010|Medium / P2|Source FIXED; native rebuilt retest pending|Android6120607/08; shared modal|
+|QA-010|Medium / P2|Source FIXED; direct-minute native evidence incomplete|Android6120607/08 →6120609|
+|QA-011|Medium / P2|Source FIXED; native retest pending|56656bb2 →6120610|
+|QA-012|Medium / P2|OPEN; reproduced Android dock overlap|6120609|
 
-Total9 defects: Critical0, Blocking0, High5, Medium2, Low2. Resolved/native verified:5; three corrections await the next native Debug build; QA-001 remains open without owner acceptance. Source review approval does not conclude the release gate.
+Total12 defects: Critical0, Blocking0, High5, Medium5, Low2. Five previously corrected/native-verified defects; six source corrections require completion of their platform-specific retests; QA-001 remains OPEN. Source review and host test approval do not conclude the release gate.
+
+## QA-011: repeated delete confirmation races navigation
+
+Medium/P2; source FIXED at56656bb2, independent host verification34PASS, standard1161PASS/6SKIP, analyzer0. See QA011_INDEPENDENT_VERIFICATION.md. Two queued confirmation callbacks could invoke deletion twice; the correction consumes dialog actions once and holds one flow through completion, protecting navigation after late responses and retaining failure retry. The historical capture named FIN-QA011-IOS-double-delete-black-screen actually shows usable History; it does not prove a black screen. Native rebuilt6120610 retests remain pending.
+
+## QA-012: Android app dock overlaps system navigation
+
+Medium/P2; OPEN/native baseline6120609. UI-01/UI-02 Android FAIL: actual1080x2400 three-button navigation covers bottom tab labels on Home/History/Record/Analytics/Profile. Evidence: UI01/02-AND screenshot/XML sets; independently reviewed in EVIDENCE_RECONCILIATION_REVIEW.md. Root cause: the common dock reduces the complete bottom inset using an iOS home-indicator formula on Android. Minimal correction keeps Android dock above its full system inset. Reproducing widget test fails before correction; source review and rebuilt native verification continue. No data corruption is claimed.
+
 
 ## QA-007: short saved workouts described as no workouts
 

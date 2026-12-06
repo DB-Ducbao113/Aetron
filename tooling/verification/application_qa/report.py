@@ -220,15 +220,17 @@ def render():
             if result['status'] in {'PASS','FAIL'}: assert result.get('evidence')
     s = summary(cases, ['ios','android','host'])
     identity = 'Baseline0098f942, build1.0.1(6120601); corrected Debug QA build1.0.1(6120606), base8175aeaa plus source fingerprintf71588f0. iPhone17Pro/iOS26.5 simulatorEE14940A-27AF-432E-92BA-4B3A0DB5BF9C; Android35 arm64 emulator-5580. Trusted TLS Debug build1.0.1(6120607) at5736aefa preserves403 runtime source hashes and the same fingerprint; backend transport changes to trusted TLS18867. Per-case build identities distinguish executions.'
+    identity += ' Relocated QA environment verified;6120609 captures reconciled independently. Source56656bb2 rebuilt as6120610 on both platforms with data retained; per-case provenance in CONT-build-6120610-provenance.json.'
     scope = ('Status: **IN PROGRESS; QA INCOMPLETE; PRE-FIELD GATE NOT PASSED**. '+identity+'\n\n'
              'Only the present execution is counted. Historical research/simulator receipts are context, not fresh passes. '
              'Software QA is separate from the32 research requirements and measurement accuracy. See [resumption evidence](RESUMPTION_VERIFICATION.md) and [completion execution](COMPLETION_EXECUTION.md) for the executed scope. '
-             'Evidence working directory: `/private/tmp/aetron-application-qa-evidence-20261206/`. '
+             'Evidence working directory: `/Users/baobungbu/.gemini/antigravity-cli/brain/cb8bb1ef-7ce9-4066-b023-9f4c571d6100/scratch/qa-evidence-20261206/`. '
              'Synthetic account/data only; no production deployment or production writes. Raw logs/trees and large JSON receipts are retained as gzip with original uncompressed hashes in evidence/manifest.json.\n\n')
     counts = (f"Lab execution: **{s['executed']}/{s['applicable']} applicable environment-case pairs**; "
               f"**{s['passed']}/{s['executed']} passed/executed**; failures{s['failed']}; blocked{s['blocked']}; "
               f"unexecuted{s['unexecuted']}. NOT_SUPPORTED{s['counts']['NOT_SUPPORTED']}. "
-              'Physical cases are reported separately.\n\n')
+              f"Execution rate {100*s['executed']/s['applicable']:.2f}%; pass rate among executed {100*s['passed']/s['executed']:.2f}%. "
+              'Physical cases are reported separately. See EVIDENCE_RECONCILIATION_REVIEW.md for reviewed captures and non-promotions.\n\n')
     screen_paths = sorted(p.relative_to(ROOT).as_posix() for p in (ROOT/'lib').rglob('*.dart')
                           if '/presentation/screens/' in p.as_posix() and
                           ('class ' in p.read_text()))
@@ -285,12 +287,13 @@ def render():
       'Profile, Settings light/dark, metric/imperial and English/Vietnamese selectors, notification denied state, Privacy/Terms, '
       'Walking ready/countdown/live/paused/stop/Summary. Runtime screenshots and accessibility trees retained. '
       'Resumed: profile persistence, Walking pause/background and kill/discard on both platforms; Android Cycling map style/recenter, GPS service loss/recovery and offline/cache/reconnect; iOS Week/Month/Year numeric/chart comparison on one synthetic day; Delete Account cancel and legal-document scrolling on both platforms. See RESUMPTION_VERIFICATION.md. '
-      'Pending: all counterpart screens, small-screen/large-text runtime checks, complete five-state coverage and screen-reader traversal. '
+      'Reviewed6120609: seven iOS light/dark screens pass; Android theme switching works but dock overlaps OS navigation (QA-012). Small-screen/large-text, incomplete five-state coverage and audible screen-reader traversal remain unverified. See EVIDENCE_RECONCILIATION_REVIEW.md. '
       'QA-002 live metric semantics corrected and retested in compact/expanded/paused iOS runtime; values, units and secondary notes retained. No audible VoiceOver/TalkBack traversal claim. See CORRECTION_VERIFICATION.md.\n')
     (OUT/'BUG_REGISTER.md').write_text('# Bug register\n\n'+scope+(OUT/'DEFECT_DETAILS.md').read_text())
     (OUT/'REGRESSION_TEST_REPORT.md').write_text('# Regression execution\n\n'+scope+
       '|Check|Actual result|Evidence|\n|---|---|---|\n'
-      '|Keyboard inset correction latest standard|1157 PASS /6 SKIP /0 FAIL; source candidate, native rebuild pending|FIN-qa010-flutter-standard.log; COMPLETION_EXECUTION.md|\n'
+      '|QA-011 source checkpoint latest standard|1161 PASS /6 SKIP /0 FAIL;34 relatedPASS; analyzer0; native6120610 retest pending|QA011_INDEPENDENT_VERIFICATION.md|\n'
+      '|Keyboard inset correction|1157 PASS /6 SKIP /0 FAIL; native direct-minute completion pending|FIN-qa010-flutter-standard.log; COMPLETION_EXECUTION.md|\n'
       '|Real-clock selected native controls|12 synthetic combinations;1 Flutter test PASS;13 real canonical checks PASS; analyzer0|FIN-native-custody-controls.json; FIN-native-controls-worker.log; FIN-qa009-analyze.log|\n'
       '|Strict historical WP14 baseline/candidate|Contract32PASS/6FAIL; future19PASS/2FAIL; service15PASS/2FAIL; identical failures on cleanf04 and candidate|FIN-qa009-baseline-contract.log; FIN-qa009-wp14-contract-pinned.log; FIN-qa009-wp14-baseline-comparison.json|\n'
       '|Resumed targeted verification|11 copied-Isar reads PASS; avatar security3 PASS; helper analyzer0; legacy output unchanged|RESUME-*-workouts.json; RESUME-*-raw.json; RESUME-legacy-snapshot.log; RESUME-avatar-security.log; RESUMPTION_VERIFICATION.md|\n'
