@@ -12,8 +12,23 @@ Only the present execution is counted. Historical research/simulator receipts ar
 |QA-004|High / P1|FIXED; both native recovery retests|6120604 →6120605|
 |QA-005|Medium / P2|FIXED; lifecycle regression and cold launches|6120604 →6120605|
 |QA-006|Low / P3|FIXED; both native History retests|6120605 →6120606|
+|QA-007|Low / P3|CODE FIXED; native rebuild/retest pending|6120607 Analytics|
+|QA-008|High / P1|CODE FIXED; source review/real canonical controls PASS; native rebuild pending|Native distance event ordering|
+|QA-009|High / P1|CODE FIXED; source review/real canonical controls PASS; native rebuild pending|Resume duration/epoch ordering|
 
-Total6 defects: Critical0, Blocking0, High3, Medium2, Low1. Open:1 High (QA-001); resolved:5. No owner acceptance of QA-001.
+Total9 defects: Critical0, Blocking0, High5, Medium2, Low2. Resolved/native verified:5; three corrections await the next native Debug build; QA-001 remains open without owner acceptance. Source review approval does not conclude the release gate.
+
+## QA-007: short saved workouts described as no workouts
+
+On6120607, register a disposable owner, save a short Running workout and open Analytics. Android0.06km/1session and iOS0km/1session both display “No workouts tracked yet”. FIN-AND94..97 and FIN-IOS95 establish the baseline. Root cause: the narrative tested total distance<0.1 rather than an empty workout list. The correction uses list emptiness and a session-only narrative when total distance is zero, avoiding a measured-zero claim when distance support is unavailable. Six EN/VI zero/short cases failed before the correction; two true-empty controls passed. All14 Analytics widget tests now pass. Native retest on the rebuilt artifact remains pending.
+
+## QA-008: native distance rejected after synchronous source controls
+
+The realistic-clock native adapter→service→Record fixture offered valid packets and positive scale, but distance stayed0 while steps advanced. Record captured receipt before updating state; its synchronous listener advanced the ledger control time, then distance credit reused the earlier receipt and failed the strict causal ordering guard. A frozen fixture clock had hidden that interval. The correction samples distance admission time after state/source reconciliation and uses it consistently for native authority and ledger credit. Original observation time, interval ownership, capture bounds, late-packet rejection and selected native algorithms remain intact. FIN-qa008-native-clock-red.log and FIN-qa008-before-fix.json retain the reproduced failure. Positive pre/post-pause distances and real canonical readback now pass; see NATIVE_TIMING_CORRECTIONS.md. Native build verification remains pending.
+
+## QA-009: resume stopwatch precedes active source epoch
+
+Real-time exports independently exposed canonical rejection: Walking/Android5803ms active exceeded the paused-epoch bound5801ms; a Cycling denied-counter record exceeded its bound by1ms. This also affects records without native distance, establishing a separate lifecycle defect. FIN-qa009-canonical-before-fix.json and FIN-qa009-canonical-red.log retain the10PASS/3FAIL worker run. Resume started its active stopwatch before preparation and the synchronous active-epoch transition. The correction opens the active state/ledger epoch before stopping the pause clock and starting the active clock. It neither clamps metrics nor weakens worker validation. A clock-read latency control and the strict canonical epoch assertion reproduced the failure; the corrected12 exports pass all13 real canonical checks. Native rebuilt-artifact verification remains pending.
 
 ## QA-001: injected false native reports receive workout credit
 

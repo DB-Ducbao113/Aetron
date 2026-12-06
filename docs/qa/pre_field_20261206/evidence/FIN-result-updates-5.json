@@ -1,0 +1,50 @@
+[
+  {
+    "id": "PERM-07",
+    "platform": "ios",
+    "status": "PASS",
+    "build": "1.0.1(6120607)",
+    "evidence": "FIN-IOS104..108; FIN-IOS104-camera-system.tree",
+    "note": "Actual camera permission denied through native prompt; retry produced blocked/Settings guidance without opening camera or altering saved avatar. iOS Photos revoke separately produced Full Access recovery guidance. Gallery success/limited authorization tracked separately."
+  },
+  {
+    "id": "PROF-08",
+    "platform": "ios",
+    "status": "PASS",
+    "build": "1.0.1(6120607)",
+    "evidence": "FIN-IOS104..108; FIN-IOS104-camera-system.tree",
+    "note": "Actual camera permission denied through native prompt; retry produced blocked/Settings guidance without opening camera or altering saved avatar. iOS Photos revoke separately produced Full Access recovery guidance. Gallery success/limited authorization tracked separately."
+  },
+  {
+    "id": "PERM-07",
+    "platform": "android",
+    "status": "PASS",
+    "build": "1.0.1(6120607)",
+    "evidence": "FIN-AND111..114",
+    "note": "Actual camera permission denied through native prompt; retry produced blocked/Settings guidance without opening camera or altering saved avatar. iOS Photos revoke separately produced Full Access recovery guidance. Gallery success/limited authorization tracked separately."
+  },
+  {
+    "id": "PROF-08",
+    "platform": "android",
+    "status": "PASS",
+    "build": "1.0.1(6120607)",
+    "evidence": "FIN-AND111..114",
+    "note": "Actual camera permission denied through native prompt; retry produced blocked/Settings guidance without opening camera or altering saved avatar. iOS Photos revoke separately produced Full Access recovery guidance. Gallery success/limited authorization tracked separately."
+  },
+  {
+    "id": "PERM-08",
+    "platform": "android",
+    "status": "PASS",
+    "build": "1.0.1(6120607)",
+    "evidence": "FIN-AND43..49; FIN-AND115..116; FIN-android-avatar-storage-custody.json",
+    "note": "Scoped system PhotoPicker explicitly limits access to selected photos; selected synthetic image uploaded/persisted, Cancel returned without mutation. App does not request broad library access on Android; full/limited/denied library grants are not supported branches of this implementation."
+  },
+  {
+    "id": "PERM-08",
+    "platform": "ios",
+    "status": "PASS",
+    "build": "1.0.1(6120607)",
+    "evidence": "FIN-IOS108..113; FIN-ios-limited-camera-authorization.json; FIN-ios-full-camera-authorization.json; FIN-IOS37..42",
+    "note": "Native Photos denied\u2192blocked Full Access guidance; actual Limited selection committed with TCC3\u2192Full photo access needed guidance and no upload; Full restoredTCC2 and earlier same-build native full-access JPEG upload/persistence proven. App intentionally requires full access, not limited-library upload."
+  }
+]

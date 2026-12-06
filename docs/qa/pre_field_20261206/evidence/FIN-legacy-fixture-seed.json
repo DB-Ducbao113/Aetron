@@ -1,0 +1,13 @@
+{
+  "scope": "Disposable newly registered QA owners only; flag seeded to exercise real native upgrade; user1 untouched",
+  "owners": [
+    {
+      "id": "20f35e43-9134-4e21-9e20-20a8aa87be4a",
+      "password_upgraded_v1": false
+    },
+    {
+      "id": "f7801421-2b22-48e6-bd4a-c8aec92c0667",
+      "password_upgraded_v1": false
+    }
+  ]
+}

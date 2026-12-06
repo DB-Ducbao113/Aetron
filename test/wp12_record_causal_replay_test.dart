@@ -1004,6 +1004,169 @@ void main() {
     });
   }
 
+  final nativeControlsOutput =
+      Platform.environment['AETRON_QA_NATIVE_CONTROLS_OUTPUT'];
+  {
+    testWidgets('QA selected native custody controls', (tester) async {
+      if (nativeControlsOutput != null) {
+        final outputFile = File(nativeControlsOutput);
+        if (outputFile.existsSync()) outputFile.deleteSync();
+      }
+      final controls = <_Row>[];
+      for (final mode in ['Walking', 'Running', 'Cycling']) {
+        for (final source in ['native', 'android']) {
+          for (final denied in [false, true]) {
+            final wallStart = tester.binding.clock.now();
+            Duration elapsed() =>
+                tester.binding.clock.now().difference(wallStart);
+            // Native adapter and service lifecycle boundaries use the ambient
+            // receipt clock. Advance real time alongside the fixture clock.
+            final nativeOrigin = DateTime.now().toUtc();
+            DateTime now() {
+              // Expose event-processing latency rather than making all state
+              // listener reads share an unrealistically frozen receipt.
+              sleep(const Duration(milliseconds: 1));
+              return DateTime.now().toUtc();
+            }
+
+            _Row count(int ms, int raw) => {
+              'kind': 'sensor_count',
+              'receipt_ms': ms,
+              'capture_ms': ms,
+              'source': source,
+              'raw': raw,
+              'native_cadence_sps': mode == 'Running' ? 2.8 : 2.0,
+              if (source == 'native') 'native_distance_m': (raw - 1000) * 0.75,
+            };
+            final entry = <String, dynamic>{
+              'id': 'W14-qa-control-$mode-$source-$denied',
+              'mode': mode,
+              'height_cm': 170.0,
+              'gender': 'male',
+              'real_steps': true,
+              'native_wire': true,
+              'native_permission_denied': denied,
+              'qa_native_real_clock': true,
+              'events': [
+                {'kind': 'start_gps', 'receipt_ms': 0},
+                {'kind': 'fixture_select_step_fallback', 'receipt_ms': 1},
+                count(100, 1000),
+                count(600, 1001),
+                count(1100, 1003),
+                count(1600, 1004),
+                count(2100, 1006),
+                count(2600, 1007),
+                {'kind': 'pause', 'receipt_ms': 2700},
+                count(2900, 1200),
+                {'kind': 'resume', 'receipt_ms': 3100},
+                count(3400, 1201),
+                count(3900, 1203),
+                count(4400, 1204),
+                count(4900, 1206),
+                count(5400, 1207),
+                count(5900, 1209),
+                {'kind': 'stop', 'receipt_ms': 6100},
+              ],
+            };
+            final result = await _replay(
+              tester,
+              entry,
+              nativeOrigin,
+              defaults,
+              now,
+              elapsed,
+            );
+            final observations = (result['observations'] as List).cast<_Row>();
+            if (nativeControlsOutput != null) {
+              File('$nativeControlsOutput.attempt.json').writeAsStringSync(
+                const JsonEncoder.withIndent('  ').convert({
+                  'id': entry['id'],
+                  'status': 'INCOMPLETE_HARNESS_DIAGNOSTIC',
+                  'result': result,
+                }),
+              );
+            }
+            _Row at(int ms) =>
+                observations.singleWhere((row) => row['receipt_ms'] == ms);
+            final expected = mode == 'Cycling' || denied ? 0 : 16;
+            expect(at(2600)['steps'], expected == 0 ? 0 : 7);
+            expect(at(2900)['steps'], at(2700)['steps']);
+            expect(at(2900)['distance_m'], at(2700)['distance_m']);
+            expect(at(3400)['steps'], expected == 0 ? 0 : 8);
+            expect(at(3400)['distance_m'], at(2700)['distance_m']);
+            expect(at(5900)['steps'], expected);
+            for (final row in observations.where(
+              (row) => row['kind'] == 'sensor_count',
+            )) {
+              expect(
+                row['actual_native_capture_us'],
+                lessThanOrEqualTo(row['record_receipt_us']),
+              );
+            }
+            if (expected > 0) {
+              expect(at(2600)['distance_m'], greaterThan(0));
+              expect(
+                at(5900)['distance_m'],
+                greaterThan(at(2600)['distance_m'] as num),
+              );
+              if (source == 'native') {
+                expect(at(5900)['distance_m'], closeTo(14 * 0.75, 1e-9));
+              }
+            }
+            final saved = (result['persisted'] as List).last as _Row;
+            expect(saved['steps'], expected);
+            expect(
+              saved['distance_km'],
+              (at(6100)['distance_m'] as num) / 1000,
+            );
+            if (expected == 0) {
+              expect(saved['distance_km'], 0);
+              expect(result['native_started'], isFalse);
+            }
+            expect(result['contract_failures'], isEmpty);
+            final snapshot =
+                (((result['worker_input'] as _Row)['workout']
+                            as _Row)['client_research_result_json']
+                        as _Row)['audit']
+                    as _Row;
+            final adaptive = snapshot['adaptive_tracking'] as _Row;
+            final pausedUs = (adaptive['epochs'] as List)
+                .cast<_Row>()
+                .fold<int>(
+                  0,
+                  (sum, epoch) =>
+                      sum +
+                      (epoch['paused'] == true
+                          ? (epoch['end_us'] as int) -
+                                (epoch['start_us'] as int)
+                          : 0),
+                );
+            expect(
+              adaptive['elapsed_active_ms'],
+              lessThanOrEqualTo(
+                ((adaptive['end_us'] as int) - pausedUs) ~/ 1000,
+              ),
+            );
+            controls.add({
+              'id': entry['id'],
+              'clock_scope':
+                  'Real receipt clock and fixture clock advance together; native capture uses actual receipt time.',
+              'evidence_scope':
+                  'Synthetic native channel through selected adapter/service/Record; not physical anti-shake.',
+              'expected_final_steps': expected,
+              'result': result,
+            });
+          }
+        }
+      }
+      if (nativeControlsOutput != null) {
+        File(nativeControlsOutput).writeAsStringSync(
+          const JsonEncoder.withIndent('  ').convert(controls),
+        );
+      }
+    });
+  }
+
   final results = <_Row>[];
   for (final entry in cases) {
     testWidgets(entry['id'] as String, (tester) async {
@@ -1265,6 +1428,7 @@ Future<_Row> _replay(
       ? _StepTransport(
           rawOak: entry['raw_oak'] == true,
           nativeWire: entry['native_wire'] == true,
+          permissionGranted: entry['native_permission_denied'] != true,
         )
       : null;
   final remote = _NoRemote();
@@ -1294,7 +1458,9 @@ Future<_Row> _replay(
       stepTrackingServiceProvider.overrideWithValue(sensors?.service ?? steps),
       workoutRecordingClockProvider.overrideWithValue((
         now: now,
-        stopwatch: tester.binding.clock.stopwatch,
+        stopwatch: entry['qa_native_real_clock'] == true
+            ? Stopwatch.new
+            : tester.binding.clock.stopwatch,
       )),
       iodAcquisitionServiceProvider.overrideWithValue(iod),
       iodStorageProvider.overrideWithValue(_IodMemory()),
@@ -1353,9 +1519,16 @@ Future<_Row> _replay(
   try {
     for (final event in events) {
       final receipt = event['receipt_ms'] as int;
+      if (entry['qa_native_real_clock'] == true) {
+        final advance = Duration(milliseconds: receipt) - elapsed();
+        if (advance > Duration.zero) {
+          await tester.runAsync(() => Future<void>.delayed(advance));
+        }
+      }
       await tester.pump(Duration(milliseconds: receipt) - elapsed());
       final kind = event['kind'] as String;
       final capture = event['capture_ms'] as int?;
+      DateTime? nativePacketCapture;
       final stateBefore = container.read(workoutSessionProvider);
       final routeBefore = stateBefore.routePoints.length;
       final recoveryBefore = coordinator.recoveries;
@@ -1394,7 +1567,9 @@ Future<_Row> _replay(
                 : null,
           );
           await tester.pump(Duration.zero);
-          if (sensors?.nativeWire == true && activity != 'Cycling') {
+          if (sensors?.nativeWire == true &&
+              activity != 'Cycling' &&
+              entry['native_permission_denied'] != true) {
             for (var turn = 0; turn < 20 && !sensors!.nativeStarted; turn++) {
               await tester.pump(Duration.zero);
             }
@@ -1412,9 +1587,12 @@ Future<_Row> _replay(
           }
           expect(locations.fixes.hasListener, !locations.failStartup);
         case 'sensor_count':
+          nativePacketCapture = entry['qa_native_real_clock'] == true
+              ? DateTime.now().toUtc()
+              : stamp(capture!);
           sensors!.publishCount(
             event['raw'] as int,
-            stamp(capture!),
+            nativePacketCapture,
             now(),
             source: event['source'] == null
                 ? StepSensorSource.mock
@@ -1699,6 +1877,13 @@ Future<_Row> _replay(
       observed.add({
         'receipt_ms': receipt,
         'capture_ms': capture,
+        if (entry['qa_native_real_clock'] == true &&
+            nativePacketCapture != null)
+          'actual_native_capture_us': nativePacketCapture
+              .difference(origin)
+              .inMicroseconds,
+        if (entry['qa_native_real_clock'] == true)
+          'record_receipt_us': now().difference(origin).inMicroseconds,
         'kind': kind,
         'source': state.recordingSource,
         'environment': state.environmentHint,
@@ -1776,6 +1961,8 @@ Future<_Row> _replay(
       expect(xu.stepsCount, 5);
     }
     return {
+      if (entry['qa_native_real_clock'] == true)
+        'native_started': sensors?.nativeStarted,
       if ((sensors == null || entry['native_wire'] == true) &&
           (isContract ||
               (entry['id'] as String).startsWith('W05-') ||
@@ -1846,15 +2033,24 @@ class _StepTransport {
   int handoffSteps = 0;
   _Row? lastUpdate;
 
-  _StepTransport({required this.rawOak, this.nativeWire = false}) {
+  _StepTransport({
+    required this.rawOak,
+    this.nativeWire = false,
+    bool permissionGranted = true,
+  }) {
     if (nativeWire) {
       final messenger =
           TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
       messenger.setMockMethodCallHandler(
         const MethodChannel('flutter.baseflow.com/permissions/methods'),
         (call) async => call.method == 'requestPermissions'
-            ? {for (final id in call.arguments as List) id: 1}
-            : 1,
+            ? {
+                for (final id in call.arguments as List)
+                  id: permissionGranted ? 1 : 0,
+              }
+            : permissionGranted
+            ? 1
+            : 0,
       );
       messenger.setMockMethodCallHandler(
         const MethodChannel('com.aetron.app/step_sensor'),
@@ -1863,7 +2059,7 @@ class _StepTransport {
           return switch (call.method) {
             'checkStatus' => {
               'isAvailable': true,
-              'hasPermission': true,
+              'hasPermission': permissionGranted,
               'isCadenceAvailable': true,
               'isDistanceAvailable': true,
             },

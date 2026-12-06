@@ -1,5 +1,9 @@
 # Independent native characterization review
 
+## Completion corrections — QA-007/008/009
+
+Independent reviewer qa_increment_review returned APPROVE for the scoped Analytics, Record lifecycle and QA harness changes. Initial REQUEST CHANGES correctly found mixed fixture/native clocks and vacuous0distance assertions. Real clocks with positive distance then exposed QA-008 and the canonical resume bound QA-009; both were fixed without relaxing guards. Final review independently ran canonical13PASS, reconciled standard1156PASS/6SKIP and analyzer0, and approved the source/ownership ordering. The reviewer independently confirmed identical baseline/candidate strictWP14 failures: contract32PASS/6FAIL, future19PASS/2FAIL, service15PASS/2FAIL. These failures and all release/scientific limitations remain open; approval does not claim native rebuilt-artifact or physical verification.
+
 Final scoped verdict: APPROVE (2026-12-06). Fresh-context reviewer inspected the final test diff,16-case artifact,33-pass Flutter log and17-pass worker log; did not edit or publish.
 
 Earlier REQUEST CHANGES findings were addressed: real native adapter/service ingress; eligible170cm male Walking and168spm Running inputs; synthetic-counter retention named explicitly; actual worker computation with complete adaptive snapshot and coverage comparison; warmed stationary-GPS case; dual-clock scope declared; native cancellation drained before channel mock removal; unused capture adapter disposed.

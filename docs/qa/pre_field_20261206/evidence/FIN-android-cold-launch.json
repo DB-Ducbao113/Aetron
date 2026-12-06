@@ -1,0 +1,11 @@
+{
+  "platform": "android",
+  "build": "6120607 Debug",
+  "samples_seconds": [
+    8.495392624754459,
+    8.733030708972365,
+    2.5647875000722706
+  ],
+  "definition": "ADB launch request until Home and History accessibility controls present; includes driver/poll overhead; upper bound, not release startup benchmark",
+  "repetitions": 3
+}

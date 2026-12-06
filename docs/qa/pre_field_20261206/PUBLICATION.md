@@ -1,5 +1,7 @@
 # Published QA checkpoints
 
+- Source correction/application follow-up continues afterf04be50be497d15ffd3540df4e80034e2f3adb78:35additionalPASS pairs;196/275executed. QA-007/008/009code corrections, red/green evidence,1156standardFlutterPASS/6SKIP, analyzer0,12real-clock native controls/13realcanonicalPASS and scoped independent reviewAPPROVE are recorded in NATIVE_TIMING_CORRECTIONS.md. Native rebuilt-artifact retest and remaining QA continue after publication. Strict historicalWP14 baseline/candidate failures are retained:32/6,19/2,15/2 PASS/FAIL. No release/scientific acceptance is implied.
+
 - Completion execution continues after5736aefaf55478e1b0dad9368e1d3d581c69d058. This checkpoint adds24 native PASS pairs and resolves both HTTP-avatar fixture blockers through a trusted TLS Debug build with unchanged runtime sources. See COMPLETION_EXECUTION.md;159/273 laboratory pairs executed,157PASS/2FAIL. Publication does not conclude QA or authorize release.
 
 - Baseline QA/native characterization: [d5ad2ecf](https://github.com/DB-Ducbao113/Aetron/commit/d5ad2ecf3983749679f71d66095db81b9ba9c4fb).

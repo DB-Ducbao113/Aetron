@@ -290,6 +290,9 @@ def render():
     (OUT/'BUG_REGISTER.md').write_text('# Bug register\n\n'+scope+(OUT/'DEFECT_DETAILS.md').read_text())
     (OUT/'REGRESSION_TEST_REPORT.md').write_text('# Regression execution\n\n'+scope+
       '|Check|Actual result|Evidence|\n|---|---|---|\n'
+      '|Receipt/Resume corrections latest standard|1156 PASS /6 SKIP /0 FAIL; source candidate, native rebuild pending|FIN-qa009-flutter-standard.log; NATIVE_TIMING_CORRECTIONS.md|\n'
+      '|Real-clock selected native controls|12 synthetic combinations;1 Flutter test PASS;13 real canonical checks PASS; analyzer0|FIN-native-custody-controls.json; FIN-native-controls-worker.log; FIN-qa009-analyze.log|\n'
+      '|Strict historical WP14 baseline/candidate|Contract32PASS/6FAIL; future19PASS/2FAIL; service15PASS/2FAIL; identical failures on cleanf04 and candidate|FIN-qa009-baseline-contract.log; FIN-qa009-wp14-contract-pinned.log; FIN-qa009-wp14-baseline-comparison.json|\n'
       '|Resumed targeted verification|11 copied-Isar reads PASS; avatar security3 PASS; helper analyzer0; legacy output unchanged|RESUME-*-workouts.json; RESUME-*-raw.json; RESUME-legacy-snapshot.log; RESUME-avatar-security.log; RESUMPTION_VERIFICATION.md|\n'
       '|All Flutter, including external-data|1130 PASS /25 SKIP /27 FAIL; exit1|logs/flutter-baseline.log; automated-baseline-failures.json|\n'
       '|Standard Flutter excluding declared external-data|1129 PASS /6 SKIP /0 FAIL; exit0|logs/flutter-standard-baseline.log|\n'
@@ -325,7 +328,7 @@ def render():
       'Physical pilot must independently measure sitting/standing/rhythmic/random shaking/tapping/repositioning, indoor loss and outdoor stationary GPS, '
       'Walking/Running/treadmill controls, pause/resume/recovery/Cycling isolation, false steps/min, false distance, failure-trial percentage, '
       'genuine count error, valid retention and canonical consistency on iPhone and Android. '
-      'Benchmark/runtime freeze updates are required if a correction changes tracking behavior; no such correction is claimed here.\n')
+      'Record receipt/Resume timing corrections are separately documented with a candidate source fingerprint, affected endpoint reverification and pending rebuilt-native checks in NATIVE_TIMING_CORRECTIONS.md. Selected method families and historical scientific/physical limits remain preserved.\n')
     for p in OUT.glob('*.md'):
         p.write_text(p.read_text().rstrip()+'\n')
     print(json.dumps({'cases':len(cases),'lab':s},default=dict))

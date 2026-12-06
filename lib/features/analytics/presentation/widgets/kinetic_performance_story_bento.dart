@@ -82,7 +82,7 @@ class KineticPerformanceStoryBento extends StatelessWidget {
     final String storyBody;
     final int sessionCount = workouts.length;
 
-    if (currentDistanceKm < 0.1) {
+    if (workouts.isEmpty) {
       storyHeadline = isVi
           ? 'Bắt đầu tuần mới tràn đầy năng lượng'
           : 'Ready for your next milestone';
@@ -107,9 +107,15 @@ class KineticPerformanceStoryBento extends StatelessWidget {
       storyHeadline = isVi
           ? 'Tiếp tục tích lũy quãng đường bền vững'
           : 'Consistent progress building up';
-      storyBody = isVi
-          ? 'Đã tích lũy ${displayDistance.toStringAsFixed(1)} $distanceUnit qua $sessionCount buổi tập hiệu quả.'
-          : 'Accumulated ${displayDistance.toStringAsFixed(1)} $distanceUnit across $sessionCount structured sessions.';
+      if (currentDistanceKm == 0) {
+        storyBody = isVi
+            ? 'Giai đoạn này đã ghi nhận $sessionCount buổi tập.'
+            : 'Sessions recorded in this timeframe: $sessionCount.';
+      } else {
+        storyBody = isVi
+            ? 'Đã tích lũy ${displayDistance.toStringAsFixed(1)} $distanceUnit qua $sessionCount buổi tập hiệu quả.'
+            : 'Accumulated ${displayDistance.toStringAsFixed(1)} $distanceUnit across $sessionCount structured sessions.';
+      }
     }
 
     return KineticCard(

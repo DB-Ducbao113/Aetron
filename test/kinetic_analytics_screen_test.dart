@@ -96,6 +96,61 @@ void main() {
   });
 
   group('Kinetic Performance Story Bento Tests', () {
+    for (final isVi in [false, true]) {
+      final emptyMessage = isVi
+          ? 'Chưa ghi nhận hoạt động trong giai đoạn này. Hãy chọn một môn tập và bắt đầu ngay hôm nay!'
+          : 'No workouts tracked yet in this timeframe. Pick a sport and lace up!';
+      for (final distance in [0.0, 0.06, 0.099]) {
+        testWidgets(
+          'saved short activity $distance keeps its narrative ($isVi)',
+          (tester) async {
+            await tester.pumpWidget(
+              buildTestable(
+                KineticPerformanceStoryBento(
+                  workouts: [mockWorkouts.first.copyWith(distanceKm: distance)],
+                  period: TimePeriod.week,
+                  currentDistanceKm: distance,
+                  previousDistanceKm: 0,
+                  useMetricUnits: true,
+                  isVi: isVi,
+                ),
+              ),
+            );
+            expect(find.text(emptyMessage), findsNothing);
+            expect(
+              find.textContaining(
+                distance == 0
+                    ? (isVi
+                          ? 'Giai đoạn này đã ghi nhận 1 buổi tập.'
+                          : 'Sessions recorded in this timeframe: 1.')
+                    : (isVi
+                          ? 'qua 1 buổi tập hiệu quả.'
+                          : 'across 1 structured sessions.'),
+              ),
+              findsOneWidget,
+            );
+          },
+        );
+      }
+      testWidgets('empty activity narrative is retained ($isVi)', (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          buildTestable(
+            KineticPerformanceStoryBento(
+              workouts: const [],
+              period: TimePeriod.week,
+              currentDistanceKm: 0,
+              previousDistanceKm: 0,
+              useMetricUnits: true,
+              isVi: isVi,
+            ),
+          ),
+        );
+        expect(find.text(emptyMessage), findsOneWidget);
+      });
+    }
+
     testWidgets(
       'renders dynamic narrative and 7-day slender bars with peak day',
       (tester) async {

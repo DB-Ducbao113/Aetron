@@ -1,0 +1,7 @@
+{
+  "authorization_rows": [
+    "kTCCServiceCamera|0",
+    "kTCCServicePhotos|3"
+  ],
+  "meaning": "Photos3=limited, Camera0=denied; actual native selection, no permission checks bypassed"
+}

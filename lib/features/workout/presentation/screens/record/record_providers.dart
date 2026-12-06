@@ -915,8 +915,6 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       return;
     }
     _cancelPauseAutoStopCountdown();
-    _pauseStopwatch.stop();
-    _stopwatch.start();
     _nativeDistanceAuthority.resume(_clock.now());
     final stepService = _ref.read(stepTrackingServiceProvider);
     _sensorController.resumeStepTracking(stepService);
@@ -936,6 +934,9 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     _resumedAt = _clock.now();
     _lastOakActivityAt = _oakQuietSince = null;
     state = _sessionLifecycle.resume(state);
+    // The ledger must open the active epoch before its duration clock runs.
+    _pauseStopwatch.stop();
+    _stopwatch.start();
     _refreshIndoorWatchdog();
     _syncLiveActivityState();
   }
@@ -2068,6 +2069,9 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
 
     _reconcileDistanceSource();
 
+    // State listeners above may advance the ledger's source-control clock.
+    // Admit distance after those controls, preserving their causal ordering.
+    final distanceReceipt = _clock.now();
     if (!requiresGps || state.gpsFallbackActive) {
       if (delta > 0) _lastStepTime = receipt;
       final nativeDistanceMeters = _nativeDistanceAuthority.accept(
@@ -2075,7 +2079,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
         lane: state.recordingSource,
         activityType: state.activityType,
         active: true,
-        receivedAt: receipt,
+        receivedAt: distanceReceipt,
         metersPerStep: _pedestrianStepMeters,
       );
       if (nativeDistanceMeters != null) {
@@ -2090,7 +2094,9 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
                   startUs: start.difference(origin).inMicroseconds,
                   endUs: update.capturedAt!.difference(origin).inMicroseconds,
                   meters: nativeDistanceMeters,
-                  receivedAtUs: receipt.difference(origin).inMicroseconds,
+                  receivedAtUs: distanceReceipt
+                      .difference(origin)
+                      .inMicroseconds,
                 ))) {
           if (nativeDistanceMeters > 0) _lastStepTime = receipt;
           _applyIndoorNativeDistance(nativeDistanceMeters);
@@ -2102,7 +2108,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
         lane: state.recordingSource,
         activityType: state.activityType,
         active: true,
-        receivedAt: receipt,
+        receivedAt: distanceReceipt,
       );
     }
   }

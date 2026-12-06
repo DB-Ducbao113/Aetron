@@ -4,7 +4,7 @@ Status: **IN PROGRESS; QA INCOMPLETE; PRE-FIELD GATE NOT PASSED**. Baseline0098f
 
 Only the present execution is counted. Historical research/simulator receipts are context, not fresh passes. Software QA is separate from the32 research requirements and measurement accuracy. See [resumption evidence](RESUMPTION_VERIFICATION.md) and [completion execution](COMPLETION_EXECUTION.md) for the executed scope. Evidence working directory: `/private/tmp/aetron-application-qa-evidence-20261206/`. Synthetic account/data only; no production deployment or production writes. Raw logs/trees and large JSON receipts are retained as gzip with original uncompressed hashes in evidence/manifest.json.
 
-Lab execution: **159/273 applicable environment-case pairs**; **157/159 passed/executed**; failures2; blocked1; unexecuted114. NOT_SUPPORTED1. Physical cases are reported separately.
+Lab execution: **196/275 applicable environment-case pairs**; **192/196 passed/executed**; failures4; blocked2; unexecuted79. NOT_SUPPORTED1. Physical cases are reported separately.
 
 Only ios/android UI entries with action/tree/screenshot evidence are manual-style application tests. Host replay, SQL, HTTP and automated widget checks retain their separate layers. Native system-prompt acceptance may be performed by XCTest’s default interruption handler; the actual chosen button must be recorded.
 
@@ -26,6 +26,12 @@ Only ios/android UI entries with action/tree/screenshot evidence are manual-styl
 |AUTH-07|android|PASS|FIN-AND07..09|Existing user1 registration rejected as already registered; original account/profile/workouts preserved.|
 |AUTH-08|ios|PASS|FIN-IOS19-current; FIN-new-registration-receipt.json|Real Supabase signup of disposable account reached onboarding; local QA autoconfirm is fixture-only.|
 |AUTH-08|android|PASS|FIN-AND11-registered-settled; FIN-new-registration-receipt.json|Real Supabase signup of disposable account reached onboarding; local QA autoconfirm is fixture-only.|
+|AUTH-09|ios|PASS|FIN-IOS97..98|Empty and malformed recovery emails rejected in native form.|
+|AUTH-09|android|PASS|FIN-AND106..107|Empty and malformed recovery emails rejected in native form.|
+|AUTH-10|ios|PASS|FIN-IOS99-recovery-outage|Valid synthetic .invalid recovery address during controlled503 produced error and enabled retry; no false success. Outage removed afterward; real delivery is not claimed.|
+|AUTH-10|android|PASS|FIN-AND108-recovery-outage|Valid synthetic .invalid recovery address during controlled503 produced error and enabled retry; no false success. Outage removed afterward; real delivery is not claimed.|
+|AUTH-11|ios|PASS|FIN-IOS90..94; FIN-legacy-fixture-seed.json|Only disposable owner metadata seeded to require upgrade. Native mandatory screen blocked Home; weak/mismatched inputs rejected; strong update signed out; fresh new-password login returned own profile/workout. Original user1 untouched.|
+|AUTH-11|android|PASS|FIN-AND101..104; FIN-legacy-fixture-seed.json|Only disposable owner metadata seeded to require upgrade. Native mandatory screen blocked Home; weak/mismatched inputs rejected; strong update signed out; fresh new-password login returned own profile/workout. Original user1 untouched.|
 |AUTH-12|ios|PASS|AUTH-UPDATE02..07; password-restore-verification.json||
 |AUTH-12|android|PASS|FIN-AND31..37|Disposable account: weak/mismatched inputs rejected, valid password update succeeded; after logout/process restart old password rejected and new password signed in. Original user1 password untouched.|
 |AUTH-13|ios|PASS|AUTH-LOGOUT05..06||
@@ -34,6 +40,8 @@ Only ios/android UI entries with action/tree/screenshot evidence are manual-styl
 |AUTH-14|android|PASS|FIN-AND34..37; FIN-profile-and-isolation-receipt.json|Disposable account logout, force-stop/relaunch remained signed out; fresh login returned its own saved profile and empty-workout Home. A→B→A saved-workout isolation remains DATA-06 scope.|
 |AUTH-15|ios|PASS|RESUME-IOS43..44; RESUME-IOS51..52; RESUME-backend-after.json|Actual Delete Account dialog opened and Cancel selected; own account and workouts retained after restart. Confirmed deletion of a disposable account remains a separate unexecuted case.|
 |AUTH-15|android|PASS|RESUME-AND45..48; RESUME-backend-after.json|Actual Delete Account dialog opened and Cancel selected; own account and workouts retained after restart. Confirmed deletion of a disposable account remains a separate unexecuted case.|
+|AUTH-17|ios|PASS|FIN-IOS100..103; FIN-IOS102-google-system.tree|Real iOS Google web authentication consent alert observed; explicit native Hủy/Cancel returned to enabled signed-out form without account creation.|
+|AUTH-17|android|BLOCKED|FIN-AND109-google-open; FIN-android-google-capability.json|Google button returns recoverable error on this AOSP image without Google Play Services. No native chooser opened, so cancellation is blocked by fixture capability.|
 |ONB-01|ios|PASS|ONB-01-welcome; ONB-02-welcome; ONB-03-welcome; ONB-04-welcome|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
 |ONB-01|android|PASS|FIN-AND11..15|All four distinct welcome pages observed, including Get started.|
 |ONB-02|android|PASS|FIN-AND12..16|Back restored page1, then later Back/Next and Skip reached athlete setup once.|
@@ -45,15 +53,21 @@ Only ios/android UI entries with action/tree/screenshot evidence are manual-styl
 |ONB-05|android|PASS|FIN-AND21-profile-required|Blank weight/height/age each reported as required.|
 |ONB-06|ios|PASS|FIN-IOS27..29; FIN-profile-and-isolation-receipt.json|Verified actual input29kg/99cm/9years and301kg/251cm/121years; all outside-bound values rejected. Valid70kg/170cm/30years then persisted.|
 |ONB-06|android|PASS|FIN-AND23..25; FIN-profile-and-isolation-receipt.json|Verified actual input29kg/99cm/9years and301kg/251cm/121years; all outside-bound values rejected. Valid70kg/170cm/30years then persisted.|
+|ONB-07|ios|PASS|FIN-IOS58..62|Shared profile setup component exercised through edit: actual saved154.3lb and7ft7in persisted on reopen and converted to70.0kg/231.1cm. Harness targeted the first height column twice; actual7ft7in, not intended5ft7in, is the verified valid input. Restored70kg/170cm afterward. No initial-onboarding Back/Skip coverage inferred.|
+|ONB-07|android|PASS|FIN-AND70..75|Shared profile setup component exercised through edit: actual saved154.3lb and7ft7in persisted on reopen and converted to70.0kg/231.1cm. Harness targeted the first height column twice; actual7ft7in, not intended5ft7in, is the verified valid input. Restored70kg/170cm afterward. No initial-onboarding Back/Skip coverage inferred.|
 |ONB-08|ios|PASS|HOME-01-empty; service.jsonl|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
 |ONB-08|android|PASS|FIN-AND25..29; FIN-profile-and-isolation-receipt.json|Male70kg/170cm/age30 saved; Home displays Aetron QA Android and backend matches.|
 |NAV-01|ios|PASS|HOME-01-empty|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
 |NAV-01|android|PASS|FIN-AND26-new-home|Fresh disposable account: weekly0.0km,0% and no recent activities; no original-owner records.|
 |NAV-02|ios|PASS|HOME-01-empty; HIST-01-empty; REC-01-activity; STATS-01-empty; PROF-01-overview|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
 |NAV-02|android|PASS|AND-HIST01-synced; AND-STATS01-week; AND-PROF01-overview; AND-REC01-activity; AND-PERM02-location-denied|Actual ADB UI interaction on Android35 arm64 emulator; screenshots/XML retained.|
+|NAV-03|ios|PASS|FIN-IOS63..66|Native Running plans/Guide displayed Couch to5K18-step timeline, target pace/cadence/duration; Start program now opened Running Record with Warm up walk STEP1/18 and target10:00–12:00/km. Program starts recording directly.|
+|NAV-03|android|PASS|FIN-AND76..78|Native Running plans/Guide displayed Couch to5K18-step timeline, target pace/cadence/duration; Start program now opened Running Record with Warm up walk STEP1/18 and target10:00–12:00/km. Program starts recording directly.|
 |NAV-04|ios|PASS|GOAL-01-open||
+|NAV-04|android|PASS|FIN-AND52..53|Home Adjust opened the existing Fitness Goals editor.|
 |NAV-05|ios|PASS|ACH-01..03||
 |NAV-06|ios|PASS|NOTIF-20-current||
+|NAV-06|android|PASS|FIN-AND117-notifications-settings|Home Notifications opened actual Notifications screen, reporting missing system permission with Enable recovery; grant/deny and scheduling tracked separately.|
 |HIST-01|ios|PASS|HIST-01-empty|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
 |HIST-01|android|PASS|FIN-AND27-new-empty-history|Fresh disposable account History empty while original owner retains12workouts.|
 |HIST-02|ios|PASS|HIST-21-list; AND-HIST20..22|All implemented activity types observed; no claim every backend row immediately refreshes retained tabs.|
@@ -67,6 +81,7 @@ Only ios/android UI entries with action/tree/screenshot evidence are manual-styl
 |STATS-03|ios|PASS|RESUME-IOS26-stats-month; RESUME-IOS28-stats-telemetry; RESUME-stats-oracle.json|Single-day synthetic cohort:11 finalized sessions,1.752099232km→1.8km; exact elapsed1311753ms→21m51s;11workouts/ unavailable calories and Sunday chart agree. Multi-date period boundaries are not covered by this execution.|
 |STATS-04|ios|PASS|RESUME-IOS27-stats-year; RESUME-IOS28-stats-telemetry; RESUME-stats-oracle.json|Single-day synthetic cohort:11 finalized sessions,1.752099232km→1.8km; exact elapsed1311753ms→21m51s;11workouts/ unavailable calories and Sunday chart agree. Multi-date period boundaries are not covered by this execution.|
 |MAP-01|ios|PASS|REC-W07-paused.png|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
+|MAP-01|android|PASS|FIN-AND78..82; FIN-android-offline-running-*|Synthetic3.2m/s native GPS admitted positive Running distance and local rawroute. Functional route only, no hardware accuracy.|
 |MAP-02|android|PASS|RESUME-AND29..31|Actual Satellite→Clean street map and3D/2D toggle; recording remained live. Tile availability and physical rendering performance are separate.|
 |MAP-03|android|PASS|RESUME-AND32-recenter; RESUMPTION_VERIFICATION.md|Actual map drag(500,800)→(850,1050), then Center on my location; synthetic position centered again while recording continued.|
 |PROF-01|ios|PASS|PROF-01-overview|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
@@ -74,10 +89,16 @@ Only ios/android UI entries with action/tree/screenshot evidence are manual-styl
 |PROF-02|ios|PASS|RESUME-IOS05..11; RESUME-pause-profile-verification.json|Actual native edit70→72kg, save, cold relaunch, reopen72; restore70kg. No biometric algorithm change.|
 |PROF-02|android|PASS|RESUME-AND07..11; RESUME-pause-profile-verification.json|Actual native edit70→71kg, save, force-stop/relaunch, reopen71; restore70kg.|
 |PROF-03|ios|PASS|GOAL-01..03||
+|PROF-03|android|PASS|FIN-AND50..52|35km weekly goal created through native UI; Home showed35km.|
+|PROF-04|ios|PASS|FIN-IOS44..52|Zero remains unapplied; positive out-of-range9999 clamps to the supported150km maximum before saving.45km then saved and reopened45; invalid value was not persisted.|
+|PROF-04|android|PASS|FIN-AND54..60|Zero remains unapplied; positive out-of-range9999 clamps to the supported150km maximum before saving.45km then saved and reopened45; invalid value was not persisted.|
 |PROF-05|ios|PASS|GOAL-05..06||
+|PROF-05|android|PASS|FIN-AND60..61|Delete Cancel retained goal; confirmed deletion returned Home to50km fallback.|
 |PROF-06|ios|PASS|ACH-01..03||
 |PROF-07|ios|PASS|SEC-UI01-security||
 |PROF-07|android|PASS|FIN-AND30-security|Actual Security sheet exposes password, Google recovery and permanent deletion actions; external recovery success not inferred.|
+|PROF-08|ios|PASS|FIN-IOS104..108; FIN-IOS104-camera-system.tree|Actual camera permission denied through native prompt; retry produced blocked/Settings guidance without opening camera or altering saved avatar. iOS Photos revoke separately produced Full Access recovery guidance. Gallery success/limited authorization tracked separately.|
+|PROF-08|android|PASS|FIN-AND111..114|Actual camera permission denied through native prompt; retry produced blocked/Settings guidance without opening camera or altering saved avatar. iOS Photos revoke separately produced Full Access recovery guidance. Gallery success/limited authorization tracked separately.|
 |PROF-09|ios|PASS|FIN-IOS37..42; FIN-ios-avatar-storage-custody.json|Actual native picker selected synthetic JPEG; application stored relative owner path through trusted TLS, signed/fetched JPEG200; avatar remains after settled upload and cold relaunch. No DB patch, HTTP policy exception or certificate override.|
 |PROF-09|android|PASS|FIN-AND47..49; FIN-android-avatar-storage-custody.json|Actual native picker selected synthetic JPEG; application stored relative owner path through trusted TLS, signed/fetched JPEG200; avatar remains after settled upload and cold relaunch. No DB patch, HTTP policy exception or certificate override.|
 |SET-01|ios|PASS|SET-01-light; SET-08-footer|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
@@ -91,7 +112,7 @@ Only ios/android UI entries with action/tree/screenshot evidence are manual-styl
 |SET-06|ios|PASS|NOTIF-27..28; NOTIF-35-time-readback.tree|Reminder17:30 reopened as Hour17/Minute30; quiet20:00–08:00 persisted after leaving/reopening. Notification delivery itself unverified.|
 |SET-07|ios|PASS|NOTIF-30..34|Reminder17:30 reopened as Hour17/Minute30; quiet20:00–08:00 persisted after leaving/reopening. Notification delivery itself unverified.|
 |SET-08|android|PASS|RESUME-AND43..48; RESUME-AND-cache-custody.json|During backend503, cache clear left all12workouts/905GPS exactly unchanged, including unsynced workout4dfefa41 and3 pending raw rows; restart and reconnect retained it.|
-|SET-08|ios|NOT_TESTED|RESUME-IOS35-cache-confirm; RESUME-IOS51..52|Partial: actual immediate cache clearing and restart with saved records verified. Preservation of an unsynced iOS save during cache clearing was not exercised.|
+|SET-08|ios|PASS|FIN-IOS83..85; FIN-ios-offline-cache-custody.json; FIN-ios-cache-verified-*|Actual Clear cache after scrolling offscreen zero-size semantic into viewport. All13workouts and727GPSrows exactly unchanged; new disposable owner Running UUID retained with4pendingGPSrows during503.|
 |SET-09|ios|PASS|RESUME-IOS45..46; RESUME-IOS49..50|Actual Privacy policy opened, scrolled to body text, Back returned to Settings. This tests document UI, not legal correctness.|
 |SET-09|android|PASS|RESUME-AND52..53|Actual Privacy policy opened, scrolled to body text, Back returned to Settings. This tests document UI, not legal correctness.|
 |SET-10|ios|PASS|RESUME-IOS47..48|Actual Terms opened, body content scrolled, Back returned to Settings. This tests document UI, not legal correctness.|
@@ -104,7 +125,10 @@ Only ios/android UI entries with action/tree/screenshot evidence are manual-styl
 |PERM-04|android|PASS|AND-PERM07-motion-denied; AND-PERM09-cancel|Actual ADB UI interaction on Android35 arm64 emulator; screenshots/XML retained.|
 |PERM-04|ios|PASS|QA004-IOS07-walk-denied; qa004-ios-permissions.json|Motion revoked via simulator control; actual denied pedestrian guidance. Recovery grant tested separately.|
 |PERM-06|ios|PASS|NOTIF-21-enable-result; AVATAR-IOS03-after-prompt; permission-handler log||
-|PERM-08|ios|NOT_TESTED|AVATAR-IOS13-system.tree; AVATAR-IOS14-allow-receipt.json; HANDOFF-IOS-current|Partial: native Deny observed earlier, explicit Full Access tapped in SpringBoard and picker reached. Limited-access path not executed.|
+|PERM-07|ios|PASS|FIN-IOS104..108; FIN-IOS104-camera-system.tree|Actual camera permission denied through native prompt; retry produced blocked/Settings guidance without opening camera or altering saved avatar. iOS Photos revoke separately produced Full Access recovery guidance. Gallery success/limited authorization tracked separately.|
+|PERM-07|android|PASS|FIN-AND111..114|Actual camera permission denied through native prompt; retry produced blocked/Settings guidance without opening camera or altering saved avatar. iOS Photos revoke separately produced Full Access recovery guidance. Gallery success/limited authorization tracked separately.|
+|PERM-08|ios|PASS|FIN-IOS108..113; FIN-ios-limited-camera-authorization.json; FIN-ios-full-camera-authorization.json; FIN-IOS37..42|Native Photos denied→blocked Full Access guidance; actual Limited selection committed with TCC3→Full photo access needed guidance and no upload; Full restoredTCC2 and earlier same-build native full-access JPEG upload/persistence proven. App intentionally requires full access, not limited-library upload.|
+|PERM-08|android|PASS|FIN-AND43..49; FIN-AND115..116; FIN-android-avatar-storage-custody.json|Scoped system PhotoPicker explicitly limits access to selected photos; selected synthetic image uploaded/persisted, Cancel returned without mutation. App does not request broad library access on Android; full/limited/denied library grants are not supported branches of this implementation.|
 |DATA-01|ios|PASS|isar-ios-offline-results.json; isar-ios-restored-results.json; isar-reconnection-comparison.json|Real copied simulator Isar opened with host engine:3UUIDs retained;GPS431/10/117 unchanged;offlineCycling5pending→0;distance delta≤2.3e-13m.|
 |DATA-01|android|PASS|RESUME-AND-baseline-workouts.json; RESUME-AND-isar-canonical.json; RESUME-AND-baseline.log|Copied stopped emulator DB read with real Isar:11 unique workouts,614 raw GPS rows; all11 saved scalar records match isolated backend within1e-9.|
 |DATA-02|ios|PASS|canonical-ui-worker-comparison.json; worker-dispatch-1796539220587738000.json; worker-dispatch-1796539317474888000.json|UI saves/recovered checkpoints have unique UUIDs and canonical client/server scalar comparisons within1e-9.|
@@ -114,6 +138,7 @@ Only ios/android UI entries with action/tree/screenshot evidence are manual-styl
 |DATA-04|ios|PASS|REC-C09-offline-summary; isar-reconnection-comparison.json; worker-dispatch-1796537053468810000.json|Controlled HTTP503, local save, process relaunch, reconnect, raw drain and real worker completion. This is backend outage, not cellular outage.|
 |DATA-04|android|PASS|RESUME-AND39..50; RESUME-AND-offline-reconnect-custody.json; RESUME-worker-completed-dispatch.json|Controlled backend503; local save survived process restart and cache clearing; reconnect drained3pending GPS rows, same UUID finalized once, repeated signed dispatch noop.|
 |DATA-05|android|PASS|RESUME-AND-backend-offline.json; RESUME-AND-offline-reconnect-custody.json; RESUME-network-custody.json|Controlled outage interrupted last3of291 raw rows: server288/client291, client finalization absent and0queued deterministic jobs. Reconnect delivered291unique rows, local pending0, then canonical job completed. One partial-upload scenario only.|
+|DATA-05|ios|PASS|FIN-ios-offline-cache-custody.json; FIN-ios-reconnected-*; FIN-worker-dispatch-completed-14.json; FIN-canonical-14-ui-worker-comparison.json|72rawGPS rows,4pending during503; sameUUID local save survived interruption/cache/relaunch; reconnect0pending, real signedworkercompleted and repeatnoop; canonical five scalars match within1e-9.|
 |LIFE-01|ios|PASS|QA005-IOS03; QA004-FIX05..06||
 |LIFE-01|android|PASS|QA004-before-fix-checkpoint; QA004-FIX04-result; qa004-recovered-custody.json|QA-004 fixed;76 GPS rows retained; original archive metadata preserved; worker completed.|
 |LIFE-02|ios|PASS|RESUME-IOS19..23; RESUME-IOS-discard-custody.json; RESUME-IOS-killed-raw.json; RESUME-IOS-discarded-raw.json|Cancel retains recovery; confirm discard removes checkpoint and43 raw GPS rows;11 existing workouts/655 GPS unchanged, no orphan session, no target backend rows; relaunch banner absent.|
@@ -122,8 +147,11 @@ Only ios/android UI entries with action/tree/screenshot evidence are manual-styl
 |LIFE-03|ios|PASS|RESUME-IOS15..18; RESUME-pause-profile-verification.json|Actual pause→Home→activate retains distance/time; same session resumes. Physical background reliability remains unverified.|
 |LIFE-04|ios|PASS|LIFE-02-home-restored; HIST-04-three-activities|Actual XCUI interaction; no physical accuracy claim.|
 |LIFE-04|android|PASS|RESUME-AND40..50; RESUME-AND-cache-custody.json; RESUME-final-android-workouts.json|Saved12-workout History, Aetron QA identity and Dark/Metric Settings retained through force-stop/relaunch and cache clear; copied actual Isar confirms unique persisted records.|
+|LIFE-05|ios|PASS|FIN-IOS79..81; FIN-ios-offline-before-cache-*; FIN-ios-reconnected-*; FIN-worker-dispatch-completed-14.json|Terminated immediately after native Finish&save acknowledgement during503. Relaunch retained one savedUUID, no checkpoint; reconnect finalized sameUUID once. Does not claim interruption at every internal write instruction.|
 |UI-06|ios|PASS|QA002-03-live-accessibility.tree; QA002-04-large-accessibility.tree; QA002-05-paused-accessibility.tree|QA-002 corrected native live metric values/units and secondary notes; audible VoiceOver traversal remains unverified. Saved metrics separate scope.|
 |UI-06|android|PASS|AND-RUN04..06; AND-RAPID02|Compact/expanded/paused semantic values, units and notes visible; audible TalkBack unexecuted.|
+|PERF-01|ios|PASS|FIN-ios-cold-launch.json; FIN-IOS87|Three measured native Debug launch-to-Home/History control samples retained; includes external driver/poll overhead and is an upper bound, not release benchmark/SLO acceptance.|
+|PERF-01|android|PASS|FIN-android-cold-launch.json; FIN-AND98|Three measured native Debug launch-to-Home/History control samples retained; includes external driver/poll overhead and is an upper bound, not release benchmark/SLO acceptance.|
 |PERF-03|ios|PASS|REC-W12-summary|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
 |PERF-03|android|PASS|RESUME-AND-cycle-clock.json; RESUME-AND39-offline-summary; RESUME-AND-offline-reconnect-custody.json|Observed Debug emulator session7m3s;0.165042277km partial coverage, durable offline save and canonical completion. No physical speed, battery or production-performance claim.|
 |SEC-01|host|PASS|security-http-results.json|{'anonymous_read_http': 200, 'returned_rows': 0}|
@@ -144,10 +172,14 @@ Only ios/android UI entries with action/tree/screenshot evidence are manual-styl
 |REC-R01|ios|PASS|REC-R02-live|Actual XCUI interaction; no physical accuracy claim.|
 |REC-R01|android|PASS|AND-RUN04..10|Actual Running native UI with OS-injected3.2m/s GPS; save0.11km.|
 |REC-R02|android|PASS|AND-RUN04..10|Actual Running native UI with OS-injected3.2m/s GPS; save0.11km.|
+|REC-R02|ios|PASS|FIN-IOS67..69|Running Pause froze workout and guided phase across background8seconds; Resume restored active controls. See screenshots for values.|
 |REC-R03|ios|PASS|REC-R04-continued|Actual XCUI interaction; no physical accuracy claim.|
 |REC-R03|android|PASS|AND-RUN04..10|Actual Running native UI with OS-injected3.2m/s GPS; save0.11km.|
 |REC-R04|ios|PASS|REC-R05-summary|Actual XCUI interaction; no physical accuracy claim.|
 |REC-R04|android|PASS|AND-RUN04..10|Actual Running native UI with OS-injected3.2m/s GPS; save0.11km.|
+|REC-R06|ios|PASS|FIN-IOS69-running-active-return|Active Running background8seconds then foreground retained same recording/program and active controls.|
+|REC-R06|android|PASS|FIN-AND81..82|Active Running background8seconds/foreground preserved same guided session, elapsed recording and active controls.|
+|REC-R07|ios|PASS|FIN-IOS74..78|Real simulatedGPSGood, simctlclear→WeakGPS/No distance after25seconds, newwaypointstream→GPSGood. iOS native speed remained0; not a positive speed/accuracy control.|
 |REC-C01|android|PASS|QA003-AND03-cycling-live; QA003-AND04-cycling-paused; QA003-AND06-summary; qa003-android-permission-identity.json|QA-003 denied Motion regression. Synthetic GPS; no hardware accuracy claim.|
 |REC-C01|ios|PASS|QA004-IOS03-cycle-live; QA004-IOS04-cycle-pause; QA004-IOS06-cycle-summary; qa004-ios-permissions.json|QA-003 denied Motion regression. Synthetic GPS; no hardware accuracy claim.|
 |REC-C02|android|PASS|QA003-AND03-cycling-live; QA003-AND04-cycling-paused; QA003-AND06-summary; qa003-android-permission-identity.json|QA-003 denied Motion regression. Synthetic GPS; no hardware accuracy claim.|
@@ -175,5 +207,9 @@ Only ios/android UI entries with action/tree/screenshot evidence are manual-styl
 |ANTI-02|host|FAIL|native-motion-pipeline-final.json|Established stationary GPS holds distance at zero but injected native counts/cadence still receive credit. No physical sensor false-trigger rate claim.|
 |ANTI-03|host|PASS|native-motion-pipeline.json|Only synthetic valid-counter retention, not real gait/treadmill accuracy.|
 |ANTI-04|host|BLOCKED|ANTI_SHAKE_EVIDENCE_SCOPE.md|QA-001 has no supported false-motion rejection discriminator; no rejection/recovery PASS inferred.|
+|ANTI-05|host|PASS|FIN-native-custody-controls.json; FIN-native-custody-controls.log; FIN-native-controls-worker.log|Ambient native/Record clocks plus real stopwatch and1ms clock-read latency:7pre-pause steps,193paused reports excluded,9newpost-resume→16total. Pause and first resume anchor hold distance; later owned intervals positive. iOS14ownedstep-equivalents×.75m=10.5m. Captures<=receipt, live/saved/realcanonical fields and strict paused-epoch duration bound match. QA008/009 corrections; no physical anti-shake claim.|
+|ANTI-06|host|PASS|FIN-native-custody-controls.json; FIN-native-custody-controls.log; FIN-native-controls-worker.log|Cycling with either native source and granted/denied permission never starts native counter and credits0steps/0step-onlydistance despite offered packets. Saved and real canonical computation agree.|
 |HIST-09|ios|PASS|QA006-IOS02-history; QA006-IOS03-filter|QA-006 fixed: unavailable action omitted; title/count/list/sport filter remain usable.|
 |HIST-09|android|PASS|QA006-AND02-history; QA006-AND03-filter|QA-006 fixed: unavailable action omitted; title/count/list/sport filter remain usable.|
+|STATS-07|ios|FAIL|FIN-IOS95-qa007-baseline-analytics|QA-007 reproduced on installed baseline; code correction/green14 ready, native rebuild and retest pending.|
+|STATS-07|android|FAIL|FIN-AND94..97|QA-007 reproduced on installed baseline; code correction/green14 ready, native rebuild and retest pending.|

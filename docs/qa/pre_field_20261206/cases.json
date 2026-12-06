@@ -209,7 +209,20 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "FIN-IOS97..98",
+        "note": "Empty and malformed recovery emails rejected in native form.",
+        "build": "1.0.1(6120607)"
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "FIN-AND106..107",
+        "note": "Empty and malformed recovery emails rejected in native form.",
+        "build": "1.0.1(6120607)"
+      }
+    }
   },
   {
     "id": "AUTH-10",
@@ -221,7 +234,20 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "FIN-IOS99-recovery-outage",
+        "note": "Valid synthetic .invalid recovery address during controlled503 produced error and enabled retry; no false success. Outage removed afterward; real delivery is not claimed.",
+        "build": "1.0.1(6120607)"
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "FIN-AND108-recovery-outage",
+        "note": "Valid synthetic .invalid recovery address during controlled503 produced error and enabled retry; no false success. Outage removed afterward; real delivery is not claimed.",
+        "build": "1.0.1(6120607)"
+      }
+    }
   },
   {
     "id": "AUTH-11",
@@ -233,7 +259,20 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "FIN-IOS90..94; FIN-legacy-fixture-seed.json",
+        "note": "Only disposable owner metadata seeded to require upgrade. Native mandatory screen blocked Home; weak/mismatched inputs rejected; strong update signed out; fresh new-password login returned own profile/workout. Original user1 untouched.",
+        "build": "1.0.1(6120607)"
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "FIN-AND101..104; FIN-legacy-fixture-seed.json",
+        "note": "Only disposable owner metadata seeded to require upgrade. Native mandatory screen blocked Home; weak/mismatched inputs rejected; strong update signed out; fresh new-password login returned own profile/workout. Original user1 untouched.",
+        "build": "1.0.1(6120607)"
+      }
+    }
   },
   {
     "id": "AUTH-12",
@@ -357,7 +396,20 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "FIN-IOS100..103; FIN-IOS102-google-system.tree",
+        "note": "Real iOS Google web authentication consent alert observed; explicit native Hủy/Cancel returned to enabled signed-out form without account creation.",
+        "build": "1.0.1(6120607)"
+      },
+      "android": {
+        "status": "BLOCKED",
+        "evidence": "FIN-AND109-google-open; FIN-android-google-capability.json",
+        "note": "Google button returns recoverable error on this AOSP image without Google Play Services. No native chooser opened, so cancellation is blocked by fixture capability.",
+        "build": "1.0.1(6120607)"
+      }
+    }
   },
   {
     "id": "ONB-01",
@@ -513,7 +565,20 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "FIN-IOS58..62",
+        "note": "Shared profile setup component exercised through edit: actual saved154.3lb and7ft7in persisted on reopen and converted to70.0kg/231.1cm. Harness targeted the first height column twice; actual7ft7in, not intended5ft7in, is the verified valid input. Restored70kg/170cm afterward. No initial-onboarding Back/Skip coverage inferred.",
+        "build": "1.0.1(6120607)"
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "FIN-AND70..75",
+        "note": "Shared profile setup component exercised through edit: actual saved154.3lb and7ft7in persisted on reopen and converted to70.0kg/231.1cm. Harness targeted the first height column twice; actual7ft7in, not intended5ft7in, is the verified valid input. Restored70kg/170cm afterward. No initial-onboarding Back/Skip coverage inferred.",
+        "build": "1.0.1(6120607)"
+      }
+    }
   },
   {
     "id": "ONB-08",
@@ -600,7 +665,20 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "FIN-IOS63..66",
+        "note": "Native Running plans/Guide displayed Couch to5K18-step timeline, target pace/cadence/duration; Start program now opened Running Record with Warm up walk STEP1/18 and target10:00–12:00/km. Program starts recording directly.",
+        "build": "1.0.1(6120607)"
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "FIN-AND76..78",
+        "note": "Native Running plans/Guide displayed Couch to5K18-step timeline, target pace/cadence/duration; Start program now opened Running Record with Warm up walk STEP1/18 and target10:00–12:00/km. Program starts recording directly.",
+        "build": "1.0.1(6120607)"
+      }
+    }
   },
   {
     "id": "NAV-04",
@@ -618,6 +696,12 @@
         "evidence": "GOAL-01-open",
         "note": "",
         "build": "2f1d6282 +b312d5ad /1.0.1(6120605)"
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "FIN-AND52..53",
+        "note": "Home Adjust opened the existing Fitness Goals editor.",
+        "build": "1.0.1(6120607)"
       }
     }
   },
@@ -656,6 +740,12 @@
         "evidence": "NOTIF-20-current",
         "note": "",
         "build": "2f1d6282 +b312d5ad /1.0.1(6120605)"
+      },
+      "android": {
+        "status": "PASS",
+        "build": "1.0.1(6120607)",
+        "evidence": "FIN-AND117-notifications-settings",
+        "note": "Home Notifications opened actual Notifications screen, reporting missing system permission with Enable recovery; grant/deny and scheduling tracked separately."
       }
     }
   },
@@ -923,6 +1013,12 @@
         "evidence": "REC-W07-paused.png",
         "note": "Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.",
         "build": "0098f942 /1.0.1(6120601)"
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "FIN-AND78..82; FIN-android-offline-running-*",
+        "note": "Synthetic3.2m/s native GPS admitted positive Running distance and local rawroute. Functional route only, no hardware accuracy.",
+        "build": "1.0.1(6120607)"
       }
     }
   },
@@ -1066,6 +1162,12 @@
         "evidence": "GOAL-01..03",
         "note": "",
         "build": "2f1d6282 +b312d5ad /1.0.1(6120605)"
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "FIN-AND50..52",
+        "note": "35km weekly goal created through native UI; Home showed35km.",
+        "build": "1.0.1(6120607)"
       }
     }
   },
@@ -1079,7 +1181,20 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "FIN-IOS44..52",
+        "note": "Zero remains unapplied; positive out-of-range9999 clamps to the supported150km maximum before saving.45km then saved and reopened45; invalid value was not persisted.",
+        "build": "1.0.1(6120607)"
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "FIN-AND54..60",
+        "note": "Zero remains unapplied; positive out-of-range9999 clamps to the supported150km maximum before saving.45km then saved and reopened45; invalid value was not persisted.",
+        "build": "1.0.1(6120607)"
+      }
+    }
   },
   {
     "id": "PROF-05",
@@ -1097,6 +1212,12 @@
         "evidence": "GOAL-05..06",
         "note": "",
         "build": "2f1d6282 +b312d5ad /1.0.1(6120605)"
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "FIN-AND60..61",
+        "note": "Delete Cancel retained goal; confirmed deletion returned Home to50km fallback.",
+        "build": "1.0.1(6120607)"
       }
     }
   },
@@ -1154,7 +1275,20 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "build": "1.0.1(6120607)",
+        "evidence": "FIN-IOS104..108; FIN-IOS104-camera-system.tree",
+        "note": "Actual camera permission denied through native prompt; retry produced blocked/Settings guidance without opening camera or altering saved avatar. iOS Photos revoke separately produced Full Access recovery guidance. Gallery success/limited authorization tracked separately."
+      },
+      "android": {
+        "status": "PASS",
+        "build": "1.0.1(6120607)",
+        "evidence": "FIN-AND111..114",
+        "note": "Actual camera permission denied through native prompt; retry produced blocked/Settings guidance without opening camera or altering saved avatar. iOS Photos revoke separately produced Full Access recovery guidance. Gallery success/limited authorization tracked separately."
+      }
+    }
   },
   {
     "id": "PROF-09",
@@ -1350,9 +1484,10 @@
         "build": "1.0.1(6120606)"
       },
       "ios": {
-        "status": "NOT_TESTED",
-        "evidence": "RESUME-IOS35-cache-confirm; RESUME-IOS51..52",
-        "note": "Partial: actual immediate cache clearing and restart with saved records verified. Preservation of an unsynced iOS save during cache clearing was not exercised."
+        "status": "PASS",
+        "evidence": "FIN-IOS83..85; FIN-ios-offline-cache-custody.json; FIN-ios-cache-verified-*",
+        "note": "Actual Clear cache after scrolling offscreen zero-size semantic into viewport. All13workouts and727GPSrows exactly unchanged; new disposable owner Running UUID retained with4pendingGPSrows during503.",
+        "build": "1.0.1(6120607)"
       }
     },
     "inventory_note": "Corrected from the initial planned cancel/confirm steps: current Settings._clearCache executes immediately and has no confirmation dialog. Required data-preservation expectation is unchanged."
@@ -1542,7 +1677,20 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "build": "1.0.1(6120607)",
+        "evidence": "FIN-IOS104..108; FIN-IOS104-camera-system.tree",
+        "note": "Actual camera permission denied through native prompt; retry produced blocked/Settings guidance without opening camera or altering saved avatar. iOS Photos revoke separately produced Full Access recovery guidance. Gallery success/limited authorization tracked separately."
+      },
+      "android": {
+        "status": "PASS",
+        "build": "1.0.1(6120607)",
+        "evidence": "FIN-AND111..114",
+        "note": "Actual camera permission denied through native prompt; retry produced blocked/Settings guidance without opening camera or altering saved avatar. iOS Photos revoke separately produced Full Access recovery guidance. Gallery success/limited authorization tracked separately."
+      }
+    }
   },
   {
     "id": "PERM-08",
@@ -1556,10 +1704,16 @@
     ],
     "results": {
       "ios": {
-        "status": "NOT_TESTED",
-        "evidence": "AVATAR-IOS13-system.tree; AVATAR-IOS14-allow-receipt.json; HANDOFF-IOS-current",
-        "build": "6120606",
-        "note": "Partial: native Deny observed earlier, explicit Full Access tapped in SpringBoard and picker reached. Limited-access path not executed."
+        "status": "PASS",
+        "build": "1.0.1(6120607)",
+        "evidence": "FIN-IOS108..113; FIN-ios-limited-camera-authorization.json; FIN-ios-full-camera-authorization.json; FIN-IOS37..42",
+        "note": "Native Photos denied→blocked Full Access guidance; actual Limited selection committed with TCC3→Full photo access needed guidance and no upload; Full restoredTCC2 and earlier same-build native full-access JPEG upload/persistence proven. App intentionally requires full access, not limited-library upload."
+      },
+      "android": {
+        "status": "PASS",
+        "build": "1.0.1(6120607)",
+        "evidence": "FIN-AND43..49; FIN-AND115..116; FIN-android-avatar-storage-custody.json",
+        "note": "Scoped system PhotoPicker explicitly limits access to selected photos; selected synthetic image uploaded/persisted, Cancel returned without mutation. App does not request broad library access on Android; full/limited/denied library grants are not supported branches of this implementation."
       }
     }
   },
@@ -1679,6 +1833,12 @@
         "evidence": "RESUME-AND-backend-offline.json; RESUME-AND-offline-reconnect-custody.json; RESUME-network-custody.json",
         "note": "Controlled outage interrupted last3of291 raw rows: server288/client291, client finalization absent and0queued deterministic jobs. Reconnect delivered291unique rows, local pending0, then canonical job completed. One partial-upload scenario only.",
         "build": "1.0.1(6120606)"
+      },
+      "ios": {
+        "status": "PASS",
+        "evidence": "FIN-ios-offline-cache-custody.json; FIN-ios-reconnected-*; FIN-worker-dispatch-completed-14.json; FIN-canonical-14-ui-worker-comparison.json",
+        "note": "72rawGPS rows,4pending during503; sameUUID local save survived interruption/cache/relaunch; reconnect0pending, real signedworkercompleted and repeatnoop; canonical five scalars match within1e-9.",
+        "build": "1.0.1(6120607)"
       }
     }
   },
@@ -1828,7 +1988,14 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "FIN-IOS79..81; FIN-ios-offline-before-cache-*; FIN-ios-reconnected-*; FIN-worker-dispatch-completed-14.json",
+        "note": "Terminated immediately after native Finish&save acknowledgement during503. Relaunch retained one savedUUID, no checkpoint; reconnect finalized sameUUID once. Does not claim interruption at every internal write instruction.",
+        "build": "1.0.1(6120607)"
+      }
+    }
   },
   {
     "id": "UI-01",
@@ -1937,7 +2104,20 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "FIN-ios-cold-launch.json; FIN-IOS87",
+        "note": "Three measured native Debug launch-to-Home/History control samples retained; includes external driver/poll overhead and is an upper bound, not release benchmark/SLO acceptance.",
+        "build": "1.0.1(6120607)"
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "FIN-android-cold-launch.json; FIN-AND98",
+        "note": "Three measured native Debug launch-to-Home/History control samples retained; includes external driver/poll overhead and is an upper bound, not release benchmark/SLO acceptance.",
+        "build": "1.0.1(6120607)"
+      }
+    }
   },
   {
     "id": "PERF-02",
@@ -2304,6 +2484,12 @@
         "evidence": "AND-RUN04..10",
         "note": "Actual Running native UI with OS-injected3.2m/s GPS; save0.11km.",
         "build": "2f1d6282 +88ddaa56 /6120604"
+      },
+      "ios": {
+        "status": "PASS",
+        "evidence": "FIN-IOS67..69",
+        "note": "Running Pause froze workout and guided phase across background8seconds; Resume restored active controls. See screenshots for values.",
+        "build": "1.0.1(6120607)"
       }
     }
   },
@@ -2379,7 +2565,20 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "FIN-IOS69-running-active-return",
+        "note": "Active Running background8seconds then foreground retained same recording/program and active controls.",
+        "build": "1.0.1(6120607)"
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "FIN-AND81..82",
+        "note": "Active Running background8seconds/foreground preserved same guided session, elapsed recording and active controls.",
+        "build": "1.0.1(6120607)"
+      }
+    }
   },
   {
     "id": "REC-R07",
@@ -2391,7 +2590,14 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "FIN-IOS74..78",
+        "note": "Real simulatedGPSGood, simctlclear→WeakGPS/No distance after25seconds, newwaypointstream→GPSGood. iOS native speed remained0; not a positive speed/accuracy control.",
+        "build": "1.0.1(6120607)"
+      }
+    }
   },
   {
     "id": "REC-C01",
@@ -2847,7 +3053,14 @@
     "platforms": [
       "host"
     ],
-    "results": {}
+    "results": {
+      "host": {
+        "status": "PASS",
+        "evidence": "FIN-native-custody-controls.json; FIN-native-custody-controls.log; FIN-native-controls-worker.log",
+        "note": "Ambient native/Record clocks plus real stopwatch and1ms clock-read latency:7pre-pause steps,193paused reports excluded,9newpost-resume→16total. Pause and first resume anchor hold distance; later owned intervals positive. iOS14ownedstep-equivalents×.75m=10.5m. Captures<=receipt, live/saved/realcanonical fields and strict paused-epoch duration bound match. QA008/009 corrections; no physical anti-shake claim.",
+        "build": "QA008/009 source candidate; FIN-qa009-source-manifest.json"
+      }
+    }
   },
   {
     "id": "ANTI-06",
@@ -2858,7 +3071,14 @@
     "platforms": [
       "host"
     ],
-    "results": {}
+    "results": {
+      "host": {
+        "status": "PASS",
+        "evidence": "FIN-native-custody-controls.json; FIN-native-custody-controls.log; FIN-native-controls-worker.log",
+        "note": "Cycling with either native source and granted/denied permission never starts native counter and credits0steps/0step-onlydistance despite offered packets. Saved and real canonical computation agree.",
+        "build": "QA008/009 source candidate; FIN-qa009-source-manifest.json"
+      }
+    }
   },
   {
     "id": "ANTI-07",
@@ -2978,6 +3198,31 @@
         "evidence": "QA006-AND02-history; QA006-AND03-filter",
         "build": "8175aeaa +f71588f0 /1.0.1(6120606)",
         "note": "QA-006 fixed: unavailable action omitted; title/count/list/sport filter remain usable."
+      }
+    }
+  },
+  {
+    "id": "STATS-07",
+    "area": "STATS",
+    "title": "Short and zero-distance session narrative",
+    "steps": "Save a zero/short-distance workout; open Analytics in both languages and periods",
+    "expected": "A non-empty saved-session cohort is not described as empty; unavailable distance is not narrated as measured zero",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "results": {
+      "ios": {
+        "status": "FAIL",
+        "build": "1.0.1(6120607)",
+        "evidence": "FIN-IOS95-qa007-baseline-analytics",
+        "note": "QA-007 reproduced on installed baseline; code correction/green14 ready, native rebuild and retest pending."
+      },
+      "android": {
+        "status": "FAIL",
+        "build": "1.0.1(6120607)",
+        "evidence": "FIN-AND94..97",
+        "note": "QA-007 reproduced on installed baseline; code correction/green14 ready, native rebuild and retest pending."
       }
     }
   }

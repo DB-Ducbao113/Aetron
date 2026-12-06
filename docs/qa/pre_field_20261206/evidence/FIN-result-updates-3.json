@@ -1,0 +1,66 @@
+[
+  {
+    "id": "SET-08",
+    "platform": "ios",
+    "status": "PASS",
+    "evidence": "FIN-IOS83..85; FIN-ios-offline-cache-custody.json; FIN-ios-cache-verified-*",
+    "note": "Actual Clear cache after scrolling offscreen zero-size semantic into viewport. All13workouts and727GPSrows exactly unchanged; new disposable owner Running UUID retained with4pendingGPSrows during503.",
+    "build": "1.0.1(6120607)"
+  },
+  {
+    "id": "DATA-05",
+    "platform": "ios",
+    "status": "PASS",
+    "evidence": "FIN-ios-offline-cache-custody.json; FIN-ios-reconnected-*; FIN-worker-dispatch-completed-14.json; FIN-canonical-14-ui-worker-comparison.json",
+    "note": "72rawGPS rows,4pending during503; sameUUID local save survived interruption/cache/relaunch; reconnect0pending, real signedworkercompleted and repeatnoop; canonical five scalars match within1e-9.",
+    "build": "1.0.1(6120607)"
+  },
+  {
+    "id": "LIFE-05",
+    "platform": "ios",
+    "status": "PASS",
+    "evidence": "FIN-IOS79..81; FIN-ios-offline-before-cache-*; FIN-ios-reconnected-*; FIN-worker-dispatch-completed-14.json",
+    "note": "Terminated immediately after native Finish&save acknowledgement during503. Relaunch retained one savedUUID, no checkpoint; reconnect finalized sameUUID once. Does not claim interruption at every internal write instruction.",
+    "build": "1.0.1(6120607)"
+  },
+  {
+    "id": "REC-R06",
+    "platform": "android",
+    "status": "PASS",
+    "evidence": "FIN-AND81..82",
+    "note": "Active Running background8seconds/foreground preserved same guided session, elapsed recording and active controls.",
+    "build": "1.0.1(6120607)"
+  },
+  {
+    "id": "REC-R07",
+    "platform": "ios",
+    "status": "PASS",
+    "evidence": "FIN-IOS74..78",
+    "note": "Real simulatedGPSGood, simctlclear\u2192WeakGPS/No distance after25seconds, newwaypointstream\u2192GPSGood. iOS native speed remained0; not a positive speed/accuracy control.",
+    "build": "1.0.1(6120607)"
+  },
+  {
+    "id": "MAP-01",
+    "platform": "android",
+    "status": "PASS",
+    "evidence": "FIN-AND78..82; FIN-android-offline-running-*",
+    "note": "Synthetic3.2m/s native GPS admitted positive Running distance and local rawroute. Functional route only, no hardware accuracy.",
+    "build": "1.0.1(6120607)"
+  },
+  {
+    "id": "PERF-01",
+    "platform": "ios",
+    "status": "PASS",
+    "evidence": "FIN-ios-cold-launch.json; FIN-IOS87",
+    "note": "Three measured native Debug launch-to-Home/History control samples retained; includes external driver/poll overhead and is an upper bound, not release benchmark/SLO acceptance.",
+    "build": "1.0.1(6120607)"
+  },
+  {
+    "id": "PERF-01",
+    "platform": "android",
+    "status": "PASS",
+    "evidence": "FIN-android-cold-launch.json; FIN-AND98",
+    "note": "Three measured native Debug launch-to-Home/History control samples retained; includes external driver/poll overhead and is an upper bound, not release benchmark/SLO acceptance.",
+    "build": "1.0.1(6120607)"
+  }
+]

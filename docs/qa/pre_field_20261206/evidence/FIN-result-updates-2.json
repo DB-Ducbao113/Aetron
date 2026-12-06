@@ -1,0 +1,106 @@
+[
+  {
+    "id": "PROF-04",
+    "platform": "ios",
+    "status": "PASS",
+    "evidence": "FIN-IOS44..52",
+    "note": "Zero remains unapplied; positive out-of-range9999 clamps to the supported150km maximum before saving.45km then saved and reopened45; invalid value was not persisted.",
+    "build": "1.0.1(6120607)"
+  },
+  {
+    "id": "PROF-04",
+    "platform": "android",
+    "status": "PASS",
+    "evidence": "FIN-AND54..60",
+    "note": "Zero remains unapplied; positive out-of-range9999 clamps to the supported150km maximum before saving.45km then saved and reopened45; invalid value was not persisted.",
+    "build": "1.0.1(6120607)"
+  },
+  {
+    "id": "PROF-03",
+    "platform": "android",
+    "status": "PASS",
+    "evidence": "FIN-AND50..52",
+    "note": "35km weekly goal created through native UI; Home showed35km.",
+    "build": "1.0.1(6120607)"
+  },
+  {
+    "id": "NAV-04",
+    "platform": "android",
+    "status": "PASS",
+    "evidence": "FIN-AND52..53",
+    "note": "Home Adjust opened the existing Fitness Goals editor.",
+    "build": "1.0.1(6120607)"
+  },
+  {
+    "id": "PROF-05",
+    "platform": "android",
+    "status": "PASS",
+    "evidence": "FIN-AND60..61",
+    "note": "Delete Cancel retained goal; confirmed deletion returned Home to50km fallback.",
+    "build": "1.0.1(6120607)"
+  },
+  {
+    "id": "ONB-07",
+    "platform": "ios",
+    "status": "PASS",
+    "evidence": "FIN-IOS58..62",
+    "note": "Shared profile setup component exercised through edit: actual saved154.3lb and7ft7in persisted on reopen and converted to70.0kg/231.1cm. Harness targeted the first height column twice; actual7ft7in, not intended5ft7in, is the verified valid input. Restored70kg/170cm afterward. No initial-onboarding Back/Skip coverage inferred.",
+    "build": "1.0.1(6120607)"
+  },
+  {
+    "id": "ONB-07",
+    "platform": "android",
+    "status": "PASS",
+    "evidence": "FIN-AND70..75",
+    "note": "Shared profile setup component exercised through edit: actual saved154.3lb and7ft7in persisted on reopen and converted to70.0kg/231.1cm. Harness targeted the first height column twice; actual7ft7in, not intended5ft7in, is the verified valid input. Restored70kg/170cm afterward. No initial-onboarding Back/Skip coverage inferred.",
+    "build": "1.0.1(6120607)"
+  },
+  {
+    "id": "NAV-03",
+    "platform": "ios",
+    "status": "PASS",
+    "evidence": "FIN-IOS63..66",
+    "note": "Native Running plans/Guide displayed Couch to5K18-step timeline, target pace/cadence/duration; Start program now opened Running Record with Warm up walk STEP1/18 and target10:00\u201312:00/km. Program starts recording directly.",
+    "build": "1.0.1(6120607)"
+  },
+  {
+    "id": "NAV-03",
+    "platform": "android",
+    "status": "PASS",
+    "evidence": "FIN-AND76..78",
+    "note": "Native Running plans/Guide displayed Couch to5K18-step timeline, target pace/cadence/duration; Start program now opened Running Record with Warm up walk STEP1/18 and target10:00\u201312:00/km. Program starts recording directly.",
+    "build": "1.0.1(6120607)"
+  },
+  {
+    "id": "REC-R02",
+    "platform": "ios",
+    "status": "PASS",
+    "evidence": "FIN-IOS67..69",
+    "note": "Running Pause froze workout and guided phase across background8seconds; Resume restored active controls. See screenshots for values.",
+    "build": "1.0.1(6120607)"
+  },
+  {
+    "id": "REC-R06",
+    "platform": "ios",
+    "status": "PASS",
+    "evidence": "FIN-IOS69-running-active-return",
+    "note": "Active Running background8seconds then foreground retained same recording/program and active controls.",
+    "build": "1.0.1(6120607)"
+  },
+  {
+    "id": "ANTI-05",
+    "platform": "host",
+    "status": "PASS",
+    "evidence": "FIN-native-custody-controls.json; FIN-native-custody-controls.log; FIN-native-controls-worker.log",
+    "note": "Ambient native/Record clocks plus real stopwatch and1ms clock-read latency:7pre-pause steps,193paused reports excluded,9newpost-resume\u219216total. Pause and first resume anchor hold distance; later owned intervals positive. iOS14ownedstep-equivalents\u00d7.75m=10.5m. Captures<=receipt, live/saved/realcanonical fields and strict paused-epoch duration bound match. QA008/009 corrections; no physical anti-shake claim.",
+    "build": "QA008/009 source candidate; FIN-qa009-source-manifest.json"
+  },
+  {
+    "id": "ANTI-06",
+    "platform": "host",
+    "status": "PASS",
+    "evidence": "FIN-native-custody-controls.json; FIN-native-custody-controls.log; FIN-native-controls-worker.log",
+    "note": "Cycling with either native source and granted/denied permission never starts native counter and credits0steps/0step-onlydistance despite offered packets. Saved and real canonical computation agree.",
+    "build": "QA008/009 source candidate; FIN-qa009-source-manifest.json"
+  }
+]
