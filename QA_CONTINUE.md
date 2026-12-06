@@ -1,0 +1,177 @@
+# Aetron QA — điểm bàn giao để tiếp tục
+
+**Chốt ngày 2026-12-06, theo yêu cầu người dùng chuyển phiên. QA CHƯA HOÀN TẤT, CHƯA SẴN SÀNG PRE-FIELD.** Đọc file này trước; không cần đọc lại toàn bộ hội thoại. Chỉ tiếp tục thực thi khi người dùng yêu cầu tiếp tục.
+
+## 1. Bắt đầu lại
+
+1. Đọc file này, sau đó đọc `docs/research/MASTER_RESEARCH_PLAN.md`, `docs/research/RESEARCH_EXECUTION_STATUS.md` và các báo cáo trong `docs/qa/pre_field_20261206/` trên **research/adaptive-tracking**.
+2. Kiểm tra git status và fetch origin. Dùng worktree QA bên dưới; không chuyển/reset checkout gốc đang có thay đổi của người dùng. Nếu remote tiến thêm, tích hợp có chủ đích, không force-push.
+3. Kiểm tra môi trường còn sống trước khi khởi động lại. App, bộ phát GPS, worker, log stream và XCTest driver đã được dừng; simulator/emulator, gateway và4 container backend vẫn được giữ tại thời điểm bàn giao.
+4. Tiếp tục các test chưa thực thi trong `cases.json`; không chạy lại toàn bộ phần đã hoàn tất nếu không có thay đổi/lý do hồi quy. Ưu tiên các luồng critical còn thiếu và vấn đề avatar HTTP được mô tả bên dưới.
+5. Sau mỗi checkpoint: kiểm tra phù hợp, giữ bằng chứng thật, commit có chọn lọc, push ngay **origin/research/adaptive-tracking**, fetch rồi xác minh ancestry. Không đụng main/ekf hay production.
+
+Nếu file không có trên checkout hiện tại, có thể đọc không cần checkout:
+
+```sh
+git fetch origin
+git show origin/research/adaptive-tracking:QA_CONTINUE.md
+```
+
+## 2. Mục tiêu và giới hạn đã được chấp thuận
+
+Hoàn thành QA cấp ứng dụng thật trước Physical Pilot/Field Evaluation: inventory từ implementation; UI iOS/Android; auth/onboarding, toàn bộ workout và dữ liệu, navigation/history/stats/maps/profile/settings/permissions, light/dark, offline/lifecycle/error states, negative/boundary/regression/performance; sửa lỗi và kiểm tra lại;8 báo cáo; bản physical chỉ sau khi release gates đạt.
+
+Native Pedometer vẫn là phương pháp đếm bước được chọn. Phải kiểm tra false motion/anti-shake qua đúng runtime native. Không coi Oak/Xu/StepMotionGate hoặc benchmark lịch sử là bằng chứng bảo vệ native hiện tại. Không tạo ngưỡng tùy ý, không mở lại algorithm selection nếu chưa có confirmed defect và điều kiện reselection hợp lệ. Simulator không chứng minh accuracy/chống lắc/battery/lifecycle trên phần cứng.
+
+Giữ nguyên thesis scope,32 research requirements, thuật toán và benchmark evidence. Software QA được báo cáo riêng. Nếu sửa tracking behavior, chạy lại các System Benchmark endpoints bị ảnh hưởng và cập nhật runtime freeze/evidence. Các sửa hiện tại là semantics, permission preflight, recovery lifecycle metadata, goal lifecycle và một nút UI; không thay distance/sensor algorithms. Chưa có production deployment.
+
+Research Consolidation/Repository Cleanup đã có kết quả trong `docs/research/consolidation/FINAL_VERIFICATION_REPORT.md` và `PUBLICATION.md`; không làm lại từ đầu.
+
+## 3. Git và checkpoint đã công bố
+
+Repo gốc: `/Users/baobungbu/Aetron`.
+
+Worktree QA đang dùng, detached HEAD:
+
+`/private/tmp/aetron-application-qa-20261206`
+
+Nguồn code cuối đã push và xác minh trên remote:
+
+**6781d51b1ccc06a8273a9ff65e12a9472b401926** — bỏ Calendar action chưa được nối; giữ bằng chứng/QA checkpoint.
+
+Các checkpoint trước:
+
+- `d5ad2ecf3983749679f71d66095db81b9ba9c4fb`: baseline QA và characterization native false motion.
+- `2f1d6282f2346e8f7e9e7d278b32b356c7fde869`: semantics số liệu live, Cycling không phụ thuộc Motion.
+- `8175aeaa8ae1dedb2fc3991956a49b433e18c653`: khôi phục checkpoint field và guard goal notifier sau dispose.
+
+File bàn giao và metadata có thể nằm ở một commit tài liệu kế tiếp; dùng git log/origin để tìm HEAD mới nhất. Commit code6781d51b đã qua kiểm tra, không còn code fix dang dở.
+
+**Đích publish duy nhất của công việc này: research/adaptive-tracking.** Hướng dẫn ekf lịch sử không cho phép chuyển QA này sang ekf/main. Không reset, force-push, merge/push/deploy main.
+
+Checkout gốc vẫn ở ekf `4fd43ad6e631df16a145254da6756f2976ef873c`; main local `1e0f8d062239617b3218e89a58b4e4f9a8608d37`. Những thay đổi gốc phải giữ nguyên:
+
+- `backend/supabase/functions/password-recovery-by-linked-email/index.ts`
+- `tooling/verification/integrated_benchmark/exhaustive_partition_audit.py`
+- `tooling/verification/integrated_benchmark/exhaustive_publish.py`
+- `.agent-adaptive-20261205/`, `.agent-system-benchmark-20261205/`
+- hai JPEG thesis `mape_aetron.jpg`, `mape_google_maps.jpg`.
+
+Một worktree adaptive cũ `/private/tmp/aetron-adaptive-20261205` cũng có thay đổi riêng; không dùng/reset nó. Bản `QA_CONTINUE.md` ở checkout gốc là bản sao bàn giao có chủ đích, chưa stage trên ekf.
+
+## 4. Kết quả thực tế tại thời điểm dừng
+
+Nguồn sự thật: `docs/qa/pre_field_20261206/cases.json`, generator `tooling/verification/application_qa/report.py`.
+
+- 158 test cases; lab **109/273** cặp môi trường–test applicable đã thực thi.
+- **107/109 PASS**,2 FAIL,3 BLOCKED,161 NOT_TESTED;164 chưa hoàn tất gồm blocked;1 NOT_SUPPORTED không tính vào applicable.
+- 16 cặp test phần cứng iPhone/Android báo cáo riêng, tất cả chưa thực thi.
+- 2 FAIL đều thuộc QA-001; không phải2 lỗi high khác nhau.
+
+Automated evidence:
+
+- Full standard Flutter cuối: **1147 PASS,6 SKIP,0 FAIL**, `logs/flutter-standard-qa006.log`.
+- Calendar component11 PASS; related regression21 PASS; analyzer0.
+- Recovery/goal related106 PASS; native boundary/source regression46 PASS.
+- Native characterization33 tests PASS về harness assertions,16 synthetic trials; không có nghĩa tiêu chí anti-shake đạt.
+- Real canonical computation17 PASS; Deno baseline201 PASS; adaptive Python33 PASS; local backend35 migrations và6 SQL suites PASS.
+- Full Flutter baseline gồm external-data:1130 PASS/25 SKIP/**27 FAIL** do historical fixtures/models/private snapshots thiếu. Danh sách/bằng chứng vẫn giữ; không tuyên bố full external-data suite xanh.
+- Hai lần đọc Isar snapshot chốt phiên: mỗi nền tảng1 test PASS;11 workouts,11 synced,0 checkpoint. Raw GPS655 hàng iOS/614 Android là dữ liệu ghi trên từng thiết bị, không yêu cầu hai số này bằng nhau.
+-11 UI workouts, gồm2 recovery, được real signed worker xử lý; client/server canonical scalars khớp trong1e-9; repeat signed dispatch trả noop. Không suy ra physical accuracy.
+
+8 báo cáo chính nằm tại `docs/qa/pre_field_20261206/`:
+`QA_MASTER_TEST_PLAN.md`, `FUNCTIONAL_TEST_CASES.md`, `MANUAL_TEST_EXECUTION_REPORT.md`, `UI_UX_TEST_REPORT.md`, `BUG_REGISTER.md`, `REGRESSION_TEST_REPORT.md`, `PLATFORM_TEST_COVERAGE_MATRIX.md`, `PRE_FIELD_RELEASE_READINESS.md`.
+
+Bổ sung quan trọng: `INDEPENDENT_REVIEW.md`, `ANTI_SHAKE_EVIDENCE_SCOPE.md`, `ENVIRONMENT_NOTES.md`, `QA_RUNTIME_FREEZE.json`, `PUBLICATION.md`. Evidence đã curate và hash nằm trong `evidence/manifest.json`; raw trees/logs lớn được gzip. Luôn kiểm tra screenshot và toàn bộ tree/XML, không chỉ dòng label được helper in ra.
+
+## 5. Bug và release disposition
+
+Tổng6 lỗi: High3, Medium2, Low1; Critical/Blocking0.5 đã sửa và retest; **1 High còn mở, owner chưa chấp nhận**.
+
+- **QA-001 High/P1 OPEN**: selected native counter được tin là step authority.12 stationary-labeled synthetic trials đều nhận steps/cadence. No-GPS conditional false distance: iOS Walking/Running90m mỗi loại; Android Walking84.66m/Running176.511m. Warm stationary GPS giữ distance0 nhưng không loại steps. Đây là điều kiện “nếu native báo sai”, không phải tần suất false-trigger trên điện thoại thật. Native stream và genuine stream có thể giống nhau; không có dữ liệu đủ để đặt motion threshold bảo vệ mà không loại treadmill. Physical false steps/min, false trial percentage, genuine error/retention/recovery vẫn chưa đo. Không có anti-shake correction được chấp nhận.
+- **QA-002 Medium FIXED**: live metrics thiếu values/notes trong accessibility. Explicit semantics; giữ secondary notes trong value; compact/expanded/paused native iOS và widget regression đã kiểm tra.
+- **QA-003 High FIXED**: denied Motion chặn GPS-only Cycling. Bypass chỉ cho Cycling; GPS và pedestrian permission vẫn giữ. Cả hai native runtimes retest.
+- **QA-004 High FIXED**: Recover & Save thiếu terminal serialization marker, field archive từ chối. Explicit recovery thêm version/recovered marker, giữ nguyên mọi số liệu, thời gian, route/coverage/source pins. Cả hai runtimes và worker retest; Android76 raw rows được giữ.
+- **QA-005 Medium FIXED**: goal response ghi state sau dispose. Mounted guards; delayed success/error cho load/save/delete; native cold launches và hồi quy.
+- **QA-006 Low FIXED**: Calendar icon callback rỗng. Omit khi không có callback; không tạo thêm day-picker feature. Native6120606 hai nền tảng và full regression đã kiểm tra.
+
+Không có physical release build được phê duyệt. Không ký/chuẩn bị physical release chỉ vì Debug QA builds chạy được.
+
+## 6. Môi trường và bằng chứng riêng trên máy này
+
+**Private working evidence/config root:**
+
+`/private/tmp/aetron-application-qa-evidence-20261206`
+
+Không commit/paste: `credentials.private.json`, `password-updated.private.json`, `build-*.private.json`, `backend-private/*`, raw Isar containers, database dumps, tokens, signed URLs hay restricted datasets.
+
+Test account: `user1`, synthetic local owner `6a22fece-9d2c-4f60-aaa8-508993d256d6`. Mật khẩu gốc người dùng đã được khôi phục và fresh-login kiểm tra trên Android/API. Dùng `credentials.private.json`; file temporary password-updated là mật khẩu thử **đã cũ**, không dùng để login. Profile Aetron QA/male170cm70kg/age30; goal đã xóa, Home dùng fallback50km.
+
+### Backend
+
+Docker label bắt buộc: `aetron.system-verification=application-qa-20261206`.
+
+Còn4 container riêng: `aetron-appqa-pg-20261206`, `aetron-appqa-auth-20261206`, `aetron-appqa-rest-20261206`, `aetron-appqa-storage-20261206`. Storage bootstrap cũ đã dừng và được giữ tên `aetron-appqa-storage-bootstrap-20261206`.
+
+Gateway loopback `127.0.0.1:18767` còn listen lúc bàn giao; Android dùng `10.0.2.2:18767`. Worker `127.0.0.1:18768` **đã dừng**. Không có production URL/data được dùng. GoTrue local autoconfirm chỉ phục vụ synthetic accounts.
+
+Scripts PRIVATE trong evidence root:
+
+- `gateway.py`: Auth/REST/Storage proxy và XCUI queue. Nếu cổng chưa listen mới khởi động `python3 gateway.py` tại evidence root. Backend round trips thường hơn2s; probe HTTP2s timeout không có nghĩa gateway chết.
+- `run-worker.py`: chạy real worker qua temporary host wrapper; `python3 run-worker.py`. Nó tạo lại local dispatch secret; `dispatch-jobs.py` đọc secret tương ứng và dispatch signed/noop. Chỉ dùng với QA container label. Temporary worker TS cũ đã tự dọn.
+- `start-backend.sh`: bootstrap tạo container/migrations; **không chạy lại mù quáng lên stack đang có**, không reset DB. Nếu cần phục hồi, dùng stack QA mới và xác minh isolation.
+- `server-offline` file bật controlled503; `server-delay` chứa số giây tạo delay; xóa chúng để khôi phục. Cả hai ảnh hưởng hai app, phải serialize với UI tests.
+
+Backups PRIVATE mới: `backend-private/handoff-backend.dump`, `handoff-isar-ios/default.isar`, `handoff-isar-android/default.isar`; hashes trong `handoff-backups-manifest.json`. Không restore vào production hoặc ghi đè stack đang dùng. `handoff-environment-state.json` ghi trạng thái dừng.
+
+### Native devices và builds
+
+- iOS: iPhone17Pro/iOS26.5, UDID **EE14940A-27AF-432E-92BA-4B3A0DB5BF9C**, bundle `com.aetron.app`. Dedicated simulator còn boot; không đụng simulator B896… khác.
+- Android35 arm64, **emulator-5580**, AVD `Aetron_QA`. SDK `/Users/baobungbu/Library/Android/sdk`; Java `/Applications/Android Studio.app/Contents/jbr/Contents/Home`.
+- AVD home `…/android-provisioning/avd`, image `…/android-provisioning/sdk/system-images/android-35/default/arm64-v8a` trong evidence root. Nếu AVD đã tắt: đặt `ANDROID_AVD_HOME` đúng thư mục rồi chạy emulator với `-avd Aetron_QA -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -port 5580`.
+- Hai app **đã force-stop để bàn giao**, không có active recording. Android trước đó chỉ mở form Edit profile, chưa thay/lưu trường nào. iOS đã Full Photos Access và mở native picker; chưa chọn/upload ảnh.
+- Installed Debug build **1.0.1(6120606)**; runtime source fingerprint **f71588f07d061c80c9165e1387c231197592423a7b8b9a2091d64ada67abcb6f**, build base8175aeaa plus Calendar fix; mã cuối6781d51b khớp toàn bộ manifest sources. `qa006-build-source.json`/`qa006-build-artifacts.json` giữ provenance và binary hashes.
+- Artifacts tại QA worktree: `build/app/outputs/flutter-apk/app-debug.apk`, `build/ios/iphonesimulator/Runner.app`. Đây là Debug QA APK/Simulator app, không phải accepted physical builds. Builds dùng auth bypass=false, relaxed GPS=false, mock playback=false, field benchmark=true và isolated backend. Không commit private dart-defines.
+
+### UI driver và GPS
+
+Private `ui.py`, `use.py`, `android_ui.py` giúp tap/type/capture. Text values không được ghi vào action log; **XCTest raw original driver log có thể chứa text nhập, không publish nguyên file**.
+
+XCUI driver đã dừng sạch; `ios-ui-baseline.xcresult` và `ios-ui-extended.xcresult` đều TEST EXECUTE SUCCEEDED. Để chạy lại, từ evidence-root/driver:
+
+```sh
+xcodebuild test-without-building -project P8LocalDriver.xcodeproj -scheme P8LocalDriver -destination 'platform=iOS Simulator,id=EE14940A-27AF-432E-92BA-4B3A0DB5BF9C' -parallel-testing-enabled NO -derivedDataPath /private/tmp/aetron-application-qa-evidence-20261206/driver-build -resultBundlePath /private/tmp/aetron-application-qa-evidence-20261206/ios-ui-resume-UNIQUE.xcresult
+```
+
+Chọn resultBundlePath mới, gateway phải chạy. `ui.drive('launch')` mở app. Driver extended có `system_tree`, `bundle_tree`, `alert_tap` để chọn chính xác native alert; kết thúc bằng `ui.drive('stop')`.
+
+XCTest default interruption đã Allow Motion/Notifications nhưng **Deny Photos** ở hộp3 lựa chọn. Không gán ý định tap thành kết quả. Full Photos Access cuối được chọn trực tiếp bằng `alert_tap`, có receipt AVATAR-IOS14; TCC Photos/Motion auth_value2 ở handoff. Privacy control có thể ngắt app; luôn launch lại sau grant/reset. Scroll để nút thực sự hiện trước khi tap; labels nhiều dòng thường merge cả card. Các capture chưa settle không chứng minh flow xong.
+
+GPS replay đã dừng/clear. iOS dùng `simctl location … start --speed=… --interval=1 …`; dừng bằng **clear**, không phải stop. Moving Running replay trên iOS cung cấp tọa độ đổi nhưng speed0; không tính nó là positive speed control. Android `android_gps_compatible_replay.py` dùng NMEA hhmmss nguyên và variation0.0,E; script cũ thất bại delivery không được tính pass. Điển hình Walking1.4m/s, Running3.2m/s, Cycling6m/s. Trước restart Android replay, bỏ stop flag trong `android-gps-control.json`. Đây là mô phỏng OS, không phải accuracy phần cứng.
+
+## 7. Việc còn lại — đi tiếp từ đây, không làm lại từ đầu
+
+1. **Avatar BLOCKED trong HTTP fixture:** Storage config thiếu FILE_SIZE_LIMIT đã được sửa; JPEG upload/sign/fetch trả200. Tuy nhiên HTTPS-only avatarStoragePathFromValue từ chối signed HTTP URL, DB avatar reference null; không được gọi persistence PASS. Không nới security guard chỉ để test xanh. Xác định fixture TLS/path contract hoặc confirmed implementation defect trước khi sửa. iOS mới đến picker, Android profile edit mới mở. Xem ENVIRONMENT_NOTES.md.
+2. Hoàn tất các case NOT_TESTED/BLOCKED trong cases.json theo rủi ro: workout pause/freeze/save/discard/interruption/rapid controls đủ từng mode/platform; Android offline/reconnect/cache/kill-discard; raw purge sau discard; maps styles/recenter/gaps; native source/counter controls chưa covered; UI account isolation.
+3. Auth registration/disposable-account deletion/recovery/legacy upgrade; program selection/targets; profile bounds/edit, invalid goals; stats period numeric/chart comparisons; notification Android; permissions camera/photo limited/denied; light/dark counterparts, actual small viewport/OS large text; loading/error/delay; cold-start/navigation/volume performance.
+4. Unit/language selectors đã chạy nhưng toàn bộ live/saved conversion/localization vẫn để NOT_TESTED. Widget large-text/layout tests không thay actual simulator interaction. Discard UI không thay raw-row purge verification.
+5. External Google/email/AI functions chưa provision đủ; gateway trả501 cho function không có. Chỉ đánh giá success khi thật sự có dependency, còn lại BLOCKED có lý do; không gọi production.
+6. QA-001 vẫn chặn release. Historical ShakeUnlock/Oxford/Hervanta/Caramaschi/Nantes evidence đã audit phạm vi; restricted datasets không copy vào QA repo. Native counter injection không chứng minh hardware anti-shake. Không tự chọn threshold/reselect thuật toán hay nhận owner acceptance.
+7. Trước physical builds: mọi critical executable flow, high defects/owner acceptance, regression và evidence phải đạt. Chưa đạt thì ghi NOT READY; không ký/release/deploy production.
+
+## 8. Lệnh kiểm tra thường dùng
+
+```sh
+cd /private/tmp/aetron-application-qa-20261206
+git status --short
+git fetch origin
+flutter test --no-pub --exclude-tags external-data --concurrency 4 --reporter expanded
+dart analyze
+python3 tooling/verification/application_qa/report.py
+```
+
+Chạy opt-in native characterization riêng bằng AETRON_QA_NATIVE_MOTION_OUTPUT; giữ16-case claim boundaries và real canonical worker comparison. Đừng gọi test harness assertions PASS là tiêu chí anti-shake PASS.
+
+Sử dụng read-only `canonical_custody.py` từ thư mục evidence khi cần export; nó assert đúng container label. Isar reader `isar_snapshot_test.dart` dùng AETRON_QA_ISAR_DIR/AETRON_QA_ISAR_OUTPUT và bản copy DB, không sửa app DB trực tiếp.
+
+Các reviewer độc lập đã APPROVE phạm vi code/tests của5 fixes; chi tiết trong INDEPENDENT_REVIEW.md. Người dùng đã chọn tiếp tục lượt review hiện có, không thêm external-model critique. Không được suy approval này thành release/scientific acceptance.

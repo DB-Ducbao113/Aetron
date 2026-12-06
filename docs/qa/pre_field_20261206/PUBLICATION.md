@@ -6,3 +6,5 @@
 No release acceptance is implied: QA-001 remains open, critical manual coverage continues, physical sensor and distribution verification remain outstanding. main, ekf and production were preserved.
 
 - Recovery metadata/goal lifecycle corrections: [8175aeaa](https://github.com/DB-Ducbao113/Aetron/commit/8175aeaa8ae1dedb2fc3991956a49b433e18c653). Push succeeded and fetched remote ancestry verified. Full standard1145 PASS/6 SKIP; related106 PASS; analyzer0; both native recovery retests and11 canonical client/server comparisons PASS. QA remains IN_PROGRESS and NOT_READY.
+
+- Calendar action correction and final Debug QA evidence: [6781d51b](https://github.com/DB-Ducbao113/Aetron/commit/6781d51b1ccc06a8273a9ff65e12a9472b401926). Push succeeded; fetched remote ancestry verified. Full standard1147 PASS/6 SKIP; related21 PASS; analyzer0; both native6120606 History retests PASS. Owner requested session handoff; QA remains incomplete and NOT_READY. Read root QA_CONTINUE.md to resume.
