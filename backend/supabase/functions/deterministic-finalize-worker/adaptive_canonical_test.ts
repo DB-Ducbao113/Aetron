@@ -21,6 +21,14 @@ const fixtures = [
       ),
     ),
   ),
+  ...JSON.parse(
+    await Deno.readTextFile(
+      new URL(
+        "../../../../test/fixtures/quality_aware_record_dart.json",
+        import.meta.url,
+      ),
+    ),
+  ),
 ];
 const run = (fixture: typeof fixtures[number], weight = 200) =>
   computeCanonicalMetrics({

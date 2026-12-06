@@ -85,3 +85,74 @@ a host engine or invents physical outputs. Independent review exposed partial
 terminal evidence, conflicting totals and Cycling applicability; corresponding
 regressions now verify strict whole-recording custody and GPS-only Cycling.
 No physical measurement was supplied or generated.
+
+
+## Completed D1/H1/H2 formative study
+
+Measured weakness: short direction reversals were rejected before the selected
+Kalman filter; an invalid high-speed first fix bypassed the inherited safety
+check. Independent inspection traced the latter through UI startup locks and
+stateful preprocessing, not only the domain bridge.
+
+D1 is an implementation correction: move the existing80m/s hard-speed guard
+before seeding, admit UI locks through the same tracker, and do not mutate the
+stateful preprocessor from hard-rejected speed/accuracy observations. No speed
+threshold was fitted. Initial domain RED had three expected failures (two seed
+bypasses plus precise reversal); actual Record startup RED had two failures.
+The focused domain suite now passes4tests and Record32tests. A first build
+attempt omitted a required null anchor parameter and was corrected. An initial
+Record turn assertion incorrectly assumed unbatched UI route snapshots; review
+strengthened the route to expose the bearing gate. The identical five-point
+fixture fails on preserved9c7800d2 and passes current Record with real-location/
+mock flagsfalse. These are software fixtures, not physical accuracy trials.
+
+| Candidate | Development result | Decision |
+|---|---|---|
+| D1 safety correction, old heading rule | All216 source scores unchanged; startup/state poisoning fixed in software | ACCEPT implementation defect correction |
+| H1 Walking reversal only when displacement>2×current reported accuracy | OnlyCaramaschi2_1 changes:2additional admissions,18.8199455902m additional owned distance; absoluteerror37.9524076753→19.1324620851m. CarMAE87.1967384517→87.1016882214m, MAPE20.8415902766→20.8244331953%. Validation/Q1/TU/stationary unchanged | ACCEPT narrow engineering refinement |
+| H2 no Walking bearing rejection | LowerCaraggregate but CarvalidationQ1MAE+4.0941732446m; TUvalidationMAE+4.7756052271m; stationaryvalidationfalsemetres+1.0876336443m | REJECT predeclared nonregression guards |
+
+The [complete experiment](bounded_admission_refinement_20261206.json) retains all
+three216-source/648-module outputs and exact source patches/hashes. Registry,
+quality, country/route partitions and eligibility are identical. D1/H1/H2 are
+explicit unfrozen formative variants; their source parent is07c971f4. The driver
+uses the established actual Dart domain bridge and excludes Record's streaming
+preprocessor. Actual Record tests independently establish the narrow corrected
+behavior; no whole-app dataset equivalence is claimed. Candidate summaries are
+view-level; final frozen reporting also retains correlated physical-group means.
+No error-based quality classification or removal occurred.
+
+Independent candidate_review reconciled all keys, statuses, sourcepatches and
+arithmetic, and APPROVED D1+H1 at scoped formative level. H1 checks55,440 credited
+intervals with zero confirmed duplicates/decreases/unverified gains within that
+scope;7source recordings lack duplicate-credit evidence. Do not generalize this
+to complete ownership accuracy. No candidate loses valid output/admissions.
+
+## Bounded stopping and unchanged components
+
+Stop after the two predeclared heading candidates. H1's public accuracy gain is
+small and confined to one exposed recording; it is not a broad performance
+improvement. Remaining degraded-GPS undercounts/outages are retained. Published
+WalkingQ/R and causal sampling stay unchanged: earlier0.5/1/2 uncertainty-scale
+experiments already retained1.0 owing to coverage-equal regressions. Running
+IIR numerical/irregular-sample tests pass, but independent speed/distance truth
+is absent, so no accuracy tuning is justified. Cycling processing and GPS-only
+isolation remain unchanged and are included in final replay.
+
+Environment reuse: the existing15-candidate joint temporal threshold search used
+912FIT/707venue-validation epochs, selected on FIT MacroF1 with Uncertain as a
+miss, and retained validationMacroF1.572957/Uncertain.561528 including50Outdoor→
+Indoor errors. The operational default remains unchanged. CIOD/HAR missing joint
+features cannot be repaired by thresholds; more score-driven tuning on exposed
+validation without new corroborating cues is not justified. ADVIO/SHL false
+Indoor outcomes and coverage limits are preserved for physical assessment.
+Native model coefficients remain the existing published Walking/Aetron-fitted
+Running values; absent independent native/fallback metre truth blocks new fits.
+Shared native/source/ledger infrastructure and canonical invariants are tested.
+
+Under governing§21, these limitations do not establish intrinsic family failure:
+GPS missingness, cohort mismatch and absent physical/native references still
+explain much of the unresolved scope. No algorithm replacement is scientifically
+justified or requested. Any future component-specific replacement still needs
+owner approval after a documented requirement/failure case; unaffected methods
+must not be reopened.

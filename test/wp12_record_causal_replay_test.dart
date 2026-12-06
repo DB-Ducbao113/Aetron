@@ -246,7 +246,7 @@ void main() {
           .toList();
       expect(gps[2]['source'], 'unavailable');
       expect(gps.last['distance_m'], closeTo(6, 1e-10));
-    _writeCanonicalRecordFixture(result['worker_input'] as _Row);
+      _writeCanonicalRecordFixture(result['worker_input'] as _Row);
     },
   );
 
@@ -514,6 +514,98 @@ void main() {
           'Admitted route coordinates do not supply speed-derived GPS distance',
     );
   });
+
+  for (final activity in ['Walking', 'Running']) {
+    testWidgets(
+      '$activity rejects corrupt startup and recovers without poisoned preprocessing',
+      (tester) async {
+        final wallStart = tester.binding.clock.now();
+        Duration elapsed() => tester.binding.clock.now().difference(wallStart);
+        DateTime now() => origin.add(elapsed());
+        final result = await _replay(
+          tester,
+          {
+            'id': 'quality-startup-$activity',
+            'mode': activity,
+            'events': [
+              {
+                'kind': 'start_gps',
+                'receipt_ms': 0,
+                'capture_ms': 0,
+                'startup_lock': true,
+                'speed_ms': 81.0,
+                'hacc_m': 1.0,
+              },
+              for (var i = 1; i <= 5; i++)
+                {
+                  'kind': 'gps',
+                  'receipt_ms': i * 1000,
+                  'capture_ms': i * 1000,
+                  'lat': 10.0,
+                  'lon': 106.0 + i * .000018,
+                  'speed_ms': i == 1 ? 81.0 : 2.0,
+                  'hacc_m': 1.0,
+                },
+              {'kind': 'stop', 'receipt_ms': 6000},
+            ],
+          },
+          origin,
+          defaults,
+          now,
+          elapsed,
+        );
+        final rows = (result['observations'] as List).cast<_Row>();
+        expect(rows.first['route_points_in_state'], 0);
+        final gps = rows.where((r) => r['kind'] == 'gps').toList();
+        expect(gps.first['route_points_in_state'], 0);
+        expect(gps[2]['source'], 'gps');
+        expect(gps.last['distance_m'], greaterThan(0));
+        _writeCanonicalRecordFixture(result['worker_input'] as _Row);
+      },
+    );
+  }
+
+  testWidgets(
+    'precise Walking U-turn remains GPS through actual default preprocessing',
+    (tester) async {
+      final wallStart = tester.binding.clock.now();
+      Duration elapsed() => tester.binding.clock.now().difference(wallStart);
+      DateTime now() => origin.add(elapsed());
+      final result = await _replay(
+        tester,
+        {
+          'id': 'quality-precise-turn',
+          'mode': 'Walking',
+          'events': [
+            {'kind': 'start_gps', 'receipt_ms': 0},
+            for (var i = 0; i < 5; i++)
+              {
+                'kind': 'gps',
+                'receipt_ms': 1000 + 4000 * i,
+                'capture_ms': 1000 + 4000 * i,
+                'lat': 10.0,
+                'lon': 106.0 + [0.0, .000073, .000146, .000073, 0.0][i],
+                'speed_ms': 2.0,
+                'hacc_m': 1.0,
+              },
+            {'kind': 'stop', 'receipt_ms': 18000},
+          ],
+        },
+        origin,
+        defaults,
+        now,
+        elapsed,
+      );
+      final gps = (result['observations'] as List)
+          .cast<_Row>()
+          .where((r) => r['kind'] == 'gps')
+          .toList();
+      expect(gps[3]['source'], 'gps');
+      expect(gps[3]['distance_m'], greaterThan(gps[2]['distance_m'] as num));
+      expect(gps.last['distance_m'], greaterThan(gps[2]['distance_m'] as num));
+      _writeCanonicalRecordFixture(result['worker_input'] as _Row);
+    },
+  );
 
   for (final activity in ['Walking', 'Running']) {
     testWidgets(
@@ -1157,7 +1249,12 @@ Future<_Row> _replay(
         case 'start_gps':
         case 'start':
           locations.failStartup = kind == 'start_step_only';
-          notifier.startWorkout(activity);
+          notifier.startWorkout(
+            activity,
+            startupGpsLock: event['startup_lock'] == true
+                ? _position(event, defaults, stamp(capture!))
+                : null,
+          );
           await tester.pump(Duration.zero);
           if (sensors == null) {
             expect(steps.events.hasListener, activity != 'Cycling');
@@ -1524,6 +1621,7 @@ Future<_Row> _replay(
       if (sensors == null &&
           (isContract ||
               (entry['id'] as String).startsWith('W05-') ||
+              (entry['id'] as String).startsWith('quality-') ||
               entry['id'] == 'running-native-with-xu-observations'))
         'worker_input': _workerInput(
           repository.saved.last,

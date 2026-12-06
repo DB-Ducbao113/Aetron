@@ -377,6 +377,20 @@ class WorkoutTrackingEngine {
         ? 100.0
         : getMaxRouteAccuracy(activityType);
 
+    // Sensor safety applies before the first seed as well as during recovery.
+    // An impossible starter must not authorize GPS or initialize Running IIR.
+    final maxSpeedMs = getHardGpsSpikeSpeedMs();
+    if (position.speed > maxSpeedMs) {
+      return TrackingGpsDecision(
+        type: TrackingGpsDecisionType.skip,
+        livePoint: livePoint,
+        previewPoint: previewPoint,
+        skipReason: 'gps_speed_hard_spike=${position.speed}m/s > $maxSpeedMs',
+        outcome: GpsPointOutcome.hardRejected,
+        reason: GpsRejectReason.gpsSpeedHardSpike,
+      );
+    }
+
     if (routePoints.isEmpty) {
       final initialFixAccuracy = getInitialFixAccuracy(activityType);
       if (position.accuracy > initialFixAccuracy) {
@@ -401,7 +415,6 @@ class WorkoutTrackingEngine {
     final minSegmentMeters = debugLocationMode
         ? 0.25
         : getMinSegmentMeters(activityType);
-    final maxSpeedMs = getHardGpsSpikeSpeedMs();
     final lastPoint = routePoints.last;
     final rawDistanceAnchor = distanceAnchorPoint ?? lastPoint;
     final rawSegmentMeters = Geolocator.distanceBetween(
@@ -430,21 +443,6 @@ class WorkoutTrackingEngine {
         routeSegmentMeters: routeSegmentMeters,
         outcome: GpsPointOutcome.softRejected,
         reason: GpsRejectReason.lowAccuracy,
-      );
-    }
-
-    if (position.speed > 0 && position.speed > maxSpeedMs) {
-      return TrackingGpsDecision(
-        type: TrackingGpsDecisionType.skip,
-        livePoint: livePoint,
-        previewPoint: previewPoint,
-        skipReason:
-            'gps_speed_hard_spike=${position.speed.toStringAsFixed(2)}m/s > ${maxSpeedMs.toStringAsFixed(2)}m/s',
-        segmentMeters: segmentMeters,
-        rawSegmentMeters: rawSegmentMeters,
-        routeSegmentMeters: routeSegmentMeters,
-        outcome: GpsPointOutcome.hardRejected,
-        reason: GpsRejectReason.gpsSpeedHardSpike,
       );
     }
 
@@ -549,7 +547,12 @@ class WorkoutTrackingEngine {
       );
       final currentBearing = computeBearing(lastPoint, livePoint);
       final delta = bearingDelta(previousBearing, currentBearing);
-      if (delta > 120.0 && rawSegmentMeters < 20.0) {
+      // A precise short Walking turn can be real movement. This uncertainty
+      // envelope is an engineering heuristic, not a statistical guarantee.
+      final preciseWalkingTurn =
+          activityType.toLowerCase() == 'walking' &&
+          rawSegmentMeters > 2 * position.accuracy;
+      if (delta > 120.0 && rawSegmentMeters < 20.0 && !preciseWalkingTurn) {
         return TrackingGpsDecision(
           type: TrackingGpsDecisionType.skip,
           livePoint: livePoint,

@@ -412,6 +412,22 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
             enableShadowMode: kEnableGpsQualityGateShadowMode,
           );
     }
+    // A UI-supplied lock must obey the same admission as a streamed first fix.
+    if (startupGpsLock != null &&
+        _trackingEngine
+                .evaluateGpsUpdate(
+                  position: startupGpsLock,
+                  activityType: activityType,
+                  routePoints: const [],
+                  currentLatLng: null,
+                  distanceAnchorPoint: null,
+                  lastAcceptedPositionTime: null,
+                  shouldResetAnchorOnResume: false,
+                )
+                .type !=
+            TrackingGpsDecisionType.seedRoute) {
+      startupGpsLock = null;
+    }
     final startupLockPoint = startupGpsLock == null
         ? null
         : LatLng(startupGpsLock.latitude, startupGpsLock.longitude);
@@ -1646,7 +1662,13 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     );
 
     ProcessedTrajectoryPoint? processedSample;
-    if (_streamingPreprocessor != null) {
+    // Do not let a sensor-invalid starter poison the stateful preprocessor,
+    // even though the final route decision would already reject that fix.
+    final hardSensorRejection =
+        legacyDecision.outcome == GpsPointOutcome.hardRejected &&
+        (legacyDecision.reason == GpsRejectReason.gpsSpeedHardSpike ||
+            legacyDecision.reason == GpsRejectReason.lowAccuracy);
+    if (_streamingPreprocessor != null && !hardSensorRejection) {
       processedSample = _streamingPreprocessor!.processSample(rawSample);
     }
 
