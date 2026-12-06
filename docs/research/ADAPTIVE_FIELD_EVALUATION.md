@@ -62,7 +62,7 @@ device exports and observer video private. Preserve build SHA, configuration,
 trial/session IDs, acquisition metadata and hashes with each private result.
 
 ```sh
-python3 tooling/verification/app_validation/app_validation_eval.py /private/tmp/adaptive-field-input.json --output /private/tmp/adaptive-field-report.json
+python3 tooling/verification/app_validation/app_validation_eval.py /private/tmp/adaptive-field-input.json --descriptive --output /private/tmp/adaptive-field-report.json
 python3 -m unittest discover -s tooling/verification/app_validation -v
 ```
 
@@ -71,8 +71,7 @@ single-trial APE versus multi-trial MAPE, MAE and signed bias. Use the existing
 System Benchmark `shl_score.py` classification helpers only on their documented
 epoch schema. Their 1 Hz boundary-response proxy is **not physical transition
 latency**. Real classifier accuracy/F1 and physical latency require actual
-observer labels and application emission timestamps; that input bridge remains
-pending. Likewise, do not infer zero duplicate distance merely from equal totals.
+observer labels and application emission timestamps; use the observed-application bridge below. Likewise, do not infer zero duplicate distance merely from equal totals.
 
 Report distance/step errors separately by mode and condition, denominator and
 missing-measurement coverage, stationary false distance, classification confusion
@@ -82,3 +81,51 @@ adaptive outputs only where the same measurements support each arm. Calories
 remain a MET estimate; wheel/step measurements do not validate physiology.
 
 The `field-v1` importer checks separately recorded reference/channel custody; `aetron-benchmark run --field` remains a host replay diagnostic. For physical conclusions use actual saved application metrics with `app_validation_eval.py`, and actual timestamped application emissions or synchronized screen video for classification/latency. Neither importer invents physical observations. All final Android/iOS trial outcomes remain `NOT_TESTED`.
+
+
+## Quality-aware field analysis continuation — 6 December 2026
+
+Use `--descriptive` on the existing application evaluator for this iteration.
+It preserves error/coverage/custody calculations while removing the historical
+universal 5% distance and controlled-step targets. No new universal threshold is
+introduced; legacy invocations retain their historical behavior.
+
+For actual classifier emissions and independently observed boundaries use:
+
+```sh
+PYTHONPATH=tooling/verification/integrated_benchmark python3 -m system_benchmark.observed_field --reference /private/tmp/field-reference.json --application /private/tmp/app-observed-output.json --labels /private/tmp/independent-scene-labels.json --report /private/tmp/observed-field-report.json
+```
+
+`--reference` is the existing strict field-v1 reference/capture file, with wheel,
+manual/video steps and observed physical boundary times. `--application` is a
+separate saved application export or synchronized screen-video transcription:
+recording_id, session_id, full runtime_commit/source_fingerprint, origin
+(`actual_saved_app_export` or `synchronized_screen_video`), evidence_id,
+start_ms=0, end_ms=recording duration, and `output` containing actual distance_m,
+step_count and chronological snapshots. Snapshot fields are timestamp_ms,
+environment, active_source and any actually exported distance/credit spans.
+Use null for genuinely absent values, never synthesize measurements. Whole-route
+reference totals cannot be compared to partial exports. Actual snapshots at
+recording start and termination are required, scalar/final snapshot totals must
+agree, and any exported duration must match the independently referenced span.
+Cycling requires a verified wholly Outdoor course; its pedestrian/classifier/
+source-switch accuracy endpoints remain NOT_SUPPORTED. Walking/Running whole-
+route distance describes the integrated workout, without inferring source-
+specific accuracy.
+
+The optional `--labels` file contains recording_id, observer_id, evidence_id,
+independent_from_app=true, documented clock_alignment, and independently
+annotated `labels: [{timestamp_ms, label}]`. Timestamp units are actual recorded
+elapsed milliseconds, aligned with measured offset/uncertainty. Do not infer
+physical labels from GPS strength or classifier output. Exact-timestamp matching
+keeps missing outputs visible; report decision coverage with conditional accuracy.
+No labels means classification accuracy is NOT_SUPPORTED. Doorway directions
+alone can support directional latency, not source-switch correctness. Indoor does
+not require fallback, and Outdoor does not require GPS when observations are bad.
+
+The bridge **does not execute the tracking engine**. It scores supplied saved
+application emissions using the established scorer. Identity and evidence claims
+remain declared until reviewed against the private build, reference logs/video
+and actual export hashes. Missing ownership spans remain unverified; equal totals
+alone do not prove zero duplication. Template/schema tests are software evidence
+only. All Android/iOS physical outcomes remain **NOT_TESTED**.

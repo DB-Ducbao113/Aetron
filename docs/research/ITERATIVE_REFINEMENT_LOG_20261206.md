@@ -72,3 +72,16 @@ Independent first reporting review requested changes: preserve within-group abso
 ## Published Development Baseline checkpoint
 
 The fixed registry includes914 original views; all12 original source groups passed checksum/schema/roster admission. The116-test benchmark suite passes. Reorganized Caramaschi GPS Q1:99 views, MAPE7.1671806297%; Q2:99 views, MAPE34.5159999234%; Q3:5 views without a usable GPS endpoint. No runtime source differs from9c7800d2. Independent arithmetic reconciled every distance/step/stationary stratum, APE bands, environment confusion and output coverage to the sealed source. Exact source/protocol hashes match the machine report. Baseline report is complete before runtime candidate evaluation.
+
+
+## Field analysis tooling checkpoint
+
+The existing evaluator's historical5% targets are now opt-out through explicit
+`--descriptive` (35tests pass; independent review APPROVE). Historical behavior
+and integrity calculations are retained. A separate `observed_field` bridge
+scores supplied saved app/video emissions against the strict existing field-v1
+reference importer, with optional independent exact-time labels. It never runs
+a host engine or invents physical outputs. Independent review exposed partial
+terminal evidence, conflicting totals and Cycling applicability; corresponding
+regressions now verify strict whole-recording custody and GPS-only Cycling.
+No physical measurement was supplied or generated.

@@ -18,6 +18,19 @@ import app_validation_eval as ave  # noqa: E402
 
 
 class AppValidationEvalV2Test(unittest.TestCase):
+    def test_quality_aware_field_policy_does_not_impose_legacy_targets(self):
+        payload = {"runtime_commit": "a" * 40, "trials": [
+            {"trial_id": str(i), "activity_mode": "running",
+             "route_reference_method": "surveyed_wheel", "reference_distance_m": 100,
+             "aetron_source": {"kind": "inline", "outputs": {"distance_m": 120}}}
+            for i in range(2)]}
+        report = ave.evaluate_suite(payload, descriptive_only=True)
+        self.assertEqual(20, report['by_mode']['running']['distance']['mape_pct'])
+        self.assertIsNone(report['by_mode']['running']['distance']['target_mape_pct'])
+        self.assertIsNone(report['any_mode_failed_or_exceeded_target'])
+        self.assertFalse(report['global_application_pass'])
+        self.assertTrue(all(g['distance']['target_mape_pct'] is None for g in report['grouped_aggregates']))
+
     def test_runtime_identity_is_explicit_for_new_field_suites(self):
         for revision in [None, "ee12eb0" + "0" * 33]:
             with self.subTest(revision=revision):
