@@ -1003,6 +1003,12 @@
         "build": "1.0.1(6120612), source6140ec60",
         "evidence": "IOSP-PRO-stats-existing-policy-oracle.json; IOSP-PRO-stats-week-en-settled; IOSP-PRO-stats-year-en-settled; IOSP-PRO-stats-week-vi-settled; IOSP-PRO-stats-year-vi-settled",
         "note": "Actual Pro6120612 native UI: trailing7-day60.642km/42sessions Mon40/Sun20.642, currentyear180.642km/82sessions Mon40/Sun140.642. Correct EN/VI selected-period footers visually read from originals; source date-policy unchanged. Month60.642km/42 in trailing30days and 30-day footer also verified; calendar-month interpretation not claimed. Independently reviewed original screenshots/fulltrees, oracle and installedartifact; scopedAPPROVE."
+      },
+      "android": {
+        "status": "PASS",
+        "build": "1.0.1(6120613), source 39cff1aa, Android35 emulator-5580",
+        "evidence": "ANDROID_ANALYTICS_ORACLE_RECONCILIATION_20261206.md; private ANDW2-20261206-owner10-remote-numeric-oracle.json SHA256 ae5cfe17333b83411084d0d02cfb7f1fc844cd4296cfe017b532411990bb0235; ANDW2-20261206-owner10-coverage-ms-sanitized.json SHA256 b909dd3ffdf6073fd0cbe9974fadb424fae3fcd7fc524b0fe5b3284b4e8c87c9; ANDW2-20261206-QA013-6120613-en-week.png/xml",
+        "note": "Independent saved-owner scope: ten Android sessions started Dec6 local Asia/Ho_Chi_Minh within Week Nov30-Dec6; full-distance0.18077786063142345km=>0.2km, coverage-aware total624207ms=>10m24s, Sessions10, all Sunday so Peak Day Sun100%. Full native screenshot/XML matches. Raw sum of individually floored legacy duration_sec621s is not the coverage-aware display oracle. Accept current single-day cohort; multi-date boundary/future tests not claimed."
       }
     },
     "result_history": {
@@ -1044,6 +1050,12 @@
         "evidence": "RESUME-IOS26-stats-month; RESUME-IOS28-stats-telemetry; RESUME-stats-oracle.json",
         "note": "Single-day synthetic cohort:11 finalized sessions,1.752099232km→1.8km; exact elapsed1311753ms→21m51s;11workouts/ unavailable calories and Sunday chart agree. Multi-date period boundaries are not covered by this execution.",
         "build": "1.0.1(6120606)"
+      },
+      "android": {
+        "status": "PASS",
+        "build": "1.0.1(6120613), source 39cff1aa, Android35 emulator-5580",
+        "evidence": "ANDROID_ANALYTICS_ORACLE_RECONCILIATION_20261206.md; private owner10 remote+coverage-ms oracle SHA256 ae5cfe17333b83411084d0d02cfb7f1fc844cd4296cfe017b532411990bb0235 and b909dd3ffdf6073fd0cbe9974fadb424fae3fcd7fc524b0fe5b3284b4e8c87c9; ANDW2-20261206-QA013-6120613-en-month.png/xml SHA256 6329dea916edd8fb58e88a8c07a06d3bda6006c528b5ec8c486dbcd14c0b7e37",
+        "note": "All ten owner-scoped saved sessions fall in implemented trailing30 local calendar dates Nov7-Dec6. Full0.18077786063142345km/624207ms=>0.2km/10m24s/Sessions10; Sunday peak100%, correct native Month 30-Day Total footer and chart. This is a single-day cohort with independently matched saved values; month boundary/empty-period behavior is separate HIST-04 evidence."
       }
     }
   },
@@ -1063,6 +1075,12 @@
         "build": "1.0.1(6120612), source6140ec60",
         "evidence": "IOSP-PRO-stats-existing-policy-oracle.json; IOSP-PRO-stats-week-en-settled; IOSP-PRO-stats-year-en-settled; IOSP-PRO-stats-week-vi-settled; IOSP-PRO-stats-year-vi-settled",
         "note": "Actual Pro6120612 native UI: trailing7-day60.642km/42sessions Mon40/Sun20.642, currentyear180.642km/82sessions Mon40/Sun140.642. Correct EN/VI selected-period footers visually read from originals; source date-policy unchanged. Month60.642km/42 in trailing30days and 30-day footer also verified; calendar-month interpretation not claimed. Independently reviewed original screenshots/fulltrees, oracle and installedartifact; scopedAPPROVE."
+      },
+      "android": {
+        "status": "PASS",
+        "build": "1.0.1(6120613), source 39cff1aa, Android35 emulator-5580",
+        "evidence": "ANDROID_ANALYTICS_ORACLE_RECONCILIATION_20261206.md; private owner10 remote+coverage-ms oracle SHA256 ae5cfe17333b83411084d0d02cfb7f1fc844cd4296cfe017b532411990bb0235 and b909dd3ffdf6073fd0cbe9974fadb424fae3fcd7fc524b0fe5b3284b4e8c87c9; ANDW2-20261206-QA013-6120613-en-year.png/xml SHA256 35632aa2652b416b28f4cc522a6b35bc30ae4e7d1cf1e57ead1172dce4fbd349",
+        "note": "All ten isolated saved sessions started Dec6 local within actual 2026 calendar-year selector. Sum0.18077786063142345km/624207ms=>0.2km/10m24s/Sessions10, Sunday100% volume; Year Total footer/chart native agreed. Current source Year includes all Jan1-Dec31 (future-dated same-year records not filtered); none in this cohort, so no future-date policy claim or additional date-boundary approval."
       }
     },
     "result_history": {
@@ -2226,11 +2244,24 @@
         "note": "All seven native screenshot/tree pairs visually reviewed at default text scale. Core content/actions render; scrollable Details/Settings continue below viewport. Small-display/large-text/audible screen reader are separate, unverified cases."
       },
       "android": {
-        "status": "FAIL",
-        "build": "1.0.1(6120609)",
-        "evidence": "UI01-AND-{home,history,record,analytics,profile}",
-        "note": "Android three-button OS navigation strip overlaps bottom app-tab labels/actions at1080x2400. Native targets extend into system-navigation area; old runners capped taps at2245 as workaround. Independent screenshot/XML review confirms obscured essential labels. QA-012 confirmed; source correction/rebuilt native retest pending."
+        "status": "PASS",
+        "build": "1.0.1(6120613), source 39cff1aa, APK SHA256 5294a5d570a0ae572e21d13b6571bcda462fd704a1ea899927c6436e3e2645fb, Android35 emulator-5580 1080x2400 density420",
+        "evidence": "ANDW2-20261206-UI01-6120613-dark-en-{home,record,history,details,analytics,profile}.png/xml; ANDW2-20261206-QA016-6120613-dark-vi-record.xml/png; ANDW2-20261206-QA016-6120613-vi-start-tap-immediate.png and vi-start-tap-return.xml",
+        "note": "Six full native Dark/EN screen and accessibility-tree pairs independently checked. Record Start Running y1901..2017, dock y2086..2239 and OS navigation begins y2274: CTA-dock gap69px, dock-to-system gap35px, replacing old 57px CTA overlap. Native tap opened RUNNING countdown; the test process was force-stopped before any new workout save and original pending Cycling checkpoint remained. Covers Android 3-button navigation at default text size; gesture navigation, narrow screen, large text and broader WCAG remain separate."
       }
+    },
+    "result_history": {
+      "android": [
+        {
+          "result": {
+            "status": "FAIL",
+            "build": "1.0.1(6120609)",
+            "evidence": "UI01-AND-{home,history,record,analytics,profile}",
+            "note": "QA-012 original Android three-button system navigation overlap; subsequently QA-016 confirmed Activity Start was still occluded even after initial dock correction."
+          },
+          "superseded_reason": "QA-012/QA-016 fixed and independently reviewed with current 6120613 native six-screen and actual Start-tap evidence"
+        }
+      ]
     }
   },
   {
@@ -2251,11 +2282,24 @@
         "note": "All seven native screenshot/tree pairs visually reviewed at default text scale. Core content/actions render; scrollable Details/Settings continue below viewport. Small-display/large-text/audible screen reader are separate, unverified cases."
       },
       "android": {
-        "status": "FAIL",
-        "build": "1.0.1(6120609)",
-        "evidence": "UI02-AND-{home,history,record,analytics,profile}",
-        "note": "Android three-button OS navigation strip overlaps bottom app-tab labels/actions at1080x2400. Native targets extend into system-navigation area; old runners capped taps at2245 as workaround. Independent screenshot/XML review confirms obscured essential labels. QA-012 confirmed; source correction/rebuilt native retest pending."
+        "status": "PASS",
+        "build": "1.0.1(6120613), source 39cff1aa, APK SHA256 5294a5d570a0ae572e21d13b6571bcda462fd704a1ea899927c6436e3e2645fb, Android35 emulator-5580 1080x2400 density420",
+        "evidence": "ANDW2-20261206-QA016-6120613-light-en-{home,record,history,analytics,profile}.png/xml; ANDW2-20261206-UI02-6120613-light-en-details.png/xml",
+        "note": "Six full native Light/EN core-screen screenshot and accessibility-tree pairs independently checked; essential labels, content and tab actions present and readable. Start Running y1901..2017, dock y2086..2239 (gap69px), system-navigation area begins y2274 (gap35px); no old 3-button obstruction. Verified working Start tap separately on identical rebuilt artifact. Limited to default text/1080x2400 emulator; gesture, 320dp and font-scale1.4 tested in separately scoped UI cases."
       }
+    },
+    "result_history": {
+      "android": [
+        {
+          "result": {
+            "status": "FAIL",
+            "build": "1.0.1(6120609)",
+            "evidence": "UI02-AND-{home,history,record,analytics,profile}",
+            "note": "QA-012 original Android system navigation overlapping app dock/actions and later QA-016 source CTA overlap."
+          },
+          "superseded_reason": "QA-012/QA-016 fixed and independently verified native Android6120613 six-screen and actual Start control evidence"
+        }
+      ]
     }
   },
   {
@@ -2280,7 +2324,14 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "android": {
+        "status": "PASS",
+        "build": "1.0.1(6120613), source 39cff1aa, APK SHA256 5294a5d570a0ae572e21d13b6571bcda462fd704a1ea899927c6436e3e2645fb",
+        "evidence": "ANDW2-20261206-6120613-UI04-320dp-{home,history,record,analytics,profile}.png/xml; ANDW2-20261206-UI04-6120613-320dp-{history-scroll-to-card,details-via-scroll,details-initial,details-scrolled,history-return}.png/xml",
+        "note": "Native Android emulator-5580 set to 840x1740px at density420 (320x663dp). Five core tabs remained reachable; Record Start y1270..1386 clears dock y1444..1590 by58px (old build overlapped68px). History saved Running row initially intersects floating dock until natural vertical scroll; scrolled row became fully accessible, tap opened genuine saved Details with Back/route-unavailable/telemetry; Details vertical scroll and Back to History worked. Card horizontal bounds x42..798 inside840px. Restored1080x2400; scoped usability PASS for tested narrow viewport with scrolling, not a no-scroll guarantee, physical performance or WCAG certification."
+      }
+    }
   },
   {
     "id": "UI-05",
@@ -2298,6 +2349,12 @@
         "build": "1.0.1(6120612), source6140ec60",
         "evidence": "IOSP-PRO-large-text-setting.json; IOSP-PRO-large-home; IOSP-PRO-large-home-adjust; IOSP-PRO-large-history-lower; IOSP-PRO-large-details-cycling-lower; IOSP-PRO-large-analytics; IOSP-PRO-large-chart-left; IOSP-PRO-large-chart-right-end; IOSP-PRO-large-record; IOSP-PRO-large-profile; IOSP-PRO-large-settings-actual; IOSP-PRO-restored-preferences.json",
         "note": "Actual Pro402x874 accessibility-extra-large. Inspected original PNGs and complete native trees across Home/History/Analytics/Record/Profile/Settings/Walking and CyclingDetails; tested verticalscroll, chart horizontalscroll to fullSun140.6km, Adjust opens and back. Original89px/14pxFlutteroverflow absent and labels/values no longer collide. Essential navigation/actions usable. Cosmetic ellipses remain in supporting headings/profile data/analyticsfooter and wrapped180.6 hero; scoped usability PASS, not fullWCAG certification. Restored large/English/Metric/Light. Independently reviewed original screenshots/fulltrees, oracle and installedartifact; scopedAPPROVE."
+      },
+      "android": {
+        "status": "PASS",
+        "build": "1.0.1(6120613), Android35 emulator-5580, OS font_scale 1.4",
+        "evidence": "ANDW2-20261206-UI05-6120613-dark-font140-{home,history,record,analytics,profile,details}.png/xml",
+        "note": "Native OS font_scale=1.4 captured full accessibility trees and screenshots for the five core tabs and saved workout Details. Essential tab labels and controls remain available; Record Start y1901..2017 clears dock y2086..2239 by69px. Details Back and telemetry usable; device font_scale restored to1.0 and 1080x2400 viewport restored. Scoped functional large-text PASS, not comprehensive accessibility certification or cosmetic clipping-free guarantee."
       }
     },
     "result_history": {
