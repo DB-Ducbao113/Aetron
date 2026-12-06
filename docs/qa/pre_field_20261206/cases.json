@@ -1798,6 +1798,12 @@
         "evidence": "PERM-01-location-dialog; PERM-02-denied-recovered; PERM-03-settings-opened; PERM-04-return-from-settings",
         "note": "Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.",
         "build": "0098f942 /1.0.1(6120601)"
+      },
+      "android": {
+        "status": "FAIL",
+        "build": "1.0.1(6120615), source6917a41e, QA emulator-5580 (before proposed source guard)",
+        "evidence": "ANDW4-PERM01-STATS07-6120615-native-custody-receipt.json SHA256 62c990041ed0f68aa449f0428f9453a49c38390585cfeb7708d656a87c340eec; 8 native PNG/full XML pairs; PERM01-before/after engine Isar copy receipts; QA018_ANDROID_PERMISSION_RECOVERY_20261207.md",
+        "note": "Original Location denied USER_SET|USER_FIXED; Start shows Permission Blocked and Cancel returns chooser. Open Settings->Allow while using->return unexpectedly enters active Running at01:01 with no explicit fresh Start and creates one extra unsynced 75s/0km/noGPS/noSteps recording_checkpoint (NOT an explicitly finalized save). Before Isar11 SHA d8d46795..., after12 SHA94312bb..., all original11 workouts/137 GPS unchanged; remote matching UUID0. Worker force-stopped app and restored original denied permissions, left incident checkpoint intact; NOT PASS. Source-only preflight guard regression can never close native result without rebuilt native retest."
       }
     }
   },
@@ -2373,6 +2379,12 @@
         "build": "1.0.1(6120613), source 39cff1aa, APK SHA256 5294a5d570a0ae572e21d13b6571bcda462fd704a1ea899927c6436e3e2645fb",
         "evidence": "ANDW2-20261206-6120613-UI04-320dp-{home,history,record,analytics,profile}.png/xml; ANDW2-20261206-UI04-6120613-320dp-{history-scroll-to-card,details-via-scroll,details-initial,details-scrolled,history-return}.png/xml",
         "note": "Native Android emulator-5580 set to 840x1740px at density420 (320x663dp). Five core tabs remained reachable; Record Start y1270..1386 clears dock y1444..1590 by58px (old build overlapped68px). History saved Running row initially intersects floating dock until natural vertical scroll; scrolled row became fully accessible, tap opened genuine saved Details with Back/route-unavailable/telemetry; Details vertical scroll and Back to History worked. Card horizontal bounds x42..798 inside840px. Restored1080x2400; scoped usability PASS for tested narrow viewport with scrolling, not a no-scroll guarantee, physical performance or WCAG certification."
+      },
+      "ios": {
+        "status": "PASS",
+        "build": "1.0.1(6120617) iOS26.5 FE4 375x667pt; source1a86a351; RunnerSHA256 2cb0d890...",
+        "evidence": "IOSW1-FE4-UI04-20261207-6120617-summary-initial/summary-after-scroll/full-telemetry-details/summary-return-after-back (paired screenshots + complete native trees); IOSW1-FE4-UI04-20261207-evidence-sha256.json; IOS_UI04_FE4_6120617_NATIVE_RETEST_20261207.md",
+        "note": "Native iPhone SE3 FE4: five tabs usable at375x667pt, initial Summary third View full telemetry control partly below viewport (34/44pt exposed); native vertical scroll fully exposes335x44pt control, XCUI tap opens actual just-saved Cycling26s Details, Back returns same Summary; Done->Home, History/new saved Details. All 52 private evidence artifact SHA256/size independently verified; one deliberate disposable QA Cycling 0km/Unverified session, prior9 UUIDs and fields intact, post10 only. No all-WCAG or physical-device claim. SET-03 positive-distance Summary conversion still open."
       }
     }
   },

@@ -340,7 +340,12 @@ class _KineticPerformanceStoryBentoState
                     child: SizedBox(
                       width: math.max(
                         constraints.maxWidth * chartScale,
-                        7 * 48.0,
+                        // Native accessibility bounds can round 48 logical
+                        // pixels down at fractional device densities. Keep
+                        // two spare logical pixels for fully exposed targets.
+                        // The horizontal scroll view must still expose the
+                        // whole edge target before it can meet the minimum.
+                        7 * 50.0,
                       ),
                       height: 130 * chartScale,
                       child: Row(

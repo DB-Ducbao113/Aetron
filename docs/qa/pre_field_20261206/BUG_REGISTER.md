@@ -23,8 +23,13 @@ Only the present execution is counted. Historical research/simulator receipts ar
 |QA-015|Medium / P2|FIXED, source independently APPROVED and iOS6120614 native Home retest PASS; SET-03 broader scope still pending|iOS6120612→6120614 Home fallback distance goal|
 |QA-016|High / P1|FIXED within Android 3-button native scope: source independently APPROVED, Start tap and Dark/Light rebuilt retest PASS; gesture variant pending|Android6120611→6120613|
 |QA-017|Medium / P2|FALSE AWARD FIXED; independent source APPROVE plus Android6120615 native retest PASS; durable genuine program-completion awarding still unsupported|Android6120613→6120615, Profile badges|
+|QA-018|High / P1|OPEN native PERM-01 FAIL; source preflight guard and deterministic tests PASS; rebuilt Android native recovery retest pending|Android6120615, Record denied Location→Settings return|
 
-Total17 defects: Critical0, Blocking0, High6, Medium9, Low2. Some corrected defects still require platform-specific retests, gesture-navigation variations and positive native-sensor controls; QA-001 remains OPEN and Program Master has an acknowledged durable-completion product limitation. Source review and host tests do not conclude the release gate.
+Total18 defects: Critical0, Blocking0, High7, Medium9, Low2. Some corrected defects still require platform-specific retests, gesture-navigation variations and positive native-sensor controls; QA-001 and QA-018 remain OPEN and Program Master has an acknowledged durable-completion product limitation. Source review and host tests do not conclude the release gate.
+
+## QA-018: Location Settings return unexpectedly starts Running
+
+High/P1. Android QA build6120615 `PERM-01` native: denied Location→Record Start→Permission Blocked→Cancel (correct), retry Open Settings→Allow while using→return **without pressing Start again** leads to active Running timer01:01 (incorrect). Force-stop retained one new local 75s/0km/0GPS/0steps **`recording_checkpoint=true`** row (11→12), not an explicitly finalized Save; original11 and137 GPS rows unchanged, backend new UUID absent, original permission denial restored. All 8 screenshot/full XML pairs and both Isar copies are privately SHA verified; no original data cleanup. QA Lead reproduced an independent source bypass where a countdown tap before permission preflight completed activated UI (RED), then guarded skip/countdown/start against pending or stale permission attempts; 8/8 focused permission scope tests PASS. The native exact initiating callback remains unproven, and **no rebuilt Android retest has passed**. Case `PERM-01` Android stays FAIL; see [complete native custody and source regression report](QA018_ANDROID_PERMISSION_RECOVERY_20261207.md).
 
 ## QA-011: repeated delete confirmation races navigation
 

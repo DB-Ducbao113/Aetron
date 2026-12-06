@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/core/providers/app_providers.dart';
 import 'package:fitness_exercise_application/core/services/location_tracking_service.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_providers.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_screen.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_recording_coordinator.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/workout_3d_countdown_overlay.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -25,10 +28,13 @@ class _Coordinator implements WorkoutRecordingCoordinator {
 }
 
 class _Locations extends LocationTrackingService {
+  _Locations({this.permissionGate});
+  final Future<void> Function()? permissionGate;
   int permissionChecks = 0;
   @override
   Future<void> ensurePermissionsOrThrow() async {
     permissionChecks++;
+    await permissionGate?.call();
   }
 
   @override
@@ -63,6 +69,171 @@ void main() {
   });
   tearDownAll(() async {
     await Supabase.instance.dispose();
+  });
+
+  testWidgets('countdown tap cannot bypass pending location permission', (
+    tester,
+  ) async {
+    const geo = MethodChannel('flutter.baseflow.com/geolocator_android');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(geo, (call) async {
+      if (call.method == 'getLastKnownPosition') return null;
+      throw MissingPluginException(call.method);
+    });
+    final gate = Completer<void>();
+    final location = _Locations(permissionGate: () => gate.future);
+    late _StartupProbe probe;
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    try {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            currentUserIdProvider.overrideWith((ref) => null),
+            appLanguageProvider.overrideWith((ref) => _English()),
+            locationTrackingServiceProvider.overrideWithValue(location),
+            workoutRecordingCoordinatorProvider.overrideWithValue(
+              _Coordinator(),
+            ),
+            workoutSessionProvider.overrideWith(
+              (ref) => probe = _StartupProbe(ref),
+            ),
+          ],
+          child: MaterialApp(
+            theme: KineticTheme.darkTheme.copyWith(
+              platform: TargetPlatform.android,
+            ),
+            home: const RecordScreen(activityType: 'Cycling'),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(location.permissionChecks, 1);
+      await tester.tap(find.byType(Workout3DCountdownOverlay));
+      await tester.pump(const Duration(seconds: 1));
+      expect(
+        find.byType(Workout3DCountdownOverlay),
+        findsOneWidget,
+        reason: 'The preparation UI must not exit before permission',
+      );
+      expect(
+        probe.starts,
+        isEmpty,
+        reason: 'Neither tap nor countdown can start before permission',
+      );
+
+      gate.complete();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 4));
+      expect(probe.starts, [
+        'Cycling',
+      ], reason: 'The originally authorized Start resumes only after grant');
+    } finally {
+      if (!gate.isCompleted) gate.complete();
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+      messenger.setMockMethodCallHandler(geo, null);
+    }
+  });
+
+  testWidgets('permission Settings return never starts without new Start', (
+    tester,
+  ) async {
+    const geo = MethodChannel('flutter.baseflow.com/geolocator_android');
+    const geoFallback = MethodChannel('flutter.baseflow.com/geolocator');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    var openedSettings = 0;
+    Future<dynamic> handleGeo(MethodCall call) async {
+      if (call.method == 'openAppSettings') {
+        openedSettings++;
+        return true;
+      }
+      if (call.method == 'getLastKnownPosition') return null;
+      throw MissingPluginException(call.method);
+    }
+
+    messenger.setMockMethodCallHandler(geo, handleGeo);
+    messenger.setMockMethodCallHandler(geoFallback, handleGeo);
+    var granted = false;
+    final location = _Locations(
+      permissionGate: () async {
+        if (!granted) throw Exception('permission_denied_forever');
+      },
+    );
+    late _StartupProbe probe;
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    try {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            currentUserIdProvider.overrideWith((ref) => null),
+            appLanguageProvider.overrideWith((ref) => _English()),
+            locationTrackingServiceProvider.overrideWithValue(location),
+            workoutRecordingCoordinatorProvider.overrideWithValue(
+              _Coordinator(),
+            ),
+            workoutSessionProvider.overrideWith(
+              (ref) => probe = _StartupProbe(ref),
+            ),
+          ],
+          child: MaterialApp(
+            theme: KineticTheme.darkTheme.copyWith(
+              platform: TargetPlatform.android,
+            ),
+            home: Builder(
+              builder: (context) => Scaffold(
+                body: Center(
+                  child: TextButton(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) =>
+                            const RecordScreen(activityType: 'Cycling'),
+                      ),
+                    ),
+                    child: const Text('Explicit Start Cycling'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Explicit Start Cycling'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.text('Permission Blocked'), findsOneWidget);
+      expect(probe.starts, isEmpty);
+
+      await tester.tap(find.text('Open Settings'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(openedSettings, 1);
+      expect(find.text('Explicit Start Cycling'), findsOneWidget);
+      granted = true; // Device permission is changed while app is in Settings.
+      await tester.pump(const Duration(seconds: 5));
+      expect(
+        probe.starts,
+        isEmpty,
+        reason: 'Settings grant cannot reanimate the abandoned Start',
+      );
+
+      await tester.tap(find.text('Explicit Start Cycling'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 4));
+      expect(probe.starts, ['Cycling']);
+    } finally {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+      messenger.setMockMethodCallHandler(geo, null);
+      messenger.setMockMethodCallHandler(geoFallback, null);
+    }
   });
 
   for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {

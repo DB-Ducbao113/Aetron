@@ -247,6 +247,49 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('all weekday hit targets exceed 48dp at a narrow width', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 2.625;
+    tester.view.physicalSize = const Size(840, 1890); // 320dp viewport
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      bentoApp(workouts: [savedWorkout('sunday-target', sunday, 0.0625)]),
+    );
+
+    final horizontalViewport = find.byWidgetPredicate(
+      (widget) =>
+          widget is SingleChildScrollView &&
+          widget.scrollDirection == Axis.horizontal,
+    );
+    expect(horizontalViewport, findsOneWidget);
+
+    for (var day = 0; day < 7; day++) {
+      final finder = find.byKey(Key('stats05-weekday-$day'));
+      expect(finder, findsOneWidget);
+      await tester.ensureVisible(finder);
+      await tester.pump();
+      // The semantics surface, not the slender painted bar, is clickable.
+      expect(tester.getSize(finder).width, greaterThanOrEqualTo(50));
+      expect(tester.getSize(finder).height, greaterThanOrEqualTo(48));
+      final visibleTarget = tester
+          .getRect(finder)
+          .intersect(tester.getRect(horizontalViewport));
+      // Unlike getSize alone, viewport intersection rejects clipped edges.
+      // Native accessibility bounds still require a separate device retest.
+      expect(visibleTarget.width, greaterThanOrEqualTo(48));
+      expect(visibleTarget.height, greaterThanOrEqualTo(48));
+    }
+
+    final sundayTarget = find.byKey(const Key('stats05-weekday-6'));
+    await tester.tap(sundayTarget);
+    await tester.pump();
+    expect(find.text('Sun · 0.0625 km'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
     'weekday bars expose tappable selected semantics and reduce motion',
     (tester) async {

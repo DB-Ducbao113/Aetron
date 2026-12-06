@@ -76,6 +76,10 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
   bool _hasSkippedGpsLock = false;
   Completer<Position?>? _skipGpsLockCompleter;
   Future<Position?>? _startupGpsLockFuture;
+  // An overlay tap or a stale permission callback must never turn an
+  // unverified Start attempt into an active, locally persisted recording.
+  bool _startupPreflightVerified = false;
+  int _startupAttemptId = 0;
 
   int _guidedStepIndex = 0;
   int _stepElapsedSeconds = 0;
@@ -93,6 +97,8 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
 
   @override
   void dispose() {
+    _startupAttemptId++;
+    _startupPreflightVerified = false;
     _startupCountdownTimer?.cancel();
     super.dispose();
   }
@@ -112,6 +118,8 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
       }
       return;
     }
+    final attempt = ++_startupAttemptId;
+    _startupPreflightVerified = false;
     _startupCountdownTimer?.cancel();
     _startupGpsLockFuture = null;
     _hasSkippedGpsLock = false;
@@ -130,6 +138,7 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
       if (widget.requireGps) {
         final locationService = ref.read(locationTrackingServiceProvider);
         await locationService.ensurePermissionsOrThrow();
+        if (!mounted || attempt != _startupAttemptId) return;
         _startupGpsLockFuture = locationService.acquireStartupLock(
           activityType: widget.activityType,
           maxWait: const Duration(seconds: 6),
@@ -138,11 +147,13 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
       // Pedestrian workouts may fall back to native steps; Cycling is GPS-only.
       await _ensureMotionPermissionOrThrow();
     } catch (e) {
-      if (mounted) {
+      if (mounted && attempt == _startupAttemptId) {
         _showStartError(e.toString().replaceAll('Exception: ', ''));
       }
       return;
     }
+    if (!mounted || attempt != _startupAttemptId) return;
+    _startupPreflightVerified = true;
 
     final userId = ref.read(currentUserIdProvider);
     if (userId != null) {
@@ -159,7 +170,7 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
         ref
             .read(userProfileProvider(userId).future)
             .then((profile) {
-              if (profile != null) {
+              if (mounted && attempt == _startupAttemptId && profile != null) {
                 notifier.setUserProfile(
                   weightKg: profile.weightKg,
                   heightCm: profile.heightCm,
@@ -174,14 +185,16 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
     _startupCountdownTimer = Timer.periodic(const Duration(seconds: 1), (
       timer,
     ) {
-      if (!mounted) {
+      if (!mounted ||
+          attempt != _startupAttemptId ||
+          !_startupPreflightVerified) {
         timer.cancel();
         return;
       }
 
       if (_startupCountdown <= 1) {
         timer.cancel();
-        unawaited(_startAfterCountdown(notifier));
+        unawaited(_startAfterCountdown(notifier, attempt: attempt));
         return;
       }
 
@@ -191,8 +204,16 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
     });
   }
 
-  Future<void> _startAfterCountdown(WorkoutSessionNotifier notifier) async {
-    if (!mounted || _hasStartedWorkout) return;
+  Future<void> _startAfterCountdown(
+    WorkoutSessionNotifier notifier, {
+    required int attempt,
+  }) async {
+    if (!mounted ||
+        _hasStartedWorkout ||
+        !_startupPreflightVerified ||
+        attempt != _startupAttemptId) {
+      return;
+    }
     setState(() {
       _startupCountdown = 0;
       _isPreparingWorkout = false;
@@ -219,18 +240,23 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
       }
     }
 
-    if (!mounted) return;
+    if (!mounted ||
+        !_startupPreflightVerified ||
+        attempt != _startupAttemptId) {
+      return;
+    }
     notifier.startWorkout(widget.activityType, startupGpsLock: startupGpsLock);
   }
 
   void _skipCountdown() {
+    if (!_startupPreflightVerified || !mounted || _hasStartedWorkout) return;
     _hasSkippedGpsLock = true;
     _startupCountdownTimer?.cancel();
     if (_skipGpsLockCompleter != null && !_skipGpsLockCompleter!.isCompleted) {
       _skipGpsLockCompleter!.complete(null);
     }
     final notifier = ref.read(workoutSessionProvider.notifier);
-    unawaited(_startAfterCountdown(notifier));
+    unawaited(_startAfterCountdown(notifier, attempt: _startupAttemptId));
   }
 
   Future<void> _ensureMotionPermissionOrThrow() async {
@@ -269,6 +295,9 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
     // The settings API returns when it opens Settings. Leave the Record
     // entry point ready for a fresh Start after the permission is changed.
     if (!mounted) return;
+    _startupPreflightVerified = false;
+    _startupAttemptId++;
+    _startupCountdownTimer?.cancel();
     Navigator.of(context).pop();
     await openSettings();
   }
