@@ -85,7 +85,11 @@ _DockMetrics _resolveDockMetrics(BuildContext context) {
   }
 
   final double bottomMargin;
-  if (viewPadding.bottom >= 20) {
+  if (Theme.of(context).platform == TargetPlatform.android) {
+    // Android system buttons occupy this entire inset, unlike the iOS
+    // home indicator. Keep every dock target above that reserved region.
+    bottomMargin = viewPadding.bottom + (screenHeight < 700 ? 8.0 : 12.0);
+  } else if (viewPadding.bottom >= 20) {
     // On Face ID / Dynamic Island iPhones (34pt safe area), place the floating
     // dock just above the home indicator (~17pt from bottom) instead of
     // SafeArea's 34pt + padding which lifts the bar too high.

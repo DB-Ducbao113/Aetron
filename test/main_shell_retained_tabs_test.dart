@@ -183,6 +183,52 @@ void main() {
     },
   );
 
+  testWidgets('Android dock targets clear gesture and button navigation insets', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    for (final bottomInset in [24.0, 48.0]) {
+      await tester.pumpWidget(
+        ProviderScope(
+          key: ValueKey(bottomInset),
+          overrides: [appLanguageProvider.overrideWith((_) => _Language())],
+          child: MaterialApp(
+            theme: KineticTheme.buildTheme(
+              Brightness.light,
+              platform: TargetPlatform.android,
+            ),
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(
+                viewPadding: EdgeInsets.only(bottom: bottomInset),
+                padding: EdgeInsets.only(bottom: bottomInset),
+              ),
+              child: child!,
+            ),
+            home: Scaffold(
+              extendBody: true,
+              bottomNavigationBar: AetronBottomBar(
+                currentIndex: 0,
+                onChanged: (_) {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      for (final label in ['Trang chủ', 'Lịch sử', 'Phân tích', 'Hồ sơ']) {
+        expect(
+          tester.getBottomRight(find.text(label)).dy,
+          lessThanOrEqualTo(800 - bottomInset),
+          reason: '$label must be above the system navigation area',
+        );
+      }
+      expect(tester.takeException(), isNull);
+    }
+  });
+
   testWidgets('high contrast dock removes backdrop blur', (tester) async {
     for (final highContrast in [false, true]) {
       await tester.pumpWidget(

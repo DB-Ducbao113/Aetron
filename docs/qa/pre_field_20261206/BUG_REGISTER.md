@@ -17,7 +17,7 @@ Only the present execution is counted. Historical research/simulator receipts ar
 |QA-009|High / P1|CODE FIXED; source review/real canonical controls PASS; native rebuild pending|Resume duration/epoch ordering|
 |QA-010|Medium / P2|Source FIXED; direct-minute native evidence incomplete|Android6120607/08 →6120609|
 |QA-011|Medium / P2|Source FIXED; native retest pending|56656bb2 →6120610|
-|QA-012|Medium / P2|OPEN; reproduced Android dock overlap|6120609|
+|QA-012|Medium / P2|Source FIXED; independent11PASS/APPROVE; native retest pending|6120609→next rebuild|
 
 Total12 defects: Critical0, Blocking0, High5, Medium5, Low2. Five previously corrected/native-verified defects; six source corrections require completion of their platform-specific retests; QA-001 remains OPEN. Source review and host test approval do not conclude the release gate.
 
@@ -27,7 +27,7 @@ Medium/P2; source FIXED at56656bb2, independent host verification34PASS, standar
 
 ## QA-012: Android app dock overlaps system navigation
 
-Medium/P2; OPEN/native baseline6120609. UI-01/UI-02 Android FAIL: actual1080x2400 three-button navigation covers bottom tab labels on Home/History/Record/Analytics/Profile. Evidence: UI01/02-AND screenshot/XML sets; independently reviewed in EVIDENCE_RECONCILIATION_REVIEW.md. Root cause: the common dock reduces the complete bottom inset using an iOS home-indicator formula on Android. Minimal correction keeps Android dock above its full system inset. Reproducing widget test fails before correction; source review and rebuilt native verification continue. No data corruption is claimed.
+Medium/P2; source FIXED, independently reviewed; native baseline6120609. UI-01/UI-02 Android FAIL: actual1080x2400 three-button navigation covers bottom tab labels on Home/History/Record/Analytics/Profile. Evidence: UI01/02-AND screenshot/XML sets; independently reviewed in EVIDENCE_RECONCILIATION_REVIEW.md. Root cause: the common dock reduces the complete bottom inset using an iOS home-indicator formula on Android. Minimal correction keeps Android dock above its full system inset. Reproducing widget test fails before correction; source review and rebuilt native verification continue. No data corruption is claimed.
 
 
 ## QA-007: short saved workouts described as no workouts

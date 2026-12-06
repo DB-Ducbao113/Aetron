@@ -11753,5 +11753,29 @@
     "original_png_sha256": "1658d681ff8c2a6852948f1823cfaeb685c3e6664adf9cc3a73c7114bf0cf1e0",
     "type": "actual_ios_simulator_screenshot",
     "bytes": 358282
+  },
+  {
+    "path": "CONT-qa012-red.log.gz",
+    "sha256": "a15227fd90858dc6c44c29f71031990baafda820db90d65f5f5ed02349440264",
+    "bytes": 731,
+    "uncompressed_sha256": "ff8f8feec0eb2837f1e8586d3b3bff62a8b4bfd68a063479214ddd7c7f7cb408",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "CONT-qa012-green.log.gz",
+    "sha256": "d35df045d3ab8f0fe39216fd6824074761962abeae44353c1825c4fc297f5b86",
+    "bytes": 2444,
+    "uncompressed_sha256": "323a1120dbcdbae2474049d8432334a5181683bbad58846ac382ed00e56215d7",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "CONT-qa012-independent.log.gz",
+    "sha256": "2858433f540b6d5f048007e85fcbb355da0dd5de3b0745ae0b27828f08a9b99e",
+    "bytes": 2393,
+    "uncompressed_sha256": "fdd55948b92104e0bd36cda5e27bb947d6201a2f87908ea6bc133d0b6e787f1b",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
   }
 ]
