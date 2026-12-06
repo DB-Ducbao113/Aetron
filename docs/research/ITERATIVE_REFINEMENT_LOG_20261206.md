@@ -156,3 +156,18 @@ explain much of the unresolved scope. No algorithm replacement is scientifically
 justified or requested. Any future component-specific replacement still needs
 owner approval after a documented requirement/failure case; unaffected methods
 must not be reopened.
+
+
+## Device build preparation checkpoint
+
+Android profile APK and unsigned iOS profile compiled from frozen3cbc3333 with
+real-location/mockfalse. Build definitions, all363source hashes and artifact
+hashes are recorded in QUALITY_AWARE_FIELD_BUILD_RECEIPT_20261206.json. Immutable
+local copies are preserved under /private/tmp/aetron-quality-field-builds-20261206.
+A signed build failed for missing app/LiveActivity provisioning profiles; the
+Xcode automatic-provisioning retry failed65 with no account/authentication and
+missing profiles. One local signing identity/connected iPhone is insufficient.
+No installation, physical measurement, production deployment or production-data
+change was performed. Android physical device is not connected. Primary field
+assessment remains NOT_TESTED; owner account/profiles and independent references
+are required for execution, not for completing host benchmark/software work.

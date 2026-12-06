@@ -1,6 +1,8 @@
+> **Quality-aware continuation, 6 December 2026:** selected families remain unchanged. Runtime `3cbc3333` incorporates reviewed D1 startup safety and H1 precision-supported Walking turns. [Configuration/provenance](FINAL_CONFIGURATION_REGISTRY_20261206.json), [refinement log](ITERATIVE_REFINEMENT_LOG_20261206.md), [fixed quality registry](DATASET_COMPATIBILITY_AND_QUALITY_REGISTRY.md) and [Development Baseline](DEVELOPMENT_BASELINE_QUALITY_AWARE_20261206.md) govern the current continuation. Earlier results below retain their original pins and scope. Physical evaluation remains NOT_TESTED.
+
 # Final selected methods — 2026-12-05
 
-The owner’s final core brief supersedes the historical AEKF/One Euro selection. These methods are fixed for scoped AETRON System Benchmark execution. Scores do not reselect them. Production release and physical efficacy are separate decisions.
+The owner’s final core brief supersedes the historical AEKF/One Euro selection. These methods are preserved for this scoped AETRON System Benchmark. Owner§21 permits reconsidering only an affected component after bounded refinement demonstrates an intrinsic justified requirement failure, with owner approval before replacement. A low score alone does not reopen selection. Production release and physical efficacy are separate decisions.
 
 | Component | Selected method and scientific rationale | Actual parameters / adaptation | Implementation | Verification / evaluation |
 |---|---|---|---|---|

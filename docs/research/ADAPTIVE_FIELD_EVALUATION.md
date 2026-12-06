@@ -1,3 +1,5 @@
+> **Current quality-aware field preparation, 6 December 2026:** frozen runtime `3cbc33331e02c2c84625c2c75f2353250857e62f`, fingerprint `13d420957df637a8f51167e560721b11d42b9a81174d942309f5a1023b98241b`. Android profile and unsigned iOS profile compiled with real-location/mock=false. [Current receipt](QUALITY_AWARE_FIELD_BUILD_RECEIPT_20261206.json) identifies preserved artifacts. Signed iOS build is blocked by missing app/extension provisioning profiles; no installation or physical measurement was performed. Earlier build receipts below remain historical. Physical Field Evaluation is NOT_TESTED.
+
 > **Current corrected build:** runtime `9c7800d2e77475b801787752f089a97a8a2af6f7`,
 > source fingerprint `6ea955c114024ef9bb8ad93e0b70bad212eea645ffd4a0fb37e44442ff1e76a6`.
 > Android profile APK and unsigned iOS profile both compiled successfully with

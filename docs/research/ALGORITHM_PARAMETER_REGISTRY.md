@@ -1,6 +1,6 @@
 # Selected configuration and parameter provenance
 
-The selected method table is [FINAL_SELECTED_ALGORITHMS.md](FINAL_SELECTED_ALGORITHMS.md). Code constants are frozen before scoring, without dataset-score optimization.
+The selected method table is [FINAL_SELECTED_ALGORITHMS.md](FINAL_SELECTED_ALGORITHMS.md). The final configuration freezes after bounded formative development and before the final System Benchmark. [Current structured registry](FINAL_CONFIGURATION_REGISTRY_20261206.json) assigns each parameter a Published, Engineering adaptation, Development-calibrated, Inherited application constraint, or Unsupported/pending physical calibration category.
 
 | Parameter | Value / units | Provenance |
 |---|---|---|
@@ -27,3 +27,24 @@ The corrected benchmark freezes the reusable default rules and supported fallbac
 Authoritative interpretation: [consolidated report, section 6](AETRON_FINAL_RESEARCH_REPORT.md#6-scientific-equations-and-parameter-provenance). The native-count denominator is implemented in both the guarded calibrator and packet diagnostics. Manual/video references remain separate count-validation evidence; no Running profile is installed.
 
 **Completed corrected evaluation — 2026-12-06:** [paired report](ADAPTIVE_CORRECTED_SYSTEM_BENCHMARK_20261206.md), [complete summary](adaptive_corrected_system_benchmark_20261206.json) and [seals/build identity](adaptive_corrected_paired_receipt_20261206.json) evaluate the unchanged frozen runtime9c7800d2. [Continuation software checks](adaptive_correction_closure_verification_20261206.json) include the actual default-classifier Record path. Unsupported fallback/native-device/physical-transition accuracy remains explicit; physical Field Evaluation is NOT_TESTED.
+
+
+## Quality-aware continuation — 6 December 2026
+
+Runtime `3cbc33331e02c2c84625c2c75f2353250857e62f` adds two reviewed admission
+refinements without changing selected algorithm families. The inherited80m/s
+hard-speed guard now applies before seeding; UI locks use tracker admission and
+hard-invalid speed/accuracy cannot mutate the stateful preprocessor. H1 allows
+Walking reversals >120degrees over <20m only when displacement>2×current reported
+horizontal accuracy. The ratio is an engineering uncertainty heuristic, not a
+published coefficient or guaranteed statistical confidence. H2 removal of the
+heading rule was rejected for validation/stationary regressions.
+
+The [current freeze](FINAL_ENGINE_FREEZE.json) and [structured parameter registry](FINAL_CONFIGURATION_REGISTRY_20261206.json)
+preserve all prior Kalman/IIR/Cycling/stride/environment defaults. The latter
+also records inherited Record kinematic limits, which the public domain bridge
+does not execute. [Baseline freeze](DEVELOPMENT_BASELINE_ENGINE_FREEZE_20261206.json)
+retains9c7800d2. See [bounded log](ITERATIVE_REFINEMENT_LOG_20261206.md).
+Under owner§21, families are conditionally locked; replacement requires an
+intrinsic justified requirement failure after refinement and explicit owner
+approval. No such replacement is supported by the present evidence.

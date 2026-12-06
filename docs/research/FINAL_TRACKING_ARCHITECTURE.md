@@ -57,3 +57,17 @@ physical transitions, permissions, background behavior and synchronization on
 devices still require the primary Physical Field Evaluation.
 
 **Completed corrected evaluation — 2026-12-06:** [paired report](ADAPTIVE_CORRECTED_SYSTEM_BENCHMARK_20261206.md), [complete summary](adaptive_corrected_system_benchmark_20261206.json) and [seals/build identity](adaptive_corrected_paired_receipt_20261206.json) evaluate the unchanged frozen runtime9c7800d2. [Continuation software checks](adaptive_correction_closure_verification_20261206.json) include the actual default-classifier Record path. Unsupported fallback/native-device/physical-transition accuracy remains explicit; physical Field Evaluation is NOT_TESTED.
+
+
+## Quality-aware refinement boundary — 6 December 2026
+
+The architecture is preserved at frozen runtime3cbc3333. D1 validates streamed
+and UI-supplied startup seeds before they can authorize GPS or contaminate
+stateful preprocessing. H1 changes only the legacy Walking short-turn gate;
+Running/Cycling selected processing and pedestrian fallback remain unchanged.
+The public benchmark domain bridge still omits Record's streaming preprocessor;
+production-flag actual Record tests independently verify the corrected startup
+and precise-turn path. Do not equate bridge accuracy with whole-app accuracy.
+Source classification remains advisory; ownership/integration contracts are
+unchanged. New `observed_field` analysis scores actual saved application/video
+emissions separately from host replay; all physical outcomes remain NOT_TESTED.
