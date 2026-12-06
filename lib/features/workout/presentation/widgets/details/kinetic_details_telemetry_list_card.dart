@@ -235,12 +235,14 @@ class KineticDetailsTelemetryListCard extends StatelessWidget {
             children: [
               Icon(Icons.analytics_outlined, size: 16, color: colors.primary),
               const SizedBox(width: 8),
-              Text(
-                isVi ? 'Thông số chi tiết' : 'Workout telemetry',
-                style: KineticTypography.unitLabel.copyWith(
-                  color: colors.primary,
-                  letterSpacing: 1.1,
-                  fontWeight: FontWeight.w800,
+              Expanded(
+                child: Text(
+                  isVi ? 'Thông số chi tiết' : 'Workout telemetry',
+                  style: KineticTypography.unitLabel.copyWith(
+                    color: colors.primary,
+                    letterSpacing: 1.1,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
             ],
@@ -404,20 +406,25 @@ class _TelemetryRow extends StatelessWidget {
           color: isHighlighted ? colors.primary : colors.textMuted,
         ),
         const SizedBox(width: 10),
-        Text(
-          label,
-          style: KineticTypography.label.copyWith(
-            color: isHighlighted ? colors.textPrimary : colors.textMuted,
-            fontWeight: isHighlighted ? FontWeight.w700 : FontWeight.w500,
+        Expanded(
+          child: Text(
+            label,
+            style: KineticTypography.label.copyWith(
+              color: isHighlighted ? colors.textPrimary : colors.textMuted,
+              fontWeight: isHighlighted ? FontWeight.w700 : FontWeight.w500,
+            ),
           ),
         ),
-        const Spacer(),
-        Text(
-          value,
-          style: KineticTypography.label.copyWith(
-            color: isHighlighted ? colors.primary : colors.textPrimary,
-            fontWeight: FontWeight.w800,
-            fontFeatures: KineticTypography.tabularFigures,
+        const SizedBox(width: 10),
+        Flexible(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            style: KineticTypography.label.copyWith(
+              color: isHighlighted ? colors.primary : colors.textPrimary,
+              fontWeight: FontWeight.w800,
+              fontFeatures: KineticTypography.tabularFigures,
+            ),
           ),
         ),
       ],

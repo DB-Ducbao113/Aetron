@@ -26,6 +26,12 @@ class KineticPerformanceStoryBento extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.kinetic;
+    final chartFontSize = KineticTypography.caption.fontSize!;
+    // Grow the plot with its labels; large text can scroll without clipping.
+    final chartScale = math.max(
+      1.0,
+      MediaQuery.textScalerOf(context).scale(chartFontSize) / chartFontSize,
+    );
 
     // 1. Calculate percentage change vs previous period
     final double? percentChange;
@@ -74,8 +80,9 @@ class KineticPerformanceStoryBento extends StatelessWidget {
     final displayDistance = useMetricUnits
         ? currentDistanceKm
         : WorkoutFormatters.kmToMi(currentDistanceKm);
-    final distanceUnit =
-        WorkoutFormatters.distanceUnitLabel(useMetric: useMetricUnits);
+    final distanceUnit = WorkoutFormatters.distanceUnitLabel(
+      useMetric: useMetricUnits,
+    );
 
     // Dynamic story narrative headline & description
     final String storyHeadline;
@@ -135,9 +142,18 @@ class KineticPerformanceStoryBento extends StatelessWidget {
                   children: [
                     Text(
                       switch (period) {
-                        TimePeriod.week => isVi ? 'BẢN TIN HIỆU SUẤT · TUẦN NÀY' : 'PERFORMANCE BRIEF · THIS WEEK',
-                        TimePeriod.month => isVi ? 'BẢN TIN HIỆU SUẤT · THÁNG ${now.month}' : 'PERFORMANCE BRIEF · THIS MONTH',
-                        TimePeriod.year => isVi ? 'BẢN TIN HIỆU SUẤT · NĂM ${now.year}' : 'PERFORMANCE BRIEF · YEAR ${now.year}',
+                        TimePeriod.week =>
+                          isVi
+                              ? 'BẢN TIN HIỆU SUẤT · TUẦN NÀY'
+                              : 'PERFORMANCE BRIEF · THIS WEEK',
+                        TimePeriod.month =>
+                          isVi
+                              ? 'BẢN TIN HIỆU SUẤT · THÁNG ${now.month}'
+                              : 'PERFORMANCE BRIEF · THIS MONTH',
+                        TimePeriod.year =>
+                          isVi
+                              ? 'BẢN TIN HIỆU SUẤT · NĂM ${now.year}'
+                              : 'PERFORMANCE BRIEF · YEAR ${now.year}',
                       },
                       style: KineticTypography.unitLabel.copyWith(
                         color: colors.primary,
@@ -182,10 +198,10 @@ class KineticPerformanceStoryBento extends StatelessWidget {
             spacing: KineticTokens.spaceSM,
             runSpacing: KineticTokens.spaceXXS,
             children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.end,
+                spacing: 6,
+                runSpacing: 4,
                 children: [
                   KineticCountUp(
                     value: displayDistance,
@@ -194,7 +210,6 @@ class KineticPerformanceStoryBento extends StatelessWidget {
                       color: colors.textPrimary,
                     ),
                   ),
-                  const SizedBox(width: 6),
                   Text(
                     distanceUnit,
                     style: KineticTypography.headlineSmall.copyWith(
@@ -205,13 +220,17 @@ class KineticPerformanceStoryBento extends StatelessWidget {
               ),
               if (percentChange != null || isNewBenchmark)
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: isNewBenchmark || isPositive
                         ? colors.primary.withValues(alpha: 0.15)
                         : colors.tertiary.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(KineticTokens.radiusPill),
+                    borderRadius: BorderRadius.circular(
+                      KineticTokens.radiusPill,
+                    ),
                     border: Border.all(
                       color: isNewBenchmark || isPositive
                           ? colors.primary.withValues(alpha: 0.4)
@@ -225,22 +244,24 @@ class KineticPerformanceStoryBento extends StatelessWidget {
                         isNewBenchmark
                             ? Icons.star_rounded
                             : (isPositive
-                                ? Icons.north_east_rounded
-                                : Icons.south_east_rounded),
+                                  ? Icons.north_east_rounded
+                                  : Icons.south_east_rounded),
                         size: 13,
                         color: isNewBenchmark || isPositive
                             ? colors.primary
                             : colors.tertiary,
                       ),
                       const SizedBox(width: 4),
-                      Text(
-                        isNewBenchmark
-                            ? (isVi ? 'Mốc mới' : 'New benchmark')
-                            : '${isPositive ? '+' : ''}${percentChange!.clamp(-100.0, 999.0).toStringAsFixed(0)}% ${isVi ? 'so với trước' : 'vs prev'}',
-                        style: KineticTypography.unitLabel.copyWith(
-                          color: isNewBenchmark || isPositive
-                              ? colors.primary
-                              : colors.tertiary,
+                      Flexible(
+                        child: Text(
+                          isNewBenchmark
+                              ? (isVi ? 'Mốc mới' : 'New benchmark')
+                              : '${isPositive ? '+' : ''}${percentChange!.clamp(-100.0, 999.0).toStringAsFixed(0)}% ${isVi ? 'so với trước' : 'vs prev'}',
+                          style: KineticTypography.unitLabel.copyWith(
+                            color: isNewBenchmark || isPositive
+                                ? colors.primary
+                                : colors.tertiary,
+                          ),
                         ),
                       ),
                     ],
@@ -272,99 +293,119 @@ class KineticPerformanceStoryBento extends StatelessWidget {
             ),
             child: Column(
               children: [
-                SizedBox(
-                  height: 130,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: List.generate(7, (i) {
-                      final dayDist = dayDistances[i];
-                      final isPeak = i == peakDayIdx && peakVal > 0.05;
-                      final double ratio =
-                          (dayDist / maxBarHeight).clamp(0.06, 1.0);
+                LayoutBuilder(
+                  builder: (context, constraints) => SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: SizedBox(
+                      width: constraints.maxWidth * chartScale,
+                      height: 130 * chartScale,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: List.generate(7, (i) {
+                          final dayDist = dayDistances[i];
+                          final isPeak = i == peakDayIdx && peakVal > 0.05;
+                          final double ratio = (dayDist / maxBarHeight).clamp(
+                            0.06,
+                            1.0,
+                          );
 
-                      return Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            children: [
-                              // Floating km tag for peak day
-                              if (isPeak)
-                                SizedBox(
-                                  height: 22,
-                                  child: OverflowBox(
-                                    maxWidth: 76,
-                                    minWidth: 0,
-                                    maxHeight: 22,
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 6,
-                                        vertical: 2,
-                                      ),
-                                      margin: const EdgeInsets.only(bottom: 4),
-                                      decoration: BoxDecoration(
-                                        color: colors.primary,
-                                        borderRadius: BorderRadius.circular(
-                                          KineticTokens.radiusPill,
+                          return Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  // Floating km tag for peak day
+                                  if (isPeak)
+                                    SizedBox(
+                                      height: 22 * chartScale,
+                                      child: OverflowBox(
+                                      alignment: i == 0
+                                          ? Alignment.centerLeft
+                                          : (i == 6
+                                              ? Alignment.centerRight
+                                              : Alignment.center),
+                                        maxWidth: 76 * chartScale,
+                                        minWidth: 0,
+                                        maxHeight: 22 * chartScale,
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 6,
+                                            vertical: 2,
+                                          ),
+                                          margin: const EdgeInsets.only(
+                                            bottom: 4,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: colors.primary,
+                                            borderRadius: BorderRadius.circular(
+                                              KineticTokens.radiusPill,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            '${dayDist.toStringAsFixed(1)} $distanceUnit',
+                                            maxLines: 1,
+                                            softWrap: false,
+                                            style: KineticTypography.unitLabel
+                                                .copyWith(
+                                                  fontWeight: FontWeight.w800,
+                                                  color: Colors.white,
+                                                ),
+                                          ),
                                         ),
                                       ),
-                                      child: Text(
-                                        '${dayDist.toStringAsFixed(1)} $distanceUnit',
-                                        maxLines: 1,
-                                        softWrap: false,
-                                        style:
-                                            KineticTypography.unitLabel.copyWith(
-                                          fontWeight: FontWeight.w800,
-                                          color: Colors.white,
+                                    )
+                                  else
+                                    SizedBox(height: 22 * chartScale),
+
+                                  // Slender bar with height animation
+                                  Flexible(
+                                    child: AnimatedFractionallySizedBox(
+                                      duration:
+                                          KineticTokens.motionCardEntrance,
+                                      curve: Curves.easeOutCubic,
+                                      heightFactor: ratio,
+                                      child: Container(
+                                        width: isPeak ? 12 : 9,
+                                        decoration: BoxDecoration(
+                                          color: isPeak
+                                              ? colors.primary
+                                              : (dayDist > 0
+                                                    ? colors.primary.withValues(
+                                                        alpha: 0.42,
+                                                      )
+                                                    : colors.surface2),
+                                          borderRadius: BorderRadius.circular(
+                                            6,
+                                          ),
                                         ),
                                       ),
                                     ),
                                   ),
-                                )
-                              else
-                                const SizedBox(height: 22),
+                                  const SizedBox(height: KineticTokens.spaceXS),
 
-                              // Slender bar with height animation
-                              Flexible(
-                                child: AnimatedFractionallySizedBox(
-                                  duration: KineticTokens.motionCardEntrance,
-                                  curve: Curves.easeOutCubic,
-                                  heightFactor: ratio,
-                                  child: Container(
-                                    width: isPeak ? 12 : 9,
-                                    decoration: BoxDecoration(
+                                  // Day label
+                                  Text(
+                                    dayNames[i],
+                                    style: KineticTypography.caption.copyWith(
+                                      fontWeight: isPeak
+                                          ? FontWeight.w800
+                                          : FontWeight.w500,
                                       color: isPeak
                                           ? colors.primary
-                                          : (dayDist > 0
-                                              ? colors.primary.withValues(
-                                                  alpha: 0.42,
-                                                )
-                                              : colors.surface2),
-                                      borderRadius: BorderRadius.circular(6),
+                                          : colors.textSecondary,
                                     ),
                                   ),
-                                ),
+                                ],
                               ),
-                              const SizedBox(height: KineticTokens.spaceXS),
-
-                              // Day label
-                              Text(
-                                dayNames[i],
-                                style: KineticTypography.caption.copyWith(
-                                  fontWeight: isPeak
-                                      ? FontWeight.w800
-                                      : FontWeight.w500,
-                                  color: isPeak
-                                      ? colors.primary
-                                      : colors.textSecondary,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    }),
+                            ),
+                          );
+                        }),
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(height: KineticTokens.spaceSM),
@@ -405,8 +446,10 @@ class KineticPerformanceStoryBento extends StatelessWidget {
                       const SizedBox(width: KineticTokens.spaceXS),
                       Text(
                         switch (period) {
-                          TimePeriod.week => isVi ? 'Tổng 7 ngày' : '7-Day Total',
-                          TimePeriod.month => isVi ? 'Tổng 30 ngày' : '30-Day Total',
+                          TimePeriod.week =>
+                            isVi ? 'Tổng 7 ngày' : '7-Day Total',
+                          TimePeriod.month =>
+                            isVi ? 'Tổng 30 ngày' : '30-Day Total',
                           TimePeriod.year => isVi ? 'Tổng năm' : 'Year Total',
                         },
                         style: KineticTypography.caption.copyWith(

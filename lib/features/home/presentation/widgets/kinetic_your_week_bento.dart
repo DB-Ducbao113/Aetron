@@ -49,9 +49,9 @@ class KineticYourWeekBento extends StatelessWidget {
     final displayCurrent = goalUnavailable
         ? 0.0
         : goalCurrent ??
-        (useMetricUnits
-            ? weeklyDistanceKm
-            : WorkoutFormatters.kmToMi(weeklyDistanceKm));
+              (useMetricUnits
+                  ? weeklyDistanceKm
+                  : WorkoutFormatters.kmToMi(weeklyDistanceKm));
     final displayTarget =
         goalTarget ??
         (useMetricUnits
@@ -89,18 +89,26 @@ class KineticYourWeekBento extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                isVi ? 'Mục tiêu tuần' : 'Weekly goal',
-                style: KineticTypography.sectionTitleOf(colors),
-              ),
-              GestureDetector(
-                onTap: onSetGoalTap,
-                behavior: HitTestBehavior.opaque,
+              Expanded(
                 child: Text(
-                  goalUnavailable
-                      ? '—'
-                      : (isVi ? '$percent% hoàn thành' : '$percent% complete'),
-                  style: KineticTypography.linkActionOf(colors),
+                  isVi ? 'Mục tiêu tuần' : 'Weekly goal',
+                  style: KineticTypography.sectionTitleOf(colors),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Flexible(
+                child: GestureDetector(
+                  onTap: onSetGoalTap,
+                  behavior: HitTestBehavior.opaque,
+                  child: Text(
+                    goalUnavailable
+                        ? '—'
+                        : (isVi
+                              ? '$percent% hoàn thành'
+                              : '$percent% complete'),
+                    style: KineticTypography.linkActionOf(colors),
+                    textAlign: TextAlign.end,
+                  ),
                 ),
               ),
             ],
@@ -118,16 +126,19 @@ class KineticYourWeekBento extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      isVi ? 'Quãng đường tuần này' : "This week's distance",
-                      style: KineticTypography.caption.copyWith(
-                        color: colors.isDark
-                            ? const Color(0xFFA6B6C9)
-                            : colors.textMuted,
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w500,
+                    Expanded(
+                      child: Text(
+                        isVi ? 'Quãng đường tuần này' : "This week's distance",
+                        style: KineticTypography.caption.copyWith(
+                          color: colors.isDark
+                              ? const Color(0xFFA6B6C9)
+                              : colors.textMuted,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                     ),
+                    const SizedBox(width: 8),
                     Material(
                       color: Colors.transparent,
                       child: InkWell(
@@ -167,9 +178,10 @@ class KineticYourWeekBento extends StatelessWidget {
                 const SizedBox(height: 8),
 
                 // 2. Hero Distance / Target Figure
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
+                Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.end,
+                  spacing: 4,
+                  runSpacing: 4,
                   children: [
                     KineticCountUp(
                       value: displayCurrent,
@@ -186,7 +198,6 @@ class KineticYourWeekBento extends StatelessWidget {
                         fontFeatures: KineticTypography.tabularFigures,
                       ),
                     ),
-                    const SizedBox(width: 4),
                     Text(
                       ' / $targetStr $unit',
                       style: KineticTypography.headlineMedium.copyWith(
