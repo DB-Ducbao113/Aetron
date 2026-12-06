@@ -126,7 +126,32 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
                               'analytics_${period.name}_${workouts.isEmpty || filtered.isEmpty}',
                             ),
                             child: (workouts.isEmpty || filtered.isEmpty)
-                                ? _EmptyAnalyticsPanel(period: period)
+                                ? Column(
+                                    children: [
+                                      _EmptyAnalyticsPanel(period: period),
+                                      // Current-period charts may be empty
+                                      // while lifetime records and goal setup
+                                      // remain valid and independently usable.
+                                      if (workouts.isNotEmpty) ...[
+                                        const SizedBox(
+                                          height: KineticTokens.spaceMD,
+                                        ),
+                                        _GoalProgressCard(
+                                          progress: ref.watch(
+                                            goalProgressProvider,
+                                          ),
+                                        ),
+                                        const SizedBox(
+                                          height: KineticTokens.spaceMD,
+                                        ),
+                                        PersonalRecordsTrophyWall(
+                                          records: records,
+                                          useMetricUnits: useMetricUnits,
+                                          currentLang: currentLang,
+                                        ),
+                                      ],
+                                    ],
+                                  )
                                 : Column(
                                     children: [
                                       // 1. Performance Narrative Story Bento
@@ -487,7 +512,7 @@ class _EmptyAnalyticsPanel extends ConsumerWidget {
           const SizedBox(height: 6),
           Text(
             isVi
-                ? 'Hãy hoàn thành thêm bài tập để mở khóa biểu đồ phân tích và kỷ lục cá nhân.'
+                ? 'Hãy hoàn thành thêm bài tập trong giai đoạn này để xem biểu đồ phân tích.'
                 : 'Complete workouts during this time frame to unlock performance charts.',
             textAlign: TextAlign.center,
             style: KineticTypography.bodySmall.copyWith(
@@ -513,9 +538,9 @@ class _EmptyAnalyticsPanel extends ConsumerWidget {
 String _periodLabel(TimePeriod p, AppLanguage lang) {
   switch (p) {
     case TimePeriod.week:
-      return AppTranslations.get('week', lang);
+      return lang == AppLanguage.vi ? '7 ngày qua' : 'Last 7 days';
     case TimePeriod.month:
-      return AppTranslations.get('month', lang);
+      return lang == AppLanguage.vi ? '30 ngày qua' : 'Last 30 days';
     case TimePeriod.year:
       return AppTranslations.get('year', lang);
   }
@@ -558,7 +583,7 @@ List<WorkoutSession> _filterWorkouts(
     }
   }
 
-  // The selectors explicitly say This Week / Month / Year. When that current
+  // The selectors explicitly say Last 7 days / Last 30 days / This Year. When that current
   // period is empty, show its empty state rather than silently substituting
   // an older workout range (or a future-dated session in the same year).
   return getForRef(now);

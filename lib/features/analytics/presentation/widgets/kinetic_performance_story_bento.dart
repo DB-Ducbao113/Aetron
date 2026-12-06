@@ -192,12 +192,12 @@ class _KineticPerformanceStoryBentoState
                       switch (period) {
                         TimePeriod.week =>
                           isVi
-                              ? 'BẢN TIN HIỆU SUẤT · TUẦN NÀY'
-                              : 'PERFORMANCE BRIEF · THIS WEEK',
+                              ? 'BẢN TIN HIỆU SUẤT · 7 NGÀY QUA'
+                              : 'PERFORMANCE BRIEF · LAST 7 DAYS',
                         TimePeriod.month =>
                           isVi
-                              ? 'BẢN TIN HIỆU SUẤT · THÁNG ${now.month}'
-                              : 'PERFORMANCE BRIEF · THIS MONTH',
+                              ? 'BẢN TIN HIỆU SUẤT · 30 NGÀY QUA'
+                              : 'PERFORMANCE BRIEF · LAST 30 DAYS',
                         TimePeriod.year =>
                           isVi
                               ? 'BẢN TIN HIỆU SUẤT · NĂM ${now.year}'
@@ -251,19 +251,31 @@ class _KineticPerformanceStoryBentoState
                 spacing: 6,
                 runSpacing: 4,
                 children: [
-                  KineticCountUp(
-                    value: displayDistance,
-                    decimalPlaces: 1,
-                    style: KineticTypography.metricHero.copyWith(
-                      color: colors.textPrimary,
+                  if (currentDistanceKm > 0)
+                    KineticCountUp(
+                      value: displayDistance,
+                      decimalPlaces: 1,
+                      style: KineticTypography.metricHero.copyWith(
+                        color: colors.textPrimary,
+                      ),
+                    )
+                  else
+                    Text(
+                      '—',
+                      semanticsLabel: isVi
+                          ? 'Chưa xác minh quãng đường'
+                          : 'Distance unavailable',
+                      style: KineticTypography.metricHero.copyWith(
+                        color: colors.textSecondary,
+                      ),
                     ),
-                  ),
-                  Text(
-                    distanceUnit,
-                    style: KineticTypography.headlineSmall.copyWith(
-                      color: colors.textSecondary,
+                  if (currentDistanceKm > 0)
+                    Text(
+                      distanceUnit,
+                      style: KineticTypography.headlineSmall.copyWith(
+                        color: colors.textSecondary,
+                      ),
                     ),
-                  ),
                 ],
               ),
               if (percentChange != null || isNewBenchmark)

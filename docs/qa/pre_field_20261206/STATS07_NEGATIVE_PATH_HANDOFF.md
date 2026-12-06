@@ -1,6 +1,6 @@
 # STATS-07 / QA-007 — Android native negative-path handoff
 
-**Status: source-level correction verified; Android native retest NOT EXECUTED. Historical Android FAIL remains in the canonical ledger.** This is an independent, read-only review of the Android `1.0.1(6120613)` source at `39cff1aaa3708b2226ae4eb842f22bd905a82773`. No emulator, backend, account, case ledger, or dispatch was changed.
+**Status: source-level correction verified; Android native retest NOT EXECUTED. Historical Android FAIL remains in the canonical ledger.** This is an independent, read-only review of the Android `1.0.1(6120613)` source at `39cff1aaa3708b2226ae4eb842f22bd905a82773`. No emulator, backend, account, case ledger, or dispatch was changed by that earlier review. **Later development update (2026-12-07):** QA-019 [source correction](QA019_ANALYTICS_TIME_AND_VOLUME_TRUTH_20261207.md) removes the prior-date fallback, excludes future dates in Year and makes zero/unequal-volume narratives more factual (RED→GREEN host controls, initial Flutter1214PASS/6SKIP; independently reviewed display follow-up then final Flutter1215PASS/6SKIP, analyzer0). The analysis below describes the historical baseline; no subsequent native STATS-07 acceptance has been obtained.
 
 ## Source and host-test provenance
 

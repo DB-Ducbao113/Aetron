@@ -84,11 +84,11 @@ void main() {
       expect(find.text('Phân tích'), findsOneWidget);
       expect(find.text('NHỊP ĐIỆU VẬN ĐỘNG'), findsNothing);
       expect(find.text('Hiệu suất'), findsOneWidget);
-      expect(find.text('Tuần này'), findsOneWidget);
-      expect(find.text('Tháng này'), findsOneWidget);
+      expect(find.text('7 ngày qua'), findsOneWidget);
+      expect(find.text('30 ngày qua'), findsOneWidget);
       expect(find.text('Năm nay'), findsOneWidget);
 
-      await tester.tap(find.text('Tháng này'));
+      await tester.tap(find.text('30 ngày qua'));
       await tester.pump();
 
       expect(selected, equals(TimePeriod.month));
@@ -222,6 +222,13 @@ void main() {
             findsNothing,
             reason: 'Unknown current distance cannot support a 100% decline',
           );
+          expect(
+            find.text('0.0'),
+            findsNothing,
+            reason:
+                'Missing-distance sessions must not show a numeric zero in the hero',
+          );
+          expect(find.text('—'), findsOneWidget);
         },
       );
       testWidgets(

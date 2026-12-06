@@ -3,6 +3,7 @@ import 'package:fitness_exercise_application/core/providers/connectivity_provide
 import 'package:fitness_exercise_application/features/analytics/presentation/models/time_period.dart';
 import 'package:fitness_exercise_application/features/analytics/presentation/screens/analytics_screen.dart';
 import 'package:fitness_exercise_application/features/analytics/presentation/widgets/kinetic_performance_story_bento.dart';
+import 'package:fitness_exercise_application/features/analytics/presentation/widgets/personal_records_trophy_wall.dart';
 import 'package:fitness_exercise_application/features/profile/presentation/providers/goal_providers.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/providers/settings_preferences_providers.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
@@ -27,6 +28,12 @@ class _English extends AppLanguageNotifier {
   }
 }
 
+class _Vietnamese extends AppLanguageNotifier {
+  _Vietnamese() {
+    state = AppLanguage.vi;
+  }
+}
+
 WorkoutSession _session(DateTime localDate, {String id = 'historical'}) =>
     WorkoutSession(
       id: id,
@@ -46,14 +53,17 @@ WorkoutSession _session(DateTime localDate, {String id = 'historical'}) =>
 Future<void> _render(
   WidgetTester tester,
   TimePeriod period,
-  List<WorkoutSession> sessions,
-) async {
+  List<WorkoutSession> sessions, {
+  bool isVietnamese = false,
+}) async {
   tester.view.physicalSize = const Size(900, 1600);
   tester.view.devicePixelRatio = 1;
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        appLanguageProvider.overrideWith((ref) => _English()),
+        appLanguageProvider.overrideWith(
+          (ref) => isVietnamese ? _Vietnamese() : _English(),
+        ),
         appConnectionProvider.overrideWith((ref) => Stream.value(true)),
         metricUnitsPreferenceProvider.overrideWith((ref) async => true),
         goalProgressProvider.overrideWithValue(null),
@@ -76,6 +86,22 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
   tearDown(() {});
 
+  testWidgets(
+    'Vietnamese empty-period guidance must not say existing lifetime records are locked',
+    (tester) async {
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      // The language notifier also loads persisted preferences asynchronously.
+      SharedPreferences.setMockInitialValues({kAppLanguagePrefKey: 'vi'});
+      await _render(tester, TimePeriod.week, [
+        _session(DateTime(DateTime.now().year - 1, 5, 15, 8)),
+      ], isVietnamese: true);
+      expect(find.textContaining('Chưa có hoạt động'), findsOneWidget);
+      expect(find.byType(PersonalRecordsTrophyWall), findsOneWidget);
+      expect(find.textContaining('và kỷ lục cá nhân'), findsNothing);
+    },
+  );
+
   for (final period in TimePeriod.values) {
     testWidgets(
       '${period.name} empty current range never borrows an older workout',
@@ -90,6 +116,17 @@ void main() {
           reason: 'This ${period.name} must reflect today, not a prior year',
         );
         expect(find.byType(KineticPerformanceStoryBento), findsNothing);
+        expect(
+          find.byType(PersonalRecordsTrophyWall),
+          findsOneWidget,
+          reason:
+              'Lifetime Personal Bests must remain visible when only the current period is empty',
+        );
+        expect(
+          find.text('Set your fitness goal'),
+          findsOneWidget,
+          reason: 'The goal CTA is independent of this period having workouts',
+        );
       },
     );
   }

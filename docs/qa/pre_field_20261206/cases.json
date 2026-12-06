@@ -3641,8 +3641,8 @@
       "android": {
         "status": "FAIL",
         "build": "1.0.1(6120607)",
-        "evidence": "FIN-AND94..97",
-        "note": "QA-007 reproduced on installed baseline; code correction/green14 ready, native rebuild and retest pending."
+        "evidence": "FIN-AND94..97; QA019_ANALYTICS_TIME_AND_VOLUME_TRUTH_20261207.md (source RED/GREEN only, no native E/Z/S)",
+        "note": "QA-007 reproduced on installed baseline; code correction/green14 ready, native rebuild and retest pending. Source-only QA019 correction c519b90f plus reviewed follow-up: rolling Last7/Last30-day / This Year removes historical fallback/future Year; lifetime PR and Goal preserved on current empty; zero/unavailable distance narrative and hero no longer claim even training volume, -100% or measured0.0km; EN/VI/source host tests passed. Still requires 18 Android native E/Z/S x W/M/Y x EN/VI screens with independent owner/Isar/backend records. Status remains FAIL, not a native PASS."
       }
     }
   },

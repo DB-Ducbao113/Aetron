@@ -354,7 +354,7 @@ void main() {
             const CalendarScreen(),
             HistoryRange.month.getLabel(AppLanguage.vi),
           ),
-          ('analytics', const StatsScreen(), 'Tháng này'),
+          ('analytics', const StatsScreen(), '30 ngày qua'),
         ]) {
           final key = GlobalKey();
           await tester.pumpWidget(

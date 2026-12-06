@@ -21,9 +21,9 @@ class KineticAnalyticsHeader extends StatelessWidget {
   String _periodLabel(TimePeriod period) {
     switch (period) {
       case TimePeriod.week:
-        return isVi ? 'Tuần này' : 'This Week';
+        return isVi ? '7 ngày qua' : 'Last 7 days';
       case TimePeriod.month:
-        return isVi ? 'Tháng này' : 'This Month';
+        return isVi ? '30 ngày qua' : 'Last 30 days';
       case TimePeriod.year:
         return isVi ? 'Năm nay' : 'This Year';
     }
