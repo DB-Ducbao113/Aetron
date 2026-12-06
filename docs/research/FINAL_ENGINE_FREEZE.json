@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "authorization": "Owner FINAL ADAPTIVE TRACKING CORRECTION, 2026-12-05",
+  "authorization": "Owner Quality-Aware refinement brief sections1-21,2026-12-06",
   "status": "FROZEN_FOR_SCOPED_SYSTEM_BENCHMARK",
-  "runtime_commit": "9c7800d2e77475b801787752f089a97a8a2af6f7",
+  "runtime_commit": "3cbc33331e02c2c84625c2c75f2353250857e62f",
   "configuration": {
     "outdoor_walking": {
       "method": "caramaschi_1d_causal_adaptation_v1",
@@ -128,7 +128,22 @@
       "missing_sources": "unavailable; environment independent",
       "running_distance": "observed nonnegative GNSS speed required; independent geometry",
       "cycling": "GPS-only; bypass pedestrian environment/fallback/recovery hysteresis"
-    }
+    },
+    "gps_admission_refinement": {
+      "startup_hard_speed_limit_mps": 80,
+      "hard_sensor_rejections_mutate_preprocessor": false,
+      "ui_startup_lock_uses_tracker_admission": true,
+      "walking_short_reversal": {
+        "angle_over_deg": 120,
+        "segment_under_m": 20,
+        "allow_when_displacement_over_reported_accuracy_ratio": 2,
+        "provenance": "Engineering adaptation; bounded exposed H1 development acceptance, not statistical confidence"
+      },
+      "cycling_and_running_heading_policy": "unchanged"
+    },
+    "conditional_reselection": "Owner section21; evidence of intrinsic requirement failure plus owner approval required before replacing affected family",
+    "quality_aware_protocol": "QUALITY_AWARE_SYSTEM_BENCHMARK_PROTOCOL.md",
+    "quality_registry_sha256": "58af4b7374d05907d43eaa3343eee7b3f1b6aedfe9fb24b49dd9e461a2e555ad"
   },
   "source_files_sha256": {
     "android/app/src/debug/AndroidManifest.xml": "30b0832ed8b92dfbd6ae2abfa939ccf26333d37600056b1572bd4a397a18a74b",
@@ -155,7 +170,7 @@
     "backend/supabase/functions/_shared/wp15_g04_met_energy_test.ts": "89a8d175f69b5efcb656aa4d751523b5698df600c062a2723697bdf643b44df8",
     "backend/supabase/functions/delete-account/index.ts": "1a6e6e2aabc4939803726b1b8a214b90443a3f10a4047f2cd8720c45af144f2f",
     "backend/supabase/functions/deterministic-finalize-worker/adaptive_canonical_contract.ts": "bd6989978b0ce7911e042d16beeed7baf9a0f4067e5f0c0f20e8cdeaa6fcb6ca",
-    "backend/supabase/functions/deterministic-finalize-worker/adaptive_canonical_test.ts": "9f570aae4a8f77209d036205bef18d3219d7d31b6625fce9979ec3547d229b3f",
+    "backend/supabase/functions/deterministic-finalize-worker/adaptive_canonical_test.ts": "0329a0118853cfe4b7390e77eab26252767d1fa40ad61bacd21fd50d663b1167",
     "backend/supabase/functions/deterministic-finalize-worker/adaptive_haversine_parity_test.ts": "220f0ebdc53d0c6ef0b469040d795b6ee01de4d9db42b1ff09a9c1dd5a3a17c7",
     "backend/supabase/functions/deterministic-finalize-worker/d1_walking_v2_prototype.ts": "e6d3816407ec6272d64bbb1b41a68e7b4f90cfe2a28d7c45650ddb465065286c",
     "backend/supabase/functions/deterministic-finalize-worker/d1_walking_v2_prototype_test.ts": "641ee43bf6c2ec1cd381ae7965b4e386ef3a080914ba7f0d1610175bdbbca96c",
@@ -406,14 +421,14 @@
     "lib/features/workout/domain/services/trajectory_reconstruction/trajectory_reconstruction_models.dart": "77b8c8d70c881c2f311a0eaa071535d76a8c1bace85764d69ff193919be6ced7",
     "lib/features/workout/domain/services/workout_metrics_calculator.dart": "3535b6b9d8749a8993508569e9a4741055e7ce7a5010857aa92e222ef09af778",
     "lib/features/workout/domain/services/workout_signal_extractor.dart": "fcfd96904fd8c2c2f046cead3969897db66714df0179568597658d56b0ac1566",
-    "lib/features/workout/domain/services/workout_tracking_engine.dart": "e5cf23bc7a040f04be3efa5ae3248b04de668dccf7597393181a14a4d0ccbdc3",
+    "lib/features/workout/domain/services/workout_tracking_engine.dart": "55ea8e4af649fa7a392277c06967dab829b1cac8139b0caebbe86255a2d6d03e",
     "lib/features/workout/presentation/providers/workout_ai_providers.dart": "b2dc711b43401a9d85d4857d621c4a3d3886ed5f3ee1bd75ee1f4509b34b8860",
     "lib/features/workout/presentation/providers/workout_providers.dart": "98d07d8e7c7640f1ac244640377953596b051104973107ec2a64120d3209541c",
     "lib/features/workout/presentation/providers/workout_providers.g.dart": "8f51436ab568e1f257ba32520250344b14cac70eed69ce3f85f623cf46412d9c",
     "lib/features/workout/presentation/screens/details/workout_ai_insight_detail_screen.dart": "f95e69d3c26edac301e49fba95dac009078d07d825fb8fe8c95d68990c9c8c35",
     "lib/features/workout/presentation/screens/details/workout_details_screen.dart": "5acb19a38ee1dcba44001267c7494d257e153e10c6d7dac5de290fabb99cd0ac",
     "lib/features/workout/presentation/screens/details/workout_route_full_map_screen.dart": "08cd0c7777f316e584abfa2e1644220e02f0a948d12bf7dbe4f66b9f2a1ae779",
-    "lib/features/workout/presentation/screens/record/record_providers.dart": "3c58122c868c04cf97785ae42291444127d4b18cfde72f7770f38df6c38b2da1",
+    "lib/features/workout/presentation/screens/record/record_providers.dart": "9a2e3da4724b72b9e248d471008053687856deff28f874b52b05f6081f8e4705",
     "lib/features/workout/presentation/screens/record/record_screen.dart": "ad2051045a6b5b030e6d3525e3bd3d6b7d2951b4fb9a8948b7861fcbf523e1e7",
     "lib/features/workout/presentation/screens/record/workout_environment_controller.dart": "4182e787d26caa9168d003e375e32285909703b52af9ef5319641493d154f551",
     "lib/features/workout/presentation/screens/record/workout_motion_accounting.dart": "bce7a60fe83c1ecb6534010d298641c9a2f3d9a231af2336a8bd9ffa9c951f30",
@@ -505,11 +520,11 @@
   "independent_public_holdout_required": false,
   "physical_field_evaluation": "NOT_TESTED",
   "production_release_authorized": false,
-  "supersedes_runtime_commit": "f89db54fa75b651a094cb88951e5a23ed83c3d37",
-  "replacement_reason": "Owner unified adaptive correction: operational default rules, unified source policy, supported Running fallback, quality/recovery/startup fixes; approved GPS algorithm families preserved.",
-  "prior_frozen_run_preserved": "run-20261205T155230Z-87a5ad35a4c6",
-  "runtime_source_fingerprint": "6ea955c114024ef9bb8ad93e0b70bad212eea645ffd4a0fb37e44442ff1e76a6",
+  "supersedes_runtime_commit": "9c7800d2e77475b801787752f089a97a8a2af6f7",
+  "replacement_reason": "Bounded D1 sensor-safe seeding and H1 precise Walking turns; no selected family replaced",
+  "prior_frozen_run_preserved": "run-20261205T170834Z-2e356730a37e",
+  "runtime_source_fingerprint": "13d420957df637a8f51167e560721b11d42b9a81174d942309f5a1023b98241b",
   "benchmark_version": "1.2.0",
-  "historical_freeze": "FINAL_ENGINE_FREEZE_74b190e.json",
-  "paired_baseline": "full-thesis-74b190e (exact archived historical domain bridge)"
+  "historical_freeze": "DEVELOPMENT_BASELINE_ENGINE_FREEZE_20261206.json",
+  "paired_baseline": "Development Baseline9c7800d2; sealed run-20261205T170834Z-2e356730a37e"
 }
