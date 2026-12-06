@@ -1,0 +1,34 @@
+{
+  "pdf_sha256": "d00946f0da80e2732915638a026194d5ad97e83cca4f216daefde9c40bfd0234",
+  "pages": 78,
+  "rendered_pages": {
+    "page-1": 1,
+    "page-50": 50,
+    "page-54": 54,
+    "abstract": 11,
+    "conclusion_continuation": 55
+  },
+  "metadata": {
+    "format": "PDF 1.5",
+    "title": "A Mobile Fitness Tracking Application for Indoor and Outdoor Activities",
+    "author": "Nguyen Duc Bao",
+    "subject": "",
+    "keywords": "",
+    "creator": "LaTeX with hyperref",
+    "producer": "xdvipdfmx (0.1)",
+    "creationDate": "D:20261206051056-00'00'",
+    "modDate": "",
+    "trapped": "",
+    "encryption": null
+  },
+  "visual_inspection": {
+    "pages": [
+      1,
+      11,
+      50,
+      54,
+      55
+    ],
+    "scope": "Representative cover, abstract, current quality table and current conclusion; readable, no observed clipping. Not all-page manual review."
+  }
+}

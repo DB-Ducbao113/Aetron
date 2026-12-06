@@ -1,8 +1,8 @@
 {
   "artifact_classes": {
-    "SUPPORTING": 523,
     "HISTORICAL": 384,
-    "ACTIVE": 49,
+    "SUPPORTING": 526,
+    "ACTIVE": 46,
     "DUPLICATE": 2,
     "PENDING": 1
   },

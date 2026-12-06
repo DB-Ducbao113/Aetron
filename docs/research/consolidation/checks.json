@@ -1,0 +1,76 @@
+{
+  "date": "2026-12-06",
+  "runtime_unchanged": true,
+  "checks": [
+    {
+      "name": "system-tests",
+      "command": "PYTHONPATH=tooling/verification/integrated_benchmark python3 -m unittest discover -s tooling/verification/integrated_benchmark/system_benchmark -v",
+      "exit_code": 0,
+      "passed_tests": 122,
+      "log_file": "aetron-defense-system-tests.log",
+      "log_sha256": "234f4cb544f96a64019d55ab9a3d5185d0b61b708d92a1f738f48445b7bef53b",
+      "bytes": 19535
+    },
+    {
+      "name": "adaptive-tests",
+      "command": "python3 -m unittest discover -s tooling/verification/adaptive_tracking -p 'test_*.py' -v",
+      "exit_code": 0,
+      "passed_tests": 33,
+      "log_file": "aetron-defense-adaptive-tests.log",
+      "log_sha256": "f4357fa141e97a61ee1dbc89d46a9004db7935001e5533dcbaad53be325f82ee",
+      "bytes": 6179
+    },
+    {
+      "name": "app-tests",
+      "command": "python3 -m unittest discover -s tooling/verification/app_validation -v",
+      "exit_code": 0,
+      "passed_tests": 35,
+      "log_file": "aetron-defense-app-tests.log",
+      "log_sha256": "56afea22dc23f560a42633cdeedf9d83ebb560af02b971469b64dd83f0d42f5f",
+      "bytes": 5598
+    },
+    {
+      "name": "flutter-tests",
+      "command": "flutter test --no-pub --concurrency=1 test/quality_aware_gps_admission_test.dart test/adaptive_source_arbiter_test.dart test/adaptive_distance_ledger_test.dart test/recording_durability_test.dart",
+      "exit_code": 0,
+      "passed_tests": 16,
+      "log_file": "aetron-defense-flutter-tests.log",
+      "log_sha256": "b7b835873ad97420ee52c289b84f8938d94e70e21faf6bd9f636e35dbafbc275",
+      "bytes": 4792
+    },
+    {
+      "name": "thesis-build",
+      "command": "./docs/thesis/build.sh",
+      "exit_code": 0,
+      "passed_tests": null,
+      "log_file": "aetron-defense-thesis-build.log",
+      "log_sha256": "23c5735a96414cf15189bde9aa830a65862d884e786b620f6f40aa251babec8f",
+      "bytes": 12800
+    },
+    {
+      "name": "initial-generated-csv-format-check",
+      "command": "git diff --cached --check",
+      "exit_code": 2,
+      "scope": "New inventory CSV used standard csv CRLF; normalized generated manifest to LF, restaged, check then passed before8367f742. Original artifact bytes unaffected.",
+      "log_file": "aetron-defense-initial-format-check.log",
+      "log_sha256": "c197a33313fe7d40097149ffe38832494bb68ae46fb30192bd496003f323c938"
+    }
+  ],
+  "suites_overlap_not_summed": true,
+  "preliminary_document_link_scan": {
+    "passed": false,
+    "reason": "Scan ran before writing its own documentation_verification.json destination; receipt then created and final links rerun without missing targets."
+  },
+  "final_document_link_scan": {
+    "current_markdown_files_checked": 21,
+    "relative_links_checked": 218,
+    "missing_relative_targets": [],
+    "requirement_ids": 32,
+    "software_verified": 24,
+    "physical_not_tested": 8,
+    "current_quality_snapshot_files_verified": 12,
+    "distance_count_result_rows_reconciled": 6,
+    "tracked_changed_paths_outside_docs_and_readme": [],
+    "passed": true
+  }
+}

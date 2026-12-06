@@ -1,5 +1,7 @@
 # Aetron
 
+Tài liệu nghiên cứu hiện hành: [chỉ mục chính thức](docs/research/README.md), [tổng quan](docs/research/CURRENT_RESEARCH_OVERVIEW.md) và [bộ chuẩn bị bảo vệ](docs/defense/RESEARCH_SUMMARY.md). Luận văn duy nhất đang dùng là [docs/thesis/main.tex](docs/thesis/main.tex) / [main.pdf](docs/thesis/main.pdf). Physical Field Evaluation: **NOT_TESTED**; 24/32 là độ phủ kiểm chứng yêu cầu phần mềm, không phải độ chính xác theo dõi.
+
 Ứng dụng Flutter cho Android và iOS để ghi buổi đi bộ, chạy và đạp xe. Aetron dùng GPS và cảm biến bước chân để ghi buổi tập, lưu kết quả trên máy và đồng bộ lên Supabase.
 
 - Android có thể cài từ [thư mục APK của dự án](https://drive.google.com/drive/u/1/folders/18ez4C2HK8CwyL7eStFa6fUMWuSv1KDPp).

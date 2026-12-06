@@ -1,0 +1,18 @@
+{
+  "base": "19b1693e4a12f73963511178a01da72e9276848e",
+  "original_artifacts_checked": 959,
+  "original_artifact_changes": [
+    "docs/thesis/README.md",
+    "docs/thesis/chapters/ch5_conclusion.tex",
+    "docs/thesis/frontmatter/abstract.tex",
+    "docs/thesis/main.pdf"
+  ],
+  "authorized_changes_only": true,
+  "runtime_files_checked": 363,
+  "runtime_mismatches": [],
+  "moved_artifacts": [],
+  "deleted_artifacts": [],
+  "archival_remote_tags_verified": 6,
+  "original_shared_worktree_dirty_file_hashes_checked": 5,
+  "original_shared_worktree_dirty_file_mismatches": []
+}
