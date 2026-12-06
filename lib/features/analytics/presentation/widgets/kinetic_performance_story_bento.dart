@@ -44,7 +44,7 @@ class KineticPerformanceStoryBento extends StatelessWidget {
 
     final isPositive = percentChange != null && percentChange >= 0;
 
-    // 2. Compute 7-day intervals (Monday to Sunday) for week view
+    // 2. Group the selected period's workouts by local activity weekday.
     final now = DateTime.now();
     final dayNames = isVi
         ? ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']
@@ -53,7 +53,7 @@ class KineticPerformanceStoryBento extends StatelessWidget {
     // Map workouts to day of week (1 = Mon ... 7 = Sun)
     final dayDistances = List<double>.filled(7, 0.0);
     for (final w in workouts) {
-      final weekday = w.createdAt.weekday; // 1 to 7
+      final weekday = w.startedAt.toLocal().weekday; // 1 to 7
       final distKm = w.distanceKm;
       dayDistances[weekday - 1] += distKm;
     }
@@ -260,7 +260,7 @@ class KineticPerformanceStoryBento extends StatelessWidget {
           ),
           const SizedBox(height: KineticTokens.spaceLG),
 
-          // 4. Slender 7-Day Bar Chart
+          // 4. Slender weekday bar chart
           Container(
             padding: const EdgeInsets.only(top: KineticTokens.spaceMD),
             decoration: BoxDecoration(
@@ -404,7 +404,11 @@ class KineticPerformanceStoryBento extends StatelessWidget {
                       ),
                       const SizedBox(width: KineticTokens.spaceXS),
                       Text(
-                        isVi ? 'Tổng 7 ngày' : '7-Day Total',
+                        switch (period) {
+                          TimePeriod.week => isVi ? 'Tổng 7 ngày' : '7-Day Total',
+                          TimePeriod.month => isVi ? 'Tổng 30 ngày' : '30-Day Total',
+                          TimePeriod.year => isVi ? 'Tổng năm' : 'Year Total',
+                        },
                         style: KineticTypography.caption.copyWith(
                           color: colors.textSecondary,
                         ),

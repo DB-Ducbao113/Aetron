@@ -97,6 +97,81 @@ void main() {
 
   group('Kinetic Performance Story Bento Tests', () {
     for (final isVi in [false, true]) {
+      testWidgets('chart uses local workout dates, not upload dates ($isVi)', (
+        tester,
+      ) async {
+        final uploadedAt = DateTime(2026, 12, 6, 18).toUtc();
+        await tester.pumpWidget(
+          buildTestable(
+            KineticPerformanceStoryBento(
+              workouts: [
+                mockWorkouts.first.copyWith(
+                  startedAt: DateTime(2026, 11, 30, 0, 30).toUtc(),
+                  createdAt: uploadedAt,
+                  distanceKm: 40,
+                ),
+                mockWorkouts.last.copyWith(
+                  startedAt: DateTime(2026, 12, 6, 10).toUtc(),
+                  createdAt: uploadedAt,
+                  distanceKm: 20,
+                ),
+              ],
+              period: TimePeriod.week,
+              currentDistanceKm: 60,
+              previousDistanceKm: 0,
+              useMetricUnits: true,
+              isVi: isVi,
+            ),
+          ),
+        );
+
+        expect(find.text('40.0 km'), findsOneWidget);
+        expect(
+          find.text(
+            isVi
+                ? 'Ngày bùng nổ: T2 (67% khối lượng)'
+                : 'Peak Day: Mon (67% volume)',
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('60.0'), findsOneWidget);
+        expect(find.text('60.0 km'), findsNothing);
+      });
+
+      for (final period in TimePeriod.values) {
+        testWidgets('chart footer describes ${period.name} total ($isVi)', (
+          tester,
+        ) async {
+          await tester.pumpWidget(
+            buildTestable(
+              KineticPerformanceStoryBento(
+                workouts: [mockWorkouts.first],
+                period: period,
+                currentDistanceKm: 25.5,
+                previousDistanceKm: 0,
+                useMetricUnits: true,
+                isVi: isVi,
+              ),
+            ),
+          );
+
+          final expected = switch (period) {
+            TimePeriod.week => isVi ? 'Tổng 7 ngày' : '7-Day Total',
+            TimePeriod.month => isVi ? 'Tổng 30 ngày' : '30-Day Total',
+            TimePeriod.year => isVi ? 'Tổng năm' : 'Year Total',
+          };
+          expect(find.text(expected), findsOneWidget);
+          if (period != TimePeriod.week) {
+            expect(
+              find.text(isVi ? 'Tổng 7 ngày' : '7-Day Total'),
+              findsNothing,
+            );
+          }
+        });
+      }
+    }
+
+    for (final isVi in [false, true]) {
       final emptyMessage = isVi
           ? 'Chưa ghi nhận hoạt động trong giai đoạn này. Hãy chọn một môn tập và bắt đầu ngay hôm nay!'
           : 'No workouts tracked yet in this timeframe. Pick a sport and lace up!';
