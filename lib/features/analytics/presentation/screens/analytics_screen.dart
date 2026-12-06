@@ -184,8 +184,9 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
                                         child: KineticEntrance(
                                           index: 3,
                                           child: _GoalProgressCard(
-                                            progress:
-                                                ref.watch(goalProgressProvider),
+                                            progress: ref.watch(
+                                              goalProgressProvider,
+                                            ),
                                           ),
                                         ),
                                       ),
@@ -349,10 +350,7 @@ class _GoalProgressCard extends ConsumerWidget {
                   children: [
                     Flexible(
                       child: Text(
-                        AppTranslations.get(
-                          'goal_progress',
-                          currentLang,
-                        ),
+                        AppTranslations.get('goal_progress', currentLang),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: KineticTypography.cardEyebrowOf(colors),
@@ -498,10 +496,7 @@ class _EmptyAnalyticsPanel extends ConsumerWidget {
           ),
           const SizedBox(height: 20),
           KineticButton(
-            label: AppTranslations.get(
-              'start_workout',
-              currentLang,
-            ),
+            label: AppTranslations.get('start_workout', currentLang),
             icon: Icons.play_arrow_rounded,
             onPressed: () {
               ref.read(mainTabControllerProvider.notifier).state =
@@ -558,16 +553,15 @@ List<WorkoutSession> _filterWorkouts(
         final start = DateTime(refDay.year, 1, 1);
         return workouts.where((w) {
           final d = DateTimeHelper.localDateOnly(w.startedAt);
-          return !d.isBefore(start) && d.year == refDay.year;
+          return !d.isBefore(start) && !d.isAfter(refDay);
         }).toList();
     }
   }
 
-  final currentFiltered = getForRef(now);
-  if (currentFiltered.isNotEmpty) return currentFiltered;
-
-  final latestDate = workouts.first.startedAt;
-  return getForRef(latestDate);
+  // The selectors explicitly say This Week / Month / Year. When that current
+  // period is empty, show its empty state rather than silently substituting
+  // an older workout range (or a future-dated session in the same year).
+  return getForRef(now);
 }
 
 class _PeriodComparison {

@@ -175,6 +175,89 @@ void main() {
       final emptyMessage = isVi
           ? 'Chưa ghi nhận hoạt động trong giai đoạn này. Hãy chọn một môn tập và bắt đầu ngay hôm nay!'
           : 'No workouts tracked yet in this timeframe. Pick a sport and lace up!';
+      testWidgets(
+        'four saved zero-distance sessions never imply measured training volume ($isVi)',
+        (tester) async {
+          final zeroOnly = [
+            for (var i = 0; i < 4; i++)
+              mockWorkouts.first.copyWith(
+                id: 'zero-only-$i',
+                startedAt: DateTime.now().subtract(const Duration(hours: 1)),
+                distanceKm: 0,
+              ),
+          ];
+          await tester.pumpWidget(
+            buildTestable(
+              KineticPerformanceStoryBento(
+                workouts: zeroOnly,
+                period: TimePeriod.week,
+                currentDistanceKm: 0,
+                previousDistanceKm: 5,
+                useMetricUnits: true,
+                isVi: isVi,
+              ),
+            ),
+          );
+          expect(find.text(emptyMessage), findsNothing);
+          expect(
+            find.textContaining(
+              isVi
+                  ? 'Giai đoạn này đã ghi nhận 4 buổi tập.'
+                  : 'Sessions recorded in this timeframe: 4.',
+            ),
+            findsOneWidget,
+          );
+          expect(
+            find.textContaining(
+              isVi
+                  ? 'Khối lượng tập luyện được phân bổ'
+                  : 'Training volume evenly distributed',
+            ),
+            findsNothing,
+            reason:
+                'Zero or unavailable GPS distance cannot support a claim of distributed volume',
+          );
+          expect(
+            find.textContaining('-100%'),
+            findsNothing,
+            reason: 'Unknown current distance cannot support a 100% decline',
+          );
+        },
+      );
+      testWidgets(
+        'four uneven positive sessions never imply equal training volume ($isVi)',
+        (tester) async {
+          final skewed = [
+            for (var i = 0; i < 4; i++)
+              mockWorkouts.first.copyWith(
+                id: 'skewed-$i',
+                startedAt: DateTime.now().subtract(const Duration(hours: 1)),
+                distanceKm: i == 0 ? 4.0 : 0.1,
+              ),
+          ];
+          await tester.pumpWidget(
+            buildTestable(
+              KineticPerformanceStoryBento(
+                workouts: skewed,
+                period: TimePeriod.week,
+                currentDistanceKm: 4.3,
+                previousDistanceKm: 0,
+                useMetricUnits: true,
+                isVi: isVi,
+              ),
+            ),
+          );
+          expect(
+            find.textContaining(
+              isVi
+                  ? 'Khối lượng tập luyện được phân bổ đều đặn'
+                  : 'Training volume evenly distributed',
+            ),
+            findsNothing,
+            reason: 'One 4km session and three 0.1km sessions are unequal',
+          );
+        },
+      );
       for (final distance in [0.0, 0.06, 0.099]) {
         testWidgets(
           'saved short activity $distance keeps its narrative ($isVi)',

@@ -66,7 +66,12 @@ class _KineticPerformanceStoryBentoState
     // 1. Calculate percentage change vs previous period
     final double? percentChange;
     final bool isNewBenchmark;
-    if (previousDistanceKm > 0.05) {
+    if (currentDistanceKm == 0) {
+      // A zero aggregate can mean GPS was unavailable. A negative percentage
+      // would misrepresent unknown distance as a verified 100% decline.
+      percentChange = null;
+      isNewBenchmark = false;
+    } else if (previousDistanceKm > 0.05) {
       percentChange =
           ((currentDistanceKm - previousDistanceKm) / previousDistanceKm) * 100;
       isNewBenchmark = false;
@@ -137,6 +142,14 @@ class _KineticPerformanceStoryBentoState
       storyBody = isVi
           ? 'Chưa ghi nhận hoạt động trong giai đoạn này. Hãy chọn một môn tập và bắt đầu ngay hôm nay!'
           : 'No workouts tracked yet in this timeframe. Pick a sport and lace up!';
+    } else if (currentDistanceKm == 0) {
+      // A saved session count is valid even when GPS distance was unavailable.
+      // Neither four or more sessions nor a prior-period comparison proves a
+      // measurable training volume or an even distribution of that volume.
+      storyHeadline = isVi ? 'Đã ghi nhận buổi tập' : 'Workouts recorded';
+      storyBody = isVi
+          ? 'Giai đoạn này đã ghi nhận $sessionCount buổi tập.'
+          : 'Sessions recorded in this timeframe: $sessionCount.';
     } else if (percentChange != null && percentChange >= 15) {
       storyHeadline = isVi
           ? 'Giai đoạn bứt phá mạnh mẽ nhất của bạn'
@@ -146,24 +159,18 @@ class _KineticPerformanceStoryBentoState
           : 'You completed $sessionCount sessions, achieving a ${percentChange.abs().toStringAsFixed(0)}% volume increase compared to previous.';
     } else if (sessionCount >= 4) {
       storyHeadline = isVi
-          ? 'Duy trì nhịp độ ổn định và bền bỉ'
-          : 'Steady endurance rhythm maintained';
+          ? 'Tổng quan hoạt động trong kỳ'
+          : 'Your training activity overview';
       storyBody = isVi
-          ? 'Khối lượng tập luyện được phân bổ đều đặn qua $sessionCount buổi tập với nền tảng thể lực rất tốt.'
-          : 'Training volume evenly distributed across $sessionCount sessions with consistent fitness execution.';
+          ? 'Giai đoạn này đã ghi nhận $sessionCount buổi tập, tổng quãng đường ${displayDistance.toStringAsFixed(1)} $distanceUnit.'
+          : '$sessionCount sessions recorded this period, totaling ${displayDistance.toStringAsFixed(1)} $distanceUnit.';
     } else {
       storyHeadline = isVi
           ? 'Tiếp tục tích lũy quãng đường bền vững'
           : 'Consistent progress building up';
-      if (currentDistanceKm == 0) {
-        storyBody = isVi
-            ? 'Giai đoạn này đã ghi nhận $sessionCount buổi tập.'
-            : 'Sessions recorded in this timeframe: $sessionCount.';
-      } else {
-        storyBody = isVi
-            ? 'Đã tích lũy ${displayDistance.toStringAsFixed(1)} $distanceUnit qua $sessionCount buổi tập hiệu quả.'
-            : 'Accumulated ${displayDistance.toStringAsFixed(1)} $distanceUnit across $sessionCount structured sessions.';
-      }
+      storyBody = isVi
+          ? 'Đã tích lũy ${displayDistance.toStringAsFixed(1)} $distanceUnit qua $sessionCount buổi tập hiệu quả.'
+          : 'Accumulated ${displayDistance.toStringAsFixed(1)} $distanceUnit across $sessionCount structured sessions.';
     }
 
     return KineticCard(
