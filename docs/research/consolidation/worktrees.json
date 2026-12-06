@@ -1,0 +1,1333 @@
+[
+  {
+    "worktree": "/Users/baobungbu/Aetron",
+    "HEAD": "4fd43ad6e631df16a145254da6756f2976ef873c",
+    "branch": "refs/heads/ekf",
+    "exists": true,
+    "tracked_changes": 3
+  },
+  {
+    "worktree": "/private/tmp/aetron-1a-selection.r4vy8H/runtime",
+    "HEAD": "1188b35f3c9685a8fea2be5d46327be46fe3b6a6",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-adaptive-20261205",
+    "HEAD": "aa405a1e385d289e9a362dba0ba0bbaca11bbfbe",
+    "branch": "refs/heads/research/adaptive-tracking",
+    "exists": true,
+    "tracked_changes": 3
+  },
+  {
+    "worktree": "/private/tmp/aetron-agent-b-wp16.BWD41A/runtime",
+    "HEAD": "1188b35f3c9685a8fea2be5d46327be46fe3b6a6",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-automated-closure-20261203/backend",
+    "HEAD": "caa9aa4e5d47775c968a14af4b4758ac2860d55f",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-automated-closure-20261203/independent",
+    "HEAD": "d8c72e0307712f28e40c480a26b92c88d0c12f96",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-automated-closure-20261203/motion",
+    "HEAD": "e76f47057de3aa9be51ff6f4af982e7d7608bcd2",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-automated-closure-20261203/regression",
+    "HEAD": "770cafa98a7aca500208104db40d5dc8fae480cf",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-backend-hotfix",
+    "HEAD": "3a0bf94b9f935a96000dca850282be84a5aa8872",
+    "branch": "refs/heads/hotfix/backend-production",
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-closure-preparation",
+    "HEAD": "189c72a64694b849fc882c36ae7da852123a5ef6",
+    "branch": "refs/heads/research/codex-closure-preparation",
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-closure/full/worktree",
+    "HEAD": "965f9c10da79d72a75ccc040bd2b8f1cb9772a81",
+    "detached": true,
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-closure/xu/worktree",
+    "HEAD": "6694b53fe66d7f2c645f6c65be4a4ba1387103ad",
+    "detached": true,
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-corrected-build-20261205",
+    "HEAD": "7e1d9e6e6c06697d1f9271c2e595c8cda19d1c11",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-corrected-final-build-20261205",
+    "HEAD": "9c7800d2e77475b801787752f089a97a8a2af6f7",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-defense-consolidation-20261206",
+    "HEAD": "19b1693e4a12f73963511178a01da72e9276848e",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-display-candidate.8q2uYw/runtime",
+    "HEAD": "9aa9e6eb10712444a81e397a09e0ef67d8814bdf",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-disposable-rollout",
+    "HEAD": "732789d5b305f9ae746f67174b5dc4acb6d2855a",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-distance-audit-20261205",
+    "HEAD": "74b190edf61bbd0d5612387dfbf68cede61d1efa",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 28
+  },
+  {
+    "worktree": "/private/tmp/aetron-exhaustive-cycling-resume",
+    "HEAD": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-exhaustive-partitions/cycling",
+    "HEAD": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-exhaustive-partitions/running-a",
+    "HEAD": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-exhaustive-partitions/running-b",
+    "HEAD": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-exhaustive-partitions/walking-a",
+    "HEAD": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-exhaustive-partitions/walking-b",
+    "HEAD": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-exhaustive-partitions/walking-c",
+    "HEAD": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-exhaustive-running-resume",
+    "HEAD": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-exhaustive-walking-resume",
+    "HEAD": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-factorial/cycling",
+    "HEAD": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-factorial/running",
+    "HEAD": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 14
+  },
+  {
+    "worktree": "/private/tmp/aetron-factorial/walking",
+    "HEAD": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 14
+  },
+  {
+    "worktree": "/private/tmp/aetron-final-build",
+    "HEAD": "b2f2a972561ffb97a9bed2b18cd6db1f09c5a34a",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-final-completion-20261205",
+    "HEAD": "3e3e9d46b0a266f55d9f0faeae0aa28b0abeb63b",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-final-completion-checks-20261205",
+    "HEAD": "958e0f8cceeb491fac2a067323a90da07cb9f2df",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-final-core-20261205",
+    "HEAD": "85785067998d5116b545940e43ad62c96a7159c7",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-final-d-evidence",
+    "HEAD": "8448a11bf50defa9c2e4037a52c10350b721b80a",
+    "branch": "refs/heads/research/codex-final-p6-d",
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-final-d-run",
+    "HEAD": "a5a66a40c62b1b060ed0545903c5816e9850d1c8",
+    "detached": true,
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-final-field-readiness",
+    "HEAD": "64707263edd0c42647190b07fb143e5ce0219ace",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-final-lock-20261205",
+    "HEAD": "9018bd0d4f8e75580f4050a1fa059a6e7845ea46",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-final-lock-build-20261205",
+    "HEAD": "4e83c0b389540a6c6670e4fa66797d068cb5caeb",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-final-native-ratio-build-20261205",
+    "HEAD": "6025ccdfc0f287e35bb139961a7d144d81c12d8d",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-final-p6-a-evidence",
+    "HEAD": "ceb0a4f45eea6b904e3820ad1144938b94eac67f",
+    "branch": "refs/heads/research/codex-p6-final-a-evidence",
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-final-p6-a-original",
+    "HEAD": "6579d87ca5a98b16307905926d09b44c44c75d19",
+    "detached": true,
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-final-p6-a-owned",
+    "HEAD": "6579d87ca5a98b16307905926d09b44c44c75d19",
+    "detached": true,
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-final-p6-b-adapted",
+    "HEAD": "6579d87ca5a98b16307905926d09b44c44c75d19",
+    "detached": true,
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-final-p6-b-evidence",
+    "HEAD": "55a5146970de3e1ff347d20865811a034c10859c",
+    "branch": "refs/heads/research/codex-p6-final-b-evidence",
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-final-p6-b-original",
+    "HEAD": "6579d87ca5a98b16307905926d09b44c44c75d19",
+    "detached": true,
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-final-p6-c-run",
+    "HEAD": "6579d87ca5a98b16307905926d09b44c44c75d19",
+    "detached": true,
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-final-signed-ios-20261205",
+    "HEAD": "6025ccdfc0f287e35bb139961a7d144d81c12d8d",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-final-unified",
+    "HEAD": "b2f2a972561ffb97a9bed2b18cd6db1f09c5a34a",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-g04/wp13-run",
+    "HEAD": "2b75c282c246f9100769b49591f61375e2a756fc",
+    "detached": true,
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-global-aux/platform",
+    "HEAD": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-global-aux/walking",
+    "HEAD": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-group-a-r1-baseline",
+    "HEAD": "02d353c983696beb4e8750a4ba61508e99232b4a",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-group-a-r1-final",
+    "HEAD": "5ce3e8404de5d2a4ab85b13097134c138ec90552",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-group-c-20261205",
+    "HEAD": "78d3c66165b9168d427eab0ae92fc89d81154b06",
+    "branch": "refs/heads/research/group-c-20261205",
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-group-d-20261205",
+    "HEAD": "02bcc640f94000d2f9ce83b5a50787e4ee803b1b",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-group-d-review-failed-candidate-20261205",
+    "HEAD": "5ce3e8404de5d2a4ab85b13097134c138ec90552",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 2
+  },
+  {
+    "worktree": "/private/tmp/aetron-hosted-app-source",
+    "HEAD": "58d7812b3675c900979f6b27de2d3ebd37277420",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-hosted-stage-client",
+    "HEAD": "3a0bf94b9f935a96000dca850282be84a5aa8872",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-incremental-replay.1Spx3I/runtime",
+    "HEAD": "ab64dbe3dd6d0f6b3fecf1463fb573081568fddb",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-independent-20261204/candidate",
+    "HEAD": "e8eb18d469ffb484a0cfee693d06d176070f05cb",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-independent-20261204/control",
+    "HEAD": "b2f2a972561ffb97a9bed2b18cd6db1f09c5a34a",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-independent-20261204/motion-detector-control",
+    "HEAD": "b2f2a972561ffb97a9bed2b18cd6db1f09c5a34a",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-independent-20261204/motion-detector-selected",
+    "HEAD": "e8eb18d469ffb484a0cfee693d06d176070f05cb",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-independent-custody-handoff",
+    "HEAD": "732789d5b305f9ae746f67174b5dc4acb6d2855a",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 1
+  },
+  {
+    "worktree": "/private/tmp/aetron-independent-data",
+    "HEAD": "bb2083513097f2d3262b2a793dfb2b507b476142",
+    "branch": "refs/heads/research/codex-independent-data",
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-independent-p6",
+    "HEAD": "5afb5c7f3e455ddc9ea3bd56a38e3d3ce3f2e12d",
+    "branch": "refs/heads/research/codex-p6-persistence-verification",
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-independent-readiness",
+    "HEAD": "d9b39bf904f1209cf4ce11c325a9c957d1874bd5",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-independent-verification",
+    "HEAD": "5cfbbacbc699a59643e5cb94f261e9e337f2b613",
+    "branch": "refs/heads/research/codex-independent-verification",
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-independent-xu",
+    "HEAD": "7f5be96fe862f0089315c5b3b4b3a181958b2ae5",
+    "branch": "refs/heads/research/codex-independent-xu",
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-integrated-caramaschi/post",
+    "HEAD": "e595ff1e5e73261fb936e01d85b53a6487e49dea",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-integrated-caramaschi/pre",
+    "HEAD": "52b774a877fb0898836e82a51ec6a774a5af9246",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-method-replacement/gnss-component-worktree",
+    "HEAD": "09d5093778e0349b12dc60974f79116d5681ade8",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-operator-source-20261204",
+    "HEAD": "3a0bf94b9f935a96000dca850282be84a5aa8872",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-p6-ad-baseline",
+    "HEAD": "7185a35b2db60b82feeb4494b21a4fd1f07218cf",
+    "detached": true,
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-p6-ad-evidence",
+    "HEAD": "0328e4e0d19f9949b38e9073587ccd6b5867c541",
+    "branch": "refs/heads/research/codex-p6-independent-ad",
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-p6-ad-run",
+    "HEAD": "0991a8cbbc7175ea598e04c773e14585e4874247",
+    "detached": true,
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-p6-align-implementation",
+    "HEAD": "90152c1f9d23eb2aae093683e7a47c094ae2f118",
+    "branch": "refs/heads/research/codex-p6-alignment-implementation",
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-p6-alignment-current",
+    "HEAD": "0991a8cbbc7175ea598e04c773e14585e4874247",
+    "detached": true,
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-p6-alignment-evidence",
+    "HEAD": "3e96aae59d1edf106708431269a470f8c5064929",
+    "branch": "refs/heads/research/codex-p6-alignment",
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-p6-cd",
+    "HEAD": "a5a66a40c62b1b060ed0545903c5816e9850d1c8",
+    "branch": "refs/heads/research/codex-p6-cd-prototype",
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-p6-cd-worker-combined",
+    "HEAD": "6579d87ca5a98b16307905926d09b44c44c75d19",
+    "detached": true,
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-p6-e-d1",
+    "HEAD": "0991a8cbbc7175ea598e04c773e14585e4874247",
+    "detached": true,
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-p6-e-evidence",
+    "HEAD": "63745564a291f5ecec92acba5c31eae03a3bb8dd",
+    "branch": "refs/heads/research/codex-p6-independent-e",
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-p6-e-full",
+    "HEAD": "0991a8cbbc7175ea598e04c773e14585e4874247",
+    "detached": true,
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-p6-exact-metrics",
+    "HEAD": "5651a99780263ae7a13e33847f58d2a1697bce02",
+    "branch": "refs/heads/research/aetron-p6-exact-metrics",
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-p6-ms-current",
+    "HEAD": "0991a8cbbc7175ea598e04c773e14585e4874247",
+    "detached": true,
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-p6-reader-slim",
+    "HEAD": "3f0e68bb33324a8d8aa0355a9b1e1afae31734cb",
+    "detached": true,
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-p6-targeted-final",
+    "HEAD": "6579d87ca5a98b16307905926d09b44c44c75d19",
+    "detached": true,
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-p6-targeted-final-owned",
+    "HEAD": "6579d87ca5a98b16307905926d09b44c44c75d19",
+    "detached": true,
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-p6-targeted-full",
+    "HEAD": "6579d87ca5a98b16307905926d09b44c44c75d19",
+    "detached": true,
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-p6-targeted-integration",
+    "HEAD": "6b28356e78fcd68ea4dd2c99a3781ded1f21ec3f",
+    "branch": "refs/heads/p6/codex-targeted-corrections",
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-p6-targeted-overlays",
+    "HEAD": "63b2905876ce2d344d5a0783c970e0254cc917bf",
+    "detached": true,
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-p6-targeted-owned",
+    "HEAD": "33d51f840f6f6e397742fbd39e8bfba0268de1d8",
+    "detached": true,
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-p6-targeted-owned-v2",
+    "HEAD": "16f275d5357a1287edf63666b9a316be08fbba48",
+    "detached": true,
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-p6-transport-provenance",
+    "HEAD": "b19c45229dc07febbbed87189251564cb19edc06",
+    "branch": "refs/heads/research/codex-p6-transport-provenance",
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-p7-b-audit",
+    "HEAD": "6579d87ca5a98b16307905926d09b44c44c75d19",
+    "detached": true,
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-p7-b-evidence",
+    "HEAD": "d7beb8444d40692a13ecc403f915d9387b2c0b30",
+    "branch": "refs/heads/research/codex-p7-b-deterministic",
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-p7-claim-integrity",
+    "HEAD": "c4eb3009420210910fcfe9ef935e8201150565de",
+    "branch": "refs/heads/research/codex-p7-claim-integrity",
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-p7-consolidation",
+    "HEAD": "7cacb47d26b995acc325deb6ff593d3a51334a59",
+    "branch": "refs/heads/research/p7-consolidation",
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-p7-independent-hypotheses",
+    "HEAD": "a63de082a2f740e9120bde4c67fb6b65caca331b",
+    "branch": "refs/heads/research/codex-p7-hypothesis-verification",
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-p7-independent-runtime",
+    "HEAD": "6579d87ca5a98b16307905926d09b44c44c75d19",
+    "detached": true,
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-p8-b-evidence",
+    "HEAD": "c4dfc233d211a0751ae31b23aa2475f9018f5bd6",
+    "branch": "refs/heads/research/codex-p8-simulator-functional",
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-p8-build-evidence",
+    "HEAD": "20923330ffecbcc8f445b9b399287d292d8ce8af",
+    "branch": "refs/heads/research/codex-p8-build-readiness",
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-p8-collection",
+    "HEAD": "81a82133e6314dc36e4a38157caf24676b0b989b",
+    "branch": "refs/heads/research/codex-p8-collection",
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-p8-readiness",
+    "HEAD": "c62fc93c7135407cc69169b752083d6f1999775b",
+    "branch": "refs/heads/research/p8-readiness",
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-patch-normalize-20261205",
+    "HEAD": "5ce3e8404de5d2a4ab85b13097134c138ec90552",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 2
+  },
+  {
+    "worktree": "/private/tmp/aetron-production-evidence",
+    "HEAD": "756eb4f2f4677908b27d3ddfb177bc08008959c6",
+    "branch": "refs/heads/evidence/final-production-recovery",
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-production-rc",
+    "HEAD": "15eb00c1e5cda979de606e938942ae0384c766f9",
+    "branch": "refs/heads/release/production-rc",
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-provenance-remediation/benchmark-worktree",
+    "HEAD": "a44569b59088c0e140de54857fd5cd826fd7c71d",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-provenance-remediation/test-baseline-worktree",
+    "HEAD": "c3315123304c52a9be7ca7b876d47fda25de177e",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-provenance-remediation/worktree",
+    "HEAD": "ebb20c7631ae346e27ea1375e244e0d5c7b16397",
+    "branch": "refs/heads/research/scientific-provenance-remediation",
+    "exists": true,
+    "tracked_changes": 4
+  },
+  {
+    "worktree": "/private/tmp/aetron-quality-aware-20261206",
+    "HEAD": "19b1693e4a12f73963511178a01da72e9276848e",
+    "branch": "refs/heads/research/quality-aware-refinement-20261206",
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-rc-frozen-replay",
+    "HEAD": "5dd94c251ccb0d0ae776239f980250e49a78a407",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-rc-package-source",
+    "HEAD": "5dd94c251ccb0d0ae776239f980250e49a78a407",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-rc-platform-source",
+    "HEAD": "5dd94c251ccb0d0ae776239f980250e49a78a407",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-rc-sqlite-baseline",
+    "HEAD": "48a2738f82010c608e07fe0eb579d5a50b8fd002",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 2
+  },
+  {
+    "worktree": "/private/tmp/aetron-rc-sqlite-source",
+    "HEAD": "5dd94c251ccb0d0ae776239f980250e49a78a407",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 2
+  },
+  {
+    "worktree": "/private/tmp/aetron-rc-web-clean",
+    "HEAD": "5dd94c251ccb0d0ae776239f980250e49a78a407",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-remaining-20261204/field",
+    "HEAD": "e8eb18d469ffb484a0cfee693d06d176070f05cb",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-remaining-20261204/regression",
+    "HEAD": "e8eb18d469ffb484a0cfee693d06d176070f05cb",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-remaining-20261204/replay",
+    "HEAD": "e8eb18d469ffb484a0cfee693d06d176070f05cb",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-research-closure-20261203/documentation",
+    "HEAD": "04b34c91bc6d4b4d4e349d54f1b118cd044a7bd4",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-research-closure-20261203/field",
+    "HEAD": "a05b42be9afd2263de16a42c508cc36c288c8cd1",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-research-closure-20261203/final",
+    "HEAD": "c1601c51e2960269b4055b7c09a9a3e85218e9ed",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-research-closure-20261203/independent",
+    "HEAD": "48619c14254135b0ffb94333e648de4131f74a52",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-research-closure-20261203/integrity",
+    "HEAD": "b4e7b7cfa23e37678cbdf9bee9242fd38a6d033c",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-scientific-presentation",
+    "HEAD": "99111ea556252299bcbfb56d269d7ff82333cb72",
+    "branch": "refs/heads/research/scientific-presentation",
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-secondary-worktrees/sec-running-1",
+    "HEAD": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-secondary-worktrees/sec-running-2",
+    "HEAD": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-secondary-worktrees/sec-running-3",
+    "HEAD": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-secondary-worktrees/sec-walking-1",
+    "HEAD": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-secondary-worktrees/sec-walking-2",
+    "HEAD": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-secondary-worktrees/sec-walking-3",
+    "HEAD": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-session-major-pilot.BYo8Ht/worktree",
+    "HEAD": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 14
+  },
+  {
+    "worktree": "/private/tmp/aetron-session-major-probe.N5q8Hu/worktree",
+    "HEAD": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-stage-publication",
+    "HEAD": "816681faa1cad3926a9031ed4f00064889e9359e",
+    "branch": "refs/heads/evidence/hosted-backend-hotfix",
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-sv09-baseline",
+    "HEAD": "732789d5b305f9ae746f67174b5dc4acb6d2855a",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-sv09-independent-review",
+    "HEAD": "2bdc6bf810f3317a11a997e202ad66fc1fec63c7",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 2
+  },
+  {
+    "worktree": "/private/tmp/aetron-system-host-smoke-20261205",
+    "HEAD": "aa405a1e385d289e9a362dba0ba0bbaca11bbfbe",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-system-motion",
+    "HEAD": "91d084d9d9e01df1286c24eab0745270e8744a1c",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-system-verification/backend",
+    "HEAD": "87ebd83231758894eb30a17ac6cafa385bba3d48",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 2
+  },
+  {
+    "worktree": "/private/tmp/aetron-system-verification/regression-source",
+    "HEAD": "039d5addfc97c35a06678b982613fa3662abbb86",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-system-verification/source",
+    "HEAD": "853640c68c1c4c71b8870e4d12ebeba37ec07f44",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-system-verification/staging-preflight",
+    "HEAD": "1cba71200750026d74fc6d8e8ee5cbebc1bf8519",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-targeted-closure-ui",
+    "HEAD": "0b5cc46e60871651658e8749547991e8f6c29cf8",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-targeted-closure-ui-review",
+    "HEAD": "4fcbca75fefbf96c9582da0d5becca97b2aa5bb2",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-targeted-field",
+    "HEAD": "4adfec12008919d428333a23974d861a504029a1",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-targeted-hosted-b41d6d1",
+    "HEAD": "2b573f4f086802fe6fe27b526b44c39c2c62159c",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-targeted-motion",
+    "HEAD": "e2ef8b615d4b6b15a723e283676579c53f9e326f",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-targeted/iod-correction",
+    "HEAD": "771630b59d449eb15c93e964eb1cc7bb4a7e0f86",
+    "detached": true,
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-targeted/worker-correction",
+    "HEAD": "771630b59d449eb15c93e964eb1cc7bb4a7e0f86",
+    "detached": true,
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-thesis-draft",
+    "HEAD": "ba5c516d6f05f3091a03ed970bc02872a16a0257",
+    "branch": "refs/heads/research/thesis-draft",
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-thesis-lock-20261205",
+    "HEAD": "9fc7f3ec3bf0382929b0cf327f8770dc29547a9d",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-updated-research-20261205",
+    "HEAD": "4fd43ad6e631df16a145254da6756f2976ef873c",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 3
+  },
+  {
+    "worktree": "/private/tmp/aetron-walking-parity-retry.HBDnI8/worktree",
+    "HEAD": "661f85e33d2cb1dfb6f2cb720879072d46142a67",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 14
+  },
+  {
+    "worktree": "/private/tmp/aetron-wp09-scoped.bI8loM/runtime",
+    "HEAD": "748bbb079f166decb6fc21a9e6e03b6a75dc1761",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/tmp/aetron-wp14-closure/before",
+    "HEAD": "6901c429a8fdd2f4b8d49a563d09f78db70f03c0",
+    "detached": true,
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-wp14/proposal",
+    "HEAD": "5f29e6f426305c881ff6deb7a8c48389d02a196c",
+    "detached": true,
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-xu-noise-contrast-execution",
+    "HEAD": "1e37ddf625d15c47d7f57f36f6ae4d688ea9dd1b",
+    "detached": true,
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/aetron-xu-noise-contrast-results",
+    "HEAD": "a99644419dcffb5bb0ed12099a03202a4c3922ad",
+    "branch": "refs/heads/research/codex-xu-noise-contrast-results",
+    "prunable": "gitdir file points to non-existent location",
+    "exists": true,
+    "tracked_changes": "unreadable"
+  },
+  {
+    "worktree": "/private/tmp/sc_a3_wt_cand",
+    "HEAD": "02d353c983696beb4e8750a4ba61508e99232b4a",
+    "detached": true,
+    "prunable": "gitdir file points to non-existent location",
+    "exists": false
+  },
+  {
+    "worktree": "/private/tmp/sc_a3_wt_ctrl",
+    "HEAD": "9f6a36ef7b2410c9138b80a6a5932bb07ff4f889",
+    "detached": true,
+    "prunable": "gitdir file points to non-existent location",
+    "exists": false
+  },
+  {
+    "worktree": "/private/var/folders/_k/24_gf0hj5z16w4l3whtq8z2r0000gn/T/aetron-agent-b-b7-runtime.unt8u54c",
+    "HEAD": "2073864ea409af5342ddd938c4174e17651e7180",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/private/var/folders/_k/24_gf0hj5z16w4l3whtq8z2r0000gn/T/aetron-system-pre-fknoloq0/checkout",
+    "HEAD": "74b190edf61bbd0d5612387dfbf68cede61d1efa",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/Users/baobungbu/.gemini/antigravity/worktrees/8556400a-7f2e-4a7b-8f7c-9b5f39ad3179/subagent-Citation-Verifier-GNSS-Fusion-Metrics-self-0029016d",
+    "HEAD": "dc59883a5697b4ad0aa61350bed90cf98bcf5303",
+    "branch": "refs/heads/subagent-Citation-Verifier-GNSS-Fusion-Metrics-self-0029016d",
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/Users/baobungbu/.gemini/antigravity/worktrees/8556400a-7f2e-4a7b-8f7c-9b5f39ad3179/subagent-Citation-Verifier-Motion-Stop-IOD-self-ea1cfe8a",
+    "HEAD": "dc59883a5697b4ad0aa61350bed90cf98bcf5303",
+    "branch": "refs/heads/subagent-Citation-Verifier-Motion-Stop-IOD-self-ea1cfe8a",
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/Users/baobungbu/.gemini/antigravity/worktrees/8556400a-7f2e-4a7b-8f7c-9b5f39ad3179/subagent-P6-M1-M3-M4-Core-Metrics---Coverage-Engineer-self-9851739c",
+    "HEAD": "a657f294a293b1ca971eb78d60f9aab508f8deda",
+    "branch": "refs/heads/subagent-P6-M1-M3-M4-Core-Metrics---Coverage-Engineer-self-9851739c",
+    "exists": true,
+    "tracked_changes": 6
+  },
+  {
+    "worktree": "/Users/baobungbu/.gemini/antigravity/worktrees/8556400a-7f2e-4a7b-8f7c-9b5f39ad3179/subagent-P6-M2---D3-Display-Metrics---Units-Engineer-self-17c6050f",
+    "HEAD": "a657f294a293b1ca971eb78d60f9aab508f8deda",
+    "branch": "refs/heads/subagent-P6-M2---D3-Display-Metrics---Units-Engineer-self-17c6050f",
+    "exists": true,
+    "tracked_changes": 16
+  },
+  {
+    "worktree": "/Users/baobungbu/.gemini/antigravity/worktrees/8556400a-7f2e-4a7b-8f7c-9b5f39ad3179/subagent-Scientific-Documentation---Bib-Remediation-Specialist-self-d9e14a1c",
+    "HEAD": "7185a35b2db60b82feeb4494b21a4fd1f07218cf",
+    "branch": "refs/heads/subagent-Scientific-Documentation---Bib-Remediation-Specialist-self-d9e14a1c",
+    "exists": true,
+    "tracked_changes": 4
+  },
+  {
+    "worktree": "/Users/baobungbu/.gemini/antigravity/worktrees/8556400a-7f2e-4a7b-8f7c-9b5f39ad3179/subagent-Shared-Measurement-Contract-Engineer-self-34cc1f3b",
+    "HEAD": "7185a35b2db60b82feeb4494b21a4fd1f07218cf",
+    "branch": "refs/heads/subagent-Shared-Measurement-Contract-Engineer-self-34cc1f3b",
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/Users/baobungbu/.gemini/antigravity/worktrees/8556400a-7f2e-4a7b-8f7c-9b5f39ad3179/subagent-WP-15-Metrics---Energy-Researcher-self-49e76073",
+    "HEAD": "dc59883a5697b4ad0aa61350bed90cf98bcf5303",
+    "branch": "refs/heads/subagent-WP-15-Metrics---Energy-Researcher-self-49e76073",
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/Users/baobungbu/.gemini/antigravity/worktrees/8556400a-7f2e-4a7b-8f7c-9b5f39ad3179/subagent-WP-16-D1-Prototype---G04-Verification-Engineer-self-45284232",
+    "HEAD": "a657f294a293b1ca971eb78d60f9aab508f8deda",
+    "branch": "refs/heads/subagent-WP-16-D1-Prototype---G04-Verification-Engineer-self-45284232",
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/Users/baobungbu/.gemini/antigravity/worktrees/8556400a-7f2e-4a7b-8f7c-9b5f39ad3179/subagent-WP-16-Persistence---Reconciliation-Researcher-self-be19e162",
+    "HEAD": "dc59883a5697b4ad0aa61350bed90cf98bcf5303",
+    "branch": "refs/heads/subagent-WP-16-Persistence---Reconciliation-Researcher-self-be19e162",
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/Users/baobungbu/.gemini/antigravity/worktrees/8556400a-7f2e-4a7b-8f7c-9b5f39ad3179/subagent-Xu-Remediation---Limitation-Analyst-self-6eeb1939",
+    "HEAD": "7185a35b2db60b82feeb4494b21a4fd1f07218cf",
+    "branch": "refs/heads/subagent-Xu-Remediation---Limitation-Analyst-self-6eeb1939",
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/Users/baobungbu/.local/share/kilo/worktree-pool/aetron-c729c04a28c4/carnelian-snail",
+    "HEAD": "52b774a877fb0898836e82a51ec6a774a5af9246",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/Users/baobungbu/Aetron-agent-b",
+    "HEAD": "d95f3ab424077107ed31ca928ca8996491c81e1c",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/Users/baobungbu/Aetron/.agent-adaptive-20261205",
+    "HEAD": "94a85d03cb97521a08d4d0150f8a71d69fff7c8f",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/Users/baobungbu/Aetron/.agent-system-benchmark-20261205",
+    "HEAD": "ee35ec48efc34177e91f25188cb2deb12dca95f6",
+    "branch": "refs/heads/research/system-benchmark-20261205",
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/Users/baobungbu/Documents/Aetron-P8/6579d87/source-device",
+    "HEAD": "6579d87ca5a98b16307905926d09b44c44c75d19",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/Users/baobungbu/Documents/Aetron-P8/6579d87/source-simulator",
+    "HEAD": "6579d87ca5a98b16307905926d09b44c44c75d19",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  },
+  {
+    "worktree": "/Users/baobungbu/Vibe Coding/aetron-dataset-prep",
+    "HEAD": "ee35ec48efc34177e91f25188cb2deb12dca95f6",
+    "detached": true,
+    "exists": true,
+    "tracked_changes": 0
+  }
+]

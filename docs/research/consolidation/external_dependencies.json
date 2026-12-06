@@ -1,0 +1,262 @@
+{
+  "observed_date": "2026-12-06",
+  "open_prs": [],
+  "deployments": [
+    {
+      "id": 7035609880,
+      "ref": "main",
+      "sha": "52b774a877fb0898836e82a51ec6a774a5af9246",
+      "environment": "production",
+      "statuses_url": "https://api.github.com/repos/DB-Ducbao113/Aetron/deployments/7035609880/statuses"
+    },
+    {
+      "id": 7035109963,
+      "ref": "main",
+      "sha": "de627a19fb3c5a669e6dccd47ff180c58df254bd",
+      "environment": "production",
+      "statuses_url": "https://api.github.com/repos/DB-Ducbao113/Aetron/deployments/7035109963/statuses"
+    },
+    {
+      "id": 7034741792,
+      "ref": "main",
+      "sha": "853a373b7429a07c64a9ffb29d034cf1779636cb",
+      "environment": "production",
+      "statuses_url": "https://api.github.com/repos/DB-Ducbao113/Aetron/deployments/7034741792/statuses"
+    },
+    {
+      "id": 7034686662,
+      "ref": "main",
+      "sha": "853a373b7429a07c64a9ffb29d034cf1779636cb",
+      "environment": "production",
+      "statuses_url": "https://api.github.com/repos/DB-Ducbao113/Aetron/deployments/7034686662/statuses"
+    },
+    {
+      "id": 7034068900,
+      "ref": "main",
+      "sha": "3b87844e7db41f7731c17279dac90017d4850b50",
+      "environment": "production",
+      "statuses_url": "https://api.github.com/repos/DB-Ducbao113/Aetron/deployments/7034068900/statuses"
+    },
+    {
+      "id": 7033113705,
+      "ref": "main",
+      "sha": "08a921555462ebb2b28c40d302548b4913b937a6",
+      "environment": "production",
+      "statuses_url": "https://api.github.com/repos/DB-Ducbao113/Aetron/deployments/7033113705/statuses"
+    },
+    {
+      "id": 7033088839,
+      "ref": "main",
+      "sha": "4a19c22c6d9d810fbc3e7f6a5f4b9f19af5f6d85",
+      "environment": "production",
+      "statuses_url": "https://api.github.com/repos/DB-Ducbao113/Aetron/deployments/7033088839/statuses"
+    },
+    {
+      "id": 7032969763,
+      "ref": "main",
+      "sha": "4a19c22c6d9d810fbc3e7f6a5f4b9f19af5f6d85",
+      "environment": "production",
+      "statuses_url": "https://api.github.com/repos/DB-Ducbao113/Aetron/deployments/7032969763/statuses"
+    },
+    {
+      "id": 7032932314,
+      "ref": "main",
+      "sha": "4a19c22c6d9d810fbc3e7f6a5f4b9f19af5f6d85",
+      "environment": "production",
+      "statuses_url": "https://api.github.com/repos/DB-Ducbao113/Aetron/deployments/7032932314/statuses"
+    },
+    {
+      "id": 7032606974,
+      "ref": "main",
+      "sha": "4a19c22c6d9d810fbc3e7f6a5f4b9f19af5f6d85",
+      "environment": "production",
+      "statuses_url": "https://api.github.com/repos/DB-Ducbao113/Aetron/deployments/7032606974/statuses"
+    },
+    {
+      "id": 7032269439,
+      "ref": "main",
+      "sha": "4a19c22c6d9d810fbc3e7f6a5f4b9f19af5f6d85",
+      "environment": "production",
+      "statuses_url": "https://api.github.com/repos/DB-Ducbao113/Aetron/deployments/7032269439/statuses"
+    },
+    {
+      "id": 7030478028,
+      "ref": "main",
+      "sha": "e8bcfaabed9558cebdfe6e7208700e4b57dcf9e0",
+      "environment": "production",
+      "statuses_url": "https://api.github.com/repos/DB-Ducbao113/Aetron/deployments/7030478028/statuses"
+    },
+    {
+      "id": 7030308477,
+      "ref": "main",
+      "sha": "1161926be5bf88c808451192ad2e796b25e04b4b",
+      "environment": "production",
+      "statuses_url": "https://api.github.com/repos/DB-Ducbao113/Aetron/deployments/7030308477/statuses"
+    },
+    {
+      "id": 7030161261,
+      "ref": "main",
+      "sha": "b4acbbe6ff9c00a8a0f52d4f47098c6080db0fcf",
+      "environment": "production",
+      "statuses_url": "https://api.github.com/repos/DB-Ducbao113/Aetron/deployments/7030161261/statuses"
+    },
+    {
+      "id": 7030072149,
+      "ref": "main",
+      "sha": "b4acbbe6ff9c00a8a0f52d4f47098c6080db0fcf",
+      "environment": "production",
+      "statuses_url": "https://api.github.com/repos/DB-Ducbao113/Aetron/deployments/7030072149/statuses"
+    },
+    {
+      "id": 7029717879,
+      "ref": "main",
+      "sha": "a8c41675b1c89037e1655ac15398f87152970d1f",
+      "environment": "production",
+      "statuses_url": "https://api.github.com/repos/DB-Ducbao113/Aetron/deployments/7029717879/statuses"
+    },
+    {
+      "id": 7018183099,
+      "ref": "main",
+      "sha": "c5d8e5b7f9aca6006850a226654ab24234a0fd56",
+      "environment": "production",
+      "statuses_url": "https://api.github.com/repos/DB-Ducbao113/Aetron/deployments/7018183099/statuses"
+    },
+    {
+      "id": 7017675250,
+      "ref": "main",
+      "sha": "91ecc197a0927ae21ca2ebb8a73615b5f185d99a",
+      "environment": "production",
+      "statuses_url": "https://api.github.com/repos/DB-Ducbao113/Aetron/deployments/7017675250/statuses"
+    },
+    {
+      "id": 7008034138,
+      "ref": "main",
+      "sha": "e828a070f3583a57ec46cbab82a01443bac6abf1",
+      "environment": "production",
+      "statuses_url": "https://api.github.com/repos/DB-Ducbao113/Aetron/deployments/7008034138/statuses"
+    },
+    {
+      "id": 7007301962,
+      "ref": "main",
+      "sha": "941f095658b0bab7b34f7d7406f2cbd7a1038139",
+      "environment": "production",
+      "statuses_url": "https://api.github.com/repos/DB-Ducbao113/Aetron/deployments/7007301962/statuses"
+    },
+    {
+      "id": 7007240423,
+      "ref": "941f095658b0bab7b34f7d7406f2cbd7a1038139",
+      "sha": "941f095658b0bab7b34f7d7406f2cbd7a1038139",
+      "environment": "Preview",
+      "statuses_url": "https://api.github.com/repos/DB-Ducbao113/Aetron/deployments/7007240423/statuses"
+    },
+    {
+      "id": 6992781202,
+      "ref": "feat/gps-pipeline-state-refactor",
+      "sha": "532a1951ab1718ba19551a8089c36daab1cadf61",
+      "environment": "production",
+      "statuses_url": "https://api.github.com/repos/DB-Ducbao113/Aetron/deployments/6992781202/statuses"
+    },
+    {
+      "id": 6992134635,
+      "ref": "feat/gps-pipeline-state-refactor",
+      "sha": "990d65f9ad4eb1019ecb648330931727e22a88e8",
+      "environment": "production",
+      "statuses_url": "https://api.github.com/repos/DB-Ducbao113/Aetron/deployments/6992134635/statuses"
+    },
+    {
+      "id": 6991010182,
+      "ref": "feat/gps-pipeline-state-refactor",
+      "sha": "ab16b9cc98e7255ecb5972be2be8685c6a3489f8",
+      "environment": "production",
+      "statuses_url": "https://api.github.com/repos/DB-Ducbao113/Aetron/deployments/6991010182/statuses"
+    },
+    {
+      "id": 6990398901,
+      "ref": "63ed405f10461f01e6457a800c475dbfb6b571a5",
+      "sha": "63ed405f10461f01e6457a800c475dbfb6b571a5",
+      "environment": "Preview",
+      "statuses_url": "https://api.github.com/repos/DB-Ducbao113/Aetron/deployments/6990398901/statuses"
+    },
+    {
+      "id": 6990348634,
+      "ref": "feat/gps-pipeline-state-refactor",
+      "sha": "ec3db1bcda34f39f528371e8497885a4bd5bbdf0",
+      "environment": "production",
+      "statuses_url": "https://api.github.com/repos/DB-Ducbao113/Aetron/deployments/6990348634/statuses"
+    },
+    {
+      "id": 6989291076,
+      "ref": "46671532dd17f8948d243ba0b0e53584e9a9ac58",
+      "sha": "46671532dd17f8948d243ba0b0e53584e9a9ac58",
+      "environment": "Preview",
+      "statuses_url": "https://api.github.com/repos/DB-Ducbao113/Aetron/deployments/6989291076/statuses"
+    },
+    {
+      "id": 6989229436,
+      "ref": "main",
+      "sha": "43fe06952808080637e6c18c16803a533c06f65a",
+      "environment": "production",
+      "statuses_url": "https://api.github.com/repos/DB-Ducbao113/Aetron/deployments/6989229436/statuses"
+    },
+    {
+      "id": 6983625784,
+      "ref": "43fe06952808080637e6c18c16803a533c06f65a",
+      "sha": "43fe06952808080637e6c18c16803a533c06f65a",
+      "environment": "Preview",
+      "statuses_url": "https://api.github.com/repos/DB-Ducbao113/Aetron/deployments/6983625784/statuses"
+    },
+    {
+      "id": 6983574308,
+      "ref": "9742ae64ef28238a0afafdeacdd4261ca796f4b6",
+      "sha": "9742ae64ef28238a0afafdeacdd4261ca796f4b6",
+      "environment": "Preview",
+      "statuses_url": "https://api.github.com/repos/DB-Ducbao113/Aetron/deployments/6983574308/statuses"
+    },
+    {
+      "id": 6914030509,
+      "ref": "9572590fb4080fa1b47eecac062f6acdd0f1427b",
+      "sha": "9572590fb4080fa1b47eecac062f6acdd0f1427b",
+      "environment": "Production",
+      "statuses_url": "https://api.github.com/repos/DB-Ducbao113/Aetron/deployments/6914030509/statuses"
+    },
+    {
+      "id": 6694075856,
+      "ref": "8d01077007adf15be1751f7086cd84de62d20312",
+      "sha": "8d01077007adf15be1751f7086cd84de62d20312",
+      "environment": "Production",
+      "statuses_url": "https://api.github.com/repos/DB-Ducbao113/Aetron/deployments/6694075856/statuses"
+    },
+    {
+      "id": 6571897877,
+      "ref": "71f14c81d86fb8f46f24ab666f83cdc35887ea7e",
+      "sha": "71f14c81d86fb8f46f24ab666f83cdc35887ea7e",
+      "environment": "Production",
+      "statuses_url": "https://api.github.com/repos/DB-Ducbao113/Aetron/deployments/6571897877/statuses"
+    },
+    {
+      "id": 6571759253,
+      "ref": "83953db85fe0fc5f0cd33c6989c8e65cb0d5de2d",
+      "sha": "83953db85fe0fc5f0cd33c6989c8e65cb0d5de2d",
+      "environment": "Production",
+      "statuses_url": "https://api.github.com/repos/DB-Ducbao113/Aetron/deployments/6571759253/statuses"
+    }
+  ],
+  "workflows": [
+    {
+      "name": "Pull request quality and security",
+      "path": ".github/workflows/ci.yml",
+      "state": "active"
+    },
+    {
+      "name": "Deploy Supabase backend",
+      "path": ".github/workflows/deploy_supabase.yml",
+      "state": "active"
+    },
+    {
+      "name": "Production availability monitor",
+      "path": ".github/workflows/production_smoke.yml",
+      "state": "active"
+    }
+  ],
+  "limitations": "Public API first page (100 items); zero open PRs and fewer than 100 deployment records returned. Deployment records are dependencies, not proof of current live deployment state. External hosting settings and other-device worktrees are not observable; retain branches."
+}

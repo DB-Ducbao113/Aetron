@@ -1,0 +1,50 @@
+[
+  {
+    "source_ref": "origin/ekf",
+    "head_sha": "4fd43ad6e631df16a145254da6756f2976ef873c",
+    "archive_tag": "archive/20261206/ekf",
+    "tag_object": "1362da5373a2f8594998672896f4203b635d4f4b",
+    "local_peeled_identity_verified": true,
+    "remote_tag_object_and_peeled_identity_verified": true
+  },
+  {
+    "source_ref": "origin/research/scientific-provenance-remediation",
+    "head_sha": "ebb20c7631ae346e27ea1375e244e0d5c7b16397",
+    "archive_tag": "archive/20261206/scientific-provenance-remediation",
+    "tag_object": "5240a55c499e51b01de290663e7b2b0566615fd7",
+    "local_peeled_identity_verified": true,
+    "remote_tag_object_and_peeled_identity_verified": true
+  },
+  {
+    "source_ref": "origin/redesign/v4-final",
+    "head_sha": "091c7df94b1deaa2ff42629fc8c7dff84b1d9fc2",
+    "archive_tag": "archive/20261206/redesign-v4-final",
+    "tag_object": "46b4a160670f99b793654b9038ef8fffe19dd704",
+    "local_peeled_identity_verified": true,
+    "remote_tag_object_and_peeled_identity_verified": true
+  },
+  {
+    "source_ref": "origin/release/production-rc",
+    "head_sha": "15eb00c1e5cda979de606e938942ae0384c766f9",
+    "archive_tag": "archive/20261206/production-rc",
+    "tag_object": "168ee03ef07e884142079ac6ba9f16cf03336c8b",
+    "local_peeled_identity_verified": true,
+    "remote_tag_object_and_peeled_identity_verified": true
+  },
+  {
+    "source_ref": "origin/hotfix/backend-production",
+    "head_sha": "3a0bf94b9f935a96000dca850282be84a5aa8872",
+    "archive_tag": "archive/20261206/backend-production",
+    "tag_object": "d63aa2920a95846514c42d70219d630850253317",
+    "local_peeled_identity_verified": true,
+    "remote_tag_object_and_peeled_identity_verified": true
+  },
+  {
+    "source_ref": "19b1693e4a12f73963511178a01da72e9276848e",
+    "head_sha": "19b1693e4a12f73963511178a01da72e9276848e",
+    "archive_tag": "archive/20261206/thesis-defense-checkpoint",
+    "tag_object": "1a99f29918cea1c013e51d7e4f7d1f67aa7396eb",
+    "local_peeled_identity_verified": true,
+    "remote_tag_object_and_peeled_identity_verified": true
+  }
+]

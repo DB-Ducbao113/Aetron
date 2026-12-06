@@ -1,0 +1,14 @@
+{
+  "artifact_classes": {
+    "SUPPORTING": 523,
+    "HISTORICAL": 384,
+    "ACTIVE": 49,
+    "DUPLICATE": 2,
+    "PENDING": 1
+  },
+  "tracked_artifacts": 959,
+  "refs": 59,
+  "worktrees": 182,
+  "open_prs": 0,
+  "deployment_records": 34
+}
