@@ -1,0 +1,17 @@
+{
+  "workouts": 12,
+  "new_gps_rows": 291,
+  "queues": [
+    {
+      "job_type": "deterministic_finalize",
+      "status": "completed",
+      "jobs": 12
+    },
+    {
+      "job_type": "route_correction_finalize",
+      "status": "queued",
+      "jobs": 9
+    }
+  ],
+  "weight": 70.0
+}

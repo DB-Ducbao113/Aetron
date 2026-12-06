@@ -1,6 +1,18 @@
 # Aetron QA — điểm bàn giao để tiếp tục
 
-> **Đã tiếp tục ngày2026-12-06 theo yêu cầu người dùng.** Đọc cập nhật mới nhất tại `docs/qa/pre_field_20261206/RESUMPTION_VERIFICATION.md` và cases.json. Checkpoint đầu bổ sung8 cặp PASS (hồ sơ, Isar Android, Walking pause, kill/discard kèm raw purge). Runtime Debug6120606 không đổi; QA vẫn IN PROGRESS/NOT READY. Nội dung bàn giao bên dưới giữ lại làm lịch sử và hướng dẫn môi trường. Avatar được xác định là HTTP fixture mismatch; không nới guard HTTPS.
+> **Đã tiếp tục ngày2026-12-06 theo yêu cầu người dùng.** Đọc cập nhật mới nhất tại `docs/qa/pre_field_20261206/RESUMPTION_VERIFICATION.md` và cases.json. Đã bổ sung26 cặp PASS; hiện135/273 đã chạy,133 PASS/2 FAIL/3 BLOCKED/135 NOT_TESTED,1 NOT_SUPPORTED; còn138 cặp chưa thực thi/blocked và16 cặp physical chưa chạy. Runtime Debug6120606 và403 source hashes không đổi; QA vẫn IN PROGRESS/NOT READY. Avatar là HTTP fixture mismatch, không nới guard HTTPS.
+
+## 0. Trạng thái mới sau lượt tiếp tục
+
+- Checkpoint đầu đã push/verify: `eb34de58dd41910627cf29a65ec7e2c4c2c7a50f`; lấy HEAD remote mới nhất để có cả checkpoint offline/reconnect tiếp theo. Bằng chứng và các báo cáo đã cập nhật trên research/adaptive-tracking; checkout gốc ekf không đổi.
+- Hai app hiện12 workout synced,0 checkpoint/0pending raw GPS; iOS655 raw GPS, Android905. Backend12 deterministic_finalize completed;9 route_correction_finalize vẫn queued, không dispatch chúng như một phần checkpoint này.
+- App, XCTest driver, GPS replay và worker đã dừng sạch ở checkpoint; gateway18767,4 container QA và hai dedicated devices giữ nguyên. Location Android bật; controlled outage/delay đã gỡ. Driver resume kết thúc TEST EXECUTE SUCCEEDED. Theme iOS Light/Android Dark; map Android Clean/2D.
+- Backup PRIVATE mới: `backend-private/resumed-backend.dump`, `RESUME-final-ios/default.isar`, `RESUME-final-android/default.isar`; hashes trong `resumed-backups-manifest.json`. Các bản cũ vẫn giữ nguyên. Không commit database/credentials/private logs.
+- Case mới đã xong: profile persistence hai nền tảng; Android Isar; Walking pause hai nền tảng; iOS paused interruption; kill/discard và raw purge hai nền tảng; Android Cycling background/GPS service loss,7m3s recording, map style/recenter, offline save/partial raw retry/cache preservation/relaunch; iOS Week/Month/Year stats; account-delete cancel và legal pages hai nền tảng. Không chạy lại các case này nếu không có lý do hồi quy.
+- SET-08 đã sửa inventory: Clear cache là hành động trực tiếp, không có dialog cancel/confirm. Android đã kiểm tra giữ unsynced save; iOS chỉ partial nên vẫn NOT_TESTED. Chart period boundaries, unit/language đầy đủ, account isolation UI, auth/disposable deletion, small viewport/large text và các case còn lại vẫn theo cases.json. QA-001 và avatar TLS vẫn mở; chưa có physical release được phê duyệt.
+- `resume_snapshot.py` PRIVATE ở evidence root dùng reader trong repo. `canonical_custody.py` thực tế ở `tooling/verification/application_qa/`, chạy từ evidence root để xuất receipt; không tìm script này tại evidence root.
+
+Nội dung bàn giao dưới đây giữ làm lịch sử. Trạng thái12 workout/9 queued jobs ở mục0 thay cho số11/8 cũ; công việc QA vẫn chưa hoàn tất.
 
 **Chốt ngày 2026-12-06, theo yêu cầu người dùng chuyển phiên. QA CHƯA HOÀN TẤT, CHƯA SẴN SÀNG PRE-FIELD.** Đọc file này trước; không cần đọc lại toàn bộ hội thoại. Chỉ tiếp tục thực thi khi người dùng yêu cầu tiếp tục.
 

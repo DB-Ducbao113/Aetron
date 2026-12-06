@@ -6,6 +6,7 @@ Only the present execution is counted. Historical research/simulator receipts ar
 
 |Check|Actual result|Evidence|
 |---|---|---|
+|Resumed targeted verification|11 copied-Isar reads PASS; avatar security3 PASS; helper analyzer0; legacy output unchanged|RESUME-*-workouts.json; RESUME-*-raw.json; RESUME-legacy-snapshot.log; RESUME-avatar-security.log; RESUMPTION_VERIFICATION.md|
 |All Flutter, including external-data|1130 PASS /25 SKIP /27 FAIL; exit1|logs/flutter-baseline.log; automated-baseline-failures.json|
 |Standard Flutter excluding declared external-data|1129 PASS /6 SKIP /0 FAIL; exit0|logs/flutter-standard-baseline.log|
 |Latest standard Flutter|1147 PASS /6 SKIP /0 FAIL; exit0|logs/flutter-standard-qa006.log|

@@ -1,0 +1,36 @@
+{
+  "workout_id": "4dfefa41-b32f-43f0-a2ca-2bf59a7b41d6",
+  "local_before": {
+    "workouts": 12,
+    "synced": false,
+    "gps": 291,
+    "pending_gps": 3
+  },
+  "backend_during_outage": {
+    "workout_id": "4dfefa41-b32f-43f0-a2ca-2bf59a7b41d6",
+    "gps_rows": 288,
+    "status": "client_recording",
+    "finalized_client": false,
+    "queued_deterministic": 0
+  },
+  "local_after": {
+    "workouts": 12,
+    "synced": true,
+    "gps": 291,
+    "pending_gps": 0
+  },
+  "scalar_checks": {
+    "distance_km": true,
+    "duration_sec": true,
+    "moving_time_sec": true,
+    "steps": true,
+    "calories_kcal": true
+  },
+  "worker_status": "completed",
+  "repeat": {
+    "status": "noop",
+    "reason": "job_not_found"
+  },
+  "ui_elapsed": "7m3s",
+  "source_scope": "OS-injected emulator GPS; Debug lifecycle/custody, not physical accuracy"
+}

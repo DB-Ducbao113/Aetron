@@ -1,0 +1,8 @@
+{
+  "sessions": 11,
+  "distance_km": 1.7520992320385,
+  "sum_duration_sec": 1307,
+  "sum_elapsed_active_ms": 1311753,
+  "all_today": true,
+  "scope": "finalized sessions before the new offline save; active raw-parent stub excluded"
+}

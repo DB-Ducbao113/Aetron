@@ -115,3 +115,41 @@
 {"time": 1796540841.884593, "op": "tap", "label": "Choose from gallery", "x": 540, "y": 1909}
 {"time": 1796540855.348724, "op": "tap", "label": "Photo taken on Dec 6, 2026, 2:03:38\u202fPM", "x": 177, "y": 1523}
 {"time": 1796540924.6359801, "op": "tap", "label": "Profile", "x": 940, "y": 2270}
+{"time": 1796541895.312565, "op": "tap", "label": "Profile", "x": 940, "y": 2270}
+{"time": 1796541954.200089, "op": "text", "characters": 2}
+{"time": 1796541958.8061771, "op": "tap", "label": "Update profile", "x": 540, "y": 2091}
+{"time": 1796542000.778219, "op": "tap", "label": "Profile", "x": 940, "y": 2270}
+{"time": 1796542007.482631, "op": "text", "characters": 2}
+{"time": 1796542009.862428, "op": "tap", "label": "Update profile", "x": 540, "y": 2091}
+{"time": 1796542021.819156, "op": "tap", "label": "Record", "x": 540, "y": 2270}
+{"time": 1796542090.776244, "op": "tap", "label": "Record", "x": 540, "y": 2270}
+{"time": 1796542136.505864, "op": "tap", "label": "Record", "x": 540, "y": 2270}
+{"time": 1796542159.800632, "op": "tap", "label": "Walking", "x": 826, "y": 1838}
+{"time": 1796542166.916726, "op": "tap", "label": "Start Walking", "x": 540, "y": 2085}
+{"time": 1796542178.91324, "op": "tap", "label": "Pause", "x": 540, "y": 2185}
+{"time": 1796542193.896721, "op": "tap", "label": "Resume", "x": 432, "y": 2185}
+{"time": 1796542232.6209269, "op": "tap", "label": "Discard", "x": 314, "y": 585}
+{"time": 1796542260.672417, "op": "tap", "label": "Cancel", "x": 610, "y": 1301}
+{"time": 1796542268.223669, "op": "tap", "label": "Discard", "x": 314, "y": 585}
+{"time": 1796542271.514672, "op": "tap", "label": "Discard", "x": 847, "y": 1301}
+{"time": 1796542338.422781, "op": "tap", "label": "Record", "x": 540, "y": 2270}
+{"time": 1796542341.5405, "op": "tap", "label": "Cycling", "x": 540, "y": 1838}
+{"time": 1796542348.41053, "op": "tap", "label": "Start Cycling", "x": 540, "y": 2085}
+{"time": 1796542379.59895, "op": "tap", "label": "Select map style", "x": 980, "y": 524}
+{"time": 1796542535.5932732, "op": "tap", "label": "Clean street map", "x": 540, "y": 2086}
+{"time": 1796542546.631764, "op": "tap", "label": "3D", "x": 980, "y": 383}
+{"time": 1796542557.6196249, "op": "tap", "label": "Center on my location", "x": 989, "y": 1537}
+{"time": 1796542755.348429, "op": "tap", "label": "Finish workout", "x": 980, "y": 2185}
+{"time": 1796542775.55527, "op": "tap", "label": "Finish & save session", "x": 540, "y": 1980}
+{"time": 1796542889.2597818, "op": "tap", "label": "History", "x": 340, "y": 2270}
+{"time": 1796542903.750756, "op": "tap", "label": "Profile", "x": 940, "y": 2270}
+{"time": 1796542916.106417, "op": "tap", "label": "Settings", "x": 540, "y": 1849}
+{"time": 1796542958.388984, "op": "tap", "label": "Clear cache", "x": 540, "y": 953}
+{"time": 1796542973.040716, "op": "tap", "label": "Delete Account", "x": 540, "y": 2102}
+{"time": 1796542978.182434, "op": "tap", "label": "Cancel", "x": 481, "y": 1370}
+{"time": 1796543018.092476, "op": "tap", "label": "History", "x": 340, "y": 2270}
+{"time": 1796543057.480501, "op": "tap", "label": "History", "x": 340, "y": 2270}
+{"time": 1796543141.178627, "op": "tap", "label": "Profile", "x": 940, "y": 2270}
+{"time": 1796543153.4218051, "op": "tap", "label": "Settings", "x": 540, "y": 1849}
+{"time": 1796543169.0395021, "op": "tap", "label": "Privacy policy", "x": 540, "y": 1299}
+{"time": 1796543189.648986, "op": "tap", "label": "Terms of service", "x": 540, "y": 1523}

@@ -29,5 +29,17 @@
     "QA-001 unaccepted High motion-validation gap",
     "unexecuted critical application flows",
     "physical-device sensor and signing verification"
-  ]
+  ],
+  "continuation_verification": {
+    "frozen_runtime_sources_match": 403,
+    "copied_isar_reads_pass": 11,
+    "avatar_security_tests_pass": 3,
+    "canonical_ui_workouts_match": 12,
+    "canonical_scalar_tolerance": 1e-09,
+    "new_lab_pairs_pass": 26,
+    "lab_executed": 135,
+    "lab_applicable": 273,
+    "physical_pairs_executed": 0,
+    "evidence": "RESUMPTION_VERIFICATION.md"
+  }
 }

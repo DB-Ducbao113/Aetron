@@ -92,7 +92,7 @@ GROUPS = {
   ('Notification master', 'Toggle master reminder preference', 'Dependents enable/disable consistently'),
   ('Reminder schedule', 'Enable workout reminders and set time', 'Schedule persists and matches selected time'),
   ('Quiet hours', 'Enable quiet mode and change start/end', 'Quiet-window settings persist'),
-  ('Clear cache', 'Cancel then confirm cache clearing', 'Usable app; unsynced workouts preserved'),
+  ('Clear cache', 'Tap Clear cache; relaunch and inspect retained workouts, including an unsynced save', 'Usable app; unsynced workouts preserved'),
   ('Privacy', 'Open and scroll Privacy policy', 'Legal content and Back work'),
   ('Terms', 'Open and scroll Terms of service', 'Legal content and Back work'),
  ],
@@ -284,11 +284,13 @@ def render():
       'Observed baseline: English light login, invalid/empty validation, four welcome pages, profile validation, empty Home/History/Analytics, '
       'Profile, Settings light/dark, metric/imperial and English/Vietnamese selectors, notification denied state, Privacy/Terms, '
       'Walking ready/countdown/live/paused/stop/Summary. Runtime screenshots and accessibility trees retained. '
+      'Resumed: profile persistence, Walking pause/background and kill/discard on both platforms; Android Cycling map style/recenter, GPS service loss/recovery and offline/cache/reconnect; iOS Week/Month/Year numeric/chart comparison on one synthetic day; Delete Account cancel and legal-document scrolling on both platforms. See RESUMPTION_VERIFICATION.md. '
       'Pending: all counterpart screens, small-screen/large-text runtime checks, complete five-state coverage and screen-reader traversal. '
       'QA-002 live metric semantics corrected and retested in compact/expanded/paused iOS runtime; values, units and secondary notes retained. No audible VoiceOver/TalkBack traversal claim. See CORRECTION_VERIFICATION.md.\n')
     (OUT/'BUG_REGISTER.md').write_text('# Bug register\n\n'+scope+(OUT/'DEFECT_DETAILS.md').read_text())
     (OUT/'REGRESSION_TEST_REPORT.md').write_text('# Regression execution\n\n'+scope+
       '|Check|Actual result|Evidence|\n|---|---|---|\n'
+      '|Resumed targeted verification|11 copied-Isar reads PASS; avatar security3 PASS; helper analyzer0; legacy output unchanged|RESUME-*-workouts.json; RESUME-*-raw.json; RESUME-legacy-snapshot.log; RESUME-avatar-security.log; RESUMPTION_VERIFICATION.md|\n'
       '|All Flutter, including external-data|1130 PASS /25 SKIP /27 FAIL; exit1|logs/flutter-baseline.log; automated-baseline-failures.json|\n'
       '|Standard Flutter excluding declared external-data|1129 PASS /6 SKIP /0 FAIL; exit0|logs/flutter-standard-baseline.log|\n'
       '|Latest standard Flutter|1147 PASS /6 SKIP /0 FAIL; exit0|logs/flutter-standard-qa006.log|\n'

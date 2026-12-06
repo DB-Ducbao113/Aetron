@@ -4,7 +4,7 @@ Status: **IN PROGRESS; QA INCOMPLETE; PRE-FIELD GATE NOT PASSED**. Baseline0098f
 
 Only the present execution is counted. Historical research/simulator receipts are context, not fresh passes. Software QA is separate from the32 research requirements and measurement accuracy. See [resumption evidence](RESUMPTION_VERIFICATION.md) for the latest executed scope. Evidence working directory: `/private/tmp/aetron-application-qa-evidence-20261206/`. Synthetic account/data only; no production deployment or production writes. Raw logs/trees and large JSON receipts are retained as gzip with original uncompressed hashes in evidence/manifest.json.
 
-Lab execution: **117/273 applicable environment-case pairs**; **115/117 passed/executed**; failures2; blocked3; unexecuted156. NOT_SUPPORTED1. Physical cases are reported separately.
+Lab execution: **135/273 applicable environment-case pairs**; **133/135 passed/executed**; failures2; blocked3; unexecuted138. NOT_SUPPORTED1. Physical cases are reported separately.
 
 |ID|Case; steps|Expected|iOS|Android/host|
 |---|---|---|---|---|
@@ -22,7 +22,7 @@ Lab execution: **117/273 applicable environment-case pairs**; **115/117 passed/e
 |AUTH-12|Password update: Profile > Security > update password; test invalid then valid input|Policy enforced and fresh sign-in uses updated password|PASS (AUTH-UPDATE02..07; password-restore-verification.json)|android: NOT_TESTED|
 |AUTH-13|Logout cancel: Profile > Logout; cancel|Session retained|PASS (AUTH-LOGOUT05..06)|android: NOT_TESTED|
 |AUTH-14|Logout and relogin: Confirm logout, relaunch, sign in again|No unauthorized account view; own data retained|PASS (AUTH-LOGOUT07; AUTH-UPDATE07-relogin)|android: NOT_TESTED|
-|AUTH-15|Delete account cancel: Settings > Delete Account; cancel|Account and workouts remain|NOT_TESTED|android: NOT_TESTED|
+|AUTH-15|Delete account cancel: Settings > Delete Account; cancel|Account and workouts remain|PASS (RESUME-IOS43..44; RESUME-IOS51..52; RESUME-backend-after.json)|android: PASS (RESUME-AND45..48; RESUME-backend-after.json)|
 |AUTH-16|Delete synthetic account: Delete a disposable secondary account and attempt relogin|Only that account is deleted|NOT_TESTED|android: NOT_TESTED|
 |AUTH-17|Google cancellation: Open Google sign-in then cancel|Returns to usable signed-out form|NOT_TESTED|android: NOT_TESTED|
 |ONB-01|Welcome sequence: Advance through all four welcome pages|Four distinct pages and Get started appear|PASS (ONB-01-welcome; ONB-02-welcome; ONB-03-welcome; ONB-04-welcome)|android: NOT_TESTED|
@@ -48,14 +48,14 @@ Lab execution: **117/273 applicable environment-case pairs**; **115/117 passed/e
 |HIST-07|Delete cancel: Choose delete workout then cancel|Workout remains|PASS (HIST-DELETE01..02)|android: NOT_TESTED|
 |HIST-08|Delete saved workout: Delete a disposable saved workout; relaunch|That workout disappears locally and remotely|NOT_TESTED|android: NOT_TESTED|
 |STATS-01|Empty statistics: Open Analytics on fresh account|No workouts in this period|PASS (STATS-01-empty)|android: NOT_TESTED|
-|STATS-02|Week statistics: Open This Week after saves|Total agrees with canonical eligible saved workouts|NOT_TESTED|android: NOT_TESTED|
-|STATS-03|Month statistics: Open This Month after saves|Correct period total and chart|NOT_TESTED|android: NOT_TESTED|
-|STATS-04|Year statistics: Open This Year after saves|Correct period total and chart|NOT_TESTED|android: NOT_TESTED|
+|STATS-02|Week statistics: Open This Week after saves|Total agrees with canonical eligible saved workouts|PASS (RESUME-IOS25-stats-week; RESUME-IOS28-stats-telemetry; RESUME-stats-oracle.json)|android: NOT_TESTED|
+|STATS-03|Month statistics: Open This Month after saves|Correct period total and chart|PASS (RESUME-IOS26-stats-month; RESUME-IOS28-stats-telemetry; RESUME-stats-oracle.json)|android: NOT_TESTED|
+|STATS-04|Year statistics: Open This Year after saves|Correct period total and chart|PASS (RESUME-IOS27-stats-year; RESUME-IOS28-stats-telemetry; RESUME-stats-oracle.json)|android: NOT_TESTED|
 |STATS-05|Chart exploration: Tap supported chart positions and change period|Chart/tooltip responds without crash|NOT_TESTED|android: NOT_TESTED|
 |STATS-06|Personal records: Open records/trophy content after saves|Records use saved activity metrics|NOT_TESTED|android: NOT_TESTED|
 |MAP-01|Live route: Record moving synthetic GPS route|Admitted route renders without duplicate chord|PASS (REC-W07-paused.png)|android: NOT_TESTED|
-|MAP-02|Map styles: Select supported map styles and 3D toggle|Map responds and recording continues|NOT_TESTED|android: NOT_TESTED|
-|MAP-03|Recenter: Pan away, press recenter|Current synthetic position returns to view|NOT_TESTED|android: NOT_TESTED|
+|MAP-02|Map styles: Select supported map styles and 3D toggle|Map responds and recording continues|NOT_TESTED|android: PASS (RESUME-AND29..31)|
+|MAP-03|Recenter: Pan away, press recenter|Current synthetic position returns to view|NOT_TESTED|android: PASS (RESUME-AND32-recenter; RESUMPTION_VERIFICATION.md)|
 |MAP-04|Saved full map: Open Details route and full-screen map|Saved route renders; Back returns|NOT_TESTED|android: NOT_TESTED|
 |MAP-05|Route gaps: Interrupt GPS and recover during recording|Unsupported gap is not connected as credited distance|NOT_TESTED|android: NOT_TESTED|
 |MAP-06|Offline map: Exercise map with unavailable tiles|App remains usable; missing tiles do not block save|NOT_TESTED|android: NOT_TESTED|
@@ -75,9 +75,9 @@ Lab execution: **117/273 applicable environment-case pairs**; **115/117 passed/e
 |SET-05|Notification master: Toggle master reminder preference|Dependents enable/disable consistently|PASS (NOTIF-23..26)|android: NOT_TESTED|
 |SET-06|Reminder schedule: Enable workout reminders and set time|Schedule persists and matches selected time|PASS (NOTIF-27..28; NOTIF-35-time-readback.tree)|android: NOT_TESTED|
 |SET-07|Quiet hours: Enable quiet mode and change start/end|Quiet-window settings persist|PASS (NOTIF-30..34)|android: NOT_TESTED|
-|SET-08|Clear cache: Cancel then confirm cache clearing|Usable app; unsynced workouts preserved|NOT_TESTED|android: NOT_TESTED|
-|SET-09|Privacy: Open and scroll Privacy policy|Legal content and Back work|NOT_TESTED|android: NOT_TESTED|
-|SET-10|Terms: Open and scroll Terms of service|Legal content and Back work|NOT_TESTED|android: NOT_TESTED|
+|SET-08|Clear cache: Tap Clear cache; relaunch and inspect retained workouts, including an unsynced save|Usable app; unsynced workouts preserved|NOT_TESTED (RESUME-IOS35-cache-confirm; RESUME-IOS51..52)|android: PASS (RESUME-AND43..48; RESUME-AND-cache-custody.json)|
+|SET-09|Privacy: Open and scroll Privacy policy|Legal content and Back work|PASS (RESUME-IOS45..46; RESUME-IOS49..50)|android: PASS (RESUME-AND52..53)|
+|SET-10|Terms: Open and scroll Terms of service|Legal content and Back work|PASS (RESUME-IOS47..48)|android: PASS (RESUME-AND54..55)|
 |PERM-01|Denied GPS recovery: Attempt Start with Location denied; Cancel then Open Settings; return|No recording starts silently; guidance and retry available|PASS (PERM-01-location-dialog; PERM-02-denied-recovered; PERM-03-settings-opened; PERM-04-return-from-settings)|android: NOT_TESTED|
 |PERM-02|Allowed GPS: Grant Location on dedicated simulator and start|GPS ready and live workout reachable|PASS (REC-W02-gps-ready; REC-W06-active)|android: PASS (AND-PERM04..05; AND-RUN04-moving)|
 |PERM-03|Native motion prompt: Accept actual Motion & Fitness system prompt|Authorization is granted and startup continues|PASS (REC-W05-live.png; PERM-05-motion-allowed; logs/driver-run.log)|android: PASS (AND-RUN01-motion-system; AND-RUN02-start)|
@@ -89,15 +89,15 @@ Lab execution: **117/273 applicable environment-case pairs**; **115/117 passed/e
 |DATA-01|Isar save/read: Snapshot dedicated simulator DB; open with real host Isar|Same UUID and canonical metrics preserved|PASS (isar-ios-offline-results.json; isar-ios-restored-results.json; isar-reconnection-comparison.json)|android: PASS (RESUME-AND-baseline-workouts.json; RESUME-AND-isar-canonical.json; RESUME-AND-baseline.log)|
 |DATA-02|Backend sync: Save UI workout and inspect isolated PostgREST|Exactly one matching session and expected raw rows|PASS (canonical-ui-worker-comparison.json; worker-dispatch-1796539220587738000.json; worker-dispatch-1796539317474888000.json)|android: PASS (canonical-ui-worker-comparison.json; worker-dispatch-1796539220587738000.json; worker-dispatch-1796539317474888000.json)|
 |DATA-03|Worker reconciliation: Sign-dispatch real queued worker job; inspect result|Canonical distance/coverage preserved; repeated dispatch is noop|PASS (canonical-ui-worker-comparison.json; worker-dispatch-1796539220587738000.json; worker-dispatch-1796539317474888000.json)|android: PASS (canonical-ui-worker-comparison.json; worker-dispatch-1796539220587738000.json; worker-dispatch-1796539317474888000.json)|
-|DATA-04|Offline save/reconnect: Return backend503 during finish; restore and relaunch|Local save survives and syncs exactly once|PASS (REC-C09-offline-summary; isar-reconnection-comparison.json; worker-dispatch-1796537053468810000.json)|android: NOT_TESTED|
-|DATA-05|Partial upload retry: Interrupt raw upload then restore service|Drain before finalize; no duplicate rows|NOT_TESTED|android: NOT_TESTED|
+|DATA-04|Offline save/reconnect: Return backend503 during finish; restore and relaunch|Local save survives and syncs exactly once|PASS (REC-C09-offline-summary; isar-reconnection-comparison.json; worker-dispatch-1796537053468810000.json)|android: PASS (RESUME-AND39..50; RESUME-AND-offline-reconnect-custody.json; RESUME-worker-completed-dispatch.json)|
+|DATA-05|Partial upload retry: Interrupt raw upload then restore service|Drain before finalize; no duplicate rows|NOT_TESTED|android: PASS (RESUME-AND-backend-offline.json; RESUME-AND-offline-reconnect-custody.json; RESUME-network-custody.json)|
 |DATA-06|Account isolation: Switch between two synthetic users and inspect UI/API|Each sees own data; no cross-account upload|NOT_TESTED|android: NOT_TESTED|
 |DATA-07|Token refresh: Refresh isolated Auth session then navigate/save|Session and ownership remain valid|NOT_TESTED|android: NOT_TESTED|
 |DATA-08|Raw retry custody: Replay duplicate/conflicting raw sensor IDs|Idempotency preserves raw custody without double credit|NOT_TESTED|android: NOT_TESTED|
 |LIFE-01|Kill/recover: Terminate during active workout; relaunch; Recover & Save|Checkpoint saved once with same UUID|PASS (QA005-IOS03; QA004-FIX05..06)|android: PASS (QA004-before-fix-checkpoint; QA004-FIX04-result; qa004-recovered-custody.json)|
 |LIFE-02|Kill/discard: Terminate active workout; relaunch; discard checkpoint|Checkpoint and its pending raw data removed|PASS (RESUME-IOS19..23; RESUME-IOS-discard-custody.json; RESUME-IOS-killed-raw.json; RESUME-IOS-discarded-raw.json)|android: PASS (RESUME-AND21..25; RESUME-AND-discard-custody.json; RESUME-AND-killed-raw.json; RESUME-AND-discarded-raw.json)|
 |LIFE-03|Paused interruption: Pause, background/foreground and resume|Paused time/distance excluded|PASS (RESUME-IOS15..18; RESUME-pause-profile-verification.json)|android: PASS (AND-RUN06..08)|
-|LIFE-04|Relaunch persistence: Terminate after saves then relaunch|History, settings and profile persist|PASS (LIFE-02-home-restored; HIST-04-three-activities)|android: NOT_TESTED|
+|LIFE-04|Relaunch persistence: Terminate after saves then relaunch|History, settings and profile persist|PASS (LIFE-02-home-restored; HIST-04-three-activities)|android: PASS (RESUME-AND40..50; RESUME-AND-cache-custody.json; RESUME-final-android-workouts.json)|
 |LIFE-05|Interruption while saving: Interrupt during finish where controllable; relaunch|No corrupted or duplicate workout|NOT_TESTED|android: NOT_TESTED|
 |UI-01|Dark core screens: Inspect actual dark Home/Record/History/Details/Stats/Profile screenshots|Readable content, controls and layout|NOT_TESTED|android: NOT_TESTED|
 |UI-02|Light core screens: Inspect actual light counterparts|Readable content, controls and layout|NOT_TESTED|android: NOT_TESTED|
@@ -108,7 +108,7 @@ Lab execution: **117/273 applicable environment-case pairs**; **115/117 passed/e
 |UI-07|Unavailable metrics: Record native-only spans without moving-duration support|Unavailable pace/energy shown as unavailable, not confirmed zero|NOT_TESTED|android: NOT_TESTED|
 |PERF-01|Cold start measurement: Measure launch to usable app in identified build|Measured result retained; debug scope declared|NOT_TESTED|android: NOT_TESTED|
 |PERF-02|Repeated navigation: Rapidly switch supported tabs twenty times|No unexplained crash or duplicate navigation|NOT_TESTED|android: NOT_TESTED|
-|PERF-03|Sustained recording: Record for at least five minutes in simulator|Metrics/save remain usable; duration documented|PASS (REC-W12-summary)|android: NOT_TESTED|
+|PERF-03|Sustained recording: Record for at least five minutes in simulator|Metrics/save remain usable; duration documented|PASS (REC-W12-summary)|android: PASS (RESUME-AND-cycle-clock.json; RESUME-AND39-offline-summary; RESUME-AND-offline-reconnect-custody.json)|
 |PERF-04|Large history: Seed isolated account with synthetic volume and explore list/charts|Loading and scrolling remain usable; volume documented|NOT_TESTED|android: NOT_TESTED|
 |SEC-01|Anonymous API: Read/write protected workout/profile endpoints without session|No protected data returned or mutated|—|host: PASS (security-http-results.json)|
 |SEC-02|Cross-user read: UserB requests userA workout/profile IDs|No data disclosure|—|host: PASS (security-http-results.json)|
@@ -137,8 +137,8 @@ Lab execution: **117/273 applicable environment-case pairs**; **115/117 passed/e
 |REC-C03|Cycling: Stop cancel: Finish workout > Continue workout|Same session continues|PASS (REC-C08-gps-recovered; REC-C09-offline-summary)|android: PASS (QA003-AND05-finish-confirm; QA003-AND06-summary)|
 |REC-C04|Cycling: Save: Finish & save session; inspect Summary|One durable saved workout and correct activity|PASS (QA004-IOS03-cycle-live; QA004-IOS04-cycle-pause; QA004-IOS06-cycle-summary; qa004-ios-permissions.json)|android: PASS (QA003-AND03-cycling-live; QA003-AND04-cycling-paused; QA003-AND06-summary; qa003-android-permission-identity.json)|
 |REC-C05|Cycling: Rapid controls: Rapid repeated Start/Pause/Resume/Finish taps|No duplicate session, save or corrupt state|NOT_TESTED|android: PASS (AND-RAPID01..06; android-actions.jsonl; canonical-ui-worker-comparison.json)|
-|REC-C06|Cycling: Background: Home/foreground during active recording|Same session continues with honest missingness|NOT_TESTED|android: NOT_TESTED|
-|REC-C07|Cycling: GPS loss/recovery: Stop synthetic GPS then restart|No invented metres across gap; fresh source recovery|NOT_TESTED|android: NOT_TESTED|
+|REC-C06|Cycling: Background: Home/foreground during active recording|Same session continues with honest missingness|NOT_TESTED|android: PASS (RESUME-AND27..28; RESUME-AND-offline-reconnect-custody.json)|
+|REC-C07|Cycling: GPS loss/recovery: Stop synthetic GPS then restart|No invented metres across gap; fresh source recovery|NOT_TESTED|android: PASS (RESUME-AND35..39; RESUME-AND-offline-reconnect-custody.json)|
 |TRK-01|Activity-specific source ownership: Run named controlled replay with captured/received clocks and inspect persisted/worker output|Activity/source, monotone exclusive credit and missingness satisfy the frozen contract|—|host: PASS (logs/native-boundary-regression.log)|
 |TRK-02|Repeated source switching: Run named controlled replay with captured/received clocks and inspect persisted/worker output|Activity/source, monotone exclusive credit and missingness satisfy the frozen contract|—|host: PASS (logs/native-boundary-regression.log)|
 |TRK-03|Missing observations: Run named controlled replay with captured/received clocks and inspect persisted/worker output|Activity/source, monotone exclusive credit and missingness satisfy the frozen contract|—|host: PASS (logs/native-boundary-regression.log)|

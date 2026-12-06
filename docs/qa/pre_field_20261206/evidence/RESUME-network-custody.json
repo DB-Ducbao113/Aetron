@@ -1,0 +1,1103 @@
+{
+  "scope": "Gateway statuses only; no request bodies, credentials or headers",
+  "events": [
+    {
+      "time": 1796542359.3448498,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542360.9150531,
+      "method": "PATCH",
+      "path": "/rest/v1/workout_sessions",
+      "status": 204
+    },
+    {
+      "time": 1796542362.775094,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 200
+    },
+    {
+      "time": 1796542362.930038,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542365.8859441,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 200
+    },
+    {
+      "time": 1796542366.516761,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 200
+    },
+    {
+      "time": 1796542366.640993,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542369.277463,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 200
+    },
+    {
+      "time": 1796542369.674506,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 200
+    },
+    {
+      "time": 1796542371.046248,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542372.393514,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 200
+    },
+    {
+      "time": 1796542375.582111,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 200
+    },
+    {
+      "time": 1796542375.846014,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542378.714056,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 200
+    },
+    {
+      "time": 1796542381.164324,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542385.847635,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542390.928548,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542396.0707269,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542397.531599,
+      "method": "PATCH",
+      "path": "/rest/v1/workout_sessions",
+      "status": 204
+    },
+    {
+      "time": 1796542401.1215801,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542406.247963,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542410.836871,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542415.9392698,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542421.232836,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542425.8597682,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542428.387858,
+      "method": "PATCH",
+      "path": "/rest/v1/workout_sessions",
+      "status": 204
+    },
+    {
+      "time": 1796542430.9581382,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542435.8376052,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542440.9443479,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542446.046926,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542451.1687858,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542456.2837188,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542460.5129862,
+      "method": "PATCH",
+      "path": "/rest/v1/workout_sessions",
+      "status": 204
+    },
+    {
+      "time": 1796542461.020722,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542466.188517,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542471.329717,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542476.1215549,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542481.26059,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542485.855205,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542491.0024939,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542495.64023,
+      "method": "PATCH",
+      "path": "/rest/v1/workout_sessions",
+      "status": 204
+    },
+    {
+      "time": 1796542496.1027331,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542501.298112,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542505.908061,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542511.011966,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542516.104797,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542521.195245,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542526.3239832,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542530.933774,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542534.557408,
+      "method": "PATCH",
+      "path": "/rest/v1/workout_sessions",
+      "status": 204
+    },
+    {
+      "time": 1796542536.0721369,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542540.989692,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542546.091625,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542551.18891,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542555.8822248,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542561.272224,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542565.8753622,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542570.9950342,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542571.943157,
+      "method": "PATCH",
+      "path": "/rest/v1/workout_sessions",
+      "status": 204
+    },
+    {
+      "time": 1796542576.020365,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542578.285372,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 200
+    },
+    {
+      "time": 1796542581.114611,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542581.3737202,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 200
+    },
+    {
+      "time": 1796542586.2179258,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542590.795763,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542595.888329,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542601.000671,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542606.116908,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542611.191807,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542615.801887,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542621.13308,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542749.1529129,
+      "method": "PATCH",
+      "path": "/rest/v1/workout_sessions",
+      "status": 204
+    },
+    {
+      "time": 1796542750.92301,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542756.018465,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542761.092534,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542766.000631,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542771.104954,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542776.1423092,
+      "method": "POST",
+      "path": "/rest/v1/workout_sessions",
+      "status": 503
+    },
+    {
+      "time": 1796542776.188481,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796542776.675435,
+      "method": "POST",
+      "path": "/rest/v1/workout_sessions",
+      "status": 503
+    },
+    {
+      "time": 1796542870.581459,
+      "method": "POST",
+      "path": "/rest/v1/workout_sessions",
+      "status": 503
+    },
+    {
+      "time": 1796542870.5896058,
+      "method": "GET",
+      "path": "/rest/v1/user_goals",
+      "status": 503
+    },
+    {
+      "time": 1796542871.570059,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 503
+    },
+    {
+      "time": 1796542872.5668402,
+      "method": "GET",
+      "path": "/rest/v1/user_goals",
+      "status": 503
+    },
+    {
+      "time": 1796542873.611032,
+      "method": "GET",
+      "path": "/rest/v1/user_profiles",
+      "status": 503
+    },
+    {
+      "time": 1796542873.611678,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 503
+    },
+    {
+      "time": 1796542874.090639,
+      "method": "POST",
+      "path": "/rest/v1/workout_sessions",
+      "status": 503
+    },
+    {
+      "time": 1796542874.1001642,
+      "method": "GET",
+      "path": "/rest/v1/user_profiles",
+      "status": 503
+    },
+    {
+      "time": 1796542874.102936,
+      "method": "GET",
+      "path": "/rest/v1/user_goals",
+      "status": 503
+    },
+    {
+      "time": 1796542875.103412,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 503
+    },
+    {
+      "time": 1796542875.5849128,
+      "method": "GET",
+      "path": "/rest/v1/user_profiles",
+      "status": 503
+    },
+    {
+      "time": 1796542875.591578,
+      "method": "GET",
+      "path": "/rest/v1/user_goals",
+      "status": 503
+    },
+    {
+      "time": 1796542876.116986,
+      "method": "GET",
+      "path": "/rest/v1/user_goals",
+      "status": 503
+    },
+    {
+      "time": 1796542876.12149,
+      "method": "GET",
+      "path": "/rest/v1/user_profiles",
+      "status": 503
+    },
+    {
+      "time": 1796542876.305642,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 503
+    },
+    {
+      "time": 1796542876.974174,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 503
+    },
+    {
+      "time": 1796542878.4762838,
+      "method": "GET",
+      "path": "/rest/v1/user_profiles",
+      "status": 503
+    },
+    {
+      "time": 1796542878.476453,
+      "method": "GET",
+      "path": "/rest/v1/user_goals",
+      "status": 503
+    },
+    {
+      "time": 1796542878.476842,
+      "method": "GET",
+      "path": "/rest/v1/user_profiles",
+      "status": 503
+    },
+    {
+      "time": 1796542879.979255,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 503
+    },
+    {
+      "time": 1796542880.479176,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 503
+    },
+    {
+      "time": 1796542880.480542,
+      "method": "GET",
+      "path": "/rest/v1/user_goals",
+      "status": 503
+    },
+    {
+      "time": 1796542881.502451,
+      "method": "POST",
+      "path": "/rest/v1/workout_sessions",
+      "status": 503
+    },
+    {
+      "time": 1796542882.507888,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 503
+    },
+    {
+      "time": 1796542882.9884942,
+      "method": "GET",
+      "path": "/rest/v1/user_profiles",
+      "status": 503
+    },
+    {
+      "time": 1796542882.988984,
+      "method": "GET",
+      "path": "/rest/v1/user_goals",
+      "status": 503
+    },
+    {
+      "time": 1796542882.990092,
+      "method": "GET",
+      "path": "/rest/v1/user_profiles",
+      "status": 503
+    },
+    {
+      "time": 1796542884.513089,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 503
+    },
+    {
+      "time": 1796542884.991877,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 503
+    },
+    {
+      "time": 1796542887.493854,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 503
+    },
+    {
+      "time": 1796542889.516714,
+      "method": "POST",
+      "path": "/rest/v1/workout_sessions",
+      "status": 503
+    },
+    {
+      "time": 1796542890.1027699,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 503
+    },
+    {
+      "time": 1796542891.350135,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 503
+    },
+    {
+      "time": 1796542892.4233909,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 503
+    },
+    {
+      "time": 1796542893.4258502,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 503
+    },
+    {
+      "time": 1796542893.4273322,
+      "method": "GET",
+      "path": "/rest/v1/user_profiles",
+      "status": 503
+    },
+    {
+      "time": 1796542893.429834,
+      "method": "POST",
+      "path": "/rest/v1/workout_sessions",
+      "status": 503
+    },
+    {
+      "time": 1796542894.430515,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 503
+    },
+    {
+      "time": 1796542895.429142,
+      "method": "GET",
+      "path": "/rest/v1/user_profiles",
+      "status": 503
+    },
+    {
+      "time": 1796542896.435561,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 503
+    },
+    {
+      "time": 1796542898.433847,
+      "method": "GET",
+      "path": "/rest/v1/user_profiles",
+      "status": 503
+    },
+    {
+      "time": 1796542898.4340749,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 503
+    },
+    {
+      "time": 1796542899.438355,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 503
+    },
+    {
+      "time": 1796542902.947069,
+      "method": "GET",
+      "path": "/rest/v1/user_profiles",
+      "status": 503
+    },
+    {
+      "time": 1796542903.94994,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 503
+    },
+    {
+      "time": 1796543001.3309472,
+      "method": "POST",
+      "path": "/rest/v1/workout_sessions",
+      "status": 200
+    },
+    {
+      "time": 1796543004.966112,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796543004.9688928,
+      "method": "POST",
+      "path": "/rest/v1/workout_sessions",
+      "status": 200
+    },
+    {
+      "time": 1796543008.090265,
+      "method": "POST",
+      "path": "/rest/v1/workout_sessions",
+      "status": 200
+    },
+    {
+      "time": 1796543008.279435,
+      "method": "GET",
+      "path": "/rest/v1/workout_processing_jobs",
+      "status": 200
+    },
+    {
+      "time": 1796543008.3124962,
+      "method": "POST",
+      "path": "/rest/v1/raw_gps_points",
+      "status": 201
+    },
+    {
+      "time": 1796543009.19215,
+      "method": "GET",
+      "path": "/rest/v1/workout_processing_jobs",
+      "status": 200
+    },
+    {
+      "time": 1796543011.4344509,
+      "method": "GET",
+      "path": "/rest/v1/workout_processing_jobs",
+      "status": 200
+    },
+    {
+      "time": 1796543011.9089139,
+      "method": "GET",
+      "path": "/rest/v1/workout_processing_jobs",
+      "status": 200
+    },
+    {
+      "time": 1796543011.919143,
+      "method": "POST",
+      "path": "/rest/v1/workout_processing_jobs",
+      "status": 201
+    },
+    {
+      "time": 1796543015.0019279,
+      "method": "POST",
+      "path": "/rest/v1/workout_processing_jobs",
+      "status": 409
+    },
+    {
+      "time": 1796543015.004169,
+      "method": "POST",
+      "path": "/rest/v1/workout_processing_jobs",
+      "status": 409
+    },
+    {
+      "time": 1796543018.575559,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 200
+    },
+    {
+      "time": 1796543018.575862,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 200
+    },
+    {
+      "time": 1796543019.112264,
+      "method": "GET",
+      "path": "/rest/v1/workout_processing_jobs",
+      "status": 200
+    },
+    {
+      "time": 1796543020.054306,
+      "method": "POST",
+      "path": "/rest/v1/workout_sessions",
+      "status": 200
+    },
+    {
+      "time": 1796543021.6095989,
+      "method": "POST",
+      "path": "/rest/v1/workout_sessions",
+      "status": 200
+    },
+    {
+      "time": 1796543021.818752,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 200
+    },
+    {
+      "time": 1796543021.818806,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 200
+    },
+    {
+      "time": 1796543022.6736152,
+      "method": "POST",
+      "path": "/rest/v1/workout_processing_jobs",
+      "status": 201
+    },
+    {
+      "time": 1796543023.623071,
+      "method": "GET",
+      "path": "/rest/v1/workout_processing_jobs",
+      "status": 200
+    },
+    {
+      "time": 1796543024.88062,
+      "method": "GET",
+      "path": "/rest/v1/workout_processing_jobs",
+      "status": 200
+    },
+    {
+      "time": 1796543029.7988741,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 200
+    },
+    {
+      "time": 1796543030.772332,
+      "method": "GET",
+      "path": "/rest/v1/workout_processing_jobs",
+      "status": 200
+    },
+    {
+      "time": 1796543031.997772,
+      "method": "GET",
+      "path": "/rest/v1/workout_processing_jobs",
+      "status": 200
+    },
+    {
+      "time": 1796543033.388062,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 200
+    },
+    {
+      "time": 1796543044.7852402,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 200
+    },
+    {
+      "time": 1796543047.901132,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 200
+    },
+    {
+      "time": 1796543048.1169238,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 200
+    },
+    {
+      "time": 1796543051.074517,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 200
+    },
+    {
+      "time": 1796543051.173237,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 200
+    },
+    {
+      "time": 1796543053.765324,
+      "method": "GET",
+      "path": "/rest/v1/workout_processing_jobs",
+      "status": 200
+    },
+    {
+      "time": 1796543054.260134,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 200
+    },
+    {
+      "time": 1796543055.302113,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 200
+    },
+    {
+      "time": 1796543056.868444,
+      "method": "PATCH",
+      "path": "/rest/v1/workout_processing_jobs",
+      "status": 204
+    },
+    {
+      "time": 1796543057.892852,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 200
+    },
+    {
+      "time": 1796543058.501513,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 200
+    },
+    {
+      "time": 1796543058.7054899,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 200
+    },
+    {
+      "time": 1796543060.051553,
+      "method": "GET",
+      "path": "/rest/v1/workout_processing_jobs",
+      "status": 200
+    },
+    {
+      "time": 1796543060.502591,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 200
+    },
+    {
+      "time": 1796543060.9752629,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 200
+    },
+    {
+      "time": 1796543061.447798,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 200
+    },
+    {
+      "time": 1796543061.6322749,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 200
+    },
+    {
+      "time": 1796543061.820534,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 200
+    },
+    {
+      "time": 1796543063.052452,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 200
+    },
+    {
+      "time": 1796543063.113703,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 200
+    },
+    {
+      "time": 1796543063.5873861,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 200
+    },
+    {
+      "time": 1796543064.536073,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 200
+    },
+    {
+      "time": 1796543064.596502,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 200
+    },
+    {
+      "time": 1796543066.1900868,
+      "method": "PATCH",
+      "path": "/rest/v1/workout_processing_jobs",
+      "status": 200
+    },
+    {
+      "time": 1796543066.6571379,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 200
+    },
+    {
+      "time": 1796543067.688719,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 200
+    },
+    {
+      "time": 1796543069.258301,
+      "method": "GET",
+      "path": "/rest/v1/raw_gps_points_for_audit",
+      "status": 200
+    },
+    {
+      "time": 1796543070.759674,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 200
+    },
+    {
+      "time": 1796543078.441819,
+      "method": "PATCH",
+      "path": "/rest/v1/workout_sessions",
+      "status": 204
+    },
+    {
+      "time": 1796543081.502611,
+      "method": "PATCH",
+      "path": "/rest/v1/workout_processing_jobs",
+      "status": 204
+    },
+    {
+      "time": 1796543084.5710552,
+      "method": "GET",
+      "path": "/rest/v1/workout_processing_jobs",
+      "status": 200
+    },
+    {
+      "time": 1796543087.636559,
+      "method": "GET",
+      "path": "/rest/v1/workout_sessions",
+      "status": 200
+    }
+  ]
+}

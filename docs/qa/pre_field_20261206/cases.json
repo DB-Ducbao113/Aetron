@@ -257,7 +257,20 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "RESUME-IOS43..44; RESUME-IOS51..52; RESUME-backend-after.json",
+        "note": "Actual Delete Account dialog opened and Cancel selected; own account and workouts retained after restart. Confirmed deletion of a disposable account remains a separate unexecuted case.",
+        "build": "1.0.1(6120606)"
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "RESUME-AND45..48; RESUME-backend-after.json",
+        "note": "Actual Delete Account dialog opened and Cancel selected; own account and workouts retained after restart. Confirmed deletion of a disposable account remains a separate unexecuted case.",
+        "build": "1.0.1(6120606)"
+      }
+    }
   },
   {
     "id": "AUTH-16",
@@ -692,7 +705,14 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "RESUME-IOS25-stats-week; RESUME-IOS28-stats-telemetry; RESUME-stats-oracle.json",
+        "note": "Single-day synthetic cohort:11 finalized sessions,1.752099232km→1.8km; exact elapsed1311753ms→21m51s;11workouts/ unavailable calories and Sunday chart agree. Multi-date period boundaries are not covered by this execution.",
+        "build": "1.0.1(6120606)"
+      }
+    }
   },
   {
     "id": "STATS-03",
@@ -704,7 +724,14 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "RESUME-IOS26-stats-month; RESUME-IOS28-stats-telemetry; RESUME-stats-oracle.json",
+        "note": "Single-day synthetic cohort:11 finalized sessions,1.752099232km→1.8km; exact elapsed1311753ms→21m51s;11workouts/ unavailable calories and Sunday chart agree. Multi-date period boundaries are not covered by this execution.",
+        "build": "1.0.1(6120606)"
+      }
+    }
   },
   {
     "id": "STATS-04",
@@ -716,7 +743,14 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "RESUME-IOS27-stats-year; RESUME-IOS28-stats-telemetry; RESUME-stats-oracle.json",
+        "note": "Single-day synthetic cohort:11 finalized sessions,1.752099232km→1.8km; exact elapsed1311753ms→21m51s;11workouts/ unavailable calories and Sunday chart agree. Multi-date period boundaries are not covered by this execution.",
+        "build": "1.0.1(6120606)"
+      }
+    }
   },
   {
     "id": "STATS-05",
@@ -771,7 +805,14 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "android": {
+        "status": "PASS",
+        "evidence": "RESUME-AND29..31",
+        "note": "Actual Satellite→Clean street map and3D/2D toggle; recording remained live. Tile availability and physical rendering performance are separate.",
+        "build": "1.0.1(6120606)"
+      }
+    }
   },
   {
     "id": "MAP-03",
@@ -783,7 +824,14 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "android": {
+        "status": "PASS",
+        "evidence": "RESUME-AND32-recenter; RESUMPTION_VERIFICATION.md",
+        "note": "Actual map drag(500,800)→(850,1050), then Center on my location; synthetic position centered again while recording continued.",
+        "build": "1.0.1(6120606)"
+      }
+    }
   },
   {
     "id": "MAP-04",
@@ -1151,13 +1199,26 @@
     "id": "SET-08",
     "area": "SET",
     "title": "Clear cache",
-    "steps": "Cancel then confirm cache clearing",
+    "steps": "Tap Clear cache; relaunch and inspect retained workouts, including an unsynced save",
     "expected": "Usable app; unsynced workouts preserved",
     "platforms": [
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "android": {
+        "status": "PASS",
+        "evidence": "RESUME-AND43..48; RESUME-AND-cache-custody.json",
+        "note": "During backend503, cache clear left all12workouts/905GPS exactly unchanged, including unsynced workout4dfefa41 and3 pending raw rows; restart and reconnect retained it.",
+        "build": "1.0.1(6120606)"
+      },
+      "ios": {
+        "status": "NOT_TESTED",
+        "evidence": "RESUME-IOS35-cache-confirm; RESUME-IOS51..52",
+        "note": "Partial: actual immediate cache clearing and restart with saved records verified. Preservation of an unsynced iOS save during cache clearing was not exercised."
+      }
+    },
+    "inventory_note": "Corrected from the initial planned cancel/confirm steps: current Settings._clearCache executes immediately and has no confirmation dialog. Required data-preservation expectation is unchanged."
   },
   {
     "id": "SET-09",
@@ -1169,7 +1230,20 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "RESUME-IOS45..46; RESUME-IOS49..50",
+        "note": "Actual Privacy policy opened, scrolled to body text, Back returned to Settings. This tests document UI, not legal correctness.",
+        "build": "1.0.1(6120606)"
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "RESUME-AND52..53",
+        "note": "Actual Privacy policy opened, scrolled to body text, Back returned to Settings. This tests document UI, not legal correctness.",
+        "build": "1.0.1(6120606)"
+      }
+    }
   },
   {
     "id": "SET-10",
@@ -1181,7 +1255,20 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "RESUME-IOS47..48",
+        "note": "Actual Terms opened, body content scrolled, Back returned to Settings. This tests document UI, not legal correctness.",
+        "build": "1.0.1(6120606)"
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "RESUME-AND54..55",
+        "note": "Actual Terms opened, body content scrolled, Back returned to Settings. This tests document UI, not legal correctness.",
+        "build": "1.0.1(6120606)"
+      }
+    }
   },
   {
     "id": "PERM-01",
@@ -1430,6 +1517,12 @@
         "evidence": "REC-C09-offline-summary; isar-reconnection-comparison.json; worker-dispatch-1796537053468810000.json",
         "note": "Controlled HTTP503, local save, process relaunch, reconnect, raw drain and real worker completion. This is backend outage, not cellular outage.",
         "build": "0098f942 /1.0.1(6120601)"
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "RESUME-AND39..50; RESUME-AND-offline-reconnect-custody.json; RESUME-worker-completed-dispatch.json",
+        "note": "Controlled backend503; local save survived process restart and cache clearing; reconnect drained3pending GPS rows, same UUID finalized once, repeated signed dispatch noop.",
+        "build": "1.0.1(6120606)"
       }
     }
   },
@@ -1443,7 +1536,14 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "android": {
+        "status": "PASS",
+        "evidence": "RESUME-AND-backend-offline.json; RESUME-AND-offline-reconnect-custody.json; RESUME-network-custody.json",
+        "note": "Controlled outage interrupted last3of291 raw rows: server288/client291, client finalization absent and0queued deterministic jobs. Reconnect delivered291unique rows, local pending0, then canonical job completed. One partial-upload scenario only.",
+        "build": "1.0.1(6120606)"
+      }
+    }
   },
   {
     "id": "DATA-06",
@@ -1572,6 +1672,12 @@
         "evidence": "LIFE-02-home-restored; HIST-04-three-activities",
         "build": "0098f942 /1.0.1(6120601)",
         "note": "Actual XCUI interaction; no physical accuracy claim."
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "RESUME-AND40..50; RESUME-AND-cache-custody.json; RESUME-final-android-workouts.json",
+        "note": "Saved12-workout History, Aetron QA identity and Dark/Metric Settings retained through force-stop/relaunch and cache clear; copied actual Isar confirms unique persisted records.",
+        "build": "1.0.1(6120606)"
       }
     }
   },
@@ -1724,6 +1830,12 @@
         "evidence": "REC-W12-summary",
         "note": "Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.",
         "build": "0098f942 /1.0.1(6120601)"
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "RESUME-AND-cycle-clock.json; RESUME-AND39-offline-summary; RESUME-AND-offline-reconnect-custody.json",
+        "note": "Observed Debug emulator session7m3s;0.165042277km partial coverage, durable offline save and canonical completion. No physical speed, battery or production-performance claim.",
+        "build": "1.0.1(6120606)"
       }
     }
   },
@@ -2273,7 +2385,14 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "android": {
+        "status": "PASS",
+        "evidence": "RESUME-AND27..28; RESUME-AND-offline-reconnect-custody.json",
+        "note": "Active Cycling→OS Home→foreground continued one session, observed elapsed00:03→00:17; exactly one saved UUID afterward. Emulator lifecycle only.",
+        "build": "1.0.1(6120606)"
+      }
+    }
   },
   {
     "id": "REC-C07",
@@ -2285,7 +2404,14 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "android": {
+        "status": "PASS",
+        "evidence": "RESUME-AND35..39; RESUME-AND-offline-reconnect-custody.json",
+        "note": "OS Location disabled: Weak GPS/No distance,0.14KM frozen from04:33 through06:20; reenable recovered GPS Good at06:38 without immediate gap credit. Replay pause alone was not treated as guaranteed OS GPS loss.",
+        "build": "1.0.1(6120606)"
+      }
+    }
   },
   {
     "id": "TRK-01",

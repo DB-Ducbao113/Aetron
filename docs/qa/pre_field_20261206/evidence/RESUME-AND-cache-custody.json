@@ -1,0 +1,8 @@
+{
+  "case": "SET-08",
+  "all_12_workouts_exactly_unchanged": true,
+  "all_905_raw_gps_rows_unchanged": true,
+  "pending_workout": "4dfefa41-b32f-43f0-a2ca-2bf59a7b41d6",
+  "pending_raw_rows_preserved": 3,
+  "scope": "Current Clear cache is immediate; no confirmation/cancel interaction exists."
+}
