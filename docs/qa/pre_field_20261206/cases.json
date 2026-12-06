@@ -980,10 +980,10 @@
     ],
     "results": {
       "ios": {
-        "status": "FAIL",
-        "evidence": "REV-IOS-volume-dates-vs-created.json;REV-IOS-volume-analytics-initial",
-        "note": "Datedfixtureextension exposes incorrectchartweekday:60kmtotalcorrectbutMon40/Sun20 displayedasSun60becausecreatedAt used. Earlierone-dayPASSretainedhistorically;sourcefix/rebuiltretetrequired. Independently reviewed screenshots and complete trees; evidence reconciliation, not a fresh execution.",
-        "build": "1.0.1(6120610), source56656bb2"
+        "status": "PASS",
+        "build": "1.0.1(6120612), source6140ec60",
+        "evidence": "IOSP-PRO-stats-existing-policy-oracle.json; IOSP-PRO-stats-week-en-settled; IOSP-PRO-stats-year-en-settled; IOSP-PRO-stats-week-vi-settled; IOSP-PRO-stats-year-vi-settled",
+        "note": "Actual Pro6120612 native UI: trailing7-day60.642km/42sessions Mon40/Sun20.642, currentyear180.642km/82sessions Mon40/Sun140.642. Correct EN/VI selected-period footers visually read from originals; source date-policy unchanged. Month60.642km/42 in trailing30days and 30-day footer also verified; calendar-month interpretation not claimed. Independently reviewed original screenshots/fulltrees, oracle and installedartifact; scopedAPPROVE."
       }
     },
     "result_history": {
@@ -996,6 +996,15 @@
             "build": "1.0.1(6120606)"
           },
           "superseded_reason": "Independent multi-date/native capture reconciliation in IOS_PRIORITY_EXECUTION.md"
+        },
+        {
+          "result": {
+            "status": "FAIL",
+            "evidence": "REV-IOS-volume-dates-vs-created.json;REV-IOS-volume-analytics-initial",
+            "note": "Datedfixtureextension exposes incorrectchartweekday:60kmtotalcorrectbutMon40/Sun20 displayedasSun60becausecreatedAt used. Earlierone-dayPASSretainedhistorically;sourcefix/rebuiltretetrequired. Independently reviewed screenshots and complete trees; evidence reconciliation, not a fresh execution.",
+            "build": "1.0.1(6120610), source56656bb2"
+          },
+          "superseded_reason": "Reviewed source fix and independent native6120612 retest, owner-stop reconciliation"
         }
       ]
     }
@@ -1031,10 +1040,10 @@
     ],
     "results": {
       "ios": {
-        "status": "FAIL",
-        "evidence": "REV-IOS-volume-dates-vs-created.json;REV-IOS-volume-analytics-year",
-        "note": "Yearselected180km/80sessionsbutchartgroupsbycreatedSundayandfooterstill7-DayTotal. Presentationdefect; dataretained. Sourcefix/rebuiltretetrequired. Independently reviewed screenshots and complete trees; evidence reconciliation, not a fresh execution.",
-        "build": "1.0.1(6120610), source56656bb2"
+        "status": "PASS",
+        "build": "1.0.1(6120612), source6140ec60",
+        "evidence": "IOSP-PRO-stats-existing-policy-oracle.json; IOSP-PRO-stats-week-en-settled; IOSP-PRO-stats-year-en-settled; IOSP-PRO-stats-week-vi-settled; IOSP-PRO-stats-year-vi-settled",
+        "note": "Actual Pro6120612 native UI: trailing7-day60.642km/42sessions Mon40/Sun20.642, currentyear180.642km/82sessions Mon40/Sun140.642. Correct EN/VI selected-period footers visually read from originals; source date-policy unchanged. Month60.642km/42 in trailing30days and 30-day footer also verified; calendar-month interpretation not claimed. Independently reviewed original screenshots/fulltrees, oracle and installedartifact; scopedAPPROVE."
       }
     },
     "result_history": {
@@ -1047,6 +1056,15 @@
             "build": "1.0.1(6120606)"
           },
           "superseded_reason": "Independent multi-date/native capture reconciliation in IOS_PRIORITY_EXECUTION.md"
+        },
+        {
+          "result": {
+            "status": "FAIL",
+            "evidence": "REV-IOS-volume-dates-vs-created.json;REV-IOS-volume-analytics-year",
+            "note": "Yearselected180km/80sessionsbutchartgroupsbycreatedSundayandfooterstill7-DayTotal. Presentationdefect; dataretained. Sourcefix/rebuiltretetrequired. Independently reviewed screenshots and complete trees; evidence reconciliation, not a fresh execution.",
+            "build": "1.0.1(6120610), source56656bb2"
+          },
+          "superseded_reason": "Reviewed source fix and independent native6120612 retest, owner-stop reconciliation"
         }
       ]
     }
@@ -2251,11 +2269,24 @@
     ],
     "results": {
       "ios": {
-        "status": "FAIL",
-        "build": "1.0.1(6120610), source56656bb2",
-        "evidence": "REV-IOS-large-text-setting.json; REV-IOS-large-text-home; REV-IOS-large-text-details; REV-IOS-large-text-analytics",
-        "note": "QA-014 confirmed by independent original-image review: Home overflow89px, DetailsAvgSpeed14px and chart text clipping at OS accessibility-extra-large. Essential semantics do not cure visible overflow. Replaces an unpublished helper PASS; fix/native retest pending."
+        "status": "PASS",
+        "build": "1.0.1(6120612), source6140ec60",
+        "evidence": "IOSP-PRO-large-text-setting.json; IOSP-PRO-large-home; IOSP-PRO-large-home-adjust; IOSP-PRO-large-history-lower; IOSP-PRO-large-details-cycling-lower; IOSP-PRO-large-analytics; IOSP-PRO-large-chart-left; IOSP-PRO-large-chart-right-end; IOSP-PRO-large-record; IOSP-PRO-large-profile; IOSP-PRO-large-settings-actual; IOSP-PRO-restored-preferences.json",
+        "note": "Actual Pro402x874 accessibility-extra-large. Inspected original PNGs and complete native trees across Home/History/Analytics/Record/Profile/Settings/Walking and CyclingDetails; tested verticalscroll, chart horizontalscroll to fullSun140.6km, Adjust opens and back. Original89px/14pxFlutteroverflow absent and labels/values no longer collide. Essential navigation/actions usable. Cosmetic ellipses remain in supporting headings/profile data/analyticsfooter and wrapped180.6 hero; scoped usability PASS, not fullWCAG certification. Restored large/English/Metric/Light. Independently reviewed original screenshots/fulltrees, oracle and installedartifact; scopedAPPROVE."
       }
+    },
+    "result_history": {
+      "ios": [
+        {
+          "result": {
+            "status": "FAIL",
+            "build": "1.0.1(6120610), source56656bb2",
+            "evidence": "REV-IOS-large-text-setting.json; REV-IOS-large-text-home; REV-IOS-large-text-details; REV-IOS-large-text-analytics",
+            "note": "QA-014 confirmed by independent original-image review: Home overflow89px, DetailsAvgSpeed14px and chart text clipping at OS accessibility-extra-large. Essential semantics do not cure visible overflow. Replaces an unpublished helper PASS; fix/native retest pending."
+          },
+          "superseded_reason": "Reviewed source fix and independent native6120612 retest, owner-stop reconciliation"
+        }
+      ]
     }
   },
   {

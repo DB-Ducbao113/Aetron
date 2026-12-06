@@ -13716,9 +13716,9 @@
   },
   {
     "path": "IOSP-build-6120612-provenance.json.gz",
-    "sha256": "fdeac968769e9736abb0f7fb09241a0c10fd375a1b784df9ab6377b52f4fb67d",
-    "bytes": 21083,
-    "uncompressed_sha256": "51fc140b24cfbdbf1ca743c5bbfc66ed3e412738efa2bb8ef10e63927c9d91b6",
+    "sha256": "3382f188a17a8e3f62e9a32fa429838942feba8af6fddbc86e098718876177a5",
+    "bytes": 21221,
+    "uncompressed_sha256": "6c21ba423b762f546c0a7c5bbdb1a545546a6210a0904f204d71b84bed327477",
     "compression": "gzip",
     "type": "synthetic_or_automated_evidence"
   },
@@ -13866,6 +13866,530 @@
     "sha256": "de0325ce9c27c9e14d044dae60f8c594a1a7e5a6c46179ac8245ee7dded3d694",
     "bytes": 807,
     "uncompressed_sha256": "0e546bc1a6b0e0fede938aee7ae0145860f7f512344ae0a75b897022f684f7ca",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IOSP-PRO-large-analytics-chart.jpg",
+    "sha256": "7dde46797bfdd98e71130ee91fa285ef9dbee4580600ecd245b00529c74a4821",
+    "original_png_sha256": "e1f492875a9a5dbd818fdf7429a27a4ab288a7bfb3bf87988de9992d75b33c31",
+    "type": "actual_ios_simulator_screenshot",
+    "bytes": 484732
+  },
+  {
+    "path": "IOSP-PRO-large-analytics-chart.provenance.json.gz",
+    "sha256": "da9764491e7fff6d41d093e9a0252f2e04cddc3a8fc0b1e18b8386566a0a3617",
+    "bytes": 260,
+    "uncompressed_sha256": "852a50d3571a71d737ce201d8d1903b68533c8f34f62c1583adf342082312bab",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IOSP-PRO-large-analytics-chart.tree.gz",
+    "sha256": "0560a9e9450744401d1eb5ef90b562f44864b04fd9c534c267c0ae17848678c3",
+    "bytes": 1362,
+    "uncompressed_sha256": "e6c3d645cb2635716e34d39ba37d3442da039ea9125c0970675340869a7f1d87",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IOSP-PRO-large-analytics.jpg",
+    "sha256": "f786822534d198ed82b5118af33c0aee6e39c43db05a327fe17a4935eabdfde8",
+    "original_png_sha256": "72debcb47f816c6d47f39a1454939fe658fc113c5a4adb1859282e4927460ba3",
+    "type": "actual_ios_simulator_screenshot",
+    "bytes": 401956
+  },
+  {
+    "path": "IOSP-PRO-large-analytics.provenance.json.gz",
+    "sha256": "70cdf01ca61c09c2933b2f3aff0d458f0a412d9dabe1b35281d5181941e03255",
+    "bytes": 260,
+    "uncompressed_sha256": "88b4452e344007d1d05c5cbe0e494abe7743cf4bf25d9cff522aaf16fd539db5",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IOSP-PRO-large-analytics.tree.gz",
+    "sha256": "d73b51c20bad23c884547f6cea74d17208a19f460441b326d20b35f51153c18e",
+    "bytes": 1470,
+    "uncompressed_sha256": "ba89ecde67a648172cf51a322f301424566e27fcdbcea7c61fe6c58076a86d48",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IOSP-PRO-large-chart-left.jpg",
+    "sha256": "5da413e58c26800d58c3c6a454a02d215c44351c17cd473359ad33e4b428a4ff",
+    "original_png_sha256": "5a1b62eeaee39c856c7259b590e5d44ee500ef7b80bbb235d700271852db817d",
+    "type": "actual_ios_simulator_screenshot",
+    "bytes": 500166
+  },
+  {
+    "path": "IOSP-PRO-large-chart-left.provenance.json.gz",
+    "sha256": "e7d1ead34cd7b8cf078d44e74b9b8a4b1536f029e91d17a4f22775f075710a27",
+    "bytes": 260,
+    "uncompressed_sha256": "67cf90e1f676618308b4813ef035374a52d3f1be9275778dce6cc7a21ac62f9b",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IOSP-PRO-large-chart-left.tree.gz",
+    "sha256": "b848c12237ac4bff9b0672cc6cbd407ec7920ecc04dce8ec43308e5ca9d467aa",
+    "bytes": 1369,
+    "uncompressed_sha256": "f668a91b79e3b528105240b33f36bacb68d0de4c2e80aaeca6389eb72e66160c",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IOSP-PRO-large-chart-right-end.jpg",
+    "sha256": "21e0060cec34a26d6a3fba6ea0675d5baa24524bf89bb2ee0b2fdbf5421e1289",
+    "original_png_sha256": "d23d19373fe02b3eeb9f899969dabfab3ebcc6b75fcc9b058f0b11323561bd16",
+    "type": "actual_ios_simulator_screenshot",
+    "bytes": 508081
+  },
+  {
+    "path": "IOSP-PRO-large-chart-right-end.provenance.json.gz",
+    "sha256": "708636c79724735a1274c80dc6cb0ad8769c5382bcbe99377d5ba9898409ad16",
+    "bytes": 260,
+    "uncompressed_sha256": "654a537f02aff4c46f69a7147ed6dd95555dad0b99a2c0d36d01c609db67f517",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IOSP-PRO-large-chart-right-end.tree.gz",
+    "sha256": "3dae5c4e81f75534530d572936d2b95c4f53f9343e56ec40cf29065bd3083480",
+    "bytes": 1374,
+    "uncompressed_sha256": "f225a364f3d861e25bda21a760731c98b0886c04dda90e2c75bf2443d756d42a",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IOSP-PRO-large-details-cycling-lower.jpg",
+    "sha256": "108edcb77e57a89127dc41fa3075b9156716891c374c0d45056ba25908335236",
+    "original_png_sha256": "01655f1e580703f23f7829c475adabc8b152e451a1e12d2b51eaf3a485d134ed",
+    "type": "actual_ios_simulator_screenshot",
+    "bytes": 345736
+  },
+  {
+    "path": "IOSP-PRO-large-details-cycling-lower.provenance.json.gz",
+    "sha256": "eb2d68ca549c9eb9c9c620f4f789b7f6506aeaa27471b12f63106f538d5331c2",
+    "bytes": 260,
+    "uncompressed_sha256": "f35a4d55c1fc1b926571541afff4a4fd22135ef1e4fbb5b39f9eb7fc85a07cd6",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IOSP-PRO-large-details-cycling-lower.tree.gz",
+    "sha256": "2ecf36806ef010b09e209b35d32c4fa839cdec075671b5388e4e4391273aa34d",
+    "bytes": 745,
+    "uncompressed_sha256": "875bcf765347bb86801e90386d2024ccc5f346dded6b878aa80668070215011a",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IOSP-PRO-large-details-cycling.jpg",
+    "sha256": "b57eb7f2a1d91e039bdab1a8a666034178b3e7bf21e5af2ecb086b1eba137056",
+    "original_png_sha256": "d5ec257031ca4043c84687afe8f9f45099a513d07764ecedaf9e02276b41008f",
+    "type": "actual_ios_simulator_screenshot",
+    "bytes": 399127
+  },
+  {
+    "path": "IOSP-PRO-large-details-cycling.provenance.json.gz",
+    "sha256": "6e063f6a6047941c810a870f6100dba9d26989e4eb6edebcf01f0045b553210b",
+    "bytes": 260,
+    "uncompressed_sha256": "d6d67ccc8f2bad11302334f605ff99fb89a2a703a3272549e4cc324e295b923c",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IOSP-PRO-large-details-cycling.tree.gz",
+    "sha256": "68749ad0124828b936ddcd2dbecb8c5bcf7a5b42fbad7c940e7e3e0fcf1ee6d7",
+    "bytes": 785,
+    "uncompressed_sha256": "caba4fcf411f7b1e431c94a64ef3f1728e6bf2353a6cf5f285e67c17652a3841",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IOSP-PRO-large-history-lower.jpg",
+    "sha256": "e75a8bc02b992413353b1e4e15c8a67628b82d12f57e8012d11f3497da1ce8df",
+    "original_png_sha256": "32bb63dd69092bf3c6cb31383d2ea9b2af812135f3f0d648dd5232f8317db53f",
+    "type": "actual_ios_simulator_screenshot",
+    "bytes": 416376
+  },
+  {
+    "path": "IOSP-PRO-large-history-lower.provenance.json.gz",
+    "sha256": "6f48341ac91d18a5ca4360ea1a0d367d34b0e0139e613e2c16ffc00956962a38",
+    "bytes": 260,
+    "uncompressed_sha256": "b6d005ae21c01f3d5377a7cac000b57e0d7d1479c534c0176b134032279d2060",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IOSP-PRO-large-history-lower.tree.gz",
+    "sha256": "c36b38e03c66315a25bc31fe523a38bb111c4116d94be2db0bb7c015a78f2e5c",
+    "bytes": 1284,
+    "uncompressed_sha256": "d8673b8dbc0289e6553c4f6782640858cde4771d6184275e80a006f640ee7466",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IOSP-PRO-large-home-adjust.jpg",
+    "sha256": "c2838770e36aaa1a56a3f9b200071b973c312c559c0f9590b90287f2670f1057",
+    "original_png_sha256": "aea0db18f5cbb78cbb46694486e974ed997e7294392163b7d1357be3bb6aec26",
+    "type": "actual_ios_simulator_screenshot",
+    "bytes": 511982
+  },
+  {
+    "path": "IOSP-PRO-large-home-adjust.provenance.json.gz",
+    "sha256": "29f14498e6c5767988269f1b5ed5b0228bbece76ec191e36570fc0be6dc4f677",
+    "bytes": 260,
+    "uncompressed_sha256": "36812d21acfb8323873fc1387e5a1d6e297fb4407b1c8c03c18f5c8859444c9b",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IOSP-PRO-large-home-adjust.tree.gz",
+    "sha256": "7abe18222d2bea8c853d7aeb20f5b831b5d36be0c658a9bf085d8147651ff990",
+    "bytes": 1363,
+    "uncompressed_sha256": "907dd5be9d77486efe98aae3d951e8de1875e22bf00e58dbfdbf2d9059d8e33c",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IOSP-PRO-large-home.jpg",
+    "sha256": "df28f686b9e68758186b022d0ca8b02698b27654ea3373a34f8c9de5ea9270ae",
+    "original_png_sha256": "de30b03b7e0e629e1ffbc60d3d2e3013eba7e9b239b7ae98d592f86cfe690bd7",
+    "type": "actual_ios_simulator_screenshot",
+    "bytes": 477581
+  },
+  {
+    "path": "IOSP-PRO-large-home.provenance.json.gz",
+    "sha256": "29442c06e33436b1109c9351ef9b5b84ebf14f36381bbe3b4129ed3d00581055",
+    "bytes": 260,
+    "uncompressed_sha256": "7ad6d5d4ea3337b2831457df54593266ca01fd0f1f63ffaf8a16171cd30b265a",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IOSP-PRO-large-home.tree.gz",
+    "sha256": "9f8ab88e164497b87f7d3ee6f81f3fc5ab6144cf6f5ce2971e6a62a534e8a7d2",
+    "bytes": 1564,
+    "uncompressed_sha256": "6ae8cf1357658716ff53126452bfc0eec76397b8c76ebe6299855b37fa43c887",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IOSP-PRO-large-profile-lower.jpg",
+    "sha256": "05009f4e862887ea28fbfa2481d5d54cf2b51879c58427ad1102fa25de3f3cae",
+    "original_png_sha256": "ccf7bcf77a5f498abd153415ad2c585f6c547920741e1a12c2ca35fc90ca5a84",
+    "type": "actual_ios_simulator_screenshot",
+    "bytes": 427379
+  },
+  {
+    "path": "IOSP-PRO-large-profile-lower.provenance.json.gz",
+    "sha256": "a0e4f669e31e6f051cc44393b0a3e345ba08bb223cc181dea41bdbac28c0ca45",
+    "bytes": 260,
+    "uncompressed_sha256": "59b02d87e2b3e29e422bd1eb04f29c2298e04617fbc14c5b38ddd4eccb76f74d",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IOSP-PRO-large-profile-lower.tree.gz",
+    "sha256": "1709d3e7a9dfb349df5ac4ee4777ccfdae765f08250ff7fdb1c73ee2f6c33bce",
+    "bytes": 1099,
+    "uncompressed_sha256": "a935693d4f9c19b44060c6f84e41c70c700d6be904755cd6b2a1e8871c172b99",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IOSP-PRO-large-profile.jpg",
+    "sha256": "a5250f5fd670fd16958af73cc4cd29377d5e1223ceccd327075e06bc325cd789",
+    "original_png_sha256": "1b5c99ce3c3355ab27170929ba43e24cbe3f14e0dc07678cf48047188cc51323",
+    "type": "actual_ios_simulator_screenshot",
+    "bytes": 474882
+  },
+  {
+    "path": "IOSP-PRO-large-profile.provenance.json.gz",
+    "sha256": "26ef67a03828add5e29a9865f50c1604894b2f9a768588c1ab53e1f4c5d58d27",
+    "bytes": 260,
+    "uncompressed_sha256": "f05852988e7bd91541b509564d3fc56f2703a0a373be676c98f8206f2884ce37",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IOSP-PRO-large-profile.tree.gz",
+    "sha256": "5abda5568cc10755080ebc63e36ecba05e04b4c7fb65efd789fe4c9832bd17e0",
+    "bytes": 1186,
+    "uncompressed_sha256": "a56ac66ebc51e3b2bf1437164d7109a0cf12fc55e1452bf57a0f1350083636f0",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IOSP-PRO-large-record.jpg",
+    "sha256": "b720c553fd7c307d2961aa082785fa562d596a38b6ae060d2bc71c99b727ec88",
+    "original_png_sha256": "a9939f778e65396558a4df23d45a15abc338cc678da22af6b928e4c63d479e83",
+    "type": "actual_ios_simulator_screenshot",
+    "bytes": 393677
+  },
+  {
+    "path": "IOSP-PRO-large-record.provenance.json.gz",
+    "sha256": "644319e1f4278fd89a2f5e8cd89bd0cd8f74ccd899054dbb354bdabd5d502951",
+    "bytes": 260,
+    "uncompressed_sha256": "12f075add47ad4e7c559f04ed5ef5770eadb4a54db16728c534264bef80880fb",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IOSP-PRO-large-record.tree.gz",
+    "sha256": "ed6e54b051b82b8cd950358d3797ada93223a2f766e432628536dadf4abd0d19",
+    "bytes": 1275,
+    "uncompressed_sha256": "75691c8815b12b4c176da32a14af82b547321ec86f5272733cee3ca446bc024b",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IOSP-PRO-large-settings-actual.jpg",
+    "sha256": "c9e67b850ecc6075b574624581e980ed6b0c2640254d72f83c1a4faa69bc9023",
+    "original_png_sha256": "b0525123ce69088668f1350b1a8332337372cf0c9fc44c0e64816fd4907e2b4f",
+    "type": "actual_ios_simulator_screenshot",
+    "bytes": 508240
+  },
+  {
+    "path": "IOSP-PRO-large-settings-actual.provenance.json.gz",
+    "sha256": "34533793ca0500e60083e034630ef159c2baa802920672f725786414826d3268",
+    "bytes": 260,
+    "uncompressed_sha256": "a3c8670c6c980b7280c786cd7ccc7696d8fb0e9e0829ff65226663c2fdffd15e",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IOSP-PRO-large-settings-actual.tree.gz",
+    "sha256": "e6d1ffb31763a472f3cd6e3cdbbb444608cc5ab164789aec98f77b6a89b41dc7",
+    "bytes": 957,
+    "uncompressed_sha256": "3a037a351512d7e0d6b33cb7ece00b9f21d9b6bc7a3682b5b5d7a9e5675b75e7",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IOSP-PRO-large-text-setting.json.gz",
+    "sha256": "5a4d659d572fdb8c25f1822e5f22a5acc7b76b4f1d10397ef0c0ac82c1e57e6f",
+    "bytes": 153,
+    "uncompressed_sha256": "02321e4d06d33ab245596631832c7402428ab677ec17e6a68421956936d1ce6a",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IOSP-PRO-restored-preferences.json.gz",
+    "sha256": "3161c6affdc4103cfd7174a77522efe6be52d360bfcd8c41a4407a5a702d671a",
+    "bytes": 203,
+    "uncompressed_sha256": "6108671219672b7136b82a3063f5dfd7319d70748616b6fc1e1e36620d4f8bbe",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IOSP-PRO-restored-settings.jpg",
+    "sha256": "852bbca2a620f5eada9458a086e2a7dbf66c6201570f42b47755da7fa0ce9c04",
+    "original_png_sha256": "5935bb4e847e8eca65471d9825df1495e15e1681a9806acc64572ac407788680",
+    "type": "actual_ios_simulator_screenshot",
+    "bytes": 538577
+  },
+  {
+    "path": "IOSP-PRO-restored-settings.provenance.json.gz",
+    "sha256": "a02f3d18a671c6615cd71f222826c9a6855dd37992d141d547de9878c64261ae",
+    "bytes": 259,
+    "uncompressed_sha256": "716fee64f4672b5a867ef80fe6afdf24ed8967f551484563f46934919bd3c068",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IOSP-PRO-restored-settings.tree.gz",
+    "sha256": "020d76bf7cf50aa6780f231c58ef0cf9602950fc00473b49f9d58e552797b1ac",
+    "bytes": 1271,
+    "uncompressed_sha256": "ffbd12e302a4975255a1941ba44ac99cd24a4d3e78567d9bd094332b3a5a4b5e",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IOSP-PRO-stats-existing-policy-oracle.json.gz",
+    "sha256": "c265e32c678b19685a94ce980df0477a9b4e7a74c8f9e02733e8cc517dcc70ae",
+    "bytes": 491,
+    "uncompressed_sha256": "e17abad7792e1765628bf5e94812b723341bca6a8dac79a4d76ffa2640726230",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IOSP-PRO-stats-month-en-settled.jpg",
+    "sha256": "3f547cbefe6aff10991a897e34d42706407b0206039840b2f9ce10a676b8858f",
+    "original_png_sha256": "fe9080d1a72af7829289717f7bf1ae40ee7461b3e1a66a88ba51cd767effd8cf",
+    "type": "actual_ios_simulator_screenshot",
+    "bytes": 435421
+  },
+  {
+    "path": "IOSP-PRO-stats-month-en-settled.provenance.json.gz",
+    "sha256": "20ea73f717ed717c1c1a6671d639c658bd1067920adaff0b6b6e8857d0790314",
+    "bytes": 260,
+    "uncompressed_sha256": "ca9ee2361e27d98225d1bcdfed634538c85113d5b307a3a0e0aac07e61e3b9ea",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IOSP-PRO-stats-month-en-settled.tree.gz",
+    "sha256": "4c911111a22b9c9c7a08f242a59f00604b926f645a799a7ad1476a8a3695b6e1",
+    "bytes": 1646,
+    "uncompressed_sha256": "79bbe10376b3d31ed5946c8bf420739c810f16ad7bd03f2f0c50206eb443dfb7",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IOSP-PRO-stats-month-vi-settled.jpg",
+    "sha256": "a3d91d96d397d8655225bcb6a1e1f4a40fade8c7f0279a61e077d2c369af0260",
+    "original_png_sha256": "a1c4127ce2a9402d16483fff988d379f32afe62dd6ba6f528e236ba3a9a412b6",
+    "type": "actual_ios_simulator_screenshot",
+    "bytes": 451271
+  },
+  {
+    "path": "IOSP-PRO-stats-month-vi-settled.provenance.json.gz",
+    "sha256": "65e8d18d994ae633937666724cdb476282e873a4f5340743b15cd74c92c2d412",
+    "bytes": 259,
+    "uncompressed_sha256": "c4f67220163274e9daef08ebebf243ef621678021cb493d49ad792df63709474",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IOSP-PRO-stats-month-vi-settled.tree.gz",
+    "sha256": "35d869cc020da64ef0b07fcc2030f5db6951ccf3abf1572f7be599e0d1d3ae22",
+    "bytes": 1818,
+    "uncompressed_sha256": "27ad56217e2611d8175d515515705725287b0dd14ae37c2ad7496f0348666939",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IOSP-PRO-stats-week-en-settled.jpg",
+    "sha256": "3b1768567c6fb4a0815b23d000157ca64d5254845ba78c169044c2307eb8273b",
+    "original_png_sha256": "4192cf5f5207bbeb8be8ceca090771b907ba8110daa7369473d43b5040a1bef8",
+    "type": "actual_ios_simulator_screenshot",
+    "bytes": 436981
+  },
+  {
+    "path": "IOSP-PRO-stats-week-en-settled.provenance.json.gz",
+    "sha256": "7e8b74d2dbcccb93d5df872ee07f2493cb584c0b1baee78a5ad3573c25416e9d",
+    "bytes": 260,
+    "uncompressed_sha256": "558cf968c28a97a9bed3f304dccc75519f487d651386e00164f8b88671b142e2",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IOSP-PRO-stats-week-en-settled.tree.gz",
+    "sha256": "6bbff1c3d60d29bf130385f3313c14b006d440f3de78f99696a55bfe8c5daf48",
+    "bytes": 1636,
+    "uncompressed_sha256": "5fff1a9bd396f5b556789876730d301579af7d8def8dc0cb0eebce1f3809bf87",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IOSP-PRO-stats-week-vi-settled.jpg",
+    "sha256": "6fbbc8b9e5f0637f27d1042b75930149946f2b870f855b753aec745910b44163",
+    "original_png_sha256": "91f986e83f63e980ed3a944b1218a1236c996449db0454d0c5c5e7153823dcd7",
+    "type": "actual_ios_simulator_screenshot",
+    "bytes": 448350
+  },
+  {
+    "path": "IOSP-PRO-stats-week-vi-settled.provenance.json.gz",
+    "sha256": "60d0349bf5affd2752b3abd19261e01b775043f809a84e817d63d7abf11d218a",
+    "bytes": 260,
+    "uncompressed_sha256": "b05899f0bc062b439472c5d98be3aa4f127e7f5924929f00ffcbbca0c8454261",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IOSP-PRO-stats-week-vi-settled.tree.gz",
+    "sha256": "e67bc46566fee64e6005a4526ec01311b8d75fb8820d1c3d208823822f128b70",
+    "bytes": 1810,
+    "uncompressed_sha256": "d3b36f230e99ddab4f37acadfc95c7ad15042b69ad504b008f052de210419078",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IOSP-PRO-stats-year-en-settled.jpg",
+    "sha256": "48a85ab8448b5ef86c746234bcc1e4e9831fb482ff3700d2b4fa89bb630f0af0",
+    "original_png_sha256": "a4f1dfeabde03dccef120832c519c28f588860289a71c89238d0d8c15e25e74b",
+    "type": "actual_ios_simulator_screenshot",
+    "bytes": 438714
+  },
+  {
+    "path": "IOSP-PRO-stats-year-en-settled.provenance.json.gz",
+    "sha256": "0b189b73a915cad1d0d1e2515ce79cd99864844ba364412b50b4839053fd7d1f",
+    "bytes": 260,
+    "uncompressed_sha256": "c70a3689b84e9890320ebe0b6d852c84a5a48d485b9ce169fb6b658df64e63d8",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IOSP-PRO-stats-year-en-settled.tree.gz",
+    "sha256": "45b90c0e4741d88a95edcd442fd8c5bf38d478141afdcac9e9f4116975963235",
+    "bytes": 1653,
+    "uncompressed_sha256": "76bc2dc99488ddfe3933ca106f9e72a06856265bad7e9052d690308a5765db74",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IOSP-PRO-stats-year-vi-settled.jpg",
+    "sha256": "4e06640fee436ccb53819d7aff14e172e4220f10c22ecb653968add1444e17f4",
+    "original_png_sha256": "698c6ac5db9b87f7a3b1d4d6e4dc5205de7c7a6dd3746383c666a1893163f067",
+    "type": "actual_ios_simulator_screenshot",
+    "bytes": 438834
+  },
+  {
+    "path": "IOSP-PRO-stats-year-vi-settled.provenance.json.gz",
+    "sha256": "d3b518826636aaaa7fa685c93a2ae40b986acd54fca349ffc3e89ce024cc1ab4",
+    "bytes": 260,
+    "uncompressed_sha256": "53f8b9b11533ce029bc0869521daae00f6be57170f18653a2bfdaf2932a7c86c",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IOSP-PRO-stats-year-vi-settled.tree.gz",
+    "sha256": "32444272d7301c6d2ba72441b4f9c43cd20e721050ae1d332b35035fad899e6e",
+    "bytes": 1828,
+    "uncompressed_sha256": "b32122026cb5ee57747a078cc5fafc8c11e100596872898275debe2bcafb712f",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IOSP-installed-6120612.json.gz",
+    "sha256": "5caac9742edffb8e806026c23dc6a43cbd4e4628b0b7e902e03e0d0e96fd7168",
+    "bytes": 443,
+    "uncompressed_sha256": "374084c69f68b42e7384c7a74272d026f6ef75ee7c19313242c8e18a7d7f33a5",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IOSP-owner-stop-state.json.gz",
+    "sha256": "86970099a920220752fcb521ec9b95693b4684e3fc2e34970ea2400d8aeae6e0",
+    "bytes": 332,
+    "uncompressed_sha256": "27cbbb509ce39f6e0af137cb09950c8a2ef00c697d3d6b021c3eab0288666320",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IOSP-simulator-signing-fixture-correction.json.gz",
+    "sha256": "32ae8ee626e81c40ac9547e72c51b046ac26c499ca238f3e46b090b6c58020b1",
+    "bytes": 472,
+    "uncompressed_sha256": "48f7470abe9bfe9721bf8a7e19de0875608357e3cbd0d7dd648f50b208d307cd",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IOSP-small-walking-gps-loss.json.gz",
+    "sha256": "48efae0703ff382d9cb4e91727b1470c523fcc115164591c6259f3a370ca5eaf",
+    "bytes": 373,
+    "uncompressed_sha256": "d2b74e3a3b6f38adf449d8cf55e16b79d8f08c4098796cc73264dc5484b11b86",
+    "compression": "gzip",
+    "type": "synthetic_or_automated_evidence"
+  },
+  {
+    "path": "IOSP-small-walking-gps-recovery.json.gz",
+    "sha256": "43d401cea179ebe89c8c7d3afe2ab31d23ae93ba2ac63161c734ac816144f0c6",
+    "bytes": 203,
+    "uncompressed_sha256": "e92699ebf787ac1ac53cb41e6d96d4d670ddc80554a6ebd836404a7f5e75d3e2",
     "compression": "gzip",
     "type": "synthetic_or_automated_evidence"
   }

@@ -1,6 +1,6 @@
 # Bug register
 
-Status: **IN PROGRESS; QA INCOMPLETE; PRE-FIELD GATE NOT PASSED**. Baseline0098f942, build1.0.1(6120601); corrected Debug QA build1.0.1(6120606), base8175aeaa plus source fingerprintf71588f0. iPhone17Pro/iOS26.5 simulatorEE14940A-27AF-432E-92BA-4B3A0DB5BF9C; Android35 arm64 emulator-5580. Trusted TLS Debug build1.0.1(6120607) at5736aefa preserves403 runtime source hashes and the same fingerprint; backend transport changes to trusted TLS18867. Per-case build identities distinguish executions. Relocated QA environment verified;6120609 captures reconciled independently. Source56656bb2 rebuilt as6120610 on both platforms with data retained; per-case provenance in CONT-build-6120610-provenance.json.
+Status: **STOPPED BY OWNER; QA INCOMPLETE; PRE-FIELD GATE NOT PASSED**. Baseline0098f942, build1.0.1(6120601); corrected Debug QA build1.0.1(6120606), base8175aeaa plus source fingerprintf71588f0. iPhone17Pro/iOS26.5 simulatorEE14940A-27AF-432E-92BA-4B3A0DB5BF9C; Android35 arm64 emulator-5580. Trusted TLS Debug build1.0.1(6120607) at5736aefa preserves403 runtime source hashes and the same fingerprint; backend transport changes to trusted TLS18867. Per-case build identities distinguish executions. Relocated QA environment verified;6120609 captures reconciled independently. Source56656bb2 rebuilt as6120610 on both platforms with data retained; per-case provenance in CONT-build-6120610-provenance.json.
 
 Only the present execution is counted. Historical research/simulator receipts are context, not fresh passes. Software QA is separate from the32 research requirements and measurement accuracy. See [resumption evidence](RESUMPTION_VERIFICATION.md) and [completion execution](COMPLETION_EXECUTION.md) for the executed scope. Evidence working directory: `/Users/baobungbu/.gemini/antigravity-cli/brain/cb8bb1ef-7ce9-4066-b023-9f4c571d6100/scratch/qa-evidence-20261206/`. Synthetic account/data only; no production deployment or production writes. Raw logs/trees and large JSON receipts are retained as gzip with original uncompressed hashes in evidence/manifest.json.
 
@@ -18,8 +18,8 @@ Only the present execution is counted. Historical research/simulator receipts ar
 |QA-010|Medium / P2|FIXED; direct keyboard and persistence nativePASS both platforms|6120610|
 |QA-011|Medium / P2|FIXED; scoped nativePASS both platforms; local-store thrown error host-only|56656bb2 →6120610|
 |QA-012|Medium / P2|Source FIXED; independent11PASS/APPROVE; native retest pending|6120609→next rebuild|
-|QA-013|Medium / P2|SOURCE FIXED/reviewed; rebuilt-native retest pending|iOS6120610→6120612|
-|QA-014|Medium / P2|SOURCE FIXED/reviewed; rebuilt-native retest pending|iOS6120610→6120612|
+|QA-013|Medium / P2|FIXED within iOS scope; independent native retest PASS; Android regression pending|iOS6120610→6120612|
+|QA-014|Medium / P2|FIXED within iOS scope; independent native retest PASS; cosmetic limits retained|iOS6120610→6120612|
 
 Total14 defects: Critical0, Blocking0, High5, Medium7, Low2. Five previously corrected/native-verified defects; six source corrections require completion of their platform-specific retests; QA-001 remains OPEN. Source review and host test approval do not conclude the release gate.
 
@@ -115,3 +115,10 @@ Medium/P2 OPEN. Linked case UI-05 iOS. On6120610 set simctl content_size accessi
 ## iOS UI correction source checkpoint
 
 QA-013 source ee58f130 (reviewed original69297c0e) uses localstartedAt weekday and EN/VI selected-period footer. QA-014 source46e5b36e + formatting6140ec60 preserves scaling while allowing Home/Details content and Analytics chart labels to grow/wrap/scroll. Independent reviewsAPPROVE;22Analytics/63related widget tests PASS, analyzer0. Integrated standard1188PASS/6SKIP/0FAIL and analyzer0; DebugSimulator6120612 built at source6140ec60/fingerprint77c28430. Installed runtime for completed QA011 remains6120610; UI-05/STATS-02/STATS-04 retainFAIL until rebuilt-native retest. No motion, measurement or storage algorithms changed.
+
+
+## Owner-stop native retest reconciliation
+
+Execution stopped at the owner's explicit request. QA013 STATS02/STATS04 andQA014UI05 iOS6120612 now scopedPASS after independent original-image/tree/oracle/artifact review. Week/Month use existing trailing7/30days:42sessions60.642km,Mon40/Sun20.642;Year82sessions180.642km,Mon40/Sun140.642. EN/VI footers verified. ActualXLHome/Details overflow markers removed;7coreviews, Adjust, vertical/horizontal chart scrolling and fullpeakvalue usable. Supporting-label/footer ellipses and wrappedhero remain disclosed; notfullWCAG certification. OS restoredlarge/English/Metric/Light. Correctedad-hoc Simulator executableSHA2560dd9ab603269086f3d67a638748afa3db6f4012c75cb7e1acebd678fa133339f. No physical/release acceptance. See OWNER_STOP_REVIEW.md for exact uncompleted scope.
+
+Owner-stop status: execution is stopped. See [OWNER_STOP_REVIEW.md](OWNER_STOP_REVIEW.md) for current reviewed results, preserved partial work and exact resume scope.

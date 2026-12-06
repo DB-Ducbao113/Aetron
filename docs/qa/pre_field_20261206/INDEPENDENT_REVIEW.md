@@ -40,3 +40,6 @@ Independent qa_increment_review verdict APPROVE for the two-file diff onf70251f0
 - ONB02 freshrerun6120610: APPROVE. Independentvisual/tree review of fiveIOSP-ONBframes, tenfilehashes and explicitUDID28358169; samePID86744,375×667trees/750×1334PNGs.01→02→01→Skip→loading→initialsetup verified. Supersedes ambiguousREV-SE3devicebinding; profilecompletion/small-displayfullflow remain separate.
 
 Integrated standardFlutter1188PASS/6SKIP/0FAIL, analyzer0, DebugSimulator6120612buildexit0. Manifest1887/1887path/hashchecksPASS at checkpoint; no physical/release/scientificacceptance.
+
+
+At owner stop, an independent reviewer scopedAPPROVED nativeSTATS-02/STATS-04/UI-05 on actual6120612/source6140/executable0dd9ab60. Recomputed122-row oracle, EN/VIperiodfooters, allsevenXLviews, Adjust andchartscrolling; originaloverflowmarkers absent. Cosmeticellipsis/wrapping retained. Nativeevidence is in IOSP-PRO-*; no DATA-06/07/physical/fullWCAG/releaseapproval.

@@ -52,3 +52,8 @@ Currentlab232/277 executed:224PASS,8FAIL,2BLOCKED,43NOT_TESTED; iOS111/126execut
 ### Fresh onboarding provenance correction
 
 The earlier REV-SE3 images and trees lacked an explicit per-capture device binding; the historical helper usedFE4 while its daemon destination wasA7. Its visual evidence was therefore superseded rather than assumed. The executor created a new isolated375×667simulator28358169-E72C-4403-9DE4-6CB78C3DDB89, installed the preserved6120610 artifact (same executableSHA256d31ff8e5), trusted the localQA rootCA and used a newdisposableowner. Every IOSP-ONB capture passes that exactUDID to simctl, records matching375×667tree/750×1334PNG dimensions and the sameappPID. Native sequence01→02→01→Skip→loading→initialbiometriccalibration is now verified. Initial helper assertions ran during loading or expectedContinue rather than the implementedSaveprofile form; those attempts are retained and not product failures. No existing environment was reset.
+
+
+## Owner requested stop
+
+Execution stopped; no further tests authorized by this checkpoint. Reviewed native iOS corrections are now reconciled: final232/277executed,227PASS/5FAIL/2BLOCKED/43NOT_TESTED; iOS111PASS/15NOT_TESTED. See OWNER_STOP_REVIEW.md for preserved partial Walking/data work, correct Simulatorartifactidentity, untouchedworkerqueues, remaining15iOSpairs and actual stopped environment.
