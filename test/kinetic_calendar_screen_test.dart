@@ -13,6 +13,7 @@ import 'package:fitness_exercise_application/features/shell/presentation/provide
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/providers/workout_providers.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
+import 'package:fitness_exercise_application/shared/kinetic/kinetic_glass_icon_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -58,6 +59,40 @@ void main() {
   );
 
   group('KineticHistoryTopBar Widget Tests', () {
+    testWidgets('omits Calendar action when no navigation is implemented', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        buildTestable(
+          const KineticHistoryTopBar(
+            totalCount: 5,
+            currentLang: AppLanguage.en,
+          ),
+        ),
+      );
+      expect(find.byType(KineticGlassIconButton), findsNothing);
+      expect(find.text('Workout history'), findsOneWidget);
+      expect(find.text('5 workouts'), findsOneWidget);
+    });
+
+    testWidgets(
+      'available Calendar action invokes its supplied callback once',
+      (tester) async {
+        var calls = 0;
+        await tester.pumpWidget(
+          buildTestable(
+            KineticHistoryTopBar(
+              totalCount: 5,
+              currentLang: AppLanguage.en,
+              onCalendarTap: () => calls++,
+            ),
+          ),
+        );
+        await tester.tap(find.byType(KineticGlassIconButton));
+        expect(calls, 1);
+      },
+    );
+
     testWidgets('renders title and total workout count badge', (tester) async {
       await tester.pumpWidget(
         buildTestable(

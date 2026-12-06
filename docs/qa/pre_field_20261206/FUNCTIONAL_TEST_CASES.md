@@ -1,17 +1,17 @@
 # Functional test cases
 
-Status: **IN_PROGRESS; PRE-FIELD GATE NOT PASSED**. Baseline0098f942, build1.0.1(6120601); corrected Debug QA build1.0.1(6120605), base2f1d6282 plus source fingerprintb312d5ad. iPhone17Pro/iOS26.5 simulatorEE14940A-27AF-432E-92BA-4B3A0DB5BF9C; Android35 arm64 emulator-5580. Per-case build identities distinguish executions.
+Status: **OWNER HANDOFF; QA INCOMPLETE; PRE-FIELD GATE NOT PASSED**. Baseline0098f942, build1.0.1(6120601); corrected Debug QA build1.0.1(6120606), base8175aeaa plus source fingerprintf71588f0. iPhone17Pro/iOS26.5 simulatorEE14940A-27AF-432E-92BA-4B3A0DB5BF9C; Android35 arm64 emulator-5580. Per-case build identities distinguish executions.
 
 Only the present execution is counted. Historical research/simulator receipts are context, not fresh passes. Software QA is separate from the32 research requirements and measurement accuracy. Evidence working directory: `/private/tmp/aetron-application-qa-evidence-20261206/`. Synthetic account/data only; no production deployment or production writes. Raw logs/trees and large JSON receipts are retained as gzip with original uncompressed hashes in evidence/manifest.json.
 
-Lab execution: **110/273 applicable environment-case pairs**; **106/110 passed/executed**; failures4; blocked1; unexecuted163. NOT_SUPPORTED1. Physical cases are reported separately.
+Lab execution: **109/273 applicable environment-case pairs**; **107/109 passed/executed**; failures2; blocked3; unexecuted164. NOT_SUPPORTED1. Physical cases are reported separately.
 
 |ID|Case; steps|Expected|iOS|Android/host|
 |---|---|---|---|---|
 |AUTH-01|Cold launch: Launch fresh install|Username/password form appears without crash|PASS (AUTH-01-login-initial)|android: PASS (AND-AUTH01-login)|
 |AUTH-02|Empty credentials: Submit empty sign-in form|Username validation appears; no session created|PASS (AUTH-02-empty-validation)|android: PASS (AND-AUTH02-empty)|
-|AUTH-03|Username boundary: Submit email, two-character and invalid-character usernames|Invalid usernames rejected|NOT_TESTED|android: NOT_TESTED|
-|AUTH-04|Wrong password: Submit user1 with incorrect password|Invalid credentials shown; signed out|PASS (AUTH-03-invalid-login)|android: NOT_TESTED|
+|AUTH-03|Username boundary: Submit email, two-character and invalid-character usernames|Invalid usernames rejected|NOT_TESTED|android: PASS (AND-AUTHBOUND0..2)|
+|AUTH-04|Wrong password: Submit user1 with incorrect password|Invalid credentials shown; signed out|PASS (AUTH-03-invalid-login)|android: PASS (AND-AUTHWRONG02-settled)|
 |AUTH-05|Valid login: Submit dedicated isolated user credentials|Authenticated onboarding or Home appears|PASS (ONB-01-welcome)|android: PASS (AND-AUTH03-signed-in)|
 |AUTH-06|Registration validation: Open Create account; submit empty, weak and mismatched fields|Field errors prevent registration|NOT_TESTED|android: NOT_TESTED|
 |AUTH-07|Duplicate registration: Register the existing isolated username|Existing account is not replaced|NOT_TESTED|android: NOT_TESTED|
@@ -67,14 +67,14 @@ Lab execution: **110/273 applicable environment-case pairs**; **106/110 passed/e
 |PROF-06|Achievements: Open achievement filters with and without earned records|Correct empty/earned content|PASS (ACH-01..03)|android: NOT_TESTED|
 |PROF-07|Security sheet: Open Security and recovery-link options|Implemented account actions appear|PASS (SEC-UI01-security)|android: NOT_TESTED|
 |PROF-08|Avatar denied: Open avatar picker with denied photos/camera access|Permission recovery is usable|NOT_TESTED|android: NOT_TESTED|
-|PROF-09|Avatar upload: Choose bundled synthetic image and upload to isolated storage|Avatar persists after relaunch|NOT_TESTED|android: NOT_TESTED|
+|PROF-09|Avatar upload: Choose bundled synthetic image and upload to isolated storage|Avatar persists after relaunch|BLOCKED (ENVIRONMENT_NOTES.md; AVATAR-AND65-storage-retry; HANDOFF-IOS-current)|android: BLOCKED (ENVIRONMENT_NOTES.md; AVATAR-AND65-storage-retry; HANDOFF-IOS-current)|
 |SET-01|Build identity: Open Settings|Version/build matches installed artifact|PASS (SET-01-light; SET-08-footer)|android: PASS (AND-SET01-light)|
 |SET-02|Light and dark: Choose Dark then Light|Palette changes on Settings and main screens|PASS (SET-20-theme-options; LIGHT-01..07)|android: NOT_TESTED|
-|SET-03|Metric and imperial: Choose both measurement systems|Labels and displayed values convert consistently|PASS (SET-05-imperial; SET-06-language-options)|android: PASS (AND-SET04-imperial; AND-SET05-vietnamese)|
-|SET-04|English and Vietnamese: Choose both supported languages|Core screens and selectors update|PASS (SET-07-vietnamese; NOTIF-01-settings)|android: PASS (AND-SET05-vietnamese; AND-REC01-activity)|
+|SET-03|Metric and imperial: Choose both measurement systems|Labels and displayed values convert consistently|NOT_TESTED (SET-05-imperial; SET-06-language-options)|android: NOT_TESTED (AND-SET04-imperial; AND-SET05-vietnamese)|
+|SET-04|English and Vietnamese: Choose both supported languages|Core screens and selectors update|NOT_TESTED (SET-07-vietnamese; NOTIF-01-settings)|android: NOT_TESTED (AND-SET05-vietnamese; AND-REC01-activity)|
 |SET-05|Notification master: Toggle master reminder preference|Dependents enable/disable consistently|PASS (NOTIF-23..26)|android: NOT_TESTED|
-|SET-06|Reminder schedule: Enable workout reminders and set time|Schedule persists and matches selected time|NOT_TESTED|android: NOT_TESTED|
-|SET-07|Quiet hours: Enable quiet mode and change start/end|Quiet-window settings persist|NOT_TESTED|android: NOT_TESTED|
+|SET-06|Reminder schedule: Enable workout reminders and set time|Schedule persists and matches selected time|PASS (NOTIF-27..28; NOTIF-35-time-readback.tree)|android: NOT_TESTED|
+|SET-07|Quiet hours: Enable quiet mode and change start/end|Quiet-window settings persist|PASS (NOTIF-30..34)|android: NOT_TESTED|
 |SET-08|Clear cache: Cancel then confirm cache clearing|Usable app; unsynced workouts preserved|NOT_TESTED|android: NOT_TESTED|
 |SET-09|Privacy: Open and scroll Privacy policy|Legal content and Back work|NOT_TESTED|android: NOT_TESTED|
 |SET-10|Terms: Open and scroll Terms of service|Legal content and Back work|NOT_TESTED|android: NOT_TESTED|
@@ -85,7 +85,7 @@ Lab execution: **110/273 applicable environment-case pairs**; **106/110 passed/e
 |PERM-05|Unavailable pedometer: Start with simulator-native counter unavailable|No fabricated steps; GPS remains usable where supported|NOT_TESTED|android: NOT_TESTED|
 |PERM-06|Notifications permission: Request/deny/grant notifications and return|Settings reflect observed permission|PASS (NOTIF-21-enable-result; AVATAR-IOS03-after-prompt; permission-handler log)|android: NOT_TESTED|
 |PERM-07|Camera permission: Request/deny camera; return to app|Honest unavailable/denied state without crash|NOT_TESTED|android: NOT_TESTED|
-|PERM-08|Photo permission: Request photos; select limited/full/denied where supported|Only authorized photos accessible|NOT_TESTED|android: NOT_TESTED|
+|PERM-08|Photo permission: Request photos; select limited/full/denied where supported|Only authorized photos accessible|NOT_TESTED (AVATAR-IOS13-system.tree; AVATAR-IOS14-allow-receipt.json; HANDOFF-IOS-current)|android: NOT_TESTED|
 |DATA-01|Isar save/read: Snapshot dedicated simulator DB; open with real host Isar|Same UUID and canonical metrics preserved|PASS (isar-ios-offline-results.json; isar-ios-restored-results.json; isar-reconnection-comparison.json)|android: NOT_TESTED|
 |DATA-02|Backend sync: Save UI workout and inspect isolated PostgREST|Exactly one matching session and expected raw rows|PASS (canonical-ui-worker-comparison.json; worker-dispatch-1796539220587738000.json; worker-dispatch-1796539317474888000.json)|android: PASS (canonical-ui-worker-comparison.json; worker-dispatch-1796539220587738000.json; worker-dispatch-1796539317474888000.json)|
 |DATA-03|Worker reconciliation: Sign-dispatch real queued worker job; inspect result|Canonical distance/coverage preserved; repeated dispatch is noop|PASS (canonical-ui-worker-comparison.json; worker-dispatch-1796539220587738000.json; worker-dispatch-1796539317474888000.json)|android: PASS (canonical-ui-worker-comparison.json; worker-dispatch-1796539220587738000.json; worker-dispatch-1796539317474888000.json)|
@@ -95,7 +95,7 @@ Lab execution: **110/273 applicable environment-case pairs**; **106/110 passed/e
 |DATA-07|Token refresh: Refresh isolated Auth session then navigate/save|Session and ownership remain valid|NOT_TESTED|android: NOT_TESTED|
 |DATA-08|Raw retry custody: Replay duplicate/conflicting raw sensor IDs|Idempotency preserves raw custody without double credit|NOT_TESTED|android: NOT_TESTED|
 |LIFE-01|Kill/recover: Terminate during active workout; relaunch; Recover & Save|Checkpoint saved once with same UUID|PASS (QA005-IOS03; QA004-FIX05..06)|android: PASS (QA004-before-fix-checkpoint; QA004-FIX04-result; qa004-recovered-custody.json)|
-|LIFE-02|Kill/discard: Terminate active workout; relaunch; discard checkpoint|Checkpoint and its pending raw data removed|PASS (LIFE-IOS12..17)|android: NOT_TESTED|
+|LIFE-02|Kill/discard: Terminate active workout; relaunch; discard checkpoint|Checkpoint and its pending raw data removed|NOT_TESTED (LIFE-IOS12..17)|android: NOT_TESTED|
 |LIFE-03|Paused interruption: Pause, background/foreground and resume|Paused time/distance excluded|NOT_TESTED|android: PASS (AND-RUN06..08)|
 |LIFE-04|Relaunch persistence: Terminate after saves then relaunch|History, settings and profile persist|PASS (LIFE-02-home-restored; HIST-04-three-activities)|android: NOT_TESTED|
 |LIFE-05|Interruption while saving: Interrupt during finish where controllable; relaunch|No corrupted or duplicate workout|NOT_TESTED|android: NOT_TESTED|
@@ -165,4 +165,4 @@ Lab execution: **110/273 applicable environment-case pairs**; **106/110 passed/e
 |ANTI-12|Actual indoor GPS loss/stationary outdoor GPS: Collect independently counted physical trials; retain placement, duration, native streams and footfalls|False steps/min, false metres, trial failure percentage, genuine error/retention and recovery measured independently|—|physical_ios: NOT_TESTED; physical_android: NOT_TESTED|
 |ANTI-13|Actual Walking/Running/treadmill controls: Collect independently counted physical trials; retain placement, duration, native streams and footfalls|False steps/min, false metres, trial failure percentage, genuine error/retention and recovery measured independently|—|physical_ios: NOT_TESTED; physical_android: NOT_TESTED|
 |ANTI-14|Actual native counter accuracy and recovery: Collect independently counted physical trials; retain placement, duration, native streams and footfalls|False steps/min, false metres, trial failure percentage, genuine error/retention and recovery measured independently|—|physical_ios: NOT_TESTED; physical_android: NOT_TESTED|
-|HIST-09|Calendar action: Tap the exposed top-right Calendar action in History|Exposed action operates or is omitted when unavailable|FAIL (HIST-25-calendar-open; AND-CAL01-calendar; CalendarScreen source)|android: FAIL (HIST-25-calendar-open; AND-CAL01-calendar; CalendarScreen source)|
+|HIST-09|Calendar action: Tap the exposed top-right Calendar action in History|Exposed action operates or is omitted when unavailable|PASS (QA006-IOS02-history; QA006-IOS03-filter)|android: PASS (QA006-AND02-history; QA006-AND03-filter)|

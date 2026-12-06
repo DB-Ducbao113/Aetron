@@ -1,0 +1,21 @@
+{
+  "build_number": 6120606,
+  "runtime_fingerprint": "f71588f07d061c80c9165e1387c231197592423a7b8b9a2091d64ada67abcb6f",
+  "artifacts": [
+    {
+      "path": "build/app/outputs/flutter-apk/app-debug.apk",
+      "sha256": "8f79a194197f863351e2078506f955c162ce6a7068edcdc75af39f80bc26a7ab",
+      "bytes": 178457108
+    },
+    {
+      "path": "build/ios/iphonesimulator/Runner.app/Runner",
+      "sha256": "47667290d3e5703a13d1d315950fa741d91e4757ad1a56f18c8beae720166433",
+      "bytes": 89216
+    },
+    {
+      "path": "build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/kernel_blob.bin",
+      "sha256": "86e3cc3001cba9878d91150acbe6f7fcaec16f33cc57b9e8c3b830547b0cf941",
+      "bytes": 93247952
+    }
+  ]
+}

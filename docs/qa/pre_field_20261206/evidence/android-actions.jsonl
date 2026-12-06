@@ -93,3 +93,25 @@
 {"time": 1796540101.7389288, "op": "tap", "label": "Profile", "x": 940, "y": 2270}
 {"time": 1796540103.912232, "op": "tap", "label": "Change avatar", "x": 268, "y": 548}
 {"time": 1796540108.260606, "op": "tap", "label": "Choose from gallery", "x": 540, "y": 1909}
+{"time": 1796540407.754849, "op": "text", "characters": 2}
+{"time": 1796540410.1932092, "op": "tap", "label": "Sign in", "x": 540, "y": 1453}
+{"time": 1796540416.458373, "op": "text", "characters": 15}
+{"time": 1796540418.8091478, "op": "tap", "label": "Sign in", "x": 540, "y": 1508}
+{"time": 1796540425.333647, "op": "text", "characters": 8}
+{"time": 1796540427.709035, "op": "tap", "label": "Sign in", "x": 540, "y": 1508}
+{"time": 1796540435.277272, "op": "text", "characters": 5}
+{"time": 1796540439.4626749, "op": "text", "characters": 11}
+{"time": 1796540442.072596, "op": "tap", "label": "Sign in", "x": 540, "y": 1508}
+{"time": 1796540490.7443142, "op": "text", "characters": 9}
+{"time": 1796540493.102907, "op": "tap", "label": "Sign in", "x": 540, "y": 1514}
+{"time": 1796540516.145602, "op": "tap", "label": "Profile", "x": 940, "y": 2270}
+{"time": 1796540620.790679, "op": "tap", "label": "Change avatar", "x": 268, "y": 548}
+{"time": 1796540622.963938, "op": "tap", "label": "Choose from gallery", "x": 540, "y": 1909}
+{"time": 1796540710.650122, "op": "tap", "label": "Photo taken on Dec 6, 2026, 2:03:38\u202fPM", "x": 177, "y": 825}
+{"time": 1796540783.3791418, "op": "tap", "label": "History", "x": 340, "y": 2270}
+{"time": 1796540788.723338, "op": "tap", "label": "Walking", "x": 895, "y": 1196}
+{"time": 1796540837.646372, "op": "tap", "label": "Profile", "x": 940, "y": 2270}
+{"time": 1796540839.699557, "op": "tap", "label": "Change avatar", "x": 268, "y": 548}
+{"time": 1796540841.884593, "op": "tap", "label": "Choose from gallery", "x": 540, "y": 1909}
+{"time": 1796540855.348724, "op": "tap", "label": "Photo taken on Dec 6, 2026, 2:03:38\u202fPM", "x": 177, "y": 1523}
+{"time": 1796540924.6359801, "op": "tap", "label": "Profile", "x": 940, "y": 2270}

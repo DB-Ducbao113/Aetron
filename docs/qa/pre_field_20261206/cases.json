@@ -59,7 +59,14 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "android": {
+        "status": "PASS",
+        "evidence": "AND-AUTHBOUND0..2",
+        "build": "6120605/06",
+        "note": "Actual native UI interaction; invalid usernames rejected and wrong-password error settled before retry."
+      }
+    }
   },
   {
     "id": "AUTH-04",
@@ -77,6 +84,12 @@
         "evidence": "AUTH-03-invalid-login",
         "note": "Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.",
         "build": "0098f942 /1.0.1(6120601)"
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "AND-AUTHWRONG02-settled",
+        "build": "6120605/06",
+        "note": "Actual native UI interaction; invalid usernames rejected and wrong-password error settled before retry."
       }
     }
   },
@@ -955,7 +968,20 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "BLOCKED",
+        "evidence": "ENVIRONMENT_NOTES.md; AVATAR-AND65-storage-retry; HANDOFF-IOS-current",
+        "build": "6120605/06 isolated HTTP backend",
+        "note": "Android JPEG object upload/sign/fetch worked, but HTTP signed URL is rejected by the HTTPS-only avatar path parser, leaving DB avatar reference null. iOS full access reached picker only; no selection/upload completed. Resolve fixture/protocol support before calling end-to-end persistence passed."
+      },
+      "android": {
+        "status": "BLOCKED",
+        "evidence": "ENVIRONMENT_NOTES.md; AVATAR-AND65-storage-retry; HANDOFF-IOS-current",
+        "build": "6120605/06 isolated HTTP backend",
+        "note": "Android JPEG object upload/sign/fetch worked, but HTTP signed URL is rejected by the HTTPS-only avatar path parser, leaving DB avatar reference null. iOS full access reached picker only; no selection/upload completed. Resolve fixture/protocol support before calling end-to-end persistence passed."
+      }
+    }
   },
   {
     "id": "SET-01",
@@ -1013,16 +1039,16 @@
     ],
     "results": {
       "ios": {
-        "status": "PASS",
+        "status": "NOT_TESTED",
         "evidence": "SET-05-imperial; SET-06-language-options",
-        "note": "Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.",
+        "note": "Partial: preference selectors exercised. Full live/saved unit conversion or all core-screen localization still requires native UI verification.",
         "build": "0098f942 /1.0.1(6120601)"
       },
       "android": {
-        "status": "PASS",
+        "status": "NOT_TESTED",
         "evidence": "AND-SET04-imperial; AND-SET05-vietnamese",
         "build": "0098f942 /1.0.1(6120601)",
-        "note": "Actual ADB UI interaction on Android35 arm64 emulator; screenshots/XML retained."
+        "note": "Partial: preference selectors exercised. Full live/saved unit conversion or all core-screen localization still requires native UI verification."
       }
     }
   },
@@ -1038,16 +1064,16 @@
     ],
     "results": {
       "ios": {
-        "status": "PASS",
+        "status": "NOT_TESTED",
         "evidence": "SET-07-vietnamese; NOTIF-01-settings",
-        "note": "Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.",
+        "note": "Partial: preference selectors exercised. Full live/saved unit conversion or all core-screen localization still requires native UI verification.",
         "build": "0098f942 /1.0.1(6120601)"
       },
       "android": {
-        "status": "PASS",
+        "status": "NOT_TESTED",
         "evidence": "AND-SET05-vietnamese; AND-REC01-activity",
         "build": "0098f942 /1.0.1(6120601)",
-        "note": "Actual ADB UI interaction on Android35 arm64 emulator; screenshots/XML retained."
+        "note": "Partial: preference selectors exercised. Full live/saved unit conversion or all core-screen localization still requires native UI verification."
       }
     }
   },
@@ -1080,7 +1106,14 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "NOTIF-27..28; NOTIF-35-time-readback.tree",
+        "build": "6120605",
+        "note": "Reminder17:30 reopened as Hour17/Minute30; quiet20:00\u201308:00 persisted after leaving/reopening. Notification delivery itself unverified."
+      }
+    }
   },
   {
     "id": "SET-07",
@@ -1092,7 +1125,14 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "NOTIF-30..34",
+        "build": "6120605",
+        "note": "Reminder17:30 reopened as Hour17/Minute30; quiet20:00\u201308:00 persisted after leaving/reopening. Notification delivery itself unverified."
+      }
+    }
   },
   {
     "id": "SET-08",
@@ -1277,7 +1317,14 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "NOT_TESTED",
+        "evidence": "AVATAR-IOS13-system.tree; AVATAR-IOS14-allow-receipt.json; HANDOFF-IOS-current",
+        "build": "6120606",
+        "note": "Partial: native Deny observed earlier, explicit Full Access tapped in SpringBoard and picker reached. Limited-access path not executed."
+      }
+    }
   },
   {
     "id": "DATA-01",
@@ -1452,9 +1499,9 @@
     ],
     "results": {
       "ios": {
-        "status": "PASS",
+        "status": "NOT_TESTED",
         "evidence": "LIFE-IOS12..17",
-        "note": "",
+        "note": "Partial: actual discard/cancel/relaunch UI observed. Purge of its pending raw rows has not been independently reconciled; do not infer complete cleanup from disappearance of banner.",
         "build": "2f1d6282 +b312d5ad /1.0.1(6120605)"
       }
     }
@@ -2614,16 +2661,16 @@
     ],
     "results": {
       "ios": {
-        "status": "FAIL",
-        "evidence": "HIST-25-calendar-open; AND-CAL01-calendar; CalendarScreen source",
-        "build": "1.0.1(6120604/05)",
-        "note": "QA-006 optional callback is not wired; no date-picker feature is implemented."
+        "status": "PASS",
+        "evidence": "QA006-IOS02-history; QA006-IOS03-filter",
+        "build": "8175aeaa +f71588f0 /1.0.1(6120606)",
+        "note": "QA-006 fixed: unavailable action omitted; title/count/list/sport filter remain usable."
       },
       "android": {
-        "status": "FAIL",
-        "evidence": "HIST-25-calendar-open; AND-CAL01-calendar; CalendarScreen source",
-        "build": "1.0.1(6120604/05)",
-        "note": "QA-006 optional callback is not wired; no date-picker feature is implemented."
+        "status": "PASS",
+        "evidence": "QA006-AND02-history; QA006-AND03-filter",
+        "build": "8175aeaa +f71588f0 /1.0.1(6120606)",
+        "note": "QA-006 fixed: unavailable action omitted; title/count/list/sport filter remain usable."
       }
     }
   }

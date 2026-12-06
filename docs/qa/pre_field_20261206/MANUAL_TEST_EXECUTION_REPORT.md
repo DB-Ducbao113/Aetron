@@ -1,10 +1,10 @@
 # Application execution report
 
-Status: **IN_PROGRESS; PRE-FIELD GATE NOT PASSED**. Baseline0098f942, build1.0.1(6120601); corrected Debug QA build1.0.1(6120605), base2f1d6282 plus source fingerprintb312d5ad. iPhone17Pro/iOS26.5 simulatorEE14940A-27AF-432E-92BA-4B3A0DB5BF9C; Android35 arm64 emulator-5580. Per-case build identities distinguish executions.
+Status: **OWNER HANDOFF; QA INCOMPLETE; PRE-FIELD GATE NOT PASSED**. Baseline0098f942, build1.0.1(6120601); corrected Debug QA build1.0.1(6120606), base8175aeaa plus source fingerprintf71588f0. iPhone17Pro/iOS26.5 simulatorEE14940A-27AF-432E-92BA-4B3A0DB5BF9C; Android35 arm64 emulator-5580. Per-case build identities distinguish executions.
 
 Only the present execution is counted. Historical research/simulator receipts are context, not fresh passes. Software QA is separate from the32 research requirements and measurement accuracy. Evidence working directory: `/private/tmp/aetron-application-qa-evidence-20261206/`. Synthetic account/data only; no production deployment or production writes. Raw logs/trees and large JSON receipts are retained as gzip with original uncompressed hashes in evidence/manifest.json.
 
-Lab execution: **110/273 applicable environment-case pairs**; **106/110 passed/executed**; failures4; blocked1; unexecuted163. NOT_SUPPORTED1. Physical cases are reported separately.
+Lab execution: **109/273 applicable environment-case pairs**; **107/109 passed/executed**; failures2; blocked3; unexecuted164. NOT_SUPPORTED1. Physical cases are reported separately.
 
 Only ios/android UI entries with action/tree/screenshot evidence are manual-style application tests. Host replay, SQL, HTTP and automated widget checks retain their separate layers. Native system-prompt acceptance may be performed by XCTest’s default interruption handler; the actual chosen button must be recorded.
 
@@ -14,7 +14,9 @@ Only ios/android UI entries with action/tree/screenshot evidence are manual-styl
 |AUTH-01|android|PASS|AND-AUTH01-login|Actual ADB UI interaction on Android35 arm64 emulator; screenshots/XML retained.|
 |AUTH-02|ios|PASS|AUTH-02-empty-validation|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
 |AUTH-02|android|PASS|AND-AUTH02-empty|Actual ADB UI interaction on Android35 arm64 emulator; screenshots/XML retained.|
+|AUTH-03|android|PASS|AND-AUTHBOUND0..2|Actual native UI interaction; invalid usernames rejected and wrong-password error settled before retry.|
 |AUTH-04|ios|PASS|AUTH-03-invalid-login|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
+|AUTH-04|android|PASS|AND-AUTHWRONG02-settled|Actual native UI interaction; invalid usernames rejected and wrong-password error settled before retry.|
 |AUTH-05|ios|PASS|ONB-01-welcome|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
 |AUTH-05|android|PASS|AND-AUTH03-signed-in|Actual ADB UI interaction on Android35 arm64 emulator; screenshots/XML retained.|
 |AUTH-12|ios|PASS|AUTH-UPDATE02..07; password-restore-verification.json||
@@ -45,14 +47,18 @@ Only ios/android UI entries with action/tree/screenshot evidence are manual-styl
 |PROF-05|ios|PASS|GOAL-05..06||
 |PROF-06|ios|PASS|ACH-01..03||
 |PROF-07|ios|PASS|SEC-UI01-security||
+|PROF-09|ios|BLOCKED|ENVIRONMENT_NOTES.md; AVATAR-AND65-storage-retry; HANDOFF-IOS-current|Android JPEG object upload/sign/fetch worked, but HTTP signed URL is rejected by the HTTPS-only avatar path parser, leaving DB avatar reference null. iOS full access reached picker only; no selection/upload completed. Resolve fixture/protocol support before calling end-to-end persistence passed.|
+|PROF-09|android|BLOCKED|ENVIRONMENT_NOTES.md; AVATAR-AND65-storage-retry; HANDOFF-IOS-current|Android JPEG object upload/sign/fetch worked, but HTTP signed URL is rejected by the HTTPS-only avatar path parser, leaving DB avatar reference null. iOS full access reached picker only; no selection/upload completed. Resolve fixture/protocol support before calling end-to-end persistence passed.|
 |SET-01|ios|PASS|SET-01-light; SET-08-footer|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
 |SET-01|android|PASS|AND-SET01-light|Actual ADB UI interaction on Android35 arm64 emulator; screenshots/XML retained.|
 |SET-02|ios|PASS|SET-20-theme-options; LIGHT-01..07||
-|SET-03|ios|PASS|SET-05-imperial; SET-06-language-options|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
-|SET-03|android|PASS|AND-SET04-imperial; AND-SET05-vietnamese|Actual ADB UI interaction on Android35 arm64 emulator; screenshots/XML retained.|
-|SET-04|ios|PASS|SET-07-vietnamese; NOTIF-01-settings|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
-|SET-04|android|PASS|AND-SET05-vietnamese; AND-REC01-activity|Actual ADB UI interaction on Android35 arm64 emulator; screenshots/XML retained.|
+|SET-03|ios|NOT_TESTED|SET-05-imperial; SET-06-language-options|Partial: preference selectors exercised. Full live/saved unit conversion or all core-screen localization still requires native UI verification.|
+|SET-03|android|NOT_TESTED|AND-SET04-imperial; AND-SET05-vietnamese|Partial: preference selectors exercised. Full live/saved unit conversion or all core-screen localization still requires native UI verification.|
+|SET-04|ios|NOT_TESTED|SET-07-vietnamese; NOTIF-01-settings|Partial: preference selectors exercised. Full live/saved unit conversion or all core-screen localization still requires native UI verification.|
+|SET-04|android|NOT_TESTED|AND-SET05-vietnamese; AND-REC01-activity|Partial: preference selectors exercised. Full live/saved unit conversion or all core-screen localization still requires native UI verification.|
 |SET-05|ios|PASS|NOTIF-23..26||
+|SET-06|ios|PASS|NOTIF-27..28; NOTIF-35-time-readback.tree|Reminder17:30 reopened as Hour17/Minute30; quiet20:00–08:00 persisted after leaving/reopening. Notification delivery itself unverified.|
+|SET-07|ios|PASS|NOTIF-30..34|Reminder17:30 reopened as Hour17/Minute30; quiet20:00–08:00 persisted after leaving/reopening. Notification delivery itself unverified.|
 |PERM-01|ios|PASS|PERM-01-location-dialog; PERM-02-denied-recovered; PERM-03-settings-opened; PERM-04-return-from-settings|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
 |PERM-02|ios|PASS|REC-W02-gps-ready; REC-W06-active|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
 |PERM-02|android|PASS|AND-PERM04..05; AND-RUN04-moving|Actual Location prompt allowed while using; usable live GPS.|
@@ -61,6 +67,7 @@ Only ios/android UI entries with action/tree/screenshot evidence are manual-styl
 |PERM-04|android|PASS|AND-PERM07-motion-denied; AND-PERM09-cancel|Actual ADB UI interaction on Android35 arm64 emulator; screenshots/XML retained.|
 |PERM-04|ios|PASS|QA004-IOS07-walk-denied; qa004-ios-permissions.json|Motion revoked via simulator control; actual denied pedestrian guidance. Recovery grant tested separately.|
 |PERM-06|ios|PASS|NOTIF-21-enable-result; AVATAR-IOS03-after-prompt; permission-handler log||
+|PERM-08|ios|NOT_TESTED|AVATAR-IOS13-system.tree; AVATAR-IOS14-allow-receipt.json; HANDOFF-IOS-current|Partial: native Deny observed earlier, explicit Full Access tapped in SpringBoard and picker reached. Limited-access path not executed.|
 |DATA-01|ios|PASS|isar-ios-offline-results.json; isar-ios-restored-results.json; isar-reconnection-comparison.json|Real copied simulator Isar opened with host engine:3UUIDs retained;GPS431/10/117 unchanged;offlineCycling5pending→0;distance delta≤2.3e-13m.|
 |DATA-02|ios|PASS|canonical-ui-worker-comparison.json; worker-dispatch-1796539220587738000.json; worker-dispatch-1796539317474888000.json|UI saves/recovered checkpoints have unique UUIDs and canonical client/server scalar comparisons within1e-9.|
 |DATA-02|android|PASS|canonical-ui-worker-comparison.json; worker-dispatch-1796539220587738000.json; worker-dispatch-1796539317474888000.json|UI saves/recovered checkpoints have unique UUIDs and canonical client/server scalar comparisons within1e-9.|
@@ -69,7 +76,7 @@ Only ios/android UI entries with action/tree/screenshot evidence are manual-styl
 |DATA-04|ios|PASS|REC-C09-offline-summary; isar-reconnection-comparison.json; worker-dispatch-1796537053468810000.json|Controlled HTTP503, local save, process relaunch, reconnect, raw drain and real worker completion. This is backend outage, not cellular outage.|
 |LIFE-01|ios|PASS|QA005-IOS03; QA004-FIX05..06||
 |LIFE-01|android|PASS|QA004-before-fix-checkpoint; QA004-FIX04-result; qa004-recovered-custody.json|QA-004 fixed;76 GPS rows retained; original archive metadata preserved; worker completed.|
-|LIFE-02|ios|PASS|LIFE-IOS12..17||
+|LIFE-02|ios|NOT_TESTED|LIFE-IOS12..17|Partial: actual discard/cancel/relaunch UI observed. Purge of its pending raw rows has not been independently reconciled; do not infer complete cleanup from disappearance of banner.|
 |LIFE-03|android|PASS|AND-RUN06..08|Background/foreground while paused freezes elapsed51s and distance0.09km; resumed same session.|
 |LIFE-04|ios|PASS|LIFE-02-home-restored; HIST-04-three-activities|Actual XCUI interaction; no physical accuracy claim.|
 |UI-06|ios|PASS|QA002-03-live-accessibility.tree; QA002-04-large-accessibility.tree; QA002-05-paused-accessibility.tree|QA-002 corrected native live metric values/units and secondary notes; audible VoiceOver traversal remains unverified. Saved metrics separate scope.|
@@ -120,5 +127,5 @@ Only ios/android UI entries with action/tree/screenshot evidence are manual-styl
 |ANTI-02|host|FAIL|native-motion-pipeline-final.json|Established stationary GPS holds distance at zero but injected native counts/cadence still receive credit. No physical sensor false-trigger rate claim.|
 |ANTI-03|host|PASS|native-motion-pipeline.json|Only synthetic valid-counter retention, not real gait/treadmill accuracy.|
 |ANTI-04|host|BLOCKED|ANTI_SHAKE_EVIDENCE_SCOPE.md|QA-001 has no supported false-motion rejection discriminator; no rejection/recovery PASS inferred.|
-|HIST-09|ios|FAIL|HIST-25-calendar-open; AND-CAL01-calendar; CalendarScreen source|QA-006 optional callback is not wired; no date-picker feature is implemented.|
-|HIST-09|android|FAIL|HIST-25-calendar-open; AND-CAL01-calendar; CalendarScreen source|QA-006 optional callback is not wired; no date-picker feature is implemented.|
+|HIST-09|ios|PASS|QA006-IOS02-history; QA006-IOS03-filter|QA-006 fixed: unavailable action omitted; title/count/list/sport filter remain usable.|
+|HIST-09|android|PASS|QA006-AND02-history; QA006-AND03-filter|QA-006 fixed: unavailable action omitted; title/count/list/sport filter remain usable.|

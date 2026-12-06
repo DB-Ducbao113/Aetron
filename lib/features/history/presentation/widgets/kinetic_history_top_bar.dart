@@ -100,18 +100,19 @@ class KineticHistoryTopBar extends StatelessWidget {
                 ),
               ),
 
-            KineticGlassIconButton(
-              label: currentLang == AppLanguage.vi ? 'Lịch' : 'Calendar',
-              size: actionButtonSize,
-              visualSize: actionButtonSize,
-              onPressed: onCalendarTap ?? () {},
-              icon: BladeIcon(
-                BladeIconName.cal,
-                size: actionIconSize,
-                color: colors.textSecondary,
-                strokeWidth: 1.7,
+            if (onCalendarTap != null)
+              KineticGlassIconButton(
+                label: currentLang == AppLanguage.vi ? 'Lịch' : 'Calendar',
+                size: actionButtonSize,
+                visualSize: actionButtonSize,
+                onPressed: onCalendarTap!,
+                icon: BladeIcon(
+                  BladeIconName.cal,
+                  size: actionIconSize,
+                  color: colors.textSecondary,
+                  strokeWidth: 1.7,
+                ),
               ),
-            ),
           ],
         ),
 

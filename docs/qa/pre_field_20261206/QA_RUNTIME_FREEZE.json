@@ -1,15 +1,16 @@
 {
-  "status": "QA_CANDIDATE_NOT_FIELD_APPROVED",
-  "git_base": "2f1d6282f2346e8f7e9e7d278b32b356c7fde869",
-  "runtime_source_fingerprint": "b312d5ad0e58485f9dbfcc2dccc139ddbb6bc99f27ef6bd1213587adb0258133",
-  "build_number": "6120605",
+  "status": "OWNER_HANDOFF_QA_INCOMPLETE_NOT_FIELD_APPROVED",
+  "git_base": "8175aeaa8ae1dedb2fc3991956a49b433e18c653",
+  "runtime_source_fingerprint": "f71588f07d061c80c9165e1387c231197592423a7b8b9a2091d64ada67abcb6f",
+  "build_number": "6120606",
   "build_type": "Debug isolated QA only",
   "measurement_algorithm_changed": false,
   "selected_native_pedometer_preserved": true,
   "research_baseline_and_results_preserved": true,
   "fix_scope": [
     "explicit partial recovery lifecycle metadata",
-    "post-disposal goal state writes"
+    "post-disposal goal state writes",
+    "omit unavailable Calendar action"
   ],
   "recovered_canonical_endpoint_evidence": [
     "worker-dispatch-1796539220587738000.json",
@@ -17,11 +18,12 @@
     "qa004-recovered-custody.json"
   ],
   "regression": {
-    "standard_flutter_pass": 1145,
+    "standard_flutter_pass": 1147,
     "standard_flutter_skip": 6,
     "related_pass": 106,
     "native_boundary_pass": 46,
-    "analyzer_issues": 0
+    "analyzer_issues": 0,
+    "calendar_related_pass": 21
   },
   "release_blockers": [
     "QA-001 unaccepted High motion-validation gap",

@@ -17,3 +17,7 @@ Custody:6120602/03 manifests retain their exact earlier HUD syntax. Final6120604
 Final scoped source/test APPROVE. Initial review blocked four added mock lifecycle cases because PostgREST requires response.request; the transport was corrected and all106 related cases passed. Reviewer reconciled analyzer0 and full-field recovery preservation. Native6120605 root retests subsequently recovered the original Android and a new iOS checkpoint; signed workers completed both. Approval does not accept QA-001 or the release gate.
 
 A separate native evidence audit confirmed Android publishCount omits native cadence on the wire; its fixture cadence field is unused. Production Android supplies raw count/capture/source; derived final Running cadence170spm is distinct from168 offered steps/min. No matrix relabeling or accuracy claim follows. Dataset source presence/limits are retained in ANTI_SHAKE_EVIDENCE_SCOPE.md.
+
+## QA-006
+
+Independent source/test APPROVE: Calendar omitted only when callback absent; supplied callback still invoked once, title/count/offline state unchanged. Red10 PASS/1 FAIL, green11 PASS, analyzer0; root completed21 related tests,1147 standard tests with6 skips and native6120606 retests on both platforms. Initial missing-import harness compile failure retained. This closes the inert action defect, not the release gate.

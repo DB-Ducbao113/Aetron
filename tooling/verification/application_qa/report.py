@@ -219,8 +219,8 @@ def render():
             assert result['status'] in STATUSES
             if result['status'] in {'PASS','FAIL'}: assert result.get('evidence')
     s = summary(cases, ['ios','android','host'])
-    identity = 'Baseline0098f942, build1.0.1(6120601); corrected Debug QA build1.0.1(6120605), base2f1d6282 plus source fingerprintb312d5ad. iPhone17Pro/iOS26.5 simulatorEE14940A-27AF-432E-92BA-4B3A0DB5BF9C; Android35 arm64 emulator-5580. Per-case build identities distinguish executions.'
-    scope = ('Status: **IN_PROGRESS; PRE-FIELD GATE NOT PASSED**. '+identity+'\n\n'
+    identity = 'Baseline0098f942, build1.0.1(6120601); corrected Debug QA build1.0.1(6120606), base8175aeaa plus source fingerprintf71588f0. iPhone17Pro/iOS26.5 simulatorEE14940A-27AF-432E-92BA-4B3A0DB5BF9C; Android35 arm64 emulator-5580. Per-case build identities distinguish executions.'
+    scope = ('Status: **OWNER HANDOFF; QA INCOMPLETE; PRE-FIELD GATE NOT PASSED**. '+identity+'\n\n'
              'Only the present execution is counted. Historical research/simulator receipts are context, not fresh passes. '
              'Software QA is separate from the32 research requirements and measurement accuracy. '
              'Evidence working directory: `/private/tmp/aetron-application-qa-evidence-20261206/`. '
@@ -291,7 +291,8 @@ def render():
       '|Check|Actual result|Evidence|\n|---|---|---|\n'
       '|All Flutter, including external-data|1130 PASS /25 SKIP /27 FAIL; exit1|logs/flutter-baseline.log; automated-baseline-failures.json|\n'
       '|Standard Flutter excluding declared external-data|1129 PASS /6 SKIP /0 FAIL; exit0|logs/flutter-standard-baseline.log|\n'
-      '|Latest standard Flutter|1145 PASS /6 SKIP /0 FAIL; exit0|logs/flutter-standard-qa005.log|\n'
+      '|Latest standard Flutter|1147 PASS /6 SKIP /0 FAIL; exit0|logs/flutter-standard-qa006.log|\n'
+      '|Calendar related regression|21 PASS /0 FAIL; component/platform-layout layer|logs/qa006-related-regression.log|\n'
       '|Recovery/goal related regression|106 PASS /0 FAIL; exit0|logs/qa004-qa005-expanded-final.log|\n'
       '|Native boundary regression|46 PASS /0 FAIL; host layer|logs/native-boundary-regression.log|\n'
       '|Corrected standard Flutter|1137 PASS /6 SKIP /0 FAIL; exit0|logs/flutter-standard-corrections.log|\n'
@@ -314,8 +315,8 @@ def render():
       'background reliability and signed installation require physical devices. Simulator-native counter injection is a software contract exercise. '
       'Physical trials are neither counted as lab passes nor substituted by the existing research32 requirements.\n')
     (OUT/'PRE_FIELD_RELEASE_READINESS.md').write_text('# Pre-field readiness\n\n'+scope+counts+
-      '**Verdict: NOT READY; execution continues.** No physical-device release artifacts are approved by this checkpoint.\n\n'
-      'Open gates: QA-001 motion-validation acceptance gap; QA-006 inert Calendar action; unexecuted critical platform/UI/E2E cases; '
+      '**Verdict: NOT READY; stopped for owner-requested handoff. Resume using QA_CONTINUE.md.** No physical-device release artifacts are approved by this checkpoint.\n\n'
+      'Open gates: QA-001 motion-validation acceptance gap; unexecuted critical platform/UI/E2E cases; '
       'all relevant regression checks and preserved actual evidence; isolated backend live/client/Isar/worker reconciliation; '
       'remaining Android runtime coverage; iOS signing/provisioning. No scientific accuracy, physical anti-shake protection or unexplained-crash absence is inferred '
       'from aggregate test counts. No main/ekf merge or production deployment.\n\n'
