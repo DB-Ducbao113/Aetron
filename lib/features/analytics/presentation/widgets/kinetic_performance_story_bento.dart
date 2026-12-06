@@ -3,9 +3,10 @@ import 'package:fitness_exercise_application/features/analytics/presentation/mod
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/shared/formatters/workout_formatters.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-class KineticPerformanceStoryBento extends StatelessWidget {
+class KineticPerformanceStoryBento extends StatefulWidget {
   final List<WorkoutSession> workouts;
   final TimePeriod period;
   final double currentDistanceKm;
@@ -24,7 +25,36 @@ class KineticPerformanceStoryBento extends StatelessWidget {
   });
 
   @override
+  State<KineticPerformanceStoryBento> createState() =>
+      _KineticPerformanceStoryBentoState();
+}
+
+class _KineticPerformanceStoryBentoState
+    extends State<KineticPerformanceStoryBento> {
+  int? _selectedDayIndex;
+
+  @override
+  void didUpdateWidget(covariant KineticPerformanceStoryBento oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.period != widget.period ||
+        !listEquals(oldWidget.workouts, widget.workouts)) {
+      // A new period or set of saved sessions represents a new chart dataset.
+      _selectedDayIndex = null;
+    }
+  }
+
+  void _selectDay(int index) {
+    setState(() => _selectedDayIndex = index);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final workouts = widget.workouts;
+    final period = widget.period;
+    final currentDistanceKm = widget.currentDistanceKm;
+    final previousDistanceKm = widget.previousDistanceKm;
+    final useMetricUnits = widget.useMetricUnits;
+    final isVi = widget.isVi;
     final colors = context.kinetic;
     final chartFontSize = KineticTypography.caption.fontSize!;
     // Grow the plot with its labels; large text can scroll without clipping.
@@ -61,7 +91,9 @@ class KineticPerformanceStoryBento extends StatelessWidget {
     for (final w in workouts) {
       final weekday = w.startedAt.toLocal().weekday; // 1 to 7
       final distKm = w.distanceKm;
-      dayDistances[weekday - 1] += distKm;
+      if (distKm.isFinite && distKm > 0) {
+        dayDistances[weekday - 1] += distKm;
+      }
     }
 
     // Find peak day
@@ -83,6 +115,15 @@ class KineticPerformanceStoryBento extends StatelessWidget {
     final distanceUnit = WorkoutFormatters.distanceUnitLabel(
       useMetric: useMetricUnits,
     );
+    double dayDisplayDistance(double km) =>
+        useMetricUnits ? km : WorkoutFormatters.kmToMi(km);
+
+    // The selected detail must reflect the saved aggregate without rounding
+    // away short workouts. The existing peak badge remains visually compact.
+    String exactDayDistance(double km) {
+      final value = dayDisplayDistance(km);
+      return value == 0 ? '0' : value.toString();
+    }
 
     // Dynamic story narrative headline & description
     final String storyHeadline;
@@ -297,7 +338,10 @@ class KineticPerformanceStoryBento extends StatelessWidget {
                   builder: (context, constraints) => SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
                     child: SizedBox(
-                      width: constraints.maxWidth * chartScale,
+                      width: math.max(
+                        constraints.maxWidth * chartScale,
+                        7 * 48.0,
+                      ),
                       height: 130 * chartScale,
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.end,
@@ -305,101 +349,129 @@ class KineticPerformanceStoryBento extends StatelessWidget {
                         children: List.generate(7, (i) {
                           final dayDist = dayDistances[i];
                           final isPeak = i == peakDayIdx && peakVal > 0.05;
+                          final isSelected = i == _selectedDayIndex;
                           final double ratio = (dayDist / maxBarHeight).clamp(
                             0.06,
                             1.0,
                           );
 
                           return Expanded(
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 4,
-                              ),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: [
-                                  // Floating km tag for peak day
-                                  if (isPeak)
-                                    SizedBox(
-                                      height: 22 * chartScale,
-                                      child: OverflowBox(
-                                        alignment: i == 0
-                                            ? Alignment.centerLeft
-                                            : (i == 6
-                                                  ? Alignment.centerRight
-                                                  : Alignment.center),
-                                        maxWidth: 76 * chartScale,
-                                        minWidth: 0,
-                                        maxHeight: 22 * chartScale,
-                                        child: Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 6,
-                                            vertical: 2,
-                                          ),
-                                          margin: const EdgeInsets.only(
-                                            bottom: 4,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: colors.primary,
-                                            borderRadius: BorderRadius.circular(
-                                              KineticTokens.radiusPill,
+                            child: Semantics(
+                              key: Key('stats05-weekday-$i'),
+                              button: true,
+                              selected: isSelected,
+                              label:
+                                  '${dayNames[i]}, ${exactDayDistance(dayDist)} $distanceUnit'
+                                  '${period == TimePeriod.week ? '' : (isVi ? ', tổng theo thứ trong kỳ' : ', weekday total in period')}',
+                              onTap: () => _selectDay(i),
+                              child: InkWell(
+                                onTap: () => _selectDay(i),
+                                excludeFromSemantics: true,
+                                borderRadius: BorderRadius.circular(10),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 4,
+                                  ),
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.end,
+                                    children: [
+                                      // Floating km tag for peak day
+                                      if (isPeak)
+                                        SizedBox(
+                                          height: 22 * chartScale,
+                                          child: OverflowBox(
+                                            alignment: i == 0
+                                                ? Alignment.centerLeft
+                                                : (i == 6
+                                                      ? Alignment.centerRight
+                                                      : Alignment.center),
+                                            maxWidth: 76 * chartScale,
+                                            minWidth: 0,
+                                            maxHeight: 22 * chartScale,
+                                            child: Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 6,
+                                                    vertical: 2,
+                                                  ),
+                                              margin: const EdgeInsets.only(
+                                                bottom: 4,
+                                              ),
+                                              decoration: BoxDecoration(
+                                                color: colors.primary,
+                                                borderRadius:
+                                                    BorderRadius.circular(
+                                                      KineticTokens.radiusPill,
+                                                    ),
+                                              ),
+                                              child: Text(
+                                                '${dayDisplayDistance(dayDist).toStringAsFixed(1)} $distanceUnit',
+                                                maxLines: 1,
+                                                softWrap: false,
+                                                style: KineticTypography
+                                                    .unitLabel
+                                                    .copyWith(
+                                                      fontWeight:
+                                                          FontWeight.w800,
+                                                      color: Colors.white,
+                                                    ),
+                                              ),
                                             ),
                                           ),
-                                          child: Text(
-                                            '${dayDist.toStringAsFixed(1)} $distanceUnit',
-                                            maxLines: 1,
-                                            softWrap: false,
-                                            style: KineticTypography.unitLabel
-                                                .copyWith(
-                                                  fontWeight: FontWeight.w800,
-                                                  color: Colors.white,
-                                                ),
+                                        )
+                                      else
+                                        SizedBox(height: 22 * chartScale),
+
+                                      // Slender bar with height animation
+                                      Flexible(
+                                        child: AnimatedFractionallySizedBox(
+                                          duration:
+                                              KineticTokens.respectingReduceMotion(
+                                                context,
+                                                KineticTokens
+                                                    .motionCardEntrance,
+                                              ),
+                                          curve: Curves.easeOutCubic,
+                                          heightFactor: ratio,
+                                          child: Container(
+                                            width: isSelected
+                                                ? 14
+                                                : (isPeak ? 12 : 9),
+                                            decoration: BoxDecoration(
+                                              color: isSelected || isPeak
+                                                  ? colors.primary
+                                                  : (dayDist > 0
+                                                        ? colors.primary
+                                                              .withValues(
+                                                                alpha: 0.42,
+                                                              )
+                                                        : colors.surface2),
+                                              borderRadius:
+                                                  BorderRadius.circular(6),
+                                            ),
                                           ),
                                         ),
                                       ),
-                                    )
-                                  else
-                                    SizedBox(height: 22 * chartScale),
-
-                                  // Slender bar with height animation
-                                  Flexible(
-                                    child: AnimatedFractionallySizedBox(
-                                      duration:
-                                          KineticTokens.motionCardEntrance,
-                                      curve: Curves.easeOutCubic,
-                                      heightFactor: ratio,
-                                      child: Container(
-                                        width: isPeak ? 12 : 9,
-                                        decoration: BoxDecoration(
-                                          color: isPeak
-                                              ? colors.primary
-                                              : (dayDist > 0
-                                                    ? colors.primary.withValues(
-                                                        alpha: 0.42,
-                                                      )
-                                                    : colors.surface2),
-                                          borderRadius: BorderRadius.circular(
-                                            6,
-                                          ),
-                                        ),
+                                      const SizedBox(
+                                        height: KineticTokens.spaceXS,
                                       ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: KineticTokens.spaceXS),
 
-                                  // Day label
-                                  Text(
-                                    dayNames[i],
-                                    style: KineticTypography.caption.copyWith(
-                                      fontWeight: isPeak
-                                          ? FontWeight.w800
-                                          : FontWeight.w500,
-                                      color: isPeak
-                                          ? colors.primary
-                                          : colors.textSecondary,
-                                    ),
+                                      // Day label
+                                      Text(
+                                        dayNames[i],
+                                        style: KineticTypography.caption
+                                            .copyWith(
+                                              fontWeight: isSelected || isPeak
+                                                  ? FontWeight.w800
+                                                  : FontWeight.w500,
+                                              color: isSelected || isPeak
+                                                  ? colors.primary
+                                                  : colors.textSecondary,
+                                            ),
+                                      ),
+                                    ],
                                   ),
-                                ],
+                                ),
                               ),
                             ),
                           );
@@ -409,6 +481,43 @@ class KineticPerformanceStoryBento extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: KineticTokens.spaceSM),
+
+                // A persistent tap result also works with screen readers and
+                // when the selected day has no saved sessions (0 distance).
+                if (_selectedDayIndex case final selectedDay?) ...[
+                  Semantics(
+                    liveRegion: true,
+                    label: isVi
+                        ? 'Đã chọn ${dayNames[selectedDay]}, ${exactDayDistance(dayDistances[selectedDay])} $distanceUnit'
+                        : 'Selected ${dayNames[selectedDay]}, ${exactDayDistance(dayDistances[selectedDay])} $distanceUnit',
+                    child: ExcludeSemantics(
+                      child: Container(
+                        key: const Key('stats05-selected-day-detail'),
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: KineticTokens.spaceSM,
+                          vertical: KineticTokens.spaceXS,
+                        ),
+                        decoration: BoxDecoration(
+                          color: colors.primary.withValues(alpha: 0.09),
+                          border: Border.all(
+                            color: colors.primary.withValues(alpha: 0.3),
+                          ),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          '${dayNames[selectedDay]} · ${exactDayDistance(dayDistances[selectedDay])} $distanceUnit',
+                          softWrap: true,
+                          style: KineticTypography.bodySmall.copyWith(
+                            color: colors.textPrimary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: KineticTokens.spaceSM),
+                ],
 
                 // Footnote
                 if (peakDayIdx >= 0 && peakVal > 0.05)
