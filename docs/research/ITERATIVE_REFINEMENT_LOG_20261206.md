@@ -171,3 +171,27 @@ No installation, physical measurement, production deployment or production-data
 change was performed. Android physical device is not connected. Primary field
 assessment remains NOT_TESTED; owner account/profiles and independent references
 are required for execution, not for completing host benchmark/software work.
+
+
+## Final frozen System Benchmark completion
+
+Run `run-20261206T042735Z-3dfdd67f55f2` completed all914original views with
+1,328EVALUATED/5,070NOT_SUPPORTED and0failures. Scorer, methodology, inputmanifest,
+registry and6,398keys exactly match Development Baseline. All648H1formative
+scope rows reproduce exactly. Walking equal-datasetMAPE11.5311272772→
+11.5225487366%; other supported aggregates unchanged. Independent candidate_review
+reconciled all43qualitystrata, seals,363source hashes and comparison arithmetic,
+and passed122benchmark tests. Full58,393credited-interval checks have0confirmed
+duplicates/decreases/unverified gains;684recordings lack confirmed-duplication
+evidence. No physical correctness is inferred.
+
+A late reporting-scope audit clarified legacy native_capture valid_output_n:
+199rows are input timestamp diagnostics, not native-authority measurements.
+Quality/categories/counts/sealed originals are unchanged; a machine-readable
+scope companion applies NOT_SUPPORTED measurement coverage to both columns.
+Both configurations export222eligible GPS terminal totals,220with credited
+interval source evidence. Their distinction is explicit; no zero-output errors
+are removed. The final report preserves all unsupported endpoints and negative
+results. Initial `python -m system_benchmark.cli` did not invoke main and emitted
+an empty log; it was not counted as execution. The actual repository entrypoint
+ran the complete benchmark successfully.

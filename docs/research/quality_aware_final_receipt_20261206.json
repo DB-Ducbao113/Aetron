@@ -1,0 +1,70 @@
+{
+  "status": "COMPLETED_SCOPED_FROZEN_SYSTEM_BENCHMARK",
+  "runtime_commit": "3cbc33331e02c2c84625c2c75f2353250857e62f",
+  "runtime_source_fingerprint": "13d420957df637a8f51167e560721b11d42b9a81174d942309f5a1023b98241b",
+  "source_units": 914,
+  "module_attempts": 6398,
+  "original_status_counts": {
+    "EVALUATED": 1328,
+    "NOT_SUPPORTED": 5070
+  },
+  "run_id": "run-20261206T042735Z-3dfdd67f55f2",
+  "run_json_sha256": "0600c85730acf71aef20dacb0664c36d291b6587cab59d660b5ddb71c7d1e261",
+  "comparison_id": "compare-20261206T042814Z-7f81d7155b08",
+  "comparison_json_sha256": "2e6b766e8ad26bbb865b62e8fbe50af7a4d0ecee2c413da8ddf354ec15cbb2cb",
+  "scoring_source_sha256": "263aea9fb5081589f0ffb986c773c0f4f63588080a8bb6b40377f64358aac046",
+  "methodology_hash": "82ca242119defba87da15f2aac807379771c64fd5b0045274dd70dc7c453818b",
+  "dataset_manifest_hash": "d5493c8122b70cd45cd8667885cee51a1548c2c158a8550ece9caaba8ee3d3b8",
+  "registry_sha256": "58af4b7374d05907d43eaa3343eee7b3f1b6aedfe9fb24b49dd9e461a2e555ad",
+  "archives": [
+    {
+      "path": "docs/research/quality_aware_benchmark_evidence/run-20261206T042735Z-3dfdd67f55f2.tar.gz",
+      "sha256": "48cd3d695fae01699753b07814673199537c58c6edb3965cfebe3f4b5c1eb006"
+    },
+    {
+      "path": "docs/research/quality_aware_benchmark_evidence/compare-20261206T042814Z-7f81d7155b08.tar.gz",
+      "sha256": "fa8adea2071b7314bc4c88749ba47d824980483295d0b546c337892a15422e20"
+    }
+  ],
+  "scope_annotations_file": "quality_aware_reporting_scope_20261206.json",
+  "scope_annotations_sha256": "c5a99334a78953daf53fda2743c37b62c8eeedfe92ea66917b7c172cd26e8df1",
+  "commands": [
+    "./aetron-benchmark --data-root /Users/baobungbu/Aetron/tooling/data --results-root /private/tmp/aetron-quality-evidence-20261206/final-runs --checkout /private/tmp/aetron-quality-aware-20261206 run --engine full-thesis",
+    "python3 -m system_benchmark.quality_aware report --registry ... --run ... --output ...",
+    "python3 tooling/verification/adaptive_tracking/summarize_final_research.py BASELINE CANDIDATE OUTPUT"
+  ],
+  "empty_noninvocation_log": {
+    "path": "final-system-benchmark.log",
+    "bytes": 0,
+    "reason": "Initial python -m cli does not invoke main; not counted as an execution; corrected to repository entrypoint"
+  },
+  "physical_field_evaluation": "NOT_TESTED",
+  "production_deployment": "NOT_PERFORMED",
+  "independent_final_review": {
+    "reviewer": "candidate_review",
+    "verdict": "APPROVE numerical checkpoint; excludes physical accuracy",
+    "benchmark_tests_passed": 122,
+    "quality_report_sha256": "3ba42160e0d316f1672b34213dab7c9078bbed9520c7834cb882b375cf14d539",
+    "comparison_summary_sha256": "033372b53f76a9d1b1c8d9e467cb65e3fdcf4876bb952d6e1e6881a21c81b5c0",
+    "checked_credited_intervals": 58393,
+    "confirmed_duplicate_distance_m": 0,
+    "unknown_custody_recordings": 684
+  },
+  "independent_reporting_review": {
+    "reviewer": "quality_review",
+    "verdict": "APPROVE final reporting scope",
+    "main_report_sha256": "342a4f5f884fb5bd9cccac96b9b5ad82d8e1d02dc81cd6ce2abb50f0e49ec0ac",
+    "verified": [
+      "both archives and enclosed seals",
+      "914 source views/6398results",
+      "222 terminal outputs/220 credited sources",
+      "199native diagnostics with95invalidcaptures/149resets",
+      "24verified/8physicalnot tested named requirements"
+    ],
+    "not_assessed": [
+      "full Flutter/build re-execution by this reviewer",
+      "physical application performance",
+      "manuscript compilation"
+    ]
+  }
+}
