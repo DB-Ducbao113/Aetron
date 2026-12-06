@@ -58,10 +58,6 @@ class AchievementEvaluator {
     final hasNightWorkout = workouts.any(
       (w) => w.startedAt.toLocal().hour >= 20,
     );
-    final hasAiSync = workouts.any(
-      (w) => w.lapSplits.isNotEmpty || w.gpsAnalysis.validDistanceKm > 0,
-    );
-
     return [
       // 1. NHÓM CỘT MỐC ĐẦU TIÊN
       AchievementBadge(
@@ -391,11 +387,16 @@ class AchievementEvaluator {
         quoteEn:
             'Disciplined training structure to reach peak athletic performance.',
         icon: Icons.military_tech_rounded,
-        currentValue: hasAiSync ? 1 : 0,
+        // Guided-program completion currently exists only as ephemeral UI state
+        // in RecordScreen. WorkoutSession/Isar/remote sync persist neither the
+        // program identity nor a verified completion event. Ordinary lap splits
+        // and GPS distance are not evidence of finishing a structured program.
+        // Keep this badge locked until that proof is persisted and validated.
+        currentValue: 0,
         targetValue: 1,
         unitVi: 'buổi',
         unitEn: 'session',
-        isUnlocked: hasAiSync,
+        isUnlocked: false,
       ),
     ];
   }
