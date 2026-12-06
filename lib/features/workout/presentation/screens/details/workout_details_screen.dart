@@ -15,7 +15,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
-class WorkoutDetailsScreen extends ConsumerWidget {
+class WorkoutDetailsScreen extends ConsumerStatefulWidget {
   final String workoutId;
   final bool showMapTiles;
   final WorkoutSession? initialWorkout;
@@ -27,45 +27,66 @@ class WorkoutDetailsScreen extends ConsumerWidget {
     this.showMapTiles = true,
   });
 
-  void _showDeleteDialog(BuildContext context, WidgetRef ref) {
+  @override
+  ConsumerState<WorkoutDetailsScreen> createState() =>
+      _WorkoutDetailsScreenState();
+}
+
+class _WorkoutDetailsScreenState extends ConsumerState<WorkoutDetailsScreen> {
+  bool _deleteFlowActive = false;
+
+  Future<void> _showDeleteDialog() async {
+    // Keep one confirmation/mutation in flight for this screen, even after
+    // the dialog has started dismissing.
+    if (_deleteFlowActive) return;
+    final route = ModalRoute.of(context);
+    if (route?.isCurrent != true) return;
+    _deleteFlowActive = true;
     final lang = ref.read(appLanguageProvider);
     final colors = context.kinetic;
-
-    showDialog<void>(
-      context: context,
-      builder: (_) => KineticDetailsDeleteDialog(
-        currentLang: lang,
-        onConfirm: () async {
-          try {
-            await ref.read(workoutListProvider.notifier).deleteWorkout(workoutId);
-            if (context.mounted) {
-              Navigator.of(context).pop();
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    lang == AppLanguage.vi ? 'Đã xóa buổi tập' : 'Workout deleted',
-                    style: KineticTypography.label.copyWith(color: colors.background),
-                  ),
-                  backgroundColor: colors.primary,
-                ),
-              );
-            }
-          } catch (e) {
-            if (context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    lang == AppLanguage.vi ? 'Lỗi: $e' : 'Error: $e',
-                    style: KineticTypography.label.copyWith(color: Colors.white),
-                  ),
-                  backgroundColor: colors.error,
-                ),
-              );
-            }
-          }
-        },
-      ),
-    );
+    final messenger = ScaffoldMessenger.of(context);
+    var confirmed = false;
+    try {
+      await showDialog<void>(
+        context: context,
+        builder: (_) => KineticDetailsDeleteDialog(
+          currentLang: lang,
+          onConfirm: () => confirmed = true,
+        ),
+      );
+      if (!confirmed || !mounted || route?.isCurrent != true) return;
+      await ref
+          .read(workoutListProvider.notifier)
+          .deleteWorkout(widget.workoutId);
+      if (!mounted) return;
+      // Do not pop a different screen if the user navigated while deleting.
+      if (route?.isCurrent == true) Navigator.of(context).pop();
+      if (messenger.mounted) {
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(
+              lang == AppLanguage.vi ? 'Đã xóa buổi tập' : 'Workout deleted',
+              style: KineticTypography.label.copyWith(color: colors.background),
+            ),
+            backgroundColor: colors.primary,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted && messenger.mounted) {
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(
+              lang == AppLanguage.vi ? 'Lỗi: $e' : 'Error: $e',
+              style: KineticTypography.label.copyWith(color: Colors.white),
+            ),
+            backgroundColor: colors.error,
+          ),
+        );
+      }
+    } finally {
+      _deleteFlowActive = false;
+    }
   }
 
   Widget _buildContent(
@@ -91,7 +112,9 @@ class WorkoutDetailsScreen extends ConsumerWidget {
         // 1. Activity Header
         KineticDetailsHeader(
           workout: workout,
-          dateLabel: DateFormat('dd/MM/yyyy · HH:mm').format(workout.startedAt.toLocal()),
+          dateLabel: DateFormat(
+            'dd/MM/yyyy · HH:mm',
+          ).format(workout.startedAt.toLocal()),
           currentLang: currentLang,
         ),
         const SizedBox(height: 14),
@@ -102,7 +125,7 @@ class WorkoutDetailsScreen extends ConsumerWidget {
           routeSegments: routeSegments,
           activityType: workout.activityType,
           currentLang: currentLang,
-          showMapTiles: showMapTiles,
+          showMapTiles: widget.showMapTiles,
           onViewFullMap: routePoints.length < 2
               ? null
               : () {
@@ -142,16 +165,20 @@ class WorkoutDetailsScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final colors = context.kinetic;
     final currentLang = ref.watch(appLanguageProvider);
-    final workoutAsync = ref.watch(workoutProvider(workoutId));
-    final routeAsync = ref.watch(workoutRoutePresentationProvider(workoutId));
-    final useMetricUnits = ref.watch(metricUnitsPreferenceProvider).value ?? true;
+    final workoutAsync = ref.watch(workoutProvider(widget.workoutId));
+    final routeAsync = ref.watch(
+      workoutRoutePresentationProvider(widget.workoutId),
+    );
+    final useMetricUnits =
+        ref.watch(metricUnitsPreferenceProvider).value ?? true;
 
     // Fast-path: use in-memory workout immediately to prevent skeleton jank on push
-    final resolvedWorkout = workoutAsync.valueOrNull ?? initialWorkout;
-    final routePresentation = routeAsync.valueOrNull ??
+    final resolvedWorkout = workoutAsync.valueOrNull ?? widget.initialWorkout;
+    final routePresentation =
+        routeAsync.valueOrNull ??
         (resolvedWorkout != null
             ? WorkoutRoutePresentation.fromWorkout(resolvedWorkout)
             : null);
@@ -168,7 +195,7 @@ class WorkoutDetailsScreen extends ConsumerWidget {
             KineticDetailsTopBar(
               currentLang: currentLang,
               onBack: () => Navigator.of(context).pop(),
-              onDelete: () => _showDeleteDialog(context, ref),
+              onDelete: _showDeleteDialog,
             ),
 
             // Content
@@ -189,7 +216,9 @@ class WorkoutDetailsScreen extends ConsumerWidget {
                         child: Padding(
                           padding: const EdgeInsets.all(24),
                           child: Text(
-                            currentLang == AppLanguage.vi ? 'Lỗi: $error' : 'Error: $error',
+                            currentLang == AppLanguage.vi
+                                ? 'Lỗi: $error'
+                                : 'Error: $error',
                             style: KineticTypography.bodyMedium.copyWith(
                               color: colors.error,
                             ),
