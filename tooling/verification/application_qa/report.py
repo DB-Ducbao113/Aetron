@@ -219,7 +219,7 @@ def render():
             assert result['status'] in STATUSES
             if result['status'] in {'PASS','FAIL'}: assert result.get('evidence')
     s = summary(cases, ['ios','android','host'])
-    identity = 'Baseline application0098f9420fc25d74dd5ae126f6813c533e3ec9f1; iOS1.0.1(6120601), Debug, iPhone17Pro/iOS26.5, dedicated simulatorEE14940A-27AF-432E-92BA-4B3A0DB5BF9C.'
+    identity = 'Baseline0098f942, build1.0.1(6120601); corrected Debug QA build1.0.1(6120604), base d5ad2ecf plus source fingerprint88ddaa56. iPhone17Pro/iOS26.5 simulatorEE14940A-27AF-432E-92BA-4B3A0DB5BF9C; Android35 arm64 emulator-5580. Per-case build identities distinguish executions.'
     scope = ('Status: **IN_PROGRESS; PRE-FIELD GATE NOT PASSED**. '+identity+'\n\n'
              'Only the present execution is counted. Historical research/simulator receipts are context, not fresh passes. '
              'Software QA is separate from the32 research requirements and measurement accuracy. '
@@ -285,42 +285,23 @@ def render():
       'Profile, Settings light/dark, metric/imperial and English/Vietnamese selectors, notification denied state, Privacy/Terms, '
       'Walking ready/countdown/live/paused/stop/Summary. Runtime screenshots and accessibility trees retained. '
       'Pending: all counterpart screens, small-screen/large-text runtime checks, complete five-state coverage and screen-reader traversal. '
-      'Possible live-metric accessibility omission is being reproduced; no VoiceOver/TalkBack accuracy or announcement claim.\n')
-    (OUT/'BUG_REGISTER.md').write_text('# Bug register\n\n'+scope+
-      '|ID|Severity / priority|Status|Platform/build|\n|---|---|---|---|\n'
-      '|QA-001|High / P1|OPEN acceptance gap; physical false-trigger frequency unmeasured|Native pipeline host injection, baseline0098f942|\n'
-      '|QA-002|Medium / P2|UNDER INVESTIGATION; live accessibility metric values|iOS1.0.1(6120601)|\n\n'
-      '## QA-001: false native reports receive workout credit\n\n'
-      'Preconditions: selected NativeStepSensorAdapter→StepTrackingService→Record; synthetic170cm male profile; Walking120spm or Running168spm. '
-      'Reproduce: inject native cumulative baseline and60seconds of counter increases under assigned stationary ground truth; '
-      'repeat with no GPS, startup stationary GPS and genuine-counter labels. Expected owner criterion: false motion must not inflate workout metrics. '
-      'Actual: injected counter increases receive steps/cadence; eligible native/step-derived distance is credited without GPS. '
-      'Evidence: native-motion-pipeline.json, native-motion-pipeline-retest.log and native-worker-results.json. '
-      'Root cause: native counter is trusted step authority; historical Oak-only suppression is not a native discriminator. '
-      'Stationary and genuine labeled streams can be identical; GPS no-displacement alone would also reject treadmill movement. '
-      'No arbitrary rejection threshold is justified by these data. Hardware false-trigger frequency and real valid-movement retention remain NOT_TESTED. '
-      'Fix commit: none. Retest: conditional-credit behavior reproduced. Regression: opt-in native pipeline characterization plus native/source/ledger tests. '
-      'Release disposition: owner has not accepted this high acceptance gap; no QA release PASS.\n\n'
-      '## QA-002: live values absent from runtime accessibility snapshot\n\n'
-      'Preconditions: live or paused Walking on dedicated iOS simulator. Reproduce: start GPS replay, pause and capture XCUI tree. '
-      'Expected: distance, time, pace/speed and energy have readable values/units or unavailable status. '
-      'Actual observation: tree exposes Distance and controls while screenshots show metric values. '
-      'Evidence: REC-W06-active/REC-W07-paused tree and screenshot. Root cause/fix/retest/regression: investigation pending; '
-      'not yet classified as a confirmed Flutter defect.\n\n'
-      'Environment limitations are tracked separately:27 historical fixture/model/private-snapshot failures; Android provisioning; '
-      'third-party identity/email/AI; physical sensors; iOS distribution signing. They are not silently closed application defects.\n')
+      'QA-002 live metric semantics corrected and retested in compact/expanded/paused iOS runtime; values, units and secondary notes retained. No audible VoiceOver/TalkBack traversal claim. See CORRECTION_VERIFICATION.md.\n')
+    (OUT/'BUG_REGISTER.md').write_text('# Bug register\n\n'+scope+(OUT/'DEFECT_DETAILS.md').read_text())
     (OUT/'REGRESSION_TEST_REPORT.md').write_text('# Regression execution\n\n'+scope+
       '|Check|Actual result|Evidence|\n|---|---|---|\n'
       '|All Flutter, including external-data|1130 PASS /25 SKIP /27 FAIL; exit1|logs/flutter-baseline.log; automated-baseline-failures.json|\n'
       '|Standard Flutter excluding declared external-data|1129 PASS /6 SKIP /0 FAIL; exit0|logs/flutter-standard-baseline.log|\n'
+      '|Corrected standard Flutter|1137 PASS /6 SKIP /0 FAIL; exit0|logs/flutter-standard-corrections.log|\n'
+      '|Corrected focused widget regression|20 PASS /0 FAIL; exit0|logs/qa002-qa003-final-focused.log|\n'
+      '|Corrected analyzer|0 issues; exit0|logs/analyze-corrections-final.log|\n'
       '|Analyzer baseline|0 issues; exit0|logs/analyze-baseline.log|\n'
       '|Deno baseline|201 PASS /0 FAIL|logs/deno-baseline.log|\n'
-      '|Adaptive Python baseline|Executed; inspect retained log|logs/adaptive-python-baseline.log|\n'
+      '|Adaptive Python baseline|33 PASS /0 FAIL|logs/adaptive-python-baseline.log|\n'
       '|Native pipeline characterization|33 PASS including1 opt-in matrix test;16 synthetic trials; assertions pass does not mean anti-shake criterion passes|logs/native-motion-pipeline-final.log|\n'
       '|Fresh native Record exports to real canonical computation|17 PASS;16 fixture comparisons|logs/native-worker-final-retest.log|\n'
       '|Isolated backend|35 migrations and6 SQL suites passed|logs/backend-startup.log|\n\n'
       'Initial harness runs and their failures remain in logs/native-motion-pipeline.log. '
-      'No runtime tracking behavior has been changed. Related correction/regression and final source/build verification are still pending.\n')
+      'No distance/sensor algorithm or runtime tracking policy changed. QA-002 adds metric semantics; QA-003 removes the pedestrian permission prerequisite from GPS-only Cycling. Red/green tests, independent review and native retests are documented in CORRECTION_VERIFICATION.md. Earlier failed harness runs remain retained, including the corrected worker coverage-key assertion.\n')
     matrix=['|Environment|PASS|FAIL|BLOCKED|NOT_SUPPORTED|NOT_TESTED|Executed/applicable|','|---|---|---|---|---|---|---|']
     for p in ['ios','android','host','physical_ios','physical_android']:
         q=summary(cases,[p]);n=q['counts']
@@ -331,7 +312,7 @@ def render():
       'Physical trials are neither counted as lab passes nor substituted by the existing research32 requirements.\n')
     (OUT/'PRE_FIELD_RELEASE_READINESS.md').write_text('# Pre-field readiness\n\n'+scope+counts+
       '**Verdict: NOT READY; execution continues.** No physical-device release artifacts are approved by this checkpoint.\n\n'
-      'Open gates: QA-001 motion-validation acceptance gap; QA-002 investigation; unexecuted critical platform/UI/E2E cases; '
+      'Open gates: QA-001 motion-validation acceptance gap; unexecuted critical platform/UI/E2E cases; '
       'all relevant regression checks and preserved actual evidence; isolated backend live/client/Isar/worker reconciliation; '
       'remaining Android runtime coverage; iOS signing/provisioning. No scientific accuracy, physical anti-shake protection or unexplained-crash absence is inferred '
       'from aggregate test counts. No main/ekf merge or production deployment.\n\n'

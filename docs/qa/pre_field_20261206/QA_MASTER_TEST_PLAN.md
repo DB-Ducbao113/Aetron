@@ -1,6 +1,6 @@
 # Application QA master plan
 
-Status: **IN_PROGRESS; PRE-FIELD GATE NOT PASSED**. Baseline application0098f9420fc25d74dd5ae126f6813c533e3ec9f1; iOS1.0.1(6120601), Debug, iPhone17Pro/iOS26.5, dedicated simulatorEE14940A-27AF-432E-92BA-4B3A0DB5BF9C.
+Status: **IN_PROGRESS; PRE-FIELD GATE NOT PASSED**. Baseline0098f942, build1.0.1(6120601); corrected Debug QA build1.0.1(6120604), base d5ad2ecf plus source fingerprint88ddaa56. iPhone17Pro/iOS26.5 simulatorEE14940A-27AF-432E-92BA-4B3A0DB5BF9C; Android35 arm64 emulator-5580. Per-case build identities distinguish executions.
 
 Only the present execution is counted. Historical research/simulator receipts are context, not fresh passes. Software QA is separate from the32 research requirements and measurement accuracy. Evidence working directory: `/private/tmp/aetron-application-qa-evidence-20261206/`. Synthetic account/data only; no production deployment or production writes. Raw logs/trees and large JSON receipts are retained as gzip with original uncompressed hashes in evidence/manifest.json.
 
@@ -58,4 +58,4 @@ Run backbone flows first, then abnormal boundaries and data custody, then relate
 
 Navigation uses AuthWrapper and imperative Navigator routes, with MainShell indices Home/Activity/History/Analytics/Profile. Additional states include security/recovery/password sheets, goal editing, notification times/quiet hours, avatar picker, activity/program targets, live countdown/touch lock/stop sheet, recovery banner, saved telemetry/map/share and AI-insight errors. Platform dependencies: location and motion permissions, native CMPedometer/TYPE_STEP_COUNTER, sensors_plus, notifications/timezone, photo/camera, secure storage, Isar, wakelock, native Liquid Glass/Live Activities, external map tiles, Google identity, Supabase Auth/REST/storage/jobs/functions. External identity/email/AI success requires those services to be provisioned; an unavailable provider is not a pass.
 
-Lab execution: **31/272 applicable environment-case pairs**; **29/31 passed/executed**; failures2; blocked0; unexecuted241. NOT_SUPPORTED0. Physical cases are reported separately.
+Lab execution: **63/272 applicable environment-case pairs**; **61/63 passed/executed**; failures2; blocked0; unexecuted209. NOT_SUPPORTED0. Physical cases are reported separately.

@@ -1,0 +1,8 @@
+{
+  "package": "com.aetron.app",
+  "observed": [
+    "versionCode=6120603 minSdk=24 targetSdk=36",
+    "versionName=1.0.1",
+    "android.permission.ACTIVITY_RECOGNITION: granted=false, flags=[ USER_SET|USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]"
+  ]
+}

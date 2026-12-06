@@ -97,6 +97,87 @@ void main() {
   });
 
   group('KineticLiveMetricsHud Widget Tests', () {
+    for (final compact in [true, false]) {
+      testWidgets('live metrics expose readable values and units ($compact)', (
+        tester,
+      ) async {
+        final semantics = tester.ensureSemantics();
+
+        try {
+          final child = compact
+              ? const KineticMiniMetricsCard(
+                  distanceMeters: 2540,
+                  durationSeconds: 754,
+                  speedKmh: 12.5,
+                  avgSpeedKmh: 11.8,
+                  calories: 182,
+                  activityType: 'running',
+                  useMetricUnits: true,
+                  isVi: false,
+                  statusText: 'Running',
+                  gpsLabel: 'GPS Good',
+                  gpsColor: Colors.green,
+                )
+              : const KineticLiveMetricsHud(
+                  distanceMeters: 2540,
+                  durationSeconds: 754,
+                  movingTimeSeconds: 740,
+                  speedKmh: 12.5,
+                  avgSpeedKmh: 11.8,
+                  calories: 182,
+                  stepCount: 1000,
+                  cadenceSpm: 168,
+                  activityType: 'running',
+                  useMetricUnits: true,
+                  isVi: false,
+                  isLargeMetricsMode: true,
+                );
+          await tester.pumpWidget(
+            buildTestable(SingleChildScrollView(child: child)),
+          );
+          expect(
+            tester
+                .getSemantics(find.bySemanticsLabel(RegExp(r'^Distance')))
+                .getSemanticsData()
+                .value,
+            '2.54 KM',
+          );
+          expect(
+            tester
+                .getSemantics(find.bySemanticsLabel(RegExp(r'^Time')))
+                .getSemanticsData()
+                .value,
+            compact ? '12:34' : '12:34, Moving: 12:20',
+          );
+          expect(
+            tester
+                .getSemantics(find.bySemanticsLabel(RegExp(r'^Calories')))
+                .getSemanticsData()
+                .value,
+            '182 kcal',
+          );
+          if (!compact) {
+            expect(
+              tester
+                  .getSemantics(find.bySemanticsLabel(RegExp(r'^Live Pace')))
+                  .getSemanticsData()
+                  .value,
+              contains('Avg: 5:05/km'),
+            );
+            expect(
+              tester
+                  .getSemantics(find.bySemanticsLabel(RegExp(r'^Steps')))
+                  .getSemanticsData()
+                  .value,
+              '1000 steps, 168 spm',
+            );
+          }
+        } finally {
+          semantics.dispose();
+        }
+      });
+    }
+
     testWidgets('renders hero distance, speed, pace, and time correctly', (
       tester,
     ) async {

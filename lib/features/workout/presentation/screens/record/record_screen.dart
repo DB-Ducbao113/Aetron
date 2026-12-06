@@ -135,8 +135,7 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
           maxWait: const Duration(seconds: 6),
         );
       }
-      // Motion permission is required for both indoor workouts and
-      // GPS activities that may fall back to step tracking.
+      // Pedestrian workouts may fall back to native steps; Cycling is GPS-only.
       await _ensureMotionPermissionOrThrow();
     } catch (e) {
       if (mounted) {
@@ -235,7 +234,7 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
   }
 
   Future<void> _ensureMotionPermissionOrThrow() async {
-    if (kIsWeb) return;
+    if (kIsWeb || widget.activityType.toLowerCase() == 'cycling') return;
 
     final permission = Theme.of(context).platform == TargetPlatform.iOS
         ? Permission.sensors

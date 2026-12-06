@@ -1,0 +1,72 @@
+{
+  "environment": "isolated_application_qa",
+  "results": [
+    {
+      "case": "SEC-01",
+      "status": "PASS",
+      "observation": {
+        "anonymous_read_http": 200,
+        "returned_rows": 0
+      }
+    },
+    {
+      "case": "SEC-02",
+      "status": "PASS",
+      "observation": {
+        "workout_http": 200,
+        "workout_rows": 0,
+        "profile_rows": 0
+      }
+    },
+    {
+      "case": "SEC-03",
+      "status": "PASS",
+      "observation": {
+        "cross_owner_patch_http": 200,
+        "target_unchanged": true
+      }
+    },
+    {
+      "case": "SEC-04",
+      "status": "PASS",
+      "observation": {
+        "tampered_and_expired_http": [
+          401,
+          401
+        ]
+      }
+    },
+    {
+      "case": "SEC-05",
+      "status": "PASS",
+      "observation": {
+        "unsigned_worker_http": 401
+      }
+    },
+    {
+      "case": "SEC-07",
+      "status": "PASS",
+      "observation": {
+        "invalid_numeric_profile_http": 400,
+        "sqlstate": "22P02"
+      }
+    },
+    {
+      "case": "SEC-08",
+      "status": "PASS",
+      "observation": {
+        "forged_delete_owner_argument_http": 404,
+        "other_owner_workout_retained": true,
+        "scope": "unexpected owner argument rejected; own-account UI deletion separate"
+      }
+    },
+    {
+      "case": "DATA-07",
+      "status": "PASS",
+      "observation": {
+        "refresh_http": 200,
+        "same_owner": true
+      }
+    }
+  ]
+}
