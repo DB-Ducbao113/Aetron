@@ -1,0 +1,26 @@
+[
+  {
+    "user_id": "6a22fece-9d2c-4f60-aaa8-508993d256d6",
+    "username": "user1",
+    "weight_kg": 70.0,
+    "height_cm": 170.0,
+    "age": 30,
+    "workouts": 12
+  },
+  {
+    "user_id": "f7801421-2b22-48e6-bd4a-c8aec92c0667",
+    "username": "qa6androidr2",
+    "weight_kg": 70.0,
+    "height_cm": 170.0,
+    "age": 30,
+    "workouts": 0
+  },
+  {
+    "user_id": "20f35e43-9134-4e21-9e20-20a8aa87be4a",
+    "username": "qa6iosr2",
+    "weight_kg": 70.0,
+    "height_cm": 170.0,
+    "age": 30,
+    "workouts": 0
+  }
+]

@@ -1,45 +1,45 @@
 # Functional test cases
 
-Status: **IN PROGRESS; QA INCOMPLETE; PRE-FIELD GATE NOT PASSED**. Baseline0098f942, build1.0.1(6120601); corrected Debug QA build1.0.1(6120606), base8175aeaa plus source fingerprintf71588f0. iPhone17Pro/iOS26.5 simulatorEE14940A-27AF-432E-92BA-4B3A0DB5BF9C; Android35 arm64 emulator-5580. Per-case build identities distinguish executions.
+Status: **IN PROGRESS; QA INCOMPLETE; PRE-FIELD GATE NOT PASSED**. Baseline0098f942, build1.0.1(6120601); corrected Debug QA build1.0.1(6120606), base8175aeaa plus source fingerprintf71588f0. iPhone17Pro/iOS26.5 simulatorEE14940A-27AF-432E-92BA-4B3A0DB5BF9C; Android35 arm64 emulator-5580. Trusted TLS Debug build1.0.1(6120607) at5736aefa preserves403 runtime source hashes and the same fingerprint; backend transport changes to trusted TLS18867. Per-case build identities distinguish executions.
 
-Only the present execution is counted. Historical research/simulator receipts are context, not fresh passes. Software QA is separate from the32 research requirements and measurement accuracy. See [resumption evidence](RESUMPTION_VERIFICATION.md) for the latest executed scope. Evidence working directory: `/private/tmp/aetron-application-qa-evidence-20261206/`. Synthetic account/data only; no production deployment or production writes. Raw logs/trees and large JSON receipts are retained as gzip with original uncompressed hashes in evidence/manifest.json.
+Only the present execution is counted. Historical research/simulator receipts are context, not fresh passes. Software QA is separate from the32 research requirements and measurement accuracy. See [resumption evidence](RESUMPTION_VERIFICATION.md) and [completion execution](COMPLETION_EXECUTION.md) for the executed scope. Evidence working directory: `/private/tmp/aetron-application-qa-evidence-20261206/`. Synthetic account/data only; no production deployment or production writes. Raw logs/trees and large JSON receipts are retained as gzip with original uncompressed hashes in evidence/manifest.json.
 
-Lab execution: **135/273 applicable environment-case pairs**; **133/135 passed/executed**; failures2; blocked3; unexecuted138. NOT_SUPPORTED1. Physical cases are reported separately.
+Lab execution: **159/273 applicable environment-case pairs**; **157/159 passed/executed**; failures2; blocked1; unexecuted114. NOT_SUPPORTED1. Physical cases are reported separately.
 
 |ID|Case; steps|Expected|iOS|Android/host|
 |---|---|---|---|---|
 |AUTH-01|Cold launch: Launch fresh install|Username/password form appears without crash|PASS (AUTH-01-login-initial)|android: PASS (AND-AUTH01-login)|
 |AUTH-02|Empty credentials: Submit empty sign-in form|Username validation appears; no session created|PASS (AUTH-02-empty-validation)|android: PASS (AND-AUTH02-empty)|
-|AUTH-03|Username boundary: Submit email, two-character and invalid-character usernames|Invalid usernames rejected|NOT_TESTED|android: PASS (AND-AUTHBOUND0..2)|
+|AUTH-03|Username boundary: Submit email, two-character and invalid-character usernames|Invalid usernames rejected|PASS (FIN-IOS06..08)|android: PASS (AND-AUTHBOUND0..2)|
 |AUTH-04|Wrong password: Submit user1 with incorrect password|Invalid credentials shown; signed out|PASS (AUTH-03-invalid-login)|android: PASS (AND-AUTHWRONG02-settled)|
 |AUTH-05|Valid login: Submit dedicated isolated user credentials|Authenticated onboarding or Home appears|PASS (ONB-01-welcome)|android: PASS (AND-AUTH03-signed-in)|
-|AUTH-06|Registration validation: Open Create account; submit empty, weak and mismatched fields|Field errors prevent registration|NOT_TESTED|android: NOT_TESTED|
-|AUTH-07|Duplicate registration: Register the existing isolated username|Existing account is not replaced|NOT_TESTED|android: NOT_TESTED|
-|AUTH-08|New registration: Register a new synthetic username with valid password|New isolated account reaches onboarding|NOT_TESTED|android: NOT_TESTED|
+|AUTH-06|Registration validation: Open Create account; submit empty, weak and mismatched fields|Field errors prevent registration|PASS (FIN-IOS10..12)|android: PASS (FIN-AND07..09)|
+|AUTH-07|Duplicate registration: Register the existing isolated username|Existing account is not replaced|PASS (FIN-IOS10..12)|android: PASS (FIN-AND07..09)|
+|AUTH-08|New registration: Register a new synthetic username with valid password|New isolated account reaches onboarding|PASS (FIN-IOS19-current; FIN-new-registration-receipt.json)|android: PASS (FIN-AND11-registered-settled; FIN-new-registration-receipt.json)|
 |AUTH-09|Recovery validation: Submit empty and malformed recovery email|Invalid email rejected|NOT_TESTED|android: NOT_TESTED|
 |AUTH-10|Recovery error: Submit synthetic recovery address during controlled backend outage|Recoverable error; no false success|NOT_TESTED|android: NOT_TESTED|
 |AUTH-11|Legacy password upgrade: Sign in seeded isolated account without upgrade flag; upgrade password|Strong policy enforced and new password works|NOT_TESTED|android: NOT_TESTED|
-|AUTH-12|Password update: Profile > Security > update password; test invalid then valid input|Policy enforced and fresh sign-in uses updated password|PASS (AUTH-UPDATE02..07; password-restore-verification.json)|android: NOT_TESTED|
-|AUTH-13|Logout cancel: Profile > Logout; cancel|Session retained|PASS (AUTH-LOGOUT05..06)|android: NOT_TESTED|
-|AUTH-14|Logout and relogin: Confirm logout, relaunch, sign in again|No unauthorized account view; own data retained|PASS (AUTH-LOGOUT07; AUTH-UPDATE07-relogin)|android: NOT_TESTED|
+|AUTH-12|Password update: Profile > Security > update password; test invalid then valid input|Policy enforced and fresh sign-in uses updated password|PASS (AUTH-UPDATE02..07; password-restore-verification.json)|android: PASS (FIN-AND31..37)|
+|AUTH-13|Logout cancel: Profile > Logout; cancel|Session retained|PASS (AUTH-LOGOUT05..06)|android: PASS (FIN-AND02..04)|
+|AUTH-14|Logout and relogin: Confirm logout, relaunch, sign in again|No unauthorized account view; own data retained|PASS (AUTH-LOGOUT07; AUTH-UPDATE07-relogin)|android: PASS (FIN-AND34..37; FIN-profile-and-isolation-receipt.json)|
 |AUTH-15|Delete account cancel: Settings > Delete Account; cancel|Account and workouts remain|PASS (RESUME-IOS43..44; RESUME-IOS51..52; RESUME-backend-after.json)|android: PASS (RESUME-AND45..48; RESUME-backend-after.json)|
 |AUTH-16|Delete synthetic account: Delete a disposable secondary account and attempt relogin|Only that account is deleted|NOT_TESTED|android: NOT_TESTED|
 |AUTH-17|Google cancellation: Open Google sign-in then cancel|Returns to usable signed-out form|NOT_TESTED|android: NOT_TESTED|
-|ONB-01|Welcome sequence: Advance through all four welcome pages|Four distinct pages and Get started appear|PASS (ONB-01-welcome; ONB-02-welcome; ONB-03-welcome; ONB-04-welcome)|android: NOT_TESTED|
-|ONB-02|Welcome back/skip: Use Back then Skip during fresh onboarding|Navigation reaches intended setup once|NOT_TESTED|android: NOT_TESTED|
-|ONB-03|Empty athlete name: Continue with no name|At least two characters required|PASS (ONB-07-empty-name-validation)|android: NOT_TESTED|
-|ONB-04|Valid athlete name: Enter Aetron QA and continue|Biometric setup displays the name|PASS (ONB-08-profile-setup)|android: NOT_TESTED|
-|ONB-05|Required profile: Submit blank weight, height and age|All required fields identified|PASS (ONB-09-profile-validation)|android: NOT_TESTED|
-|ONB-06|Profile bounds: Try weight/height/age just below and above implemented bounds|Invalid values rejected|NOT_TESTED|android: NOT_TESTED|
+|ONB-01|Welcome sequence: Advance through all four welcome pages|Four distinct pages and Get started appear|PASS (ONB-01-welcome; ONB-02-welcome; ONB-03-welcome; ONB-04-welcome)|android: PASS (FIN-AND11..15)|
+|ONB-02|Welcome back/skip: Use Back then Skip during fresh onboarding|Navigation reaches intended setup once|NOT_TESTED|android: PASS (FIN-AND12..16)|
+|ONB-03|Empty athlete name: Continue with no name|At least two characters required|PASS (ONB-07-empty-name-validation)|android: PASS (FIN-AND17-name-empty)|
+|ONB-04|Valid athlete name: Enter Aetron QA and continue|Biometric setup displays the name|PASS (ONB-08-profile-setup)|android: PASS (FIN-AND18-profile-empty; FIN-AND20-profile-ready)|
+|ONB-05|Required profile: Submit blank weight, height and age|All required fields identified|PASS (ONB-09-profile-validation)|android: PASS (FIN-AND21-profile-required)|
+|ONB-06|Profile bounds: Try weight/height/age just below and above implemented bounds|Invalid values rejected|PASS (FIN-IOS27..29; FIN-profile-and-isolation-receipt.json)|android: PASS (FIN-AND23..25; FIN-profile-and-isolation-receipt.json)|
 |ONB-07|Metric/imperial profile: Switch units, fill supported biometric values and save|Conversions preserve supported profile|NOT_TESTED|android: NOT_TESTED|
-|ONB-08|Profile save: Save male, 170cm, 70kg, age30 profile|Home shows Aetron QA; backend profile matches|PASS (HOME-01-empty; service.jsonl)|android: NOT_TESTED|
-|NAV-01|Empty Home: Open Home on fresh account|Empty recent activities and zero weekly distance|PASS (HOME-01-empty)|android: NOT_TESTED|
+|ONB-08|Profile save: Save male, 170cm, 70kg, age30 profile|Home shows Aetron QA; backend profile matches|PASS (HOME-01-empty; service.jsonl)|android: PASS (FIN-AND25..29; FIN-profile-and-isolation-receipt.json)|
+|NAV-01|Empty Home: Open Home on fresh account|Empty recent activities and zero weekly distance|PASS (HOME-01-empty)|android: PASS (FIN-AND26-new-home)|
 |NAV-02|Five tabs: Visit Home, History, Record, Analytics and Profile|Each intended screen appears|PASS (HOME-01-empty; HIST-01-empty; REC-01-activity; STATS-01-empty; PROF-01-overview)|android: PASS (AND-HIST01-synced; AND-STATS01-week; AND-PROF01-overview; AND-REC01-activity; AND-PERM02-location-denied)|
 |NAV-03|Training programs: Open Guided training programs; select a program/target|Implemented program content and Record target appear|NOT_TESTED|android: NOT_TESTED|
 |NAV-04|Goal navigation: Open Home weekly-goal Adjust|Goal screen appears|PASS (GOAL-01-open)|android: NOT_TESTED|
 |NAV-05|Achievement navigation: Open Profile > Achievements and filters|Achievement screen and filters respond|PASS (ACH-01..03)|android: NOT_TESTED|
 |NAV-06|Notification shortcut: Open Home notifications|Notification settings appears|PASS (NOTIF-20-current)|android: NOT_TESTED|
-|HIST-01|Empty History: Open History before saving workouts|No workouts recorded yet|PASS (HIST-01-empty)|android: NOT_TESTED|
+|HIST-01|Empty History: Open History before saving workouts|No workouts recorded yet|PASS (HIST-01-empty)|android: PASS (FIN-AND27-new-empty-history)|
 |HIST-02|Saved list: Open History after saving all three activities|Own saved workouts appear once|PASS (HIST-21-list; AND-HIST20..22)|android: PASS (HIST-21-list; AND-HIST20..22)|
 |HIST-03|Activity filters: Select Walking, Running, Cycling and All filters|Only matching workouts appear|PASS (HIST-21..24; LIGHT-05-history)|android: PASS (AND-HIST20..22)|
 |HIST-04|Calendar range: Navigate calendar/range controls and empty dates|Correct selection and empty state|NOT_TESTED|android: NOT_TESTED|
@@ -47,7 +47,7 @@ Lab execution: **135/273 applicable environment-case pairs**; **133/135 passed/e
 |HIST-06|Details charts/splits: Scroll Details and interact with telemetry/splits|Supported values render; missing values remain unavailable|NOT_TESTED|android: NOT_TESTED|
 |HIST-07|Delete cancel: Choose delete workout then cancel|Workout remains|PASS (HIST-DELETE01..02)|android: NOT_TESTED|
 |HIST-08|Delete saved workout: Delete a disposable saved workout; relaunch|That workout disappears locally and remotely|NOT_TESTED|android: NOT_TESTED|
-|STATS-01|Empty statistics: Open Analytics on fresh account|No workouts in this period|PASS (STATS-01-empty)|android: NOT_TESTED|
+|STATS-01|Empty statistics: Open Analytics on fresh account|No workouts in this period|PASS (STATS-01-empty)|android: PASS (FIN-AND28-new-empty-stats)|
 |STATS-02|Week statistics: Open This Week after saves|Total agrees with canonical eligible saved workouts|PASS (RESUME-IOS25-stats-week; RESUME-IOS28-stats-telemetry; RESUME-stats-oracle.json)|android: NOT_TESTED|
 |STATS-03|Month statistics: Open This Month after saves|Correct period total and chart|PASS (RESUME-IOS26-stats-month; RESUME-IOS28-stats-telemetry; RESUME-stats-oracle.json)|android: NOT_TESTED|
 |STATS-04|Year statistics: Open This Year after saves|Correct period total and chart|PASS (RESUME-IOS27-stats-year; RESUME-IOS28-stats-telemetry; RESUME-stats-oracle.json)|android: NOT_TESTED|
@@ -65,9 +65,9 @@ Lab execution: **135/273 applicable environment-case pairs**; **133/135 passed/e
 |PROF-04|Goal edit: Change existing goal with valid then invalid values|Valid changes persist; invalid values rejected|NOT_TESTED|android: NOT_TESTED|
 |PROF-05|Goal delete: Delete a synthetic goal|Default/empty goal state is coherent|PASS (GOAL-05..06)|android: NOT_TESTED|
 |PROF-06|Achievements: Open achievement filters with and without earned records|Correct empty/earned content|PASS (ACH-01..03)|android: NOT_TESTED|
-|PROF-07|Security sheet: Open Security and recovery-link options|Implemented account actions appear|PASS (SEC-UI01-security)|android: NOT_TESTED|
+|PROF-07|Security sheet: Open Security and recovery-link options|Implemented account actions appear|PASS (SEC-UI01-security)|android: PASS (FIN-AND30-security)|
 |PROF-08|Avatar denied: Open avatar picker with denied photos/camera access|Permission recovery is usable|NOT_TESTED|android: NOT_TESTED|
-|PROF-09|Avatar upload: Choose bundled synthetic image and upload to isolated storage|Avatar persists after relaunch|BLOCKED (ENVIRONMENT_NOTES.md; AVATAR-AND65-storage-retry; HANDOFF-IOS-current)|android: BLOCKED (ENVIRONMENT_NOTES.md; AVATAR-AND65-storage-retry; HANDOFF-IOS-current)|
+|PROF-09|Avatar upload: Choose bundled synthetic image and upload to isolated storage|Avatar persists after relaunch|PASS (FIN-IOS37..42; FIN-ios-avatar-storage-custody.json)|android: PASS (FIN-AND47..49; FIN-android-avatar-storage-custody.json)|
 |SET-01|Build identity: Open Settings|Version/build matches installed artifact|PASS (SET-01-light; SET-08-footer)|android: PASS (AND-SET01-light)|
 |SET-02|Light and dark: Choose Dark then Light|Palette changes on Settings and main screens|PASS (SET-20-theme-options; LIGHT-01..07)|android: NOT_TESTED|
 |SET-03|Metric and imperial: Choose both measurement systems|Labels and displayed values convert consistently|NOT_TESTED (SET-05-imperial; SET-06-language-options)|android: NOT_TESTED (AND-SET04-imperial; AND-SET05-vietnamese)|

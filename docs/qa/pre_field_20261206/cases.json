@@ -65,6 +65,12 @@
         "evidence": "AND-AUTHBOUND0..2",
         "build": "6120605/06",
         "note": "Actual native UI interaction; invalid usernames rejected and wrong-password error settled before retry."
+      },
+      "ios": {
+        "status": "PASS",
+        "evidence": "FIN-IOS06..08",
+        "note": "Actual short/email-shaped/invalid-character usernames rejected before authentication.",
+        "build": "1.0.1(6120606)"
       }
     }
   },
@@ -128,7 +134,20 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "FIN-IOS10..12",
+        "note": "Empty,weak and mismatched registration inputs rejected; no signup for invalid input.",
+        "build": "1.0.1(6120606)"
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "FIN-AND07..09",
+        "note": "Empty,weak and mismatched registration inputs rejected; no signup for invalid input.",
+        "build": "1.0.1(6120606)"
+      }
+    }
   },
   {
     "id": "AUTH-07",
@@ -140,7 +159,20 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "FIN-IOS10..12",
+        "note": "Existing user1 registration rejected as already registered; original account/profile/workouts preserved.",
+        "build": "1.0.1(6120606)"
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "FIN-AND07..09",
+        "note": "Existing user1 registration rejected as already registered; original account/profile/workouts preserved.",
+        "build": "1.0.1(6120606)"
+      }
+    }
   },
   {
     "id": "AUTH-08",
@@ -152,7 +184,20 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "FIN-IOS19-current; FIN-new-registration-receipt.json",
+        "note": "Real Supabase signup of disposable account reached onboarding; local QA autoconfirm is fixture-only.",
+        "build": "1.0.1(6120606)"
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "FIN-AND11-registered-settled; FIN-new-registration-receipt.json",
+        "note": "Real Supabase signup of disposable account reached onboarding; local QA autoconfirm is fixture-only.",
+        "build": "1.0.1(6120606)"
+      }
+    }
   },
   {
     "id": "AUTH-09",
@@ -206,6 +251,12 @@
         "evidence": "AUTH-UPDATE02..07; password-restore-verification.json",
         "note": "",
         "build": "2f1d6282 +b312d5ad /1.0.1(6120605)"
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "FIN-AND31..37",
+        "note": "Disposable account: weak/mismatched inputs rejected, valid password update succeeded; after logout/process restart old password rejected and new password signed in. Original user1 password untouched.",
+        "build": "1.0.1(6120606)"
       }
     }
   },
@@ -225,6 +276,12 @@
         "evidence": "AUTH-LOGOUT05..06",
         "note": "",
         "build": "2f1d6282 +b312d5ad /1.0.1(6120605)"
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "FIN-AND02..04",
+        "note": "Cancel retained the authenticated session before explicit logout.",
+        "build": "1.0.1(6120606)"
       }
     }
   },
@@ -244,6 +301,12 @@
         "evidence": "AUTH-LOGOUT07; AUTH-UPDATE07-relogin",
         "note": "",
         "build": "2f1d6282 +b312d5ad /1.0.1(6120605)"
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "FIN-AND34..37; FIN-profile-and-isolation-receipt.json",
+        "note": "Disposable account logout, force-stop/relaunch remained signed out; fresh login returned its own saved profile and empty-workout Home. A→B→A saved-workout isolation remains DATA-06 scope.",
+        "build": "1.0.1(6120606)"
       }
     }
   },
@@ -312,6 +375,12 @@
         "evidence": "ONB-01-welcome; ONB-02-welcome; ONB-03-welcome; ONB-04-welcome",
         "note": "Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.",
         "build": "0098f942 /1.0.1(6120601)"
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "FIN-AND11..15",
+        "note": "All four distinct welcome pages observed, including Get started.",
+        "build": "1.0.1(6120606)"
       }
     }
   },
@@ -325,7 +394,14 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "android": {
+        "status": "PASS",
+        "evidence": "FIN-AND12..16",
+        "note": "Back restored page1, then later Back/Next and Skip reached athlete setup once.",
+        "build": "1.0.1(6120606)"
+      }
+    }
   },
   {
     "id": "ONB-03",
@@ -343,6 +419,12 @@
         "evidence": "ONB-07-empty-name-validation",
         "note": "Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.",
         "build": "0098f942 /1.0.1(6120601)"
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "FIN-AND17-name-empty",
+        "note": "Empty name rejected with at-least2-character error.",
+        "build": "1.0.1(6120606)"
       }
     }
   },
@@ -362,6 +444,12 @@
         "evidence": "ONB-08-profile-setup",
         "note": "Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.",
         "build": "0098f942 /1.0.1(6120601)"
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "FIN-AND18-profile-empty; FIN-AND20-profile-ready",
+        "note": "Aetron QA Android accepted; biometric setup contains the entered name.",
+        "build": "1.0.1(6120606)"
       }
     }
   },
@@ -381,6 +469,12 @@
         "evidence": "ONB-09-profile-validation",
         "note": "Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.",
         "build": "0098f942 /1.0.1(6120601)"
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "FIN-AND21-profile-required",
+        "note": "Blank weight/height/age each reported as required.",
+        "build": "1.0.1(6120606)"
       }
     }
   },
@@ -394,7 +488,20 @@
       "ios",
       "android"
     ],
-    "results": {}
+    "results": {
+      "ios": {
+        "status": "PASS",
+        "evidence": "FIN-IOS27..29; FIN-profile-and-isolation-receipt.json",
+        "note": "Verified actual input29kg/99cm/9years and301kg/251cm/121years; all outside-bound values rejected. Valid70kg/170cm/30years then persisted.",
+        "build": "1.0.1(6120606)"
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "FIN-AND23..25; FIN-profile-and-isolation-receipt.json",
+        "note": "Verified actual input29kg/99cm/9years and301kg/251cm/121years; all outside-bound values rejected. Valid70kg/170cm/30years then persisted.",
+        "build": "1.0.1(6120606)"
+      }
+    }
   },
   {
     "id": "ONB-07",
@@ -424,6 +531,12 @@
         "evidence": "HOME-01-empty; service.jsonl",
         "note": "Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.",
         "build": "0098f942 /1.0.1(6120601)"
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "FIN-AND25..29; FIN-profile-and-isolation-receipt.json",
+        "note": "Male70kg/170cm/age30 saved; Home displays Aetron QA Android and backend matches.",
+        "build": "1.0.1(6120606)"
       }
     }
   },
@@ -443,6 +556,12 @@
         "evidence": "HOME-01-empty",
         "note": "Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.",
         "build": "0098f942 /1.0.1(6120601)"
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "FIN-AND26-new-home",
+        "note": "Fresh disposable account: weekly0.0km,0% and no recent activities; no original-owner records.",
+        "build": "1.0.1(6120606)"
       }
     }
   },
@@ -556,6 +675,12 @@
         "evidence": "HIST-01-empty",
         "note": "Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.",
         "build": "0098f942 /1.0.1(6120601)"
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "FIN-AND27-new-empty-history",
+        "note": "Fresh disposable account History empty while original owner retains12workouts.",
+        "build": "1.0.1(6120606)"
       }
     }
   },
@@ -692,6 +817,12 @@
         "evidence": "STATS-01-empty",
         "note": "Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.",
         "build": "0098f942 /1.0.1(6120601)"
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "FIN-AND28-new-empty-stats",
+        "note": "Fresh disposable account shows no workouts in this period.",
+        "build": "1.0.1(6120606)"
       }
     }
   },
@@ -1004,6 +1135,12 @@
         "evidence": "SEC-UI01-security",
         "note": "",
         "build": "2f1d6282 +b312d5ad /1.0.1(6120605)"
+      },
+      "android": {
+        "status": "PASS",
+        "evidence": "FIN-AND30-security",
+        "note": "Actual Security sheet exposes password, Google recovery and permanent deletion actions; external recovery success not inferred.",
+        "build": "1.0.1(6120606)"
       }
     }
   },
@@ -1031,16 +1168,16 @@
     ],
     "results": {
       "ios": {
-        "status": "BLOCKED",
-        "evidence": "ENVIRONMENT_NOTES.md; AVATAR-AND65-storage-retry; HANDOFF-IOS-current",
-        "build": "6120605/06 isolated HTTP backend",
-        "note": "Android JPEG object upload/sign/fetch worked, but HTTP signed URL is rejected by the HTTPS-only avatar path parser, leaving DB avatar reference null. iOS full access reached picker only; no selection/upload completed. Resolve fixture/protocol support before calling end-to-end persistence passed."
+        "status": "PASS",
+        "evidence": "FIN-IOS37..42; FIN-ios-avatar-storage-custody.json",
+        "build": "1.0.1(6120607)",
+        "note": "Actual native picker selected synthetic JPEG; application stored relative owner path through trusted TLS, signed/fetched JPEG200; avatar remains after settled upload and cold relaunch. No DB patch, HTTP policy exception or certificate override."
       },
       "android": {
-        "status": "BLOCKED",
-        "evidence": "ENVIRONMENT_NOTES.md; AVATAR-AND65-storage-retry; HANDOFF-IOS-current",
-        "build": "6120605/06 isolated HTTP backend",
-        "note": "Android JPEG object upload/sign/fetch worked, but HTTP signed URL is rejected by the HTTPS-only avatar path parser, leaving DB avatar reference null. iOS full access reached picker only; no selection/upload completed. Resolve fixture/protocol support before calling end-to-end persistence passed."
+        "status": "PASS",
+        "evidence": "FIN-AND47..49; FIN-android-avatar-storage-custody.json",
+        "build": "1.0.1(6120607)",
+        "note": "Actual native picker selected synthetic JPEG; application stored relative owner path through trusted TLS, signed/fetched JPEG200; avatar remains after settled upload and cold relaunch. No DB patch, HTTP policy exception or certificate override."
       }
     }
   },

@@ -1,10 +1,10 @@
 # Application execution report
 
-Status: **IN PROGRESS; QA INCOMPLETE; PRE-FIELD GATE NOT PASSED**. Baseline0098f942, build1.0.1(6120601); corrected Debug QA build1.0.1(6120606), base8175aeaa plus source fingerprintf71588f0. iPhone17Pro/iOS26.5 simulatorEE14940A-27AF-432E-92BA-4B3A0DB5BF9C; Android35 arm64 emulator-5580. Per-case build identities distinguish executions.
+Status: **IN PROGRESS; QA INCOMPLETE; PRE-FIELD GATE NOT PASSED**. Baseline0098f942, build1.0.1(6120601); corrected Debug QA build1.0.1(6120606), base8175aeaa plus source fingerprintf71588f0. iPhone17Pro/iOS26.5 simulatorEE14940A-27AF-432E-92BA-4B3A0DB5BF9C; Android35 arm64 emulator-5580. Trusted TLS Debug build1.0.1(6120607) at5736aefa preserves403 runtime source hashes and the same fingerprint; backend transport changes to trusted TLS18867. Per-case build identities distinguish executions.
 
-Only the present execution is counted. Historical research/simulator receipts are context, not fresh passes. Software QA is separate from the32 research requirements and measurement accuracy. See [resumption evidence](RESUMPTION_VERIFICATION.md) for the latest executed scope. Evidence working directory: `/private/tmp/aetron-application-qa-evidence-20261206/`. Synthetic account/data only; no production deployment or production writes. Raw logs/trees and large JSON receipts are retained as gzip with original uncompressed hashes in evidence/manifest.json.
+Only the present execution is counted. Historical research/simulator receipts are context, not fresh passes. Software QA is separate from the32 research requirements and measurement accuracy. See [resumption evidence](RESUMPTION_VERIFICATION.md) and [completion execution](COMPLETION_EXECUTION.md) for the executed scope. Evidence working directory: `/private/tmp/aetron-application-qa-evidence-20261206/`. Synthetic account/data only; no production deployment or production writes. Raw logs/trees and large JSON receipts are retained as gzip with original uncompressed hashes in evidence/manifest.json.
 
-Lab execution: **135/273 applicable environment-case pairs**; **133/135 passed/executed**; failures2; blocked3; unexecuted138. NOT_SUPPORTED1. Physical cases are reported separately.
+Lab execution: **159/273 applicable environment-case pairs**; **157/159 passed/executed**; failures2; blocked1; unexecuted114. NOT_SUPPORTED1. Physical cases are reported separately.
 
 Only ios/android UI entries with action/tree/screenshot evidence are manual-style application tests. Host replay, SQL, HTTP and automated widget checks retain their separate layers. Native system-prompt acceptance may be performed by XCTest’s default interruption handler; the actual chosen button must be recorded.
 
@@ -15,33 +15,54 @@ Only ios/android UI entries with action/tree/screenshot evidence are manual-styl
 |AUTH-02|ios|PASS|AUTH-02-empty-validation|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
 |AUTH-02|android|PASS|AND-AUTH02-empty|Actual ADB UI interaction on Android35 arm64 emulator; screenshots/XML retained.|
 |AUTH-03|android|PASS|AND-AUTHBOUND0..2|Actual native UI interaction; invalid usernames rejected and wrong-password error settled before retry.|
+|AUTH-03|ios|PASS|FIN-IOS06..08|Actual short/email-shaped/invalid-character usernames rejected before authentication.|
 |AUTH-04|ios|PASS|AUTH-03-invalid-login|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
 |AUTH-04|android|PASS|AND-AUTHWRONG02-settled|Actual native UI interaction; invalid usernames rejected and wrong-password error settled before retry.|
 |AUTH-05|ios|PASS|ONB-01-welcome|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
 |AUTH-05|android|PASS|AND-AUTH03-signed-in|Actual ADB UI interaction on Android35 arm64 emulator; screenshots/XML retained.|
+|AUTH-06|ios|PASS|FIN-IOS10..12|Empty,weak and mismatched registration inputs rejected; no signup for invalid input.|
+|AUTH-06|android|PASS|FIN-AND07..09|Empty,weak and mismatched registration inputs rejected; no signup for invalid input.|
+|AUTH-07|ios|PASS|FIN-IOS10..12|Existing user1 registration rejected as already registered; original account/profile/workouts preserved.|
+|AUTH-07|android|PASS|FIN-AND07..09|Existing user1 registration rejected as already registered; original account/profile/workouts preserved.|
+|AUTH-08|ios|PASS|FIN-IOS19-current; FIN-new-registration-receipt.json|Real Supabase signup of disposable account reached onboarding; local QA autoconfirm is fixture-only.|
+|AUTH-08|android|PASS|FIN-AND11-registered-settled; FIN-new-registration-receipt.json|Real Supabase signup of disposable account reached onboarding; local QA autoconfirm is fixture-only.|
 |AUTH-12|ios|PASS|AUTH-UPDATE02..07; password-restore-verification.json||
+|AUTH-12|android|PASS|FIN-AND31..37|Disposable account: weak/mismatched inputs rejected, valid password update succeeded; after logout/process restart old password rejected and new password signed in. Original user1 password untouched.|
 |AUTH-13|ios|PASS|AUTH-LOGOUT05..06||
+|AUTH-13|android|PASS|FIN-AND02..04|Cancel retained the authenticated session before explicit logout.|
 |AUTH-14|ios|PASS|AUTH-LOGOUT07; AUTH-UPDATE07-relogin||
+|AUTH-14|android|PASS|FIN-AND34..37; FIN-profile-and-isolation-receipt.json|Disposable account logout, force-stop/relaunch remained signed out; fresh login returned its own saved profile and empty-workout Home. A→B→A saved-workout isolation remains DATA-06 scope.|
 |AUTH-15|ios|PASS|RESUME-IOS43..44; RESUME-IOS51..52; RESUME-backend-after.json|Actual Delete Account dialog opened and Cancel selected; own account and workouts retained after restart. Confirmed deletion of a disposable account remains a separate unexecuted case.|
 |AUTH-15|android|PASS|RESUME-AND45..48; RESUME-backend-after.json|Actual Delete Account dialog opened and Cancel selected; own account and workouts retained after restart. Confirmed deletion of a disposable account remains a separate unexecuted case.|
 |ONB-01|ios|PASS|ONB-01-welcome; ONB-02-welcome; ONB-03-welcome; ONB-04-welcome|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
+|ONB-01|android|PASS|FIN-AND11..15|All four distinct welcome pages observed, including Get started.|
+|ONB-02|android|PASS|FIN-AND12..16|Back restored page1, then later Back/Next and Skip reached athlete setup once.|
 |ONB-03|ios|PASS|ONB-07-empty-name-validation|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
+|ONB-03|android|PASS|FIN-AND17-name-empty|Empty name rejected with at-least2-character error.|
 |ONB-04|ios|PASS|ONB-08-profile-setup|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
+|ONB-04|android|PASS|FIN-AND18-profile-empty; FIN-AND20-profile-ready|Aetron QA Android accepted; biometric setup contains the entered name.|
 |ONB-05|ios|PASS|ONB-09-profile-validation|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
+|ONB-05|android|PASS|FIN-AND21-profile-required|Blank weight/height/age each reported as required.|
+|ONB-06|ios|PASS|FIN-IOS27..29; FIN-profile-and-isolation-receipt.json|Verified actual input29kg/99cm/9years and301kg/251cm/121years; all outside-bound values rejected. Valid70kg/170cm/30years then persisted.|
+|ONB-06|android|PASS|FIN-AND23..25; FIN-profile-and-isolation-receipt.json|Verified actual input29kg/99cm/9years and301kg/251cm/121years; all outside-bound values rejected. Valid70kg/170cm/30years then persisted.|
 |ONB-08|ios|PASS|HOME-01-empty; service.jsonl|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
+|ONB-08|android|PASS|FIN-AND25..29; FIN-profile-and-isolation-receipt.json|Male70kg/170cm/age30 saved; Home displays Aetron QA Android and backend matches.|
 |NAV-01|ios|PASS|HOME-01-empty|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
+|NAV-01|android|PASS|FIN-AND26-new-home|Fresh disposable account: weekly0.0km,0% and no recent activities; no original-owner records.|
 |NAV-02|ios|PASS|HOME-01-empty; HIST-01-empty; REC-01-activity; STATS-01-empty; PROF-01-overview|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
 |NAV-02|android|PASS|AND-HIST01-synced; AND-STATS01-week; AND-PROF01-overview; AND-REC01-activity; AND-PERM02-location-denied|Actual ADB UI interaction on Android35 arm64 emulator; screenshots/XML retained.|
 |NAV-04|ios|PASS|GOAL-01-open||
 |NAV-05|ios|PASS|ACH-01..03||
 |NAV-06|ios|PASS|NOTIF-20-current||
 |HIST-01|ios|PASS|HIST-01-empty|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
+|HIST-01|android|PASS|FIN-AND27-new-empty-history|Fresh disposable account History empty while original owner retains12workouts.|
 |HIST-02|ios|PASS|HIST-21-list; AND-HIST20..22|All implemented activity types observed; no claim every backend row immediately refreshes retained tabs.|
 |HIST-02|android|PASS|HIST-21-list; AND-HIST20..22|All implemented activity types observed; no claim every backend row immediately refreshes retained tabs.|
 |HIST-03|ios|PASS|HIST-21..24; LIGHT-05-history|All source implementation plus actual sport selections; screenshot and full merged accessibility labels inspected.|
 |HIST-03|android|PASS|AND-HIST20..22|Walking/Running/Cycling filters show3/2/5 workouts respectively; retained tab cache refresh scope.|
 |HIST-07|ios|PASS|HIST-DELETE01..02|Cancel retains same Running details.|
 |STATS-01|ios|PASS|STATS-01-empty|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
+|STATS-01|android|PASS|FIN-AND28-new-empty-stats|Fresh disposable account shows no workouts in this period.|
 |STATS-02|ios|PASS|RESUME-IOS25-stats-week; RESUME-IOS28-stats-telemetry; RESUME-stats-oracle.json|Single-day synthetic cohort:11 finalized sessions,1.752099232km→1.8km; exact elapsed1311753ms→21m51s;11workouts/ unavailable calories and Sunday chart agree. Multi-date period boundaries are not covered by this execution.|
 |STATS-03|ios|PASS|RESUME-IOS26-stats-month; RESUME-IOS28-stats-telemetry; RESUME-stats-oracle.json|Single-day synthetic cohort:11 finalized sessions,1.752099232km→1.8km; exact elapsed1311753ms→21m51s;11workouts/ unavailable calories and Sunday chart agree. Multi-date period boundaries are not covered by this execution.|
 |STATS-04|ios|PASS|RESUME-IOS27-stats-year; RESUME-IOS28-stats-telemetry; RESUME-stats-oracle.json|Single-day synthetic cohort:11 finalized sessions,1.752099232km→1.8km; exact elapsed1311753ms→21m51s;11workouts/ unavailable calories and Sunday chart agree. Multi-date period boundaries are not covered by this execution.|
@@ -56,8 +77,9 @@ Only ios/android UI entries with action/tree/screenshot evidence are manual-styl
 |PROF-05|ios|PASS|GOAL-05..06||
 |PROF-06|ios|PASS|ACH-01..03||
 |PROF-07|ios|PASS|SEC-UI01-security||
-|PROF-09|ios|BLOCKED|ENVIRONMENT_NOTES.md; AVATAR-AND65-storage-retry; HANDOFF-IOS-current|Android JPEG object upload/sign/fetch worked, but HTTP signed URL is rejected by the HTTPS-only avatar path parser, leaving DB avatar reference null. iOS full access reached picker only; no selection/upload completed. Resolve fixture/protocol support before calling end-to-end persistence passed.|
-|PROF-09|android|BLOCKED|ENVIRONMENT_NOTES.md; AVATAR-AND65-storage-retry; HANDOFF-IOS-current|Android JPEG object upload/sign/fetch worked, but HTTP signed URL is rejected by the HTTPS-only avatar path parser, leaving DB avatar reference null. iOS full access reached picker only; no selection/upload completed. Resolve fixture/protocol support before calling end-to-end persistence passed.|
+|PROF-07|android|PASS|FIN-AND30-security|Actual Security sheet exposes password, Google recovery and permanent deletion actions; external recovery success not inferred.|
+|PROF-09|ios|PASS|FIN-IOS37..42; FIN-ios-avatar-storage-custody.json|Actual native picker selected synthetic JPEG; application stored relative owner path through trusted TLS, signed/fetched JPEG200; avatar remains after settled upload and cold relaunch. No DB patch, HTTP policy exception or certificate override.|
+|PROF-09|android|PASS|FIN-AND47..49; FIN-android-avatar-storage-custody.json|Actual native picker selected synthetic JPEG; application stored relative owner path through trusted TLS, signed/fetched JPEG200; avatar remains after settled upload and cold relaunch. No DB patch, HTTP policy exception or certificate override.|
 |SET-01|ios|PASS|SET-01-light; SET-08-footer|Actual XCUI interaction; screenshots and trees retained. Scope limited to stated case.|
 |SET-01|android|PASS|AND-SET01-light|Actual ADB UI interaction on Android35 arm64 emulator; screenshots/XML retained.|
 |SET-02|ios|PASS|SET-20-theme-options; LIGHT-01..07||

@@ -1,5 +1,7 @@
 # Aetron QA — điểm bàn giao để tiếp tục
 
+> **Lượt chạy tiếp đang hoạt động:** xem `docs/qa/pre_field_20261206/COMPLETION_EXECUTION.md`. Đã thêm24 PASS sau checkpoint5736aef:159/273 đã chạy,157 PASS/2 FAIL/1 BLOCKED/113 NOT_TESTED;16 physical chưa chạy. Avatar đã PASS cả hai nền tảng qua trusted TLS Debug6120607,403 source hashes không đổi. QA tiếp tục, chưa hoàn tất; không dừng ở checkpoint. Gateway18767/TLS18867 và XCTest driver đang chạy; hai app đang ở disposable accounts riêng. Không dùng mô tả “đã dừng” lịch sử bên dưới làm trạng thái hiện tại. Private credentials/configs của disposable accounts nằm ở evidence root, không commit.
+
 > **Đã tiếp tục ngày2026-12-06 theo yêu cầu người dùng.** Đọc cập nhật mới nhất tại `docs/qa/pre_field_20261206/RESUMPTION_VERIFICATION.md` và cases.json. Đã bổ sung26 cặp PASS; hiện135/273 đã chạy,133 PASS/2 FAIL/3 BLOCKED/135 NOT_TESTED,1 NOT_SUPPORTED; còn138 cặp chưa thực thi/blocked và16 cặp physical chưa chạy. Runtime Debug6120606 và403 source hashes không đổi; QA vẫn IN PROGRESS/NOT READY. Avatar là HTTP fixture mismatch, không nới guard HTTPS.
 
 ## 0. Trạng thái mới sau lượt tiếp tục

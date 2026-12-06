@@ -1,0 +1,17 @@
+{
+  "platform": "android",
+  "owner": "f7801421-2b22-48e6-bd4a-c8aec92c0667",
+  "persisted_storage_path": "f7801421-2b22-48e6-bd4a-c8aec92c0667/avatar-1796547664657.jpg",
+  "sign_http": 200,
+  "fetch_http": 200,
+  "mime": "image/jpeg",
+  "image_format": "JPEG",
+  "image_size": [
+    256,
+    256
+  ],
+  "uploaded_sha256": "caa70780835fe3606abd13f80a3b4ee73f5efb19f099cb0a2ab4236edb39c21c",
+  "upload_selected_through_native_picker": true,
+  "profile_written_by_app_ui_only": true,
+  "tls_verification": "default native trust; no app certificate override"
+}

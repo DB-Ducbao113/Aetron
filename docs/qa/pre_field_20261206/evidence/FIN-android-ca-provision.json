@@ -1,0 +1,7 @@
+{
+  "android_root_store_certificate": "674cfa72.0",
+  "stock_certs_preserved": true,
+  "app_mount_namespace_sees_ca": true,
+  "default_dart_trust_policy_unchanged": true,
+  "verification_bypass": false
+}
