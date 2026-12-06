@@ -1235,6 +1235,12 @@
         "build": "1.0.1(6120609)",
         "evidence": "MAP04-IOS-full-map; HIST06-IOS-details-charts-splits",
         "note": "Saved Cycling full-route map with separated endpoints opens; later Details capture demonstrates return via Back. No claim that unsupported gaps are credited."
+      },
+      "android": {
+        "status": "PASS",
+        "build": "1.0.1(6120613), source 39cff1aa, APK SHA256 5294a5d570a0ae572e21d13b6571bcda462fd704a1ea899927c6436e3e2645fb, emulator-5580",
+        "evidence": "ANDW2-20261206-MAP04-positive-scoped-pass-receipt.json SHA256 e784387756d59ce2758ca4c90250ddefa581f5c64cd38677145625d6608aaf34; ANDW2-20261206-MAP04-native-isar-sanitized.json SHA256 2ece7dfb7c0aa0b6a167f7ba2bd0858d6b44f7b4c2c5362e80e13a1161c12a3b; ANDW2-20261206-MAP04-6120613-cycling2032-{fullmap,back-details}.png/xml",
+        "note": "Native saved Cycling20:32, positive real filtered route has three points in two segments [1,2], one drawable native polyline5.20m plus endpoint pins; full-map screenshot visually confirms blue segment, and Back native screenshot/XML confirms return to saved Details. Exact original Isar copied read-only SHA256 d8d467953076eb9928b091df6f0f242d4215e0096666cdb4ed3be9c5711e862a, routeMatchStatus not_requested, matched0, coverage valid/distance partialEstimate, raw GPS17. This PASS proves saved supported short-segment render and navigation only. The separate Running16:11 has 37 points/19 segments with just6.89m drawable and five gaps>2km, and must NOT be used to claim continuous route. No gap-credit, map matching, route-length accuracy or MAP-05 PASS."
       }
     }
   },
