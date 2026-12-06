@@ -1,0 +1,153 @@
+[
+  {
+    "dataset_id": "caramaschi",
+    "units": 203,
+    "designation": "EXPOSED_DEVELOPMENT",
+    "module": "outdoor",
+    "source_path": "caramaschi_dryad_2024/Data.zip",
+    "status": "READY_SCOPED_EXPOSED",
+    "reason": "Checksum, source schema, reference and unit roster verified",
+    "compatibility": "scoped_real_gps",
+    "source_hash": "6b99cfd72b4917ac38464186d6b0ce1ad11a6c9da2709602993d2f5d2bbcee63"
+  },
+  {
+    "dataset_id": "tu-wien-walking",
+    "units": 10,
+    "designation": "EXPOSED_DEVELOPMENT",
+    "module": "outdoor",
+    "source_path": "tu_wien_scientific",
+    "status": "READY_SCOPED_EXPOSED",
+    "reason": "Checksum, source schema, reference and unit roster verified",
+    "compatibility": "scoped_real_gps",
+    "source_hash": null
+  },
+  {
+    "dataset_id": "tu-wien-cycling",
+    "units": 14,
+    "designation": "EXPOSED_DEVELOPMENT",
+    "module": "outdoor",
+    "source_path": "tu_wien_scenarios_20261117/bike_fix_reference_source.zip",
+    "status": "READY_SCOPED_EXPOSED",
+    "reason": "Checksum, source schema, reference and unit roster verified",
+    "compatibility": "scoped_real_gps",
+    "source_hash": "f5d8e32d615ecda8f45fb5db8eed76dd5630803bb091f11b0a671851decd2238"
+  },
+  {
+    "dataset_id": "shl-running",
+    "units": 88,
+    "designation": "EXPOSED_DEVELOPMENT",
+    "module": "environment",
+    "source_path": "shl_2018/replay-manifest.json",
+    "status": "READY_SCOPED_EXPOSED",
+    "reason": "Checksum, source schema, reference and unit roster verified",
+    "compatibility": "observed_features_only_no_native_workout_stream",
+    "source_hash": null
+  },
+  {
+    "dataset_id": "ciod",
+    "units": 85,
+    "designation": "EXPOSED_DEVELOPMENT",
+    "module": "environment",
+    "source_path": "ciod/Data_Supporting_IOD_DL_MTSC_JIoT.csv",
+    "status": "READY_SCOPED_EXPOSED",
+    "reason": "Checksum, source schema, reference and unit roster verified",
+    "compatibility": "observed_features_only_no_native_workout_stream",
+    "source_hash": "46da63af4ee24190f7db0524a1ae3b8d685a11078548c8ece4489b1a751abfe1"
+  },
+  {
+    "dataset_id": "har-pmd",
+    "units": 52,
+    "designation": "EXPOSED_DEVELOPMENT",
+    "module": "environment",
+    "source_path": "har_pmd/public_iod_epochs.csv",
+    "status": "READY_SCOPED_EXPOSED",
+    "reason": "Checksum, source schema, reference and unit roster verified",
+    "compatibility": "observed_features_only_no_native_workout_stream",
+    "source_hash": "ca1b6f159d60dbf97dc39c032b1826420e2ca72a8d6563a18d0917441df50bd7"
+  },
+  {
+    "dataset_id": "advio",
+    "units": 8,
+    "designation": "EXPOSED_DEVELOPMENT",
+    "module": "environment",
+    "source_path": "advio/public_iod_epochs.csv",
+    "status": "READY_SCOPED_EXPOSED",
+    "reason": "Checksum, source schema, reference and unit roster verified",
+    "compatibility": "observed_features_only_no_native_workout_stream",
+    "source_hash": "0722119aa3de3ecd9a156b584bdc1b8c02923e612cb259de117eb9acdb0bdd6b"
+  },
+  {
+    "dataset_id": "oxford-wpd",
+    "units": 12,
+    "designation": "EXPOSED_DEVELOPMENT",
+    "module": "steps",
+    "source_path": "oxford_wpd_validation_20261118/validation",
+    "status": "READY_SCOPED_EXPOSED",
+    "reason": "Checksum, source schema, reference and unit roster verified",
+    "compatibility": "observed_features_only_no_native_workout_stream",
+    "source_hash": {
+      "README.md": "15a2622a92da852bced4ada952af4db8daa57f68be99b3a9396f458e67c84281",
+      "validation/README.md": "584692168aa6cefe95564eede44a154093b0105e5e3c21d1385baa8893ae68bd",
+      "validation/analysis.xlsx": "2611a0e6197d6a53e27ef2becb7893c30c917d02ab6a79a57467f1ca42a215b2",
+      "validation/user1_armband_1506423438471.csv": "b0ff1e5dd5329c7fb36ee8d11823aa1546d034d74dbeede2f6012244082eff2a",
+      "validation/user1_backpocket_1506422470497.csv": "8a7760343d85db1d67687e8e47b17d99291a05526d64f609395f20723eb181ac",
+      "validation/user1_bag_1506423095164.csv": "14210a6f20d42af4f12d8f8289ad5e28f06afc9f7b78ad449ba77713d3afa4b3",
+      "validation/user1_frontpocket_1506422223341.csv": "4a190a8c0ba02831cb5a9e65b4f7f3a811f0f6afb53fb11da1444eec78681728",
+      "validation/user1_hand_1506421989895.csv": "698a95734cf601f407a87abfb3bafe64b036f9b1f9a46dca35a918a49f46faa9",
+      "validation/user1_neckpouch_1506422851785.csv": "2c8d86aac8e6ec01192a8289e6c03a36f79866820ba02ca683c059517549bef7",
+      "validation/user2_armband_1506423383401.csv": "4c7b063e1b64baa73df2ca7fa7950e232580269a449f1b5ee3b1a0297dfcabbf",
+      "validation/user2_backpocket_1506422483834.csv": "8f318842e37f09e4c6c5c81eb6c66aa8fffac2dd6692b4f6f7a6f2cf12a74b8b",
+      "validation/user2_bag_1506422838474.csv": "0d45523da03a97ceb5a61dd639733e60ea9d86871beb37a08052b42fbd7b34aa",
+      "validation/user2_frontpocket_1506422217391.csv": "26806d56ddd9a7a35bccfe22ab3e3c0aaf1c9439f3eae4211cce0cc453201a0c",
+      "validation/user2_hand_1506421987098.csv": "59b82f0b2f52e0286ebd0957e3c96995c872c9326f12478d12cfdbf51dc6c360",
+      "validation/user2_neckpouch_1506423094931.csv": "6d0e3c72032d47783dbcc50f6807e0014d8cf790885dd12a1f6e16b971842449"
+    }
+  },
+  {
+    "dataset_id": "hervanta",
+    "units": 3,
+    "designation": "EXPOSED_DEVELOPMENT",
+    "module": "stationary",
+    "source_path": "grenier_hervanta_20261130/hervanta-selected.zip",
+    "status": "READY_SCOPED_EXPOSED",
+    "reason": "Checksum, source schema, reference and unit roster verified",
+    "compatibility": "observed_features_only_no_native_workout_stream",
+    "source_hash": null
+  },
+  {
+    "dataset_id": "fitrec-raw-prefix",
+    "name": "FITREC",
+    "units": 432,
+    "unit_type": "complete raw running records in bounded prefix",
+    "module": "coverage",
+    "status": "READY_SCOPED_EXPOSED",
+    "designation": "EXPOSED_DEVELOPMENT",
+    "independent_eligible": false,
+    "limitations": "First 8 MiB compressed raw prefix only (995 complete records, 432 Running); no complete gzip CRC or publisher hash. Raw speed missing on some records; its unit/origin is unverified. No accuracy, independent distance, native steps or timestamped scene truth. Operational input-availability/rejection diagnostics only; no GPS-to-GPS accuracy.",
+    "reason": "Selected source bytes match frozen manifest"
+  },
+  {
+    "dataset_id": "nantes-mixed",
+    "name": "TAMPERE_NANTES_2024",
+    "units": 1,
+    "unit_type": "selected original mixed Walking smartphone recording",
+    "module": "coverage",
+    "status": "READY_SCOPED_EXPOSED",
+    "designation": "EXPOSED_DEVELOPMENT",
+    "independent_eligible": false,
+    "limitations": "Selected S2/A1/Pixel7 acquired by HTTP range with ZIP member CRC; full 5.6GB archive not downloaded or MD5 verified. Android GPS and native counters present. No measured profile height/native distance, independent route length/count, per-epoch environment labels or timed crossings. Fallback/source behavior diagnostics only, not distance or transition accuracy.",
+    "reason": "Selected source bytes match frozen manifest"
+  },
+  {
+    "dataset_id": "uliss-existing",
+    "name": "ULISS_EXISTING",
+    "units": 6,
+    "unit_type": "existing observed NAV-PVT recordings",
+    "module": "coverage",
+    "status": "READY_SCOPED_EXPOSED",
+    "designation": "EXPOSED_DEVELOPMENT",
+    "independent_eligible": false,
+    "limitations": "Existing six ULISS recordings reused. No native phone counter or independent route/environment reference; observational GNSS availability and controlled interruption diagnostics only.",
+    "reason": "Selected source bytes match frozen manifest"
+  }
+]
