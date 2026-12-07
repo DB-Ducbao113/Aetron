@@ -4,6 +4,11 @@ Updated: 2026-12-07. Branch: `feat/workout-eligibility`; baseline `859a2e8d`.
 This report describes the local candidate only. No production migration,
 release, research worktree merge or production worker deployment occurred.
 
+**Historical baseline:** the subsequent isolated credit-integrity candidate
+supersedes the positive-evidence and contribution rules below. See
+[CREDIT_INTEGRITY_VERIFICATION.md](CREDIT_INTEGRITY_VERIFICATION.md) for
+the new contract, regression results, and current release decision.
+
 ## Contract and authority
 
 Recorded measurements (distance, duration, speed, calories, steps, route and

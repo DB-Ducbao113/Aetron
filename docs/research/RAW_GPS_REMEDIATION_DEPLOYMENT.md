@@ -27,19 +27,23 @@ outside Git and are not deployment artifacts. No evidence has been uploaded.
    independent review and target project. Resolve remaining eligibility
    review blockers; the raw-sync-only branch and combined eligibility branch
    are separate release candidates.
-   The combined candidate is explicitly blocked: the unchanged outdoor
-   eligibility policy can grant full recorded distance from limited GPS
-   corroboration. The tracked combined release hold stops mobile preflight
-   and backend deployment before contacting production. Remove it only after
-   separate authorization and review of the policy resolution and worker
-   compatibility. The raw-only candidate is not subject to this policy hold.
+   The original integration candidate remains blocked by the outdoor
+   eligibility credit defect. The separate credit-integrity fix candidate
+   addresses the defect with aligned accepted-edge evidence and a bound
+   contribution contract; see docs/eligibility/CREDIT_INTEGRITY_VERIFICATION.md.
+   Its release hold remains active. The tracked hold stops mobile preflight
+   and backend deployment before contacting production. Removing it requires
+   review of the final candidate, remaining validation gaps, worker
+   compatibility and release authorization. The raw-only candidate is not
+   subject to this policy hold.
 2. Securely snapshot the database and record migration ledger, worker versions
    and dispatcher state. Preserve all field-device databases and local
    originals. Ensure the rollback worker/version pair is compatible.
 3. For a raw-sync-only release, apply 202612070001 and 202612070004 without
    applying eligibility migrations. If combining eligibility, use ordered
-   migrations 001 metadata, 002 eligibility, 003 lifecycle, 004 identity RPC
-   from the tested integration branch. Do not apply the proposal SQL or mix
+   migrations 001 metadata, 002 eligibility, 003 lifecycle, 004 identity RPC,
+   then 005 credit contract from the credit-integrity fix candidate.
+   The original integration branch does not contain 005. Do not apply the proposal SQL or mix
    the original conflicting eligibility migration versions.
 4. For the combined release, pause dispatcher and drain active worker claims
    and signed HTTP requests before the lifecycle migration. Keep the dispatcher
@@ -91,6 +95,12 @@ is active can leave new workouts indefinitely pending. Do not resume the
 dispatcher with that mixed pair. Pause and drain, retain the new schema and
 preserve pending jobs; restore a compatible worker or use an independently
 reviewed forward correction. Never mark Pending/Unverified as Valid manually.
+After migration 005, the former worker's Valid decisions without the bound
+contract are rejected. Do not resume dispatch with that worker or roll back
+the constraint to permit unsupported credit. Old Valid rows without a
+compatible contract become Unverified without changes to their measurements.
+Older mobile binaries may not enforce per-metric permission; they are not
+an approved rollback target for combined eligibility credit.
 If a missing server eligibility contract is detected, the new app must fail
 closed rather than infer grandfathered credit for new remote records.
 
