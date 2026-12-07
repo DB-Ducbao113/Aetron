@@ -65,6 +65,15 @@ class GpsSmoothingService {
   final IGnssCorrectionEngine? _gnssCorrectionEngine;
   final bool enableGnssCorrection;
   final bool enableShadowMode;
+  final bool _p02BearingLedger;
+
+  /// The November bearing-based P02 candidate uses December's exclusive
+  /// distance ledger, not the historical save-time route recomputation.
+  bool get usesP02BearingLedger =>
+      _p02BearingLedger &&
+      algorithm == GpsFilterAlgorithm.ekf4State &&
+      enableGnssCorrection;
+
   late final _cartesian = InnovationAdaptiveKalmanFilter(
     enableIae: false,
     enableIgg3: false,
@@ -74,6 +83,7 @@ class GpsSmoothingService {
   final _running = AdaptiveIirRunningSpeed();
 
   bool get usesSelectedDistance =>
+      usesP02BearingLedger ||
       algorithm == GpsFilterAlgorithm.caramaschi1d ||
       algorithm == GpsFilterAlgorithm.adaptiveIirSpeed ||
       algorithm == GpsFilterAlgorithm.bicycleCausal ||
@@ -97,7 +107,9 @@ class GpsSmoothingService {
     IGnssCorrectionEngine? gnssCorrectionEngine,
     bool? enableGnssCorrection,
     bool? enableShadowMode,
-  }) : algorithm =
+    bool p02BearingLedger = false,
+  }) : _p02BearingLedger = p02BearingLedger,
+       algorithm =
            algorithm ??
            (kGpsFilterAlgoConfig.toLowerCase() == 'fixedalpha'
                ? GpsFilterAlgorithm.fixedAlpha
@@ -128,11 +140,29 @@ class GpsSmoothingService {
                  enableShadowMode ?? kEnableGnssCorrectionShadowMode,
            );
 
-  /// Owner-selected activity methods; comparator overrides remain explicit.
-  /// Research comparators remain selectable explicitly via [algorithm].
-  factory GpsSmoothingService.forActivity(String activityType) {
-    if (!kReleaseMode && const bool.hasEnvironment('FLOWFIT_GPS_FILTER_ALGO')) {
+  /// Refinement-branch candidate: P01 + P02 with coordinate bearing.
+  /// December's activity-specific defaults remain an explicit comparator.
+  factory GpsSmoothingService.forActivity(
+    String activityType, {
+    bool useDecemberBaseline = const bool.fromEnvironment(
+      'AETRON_USE_DECEMBER_GPS',
+    ),
+  }) {
+    if (!useDecemberBaseline &&
+        !kReleaseMode &&
+        const bool.hasEnvironment('FLOWFIT_GPS_FILTER_ALGO')) {
       return GpsSmoothingService();
+    }
+    if (!useDecemberBaseline &&
+        const ['walking', 'running', 'cycling'].contains(
+          activityType.toLowerCase(),
+        )) {
+      return GpsSmoothingService(
+        algorithm: GpsFilterAlgorithm.ekf4State,
+        enableGnssCorrection: true,
+        enableShadowMode: false,
+        p02BearingLedger: true,
+      );
     }
     return GpsSmoothingService(
       algorithm: switch (activityType.toLowerCase()) {
@@ -152,7 +182,11 @@ class GpsSmoothingService {
     GpsFilterAlgorithm.bicycleCausal =>
       'lissner_huber_causal_quality_subset_v1',
     GpsFilterAlgorithm.ekf4State =>
-      enableGnssCorrection ? 'aekf_4state' : 'ekf_4state',
+      usesP02BearingLedger
+          ? 'aekf_4state_p02_bearing_ledger_v1'
+          : enableGnssCorrection
+          ? 'aekf_4state'
+          : 'ekf_4state',
     GpsFilterAlgorithm.fixedAlpha => 'fixed_alpha',
     GpsFilterAlgorithm.acceptedGnss => 'accepted_gnss',
     GpsFilterAlgorithm.cartesianCv => 'cartesian_cv',
@@ -214,7 +248,7 @@ class GpsSmoothingService {
             acceptedPoint,
           );
     final isStationary =
-        !usesSelectedDistance &&
+        (!usesSelectedDistance || usesP02BearingLedger) &&
         previousAcceptedPoint != null &&
         gpsGapDurationSec <= 0 &&
         acceptedDelta <= _stationaryRadiusMeters(activityType) &&
@@ -236,7 +270,9 @@ class GpsSmoothingService {
       speedMs: speedMs,
       timeDeltaSec: timeDeltaSec,
       gpsGapDurationSec: gpsGapDurationSec,
-      sensorHeadingDeg: sensorHeadingDeg,
+      // Match the bearing-fallback arm rather than assuming native course
+      // accuracy; preserve native heading in the raw recording.
+      sensorHeadingDeg: usesP02BearingLedger ? null : sensorHeadingDeg,
       resetAnchor: resetAnchor,
       researchMotion: researchMotion,
     );

@@ -2327,7 +2327,9 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       previousAcceptedPoint: lastRoutePoint,
       previousSmoothedPoint: state.smoothedCurrentLatLng,
       lastSmoothedRoutePoint: lastSmoothedRoutePoint,
-      accuracyMeters: _gpsSmoothingService.usesSelectedDistance
+      accuracyMeters:
+          _gpsSmoothingService.usesSelectedDistance &&
+              !_gpsSmoothingService.usesP02BearingLedger
           ? position.accuracy
           : effectiveAccuracy,
       speedMs: position.speed,

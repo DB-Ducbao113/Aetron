@@ -26,14 +26,41 @@ void main() {
     expect(kEnableGpsQualityGateShadowMode, isFalse);
     expect(
       GpsSmoothingService.forActivity('walking').algorithmName,
+      const bool.fromEnvironment('AETRON_USE_DECEMBER_GPS')
+          ? 'caramaschi_1d_causal_adaptation_v1'
+          : 'aekf_4state_p02_bearing_ledger_v1',
+    );
+    expect(
+      GpsSmoothingService.forActivity(
+        'walking',
+        useDecemberBaseline: true,
+      ).algorithmName,
       'caramaschi_1d_causal_adaptation_v1',
     );
     expect(
       GpsSmoothingService.forActivity('running').algorithmName,
+      const bool.fromEnvironment('AETRON_USE_DECEMBER_GPS')
+          ? 'adaptive_iir_speed_butterworth_v1'
+          : 'aekf_4state_p02_bearing_ledger_v1',
+    );
+    expect(
+      GpsSmoothingService.forActivity(
+        'running',
+        useDecemberBaseline: true,
+      ).algorithmName,
       'adaptive_iir_speed_butterworth_v1',
     );
     expect(
       GpsSmoothingService.forActivity('cycling').algorithmName,
+      const bool.fromEnvironment('AETRON_USE_DECEMBER_GPS')
+          ? 'lissner_huber_causal_quality_subset_v1'
+          : 'aekf_4state_p02_bearing_ledger_v1',
+    );
+    expect(
+      GpsSmoothingService.forActivity(
+        'cycling',
+        useDecemberBaseline: true,
+      ).algorithmName,
       'lissner_huber_causal_quality_subset_v1',
     );
   });
