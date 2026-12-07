@@ -226,6 +226,15 @@ def exercise(owner_a, owner_b, service):
           where workout_id='{LATE}' and job_type='deterministic_finalize';
           update public.workout_sessions
           set achievement_eligibility_status='valid',
+              achievement_eligibility_evidence='{{
+                "credit_contract": {{
+                  "version": 1, "distance": true, "duration": false,
+                  "steps": false, "calories": false, "workout": true,
+                  "personal_records": false, "distance_km": 1.0,
+                  "duration_sec": null, "steps_count": null,
+                  "calories_kcal": null
+                }}
+              }}'::jsonb,
               achievement_decided_revision=achievement_raw_revision
           where id='{LATE}';""")
     rest("POST", endpoint, owner_a, [make_gps(LATE, 7, True)], expected=201,

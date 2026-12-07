@@ -134,7 +134,9 @@ select set_config('request.jwt.claim.sub', '', true);
 
 -- Service decisions can reverse on a later completed worker run.
 update public.workout_sessions set achievement_eligibility_status = 'valid',
-  achievement_eligibility_reasons = '["outdoor_steps_and_gps_supported"]'::jsonb
+  achievement_eligibility_reasons = '["outdoor_steps_and_gps_supported"]'::jsonb,
+  achievement_eligibility_evidence =
+    '{"credit_contract":{"version":1,"distance":true,"duration":false,"steps":false,"calories":false,"workout":true,"personal_records":false,"distance_km":1.1,"duration_sec":null,"steps_count":null,"calories_kcal":null}}'::jsonb
 where id = '20000000-0000-4000-8000-000000000001';
 update public.workout_sessions set achievement_eligibility_status = 'invalid',
   achievement_eligibility_reasons = '["confirmed_activity_contradiction"]'::jsonb
@@ -243,7 +245,8 @@ declare
     'achievement_eligibility_status', 'valid',
     'achievement_eligibility_version', 1,
     'achievement_eligibility_reasons', '["indoor_platform_steps_supported"]'::jsonb,
-    'achievement_eligibility_evidence', '{}'::jsonb,
+    'achievement_eligibility_evidence',
+    '{"credit_contract":{"version":1,"distance":true,"duration":true,"steps":true,"calories":false,"workout":true,"personal_records":true,"distance_km":2.5,"duration_sec":600,"steps_count":400,"calories_kcal":null}}'::jsonb,
     'segment_audits', '[{"segment_index":0,"started_at":"2026-12-07T10:00:00Z","ended_at":"2026-12-07T10:01:00Z","duration_sec":60,"distance_m":100,"avg_speed_kmh":6,"max_speed_kmh":7,"status":"valid","reason":"fixture","features":{}}]'::jsonb
   );
 begin
