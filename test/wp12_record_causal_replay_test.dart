@@ -204,6 +204,9 @@ void main() {
           var positionCount = 0;
           var stationaryFalseMeters = 0.0;
           var credited = 0;
+          var creditedGeometry = 0.0;
+          var ownedTruth = 0.0;
+          final intervals = (ledger['intervals'] as List).cast<_Row>();
           for (var i = 0; i < rows.length; i++) {
             final row = rows[i], event = scenario.events[i];
             final meters = (row['distance_m'] as num).toDouble();
@@ -221,6 +224,35 @@ void main() {
             }
             if (event['truth_speed'] == 0) stationaryFalseMeters += delta;
             if (delta > 0) credited++;
+            if (scenario.activity == 'Walking' && scenario.name == 'noise') {
+              if (delta > 0) {
+                final previous = rows[i - 1];
+                creditedGeometry += Geolocator.distanceBetween(
+                  previous['smoothed_lat'] as double,
+                  previous['smoothed_lon'] as double,
+                  row['smoothed_lat'] as double,
+                  row['smoothed_lon'] as double,
+                );
+              }
+              if (i > 0 && event['kind'] == 'gps') {
+                final previous = scenario.events[i - 1];
+                if (previous['kind'] == 'gps' &&
+                    intervals.any(
+                      (span) =>
+                          (previous['capture_ms'] as int) * 1000 >=
+                              (span['start_us'] as int) &&
+                          (event['capture_ms'] as int) * 1000 <=
+                              (span['end_us'] as int),
+                    )) {
+                  ownedTruth += Geolocator.distanceBetween(
+                    previous['truth_lat'] as double,
+                    previous['truth_lon'] as double,
+                    event['truth_lat'] as double,
+                    event['truth_lon'] as double,
+                  );
+                }
+              }
+            }
             final lat = row['smoothed_lat'] as double?,
                 lon = row['smoothed_lon'] as double?;
             if (lat != null && lon != null && event['truth_lat'] != null) {
@@ -239,6 +271,14 @@ void main() {
           if (scenario.name == 'stationary_drift') {
             expect(stationaryFalseMeters, 0);
           }
+          if (scenario.activity == 'Walking' && scenario.name == 'noise') {
+            // Reconcile the observed geometry with canonical accounting;
+            // never require a filter to hit the synthetic truth distance.
+            expect(
+              creditedGeometry,
+              closeTo(ledger['distance_m'] as num, 1e-7),
+            );
+          }
           syntheticResults.add({
             'scope':
                 'synthetic verification only; host fixture and framework included in timing/RSS',
@@ -255,6 +295,17 @@ void main() {
             'stationary_false_m': stationaryFalseMeters,
             'credited_events': credited,
             'raw_gps': rows.last['raw_gps'],
+            if (scenario.activity == 'Walking' && scenario.name == 'noise') ...{
+              'ledger_measured_ms': ledger['measured_ms'],
+              'owned_truth_m': ownedTruth,
+              'unowned_truth_m': scenario.referenceMeters - ownedTruth,
+              'credited_geometry_m': creditedGeometry,
+              'geometry_minus_owned_truth_m': creditedGeometry - ownedTruth,
+            },
+            if (Platform.environment['AETRON_PREFIELD_TRACE'] == 'true')
+              'record_trace': run,
+            if (Platform.environment['AETRON_PREFIELD_TRACE'] == 'true')
+              'input_events': scenario.events,
             'host_replay_us': started.elapsedMicroseconds,
             'rss_delta_bytes': ProcessInfo.currentRss - rssBefore,
             'repeat_consistent': true,
@@ -2126,6 +2177,9 @@ Future<_Row> _replay(
         'smoothed_lat': state.smoothedCurrentLatLng?.latitude,
         'smoothed_lon': state.smoothedCurrentLatLng?.longitude,
         'route_points_in_state': state.routePoints.length,
+        if (Platform.environment['AETRON_PREFIELD_TRACE'] == 'true') ...{
+          'stationary_by_gps': state.isStationaryByGps,
+        },
         'iod_snapshot_receipt_ms': snapshot?.timestamp
             .difference(origin)
             .inMilliseconds,
