@@ -10,6 +10,7 @@ import {
 } from "../_shared/measurement_coverage_contract.ts";
 import { MAX_WORKOUT_CALORIES_KCAL } from "../_shared/security.ts";
 import { validateAdaptiveCanonical } from "./adaptive_canonical_contract.ts";
+import { assessAchievementEligibility } from "./achievement_eligibility_policy.ts";
 
 type WorkoutRow = {
   id: string;
@@ -203,23 +204,18 @@ async function handleRequest(req: Request): Promise<Response> {
     );
     if (incompleteReason) {
       const exhausted = Number(job.attempt_count ?? 0) + 1 >= MAX_ATTEMPTS;
-      const { error } = await supabase.from("workout_processing_jobs")
-        .update({
-          status: exhausted ? "failed" : "queued",
-          started_at: null,
-          finished_at: exhausted ? new Date().toISOString() : null,
-          error_message: incompleteReason,
-        })
-        .eq("id", job.id).eq("status", "running");
-      if (error) throw error;
       if (exhausted) {
+        // Record the specific missing-evidence reason before the job's terminal
+        // failure trigger can apply the generic retry-exhaustion fallback.
         const { error: eligibilityError } = await supabase
           .from("workout_sessions")
           .update({
             achievement_eligibility_status: "unverified",
+            achievement_eligibility_version: 1,
             achievement_eligibility_reasons: [incompleteReason],
             achievement_eligibility_evidence: {
               source: JOB_TYPE,
+              job_id: job.id,
               raw_gps_point_count: rawGpsPoints.length,
               raw_step_interval_count: rawStepIntervals.length,
             },
@@ -229,6 +225,15 @@ async function handleRequest(req: Request): Promise<Response> {
           .eq("achievement_eligibility_status", "pending");
         if (eligibilityError) throw eligibilityError;
       }
+      const { error } = await supabase.from("workout_processing_jobs")
+        .update({
+          status: exhausted ? "failed" : "queued",
+          started_at: null,
+          finished_at: exhausted ? new Date().toISOString() : null,
+          error_message: incompleteReason,
+        })
+        .eq("id", job.id).eq("status", "running");
+      if (error) throw error;
       return json({
         status: exhausted ? "failed" : "deferred",
         reason: incompleteReason,
@@ -254,7 +259,46 @@ async function handleRequest(req: Request): Promise<Response> {
       metrics.logSummary,
     );
     // Publish finalized status only after dependent audit evidence exists.
-    await persistMetrics(supabase, workout.id, metrics);
+    const claim = objectRecord(workout.client_research_result_json);
+    const claimAudit = objectRecord(claim?.audit);
+    const coverage = objectRecord(metrics.routeMatchMetricsJson.coverage);
+    const reconciliation = objectRecord(
+      metrics.routeMatchMetricsJson.client_scientific_reconciliation,
+    );
+    // The adaptive canonical path preserves the original measured result and
+    // intentionally emits no segment audits. Perform a separate, read-only GPS
+    // corroboration pass for eligibility; never substitute its distance into
+    // the saved workout measurement.
+    const independentGps = metrics.segmentAudits.length === 0 &&
+        rawGpsPoints.length >= 2
+      ? processRawGpsPoints(rawGpsPoints, workout.activity_type)
+      : null;
+    const eligibility = assessAchievementEligibility({
+      activityType: workout.activity_type,
+      mode: workout.mode,
+      startedAt: workout.started_at,
+      endedAt: workout.ended_at,
+      recordedDistanceKm: metrics.distanceKm,
+      rawGpsCount: rawGpsPoints.length,
+      rawSteps: rawStepIntervals,
+      segments: independentGps?.segmentAudits ?? metrics.segmentAudits,
+      measurementCoverage: coverage,
+      droppedSegmentCount: Number(
+        metrics.routeMatchMetricsJson.dropped_segment_count ??
+          independentGps?.droppedSegmentCount ?? 0,
+      ),
+      rawGpsExpectedCount: typeof claimAudit?.raw_gps_fix_count === "number"
+        ? claimAudit.raw_gps_fix_count
+        : null,
+      rawStepExpectedCount: typeof claim?.steps === "number"
+        ? claim.steps
+        : null,
+      scientificReconciliation: reconciliation,
+    });
+    await persistMetrics(supabase, workout.id, metrics, {
+      ...eligibility,
+      evidence: { ...eligibility.evidence, source: JOB_TYPE, job_id: job.id },
+    });
     await completeJob(supabase, job.id);
 
     return json({
@@ -431,6 +475,7 @@ async function persistMetrics(
   supabase: SupabaseAdminClient,
   workoutId: string,
   metrics: CanonicalMetrics,
+  eligibility: ReturnType<typeof assessAchievementEligibility>,
 ) {
   const update: Record<string, unknown> = {
     duration_sec: metrics.durationSec,
@@ -443,6 +488,11 @@ async function persistMetrics(
     processing_status: "client_finalized",
     data_quality_score: metrics.dataQualityScore,
     metrics_version: METRICS_VERSION,
+    achievement_eligibility_status: eligibility.status,
+    achievement_eligibility_version: eligibility.version,
+    achievement_eligibility_reasons: eligibility.reasons,
+    achievement_eligibility_evidence: eligibility.evidence,
+    achievement_eligibility_decided_at: new Date().toISOString(),
   };
   // Never clobber a client live-snapshot route with an empty recompute:
   // route fields are only written when this run actually produced a route.
@@ -462,26 +512,6 @@ async function persistMetrics(
     .update(update)
     .eq("id", workoutId);
   if (error) throw error;
-  // Completion of metric reconciliation alone cannot prove activity identity.
-  // Keep pre-migration legacy awards untouched; newly processed sessions remain
-  // ineligible until an independently evaluated, server-issued valid decision.
-  const { error: eligibilityError } = await supabase
-    .from("workout_sessions")
-    .update({
-      achievement_eligibility_status: "unverified",
-      achievement_eligibility_reasons: [
-        "independent_activity_evidence_unavailable",
-      ],
-      achievement_eligibility_evidence: {
-        source: JOB_TYPE,
-        measurement_quality_status:
-          metrics.routeMatchMetricsJson.workout_validity_status ?? "unknown",
-      },
-      achievement_eligibility_decided_at: new Date().toISOString(),
-    })
-    .eq("id", workoutId)
-    .eq("achievement_eligibility_status", "pending");
-  if (eligibilityError) throw eligibilityError;
 }
 
 async function insertLog(

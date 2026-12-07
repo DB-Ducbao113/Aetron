@@ -30,6 +30,16 @@ alter table public.workout_sessions
 create or replace function public.guard_workout_achievement_eligibility()
 returns trigger language plpgsql set search_path = '' as $$
 begin
+  if tg_op = 'UPDATE' and old.achievement_eligibility_status = 'legacy' then
+    -- The worker may still reconcile metrics for historical sessions, but the
+    -- pre-migration grandfather credit remains protected independently.
+    new.achievement_eligibility_status := old.achievement_eligibility_status;
+    new.achievement_eligibility_version := old.achievement_eligibility_version;
+    new.achievement_eligibility_reasons := old.achievement_eligibility_reasons;
+    new.achievement_eligibility_evidence := old.achievement_eligibility_evidence;
+    new.achievement_eligibility_decided_at := old.achievement_eligibility_decided_at;
+    return new;
+  end if;
   if auth.role() = 'authenticated' then
     if tg_op = 'INSERT' then
       if new.achievement_eligibility_status is distinct from 'pending' or
