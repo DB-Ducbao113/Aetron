@@ -116,6 +116,12 @@ final gpsSmoothingFactoryProvider =
       (ref) => GpsSmoothingService.forActivity,
     );
 
+// Opt-in only: field/replay callers supply an explicit uncalibrated policy.
+// Null keeps the 759781f9 production behavior until device validation exists.
+final experimentalMotionPolicyProvider = Provider<ExperimentalMotionPolicy?>(
+  (ref) => null,
+);
+
 final workoutSessionProvider =
     StateNotifierProvider.autoDispose<
       WorkoutSessionNotifier,
@@ -153,7 +159,9 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
   StreamSubscription<Position>? _locationSub;
   StreamSubscription<dynamic>? _stepSub;
   StreamSubscription<MotionSensorObservation>? _motionSub;
-  final _stepMotionGate = StepMotionGate();
+  late final _stepMotionGate = StepMotionGate(
+    experimentalPolicy: _ref.read(experimentalMotionPolicyProvider),
+  );
   DateTime? _lastMotionCapture;
 
   bool _hasGpsMotionSupport(DateTime start, DateTime end) {
@@ -167,8 +175,46 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
   }
 
   Map<String, Object?> get _motionValidationSnapshot {
-    _stepMotionGate.reconcileGpsSupport(_hasGpsMotionSupport);
+    if (_stepMotionGate.experimentalPolicy == null) {
+      _stepMotionGate.reconcileGpsSupport(_hasGpsMotionSupport);
+    }
     return _stepMotionGate.validationSnapshot;
+  }
+
+  void _refreshExperimentalMotion({bool finish = false}) {
+    if (_stepMotionGate.experimentalPolicy == null ||
+        state.status != RecordingState.active) {
+      return;
+    }
+    _stepMotionGate.resolvePending(
+      _clock.now(),
+      gpsSupports: _hasGpsMotionSupport,
+    );
+    if (finish) _stepMotionGate.finishPending();
+    final accepted = _stepMotionGate.acceptedSteps;
+    final delta = accepted - state.stepCount;
+    if (delta > 0) {
+      state = state.copyWith(stepCount: accepted);
+      _lastStepTime = _clock.now();
+      _environmentController.addStepDelta(delta, now: _clock.now());
+      _ref.read(iodControllerProvider.notifier).onStepDelta(delta);
+    }
+    final ledger = _distanceLedger;
+    final origin = state.startedAt;
+    if (ledger == null || origin == null) return;
+    final credits = _nativeDistanceAuthority.drainValidated(
+      gate: _stepMotionGate,
+      ledger: ledger,
+      origin: origin,
+      receivedAt: _clock.now(),
+    );
+    for (final credit in credits) {
+      if (credit.meters > 0) _lastStepTime = _clock.now();
+      _applyIndoorNativeDistance(
+        credit.meters,
+        usedNativeDistance: credit.nativeDistance,
+      );
+    }
   }
 
   // Timers
@@ -887,6 +933,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
         return;
       }
     }
+    _refreshExperimentalMotion(finish: true);
     _allowOfflineReconstruction = false;
     _flushRouteBufferToState(force: true);
     _stopwatch.stop();
@@ -1002,6 +1049,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
             .flushPendingWalkingSteps();
         if (pendingSteps != null) await pendingSteps;
       }
+      if (_frozenStopState == null) _refreshExperimentalMotion(finish: true);
       _persistence.seal();
       if (_frozenStopState == null) {
         _stopwatch.stop();
@@ -2116,6 +2164,10 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
           capturedAt != null &&
           _hasGpsMotionSupport(motionStart, capturedAt),
     );
+    if (_stepMotionGate.experimentalPolicy != null) {
+      _onExperimentalNativeUpdate(update, motionResult);
+      return;
+    }
     if (motionResult.decision == MotionDecision.rejected || excessiveDistance) {
       _nativeDistanceAuthority.reset();
       if (excessiveDistance && intervalEnd != null && state.startedAt != null) {
@@ -2232,6 +2284,50 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     }
   }
 
+  void _onExperimentalNativeUpdate(
+    WorkoutStepUpdate update,
+    MotionValidationResult result,
+  ) {
+    if (result.decision == MotionDecision.rejected) {
+      _refreshExperimentalMotion(finish: true);
+      _nativeDistanceAuthority.reset();
+      state = state.copyWith(currentCadenceSpm: 0, avgCadenceSpm: 0);
+      return;
+    }
+    // Native cadence can parameterize the existing Running estimate; it is
+    // never independent locomotion proof and uncertain metres are held below.
+    state = state.copyWith(
+      currentCadenceSpm: update.isCadenceAvailable
+          ? update.currentCadenceSpm
+          : 0,
+    );
+    _refreshExperimentalMotion();
+    _reconcileDistanceSource();
+    final distance = _nativeDistanceAuthority.accept(
+      update,
+      lane: state.recordingSource,
+      activityType: state.activityType,
+      active: true,
+      receivedAt: _clock.now(),
+      metersPerStep: _pedestrianStepMeters,
+    );
+    final start = _nativeDistanceAuthority.acceptedStart;
+    final ledger = _distanceLedger;
+    if (distance != null &&
+        start != null &&
+        ledger != null &&
+        update.capturedAt != null) {
+      _nativeDistanceAuthority.deferDistance(
+        capture: update.capturedAt!,
+        start: start,
+        end: update.capturedAt!,
+        meters: distance,
+        generation: ledger.generation,
+      );
+    }
+    _refreshExperimentalMotion();
+  }
+
   bool get _usesOakTiming =>
       state.activityType.toLowerCase() == 'walking' &&
       (_stepSource == StepSensorSource.forestOak ||
@@ -2326,13 +2422,17 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
 
   // Indoor distance
 
-  void _applyIndoorNativeDistance(double nativeDistanceMeters) {
+  void _applyIndoorNativeDistance(
+    double nativeDistanceMeters, {
+    bool? usedNativeDistance,
+  }) {
     _allowOfflineReconstruction = false;
     if (nativeDistanceMeters > 0) {
       final platform = _stepSource == StepSensorSource.iosCoreMotion
           ? 'ios'
           : 'android';
-      final source = _nativeDistanceAuthority.usedNativeDistance
+      final source =
+          (usedNativeDistance ?? _nativeDistanceAuthority.usedNativeDistance)
           ? 'ios_core_motion_device_estimate'
           : state.activityType.toLowerCase() == 'walking'
           ? '${platform}_pratama_population_estimate'
@@ -2789,6 +2889,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     _uiTicker?.cancel();
     _uiTicker = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
+      _refreshExperimentalMotion();
       final elapsedSec = _stopwatch.elapsed.inSeconds;
       var liveSpeedKmh = state.speedKmh;
       var isAutoPaused = state.isAutoPaused;
@@ -3044,6 +3145,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       return;
     }
 
+    _refreshExperimentalMotion();
     try {
       final isPauseSnapshot = state.status == RecordingState.paused;
       final userId = _recordingOwnerId ??=

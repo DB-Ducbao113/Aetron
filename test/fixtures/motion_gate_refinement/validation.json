@@ -1,0 +1,91 @@
+{
+  "recorded_at_utc": "2026-12-07T14:33:21.953078+00:00",
+  "branch": "research/final-refinement",
+  "implementation_core_commit": "80f3e88e84b39dab92de5e4d2b0e38efcf632601",
+  "integration_and_evidence_commit": "commit containing this manifest",
+  "baseline_commit": "759781f982daab40d2cbdbc60d5ae122b29e0315",
+  "raw_audit_commit": "5a5e8fc4618285a5b61bc519dba8f3788f46546c",
+  "provenance": "synthetic_only",
+  "recorded_phone_trials": 0,
+  "host": "Apple M5, macOS arm64",
+  "flutter": "3.47.1",
+  "dart": "3.13.1",
+  "default_experimental_policy": null,
+  "checks": [
+    {
+      "command": "flutter test test/motion_gate_refinement_test.dart test/motion_gate_refinement_ablation_test.dart test/motion_gate_record_integration_test.dart test/motion_validation_test.dart test/motion_gate_ablation_test.dart test/stationary_step_gating_test.dart test/workout_motion_accounting_test.dart test/adaptive_distance_ledger_test.dart test/adaptive_distance_accounting_test.dart test/adaptive_native_distance_test.dart test/adaptive_native_selection_test.dart test/adaptive_source_arbiter_test.dart test/adaptive_canonical_integration_test.dart test/step_tracking_lifecycle_validation_test.dart test/step_sensor_robustness_test.dart test/step_counting_and_cadence_test.dart test/workout_sensor_controller_acquisition_test.dart test/iod_native_sensor_lifecycle_test.dart test/recording_durability_test.dart test/raw_tracking_upload_lifecycle_test.dart test/workout_recording_architecture_test.dart test/record_permission_scope_test.dart test/kinetic_live_recording_test.dart test/workout_details_after_record_test.dart test/workout_appears_after_record_test.dart test/ios_multisensor_iod_test.dart --reporter expanded",
+      "scope": "workspace; before final finite-feature guard",
+      "passed": 185,
+      "failed": 0,
+      "exit_code": 0
+    },
+    {
+      "command": "flutter test test/motion_gate_refinement_test.dart test/motion_gate_record_integration_test.dart --reporter expanded",
+      "scope": "workspace; final finite-feature guard",
+      "passed": 11,
+      "failed": 0,
+      "exit_code": 0
+    },
+    {
+      "command": "flutter test --no-pub test/motion_gate_refinement_test.dart test/motion_gate_refinement_ablation_test.dart test/motion_gate_record_integration_test.dart test/motion_validation_test.dart test/motion_gate_ablation_test.dart test/workout_motion_accounting_test.dart test/adaptive_canonical_integration_test.dart test/adaptive_distance_ledger_test.dart --reporter expanded",
+      "scope": "isolated HEAD plus task-only index snapshot; excludes unrelated dirty GPS files",
+      "passed": 55,
+      "failed": 0,
+      "exit_code": 0
+    },
+    {
+      "command": "AETRON_MOTION_REFINEMENT_OUTPUT=/tmp/aetron-motion-refinement/final-comparison.json flutter test test/motion_gate_refinement_ablation_test.dart --reporter expanded",
+      "passed": 4,
+      "failed": 0,
+      "scope": "workspace; final paired synthetic measurements",
+      "exit_code": 0
+    },
+    {
+      "command": "deno test --allow-read --allow-env backend/supabase/functions/deterministic-finalize-worker/adaptive_canonical_test.ts backend/supabase/functions/deterministic-finalize-worker/index_test.ts",
+      "passed": 89,
+      "failed": 0,
+      "exit_code": 0
+    },
+    {
+      "command": "dart analyze lib test",
+      "scope": "workspace and isolated source snapshot",
+      "result": "No issues found",
+      "exit_code": 0
+    },
+    {
+      "command": "flutter build bundle --debug --no-pub",
+      "scope": "isolated source snapshot",
+      "exit_code": 0,
+      "kernel_blob_bytes": 94097360
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0
+    }
+  ],
+  "artifacts": {
+    "test/fixtures/motion_gate_audit/ablation.json.raw.json.gz": {
+      "sha256": "b034387c67eda165342a5ba3980ee3bd773f9c85d3121740ec133ad7eab6fae6",
+      "bytes": 32369
+    },
+    "test/fixtures/motion_gate_refinement/comparison.json.gz": {
+      "sha256": "8e8bd4d40bff6c63c462672b72bd7c5bc5b3792c51695ec697a7dcd2c0b7c977",
+      "bytes": 8392
+    },
+    "test/fixtures/motion_gate_refinement/controls.raw.json.gz": {
+      "sha256": "37209992a09aa25745f23a903f2cf6a194c51cfa63e89b23375e33b0b070f7e5",
+      "bytes": 3678
+    }
+  },
+  "setup_and_diagnostics": [
+    "Initial isolated snapshot checks lacked fonts and tooling; corrected snapshot inputs, then reran successfully. No source fix for setup failures.",
+    "Workspace static analysis initially reported style/null-assertion diagnostics in task changes; corrected, then reran clean.",
+    "Widget regressions emitted external ArcGIS HTTP 400 tile errors without failing tests."
+  ],
+  "limitations": [
+    "No hardware acquisition, native OS pedometer accuracy, mobile battery/CPU or physical anti-shake trial was measured.",
+    "Rhythmic stationary shaking and monotonic ramp retain 12/12 supplied false counts and 8.4 metres in refined synthetic traces.",
+    "Experimental noise budgets are uncalibrated. Missing/ambiguous measurements remain uncertain and receive no experimental estimated distance.",
+    "Rejection reanchors native distance and may lose legitimate next-batch metres; no invented bridging or count partitioning."
+  ]
+}
