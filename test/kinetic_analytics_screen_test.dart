@@ -351,6 +351,29 @@ void main() {
   });
 
   group('Kinetic Key Telemetry Bento Tests', () {
+    testWidgets(
+      'distance and session credit survive unavailable calories and time',
+      (tester) async {
+        final session = mockWorkouts[1].copyWith(
+          routeMatchMetricsJson:
+              '{"achievement_eligibility":{"version":1,"authority":"server","status":"valid","evidence":{"credit_contract":{"version":1,"distance":true,"duration":false,"steps":false,"calories":false,"workout":true,"personal_records":false,"distance_km":5.2,"duration_sec":null,"steps_count":null,"calories_kcal":null}}}}',
+        );
+        await tester.pumpWidget(
+          buildTestable(
+            KineticKeyTelemetryBento(
+              workouts: [session],
+              useMetricUnits: true,
+              isVi: true,
+            ),
+          ),
+        );
+        expect(find.text('5.2'), findsOneWidget);
+        expect(find.text('1'), findsOneWidget);
+        expect(find.text('310'), findsNothing);
+        expect(find.text('00:00'), findsOneWidget);
+      },
+    );
+
     testWidgets('renders 4 endurance telemetry cards correctly', (
       tester,
     ) async {

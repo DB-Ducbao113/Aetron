@@ -82,6 +82,96 @@ void main() {
       );
     });
 
+    test(
+      'pace credit uses bound duration even when coverage claims less time',
+      () {
+        final now = DateTime.utc(2026, 12, 7);
+        final session = WorkoutSession(
+          id: 'pace-bound',
+          userId: 'u1',
+          activityType: 'running',
+          startedAt: now,
+          endedAt: now.add(const Duration(minutes: 30)),
+          createdAt: now,
+          durationSec: 1800,
+          distanceKm: 3,
+          steps: 3000,
+          avgSpeedKmh: 18,
+          caloriesKcal: 100,
+          mode: 'outdoor',
+          routeMatchMetricsJson: jsonEncode({
+            'achievement_eligibility': {
+              'version': 1,
+              'authority': 'server',
+              'status': 'valid',
+              'evidence': {
+                'credit_contract': {
+                  'version': 1,
+                  'distance': true,
+                  'duration': true,
+                  'steps': false,
+                  'calories': false,
+                  'workout': true,
+                  'personal_records': true,
+                  'distance_km': 3,
+                  'duration_sec': 1800,
+                  'steps_count': null,
+                  'calories_kcal': null,
+                },
+              },
+            },
+            'coverage': {
+              'coverage_version': 1,
+              'elapsed_active_ms': 600000,
+              'manual_paused_ms': 0,
+              'supported_moving_ms': 600000,
+              'confirmed_stationary_ms': 0,
+              'unknown_active_ms': 0,
+              'coverage_completeness': 'complete_positive',
+              'moving_availability': 'complete',
+              'moving_support_sources': ['gps_accepted_edge_ticks'],
+              'stationary_evidence_basis': 'none',
+              'clock_basis': {
+                'elapsed_clock': 'monotonic_stopwatch',
+                'capture_clock_mapping': 'compatible_utc_wall',
+                'wall_clock_reversal_observed': false,
+              },
+              'distance_time_alignment': 'aligned_gps_edges',
+              'metric_availability': {
+                'distance': 'available',
+                'avg_speed': 'available',
+                'avg_pace': 'available',
+                'moving_speed': 'available',
+                'moving_pace': 'available',
+                'cadence': 'available',
+                'calories': 'unavailable',
+                'max_speed': 'unavailable',
+              },
+              'weight_kg_used': null,
+              'weight_provenance': 'unavailable',
+              'energy_basis': 'unavailable',
+              'met_code_used': null,
+              'met_value_used': null,
+            },
+          }),
+        );
+        final badges = AchievementEvaluator.evaluateAchievements(
+          workouts: [session],
+          currentStreak: 1,
+          longestStreak: 1,
+          totalDistanceKm: 3,
+        );
+        expect(
+          badges.firstWhere((b) => b.id == 'first_signal').isUnlocked,
+          isTrue,
+        );
+        expect(
+          badges.firstWhere((b) => b.id == 'pace_breaker').isUnlocked,
+          isFalse,
+        );
+      },
+    );
+
     test('1 workout unlocks First Signal badge', () {
       final now = DateTime.now();
       final workout = WorkoutSession(

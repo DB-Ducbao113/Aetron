@@ -22,7 +22,6 @@ class KineticActivityMixBento extends StatelessWidget {
     final colors = context.kinetic;
     final credited = WorkoutEligibility.creditedForMetrics(workouts, [
       FitnessCreditMetric.distance,
-      FitnessCreditMetric.duration,
       FitnessCreditMetric.workout,
     ]);
 
@@ -30,14 +29,16 @@ class KineticActivityMixBento extends StatelessWidget {
     double cyclingKm = 0.0;
     double runningKm = 0.0;
     double walkingKm = 0.0;
-    int totalActiveMs = 0;
+    final totalActiveSec = WorkoutEligibility.credited(
+      workouts,
+      metric: FitnessCreditMetric.duration,
+    ).fold<int>(0, (sum, w) => sum + w.durationSec);
 
     int cyclingSessions = 0;
     int runningSessions = 0;
     int walkingSessions = 0;
 
     for (final w in credited) {
-      totalActiveMs += w.elapsedActiveMs;
       switch (w.activityType.toLowerCase()) {
         case 'cycling':
           cyclingKm += w.distanceKm;
@@ -74,11 +75,8 @@ class KineticActivityMixBento extends StatelessWidget {
         ? walkingKm
         : WorkoutFormatters.kmToMi(walkingKm);
 
-    final durationFormatted =
-        (totalActiveMs ~/ Duration.millisecondsPerSecond) > 0
-        ? WorkoutFormatters.formatDurationFromSeconds(
-            (totalActiveMs ~/ Duration.millisecondsPerSecond),
-          )
+    final durationFormatted = totalActiveSec > 0
+        ? WorkoutFormatters.formatDurationFromSeconds(totalActiveSec)
         : '00:00';
 
     return KineticCard(

@@ -99,29 +99,13 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
                           FitnessCreditMetric.distance,
                           FitnessCreditMetric.workout,
                         ]);
-                    final telemetry =
-                        WorkoutEligibility.creditedForMetrics(workouts, [
-                          FitnessCreditMetric.distance,
-                          FitnessCreditMetric.duration,
-                          FitnessCreditMetric.calories,
-                          FitnessCreditMetric.workout,
-                        ]);
-                    final distanceAndDuration =
-                        WorkoutEligibility.creditedForMetrics(workouts, [
-                          FitnessCreditMetric.distance,
-                          FitnessCreditMetric.duration,
-                          FitnessCreditMetric.workout,
-                        ]);
                     final filtered = _filterWorkouts(
                       distanceAndWorkout,
                       period,
                     );
-                    final telemetryFiltered = _filterWorkouts(
-                      telemetry,
-                      period,
-                    );
+                    final telemetryFiltered = _filterWorkouts(workouts, period);
                     final mixFiltered = _filterWorkouts(
-                      distanceAndDuration,
+                      distanceAndWorkout,
                       period,
                     );
                     final comparison = _calculateComparison(

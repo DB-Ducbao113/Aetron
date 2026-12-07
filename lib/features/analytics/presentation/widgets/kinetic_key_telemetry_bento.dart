@@ -21,21 +21,21 @@ class KineticKeyTelemetryBento extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.kinetic;
-    final credited = WorkoutEligibility.creditedForMetrics(workouts, [
-      FitnessCreditMetric.distance,
-      FitnessCreditMetric.duration,
-      FitnessCreditMetric.calories,
-      FitnessCreditMetric.workout,
-    ]);
-
-    // Aggregate statistics
-    double totalDistKm = 0.0;
-    int totalDurationMs = 0;
-    int? totalCalories = 0;
-
-    for (final w in credited) {
-      totalDistKm += w.distanceKm;
-      totalDurationMs += w.elapsedActiveMs;
+    final credited = WorkoutEligibility.credited(workouts);
+    final totalDistKm = WorkoutEligibility.credited(
+      workouts,
+      metric: FitnessCreditMetric.distance,
+    ).fold<double>(0, (sum, w) => sum + w.distanceKm);
+    final totalDurationSec = WorkoutEligibility.credited(
+      workouts,
+      metric: FitnessCreditMetric.duration,
+    ).fold<int>(0, (sum, w) => sum + w.durationSec);
+    final energy = WorkoutEligibility.credited(
+      workouts,
+      metric: FitnessCreditMetric.calories,
+    );
+    int? totalCalories = energy.isEmpty ? null : 0;
+    for (final w in energy) {
       final calories = w.displayCaloriesKcal;
       totalCalories = calories != null && totalCalories != null
           ? totalCalories + calories.round()
@@ -48,7 +48,6 @@ class KineticKeyTelemetryBento extends StatelessWidget {
     final distanceUnit = WorkoutFormatters.distanceUnitLabel(
       useMetric: useMetricUnits,
     );
-    final totalDurationSec = totalDurationMs ~/ Duration.millisecondsPerSecond;
     final durationStr = totalDurationSec > 0
         ? WorkoutFormatters.formatDurationFromSeconds(totalDurationSec)
         : '00:00';

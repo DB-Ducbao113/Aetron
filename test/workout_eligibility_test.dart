@@ -23,7 +23,7 @@ void main() {
     'personal_records': records,
     'distance_km': distance ? 14.389 : null,
     'duration_sec': duration ? 1919 : null,
-    'steps_count': steps ? 0 : null,
+    'steps_count': steps ? 2000 : null,
     'calories_kcal': calories ? 0 : null,
   };
 
@@ -48,7 +48,7 @@ void main() {
     durationSec: 1919,
     movingTimeSec: 1205,
     distanceKm: 14.389,
-    steps: 0,
+    steps: 2000,
     avgSpeedKmh: 26.985,
     caloriesKcal: 0,
     mode: 'outdoor',
@@ -385,7 +385,7 @@ void main() {
       }
       expect(authorized.distanceKm, 14.389);
       expect(authorized.durationSec, 1919);
-      expect(authorized.steps, 0);
+      expect(authorized.steps, 2000);
       expect(authorized.caloriesKcal, 0);
     },
   );
@@ -418,7 +418,7 @@ void main() {
         contract: {
           ...creditContract(),
           'duration_sec': 1919.0,
-          'steps_count': 0.0,
+          'steps_count': 2000.0,
         },
       ),
     );

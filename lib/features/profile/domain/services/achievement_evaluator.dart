@@ -104,7 +104,7 @@ class AchievementEvaluator {
         return false;
       }
       if (w.distanceKm < 3.0) return false;
-      final elapsedSeconds = w.elapsedActiveMs / Duration.millisecondsPerSecond;
+      final elapsedSeconds = w.durationSec;
       return elapsedSeconds > 0 &&
           w.distanceKm * 3600.0 / elapsedSeconds >= 12.0;
     });
