@@ -32,6 +32,8 @@
 | Comparison to 370a4314 | Same 31 failing test identities; zero new failures |
 | Final focused eligibility/refresh tests | 36 pass |
 | Final custody-unavailable correction: eligibility and refresh | 33 pass, including new regression |
+| Full Flutter rerun after custody correction | 1,391 pass, 25 skipped, 32 fail; one additional stale account-switch test expectation |
+| Account-switch, eligibility and refresh rerun after updating that expectation | 40/40 pass; no further production-code change |
 | Combined mobile release hold | Verified exit 1 before credential checks |
 | Raw serializer and Isar metadata tests | 3 pass (includes 7,201 rows across reopen) |
 | Legacy Isar d46d568f seed → integration verify | 1 pass each; synthetic database |
@@ -50,6 +52,11 @@ failure; no hosted authenticated QA token or hosted signed canary was used.
 Local REST used synthetic signed JWTs in a disposable database, not the
 original field account. Full Flutter remains non-green due to the same
 baseline failures (missing research fixtures and baseline replay failures).
+The custody correction's full rerun retained all 31 baseline failures and
+exposed one outdated assertion expecting legacy credit when Isar was absent.
+The assertion now checks the same owner's preserved history and pending
+eligibility, and all 40 targeted tests passed. The full suite was not rerun
+after this test-only expectation update; do not infer a new full-suite result.
 
 ## Review and release restrictions
 

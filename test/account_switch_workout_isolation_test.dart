@@ -1,6 +1,7 @@
 import 'package:fitness_exercise_application/core/providers/app_providers.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/features/workout/domain/repositories/workout_repository.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/workout_eligibility.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/providers/workout_providers.dart';
 import 'package:fitness_exercise_application/features/workout/providers/workout_providers_infra.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -192,7 +193,10 @@ void main() {
       addTearDown(container.dispose);
 
       final workouts = await container.read(workoutListProvider.future);
-      expect(workouts, [userAWorkout]);
+      // The mock repository does not initialize Isar. Preserve the owner's
+      // complete measurement history but withhold credit until custody is known.
+      expect(workouts, [WorkoutEligibility.ensurePending(userAWorkout)]);
+      expect(WorkoutEligibility.countsTowardFitness(workouts.single), isFalse);
     });
 
     test(
