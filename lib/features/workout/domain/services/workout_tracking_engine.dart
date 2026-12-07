@@ -213,9 +213,11 @@ class WorkoutTrackingEngine {
       return legacyDecision;
     }
 
-    // 2. Pause-resume lifecycle anchor reset
-    if (legacyDecision.type == TrackingGpsDecisionType.resetAnchor) {
-      return legacyDecision;
+    // A lifecycle/source boundary cannot authorize a P01-rejected fix.
+    // Only a suitable observation can establish the next distance anchor.
+    if (legacyDecision.type == TrackingGpsDecisionType.resetAnchor &&
+        processedSample.isAccepted) {
+      return legacyDecision.copyWith(shouldAddDistance: false);
     }
 
     // Respect hard/soft safety rejection before considering an outage anchor.
