@@ -183,6 +183,9 @@ void main() {
       avgSpeedKmh: 10.75,
       caloriesKcal: 580,
       mode: 'outdoor',
+      // These historical UI fixtures have an explicit grandfathered server decision.
+      routeMatchMetricsJson:
+          '{"achievement_eligibility":{"version":1,"status":"legacy","authority":"server"}}',
       createdAt: now.subtract(const Duration(hours: 2)),
       gpsAnalysis: const WorkoutGpsAnalysis(
         validDistanceKm: 8.42,
@@ -216,6 +219,9 @@ void main() {
       avgSpeedKmh: 22.0,
       caloriesKcal: 425,
       mode: 'outdoor',
+      // These historical UI fixtures have an explicit grandfathered server decision.
+      routeMatchMetricsJson:
+          '{"achievement_eligibility":{"version":1,"status":"legacy","authority":"server"}}',
       createdAt: now.subtract(const Duration(days: 1)),
       gpsAnalysis: const WorkoutGpsAnalysis(
         validDistanceKm: 16.50,
@@ -235,6 +241,9 @@ void main() {
       avgSpeedKmh: 6.08,
       caloriesKcal: 200,
       mode: 'outdoor',
+      // These historical UI fixtures have an explicit grandfathered server decision.
+      routeMatchMetricsJson:
+          '{"achievement_eligibility":{"version":1,"status":"legacy","authority":"server"}}',
       createdAt: now.subtract(const Duration(days: 2)),
       gpsAnalysis: const WorkoutGpsAnalysis(
         validDistanceKm: 3.85,

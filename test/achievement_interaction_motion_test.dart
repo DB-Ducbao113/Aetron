@@ -42,6 +42,9 @@ class _Workouts extends WorkoutList {
         avgSpeedKmh: speed,
         caloriesKcal: 200,
         mode: 'outdoor',
+        // These historical UI fixtures have an explicit grandfathered server decision.
+        routeMatchMetricsJson:
+            '{"achievement_eligibility":{"version":1,"status":"legacy","authority":"server"}}',
         gpsAnalysis: WorkoutGpsAnalysis(
           validDistanceKm: distance,
           validityFlag: WorkoutValidityFlag.verified,

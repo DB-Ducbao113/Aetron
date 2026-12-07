@@ -326,6 +326,9 @@ void main() {
         {...good, 'steps_count': 0.5},
         {...good, 'distance_km': -1},
         {...good, 'duration_sec': -1},
+        {...good, 'distance_km': 0},
+        {...good, 'duration_sec': 0},
+        {...good, 'steps_count': 0},
         {...good, 'calories_kcal': 0},
         {...good, 'steps': false, 'steps_count': 0},
         {

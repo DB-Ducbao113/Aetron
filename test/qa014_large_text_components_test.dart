@@ -42,6 +42,9 @@ void main() {
     avgSpeedKmh: 6,
     caloriesKcal: 180,
     mode: 'outdoor',
+    // These historical UI fixtures have an explicit grandfathered server decision.
+    routeMatchMetricsJson:
+        '{"achievement_eligibility":{"version":1,"status":"legacy","authority":"server"}}',
   );
 
   Future<void> showComponent(

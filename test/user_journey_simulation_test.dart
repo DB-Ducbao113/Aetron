@@ -85,6 +85,9 @@ void main() {
     avgSpeedKmh: 10.5,
     caloriesKcal: 380,
     mode: 'outdoor',
+    // Explicit grandfathered server decision for this historical UI fixture.
+    routeMatchMetricsJson:
+        '{"achievement_eligibility":{"version":1,"status":"legacy","authority":"server"}}',
     createdAt: DateTime.now().subtract(const Duration(hours: 1)),
     lapSplits: const [
       WorkoutLapSplit(

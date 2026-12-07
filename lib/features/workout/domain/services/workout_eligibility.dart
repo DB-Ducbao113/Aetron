@@ -86,7 +86,7 @@ class FitnessCreditContract {
       return null;
     }
 
-    // Every numeric binding is present. Its value is a finite, non-negative
+    // Every numeric binding is present. Its value is a finite, positive
     // number if authorized and JSON null otherwise. No inferred defaults.
     const bindings = <FitnessCreditMetric, String>{
       FitnessCreditMetric.distance: 'distance_km',
@@ -105,11 +105,11 @@ class FitnessCreditContract {
         // counts and durations must never receive integer metric credit.
         if (bound is! num ||
             !bound.isFinite ||
-            bound < 0 ||
+            bound <= 0 ||
             bound != bound.toInt()) {
           return null;
         }
-      } else if (bound is! num || !bound.isFinite || bound < 0) {
+      } else if (bound is! num || !bound.isFinite || bound <= 0) {
         return null;
       }
     }

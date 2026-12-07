@@ -15,6 +15,9 @@ WorkoutSession savedWorkout(String id, DateTime date, double kilometers) {
     userId: 'qa-stats05',
     activityType: 'walking',
     mode: 'outdoor',
+    // These historical UI fixtures have an explicit grandfathered server decision.
+    routeMatchMetricsJson:
+        '{"achievement_eligibility":{"version":1,"status":"legacy","authority":"server"}}',
     startedAt: date,
     endedAt: date.add(const Duration(minutes: 12)),
     createdAt: date,
