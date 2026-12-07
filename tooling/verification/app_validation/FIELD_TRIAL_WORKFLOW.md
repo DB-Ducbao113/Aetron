@@ -13,6 +13,8 @@ the tools cannot certify its independence or correctness.
 2. Retain the phone's local recording until every raw observation has uploaded
    to the isolated backend with the metadata migration. On a phone, use the
    computer's reachable LAN address; `127.0.0.1` addresses the phone itself.
+   Sign in while that backend is reachable; recording can stay local outside
+   Wi-Fi coverage, then upload after reconnecting before export.
    Production migration and physical trials remain owner-controlled stages.
 3. Generate an owner/workout-scoped read-only query:
 
