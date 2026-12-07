@@ -1,7 +1,0 @@
-{
-  "untrusted_ca_rejected": true,
-  "trusted_ca_health_http": 200,
-  "hostname_verified": "127.0.0.1",
-  "trusted_health_seconds": 0.007,
-  "proxy": "real isolated backend via persistent Docker stdio bridge; no verification bypass"
-}
