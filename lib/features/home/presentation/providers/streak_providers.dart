@@ -1,5 +1,6 @@
 import 'package:fitness_exercise_application/features/workout/presentation/providers/workout_providers.dart';
 import 'package:fitness_exercise_application/core/utils/date_time_helper.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/workout_eligibility.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class StreakData {
@@ -10,7 +11,9 @@ class StreakData {
 }
 
 final streakProvider = Provider<StreakData>((ref) {
-  final workouts = ref.watch(workoutListProvider).valueOrNull ?? [];
+  final workouts = WorkoutEligibility.credited(
+    ref.watch(workoutListProvider).valueOrNull ?? [],
+  );
   if (workouts.isEmpty) {
     return const StreakData(currentStreak: 0, longestStreak: 0);
   }

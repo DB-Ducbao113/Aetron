@@ -12,6 +12,7 @@ import 'package:fitness_exercise_application/features/workout/domain/repositorie
 import 'package:fitness_exercise_application/features/profile/presentation/providers/user_profile_providers.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/workout_tracking_engine.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/scientific_result_metadata.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/workout_eligibility.dart';
 import 'package:fitness_exercise_application/features/workout/providers/workout_providers_infra.dart';
 import 'package:fitness_exercise_application/core/utils/date_time_helper.dart';
 import 'package:uuid/uuid.dart';
@@ -471,8 +472,9 @@ class WorkoutList extends _$WorkoutList {
     }
   }
 
-  /// Save a completed workout session verbatim
+  /// Persist locally before attempting network sync, even if the upload fails.
   Future<void> saveSession(WorkoutSession session) async {
+    session = WorkoutEligibility.ensurePending(session);
     final ownerAtStart = ref.read(currentUserIdProvider);
     final ownerEpoch = _ownerEpoch;
     if (ownerAtStart != null && session.userId != ownerAtStart) {
@@ -480,22 +482,24 @@ class WorkoutList extends _$WorkoutList {
     }
     ++_remoteRequestGeneration;
     final repository = ref.read(workoutRepositoryProvider);
-    bool savedRemotely = false;
-    try {
-      await repository.saveSessionRemote(session);
-      savedRemotely = true;
-    } catch (e) {
-      debugPrint('[WorkoutList] saveSession remote failed: $e');
-    }
     await _serializeCacheOperation(() async {
       if (!_isOriginalOwnerSession(ownerAtStart, ownerEpoch)) {
         throw StateError('Workout save account changed before local cache');
       }
-      await repository.cacheSessionLocal(session, isSynced: savedRemotely);
+      await repository.cacheSessionLocal(session, isSynced: false);
       if (_isOriginalOwnerSession(ownerAtStart, ownerEpoch)) {
         ++_remoteRequestGeneration;
       }
     });
+    try {
+      await repository.saveSessionRemote(session);
+      await _serializeCacheOperation(() async {
+        if (!_isOriginalOwnerSession(ownerAtStart, ownerEpoch)) return;
+        await repository.cacheSessionLocal(session, isSynced: true);
+      });
+    } catch (e) {
+      debugPrint('[WorkoutList] saveSession remote failed: $e');
+    }
     if (_isOriginalOwnerSession(ownerAtStart, ownerEpoch)) {
       ref.invalidateSelf();
     }
@@ -547,7 +551,7 @@ class WorkoutList extends _$WorkoutList {
     );
 
     await saveSession(session);
-    return session;
+    return WorkoutEligibility.ensurePending(session);
   }
 }
 

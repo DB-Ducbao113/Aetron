@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:fitness_exercise_application/features/profile/domain/entities/achievement_badge.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/workout_eligibility.dart';
 import 'package:flutter/material.dart';
 
 class AchievementEvaluator {
@@ -12,6 +13,8 @@ class AchievementEvaluator {
     required int longestStreak,
     required double totalDistanceKm,
   }) {
+    workouts = WorkoutEligibility.credited(workouts);
+    totalDistanceKm = workouts.fold(0, (double sum, w) => sum + w.distanceKm);
     final effectiveStreak = math.max(currentStreak, longestStreak);
     final totalWorkouts = workouts.length;
 

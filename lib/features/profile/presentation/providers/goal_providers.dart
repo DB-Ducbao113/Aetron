@@ -6,22 +6,20 @@ import 'package:fitness_exercise_application/core/constants/db_tables.dart';
 import 'package:fitness_exercise_application/features/profile/domain/entities/user_goal.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/providers/settings_preferences_providers.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/scientific_result_metadata.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/workout_eligibility.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/providers/workout_providers.dart';
-import 'package:fitness_exercise_application/features/workout/presentation/utils/activity_consistency_feedback.dart';
 import 'package:fitness_exercise_application/core/utils/date_time_helper.dart';
 import 'package:fitness_exercise_application/shared/formatters/workout_formatters.dart';
 
 // Goal state
 final userGoalProvider =
-    StateNotifierProvider<UserGoalNotifier, AsyncValue<UserGoal?>>(
-      (ref) {
-        try {
-          return UserGoalNotifier(ref.watch(supabaseClientProvider));
-        } catch (_) {
-          return UserGoalNotifier(null);
-        }
-      },
-    );
+    StateNotifierProvider<UserGoalNotifier, AsyncValue<UserGoal?>>((ref) {
+      try {
+        return UserGoalNotifier(ref.watch(supabaseClientProvider));
+      } catch (_) {
+        return UserGoalNotifier(null);
+      }
+    });
 
 class UserGoalNotifier extends StateNotifier<AsyncValue<UserGoal?>> {
   UserGoalNotifier(this._supabase) : super(const AsyncValue.loading()) {
@@ -49,9 +47,7 @@ class UserGoalNotifier extends StateNotifier<AsyncValue<UserGoal?>> {
     if (goal.id.isNotEmpty) {
       data['id'] = goal.id;
     }
-    await client
-        .from(DbTables.userGoals)
-        .upsert(data, onConflict: 'user_id');
+    await client.from(DbTables.userGoals).upsert(data, onConflict: 'user_id');
   }
 
   Future<void> _load() async {
@@ -157,21 +153,17 @@ final goalProgressProvider = Provider<GoalProgress?>((ref) {
       ? now.subtract(Duration(days: now.weekday - 1))
       : DateTime(now.year, now.month, 1);
 
-  final relevant = workouts
+  final relevant = WorkoutEligibility.credited(workouts)
       .where(
         (w) => !DateTimeHelper.localDateOnly(w.startedAt).isBefore(periodStart),
       )
-      .where((w) => !assessWorkoutSession(w).shouldInvalidateResult)
       .toList();
 
   double current;
   var available = true;
   switch (goal.goalType) {
     case GoalType.distance:
-      current = relevant.fold(
-        0.0,
-        (s, w) => s + w.displayDistanceKm,
-      );
+      current = relevant.fold(0.0, (s, w) => s + w.displayDistanceKm);
       break;
     case GoalType.workouts:
       current = relevant.length.toDouble();

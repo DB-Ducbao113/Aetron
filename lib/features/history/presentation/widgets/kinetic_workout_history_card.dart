@@ -2,6 +2,7 @@ import 'package:fitness_exercise_application/core/localization/app_translations.
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/details/workout_details_screen.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/scientific_result_metadata.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/workout_eligibility.dart';
 import 'package:fitness_exercise_application/shared/formatters/workout_formatters.dart';
 import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_card.dart';
@@ -55,6 +56,12 @@ class KineticWorkoutHistoryCard extends StatelessWidget {
     final activityIcon = _getActivityIcon(workout.activityType);
     final activityName = _getActivityName(workout.activityType, currentLang);
     final timeStr = DateFormat('HH:mm').format(workout.startedAt.toLocal());
+    final verificationLabel = switch (WorkoutEligibility.status(workout)) {
+      WorkoutEligibilityStatus.pending => 'Verification pending',
+      WorkoutEligibilityStatus.unverified => 'Unverified · Not credited',
+      WorkoutEligibilityStatus.invalid => 'Ineligible · Not credited',
+      _ => null,
+    };
 
     final distanceKm = workout.distanceKm;
     final measurement = workout.measurementCoverage;
@@ -235,6 +242,16 @@ class KineticWorkoutHistoryCard extends StatelessWidget {
               ),
             ],
           ),
+          if (verificationLabel != null) ...[
+            const SizedBox(height: KineticTokens.spaceXS),
+            Text(
+              verificationLabel,
+              style: KineticTypography.unitLabel.copyWith(
+                color: colors.textMuted,
+                fontSize: 10,
+              ),
+            ),
+          ],
         ],
       ),
     );

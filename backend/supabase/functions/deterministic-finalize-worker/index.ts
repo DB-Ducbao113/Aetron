@@ -10,6 +10,7 @@ import {
 } from "../_shared/measurement_coverage_contract.ts";
 import { MAX_WORKOUT_CALORIES_KCAL } from "../_shared/security.ts";
 import { validateAdaptiveCanonical } from "./adaptive_canonical_contract.ts";
+import { assessAchievementEligibility } from "./achievement_eligibility_policy.ts";
 
 type WorkoutRow = {
   id: string;
@@ -30,6 +31,10 @@ type WorkoutRow = {
   client_research_result_json?: unknown;
   lap_splits?: unknown;
 };
+
+// Revision is a database/worker publication contract, not a numerical input
+// to the pure canonical-metric computation used by historical test fixtures.
+type FinalizationWorkoutRow = WorkoutRow & { achievement_raw_revision: number };
 
 type ProcessingJobRow = {
   id: string;
@@ -203,18 +208,22 @@ async function handleRequest(req: Request): Promise<Response> {
     );
     if (incompleteReason) {
       const exhausted = Number(job.attempt_count ?? 0) + 1 >= MAX_ATTEMPTS;
-      const { error } = await supabase.from("workout_processing_jobs")
-        .update({
-          status: exhausted ? "failed" : "queued",
-          started_at: null,
-          finished_at: exhausted ? new Date().toISOString() : null,
-          error_message: incompleteReason,
-        })
-        .eq("id", job.id).eq("status", "running");
-      if (error) throw error;
+      const outcome = await finishEligibilityProcessing(
+        supabase, job.id, workout.achievement_raw_revision,
+        {
+          raw_gps_point_count: rawGpsPoints.length,
+          raw_step_interval_count: rawStepIntervals.length,
+        },
+        incompleteReason, exhausted,
+      );
+      if (outcome === "not_running" || outcome === "not_found") {
+        return json({ status: "noop", reason: outcome });
+      }
       return json({
-        status: exhausted ? "failed" : "deferred",
-        reason: incompleteReason,
+        status: outcome === "failed" ? "failed" : "deferred",
+        reason: outcome === "stale_requeued"
+          ? "new_raw_evidence_requires_replay"
+          : incompleteReason,
       });
     }
 
@@ -227,18 +236,54 @@ async function handleRequest(req: Request): Promise<Response> {
     });
 
     await persistSegmentAudits(supabase, workout.id, metrics.segmentAudits);
-    await insertLog(
-      supabase,
-      workout.id,
-      job.id,
-      "info",
-      "deterministic_finalize_completed",
-      "Server validation and metric reconciliation completed.",
-      metrics.logSummary,
-    );
     // Publish finalized status only after dependent audit evidence exists.
-    await persistMetrics(supabase, workout.id, metrics);
-    await completeJob(supabase, job.id);
+    const claim = objectRecord(workout.client_research_result_json);
+    const claimAudit = objectRecord(claim?.audit);
+    const coverage = objectRecord(metrics.routeMatchMetricsJson.coverage);
+    const reconciliation = objectRecord(
+      metrics.routeMatchMetricsJson.client_scientific_reconciliation,
+    );
+    // The adaptive canonical path preserves the original measured result and
+    // intentionally emits no segment audits. Perform a separate, read-only GPS
+    // corroboration pass for eligibility; never substitute its distance into
+    // the saved workout measurement.
+    const independentGps = metrics.segmentAudits.length === 0 &&
+        rawGpsPoints.length >= 2
+      ? processRawGpsPoints(rawGpsPoints, workout.activity_type)
+      : null;
+    const eligibility = assessAchievementEligibility({
+      activityType: workout.activity_type,
+      mode: workout.mode,
+      startedAt: workout.started_at,
+      endedAt: workout.ended_at,
+      recordedDistanceKm: metrics.distanceKm,
+      rawGpsCount: rawGpsPoints.length,
+      rawSteps: rawStepIntervals,
+      segments: independentGps?.segmentAudits ?? metrics.segmentAudits,
+      measurementCoverage: coverage,
+      droppedSegmentCount: Number(
+        metrics.routeMatchMetricsJson.dropped_segment_count ??
+          independentGps?.droppedSegmentCount ?? 0,
+      ),
+      rawGpsExpectedCount: typeof claimAudit?.raw_gps_fix_count === "number"
+        ? claimAudit.raw_gps_fix_count
+        : null,
+      rawStepExpectedCount: typeof claim?.steps === "number"
+        ? claim.steps
+        : null,
+      scientificReconciliation: reconciliation,
+    });
+    const outcome = await persistMetrics(supabase, job.id,
+      workout.achievement_raw_revision, metrics, {
+      ...eligibility,
+      evidence: { ...eligibility.evidence, source: JOB_TYPE, job_id: job.id },
+    });
+    if (outcome === "stale_requeued") {
+      return json({ status: "deferred", reason: "new_raw_evidence_requires_replay" });
+    }
+    if (outcome !== "completed") {
+      return json({ status: "noop", reason: outcome });
+    }
 
     return json({
       status: "completed",
@@ -281,11 +326,11 @@ async function fetchQueuedJob(
 async function fetchWorkout(
   supabase: SupabaseAdminClient,
   workoutId: string,
-): Promise<WorkoutRow | null> {
+): Promise<FinalizationWorkoutRow | null> {
   const { data, error } = await supabase
     .from("workout_sessions")
     .select(
-      "id, user_id, activity_type, mode, started_at, ended_at, duration_sec, moving_time_sec, distance_km, avg_speed_kmh, calories_kcal, steps, filtered_route_json, client_research_result_json, lap_splits",
+      "id, user_id, activity_type, mode, started_at, ended_at, duration_sec, moving_time_sec, distance_km, avg_speed_kmh, calories_kcal, steps, filtered_route_json, client_research_result_json, lap_splits, achievement_raw_revision",
     )
     .eq("id", workoutId)
     .maybeSingle();
@@ -379,19 +424,26 @@ async function markJobStarted(
   return data != null;
 }
 
-async function completeJob(
+async function finishEligibilityProcessing(
   supabase: SupabaseAdminClient,
   jobId: string,
-) {
-  const { error } = await supabase
-    .from("workout_processing_jobs")
-    .update({
-      status: "completed",
-      finished_at: new Date().toISOString(),
-      error_message: null,
-    })
-    .eq("id", jobId);
+  expectedRevision: number,
+  result: Record<string, unknown> | null,
+  reason: string | null = null,
+  exhausted = false,
+): Promise<string> {
+  const { data, error } = await supabase.rpc(
+    "finish_workout_eligibility_processing",
+    {
+      p_job_id: jobId,
+      p_expected_raw_revision: expectedRevision,
+      p_result: result,
+      p_failure_reason: reason,
+      p_exhausted: exhausted,
+    },
+  );
   if (error) throw error;
+  return data;
 }
 
 async function failJob(
@@ -412,9 +464,11 @@ async function failJob(
 
 async function persistMetrics(
   supabase: SupabaseAdminClient,
-  workoutId: string,
+  jobId: string,
+  expectedRevision: number,
   metrics: CanonicalMetrics,
-) {
+  eligibility: ReturnType<typeof assessAchievementEligibility>,
+): Promise<string> {
   const update: Record<string, unknown> = {
     duration_sec: metrics.durationSec,
     moving_time_sec: metrics.movingTimeSec,
@@ -426,6 +480,11 @@ async function persistMetrics(
     processing_status: "client_finalized",
     data_quality_score: metrics.dataQualityScore,
     metrics_version: METRICS_VERSION,
+    achievement_eligibility_status: eligibility.status,
+    achievement_eligibility_version: eligibility.version,
+    achievement_eligibility_reasons: eligibility.reasons,
+    achievement_eligibility_evidence: eligibility.evidence,
+    log_summary: metrics.logSummary,
   };
   // Never clobber a client live-snapshot route with an empty recompute:
   // route fields are only written when this run actually produced a route.
@@ -440,33 +499,9 @@ async function persistMetrics(
     update.matched_distance_km = null;
     update.route_match_confidence = null;
   }
-  const { error } = await supabase
-    .from("workout_sessions")
-    .update(update)
-    .eq("id", workoutId);
-  if (error) throw error;
-}
-
-async function insertLog(
-  supabase: SupabaseAdminClient,
-  workoutId: string,
-  jobId: string,
-  logLevel: string,
-  eventType: string,
-  message: string,
-  payload: Record<string, unknown>,
-) {
-  const { error } = await supabase
-    .from("workout_processing_logs")
-    .insert({
-      workout_id: workoutId,
-      job_id: jobId,
-      log_level: logLevel,
-      event_type: eventType,
-      message,
-      payload,
-    });
-  if (error) throw error;
+  return finishEligibilityProcessing(
+    supabase, jobId, expectedRevision, update,
+  );
 }
 
 async function persistSegmentAudits(

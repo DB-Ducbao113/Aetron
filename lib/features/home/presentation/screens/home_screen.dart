@@ -23,6 +23,7 @@ import 'package:fitness_exercise_application/features/shell/presentation/provide
 import 'package:fitness_exercise_application/features/shell/presentation/widgets/aetron_bottom_bar.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/scientific_result_metadata.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/workout_eligibility.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/providers/workout_providers.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/details/workout_details_screen.dart';
 import 'package:fitness_exercise_application/features/workout/providers/workout_providers_infra.dart';
@@ -81,7 +82,7 @@ final _weeklyHomeStatsProvider = Provider<_WeeklyHomeStats>((ref) {
   final start = _startOfWeek(DateTime.now());
   final end = start.add(const Duration(days: 6));
 
-  final weeklyWorkouts = workouts.where((workout) {
+  final weeklyWorkouts = WorkoutEligibility.credited(workouts).where((workout) {
     final date = DateTimeHelper.localDateOnly(workout.startedAt);
     return !date.isBefore(start) && !date.isAfter(end);
   }).toList()..sort((a, b) => b.startedAt.compareTo(a.startedAt));

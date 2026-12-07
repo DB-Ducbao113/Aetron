@@ -32,8 +32,11 @@ where id='54000000-0000-4000-8000-000000000011';
 insert into public.workout_sessions(id,user_id,activity_type,mode,started_at,ended_at,processing_status,metrics_version,data_quality_score)
 values ('54000000-0000-4000-8000-000000000012',auth.uid(),'walking','indoor',now(),now(),'client_finalized',9,100);
 
+-- Eligibility lifecycle now enqueues deterministic_finalize on finish. Use
+-- the separate route-correction job type to exercise the same client-forgery
+-- guard without colliding with the automatically queued finalize job.
 insert into public.workout_processing_jobs(id,workout_id,job_type,status,attempt_count,started_at,finished_at,error_message,dispatch_attempt_count,last_dispatch_request_id,dispatch_nonce)
-values ('54000000-0000-4000-8000-000000000021','54000000-0000-4000-8000-000000000011','deterministic_finalize','completed',9,now(),now(),'forged',3,99,gen_random_uuid());
+values ('54000000-0000-4000-8000-000000000021','54000000-0000-4000-8000-000000000011','route_correction_finalize','completed',9,now(),now(),'forged',3,99,gen_random_uuid());
 
 insert into public.workout_processing_logs(workout_id,job_id,log_level,event_type,message,payload,source)
 values ('54000000-0000-4000-8000-000000000011','54000000-0000-4000-8000-000000000021','info','client_finish_enqueued','fixture','{}','server');
