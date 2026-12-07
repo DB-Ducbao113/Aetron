@@ -1,5 +1,7 @@
 import 'dart:collection';
 import 'dart:math' as math;
+import 'package:fitness_exercise_application/features/workout/domain/services/step_motion_gate.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/adaptive/adaptive_distance_ledger.dart';
 
 import 'package:fitness_exercise_application/core/services/sensor/step_sensor_types.dart';
 import 'package:fitness_exercise_application/features/workout/domain/models/measurement_coverage_contract.dart';
@@ -78,23 +80,107 @@ class NativeStepDistanceAuthority {
   int? _previousSteps;
   StepSensorSource? _previousSource;
   bool usedNativeDistance = false;
+  final _pendingDistances =
+      Queue<
+        ({
+          DateTime capture,
+          DateTime start,
+          DateTime end,
+          double meters,
+          int generation,
+          bool nativeDistance,
+        })
+      >();
+  int get pendingDistanceCount => _pendingDistances.length;
+
+  /// Store the already-consumed native/model delta, never a cumulative total.
+  /// Receipt and ownership must be checked again when a decision becomes final.
+  void deferDistance({
+    required DateTime capture,
+    required DateTime start,
+    required DateTime end,
+    required double meters,
+    required int generation,
+  }) {
+    if (!meters.isFinite ||
+        meters < 0 ||
+        !end.isAfter(start) ||
+        capture != end ||
+        (_pendingDistances.isNotEmpty &&
+            !end.isAfter(_pendingDistances.last.end))) {
+      return;
+    }
+    _pendingDistances.add((
+      capture: capture,
+      start: start,
+      end: end,
+      meters: meters,
+      generation: generation,
+      nativeDistance: usedNativeDistance,
+    ));
+    while (_pendingDistances.length > StepMotionGate.maxPendingIntervals) {
+      _pendingDistances.removeFirst();
+    }
+  }
+
+  List<({DateTime capture, double meters, bool nativeDistance})>
+  drainValidated({
+    required StepMotionGate gate,
+    required AdaptiveDistanceLedger ledger,
+    required DateTime origin,
+    required DateTime receivedAt,
+  }) {
+    final credited =
+        <({DateTime capture, double meters, bool nativeDistance})>[];
+    while (_pendingDistances.isNotEmpty) {
+      final first = _pendingDistances.first;
+      final status = gate.decisionAt(first.capture);
+      if (first.generation == ledger.generation &&
+          status != null &&
+          !status.terminal) {
+        break;
+      }
+      _pendingDistances.removeFirst();
+      if (first.generation != ledger.generation ||
+          status?.decision != MotionDecision.accepted) {
+        continue;
+      }
+      if (ledger.credit(
+        DistanceSource.motion,
+        startUs: first.start.difference(origin).inMicroseconds,
+        endUs: first.end.difference(origin).inMicroseconds,
+        meters: first.meters,
+        receivedAtUs: receivedAt.difference(origin).inMicroseconds,
+      )) {
+        credited.add((
+          capture: first.capture,
+          meters: first.meters,
+          nativeDistance: first.nativeDistance,
+        ));
+      }
+    }
+    return credited;
+  }
 
   void reset() {
     _lane = null;
     _laneStartedAt = null;
     _previousCapture = null;
     _previousSteps = null;
+    _pendingDistances.clear();
   }
 
   void changeLane(String? lane, DateTime at) {
     if (lane == _lane) return;
     _lane = lane;
+    _pendingDistances.clear();
     _laneStartedAt = at;
     _previousCapture = null;
     _previousSteps = null;
   }
 
   void resume(DateTime at) {
+    _pendingDistances.clear();
     _laneStartedAt = at;
     _previousCapture = null;
     _previousSteps = null;
@@ -130,6 +216,7 @@ class NativeStepDistanceAuthority {
     }
 
     if (_previousSource != update.source) {
+      _pendingDistances.clear();
       _previousCapture = null;
       _previousSteps = null;
       _previousSource = update.source;

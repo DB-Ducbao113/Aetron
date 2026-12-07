@@ -87,8 +87,12 @@ enum Ablation {
 /// Uses the existing gate, native distance authority and exclusive ledger.
 /// Mirrors Record's rejection/reset and uncertain-distance policy. Scene,
 /// source ownership and GPS evidence stay fixed to isolate the motion gate.
-Map<String, Object?> replay(Trace trace, Ablation variant) {
-  final gate = StepMotionGate();
+Map<String, Object?> replay(
+  Trace trace,
+  Ablation variant, {
+  ExperimentalMotionPolicy? experimentalPolicy,
+}) {
+  final gate = StepMotionGate(experimentalPolicy: experimentalPolicy);
   final authority = NativeStepDistanceAuthority();
   final ledger = AdaptiveDistanceLedger(activityType: trace.activity);
   ledger.updateSources(atUs: 0, gpsAvailable: false, motionAvailable: true);
@@ -128,11 +132,43 @@ Map<String, Object?> replay(Trace trace, Ablation variant) {
   var genuineInput = 0, falseInput = 0;
   int? firstAcceptedUs, firstRejectedUs;
   final decisions = <Map<String, Object?>>[];
+  final creditedByCapture = <int, double>{};
+  final resolvedAt = <int, int>{};
+  void drain(int receipt) {
+    for (final credit in authority.drainValidated(
+      gate: gate,
+      ledger: ledger,
+      origin: at(0),
+      receivedAt: at(receipt),
+    )) {
+      final key = credit.capture.microsecondsSinceEpoch - originUs;
+      creditedByCapture.update(
+        key,
+        (m) => m + credit.meters,
+        ifAbsent: () => credit.meters,
+      );
+    }
+  }
+
+  void recordResolutions(int receipt) {
+    for (final input in trace.batches.where((b) => b.captureUs <= capture)) {
+      if (gate.decisionAt(at(input.captureUs))?.decision ==
+          MotionDecision.accepted) {
+        resolvedAt.putIfAbsent(input.captureUs, () => receipt);
+      }
+    }
+  }
+
   for (final batch in trace.batches) {
     while (sampleIndex < trace.samples.length &&
         trace.samples[sampleIndex].us <= batch.receiptUs) {
       final sample = trace.samples[sampleIndex++];
-      if (variant.includes(sample.kind)) gate.observe(sample.observation);
+      if (variant.includes(sample.kind) &&
+          (experimentalPolicy == null ||
+              experimentalPolicy.useMagnetometer ||
+              sample.kind != MotionSensorKind.magneticField)) {
+        gate.observe(sample.observation);
+      }
     }
     final result = variant == Ablation.nativeOnly
         ? const MotionValidationResult(
@@ -154,6 +190,41 @@ Map<String, Object?> replay(Trace trace, Ablation variant) {
       genuineInput += batch.steps;
     } else {
       falseInput += batch.steps;
+    }
+    if (experimentalPolicy != null) {
+      if (result.decision == MotionDecision.rejected) {
+        gate.finishPending();
+        drain(batch.receiptUs);
+        authority.reset();
+      } else {
+        drain(batch.receiptUs);
+        final native = authority.accept(
+          update(
+            batch.captureUs,
+            batch.receiptUs,
+            cumulative,
+            batch.meters,
+            previousCapture,
+          ),
+          lane: 'step_fallback',
+          activityType: trace.activity,
+          active: true,
+          receivedAt: at(batch.receiptUs),
+        );
+        final nativeStart = authority.acceptedStart;
+        if (native != null && nativeStart != null) {
+          authority.deferDistance(
+            capture: at(batch.captureUs),
+            start: nativeStart,
+            end: at(batch.captureUs),
+            meters: native,
+            generation: ledger.generation,
+          );
+        }
+        drain(batch.receiptUs);
+      }
+      recordResolutions(batch.receiptUs);
+      continue;
     }
     if (result.decision == MotionDecision.accepted) {
       if (batch.steps > 0) firstAcceptedUs ??= batch.receiptUs;
@@ -214,8 +285,59 @@ Map<String, Object?> replay(Trace trace, Ablation variant) {
       'credited_m': credited,
     });
   }
+  if (experimentalPolicy != null) {
+    gate.finishPending();
+    drain(trace.batches.last.receiptUs);
+    for (final batch in trace.batches) {
+      final status = gate.decisionAt(at(batch.captureUs));
+      final decision = status?.decision ?? MotionDecision.uncertain;
+      if (decision == MotionDecision.accepted) {
+        final receipt = resolvedAt[batch.captureUs]!;
+        if (batch.steps > 0 &&
+            (firstAcceptedUs == null || receipt < firstAcceptedUs)) {
+          firstAcceptedUs = receipt;
+        }
+        if (batch.genuine) {
+          genuineConfirmed += batch.steps;
+        } else {
+          falseConfirmed += batch.steps;
+        }
+      }
+      if (decision != MotionDecision.rejected) {
+        if (batch.genuine) {
+          genuineRetained += batch.steps;
+        } else {
+          falseRetained += batch.steps;
+        }
+      } else if (batch.steps > 0) {
+        firstRejectedUs ??= batch.receiptUs;
+      }
+      final metres = creditedByCapture[batch.captureUs] ?? 0;
+      if (batch.genuine) {
+        genuineDistance += metres;
+      } else {
+        falseDistance += metres;
+      }
+      decisions.add({
+        'capture_us': batch.captureUs,
+        'receipt_us': batch.receiptUs,
+        'decision': decision.name,
+        'reason': status?.reason ?? 'expired_uncertain_capture',
+        'steps': batch.steps,
+        'credited_m': metres,
+        'resolved_receipt_us': resolvedAt[batch.captureUs],
+      });
+    }
+  }
   return {
     'variant': variant.id,
+    if (experimentalPolicy != null) ...{
+      'policy': experimentalPolicy.toJson(),
+      'unresolved_uncertain_steps': gate.uncertainSteps,
+      'pending_steps_at_completion': gate.pendingSteps,
+      'acceleration_mean_ms2': gate.latestFeatures?.accelerationMeanMs2,
+      'gyro_variance_rad2s2': gate.latestFeatures?.gyroVarianceRad2S2,
+    },
     'false_input_steps': falseInput,
     'genuine_input_steps': genuineInput,
     'false_confirmed_steps': falseConfirmed,
