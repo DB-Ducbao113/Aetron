@@ -12,6 +12,7 @@ import 'package:fitness_exercise_application/features/workout/presentation/widge
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/summary/kinetic_summary_splits_card.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/summary/kinetic_summary_telemetry_grid.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/workout_share_card.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/workout_eligibility_notice.dart';
 import 'package:fitness_exercise_application/features/shell/presentation/widgets/aetron_bottom_bar.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
 import 'package:flutter/material.dart';
@@ -183,6 +184,10 @@ class WorkoutSummaryScreen extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      WorkoutEligibilityNotice(
+                        metadata: routeMatchMetricsJson,
+                        recordedDistanceKm: distanceKm,
+                      ),
                       // 1. Route Map Recap (Outdoor GPS routes) — board order: map first
                       if (effectiveRoutePoints.length >= 2) ...[
                         KineticEntrance(

@@ -433,6 +433,12 @@ class WorkoutSessionFinalizer {
     );
 
     final routeMetrics = <String, dynamic>{
+      // Client recordings start pending; GPS quality is a separate concern.
+      'achievement_eligibility': {
+        'version': 1,
+        'status': 'pending',
+        'authority': 'client',
+      },
       if (state.status == RecordingState.stopping ||
           state.status == RecordingState.finished)
         'scientific_result_version': 1,

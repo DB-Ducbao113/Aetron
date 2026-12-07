@@ -23,6 +23,17 @@ class ScientificResultMetadata {
 
   static String fromRemote(Map<String, dynamic> row) {
     final server = decode(row['route_match_metrics_json']);
+    final eligibilityStatus = row['achievement_eligibility_status'];
+    if (eligibilityStatus is String) {
+      server['achievement_eligibility'] = {
+        'version': row['achievement_eligibility_version'],
+        'status': eligibilityStatus,
+        'authority': 'server',
+        'reasons': row['achievement_eligibility_reasons'],
+        'evidence': row['achievement_eligibility_evidence'],
+        'decided_at': row['achievement_eligibility_decided_at'],
+      };
+    }
     final client = decode(row['client_research_result_json']);
     if (client['version'] == 1) {
       server['client_research_summary'] = {

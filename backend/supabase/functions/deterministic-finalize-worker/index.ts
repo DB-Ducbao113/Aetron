@@ -212,6 +212,23 @@ async function handleRequest(req: Request): Promise<Response> {
         })
         .eq("id", job.id).eq("status", "running");
       if (error) throw error;
+      if (exhausted) {
+        const { error: eligibilityError } = await supabase
+          .from("workout_sessions")
+          .update({
+            achievement_eligibility_status: "unverified",
+            achievement_eligibility_reasons: [incompleteReason],
+            achievement_eligibility_evidence: {
+              source: JOB_TYPE,
+              raw_gps_point_count: rawGpsPoints.length,
+              raw_step_interval_count: rawStepIntervals.length,
+            },
+            achievement_eligibility_decided_at: new Date().toISOString(),
+          })
+          .eq("id", workout.id)
+          .eq("achievement_eligibility_status", "pending");
+        if (eligibilityError) throw eligibilityError;
+      }
       return json({
         status: exhausted ? "failed" : "deferred",
         reason: incompleteReason,
@@ -445,6 +462,26 @@ async function persistMetrics(
     .update(update)
     .eq("id", workoutId);
   if (error) throw error;
+  // Completion of metric reconciliation alone cannot prove activity identity.
+  // Keep pre-migration legacy awards untouched; newly processed sessions remain
+  // ineligible until an independently evaluated, server-issued valid decision.
+  const { error: eligibilityError } = await supabase
+    .from("workout_sessions")
+    .update({
+      achievement_eligibility_status: "unverified",
+      achievement_eligibility_reasons: [
+        "independent_activity_evidence_unavailable",
+      ],
+      achievement_eligibility_evidence: {
+        source: JOB_TYPE,
+        measurement_quality_status:
+          metrics.routeMatchMetricsJson.workout_validity_status ?? "unknown",
+      },
+      achievement_eligibility_decided_at: new Date().toISOString(),
+    })
+    .eq("id", workoutId)
+    .eq("achievement_eligibility_status", "pending");
+  if (eligibilityError) throw eligibilityError;
 }
 
 async function insertLog(
