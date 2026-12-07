@@ -25,57 +25,63 @@ void main() {
   });
 
   group('Satellite Map & Layer Switcher Tests', () {
-    test('buildAetronMapTileLayers returns satellite imagery + boundaries and streets', () {
-      final satLayers = buildAetronMapTileLayers(AppMapType.satellite);
-      expect(satLayers.length, 2);
-      final imagery = satLayers[0] as TileLayer;
-      final boundaries = satLayers[1] as TileLayer;
-      expect(imagery.urlTemplate, contains('World_Imagery'));
-      expect(boundaries.urlTemplate, contains('World_Boundaries_and_Places'));
-      expect(imagery.maxNativeZoom, 18);
-      expect(imagery.maxZoom, double.infinity);
-      expect(boundaries.maxNativeZoom, 18);
-      expect(boundaries.maxZoom, double.infinity);
+    test(
+      'buildAetronMapTileLayers returns satellite imagery + boundaries and streets',
+      () {
+        final satLayers = buildAetronMapTileLayers(AppMapType.satellite);
+        expect(satLayers.length, 2);
+        final imagery = satLayers[0] as TileLayer;
+        final boundaries = satLayers[1] as TileLayer;
+        expect(imagery.urlTemplate, contains('World_Imagery'));
+        expect(boundaries.urlTemplate, contains('World_Boundaries_and_Places'));
+        expect(imagery.maxNativeZoom, 18);
+        expect(imagery.maxZoom, double.infinity);
+        expect(boundaries.maxNativeZoom, 18);
+        expect(boundaries.maxZoom, double.infinity);
 
-      final streetLayers = buildAetronMapTileLayers(AppMapType.streets);
-      expect(streetLayers.length, 1);
-      final streets = streetLayers[0] as TileLayer;
-      expect(streets.urlTemplate, contains('World_Street_Map'));
-      expect(streets.maxNativeZoom, 18);
-      expect(streets.maxZoom, double.infinity);
-    });
-
-    test('buildAetronRoutePolylines renders 4-layer Aetron Glassline gradient ribbon', () {
-      const seg = <LatLng>[
-        LatLng(10.7769, 106.7009),
-        LatLng(10.7775, 106.7014),
-        LatLng(10.7780, 106.7020),
-      ];
-
-      final fullLayers = buildAetronRoutePolylines(
-        segments: const [seg],
-        mapType: AppMapType.satellite,
-        isDark: true,
-      );
-      expect(fullLayers, hasLength(4));
-      expect(fullLayers[2].gradientColors, hasLength(3));
-      expect(fullLayers[2].strokeCap, StrokeCap.round);
-      expect(fullLayers[2].strokeJoin, StrokeJoin.round);
-
-      final liteLayers = buildAetronRoutePolylines(
-        segments: const [seg],
-        mapType: AppMapType.streets,
-        isDark: false,
-        lite: true,
-      );
-      expect(liteLayers, hasLength(2));
-      expect(liteLayers[1].gradientColors, hasLength(3));
-    });
+        final streetLayers = buildAetronMapTileLayers(AppMapType.streets);
+        expect(streetLayers.length, 1);
+        final streets = streetLayers[0] as TileLayer;
+        expect(streets.urlTemplate, contains('World_Street_Map'));
+        expect(streets.maxNativeZoom, 18);
+        expect(streets.maxZoom, double.infinity);
+      },
+    );
 
     test(
-      'buildAetronRoutePolylines seamlessly merges short indoor gaps (<=45m) and draws dashed bridges for longer blackouts (>45m)',
+      'buildAetronRoutePolylines renders 4-layer Aetron Glassline gradient ribbon',
       () {
-        // 1. Short indoor hiccup (~18m apart) + single-point recovery -> 1 continuous solid ribbon (4 layers, 0 dashed)
+        const seg = <LatLng>[
+          LatLng(10.7769, 106.7009),
+          LatLng(10.7775, 106.7014),
+          LatLng(10.7780, 106.7020),
+        ];
+
+        final fullLayers = buildAetronRoutePolylines(
+          segments: const [seg],
+          mapType: AppMapType.satellite,
+          isDark: true,
+        );
+        expect(fullLayers, hasLength(4));
+        expect(fullLayers[2].gradientColors, hasLength(3));
+        expect(fullLayers[2].strokeCap, StrokeCap.round);
+        expect(fullLayers[2].strokeJoin, StrokeJoin.round);
+
+        final liteLayers = buildAetronRoutePolylines(
+          segments: const [seg],
+          mapType: AppMapType.streets,
+          isDark: false,
+          lite: true,
+        );
+        expect(liteLayers, hasLength(2));
+        expect(liteLayers[1].gradientColors, hasLength(3));
+      },
+    );
+
+    test(
+      'buildAetronRoutePolylines distinguishes every inferred gap from measured edges',
+      () {
+        // Short gaps and singleton evidence remain separate; only dashed inferences.
         const segA = <LatLng>[
           LatLng(10.77690, 106.70090),
           LatLng(10.77696, 106.70095),
@@ -91,8 +97,14 @@ void main() {
           mapType: AppMapType.satellite,
           isDark: true,
         );
-        expect(seamless, hasLength(4));
-        expect(seamless.every((p) => p.pattern.segments == null), isTrue);
+        expect(seamless, hasLength(12));
+        expect(seamless.where((p) => p.pattern.segments != null), hasLength(4));
+        expect(
+          seamless
+              .where((p) => p.pattern.segments == null)
+              .every((p) => p.points.length == 2),
+          isTrue,
+        );
 
         // 2. Long GPS blackout (~280m apart) -> 2 dashed bridge layers + 2x4 solid layers = 10 layers
         const farSeg = <LatLng>[
@@ -141,26 +153,29 @@ void main() {
       },
     );
 
-    test('appMapTypeProvider defaults to satellite and persists changes', () async {
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
+    test(
+      'appMapTypeProvider defaults to satellite and persists changes',
+      () async {
+        final container = ProviderContainer();
+        addTearDown(container.dispose);
 
-      expect(container.read(appMapTypeProvider), AppMapType.satellite);
+        expect(container.read(appMapTypeProvider), AppMapType.satellite);
 
-      await container
-          .read(appMapTypeProvider.notifier)
-          .setMapType(AppMapType.streets);
-      expect(container.read(appMapTypeProvider), AppMapType.streets);
+        await container
+            .read(appMapTypeProvider.notifier)
+            .setMapType(AppMapType.streets);
+        expect(container.read(appMapTypeProvider), AppMapType.streets);
 
-      final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getString(kAetronMapTypePrefKey), 'streets');
+        final prefs = await SharedPreferences.getInstance();
+        expect(prefs.getString(kAetronMapTypePrefKey), 'streets');
 
-      // Subsequent container reads persisted preference
-      final container2 = ProviderContainer();
-      addTearDown(container2.dispose);
-      await container2.read(appMapTypeProvider.notifier).initialized;
-      expect(container2.read(appMapTypeProvider), AppMapType.streets);
-    });
+        // Subsequent container reads persisted preference
+        final container2 = ProviderContainer();
+        addTearDown(container2.dispose);
+        await container2.read(appMapTypeProvider.notifier).initialized;
+        expect(container2.read(appMapTypeProvider), AppMapType.streets);
+      },
+    );
 
     testWidgets(
       'ActivityScreen shows layer button, opens map style sheet, and switches Satellite <-> Streets',
@@ -235,7 +250,10 @@ void main() {
         await tester.tap(find.byKey(const Key('full-map-layer-btn')));
         await tester.pumpAndSettle();
 
-        expect(find.byKey(const Key('map-style-option-streets')), findsOneWidget);
+        expect(
+          find.byKey(const Key('map-style-option-streets')),
+          findsOneWidget,
+        );
         await tester.tap(find.byKey(const Key('map-style-option-streets')));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
@@ -260,9 +278,9 @@ void main() {
             child: MaterialApp(
               theme: KineticTheme.lightTheme,
               builder: (context, child) => MediaQuery(
-                data: MediaQuery.of(context).copyWith(
-                  textScaler: const TextScaler.linear(2.0),
-                ),
+                data: MediaQuery.of(
+                  context,
+                ).copyWith(textScaler: const TextScaler.linear(2.0)),
                 child: child!,
               ),
               home: const Scaffold(
@@ -290,7 +308,10 @@ void main() {
 
         await tester.tap(find.byKey(const Key('map-layer-picker-btn')));
         await tester.pumpAndSettle();
-        expect(find.byKey(const Key('map-style-option-satellite')), findsOneWidget);
+        expect(
+          find.byKey(const Key('map-style-option-satellite')),
+          findsOneWidget,
+        );
         expect(tester.takeException(), isNull);
       },
     );

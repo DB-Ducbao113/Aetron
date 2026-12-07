@@ -195,7 +195,7 @@ class WorkoutSummaryScreen extends ConsumerWidget {
                         recordedDistanceKm: distanceKm,
                       ),
                       // 1. Route Map Recap (Outdoor GPS routes) — board order: map first
-                      if (effectiveRoutePoints.length >= 2) ...[
+                      if (effectiveRoutePoints.isNotEmpty) ...[
                         KineticEntrance(
                           index: 0,
                           child: KineticSummaryRouteRecap(

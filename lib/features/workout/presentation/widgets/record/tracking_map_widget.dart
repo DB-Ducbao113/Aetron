@@ -7,7 +7,6 @@ import "package:fitness_exercise_application/features/workout/presentation/utils
 import "package:fitness_exercise_application/shared/aetron/aetron_logo_paths.dart";
 import "package:fitness_exercise_application/shared/kinetic/blade_icons.dart";
 import "package:fitness_exercise_application/shared/kinetic/kinetic.dart";
-import "package:flutter/foundation.dart";
 import "package:flutter/material.dart";
 import "package:flutter/services.dart";
 import "package:flutter_map/flutter_map.dart";
@@ -185,9 +184,6 @@ class _TrackingMapWidgetState extends State<TrackingMapWidget>
   late bool _is3DMode;
   AppMapType _fallbackMapType = AppMapType.satellite;
   bool _checkedLocalPrefs = false;
-  List<LatLng> _cachedDisplayRoute = const <LatLng>[];
-  List<List<LatLng>> _cachedDisplaySegments = const <List<LatLng>>[];
-  int? _zoomBucket;
 
   static const LatLng _defaultCenter = LatLng(10.7769, 106.7009);
   static const double _minMapZoom = 4.0;
@@ -243,7 +239,6 @@ class _TrackingMapWidgetState extends State<TrackingMapWidget>
     if (_is3DMode) {
       _tiltController.value = 1.0;
     }
-    _refreshDisplayRoute();
   }
 
   @override
@@ -313,13 +308,6 @@ class _TrackingMapWidgetState extends State<TrackingMapWidget>
   void didUpdateWidget(TrackingMapWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    if (widget.showRoute != oldWidget.showRoute ||
-        widget.activityType != oldWidget.activityType ||
-        !listEquals(widget.routePoints, oldWidget.routePoints) ||
-        !_segmentsEqual(widget.routeSegments, oldWidget.routeSegments)) {
-      _refreshDisplayRoute();
-    }
-
     final target = widget.currentLocation ?? widget.initialPosition;
     final prevTarget = oldWidget.currentLocation ?? oldWidget.initialPosition;
 
@@ -387,55 +375,6 @@ class _TrackingMapWidgetState extends State<TrackingMapWidget>
     _mapController.move(camTarget, zoom);
   }
 
-  void _refreshDisplayRoute() {
-    final raw = widget.routePoints;
-    final rawSegments = widget.routeSegments;
-    if (raw.isEmpty) {
-      _cachedDisplayRoute = const <LatLng>[];
-      _cachedDisplaySegments = const <List<LatLng>>[];
-      return;
-    }
-
-    List<LatLng> prepareSegment(List<LatLng> segment) {
-      final sanitized = sanitizeRouteForDisplay(
-        segment,
-        activityType: widget.activityType,
-        applyCurveSmoothing: true,
-      );
-      return sanitized;
-    }
-
-    if (rawSegments.isNotEmpty) {
-      final outSegments = <List<LatLng>>[];
-      for (final segment in rawSegments) {
-        if (segment.isEmpty) continue;
-        final curved = prepareSegment(segment);
-        if (curved.isNotEmpty) {
-          outSegments.add(curved);
-        }
-      }
-      _cachedDisplaySegments = outSegments;
-      _cachedDisplayRoute = outSegments.isNotEmpty
-          ? outSegments.expand((element) => element).toList()
-          : prepareSegment(raw);
-      return;
-    }
-
-    _cachedDisplayRoute = prepareSegment(raw);
-    _cachedDisplaySegments = _cachedDisplayRoute.isNotEmpty
-        ? <List<LatLng>>[_cachedDisplayRoute]
-        : const <List<LatLng>>[];
-  }
-
-  bool _segmentsEqual(List<List<LatLng>> a, List<List<LatLng>> b) {
-    if (identical(a, b)) return true;
-    if (a.length != b.length) return false;
-    for (var i = 0; i < a.length; i++) {
-      if (!listEquals(a[i], b[i])) return false;
-    }
-    return true;
-  }
-
   @override
   Widget build(BuildContext context) {
     final center =
@@ -445,12 +384,11 @@ class _TrackingMapWidgetState extends State<TrackingMapWidget>
             ? widget.routePoints.last
             : _defaultCenter);
 
-    final displayRoute = _cachedDisplayRoute;
-    final displaySegments = _cachedDisplaySegments.isNotEmpty
-        ? _cachedDisplaySegments
-        : (displayRoute.isNotEmpty
-              ? <List<LatLng>>[displayRoute]
-              : const <List<LatLng>>[]);
+    final displaySegments = measurementDisplaySegments(
+      routePoints: widget.routePoints,
+      routeSegments: widget.routeSegments,
+    );
+    final displayRoute = displaySegments.expand((segment) => segment).toList();
 
     final markerPos = widget.currentLocation ?? widget.initialPosition;
     final useLitePolyline =
@@ -489,17 +427,10 @@ class _TrackingMapWidgetState extends State<TrackingMapWidget>
                     flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
                   ),
                   onPositionChanged: (camera, hasGesture) {
-                    final nextZoomBucket = camera.zoom.round();
                     if (hasGesture &&
                         (camera.zoom - _recommendedTrackingZoom()).abs() >
                             0.25) {
                       _userAdjustedZoom = true;
-                    }
-                    if (nextZoomBucket != _zoomBucket) {
-                      setState(() {
-                        _zoomBucket = nextZoomBucket;
-                        _refreshDisplayRoute();
-                      });
                     }
                     if (hasGesture) {
                       widget.onUserGesturePan?.call();
@@ -510,15 +441,14 @@ class _TrackingMapWidgetState extends State<TrackingMapWidget>
                   if (widget.showMapTiles)
                     ...buildAetronMapTileLayers(activeMapType),
                   if (widget.showRoute && displaySegments.isNotEmpty)
-                    PolylineLayer(
-                      simplificationTolerance: 0,
-                      polylines: buildAetronRoutePolylines(
-                        segments: displaySegments,
-                        mapType: activeMapType,
-                        isDark: !isLight,
-                        coreWidth: useLitePolyline ? 4.4 : 5.4,
-                        lite: useLitePolyline,
-                      ),
+                    AetronRoutePolylineLayer(
+                      routePoints: widget.routePoints,
+                      routeSegments: widget.routeSegments,
+                      activityType: widget.activityType,
+                      mapType: activeMapType,
+                      isDark: !isLight,
+                      coreWidth: useLitePolyline ? 4.4 : 5.4,
+                      lite: useLitePolyline,
                     ),
                   MarkerLayer(
                     markers: [
@@ -625,7 +555,105 @@ class _TrackingMapWidgetState extends State<TrackingMapWidget>
   }
 }
 
-const Distance _routeBridgeDistance = Distance();
+const Distance _routeBridgeDistance = Distance(
+  roundResult: false,
+  calculator: Haversine(),
+);
+
+/// Shared live and saved route layer; map camera controls tessellation.
+class AetronRoutePolylineLayer extends StatefulWidget {
+  const AetronRoutePolylineLayer({
+    super.key,
+    required this.routePoints,
+    required this.routeSegments,
+    required this.activityType,
+    required this.mapType,
+    required this.isDark,
+    required this.coreWidth,
+    this.lite = false,
+  });
+
+  final List<LatLng> routePoints;
+  final List<List<LatLng>> routeSegments;
+  final String activityType;
+  final AppMapType mapType;
+  final bool isDark;
+  final double coreWidth;
+  final bool lite;
+
+  @override
+  State<AetronRoutePolylineLayer> createState() =>
+      _AetronRoutePolylineLayerState();
+}
+
+class _AetronRoutePolylineLayerState extends State<AetronRoutePolylineLayer> {
+  final _geometry = RouteDisplayGeometryCache();
+  List<List<LatLng>>? _lastSegments;
+  (AppMapType, bool, double, bool)? _lastStyle;
+  List<Polyline> _polylines = const [];
+  List<LatLngBounds> _polylineBounds = const [];
+
+  @override
+  Widget build(BuildContext context) {
+    // Use the upper edge of the zoom bucket so tessellation never lags zoom.
+    final camera = MapCamera.of(context);
+    final zoom = camera.zoom.ceilToDouble();
+    final segments = _geometry.update(
+      routePoints: widget.routePoints,
+      routeSegments: widget.routeSegments,
+      activityType: widget.activityType,
+      zoom: zoom,
+    );
+    final style = (
+      widget.mapType,
+      widget.isDark,
+      widget.coreWidth,
+      widget.lite,
+    );
+    if (!identical(_lastSegments, segments) || _lastStyle != style) {
+      _lastSegments = segments;
+      _lastStyle = style;
+      _polylines = buildAetronRoutePolylines(
+        segments: segments,
+        mapType: widget.mapType,
+        isDark: widget.isDark,
+        coreWidth: widget.coreWidth,
+        lite: widget.lite,
+      );
+      _polylineBounds = _polylines
+          .map((line) => LatLngBounds.fromPoints(line.points))
+          .toList(growable: false);
+    }
+    final viewport = camera.visibleBounds;
+    return PolylineLayer(
+      simplificationTolerance: 0,
+      polylines: [
+        for (var i = 0; i < _polylines.length; i++)
+          if (routePolylineMayBeVisible(_polylineBounds[i], viewport))
+            _polylines[i],
+      ],
+    );
+  }
+}
+
+/// Conservative whole-stroke culling. Flutter Map 7 skips its internal
+/// culling for gradient polylines. Keep crossing lines and a generous stroke
+/// margin; do not crop geometry or guess across the antimeridian.
+@visibleForTesting
+bool routePolylineMayBeVisible(LatLngBounds line, LatLngBounds viewport) {
+  final latMargin = (viewport.north - viewport.south) * 0.2;
+  final lngMargin = (viewport.east - viewport.west) * 0.2;
+  if (viewport.east - viewport.west > 180 ||
+      line.east - line.west > 180 ||
+      viewport.west - lngMargin < -180 ||
+      viewport.east + lngMargin > 180) {
+    return true;
+  }
+  return line.north >= viewport.south - latMargin &&
+      line.south <= viewport.north + latMargin &&
+      line.east >= viewport.west - lngMargin &&
+      line.west <= viewport.east + lngMargin;
+}
 
 /// Builds Aetron's unified Glassline luminous route ribbon polylines for both
 /// live tracking and saved workout route previews.

@@ -2,387 +2,232 @@ import 'dart:math' as math;
 
 import 'package:latlong2/latlong.dart';
 
-const Distance _distance = Distance();
+const Distance _distance = Distance(
+  roundResult: false,
+  calculator: Haversine(),
+);
+
+/// Display policy, in metres, inherited from the previous implementation.
+/// This is a geometry budget, not a GNSS accuracy claim.
+double routeDisplayDeviationMeters(String activityType) =>
+    switch (activityType.toLowerCase()) {
+      'walking' => 1.4,
+      'cycling' => 2.4,
+      _ => 1.8,
+    };
+
+/// Prefer explicit segment boundaries over the legacy flat representation.
+List<List<LatLng>> measurementDisplaySegments({
+  required List<LatLng> routePoints,
+  required List<List<LatLng>> routeSegments,
+}) => routeSegments.isNotEmpty
+    ? routeSegments.where((segment) => segment.isNotEmpty).toList()
+    : [if (routePoints.isNotEmpty) routePoints];
 
 List<LatLng> sanitizeRouteForDisplay(
   List<LatLng> points, {
   required String activityType,
   bool applyCurveSmoothing = true,
-}) {
-  if (points.length < 3) return List<LatLng>.from(points);
-
-  final normalized = activityType.toLowerCase();
-  var cleaned = _removeTinySegments(
-    points,
-    _minDisplaySegmentMeters(normalized),
-  );
-  cleaned = _removeSharpSpikes(cleaned, normalized);
-  cleaned = _preserveMeaningfulCorners(
-    cleaned,
-    normalized,
-    toleranceMeters: _simplifyToleranceMeters(normalized),
-  );
-  cleaned = _centeredBearingAwareSmooth(cleaned, normalized);
-  if (applyCurveSmoothing) {
-    cleaned = smoothCurveForDisplay(
-      cleaned,
-      iterations: 2,
-      maxDeviationMeters: _maxSmoothingShiftMeters(normalized),
-    );
-  }
-  return cleaned;
-}
+  double zoom = 18,
+}) => applyCurveSmoothing
+    ? smoothCurveForDisplay(
+        points,
+        maxDeviationMeters: routeDisplayDeviationMeters(activityType),
+        zoom: zoom,
+      )
+    : List<LatLng>.of(points);
 
 List<LatLng> refineRouteForSavedDisplay(
   List<LatLng> points, {
   required String activityType,
   bool applyCurveSmoothing = true,
-}) {
-  if (points.length < 3) return List<LatLng>.from(points);
-
-  final normalized = activityType.toLowerCase();
-  var cleaned = _removeTinySegments(
-    points,
-    _minDisplaySegmentMeters(normalized) * 0.8,
-  );
-  cleaned = _removeSharpSpikes(cleaned, normalized);
-  cleaned = _preserveMeaningfulCorners(
-    cleaned,
-    normalized,
-    toleranceMeters: _simplifyToleranceMeters(normalized) * 0.75,
-  );
-  cleaned = _centeredBearingAwareSmooth(cleaned, normalized);
-  cleaned = _corridorTighten(cleaned, normalized);
-  if (applyCurveSmoothing) {
-    cleaned = smoothCurveForDisplay(
-      cleaned,
-      iterations: 2,
-      maxDeviationMeters: _maxSmoothingShiftMeters(normalized),
-    );
-  }
-  return cleaned;
-}
-
-/// Bounded, display-only Chaikin-style corner cutting.
-///
-/// Each pass moves the local polyline by at most maxDeviationMeters / passes:
-/// this bounds the accumulated change while preserving exact endpoints. At
-/// near reversals the original corner is retained. No values are used for
-/// distance accumulation or persisted as GNSS observations.
-List<LatLng> smoothCurveForDisplay(
-  List<LatLng> points, {
-  int iterations = 2,
-  double maxDeviationMeters = 2.4,
-}) {
-  if (points.length < 3 || iterations <= 0) {
-    return List<LatLng>.from(points);
-  }
-
-  // Cap subdivision passes on very long traces to keep rendering 60fps.
-  final effectiveIterations = points.length > 600 ? 1 : iterations.clamp(1, 3);
-
-  if (maxDeviationMeters <= 0) return List<LatLng>.from(points);
-
-  var current = points;
-  for (var pass = 0; pass < effectiveIterations; pass++) {
-    if (current.length < 3 || current.length > 1800) break;
-    final next = <LatLng>[current.first];
-    for (var i = 1; i < current.length - 1; i++) {
-      final prev = current[i - 1];
-      final corner = current[i];
-      final after = current[i + 1];
-      final leftMeters = _distance.distance(prev, corner);
-      final rightMeters = _distance.distance(corner, after);
-      final localTurn = _bearingDelta(
-        _computeBearing(prev, corner),
-        _computeBearing(corner, after),
-      );
-      // A near reversal is not evidence of a rounded bend. Leave it intact.
-      if (localTurn >= 125 || leftMeters < 0.001 || rightMeters < 0.001) {
-        next.add(corner);
-        continue;
-      }
-      final cutFraction = math.min(
-        0.25,
-        maxDeviationMeters /
-            (effectiveIterations * math.max(leftMeters, rightMeters)),
-      );
-      next.add(
-        LatLng(
-          corner.latitude * (1 - cutFraction) + prev.latitude * cutFraction,
-          corner.longitude * (1 - cutFraction) + prev.longitude * cutFraction,
-        ),
-      );
-      next.add(
-        LatLng(
-          corner.latitude * (1 - cutFraction) + after.latitude * cutFraction,
-          corner.longitude * (1 - cutFraction) + after.longitude * cutFraction,
-        ),
-      );
-    }
-    next.add(current.last);
-    current = next;
-  }
-
-  return current;
-}
+  double zoom = 18,
+}) => sanitizeRouteForDisplay(
+  points,
+  activityType: activityType,
+  applyCurveSmoothing: applyCurveSmoothing,
+  zoom: zoom,
+);
 
 List<List<LatLng>> refineRouteSegmentsForSavedDisplay({
   required List<LatLng> routePoints,
   required List<List<LatLng>> routeSegments,
   required String activityType,
+  double zoom = 18,
+}) =>
+    measurementDisplaySegments(
+          routePoints: routePoints,
+          routeSegments: routeSegments,
+        )
+        .map(
+          (segment) => sanitizeRouteForDisplay(
+            segment,
+            activityType: activityType,
+            zoom: zoom,
+          ),
+        )
+        .toList();
+
+/// Local quadratic corner rounding, related to Chaikin's quadratic spline.
+/// Each replacement lies inside the triangle of the original corner and two
+/// points on its adjacent edges. Cut lengths are <= the budget and <= 1/4 of
+/// each edge, so adjacent replacements cannot overlap along a shared edge.
+/// No coordinate-only spike classifier, no cumulative smoothing. Hard turns
+/// (including 90 degrees and reversals) retain their measured vertex.
+/// Zoom changes only tessellation; small curves below a quarter logical pixel
+/// retain the original vertex. At high zoom the curve is sampled more finely.
+/// [iterations] is retained for compatibility; a nonpositive value disables
+/// rounding. A positive value always performs exactly one local construction.
+List<LatLng> smoothCurveForDisplay(
+  List<LatLng> points, {
+  int iterations = 2,
+  double maxDeviationMeters = 2.4,
+  double zoom = 18,
 }) {
-  if (routeSegments.isEmpty) {
-    final displayRoute = refineRouteForSavedDisplay(
-      routePoints,
-      activityType: activityType,
-    );
-    return displayRoute.isNotEmpty
-        ? <List<LatLng>>[displayRoute]
-        : const <List<LatLng>>[];
+  if (points.length < 3 || iterations <= 0 || maxDeviationMeters <= 0) {
+    return List<LatLng>.of(points);
   }
-
-  // Singleton observations are evidence of breaks, not edges to be joined.
-  return routeSegments
-      .where((segment) => segment.isNotEmpty)
-      .map(
-        (segment) =>
-            refineRouteForSavedDisplay(segment, activityType: activityType),
-      )
-      .toList();
+  return [
+    points.first,
+    for (var i = 1; i < points.length - 1; i++)
+      ..._corner(
+        points[i - 1],
+        points[i],
+        points[i + 1],
+        maxDeviationMeters,
+        zoom,
+      ),
+    points.last,
+  ];
 }
 
-double _minDisplaySegmentMeters(String activityType) {
-  switch (activityType) {
-    case 'cycling':
-      return 4.5;
-    case 'running':
-      return 2.5;
-    case 'walking':
-      return 1.8;
-    default:
-      return 2.0;
+List<LatLng> _corner(LatLng a, LatLng b, LatLng c, double budget, double zoom) {
+  // Local affine coordinates are safe for short GPS edges away from poles
+  // and the antimeridian. Leave unusual geometry unchanged.
+  if (b.latitude.abs() > 80 ||
+      (a.longitude - b.longitude).abs() > 180 ||
+      (c.longitude - b.longitude).abs() > 180) {
+    return [b];
   }
+  final left = _distance.distance(a, b);
+  final right = _distance.distance(b, c);
+  if (!left.isFinite ||
+      !right.isFinite ||
+      left < 0.01 ||
+      right < 0.01 ||
+      left > 1000 ||
+      right > 1000) {
+    return [b];
+  }
+  final scale = math.cos(b.latitude * math.pi / 180);
+  final ux = (b.longitude - a.longitude) * scale;
+  final uy = b.latitude - a.latitude;
+  final vx = (c.longitude - b.longitude) * scale;
+  final vy = c.latitude - b.latitude;
+  final turn = math.atan2((ux * vy - uy * vx).abs(), ux * vx + uy * vy).abs();
+  // Presentation policy: leave near-straight and strong corners alone. A
+  // coordinate-only input cannot establish whether a strong turn is a spike.
+  if (turn < 3 * math.pi / 180 || turn >= 75 * math.pi / 180) return [b];
+  final cut = math.min(budget, math.min(left, right) * 0.25);
+  final start = _lerp(b, a, cut / left);
+  final end = _lerp(b, c, cut / right);
+  final metresPerPixel = 156543.033928 * scale / math.pow(2, zoom.clamp(0, 22));
+  // For a quadratic, the midpoint deviation from its chord is
+  // |start - 2*corner + end| / 4 = cut * sin(turn/2) / 2.
+  // Subdividing into n equal parameter intervals reduces this by n².
+  // Use twice that value as a conservative bound when omitting the curve.
+  final sagitta = cut * math.sin(turn / 2) / 2;
+  final pixelBudget = metresPerPixel * 0.25;
+  if (sagitta * 2 <= pixelBudget) return [b];
+  final steps = math.sqrt(sagitta / pixelBudget).ceil().clamp(2, 16);
+  return [
+    start,
+    for (var j = 1; j < steps; j++)
+      _lerp(_lerp(start, b, j / steps), _lerp(b, end, j / steps), j / steps),
+    end,
+  ];
 }
 
-double _simplifyToleranceMeters(String activityType) {
-  switch (activityType) {
-    case 'cycling':
-      return 4.0;
-    case 'running':
-      return 2.0;
-    case 'walking':
-      return 1.4;
-    default:
-      return 2.0;
-  }
-}
+LatLng _lerp(LatLng a, LatLng b, double t) => LatLng(
+  a.latitude + (b.latitude - a.latitude) * t,
+  a.longitude + (b.longitude - a.longitude) * t,
+);
 
-double _maxSmoothingShiftMeters(String activityType) {
-  switch (activityType) {
-    case 'cycling':
-      return 2.4;
-    case 'running':
-      return 1.8;
-    case 'walking':
-      return 1.4;
-    default:
-      return 1.8;
-  }
-}
+/// Cache local corner chunks: appending one GPS vertex only changes the
+/// previous endpoint and the new endpoint. Earlier chunks remain identical.
+/// Flattening for Flutter Map is still linear, but no old curve is recomputed.
+class RouteDisplayGeometryCache {
+  final List<_SegmentGeometry> _segments = [];
+  String? _activity;
+  double? _zoom;
+  List<List<LatLng>> _output = const [];
 
-List<LatLng> _removeTinySegments(
-  List<LatLng> points,
-  double minDistanceMeters,
-) {
-  if (points.length < 2) return List<LatLng>.from(points);
-
-  final result = <LatLng>[points.first];
-  for (var i = 1; i < points.length; i++) {
-    final previous = result.last;
-    final current = points[i];
-    if (_distance.distance(previous, current) >= minDistanceMeters ||
-        i == points.length - 1) {
-      result.add(current);
+  List<List<LatLng>> update({
+    required List<LatLng> routePoints,
+    required List<List<LatLng>> routeSegments,
+    required String activityType,
+    required double zoom,
+  }) {
+    if (_activity != activityType || _zoom != zoom) {
+      _segments.clear();
+      _output = const [];
+      _activity = activityType;
+      _zoom = zoom;
     }
-  }
-  return result;
-}
-
-List<LatLng> _removeSharpSpikes(List<LatLng> points, String activityType) {
-  if (points.length < 3) return List<LatLng>.from(points);
-
-  final result = <LatLng>[points.first];
-  final maxShortSegment = activityType == 'cycling' ? 32.0 : 20.0;
-  final minDetour = activityType == 'cycling' ? 7.0 : 4.0;
-  final minAngle = activityType == 'cycling' ? 45.0 : 58.0;
-
-  for (var i = 1; i < points.length - 1; i++) {
-    final prev = result.last;
-    final curr = points[i];
-    final next = points[i + 1];
-
-    final a = _distance.distance(prev, curr);
-    final b = _distance.distance(curr, next);
-    final c = _distance.distance(prev, next);
-    final detour = (a + b) - c;
-    final angle = _bearingDelta(
-      _computeBearing(prev, curr),
-      _computeBearing(curr, next),
+    final input = measurementDisplaySegments(
+      routePoints: routePoints,
+      routeSegments: routeSegments,
     );
-
-    final isSpike =
-        a <= maxShortSegment &&
-        b <= maxShortSegment &&
-        detour >= minDetour &&
-        angle >= minAngle;
-
-    if (!isSpike) {
-      result.add(curr);
+    while (_segments.length > input.length) {
+      _segments.removeLast();
     }
-  }
-
-  result.add(points.last);
-  return result;
-}
-
-List<LatLng> _preserveMeaningfulCorners(
-  List<LatLng> points,
-  String activityType, {
-  required double toleranceMeters,
-}) {
-  if (points.length < 3) return List<LatLng>.from(points);
-
-  final result = <LatLng>[points.first];
-  final maxKeepDistance = activityType == 'cycling' ? 26.0 : 18.0;
-  final minCornerAngle = activityType == 'cycling' ? 22.0 : 28.0;
-
-  for (var i = 1; i < points.length - 1; i++) {
-    final prev = result.last;
-    final curr = points[i];
-    final next = points[i + 1];
-    final prevDistance = _distance.distance(prev, curr);
-    final nextDistance = _distance.distance(curr, next);
-    final turnAngle = _bearingDelta(
-      _computeBearing(prev, curr),
-      _computeBearing(curr, next),
-    );
-
-    final keepCorner =
-        turnAngle >= minCornerAngle &&
-        prevDistance <= maxKeepDistance &&
-        nextDistance <= maxKeepDistance;
-    final keepSpacing =
-        prevDistance >= toleranceMeters || i == points.length - 2;
-
-    if (keepCorner || keepSpacing) {
-      result.add(curr);
+    final output = <List<LatLng>>[];
+    for (var i = 0; i < input.length; i++) {
+      if (i == _segments.length) _segments.add(_SegmentGeometry());
+      output.add(
+        _segments[i].update(
+          input[i],
+          routeDisplayDeviationMeters(activityType),
+          zoom,
+        ),
+      );
     }
-  }
-
-  result.add(points.last);
-  return result;
-}
-
-List<LatLng> _centeredBearingAwareSmooth(
-  List<LatLng> points,
-  String activityType,
-) {
-  if (points.length < 5) return List<LatLng>.from(points);
-
-  final result = <LatLng>[points.first];
-  final maxShift = _maxSmoothingShiftMeters(activityType);
-  final protectedTurnAngle = activityType == 'cycling' ? 18.0 : 24.0;
-  final maxBlendSegment = activityType == 'cycling' ? 22.0 : 16.0;
-
-  for (var i = 1; i < points.length - 1; i++) {
-    final prev = points[i - 1];
-    final curr = points[i];
-    final next = points[i + 1];
-    final prevDistance = _distance.distance(prev, curr);
-    final nextDistance = _distance.distance(curr, next);
-    final localTurn = _bearingDelta(
-      _computeBearing(prev, curr),
-      _computeBearing(curr, next),
-    );
-
-    if (localTurn >= protectedTurnAngle ||
-        prevDistance > maxBlendSegment ||
-        nextDistance > maxBlendSegment) {
-      result.add(curr);
-      continue;
+    if (_output.length == output.length &&
+        List.generate(
+          output.length,
+          (i) => identical(output[i], _output[i]),
+        ).every((same) => same)) {
+      return _output;
     }
-
-    final prev2 = i - 2 >= 0 ? points[i - 2] : prev;
-    final next2 = i + 2 < points.length ? points[i + 2] : next;
-    final leftBearing = _computeBearing(prev2, prev);
-    final rightBearing = _computeBearing(next, next2);
-    final corridorDelta = _bearingDelta(leftBearing, rightBearing);
-
-    if (corridorDelta >= 30.0) {
-      result.add(curr);
-      continue;
-    }
-
-    final blended = LatLng(
-      prev.latitude * 0.25 + curr.latitude * 0.5 + next.latitude * 0.25,
-      prev.longitude * 0.25 + curr.longitude * 0.5 + next.longitude * 0.25,
-    );
-
-    final shift = _distance.distance(curr, blended);
-    result.add(shift <= maxShift ? blended : curr);
+    _output = List<List<LatLng>>.unmodifiable(output);
+    return _output;
   }
-
-  result.add(points.last);
-  return result;
 }
 
-List<LatLng> _corridorTighten(List<LatLng> points, String activityType) {
-  if (points.length < 5) return List<LatLng>.from(points);
+class _SegmentGeometry {
+  List<LatLng> _input = const [];
+  List<LatLng> _output = const [];
+  final List<List<LatLng>> _chunks = [];
 
-  final result = <LatLng>[points.first];
-  final maxShift = _maxSmoothingShiftMeters(activityType) * 0.8;
-  final keepTurnAngle = activityType == 'cycling' ? 16.0 : 20.0;
-
-  for (var i = 1; i < points.length - 1; i++) {
-    final prev = result.last;
-    final curr = points[i];
-    final next = points[i + 1];
-    final turnAngle = _bearingDelta(
-      _computeBearing(prev, curr),
-      _computeBearing(curr, next),
-    );
-
-    if (turnAngle >= keepTurnAngle) {
-      result.add(curr);
-      continue;
+  List<LatLng> update(List<LatLng> input, double budget, double zoom) {
+    var common = 0;
+    while (common < input.length &&
+        common < _input.length &&
+        input[common] == _input[common]) {
+      common++;
     }
-
-    final midpoint = LatLng(
-      (prev.latitude + next.latitude) / 2.0,
-      (prev.longitude + next.longitude) / 2.0,
-    );
-    final shift = _distance.distance(curr, midpoint);
-    result.add(shift <= maxShift ? midpoint : curr);
+    if (common == input.length && common == _input.length) return _output;
+    final from = math.max(0, common - 1);
+    _chunks.removeRange(from, _chunks.length);
+    for (var i = from; i < input.length; i++) {
+      _chunks.add(
+        i == 0 || i == input.length - 1
+            ? [input[i]]
+            : _corner(input[i - 1], input[i], input[i + 1], budget, zoom),
+      );
+    }
+    _input = List<LatLng>.of(input);
+    _output = List<LatLng>.unmodifiable(_chunks.expand((chunk) => chunk));
+    return _output;
   }
-
-  result.add(points.last);
-  return result;
-}
-
-double _computeBearing(LatLng from, LatLng to) {
-  final lat1 = from.latitude * math.pi / 180.0;
-  final lat2 = to.latitude * math.pi / 180.0;
-  final dLng = (to.longitude - from.longitude) * math.pi / 180.0;
-  final y = math.sin(dLng) * math.cos(lat2);
-  final x =
-      math.cos(lat1) * math.sin(lat2) -
-      math.sin(lat1) * math.cos(lat2) * math.cos(dLng);
-  final bearing = math.atan2(y, x) * 180.0 / math.pi;
-  return (bearing + 360.0) % 360.0;
-}
-
-double _bearingDelta(double a, double b) {
-  final delta = (a - b).abs();
-  return delta > 180 ? 360 - delta : delta;
 }

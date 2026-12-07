@@ -144,7 +144,7 @@ class _WorkoutDetailsScreenState extends ConsumerState<WorkoutDetailsScreen> {
           activityType: workout.activityType,
           currentLang: currentLang,
           showMapTiles: widget.showMapTiles,
-          onViewFullMap: routePoints.length < 2
+          onViewFullMap: routePoints.isEmpty
               ? null
               : () {
                   Navigator.of(context).push(

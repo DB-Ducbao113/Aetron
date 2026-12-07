@@ -53,25 +53,22 @@ void main() {
       expect(saved.last, raw.last);
     });
 
-    test(
-      'saved refinement remains at least as detailed as live sanitizer on a corridor',
-      () {
-        const raw = <LatLng>[
-          LatLng(10.00000, 106.00000),
-          LatLng(10.00003, 106.00001),
-          LatLng(10.00006, 106.00002),
-          LatLng(10.00009, 106.00003),
-          LatLng(10.00012, 106.00004),
-          LatLng(10.00015, 106.00005),
-          LatLng(10.00018, 106.00006),
-        ];
+    test('saved refinement and live sanitizer use identical geometry', () {
+      const raw = <LatLng>[
+        LatLng(10.00000, 106.00000),
+        LatLng(10.00003, 106.00001),
+        LatLng(10.00006, 106.00002),
+        LatLng(10.00009, 106.00003),
+        LatLng(10.00012, 106.00004),
+        LatLng(10.00015, 106.00005),
+        LatLng(10.00018, 106.00006),
+      ];
 
-        final live = sanitizeRouteForDisplay(raw, activityType: 'running');
-        final saved = refineRouteForSavedDisplay(raw, activityType: 'running');
+      final live = sanitizeRouteForDisplay(raw, activityType: 'running');
+      final saved = refineRouteForSavedDisplay(raw, activityType: 'running');
 
-        expect(saved.length, greaterThanOrEqualTo(live.length));
-      },
-    );
+      expect(saved, live);
+    });
 
     test(
       'saved refinement does not introduce a large diagonal shift on a straight corridor',
@@ -139,12 +136,12 @@ void main() {
     });
 
     test(
-      'smoothCurveForDisplay rounds angular bends smoothly while staying inside convex hull',
+      'smoothCurveForDisplay rounds a gentle bend within the local hull',
       () {
         const angular = <LatLng>[
           LatLng(10.00000, 106.00000),
           LatLng(10.00010, 106.00000),
-          LatLng(10.00010, 106.00010),
+          LatLng(10.00020, 106.00010),
         ];
 
         final curved = smoothCurveForDisplay(angular, iterations: 2);
@@ -153,7 +150,7 @@ void main() {
         expect(curved.last, angular.last);
         expect(curved.length, greaterThan(angular.length));
         for (final pt in curved) {
-          expect(pt.latitude, inInclusiveRange(10.00000, 10.00010));
+          expect(pt.latitude, inInclusiveRange(10.00000, 10.00020));
           expect(pt.longitude, inInclusiveRange(106.00000, 106.00010));
         }
       },

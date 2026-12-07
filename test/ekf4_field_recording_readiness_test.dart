@@ -1,3 +1,4 @@
+import 'package:fitness_exercise_application/features/workout/presentation/utils/route_display_sanitizer.dart';
 import 'dart:convert';
 
 import 'package:fitness_exercise_application/features/workout/domain/services/gps_pipeline.dart';
@@ -541,6 +542,47 @@ void main() {
           filteredRouteSegments: [smoothedPoints],
           gpsAlgorithm: 'ekf_4state',
           enableTrajectoryPreprocessing: false,
+        );
+
+        // Exercise presentation on the same measurement inputs, then replay
+        // finalization. The UI must never replace the stored measurement list.
+        final geometry = RouteDisplayGeometryCache();
+        final before = List<LatLng>.of(smoothedPoints);
+        for (final zoom in [12.0, 18.0, 22.0]) {
+          geometry.update(
+            routePoints: smoothedPoints,
+            routeSegments: [smoothedPoints],
+            activityType: 'running',
+            zoom: zoom,
+          );
+        }
+        expect(smoothedPoints, before);
+        final replay = finalizer.finalize(
+          state: state,
+          userId: 'test_athlete_123',
+          finishedAt: t,
+          caloriesBurned: 15,
+          fallbackStrideLengthMeters: 0.8,
+          trackingEngine: engine,
+          rawGpsPositions: rawPositions,
+          filteredRouteSegments: [smoothedPoints],
+          gpsAlgorithm: 'ekf_4state',
+          enableTrajectoryPreprocessing: false,
+        );
+        expect(replay.session.distanceKm, result.session.distanceKm);
+        expect(replay.session.durationSec, result.session.durationSec);
+        expect(replay.session.movingTimeSec, result.session.movingTimeSec);
+        expect(replay.session.avgSpeedKmh, result.session.avgSpeedKmh);
+        expect(replay.session.caloriesKcal, result.session.caloriesKcal);
+        expect(replay.session.steps, result.session.steps);
+        expect(replay.session.lapSplits, result.session.lapSplits);
+        expect(
+          replay.session.filteredRouteJson,
+          result.session.filteredRouteJson,
+        );
+        expect(
+          replay.session.gpsAnalysis.toJson(),
+          result.session.gpsAnalysis.toJson(),
         );
 
         expect(result.session.id, 'fa1af1d3-b209-4649-b928-47bf6e4502f9');

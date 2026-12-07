@@ -26,7 +26,7 @@ class KineticSummaryRouteRecap extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.kinetic;
 
-    if (routePoints.length < 2) {
+    if (routePoints.isEmpty && routeSegments.every((s) => s.isEmpty)) {
       return const SizedBox.shrink();
     }
 
@@ -45,14 +45,12 @@ class KineticSummaryRouteRecap extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
             child: Row(
               children: [
-                BladeIcon(
-                  BladeIconName.map,
-                  size: 15,
-                  color: colors.primary,
-                ),
+                BladeIcon(BladeIconName.map, size: 15, color: colors.primary),
                 const SizedBox(width: 6),
                 Text(
-                  currentLang == AppLanguage.vi ? 'Bản đồ cung đường' : 'Route map',
+                  currentLang == AppLanguage.vi
+                      ? 'Bản đồ cung đường'
+                      : 'Route map',
                   style: KineticTypography.unitLabel.copyWith(
                     color: colors.textPrimary,
                     letterSpacing: 1.1,

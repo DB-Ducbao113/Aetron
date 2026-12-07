@@ -42,7 +42,7 @@ class KineticDetailsRouteCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.kinetic;
 
-    if (routePoints.length < 2) {
+    if (routePoints.isEmpty && routeSegments.every((s) => s.isEmpty)) {
       return KineticCard(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
         child: Column(

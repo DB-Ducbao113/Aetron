@@ -371,7 +371,8 @@ class _RecentWorkoutItem extends ConsumerWidget {
           ),
 
           // 2. Route Map Preview (when GPS points exist)
-          if (routePoints.length >= 2) ...[
+          if (routePoints.isNotEmpty ||
+              routeSegments.any((s) => s.isNotEmpty)) ...[
             const SizedBox(height: 12),
             Container(
               height: 140,

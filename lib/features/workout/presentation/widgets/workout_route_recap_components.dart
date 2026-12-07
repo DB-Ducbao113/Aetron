@@ -162,15 +162,12 @@ class WorkoutRoutePreviewMap extends StatelessWidget {
     final colors = context.kinetic;
     final isLight = Theme.of(context).brightness == Brightness.light;
     final badgeTextColor = isLight ? colors.textPrimary : Colors.white;
-    final displayRoute = refineRouteForSavedDisplay(
-      routePoints,
-      activityType: activityType,
-    );
-    final displaySegments = refineRouteSegmentsForSavedDisplay(
+    final displaySegments = measurementDisplaySegments(
       routePoints: routePoints,
       routeSegments: routeSegments,
-      activityType: activityType,
     );
+    final displayRoute = displaySegments.expand((segment) => segment).toList();
+    if (displayRoute.isEmpty) return const SizedBox.shrink();
     final bounds = _computeBounds(displayRoute);
 
     return AetronMapTypeBuilder(
@@ -196,14 +193,14 @@ class WorkoutRoutePreviewMap extends StatelessWidget {
               ),
               children: [
                 if (showMapTiles) ...buildAetronMapTileLayers(mapType),
-                PolylineLayer(
-                  simplificationTolerance: 0,
-                  polylines: buildAetronRoutePolylines(
-                    segments: displaySegments,
-                    mapType: mapType,
-                    isDark: !isLight,
-                    coreWidth: 4.8,
-                  ),
+                AetronRoutePolylineLayer(
+                  routePoints: routePoints,
+                  routeSegments: routeSegments,
+                  activityType: activityType,
+                  mapType: mapType,
+                  isDark: !isLight,
+                  coreWidth: 4.8,
+                  lite: displayRoute.length > 700,
                 ),
                 MarkerLayer(
                   markers: [
@@ -221,20 +218,22 @@ class WorkoutRoutePreviewMap extends StatelessWidget {
                             ),
                           ),
                         ),
-                    Marker(
-                      point: displayRoute.first,
-                      width: 24,
-                      height: 24,
-                      alignment: Alignment.center,
-                      child: const _RouteAnchorOrb(isFinish: false),
-                    ),
-                    Marker(
-                      point: displayRoute.last,
-                      width: 28,
-                      height: 28,
-                      alignment: Alignment.center,
-                      child: const _RouteAnchorOrb(isFinish: true),
-                    ),
+                    if (displayRoute.length > 1)
+                      Marker(
+                        point: displayRoute.first,
+                        width: 24,
+                        height: 24,
+                        alignment: Alignment.center,
+                        child: const _RouteAnchorOrb(isFinish: false),
+                      ),
+                    if (displayRoute.length > 1)
+                      Marker(
+                        point: displayRoute.last,
+                        width: 28,
+                        height: 28,
+                        alignment: Alignment.center,
+                        child: const _RouteAnchorOrb(isFinish: true),
+                      ),
                   ],
                 ),
               ],
