@@ -66,7 +66,7 @@ bool _requiresGpsTracking(String activityType) {
 }
 
 String _defaultRecordingSource(String activityType) {
-  return _requiresGpsTracking(activityType) ? 'gps' : 'step_fallback';
+  return _requiresGpsTracking(activityType) ? 'unavailable' : 'step_fallback';
 }
 
 // Stride
@@ -107,6 +107,12 @@ final androidRunningCalibrationProvider =
 final workoutRecordingClockProvider =
     Provider<({DateTime Function() now, Stopwatch Function() stopwatch})>(
       (ref) => (now: DateTime.now, stopwatch: Stopwatch.new),
+    );
+
+// One production factory; replay tests may select an existing comparator.
+final gpsSmoothingFactoryProvider =
+    Provider<GpsSmoothingService Function(String)>(
+      (ref) => GpsSmoothingService.forActivity,
     );
 
 final workoutSessionProvider =
@@ -396,7 +402,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
         activityType: startPlan.activityType,
       );
     }
-    _gpsSmoothingService = GpsSmoothingService.forActivity(
+    _gpsSmoothingService = _ref.read(gpsSmoothingFactoryProvider)(
       startPlan.activityType,
     );
     _recordingOwnerId = _ref.read(currentUserIdProvider) ?? 'local_user';
@@ -485,6 +491,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
         _clock.now(),
         elapsedActiveUs: _stopwatch.elapsedMicroseconds,
       );
+      _observeGpsMeasurement(startupGpsLock, valid: true);
     }
     _syncLiveActivityState();
 

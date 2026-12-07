@@ -25,6 +25,7 @@ import 'package:fitness_exercise_application/features/workout/data/datasources/r
 import 'package:fitness_exercise_application/features/workout/data/local/schema/local_gps_point.dart';
 import 'package:fitness_exercise_application/features/workout/data/local/schema/local_step_interval.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/gps_smoothing_service.dart';
 import 'package:fitness_exercise_application/features/workout/domain/repositories/workout_repository.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_providers.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_recording_coordinator.dart';
@@ -36,6 +37,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'helpers/prefield_gps.dart';
 
 const _fixture = 'docs/research/wp12_shared_replay_fixture_20261201.json';
 const _sha256 =
@@ -123,6 +126,149 @@ void main() {
           },
         ];
   final output = Platform.environment['AETRON_WP12_RECORD_OUTPUT'];
+  final syntheticResults = <_Row>[];
+  for (final scenario in prefieldGpsCases(
+    includeLong: Platform.environment['AETRON_PREFIELD_LONG'] == 'true',
+  )) {
+    for (final december in [false, true]) {
+      testWidgets(
+        'prefield ${scenario.activity} ${scenario.name} ${december ? 'December' : 'P02'}',
+        (tester) async {
+          final runs = <_Row>[];
+          final started = Stopwatch()..start();
+          final rssBefore = ProcessInfo.currentRss;
+          for (var repeat = 0; repeat < 2; repeat++) {
+            final wallStart = tester.binding.clock.now();
+            Duration elapsed() =>
+                tester.binding.clock.now().difference(wallStart);
+            DateTime now() => origin.add(elapsed());
+            runs.add(
+              await _replay(
+                tester,
+                {
+                  'id': 'W05-prefield-${scenario.name}',
+                  'mode': scenario.activity,
+                  'december_gps': december,
+                  'events': scenario.events,
+                },
+                origin,
+                defaults,
+                now,
+                elapsed,
+              ),
+            );
+          }
+          started.stop();
+          List<Object?> signature(_Row run) => [
+            for (final r in (run['observations'] as List).cast<_Row>())
+              [
+                r['distance_m'],
+                r['source'],
+                r['smoothed_lat'],
+                r['smoothed_lon'],
+              ],
+          ];
+          expect(
+            signature(runs[1]),
+            signature(runs[0]),
+            reason: 'Repeated replay must agree',
+          );
+          final run = runs.first;
+          final rows = (run['observations'] as List).cast<_Row>();
+          expect(rows.first['source'], 'unavailable');
+          final claim =
+              ((run['worker_input'] as _Row)['workout']
+                      as _Row)['client_research_result_json']
+                  as _Row;
+          final audit = claim['audit'] as _Row;
+          final ledger = audit['adaptive_tracking'] as _Row;
+          if (!december) {
+            expect(audit['gps_algorithm'], 'aekf_4state_p02_bearing_ledger_v1');
+          }
+          var sum = 0.0;
+          var previousEnd = 0;
+          for (final interval in (ledger['intervals'] as List).cast<_Row>()) {
+            final meters = (interval['meters'] as num).toDouble();
+            expect(meters.isFinite && meters >= 0, isTrue);
+            expect(interval['start_us'], greaterThanOrEqualTo(previousEnd));
+            previousEnd = interval['end_us'] as int;
+            sum += meters;
+          }
+          expect(sum, closeTo(ledger['distance_m'] as num, 1e-7));
+          expect(
+            (run['persisted'] as List).last['distance_km'],
+            rows.last['distance_m'] / 1000,
+          );
+          var previousDistance = 0.0;
+          var squaredError = 0.0;
+          var positionCount = 0;
+          var stationaryFalseMeters = 0.0;
+          var credited = 0;
+          for (var i = 0; i < rows.length; i++) {
+            final row = rows[i], event = scenario.events[i];
+            final meters = (row['distance_m'] as num).toDouble();
+            expect(meters.isFinite && meters >= previousDistance, isTrue);
+            final delta = meters - previousDistance;
+            if (event['duplicate'] == true ||
+                event['unordered'] == true ||
+                event['delayed'] == true ||
+                row['status'] == 'paused' ||
+                row['source'] == 'unavailable') {
+              expect(delta, 0, reason: '${scenario.name} $event');
+            }
+            if (scenario.activity == 'Cycling') {
+              expect(row['step_distance_m'], 0);
+            }
+            if (event['truth_speed'] == 0) stationaryFalseMeters += delta;
+            if (delta > 0) credited++;
+            final lat = row['smoothed_lat'] as double?,
+                lon = row['smoothed_lon'] as double?;
+            if (lat != null && lon != null && event['truth_lat'] != null) {
+              final error = Geolocator.distanceBetween(
+                lat,
+                lon,
+                event['truth_lat'] as double,
+                event['truth_lon'] as double,
+              );
+              expect(error.isFinite, isTrue);
+              squaredError += error * error;
+              positionCount++;
+            }
+            previousDistance = meters;
+          }
+          if (scenario.name == 'stationary_drift') {
+            expect(stationaryFalseMeters, 0);
+          }
+          syntheticResults.add({
+            'scope':
+                'synthetic verification only; host fixture and framework included in timing/RSS',
+            'activity': scenario.activity,
+            'scenario': scenario.name,
+            'algorithm': audit['gps_algorithm'],
+            'reference_m': scenario.referenceMeters,
+            'distance_m': ledger['distance_m'],
+            'distance_error_m':
+                (ledger['distance_m'] as num) - scenario.referenceMeters,
+            'position_rmse_m': positionCount == 0
+                ? null
+                : math.sqrt(squaredError / positionCount),
+            'stationary_false_m': stationaryFalseMeters,
+            'credited_events': credited,
+            'raw_gps': rows.last['raw_gps'],
+            'host_replay_us': started.elapsedMicroseconds,
+            'rss_delta_bytes': ProcessInfo.currentRss - rssBefore,
+            'repeat_consistent': true,
+          });
+        },
+      );
+    }
+  }
+  tearDownAll(() {
+    final path = Platform.environment['AETRON_PREFIELD_OUTPUT'];
+    if (path != null) {
+      File(path).writeAsStringSync(jsonEncode(syntheticResults));
+    }
+  });
 
   testWidgets(
     'P02 rejection and recovery cannot credit predicted GPS distance',
@@ -201,6 +347,7 @@ void main() {
           tester,
           {
             'id': 'W05-adaptive-filtered-ledger',
+            'december_gps': true,
             'mode': 'Cycling',
             'events': [
               {'kind': 'start_gps', 'receipt_ms': 0},
@@ -271,6 +418,7 @@ void main() {
         tester,
         {
           'id': 'W05-recovery-ticker-boundary',
+          'december_gps': true,
           'mode': 'Running',
           'events': [
             {'kind': 'start_gps', 'receipt_ms': 0},
@@ -312,6 +460,7 @@ void main() {
         tester,
         {
           'id': 'W05-final-running-speed',
+          'december_gps': true,
           'mode': 'Running',
           'events': [
             {'kind': 'start_gps', 'receipt_ms': 0},
@@ -364,6 +513,7 @@ void main() {
           tester,
           {
             'id': 'W05-final-running-stationary-geometry',
+            'december_gps': true,
             'mode': 'Running',
             'events': [
               {'kind': 'start_gps', 'receipt_ms': 0},
@@ -1501,6 +1651,13 @@ Future<_Row> _replay(
   );
   final container = ProviderContainer(
     overrides: [
+      if (entry['december_gps'] == true)
+        gpsSmoothingFactoryProvider.overrideWithValue(
+          (activity) => GpsSmoothingService.forActivity(
+            activity,
+            useDecemberBaseline: true,
+          ),
+        ),
       currentUserIdProvider.overrideWith((ref) => null),
       metricUnitsPreferenceProvider.overrideWith((ref) => true),
       workoutRepositoryProvider.overrideWithValue(repository),
@@ -1710,6 +1867,11 @@ Future<_Row> _replay(
           expect(steps.events.hasListener, isTrue);
           steps.plugin(event['count'] as int, stamp(capture!));
         case 'gps':
+          if (stateBefore.status == RecordingState.paused) {
+            expect(locations.fixes.hasListener, isFalse);
+            locations.fixes.add(_position(event, defaults, stamp(capture!)));
+            break;
+          }
           for (var turn = 0; turn < 8 && !locations.fixes.hasListener; turn++) {
             await tester.runAsync(() => Future<void>.delayed(Duration.zero));
             await tester.pump(Duration.zero);
@@ -1961,6 +2123,8 @@ Future<_Row> _replay(
         'raw_gps': rawGps.length,
         'raw_steps': rawSteps.fold<int>(0, (sum, row) => sum + row.stepsCount),
         'current_lat': _jsonNumber(state.currentLatLng?.latitude),
+        'smoothed_lat': state.smoothedCurrentLatLng?.latitude,
+        'smoothed_lon': state.smoothedCurrentLatLng?.longitude,
         'route_points_in_state': state.routePoints.length,
         'iod_snapshot_receipt_ms': snapshot?.timestamp
             .difference(origin)

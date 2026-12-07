@@ -54,7 +54,8 @@ class WorkoutSessionStarter {
     return current.copyWith(
       trackingMode: 'outdoor',
       environmentHint: 'detecting',
-      recordingSource: 'gps',
+      // Starting acquisition is not evidence of a usable GPS measurement.
+      recordingSource: current.recordingSource,
       gpsFallbackActive: false,
       modeDecisionLocked: true,
     );

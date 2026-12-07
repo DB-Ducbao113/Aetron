@@ -254,11 +254,10 @@ class GpsSmoothingService {
             acceptedPoint,
           );
     final isStationary =
-        (!usesSelectedDistance || usesP02BearingLedger) &&
         previousAcceptedPoint != null &&
         gpsGapDurationSec <= 0 &&
         acceptedDelta <= _stationaryRadiusMeters(activityType) &&
-        (researchMotion
+        (researchMotion || usesSelectedDistance
             ? (speedMs.isFinite && speedMs >= 0
                   ? speedMs <= 0.8
                   : timeDeltaSec > 0 && acceptedDelta / timeDeltaSec <= 0.8)
