@@ -11,6 +11,7 @@ import 'package:fitness_exercise_application/features/iod/data/datasources/nativ
 import 'package:fitness_exercise_application/features/iod/domain/models/indoor_outdoor_state.dart';
 import 'package:fitness_exercise_application/features/iod/domain/models/iod_sensor_snapshot.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
 
@@ -28,8 +29,121 @@ void _deliver(String channel, Object payload) {
       );
 }
 
+class _BarometerAvailability extends NativeSensorPlatformChannel {
+  final Map<String, bool> availability;
+  _BarometerAvailability(this.availability) : super(isAndroidOverride: false);
+  @override
+  Future<Map<String, bool>> checkAvailability() async => availability;
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  for (final availability in [
+    {'hasBarometer': false},
+    {'hasBarometer': true, 'canReadBarometer': false},
+    {'hasBarometer': true, 'canReadBarometer': true},
+  ]) {
+    testWidgets('barometer availability $availability and stopped startup', (
+      tester,
+    ) async {
+      final canRead =
+          availability['hasBarometer'] == true &&
+          availability['canReadBarometer'] == true;
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      const methods = MethodChannel('dev.fluttercommunity.plus/sensors/method');
+      messenger.setMockMethodCallHandler(methods, (_) async => null);
+      for (final channel in ['user_accel', 'magnetometer', 'gyroscope']) {
+        messenger.setMockMethodCallHandler(
+          MethodChannel('dev.fluttercommunity.plus/sensors/$channel'),
+          (_) async => null,
+        );
+      }
+      var barometerListens = 0;
+      const barometer = MethodChannel(
+        'dev.fluttercommunity.plus/sensors/barometer',
+      );
+      messenger.setMockMethodCallHandler(barometer, (call) async {
+        if (call.method == 'listen') {
+          barometerListens++;
+          if (!canRead) {
+            throw PlatformException(
+              code: 'UNAVAILABLE',
+              message: 'Barometer unavailable',
+            );
+          }
+        }
+        return null;
+      });
+      final service = IodSensorAcquisitionService(
+        nativeChannel: _BarometerAvailability(availability),
+      );
+      final epochs = <IodSensorSnapshot>[];
+      final subscription = service.snapshotStream.listen(epochs.add);
+      try {
+        service.start();
+        service.stop();
+        await tester.pump();
+        expect(
+          barometerListens,
+          0,
+          reason: 'Stopped acquisition cannot subscribe after the probe',
+        );
+        service.start();
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        expect(barometerListens, canRead ? 1 : 0);
+        expect(epochs.single.hasBarometer, false);
+        expect(epochs.single.pressureHpa, isNull);
+        expect(tester.takeException(), isNull);
+      } finally {
+        service.stop();
+        service.dispose();
+        unawaited(subscription.cancel());
+        await tester.pump();
+        messenger.setMockMethodCallHandler(methods, null);
+        for (final channel in [
+          'user_accel',
+          'magnetometer',
+          'gyroscope',
+          'barometer',
+        ]) {
+          messenger.setMockMethodCallHandler(
+            MethodChannel('dev.fluttercommunity.plus/sensors/$channel'),
+            null,
+          );
+        }
+      }
+    });
+  }
+
+  test('iOS probes actual barometer hardware availability', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    const channel = MethodChannel('com.aetron.app/sensors_check');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    var probes = 0;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      probes++;
+      expect(call.method, 'checkSensorAvailability');
+      return {
+        'hasLightSensor': false,
+        'hasGnssStatus': false,
+        'hasBarometer': false,
+        'canReadBarometer': false,
+      };
+    });
+    try {
+      final available = await NativeSensorPlatformChannel().checkAvailability();
+      expect(probes, 1);
+      expect(available['hasBarometer'], false);
+      expect(available['canReadBarometer'], false);
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+      messenger.setMockMethodCallHandler(channel, null);
+    }
+  });
 
   test('Core Location bridge units, signed accuracy and UTC milliseconds', () {
     final position = Position.fromMap({

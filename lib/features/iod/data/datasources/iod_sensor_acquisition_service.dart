@@ -121,28 +121,9 @@ class IodSensorAcquisitionService {
       debugPrint('[IodAcquisition] Gyroscope listener failed: $e');
     }
 
-    // 3b. Subscribe to Barometer (iOS CMAltimeter / Android TYPE_PRESSURE)
-    try {
-      _barometerSub = barometerEventStream().listen(
-        (event) {
-          if (event.pressure.isFinite && event.pressure > 100.0) {
-            _latestPressureHpa = event.pressure;
-            _lastValidPressureSensorTime = event.timestamp.toUtc();
-            _lastValidPressureReceivedAt = _now().toUtc();
-            _recentPressuresHpa.add(event.pressure);
-          }
-        },
-        onError: (e) {
-          _latestPressureHpa = null;
-          _lastValidPressureSensorTime = null;
-          _lastValidPressureReceivedAt = null;
-          _recentPressuresHpa.clear();
-          debugPrint('[IodAcquisition] Barometer stream unavailable: $e');
-        },
-      );
-    } catch (e) {
-      debugPrint('[IodAcquisition] Barometer listener failed: $e');
-    }
+    // iOS reports unsupported CMAltimeter during EventChannel activation,
+    // before a stream's onError can receive it. Probe before subscribing.
+    unawaited(_startBarometer(_sessionGeneration));
 
     // 4. Subscribe to Android Native GNSS status (C/N0 & satellites)
     try {
@@ -188,6 +169,37 @@ class IodSensorAcquisitionService {
 
     // 7. Ensure genuine BLE scanner is active on Android (Yoo 2025)
     _nativeChannel.startBleScan();
+  }
+
+  Future<void> _startBarometer(int generation) async {
+    try {
+      final available = await _nativeChannel.checkAvailability();
+      if (!_isRunning ||
+          generation != _sessionGeneration ||
+          available['hasBarometer'] == false ||
+          available['canReadBarometer'] == false) {
+        return;
+      }
+      _barometerSub = barometerEventStream().listen(
+        (event) {
+          if (event.pressure.isFinite && event.pressure > 100.0) {
+            _latestPressureHpa = event.pressure;
+            _lastValidPressureSensorTime = event.timestamp.toUtc();
+            _lastValidPressureReceivedAt = _now().toUtc();
+            _recentPressuresHpa.add(event.pressure);
+          }
+        },
+        onError: (e) {
+          _latestPressureHpa = null;
+          _lastValidPressureSensorTime = null;
+          _lastValidPressureReceivedAt = null;
+          _recentPressuresHpa.clear();
+          debugPrint('[IodAcquisition] Barometer stream unavailable: $e');
+        },
+      );
+    } catch (e) {
+      debugPrint('[IodAcquisition] Barometer listener failed: $e');
+    }
   }
 
   /// Ingests a new GPS Position update from the location provider.

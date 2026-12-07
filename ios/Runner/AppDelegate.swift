@@ -1,4 +1,5 @@
 import Flutter
+import CoreMotion
 import UIKit
 import UserNotifications
 import flutter_local_notifications
@@ -7,6 +8,7 @@ import flutter_local_notifications
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private static let notificationChannelName = "com.aetron.app/notifications"
   private var notificationChannel: FlutterMethodChannel?
+  private var sensorAvailabilityChannel: FlutterMethodChannel?
   private var pendingOpenNotificationSettings = false
 
   override func application(
@@ -48,6 +50,25 @@ import flutter_local_notifications
     AetronStepSensorPlugin.register(
       with: engineBridge.pluginRegistry.registrar(forPlugin: "AetronStepSensorPlugin")!
     )
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "AetronSensorAvailability") {
+      let channel = FlutterMethodChannel(
+        name: "com.aetron.app/sensors_check",
+        binaryMessenger: registrar.messenger()
+      )
+      channel.setMethodCallHandler { call, result in
+        guard call.method == "checkSensorAvailability" else {
+          result(FlutterMethodNotImplemented)
+          return
+        }
+        result([
+          "hasLightSensor": false,
+          "hasGnssStatus": false,
+          "hasBarometer": CMAltimeter.isRelativeAltitudeAvailable(),
+          "canReadBarometer": CMAltimeter.authorizationStatus() == .authorized
+        ])
+      }
+      sensorAvailabilityChannel = channel
+    }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "AetronNotificationBridge") {
       let channel = FlutterMethodChannel(
         name: Self.notificationChannelName,
