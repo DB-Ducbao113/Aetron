@@ -150,10 +150,9 @@ class StepTrackingService {
         ? Permission.sensors
         : Permission.activityRecognition;
 
-    var status = await permission.status;
-    if (status.isDenied) {
-      status = await permission.request();
-    }
+    // Permission requests belong to the visible recording preflight. Starting
+    // acquisition asynchronously must respect a declined motion request.
+    final status = await permission.status;
 
     if (status.isGranted || status.isLimited) {
       return;

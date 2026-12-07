@@ -6,6 +6,7 @@ import 'package:fitness_exercise_application/core/services/location_tracking_ser
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_providers.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_screen.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_recording_coordinator.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_session_state.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/workout_3d_countdown_overlay.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
 import 'package:flutter/material.dart';
@@ -51,6 +52,10 @@ class _StartupProbe extends WorkoutSessionNotifier {
   @override
   void startWorkout(String activityType, {Position? startupGpsLock}) {
     starts.add(activityType);
+  }
+
+  void reportOptionalMotionFailure(String error) {
+    state = state.copyWith(status: RecordingState.active, errorMessage: error);
   }
 }
 
@@ -237,9 +242,15 @@ void main() {
   });
 
   for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
-    for (final activity in ['Cycling', 'Walking', 'Running']) {
+    for (final (activity, requireGps) in [
+      ('Cycling', true),
+      ('Walking', true),
+      ('Running', true),
+      ('Walking', false),
+      ('Running', false),
+    ]) {
       testWidgets(
-        '$platform $activity startup uses only required permissions',
+        '$platform $activity GPS=$requireGps startup uses only required permissions',
         (tester) async {
           final permissionCalls = <String>[];
           final messenger =
@@ -268,13 +279,16 @@ void main() {
                 ],
                 child: MaterialApp(
                   theme: KineticTheme.darkTheme.copyWith(platform: platform),
-                  home: RecordScreen(activityType: activity),
+                  home: RecordScreen(
+                    activityType: activity,
+                    requireGps: requireGps,
+                  ),
                 ),
               ),
             );
             await tester.pump();
             await tester.pump(const Duration(seconds: 4));
-            expect(location.permissionChecks, 1);
+            expect(location.permissionChecks, requireGps ? 1 : 0);
             if (activity == 'Cycling') {
               expect(
                 permissionCalls,
@@ -287,6 +301,29 @@ void main() {
               expect(permissionCalls, contains('checkPermissionStatus'));
               expect(probe.starts, isEmpty);
               expect(find.text('ENABLE MOTION DATA'), findsOneWidget);
+              await tester.tap(find.text('Not now'));
+              await tester.pump();
+              await tester.pump(const Duration(seconds: 4));
+              expect(
+                probe.starts,
+                requireGps ? [activity] : isEmpty,
+                reason:
+                    'Declining optional motion must not block authorized GPS',
+              );
+              if (!requireGps) {
+                expect(find.text('Motion Permission Needed'), findsOneWidget);
+              }
+              expect(permissionCalls, isNot(contains('requestPermissions')));
+              if (requireGps) {
+                probe.reportOptionalMotionFailure('activity_permission_denied');
+                await tester.pump();
+                expect(
+                  find.text('Motion Permission Needed'),
+                  findsNothing,
+                  reason:
+                      'Unavailable optional motion must not cover active GPS controls',
+                );
+              }
             }
           } finally {
             await tester.pumpWidget(const SizedBox.shrink());

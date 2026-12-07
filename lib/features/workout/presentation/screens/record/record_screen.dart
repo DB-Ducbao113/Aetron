@@ -268,6 +268,7 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
     final status = await permission.status;
     if (status.isGranted || status.isLimited) return;
     if (status.isPermanentlyDenied || status.isRestricted) {
+      if (widget.requireGps) return;
       throw Exception('activity_permission_denied_forever');
     }
 
@@ -278,11 +279,15 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
           kind: AetronPermissionKind.motion,
           isVietnamese: isVi,
         )) {
+      // Motion is optional for a GPS workout. The background step service
+      // checks permission without prompting again, leaving fallback unavailable.
+      if (widget.requireGps) return;
       throw Exception('activity_permission_denied');
     }
 
     final requested = await permission.request();
     if (requested.isGranted || requested.isLimited) return;
+    if (widget.requireGps) return;
     if (requested.isPermanentlyDenied || requested.isRestricted) {
       throw Exception('activity_permission_denied_forever');
     }
@@ -693,7 +698,13 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
         ref.watch(metricUnitsPreferenceProvider).value ?? true;
 
     ref.listen<WorkoutSessionState>(workoutSessionProvider, (prev, next) {
-      if (next.status != RecordingState.error &&
+      final optionalMotionFailure =
+          widget.requireGps &&
+          (next.errorMessage == 'activity_permission_denied' ||
+              next.errorMessage == 'activity_permission_denied_forever' ||
+              (next.errorMessage?.startsWith('sensor_unavailable') ?? false));
+      if (!optionalMotionFailure &&
+          next.status != RecordingState.error &&
           next.errorMessage != null &&
           next.errorMessage != prev?.errorMessage) {
         _showStartError(next.errorMessage!);
