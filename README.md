@@ -16,7 +16,7 @@ flutter pub get
 ./run.sh
 ```
 
-`run.sh` truyền cấu hình Supabase và Google Sign-In vào app qua `--dart-define`. Có thể chuyển `-d <device-id>` cho script để chọn thiết bị. Khi đóng gói bằng script `package.sh` trên máy phát triển, đầu ra nằm trong `dist/`.
+`run.sh` truyền cấu hình Supabase và Google Sign-In vào app qua `--dart-define`. Có thể chuyển `-d <device-id>` cho script để chọn thiết bị. Đóng gói production qua `bash tooling/verification/release/package_mobile_release.sh android|ios|mobile` sau khi cấu hình môi trường theo [raw tracking release gate](tooling/verification/raw_tracking_contract/README.md). Script cục bộ cũ `package.sh` không phải đường phát hành được kiểm soát.
 
 ```sh
 flutter analyze

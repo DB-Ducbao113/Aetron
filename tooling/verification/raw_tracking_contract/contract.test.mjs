@@ -15,3 +15,16 @@ test('wrong metadata type and legacy NOT NULL are rejected', () => {const s=samp
 test('nullable identity, RLS disabled, and wrong unique key fail', () => {const s=sampleContract();s.columns.raw_gps_points.timestamp.nullable=true;s.rls.raw_gps_points=false;s.keys.raw_gps_points=[['workout_id','timestamp']];assert.equal(validateContract(s).length,3);});
 test('unexpected future payload key fails', () => assert.deepEqual(validateContract(sampleContract(), ['future_sensor']), ['GPS payload column future_sensor: absent from table']));
 test('missing schema fails closed', () => assert.ok(validateContract({}).length>0));
+test('audit view permissions and invoker option are mandatory', () => {
+  for (const field of ['security_invoker','service_role_select','authenticated_select','anon_select']) {
+    const s=sampleContract();s.audit_access[field]=!s.audit_access[field];
+    assert.equal(validateContract(s).length,1);
+  }
+});
+test('ack RPC must exist with exact result and caller RLS', () => {
+  const s=sampleContract();delete s.ack_function;
+  assert.equal(validateContract(s).length,1);
+  const t=sampleContract();t.ack_function.security_invoker=false;
+  assert.equal(validateContract(t).length,1);
+});
+test('future step serializer fields must exist', () => assert.deepEqual(validateContract(sampleContract(),[],['future_step']), ['Step payload column future_step: absent from table']));
