@@ -1,5 +1,0 @@
-{
-  "google_play_services_installed": false,
-  "native_button_evidence": "FIN-AND109-google-open",
-  "outcome": "Recoverable Google Sign-In failure; no account chooser, cancellation not executable on this AOSP image"
-}

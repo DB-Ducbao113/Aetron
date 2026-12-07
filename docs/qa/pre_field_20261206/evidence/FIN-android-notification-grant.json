@@ -1,5 +1,0 @@
-{
-  "native_permission": "android.permission.POST_NOTIFICATIONS: granted=true, flags=[ USER_SET|USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]",
-  "evidence": "FIN-AND117..122",
-  "flow": "native request denied; system settings granted; app resumed with dependent preferences available"
-}

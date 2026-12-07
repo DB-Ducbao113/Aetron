@@ -1,6 +1,6 @@
 # Aetron
 
-Tài liệu nghiên cứu hiện hành: [chỉ mục chính thức](docs/research/README.md), [tổng quan](docs/research/CURRENT_RESEARCH_OVERVIEW.md) và [bộ chuẩn bị bảo vệ](docs/defense/RESEARCH_SUMMARY.md). Luận văn duy nhất đang dùng là [docs/thesis/main.tex](docs/thesis/main.tex) / [main.pdf](docs/thesis/main.pdf). Physical Field Evaluation: **NOT_TESTED**; 24/32 là độ phủ kiểm chứng yêu cầu phần mềm, không phải độ chính xác theo dõi.
+Phát triển ứng dụng trên dev; xem [cấu trúc nhánh](REPOSITORY_LAYOUT.md), [kiến trúc đã khóa](docs/research/FINAL_TRACKING_ARCHITECTURE.md) và [luận văn](https://github.com/DB-Ducbao113/Aetron/tree/report/thesis/docs/thesis). Physical Field Evaluation: **NOT_TESTED**.
 
 Ứng dụng Flutter cho Android và iOS để ghi buổi đi bộ, chạy và đạp xe. Aetron dùng GPS và cảm biến bước chân để ghi buổi tập, lưu kết quả trên máy và đồng bộ lên Supabase.
 
@@ -33,15 +33,11 @@ deno test --allow-env supabase/functions
 | [lib/](lib/) | App Flutter, Riverpod, lưu cục bộ với Isar và SQLite |
 | [backend/](backend/) | Supabase Edge Functions, migrations và [kiểm thử cục bộ](backend/tests/README.md) |
 | [test/](test/) và [tooling/benchmark/](tooling/benchmark/) | Kiểm thử app và mã chạy lại benchmark |
-| [docs/](docs/) | Tài liệu kiến trúc, nghiên cứu và luận văn |
+| [docs/](docs/) | Tài liệu kiến trúc và các fixture cần thiết |
 
-## Nghiên cứu
+## Nghiên cứu và báo cáo
 
-- [Năm tầng GPS và ảnh trích cách đo trong bài báo](docs/research/AETRON_ALGORITHM_EVIDENCE_20261130.html)
-- [Kết quả kiểm chứng Aetron và các ca cần thu trên điện thoại](docs/research/AUTOMATED_ALGORITHM_VALIDATION_20261130.md)
-- [Nguồn thuật toán, dữ liệu đối chứng và lệnh chạy lại](docs/research/PUBLISHED_METHOD_BENCHMARK_20261128.md)
-
-Dữ liệu nghiên cứu và kết quả sinh khi chạy benchmark lưu cục bộ trong `tooling/data/` và `tooling/benchmark/results/`. Các liên kết đến kết quả sinh tự động chỉ có tệp sau khi chạy phép đo tương ứng.
+Các báo cáo, kết quả benchmark và tiến độ QA nằm ở các nhánh riêng trong [REPOSITORY_LAYOUT.md](REPOSITORY_LAYOUT.md). Kiểm chứng dataset là bổ trợ; đánh giá khoảng cách chính dùng thiết bị thật và bánh xe đo đường.
 
 ## Bản quyền
 
