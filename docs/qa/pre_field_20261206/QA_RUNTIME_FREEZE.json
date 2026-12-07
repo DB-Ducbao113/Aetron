@@ -120,5 +120,39 @@
       "UI-05"
     ],
     "corrected_simulator_executable_sha256": "0dd9ab603269086f3d67a638748afa3db6f4012c75cb7e1acebd678fa133339f"
+  },
+  "research_pre_field_verification_20261207": {
+    "status": "QA_INCOMPLETE_NOT_RELEASE_OR_FIELD_FROZEN",
+    "verified_research_head": "6685d5e8b6ff5e7f775f24c767ba454708220e08",
+    "source_only_validation": {
+      "flutter_standard_pass": 1233,
+      "flutter_standard_skip": 6,
+      "flutter_standard_fail": 0,
+      "analyzer_issues": 0,
+      "deno_finalizer_and_dispatch_pass": 100,
+      "python_system_contract_pass": 122,
+      "python_imu_component_tests_pass": 5,
+      "flutter_log_sha256": "bcd52eb42d8622b5dfb014cbe23a1f423732f6a7b3eae55a90f2eb0564340dc6"
+    },
+    "selected_native_pedometer_preserved": true,
+    "qa001_imu_runtime_correction_accepted": false,
+    "qa001_exploratory_24_arm_screen_native_accuracy_supported": false,
+    "qa020_independent_scoped_source_approval": true,
+    "qa020_authenticated_a_b_a_native_verified": false,
+    "qa018_isolated_authenticated_native_save_observed": true,
+    "qa018_signed_canonical_worker_completed": false,
+    "separate_iphone_qa_simulator_build_succeeded": true,
+    "separate_iphone_qa_signed_device_build_verified": false,
+    "physical_qa_pairs_tested": 0,
+    "release_readiness": "NOT_READY",
+    "historical_freeze_source_identity_preserved": true,
+    "evidence": [
+      "REGRESSION_TEST_REPORT.md",
+      "PRE_FIELD_RELEASE_READINESS.md",
+      "QA_RESUME_20261207_EXECUTION_RECEIPT.md",
+      "QA001_GROUPED_IMU_COMPONENT_RESULTS_20261207.md",
+      "QA001_PHYSICAL_FORMATIVE_PILOT_PROTOCOL_20261207.md",
+      "QA020_INDEPENDENT_REVIEW_NATIVE_FIXTURE_20261207.md"
+    ]
   }
 }
