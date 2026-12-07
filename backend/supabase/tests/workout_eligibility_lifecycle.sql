@@ -185,7 +185,8 @@ values
   600, 600, 1.1, 'client_finished_pending_processing');
 
 update public.workout_processing_jobs
-set status = 'running', attempt_count = 1
+set status = 'running', attempt_count = 1,
+  dispatch_nonce = '30000000-0000-4000-8000-000000000001'
 where workout_id in ('20000000-0000-4000-8000-000000000005',
                      '20000000-0000-4000-8000-000000000006')
   and job_type = 'deterministic_finalize';
@@ -219,7 +220,7 @@ do $$ begin
     raise exception 'raw upload created concurrent active job';
   end if;
   if has_function_privilege(current_user,
-      'public.finish_workout_eligibility_processing(uuid,bigint,jsonb,text,boolean)',
+      'public.finish_workout_eligibility_processing(uuid,uuid,bigint,jsonb,text,boolean)',
       'EXECUTE') then
     raise exception 'authenticated caller can execute trusted worker finalizer';
   end if;
@@ -242,13 +243,19 @@ declare
     'achievement_eligibility_status', 'valid',
     'achievement_eligibility_version', 1,
     'achievement_eligibility_reasons', '["indoor_platform_steps_supported"]'::jsonb,
-    'achievement_eligibility_evidence', '{}'::jsonb
+    'achievement_eligibility_evidence', '{}'::jsonb,
+    'segment_audits', '[{"segment_index":0,"started_at":"2026-12-07T10:00:00Z","ended_at":"2026-12-07T10:01:00Z","duration_sec":60,"distance_m":100,"avg_speed_kmh":6,"max_speed_kmh":7,"status":"valid","reason":"fixture","features":{}}]'::jsonb
   );
 begin
   select id into j from public.workout_processing_jobs
   where workout_id = '20000000-0000-4000-8000-000000000005'
     and job_type = 'deterministic_finalize';
-  select public.finish_workout_eligibility_processing(j, 0, payload)
+  insert into public.workout_segment_audits
+    (workout_id, segment_index, started_at, ended_at, duration_sec, distance_m, status, reason)
+  values ('20000000-0000-4000-8000-000000000005', 0,
+    '2026-12-07 10:00:00+00', '2026-12-07 10:01:00+00', 60, 42, 'valid', 'prior_audit');
+  select public.finish_workout_eligibility_processing(
+    j, '30000000-0000-4000-8000-000000000001', 0, payload)
     into result;
   if result <> 'stale_requeued' then
     raise exception 'worker with stale raw snapshot did not requeue: %', result;
@@ -266,11 +273,27 @@ begin
     where job_id = j and event_type = 'deterministic_finalize_completed') then
     raise exception 'stale worker wrote a completed-event log';
   end if;
-  update public.workout_processing_jobs set status = 'running', attempt_count = 1
+  if not exists (select 1 from public.workout_segment_audits
+      where workout_id = '20000000-0000-4000-8000-000000000005'
+      and reason = 'prior_audit' and distance_m = 42) then
+    raise exception 'stale worker replaced segment audit';
+  end if;
+  update public.workout_processing_jobs set status = 'running', attempt_count = 1,
+    dispatch_nonce = '30000000-0000-4000-8000-000000000002'
   where id = j;
-  select public.finish_workout_eligibility_processing(j, 1, payload)
+  select public.finish_workout_eligibility_processing(
+    j, '30000000-0000-4000-8000-000000000001', 1, payload)
+    into result;
+  if result <> 'stale_claim' then raise exception 'superseded worker claim published: %', result; end if;
+  select public.finish_workout_eligibility_processing(
+    j, '30000000-0000-4000-8000-000000000002', 1, payload)
     into result;
   if result <> 'completed' then raise exception 'fresh worker did not finish: %', result; end if;
+  if not exists (select 1 from public.workout_segment_audits
+      where workout_id = '20000000-0000-4000-8000-000000000005'
+      and reason = 'fixture' and distance_m = 100) then
+    raise exception 'fresh worker did not publish segment audit atomically';
+  end if;
   if not exists (
     select 1 from public.workout_sessions w
     join public.workout_processing_jobs j on j.workout_id = w.id
@@ -324,14 +347,15 @@ begin
    where workout_id = '20000000-0000-4000-8000-000000000006'
      and job_type = 'deterministic_finalize';
   select public.finish_workout_eligibility_processing(
-    j, 0, null, 'incomplete_raw_evidence', true) into result;
+    j, '30000000-0000-4000-8000-000000000001', 0, null, 'incomplete_raw_evidence', true) into result;
   if result <> 'stale_requeued' then
     raise exception 'terminal stale worker was not requeued: %', result;
   end if;
-  update public.workout_processing_jobs set status = 'running', attempt_count = 3
+  update public.workout_processing_jobs set status = 'running', attempt_count = 3,
+    dispatch_nonce = '30000000-0000-4000-8000-000000000003'
   where id = j;
   select public.finish_workout_eligibility_processing(
-    j, 1, '{"raw_gps_point_count":0,"raw_step_interval_count":1}'::jsonb,
+    j, '30000000-0000-4000-8000-000000000003', 1, '{"raw_gps_point_count":0,"raw_step_interval_count":1}'::jsonb,
     'incomplete_raw_evidence', true) into result;
   if result <> 'failed' then raise exception 'fresh retry exhaustion failed: %', result; end if;
   if not exists (

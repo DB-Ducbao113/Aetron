@@ -209,14 +209,14 @@ async function handleRequest(req: Request): Promise<Response> {
     if (incompleteReason) {
       const exhausted = Number(job.attempt_count ?? 0) + 1 >= MAX_ATTEMPTS;
       const outcome = await finishEligibilityProcessing(
-        supabase, job.id, workout.achievement_raw_revision,
+        supabase, job.id, job.dispatch_nonce, workout.achievement_raw_revision,
         {
           raw_gps_point_count: rawGpsPoints.length,
           raw_step_interval_count: rawStepIntervals.length,
         },
         incompleteReason, exhausted,
       );
-      if (outcome === "not_running" || outcome === "not_found") {
+      if (outcome === "not_running" || outcome === "not_found" || outcome === "stale_claim") {
         return json({ status: "noop", reason: outcome });
       }
       return json({
@@ -235,8 +235,7 @@ async function handleRequest(req: Request): Promise<Response> {
       clientFilteredRoute: workout.filtered_route_json,
     });
 
-    await persistSegmentAudits(supabase, workout.id, metrics.segmentAudits);
-    // Publish finalized status only after dependent audit evidence exists.
+    // Publish audits, metrics and eligibility together under the job/revision fence.
     const claim = objectRecord(workout.client_research_result_json);
     const claimAudit = objectRecord(claim?.audit);
     const coverage = objectRecord(metrics.routeMatchMetricsJson.coverage);
@@ -273,7 +272,7 @@ async function handleRequest(req: Request): Promise<Response> {
         : null,
       scientificReconciliation: reconciliation,
     });
-    const outcome = await persistMetrics(supabase, job.id,
+    const outcome = await persistMetrics(supabase, job.id, job.dispatch_nonce,
       workout.achievement_raw_revision, metrics, {
       ...eligibility,
       evidence: { ...eligibility.evidence, source: JOB_TYPE, job_id: job.id },
@@ -411,7 +410,7 @@ async function markJobStarted(
       status: "running",
       started_at: new Date().toISOString(),
       attempt_count: Number(job.attempt_count ?? 0) + 1,
-      dispatch_nonce: null,
+      // Retain the dispatch nonce as the running invocation's claim token.
       finished_at: null,
       error_message: null,
     })
@@ -427,6 +426,7 @@ async function markJobStarted(
 async function finishEligibilityProcessing(
   supabase: SupabaseAdminClient,
   jobId: string,
+  claimNonce: string,
   expectedRevision: number,
   result: Record<string, unknown> | null,
   reason: string | null = null,
@@ -436,6 +436,7 @@ async function finishEligibilityProcessing(
     "finish_workout_eligibility_processing",
     {
       p_job_id: jobId,
+      p_claim_nonce: claimNonce,
       p_expected_raw_revision: expectedRevision,
       p_result: result,
       p_failure_reason: reason,
@@ -465,6 +466,7 @@ async function failJob(
 async function persistMetrics(
   supabase: SupabaseAdminClient,
   jobId: string,
+  claimNonce: string,
   expectedRevision: number,
   metrics: CanonicalMetrics,
   eligibility: ReturnType<typeof assessAchievementEligibility>,
@@ -485,6 +487,7 @@ async function persistMetrics(
     achievement_eligibility_reasons: eligibility.reasons,
     achievement_eligibility_evidence: eligibility.evidence,
     log_summary: metrics.logSummary,
+    segment_audits: segmentAuditPayload(metrics.segmentAudits),
   };
   // Never clobber a client live-snapshot route with an empty recompute:
   // route fields are only written when this run actually produced a route.
@@ -500,25 +503,12 @@ async function persistMetrics(
     update.route_match_confidence = null;
   }
   return finishEligibilityProcessing(
-    supabase, jobId, expectedRevision, update,
+    supabase, jobId, claimNonce, expectedRevision, update,
   );
 }
 
-async function persistSegmentAudits(
-  supabase: SupabaseAdminClient,
-  workoutId: string,
-  segmentAudits: SegmentAuditRow[],
-) {
-  const { error: deleteError } = await supabase
-    .from("workout_segment_audits")
-    .delete()
-    .eq("workout_id", workoutId);
-  if (deleteError) throw deleteError;
-
-  if (segmentAudits.length === 0) return;
-
-  const rows = segmentAudits.map((audit) => ({
-    workout_id: workoutId,
+function segmentAuditPayload(segmentAudits: SegmentAuditRow[]) {
+  return segmentAudits.map((audit) => ({
     segment_index: audit.segmentIndex,
     started_at: audit.startedAt,
     ended_at: audit.endedAt,
@@ -533,8 +523,6 @@ async function persistSegmentAudits(
     features: audit.features,
   }));
 
-  const { error } = await supabase.from("workout_segment_audits").insert(rows);
-  if (error) throw error;
 }
 
 /// Parses the client's live-snapshot route (jsonb array or JSON string of

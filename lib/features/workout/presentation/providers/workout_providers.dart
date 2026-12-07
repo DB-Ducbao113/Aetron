@@ -183,12 +183,35 @@ class WorkoutList extends _$WorkoutList {
         .where((w) => !LocalDB.isRecordingCheckpoint(w))
         .map((w) => w.sessionId)
         .toSet();
-    if (pendingIds.isEmpty) return remote;
+    // A storage initialization failure cannot make the authoritative cloud
+    // history disappear. Existing local pending snapshots remain uncredited;
+    // this display fallback never acknowledges raw rows or clears custody.
+    Set<String> rawPendingIds = {};
+    var rawCustodyUnavailable = false;
+    try {
+      rawPendingIds = (await LocalDB.getSessionIdsWithUnsyncedRawTracking())
+          .toSet();
+    } on StateError {
+      rawCustodyUnavailable = true;
+    }
+    if (pendingIds.isEmpty && rawPendingIds.isEmpty) return remote;
     final local = await repository.getSessionsLocal(userId);
     final merged = {for (final s in remote) s.id: s};
+    for (final session in remote) {
+      if (session.userId == userId && rawPendingIds.contains(session.id)) {
+        merged[session.id] = WorkoutEligibility.ensurePending(session);
+      }
+    }
     for (final session in local) {
-      if (session.userId == userId && pendingIds.contains(session.id)) {
-        merged[session.id] = session;
+      if (session.userId == userId &&
+          (pendingIds.contains(session.id) ||
+              rawPendingIds.contains(session.id))) {
+        merged[session.id] = WorkoutEligibility.reconcilePendingLocal(
+          session,
+          merged[session.id],
+          rawEvidencePending:
+              rawCustodyUnavailable || rawPendingIds.contains(session.id),
+        );
       }
     }
     return merged.values.toList();

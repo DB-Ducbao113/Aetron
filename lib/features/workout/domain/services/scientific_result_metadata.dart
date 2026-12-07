@@ -49,7 +49,7 @@ class ScientificResultMetadata {
     // Route metadata is client-writable during recording. It must never serve
     // as an authoritative eligibility verdict when the dedicated server column
     // is missing (for example, before the migration is deployed).
-    final embeddedDecision = server.remove('achievement_eligibility');
+    server.remove('achievement_eligibility');
     final eligibilityStatus = row['achievement_eligibility_status'];
     if (eligibilityStatus is String) {
       server['achievement_eligibility'] = {
@@ -60,7 +60,9 @@ class ScientificResultMetadata {
         'evidence': row['achievement_eligibility_evidence'],
         'decided_at': row['achievement_eligibility_decided_at'],
       };
-    } else if (embeddedDecision != null) {
+    } else {
+      // An older or incompatible backend cannot identify new vs grandfathered
+      // sessions. Only the migrated server may issue explicit legacy credit.
       server['achievement_eligibility'] = {
         'version': 1,
         'status': 'pending',

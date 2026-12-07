@@ -153,6 +153,13 @@ $$;
 create or replace function public.record_workout_eligibility_evidence(p_workout_ids uuid[])
 returns void language plpgsql security definer set search_path = '' as $$
 begin
+  -- Serialize with finalization without changing the recording heartbeat
+  -- for open sessions. A raw transaction preceding finish is part of the
+  -- first snapshot; a transaction following finish advances the revision.
+  -- NO KEY UPDATE is compatible with the child FK's KEY SHARE locks.
+  perform w.id from public.workout_sessions w
+  where w.id = any(p_workout_ids)
+  order by w.id for no key update;
   update public.workout_sessions w
   set achievement_raw_revision = w.achievement_raw_revision + 1,
       achievement_eligibility_status = case
@@ -170,7 +177,7 @@ begin
           and w.achievement_eligibility_status in ('valid', 'invalid', 'unverified')
           then null
         else w.achievement_eligibility_decided_at end
-  where w.id = any(p_workout_ids);
+  where w.id = any(p_workout_ids) and w.ended_at is not null;
 
   -- A running worker will detect a changed revision and requeue its own job.
   -- Without an active worker, ensure a fresh queue entry exists. Legacy
@@ -239,7 +246,7 @@ begin
   end if;
   select id, user_id, ended_at, achievement_eligibility_status,
          achievement_raw_revision, achievement_decided_revision
-    into w from public.workout_sessions where id = p_workout_id for update;
+    into w from public.workout_sessions where id = p_workout_id for no key update;
   if not found or w.user_id is distinct from auth.uid() or w.ended_at is null then
     raise insufficient_privilege using message = 'Workout not found or incomplete';
   end if;
@@ -270,6 +277,7 @@ comment on function public.request_workout_eligibility_recheck(uuid) is
 -- Stale workers requeue their job so late uploads during RUNNING are not lost.
 create or replace function public.finish_workout_eligibility_processing(
   p_job_id uuid,
+  p_claim_nonce uuid,
   p_expected_raw_revision bigint,
   p_result jsonb default null,
   p_failure_reason text default null,
@@ -280,6 +288,7 @@ declare
   v_workout_id uuid;
   v_raw_revision bigint;
   v_status text;
+  v_claim_nonce uuid;
 begin
   -- Acquire the workout lock before the job lock, matching the upload path.
   select j.workout_id into v_workout_id
@@ -288,11 +297,14 @@ begin
   if v_workout_id is null then return 'not_found'; end if;
   select w.achievement_raw_revision into v_raw_revision
     from public.workout_sessions w
-    where w.id = v_workout_id for update;
+    where w.id = v_workout_id for no key update;
   if not found then return 'not_found'; end if;
-  select j.status into v_status from public.workout_processing_jobs j
+  select j.status, j.dispatch_nonce into v_status, v_claim_nonce from public.workout_processing_jobs j
     where j.id = p_job_id for update;
   if v_status is distinct from 'running' then return 'not_running'; end if;
+  if p_claim_nonce is null or v_claim_nonce is distinct from p_claim_nonce then
+    return 'stale_claim';
+  end if;
 
   if v_raw_revision is distinct from p_expected_raw_revision then
     update public.workout_processing_jobs set
@@ -309,9 +321,27 @@ begin
          not in ('valid', 'unverified', 'invalid')
        or coalesce(jsonb_typeof(p_result->'achievement_eligibility_reasons'), '') <> 'array'
        or coalesce(jsonb_typeof(p_result->'achievement_eligibility_evidence'), '') <> 'object'
+       or coalesce(jsonb_typeof(p_result->'segment_audits'), '') <> 'array'
     then
       raise check_violation using message = 'Invalid trusted eligibility result';
     end if;
+    -- Publish audits under the same evidence/claim fence as the metrics.
+    -- A stale invocation cannot delete or replace previously committed audits.
+    delete from public.workout_segment_audits where workout_id = v_workout_id;
+    insert into public.workout_segment_audits (
+      workout_id, segment_index, started_at, ended_at, duration_sec,
+      distance_m, pace_sec_per_km, avg_speed_kmh, max_speed_kmh,
+      avg_accuracy_m, status, reason, features
+    )
+    select v_workout_id, a.segment_index, a.started_at, a.ended_at, a.duration_sec,
+      a.distance_m, a.pace_sec_per_km, a.avg_speed_kmh, a.max_speed_kmh,
+      a.avg_accuracy_m, a.status, a.reason, a.features
+    from pg_catalog.jsonb_to_recordset(p_result->'segment_audits') as a(
+      segment_index integer, started_at timestamptz, ended_at timestamptz,
+      duration_sec integer, distance_m double precision, pace_sec_per_km double precision,
+      avg_speed_kmh double precision, max_speed_kmh double precision,
+      avg_accuracy_m double precision, status text, reason text, features jsonb
+    );
     update public.workout_sessions w set
       duration_sec = (p_result->>'duration_sec')::integer,
       moving_time_sec = (p_result->>'moving_time_sec')::integer,
@@ -340,7 +370,7 @@ begin
     where w.id = v_workout_id;
 
     update public.workout_processing_jobs set status = 'completed',
-      finished_at = clock_timestamp(), error_message = null
+      finished_at = clock_timestamp(), error_message = null, dispatch_nonce = null
     where id = p_job_id;
     insert into public.workout_processing_logs
       (workout_id, job_id, log_level, event_type, message, payload, source)
@@ -380,10 +410,10 @@ begin
 end;
 $$;
 revoke all on function public.finish_workout_eligibility_processing(
-  uuid, bigint, jsonb, text, boolean) from public, anon, authenticated;
+  uuid, uuid, bigint, jsonb, text, boolean) from public, anon, authenticated;
 grant execute on function public.finish_workout_eligibility_processing(
-  uuid, bigint, jsonb, text, boolean) to service_role;
+  uuid, uuid, bigint, jsonb, text, boolean) to service_role;
 
 comment on function public.finish_workout_eligibility_processing(
-  uuid, bigint, jsonb, text, boolean) is
-  'Service-role-only atomic finalization: checks raw revision and job claim, commits metrics/eligibility/job or requeues stale evidence.';
+  uuid, uuid, bigint, jsonb, text, boolean) is
+  'Service-role-only atomic finalization: checks raw revision and dispatch nonce, commits metrics/audits/eligibility/job or requeues stale evidence.';

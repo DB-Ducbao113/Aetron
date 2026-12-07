@@ -90,6 +90,31 @@ class WorkoutEligibility {
     _ => false,
   };
 
+  /// A pending local upload may preserve a more complete measurement, but it
+  /// must not shadow a confirmed server verdict or borrow credit for a local
+  /// distance the server has not published. Outstanding raw evidence withholds
+  /// credit until the server has evaluated it.
+  static WorkoutSession reconcilePendingLocal(
+    WorkoutSession local,
+    WorkoutSession? remote, {
+    required bool rawEvidencePending,
+  }) {
+    if (rawEvidencePending || remote == null) return ensurePending(local);
+    if (local.id != remote.id || local.userId != remote.userId) {
+      return ensurePending(local);
+    }
+    final decision = ScientificResultMetadata.decode(
+      remote.routeMatchMetricsJson,
+    )['achievement_eligibility'];
+    if (decision is Map &&
+        decision['version'] == 1 &&
+        decision['authority'] == 'server' &&
+        status(remote) != WorkoutEligibilityStatus.pending) {
+      return remote;
+    }
+    return ensurePending(local);
+  }
+
   /// Server-issued reason codes are explanatory evidence, not raw client text.
   static List<String> reasonCodes(Object? metadata) {
     final data = ScientificResultMetadata.decode(metadata);

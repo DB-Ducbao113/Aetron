@@ -43,7 +43,8 @@ do $$ begin
  if (select count(*) from public.workout_sessions where id in ('55000000-0000-4000-8000-000000000004','55000000-0000-4000-8000-000000000005','55000000-0000-4000-8000-000000000006') and route_match_status='pending')<>3 then
  raise exception 'Recording or genuine active jobs were changed'; end if;
  if not exists(select 1 from public.workout_sessions where id='55000000-0000-4000-8000-000000000007' and route_match_status='matched_success_high_confidence') then raise exception 'Terminal verdict changed'; end if;
- if (select count(*) from public.workout_processing_jobs where workout_id in (select id from public.workout_sessions where user_id='55000000-0000-4000-8000-000000000001'))<>2 then raise exception 'Fabricated job'; end if;
+ if (select count(*) from public.workout_processing_jobs where job_type='route_correction_finalize' and workout_id in (select id from public.workout_sessions where user_id='55000000-0000-4000-8000-000000000001'))<>2 then raise exception 'Fabricated route job'; end if;
+ if (select count(*) from public.workout_processing_jobs where job_type='deterministic_finalize' and workout_id in (select id from public.workout_sessions where user_id='55000000-0000-4000-8000-000000000001'))<>2 then raise exception 'Incorrect eligibility auto-enqueue'; end if;
 end $$;
 
 -- An actual worker result remains writable and takes precedence.

@@ -109,6 +109,49 @@ void main() {
   });
 
   test(
+    'missing dedicated server columns cannot grant implicit legacy credit',
+    () {
+      expect(
+        WorkoutEligibility.statusFromMetadata(
+          ScientificResultMetadata.fromRemote({}),
+        ),
+        WorkoutEligibilityStatus.pending,
+      );
+    },
+  );
+
+  test(
+    'pending local snapshot cannot shadow a server verdict or use stale credit',
+    () {
+      final local = workout(
+        decision: {'version': 1, 'authority': 'client', 'status': 'pending'},
+      ).copyWith(distanceKm: 10);
+      final canonical = local.copyWith(
+        distanceKm: 1,
+        routeMatchMetricsJson: ScientificResultMetadata.fromRemote({
+          'achievement_eligibility_status': 'valid',
+          'achievement_eligibility_version': 1,
+        }),
+      );
+      expect(
+        WorkoutEligibility.reconcilePendingLocal(
+          local,
+          canonical,
+          rawEvidencePending: false,
+        ),
+        canonical,
+      );
+      final pending = WorkoutEligibility.reconcilePendingLocal(
+        local,
+        canonical,
+        rawEvidencePending: true,
+      );
+      expect(pending.distanceKm, 10);
+      expect(WorkoutEligibility.countsTowardFitness(pending), isFalse);
+    },
+  );
+
+  test(
     'client-controlled route and research audit cannot forge server credit',
     () {
       final metadata = ScientificResultMetadata.fromRemote({
