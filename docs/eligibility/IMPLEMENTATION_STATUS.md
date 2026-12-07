@@ -60,6 +60,19 @@ eligibility is Pending; missing observations may later produce Unverified.
 
 ## Validation and outstanding blockers
 
+### Incremental hardening
+
+- `WorkoutList.saveSession` now commits the pending workout to Isar before any
+  remote upload attempt. A failed upload leaves a locally unsynced recording;
+  successful upload updates its sync state. This ordering has static and focused
+  policy verification but still needs a simulated network-failure integration test.
+- Remote decoding strips client-controlled eligibility claims from route metadata
+  and archived research audits. Without a dedicated server status field, a
+  forged embedded `server/valid` claim is read as Pending. Existing historical
+  records without embedded claims remain under the explicit legacy policy.
+- Targeted `flutter test` covered 15 tests across eligibility, goals and
+  achievements. `dart analyze` on both changed implementation units passed.
+
 - Dart analyzer passed on changed eligibility/UI units; policy tests covered
   pending, valid, unverified, invalid, legacy, client-forged status, duplicates,
   reversal, and a motorcycle-like fixture. These are synthetic policy tests.

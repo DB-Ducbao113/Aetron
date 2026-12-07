@@ -27,39 +27,39 @@ void main() {
 
   test('new pending, unverified, and invalid workouts never earn credit', () {
     for (final status in ['pending', 'unverified', 'invalid']) {
-      final session = workout(decision: {
-        'version': 1,
-        'authority': 'server',
-        'status': status,
-      });
+      final session = workout(
+        decision: {'version': 1, 'authority': 'server', 'status': status},
+      );
       expect(WorkoutEligibility.countsTowardFitness(session), isFalse);
       expect(session.distanceKm, 14.389);
     }
   });
 
   test('only authoritative valid verdict grants new credit', () {
-    final provisional = workout(decision: {
-      'version': 1,
-      'authority': 'client',
-      'status': 'valid',
-    });
-    final verified = workout(decision: {
-      'version': 1,
-      'authority': 'server',
-      'status': 'valid',
-    });
+    final provisional = workout(
+      decision: {'version': 1, 'authority': 'client', 'status': 'valid'},
+    );
+    final verified = workout(
+      decision: {'version': 1, 'authority': 'server', 'status': 'valid'},
+    );
     expect(WorkoutEligibility.countsTowardFitness(provisional), isFalse);
     expect(WorkoutEligibility.countsTowardFitness(verified), isTrue);
   });
 
   test('legacy sessions keep historical credit until migration', () {
-    expect(WorkoutEligibility.status(workout()), WorkoutEligibilityStatus.legacy);
+    expect(
+      WorkoutEligibility.status(workout()),
+      WorkoutEligibilityStatus.legacy,
+    );
     expect(WorkoutEligibility.countsTowardFitness(workout()), isTrue);
   });
 
   test('quick-added workouts become pending before persistence', () {
     final quickAdded = WorkoutEligibility.ensurePending(workout());
-    expect(WorkoutEligibility.status(quickAdded), WorkoutEligibilityStatus.pending);
+    expect(
+      WorkoutEligibility.status(quickAdded),
+      WorkoutEligibilityStatus.pending,
+    );
     expect(WorkoutEligibility.countsTowardFitness(quickAdded), isFalse);
     expect(WorkoutEligibility.ensurePending(quickAdded), quickAdded);
     expect(quickAdded.distanceKm, 14.389);
@@ -97,27 +97,50 @@ void main() {
     );
   });
 
+  test(
+    'client-controlled route and research audit cannot forge server credit',
+    () {
+      final metadata = ScientificResultMetadata.fromRemote({
+        'route_match_metrics_json': {
+          'achievement_eligibility': {
+            'version': 1,
+            'authority': 'server',
+            'status': 'valid',
+          },
+        },
+        'client_research_result_json': {
+          'version': 1,
+          'audit': {
+            'achievement_eligibility': {
+              'version': 1,
+              'authority': 'server',
+              'status': 'valid',
+            },
+          },
+        },
+      });
+      expect(
+        WorkoutEligibility.statusFromMetadata(metadata),
+        WorkoutEligibilityStatus.pending,
+      );
+    },
+  );
+
   test('duplicate retries count once and later revocation removes credit', () {
-    final valid = workout(decision: {
-      'version': 1,
-      'authority': 'server',
-      'status': 'valid',
-    });
-    final invalid = workout(decision: {
-      'version': 1,
-      'authority': 'server',
-      'status': 'invalid',
-    });
+    final valid = workout(
+      decision: {'version': 1, 'authority': 'server', 'status': 'valid'},
+    );
+    final invalid = workout(
+      decision: {'version': 1, 'authority': 'server', 'status': 'invalid'},
+    );
     expect(WorkoutEligibility.credited([valid, valid]), hasLength(1));
     expect(WorkoutEligibility.credited([valid, invalid]), isEmpty);
   });
 
   test('no average-speed shortcut grants motorized cycling eligibility', () {
-    final motorcycleLikeRecording = workout(decision: {
-      'version': 1,
-      'authority': 'server',
-      'status': 'unverified',
-    });
+    final motorcycleLikeRecording = workout(
+      decision: {'version': 1, 'authority': 'server', 'status': 'unverified'},
+    );
     expect(motorcycleLikeRecording.avgSpeedKmh, 26.985);
     expect(motorcycleLikeRecording.distanceKm, 14.389);
     expect(WorkoutEligibility.credited([motorcycleLikeRecording]), isEmpty);

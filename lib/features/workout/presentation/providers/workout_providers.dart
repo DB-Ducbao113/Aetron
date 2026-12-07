@@ -472,7 +472,7 @@ class WorkoutList extends _$WorkoutList {
     }
   }
 
-  /// Save a completed workout session verbatim
+  /// Persist locally before attempting network sync, even if the upload fails.
   Future<void> saveSession(WorkoutSession session) async {
     session = WorkoutEligibility.ensurePending(session);
     final ownerAtStart = ref.read(currentUserIdProvider);
@@ -482,22 +482,24 @@ class WorkoutList extends _$WorkoutList {
     }
     ++_remoteRequestGeneration;
     final repository = ref.read(workoutRepositoryProvider);
-    bool savedRemotely = false;
-    try {
-      await repository.saveSessionRemote(session);
-      savedRemotely = true;
-    } catch (e) {
-      debugPrint('[WorkoutList] saveSession remote failed: $e');
-    }
     await _serializeCacheOperation(() async {
       if (!_isOriginalOwnerSession(ownerAtStart, ownerEpoch)) {
         throw StateError('Workout save account changed before local cache');
       }
-      await repository.cacheSessionLocal(session, isSynced: savedRemotely);
+      await repository.cacheSessionLocal(session, isSynced: false);
       if (_isOriginalOwnerSession(ownerAtStart, ownerEpoch)) {
         ++_remoteRequestGeneration;
       }
     });
+    try {
+      await repository.saveSessionRemote(session);
+      await _serializeCacheOperation(() async {
+        if (!_isOriginalOwnerSession(ownerAtStart, ownerEpoch)) return;
+        await repository.cacheSessionLocal(session, isSynced: true);
+      });
+    } catch (e) {
+      debugPrint('[WorkoutList] saveSession remote failed: $e');
+    }
     if (_isOriginalOwnerSession(ownerAtStart, ownerEpoch)) {
       ref.invalidateSelf();
     }
