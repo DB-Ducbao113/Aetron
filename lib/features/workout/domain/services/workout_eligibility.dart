@@ -90,6 +90,21 @@ class WorkoutEligibility {
     _ => false,
   };
 
+  /// Server-issued reason codes are explanatory evidence, not raw client text.
+  static List<String> reasonCodes(Object? metadata) {
+    final data = ScientificResultMetadata.decode(metadata);
+    final decision = data['achievement_eligibility'];
+    if (decision is! Map ||
+        decision['version'] != 1 ||
+        decision['authority'] != 'server') {
+      return const [];
+    }
+    return switch (decision['reasons']) {
+      List reasons => reasons.whereType<String>().toList(growable: false),
+      _ => const <String>[],
+    };
+  }
+
   static List<WorkoutSession> credited(List<WorkoutSession> workouts) {
     // All aggregation is derived from canonical session IDs, never additive
     // retry events. The repository normally deduplicates; this is a safeguard.

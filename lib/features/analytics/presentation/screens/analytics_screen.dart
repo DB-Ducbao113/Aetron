@@ -89,10 +89,14 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
                   skipLoadingOnReload: true,
                   skipLoadingOnRefresh: true,
                   data: (workouts) {
-                    final filtered = _filterWorkouts(workouts, period);
-                    final comparison = _calculateComparison(workouts, period);
+                    // Fitness statistics and trends use the same authorized
+                    // credit policy as goals, badges and personal records.
+                    // The workout history itself remains unfiltered.
+                    final credited = WorkoutEligibility.credited(workouts);
+                    final filtered = _filterWorkouts(credited, period);
+                    final comparison = _calculateComparison(credited, period);
                     final records = DetailedPersonalRecords.fromWorkouts(
-                      WorkoutEligibility.credited(workouts),
+                      credited,
                     );
 
                     return ListView(

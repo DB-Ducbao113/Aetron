@@ -156,4 +156,50 @@ void main() {
     expect(motorcycleLikeRecording.distanceKm, 14.389);
     expect(WorkoutEligibility.credited([motorcycleLikeRecording]), isEmpty);
   });
+
+  test('only server-owned reason codes are exposed to the notice', () {
+    final server = jsonEncode({
+      'achievement_eligibility': {
+        'version': 1,
+        'authority': 'server',
+        'status': 'unverified',
+        'reasons': ['cycling_pedal_evidence_unavailable'],
+      },
+    });
+    expect(WorkoutEligibility.reasonCodes(server), [
+      'cycling_pedal_evidence_unavailable',
+    ]);
+    expect(
+      WorkoutEligibility.reasonCodes(server.replaceAll('server', 'client')),
+      isEmpty,
+    );
+  });
+
+  test(
+    'remote processing transitions reconcile credit by stable session ID',
+    () {
+      WorkoutSession serverVersion(String status) => workout().copyWith(
+        routeMatchMetricsJson: ScientificResultMetadata.fromRemote({
+          'route_match_metrics_json': <String, Object?>{},
+          'achievement_eligibility_status': status,
+          'achievement_eligibility_version': 1,
+          'achievement_eligibility_reasons': <String>[],
+        }),
+      );
+
+      final pending = serverVersion('pending');
+      final verified = serverVersion('valid');
+      final uncertain = serverVersion('unverified');
+      final rejected = serverVersion('invalid');
+
+      expect(WorkoutEligibility.credited([pending]), isEmpty);
+      expect(WorkoutEligibility.credited([pending, verified]), hasLength(1));
+      expect(WorkoutEligibility.credited([verified, uncertain]), isEmpty);
+      expect(WorkoutEligibility.credited([uncertain, verified]), hasLength(1));
+      expect(WorkoutEligibility.credited([verified, rejected]), isEmpty);
+      expect(WorkoutEligibility.credited([rejected, verified]), hasLength(1));
+      expect(verified.distanceKm, 14.389);
+      expect(rejected.distanceKm, 14.389);
+    },
+  );
 }

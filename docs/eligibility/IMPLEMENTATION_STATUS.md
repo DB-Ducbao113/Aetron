@@ -1,110 +1,192 @@
-# Workout eligibility: implementation status (2026-12-07)
+# Aetron workout eligibility — implementation and verification
+
+Updated: 2026-12-07. Branch: `feat/workout-eligibility`; baseline `859a2e8d`.
+This report describes the local candidate only. No production migration,
+release, research worktree merge or production worker deployment occurred.
 
 ## Contract and authority
 
-The eligibility path leaves the recorded workout intact. Its recorded `distance_km`,
-duration, route, steps and coverage remain independent from achievements.
-`workout_sessions.achievement_eligibility_status` is the server-owned verdict
-(version 1); `achievement_eligibility_reasons`, `achievement_eligibility_evidence`
-and `achievement_eligibility_decided_at` record machine-readable provenance.
-Previously server-finalized rows without an Unverified GPS verdict are
-backfilled to `legacy` by the **proposed** migration; other existing rows and
-new rows default to `pending`. A migration preview must explicitly review the
-impact on historical goals before deployment. An authenticated client cannot
-set or change the verdict.
+Recorded measurements (distance, duration, speed, calories, steps, route and
+raw observations) are independent of goal/achievement eligibility. Saving a
+workout is always permitted. The worker publishes server-owned eligibility
+in `workout_sessions.achievement_eligibility_*`, version 1. The dedicated
+columns carry `status`, `version`, JSONB `reasons`, JSONB `evidence` and
+`decided_at`. Measurement validity and `processing_status` remain distinct.
+
+| Eligibility | Saved in history | Goal/PR/achievement credit |
+| --- | --- | --- |
+| Pending | Yes | Zero |
+| Valid | Yes | Recorded eligible metrics |
+| Unverified | Yes | Zero |
+| Invalid | Yes | Zero |
+| Legacy | Yes | Preserves pre-migration awards |
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Pending: new workout saved
-    Pending --> Unverified: insufficient evidence / exhausted upload retries
-    Pending --> Valid: independently supported server assessment (not yet implemented)
-    Pending --> Invalid: sufficient negative server evidence (not yet implemented)
-    Unverified --> Valid: evidence arrives and server re-evaluates
-    Valid --> Invalid: authoritative reversal
-    Invalid --> Valid: corrected authoritative re-evaluation
-    Unverified --> Invalid: new decisive evidence
-    Legacy --> Legacy: retain historical credit
+  [*] --> Pending: finalized new session
+  Pending --> Valid: sufficient supported positive evidence
+  Pending --> Unverified: ambiguous evidence or terminal retry failure
+  Pending --> Invalid: independently established contradiction (future capability)
+  Unverified --> Valid: late evidence and successful recheck
+  Valid --> Unverified: authoritative recheck no longer sufficient
+  Valid --> Invalid: authoritative negative reevaluation
+  Invalid --> Valid: authoritative evidence correction
+  Unverified --> Invalid: sufficient contradictory evidence
+  Legacy --> Legacy: grandfather protection
 ```
 
-The worker currently emits **Unverified** for new workouts when canonical
-reconciliation finishes without independent proof of activity consistency.
-This is intentionally conservative: a GPS-quality `verified` status cannot
-establish that the recorded cycling was human-powered. No unsupported
-speed threshold or motorcycle classifier has been introduced.
+`Invalid` is an available authoritative state, but **there is no automatic
+motorized-transport or other negative classifier in this candidate**. Current
+phone telemetry cannot establish a trustworthy negative decision. The engine
+therefore abstains (`Unverified`) where negative evidence is insufficient.
+The SQL integration suite verifies the authorized state transition machinery,
+not the accuracy of an unavailable negative classifier.
 
-## Consumer behavior
+## Version 1 positive-evidence policy
 
-`WorkoutEligibility` is the central policy. Pending, Unverified and Invalid
-contribute zero to new fitness goals, streaks, achievement badges and personal
-records. A server-issued Valid decision can contribute. Contributions are
-recomputed from workout IDs, so repeated reads cannot create incremental credit.
-The historical `legacy` status retains qualifying pre-migration awards; this
-grandfather rule requires explicit product review before deployment, especially
-for older rows without completed server processing.
+Pure function:
+`backend/supabase/functions/deterministic-finalize-worker/achievement_eligibility_policy.ts`.
 
-Workout Summary and Details retain original measurements, show nonblocking
-English verification text, and display zero credited distance while ineligible.
-The Home weekly target and the user goal provider use eligible measurements.
-General activity history continues showing recorded sessions.
+- **Walking:** 30 seconds or more of nonoverlapping, in-session platform step
+  intervals, observed step cadence at least 100 steps/minute, recorded positive
+  distance, validated coverage with zero unknown active time and no wall-clock
+  reversal. Outdoor walking additionally requires replayed GPS segment evidence
+  with 30 seconds and 100 metres of accepted movement, no suspicious/invalid
+  segment and no dropped segment.
+- **Running:** same requirements using at least 140 steps/minute, following
+  the published walk-to-run cadence transition predictor. Outdoor running requires the independent
+  GPS corroboration as above; indoor running can qualify from platform step data.
+- **Indoor walking/running:** GPS is optional. Positive support means sustained
+  OS step evidence, not independent proof of stride length or exact indoor distance.
+- **Cycling:** always `Unverified` under the available sensor contract because
+  there is no trustworthy pedal cadence/power source. Normal cycling, electric
+  assist, elite athletes, downhill cycling and motorcycles overlap under speed,
+  acceleration and GNSS distributions. No speed shortcut asserts cheating.
+- **Unsupported activities, missing/untrusted source, clock reversal, insufficient
+  coverage, stale or overlapping step intervals, missing GPS evidence and
+  unreconciled client measurements:** `Unverified`, never automatic `Invalid`.
 
-## 2026-12-07 investigation case
+The step source must be a recognized platform sensor stream
+(`androidStepCounter`, `iosCoreMotion`, `pedometerPlugin`). Research observational
+step detectors are insufficient for automatic positive eligibility. The worker
+reuses the existing GPS segment-audit logic for a separate evidence check when
+the adaptive canonical measurement branch has no audit rows. It does **not**
+replace canonical distance or change GPS filtering, route rendering, geometry,
+AEKF or step-distance scientific processing.
 
-The supplied cycling session `855d3394-c932-4f3c-8b5e-e5b1d1d738de`
-reported 14.389 km, 1,919 seconds active, about 1,205 seconds supported moving,
-54.001 seconds confirmed stationary, 660.323 seconds unknown, 26.985 km/h and
-zero steps. Its processing was pending, with zero processing jobs and zero raw GPS
-rows reported at inspection. The operator independently disclosed motorcycle use.
-That disclosure is **not** an input to the classifier and does **not** establish
-sensor-detection accuracy. Without completed server assessment, the appropriate
-eligibility is Pending; missing observations may later produce Unverified.
+**Scientific provenance:** Tudor-Locke et al. (2019), CADENCE-Adults,
+https://doi.org/10.1186/s12966-019-0769-6, supports **100 steps/minute** as a
+moderate-intensity heuristic for adults 21–40. A separate walk-to-run study,
+https://pubmed.ncbi.nlm.nih.gov/37336086/, reports a **140 steps/minute**
+transition predictor in its controlled sample. Neither demonstrates reliable
+sport identity classification from uploaded smartphone intervals. The
+30-second / 100-metre support condition is a **conservative product policy**
+using the worker's existing 30-second / 100-metre GPS audit buckets, not a
+published classifier. More diverse users, slow walkers and unusual gait patterns
+may remain `Unverified`; no accuracy or precision claims are made.
 
-## Validation and outstanding blockers
+## Worker, database and retry lifecycle
 
-### Incremental hardening
+The worker checks the authenticated dispatch nonce and service authority,
+loads complete paged raw GPS/step observations, reconciles scientific metrics,
+persists segment audits and publishes a versioned eligibility decision alongside
+metrics. Jobs remain idempotently claimed. On missing raw observations, the
+worker defers within the existing three-attempt budget. Exhaustion changes
+Pending to Unverified with machine-readable reason and raw evidence counts.
 
-- `WorkoutList.saveSession` now commits the pending workout to Isar before any
-  remote upload attempt. A failed upload leaves a locally unsynced recording;
-  successful upload updates its sync state. An isolated repository-provider test
-  now verifies a simulated upload exception retains the recorded session locally
-  and does not mark it synced. A separate same-owner token refresh test verifies
-  the two local writes (unsynced then synced) remain under the original owner.
-- Remote decoding strips client-controlled eligibility claims from route metadata
-  and archived research audits. Without a dedicated server status field, a
-  forged embedded `server/valid` claim is read as Pending. Existing historical
-  records without embedded claims remain under the explicit legacy policy.
-- New workout persistence now also replaces an embedded forged `server/valid`
-  decision with client Pending before local save, preserving the measurements.
-  A focused regression test covers this input boundary.
-- Targeted `flutter test` covered 15 tests across eligibility, goals and
-  achievements. `dart analyze` on both changed implementation units passed.
+Migrations (proposed, not applied to production):
 
-- Dart analyzer passed on changed eligibility/UI units; policy tests covered
-  pending, valid, unverified, invalid, legacy, client-forged status, duplicates,
-  reversal, and a motorcycle-like fixture. These are synthetic policy tests.
-- Existing achievement, personal-record, goal, summary and details regression
-  tests passed (146 tests across six selected files including the policy suite).
-- Latest focused run: 22 tests passed across eligibility, achievement evaluation,
-  user goal lifecycle and weekly distance goal; `dart analyze` of the modified
-  eligibility service and test returned no issues.
-- Workout-list concurrency/ownership suite passed all 18 tests after updating
-  its prior single-write expectation to the new local-first two-write sequence;
-  `dart analyze` of that test passed. This mock does not verify a real Isar
-  transaction, a network reconnect replay or a production Supabase round-trip.
-- PostgreSQL migration and Edge Function behavior have not been tested against
-  a local Supabase instance or deployed. No production migration was applied.
-- No real-device baseline/candidate classification study was performed.
-- A valid activity classifier, authoritative re-evaluation job, reliable
-  missing-upload replay, server-backed badge ledger, explicit reason-display
-  mapping, exhaustive cross-screen consumer audit, and visual device screenshots
-  remain outstanding. New workouts deliberately cannot reach Valid yet.
-- Offline tampering of an on-device cache may affect transient UI; server-owned
-  credits must ultimately be computed and persisted server-side before relying
-  on achievements as security-sensitive results.
+1. `202612070001_workout_achievement_eligibility.sql`: server-owned columns,
+   client forgery guard and explicit `legacy` protection.
+2. `202612070002_workout_eligibility_lifecycle.sql`: after-finalization enqueue,
+   no-job backfill, terminal failure reconciliation, a restricted owner recheck
+   RPC and statement-level requeue triggers after newly uploaded raw GPS/step
+   batches. The active-job uniqueness index prevents duplicate queued/running
+   work. New raw evidence may reevaluate Unverified, Valid or Invalid; legacy
+   snapshots remain grandfathered.
 
-## Rollout order
+Delayed sync automatically requests another server evaluation as new raw rows
+arrive, without relying on an app process remaining alive after upload. A
+server result is loaded by `ScientificResultMetadata.fromRemote`, which ignores
+client-writable embedded `achievement_eligibility` claims. The Isar cache
+merges remote metadata when refreshing already-synced local sessions. Until
+authoritative refresh, newly saved local sessions remain Pending.
 
-Review and test the migration in an isolated Supabase database, verify RLS and
-authenticated UPSERT behavior, deploy it before the updated worker/client, then
-test offline replay and Pending-to-Valid transitions with independent activity
-evidence. Existing achievements must remain unchanged until the legacy policy
-is explicitly approved.
+## Goals, consumers and UI
+
+`WorkoutEligibility.credited` centrally filters eligible sessions and
+deduplicates by stable workout UUID. It supports policy transitions through
+recomputation, not increment-only local counters. Consumers now include:
+
+- Distance/workout/calorie goal progress (weekly/monthly), Home weekly distance,
+  streaks, achievement badges, personal records and Profile achievement totals.
+- Analytics performance story, trend comparison, telemetry, activity mix and
+  recovery guidance now receive credited sessions.
+- Summary and Details preserve recorded metrics and display a non-blocking
+  English warning, credited distance 0 km and a supported reason, when ineligible.
+- History retains every workout and shows a small Pending/Unverified/Ineligible
+  indicator; its original recorded metrics remain visible.
+
+The existing `GoalType` model implements distance, workouts and calories.
+There are no first-class step or duration goal types in this branch. It would
+be misleading to claim that step/duration goals have been independently tested.
+General workout history remains a record of all captured activity, including
+ineligible activities.
+
+## Investigation case — 2026-12-07
+
+Workout `855d3394-c932-4f3c-8b5e-e5b1d1d738de` was recorded as outdoor
+cycling. The operator disclosed motorcycle transport for this field test; that
+disclosure is ground truth **for investigation only**, not data available to
+the deployed classifier. Previously reported measurements: 14.389 km,
+26.985 km/h, partial coverage, 660.323 seconds unknown active time, observed
+wall-clock reversal and zero backend GPS rows and processing jobs at inspection.
+The current live production state has **not** been read in this change.
+
+The intended lifecycle is Pending while awaiting server processing, then
+Unverified if the evidence remains insufficient. Raw measurements and history
+remain intact; credited distance is zero. `Invalid` is not inferred from this
+workout ID, speed or developer disclosure. No motorized-transport detection
+accuracy can be established by this one case.
+
+## Reproducible verification
+
+- Deno: `deno test --allow-net --allow-read backend/supabase/functions/deterministic-finalize-worker`
+  — **130 passed, 0 failed**. `deno check` for worker index passed.
+- Isolated Supabase PostgreSQL 17: all migrations applied via `supabase start`
+  and `supabase db reset` in an isolated QA config. The transaction-rollback
+  test `backend/supabase/tests/workout_eligibility_lifecycle.sql` passed.
+  Its assertions cover auto-enqueue, duplicate suppression, owner RLS,
+  authenticated forged status, raw observation ownership, terminal failure,
+  late upload/requeue, authorized idempotent recheck, reversal, unchanged
+  measured distance and legacy preservation.
+- Flutter focused tests cover remote decision transitions, duplicate workouts,
+  local-first offline save, account isolation, reset/restart behavior, goal and
+  achievement calculations and widget-level warning content. The selected
+  14-file regression suite passed **126 tests, 0 failed**. Dart analysis of
+  the changed Flutter units returned no issues. Test harnesses include local
+  Isar fault-injection and delayed remote responses, not live production replay.
+- None of these results is a physical-device classification study. No labeled
+  walking/running/cycling field dataset, false-positive estimate, precision,
+  recall or real-device verification screenshots are claimed.
+
+## Remaining scientific and release limitations
+
+1. GNSS and step records uploaded by clients are not cryptographically
+   attested. Server-owned eligibility blocks forged verdict fields but cannot
+   prevent fabricated raw telemetry. A server-side immutable reward ledger
+   is not yet implemented; local UI caches remain a presentation layer.
+2. The 100 walking cadence and 140 walk-to-run transition heuristics can misclassify
+   slow/atypical walking or fast walking versus running. The policy is deliberately
+   conservative until physical reference trials establish thresholds for the app.
+3. Cycling identification is unresolved without trusted pedaling/motion evidence;
+   product policy favors Unverified over potentially false accusations.
+4. Indoor distance remains a model estimate, not independently verified from
+   the uploaded step intervals. Calorie measurement accuracy is also unresolved.
+5. Production connectivity, actual raw GPS upload health, iOS/Android device
+   transitions, account reinstallation, simulator screenshots and final field
+   classification accuracy are not verified by this local database exercise.
+
+Deployment must follow owner review of legacy policy, test migrations against
+production-like staging, deploy database migration before worker/client updates,
+and run authorized end-to-end device validation. No production changes in this task.
