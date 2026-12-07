@@ -18,6 +18,7 @@ FIELDS = ('workout_id', 'activity_type', 'mode', 'started_at', 'ended_at',
           'speed', 'accuracy', 'heading', 'device_source', 'ingested_at',
           'received_at', 'heading_accuracy', 'has_future_at_receipt',
           'has_future_recovery_at_receipt')
+OPTIONAL_FIELDS = ('speed_accuracy', 'altitude_accuracy', 'is_mocked')
 
 
 def export_sql(workout_id, owner_id):
@@ -29,7 +30,10 @@ def export_sql(workout_id, owner_id):
        p.device_source, p.ingested_at,
        to_jsonb(p)->>'received_at' AS received_at,
        to_jsonb(p)->>'heading_accuracy' AS heading_accuracy,
-       p.has_future_at_receipt, p.has_future_recovery_at_receipt
+       p.has_future_at_receipt, p.has_future_recovery_at_receipt,
+       to_jsonb(p)->>'speed_accuracy' AS speed_accuracy,
+       to_jsonb(p)->>'altitude_accuracy' AS altitude_accuracy,
+       to_jsonb(p)->>'is_mocked' AS is_mocked
 FROM public.workout_sessions w
 JOIN public.raw_gps_points_for_audit p ON p.workout_id = w.id
 WHERE w.id = '{workout_id}'::uuid AND w.user_id = '{owner_id}'::uuid
@@ -85,14 +89,18 @@ def prepare(raw, workout_id, actual_activity, split, reference_m=None):
         raise ValueError('At least two distinct capture timestamps required')
     gaps = [(b-a).total_seconds() for a,b in zip(times,times[1:])]
     missing = {f: sum(optional_number(r[f]) is None for r in rows) for f in ('speed', 'accuracy', 'heading', 'heading_accuracy')}
+    missing.update({f: sum(optional_number(r.get(f)) is None for r in rows)
+                    for f in ('speed_accuracy', 'altitude_accuracy')})
+    missing['is_mocked'] = sum(r.get('is_mocked', '').lower() not in ('true', 'false', 't', 'f') for r in rows)
     missing['received_at'] = sum(not r['received_at'] for r in rows)
     for r in rows:
         if r['received_at']:
             stamp(r['received_at'])
     invalid_coordinates = sum(not (-90 <= (optional_number(r['latitude']) if optional_number(r['latitude']) is not None else math.inf) <= 90 and -180 <= (optional_number(r['longitude']) if optional_number(r['longitude']) is not None else math.inf) <= 180) for r in rows)
     return {
-        'schema_version': 1, 'workout_id': workout_id, 'recorded_activity': activity,
+        'schema_version': 2, 'workout_id': workout_id, 'recorded_activity': activity,
         'actual_activity': actual_activity, 'mode': header[2], 'split': split,
+        'activity_group': f'Outdoor {activity.title()}' if actual_activity == activity and header[2].lower() == 'outdoor' else None,
         'reference_distance_m': reference_m, 'reference_method': 'operator_declared_measuring_wheel' if reference_m is not None else None,
         'started_at': header[3], 'ended_at': header[4] or None,
         'raw_sha256': hashlib.sha256(raw).hexdigest(), 'gps_rows': len(rows),
@@ -100,6 +108,7 @@ def prepare(raw, workout_id, actual_activity, split, reference_m=None):
         'gaps_over_5s': sum(d > 5 for d in gaps), 'outside_workout_rows': sum(t < started or (ended is not None and t > ended) for t in times),
         'invalid_coordinate_rows': invalid_coordinates, 'missing_fields': missing,
         'receipt_time_complete': missing['received_at'] == 0,
+        'mock_location_rows': sum(r.get('is_mocked', '').lower() in ('true', 't') for r in rows),
         'capture_order': 'timestamp_then_point_id_not_delivery_order',
         'notes': 'Raw bytes preserved; no filtering, no inferred receipt time, no accuracy claim. Operator must verify route/reference and split custody.'
     }
