@@ -27,6 +27,15 @@ class NativeStepSensorAdapter implements StepSensorAdapter {
   @override
   Stream<StepSensorSample> get sampleStream => _controller.stream;
 
+  /// Optional observation of the original platform report, before validation
+  /// and distance rebasing. Reuses the existing native subscription.
+  final _reportController =
+      StreamController<
+        ({DateTime receivedAt, Map<Object?, Object?> report})
+      >.broadcast();
+  Stream<({DateTime receivedAt, Map<Object?, Object?> report})>
+  get nativeReportStream => _reportController.stream;
+
   @override
   bool get requiresSystemPermissions => true;
 
@@ -122,6 +131,12 @@ class NativeStepSensorAdapter implements StepSensorAdapter {
 
   void _onNativeEvent(dynamic event) {
     if (!_isStreaming || event is! Map) return;
+    if (_reportController.hasListener) {
+      _reportController.add((
+        receivedAt: DateTime.now().toUtc(),
+        report: Map<Object?, Object?>.unmodifiable(event),
+      ));
+    }
 
     final rawSteps = event['rawSteps'];
     // Both native producers send an integer. A missing count cannot stand in
@@ -247,5 +262,6 @@ class NativeStepSensorAdapter implements StepSensorAdapter {
   void dispose() {
     stopStream();
     _controller.close();
+    _reportController.close();
   }
 }

@@ -60,6 +60,41 @@ class IodSensorAcquisitionService {
       StreamController<MotionSensorObservation>.broadcast();
   Stream<MotionSensorObservation> get motionStream => _motionController.stream;
 
+  /// Optional vector evidence from the same subscriptions, before magnitude
+  /// reduction. No additional sensor subscription or sampling policy.
+  final _motionVectorController =
+      StreamController<
+        ({
+          MotionSensorKind kind,
+          DateTime timestamp,
+          double x,
+          double y,
+          double z,
+        })
+      >.broadcast();
+  Stream<
+    ({MotionSensorKind kind, DateTime timestamp, double x, double y, double z})
+  >
+  get motionVectorStream => _motionVectorController.stream;
+
+  void _emitVector(
+    MotionSensorKind kind,
+    DateTime at,
+    double x,
+    double y,
+    double z,
+  ) {
+    if (_isRunning && _motionVectorController.hasListener) {
+      _motionVectorController.add((
+        kind: kind,
+        timestamp: at,
+        x: x,
+        y: y,
+        z: z,
+      ));
+    }
+  }
+
   void _emitMotion(MotionSensorKind kind, DateTime capture, double magnitude) {
     if (_isRunning &&
         _motionController.hasListener &&
@@ -102,6 +137,13 @@ class IodSensorAcquisitionService {
             event.z,
           );
           _magMagnitudes.add(mag);
+          _emitVector(
+            MotionSensorKind.magneticField,
+            event.timestamp,
+            event.x,
+            event.y,
+            event.z,
+          );
           _emitMotion(MotionSensorKind.magneticField, event.timestamp, mag);
         },
         onError: (e) {
@@ -127,6 +169,13 @@ class IodSensorAcquisitionService {
                 event.z,
               );
               _accelMagnitudes.add(mag);
+              _emitVector(
+                MotionSensorKind.acceleration,
+                event.timestamp,
+                event.x,
+                event.y,
+                event.z,
+              );
               _emitMotion(MotionSensorKind.acceleration, event.timestamp, mag);
             },
             onError: (e) {
@@ -154,6 +203,13 @@ class IodSensorAcquisitionService {
                 event.z,
               );
               _gyroMagnitudes.add(mag);
+              _emitVector(
+                MotionSensorKind.rotation,
+                event.timestamp,
+                event.x,
+                event.y,
+                event.z,
+              );
               _emitMotion(MotionSensorKind.rotation, event.timestamp, mag);
             },
             onError: (e) {
@@ -296,6 +352,7 @@ class IodSensorAcquisitionService {
     stop();
     _snapshotController.close();
     _motionController.close();
+    _motionVectorController.close();
   }
 
   void _clearBuffers() {
