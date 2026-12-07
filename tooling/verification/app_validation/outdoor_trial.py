@@ -21,6 +21,22 @@ FIELDS = ('workout_id', 'activity_type', 'mode', 'started_at', 'ended_at',
 OPTIONAL_FIELDS = ('speed_accuracy', 'altitude_accuracy', 'is_mocked')
 
 
+def replay_input(raw, manifest):
+    """Keep nullable exported values; the replay reports unrepresentable rows."""
+    mapping = {'timestamp': 'captured_at', **{f: f for f in (
+        'received_at', 'latitude', 'longitude', 'altitude', 'speed', 'accuracy',
+        'heading', 'heading_accuracy', 'speed_accuracy', 'altitude_accuracy',
+        'is_mocked', 'device_source')}}
+    return {
+        'id': manifest['workout_id'], 'activity_type': manifest['recorded_activity'],
+        'actual_activity': manifest['actual_activity'],
+        'reference_distance_m': manifest['reference_distance_m'],
+        'scope': 'operator-supplied trial; reference and actual activity require independent verification',
+        'raw_points': [{key: row.get(column) or None for key, column in mapping.items()}
+                       for row in csv.DictReader(io.StringIO(raw.decode('utf-8-sig'), newline=''))],
+    }
+
+
 def export_sql(workout_id, owner_id):
     # UUID parsing prevents injection and enforces explicit owner/workout scope.
     workout_id, owner_id = str(uuid.UUID(workout_id)), str(uuid.UUID(owner_id))
@@ -136,7 +152,9 @@ def main():
         manifest = prepare(raw, args.workout_id, args.actual_activity, args.split, args.reference_m)
         # Refuse existing destinations; keep raw GPS private and outside tracked files.
         args.output.mkdir(mode=0o700, parents=True, exist_ok=False)
-        for name, content in (('raw.csv', raw), ('manifest.json', (json.dumps(manifest, indent=2, allow_nan=False) + '\n').encode('utf-8'))):
+        for name, content in (('raw.csv', raw),
+                              ('manifest.json', (json.dumps(manifest, indent=2, allow_nan=False) + '\n').encode('utf-8')),
+                              ('replay.json', (json.dumps(replay_input(raw, manifest), allow_nan=False) + '\n').encode('utf-8'))):
             with os.fdopen(os.open(args.output / name, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), 'wb') as out:
                 out.write(content)
         print(f"Prepared {manifest['gps_rows']} raw GPS rows; missing fields: {manifest['missing_fields']}")

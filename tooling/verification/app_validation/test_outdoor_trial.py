@@ -2,7 +2,7 @@ import csv
 import io
 import unittest
 
-from outdoor_trial import FIELDS, OPTIONAL_FIELDS, export_sql, prepare
+from outdoor_trial import FIELDS, OPTIONAL_FIELDS, export_sql, prepare, replay_input
 
 ID = '00000000-0000-4000-8000-000000000001'
 OWNER = '00000000-0000-4000-8000-000000000002'
@@ -80,6 +80,19 @@ class OutdoorTrialTests(unittest.TestCase):
                 self.assertEqual(manifest['activity_group'], f'Outdoor {activity.title()}')
                 self.assertEqual(manifest['reference_distance_m'], 123.4)
                 self.assertEqual(manifest['gps_rows'], 4)
+
+    def test_replay_preserves_missing_metadata_and_never_uses_reference_as_input(self):
+        raw = fixture(speed='-1', accuracy='-1', heading='')
+        first = prepare(raw, ID, 'cycling', 'diagnostic', 100)
+        second = prepare(raw, ID, 'cycling', 'diagnostic', 200)
+        a, b = replay_input(raw, first), replay_input(raw, second)
+        self.assertEqual(a['raw_points'], b['raw_points'])
+        self.assertEqual(len(a['raw_points']), 4)
+        self.assertEqual(a['raw_points'][0]['speed'], '-1')
+        self.assertEqual(a['raw_points'][0]['accuracy'], '-1')
+        self.assertIsNone(a['raw_points'][0]['heading'])
+        self.assertIsNone(a['raw_points'][0]['received_at'])
+        self.assertIsNone(a['raw_points'][0]['speed_accuracy'])
 
 
 if __name__ == '__main__':

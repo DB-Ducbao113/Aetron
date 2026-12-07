@@ -22,8 +22,11 @@ typedef Replay = ({
   double liveDistanceMeters,
   int accepted,
   int p01Rejected,
+  int p02Rejected,
+  int unordered,
   int breaks,
   double pathMeters,
+  double correctedDistanceMeters,
 });
 
 Replay replay(
@@ -40,6 +43,7 @@ Replay replay(
   ExtendedKalmanFilter? estimator,
   AdaptiveGnssCorrectionEngine? correction,
   KinematicLimits? preprocessingLimits,
+  bool bearingLedger = false,
 }) {
   const engine = WorkoutTrackingEngine();
   final pre = StreamingTrajectoryPreprocessor(
@@ -53,6 +57,7 @@ Replay replay(
     enableGnssCorrection: p02,
     gnssCorrectionEngine: correction,
     enableShadowMode: false,
+    p02BearingLedger: bearingLedger,
   );
   final continuity = GpsRawSignalContinuity(gapThresholdSec: 5);
   final route = <LatLng>[];
@@ -63,8 +68,11 @@ Replay replay(
   LatLng? anchor, smoothed, display, preview;
   DateTime? last;
   var accepted = 0, p01Rejected = 0, breaks = 0;
+  var p02Rejected = 0, unordered = 0;
+  var resetNextAnchor = false;
   var path = 0.0;
   var liveDistance = 0.0;
+  var correctedDistance = 0.0;
   for (var i = 0; i < rows.length; i++) {
     final r = rows[i];
     final t = DateTime.fromMillisecondsSinceEpoch(r.$1, isUtc: true);
@@ -74,15 +82,20 @@ Replay replay(
       longitude: r.$2.longitude,
       timestamp: t,
       accuracy: r.$4,
-      altitude: metadata?.altitude ?? 0,
-      altitudeAccuracy: 0,
+      // Position requires non-null values. Unknown fields use explicit invalid
+      // sentinels here; exported raw observations remain untouched.
+      altitude: metadata?.altitude ?? double.nan,
+      altitudeAccuracy: -1,
       speed: r.$3,
-      speedAccuracy: speedAccuracyByTime[r.$1] ?? 0,
+      speedAccuracy: speedAccuracyByTime[r.$1] ?? -1,
       heading: r.$5 ?? -1,
-      headingAccuracy: metadata?.headingAccuracy ?? 0,
+      headingAccuracy: metadata?.headingAccuracy ?? -1,
     );
     rawPositions.add(p);
-    if (!continuity.observe(t)) continue;
+    if (!continuity.observe(t)) {
+      unordered++;
+      continue;
+    }
     final legacy = engine.evaluateGpsUpdate(
       position: p,
       activityType: activityType,
@@ -91,7 +104,7 @@ Replay replay(
       distanceAnchorPoint: anchor,
       lastAcceptedPositionTime: last,
       rawGpsGapDurationSec: continuity.pendingGapDurationSec,
-      shouldResetAnchorOnResume: false,
+      shouldResetAnchorOnResume: resetNextAnchor,
     );
     final processed = p01 ? pre.processSample(data.sample(r, i)) : null;
     final decision = processed == null
@@ -113,7 +126,6 @@ Replay replay(
     final gap = decision.shouldBreakRouteForDisplay || seed;
     final dt = last == null ? 1.0 : t.difference(last).inMilliseconds / 1000;
     final accuracy = r.$4 * math.sqrt(decision.covarianceScale);
-    measurements[r.$1] = (accuracy: accuracy, reset: gap);
     final result = filter.smoothAcceptedPoint(
       activityType: activityType,
       acceptedPoint: r.$2,
@@ -130,6 +142,16 @@ Replay replay(
           : null,
       resetAnchor: gap,
     );
+    if (!result.isMeasurementApplied) {
+      p02Rejected++;
+      resetNextAnchor = true;
+      filter.reset();
+      if (smoothed != null) out[r.$1] = smoothed;
+      continue;
+    }
+    resetNextAnchor = false;
+    measurements[r.$1] = (accuracy: accuracy, reset: gap);
+    final previousSmoothed = smoothed;
     if (!seed && decision.shouldBreakRouteForDisplay) breaks++;
     smoothed = gap ? r.$2 : result.smoothedPoint;
     if (gap || result.shouldAppendRoutePoint) {
@@ -155,6 +177,11 @@ Replay replay(
             ));
     if (decision.shouldAddDistance && !freezeMetrics) {
       liveDistance += decision.segmentMeters;
+      if (!gap && previousSmoothed != null) {
+        correctedDistance +=
+            result.speedDistanceMeters ??
+            data.d(previousSmoothed, result.smoothedPoint);
+      }
     }
     route.add(r.$2);
     anchor = r.$2;
@@ -171,8 +198,11 @@ Replay replay(
     liveDistanceMeters: liveDistance,
     accepted: accepted,
     p01Rejected: p01Rejected,
+    p02Rejected: p02Rejected,
+    unordered: unordered,
     breaks: breaks,
     pathMeters: path,
+    correctedDistanceMeters: correctedDistance,
   );
 }
 
@@ -217,7 +247,11 @@ void main() {
           ];
           expect(distances.last, inInclusiveRange(0, distances.first));
           if (row['stationary'] == true) {
-            expect(distances.last, closeTo(0, 1e-9), reason: row['case'] as String);
+            expect(
+              distances.last,
+              closeTo(0, 1e-9),
+              reason: row['case'] as String,
+            );
           } else {
             expect(distances.last, isPositive, reason: row['case'] as String);
           }
