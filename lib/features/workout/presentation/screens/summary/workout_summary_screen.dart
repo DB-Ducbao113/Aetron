@@ -29,9 +29,15 @@ WorkoutSummaryRoutePreview resolveWorkoutSummaryRoutePreview({
   required List<List<LatLng>> routeSegments,
 }) {
   final validRouteSegments = routeSegments
-      .where((segment) => segment.length >= 2)
+      .where((segment) => segment.isNotEmpty)
       .toList(growable: false);
-  final effectiveRouteSegments = validRouteSegments.isNotEmpty
+  // A single stale point can be emitted before the completed route is flushed.
+  // Multiple singleton segments, however, represent distinct observations.
+  final staleSinglePoint = validRouteSegments.length == 1 &&
+      validRouteSegments.single.length == 1 &&
+      routePoints.length >= 2 &&
+      routePoints.first == validRouteSegments.single.first;
+  final effectiveRouteSegments = validRouteSegments.isNotEmpty && !staleSinglePoint
       ? validRouteSegments
       : (routePoints.length >= 2
             ? <List<LatLng>>[routePoints]

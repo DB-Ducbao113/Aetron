@@ -342,13 +342,15 @@ class _TrackingMapWidgetState extends State<TrackingMapWidget>
 
     final now = DateTime.now();
     final last = _lastCameraMove;
-    if (signalChanged || last == null || now.difference(last) >= _cameraThrottle) {
+    if (signalChanged ||
+        last == null ||
+        now.difference(last) >= _cameraThrottle) {
       _lastCameraMove = now;
       final currentZoom = _mapController.camera.zoom;
       final desiredZoom = _userAdjustedZoom
           ? currentZoom
           : (currentZoom + (_recommendedTrackingZoom() - currentZoom) * 0.35)
-              .clamp(_minMapZoom, _maxMapZoom);
+                .clamp(_minMapZoom, _maxMapZoom);
       final camTarget = _visualCameraTarget(target, desiredZoom);
       _mapController.move(camTarget, desiredZoom);
     }
@@ -394,31 +396,21 @@ class _TrackingMapWidgetState extends State<TrackingMapWidget>
       return;
     }
 
-    final zoom = _zoomBucket ?? _recommendedTrackingZoom().round();
-    final tolerance = _simplificationTolerance(zoom);
-
     List<LatLng> prepareSegment(List<LatLng> segment) {
-      final simplified = _simplifyPoints(segment, tolerance);
       final sanitized = sanitizeRouteForDisplay(
-        simplified,
+        segment,
         activityType: widget.activityType,
         applyCurveSmoothing: true,
       );
-      return sanitized.length >= 2 ? sanitized : simplified;
+      return sanitized;
     }
 
     if (rawSegments.isNotEmpty) {
-      // Bridge short indoor/signal-hiccup breaks (<= 45m) before curve smoothing
-      // so single-point recoveries are preserved and short gaps look seamless.
-      final bridgedRaw = bridgeShortDisplayGaps(
-        rawSegments,
-        maxSeamlessGapMeters: 45.0,
-      );
       final outSegments = <List<LatLng>>[];
-      for (final segment in bridgedRaw) {
-        if (segment.length < 2) continue;
+      for (final segment in rawSegments) {
+        if (segment.isEmpty) continue;
         final curved = prepareSegment(segment);
-        if (curved.length >= 2) {
+        if (curved.isNotEmpty) {
           outSegments.add(curved);
         }
       }
@@ -442,91 +434,6 @@ class _TrackingMapWidgetState extends State<TrackingMapWidget>
       if (!listEquals(a[i], b[i])) return false;
     }
     return true;
-  }
-
-  double _simplificationTolerance(int zoom) {
-    if (zoom >= 18) return 0.000006;
-    if (zoom >= 16) return 0.000015;
-    if (zoom >= 14) return 0.000035;
-    return 0.00008;
-  }
-
-  List<LatLng> _simplifyPoints(List<LatLng> points, double tolerance) {
-    if (points.length <= 2) return points;
-    final sqTolerance = tolerance * tolerance;
-    final result = <LatLng>[points.first];
-    _douglasPeucker(points, 0, points.length - 1, sqTolerance, result);
-    result.add(points.last);
-    return result;
-  }
-
-  void _douglasPeucker(
-    List<LatLng> points,
-    int first,
-    int last,
-    double sqTolerance,
-    List<LatLng> result,
-  ) {
-    var maxSqDist = 0.0;
-    var index = first;
-
-    final p1 = points[first];
-    final p2 = points[last];
-
-    for (var i = first + 1; i < last; i++) {
-      final sqDist = _pointToSegmentDistanceSq(points[i], p1, p2);
-      if (sqDist > maxSqDist) {
-        maxSqDist = sqDist;
-        index = i;
-      }
-    }
-
-    if (maxSqDist > sqTolerance) {
-      if (index - first > 1) {
-        _douglasPeucker(points, first, index, sqTolerance, result);
-      }
-      result.add(points[index]);
-      if (last - index > 1) {
-        _douglasPeucker(points, index, last, sqTolerance, result);
-      }
-    }
-  }
-
-  double _pointToSegmentDistanceSq(LatLng p, LatLng p1, LatLng p2) {
-    final x = p.longitude;
-    final y = p.latitude;
-    final x1 = p1.longitude;
-    final y1 = p1.latitude;
-    final x2 = p2.longitude;
-    final y2 = p2.latitude;
-
-    final dx = x2 - x1;
-    final dy = y2 - y1;
-
-    if (dx == 0 && dy == 0) {
-      final px = x - x1;
-      final py = y - y1;
-      return px * px + py * py;
-    }
-
-    final t = ((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy);
-
-    if (t < 0) {
-      final px = x - x1;
-      final py = y - y1;
-      return px * px + py * py;
-    }
-    if (t > 1) {
-      final px = x - x2;
-      final py = y - y2;
-      return px * px + py * py;
-    }
-
-    final projX = x1 + t * dx;
-    final projY = y1 + t * dy;
-    final px = x - projX;
-    final py = y - projY;
-    return px * px + py * py;
   }
 
   @override
@@ -604,7 +511,7 @@ class _TrackingMapWidgetState extends State<TrackingMapWidget>
                     ...buildAetronMapTileLayers(activeMapType),
                   if (widget.showRoute && displaySegments.isNotEmpty)
                     PolylineLayer(
-                      simplificationTolerance: 0.25,
+                      simplificationTolerance: 0,
                       polylines: buildAetronRoutePolylines(
                         segments: displaySegments,
                         mapType: activeMapType,
@@ -615,6 +522,26 @@ class _TrackingMapWidgetState extends State<TrackingMapWidget>
                     ),
                   MarkerLayer(
                     markers: [
+                      if (widget.showRoute)
+                        for (final segment in displaySegments)
+                          if (segment.length == 1)
+                            Marker(
+                              point: segment.single,
+                              width: 12,
+                              height: 12,
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  color: colors.accentFill.withValues(
+                                    alpha: 0.8,
+                                  ),
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: Colors.white,
+                                    width: 2,
+                                  ),
+                                ),
+                              ),
+                            ),
                       if (widget.showRoute && displayRoute.isNotEmpty)
                         Marker(
                           point: displayRoute.first,
@@ -703,11 +630,8 @@ const Distance _routeBridgeDistance = Distance();
 /// Builds Aetron's unified Glassline luminous route ribbon polylines for both
 /// live tracking and saved workout route previews.
 ///
-/// Segment continuity (display-only, never alters distance metrics):
-/// - Short indoor/signal-hiccup gaps (`<= maxSeamlessGapMeters`, default 45m)
-///   are seamlessly merged and curve-smoothed so routes never show ragged holes.
-/// - Longer GPS blackouts/tunnels (`> 45m` and `<= 2000m`) are bridged with a
-///   sleek translucent Glassline dashed connector so continuity stays clear.
+/// Segment boundaries are kept regardless of gap length. A dashed stroke can
+/// indicate an inferred connection, but never becomes a measured route edge.
 ///
 /// Solid Ribbon Layers:
 /// 1. Soft ambient sky-blue halo (stays anchored at every zoom up to 22)
@@ -720,7 +644,6 @@ List<Polyline> buildAetronRoutePolylines({
   required bool isDark,
   double coreWidth = 5.0,
   bool lite = false,
-  double maxSeamlessGapMeters = 45.0,
   double maxDashedBridgeMeters = 2000.0,
 }) {
   final useLightCasing = !isDark || mapType == AppMapType.satellite;
@@ -737,10 +660,9 @@ List<Polyline> buildAetronRoutePolylines({
   ];
   const stops = <double>[0.0, 0.55, 1.0];
 
-  final visualSegments = bridgeShortDisplayGaps(
-    segments,
-    maxSeamlessGapMeters: maxSeamlessGapMeters,
-  );
+  // Segment boundaries encode missing evidence. Geographic proximity alone
+  // cannot make an unmeasured edge part of the observed route.
+  final visualSegments = segments.where((s) => s.isNotEmpty).toList();
 
   final polylines = <Polyline>[];
 
@@ -752,7 +674,9 @@ List<Polyline> buildAetronRoutePolylines({
     final gapM = _routeBridgeDistance.distance(prevEnd, nextStart);
     if (gapM > 0.5 && gapM <= maxDashedBridgeMeters) {
       final bridgePoints = <LatLng>[prevEnd, nextStart];
-      final dashedPattern = StrokePattern.dashed(segments: const <double>[7, 7]);
+      final dashedPattern = StrokePattern.dashed(
+        segments: const <double>[7, 7],
+      );
       polylines.add(
         Polyline(
           points: bridgePoints,
@@ -767,10 +691,11 @@ List<Polyline> buildAetronRoutePolylines({
         Polyline(
           points: bridgePoints,
           strokeWidth: coreWidth * 0.72,
-          color: (isDark
-                  ? AetronLogoPaths.darkAccentColor
-                  : AetronLogoPaths.lightAccentColor)
-              .withValues(alpha: 0.78),
+          color:
+              (isDark
+                      ? AetronLogoPaths.darkAccentColor
+                      : AetronLogoPaths.lightAccentColor)
+                  .withValues(alpha: 0.78),
           pattern: dashedPattern,
           strokeCap: StrokeCap.round,
           strokeJoin: StrokeJoin.round,
@@ -781,8 +706,9 @@ List<Polyline> buildAetronRoutePolylines({
 
   for (final segment in visualSegments) {
     if (segment.length < 2) continue;
-    final curved = smoothCurveForDisplay(segment, iterations: 1);
-    final renderPoints = curved.length >= 2 ? curved : segment;
+    // Geometry is prepared by the caller exactly once. A second subdivision
+    // here would progressively cut corners in live and historical views.
+    final renderPoints = segment;
     if (!lite) {
       polylines.add(
         Polyline(

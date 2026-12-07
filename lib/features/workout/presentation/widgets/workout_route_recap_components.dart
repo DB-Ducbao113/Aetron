@@ -197,7 +197,7 @@ class WorkoutRoutePreviewMap extends StatelessWidget {
               children: [
                 if (showMapTiles) ...buildAetronMapTileLayers(mapType),
                 PolylineLayer(
-                  simplificationTolerance: 0.25,
+                  simplificationTolerance: 0,
                   polylines: buildAetronRoutePolylines(
                     segments: displaySegments,
                     mapType: mapType,
@@ -207,6 +207,20 @@ class WorkoutRoutePreviewMap extends StatelessWidget {
                 ),
                 MarkerLayer(
                   markers: [
+                    for (final segment in displaySegments)
+                      if (segment.length == 1)
+                        Marker(
+                          point: segment.single,
+                          width: 12,
+                          height: 12,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: colors.accentFill.withValues(alpha: 0.8),
+                              shape: BoxShape.circle,
+                              border: Border.all(color: Colors.white, width: 2),
+                            ),
+                          ),
+                        ),
                     Marker(
                       point: displayRoute.first,
                       width: 24,
@@ -318,14 +332,13 @@ class _RouteAnchorOrb extends StatelessWidget {
               end: Alignment.bottomRight,
               colors: coreColors,
             ),
-            border: Border.all(color: Colors.white, width: isFinish ? 2.2 : 2.0),
+            border: Border.all(
+              color: Colors.white,
+              width: isFinish ? 2.2 : 2.0,
+            ),
           ),
           child: isFinish
-              ? const Icon(
-                  Icons.flag_rounded,
-                  color: Colors.white,
-                  size: 10,
-                )
+              ? const Icon(Icons.flag_rounded, color: Colors.white, size: 10)
               : null,
         ),
       ),

@@ -381,6 +381,16 @@ void main() {
       },
     );
 
+    test('does not join distinct singleton segments in the summary', () {
+      const first = LatLng(10.7769, 106.7009);
+      const second = LatLng(10.7775, 106.7016);
+      final preview = resolveWorkoutSummaryRoutePreview(
+        routePoints: const [first, second],
+        routeSegments: const [<LatLng>[first], <LatLng>[second]],
+      );
+      expect(preview.segments, const [<LatLng>[first], <LatLng>[second]]);
+    });
+
     testWidgets('renders all summary sections in dark mode', (tester) async {
       await tester.pumpWidget(
         ProviderScope(

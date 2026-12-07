@@ -117,10 +117,25 @@ void main() {
         activityType: 'walking',
       );
 
-      expect(displaySegments, hasLength(2));
+      expect(displaySegments, hasLength(3));
       expect(displaySegments.first.last, beforeGap);
+      expect(displaySegments[1], [afterGap]);
       expect(displaySegments.last.first, afterGap);
       expect(displaySegments.any(containsPair(beforeGap, afterGap)), isFalse);
+    });
+
+    test('a sole valid observation remains present for display', () {
+      const point = LatLng(10.75, 106.7);
+      expect(
+        refineRouteSegmentsForSavedDisplay(
+          routePoints: const [point],
+          routeSegments: const [],
+          activityType: 'cycling',
+        ),
+        const [
+          <LatLng>[point],
+        ],
+      );
     });
 
     test(

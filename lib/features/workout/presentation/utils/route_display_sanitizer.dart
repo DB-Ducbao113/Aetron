@@ -24,7 +24,11 @@ List<LatLng> sanitizeRouteForDisplay(
   );
   cleaned = _centeredBearingAwareSmooth(cleaned, normalized);
   if (applyCurveSmoothing) {
-    cleaned = smoothCurveForDisplay(cleaned, iterations: 2);
+    cleaned = smoothCurveForDisplay(
+      cleaned,
+      iterations: 2,
+      maxDeviationMeters: _maxSmoothingShiftMeters(normalized),
+    );
   }
   return cleaned;
 }
@@ -50,83 +54,71 @@ List<LatLng> refineRouteForSavedDisplay(
   cleaned = _centeredBearingAwareSmooth(cleaned, normalized);
   cleaned = _corridorTighten(cleaned, normalized);
   if (applyCurveSmoothing) {
-    cleaned = smoothCurveForDisplay(cleaned, iterations: 2);
+    cleaned = smoothCurveForDisplay(
+      cleaned,
+      iterations: 2,
+      maxDeviationMeters: _maxSmoothingShiftMeters(normalized),
+    );
   }
   return cleaned;
 }
 
-/// Display-only helper that merges short GPS-hiccup segment breaks (e.g. indoor
-/// roof or 5–15s signal dropouts within [maxSeamlessGapMeters]) into continuous
-/// visual polylines so routes don't appear fragmented with empty holes.
+/// Bounded, display-only Chaikin-style corner cutting.
 ///
-/// Larger breaks (> [maxSeamlessGapMeters], such as tunnels or pause relocations)
-/// stay split so the renderer can draw an explicit dashed bridge instead of a
-/// solid measured track. Never mutates persisted GPS data or distance metrics.
-List<List<LatLng>> bridgeShortDisplayGaps(
-  List<List<LatLng>> segments, {
-  double maxSeamlessGapMeters = 45.0,
-}) {
-  final nonEmpty = segments.where((s) => s.isNotEmpty).toList(growable: false);
-  if (nonEmpty.isEmpty) return const <List<LatLng>>[];
-
-  final merged = <List<LatLng>>[List<LatLng>.from(nonEmpty.first)];
-  for (var i = 1; i < nonEmpty.length; i++) {
-    final next = nonEmpty[i];
-    final current = merged.last;
-    final gapMeters = _distance.distance(current.last, next.first);
-    if (gapMeters <= maxSeamlessGapMeters) {
-      if (gapMeters > 0.2) {
-        current.addAll(next);
-      } else if (next.length > 1) {
-        current.addAll(next.sublist(1));
-      }
-    } else {
-      merged.add(List<LatLng>.from(next));
-    }
-  }
-
-  return merged.where((s) => s.length >= 2).toList(growable: false);
-}
-
-/// Display-only Chaikin corner-cutting subdivision (quadratic B-spline).
-///
-/// Produces silky, organic Strava-like curves strictly inside the convex hull
-/// of the GPS polyline (zero overshoot or self-intersecting loops on U-turns),
-/// pins exact start/end anchors, and never alters persisted distance/metrics.
+/// Each pass moves the local polyline by at most maxDeviationMeters / passes:
+/// this bounds the accumulated change while preserving exact endpoints. At
+/// near reversals the original corner is retained. No values are used for
+/// distance accumulation or persisted as GNSS observations.
 List<LatLng> smoothCurveForDisplay(
   List<LatLng> points, {
   int iterations = 2,
+  double maxDeviationMeters = 2.4,
 }) {
   if (points.length < 3 || iterations <= 0) {
     return List<LatLng>.from(points);
   }
 
   // Cap subdivision passes on very long traces to keep rendering 60fps.
-  final effectiveIterations = points.length > 600
-      ? 1
-      : iterations.clamp(1, 3);
+  final effectiveIterations = points.length > 600 ? 1 : iterations.clamp(1, 3);
+
+  if (maxDeviationMeters <= 0) return List<LatLng>.from(points);
 
   var current = points;
   for (var pass = 0; pass < effectiveIterations; pass++) {
     if (current.length < 3 || current.length > 1800) break;
     final next = <LatLng>[current.first];
-    for (var i = 0; i < current.length - 1; i++) {
-      final p0 = current[i];
-      final p1 = current[i + 1];
-      final q = LatLng(
-        p0.latitude * 0.75 + p1.latitude * 0.25,
-        p0.longitude * 0.75 + p1.longitude * 0.25,
+    for (var i = 1; i < current.length - 1; i++) {
+      final prev = current[i - 1];
+      final corner = current[i];
+      final after = current[i + 1];
+      final leftMeters = _distance.distance(prev, corner);
+      final rightMeters = _distance.distance(corner, after);
+      final localTurn = _bearingDelta(
+        _computeBearing(prev, corner),
+        _computeBearing(corner, after),
       );
-      final r = LatLng(
-        p0.latitude * 0.25 + p1.latitude * 0.75,
-        p0.longitude * 0.25 + p1.longitude * 0.75,
+      // A near reversal is not evidence of a rounded bend. Leave it intact.
+      if (localTurn >= 125 || leftMeters < 0.001 || rightMeters < 0.001) {
+        next.add(corner);
+        continue;
+      }
+      final cutFraction = math.min(
+        0.25,
+        maxDeviationMeters /
+            (effectiveIterations * math.max(leftMeters, rightMeters)),
       );
-      if (i > 0) {
-        next.add(q);
-      }
-      if (i < current.length - 2) {
-        next.add(r);
-      }
+      next.add(
+        LatLng(
+          corner.latitude * (1 - cutFraction) + prev.latitude * cutFraction,
+          corner.longitude * (1 - cutFraction) + prev.longitude * cutFraction,
+        ),
+      );
+      next.add(
+        LatLng(
+          corner.latitude * (1 - cutFraction) + after.latitude * cutFraction,
+          corner.longitude * (1 - cutFraction) + after.longitude * cutFraction,
+        ),
+      );
     }
     next.add(current.last);
     current = next;
@@ -145,18 +137,18 @@ List<List<LatLng>> refineRouteSegmentsForSavedDisplay({
       routePoints,
       activityType: activityType,
     );
-    return displayRoute.length >= 2
+    return displayRoute.isNotEmpty
         ? <List<LatLng>>[displayRoute]
         : const <List<LatLng>>[];
   }
 
+  // Singleton observations are evidence of breaks, not edges to be joined.
   return routeSegments
-      .where((segment) => segment.length >= 2)
+      .where((segment) => segment.isNotEmpty)
       .map(
         (segment) =>
             refineRouteForSavedDisplay(segment, activityType: activityType),
       )
-      .where((segment) => segment.length >= 2)
       .toList();
 }
 

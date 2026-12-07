@@ -719,7 +719,7 @@ final workoutRoutePresentationProvider =
                   .inMilliseconds /
               1000.0;
           if (dtSec > WorkoutTrackingEngine.kStaleSignalGapThresholdSec) {
-            if (currentSegment.length >= 2) {
+            if (currentSegment.isNotEmpty) {
               rawSegments.add(currentSegment);
             }
             currentSegment = [LatLng(points[i].latitude, points[i].longitude)];
@@ -727,7 +727,7 @@ final workoutRoutePresentationProvider =
             currentSegment.add(LatLng(points[i].latitude, points[i].longitude));
           }
         }
-        if (currentSegment.length >= 2) {
+        if (currentSegment.isNotEmpty) {
           rawSegments.add(currentSegment);
         }
       }
