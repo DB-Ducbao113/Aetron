@@ -24,6 +24,20 @@ insert into public.workout_sessions values
 insert into public.raw_gps_points(workout_id, timestamp, latitude, longitude)
 values ('00000000-0000-4000-8000-000000000001', '2026-12-07T00:00:00Z', 10, 106);
 
+-- Reproduce the field incident: a client sending metadata before the schema
+-- rollout cannot insert the batch, even if the new values are null.
+do $$ begin
+  begin
+    execute 'insert into public.raw_gps_points(workout_id,timestamp,latitude,longitude,received_at,heading_accuracy,speed_accuracy,altitude_accuracy,is_mocked) values (''00000000-0000-4000-8000-000000000001'',now(),11,107,null,null,null,null,null)';
+    raise exception 'Pre-migration payload unexpectedly accepted';
+  exception when undefined_column then
+    null;
+  end;
+  if (select count(*) from public.raw_gps_points) <> 1 then
+    raise exception 'Failed batch changed raw evidence';
+  end if;
+end $$;
+
 \ir ../supabase/migrations/202612070001_raw_gps_device_metadata.sql
 -- Re-running the additive migration preserves data and audit view grants.
 \ir ../supabase/migrations/202612070001_raw_gps_device_metadata.sql

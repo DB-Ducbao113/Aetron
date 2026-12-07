@@ -368,6 +368,7 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
         await saveSessionRemote(session);
         await _syncRawTrackingForSession(currentUserId, workout.sessionId);
         await _requireRawBacklogEmpty(currentUserId, session.id);
+        await _requireDeclaredGpsCustody(currentUserId, session);
         await _requireOwnedWorkout(currentUserId, session.id);
         await _enqueueDeterministicProcessing(session);
         await _requireOwnedWorkout(currentUserId, session.id);
@@ -488,6 +489,9 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
         sessionId: sessionId,
         pointIds: chunk.map((point) => point.id),
       );
+      debugPrint(
+        '[Workout][RawSync] GPS $sessionId: $end/${unsyncedGpsPoints.length} acknowledged',
+      );
     }
 
     await _requireOwnedWorkout(userId, sessionId);
@@ -505,6 +509,9 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
         sessionId: sessionId,
         intervalIds: chunk.map((interval) => interval.id),
       );
+      debugPrint(
+        '[Workout][RawSync] Steps $sessionId: $end/${unsyncedStepIntervals.length} acknowledged',
+      );
     }
   }
 
@@ -516,6 +523,33 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
     if (gps.isNotEmpty || steps.isNotEmpty) {
       throw StateError(
         'Raw tracking still pending: GPS=${gps.length}, steps=${steps.length}',
+      );
+    }
+  }
+
+  Future<void> _requireDeclaredGpsCustody(
+    String userId,
+    WorkoutSession session,
+  ) async {
+    final declared = ScientificResultMetadata.decode(
+      session.routeMatchMetricsJson,
+    )['raw_gps_fix_count'];
+    if (declared is! int || declared <= 0) return;
+    await _requireOwnedWorkout(userId, session.id);
+    final points = await LocalDB.getPointsForSession(session.id);
+    await _requireOwnedWorkout(userId, session.id);
+    final identities = points
+        .map(
+          (point) => (
+            point.timestamp.microsecondsSinceEpoch,
+            point.latitude,
+            point.longitude,
+          ),
+        )
+        .toSet();
+    if (identities.length < declared) {
+      throw StateError(
+        'Local GPS custody deficit: ${identities.length} of $declared declared identities',
       );
     }
   }

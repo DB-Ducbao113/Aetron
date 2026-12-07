@@ -627,10 +627,12 @@ void main() {
             force: true,
           );
 
-          // Let the remote upload complete while the local insert is still blocked.
-          await uploadCompleted.future;
+          // The local insert must complete before the remote upload starts.
+          await Future<void>.delayed(Duration.zero);
+          expect(uploadCompleted.isCompleted, isFalse);
           allowLocalInsert.complete();
           await flush;
+          expect(uploadCompleted.isCompleted, isTrue);
 
           final allAfter = await LocalDB.getPointsForSession(workoutId);
           final syncedOffsets = allAfter

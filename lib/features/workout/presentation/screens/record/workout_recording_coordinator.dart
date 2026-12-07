@@ -357,6 +357,13 @@ class WorkoutRecordingCoordinator {
         final memoryBatch = _pendingRawGpsPoints
             .where((p) => p.workoutId == workoutId)
             .toList(growable: false);
+        await Future.wait(
+          memoryBatch.map((p) => p.localWriteFuture).whereType<Future<void>>(),
+        );
+        if (!_isCurrentWorkout(workoutId, epoch)) return;
+        if (memoryBatch.any((p) => !p.localWriteSucceeded)) {
+          throw StateError('GPS batch waiting for durable local persistence');
+        }
         var payloadsToUpload = memoryBatch
             .map((point) => point.toPayload(workoutId))
             .toList(growable: false);
@@ -431,6 +438,13 @@ class WorkoutRecordingCoordinator {
         final memoryBatch = _pendingRawStepIntervals
             .where((interval) => interval.workoutId == workoutId)
             .toList(growable: false);
+        await Future.wait(
+          memoryBatch.map((p) => p.localWriteFuture).whereType<Future<void>>(),
+        );
+        if (!_isCurrentWorkout(workoutId, epoch)) return;
+        if (memoryBatch.any((p) => !p.localWriteSucceeded)) {
+          throw StateError('Step batch waiting for durable local persistence');
+        }
         var payloadsToUpload = memoryBatch
             .map((interval) => interval.toPayload(workoutId))
             .toList(growable: false);

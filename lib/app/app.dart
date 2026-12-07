@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/core/services/notification_scheduler.dart';
 import 'package:fitness_exercise_application/core/services/notification_service.dart';
@@ -7,6 +9,7 @@ import 'package:fitness_exercise_application/features/profile/presentation/provi
 import 'package:fitness_exercise_application/features/settings/presentation/providers/notification_settings_providers.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/providers/settings_preferences_providers.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/providers/workout_providers.dart';
+import 'package:fitness_exercise_application/features/workout/providers/workout_providers_infra.dart';
 import 'package:fitness_exercise_application/shared/aetron/aetron_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -202,6 +205,16 @@ class _NotificationLifecycleObserverState
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       _refreshNotificationSchedules();
+      unawaited(_syncWorkoutEvidenceOnResume());
+    }
+  }
+
+  Future<void> _syncWorkoutEvidenceOnResume() async {
+    try {
+      await ref.read(workoutRepositoryProvider).syncPendingData();
+      if (mounted) ref.invalidate(workoutListProvider);
+    } catch (error) {
+      debugPrint('[Workout][ResumeSync] Failed: ${error.runtimeType}');
     }
   }
 

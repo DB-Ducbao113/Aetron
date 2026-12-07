@@ -732,7 +732,7 @@ void main() {
     );
 
     test(
-      'remote step upload awaits delayed local insert before exact ack',
+      'remote step upload waits for durable local insert before sending',
       () async {
         final older = localStep(
           sessionId: workoutA,
@@ -760,7 +760,8 @@ void main() {
           workoutId: workoutA,
           force: true,
         );
-        await uploadCompleted.future;
+        await Future<void>.delayed(Duration.zero);
+        expect(uploadCompleted.isCompleted, isFalse);
         expect(
           (await LocalDB.getUnsyncedStepIntervalsForSession(
             workoutA,
@@ -769,6 +770,7 @@ void main() {
         );
         insertGate.complete();
         await flush;
+        expect(uploadCompleted.isCompleted, isTrue);
         expect(
           (await LocalDB.getUnsyncedStepIntervalsForSession(
             workoutA,
@@ -780,7 +782,7 @@ void main() {
     );
 
     test(
-      'failed local GPS and step writes remain in memory after remote success',
+      'failed local GPS and step writes remain in memory without remote upload',
       () async {
         var persistFails = true;
         final recording = durableCoordinator(
