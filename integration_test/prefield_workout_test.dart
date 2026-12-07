@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:fitness_exercise_application/features/auth/presentation/screens/login_screen.dart';
 import 'package:fitness_exercise_application/features/history/presentation/widgets/kinetic_workout_history_card.dart';
@@ -28,12 +29,28 @@ void main() {
       const endpoint = String.fromEnvironment('SUPABASE_URL');
       const username = String.fromEnvironment('AETRON_QA_USERNAME');
       const password = String.fromEnvironment('AETRON_QA_PASSWORD');
+      const activity = String.fromEnvironment(
+        'AETRON_QA_ACTIVITY',
+        defaultValue: 'Cycling',
+      );
+      const offline = bool.fromEnvironment('AETRON_QA_OFFLINE');
+      const background = bool.fromEnvironment('AETRON_QA_BACKGROUND');
       expect(endpoint, 'http://127.0.0.1:56321');
+      expect(['Walking', 'Running', 'Cycling'], contains(activity));
       expect(username, isNotEmpty);
       expect(password, isNotEmpty);
       final previousGps = GeolocatorPlatform.instance;
-      final gps = _ControlledGps();
+      final gps = _ControlledGps(switch (activity) {
+        'Walking' => 1.4,
+        'Running' => 3,
+        _ => 6,
+      });
       GeolocatorPlatform.instance = gps;
+      final previousHttp = HttpOverrides.current;
+      final network = _BackendOutage();
+      HttpOverrides.global = network;
+      final lifecycle = _LifecycleProbe();
+      tester.binding.addObserver(lifecycle);
       final semantics = tester.ensureSemantics();
       tester.platformDispatcher.accessibilityFeaturesTestValue =
           FakeAccessibilityFeatures(highContrast: true);
@@ -79,13 +96,26 @@ void main() {
           'Authenticated shell',
         );
         await tap(find.bySemanticsLabel('Record'));
-        await tap(find.text('Cycling'));
+        await tap(find.text(activity));
         final container = ProviderScope.containerOf(
           tester.element(find.byType(MainShell)),
         );
-        await tap(find.text('Start Cycling'));
+        await tap(find.text('Start $activity'));
         listener = container.listen(workoutSessionProvider, (_, _) {});
         WorkoutSessionState state() => container.read(workoutSessionProvider);
+        if (activity != 'Cycling') {
+          await until(
+            () =>
+                state().status == RecordingState.active ||
+                find.text('Not now').evaluate().isNotEmpty,
+            'GPS workout or optional motion rationale',
+          );
+          if (find.text('Not now').evaluate().isNotEmpty) {
+            // Exercise GPS recording when the user declines motion access.
+            // Sensor hardware and native counter accuracy are separate checks.
+            await tap(find.text('Not now'));
+          }
+        }
         await until(
           () => state().status == RecordingState.active,
           'Workout active',
@@ -93,6 +123,25 @@ void main() {
         gps.moving = true;
         await until(() => state().distanceMeters > 15, 'Measured GPS distance');
         expect(state().stepDistanceMeters, 0);
+        if (background) {
+          final before = state().distanceMeters;
+          lifecycle.states.clear();
+          // The host must background/activate this simulator through simctl.
+          // No synthetic lifecycle notifications are dispatched by this test.
+          debugPrint('AETRON_QA_OS_BACKGROUND_READY');
+          await until(
+            () =>
+                lifecycle.states.contains(AppLifecycleState.paused) &&
+                lifecycle.states.last == AppLifecycleState.resumed,
+            'Actual OS background and foreground',
+          );
+          expect(state().status, RecordingState.active);
+          expect(state().distanceMeters, greaterThanOrEqualTo(before));
+          await until(
+            () => state().distanceMeters > before + 5,
+            'GPS recording after foreground',
+          );
+        }
         await tap(find.bySemanticsLabel('Pause workout'));
         await until(() => state().status == RecordingState.paused, 'Paused');
         final pausedMeters = state().distanceMeters;
@@ -104,6 +153,14 @@ void main() {
           () => state().distanceMeters > pausedMeters + 10,
           'GPS recovery after resume',
         );
+        if (offline) {
+          network.offline = true;
+          final before = state().distanceMeters;
+          await until(
+            () => state().distanceMeters > before + 10,
+            'Recording continues without backend',
+          );
+        }
         final sessionId = state().sessionId!;
         await tap(find.bySemanticsLabel('Finish workout'));
         await tap(find.text('Finish & save session'));
@@ -116,6 +173,42 @@ void main() {
         expect(local, isNotNull);
         expect(local!.distanceKm, closeTo(meters / 1000, 1e-9));
         expect(local.steps, 0);
+        final localRaw = await LocalDB.getPointsForSession(sessionId);
+        expect(localRaw, isNotEmpty);
+        if (offline) {
+          expect(network.blockedConnections, greaterThan(0));
+          expect(local.isSynced, isFalse);
+          expect(
+            await LocalDB.getUnsyncedGpsPointsForSession(sessionId),
+            isNotEmpty,
+          );
+          await tap(find.text('Done'));
+          await tap(find.text('History'));
+          await until(
+            () => find
+                .byWidgetPredicate(
+                  (widget) =>
+                      widget is KineticWorkoutHistoryCard &&
+                      widget.workout.id == sessionId,
+                )
+                .evaluate()
+                .isNotEmpty,
+            'Offline workout visible from Isar',
+          );
+          network.offline = false;
+          final scrollable = find
+              .descendant(
+                of: find.byType(RefreshIndicator),
+                matching: find.byType(Scrollable),
+              )
+              .first;
+          await tester.drag(scrollable, const Offset(0, 450));
+          await tester.pump(const Duration(milliseconds: 500));
+          await until(
+            () async => (await LocalDB.getSessionById(sessionId))!.isSynced,
+            'Pending workout retried after backend recovery',
+          );
+        }
         final client = Supabase.instance.client;
         await until(() async {
           final rows = await client
@@ -131,17 +224,22 @@ void main() {
                       .abs() <
                   1e-12;
         }, 'Synchronized client ledger distance');
-        final raw = await client
-            .from('raw_gps_points')
-            .select('received_at,heading_accuracy,speed_accuracy,is_mocked')
-            .eq('workout_id', sessionId);
-        expect(raw, isNotEmpty);
+        List<Map<String, dynamic>> raw = [];
+        await until(() async {
+          raw = await client
+              .from('raw_gps_points')
+              .select('received_at,heading_accuracy,speed_accuracy,is_mocked')
+              .eq('workout_id', sessionId);
+          return raw.length == localRaw.length;
+        }, 'All durable raw GPS points synchronized without duplicates');
         expect(
           raw.every((r) => r['received_at'] != null && r['is_mocked'] == true),
           isTrue,
         );
-        await tap(find.text('Done'));
-        await tap(find.text('History'));
+        if (!offline) {
+          await tap(find.text('Done'));
+          await tap(find.text('History'));
+        }
         final historyCard = find.byWidgetPredicate(
           (widget) =>
               widget is KineticWorkoutHistoryCard &&
@@ -162,6 +260,10 @@ void main() {
           'scope':
               'iOS simulator high-contrast Flutter UI; controlled GPS; real Isar and isolated HTTP',
           'distance_m': meters,
+          'activity': activity,
+          'backend_outage_tested': offline,
+          'blocked_backend_connections': network.blockedConnections,
+          'os_background_tested': background,
           'steps': local.steps,
           'raw_gps_rows': raw.length,
           'live_local_remote_equal': true,
@@ -169,6 +271,8 @@ void main() {
         };
       } finally {
         listener?.close();
+        tester.binding.removeObserver(lifecycle);
+        HttpOverrides.global = previousHttp;
         semantics.dispose();
         tester.platformDispatcher.clearAccessibilityFeaturesTestValue();
         gps.dispose();
@@ -180,15 +284,16 @@ void main() {
 }
 
 class _ControlledGps extends GeolocatorPlatform {
+  final double speed;
   final _positions = StreamController<Position>.broadcast();
   late final Timer _timer;
   LatLng _point = const LatLng(10, 106);
   bool moving = false;
 
-  _ControlledGps() {
+  _ControlledGps(this.speed) {
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (moving) {
-        _point = const Distance(roundResult: false).offset(_point, 6, 0);
+        _point = const Distance(roundResult: false).offset(_point, speed, 0);
       }
       _positions.add(_fix());
     });
@@ -202,7 +307,7 @@ class _ControlledGps extends GeolocatorPlatform {
     altitudeAccuracy: 2,
     heading: 0,
     headingAccuracy: 3,
-    speed: moving ? 6 : 0,
+    speed: moving ? speed : 0,
     speedAccuracy: 0.5,
     isMocked: true,
   );
@@ -232,4 +337,36 @@ class _ControlledGps extends GeolocatorPlatform {
     _timer.cancel();
     _positions.close();
   }
+}
+
+class _BackendOutage extends HttpOverrides {
+  bool offline = false;
+  int blockedConnections = 0;
+
+  @override
+  HttpClient createHttpClient(SecurityContext? context) {
+    final client = super.createHttpClient(context);
+    // Do not reuse an idle TCP connection across the controlled outage.
+    client.idleTimeout = Duration.zero;
+    client.connectionFactory = (uri, proxyHost, proxyPort) {
+      if (offline && uri.host == '127.0.0.1' && uri.port == 56321) {
+        blockedConnections++;
+        return Future.error(
+          const SocketException('Controlled localhost backend outage'),
+        );
+      }
+      final host = proxyHost ?? uri.host;
+      final port = proxyPort ?? uri.port;
+      return uri.scheme == 'https' && proxyHost == null
+          ? SecureSocket.startConnect(host, port, context: context)
+          : Socket.startConnect(host, port);
+    };
+    return client;
+  }
+}
+
+class _LifecycleProbe extends WidgetsBindingObserver {
+  final states = <AppLifecycleState>[];
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) => states.add(state);
 }
