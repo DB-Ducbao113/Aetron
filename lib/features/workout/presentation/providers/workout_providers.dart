@@ -20,6 +20,11 @@ import 'package:latlong2/latlong.dart';
 
 part 'workout_providers.g.dart';
 
+/// The requested mutation never began under its original authenticated owner.
+class WorkoutMutationCancelled extends StateError {
+  WorkoutMutationCancelled() : super('Workout account changed before deletion');
+}
+
 /// Workout List Provider
 @riverpod
 class WorkoutList extends _$WorkoutList {
@@ -416,7 +421,7 @@ class WorkoutList extends _$WorkoutList {
   /// Delete a workout
   Future<void> deleteWorkout(String workoutId) async {
     final ownerAtStart = ref.read(currentUserIdProvider);
-    if (ownerAtStart == null) return;
+    if (ownerAtStart == null) throw WorkoutMutationCancelled();
     final ownerEpoch = _ownerEpoch;
     ++_remoteRequestGeneration;
     final repository = ref.read(workoutRepositoryProvider);
@@ -433,7 +438,7 @@ class WorkoutList extends _$WorkoutList {
         ++_remoteRequestGeneration;
       }
     });
-    if (!deletionCommitted) return;
+    if (!deletionCommitted) throw WorkoutMutationCancelled();
     _pendingLocalSessionsByUser[ownerAtStart]?.removeWhere(
       (session) => session.id == workoutId,
     );
@@ -445,7 +450,7 @@ class WorkoutList extends _$WorkoutList {
   /// Delete all workouts
   Future<void> deleteAllWorkouts() async {
     final user = ref.read(currentUserIdProvider);
-    if (user == null) return;
+    if (user == null) throw WorkoutMutationCancelled();
 
     final ownerEpoch = _ownerEpoch;
     ++_remoteRequestGeneration;
@@ -459,7 +464,7 @@ class WorkoutList extends _$WorkoutList {
         ++_remoteRequestGeneration;
       }
     });
-    if (!deletionCommitted) return;
+    if (!deletionCommitted) throw WorkoutMutationCancelled();
     _pendingLocalSessionsByUser.remove(user);
     if (_isOriginalOwnerSession(user, ownerEpoch)) {
       ref.invalidateSelf();

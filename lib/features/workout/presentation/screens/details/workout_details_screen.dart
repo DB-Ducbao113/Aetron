@@ -72,6 +72,18 @@ class _WorkoutDetailsScreenState extends ConsumerState<WorkoutDetailsScreen> {
           ),
         );
       }
+    } on WorkoutMutationCancelled {
+      if (mounted && route?.isCurrent == true && messenger.mounted) {
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(
+              lang == AppLanguage.vi
+                  ? 'Đã hủy xóa do tài khoản thay đổi.'
+                  : 'Deletion cancelled because the account changed.',
+            ),
+          ),
+        );
+      }
     } catch (e) {
       if (mounted && messenger.mounted) {
         messenger.showSnackBar(

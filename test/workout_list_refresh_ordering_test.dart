@@ -549,8 +549,9 @@ void main() {
     final notifier = container.read(workoutListProvider.notifier);
     notifier.insertLocalSession(_workout('shared-id', owner: 'other-owner'));
 
+    final cancelled = expectLater(staleDelete, throwsStateError);
     repo.cacheWriteGate!.complete();
-    await staleDelete;
+    await cancelled;
     await _drain();
     expect(
       repo.deletionOwners,
@@ -594,8 +595,9 @@ void main() {
     container.read(_selectedOwnerProvider.notifier).state = 'qa-only-owner';
     await container.read(workoutListProvider.future);
 
+    final cancelled = expectLater(staleDelete, throwsStateError);
     repo.cacheWriteGate!.complete();
-    await staleDelete;
+    await cancelled;
     expect(
       repo.deletionOwners,
       isEmpty,
@@ -699,8 +701,9 @@ void main() {
     await container.read(workoutListProvider.future);
     container.read(_selectedOwnerProvider.notifier).state = 'qa-only-owner';
     await container.read(workoutListProvider.future);
+    final cancelled = expectLater(deleteAll, throwsStateError);
     repo.cacheWriteGate!.complete();
-    await deleteAll;
+    await cancelled;
     expect(repo.deleteAllOwners, isEmpty);
   });
 
