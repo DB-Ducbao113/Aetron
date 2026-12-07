@@ -11,6 +11,22 @@ String serverMetadata(String status, {String? reason}) => jsonEncode({
     'authority': 'server',
     'status': status,
     'reasons': reason == null ? <String>[] : [reason],
+    if (status == 'valid')
+      'evidence': {
+        'credit_contract': {
+          'version': 1,
+          'distance': true,
+          'duration': true,
+          'steps': true,
+          'calories': false,
+          'workout': true,
+          'personal_records': true,
+          'distance_km': 14.389,
+          'duration_sec': 1919,
+          'steps_count': 0,
+          'calories_kcal': null,
+        },
+      },
   },
 });
 
@@ -66,9 +82,20 @@ void main() {
     },
   );
 
-  testWidgets('Valid uses ordinary summary without warning', (tester) async {
+  testWidgets('Valid with unsupported calories explains limited credit', (
+    tester,
+  ) async {
     await tester.pumpWidget(appFor(serverMetadata('valid')));
-    expect(find.textContaining('verification'), findsNothing);
-    expect(find.textContaining('Credited distance'), findsNothing);
+    expect(find.textContaining('limited verified credit'), findsOneWidget);
+    expect(find.text('Credited distance: 14.39 km'), findsOneWidget);
+  });
+
+  testWidgets('notice does not credit a distance bound to another workout', (
+    tester,
+  ) async {
+    final forged = serverMetadata('valid').replaceFirst('14.389', '20.0');
+    await tester.pumpWidget(appFor(forged));
+    expect(find.text('Recorded distance: 14.39 km'), findsOneWidget);
+    expect(find.text('Credited distance: 0.00 km'), findsOneWidget);
   });
 }

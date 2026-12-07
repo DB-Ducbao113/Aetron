@@ -10,7 +10,7 @@ void main() {
     bool distance = true,
     bool duration = true,
     bool steps = true,
-    bool calories = true,
+    bool calories = false,
     bool workout = true,
     bool records = true,
   }) => {
@@ -21,6 +21,10 @@ void main() {
     'calories': calories,
     'workout': workout,
     'personal_records': records,
+    'distance_km': distance ? 14.389 : null,
+    'duration_sec': duration ? 1919 : null,
+    'steps_count': steps ? 0 : null,
+    'calories_kcal': calories ? 0 : null,
   };
 
   Map<String, Object?> verdict(
@@ -305,12 +309,181 @@ void main() {
     }
   });
 
-  test('one metric flag cannot credit another metric or a combined panel', () {
+  test(
+    'Valid requires the exact typed numeric bindings and null exclusions',
+    () {
+      final good = creditContract();
+      final examples = <Map<String, Object?>>[
+        {...good}..remove('distance_km'),
+        {...good}..remove('duration_sec'),
+        {...good}..remove('steps_count'),
+        {...good}..remove('calories_kcal'),
+        {...good, 'distance_km': null},
+        {...good, 'duration_sec': null},
+        {...good, 'steps_count': null},
+        {...good, 'distance_km': '14.389'},
+        {...good, 'duration_sec': '1919'},
+        {...good, 'steps_count': 0.5},
+        {...good, 'distance_km': -1},
+        {...good, 'duration_sec': -1},
+        {...good, 'calories_kcal': 0},
+        {...good, 'steps': false, 'steps_count': 0},
+        {
+          ...good,
+          'duration': false,
+          'duration_sec': 1919,
+          'personal_records': false,
+        },
+        {...good, 'workout': false},
+        {...good, 'distance': false, 'distance_km': null},
+        {...good, 'duration': false, 'duration_sec': null},
+        {...good, 'calories': true, 'calories_kcal': 0},
+      ];
+      for (final bad in examples) {
+        final session = workout(decision: verdict('valid', contract: bad));
+        expect(
+          WorkoutEligibility.status(session),
+          WorkoutEligibilityStatus.unverified,
+          reason: 'Malformed or unsupported binding: $bad',
+        );
+        expect(WorkoutEligibility.credited([session]), isEmpty);
+      }
+    },
+  );
+
+  test(
+    'numeric credit must bind the stored canonical metrics, not route data',
+    () {
+      final authorized = workout(
+        decision: verdict('valid', contract: creditContract()),
+      );
+      expect(
+        WorkoutEligibility.status(authorized),
+        WorkoutEligibilityStatus.valid,
+      );
+      expect(WorkoutEligibility.credited([authorized]), [authorized]);
+
+      for (final changed in [
+        authorized.copyWith(distanceKm: 14.39),
+        authorized.copyWith(durationSec: 1920),
+        authorized.copyWith(steps: 1),
+        authorized.copyWith(distanceKm: 0),
+      ]) {
+        expect(
+          WorkoutEligibility.status(changed),
+          WorkoutEligibilityStatus.unverified,
+        );
+        for (final metric in FitnessCreditMetric.values) {
+          expect(
+            WorkoutEligibility.countsTowardMetric(changed, metric),
+            isFalse,
+          );
+        }
+      }
+      expect(authorized.distanceKm, 14.389);
+      expect(authorized.durationSec, 1919);
+      expect(authorized.steps, 0);
+      expect(authorized.caloriesKcal, 0);
+    },
+  );
+
+  test('float8 serialization rounding is tolerated but drift is rejected', () {
+    final rounding = workout(
+      decision: verdict(
+        'valid',
+        contract: {...creditContract(), 'distance_km': 14.389 + 1e-13},
+      ),
+    );
+    expect(WorkoutEligibility.credited([rounding]), hasLength(1));
+    final drift = workout(
+      decision: verdict(
+        'valid',
+        contract: {...creditContract(), 'distance_km': 14.389 + 1e-9},
+      ),
+    );
+    expect(WorkoutEligibility.credited([drift]), isEmpty);
+    expect(
+      WorkoutEligibility.status(drift),
+      WorkoutEligibilityStatus.unverified,
+    );
+  });
+
+  test('integral SQL numerics bind canonical duration and steps', () {
+    final session = workout(
+      decision: verdict(
+        'valid',
+        contract: {
+          ...creditContract(),
+          'duration_sec': 1919.0,
+          'steps_count': 0.0,
+        },
+      ),
+    );
+    expect(WorkoutEligibility.status(session), WorkoutEligibilityStatus.valid);
+    expect(
+      WorkoutEligibility.creditedForMetrics(
+        [session],
+        [FitnessCreditMetric.duration, FitnessCreditMetric.steps],
+      ),
+      [session],
+    );
+  });
+
+  test('PR needs duration; other unavailable metrics require null binding', () {
+    final distanceAndWorkout = workout(
+      decision: verdict(
+        'valid',
+        contract: creditContract(duration: false, steps: false, records: false),
+      ),
+    );
+    expect(WorkoutEligibility.credited([distanceAndWorkout]), hasLength(1));
+    expect(
+      WorkoutEligibility.credited([
+        distanceAndWorkout,
+      ], metric: FitnessCreditMetric.distance),
+      hasLength(1),
+    );
+    expect(
+      WorkoutEligibility.credited([
+        distanceAndWorkout,
+      ], metric: FitnessCreditMetric.steps),
+      isEmpty,
+    );
+    expect(
+      WorkoutEligibility.creditedForMetrics(
+        [distanceAndWorkout],
+        [FitnessCreditMetric.distance, FitnessCreditMetric.duration],
+      ),
+      isEmpty,
+    );
+  });
+
+  test(
+    'recorded display distance never bypasses missing credited distance',
+    () {
+      final session = workout(
+        decision: verdict(
+          'valid',
+          contract: {...creditContract(), 'distance_km': 1.0},
+        ),
+      );
+      // History and details retain the recorded measurement. Credit does not.
+      expect(session.displayDistanceKm, 14.389);
+      expect(
+        WorkoutEligibility.credited([
+          session,
+        ], metric: FitnessCreditMetric.distance),
+        isEmpty,
+      );
+    },
+  );
+
+  test('one authorized metric cannot credit another or a combined panel', () {
     final session = workout(
       decision: verdict(
         'valid',
         contract: creditContract(
-          workout: false,
+          duration: false,
           steps: false,
           calories: false,
           records: false,
@@ -329,9 +502,9 @@ void main() {
         session,
         FitnessCreditMetric.duration,
       ),
-      isTrue,
+      isFalse,
     );
-    expect(WorkoutEligibility.credited([session]), isEmpty);
+    expect(WorkoutEligibility.credited([session]), hasLength(1));
     expect(
       WorkoutEligibility.credited([
         session,
@@ -385,5 +558,48 @@ void main() {
       isEmpty,
     );
     expect(WorkoutEligibility.credited([a, b, aDenied], ownerId: 'u2'), [b]);
+  });
+
+  test('a duplicate with a forged bound suppresses the whole session', () {
+    final verified = workout(
+      decision: verdict('valid', contract: creditContract()),
+    );
+    final forged = verified.copyWith(
+      routeMatchMetricsJson: jsonEncode({
+        'achievement_eligibility': verdict(
+          'valid',
+          contract: {...creditContract(), 'distance_km': 10},
+        ),
+      }),
+    );
+    expect(WorkoutEligibility.credited([verified, verified]), hasLength(1));
+    expect(WorkoutEligibility.credited([verified, forged]), isEmpty);
+    expect(WorkoutEligibility.credited([forged, verified]), isEmpty);
+  });
+
+  test('duplicate valid snapshots with different metric flags fail closed', () {
+    final verified = workout(
+      decision: verdict('valid', contract: creditContract()),
+    );
+    final older = workout(
+      decision: verdict(
+        'valid',
+        contract: creditContract(steps: false, records: false),
+      ),
+    );
+    expect(
+      WorkoutEligibility.credited([
+        verified,
+        older,
+      ], metric: FitnessCreditMetric.distance),
+      isEmpty,
+    );
+    expect(
+      WorkoutEligibility.credited([
+        older,
+        verified,
+      ], metric: FitnessCreditMetric.distance),
+      isEmpty,
+    );
   });
 }

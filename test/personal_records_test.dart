@@ -45,13 +45,17 @@ void main() {
                 'calories': calories,
                 'workout': true,
                 'personal_records': records,
+                'distance_km': 10,
+                'duration_sec': 3600,
+                'steps_count': 7000,
+                'calories_kcal': calories ? 900 : null,
               },
             },
           },
         }),
       );
       final noPr = DetailedPersonalRecords.fromWorkouts([
-        recordedWithFlags(records: false, calories: true),
+        recordedWithFlags(records: false, calories: false),
       ]);
       expect(noPr.unlockedCount, 0);
 

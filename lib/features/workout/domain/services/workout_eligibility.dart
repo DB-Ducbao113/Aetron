@@ -21,11 +21,44 @@ enum FitnessCreditMetric {
 /// All fields are required. A partially populated or future-version contract
 /// cannot authorize any new fitness credit.
 class FitnessCreditContract {
-  const FitnessCreditContract._(this.flags);
+  const FitnessCreditContract._({
+    required this.flags,
+    required this.distanceKm,
+    required this.durationSec,
+    required this.stepsCount,
+    required this.caloriesKcal,
+  });
 
   final Map<FitnessCreditMetric, bool> flags;
+  final double? distanceKm;
+  final int? durationSec;
+  final int? stepsCount;
+  final double? caloriesKcal;
 
   bool allows(FitnessCreditMetric metric) => flags[metric] == true;
+
+  /// Mirrors the worker's existing PostgreSQL float8 text round-trip guard.
+  /// This tolerance only absorbs float serialization, never a source-distance
+  /// mismatch or a route-derived replacement for the saved canonical value.
+  static bool _sameFloat8(double bound, double recorded) {
+    if (!bound.isFinite || !recorded.isFinite) return false;
+    if (bound == recorded) return true;
+    if (bound == 0 || recorded == 0) return false;
+    final scale = bound.abs() > recorded.abs() ? bound.abs() : recorded.abs();
+    return (bound - recorded).abs() <= scale * 5e-14;
+  }
+
+  bool matchesDistanceKm(double recorded) =>
+      distanceKm != null && _sameFloat8(distanceKm!, recorded);
+
+  bool matchesRecorded(WorkoutSession workout) =>
+      (!allows(FitnessCreditMetric.distance) ||
+          matchesDistanceKm(workout.distanceKm)) &&
+      (!allows(FitnessCreditMetric.duration) ||
+          durationSec == workout.durationSec) &&
+      (!allows(FitnessCreditMetric.steps) || stepsCount == workout.steps) &&
+      (!allows(FitnessCreditMetric.calories) ||
+          _sameFloat8(caloriesKcal!, workout.caloriesKcal));
 
   static FitnessCreditContract? parse(Object? value) {
     if (value is! Map || value['version'] != 1) return null;
@@ -43,7 +76,51 @@ class FitnessCreditContract {
       if (flag is! bool) return null;
       flags[entry.key] = flag;
     }
-    return FitnessCreditContract._(Map.unmodifiable(flags));
+    // SQL Valid is always backed by distance and a credited workout. Energy
+    // cannot be independently corroborated yet. A PR also needs time support.
+    if (flags[FitnessCreditMetric.distance] != true ||
+        flags[FitnessCreditMetric.workout] != true ||
+        flags[FitnessCreditMetric.calories] != false ||
+        (flags[FitnessCreditMetric.personalRecords] == true &&
+            flags[FitnessCreditMetric.duration] != true)) {
+      return null;
+    }
+
+    // Every numeric binding is present. Its value is a finite, non-negative
+    // number if authorized and JSON null otherwise. No inferred defaults.
+    const bindings = <FitnessCreditMetric, String>{
+      FitnessCreditMetric.distance: 'distance_km',
+      FitnessCreditMetric.duration: 'duration_sec',
+      FitnessCreditMetric.steps: 'steps_count',
+      FitnessCreditMetric.calories: 'calories_kcal',
+    };
+    for (final entry in bindings.entries) {
+      if (!value.containsKey(entry.value)) return null;
+      final bound = value[entry.value];
+      if (flags[entry.key] == false) {
+        if (bound != null) return null;
+      } else if (entry.key == FitnessCreditMetric.duration ||
+          entry.key == FitnessCreditMetric.steps) {
+        // SQL may emit an integral numeric as 1919 or 1919.0. Fractional
+        // counts and durations must never receive integer metric credit.
+        if (bound is! num ||
+            !bound.isFinite ||
+            bound < 0 ||
+            bound != bound.toInt()) {
+          return null;
+        }
+      } else if (bound is! num || !bound.isFinite || bound < 0) {
+        return null;
+      }
+    }
+
+    return FitnessCreditContract._(
+      flags: Map.unmodifiable(flags),
+      distanceKm: (value['distance_km'] as num?)?.toDouble(),
+      durationSec: (value['duration_sec'] as num?)?.toInt(),
+      stepsCount: (value['steps_count'] as num?)?.toInt(),
+      caloriesKcal: (value['calories_kcal'] as num?)?.toDouble(),
+    );
   }
 }
 
@@ -85,7 +162,12 @@ class WorkoutEligibility {
 
   /// Only explicit server Legacy decisions retain grandfathered credit.
   static WorkoutEligibilityStatus status(WorkoutSession workout) {
-    return statusFromMetadata(workout.routeMatchMetricsJson);
+    final result = statusFromMetadata(workout.routeMatchMetricsJson);
+    if (result == WorkoutEligibilityStatus.valid &&
+        !(contract(workout)?.matchesRecorded(workout) ?? false)) {
+      return WorkoutEligibilityStatus.unverified;
+    }
+    return result;
   }
 
   static WorkoutEligibilityStatus statusFromMetadata(Object? metadata) {
@@ -228,6 +310,23 @@ class WorkoutEligibility {
     String? ownerId,
   }) => creditedForMetrics(workouts, [metric], ownerId: ownerId);
 
+  static bool _sameCreditSnapshot(WorkoutSession first, WorkoutSession next) {
+    final firstStatus = status(first);
+    if (firstStatus != status(next)) return false;
+    if (firstStatus == WorkoutEligibilityStatus.legacy) return true;
+    if (firstStatus != WorkoutEligibilityStatus.valid) return false;
+    final a = contract(first);
+    final b = contract(next);
+    if (a == null || b == null) return false;
+    return FitnessCreditMetric.values.every(
+          (metric) => a.allows(metric) == b.allows(metric),
+        ) &&
+        a.distanceKm == b.distanceKm &&
+        a.durationSec == b.durationSec &&
+        a.stepsCount == b.stepsCount &&
+        a.caloriesKcal == b.caloriesKcal;
+  }
+
   /// Duplicate snapshots may arrive in either order across local/cloud cache.
   /// Any contradictory verdict suppresses the whole session until the remote
   /// repository delivers one canonical revision. Never combine permissions
@@ -254,6 +353,7 @@ class WorkoutEligibility {
         if (versions.every((w) => countsTowardAll(w, requested)) &&
             versions.every(
               (w) =>
+                  _sameCreditSnapshot(versions.first, w) &&
                   w.distanceKm == versions.first.distanceKm &&
                   w.durationSec == versions.first.durationSec &&
                   w.steps == versions.first.steps &&

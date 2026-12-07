@@ -147,7 +147,7 @@ void main() {
       await _drain();
       final verified = _workout('verified').copyWith(
         routeMatchMetricsJson:
-            '{"achievement_eligibility":{"version":1,"authority":"server","status":"valid","evidence":{"credit_contract":{"version":1,"distance":true,"duration":true,"steps":true,"calories":true,"workout":true,"personal_records":true}}}}',
+            '{"achievement_eligibility":{"version":1,"authority":"server","status":"valid","evidence":{"credit_contract":{"version":1,"distance":true,"duration":true,"steps":true,"calories":false,"workout":true,"personal_records":true,"distance_km":1.2,"duration_sec":600,"steps_count":1120,"calories_kcal":null}}}}',
       );
       expect(WorkoutEligibility.countsTowardFitness(verified), isTrue);
       // This isolated repository does not open Isar. The raw custody query

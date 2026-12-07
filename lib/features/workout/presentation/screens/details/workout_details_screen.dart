@@ -133,6 +133,7 @@ class _WorkoutDetailsScreenState extends ConsumerState<WorkoutDetailsScreen> {
         WorkoutEligibilityNotice(
           metadata: workout.routeMatchMetricsJson,
           recordedDistanceKm: workout.distanceKm,
+          workout: workout,
         ),
         const SizedBox(height: 14),
 

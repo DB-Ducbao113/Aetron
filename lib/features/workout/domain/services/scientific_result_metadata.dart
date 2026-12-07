@@ -236,7 +236,10 @@ extension WorkoutDistanceDisplay on WorkoutSession {
     return caloriesKcal;
   }
 
-  /// Canonical official workout distance displayed consistently across all screens.
+  /// Recorded canonical workout distance displayed consistently in history,
+  /// summary and detail views. This getter does not authorize fitness credit:
+  /// goals, analytics, achievements and PRs must first filter with
+  /// WorkoutEligibility.credited(metric: FitnessCreditMetric.distance).
   ///
   /// Raw audit [WorkoutGpsAnalysis.validDistanceKm] must never silently override
   /// canonical [distanceKm].

@@ -1,4 +1,5 @@
 import 'package:fitness_exercise_application/features/workout/domain/services/workout_eligibility.dart';
+import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
 import 'package:flutter/material.dart';
 
@@ -8,15 +9,29 @@ class WorkoutEligibilityNotice extends StatelessWidget {
     super.key,
     required this.metadata,
     this.recordedDistanceKm,
+    this.workout,
   });
 
   final Object? metadata;
   final double? recordedDistanceKm;
+  final WorkoutSession? workout;
 
   @override
   Widget build(BuildContext context) {
-    final status = WorkoutEligibility.statusFromMetadata(metadata);
+    final status = workout == null
+        ? WorkoutEligibility.statusFromMetadata(metadata)
+        : WorkoutEligibility.status(workout!);
     final credit = WorkoutEligibility.contractFromMetadata(metadata);
+    final distanceCredited =
+        status == WorkoutEligibilityStatus.valid &&
+        (credit?.allows(FitnessCreditMetric.distance) ?? false) &&
+        ((workout != null &&
+                WorkoutEligibility.countsTowardMetric(
+                  workout!,
+                  FitnessCreditMetric.distance,
+                )) ||
+            (recordedDistanceKm != null &&
+                (credit?.matchesDistanceKm(recordedDistanceKm!) ?? false)));
     final grantsAllMetrics = FitnessCreditMetric.values.every(
       (metric) => credit?.allows(metric) ?? false,
     );
@@ -85,7 +100,7 @@ class WorkoutEligibilityNotice extends StatelessWidget {
               ),
             if (recordedDistanceKm != null)
               Text(
-                'Credited distance: ${status == WorkoutEligibilityStatus.valid && (credit?.allows(FitnessCreditMetric.distance) ?? false) ? recordedDistanceKm!.toStringAsFixed(2) : '0.00'} km',
+                'Credited distance: ${distanceCredited ? recordedDistanceKm!.toStringAsFixed(2) : '0.00'} km',
                 style: KineticTypography.label.copyWith(
                   color: context.kinetic.textSecondary,
                 ),

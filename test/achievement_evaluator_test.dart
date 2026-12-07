@@ -47,8 +47,12 @@ void main() {
                 'duration': false,
                 'steps': false,
                 'calories': false,
-                'workout': false,
+                'workout': true,
                 'personal_records': false,
+                'distance_km': 25,
+                'duration_sec': null,
+                'steps_count': null,
+                'calories_kcal': null,
               },
             },
           },
@@ -66,7 +70,7 @@ void main() {
       );
       expect(
         badges.firstWhere((b) => b.id == 'first_signal').isUnlocked,
-        isFalse,
+        isTrue,
       );
       expect(
         badges.firstWhere((b) => b.id == 'calorie_reactor').isUnlocked,
