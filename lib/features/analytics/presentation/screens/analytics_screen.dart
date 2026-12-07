@@ -17,6 +17,7 @@ import 'package:fitness_exercise_application/features/settings/presentation/prov
 import 'package:fitness_exercise_application/features/shell/presentation/providers/main_tab_controller_provider.dart';
 import 'package:fitness_exercise_application/features/shell/presentation/widgets/aetron_bottom_bar.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/workout_eligibility.dart';
 import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/providers/workout_providers.dart';
 import 'package:fitness_exercise_application/shared/aetron/aetron_state_panel.dart';
@@ -88,10 +89,14 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
                   skipLoadingOnReload: true,
                   skipLoadingOnRefresh: true,
                   data: (workouts) {
-                    final filtered = _filterWorkouts(workouts, period);
-                    final comparison = _calculateComparison(workouts, period);
+                    // Fitness statistics and trends use the same authorized
+                    // credit policy as goals, badges and personal records.
+                    // The workout history itself remains unfiltered.
+                    final credited = WorkoutEligibility.credited(workouts);
+                    final filtered = _filterWorkouts(credited, period);
+                    final comparison = _calculateComparison(credited, period);
                     final records = DetailedPersonalRecords.fromWorkouts(
-                      workouts,
+                      credited,
                     );
 
                     return ListView(

@@ -21,6 +21,7 @@ import 'package:fitness_exercise_application/features/profile/presentation/widge
 import 'package:fitness_exercise_application/features/settings/presentation/screens/settings_screen.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/providers/settings_preferences_providers.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/providers/workout_providers.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/workout_eligibility.dart';
 import 'package:fitness_exercise_application/shared/aetron/aetron_logout_dialog.dart';
 import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
@@ -72,6 +73,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final avatar = ref.watch(avatarUploadProvider);
     final streak = ref.watch(streakProvider);
     final workoutsAsync = ref.watch(workoutListProvider);
+    final eligibleWorkouts = WorkoutEligibility.credited(
+      workoutsAsync.valueOrNull ?? [],
+    );
     final activeGoal = ref.watch(userGoalProvider).valueOrNull;
     final useMetricUnits =
         ref.watch(metricUnitsPreferenceProvider).value ?? true;
@@ -203,21 +207,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                 currentLang,
                               ),
                               badgeText:
-                                  '${workoutsAsync.valueOrNull?.length ?? 0} ${currentLang == AppLanguage.vi ? 'buổi' : 'runs'}',
+                                  '${eligibleWorkouts.length} ${currentLang == AppLanguage.vi ? 'buổi' : 'runs'}',
                               onTap: () => _openAchievements(
                                 context,
                                 currentLang: currentLang,
-                                totalWorkouts:
-                                    workoutsAsync.valueOrNull?.length ?? 0,
+                                totalWorkouts: eligibleWorkouts.length,
                                 currentStreak: streak.currentStreak,
                                 longestStreak: streak.longestStreak,
-                                totalDistanceKm:
-                                    workoutsAsync.valueOrNull?.fold<double>(
-                                      0,
-                                      (sum, workout) =>
-                                          sum + workout.distanceKm,
-                                    ) ??
-                                    0,
+                                totalDistanceKm: eligibleWorkouts.fold<double>(
+                                  0,
+                                  (sum, workout) => sum + workout.distanceKm,
+                                ),
                               ),
                             ),
                             const SizedBox(height: KineticTokens.spaceXXS),

@@ -10,6 +10,7 @@ import 'package:fitness_exercise_application/features/workout/presentation/widge
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/details/kinetic_details_splits_card.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/details/kinetic_details_telemetry_list_card.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/details/kinetic_details_top_bar.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/workout_eligibility_notice.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -128,6 +129,10 @@ class _WorkoutDetailsScreenState extends ConsumerState<WorkoutDetailsScreen> {
             'dd/MM/yyyy · HH:mm',
           ).format(workout.startedAt.toLocal()),
           currentLang: currentLang,
+        ),
+        WorkoutEligibilityNotice(
+          metadata: workout.routeMatchMetricsJson,
+          recordedDistanceKm: workout.distanceKm,
         ),
         const SizedBox(height: 14),
 

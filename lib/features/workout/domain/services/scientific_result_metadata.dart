@@ -46,8 +46,31 @@ class ScientificResultMetadata {
 
   static String fromRemote(Map<String, dynamic> row) {
     final server = decode(row['route_match_metrics_json']);
+    // Route metadata is client-writable during recording. It must never serve
+    // as an authoritative eligibility verdict when the dedicated server column
+    // is missing (for example, before the migration is deployed).
+    final embeddedDecision = server.remove('achievement_eligibility');
+    final eligibilityStatus = row['achievement_eligibility_status'];
+    if (eligibilityStatus is String) {
+      server['achievement_eligibility'] = {
+        'version': row['achievement_eligibility_version'],
+        'status': eligibilityStatus,
+        'authority': 'server',
+        'reasons': row['achievement_eligibility_reasons'],
+        'evidence': row['achievement_eligibility_evidence'],
+        'decided_at': row['achievement_eligibility_decided_at'],
+      };
+    } else if (embeddedDecision != null) {
+      server['achievement_eligibility'] = {
+        'version': 1,
+        'status': 'pending',
+        'authority': 'client',
+      };
+    }
     final client = decode(row['client_research_result_json']);
     if (client['version'] == 1) {
+      final clientAudit = decode(client['audit']);
+      clientAudit.remove('achievement_eligibility');
       server['client_research_summary'] = {
         for (final key in [
           'version',
@@ -61,10 +84,10 @@ class ScientificResultMetadata {
           'avg_speed_kmh',
           'calories_kcal',
           'reconstruction_status',
-          'audit',
           kMeasurementCoverageKey,
         ])
           if (client.containsKey(key)) key: client[key],
+        if (client.containsKey('audit')) 'audit': clientAudit,
       };
       server['scientific_server_processing_status'] = row['processing_status'];
     }

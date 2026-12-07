@@ -2,6 +2,7 @@ import 'package:fitness_exercise_application/shared/formatters/workout_formatter
 import 'dart:math' as math;
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/scientific_result_metadata.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/workout_eligibility.dart';
 
 class SingleRecordItem {
   final String id;
@@ -68,6 +69,7 @@ class DetailedPersonalRecords {
   int get unlockedCount => allRecords.where((r) => r.isUnlocked).length;
 
   factory DetailedPersonalRecords.fromWorkouts(List<WorkoutSession> workouts) {
+    workouts = WorkoutEligibility.credited(workouts);
     if (workouts.isEmpty) {
       return DetailedPersonalRecords._allLocked();
     }

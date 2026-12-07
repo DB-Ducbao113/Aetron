@@ -14,6 +14,7 @@ import 'package:fitness_exercise_application/features/profile/presentation/widge
 import 'package:fitness_exercise_application/features/shell/presentation/widgets/aetron_bottom_bar.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/scientific_result_metadata.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/workout_eligibility.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/providers/workout_providers.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
 import 'package:fitness_exercise_application/shared/kinetic/native_liquid_glass.dart';
@@ -43,7 +44,9 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
     final useMetricUnits =
         ref.watch(metricUnitsPreferenceProvider).value ?? true;
 
-    final workouts = workoutsAsync.valueOrNull ?? <WorkoutSession>[];
+    final workouts = WorkoutEligibility.credited(
+      workoutsAsync.valueOrNull ?? <WorkoutSession>[],
+    );
     final totalDistanceKm = workouts.fold<double>(
       0.0,
       (sum, w) => sum + w.displayDistanceKm,
@@ -201,8 +204,7 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
                                 ? (currentLang == AppLanguage.vi
                                       ? 'Tất cả huy hiệu'
                                       : 'All badges')
-                                : _selectedCategory
-                                      .label(currentLang),
+                                : _selectedCategory.label(currentLang),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: KineticTypography.pageEyebrow.copyWith(
