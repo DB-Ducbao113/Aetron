@@ -960,12 +960,17 @@ class LocalDB {
     return RawGpsPointPayload(
       workoutId: point.sessionId,
       timestamp: point.timestamp,
+      receivedAt: point.receivedAt,
       latitude: point.latitude,
       longitude: point.longitude,
       altitude: point.altitude,
       speed: point.speed,
       accuracy: point.accuracy,
       heading: point.heading,
+      headingAccuracy: point.headingAccuracy,
+      speedAccuracy: point.speedAccuracy,
+      altitudeAccuracy: point.altitudeAccuracy,
+      isMocked: point.isMocked,
       deviceSource: point.deviceSource,
     );
   }

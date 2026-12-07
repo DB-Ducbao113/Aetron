@@ -15,23 +15,33 @@ final rawTrackingRemoteDataSourceProvider =
 class RawGpsPointPayload {
   final String workoutId;
   final DateTime timestamp;
+  final DateTime? receivedAt;
   final double latitude;
   final double longitude;
   final double? altitude;
   final double? speed;
   final double? accuracy;
   final double? heading;
+  final double? headingAccuracy;
+  final double? speedAccuracy;
+  final double? altitudeAccuracy;
+  final bool? isMocked;
   final String? deviceSource;
 
   const RawGpsPointPayload({
     required this.workoutId,
     required this.timestamp,
+    this.receivedAt,
     required this.latitude,
     required this.longitude,
     this.altitude,
     this.speed,
     this.accuracy,
     this.heading,
+    this.headingAccuracy,
+    this.speedAccuracy,
+    this.altitudeAccuracy,
+    this.isMocked,
     this.deviceSource,
   });
 
@@ -39,12 +49,17 @@ class RawGpsPointPayload {
     return {
       'workout_id': workoutId,
       'timestamp': timestamp.toUtc().toIso8601String(),
+      'received_at': receivedAt?.toUtc().toIso8601String(),
       'latitude': latitude,
       'longitude': longitude,
       'altitude': altitude,
       'speed': speed,
       'accuracy': accuracy,
       'heading': heading,
+      'heading_accuracy': headingAccuracy,
+      'speed_accuracy': speedAccuracy,
+      'altitude_accuracy': altitudeAccuracy,
+      'is_mocked': isMocked,
       'device_source': deviceSource,
     };
   }
@@ -118,11 +133,7 @@ class RawTrackingRemoteDataSource {
       try {
         await _supabase
             .from(table)
-            .upsert(
-              chunk,
-              onConflict: onConflict,
-              ignoreDuplicates: true,
-            );
+            .upsert(chunk, onConflict: onConflict, ignoreDuplicates: true);
       } on PostgrestException catch (e) {
         debugPrint(
           '[RawTrackingRemoteDataSource] save $debugLabel failed: ${e.message}',

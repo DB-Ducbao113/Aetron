@@ -13,12 +13,19 @@ class LocalGPSPoint {
   int localWorkoutId = 0;
 
   late DateTime timestamp;
+  // Device receipt time, independent of capture and server ingestion time.
+  // Nullable for records written before this capture contract.
+  DateTime? receivedAt;
   late double latitude;
   late double longitude;
   double? altitude;
   double? speed;
   double? accuracy;
   double? heading;
+  double? headingAccuracy;
+  double? speedAccuracy;
+  double? altitudeAccuracy;
+  bool? isMocked;
   String? deviceSource;
   late String confidence;
 

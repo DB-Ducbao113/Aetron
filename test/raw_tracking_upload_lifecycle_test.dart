@@ -163,6 +163,57 @@ void main() {
     coordinator.dispose();
   });
 
+  test(
+    'raw GPS retains device receipt and quality metadata across retry',
+    () async {
+      final capturedAt = DateTime.utc(2025, 12, 31, 23, 59, 58);
+      final receivedAt = snapshotNow;
+      await coordinator.createRemoteWorkoutShell(
+        sessionId: 'raw-metadata',
+        startedAt: capturedAt,
+        activityType: 'walking',
+        mode: 'outdoor',
+      );
+      final position = Position(
+        latitude: 10,
+        longitude: 106,
+        timestamp: capturedAt,
+        accuracy: -1,
+        altitude: 12,
+        altitudeAccuracy: 2,
+        heading: -1,
+        headingAccuracy: 4,
+        speed: -1,
+        speedAccuracy: 0.5,
+        isMocked: true,
+      );
+      coordinator.bufferRawGpsPoint(position, workoutId: 'raw-metadata');
+      fakeRawTracking.shouldThrowGps = true;
+      await coordinator.flushPendingRawTracking(
+        workoutId: 'raw-metadata',
+        force: true,
+      );
+      expect(coordinator.pendingRawGpsPointCount, 1);
+      snapshotNow = snapshotNow.add(const Duration(minutes: 10));
+      fakeRawTracking.shouldThrowGps = false;
+      await coordinator.flushPendingRawTracking(
+        workoutId: 'raw-metadata',
+        force: true,
+      );
+      final json = fakeRawTracking.uploadedGpsBatches.single.single.toJson();
+      expect(json['timestamp'], capturedAt.toIso8601String());
+      expect(json['received_at'], receivedAt.toIso8601String());
+      expect(json['heading_accuracy'], 4);
+      expect(json['speed_accuracy'], 0.5);
+      expect(json['altitude_accuracy'], 2);
+      expect(json['is_mocked'], true);
+      expect(json['speed'], -1);
+      expect(json['heading'], -1);
+      expect(json['accuracy'], -1);
+      expect(coordinator.pendingRawGpsPointCount, 0);
+    },
+  );
+
   test('live route uploads are capped to 30 seconds even on failure', () async {
     await coordinator.createRemoteWorkoutShell(
       sessionId: 'snapshot-test',

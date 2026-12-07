@@ -1599,6 +1599,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       position,
       workoutId: state.sessionId,
       deviceSource: rawGpsDeviceSource,
+      receivedAt: receivedAt,
     );
     _rawGpsPositions.add(position);
     if (isFutureCapture) return;

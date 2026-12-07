@@ -177,19 +177,28 @@ class WorkoutRecordingCoordinator {
     Position position, {
     required String? workoutId,
     String deviceSource = 'geolocator_position_stream',
+    DateTime? receivedAt,
   }) {
+    final receipt = (receivedAt ?? _snapshotClock()).toUtc();
     LocalGPSPoint? localPoint;
     if (workoutId != null && workoutId.isNotEmpty) {
       localPoint = LocalGPSPoint()
         ..sessionId = workoutId
         ..localWorkoutId = 0
         ..timestamp = position.timestamp.toUtc()
+        ..receivedAt = receipt
         ..latitude = position.latitude
         ..longitude = position.longitude
         ..altitude = position.altitude
-        ..speed = position.speed >= 0 ? position.speed : null
-        ..accuracy = position.accuracy >= 0 ? position.accuracy : null
-        ..heading = position.heading >= 0 ? position.heading : null
+        // Preserve signed platform invalidity sentinels for research replay.
+        // Suitability filtering belongs to the measurement pipeline.
+        ..speed = position.speed
+        ..accuracy = position.accuracy
+        ..heading = position.heading
+        ..headingAccuracy = position.headingAccuracy
+        ..speedAccuracy = position.speedAccuracy
+        ..altitudeAccuracy = position.altitudeAccuracy
+        ..isMocked = position.isMocked
         ..deviceSource = deviceSource
         ..confidence = _trackingEngine.confidenceForAccuracy(
           position.accuracy >= 0 ? position.accuracy : null,
@@ -199,12 +208,17 @@ class WorkoutRecordingCoordinator {
     final buffered = _BufferedRawGpsPoint(
       workoutId: workoutId,
       timestamp: position.timestamp.toUtc(),
+      receivedAt: receipt,
       latitude: position.latitude,
       longitude: position.longitude,
       altitude: position.altitude,
-      speed: position.speed >= 0 ? position.speed : null,
-      accuracy: position.accuracy >= 0 ? position.accuracy : null,
-      heading: position.heading >= 0 ? position.heading : null,
+      speed: position.speed,
+      accuracy: position.accuracy,
+      heading: position.heading,
+      headingAccuracy: position.headingAccuracy,
+      speedAccuracy: position.speedAccuracy,
+      altitudeAccuracy: position.altitudeAccuracy,
+      isMocked: position.isMocked,
       deviceSource: deviceSource,
       localPoint: localPoint,
     );
@@ -714,12 +728,17 @@ class _RouteSegmentSummary {
 class _BufferedRawGpsPoint {
   final String? workoutId;
   final DateTime timestamp;
+  final DateTime receivedAt;
   final double latitude;
   final double longitude;
   final double? altitude;
   final double? speed;
   final double? accuracy;
   final double? heading;
+  final double? headingAccuracy;
+  final double? speedAccuracy;
+  final double? altitudeAccuracy;
+  final bool? isMocked;
   final String? deviceSource;
   final LocalGPSPoint? localPoint;
   Future<void>? localWriteFuture;
@@ -728,12 +747,17 @@ class _BufferedRawGpsPoint {
   _BufferedRawGpsPoint({
     required this.workoutId,
     required this.timestamp,
+    required this.receivedAt,
     required this.latitude,
     required this.longitude,
     this.altitude,
     this.speed,
     this.accuracy,
     this.heading,
+    this.headingAccuracy,
+    this.speedAccuracy,
+    this.altitudeAccuracy,
+    this.isMocked,
     this.deviceSource,
     this.localPoint,
   });
@@ -749,12 +773,17 @@ class _BufferedRawGpsPoint {
     return RawGpsPointPayload(
       workoutId: workoutId,
       timestamp: timestamp,
+      receivedAt: receivedAt,
       latitude: latitude,
       longitude: longitude,
       altitude: altitude,
       speed: speed,
       accuracy: accuracy,
       heading: heading,
+      headingAccuracy: headingAccuracy,
+      speedAccuracy: speedAccuracy,
+      altitudeAccuracy: altitudeAccuracy,
+      isMocked: isMocked,
       deviceSource: deviceSource,
     );
   }

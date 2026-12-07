@@ -1,6 +1,4 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
-// The IDs below retain their native 64-bit values. Split literals and
-// browser placeholders allow dart2js to compile the unused web schema.
 
 part of 'local_gps_point.dart';
 
@@ -31,56 +29,65 @@ const LocalGPSPointSchema = CollectionSchema(
       name: r'altitude',
       type: IsarType.double,
     ),
-    r'confidence': PropertySchema(
+    r'altitudeAccuracy': PropertySchema(
       id: 2,
+      name: r'altitudeAccuracy',
+      type: IsarType.double,
+    ),
+    r'confidence': PropertySchema(
+      id: 3,
       name: r'confidence',
       type: IsarType.string,
     ),
     r'deviceSource': PropertySchema(
-      id: 3,
+      id: 4,
       name: r'deviceSource',
       type: IsarType.string,
     ),
-    r'heading': PropertySchema(
-      id: 4,
-      name: r'heading',
+    r'heading': PropertySchema(id: 5, name: r'heading', type: IsarType.double),
+    r'headingAccuracy': PropertySchema(
+      id: 6,
+      name: r'headingAccuracy',
       type: IsarType.double,
     ),
-    r'isSynced': PropertySchema(
-      id: 5,
-      name: r'isSynced',
-      type: IsarType.bool,
-    ),
+    r'isMocked': PropertySchema(id: 7, name: r'isMocked', type: IsarType.bool),
+    r'isSynced': PropertySchema(id: 8, name: r'isSynced', type: IsarType.bool),
     r'latitude': PropertySchema(
-      id: 6,
+      id: 9,
       name: r'latitude',
       type: IsarType.double,
     ),
     r'localWorkoutId': PropertySchema(
-      id: 7,
+      id: 10,
       name: r'localWorkoutId',
       type: IsarType.long,
     ),
     r'longitude': PropertySchema(
-      id: 8,
+      id: 11,
       name: r'longitude',
       type: IsarType.double,
     ),
+    r'receivedAt': PropertySchema(
+      id: 12,
+      name: r'receivedAt',
+      type: IsarType.dateTime,
+    ),
     r'sessionId': PropertySchema(
-      id: 9,
+      id: 13,
       name: r'sessionId',
       type: IsarType.string,
     ),
-    r'speed': PropertySchema(
-      id: 10,
-      name: r'speed',
+    r'speed': PropertySchema(id: 14, name: r'speed', type: IsarType.double),
+    r'speedAccuracy': PropertySchema(
+      id: 15,
+      name: r'speedAccuracy',
       type: IsarType.double,
     ),
     r'timestamp': PropertySchema(
-      id: 11,
+      id: 16,
       name: r'timestamp',
       type: IsarType.dateTime,
-    )
+    ),
   },
   estimateSize: _localGPSPointEstimateSize,
   serialize: _localGPSPointSerialize,
@@ -100,9 +107,9 @@ const LocalGPSPointSchema = CollectionSchema(
           name: r'sessionId',
           type: IndexType.hash,
           caseSensitive: true,
-        )
+        ),
       ],
-    )
+    ),
   },
   links: {},
   embeddedSchemas: {},
@@ -137,16 +144,21 @@ void _localGPSPointSerialize(
 ) {
   writer.writeDouble(offsets[0], object.accuracy);
   writer.writeDouble(offsets[1], object.altitude);
-  writer.writeString(offsets[2], object.confidence);
-  writer.writeString(offsets[3], object.deviceSource);
-  writer.writeDouble(offsets[4], object.heading);
-  writer.writeBool(offsets[5], object.isSynced);
-  writer.writeDouble(offsets[6], object.latitude);
-  writer.writeLong(offsets[7], object.localWorkoutId);
-  writer.writeDouble(offsets[8], object.longitude);
-  writer.writeString(offsets[9], object.sessionId);
-  writer.writeDouble(offsets[10], object.speed);
-  writer.writeDateTime(offsets[11], object.timestamp);
+  writer.writeDouble(offsets[2], object.altitudeAccuracy);
+  writer.writeString(offsets[3], object.confidence);
+  writer.writeString(offsets[4], object.deviceSource);
+  writer.writeDouble(offsets[5], object.heading);
+  writer.writeDouble(offsets[6], object.headingAccuracy);
+  writer.writeBool(offsets[7], object.isMocked);
+  writer.writeBool(offsets[8], object.isSynced);
+  writer.writeDouble(offsets[9], object.latitude);
+  writer.writeLong(offsets[10], object.localWorkoutId);
+  writer.writeDouble(offsets[11], object.longitude);
+  writer.writeDateTime(offsets[12], object.receivedAt);
+  writer.writeString(offsets[13], object.sessionId);
+  writer.writeDouble(offsets[14], object.speed);
+  writer.writeDouble(offsets[15], object.speedAccuracy);
+  writer.writeDateTime(offsets[16], object.timestamp);
 }
 
 LocalGPSPoint _localGPSPointDeserialize(
@@ -158,17 +170,22 @@ LocalGPSPoint _localGPSPointDeserialize(
   final object = LocalGPSPoint();
   object.accuracy = reader.readDoubleOrNull(offsets[0]);
   object.altitude = reader.readDoubleOrNull(offsets[1]);
-  object.confidence = reader.readString(offsets[2]);
-  object.deviceSource = reader.readStringOrNull(offsets[3]);
-  object.heading = reader.readDoubleOrNull(offsets[4]);
+  object.altitudeAccuracy = reader.readDoubleOrNull(offsets[2]);
+  object.confidence = reader.readString(offsets[3]);
+  object.deviceSource = reader.readStringOrNull(offsets[4]);
+  object.heading = reader.readDoubleOrNull(offsets[5]);
+  object.headingAccuracy = reader.readDoubleOrNull(offsets[6]);
   object.id = id;
-  object.isSynced = reader.readBool(offsets[5]);
-  object.latitude = reader.readDouble(offsets[6]);
-  object.localWorkoutId = reader.readLong(offsets[7]);
-  object.longitude = reader.readDouble(offsets[8]);
-  object.sessionId = reader.readString(offsets[9]);
-  object.speed = reader.readDoubleOrNull(offsets[10]);
-  object.timestamp = reader.readDateTime(offsets[11]);
+  object.isMocked = reader.readBoolOrNull(offsets[7]);
+  object.isSynced = reader.readBool(offsets[8]);
+  object.latitude = reader.readDouble(offsets[9]);
+  object.localWorkoutId = reader.readLong(offsets[10]);
+  object.longitude = reader.readDouble(offsets[11]);
+  object.receivedAt = reader.readDateTimeOrNull(offsets[12]);
+  object.sessionId = reader.readString(offsets[13]);
+  object.speed = reader.readDoubleOrNull(offsets[14]);
+  object.speedAccuracy = reader.readDoubleOrNull(offsets[15]);
+  object.timestamp = reader.readDateTime(offsets[16]);
   return object;
 }
 
@@ -184,24 +201,34 @@ P _localGPSPointDeserializeProp<P>(
     case 1:
       return (reader.readDoubleOrNull(offset)) as P;
     case 2:
-      return (reader.readString(offset)) as P;
+      return (reader.readDoubleOrNull(offset)) as P;
     case 3:
-      return (reader.readStringOrNull(offset)) as P;
-    case 4:
-      return (reader.readDoubleOrNull(offset)) as P;
-    case 5:
-      return (reader.readBool(offset)) as P;
-    case 6:
-      return (reader.readDouble(offset)) as P;
-    case 7:
-      return (reader.readLong(offset)) as P;
-    case 8:
-      return (reader.readDouble(offset)) as P;
-    case 9:
       return (reader.readString(offset)) as P;
-    case 10:
+    case 4:
+      return (reader.readStringOrNull(offset)) as P;
+    case 5:
       return (reader.readDoubleOrNull(offset)) as P;
+    case 6:
+      return (reader.readDoubleOrNull(offset)) as P;
+    case 7:
+      return (reader.readBoolOrNull(offset)) as P;
+    case 8:
+      return (reader.readBool(offset)) as P;
+    case 9:
+      return (reader.readDouble(offset)) as P;
+    case 10:
+      return (reader.readLong(offset)) as P;
     case 11:
+      return (reader.readDouble(offset)) as P;
+    case 12:
+      return (reader.readDateTimeOrNull(offset)) as P;
+    case 13:
+      return (reader.readString(offset)) as P;
+    case 14:
+      return (reader.readDoubleOrNull(offset)) as P;
+    case 15:
+      return (reader.readDoubleOrNull(offset)) as P;
+    case 16:
       return (reader.readDateTime(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -217,7 +244,10 @@ List<IsarLinkBase<dynamic>> _localGPSPointGetLinks(LocalGPSPoint object) {
 }
 
 void _localGPSPointAttach(
-    IsarCollection<dynamic> col, Id id, LocalGPSPoint object) {
+  IsarCollection<dynamic> col,
+  Id id,
+  LocalGPSPoint object,
+) {
   object.id = id;
 }
 
@@ -233,17 +263,16 @@ extension LocalGPSPointQueryWhereSort
 extension LocalGPSPointQueryWhere
     on QueryBuilder<LocalGPSPoint, LocalGPSPoint, QWhereClause> {
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterWhereClause> idEqualTo(
-      Id id) {
+    Id id,
+  ) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(
-        lower: id,
-        upper: id,
-      ));
+      return query.addWhereClause(IdWhereClause.between(lower: id, upper: id));
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterWhereClause> idNotEqualTo(
-      Id id) {
+    Id id,
+  ) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
@@ -266,8 +295,9 @@ extension LocalGPSPointQueryWhere
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterWhereClause> idGreaterThan(
-      Id id,
-      {bool include = false}) {
+    Id id, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.greaterThan(lower: id, includeLower: include),
@@ -276,8 +306,9 @@ extension LocalGPSPointQueryWhere
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterWhereClause> idLessThan(
-      Id id,
-      {bool include = false}) {
+    Id id, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.lessThan(upper: id, includeUpper: include),
@@ -292,56 +323,65 @@ extension LocalGPSPointQueryWhere
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(
-        lower: lowerId,
-        includeLower: includeLower,
-        upper: upperId,
-        includeUpper: includeUpper,
-      ));
+      return query.addWhereClause(
+        IdWhereClause.between(
+          lower: lowerId,
+          includeLower: includeLower,
+          upper: upperId,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterWhereClause>
-      sessionIdEqualTo(String sessionId) {
+  sessionIdEqualTo(String sessionId) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.equalTo(
-        indexName: r'sessionId',
-        value: [sessionId],
-      ));
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(indexName: r'sessionId', value: [sessionId]),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterWhereClause>
-      sessionIdNotEqualTo(String sessionId) {
+  sessionIdNotEqualTo(String sessionId) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'sessionId',
-              lower: [],
-              upper: [sessionId],
-              includeUpper: false,
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'sessionId',
-              lower: [sessionId],
-              includeLower: false,
-              upper: [],
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'sessionId',
+                lower: [],
+                upper: [sessionId],
+                includeUpper: false,
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'sessionId',
+                lower: [sessionId],
+                includeLower: false,
+                upper: [],
+              ),
+            );
       } else {
         return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'sessionId',
-              lower: [sessionId],
-              includeLower: false,
-              upper: [],
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'sessionId',
-              lower: [],
-              upper: [sessionId],
-              includeUpper: false,
-            ));
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'sessionId',
+                lower: [sessionId],
+                includeLower: false,
+                upper: [],
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'sessionId',
+                lower: [],
+                upper: [sessionId],
+                includeUpper: false,
+              ),
+            );
       }
     });
   }
@@ -350,71 +390,74 @@ extension LocalGPSPointQueryWhere
 extension LocalGPSPointQueryFilter
     on QueryBuilder<LocalGPSPoint, LocalGPSPoint, QFilterCondition> {
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      accuracyIsNull() {
+  accuracyIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'accuracy',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'accuracy'),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      accuracyIsNotNull() {
+  accuracyIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'accuracy',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'accuracy'),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      accuracyEqualTo(
-    double? value, {
-    double epsilon = Query.epsilon,
-  }) {
+  accuracyEqualTo(double? value, {double epsilon = Query.epsilon}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'accuracy',
-        value: value,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'accuracy',
+          value: value,
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      accuracyGreaterThan(
-    double? value, {
-    bool include = false,
-    double epsilon = Query.epsilon,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'accuracy',
-        value: value,
-        epsilon: epsilon,
-      ));
-    });
-  }
-
-  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      accuracyLessThan(
+  accuracyGreaterThan(
     double? value, {
     bool include = false,
     double epsilon = Query.epsilon,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'accuracy',
-        value: value,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'accuracy',
+          value: value,
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      accuracyBetween(
+  accuracyLessThan(
+    double? value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'accuracy',
+          value: value,
+          epsilon: epsilon,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
+  accuracyBetween(
     double? lower,
     double? upper, {
     bool includeLower = true,
@@ -422,83 +465,88 @@ extension LocalGPSPointQueryFilter
     double epsilon = Query.epsilon,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'accuracy',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'accuracy',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      altitudeIsNull() {
+  altitudeIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'altitude',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'altitude'),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      altitudeIsNotNull() {
+  altitudeIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'altitude',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'altitude'),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      altitudeEqualTo(
-    double? value, {
-    double epsilon = Query.epsilon,
-  }) {
+  altitudeEqualTo(double? value, {double epsilon = Query.epsilon}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'altitude',
-        value: value,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'altitude',
+          value: value,
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      altitudeGreaterThan(
-    double? value, {
-    bool include = false,
-    double epsilon = Query.epsilon,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'altitude',
-        value: value,
-        epsilon: epsilon,
-      ));
-    });
-  }
-
-  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      altitudeLessThan(
+  altitudeGreaterThan(
     double? value, {
     bool include = false,
     double epsilon = Query.epsilon,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'altitude',
-        value: value,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'altitude',
+          value: value,
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      altitudeBetween(
+  altitudeLessThan(
+    double? value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'altitude',
+          value: value,
+          epsilon: epsilon,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
+  altitudeBetween(
     double? lower,
     double? upper, {
     bool includeLower = true,
@@ -506,65 +554,159 @@ extension LocalGPSPointQueryFilter
     double epsilon = Query.epsilon,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'altitude',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'altitude',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      confidenceEqualTo(
-    String value, {
-    bool caseSensitive = true,
+  altitudeAccuracyIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'altitudeAccuracy'),
+      );
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
+  altitudeAccuracyIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'altitudeAccuracy'),
+      );
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
+  altitudeAccuracyEqualTo(double? value, {double epsilon = Query.epsilon}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'altitudeAccuracy',
+          value: value,
+          epsilon: epsilon,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
+  altitudeAccuracyGreaterThan(
+    double? value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'confidence',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'altitudeAccuracy',
+          value: value,
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      confidenceGreaterThan(
+  altitudeAccuracyLessThan(
+    double? value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'altitudeAccuracy',
+          value: value,
+          epsilon: epsilon,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
+  altitudeAccuracyBetween(
+    double? lower,
+    double? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'altitudeAccuracy',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          epsilon: epsilon,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
+  confidenceEqualTo(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'confidence',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
+  confidenceGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'confidence',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'confidence',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      confidenceLessThan(
+  confidenceLessThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'confidence',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'confidence',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      confidenceBetween(
+  confidenceBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -572,153 +714,158 @@ extension LocalGPSPointQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'confidence',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'confidence',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      confidenceStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  confidenceStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'confidence',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'confidence',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      confidenceEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  confidenceEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'confidence',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'confidence',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      confidenceContains(String value, {bool caseSensitive = true}) {
+  confidenceContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'confidence',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'confidence',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      confidenceMatches(String pattern, {bool caseSensitive = true}) {
+  confidenceMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'confidence',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'confidence',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      confidenceIsEmpty() {
+  confidenceIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'confidence',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'confidence', value: ''),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      confidenceIsNotEmpty() {
+  confidenceIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'confidence',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'confidence', value: ''),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      deviceSourceIsNull() {
+  deviceSourceIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'deviceSource',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'deviceSource'),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      deviceSourceIsNotNull() {
+  deviceSourceIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'deviceSource',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'deviceSource'),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      deviceSourceEqualTo(
-    String? value, {
-    bool caseSensitive = true,
-  }) {
+  deviceSourceEqualTo(String? value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'deviceSource',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'deviceSource',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      deviceSourceGreaterThan(
-    String? value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'deviceSource',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      deviceSourceLessThan(
+  deviceSourceGreaterThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'deviceSource',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'deviceSource',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      deviceSourceBetween(
+  deviceSourceLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'deviceSource',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
+  deviceSourceBetween(
     String? lower,
     String? upper, {
     bool includeLower = true,
@@ -726,153 +873,158 @@ extension LocalGPSPointQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'deviceSource',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'deviceSource',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      deviceSourceStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  deviceSourceStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'deviceSource',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'deviceSource',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      deviceSourceEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  deviceSourceEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'deviceSource',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'deviceSource',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      deviceSourceContains(String value, {bool caseSensitive = true}) {
+  deviceSourceContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'deviceSource',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'deviceSource',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      deviceSourceMatches(String pattern, {bool caseSensitive = true}) {
+  deviceSourceMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'deviceSource',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'deviceSource',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      deviceSourceIsEmpty() {
+  deviceSourceIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'deviceSource',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'deviceSource', value: ''),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      deviceSourceIsNotEmpty() {
+  deviceSourceIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'deviceSource',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'deviceSource', value: ''),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      headingIsNull() {
+  headingIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'heading',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'heading'),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      headingIsNotNull() {
+  headingIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'heading',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'heading'),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      headingEqualTo(
-    double? value, {
-    double epsilon = Query.epsilon,
-  }) {
+  headingEqualTo(double? value, {double epsilon = Query.epsilon}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'heading',
-        value: value,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'heading',
+          value: value,
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      headingGreaterThan(
-    double? value, {
-    bool include = false,
-    double epsilon = Query.epsilon,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'heading',
-        value: value,
-        epsilon: epsilon,
-      ));
-    });
-  }
-
-  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      headingLessThan(
+  headingGreaterThan(
     double? value, {
     bool include = false,
     double epsilon = Query.epsilon,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'heading',
-        value: value,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'heading',
+          value: value,
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      headingBetween(
+  headingLessThan(
+    double? value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'heading',
+          value: value,
+          epsilon: epsilon,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
+  headingBetween(
     double? lower,
     double? upper, {
     bool includeLower = true,
@@ -880,38 +1032,128 @@ extension LocalGPSPointQueryFilter
     double epsilon = Query.epsilon,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'heading',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        epsilon: epsilon,
-      ));
-    });
-  }
-
-  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition> idEqualTo(
-      Id value) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'heading',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      idGreaterThan(
-    Id value, {
+  headingAccuracyIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'headingAccuracy'),
+      );
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
+  headingAccuracyIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'headingAccuracy'),
+      );
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
+  headingAccuracyEqualTo(double? value, {double epsilon = Query.epsilon}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'headingAccuracy',
+          value: value,
+          epsilon: epsilon,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
+  headingAccuracyGreaterThan(
+    double? value, {
     bool include = false,
+    double epsilon = Query.epsilon,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'headingAccuracy',
+          value: value,
+          epsilon: epsilon,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
+  headingAccuracyLessThan(
+    double? value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'headingAccuracy',
+          value: value,
+          epsilon: epsilon,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
+  headingAccuracyBetween(
+    double? lower,
+    double? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'headingAccuracy',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          epsilon: epsilon,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition> idEqualTo(
+    Id value,
+  ) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'id', value: value),
+      );
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
+  idGreaterThan(Id value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'id',
+          value: value,
+        ),
+      );
     });
   }
 
@@ -920,11 +1162,13 @@ extension LocalGPSPointQueryFilter
     bool include = false,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'id',
+          value: value,
+        ),
+      );
     });
   }
 
@@ -935,74 +1179,105 @@ extension LocalGPSPointQueryFilter
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'id',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'id',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      isSyncedEqualTo(bool value) {
+  isMockedIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'isSynced',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'isMocked'),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      latitudeEqualTo(
-    double value, {
-    double epsilon = Query.epsilon,
-  }) {
+  isMockedIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'latitude',
-        value: value,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'isMocked'),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      latitudeGreaterThan(
+  isMockedEqualTo(bool? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'isMocked', value: value),
+      );
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
+  isSyncedEqualTo(bool value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'isSynced', value: value),
+      );
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
+  latitudeEqualTo(double value, {double epsilon = Query.epsilon}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'latitude',
+          value: value,
+          epsilon: epsilon,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
+  latitudeGreaterThan(
     double value, {
     bool include = false,
     double epsilon = Query.epsilon,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'latitude',
-        value: value,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'latitude',
+          value: value,
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      latitudeLessThan(
+  latitudeLessThan(
     double value, {
     bool include = false,
     double epsilon = Query.epsilon,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'latitude',
-        value: value,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'latitude',
+          value: value,
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      latitudeBetween(
+  latitudeBetween(
     double lower,
     double upper, {
     bool includeLower = true,
@@ -1010,121 +1285,125 @@ extension LocalGPSPointQueryFilter
     double epsilon = Query.epsilon,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'latitude',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'latitude',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      localWorkoutIdEqualTo(int value) {
+  localWorkoutIdEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'localWorkoutId',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'localWorkoutId', value: value),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      localWorkoutIdGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
+  localWorkoutIdGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'localWorkoutId',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'localWorkoutId',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      localWorkoutIdLessThan(
-    int value, {
-    bool include = false,
-  }) {
+  localWorkoutIdLessThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'localWorkoutId',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'localWorkoutId',
+          value: value,
+        ),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      localWorkoutIdBetween(
+  localWorkoutIdBetween(
     int lower,
     int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'localWorkoutId',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'localWorkoutId',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      longitudeEqualTo(
-    double value, {
-    double epsilon = Query.epsilon,
-  }) {
+  longitudeEqualTo(double value, {double epsilon = Query.epsilon}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'longitude',
-        value: value,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'longitude',
+          value: value,
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      longitudeGreaterThan(
-    double value, {
-    bool include = false,
-    double epsilon = Query.epsilon,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'longitude',
-        value: value,
-        epsilon: epsilon,
-      ));
-    });
-  }
-
-  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      longitudeLessThan(
+  longitudeGreaterThan(
     double value, {
     bool include = false,
     double epsilon = Query.epsilon,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'longitude',
-        value: value,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'longitude',
+          value: value,
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      longitudeBetween(
+  longitudeLessThan(
+    double value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'longitude',
+          value: value,
+          epsilon: epsilon,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
+  longitudeBetween(
     double lower,
     double upper, {
     bool includeLower = true,
@@ -1132,65 +1411,143 @@ extension LocalGPSPointQueryFilter
     double epsilon = Query.epsilon,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'longitude',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'longitude',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      sessionIdEqualTo(
-    String value, {
-    bool caseSensitive = true,
+  receivedAtIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'receivedAt'),
+      );
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
+  receivedAtIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'receivedAt'),
+      );
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
+  receivedAtEqualTo(DateTime? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'receivedAt', value: value),
+      );
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
+  receivedAtGreaterThan(DateTime? value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'receivedAt',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
+  receivedAtLessThan(DateTime? value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'receivedAt',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
+  receivedAtBetween(
+    DateTime? lower,
+    DateTime? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'sessionId',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'receivedAt',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      sessionIdGreaterThan(
+  sessionIdEqualTo(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'sessionId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
+  sessionIdGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'sessionId',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'sessionId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      sessionIdLessThan(
+  sessionIdLessThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'sessionId',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'sessionId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      sessionIdBetween(
+  sessionIdBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -1198,153 +1555,158 @@ extension LocalGPSPointQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'sessionId',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'sessionId',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      sessionIdStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  sessionIdStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'sessionId',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'sessionId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      sessionIdEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  sessionIdEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'sessionId',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'sessionId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      sessionIdContains(String value, {bool caseSensitive = true}) {
+  sessionIdContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'sessionId',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'sessionId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      sessionIdMatches(String pattern, {bool caseSensitive = true}) {
+  sessionIdMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'sessionId',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'sessionId',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      sessionIdIsEmpty() {
+  sessionIdIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'sessionId',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'sessionId', value: ''),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      sessionIdIsNotEmpty() {
+  sessionIdIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'sessionId',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'sessionId', value: ''),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      speedIsNull() {
+  speedIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'speed',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'speed'),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      speedIsNotNull() {
+  speedIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'speed',
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'speed'),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      speedEqualTo(
-    double? value, {
-    double epsilon = Query.epsilon,
-  }) {
+  speedEqualTo(double? value, {double epsilon = Query.epsilon}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'speed',
-        value: value,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'speed',
+          value: value,
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      speedGreaterThan(
-    double? value, {
-    bool include = false,
-    double epsilon = Query.epsilon,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'speed',
-        value: value,
-        epsilon: epsilon,
-      ));
-    });
-  }
-
-  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      speedLessThan(
+  speedGreaterThan(
     double? value, {
     bool include = false,
     double epsilon = Query.epsilon,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'speed',
-        value: value,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'speed',
+          value: value,
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      speedBetween(
+  speedLessThan(
+    double? value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'speed',
+          value: value,
+          epsilon: epsilon,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
+  speedBetween(
     double? lower,
     double? upper, {
     bool includeLower = true,
@@ -1352,70 +1714,160 @@ extension LocalGPSPointQueryFilter
     double epsilon = Query.epsilon,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'speed',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'speed',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      timestampEqualTo(DateTime value) {
+  speedAccuracyIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'timestamp',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'speedAccuracy'),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      timestampGreaterThan(
-    DateTime value, {
+  speedAccuracyIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'speedAccuracy'),
+      );
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
+  speedAccuracyEqualTo(double? value, {double epsilon = Query.epsilon}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'speedAccuracy',
+          value: value,
+          epsilon: epsilon,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
+  speedAccuracyGreaterThan(
+    double? value, {
     bool include = false,
+    double epsilon = Query.epsilon,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'timestamp',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'speedAccuracy',
+          value: value,
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      timestampLessThan(
-    DateTime value, {
+  speedAccuracyLessThan(
+    double? value, {
     bool include = false,
+    double epsilon = Query.epsilon,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'timestamp',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'speedAccuracy',
+          value: value,
+          epsilon: epsilon,
+        ),
+      );
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
-      timestampBetween(
+  speedAccuracyBetween(
+    double? lower,
+    double? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'speedAccuracy',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          epsilon: epsilon,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
+  timestampEqualTo(DateTime value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'timestamp', value: value),
+      );
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
+  timestampGreaterThan(DateTime value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'timestamp',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
+  timestampLessThan(DateTime value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'timestamp',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterFilterCondition>
+  timestampBetween(
     DateTime lower,
     DateTime upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'timestamp',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'timestamp',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 }
@@ -1435,7 +1887,7 @@ extension LocalGPSPointQuerySortBy
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterSortBy>
-      sortByAccuracyDesc() {
+  sortByAccuracyDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'accuracy', Sort.desc);
     });
@@ -1448,9 +1900,23 @@ extension LocalGPSPointQuerySortBy
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterSortBy>
-      sortByAltitudeDesc() {
+  sortByAltitudeDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'altitude', Sort.desc);
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterSortBy>
+  sortByAltitudeAccuracy() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'altitudeAccuracy', Sort.asc);
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterSortBy>
+  sortByAltitudeAccuracyDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'altitudeAccuracy', Sort.desc);
     });
   }
 
@@ -1461,21 +1927,21 @@ extension LocalGPSPointQuerySortBy
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterSortBy>
-      sortByConfidenceDesc() {
+  sortByConfidenceDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'confidence', Sort.desc);
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterSortBy>
-      sortByDeviceSource() {
+  sortByDeviceSource() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'deviceSource', Sort.asc);
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterSortBy>
-      sortByDeviceSourceDesc() {
+  sortByDeviceSourceDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'deviceSource', Sort.desc);
     });
@@ -1493,6 +1959,33 @@ extension LocalGPSPointQuerySortBy
     });
   }
 
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterSortBy>
+  sortByHeadingAccuracy() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'headingAccuracy', Sort.asc);
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterSortBy>
+  sortByHeadingAccuracyDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'headingAccuracy', Sort.desc);
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterSortBy> sortByIsMocked() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isMocked', Sort.asc);
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterSortBy>
+  sortByIsMockedDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isMocked', Sort.desc);
+    });
+  }
+
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterSortBy> sortByIsSynced() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isSynced', Sort.asc);
@@ -1500,7 +1993,7 @@ extension LocalGPSPointQuerySortBy
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterSortBy>
-      sortByIsSyncedDesc() {
+  sortByIsSyncedDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isSynced', Sort.desc);
     });
@@ -1513,21 +2006,21 @@ extension LocalGPSPointQuerySortBy
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterSortBy>
-      sortByLatitudeDesc() {
+  sortByLatitudeDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'latitude', Sort.desc);
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterSortBy>
-      sortByLocalWorkoutId() {
+  sortByLocalWorkoutId() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'localWorkoutId', Sort.asc);
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterSortBy>
-      sortByLocalWorkoutIdDesc() {
+  sortByLocalWorkoutIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'localWorkoutId', Sort.desc);
     });
@@ -1540,9 +2033,22 @@ extension LocalGPSPointQuerySortBy
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterSortBy>
-      sortByLongitudeDesc() {
+  sortByLongitudeDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'longitude', Sort.desc);
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterSortBy> sortByReceivedAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'receivedAt', Sort.asc);
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterSortBy>
+  sortByReceivedAtDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'receivedAt', Sort.desc);
     });
   }
 
@@ -1553,7 +2059,7 @@ extension LocalGPSPointQuerySortBy
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterSortBy>
-      sortBySessionIdDesc() {
+  sortBySessionIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'sessionId', Sort.desc);
     });
@@ -1571,6 +2077,20 @@ extension LocalGPSPointQuerySortBy
     });
   }
 
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterSortBy>
+  sortBySpeedAccuracy() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'speedAccuracy', Sort.asc);
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterSortBy>
+  sortBySpeedAccuracyDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'speedAccuracy', Sort.desc);
+    });
+  }
+
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterSortBy> sortByTimestamp() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'timestamp', Sort.asc);
@@ -1578,7 +2098,7 @@ extension LocalGPSPointQuerySortBy
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterSortBy>
-      sortByTimestampDesc() {
+  sortByTimestampDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'timestamp', Sort.desc);
     });
@@ -1594,7 +2114,7 @@ extension LocalGPSPointQuerySortThenBy
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterSortBy>
-      thenByAccuracyDesc() {
+  thenByAccuracyDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'accuracy', Sort.desc);
     });
@@ -1607,9 +2127,23 @@ extension LocalGPSPointQuerySortThenBy
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterSortBy>
-      thenByAltitudeDesc() {
+  thenByAltitudeDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'altitude', Sort.desc);
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterSortBy>
+  thenByAltitudeAccuracy() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'altitudeAccuracy', Sort.asc);
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterSortBy>
+  thenByAltitudeAccuracyDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'altitudeAccuracy', Sort.desc);
     });
   }
 
@@ -1620,21 +2154,21 @@ extension LocalGPSPointQuerySortThenBy
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterSortBy>
-      thenByConfidenceDesc() {
+  thenByConfidenceDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'confidence', Sort.desc);
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterSortBy>
-      thenByDeviceSource() {
+  thenByDeviceSource() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'deviceSource', Sort.asc);
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterSortBy>
-      thenByDeviceSourceDesc() {
+  thenByDeviceSourceDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'deviceSource', Sort.desc);
     });
@@ -1652,6 +2186,20 @@ extension LocalGPSPointQuerySortThenBy
     });
   }
 
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterSortBy>
+  thenByHeadingAccuracy() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'headingAccuracy', Sort.asc);
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterSortBy>
+  thenByHeadingAccuracyDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'headingAccuracy', Sort.desc);
+    });
+  }
+
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterSortBy> thenById() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'id', Sort.asc);
@@ -1664,6 +2212,19 @@ extension LocalGPSPointQuerySortThenBy
     });
   }
 
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterSortBy> thenByIsMocked() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isMocked', Sort.asc);
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterSortBy>
+  thenByIsMockedDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isMocked', Sort.desc);
+    });
+  }
+
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterSortBy> thenByIsSynced() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isSynced', Sort.asc);
@@ -1671,7 +2232,7 @@ extension LocalGPSPointQuerySortThenBy
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterSortBy>
-      thenByIsSyncedDesc() {
+  thenByIsSyncedDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isSynced', Sort.desc);
     });
@@ -1684,21 +2245,21 @@ extension LocalGPSPointQuerySortThenBy
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterSortBy>
-      thenByLatitudeDesc() {
+  thenByLatitudeDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'latitude', Sort.desc);
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterSortBy>
-      thenByLocalWorkoutId() {
+  thenByLocalWorkoutId() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'localWorkoutId', Sort.asc);
     });
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterSortBy>
-      thenByLocalWorkoutIdDesc() {
+  thenByLocalWorkoutIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'localWorkoutId', Sort.desc);
     });
@@ -1711,9 +2272,22 @@ extension LocalGPSPointQuerySortThenBy
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterSortBy>
-      thenByLongitudeDesc() {
+  thenByLongitudeDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'longitude', Sort.desc);
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterSortBy> thenByReceivedAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'receivedAt', Sort.asc);
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterSortBy>
+  thenByReceivedAtDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'receivedAt', Sort.desc);
     });
   }
 
@@ -1724,7 +2298,7 @@ extension LocalGPSPointQuerySortThenBy
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterSortBy>
-      thenBySessionIdDesc() {
+  thenBySessionIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'sessionId', Sort.desc);
     });
@@ -1742,6 +2316,20 @@ extension LocalGPSPointQuerySortThenBy
     });
   }
 
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterSortBy>
+  thenBySpeedAccuracy() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'speedAccuracy', Sort.asc);
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterSortBy>
+  thenBySpeedAccuracyDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'speedAccuracy', Sort.desc);
+    });
+  }
+
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterSortBy> thenByTimestamp() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'timestamp', Sort.asc);
@@ -1749,7 +2337,7 @@ extension LocalGPSPointQuerySortThenBy
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QAfterSortBy>
-      thenByTimestampDesc() {
+  thenByTimestampDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'timestamp', Sort.desc);
     });
@@ -1770,15 +2358,24 @@ extension LocalGPSPointQueryWhereDistinct
     });
   }
 
-  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QDistinct> distinctByConfidence(
-      {bool caseSensitive = true}) {
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QDistinct>
+  distinctByAltitudeAccuracy() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'altitudeAccuracy');
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QDistinct> distinctByConfidence({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'confidence', caseSensitive: caseSensitive);
     });
   }
 
-  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QDistinct> distinctByDeviceSource(
-      {bool caseSensitive = true}) {
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QDistinct> distinctByDeviceSource({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'deviceSource', caseSensitive: caseSensitive);
     });
@@ -1787,6 +2384,19 @@ extension LocalGPSPointQueryWhereDistinct
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QDistinct> distinctByHeading() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'heading');
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QDistinct>
+  distinctByHeadingAccuracy() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'headingAccuracy');
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QDistinct> distinctByIsMocked() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'isMocked');
     });
   }
 
@@ -1803,7 +2413,7 @@ extension LocalGPSPointQueryWhereDistinct
   }
 
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QDistinct>
-      distinctByLocalWorkoutId() {
+  distinctByLocalWorkoutId() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'localWorkoutId');
     });
@@ -1815,8 +2425,15 @@ extension LocalGPSPointQueryWhereDistinct
     });
   }
 
-  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QDistinct> distinctBySessionId(
-      {bool caseSensitive = true}) {
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QDistinct> distinctByReceivedAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'receivedAt');
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QDistinct> distinctBySessionId({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'sessionId', caseSensitive: caseSensitive);
     });
@@ -1825,6 +2442,13 @@ extension LocalGPSPointQueryWhereDistinct
   QueryBuilder<LocalGPSPoint, LocalGPSPoint, QDistinct> distinctBySpeed() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'speed');
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, LocalGPSPoint, QDistinct>
+  distinctBySpeedAccuracy() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'speedAccuracy');
     });
   }
 
@@ -1855,6 +2479,13 @@ extension LocalGPSPointQueryProperty
     });
   }
 
+  QueryBuilder<LocalGPSPoint, double?, QQueryOperations>
+  altitudeAccuracyProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'altitudeAccuracy');
+    });
+  }
+
   QueryBuilder<LocalGPSPoint, String, QQueryOperations> confidenceProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'confidence');
@@ -1862,7 +2493,7 @@ extension LocalGPSPointQueryProperty
   }
 
   QueryBuilder<LocalGPSPoint, String?, QQueryOperations>
-      deviceSourceProperty() {
+  deviceSourceProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'deviceSource');
     });
@@ -1871,6 +2502,19 @@ extension LocalGPSPointQueryProperty
   QueryBuilder<LocalGPSPoint, double?, QQueryOperations> headingProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'heading');
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, double?, QQueryOperations>
+  headingAccuracyProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'headingAccuracy');
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, bool?, QQueryOperations> isMockedProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'isMocked');
     });
   }
 
@@ -1898,6 +2542,13 @@ extension LocalGPSPointQueryProperty
     });
   }
 
+  QueryBuilder<LocalGPSPoint, DateTime?, QQueryOperations>
+  receivedAtProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'receivedAt');
+    });
+  }
+
   QueryBuilder<LocalGPSPoint, String, QQueryOperations> sessionIdProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'sessionId');
@@ -1907,6 +2558,13 @@ extension LocalGPSPointQueryProperty
   QueryBuilder<LocalGPSPoint, double?, QQueryOperations> speedProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'speed');
+    });
+  }
+
+  QueryBuilder<LocalGPSPoint, double?, QQueryOperations>
+  speedAccuracyProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'speedAccuracy');
     });
   }
 
