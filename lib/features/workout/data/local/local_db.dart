@@ -858,7 +858,9 @@ class LocalDB {
     if (kIsWeb) return const [];
     await init();
     final isar = _isar;
-    if (isar == null) return const [];
+    if (isar == null) {
+      throw StateError('Raw GPS custody unavailable: Isar is not open');
+    }
     return await isar.localGPSPoints
         .filter()
         .sessionIdEqualTo(sessionId)
@@ -916,7 +918,9 @@ class LocalDB {
     if (uniqueIds.isEmpty) return 0;
     await init();
     final isar = _isar;
-    if (isar == null) return 0;
+    if (isar == null) {
+      throw StateError('Raw GPS acknowledgement unavailable: Isar is not open');
+    }
     var updated = 0;
     await isar.writeTxn(() async {
       final fetched = await isar.localGPSPoints.getAll(uniqueIds);
@@ -988,7 +992,7 @@ class LocalDB {
       );
     }
     await isar.writeTxn(() async {
-      await isar.localStepIntervals.put(interval);
+      interval.id = await isar.localStepIntervals.put(interval);
     });
   }
 
@@ -998,7 +1002,9 @@ class LocalDB {
     if (kIsWeb) return const [];
     await init();
     final isar = _isar;
-    if (isar == null) return const [];
+    if (isar == null) {
+      throw StateError('Raw step custody unavailable: Isar is not open');
+    }
     return await isar.localStepIntervals
         .filter()
         .sessionIdEqualTo(sessionId)
@@ -1020,6 +1026,38 @@ class LocalDB {
           await isar.localStepIntervals.put(interval);
         }
       }
+    });
+  }
+
+  /// Acknowledge the precise persisted intervals for one workout only.
+  static Future<int> markStepIntervalsAsSyncedByIds({
+    required String sessionId,
+    required Iterable<int> intervalIds,
+  }) async {
+    if (kIsWeb || sessionId.isEmpty) return 0;
+    final ids = intervalIds
+        .where((id) => id != Isar.autoIncrement)
+        .toSet()
+        .toList(growable: false);
+    if (ids.isEmpty) return 0;
+    await init();
+    final isar = _isar;
+    if (isar == null) {
+      throw StateError(
+        'Raw step acknowledgement unavailable: Isar is not open',
+      );
+    }
+    return isar.writeTxn(() async {
+      final fetched = await isar.localStepIntervals.getAll(ids);
+      final matching = fetched
+          .whereType<LocalStepInterval>()
+          .where((row) => row.sessionId == sessionId && !row.isSynced)
+          .toList();
+      for (final row in matching) {
+        row.isSynced = true;
+      }
+      await isar.localStepIntervals.putAll(matching);
+      return matching.length;
     });
   }
 
@@ -1048,7 +1086,9 @@ class LocalDB {
     if (kIsWeb) return const [];
     await init();
     final isar = _isar;
-    if (isar == null) return const [];
+    if (isar == null) {
+      throw StateError('Raw tracking custody unavailable: Isar is not open');
+    }
     final unsyncedPoints = await isar.localGPSPoints
         .filter()
         .isSyncedEqualTo(false)

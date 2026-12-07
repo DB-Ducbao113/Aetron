@@ -5,6 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 const int _kRawTrackingInsertChunkSize = 250;
+// Keep the PostgREST filter URL bounded while verifying persisted identities.
+const int _kRawTrackingAckChunkSize = 32;
+const _kRawTrackingRequestTimeout = Duration(seconds: 30);
 
 final rawTrackingRemoteDataSourceProvider =
     Provider<RawTrackingRemoteDataSource>((ref) {
@@ -102,6 +105,7 @@ class RawTrackingRemoteDataSource {
       rows: points.map((point) => point.toJson()).toList(growable: false),
       debugLabel: 'raw GPS points',
       onConflict: 'workout_id,timestamp,latitude,longitude',
+      timestampColumn: 'timestamp',
     );
   }
 
@@ -113,6 +117,7 @@ class RawTrackingRemoteDataSource {
           .toList(growable: false),
       debugLabel: 'raw step intervals',
       onConflict: 'workout_id,interval_start,interval_end',
+      timestampColumn: 'interval_start',
     );
   }
 
@@ -121,8 +126,22 @@ class RawTrackingRemoteDataSource {
     required List<Map<String, dynamic>> rows,
     required String debugLabel,
     required String onConflict,
+    required String timestampColumn,
   }) async {
     if (rows.isEmpty) return;
+    final ownerId = _supabase.auth.currentUser?.id;
+    void requireOwner() {
+      if (ownerId == null || _supabase.auth.currentUser?.id != ownerId) {
+        throw StateError('Raw tracking requires the original active account');
+      }
+    }
+
+    requireOwner();
+    final workoutId = rows.first['workout_id'] as String;
+    if (rows.any((row) => row['workout_id'] != workoutId)) {
+      throw StateError('Raw tracking batch contains multiple workout IDs');
+    }
+    final identityColumns = onConflict.split(',');
 
     for (var i = 0; i < rows.length; i += _kRawTrackingInsertChunkSize) {
       final end = (i + _kRawTrackingInsertChunkSize < rows.length)
@@ -131,20 +150,90 @@ class RawTrackingRemoteDataSource {
       final chunk = rows.sublist(i, end);
 
       try {
-        await _supabase
+        requireOwner();
+        final inserted = await _supabase
             .from(table)
-            .upsert(chunk, onConflict: onConflict, ignoreDuplicates: true);
+            .upsert(chunk, onConflict: onConflict, ignoreDuplicates: true)
+            .select(onConflict)
+            .timeout(_kRawTrackingRequestTimeout);
+        requireOwner();
+        final insertedKeys = inserted
+            .map((row) => _identity(row, identityColumns))
+            .toSet();
+        // A successful write (including ON CONFLICT DO NOTHING) does not
+        // establish which identities exist. Verify through the same RLS-scoped
+        // client; failure leaves the entire local chunk eligible for retry.
+        final unconfirmed = chunk
+            .where(
+              (row) => !insertedKeys.contains(_identity(row, identityColumns)),
+            )
+            .toList(growable: false);
+        for (
+          var j = 0;
+          j < unconfirmed.length;
+          j += _kRawTrackingAckChunkSize
+        ) {
+          final expected = unconfirmed.sublist(
+            j,
+            (j + _kRawTrackingAckChunkSize).clamp(0, unconfirmed.length),
+          );
+          final timestamps = expected
+              .map((row) => row[timestampColumn] as String)
+              .toSet()
+              .toList();
+          requireOwner();
+          final persisted = await _supabase
+              .from(table)
+              .select(onConflict)
+              .eq('workout_id', workoutId)
+              .inFilter(timestampColumn, timestamps)
+              .timeout(_kRawTrackingRequestTimeout);
+          requireOwner();
+          final actualKeys = persisted
+              .map((row) => _identity(row, identityColumns))
+              .toSet();
+          final expectedKeys = expected
+              .map((row) => _identity(row, identityColumns))
+              .toSet();
+          final missing = expectedKeys.difference(actualKeys).length;
+          if (missing != 0) {
+            throw StateError(
+              'Raw tracking acknowledgement incomplete for $table: '
+              '$missing of ${expectedKeys.length} identities missing',
+            );
+          }
+        }
       } on PostgrestException catch (e) {
         debugPrint(
-          '[RawTrackingRemoteDataSource] save $debugLabel failed: ${e.message}',
+          '[RawTrackingRemoteDataSource] save $debugLabel failed '
+          '(workout=$workoutId, batch=${chunk.length}, code=${e.code})',
         );
         rethrow;
       } catch (e) {
         debugPrint(
-          '[RawTrackingRemoteDataSource] save $debugLabel unexpected error: $e',
+          '[RawTrackingRemoteDataSource] save $debugLabel failed '
+          '(workout=$workoutId, batch=${chunk.length}, type=${e.runtimeType})',
         );
         rethrow;
       }
     }
+  }
+
+  // PostgreSQL timestamptz can return an equivalent offset or fractional
+  // representation. Compare the full UTC microsecond instant, never rounded
+  // coordinates, row counts, or an upper timestamp boundary.
+  static Object _identity(Map<String, dynamic> row, List<String> columns) {
+    final workout = row['workout_id'] as String;
+    int instant(String field) =>
+        DateTime.parse(row[field] as String).microsecondsSinceEpoch;
+    if (columns.contains('latitude')) {
+      return (
+        workout,
+        instant('timestamp'),
+        (row['latitude'] as num).toDouble(),
+        (row['longitude'] as num).toDouble(),
+      );
+    }
+    return (workout, instant('interval_start'), instant('interval_end'));
   }
 }

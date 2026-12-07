@@ -1239,6 +1239,18 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     required String resolvedUserId,
     required WorkoutRepository repo,
   }) async {
+    // On mobile, the immutable final workout and its raw observations are
+    // already committed to Isar. Hand off to the repository's durable sync
+    // pass; it does not depend on this auto-disposed Record provider or its
+    // transient buffers surviving navigation to Summary.
+    if (!kIsWeb) {
+      if (resolvedUserId != 'local_user') {
+        await _retryRemoteSync(repo);
+      }
+      return;
+    }
+
+    // Web has no Isar outbox. Preserve the existing web finalization path.
     bool savedRemotely = false;
     if (resolvedUserId != 'local_user') {
       try {
@@ -1306,7 +1318,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
   Future<void> _retryRemoteSync(WorkoutRepository repo) async {
     try {
       await repo.syncPendingData();
-      debugPrint('[Workout] Pending-session retry sync finished');
+      debugPrint('[Workout] Pending-session sync pass ended');
       if (mounted) _ref.invalidate(workoutListProvider);
     } catch (e) {
       debugPrint('[Workout] Pending-session retry sync failed: $e');

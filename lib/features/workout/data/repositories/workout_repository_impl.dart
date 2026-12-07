@@ -24,7 +24,10 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
   final PendingWorkoutSyncStore _pendingSyncStore;
   final RouteMatchQualityService _routeMatchQualityService =
       const RouteMatchQualityService();
-  bool _isSyncingPendingData = false;
+  // Repository providers can be disposed and recreated while an earlier
+  // background synchronization is still running. Serialize by the shared
+  // client, and queue a new pass instead of dropping concurrent requests.
+  static final _syncBarriers = Expando<Future<void>>();
 
   WorkoutRepositoryImpl(
     this._remoteDataSource,
@@ -276,12 +279,21 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
   }
 
   @override
-  Future<void> syncPendingData() async {
-    final currentUserId = _supabase.auth.currentUser?.id;
-    if (currentUserId == null) return;
-    if (_isSyncingPendingData) return;
-    _isSyncingPendingData = true;
+  Future<void> syncPendingData() {
+    final currentUserId = _activeUserId;
+    if (currentUserId == null) return Future<void>.value();
+    final previous = _syncBarriers[_supabase] ?? Future<void>.value();
+    final next = previous.then((_) => _syncPendingForUser(currentUserId));
+    // An unsuccessful pass must not poison later attempts.
+    _syncBarriers[_supabase] = next.then<void>(
+      (_) {},
+      onError: (Object error, StackTrace stack) {},
+    );
+    return next;
+  }
 
+  Future<void> _syncPendingForUser(String currentUserId) async {
+    if (!_isActive(currentUserId)) return;
     try {
       if (!kIsWeb) {
         await _flushPendingDeletions(currentUserId);
@@ -321,8 +333,6 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
       await _uploadPendingWorkouts(currentUserId, unsyncedWorkouts);
     } catch (e) {
       debugPrint('[Sync] syncPendingData error: $e');
-    } finally {
-      _isSyncingPendingData = false;
     }
   }
 
@@ -357,11 +367,12 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
         final session = current.toEntity();
         await saveSessionRemote(session);
         await _syncRawTrackingForSession(currentUserId, workout.sessionId);
+        await _requireRawBacklogEmpty(currentUserId, session.id);
         await _requireOwnedWorkout(currentUserId, session.id);
         await _enqueueDeterministicProcessing(session);
         await _requireOwnedWorkout(currentUserId, session.id);
         await _enqueueRouteCorrectionIfNeeded(session);
-        await _requireOwnedWorkout(currentUserId, session.id);
+        await _requireRawBacklogEmpty(currentUserId, session.id);
         final latest = await LocalDB.getSessionById(session.id);
         _requireActive(currentUserId);
         if (latest != null &&
@@ -473,8 +484,9 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
         chunk.map(LocalDB.rawGpsPointToPayload).toList(),
       );
       await _requireOwnedWorkout(userId, sessionId);
-      await LocalDB.markGpsPointsAsSynced(
-        chunk.map((point) => point.id).toList(),
+      await LocalDB.markGpsPointsAsSyncedByIds(
+        sessionId: sessionId,
+        pointIds: chunk.map((point) => point.id),
       );
     }
 
@@ -489,8 +501,21 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
         chunk.map((interval) => interval.toPayload()).toList(),
       );
       await _requireOwnedWorkout(userId, sessionId);
-      await LocalDB.markStepIntervalsAsSynced(
-        chunk.map((interval) => interval.id).toList(),
+      await LocalDB.markStepIntervalsAsSyncedByIds(
+        sessionId: sessionId,
+        intervalIds: chunk.map((interval) => interval.id),
+      );
+    }
+  }
+
+  Future<void> _requireRawBacklogEmpty(String userId, String sessionId) async {
+    await _requireOwnedWorkout(userId, sessionId);
+    final gps = await LocalDB.getUnsyncedGpsPointsForSession(sessionId);
+    final steps = await LocalDB.getUnsyncedStepIntervalsForSession(sessionId);
+    await _requireOwnedWorkout(userId, sessionId);
+    if (gps.isNotEmpty || steps.isNotEmpty) {
+      throw StateError(
+        'Raw tracking still pending: GPS=${gps.length}, steps=${steps.length}',
       );
     }
   }
@@ -509,7 +534,9 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
       // Failed workout uploads remain pending; never send orphan raw records.
       if (localWorkout == null ||
           localWorkout.userId != userId ||
-          !localWorkout.isSynced) {
+          !localWorkout.isSynced ||
+          LocalDB.isRecordingCheckpoint(localWorkout) ||
+          LocalDB.isRecordingActive(sessionId)) {
         continue;
       }
       try {
