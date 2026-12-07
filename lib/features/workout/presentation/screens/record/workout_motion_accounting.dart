@@ -92,6 +92,8 @@ class NativeStepDistanceAuthority {
         })
       >();
   int get pendingDistanceCount => _pendingDistances.length;
+  double get pendingDistanceMeters =>
+      _pendingDistances.fold(0.0, (sum, increment) => sum + increment.meters);
 
   /// Store the already-consumed native/model delta, never a cumulative total.
   /// Receipt and ownership must be checked again when a decision becomes final.
