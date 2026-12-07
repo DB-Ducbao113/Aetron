@@ -14,7 +14,46 @@ import '../../test/helpers/prefield_gps.dart';
 import 'gnss_p01_p02_active_replay_test.dart' as pipeline;
 import 'gnss_phase_selection_test.dart' as data;
 
+double? number(Object? x) => x is num
+    ? x.toDouble()
+    : x is String
+    ? double.tryParse(x)
+    : null;
+
+data.Fix fixFromRow(Map<String, dynamic> row) => (
+  DateTime.parse(row['timestamp'] as String).microsecondsSinceEpoch,
+  LatLng(number(row['latitude'])!, number(row['longitude'])!),
+  number(row['speed'])!,
+  number(row['accuracy'])!,
+  number(row['heading']),
+);
+
 void main() {
+  test('component replay preserves original sub-millisecond capture times', () {
+    final captures = [
+      DateTime.utc(2026, 12, 7),
+      DateTime.utc(2026, 12, 7, 0, 0, 1, 0, 100),
+      DateTime.utc(2026, 12, 7, 0, 0, 1, 0, 900),
+    ];
+    final result = pipeline.replay(
+      [
+        for (final capture in captures)
+          fixFromRow({
+            'timestamp': capture.toIso8601String(),
+            'latitude': 10,
+            'longitude': 106,
+            'speed': 0,
+            'accuracy': 3,
+          }),
+      ],
+      p01: false,
+      p02: false,
+      course: false,
+      timestampsInMicroseconds: true,
+    );
+    expect(result.rawPositions.map((p) => p.timestamp), captures);
+    expect(result.unordered, 0);
+  });
   final reports = <Map<String, Object?>>[];
   final inputs = <Map<String, dynamic>>[
     for (final c in prefieldGpsCases().where(
@@ -62,11 +101,6 @@ void main() {
     test(
       'prefield component replay ${input['id'] ?? input['activity_type']}',
       () {
-        double? number(Object? x) => x is num
-            ? x.toDouble()
-            : x is String
-            ? double.tryParse(x)
-            : null;
         final raw = (input['raw_points'] as List).cast<Map<String, dynamic>>();
         final complete = raw
             .where(
@@ -85,23 +119,14 @@ void main() {
                   number(r['longitude'])! <= 180,
             )
             .toList();
-        final fixes = <data.Fix>[
-          for (final r in complete)
-            (
-              DateTime.parse(r['timestamp'] as String).millisecondsSinceEpoch,
-              LatLng(number(r['latitude'])!, number(r['longitude'])!),
-              number(r['speed'])!,
-              number(r['accuracy'])!,
-              number(r['heading']),
-            ),
-        ];
+        final fixes = <data.Fix>[for (final r in complete) fixFromRow(r)];
         expect(fixes.length, greaterThan(1));
         var rawDistance = 0.0, gaps = 0;
         for (var i = 1; i < fixes.length; i++) {
           if (fixes[i].$1 > fixes[i - 1].$1) {
             rawDistance += data.d(fixes[i - 1].$2, fixes[i].$2);
           }
-          if (fixes[i].$1 - fixes[i - 1].$1 > 5000) gaps++;
+          if (fixes[i].$1 - fixes[i - 1].$1 > 5000000) gaps++;
         }
         final activity = (input['activity_type'] as String).toLowerCase();
         for (final (name, algorithm, p01, p02) in [
@@ -128,11 +153,12 @@ void main() {
             activityType: activity,
             algorithm: algorithm,
             bearingLedger: p02,
+            timestampsInMicroseconds: true,
             nativeFixMetadata: {
               for (final row in complete)
                 DateTime.parse(
                   row['timestamp'] as String,
-                ).millisecondsSinceEpoch: (
+                ).microsecondsSinceEpoch: (
                   altitude: number(row['altitude']) ?? double.nan,
                   headingAccuracy: number(row['heading_accuracy']) ?? -1,
                 ),
@@ -142,7 +168,7 @@ void main() {
                 if (number(row['speed_accuracy']) != null)
                   DateTime.parse(
                     row['timestamp'] as String,
-                  ).millisecondsSinceEpoch: number(
+                  ).microsecondsSinceEpoch: number(
                     row['speed_accuracy'],
                   )!,
             },

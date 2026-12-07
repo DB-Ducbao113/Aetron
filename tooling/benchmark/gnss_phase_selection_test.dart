@@ -36,14 +36,16 @@ Map<int, LatLng> reference(
           .where((c) => roles.contains(c[3])))
     int.parse(l[0]): LatLng(double.parse(l[1]), double.parse(l[2])),
 };
-TrajectoryRawSample sample(Fix r, int i) => TrajectoryRawSample(
-  index: i,
-  timestamp: DateTime.fromMillisecondsSinceEpoch(r.$1, isUtc: true),
-  point: r.$2,
-  sensorSpeedMs: r.$3,
-  accuracyMeters: r.$4,
-  sensorHeadingDeg: r.$5,
-);
+TrajectoryRawSample sample(Fix r, int i, {DateTime? timestamp}) =>
+    TrajectoryRawSample(
+      index: i,
+      timestamp:
+          timestamp ?? DateTime.fromMillisecondsSinceEpoch(r.$1, isUtc: true),
+      point: r.$2,
+      sensorSpeedMs: r.$3,
+      accuracyMeters: r.$4,
+      sensorHeadingDeg: r.$5,
+    );
 Map<String, double> stats(List<double> e) => {
   'n': e.length.toDouble(),
   'rmse_m': math.sqrt(e.fold<double>(0, (s, x) => s + x * x) / e.length),

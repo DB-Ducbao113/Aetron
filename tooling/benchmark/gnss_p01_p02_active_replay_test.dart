@@ -44,6 +44,8 @@ Replay replay(
   AdaptiveGnssCorrectionEngine? correction,
   KinematicLimits? preprocessingLimits,
   bool bearingLedger = false,
+  // Retained fixtures use milliseconds; private trial exports retain micros.
+  bool timestampsInMicroseconds = false,
 }) {
   const engine = WorkoutTrackingEngine();
   final pre = StreamingTrajectoryPreprocessor(
@@ -75,7 +77,10 @@ Replay replay(
   var correctedDistance = 0.0;
   for (var i = 0; i < rows.length; i++) {
     final r = rows[i];
-    final t = DateTime.fromMillisecondsSinceEpoch(r.$1, isUtc: true);
+    final t = DateTime.fromMicrosecondsSinceEpoch(
+      r.$1 * (timestampsInMicroseconds ? 1 : 1000),
+      isUtc: true,
+    );
     final metadata = nativeFixMetadata[r.$1];
     final p = Position(
       latitude: r.$2.latitude,
@@ -106,7 +111,9 @@ Replay replay(
       rawGpsGapDurationSec: continuity.pendingGapDurationSec,
       shouldResetAnchorOnResume: resetNextAnchor,
     );
-    final processed = p01 ? pre.processSample(data.sample(r, i)) : null;
+    final processed = p01
+        ? pre.processSample(data.sample(r, i, timestamp: t))
+        : null;
     final decision = processed == null
         ? legacy
         : engine.resolveTrajectoryPreprocessingDecision(
