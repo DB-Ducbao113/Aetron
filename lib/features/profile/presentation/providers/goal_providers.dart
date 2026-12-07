@@ -168,7 +168,7 @@ final goalProgressProvider = Provider<GoalProgress?>((ref) {
   var available = true;
   switch (goal.goalType) {
     case GoalType.distance:
-      current = relevant.fold(0.0, (s, w) => s + w.displayDistanceKm);
+      current = relevant.fold(0.0, (s, w) => s + w.distanceKm);
       break;
     case GoalType.workouts:
       current = relevant.length.toDouble();

@@ -6,11 +6,145 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('DetailedPersonalRecords Tests', () {
+    WorkoutSession validWorkout({
+      required String id,
+      required double distanceKm,
+      required int durationSec,
+    }) {
+      final start = DateTime.utc(2026, 12, 7, 10);
+      return WorkoutSession(
+        id: id,
+        userId: 'verified-owner',
+        activityType: 'running',
+        startedAt: start,
+        endedAt: start.add(Duration(seconds: durationSec)),
+        createdAt: start,
+        durationSec: durationSec,
+        movingTimeSec: 1,
+        distanceKm: distanceKm,
+        steps: 900,
+        avgSpeedKmh: 500,
+        caloriesKcal: 999,
+        mode: 'outdoor',
+        matchedDistanceKm: 42,
+        gpsAnalysis: const WorkoutGpsAnalysis(effectivePaceSecPerKm: 1),
+        lapSplits: const [
+          WorkoutLapSplit(
+            index: 1,
+            distanceKm: 1,
+            durationSeconds: 1,
+            paceMinPerKm: 1 / 60,
+          ),
+        ],
+        routeMatchMetricsJson: jsonEncode({
+          'achievement_eligibility': {
+            'version': 1,
+            'authority': 'server',
+            'status': 'valid',
+            'evidence': {
+              'credit_contract': {
+                'version': 1,
+                'distance': true,
+                'duration': true,
+                'steps': false,
+                'calories': false,
+                'workout': true,
+                'personal_records': true,
+                'distance_km': distanceKm,
+                'duration_sec': durationSec,
+                'steps_count': null,
+                'calories_kcal': null,
+              },
+            },
+          },
+        }),
+      );
+    }
+
     test('Empty workouts returns all 8 records locked', () {
       final prs = DetailedPersonalRecords.fromWorkouts([]);
       expect(prs.allRecords.length, 8);
       expect(prs.unlockedCount, 0);
       expect(prs.allRecords.every((r) => !r.isUnlocked), isTrue);
+    });
+
+    test('new Valid 5K awards only exact whole workout time', () {
+      final w = validWorkout(
+        id: 'exact-five',
+        distanceKm: 5,
+        durationSec: 1800,
+      );
+      final prs = DetailedPersonalRecords.fromWorkouts([w]);
+      expect(prs.best1k.isUnlocked, isFalse, reason: 'Unverified 1-second lap');
+      expect(prs.best5k.durationSec, 1800);
+      expect(prs.best5k.isEstimated, isFalse);
+      expect(prs.best10k.isUnlocked, isFalse);
+      expect(prs.best21k.isUnlocked, isFalse);
+      expect(prs.fastestPace.numericValue, closeTo(10, 1e-12));
+      expect(prs.longestDistance.numericValue, 5.0);
+      expect(prs.longestDuration.durationSec, 1800);
+      expect(prs.maxCalories.isUnlocked, isFalse);
+    });
+
+    test('new Valid exact 1K uses whole duration despite faster lap', () {
+      final prs = DetailedPersonalRecords.fromWorkouts([
+        validWorkout(id: 'exact-one', distanceKm: 1, durationSec: 600),
+      ]);
+      expect(prs.best1k.durationSec, 600);
+      expect(prs.best1k.isEstimated, isFalse);
+      expect(prs.fastestPace.numericValue, closeTo(6, 1e-12));
+    });
+
+    test(
+      'new Valid 10K and half marathon require exact canonical distance',
+      () {
+        final ten = DetailedPersonalRecords.fromWorkouts([
+          validWorkout(id: 'exact-ten', distanceKm: 10, durationSec: 3000),
+        ]);
+        expect(ten.best10k.durationSec, 3000);
+        expect(ten.best5k.isUnlocked, isFalse);
+        expect(ten.best1k.isUnlocked, isFalse);
+
+        final half = DetailedPersonalRecords.fromWorkouts([
+          validWorkout(
+            id: 'exact-half',
+            distanceKm: 21.0975,
+            durationSec: 7200,
+          ),
+        ]);
+        expect(half.best21k.durationSec, 7200);
+        expect(half.best21k.isEstimated, isFalse);
+        expect(half.best10k.isUnlocked, isFalse);
+        expect(half.best5k.isUnlocked, isFalse);
+      },
+    );
+
+    test('new Valid rejects prorated times and forged route/lap speed', () {
+      final prs = DetailedPersonalRecords.fromWorkouts([
+        validWorkout(id: '6k', distanceKm: 6, durationSec: 2100),
+        validWorkout(id: '22k', distanceKm: 22, durationSec: 7500),
+      ]);
+      expect(prs.best1k.isUnlocked, isFalse);
+      expect(prs.best5k.isUnlocked, isFalse);
+      expect(prs.best10k.isUnlocked, isFalse);
+      expect(prs.best21k.isUnlocked, isFalse);
+      expect(prs.longestDistance.numericValue, 22.0);
+      expect(prs.longestDuration.durationSec, 7500);
+      expect(prs.fastestPace.numericValue, closeTo(22 * 3600 / 7500, 1e-12));
+      expect(prs.maxCalories.isUnlocked, isFalse);
+    });
+
+    test('exact target tolerance absorbs only float8 serialization', () {
+      final near = DetailedPersonalRecords.fromWorkouts([
+        validWorkout(id: 'near-five', distanceKm: 5 + 1e-13, durationSec: 1799),
+      ]);
+      expect(near.best5k.durationSec, 1799);
+      expect(near.best5k.isEstimated, isFalse);
+      final distant = DetailedPersonalRecords.fromWorkouts([
+        validWorkout(id: 'far-five', distanceKm: 5 + 1e-9, durationSec: 1799),
+      ]);
+      expect(distant.best5k.isUnlocked, isFalse);
+      expect(distant.longestDistance.numericValue, closeTo(5 + 1e-9, 1e-12));
     });
 
     test('PR flag and individual metric flags independently gate records', () {

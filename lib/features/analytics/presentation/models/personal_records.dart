@@ -175,7 +175,9 @@ class DetailedPersonalRecords {
     int maxDurSec = 0;
 
     for (final w in workouts) {
-      final dist = w.displayDistanceKm;
+      final dist = w.distanceKm;
+      final isLegacy =
+          WorkoutEligibility.status(w) == WorkoutEligibilityStatus.legacy;
       final canCreditDistance = WorkoutEligibility.countsTowardMetric(
         w,
         FitnessCreditMetric.distance,
@@ -192,26 +194,53 @@ class DetailedPersonalRecords {
       final isRun =
           w.activityType.toLowerCase() == 'running' ||
           w.activityType.toLowerCase() == 'run';
-      final measurement = w.measurementCoverage;
-      final elapsedSec = w.elapsedActiveMs / Duration.millisecondsPerSecond;
-      final pace = WorkoutFormatters.computePrimaryPaceMinPerKm(
-        distanceKm: dist,
-        elapsedActiveSec: w.durationSec,
-        coverage: measurement.coverage,
-        isCoverageMalformed: measurement.isMalformed,
-      );
+      // Legacy snapshots retain their historical lap/prorating behavior.
+      // New Valid decisions bind only whole-workout distance and duration;
+      // neither lap splits nor elapsed-active metadata is server-authorized.
+      final measurement = isLegacy ? w.measurementCoverage : null;
+      final elapsedSec = isLegacy
+          ? w.elapsedActiveMs / Duration.millisecondsPerSecond
+          : w.durationSec.toDouble();
+      final pace = isLegacy
+          ? WorkoutFormatters.computePrimaryPaceMinPerKm(
+              distanceKm: dist,
+              elapsedActiveSec: w.durationSec,
+              coverage: measurement!.coverage,
+              isCoverageMalformed: measurement.isMalformed,
+            )
+          : (dist > 0 && w.durationSec > 0
+                ? w.durationSec / (60.0 * dist)
+                : null);
       final hasTimedDistance =
-          isRun && canCreditDistance && canCreditDuration && pace != null;
+          isRun &&
+          canCreditDistance &&
+          canCreditDuration &&
+          w.durationSec > 0 &&
+          pace != null;
+      bool canTimeTarget(double targetKm) =>
+          hasTimedDistance &&
+          (isLegacy
+              ? dist >= targetKm
+              : WorkoutEligibility.matchesExactWholeWorkoutDistance(
+                  dist,
+                  targetKm,
+                ));
 
       // Ignore partial closing laps; they are not one-kilometre records.
-      if (hasTimedDistance && dist >= 1.0) {
-        final fullLaps = w.lapSplits.where(
-          (s) => (s.distanceKm - 1.0).abs() <= .001 && s.durationSeconds > 0,
-        );
-        final estimated = fullLaps.isEmpty && (dist - 1.0).abs() > .001;
-        final time1k = fullLaps.isEmpty
-            ? (elapsedSec / dist).round()
-            : fullLaps.map((s) => s.durationSeconds).reduce(math.min);
+      if (canTimeTarget(1.0)) {
+        final fullLaps = isLegacy
+            ? w.lapSplits.where(
+                (s) =>
+                    (s.distanceKm - 1.0).abs() <= .001 && s.durationSeconds > 0,
+              )
+            : const <WorkoutLapSplit>[];
+        final estimated =
+            isLegacy && fullLaps.isEmpty && (dist - 1.0).abs() > .001;
+        final time1k = !isLegacy
+            ? w.durationSec
+            : (fullLaps.isEmpty
+                  ? (elapsedSec / dist).round()
+                  : fullLaps.map((s) => s.durationSeconds).reduce(math.min));
         if (time1k > 0 && (min1kSec == null || time1k < min1kSec)) {
           min1kSec = time1k;
           best1k = SingleRecordItem(
@@ -231,8 +260,10 @@ class DetailedPersonalRecords {
       }
 
       // Check 5K
-      if (hasTimedDistance && dist >= 5.0) {
-        final time5k = (elapsedSec * (5.0 / dist)).round();
+      if (canTimeTarget(5.0)) {
+        final time5k = isLegacy
+            ? (elapsedSec * (5.0 / dist)).round()
+            : w.durationSec;
         if (time5k > 0 && (min5kSec == null || time5k < min5kSec)) {
           min5kSec = time5k;
           best5k = SingleRecordItem(
@@ -241,7 +272,7 @@ class DetailedPersonalRecords {
             titleEn: 'Fastest 5K',
             category: 'distance',
             durationSec: time5k,
-            isEstimated: (dist - 5.0).abs() > .001,
+            isEstimated: isLegacy && (dist - 5.0).abs() > .001,
             achievedAt: w.startedAt,
             workoutId: w.id,
             isUnlocked: true,
@@ -252,8 +283,10 @@ class DetailedPersonalRecords {
       }
 
       // Check 10K
-      if (hasTimedDistance && dist >= 10.0) {
-        final time10k = (elapsedSec * (10.0 / dist)).round();
+      if (canTimeTarget(10.0)) {
+        final time10k = isLegacy
+            ? (elapsedSec * (10.0 / dist)).round()
+            : w.durationSec;
         if (time10k > 0 && (min10kSec == null || time10k < min10kSec)) {
           min10kSec = time10k;
           best10k = SingleRecordItem(
@@ -262,7 +295,7 @@ class DetailedPersonalRecords {
             titleEn: 'Fastest 10K',
             category: 'distance',
             durationSec: time10k,
-            isEstimated: (dist - 10.0).abs() > .001,
+            isEstimated: isLegacy && (dist - 10.0).abs() > .001,
             achievedAt: w.startedAt,
             workoutId: w.id,
             isUnlocked: true,
@@ -273,8 +306,10 @@ class DetailedPersonalRecords {
       }
 
       // Check 21.1K
-      if (hasTimedDistance && dist >= 21.0975) {
-        final time21k = (elapsedSec * (21.0975 / dist)).round();
+      if (canTimeTarget(21.0975)) {
+        final time21k = isLegacy
+            ? (elapsedSec * (21.0975 / dist)).round()
+            : w.durationSec;
         if (time21k > 0 && (min21kSec == null || time21k < min21kSec)) {
           min21kSec = time21k;
           best21k = SingleRecordItem(
@@ -283,7 +318,7 @@ class DetailedPersonalRecords {
             titleEn: 'Half-Marathon (21.1K)',
             category: 'distance',
             durationSec: time21k,
-            isEstimated: (dist - 21.0975).abs() > .001,
+            isEstimated: isLegacy && (dist - 21.0975).abs() > .001,
             achievedAt: w.startedAt,
             workoutId: w.id,
             isUnlocked: true,
@@ -311,14 +346,18 @@ class DetailedPersonalRecords {
       }
 
       // Fastest Pace (Speed > 0)
-      final speed = measurement.coverage == null && !measurement.isMalformed
-          ? w.avgSpeedKmh
-          : WorkoutFormatters.computePrimaryAvgSpeedKmh(
-              distanceKm: dist,
-              elapsedActiveSec: w.durationSec,
-              coverage: measurement.coverage,
-              isCoverageMalformed: measurement.isMalformed,
-            );
+      final speed = isLegacy
+          ? (measurement!.coverage == null && !measurement.isMalformed
+                ? w.avgSpeedKmh
+                : WorkoutFormatters.computePrimaryAvgSpeedKmh(
+                    distanceKm: dist,
+                    elapsedActiveSec: w.durationSec,
+                    coverage: measurement.coverage,
+                    isCoverageMalformed: measurement.isMalformed,
+                  ))
+          : (w.durationSec > 0 && dist > 0
+                ? dist * 3600.0 / w.durationSec
+                : null);
       if (canCreditDistance &&
           canCreditDuration &&
           speed != null &&

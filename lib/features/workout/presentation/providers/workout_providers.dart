@@ -858,18 +858,31 @@ final todayStatsProvider = Provider<TodayStats>((ref) {
   final workouts = ref.watch(workoutListProvider).valueOrNull ?? [];
   final today = DateTimeHelper.localDateOnly(DateTime.now());
 
-  final todayWorkouts = workouts
-      .where((w) => DateTimeHelper.localDateOnly(w.startedAt) == today)
-      .toList();
+  List<WorkoutSession> todayCredited(FitnessCreditMetric metric) =>
+      WorkoutEligibility.credited(workouts, metric: metric)
+          .where((w) => DateTimeHelper.localDateOnly(w.startedAt) == today)
+          .toList();
 
-  if (todayWorkouts.isEmpty) return TodayStats.empty;
+  final creditedWorkouts = todayCredited(FitnessCreditMetric.workout);
 
   return TodayStats(
-    distanceKm: todayWorkouts.fold(0.0, (s, w) => s + w.displayDistanceKm),
-    durationSec: todayWorkouts.fold(0, (s, w) => s + w.durationSec),
-    caloriesKcal: todayWorkouts.fold(0, (s, w) => s + w.caloriesKcal.round()),
-    steps: todayWorkouts.fold(0, (s, w) => s + w.steps),
-    workoutCount: todayWorkouts.length,
+    distanceKm: todayCredited(FitnessCreditMetric.distance).fold(
+      0.0,
+      (sum, workout) => sum + workout.distanceKm,
+    ),
+    durationSec: todayCredited(FitnessCreditMetric.duration).fold(
+      0,
+      (sum, workout) => sum + workout.durationSec,
+    ),
+    caloriesKcal: todayCredited(FitnessCreditMetric.calories).fold(
+      0,
+      (sum, workout) => sum + workout.caloriesKcal.round(),
+    ),
+    steps: todayCredited(FitnessCreditMetric.steps).fold(
+      0,
+      (sum, workout) => sum + workout.steps,
+    ),
+    workoutCount: creditedWorkouts.length,
   );
 });
 

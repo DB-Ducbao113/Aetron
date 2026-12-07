@@ -255,6 +255,17 @@ class WorkoutEligibility {
   static bool countsTowardFitness(WorkoutSession workout) =>
       countsTowardMetric(workout, FitnessCreditMetric.workout);
 
+  /// Exact whole-workout distance comparisons use the same float8
+  /// serialization allowance as the server-bound canonical distance check.
+  /// This cannot justify a distance interval, lap split or prorated result.
+  static bool matchesExactWholeWorkoutDistance(
+    double recordedKm,
+    double targetKm,
+  ) =>
+      recordedKm >= 0 &&
+      targetKm > 0 &&
+      FitnessCreditContract._sameFloat8(recordedKm, targetKm);
+
   static bool countsTowardAll(
     WorkoutSession workout,
     Iterable<FitnessCreditMetric> metrics,

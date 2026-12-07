@@ -13,7 +13,6 @@ import 'package:fitness_exercise_application/features/profile/presentation/widge
 import 'package:fitness_exercise_application/features/profile/presentation/widgets/kinetic_overall_progress_card.dart';
 import 'package:fitness_exercise_application/features/shell/presentation/widgets/aetron_bottom_bar.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
-import 'package:fitness_exercise_application/features/workout/domain/services/scientific_result_metadata.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/workout_eligibility.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/providers/workout_providers.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
@@ -48,7 +47,7 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
     final totalDistanceKm = WorkoutEligibility.credited(
       workouts,
       metric: FitnessCreditMetric.distance,
-    ).fold<double>(0.0, (sum, w) => sum + w.displayDistanceKm);
+    ).fold<double>(0.0, (sum, w) => sum + w.distanceKm);
 
     final allBadges = AchievementEvaluator.evaluateAchievements(
       workouts: workouts,
