@@ -1,5 +1,6 @@
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/scientific_result_metadata.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/workout_eligibility.dart';
 import 'package:fitness_exercise_application/shared/formatters/workout_formatters.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
 import 'package:flutter/material.dart';
@@ -19,6 +20,11 @@ class KineticActivityMixBento extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.kinetic;
+    final credited = WorkoutEligibility.creditedForMetrics(workouts, [
+      FitnessCreditMetric.distance,
+      FitnessCreditMetric.duration,
+      FitnessCreditMetric.workout,
+    ]);
 
     // Aggregate by the 3 core disciplines
     double cyclingKm = 0.0;
@@ -30,7 +36,7 @@ class KineticActivityMixBento extends StatelessWidget {
     int runningSessions = 0;
     int walkingSessions = 0;
 
-    for (final w in workouts) {
+    for (final w in credited) {
       totalActiveMs += w.elapsedActiveMs;
       switch (w.activityType.toLowerCase()) {
         case 'cycling':

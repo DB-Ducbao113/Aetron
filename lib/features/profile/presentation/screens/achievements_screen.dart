@@ -44,13 +44,11 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
     final useMetricUnits =
         ref.watch(metricUnitsPreferenceProvider).value ?? true;
 
-    final workouts = WorkoutEligibility.credited(
-      workoutsAsync.valueOrNull ?? <WorkoutSession>[],
-    );
-    final totalDistanceKm = workouts.fold<double>(
-      0.0,
-      (sum, w) => sum + w.displayDistanceKm,
-    );
+    final workouts = workoutsAsync.valueOrNull ?? <WorkoutSession>[];
+    final totalDistanceKm = WorkoutEligibility.credited(
+      workouts,
+      metric: FitnessCreditMetric.distance,
+    ).fold<double>(0.0, (sum, w) => sum + w.displayDistanceKm);
 
     final allBadges = AchievementEvaluator.evaluateAchievements(
       workouts: workouts,
@@ -118,7 +116,7 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
                     unlockedCount: unlockedCount,
                     totalCount: totalCount,
                     overallProgress: overallProgress,
-                    totalWorkouts: workouts.length,
+                    totalWorkouts: WorkoutEligibility.credited(workouts).length,
                     longestStreak: streak.longestStreak,
                     totalDistanceKm: totalDistanceKm,
                   ),

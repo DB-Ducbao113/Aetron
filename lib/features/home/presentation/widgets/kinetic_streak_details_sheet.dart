@@ -4,6 +4,7 @@ import 'package:fitness_exercise_application/core/utils/date_time_helper.dart';
 import 'package:fitness_exercise_application/features/home/presentation/providers/streak_providers.dart';
 import 'package:fitness_exercise_application/features/shell/presentation/providers/main_tab_controller_provider.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/workout_eligibility.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/providers/workout_providers.dart';
 import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
@@ -61,8 +62,9 @@ class KineticStreakDetailsSheet extends ConsumerWidget {
     final colors = context.kinetic;
     final currentLang = ref.watch(appLanguageProvider);
     final isVi = currentLang == AppLanguage.vi;
-    final workouts =
-        ref.watch(workoutListProvider).valueOrNull ?? const <WorkoutSession>[];
+    final workouts = WorkoutEligibility.credited(
+      ref.watch(workoutListProvider).valueOrNull ?? const <WorkoutSession>[],
+    );
 
     final days = streak.currentStreak;
     final longestDays = math.max(streak.longestStreak, days);

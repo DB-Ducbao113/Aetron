@@ -87,19 +87,28 @@ final _weeklyHomeStatsProvider = Provider<_WeeklyHomeStats>((ref) {
     return !date.isBefore(start) && !date.isAfter(end);
   }).toList()..sort((a, b) => b.startedAt.compareTo(a.startedAt));
 
+  List<WorkoutSession> creditedThisWeek(FitnessCreditMetric metric) =>
+      WorkoutEligibility.credited(workouts, metric: metric).where((workout) {
+        final date = DateTimeHelper.localDateOnly(workout.startedAt);
+        return !date.isBefore(start) && !date.isAfter(end);
+      }).toList();
+
   final activeWeekdays = weeklyWorkouts
       .map((workout) => workout.startedAt.toLocal().weekday)
       .toSet();
 
   return _WeeklyHomeStats(
     startOfWeek: start,
-    weeklyDistanceKm: weeklyWorkouts.fold(0.0, (sum, w) => sum + w.distanceKm),
-    weeklyCalories: weeklyWorkouts.fold<double?>(0.0, (sum, w) {
+    weeklyDistanceKm: creditedThisWeek(FitnessCreditMetric.distance).fold(
+      0.0,
+      (sum, w) => sum + w.distanceKm,
+    ),
+    weeklyCalories: creditedThisWeek(FitnessCreditMetric.calories).fold<double?>(0.0, (sum, w) {
       final calories = w.displayCaloriesKcal;
       return sum != null && calories != null ? sum + calories : null;
     }),
     weeklyWorkoutsDurationSec:
-        weeklyWorkouts.fold(0, (sum, w) => sum + w.elapsedActiveMs) ~/
+        creditedThisWeek(FitnessCreditMetric.duration).fold(0, (sum, w) => sum + w.elapsedActiveMs) ~/
         Duration.millisecondsPerSecond,
     workoutCount: weeklyWorkouts.length,
     activeWeekdays: activeWeekdays,

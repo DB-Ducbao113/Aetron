@@ -69,7 +69,10 @@ class DetailedPersonalRecords {
   int get unlockedCount => allRecords.where((r) => r.isUnlocked).length;
 
   factory DetailedPersonalRecords.fromWorkouts(List<WorkoutSession> workouts) {
-    workouts = WorkoutEligibility.credited(workouts);
+    workouts = WorkoutEligibility.credited(
+      workouts,
+      metric: FitnessCreditMetric.personalRecords,
+    );
     if (workouts.isEmpty) {
       return DetailedPersonalRecords._allLocked();
     }
@@ -173,6 +176,18 @@ class DetailedPersonalRecords {
 
     for (final w in workouts) {
       final dist = w.displayDistanceKm;
+      final canCreditDistance = WorkoutEligibility.countsTowardMetric(
+        w,
+        FitnessCreditMetric.distance,
+      );
+      final canCreditDuration = WorkoutEligibility.countsTowardMetric(
+        w,
+        FitnessCreditMetric.duration,
+      );
+      final canCreditCalories = WorkoutEligibility.countsTowardMetric(
+        w,
+        FitnessCreditMetric.calories,
+      );
 
       final isRun =
           w.activityType.toLowerCase() == 'running' ||
@@ -185,7 +200,8 @@ class DetailedPersonalRecords {
         coverage: measurement.coverage,
         isCoverageMalformed: measurement.isMalformed,
       );
-      final hasTimedDistance = isRun && pace != null;
+      final hasTimedDistance =
+          isRun && canCreditDistance && canCreditDuration && pace != null;
 
       // Ignore partial closing laps; they are not one-kilometre records.
       if (hasTimedDistance && dist >= 1.0) {
@@ -278,7 +294,7 @@ class DetailedPersonalRecords {
       }
 
       // Longest Distance
-      if (dist > maxDistKm) {
+      if (canCreditDistance && dist > maxDistKm) {
         maxDistKm = dist;
         longestDist = SingleRecordItem(
           id: 'pr_longest_dist',
@@ -303,7 +319,10 @@ class DetailedPersonalRecords {
               coverage: measurement.coverage,
               isCoverageMalformed: measurement.isMalformed,
             );
-      if (speed != null && speed > maxSpeedKmh) {
+      if (canCreditDistance &&
+          canCreditDuration &&
+          speed != null &&
+          speed > maxSpeedKmh) {
         maxSpeedKmh = speed;
         fastestPace = SingleRecordItem(
           id: 'pr_fastest_pace',
@@ -321,7 +340,7 @@ class DetailedPersonalRecords {
 
       // Max Calories
       final calories = w.displayCaloriesKcal;
-      if (calories != null && calories > maxCal) {
+      if (canCreditCalories && calories != null && calories > maxCal) {
         maxCal = calories;
         maxCalories = SingleRecordItem(
           id: 'pr_max_cal',
@@ -338,7 +357,7 @@ class DetailedPersonalRecords {
       }
 
       // Longest Duration
-      if (w.durationSec > maxDurSec) {
+      if (canCreditDuration && w.durationSec > maxDurSec) {
         maxDurSec = w.durationSec;
         longestDuration = SingleRecordItem(
           id: 'pr_longest_dur',

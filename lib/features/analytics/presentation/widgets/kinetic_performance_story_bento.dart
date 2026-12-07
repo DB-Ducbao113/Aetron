@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:fitness_exercise_application/features/analytics/presentation/models/time_period.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/workout_eligibility.dart';
 import 'package:fitness_exercise_application/shared/formatters/workout_formatters.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
 import 'package:flutter/foundation.dart';
@@ -49,9 +50,15 @@ class _KineticPerformanceStoryBentoState
 
   @override
   Widget build(BuildContext context) {
-    final workouts = widget.workouts;
+    final workouts = WorkoutEligibility.creditedForMetrics(widget.workouts, [
+      FitnessCreditMetric.distance,
+      FitnessCreditMetric.workout,
+    ]);
     final period = widget.period;
-    final currentDistanceKm = widget.currentDistanceKm;
+    final currentDistanceKm = workouts.fold<double>(
+      0,
+      (sum, workout) => sum + workout.distanceKm,
+    );
     final previousDistanceKm = widget.previousDistanceKm;
     final useMetricUnits = widget.useMetricUnits;
     final isVi = widget.isVi;

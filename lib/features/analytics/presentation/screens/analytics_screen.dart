@@ -92,11 +92,44 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
                     // Fitness statistics and trends use the same authorized
                     // credit policy as goals, badges and personal records.
                     // The workout history itself remains unfiltered.
-                    final credited = WorkoutEligibility.credited(workouts);
-                    final filtered = _filterWorkouts(credited, period);
-                    final comparison = _calculateComparison(credited, period);
+                    // Each panel requires all its own metrics, but credit
+                    // for distance does not depend on unrelated energy data.
+                    final distanceAndWorkout =
+                        WorkoutEligibility.creditedForMetrics(workouts, [
+                          FitnessCreditMetric.distance,
+                          FitnessCreditMetric.workout,
+                        ]);
+                    final telemetry =
+                        WorkoutEligibility.creditedForMetrics(workouts, [
+                          FitnessCreditMetric.distance,
+                          FitnessCreditMetric.duration,
+                          FitnessCreditMetric.calories,
+                          FitnessCreditMetric.workout,
+                        ]);
+                    final distanceAndDuration =
+                        WorkoutEligibility.creditedForMetrics(workouts, [
+                          FitnessCreditMetric.distance,
+                          FitnessCreditMetric.duration,
+                          FitnessCreditMetric.workout,
+                        ]);
+                    final filtered = _filterWorkouts(
+                      distanceAndWorkout,
+                      period,
+                    );
+                    final telemetryFiltered = _filterWorkouts(
+                      telemetry,
+                      period,
+                    );
+                    final mixFiltered = _filterWorkouts(
+                      distanceAndDuration,
+                      period,
+                    );
+                    final comparison = _calculateComparison(
+                      distanceAndWorkout,
+                      period,
+                    );
                     final records = DetailedPersonalRecords.fromWorkouts(
-                      credited,
+                      workouts,
                     );
 
                     return ListView(
@@ -180,34 +213,38 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
                                       ),
 
                                       // 2. 4 Key Telemetry Metrics Bento
-                                      RepaintBoundary(
-                                        child: KineticEntrance(
-                                          index: 1,
-                                          child: KineticKeyTelemetryBento(
-                                            workouts: filtered,
-                                            useMetricUnits: useMetricUnits,
-                                            isVi: isVi,
+                                      if (telemetryFiltered.isNotEmpty) ...[
+                                        RepaintBoundary(
+                                          child: KineticEntrance(
+                                            index: 1,
+                                            child: KineticKeyTelemetryBento(
+                                              workouts: telemetryFiltered,
+                                              useMetricUnits: useMetricUnits,
+                                              isVi: isVi,
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                      const SizedBox(
-                                        height: KineticTokens.spaceMD,
-                                      ),
+                                        const SizedBox(
+                                          height: KineticTokens.spaceMD,
+                                        ),
+                                      ],
 
                                       // 3. Multi-sport Endurance Activity Mix
-                                      RepaintBoundary(
-                                        child: KineticEntrance(
-                                          index: 2,
-                                          child: KineticActivityMixBento(
-                                            workouts: filtered,
-                                            useMetricUnits: useMetricUnits,
-                                            isVi: isVi,
+                                      if (mixFiltered.isNotEmpty) ...[
+                                        RepaintBoundary(
+                                          child: KineticEntrance(
+                                            index: 2,
+                                            child: KineticActivityMixBento(
+                                              workouts: mixFiltered,
+                                              useMetricUnits: useMetricUnits,
+                                              isVi: isVi,
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                      const SizedBox(
-                                        height: KineticTokens.spaceMD,
-                                      ),
+                                        const SizedBox(
+                                          height: KineticTokens.spaceMD,
+                                        ),
+                                      ],
 
                                       // 4. Goal Progress Section
                                       RepaintBoundary(

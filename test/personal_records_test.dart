@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:fitness_exercise_application/features/analytics/presentation/models/personal_records.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +11,56 @@ void main() {
       expect(prs.allRecords.length, 8);
       expect(prs.unlockedCount, 0);
       expect(prs.allRecords.every((r) => !r.isUnlocked), isTrue);
+    });
+
+    test('PR flag and individual metric flags independently gate records', () {
+      final now = DateTime.utc(2026, 12, 7);
+      WorkoutSession recordedWithFlags({
+        required bool records,
+        required bool calories,
+      }) => WorkoutSession(
+        id: 'controlled-pr',
+        userId: 'owner',
+        activityType: 'running',
+        startedAt: now,
+        endedAt: now.add(const Duration(hours: 1)),
+        createdAt: now,
+        durationSec: 3600,
+        distanceKm: 10,
+        avgSpeedKmh: 10,
+        caloriesKcal: 900,
+        steps: 7000,
+        mode: 'outdoor',
+        routeMatchMetricsJson: jsonEncode({
+          'achievement_eligibility': {
+            'version': 1,
+            'status': 'valid',
+            'authority': 'server',
+            'evidence': {
+              'credit_contract': {
+                'version': 1,
+                'distance': true,
+                'duration': true,
+                'steps': true,
+                'calories': calories,
+                'workout': true,
+                'personal_records': records,
+              },
+            },
+          },
+        }),
+      );
+      final noPr = DetailedPersonalRecords.fromWorkouts([
+        recordedWithFlags(records: false, calories: true),
+      ]);
+      expect(noPr.unlockedCount, 0);
+
+      final partial = DetailedPersonalRecords.fromWorkouts([
+        recordedWithFlags(records: true, calories: false),
+      ]);
+      expect(partial.longestDistance.numericValue, 10);
+      expect(partial.longestDuration.durationSec, 3600);
+      expect(partial.maxCalories.isUnlocked, isFalse);
     });
 
     test(
@@ -28,6 +80,8 @@ void main() {
           caloriesKcal: 80,
           mode: 'gps',
           createdAt: now,
+          routeMatchMetricsJson:
+              '{"achievement_eligibility":{"version":1,"authority":"server","status":"legacy"}}',
           lapSplits: const [
             WorkoutLapSplit(
               index: 1,
@@ -75,6 +129,8 @@ void main() {
         caloriesKcal: 400,
         mode: 'gps',
         createdAt: now,
+        routeMatchMetricsJson:
+            '{"achievement_eligibility":{"version":1,"authority":"server","status":"legacy"}}',
         gpsAnalysis: const WorkoutGpsAnalysis(validDistanceKm: 5.5),
       );
 
@@ -91,6 +147,8 @@ void main() {
         caloriesKcal: 850,
         mode: 'gps',
         createdAt: now.add(const Duration(days: 2)),
+        routeMatchMetricsJson:
+            '{"achievement_eligibility":{"version":1,"authority":"server","status":"legacy"}}',
         gpsAnalysis: const WorkoutGpsAnalysis(validDistanceKm: 12.0),
       );
 

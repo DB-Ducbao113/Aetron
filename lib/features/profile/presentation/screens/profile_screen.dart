@@ -214,10 +214,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                 totalWorkouts: eligibleWorkouts.length,
                                 currentStreak: streak.currentStreak,
                                 longestStreak: streak.longestStreak,
-                                totalDistanceKm: eligibleWorkouts.fold<double>(
-                                  0,
-                                  (sum, workout) => sum + workout.distanceKm,
-                                ),
+                                totalDistanceKm:
+                                    WorkoutEligibility.credited(
+                                      workoutsAsync.valueOrNull ?? [],
+                                      metric: FitnessCreditMetric.distance,
+                                    ).fold<double>(
+                                      0,
+                                      (sum, workout) =>
+                                          sum + workout.distanceKm,
+                                    ),
                               ),
                             ),
                             const SizedBox(height: KineticTokens.spaceXXS),

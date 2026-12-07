@@ -34,6 +34,8 @@ void main() {
       avgSpeedKmh: 25.5,
       caloriesKcal: 520,
       mode: 'outdoor',
+      routeMatchMetricsJson:
+          '{"achievement_eligibility":{"version":1,"authority":"server","status":"legacy"}}',
       createdAt: DateTime.now().subtract(const Duration(days: 1)),
     ),
     WorkoutSession(
@@ -48,6 +50,8 @@ void main() {
       avgSpeedKmh: 10.4,
       caloriesKcal: 310,
       mode: 'outdoor',
+      routeMatchMetricsJson:
+          '{"achievement_eligibility":{"version":1,"authority":"server","status":"legacy"}}',
       createdAt: DateTime.now().subtract(const Duration(days: 2)),
     ),
     WorkoutSession(
@@ -62,6 +66,8 @@ void main() {
       avgSpeedKmh: 4.6,
       caloriesKcal: 140,
       mode: 'indoor',
+      routeMatchMetricsJson:
+          '{"achievement_eligibility":{"version":1,"authority":"server","status":"legacy"}}',
       createdAt: DateTime.now().subtract(const Duration(days: 3)),
     ),
   ];

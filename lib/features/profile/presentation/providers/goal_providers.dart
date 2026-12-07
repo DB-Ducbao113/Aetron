@@ -153,7 +153,12 @@ final goalProgressProvider = Provider<GoalProgress?>((ref) {
       ? now.subtract(Duration(days: now.weekday - 1))
       : DateTime(now.year, now.month, 1);
 
-  final relevant = WorkoutEligibility.credited(workouts)
+  final creditMetric = switch (goal.goalType) {
+    GoalType.distance => FitnessCreditMetric.distance,
+    GoalType.workouts => FitnessCreditMetric.workout,
+    GoalType.calories => FitnessCreditMetric.calories,
+  };
+  final relevant = WorkoutEligibility.credited(workouts, metric: creditMetric)
       .where(
         (w) => !DateTimeHelper.localDateOnly(w.startedAt).isBefore(periodStart),
       )

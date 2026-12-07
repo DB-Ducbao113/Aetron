@@ -1,6 +1,7 @@
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/scientific_result_metadata.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/workout_eligibility.dart';
 import 'package:fitness_exercise_application/shared/formatters/workout_formatters.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
 import 'package:flutter/material.dart';
@@ -20,13 +21,19 @@ class KineticKeyTelemetryBento extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.kinetic;
+    final credited = WorkoutEligibility.creditedForMetrics(workouts, [
+      FitnessCreditMetric.distance,
+      FitnessCreditMetric.duration,
+      FitnessCreditMetric.calories,
+      FitnessCreditMetric.workout,
+    ]);
 
     // Aggregate statistics
     double totalDistKm = 0.0;
     int totalDurationMs = 0;
     int? totalCalories = 0;
 
-    for (final w in workouts) {
+    for (final w in credited) {
       totalDistKm += w.distanceKm;
       totalDurationMs += w.elapsedActiveMs;
       final calories = w.displayCaloriesKcal;
@@ -111,8 +118,8 @@ class KineticKeyTelemetryBento extends StatelessWidget {
             Expanded(
               child: _TelemetryCard(
                 label: isVi ? 'Buổi tập' : 'Sessions',
-                value: '${workouts.length}',
-                numericValue: workouts.length,
+                value: '${credited.length}',
+                numericValue: credited.length,
                 decimalPlaces: 0,
                 unit: isVi ? 'buổi' : 'workouts',
                 icon: Icons.sports_score_rounded,

@@ -48,6 +48,8 @@ WorkoutSession _session(DateTime localDate, {String id = 'historical'}) =>
       avgSpeedKmh: 12,
       caloriesKcal: 100,
       mode: 'outdoor',
+      routeMatchMetricsJson:
+          '{"achievement_eligibility":{"version":1,"authority":"server","status":"legacy"}}',
     );
 
 Future<void> _render(

@@ -16,8 +16,12 @@ class WorkoutEligibilityNotice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final status = WorkoutEligibility.statusFromMetadata(metadata);
-    if (status == WorkoutEligibilityStatus.valid ||
-        status == WorkoutEligibilityStatus.legacy) {
+    final credit = WorkoutEligibility.contractFromMetadata(metadata);
+    final grantsAllMetrics = FitnessCreditMetric.values.every(
+      (metric) => credit?.allows(metric) ?? false,
+    );
+    if (status == WorkoutEligibilityStatus.legacy ||
+        (status == WorkoutEligibilityStatus.valid && grantsAllMetrics)) {
       return const SizedBox.shrink();
     }
     final text = switch (status) {
@@ -27,6 +31,8 @@ class WorkoutEligibilityNotice extends StatelessWidget {
         "We couldn't verify this activity. It has been saved but will not count toward your fitness goals yet.",
       WorkoutEligibilityStatus.invalid =>
         'This activity does not meet the requirements for the selected workout type. Your recording has been saved but will not count toward your fitness goals or personal records.',
+      WorkoutEligibilityStatus.valid =>
+        'This activity has limited verified credit. Unsupported measurements will not count toward goals, achievements or records.',
       _ => '',
     };
     final reason = WorkoutEligibility.reasonCodes(metadata).firstOrNull;
@@ -79,7 +85,7 @@ class WorkoutEligibilityNotice extends StatelessWidget {
               ),
             if (recordedDistanceKm != null)
               Text(
-                'Credited distance: 0.00 km',
+                'Credited distance: ${status == WorkoutEligibilityStatus.valid && (credit?.allows(FitnessCreditMetric.distance) ?? false) ? recordedDistanceKm!.toStringAsFixed(2) : '0.00'} km',
                 style: KineticTypography.label.copyWith(
                   color: context.kinetic.textSecondary,
                 ),

@@ -6,7 +6,8 @@ WorkoutSession _outdoorWorkout({
   required String id,
   List<WorkoutLapSplit> splits = const [],
   WorkoutGpsAnalysis gpsAnalysis = const WorkoutGpsAnalysis(),
-  String routeMatchMetricsJson = '{}',
+  String routeMatchMetricsJson =
+      '{"achievement_eligibility":{"version":1,"authority":"server","status":"legacy"}}',
 }) {
   // Midday local time avoids unrelated dawn/night badge rules in this oracle.
   final started = DateTime(2026, 12, 6, 12);

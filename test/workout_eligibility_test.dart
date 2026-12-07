@@ -6,6 +6,34 @@ import 'package:fitness_exercise_application/features/workout/domain/services/wo
 import 'package:fitness_exercise_application/features/workout/domain/services/scientific_result_metadata.dart';
 
 void main() {
+  Map<String, Object?> creditContract({
+    bool distance = true,
+    bool duration = true,
+    bool steps = true,
+    bool calories = true,
+    bool workout = true,
+    bool records = true,
+  }) => {
+    'version': 1,
+    'distance': distance,
+    'duration': duration,
+    'steps': steps,
+    'calories': calories,
+    'workout': workout,
+    'personal_records': records,
+  };
+
+  Map<String, Object?> verdict(
+    String status, {
+    Map<String, Object?>? contract,
+    String authority = 'server',
+  }) => {
+    'version': 1,
+    'authority': authority,
+    'status': status,
+    'evidence': {'credit_contract': contract},
+  };
+
   WorkoutSession workout({Map<String, Object?>? decision}) => WorkoutSession(
     id: 'w1',
     userId: 'u1',
@@ -40,18 +68,26 @@ void main() {
       decision: {'version': 1, 'authority': 'client', 'status': 'valid'},
     );
     final verified = workout(
-      decision: {'version': 1, 'authority': 'server', 'status': 'valid'},
+      decision: verdict('valid', contract: creditContract()),
     );
     expect(WorkoutEligibility.countsTowardFitness(provisional), isFalse);
     expect(WorkoutEligibility.countsTowardFitness(verified), isTrue);
   });
 
-  test('legacy sessions keep historical credit until migration', () {
+  test('only explicit server legacy preserves grandfathered credit', () {
     expect(
       WorkoutEligibility.status(workout()),
+      WorkoutEligibilityStatus.pending,
+    );
+    expect(WorkoutEligibility.countsTowardFitness(workout()), isFalse);
+    final explicit = workout(decision: verdict('legacy'));
+    expect(
+      WorkoutEligibility.status(explicit),
       WorkoutEligibilityStatus.legacy,
     );
-    expect(WorkoutEligibility.countsTowardFitness(workout()), isTrue);
+    for (final metric in FitnessCreditMetric.values) {
+      expect(WorkoutEligibility.countsTowardMetric(explicit, metric), isTrue);
+    }
   });
 
   test('quick-added workouts become pending before persistence', () {
@@ -182,13 +218,14 @@ void main() {
 
   test('duplicate retries count once and later revocation removes credit', () {
     final valid = workout(
-      decision: {'version': 1, 'authority': 'server', 'status': 'valid'},
+      decision: verdict('valid', contract: creditContract()),
     );
     final invalid = workout(
       decision: {'version': 1, 'authority': 'server', 'status': 'invalid'},
     );
     expect(WorkoutEligibility.credited([valid, valid]), hasLength(1));
     expect(WorkoutEligibility.credited([valid, invalid]), isEmpty);
+    expect(WorkoutEligibility.credited([invalid, valid]), isEmpty);
   });
 
   test('no average-speed shortcut grants motorized cycling eligibility', () {
@@ -227,6 +264,9 @@ void main() {
           'achievement_eligibility_status': status,
           'achievement_eligibility_version': 1,
           'achievement_eligibility_reasons': <String>[],
+          'achievement_eligibility_evidence': {
+            'credit_contract': creditContract(),
+          },
         }),
       );
 
@@ -236,13 +276,114 @@ void main() {
       final rejected = serverVersion('invalid');
 
       expect(WorkoutEligibility.credited([pending]), isEmpty);
-      expect(WorkoutEligibility.credited([pending, verified]), hasLength(1));
+      expect(WorkoutEligibility.credited([pending, verified]), isEmpty);
       expect(WorkoutEligibility.credited([verified, uncertain]), isEmpty);
-      expect(WorkoutEligibility.credited([uncertain, verified]), hasLength(1));
+      expect(WorkoutEligibility.credited([uncertain, verified]), isEmpty);
       expect(WorkoutEligibility.credited([verified, rejected]), isEmpty);
-      expect(WorkoutEligibility.credited([rejected, verified]), hasLength(1));
+      expect(WorkoutEligibility.credited([rejected, verified]), isEmpty);
+      expect(WorkoutEligibility.credited([verified]), hasLength(1));
       expect(verified.distanceKm, 14.389);
       expect(rejected.distanceKm, 14.389);
     },
   );
+
+  test('valid without complete contract fails closed for every metric', () {
+    for (final bad in [
+      null,
+      <String, Object?>{'version': 1, 'distance': true},
+      {...creditContract(), 'version': 2},
+      {...creditContract(), 'calories': 'true'},
+    ]) {
+      final session = workout(decision: verdict('valid', contract: bad));
+      expect(
+        WorkoutEligibility.status(session),
+        WorkoutEligibilityStatus.unverified,
+      );
+      for (final metric in FitnessCreditMetric.values) {
+        expect(WorkoutEligibility.countsTowardMetric(session, metric), isFalse);
+      }
+    }
+  });
+
+  test('one metric flag cannot credit another metric or a combined panel', () {
+    final session = workout(
+      decision: verdict(
+        'valid',
+        contract: creditContract(
+          workout: false,
+          steps: false,
+          calories: false,
+          records: false,
+        ),
+      ),
+    );
+    expect(
+      WorkoutEligibility.countsTowardMetric(
+        session,
+        FitnessCreditMetric.distance,
+      ),
+      isTrue,
+    );
+    expect(
+      WorkoutEligibility.countsTowardMetric(
+        session,
+        FitnessCreditMetric.duration,
+      ),
+      isTrue,
+    );
+    expect(WorkoutEligibility.credited([session]), isEmpty);
+    expect(
+      WorkoutEligibility.credited([
+        session,
+      ], metric: FitnessCreditMetric.distance),
+      hasLength(1),
+    );
+    expect(
+      WorkoutEligibility.creditedForMetrics(
+        [session],
+        [FitnessCreditMetric.distance, FitnessCreditMetric.calories],
+      ),
+      isEmpty,
+    );
+    expect(
+      WorkoutEligibility.credited([
+        session,
+      ], metric: FitnessCreditMetric.personalRecords),
+      isEmpty,
+    );
+  });
+
+  test('forged contract in client route cannot override server columns', () {
+    final injected = ScientificResultMetadata.fromRemote({
+      'route_match_metrics_json': {
+        'achievement_eligibility': verdict('valid', contract: creditContract()),
+      },
+      'achievement_eligibility_status': 'unverified',
+      'achievement_eligibility_version': 1,
+      'achievement_eligibility_evidence': <String, Object?>{},
+    });
+    final session = workout().copyWith(routeMatchMetricsJson: injected);
+    expect(WorkoutEligibility.countsTowardFitness(session), isFalse);
+    expect(
+      WorkoutEligibility.status(session),
+      WorkoutEligibilityStatus.unverified,
+    );
+  });
+
+  test('owner scope prevents credit borrowing and conflicting snapshots', () {
+    final a = workout(decision: verdict('valid', contract: creditContract()));
+    final b = a.copyWith(userId: 'u2', id: 'w1');
+    final aDenied = a.copyWith(
+      routeMatchMetricsJson: jsonEncode({
+        'achievement_eligibility': verdict('unverified'),
+      }),
+    );
+    expect(WorkoutEligibility.credited([a, b], ownerId: 'u1'), [a]);
+    expect(WorkoutEligibility.credited([a, b], ownerId: 'u2'), [b]);
+    expect(
+      WorkoutEligibility.credited([a, b, aDenied], ownerId: 'u1'),
+      isEmpty,
+    );
+    expect(WorkoutEligibility.credited([a, b, aDenied], ownerId: 'u2'), [b]);
+  });
 }
