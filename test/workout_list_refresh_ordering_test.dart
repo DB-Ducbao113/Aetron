@@ -23,6 +23,8 @@ class _OrderedRepository implements WorkoutRepository {
   final deletionOwners = <String?>[];
   final deleteAllOwners = <String>[];
   final localSaveOwners = <String?>[];
+  bool failRemoteSave = false;
+  final localSyncedFlags = <bool>[];
   String? Function()? currentOwner;
   String? blockedCacheSessionId;
   Completer<void>? cacheWriteGate;
@@ -59,6 +61,7 @@ class _OrderedRepository implements WorkoutRepository {
     bool isSynced = false,
   }) async {
     localSaveOwners.add(currentOwner?.call());
+    localSyncedFlags.add(isSynced);
     final owned = localByOwner.putIfAbsent(session.userId, () => []);
     owned.removeWhere((s) => s.id == session.id);
     owned.add(session);
@@ -74,7 +77,9 @@ class _OrderedRepository implements WorkoutRepository {
   Future<bool> syncRouteMatchResult(String sessionId) async => true;
 
   @override
-  Future<void> saveSessionRemote(WorkoutSession session) async {}
+  Future<void> saveSessionRemote(WorkoutSession session) async {
+    if (failRemoteSave) throw StateError('Simulated offline upload failure');
+  }
 
   @override
   Future<WorkoutSession?> getSessionById(String sessionId) async => null;
@@ -810,10 +815,41 @@ void main() {
     await container.read(workoutListProvider.future);
     repo.cacheWriteGate!.complete();
     await save;
-    expect(repo.localSaveOwners, ['qa-only-owner']);
+    // The local-first save writes once before upload and once to acknowledge
+    // successful synchronization, under the same authenticated owner.
+    expect(repo.localSaveOwners, ['qa-only-owner', 'qa-only-owner']);
+    expect(repo.localSyncedFlags, [false, true]);
     expect(
       repo.localByOwner['qa-only-owner']!.map((s) => s.id),
       contains('saved-after-token-renewal'),
     );
   });
+
+  test(
+    'failed remote upload keeps the finalized workout in local history',
+    () async {
+      final repo = _OrderedRepository()..failRemoteSave = true;
+      final container = ProviderContainer(
+        overrides: [
+          currentUserIdProvider.overrideWith((ref) => 'qa-only-owner'),
+          workoutRepositoryProvider.overrideWithValue(repo),
+        ],
+      );
+      addTearDown(container.dispose);
+      final keepAlive = container.listen(workoutListProvider, (_, _) {});
+      addTearDown(keepAlive.close);
+      await container.read(workoutListProvider.future);
+
+      await container
+          .read(workoutListProvider.notifier)
+          .saveSession(_workout('saved-while-offline'));
+
+      expect(repo.localSyncedFlags, [false]);
+      expect(
+        repo.localByOwner['qa-only-owner']!.map((s) => s.id),
+        contains('saved-while-offline'),
+      );
+      expect(repo.localByOwner['qa-only-owner']!.single.distanceKm, 1.2);
+    },
+  );
 }

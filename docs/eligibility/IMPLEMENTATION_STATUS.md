@@ -64,8 +64,10 @@ eligibility is Pending; missing observations may later produce Unverified.
 
 - `WorkoutList.saveSession` now commits the pending workout to Isar before any
   remote upload attempt. A failed upload leaves a locally unsynced recording;
-  successful upload updates its sync state. This ordering has static and focused
-  policy verification but still needs a simulated network-failure integration test.
+  successful upload updates its sync state. An isolated repository-provider test
+  now verifies a simulated upload exception retains the recorded session locally
+  and does not mark it synced. A separate same-owner token refresh test verifies
+  the two local writes (unsynced then synced) remain under the original owner.
 - Remote decoding strips client-controlled eligibility claims from route metadata
   and archived research audits. Without a dedicated server status field, a
   forged embedded `server/valid` claim is read as Pending. Existing historical
@@ -84,6 +86,10 @@ eligibility is Pending; missing observations may later produce Unverified.
 - Latest focused run: 22 tests passed across eligibility, achievement evaluation,
   user goal lifecycle and weekly distance goal; `dart analyze` of the modified
   eligibility service and test returned no issues.
+- Workout-list concurrency/ownership suite passed all 18 tests after updating
+  its prior single-write expectation to the new local-first two-write sequence;
+  `dart analyze` of that test passed. This mock does not verify a real Isar
+  transaction, a network reconnect replay or a production Supabase round-trip.
 - PostgreSQL migration and Edge Function behavior have not been tested against
   a local Supabase instance or deployed. No production migration was applied.
 - No real-device baseline/candidate classification study was performed.
