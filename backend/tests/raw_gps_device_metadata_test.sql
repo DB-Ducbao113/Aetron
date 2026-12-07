@@ -82,6 +82,16 @@ do $$ begin
   if (select count(*) from public.raw_gps_points) <> 2 then
     raise exception 'Retry created a duplicate';
   end if;
+  if (select array_agg(ordinal order by ordinal)
+      from public.verify_raw_gps_identities(
+        '00000000-0000-4000-8000-000000000001',
+        '[{"timestamp":"2026-12-07T00:00:01Z","latitude":10.1,"longitude":106},
+          {"timestamp":"2026-12-07T00:00:01.000001Z","latitude":10.1,"longitude":106},
+          {"timestamp":"2026-12-07T00:00:01Z","latitude":10.100000000001,"longitude":106},
+          {"timestamp":"2026-12-07T07:00:01+07:00","latitude":10.1,"longitude":106}]'::jsonb
+      )) is distinct from array[1,4] then
+    raise exception 'Exact identity ordinal verification failed';
+  end if;
   begin
     insert into public.raw_gps_points(workout_id, timestamp, latitude, longitude)
     values ('00000000-0000-4000-8000-000000000002', now(), 10, 106);
@@ -94,6 +104,12 @@ set request.jwt.claim.sub = '00000000-0000-4000-8000-00000000000b';
 do $$ begin
   if exists (select 1 from public.raw_gps_points) then
     raise exception 'Cross-owner GPS data disclosure';
+  end if;
+  if exists (select 1 from public.verify_raw_gps_identities(
+    '00000000-0000-4000-8000-000000000001',
+    '[{"timestamp":"2026-12-07T00:00:01Z","latitude":10.1,"longitude":106}]'::jsonb
+  )) then
+    raise exception 'Cross-owner GPS acknowledgement disclosure';
   end if;
 end $$;
 reset role;
