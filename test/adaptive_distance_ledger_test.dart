@@ -2,6 +2,43 @@ import 'package:fitness_exercise_application/features/workout/domain/services/ad
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test(
+    'eligibility archive keeps individual positive GPS edges before coalescing',
+    () {
+      final ledger = AdaptiveDistanceLedger(activityType: 'walking');
+      ledger.updateSources(atUs: 0, gpsAvailable: true, motionAvailable: false);
+      for (var i = 0; i < 3; i++) {
+        expect(
+          ledger.credit(
+            DistanceSource.gps,
+            startUs: i * 1000001,
+            endUs: (i + 1) * 1000001,
+            meters: 2,
+            receivedAtUs: (i + 1) * 1000001,
+          ),
+          isTrue,
+        );
+      }
+      final snapshot = ledger.snapshot(
+        sessionId: 'synthetic-session',
+        endUs: 3000003,
+        elapsedActiveMs: 3000,
+        steps: 6,
+        caloriesKcal: 0,
+      );
+      expect(ledger.distanceMeters, 6);
+      expect((snapshot['intervals'] as List).length, 1);
+      final archive = snapshot['eligibility_gps_edges'] as Map;
+      expect(archive['complete'], isTrue);
+      final edges = archive['edges'] as List;
+      expect(edges.length, 3);
+      expect((edges.last as Map)['end_us'], 3000003);
+      expect((edges[1] as Map)['start_us'], 1000001);
+      expect((edges[1] as Map)['meters'], 2);
+      expect(() => (edges[0] as Map)['meters'] = 100, throwsUnsupportedError);
+    },
+  );
+
   for (final activity in ['walking', 'running', 'cycling']) {
     test('$activity rejects excessive interval speed without clamping', () {
       final ledger = AdaptiveDistanceLedger(activityType: activity);

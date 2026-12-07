@@ -109,6 +109,9 @@ void main() {
       final session = finalized.session;
       final claim = WorkoutRemoteDataSource.buildResearchResult(session)!;
       final snapshot = (claim['audit'] as Map)['adaptive_tracking'] as Map;
+      final edgeArchive = snapshot['eligibility_gps_edges'] as Map;
+      expect(edgeArchive['complete'], isTrue);
+      expect((edgeArchive['edges'] as List).length, 300);
       expect(claim['distance_km'], ledger.distanceMeters / 1000);
       expect(snapshot['distance_km'], claim['distance_km']);
       expect(snapshot['calories_kcal'], claim['calories_kcal']);

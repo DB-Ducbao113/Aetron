@@ -50,6 +50,19 @@ begin
   where workout_id = '29000000-0000-4000-8000-000000000001'
     and job_type = 'deterministic_finalize';
 
+  -- The API may render float8 with fewer decimal digits than JSONB.
+  -- The contract binds the persisted binary64 value, not its printed form.
+  perform set_config('extra_float_digits', '0', true);
+  if not public.is_valid_workout_credit_contract_v1(
+    jsonb_set(valid_evidence, '{credit_contract,distance_km}', '2.5123456789012345'::jsonb),
+    1, '2.5123456789012345'::double precision, 600, 400
+  ) then raise exception 'binary64 binding failed under shortened float rendering'; end if;
+  if public.is_valid_workout_credit_contract_v1(
+    jsonb_set(valid_evidence, '{credit_contract,distance_km}', '1e400'::jsonb),
+    1, 2.5, 600, 400
+  ) then raise exception 'overflowing distance binding accepted'; end if;
+  perform set_config('extra_float_digits', '1', true);
+
   payload := jsonb_build_object(
     'duration_sec', 600, 'moving_time_sec', 590, 'distance_km', 2.5,
     'avg_speed_kmh', 15.25, 'calories_kcal', 80, 'steps', 400,

@@ -49,6 +49,11 @@ class AdaptiveDistanceLedger {
   int _lastReceiptUs = 0;
   final _rejectedUntilUs = <DistanceSource, int>{};
   final _gpsMovementSupport = <({int startUs, int endUs})>[];
+  // Eligibility-only archive: retain the positive capture edges before
+  // coalescing the measurement ledger. No change to distance ownership.
+  static const _maxEligibilityEdges = 100000;
+  final _eligibilityGpsEdges = <Map<String, Object>>[];
+  bool _eligibilityEdgesComplete = true;
 
   /// Positive accepted GPS edges must cover the complete capture interval.
   /// Zero-distance stationary spans, source gaps and rejected edges do not.
@@ -205,6 +210,21 @@ class AdaptiveDistanceLedger {
       return false;
     }
     if (offered == DistanceSource.gps && meters > 0) {
+      if (_eligibilityGpsEdges.length < _maxEligibilityEdges &&
+          _eligibilityEdgesComplete) {
+        _eligibilityGpsEdges.add({
+          'start_us': startUs,
+          'end_us': endUs,
+          'epoch': generation,
+          'meters': meters,
+          'supported': supported,
+        });
+      } else {
+        // A bounded archive may withhold credit but cannot truncate the
+        // authoritative measurement ledger or prevent saving a workout.
+        _eligibilityEdgesComplete = false;
+        _eligibilityGpsEdges.clear();
+      }
       if (_gpsMovementSupport.isNotEmpty &&
           _gpsMovementSupport.last.endUs == startUs) {
         final start = _gpsMovementSupport.removeLast().startUs;
@@ -307,6 +327,13 @@ class AdaptiveDistanceLedger {
       'calories_kcal': caloriesAvailable ? caloriesKcal : 0,
       'calories_available': caloriesAvailable,
       'environment': environment.name,
+      'eligibility_gps_edges': Map<String, Object>.unmodifiable({
+        'version': 1,
+        'complete': _eligibilityEdgesComplete,
+        'edges': List.unmodifiable(
+          _eligibilityGpsEdges.map(Map<String, Object>.unmodifiable),
+        ),
+      }),
       'epochs': List.unmodifiable([
         for (final epoch in _epochs)
           Map<String, Object>.unmodifiable({

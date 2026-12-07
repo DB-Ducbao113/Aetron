@@ -28,12 +28,15 @@ begin
   end if;
 
   -- These are JSON numbers and must match the metrics published in this same
-  -- row. JSON strings and numerically different credit amounts fail closed.
+  -- row. Compare the stored float8, not its potentially shortened JSON
+  -- rendering under extra_float_digits. JSON strings still fail closed.
   if jsonb_typeof(c->'distance_km') is distinct from 'number'
-     or c->'distance_km' is distinct from to_jsonb(p_distance_km)
      or p_distance_km is null or p_distance_km <= 0
      or p_distance_km >= 'Infinity'::double precision
   then
+    return false;
+  end if;
+  if (c->>'distance_km')::double precision is distinct from p_distance_km then
     return false;
   end if;
 
@@ -66,6 +69,8 @@ begin
     return false;
   end if;
   return true;
+exception when numeric_value_out_of_range then
+  return false;
 end;
 $$;
 revoke all on function public.is_valid_workout_credit_contract_v1(

@@ -5,7 +5,17 @@ const start = "2026-12-07T10:00:00Z";
 const end = "2026-12-07T10:04:00Z";
 const coverage = {
   unknown_active_ms: 0,
-  clock_basis: { wall_clock_reversal_observed: false },
+  elapsed_active_ms: 240000,
+  supported_moving_ms: 120000,
+  confirmed_stationary_ms: 120000,
+  manual_paused_ms: 0,
+  distance_time_alignment: "aligned_gps_edges",
+  moving_support_sources: ["gps_accepted_edge_ticks"],
+  metric_availability: { distance: "available" },
+  clock_basis: {
+    wall_clock_reversal_observed: false,
+    capture_clock_mapping: "compatible_utc_wall",
+  },
 };
 const gps = [{
   status: "valid" as const,
@@ -15,6 +25,14 @@ const gps = [{
 }];
 
 function caseInput(overrides: Record<string, unknown> = {}) {
+  const startUs = Date.parse(start) * 1000;
+  const edges = Array.from({ length: 120 }, (_, i) => ({
+    start_us: i * 1000000,
+    end_us: (i + 1) * 1000000,
+    meters: 220 / 120,
+    epoch: 1,
+    supported: true,
+  }));
   return {
     activityType: "walking",
     mode: "outdoor",
@@ -22,6 +40,9 @@ function caseInput(overrides: Record<string, unknown> = {}) {
     endedAt: end,
     recordedDistanceKm: 0.22,
     rawGpsCount: 150,
+    rawGpsExpectedCount: 150,
+    recordedDurationSec: 240,
+    recordedSteps: 220,
     rawSteps: [{
       interval_start: start,
       interval_end: "2026-12-07T10:02:00Z",
@@ -31,32 +52,65 @@ function caseInput(overrides: Record<string, unknown> = {}) {
     segments: gps,
     measurementCoverage: coverage,
     droppedSegmentCount: 0,
+    scientificReconciliation: { selected: true },
+    adaptiveSnapshot: {
+      intervals: [{
+        source: "gps",
+        epoch: 1,
+        start_us: 0,
+        end_us: 120000000,
+        meters: 220,
+      }],
+      eligibility_gps_edges: { version: 1, complete: true, edges },
+    },
+    replay: {
+      edges: edges.map((edge) => ({
+        startUs: startUs + edge.start_us,
+        endUs: startUs + edge.end_us,
+        distanceM: edge.meters,
+      })),
+    },
     ...overrides,
   };
 }
 
-Deno.test("walking with sustained platform steps and server GPS can earn Valid", () => {
+Deno.test("fully aligned walking distance can earn Valid; stationary time is not duration credit", () => {
   const verdict = assessAchievementEligibility(caseInput());
   assertEquals(verdict.status, "valid");
-  assertEquals(verdict.reasons, ["outdoor_steps_and_gps_supported"]);
+  assertEquals(verdict.reasons, ["outdoor_recorded_gps_edges_fully_aligned"]);
   assertEquals(verdict.evidence.observed_cadence_spm, 110);
+  assertEquals(verdict.evidence.credit_contract, {
+    version: 1,
+    distance: true,
+    duration: false,
+    steps: true,
+    calories: false,
+    workout: true,
+    personal_records: false,
+    distance_km: 0.22,
+    duration_sec: null,
+    steps_count: 220,
+    calories_kcal: null,
+  });
 });
 
-Deno.test("indoor walking can qualify through platform steps without GPS", () => {
+Deno.test("indoor platform steps do not verify recorded distance", () => {
   const verdict = assessAchievementEligibility(caseInput({
     mode: "indoor",
     rawGpsCount: 0,
+    rawGpsExpectedCount: 0,
     segments: [],
   }));
-  assertEquals(verdict.status, "valid");
-  assertEquals(verdict.evidence.assurance, "platform_step_proxy");
+  assertEquals(verdict.status, "unverified");
+  assertEquals(verdict.reasons, ["indoor_distance_evidence_unavailable"]);
 });
 
-Deno.test("indoor running requires vigorous continuous steps", () => {
+Deno.test("indoor running cadence is not independently verified distance", () => {
   const verdict = assessAchievementEligibility(caseInput({
     mode: "indoor",
     activityType: "running",
     rawGpsCount: 0,
+    rawGpsExpectedCount: 0,
     segments: [],
     rawSteps: [{
       interval_start: start,
@@ -65,7 +119,8 @@ Deno.test("indoor running requires vigorous continuous steps", () => {
       device_source: "iosCoreMotion",
     }],
   }));
-  assertEquals(verdict.status, "valid");
+  assertEquals(verdict.status, "unverified");
+  assertEquals(verdict.reasons, ["indoor_distance_evidence_unavailable"]);
 });
 
 Deno.test("vigorous walking cadence alone cannot authorize a Running workout", () => {
@@ -73,6 +128,7 @@ Deno.test("vigorous walking cadence alone cannot authorize a Running workout", (
     mode: "indoor",
     activityType: "running",
     rawGpsCount: 0,
+    rawGpsExpectedCount: 0,
     segments: [],
     rawSteps: [{
       interval_start: start,
