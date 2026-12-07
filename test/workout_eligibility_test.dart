@@ -65,6 +65,17 @@ void main() {
     expect(quickAdded.distanceKm, 14.389);
   });
 
+  test('new save cannot retain an embedded authoritative valid verdict', () {
+    final forged = workout(
+      decision: {'version': 1, 'authority': 'server', 'status': 'valid'},
+    );
+    final saved = WorkoutEligibility.ensurePending(forged);
+    expect(WorkoutEligibility.status(saved), WorkoutEligibilityStatus.pending);
+    expect(saved.distanceKm, forged.distanceKm);
+    expect(saved.steps, forged.steps);
+    expect(WorkoutEligibility.countsTowardFitness(saved), isFalse);
+  });
+
   test('invalid or malformed versioned decisions fail closed', () {
     expect(
       WorkoutEligibility.statusFromMetadata(

@@ -10,11 +10,27 @@ enum WorkoutEligibilityStatus { pending, valid, unverified, invalid, legacy }
 class WorkoutEligibility {
   const WorkoutEligibility._();
 
-  /// Every newly saved workout must carry a pending decision, including quick
-  /// adds that bypass the sensor finalizer. Existing legacy history is read as-is.
+  /// Every newly saved workout starts pending, even when client metadata contains
+  /// a forged server verdict. Existing legacy history is read separately.
   static WorkoutSession ensurePending(WorkoutSession workout) {
     final data = ScientificResultMetadata.decode(workout.routeMatchMetricsJson);
-    if (data['achievement_eligibility'] is Map) return workout;
+    final current = data['achievement_eligibility'];
+    if (current is Map &&
+        current['version'] == 1 &&
+        current['status'] == 'pending' &&
+        current['authority'] == 'client') {
+      return workout;
+    }
+    final clientSummary = data['client_research_summary'];
+    if (clientSummary is Map) {
+      final sanitized = Map<String, dynamic>.from(clientSummary);
+      final audit = sanitized['audit'];
+      if (audit is Map) {
+        sanitized['audit'] = Map<String, dynamic>.from(audit)
+          ..remove('achievement_eligibility');
+      }
+      data['client_research_summary'] = sanitized;
+    }
     return workout.copyWith(
       routeMatchMetricsJson: jsonEncode({
         ...data,

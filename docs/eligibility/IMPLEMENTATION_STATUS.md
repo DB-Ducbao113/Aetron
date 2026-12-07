@@ -70,6 +70,9 @@ eligibility is Pending; missing observations may later produce Unverified.
   and archived research audits. Without a dedicated server status field, a
   forged embedded `server/valid` claim is read as Pending. Existing historical
   records without embedded claims remain under the explicit legacy policy.
+- New workout persistence now also replaces an embedded forged `server/valid`
+  decision with client Pending before local save, preserving the measurements.
+  A focused regression test covers this input boundary.
 - Targeted `flutter test` covered 15 tests across eligibility, goals and
   achievements. `dart analyze` on both changed implementation units passed.
 
@@ -78,6 +81,9 @@ eligibility is Pending; missing observations may later produce Unverified.
   reversal, and a motorcycle-like fixture. These are synthetic policy tests.
 - Existing achievement, personal-record, goal, summary and details regression
   tests passed (146 tests across six selected files including the policy suite).
+- Latest focused run: 22 tests passed across eligibility, achievement evaluation,
+  user goal lifecycle and weekly distance goal; `dart analyze` of the modified
+  eligibility service and test returned no issues.
 - PostgreSQL migration and Edge Function behavior have not been tested against
   a local Supabase instance or deployed. No production migration was applied.
 - No real-device baseline/candidate classification study was performed.
