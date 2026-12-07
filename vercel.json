@@ -1,9 +1,0 @@
-{
-  "outputDirectory": "build/web",
-  "rewrites": [
-    { "source": "/app", "destination": "/index.html" },
-    { "source": "/app/", "destination": "/index.html" },
-    { "source": "/terms", "destination": "/terms.html" },
-    { "source": "/terms/", "destination": "/terms.html" }
-  ]
-}
