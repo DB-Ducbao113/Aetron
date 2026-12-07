@@ -97,7 +97,13 @@ const bool kEnableGpsQualityGateShadowMode =
 /// Injected dynamically via --dart-define=GIT_COMMIT_SHA=... during build.
 const String kGitRevision = String.fromEnvironment(
   'GIT_COMMIT_SHA',
-  defaultValue: 'experiment/ekf4-field-recording',
+  defaultValue: 'unreported',
+);
+
+// Branch identity is build metadata, not an inference from the GPS algorithm.
+const String kGitBranch = String.fromEnvironment(
+  'GIT_BRANCH',
+  defaultValue: 'unreported',
 );
 
 /// Enables bypassing authentication in debug mode for UI previews and captures.
@@ -109,5 +115,5 @@ const bool kDebugBypassAuth =
 /// Injected dynamically via --dart-define=FLOWFIT_SOURCE_FINGERPRINT=... during build.
 const String kSourceFingerprint = String.fromEnvironment(
   'FLOWFIT_SOURCE_FINGERPRINT',
-  defaultValue: 'experiment/ekf4-field-recording',
+  defaultValue: 'unreported',
 );

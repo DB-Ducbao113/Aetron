@@ -442,7 +442,7 @@ class WorkoutSessionFinalizer {
       'lap_split_conservation_status': lapConservationStatus,
       'gps_algorithm': gpsAlgorithm,
       'dbscan_enabled': false,
-      'filter_branch': 'experiment/ekf4-field-recording',
+      'filter_branch': kGitBranch,
       'source_revision': kGitRevision,
       'source_fingerprint': kSourceFingerprint,
       'distance_selection_policy': distanceSelectionPolicy,

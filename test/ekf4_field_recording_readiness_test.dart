@@ -552,15 +552,30 @@ void main() {
                 as Map<String, dynamic>;
         expect(metrics['gps_algorithm'], 'ekf_4state');
         expect(metrics['dbscan_enabled'], isFalse);
-        expect(metrics['filter_branch'], 'experiment/ekf4-field-recording');
-        expect(metrics['source_revision'], isNotEmpty);
-        expect(metrics['source_fingerprint'], isNotEmpty);
+        expect(
+          metrics['filter_branch'],
+          const String.fromEnvironment(
+            'GIT_BRANCH',
+            defaultValue: 'unreported',
+          ),
+        );
+        expect(
+          metrics['source_revision'],
+          const String.fromEnvironment(
+            'GIT_COMMIT_SHA',
+            defaultValue: 'unreported',
+          ),
+        );
+        expect(
+          metrics['source_fingerprint'],
+          const String.fromEnvironment(
+            'FLOWFIT_SOURCE_FINGERPRINT',
+            defaultValue: 'unreported',
+          ),
+        );
         expect(metrics['filtered_route_distance_km'], closeTo(0.03, 0.005));
         expect(metrics['raw_valid_distance_km'], closeTo(0.03, 0.005));
-        expect(
-          metrics['distance_selection_policy'],
-          'recorded_gps_distance',
-        );
+        expect(metrics['distance_selection_policy'], 'recorded_gps_distance');
         expect(metrics['raw_gps_fix_count'], 11);
         expect(metrics['live_distance_km'], closeTo(0.03, 0.005));
         expect(
