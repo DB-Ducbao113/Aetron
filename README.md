@@ -1,6 +1,6 @@
 # Aetron
 
-Phát triển ứng dụng trên dev; xem [cấu trúc nhánh](REPOSITORY_LAYOUT.md), [kiến trúc đã khóa](docs/research/FINAL_TRACKING_ARCHITECTURE.md) và [luận văn](https://github.com/DB-Ducbao113/Aetron/tree/report/thesis/docs/thesis). Physical Field Evaluation: **NOT_TESTED**.
+Phát triển ứng dụng trên dev theo [AGENTS.md](AGENTS.md); xem [cấu trúc nhánh](REPOSITORY_LAYOUT.md), [kiến trúc đã khóa](https://github.com/DB-Ducbao113/Aetron/blob/84a1c67614e8a79ffaa8c2cd6ad94b548379f58d/docs/research/FINAL_TRACKING_ARCHITECTURE.md) và [luận văn](https://github.com/DB-Ducbao113/Aetron/tree/report/thesis/docs/thesis). Physical Field Evaluation: **NOT_TESTED**.
 
 Ứng dụng Flutter cho Android và iOS để ghi buổi đi bộ, chạy và đạp xe. Aetron dùng GPS và cảm biến bước chân để ghi buổi tập, lưu kết quả trên máy và đồng bộ lên Supabase.
 
@@ -33,7 +33,7 @@ deno test --allow-env supabase/functions
 | [lib/](lib/) | App Flutter, Riverpod, lưu cục bộ với Isar và SQLite |
 | [backend/](backend/) | Supabase Edge Functions, migrations và [kiểm thử cục bộ](backend/tests/README.md) |
 | [test/](test/) và [tooling/benchmark/](tooling/benchmark/) | Kiểm thử app và mã chạy lại benchmark |
-| [docs/](docs/) | Tài liệu kiến trúc và các fixture cần thiết |
+| [docs/](docs/) | Fixture và dữ liệu máy đọc phục vụ test/tooling |
 
 ## Nghiên cứu và báo cáo
 
