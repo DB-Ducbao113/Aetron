@@ -77,6 +77,13 @@ jobs:
       - name: Apply database migrations
         working-directory: backend
         run: npx --yes supabase@2.120.0 db push --linked --include-all --skip-vault
+      - name: Verify raw tracking schema before deploying worker code
+        working-directory: backend
+        run: |
+          set -euo pipefail
+          npx --yes supabase@2.120.0 db query --linked -o json \
+            --file ../tooling/verification/raw_tracking_contract/schema.sql > /tmp/aetron-raw-schema.json
+          node ../tooling/verification/raw_tracking_contract/check.mjs /tmp/aetron-raw-schema.json
       - name: Deploy Edge Functions
         working-directory: backend
         run: npx --yes supabase@2.120.0 functions deploy --project-ref "$SUPABASE_PROJECT_REF"
