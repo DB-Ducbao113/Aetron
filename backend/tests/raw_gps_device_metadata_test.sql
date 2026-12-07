@@ -39,6 +39,7 @@ do $$ begin
 end $$;
 
 \ir ../supabase/migrations/202612070001_raw_gps_device_metadata.sql
+\ir ../supabase/migrations/202612070004_raw_gps_identity_ack.sql
 -- Re-running the additive migration preserves data and audit view grants.
 \ir ../supabase/migrations/202612070001_raw_gps_device_metadata.sql
 grant select, insert on public.raw_gps_points to authenticated;

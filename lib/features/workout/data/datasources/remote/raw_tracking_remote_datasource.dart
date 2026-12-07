@@ -151,6 +151,44 @@ class RawTrackingRemoteDataSource {
 
       try {
         requireOwner();
+        if (timestampColumn == 'timestamp') {
+          // PostgREST's JSON float output need not round-trip the stored
+          // binary64 bits. Compare the submitted identities in PostgreSQL
+          // and acknowledge only the exact input ordinals returned under RLS.
+          await _supabase
+              .from(table)
+              .upsert(chunk, onConflict: onConflict, ignoreDuplicates: true)
+              .timeout(_kRawTrackingRequestTimeout);
+          requireOwner();
+          final matches = await _supabase
+              .rpc(
+                'verify_raw_gps_identities',
+                params: {
+                  'p_workout_id': workoutId,
+                  'p_identities': [
+                    for (final row in chunk)
+                      {
+                        'timestamp': row['timestamp'],
+                        'latitude': row['latitude'],
+                        'longitude': row['longitude'],
+                      },
+                  ],
+                },
+              )
+              .timeout(_kRawTrackingRequestTimeout);
+          requireOwner();
+          final ordinals = (matches as List)
+              .map((row) => (row as Map)['ordinal'])
+              .toSet();
+          if (ordinals.length != chunk.length ||
+              !List.generate(
+                chunk.length,
+                (index) => index + 1,
+              ).every(ordinals.contains)) {
+            throw StateError('Raw GPS identity acknowledgement incomplete');
+          }
+          continue;
+        }
         final inserted = await _supabase
             .from(table)
             .upsert(chunk, onConflict: onConflict, ignoreDuplicates: true)

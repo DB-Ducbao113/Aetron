@@ -83,64 +83,71 @@ void main() {
   }
 
   test(
-    'new GPS rows acknowledge exact returned keys and preserve metadata',
+    'new GPS rows require server-side exact identity verification',
     () async {
       final point = _gps();
       var requests = 0;
       configure((request) async {
         requests++;
         expect(request.method, 'POST');
+        if (request.url.path.endsWith('/rpc/verify_raw_gps_identities')) {
+          final body = jsonDecode(request.body) as Map;
+          expect(body['p_workout_id'], point.workoutId);
+          expect(body['p_identities'], [
+            {
+              'timestamp': point.timestamp.toIso8601String(),
+              'latitude': point.latitude,
+              'longitude': point.longitude,
+            },
+          ]);
+          return _json([
+            {'ordinal': 1},
+          ]);
+        }
         expect(
           request.url.queryParameters['on_conflict'],
           'workout_id,timestamp,latitude,longitude',
         );
         expect((jsonDecode(request.body) as List).single, point.toJson());
-        expect(request.headers['prefer'], contains('return=representation'));
-        return _json([point.toJson()], 201);
+        return _json([], 201);
       });
       await remote.saveRawGpsPoints([point]);
-      expect(requests, 1);
+      expect(requests, 2);
     },
   );
 
   test('idempotent duplicate is confirmed by exact persisted key', () async {
     final point = _gps();
-    final persisted = {
-      ...point.toJson(),
-      'timestamp': '2026-12-07T16:00:00.123456+07:00',
-    };
     final methods = <String>[];
     configure((request) async {
-      methods.add(request.method);
-      if (request.method == 'POST') return _json([], 201);
-      expect(request.url.queryParameters['workout_id'], 'eq.workout-a');
-      expect(request.url.queryParameters['timestamp'], contains('123456'));
-      return _json([persisted]);
+      methods.add(request.url.path.split('/').last);
+      if (request.url.path.endsWith('/raw_gps_points')) return _json([], 201);
+      expect((jsonDecode(request.body)['p_identities'] as List).length, 2);
+      return _json([
+        {'ordinal': 1},
+        {'ordinal': 2},
+      ]);
     });
     await remote.saveRawGpsPoints([point, point]);
-    expect(methods, ['POST', 'GET']);
+    expect(methods, ['raw_gps_points', 'verify_raw_gps_identities']);
   });
 
-  test(
-    'same row count with different coordinate or microsecond is not an ack',
-    () async {
-      final point = _gps();
-      for (final wrong in [
-        _gps(lat: point.latitude + 0.000000000001),
-        _gps(timestamp: _timestamp.add(const Duration(microseconds: 1))),
-        _gps(workoutId: 'workout-b'),
-      ]) {
-        configure(
-          (request) async =>
-              _json([wrong.toJson()], request.method == 'POST' ? 201 : 200),
-        );
-        await expectLater(
-          remote.saveRawGpsPoints([point]),
-          throwsA(isA<StateError>()),
-        );
-      }
-    },
-  );
+  test('wrong or missing input ordinal is not an ack', () async {
+    final point = _gps();
+    for (final wrong in [0, 2, -1]) {
+      configure(
+        (request) async => request.url.path.endsWith('/raw_gps_points')
+            ? _json([], 201)
+            : _json([
+                {'ordinal': wrong},
+              ]),
+      );
+      await expectLater(
+        remote.saveRawGpsPoints([point]),
+        throwsA(isA<StateError>()),
+      );
+    }
+  });
 
   test(
     'successful empty response with no persisted row fails closed',
@@ -193,14 +200,16 @@ void main() {
       final point = _gps();
       var inserted = false;
       configure((request) async {
-        if (request.method == 'POST') {
+        if (request.url.path.endsWith('/raw_gps_points')) {
           if (!inserted) {
             inserted = true;
             throw TimeoutException('Injected lost response after commit');
           }
           return _json([], 201);
         }
-        return _json([point.toJson()]);
+        return _json([
+          {'ordinal': 1},
+        ]);
       });
       await expectLater(remote.saveRawGpsPoints([point]), throwsA(anything));
       await remote.saveRawGpsPoints([point]);
