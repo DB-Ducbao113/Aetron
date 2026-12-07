@@ -124,6 +124,57 @@ void main() {
         ];
   final output = Platform.environment['AETRON_WP12_RECORD_OUTPUT'];
 
+  testWidgets(
+    'P02 rejection and recovery cannot credit predicted GPS distance',
+    (tester) async {
+      final wallStart = tester.binding.clock.now();
+      Duration elapsed() => tester.binding.clock.now().difference(wallStart);
+      DateTime now() => origin.add(elapsed());
+      final result = await _replay(
+        tester,
+        {
+          'id': 'refinement-p02-rejection',
+          'mode': 'Cycling',
+          'events': [
+            {'kind': 'start_gps', 'receipt_ms': 0},
+            for (final (i, lat, lon) in [
+              (0, 10.0, 106.0),
+              (1, 10.00018, 106.0),
+              (2, 10.00018, 106.00018),
+              (3, 10.00018, 106.00036),
+              (4, 10.00018, 106.00054),
+            ])
+              {
+                'kind': 'gps',
+                'receipt_ms': 100 + i * 1000,
+                'capture_ms': 100 + i * 1000,
+                'lat': lat,
+                'lon': lon,
+                'hacc_m': 1.0,
+                'speed_ms': 20.0,
+              },
+            {'kind': 'stop', 'receipt_ms': 5000},
+          ],
+        },
+        origin,
+        defaults,
+        now,
+        elapsed,
+      );
+      final observations = (result['observations'] as List).cast<_Row>();
+      _Row at(int ms) => observations.singleWhere((r) => r['receipt_ms'] == ms);
+      expect(at(1100)['distance_m'], greaterThan(0));
+      expect(at(2100)['distance_m'], at(1100)['distance_m']);
+      expect(at(2100)['source'], 'unavailable');
+      expect(at(3100)['distance_m'], at(2100)['distance_m']);
+      expect(
+        at(4100)['distance_m'],
+        greaterThan(at(3100)['distance_m'] as num),
+      );
+      expect(at(5000)['distance_m'], at(4100)['distance_m']);
+    },
+  );
+
   test('approved Record replay fixture identity', () {
     expect(sha256.convert(bytes).toString(), expectedDigest);
     expect(

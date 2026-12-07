@@ -101,12 +101,11 @@ void main() {
         gpsGapDurationSec: 0.0,
       );
 
-      // P02 rejects the 40m spike measurement; EKF state remains at predicted forward position
-      // Lateral distance from step2Point is roughly expected movement (~4m), NOT 40m
-      const distance = Distance();
-      final distFromPred = distance.distance(u2.smoothedPoint, u3.smoothedPoint);
-      expect(distFromPred, lessThan(8.0));
-      expect(distFromPred, greaterThan(1.0));
+      // The EKF can predict internally, but an unmeasured prediction must not
+      // become display geometry or a distance contribution.
+      expect(u3.isMeasurementApplied, isFalse);
+      expect(u3.shouldAppendRoutePoint, isFalse);
+      expect(u3.smoothedPoint, u2.smoothedPoint);
     });
 
     test('Shadow Mode computes correction diagnostic quality without altering smoothed coordinates', () {

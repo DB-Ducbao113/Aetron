@@ -24,6 +24,9 @@ class GpsSmoothingUpdate {
   final double? speedDistanceMeters;
   final double? filteredSpeedMs;
 
+  /// False for a predict-only EKF result; it cannot support GPS distance.
+  final bool isMeasurementApplied;
+
   const GpsSmoothingUpdate({
     required this.smoothedPoint,
     required this.shouldAppendRoutePoint,
@@ -31,6 +34,7 @@ class GpsSmoothingUpdate {
     required this.confidence,
     this.speedDistanceMeters,
     this.filteredSpeedMs,
+    this.isMeasurementApplied = true,
   });
 }
 
@@ -154,9 +158,11 @@ class GpsSmoothingService {
       return GpsSmoothingService();
     }
     if (!useDecemberBaseline &&
-        const ['walking', 'running', 'cycling'].contains(
-          activityType.toLowerCase(),
-        )) {
+        const [
+          'walking',
+          'running',
+          'cycling',
+        ].contains(activityType.toLowerCase())) {
       return GpsSmoothingService(
         algorithm: GpsFilterAlgorithm.ekf4State,
         enableGnssCorrection: true,
@@ -258,7 +264,7 @@ class GpsSmoothingService {
                   : timeDeltaSec > 0 && acceptedDelta / timeDeltaSec <= 0.8)
             : (speedMs <= 0.8 || timeDeltaSec >= 1.0));
 
-    final smoothedPoint = _smoothPoint(
+    final filtered = _smoothPoint(
       acceptedPoint: acceptedPoint,
       previousAcceptedPoint: previousAcceptedPoint,
       previousSmoothedPoint: previousSmoothedPoint,
@@ -276,19 +282,24 @@ class GpsSmoothingService {
       resetAnchor: resetAnchor,
       researchMotion: researchMotion,
     );
+    // A predict-only EKF state is not a measured route or distance sample.
+    final smoothedPoint = filtered.isMeasurementApplied
+        ? filtered.point
+        : previousSmoothedPoint ?? acceptedPoint;
 
     final appendThreshold = _minAppendDistanceMeters(activityType);
     final routeDelta = lastSmoothedRoutePoint == null
         ? double.infinity
         : _gpsDistance.distance(lastSmoothedRoutePoint, smoothedPoint);
     final shouldAppendRoutePoint =
-        usesSelectedDistance ||
-        resetAnchor ||
-        gpsGapDurationSec > kGpsGapThresholdSec ||
-        lastSmoothedRoutePoint == null ||
-        (!isStationary &&
-            routeDelta >= appendThreshold &&
-            confidence != GpsConfidence.low);
+        filtered.isMeasurementApplied &&
+        (usesSelectedDistance ||
+            resetAnchor ||
+            gpsGapDurationSec > kGpsGapThresholdSec ||
+            lastSmoothedRoutePoint == null ||
+            (!isStationary &&
+                routeDelta >= appendThreshold &&
+                confidence != GpsConfidence.low));
 
     final speedDistance =
         algorithm == GpsFilterAlgorithm.adaptiveIirSpeed &&
@@ -305,6 +316,7 @@ class GpsSmoothingService {
       isStationary: isStationary,
       confidence: confidence,
       speedDistanceMeters: speedDistance,
+      isMeasurementApplied: filtered.isMeasurementApplied,
     );
   }
 
@@ -323,7 +335,7 @@ class GpsSmoothingService {
     return GpsConfidence.high;
   }
 
-  LatLng _smoothPoint({
+  ({LatLng point, bool isMeasurementApplied}) _smoothPoint({
     required LatLng acceptedPoint,
     required LatLng? previousAcceptedPoint,
     required LatLng? previousSmoothedPoint,
@@ -353,14 +365,17 @@ class GpsSmoothingService {
           gpsGapDurationSec == 0) {
         _walking.update(previousAcceptedPoint, accuracyMeters, 0);
       }
-      return _walking.update(acceptedPoint, accuracyMeters, timeDeltaSec);
+      return (
+        point: _walking.update(acceptedPoint, accuracyMeters, timeDeltaSec),
+        isMeasurementApplied: true,
+      );
     }
     if (algorithm == GpsFilterAlgorithm.adaptiveIirSpeed ||
         algorithm == GpsFilterAlgorithm.bicycleCausal) {
       if (resetAnchor || gpsGapDurationSec > 0) _running.anchor(speedMs);
       // Running filters speed, never latitude/longitude. Cycling retains the
       // admitted raw geometry; the offline Gaussian smoother is not causal.
-      return acceptedPoint;
+      return (point: acceptedPoint, isMeasurementApplied: true);
     }
     final validHeading =
         sensorHeadingDeg != null &&
@@ -399,12 +414,12 @@ class GpsSmoothingService {
           initialHeadingDeg: researchMotion ? validHeading : null,
         );
       }
-      return acceptedPoint;
+      return (point: acceptedPoint, isMeasurementApplied: true);
     }
 
     if (algorithm == GpsFilterAlgorithm.oneEuro) {
       if (!timeDeltaSec.isFinite || timeDeltaSec <= 0) {
-        return previousSmoothedPoint;
+        return (point: previousSmoothedPoint, isMeasurementApplied: true);
       }
       if (!_oneEuroAnchored) {
         _oneEuro.update(
@@ -416,29 +431,38 @@ class GpsSmoothingService {
       _oneEuroTime = _oneEuroTime.add(
         Duration(microseconds: (timeDeltaSec * 1e6).round()),
       );
-      return _oneEuro.update(acceptedPoint, _oneEuroTime) ??
-          previousSmoothedPoint;
+      final point = _oneEuro.update(acceptedPoint, _oneEuroTime);
+      return (
+        point: point ?? previousSmoothedPoint,
+        isMeasurementApplied: true,
+      );
     }
 
     if (algorithm == GpsFilterAlgorithm.traceletCv) {
       // Preserve reference filtering with the actual interval between fixes.
       // No previously tuned EKF/AEKF or fixed-alpha coefficients enter here.
       _traceletTimestampMs += (timeDeltaSec * 1000).round();
-      return _traceletCv.update(
-        point: acceptedPoint,
-        accuracyMeters: accuracyMeters,
-        timestampMs: _traceletTimestampMs,
+      return (
+        point: _traceletCv.update(
+          point: acceptedPoint,
+          accuracyMeters: accuracyMeters,
+          timestampMs: _traceletTimestampMs,
+        ),
+        isMeasurementApplied: true,
       );
     }
 
     final freezeMarker =
         isStationary && acceptedDelta < _stationaryFreezeMeters(activityType);
     if (freezeMarker && !researchMotion) {
-      return previousSmoothedPoint;
+      return (point: previousSmoothedPoint, isMeasurementApplied: true);
     }
 
     if (algorithm == GpsFilterAlgorithm.acceptedGnss) {
-      return freezeMarker ? previousSmoothedPoint : acceptedPoint;
+      return (
+        point: freezeMarker ? previousSmoothedPoint : acceptedPoint,
+        isMeasurementApplied: true,
+      );
     }
     if (algorithm == GpsFilterAlgorithm.cartesianCv) {
       _cartesianTime = _cartesianTime.add(
@@ -449,16 +473,22 @@ class GpsSmoothingService {
         timestamp: _cartesianTime,
         accuracyMeters: accuracyMeters,
       );
-      return freezeMarker ? previousSmoothedPoint : estimate.position;
+      return (
+        point: freezeMarker ? previousSmoothedPoint : estimate.position,
+        isMeasurementApplied: true,
+      );
     }
 
     if (algorithm == GpsFilterAlgorithm.fixedAlpha) {
-      return _smoothPointFixedAlpha(
-        acceptedPoint: acceptedPoint,
-        previousAcceptedPoint: previousAcceptedPoint,
-        previousSmoothedPoint: previousSmoothedPoint,
-        confidence: confidence,
-        acceptedDelta: acceptedDelta,
+      return (
+        point: _smoothPointFixedAlpha(
+          acceptedPoint: acceptedPoint,
+          previousAcceptedPoint: previousAcceptedPoint,
+          previousSmoothedPoint: previousSmoothedPoint,
+          confidence: confidence,
+          acceptedDelta: acceptedDelta,
+        ),
+        isMeasurementApplied: true,
       );
     }
 
@@ -475,10 +505,13 @@ class GpsSmoothingService {
       acceptedDelta: acceptedDelta,
     );
     // Update filter time even while freezing the stationary display marker.
-    return freezeMarker ? previousSmoothedPoint : estimate;
+    return (
+      point: freezeMarker ? previousSmoothedPoint : estimate.position,
+      isMeasurementApplied: estimate.isMeasurementApplied,
+    );
   }
 
-  LatLng _smoothPointEkf({
+  EkfEstimate _smoothPointEkf({
     required LatLng acceptedPoint,
     required LatLng? previousAcceptedPoint,
     required double accuracyMeters,
@@ -514,7 +547,7 @@ class GpsSmoothingService {
         'NIS=${estimate.mahalanobisDistanceSq}',
       );
     }
-    return estimate.position;
+    return estimate;
   }
 
   LatLng _smoothPointFixedAlpha({

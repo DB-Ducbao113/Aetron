@@ -1700,20 +1700,15 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       detail: decision.skipReason ?? 'accepted',
     );
 
-    final gpsUsable =
-        (decision.type != TrackingGpsDecisionType.skip ||
-            decision.reason == GpsRejectReason.tinySegment) &&
-        (state.activityType.toLowerCase() != 'running' || position.speed >= 0);
-    _sourceArbiter.observeGps(
-      capturedAt: position.timestamp,
-      receivedAt: _clock.now(),
-      valid: gpsUsable,
-      strong:
-          gpsUsable &&
-          position.accuracy <=
-              _trackingEngine.getInitialFixAccuracy(state.activityType),
-    );
-    _reconcileDistanceSource();
+    // Moving fixes must also pass P02 before authorizing GPS ownership.
+    if (decision.type != TrackingGpsDecisionType.acceptRoute) {
+      _observeGpsMeasurement(
+        position,
+        valid:
+            decision.type != TrackingGpsDecisionType.skip ||
+            decision.reason == GpsRejectReason.tinySegment,
+      );
+    }
     if (decision.type != TrackingGpsDecisionType.skip &&
         state.recordingSource != 'gps') {
       return;
@@ -2283,6 +2278,22 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     return true;
   }
 
+  void _observeGpsMeasurement(Position position, {required bool valid}) {
+    final usable =
+        valid &&
+        (state.activityType.toLowerCase() != 'running' || position.speed >= 0);
+    _sourceArbiter.observeGps(
+      capturedAt: position.timestamp,
+      receivedAt: _clock.now(),
+      valid: usable,
+      strong:
+          usable &&
+          position.accuracy <=
+              _trackingEngine.getInitialFixAccuracy(state.activityType),
+    );
+    _reconcileDistanceSource();
+  }
+
   void _applyAcceptedGpsSegment({
     required Position position,
     required LatLng livePoint,
@@ -2343,6 +2354,26 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
           : null,
       resetAnchor: shouldBreakRouteForDisplay,
     );
+    _observeGpsMeasurement(
+      position,
+      valid: smoothingUpdate.isMeasurementApplied,
+    );
+    if (!smoothingUpdate.isMeasurementApplied) {
+      // Keep the rejected observation only in raw storage. The source change
+      // resets the filter; the next suitable capture must establish an anchor.
+      _shouldResetGpsAnchorOnResume = true;
+      _gpsSmoothingService.reset();
+      _motionAccounting.clearStationaryAnchor();
+      _stationaryDistanceFixAt = null;
+      _speedSamples.clear();
+      state = state.copyWith(
+        speedKmh: 0,
+        isGpsSignalWeak: true,
+        isStationaryByGps: false,
+      );
+      return;
+    }
+    if (state.recordingSource != 'gps') return;
     candidateSpeedKmh = smoothingUpdate.filteredSpeedMs == null
         ? candidateSpeedKmh
         : smoothingUpdate.filteredSpeedMs! * 3.6;
