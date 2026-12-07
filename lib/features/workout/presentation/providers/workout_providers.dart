@@ -30,7 +30,23 @@ class WorkoutList extends _$WorkoutList {
   bool _reconnectSyncInFlight = false;
   bool _disposed = false;
   int _remoteRequestGeneration = 0;
+  String? _observedOwnerId;
+  int _ownerEpoch = 0;
   Future<void> _cacheWriteBarrier = Future<void>.value();
+
+  // A→B→A is a new authentication lifecycle even though the final user ID
+  // matches the first one. Token renewal for the same user leaves this epoch
+  // unchanged, so queued local edits can still complete.
+  void _observeOwner(String? userId) {
+    if (_observedOwnerId == userId) return;
+    _observedOwnerId = userId;
+    ++_ownerEpoch;
+  }
+
+  bool _isOriginalOwnerSession(String? ownerId, int ownerEpoch) =>
+      !_disposed &&
+      _ownerEpoch == ownerEpoch &&
+      ref.read(currentUserIdProvider) == ownerId;
 
   /// Ignore obsolete remote responses, including responses from a previous
   /// owner or provider generation.
@@ -71,10 +87,14 @@ class WorkoutList extends _$WorkoutList {
       return _generateDebugWorkouts();
     }
     final user = ref.watch(currentUserIdProvider);
-    if (user == null) return const [];
-
+    _observeOwner(user);
+    ref.listen<String?>(currentUserIdProvider, (previous, next) {
+      _observeOwner(next);
+    });
     _disposed = false;
     ref.onDispose(() => _disposed = true);
+    if (user == null) return const [];
+
     ref.listen(appConnectionProvider, (previous, next) {
       if (previous?.valueOrNull == false && next.valueOrNull == true) {
         unawaited(_syncAfterReconnect());
@@ -396,20 +416,28 @@ class WorkoutList extends _$WorkoutList {
   /// Delete a workout
   Future<void> deleteWorkout(String workoutId) async {
     final ownerAtStart = ref.read(currentUserIdProvider);
+    if (ownerAtStart == null) return;
+    final ownerEpoch = _ownerEpoch;
     ++_remoteRequestGeneration;
     final repository = ref.read(workoutRepositoryProvider);
+    var deletionCommitted = false;
     await _serializeCacheOperation(() async {
+      // deleteSession resolves its owner when invoked. An A request queued
+      // behind a slow cache write must never execute under B or a re-login A.
+      if (!_isOriginalOwnerSession(ownerAtStart, ownerEpoch)) return;
       await repository.deleteSession(workoutId);
+      deletionCommitted = true;
       // Invalidate refreshes started *during* this mutation before the next
       // queued cache write is allowed to examine its request generation.
-      if (!_disposed && ref.read(currentUserIdProvider) == ownerAtStart) {
+      if (_isOriginalOwnerSession(ownerAtStart, ownerEpoch)) {
         ++_remoteRequestGeneration;
       }
     });
-    for (final pending in _pendingLocalSessionsByUser.values) {
-      pending.removeWhere((session) => session.id == workoutId);
-    }
-    if (!_disposed && ref.read(currentUserIdProvider) == ownerAtStart) {
+    if (!deletionCommitted) return;
+    _pendingLocalSessionsByUser[ownerAtStart]?.removeWhere(
+      (session) => session.id == workoutId,
+    );
+    if (_isOriginalOwnerSession(ownerAtStart, ownerEpoch)) {
       ref.invalidateSelf();
     }
   }
@@ -419,16 +447,21 @@ class WorkoutList extends _$WorkoutList {
     final user = ref.read(currentUserIdProvider);
     if (user == null) return;
 
+    final ownerEpoch = _ownerEpoch;
     ++_remoteRequestGeneration;
     final repository = ref.read(workoutRepositoryProvider);
+    var deletionCommitted = false;
     await _serializeCacheOperation(() async {
+      if (!_isOriginalOwnerSession(user, ownerEpoch)) return;
       await repository.deleteAllSessions(user);
-      if (!_disposed && ref.read(currentUserIdProvider) == user) {
+      deletionCommitted = true;
+      if (_isOriginalOwnerSession(user, ownerEpoch)) {
         ++_remoteRequestGeneration;
       }
     });
+    if (!deletionCommitted) return;
     _pendingLocalSessionsByUser.remove(user);
-    if (!_disposed && ref.read(currentUserIdProvider) == user) {
+    if (_isOriginalOwnerSession(user, ownerEpoch)) {
       ref.invalidateSelf();
     }
   }
@@ -436,6 +469,10 @@ class WorkoutList extends _$WorkoutList {
   /// Save a completed workout session verbatim
   Future<void> saveSession(WorkoutSession session) async {
     final ownerAtStart = ref.read(currentUserIdProvider);
+    final ownerEpoch = _ownerEpoch;
+    if (ownerAtStart != null && session.userId != ownerAtStart) {
+      throw StateError('Workout save requires the active account');
+    }
     ++_remoteRequestGeneration;
     final repository = ref.read(workoutRepositoryProvider);
     bool savedRemotely = false;
@@ -446,12 +483,15 @@ class WorkoutList extends _$WorkoutList {
       debugPrint('[WorkoutList] saveSession remote failed: $e');
     }
     await _serializeCacheOperation(() async {
+      if (!_isOriginalOwnerSession(ownerAtStart, ownerEpoch)) {
+        throw StateError('Workout save account changed before local cache');
+      }
       await repository.cacheSessionLocal(session, isSynced: savedRemotely);
-      if (!_disposed && ref.read(currentUserIdProvider) == ownerAtStart) {
+      if (_isOriginalOwnerSession(ownerAtStart, ownerEpoch)) {
         ++_remoteRequestGeneration;
       }
     });
-    if (!_disposed && ref.read(currentUserIdProvider) == ownerAtStart) {
+    if (_isOriginalOwnerSession(ownerAtStart, ownerEpoch)) {
       ref.invalidateSelf();
     }
   }

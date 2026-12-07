@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final _selectedOwnerProvider = StateProvider<String>((ref) => 'qa-only-owner');
+final _tokenRefreshEpochProvider = StateProvider<int>((ref) => 0);
 
 /// A deliberately isolated repository: each fetch is completed manually so
 /// stale network replies can arrive after newer requests in a fixed order.
@@ -19,6 +20,10 @@ class _OrderedRepository implements WorkoutRepository {
   final cacheWriteStarts = <List<String>>[];
   final localReads = <String>[];
   final localByOwner = <String, List<WorkoutSession>>{};
+  final deletionOwners = <String?>[];
+  final deleteAllOwners = <String>[];
+  final localSaveOwners = <String?>[];
+  String? Function()? currentOwner;
   String? blockedCacheSessionId;
   Completer<void>? cacheWriteGate;
   Completer<void>? deleteGate;
@@ -53,6 +58,7 @@ class _OrderedRepository implements WorkoutRepository {
     WorkoutSession session, {
     bool isSynced = false,
   }) async {
+    localSaveOwners.add(currentOwner?.call());
     final owned = localByOwner.putIfAbsent(session.userId, () => []);
     owned.removeWhere((s) => s.id == session.id);
     owned.add(session);
@@ -79,6 +85,7 @@ class _OrderedRepository implements WorkoutRepository {
 
   @override
   Future<void> deleteSession(String sessionId) async {
+    deletionOwners.add(currentOwner?.call());
     await deleteGate?.future;
     for (final sessions in localByOwner.values) {
       sessions.removeWhere((s) => s.id == sessionId);
@@ -87,6 +94,7 @@ class _OrderedRepository implements WorkoutRepository {
 
   @override
   Future<void> deleteAllSessions(String userId) async {
+    deleteAllOwners.add(userId);
     localByOwner[userId] = [];
   }
 }
@@ -504,4 +512,305 @@ void main() {
       expect(repo.fetches, hasLength(2));
     },
   );
+
+  test('queued A delete must not execute as B after owner switch', () async {
+    final repo = _OrderedRepository()
+      ..blockedCacheSessionId = 'old-cache'
+      ..cacheWriteGate = Completer<void>();
+    final container = ProviderContainer(
+      overrides: [
+        currentUserIdProvider.overrideWith(
+          (ref) => ref.watch(_selectedOwnerProvider),
+        ),
+        workoutRepositoryProvider.overrideWithValue(repo),
+      ],
+    );
+    repo.currentOwner = () => container.read(currentUserIdProvider);
+    addTearDown(container.dispose);
+    final keepAlive = container.listen(workoutListProvider, (_, _) {});
+    addTearDown(keepAlive.close);
+
+    await container.read(workoutListProvider.future);
+    await _drain();
+    repo.fetches[0].complete([_workout('old-cache')]);
+    await _drain();
+    expect(repo.cacheWriteStarts, [
+      ['old-cache'],
+    ]);
+    final staleDelete = container
+        .read(workoutListProvider.notifier)
+        .deleteWorkout('shared-id');
+    repo.localByOwner['other-owner'] = [
+      _workout('shared-id', owner: 'other-owner'),
+    ];
+    container.read(_selectedOwnerProvider.notifier).state = 'other-owner';
+    await container.read(workoutListProvider.future);
+    await _drain();
+    final notifier = container.read(workoutListProvider.notifier);
+    notifier.insertLocalSession(_workout('shared-id', owner: 'other-owner'));
+
+    repo.cacheWriteGate!.complete();
+    await staleDelete;
+    await _drain();
+    expect(
+      repo.deletionOwners,
+      isEmpty,
+      reason: 'A queued delete cannot resolve a B-owned repository call',
+    );
+    expect(repo.localByOwner['other-owner']!.map((s) => s.id), ['shared-id']);
+    expect(
+      container.read(workoutListProvider).requireValue.map((s) => s.id),
+      contains('shared-id'),
+      reason: 'A pending delete cannot clear B optimistic entries',
+    );
+  });
+
+  test('queued A delete must not execute after A to B to A', () async {
+    final repo = _OrderedRepository()
+      ..blockedCacheSessionId = 'old-cache'
+      ..cacheWriteGate = Completer<void>();
+    final container = ProviderContainer(
+      overrides: [
+        currentUserIdProvider.overrideWith(
+          (ref) => ref.watch(_selectedOwnerProvider),
+        ),
+        workoutRepositoryProvider.overrideWithValue(repo),
+      ],
+    );
+    repo.currentOwner = () => container.read(currentUserIdProvider);
+    addTearDown(container.dispose);
+    final keepAlive = container.listen(workoutListProvider, (_, _) {});
+    addTearDown(keepAlive.close);
+    await container.read(workoutListProvider.future);
+    await _drain();
+    repo.fetches[0].complete([_workout('old-cache')]);
+    await _drain();
+
+    final staleDelete = container
+        .read(workoutListProvider.notifier)
+        .deleteWorkout('do-not-delete');
+    container.read(_selectedOwnerProvider.notifier).state = 'other-owner';
+    await container.read(workoutListProvider.future);
+    container.read(_selectedOwnerProvider.notifier).state = 'qa-only-owner';
+    await container.read(workoutListProvider.future);
+
+    repo.cacheWriteGate!.complete();
+    await staleDelete;
+    expect(
+      repo.deletionOwners,
+      isEmpty,
+      reason: 'Reauthenticated A is a distinct session lifecycle',
+    );
+  });
+
+  test('same-owner token refresh does not cancel queued deletion', () async {
+    final repo = _OrderedRepository()
+      ..blockedCacheSessionId = 'old-cache'
+      ..cacheWriteGate = Completer<void>();
+    final container = ProviderContainer(
+      overrides: [
+        currentUserIdProvider.overrideWith((ref) {
+          ref.watch(_tokenRefreshEpochProvider);
+          return ref.watch(_selectedOwnerProvider);
+        }),
+        workoutRepositoryProvider.overrideWithValue(repo),
+      ],
+    );
+    repo.currentOwner = () => container.read(currentUserIdProvider);
+    addTearDown(container.dispose);
+    final keepAlive = container.listen(workoutListProvider, (_, _) {});
+    addTearDown(keepAlive.close);
+    await container.read(workoutListProvider.future);
+    await _drain();
+    repo.fetches[0].complete([_workout('old-cache')]);
+    await _drain();
+
+    final deletion = container
+        .read(workoutListProvider.notifier)
+        .deleteWorkout('same-owner');
+    container.read(_tokenRefreshEpochProvider.notifier).state++;
+    await container.read(workoutListProvider.future);
+    repo.cacheWriteGate!.complete();
+    await deletion;
+    expect(repo.deletionOwners, ['qa-only-owner']);
+  });
+
+  test('committed A deletion cannot discard B optimistic session', () async {
+    final repo = _OrderedRepository()..deleteGate = Completer<void>();
+    final container = ProviderContainer(
+      overrides: [
+        currentUserIdProvider.overrideWith(
+          (ref) => ref.watch(_selectedOwnerProvider),
+        ),
+        workoutRepositoryProvider.overrideWithValue(repo),
+      ],
+    );
+    repo.currentOwner = () => container.read(currentUserIdProvider);
+    addTearDown(container.dispose);
+    final keepAlive = container.listen(workoutListProvider, (_, _) {});
+    addTearDown(keepAlive.close);
+    await container.read(workoutListProvider.future);
+    await _drain();
+    repo.fetches[0].complete([]);
+    await _drain();
+    final notifier = container.read(workoutListProvider.notifier);
+    notifier.insertLocalSession(_workout('same-id'));
+    final deletion = notifier.deleteWorkout('same-id');
+    await _drain();
+    expect(repo.deletionOwners, ['qa-only-owner']);
+
+    container.read(_selectedOwnerProvider.notifier).state = 'other-owner';
+    await container.read(workoutListProvider.future);
+    container
+        .read(workoutListProvider.notifier)
+        .insertLocalSession(_workout('same-id', owner: 'other-owner'));
+    repo.deleteGate!.complete();
+    await deletion;
+    expect(
+      container.read(workoutListProvider).requireValue.map((s) => s.id),
+      contains('same-id'),
+      reason: 'A deletion may clean A optimistic data only',
+    );
+  });
+
+  test('queued A delete-all is cancelled after A to B to A', () async {
+    final repo = _OrderedRepository()
+      ..blockedCacheSessionId = 'old-cache'
+      ..cacheWriteGate = Completer<void>();
+    final container = ProviderContainer(
+      overrides: [
+        currentUserIdProvider.overrideWith(
+          (ref) => ref.watch(_selectedOwnerProvider),
+        ),
+        workoutRepositoryProvider.overrideWithValue(repo),
+      ],
+    );
+    addTearDown(container.dispose);
+    final keepAlive = container.listen(workoutListProvider, (_, _) {});
+    addTearDown(keepAlive.close);
+    await container.read(workoutListProvider.future);
+    await _drain();
+    repo.fetches[0].complete([_workout('old-cache')]);
+    await _drain();
+    final deleteAll = container
+        .read(workoutListProvider.notifier)
+        .deleteAllWorkouts();
+    container.read(_selectedOwnerProvider.notifier).state = 'other-owner';
+    await container.read(workoutListProvider.future);
+    container.read(_selectedOwnerProvider.notifier).state = 'qa-only-owner';
+    await container.read(workoutListProvider.future);
+    repo.cacheWriteGate!.complete();
+    await deleteAll;
+    expect(repo.deleteAllOwners, isEmpty);
+  });
+
+  test('queued A save cannot commit after A to B to A', () async {
+    final repo = _OrderedRepository()
+      ..blockedCacheSessionId = 'old-cache'
+      ..cacheWriteGate = Completer<void>();
+    final container = ProviderContainer(
+      overrides: [
+        currentUserIdProvider.overrideWith(
+          (ref) => ref.watch(_selectedOwnerProvider),
+        ),
+        workoutRepositoryProvider.overrideWithValue(repo),
+      ],
+    );
+    repo.currentOwner = () => container.read(currentUserIdProvider);
+    addTearDown(container.dispose);
+    final keepAlive = container.listen(workoutListProvider, (_, _) {});
+    addTearDown(keepAlive.close);
+    await container.read(workoutListProvider.future);
+    await _drain();
+    repo.fetches[0].complete([_workout('old-cache')]);
+    await _drain();
+    final save = container
+        .read(workoutListProvider.notifier)
+        .saveSession(_workout('save-in-old-session'));
+    container.read(_selectedOwnerProvider.notifier).state = 'other-owner';
+    await container.read(workoutListProvider.future);
+    container.read(_selectedOwnerProvider.notifier).state = 'qa-only-owner';
+    await container.read(workoutListProvider.future);
+    repo.cacheWriteGate!.complete();
+    await expectLater(save, throwsStateError);
+    expect(repo.localSaveOwners, isEmpty);
+  });
+
+  test('old A remote response cannot win after A to B to A', () async {
+    final repo = _OrderedRepository();
+    final container = ProviderContainer(
+      overrides: [
+        currentUserIdProvider.overrideWith(
+          (ref) => ref.watch(_selectedOwnerProvider),
+        ),
+        workoutRepositoryProvider.overrideWithValue(repo),
+      ],
+    );
+    addTearDown(container.dispose);
+    final keepAlive = container.listen(workoutListProvider, (_, _) {});
+    addTearDown(keepAlive.close);
+    await container.read(workoutListProvider.future);
+    await _drain();
+    expect(repo.fetches, hasLength(1));
+
+    container.read(_selectedOwnerProvider.notifier).state = 'other-owner';
+    await container.read(workoutListProvider.future);
+    await _drain();
+    expect(repo.fetches, hasLength(2));
+    container.read(_selectedOwnerProvider.notifier).state = 'qa-only-owner';
+    await container.read(workoutListProvider.future);
+    await _drain();
+    expect(repo.fetches, hasLength(3));
+
+    repo.fetches[2].complete([_workout('current-a')]);
+    await _drain();
+    repo.fetches[0].complete([_workout('stale-before-b')]);
+    repo.fetches[1].complete([_workout('stale-b', owner: 'other-owner')]);
+    await _drain();
+    expect(container.read(workoutListProvider).requireValue.map((s) => s.id), [
+      'current-a',
+    ]);
+    expect(repo.localByOwner['qa-only-owner']!.map((s) => s.id), ['current-a']);
+    expect(
+      repo.localByOwner['other-owner'],
+      isNull,
+      reason: 'Stale B response cannot cache after returning to A',
+    );
+  });
+
+  test('same-owner token refresh permits queued finalized save', () async {
+    final repo = _OrderedRepository()
+      ..blockedCacheSessionId = 'old-cache'
+      ..cacheWriteGate = Completer<void>();
+    final container = ProviderContainer(
+      overrides: [
+        currentUserIdProvider.overrideWith((ref) {
+          ref.watch(_tokenRefreshEpochProvider);
+          return ref.watch(_selectedOwnerProvider);
+        }),
+        workoutRepositoryProvider.overrideWithValue(repo),
+      ],
+    );
+    repo.currentOwner = () => container.read(currentUserIdProvider);
+    addTearDown(container.dispose);
+    final keepAlive = container.listen(workoutListProvider, (_, _) {});
+    addTearDown(keepAlive.close);
+    await container.read(workoutListProvider.future);
+    await _drain();
+    repo.fetches[0].complete([_workout('old-cache')]);
+    await _drain();
+
+    final save = container
+        .read(workoutListProvider.notifier)
+        .saveSession(_workout('saved-after-token-renewal'));
+    container.read(_tokenRefreshEpochProvider.notifier).state++;
+    await container.read(workoutListProvider.future);
+    repo.cacheWriteGate!.complete();
+    await save;
+    expect(repo.localSaveOwners, ['qa-only-owner']);
+    expect(
+      repo.localByOwner['qa-only-owner']!.map((s) => s.id),
+      contains('saved-after-token-renewal'),
+    );
+  });
 }
