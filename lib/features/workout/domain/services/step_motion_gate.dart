@@ -285,8 +285,8 @@ class StepMotionGate {
       ),
       gyroVarianceRad2S2: _finiteFeature(r == null ? null : _variation(r)),
       magneticVarianceUt2: _finiteFeature(m == null ? null : _variation(m)),
-      accelerationRhythm: _finiteFeature(a == null ? null : _rhythm(a)),
-      gyroRhythm: _finiteFeature(r == null ? null : _rhythm(r)),
+      accelerationRhythm: _finiteFeature(a == null ? null : _periodicRhythm(a)),
+      gyroRhythm: _finiteFeature(r == null ? null : _periodicRhythm(r)),
     );
   }
 
@@ -659,6 +659,59 @@ class StepMotionGate {
     final mean = values.reduce((a, b) => a + b) / values.length;
     return values.fold(0.0, (sum, v) => sum + (v - mean) * (v - mean)) /
         values.length;
+  }
+
+  /// Experimental correction: a large short-lag correlation also describes a
+  /// trend. Remove the least-squares line (including its mean), then require a
+  /// positive local correlation peak with at least two periods in the window.
+  /// Detrending rationale: NIST §6.4.4.2 / §6.6.2.2:
+  /// https://www.itl.nist.gov/div898/handbook/pmc/section6/pmc622.htm
+  /// Peak selection is an Aetron consistency rule, not a new step detector.
+  /// Keep the existing gait band, window and caller's correlation threshold.
+  static double _periodicRhythm(List<double> values) {
+    final n = values.length;
+    final center = (n - 1) / 2;
+    final mean = values.reduce((a, b) => a + b) / n;
+    var covariance = 0.0, timeEnergy = 0.0, scale = 0.0;
+    for (var i = 0; i < n; i++) {
+      final t = i - center;
+      covariance += t * (values[i] - mean);
+      timeEnergy += t * t;
+      scale = math.max(scale, values[i].abs());
+    }
+    final slope = covariance / timeEnergy;
+    final residual = List.generate(
+      n,
+      (i) => values[i] - mean - slope * (i - center),
+    );
+    // Floating-point cancellation must not normalize a numerically flat line
+    // into perfect rhythm. This is round-off protection, not a sensor budget.
+    final roundoff = scale * n * 2.220446049250313e-16;
+    if (residual.every((v) => v.abs() <= roundoff)) return 0;
+    double correlation(int lag) {
+      var cross = 0.0, left = 0.0, right = 0.0;
+      for (var i = lag; i < n; i++) {
+        final a = residual[i], b = residual[i - lag];
+        cross += a * b;
+        left += a * a;
+        right += b * b;
+      }
+      return left > 0 && right > 0 ? cross / math.sqrt(left * right) : 0;
+    }
+
+    final sampleRate = (n - 1) / (kActiveBoutTimeout.inMilliseconds / 1000);
+    // Include the bin straddling the slow-band edge: at 20 Hz, 0.65 Hz
+    // has period 30.77 samples and its discrete peak is at lag 31.
+    final maxLag = math.min((sampleRate / 0.65).ceil(), n ~/ 2 - 1);
+    final correlations = List.generate(maxLag + 2, correlation);
+    var best = 0.0;
+    for (var lag = (sampleRate / 4.5).ceil(); lag <= maxLag; lag++) {
+      final score = correlations[lag];
+      if (score > correlations[lag - 1] && score >= correlations[lag + 1]) {
+        best = math.max(best, score);
+      }
+    }
+    return best;
   }
 
   static double _rhythm(List<double> values) {

@@ -49,9 +49,51 @@ void main() {
             as Map;
     expect(archive['traces'], traces.map((t) => t.toJson()).toList());
     final rows = <Map<String, Object?>>[];
+    final baseline =
+        jsonDecode(
+              utf8.decode(
+                gzip.decode(
+                  File(
+                    'test/fixtures/motion_gate_refinement/comparison.json.gz',
+                  ).readAsBytesSync(),
+                ),
+              ),
+            )
+            as Map;
     for (final trace in traces) {
       final before = jsonEncode(trace.toJson());
       final results = [for (var i = 0; i < 4; i++) run(trace, i)];
+      final old =
+          (baseline['rows'] as List).singleWhere(
+                (r) => r['trace'] == trace.name,
+              )['results']
+              as List;
+      for (var i = 0; i < 4; i++) {
+        for (final metric in [
+          'genuine_confirmed_steps',
+          'genuine_retained_steps',
+          'genuine_credited_m',
+          'false_confirmed_steps',
+          'false_credited_m',
+          'accepted_steps',
+          'uncertain_steps',
+          'rejected_steps',
+        ]) {
+          final correctedRamp =
+              i >= 2 && trace.name == 'monotonic_non_gait_ramp';
+          final expected = correctedRamp
+              ? ((metric == 'rejected_steps' && i == 3) ||
+                        (metric == 'uncertain_steps' && i == 2)
+                    ? 12
+                    : 0)
+              : old[i][metric];
+          expect(
+            results[i][metric],
+            expected,
+            reason: '${trace.name}/$i/$metric',
+          );
+        }
+      }
       expect(jsonEncode(trace.toJson()), before);
       rows.add({'trace': trace.name, 'results': results});
     }
