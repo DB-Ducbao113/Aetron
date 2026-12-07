@@ -228,14 +228,45 @@ void main() {
         await until(() async {
           raw = await client
               .from('raw_gps_points')
-              .select('received_at,heading_accuracy,speed_accuracy,is_mocked')
-              .eq('workout_id', sessionId);
+              .select(
+                'timestamp,received_at,latitude,longitude,altitude,speed,'
+                'accuracy,heading,heading_accuracy,speed_accuracy,'
+                'altitude_accuracy,is_mocked,device_source',
+              )
+              .eq('workout_id', sessionId)
+              .order('timestamp', ascending: true);
           return raw.length == localRaw.length;
         }, 'All durable raw GPS points synchronized without duplicates');
         expect(
           raw.every((r) => r['received_at'] != null && r['is_mocked'] == true),
           isTrue,
         );
+        localRaw.sort((a, b) => a.timestamp.compareTo(b.timestamp));
+        for (var i = 0; i < raw.length; i++) {
+          final expected = LocalDB.rawGpsPointToPayload(localRaw[i]).toJson();
+          for (final key in raw[i].keys) {
+            if (key == 'timestamp' || key == 'received_at') {
+              expect(
+                DateTime.parse(raw[i][key] as String),
+                DateTime.parse(expected[key] as String),
+                reason: '$activity raw GPS $i $key',
+              );
+            } else if (expected[key] is num) {
+              // Float8 JSON serialization can differ by a few ULPs.
+              expect(
+                raw[i][key],
+                closeTo(expected[key] as num, 1e-12),
+                reason: '$activity raw GPS $i $key',
+              );
+            } else {
+              expect(
+                raw[i][key],
+                expected[key],
+                reason: '$activity raw GPS $i $key',
+              );
+            }
+          }
+        }
         if (!offline) {
           await tap(find.text('Done'));
           await tap(find.text('History'));
