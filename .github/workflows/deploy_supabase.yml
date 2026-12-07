@@ -28,6 +28,12 @@ jobs:
       SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Enforce combined release hold
+        run: |
+          if [ -f tooling/verification/release/combined_release_hold.txt ]; then
+            cat tooling/verification/release/combined_release_hold.txt >&2
+            exit 1
+          fi
       - name: Preflight required secrets
         run: |
           missing=0

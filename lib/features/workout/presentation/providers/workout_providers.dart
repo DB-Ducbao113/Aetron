@@ -194,14 +194,20 @@ class WorkoutList extends _$WorkoutList {
     } on StateError {
       rawCustodyUnavailable = true;
     }
-    if (pendingIds.isEmpty && rawPendingIds.isEmpty) return remote;
-    final local = await repository.getSessionsLocal(userId);
+    if (!rawCustodyUnavailable && pendingIds.isEmpty && rawPendingIds.isEmpty) {
+      return remote;
+    }
     final merged = {for (final s in remote) s.id: s};
     for (final session in remote) {
-      if (session.userId == userId && rawPendingIds.contains(session.id)) {
+      if (session.userId == userId &&
+          (rawCustodyUnavailable || rawPendingIds.contains(session.id))) {
         merged[session.id] = WorkoutEligibility.ensurePending(session);
       }
     }
+    if (pendingIds.isEmpty && rawPendingIds.isEmpty) {
+      return merged.values.toList();
+    }
+    final local = await repository.getSessionsLocal(userId);
     for (final session in local) {
       if (session.userId == userId &&
           (pendingIds.contains(session.id) ||

@@ -27,6 +27,12 @@ outside Git and are not deployment artifacts. No evidence has been uploaded.
    independent review and target project. Resolve remaining eligibility
    review blockers; the raw-sync-only branch and combined eligibility branch
    are separate release candidates.
+   The combined candidate is explicitly blocked: the unchanged outdoor
+   eligibility policy can grant full recorded distance from limited GPS
+   corroboration. The tracked combined release hold stops mobile preflight
+   and backend deployment before contacting production. Remove it only after
+   separate authorization and review of the policy resolution and worker
+   compatibility. The raw-only candidate is not subject to this policy hold.
 2. Securely snapshot the database and record migration ledger, worker versions
    and dispatcher state. Preserve all field-device databases and local
    originals. Ensure the rollback worker/version pair is compatible.
@@ -48,6 +54,12 @@ outside Git and are not deployment artifacts. No evidence has been uploaded.
 6. Deploy matching worker code if needed. Restore dispatcher only after
    verifying the matching worker/RPC contract. Package mobile using the
    tracked fail-closed schema gate; verify project URL and signing.
+   The existing signed nonexistent-job canary only checks request authentication;
+   it cannot prove which worker version is deployed. Require source/version
+   attestation and the exercised nonce/revision RPC contract before resuming
+   the combined dispatcher. An already-applied earlier preview version of
+   migration 003 must not be silently rewritten: use a fresh disposable
+   database for tests, or a separately reviewed additive upgrade migration.
 7. Before replacing a field-device build, verify its exact backup hash and
    Isar upgrade behavior. Install as an in-place update only after owner
    approval. Never clear data or reinstall to fix a sync problem.

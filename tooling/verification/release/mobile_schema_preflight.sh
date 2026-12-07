@@ -2,6 +2,10 @@
 # Fail closed before any supported production mobile packaging command.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
+if [[ -f tooling/verification/release/combined_release_hold.txt ]]; then
+  cat tooling/verification/release/combined_release_hold.txt >&2
+  exit 1
+fi
 : "${SUPABASE_PROJECT_REF:?Set the target hosted project ref}"
 : "${SUPABASE_URL:?Set the exact mobile build API URL}"
 : "${SUPABASE_ANON_KEY:?Set the target public API key}"

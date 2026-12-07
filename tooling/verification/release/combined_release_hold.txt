@@ -1,0 +1,4 @@
+Combined raw GPS and eligibility release is blocked by independent policy review.
+The outdoor eligibility policy can award full recorded distance from limited GPS corroboration.
+Do not remove this hold until a separately authorized policy resolution is reviewed,
+and deployed worker/RPC version compatibility is verified before dispatcher resume.

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fitness_exercise_application/core/providers/app_providers.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/features/workout/domain/repositories/workout_repository.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/workout_eligibility.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/providers/workout_providers.dart';
 import 'package:fitness_exercise_application/features/workout/providers/workout_providers_infra.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -128,6 +129,41 @@ Future<void> _drain() async {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  test(
+    'unavailable raw custody preserves history but withholds credit',
+    () async {
+      final repo = _OrderedRepository();
+      final container = ProviderContainer(
+        overrides: [
+          currentUserIdProvider.overrideWith((ref) => 'qa-only-owner'),
+          workoutRepositoryProvider.overrideWithValue(repo),
+        ],
+      );
+      addTearDown(container.dispose);
+      final keepAlive = container.listen(workoutListProvider, (_, _) {});
+      addTearDown(keepAlive.close);
+      await container.read(workoutListProvider.future);
+      await _drain();
+      final verified = _workout('verified').copyWith(
+        routeMatchMetricsJson:
+            '{"achievement_eligibility":{"version":1,"authority":"server","status":"valid"}}',
+      );
+      expect(WorkoutEligibility.countsTowardFitness(verified), isTrue);
+      // This isolated repository does not open Isar. The raw custody query
+      // therefore cannot certify that there is no pending local evidence.
+      repo.fetches.single.complete([verified]);
+      await _drain();
+      final displayed = container.read(workoutListProvider).requireValue.single;
+      expect(displayed.id, verified.id);
+      expect(displayed.distanceKm, verified.distanceKm);
+      expect(
+        WorkoutEligibility.status(displayed),
+        WorkoutEligibilityStatus.pending,
+      );
+      expect(WorkoutEligibility.countsTowardFitness(displayed), isFalse);
+    },
+  );
 
   test(
     'a late initial background fetch must not undo a newer refresh',
