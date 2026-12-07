@@ -9,6 +9,7 @@ export type AdaptiveCanonical = {
   avgSpeedKmh: number;
   steps: number;
   caloriesKcal: number;
+  measurementVerification: string | null;
 };
 const invalid = (): never => {
   throw new Error("ADAPTIVE_CANONICAL_INVALID");
@@ -193,6 +194,64 @@ export function validateAdaptiveCanonical(
   }
   if (pace === null ? s.avg_pace_min_per_km !== null : false) invalid();
   if (pace !== null) equal(s.avg_pace_min_per_km, pace);
+  // P01 physical limits, matching Dart KinematicLimits. Legacy snapshots retain
+  // their existing custody contract; v1 validation adds measurement checks.
+  let measurementVerification: string | null = null;
+  if (s.validation_version !== undefined) {
+    if (s.validation_version !== 1) invalid();
+    const maxSpeed = activity === "walking"
+      ? 3.5
+      : activity === "running"
+      ? 8
+      : 22;
+    for (const value of intervals as unknown[]) {
+      const i = row(value);
+      if (
+        amount(i.meters) * 1000000 / (integer(i.end_us) - integer(i.start_us)) >
+          maxSpeed
+      ) invalid();
+    }
+    const supportedMs = integer(s.supported_ms, measuredMs);
+    const rejected = integer(s.rejected_intervals, 1000000);
+    const unsupported = integer(s.unsupported_intervals, 1000000);
+    if (s.max_validated_speed_ms !== null) {
+      amount(s.max_validated_speed_ms, maxSpeed);
+    }
+    const motion = audit.motion_validation === undefined
+      ? null
+      : row(audit.motion_validation);
+    const uncertainSteps = motion
+      ? integer(motion.uncertain_steps, 1000000)
+      : 0;
+    const rejectedSteps = motion ? integer(motion.rejected_steps, 1000000) : 0;
+    if (motion) {
+      equal(motion.accepted_steps, integer(s.steps, 1000000));
+      if (motion.supported_cadence_spm !== null) {
+        amount(motion.supported_cadence_spm, 4.5 * 60);
+      }
+    }
+    const base = supportedMs === 0
+      ? "unverified"
+      : rejected > 0 || unsupported > 0 || activeMs - measuredMs > 5000
+      ? "partial"
+      : "validated";
+    if (s.measurement_verification !== base) invalid();
+    measurementVerification =
+      base === "validated" && (uncertainSteps > 0 || rejectedSteps > 0)
+        ? "partial"
+        : base;
+    if (
+      audit.measurement_verification !== measurementVerification ||
+      audit.physical_activity_verified !== false
+    ) invalid();
+    const maximum = s.max_validated_speed_ms;
+    if (maximum === null ? audit.max_validated_speed_kmh !== null : false) {
+      invalid();
+    }
+    if (maximum !== null) {
+      equal(audit.max_validated_speed_kmh, (maximum as number) * 3.6);
+    }
+  }
   const steps = integer(s.steps, 1000000);
   if (activity === "cycling" && steps !== 0) invalid();
   const calories = integer(s.calories_kcal, 100000);
@@ -217,6 +276,7 @@ export function validateAdaptiveCanonical(
   }
   return {
     snapshot: s,
+    measurementVerification,
     durationSec,
     movingTimeSec,
     distanceKm: meters / 1000,

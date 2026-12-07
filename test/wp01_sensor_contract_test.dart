@@ -309,6 +309,8 @@ void main() {
     final acquisition = IodSensorAcquisitionService(
       nativeChannel: NativeSensorPlatformChannel(isAndroidOverride: false),
     );
+    final rawMotion = <MotionSensorObservation>[];
+    final motionListener = acquisition.motionStream.listen(rawMotion.add);
     final epochs = <IodSensorSnapshot>[];
     final listener = acquisition.snapshotStream.listen(epochs.add);
     void packet(String channel, List<double> values) =>
@@ -331,6 +333,8 @@ void main() {
       expect(epochs, isEmpty);
       await tester.pump(const Duration(milliseconds: 1));
       final first = epochs.single;
+      expect(rawMotion.first.timestamp.microsecondsSinceEpoch, 1700000000000000);
+      expect(rawMotion.first.magnitude, 5);
       expect(first.accelMagnitudeMean, closeTo(2.5, 1e-12));
       expect(first.accelVariance, closeTo(12.5, 1e-12));
       expect(first.magneticMagnitudeMean, 40);
@@ -354,9 +358,18 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       expect(epochs, hasLength(3));
       expect(epochs.last.hasBarometer, isFalse);
+      acquisition.stop();
+      await tester.pump();
+      acquisition.startWorkoutMotion();
+      await tester.pump();
+      expect(intervals['setUserAccelerometerSamplingPeriod'], 50000);
+      expect(intervals['setGyroscopeSamplingPeriod'], 50000);
+      expect(intervals['setMagnetometerSamplingPeriod'], 200000);
+
     } finally {
       acquisition.dispose();
       unawaited(listener.cancel());
+      unawaited(motionListener.cancel());
       await tester.pump();
       messenger.setMockMethodCallHandler(method, null);
       for (final channel in services.keys) {

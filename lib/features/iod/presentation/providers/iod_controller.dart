@@ -130,7 +130,11 @@ class IodController extends StateNotifier<IodState> {
       statusMessage: 'Recording started',
     );
 
-    _acquisition.start();
+    if (ruleBasedWorkout) {
+      _acquisition.startWorkoutMotion();
+    } else {
+      _acquisition.start();
+    }
     _snapshotSub?.cancel();
     _snapshotSub = _acquisition.snapshotStream.listen(_handleSnapshot);
   }

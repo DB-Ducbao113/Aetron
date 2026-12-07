@@ -228,3 +228,58 @@ Deno.test("Android population distance keeps its own source and rejects false so
   audit.step_distance_source = "android_personally_calibrated_running_estimate";
   assertThrows(() => run(wrongGait), Error, "ADAPTIVE_CANONICAL_INVALID");
 });
+
+Deno.test("validated measurement quality survives custody checks without claiming physical authenticity", () => {
+  const fixture = structuredClone(fixtures[0]);
+  const audit = fixture.workout.client_research_result_json.audit;
+  const snapshot = audit.adaptive_tracking;
+  Object.assign(snapshot, {
+    validation_version: 1,
+    supported_ms: snapshot.measured_ms,
+    rejected_intervals: 0,
+    unsupported_intervals: 0,
+    max_validated_speed_ms: 2,
+    measurement_verification: "validated",
+  });
+  Object.assign(audit, {
+    measurement_verification: "validated",
+    physical_activity_verified: false,
+    max_validated_speed_kmh: 7.2,
+  });
+  const metrics = run(fixture);
+  assertEquals(
+    metrics.routeMatchMetricsJson.workout_validity_status,
+    "verified",
+  );
+  assertEquals(metrics.routeMatchMetricsJson.physical_activity_verified, false);
+  assertEquals(metrics.routeMatchMetricsJson.max_validated_speed_kmh, 7.2);
+  snapshot.rejected_intervals = 1;
+  snapshot.measurement_verification = "partial";
+  audit.measurement_verification = "partial";
+  assertEquals(
+    run(fixture).routeMatchMetricsJson.workout_validity_status,
+    "partial",
+  );
+  snapshot.supported_ms = 0;
+  snapshot.max_validated_speed_ms = null;
+  audit.max_validated_speed_kmh = null;
+  snapshot.measurement_verification = "unverified";
+  audit.measurement_verification = "unverified";
+  assertEquals(
+    run(fixture).routeMatchMetricsJson.workout_validity_status,
+    "unverified",
+  );
+});
+Deno.test("measurement claims reject impossible maxima and contradictory support", () => {
+  const fixture = structuredClone(fixtures[0]);
+  const audit = fixture.workout.client_research_result_json.audit;
+  Object.assign(audit.adaptive_tracking, {
+    validation_version: 1,
+    supported_ms: 999999999,
+    rejected_intervals: 0,
+    unsupported_intervals: 0,
+    max_validated_speed_ms: 100,
+    measurement_verification: "validated",
+  });
+  assertThrows(() => run(fixture), Error, "ADAPTIVE_CANONICAL_INVALID");
+});

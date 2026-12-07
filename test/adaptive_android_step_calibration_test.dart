@@ -365,7 +365,7 @@ void main() {
           receivedAtUs: first.receivedAt.difference(started).inMicroseconds,
           meters: first.distanceMeters,
         ),
-        isTrue,
+        isFalse, // 4 m/s exceeds P01 Walking limits.
       );
       expect(
         ledger.credit(
@@ -377,7 +377,7 @@ void main() {
         ),
         isFalse,
       );
-      expect(ledger.distanceMeters, closeTo(4, 1e-12));
+      expect(ledger.distanceMeters, 0);
       expect(
         ledger.updateSources(
           atUs: 2500000,

@@ -163,7 +163,8 @@ class WorkoutRemoteDataSource {
     final serverAudit = ScientificResultMetadata.decode(metadata);
     final recordedValidity =
         row['processing_status'] == kClientFinalizedStatus &&
-            ScientificResultMetadata.usesRecordedGpsDistance(serverAudit)
+            (ScientificResultMetadata.usesRecordedGpsDistance(serverAudit) ||
+                serverAudit['measurement_verification'] is String)
         ? serverAudit['workout_validity_status']
         : null;
     return session.copyWith(

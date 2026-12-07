@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:collection';
 import 'dart:math' as math;
+import 'package:fitness_exercise_application/core/services/sensor/step_sensor_types.dart';
 import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:sensors_plus/sensors_plus.dart';
@@ -54,7 +55,34 @@ class IodSensorAcquisitionService {
   final _snapshotController = StreamController<IodSensorSnapshot>.broadcast();
   Stream<IodSensorSnapshot> get snapshotStream => _snapshotController.stream;
 
+  // Reuses the acquisition subscriptions; no second IMU listener or detector.
+  final _motionController =
+      StreamController<MotionSensorObservation>.broadcast();
+  Stream<MotionSensorObservation> get motionStream => _motionController.stream;
+
+  void _emitMotion(MotionSensorKind kind, DateTime capture, double magnitude) {
+    if (_isRunning &&
+        _motionController.hasListener &&
+        !_motionController.isClosed &&
+        !capture.isAfter(_now()) &&
+        magnitude.isFinite) {
+      _motionController.add((
+        kind: kind,
+        timestamp: capture,
+        magnitude: magnitude,
+      ));
+    }
+  }
+
   bool get isRunning => _isRunning;
+
+  bool _validateMotion = false;
+
+  /// Workout rhythm needs 20 Hz IMU capture; ordinary IOD keeps its rate.
+  void startWorkoutMotion() {
+    _validateMotion = true;
+    start();
+  }
 
   /// Starts listening to available hardware sensors and initiates the 1 Hz epoch loop.
   void start() {
@@ -74,6 +102,7 @@ class IodSensorAcquisitionService {
             event.z,
           );
           _magMagnitudes.add(mag);
+          _emitMotion(MotionSensorKind.magneticField, event.timestamp, mag);
         },
         onError: (e) {
           debugPrint('[IodAcquisition] Magnetometer stream unavailable: $e');
@@ -85,38 +114,52 @@ class IodSensorAcquisitionService {
 
     // 2. Subscribe to IMU Accelerometer
     try {
-      _accelSub = userAccelerometerEventStream().listen(
-        (event) {
-          final mag = IodSensorSnapshot.computeVectorMagnitude(
-            event.x,
-            event.y,
-            event.z,
+      _accelSub =
+          userAccelerometerEventStream(
+            samplingPeriod: _validateMotion
+                ? const Duration(milliseconds: 50)
+                : SensorInterval.normalInterval,
+          ).listen(
+            (event) {
+              final mag = IodSensorSnapshot.computeVectorMagnitude(
+                event.x,
+                event.y,
+                event.z,
+              );
+              _accelMagnitudes.add(mag);
+              _emitMotion(MotionSensorKind.acceleration, event.timestamp, mag);
+            },
+            onError: (e) {
+              debugPrint(
+                '[IodAcquisition] Accelerometer stream unavailable: $e',
+              );
+            },
           );
-          _accelMagnitudes.add(mag);
-        },
-        onError: (e) {
-          debugPrint('[IodAcquisition] Accelerometer stream unavailable: $e');
-        },
-      );
     } catch (e) {
       debugPrint('[IodAcquisition] Accelerometer listener failed: $e');
     }
 
     // 3. Subscribe to IMU Gyroscope
     try {
-      _gyroSub = gyroscopeEventStream().listen(
-        (event) {
-          final mag = IodSensorSnapshot.computeVectorMagnitude(
-            event.x,
-            event.y,
-            event.z,
+      _gyroSub =
+          gyroscopeEventStream(
+            samplingPeriod: _validateMotion
+                ? const Duration(milliseconds: 50)
+                : SensorInterval.normalInterval,
+          ).listen(
+            (event) {
+              final mag = IodSensorSnapshot.computeVectorMagnitude(
+                event.x,
+                event.y,
+                event.z,
+              );
+              _gyroMagnitudes.add(mag);
+              _emitMotion(MotionSensorKind.rotation, event.timestamp, mag);
+            },
+            onError: (e) {
+              debugPrint('[IodAcquisition] Gyroscope stream unavailable: $e');
+            },
           );
-          _gyroMagnitudes.add(mag);
-        },
-        onError: (e) {
-          debugPrint('[IodAcquisition] Gyroscope stream unavailable: $e');
-        },
-      );
     } catch (e) {
       debugPrint('[IodAcquisition] Gyroscope listener failed: $e');
     }
@@ -224,6 +267,7 @@ class IodSensorAcquisitionService {
   void stop() {
     final wasRunning = _isRunning;
     _isRunning = false;
+    _validateMotion = false;
     _sessionGeneration++;
     _epochTimer?.cancel();
     _epochTimer = null;
@@ -251,6 +295,7 @@ class IodSensorAcquisitionService {
   void dispose() {
     stop();
     _snapshotController.close();
+    _motionController.close();
   }
 
   void _clearBuffers() {

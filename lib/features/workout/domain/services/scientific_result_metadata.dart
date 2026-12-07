@@ -21,6 +21,29 @@ class ScientificResultMetadata {
     }
   }
 
+  static double? validatedMetric(Object? metadata, String key) {
+    final data = decode(metadata);
+    final summary = data['client_research_summary'];
+    final audit = summary is Map ? summary['audit'] : null;
+    final value = data[key] ?? (audit is Map ? audit[key] : null);
+    return value is num && value.isFinite && value > 0
+        ? value.toDouble()
+        : null;
+  }
+
+  static double? supportedCadence(Object? metadata) {
+    final data = decode(metadata);
+    final summary = data['client_research_summary'];
+    final audit = summary is Map ? summary['audit'] : null;
+    final motion =
+        data['motion_validation'] ??
+        (audit is Map ? audit['motion_validation'] : null);
+    final value = motion is Map ? motion['supported_cadence_spm'] : null;
+    return value is num && value.isFinite && value > 0
+        ? value.toDouble()
+        : null;
+  }
+
   static String fromRemote(Map<String, dynamic> row) {
     final server = decode(row['route_match_metrics_json']);
     final client = decode(row['client_research_result_json']);

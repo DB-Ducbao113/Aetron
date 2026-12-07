@@ -1,3 +1,5 @@
+import '../trajectory_preprocessing/kinematic_limits.dart';
+
 enum MeasurementEnvironment { indoor, outdoor, uncertain }
 
 enum DistanceSource { gps, motion, unavailable }
@@ -45,6 +47,45 @@ class AdaptiveDistanceLedger {
   bool _paused = false;
   int _lastControlUs = 0;
   int _lastReceiptUs = 0;
+  final _rejectedUntilUs = <DistanceSource, int>{};
+  final _gpsMovementSupport = <({int startUs, int endUs})>[];
+
+  /// Positive accepted GPS edges must cover the complete capture interval.
+  /// Zero-distance stationary spans, source gaps and rejected edges do not.
+  bool supportsGpsMovement(int startUs, int endUs) =>
+      endUs > startUs &&
+      _gpsMovementSupport.any((i) => i.startUs <= startUs && i.endUs >= endUs);
+  int rejectedIntervals = 0;
+  int unsupportedIntervals = 0;
+  int supportedMilliseconds = 0;
+  double? maxValidatedSpeedMs;
+  ({int endUs, int midpointUs, double speed, int generation})? _lastSpeed;
+
+  /// Rejection consumes capture support; a later interval cannot bridge it.
+  void rejectThrough(int endUs, {DistanceSource? offered}) {
+    final rejectedSource = offered ?? source;
+    if (rejectedSource != source ||
+        endUs < (_rejectedUntilUs[rejectedSource] ?? 0)) {
+      return;
+    }
+    _rejectedUntilUs[rejectedSource] = endUs;
+    rejectedIntervals++;
+    _lastSpeed = null;
+  }
+
+  /// Consistency only, never proof of physical activity. The existing P01
+  /// outage duration allows initial anchor acquisition, not distance backfill.
+  String verificationFor(int elapsedActiveMs) => supportedMilliseconds == 0
+      ? 'unverified'
+      : rejectedIntervals > 0 ||
+            unsupportedIntervals > 0 ||
+            elapsedActiveMs - measuredMilliseconds >
+                KinematicLimits.forActivity(
+                      activityType,
+                    ).outageGapThresholdSeconds *
+                    1000
+      ? 'partial'
+      : 'validated';
 
   DistanceSource get source => _epochs.last.source;
   int get generation => _epochs.length - 1;
@@ -111,6 +152,10 @@ class AdaptiveDistanceLedger {
     required int endUs,
     required double meters,
     required int receivedAtUs,
+    double? measuredSpeedMs,
+    double? accuracyMeters,
+    bool supported = true,
+    bool continuousCapture = false,
   }) {
     if (_paused ||
         source == DistanceSource.unavailable ||
@@ -120,6 +165,7 @@ class AdaptiveDistanceLedger {
         meters < 0 ||
         !(distanceMeters + meters).isFinite ||
         startUs < _epochs.last.startUs ||
+        startUs < (_rejectedUntilUs[offered] ?? 0) ||
         endUs <= startUs ||
         endUs > receivedAtUs ||
         receivedAtUs < _lastControlUs ||
@@ -127,7 +173,62 @@ class AdaptiveDistanceLedger {
         (_intervals.isNotEmpty && startUs < _intervals.last.endUs)) {
       return false;
     }
+    final seconds = (endUs - startUs) / 1000000.0;
+    final limits = KinematicLimits.forActivity(activityType);
+    final speed = meters / seconds;
+    final midpointUs = startUs + (endUs - startUs) ~/ 2;
+    final prior = _lastSpeed;
+    final acceleration =
+        prior != null &&
+            prior.endUs == startUs &&
+            prior.generation == generation &&
+            midpointUs > prior.midpointUs
+        ? (speed - prior.speed).abs() *
+              1000000 /
+              (midpointUs - prior.midpointUs)
+        : 0.0;
+    if (!speed.isFinite ||
+        speed > limits.maxSpeedMs ||
+        acceleration > limits.maxAccelerationMs2 ||
+        (measuredSpeedMs != null &&
+            (!measuredSpeedMs.isFinite ||
+                measuredSpeedMs < 0 ||
+                measuredSpeedMs > limits.maxSpeedMs)) ||
+        (accuracyMeters != null &&
+            (!accuracyMeters.isFinite ||
+                accuracyMeters <= 0 ||
+                accuracyMeters > limits.maxAccuracyMeters)) ||
+        (offered == DistanceSource.gps &&
+            !continuousCapture &&
+            seconds > limits.outageGapThresholdSeconds)) {
+      rejectThrough(endUs, offered: offered);
+      return false;
+    }
+    if (offered == DistanceSource.gps && meters > 0) {
+      if (_gpsMovementSupport.isNotEmpty &&
+          _gpsMovementSupport.last.endUs == startUs) {
+        final start = _gpsMovementSupport.removeLast().startUs;
+        _gpsMovementSupport.add((startUs: start, endUs: endUs));
+      } else {
+        _gpsMovementSupport.add((startUs: startUs, endUs: endUs));
+      }
+    }
     _lastReceiptUs = receivedAtUs;
+    _lastSpeed = (
+      endUs: endUs,
+      midpointUs: midpointUs,
+      speed: speed,
+      generation: generation,
+    );
+    if (supported) {
+      supportedMilliseconds += (endUs - startUs) ~/ 1000;
+      if (meters > 0 &&
+          (maxValidatedSpeedMs == null || speed > maxValidatedSpeedMs!)) {
+        maxValidatedSpeedMs = speed;
+      }
+    } else {
+      unsupportedIntervals++;
+    }
     final previous = _intervals.isEmpty ? null : _intervals.last;
     if (previous != null &&
         previous.epoch == generation &&
@@ -190,6 +291,12 @@ class AdaptiveDistanceLedger {
       'distance_m': meters,
       'distance_km': meters / 1000,
       'distance_availability': availabilityFor(elapsedActiveMs),
+      'validation_version': 1,
+      'measurement_verification': verificationFor(elapsedActiveMs),
+      'rejected_intervals': rejectedIntervals,
+      'unsupported_intervals': unsupportedIntervals,
+      'supported_ms': supportedMilliseconds,
+      'max_validated_speed_ms': maxValidatedSpeedMs,
       'avg_speed_kmh': measuredMs > 0 && elapsedActiveMs > 0
           ? meters * 3600 / elapsedActiveMs
           : null,

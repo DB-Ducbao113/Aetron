@@ -55,6 +55,7 @@ class WorkoutSessionFinalizer {
     WeightProvenance? weightProvenance,
     MotionCoverageSnapshot? motionCoverage,
     AdaptiveDistanceLedger? distanceLedger,
+    Map<String, Object?>? motionValidation,
     Map<String, double>? motionDistanceSources,
     String? runningCalibrationReference,
     bool hasUnallocatableLapJump = false,
@@ -62,7 +63,7 @@ class WorkoutSessionFinalizer {
     bool enableTrajectoryReconstruction = kEnableTrajectoryReconstruction,
     ReconstructionMethod? reconstructionMethod,
   }) {
-    final gpsAnalysis = trackingEngine.analyzeGpsWorkout(
+    var gpsAnalysis = trackingEngine.analyzeGpsWorkout(
       GpsWorkoutAnalysisInput(
         rawPositions: rawGpsPositions,
         activityType: state.activityType,
@@ -238,7 +239,42 @@ class WorkoutSessionFinalizer {
             durationMs: partition.elapsedActiveMs,
           );
     final isCycling = state.activityType.toLowerCase() == 'cycling';
-    final finalSteps = isCycling ? 0 : math.max(0, state.stepCount);
+    // Unsupported native counts remain in the raw archive and motion audit.
+    // Only corroborated steps are presented as completed workout steps.
+    final finalSteps = isCycling
+        ? 0
+        : motionValidation == null
+        ? math.max(0, state.stepCount)
+        : (motionValidation['accepted_steps'] as int? ?? 0);
+    final uncertainSteps = motionValidation?['uncertain_steps'] as int? ?? 0;
+    final rejectedSteps = motionValidation?['rejected_steps'] as int? ?? 0;
+    final measurementStatus = distanceLedger?.verificationFor(
+      partition?.elapsedActiveMs ?? state.elapsedActiveMs ?? durationSec * 1000,
+    );
+    final verification =
+        measurementStatus == 'validated' &&
+            (uncertainSteps > 0 || rejectedSteps > 0)
+        ? 'partial'
+        : measurementStatus;
+    if (verification != null) {
+      gpsAnalysis = WorkoutGpsAnalysis(
+        totalDistanceKm: gpsAnalysis.totalDistanceKm,
+        validDistanceKm: gpsAnalysis.validDistanceKm,
+        suspiciousDistanceKm: gpsAnalysis.suspiciousDistanceKm,
+        invalidDistanceKm: gpsAnalysis.invalidDistanceKm,
+        restDurationSec: gpsAnalysis.restDurationSec,
+        gpsGapCount: gpsAnalysis.gpsGapCount,
+        gpsGapDurationSec: gpsAnalysis.gpsGapDurationSec,
+        effectivePaceSecPerKm: gpsAnalysis.effectivePaceSecPerKm,
+        suspiciousRatio: gpsAnalysis.suspiciousRatio,
+        flaggedSegments: gpsAnalysis.flaggedSegments,
+        validityFlag: switch (verification) {
+          'validated' => WorkoutValidityFlag.verified,
+          'partial' => WorkoutValidityFlag.partial,
+          _ => WorkoutValidityFlag.unverified,
+        },
+      );
+    }
     final isCompendiumDistance =
         UserProfile.compendiumDistanceMet(activityType: state.activityType) !=
         null;
@@ -352,6 +388,9 @@ class WorkoutSessionFinalizer {
               state.gpsDistanceMeters > 0,
           isCycling: isCycling,
           caloriesAvailability: caloriesAvailability,
+          hasValidatedMaxSpeed: distanceLedger?.maxValidatedSpeedMs != null,
+          hasSupportedCadence:
+              (motionValidation?['supported_cadence_spm'] as num? ?? 0) > 0,
           measuredDistanceAvailability: distanceLedger?.availabilityFor(
             partition.elapsedActiveMs,
           ),
@@ -441,6 +480,15 @@ class WorkoutSessionFinalizer {
       'unallocated_lap_duration_sec': unallocatedLapDurationSec,
       'lap_split_conservation_status': lapConservationStatus,
       'gps_algorithm': gpsAlgorithm,
+      if (verification != null) ...{
+        'measurement_verification': verification,
+        'workout_validity_status': gpsAnalysis.validityFlag.name,
+        'physical_activity_verified': false,
+        'max_validated_speed_kmh': distanceLedger?.maxValidatedSpeedMs == null
+            ? null
+            : distanceLedger!.maxValidatedSpeedMs! * 3.6,
+      },
+      'motion_validation': ?motionValidation,
       'dbscan_enabled': false,
       'filter_branch': kGitBranch,
       'source_revision': kGitRevision,
@@ -698,6 +746,8 @@ CoverageMetricAvailability _resolveMetricAvailability({
   required bool isCycling,
   required MetricAvailabilityStatus caloriesAvailability,
   String? measuredDistanceAvailability,
+  bool hasValidatedMaxSpeed = false,
+  bool hasSupportedCadence = false,
 }) {
   if (partition.elapsedActiveMs == 0) {
     return const CoverageMetricAvailability(
@@ -750,10 +800,12 @@ CoverageMetricAvailability _resolveMetricAvailability({
             : MetricAvailabilityStatus.partialEstimate)
       : MetricAvailabilityStatus.unavailable;
 
-  // A cumulative count and moving duration do not establish co-owned
-  // cadence. The durable session has no independent cadence measurement.
+  // Cadence uses accepted native capture intervals in motion_validation.
+  // A cumulative count divided by unrelated GPS moving time is unsupported.
   final cadenceAvail = isCycling
       ? MetricAvailabilityStatus.notApplicable
+      : hasSupportedCadence
+      ? MetricAvailabilityStatus.partialEstimate
       : MetricAvailabilityStatus.unavailable;
 
   return CoverageMetricAvailability(
@@ -764,7 +816,9 @@ CoverageMetricAvailability _resolveMetricAvailability({
     movingPace: movingRateAvail,
     cadence: cadenceAvail,
     calories: caloriesAvailability,
-    maxSpeed: MetricAvailabilityStatus.unavailable,
+    maxSpeed: hasValidatedMaxSpeed
+        ? MetricAvailabilityStatus.available
+        : MetricAvailabilityStatus.unavailable,
   );
 }
 

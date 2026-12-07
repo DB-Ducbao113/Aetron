@@ -165,7 +165,7 @@ class KineticLiveMetricsHud extends StatelessWidget {
         ),
         const SizedBox(height: 10),
 
-        // 3. Tertiary Row: Calories & Steps/Cadence or Avg Speed
+        // 3. Tertiary Row: Calories & Average Speed
         Row(
           children: [
             // Left: Calories burned
@@ -181,33 +181,21 @@ class KineticLiveMetricsHud extends StatelessWidget {
             ),
             const SizedBox(width: 2),
 
-            // Right: Steps or Avg Speed (when Cycling)
+            // Right: Average Speed
             Expanded(
-              child: isCycling
-                  ? _MetricTile(
-                      label: isVi ? 'Tốc độ TB' : 'Avg Speed',
-                      icon: BladeIconName.chart,
-                      value:
-                          (useMetricUnits
-                                  ? avgSpeedKmh
-                                  : WorkoutFormatters.kmhToMph(avgSpeedKmh))
-                              .toStringAsFixed(1),
-                      unit: useMetricUnits ? 'km/h' : 'mph',
-                      note: null,
-                      isNotePositive: null,
-                      showLeftDivider: true,
-                    )
-                  : _MetricTile(
-                      label: isVi ? 'Bước chân' : 'Steps',
-                      icon: BladeIconName.walk,
-                      value: '$stepCount',
-                      unit: isVi ? 'bước' : 'steps',
-                      note: cadenceSpm > 0
-                          ? '$cadenceSpm spm'
-                          : (isVi ? 'Tổng số bước' : 'Total steps'),
-                      isNotePositive: cadenceSpm > 0 ? true : null,
-                      showLeftDivider: true,
-                    ),
+              child: _MetricTile(
+                label: isVi ? 'Tốc độ TB' : 'Avg Speed',
+                icon: BladeIconName.chart,
+                value:
+                    (useMetricUnits
+                            ? avgSpeedKmh
+                            : WorkoutFormatters.kmhToMph(avgSpeedKmh))
+                        .toStringAsFixed(1),
+                unit: useMetricUnits ? 'km/h' : 'mph',
+                note: null,
+                isNotePositive: null,
+                showLeftDivider: true,
+              ),
             ),
           ],
         ),

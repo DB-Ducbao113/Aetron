@@ -2,6 +2,24 @@ import 'package:fitness_exercise_application/features/workout/domain/services/ad
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  for (final activity in ['walking', 'running', 'cycling']) {
+    test('$activity rejects excessive interval speed without clamping', () {
+      final ledger = AdaptiveDistanceLedger(activityType: activity);
+      ledger.updateSources(atUs: 0, gpsAvailable: true, motionAvailable: false);
+      expect(
+        ledger.credit(
+          DistanceSource.gps,
+          startUs: 0,
+          endUs: 1000000,
+          meters: 100,
+          receivedAtUs: 1000000,
+        ),
+        isFalse,
+      );
+      expect(ledger.distanceMeters, 0);
+    });
+  }
+
   test('handover is exclusive and cannot backfill an older native batch', () {
     final ledger = AdaptiveDistanceLedger(activityType: 'walking');
     ledger.updateSources(

@@ -213,15 +213,26 @@ class KineticDetailsTelemetryListCard extends StatelessWidget {
       }
     }
 
+    final maxSpeedKmh = isMalformed
+        ? null
+        : ScientificResultMetadata.validatedMetric(
+            workout.routeMatchMetricsJson,
+            'max_validated_speed_kmh',
+          );
     // Steps and standardized Cadence (SPM)
     final showSteps = _hasSteps(workout.activityType) && workout.steps > 0;
-    final cadenceSpm = WorkoutFormatters.computeAverageCadenceSpm(
-      activityType: workout.activityType,
-      steps: workout.steps,
-      supportedMovingSec: supportedMovingSec,
-      cadenceAvailability: coverage?.metricAvailability.cadence,
-      isCoverageMalformed: isMalformed,
-    );
+    final cadenceSpm = isMalformed
+        ? null
+        : ScientificResultMetadata.supportedCadence(
+                workout.routeMatchMetricsJson,
+              )?.round() ??
+              WorkoutFormatters.computeAverageCadenceSpm(
+                activityType: workout.activityType,
+                steps: workout.steps,
+                supportedMovingSec: supportedMovingSec,
+                cadenceAvailability: coverage?.metricAvailability.cadence,
+                isCoverageMalformed: isMalformed,
+              );
 
     return KineticCard(
       useLiquidGlass: false,
@@ -281,6 +292,17 @@ class KineticDetailsTelemetryListCard extends StatelessWidget {
           ),
           _divider(colors),
 
+          if (maxSpeedKmh != null) ...[
+            _TelemetryRow(
+              icon: Icons.speed_rounded,
+              label: isVi ? 'Tốc độ tối đa' : 'Max speed',
+              value:
+                  '${(useMetricUnits ? maxSpeedKmh : WorkoutFormatters.kmhToMph(maxSpeedKmh)).toStringAsFixed(1)} ${useMetricUnits ? 'km/h' : 'mph'}',
+              colors: colors,
+              isHighlighted: true,
+            ),
+            _divider(colors),
+          ],
           // 4. Calo tiêu thụ
           _TelemetryRow(
             icon: Icons.local_fire_department_outlined,

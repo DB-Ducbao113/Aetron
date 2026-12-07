@@ -230,6 +230,8 @@ class WorkoutSummaryScreen extends ConsumerWidget {
                               gpsAnalysis.effectivePaceSecPerKm,
                           calories: calories,
                           steps: steps,
+                          supportedCadenceSpm: ScientificResultMetadata.supportedCadence(routeMatchMetricsJson),
+                          maxSpeedKmh: ScientificResultMetadata.validatedMetric(routeMatchMetricsJson, 'max_validated_speed_kmh'),
                           useMetricUnits: useMetricUnits,
                           currentLang: currentLang,
                         ),

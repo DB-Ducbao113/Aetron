@@ -164,13 +164,8 @@ void main() {
                   .value,
               contains('Avg: 5:05/km'),
             );
-            expect(
-              tester
-                  .getSemantics(find.bySemanticsLabel(RegExp(r'^Steps')))
-                  .getSemanticsData()
-                  .value,
-              '1000 steps, 168 spm',
-            );
+            expect(find.bySemanticsLabel(RegExp(r'^Steps')), findsNothing);
+            expect(find.textContaining('spm'), findsNothing);
           }
         } finally {
           semantics.dispose();
@@ -210,7 +205,8 @@ void main() {
       expect(find.text('Nhịp độ tức thì'), findsOneWidget);
       expect(find.text('Thời gian'), findsOneWidget);
       expect(find.text('Calo'), findsOneWidget);
-      expect(find.text('Bước chân'), findsOneWidget);
+      expect(find.text('Bước chân'), findsNothing);
+      expect(find.text('Tốc độ TB'), findsOneWidget);
     });
 
     testWidgets('renders cycling cadence/speed correctly without step count', (

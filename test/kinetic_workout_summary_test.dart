@@ -158,9 +158,9 @@ void main() {
 
   testWidgets('explains each route quality state in the summary', (tester) async {
     const explanations = {
-      WorkoutValidityFlag.verified: 'Route data passed the app’s quality checks.',
-      WorkoutValidityFlag.partial: 'Some route data had gaps or lower confidence.',
-      WorkoutValidityFlag.unverified: 'Route data could not be verified.',
+      WorkoutValidityFlag.verified: 'Measurements passed consistency checks; physical activity is unverified.',
+      WorkoutValidityFlag.partial: 'Some measurements were missing, rejected or insufficiently supported.',
+      WorkoutValidityFlag.unverified: 'Insufficient evidence to validate measurements.',
     };
     for (final entry in explanations.entries) {
       await tester.pumpWidget(

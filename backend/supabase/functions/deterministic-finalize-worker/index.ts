@@ -610,7 +610,9 @@ export function computeCanonicalMetrics(input: {
         ...audit,
         adaptive_tracking: adaptive.snapshot,
         ...(coverage.status === "valid" ? { coverage: coverage.coverage } : {}),
-        workout_validity_status: "unverified",
+        workout_validity_status: adaptive.measurementVerification === "validated" ? "verified"
+          : adaptive.measurementVerification ?? "unverified",
+        physical_activity_verified: false,
         distance_provenance: "client_exclusive_intervals_integrity_checked",
         step_distance_verified: false,
         client_scientific_reconciliation: reconciliation,
@@ -1506,7 +1508,12 @@ export function incompleteRawEvidence(
   if (
     workout.activity_type.toLowerCase() !== "cycling" &&
     typeof expectedSteps === "number" && Number.isSafeInteger(expectedSteps) &&
-    expectedSteps > resolveSteps(steps, 0)
+    expectedSteps > (audit.motion_validation ? steps.reduce((sum, interval) => {
+      const count = Number(interval.steps_count);
+      return sum + (Number.isFinite(count) && count > 0 &&
+        interval.device_source !== "forestOak_stationary_observational" &&
+        interval.device_source !== "xuRunning_observational" ? count : 0);
+    }, 0) : resolveSteps(steps, 0))
   ) return "awaiting_raw_step_upload";
   return null;
 }
@@ -1645,8 +1652,7 @@ function resolveSteps(
 ): number {
   const rawSteps = rawStepIntervals.reduce((sum, interval) => {
     if (
-      interval.device_source === "xuRunning_observational" ||
-      interval.device_source === "forestOak_stationary_observational"
+      interval.device_source?.endsWith("_observational")
     ) return sum;
     const safeSteps = Number(interval.steps_count);
     return sum + (Number.isFinite(safeSteps) && safeSteps > 0 ? safeSteps : 0);

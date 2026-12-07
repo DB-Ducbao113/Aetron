@@ -1380,8 +1380,7 @@ class _CompactRecordingHud extends ConsumerWidget {
           calories: state.liveCaloriesAvailable == false
               ? null
               : state.caloriesBurned,
-          stepCount: state.stepCount,
-          cadenceSpm: state.currentCadenceSpm,
+          stepCount: 0,
           activityType: activityType,
           useMetricUnits: useMetricUnits,
           isVi: isVi,

@@ -208,3 +208,13 @@ class WorkoutStepUpdate {
       'currentCadence: $currentCadenceSpm spm, avgCadence: $avgCadenceSpm spm, '
       'paused: $isPaused, source: $source)';
 }
+
+/// Captured IMU observation from the shared acquisition subscriptions.
+/// Acceleration excludes gravity (m/s²), rotation is rad/s, field is µT.
+enum MotionSensorKind { acceleration, rotation, magneticField }
+
+typedef MotionSensorObservation = ({
+  MotionSensorKind kind,
+  DateTime timestamp,
+  double magnitude,
+});
