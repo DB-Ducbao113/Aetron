@@ -3,7 +3,7 @@
 \node[box,below=of record,xshift=-4cm,text width=3.3cm] (gps) {GNSS acquisition\\Capture and quality metadata};
 \node[box,right=of gps,text width=3.3cm] (motion) {Native steps\\Motion observations};
 \node[box,right=of motion,text width=3.3cm] (env) {Environmental observations\\Magnetic, GPS, light};
-\node[box,below=of gps,text width=3.3cm] (filter) {Admission, continuity\\EKF and P02};
+\node[box,below=of gps,text width=3.3cm] (filter) {Input admission\\and continuity\\Adaptive EKF};
 \node[box,below=of motion,text width=3.3cm] (ped) {Motion validation\\Pedestrian distance};
 \node[box,below=of env,text width=3.3cm] (classifier) {Rule-based environment classification};
 \node[sbox,below=9mm of ped,text width=11.5cm] (arbiter) {Source arbitration: GPS / pedestrian fallback / unavailable};

@@ -10,7 +10,7 @@ The recording controller coordinates acquisition, measurement processing, source
 
 \begin{figure}[htbp]
 \centering\input{figures/tikz/fig01_system_architecture}
-\caption{Logical measurement and persistence architecture. Arrows represent information flow rather than direct software dependencies.}
+\caption{Logical measurement and persistence architecture. Adaptive EKF denotes the adaptive extended Kalman filter; arrows represent information flow, not software dependencies.}
 \label{fig:ch3-system}
 \end{figure}
 
@@ -45,7 +45,7 @@ Rejected or interrupted observations require special treatment because connectin
 
 \section{GNSS Processing and Adaptive Correction}
 \subsection{Default state estimator}
-The default smoothing factory selects a four-state extended Kalman filter (EKF) with adaptive GNSS correction (P02) for Walking, Running and Cycling. The state comprises local east and north coordinates $p_E,p_N$ in metres, speed $v$ in metres per second, and heading $\theta$ in radians clockwise from north. The nonlinear prediction is
+The default estimator for Walking, Running and Cycling is a four-state extended Kalman filter (EKF) with innovation-based adaptive GNSS correction, referred to here as the adaptive EKF. The state comprises local east and north coordinates $p_E,p_N$ in metres, speed $v$ in metres per second, and heading $\theta$ in radians clockwise from north. The nonlinear prediction is
 \begin{equation}
 \label{eq:ch3-kalman}
 \mathbf{x}_k^-=
@@ -64,10 +64,10 @@ where $\mathbf{F}_k$ is the Jacobian of the transition and $\Delta t$ is the eff
 \end{equation}
 The coefficients are implementation-specific noise scales; their squared values multiplied by elapsed seconds have the corresponding position, speed and angular variance units. They are not independently calibrated physical noise measurements. The initial position variance is bounded below by $2.25\,\mathrm{m}^2$.
 
-The measurement update uses a four-component observation only when both speed and heading are eligible; otherwise it uses position alone. Matrix inversion failure in the full update also triggers the position-only path. The covariance update uses the Joseph form to retain measurement noise in the posterior covariance. In the selected P02 configuration, native course is retained in raw records but excluded from the smoothing input. Heading is derived from consecutive accepted coordinates only when displacement reaches 2 m; otherwise it is absent. This avoids relying on a course observation of unknown suitability, but coordinate-derived bearing remains sensitive to position noise.
+The measurement update uses a four-component observation only when both speed and heading are eligible; otherwise it uses position alone. Matrix inversion failure in the full update also triggers the position-only path. The covariance update uses the Joseph form to retain measurement noise in the posterior covariance. In the adaptive correction configuration, native course is retained in raw records but excluded from the smoothing input. Heading is derived from consecutive accepted coordinates only when displacement reaches 2 m; otherwise it is absent. This avoids relying on a course observation of unknown suitability, but coordinate-derived bearing remains sensitive to position noise.
 
 \subsection{Innovation-based correction}
-P02 evaluates spatial innovation before applying the measurement update. Let $\mathbf{y}$ denote the east--north displacement between the observed and predicted positions, in metres. The innovation covariance $\mathbf{S}$ combines the predicted position covariance and an isotropic measurement covariance:
+The adaptive GNSS correction evaluates spatial innovation before applying the measurement update. Let $\mathbf{y}$ denote the east--north displacement between the observed and predicted positions, in metres. The innovation covariance $\mathbf{S}$ combines the predicted position covariance and an isotropic measurement covariance:
 \begin{equation}
 \mathbf{S}=\mathbf{P}_{EN}^{-}+r\mathbf{I}_2,\qquad
 r=\max(2.25,a^2),\qquad
@@ -77,10 +77,10 @@ Here $a$ is the sanitized reported horizontal accuracy in metres, $\mathbf{P}_{E
 
 The correction accepts nominal observations for $q\leq5.991$. For intermediate innovations, $5.991<q\leq13.816$, it multiplies the accuracy scale by $\sqrt{q/5.991}$, increasing the covariance used by the subsequent update. Larger innovations are rejected subject to the correction engine's consecutive-outlier recovery mechanism. Low-speed heading deadbands and bounded turn-dependent heading process-noise adjustments vary by activity. The estimator adds extra angular process variance rather than repeatedly multiplying the complete covariance. These policies are Aetron adaptations and do not constitute a new general-purpose GNSS algorithm.
 
-A rejected update is not a measured route point. The Record caller resets smoothing and prepares a new anchor rather than crediting predicted displacement. Although the correction engine includes a consecutive-outlier counter, the caller resets it upon rejection; consequently, recovery through four consecutive critical outliers must not be assumed to occur in the default end-to-end path.
+A rejected update is not a measured route point. The recording controller resets smoothing and prepares a new anchor rather than crediting predicted displacement. Although the correction engine includes a consecutive-outlier counter, the caller resets it upon rejection; consequently, recovery through four consecutive critical outliers must not be assumed to occur in the default end-to-end path.
 
 \subsection{Historical and comparator configurations}
-The December benchmark configurations remain available through an explicit build-time comparator flag. They select the causal Caramaschi coordinate filters for Walking, the adaptive IIR speed filter for Running, and the bicycle-specific causal admission subset for Cycling~\cite{caramaschi2024outdoor6mwt,biernacki2023running,lissner2021bicycle}. In particular, the historical Running configuration integrates filtered speed; the selected P02 configuration instead supplies corrected geographic edges for distance accounting in all three activities. These alternatives retain separate configuration and evidence identities. The historical benchmark does not establish the accuracy of the present P02 integration.
+The December benchmark configurations remain available through an explicit build-time comparator flag. They select the causal Caramaschi coordinate filters for Walking, the adaptive IIR speed filter for Running, and the bicycle-specific causal admission subset for Cycling~\cite{caramaschi2024outdoor6mwt,biernacki2023running,lissner2021bicycle}. In particular, the historical Running configuration integrates filtered speed; the adaptive correction configuration instead supplies corrected geographic edges for distance accounting in all three activities. These alternatives retain separate configuration and evidence identities. The historical benchmark does not establish the accuracy of the current adaptive estimator.
 
 \section{Pedestrian Distance Estimation and Motion Validation}
 Android acquisition uses the hardware cumulative step counter, whereas iOS uses CMPedometer, including native distance where available~\cite{androidstepcounter,applecoremotion,applecmpedometerdistance}. The platform adapter and step service supply session-relative observations with source and capture information. A counter reset, changed source or missing baseline cannot establish a new distance interval by itself.
@@ -145,7 +145,7 @@ D=\sum_{i\in\mathcal I}
 \end{equation}
 All distance terms are in metres. An interval without an eligible distance observation is excluded rather than assigned an invented distance. A supported stationary interval may contribute zero. GPS movement evidence requires positive accepted edges covering the requested capture interval. The ledger distinguishes credited duration from validated duration: an uncertain native interval can contribute to the former without increasing the latter. Both are distinct from total active session duration.
 
-The current P02 path computes eligible edge distance between corrected geographic points through the location-distance helper. Source changes, stationary suppression and rejected observations constrain the edges offered to the ledger. The finalizer checks that ledger and live distance agree before producing canonical kilometres. Display geometry is independently sanitized, simplified and smoothed; short visual gaps may be bridged without adding measured distance. Thus, the length of a displayed polyline is not a substitute for the canonical workout total.
+The current adaptive estimator computes eligible edge distance between corrected geographic points through the location-distance helper. Source changes, stationary suppression and rejected observations constrain the edges offered to the ledger. The finalizer checks that ledger and live distance agree before producing canonical kilometres. Display geometry is independently sanitized, simplified and smoothed; short visual gaps may be bridged without adding measured distance. Thus, the length of a displayed polyline is not a substitute for the canonical workout total.
 
 \section{Workout Recording Lifecycle}
 The recording controller prevents a new session from replacing an unfinished recording. Initialization assigns a session identifier, establishes its owner and resets the measurement components. The state transitions to active recording while sensor startup and remote shell creation proceed asynchronously. Timers maintain elapsed time, periodic checkpoints and interface updates.
@@ -162,7 +162,7 @@ Synchronization uploads the completed workout, synchronizes raw tracking data an
 \section{Backend Processing and Validation}
 Supabase provides remote data storage and server-side processing~\cite{supabase2024backend}. The deterministic finalization worker invokes the adaptive canonical contract for records carrying the corresponding measurement claim. The validator checks session and activity identity, schema and policy versions, elapsed time, epoch continuity, interval ownership, receipt ordering and consistency between declared source totals and the sum of accepted intervals. Native distance provenance must use supported activity-specific labels; a personally calibrated Running estimate additionally requires a calibration reference.
 
-The worker recomputes contract totals from submitted intervals and checks their agreement with the accompanying summary. Legacy records lacking the additive contract follow a separate path. The validation establishes internal consistency of submitted data, not independent physical authenticity: the server does not obtain a separate measured route or replay the phone's P02 filter from the same sensor stream as part of this contract. Hosted parity, network interruption behavior and credit integrity require separate verification.
+The worker recomputes contract totals from submitted intervals and checks their agreement with the accompanying summary. Legacy records lacking the additive contract follow a separate path. The validation establishes internal consistency of submitted data, not independent physical authenticity: the server does not obtain a separate measured route or replay the phone's adaptive extended Kalman filter from the same sensor stream as part of this contract. Hosted parity, network interruption behavior and credit integrity require separate verification.
 
 \section{Application Features and Interfaces}
 The recording interface exposes activity selection, elapsed time, distance, speed or pace, native step metrics where applicable, environmental status and geographic route presentation. The summary and workout-details interfaces consume completed session records. History and analytics provide access to stored activities and their aggregate information. The application also contains authentication, profile, goal, notification settings and running-program interfaces.

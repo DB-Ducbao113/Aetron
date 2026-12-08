@@ -303,10 +303,10 @@ def verify(quality_root):
     if any(baseline_quality.get(k) != value for k, value in recomputed_baseline.items()):
         raise ValueError('Quality-aware baseline disagrees with preserved sealed execution')
     rows = []
-    for dataset, category, label in [('caramaschi', 'Q1', 'Caramaschi Q1'),
-                                      ('caramaschi', 'Q2', 'Caramaschi Q2'),
-                                      ('tu-wien-walking', 'Q1', 'TU Wien Walking Q1'),
-                                      ('tu-wien-cycling', 'Q1', 'TU Wien Cycling Q1')]:
+    for dataset, category, label in [('caramaschi', 'Q1', 'Caramaschi (complete)'),
+                                      ('caramaschi', 'Q2', 'Caramaschi (degraded)'),
+                                      ('tu-wien-walking', 'Q1', 'TU Wien Walking (complete)'),
+                                      ('tu-wien-cycling', 'Q1', 'TU Wien Cycling (complete)')]:
         def table(doc):
             return next(t for t in doc['tables'] if t['dataset_id'] == dataset and t['endpoint'] == 'gps_distance' and t['quality'] == category)
         a, b = table(baseline_quality), table(current_report)

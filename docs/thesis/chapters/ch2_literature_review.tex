@@ -44,13 +44,13 @@ For an invertible innovation covariance, the normalized innovation squared (NIS)
 
 Increasing measurement covariance reduces the influence of an uncertain observation in the update; rejecting a measurement prevents that observation from correcting the prediction. Both strategies have costs: excessive rejection reduces coverage, while insufficient rejection permits large errors to affect the estimate. Innovation magnitude alone cannot identify a physical cause such as multipath with certainty.
 
-P01 and P02 denote Aetron-specific processing and correction mechanisms. The innovation-based EKF/P02 implementation in Chapter~\ref{ch3:design} uses engineering adaptations whose effectiveness requires evaluation.
+Aetron integrates causal kinematic trajectory preprocessing with innovation-based adaptive GNSS correction in an extended Kalman filter. The specific admission, weighting and recovery rules in Chapter~\ref{ch3:design} are engineering adaptations whose effectiveness requires evaluation.
 
 \subsection{Bearing and stationary motion}
 In a local east--north frame, coordinate-derived bearing is $\theta=\operatorname{atan2}(\Delta p_E,\Delta p_N)$. It becomes poorly conditioned as displacement approaches zero. Stationary position noise may therefore appear as movement or a change in heading; weak bearing observations and unsupported distance require separate treatment.
 
 \subsection{Historical alternative processing methods}
-Caramaschi et al.~\cite{caramaschi2024outdoor6mwt} compare six distance estimators on conventional and unconventional outdoor walking tests. Spatial subsampling performs well on conventional tests; Kalman-based approaches better tolerate unconventional paths. No method dominates consistently. Biernacki~\cite{biernacki2023running} evaluates post-processed running speed against a reference GNSS receiver using cascaded IIR filters. Li\ss ner and Huber~\cite{lissner2021bicycle} investigate bicycle GPS processing including Gaussian smoothing over a 15-second window.
+Caramaschi et al.~\cite{caramaschi2024outdoor6mwt} compare six distance estimators on conventional and unconventional outdoor walking tests. Spatial subsampling performs well on conventional tests; Kalman-based approaches better tolerate unconventional paths. No method dominates consistently. Biernacki~\cite{biernacki2023running} evaluates post-processed running speed against a reference GNSS receiver using cascaded infinite impulse response (IIR) filters. Li\ss ner and Huber~\cite{lissner2021bicycle} investigate bicycle GPS processing including Gaussian smoothing over a 15-second window.
 
 The approaches differ in activity, observation requirements and outputs. Coordinate filters use a small state; speed filters require eligible speed; wider trajectory processing may require context unavailable during recording. Aetron's historical comparators implement causal subsets or adaptations, rather than exact offline pipelines. Their results are not directly comparable across studies.
 

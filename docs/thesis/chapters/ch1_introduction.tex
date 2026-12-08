@@ -9,7 +9,7 @@ Smartphone location error can distort accumulated distance~\cite{ranacher2016gps
 \section{Problem Statement}
 The engineering objective is to implement a mobile application for fitness recording and management. The research problem is to investigate how heterogeneous smartphone measurements can be integrated under changing observation conditions while preserving consistent workout data.
 
-GNSS filtering alone cannot establish pedestrian distance during location loss, authenticate native counts or prevent overlapping contributions from different sources. A recording system must select eligible measurements, attribute distance to captured intervals and preserve their provenance across lifecycle changes. This study investigates the integration of recursive estimation, pedestrian distance models and environmental awareness within those constraints. It evaluates an application artifact rather than asserting that adaptive tracking is absent from existing systems.
+Filtering global navigation satellite system (GNSS) observations alone cannot establish pedestrian distance during location loss, authenticate native counts or prevent overlapping contributions from different sources. A recording system must select eligible measurements, attribute distance to captured intervals and preserve their provenance across lifecycle changes. This study investigates the integration of recursive estimation, pedestrian distance models and environmental awareness within those constraints. It evaluates an application artifact rather than asserting that adaptive tracking is absent from existing systems.
 
 \section{Research Objectives}
 \label{ch1:objectives}
@@ -32,9 +32,9 @@ GNSS filtering alone cannot establish pedestrian distance during location loss, 
 \end{enumerate}
 
 \section{Research Scope}
-The application targets Android and iOS. Walking and Running support indoor and outdoor activities; Cycling is outdoor and GPS-only. Activity Mode identifies the activity, Environment State represents Indoor, Outdoor or Uncertain, and Distance Source identifies GPS, supported Pedometer Fallback or Unavailable. These are independent dimensions: pedestrian fallback may operate outdoors, and an uncertain scene does not necessarily invalidate GPS.
+The application targets Android and iOS. Walking and Running support indoor and outdoor activities; Cycling is outdoor and uses only Global Positioning System (GPS) location estimates. Activity Mode identifies the activity, Environment State represents Indoor, Outdoor or Uncertain, and Distance Source identifies GPS, supported Pedometer Fallback or Unavailable. These are independent dimensions: pedestrian fallback may operate outdoors, and an uncertain scene does not necessarily invalidate GPS.
 
-The measurement scope comprises location fixes and metadata, native pedestrian observations, motion and environmental sensors. The application provides recording, route visualization, history, analytics, local persistence and synchronization. The current design uses EKF/P02; the frozen computational results in Chapter~\ref{ch4:evaluation} belong to earlier configurations. The final independently referenced physical assessment remains unperformed.
+The measurement scope comprises location fixes and metadata, native pedestrian observations, motion and environmental sensors. The application provides recording, route visualization, history, analytics, local persistence and synchronization. The current design uses an extended Kalman filter with adaptive GNSS correction; the frozen computational results in Chapter~\ref{ch4:evaluation} belong to earlier configurations. The final independently referenced physical assessment remains unperformed.
 
 \section{Research Methodology}
 \label{ch1:methodology}

@@ -44,3 +44,7 @@ Final PDF: 56 pages, SHA-256 `bfa18df28e69e4bcb3025f86cb61375876324d3ac67ffd08f9
 | 51–56 | Appendices A–D: repeated headers, protocol, traceability; no sparse isolated final continuation |
 
 Removed sparse appendix continuation pages by consolidating reporting prose and tabular layout. The 57-page intermediate build had a short terminal continuation in Chapter 4; tightened repeated prose and recompiled to 56. No global font, margins or line-spacing changes. Ordinary chapter-ending and institutional front-matter whitespace remains. No blank pages, visible clipping, orphaned captions or unreadable equations observed. This is document-layout acceptance, not independent scientific approval.
+
+## Academic terminology revision
+
+The 56-page manuscript was recompiled after expanding project-specific algorithm, refinement and observation-quality labels. All 33 changed pages in the first final rendering were individually reviewed at 1.5x; subsequent figure/caption and terminology corrections changed pages 7, 22, 44 and 52, which were rendered and reviewed again. The remaining pages are pixel-identical to the previously reviewed baseline or inspected intermediate rendering. Corrected the overlap in Figure 3.1 caused by the longer estimator label, without changing institutional formatting. No blank pages or clipped content detected. Final PDF SHA-256: e804d4ad11fe9da546f424032235a570d00a1a258a8329169c32eb1247bfa892.
