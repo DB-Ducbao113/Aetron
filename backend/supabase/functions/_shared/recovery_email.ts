@@ -1,24 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.105.1";
-import { corsHeadersForRequest, requestIdFor } from "./security.ts";
+export { secureJsonResponse as jsonResponse, sha256Hex as sha256 } from "./security.ts";
 
 export const resetRedirectTo = "io.supabase.flutter://callback";
-
-export function jsonResponse(
-  req: Request,
-  body: unknown,
-  status = 200,
-  extraHeaders: Record<string, string> = {},
-): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: {
-      ...corsHeadersForRequest(req),
-      "Content-Type": "application/json",
-      "X-Request-Id": requestIdFor(req),
-      ...extraHeaders,
-    },
-  });
-}
 
 export function normalizeGmail(email: unknown): string | null {
   if (typeof email !== "string") return null;
@@ -75,14 +58,6 @@ export function generateCode(): string {
   crypto.getRandomValues(bytes);
   const value = new DataView(bytes.buffer).getUint32(0) % 1000000;
   return value.toString().padStart(6, "0");
-}
-
-export async function sha256(value: string): Promise<string> {
-  const data = new TextEncoder().encode(value);
-  const digest = await crypto.subtle.digest("SHA-256", data);
-  return Array.from(new Uint8Array(digest))
-    .map((byte) => byte.toString(16).padStart(2, "0"))
-    .join("");
 }
 
 export async function sendEmail({

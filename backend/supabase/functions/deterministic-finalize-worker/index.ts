@@ -458,8 +458,8 @@ async function persistMetrics(
     log_summary: metrics.logSummary,
     segment_audits: segmentAuditPayload(metrics.segmentAudits),
   };
-  // Never clobber a client live-snapshot route with an empty recompute:
-  // route fields are only written when this run actually produced a route.
+  // Publish this revision's deterministic route, including an empty result.
+  // The original client route remains in its separate scientific artifact.
   {
     update.filtered_route_json = metrics.filteredRouteJson;
     update.route_match_status = metrics.routeMatchStatus;

@@ -26,6 +26,8 @@ jobs:
           flutter-version: '3.47.1'
           cache: true
       - run: flutter pub get
+      - name: Check source architecture boundaries and dependency cycles
+        run: python3 tooling/architecture/run_checks.py
       - run: flutter analyze
       - run: flutter test --exclude-tags external-data
       - name: Build web distribution assets
@@ -67,7 +69,7 @@ jobs:
         run: |
           find supabase/functions -mindepth 2 -maxdepth 2 -name index.ts -print0 \
             | xargs -0 -n1 deno check
-      - run: deno test --allow-env --allow-read=../test/helpers/benchmark supabase/functions
+      - run: deno test --allow-env --allow-read=../test/helpers/benchmark,../test/fixtures supabase/functions
 
   database:
     name: Database migrations, lint and RLS tests

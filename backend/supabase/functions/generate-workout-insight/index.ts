@@ -8,6 +8,7 @@ import {
   readJsonBody,
   requestIdFor,
   secureJsonResponse,
+  sha256Hex as computeHash,
   validateInsightRequest,
 } from "../_shared/security.ts";
 
@@ -55,14 +56,6 @@ const MEDICAL_BLACKLIST = [
   "cardiovascular disease",
   "medication",
 ];
-
-// Simple SHA-256 hashing for payload hash / deduplication
-async function computeHash(text: string): Promise<string> {
-  const msgUint8 = new TextEncoder().encode(text);
-  const hashBuffer = await crypto.subtle.digest("SHA-256", msgUint8);
-  const hashArray = Array.from(new Uint8Array(hashBuffer));
-  return hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
-}
 
 // Rule-based Fallback Generator (Supports both EN and VI)
 function generateFallbackInsight(

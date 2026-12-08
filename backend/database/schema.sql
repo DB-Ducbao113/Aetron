@@ -1,7 +1,8 @@
 -- ================================================================
 -- schema.sql
--- Master schema entry point for Supabase SQL Editor or local bootstrap.
--- Run this file first, then run the table files in the documented order.
+-- Legacy SQL Editor reference; not the current application bootstrap.
+-- Canonical schema and upgrades: backend/supabase/migrations/ in timestamp order.
+-- Do not apply these historical table scripts to a current database.
 -- ================================================================
 
 create extension if not exists "uuid-ossp";

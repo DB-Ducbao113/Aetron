@@ -2,39 +2,13 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.105.1";
 import { authorizedWorkoutDispatcher } from "../_shared/workout_dispatch_auth.ts";
 
-type RoutePoint = {
-  lat: number;
-  lng: number;
-};
-
-type RouteSegment = RoutePoint[];
-
-type MatchStatus =
-  | "pending"
-  | "not_requested"
-  | "matched_success_high_confidence"
-  | "matched_success_medium_confidence"
-  | "partial_match"
-  | "match_failed_fallback_filtered";
-
-type DistanceSource =
-  | "filtered"
-  | "matched"
-  | "filtered_display_matched";
-
 type RouteMatchResult = {
-  matchedRoute: RouteSegment[];
-  status: MatchStatus;
-  confidence: number | null;
-  distanceSource: DistanceSource;
-  matchedDistanceKm: number | null;
+  matchedRoute: never[];
+  status: "match_failed_fallback_filtered";
+  confidence: number;
+  distanceSource: "filtered";
+  matchedDistanceKm: null;
   metrics: Record<string, unknown>;
-};
-
-type MatchedChunk = {
-  geometry: RouteSegment;
-  coverageRatio?: number;
-  unmatchedCount?: number;
 };
 
 type ProcessingJobRow = {
@@ -57,10 +31,6 @@ type SupabaseAdminClient = any;
 
 const ROUTE_CORRECTION_JOB_TYPE = "route_correction_finalize";
 const MAX_ATTEMPTS = 3;
-const MIN_POINTS = 10;
-const MIN_DISTANCE_KM = 0.15;
-const DEFAULT_CHUNK_SIZE = 100;
-const DEFAULT_CHUNK_OVERLAP = 8;
 
 const corsHeaders = {
   "Content-Type": "application/json",
@@ -134,76 +104,9 @@ async function handleRequest(req: Request): Promise<Response> {
       });
     }
 
-    // The only implementation was identity geometry ("stub"), not a
-    // map matcher. Never award matched confidence or bridge GPS gaps.
-    const provider = Deno.env.get("ROUTE_MATCH_PROVIDER") ?? "stub";
-    if (!routeMatchingAvailable(provider)) {
-      const result = fallbackResult("no_verified_route_matching_adapter");
-      await persistRouteMatchResult(
-        supabase,
-        job.workout_id,
-        result,
-        workout.route_match_metrics_json,
-      );
-      await completeJob(supabase, job.id);
-      return json({ status: "completed", result });
-    }
-
-    const filteredRoute = parseRouteSegments(workout.filtered_route_json);
-    const routePointCount = countRoutePoints(filteredRoute);
-    const filteredDistanceKm = Number(workout.distance_km ?? 0);
-    const gpsGapCount = Number(
-      workout.route_match_metrics_json?.gps_gap_count ?? 0,
-    );
-    const gpsGapDurationSec = Number(
-      workout.route_match_metrics_json?.gps_gap_duration_sec ?? 0,
-    );
-
-    if (
-      routePointCount < MIN_POINTS || filteredDistanceKm < MIN_DISTANCE_KM ||
-      filteredRoute.length === 0
-    ) {
-      const result = fallbackResult("trace_too_short");
-      await persistRouteMatchResult(
-        supabase,
-        job.workout_id,
-        result,
-        workout.route_match_metrics_json,
-      );
-      await completeJob(supabase, job.id);
-      return json({ status: "completed", result });
-    }
-
-    const chunks = chunkRouteSegments(
-      filteredRoute,
-      DEFAULT_CHUNK_SIZE,
-      DEFAULT_CHUNK_OVERLAP,
-    );
-
-    const matchedChunks: MatchedChunk[] = [];
-    let failedChunks = 0;
-
-    for (const chunk of chunks) {
-      try {
-        const matched = await matchChunk(chunk);
-        matchedChunks.push(matched);
-      } catch (error) {
-        console.error("[route-correction-worker] chunk match failed", error);
-        failedChunks += 1;
-      }
-    }
-
-    const mergedMatchedRoute = mergeMatchedChunks(matchedChunks);
-    const result = scoreAndResolve({
-      filteredRoute,
-      mergedMatchedRoute,
-      filteredDistanceKm,
-      gpsGapCount,
-      gpsGapDurationSec,
-      failedChunks,
-      totalChunks: chunks.length,
-    });
-
+    // No verified map-matching adapter exists. Keep filtered geometry and
+    // measured distance; an identity stub cannot provide matching evidence.
+    const result = fallbackResult("no_verified_route_matching_adapter");
     await persistRouteMatchResult(
       supabase,
       job.workout_id,
@@ -211,7 +114,6 @@ async function handleRequest(req: Request): Promise<Response> {
       workout.route_match_metrics_json,
     );
     await completeJob(supabase, job.id);
-
     return json({
       status: "completed",
       workout_id: job.workout_id,
@@ -238,7 +140,7 @@ export function routeCorrectionReady(
 }
 
 export function routeMatchingAvailable(_provider: string): boolean {
-  // No real provider is implemented in matchChunk; the stub is not evidence.
+  // Compatibility capability query: no verified adapter is implemented.
   return false;
 }
 
@@ -330,167 +232,6 @@ async function failJob(
   if (error) throw error;
 }
 
-function parseRouteSegments(raw: unknown): RouteSegment[] {
-  if (!Array.isArray(raw)) return [];
-  return raw
-    .map((segment) => {
-      if (!Array.isArray(segment)) return [];
-      return segment
-        .map((point) => {
-          if (!point || typeof point !== "object") return null;
-          const lat = Number((point as Record<string, unknown>).lat);
-          const lng = Number((point as Record<string, unknown>).lng);
-          if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
-          return { lat, lng };
-        })
-        .filter((point): point is RoutePoint => point !== null);
-    })
-    .filter((segment) => segment.length > 0);
-}
-
-function countRoutePoints(route: RouteSegment[]): number {
-  return route.reduce((sum, segment) => sum + segment.length, 0);
-}
-
-function chunkRouteSegments(
-  route: RouteSegment[],
-  chunkSize: number,
-  overlap: number,
-): RouteSegment[] {
-  const flat = route.flat();
-  if (flat.length <= chunkSize) return [flat];
-
-  const chunks: RouteSegment[] = [];
-  let index = 0;
-  while (index < flat.length) {
-    const end = Math.min(index + chunkSize, flat.length);
-    chunks.push(flat.slice(index, end));
-    if (end >= flat.length) break;
-    index = Math.max(end - overlap, index + 1);
-  }
-  return chunks;
-}
-
-async function matchChunk(chunk: RouteSegment): Promise<MatchedChunk> {
-  const provider = Deno.env.get("ROUTE_MATCH_PROVIDER") ?? "stub";
-
-  if (provider === "stub") {
-    return {
-      geometry: chunk,
-      coverageRatio: 1,
-      unmatchedCount: 0,
-    };
-  }
-
-  throw new Error(
-    `No route matching adapter implemented for provider "${provider}"`,
-  );
-}
-
-function mergeMatchedChunks(chunks: MatchedChunk[]): RouteSegment[] {
-  if (chunks.length === 0) return [];
-
-  const merged: RouteSegment = [];
-  for (const chunk of chunks) {
-    for (const point of chunk.geometry) {
-      const last = merged.at(-1);
-      if (last && last.lat === point.lat && last.lng === point.lng) {
-        continue;
-      }
-      merged.push(point);
-    }
-  }
-
-  return merged.length > 0 ? [merged] : [];
-}
-
-function scoreAndResolve(input: {
-  filteredRoute: RouteSegment[];
-  mergedMatchedRoute: RouteSegment[];
-  filteredDistanceKm: number;
-  gpsGapCount: number;
-  gpsGapDurationSec: number;
-  failedChunks: number;
-  totalChunks: number;
-}): RouteMatchResult {
-  const matchedPointCount = countRoutePoints(input.mergedMatchedRoute);
-  if (matchedPointCount === 0) {
-    return fallbackResult("no_matched_geometry");
-  }
-
-  const filteredPointCount = countRoutePoints(input.filteredRoute);
-  const matchedCoverageRatio = filteredPointCount > 0
-    ? matchedPointCount / filteredPointCount
-    : 0;
-  const matchedDistanceKm = estimateRouteDistanceKm(input.mergedMatchedRoute);
-  const distanceDeltaRatio = input.filteredDistanceKm > 0
-    ? Math.abs(matchedDistanceKm - input.filteredDistanceKm) /
-      input.filteredDistanceKm
-    : 0;
-  const routeMatchDeviationMeters = estimateDeviationMeters(
-    input.filteredRoute,
-    input.mergedMatchedRoute,
-  );
-  const segmentContinuityScore = input.totalChunks > 0
-    ? Math.max(0, 1 - input.failedChunks / input.totalChunks)
-    : 0;
-
-  const tooManyGaps = input.gpsGapCount > 2 || input.gpsGapDurationSec > 30;
-  const metrics = {
-    matchedCoverageRatio,
-    distanceDeltaRatio,
-    routeMatchDeviationMeters,
-    unmatchedSegmentCount: input.failedChunks,
-    segmentContinuityScore,
-    gpsGapCount: input.gpsGapCount,
-    gpsGapDurationSec: input.gpsGapDurationSec,
-  };
-
-  if (
-    !tooManyGaps &&
-    matchedCoverageRatio >= 0.9 &&
-    distanceDeltaRatio <= 0.08 &&
-    segmentContinuityScore >= 0.9
-  ) {
-    return {
-      matchedRoute: input.mergedMatchedRoute,
-      status: "matched_success_high_confidence",
-      confidence: 0.92,
-      distanceSource: "matched",
-      matchedDistanceKm,
-      metrics,
-    };
-  }
-
-  if (
-    matchedCoverageRatio >= 0.75 &&
-    distanceDeltaRatio <= 0.15 &&
-    segmentContinuityScore >= 0.7
-  ) {
-    return {
-      matchedRoute: input.mergedMatchedRoute,
-      status: "matched_success_medium_confidence",
-      confidence: 0.78,
-      distanceSource: "filtered_display_matched",
-      matchedDistanceKm,
-      metrics,
-    };
-  }
-
-  if (matchedCoverageRatio >= 0.4) {
-    return {
-      matchedRoute: input.mergedMatchedRoute,
-      status: "partial_match",
-      confidence: 0.52,
-      distanceSource: "filtered_display_matched",
-      matchedDistanceKm,
-      metrics,
-    };
-  }
-
-  return fallbackResult("quality_threshold_failed", metrics);
-}
-
 async function persistRouteMatchResult(
   supabase: SupabaseAdminClient,
   workoutId: string,
@@ -526,53 +267,6 @@ function fallbackResult(
       ...extraMetrics,
     },
   };
-}
-
-function estimateRouteDistanceKm(route: RouteSegment[]): number {
-  const flat = route.flat();
-  if (flat.length < 2) return 0;
-  let meters = 0;
-  for (let i = 1; i < flat.length; i += 1) {
-    meters += haversineMeters(flat[i - 1], flat[i]);
-  }
-  return meters / 1000;
-}
-
-function estimateDeviationMeters(
-  filteredRoute: RouteSegment[],
-  matchedRoute: RouteSegment[],
-): number {
-  const filteredFlat = filteredRoute.flat();
-  const matchedFlat = matchedRoute.flat();
-  if (filteredFlat.length === 0 || matchedFlat.length === 0) return 0;
-
-  const sampleCount = Math.min(filteredFlat.length, matchedFlat.length, 20);
-  let total = 0;
-  for (let i = 0; i < sampleCount; i += 1) {
-    const filteredPoint = filteredFlat[
-      Math.floor((i * filteredFlat.length) / sampleCount)
-    ];
-    const matchedPoint = matchedFlat[
-      Math.floor((i * matchedFlat.length) / sampleCount)
-    ];
-    total += haversineMeters(filteredPoint, matchedPoint);
-  }
-  return total / sampleCount;
-}
-
-function haversineMeters(a: RoutePoint, b: RoutePoint): number {
-  const toRadians = (degrees: number) => (degrees * Math.PI) / 180;
-  const earthRadiusMeters = 6371000;
-  const dLat = toRadians(b.lat - a.lat);
-  const dLng = toRadians(b.lng - a.lng);
-  const lat1 = toRadians(a.lat);
-  const lat2 = toRadians(b.lat);
-
-  const hav = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.sin(dLng / 2) * Math.sin(dLng / 2) *
-      Math.cos(lat1) * Math.cos(lat2);
-  const c = 2 * Math.atan2(Math.sqrt(hav), Math.sqrt(1 - hav));
-  return earthRadiusMeters * c;
 }
 
 function json(body: unknown, status = 200) {
