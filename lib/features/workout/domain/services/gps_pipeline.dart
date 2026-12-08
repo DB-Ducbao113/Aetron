@@ -1,6 +1,6 @@
 import 'package:fitness_exercise_application/features/workout/domain/services/ekf/extended_kalman_filter.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gps_validation_models.dart';
-import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_session_state.dart';
+import 'package:fitness_exercise_application/features/workout/domain/models/gps_gap_segment.dart';
 import 'package:latlong2/latlong.dart';
 
 /// Container mutable hiệu năng cao quản lý pipeline tọa độ GPS theo thời gian thực (1Hz)

@@ -88,69 +88,21 @@ class WorkoutSessionFinalizer {
         state.stepDistanceMeters == 0 &&
         !state.isIndoorSyntheticRoute &&
         filteredRouteSegments.length <= 1;
-    TrajectoryPreprocessingResult? preprocessorResult;
-    if ((enableTrajectoryPreprocessing || canReconstruct) &&
-        rawGpsPositions.isNotEmpty) {
-      try {
-        final limits = KinematicLimits.forActivity(state.activityType);
-        final batchPreprocessor = BatchTrajectoryPreprocessor(limits: limits);
-        final rawSamples = rawGpsPositions
-            .asMap()
-            .entries
-            .map((entry) {
-              final pos = entry.value;
-              return TrajectoryRawSample(
-                index: entry.key,
-                timestamp: pos.timestamp,
-                point: LatLng(pos.latitude, pos.longitude),
-                altitudeMeters: pos.altitude,
-                sensorSpeedMs: pos.speed,
-                accuracyMeters: pos.accuracy,
-                sensorHeadingDeg: pos.heading,
-                deviceSource: 'finalizer_batch',
-              );
-            })
-            .toList(growable: false);
-        preprocessorResult = batchPreprocessor.process(rawSamples);
-      } catch (e) {
-        // Fallback safely if batch preprocessing fails on unusual inputs
-      }
-    }
-
-    TrajectoryReconstructionResult? reconstructionResult;
-    if (canReconstruct &&
-        preprocessorResult != null &&
-        preprocessorResult.processedPoints.isNotEmpty) {
-      try {
-        const reconstructionEngine = KinematicTrajectoryReconstructionEngine();
-        final candidate = reconstructionEngine.reconstructTrajectory(
-          points: preprocessorResult.processedPoints,
-          activityType: state.activityType,
-          method:
-              reconstructionMethod ??
-              switch ((
-                state.activityType.toLowerCase(),
-                const bool.hasEnvironment(
-                  'FLOWFIT_TRAJECTORY_RECONSTRUCTION_METHOD',
-                ),
-                kTrajectoryReconstructionMethod,
-              )) {
-                ('cycling', false, _) => ReconstructionMethod.monotonePchip,
-                (_, _, 'monotonePchip') => ReconstructionMethod.monotonePchip,
-                (_, _, 'fritschCarlsonS2') =>
-                  ReconstructionMethod.fritschCarlsonS2,
-                _ => ReconstructionMethod.linearChord,
-              },
-        );
-        // On dense routes prefer the existing validated display geometry.
-        if (candidate.interpolatedPointCount > 0 ||
-            candidate.indeterminateGapCount > 0) {
-          reconstructionResult = candidate;
-        }
-      } catch (e) {
-        // Fallback safely if reconstruction fails
-      }
-    }
+    final preprocessorResult = _preprocessRoute(
+      rawGpsPositions: rawGpsPositions,
+      activityType: state.activityType,
+      enabled: enableTrajectoryPreprocessing || canReconstruct,
+    );
+    final reconstructionResult =
+        canReconstruct &&
+            preprocessorResult != null &&
+            preprocessorResult.processedPoints.isNotEmpty
+        ? _reconstructRoute(
+            preprocessorResult: preprocessorResult,
+            activityType: state.activityType,
+            requestedMethod: reconstructionMethod,
+          )
+        : null;
 
     final legacyDistanceKm = gpsAnalysis.validDistanceKm > 0
         ? gpsAnalysis.validDistanceKm
@@ -649,6 +601,75 @@ class WorkoutSessionFinalizer {
       session: session,
     );
   }
+}
+
+TrajectoryPreprocessingResult? _preprocessRoute({
+  required List<Position> rawGpsPositions,
+  required String activityType,
+  required bool enabled,
+}) {
+  if (!enabled || rawGpsPositions.isEmpty) return null;
+  try {
+    final limits = KinematicLimits.forActivity(activityType);
+    final batchPreprocessor = BatchTrajectoryPreprocessor(limits: limits);
+    final rawSamples = rawGpsPositions
+        .asMap()
+        .entries
+        .map((entry) {
+          final pos = entry.value;
+          return TrajectoryRawSample(
+            index: entry.key,
+            timestamp: pos.timestamp,
+            point: LatLng(pos.latitude, pos.longitude),
+            altitudeMeters: pos.altitude,
+            sensorSpeedMs: pos.speed,
+            accuracyMeters: pos.accuracy,
+            sensorHeadingDeg: pos.heading,
+            deviceSource: 'finalizer_batch',
+          );
+        })
+        .toList(growable: false);
+    return batchPreprocessor.process(rawSamples);
+  } catch (_) {
+    // A malformed raw trajectory cannot prevent saving the live workout.
+    return null;
+  }
+}
+
+TrajectoryReconstructionResult? _reconstructRoute({
+  required TrajectoryPreprocessingResult preprocessorResult,
+  required String activityType,
+  required ReconstructionMethod? requestedMethod,
+}) {
+  try {
+    const reconstructionEngine = KinematicTrajectoryReconstructionEngine();
+    final candidate = reconstructionEngine.reconstructTrajectory(
+      points: preprocessorResult.processedPoints,
+      activityType: activityType,
+      method:
+          requestedMethod ??
+          switch ((
+            activityType.toLowerCase(),
+            const bool.hasEnvironment(
+              'FLOWFIT_TRAJECTORY_RECONSTRUCTION_METHOD',
+            ),
+            kTrajectoryReconstructionMethod,
+          )) {
+            ('cycling', false, _) => ReconstructionMethod.monotonePchip,
+            (_, _, 'monotonePchip') => ReconstructionMethod.monotonePchip,
+            (_, _, 'fritschCarlsonS2') => ReconstructionMethod.fritschCarlsonS2,
+            _ => ReconstructionMethod.linearChord,
+          },
+    );
+    // Keep the previously validated geometry on dense routes.
+    if (candidate.interpolatedPointCount > 0 ||
+        candidate.indeterminateGapCount > 0) {
+      return candidate;
+    }
+  } catch (_) {
+    // Reconstruction is optional and cannot prevent session persistence.
+  }
+  return null;
 }
 
 (double?, WeightProvenance) _resolveWeightProvenance({

@@ -1,8 +1,4 @@
 import 'dart:io';
-import 'package:fitness_exercise_application/features/profile/presentation/screens/goal_screen.dart';
-import 'package:fitness_exercise_application/features/settings/presentation/screens/notification_settings_screen.dart';
-import 'package:fitness_exercise_application/features/shell/presentation/providers/main_tab_controller_provider.dart';
-import 'package:fitness_exercise_application/features/shell/presentation/screens/main_shell.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -66,14 +62,15 @@ class NotificationService {
   }
 
   void _openInAppNotificationSettings() {
-    final navigator = aetronNavigatorKey.currentState;
-    if (navigator == null) return;
-    navigator.push(
-      MaterialPageRoute(builder: (_) => const NotificationSettingsScreen()),
-    );
+    _onNavigate?.call('open_notification_settings');
   }
 
-  Future<void> initialize() async {
+  // App composition supplies navigation; native delivery and permissions stay
+  // independent of feature screens. Reinitialization retains the last handler.
+  ValueChanged<String>? _onNavigate;
+
+  Future<void> initialize({ValueChanged<String>? onNavigate}) async {
+    if (onNavigate != null) _onNavigate = onNavigate;
     if (kIsWeb) return;
     _ensureNativeHandlerRegistered();
     if (_initialized && !_forceNativeBridgeInTests) return;
@@ -150,31 +147,7 @@ class NotificationService {
     debugPrint(
       '[NotificationService] Notification tapped with payload: $payload',
     );
-    final navigator = aetronNavigatorKey.currentState;
-    if (navigator == null) return;
-
-    switch (payload) {
-      case 'open_activity':
-        navigator.push(
-          MaterialPageRoute(
-            builder: (_) => const MainShell(initialIndex: activityTabIndex),
-          ),
-        );
-        break;
-      case 'open_goal':
-        navigator.push(MaterialPageRoute(builder: (_) => const GoalScreen()));
-        break;
-      case 'open_analytics':
-        navigator.push(
-          MaterialPageRoute(
-            builder: (_) => const MainShell(initialIndex: analyticsTabIndex),
-          ),
-        );
-        break;
-      case 'open_notification_settings':
-        _openInAppNotificationSettings();
-        break;
-    }
+    _onNavigate?.call(payload);
   }
 
   Future<NotificationOsPermissionState> getOsPermissionState() async {

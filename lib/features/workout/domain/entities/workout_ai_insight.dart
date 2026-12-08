@@ -17,9 +17,17 @@ class NextSessionSuggestion {
 
   factory NextSessionSuggestion.fromJson(Map<String, dynamic> json) {
     return NextSessionSuggestion(
-      recommendedActivity: (json['recommended_activity'] ?? json['recommendedActivity'] ?? 'walking').toString(),
-      targetDurationMin: (json['target_duration_min'] ?? json['targetDurationMin'] ?? 20) as int,
-      targetIntensity: (json['target_intensity'] ?? json['targetIntensity'] ?? 'recovery').toString(),
+      recommendedActivity:
+          (json['recommended_activity'] ??
+                  json['recommendedActivity'] ??
+                  'walking')
+              .toString(),
+      targetDurationMin:
+          (json['target_duration_min'] ?? json['targetDurationMin'] ?? 20)
+              as int,
+      targetIntensity:
+          (json['target_intensity'] ?? json['targetIntensity'] ?? 'recovery')
+              .toString(),
       reason: (json['reason'] ?? '').toString(),
     );
   }
@@ -93,7 +101,8 @@ class WorkoutAiInsight {
         ? json['insight_json'] as Map<String, dynamic>
         : json;
 
-    final suggestionRaw = rawJson['next_session_suggestion'] ?? rawJson['nextSessionSuggestion'];
+    final suggestionRaw =
+        rawJson['next_session_suggestion'] ?? rawJson['nextSessionSuggestion'];
     final suggestionMap = suggestionRaw is Map<String, dynamic>
         ? suggestionRaw
         : <String, dynamic>{};
@@ -105,21 +114,27 @@ class WorkoutAiInsight {
       source: (json['source'] ?? 'fallback_rule').toString(),
       confidence: (json['confidence'] as num?)?.toDouble() ?? 1.0,
       headline: (rawJson['headline'] ?? 'Workout Summary').toString(),
-      mainInsight: (rawJson['main_insight'] ?? rawJson['mainInsight'] ?? '').toString(),
-      strengths: (rawJson['strengths'] as List<dynamic>?)
+      mainInsight: (rawJson['main_insight'] ?? rawJson['mainInsight'] ?? '')
+          .toString(),
+      strengths:
+          (rawJson['strengths'] as List<dynamic>?)
               ?.map((e) => e.toString())
               .toList() ??
           const [],
-      watchouts: (rawJson['watchouts'] as List<dynamic>?)
+      watchouts:
+          (rawJson['watchouts'] as List<dynamic>?)
               ?.map((e) => e.toString())
               .toList() ??
           const [],
       nextSessionSuggestion: NextSessionSuggestion.fromJson(suggestionMap),
-      usedSignals: (rawJson['used_signals'] ?? rawJson['usedSignals'] as List<dynamic>?)
-              ?.map((e) => e.toString())
+      usedSignals:
+          ((rawJson['used_signals'] ?? rawJson['usedSignals'])
+                  as List<dynamic>?)
+              ?.map((value) => value.toString())
               .toList() ??
-          const [],
-      payloadHash: (json['payload_hash'] ?? json['payloadHash'] ?? '').toString(),
+          const <String>[],
+      payloadHash: (json['payload_hash'] ?? json['payloadHash'] ?? '')
+          .toString(),
       fallbackReason: json['fallback_reason']?.toString(),
       createdAt: json['created_at'] != null
           ? DateTime.parse(json['created_at'].toString())

@@ -1,6 +1,9 @@
+import 'package:fitness_exercise_application/features/workout/domain/models/gps_gap_segment.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gps_validation_models.dart';
 import 'package:latlong2/latlong.dart';
+
+export 'package:fitness_exercise_application/features/workout/domain/models/gps_gap_segment.dart';
 
 enum RecordingState {
   idle,
@@ -10,18 +13,6 @@ enum RecordingState {
   stopping,
   finished,
   error,
-}
-
-class GpsGapSegment {
-  final LatLng start;
-  final LatLng end;
-  final double durationSec;
-
-  const GpsGapSegment({
-    required this.start,
-    required this.end,
-    required this.durationSec,
-  });
 }
 
 class WorkoutSessionState {
@@ -223,7 +214,8 @@ class WorkoutSessionState {
           forestOakDetectedSteps ?? this.forestOakDetectedSteps,
       xuDetectedSteps: xuDetectedSteps ?? this.xuDetectedSteps,
       caloriesBurned: caloriesBurned ?? this.caloriesBurned,
-      liveCaloriesAvailable: liveCaloriesAvailable ?? this.liveCaloriesAvailable,
+      liveCaloriesAvailable:
+          liveCaloriesAvailable ?? this.liveCaloriesAvailable,
       finalRouteMatchMetricsJson:
           finalRouteMatchMetricsJson ?? this.finalRouteMatchMetricsJson,
       filteredRoutePoints: filteredRoutePoints ?? this.filteredRoutePoints,

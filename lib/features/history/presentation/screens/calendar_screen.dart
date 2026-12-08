@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
+import 'package:fitness_exercise_application/features/history/presentation/models/history_range.dart';
 import 'package:fitness_exercise_application/core/providers/connectivity_providers.dart';
 import 'package:fitness_exercise_application/features/history/presentation/widgets/daily_workout_list.dart';
 import 'package:fitness_exercise_application/features/history/presentation/widgets/kinetic_history_empty_state.dart';
@@ -20,28 +21,13 @@ import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+export 'package:fitness_exercise_application/features/history/presentation/models/history_range.dart';
+
 final historyRangeProvider = StateProvider<HistoryRange>(
   (ref) => HistoryRange.all,
 );
 
 final historyActivityFilterProvider = StateProvider<String>((ref) => 'all');
-
-enum HistoryRange { all, week, month, year }
-
-extension HistoryRangeX on HistoryRange {
-  String getLabel(AppLanguage lang) {
-    switch (this) {
-      case HistoryRange.all:
-        return lang == AppLanguage.vi ? 'Tất cả' : 'All';
-      case HistoryRange.week:
-        return AppTranslations.get('week', lang);
-      case HistoryRange.month:
-        return AppTranslations.get('month', lang);
-      case HistoryRange.year:
-        return AppTranslations.get('year', lang);
-    }
-  }
-}
 
 class CalendarScreen extends ConsumerStatefulWidget {
   const CalendarScreen({super.key});

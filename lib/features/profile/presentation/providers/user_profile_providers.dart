@@ -1,5 +1,4 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:fitness_exercise_application/core/providers/app_providers.dart';
 import 'package:fitness_exercise_application/features/profile/domain/entities/user_profile.dart';
 import 'package:fitness_exercise_application/features/profile/domain/repositories/user_profile_repository.dart';
@@ -22,7 +21,7 @@ UserProfileLocalDataSource userProfileLocalDataSource(
 UserProfileRemoteDataSource userProfileRemoteDataSource(
   UserProfileRemoteDataSourceRef ref,
 ) {
-  return UserProfileRemoteDataSource(Supabase.instance.client);
+  return UserProfileRemoteDataSource(ref.watch(supabaseClientProvider));
 }
 
 // Repository Provider

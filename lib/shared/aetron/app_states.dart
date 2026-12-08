@@ -1,5 +1,8 @@
-import 'package:fitness_exercise_application/shared/aetron/aetron_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:fitness_exercise_application/shared/aetron/aetron_tokens.dart';
+
+import 'app_button.dart';
+import 'app_card.dart';
 
 class ErrorState extends StatelessWidget {
   const ErrorState({
@@ -18,7 +21,9 @@ class ErrorState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accent = isOffline ? AetronColors.warning : AetronColors.error;
-    final icon = isOffline ? Icons.cloud_off_rounded : Icons.error_outline_rounded;
+    final icon = isOffline
+        ? Icons.cloud_off_rounded
+        : Icons.error_outline_rounded;
 
     return Center(
       child: Padding(

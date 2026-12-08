@@ -56,12 +56,6 @@ dependencies:
   intl: ^0.20.2
   crypto: ^3.0.3
 
-  # Charts
-  fl_chart: ^0.69.0
-
-  # Calendar
-  table_calendar: ^3.1.2
-
   # Maps & Location
   flutter_map: ^7.0.0
   latlong2: ^0.9.1
