@@ -24,6 +24,13 @@ local measurement and offline storage. The cloud stores remote session records,
 raw evidence and worker results. A standalone map-matching service is **not**
 part of the verified production path.
 
+Field RC4 adds a small native verification seam:
+`ios/Runner/AetronPedometerDriver.swift` provides Core Motion observations
+to the existing `AetronStepSensorPlugin` Method/Event Channels. A generation
+guard prevents queued callbacks from a canceled session from reaching a later
+subscriber. Six simulator XCTest cases cover the boundary; actual iPhone
+background execution and sensor availability require field trials.
+
 ## Container and composition boundaries
 
 ```mermaid
