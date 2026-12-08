@@ -67,3 +67,16 @@ The six RO and five RQ identities from the preceding manuscript (664a18e6) are r
 | RO6: independent Android/iOS field evaluation | RQ5 | 2.1–2.9 | 3.1–3.13 | Wheel distance, independent footfalls, timed crossings, lifecycle and sync checks | Protocol only; NOT_TESTED; question remains unresolved |
 
 The four organizing directions are editorial groupings, not replacement objective IDs. The previous fixed-family wording in the historical rows above describes the older research configuration, not the current default.
+
+## Conclusion checkpoint
+
+| Objective | RQ / Chapter 5 conclusion | Evidence boundary |
+|---|---|---|
+| RO1 | RQ1, partially supported | Historical classification replay, high abstention; no current-device accuracy |
+| RO2 | RQ2, design supported | Pinned source arbitration and historical control fixtures; physical fallback and transitions unresolved |
+| RO3 | RQ3, design supported with scoped verification | Ledger and historical contract checks; current installed-device and hosted consistency unverified |
+| RO4 | RQ1–RQ3 and limitations | Literature-informed design; direct Walking coefficient provenance and covariance calibration remain open |
+| RO5 | RQ4, answered within historical scope | Frozen benchmark identities 9c7800d2 and 3cbc3333, November report-only comparison; no equivalent b30d0fa2 evaluation |
+| RO6 | RQ5, unanswered | Physical Field Evaluation NOT_TESTED |
+
+Chapter 5 and Abstract preserve the six objectives and five questions, with no new empirical claims. Chapter 4 remains the numerical evidence authority.

@@ -19,3 +19,7 @@ Final build: 81 PDF pages, SHA-256 4eb88d4e598c9e66a6bd9d064d879e141f97b9855d754
 ## Chapter 4 checkpoint
 
 Final build: 84 pages; SHA-256 baf529bc89931993882875d94360d4ca32263d23df7c242573240774d30607d3. Individually inspected 1.25x renders of PDF pages 38–58 (Chapter 4 pages 38–57 and Chapter 5 opening). The initial 85-page build had a two-line continuation at the end of Chapter 4; redundant prose was condensed and the final 84-page build eliminates it. Dataset longtable continues with repeated headers and a single final row on page 40; following content fills that page. No clipped table, equation or figure observed. Full downstream and front-matter acceptance remains pending.
+
+## Chapter 5 and Abstract checkpoint
+
+Final release build: 84 pages; PDF SHA-256 4ec8660cc57b6e41c5ba0adcf5d3ad25d057fbfad6b6afb8441ccb75d198fb0d. Abstract occupies PDF page 11 (printed page 10); Chapter 5 occupies PDF pages 58–61 (printed pages 57–60). Individually inspected 1.5x renders of the abstract, all four conclusion pages, affected TOC page 6 and bibliography opening page 62; neighboring pages 10, 12 and 57 were inspected in the first build. Shortened the RQ2 heading and refined the limitations paragraph to eliminate a one-line paragraph continuation above Section 5.5. Final page begins with Future Work; no clipping or isolated heading observed in reviewed pages. Pagination remains 84 pages. Whole-document acceptance remains pending.

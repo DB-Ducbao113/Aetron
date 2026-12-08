@@ -37,3 +37,7 @@ All nine literature sections rewritten; targeted primary-source and API checks r
 ## Chapter 4 checkpoint
 
 Release build (evidence and document checks) exited 0; 68 historical sources, 363 frozen runtime files, six historical numerical tables and one quality-aware table, 45 internal evidence links and 914 quality-aware source units checked. All eleven Chapter 4 sections are present. November component report values are reported-only (manifest absent at inspected revision). Current P02-specific evaluation and RQ5 remain outstanding. G2/G3/G8/G9 remain blocked at whole-manuscript scope; this checkpoint is not submission acceptance.
+
+## Chapter 5 and Abstract checkpoint — full pre-condensation manuscript
+
+All five chapters and the abstract have been rewritten. The release build exited 0 with historical evidence and document checks passing; no numerical table, evidence guard, template or implementation changed. Chapter 5 is four pages and the abstract is 251 words (source-text word count excluding LaTeX headings). Scoped visual review completed. This is the comparison baseline before global editorial condensation, not final ARPS acceptance: complete citation/provenance review, current P02 evaluation, final physical evaluation and whole-document visual and examiner review remain open. Previous gate limitations are not superseded by compilation.

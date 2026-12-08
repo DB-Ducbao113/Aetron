@@ -80,3 +80,7 @@ Bibliographic corrections: Nasser El-Sheimy spelling and Wiley book DOI. Chapter
 | Field evaluation | b30d0fa2:docs/defense/PHYSICAL_FIELD_EVALUATION_CHECKLIST.md and reserved docs/thesis/tables/physical_field_results.tex | NOT_TESTED; no completed field result found in these sources; RQ5 unresolved |
 
 The Chapter 4 narrative retains RQ1–RQ5 and six objectives; no benchmark rerun or application edit. The evidence guard's existing fallback-row label was restored in Chapter 2, rather than weakening the guard. Original numerical tables unchanged except the quality-aware caption clarifies historical identity.
+
+## Chapter 5 and Abstract checkpoint
+
+Conclusion claims were reconciled against Chapters 1–4: RQ1–RQ3 partially supported, RQ4 answered within historical scope, RQ5 unresolved. The abstract reports the corrected December benchmark only for its historical configuration. Current P02 at b30d0fa2 remains separate from those results. No new test execution, field measurements or literature claims were introduced. No institutional abstract word limit was located in the inspected thesis guidance; the owner-provided 200–300 word target was applied. The full manuscript is retained before global editorial condensation.
