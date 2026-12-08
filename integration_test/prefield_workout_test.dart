@@ -1,5 +1,10 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
+import 'package:fitness_exercise_application/core/constants/field_benchmark_config.dart';
+import 'package:fitness_exercise_application/features/workout/data/local/field_trial_export.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/field_trial_controls.dart';
+import 'package:fitness_exercise_application/features/workout/data/datasources/remote/workout_remote_datasource.dart';
 
 import 'package:fitness_exercise_application/features/auth/presentation/screens/login_screen.dart';
 import 'package:fitness_exercise_application/features/auth/presentation/screens/auth_wrapper.dart';
@@ -113,6 +118,24 @@ void main() {
       await tap(find.text('Start $activity'));
       listener = container.listen(workoutSessionProvider, (_, _) {});
       WorkoutSessionState state() => container.read(workoutSessionProvider);
+      if (kFieldBenchmarkMode) {
+        await until(
+          () => find.byType(FieldTrialSetupDialog).evaluate().isNotEmpty,
+          'Field setup',
+        );
+        final form = find.descendant(
+          of: find.byType(FieldTrialSetupDialog),
+          matching: find.byType(TextFormField),
+        );
+        await tester.enterText(form.at(0), 'SIM-QA-01');
+        await tester.enterText(form.at(1), 'synthetic');
+        await tester.enterText(form.at(2), '100');
+        await tester.enterText(form.at(3), '0');
+        FocusManager.instance.primaryFocus?.unfocus();
+        await SystemChannels.textInput.invokeMethod<void>('TextInput.hide');
+        await tester.pump();
+        await tap(find.text('Start trial'));
+      }
       if (activity != 'Cycling') {
         await until(
           () =>
@@ -131,7 +154,14 @@ void main() {
         'Workout active',
       );
       gps.moving = true;
+      if (kFieldBenchmarkMode) {
+        await tap(find.text('Mark indoor'));
+      }
       await until(() => state().distanceMeters > 15, 'Measured GPS distance');
+      if (kFieldBenchmarkMode) {
+        await tap(find.text('Mark outdoor'));
+        expect(find.text('Ground truth: outdoor'), findsOneWidget);
+      }
       expect(state().stepDistanceMeters, 0);
       if (background) {
         final before = state().distanceMeters;
@@ -185,6 +215,49 @@ void main() {
       expect(local.steps, 0);
       final localRaw = await LocalDB.getPointsForSession(sessionId);
       expect(localRaw, isNotEmpty);
+      if (kFieldBenchmarkMode) {
+        final owner = Supabase.instance.client.auth.currentUser!.id;
+        final file = await exportFieldTrial(
+          workoutId: sessionId,
+          ownerId: owner,
+          isCurrentOwner: () =>
+              Supabase.instance.client.auth.currentUser?.id == owner,
+          fetchRemote: () => WorkoutRemoteDataSource(
+            Supabase.instance.client,
+          ).getFieldEvidence(sessionId, owner),
+          referenceStepsAfter: 0,
+        );
+        final data = jsonDecode(await file.readAsString()) as Map;
+        expect(data['trial']['trial_id'], 'SIM-QA-01');
+        expect(data['trial']['simulated_test_build'], isTrue);
+        expect(data['trial']['reference_m'], 100);
+        expect(data['journal'].last['type'], 'finalized');
+        expect(
+          (data['journal'] as List)
+              .where((e) => e['type'] == 'ground_truth')
+              .map((e) => e['environment']),
+          ['indoor', 'outdoor'],
+        );
+        expect(data['raw_gps'].length, localRaw.length);
+        expect(data['original_client']['workout_id'], sessionId);
+        expect(data['reference_steps_after'], 0);
+        expect(data['local_evidence_status'], 'journal_and_archive_present');
+        if (activity != 'Cycling') {
+          expect(data['iod_status'], 'recorded');
+          expect(data['iod_samples'], isNotEmpty);
+          expect(
+            (data['iod_samples'] as List).every(
+              (row) => row['prediction_at'] != null,
+            ),
+            isTrue,
+          );
+        }
+        await until(
+          () => find.text('Export field results').evaluate().isNotEmpty,
+          'Export button in summary',
+        );
+        debugPrint('AETRON_FIELD_EXPORT_VERIFIED');
+      }
       if (offline) {
         expect(network.blockedConnections, greaterThan(0));
         expect(local.isSynced, isFalse);

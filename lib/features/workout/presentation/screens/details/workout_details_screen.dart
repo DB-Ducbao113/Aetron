@@ -1,4 +1,6 @@
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
+import 'package:fitness_exercise_application/core/constants/field_benchmark_config.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/field_trial_export_button.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/providers/settings_preferences_providers.dart';
 import 'package:fitness_exercise_application/features/shell/presentation/widgets/aetron_bottom_bar.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
@@ -135,6 +137,7 @@ class _WorkoutDetailsScreenState extends ConsumerState<WorkoutDetailsScreen> {
           recordedDistanceKm: workout.distanceKm,
           workout: workout,
         ),
+        if (kFieldBenchmarkMode) FieldTrialExportButton(workoutId: workout.id),
         const SizedBox(height: 14),
 
         // 2. Route Map Card

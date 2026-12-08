@@ -235,6 +235,22 @@ class WorkoutRemoteDataSource {
   }
 
   /// Fetch single workout
+  /// Read the original server row for a field export. No processing mutation.
+  Future<Map<String, dynamic>?> getFieldEvidence(
+    String id,
+    String ownerId,
+  ) async {
+    _requireOwner(ownerId);
+    final row = await _supabase
+        .from(DbTables.workoutSessions)
+        .select()
+        .eq('id', id)
+        .eq('user_id', ownerId)
+        .maybeSingle();
+    _requireOwner(ownerId);
+    return row;
+  }
+
   Future<WorkoutSession?> getSessionById(String id) async {
     try {
       final userId = _requireOwner();

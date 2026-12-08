@@ -4,6 +4,9 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'package:fitness_exercise_application/features/workout/domain/services/step_motion_gate.dart';
 import 'package:fitness_exercise_application/features/workout/data/local/local_db.dart';
+import 'package:fitness_exercise_application/features/workout/data/local/field_trial_journal.dart';
+import 'package:fitness_exercise_application/core/constants/field_benchmark_config.dart';
+import 'package:fitness_exercise_application/features/iod/domain/models/ground_truth_label.dart';
 import 'package:fitness_exercise_application/core/constants/debug_config.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/core/services/environment_detector.dart';
@@ -229,6 +232,34 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
   DateTime? _stopRequestedAt;
   WorkoutSessionState? _frozenStopState;
   String? _recordingOwnerId;
+  FieldTrialSetup? _nextFieldTrial;
+  FieldTrialJournal? _fieldTrial;
+
+  void prepareFieldTrial(FieldTrialSetup setup) {
+    if (kFieldBenchmarkMode) _nextFieldTrial = setup;
+  }
+
+  bool markFieldEnvironment(GroundTruthEnvironment environment) {
+    final trial = _fieldTrial;
+    if (trial == null ||
+        state.status != RecordingState.active ||
+        trial.workoutId != state.sessionId ||
+        _recordingOwnerId != _ref.read(currentUserIdProvider)) {
+      return false;
+    }
+    final at = _clock.now();
+    trial.markGroundTruth(environment.code, at);
+    final iod = _ref.read(iodControllerProvider);
+    if (iod.isRecording && iod.sessionId == trial.workoutId) {
+      unawaited(
+        _ref
+            .read(iodControllerProvider.notifier)
+            .markGroundTruth(environment, markedAt: at),
+      );
+    }
+    return true;
+  }
+
   bool _pauseCheckpointSaved = false;
   Future<void>? _pauseOperation;
   KeepAliveLink? _recordingKeepAlive;
@@ -348,6 +379,17 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
         ),
       ) {
     addListener((next) {
+      final trial = _fieldTrial;
+      if (trial != null && trial.workoutId == next.sessionId) {
+        trial.observe(
+          at: _clock.now(),
+          status: next.status.name,
+          environment: next.environmentHint,
+          source: next.status == RecordingState.active
+              ? next.recordingSource
+              : 'inactive',
+        );
+      }
       final lane = next.status == RecordingState.active
           ? next.recordingSource
           : null;
@@ -471,6 +513,16 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       startPlan.activityType,
     );
     _recordingOwnerId = _ref.read(currentUserIdProvider) ?? 'local_user';
+    if (kFieldBenchmarkMode) {
+      _fieldTrial = FieldTrialJournal(
+        workoutId: sessionId,
+        ownerId: _recordingOwnerId!,
+        activity: activityType,
+        startedAt: startPlan.startedAt,
+        setup: _nextFieldTrial ?? const FieldTrialSetup(),
+      );
+      _nextFieldTrial = null;
+    }
     LocalDB.registerRecording(sessionId);
     if (kEnableTrajectoryPreprocessing ||
         kEnableTrajectoryPreprocessingShadowMode) {
@@ -1089,7 +1141,16 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
           debugPrint('[Workout] Error shutting down tracking: $error\n$stack');
         }
         try {
-          _ref.read(iodControllerProvider.notifier).stopSession();
+          final iod = _ref.read(iodControllerProvider.notifier);
+          final iodState = _ref.read(iodControllerProvider);
+          iod.stopSession();
+          if (_fieldTrial != null && iodState.sessionId == state.sessionId) {
+            await iod.drained;
+            _fieldTrial?.recordIodOutcome(
+              samples: iodState.totalSamplesCount,
+              writeFailed: iod.writeFailed,
+            );
+          }
         } catch (error, stack) {
           debugPrint('[Workout] Error stopping IOD: $error\n$stack');
         }
@@ -1159,6 +1220,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       await _persistence.saveFinal(
         (pending) => repo.cacheSessionLocal(pending.session, isSynced: false),
       );
+      await _fieldTrial?.finish(at: _stopRequestedAt!);
       LocalDB.unregisterRecording(finalization.sessionId);
 
       try {
@@ -1358,6 +1420,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
   }
 
   void _resetRuntimeTrackingState() {
+    _fieldTrial = null;
     _persistence = RecordingPersistence<WorkoutSessionFinalization>();
     _stopRequestedAt = null;
     _frozenStopState = null;

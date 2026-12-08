@@ -1013,6 +1013,18 @@ class LocalDB {
         .findAll();
   }
 
+  /// Field export includes acknowledged as well as pending observations.
+  static Future<List<LocalStepInterval>> getStepIntervalsForSession(
+    String sessionId,
+  ) async {
+    await init();
+    return instance.localStepIntervals
+        .filter()
+        .sessionIdEqualTo(sessionId)
+        .sortByIntervalStart()
+        .findAll();
+  }
+
   static Future<void> markStepIntervalsAsSynced(List<int> intervalIds) async {
     if (kIsWeb) return;
     await init();

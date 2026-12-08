@@ -53,6 +53,7 @@ class IodExperimentStorage {
       await file.writeAsString(line, mode: FileMode.append, flush: true);
     } catch (e) {
       debugPrint('[IodStorage] Failed to append record: $e');
+      rethrow;
     }
   }
 
@@ -69,6 +70,7 @@ class IodExperimentStorage {
       await file.writeAsString(line, mode: FileMode.append, flush: true);
     } catch (e) {
       debugPrint('[IodStorage] Failed to append ground truth: $e');
+      rethrow;
     }
   }
 

@@ -92,6 +92,22 @@ class IodController extends StateNotifier<IodState> {
   int _epochCounter = 0;
   GroundTruthEnvironment? _currentGroundTruth;
   String? _currentGroundTruthNote;
+  Future<void> _writeTail = Future.value();
+  bool _writeFailed = false;
+
+  bool get writeFailed => _writeFailed;
+  Future<void> get drained => _writeTail;
+
+  Future<void> _queueWrite(Future<void> Function() write) {
+    _writeTail = _writeTail.then((_) async {
+      try {
+        await write();
+      } catch (_) {
+        _writeFailed = true;
+      }
+    });
+    return _writeTail;
+  }
 
   IodController({
     required IodSensorAcquisitionService acquisitionService,
@@ -111,6 +127,7 @@ class IodController extends StateNotifier<IodState> {
     if (state.isRecording) stopSession();
 
     _epochCounter = 0;
+    _writeFailed = false;
     _currentGroundTruth = null;
     _currentGroundTruthNote = null;
     _workoutRules = ruleBasedWorkout ? RuleBasedEnvironmentClassifier() : null;
@@ -166,6 +183,7 @@ class IodController extends StateNotifier<IodState> {
     GroundTruthEnvironment env, {
     String? note,
     String? transitionDescription,
+    DateTime? markedAt,
   }) async {
     _currentGroundTruth = env;
     _currentGroundTruthNote = note;
@@ -176,14 +194,16 @@ class IodController extends StateNotifier<IodState> {
     );
 
     final sessionId = state.sessionId;
-    if (sessionId != null) {
+    if (sessionId != null && state.isRecording) {
       final event = GroundTruthEvent(
-        timestamp: DateTime.now(),
+        timestamp: markedAt ?? DateTime.now(),
         environment: env,
         note: note,
         transitionDescription: transitionDescription,
       );
-      await _storage.appendGroundTruthEvent(sessionId, event);
+      await _queueWrite(
+        () => _storage.appendGroundTruthEvent(sessionId, event),
+      );
     }
   }
 
@@ -220,6 +240,7 @@ class IodController extends StateNotifier<IodState> {
       sessionId: sessionId,
       epochIndex: _epochCounter++,
       timestamp: snapshot.timestamp,
+      predictionAt: DateTime.now(),
       snapshot: snapshot,
       prediction: prediction,
       groundTruth: _currentGroundTruth,
@@ -227,7 +248,7 @@ class IodController extends StateNotifier<IodState> {
     );
 
     // Persist entry asynchronously without blocking UI or tracking loop
-    _storage.appendRecord(entry);
+    unawaited(_queueWrite(() => _storage.appendRecord(entry)));
 
     state = state.copyWith(
       currentPrediction: prediction,
@@ -240,6 +261,7 @@ class IodController extends StateNotifier<IodState> {
   Future<String?> exportCsv() async {
     final sessionId = state.sessionId;
     if (sessionId == null) return null;
+    await drained;
     final file = await _storage.exportSessionToCsv(sessionId);
     return file.path;
   }
@@ -248,6 +270,7 @@ class IodController extends StateNotifier<IodState> {
   Future<String?> exportJson() async {
     final sessionId = state.sessionId;
     if (sessionId == null) return null;
+    await drained;
     final file = await _storage.exportSessionToJson(sessionId);
     return file.path;
   }

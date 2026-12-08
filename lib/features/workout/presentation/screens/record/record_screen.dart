@@ -1,7 +1,9 @@
 import 'dart:ui';
 
 import 'package:fitness_exercise_application/core/constants/field_benchmark_config.dart';
-import 'package:fitness_exercise_application/features/iod/presentation/widgets/iod_debug_pill.dart';
+import 'package:fitness_exercise_application/features/iod/domain/models/ground_truth_label.dart';
+import 'package:fitness_exercise_application/features/workout/data/local/field_trial_journal.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/field_trial_controls.dart';
 
 import 'package:fitness_exercise_application/features/shell/presentation/widgets/aetron_bottom_bar.dart';
 import 'package:flutter/foundation.dart';
@@ -79,6 +81,8 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
   // An overlay tap or a stale permission callback must never turn an
   // unverified Start attempt into an active, locally persisted recording.
   bool _startupPreflightVerified = false;
+  bool _fieldSetupCompleted = false;
+  String? _lastFieldMarker;
   int _startupAttemptId = 0;
 
   int _guidedStepIndex = 0;
@@ -134,6 +138,20 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
     }
 
     final notifier = ref.read(workoutSessionProvider.notifier);
+    if (kFieldBenchmarkMode && !_fieldSetupCompleted) {
+      final setup = await showDialog<FieldTrialSetup>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => FieldTrialSetupDialog(activity: widget.activityType),
+      );
+      if (!mounted || attempt != _startupAttemptId) return;
+      if (setup == null) {
+        Navigator.of(context).maybePop();
+        return;
+      }
+      notifier.prepareFieldTrial(setup);
+      _fieldSetupCompleted = true;
+    }
     try {
       if (widget.requireGps) {
         final locationService = ref.read(locationTrackingServiceProvider);
@@ -1066,13 +1084,34 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
                     KineticTokens.spaceSM,
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: kFieldBenchmarkMode && !_isLargeMetricsMode
-                      ? FittedBox(
-                          alignment: AlignmentDirectional.centerStart,
-                          fit: BoxFit.scaleDown,
-                          child: IodDebugPill(
-                            isVi: currentLang == AppLanguage.vi,
-                          ),
+                  child: kFieldBenchmarkMode
+                      ? FieldTrialControls(
+                          environment: state.environmentHint,
+                          source: state.recordingSource,
+                          lastMarker: _lastFieldMarker,
+                          enabled:
+                              state.status == RecordingState.active &&
+                              !_isScreenLocked,
+                          onIndoor: () {
+                            final marked = ref
+                                .read(workoutSessionProvider.notifier)
+                                .markFieldEnvironment(
+                                  GroundTruthEnvironment.indoor,
+                                );
+                            if (marked) {
+                              setState(() => _lastFieldMarker = 'indoor');
+                            }
+                          },
+                          onOutdoor: () {
+                            final marked = ref
+                                .read(workoutSessionProvider.notifier)
+                                .markFieldEnvironment(
+                                  GroundTruthEnvironment.outdoor,
+                                );
+                            if (marked) {
+                              setState(() => _lastFieldMarker = 'outdoor');
+                            }
+                          },
                         )
                       : WorkoutEnvironmentBadge(
                           environmentHint: state.environmentHint,
