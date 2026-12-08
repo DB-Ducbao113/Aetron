@@ -1,6 +1,13 @@
 \chapter{Evaluation Methodology and Results}
 \label{ch4:evaluation}
 
+\section{Version-Specific Interpretation of Evidence}
+The December System Benchmark uses a specified frozen runtime, data registry and scorer. The reported values in this chapter are attributable to those experimental artifacts only. They must not be presented as measurements of later application revisions, even where the same algorithm family appears in both. The canonical product implementation examined for this thesis is the separate integration revision \texttt{6d0013ec}; the research branch's December P02 bearing-ledger refinement is identified by \texttt{aekf\_4state\_p02\_bearing\_ledger\_v1} at the reported candidate revision \texttt{8a22c0f7}. These identities are not interchangeable.
+
+The P02 candidate restores a coordinate-bearing four-state EKF correction path within the newer interval-owned distance architecture. Its implementation note expressly withheld claims of Flutter test execution, Record replay, physical trials and hosted worker parity at the time it was authored. The November approximately 1.3364\% result concerned adjacent matched Walking path segments under a particular earlier replay. It is not whole-workout MAPE, not a physical field result and not evidence that the December candidate attains the same error. New independent tests and measured trials are needed before comparing these versions empirically.
+
+The inherited pre-thesis also reported a single 800~m Google Maps route and 820~m app recording. That observation gives a 2.5\% absolute percentage difference for one trial, not a multi-trial generalization or surveyed physical ground truth. The original five 100-step manual trials and the three observed environment transitions remain historical pilot claims; they do not establish accuracy of a newly integrated runtime without matching versioned raw records. The historical comparison with commercial apps is contextual rather than an independent absolute reference. All such preliminary results are explicitly excluded from the current runtime's field-accuracy conclusions.
+
 \section{Evaluation Strategy and Evidence Status}
 Evaluation follows the DSRM/FEDS strategy in Section~\ref{ch1:methodology}. Artificial formative experiments diagnose components and parameters. Software verification establishes implementation contracts. A frozen supporting System Benchmark characterizes compatible public endpoints. Naturalistic calibration and final Android/iOS Field Evaluation assess the completed application, with the latter remaining primary~\cite{aetron2026finalreport,venable2016feds}.
 

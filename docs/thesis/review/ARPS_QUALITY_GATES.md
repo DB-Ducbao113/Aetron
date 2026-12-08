@@ -1,0 +1,26 @@
+# ARPS quality-gate report — 2026-12-08
+
+This is an interim, evidence-limited thesis build; **not submission-ready**.
+
+| Gate | Status | Finding |
+|---|---|---|
+| G0 Scope and Template | PASS | Approved title and university cover preserved from existing historical LaTeX manuscript |
+| G1 Research Methodology | PASS | Five chapters include DSRM/FEDS with explicit formative/summative differentiation |
+| G2 Evidence and Citation Integrity | BLOCKED | Existing 196 bibliography keys and 57 cited keys resolve in LaTeX, but independent primary-source verification of every reference and full revision-pinned evidence checking is incomplete |
+| G3 Experimental Results | BLOCKED | Historical benchmark preserved as version-specific; new physical field evidence and current P02 verification unavailable |
+| G4 Academic Language and Coherence | BLOCKED | Targeted evidence-version corrections made; full independent line edit not completed |
+| G5 Figures, Tables and Mathematics | BLOCKED | Tectonic builds 22 table environments and three editable figures without overfull boxes; numerical and published-equation provenance not fully reverified |
+| G6 Academic Integrity and Reproducibility | BLOCKED | Historical evidence guard needs artifacts not present in isolated branch; no results invented |
+| G7 LaTeX Compilation | PASS | Standalone Tectonic compile successful; document validator reports no unresolved references, duplicate citations, missing glyphs or overfull boxes |
+| G8 PDF Visual Inspection | BLOCKED | Compiled PDF exists; full-scale inspection of every rendered page has not been completed |
+| G9 Independent Review | BLOCKED | Separate scientific examiner review has not been completed |
+
+## Build separation
+
+**Standalone document build:** from `docs/thesis`, run `tectonic -X compile main.tex --outdir build --keep-logs --keep-intermediates`, followed by `python3 tools/validate_document.py --build build`.
+
+**Evidence verification:** `python3 tools/check_evidence.py` currently fails on missing `docs/research/adaptive_corrected_system_benchmark_20261206.json` under the thesis worktree. Restore by read-only verified revision checkout or extend the evidence validator to accept revision-pinned external artifacts before treating it as PASS. Do not disable this check.
+
+**Final release validation:** requires successful evidence verification, current-runtime traceability, physical evaluation (if reporting measured physical accuracy), complete page inspection and independent scientific review.
+
+Current build emitted underfull-box typography warnings and a Tectonic-loaded `algorithm2e.sty` invalid UTF-8 warning, though no overfull boxes were found. XeLaTeX on Overleaf was not locally validated because `xelatex` is not installed.
