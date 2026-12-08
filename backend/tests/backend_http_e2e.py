@@ -19,6 +19,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+import tomllib
 import time
 import urllib.error
 import urllib.request
@@ -44,7 +45,9 @@ status = subprocess.run(
 )
 local = json.loads(status.stdout)
 base = local["API_URL"]
-if base != "http://127.0.0.1:56321":
+config = tomllib.loads((QA / "supabase/config.toml").read_text())
+api_port = config["api"]["port"]
+if base != f"http://127.0.0.1:{api_port}":
     raise SystemExit("Unexpected local QA endpoint")
 anon, service = local["ANON_KEY"], local["SERVICE_ROLE_KEY"]
 deno = shutil.which("deno") or str(Path.home() / ".deno/bin/deno")
@@ -84,7 +87,7 @@ def function(name):
     with tempfile.TemporaryFile() as logs:
         process = subprocess.Popen(
             [deno, "run", "--cached-only", "--allow-env",
-             "--allow-net=0.0.0.0:8000,127.0.0.1:56321",
+             f"--allow-net=0.0.0.0:8000,127.0.0.1:{api_port}",
              str(ROOT / "supabase/functions" / name / "index.ts")],
             cwd=ROOT, env=env, stdout=logs, stderr=logs,
         )
