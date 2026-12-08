@@ -103,3 +103,6 @@ The internal November report's exact archival title is `P01/P02 Active Runtime A
 
 ## Field-oriented evaluation revision
 Historical tables have moved into Appendix B without any change to the seven table files, evidence resolver, snapshot manifests or original checks. Chapter 3 excerpts and schema diagrams are based on b30d0fa2. Independent analytical reference cases are reproduced by tools/field_math_reference.py; their execution is not a Dart comparison. Final actual Record-build verification and field measurement remain outstanding.
+
+## Equation-to-code checkpoint
+New deterministic host component evidence: b30d0fa2, Flutter 3.47.1, Dart 3.13.1, 11 passing cases, numeric tolerance 1e-8. Recorded outputs and test-harness hash in field_math_dart_validation.json. This does not change historical benchmark evidence or establish performance on the final recording build.

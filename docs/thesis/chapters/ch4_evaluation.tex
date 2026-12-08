@@ -9,37 +9,55 @@ The implementation reference for the design and code correspondence is \code{b30
 
 \section{Mathematical Model and Implementation Verification}
 \label{ch4:math-verification}
-The verification procedure derives expected values independently from the equations in Chapters~\ref{ch2:review} and~\ref{ch3:design}, then supplies equivalent inputs to the Dart implementation. Values below are analytical test oracles, not measured tracking outcomes. The independent reference calculations are executable using the companion thesis verification script. The final comparison with the recording build remains pending.
+The reference values are derived independently from the equations in Chapter~\ref{ch3:design}. A dedicated Flutter test harness exercises the actual committed Dart components at \code{b30d0fa2}, extracted into an isolated temporary directory with the pinned application dependencies. The eleven test cases passed. Numeric assertions use an absolute tolerance of $10^{-8}$; classification, admission and source decisions require exact agreement. These deterministic cases establish numerical and behavioral correspondence for the exercised components, not sensor accuracy or end-to-end performance of a later recording build.
 
 \subsection{Extended Kalman filter}
-For a local state $(p_E,p_N,v,\theta)=(10,20,2,0)$, with metres, metres per second and radians as appropriate, and $\Delta t=1.5$ s, Equation~\eqref{eq:ch3-kalman} gives $(10,23,2,0)$. The Jacobian and covariance must also be checked, including heading wrap and position-only updates when speed or heading is missing. A second case with heading $\pi/2$ gives $(13,20,2,\pi/2)$. These two cases detect interchange of the east and north axes.
+The prediction test initializes the local origin with speed 2 m/s and uses $\Delta t=1.5$ s. Heading $0$ gives $(0,3)$ m and heading $\pi/2$ gives $(3,0)$ m in the east--north plane. These cases detect axis interchange in Listing~\ref{lst:prediction}. Prediction alone does not supply measured distance.
+
+For a position-only update, initialize the filter at rest with position variance $9\,\mathrm{m}^2$, speed variance $4\,(\mathrm{m/s})^2$ and heading variance $1\,\mathrm{rad}^2$. Equation~\eqref{eq:ch3-kalman} gives predicted east and north variances of 9.36 and 13.36 for a one-second interval. With observed position $(2,4)$ m and measurement covariance $4\mathbf I_2$, the independent scalar gains are $K_E=9.36/13.36$ and $K_N=13.36/17.36$. The posterior position is $(2K_E,4K_N)$, speed is $16/17.36$ m/s and mean posterior position variance is $2(K_E+K_N)$. These agree with the Dart outputs in Table~\ref{tab:math-dart}.
 
 \subsection{Adaptive GNSS correction}
-With $\mathbf{S}=25\mathbf{I}_2$ and innovation $\mathbf{y}=(d,0)^T$, the innovation statistic is $q=d^2/25$. For an illustrative sanitized accuracy of 3 m and predicted position variance of 16 $\mathrm{m}^2$ on both axes, this gives the following expected branches. The middle case scales the reported accuracy by $\sqrt{9/5.991}$.
+For $\mathbf S=25\mathbf I_2$ and $\mathbf y=(0,d)^T$, the innovation statistic is $q=d^2/25$. A sanitized accuracy of 3 m and predicted variance of $16\,\mathrm{m}^2$ produce the required covariance. Displacements of 5, 15 and 20 m exercise nominal acceptance, accuracy inflation and rejection, respectively. In the intermediate case the effective accuracy is $3\sqrt{9/5.991}=3.676993394$ m. For the correlated case, $\mathbf S=\left[\begin{smallmatrix}16&5\\5&25\end{smallmatrix}\right]$ and $\mathbf y=(6,4)^T$ yield $q=916/375$. The tests use fresh correction-engine instances. Recovery across repeated rejections in the recording controller remains a separate unresolved endpoint.
+
+\subsection{Pedestrian and environmental models}
+For 100 Walking steps at height 175 cm, the two static coefficients give 72.625 and 72.275 m. Running at the same height and cadence 180 steps/min gives 1.273791006 m/step; cadence 142 steps/min is rejected. These are model computations, not physically measured stride lengths.
+
+Ten consecutive magnetic epoch means alternating between 40 and 44 $\mu\mathrm T$ have mean 42 and sample variance $40/9\,\mu\mathrm T^2$. Alternating 40 and 48 gives $160/9\,\mu\mathrm T^2$. With the pinned thresholds, the first window and 5 m GPS accuracy support Outdoor; the second and 30 m accuracy support Indoor, whereas the second and 5 m accuracy yield Uncertain. The first nine epochs of each case remain Uncertain. These are synthetic cue combinations rather than measured scene labels.
 
 \begin{table}[htbp]
 \centering\small
-\caption{Analytical innovation cases for the adaptive estimator. Actual Dart outcomes are pending.}
-\begin{tabularx}{\textwidth}{@{}rrX@{}}
+\caption{Independent numerical references and observed Dart outputs at the inspected revision. Displayed values are rounded after comparison.}
+\label{tab:math-dart}
+\begin{tabularx}{\textwidth}{@{}L{.39\textwidth}XX@{}}
 \toprule
-$d$ (m) & $q$ & Expected treatment \\
+Quantity & Reference & Dart output \\
 \midrule
-5 & 1 & Nominal acceptance \\
-15 & 9 & Acceptance with increased measurement covariance \\
-20 & 16 & Critical-outlier rejection on the first occurrence \\
+Prediction north (m) & $(0,3)$ & $(0,3)$ \\
+Prediction east (m) & $(3,0)$ & $(3,0)$ \\
+Updated east (m) & 1.401198 & 1.401198 \\
+Updated north (m) & 3.078341 & 3.078341 \\
+Updated speed (m/s) & 0.921659 & 0.921659 \\
+Mean position variance ($\mathrm{m}^2$) & 2.940368 & 2.940368 \\
+Innovation, nominal & 1 & 1 \\
+Innovation, inflated & 9 & 9 \\
+Innovation, critical & 16 & 16 \\
+Correlated innovation & 2.442667 & 2.442667 \\
+Inflated accuracy (m) & 3.676993 & 3.676993 \\
+Walking distance (m), male ratio & 72.625 & 72.625 \\
+Walking distance (m), female ratio & 72.275 & 72.275 \\
+Running step length (m) & 1.273791 & 1.273791 \\
+Magnetic variance, low ($\mu\mathrm T^2$) & 4.444444 & 4.444444 \\
+Magnetic variance, high ($\mu\mathrm T^2$) & 17.777778 & 17.777778 \\
 \bottomrule
 \end{tabularx}
 \end{table}
-A correlated innovation case with $\mathbf{S}=\left[\begin{smallmatrix}16&5\\5&25\end{smallmatrix}\right]$ and $\mathbf{y}=(6,4)^T$ gives $q=916/375$. This tests the off-diagonal term. The production caller's reset behavior must be exercised separately from the isolated correction engine. Numerical agreement on the innovation statistic does not verify recovery across repeated rejections.
 
-\subsection{Pedestrian and environmental models}
-The static Walking model yields 0.72625 m per step for height 175 cm and coefficient 0.415, or 72.625 m for 100 eligible native steps. The 0.413 coefficient gives 72.275 m. The Running model gives 1.273791 m per step for height 175 cm and cadence 180 steps/min; it must reject inputs outside its fitted domain. Both are distance estimates, not independent physical references.
-
-For ten contiguous one-second magnetic means alternating between 40 and 44 $\mu\mathrm{T}$, the mean is 42 $\mu\mathrm{T}$ and the sample variance is $40/9$ $\mu\mathrm{T}^2$. This checks the denominator in Equation~\eqref{eq:ch3-magnetic-variance}; classification tests must additionally exercise GPS quality, window reset, missing inputs and conflicting evidence. Expected source-selection and accounting behaviors are checked separately because an environment label is not a distance observation.
+\subsection{Source selection and interval accounting}
+The synthetic Walking source sequence starts with an eligible GPS fix, expires at six seconds without another fix, remains in pedestrian fallback after one fresh capture and restores GPS after two. The observed source sequence matches GPS, Motion, Motion, GPS. A ledger case credits 1.5 m of GPS distance, rejects an overlapping offered interval and credits a subsequent 1 m motion interval after handover. The resulting total is exactly 2.5 m. These component tests examine the decision and ownership rules of Listings~\ref{lst:source-arbiter} and~\ref{lst:ledger-guard}; they do not observe physical source eligibility or the mobile recording lifecycle.
 
 \section{Software and Integration Verification}
 \label{ch4:software}
-The final recording build must be tested for active acquisition, exclusive interval ownership, pause/resume boundaries, terminal persistence and synchronization. The source at the design revision includes dedicated tests for the extended Kalman filter, adaptive correction, pedestrian models, environment rules, source arbiter and distance ledger. Their existence is source evidence; this chapter does not claim a new execution result. Historical results are preserved in Appendix~\ref{app:B-software}.
+The final recording build must be tested for active acquisition, exclusive interval ownership, pause/resume boundaries, terminal persistence and synchronization. The source at the design revision includes dedicated tests for the extended Kalman filter, adaptive correction, pedestrian models, environment rules, source arbiter and distance ledger. The eleven dedicated component cases reported above were executed separately; the complete application integration suite and final installed build remain unverified. Historical results are preserved in Appendix~\ref{app:B-software}.
 
 \begin{table}[htbp]
 \centering\small

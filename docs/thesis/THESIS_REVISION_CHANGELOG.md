@@ -38,3 +38,6 @@ Expanded project-internal P01/P02, D1/H1/H2, and Q1--Q4 labels throughout the ma
 
 ## Field-oriented evaluation revision
 The 56-page terminology checkpoint a5b80dbe remains in history. The active 59-page manuscript prioritizes design, mathematical verification and physical assessment. Chapter 3 expands to 13 pages with four new diagrams and four source excerpts. Chapter 4 is six pages. All seven historical numerical table files are unchanged and now included in Appendix B. The six objectives and five questions are unchanged. Appendix C and FIELD_RECORD_HANDOFF.md specify 27 planned trial occasions, not collected results. The independent Python oracle passes; final Dart comparison and field evaluation remain pending. No application change or push.
+
+## Equation-to-code verification revision
+The 66-page manuscript replaces four isolated snippets with 17 contiguous verified Dart excerpts. Adds Jacobian, gain, Joseph covariance, innovation processing, motion corroboration, environment classification, source selection and interval accounting. Eleven actual host component tests pass on b30d0fa2; Chapter 4 compares independent numerical references to observed outputs. Seven historical table files and all RO/RQ remain unchanged. No production source modification; final Record verification and field trials remain pending.

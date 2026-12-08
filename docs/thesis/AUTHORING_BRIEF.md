@@ -10,4 +10,6 @@ Keep the November component report, corrected benchmark (`9c7800d2`) and quality
 
 Use `./build.sh release` to verify the historical evidence and compile the document. Consult the claim traceability matrix, pending-results register and ARPS quality gates for the current limits. Do not change digests, application source or physical-result status to obtain a passing report.
 
-The 84-page baseline is immutable in Git. Global editorial condensation is preserved in history; the current 59-page manuscript prioritizes Software Engineering design, mathematical verification and field assessment; final scientific acceptance and physical evaluation remain outstanding.
+The 84-page baseline is immutable in Git. Global editorial condensation is preserved in history; the current 66-page manuscript prioritizes Software Engineering design, mathematical verification and field assessment; final scientific acceptance and physical evaluation remain outstanding.
+
+The implementation verification includes 17 exact source excerpts and 11 passing deterministic Dart component tests at b30d0fa2. The final recording build and physical field validation remain pending.

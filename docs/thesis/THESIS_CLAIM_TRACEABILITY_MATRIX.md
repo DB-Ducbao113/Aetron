@@ -84,3 +84,6 @@ Chapter 5 and Abstract preserve the six objectives and five questions, with no n
 ## Condensed manuscript mapping — 8 December 2026
 
 Appendix A: historical configuration and parameters; Appendix B: dataset registry and supplementary sensitivity results; Appendix C: physical protocol; Appendix D: RO/RQ traceability and reproducibility. The six RO and five RQ lists are byte-identical to e4ab308a. All seven numerical table bodies and full captions remain unchanged; only short list-of-tables captions were added. Removed operational detail remains in the comparison baseline and companion evidence records.
+
+## Equation-to-code checkpoint
+RO4/RO5: 17 source excerpts and eleven deterministic component cases verified against b30d0fa2. See review/IMPLEMENTATION_CODE_TRACEABILITY.md and review/field_math_dart_validation.json. Final installed-build integration and physical performance remain unverified.

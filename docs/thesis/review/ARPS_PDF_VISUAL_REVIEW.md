@@ -51,3 +51,6 @@ The 56-page manuscript was recompiled after expanding project-specific algorithm
 
 ## Field-oriented manuscript checkpoint
 PDF 59 pages, SHA-256 0eb69d603a5952b7c7166b3006949267fcd3411438c63a8dc5ccbcf232954da8. All pages rendered at 1.5x; scoped individual inspection of new source listings, diagrams and selected evaluation/protocol pages. Lifecycle arrow/label collision, ERD cardinality spacing and use-case spacing repaired. Final lifecycle page 31 reinspected; all remaining pages pixel-identical to the immediately preceding render. No empty pages or overfull boxes detected. Complete independent visual review of the new manuscript remains pending; prior all-page acceptance applies to the older 56-page checkpoint only.
+
+## Equation-to-code checkpoint
+66-page PDF rendered at 1.5x. Source listings and result-table pages inspected on intermediate/final renders. Repaired split listings and caption-only page break by floating complete excerpts; shortened Appendix D to avoid sparse final continuation. Final scoped review covers pages 27, 29, 31, 33, 34, 36, 42–44 and 66. Whole-document visual acceptance remains pending. No global font/margin changes.

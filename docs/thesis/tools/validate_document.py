@@ -13,6 +13,11 @@ root = Path(__file__).resolve().parents[1]
 files = sorted(root.rglob('*.tex'))
 source = '\n'.join(p.read_text() for p in files)
 labels = re.findall(r'\\label\{([^}]+)\}', source)
+# listings package declares cross-reference labels in begin-environment options.
+# Recognize these alongside ordinary LaTeX labels, retaining duplicate detection.
+listing_options = re.findall(r'\\begin\{lstlisting\}\[([^\n]*)\]', source)
+for options in listing_options:
+    labels.extend(re.findall(r'(?:^|,)\s*label\s*=\s*\{([^}]+)\}', options))
 references = re.findall(r'\\(?:ref|eqref|pageref)\{([^}]+)\}', source)
 keys = re.findall(r'(?m)^@\w+\{([^,]+)', (root / 'references.bib').read_text())
 citations = {k.strip() for group in re.findall(r'\\cite\w*\{([^}]+)\}', source) for k in group.split(',')}

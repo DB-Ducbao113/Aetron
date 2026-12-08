@@ -35,6 +35,6 @@ Prospective classification criterion: stable new state for 3 s, with 30 s post-c
 
 ## Code verification handoff
 
-Run the existing relevant Dart tests and compare actual outputs to independently derived cases from Chapter 4. `python3 tools/field_math_reference.py` computes analytic references only, not actual Dart outcomes. Include exact revision, command, output/tolerance and any failures. Verify the complete recording path separately from component behavior. No device trial or current-build Dart execution is claimed in this manuscript revision.
+Run the existing relevant Dart tests and compare actual outputs to independently derived cases from Chapter 4. `python3 tools/field_math_reference.py` computes analytic references only, not actual Dart outcomes. Include exact revision, command, output/tolerance and any failures. Verify the complete recording path separately from component behavior. Eleven dedicated Dart component tests passed at the pinned design revision b30d0fa2; rerun them against the final recording build. No final-build or physical result is claimed.
 
 Screenshots of real screens (Record, Summary, History, Analytics) may be added after the final build is available. Do not use fabricated UI images as implementation evidence.

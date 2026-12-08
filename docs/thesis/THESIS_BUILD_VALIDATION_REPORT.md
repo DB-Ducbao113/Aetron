@@ -78,3 +78,6 @@ All 56 final pages covered by individual inspection or exact render identity to 
 
 ## Field-oriented manuscript checkpoint
 Release build exit 0. PDF 59 pages; six editable diagrams, four appendices, 16 table environments, 50 cited keys. Document and historical evidence receipts pass. All seven table files and the evidence checker match a5b80dbe byte-for-byte. All RO/RQ lists match the baseline. Analytical reference script passes (prediction, diagonal and correlated innovation, Walking/Running estimates, sample magnetic variance). Actual Dart and physical outcomes pending. PDF SHA-256: 0eb69d603a5952b7c7166b3006949267fcd3411438c63a8dc5ccbcf232954da8.
+
+## Equation-to-code checkpoint
+Release build PASS; PDF 66 pages, 5 chapters, 4 appendices, 6 figures, 16 tables, 50 cited keys and 69 labels. The document validator now recognizes listings-package option labels, retaining duplicate and unresolved reference checks. Original historical checker and seven table files unchanged. PDF SHA-256 ba87f1df4d94cb88dd3fa6b3d0d84961d9a7b27eb3a60cea0ba95d9b48de3203. Eleven host Dart tests pass; final Record and physical evaluation pending.

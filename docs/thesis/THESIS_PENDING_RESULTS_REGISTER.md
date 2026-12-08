@@ -35,3 +35,6 @@ The implementation reference b30d0fa25dca7acccea006f5f3394b327b102c78 is distinc
 
 ## Field-oriented verification handoff
 The next evidence requirements are a frozen actual Record build, successful device export with independent crossing labels and actual Record decisions, Dart numerical comparisons against the analytical reference cases, and compact repeated-route trials (Appendix C). Existing source capabilities are not successful installed-device recordings. UI screenshots await the final build. No new physical or historical experimental result is claimed.
+
+## Component verification checkpoint
+Eleven deterministic host Dart cases pass at b30d0fa2. This resolves the scoped analytical/component comparison, not complete algorithm verification, final recording-build integration, physical accuracy or RQ5. Re-run the harness after freezing the actual recording build. Motion corroboration is source-traced, not independently exercised by this harness.

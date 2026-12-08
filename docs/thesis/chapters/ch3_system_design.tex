@@ -43,6 +43,21 @@ The recording controller applies activity-dependent admission and initializes a 
 
 Rejected or interrupted observations require special treatment because connecting the last accepted point to a later recovery point may attribute unobserved motion to the intervening interval. The recording controller maintains raw continuity information and resets the distance anchor when recovery requires a new segment. Raw observation storage and accepted measurement geometry are separate representations. This separation permits later inspection of rejection decisions without treating rejected points as distance contributions.
 
+The preprocessor preserves its accepted anchor and does not accumulate a geometric segment across a detected outage. Listing~\ref{lst:preprocessing} shows this distinction directly; its diagnostic clean-distance accumulator is not the canonical workout ledger.
+
+\begin{lstlisting}[float=htbp,caption={Accepted trajectory anchors and outage handling.},label={lst:preprocessing},firstnumber=104]
+if (processed.isAccepted) {
+  _acceptedCount++;
+  // Only accumulate distance if this point does not bridge an outage gap
+  if (!processed.isGapRecovery && _lastAcceptedPoint != null) {
+    _accumulatedCleanDistanceMeters += processed.segmentDistanceMeters;
+  }
+
+  _twoPointsAgoAccepted = _lastAcceptedPoint;
+  _lastAcceptedPoint = processed;
+}
+\end{lstlisting}
+
 \section{GNSS Processing and Adaptive Correction}
 \subsection{Default state estimator}
 The default estimator for Walking, Running and Cycling is a four-state extended Kalman filter (EKF) with innovation-based adaptive GNSS correction, referred to here as the adaptive EKF. The state comprises local east and north coordinates $p_E,p_N$ in metres, speed $v$ in metres per second, and heading $\theta$ in radians clockwise from north. The nonlinear prediction is
@@ -64,12 +79,32 @@ where $\mathbf{F}_k$ is the Jacobian of the transition and $\Delta t$ is the eff
 \end{equation}
 The coefficients are implementation-specific noise scales; their squared values multiplied by elapsed seconds have the corresponding position, speed and angular variance units. They are not independently calibrated physical noise measurements. The initial position variance is bounded below by $2.25\,\mathrm{m}^2$.
 
+Differentiating the transition with respect to $(p_E,p_N,v,\theta)$ gives
+\begin{equation}
+\label{eq:ch3-jacobian}
+\mathbf{F}_k=
+\begin{bmatrix}
+1&0&\Delta t\sin\theta&v\Delta t\cos\theta\\
+0&1&\Delta t\cos\theta&-v\Delta t\sin\theta\\
+0&0&1&0\\
+0&0&0&1
+\end{bmatrix}.
+\end{equation}
+For an eligible measurement $\mathbf z$, let $\mathbf H$ select the observed state components, with innovation $\mathbf y=\mathbf z-\mathbf H\mathbf x^-$ and noise covariance $\mathbf R$. The update and Joseph covariance form are
+\begin{align}
+\label{eq:ch3-gain}
+\mathbf K&=\mathbf P^-\mathbf H^T(\mathbf H\mathbf P^-\mathbf H^T+\mathbf R)^{-1},\\
+\mathbf x^+&=\mathbf x^-+\mathbf K\mathbf y,\\
+\label{eq:ch3-joseph}
+\mathbf P^+&=(\mathbf I-\mathbf K\mathbf H)\mathbf P^-(\mathbf I-\mathbf K\mathbf H)^T
++\mathbf K\mathbf R\mathbf K^T.
+\end{align}
 The measurement update uses a four-component observation only when both speed and heading are eligible; otherwise it uses position alone. Matrix inversion failure in the full update also triggers the position-only path. The covariance update uses the Joseph form to retain measurement noise in the posterior covariance. In the adaptive correction configuration, native course is retained in raw records but excluded from the smoothing input. Heading is derived from consecutive accepted coordinates only when displacement reaches 2 m; otherwise it is absent. This avoids relying on a course observation of unknown suitability, but coordinate-derived bearing remains sensitive to position noise.
 
 \subsection{Innovation-based correction}
 The adaptive GNSS correction evaluates spatial innovation before applying the measurement update. Let $\mathbf{y}$ denote the east--north displacement between the observed and predicted positions, in metres. The innovation covariance $\mathbf{S}$ combines the predicted position covariance and an isotropic measurement covariance:
 \begin{equation}
-\mathbf{S}=\mathbf{P}_{EN}^{-}+r\mathbf{I}_2,\qquad
+\label{eq:ch3-nis}\mathbf{S}=\mathbf{P}_{EN}^{-}+r\mathbf{I}_2,\qquad
 r=\max(2.25,a^2),\qquad
 q=\mathbf{y}^{T}\mathbf{S}^{-1}\mathbf{y}.
 \end{equation}
@@ -83,9 +118,11 @@ A rejected update is not a measured route point. The recording controller resets
 The December benchmark configurations remain available through an explicit build-time comparator flag. They select the causal Caramaschi coordinate filters for Walking, the adaptive IIR speed filter for Running, and the bicycle-specific causal admission subset for Cycling~\cite{caramaschi2024outdoor6mwt,biernacki2023running,lissner2021bicycle}. In particular, the historical Running configuration integrates filtered speed; the adaptive correction configuration instead supplies corrected geographic edges for distance accounting in all three activities. These alternatives retain separate configuration and evidence identities. The historical benchmark does not establish the accuracy of the current adaptive estimator.
 
 \subsection{Equation-to-code correspondence}
-The following excerpts are taken from the pinned Dart implementation (\code{b30d0fa2}); surrounding validation and state management are omitted. The nonlinear state update implements the east/north convention in Equation~\eqref{eq:ch3-kalman}. The Jacobian and covariance update follow the same prediction function.
+Listings~\ref{lst:prediction}--\ref{lst:inflation} show selected contiguous excerpts from the committed Dart implementation at \code{b30d0fa2}. Line numbers within each listing correspond to the original source lines; surrounding code is omitted. Full paths and revision identifiers are retained in the companion implementation traceability record. These excerpts represent the inspected baseline, not uncommitted development changes.
 
-\begin{lstlisting}[caption={State prediction in the extended Kalman filter.},label={lst:prediction}]
+\paragraph{Prediction and process covariance.} In \code{ExtendedKalmanFilter}, the state indices 0--3 correspond to $(p_E,p_N,v,\theta)$. The four nonzero off-diagonal Jacobian entries implement Equation~\eqref{eq:ch3-jacobian}, and the covariance propagation implements Equation~\eqref{eq:ch3-kalman}.
+
+\begin{lstlisting}[float=htbp,caption={Nonlinear prediction, Jacobian and covariance propagation.},label={lst:prediction},firstnumber=285]
 final px = _x[0];
 final py = _x[1];
 final v = _x[2];
@@ -97,15 +134,96 @@ final cosTheta = math.cos(theta);
 // Non-linear state transition f(x, dt)
 _x[0] = px + v * sinTheta * dt;
 _x[1] = py + v * cosTheta * dt;
+// v and theta are modeled as constant velocity / heading with process noise
+
+// Jacobian F = df / dx
+final f = Matrix4x4.identity();
+f.set(0, 2, sinTheta * dt);
+f.set(0, 3, v * cosTheta * dt);
+f.set(1, 2, cosTheta * dt);
+f.set(1, 3, -v * sinTheta * dt);
+
+// Process noise covariance Q
+final qPos = processPosStd * processPosStd * dt;
+final qSpeed = processSpeedStd * processSpeedStd * dt;
+final qHeading = processHeadingStd * processHeadingStd * dt;
+final q = Matrix4x4.diagonal(qPos, qPos, qSpeed, qHeading);
+
+// P = F * P * F^T + Q
+final fTranspose = f.transpose();
+_p = (f * _p * fTranspose) + q;
+_p.symmetrizeAndClamp();
 \end{lstlisting}
 
-The correction engine evaluates the closed-form two-dimensional quadratic form. Its covariance entries and determinant are bounded before evaluation; the subsequent branch inflates the measurement accuracy scale or handles a critical outlier.
+\paragraph{Measurement update.} For a complete measurement, $\mathbf H=\mathbf I$ and the gain reduces to $\mathbf P^-\mathbf S^{-1}$. Listing~\ref{lst:gain} shows the heading innovation normalization and state correction. For position-only measurements, the implementation instead computes a $4\times2$ gain from the first two columns of $\mathbf P^-$. Zero-padding the unobserved columns represents $\mathbf K\mathbf H$ in the shared Joseph update.
 
-\begin{lstlisting}[caption={Spatial innovation statistic in the correction engine.},label={lst:innovation}]
+\begin{lstlisting}[float=htbp,caption={Full-state gain, wrapped innovation and state correction.},label={lst:gain},firstnumber=354]
+// K = P * S^-1
+final k = _p * sInv;
+
+// Innovation y = z - x
+var headingInnov = zHeadingRad - _x[3];
+headingInnov = EquirectangularProjection.normalizeAngleRad(headingInnov);
+
+final y = Float64List(4);
+y[0] = zx - _x[0];
+y[1] = zy - _x[1];
+y[2] = speedMs - _x[2];
+y[3] = headingInnov;
+
+final ky = k.multiplyVector(y);
+_x[0] += ky[0];
+_x[1] += ky[1];
+_x[2] += ky[2];
+_x[3] += ky[3];
+
+_updateCovariance(k, r);
+\end{lstlisting}
+
+The Joseph update in Listing~\ref{lst:joseph} implements Equation~\eqref{eq:ch3-joseph} and subsequently bounds the covariance numerically.
+
+\begin{lstlisting}[float=htbp,caption={Posterior covariance in Joseph form.},label={lst:joseph},firstnumber=445]
+final residual = Matrix4x4.identity() - gain;
+_p = residual * _p * residual.transpose() +
+    gain * measurementNoise * gain.transpose();
+_p.symmetrizeAndClamp();
+\end{lstlisting}
+
+\paragraph{Adaptive innovation processing.} In \code{AdaptiveGnssCorrectionEngine}, local east/north residuals are combined with the bounded predicted position covariance. For Equation~\eqref{eq:ch3-nis}, direct inversion of a symmetric $2\times2$ matrix gives
+\begin{equation}
+q=\frac{y_E^2S_{NN}-2y_Ey_NS_{EN}+y_N^2S_{EE}}{S_{EE}S_{NN}-S_{EN}^2}.
+\end{equation}
+Listing~\ref{lst:innovation} shows the actual covariance entries, determinant and quadratic form. The determinant fallback is a numerical guard rather than a different statistical model.
+
+\begin{lstlisting}[float=htbp,caption={Innovation covariance and normalized innovation squared.},label={lst:innovation},firstnumber=141]
+final s00 = pEast + rMeas; // S_EE
+final s11 = pNorth + rMeas; // S_NN
+final s01 = pCov; // S_EN = S_NE
+
+// Determinant: det(S) = S_EE * S_NN - S_EN^2
+// Since P^- is positive semi-definite and clamped, det(S) >= rMeas^2 >= 5.0625 > 0.
+final detS = (s00 * s11) - (s01 * s01);
+final safeDet = detS > 1e-4 ? detS : (rMeas * rMeas);
+
+// 3. Normalized Innovation Squared (NIS / Mahalanobis Distance Squared d_M^2)
+// Piché (doi:10.1002/acs.2571), Eq. 7; see also Bar-Shalom (2001).
+// Closed-form exact 2D quadratic form: y^T S^-1 y = (yE^2 * S_NN - 2 * yE * yN * S_EN + yN^2 * S_EE) / det(S)
 final dMSq = ((yEast * yEast * s11) - (2.0 * yEast * yNorth * s01) + (yNorth * yNorth * s00)) / safeDet;
 \end{lstlisting}
 
-These excerpts establish correspondence at the source level. Chapter~\ref{ch4:evaluation} specifies independent expected values for numerical comparison; execution against the final Record build is not yet established.
+The engine uses the resulting statistic to set the critical rejection and adaptive weighting conditions (Listing~\ref{lst:gating}). In the intermediate branch, the accuracy scale is inflated rather than the position estimate being replaced with the raw measurement. The EKF subsequently uses this scale when constructing its measurement covariance.
+
+\begin{lstlisting}[float=htbp,caption={Innovation threshold decisions.},label={lst:gating},firstnumber=208]
+final isGatedOutlier = enableInnovationGating && (dMSq > gammaCritical);
+final isInflated = enableAdaptiveCovarianceInflation &&
+    (dMSq > gammaNominal && (!enableInnovationGating || dMSq <= gammaCritical));
+\end{lstlisting}
+\begin{lstlisting}[float=htbp,caption={Adaptive accuracy-scale inflation.},label={lst:inflation},firstnumber=235]
+final inflationFactor = math.sqrt(dMSq / gammaNominal);
+final effectiveAcc = safeAcc * inflationFactor;
+\end{lstlisting}
+
+Chapter~\ref{ch4:evaluation} compares outputs of these compiled Dart components with independently derived numerical cases. This comparison does not establish the behavior of a later recording build.
 
 \section{Pedestrian Distance Estimation and Motion Validation}
 Android acquisition uses the hardware cumulative step counter, whereas iOS uses CMPedometer, including native distance where available~\cite{androidstepcounter,applecoremotion,applecmpedometerdistance}. The platform adapter and step service supply session-relative observations with source and capture information. A counter reset, changed source or missing baseline cannot establish a new distance interval by itself.
@@ -124,20 +242,98 @@ where $f$ is native cadence in steps per second, $a=0.3210564551$ s, $b=0.725254
 The Step Motion Gate evaluates native step intervals using available motion observations, interval plausibility and GPS movement evidence. It classifies evidence as accepted, rejected or uncertain. Stationary GPS is used as contradictory evidence only in the outdoor context, avoiding automatic rejection of treadmill motion. The ordinary recording path rejects explicitly rejected or excessive-distance intervals; an uncertain decision is not necessarily a veto on native counts. It rejects rates above 4.5 steps/s and uses a rhythm-correlation threshold of 0.5 for acceleration corroboration; low acceleration and rotation rhythm can support rejection. These are engineering rules awaiting device validation. An uncertain interval can still contribute distance under the ordinary policy, but the ledger records it as unsupported rather than validated. An opt-in experimental policy instead maintains pending intervals, resolves them using capture-aligned evidence and permits distance credit after acceptance within the current source generation. The gate corroborates existing native observations; it does not create footfalls from accelerometer samples. Its ability to reject phone shaking while retaining genuine gait requires independent physical testing.
 
 \subsection{Pedestrian model implementation}
-The static Walking model converts height from centimetres to metres before applying the selected published coefficient. The Running adaptation additionally converts cadence to steps per second; both methods validate their inputs before the calculation.
+The Walking implementation rejects unsupported profiles, converts height to metres and selects the published ratio (Listing~\ref{lst:walking}). The interval method subsequently multiplies the model output by the actual positive native-count increment (Listing~\ref{lst:walking-interval}).
 
-\begin{lstlisting}[caption={Height conversion and Walking step length.}]
+\begin{lstlisting}[float=htbp,caption={Static Walking step-length calculation and input guards.},label={lst:walking},firstnumber=22]
+if (heightCm == null ||
+    !heightCm.isFinite ||
+    heightCm <= 0 ||
+    coefficient == null) {
+  return null;
+}
 final heightMetres = heightCm / 100;
 final ratio = switch (coefficient) {
   PratamaWalkingCoefficient.male => maleHeightRatio,
   PratamaWalkingCoefficient.female => femaleHeightRatio,
 };
 final length = ratio * heightMetres;
+return length.isFinite && length > 0 ? length : null;
 \end{lstlisting}
-\begin{lstlisting}[caption={Running step length with cadence conversion.}]
+\begin{lstlisting}[float=htbp,caption={Walking distance from a native step increment.},label={lst:walking-interval},firstnumber=43]
+if (!isWalking || nativeStepDelta == null || nativeStepDelta <= 0) {
+  return null;
+}
+final length = metresPerStep(heightCm: heightCm, coefficient: coefficient);
+if (length == null) return null;
+final metres = nativeStepDelta * length;
+return metres.isFinite && metres > 0 ? metres : null;
+\end{lstlisting}
+
+The Running adaptation uses Equation~\eqref{eq:ch3-fallback-model}; Listing~\ref{lst:running} implements its activity, height and cadence domain restrictions and the conversion from steps/min to steps/s.
+
+\begin{lstlisting}[float=htbp,caption={Running model: domain guards and cadence conversion.},label={lst:running},firstnumber=23]
+if (activityType.toLowerCase() != 'running' ||
+    heightCm == null ||
+    !heightCm.isFinite ||
+    heightCm < 162.7 ||
+    heightCm > 187.2 ||
+    cadenceSpm == null ||
+    cadenceSpm < 143 ||
+    cadenceSpm > 223) {
+  return null;
+}
 final length = heightCm / 100 * (a * cadenceSpm / 60 + b) + c;
+return length.isFinite && length > 0 ? length : null;
 \end{lstlisting}
-The excerpts do not imply that every native interval is credited. Admission, motion evidence, source selection and exclusive accounting remain separate controls.
+
+\subsection{Motion corroboration implementation}
+The default motion validator computes a normalized autocorrelation over capture-aligned acceleration or rotation magnitude windows. For samples $u_i$ and their mean $\bar u$, the lag-dependent statistic is
+\begin{equation}
+\label{eq:ch3-autocorrelation}
+\rho(k)=
+\frac{\sum_{i=k}^{n-1}(u_i-\bar u)(u_{i-k}-\bar u)}
+{\sqrt{\sum_{i=k}^{n-1}(u_i-\bar u)^2\sum_{i=k}^{n-1}(u_{i-k}-\bar u)^2}}.
+\end{equation}
+Only lags within the implemented gait-frequency band are considered. Listing~\ref{lst:motion-rhythm} shows the computation, including nonzero-energy guards. The maximum positive correlation supports the native interval; it is not itself a step detector. The decision branch in Listing~\ref{lst:motion-decision} demonstrates that missing or conflicting cues may yield Uncertain rather than validated motion.
+
+\begin{lstlisting}[float=htbp,caption={Normalized motion-window autocorrelation.},label={lst:motion-rhythm},firstnumber=718]
+final mean = values.reduce((a, b) => a + b) / values.length;
+var best = 0.0;
+// Normalized autocorrelation, without creating a step event. Existing gait
+// band: 0.65–4.5 Hz. Magnitude can contain the second gait harmonic.
+final sampleRate =
+    (values.length - 1) / (kActiveBoutTimeout.inMilliseconds / 1000);
+for (
+  var lag = (sampleRate / 4.5).ceil();
+  lag <= (sampleRate / 0.65).floor() && lag < values.length ~/ 2;
+  lag++
+) {
+  var cross = 0.0, left = 0.0, right = 0.0;
+  for (var i = lag; i < values.length; i++) {
+    final a = values[i] - mean, b = values[i - lag] - mean;
+    cross += a * b;
+    left += a * a;
+    right += b * b;
+  }
+  if (left > 0 && right > 0) {
+    best = math.max(best, cross / math.sqrt(left * right));
+  }
+}
+return best;
+\end{lstlisting}
+\begin{lstlisting}[float=htbp,caption={Acceleration and rotation corroboration decisions.},label={lst:motion-decision},firstnumber=591]
+final a = accel == null ? null : _rhythm(accel);
+final r = gyro == null ? null : _rhythm(gyro);
+if (a != null && a >= 0.5) {
+  // Rhythmic native detections have corroboration, including treadmill
+  // and walking while rotating the handset. Gyro cannot override this.
+} else if (a != null && a < 0.5 && r != null && r < 0.5) {
+  decision = MotionDecision.rejected;
+  break;
+} else {
+  decision = MotionDecision.uncertain;
+}
+\end{lstlisting}
 
 \section{Environment Classification}
 The rule-based environment classifier uses temporal magnetic observations and GNSS quality, with an optional corroborated daylight rule inspired by IODetector and SUNS~\cite{zhou2012iodetector,mansour2022suns}. The operational default computes sample variance over ten consecutive one-second magnetic magnitude means:
@@ -149,6 +345,44 @@ s_m^2=\frac{1}{9}\sum_{j=1}^{10}(m_j-\bar m)^2,
 Here $m_j$ is a magnetic magnitude mean in microtesla and $s_m^2$ is in squared microtesla. Duplicate or out-of-order epochs do not extend the window; missing buckets reset it. The exposed-development default threshold is approximately $5.58676\,\mu\mathrm{T}^2$, with a GPS accuracy threshold of 10 m. Low variance with good GPS supports Outdoor; high variance with poor GPS supports Indoor. Daylight above 2000 lux may support Outdoor when corroborated and not contradicted by magnetic variation. Missing or conflicting observations can yield Uncertain.
 
 These cues are indirect and depend on device placement, sensor availability and local conditions. The classifier does not observe building boundaries directly. Optional calibrated profiles have separate assumptions. The recording caller maps the classifier's detecting state to Uncertain and bypasses pedestrian environment-driven switching for Cycling.
+
+\subsection{Temporal classifier implementation}
+Listing~\ref{lst:magnetic-variance} implements Equation~\eqref{eq:ch3-magnetic-variance}, including the $N-1$ denominator and the requirement for a complete ten-epoch window. The GPS corroboration rules in Listing~\ref{lst:environment-decision} implement the low-variance/good-GPS and high-variance/poor-GPS conditions. They execute after the optional daylight, missing-window and invalid-quality checks.
+
+\begin{lstlisting}[float=htbp,caption={Ten-epoch magnetic sample variance.},label={lst:magnetic-variance},firstnumber=108]
+double? variance;
+if (_magneticMeans.length == windowEpochs) {
+  final center = _magneticMeans.reduce((a, b) => a + b) / windowEpochs;
+  variance =
+      _magneticMeans.fold(
+        0.0,
+        (sum, value) => sum + (value - center) * (value - center),
+      ) /
+      (windowEpochs - 1);
+  if (!variance.isFinite) variance = null;
+}
+\end{lstlisting}
+\begin{lstlisting}[float=htbp,caption={Temporal environment decisions with explicit abstention.},label={lst:environment-decision},firstnumber=186]
+final poor =
+    (fresh && accuracy > config.gpsAccuracyThresholdMeters) ||
+    (!snapshot.hasGpsFix && age != null && age >= gpsFreshnessSeconds);
+if (variance <= config.magneticVarianceThreshold && good) {
+  return result(
+    TemporalEnvironmentLabel.outdoor,
+    'calibrated_temporal_magnetic_and_gps_outdoor',
+  );
+}
+if (variance > config.magneticVarianceThreshold && poor) {
+  return result(
+    TemporalEnvironmentLabel.indoor,
+    'calibrated_temporal_magnetic_and_gps_indoor',
+  );
+}
+return result(
+  TemporalEnvironmentLabel.uncertain,
+  'missing_or_conflicting_temporal_environment_cues',
+);
+\end{lstlisting}
 
 \section{Adaptive Distance Source Arbitration}
 \label{ch3:arbiter}
@@ -163,6 +397,38 @@ S_t=
 \end{cases}
 \end{equation}
 where $A$ is activity, $G_t$ represents eligible GPS support and $M_t$ represents available pedestrian distance support. Inactive sessions resolve to Unavailable. The GPS freshness limit is five seconds. Indoor pedestrian conditions require a strong valid fix; recovery after loss of GPS ownership generally requires two consecutive admitted captures. Cycling bypasses pedestrian recovery hysteresis and has no motion-distance fallback.
+
+Listing~\ref{lst:source-arbiter} implements the actual eligibility, quality and recovery predicates underlying Equation~\eqref{eq:ch3-arbiter}. The non-Cycling fallback expression does not depend on an Indoor label alone.
+
+\begin{lstlisting}[float=htbp,caption={GPS freshness, recovery and exclusive source selection.},label={lst:source-arbiter},firstnumber=63]
+final last = _lastValid;
+final fresh =
+    last != null &&
+    !now.isBefore(last) &&
+    now.difference(last) <= gpsFreshness;
+// Indoor evidence tightens quality to the existing first-fix accuracy
+// gate (supplied as strong). A strong valid fix remains usable indoors.
+final quality =
+    _valid &&
+    (environment != MeasurementEnvironment.indoor || _strong || _cycling);
+// Losing usable support invalidates the recovery generation. A later
+// label change cannot recycle old captures to reopen GPS ownership.
+if (!fresh || !quality) _recoveryFixes = 0;
+// Two consecutive admitted captures re-establish pedestrian GPS after
+// an interruption. Cycling remains direct GPS-only processing.
+final recovered =
+    _cycling ||
+    (!_hasUsedGps && _source == DistanceSource.unavailable) ||
+    _source == DistanceSource.gps ||
+    _recoveryFixes >= 2;
+_source = fresh && quality && recovered
+    ? DistanceSource.gps
+    : !_cycling && motionAvailable
+    ? DistanceSource.motion
+    : DistanceSource.unavailable;
+if (_source == DistanceSource.gps) _hasUsedGps = true;
+return _source;
+\end{lstlisting}
 
 \begin{figure}[htbp]
 \centering\input{figures/tikz/fig02_source_ownership}
@@ -187,6 +453,32 @@ D=\sum_{i\in\mathcal I}
 All distance terms are in metres. An interval without an eligible distance observation is excluded rather than assigned an invented distance. A supported stationary interval may contribute zero. GPS movement evidence requires positive accepted edges covering the requested capture interval. The ledger distinguishes credited duration from validated duration: an uncertain native interval can contribute to the former without increasing the latter. Both are distinct from total active session duration.
 
 The current adaptive estimator computes eligible edge distance between corrected geographic points through the location-distance helper. Source changes, stationary suppression and rejected observations constrain the edges offered to the ledger. The finalizer checks that ledger and live distance agree before producing canonical kilometres. Display geometry is independently sanitized, simplified and smoothed; short visual gaps may be bridged without adding measured distance. Thus, the length of a displayed polyline is not a substitute for the canonical workout total.
+
+\subsection{Interval ownership implementation}
+The interval ledger realizes Equation~\eqref{eq:ch3-unified-distance} as a sum of accepted entries. Listing~\ref{lst:ledger-guard} shows the source, timestamp and overlap guards before kinematic checks; a duplicated or out-of-generation capture is rejected rather than assigned to the new source. Listing~\ref{lst:ledger-sum} shows the canonical sum. The runtime also merges adjacent intervals of the same generation and maintains separately measured and supported durations.
+
+\begin{lstlisting}[float=htbp,caption={Capture ownership and overlap validation.},label={lst:ledger-guard},firstnumber=160]
+if (_paused ||
+    source == DistanceSource.unavailable ||
+    offered != source ||
+    (offered == DistanceSource.motion && activityType == 'cycling') ||
+    !meters.isFinite ||
+    meters < 0 ||
+    !(distanceMeters + meters).isFinite ||
+    startUs < _epochs.last.startUs ||
+    startUs < (_rejectedUntilUs[offered] ?? 0) ||
+    endUs <= startUs ||
+    endUs > receivedAtUs ||
+    receivedAtUs < _lastControlUs ||
+    receivedAtUs < _lastReceiptUs ||
+    (_intervals.isNotEmpty && startUs < _intervals.last.endUs)) {
+  return false;
+}
+\end{lstlisting}
+\begin{lstlisting}[float=htbp,caption={Canonical sum of accepted interval metres.},label={lst:ledger-sum},firstnumber=93]
+double get distanceMeters =>
+    _intervals.fold(0.0, (sum, interval) => sum + interval.meters);
+\end{lstlisting}
 
 \section{Workout Recording Lifecycle}
 The recording controller prevents a new session from replacing an unfinished recording. Initialization assigns a session identifier, establishes its owner and resets the measurement components. The state transitions to active recording while sensor startup and remote shell creation proceed asynchronously. Timers maintain elapsed time, periodic checkpoints and interface updates.

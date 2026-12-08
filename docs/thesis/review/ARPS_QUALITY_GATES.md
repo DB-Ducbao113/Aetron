@@ -45,3 +45,6 @@ Release build PASS, 56 pages, 5 chapters, 4 appendices. G0/G1/G4/G7/G8 pass with
 ## Field-oriented checkpoint
 
 Mathematical reference calculations pass independently; current Dart execution remains pending. All historical numerical tables moved into Appendix B, and the historical evidence verification passes unchanged. G8 is scoped to the current 59-page revision; the previous 56-page acceptance is historical. Physical evaluation and independent scientific review remain outstanding.
+
+## Equation-to-code checkpoint
+Eleven deterministic Dart tests PASS at the inspected design revision, 17 excerpts verified. Historical and document verification PASS. G3 remains limited by absent final Record and physical outcomes; G8 remains partial for this 66-page PDF. Independent scientific review remains outstanding.
