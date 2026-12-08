@@ -1,0 +1,198 @@
+{
+  "deleted_branches": [
+    {
+      "branch": "cos/worktrees/63e36d19b9a64381871b8c1fa29b4013/worker-6",
+      "oid": "89d0a6140a898b0a291396173d45ebfa1228c15a",
+      "archive": "refs/archive/final-rc-20261208/consolidation/branches/cos/worktrees/63e36d19b9a64381871b8c1fa29b4013/worker-6"
+    },
+    {
+      "branch": "cos/worktrees/63e36d19b9a64381871b8c1fa29b4013/worker-8",
+      "oid": "de8eeea3ca651cd42b97ea5ea16328b77e7a4f7d",
+      "archive": "refs/archive/final-rc-20261208/consolidation/branches/cos/worktrees/63e36d19b9a64381871b8c1fa29b4013/worker-8"
+    },
+    {
+      "branch": "cos/worktrees/6f07802637374a2ea815f0898af0fb9c/worker-4",
+      "oid": "ecdfc44dc76de0a976c1781d15d884c6179ce1dc",
+      "archive": "refs/archive/final-rc-20261208/consolidation/branches/cos/worktrees/6f07802637374a2ea815f0898af0fb9c/worker-4"
+    },
+    {
+      "branch": "feat/raw-gps-sync-remediation",
+      "oid": "1de8c07f610b2e85a6fd79d6369a029a78c0e799",
+      "archive": "refs/archive/final-rc-20261208/consolidation/branches/feat/raw-gps-sync-remediation"
+    },
+    {
+      "branch": "feat/route-rendering-v2",
+      "oid": "fa1e4231d8ea9cdc491dd217d8a1ef25d1452ce9",
+      "archive": "refs/archive/final-rc-20261208/consolidation/branches/feat/route-rendering-v2"
+    }
+  ],
+  "stashes": [
+    {
+      "stash": "stash@{0}",
+      "oid": "4acc63bb5c10fe69c6fd7d9c7cff4ee4211ad286",
+      "archive": "refs/archive/final-rc-20261208/stashes/0",
+      "changed_paths": 381,
+      "disposition": "retained_unique_or_not_proven_redundant"
+    },
+    {
+      "stash": "stash@{1}",
+      "oid": "5f74c41409d259bddf005d9cbd6351c325ff2f6a",
+      "archive": "refs/archive/final-rc-20261208/stashes/1",
+      "changed_paths": 1072,
+      "disposition": "retained_unique_or_not_proven_redundant"
+    },
+    {
+      "stash": "stash@{2}",
+      "oid": "81f4bdbbda1865da6b0e8a9014b5d50c9f2493f8",
+      "archive": "refs/archive/final-rc-20261208/stashes/2",
+      "changed_paths": 33,
+      "disposition": "retained_unique_or_not_proven_redundant"
+    },
+    {
+      "stash": "stash@{3}",
+      "oid": "7e362cbfc14719e1fc5c07a1c0ba76f6d39852f7",
+      "archive": "refs/archive/final-rc-20261208/stashes/3",
+      "changed_paths": 1,
+      "disposition": "retained_unique_or_not_proven_redundant"
+    },
+    {
+      "stash": "stash@{4}",
+      "oid": "08bb66e936e9886567e3bc850867458b0df054ed",
+      "archive": "refs/archive/final-rc-20261208/stashes/4",
+      "changed_paths": 73,
+      "disposition": "retained_unique_or_not_proven_redundant"
+    },
+    {
+      "stash": "stash@{5}",
+      "oid": "248cef85002d406f7c73b09b411185a0151c012d",
+      "archive": "refs/archive/final-rc-20261208/stashes/5",
+      "changed_paths": 1,
+      "disposition": "retained_unique_or_not_proven_redundant"
+    },
+    {
+      "stash": "stash@{6}",
+      "oid": "1889d8c0e3a819b590f125e931dcc8732dfeda2e",
+      "archive": "refs/archive/final-rc-20261208/stashes/6",
+      "changed_paths": 2,
+      "disposition": "retained_unique_or_not_proven_redundant"
+    }
+  ],
+  "preserved_artifacts": [
+    {
+      "worktree": "raw-gps-sync-remediation",
+      "path": "supabase/.temp/linked-project.json",
+      "sha256": "8d83124f02af006db300b5924200af9a742a0382de079c1b04a3cb8bc2e6cba5",
+      "bytes": 130
+    },
+    {
+      "worktree": "raw-gps-sync-remediation",
+      "path": "supabase/.temp/cli-latest",
+      "sha256": "84bcbcc8d3413cbe34884f5d96ada4de349dcb51a2feeed78eb04cb47d5f662c",
+      "bytes": 6
+    },
+    {
+      "worktree": "route-rendering-v2",
+      "path": "supabase/.temp/linked-project.json",
+      "sha256": "8d83124f02af006db300b5924200af9a742a0382de079c1b04a3cb8bc2e6cba5",
+      "bytes": 130
+    },
+    {
+      "worktree": "route-rendering-v2",
+      "path": "supabase/.temp/cli-latest",
+      "sha256": "84bcbcc8d3413cbe34884f5d96ada4de349dcb51a2feeed78eb04cb47d5f662c",
+      "bytes": 6
+    },
+    {
+      "worktree": "route-rendering-v2",
+      "path": "build/app/outputs/flutter-apk/app-debug.apk.sha1",
+      "sha256": "03957d58b3378357052e4554d27f827cb0349479e26fb8ef070947c28b283c36",
+      "bytes": 40
+    },
+    {
+      "worktree": "route-rendering-v2",
+      "path": "build/app/outputs/flutter-apk/app-debug.apk",
+      "sha256": "60096ecbbdfa8464ca4f526f825bf0e4b7ca6c2b79dbedf062b9cf430f8e5128",
+      "bytes": 127803128
+    },
+    {
+      "worktree": "route-rendering-v2",
+      "path": "build/app/outputs/logs/manifest-merger-debug-report.txt",
+      "sha256": "5e0e1e0d8f5084be225775946543e226dbbe76c419265f6088c3621c4282a610",
+      "bytes": 100203
+    },
+    {
+      "worktree": "route-rendering-v2",
+      "path": "build/app/outputs/apk/debug/output-metadata.json",
+      "sha256": "45d8b4fa9b2fce73767e971e6e9ba2c47db5e4c5cdffbb01f1ebc5c8781ff9b4",
+      "bytes": 398
+    },
+    {
+      "worktree": "route-rendering-v2",
+      "path": "build/app/outputs/apk/debug/app-debug.apk",
+      "sha256": "60096ecbbdfa8464ca4f526f825bf0e4b7ca6c2b79dbedf062b9cf430f8e5128",
+      "bytes": 127803128
+    },
+    {
+      "worktree": "route-rendering-v2",
+      "path": "build/reports/problems/problems-report.html",
+      "sha256": "ffafbb9f737af41eff8df024b8623fe5000045e4e94ec7a791a94132ac20c43f",
+      "bytes": 159917
+    }
+  ],
+  "removed_worktrees": [
+    {
+      "name": "aetron-thesis-evidence-20261207",
+      "oid": "d1c7ea1ba14f7e50581bbd2b97fac6d5ea7e2d6b",
+      "archive": "refs/archive/final-rc-20261208/consolidation/worktrees/aetron-thesis-evidence-20261207",
+      "branch": ""
+    },
+    {
+      "name": "aetron-thesis-frozen-20261207",
+      "oid": "3cbc33331e02c2c84625c2c75f2353250857e62f",
+      "archive": "refs/archive/final-rc-20261208/consolidation/worktrees/aetron-thesis-frozen-20261207",
+      "branch": ""
+    },
+    {
+      "name": "aetron-thesis-pinned-evidence-20261207",
+      "oid": "6995939ec06e9c94e421622305ccdca07237733c",
+      "archive": "refs/archive/final-rc-20261208/consolidation/worktrees/aetron-thesis-pinned-evidence-20261207",
+      "branch": ""
+    },
+    {
+      "name": "aetron-thesis-reference-20261207",
+      "oid": "8a22c0f75a9e3942f2ff40132816bae312803d37",
+      "archive": "refs/archive/final-rc-20261208/consolidation/worktrees/aetron-thesis-reference-20261207",
+      "branch": ""
+    },
+    {
+      "name": "worker-6",
+      "oid": "89d0a6140a898b0a291396173d45ebfa1228c15a",
+      "archive": "refs/archive/final-rc-20261208/consolidation/worktrees/worker-6",
+      "branch": "refs/heads/cos/worktrees/63e36d19b9a64381871b8c1fa29b4013/worker-6"
+    },
+    {
+      "name": "worker-8",
+      "oid": "de8eeea3ca651cd42b97ea5ea16328b77e7a4f7d",
+      "archive": "refs/archive/final-rc-20261208/consolidation/worktrees/worker-8",
+      "branch": "refs/heads/cos/worktrees/63e36d19b9a64381871b8c1fa29b4013/worker-8"
+    },
+    {
+      "name": "worker-4",
+      "oid": "ecdfc44dc76de0a976c1781d15d884c6179ce1dc",
+      "archive": "refs/archive/final-rc-20261208/consolidation/worktrees/worker-4",
+      "branch": "refs/heads/cos/worktrees/6f07802637374a2ea815f0898af0fb9c/worker-4"
+    },
+    {
+      "name": "raw-gps-sync-remediation",
+      "oid": "1de8c07f610b2e85a6fd79d6369a029a78c0e799",
+      "archive": "refs/archive/final-rc-20261208/consolidation/worktrees/raw-gps-sync-remediation",
+      "branch": "refs/heads/feat/raw-gps-sync-remediation"
+    },
+    {
+      "name": "route-rendering-v2",
+      "oid": "fa1e4231d8ea9cdc491dd217d8a1ef25d1452ce9",
+      "archive": "refs/archive/final-rc-20261208/consolidation/worktrees/route-rendering-v2",
+      "branch": "refs/heads/feat/route-rendering-v2"
+    }
+  ]
+}
