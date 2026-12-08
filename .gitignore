@@ -143,6 +143,8 @@ reports/
 # Adaptive-tracking dataset preparation scripts; raw archives remain ignored.
 !/tooling/verification/
 /tooling/verification/*
+!/tooling/verification/reachable_git_audit.py
+!/tooling/verification/reconcile_flutter_test_runs.py
 !/tooling/verification/provision_system_datasets.py
 !/tooling/verification/rebuild_cap_alstm_parity.py
 !/tooling/verification/restore_final_rc_fixtures.py
