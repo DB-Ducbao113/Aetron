@@ -1,9 +1,12 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:fitness_exercise_application/core/constants/field_benchmark_config.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:internet_connection_checker/internet_connection_checker.dart';
+
+import 'backend_health_probe_stub.dart'
+    if (dart.library.io) 'backend_health_probe_io.dart'
+    as backend_probe;
 
 final appConnectionProvider = StreamProvider<bool>((ref) {
   // The field build has an isolated LAN backend. Cellular Internet can work
@@ -59,28 +62,13 @@ final appConnectionProvider = StreamProvider<bool>((ref) {
 Future<bool> isBackendOriginReachable(
   Uri origin, {
   Duration timeout = const Duration(seconds: 3),
-}) async {
+}) {
   if (!(origin.scheme == 'http' || origin.scheme == 'https') ||
       origin.host.isEmpty ||
       origin.userInfo.isNotEmpty) {
-    return false;
+    return Future.value(false);
   }
-  final client = HttpClient()..connectionTimeout = timeout;
-  try {
-    final request = await client
-        .getUrl(
-          origin.replace(path: '/auth/v1/health', query: null, fragment: null),
-        )
-        .timeout(timeout);
-    request.followRedirects = false;
-    final response = await request.close().timeout(timeout);
-    await response.drain<void>().timeout(timeout);
-    return response.statusCode == HttpStatus.ok;
-  } catch (_) {
-    return false;
-  } finally {
-    client.close(force: true);
-  }
+  return backend_probe.checkBackendHealth(origin, timeout: timeout);
 }
 
 /// Emits initial status and every actual service reachability change.
