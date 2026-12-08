@@ -1,11 +1,11 @@
-# Aetron — active thesis report
+# Aetron — thesis manuscript
 
 **A Mobile Fitness Tracking Application for Indoor and Outdoor Activities**
 
-Active manuscript: [LaTeX](docs/thesis/main.tex) and [PDF](docs/thesis/main.pdf). The superseded Overleaf thesis draft is archived in [Git history](https://github.com/DB-Ducbao113/Aetron/tree/6c44258e5e5cc73a93a5b1b161b2a3d536e1654b/docs/thesis_overleaf), not in the active branch. Defense material and scientific presentation remain separately labeled. The original pre-thesis document is not currently present in this branch.
+The dedicated local `report/thesis` branch contains academic manuscript materials only. Open [LaTeX source](docs/thesis/main.tex), [compiled PDF](docs/thesis/main.pdf), or [build instructions](docs/thesis/README.md).
 
-Write and revise the report on this branch. The application lives on [dev](https://github.com/DB-Ducbao113/Aetron/tree/dev), dataset and scientific results on [research/adaptive-tracking](https://github.com/DB-Ducbao113/Aetron/tree/research/adaptive-tracking), and functional QA on [archive/qa-progress](https://github.com/DB-Ducbao113/Aetron/tree/archive/qa-progress).
+The authoritative full pre-condensation baseline is commit `c5f2526394dadcfa0ed1936b8f18e8493a1cdf7f` (local tag `archive/20261208/thesis-pre-condensation`). Its original 84-page PDF is retained in Git history. No editorial condensation has been performed.
 
-The imported manuscript is unchanged from [d1c7ea1ba14f7e50581bbd2b97fac6d5ea7e2d6b](https://github.com/DB-Ducbao113/Aetron/tree/d1c7ea1ba14f7e50581bbd2b97fac6d5ea7e2d6b). Physical Field Evaluation is NOT_TESTED. No accuracy results have been added.
+Application development and research belong to `research/final-refinement`; `main` is production. Historical research evidence is accessed by immutable revision through the evidence checker. No application source or development dependencies are tracked in the thesis branch tip. Historical defense and scientific presentation files remain recoverable from the baseline commit.
 
-For Overleaf use the manuscript instructions in docs/thesis/README.md. To run the original full sealed-evidence checker and build, use a disposable checkout of `archive/20261207/pre-reorganization/dev` and overlay the current `docs/thesis/` from this branch; it requires the original research artifacts, scoring tooling and source history. The branch itself intentionally contains no application runtime.
+From this repository, run `./docs/thesis/build.sh release` to verify historical evidence and compile the manuscript. This requires local Git objects for the pinned research revisions, Python and Tectonic. Field evaluation remains NOT_TESTED; a passing build is not submission acceptance.
