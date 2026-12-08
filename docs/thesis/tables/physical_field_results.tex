@@ -1,0 +1,145 @@
+\begin{table}[htbp]
+\centering\small
+\caption{Reserved device and experimental configuration; no devices or participants are claimed enrolled.}
+\label{tab:field-devices}
+\begin{tabularx}{\textwidth}{@{}L{.13\textwidth}XXL{.17\textwidth}@{}}
+\toprule
+Platform & Device / OS / placement & Build / profile / trial manifest & Status \\
+\midrule
+Android & \textemdash & \textemdash & \stNotTested \\
+iOS & \textemdash & \textemdash & \stNotTested \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Reserved outdoor distance accuracy (FR-25). Enter device/trial-specific rows after collection; units are metres except MAPE.}
+\label{tab:field-outdoor}
+\begin{tabularx}{\textwidth}{@{}L{.14\textwidth}XXXL{.17\textwidth}@{}}
+\toprule
+Activity & Trials / evidence & MAE / RMSE & Bias / MAPE & Status \\
+\midrule
+Walking & \textemdash & \textemdash & \textemdash & \stNotTested \\
+Running & \textemdash & \textemdash & \textemdash & \stNotTested \\
+Cycling & \textemdash & \textemdash & \textemdash & \stNotTested \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Reserved indoor pedestrian distance accuracy (FR-26). Preserve native-metre and step-estimate provenance.}
+\label{tab:field-indoor}
+\begin{tabularx}{\textwidth}{@{}L{.14\textwidth}XXXL{.17\textwidth}@{}}
+\toprule
+Activity & Platform / source / trials & MAE / RMSE & Bias / MAPE & Status \\
+\midrule
+Walking & \textemdash & \textemdash & \textemdash & \stNotTested \\
+Running & \textemdash & \textemdash & \textemdash & \stNotTested \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Reserved native step-count accuracy (FR-26). Compare synchronized native increments with independent observer/video counts.}
+\label{tab:field-steps}
+\begin{tabularx}{\textwidth}{@{}L{.20\textwidth}XXXL{.17\textwidth}@{}}
+\toprule
+Condition & Native / reference counts & MAE / MAPE & Bias / evidence & Status \\
+\midrule
+Outdoor Walking & \textemdash & \textemdash & \textemdash & \stNotTested \\
+Outdoor Running & \textemdash & \textemdash & \textemdash & \stNotTested \\
+Indoor Walking & \textemdash & \textemdash & \textemdash & \stNotTested \\
+Indoor Running & \textemdash & \textemdash & \textemdash & \stNotTested \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Reserved environmental classification performance (FR-27). Store confusion matrices, including Uncertain, with each trial set.}
+\label{tab:field-classification}
+\begin{tabularx}{\textwidth}{@{}L{.13\textwidth}XXXL{.17\textwidth}@{}}
+\toprule
+Platform & Accuracy / Macro F1 & Decision coverage / conditional accuracy & Uncertain / confusion evidence & Status \\
+\midrule
+Android & \textemdash & \textemdash & \textemdash & \stNotTested \\
+iOS & \textemdash & \textemdash & \textemdash & \stNotTested \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Reserved environment transitions and measurement-source switching (FR-28). Source events and physical crossings are evaluated separately.}
+\label{tab:field-transitions}
+\begin{tabularx}{\textwidth}{@{}L{.22\textwidth}XXXL{.17\textwidth}@{}}
+\toprule
+Event & Trials / matches / misses & Latency / uncertainty & False / repeated events & Status \\
+\midrule
+Indoor to Outdoor & \textemdash & \textemdash & \textemdash & \stNotTested \\
+Outdoor to Indoor & \textemdash & \textemdash & \textemdash & \stNotTested \\
+Outdoor GPS loss / recovery & \textemdash & \textemdash & \textemdash & \stNotTested \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Reserved mixed-environment distance accuracy (FR-29). Record full-route reference and interval ownership.}
+\label{tab:field-mixed}
+\begin{tabularx}{\textwidth}{@{}L{.14\textwidth}XXXL{.17\textwidth}@{}}
+\toprule
+Activity & Wheel / app distance & Error / support coverage & GPS / fallback custody & Status \\
+\midrule
+Walking & \textemdash & \textemdash & \textemdash & \stNotTested \\
+Running & \textemdash & \textemdash & \textemdash & \stNotTested \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Reserved stationary and shake robustness (FR-30). Use false metres and steps, not MAPE against zero.}
+\label{tab:field-robustness}
+\begin{tabularx}{\textwidth}{@{}L{.22\textwidth}XXXL{.17\textwidth}@{}}
+\toprule
+Condition & Duration / device / evidence & False metres & False steps & Status \\
+\midrule
+Stationary & \textemdash & \textemdash & \textemdash & \stNotTested \\
+Deliberate shake without travel & \textemdash & \textemdash & \textemdash & \stNotTested \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Reserved background and workout lifecycle results (FR-31). No condition is assigned PASS before an installed-device test.}
+\label{tab:field-lifecycle}
+\begin{tabularx}{\textwidth}{@{}L{.24\textwidth}XXXL{.17\textwidth}@{}}
+\toprule
+Condition & Device / trial evidence & Gaps / active time & Recovery / saved state & Status \\
+\midrule
+Screen lock / background & \textemdash & \textemdash & \textemdash & \stNotTested \\
+Pause / resume & \textemdash & \textemdash & \textemdash & \stNotTested \\
+Permission or acquisition interruption & \textemdash & \textemdash & \textemdash & \stNotTested \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Reserved persistence and synchronization consistency (FR-32). Compare canonical totals, source sums and identifiers.}
+\label{tab:field-sync}
+\begin{tabularx}{\textwidth}{@{}L{.24\textwidth}XXXL{.17\textwidth}@{}}
+\toprule
+Checkpoint & Trial / record evidence & Distance / steps / active time & Consistency outcome & Status \\
+\midrule
+Live completion to local save & \textemdash & \textemdash & \textemdash & \stNotTested \\
+Reopened local record & \textemdash & \textemdash & \textemdash & \stNotTested \\
+Offline reconnect / worker / History & \textemdash & \textemdash & \textemdash & \stNotTested \\
+\bottomrule
+\end{tabularx}
+\end{table}

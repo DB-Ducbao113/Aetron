@@ -1,0 +1,25 @@
+# Independent scientific and artifact review
+
+This review covers the documentation and presentation artifacts against accepted governance at `ca18f524b72b4911fe390758a5cc2c425835e168`, frozen runtime `6579d87ca5a98b16307905926d09b44c44c75d19`, and the provisional thesis at `ba5c516d6f05f3091a03ed970bc02872a16a0257`. Checks inspect retained evidence and locally rendered artifacts. No benchmark or iPhone test was executed.
+
+| Scope | Independent check |
+|---|---|
+| Source and registry | Both verification scripts passed against the inspected files. They covered 16 work packages, 257 scalar entries, 29 chart definitions, 37 citations, 25 exact source slices, 19 recipes, 100 unique immutable Git links, 130 recalculated row checks and ten frozen input digests. |
+| Xu selection | Accepted TH-DRAFT-01 semantics were confirmed from the supervisor verdict and approved contrast results. Contrast met all registered G04 guards and remains deferred with 579/580 positive nuisance trials and 20 worsened individual trials. Fixed cap reduced the stationary fixture to zero and failed genuine-motion count-error guards. The active Xu fixture still reports 107 false detections. |
+| H1–H4 | Report charts and sampled slide values preserved distinct position and route-total estimands, unmatched STAGA resume subsets, and H3 matched gaps versus offered coverage. H1/H2 remain deferred. H3 fails the joint screen while original efficacy and adoption are deferred. H4 retains the exposed same-support heading result only. |
+| Readiness | All 14 physical scenarios remain NOT TESTED. The retained host tests, inactive proposals and simulator scope make no installed iPhone, active IMM/PDR, protected G06/Z3 or release claim. |
+| Browser artifacts | Chromium opened both HTML files in offline mode at 390, 768, 1024 and 1440 px. Report deep links, local anchor targets and no-JavaScript disclosure worked. Slide direct links, ArrowRight, Vietnamese notes and Escape worked. No outer HTTP requests, page errors or page-width overflow occurred. A scoped axe run on the negative-control slide detected no WCAG 2.0/2.1 A or AA violations at the checked widths. |
+| Printable and editable artifacts | The PDF contained 30 pages at 960 × 540 points. Contact sheets of all pages and extracted text bounds were inspected. Sampled title, chart, decision and protocol text matched across the report and slide renders. The initial editable PPTX contained 30 slide XML files, 30 notes and eight native charts. All 39 initial chart points matched the registry. The final export uses editable chart shapes for rendering compatibility. [Final deck verification](../slides/design-and-scientific-qa.md) |
+
+## Findings sent for correction
+
+- The preliminary Appendix E used a general four-parameter step-length expression. The exact Renaudin Eq. (8) and shipped models use `L = h(a f_step + b) + c` with `f_step = cadence_spm / 60`. The subsequent PDF proof showed the exact equation.
+- The preliminary Vietnamese negative-control note could be read as attributing the stock detector’s 107 false steps to fixed cap. The revised notes specify the shipping stock detector and describe fixed cap's failure as exceeding count-error limits.
+- The preliminary cover logo partly overlaid the slide index. The corresponding review also requested a clearer rail from the Isar archive to local Summary and History so worker selection is not interpreted as a prerequisite to local display.
+- The historical WP-01 recipe's runtime tree `9e48dbe` predates the contract test and the executed revision of the adapter fixture. The corrected recipe overlays both fixture sources from `01571156f5f887cfe0e9016d8679e1180418166a` in a dedicated historical checkout. Independently confirmed both SHA-256 digests against the historical machine receipt, `288a0393fd2847ab4f88e9ea6355d8c146a2539cc5c13c41d1bf52fa34d308a1` and `0a248186ead08fb1a5e3088196c2202ba6c14adab16c079c7ea82558e30ec2a1`. Checked the repository paths named by the other 18 recipes at their declared pins. External datasets and local execution dependencies remain subject to each receipt.
+
+## Source boundary
+
+The scientific oracle is the accepted pinned evidence, including its restricted paper access, exposed data roles and non-adoption decisions. The design and reproduction checks support this artifact review. They confer no scientific, clinical or release acceptance beyond the governing verdict.
+
+[Governance §5.28](https://github.com/DB-Ducbao113/Aetron/blob/ca18f524b72b4911fe390758a5cc2c425835e168/docs/research/RESEARCH_EXECUTION_STATUS.md#528-scientific-supervisor-verdict--provisional-thesis-accepted-physical-p8-pending-2026-12-01) · [Accepted P7 synthesis](https://github.com/DB-Ducbao113/Aetron/blob/60e6380a7ca27fd06857a25ac98cf62e42281c21/docs/research/P7_CONSOLIDATED_CLOSURE_20261201.md) · [Noise-contrast result](https://github.com/DB-Ducbao113/Aetron/blob/76c3c2ff22f06498e0ab6ab12fb94dfaad216d4e/docs/research/WP08_WP09_NOISE_CONTRAST_RESULTS_20261201.md) · [WP-01 receipt](https://github.com/DB-Ducbao113/Aetron/blob/01571156f5f887cfe0e9016d8679e1180418166a/docs/research/wp01_sensor_evidence_20261201.json)

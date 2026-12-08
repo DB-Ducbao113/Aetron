@@ -1,0 +1,30 @@
+{
+  "scope": "Document guard negative controls; constructed artifacts, no measurement results",
+  "cases": [
+    {
+      "case": "complete",
+      "expected_rejected": false,
+      "rejected": false,
+      "passed": true
+    },
+    {
+      "case": "empty",
+      "expected_rejected": true,
+      "rejected": true,
+      "passed": true
+    },
+    {
+      "case": "omitted_artifact",
+      "expected_rejected": true,
+      "rejected": true,
+      "passed": true
+    },
+    {
+      "case": "tampered",
+      "expected_rejected": true,
+      "rejected": true,
+      "passed": true
+    }
+  ],
+  "passed": true
+}

@@ -1,6 +1,6 @@
 # Aetron
 
-Phát triển ứng dụng trên dev theo [AGENTS.md](AGENTS.md); xem [cấu trúc nhánh](REPOSITORY_LAYOUT.md), [kiến trúc đã khóa](https://github.com/DB-Ducbao113/Aetron/blob/84a1c67614e8a79ffaa8c2cd6ad94b548379f58d/docs/research/FINAL_TRACKING_ARCHITECTURE.md) và [luận văn](https://github.com/DB-Ducbao113/Aetron/tree/report/thesis/docs/thesis). Physical Field Evaluation: **NOT_TESTED**.
+Phát triển sản phẩm trên `integration/final-system-rc`; nghiên cứu và luận văn trên `research/final-refinement`. Xem [cấu trúc kho mã](REPOSITORY_LAYOUT.md) và [AGENTS.md](AGENTS.md). Physical Field Evaluation: **NOT_TESTED**. Production release hold vẫn có hiệu lực.
 
 Ứng dụng Flutter cho Android và iOS để ghi buổi đi bộ, chạy và đạp xe. Aetron dùng GPS và cảm biến bước chân để ghi buổi tập, lưu kết quả trên máy và đồng bộ lên Supabase.
 
@@ -16,7 +16,7 @@ flutter pub get
 ./run.sh
 ```
 
-`run.sh` truyền cấu hình Supabase và Google Sign-In vào app qua `--dart-define`. Có thể chuyển `-d <device-id>` cho script để chọn thiết bị. Khi đóng gói bằng script `package.sh` trên máy phát triển, đầu ra nằm trong `dist/`.
+`run.sh` lấy `SUPABASE_URL`, `SUPABASE_ANON_KEY` và các Google client ID tùy chọn từ biến môi trường. Dùng backend cô lập; không commit cấu hình. Script từ chối `--release`. Có thể chuyển `-d <device-id>` cho script để chọn thiết bị. Khi đóng gói bằng script `package.sh` trên máy phát triển, đầu ra nằm trong `dist/`.
 
 ```sh
 flutter analyze
@@ -37,7 +37,9 @@ deno test --allow-env supabase/functions
 
 ## Nghiên cứu và báo cáo
 
-Các báo cáo, kết quả benchmark và tiến độ QA nằm ở các nhánh riêng trong [REPOSITORY_LAYOUT.md](REPOSITORY_LAYOUT.md). Kiểm chứng dataset là bổ trợ; đánh giá khoảng cách chính dùng thiết bị thật và bánh xe đo đường.
+Nghiên cứu và luận văn tập trung trên `research/final-refinement`; các phiên bản lịch sử được tham chiếu bằng commit/tag trong [REPOSITORY_LAYOUT.md](REPOSITORY_LAYOUT.md). Kiểm chứng dataset là bổ trợ; đánh giá khoảng cách chính dùng thiết bị thật và bánh xe đo đường.
+
+[Research archive index](docs/research/RESEARCH_ARCHIVE_INDEX.md) · [Thesis](docs/thesis/README.md) · [Scientific presentation](docs/scientific_presentation/README.md)
 
 ## Bản quyền
 

@@ -1,0 +1,72 @@
+\chapter{Equations and Parameter Provenance}
+\label{app:C-parameters}
+The evaluated values are bound to runtime \snapshotCurrentRuntime{} by \code{FINAL_CONFIGURATION_REGISTRY_20261206.json} and \code{FINAL_ENGINE_FREEZE.json}~\cite{aetron2026currentconfig,aetron2026currentfreeze}. The earlier parameter registry supplies retained source provenance. The table distinguishes source values from adaptations and absent physical calibration. Equations are given in Chapter~\ref{ch3:design}.
+
+\begingroup\small\singlespacing
+\begin{longtable}{@{}L{.22\textwidth}L{.33\textwidth}L{.36\textwidth}@{}}
+\caption{Selected parameter provenance. No absent measured profile is replaced by an invented coefficient.}\\
+\toprule Item & Value / rule & Attribution \\
+\midrule\endfirsthead
+\toprule Item & Value / rule & Attribution \\
+\midrule\endhead\bottomrule\endfoot
+Walking state & $[p,v]^T$, $F=[1,\Delta t;0,1]$, $H=[1,0]$ & Selected source state mechanism with metre-axis adaptation. \\
+Walking process noise & $Q=[36,12;12,4]$ & Published terms; retained per causal update. \\
+Walking observation & $R=a^2$ & Source uncertainty mechanism; eligible reported accuracy input. \\
+Walking initialization & $v_0=0$, $P_0=\operatorname{diag}(a_0^2,4)$ & Engineering adaptation. \\
+Walking sampling & Latest actual observation after at least one observed second & Engineering causal timing; actual $\Delta t$, no filler samples. \\
+Projection / polar handling & Local east/north, wrapped longitude, reanchor at $|\varphi_0|\ge89.999^\circ$ & Engineering unit and numerical adapter. \\
+Uncertainty refinement & Tested standard scales $0.5,1,2$; retained $1$ & Exposed formative sensitivity; alternatives rejected by guards. \\
+Running filter & Two second-order Butterworth stages & Published cascade motivation; engineering coefficient realization. \\
+Running cutoff & $\min(0.1,0.4/\Delta t)$ Hz & Engineering smoothing period / Nyquist cap, not fitted author coefficients. \\
+Running reset & Observed speed change $\ge3/3.6$ m/s & Published trigger adapted to available speed. \\
+Running distance & Filtered speed times actual eligible interval & Engineering backward-rectangle integration; one authority. \\
+Cycling subset & Reject speed $>25$ m/s or accuracy $>50$ m & Selected publication's compatible causal subset. \\
+Geographic radius & $6{,}378{,}137$ m & Existing spherical arithmetic convention. \\
+Walking fallback estimate & $0.415H$ or $0.413H$ & Pratama source relation; measured inputs required. \\
+Running fallback model & $\ell=H(af+b)+c$ & Retained Aetron RBDS fit using Renaudin model form; supported on either native platform. \\
+Running model coefficients & $a=0.3210564550962659$, $b=0.7252540911327735$, $c=-1.680950042382748$ m & Empirically fitted development values; not Renaudin published parameters. \\
+Running model input domain & Height $162.7$--$187.2$ cm; native cadence $143$--$223$ steps/min & Development-domain guard; no height or cadence is invented. \\
+Optional personal refinement & Measured calibration metres / synchronized native count & Aetron effective coefficient where supported; no personal physical profile installed. \\
+Native metre fallback & Actual captured native metre differences & Platform observation, not a synthetic fallback. \\
+Environment daylight & $2{,}000$ lux plus independent corroboration & Source-motivated threshold in adapted rule system. \\
+Temporal magnetic default & Variance of ten contiguous one-Hz means & Empirical feature in $\mu\mathrm{T}^2$, distinct from optional profile features. \\
+Temporal bounds & $V^*=5.586760182306787\,\mu\mathrm{T}^2$, $G^*=10$ m & ADVIO FIT-selected development values; validation reported once. \\
+Temporal timing & Two-second gap reset; known GPS outage at five seconds & Engineering acquisition constraints. \\
+Pedestrian GPS support & Five-second freshness; Indoor accuracy at most 18 m Walking / 16 m Running; other states 50 m / 42 m & Existing engineering quality/continuity guards; strong GPS remains eligible indoors. \\
+Pedestrian GPS recovery & Two new admitted captures after support loss; first eligible startup fix may seed & Engineering ownership safeguard; expiry reconciled before a new capture and periodic tick. \\
+Running GPS eligibility & Actual nonnegative GNSS speed required & Observation contract; coordinates alone do not support the speed integral. \\
+Optional device profiles & No physical owner-specific profile installed & Refinement where supported, separate from the operational temporal default. \\
+\end{longtable}\endgroup
+
+The inherited acquisition, lifecycle and workout policies remain engineering rules. Their complete source hashes belong to the freeze. A short selected-parameter table is not evidence that every inherited constant is scientifically published or empirically validated.
+
+
+\paragraph{Final admission adaptations.}
+The current structured registry at runtime \snapshotCurrentRuntime{} preserves the parameters above and explicitly categorizes their provenance. D1 applies the inherited $80$ m/s guard before seeding and protects stateful preprocessing. H1 permits Walking reversals over $120^\circ$ and under $20$ m only when displacement exceeds twice current reported accuracy. The ratio is an engineering adaptation with bounded exposed-development evidence, not a published coefficient or guaranteed confidence interval. Record's inherited kinematic limits remain separate from the public domain bridge. Optional personal/device calibration remains unperformed and is not mandatory for ordinary tracking.
+
+\section*{Executable Mapping at the Evaluated Runtime}
+\begingroup\small
+\begin{longtable}{@{}L{.27\textwidth}L{.68\textwidth}@{}}
+\caption{Selected mechanisms and actual implementation boundaries. Paths are repository-relative.}
+\label{tab:ch3-code}\\
+\toprule
+Mechanism & File / class or boundary \\
+\midrule
+\endfirsthead
+\toprule
+Mechanism & File / class or boundary (continued) \\
+\midrule
+\endhead
+Walking and Running filters & \code{selected_outdoor_filters.dart}: \code{CaramaschiAxis}, \code{CaramaschiWalkingFilter}, \code{AdaptiveIirRunningSpeed}. \\
+Activity dispatch/admission & \code{gps_smoothing_service.dart} and \code{workout_tracking_engine.dart}. \\
+Native steps & \code{native_step_sensor_adapter.dart}, \code{step_tracking_service.dart} and platform bridges. \\
+Walking / Running fallback & \code{research_walking_step_length.dart}; \code{research_running_step_length.dart}; optional \code{android_step_distance_calibration.dart}. \\
+Shared native authority & \code{workout_motion_accounting.dart}: \code{NativeStepDistanceAuthority}. \\
+Environment classification & \code{environment_detector.dart}; \code{temporal_environment_classifier.dart}; supported optional profiles. \\
+Adaptive source arbiter & \code{adaptive_source_arbiter.dart}: \code{AdaptiveSourceArbiter}; Record source decisions. \\
+Distance ownership & \code{adaptive_distance_ledger.dart}; Record \code{workout_motion_accounting.dart}. \\
+Record and finalization & \code{record_providers.dart}; \code{workout_session_finalizer.dart}. \\
+Canonical backend & \code{adaptive_canonical_contract.ts} in the deterministic finalizer worker. \\
+Replay and scoring & \code{tooling/verification/integrated_benchmark/system_benchmark}. \\
+\bottomrule
+\end{longtable}\endgroup

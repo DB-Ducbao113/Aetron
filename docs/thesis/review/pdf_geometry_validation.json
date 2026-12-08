@@ -1,0 +1,8 @@
+{
+  "pdf_sha256": "d47026ebd9b946feb992320085bffcc213357f7681d1e9ceec3a2fefcc0d20ea",
+  "pages": 81,
+  "text_spans_outside_page": [],
+  "placeholder_double_question_mark": false,
+  "passed": true,
+  "scope": "Persistent-location handoff PDF;16 prior independent rendered pages match pixel-for-pixel (task handoff_pdf_comparison.json)"
+}

@@ -1,0 +1,954 @@
+[
+  {
+    "id": "WP-01",
+    "title": "Sensor acquisition",
+    "category": "gnss",
+    "tags": [
+      "active",
+      "deferred"
+    ],
+    "decision": "KEEP scoped input contracts",
+    "reason": "Keep explicit units, clock domains and raw/eligible field distinctions. Native first-use and timing await field evidence.",
+    "keywords": [
+      "Core Location",
+      "Core Motion",
+      "capture clock",
+      "sensor contract"
+    ],
+    "formula": "f_requested = 1/Δt_request; t_capture ≠ t_receipt ≠ t_elapsed",
+    "variables": "Δt in seconds. Requested frequency is not effective native, Dart, algorithm-input or publication cadence.",
+    "protocol": "Platform property and contract, not an empirical paper protocol. Validate bridge parsing, native/Dart fallback, validity, clock order, reset, pause and background scope separately.",
+    "limitations": [
+      "P8: physical permissions, rates, delivery and clock alignment NOT TESTED.",
+      "Speed/course can be unavailable. Raw satellite observations and pedal cadence are unavailable in the current path."
+    ],
+    "citations": [
+      "C01"
+    ],
+    "implementations": [
+      "I01-location",
+      "I01-native"
+    ],
+    "reproductions": [
+      "R01-contract"
+    ],
+    "evidence_url": "https://github.com/DB-Ducbao113/Aetron/blob/60e6380a7ca27fd06857a25ac98cf62e42281c21/docs/research/WP01_SENSOR_INPUT_CONTRACT_20261201.md",
+    "matrix": {
+      "problem": "Carry typed, valid sensor evidence into Record.",
+      "reference": "CLLocation.horizontalAccuracy",
+      "year": "NOT AVAILABLE",
+      "doi": "NOT AVAILABLE",
+      "locator": "Core Location → CLLocation.horizontalAccuracy → Discussion: uncertainty radius in metres and negative-invalid semantics.",
+      "dataset": "Synthetic bridge controls; historical PedROAM/TU Wien adapters",
+      "metric": "Unit and validity invariants; effective delivery unobserved",
+      "published": "Apple uncertainty-radius specification",
+      "reference_replay": "Synthetic parser/bridge controls",
+      "component": "Immutable adapter controls",
+      "integrated": "Host Dart/Record replay and static Swift",
+      "difference": "No physical distribution comparison",
+      "tolerance": "Exact flags and units; precision-aware timestamp fixtures",
+      "negative": "Dart requestPermission has no Swift handler; physical branch NOT TESTED",
+      "current": "Geolocator/Core Location; research steps with conditional platform fallback",
+      "selection": "KEEP scoped input contracts",
+      "implementation": "LocationTrackingService",
+      "reproduction": "R01-contract",
+      "limitations": "P8: physical permissions, rates, delivery and clock alignment NOT TESTED."
+    }
+  },
+  {
+    "id": "WP-02",
+    "title": "GNSS preprocessing (P01)",
+    "category": "gnss",
+    "tags": [
+      "active",
+      "deferred"
+    ],
+    "decision": "KEEP admission; DEFER rule changes",
+    "reason": "The equal paired P01-on/off result gives no isolated preprocessing gain on the fixed comparison.",
+    "keywords": [
+      "P01",
+      "timestamp admission",
+      "continuity",
+      "outlier rules"
+    ],
+    "formula": "v_edge = d_edge/Δt for eligible ordered fixes",
+    "variables": "Distance in metres, valid positive Δt in seconds. Continuity and activity bounds are Aetron engineering rules.",
+    "protocol": "The Gupte source injects missing positions and different anomaly types into simulated movement for preprocessing demonstrations. P01 uses a separate app-specific ordered stream; freeze P02 off for the paired P01 comparison.",
+    "limitations": [
+      "Original comparator reproduction BLOCKED; protected matched data unavailable.",
+      "No general per-rule gain, device timing or proof of static-drift removal."
+    ],
+    "citations": [
+      "C02",
+      "C25"
+    ],
+    "implementations": [
+      "I02-record"
+    ],
+    "reproductions": [
+      "R02-paired"
+    ],
+    "evidence_url": "https://github.com/DB-Ducbao113/Aetron/blob/60e6380a7ca27fd06857a25ac98cf62e42281c21/docs/research/WP02_RESULTS_20261201.md",
+    "matrix": {
+      "problem": "Identify usable ordered fixes without losing raw evidence.",
+      "reference": "A Guide to Pre-Processing High-Throughput Animal Tracking Data",
+      "year": "2022",
+      "doi": "10.1111/1365-2656.13610",
+      "locator": "§§3.1–3.2; §5.2, Figure 3 and Listing 3: simulated movement, outlier rules and missing data.",
+      "dataset": "Exposed TU Wien phase-RTK Walking",
+      "metric": "Matched horizontal position RMSE",
+      "published": "Source-method context",
+      "reference_replay": "BLOCKED",
+      "component": "Rejection/continuity controls",
+      "integrated": "@wp02-p01-on",
+      "difference": "No difference at P02 off: baseline @wp02-p01-off and P01 on equal.",
+      "tolerance": "Exact acceptance decisions at pinned boundaries",
+      "negative": "Static leakage remains on separate Hervanta controls",
+      "current": "Streaming P01 plus ordered Record admission; enhanced gate off",
+      "selection": "KEEP admission; DEFER rule changes",
+      "implementation": "_onPosition / raw ingress and P01 dispatch",
+      "reproduction": "R02-paired",
+      "limitations": "Original comparator reproduction BLOCKED; protected matched data unavailable."
+    }
+  },
+  {
+    "id": "WP-03",
+    "title": "Adaptive GNSS correction (P02)",
+    "category": "gnss",
+    "tags": [
+      "active",
+      "deferred"
+    ],
+    "decision": "KEEP NIS arithmetic; DEFER calibration",
+    "reason": "Numerical agreement verifies the statistic under declared inputs. It leaves original simulation and field covariance calibration unresolved.",
+    "keywords": [
+      "NIS",
+      "innovation covariance",
+      "Piché",
+      "GNSS correction"
+    ],
+    "formula": "ε = νᵀS⁻¹ν; S = H P⁻Hᵀ + R",
+    "variables": "ν: 2D position innovation (m); S: predictive covariance (m²); ε dimensionless. χ²₂ applies with correct SPD covariance and Gaussian innovation.",
+    "protocol": "Piché §§2–3 simulate known initial states and q/r combinations for 100 time steps; original tests are two-sided. Aetron upper-tail tiers, variance floors, inflation, recovery exception and heading policy are adaptations.",
+    "limitations": [
+      "Exact paper Tables 1–2 reproduction BLOCKED; predictive tails disagree.",
+      "No calibrated field false-alarm, noise or iPhone claims."
+    ],
+    "citations": [
+      "C03"
+    ],
+    "implementations": [
+      "I03-nis"
+    ],
+    "reproductions": [
+      "R03-piche"
+    ],
+    "evidence_url": "https://github.com/DB-Ducbao113/Aetron/blob/60e6380a7ca27fd06857a25ac98cf62e42281c21/docs/research/WP03_RESULTS_20261201.md",
+    "matrix": {
+      "problem": "Assess position innovation without presuming receiver covariance calibration.",
+      "reference": "Online Tests of Kalman Filter Consistency",
+      "year": "2016",
+      "doi": "10.1002/acs.2571",
+      "locator": "Author manuscript §§2.1–2.2, Eqs. (1), (3), (6)–(7), (14); §3, Eqs. (18)–(21), Tables 1–3.",
+      "dataset": "Fixed synthetic 2D vectors and original-style simulated trajectories",
+      "metric": "NIS absolute residual; tail exceedance",
+      "published": "Eq. (7) and source simulation tables",
+      "reference_replay": "Independent reconstruction leaves original tails unresolved",
+      "component": "@wp03-nis-vectors",
+      "integrated": "Scoped GNSS correction integration",
+      "difference": "Numerical pass; full empirical tail agreement unresolved",
+      "tolerance": "@wp03-nis-tolerance",
+      "negative": "Mismatched noise/empirical tails persist",
+      "current": "P02 2D gate, R inflation and heading correction",
+      "selection": "KEEP NIS arithmetic; DEFER calibration",
+      "implementation": "AdaptiveGnssCorrectionEngine.correctMeasurement",
+      "reproduction": "R03-piche",
+      "limitations": "Exact paper Tables 1–2 reproduction BLOCKED; predictive tails disagree."
+    }
+  },
+  {
+    "id": "WP-04",
+    "title": "Heading-state EKF",
+    "category": "gnss",
+    "tags": [
+      "active",
+      "experimental",
+      "deferred"
+    ],
+    "decision": "KEEP baseline; DEFER H1 superiority",
+    "reason": "Raw estimates had lower common-epoch positional RMSE on all three primary exposed cohorts. Distance is a separate metric.",
+    "keywords": [
+      "AEKF",
+      "heading state",
+      "Fixed Alpha",
+      "Cartesian",
+      "IGG-III",
+      "IAE"
+    ],
+    "formula": "p_E′ = p_E + v sin(θ)Δt; p_N′ = p_N + v cos(θ)Δt; P′ = FPFᵀ+Q",
+    "variables": "p_E,p_N in m; v in m/s; θ in rad clockwise from north; Δt in s. Wrapped heading residual, position-only or full eligible measurements.",
+    "protocol": "Kalman’s original linear theory is lineage. The app uses an equirectangular heading EKF; separate Cartesian CV arms implement IGG-III/IAE and Joseph-form covariance under their own input policies.",
+    "limitations": [
+      "Raw beats active heading AEKF on three exposed cohorts; no broad estimator superiority.",
+      "No live Joseph form, covariance PSD guarantee from pairwise clamp, ZUPT or shared posterior.",
+      "Original Yang/Mohamed Y′ blocked; quarantined SnapperGPS excluded from main H1."
+    ],
+    "citations": [
+      "C04",
+      "C31",
+      "C32",
+      "C25",
+      "C26",
+      "C27"
+    ],
+    "implementations": [
+      "I04-heading",
+      "I04-cartesian"
+    ],
+    "reproductions": [
+      "R04-position"
+    ],
+    "evidence_url": "https://github.com/DB-Ducbao113/Aetron/blob/60e6380a7ca27fd06857a25ac98cf62e42281c21/docs/research/WP04_RESULTS_20261201.md",
+    "matrix": {
+      "problem": "Estimate local position while preserving fit, support and honest comparisons.",
+      "reference": "A New Approach to Linear Filtering and Prediction Problems",
+      "year": "1960",
+      "doi": "10.1115/1.3662552",
+      "locator": "Theorem 2; linear recurrence in Theorem 3, Eqs. (21)–(30).",
+      "dataset": "Exposed TU Wien Walking/Cycling and PedROAM",
+      "metric": "Pooled matched-epoch horizontal RMSE (m)",
+      "published": "Kalman linear recurrence; no equivalent phone protocol",
+      "reference_replay": "BLOCKED",
+      "component": "@wp04-walk-aekf-rmse",
+      "integrated": "Heading EKF reachable as default in Record",
+      "difference": "Walking raw @wp04-walk-raw-rmse versus heading AEKF @wp04-walk-aekf-rmse; raw also lower on both other cohorts.",
+      "tolerance": "Common support and declared units; stability context-dependent",
+      "negative": "Raw outperforms heading EKF on position; Cartesian ranking changes with admission",
+      "current": "Heading-state EKF, simplified correction; Cartesian CV offline",
+      "selection": "KEEP baseline; DEFER H1 superiority",
+      "implementation": "ExtendedKalmanFilter._predict / _updateMeasurement",
+      "reproduction": "R04-position",
+      "limitations": "Raw beats active heading AEKF on three exposed cohorts; no broad estimator superiority."
+    }
+  },
+  {
+    "id": "WP-05",
+    "title": "Recorded GPS distance",
+    "category": "gnss",
+    "tags": [
+      "active",
+      "failed",
+      "deferred"
+    ],
+    "decision": "KEEP route policy; FAIL static controls",
+    "reason": "The matched route-total MAE direction is favorable on exposed cohorts while static leakage and Running reference gaps remain.",
+    "keywords": [
+      "distance custody",
+      "admitted edges",
+      "static drift",
+      "route MAE"
+    ],
+    "formula": "D = Σ accepted dᵢ; MAE = Σ|Dᵣ−Dᵣ_ref|/R",
+    "variables": "Edges in m; R = number of route units for the registered arm. Raw fixes, display distance and canonical worker result are separate.",
+    "protocol": "Use original reference totals for each named route window and compare equally weighted route errors. Salvi/Ogris 6MWT protocols use different matched course/system references. Separate stationary Hervanta trials.",
+    "limitations": [
+      "Two static captures retain false distance. No comparable protected Running course.",
+      "Canonical audit/custody agreement is not positional or physiological accuracy."
+    ],
+    "citations": [
+      "C05",
+      "C25",
+      "C26",
+      "C27"
+    ],
+    "implementations": [
+      "I05-distance"
+    ],
+    "reproductions": [
+      "R05-route"
+    ],
+    "evidence_url": "https://github.com/DB-Ducbao113/Aetron/blob/60e6380a7ca27fd06857a25ac98cf62e42281c21/docs/research/WP05_RESULTS_20261201.md",
+    "matrix": {
+      "problem": "Credit eligible measured route distance and keep archived measurements separate.",
+      "reference": "Why GPS Makes Distances Bigger Than They Are",
+      "year": "2016",
+      "doi": "10.1080/13658816.2015.1086924",
+      "locator": "§§3–4, Eq. (7); §5.1, §5.2.2, §6: distance overestimation and autocorrelation.",
+      "dataset": "Exposed TU Wien, PedROAM, static Hervanta",
+      "metric": "Whole-route absolute distance error (m)",
+      "published": "Distance-error mechanism; 6MWT original outcomes not equivalent",
+      "reference_replay": "BLOCKED",
+      "component": "@wp05-walk-live-mae",
+      "integrated": "Scoped preserved archived client scalar",
+      "difference": "Lower MAE across exposed cohorts; different estimand from WP-04",
+      "tolerance": "Exact distance ownership and preserved permitted scalar",
+      "negative": "Two Hervanta static captures retain false metres",
+      "current": "GNSS-first admitted edges and separate worker selection",
+      "selection": "KEEP route policy; FAIL static controls",
+      "implementation": "_applyAcceptedGpsSegment",
+      "reproduction": "R05-route",
+      "limitations": "Two static captures retain false distance. No comparable protected Running course."
+    }
+  },
+  {
+    "id": "WP-06",
+    "title": "Display-only gap reconstruction",
+    "category": "gnss",
+    "tags": [
+      "active",
+      "experimental",
+      "deferred"
+    ],
+    "decision": "KEEP display S2; DEFER superiority",
+    "reason": "Retain monotonicity and display isolation. Linear gave slightly lower position RMSE on both approved masked groups.",
+    "keywords": [
+      "Fritsch–Carlson",
+      "S2",
+      "Hermite",
+      "display geometry",
+      "masked gaps"
+    ],
+    "formula": "α = mᵢ/sᵢ, β = mᵢ₊₁/sᵢ; if α²+β²>9, jointly scale by 3/√(α²+β²).",
+    "variables": "mᵢ: knot slope; sᵢ: nonzero interval secant in coordinate/time; α and β dimensionless. Sign and flat interval guards apply.",
+    "protocol": "Fritsch–Carlson use tabulated knots and plotted AKIMA 3 example. App uses shared knot slopes on eligible segments, separate latitude/unwrapped longitude interpolation and independently masked exposed RTK comparison.",
+    "limitations": [
+      "Original Czerwiński paired route proxy setup BLOCKED.",
+      "Three Cycling routes have no masked epochs. Synthetic geometry adds no official metres."
+    ],
+    "citations": [
+      "C06",
+      "C28"
+    ],
+    "implementations": [
+      "I06-spline"
+    ],
+    "reproductions": [
+      "R06-mask"
+    ],
+    "evidence_url": "https://github.com/DB-Ducbao113/Aetron/blob/60e6380a7ca27fd06857a25ac98cf62e42281c21/docs/research/WP06_RESULTS_20261201.md",
+    "matrix": {
+      "problem": "Preserve readable display gaps without altering official distance.",
+      "reference": "Monotone Piecewise Cubic Interpolation",
+      "year": "1980",
+      "doi": "10.1137/0717021",
+      "locator": "§4 pp. 241–243, Step 2A/Fig. 2; §5 pp. 243–244, AKIMA 3/Fig. 4d.",
+      "dataset": "AKIMA 3 numerical example; exposed TU Wien Walking and Cycling",
+      "metric": "Fixed oracle absolute error; paired masked spatial RMSE",
+      "published": "Fig. 4d plotted numerical example",
+      "reference_replay": "Fixed independent oracle passes",
+      "component": "@wp06-walking-s2",
+      "integrated": "Display geometry has zero credit",
+      "difference": "S2 slightly higher than linear on both cohorts",
+      "tolerance": "@wp06-oracle-tolerance",
+      "negative": "Unsupported spans omit interpolation; no masked support for three Cycling routes",
+      "current": "Fritsch–Carlson S2 display only",
+      "selection": "KEEP display S2; DEFER superiority",
+      "implementation": "FritschCarlsonSpline._buildSlopes",
+      "reproduction": "R06-mask",
+      "limitations": "Original Czerwiński paired route proxy setup BLOCKED."
+    }
+  },
+  {
+    "id": "WP-07",
+    "title": "Forest Oak Walking steps",
+    "category": "motion",
+    "tags": [
+      "active",
+      "deferred"
+    ],
+    "decision": "KEEP scoped author-reference parity",
+    "reason": "Retain Forest Oak as Walking default with conditional OS fallback. Author agreement and genuine step accuracy are distinct.",
+    "keywords": [
+      "walking",
+      "Forest Oak",
+      "CWT",
+      "count parity",
+      "step batching"
+    ],
+    "formula": "m(t)=√(aₓ²+aᵧ²+a_z²); estimate step count from walking-period frequency support",
+    "variables": "Magnitude uses a device-frame acceleration norm; author uses g and linear interpolation to 10 Hz. Frequency and bout duration have separate units.",
+    "protocol": "Separate recognition and counting papers. JMIR analyzes cross-body, visually annotated and wearable comparisons with preprocessing to 10 Hz. App uses verified author-count fixtures and separate adapter tests, with its own causal publication and reset.",
+    "limitations": [
+      "Original clinical and visual protocols incomplete; author agreement is not ground-truth accuracy.",
+      "Positive standing-shake trials persist; no native delay validation."
+    ],
+    "citations": [
+      "C07",
+      "C08"
+    ],
+    "implementations": [
+      "I07-oak"
+    ],
+    "reproductions": [
+      "R07-oak"
+    ],
+    "evidence_url": "https://github.com/DB-Ducbao113/Aetron/blob/60e6380a7ca27fd06857a25ac98cf62e42281c21/docs/research/WP07_RESULTS_20261201.md",
+    "matrix": {
+      "problem": "Estimate pedestrian step counts from handheld acceleration.",
+      "reference": "Open-Source, Step-Counting Algorithm for Smartphone Data Collected in Clinical and Nonclinical Settings: Algorithm Development and Validation Study",
+      "year": "2023",
+      "doi": "10.2196/47646",
+      "locator": "Methods: Figure 1, Table 3, Visually Assessed Validation, Data Preprocessing.",
+      "dataset": "Exposed Oxford, Cambridge, PedEval and derived ShakeUnlock bouts",
+      "metric": "Exact author/core count parity; nuisance positives",
+      "published": "Original cross-body, visual and wearable outcomes differ by protocol",
+      "reference_replay": "@wp07-parity-total",
+      "component": "@wp07-parity-max-discrepancy",
+      "integrated": "Separate derived positive-motion and standing tests",
+      "difference": "@wp07-parity-undercounts undercounts, each short by one step.",
+      "tolerance": "Accepted fixed author/core difference ≤1 step",
+      "negative": "@wp07-shake-adapter",
+      "current": "Forest Oak 10 Hz grid; batched publication; OS fallback conditional",
+      "selection": "KEEP scoped author-reference parity",
+      "implementation": "ResearchWalkingStepSensorAdapter / detector selection",
+      "reproduction": "R07-oak",
+      "limitations": "Original clinical and visual protocols incomplete; author agreement is not ground-truth accuracy."
+    }
+  },
+  {
+    "id": "WP-08",
+    "title": "Xu Running step detector",
+    "category": "motion",
+    "tags": [
+      "active",
+      "failed",
+      "experimental",
+      "deferred"
+    ],
+    "decision": "FAIL free-hand reproduction and stock stationary; DEFER variants",
+    "reason": "The current causal adaptation is still the frozen default. Its unresolved free-hand reproduction and stationary failure block a broader accuracy or replacement claim.",
+    "keywords": [
+      "Running",
+      "Xu",
+      "FIR",
+      "spectral gait frequency",
+      "false counts"
+    ],
+    "formula": "m(t)=‖a(t)‖₂; X[k]=Σₙx[n] exp(−j2πkn/N); fₖ=k f_s/N",
+    "variables": "Acceleration magnitude, FIR-filtered x and N=256 in the Dart DFT; f_s=50 Hz is the internal app grid. Peaks require causal confirmation.",
+    "protocol": "Xu Table 5 covers constrained and unconstrained counts, with filter design using device output rate. Freeze the 25 free-hand members and use Table 5 labels; keep workbook trial-8 sensitivity separate. Use experimental variants only under their preregistered guards.",
+    "limitations": [
+      "Exact author executable and preprocessing not obtained.",
+      "The 50 Hz app grid is not a measured phone delivery rate. Count labels provide no event recall.",
+      "Owner Running metric policy stays pending."
+    ],
+    "citations": [
+      "C09"
+    ],
+    "implementations": [
+      "I08-xu"
+    ],
+    "reproductions": [
+      "R08-xu",
+      "R08-contrast"
+    ],
+    "evidence_url": "https://github.com/DB-Ducbao113/Aetron/blob/60e6380a7ca27fd06857a25ac98cf62e42281c21/docs/research/WP08_RESULTS_20261201.md",
+    "matrix": {
+      "problem": "Count Running steps with plausible streaming latency and avoid false triggers.",
+      "reference": "Smartphone-Based Unconstrained Step Detection Fusing a Variable Sliding Window and an Adaptive Threshold",
+      "year": "2022",
+      "doi": "10.3390/rs14122926",
+      "locator": "§2.1, Figs. 2–3; §2.2, Table 1; §§3–4, Table 5, including unconstrained trial labels.",
+      "dataset": "Author 25 constrained and 25 unconstrained trials; fixed seed-42 control",
+      "metric": "Mean count accuracy; exact false count in stationary control",
+      "published": "@wp08-freehand-published",
+      "reference_replay": "@wp08-freehand-offline",
+      "component": "@wp08-freehand-stock",
+      "integrated": "Causal adapter; physical NOT TESTED",
+      "difference": "Free-hand gap exceeds the prospective 2 pp screen",
+      "tolerance": "Fixed count arithmetic; tolerance is a screen only",
+      "negative": "@wp09-stationary-stock",
+      "current": "Stock causal Xu with conditional fallback; candidates deferred",
+      "selection": "FAIL free-hand reproduction and stock stationary; DEFER variants",
+      "implementation": "XuRunningStepDetector._process / _offer",
+      "reproduction": "R08-xu",
+      "limitations": "Exact author executable and preprocessing not obtained."
+    }
+  },
+  {
+    "id": "WP-09",
+    "title": "False-motion suppression",
+    "category": "motion",
+    "tags": [
+      "failed",
+      "experimental",
+      "deferred"
+    ],
+    "decision": "FAIL stock Xu stationary; DEFER suppression changes",
+    "reason": "The contrast candidate met all reviewed screening guards but substantial residual shake counts remained. Fixed cap failed genuine-motion retention.",
+    "keywords": [
+      "ShakeUnlock",
+      "HAPT",
+      "stationary noise",
+      "StepMotionGate",
+      "contrast"
+    ],
+    "formula": "false rate = 60 × emitted false counts / observed labelled seconds",
+    "variables": "Rate in false steps/min. Participant/posture groups are distinct. A reference no-locomotion interval supports false count, not event recall.",
+    "protocol": "Use the fixed stationary seed control and existing registered ShakeUnlock and HAPT stress inputs. Movement retention is an independent guard; paired GPS false metres are not false steps.",
+    "limitations": [
+      "TH-DRAFT-01: contrast passed approved screens, yet residual nuisance and individual worsening remain.",
+      "StepMotionGate is inactive. Original DePedo replay blocked. No protected assessment."
+    ],
+    "citations": [
+      "C10",
+      "C11",
+      "C09"
+    ],
+    "implementations": [
+      "I09-gate"
+    ],
+    "reproductions": [
+      "R09-nuisance",
+      "R09-contrast"
+    ],
+    "evidence_url": "https://github.com/DB-Ducbao113/Aetron/blob/60e6380a7ca27fd06857a25ac98cf62e42281c21/docs/research/WP09_RESULTS_20261201.md",
+    "matrix": {
+      "problem": "Reject nuisance motion without losing genuine gait events.",
+      "reference": "ShakeUnlock: Securely Unlock Mobile Devices by Shaking Them Together",
+      "year": "2014",
+      "doi": "10.1145/2684103.2684122",
+      "locator": "Methods on bearing-shake authentication collection; stress re-labeling and posture membership from accepted WP09 registry.",
+      "dataset": "580 exposed ShakeUnlock trials; HAPT; seed-42 stationary",
+      "metric": "False step/min, positive nuisance fraction, retained gait MAE",
+      "published": "NOT COMPARABLE",
+      "reference_replay": "BLOCKED",
+      "component": "@wp09-stationary-stock",
+      "integrated": "Stock remains active; no StepMotionGate Record caller",
+      "difference": "Contrast passes screening, substantial residual remains",
+      "tolerance": "Stationary expects zero; genuine-motion and posture guards frozen separately",
+      "negative": "@wp09-nuisance-positive-contrast",
+      "current": "No active StepMotionGate; Record motion and path-specific controls",
+      "selection": "FAIL stock Xu stationary; DEFER suppression changes",
+      "implementation": "StepMotionGate",
+      "reproduction": "R09-nuisance",
+      "limitations": "TH-DRAFT-01: contrast passed approved screens, yet residual nuisance and individual worsening remain."
+    }
+  },
+  {
+    "id": "WP-10",
+    "title": "Cadence estimation",
+    "category": "motion",
+    "tags": [
+      "active",
+      "experimental",
+      "deferred"
+    ],
+    "decision": "KEEP scoped cadence arithmetic; DEFER changes",
+    "reason": "Historical and causal Oxford checks use different event processing. The exposed spectral comparison does not establish native on-device quality.",
+    "keywords": [
+      "cadence",
+      "steps/min",
+      "window",
+      "stride frequency",
+      "spectral"
+    ],
+    "formula": "C = 60 ΔN/Δt; C_provided = 60 f_step",
+    "variables": "ΔN steps; Δt seconds; C steps/min. Same-foot stride count is half step count under compatible gait.",
+    "protocol": "Renaudin §4.2 distinguishes step and stride harmonics from handheld IMU spectra. App accepts eligible supplied scalar cadence or estimates from count windows. Exposed Oxford uses an arrival-time proxy, separate from historical event/count logic.",
+    "limitations": [
+      "No source-compatible NavCube original cadence MAE or native latency result.",
+      "Cadence unavailable is not zero; Cycling pedal cadence is outside the contract."
+    ],
+    "citations": [
+      "C12",
+      "C13",
+      "C21"
+    ],
+    "implementations": [
+      "I10-cadence"
+    ],
+    "reproductions": [
+      "R10-cadence"
+    ],
+    "evidence_url": "https://github.com/DB-Ducbao113/Aetron/blob/60e6380a7ca27fd06857a25ac98cf62e42281c21/docs/research/WP10_RESULTS_20261201.md",
+    "matrix": {
+      "problem": "Estimate useful and honest cadence rates from eligible observations.",
+      "reference": "Step Length Estimation Using Handheld Inertial Sensors",
+      "year": "2012",
+      "doi": "10.3390/s120708507",
+      "locator": "§4.1 p. 8516 Eq. (8), §4.2 Eq. (11); §5/Table 2: NavCube route study.",
+      "dataset": "Exposed ULISS and Oxford windows; synthetic host controls",
+      "metric": "Cadence MAE (steps/min); exact unit conversion",
+      "published": "NOT COMPARABLE",
+      "reference_replay": "BLOCKED",
+      "component": "@wp10-uliss-window",
+      "integrated": "Host native scalar/event-window admission",
+      "difference": "Exposed ULISS spectral @wp10-uliss-spectral versus count-window @wp10-uliss-window. Distinct Oxford processing paths.",
+      "tolerance": "Exact conversion and precision-as-input; native delay unverified",
+      "negative": "Stale or unsupported inputs remain unavailable",
+      "current": "Eligible supplied cadence or count estimator; spectral comparator offline",
+      "selection": "KEEP scoped cadence arithmetic; DEFER changes",
+      "implementation": "CadenceCalculatorService.computeInstantCadence",
+      "reproduction": "R10-cadence",
+      "limitations": "No source-compatible NavCube original cadence MAE or native latency result."
+    }
+  },
+  {
+    "id": "WP-11",
+    "title": "Adaptive scalar step length",
+    "category": "motion",
+    "tags": [
+      "active",
+      "experimental",
+      "deferred"
+    ],
+    "decision": "KEEP scalar arithmetic; DEFER model changes",
+    "reason": "Mode-specific full-cohort fits are selected settings. Separate refits improve pooled exposed per-step MAE but individual strata and ULISS results can worsen.",
+    "keywords": [
+      "Renaudin",
+      "height-frequency model",
+      "SLEDataset2",
+      "RBDS",
+      "LOSO"
+    ],
+    "formula": "ℓ = h(af+b)+c; f=C/60; ΔD=ΔN×ℓ",
+    "variables": "h,c,ℓ in m; f in Hz; a in s; b dimensionless. Length is one step. Unsupported cadence uses existing fallback.",
+    "protocol": "Renaudin validated trained and calibrated lengths by total distance against differential post-processed GNSS in NavCube route trials. App estimates scoped LOSO errors in different walking and treadmill data, then ships full-cohort coefficients.",
+    "limitations": [
+      "Original NavCube Y′ BLOCKED and route efficacy unverified.",
+      "Slow/normal/speed strata differ; Running cadence shares force reference information.",
+      "No Cycling pedestrian distance; Running authority pending."
+    ],
+    "citations": [
+      "C12",
+      "C29",
+      "C30"
+    ],
+    "implementations": [
+      "I11-walking",
+      "I11-running"
+    ],
+    "reproductions": [
+      "R11-refits"
+    ],
+    "evidence_url": "https://github.com/DB-Ducbao113/Aetron/blob/60e6380a7ca27fd06857a25ac98cf62e42281c21/docs/research/WP11_RESULTS_20261201.md",
+    "matrix": {
+      "problem": "Estimate eligible pedestrian distance when the step source owns the interval.",
+      "reference": "Step Length Estimation Using Handheld Inertial Sensors",
+      "year": "2012",
+      "doi": "10.3390/s120708507",
+      "locator": "§4.1 p. 8516 Eq. (8), §4.2 Eq. (11); §5/Table 2: NavCube route study.",
+      "dataset": "SLEDataset2, RBDS, exposed ULISS",
+      "metric": "Per-step MAE (cm) vs distinct original route error",
+      "published": "NavCube Table 2 route-total loss (different estimand)",
+      "reference_replay": "BLOCKED",
+      "component": "@wp11-walking-adaptive",
+      "integrated": "Scoped scalar ownership/fallback",
+      "difference": "Improves pooled LOSO; height ratio beats adaptive on exposed ULISS",
+      "tolerance": "Exact conversions and deterministic range/domain guards",
+      "negative": "Normal Walking and 3.5 m/s Running strata worsen; ULISS adaptive @wp11-uliss-adaptive",
+      "current": "Renaudin model form with app refits and conditional fallback",
+      "selection": "KEEP scalar arithmetic; DEFER model changes",
+      "implementation": "ResearchWalkingStepLength.estimateMeters",
+      "reproduction": "R11-refits",
+      "limitations": "Original NavCube Y′ BLOCKED and route efficacy unverified."
+    }
+  },
+  {
+    "id": "WP-12",
+    "title": "Stop detection and Auto-Pause",
+    "category": "motion",
+    "tags": [
+      "active",
+      "experimental",
+      "deferred"
+    ],
+    "decision": "DEFER H2 live replacement",
+    "reason": "Exposed IMM improves STOP epoch F1 but increases false STOP epochs and conditional resume delay. Existing online timing conflicts with batched Oak outputs.",
+    "keywords": [
+      "STOP/TRIP",
+      "IMM",
+      "STAGA",
+      "Auto-Pause",
+      "false transitions"
+    ],
+    "formula": "F1 = 2TP/(2TP+FP+FN); onset rate = false onsets/elapsed hours",
+    "variables": "STOP is positive; elapsed hours include STAGA gaps. Median resume delays condition on each arm’s matched events.",
+    "protocol": "Reproduce the separate Spang offline after-merge benchmark where feasible. Causal Aetron evaluation uses a locked STAGA diary-labelled slice, legacy vs IMM; actual Record applies delivered-evidence timers and distinct pause/coverage bookkeeping.",
+    "limitations": [
+      "Offline and causal STOP protocols differ and cannot calibrate exercise Auto-Pause.",
+      "Oak nominal ten-second batch can arrive after the three-second fallback or eight-second watchdog. No physical latency."
+    ],
+    "citations": [
+      "C14",
+      "C15",
+      "C16"
+    ],
+    "implementations": [
+      "I12-ticker"
+    ],
+    "reproductions": [
+      "R12-causal",
+      "R12-author"
+    ],
+    "evidence_url": "https://github.com/DB-Ducbao113/Aetron/blob/60e6380a7ca27fd06857a25ac98cf62e42281c21/docs/research/WP12_STAGA_TARGETED_20261201.md",
+    "matrix": {
+      "problem": "Detect true stops without false cuts or excessive resume delay.",
+      "reference": "Making Sense of the Noise: Integrating Multiple Analyses for Stop and Trip Classification",
+      "year": "2022",
+      "doi": "10.5194/isprs-archives-XLVIII-4-W1-2022-435-2022",
+      "locator": "§§2–3 algorithm and validation, GPS-only STOP epoch F1 after same-class merge.",
+      "dataset": "Exposed STAGA mobility diaries; deterministic Record clocks",
+      "metric": "STOP epoch F1, false onsets, matched resume time",
+      "published": "@wp12-spang-gps-published",
+      "reference_replay": "@wp12-spang-gps-replay",
+      "component": "@wp12-imm-f1",
+      "integrated": "Host Record exhibits timing conflict",
+      "difference": "Exposed causal F1 improves: legacy @wp12-legacy-f1 to IMM @wp12-imm-f1. False epochs and conditional resume delay worsen.",
+      "tolerance": "Exact deterministic sequence and same-protocol metrics only",
+      "negative": "@wp12-imm-false-epochs",
+      "current": "Timer-driven Record policy; IMM and offline Spang experimental",
+      "selection": "DEFER H2 live replacement",
+      "implementation": "Record session ticker / step-fallback timer",
+      "reproduction": "R12-causal",
+      "limitations": "Offline and causal STOP protocols differ and cannot calibrate exercise Auto-Pause."
+    }
+  },
+  {
+    "id": "WP-13",
+    "title": "iOS indoor/outdoor advice",
+    "category": "context",
+    "tags": [
+      "advisory",
+      "experimental",
+      "deferred"
+    ],
+    "decision": "KEEP advisory; DEFER routing",
+    "reason": "Available iOS evidence supports scoped advice, not using the classifier to drive distance authority. Full ADVIO and jointly masked profiles cannot isolate an individual feature.",
+    "keywords": [
+      "IOD",
+      "MagIO",
+      "DeepIOD",
+      "CAP-ALSTM",
+      "pressure",
+      "advisory"
+    ],
+    "formula": "Macro-F1 = (F1_indoor + F1_outdoor)/2",
+    "variables": "Per-class F1 is computed from its own true/false positive/negative counts. Apply only to the published valid support; availability, model profile and aggregation differ by dataset.",
+    "protocol": "DeepIOD Table 1 model/channel profiles, MagIO magnetic features and CIOD CAP-ALSTM are separate original designs. Exposed Aetron assessments retain signed channel availability and GPS+pressure joint masking, without original CAP training.",
+    "limitations": [
+      "Reference lux, cellular and raw satellite channels are unavailable on the app path.",
+      "Arrival-time aggregation and pressure freshness remain open. Physical doorway delay NOT TESTED."
+    ],
+    "citations": [
+      "C17",
+      "C18",
+      "C19",
+      "C33",
+      "C34",
+      "C35",
+      "C36",
+      "C37"
+    ],
+    "implementations": [
+      "I13-advice",
+      "I13-snapshot"
+    ],
+    "reproductions": [
+      "R13-profile"
+    ],
+    "evidence_url": "https://github.com/DB-Ducbao113/Aetron/blob/60e6380a7ca27fd06857a25ac98cf62e42281c21/docs/research/WP13_RESULTS_20261201.md",
+    "matrix": {
+      "problem": "Classify environmental context without inventing absent inputs.",
+      "reference": "DeepIOD: Towards a Context-Aware Indoor–Outdoor Detection Framework Using Smartphone Sensors",
+      "year": "2024",
+      "doi": "10.3390/s24165125",
+      "locator": "§§3–5; Table 1 sensor combinations, model and validation profiles.",
+      "dataset": "Exposed CIOD, HAR-PMD, archived ADVIO",
+      "metric": "Macro-F1, coverage, joint profile sensitivity",
+      "published": "Original paper metrics and channels differ",
+      "reference_replay": "@wp13-cap-parity-windows",
+      "component": "@wp13-ciod-runtime",
+      "integrated": "Advice only through Record freshness gate",
+      "difference": "ADVIO full @wp13-advio-full-runtime versus GPS+pressure masked @wp13-advio-masked-runtime. Joint sensitivity, no single-channel attribution.",
+      "tolerance": "Scoped numeric parity, exact class/checks within fixture",
+      "negative": "Pressure age and timed transitions unresolved",
+      "current": "Live iOS multisensor advice, no routing authority",
+      "selection": "KEEP advisory; DEFER routing",
+      "implementation": "WorkoutEnvironmentController.resolveIodAdvice",
+      "reproduction": "R13-profile",
+      "limitations": "Reference lux, cellular and raw satellite channels are unavailable on the app path."
+    }
+  },
+  {
+    "id": "WP-14",
+    "title": "GNSS/step fallback and experimental PDR",
+    "category": "context",
+    "tags": [
+      "active",
+      "experimental",
+      "failed",
+      "deferred"
+    ],
+    "decision": "KEEP live scalar ownership; FAIL H3 joint screen",
+    "reason": "Gyro improves pooled position on matched support but loses coverage and worsens gap-distance MAE. H4 retains a bounded directional component result only.",
+    "keywords": [
+      "PDR",
+      "ULISS",
+      "gyro",
+      "legal outage anchor",
+      "source handoff"
+    ],
+    "formula": "pₖ = pₖ₋₁ + ℓₖ[sinθₖ,cosθₖ]ᵀ for a compatible experimental step displacement",
+    "variables": "Local EN in m; heading clockwise from north. This directional model describes research lineage; live app uses scalar fallback and no inferred positions.",
+    "protocol": "Rehman source addresses direct GNSS/PDR integration. Fixed exposed ULISS diagnostic masks ten epochs after each legal anchor, scores independent foot truth only after prediction, and compares inherited heading, gyro and velocity arms.",
+    "limitations": [
+      "Original shared-posterior Rehman protocol blocked; Table 2 unresolved.",
+      "Gyro comparison uses 270 of 280 matched epochs and adverse session/route outcomes. First return outputs match only within observed outputs."
+    ],
+    "citations": [
+      "C20",
+      "C21"
+    ],
+    "implementations": [
+      "I14-fallback",
+      "I14-projected"
+    ],
+    "reproductions": [
+      "R14-outage"
+    ],
+    "evidence_url": "https://github.com/DB-Ducbao113/Aetron/blob/60e6380a7ca27fd06857a25ac98cf62e42281c21/docs/research/WP14_TARGETED_CLOSURE_20261201.md",
+    "matrix": {
+      "problem": "Maintain admissible tracking across recoveries, without double credit or unjustified positions.",
+      "reference": "Accurate and Direct GNSS/PDR Integration Using Extended Kalman Filter for Pedestrian Smartphone Navigation",
+      "year": "2020",
+      "doi": "10.1134/S2075108720020054",
+      "locator": "Springer abstract and preview: direct GNSS/PDR method lineage. Full Table 2 unresolved.",
+      "dataset": "Exposed ULISS V2.1 and Record host handoff scenarios",
+      "metric": "Relative EN RMSE, gap-distance MAE, coverage",
+      "published": "Original direct integration lineage; full Table 2 unavailable",
+      "reference_replay": "BLOCKED",
+      "component": "@wp14-gyro-rmse",
+      "integrated": "Live GNSS-first scalar handoff and separate recurrence",
+      "difference": "Gyro @wp14-gyro-rmse vs velocity @wp14-velocity-rmse on 270 matched epochs. Distance and coverage worsen.",
+      "tolerance": "Exact ownership; predefined joint diagnostic over all components",
+      "negative": "@wp14-gyro-gap-mae",
+      "current": "GNSS-first; Walking/Running scalar; Cycling excludes pedestrian distance",
+      "selection": "KEEP live scalar ownership; FAIL H3 joint screen",
+      "implementation": "WorkoutTrackingEngine.supportsStepFallback / computeIndoorStepContribution",
+      "reproduction": "R14-outage",
+      "limitations": "Original shared-posterior Rehman protocol blocked; Table 2 unresolved."
+    }
+  },
+  {
+    "id": "WP-15",
+    "title": "Exact-time metrics and Compendium energy",
+    "category": "metrics",
+    "tags": [
+      "active"
+    ],
+    "decision": "KEEP scoped exact-ms engineering",
+    "reason": "When distance and supported time align, versioned readers preserve exact-ms arithmetic and eligible gross MET estimates. Unknown and numeric zero remain distinct.",
+    "keywords": [
+      "Compendium",
+      "coverage",
+      "kcal",
+      "duration",
+      "weight provenance",
+      "availability"
+    ],
+    "formula": "v=3,600,000d/t; pace=t/(60,000d); E=MET·w·t_supported/3,600,000",
+    "variables": "d in km; t in ms; v in km/h, pace in min/km, w in kg, E in kcal. 1 MET = 1 kcal/(kg h) convention.",
+    "protocol": "Official Adult Compendium values and unit conversion; thresholds and contiguous midpoint bands are app policy. Replay fixed exact-ms synthetic conditions through client, Isar, DTO, worker and actual metric readers.",
+    "limitations": [
+      "No physiological or device energy validation.",
+      "Rounded zero and an unavailable stored zero have distinct availability. Legacy metrics and unaligned/unknown support remain separate."
+    ],
+    "citations": [
+      "C22",
+      "C23"
+    ],
+    "implementations": [
+      "I15-metric",
+      "I15-coverage"
+    ],
+    "reproductions": [
+      "R15-owned"
+    ],
+    "evidence_url": "https://github.com/DB-Ducbao113/Aetron/blob/19c22acd91bb040876456fe7082ca4e5a695911f/docs/research/P6_FINAL_INDEPENDENT_METRICS_20261201.md",
+    "matrix": {
+      "problem": "Make metrics consistent across time basis, storage and display.",
+      "reference": "2024 Adult Compendium of Physical Activities: A Third Update of the Energy Costs of Human Activities",
+      "year": "2024",
+      "doi": "10.1016/j.jshs.2023.10.010",
+      "locator": "Methods on adult MET compilation and reference population; activity headings 17 Walking, 12 Running, 01 Cycling in official catalog.",
+      "dataset": "Official table; deterministic all-mode exact-ms and availability fixtures",
+      "metric": "Unit and table agreement; conditional arithmetic",
+      "published": "Published activity code values; not individual kcal",
+      "reference_replay": "Independent lookup and arithmetic expectations",
+      "component": "@wp15-compendium-codes",
+      "integrated": "@wp15-flutter-owned",
+      "difference": "Original fixtures lack co-owned time; retained failures differ from positive exact-ms owned controls.",
+      "tolerance": "Exact integer control and declared numerical precision",
+      "negative": "@wp15-flutter-original",
+      "current": "Versioned exact-ms coverage and gross MET estimate",
+      "selection": "KEEP scoped exact-ms engineering",
+      "implementation": "WorkoutMetricsCalculator / exact-ms rates and energy",
+      "reproduction": "R15-owned",
+      "limitations": "No physiological or device energy validation."
+    }
+  },
+  {
+    "id": "WP-16",
+    "title": "Persistence, custody and result validation",
+    "category": "metrics",
+    "tags": [
+      "active",
+      "failed",
+      "deferred"
+    ],
+    "decision": "KEEP scoped custody; FAIL active provenance; DEFER activation",
+    "reason": "Exact-ID acknowledgments and selected custody are verified within scope. Active exact-key first-write can discard contradictory provenance and change reconstructed audit legs.",
+    "keywords": [
+      "Isar",
+      "Polyline",
+      "archive",
+      "canonical",
+      "raw provenance",
+      "Verified"
+    ],
+    "formula": "Δqᵢ=qᵢ−qᵢ₋₁, q=round(10⁶·coordinate) for local precision-six cached geometry",
+    "variables": "Coordinates in degrees; signed integer deltas are display-cache encoding only. Cloud route JSON and raw provenance have separate contracts.",
+    "protocol": "Official E5 Polyline example provides encoding specification. Host suites exercise Isar/DTO/worker selection, exact ID acknowledgment and synthetic conflict ordering. Inactive local PostgreSQL custody proposal remains separate from deployed authority.",
+    "limitations": [
+      "Active EC-P6-03 FAIL; D1/new custody activation DEFERRED.",
+      "Hosted dispatch, two historical iPhone DB fixtures and Verified false-accept/reject calibration BLOCKED.",
+      "Identical scalar outputs cannot establish exact raw custody or accuracy."
+    ],
+    "citations": [
+      "C24"
+    ],
+    "implementations": [
+      "I16-ack",
+      "I16-difference",
+      "I16-worker",
+      "I16-polyline"
+    ],
+    "reproductions": [
+      "R16-provenance"
+    ],
+    "evidence_url": "https://github.com/DB-Ducbao113/Aetron/blob/19c22acd91bb040876456fe7082ca4e5a695911f/docs/research/P6_FINAL_INDEPENDENT_CLOSURE_20261201.md",
+    "matrix": {
+      "problem": "Preserve archived evidence and distinguish audited and canonical results.",
+      "reference": "Encoded Polyline Algorithm Format",
+      "year": "2026",
+      "doi": "NOT AVAILABLE",
+      "locator": "Signed-coordinate delta encoding procedure and Example E5 table.",
+      "dataset": "Polyline specification and saved-route, conflict and worker fixtures",
+      "metric": "Codec parity, exact scalar/ID custody, conflict-order invariance",
+      "published": "Official signed-delta specification",
+      "reference_replay": "E5 reference and precision-6 quantization checks",
+      "component": "@wp16-s2-adapted",
+      "integrated": "@wp16-canonical-corrected",
+      "difference": "Historical @wp16-canonical-historical vs corrected @wp16-canonical-corrected at contractual scalar precision. Archive values separately retained.",
+      "tolerance": "Exact ID and contractual precision; half-step coordinate quantum",
+      "negative": "@wp16-active-provenance",
+      "current": "Isar + JSON cloud sync; existing worker; inactive prototype",
+      "selection": "KEEP scoped custody; FAIL active provenance; DEFER activation",
+      "implementation": "WorkoutRecordingCoordinator / exact persisted raw GPS acknowledgement",
+      "reproduction": "R16-provenance",
+      "limitations": "Active EC-P6-03 FAIL; D1/new custody activation DEFERRED."
+    }
+  }
+]
