@@ -15,3 +15,7 @@ Standalone document build: 80 pages; Chapter 3 occupies PDF pages 24–34 (print
 ## Chapter 2 checkpoint
 
 Final build: 81 PDF pages, SHA-256 4eb88d4e598c9e66a6bd9d064d879e141f97b9855d754bbd0fc509632f0b76ab. Individual 1.25x renders of PDF pages 18–26 inspected: Chapter 2 (18–25, printed 17–24) and Chapter 3 opening (26). All nine sections, six numbered equations and Table 2.1 are readable; no clipped content, isolated captions or blank pages observed in this range. Ordinary end-of-chapter whitespace on page 25. Remaining downstream pages and front matter have not been visually reaccepted for this build.
+
+## Chapter 4 checkpoint
+
+Final build: 84 pages; SHA-256 baf529bc89931993882875d94360d4ca32263d23df7c242573240774d30607d3. Individually inspected 1.25x renders of PDF pages 38–58 (Chapter 4 pages 38–57 and Chapter 5 opening). The initial 85-page build had a two-line continuation at the end of Chapter 4; redundant prose was condensed and the final 84-page build eliminates it. Dataset longtable continues with repeated headers and a single final row on page 40; following content fills that page. No clipped table, equation or figure observed. Full downstream and front-matter acceptance remains pending.

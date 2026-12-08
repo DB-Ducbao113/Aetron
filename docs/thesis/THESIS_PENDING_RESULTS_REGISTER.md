@@ -29,3 +29,7 @@ by missing Xcode account authentication and app/LiveActivity profiles; unsigned
 build is preserved. No independent Running/fallback/mixed-route reference was
 invented. Further field-driven tuning requires refreezing and new summative
 sessions; conditional component replacement still requires owner approval.
+
+## Chapter 4 evaluation boundary
+
+The implementation reference b30d0fa25dca7acccea006f5f3394b327b102c78 is distinct from both frozen December benchmark runtimes. Current P02-specific replay, runtime test receipts and hosted parity have not been established here. Verify rejection/reset recovery, innovation covariance calibration and native uncertain-interval support before interpreting current measurement effectiveness. Original Pratama coefficient provenance remains unresolved. November component values are reported-only: the historical report exists, but the manifest path named in it does not exist in the inspected report revision. The pinned research tree's physical checklist and reserved field tables retain NOT_TESTED; no new valid physical measurements were located in those sources. RQ5 remains unanswered. Historical software/build receipts do not establish current installation or current runtime test success.

@@ -33,3 +33,7 @@ Historical evidence verification now PASS (actual receipt in evidence_validation
 ## Chapter 2 checkpoint
 
 All nine literature sections rewritten; targeted primary-source and API checks recorded in the evidence ledger. Standalone build and document validator PASS. G2 remains BLOCKED for complete primary-source verification (including original Pratama coefficient derivation); G4/G5 remain scoped, G8 remains BLOCKED for whole-document acceptance. No change to physical-evaluation status or historical experimental evidence.
+
+## Chapter 4 checkpoint
+
+Release build (evidence and document checks) exited 0; 68 historical sources, 363 frozen runtime files, six historical numerical tables and one quality-aware table, 45 internal evidence links and 914 quality-aware source units checked. All eleven Chapter 4 sections are present. November component report values are reported-only (manifest absent at inspected revision). Current P02-specific evaluation and RQ5 remain outstanding. G2/G3/G8/G9 remain blocked at whole-manuscript scope; this checkpoint is not submission acceptance.

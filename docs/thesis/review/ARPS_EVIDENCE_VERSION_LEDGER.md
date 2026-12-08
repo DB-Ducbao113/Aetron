@@ -68,3 +68,15 @@ Bibliographic corrections: Nasser El-Sheimy spelling and Wiley book DOI. Chapter
 - Venable, Pries-Heje and Baskerville, EJIS 25(1), 77–89 (2016), DOI 10.1057/ejis.2014.36: publisher framework section and abstract at https://link.springer.com/article/10.1057/ejis.2014.36 and https://www.tandfonline.com/doi/full/10.1057/ejis.2014.36. Both evaluation dimensions verified. Aetron's episode allocation is a study-specific application, not a claim of independent final validation.
 - Original six objectives and five questions from the preceding manuscript preserved by semantic mapping in THESIS_CLAIM_TRACEABILITY_MATRIX.md. Institutional approval beyond the existing manuscript was not independently established.
 - Current implementation reference remains b30d0fa25dca7acccea006f5f3394b327b102c78. No new empirical result, benchmark rerun or product change. RQ5 remains unresolved.
+
+## Chapter 4 experimental checkpoint
+
+| Evidence | Identity and source | Status and limitation |
+|---|---|---|
+| November Walking component replay | 2469d381c3d90a6abf2d39943bb18b456661cdcf:docs/research/P01_P02_ACTIVE_RUNTIME_20261118.md | REPORTED_ONLY; all five table rows transcribed from report; 2694 RTK matches, 2574 accepted fixes, 5 routes x 2 devices. Named manifest absent at that revision; metric is adjacent matched path error, not MAPE |
+| November Cycling comparator | b30d0fa2:tooling/verification/app_validation/P02_BEARING_LEDGER_REFINEMENT.md | REPORTED_ONLY; 13.412 vs 15.180 percent on limited common mask |
+| Corrected December and quality-aware results | c41b8401 / 9c7800d2 and 6995939e / 3cbc3333; original evidence manifests and six historical tables plus quality-aware table | HISTORICAL, checksum and numerical verification via release build; no new experiments |
+| Current P02 limitations | Chapter 3 ledger at b30d0fa2 | RUNTIME_ACTIVE source observations; recovery, covariance calibration, uncertain motion credit and physical/hosted effectiveness not newly measured |
+| Field evaluation | b30d0fa2:docs/defense/PHYSICAL_FIELD_EVALUATION_CHECKLIST.md and reserved docs/thesis/tables/physical_field_results.tex | NOT_TESTED; no completed field result found in these sources; RQ5 unresolved |
+
+The Chapter 4 narrative retains RQ1–RQ5 and six objectives; no benchmark rerun or application edit. The evidence guard's existing fallback-row label was restored in Chapter 2, rather than weakening the guard. Original numerical tables unchanged except the quality-aware caption clarifies historical identity.
