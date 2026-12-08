@@ -1,0 +1,210 @@
+{
+  "scope": "local ignored fixtures only; no raw data committed",
+  "files": [
+    {
+      "path": "exports/research_7_sessions/aetron_7_new_sessions_raw.csv",
+      "source": "refs/archive/final-rc-20261208/stashes/1^3",
+      "git_blob": "2e0c7b07882c1c56360c92df9134577bceeee7ca",
+      "bytes": 114944,
+      "sha256": "f167931a9d9e6a33c6e9a6c59c66b59adc1f04ca8e773be3b34a0a72aa9ce111"
+    },
+    {
+      "path": "exports/aetron_raw_gps_combined.csv",
+      "source": "refs/archive/final-rc-20261208/stashes/1^3",
+      "git_blob": "5c317de601e1ecb709d4762934d8ed3065f7d2a6",
+      "bytes": 2214282,
+      "sha256": "4352aaf43356ab1e7b5e0f4acd3ca8f20259417bde2b3f5bfbabf9c956d2a9c5"
+    },
+    {
+      "path": "tooling/step_benchmark/pedeval/Data.zip",
+      "source": "refs/archive/final-rc-20261208/stashes/1^3",
+      "git_blob": "70c3c6af8a0a5149d063ea3d022236155aa24825",
+      "bytes": 31661301,
+      "sha256": "ce37832d5e234f6f014193a3a2af2f3162ab90905f303d473849512d690885da"
+    },
+    {
+      "path": "assets/models/iod/cap_alstm_3ch_ios_lightfree_w12_wbce.json",
+      "source": "existing local research model file",
+      "sha256": "39d9f0c67ef48e8fbb270426ba4eaede1b40e72999e5b0dce37009d720622c91",
+      "bytes": 1887419,
+      "archive_ref": "refs/archive/final-rc-20261208/recovered-fixtures/cap_alstm_3ch_ios_lightfree_w12_wbce",
+      "git_blob": "da70c04c22bfa2f217a98b5529d610fa424117fa"
+    },
+    {
+      "path": "assets/models/iod/cap_alstm_4ch_mobile_w12_wbce.json",
+      "source": "existing local research model file",
+      "sha256": "02a9a1b0f012634a4de828f62a57c63df043874c49ec23a1a7270676be84c3d8",
+      "bytes": 1887891,
+      "archive_ref": "refs/archive/final-rc-20261208/recovered-fixtures/cap_alstm_4ch_mobile_w12_wbce",
+      "git_blob": "ac8afc56d861320c0349138dd40a768348321267"
+    },
+    {
+      "path": "assets/models/iod/cap_alstm_6ch_android_motionfree_w12_wbce.json",
+      "source": "existing local research model file",
+      "sha256": "301596cb5f5817ca24601c3cf3bc47410f1985b13c6f36b73be24ccb42c7f7e0",
+      "bytes": 1899597,
+      "archive_ref": "refs/archive/final-rc-20261208/recovered-fixtures/cap_alstm_6ch_android_motionfree_w12_wbce",
+      "git_blob": "432e457434b84492a6dcda3b079e2b6a3ae5c689"
+    },
+    {
+      "path": "assets/models/iod/cap_alstm_7ch_nosound_w12_wbce.json",
+      "source": "existing local research model file",
+      "sha256": "7585780fd15fa17e39207a5ab04ce808342cbe6de23d5c6eff9b6fd51de032df",
+      "bytes": 1900606,
+      "archive_ref": "refs/archive/final-rc-20261208/recovered-fixtures/cap_alstm_7ch_nosound_w12_wbce",
+      "git_blob": "43578cb0f666696518e8bbc969bd489c46463a64"
+    },
+    {
+      "path": "tooling/step_benchmark/pedeval/demographics.csv",
+      "source": "a2fc6ffd4fd5bfb793d7039e1adcc67fc8e71600",
+      "git_blob": "e82f423862c90bb9da589b2229122f956ded9f9b",
+      "bytes": 900,
+      "sha256": "1621a94e53dfad7440f1ecea59b579b99830f4cb0a368db2120a7aeb358b2480"
+    },
+    {
+      "path": "tooling/data/deepiod_weights/deepiod_metadata.json",
+      "source": "a2fc6ffd4fd5bfb793d7039e1adcc67fc8e71600",
+      "git_blob": "d60e5564c0ca5417da15094170c3b3ee540b4bd0",
+      "bytes": 3243,
+      "sha256": "e60ea622df8caa362ec4ec9f179456e884f4f04c04a55da8ddbfff183427defc"
+    },
+    {
+      "path": "tooling/data/deepiod_weights/deepiod_model_a_weights.json",
+      "source": "a2fc6ffd4fd5bfb793d7039e1adcc67fc8e71600",
+      "git_blob": "48763a06aeae55011df37ae3ba41ed69b6a1a84a",
+      "bytes": 802300,
+      "sha256": "b173037af283a0c0c18e16e9faad2a0f6284ee873518c54e37ed3ab159f6578c"
+    },
+    {
+      "path": "tooling/data/deepiod_weights/deepiod_model_b_weights.json",
+      "source": "a2fc6ffd4fd5bfb793d7039e1adcc67fc8e71600",
+      "git_blob": "a439bb51ad46ccb1136428197f3966f8755eeaae",
+      "bytes": 444748,
+      "sha256": "189c2960df49590d40b7ac765ba93efa7301a31b3594db813b69388202e4761f"
+    },
+    {
+      "path": "tooling/data/deepiod_weights/deepiod_model_c_mobile_full_sampled_weights.json",
+      "source": "a2fc6ffd4fd5bfb793d7039e1adcc67fc8e71600",
+      "git_blob": "5066d862a4a10a03a2246bb2e275f9a17dfde931",
+      "bytes": 71953,
+      "sha256": "ae61f3b82fc71c2106a9419be28e321c8d04c0a929e8c0c7f228d335fcc81cb8"
+    },
+    {
+      "path": "tooling/data/deepiod_weights/deepiod_model_c_mobile_weighted_bce_weights.json",
+      "source": "a2fc6ffd4fd5bfb793d7039e1adcc67fc8e71600",
+      "git_blob": "df0134599bbeb5fc20912016c30b594f55c6f7f6",
+      "bytes": 54016,
+      "sha256": "475a4d7b1db1ef46c520e281441df3e136b69b4e1f72b9dae34e432ea53187f2"
+    },
+    {
+      "path": "tooling/data/deepiod_weights/deepiod_model_c_mobile_weights.json",
+      "source": "a2fc6ffd4fd5bfb793d7039e1adcc67fc8e71600",
+      "git_blob": "7d0ecd054f67cd0d4136dd2fb73ffbaed7d21e8e",
+      "bytes": 54045,
+      "sha256": "e0ede0de41bd41729e2b192a59462e69f38922ed9ce85ee670d2c0c4fb0232a5"
+    },
+    {
+      "path": "tooling/data/deepiod_weights/deepiod_model_c_weights.json",
+      "source": "a2fc6ffd4fd5bfb793d7039e1adcc67fc8e71600",
+      "git_blob": "79054a1043f21ec2099eea16bf49977c4000f8ef",
+      "bytes": 54048,
+      "sha256": "af1354601cf0109dfcf87015a9a277246c8c49fca4f131423a318b055fcc7ce7"
+    },
+    {
+      "path": "tooling/data/deepiod_weights/parity_test_vectors.json",
+      "source": "a2fc6ffd4fd5bfb793d7039e1adcc67fc8e71600",
+      "git_blob": "eb596e77efc51a2b17a6ca019a7a0504a3322704",
+      "bytes": 870914,
+      "sha256": "4bae3b50440ef99aee510451112bdba52dd552e5ef75fdeccb5cd150c83e96a8"
+    },
+    {
+      "path": "tooling/data/deepiod_weights/parity_test_vectors_amv.json",
+      "source": "a2fc6ffd4fd5bfb793d7039e1adcc67fc8e71600",
+      "git_blob": "e3f5bddba68b976b74d725c2e799ff33dda3f30e",
+      "bytes": 934708,
+      "sha256": "72fc99d0584c5dbd64b0f9a5d7a0cb9efdfb19569743883a91efc9dbeb0c9856"
+    },
+    {
+      "path": "tooling/data/deepiod_weights/parity_test_vectors_candidate_mobile.json",
+      "source": "a2fc6ffd4fd5bfb793d7039e1adcc67fc8e71600",
+      "git_blob": "2cf204b692b19330ca3d117bfb61585bed329ca7",
+      "bytes": 141003,
+      "sha256": "a9fb0019f5b9f99b8554aa20a963d1e5eb1ca30533b6d1def53dc21a73a0bc3e"
+    },
+    {
+      "path": "tooling/data/deepiod_weights/parity_test_vectors_har_pmd.json",
+      "source": "a2fc6ffd4fd5bfb793d7039e1adcc67fc8e71600",
+      "git_blob": "7babe259ae069d0ded7633f207f76743be5661c9",
+      "bytes": 145676,
+      "sha256": "b07653c09effe8ca02b691e92acf38dbb0fa81ef47ca1874685d938cec378905"
+    },
+    {
+      "path": "tooling/data/deepiod_weights/parity_test_vectors_mobile.json",
+      "source": "a2fc6ffd4fd5bfb793d7039e1adcc67fc8e71600",
+      "git_blob": "1bfa880e8355ee684258252eaeb8b222acde54ce",
+      "bytes": 460626,
+      "sha256": "384957222d9cf8c894c47d6bbd8414a9f26bfca9de3efa363ebf47da0de55b51"
+    },
+    {
+      "path": "tooling/data/deepiod_weights/parity_test_vectors_model_a.json",
+      "source": "a2fc6ffd4fd5bfb793d7039e1adcc67fc8e71600",
+      "git_blob": "fe2c5eca622f96f5b75c2a4a5c312391e253b80c",
+      "bytes": 871169,
+      "sha256": "a1d712ddf6d0d7a6d9d09a74a0fb389d7da1edd3daa84a16d0cc4bd38622ff32"
+    },
+    {
+      "path": "tooling/data/deepiod_weights/parity_test_vectors_model_b.json",
+      "source": "a2fc6ffd4fd5bfb793d7039e1adcc67fc8e71600",
+      "git_blob": "55a9b69f25eecec0f75c326645c678797e979533",
+      "bytes": 871028,
+      "sha256": "766b61d2f701afd6ca6b467d8e31870e1a396b2a253090b8f936dab8a7d622af"
+    },
+    {
+      "path": "tooling/data/ciod/Data_Supporting_IOD_DL_MTSC_JIoT.csv",
+      "source": "refs/archive/final-rc-20261208/stashes/1^3",
+      "git_blob": "70cc6c6fcd670792782332b0d03e6b53e3fcb408",
+      "bytes": 109975945,
+      "sha256": "46da63af4ee24190f7db0524a1ae3b8d685a11078548c8ece4489b1a751abfe1"
+    },
+    {
+      "path": "tooling/data/cap_alstm_weights/parity_cap_alstm_3ch_ios_lightfree_w12_wbce.json",
+      "source": "new independent PyTorch frozen-checkpoint parity",
+      "bytes": 612080,
+      "dataset_sha256": "46da63af4ee24190f7db0524a1ae3b8d685a11078548c8ece4489b1a751abfe1",
+      "checkpoint_sha256": "39d9f0c67ef48e8fbb270426ba4eaede1b40e72999e5b0dce37009d720622c91",
+      "sha256": "97dabf96fa58b382291a2c59f5737e180285ecd6929bcf5a32aa8a98e7d92738",
+      "archive_ref": "refs/archive/final-rc-20261208/recovered-fixtures/parity_cap_alstm_3ch_ios_lightfree_w12_wbce",
+      "git_blob": "c6d2b0cf60162782892ac24936205c5521e51cf5"
+    },
+    {
+      "path": "tooling/data/cap_alstm_weights/parity_cap_alstm_4ch_mobile_w12_wbce.json",
+      "source": "new independent PyTorch frozen-checkpoint parity",
+      "bytes": 753756,
+      "dataset_sha256": "46da63af4ee24190f7db0524a1ae3b8d685a11078548c8ece4489b1a751abfe1",
+      "checkpoint_sha256": "02a9a1b0f012634a4de828f62a57c63df043874c49ec23a1a7270676be84c3d8",
+      "sha256": "53b62be326205f10ae8f42df3f39d1b00d9c7c66813986b6cdf9183cc108e752",
+      "archive_ref": "refs/archive/final-rc-20261208/recovered-fixtures/parity_cap_alstm_4ch_mobile_w12_wbce",
+      "git_blob": "6ec3bec26c2ebc15d6536a3ddf8a7a77ca9c1793"
+    },
+    {
+      "path": "tooling/data/cap_alstm_weights/parity_cap_alstm_6ch_android_motionfree_w12_wbce.json",
+      "source": "new independent PyTorch frozen-checkpoint parity",
+      "bytes": 842976,
+      "dataset_sha256": "46da63af4ee24190f7db0524a1ae3b8d685a11078548c8ece4489b1a751abfe1",
+      "checkpoint_sha256": "301596cb5f5817ca24601c3cf3bc47410f1985b13c6f36b73be24ccb42c7f7e0",
+      "sha256": "12fe3ef9e4201ecdf8fe836038401d2f4f18e23bff3b955ce68be9fb3187b710",
+      "archive_ref": "refs/archive/final-rc-20261208/recovered-fixtures/parity_cap_alstm_6ch_android_motionfree_w12_wbce",
+      "git_blob": "d9198ffac7503d8b72bcd5e0cc1af10a5f2a04f9"
+    },
+    {
+      "path": "tooling/data/cap_alstm_weights/parity_cap_alstm_7ch_nosound_w12_wbce.json",
+      "source": "new independent PyTorch frozen-checkpoint parity",
+      "bytes": 1087774,
+      "dataset_sha256": "46da63af4ee24190f7db0524a1ae3b8d685a11078548c8ece4489b1a751abfe1",
+      "checkpoint_sha256": "7585780fd15fa17e39207a5ab04ce808342cbe6de23d5c6eff9b6fd51de032df",
+      "sha256": "ae4396d403eaf326b6b9e118603737b9c8afc0b39a410d84e6a07a355751b68e",
+      "archive_ref": "refs/archive/final-rc-20261208/recovered-fixtures/parity_cap_alstm_7ch_nosound_w12_wbce",
+      "git_blob": "ac546b96901b1eeebc771f4b22cf4adf2bd26dce"
+    }
+  ]
+}

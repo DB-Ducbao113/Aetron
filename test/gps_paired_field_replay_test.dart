@@ -61,6 +61,7 @@ class SessionReplayResult {
   final int acceptedCount;
   final int softRejectedCount;
   final int hardRejectedCount;
+  final int bicycleQualityRejectedCount;
   final int rawGapsCount;
   final double rawGapsDurationSec;
   final int routeBreakGapsCount;
@@ -79,6 +80,7 @@ class SessionReplayResult {
     required this.acceptedCount,
     required this.softRejectedCount,
     required this.hardRejectedCount,
+    required this.bicycleQualityRejectedCount,
     required this.rawGapsCount,
     required this.rawGapsDurationSec,
     required this.routeBreakGapsCount,
@@ -111,6 +113,7 @@ void main() {
     var acceptedCount = 0;
     var softRejectedCount = 0;
     var hardRejectedCount = 0;
+    var bicycleQualityRejectedCount = 0;
     var rawGapsCount = 0;
     var rawGapsDurationSec = 0.0;
     var liveDistanceM = 0.0;
@@ -225,6 +228,11 @@ void main() {
           softRejectedCount++;
         } else {
           hardRejectedCount++;
+          if (decision.skipReason == 'bicycle_quality_limit') {
+            expect(decision.outcome, GpsPointOutcome.hardRejected);
+            expect(pos.accuracy > 50 || pos.speed > 25, isTrue);
+            bicycleQualityRejectedCount++;
+          }
         }
       }
     }
@@ -269,6 +277,7 @@ void main() {
       acceptedCount: acceptedCount,
       softRejectedCount: softRejectedCount,
       hardRejectedCount: hardRejectedCount,
+      bicycleQualityRejectedCount: bicycleQualityRejectedCount,
       rawGapsCount: rawGapsCount,
       rawGapsDurationSec: rawGapsDurationSec,
       routeBreakGapsCount: pipeline.gpsGapSegments.length,
@@ -328,12 +337,11 @@ void main() {
       'Local Dataset Replay on 7 Real Field GPS Sessions (When exports CSV is present)',
       () {
         final file = File('exports/aetron_raw_gps_combined.csv');
-        if (!file.existsSync()) {
-          print(
-            '[SKIP] exports/aetron_raw_gps_combined.csv not present in working tree. Test skipped safely.',
-          );
-          return;
-        }
+        expect(
+          file.existsSync(),
+          isTrue,
+          reason: 'Restore the checksum-pinned historical GPS CSV',
+        );
 
         final bytes = file.readAsBytesSync();
         final actualSha256 = sha256.convert(bytes).toString();
@@ -383,6 +391,7 @@ void main() {
         var sumAccepted = 0;
         var sumSoft = 0;
         var sumHard = 0;
+        var sumBicycleQualityRejected = 0;
         var sumOutOfOrder = 0;
         var sumRawGaps = 0;
         var sumRouteBreaks = 0;
@@ -406,6 +415,10 @@ void main() {
           expect(fixed.acceptedCount, equals(ekf.acceptedCount));
           expect(fixed.softRejectedCount, equals(ekf.softRejectedCount));
           expect(fixed.hardRejectedCount, equals(ekf.hardRejectedCount));
+          expect(
+            fixed.bicycleQualityRejectedCount,
+            equals(ekf.bicycleQualityRejectedCount),
+          );
           expect(fixed.outOfOrderCount, equals(ekf.outOfOrderCount));
           expect(fixed.liveDistanceKm, equals(ekf.liveDistanceKm));
           expect(fixed.savedDistanceKm, equals(ekf.savedDistanceKm));
@@ -414,6 +427,7 @@ void main() {
           sumAccepted += fixed.acceptedCount;
           sumSoft += fixed.softRejectedCount;
           sumHard += fixed.hardRejectedCount;
+          sumBicycleQualityRejected += fixed.bicycleQualityRejectedCount;
           sumOutOfOrder += fixed.outOfOrderCount;
           sumRawGaps += fixed.rawGapsCount;
           sumRouteBreaks += fixed.routeBreakGapsCount;
@@ -428,12 +442,18 @@ void main() {
           reason: 'All 10,779 raw fixes must be accounted for without loss',
         );
         expect(sumAccepted, equals(8097));
-        expect(sumSoft, equals(2254));
-        expect(sumHard, equals(379));
+        // The newer causal cycling quality gate hard-rejects the 15 fixes
+        // with reported accuracy >50 m. The historical engine classified
+        // those same observations as soft rejections. No admitted fix is
+        // changed; retain both the old partition and the new gate accounting.
+        expect(sumBicycleQualityRejected, equals(15));
+        expect(sumSoft + sumBicycleQualityRejected, equals(2254));
+        expect(sumHard - sumBicycleQualityRejected, equals(379));
         expect(sumOutOfOrder, equals(49));
         expect(sumRawGaps, equals(89));
         expect(sumRouteBreaks, equals(47));
       },
+      tags: 'external-data',
     );
   });
 }

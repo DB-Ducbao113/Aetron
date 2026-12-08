@@ -23,295 +23,332 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 // drive UIKit platform-view controls. Native glass interactions need device QA.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
-  testWidgets(
-    'local application records, pauses, saves, syncs and opens history',
-    (tester) async {
-      const endpoint = String.fromEnvironment('SUPABASE_URL');
-      const username = String.fromEnvironment('AETRON_QA_USERNAME');
-      const password = String.fromEnvironment('AETRON_QA_PASSWORD');
-      const activity = String.fromEnvironment(
-        'AETRON_QA_ACTIVITY',
-        defaultValue: 'Cycling',
+  testWidgets('local application records, pauses, saves, syncs and opens history', (
+    tester,
+  ) async {
+    const endpoint = String.fromEnvironment('SUPABASE_URL');
+    const username = String.fromEnvironment('AETRON_QA_USERNAME');
+    const password = String.fromEnvironment('AETRON_QA_PASSWORD');
+    const activity = String.fromEnvironment(
+      'AETRON_QA_ACTIVITY',
+      defaultValue: 'Cycling',
+    );
+    const offline = bool.fromEnvironment('AETRON_QA_OFFLINE');
+    const background = bool.fromEnvironment('AETRON_QA_BACKGROUND');
+    const fieldDispatcher = bool.fromEnvironment('AETRON_QA_EXPECT_DISPATCHER');
+    expect(
+      endpoint,
+      fieldDispatcher ? 'http://127.0.0.1:57321' : 'http://127.0.0.1:56321',
+    );
+    expect(['Walking', 'Running', 'Cycling'], contains(activity));
+    expect(username, isNotEmpty);
+    expect(password, isNotEmpty);
+    final previousGps = GeolocatorPlatform.instance;
+    final gps = _ControlledGps(switch (activity) {
+      'Walking' => 1.4,
+      'Running' => 3,
+      _ => 6,
+    });
+    GeolocatorPlatform.instance = gps;
+    final previousHttp = HttpOverrides.current;
+    final network = _BackendOutage(Uri.parse(endpoint).port);
+    HttpOverrides.global = network;
+    final lifecycle = _LifecycleProbe();
+    tester.binding.addObserver(lifecycle);
+    final semantics = tester.ensureSemantics();
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        FakeAccessibilityFeatures(highContrast: true);
+    ProviderSubscription<WorkoutSessionState>? listener;
+    Future<void> until(
+      FutureOr<bool> Function() ready,
+      String reason, {
+      Duration timeout = const Duration(seconds: 45),
+    }) async {
+      final timer = Stopwatch()..start();
+      while (!await ready() && timer.elapsed < timeout) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+      expect(await ready(), isTrue, reason: reason);
+    }
+
+    Future<void> tap(Finder finder) async {
+      await until(() => finder.evaluate().isNotEmpty, 'Control is present');
+      await tester.ensureVisible(finder.last);
+      await tester.tap(finder.last);
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+
+    try {
+      app.main();
+      await until(
+        () =>
+            find.byType(TextFormField).evaluate().length == 2 ||
+            find.byType(MainShell).evaluate().isNotEmpty,
+        'Application bootstrap',
       );
-      const offline = bool.fromEnvironment('AETRON_QA_OFFLINE');
-      const background = bool.fromEnvironment('AETRON_QA_BACKGROUND');
-      expect(endpoint, 'http://127.0.0.1:56321');
-      expect(['Walking', 'Running', 'Cycling'], contains(activity));
-      expect(username, isNotEmpty);
-      expect(password, isNotEmpty);
-      final previousGps = GeolocatorPlatform.instance;
-      final gps = _ControlledGps(switch (activity) {
-        'Walking' => 1.4,
-        'Running' => 3,
-        _ => 6,
-      });
-      GeolocatorPlatform.instance = gps;
-      final previousHttp = HttpOverrides.current;
-      final network = _BackendOutage();
-      HttpOverrides.global = network;
-      final lifecycle = _LifecycleProbe();
-      tester.binding.addObserver(lifecycle);
-      final semantics = tester.ensureSemantics();
-      tester.platformDispatcher.accessibilityFeaturesTestValue =
-          FakeAccessibilityFeatures(highContrast: true);
-      ProviderSubscription<WorkoutSessionState>? listener;
-      Future<void> until(FutureOr<bool> Function() ready, String reason) async {
-        final timer = Stopwatch()..start();
-        while (!await ready() && timer.elapsed < const Duration(seconds: 45)) {
-          await tester.pump(const Duration(milliseconds: 200));
-        }
-        expect(await ready(), isTrue, reason: reason);
+      if (Supabase.instance.client.auth.currentSession != null) {
+        await Supabase.instance.client.auth.signOut();
       }
-
-      Future<void> tap(Finder finder) async {
-        await until(() => finder.evaluate().isNotEmpty, 'Control is present');
-        await tester.ensureVisible(finder.last);
-        await tester.tap(finder.last);
-        await tester.pump(const Duration(milliseconds: 300));
-      }
-
-      try {
-        app.main();
+      await until(
+        () => find.byType(LoginScreen).evaluate().isNotEmpty,
+        'Login screen',
+      );
+      await tester.enterText(find.byType(TextFormField).at(0), username);
+      await tester.enterText(find.byType(TextFormField).at(1), password);
+      FocusManager.instance.primaryFocus?.unfocus();
+      await SystemChannels.textInput.invokeMethod<void>('TextInput.hide');
+      await tester.pump(const Duration(milliseconds: 300));
+      await tap(find.text('Sign in'));
+      await until(
+        () => find.byType(MainShell).evaluate().isNotEmpty,
+        'Authenticated shell',
+      );
+      await tap(find.bySemanticsLabel('Record'));
+      await tap(find.text(activity));
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(MainShell)),
+      );
+      await tap(find.text('Start $activity'));
+      listener = container.listen(workoutSessionProvider, (_, _) {});
+      WorkoutSessionState state() => container.read(workoutSessionProvider);
+      if (activity != 'Cycling') {
         await until(
           () =>
-              find.byType(TextFormField).evaluate().length == 2 ||
-              find.byType(MainShell).evaluate().isNotEmpty,
-          'Application bootstrap',
+              state().status == RecordingState.active ||
+              find.text('Not now').evaluate().isNotEmpty,
+          'GPS workout or optional motion rationale',
         );
-        if (Supabase.instance.client.auth.currentSession != null) {
-          await Supabase.instance.client.auth.signOut();
+        if (find.text('Not now').evaluate().isNotEmpty) {
+          // Exercise GPS recording when the user declines motion access.
+          // Sensor hardware and native counter accuracy are separate checks.
+          await tap(find.text('Not now'));
         }
-        await until(
-          () => find.byType(LoginScreen).evaluate().isNotEmpty,
-          'Login screen',
-        );
-        await tester.enterText(find.byType(TextFormField).at(0), username);
-        await tester.enterText(find.byType(TextFormField).at(1), password);
-        FocusManager.instance.primaryFocus?.unfocus();
-        await SystemChannels.textInput.invokeMethod<void>('TextInput.hide');
-        await tester.pump(const Duration(milliseconds: 300));
-        await tap(find.text('Sign in'));
-        await until(
-          () => find.byType(MainShell).evaluate().isNotEmpty,
-          'Authenticated shell',
-        );
-        await tap(find.bySemanticsLabel('Record'));
-        await tap(find.text(activity));
-        final container = ProviderScope.containerOf(
-          tester.element(find.byType(MainShell)),
-        );
-        await tap(find.text('Start $activity'));
-        listener = container.listen(workoutSessionProvider, (_, _) {});
-        WorkoutSessionState state() => container.read(workoutSessionProvider);
-        if (activity != 'Cycling') {
-          await until(
-            () =>
-                state().status == RecordingState.active ||
-                find.text('Not now').evaluate().isNotEmpty,
-            'GPS workout or optional motion rationale',
-          );
-          if (find.text('Not now').evaluate().isNotEmpty) {
-            // Exercise GPS recording when the user declines motion access.
-            // Sensor hardware and native counter accuracy are separate checks.
-            await tap(find.text('Not now'));
-          }
-        }
-        await until(
-          () => state().status == RecordingState.active,
-          'Workout active',
-        );
-        gps.moving = true;
-        await until(() => state().distanceMeters > 15, 'Measured GPS distance');
-        expect(state().stepDistanceMeters, 0);
-        if (background) {
-          final before = state().distanceMeters;
-          lifecycle.states.clear();
-          // The host must background/activate this simulator through simctl.
-          // No synthetic lifecycle notifications are dispatched by this test.
-          debugPrint('AETRON_QA_OS_BACKGROUND_READY');
-          await until(
-            () =>
-                lifecycle.states.contains(AppLifecycleState.paused) &&
-                lifecycle.states.last == AppLifecycleState.resumed,
-            'Actual OS background and foreground',
-          );
-          expect(state().status, RecordingState.active);
-          expect(state().distanceMeters, greaterThanOrEqualTo(before));
-          await until(
-            () => state().distanceMeters > before + 5,
-            'GPS recording after foreground',
-          );
-        }
-        await tap(find.bySemanticsLabel('Pause workout'));
-        await until(() => state().status == RecordingState.paused, 'Paused');
-        final pausedMeters = state().distanceMeters;
-        await tester.pump(const Duration(seconds: 3));
-        expect(state().distanceMeters, pausedMeters);
-        await tap(find.bySemanticsLabel('Resume workout'));
-        await until(() => state().status == RecordingState.active, 'Resumed');
-        await until(
-          () => state().distanceMeters > pausedMeters + 10,
-          'GPS recovery after resume',
-        );
-        if (offline) {
-          network.offline = true;
-          final before = state().distanceMeters;
-          await until(
-            () => state().distanceMeters > before + 10,
-            'Recording continues without backend',
-          );
-        }
-        final sessionId = state().sessionId!;
-        await tap(find.bySemanticsLabel('Finish workout'));
-        await tap(find.text('Finish & save session'));
-        await until(
-          () => state().status == RecordingState.finished,
-          'Durable final save',
-        );
-        final meters = state().distanceMeters;
-        final local = await LocalDB.getSessionById(sessionId);
-        expect(local, isNotNull);
-        expect(local!.distanceKm, closeTo(meters / 1000, 1e-9));
-        expect(local.steps, 0);
-        final localRaw = await LocalDB.getPointsForSession(sessionId);
-        expect(localRaw, isNotEmpty);
-        if (offline) {
-          expect(network.blockedConnections, greaterThan(0));
-          expect(local.isSynced, isFalse);
-          expect(
-            await LocalDB.getUnsyncedGpsPointsForSession(sessionId),
-            isNotEmpty,
-          );
-          await tap(find.text('Done'));
-          await tap(find.text('History'));
-          await until(
-            () => find
-                .byWidgetPredicate(
-                  (widget) =>
-                      widget is KineticWorkoutHistoryCard &&
-                      widget.workout.id == sessionId,
-                )
-                .evaluate()
-                .isNotEmpty,
-            'Offline workout visible from Isar',
-          );
-          network.offline = false;
-          final scrollable = find
-              .descendant(
-                of: find.byType(RefreshIndicator),
-                matching: find.byType(Scrollable),
-              )
-              .first;
-          await tester.drag(scrollable, const Offset(0, 450));
-          await tester.pump(const Duration(milliseconds: 500));
-          await until(
-            () async => (await LocalDB.getSessionById(sessionId))!.isSynced,
-            'Pending workout retried after backend recovery',
-          );
-        }
-        final client = Supabase.instance.client;
-        await until(() async {
-          final rows = await client
-              .from('workout_sessions')
-              .select('id,distance_km,user_id')
-              .eq('id', sessionId);
-          // Postgres JSON float8 serialization can differ by a few ULPs.
-          // One nanometre in km avoids requiring identical decimal spellings.
-          return rows.length == 1 &&
-              rows.single['user_id'] == client.auth.currentUser!.id &&
-              ((rows.single['distance_km'] as num).toDouble() -
-                          local.distanceKm)
-                      .abs() <
-                  1e-12;
-        }, 'Synchronized client ledger distance');
-        List<Map<String, dynamic>> raw = [];
-        await until(() async {
-          raw = await client
-              .from('raw_gps_points')
-              .select(
-                'timestamp,received_at,latitude,longitude,altitude,speed,'
-                'accuracy,heading,heading_accuracy,speed_accuracy,'
-                'altitude_accuracy,is_mocked,device_source',
-              )
-              .eq('workout_id', sessionId)
-              .order('timestamp', ascending: true);
-          return raw.length == localRaw.length;
-        }, 'All durable raw GPS points synchronized without duplicates');
-        expect(
-          raw.every((r) => r['received_at'] != null && r['is_mocked'] == true),
-          isTrue,
-        );
-        localRaw.sort((a, b) => a.timestamp.compareTo(b.timestamp));
-        for (var i = 0; i < raw.length; i++) {
-          final expected = LocalDB.rawGpsPointToPayload(localRaw[i]).toJson();
-          for (final key in raw[i].keys) {
-            if (key == 'timestamp' || key == 'received_at') {
-              expect(
-                DateTime.parse(raw[i][key] as String),
-                DateTime.parse(expected[key] as String),
-                reason: '$activity raw GPS $i $key',
-              );
-            } else if (expected[key] is num) {
-              // Float8 JSON serialization can differ by a few ULPs.
-              expect(
-                raw[i][key],
-                closeTo(expected[key] as num, 1e-12),
-                reason: '$activity raw GPS $i $key',
-              );
-            } else {
-              expect(
-                raw[i][key],
-                expected[key],
-                reason: '$activity raw GPS $i $key',
-              );
-            }
-          }
-        }
-        if (!offline) {
-          await tap(find.text('Done'));
-          await tap(find.text('History'));
-        }
-        final historyCard = find.byWidgetPredicate(
-          (widget) =>
-              widget is KineticWorkoutHistoryCard &&
-              widget.workout.id == sessionId,
-        );
-        await until(
-          () => historyCard.evaluate().isNotEmpty,
-          'Saved workout in history',
-        );
-        expect(
-          tester
-              .widget<KineticWorkoutHistoryCard>(historyCard)
-              .workout
-              .distanceKm,
-          closeTo(local.distanceKm, 1e-12),
-        );
-        binding.reportData = {
-          'scope':
-              'iOS simulator high-contrast Flutter UI; controlled GPS; real Isar and isolated HTTP',
-          'distance_m': meters,
-          'activity': activity,
-          'backend_outage_tested': offline,
-          'blocked_backend_connections': network.blockedConnections,
-          'os_background_tested': background,
-          'steps': local.steps,
-          'raw_gps_rows': raw.length,
-          'live_local_remote_equal': true,
-          'history_opened': true,
-        };
-      } finally {
-        listener?.close();
-        tester.binding.removeObserver(lifecycle);
-        HttpOverrides.global = previousHttp;
-        semantics.dispose();
-        tester.platformDispatcher.clearAccessibilityFeaturesTestValue();
-        gps.dispose();
-        GeolocatorPlatform.instance = previousGps;
       }
-    },
-    timeout: const Timeout(Duration(minutes: 4)),
-  );
+      await until(
+        () => state().status == RecordingState.active,
+        'Workout active',
+      );
+      gps.moving = true;
+      await until(() => state().distanceMeters > 15, 'Measured GPS distance');
+      expect(state().stepDistanceMeters, 0);
+      if (background) {
+        final before = state().distanceMeters;
+        lifecycle.states.clear();
+        // The host must background/activate this simulator through simctl.
+        // No synthetic lifecycle notifications are dispatched by this test.
+        debugPrint('AETRON_QA_OS_BACKGROUND_READY');
+        await until(
+          () =>
+              lifecycle.states.contains(AppLifecycleState.paused) &&
+              lifecycle.states.last == AppLifecycleState.resumed,
+          'Actual OS background and foreground',
+        );
+        expect(state().status, RecordingState.active);
+        expect(state().distanceMeters, greaterThanOrEqualTo(before));
+        await until(
+          () => state().distanceMeters > before + 5,
+          'GPS recording after foreground',
+        );
+      }
+      await tap(find.bySemanticsLabel('Pause workout'));
+      await until(() => state().status == RecordingState.paused, 'Paused');
+      final pausedMeters = state().distanceMeters;
+      await tester.pump(const Duration(seconds: 3));
+      expect(state().distanceMeters, pausedMeters);
+      await tap(find.bySemanticsLabel('Resume workout'));
+      await until(() => state().status == RecordingState.active, 'Resumed');
+      await until(
+        () => state().distanceMeters > pausedMeters + 10,
+        'GPS recovery after resume',
+      );
+      if (offline) {
+        network.offline = true;
+        final before = state().distanceMeters;
+        await until(
+          () => state().distanceMeters > before + 10,
+          'Recording continues without backend',
+        );
+      }
+      final sessionId = state().sessionId!;
+      await tap(find.bySemanticsLabel('Finish workout'));
+      await tap(find.text('Finish & save session'));
+      await until(
+        () => state().status == RecordingState.finished,
+        'Durable final save',
+      );
+      final meters = state().distanceMeters;
+      final local = await LocalDB.getSessionById(sessionId);
+      expect(local, isNotNull);
+      expect(local!.distanceKm, closeTo(meters / 1000, 1e-9));
+      expect(local.steps, 0);
+      final localRaw = await LocalDB.getPointsForSession(sessionId);
+      expect(localRaw, isNotEmpty);
+      if (offline) {
+        expect(network.blockedConnections, greaterThan(0));
+        expect(local.isSynced, isFalse);
+        expect(
+          await LocalDB.getUnsyncedGpsPointsForSession(sessionId),
+          isNotEmpty,
+        );
+        await tap(find.text('Done'));
+        await tap(find.text('History'));
+        await until(
+          () => find
+              .byWidgetPredicate(
+                (widget) =>
+                    widget is KineticWorkoutHistoryCard &&
+                    widget.workout.id == sessionId,
+              )
+              .evaluate()
+              .isNotEmpty,
+          'Offline workout visible from Isar',
+        );
+        network.offline = false;
+        final scrollable = find
+            .descendant(
+              of: find.byType(RefreshIndicator),
+              matching: find.byType(Scrollable),
+            )
+            .first;
+        await tester.drag(scrollable, const Offset(0, 450));
+        await tester.pump(const Duration(milliseconds: 500));
+        await until(
+          () async => (await LocalDB.getSessionById(sessionId))!.isSynced,
+          'Pending workout retried after backend recovery',
+        );
+      }
+      final client = Supabase.instance.client;
+      await until(() async {
+        final rows = await client
+            .from('workout_sessions')
+            .select('id,distance_km,user_id')
+            .eq('id', sessionId);
+        // Postgres JSON float8 serialization can differ by a few ULPs.
+        // One nanometre in km avoids requiring identical decimal spellings.
+        return rows.length == 1 &&
+            rows.single['user_id'] == client.auth.currentUser!.id &&
+            ((rows.single['distance_km'] as num).toDouble() - local.distanceKm)
+                    .abs() <
+                1e-12;
+      }, 'Synchronized client ledger distance');
+      List<Map<String, dynamic>> raw = [];
+      await until(() async {
+        raw = await client
+            .from('raw_gps_points')
+            .select(
+              'timestamp,received_at,latitude,longitude,altitude,speed,'
+              'accuracy,heading,heading_accuracy,speed_accuracy,'
+              'altitude_accuracy,is_mocked,device_source',
+            )
+            .eq('workout_id', sessionId)
+            .order('timestamp', ascending: true);
+        return raw.length == localRaw.length;
+      }, 'All durable raw GPS points synchronized without duplicates');
+      expect(
+        raw.every((r) => r['received_at'] != null && r['is_mocked'] == true),
+        isTrue,
+      );
+      localRaw.sort((a, b) => a.timestamp.compareTo(b.timestamp));
+      for (var i = 0; i < raw.length; i++) {
+        final expected = LocalDB.rawGpsPointToPayload(localRaw[i]).toJson();
+        for (final key in raw[i].keys) {
+          if (key == 'timestamp' || key == 'received_at') {
+            expect(
+              DateTime.parse(raw[i][key] as String),
+              DateTime.parse(expected[key] as String),
+              reason: '$activity raw GPS $i $key',
+            );
+          } else if (expected[key] is num) {
+            // Float8 JSON serialization can differ by a few ULPs.
+            expect(
+              raw[i][key],
+              closeTo(expected[key] as num, 1e-12),
+              reason: '$activity raw GPS $i $key',
+            );
+          } else {
+            expect(
+              raw[i][key],
+              expected[key],
+              reason: '$activity raw GPS $i $key',
+            );
+          }
+        }
+      }
+      if (!offline) {
+        await tap(find.text('Done'));
+        await tap(find.text('History'));
+      }
+      final historyCard = find.byWidgetPredicate(
+        (widget) =>
+            widget is KineticWorkoutHistoryCard &&
+            widget.workout.id == sessionId,
+      );
+      await until(
+        () => historyCard.evaluate().isNotEmpty,
+        'Saved workout in history',
+      );
+      expect(
+        tester
+            .widget<KineticWorkoutHistoryCard>(historyCard)
+            .workout
+            .distanceKm,
+        closeTo(local.distanceKm, 1e-12),
+      );
+      Map<String, dynamic>? processed;
+      if (fieldDispatcher) {
+        await until(
+          () async {
+            final row = await client
+                .from('workout_sessions')
+                .select(
+                  'processing_status,metrics_version,achievement_eligibility_status,'
+                  'achievement_raw_revision,achievement_decided_revision',
+                )
+                .eq('id', sessionId)
+                .single();
+            if (row['processing_status'] != 'client_finalized' ||
+                row['achievement_eligibility_status'] == 'pending' ||
+                row['achievement_raw_revision'] !=
+                    row['achievement_decided_revision']) {
+              return false;
+            }
+            processed = row;
+            return true;
+          },
+          'Real cron and Edge Runtime finalized the synced workout',
+          timeout: const Duration(seconds: 100),
+        );
+        expect(
+          processed!['achievement_eligibility_status'],
+          isNot('valid'),
+          reason: 'Controlled mocked GPS is not valid physical credit',
+        );
+      }
+      binding.reportData = {
+        'scope':
+            '${Platform.operatingSystem} emulator/simulator high-contrast Flutter UI; controlled GPS; real Isar and isolated HTTP',
+        'distance_m': meters,
+        'activity': activity,
+        'backend_outage_tested': offline,
+        'blocked_backend_connections': network.blockedConnections,
+        'os_background_tested': background,
+        'steps': local.steps,
+        'raw_gps_rows': raw.length,
+        'live_local_remote_equal': true,
+        'history_opened': true,
+        'automatic_worker_result': ?processed,
+        'synthetic_workout_id': sessionId,
+      };
+    } finally {
+      listener?.close();
+      tester.binding.removeObserver(lifecycle);
+      HttpOverrides.global = previousHttp;
+      semantics.dispose();
+      tester.platformDispatcher.clearAccessibilityFeaturesTestValue();
+      gps.dispose();
+      GeolocatorPlatform.instance = previousGps;
+    }
+  }, timeout: const Timeout(Duration(minutes: 6)));
 }
 
 class _ControlledGps extends GeolocatorPlatform {
@@ -371,6 +408,8 @@ class _ControlledGps extends GeolocatorPlatform {
 }
 
 class _BackendOutage extends HttpOverrides {
+  _BackendOutage(this.port);
+  final int port;
   bool offline = false;
   int blockedConnections = 0;
 
@@ -380,7 +419,7 @@ class _BackendOutage extends HttpOverrides {
     // Do not reuse an idle TCP connection across the controlled outage.
     client.idleTimeout = Duration.zero;
     client.connectionFactory = (uri, proxyHost, proxyPort) {
-      if (offline && uri.host == '127.0.0.1' && uri.port == 56321) {
+      if (offline && uri.host == '127.0.0.1' && uri.port == this.port) {
         blockedConnections++;
         return Future.error(
           const SocketException('Controlled localhost backend outage'),
