@@ -57,3 +57,6 @@ PDF 59 pages, SHA-256 0eb69d603a5952b7c7166b3006949267fcd3411438c63a8dc5ccbcf232
 
 ## ERD and citation correction
 Final 66-page PDF: ef70a2b61e001b155c9db40815e50e40ea73eca63170da43e916524aa6621532. Viewed ERD pages 39–40, bibliography pages and appendix pages during iterations; repaired overlapping boxes, overly long table name and sparse Appendix D continuation. Final build has no overfull boxes; full manuscript visual acceptance not claimed.
+
+## One-page database checkpoint
+65-page PDF, SHA-256 24f04e08635f4549166a26a4429fe95a6a4bf18ec068ae922ad80180de8cf40b. Inspected page 39 at 2x render: heading, explanatory paragraph, key-level ERD and caption occupy one landscape page. All key labels and cardinalities readable at zoom; no visible overlaps or clipping. Scoped review only; full manuscript visual acceptance remains pending.

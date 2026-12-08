@@ -498,34 +498,23 @@ The native application uses Isar to store workout records and raw tracking obser
 
 Synchronization uploads the completed workout, synchronizes raw tracking data and requests deterministic processing and applicable route correction. A local record is marked synchronized only when the current stored snapshot still matches the uploaded snapshot. This condition prevents an older network response from replacing a newer local edit. Failed upload attempts leave records available for later retry. The architecture supports local-first completion after initialization; it does not imply that authentication or initial configuration can be completed without connectivity.
 
-\subsection{Database design}
-The remote relational design was checked against the deployed Supabase PostgreSQL catalog on 8 December 2026, using read-only queries of table definitions, primary keys, foreign keys and unique indexes. This inspection identifies 19 public base tables and the relevant \code{auth.users} identity. It is a deployed-schema snapshot, which may differ from the migration history. Figures~\ref{fig:ch3-erd}--\ref{fig:ch3-erd-legacy} separate the 18 declared foreign-key relationships into workout, account and legacy groups.
-
-The active workout schema (Figure~\ref{fig:ch3-erd}) associates each session with one authenticated user. Raw GPS points, future observations, step intervals, segment audits, processing jobs and logs reference the session. Insights reference both the session and its authenticated user. A processing log may additionally reference one job; deleting that job sets the nullable job reference to null, while the session reference remains required. The future-observation table has a composite primary key, and the segment audit has a unique session/segment pair. The partial unique job index limits simultaneous queued or running jobs of the same type per session. Unique raw sample and interval keys support idempotent insertion.
-
-\begin{figure}[htbp]
-\centering\input{figures/tikz/fig04_workout_erd}
-\caption{Deployed workout and processing relationships. PK, FK and UQ denote primary key, foreign key and uniqueness; a shared connector originates from the same parent key. Only selected columns are shown.}
+\clearpage
+\begin{landscape}
+\subsection{Database Design}
+\label{sec:physical-database}
+{\small
+Aetron stores workout records locally in Isar and synchronizes them to Supabase PostgreSQL. Figure~\ref{fig:ch3-erd} represents the deployed public schema verified on 8 December 2026: 19 tables and 18 foreign keys, with \code{auth.users} as the authentication identity. The central \code{workout_sessions} table owns observations, processing records and insights; account records reference the authenticated user. Legacy workouts retain a separate user relationship. Eight views and non-key attributes are documented in the companion schema catalog, not represented as foreign-key entities.
+\par}
+\begin{center}
+\resizebox{!}{10.6cm}{\input{figures/tikz/fig04_workout_erd}}
+\captionof{figure}[Entity-relationship diagram of the deployed database]{Entity-relationship diagram of the deployed database. PK = primary key (multiple PK fields form one composite key); FK = foreign key; UQ = unique; opt. = nullable. Multiplicities denote permitted related rows.}
 \label{fig:ch3-erd}
-\end{figure}
+\end{center}
+\end{landscape}
+\clearpage
 
-Account relationships (Figure~\ref{fig:ch3-erd-account}) use the authenticated user identifier. Unique user references permit at most one profile, goal record and recovery-email record per user. Recovery verification records permit multiple attempts. These are declared database cardinalities rather than assumptions about UI behavior.
-
-\begin{figure}[htbp]
-\centering\input{figures/tikz/fig08_account_erd}
-\caption{Deployed account and recovery relationships. Authentication identity is repeated from the workout diagram.}
-\label{fig:ch3-erd-account}
-\end{figure}
-
-The legacy tables (Figure~\ref{fig:ch3-erd-legacy}) retain a separate workout identifier. In the deployed schema, \code{public.users} has no declared foreign key to \code{auth.users}; \code{workouts.user_id} and \code{gps_tracks.workout_id} are nullable. No relationship between the two workout tables is inferred. The two remaining public tables, \code{api_rate_limits} and \code{spatial_ref_sys}, have no declared foreign keys in this catalog; the former uses a composite scope/key-hash primary key, and the latter stores spatial reference definitions. The complete catalog and relationship register are retained in the companion evidence records (Appendix~\ref{app:D-traceability}).
-
-\begin{figure}[htbp]
-\centering\input{figures/tikz/fig09_legacy_erd}
-\caption{Deployed legacy workout relationships. No foreign key connects this group to the active workout group.}
-\label{fig:ch3-erd-legacy}
-\end{figure}
-
-The local store uses a unique client session UUID in \code{LocalWorkout} and an indexed \code{sessionId} in \code{LocalGPSPoint}; this is an application-managed association, not a declared SQL foreign key. The local numeric identifiers are not remote workout identifiers. Summary data and route presentation are stored with the workout; raw observations retain capture metadata for synchronization. Figure~\ref{fig:ch3-sequence} shows the logical ordering of finalization and synchronization.
+\subsection{Local-to-remote Persistence}
+The local store uses a unique client session UUID in \code{LocalWorkout} and an indexed \code{sessionId} in \code{LocalGPSPoint}; this is an application-managed association, not a declared SQL foreign key. The local numeric identifiers are not remote workout identifiers. Summary data and route presentation are stored with the workout; raw observations retain capture metadata for synchronization. The session identifier connects the stored local snapshot with the remote session and observation records. Figure~\ref{fig:ch3-sequence} shows the logical ordering of finalization and synchronization.
 
 \begin{figure}[htbp]
 \centering\input{figures/tikz/fig05_record_sequence}

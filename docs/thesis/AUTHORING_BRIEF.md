@@ -10,7 +10,7 @@ Keep the November component report, corrected benchmark (`9c7800d2`) and quality
 
 Use `./build.sh release` to verify the historical evidence and compile the document. Consult the claim traceability matrix, pending-results register and ARPS quality gates for the current limits. Do not change digests, application source or physical-result status to obtain a passing report.
 
-The 84-page baseline is immutable in Git. Global editorial condensation is preserved in history; the current 66-page manuscript prioritizes Software Engineering design, mathematical verification and field assessment; final scientific acceptance and physical evaluation remain outstanding.
+The 84-page baseline is immutable in Git. Global editorial condensation is preserved in history; the current 65-page manuscript prioritizes Software Engineering design, mathematical verification and field assessment; final scientific acceptance and physical evaluation remain outstanding.
 
 The implementation verification includes 17 exact source excerpts and 11 passing deterministic Dart component tests at b30d0fa2. The final recording build and physical field validation remain pending.
 
@@ -20,3 +20,6 @@ The implementation verification includes 17 exact source excerpts and 11 passing
 - Project GitHub records are not scholarly literature. Keep the project evidence register in review/internal_evidence.bib and the claim map separately; never use its citations as external scientific support. Do not replace a measured Aetron result with a citation to a paper that did not report that result. The release validator rejects project URLs in references.bib.
 - ERDs of the deployed database require read-only catalog verification (PK/FK/unique/index constraints and nullability), not merely a migration file or similarly named IDs. Mark active and legacy tables separately; derive cardinalities from constraints. Do not invent FK edges or claim the migrations have all been deployed. Record the schema snapshot and query scope; do not export user rows or credentials.
 - Before committing, verify the original evidence link roster, numerical table values, citations, diagram semantics and readable PDF layout. A successful compilation alone is not full academic verification.
+
+## Database presentation constraint
+Keep the complete logical ERD and its explanatory text on one page. Show all deployed public base tables, primary/foreign keys and multiplicities, not every non-key attribute. Use the companion catalog/dictionary for physical details and views. Never expand this section into multi-page physical ERD plates without explicit owner approval.

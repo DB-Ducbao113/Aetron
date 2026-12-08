@@ -11,3 +11,6 @@ A published filter family does not establish that every implemented threshold or
 
 ## Verification boundary
 All 38 cited keys resolve; targeted source content and metadata rechecks are documented in CITATION_SOURCE_REVIEW.md. A full independent, claim-by-claim reading of all external references is not claimed. Historical evidence remains valid only for its pinned experiments. The final recording build and physical evaluation remain pending. These rules are now part of AUTHORING_BRIEF.md.
+
+## Error 4: excessive physical-schema detail
+The proposed 72-page draft added four physical ERD plates plus supporting text. This confused complete schema documentation with a concise academic ERD. Correction: one landscape page containing the complete relationship graph, key fields, cardinalities and a brief description. All non-key attributes, types and view metadata remain in companion records. Guard: preserve one-page Database Design unless the owner explicitly changes scope; inspect the rendered page, not only compilation results.

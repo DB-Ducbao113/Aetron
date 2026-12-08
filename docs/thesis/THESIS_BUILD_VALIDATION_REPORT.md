@@ -84,3 +84,6 @@ Release build PASS; PDF 66 pages, 5 chapters, 4 appendices, 6 figures, 16 tables
 
 ## ERD and citation correction
 Release PASS; 66 pages, 8 editable figures, 38 cited keys, 71 labels. All seven historical numerical table files unchanged; 45 original internal evidence links verified. No unresolved citations, references, overfull boxes, missing glyphs or project URLs in academic bibliography. PDF SHA-256 ef70a2b61e001b155c9db40815e50e40ea73eca63170da43e916524aa6621532. Scoped visual review of ERDs and bibliography; independent academic/physical review remains pending.
+
+## One-page database checkpoint
+Release PASS; 65 pages, six diagrams, four appendices, 38 external cited keys. Database artifact generator checks pass (19 public tables, 174 columns, 18 FKs, eight views and 88 view columns). The Database Design subsection and caption are confined to PDF page 39. No blank pages or overfull boxes. PDF SHA-256: 24f04e08635f4549166a26a4429fe95a6a4bf18ec068ae922ad80180de8cf40b. No new application or field tests.

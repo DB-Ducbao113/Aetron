@@ -1859,5 +1859,969 @@
       "definition": "PRIMARY KEY (id)"
     }
   ],
-  "scope": "Read-only deployed Supabase catalog inspection, 2026-12-08; public base tables and auth.users identity only; no application rows or credentials."
+  "scope": "Read-only linked Supabase catalog, 2026-12-08. Public base tables, unique indexes and PK/FK/UQ constraints, public views and their relation dependencies, auth.users.id identity only. Exact column/constraint/index roster rechecked against the deployed database; no row data or credentials.",
+  "relations": [
+    {
+      "columns": 4,
+      "foreign_keys": 0,
+      "kind": "r",
+      "schema_name": "public",
+      "table_name": "api_rate_limits"
+    },
+    {
+      "columns": 9,
+      "foreign_keys": 1,
+      "kind": "r",
+      "schema_name": "public",
+      "table_name": "gps_points"
+    },
+    {
+      "columns": 6,
+      "foreign_keys": 1,
+      "kind": "r",
+      "schema_name": "public",
+      "table_name": "gps_tracks"
+    },
+    {
+      "columns": 5,
+      "foreign_keys": 1,
+      "kind": "r",
+      "schema_name": "public",
+      "table_name": "raw_gps_future_observations"
+    },
+    {
+      "columns": 11,
+      "foreign_keys": 1,
+      "kind": "r",
+      "schema_name": "public",
+      "table_name": "raw_gps_points"
+    },
+    {
+      "columns": 7,
+      "foreign_keys": 1,
+      "kind": "r",
+      "schema_name": "public",
+      "table_name": "raw_step_intervals"
+    },
+    {
+      "columns": 8,
+      "foreign_keys": 1,
+      "kind": "r",
+      "schema_name": "public",
+      "table_name": "recovery_email_verifications"
+    },
+    {
+      "columns": 5,
+      "foreign_keys": 0,
+      "kind": "r",
+      "schema_name": "public",
+      "table_name": "spatial_ref_sys"
+    },
+    {
+      "columns": 6,
+      "foreign_keys": 1,
+      "kind": "r",
+      "schema_name": "public",
+      "table_name": "step_sessions"
+    },
+    {
+      "columns": 7,
+      "foreign_keys": 1,
+      "kind": "r",
+      "schema_name": "public",
+      "table_name": "user_goals"
+    },
+    {
+      "columns": 11,
+      "foreign_keys": 1,
+      "kind": "r",
+      "schema_name": "public",
+      "table_name": "user_profiles"
+    },
+    {
+      "columns": 6,
+      "foreign_keys": 1,
+      "kind": "r",
+      "schema_name": "public",
+      "table_name": "user_recovery_emails"
+    },
+    {
+      "columns": 7,
+      "foreign_keys": 0,
+      "kind": "r",
+      "schema_name": "public",
+      "table_name": "users"
+    },
+    {
+      "columns": 9,
+      "foreign_keys": 2,
+      "kind": "r",
+      "schema_name": "public",
+      "table_name": "workout_ai_insights"
+    },
+    {
+      "columns": 13,
+      "foreign_keys": 1,
+      "kind": "r",
+      "schema_name": "public",
+      "table_name": "workout_processing_jobs"
+    },
+    {
+      "columns": 9,
+      "foreign_keys": 2,
+      "kind": "r",
+      "schema_name": "public",
+      "table_name": "workout_processing_logs"
+    },
+    {
+      "columns": 15,
+      "foreign_keys": 1,
+      "kind": "r",
+      "schema_name": "public",
+      "table_name": "workout_segment_audits"
+    },
+    {
+      "columns": 26,
+      "foreign_keys": 1,
+      "kind": "r",
+      "schema_name": "public",
+      "table_name": "workout_sessions"
+    },
+    {
+      "columns": 10,
+      "foreign_keys": 1,
+      "kind": "r",
+      "schema_name": "public",
+      "table_name": "workouts"
+    },
+    {
+      "columns": 7,
+      "foreign_keys": 0,
+      "kind": "v",
+      "schema_name": "public",
+      "table_name": "geography_columns"
+    },
+    {
+      "columns": 7,
+      "foreign_keys": 0,
+      "kind": "v",
+      "schema_name": "public",
+      "table_name": "geometry_columns"
+    },
+    {
+      "columns": 13,
+      "foreign_keys": 0,
+      "kind": "v",
+      "schema_name": "public",
+      "table_name": "raw_gps_points_for_audit"
+    },
+    {
+      "columns": 9,
+      "foreign_keys": 0,
+      "kind": "v",
+      "schema_name": "public",
+      "table_name": "v_interrupted_workout_sessions"
+    },
+    {
+      "columns": 6,
+      "foreign_keys": 0,
+      "kind": "v",
+      "schema_name": "public",
+      "table_name": "v_monthly_sessions"
+    },
+    {
+      "columns": 7,
+      "foreign_keys": 0,
+      "kind": "v",
+      "schema_name": "public",
+      "table_name": "v_user_stats"
+    },
+    {
+      "columns": 6,
+      "foreign_keys": 0,
+      "kind": "v",
+      "schema_name": "public",
+      "table_name": "v_weekly_stats"
+    },
+    {
+      "columns": 33,
+      "foreign_keys": 0,
+      "kind": "v",
+      "schema_name": "public",
+      "table_name": "v_workout_processing_status"
+    }
+  ],
+  "view_columns": [
+    {
+      "column_name": "f_table_catalog",
+      "data_type": "name",
+      "is_nullable": "YES",
+      "ordinal_position": 1,
+      "table_name": "geography_columns",
+      "udt_name": "name"
+    },
+    {
+      "column_name": "f_table_schema",
+      "data_type": "name",
+      "is_nullable": "YES",
+      "ordinal_position": 2,
+      "table_name": "geography_columns",
+      "udt_name": "name"
+    },
+    {
+      "column_name": "f_table_name",
+      "data_type": "name",
+      "is_nullable": "YES",
+      "ordinal_position": 3,
+      "table_name": "geography_columns",
+      "udt_name": "name"
+    },
+    {
+      "column_name": "f_geography_column",
+      "data_type": "name",
+      "is_nullable": "YES",
+      "ordinal_position": 4,
+      "table_name": "geography_columns",
+      "udt_name": "name"
+    },
+    {
+      "column_name": "coord_dimension",
+      "data_type": "integer",
+      "is_nullable": "YES",
+      "ordinal_position": 5,
+      "table_name": "geography_columns",
+      "udt_name": "int4"
+    },
+    {
+      "column_name": "srid",
+      "data_type": "integer",
+      "is_nullable": "YES",
+      "ordinal_position": 6,
+      "table_name": "geography_columns",
+      "udt_name": "int4"
+    },
+    {
+      "column_name": "type",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 7,
+      "table_name": "geography_columns",
+      "udt_name": "text"
+    },
+    {
+      "column_name": "f_table_catalog",
+      "data_type": "character varying",
+      "is_nullable": "YES",
+      "ordinal_position": 1,
+      "table_name": "geometry_columns",
+      "udt_name": "varchar"
+    },
+    {
+      "column_name": "f_table_schema",
+      "data_type": "name",
+      "is_nullable": "YES",
+      "ordinal_position": 2,
+      "table_name": "geometry_columns",
+      "udt_name": "name"
+    },
+    {
+      "column_name": "f_table_name",
+      "data_type": "name",
+      "is_nullable": "YES",
+      "ordinal_position": 3,
+      "table_name": "geometry_columns",
+      "udt_name": "name"
+    },
+    {
+      "column_name": "f_geometry_column",
+      "data_type": "name",
+      "is_nullable": "YES",
+      "ordinal_position": 4,
+      "table_name": "geometry_columns",
+      "udt_name": "name"
+    },
+    {
+      "column_name": "coord_dimension",
+      "data_type": "integer",
+      "is_nullable": "YES",
+      "ordinal_position": 5,
+      "table_name": "geometry_columns",
+      "udt_name": "int4"
+    },
+    {
+      "column_name": "srid",
+      "data_type": "integer",
+      "is_nullable": "YES",
+      "ordinal_position": 6,
+      "table_name": "geometry_columns",
+      "udt_name": "int4"
+    },
+    {
+      "column_name": "type",
+      "data_type": "character varying",
+      "is_nullable": "YES",
+      "ordinal_position": 7,
+      "table_name": "geometry_columns",
+      "udt_name": "varchar"
+    },
+    {
+      "column_name": "id",
+      "data_type": "bigint",
+      "is_nullable": "YES",
+      "ordinal_position": 1,
+      "table_name": "raw_gps_points_for_audit",
+      "udt_name": "int8"
+    },
+    {
+      "column_name": "workout_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 2,
+      "table_name": "raw_gps_points_for_audit",
+      "udt_name": "uuid"
+    },
+    {
+      "column_name": "timestamp",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "ordinal_position": 3,
+      "table_name": "raw_gps_points_for_audit",
+      "udt_name": "timestamptz"
+    },
+    {
+      "column_name": "latitude",
+      "data_type": "double precision",
+      "is_nullable": "YES",
+      "ordinal_position": 4,
+      "table_name": "raw_gps_points_for_audit",
+      "udt_name": "float8"
+    },
+    {
+      "column_name": "longitude",
+      "data_type": "double precision",
+      "is_nullable": "YES",
+      "ordinal_position": 5,
+      "table_name": "raw_gps_points_for_audit",
+      "udt_name": "float8"
+    },
+    {
+      "column_name": "altitude",
+      "data_type": "double precision",
+      "is_nullable": "YES",
+      "ordinal_position": 6,
+      "table_name": "raw_gps_points_for_audit",
+      "udt_name": "float8"
+    },
+    {
+      "column_name": "speed",
+      "data_type": "double precision",
+      "is_nullable": "YES",
+      "ordinal_position": 7,
+      "table_name": "raw_gps_points_for_audit",
+      "udt_name": "float8"
+    },
+    {
+      "column_name": "accuracy",
+      "data_type": "double precision",
+      "is_nullable": "YES",
+      "ordinal_position": 8,
+      "table_name": "raw_gps_points_for_audit",
+      "udt_name": "float8"
+    },
+    {
+      "column_name": "heading",
+      "data_type": "double precision",
+      "is_nullable": "YES",
+      "ordinal_position": 9,
+      "table_name": "raw_gps_points_for_audit",
+      "udt_name": "float8"
+    },
+    {
+      "column_name": "device_source",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 10,
+      "table_name": "raw_gps_points_for_audit",
+      "udt_name": "text"
+    },
+    {
+      "column_name": "ingested_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "ordinal_position": 11,
+      "table_name": "raw_gps_points_for_audit",
+      "udt_name": "timestamptz"
+    },
+    {
+      "column_name": "has_future_at_receipt",
+      "data_type": "boolean",
+      "is_nullable": "YES",
+      "ordinal_position": 12,
+      "table_name": "raw_gps_points_for_audit",
+      "udt_name": "bool"
+    },
+    {
+      "column_name": "has_future_recovery_at_receipt",
+      "data_type": "boolean",
+      "is_nullable": "YES",
+      "ordinal_position": 13,
+      "table_name": "raw_gps_points_for_audit",
+      "udt_name": "bool"
+    },
+    {
+      "column_name": "workout_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 1,
+      "table_name": "v_interrupted_workout_sessions",
+      "udt_name": "uuid"
+    },
+    {
+      "column_name": "user_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 2,
+      "table_name": "v_interrupted_workout_sessions",
+      "udt_name": "uuid"
+    },
+    {
+      "column_name": "activity_type",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 3,
+      "table_name": "v_interrupted_workout_sessions",
+      "udt_name": "text"
+    },
+    {
+      "column_name": "mode",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 4,
+      "table_name": "v_interrupted_workout_sessions",
+      "udt_name": "text"
+    },
+    {
+      "column_name": "started_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "ordinal_position": 5,
+      "table_name": "v_interrupted_workout_sessions",
+      "udt_name": "timestamptz"
+    },
+    {
+      "column_name": "last_activity_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "ordinal_position": 6,
+      "table_name": "v_interrupted_workout_sessions",
+      "udt_name": "timestamptz"
+    },
+    {
+      "column_name": "raw_gps_points",
+      "data_type": "bigint",
+      "is_nullable": "YES",
+      "ordinal_position": 7,
+      "table_name": "v_interrupted_workout_sessions",
+      "udt_name": "int8"
+    },
+    {
+      "column_name": "raw_step_intervals",
+      "data_type": "bigint",
+      "is_nullable": "YES",
+      "ordinal_position": 8,
+      "table_name": "v_interrupted_workout_sessions",
+      "udt_name": "int8"
+    },
+    {
+      "column_name": "recovery_state",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 9,
+      "table_name": "v_interrupted_workout_sessions",
+      "udt_name": "text"
+    },
+    {
+      "column_name": "user_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 1,
+      "table_name": "v_monthly_sessions",
+      "udt_name": "uuid"
+    },
+    {
+      "column_name": "month",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "ordinal_position": 2,
+      "table_name": "v_monthly_sessions",
+      "udt_name": "timestamptz"
+    },
+    {
+      "column_name": "sessions",
+      "data_type": "bigint",
+      "is_nullable": "YES",
+      "ordinal_position": 3,
+      "table_name": "v_monthly_sessions",
+      "udt_name": "int8"
+    },
+    {
+      "column_name": "distance_km",
+      "data_type": "double precision",
+      "is_nullable": "YES",
+      "ordinal_position": 4,
+      "table_name": "v_monthly_sessions",
+      "udt_name": "float8"
+    },
+    {
+      "column_name": "calories",
+      "data_type": "double precision",
+      "is_nullable": "YES",
+      "ordinal_position": 5,
+      "table_name": "v_monthly_sessions",
+      "udt_name": "float8"
+    },
+    {
+      "column_name": "duration_sec",
+      "data_type": "bigint",
+      "is_nullable": "YES",
+      "ordinal_position": 6,
+      "table_name": "v_monthly_sessions",
+      "udt_name": "int8"
+    },
+    {
+      "column_name": "user_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 1,
+      "table_name": "v_user_stats",
+      "udt_name": "uuid"
+    },
+    {
+      "column_name": "total_sessions",
+      "data_type": "bigint",
+      "is_nullable": "YES",
+      "ordinal_position": 2,
+      "table_name": "v_user_stats",
+      "udt_name": "int8"
+    },
+    {
+      "column_name": "total_duration_sec",
+      "data_type": "bigint",
+      "is_nullable": "YES",
+      "ordinal_position": 3,
+      "table_name": "v_user_stats",
+      "udt_name": "int8"
+    },
+    {
+      "column_name": "total_distance_km",
+      "data_type": "double precision",
+      "is_nullable": "YES",
+      "ordinal_position": 4,
+      "table_name": "v_user_stats",
+      "udt_name": "float8"
+    },
+    {
+      "column_name": "total_calories_kcal",
+      "data_type": "double precision",
+      "is_nullable": "YES",
+      "ordinal_position": 5,
+      "table_name": "v_user_stats",
+      "udt_name": "float8"
+    },
+    {
+      "column_name": "total_steps",
+      "data_type": "bigint",
+      "is_nullable": "YES",
+      "ordinal_position": 6,
+      "table_name": "v_user_stats",
+      "udt_name": "int8"
+    },
+    {
+      "column_name": "overall_avg_speed_kmh",
+      "data_type": "double precision",
+      "is_nullable": "YES",
+      "ordinal_position": 7,
+      "table_name": "v_user_stats",
+      "udt_name": "float8"
+    },
+    {
+      "column_name": "user_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 1,
+      "table_name": "v_weekly_stats",
+      "udt_name": "uuid"
+    },
+    {
+      "column_name": "sessions_this_week",
+      "data_type": "bigint",
+      "is_nullable": "YES",
+      "ordinal_position": 2,
+      "table_name": "v_weekly_stats",
+      "udt_name": "int8"
+    },
+    {
+      "column_name": "duration_sec_week",
+      "data_type": "bigint",
+      "is_nullable": "YES",
+      "ordinal_position": 3,
+      "table_name": "v_weekly_stats",
+      "udt_name": "int8"
+    },
+    {
+      "column_name": "distance_km_week",
+      "data_type": "double precision",
+      "is_nullable": "YES",
+      "ordinal_position": 4,
+      "table_name": "v_weekly_stats",
+      "udt_name": "float8"
+    },
+    {
+      "column_name": "calories_week",
+      "data_type": "double precision",
+      "is_nullable": "YES",
+      "ordinal_position": 5,
+      "table_name": "v_weekly_stats",
+      "udt_name": "float8"
+    },
+    {
+      "column_name": "steps_week",
+      "data_type": "bigint",
+      "is_nullable": "YES",
+      "ordinal_position": 6,
+      "table_name": "v_weekly_stats",
+      "udt_name": "int8"
+    },
+    {
+      "column_name": "workout_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 1,
+      "table_name": "v_workout_processing_status",
+      "udt_name": "uuid"
+    },
+    {
+      "column_name": "user_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 2,
+      "table_name": "v_workout_processing_status",
+      "udt_name": "uuid"
+    },
+    {
+      "column_name": "activity_type",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 3,
+      "table_name": "v_workout_processing_status",
+      "udt_name": "text"
+    },
+    {
+      "column_name": "mode",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 4,
+      "table_name": "v_workout_processing_status",
+      "udt_name": "text"
+    },
+    {
+      "column_name": "started_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "ordinal_position": 5,
+      "table_name": "v_workout_processing_status",
+      "udt_name": "timestamptz"
+    },
+    {
+      "column_name": "ended_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "ordinal_position": 6,
+      "table_name": "v_workout_processing_status",
+      "udt_name": "timestamptz"
+    },
+    {
+      "column_name": "processing_status",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 7,
+      "table_name": "v_workout_processing_status",
+      "udt_name": "text"
+    },
+    {
+      "column_name": "metrics_version",
+      "data_type": "integer",
+      "is_nullable": "YES",
+      "ordinal_position": 8,
+      "table_name": "v_workout_processing_status",
+      "udt_name": "int4"
+    },
+    {
+      "column_name": "data_quality_score",
+      "data_type": "numeric",
+      "is_nullable": "YES",
+      "ordinal_position": 9,
+      "table_name": "v_workout_processing_status",
+      "udt_name": "numeric"
+    },
+    {
+      "column_name": "route_match_status",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 10,
+      "table_name": "v_workout_processing_status",
+      "udt_name": "text"
+    },
+    {
+      "column_name": "route_match_confidence",
+      "data_type": "double precision",
+      "is_nullable": "YES",
+      "ordinal_position": 11,
+      "table_name": "v_workout_processing_status",
+      "udt_name": "float8"
+    },
+    {
+      "column_name": "route_distance_source",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 12,
+      "table_name": "v_workout_processing_status",
+      "udt_name": "text"
+    },
+    {
+      "column_name": "raw_gps_point_count",
+      "data_type": "integer",
+      "is_nullable": "YES",
+      "ordinal_position": 13,
+      "table_name": "v_workout_processing_status",
+      "udt_name": "int4"
+    },
+    {
+      "column_name": "raw_step_interval_count",
+      "data_type": "integer",
+      "is_nullable": "YES",
+      "ordinal_position": 14,
+      "table_name": "v_workout_processing_status",
+      "udt_name": "int4"
+    },
+    {
+      "column_name": "queued_job_count",
+      "data_type": "integer",
+      "is_nullable": "YES",
+      "ordinal_position": 15,
+      "table_name": "v_workout_processing_status",
+      "udt_name": "int4"
+    },
+    {
+      "column_name": "running_job_count",
+      "data_type": "integer",
+      "is_nullable": "YES",
+      "ordinal_position": 16,
+      "table_name": "v_workout_processing_status",
+      "udt_name": "int4"
+    },
+    {
+      "column_name": "failed_job_count",
+      "data_type": "integer",
+      "is_nullable": "YES",
+      "ordinal_position": 17,
+      "table_name": "v_workout_processing_status",
+      "udt_name": "int4"
+    },
+    {
+      "column_name": "deterministic_job_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 18,
+      "table_name": "v_workout_processing_status",
+      "udt_name": "uuid"
+    },
+    {
+      "column_name": "deterministic_job_status",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 19,
+      "table_name": "v_workout_processing_status",
+      "udt_name": "text"
+    },
+    {
+      "column_name": "deterministic_attempt_count",
+      "data_type": "integer",
+      "is_nullable": "YES",
+      "ordinal_position": 20,
+      "table_name": "v_workout_processing_status",
+      "udt_name": "int4"
+    },
+    {
+      "column_name": "deterministic_started_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "ordinal_position": 21,
+      "table_name": "v_workout_processing_status",
+      "udt_name": "timestamptz"
+    },
+    {
+      "column_name": "deterministic_finished_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "ordinal_position": 22,
+      "table_name": "v_workout_processing_status",
+      "udt_name": "timestamptz"
+    },
+    {
+      "column_name": "deterministic_error_message",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 23,
+      "table_name": "v_workout_processing_status",
+      "udt_name": "text"
+    },
+    {
+      "column_name": "route_job_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 24,
+      "table_name": "v_workout_processing_status",
+      "udt_name": "uuid"
+    },
+    {
+      "column_name": "route_job_status",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 25,
+      "table_name": "v_workout_processing_status",
+      "udt_name": "text"
+    },
+    {
+      "column_name": "route_attempt_count",
+      "data_type": "integer",
+      "is_nullable": "YES",
+      "ordinal_position": 26,
+      "table_name": "v_workout_processing_status",
+      "udt_name": "int4"
+    },
+    {
+      "column_name": "route_started_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "ordinal_position": 27,
+      "table_name": "v_workout_processing_status",
+      "udt_name": "timestamptz"
+    },
+    {
+      "column_name": "route_finished_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "ordinal_position": 28,
+      "table_name": "v_workout_processing_status",
+      "udt_name": "timestamptz"
+    },
+    {
+      "column_name": "route_error_message",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 29,
+      "table_name": "v_workout_processing_status",
+      "udt_name": "text"
+    },
+    {
+      "column_name": "latest_log_level",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 30,
+      "table_name": "v_workout_processing_status",
+      "udt_name": "text"
+    },
+    {
+      "column_name": "latest_log_event_type",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 31,
+      "table_name": "v_workout_processing_status",
+      "udt_name": "text"
+    },
+    {
+      "column_name": "latest_log_message",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 32,
+      "table_name": "v_workout_processing_status",
+      "udt_name": "text"
+    },
+    {
+      "column_name": "latest_log_created_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "ordinal_position": 33,
+      "table_name": "v_workout_processing_status",
+      "udt_name": "timestamptz"
+    }
+  ],
+  "view_dependencies": [
+    {
+      "dependency_name": "raw_gps_future_observations",
+      "dependency_schema": "public",
+      "view_name": "raw_gps_points_for_audit"
+    },
+    {
+      "dependency_name": "raw_gps_points",
+      "dependency_schema": "public",
+      "view_name": "raw_gps_points_for_audit"
+    },
+    {
+      "dependency_name": "raw_gps_points",
+      "dependency_schema": "public",
+      "view_name": "v_interrupted_workout_sessions"
+    },
+    {
+      "dependency_name": "raw_step_intervals",
+      "dependency_schema": "public",
+      "view_name": "v_interrupted_workout_sessions"
+    },
+    {
+      "dependency_name": "workout_sessions",
+      "dependency_schema": "public",
+      "view_name": "v_interrupted_workout_sessions"
+    },
+    {
+      "dependency_name": "workout_sessions",
+      "dependency_schema": "public",
+      "view_name": "v_monthly_sessions"
+    },
+    {
+      "dependency_name": "workout_sessions",
+      "dependency_schema": "public",
+      "view_name": "v_user_stats"
+    },
+    {
+      "dependency_name": "workout_sessions",
+      "dependency_schema": "public",
+      "view_name": "v_weekly_stats"
+    },
+    {
+      "dependency_name": "raw_gps_points",
+      "dependency_schema": "public",
+      "view_name": "v_workout_processing_status"
+    },
+    {
+      "dependency_name": "raw_step_intervals",
+      "dependency_schema": "public",
+      "view_name": "v_workout_processing_status"
+    },
+    {
+      "dependency_name": "workout_processing_jobs",
+      "dependency_schema": "public",
+      "view_name": "v_workout_processing_status"
+    },
+    {
+      "dependency_name": "workout_processing_logs",
+      "dependency_schema": "public",
+      "view_name": "v_workout_processing_status"
+    },
+    {
+      "dependency_name": "workout_sessions",
+      "dependency_schema": "public",
+      "view_name": "v_workout_processing_status"
+    }
+  ]
 }

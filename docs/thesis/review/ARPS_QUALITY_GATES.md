@@ -51,3 +51,6 @@ Eleven deterministic Dart tests PASS at the inspected design revision, 17 excerp
 
 ## ERD and citation correction
 38 external cited keys resolve; internal evidence links remain 45/45. G2 still partial for full claim-level scientific verification; G5 scoped ERD correction verified against live catalog; G8 scoped review of changed pages, not whole-document acceptance. G3/RQ5 physical validation pending.
+
+## One-page database checkpoint
+Database catalog correspondence and generated artifact checks PASS. Rendered page 39 inspected; G8 remains scoped, not whole-PDF acceptance. Physical evaluation and full scientific claim review remain pending.

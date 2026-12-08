@@ -44,3 +44,6 @@ The 66-page manuscript replaces four isolated snippets with 17 contiguous verifi
 
 ## Deployed ERD and citation correction
 At owner review, 18 actual foreign keys were verified using the linked deployed Supabase catalog; three ERDs replace the earlier partial measurement view. Move 45 original internal evidence records to a separate register (20 formerly cited keys); cite original dataset and scholarly sources, retain DOI access, and enforce no Aetron project links in external References. 66 pages, eight diagrams, 38 external cited keys. No data/schema or application changes.
+
+## One-page Database Design
+Condensed the uncommitted 72-page physical-schema draft to 65 pages. Figure 3.4 and its explanation occupy PDF page 39; all 19 public tables and 18 FK relationships preserved. Four physical plates and proposed Appendix E removed. Full schema dictionary and view metadata retained outside the printed manuscript. Academic bibliography, equations, 17 code listings, historical tables and test evidence unchanged.

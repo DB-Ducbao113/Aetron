@@ -1,0 +1,264 @@
+schema,relation,kind,ordinal,column,data_type,nullable,key_flags,references,unique_index_note
+auth,users,auth_identity,2,id,uuid,NO,P,,
+public,api_rate_limits,table,1,scope,text,NO,P,,See catalog indexes
+public,api_rate_limits,table,2,key_hash,text,NO,P,,See catalog indexes
+public,api_rate_limits,table,3,window_started_at,timestamp with time zone,NO,,,See catalog indexes
+public,api_rate_limits,table,4,request_count,integer,NO,,,See catalog indexes
+public,gps_points,table,1,id,bigint,NO,P,,See catalog indexes
+public,gps_points,table,2,workout_id,uuid,NO,F,public.workouts.id,See catalog indexes
+public,gps_points,table,3,timestamp,timestamp with time zone,NO,,,See catalog indexes
+public,gps_points,table,4,location,"geography(Point,4326)",NO,,,See catalog indexes
+public,gps_points,table,5,altitude,double precision,YES,,,See catalog indexes
+public,gps_points,table,6,speed,double precision,YES,,,See catalog indexes
+public,gps_points,table,7,accuracy,double precision,YES,,,See catalog indexes
+public,gps_points,table,8,heading,double precision,YES,,,See catalog indexes
+public,gps_points,table,9,created_at,timestamp with time zone,YES,,,See catalog indexes
+public,gps_tracks,table,1,id,uuid,NO,P,,See catalog indexes
+public,gps_tracks,table,2,workout_id,uuid,YES,F,public.workouts.id,See catalog indexes
+public,gps_tracks,table,3,latitude,double precision,NO,,,See catalog indexes
+public,gps_tracks,table,4,longitude,double precision,NO,,,See catalog indexes
+public,gps_tracks,table,5,recorded_at,timestamp without time zone,NO,,,See catalog indexes
+public,gps_tracks,table,6,created_at,timestamp without time zone,YES,,,See catalog indexes
+public,raw_gps_future_observations,table,1,workout_id,uuid,NO,PF,public.workout_sessions.id,See catalog indexes
+public,raw_gps_future_observations,table,2,timestamp,timestamp with time zone,NO,P,,See catalog indexes
+public,raw_gps_future_observations,table,3,latitude,double precision,NO,P,,See catalog indexes
+public,raw_gps_future_observations,table,4,longitude,double precision,NO,P,,See catalog indexes
+public,raw_gps_future_observations,table,5,is_recovery,boolean,NO,P,,See catalog indexes
+public,raw_gps_points,table,1,id,bigint,NO,P,,See catalog indexes
+public,raw_gps_points,table,2,workout_id,uuid,NO,F,public.workout_sessions.id,See catalog indexes
+public,raw_gps_points,table,3,timestamp,timestamp with time zone,NO,,,See catalog indexes
+public,raw_gps_points,table,4,latitude,double precision,NO,,,See catalog indexes
+public,raw_gps_points,table,5,longitude,double precision,NO,,,See catalog indexes
+public,raw_gps_points,table,6,altitude,double precision,YES,,,See catalog indexes
+public,raw_gps_points,table,7,speed,double precision,YES,,,See catalog indexes
+public,raw_gps_points,table,8,accuracy,double precision,YES,,,See catalog indexes
+public,raw_gps_points,table,9,heading,double precision,YES,,,See catalog indexes
+public,raw_gps_points,table,10,device_source,text,YES,,,See catalog indexes
+public,raw_gps_points,table,11,ingested_at,timestamp with time zone,NO,,,See catalog indexes
+public,raw_step_intervals,table,1,id,bigint,NO,P,,See catalog indexes
+public,raw_step_intervals,table,2,workout_id,uuid,NO,F,public.workout_sessions.id,See catalog indexes
+public,raw_step_intervals,table,3,interval_start,timestamp with time zone,NO,,,See catalog indexes
+public,raw_step_intervals,table,4,interval_end,timestamp with time zone,NO,,,See catalog indexes
+public,raw_step_intervals,table,5,steps_count,integer,NO,,,See catalog indexes
+public,raw_step_intervals,table,6,device_source,text,YES,,,See catalog indexes
+public,raw_step_intervals,table,7,ingested_at,timestamp with time zone,NO,,,See catalog indexes
+public,recovery_email_verifications,table,1,id,uuid,NO,P,,See catalog indexes
+public,recovery_email_verifications,table,2,user_id,uuid,NO,F,auth.users.id,See catalog indexes
+public,recovery_email_verifications,table,3,recovery_email,text,NO,,,See catalog indexes
+public,recovery_email_verifications,table,4,code_hash,text,NO,,,See catalog indexes
+public,recovery_email_verifications,table,5,expires_at,timestamp with time zone,NO,,,See catalog indexes
+public,recovery_email_verifications,table,6,consumed_at,timestamp with time zone,YES,,,See catalog indexes
+public,recovery_email_verifications,table,7,attempt_count,integer,NO,,,See catalog indexes
+public,recovery_email_verifications,table,8,created_at,timestamp with time zone,NO,,,See catalog indexes
+public,spatial_ref_sys,table,1,srid,integer,NO,P,,See catalog indexes
+public,spatial_ref_sys,table,2,auth_name,character varying(256),YES,,,See catalog indexes
+public,spatial_ref_sys,table,3,auth_srid,integer,YES,,,See catalog indexes
+public,spatial_ref_sys,table,4,srtext,character varying(2048),YES,,,See catalog indexes
+public,spatial_ref_sys,table,5,proj4text,character varying(2048),YES,,,See catalog indexes
+public,step_sessions,table,1,id,bigint,NO,P,,See catalog indexes
+public,step_sessions,table,2,workout_id,uuid,NO,F,public.workouts.id,See catalog indexes
+public,step_sessions,table,3,interval_start,timestamp with time zone,NO,,,See catalog indexes
+public,step_sessions,table,4,interval_end,timestamp with time zone,NO,,,See catalog indexes
+public,step_sessions,table,5,steps_count,integer,NO,,,See catalog indexes
+public,step_sessions,table,6,created_at,timestamp with time zone,YES,,,See catalog indexes
+public,user_goals,table,1,id,uuid,NO,P,,See catalog indexes
+public,user_goals,table,2,user_id,uuid,NO,FU,auth.users.id,See catalog indexes
+public,user_goals,table,3,goal_type,text,NO,,,See catalog indexes
+public,user_goals,table,4,target_value,"numeric(10,2)",NO,,,See catalog indexes
+public,user_goals,table,5,period,text,NO,,,See catalog indexes
+public,user_goals,table,6,created_at,timestamp with time zone,NO,,,See catalog indexes
+public,user_goals,table,7,updated_at,timestamp with time zone,NO,,,See catalog indexes
+public,user_profiles,table,1,id,uuid,NO,P,,See catalog indexes
+public,user_profiles,table,2,user_id,uuid,NO,FU,auth.users.id,See catalog indexes
+public,user_profiles,table,3,weight_kg,"numeric(5,2)",NO,,,See catalog indexes
+public,user_profiles,table,4,height_m,"numeric(4,2)",NO,,,See catalog indexes
+public,user_profiles,table,5,age,integer,NO,,,See catalog indexes
+public,user_profiles,table,6,gender,character varying(10),NO,,,See catalog indexes
+public,user_profiles,table,7,created_at,timestamp with time zone,NO,,,See catalog indexes
+public,user_profiles,table,8,updated_at,timestamp with time zone,NO,,,See catalog indexes
+public,user_profiles,table,9,avatar_url,text,YES,,,See catalog indexes
+public,user_profiles,table,10,height_cm,"numeric(5,1)",YES,,,See catalog indexes
+public,user_profiles,table,11,date_of_birth,date,YES,,,See catalog indexes
+public,user_recovery_emails,table,1,id,uuid,NO,P,,See catalog indexes
+public,user_recovery_emails,table,2,user_id,uuid,NO,FU,auth.users.id,See catalog indexes
+public,user_recovery_emails,table,3,recovery_email,text,NO,,,See catalog indexes
+public,user_recovery_emails,table,4,verified_at,timestamp with time zone,YES,,,See catalog indexes
+public,user_recovery_emails,table,5,created_at,timestamp with time zone,NO,,,See catalog indexes
+public,user_recovery_emails,table,6,updated_at,timestamp with time zone,NO,,,See catalog indexes
+public,users,table,1,id,uuid,NO,P,,See catalog indexes
+public,users,table,2,name,text,YES,,,See catalog indexes
+public,users,table,3,gender,text,YES,,,See catalog indexes
+public,users,table,4,age,integer,YES,,,See catalog indexes
+public,users,table,5,weight_kg,numeric,YES,,,See catalog indexes
+public,users,table,6,height_cm,numeric,YES,,,See catalog indexes
+public,users,table,7,created_at,timestamp without time zone,YES,,,See catalog indexes
+public,workout_ai_insights,table,1,id,uuid,NO,P,,See catalog indexes
+public,workout_ai_insights,table,2,workout_id,uuid,NO,F,public.workout_sessions.id,See catalog indexes
+public,workout_ai_insights,table,3,user_id,uuid,NO,F,auth.users.id,See catalog indexes
+public,workout_ai_insights,table,4,source,text,NO,,,See catalog indexes
+public,workout_ai_insights,table,5,confidence,"numeric(3,2)",NO,,,See catalog indexes
+public,workout_ai_insights,table,6,insight_json,jsonb,NO,,,See catalog indexes
+public,workout_ai_insights,table,7,payload_hash,text,NO,,,See catalog indexes
+public,workout_ai_insights,table,8,fallback_reason,text,YES,,,See catalog indexes
+public,workout_ai_insights,table,9,created_at,timestamp with time zone,NO,,,See catalog indexes
+public,workout_processing_jobs,table,1,id,uuid,NO,P,,See catalog indexes
+public,workout_processing_jobs,table,2,workout_id,uuid,NO,F,public.workout_sessions.id,See catalog indexes
+public,workout_processing_jobs,table,3,job_type,text,NO,,,See catalog indexes
+public,workout_processing_jobs,table,4,status,text,NO,,,See catalog indexes
+public,workout_processing_jobs,table,5,attempt_count,integer,NO,,,See catalog indexes
+public,workout_processing_jobs,table,6,started_at,timestamp with time zone,YES,,,See catalog indexes
+public,workout_processing_jobs,table,7,finished_at,timestamp with time zone,YES,,,See catalog indexes
+public,workout_processing_jobs,table,8,error_message,text,YES,,,See catalog indexes
+public,workout_processing_jobs,table,9,created_at,timestamp with time zone,NO,,,See catalog indexes
+public,workout_processing_jobs,table,10,dispatch_attempt_count,integer,NO,,,See catalog indexes
+public,workout_processing_jobs,table,11,dispatch_after,timestamp with time zone,NO,,,See catalog indexes
+public,workout_processing_jobs,table,12,last_dispatch_request_id,bigint,YES,,,See catalog indexes
+public,workout_processing_jobs,table,13,dispatch_nonce,uuid,YES,,,See catalog indexes
+public,workout_processing_logs,table,1,id,bigint,NO,P,,See catalog indexes
+public,workout_processing_logs,table,2,workout_id,uuid,NO,F,public.workout_sessions.id,See catalog indexes
+public,workout_processing_logs,table,3,job_id,uuid,YES,F,public.workout_processing_jobs.id,See catalog indexes
+public,workout_processing_logs,table,4,log_level,text,NO,,,See catalog indexes
+public,workout_processing_logs,table,5,event_type,text,NO,,,See catalog indexes
+public,workout_processing_logs,table,6,message,text,NO,,,See catalog indexes
+public,workout_processing_logs,table,7,payload,jsonb,NO,,,See catalog indexes
+public,workout_processing_logs,table,8,created_at,timestamp with time zone,NO,,,See catalog indexes
+public,workout_processing_logs,table,9,source,text,NO,,,See catalog indexes
+public,workout_segment_audits,table,1,id,bigint,NO,P,,See catalog indexes
+public,workout_segment_audits,table,2,workout_id,uuid,NO,F,public.workout_sessions.id,See catalog indexes
+public,workout_segment_audits,table,3,segment_index,integer,NO,,,See catalog indexes
+public,workout_segment_audits,table,4,started_at,timestamp with time zone,NO,,,See catalog indexes
+public,workout_segment_audits,table,5,ended_at,timestamp with time zone,NO,,,See catalog indexes
+public,workout_segment_audits,table,6,duration_sec,integer,NO,,,See catalog indexes
+public,workout_segment_audits,table,7,distance_m,double precision,NO,,,See catalog indexes
+public,workout_segment_audits,table,8,pace_sec_per_km,double precision,YES,,,See catalog indexes
+public,workout_segment_audits,table,9,avg_speed_kmh,double precision,NO,,,See catalog indexes
+public,workout_segment_audits,table,10,max_speed_kmh,double precision,NO,,,See catalog indexes
+public,workout_segment_audits,table,11,avg_accuracy_m,double precision,YES,,,See catalog indexes
+public,workout_segment_audits,table,12,status,text,NO,,,See catalog indexes
+public,workout_segment_audits,table,13,reason,text,NO,,,See catalog indexes
+public,workout_segment_audits,table,14,features,jsonb,NO,,,See catalog indexes
+public,workout_segment_audits,table,15,created_at,timestamp with time zone,NO,,,See catalog indexes
+public,workout_sessions,table,1,id,uuid,NO,P,,See catalog indexes
+public,workout_sessions,table,2,user_id,uuid,NO,F,auth.users.id,See catalog indexes
+public,workout_sessions,table,3,activity_type,text,NO,,,See catalog indexes
+public,workout_sessions,table,4,started_at,timestamp with time zone,NO,,,See catalog indexes
+public,workout_sessions,table,5,ended_at,timestamp with time zone,YES,,,See catalog indexes
+public,workout_sessions,table,6,duration_sec,integer,NO,,,See catalog indexes
+public,workout_sessions,table,7,distance_km,double precision,NO,,,See catalog indexes
+public,workout_sessions,table,8,steps,integer,NO,,,See catalog indexes
+public,workout_sessions,table,9,avg_speed_kmh,double precision,NO,,,See catalog indexes
+public,workout_sessions,table,10,calories_kcal,double precision,NO,,,See catalog indexes
+public,workout_sessions,table,11,mode,text,YES,,,See catalog indexes
+public,workout_sessions,table,12,created_at,timestamp with time zone,NO,,,See catalog indexes
+public,workout_sessions,table,13,lap_splits,jsonb,NO,,,See catalog indexes
+public,workout_sessions,table,14,moving_time_sec,integer,NO,,,See catalog indexes
+public,workout_sessions,table,15,processing_status,text,NO,,,See catalog indexes
+public,workout_sessions,table,16,data_quality_score,"numeric(5,2)",YES,,,See catalog indexes
+public,workout_sessions,table,17,metrics_version,integer,NO,,,See catalog indexes
+public,workout_sessions,table,18,filtered_route_json,jsonb,NO,,,See catalog indexes
+public,workout_sessions,table,19,matched_route_json,jsonb,NO,,,See catalog indexes
+public,workout_sessions,table,20,route_match_status,text,NO,,,See catalog indexes
+public,workout_sessions,table,21,route_match_confidence,double precision,YES,,,See catalog indexes
+public,workout_sessions,table,22,route_distance_source,text,NO,,,See catalog indexes
+public,workout_sessions,table,23,matched_distance_km,double precision,YES,,,See catalog indexes
+public,workout_sessions,table,24,route_match_metrics_json,jsonb,NO,,,See catalog indexes
+public,workout_sessions,table,25,updated_at,timestamp with time zone,NO,,,See catalog indexes
+public,workout_sessions,table,26,client_research_result_json,jsonb,YES,,,See catalog indexes
+public,workouts,table,1,id,uuid,NO,P,,See catalog indexes
+public,workouts,table,2,user_id,uuid,YES,F,public.users.id,See catalog indexes
+public,workouts,table,3,activity_type,text,NO,,,See catalog indexes
+public,workouts,table,4,started_at,timestamp without time zone,NO,,,See catalog indexes
+public,workouts,table,5,ended_at,timestamp without time zone,YES,,,See catalog indexes
+public,workouts,table,6,distance_km,numeric,YES,,,See catalog indexes
+public,workouts,table,7,duration_min,numeric,YES,,,See catalog indexes
+public,workouts,table,8,avg_speed_kmh,numeric,YES,,,See catalog indexes
+public,workouts,table,9,calories,numeric,YES,,,See catalog indexes
+public,workouts,table,10,created_at,timestamp without time zone,YES,,,See catalog indexes
+public,geography_columns,view,1,f_table_catalog,name,YES,,,
+public,geography_columns,view,2,f_table_schema,name,YES,,,
+public,geography_columns,view,3,f_table_name,name,YES,,,
+public,geography_columns,view,4,f_geography_column,name,YES,,,
+public,geography_columns,view,5,coord_dimension,integer,YES,,,
+public,geography_columns,view,6,srid,integer,YES,,,
+public,geography_columns,view,7,type,text,YES,,,
+public,geometry_columns,view,1,f_table_catalog,character varying,YES,,,
+public,geometry_columns,view,2,f_table_schema,name,YES,,,
+public,geometry_columns,view,3,f_table_name,name,YES,,,
+public,geometry_columns,view,4,f_geometry_column,name,YES,,,
+public,geometry_columns,view,5,coord_dimension,integer,YES,,,
+public,geometry_columns,view,6,srid,integer,YES,,,
+public,geometry_columns,view,7,type,character varying,YES,,,
+public,raw_gps_points_for_audit,view,1,id,bigint,YES,,,
+public,raw_gps_points_for_audit,view,2,workout_id,uuid,YES,,,
+public,raw_gps_points_for_audit,view,3,timestamp,timestamp with time zone,YES,,,
+public,raw_gps_points_for_audit,view,4,latitude,double precision,YES,,,
+public,raw_gps_points_for_audit,view,5,longitude,double precision,YES,,,
+public,raw_gps_points_for_audit,view,6,altitude,double precision,YES,,,
+public,raw_gps_points_for_audit,view,7,speed,double precision,YES,,,
+public,raw_gps_points_for_audit,view,8,accuracy,double precision,YES,,,
+public,raw_gps_points_for_audit,view,9,heading,double precision,YES,,,
+public,raw_gps_points_for_audit,view,10,device_source,text,YES,,,
+public,raw_gps_points_for_audit,view,11,ingested_at,timestamp with time zone,YES,,,
+public,raw_gps_points_for_audit,view,12,has_future_at_receipt,boolean,YES,,,
+public,raw_gps_points_for_audit,view,13,has_future_recovery_at_receipt,boolean,YES,,,
+public,v_interrupted_workout_sessions,view,1,workout_id,uuid,YES,,,
+public,v_interrupted_workout_sessions,view,2,user_id,uuid,YES,,,
+public,v_interrupted_workout_sessions,view,3,activity_type,text,YES,,,
+public,v_interrupted_workout_sessions,view,4,mode,text,YES,,,
+public,v_interrupted_workout_sessions,view,5,started_at,timestamp with time zone,YES,,,
+public,v_interrupted_workout_sessions,view,6,last_activity_at,timestamp with time zone,YES,,,
+public,v_interrupted_workout_sessions,view,7,raw_gps_points,bigint,YES,,,
+public,v_interrupted_workout_sessions,view,8,raw_step_intervals,bigint,YES,,,
+public,v_interrupted_workout_sessions,view,9,recovery_state,text,YES,,,
+public,v_monthly_sessions,view,1,user_id,uuid,YES,,,
+public,v_monthly_sessions,view,2,month,timestamp with time zone,YES,,,
+public,v_monthly_sessions,view,3,sessions,bigint,YES,,,
+public,v_monthly_sessions,view,4,distance_km,double precision,YES,,,
+public,v_monthly_sessions,view,5,calories,double precision,YES,,,
+public,v_monthly_sessions,view,6,duration_sec,bigint,YES,,,
+public,v_user_stats,view,1,user_id,uuid,YES,,,
+public,v_user_stats,view,2,total_sessions,bigint,YES,,,
+public,v_user_stats,view,3,total_duration_sec,bigint,YES,,,
+public,v_user_stats,view,4,total_distance_km,double precision,YES,,,
+public,v_user_stats,view,5,total_calories_kcal,double precision,YES,,,
+public,v_user_stats,view,6,total_steps,bigint,YES,,,
+public,v_user_stats,view,7,overall_avg_speed_kmh,double precision,YES,,,
+public,v_weekly_stats,view,1,user_id,uuid,YES,,,
+public,v_weekly_stats,view,2,sessions_this_week,bigint,YES,,,
+public,v_weekly_stats,view,3,duration_sec_week,bigint,YES,,,
+public,v_weekly_stats,view,4,distance_km_week,double precision,YES,,,
+public,v_weekly_stats,view,5,calories_week,double precision,YES,,,
+public,v_weekly_stats,view,6,steps_week,bigint,YES,,,
+public,v_workout_processing_status,view,1,workout_id,uuid,YES,,,
+public,v_workout_processing_status,view,2,user_id,uuid,YES,,,
+public,v_workout_processing_status,view,3,activity_type,text,YES,,,
+public,v_workout_processing_status,view,4,mode,text,YES,,,
+public,v_workout_processing_status,view,5,started_at,timestamp with time zone,YES,,,
+public,v_workout_processing_status,view,6,ended_at,timestamp with time zone,YES,,,
+public,v_workout_processing_status,view,7,processing_status,text,YES,,,
+public,v_workout_processing_status,view,8,metrics_version,integer,YES,,,
+public,v_workout_processing_status,view,9,data_quality_score,numeric,YES,,,
+public,v_workout_processing_status,view,10,route_match_status,text,YES,,,
+public,v_workout_processing_status,view,11,route_match_confidence,double precision,YES,,,
+public,v_workout_processing_status,view,12,route_distance_source,text,YES,,,
+public,v_workout_processing_status,view,13,raw_gps_point_count,integer,YES,,,
+public,v_workout_processing_status,view,14,raw_step_interval_count,integer,YES,,,
+public,v_workout_processing_status,view,15,queued_job_count,integer,YES,,,
+public,v_workout_processing_status,view,16,running_job_count,integer,YES,,,
+public,v_workout_processing_status,view,17,failed_job_count,integer,YES,,,
+public,v_workout_processing_status,view,18,deterministic_job_id,uuid,YES,,,
+public,v_workout_processing_status,view,19,deterministic_job_status,text,YES,,,
+public,v_workout_processing_status,view,20,deterministic_attempt_count,integer,YES,,,
+public,v_workout_processing_status,view,21,deterministic_started_at,timestamp with time zone,YES,,,
+public,v_workout_processing_status,view,22,deterministic_finished_at,timestamp with time zone,YES,,,
+public,v_workout_processing_status,view,23,deterministic_error_message,text,YES,,,
+public,v_workout_processing_status,view,24,route_job_id,uuid,YES,,,
+public,v_workout_processing_status,view,25,route_job_status,text,YES,,,
+public,v_workout_processing_status,view,26,route_attempt_count,integer,YES,,,
+public,v_workout_processing_status,view,27,route_started_at,timestamp with time zone,YES,,,
+public,v_workout_processing_status,view,28,route_finished_at,timestamp with time zone,YES,,,
+public,v_workout_processing_status,view,29,route_error_message,text,YES,,,
+public,v_workout_processing_status,view,30,latest_log_level,text,YES,,,
+public,v_workout_processing_status,view,31,latest_log_event_type,text,YES,,,
+public,v_workout_processing_status,view,32,latest_log_message,text,YES,,,
+public,v_workout_processing_status,view,33,latest_log_created_at,timestamp with time zone,YES,,,
