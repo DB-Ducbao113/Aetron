@@ -1,6 +1,7 @@
 // @deno-types="https://esm.sh/@supabase/supabase-js@2.105.1"
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.105.1";
 import { createServiceClient } from "../_shared/recovery_email.ts";
+import { findCachedInsight, persistCachedInsight } from "./cache.ts";
 import {
   consumeRateLimit,
   corsPreflightResponse,
@@ -616,11 +617,12 @@ Deno.serve(async (req: Request) => {
     const payloadHash = await computeHash(payloadString);
 
     // Check if insight is already cached in DB for this exact payload and language
-    const { data: cachedInsight } = await supabase
-      .from("workout_ai_insights")
-      .select("*")
-      .eq("payload_hash", payloadHash)
-      .maybeSingle();
+    const { data: cachedInsight } = await findCachedInsight(
+      supabase,
+      user.id,
+      workout.id,
+      payloadHash,
+    );
 
     if (cachedInsight) {
       return secureJsonResponse(req, cachedInsight, 200, {
@@ -701,9 +703,9 @@ Deno.serve(async (req: Request) => {
     }
 
     // Save generated insight to DB
-    const { data: inserted, error: insertError } = await supabase
-      .from("workout_ai_insights")
-      .insert({
+    const { data: inserted, error: insertError } = await persistCachedInsight(
+      supabase,
+      {
         workout_id: workout.id,
         user_id: user.id,
         source,
@@ -711,11 +713,10 @@ Deno.serve(async (req: Request) => {
         insight_json: insightJson,
         payload_hash: payloadHash,
         fallback_reason: fallbackReason,
-      })
-      .select()
-      .single();
+      },
+    );
 
-    if (insertError) {
+    if (insertError || !inserted) {
       // Return insight even if DB cache insert fails
       logSecurityEvent("warn", "workout_insight_cache_failed", requestId);
       return secureJsonResponse(
