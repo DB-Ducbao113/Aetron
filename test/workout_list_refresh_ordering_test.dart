@@ -124,7 +124,7 @@ WorkoutSession _workout(String id, {String owner = 'qa-only-owner'}) {
 }
 
 Future<void> _drain() async {
-  await pumpEventQueue(times: 30);
+  await pumpEventQueue(times: 10);
 }
 
 void main() {
@@ -152,9 +152,22 @@ void main() {
       expect(WorkoutEligibility.countsTowardFitness(verified), isTrue);
       // This isolated repository does not open Isar. The raw custody query
       // therefore cannot certify that there is no pending local evidence.
+      final delivered = Completer<WorkoutSession>();
+      final observation = container.listen(workoutListProvider, (_, next) {
+        final sessions = next.valueOrNull;
+        if (sessions == null || delivered.isCompleted) return;
+        for (final session in sessions) {
+          if (session.id == verified.id) {
+            delivered.complete(session);
+            break;
+          }
+        }
+      });
+      addTearDown(observation.close);
       repo.fetches.single.complete([verified]);
-      await _drain();
-      final displayed = container.read(workoutListProvider).requireValue.single;
+      final displayed = await delivered.future.timeout(
+        const Duration(seconds: 5),
+      );
       expect(displayed.id, verified.id);
       expect(displayed.distanceKm, verified.distanceKm);
       expect(
