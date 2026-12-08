@@ -2,6 +2,8 @@
 
 This is an interim, evidence-limited thesis build; **not submission-ready**.
 
+The five requested academic skill packages (`academic-publication-standard`, `academic-thesis-engineering`, `academic-research-writing`, `latex-table-engineering`, `latex-report-qa`) were not present in the approved local `/skills` tree or the available installed plugin skill list. Their stated checks were followed directly where feasible. An independent worker review could not be launched because the connector's worker-isolation checkout requires an approved parent directory; the spawning attempt made no changes.
+
 | Gate | Status | Finding |
 |---|---|---|
 | G0 Scope and Template | PASS | Approved title and university cover preserved from existing historical LaTeX manuscript |
@@ -12,7 +14,7 @@ This is an interim, evidence-limited thesis build; **not submission-ready**.
 | G5 Figures, Tables and Mathematics | BLOCKED | Tectonic builds 22 table environments and three editable figures without overfull boxes; numerical and published-equation provenance not fully reverified |
 | G6 Academic Integrity and Reproducibility | BLOCKED | Historical evidence guard needs artifacts not present in isolated branch; no results invented |
 | G7 LaTeX Compilation | PASS | Standalone Tectonic compile successful; document validator reports no unresolved references, duplicate citations, missing glyphs or overfull boxes |
-| G8 PDF Visual Inspection | BLOCKED | Compiled PDF exists; full-scale inspection of every rendered page has not been completed |
+| G8 PDF Visual Inspection | BLOCKED | All 78 pages rendered; thumbnail contact-sheet review and page geometry checks found no obvious blank/cropped pages, but full readable-scale inspection remains incomplete; see `ARPS_PDF_VISUAL_REVIEW.md` |
 | G9 Independent Review | BLOCKED | Separate scientific examiner review has not been completed |
 
 ## Build separation
