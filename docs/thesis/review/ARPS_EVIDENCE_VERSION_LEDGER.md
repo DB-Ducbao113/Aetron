@@ -41,3 +41,22 @@ All implementation entries below refer to immutable commit `b30d0fa25dca7acccea0
 | C3-10 | 3.13 | `main_shell.dart` screen roster; `tracking_map_widget.dart` calls `sanitizeRouteForDisplay`; `workout_route_recap_components.dart` calls `refineRouteForSavedDisplay` | IMPLEMENTED; visual geometry separate from distance; no usability assessment |
 
 Historical evidence recovery supersedes the missing-artifact blocker in E02: the revision-aware checker exited 0, with actual receipt in `review/evidence_validation.json` (68 source entries, 363 historical frozen runtime files, six historical tables plus quality-aware table, 44 internal links, 914 quality-aware source units). No benchmark was rerun. Current P02 physical accuracy remains NOT_TESTED.
+
+## Chapter 2 literature checkpoint
+
+The theory chapter is aligned with the Chapter 3 implementation reference b30d0fa25dca7acccea006f5f3394b327b102c78. The factory default and comparator flag were rechecked at that revision. No new runtime or accuracy test was executed.
+
+| Claim | Section | Source and inspection scope | Boundary |
+|---|---|---|---|
+| L2-01 | 2.1 | Germini et al. (2022), JMIR, https://doi.org/10.2196/30791; journal page and review objective | LITERATURE_SUPPORTED; wrist wearables, not Aetron smartphone validation |
+| L2-02 | 2.2 | Android Location API, https://developer.android.com/reference/android/location/Location; horizontal accuracy definition | LITERATURE_SUPPORTED; radial Gaussian conversion is a conditional mathematical derivation |
+| L2-03 | 2.3 | Ranacher et al., https://doi.org/10.1080/13658816.2015.1086924; publisher text and abstract | LITERATURE_SUPPORTED; distance bias depends on error correlation and interpolation assumptions |
+| L2-04 | 2.4 | Kalman (1960), https://doi.org/10.1115/1.3662552 (publisher abstract); Bar-Shalom et al., https://doi.org/10.1002/0471221279 (publisher metadata); Piché (2016), https://doi.org/10.1002/acs.2571 (abstract) | LITERATURE_SUPPORTED general estimation principles; equations are standard derivations, not a claim of full-text verification of these three works |
+| L2-05 | 2.4.4 | Caramaschi https://doi.org/10.3390/s24082632 (methods/discussion); Biernacki https://doi.org/10.3390/s23052678 (methods/reference); Lißner and Huber https://doi.org/10.1186/s12544-020-00462-2 (methods/author section) | LITERATURE_SUPPORTED; recording-type dependence, post-processing and Gaussian window respectively; no transferable ranking |
+| L2-06 | 2.5 | Android Sensor API https://developer.android.com/reference/android/hardware/Sensor; Apple https://developer.apple.com/documentation/coremotion/cmpedometerdata and /distance | LITERATURE_SUPPORTED platform semantics only |
+| L2-07 | 2.5 | Pratama https://doi.org/10.1109/ICSEngT.2012.6339316 (indexed author manuscript excerpt; full source not confirmed); Renaudin https://doi.org/10.3390/s120708507 (methods/results); Fukuchi https://doi.org/10.7717/peerj.3298 (abstract and institutional dataset description) | LITERATURE_SUPPORTED within inspected scope; Pratama numerical coefficients remain pending direct original-source verification; running fit is project adaptation |
+| L2-08 | 2.5 | Khedr and El-Sheimy https://doi.org/10.3390/s17112573 (publisher and PMC text) | LITERATURE_SUPPORTED step-detection context; not evidence of native-count gate accuracy |
+| L2-09 | 2.6–2.7 | Zhou et al. https://doi.org/10.1145/2426656.2426668 (institutional abstract/metadata); Mansour and Chen https://doi.org/10.3390/rs14205263 (publisher evaluation section) | LITERATURE_SUPPORTED; SUNS already addresses context-driven positioning selection; semi-indoor is not equivalent to Uncertain |
+| L2-10 | 2.8–2.9 | Chapter 3 implementation ledger and bounded narrative synthesis | Engineering rationale; no exhaustive systematic search or novelty claim |
+
+Bibliographic corrections: Nasser El-Sheimy spelling and Wiley book DOI. Chapter 2 review is a targeted narrative literature review; full-text and metadata verification of the entire bibliography, including the original Pratama coefficient derivation, remain open. Historical result identities are unchanged.

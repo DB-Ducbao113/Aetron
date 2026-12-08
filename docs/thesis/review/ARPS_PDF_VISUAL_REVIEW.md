@@ -11,3 +11,7 @@ Remaining visual QA: inspect every page at a readable zoom for individual footno
 ## Chapter 3 checkpoint
 
 Standalone document build: 80 pages; Chapter 3 occupies PDF pages 24–34 (printed pages 23–33). Individual page images at 1.1x were inspected for pages 24–35, including both diagrams, both tables, eight numbered equations and the following chapter opening. No clipping, overflow or isolated caption was apparent. The last chapter page has ordinary chapter-ending whitespace. The final minor wording correction was recompiled; changed pages 32 and 35 were rendered at 1.2x and reinspected. The final PDF SHA-256 is 206b48b6b4db3d0c78dcd434818bc56c9a3647877e5dfd152918072c5c202d6a. Full downstream pagination and all-page readable-scale acceptance remain pending; this is a scoped Chapter 3 review, not G8 acceptance.
+
+## Chapter 2 checkpoint
+
+Final build: 81 PDF pages, SHA-256 4eb88d4e598c9e66a6bd9d064d879e141f97b9855d754bbd0fc509632f0b76ab. Individual 1.25x renders of PDF pages 18–26 inspected: Chapter 2 (18–25, printed 17–24) and Chapter 3 opening (26). All nine sections, six numbered equations and Table 2.1 are readable; no clipped content, isolated captions or blank pages observed in this range. Ordinary end-of-chapter whitespace on page 25. Remaining downstream pages and front matter have not been visually reaccepted for this build.

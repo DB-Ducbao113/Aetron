@@ -29,3 +29,7 @@ Current build emitted underfull-box typography warnings and a Tectonic-loaded `a
 
 ## Chapter 3 checkpoint
 Historical evidence verification now PASS (actual receipt in evidence_validation.json); the previous missing-artifact blocker is superseded. Chapter 3 is rewritten against b30d0fa2. G2 remains BLOCKED for full primary-source citation verification; G4 and G5 remain scoped to the chapter rather than the whole manuscript. G8 remains BLOCKED for full-document readable-scale inspection. G3 remains BLOCKED for physical evaluation. No new application test execution or external peer review is claimed.
+
+## Chapter 2 checkpoint
+
+All nine literature sections rewritten; targeted primary-source and API checks recorded in the evidence ledger. Standalone build and document validator PASS. G2 remains BLOCKED for complete primary-source verification (including original Pratama coefficient derivation); G4/G5 remain scoped, G8 remains BLOCKED for whole-document acceptance. No change to physical-evaluation status or historical experimental evidence.
