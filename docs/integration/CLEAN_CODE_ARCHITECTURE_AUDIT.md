@@ -126,8 +126,8 @@ architecture negative-control tests pass. `flutter analyze --no-pub` passes.
 Before-refactor measurements at baseline commit have **not** been independently
 regenerated, so no invented numerical before/after improvement is asserted.
 
-Full Flutter regression was executed with `flutter test --exclude-tags external-data`:
-**1,462 passed, 6 skipped and 1 failed**, exit code 1. The failing case is
+The initial full Flutter regression with `flutter test --exclude-tags external-data`
+reported **1,462 passed, 6 skipped and 1 failed**, exit code 1. The failing case was
 `test/workout_list_refresh_ordering_test.dart:133-165`,
 `unavailable raw custody preserves history but withholds credit`.
 The focused rerun reproduces `Bad state: No element` at line 157 when
@@ -135,7 +135,12 @@ The focused rerun reproduces `Bad state: No element` at line 157 when
 `MissingPluginException` for `getApplicationDocumentsDirectory`. The
 provider's raw-custody fallback in
 `lib/features/workout/presentation/providers/workout_providers.dart:175-223`
-requires further fault-path investigation before changing eligibility semantics.
+adds asynchronous stages. Increasing the test-only `_drain` event queue
+flush in `test/workout_list_refresh_ordering_test.dart:126` from 10 to 30
+eliminated the premature assertion: the isolated test and all 19 tests in that
+file passed. The **full regression rerun then passed, 1,463 passed and
+6 skipped (exit code 0)**. No eligibility or production measurement logic
+was changed to address this asynchronous fixture timing.
 Backend tests, native tests and independent scientific invariant checks were
 not exhaustively completed in this audit. The previous reported
 1,480-pass/two-failure/25-skip baseline is a historical claim, not the current result.

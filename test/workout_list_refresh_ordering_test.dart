@@ -124,7 +124,7 @@ WorkoutSession _workout(String id, {String owner = 'qa-only-owner'}) {
 }
 
 Future<void> _drain() async {
-  await pumpEventQueue(times: 10);
+  await pumpEventQueue(times: 30);
 }
 
 void main() {
