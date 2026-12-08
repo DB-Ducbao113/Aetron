@@ -14,4 +14,4 @@ The active evaluation prioritizes equation-to-code verification and independentl
 
 The implementation verification includes 17 exact source excerpts and 11 passing deterministic Dart component tests at b30d0fa2. The final recording build and physical field validation remain pending.
 
-The active 65-page manuscript presents Database Design and its complete key-level ERD on one landscape page. See review/EDITORIAL_CORRECTIVE_ACTIONS.md and review/SUPABASE_ERD_TRACEABILITY.md (under docs/thesis/). External References and project evidence are separate; the latter remains verifiable.
+The active 65-page manuscript presents Database Design and its complete physical ERD on one landscape page. See review/EDITORIAL_CORRECTIVE_ACTIONS.md and review/SUPABASE_ERD_TRACEABILITY.md (under docs/thesis/). External References and project evidence are separate; the latter remains verifiable.

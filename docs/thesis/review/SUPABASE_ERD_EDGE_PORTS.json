@@ -1,0 +1,630 @@
+[
+  {
+    "child": "public.user_profiles",
+    "fk": "user_id",
+    "parent": "auth.users",
+    "pk": "id",
+    "parent_cardinality": "1",
+    "child_cardinality": "0..1",
+    "parent_port": [
+      0,
+      -0.63
+    ],
+    "child_port": [
+      0,
+      -2.26
+    ],
+    "path": [
+      [
+        0,
+        -0.63
+      ],
+      [
+        -0.6,
+        -0.63
+      ],
+      [
+        -0.6,
+        -2.26
+      ],
+      [
+        0,
+        -2.26
+      ]
+    ]
+  },
+  {
+    "child": "public.user_goals",
+    "fk": "user_id",
+    "parent": "auth.users",
+    "pk": "id",
+    "parent_cardinality": "1",
+    "child_cardinality": "0..1",
+    "parent_port": [
+      0,
+      -0.63
+    ],
+    "child_port": [
+      0,
+      -6.77
+    ],
+    "path": [
+      [
+        0,
+        -0.63
+      ],
+      [
+        -0.6,
+        -0.63
+      ],
+      [
+        -0.6,
+        -6.77
+      ],
+      [
+        0,
+        -6.77
+      ]
+    ]
+  },
+  {
+    "child": "public.user_recovery_emails",
+    "fk": "user_id",
+    "parent": "auth.users",
+    "pk": "id",
+    "parent_cardinality": "1",
+    "child_cardinality": "0..1",
+    "parent_port": [
+      0,
+      -0.63
+    ],
+    "child_port": [
+      0,
+      -10.000000000000002
+    ],
+    "path": [
+      [
+        0,
+        -0.63
+      ],
+      [
+        -0.6,
+        -0.63
+      ],
+      [
+        -0.6,
+        -10.000000000000002
+      ],
+      [
+        0,
+        -10.000000000000002
+      ]
+    ]
+  },
+  {
+    "child": "public.recovery_email_verifications",
+    "fk": "user_id",
+    "parent": "auth.users",
+    "pk": "id",
+    "parent_cardinality": "1",
+    "child_cardinality": "0..*",
+    "parent_port": [
+      0,
+      -0.63
+    ],
+    "child_port": [
+      0,
+      -12.910000000000002
+    ],
+    "path": [
+      [
+        0,
+        -0.63
+      ],
+      [
+        -0.6,
+        -0.63
+      ],
+      [
+        -0.6,
+        -12.910000000000002
+      ],
+      [
+        0,
+        -12.910000000000002
+      ]
+    ]
+  },
+  {
+    "child": "public.workout_sessions",
+    "fk": "user_id",
+    "parent": "auth.users",
+    "pk": "id",
+    "parent_cardinality": "1",
+    "child_cardinality": "0..*",
+    "parent_port": [
+      6.3,
+      -0.63
+    ],
+    "child_port": [
+      7.35,
+      -0.95
+    ],
+    "path": [
+      [
+        6.3,
+        -0.63
+      ],
+      [
+        6.68,
+        -0.63
+      ],
+      [
+        6.68,
+        -0.95
+      ],
+      [
+        7.35,
+        -0.95
+      ]
+    ]
+  },
+  {
+    "child": "public.workout_ai_insights",
+    "fk": "user_id",
+    "parent": "auth.users",
+    "pk": "id",
+    "parent_cardinality": "1",
+    "child_cardinality": "0..*",
+    "parent_port": [
+      6.3,
+      -0.63
+    ],
+    "child_port": [
+      7.35,
+      -10.580000000000002
+    ],
+    "path": [
+      [
+        6.3,
+        -0.63
+      ],
+      [
+        6.68,
+        -0.63
+      ],
+      [
+        6.68,
+        -10.580000000000002
+      ],
+      [
+        7.35,
+        -10.580000000000002
+      ]
+    ]
+  },
+  {
+    "child": "public.raw_gps_points",
+    "fk": "workout_id",
+    "parent": "public.workout_sessions",
+    "pk": "id",
+    "parent_cardinality": "1",
+    "child_cardinality": "0..*",
+    "parent_port": [
+      14.75,
+      -0.63
+    ],
+    "child_port": [
+      15.8,
+      -0.95
+    ],
+    "path": [
+      [
+        14.75,
+        -0.63
+      ],
+      [
+        15.15,
+        -0.63
+      ],
+      [
+        15.15,
+        -0.95
+      ],
+      [
+        15.8,
+        -0.95
+      ]
+    ]
+  },
+  {
+    "child": "public.raw_gps_future_observations",
+    "fk": "workout_id",
+    "parent": "public.workout_sessions",
+    "pk": "id",
+    "parent_cardinality": "1",
+    "child_cardinality": "0..*",
+    "parent_port": [
+      14.75,
+      -0.63
+    ],
+    "child_port": [
+      15.8,
+      -5.14
+    ],
+    "path": [
+      [
+        14.75,
+        -0.63
+      ],
+      [
+        15.15,
+        -0.63
+      ],
+      [
+        15.15,
+        -5.14
+      ],
+      [
+        15.8,
+        -5.14
+      ]
+    ]
+  },
+  {
+    "child": "public.raw_step_intervals",
+    "fk": "workout_id",
+    "parent": "public.workout_sessions",
+    "pk": "id",
+    "parent_cardinality": "1",
+    "child_cardinality": "0..*",
+    "parent_port": [
+      14.75,
+      -0.63
+    ],
+    "child_port": [
+      15.8,
+      -8.049999999999999
+    ],
+    "path": [
+      [
+        14.75,
+        -0.63
+      ],
+      [
+        15.15,
+        -0.63
+      ],
+      [
+        15.15,
+        -8.049999999999999
+      ],
+      [
+        15.8,
+        -8.049999999999999
+      ]
+    ]
+  },
+  {
+    "child": "public.workout_segment_audits",
+    "fk": "workout_id",
+    "parent": "public.workout_sessions",
+    "pk": "id",
+    "parent_cardinality": "1",
+    "child_cardinality": "0..*",
+    "parent_port": [
+      14.75,
+      -0.63
+    ],
+    "child_port": [
+      15.8,
+      -11.280000000000001
+    ],
+    "path": [
+      [
+        14.75,
+        -0.63
+      ],
+      [
+        15.15,
+        -0.63
+      ],
+      [
+        15.15,
+        -11.280000000000001
+      ],
+      [
+        15.8,
+        -11.280000000000001
+      ]
+    ]
+  },
+  {
+    "child": "public.workout_ai_insights",
+    "fk": "workout_id",
+    "parent": "public.workout_sessions",
+    "pk": "id",
+    "parent_cardinality": "1",
+    "child_cardinality": "0..*",
+    "parent_port": [
+      14.75,
+      -0.63
+    ],
+    "child_port": [
+      14.75,
+      -10.260000000000002
+    ],
+    "path": [
+      [
+        14.75,
+        -0.63
+      ],
+      [
+        15.15,
+        -0.63
+      ],
+      [
+        15.15,
+        -10.260000000000002
+      ],
+      [
+        14.75,
+        -10.260000000000002
+      ]
+    ]
+  },
+  {
+    "child": "public.workout_processing_jobs",
+    "fk": "workout_id",
+    "parent": "public.workout_sessions",
+    "pk": "id",
+    "parent_cardinality": "1",
+    "child_cardinality": "0..*",
+    "parent_port": [
+      14.75,
+      -0.63
+    ],
+    "child_port": [
+      23.3,
+      -1.43
+    ],
+    "path": [
+      [
+        14.75,
+        -0.63
+      ],
+      [
+        15.15,
+        -0.63
+      ],
+      [
+        15.15,
+        0.46
+      ],
+      [
+        22.900000000000002,
+        0.46
+      ],
+      [
+        22.900000000000002,
+        -1.43
+      ],
+      [
+        23.3,
+        -1.43
+      ]
+    ]
+  },
+  {
+    "child": "public.workout_processing_logs",
+    "fk": "workout_id",
+    "parent": "public.workout_sessions",
+    "pk": "id",
+    "parent_cardinality": "1",
+    "child_cardinality": "0..*",
+    "parent_port": [
+      14.75,
+      -0.63
+    ],
+    "child_port": [
+      23.3,
+      -6.58
+    ],
+    "path": [
+      [
+        14.75,
+        -0.63
+      ],
+      [
+        15.15,
+        -0.63
+      ],
+      [
+        15.15,
+        0.46
+      ],
+      [
+        22.900000000000002,
+        0.46
+      ],
+      [
+        22.900000000000002,
+        -6.58
+      ],
+      [
+        23.3,
+        -6.58
+      ]
+    ]
+  },
+  {
+    "child": "public.workout_processing_logs",
+    "fk": "job_id",
+    "parent": "public.workout_processing_jobs",
+    "pk": "id",
+    "parent_cardinality": "0..1",
+    "child_cardinality": "0..*",
+    "parent_port": [
+      30.1,
+      -1.1099999999999999
+    ],
+    "child_port": [
+      30.1,
+      -6.9
+    ],
+    "path": [
+      [
+        30.1,
+        -1.1099999999999999
+      ],
+      [
+        30.450000000000003,
+        -1.1099999999999999
+      ],
+      [
+        30.450000000000003,
+        -6.9
+      ],
+      [
+        30.1,
+        -6.9
+      ]
+    ]
+  },
+  {
+    "child": "public.workouts",
+    "fk": "user_id",
+    "parent": "public.users",
+    "pk": "id",
+    "parent_cardinality": "0..1",
+    "child_cardinality": "0..*",
+    "parent_port": [
+      31.15,
+      -0.63
+    ],
+    "child_port": [
+      31.15,
+      -4.18
+    ],
+    "path": [
+      [
+        31.15,
+        -0.63
+      ],
+      [
+        30.79,
+        -0.63
+      ],
+      [
+        30.79,
+        -4.18
+      ],
+      [
+        31.15,
+        -4.18
+      ]
+    ]
+  },
+  {
+    "child": "public.gps_tracks",
+    "fk": "workout_id",
+    "parent": "public.workouts",
+    "pk": "id",
+    "parent_cardinality": "0..1",
+    "child_cardinality": "0..*",
+    "parent_port": [
+      31.15,
+      -3.8600000000000003
+    ],
+    "child_port": [
+      31.15,
+      -12.24
+    ],
+    "path": [
+      [
+        31.15,
+        -3.8600000000000003
+      ],
+      [
+        30.79,
+        -3.8600000000000003
+      ],
+      [
+        30.79,
+        -12.24
+      ],
+      [
+        31.15,
+        -12.24
+      ]
+    ]
+  },
+  {
+    "child": "public.gps_points",
+    "fk": "workout_id",
+    "parent": "public.workouts",
+    "pk": "id",
+    "parent_cardinality": "1",
+    "child_cardinality": "0..*",
+    "parent_port": [
+      38.3,
+      -3.8600000000000003
+    ],
+    "child_port": [
+      38.3,
+      -8.37
+    ],
+    "path": [
+      [
+        38.3,
+        -3.8600000000000003
+      ],
+      [
+        38.879999999999995,
+        -3.8600000000000003
+      ],
+      [
+        38.879999999999995,
+        -8.37
+      ],
+      [
+        38.3,
+        -8.37
+      ]
+    ]
+  },
+  {
+    "child": "public.step_sessions",
+    "fk": "workout_id",
+    "parent": "public.workouts",
+    "pk": "id",
+    "parent_cardinality": "1",
+    "child_cardinality": "0..*",
+    "parent_port": [
+      38.3,
+      -3.8600000000000003
+    ],
+    "child_port": [
+      38.3,
+      -15.15
+    ],
+    "path": [
+      [
+        38.3,
+        -3.8600000000000003
+      ],
+      [
+        38.879999999999995,
+        -3.8600000000000003
+      ],
+      [
+        38.879999999999995,
+        -15.15
+      ],
+      [
+        38.3,
+        -15.15
+      ]
+    ]
+  }
+]

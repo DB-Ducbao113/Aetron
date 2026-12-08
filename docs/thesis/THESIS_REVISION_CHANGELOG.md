@@ -47,3 +47,6 @@ At owner review, 18 actual foreign keys were verified using the linked deployed 
 
 ## One-page Database Design
 Condensed the uncommitted 72-page physical-schema draft to 65 pages. Figure 3.4 and its explanation occupy PDF page 39; all 19 public tables and 18 FK relationships preserved. Four physical plates and proposed Appendix E removed. Full schema dictionary and view metadata retained outside the printed manuscript. Academic bibliography, equations, 17 code listings, historical tables and test evidence unchanged.
+
+## Complete one-page physical ERD
+Replaced the key-only Figure 3.4 with a full-attribute physical ERD on PDF page 39. All 19 tables and 174 public attributes, auth identity, PostgreSQL types, key flags, nullability and 18 column-level foreign-key connections are included. Total remains 65 pages. No application, database, bibliography or result changes.

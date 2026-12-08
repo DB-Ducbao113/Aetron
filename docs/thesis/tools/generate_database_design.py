@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate a compact logical ERD and complete technical dictionary from the deployed catalog.
+"""Generate a one-page physical ERD and complete technical dictionary from the deployed catalog.
 
 No database writes or application access. Use --check to verify committed outputs.
 """
@@ -56,99 +56,127 @@ def line(points,style='edge'):
     return r'\draw['+style+'] '+' -- '.join(coord(p) for p in points)+';'
 def label(p,text,anchor='south',style='card'):
     return r'\node['+style+',anchor='+anchor+'] at '+coord(p)+' {'+tex(text)+'};'
-def end_label(p,q,text,placement='above'):
-    # Text extends away from the endpoint; it cannot be hidden by the table box.
-    dx,dy=q[0]-p[0],q[1]-p[1]
-    if abs(dx)>1e-9 and abs(dy)<1e-9:
-        anchor=('north' if placement=='below' else 'south')+(' west' if dx>0 else ' east')
-        return label((p[0]+(.045 if dx>0 else -.045),p[1]),text,anchor)
-    # Vertical segment: put label alongside the connector, clear of the box.
-    return label((p[0]+.035,p[1]+(.11 if dy>0 else -.11)),text,'south west' if dy>0 else 'north west')
-def route(child,col,points,offset=.25,anchor1=None,anchor2=None):
-    a,b=cardinality(child,col)
-    assert (child,col) in fks
-    points=[p for i,p in enumerate(points) if i==0 or p!=points[i-1]]
-    return [line(points),
-            end_label(points[0],points[1],a,'below' if anchor1=='north' else 'above'),
-            end_label(points[-1],points[-2],b,'below' if anchor2=='north' else 'above')]
-def header():
-    return [r'\begin{tikzpicture}[edge/.style={draw=aetronblue,line width=.55pt},card/.style={font=\fontsize{8}{9}\selectfont,fill=white,inner sep=.7pt,text=aetronblue},heading/.style={font=\small\bfseries,text=aetronblue},every node/.style={inner sep=0pt}]']
-def finish(name,s):
-    save('figures/tikz/'+name+'.tex','\n'.join(s+[r'\end{tikzpicture}']))
-# Overview: each base relation is shown exactly once; auth identity is the only auth node.
+# Physical schema visualizer: one card per relation, one row per column.
+# All connections terminate at the actual referenced and referencing column rows.
 A='auth.users'; S=pub('workout_sessions'); J=pub('workout_processing_jobs'); L=pub('workout_processing_logs'); I=pub('workout_ai_insights')
-positions={
-    A:(0,0), S:(5.1,0), J:(5.1,-10),
-    pub('user_profiles'):(0,-2),pub('user_goals'):(0,-4),
-    pub('user_recovery_emails'):(0,-6),pub('recovery_email_verifications'):(0,-8),
-    I:(10.1,0),pub('raw_gps_points'):(10.1,-2),pub('raw_gps_future_observations'):(10.1,-4),
-    pub('raw_step_intervals'):(10.1,-6),pub('workout_segment_audits'):(10.1,-8), L:(10.1,-10),
-    pub('users'):(15.3,0),pub('workouts'):(15.3,-3),
-    pub('gps_points'):(20.2,-1),pub('gps_tracks'):(20.2,-3),pub('step_sessions'):(20.2,-5),
-    pub('api_rate_limits'):(15.3,-8.7),pub('spatial_ref_sys'):(20.2,-8.7),
-}
+U=pub('users'); W=pub('workouts')
+groups=[
+    [A,pub('user_profiles'),pub('user_goals'),pub('user_recovery_emails'),pub('recovery_email_verifications')],
+    [S,I],
+    [pub('raw_gps_points'),pub('raw_gps_future_observations'),pub('raw_step_intervals'),pub('workout_segment_audits')],
+    [J,L,pub('api_rate_limits'),pub('spatial_ref_sys')],
+    [U,W,pub('gps_points'),pub('gps_tracks'),pub('step_sessions')],
+]
+widths=[6.30,7.40,6.45,6.80,7.15]
+gap=1.05
+rowh=.32
+head=.47
+sep=.52
+positions={}
+x=0
+for group,width in zip(groups,widths):
+    y=-.48 if group[0]==J else 0
+    for t in group:
+        height=head+len(cols[t])*rowh
+        positions[t]=(x,y,width,height)
+        y-=height+sep
+    x+=width+gap
 assert set(positions)==set(cols)
-ow,oh=3.95,1.64
-def port(t,side,delta=0):
-    x,y=positions[t]
-    return {'L':(x-ow/2,y+delta),'R':(x+ow/2,y+delta),'T':(x+delta,y+oh/2),'B':(x+delta,y-oh/2)}[side]
-def compact_name(t):
-    s=disp(t)
-    if len(s)<=23: return tcode(s)
-    cuts=[i for i,c in enumerate(s) if c=='_' and 10<i<21]
-    i=min(cuts,key=lambda x:abs(x-len(s)/2))
-    return r'\shortstack[l]{'+tcode(s[:i])+r'\\'+tcode(s[i:])+'}'
-s=header(); used=set()
-def er(child,col,pts,**kwargs):
+def port(t,col,side):
+    x,y,w,h=positions[t]
+    i=next(i for i,r in enumerate(cols[t]) if r['column_name']==col)
+    return (x+w if side=='R' else x,y-head-(i+.5)*rowh)
+def lane(t,side,offset):
+    x,y,w,h=positions[t]
+    return x+w+offset if side=='R' else x-offset
+def via(t,col,child,fk,ps,cs,x1):
+    a,b=port(t,col,ps),port(child,fk,cs)
+    return [a,(x1,a[1]),(x1,b[1]),b]
+def clean(points):
+    return [p for i,p in enumerate(points) if i==0 or p!=points[i-1]]
+def assert_clear(points):
+    # An orthogonal connector may touch its endpoint card, but must not
+    # traverse the interior of any card.
+    eps=1e-7
+    for a,b in zip(points,points[1:]):
+        assert a[0]==b[0] or a[1]==b[1],(a,b)
+        for t,(x,y,w,h) in positions.items():
+            if a[0]==b[0]:
+                if x+eps<a[0]<x+w-eps:
+                    assert min(max(a[1],b[1]),y)-max(min(a[1],b[1]),y-h)<eps,(t,a,b)
+            else:
+                if y-h+eps<a[1]<y-eps:
+                    assert min(max(a[0],b[0]),x+w)-max(min(a[0],b[0]),x)<eps,(t,a,b)
+s=[r'\begin{tikzpicture}[edge/.style={draw=aetronblue,line width=.60pt},card/.style={font=\fontsize{8}{9}\selectfont\sffamily,fill=white,inner sep=.8pt,text=aetronblue},every node/.style={inner sep=0pt}]']
+used=set(); ends=[]; edge_records=[]
+def er(child,col,points,parent_side,child_side,style='edge',show_parent=True):
     assert (child,col) not in used
+    parent,pk,action=fks[child,col]
+    points=clean(points)
+    assert points[0]==port(parent,pk,parent_side)
+    assert points[-1]==port(child,col,child_side)
+    assert_clear(points)
     used.add((child,col))
-    s.extend(route(child,col,pts,**kwargs))
-# User/account group uses a shared parent trunk.
-for t in ('user_profiles','user_goals','user_recovery_emails','recovery_email_verifications'):
-    child=pub(t);a=port(A,'L');b=port(child,'L')
-    er(child,'user_id',[a,(-2.88,a[1]),(-2.88,b[1]),b],offset=.21)
-er(S,'user_id',[port(A,'R'),port(S,'L')],offset=.24)
-er(I,'user_id',[port(A,'T'),(0,1.15),(10.1,1.15),port(I,'T')],anchor1='west',anchor2='west')
-for t in ('workout_ai_insights','raw_gps_points','raw_gps_future_observations','raw_step_intervals','workout_segment_audits'):
-    child=pub(t);a=port(S,'R');b=port(child,'L')
-    er(child,'workout_id',[a,(7.6,a[1]),(7.6,b[1]),b],offset=.2)
-er(L,'workout_id',[port(S,'R'),(7.6,0),(7.6,-9.0),(10.1,-9.0),port(L,'T')],anchor2='west')
-er(J,'workout_id',[port(S,'B'),port(J,'T')])
-er(L,'job_id',[port(J,'R'),port(L,'L')],offset=.22,anchor2='north')
-U=pub('users');W=pub('workouts')
-er(W,'user_id',[port(U,'B'),port(W,'T')])
-for t,dy in [('gps_points',.40),('gps_tracks',0),('step_sessions',-.4)]:
-    child=pub(t);a=port(W,'R',dy);b=port(child,'L')
-    er(child,'workout_id',[a,(17.75,a[1]),(17.75,b[1]),b],offset=.18,anchor1='south' if dy>=0 else 'north',anchor2='north' if t=='gps_tracks' else 'south')
+    s.append(line(points,style))
+    a,b=cardinality(child,col)
+    # Child multiplicities printed at individual FK rows; parent
+    # multiplicities printed at referenced PK port or shared trunk origin.
+    for endpoint,side,txt,is_parent in [(points[0],parent_side,a,True),(points[-1],child_side,b,False)]:
+        if is_parent and not show_parent: continue
+        anchor='south west' if side=='R' else 'south east'
+        ends.append((endpoint,txt,anchor))
+    edge_records.append({'child':child,'fk':col,'parent':parent,'pk':pk,'parent_cardinality':a,'child_cardinality':b,'parent_port':points[0],'child_port':points[-1],'path':points})
+# Authentication to account rows, same PK trunk.
+for i,t in enumerate(groups[0][1:]):
+    er(t,'user_id',via(A,'id',t,'user_id','L','L',lane(A,'L',.60)),'L','L',show_parent=i==0)
+# Authentication to current sessions and insights: left-hand route on column 2.
+auth_lane=lane(A,'R',.38)
+er(S,'user_id',via(A,'id',S,'user_id','R','L',auth_lane),'R','L')
+er(I,'user_id',via(A,'id',I,'user_id','R','L',auth_lane),'R','L',show_parent=False)
+# Session to raw records, segment audits and insights: right-hand trunk.
+session_lane=lane(S,'R',.40)
+for i,t in enumerate(groups[2]):
+    er(t,'workout_id',via(S,'id',t,'workout_id','R','L',session_lane),'R','L',show_parent=i==0)
+er(I,'workout_id',via(S,'id',I,'workout_id','R','R',session_lane),'R','R',show_parent=False)
+# Continue session trunk above the raw-observation column to processing records.
+job_lane=lane(J,'L',.40)
+for t in (J,L):
+    a,b=port(S,'id','R'),port(t,'workout_id','L')
+    er(t,'workout_id',[a,(session_lane,a[1]),(session_lane,.46),(job_lane,.46),(job_lane,b[1]),b],'R','L',show_parent=False)
+# Logs also reference the processing job. This link is nullable.
+er(L,'job_id',via(J,'id',L,'job_id','R','R',lane(J,'R',.35)),'R','R')
+# Legacy owner and nullable GPS-track reference on left, required
+# GPS-point/step references on the right. No inferred active-legacy link.
+er(W,'user_id',via(U,'id',W,'user_id','L','L',lane(W,'L',.36)),'L','L')
+er(pub('gps_tracks'),'workout_id',via(W,'id',pub('gps_tracks'),'workout_id','L','L',lane(W,'L',.36)),'L','L')
+for i,t in enumerate((pub('gps_points'),pub('step_sessions'))):
+    er(t,'workout_id',via(W,'id',t,'workout_id','R','R',lane(W,'R',.58)),'R','R',show_parent=i==0)
 assert used==set(fks)
-for t,(x,y) in positions.items():
-    fill='aetronblue!9' if t in (A,S,J,W,U) else 'white'
-    if t in (pub('api_rate_limits'),pub('spatial_ref_sys')):fill='black!4'
-    s.append(r'\draw[draw=aetronblue,fill='+fill+r',rounded corners=1.5pt] '+coord((x-ow/2,y-oh/2))+' rectangle '+coord((x+ow/2,y+oh/2))+';')
-    s.append(r'\node[align=left,anchor=west,font=\fontsize{8.5}{9.1}\selectfont\bfseries] at '+coord((x-ow/2+.13,y+.43))+' {'+compact_name(t)+'};')
-    # Key-only entity boxes: primary keys and every foreign key, with
-    # full composite membership preserved (not a list of unrelated columns).
-    pk=pks[t]
-    fk=[col for child,col in fks if child==t]
-    lines=[]
-    if t==pub('raw_gps_future_observations'):
-        lines=['PK/FK workout_id','PK timestamp, latitude','PK longitude, is_recovery']
-    elif len(pk)>1:
-        lines=['PK '+', '.join(pk)]
-    else:
-        lines=['PK '+pk[0]]
-        for col in fk:
-            unique=' / UQ' if [col] in uniques[t] else ''
-            nullable=not next(row['not_null'] for row in cols[t] if row['column_name']==col)
-            lines.append('FK '+col+unique+(' (opt.)' if nullable else ''))
-    shown='; '.join(lines)
-    assert all(k in shown for k in pk+fk),(t,shown)
-    for i,txt in enumerate(lines):
-        s.append(label((x-ow/2+.13,y-.16-i*.25),txt,'west','font=\\fontsize{7.7}{8.6}\\selectfont\\ttfamily'))
-s+= [label((4.6,1.80),'Application workout and account tables','south','heading'),
-     label((17.75,1.80),'Legacy workout tables','south','heading'),
-     label((17.75,-7.7),'Independent support tables (no FK)','south','heading')]
-finish('fig04_workout_erd',s)
+# Draw cards after connectors, with every source column and exact key flags.
+# "?" marks nullable columns, no question mark means NOT NULL.
+drawn=[]
+for t,(x,y,w,h) in positions.items():
+    s.append(r'\draw[draw=aetronblue,fill=white,line width=.55pt] '+coord((x,y))+' rectangle '+coord((x+w,y-h))+';')
+    s.append(r'\fill[aetronblue!12] '+coord((x,y))+' rectangle '+coord((x+w,y-head))+';')
+    s.append(r'\draw[draw=aetronblue,line width=.55pt] '+coord((x,y))+' rectangle '+coord((x+w,y-h))+';')
+    s.append(label((x+.11,y-head/2),disp(t)+(' (id only)' if t==A else ''),'west',r'font=\fontsize{10}{11}\selectfont\sffamily\bfseries'))
+    for i,r in enumerate(cols[t]):
+        col=r['column_name']; yy=y-head-(i+.5)*rowh
+        if i%2==0:
+            s.append(r'\fill[black!4] '+coord((x+.015,yy+rowh/2))+' rectangle '+coord((x+w-.015,yy-rowh/2))+';')
+        k=flags(t,col)
+        mark=k+('?' if not r['not_null'] else '')
+        if mark:
+            s.append(label((x+.11,yy),mark,'west',r'font=\fontsize{7.8}{8.5}\selectfont\sffamily\bfseries,text=aetronblue'))
+        s.append(label((x+.84,yy),col,'west',r'font=\fontsize{9}{9.8}\selectfont\sffamily'))
+        s.append(label((x+w-.12,yy),dtype(r['data_type']),'east',r'font=\fontsize{8.0}{9}\selectfont\sffamily,text=black!74'))
+        drawn.append((t,col,r['data_type'],r['not_null'],k))
+assert len(drawn)==175
+assert set(drawn)=={(t,r['column_name'],r['data_type'],r['not_null'],flags(t,r['column_name'])) for t,rs in cols.items() for r in rs}
+for pt,txt,anchor in ends:
+    s.append(label(pt,txt,anchor))
+save('figures/tikz/fig04_workout_erd.tex','\n'.join(s+[r'\end{tikzpicture}']))
+save('review/SUPABASE_ERD_EDGE_PORTS.json',json.dumps(edge_records,indent=2))
 
 # CSV: precise names and unabridged type strings, including view columns as a separate relation kind.
 f=io.StringIO(newline='')
@@ -173,7 +201,7 @@ for r in D['relations']:
         name=r['table_name']
         rows.append('| '+name+' | '+str(r['columns'])+' | '+(', '.join(deps[name]) or 'No application-table dependency in the inspected catalog')+' |')
 save('review/SUPABASE_VIEW_DEPENDENCIES.md','\n'.join(rows))
-receipt={'passed':True,'source':'review/SUPABASE_SCHEMA_CATALOG.json','public_tables':19,'public_table_columns':174,'auth_identity_columns':1,'foreign_keys':18,'overview_tables':len(positions),'overview_foreign_keys':len(used),'diagram_scope':'one-page key-only ERD; non-key fields retained in dictionary','views':8,'view_columns':88,'view_relation_dependencies':len(D['view_dependencies']),'unique_indexes_including_primary_keys':len(D['indexes'])}
+receipt={'passed':True,'source':'review/SUPABASE_SCHEMA_CATALOG.json','public_tables':19,'public_table_columns':174,'auth_identity_columns':1,'foreign_keys':18,'overview_tables':len(positions),'overview_foreign_keys':len(used),'diagram_scope':'one-page physical ERD with all attributes, types, key flags, nullability and column-level FK endpoints','diagram_public_columns':len(drawn)-1,'column_level_foreign_keys':len(edge_records),'views':8,'view_columns':88,'view_relation_dependencies':len(D['view_dependencies']),'unique_indexes_including_primary_keys':len(D['indexes'])}
 save('review/database_design_validation.json',json.dumps(receipt,indent=2))
 parser=argparse.ArgumentParser();parser.add_argument('--check',action='store_true');args=parser.parse_args()
 for path,body in out.items():

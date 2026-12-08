@@ -503,11 +503,11 @@ Synchronization uploads the completed workout, synchronizes raw tracking data an
 \subsection{Database Design}
 \label{sec:physical-database}
 {\small
-Aetron stores workout records locally in Isar and synchronizes them to Supabase PostgreSQL. Figure~\ref{fig:ch3-erd} represents the deployed public schema verified on 8 December 2026: 19 tables and 18 foreign keys, with \code{auth.users} as the authentication identity. The central \code{workout_sessions} table owns observations, processing records and insights; account records reference the authenticated user. Legacy workouts retain a separate user relationship. Eight views and non-key attributes are documented in the companion schema catalog, not represented as foreign-key entities.
+Aetron stores workouts locally in Isar and synchronizes them to Supabase PostgreSQL. Figure~\ref{fig:ch3-erd} shows the deployed public schema: all 19 tables, 174 attributes and 18 foreign keys, plus the referenced authentication identity. The catalog was verified on 8 December 2026. Legacy and current workout relations remain distinct; eight derived views are documented separately.
 \par}
 \begin{center}
-\resizebox{!}{10.6cm}{\input{figures/tikz/fig04_workout_erd}}
-\captionof{figure}[Entity-relationship diagram of the deployed database]{Entity-relationship diagram of the deployed database. PK = primary key (multiple PK fields form one composite key); FK = foreign key; UQ = unique; opt. = nullable. Multiplicities denote permitted related rows.}
+\resizebox{\linewidth}{!}{\input{figures/tikz/fig04_workout_erd}}
+\captionof{figure}[Physical entity-relationship diagram]{Physical entity-relationship diagram. P = primary key member (multiple P fields form a composite key), F = foreign key, U = single-column unique constraint, ? = nullable. Lines connect actual PK and FK rows; multiplicities indicate permitted related rows. Types use PostgreSQL aliases. Composite and conditional uniqueness rules are recorded in the schema catalog.}
 \label{fig:ch3-erd}
 \end{center}
 \end{landscape}

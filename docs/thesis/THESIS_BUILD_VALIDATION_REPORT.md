@@ -87,3 +87,6 @@ Release PASS; 66 pages, 8 editable figures, 38 cited keys, 71 labels. All seven 
 
 ## One-page database checkpoint
 Release PASS; 65 pages, six diagrams, four appendices, 38 external cited keys. Database artifact generator checks pass (19 public tables, 174 columns, 18 FKs, eight views and 88 view columns). The Database Design subsection and caption are confined to PDF page 39. No blank pages or overfull boxes. PDF SHA-256: 24f04e08635f4549166a26a4429fe95a6a4bf18ec068ae922ad80180de8cf40b. No new application or field tests.
+
+## Full-attribute ERD checkpoint
+Release PASS, 65 pages. One landscape Database Design page (PDF 39); no blank pages. Generator validates 174 public attributes, auth identity, 18 FK endpoints and clear connector routes. Extracted PDF attribute token counts cover all catalog rows. Historical evidence and document checks pass. PDF SHA-256: 415a6ce8a91ad9bbcd3fde9b180d79296bc5cf69b82a3a90afc7365e2ec0eb5e.

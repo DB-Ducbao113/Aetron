@@ -14,3 +14,6 @@ All 38 cited keys resolve; targeted source content and metadata rechecks are doc
 
 ## Error 4: excessive physical-schema detail
 The proposed 72-page draft added four physical ERD plates plus supporting text. This confused complete schema documentation with a concise academic ERD. Correction: one landscape page containing the complete relationship graph, key fields, cardinalities and a brief description. All non-key attributes, types and view metadata remain in companion records. Guard: preserve one-page Database Design unless the owner explicitly changes scope; inspect the rendered page, not only compilation results.
+
+## Error 5: key-only ERD did not satisfy full-attribute requirement
+The earlier one-page revision incorrectly omitted non-key columns. The owner clarified that a single page must retain all attributes and actual PK–FK row connections, comparable to Schema Visualizer. Corrected with a vector, five-column layout. Keep all 174 public attributes and their types visible; do not trade completeness for page count. A4 typography is dense, so digital zoom is necessary for detailed inspection. Full constraint semantics remain in catalog; auth internals outside public scope are not expanded.

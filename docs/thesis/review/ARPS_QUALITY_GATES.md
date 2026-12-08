@@ -54,3 +54,6 @@ Eleven deterministic Dart tests PASS at the inspected design revision, 17 excerp
 
 ## One-page database checkpoint
 Database catalog correspondence and generated artifact checks PASS. Rendered page 39 inspected; G8 remains scoped, not whole-PDF acceptance. Physical evaluation and full scientific claim review remain pending.
+
+## Full-attribute ERD checkpoint
+Database generated artifact validation PASS, 174 attributes and 18 actual row endpoints. One-page visual inspection PASS within this scope; full PDF visual and scientific acceptance remain pending.

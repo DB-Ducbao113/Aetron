@@ -60,3 +60,6 @@ Final 66-page PDF: ef70a2b61e001b155c9db40815e50e40ea73eca63170da43e916524aa6621
 
 ## One-page database checkpoint
 65-page PDF, SHA-256 24f04e08635f4549166a26a4429fe95a6a4bf18ec068ae922ad80180de8cf40b. Inspected page 39 at 2x render: heading, explanatory paragraph, key-level ERD and caption occupy one landscape page. All key labels and cardinalities readable at zoom; no visible overlaps or clipping. Scoped review only; full manuscript visual acceptance remains pending.
+
+## Full-attribute ERD checkpoint
+65-page PDF SHA-256 415a6ce8a91ad9bbcd3fde9b180d79296bc5cf69b82a3a90afc7365e2ec0eb5e. Rendered PDF page 39 at 2x and checked detailed crops at 4x. Separated adjacent cardinality labels by staggering processing cards; inspected final 3x page. No visible clipping or overlap. Small labels are intentionally vector text for zoom inspection; full document visual acceptance remains pending.
