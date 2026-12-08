@@ -60,3 +60,11 @@ The theory chapter is aligned with the Chapter 3 implementation reference b30d0f
 | L2-10 | 2.8–2.9 | Chapter 3 implementation ledger and bounded narrative synthesis | Engineering rationale; no exhaustive systematic search or novelty claim |
 
 Bibliographic corrections: Nasser El-Sheimy spelling and Wiley book DOI. Chapter 2 review is a targeted narrative literature review; full-text and metadata verification of the entire bibliography, including the original Pratama coefficient derivation, remain open. Historical result identities are unchanged.
+
+## Chapter 1 methodology checkpoint
+
+- Peffers, Tuunanen, Rothenberger and Chatterjee, JMIS 24(3), 45–77 (2007), DOI 10.2753/MIS0742-1222240302: original journal abstract and issue metadata at https://www.jmis-web.org/articles/765 and publisher abstract. Six process activities verified; no claim of complete full-text review.
+- Hevner, March, Park and Ram (2004), MIS Quarterly 28(1), DOI 10.2307/25148625: publisher and AIS record consulted; design-science artifact framing. Publisher pagination 75–106 differs from some indexed records (75–105); existing entry retained without adding disputed pagination.
+- Venable, Pries-Heje and Baskerville, EJIS 25(1), 77–89 (2016), DOI 10.1057/ejis.2014.36: publisher framework section and abstract at https://link.springer.com/article/10.1057/ejis.2014.36 and https://www.tandfonline.com/doi/full/10.1057/ejis.2014.36. Both evaluation dimensions verified. Aetron's episode allocation is a study-specific application, not a claim of independent final validation.
+- Original six objectives and five questions from the preceding manuscript preserved by semantic mapping in THESIS_CLAIM_TRACEABILITY_MATRIX.md. Institutional approval beyond the existing manuscript was not independently established.
+- Current implementation reference remains b30d0fa25dca7acccea006f5f3394b327b102c78. No new empirical result, benchmark rerun or product change. RQ5 remains unresolved.

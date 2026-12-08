@@ -52,3 +52,18 @@ The final table checker requires a complete nonempty artifact seal, verifies eve
 | Native capture199rows are diagnostics | quality_aware_reporting_scope_20261206.json | Native authority/measurement coverage NOT_SUPPORTED |
 | Software/native/ownership contracts verified | Software Verification report and named24/32requirement matrix | Eight physical requirements NOT_TESTED; unknown custody retained |
 | Prepared Android/unsigned iOS artifacts | QUALITY_AWARE_FIELD_BUILD_RECEIPT_20261206.json | iOS account/provisioning blocked; no installation or physical result |
+
+## Chapter 1 research alignment checkpoint
+
+The six RO and five RQ identities from the preceding manuscript (664a18e6) are retained. The following mapping records the revised wording and evidence boundary; it does not assert separate institutional approval of the previous wording.
+
+| Original objective / retained intent | Question | Chapter 2 foundation | Chapter 3 design | Chapter 4 method and criterion | Available evidence and conclusion boundary |
+|---|---|---|---|---|---|
+| RO1: rule classification, missingness, confusion and abstention | RQ1 | 2.2, 2.6 | 3.7 | Classification confusion, Macro F1, Uncertain rate and coverage | Historical frozen replay; exposed data and absent compatible cues limit inference; no current-device accuracy claim |
+| RO2: GPS-primary unified arbiter and native fallback | RQ2 | 2.3–2.7 | 3.2, 3.4–3.8 | Source admission, recovery, supported intervals, switching misses and latency | Pinned implementation and historical software/replay evidence; independently timed physical handovers remain unmeasured |
+| RO3: exclusive ownership, canonical metrics, Cycling scope | RQ3 | 2.7–2.8 | 3.8–3.13 | Interval overlap, source totals, live/local/worker consistency and lifecycle fixtures | Pinned implementation and historical verification receipts; current installed-device and hosted parity unverified |
+| RO4: method and parameter provenance, optional personal refinement | RQ1–RQ3 | 2.2–2.8 | 3.4–3.9 | Equation/source correspondence, configuration and supported input audit | Literature ledger and implementation traceability; personal calibration not established by physical results |
+| RO5: diagnose failures, verify and freeze evaluated runtime, rerun supported endpoints | RQ4 | 2.3–2.6, 2.9 | 3.4–3.9 | Formative comparisons, MAE, RMSE, bias, MAPE, coverage and unsupported cases; software checks | Original historical runs and seals verified; not a new benchmark of b30d0fa2 |
+| RO6: independent Android/iOS field evaluation | RQ5 | 2.1–2.9 | 3.1–3.13 | Wheel distance, independent footfalls, timed crossings, lifecycle and sync checks | Protocol only; NOT_TESTED; question remains unresolved |
+
+The four organizing directions are editorial groupings, not replacement objective IDs. The previous fixed-family wording in the historical rows above describes the older research configuration, not the current default.
