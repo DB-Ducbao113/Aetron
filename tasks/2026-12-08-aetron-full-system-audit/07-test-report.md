@@ -17,7 +17,7 @@ Gate test cases: Total: 10 · PASS: 2 · FAIL: 1 · BLOCKED: 7.
 
 | ID | Result | Evidence |
 | --- | --- | --- |
-| TC-01 | FAIL | `../../build/architecture-audit/full-system-final-default.jsonl` (1,494 PASS/2 FAIL/25 SKIP) |
+| TC-01 | FAIL | `../../build/architecture-audit/full-system-final-serial-default.jsonl` (1,494 PASS/2 FAIL/25 SKIP); concurrent load run `full-system-last-default.jsonl` has one extra recovered latency failure |
 | TC-02 | PASS | `../../build/architecture-audit/full-system-deno.log` (233/233) |
 | TC-03 | PASS | `../../build/architecture-audit/full-system-sql.log` (8 scripts) |
 | TC-04 | BLOCKED | Manual physical app states not complete |
@@ -67,6 +67,6 @@ owner-controlled physical smoke/field evidence; do not declare Gate 7 PASS.
 **IN PROGRESS / BLOCKED**. Technical gate **not approved**.
 
 Assignment identity: no accepted independent worker.
-Unfiltered source evidence: `build/architecture-audit/full-system-default.jsonl`.
+Unfiltered source evidence: `build/architecture-audit/full-system-final-serial-default.jsonl`.
 The operating framework's `verify-gate.py --gate qa-tester` must
 report a non-PASS while mandatory items remain BLOCKED.

@@ -20,7 +20,7 @@ Registry validation: 10 core + 21 specialists + 9 Spec Kit tools;
 | 5b | code-review | `05-code-review.md` | BLOCKED: worker isolation unavailable | Nobody | 2026-12-08 |
 | 6 | integration-engineer | Local QA E2E and sync cases | Partial: physical offline/reconnect pending | Nobody | 2026-12-08 |
 | 7 | qa-tester | `07-test-report.md` | **FAIL: 2 authentic DB original tests** | Nobody | 2026-12-08 |
-| 8 | release-devops | Field build receipt | CONDITIONAL install readiness; release gate BLOCKED | Nobody | 2026-12-08 |
+| 8 | release-devops | Profile RC6 and device checksum receipt | Installation PASS; release gate still BLOCKED | Nobody | 2026-12-08 |
 
 ## Waiting on whom for what
 
@@ -51,7 +51,13 @@ two agents; no worker heartbeat or synthetic verifier record was invented.
 | 2026-12-08 | Field connectivity RED/GREEN | `field_backend_reachability_test.dart` | P1 correction submitted |
 | 2026-12-08 | Full Flutter regression | 1,494 PASS / 2 FAIL / 25 SKIP | Gate 7 FAIL: preserve failure report |
 | 2026-12-08 | Deno + SQL + HTTP | 233 PASS; eight SQL scripts, local E2E | Tested scope PASS |
-| 2026-12-08 | Existing Field RC installation | `FIELD_RC4_FINAL_HANDOFF.md` | RC4 active before runtime fix; RC5 if signed candidate verified |
+| 2026-12-08 | New Field RC5 installation | `build/field-rc5/private/verified-build.json` | Signed profile 1.0.1(5), in-place installed; 3/3 Documents SHA-256 unchanged |
+| 2026-12-08 | Automatic QA source and auth checks | Local isolated Supabase and pinned LAN origin | Network health PASS; field trial pending |
+| 2026-12-08 | Final web-compatible health probe | `ffb6c13a`, Flutter Web release PASS | Native-only transport, no scientific engine changes |
+| 2026-12-08 | Contested-host performance observation | `full-system-last-default.jsonl` | One latency assertion FAIL during concurrent Xcode; identical isolated rerun PASS, unchanged 500 ms threshold |
+| 2026-12-08 | Final Field RC6 installation | `build/field-rc6/private/verified-build.json` | 1.0.1(6) signed Profile, in-place install/launch PASS, 3/3 Documents SHA-256 identical |
+| 2026-12-08 | Uncontended full Flutter suite final rerun | `full-system-final-serial-default.jsonl` | 1,494 PASS, two original Isar FAIL, 25 SKIP, no benchmark latency failure |
+| 2026-12-08 | Native simulator and QA dispatcher | `full-system-native-ios.log` and `full-system-dispatch.log` | Six iOS tests PASS; cron/late GPS/route QA PASS |
 
 This is a **Deep Work** task. Stage checkpoints are versioned artifacts and
 ignored raw logs. Resume from this STATUS and the recorded source revision.

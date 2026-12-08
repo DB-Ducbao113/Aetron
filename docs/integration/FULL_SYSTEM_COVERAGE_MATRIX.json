@@ -276,7 +276,7 @@
         "in-place install data preservation"
       ],
       "primary_evidence": "docs/integration/FIELD_RC4_FINAL_HANDOFF.md",
-      "verdict": "BLOCKED",
+      "verdict": "PARTIAL",
       "limitation": "A listed test only proves its executed cases; physical/independent gates require separate evidence."
     },
     {

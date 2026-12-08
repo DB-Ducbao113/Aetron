@@ -5,9 +5,13 @@ audit, **not** a blanket certificate that every user journey, device mode
 or scientific claim passed. The canonical product worktree began clean on
 `integration/final-system-rc` at
 `871a04a4b4781b80c380e7b40fd51724fa991fa1`.
-The installed reference was Aetron Field RC `1.0.1 (4)`, runtime source
-`2d83dc9fe9f7c4edec232835218849c521192b10`.
-See the final revision/build receipt in the Field build section below.
+The installed reference at intake was Aetron Field RC `1.0.1 (4)`,
+runtime source `2d83dc9fe9f7c4edec232835218849c521192b10`.
+After the narrow connectivity fix and platform-compatibility correction,
+the final runtime source is
+`ffb6c13a2258e169688c99b0d0f374220ac1e3db`, now installed as
+Field RC `1.0.1 (6)`. Documentation-only commits may follow this
+runtime SHA; they do not change the executable.
 
 ## 1. Operating framework, registry and gate control
 
@@ -52,7 +56,7 @@ No downstream role is reported as an unconditional gate PASS.
 
 The reproducible
 `tooling/verification/full_system_source_inventory.py` enumerated
-**311 handwritten production Dart files**, including **37 screen source
+**313 handwritten production Dart files**, including **37 screen source
 files**, **68 widget files**, **14 provider-named files**, **11
 service-named files**, **five repository-named files** and **51
 scientific service files**. Other surfaces: **14 native iOS Swift files**,
@@ -71,7 +75,7 @@ generated code need runtime tracing.
 
 `FULL_SYSTEM_COVERAGE_MATRIX.json` maps **19 REQ IDs** to discovered
 modules, responsible registered role, named tests/commands, evidence
-and verdict. All mandatory areas are present; seven requirement-level
+and verdict. All mandatory areas are present; six requirement-level
 areas remain BLOCKED. No uncovered area was silently marked PASS.
 
 ### Source-derived runtime ownership
@@ -119,7 +123,10 @@ is not necessarily triggered when only the local QA origin comes back.
 15-second sequential polling. It emits only real changes in observed
 reachability; a success on public Internet alone cannot signal backend
 sync readiness. The standard app's Internet checker, server API,
-recording algorithms and local database are unchanged.
+recording algorithms and local database are unchanged. A subsequent
+conditional import isolates the native `HttpClient` from Flutter Web,
+which uses a non-operational Field-only stub. The Flutter Web release
+build passed; Field mode itself remains unsupported on Web.
 
 **RED/GREEN:** `test/field_backend_reachability_test.dart` initially
 failed because the backend-specific checks did not exist; four new
@@ -142,14 +149,25 @@ Reaching the QA service over public cellular outside LAN is
 | Suite / environment | Observed result | Scope limit |
 | --- | --- | --- |
 | Flutter unfiltered (`flutter test --no-pub --reporter json`) | **1,494 pass, 2 fail, 25 skip; 1,521 total** | Two original Isar evidence failures; QA gate NOT PASS |
-| Flutter filtered (`--exclude-tags external-data`) | See final machine-parsed count in log | Does not execute original-data cases |
+| Flutter filtered (`--exclude-tags external-data`) | **1,467 pass, 0 fail, 6 skip; 1,473 total** | Does not execute original-data cases |
 | Targeted connectivity/custody/eligibility/route | **86/86 PASS** | Flutter host; simulated sensor/network faults |
 | Analyzer | PASS, zero diagnostics after correction | Static Dart only |
 | Architecture checks | **14/14 PASS** | Defined rule set only |
 | Deno tests | **233/233 PASS** | Includes Edge/unit contracts; not hosted provider |
 | Isolated PostgreSQL SQL scripts | **8/8 PASS** | QA stack, rollback transactions |
 | Authenticated backend HTTP E2E | PASS | Local Auth/PostgREST/worker, synthetic accounts |
-| iOS native regression (previous RC4) | **6/6 simulator XCTest PASS** | No physical background guarantee |
+| Automatic dispatcher | **PASS** | Isolated real cron/pg_net, signed worker, late GPS and route fallback |
+| iOS native regression | **6/6 simulator XCTest PASS** | No physical background guarantee |
+| Android debug build | **PASS** | Android instrumentation not run |
+| Flutter Web release build | **PASS** | Browser interaction journeys not audited |
+
+One concurrent-host full-suite run additionally failed a timing benchmark
+(`trajectory_preprocessing_dataset_benchmark_test.dart`) at 2,030 ms
+against its unchanged 500 ms threshold while Xcode compilation ran.
+The identical benchmark PASSED in isolation once Xcode was idle.
+No tolerance or assertion was weakened. The complete isolated
+full-suite rerun is saved separately; the contention failure remains
+in `full-system-last-default.jsonl`.
 
 The two full-suite failures remain
 `test/inspect_backups_test.dart` and
@@ -183,13 +201,14 @@ Observed implementation contracts:
   helpers to distinguish recorded workouts and credited contributions.
 
 Focused Flutter, authenticated HTTP and isolated SQL tests verify
-selected positive/negative paths. The prior RC4 automatic dispatcher
+selected positive/negative paths. The new isolated QA automatic dispatcher
 test exercised Auth upload → database queue → cron → pg_net →
 Edge Runtime → signed worker → revision-fenced finalization, including
 late GPS evidence and route fallback. The current source change does
-not modify migrations or worker contracts. A fresh automatic dispatcher
-run and any physical raw count comparison have their own evidence fields
-and are not inferred from these earlier PASS results.
+not modify migrations or worker contracts. The current synthetic
+dispatcher run PASSED and saved a receipt at
+`build/architecture-audit/full-system-dispatch-receipt.json`.
+Physical phone raw-count comparison remains pending.
 
 ## 6. Security threat model and privacy review
 
@@ -246,11 +265,49 @@ simulator build success cannot substitute for profile-mode device
 traces. The required physical collection procedure in
 `FIELD_DATA_COLLECTION_PROTOCOL.md` names the measurements to capture.
 
-## 8. Final decisions and release controls
+## 8. Final Field RC build 6 and device verification
+
+The source-committed candidate
+`ffb6c13a2258e169688c99b0d0f374220ac1e3db` was built in
+**iOS Profile mode** with Field RC bundle
+`com.aetron.app.fieldrc`, version **1.0.1 (6)**,
+real-sensor and real-auth flags and a private QA backend origin
+`http://192.168.1.185:57321`. No production identity or public
+network exposure was substituted.
+
+| Artifact property | Verified value |
+| --- | --- |
+| AOT source revision | `ffb6c13a2258e169688c99b0d0f374220ac1e3db` |
+| Source fingerprint (SHA-256 of Git archive) | `882daa73ffe85ad6d02c57c3f674e1d3d53a9a0848608e80e7df66e4ceb77765` |
+| IPA path (private local build) | `build/field-rc6/aetron-field-rc6-ios.ipa` |
+| IPA bytes | **19,324,642** |
+| IPA SHA-256 | `33ebade281dbf6eaec1be5c99fd704e45bbba7425275f34cd60e13aac15662f5` |
+| Signing and profiles | Main and Live Activity strict codesign PASS; paired device included, valid until **2026-12-15 04:52 UTC** |
+| Installation | **PASS**: in-place update to Field RC build 6 |
+| Local persistence | **3/3 Documents paths and SHA-256 hashes preserved** before launch |
+| Original Aetron production | Still independently installed as **1.0.1 (2)** |
+| Device process launch | **PASS**: app launched via devicectl |
+
+The final signed source and hash receipt is in the private ignored
+`build/field-rc6/private/verified-build.json`. The installed app was
+verified through the device's actual app inventory; a screenshot or
+simulator-only installation is not substituted. No uninstall, Isar
+reset, linked backend deployment, shared-branch rewrite or production
+update occurred. The QA account's remote `client_recording` count
+was checked before installation (zero); unrelated synthetic/stale
+records in QA were left untouched.
+
+**Still not proven:** manual UI sign-in after this update, workout
+continuation while disconnected from LAN, GPS capture through an actual
+field route, step count while iOS suspends the app, long-duration
+resource behavior and a physical smoke workout. These must be performed
+and retained as independent field evidence.
+
+## 9. Final decisions and release controls
 
 | Decision | Verdict | Required to clear |
 | --- | --- | --- |
-| Installation readiness | CONDITIONAL | Signed RC source verified, in-place update, hash-preserved existing Field data |
+| Installation readiness | **GO for install/launch** | Signed Profile RC6 installed, source pinned, 3/3 existing file hashes preserved |
 | Controlled diagnostic collection | CONDITIONAL GO | Actual unlocked-device smoke workout, permissions, local custody and LAN/back-online behavior |
 | Scientific accuracy acceptance | **NO-GO** | Independently measured walking/running/cycling/indoor reference trials |
 | Public Git publication | **HOLD** | Private reachable-object review and separately approved sanitized history |
@@ -262,7 +319,7 @@ as a valid upload connection. Keep the user's original production
 application, Field data, research, thesis and recovery backups.
 No main merge, production deployment or public push is authorized.
 
-## 9. Source and evidence ledger
+## 10. Source and evidence ledger
 
 - Registry and role accounting:
   `FINAL_ROLE_COVERAGE.json`; operating framework pinned at
@@ -275,8 +332,8 @@ No main merge, production deployment or public push is authorized.
   `CLEAN_CODE_ARCHITECTURE_AUDIT.md`,
   `ARCHITECTURE_SOURCE_MAP.md`.
 - Full Flutter and focused raw logs (private, ignored):
-  `build/architecture-audit/full-system-default.jsonl`,
-  `full-system-filtered.jsonl`, `full-system-focused.log`.
+  `build/architecture-audit/full-system-final-serial-default.jsonl`,
+  `full-system-last-filtered.jsonl`, `full-system-focused.log`.
 - Backend and checker logs (private, ignored):
   `build/architecture-audit/full-system-deno.log`,
   `full-system-sql.log`, `full-system-backend-http.log`.

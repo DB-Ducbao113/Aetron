@@ -1,8 +1,8 @@
 {
   "scope": "Static discovery only, excludes generated Dart and runtime dynamic calls; not a manual-review or execution claim",
-  "source_revision": "cf9ff3f094505abe342a7f8bc457f608cde9b45f",
+  "source_revision": "ffb6c13a2258e169688c99b0d0f374220ac1e3db",
   "counts": {
-    "handwritten_production_dart_files": 311,
+    "handwritten_production_dart_files": 313,
     "screens": 37,
     "widgets": 68,
     "providers": 14,
@@ -28,6 +28,8 @@
       "lib/core/legal/legal_documents.dart",
       "lib/core/localization/app_translations.dart",
       "lib/core/providers/app_providers.dart",
+      "lib/core/providers/backend_health_probe_io.dart",
+      "lib/core/providers/backend_health_probe_stub.dart",
       "lib/core/providers/connectivity_providers.dart",
       "lib/core/services/cadence_calculator_service.dart",
       "lib/core/services/environment_detector.dart",
