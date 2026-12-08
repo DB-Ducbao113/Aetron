@@ -4,6 +4,8 @@ Run from backend: python3 tests/prepare_http_qa.py .aetron-e2e-ci
 The target must not already exist. No project link or remote DB operations.
 """
 import argparse
+import json
+import tomllib
 import re
 import shutil
 import subprocess
@@ -28,6 +30,10 @@ data = re.sub(r"\b543(\d\d)\b", lambda m: str(args.port_prefix) + m.group(1), da
 data = data.replace("inspector_port = 8083", "inspector_port = 8383")
 data = re.sub(r"(\[db.seed\]\s*\n(?:#[^\n]*\n)*)enabled = true",
               r"\1enabled = false", data)
+# Keep native recovery callbacks identical to the committed local Auth config.
+redirects = tomllib.loads((root / "supabase/config.toml").read_text())["auth"]["additional_redirect_urls"]
+data = re.sub(r"^additional_redirect_urls = .*?$",
+              "additional_redirect_urls = " + json.dumps(redirects), data, flags=re.M)
 config.write_text(data)
 shutil.copytree(root / "supabase/migrations", qa / "supabase/migrations")
 # CLI start prints disposable JWTs and service credentials. Do not emit them.

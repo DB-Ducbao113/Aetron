@@ -156,116 +156,32 @@ class UserProfileRemoteDataSource {
     await deleteAvatarObject(userId);
   }
 
-  /// Delete all user data from every table and authentication identity.
+  /// Delete the requested owner's data atomically through the canonical RPC.
   Future<void> deleteAllUserData(String userId) async {
-    // 1. Remove avatar from Storage bucket
-    try {
-      await deleteAvatarObject(userId);
-    } catch (_) {
-      // Non-fatal if avatar doesn't exist
+    final session = _supabase.auth.currentSession;
+    if (session == null ||
+        session.user.id != userId ||
+        _supabase.auth.currentUser?.id != userId) {
+      throw StateError('Account changed before deletion');
     }
 
-    // 2. Try invoking the secure RPC delete_user_account function
-    try {
-      await _supabase.rpc('delete_user_account');
-      return;
-    } catch (e) {
-      debugPrint('[RemoteDataSource] RPC delete_user_account fallback: $e');
-      // If error is network or auth issue, rethrow immediately
-      if (e is PostgrestException &&
-          e.code != 'PGRST202' &&
-          e.code != '42883') {
-        rethrow;
-      }
+    await deleteAvatarObject(userId);
+    if (_supabase.auth.currentUser?.id != userId) {
+      throw StateError('Account changed during deletion');
     }
 
-    // 3. Fallback table-by-table deletion
-    try {
-      await _supabase
-          .from('workout_segment_audits')
-          .delete()
-          .filter(
-            'workout_id',
-            'in',
-            _supabase
-                .from(DbTables.workoutSessions)
-                .select('id')
-                .eq('user_id', userId),
-          );
-    } catch (_) {}
-
-    try {
-      await _supabase
-          .from(DbTables.workoutProcessingLogs)
-          .delete()
-          .filter(
-            'workout_id',
-            'in',
-            _supabase
-                .from(DbTables.workoutSessions)
-                .select('id')
-                .eq('user_id', userId),
-          );
-    } catch (_) {}
-
-    try {
-      await _supabase
-          .from(DbTables.workoutProcessingJobs)
-          .delete()
-          .filter(
-            'workout_id',
-            'in',
-            _supabase
-                .from(DbTables.workoutSessions)
-                .select('id')
-                .eq('user_id', userId),
-          );
-    } catch (_) {}
-
-    try {
-      await _supabase
-          .from(DbTables.rawGpsPoints)
-          .delete()
-          .filter(
-            'workout_id',
-            'in',
-            _supabase
-                .from(DbTables.workoutSessions)
-                .select('id')
-                .eq('user_id', userId),
-          );
-    } catch (_) {}
-
-    try {
-      await _supabase
-          .from(DbTables.rawStepIntervals)
-          .delete()
-          .filter(
-            'workout_id',
-            'in',
-            _supabase
-                .from(DbTables.workoutSessions)
-                .select('id')
-                .eq('user_id', userId),
-          );
-    } catch (_) {}
-
-    // Core tables must not be silently swallowed if disconnected
+    // The RPC deletes auth.uid(). Pin its credential to the initiating owner,
+    // including an account change while the HTTP auth client awaits a token.
+    // A missing RPC/network error must never become a partial table-only wipe.
     await _supabase
-        .from(DbTables.workoutSessions)
-        .delete()
-        .eq('user_id', userId);
+        .rpc('delete_user_account')
+        .setHeader('Authorization', 'Bearer ${session.accessToken}');
+  }
 
-    try {
-      await _supabase
-          .from('user_recovery_emails')
-          .delete()
-          .eq('user_id', userId);
-    } catch (_) {}
-
-    await _supabase.from(DbTables.userGoals).delete().eq('user_id', userId);
-
-    await _supabase.from(DbTables.userProfiles).delete().eq('user_id', userId);
+  Future<void> signOutIfCurrentUser(String userId) async {
+    if (_supabase.auth.currentUser?.id == userId) {
+      await _supabase.auth.signOut();
+    }
   }
 }
 

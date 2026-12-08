@@ -298,14 +298,18 @@ class _AuthWrapperState extends ConsumerState<AuthWrapper> {
                               setState(() => _isRetrying = true);
                               // Invalidate the profile provider to trigger a reload
                               ref.invalidate(hasUserProfileProvider(userId));
-                              // Wait for the provider to complete (max 5 s) then hide spinner
-                              await Future.any([
-                                ref.watch(
-                                  hasUserProfileProvider(userId).future,
-                                ),
-                                Future.delayed(const Duration(seconds: 5)),
-                              ]);
-                              if (mounted) setState(() => _isRetrying = false);
+                              try {
+                                await ref
+                                    .read(hasUserProfileProvider(userId).future)
+                                    .timeout(const Duration(seconds: 5));
+                              } catch (_) {
+                                // The provider renders its error state and keeps
+                                // Retry available after a failed request.
+                              } finally {
+                                if (mounted) {
+                                  setState(() => _isRetrying = false);
+                                }
+                              }
                             },
                           ),
                         ),

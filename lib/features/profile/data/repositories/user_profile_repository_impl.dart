@@ -7,7 +7,6 @@ import 'package:fitness_exercise_application/features/profile/data/models/user_p
 import 'package:fitness_exercise_application/features/profile/data/datasources/local/user_profile_local_datasource.dart';
 import 'package:fitness_exercise_application/features/profile/data/datasources/remote/user_profile_remote_datasource.dart';
 import 'package:fitness_exercise_application/features/workout/data/local/local_db.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 class UserProfileRepositoryImpl implements UserProfileRepository {
   final UserProfileLocalDataSource _localDataSource;
@@ -80,7 +79,9 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
     try {
       await _localDataSource.insertProfile(model);
     } catch (e) {
-      debugPrint('[UserProfileRepositoryImpl] Local cache warning during creation: $e');
+      debugPrint(
+        '[UserProfileRepositoryImpl] Local cache warning during creation: $e',
+      );
     }
 
     // 2. Sync to remote Supabase
@@ -95,7 +96,9 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
     try {
       await _localDataSource.updateProfile(model);
     } catch (e) {
-      debugPrint('[UserProfileRepositoryImpl] Local cache warning during update: $e');
+      debugPrint(
+        '[UserProfileRepositoryImpl] Local cache warning during update: $e',
+      );
     }
 
     // 2. Sync to remote Supabase
@@ -108,19 +111,14 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
     final localResult = await _localDataSource.hasProfile(userId);
     if (localResult) return true;
 
-    // 2. Fallback: check remote (covers fresh-install / cleared-storage case)
-    try {
-      final remoteProfile = await fetchRemote(userId)
-          .timeout(const Duration(seconds: 4));
-      if (remoteProfile != null) {
-        await cacheLocal(remoteProfile);
-        return true;
-      }
-      return false;
-    } catch (e) {
-      debugPrint('[UserProfileRepositoryImpl] hasProfile fallback to false: $e');
-      return false;
-    }
+    // Only a successful empty lookup means the profile is absent. Network and
+    // auth failures must reach AuthWrapper's error/retry state, not onboarding.
+    final remoteProfile = await fetchRemote(
+      userId,
+    ).timeout(const Duration(seconds: 4));
+    if (remoteProfile == null) return false;
+    await cacheLocal(remoteProfile);
+    return true;
   }
 
   @override
@@ -146,7 +144,7 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
 
     // 4. Force sign out from Supabase auth
     try {
-      await Supabase.instance.client.auth.signOut();
+      await _remoteDataSource.signOutIfCurrentUser(userId);
     } catch (e) {
       debugPrint('[UserProfileRepository] SignOut error: $e');
     }

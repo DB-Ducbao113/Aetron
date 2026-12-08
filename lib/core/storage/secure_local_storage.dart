@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -11,19 +10,35 @@ class SecureLocalStorage extends LocalStorage {
   SecureLocalStorage({
     FlutterSecureStorage? storage,
     this.persistSessionKey = 'supabasePersistSessionKey',
-  }) : _storage = storage ??
-            const FlutterSecureStorage(
-              iOptions: IOSOptions(
-                accessibility: KeychainAccessibility.first_unlock,
-              ),
-              mOptions: MacOsOptions(
-                usesDataProtectionKeychain: false,
-              ),
-            );
+  }) : _storage =
+           storage ??
+           const FlutterSecureStorage(
+             iOptions: IOSOptions(
+               accessibility: KeychainAccessibility.first_unlock,
+             ),
+             mOptions: MacOsOptions(usesDataProtectionKeychain: false),
+           );
 
   final FlutterSecureStorage _storage;
   final String persistSessionKey;
   SharedPreferences? _prefs;
+  Future<void> _pending = Future<void>.value();
+
+  Future<T> _serialize<T>(Future<T> Function() operation) {
+    final next = _pending.then((_) => operation());
+    // Each caller receives its failure; the barrier still admits later events.
+    _pending = next.then<void>((_) {}, onError: (Object _, StackTrace _) {});
+    return next;
+  }
+
+  String get _invalidatedKey => '$persistSessionKey.invalidated';
+
+  Future<void> _markInvalidated(bool value) async {
+    final prefs = _prefs ??= await SharedPreferences.getInstance();
+    if (!await prefs.setBool(_invalidatedKey, value)) {
+      throw StateError('Could not persist session invalidation');
+    }
+  }
 
   @override
   Future<void> initialize() async {
@@ -37,59 +52,48 @@ class SecureLocalStorage extends LocalStorage {
   }
 
   @override
-  Future<String?> accessToken() async {
-    try {
-      final secureVal = await _storage.read(key: persistSessionKey);
-      if (secureVal != null && secureVal.isNotEmpty) {
-        return secureVal;
-      }
+  Future<String?> accessToken() => _serialize(_readSession);
 
-      // Seamless migration from legacy SharedPreferences
-      if (_prefs != null && _prefs!.containsKey(persistSessionKey)) {
-        final legacyVal = _prefs!.getString(persistSessionKey);
-        if (legacyVal != null && legacyVal.isNotEmpty) {
-          await _storage.write(key: persistSessionKey, value: legacyVal);
-          await _prefs!.remove(persistSessionKey);
-          return legacyVal;
-        }
-      }
-    } catch (e) {
-      debugPrint('[SecureLocalStorage] Read error, fallback to legacy: $e');
-      if (_prefs != null) {
-        return _prefs!.getString(persistSessionKey);
-      }
+  Future<String?> _readSession() async {
+    if (_prefs?.getBool(_invalidatedKey) == true) return null;
+    final secureVal = await _storage.read(key: persistSessionKey);
+    if (secureVal != null && secureVal.isNotEmpty) {
+      await _prefs?.remove(persistSessionKey);
+      return secureVal;
+    }
+
+    // Retain legacy data until migration succeeds. A locked/unavailable secure
+    // store must not authenticate an old account from plaintext preferences.
+    final legacyVal = _prefs?.getString(persistSessionKey);
+    if (legacyVal != null && legacyVal.isNotEmpty) {
+      await _persistSession(legacyVal);
+      return legacyVal;
     }
     return null;
   }
 
   @override
-  Future<void> persistSession(String persistSessionString) async {
-    try {
-      await _storage.write(
-        key: persistSessionKey,
-        value: persistSessionString,
-      );
-      // Clean up legacy SharedPreferences if present
-      if (_prefs != null && _prefs!.containsKey(persistSessionKey)) {
-        await _prefs!.remove(persistSessionKey);
-      }
-    } catch (e) {
-      debugPrint('[SecureLocalStorage] Write error, fallback to legacy: $e');
-      if (_prefs != null) {
-        await _prefs!.setString(persistSessionKey, persistSessionString);
-      }
-    }
+  Future<void> persistSession(String persistSessionString) =>
+      _serialize(() => _persistSession(persistSessionString));
+
+  Future<void> _persistSession(String persistSessionString) async {
+    // Supabase handles storage exceptions asynchronously. Persist a nonsecret
+    // tombstone first so a failed write cannot restore a previous account.
+    await _markInvalidated(true);
+    await _storage.write(key: persistSessionKey, value: persistSessionString);
+    await _prefs?.remove(persistSessionKey);
+    await _markInvalidated(false);
   }
 
   @override
-  Future<void> removePersistedSession() async {
+  Future<void> removePersistedSession() => _serialize(_removeSession);
+
+  Future<void> _removeSession() async {
+    await _markInvalidated(true);
     try {
       await _storage.delete(key: persistSessionKey);
-    } catch (e) {
-      debugPrint('[SecureLocalStorage] Delete error: $e');
-    }
-    if (_prefs != null && _prefs!.containsKey(persistSessionKey)) {
-      await _prefs!.remove(persistSessionKey);
+    } finally {
+      await _prefs?.remove(persistSessionKey);
     }
   }
 }

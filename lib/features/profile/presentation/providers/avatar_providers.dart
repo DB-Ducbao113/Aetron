@@ -5,6 +5,7 @@ import 'package:fitness_exercise_application/core/constants/debug_config.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/core/providers/app_providers.dart';
 import 'package:fitness_exercise_application/features/profile/domain/entities/user_profile.dart';
+import 'package:fitness_exercise_application/features/profile/data/datasources/remote/user_profile_remote_datasource.dart';
 import 'package:fitness_exercise_application/features/profile/presentation/providers/user_profile_providers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -141,112 +142,99 @@ class AvatarUploadNotifier extends StateNotifier<AvatarState> {
 
   AvatarUploadNotifier(this._ref) : super(const AvatarState());
 
+  bool _isActive(String userId) =>
+      mounted &&
+      _ref.read(supabaseClientProvider).auth.currentUser?.id == userId;
+
   Future<void> pickAndUpload(ImageSource source) async {
+    if (!mounted || state.isUploading) return;
     final userId = _ref.read(supabaseClientProvider).auth.currentUser?.id;
     if (userId == null) return;
-
-    state = state.copyWith(errorMessage: null);
-
     final profile = _ref.read(currentUserProfileProvider).valueOrNull;
-    if (profile == null) {
+    if (profile == null || profile.userId != userId) {
       final isVi = _ref.read(appLanguageProvider) == AppLanguage.vi;
       state = state.copyWith(
         errorMessage: isVi
-            ? 'Vui lòng hoàn tất hồ sơ của bạn trước khi thêm ảnh đại diện.'
-            : 'Complete your profile before adding a photo.',
+            ? 'Vui lòng hoàn tất hồ sơ trước khi đổi ảnh đại diện.'
+            : 'Complete your profile before changing your photo.',
       );
       return;
     }
 
-    final permissionError = await _requestImagePermission(source);
-    if (permissionError != null) {
-      state = state.copyWith(errorMessage: permissionError);
-      return;
-    }
-
+    state = state.copyWith(isUploading: true, errorMessage: null);
     try {
+      final permissionError = await _requestImagePermission(source);
+      if (!_isActive(userId)) return;
+      if (permissionError != null) {
+        state = state.copyWith(errorMessage: permissionError);
+        return;
+      }
       final picked = await _picker.pickImage(
         source: source,
         imageQuality: 75,
         maxWidth: 800,
         maxHeight: 800,
       );
-      if (picked == null) return;
-
+      if (!_isActive(userId) || picked == null) return;
       final bytes = await picked.readAsBytes();
-
+      if (!_isActive(userId)) return;
       state = state.copyWith(
-        isUploading: true,
-        errorMessage: null,
         localAvatarPathOverride: picked.path,
         localAvatarBytesOverride: bytes,
         avatarUrlOverride: null,
         hasAvatarUrlOverride: false,
       );
 
-      final remoteDatasource = _ref.read(userProfileRemoteDataSourceProvider);
+      final remote = _ref.read(userProfileRemoteDataSourceProvider);
       final repository = _ref.read(userProfileRepositoryProvider);
-      final publicUrl = await remoteDatasource.uploadAvatarBytes(userId, bytes);
-      final previousAvatarUrl = profile.avatarUrl;
-      final updatedProfile = profile.copyWith(
-        avatarUrl: publicUrl,
-        updatedAt: DateTime.now(),
-      );
-
-      await repository.cacheLocal(updatedProfile);
+      final publicUrl = await remote.uploadAvatarBytes(userId, bytes);
+      if (!_isActive(userId)) return;
       await _syncRemoteAvatarUrl(
-        remoteDatasource,
+        remote,
         userId,
         publicUrl,
-        previousAvatarUrl: previousAvatarUrl,
+        previousAvatarUrl: profile.avatarUrl,
       );
+      if (!_isActive(userId)) return;
+      await repository.cacheLocal(
+        profile.copyWith(avatarUrl: publicUrl, updatedAt: DateTime.now()),
+      );
+      if (!_isActive(userId)) return;
       _ref.invalidate(userProfileProvider(userId));
-
       state = state.copyWith(
-        isUploading: false,
         avatarUrlOverride: publicUrl,
         hasAvatarUrlOverride: true,
         localAvatarPathOverride: null,
         localAvatarBytesOverride: null,
       );
-    } on StorageException catch (e) {
-      debugPrint('Avatar upload storage sync failed: ${e.message}');
+    } catch (error) {
+      if (!_isActive(userId)) return;
       state = state.copyWith(
-        isUploading: false,
-        errorMessage: state.localAvatarBytesOverride != null
-            ? null
-            : _storageErrorMessage(e),
+        errorMessage: switch (error) {
+          StorageException e => _storageErrorMessage(e),
+          PostgrestException e => _profileUpdateErrorMessage(e),
+          _ => _unknownAvatarErrorMessage(
+            error,
+            fallback: 'Could not upload your photo.',
+          ),
+        },
       );
-    } on PostgrestException catch (e) {
-      debugPrint('Avatar upload profile sync failed: ${e.message}');
-      state = state.copyWith(
-        isUploading: false,
-        errorMessage: state.localAvatarBytesOverride != null
-            ? null
-            : _profileUpdateErrorMessage(e),
-      );
-    } catch (e, stackTrace) {
-      debugPrint('Avatar upload failed: $e\n$stackTrace');
-      state = state.copyWith(
-        isUploading: false,
-        errorMessage: state.localAvatarBytesOverride != null
-            ? null
-            : _unknownAvatarErrorMessage(
-                e,
-                fallback: 'Could not upload your photo.',
-              ),
-      );
+    } finally {
+      if (_isActive(userId)) {
+        state = state.copyWith(
+          isUploading: false,
+          errorMessage: state.errorMessage,
+        );
+      }
     }
   }
 
   Future<void> removeAvatar() async {
+    if (!mounted || state.isUploading) return;
     final userId = _ref.read(supabaseClientProvider).auth.currentUser?.id;
     if (userId == null) return;
-
-    state = state.copyWith(errorMessage: null);
-
     final profile = _ref.read(currentUserProfileProvider).valueOrNull;
-    if (profile == null) {
+    if (profile == null || profile.userId != userId) {
       final isVi = _ref.read(appLanguageProvider) == AppLanguage.vi;
       state = state.copyWith(
         errorMessage: isVi
@@ -256,58 +244,51 @@ class AvatarUploadNotifier extends StateNotifier<AvatarState> {
       return;
     }
     final avatarUrl = state.resolveAvatarUrl(profile.avatarUrl);
-    if (avatarUrl == null || avatarUrl.isEmpty) {
-      return;
-    }
-
+    if (avatarUrl == null || avatarUrl.isEmpty) return;
+    final previousState = state;
+    state = state.copyWith(isUploading: true, errorMessage: null);
     try {
+      final remote = _ref.read(userProfileRemoteDataSourceProvider);
+      final repository = _ref.read(userProfileRepositoryProvider);
+      await _syncRemoteAvatarUrl(
+        remote,
+        userId,
+        null,
+        previousAvatarUrl: avatarUrl,
+      );
+      if (!_isActive(userId)) return;
+      await repository.cacheLocal(
+        profile.copyWith(avatarUrl: null, updatedAt: DateTime.now()),
+      );
+      if (!_isActive(userId)) return;
+      _ref.invalidate(userProfileProvider(userId));
       state = state.copyWith(
-        isUploading: true,
-        errorMessage: null,
         avatarUrlOverride: null,
         hasAvatarUrlOverride: true,
         localAvatarPathOverride: null,
         localAvatarBytesOverride: null,
       );
-
-      final remoteDatasource = _ref.read(userProfileRemoteDataSourceProvider);
-      final repository = _ref.read(userProfileRepositoryProvider);
-      final updatedProfile = profile.copyWith(
-        avatarUrl: null,
-        updatedAt: DateTime.now(),
-      );
-      await repository.cacheLocal(updatedProfile);
-      await _syncRemoteAvatarUrl(
-        remoteDatasource,
-        userId,
-        null,
-        previousAvatarUrl: avatarUrl,
-      );
-      _ref.invalidate(userProfileProvider(userId));
-
-      state = state.copyWith(
-        isUploading: false,
-        avatarUrlOverride: null,
-        hasAvatarUrlOverride: true,
-      );
-    } on PostgrestException catch (e) {
-      debugPrint('Avatar removal profile sync failed: ${e.message}');
-      state = state.copyWith(
-        isUploading: false,
-        errorMessage: _profileUpdateErrorMessage(e),
-      );
-    } catch (e, stackTrace) {
+    } catch (error) {
+      if (!_isActive(userId)) return;
       final isVi = _ref.read(appLanguageProvider) == AppLanguage.vi;
-      debugPrint('Avatar removal failed: $e\n$stackTrace');
-      state = state.copyWith(
+      state = previousState.copyWith(
         isUploading: false,
-        errorMessage: _unknownAvatarErrorMessage(
-          e,
-          fallback: isVi
-              ? 'Không thể gỡ ảnh đại diện. Vui lòng thử lại.'
-              : 'Could not remove your photo. Please try again.',
-        ),
+        errorMessage: error is PostgrestException
+            ? _profileUpdateErrorMessage(error)
+            : _unknownAvatarErrorMessage(
+                error,
+                fallback: isVi
+                    ? 'Không thể gỡ ảnh đại diện. Vui lòng thử lại.'
+                    : 'Could not remove your photo. Please try again.',
+              ),
       );
+    } finally {
+      if (_isActive(userId)) {
+        state = state.copyWith(
+          isUploading: false,
+          errorMessage: state.errorMessage,
+        );
+      }
     }
   }
 
@@ -370,7 +351,9 @@ class AvatarUploadNotifier extends StateNotifier<AvatarState> {
           ? 'Bộ nhớ lưu ảnh chưa sẵn sàng. Vui lòng thử lại sau.'
           : 'Photo storage is not ready yet. Please try again later.';
     }
-    return isVi ? 'Không thể tải ảnh đại diện lên.' : 'Could not upload your photo.';
+    return isVi
+        ? 'Không thể tải ảnh đại diện lên.'
+        : 'Could not upload your photo.';
   }
 
   String _profileUpdateErrorMessage(PostgrestException error) {
@@ -382,7 +365,9 @@ class AvatarUploadNotifier extends StateNotifier<AvatarState> {
           ? 'Không thể cập nhật hồ sơ của bạn lúc này.'
           : 'Your profile could not be updated right now.';
     }
-    return isVi ? 'Không thể cập nhật ảnh đại diện.' : 'Could not update your profile photo.';
+    return isVi
+        ? 'Không thể cập nhật ảnh đại diện.'
+        : 'Could not update your profile photo.';
   }
 
   String _unknownAvatarErrorMessage(Object error, {required String fallback}) {
@@ -404,21 +389,19 @@ class AvatarUploadNotifier extends StateNotifier<AvatarState> {
   }
 
   Future<void> _syncRemoteAvatarUrl(
-    dynamic remoteDatasource,
+    UserProfileRemoteDataSource remoteDatasource,
     String userId,
     String? avatarUrl, {
     String? previousAvatarUrl,
   }) async {
-    try {
-      await remoteDatasource.updateAvatarUrl(userId, avatarUrl);
-      if (previousAvatarUrl != null && previousAvatarUrl.isNotEmpty) {
-        await remoteDatasource.deleteAvatarObject(
-          userId,
-          avatarUrl: previousAvatarUrl,
-        );
-      }
-    } catch (e, stackTrace) {
-      debugPrint('Avatar remote sync failed: $e\n$stackTrace');
+    if (!_isActive(userId)) return;
+    await remoteDatasource.updateAvatarUrl(userId, avatarUrl);
+    if (!_isActive(userId)) return;
+    if (previousAvatarUrl != null && previousAvatarUrl.isNotEmpty) {
+      await remoteDatasource.deleteAvatarObject(
+        userId,
+        avatarUrl: previousAvatarUrl,
+      );
     }
   }
 }
