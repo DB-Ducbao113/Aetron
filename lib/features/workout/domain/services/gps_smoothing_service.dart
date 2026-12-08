@@ -234,6 +234,7 @@ class GpsSmoothingService {
     required LatLng? lastSmoothedRoutePoint,
     required double accuracyMeters,
     required double speedMs,
+    double? speedAccuracyMs,
     required double timeDeltaSec,
     required double gpsGapDurationSec,
     double? sensorHeadingDeg,
@@ -253,8 +254,22 @@ class GpsSmoothingService {
             previousAcceptedPoint,
             acceptedPoint,
           );
+    // The selected P02 path shares filtered geometry with the distance ledger.
+    // Holding its marker despite a positive resolved speed accumulates several
+    // short walking edges into one apparent acceleration spike on release.
+    // Use the reported speed uncertainty, when available, to distinguish this
+    // case from a drift-sized displacement with an unresolved speed. The
+    // kinematic ledger still decides whether each resulting edge is admissible.
+    final hasResolvedPositiveSpeed =
+        usesP02BearingLedger &&
+        speedAccuracyMs != null &&
+        speedAccuracyMs.isFinite &&
+        speedAccuracyMs > 0 &&
+        speedMs.isFinite &&
+        speedMs > speedAccuracyMs;
     final isStationary =
         previousAcceptedPoint != null &&
+        !hasResolvedPositiveSpeed &&
         gpsGapDurationSec <= 0 &&
         acceptedDelta <= _stationaryRadiusMeters(activityType) &&
         (researchMotion || usesSelectedDistance

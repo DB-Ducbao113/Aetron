@@ -225,12 +225,14 @@ class AdaptiveDistanceLedger {
         _eligibilityEdgesComplete = false;
         _eligibilityGpsEdges.clear();
       }
-      if (_gpsMovementSupport.isNotEmpty &&
-          _gpsMovementSupport.last.endUs == startUs) {
-        final start = _gpsMovementSupport.removeLast().startUs;
-        _gpsMovementSupport.add((startUs: start, endUs: endUs));
-      } else {
-        _gpsMovementSupport.add((startUs: startUs, endUs: endUs));
+      if (supported) {
+        if (_gpsMovementSupport.isNotEmpty &&
+            _gpsMovementSupport.last.endUs == startUs) {
+          final start = _gpsMovementSupport.removeLast().startUs;
+          _gpsMovementSupport.add((startUs: start, endUs: endUs));
+        } else {
+          _gpsMovementSupport.add((startUs: startUs, endUs: endUs));
+        }
       }
     }
     _lastReceiptUs = receivedAtUs;

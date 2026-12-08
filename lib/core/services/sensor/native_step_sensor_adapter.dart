@@ -9,6 +9,10 @@ import 'step_sensor_types.dart';
 
 /// Native platform channel adapter for direct Android TYPE_STEP_COUNTER and iOS CMPedometer.
 class NativeStepSensorAdapter implements StepSensorAdapter {
+  NativeStepSensorAdapter({DateTime Function()? now})
+    : _now = now ?? DateTime.now;
+
+  final DateTime Function() _now;
   static const MethodChannel _methodChannel = MethodChannel(
     'com.aetron.app/step_sensor',
   );
@@ -133,7 +137,7 @@ class NativeStepSensorAdapter implements StepSensorAdapter {
     if (!_isStreaming || event is! Map) return;
     if (_reportController.hasListener) {
       _reportController.add((
-        receivedAt: DateTime.now().toUtc(),
+        receivedAt: _now().toUtc(),
         report: Map<Object?, Object?>.unmodifiable(event),
       ));
     }
@@ -155,7 +159,7 @@ class NativeStepSensorAdapter implements StepSensorAdapter {
       timestampMs,
       isUtc: true,
     );
-    final receivedTimestamp = DateTime.now().toUtc();
+    final receivedTimestamp = _now().toUtc();
     // Reject late captures before they can mutate cumulative distance state.
     if (timestamp.isAfter(receivedTimestamp) ||
         (_lastCaptureTime != null && !timestamp.isAfter(_lastCaptureTime!))) {

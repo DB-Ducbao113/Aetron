@@ -2592,6 +2592,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
           ? position.accuracy
           : effectiveAccuracy,
       speedMs: position.speed,
+      speedAccuracyMs: position.speedAccuracy,
       timeDeltaSec: timeDeltaSec,
       gpsGapDurationSec: gpsGapDurationSec,
       sensorHeadingDeg:
@@ -2625,6 +2626,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     candidateSpeedKmh = smoothingUpdate.filteredSpeedMs == null
         ? candidateSpeedKmh
         : smoothingUpdate.filteredSpeedMs! * 3.6;
+    final precedingStationaryFix = _stationaryDistanceFixAt;
     final freezeMetrics = _recordStationaryDistanceEvidence(
       position,
       isStationaryByGps: smoothingUpdate.isStationary,
@@ -2689,6 +2691,13 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
             meters: distanceDelta,
             accuracyMeters: position.accuracy,
             continuousCapture: _rawSignalContinuity.pendingGapDurationSec == 0,
+            // A frozen accepted anchor may predate intervening zero-speed
+            // fixes. Preserve the measured displacement, but never use that
+            // entire interval as continuous positive locomotion evidence.
+            supported:
+                distanceDelta == 0 ||
+                precedingStationaryFix == null ||
+                !precedingStationaryFix.isAfter(previousCapture),
             measuredSpeedMs:
                 position.speedAccuracy.isFinite &&
                     position.speedAccuracy > 0 &&
