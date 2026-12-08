@@ -6,8 +6,7 @@ echo " 🚀 Launching Aetron (Supabase & Native Google Sign-In)"
 echo " Tips:"
 echo "   - Normal Debug : ./run.sh"
 echo "   - 120fps Smooth: ./run.sh --profile"
-echo "   - Final Release: ./run.sh --release"
-echo "   - Clean Build  : ./run.sh --clean --release"
+echo "   - Clean Build  : ./run.sh --clean --profile"
 echo "=================================================="
 
 CLEAN_BUILD=false
@@ -15,7 +14,10 @@ BUILD_IOS_ONLY=false
 ARGS=()
 
 for arg in "$@"; do
-  if [ "$arg" = "--clean" ]; then
+  if [ "$arg" = "--release" ]; then
+    echo "Release blocked: use the approved release preflight; do not bypass the hold." >&2
+    exit 1
+  elif [ "$arg" = "--clean" ]; then
     CLEAN_BUILD=true
   elif [ "$arg" = "--build-ios-only" ]; then
     BUILD_IOS_ONLY=true
@@ -23,6 +25,16 @@ for arg in "$@"; do
     ARGS+=("$arg")
   fi
 done
+
+# Local configuration is supplied by the caller.
+: "${SUPABASE_URL:?Set the isolated backend URL}"
+: "${SUPABASE_ANON_KEY:?Set the matching anonymous API key}"
+if [ "$BUILD_IOS_ONLY" = true ]; then
+  case " ${ARGS[*]} " in
+    *" --debug "*|*" --profile "*) ;;
+    *) echo "Specify --profile or --debug for a non-production iOS build." >&2; exit 1 ;;
+  esac
+fi
 
 if [ "$CLEAN_BUILD" = true ]; then
   echo "🧹 Cleaning previous build cache & artifacts..."
@@ -41,10 +53,10 @@ else
 fi
 
 flutter "${FLUTTER_COMMAND[@]}" \
-  --dart-define=SUPABASE_URL=https://xsqptdzselqyefpmdozz.supabase.co \
-  --dart-define=SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhzcXB0ZHpzZWxxeWVmcG1kb3p6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzAyNjU4MjEsImV4cCI6MjA4NTg0MTgyMX0.MfdUQpEDB4m5d7xv4wmjKf52sRmapewG-r1ecW6Hndk \
-  --dart-define=GOOGLE_WEB_CLIENT_ID=741155040974-vj5atqn3ev6ehnnd15k1a93hi2thkj0o.apps.googleusercontent.com \
-  --dart-define=GOOGLE_IOS_CLIENT_ID=741155040974-jvfb8ca41otk67f9pp1st5aqcp3mdqn9.apps.googleusercontent.com \
+  --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+  --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY" \
+  --dart-define=GOOGLE_WEB_CLIENT_ID="$GOOGLE_WEB_CLIENT_ID" \
+  --dart-define=GOOGLE_IOS_CLIENT_ID="$GOOGLE_IOS_CLIENT_ID" \
   --dart-define=GIT_COMMIT_SHA="$GIT_PROVENANCE" \
   --dart-define=FLOWFIT_SOURCE_FINGERPRINT="$GIT_PROVENANCE" \
   "${ARGS[@]}"
