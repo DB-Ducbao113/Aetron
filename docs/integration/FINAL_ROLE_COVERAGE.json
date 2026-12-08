@@ -1,0 +1,619 @@
+{
+  "date": "2026-12-08",
+  "operating_system_commit": "5241f586ac091b2e3e9a8c8160cb2bb674c7a525",
+  "registry_validation": "PASS: 10 core, 9 tool, 21 specialist; 10 retired, 0 errors",
+  "registry_sha256": "659f801ab0193a2537974b223e8920f2a9ba9785b52979ac8b9fe07bbc68a91c",
+  "aetron_audit_baseline": "871a04a4b4781b80c380e7b40fd51724fa991fa1",
+  "sdd_mode": "Canonical Agent Company OS; Spec Kit not initialized in target repo",
+  "worker_host_status": "WORKTREE_STORAGE_UNAVAILABLE; independent approval BLOCKED",
+  "registry_entries_accounted_for": 40,
+  "routed_count": 21,
+  "excluded_count": 19,
+  "retired": [
+    {
+      "former_id": "business-analyst",
+      "canonical_owner": "business-analyst",
+      "path": "skills-it/skills/business-analyst/ROLE-REFERENCE.md",
+      "active": false
+    },
+    {
+      "former_id": "solution-architect",
+      "canonical_owner": "solution-architect",
+      "path": "skills-it/skills/solution-architect/ROLE-REFERENCE.md",
+      "active": false
+    },
+    {
+      "former_id": "integration-engineer",
+      "canonical_owner": "integration-engineer",
+      "path": "skills-it/skills/integration-engineer/ROLE-REFERENCE.md",
+      "active": false
+    },
+    {
+      "former_id": "code-reviewer",
+      "canonical_owner": "code-review",
+      "path": "skills-it/skills/code-reviewer/ROLE-REFERENCE.md",
+      "active": false
+    },
+    {
+      "former_id": "dev-orchestrator",
+      "canonical_owner": "orchestrator-intake",
+      "path": "skills-it/skills/dev-orchestrator/ROLE-REFERENCE.md",
+      "active": false
+    },
+    {
+      "former_id": "qa-engineer",
+      "canonical_owner": "qa-tester",
+      "path": "skills-it/skills/qa-engineer/ROLE-REFERENCE.md",
+      "active": false
+    },
+    {
+      "former_id": "security-reviewer",
+      "canonical_owner": "security-engineer",
+      "path": "skills-it/skills/security-reviewer/ROLE-REFERENCE.md",
+      "active": false
+    },
+    {
+      "former_id": "ui-ux-designer",
+      "canonical_owner": "ui-ux-design",
+      "path": "skills-it/skills/ui-ux-designer/ROLE-REFERENCE.md",
+      "active": false
+    },
+    {
+      "former_id": "docs-release-engineer",
+      "canonical_owner": "release-devops",
+      "path": "skills-it/skills/docs-release-engineer/ROLE-REFERENCE.md",
+      "active": false
+    },
+    {
+      "former_id": "integration-engineer",
+      "canonical_owner": "integration-engineer",
+      "path": "workspace-import/skills/integration-engineer/ROLE-REFERENCE.md",
+      "active": false
+    }
+  ],
+  "skills": [
+    {
+      "id": "business-analyst",
+      "path": "skills/business-analyst/SKILL.md",
+      "kind": "core",
+      "owner": "business-analyst",
+      "gate": "1",
+      "requires": [],
+      "decision": "ROUTED",
+      "reason": "Recording and credit ownership, account and workflow acceptance",
+      "execution_status": "PENDING_GATE_EVIDENCE",
+      "source_sha256": "02c1b5762e8c74839e6323ef687ba3f9f3a4a8b2fbe9bb74225838d813f4a471",
+      "evidence_destination": "docs/integration/FINAL_FULL_SYSTEM_AUDIT.md#gate-1"
+    },
+    {
+      "id": "code-review",
+      "path": "skills/code-review/SKILL.md",
+      "kind": "core",
+      "owner": "code-review",
+      "gate": "5b",
+      "requires": [],
+      "decision": "ROUTED",
+      "reason": "Independent source/checker review required; worker unavailability blocks approval",
+      "execution_status": "PENDING_GATE_EVIDENCE",
+      "source_sha256": "affaf58e6dd31e6069f8d9aa0752845eaa8d6ec4f3932a77ee9f6ad02d73ae0a",
+      "evidence_destination": "docs/integration/FINAL_FULL_SYSTEM_AUDIT.md#gate-5b"
+    },
+    {
+      "id": "developer",
+      "path": "skills/developer/SKILL.md",
+      "kind": "core",
+      "owner": "developer",
+      "gate": "5",
+      "requires": [],
+      "decision": "ROUTED",
+      "reason": "Owner for verified fixes and test-first changes",
+      "execution_status": "PENDING_GATE_EVIDENCE",
+      "source_sha256": "538af3f9275db433f808dd858f3ab01b9f26b431a4e0d6ac9db170ad03beb71e",
+      "evidence_destination": "docs/integration/FINAL_FULL_SYSTEM_AUDIT.md#gate-5"
+    },
+    {
+      "id": "integration-engineer",
+      "path": "skills/integration-engineer/SKILL.md",
+      "kind": "core",
+      "owner": "integration-engineer",
+      "gate": "6",
+      "requires": [],
+      "decision": "ROUTED",
+      "reason": "Local Isar-to-backend canonical pipeline and fault coverage",
+      "execution_status": "PENDING_GATE_EVIDENCE",
+      "source_sha256": "f3d2b0bf4c9c00814feb04dd13041ab4067ec0fcfbad028eaef9945ba6fd530a",
+      "evidence_destination": "docs/integration/FINAL_FULL_SYSTEM_AUDIT.md#gate-6"
+    },
+    {
+      "id": "orchestrator-intake",
+      "path": "skills/orchestrator-intake/SKILL.md",
+      "kind": "core",
+      "owner": "orchestrator-intake",
+      "gate": "0",
+      "requires": [],
+      "decision": "ROUTED",
+      "reason": "Gate 0 intake, inventory and scoped decisions",
+      "execution_status": "PENDING_GATE_EVIDENCE",
+      "source_sha256": "a96ac0a23d6a3c61756c1a400981527505c01e582c1d297e274a77465d06419d",
+      "evidence_destination": "docs/integration/FINAL_FULL_SYSTEM_AUDIT.md#gate-0"
+    },
+    {
+      "id": "qa-tester",
+      "path": "skills/qa-tester/SKILL.md",
+      "kind": "core",
+      "owner": "qa-tester",
+      "gate": "7",
+      "requires": [],
+      "decision": "ROUTED",
+      "reason": "Full regression and evidence-scoped gate matrix",
+      "execution_status": "PENDING_GATE_EVIDENCE",
+      "source_sha256": "c62e6b89742e57e198fef96920dbe0e8d541f6b91981b98dd09dba6ba91b4df2",
+      "evidence_destination": "docs/integration/FINAL_FULL_SYSTEM_AUDIT.md#gate-7"
+    },
+    {
+      "id": "release-devops",
+      "path": "skills/release-devops/SKILL.md",
+      "kind": "core",
+      "owner": "release-devops",
+      "gate": "8",
+      "requires": [],
+      "decision": "ROUTED",
+      "reason": "Source pin, Field RC profile signing, rollback and install decision",
+      "execution_status": "PENDING_GATE_EVIDENCE",
+      "source_sha256": "cba7837c5ea27fab0983e5a0295b2a2c42a0ecd126d39c84d7fec88818cfd8ba",
+      "evidence_destination": "docs/integration/FINAL_FULL_SYSTEM_AUDIT.md#gate-8"
+    },
+    {
+      "id": "security-engineer",
+      "path": "skills/security-engineer/SKILL.md",
+      "kind": "core",
+      "owner": "security-engineer",
+      "gate": "4",
+      "requires": [],
+      "decision": "ROUTED",
+      "reason": "GPS privacy, STRIDE, RLS, auth, worker signatures, Git history",
+      "execution_status": "PENDING_GATE_EVIDENCE",
+      "source_sha256": "edaabd16c09c2e360d4f747583de8eb447d897522b5188eb6dae658a81bed13e",
+      "evidence_destination": "docs/integration/FINAL_FULL_SYSTEM_AUDIT.md#gate-4"
+    },
+    {
+      "id": "solution-architect",
+      "path": "skills/solution-architect/SKILL.md",
+      "kind": "core",
+      "owner": "solution-architect",
+      "gate": "2",
+      "requires": [],
+      "decision": "ROUTED",
+      "reason": "Current architecture and dependency integrity verification",
+      "execution_status": "PENDING_GATE_EVIDENCE",
+      "source_sha256": "7c024c4e476415558c9e98b3fc1c92a0203894040626d563de404080e6a49309",
+      "evidence_destination": "docs/integration/FINAL_FULL_SYSTEM_AUDIT.md#gate-2"
+    },
+    {
+      "id": "ui-ux-design",
+      "path": "skills/ui-ux-design/SKILL.md",
+      "kind": "core",
+      "owner": "ui-ux-design",
+      "gate": "3",
+      "requires": [],
+      "decision": "ROUTED",
+      "reason": "Mobile screens, states and usability audit; visual identity retained",
+      "execution_status": "PENDING_GATE_EVIDENCE",
+      "source_sha256": "c392743ec292a18fa879a402a9cb0f6257e014a146bd7b8fc54c89858e357482",
+      "evidence_destination": "docs/integration/FINAL_FULL_SYSTEM_AUDIT.md#gate-3"
+    },
+    {
+      "id": "speckit-analyze",
+      "path": "skills-it/.github/skills/speckit-analyze/SKILL.md",
+      "kind": "tool",
+      "owner": "orchestrator-intake",
+      "gate": "4",
+      "requires": [
+        "speckit-tasks"
+      ],
+      "decision": "EXCLUDED",
+      "reason": "Canonical Agent Company OS spec selected: Aetron has no initialized .specify feature workspace; do not initialize or execute Spec Kit tools merely for this audit",
+      "execution_status": "NOT_APPLICABLE",
+      "source_sha256": "857b536db795adccfabf62eeac6014b78030c6ec87dd30b0875c9a12e759c3be",
+      "evidence_destination": null
+    },
+    {
+      "id": "speckit-checklist",
+      "path": "skills-it/.github/skills/speckit-checklist/SKILL.md",
+      "kind": "tool",
+      "owner": "orchestrator-intake",
+      "gate": "0",
+      "requires": [
+        "speckit-specify"
+      ],
+      "decision": "EXCLUDED",
+      "reason": "Canonical Agent Company OS spec selected: Aetron has no initialized .specify feature workspace; do not initialize or execute Spec Kit tools merely for this audit",
+      "execution_status": "NOT_APPLICABLE",
+      "source_sha256": "48d4e2fdc203c7371eb022382b5d6b2132b0e2974776902d2f29730b8ffaa465",
+      "evidence_destination": null
+    },
+    {
+      "id": "speckit-clarify",
+      "path": "skills-it/.github/skills/speckit-clarify/SKILL.md",
+      "kind": "tool",
+      "owner": "orchestrator-intake",
+      "gate": "0",
+      "requires": [
+        "speckit-specify"
+      ],
+      "decision": "EXCLUDED",
+      "reason": "Canonical Agent Company OS spec selected: Aetron has no initialized .specify feature workspace; do not initialize or execute Spec Kit tools merely for this audit",
+      "execution_status": "NOT_APPLICABLE",
+      "source_sha256": "2bc745ef6a51d3374d9a653e972cac283bbecd792e848a93e058890ff4fb3b68",
+      "evidence_destination": null
+    },
+    {
+      "id": "speckit-constitution",
+      "path": "skills-it/.github/skills/speckit-constitution/SKILL.md",
+      "kind": "tool",
+      "owner": "orchestrator-intake",
+      "gate": "0",
+      "requires": [],
+      "decision": "EXCLUDED",
+      "reason": "Canonical Agent Company OS spec selected: Aetron has no initialized .specify feature workspace; do not initialize or execute Spec Kit tools merely for this audit",
+      "execution_status": "NOT_APPLICABLE",
+      "source_sha256": "6514475ed849b08e8b803e902a1766080c73e1e09e0ab654be993fd242fc260b",
+      "evidence_destination": null
+    },
+    {
+      "id": "speckit-converge",
+      "path": "skills-it/.github/skills/speckit-converge/SKILL.md",
+      "kind": "tool",
+      "owner": "qa-tester",
+      "gate": "7",
+      "requires": [
+        "speckit-implement"
+      ],
+      "decision": "EXCLUDED",
+      "reason": "Canonical Agent Company OS spec selected: Aetron has no initialized .specify feature workspace; do not initialize or execute Spec Kit tools merely for this audit",
+      "execution_status": "NOT_APPLICABLE",
+      "source_sha256": "cfa0b4a7db36a0caed80c03ed0fa1aa4d0ca25a22205921e67f5a0fa042afc4c",
+      "evidence_destination": null
+    },
+    {
+      "id": "speckit-implement",
+      "path": "skills-it/.github/skills/speckit-implement/SKILL.md",
+      "kind": "tool",
+      "owner": "developer",
+      "gate": "5",
+      "requires": [
+        "speckit-analyze"
+      ],
+      "decision": "EXCLUDED",
+      "reason": "Canonical Agent Company OS spec selected: Aetron has no initialized .specify feature workspace; do not initialize or execute Spec Kit tools merely for this audit",
+      "execution_status": "NOT_APPLICABLE",
+      "source_sha256": "f5604e405ea684da1462f869a4490874411d856747ba3eb8a9ba88e726d759d6",
+      "evidence_destination": null
+    },
+    {
+      "id": "speckit-plan",
+      "path": "skills-it/.github/skills/speckit-plan/SKILL.md",
+      "kind": "tool",
+      "owner": "solution-architect",
+      "gate": "2",
+      "requires": [
+        "speckit-clarify"
+      ],
+      "decision": "EXCLUDED",
+      "reason": "Canonical Agent Company OS spec selected: Aetron has no initialized .specify feature workspace; do not initialize or execute Spec Kit tools merely for this audit",
+      "execution_status": "NOT_APPLICABLE",
+      "source_sha256": "256d387a97129a71cd93613c2c81190d74922265cbf7bb0b19148c158ad0be35",
+      "evidence_destination": null
+    },
+    {
+      "id": "speckit-specify",
+      "path": "skills-it/.github/skills/speckit-specify/SKILL.md",
+      "kind": "tool",
+      "owner": "orchestrator-intake",
+      "gate": "0",
+      "requires": [
+        "speckit-constitution"
+      ],
+      "decision": "EXCLUDED",
+      "reason": "Canonical Agent Company OS spec selected: Aetron has no initialized .specify feature workspace; do not initialize or execute Spec Kit tools merely for this audit",
+      "execution_status": "NOT_APPLICABLE",
+      "source_sha256": "a7c0847a3b4ecc8fa87791206b2be01f3639a22d62b774dacbf13fcaef7055f4",
+      "evidence_destination": null
+    },
+    {
+      "id": "speckit-tasks",
+      "path": "skills-it/.github/skills/speckit-tasks/SKILL.md",
+      "kind": "tool",
+      "owner": "solution-architect",
+      "gate": "2",
+      "requires": [
+        "speckit-plan"
+      ],
+      "decision": "EXCLUDED",
+      "reason": "Canonical Agent Company OS spec selected: Aetron has no initialized .specify feature workspace; do not initialize or execute Spec Kit tools merely for this audit",
+      "execution_status": "NOT_APPLICABLE",
+      "source_sha256": "fd9dfd918c3d01782016a73154578ba57d80e226a559ccfe0404808a6b5833b5",
+      "evidence_destination": null
+    },
+    {
+      "id": "3d-reconstruction-specialist",
+      "path": "skills-it/skills/3d-reconstruction-specialist/SKILL.md",
+      "kind": "specialist",
+      "owner": "developer",
+      "gate": "5",
+      "requires": [],
+      "decision": "EXCLUDED",
+      "reason": "No 3D models or 3D user experience scope",
+      "execution_status": "NOT_APPLICABLE",
+      "source_sha256": "25880e5cb75d3c7fb32db158dd907d78fe60211ca598b338ba616d1f5e2d5947",
+      "evidence_destination": null
+    },
+    {
+      "id": "backend-developer",
+      "path": "skills-it/skills/backend-developer/SKILL.md",
+      "kind": "specialist",
+      "owner": "developer",
+      "gate": "5",
+      "requires": [],
+      "decision": "ROUTED",
+      "reason": "Deno, SQL, RPC/Edge contracts and retries",
+      "execution_status": "PENDING_GATE_EVIDENCE",
+      "source_sha256": "231702680f76a645f8bbe5adb5c854560913395f20cab55b2371acc7b32c5927",
+      "evidence_destination": "docs/integration/FINAL_FULL_SYSTEM_AUDIT.md#gate-5"
+    },
+    {
+      "id": "backend-system-design",
+      "path": "skills-it/skills/backend-system-design/SKILL.md",
+      "kind": "specialist",
+      "owner": "solution-architect",
+      "gate": "2",
+      "requires": [],
+      "decision": "ROUTED",
+      "reason": "Existing queue, revision, RLS and migration contract survey; no redesign",
+      "execution_status": "PENDING_GATE_EVIDENCE",
+      "source_sha256": "c77fc7785a5032f4f94cba24ccbce757c147e93bd412d5098b1041838aaa3276",
+      "evidence_destination": "docs/integration/FINAL_FULL_SYSTEM_AUDIT.md#gate-2"
+    },
+    {
+      "id": "direct-video",
+      "path": "skills-it/skills/direct-video/SKILL.md",
+      "kind": "specialist",
+      "owner": "ui-ux-design",
+      "gate": "3",
+      "requires": [],
+      "decision": "EXCLUDED",
+      "reason": "No video authoring or motion-direction deliverable",
+      "execution_status": "NOT_APPLICABLE",
+      "source_sha256": "fc824472100ee5d11c721a9f8921731a3033571e5dc3d9e10069cd791f50eb25",
+      "evidence_destination": null
+    },
+    {
+      "id": "flutter-developer",
+      "path": "skills-it/skills/flutter-developer/SKILL.md",
+      "kind": "specialist",
+      "owner": "developer",
+      "gate": "5",
+      "requires": [],
+      "decision": "ROUTED",
+      "reason": "Flutter lifecycle, connectivity, recording and UI implementation checks",
+      "execution_status": "PENDING_GATE_EVIDENCE",
+      "source_sha256": "523ded07384ba4e54518eec4b0efabf669008a30bff492855ff0e7cc79a0ce1f",
+      "evidence_destination": "docs/integration/FINAL_FULL_SYSTEM_AUDIT.md#gate-5"
+    },
+    {
+      "id": "frontend-developer",
+      "path": "skills-it/skills/frontend-developer/SKILL.md",
+      "kind": "specialist",
+      "owner": "developer",
+      "gate": "5",
+      "requires": [],
+      "decision": "EXCLUDED",
+      "reason": "Native app Flutter developer covers code; web frontend outside scope",
+      "execution_status": "NOT_APPLICABLE",
+      "source_sha256": "a8c5fbc3f1f4501bd8f4269153d3c0d04286eb0b330f8e27b61da79ff762cfde",
+      "evidence_destination": null
+    },
+    {
+      "id": "frontend-reconstruction-specialist",
+      "path": "skills-it/skills/frontend-reconstruction-specialist/SKILL.md",
+      "kind": "specialist",
+      "owner": "developer",
+      "gate": "5",
+      "requires": [],
+      "decision": "EXCLUDED",
+      "reason": "Not reconstructing a website",
+      "execution_status": "NOT_APPLICABLE",
+      "source_sha256": "b3cbdc483932d7475344c7b0c082bd009d82cc16a8f98a83616a2d70c5c5734d",
+      "evidence_destination": null
+    },
+    {
+      "id": "mobile-accessibility-auditor",
+      "path": "skills-it/skills/mobile-accessibility-auditor/SKILL.md",
+      "kind": "specialist",
+      "owner": "qa-tester",
+      "gate": "7",
+      "requires": [],
+      "decision": "ROUTED",
+      "reason": "Semantics, text scale, touch-target and VoiceOver/TalkBack coverage",
+      "execution_status": "PENDING_GATE_EVIDENCE",
+      "source_sha256": "3adf320c1a1665e8188fe4b42713ed4fa1e302d45340ea510754e2d267525b8f",
+      "evidence_destination": "docs/integration/FINAL_FULL_SYSTEM_AUDIT.md#gate-7"
+    },
+    {
+      "id": "mobile-incident-responder",
+      "path": "skills-it/skills/mobile-incident-responder/SKILL.md",
+      "kind": "specialist",
+      "owner": "orchestrator-intake",
+      "gate": "0",
+      "requires": [],
+      "decision": "EXCLUDED",
+      "reason": "No currently observed production incident, outage or active affected cohort; route if field incident reproduced",
+      "execution_status": "NOT_APPLICABLE",
+      "source_sha256": "95cac55a879802a53b9b448c1da694af301ed3914dca3e1595d4eba74e68a2a4",
+      "evidence_destination": null
+    },
+    {
+      "id": "mobile-performance-engineer",
+      "path": "skills-it/skills/mobile-performance-engineer/SKILL.md",
+      "kind": "specialist",
+      "owner": "qa-tester",
+      "gate": "7",
+      "requires": [],
+      "decision": "ROUTED",
+      "reason": "Device performance measurement readiness and missing profiler evidence",
+      "execution_status": "PENDING_GATE_EVIDENCE",
+      "source_sha256": "6d48b14538ff813ef674ac782510e12ad65ec7134f1a354782f00a469fee169d",
+      "evidence_destination": "docs/integration/FINAL_FULL_SYSTEM_AUDIT.md#gate-7"
+    },
+    {
+      "id": "mobile-qa-engineer",
+      "path": "skills-it/skills/mobile-qa-engineer/SKILL.md",
+      "kind": "specialist",
+      "owner": "qa-tester",
+      "gate": "7",
+      "requires": [],
+      "decision": "ROUTED",
+      "reason": "Real iPhone vs simulator and Flutter coverage",
+      "execution_status": "PENDING_GATE_EVIDENCE",
+      "source_sha256": "05529ff14b8bd96f4f80546e0f19273ec77f2f0eb6df31d3abb3630b8c057ac1",
+      "evidence_destination": "docs/integration/FINAL_FULL_SYSTEM_AUDIT.md#gate-7"
+    },
+    {
+      "id": "mobile-test-automation-engineer",
+      "path": "skills-it/skills/mobile-test-automation-engineer/SKILL.md",
+      "kind": "specialist",
+      "owner": "qa-tester",
+      "gate": "7",
+      "requires": [],
+      "decision": "ROUTED",
+      "reason": "Network fault/reconnect, widget and native fixture automation",
+      "execution_status": "PENDING_GATE_EVIDENCE",
+      "source_sha256": "6b63f53c08e7bc30477d81da1919f583ef9d92c7423dd3e8b55f51815f6a5a7b",
+      "evidence_destination": "docs/integration/FINAL_FULL_SYSTEM_AUDIT.md#gate-7"
+    },
+    {
+      "id": "scientific-algorithm-engineer",
+      "path": "skills-it/skills/scientific-algorithm-engineer/SKILL.md",
+      "kind": "specialist",
+      "owner": "developer",
+      "gate": "5",
+      "requires": [
+        "scientific-method-reviewer"
+      ],
+      "decision": "ROUTED",
+      "reason": "Scientific invariants and units; preserve formulas absent reproducible defects",
+      "execution_status": "PENDING_GATE_EVIDENCE",
+      "source_sha256": "2640dfeafd7dc82896c898b74ade005e54dc603223e65ea2387efe8111eb6f03",
+      "evidence_destination": "docs/integration/FINAL_FULL_SYSTEM_AUDIT.md#gate-5"
+    },
+    {
+      "id": "scientific-literature-researcher",
+      "path": "skills-it/skills/scientific-literature-researcher/SKILL.md",
+      "kind": "specialist",
+      "owner": "business-analyst",
+      "gate": "1",
+      "requires": [],
+      "decision": "ROUTED",
+      "reason": "Check provenance already documented for the active algorithms only",
+      "execution_status": "PENDING_GATE_EVIDENCE",
+      "source_sha256": "0b4a3756352817d5fd46debc19306a001777133f95349a44259565e99193f970",
+      "evidence_destination": "docs/integration/FINAL_FULL_SYSTEM_AUDIT.md#gate-1"
+    },
+    {
+      "id": "scientific-method-reviewer",
+      "path": "skills-it/skills/scientific-method-reviewer/SKILL.md",
+      "kind": "specialist",
+      "owner": "solution-architect",
+      "gate": "2",
+      "requires": [
+        "scientific-literature-researcher"
+      ],
+      "decision": "ROUTED",
+      "reason": "Assess field methodology and independent distance/steps ground truth",
+      "execution_status": "PENDING_GATE_EVIDENCE",
+      "source_sha256": "44ea14bfe7e502a340661e663c73164e31699e2c52ce94d9c729c97313952ed5",
+      "evidence_destination": "docs/integration/FINAL_FULL_SYSTEM_AUDIT.md#gate-2"
+    },
+    {
+      "id": "scientific-model-validator",
+      "path": "skills-it/skills/scientific-model-validator/SKILL.md",
+      "kind": "specialist",
+      "owner": "qa-tester",
+      "gate": "7",
+      "requires": [
+        "scientific-algorithm-engineer"
+      ],
+      "decision": "ROUTED",
+      "reason": "Independent scientific replay and accuracy qualification",
+      "execution_status": "PENDING_GATE_EVIDENCE",
+      "source_sha256": "9b3f749ec536b3246416c0de4401e7129a1af7f931c1c36a82a0806545ae7c26",
+      "evidence_destination": "docs/integration/FINAL_FULL_SYSTEM_AUDIT.md#gate-7"
+    },
+    {
+      "id": "web-accessibility-auditor",
+      "path": "skills-it/skills/web-accessibility-auditor/SKILL.md",
+      "kind": "specialist",
+      "owner": "qa-tester",
+      "gate": "7",
+      "requires": [],
+      "decision": "EXCLUDED",
+      "reason": "Native Flutter app under test; mobile specialist selected",
+      "execution_status": "NOT_APPLICABLE",
+      "source_sha256": "4bb64d93476337b5fcdc88a98b543748c5772e4a63537593f36e89a3f6b7d647",
+      "evidence_destination": null
+    },
+    {
+      "id": "web-asset-security-specialist",
+      "path": "skills-it/skills/web-asset-security-specialist/SKILL.md",
+      "kind": "specialist",
+      "owner": "security-engineer",
+      "gate": "4",
+      "requires": [],
+      "decision": "EXCLUDED",
+      "reason": "No web-asset capture/import surface in this audit; Security owns GPS and credential risks",
+      "execution_status": "NOT_APPLICABLE",
+      "source_sha256": "684ba92e9f333669f911de76c1e1bc2bdec6c86f30b900a0da8e76b8cb60528e",
+      "evidence_destination": null
+    },
+    {
+      "id": "web-incident-responder",
+      "path": "skills-it/skills/web-incident-responder/SKILL.md",
+      "kind": "specialist",
+      "owner": "orchestrator-intake",
+      "gate": "0",
+      "requires": [],
+      "decision": "EXCLUDED",
+      "reason": "No browser production incident",
+      "execution_status": "NOT_APPLICABLE",
+      "source_sha256": "e259fcaf096f40de2e24a25e867bb27a777b6d1a4d6e581e3b5a828e6527f7ce",
+      "evidence_destination": null
+    },
+    {
+      "id": "web-performance-engineer",
+      "path": "skills-it/skills/web-performance-engineer/SKILL.md",
+      "kind": "specialist",
+      "owner": "qa-tester",
+      "gate": "7",
+      "requires": [],
+      "decision": "EXCLUDED",
+      "reason": "App under test is native Flutter mobile, no browser performance target",
+      "execution_status": "NOT_APPLICABLE",
+      "source_sha256": "f36dbf373a597b7a920e7a9a1c2f33cc2368b69383aa671969ecb39e5f65738a",
+      "evidence_destination": null
+    },
+    {
+      "id": "web-test-automation-engineer",
+      "path": "skills-it/skills/web-test-automation-engineer/SKILL.md",
+      "kind": "specialist",
+      "owner": "qa-tester",
+      "gate": "7",
+      "requires": [],
+      "decision": "EXCLUDED",
+      "reason": "Native Flutter app under test; mobile automation selected",
+      "execution_status": "NOT_APPLICABLE",
+      "source_sha256": "821c7c94a8db60d934da3ac4ce89070e1584974f4d89ed7745bc880483404939",
+      "evidence_destination": null
+    }
+  ],
+  "role_limitation": "Routing does not certify completed role execution; gate reports and independent review are separate requirements."
+}

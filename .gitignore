@@ -145,6 +145,7 @@ reports/
 /tooling/verification/*
 !/tooling/verification/reachable_git_audit.py
 !/tooling/verification/reconcile_flutter_test_runs.py
+!/tooling/verification/full_system_source_inventory.py
 !/tooling/verification/provision_system_datasets.py
 !/tooling/verification/rebuild_cap_alstm_parity.py
 !/tooling/verification/restore_final_rc_fixtures.py

@@ -1,0 +1,315 @@
+{
+  "source_baseline": "871a04a4",
+  "status": "EVIDENCE-SCOPED; NOT A PASS OF ALL GATES",
+  "requirements": [
+    {
+      "requirement": "REQ-01",
+      "area": "Local source and OS registry",
+      "responsible_registered_role": "orchestrator-intake",
+      "modules": [
+        "AGENTS.md",
+        "docs/integration/FINAL_ROLE_COVERAGE.json"
+      ],
+      "test_cases_or_commands": [
+        "Agent Company OS registry validator",
+        "git rev-parse HEAD"
+      ],
+      "primary_evidence": "build/agent-company-os/scripts/validate-skill-registry.py",
+      "verdict": "PASS",
+      "limitation": "A listed test only proves its executed cases; physical/independent gates require separate evidence."
+    },
+    {
+      "requirement": "REQ-02",
+      "area": "All registered roles and independent checker",
+      "responsible_registered_role": "orchestrator-intake",
+      "modules": [
+        "docs/integration/FINAL_ROLE_COVERAGE.json"
+      ],
+      "test_cases_or_commands": [
+        "Registry 40 accounted; independent worker dispatch"
+      ],
+      "primary_evidence": "tasks/2026-12-08-aetron-full-system-audit/STATUS.md",
+      "verdict": "BLOCKED",
+      "limitation": "A listed test only proves its executed cases; physical/independent gates require separate evidence."
+    },
+    {
+      "requirement": "REQ-03",
+      "area": "Production source inventory",
+      "responsible_registered_role": "solution-architect",
+      "modules": [
+        "lib/",
+        "backend/supabase/functions/",
+        "ios/Runner/",
+        "android/app/src/main/"
+      ],
+      "test_cases_or_commands": [
+        "Static inventory 311 Dart, 40 migrations, 10 entrypoints"
+      ],
+      "primary_evidence": "docs/integration/FULL_SYSTEM_SOURCE_INVENTORY.json",
+      "verdict": "PARTIAL",
+      "limitation": "A listed test only proves its executed cases; physical/independent gates require separate evidence."
+    },
+    {
+      "requirement": "REQ-04",
+      "area": "Recording lifecycle and invariant",
+      "responsible_registered_role": "scientific-algorithm-engineer",
+      "modules": [
+        "lib/features/workout/presentation/screens/record/",
+        "lib/features/workout/domain/services/"
+      ],
+      "test_cases_or_commands": [
+        "test/wp12_record_causal_replay_test.dart",
+        "test/recording_durability_test.dart"
+      ],
+      "primary_evidence": "build/architecture-audit/full-system-default.jsonl",
+      "verdict": "PARTIAL",
+      "limitation": "A listed test only proves its executed cases; physical/independent gates require separate evidence."
+    },
+    {
+      "requirement": "REQ-05",
+      "area": "Outliers, numerics and source arbitration",
+      "responsible_registered_role": "scientific-model-validator",
+      "modules": [
+        "lib/features/workout/domain/services/"
+      ],
+      "test_cases_or_commands": [
+        "test/adaptive_distance_ledger_test.dart",
+        "test/scientific_result_integration_test.dart",
+        "test/step_sensor_robustness_test.dart"
+      ],
+      "primary_evidence": "build/architecture-audit/full-system-default.jsonl",
+      "verdict": "PARTIAL",
+      "limitation": "A listed test only proves its executed cases; physical/independent gates require separate evidence."
+    },
+    {
+      "requirement": "REQ-06",
+      "area": "Local pending custody during failure",
+      "responsible_registered_role": "mobile-qa-engineer",
+      "modules": [
+        "lib/features/workout/data/local/",
+        "lib/features/workout/data/repositories/"
+      ],
+      "test_cases_or_commands": [
+        "test/raw_tracking_upload_lifecycle_test.dart",
+        "test/recording_durability_test.dart"
+      ],
+      "primary_evidence": "build/architecture-audit/full-system-focused.log",
+      "verdict": "PARTIAL",
+      "limitation": "A listed test only proves its executed cases; physical/independent gates require separate evidence."
+    },
+    {
+      "requirement": "REQ-07",
+      "area": "Field QA LAN reachability and reconnect",
+      "responsible_registered_role": "flutter-developer",
+      "modules": [
+        "lib/core/providers/connectivity_providers.dart",
+        "lib/features/workout/presentation/providers/workout_providers.dart"
+      ],
+      "test_cases_or_commands": [
+        "test/field_backend_reachability_test.dart",
+        "test/workout_list_refresh_ordering_test.dart"
+      ],
+      "primary_evidence": "build/architecture-audit/full-system-focused.log",
+      "verdict": "PARTIAL",
+      "limitation": "A listed test only proves its executed cases; physical/independent gates require separate evidence."
+    },
+    {
+      "requirement": "REQ-08",
+      "area": "Exact acknowledgement and account isolation",
+      "responsible_registered_role": "backend-developer",
+      "modules": [
+        "backend/supabase/functions/",
+        "lib/features/workout/data/"
+      ],
+      "test_cases_or_commands": [
+        "test/raw_tracking_remote_ack_test.dart",
+        "test/account_switch_workout_isolation_test.dart",
+        "backend/tests/backend_http_e2e.py"
+      ],
+      "primary_evidence": "build/architecture-audit/full-system-backend-http.log",
+      "verdict": "PARTIAL",
+      "limitation": "A listed test only proves its executed cases; physical/independent gates require separate evidence."
+    },
+    {
+      "requirement": "REQ-09",
+      "area": "Backend claims, revisions, real dispatcher",
+      "responsible_registered_role": "integration-engineer",
+      "modules": [
+        "backend/supabase/migrations/",
+        "backend/supabase/functions/"
+      ],
+      "test_cases_or_commands": [
+        "Deno 233",
+        "SQL 8 suites",
+        "automatic cron+pg_net QA replay"
+      ],
+      "primary_evidence": "build/architecture-audit/full-system-deno.log",
+      "verdict": "PARTIAL",
+      "limitation": "A listed test only proves its executed cases; physical/independent gates require separate evidence."
+    },
+    {
+      "requirement": "REQ-10",
+      "area": "Eligibility vs recorded history",
+      "responsible_registered_role": "qa-tester",
+      "modules": [
+        "lib/features/workout/domain/services/workout_eligibility.dart",
+        "lib/features/home/presentation/screens/home_screen.dart"
+      ],
+      "test_cases_or_commands": [
+        "test/workout_eligibility_test.dart",
+        "test/credited_today_stats_test.dart"
+      ],
+      "primary_evidence": "build/architecture-audit/full-system-default.jsonl",
+      "verdict": "PARTIAL",
+      "limitation": "A listed test only proves its executed cases; physical/independent gates require separate evidence."
+    },
+    {
+      "requirement": "REQ-11",
+      "area": "Every UI screen and five states",
+      "responsible_registered_role": "ui-ux-design",
+      "modules": [
+        "lib/features/",
+        "lib/shared/kinetic/"
+      ],
+      "test_cases_or_commands": [
+        "Widget test inventory",
+        "physical VoiceOver",
+        "all five states per screen"
+      ],
+      "primary_evidence": "docs/integration/FULL_SYSTEM_SOURCE_INVENTORY.json",
+      "verdict": "BLOCKED",
+      "limitation": "A listed test only proves its executed cases; physical/independent gates require separate evidence."
+    },
+    {
+      "requirement": "REQ-12",
+      "area": "Native channels and background",
+      "responsible_registered_role": "mobile-qa-engineer",
+      "modules": [
+        "ios/Runner/AetronStepSensorPlugin.swift",
+        "android/app/src/main/"
+      ],
+      "test_cases_or_commands": [
+        "six iOS simulator XCTest",
+        "physical lock/kill and Android instrumentation"
+      ],
+      "primary_evidence": "docs/integration/FIELD_RC4_FINAL_HANDOFF.md",
+      "verdict": "PARTIAL",
+      "limitation": "A listed test only proves its executed cases; physical/independent gates require separate evidence."
+    },
+    {
+      "requirement": "REQ-13",
+      "area": "Performance CPU RAM startup battery",
+      "responsible_registered_role": "mobile-performance-engineer",
+      "modules": [
+        "lib/features/workout/",
+        "ios/Runner/",
+        "android/app/"
+      ],
+      "test_cases_or_commands": [
+        "physical profile trace",
+        "long-duration battery measurements"
+      ],
+      "primary_evidence": "docs/integration/FIELD_DATA_COLLECTION_PROTOCOL.md",
+      "verdict": "BLOCKED",
+      "limitation": "A listed test only proves its executed cases; physical/independent gates require separate evidence."
+    },
+    {
+      "requirement": "REQ-14",
+      "area": "STRIDE private GPS RLS and Git history",
+      "responsible_registered_role": "security-engineer",
+      "modules": [
+        "backend/supabase/migrations/",
+        "lib/core/storage/",
+        "docs/integration/SAFE_PUBLICATION_REVIEW.md"
+      ],
+      "test_cases_or_commands": [
+        "RLS SQL scripts",
+        "JWT/signed worker E2E",
+        "reachable Git objects"
+      ],
+      "primary_evidence": "docs/integration/SAFE_PUBLICATION_REVIEW.md",
+      "verdict": "PARTIAL",
+      "limitation": "A listed test only proves its executed cases; physical/independent gates require separate evidence."
+    },
+    {
+      "requirement": "REQ-15",
+      "area": "Repro/fix/independent check",
+      "responsible_registered_role": "code-review",
+      "modules": [
+        "lib/core/providers/connectivity_providers.dart"
+      ],
+      "test_cases_or_commands": [
+        "field backend reachability RED/GREEN",
+        "independent reviewer unavailable"
+      ],
+      "primary_evidence": "tasks/2026-12-08-aetron-full-system-audit/STATUS.md",
+      "verdict": "BLOCKED",
+      "limitation": "A listed test only proves its executed cases; physical/independent gates require separate evidence."
+    },
+    {
+      "requirement": "REQ-16",
+      "area": "Unfiltered identity + skips and failures",
+      "responsible_registered_role": "qa-tester",
+      "modules": [
+        "test/"
+      ],
+      "test_cases_or_commands": [
+        "full Flutter default suite 1520 cases",
+        "original backup failures"
+      ],
+      "primary_evidence": "build/architecture-audit/full-system-default.jsonl",
+      "verdict": "BLOCKED",
+      "limitation": "A listed test only proves its executed cases; physical/independent gates require separate evidence."
+    },
+    {
+      "requirement": "REQ-17",
+      "area": "Source-pinned signed field build",
+      "responsible_registered_role": "release-devops",
+      "modules": [
+        "ios/Runner.xcodeproj/",
+        "ios/Runner/FieldInfo.plist"
+      ],
+      "test_cases_or_commands": [
+        "codesign",
+        "provisioning",
+        "IPA SHA256",
+        "in-place install data preservation"
+      ],
+      "primary_evidence": "docs/integration/FIELD_RC4_FINAL_HANDOFF.md",
+      "verdict": "BLOCKED",
+      "limitation": "A listed test only proves its executed cases; physical/independent gates require separate evidence."
+    },
+    {
+      "requirement": "REQ-18",
+      "area": "Field trial protocol and independent references",
+      "responsible_registered_role": "scientific-method-reviewer",
+      "modules": [
+        "tooling/verification/app_validation/"
+      ],
+      "test_cases_or_commands": [
+        "trial matrix and artifact provenance",
+        "real user movement pending"
+      ],
+      "primary_evidence": "docs/integration/FIELD_DATA_COLLECTION_PROTOCOL.md",
+      "verdict": "PARTIAL",
+      "limitation": "A listed test only proves its executed cases; physical/independent gates require separate evidence."
+    },
+    {
+      "requirement": "REQ-19",
+      "area": "Delivery and decisions, clean Git",
+      "responsible_registered_role": "orchestrator-intake",
+      "modules": [
+        "docs/integration/",
+        "tasks/"
+      ],
+      "test_cases_or_commands": [
+        "doc existence",
+        "git status",
+        "five GO/NO-GO verdicts"
+      ],
+      "primary_evidence": "docs/integration/FINAL_FULL_SYSTEM_AUDIT.md",
+      "verdict": "BLOCKED",
+      "limitation": "A listed test only proves its executed cases; physical/independent gates require separate evidence."
+    }
+  ]
+}
