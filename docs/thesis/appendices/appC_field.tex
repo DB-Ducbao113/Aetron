@@ -1,0 +1,25 @@
+\chapter{Physical Field Evaluation Protocol}
+\label{app:C-field}
+The final Android/iOS evaluation is \stNotTested. Before collection, freeze the installed build, measurement configuration, personal/device profiles and trial manifest. Record device and operating system, placement, route, activity, available sensors, capture support and reference uncertainty~\cite{aetron2026finalfield}.
+
+\paragraph{Independent references.}
+Measure the exact path with a measuring wheel; record its resolution, model, known-length pre/post checks and repeated readings. Count Walking/Running footfalls independently, manually or from reviewed video over the same interval. Mark environmental boundaries and record crossing direction, time and clock uncertainty independently of application output. Retain actual source decisions, captured intervals and raw observations.
+
+Calibration and pilots must be separate from final sessions. Native counts and independent footfalls remain distinct for any personal calibration. Declare trial membership and repetitions in advance. If evaluation informs tuning, designate those sessions formative and collect new trials after refreezing.
+
+\begingroup\small\singlespacing
+\begin{longtable}{@{}L{.34\textwidth}L{.56\textwidth}@{}}
+\caption[Physical trial groups and reference evidence]{Required field scope on both platforms. Every group is currently unperformed. Cycling has no indoor/pedestrian-distance trial.}
+\label{tab:ch4-field}\\
+\toprule
+Trial group & Assessment and required evidence \\
+\midrule\endfirsthead
+\toprule Trial group & Assessment and required evidence \\
+\midrule\endhead\bottomrule\endfoot
+Outdoor Walking, Running and Cycling & Wheel distance, live/final metrics, raw support and failure cases. \\
+Indoor Walking and Running & Wheel distance, independent footfalls, native metres or calibrated fallback availability. \\
+Mixed pedestrian routes in both directions & Independent crossings, confusion/Uncertain, misses, latency and source ownership. \\
+Weak GNSS, interruption/recovery, stationary, handset shaking and slow movement & False metres/steps, gaps, anchors, source availability and coverage. \\
+Pause/resume, background and screen lock & Captured/received timing, continuity and missing intervals under actual lifecycle conditions. \\
+Offline save/reconnect and synchronization & Live, completed local, reopened Isar, worker and History consistency. \\
+\end{longtable}\endgroup

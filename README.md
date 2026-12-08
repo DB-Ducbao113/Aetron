@@ -4,7 +4,7 @@
 
 The dedicated local `report/thesis` branch contains academic manuscript materials only. Open [LaTeX source](docs/thesis/main.tex), [compiled PDF](docs/thesis/main.pdf), or [build instructions](docs/thesis/README.md).
 
-The authoritative full pre-condensation baseline is commit `c5f2526394dadcfa0ed1936b8f18e8493a1cdf7f` (local tag `archive/20261208/thesis-pre-condensation`). Its original 84-page PDF is retained in Git history. No editorial condensation has been performed.
+The authoritative full pre-condensation baseline is commit `c5f2526394dadcfa0ed1936b8f18e8493a1cdf7f` (local tag `archive/20261208/thesis-pre-condensation`). Its original 84-page PDF is retained in Git history. The active condensed manuscript is 56 pages with five chapters and four appendices. The immediate editorial comparison baseline is `e4ab308a`. No final physical or institutional acceptance is claimed.
 
 Application development and research belong to `research/final-refinement`; `main` is production. Historical research evidence is accessed by immutable revision through the evidence checker. No application source or development dependencies are tracked in the thesis branch tip. Historical defense and scientific presentation files remain recoverable from the baseline commit.
 

@@ -10,4 +10,4 @@ Keep the November component report, corrected benchmark (`9c7800d2`) and quality
 
 Use `./build.sh release` to verify the historical evidence and compile the document. Consult the claim traceability matrix, pending-results register and ARPS quality gates for the current limits. Do not change digests, application source or physical-result status to obtain a passing report.
 
-The 84-page baseline is immutable in Git. Editorial condensation and final scientific acceptance are separate tasks.
+The 84-page baseline is immutable in Git. Global editorial condensation is complete (56 pages); final scientific acceptance and physical evaluation remain outstanding.

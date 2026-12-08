@@ -84,3 +84,13 @@ The Chapter 4 narrative retains RQ1–RQ5 and six objectives; no benchmark rerun
 ## Chapter 5 and Abstract checkpoint
 
 Conclusion claims were reconciled against Chapters 1–4: RQ1–RQ3 partially supported, RQ4 answered within historical scope, RQ5 unresolved. The abstract reports the corrected December benchmark only for its historical configuration. Current P02 at b30d0fa2 remains separate from those results. No new test execution, field measurements or literature claims were introduced. No institutional abstract word limit was located in the inspected thesis guidance; the owner-provided 200–300 word target was applied. The full manuscript is retained before global editorial condensation.
+
+## Global editorial condensation — 8 December 2026
+
+Baseline e4ab308a (84 pages); active manuscript 56 pages, four appendices. No new empirical results. The original seven numerical table bodies, full captions, digests, runtime identities, evidence checker and institutional template remain unchanged. Full former appendices A–J remain recoverable from e4ab308a. Current Appendix A consolidates parameter provenance, B the dataset registry and sensitivity table, C the field protocol, D research traceability and reproducibility.
+
+Pratama, Widyawan and Hidayat (2012), DOI 10.1109/ICSEngT.2012.6339316: accessible author manuscript, Eq. (3), explicitly specifies step_size = height × k, k = 0.415 for males and 0.413 for females. Study uses 15 participants (8 male, 7 female), normal indoor hallway walking over 10, 20 and 30 m; dynamic methods yielded smaller errors. Direct publication attribution is verified; original population derivation and transfer to Aetron are not. This supersedes the earlier unresolved direct attribution, not the empirical suitability limitation.
+
+Publisher dataset records rechecked: Caramaschi Dryad 10.5061/dryad.n2z34tn5q; CIOD Cambridge 10.17863/CAM.82668; ADVIO Zenodo 10.5281/zenodo.1476931; Hervanta 10.5281/zenodo.8340005; TU Wien Cycling 10.48436/0g1we-dm372. These identify source datasets, not independent verification of Aetron's admitted subsets or all measurement endpoints. Appendix B cites the existing entries. Full primary-source verification of all 53 cited works is not claimed.
+
+Current b30d0fa2 remains distinct from 9c7800d2 and 3cbc3333. November component outcomes remain reported-only. Final physical evaluation and RQ5 remain NOT_TESTED/unanswered. All 56 final PDF pages were visually accepted at readable scale by individual inspection or exact pixel identity to an individually reviewed page; independent examiner review remains open.

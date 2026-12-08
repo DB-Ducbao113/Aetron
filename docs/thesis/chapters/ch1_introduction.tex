@@ -2,23 +2,17 @@
 \label{ch1:introduction}
 
 \section{Background and Motivation}
-Mobile fitness tracking requires the conversion of observations of human movement into a coherent record of physical activity. Distance, duration, speed and pedestrian step count describe different aspects of a workout and cannot necessarily be estimated from the same sensor. Geographic displacement is informative during outdoor movement, but it does not represent the distance walked or run on a stationary treadmill. Conversely, pedestrian counts do not provide an appropriate measure of cycling distance.
+Mobile fitness tracking requires measurements of distance, duration, speed and, where applicable, footfalls. Geographic displacement describes outdoor movement but does not represent exercise on a stationary treadmill; pedestrian counts cannot measure cycling distance. The appropriate measurement source therefore depends on the activity and available observations.
 
-Smartphone location observations are subject to measurement uncertainty, and successive position errors can distort accumulated distance~\cite{ranacher2016gpsdistance}. Native pedestrian counters provide complementary observations, but their availability and semantics depend on the platform. Environmental sensing can provide context for interpreting location quality, although individual cues are ambiguous: environmental classification studies use multiple observations precisely because indoor and outdoor conditions cannot always be distinguished from a single signal~\cite{zhou2012iodetector,mansour2022suns}.
-
-The challenge extends beyond estimating movement. A recording may contain delayed observations, temporary sensor interruptions and changes in the source used to estimate distance. A workout summary must preserve the meaning of its measurements when the session is paused, resumed, saved or synchronized. Missing observations must remain distinguishable from measured absence of movement. These requirements motivate the development of Aetron, a unified mobile fitness tracking application for indoor and outdoor activities.
+Smartphone location error can distort accumulated distance~\cite{ranacher2016gpsdistance}. Native pedestrian counters supply complementary information, while environmental sensing can inform the interpretation of location quality. Studies of indoor--outdoor classification combine multiple cues because individual observations are ambiguous~\cite{zhou2012iodetector,mansour2022suns}. Sensor interruptions, delayed observations and source transitions complicate measurement throughout a recording. These conditions motivate Aetron, a unified application that maintains interpretable workout measurements through acquisition, recording, persistence and synchronization.
 
 \section{Problem Statement}
-The engineering problem is to implement a functional mobile application supporting the recording and management of fitness activities. The research problem is to design and evaluate measurement mechanisms that remain interpretable when smartphone observations change in quality or availability, while maintaining consistency throughout the recording lifecycle.
+The engineering objective is to implement a mobile application for fitness recording and management. The research problem is to investigate how heterogeneous smartphone measurements can be integrated under changing observation conditions while preserving consistent workout data.
 
-Filtering geographic positions addresses only part of this problem. It cannot supply independent pedestrian distance when location observations are absent, establish whether a native count corresponds to genuine gait, or prevent overlapping contributions from different measurement sources. A unified application must determine when a measurement source is eligible, attribute distance to captured intervals, retain the provenance of estimates and maintain agreement between recorded and persisted metrics.
-
-The literature reviewed in Chapter~\ref{ch2:review} provides foundations for these responsibilities, including recursive estimation, pedestrian distance estimation and environmental awareness. The research gap is the evaluation of their integration within the Aetron application and its specific observation and lifecycle constraints. This is a bounded artifact-level research problem rather than a claim that existing fitness applications lack adaptive tracking.
+GNSS filtering alone cannot establish pedestrian distance during location loss, authenticate native counts or prevent overlapping contributions from different sources. A recording system must select eligible measurements, attribute distance to captured intervals and preserve their provenance across lifecycle changes. This study investigates the integration of recursive estimation, pedestrian distance models and environmental awareness within those constraints. It evaluates an application artifact rather than asserting that adaptive tracking is absent from existing systems.
 
 \section{Research Objectives}
 \label{ch1:objectives}
-The study retains the six objective identities established in the preceding thesis, organized around system design, adaptive measurement, measurement integrity and evaluation.
-
 \begin{enumerate}[label=RO\arabic*.,leftmargin=3em]
 \item Design and evaluate environmental classification that distinguishes Indoor, Outdoor and Uncertain conditions using available smartphone observations, with explicit treatment of missing evidence and abstention.
 \item Develop a unified mobile recording application that integrates GPS-primary tracking and supported pedestrian fallback for Walking and Running, including temporary outdoor GPS degradation.
@@ -28,11 +22,7 @@ The study retains the six objective identities established in the preceding thes
 \item Assess the integrated application through independently referenced Android and iOS field trials, separating calibration or refinement sessions from final evaluation.
 \end{enumerate}
 
-RO1 and RO2 address adaptive measurement and system integration; RO3 addresses measurement integrity; RO4 establishes the scientific basis for design choices; RO5 and RO6 address complementary computational and physical evaluation. The objectives specify intended research outcomes rather than assertions that every evaluation has been completed.
-
 \section{Research Questions}
-The following questions retain the subject and numbering of the original research questions so that the corresponding evaluation and conclusion remain traceable.
-
 \begin{enumerate}[label=RQ\arabic*.,leftmargin=3em]
 \item With what accuracy and decision coverage can available smartphone observations support indoor--outdoor classification with an explicit Uncertain outcome?
 \item How can a unified source-selection mechanism support pedestrian distance estimation as GPS quality and availability change, including degradation outdoors?
@@ -41,57 +31,26 @@ The following questions retain the subject and numbering of the original researc
 \item How effectively does the integrated application operate during independently referenced Android and iOS field trials across its supported activities and environmental conditions?
 \end{enumerate}
 
-RQ1 and RQ4 are answered only within the scope of the evaluated configurations and available references. RQ2 and RQ3 have implementation and scoped software evidence; their physical effectiveness remains to be established. RQ5 remains unanswered by final field measurements.
-
 \section{Research Scope}
-The artifact targets Android and iOS smartphones. Walking and Running support indoor and outdoor recording; Cycling is restricted to outdoor GPS-based tracking. Activity Mode specifies the physical activity, Environment State describes Indoor, Outdoor or Uncertain conditions, and Distance Source identifies GPS, supported Pedometer Fallback or Unavailable. These dimensions are distinct: pedestrian fallback may be selected outdoors, while an uncertain scene label does not automatically invalidate a usable location observation.
+The application targets Android and iOS. Walking and Running support indoor and outdoor activities; Cycling is outdoor and GPS-only. Activity Mode identifies the activity, Environment State represents Indoor, Outdoor or Uncertain, and Distance Source identifies GPS, supported Pedometer Fallback or Unavailable. These are independent dimensions: pedestrian fallback may operate outdoors, and an uncertain scene does not necessarily invalidate GPS.
 
-The measurement scope includes operating-system location fixes and associated metadata, native pedestrian observations and available motion and environmental sensors. The application scope includes workout recording, route presentation, history and analytics, local persistence and synchronization with backend validation. Route visualization is separate from measurement accounting. Energy expenditure is an estimate rather than an independently validated physiological measurement.
-
-Chapter~\ref{ch3:design} describes the committed research implementation whose default GNSS configuration uses a four-state EKF with P02 correction. Earlier activity-specific processing configurations remain historical comparators. Computational results are attributed only to their original frozen runtimes and scoring contracts; they are not measurements of the later P02 implementation. Exact revision and artifact identities are recorded in Appendix~\ref{app:I-reproducibility} and the accompanying evidence register.
-
-The admitted computational recordings support only endpoints with compatible inputs and reference measurements. Independent Running distance, indoor fallback metres, manually referenced native step accuracy and physically timed transitions remain insufficiently established by those recordings. The final physical evaluation protocol is specified but has not been completed. The study therefore does not establish population-level accuracy, universal superiority, physiological-energy accuracy or production readiness.
+The measurement scope comprises location fixes and metadata, native pedestrian observations, motion and environmental sensors. The application provides recording, route visualization, history, analytics, local persistence and synchronization. The current design uses EKF/P02; the frozen computational results in Chapter~\ref{ch4:evaluation} belong to earlier configurations. The final independently referenced physical assessment remains unperformed.
 
 \section{Research Methodology}
 \label{ch1:methodology}
-Design Science Research provides the methodological basis for constructing and evaluating an artifact that addresses an identified problem~\cite{hevner2004dsr}. The study applies the Design Science Research Methodology (DSRM) of Peffers et al.~\cite{peffers2007dsrm} to the development of Aetron. The methodology relates problem definition and solution objectives to artifact construction, demonstration, evaluation and communication. It supports iterative refinement where evaluation identifies a design limitation.
+The study applies Design Science Research~\cite{hevner2004dsr} and the six activities of the Design Science Research Methodology (DSRM)~\cite{peffers2007dsrm}. Problem identification establishes the measurement and consistency challenges; solution objectives define the requirements. Design and development integrate the measurement and accounting mechanisms, and demonstration examines recording and data-management workflows. Evaluation examines supported computational and software endpoints and specifies independent field trials. The manuscript communicates design decisions, results and limitations.
 
-\begin{table}[htbp]
-\centering
-\caption{Application of DSRM to the Aetron study.}
-\label{tab:ch1-dsrm}
-\begin{tabularx}{\textwidth}{@{}L{.28\textwidth}X@{}}
-\toprule
-Activity & Application in this study\\
-\midrule
-Problem identification & Establish the challenges of heterogeneous observations, distance continuity and workout consistency.\\
-Solution objectives & Define measurement, integration, integrity and evaluation requirements.\\
-Design and development & Integrate literature-informed methods, platform observations and explicit accounting policies.\\
-Demonstration & Examine executable recording, persistence and synchronization workflows through scoped software evidence.\\
-Evaluation & Assess components, software contracts and frozen benchmark configurations; specify independent field trials.\\
-Communication & Report design rationale, evidence provenance, observed failures and unresolved limitations.\\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-The Framework for Evaluation in Design Science Research (FEDS) distinguishes evaluation purpose (formative or summative) from evaluation setting (artificial or naturalistic)~\cite{venable2016feds}. These dimensions guide the interpretation of evidence rather than prescribe a single accuracy metric. A formative experiment informs design refinement; a summative episode assesses an artifact against defined criteria. Naturalistic evaluation examines the artifact in its intended use context, whereas artificial evaluation uses controlled or constructed conditions.
-
-The Aetron evaluation comprises four complementary levels:
+The Framework for Evaluation in Design Science Research (FEDS) distinguishes formative and summative purposes and artificial and naturalistic settings~\cite{venable2016feds}. The evaluation comprises four complementary levels:
 \begin{enumerate}[leftmargin=2em]
-\item Algorithm-level evaluation examines individual measurement mechanisms on compatible observations and references. Development comparisons are formative when their results inform selection or parameter changes.
-\item Software and integration verification examines deterministic admission, source transitions, interval ownership, lifecycle and persistence contracts. Passing a constructed test establishes behavior for its tested conditions, not physical accuracy.
-\item Frozen System Benchmark evaluation assesses supported endpoints of specified historical runtime configurations using fixed datasets and scoring rules. Its summative purpose is limited to those configurations; previously exposed datasets do not constitute independent validation.
-\item Physical Field Evaluation is the planned naturalistic assessment of the installed application using independent distance references, counted footfalls and timed environmental observations. Sessions used for calibration or tuning are formative; separate final trials are required for summative assessment.
+\item Algorithm-level experiments examine individual methods and inform formative selection.
+\item Software verification examines admission, transitions, accounting, lifecycle and persistence contracts under constructed inputs.
+\item Frozen System Benchmark evaluates specified historical configurations against compatible references. Its fixed scoring contract supports reproducibility, not independence from development exposure.
+\item Physical Field Evaluation is the planned naturalistic assessment of the installed application against independent references. Calibration sessions remain separate from final assessment.
 \end{enumerate}
-
-The evaluation levels address different questions and must retain separate denominators. A successful software check cannot replace a referenced measurement, and a benchmark result cannot be transferred to a later runtime. Chapter~\ref{ch4:evaluation} reports the available evidence, adverse outcomes and the remaining physical protocol. Appendix~\ref{app:A-traceability} relates the questions to their evidence and interpretation boundaries.
+Each level supports different conclusions; software correctness does not substitute for physical accuracy. Appendix~\ref{app:D-traceability} maps the questions to the relevant evidence.
 
 \section{Research Contributions}
-The principal engineering contribution is a unified mobile application architecture that coordinates activity-specific requirements, environmental evidence and eligible measurement sources within one recording lifecycle. The implementation integrates adaptive GNSS processing and pedestrian distance support, with explicit handling of source transitions and missing observations.
-
-A second contribution is the integration of measurement provenance and exclusive interval accounting with canonical workout metrics, local persistence and backend consistency checks. These mechanisms provide a basis for examining how a reported total is formed and retained. They do not establish independent physical authenticity.
-
-The research contribution includes a literature-informed design rationale and version-specific empirical evidence concerning measurement behavior, classification coverage and software consistency. The retained experimental record includes adverse findings and unsupported endpoints. These results identify limitations of the evaluated configurations rather than establish superiority of the current implementation. The study does not claim invention of an EKF or a new independently published P02 algorithm.
+The engineering contribution is a unified recording architecture combining activity-dependent measurement, adaptive source selection, exclusive interval ownership and consistent workout data management. The research contribution comprises its literature-informed design and version-specific evaluation of measurement errors, coverage and software contracts, including adverse outcomes. The study does not claim a new general-purpose estimation algorithm.
 
 \section{Thesis Organization}
-Chapter~\ref{ch2:review} synthesizes the relevant literature and theoretical foundations. Chapter~\ref{ch3:design} describes the system requirements, architecture and implemented measurement and data-management mechanisms. Chapter~\ref{ch4:evaluation} presents the evaluation methods, historical experimental results, software verification and physical evaluation protocol. Chapter~\ref{ch5:conclusion} interprets the findings against the research questions and identifies limitations and future work. The appendices provide supplementary traceability, parameter provenance, dataset information and reproducibility records.
+Chapter~\ref{ch2:review} reviews relevant theory and research. Chapter~\ref{ch3:design} describes the implemented artifact. Chapter~\ref{ch4:evaluation} presents the experiments, results and field protocol; Chapter~\ref{ch5:conclusion} answers the research questions and identifies future work.

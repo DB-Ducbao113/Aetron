@@ -1,6 +1,6 @@
 # ARPS quality-gate report — 2026-12-08
 
-This is an interim, evidence-limited thesis build; **not submission-ready**.
+This is the condensed manuscript checkpoint; **not submission-ready**.
 
 The five requested academic skill packages (`academic-publication-standard`, `academic-thesis-engineering`, `academic-research-writing`, `latex-table-engineering`, `latex-report-qa`) were not present in the approved local `/skills` tree or the available installed plugin skill list. Their stated checks were followed directly where feasible. An independent worker review could not be launched because the connector's worker-isolation checkout requires an approved parent directory; the spawning attempt made no changes.
 
@@ -8,13 +8,13 @@ The five requested academic skill packages (`academic-publication-standard`, `ac
 |---|---|---|
 | G0 Scope and Template | PASS | Approved title, five chapters and institutional cover retained |
 | G1 Research Methodology | PASS | DSRM/FEDS, six objectives and five questions retained; unfinished physical assessment explicit |
-| G2 Evidence and Citation Integrity | BLOCKED | Historical evidence checker passes; complete primary-source citation and parameter provenance checks remain open |
+| G2 Evidence and Citation Integrity | BLOCKED | Seven historical tables verified, 53 citations resolve; Pratama Eq. (3) and five dataset records rechecked; full claim-level review and original population derivation remain open |
 | G3 Experimental Results | BLOCKED | Historical frozen results verified; current P02-specific and final physical evaluation incomplete |
-| G4 Academic Language and Coherence | BLOCKED | Five chapters and abstract rewritten; final whole-manuscript editorial review remains open |
+| G4 Academic Language and Coherence | PASS | Global editorial condensation of all five chapters, abstract and appendices completed; independent examiner review remains separate |
 | G5 Figures, Tables and Mathematics | BLOCKED | Historical numerical tables verified; final full equation and figure review remains open |
 | G6 Academic Integrity and Reproducibility | BLOCKED | Revision-pinned historical evidence recovery passes; current implementation reproducibility and unresolved provenance remain open |
 | G7 LaTeX Compilation | PASS | Latest verified release build passes document checks |
-| G8 PDF Visual Inspection | BLOCKED | Scoped page reviews completed; final whole-document readable-scale inspection remains open |
+| G8 PDF Visual Inspection | PASS | All 56 final pages covered by readable-scale inspection or exact pixel equality to individually inspected pages |
 | G9 Independent Review | BLOCKED | Separate scientific examiner review not completed |
 
 ## Build separation
@@ -37,3 +37,7 @@ Release build (evidence and document checks) exited 0; 68 historical sources, 36
 ## Chapter 5 and Abstract checkpoint — full pre-condensation manuscript
 
 All five chapters and the abstract have been rewritten. The release build exited 0 with historical evidence and document checks passing; no numerical table, evidence guard, template or implementation changed. Chapter 5 is four pages and the abstract is 251 words (source-text word count excluding LaTeX headings). Scoped visual review completed. This is the comparison baseline before global editorial condensation, not final ARPS acceptance: complete citation/provenance review, current P02 evaluation, final physical evaluation and whole-document visual and examiner review remain open. Previous gate limitations are not superseded by compilation.
+
+## Global condensation checkpoint
+
+Release build PASS, 56 pages, 5 chapters, 4 appendices. G0/G1/G4/G7/G8 pass within documentation scope. G2/G3/G5/G6/G9 remain blocked for the stated scientific and independent-review limitations. No submission readiness, physical evaluation or current-runtime accuracy claim.

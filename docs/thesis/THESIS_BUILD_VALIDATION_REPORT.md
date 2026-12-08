@@ -69,3 +69,9 @@ The release build exited 0. [Document receipt](review/document_validation.json) 
 PDF: 84 pages, SHA-256 5116fbffee226c30a1973cf61c38171554d3773fa18b7b1a648a23480db9b709. All 15 pages whose extracted text changed were inspected at 1.4x; no clipping or blank page was observed. Sparse continuation pages in Appendices B and C remain for later editorial review. All-page visual acceptance remains pending. The full manuscript has not undergone condensation.
 
 Historical benchmark revisions are reachable from advertised GitHub refs. The later Chapter 3 implementation reference b30d0fa2 is presently reachable locally but not from the advertised remote refs inspected; application publication is outside the thesis cleanup. Physical Field Evaluation remains NOT_TESTED.
+
+## Global condensation release — 8 December 2026
+
+Baseline e4ab308a: 84 pages. Final: 56 pages, SHA-256 `bfa18df28e69e4bcb3025f86cb61375876324d3ac67ffd08f97bf8faa4514946`. Release command exited 0. Document receipt: 5 chapters, 4 appendices, 17 table environments, 2 editable figures, 197 bibliography keys, 53 cited keys and 45 labels. No undefined citations/references, duplicate labels/keys, missing inputs, overfull boxes, missing glyphs, TeX or BibTeX errors. Historical evidence receipt: 68 sources, 363 frozen runtime files, 6 historical tables plus 1 quality-aware table, 45 evidence links and 914 quality-aware source units. Seven original numerical table bodies and full captions compare byte-identically after stripping only new optional list-of-tables captions. Evidence resolver, snapshot manifests, bibliography and build script are unchanged.
+
+All 56 final pages covered by individual inspection or exact render identity to an inspected page; see the final section of [visual review](review/ARPS_PDF_VISUAL_REVIEW.md). Full scientific and physical acceptance is not claimed. No application changes or benchmark reruns.

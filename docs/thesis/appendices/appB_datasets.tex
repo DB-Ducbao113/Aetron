@@ -1,0 +1,31 @@
+\chapter{Datasets and Supplementary Experimental Results}
+\label{app:B-datasets}
+\section{Dataset eligibility}
+The historical experiments use the source registries and endpoint-specific admission rules~\cite{aetron2026datasets,aetron2026preparation}. Counts are recording or view units, not independent trials.
+
+\begingroup\small\singlespacing
+\begin{longtable}{@{}L{.22\textwidth}L{.20\textwidth}L{.49\textwidth}@{}}
+\caption[Admitted datasets and reference scope]{Final admitted dataset roles. Counts are recording/view units and do not imply independent trials or support for every endpoint.}\label{tab:ch4-datasets}\\
+\toprule
+Dataset & Admitted units & Supported role and reference restriction \\
+\midrule\endfirsthead
+\toprule Dataset & Admitted units & Supported role and reference restriction \\
+\midrule\endhead
+\bottomrule\endfoot
+Caramaschi~\cite{caramaschi2024dryad} & 203 Walking & Wheel terminal distance; absent GPS remains unsupported. Repeated participant sessions. \\
+TU Wien Walking & 10 views & Phase-RTK distance and compatible position diagnostics; five physical acquisitions. \\
+SHL Running & 88 windows & Compatible scene labels in 38 windows; no independent admitted Running distance/speed truth. \\
+FitRec raw & 432 complete prefix records & Observed route/time diagnostics; absent GNSS accuracy and unverified speed semantics prevent admitted Running error. Prefix acquisition lacks whole-file CRC. \\
+TU Wien Cycling~\cite{tuwien2026cycling} & 14 tier/device views & RTK-derived distance tiers; four physical rides with overlapping reference support. \\
+CIOD~\cite{bakirtzis2022cioddata} & 85 recordings & Ordinal scene-row classification; no physical row clock or crossing latency. \\
+HAR-PMD & 52 normalized recordings & Compatible scene/feature evaluation; not a complete raw workout stream. \\
+ADVIO~\cite{advio2018dataset} & 8 routes & Compatible normalized scene labels; no admitted whole-route workout-distance or independently timed doorway endpoint. \\
+Nantes & 1 mixed Walking recording & Observed GNSS/native count and controlled interruption; no independent metres, steps or scene/crossing truth. \\
+Existing ULISS & 6 receiver recordings & GNSS availability/interruption diagnostics; no phone native counter or admitted scene truth. \\
+Oxford WPD & 12 placement traces & Six changing hardware streams support count comparison against a separate reference device; not manual-footfall truth. \\
+Hervanta S1~\cite{grenier2023hervanta} & 3 phone windows & Publisher-declared stationary zero-distance probe; zero-reference MAPE unsupported. \\
+\end{longtable}\endgroup
+
+\section{Supplementary comparisons}
+Table~\ref{tab:ch4-formative} records the historical uncertainty sensitivity study. The configuration identities are distinguished in Appendix~\ref{app:D-traceability}.
+\input{tables/formative_results}

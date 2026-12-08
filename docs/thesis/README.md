@@ -1,6 +1,6 @@
 # Aetron thesis — active LaTeX manuscript
 
-Open [main.tex](main.tex) or the compiled [main.pdf](main.pdf). The approved title is **A Mobile Fitness Tracking Application for Indoor and Outdoor Activities**. The institutional template and the five-chapter full manuscript are retained without editorial condensation.
+Open [main.tex](main.tex) or the compiled [main.pdf](main.pdf). The approved title is **A Mobile Fitness Tracking Application for Indoor and Outdoor Activities**. The active condensed manuscript retains the institutional template and five chapters, with four consolidated appendices (56 PDF pages). The immediate editorial comparison baseline is `e4ab308a` (84 pages).
 
 The implementation reference for Chapter 3 is `b30d0fa25dca7acccea006f5f3394b327b102c78`. Historical corrected and quality-aware computational experiments retain their distinct runtime identities (`9c7800d2` and `3cbc3333`). The November component report remains reported-only. Physical Android/iOS Field Evaluation is NOT_TESTED. See the [evidence ledger](review/ARPS_EVIDENCE_VERSION_LEDGER.md) and [quality gates](review/ARPS_QUALITY_GATES.md).
 

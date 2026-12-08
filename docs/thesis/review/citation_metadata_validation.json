@@ -12,7 +12,7 @@
     },
     {
       "doi": "10.1057/ejis.2014.36",
-      "check": "Crossref authors/issue year 2016/pages 77\u201389; online year 2014 distinguished."
+      "check": "Crossref authors/issue year 2016/pages 77–89; online year 2014 distinguished."
     },
     {
       "doi": "10.3390/s23052678",
@@ -36,7 +36,7 @@
     {
       "doi": "10.2753/MIS0742-1222240302",
       "url": "https://www.jmis-web.org/articles/765",
-      "check": "Publisher title/authors, issue 24(3), 2007, pages45\u201377 and six DSRM activities checked."
+      "check": "Publisher title/authors, issue 24(3), 2007, pages45–77 and six DSRM activities checked."
     },
     {
       "doi": "10.2307/25148625",
@@ -46,7 +46,7 @@
     {
       "doi": "10.1057/ejis.2014.36",
       "url": "https://link.springer.com/article/10.1057/ejis.2014.36",
-      "check": "Publisher FEDS title and issue-year2016, volume25, pages77\u201389 checked; online2014 distinguished."
+      "check": "Publisher FEDS title and issue-year2016, volume25, pages77–89 checked; online2014 distinguished."
     },
     {
       "doi": "10.3390/s120708507",
@@ -55,5 +55,36 @@
     }
   ],
   "internal_links_rechecked_on": "2026-12-06",
-  "internal_evidence_links_checked": 40
+  "internal_evidence_links_checked": 40,
+  "global_condensation_recheck": {
+    "checked_on": "2026-12-08",
+    "scope": "Targeted source-content and dataset-record verification; not full verification of every bibliography entry. All 53 cited keys resolve.",
+    "sources": [
+      {
+        "doi": "10.1109/ICSEngT.2012.6339316",
+        "check": "Accessible author manuscript Eq. (3) confirms 0.415/0.413 static coefficients; indoor hallway comparison, 15 participants. Original population derivation and Aetron suitability unverified."
+      },
+      {
+        "doi": "10.5061/dryad.n2z34tn5q",
+        "check": "Caramaschi publisher dataset identity checked; Aetron admission and experimental results retain separate pinned evidence."
+      },
+      {
+        "doi": "10.17863/CAM.82668",
+        "check": "CIOD publisher dataset identity checked; Aetron admission and experimental results retain separate pinned evidence."
+      },
+      {
+        "doi": "10.5281/zenodo.1476931",
+        "check": "ADVIO publisher dataset identity checked; Aetron admission and experimental results retain separate pinned evidence."
+      },
+      {
+        "doi": "10.5281/zenodo.8340005",
+        "check": "Hervanta publisher dataset identity checked; Aetron admission and experimental results retain separate pinned evidence."
+      },
+      {
+        "doi": "10.48436/0g1we-dm372",
+        "check": "TU Wien Cycling publisher dataset identity checked; Aetron admission and experimental results retain separate pinned evidence."
+      }
+    ],
+    "remaining": "Complete claim-level primary-source review; original Walking population derivation and transfer; independent examiner review."
+  }
 }

@@ -27,3 +27,20 @@ Final release build: 84 pages; PDF SHA-256 4ec8660cc57b6e41c5ba0adcf5d3ad25d057f
 ## Thesis branch cleanup
 
 Final PDF: 84 pages, SHA-256 5116fbffee226c30a1973cf61c38171554d3773fa18b7b1a648a23480db9b709. Inspected individual 1.4x renders of pages 7, 10, 23, 32, 33, 68–73 and 81–84, all pages with changed extracted text compared with the 84-page baseline. Appendix I initially overflowed on a paragraph of full Git identifiers; the final build places the identities on separate lines and passes the overflow guard. Continuation headers are intact; Appendix B and C retain sparse final pages, to be addressed during the later global editorial pass. No blank page was detected. This is scoped review, not whole-document acceptance.
+
+## Global condensation — final all-page review
+
+Final PDF: 56 pages, SHA-256 `bfa18df28e69e4bcb3025f86cb61375876324d3ac67ffd08f97bf8faa4514946`. Rendered at 1.5x (108 dpi) with PyMuPDF. All 58 pages of the preceding build were individually inspected; after final source repairs, 42 of 56 final pages were verified pixel-identical to those inspected images. The remaining 14 pages (6, 8, 10, 32–41 and 56) were individually re-inspected at the same scale. Coverage: 56/56 final pages. Renders are in ignored `build/condensed-review/accepted-*.png`.
+
+| Final PDF pages | Review |
+|---|---|
+| 1–10 | Cover/approval, contents/lists, abstract and abbreviations: intact |
+| 11–14 | Chapter 1: heading/list pagination and RO/RQ readability |
+| 15–20 | Chapter 2: equations, citations and comparison table |
+| 21–30 | Chapter 3: equations, diagrams and technical tables |
+| 31–41 | Chapter 4: seven-table references, result tables, adverse findings and limitations |
+| 42–44 | Chapter 5: conclusion headings and RQ5 boundary |
+| 45–50 | Bibliography: readable URL wrapping |
+| 51–56 | Appendices A–D: repeated headers, protocol, traceability; no sparse isolated final continuation |
+
+Removed sparse appendix continuation pages by consolidating reporting prose and tabular layout. The 57-page intermediate build had a short terminal continuation in Chapter 4; tightened repeated prose and recompiled to 56. No global font, margins or line-spacing changes. Ordinary chapter-ending and institutional front-matter whitespace remains. No blank pages, visible clipping, orphaned captions or unreadable equations observed. This is document-layout acceptance, not independent scientific approval.
