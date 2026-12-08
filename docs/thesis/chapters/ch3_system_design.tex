@@ -1,217 +1,188 @@
-\chapter{Unified Adaptive Tracking Architecture}
+\chapter{System Analysis, Design and Implementation}
 \label{ch3:design}
 
-\section{One Engine, Three Independent State Dimensions}
-\label{ch3:architecture}
-Aetron retains its feature-oriented Flutter/Riverpod application, Isar durability and existing synchronization/backend structure. One recording lifecycle coordinates the selected activity policy, environmental evidence, source arbitration and exclusive distance accounting. The resulting live and saved metrics belong to one workout. The application starts no separate Indoor or Outdoor engine when conditions change~\cite{aetron2026finalarchitecture,aetron2026adaptivecorrection}.
+\section{System Requirements}
+Aetron addresses the problem of recording a coherent fitness session when smartphone observations vary in availability and quality. The functional requirements follow from the research objectives in Chapter~\ref{ch1:introduction}: record Walking, Running and outdoor Cycling; estimate supported distance and pedestrian steps; identify environmental conditions; maintain a consistent workout during source transitions; and preserve the completed record for subsequent analysis. Indoor and outdoor pedestrian activities share a recording lifecycle because their measurement requirements differ principally in available observations rather than in the definition of a workout.
+
+Non-functional requirements concern causal processing, data integrity, recoverability and maintainability. A recording must not depend on a future observation to credit a completed interval. Missing measurements must be distinguishable from observed zero motion. Local storage must preserve completed sessions independently of the timing of remote synchronization. Platform-dependent acquisition is separated from measurement policy so that an unavailable sensor does not require a different application architecture. These requirements describe intended properties; their empirical satisfaction is assessed in Chapter~\ref{ch4:evaluation}.
 
 \begin{table}[htbp]
-\centering\small
-\caption{Independent concepts in the unified architecture. Their values do not imply one another.}
-\label{tab:ch3-state-dimensions}
-\begin{tabularx}{\textwidth}{@{}L{.22\textwidth}L{.31\textwidth}X@{}}
+\centering
+\caption{Principal system requirements and design responses.}
+\begin{tabularx}{\textwidth}{@{}p{.31\textwidth}X@{}}
 \toprule
-Concept & Values & Responsibility \\
+Requirement & Design response\\
 \midrule
-Activity mode & Walking, Running, Cycling & Select processing and supported source policies. \\
-Environment state & Indoor, Outdoor, Uncertain & Describe inferred conditions, with uncertainty and sensor support. \\
-Distance source & GPS, Pedometer Fallback, Unavailable & Identify the sole owner of an eligible distance interval. \\
+Activity recording & Shared lifecycle with activity-specific admission and measurement policies.\\
+Environmental adaptation & Three-state classifier and independent distance-source selection.\\
+Measurement integrity & Exclusive interval ownership, explicit observation support and canonical totals.\\
+Recoverability & Local checkpoints, terminal persistence and deferred synchronization.\\
+User interpretation & Live metrics, route visualization, workout summary and historical records.\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-For example, Outdoor and Pedometer Fallback can coexist during temporary GPS degradation. This is a permitted architecture state, not a reported physical trial. A useful GPS observation can also coexist with an Uncertain environment. Cycling's scope is outdoor-only and its distance source is GPS or Unavailable; pedestrian fallback is excluded.
+\section{Overall System Architecture}
+\label{ch3:architecture}
+The logical architecture separates acquisition, measurement processing, source selection, accounting and persistence. The recording controller coordinates these responsibilities within one session. Raw observations retain their acquisition provenance; processed observations supply evidence for distance and motion estimates. Environmental classification provides contextual evidence for source selection without itself generating distance. A canonical ledger accumulates eligible contributions, and the finalizer transforms the session into a persistable record. Route visualization consumes geographic observations through a separate presentation path.
 
 \begin{figure}[htbp]
 \centering\input{figures/tikz/fig01_system_architecture}
-\caption{One adaptive tracking engine integrates activity policy, environmental evidence and source observations before a single canonical workout result.}
+\caption{Logical measurement and persistence architecture. Arrows represent information flow rather than direct software dependencies.}
 \label{fig:ch3-system}
 \end{figure}
 
-Walking and Running begin with environmental state Uncertain until supported observations establish a decision. Acquisition and source availability are evaluated independently: starting GPS does not assert Outdoor, and distance remains Unavailable until an eligible source exists. A planned route condition or retained compatibility field does not instantiate a second tracking engine.
+Three state dimensions have distinct semantics (Table~\ref{tab:ch3-state-dimensions}). In particular, an indoor classification does not necessarily exclude GPS, and outdoor pedestrian recording may require a non-GPS estimate. The implementation reference for this chapter differs from the frozen benchmark configurations examined in Chapter~\ref{ch4:evaluation}; its performance is not inferred from those experiments.
 
-Input adapters preserve source identity, units, observation time, receipt time and field availability. Acquisition and quality checks decide whether observations can support a measurement. The arbiter selects a source; the ledger alone credits its eligible captured intervals. Environmental classification, source selection, distance accumulation and map geometry retain their separate responsibilities.
+\begin{table}[htbp]
+\centering
+\caption{Independent state dimensions of the recording system.}
+\label{tab:ch3-state-dimensions}
+\begin{tabularx}{\textwidth}{@{}p{.24\textwidth}p{.32\textwidth}X@{}}
+\toprule
+Dimension & Values & Responsibility\\
+\midrule
+Activity & Walking, Running, Cycling & Select applicable motion and admission policies.\\
+Environment & Indoor, Outdoor, Uncertain & Represent available evidence about surroundings.\\
+Distance source & GPS, pedestrian fallback, Unavailable & Identify the eligible measurement lane.\\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-\section{Single Adaptive Source Arbiter}
-\label{ch3:arbiter}
-The arbiter resolves source selection for the active activity and lifecycle. GPS has priority when its observations satisfy the applicable quality, freshness and recovery policy. If GPS is unsuitable or unavailable, Walking and Running may use Pedometer Fallback only when actual native observations and an eligible distance estimator support the interval. Otherwise the distance source is Unavailable. A classifier label supplies evidence and cannot create a missing step count or metre estimate.
+\section{Mobile Application Architecture}
+The mobile implementation uses Flutter for presentation and Riverpod for state and dependency management~\cite{flutter2024framework,riverpod2024state}. Application initialization establishes the configured Supabase client, opens the native local database and initializes notification services before mounting the application in a provider scope. An authentication wrapper governs access to the main application. Native authentication storage uses secure platform storage; the web configuration uses in-memory session storage.
 
-Let $A_t$ be activity, $E_t$ environment, $G_t$ eligible GPS support, $P_t$ eligible fallback support, and $L_t$ active lifecycle support. The source priority is expressed as
+The workout feature separates presentation, domain services and data access. The recording controller maintains the session state and coordinates asynchronous sensor subscriptions, timers, preprocessing, the distance ledger and finalization. Domain services implement estimation and admission policies, while repositories mediate persistent and remote records. Native platform channels expose pedestrian observations to Dart. This division permits independent examination of measurement rules without requiring the full interface to be rendered. The recording controller nevertheless remains a substantial orchestration component, and its asynchronous lifecycle requires explicit integration verification.
+
+\section{Sensor Acquisition and Data Preprocessing}
+GNSS observations include geographic coordinates, capture timestamps and reported horizontal accuracy, with speed, course and associated accuracy metadata where available. The local raw observation schema additionally retains receipt time, altitude accuracy, mock-location status and device source. Nullable metadata is preserved rather than interpreted as a verified measurement. Capture and receipt times serve different purposes: capture time determines measurement intervals, whereas receipt time bounds the admissibility of delayed observations.
+
+The recording controller applies activity-dependent admission and initializes a streaming trajectory preprocessor. Initial location locks must satisfy the same tracking-engine admission as streamed observations. Streaming preprocessing is enabled by default and enforced in release builds. The additional GPS Input Quality Gate is disabled by default and cannot be enabled in release mode through its debug configuration. Shadow-processing options are likewise restricted to non-release execution. Thus, the presence of a quality-gate implementation does not establish its participation in the default recording path.
+
+Rejected or interrupted observations require special treatment because connecting the last accepted point to a later recovery point may attribute unobserved motion to the intervening interval. The recording controller maintains raw continuity information and resets the distance anchor when recovery requires a new segment. Raw observation storage and accepted measurement geometry are separate representations. This separation permits later inspection of rejection decisions without treating rejected points as distance contributions.
+
+\section{GNSS Processing and Adaptive Correction}
+\subsection{Default state estimator}
+The default smoothing factory selects a four-state extended Kalman filter (EKF) with adaptive GNSS correction (P02) for Walking, Running and Cycling. The state comprises local east and north coordinates $p_E,p_N$ in metres, speed $v$ in metres per second, and heading $\theta$ in radians clockwise from north. The nonlinear prediction is
 \begin{equation}
-S_t=\begin{cases}
-\mathrm{Unavailable}, & \neg L_t,\\
-\mathrm{GPS}, & L_t\land G_t,\\
-\mathrm{Pedometer\ Fallback}, & L_t\land\neg G_t\land P_t\land A_t\ne\mathrm{Cycling},\\
-\mathrm{Unavailable}, & \text{otherwise}.
-\end{cases}
-\label{eq:ch3-arbiter}
+\label{eq:ch3-kalman}
+\mathbf{x}_k^-=
+\begin{bmatrix}
+p_E+v\sin\theta\,\Delta t\\
+p_N+v\cos\theta\,\Delta t\\
+v\\
+\theta
+\end{bmatrix},
+\qquad
+\mathbf{P}_k^-=\mathbf{F}_k\mathbf{P}_{k-1}\mathbf{F}_k^T+\mathbf{Q}_k ,
 \end{equation}
-$G_t$ includes the actual activity- and environment-aware quality/recovery conditions; it is not a synonym for $E_t=\mathrm{Outdoor}$. Likewise, $P_t$ expresses measured source/estimator support rather than $E_t=\mathrm{Indoor}$. The precise corrected thresholds and recovery guards are tied to the accepted source and parameter registry, not inferred from this priority expression~\cite{aetron2026adaptivecorrection,aetron2026finalparameters}.
+where $\mathbf{F}_k$ is the Jacobian of the transition and $\Delta t$ is the effective update interval in seconds. The filter bounds a valid positive interval to $0.05$--$5$ s and uses a one-second fallback for invalid intervals. The prediction assumes constant speed and heading over the update interval. The implemented process covariance is
+\begin{equation}
+\mathbf{Q}_k=\Delta t\,\operatorname{diag}(0.6^2,0.6^2,1.2^2,0.5^2).
+\end{equation}
+The coefficients are implementation-specific noise scales; their squared values multiplied by elapsed seconds have the corresponding position, speed and angular variance units. They are not independently calibrated physical noise measurements. The initial position variance is bounded below by $2.25\,\mathrm{m}^2$.
+
+The measurement update uses a four-component observation only when both speed and heading are eligible; otherwise it uses position alone. Matrix inversion failure in the full update also triggers the position-only path. The covariance update uses the Joseph form to retain measurement noise in the posterior covariance. In the selected P02 configuration, native course is retained in raw records but excluded from the smoothing input. Heading is derived from consecutive accepted coordinates only when displacement reaches 2 m; otherwise it is absent. This avoids relying on a course observation of unknown suitability, but coordinate-derived bearing remains sensitive to position noise.
+
+\subsection{Innovation-based correction}
+P02 evaluates spatial innovation before applying the measurement update. Let $\mathbf{y}$ denote the east--north displacement between the observed and predicted positions, in metres. The innovation covariance $\mathbf{S}$ combines the predicted position covariance and an isotropic measurement covariance:
+\begin{equation}
+\mathbf{S}=\mathbf{P}_{EN}^{-}+r\mathbf{I}_2,\qquad
+r=\max(2.25,a^2),\qquad
+q=\mathbf{y}^{T}\mathbf{S}^{-1}\mathbf{y}.
+\end{equation}
+Here $a$ is the sanitized reported horizontal accuracy in metres, $\mathbf{P}_{EN}^{-}$ is the two-dimensional predicted covariance after numerical bounds, and $q$ is dimensionless. The code bounds diagonal variances and limits the absolute cross-covariance to $0.99\sqrt{P_{EE}P_{NN}}$. The innovation statistic follows established estimation principles~\cite{barshalom2001estimation,piche2016online}. Treating the platform accuracy radius as an isotropic per-axis scale is an engineering approximation, not proof that the residuals follow a calibrated Gaussian distribution.
+
+The correction accepts nominal observations for $q\leq5.991$. For intermediate innovations, $5.991<q\leq13.816$, it multiplies the accuracy scale by $\sqrt{q/5.991}$, increasing the covariance used by the subsequent update. Larger innovations are rejected subject to the correction engine's consecutive-outlier recovery mechanism. Low-speed heading deadbands and bounded turn-dependent heading process-noise adjustments vary by activity. The estimator adds extra angular process variance rather than repeatedly multiplying the complete covariance. These policies are Aetron adaptations and do not constitute a new general-purpose GNSS algorithm.
+
+A rejected update is not a measured route point. The Record caller resets smoothing and prepares a new anchor rather than crediting predicted displacement. Although the correction engine includes a consecutive-outlier counter, the caller resets it upon rejection; consequently, recovery through four consecutive critical outliers must not be assumed to occur in the default end-to-end path. This distinction between component capability and runtime behavior is relevant to future verification.
+
+\subsection{Historical and comparator configurations}
+The December benchmark configurations remain available through an explicit build-time comparator flag. They select the causal Caramaschi coordinate filters for Walking, the adaptive IIR speed filter for Running, and the bicycle-specific causal admission subset for Cycling~\cite{caramaschi2024outdoor6mwt,biernacki2023running,lissner2021bicycle}. In particular, the historical Running configuration integrates filtered speed; the selected P02 configuration instead supplies corrected geographic edges for distance accounting in all three activities. These alternatives retain separate configuration and evidence identities. The historical benchmark does not establish the accuracy of the present P02 integration.
+
+\section{Pedestrian Distance Estimation and Motion Validation}
+Android acquisition uses the hardware cumulative step counter, whereas iOS uses CMPedometer, including native distance where available~\cite{androidstepcounter,applecoremotion,applecmpedometerdistance}. The platform adapter and step service supply session-relative observations with source and capture information. A counter reset, changed source or missing baseline cannot establish a new distance interval by itself.
+
+The native distance authority prefers a valid iOS native distance increment with an eligible capture span. Otherwise, a supported step-length model converts the change in native count into distance:
+\begin{equation}
+d_{\mathrm{ped}}=(N_k-N_{k-1})\ell,
+\end{equation}
+where $N_k$ and $N_{k-1}$ are session counts and $\ell$ is metres per individual step. Walking uses the Pratama population relation $\ell=0.415H$ or $\ell=0.413H$, according to the supported profile category and measured height $H$ in metres~\cite{pratama2012pdr}. The Running development model uses
+\begin{equation}
+\label{eq:ch3-fallback-model}
+\ell=H(af+b)+c,
+\end{equation}
+where $f$ is native cadence in steps per second, $a=0.3210564551$ s, $b=0.7252540911$ and $c=-1.6809500424$ m. These fitted coefficients use the form of Renaudin's Walking model with Fukuchi treadmill development data; they are not published Running coefficients~\cite{renaudin2012step,fukuchi2017public}. The implementation restricts height to 162.7--187.2 cm and cadence to 143--223 steps/min. Optional Android personal calibration uses independently measured distance divided by synchronized native counts. Neither a missing profile nor an unsupported cadence is replaced with an arbitrary distance.
+
+The Step Motion Gate evaluates native step intervals using available motion observations, interval plausibility and GPS movement evidence. It classifies evidence as accepted, rejected or uncertain. Stationary GPS is used as contradictory evidence only in the outdoor context, avoiding automatic rejection of treadmill motion. The ordinary recording path rejects explicitly rejected or excessive-distance intervals; an uncertain decision is not necessarily a veto on native counts. The default motion policy is selected by a null experimental-policy provider. It rejects rates above 4.5 steps/s and uses a rhythm-correlation threshold of 0.5 for acceleration corroboration; low acceleration and rotation rhythm can support rejection. These are engineering rules awaiting device validation. An uncertain interval can still contribute distance under the ordinary policy, but the ledger records it as unsupported rather than validated. An opt-in experimental policy instead maintains pending intervals, resolves them using capture-aligned evidence and permits distance credit after acceptance within the current source generation. The gate corroborates existing native observations; it does not create footfalls from accelerometer samples. Its ability to reject phone shaking while retaining genuine gait requires independent physical testing.
+
+\section{Environment Classification}
+The rule-based environment classifier uses temporal magnetic observations and GNSS quality, with an optional corroborated daylight rule inspired by IODetector and SUNS~\cite{zhou2012iodetector,mansour2022suns}. The operational default computes sample variance over ten consecutive one-second magnetic magnitude means:
+\begin{equation}
+\label{eq:ch3-magnetic-variance}
+s_m^2=\frac{1}{9}\sum_{j=1}^{10}(m_j-\bar m)^2,
+\qquad \bar m=\frac{1}{10}\sum_{j=1}^{10}m_j .
+\end{equation}
+Here $m_j$ is a magnetic magnitude mean in microtesla and $s_m^2$ is in squared microtesla. Duplicate or out-of-order epochs do not extend the window; missing buckets reset it. The exposed-development default threshold is approximately $5.58676\,\mu\mathrm{T}^2$, with a GPS accuracy threshold of 10 m. Low variance with good GPS supports Outdoor; high variance with poor GPS supports Indoor. Daylight above 2000 lux may support Outdoor when corroborated and not contradicted by magnetic variation. Missing or conflicting observations can yield Uncertain.
+
+These cues are indirect and depend on device placement, sensor availability and local conditions. The classifier does not observe building boundaries directly. Optional calibrated profiles have separate assumptions. The recording caller maps the classifier's detecting state to Uncertain and bypasses pedestrian environment-driven switching for Cycling.
+
+\section{Adaptive Distance Source Arbitration}
+\label{ch3:arbiter}
+The source arbiter selects one eligible lane on the basis of GPS freshness, admission quality, recovery history, available pedestrian distance support and lifecycle state. For active sessions the priority may be expressed as
+\begin{equation}
+\label{eq:ch3-arbiter}
+S_t=
+\begin{cases}
+\mathrm{GPS}, & G_t,\\
+\mathrm{Motion}, & \neg G_t\land M_t\land A\ne\mathrm{Cycling},\\
+\mathrm{Unavailable}, & \text{otherwise},
+\end{cases}
+\end{equation}
+where $A$ is activity, $G_t$ represents eligible GPS support and $M_t$ represents available pedestrian distance support. Inactive sessions resolve to Unavailable. The GPS freshness limit is five seconds. Indoor pedestrian conditions require a strong valid fix; recovery after loss of GPS ownership generally requires two consecutive admitted captures. Cycling bypasses pedestrian recovery hysteresis and has no motion-distance fallback.
 
 \begin{figure}[htbp]
 \centering\input{figures/tikz/fig02_source_ownership}
-\caption{The single arbiter changes distance source as support changes. Source transitions and environmental transitions are separate events. Cycling follows the GPS/Unavailable path only.}
+\caption{Permitted distance-source transitions. Environmental classification is contextual evidence rather than a distance source.}
 \label{fig:ch3-ownership}
 \end{figure}
 
-GPS suitability is assessed for the distance measurement being made. In Running, a coordinate fix without the observed speed required by the selected integral does not establish eligible GPS distance support. The arbiter must retain supported native fallback or Unavailable in that case, while map geometry can remain independently available.
-
-The corrected implementation retains a five-second GPS continuity/freshness guard. Indoor evidence uses the existing first-fix accuracy bounds of 18 m for Walking and 16 m for Running; other states use the corresponding route-admission bounds of 50 m and 42 m. A strong eligible fix can therefore remain the primary source indoors. Two new admitted captures re-establish pedestrian GPS after support loss; a startup fix may seed the initial source. These are engineering continuity/quality safeguards, with no claim that they are paper-prescribed environmental thresholds.
-
-All source-change triggers, including unsuitable fixes, outage age, recovery and native support, converge on this arbiter. Paused or inactive intervals cannot receive distance. A recovered GPS fix establishes an anchor according to the recorded recovery policy; an unobserved outage chord is not retroactively credited. The same control path applies when the phone remains outdoors.
-
-\section{Rule-Based Environment Classification}
-The selected IODetector/SUNS-inspired family corroborates available environmental observations and preserves Indoor, Outdoor and Uncertain outputs~\cite{zhou2012iodetector,mansour2022suns}. The approved correction addresses the earlier initialization that demanded optional calibration for every informative decision and consequently emitted only Uncertain on the eligible benchmark inputs.
-
-The corrected source supplies an operational temporal default to actual Record initialization and replay. Let $m_i$ denote the observed one-second mean magnetic magnitude in $\mu\mathrm{T}$. For ten contiguous one-Hz epochs,
-\begin{equation}
-V_t=\frac{1}{9}\sum_{i=t-9}^{t}(m_i-\bar m_t)^2,\qquad
-\bar m_t=\frac{1}{10}\sum_{i=t-9}^{t}m_i.
-\label{eq:ch3-magnetic-variance}
-\end{equation}
-This is the sample variance of epoch means in $\mu\mathrm{T}^2$, rather than raw magnitude, raw-window variance or the mean of per-second variances. One observed mean is accepted per integer-second bucket. Missing buckets or capture gaps of at least two seconds reset support. Duplicate, out-of-order or future observations cannot compress or extend a valid window~\cite{aetron2026adaptivecorrection}.
-
-The default uses the exposed-development bounds $V^*=5.586760182306787\,\mu\mathrm{T}^2$ and $G^*=10$ m. Without the optional daylight branch, Outdoor requires $V_t\le V^*$ and a fresh valid reported GPS uncertainty at most $G^*$. Indoor requires $V_t>V^*$ plus a fresh weak GPS observation or an observed outage with a known preceding fix aged at least five seconds. GPS absence before a known fix is not outage evidence. Other combinations remain Uncertain. The five-second boundary is an acquisition constraint, not a published environmental threshold. Daylight above the source-motivated $2{,}000$ lux bound requires independent corroboration; conflicting temporal magnetic evidence abstains.
-
-These default thresholds were fitted on compatible ADVIO development inputs. They are neither IODetector/SUNS parameters nor a universal device calibration. Optional device profiles retain their own distinct feature definitions. Missing clocks/channels and incompatible feature support remain explicit; public scene rows are not assigned invented physical timestamps.
-
-The current corrected parameter values, default-development experiment, conflict rules and real replay outcomes are recorded with the accepted correction receipt. Section~\ref{ch4:diagnosis} retains the all-Uncertain/zero-F1 failure as historical evidence and distinguishes it from the corrected configuration's measured outcomes. No classifier efficacy is inferred from simply installing a default.
-
-\section{Activity-Specific GPS Processing within the Unified Engine}
-The following methods process the primary GPS observations for the selected activity. They are policies within the same adaptive engine. Their outputs reach the same source arbiter and distance ledger as supported fallback observations.
-
-\subsection{Walking GPS Measurement}
-For each independent local axis, position $p$ is in metres and velocity $v$ in metres per second. The selected state and observation model are
-\begin{equation}
-\mathbf{x}_k=\begin{bmatrix}p_k\\v_k\end{bmatrix},\quad
-\mathbf F_k=\begin{bmatrix}1&\Delta t_k\\0&1\end{bmatrix},\quad
-\mathbf H=\begin{bmatrix}1&0\end{bmatrix}.
-\label{eq:ch3-walking-state}
-\end{equation}
-Prediction and measurement update follow
-\begin{align}
-\mathbf{x}^{-}_k&=\mathbf F_k\mathbf{x}_{k-1}, &
-\mathbf P^{-}_k&=\mathbf F_k\mathbf P_{k-1}\mathbf F_k^T+\mathbf Q,\\
-\mathbf K_k&=\frac{\mathbf P^{-}_k\mathbf H^T}{\mathbf H\mathbf P^{-}_k\mathbf H^T+R_k}, &
-\mathbf x_k&=\mathbf x^{-}_k+\mathbf K_k(z_k-\mathbf H\mathbf x^{-}_k),\\
-\mathbf P_k&=(\mathbf I-\mathbf K_k\mathbf H)\mathbf P^{-}_k.
-\label{eq:ch3-kalman}
-\end{align}
-The selected process covariance and measurement variance are
-\begin{equation}
-\mathbf Q=\begin{bmatrix}36&12\\12&4\end{bmatrix},\qquad R_k=a_k^2,
-\label{eq:ch3-walking-noise}
-\end{equation}
-where $a_k$ is the eligible reported horizontal accuracy in metres. The process terms and observation-uncertainty mechanism are attributed to Caramaschi; the mapping of platform accuracy into this runtime retains the applicability limits in the parameter registry~\cite{caramaschi2024outdoor6mwt,aetron2026finalparameters}.
-
-Aetron initializes $v_0=0$ and $\mathbf P_0=\operatorname{diag}(a_0^2,4)$. Longitude and latitude differences are converted to local east/north metres before filtering and converted back afterward. Longitude differences wrap at the dateline. An origin at latitude magnitude at least $89.999$ degrees triggers reanchoring to avoid an unstable east-axis conversion. These are engineering adaptations, not source-prescribed initialization or geodesic claims.
-
-The live adapter uses the latest actual observation after at least one observed second has accumulated. It uses actual elapsed $\Delta t$ rather than manufacturing resampled fixes. The retained $\mathbf Q$ remains fixed per update; it is not rescaled into a new continuous-time model. Record initializes from the preceding actual accepted fix under the current valid uncertainty. Rejected spans and source boundaries require fresh anchors, so no chord across a missing interval is credited~\cite{aetron2026finalarchitecture,aetron2026finalparameters}.
-
-\subsection{Running GPS Speed and Distance}
-The Running implementation uses two cascaded second-order Butterworth stages. For actual positive interval $\Delta t$, define
-\begin{align}
-f_c&=\min(0.1,0.4/\Delta t), & k&=\tan(\pi f_c\Delta t),\\
-N&=(1+\sqrt{2}k+k^2)^{-1}, & b_0&=k^2N,\\
-b_1&=2b_0,\quad b_2=b_0, & a_1&=2(k^2-1)N,\\
-a_2&=(1-\sqrt{2}k+k^2)N.&&
-\label{eq:ch3-iir-coefficients}
-\end{align}
-Each stage evaluates
-\begin{equation}
-y_k=b_0x_k+b_1x_{k-1}+b_2x_{k-2}-a_1y_{k-1}-a_2y_{k-2}.
-\label{eq:ch3-iir}
-\end{equation}
-The cascade/reset motivation comes from the selected Running publication~\cite{biernacki2023running}. The $0.1$ Hz cutoff, bilinear coefficients, irregular-interval Nyquist cap and available-observation reset are explicit Aetron engineering choices. They are not empirically fitted values or claimed author coefficients. A change of at least $3/3.6$ m/s between consecutive observed speeds seeds both stages. The output is bounded below by zero to avoid negative distance from ringing.
-
-Each supported captured interval contributes $\Delta d_k=\hat v_k\Delta t_k$ once. This backward-rectangle integration is a causal application adaptation. Missing speed, an initial seed, a gap, a rejected span or a source boundary contributes no invented distance. Repeated coordinates with observed speed and coordinates without observed speed therefore have different support. Geographic Running geometry remains available to the route path but is not added to this integral a second time~\cite{aetron2026finalarchitecture}.
-
-\subsection{Cycling GPS and Geographic Distance}
-The bicycle-quality subset rejects reported speed above $25$ m/s or accuracy above $50$ m, in addition to inherited validity and continuity checks. This is the compatible causal portion of Lißner and Huber's broader processing approach~\cite{lissner2021bicycle}. Offline future-aware smoothing, trip segmentation and transport recognition are outside the reproduction claim.
-
-Walking geographic edges and eligible Cycling edges use the existing Haversine convention. For radian coordinates and longitude/latitude differences,
-\begin{align}
-h&=\sin^2(\Delta\varphi/2)+\cos\varphi_1\cos\varphi_2\sin^2(\Delta\lambda/2),\\
-d&=2r\arcsin\sqrt{\min(1,\max(0,h))},\qquad r=6{,}378{,}137\ \mathrm{m}.
-\label{eq:ch3-haversine}
-\end{align}
-The radius is the retained arithmetic convention. It does not turn the spherical approximation into an ellipsoidal geodesic or a measured reference route~\cite{sinnott1984haversine,aetron2026finalparameters}. Reanchoring after an outage prevents an unsupported endpoint-to-endpoint edge. Cycling waits for geographic support and has no indoor or pedometer-distance path.
-
-\section{Native Pedometer Fallback and Optional Refinement}
-Native Android and Apple counters supply Walking and Running steps. The adapter preserves cumulative-counter epochs and source provenance. Captured intervals, delayed receipt, counter reset and pause/resume are handled separately; receipt of a cumulative packet does not imply all steps occurred at that instant. No public accelerometer trace is converted into a native API stream for evaluation~\cite{androidstepcounter,applecoremotion,aetron2026finalreport}.
-
-For eligible Walking fallback on either platform, the selected Pratama relation is
-\begin{equation}
-\ell=0.415H\quad\text{or}\quad\ell=0.413H,
-\label{eq:ch3-pratama}
-\end{equation}
-where $H$ is measured height in metres and the coefficient follows the applicable source category~\cite{pratama2012pdr}. The application does not invent height or category. On iOS, actual eligible CMPedometer metre differences can own the fallback interval. These same observations can support an Outdoor recording during unsuitable GPS conditions. Missing native metres do not imply zero travelled metres.
-
-For an eligible height/frequency estimate, the retained model form is
-\begin{equation}
-\ell=H(af+b)+c,
-\label{eq:ch3-fallback-model}
-\end{equation}
-with $H$ in metres and independently observed native frequency $f$ in steps per second. The retained Running development coefficients are $a=0.3210564550962659$ s, $b=0.7252540911327735$ and $c=-1.680950042382748$ m. The default is restricted to recorded height $162.7$--$187.2$ cm and native cadence $143$--$223$ steps/min. These bounds describe the retained development input domain. The implementation and provenance remain versioned with the corrected source. They are empirically fitted adaptations, not parameters published for Running by Renaudin~\cite{renaudin2012step,fukuchi2017public,aetron2026adaptivecorrection}. A source requiring unavailable height, cadence or other valid support remains unavailable; a number is not created to maintain continuity.
-
-Where personal refinement is supported and chosen, its effective metres-per-native-count coefficient is
-\begin{equation}
-\ell_{\mathrm{native}}=
-\frac{\sum_{j\in\mathcal C}D^{\mathrm{reference}}_j}
-{\sum_{j\in\mathcal C}N^{\mathrm{native}}_j},
-\label{eq:ch3-running-calibration}
-\end{equation}
-using synchronized calibration trials $\mathcal C$. Independently counted manual/video steps validate the native counter and remain separate from this denominator. Disjoint development-validation trials check both native count error and native-count-times-$\ell_{\mathrm{native}}$ distance. The person, device, placement, gait, reference procedure and predeclared acceptance checks belong to the profile provenance~\cite{aetron2026nativecorrection}.
-
-Eligible actual iOS native metres take priority over the step-length estimates; the estimates are not added to native metres a second time. Supported default estimates share native capture/reset/interval validation on both platforms.
-
-Personal calibration is an optional accuracy refinement within the fallback estimator. The implemented personal-profile contract is Android-specific and cannot be transferred to iOS by relabeling its provenance. It does not define an activity mode, environment state or tracking engine. Eligibility still depends on actual native observations and the supported estimator on the device. This calibration procedure is an Aetron measurement adaptation, with independent footfalls kept separate from its native-count denominator. No physical personal-refinement profile is installed at the inspected freeze. A profile learned from a final evaluation route cannot be used to describe that route as independent evaluation. Installing a later physical profile requires a new configuration receipt and new summative sessions.
+A source transition resets smoothing, speed samples and the distance anchor. Consequently, fallback and GPS recovery do not connect incompatible measurement epochs. The policy prioritizes attributable distance over filling an unsupported interval; it cannot guarantee complete measurement coverage during sensor loss.
 
 \section{Unified Distance Accounting}
-Let $\mathcal I$ contain the disjoint eligible captured intervals of one workout. The canonical distance is
+The adaptive distance ledger establishes exclusive ownership of captured intervals. Each credited interval belongs to the current source generation, lies outside paused periods and must not overlap an earlier contribution. Capture times must be ordered and cannot exceed receipt time. The ledger rejects non-finite or negative distance, excessive speed or acceleration, invalid accuracy when supplied, and unsupported GPS gaps. Rejection consumes the affected capture support, preventing subsequent backfill across that span.
+
+For a set $\mathcal I$ of accepted non-overlapping intervals, the canonical total is
 \begin{equation}
-D=\sum_{i\in\mathcal I}\left[
-\mathbf1(S_i=\mathrm{GPS})\,\Delta d_i^{\mathrm{GPS}}+
-\mathbf1(S_i=\mathrm{Pedometer\ Fallback})\,\Delta d_i^{\mathrm{Pedometer}}
-\right].
 \label{eq:ch3-unified-distance}
+D=\sum_{i\in\mathcal I}
+\left[
+\mathbf{1}_{S_i=\mathrm{GPS}}d_i^{\mathrm{GPS}}+
+\mathbf{1}_{S_i=\mathrm{Motion}}d_i^{\mathrm{ped}}
+\right].
 \end{equation}
-The source indicators are mutually exclusive for each interval. Unavailable support contributes no invented metres and remains visible as a coverage limitation. A zero increment with valid support remains a measured zero. Cumulative counter reports are reconciled using their supported captured spans, not treated as extra distance at packet receipt.
+All distance terms are in metres. An interval without an eligible distance observation is excluded rather than assigned an invented distance. A supported stationary interval may contribute zero. GPS movement evidence requires positive accepted edges covering the requested capture interval. The ledger distinguishes credited duration from validated duration: an uncertain native interval can contribute to the former without increasing the latter. Both are distinct from total active session duration.
 
-The ledger preserves source epochs, delayed delivery, reset, pause/resume and recovery boundaries. Geographic display and interpolation do not own distance. Running GPS distance follows its one speed integral; its route geometry is not added again. Equal totals alone cannot establish correct physical ownership. Co-timed snapshots require an event/interval audit before they can be called duplicate credit~\cite{aetron2026adaptivecorrection}.
+The current P02 path computes eligible edge distance between corrected geographic points through the location-distance helper. Source changes, stationary suppression and rejected observations constrain the edges offered to the ledger. The finalizer checks that ledger and live distance agree before producing canonical kilometres. Display geometry is independently sanitized, simplified and smoothed; short visual gaps may be bridged without adding measured distance. Thus, the length of a displayed polyline is not a substitute for the canonical workout total.
 
-\section{Persistence, Synchronization and Canonical Metrics}
-Existing finalization, Isar persistence and synchronization preserve the supported recording totals and metadata. Canonical provenance distinguishes actual platform-native metres, supported population/development-model estimates and optional personally calibrated estimates. A versioned worker contract validates declared source sums, activity compatibility and the Running calibration reference. Unknown or downgraded source versions are rejected under the declared contract. These checks establish data consistency, not the authenticity of a physical sensor observation~\cite{aetron2026finalarchitecture,aetron2026finalreport}.
+\section{Workout Recording Lifecycle}
+The recording controller prevents a new session from replacing an unfinished recording. Initialization assigns a session identifier, establishes its owner and resets the measurement components. The state transitions to active recording while sensor startup and remote shell creation proceed asynchronously. Timers maintain elapsed time, periodic checkpoints and interface updates.
 
-The resulting boundary is live recording, completed local record, reopened Isar state, serialized synchronization claim and deterministic reconciliation. Existing History and statistics consume the canonical record. Host fixtures exercise this chain in isolated software contexts. Actual background delivery, device permissions and real network synchronization require installed-device evidence. No deployment is performed for the documentation rewrite.
+Pause processing flushes pending native observations, clears motion support, stops the active stopwatch and records the pause boundary before asynchronous sensor shutdown. Resume waits for pause completion, clears previous observation support and resets preprocessing and smoothing so that movement during the pause is not credited as an edge. GPS stream recovery has a separate path from manual resume. Its purpose is to restore acquisition rather than infer distance travelled during the interruption.
 
-\section{Algorithm-to-Code Mapping and Parameter Provenance}
-Table~\ref{tab:ch3-code} identifies executable entry points. Appendix~\ref{app:C-parameters} records numerical choices and provenance; Appendix~\ref{app:I-reproducibility} binds them to the inspected source receipts.
+Stopping seals the checkpoint writer, freezes the terminal state and invokes the session finalizer with the ledger, raw observations and motion coverage. The coordinator drains accepted local writes before storing the completed session. The interface transitions to Finished after local persistence succeeds; a network acknowledgement is not required for that transition. The existence of these lifecycle paths does not establish uninterrupted background operation on every phone or successful recovery after every operating-system termination.
 
-\begingroup\small
-\begin{longtable}{@{}L{.27\textwidth}L{.68\textwidth}@{}}
-\caption{Selected mechanisms and actual implementation boundaries. Paths are repository-relative.}
-\label{tab:ch3-code}\\
-\toprule
-Mechanism & File / class or boundary \\
-\midrule
-\endfirsthead
-\toprule
-Mechanism & File / class or boundary (continued) \\
-\midrule
-\endhead
-Walking and Running filters & \code{selected_outdoor_filters.dart}: \code{CaramaschiAxis}, \code{CaramaschiWalkingFilter}, \code{AdaptiveIirRunningSpeed}. \\
-Activity dispatch/admission & \code{gps_smoothing_service.dart} and \code{workout_tracking_engine.dart}. \\
-Native steps & \code{native_step_sensor_adapter.dart}, \code{step_tracking_service.dart} and platform bridges. \\
-Walking / Running fallback & \code{research_walking_step_length.dart}; \code{research_running_step_length.dart}; optional \code{android_step_distance_calibration.dart}. \\
-Shared native authority & \code{workout_motion_accounting.dart}: \code{NativeStepDistanceAuthority}. \\
-Environment classification & \code{environment_detector.dart}; \code{temporal_environment_classifier.dart}; supported optional profiles. \\
-Adaptive source arbiter & \code{adaptive_source_arbiter.dart}: \code{AdaptiveSourceArbiter}; Record source decisions. \\
-Distance ownership & \code{adaptive_distance_ledger.dart}; Record \code{workout_motion_accounting.dart}. \\
-Record and finalization & \code{record_providers.dart}; \code{workout_session_finalizer.dart}. \\
-Canonical backend & \code{adaptive_canonical_contract.ts} in the deterministic finalizer worker. \\
-Replay and scoring & \code{tooling/verification/integrated_benchmark/system_benchmark}. \\
-\bottomrule
-\end{longtable}\endgroup
+\section{Local Persistence and Synchronization}
+The native application uses Isar to store workout records and raw tracking observations~\cite{isar2024database}. Workout identifiers associate summary data with raw GPS points and step intervals. Recording checkpoints remain distinct from completed unsynchronized records. The repository prevents account mismatches and excludes active recordings, incomplete checkpoints and pending deletions from ordinary upload processing.
 
-Published terms, derived equations, engineering constants, empirically evaluated candidates and unperformed physical calibration have distinct labels. Formative permission allows documented refinement within the fixed families. It does not turn an engineering constant into a published parameter or permit selecting on unavailable reference truth. The source mapping, selected values and absence of unsupported profiles are frozen before scoring~\cite{aetron2026finalparameters,aetron2026freeze}.
+Synchronization uploads the completed workout, synchronizes raw tracking data and requests deterministic processing and applicable route correction. A local record is marked synchronized only when the current stored snapshot still matches the uploaded snapshot. This condition prevents an older network response from replacing a newer local edit. Failed upload attempts leave records available for later retry. The architecture supports local-first completion after initialization; it does not imply that authentication or initial configuration can be completed without connectivity.
+
+\section{Backend Processing and Validation}
+Supabase provides remote data storage and server-side processing~\cite{supabase2024backend}. The deterministic finalization worker invokes the adaptive canonical contract for records carrying the corresponding measurement claim. The validator checks session and activity identity, schema and policy versions, elapsed time, epoch continuity, interval ownership, receipt ordering and consistency between declared source totals and the sum of accepted intervals. Native distance provenance must use supported activity-specific labels; a personally calibrated Running estimate additionally requires a calibration reference.
+
+The worker recomputes contract totals from submitted intervals and checks their agreement with the accompanying summary. Legacy records lacking the additive contract follow a separate path. The validation establishes internal consistency of submitted data, not independent physical authenticity: the server does not obtain a separate measured route or replay the phone's P02 filter from the same sensor stream as part of this contract. Hosted parity, network interruption behavior and credit integrity require separate verification.
+
+\section{Application Features and Interfaces}
+The recording interface exposes activity selection, elapsed time, distance, speed or pace, native step metrics where applicable, environmental status and geographic route presentation. The summary and workout-details interfaces consume completed session records. History and analytics provide access to stored activities and their aggregate information. The application also contains authentication, profile, goal, notification settings and running-program interfaces.
+
+These features support the research artifact by connecting measurement to a usable workout record. Their presence in the implementation does not establish usability, physiological accuracy or effectiveness across a population. Evaluation therefore distinguishes application functionality, software consistency and independently referenced measurement accuracy. The implementation traceability register records the source symbols and revision supporting this chapter; the experimental results remain bound to their own frozen configurations.

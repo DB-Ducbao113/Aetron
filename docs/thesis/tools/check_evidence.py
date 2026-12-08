@@ -9,8 +9,9 @@ import subprocess
 import tarfile
 import tempfile
 
-ROOT = Path(__file__).resolve().parents[3]
-THESIS = ROOT / 'docs/thesis'
+REPO = Path(__file__).resolve().parents[3]
+THESIS = REPO / 'docs/thesis'
+ROOT = REPO
 
 
 def digest(path):
@@ -45,7 +46,39 @@ def check_rows(name, expected):
         raise ValueError(f'Table disagrees with evidence: {name}')
 
 
+def materialize(revision, destination, paths):
+    # Git archive provides original tracked bytes; no checkout or merge.
+    with tempfile.TemporaryFile() as stream:
+        subprocess.run(['git', 'archive', revision, *paths], cwd=REPO,
+                       stdout=stream, check=True)
+        stream.seek(0)
+        with tarfile.open(fileobj=stream) as archive:
+            archive.extractall(destination, filter='data')
+
+
 def main():
+    global ROOT
+    sources = json.loads((THESIS / 'review/source_snapshot.json').read_text())
+    quality = json.loads((THESIS / 'review/quality_aware_snapshot.json').read_text())
+    common = ['tooling/benchmark',
+              'tooling/verification/integrated_benchmark',
+              'tooling/verification/adaptive_tracking',
+              'tooling/verification/audit_system_datasets.py',
+              'test/helpers/iod/prepare_public_iod_epochs.py']
+    with tempfile.TemporaryDirectory(prefix='aetron-pinned-evidence-') as tmp:
+        historical = Path(tmp) / 'historical'
+        current = Path(tmp) / 'quality'
+        historical.mkdir()
+        current.mkdir()
+        materialize(sources['research_snapshot'], historical,
+                    ['docs/research', *common])
+        materialize(quality['research_snapshot'], current,
+                    ['docs/research', *common])
+        ROOT = historical
+        verify(current)
+
+
+def verify(quality_root):
     title = 'A Mobile Fitness Tracking Application for Indoor and Outdoor Activities'
     if title not in (THESIS / 'main.tex').read_text():
         raise ValueError('Approved thesis title is missing')
@@ -60,18 +93,20 @@ def main():
         bibliography)
     for revision, name in evidence_links:
         subprocess.run(['git', 'cat-file', '-e', f'{revision}:{name}'],
-                       cwd=ROOT, check=True, capture_output=True)
+                       cwd=REPO, check=True, capture_output=True)
     sources = json.loads((THESIS / 'review/source_snapshot.json').read_text())
     # Original six tables remain a historical correction checkpoint. Verify
     # their original source bytes, not current files intentionally refined later.
     for name, expected in sources['files_sha256'].items():
         original = subprocess.check_output(
-            ['git', 'show', sources['research_snapshot'] + ':' + name], cwd=ROOT)
+            ['git', 'show', sources['research_snapshot'] + ':' + name], cwd=REPO)
         if hashlib.sha256(original).hexdigest() != expected:
             raise ValueError(f'Historical inspected source changed: {name}')
     snapshot = json.loads((THESIS / 'review/benchmark_snapshot.json').read_text())
+    if digest(ROOT / snapshot['summary_artifact']) != sources['files_sha256'][snapshot['summary_artifact']]:
+        raise ValueError('Historical summary bytes differ from manifest')
     recorded = json.loads((ROOT / snapshot['summary_artifact']).read_text())
-    historical_freeze = ROOT / 'docs/research/DEVELOPMENT_BASELINE_ENGINE_FREEZE_20261206.json'
+    historical_freeze = ROOT / 'docs/research/FINAL_ENGINE_FREEZE.json'
     if digest(historical_freeze) != sources['files_sha256']['docs/research/FINAL_ENGINE_FREEZE.json']:
         raise ValueError('Preserved historical freeze differs from the original snapshot')
     freeze = json.loads(historical_freeze.read_text())
@@ -79,7 +114,7 @@ def main():
         raise ValueError('Benchmark does not identify the current frozen runtime')
     for name, expected in freeze['source_files_sha256'].items():
         original = subprocess.check_output(
-            ['git', 'show', freeze['runtime_commit'] + ':' + name], cwd=ROOT)
+            ['git', 'show', freeze['runtime_commit'] + ':' + name], cwd=REPO)
         if hashlib.sha256(original).hexdigest() != expected:
             raise ValueError(f'Historical runtime source differs from freeze: {name}')
     for name, expected in freeze['manifest_sha256'].items():
@@ -210,18 +245,37 @@ def main():
     # to its current freeze, full sealed execution and fixed input registry.
     quality = json.loads((THESIS / 'review/quality_aware_snapshot.json').read_text())
     for name, expected in quality['files_sha256'].items():
-        if digest(ROOT / name) != expected:
+        if digest(quality_root / name) != expected:
             raise ValueError(f'Current quality-aware evidence changed: {name}')
-    current_freeze = json.loads((ROOT / 'docs/research/FINAL_ENGINE_FREEZE.json').read_text())
+    current_freeze = json.loads((quality_root / 'docs/research/FINAL_ENGINE_FREEZE.json').read_text())
     if quality['runtime_commit'] != current_freeze['runtime_commit']:
         raise ValueError('Quality-aware manuscript is not the current freeze')
     for name, expected in current_freeze['source_files_sha256'].items():
-        if digest(ROOT / name) != expected:
+        original = subprocess.check_output(
+            ['git', 'show', current_freeze['runtime_commit'] + ':' + name], cwd=REPO)
+        if hashlib.sha256(original).hexdigest() != expected:
             raise ValueError(f'Current runtime source differs from freeze: {name}')
-    from system_benchmark import quality_aware
-    registry = json.loads((ROOT / quality['registry']).read_text())
-    current_report = json.loads((ROOT / quality['final_report']).read_text())
-    archive = ROOT / quality['final_archive']
+    for name, expected in current_freeze['manifest_sha256'].items():
+        if digest(quality_root / 'docs/research' / name) != expected:
+            raise ValueError(f'Quality-aware manifest differs from freeze: {name}')
+    # Both releases use the same scorer identity. Verify each dependency's bytes
+    # before loading the additional quality-aware reporter from its own snapshot.
+    if current_freeze['scoring_source_sha256'] != freeze['scoring_source_sha256']:
+        raise ValueError('Quality-aware scorer identity differs from historical scorer')
+    for name in cli.SCORING_SOURCE_FILES:
+        rel = 'tooling/verification/integrated_benchmark/system_benchmark/' + name
+        if digest(quality_root / rel) != digest(ROOT / rel):
+            raise ValueError(f'Quality-aware scorer changed: {rel}')
+    for rel in cli.SCORING_DEPENDENCY_FILES:
+        if digest(quality_root / rel) != digest(ROOT / rel):
+            raise ValueError(f'Quality-aware scorer dependency changed: {rel}')
+    reporter = quality_root / 'tooling/verification/integrated_benchmark/system_benchmark/quality_aware.py'
+    spec = importlib.util.spec_from_file_location('system_benchmark.quality_aware', reporter)
+    quality_aware = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(quality_aware)
+    registry = json.loads((quality_root / quality['registry']).read_text())
+    current_report = json.loads((quality_root / quality['final_report']).read_text())
+    archive = quality_root / quality['final_archive']
     if digest(archive) != quality['final_archive_sha256']:
         raise ValueError('Quality-aware final archive identity changed')
     with tempfile.TemporaryDirectory(prefix='aetron-quality-thesis-') as temporary:
@@ -229,6 +283,8 @@ def main():
             stream.extractall(temporary, filter='data')
         directory = next(Path(temporary).glob('run-*'))
         current_run = read_sealed_run(directory, summary_tool.reporting)
+        if current_run['scoring_source_sha256'] != current_freeze['scoring_source_sha256']:
+            raise ValueError('Quality-aware run scorer differs from freeze')
         if current_run['engine_commit'] != current_freeze['runtime_commit']:
             raise ValueError('Quality-aware sealed run is not current runtime')
         if digest(directory / 'run.json') != quality['final_run_json_sha256']:
@@ -238,11 +294,11 @@ def main():
         raise ValueError('Quality-aware report disagrees with sealed execution')
     if current_report['registry_sha256'] != current_freeze['configuration']['quality_registry_sha256']:
         raise ValueError('Quality registry differs from predeclared freeze')
-    if digest(ROOT / 'tooling/verification/integrated_benchmark/system_benchmark/quality_aware.py') != current_report['reporting_source_sha256']:
+    if digest(quality_root / 'tooling/verification/integrated_benchmark/system_benchmark/quality_aware.py') != current_report['reporting_source_sha256']:
         raise ValueError('Quality reporting source changed')
-    if digest(ROOT / 'docs/research/QUALITY_AWARE_SYSTEM_BENCHMARK_PROTOCOL.md') != current_report['protocol_sha256']:
+    if digest(quality_root / 'docs/research/QUALITY_AWARE_SYSTEM_BENCHMARK_PROTOCOL.md') != current_report['protocol_sha256']:
         raise ValueError('Predeclared quality protocol changed')
-    baseline_quality = json.loads((ROOT / quality['baseline_report']).read_text())
+    baseline_quality = json.loads((quality_root / quality['baseline_report']).read_text())
     recomputed_baseline = quality_aware.summarize(run, registry)
     if any(baseline_quality.get(k) != value for k, value in recomputed_baseline.items()):
         raise ValueError('Quality-aware baseline disagrees with preserved sealed execution')

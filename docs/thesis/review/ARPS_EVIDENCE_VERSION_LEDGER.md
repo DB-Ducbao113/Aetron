@@ -22,3 +22,22 @@ Inspection date: 2026-12-08. Thesis worktree `report/arps-rewrite` starts from v
 ## Outstanding mandatory evidence
 
 Run revision-pinned source and configuration comparisons against each executable candidate. Verify `FINAL_ENGINE_FREEZE.json`, scorer version and original sealed artifacts without changing them. Collect independent physical distances, native footfall counts, environmental labels, explicit device/build IDs and synchronized capture timestamps. Record missing observation intervals and unfavorable performance. A final claim of physical accuracy or readiness remains unsupported.
+
+## Chapter 3 implementation checkpoint
+
+All implementation entries below refer to immutable commit `b30d0fa25dca7acccea006f5f3394b327b102c78` (26 commits ahead of remote candidate `8a22c0f7`). Uncommitted product changes are excluded. RUNTIME_ACTIVE denotes a traced default source path, not execution on a device.
+
+| Claim | Section | Source and caller | Status / boundary |
+|---|---|---|---|
+| C3-01 | 3.1–3.3 | `lib/main.dart:main`, `lib/app/app.dart:MyApp`, `record_providers.dart:workoutSessionProvider,startWorkout` | RUNTIME_ACTIVE; requirements are design objectives, not test receipts |
+| C3-02 | 3.4 | `record_providers.dart:startWorkout,_onPosition`, `lib/core/constants/debug_config.dart`, `data/local/schema/local_gps_point.dart:LocalGPSPoint` | RUNTIME_ACTIVE; nullable metadata, streaming default, additional quality gate debug opt-in |
+| C3-03 | 3.5 | `gps_smoothing_service.dart:forActivity,_smoothPointEkf`, `ekf/extended_kalman_filter.dart:_predict,_updateMeasurement,_updateCovariance`, `gnss_correction/adaptive_gnss_correction_engine.dart:correctMeasurement`, Record smoothing caller | RUNTIME_ACTIVE by default; historical comparator flag separate; rejected update resets filter, so consecutive-outlier component recovery is not assumed active end-to-end |
+| C3-04 | 3.6 | `android/app/src/main/kotlin/com/aetron/app/StepSensorHandler.kt`, `ios/Runner/AetronStepSensorPlugin.swift`, `workout_motion_accounting.dart:NativeStepDistanceAuthority.accept`, `research_running_step_length.dart:estimateMeters`, `step_motion_gate.dart:validateInterval`, `record_providers.dart:experimentalMotionPolicyProvider` | RUNTIME_ACTIVE ordinary path; experimental pending policy opt-in; uncertain credit may be unsupported; physical anti-shake effectiveness UNVERIFIED |
+| C3-05 | 3.7 | `lib/core/services/environment_detector.dart:RuleBasedEnvironmentClassifier`, `lib/features/iod/domain/services/temporal_environment_classifier.dart:update`, Record rule-based session and environment callback | RUNTIME_ACTIVE; thresholds exposed-development, physical classification not verified |
+| C3-06 | 3.8–3.9 | `adaptive/adaptive_source_arbiter.dart:resolve,observeGps`, `adaptive/adaptive_distance_ledger.dart:credit,rejectThrough,supportsGpsMovement`, `record_providers.dart:_reconcileDistanceSource` and GPS/native credit callers | RUNTIME_ACTIVE; credited and supported duration distinct; no independent distance truth |
+| C3-07 | 3.10 | `record_providers.dart:startWorkout,pauseWorkout,resumeWorkout,stopWorkout,_recoverGpsStream,_persistCheckpoint`, `workout_session_finalizer.dart:finalize` | RUNTIME_ACTIVE; local terminal persistence before Finished; installed-device recovery UNVERIFIED |
+| C3-08 | 3.11 | `data/local/local_db.dart:saveSession`, `data/repositories/workout_repository_impl.dart:_uploadPendingWorkouts` | RUNTIME_ACTIVE; account and snapshot guards; no hosted synchronization test run here |
+| C3-09 | 3.12 | `backend/supabase/functions/deterministic-finalize-worker/index.ts` calls `adaptive_canonical_contract.ts:validateAdaptiveCanonical` | IMPLEMENTED and caller traced; deployment and physical authenticity UNVERIFIED |
+| C3-10 | 3.13 | `main_shell.dart` screen roster; `tracking_map_widget.dart` calls `sanitizeRouteForDisplay`; `workout_route_recap_components.dart` calls `refineRouteForSavedDisplay` | IMPLEMENTED; visual geometry separate from distance; no usability assessment |
+
+Historical evidence recovery supersedes the missing-artifact blocker in E02: the revision-aware checker exited 0, with actual receipt in `review/evidence_validation.json` (68 source entries, 363 historical frozen runtime files, six historical tables plus quality-aware table, 44 internal links, 914 quality-aware source units). No benchmark was rerun. Current P02 physical accuracy remains NOT_TESTED.

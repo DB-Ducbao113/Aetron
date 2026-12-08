@@ -26,3 +26,6 @@ The five requested academic skill packages (`academic-publication-standard`, `ac
 **Final release validation:** requires successful evidence verification, current-runtime traceability, physical evaluation (if reporting measured physical accuracy), complete page inspection and independent scientific review.
 
 Current build emitted underfull-box typography warnings and a Tectonic-loaded `algorithm2e.sty` invalid UTF-8 warning, though no overfull boxes were found. XeLaTeX on Overleaf was not locally validated because `xelatex` is not installed.
+
+## Chapter 3 checkpoint
+Historical evidence verification now PASS (actual receipt in evidence_validation.json); the previous missing-artifact blocker is superseded. Chapter 3 is rewritten against b30d0fa2. G2 remains BLOCKED for full primary-source citation verification; G4 and G5 remain scoped to the chapter rather than the whole manuscript. G8 remains BLOCKED for full-document readable-scale inspection. G3 remains BLOCKED for physical evaluation. No new application test execution or external peer review is claimed.
