@@ -20,15 +20,14 @@ Independent Running distance/speed, indoor fallback metres, manual native-footfa
 No production merge or deployment is authorized or performed.
 
 
-## Current quality-aware checkpoint
+## Historical quality-aware checkpoint
 
-Computational refinement, reviewed full914-view replay and current manuscript
-build are complete. Physical Android/iOS wheel/native-count/boundary/lifecycle/
+Historical computational refinement and the reviewed 914-view replay were completed. Physical Android/iOS wheel/native-count/boundary/lifecycle/
 synchronization requirements remain NOT_TESTED. Signed iOS preparation is blocked
 by missing Xcode account authentication and app/LiveActivity profiles; unsigned
 build is preserved. No independent Running/fallback/mixed-route reference was
 invented. Further field-driven tuning requires refreezing and new summative
-sessions; conditional component replacement still requires owner approval.
+sessions; any future implementation changes require separate authorization.
 
 ## Chapter 4 evaluation boundary
 

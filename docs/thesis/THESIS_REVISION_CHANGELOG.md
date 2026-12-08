@@ -23,3 +23,7 @@ current quality-aware table, input-quality/applicability coverage, scientific
 comparison limitations, bounded D1/H1/H2 selection and physical/signing gaps.
 Evidence checker validates both historical Git pins and current363-file freeze,
 registry and final sealed run. No physical data or replacement algorithm added.
+
+## ARPS full manuscript and branch cleanup — 8 December 2026
+
+The complete pre-condensation manuscript is preserved at c5f2526394dadcfa0ed1936b8f18e8493a1cdf7f. The dedicated report/thesis branch supersedes the temporary ARPS branch. The cleanup reconciles Appendices A, B, C, H, I and J with Chapters 1–5; clarifies unresolved Walking coefficient attribution in Chapters 2–3; removes the superseded architecture correction plan from the active tree (retained in Git history); and updates the authoring brief, quality gates and build records. The historical result tables, bibliography, institutional template, evidence checker and digests remain unchanged. Release build passes; PDF remains 84 pages. No global condensation or application source change.

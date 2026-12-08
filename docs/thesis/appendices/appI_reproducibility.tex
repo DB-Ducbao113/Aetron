@@ -1,13 +1,19 @@
 \chapter{Snapshot and Reproducibility}
 \label{app:I-reproducibility}
-The research authority is \code{docs/research/AETRON_FINAL_RESEARCH_REPORT.md} at inspected record \snapshotThesis. The manuscript preserves full identities below so no runtime silently inherits earlier scores.
+The historical corrected benchmark is documented at \snapshotThesis. The current design reference is \code{b30d0fa2}; it does not inherit the scores below. The quality-aware benchmark has a separate snapshot (\code{6995939e}) and runtime (\snapshotCurrentRuntime).
 
 \begin{description}[style=nextline,leftmargin=1.5em]
+\item[Current design reference (local committed implementation)]
+\code{b30d0fa25dca7acccea006f5f3394b327b102c78}.
+\item[Historical quality-aware snapshot and runtime]
+\code{6995939ec06e9c94e421622305ccdca07237733c}.
+
+\code{3cbc33331e02c2c84625c2c75f2353250857e62f}.
 \item[Inspected research record]
 \code{c41b8401d58ae259e3bb3544ec83358e9e83e2e9}.
-\item[Final runtime freeze]
+\item[Historical corrected runtime freeze]
 \code{9c7800d2e77475b801787752f089a97a8a2af6f7}.
-\item[Completed final scored runtime]
+\item[Completed corrected scored runtime]
 \code{9c7800d2e77475b801787752f089a97a8a2af6f7}.
 \item[Completed run]
 \code{run-20261205T170834Z-2e356730a37e}.
@@ -24,8 +30,8 @@ The research authority is \code{docs/research/AETRON_FINAL_RESEARCH_REPORT.md} a
 \end{description}
 
 The corrected tooling/freeze checkpoint is \code{bf44895d}. Both runs record benchmark version 1.2.0 and the execution/scoring source identity above.
-The paired baseline compiles the exact archived bridge and original source at \code{74b190ed}; it has no historical Record ledger. Both executions use the same current adapters, eligibility, grouping and scorer. The earlier PRE comparison belongs to its own version 1.1.0 receipts and is not a direct comparison with corrected scores.
+The paired baseline compiles the exact archived bridge and original source at \code{74b190ed}; it has no historical Record ledger. Both executions use the same historical adapters, eligibility, grouping and scorer. The earlier PRE comparison belongs to its own version 1.1.0 receipts and is not a direct comparison with corrected scores.
 
 The package's source snapshot records digests for all cited research receipts and selected code. The benchmark snapshot is recomputed using the existing descriptive summary and exact-roster checksum verification of the archives. Reference labels remain evaluator-only. No raw dataset or personal GPS trace is added to the manuscript package.
 
-The current build command and document/evidence check are recorded in the validation report. To reproduce measurement computation, use the existing benchmark infrastructure, its compatible source admission, runtime checkout, frozen manifests and original scorer. A document rebuild reproduces typesetting and source/table validation, not sensor acquisition or physical trials.
+The release build resolves both historical snapshots from Git objects; the quality-aware archive is \code{run-20261206T042735Z-3dfdd67f55f2}. Full digests remain in the accompanying manifests. To reproduce measurement computation, use the existing benchmark infrastructure, its compatible source admission, runtime checkout, frozen manifests and original scorer. A document rebuild reproduces typesetting and source/table validation, not sensor acquisition or physical trials.

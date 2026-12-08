@@ -1,11 +1,13 @@
-# Thesis rewrite — final architecture and DSRM/FEDS
+# Active thesis authoring brief
 
-The user selected `docs/thesis` as the active LaTeX manuscript on 5 December 2026. The manuscript remains English and reuses the institutional template, author/supervisor identities and logo from the tracked `origin/ekf` thesis. Work is isolated from the owner's uncommitted files. `docs/thesis_overleaf`, `ekf`, `main`, application code and production data are preserved.
+**A Mobile Fitness Tracking Application for Indoor and Outdoor Activities**
 
-The user's final directive and `docs/research/AETRON_FINAL_RESEARCH_REPORT.md` govern the rewrite. The algorithm families are fixed. Parameter refinement is allowed with justified provenance and complete coverage/regression reporting. DSRM/FEDS structures the thesis; the contribution is the integrated mobile application. Primary Android/iOS Field Evaluation remains unperformed.
+The sole active manuscript branch is `report/thesis`. Preserve the institutional template, six research objectives, five research questions, DSRM/FEDS and the full pre-condensation baseline `c5f2526394dadcfa0ed1936b8f18e8493a1cdf7f`.
 
-The owner-approved title is **A Mobile Fitness Tracking Application for Indoor and Outdoor Activities**. One adaptive engine distinguishes Activity, Environment and Distance Source, with GPS primary and supported native fallback, including outdoors. Cycling remains outdoor-only/GPS-only. Personal calibration is optional where supported.
+The implementation described in Chapter 3 is pinned to `b30d0fa25dca7acccea006f5f3394b327b102c78`. The default four-state EKF/P02 and earlier activity-specific comparators must remain distinct. Method selection is justified by compatible observations and evidence, not by historical algorithm-family locks.
 
-The corrected System Benchmark uses runtime `9c7800d2e77475b801787752f089a97a8a2af6f7` and scorer `1.2.0`. The preceding Full Thesis source at `74b190e` supplies the same-scorer paired baseline. The historical PRE proxy and its `1.1.0` comparison remain archived; they are not substituted for a corrected-runtime comparison. Severe Walking loss, residual complete abstention, false environment predictions and missing references remain visible. Physical results are not invented.
+Keep the November component report, corrected benchmark (`9c7800d2`) and quality-aware benchmark (`3cbc3333`) separate. No score is transferred to the later implementation. Preserve adverse findings, unsupported endpoints, observation coverage and uncertainty. Final physical evaluation is NOT_TESTED; RQ5 remains unanswered.
 
-Read the claim traceability matrix, pending results register, revision changelog and build validation report for the exact completion boundary. The build checks document structure and numerical tables against sealed outputs using the existing benchmark reader and summary logic. It does not rerun sensor experiments, tune the engine, create new historical benchmark stages or deploy anything.
+Use `./build.sh release` to verify the historical evidence and compile the document. Consult the claim traceability matrix, pending-results register and ARPS quality gates for the current limits. Do not change digests, application source or physical-result status to obtain a passing report.
+
+The 84-page baseline is immutable in Git. Editorial condensation and final scientific acceptance are separate tasks.

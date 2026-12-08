@@ -4,28 +4,24 @@ This is an interim, evidence-limited thesis build; **not submission-ready**.
 
 The five requested academic skill packages (`academic-publication-standard`, `academic-thesis-engineering`, `academic-research-writing`, `latex-table-engineering`, `latex-report-qa`) were not present in the approved local `/skills` tree or the available installed plugin skill list. Their stated checks were followed directly where feasible. An independent worker review could not be launched because the connector's worker-isolation checkout requires an approved parent directory; the spawning attempt made no changes.
 
-| Gate | Status | Finding |
+| Gate | Status | Current finding |
 |---|---|---|
-| G0 Scope and Template | PASS | Approved title and university cover preserved from existing historical LaTeX manuscript |
-| G1 Research Methodology | PASS | Five chapters include DSRM/FEDS with explicit formative/summative differentiation |
-| G2 Evidence and Citation Integrity | BLOCKED | Existing 196 bibliography keys and 57 cited keys resolve in LaTeX, but independent primary-source verification of every reference and full revision-pinned evidence checking is incomplete |
-| G3 Experimental Results | BLOCKED | Historical benchmark preserved as version-specific; new physical field evidence and current P02 verification unavailable |
-| G4 Academic Language and Coherence | BLOCKED | Targeted evidence-version corrections made; full independent line edit not completed |
-| G5 Figures, Tables and Mathematics | BLOCKED | Tectonic builds 22 table environments and three editable figures without overfull boxes; numerical and published-equation provenance not fully reverified |
-| G6 Academic Integrity and Reproducibility | BLOCKED | Historical evidence guard needs artifacts not present in isolated branch; no results invented |
-| G7 LaTeX Compilation | PASS | Standalone Tectonic compile successful; document validator reports no unresolved references, duplicate citations, missing glyphs or overfull boxes |
-| G8 PDF Visual Inspection | BLOCKED | All 78 pages rendered; thumbnail contact-sheet review and page geometry checks found no obvious blank/cropped pages, but full readable-scale inspection remains incomplete; see `ARPS_PDF_VISUAL_REVIEW.md` |
-| G9 Independent Review | BLOCKED | Separate scientific examiner review has not been completed |
+| G0 Scope and Template | PASS | Approved title, five chapters and institutional cover retained |
+| G1 Research Methodology | PASS | DSRM/FEDS, six objectives and five questions retained; unfinished physical assessment explicit |
+| G2 Evidence and Citation Integrity | BLOCKED | Historical evidence checker passes; complete primary-source citation and parameter provenance checks remain open |
+| G3 Experimental Results | BLOCKED | Historical frozen results verified; current P02-specific and final physical evaluation incomplete |
+| G4 Academic Language and Coherence | BLOCKED | Five chapters and abstract rewritten; final whole-manuscript editorial review remains open |
+| G5 Figures, Tables and Mathematics | BLOCKED | Historical numerical tables verified; final full equation and figure review remains open |
+| G6 Academic Integrity and Reproducibility | BLOCKED | Revision-pinned historical evidence recovery passes; current implementation reproducibility and unresolved provenance remain open |
+| G7 LaTeX Compilation | PASS | Latest verified release build passes document checks |
+| G8 PDF Visual Inspection | BLOCKED | Scoped page reviews completed; final whole-document readable-scale inspection remains open |
+| G9 Independent Review | BLOCKED | Separate scientific examiner review not completed |
 
 ## Build separation
 
-**Standalone document build:** from `docs/thesis`, run `tectonic -X compile main.tex --outdir build --keep-logs --keep-intermediates`, followed by `python3 tools/validate_document.py --build build`.
+Run `./build.sh document`, `./build.sh evidence` or `./build.sh release`. The missing historical artifact blocker has been resolved through the revision-aware resolver. The release command requires both checks; it does not establish physical accuracy or final submission readiness. See the current build report for execution details. XeLaTeX/Overleaf compatibility has not been independently verified here.
 
-**Evidence verification:** `python3 tools/check_evidence.py` currently fails on missing `docs/research/adaptive_corrected_system_benchmark_20261206.json` under the thesis worktree. Restore by read-only verified revision checkout or extend the evidence validator to accept revision-pinned external artifacts before treating it as PASS. Do not disable this check.
-
-**Final release validation:** requires successful evidence verification, current-runtime traceability, physical evaluation (if reporting measured physical accuracy), complete page inspection and independent scientific review.
-
-Current build emitted underfull-box typography warnings and a Tectonic-loaded `algorithm2e.sty` invalid UTF-8 warning, though no overfull boxes were found. XeLaTeX on Overleaf was not locally validated because `xelatex` is not installed.
+## Historical checkpoint notes
 
 ## Chapter 3 checkpoint
 Historical evidence verification now PASS (actual receipt in evidence_validation.json); the previous missing-artifact blocker is superseded. Chapter 3 is rewritten against b30d0fa2. G2 remains BLOCKED for full primary-source citation verification; G4 and G5 remain scoped to the chapter rather than the whole manuscript. G8 remains BLOCKED for full-document readable-scale inspection. G3 remains BLOCKED for physical evaluation. No new application test execution or external peer review is claimed.

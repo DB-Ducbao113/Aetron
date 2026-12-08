@@ -1,18 +1,18 @@
 # Thesis claim and requirement traceability
 
-The research authority is [the consolidated report](../research/AETRON_FINAL_RESEARCH_REPORT.md). Exact input digests are in [source_snapshot.json](review/source_snapshot.json); the final sealed-run description and matched preceding Full Thesis comparison are in [benchmark_snapshot.json](review/benchmark_snapshot.json).
+The historical research evidence is recorded in [the consolidated report](https://github.com/DB-Ducbao113/Aetron/blob/c41b8401d58ae259e3bb3544ec83358e9e83e2e9/docs/research/AETRON_FINAL_RESEARCH_REPORT.md). The current design reference is b30d0fa2; the following numbered requirements preserve the historical report scope, with current RO/RQ mapping below. Exact input digests are in [source_snapshot.json](review/source_snapshot.json); the final sealed-run description and matched preceding Full Thesis comparison are in [benchmark_snapshot.json](review/benchmark_snapshot.json).
 
 | Required report content | Active thesis location | Evidence / interpretation |
 |---|---|---|
 | 1. Objectives/scope | Chapter 1 | Final directive; application artifact and three activities |
 | 2. DSRM/FEDS | Chapter 1; Chapter 4 | Peffers 2007, Hevner 2004, Venable 2016; study-specific episode mapping |
 | 3. Literature/rationale | Chapter 2 | Selected original publications and native API contracts |
-| 4. Selected algorithm table | Chapter 2; Appendix B | Fixed final selection, no score-based reopening |
+| 4. Selected algorithm table | Chapter 2; Appendix B | Historical configurations and current P02 default distinguished |
 | 5. Architecture | Chapter 3; figures 1–2 | Activity/environment/source separation, single arbiter, Record, ledger, persistence and worker |
-| 6. Equations/parameters | Chapter 3; Appendix C | Selected source and parameter registry; adaptations labeled |
+| 6. Equations/parameters | Chapter 3; Appendix C | Current Chapter 3 equations and historical Appendix C registry; adaptations labeled |
 | 7. Sources/licenses | Chapter 2; Appendix D | Registry/author audit, article/code/data rights separated |
 | 8. Algorithm/code map | Chapter 3 | Executable paths; source hashes in snapshot |
-| 9. Adaptations | Chapter 3 | Causal timing/projection/IIR integration, operational temporal rules, supported fallback and optional refinement |
+| 9. Adaptations | Chapter 3 | Current EKF/P02 and historical IIR comparator; temporal rules, supported fallback and optional refinement |
 | 10. Iteration/calibration method | Chapter 4; Appendix F | Original configuration, bounded search, common support and guards |
 | 11. Software verification | Chapter 4; Appendix H | Corrected runtime/build/check receipts; overlapping suites not summed |
 | 12. Dataset/metric matrix | Chapter 4; Appendix E | Final admission and historical registries; unsupported cells explicit |

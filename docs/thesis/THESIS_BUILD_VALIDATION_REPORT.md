@@ -1,4 +1,8 @@
-# Thesis build and evidence validation — 6 December 2026
+# Thesis build and evidence validation
+
+## Historical build — 6 December 2026
+
+The following 74- and 78-page receipts describe earlier manuscripts, not the current PDF. Current release results are recorded at the end.
 
 The approved title is **A Mobile Fitness Tracking Application for Indoor and Outdoor Activities**. The corrected manuscript follows one adaptive engine and DSRM/FEDS. Research authority: `c41b8401d58ae259e3bb3544ec83358e9e83e2e9`; frozen/scored runtime: `9c7800d2e77475b801787752f089a97a8a2af6f7`. Previous manuscript `128b2e70` remains in Git. Work used an isolated research worktree; `main`, `ekf`, production data, the older Overleaf source and unrelated local files were preserved.
 
@@ -22,13 +26,13 @@ PDF SHA-256: `337c371adb4ff22383f86cd366b543bf0f19aa9961b250fe82f7a8aad5e800c6`.
 
 The final log retains **30 nonfatal underfull-box notices** (mostly bibliography URL wrapping) and **3 invalid-UTF8 notices in the inherited algorithm2e package**. There are no missing-glyph, undefined-reference or overflow errors in the accepted PDF. Draft overflow from a long source digest was corrected before this accepted build; earlier stale-evidence rejection is not represented as a passing corrected build.
 
-Build log: `/private/tmp/aetron-thesis-correction-final-build.log`. Visual artifacts: `/private/tmp/aetron-thesis-correction-final-visual-20261206`. Machine receipts: [document](review/document_validation.json), [evidence](review/evidence_validation.json), [geometry](review/pdf_geometry_validation.json), [seal controls](review/seal_guard_validation.json), [source snapshot](review/source_snapshot.json), [benchmark snapshot](review/benchmark_snapshot.json) and [citation scope](review/citation_metadata_validation.json). The build command now saves fresh evidence/document receipts and stops before replacing main.pdf if a gate fails.
+Build log: `/private/tmp/aetron-thesis-correction-final-build.log`. Visual artifacts: `/private/tmp/aetron-thesis-correction-final-visual-20261206`. Machine receipts: document and evidence receipts (historical versions in Git; current receipts are linked below), [geometry](review/pdf_geometry_validation.json), [seal controls](review/seal_guard_validation.json), [source snapshot](review/source_snapshot.json), [benchmark snapshot](review/benchmark_snapshot.json) and [citation scope](review/citation_metadata_validation.json). The build command now saves fresh evidence/document receipts and stops before replacing main.pdf if a gate fails.
 
 ## Experiment and review identities
 
 Candidate `run-20261205T170834Z-2e356730a37e` and baseline `run-20261205T172300Z-aebdc2220382` were fully executed from this thesis worktree using the unchanged selected engine and existing runner. Each covers 914 source views and 6398 module attempts: 1328 EVALUATED, 5070 NOT_SUPPORTED, 0 failures/unavailable. The committed comparison archive is `compare-20261205T172318Z-e39fb5dcb466`, recomputed independently from the same runs and exactly equal to the thesis comparison. Each pair has 414 commonly evaluated non-coverage outputs. Prior interrupted 245/180-unit logs are not used as completed results.
 
-The [published numerical closure](../research/adaptive_closure_review_20261206/06-code-review-numerical-closure.md) independently reconciles the original seals, runtime/manifests, eligibility and arithmetic. That review does not approve this entire manuscript or physical efficacy. The final document guard applies exhaustive seals itself without modifying the frozen scorer. The inherited general reader's permissive seal behavior and null non-distance diagnostic semantics remain disclosed.
+The [published numerical closure](https://github.com/DB-Ducbao113/Aetron/blob/c41b8401d58ae259e3bb3544ec83358e9e83e2e9/docs/research/adaptive_closure_review_20261206/06-code-review-numerical-closure.md) independently reconciles the original seals, runtime/manifests, eligibility and arithmetic. That review does not approve this entire manuscript or physical efficacy. The final document guard applies exhaustive seals itself without modifying the frozen scorer. The inherited general reader's permissive seal behavior and null non-distance diagnostic semantics remain disclosed.
 
 Software outcomes retain their actual source-specific receipts: standard Flutter 1122 pass/6 existing skips; Record 29; Deno 187; adaptive Python 33; benchmark Python 106; analyzer 0 issues; identifiable Android and unsigned iOS profile builds. The wider historical external-data attempt retains 27 missing-fixture failures and is not claimed passing. Overlapping suites and host tests are not added into an invented empirical sample count.
 
@@ -55,3 +59,13 @@ The public corpus is EXPOSED_DEVELOPMENT. Walking MAPE worsens by 2.0017 percent
   recomputation from the verified preserved run.
 - [Machine build receipt](review/quality_aware_build_validation.json). Physical
   assessment stays NOT_TESTED; iOS signing/provisioning remains externally blocked.
+
+## Current manuscript cleanup — 8 December 2026
+
+The dedicated thesis branch is report/thesis. The pre-condensation manuscript at c5f2526394dadcfa0ed1936b8f18e8493a1cdf7f remains the immutable comparison baseline. The latest cleanup corrects historical configuration wording and parameter attribution in six appendices and two main-chapter paragraphs; it does not alter benchmark tables or the evidence resolver.
+
+The release build exited 0. [Document receipt](review/document_validation.json) and [evidence receipt](review/evidence_validation.json) report 5 chapters, 10 appendices, 23 table environments, 3 editable figures, 49 cited keys and 55 labels; no undefined citations/references, missing inputs, TeX/BibTeX errors, overfull boxes or missing glyphs. The evidence checker verifies 68 historical sources, 363 frozen-runtime sources, six historical numerical tables, the quality-aware table, 45 internal evidence links and 914 quality-aware source units. No historical experiment was rerun.
+
+PDF: 84 pages, SHA-256 5116fbffee226c30a1973cf61c38171554d3773fa18b7b1a648a23480db9b709. All 15 pages whose extracted text changed were inspected at 1.4x; no clipping or blank page was observed. Sparse continuation pages in Appendices B and C remain for later editorial review. All-page visual acceptance remains pending. The full manuscript has not undergone condensation.
+
+Historical benchmark revisions are reachable from advertised GitHub refs. The later Chapter 3 implementation reference b30d0fa2 is presently reachable locally but not from the advertised remote refs inspected; application publication is outside the thesis cleanup. Physical Field Evaluation remains NOT_TESTED.

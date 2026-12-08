@@ -1,10 +1,10 @@
 \chapter{Equations and Parameter Provenance}
 \label{app:C-parameters}
-The authoritative values are recorded in \code{ALGORITHM_PARAMETER_REGISTRY.md} and \code{FINAL_ENGINE_FREEZE.json}~\cite{aetron2026finalparameters,aetron2026freeze}. The table distinguishes source values from adaptations and absent physical calibration. Equations are given in Chapter~\ref{ch3:design}.
+This table records the historical parameter registry and frozen benchmark configuration~\cite{aetron2026finalparameters,aetron2026freeze}. It is not a parameter specification for the later default EKF/P02 path, whose equations and implementation values are described in Chapter~\ref{ch3:design}.
 
 \begingroup\small\singlespacing
 \begin{longtable}{@{}L{.22\textwidth}L{.33\textwidth}L{.36\textwidth}@{}}
-\caption{Selected parameter provenance. No absent measured profile is replaced by an invented coefficient.}\\
+\caption{Historical benchmark parameter provenance. No absent measured profile is replaced by an invented coefficient.}\\
 \toprule Item & Value / rule & Attribution \\
 \midrule\endfirsthead
 \toprule Item & Value / rule & Attribution \\
@@ -22,7 +22,7 @@ Running reset & Observed speed change $\ge3/3.6$ m/s & Published trigger adapted
 Running distance & Filtered speed times actual eligible interval & Engineering backward-rectangle integration; one authority. \\
 Cycling subset & Reject speed $>25$ m/s or accuracy $>50$ m & Selected publication's compatible causal subset. \\
 Geographic radius & $6{,}378{,}137$ m & Existing spherical arithmetic convention. \\
-Walking fallback estimate & $0.415H$ or $0.413H$ & Pratama source relation; measured inputs required. \\
+Walking fallback estimate & $0.415H$ or $0.413H$ & Implemented relation attributed to Pratama; direct coefficient provenance remains unresolved. \\
 Running fallback model & $\ell=H(af+b)+c$ & Retained Aetron RBDS fit using Renaudin model form; supported on either native platform. \\
 Running model coefficients & $a=0.3210564550962659$, $b=0.7252540911327735$, $c=-1.680950042382748$ m & Empirically fitted development values; not Renaudin published parameters. \\
 Running model input domain & Height $162.7$--$187.2$ cm; native cadence $143$--$223$ steps/min & Development-domain guard; no height or cadence is invented. \\
@@ -42,4 +42,4 @@ The inherited acquisition, lifecycle and workout policies remain engineering rul
 
 
 \paragraph{Quality-aware continuation.}
-The current structured registry at runtime \snapshotCurrentRuntime{} preserves the parameters above and explicitly categorizes their provenance. D1 applies the inherited80m/s guard before seeding and protects stateful preprocessing. H1 permits Walking reversals over120degrees and under20m only when displacement exceeds twice current reported accuracy. The ratio is an engineering adaptation with bounded exposed-development evidence, not a published coefficient or guaranteed confidence interval. Record's inherited kinematic limits remain separate from the public domain bridge. Optional personal/device calibration remains unperformed and is not mandatory for ordinary tracking.
+The historical quality-aware registry at runtime \snapshotCurrentRuntime{} retains the configuration above and categorizes its provenance. D1 applies the inherited 80 m/s guard before seeding and protects stateful preprocessing. H1 permits Walking reversals over $120^\circ$ and under 20 m only when displacement exceeds twice current reported accuracy. The ratio is an engineering adaptation with bounded exposed-development evidence, not a published coefficient or guaranteed confidence interval. Record's inherited kinematic limits remain separate from the public domain bridge. Optional personal/device calibration remains unperformed and is not mandatory for ordinary tracking.

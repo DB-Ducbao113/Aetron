@@ -23,3 +23,7 @@ Final build: 84 pages; SHA-256 baf529bc89931993882875d94360d4ca32263d23df7c24257
 ## Chapter 5 and Abstract checkpoint
 
 Final release build: 84 pages; PDF SHA-256 4ec8660cc57b6e41c5ba0adcf5d3ad25d057fbfad6b6afb8441ccb75d198fb0d. Abstract occupies PDF page 11 (printed page 10); Chapter 5 occupies PDF pages 58–61 (printed pages 57–60). Individually inspected 1.5x renders of the abstract, all four conclusion pages, affected TOC page 6 and bibliography opening page 62; neighboring pages 10, 12 and 57 were inspected in the first build. Shortened the RQ2 heading and refined the limitations paragraph to eliminate a one-line paragraph continuation above Section 5.5. Final page begins with Future Work; no clipping or isolated heading observed in reviewed pages. Pagination remains 84 pages. Whole-document acceptance remains pending.
+
+## Thesis branch cleanup
+
+Final PDF: 84 pages, SHA-256 5116fbffee226c30a1973cf61c38171554d3773fa18b7b1a648a23480db9b709. Inspected individual 1.4x renders of pages 7, 10, 23, 32, 33, 68–73 and 81–84, all pages with changed extracted text compared with the 84-page baseline. Appendix I initially overflowed on a paragraph of full Git identifiers; the final build places the identities on separate lines and passes the overflow guard. Continuation headers are intact; Appendix B and C retain sparse final pages, to be addressed during the later global editorial pass. No blank page was detected. This is scoped review, not whole-document acceptance.
