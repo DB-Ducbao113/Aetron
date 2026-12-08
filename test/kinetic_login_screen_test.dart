@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:fitness_exercise_application/core/constants/field_benchmark_config.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/auth/presentation/screens/login_screen.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
@@ -48,6 +49,30 @@ void main() {
   }
 
   group('Kinetic LoginScreen Widget Tests', () {
+    testWidgets('field username is prefilled without a password', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(800, 1400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() => tester.view.resetPhysicalSize());
+      await tester.pumpWidget(buildTestApp(const LoginScreen()));
+      await tester.pump();
+      final inputs = tester
+          .widgetList<EditableText>(find.byType(EditableText))
+          .toList();
+      expect(inputs.length, 2);
+      expect(
+        inputs.first.controller.text,
+        kFieldBenchmarkMode
+            ? const String.fromEnvironment(
+                'AETRON_FIELD_USERNAME',
+              ).trim().toLowerCase()
+            : '',
+      );
+      expect(inputs.last.controller.text, isEmpty);
+      expect(inputs.last.obscureText, isTrue);
+    });
+
     testWidgets('renders login header artwork, title and form fields', (
       WidgetTester tester,
     ) async {

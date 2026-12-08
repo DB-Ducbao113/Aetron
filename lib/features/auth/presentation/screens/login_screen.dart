@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fitness_exercise_application/app/bootstrap.dart';
+import 'package:fitness_exercise_application/core/constants/field_benchmark_config.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/shell/presentation/widgets/aetron_bottom_bar.dart';
 import 'package:fitness_exercise_application/shared/aetron/aetron_logo_paths.dart';
@@ -26,7 +27,13 @@ class LoginScreen extends ConsumerStatefulWidget {
 
 class _LoginScreenState extends ConsumerState<LoginScreen>
     with WidgetsBindingObserver {
-  final _usernameController = TextEditingController();
+  final _usernameController = TextEditingController(
+    text: kFieldBenchmarkMode
+        ? normalizeUsername(
+            const String.fromEnvironment('AETRON_FIELD_USERNAME'),
+          )
+        : '',
+  );
   final _passwordController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
 
