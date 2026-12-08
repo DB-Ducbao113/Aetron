@@ -133,6 +133,60 @@ trial archive with checksums; copy to analysis rather than mutate originals.
 
 ## 6. Diagnostic export and scientific replay
 
+### Field Evaluation UI (introduced after RC6)
+
+In a Field build containing the Field Evaluation implementation, open the
+usual Record activity. Before the countdown, enter the trial ID, observed
+scenario, route ID, independently measured reference metres and optional
+reference steps. For a stationary or phone-shaking test enter 0 m. Record
+the reference method, device placement and other conditions in Notes.
+The diagnostic-only action leaves references absent rather than inventing
+zero. Do not use synthetic workouts in the physical study.
+
+During an active workout tap **Mark indoor** at the first observed indoor
+segment and **Mark outdoor** at the actual doorway crossing (and vice versa).
+The tap's wall-clock UTC timestamp is written to the append-only per-workout
+journal; no stopwatch is required. Markers annotate evidence only. The
+canonical Record environment/source and IOD sample/prediction timestamps
+are distinct streams. Tap the initial label even on a single-environment
+route. Do not use the displayed prediction to decide the actual label.
+
+After Finish & save session, use **Export field results** on Summary or
+History Details. Enter counted reference steps after the workout if known,
+otherwise leave it blank. Save the JSON privately. The export includes the
+original immutable client result, current local row and raw GPS/step rows
+with acknowledgement flags, IOD snapshots and exact marker events,
+canonical environment/source/status events, and the remote workout row
+when the private QA service is reachable. Re-export after sync/processing
+to obtain a later backend snapshot; do not count two exports of the same
+workout as two trials. A remote row alone does not prove exact raw identity
+custody. The existing owner-scoped remote diagnostic command below remains
+the additional check.
+
+Original journals and exports remain in the Field Documents directory,
+under `field-benchmark/evaluation/`. Export failures do not erase the
+workout. An interrupted journal or missing IOD sample evidence is reported
+as incomplete; cycling intentionally has no IOD session. These files are
+private research evidence, not public Git artifacts.
+
+For a descriptive report, place **one export per workout** in a private
+directory and run:
+
+```sh
+python3 tooling/verification/integrated_benchmark/system_benchmark/field_trial_report.py \
+  /private/trials/field-*.json --output /private/trials/report.json
+```
+
+The report groups by platform, activity, scenario and source revision,
+separates simulated/incomplete/observer-reported records, computes signed
+error, MAE, RMSE and MAPE (undefined at zero reference), and preserves
+matched, missed and already-target-before-marker transitions separately.
+Latency uses actual decision timestamps, not sample indexes. Human
+reaction delay and wall-clock uncertainty remain limitations; the report
+does not certify independent references or scientific acceptance.
+
+### Independent remote and replay evidence
+
 The existing reference workflow is
 `tooling/verification/app_validation/FIELD_TRIAL_WORKFLOW.md`.
 Generate a read-only, owner/workout-scoped export query:
