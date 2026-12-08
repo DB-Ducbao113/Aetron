@@ -82,6 +82,31 @@ A rejected update is not a measured route point. The recording controller resets
 \subsection{Historical and comparator configurations}
 The December benchmark configurations remain available through an explicit build-time comparator flag. They select the causal Caramaschi coordinate filters for Walking, the adaptive IIR speed filter for Running, and the bicycle-specific causal admission subset for Cycling~\cite{caramaschi2024outdoor6mwt,biernacki2023running,lissner2021bicycle}. In particular, the historical Running configuration integrates filtered speed; the adaptive correction configuration instead supplies corrected geographic edges for distance accounting in all three activities. These alternatives retain separate configuration and evidence identities. The historical benchmark does not establish the accuracy of the current adaptive estimator.
 
+\subsection{Equation-to-code correspondence}
+The following excerpts are taken from the pinned Dart implementation (\code{b30d0fa2}); surrounding validation and state management are omitted. The nonlinear state update implements the east/north convention in Equation~\eqref{eq:ch3-kalman}. The Jacobian and covariance update follow the same prediction function.
+
+\begin{lstlisting}[caption={State prediction in the extended Kalman filter.},label={lst:prediction}]
+final px = _x[0];
+final py = _x[1];
+final v = _x[2];
+final theta = _x[3];
+
+final sinTheta = math.sin(theta);
+final cosTheta = math.cos(theta);
+
+// Non-linear state transition f(x, dt)
+_x[0] = px + v * sinTheta * dt;
+_x[1] = py + v * cosTheta * dt;
+\end{lstlisting}
+
+The correction engine evaluates the closed-form two-dimensional quadratic form. Its covariance entries and determinant are bounded before evaluation; the subsequent branch inflates the measurement accuracy scale or handles a critical outlier.
+
+\begin{lstlisting}[caption={Spatial innovation statistic in the correction engine.},label={lst:innovation}]
+final dMSq = ((yEast * yEast * s11) - (2.0 * yEast * yNorth * s01) + (yNorth * yNorth * s00)) / safeDet;
+\end{lstlisting}
+
+These excerpts establish correspondence at the source level. Chapter~\ref{ch4:evaluation} specifies independent expected values for numerical comparison; execution against the final Record build is not yet established.
+
 \section{Pedestrian Distance Estimation and Motion Validation}
 Android acquisition uses the hardware cumulative step counter, whereas iOS uses CMPedometer, including native distance where available~\cite{androidstepcounter,applecoremotion,applecmpedometerdistance}. The platform adapter and step service supply session-relative observations with source and capture information. A counter reset, changed source or missing baseline cannot establish a new distance interval by itself.
 
@@ -97,6 +122,22 @@ where $N_k$ and $N_{k-1}$ are session counts and $\ell$ is metres per individual
 where $f$ is native cadence in steps per second, $a=0.3210564551$ s, $b=0.7252540911$ and $c=-1.6809500424$ m. These fitted coefficients use the form of Renaudin's Walking model with Fukuchi treadmill development data; they are not published Running coefficients~\cite{renaudin2012step,fukuchi2017public}. The implementation restricts height to 162.7--187.2 cm and cadence to 143--223 steps/min. Optional Android personal calibration uses independently measured distance divided by synchronized native counts. Neither a missing profile nor an unsupported cadence is replaced with an arbitrary distance.
 
 The Step Motion Gate evaluates native step intervals using available motion observations, interval plausibility and GPS movement evidence. It classifies evidence as accepted, rejected or uncertain. Stationary GPS is used as contradictory evidence only in the outdoor context, avoiding automatic rejection of treadmill motion. The ordinary recording path rejects explicitly rejected or excessive-distance intervals; an uncertain decision is not necessarily a veto on native counts. It rejects rates above 4.5 steps/s and uses a rhythm-correlation threshold of 0.5 for acceleration corroboration; low acceleration and rotation rhythm can support rejection. These are engineering rules awaiting device validation. An uncertain interval can still contribute distance under the ordinary policy, but the ledger records it as unsupported rather than validated. An opt-in experimental policy instead maintains pending intervals, resolves them using capture-aligned evidence and permits distance credit after acceptance within the current source generation. The gate corroborates existing native observations; it does not create footfalls from accelerometer samples. Its ability to reject phone shaking while retaining genuine gait requires independent physical testing.
+
+\subsection{Pedestrian model implementation}
+The static Walking model converts height from centimetres to metres before applying the selected published coefficient. The Running adaptation additionally converts cadence to steps per second; both methods validate their inputs before the calculation.
+
+\begin{lstlisting}[caption={Height conversion and Walking step length.}]
+final heightMetres = heightCm / 100;
+final ratio = switch (coefficient) {
+  PratamaWalkingCoefficient.male => maleHeightRatio,
+  PratamaWalkingCoefficient.female => femaleHeightRatio,
+};
+final length = ratio * heightMetres;
+\end{lstlisting}
+\begin{lstlisting}[caption={Running step length with cadence conversion.}]
+final length = heightCm / 100 * (a * cadenceSpm / 60 + b) + c;
+\end{lstlisting}
+The excerpts do not imply that every native interval is credited. Admission, motion evidence, source selection and exclusive accounting remain separate controls.
 
 \section{Environment Classification}
 The rule-based environment classifier uses temporal magnetic observations and GNSS quality, with an optional corroborated daylight rule inspired by IODetector and SUNS~\cite{zhou2012iodetector,mansour2022suns}. The operational default computes sample variance over ten consecutive one-second magnetic magnitude means:
@@ -154,15 +195,47 @@ Pause processing flushes pending native observations, clears motion support, sto
 
 Stopping seals the checkpoint writer, freezes the terminal state and invokes the session finalizer with the ledger, raw observations and motion coverage. The coordinator drains accepted local writes before storing the completed session. The interface transitions to Finished after local persistence succeeds; a network acknowledgement is not required for that transition. The existence of these lifecycle paths does not establish uninterrupted background operation on every phone or successful recovery after every operating-system termination.
 
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig07_record_lifecycle}
+\caption{Logical workout lifecycle; local persistence precedes the Finished state, while synchronization is asynchronous.}
+\label{fig:ch3-lifecycle}
+\end{figure}
+
 \section{Local Persistence and Synchronization}
 The native application uses Isar to store workout records and raw tracking observations~\cite{isar2024database}. Workout identifiers associate summary data with raw GPS points and step intervals. Recording checkpoints remain distinct from completed unsynchronized records. The repository prevents account mismatches and excludes active recordings, incomplete checkpoints and pending deletions from ordinary upload processing.
 
 Synchronization uploads the completed workout, synchronizes raw tracking data and requests deterministic processing and applicable route correction. A local record is marked synchronized only when the current stored snapshot still matches the uploaded snapshot. This condition prevents an older network response from replacing a newer local edit. Failed upload attempts leave records available for later retry. The architecture supports local-first completion after initialization; it does not imply that authentication or initial configuration can be completed without connectivity.
 
+\subsection{Database design}
+Figure~\ref{fig:ch3-erd} shows the workout-related subset of the remote relational schema at the inspected revision. It depicts declared foreign keys, not inferred relationships from similarly named columns. A user may own zero or more sessions; a session may have zero or more raw GPS points, native step intervals and processing jobs. Each child references one session. The job scheduler additionally restricts active jobs for a session and job type through a partial unique index. Profile and other application tables are outside this measurement-focused view.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig04_workout_erd}
+\caption{Measurement-focused relational schema in Supabase. PK and FK denote primary and foreign keys.}
+\label{fig:ch3-erd}
+\end{figure}
+
+The local store uses a unique client session UUID in \code{LocalWorkout} and an indexed \code{sessionId} in \code{LocalGPSPoint}; this is an application-managed association, not a declared SQL foreign key. The local numeric identifiers are not remote workout identifiers. Summary data and route presentation are stored with the workout; raw observations retain capture metadata for synchronization. Figure~\ref{fig:ch3-sequence} shows the logical ordering of finalization and synchronization.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig05_record_sequence}
+\caption{Logical sequence of local completion and subsequent synchronization. Failure leaves a local record pending retry.}
+\label{fig:ch3-sequence}
+\end{figure}
+
 \section{Backend Processing and Validation}
 Supabase provides remote data storage and server-side processing~\cite{supabase2024backend}. The deterministic finalization worker invokes the adaptive canonical contract for records carrying the corresponding measurement claim. The validator checks session and activity identity, schema and policy versions, elapsed time, epoch continuity, interval ownership, receipt ordering and consistency between declared source totals and the sum of accepted intervals. Native distance provenance must use supported activity-specific labels; a personally calibrated Running estimate additionally requires a calibration reference.
 
 The worker recomputes contract totals from submitted intervals and checks their agreement with the accompanying summary. Legacy records lacking the additive contract follow a separate path. The validation establishes internal consistency of submitted data, not independent physical authenticity: the server does not obtain a separate measured route or replay the phone's adaptive extended Kalman filter from the same sensor stream as part of this contract. Hosted parity, network interruption behavior and credit integrity require separate verification.
+
+\section{Functional Design}
+Figure~\ref{fig:ch3-usecase} groups the supported user-facing functions around the workout lifecycle. The grouping is a functional view, not a claim that all workflows have been physically validated.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig06_use_cases}
+\caption{User-facing functional groups in Aetron.}
+\label{fig:ch3-usecase}
+\end{figure}
 
 \section{Application Features and Interfaces}
 The recording interface exposes activity selection, elapsed time, distance, speed or pace, native step metrics where applicable, environmental status and geographic route presentation. The summary and workout-details interfaces consume completed session records. History and analytics provide access to stored activities and their aggregate information. The application also contains authentication, profile, goal, notification settings and running-program interfaces.

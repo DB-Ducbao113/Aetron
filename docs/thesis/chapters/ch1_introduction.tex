@@ -38,16 +38,7 @@ The measurement scope comprises location fixes and metadata, native pedestrian o
 
 \section{Research Methodology}
 \label{ch1:methodology}
-The study applies Design Science Research~\cite{hevner2004dsr} and the six activities of the Design Science Research Methodology (DSRM)~\cite{peffers2007dsrm}. Problem identification establishes the measurement and consistency challenges; solution objectives define the requirements. Design and development integrate the measurement and accounting mechanisms, and demonstration examines recording and data-management workflows. Evaluation examines supported computational and software endpoints and specifies independent field trials. The manuscript communicates design decisions, results and limitations.
-
-The Framework for Evaluation in Design Science Research (FEDS) distinguishes formative and summative purposes and artificial and naturalistic settings~\cite{venable2016feds}. The evaluation comprises four complementary levels:
-\begin{enumerate}[leftmargin=2em]
-\item Algorithm-level experiments examine individual methods and inform formative selection.
-\item Software verification examines admission, transitions, accounting, lifecycle and persistence contracts under constructed inputs.
-\item Frozen System Benchmark evaluates specified historical configurations against compatible references. Its fixed scoring contract supports reproducibility, not independence from development exposure.
-\item Physical Field Evaluation is the planned naturalistic assessment of the installed application against independent references. Calibration sessions remain separate from final assessment.
-\end{enumerate}
-Each level supports different conclusions; software correctness does not substitute for physical accuracy. Appendix~\ref{app:D-traceability} maps the questions to the relevant evidence.
+The study follows Design Science Research~\cite{hevner2004dsr}, the six activities of DSRM~\cite{peffers2007dsrm}, and FEDS~\cite{venable2016feds}. Problem identification and objectives establish the measurement and consistency requirements; design and development implement the application. Demonstration and evaluation distinguish three levels: mathematical correspondence and numerical verification of the implementation, software and integration verification of the recording lifecycle, and independently referenced physical evaluation of the installed artifact. Historical public-dataset replay is retained as formative computational evidence rather than the principal final assessment. The final field assessment is prospective and uses repeated measured routes, independent footfall counts and timed environmental crossings. Calibration and final trials remain separate. Appendix~\ref{app:D-traceability} maps the objectives to evidence.
 
 \section{Research Contributions}
 The engineering contribution is a unified recording architecture combining activity-dependent measurement, adaptive source selection, exclusive interval ownership and consistent workout data management. The research contribution comprises its literature-informed design and version-specific evaluation of measurement errors, coverage and software contracts, including adverse outcomes. The study does not claim a new general-purpose estimation algorithm.

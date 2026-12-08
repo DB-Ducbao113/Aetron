@@ -26,6 +26,33 @@ Oxford WPD & 12 placement traces & Six changing hardware streams support count c
 Hervanta stationary scenario (S1)~\cite{grenier2023hervanta} & 3 phone windows & Publisher-declared stationary zero-distance probe; zero-reference MAPE unsupported. \\
 \end{longtable}\endgroup
 
-\section{Supplementary comparisons}
-Table~\ref{tab:ch4-formative} records the historical uncertainty sensitivity study. The configuration identities are distinguished in Appendix~\ref{app:D-traceability}.
+
+\section{Historical development experiments}
+The experiments in this appendix provide formative evidence for earlier configurations. They do not validate the later integrated adaptive extended Kalman filter. The November component report is reported-only: on matched TU Wien Walking segments, coordinate-bearing adaptive filtering reduced adjacent path error from 4.150474\% to 1.336400\% but increased position RMSE from 2.113212 to 3.431657 m relative to raw GPS. The original result manifest was not recovered~\cite{aetron2026novemberp02}. A reported Cycling comparison showed 13.412\% versus 15.180\% adjacent-distance error for conventional versus adaptive correction; missing speed and heading limit interpretation.
+
+The historical uncertainty sensitivity study retained the original scale of 1 because the alternatives regressed other endpoints~\cite{aetron2026formative}. The 480-candidate magnitude/light classifier search transferred poorly to ADVIO (Macro F1 0.1399). The subsequent temporal fitting and exposed validation partitions obtained Macro F1 0.820509 and 0.572957, respectively; the latter retained 50 false Indoor predictions~\cite{aetron2026envcalibration,aetron2026adaptivecorrection}. The Running step-length model fitted to 84 treadmill trials from 28 participants obtained leave-one-person-out MAPE 15.2855\%; cadence was shared with the reference and the model was not validated on native phone observations~\cite{aetron2026fallbackdevelopment}.
 \input{tables/formative_results}
+
+\section{Frozen replay results}
+\label{ch4:system}
+The corrected December replay (\snapshotRuntime) evaluated 1,328 of 6,398 recording-module combinations across 914 recording/view units; 5,070 were unsupported. The evaluated count includes 914 coverage units. These are not independent trials. Caramaschi Walking underestimation reached 596.3376 m and 505.9034 m in two sessions; mean bias was $-69.8640$ m. Five recordings lacked GPS. The stationary probe yielded 2.4645 m mean false distance. Independent Running distance and indoor fallback metres were unsupported~\cite{aetron2026systemevidence}.
+\input{tables/distance_results}
+
+Both CIOD and HAR-PMD returned 100\% Uncertain because compatible temporal or quality evidence was missing. Dataset-balanced Macro F1 was 0.3369 with 70.2679\% abstention; pooled abstention was 99.8566\%. ADVIO and SHL retained false classifications. Oxford WPD yielded 0.9702\% count MAPE on six supported hardware comparisons from one participant, not manual footfalls. FitRec rejected all 203,461 observed GPS rows because quality was absent.
+\input{tables/environment_results}
+\input{tables/confusion_results}
+
+The Nantes trace recorded 24 source changes, not physically timed crossings, and 292 credited intervals with no confirmed duplicate metres. A wider audit found no known duplication in 230 sessions with numeric custody, but custody was unknown in 684 sessions~\cite{aetron2026candidateaudit,aetron2026distanceaudit}. These findings do not establish physical continuity or accuracy.
+
+\section{Matched historical comparisons}
+\label{ch4:comparison}
+The preceding and corrected runs used the same version 1.2.0 scoring contract and 414 commonly evaluated non-coverage pairs. Walking MAPE increased by 2.0017 percentage points, whereas Cycling remained unchanged. Additional rejection and reanchoring reduced within-session coverage. The earlier pre-thesis proxy used a different 1.1.0 contract and is not directly comparable~\cite{aetron2026pairedbenchmark,aetron2026pairedaudit}.
+\input{tables/comparison_results}
+\input{tables/source_support_results}
+
+The quality-aware refinement (\snapshotCurrentRuntime) retained the same input and scoring contract; quality strata were assigned before candidate error. The gain in dataset-balanced Walking MAPE was only 0.0086 percentage points. Removing the Walking heading gate was rejected for adverse TU Wien and stationary outcomes. All datasets were development-exposed~\cite{aetron2026qualityprotocol,aetron2026qualityfinal,aetron2026qualityselection}. Published Caramaschi results concern a different recording cohort and cannot be ranked directly against these results.
+\input{tables/quality_aware_results}
+
+\section{Historical software evidence}
+\label{app:B-software}
+The corrected historical runtime recorded 1,122 passing standard Flutter tests and six skips (external-data tag excluded), 29 Record/canonical checks, and 187 passing Deno tests. A broader run had 27 missing-asset failures. Android and unsigned iOS profiles compiled but were not installed for a final field assessment~\cite{aetron2026correctedsoftware,aetron2026correctedbuilds}. These outcomes do not establish the status of the later implementation. The full historical descriptions and original receipts are retained in the companion evidence records.

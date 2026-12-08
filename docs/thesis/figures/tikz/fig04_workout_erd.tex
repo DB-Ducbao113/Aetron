@@ -1,0 +1,15 @@
+
+\begin{tikzpicture}[font=\small, entity/.style={draw=aetronblue,rounded corners=2pt,align=left,inner sep=6pt,text width=4.1cm,minimum height=1.6cm},link/.style={draw=aetronblue,thick}]
+\node[entity,text width=4cm] (u) at (0,0) {\textbf{\texttt{auth.users}}\\PK: id};
+\node[entity,text width=5cm] (w) at (0,-2.65) {\textbf{\texttt{workout\_sessions}}\\PK: id\\FK: user\_id\\activity, time, distance, steps};
+\node[entity] (g) at (-4.8,-6.0) {\textbf{\texttt{raw\_gps\_points}}\\PK: id\\FK: workout\_id\\timestamp, coordinates};
+\node[entity] (s) at (0,-6.0) {\textbf{\texttt{raw\_step\_intervals}}\\PK: id\\FK: workout\_id\\interval, steps\_count};
+\node[entity] (j) at (4.8,-6.0) {\textbf{\texttt{workout\_processing}\_\\\texttt{jobs}}\\PK: id\\FK: workout\_id\\job\_type, status};
+\draw[link] (u.south) -- node[right,pos=.15]{1} node[right,pos=.65]{$0..*$} (w.north);
+\draw[link] (w.south) -- ++(0,-.65) coordinate (b) -|  (g.north);
+\draw[link] (b) -- node[right,pos=.65]{$0..*$} (s.north);
+\draw[link] (b) -|  (j.north);
+\node[anchor=south east,font=\footnotesize] at ([yshift=2mm]g.north) {$0..*$};
+\node[anchor=south west,font=\footnotesize] at ([yshift=2mm]j.north) {$0..*$};
+\node[anchor=north west,font=\footnotesize] at ([yshift=-1mm]w.south) {1};
+\end{tikzpicture}

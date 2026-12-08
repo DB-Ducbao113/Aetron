@@ -1,0 +1,15 @@
+
+\begin{tikzpicture}[font=\small,state/.style={draw=aetronblue,rounded corners=3pt,fill=aetronblue!6,align=center,minimum width=2.55cm,minimum height=.8cm},arr/.style={-{Stealth[length=2mm]},draw=aetronblue,thick}]
+\node[state] (idle) at (0,0){Ready};
+\node[state] (active) at (4,0){Recording};
+\node[state] (paused) at (8,0){Paused};
+\node[state] (fin) at (4,-2.4){Finalizing};
+\node[state] (local) at (9.3,-2.4){Finished\\(local saved)};
+\draw[arr] (idle)--node[above]{Start}(active);
+\draw[arr] (active) to[bend left=20] node[above]{Pause}(paused);
+\draw[arr] (paused) to[bend left=20] node[below]{Resume}(active);
+\draw[arr] (active)--node[left]{Stop}(fin);
+\draw[arr] (paused.south) -- node[right,font=\footnotesize]{Stop} ++(0,-1.25) -| ([xshift=8mm]fin.north);
+\draw[arr] (fin)--node[above,font=\footnotesize]{Local write}(local);
+\node[align=center,font=\footnotesize] at (9.3,-3.35){Upload/retry independently\\of local completion};
+\end{tikzpicture}

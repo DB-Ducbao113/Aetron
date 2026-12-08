@@ -8,13 +8,13 @@ The five requested academic skill packages (`academic-publication-standard`, `ac
 |---|---|---|
 | G0 Scope and Template | PASS | Approved title, five chapters and institutional cover retained |
 | G1 Research Methodology | PASS | DSRM/FEDS, six objectives and five questions retained; unfinished physical assessment explicit |
-| G2 Evidence and Citation Integrity | BLOCKED | Seven historical tables verified, 53 citations resolve; Pratama Eq. (3) and five dataset records rechecked; full claim-level review and original population derivation remain open |
+| G2 Evidence and Citation Integrity | BLOCKED | Seven historical tables verified, 50 citations resolve; Pratama Eq. (3) and five dataset records rechecked; full claim-level review and original population derivation remain open |
 | G3 Experimental Results | BLOCKED | Historical frozen results verified; current P02-specific and final physical evaluation incomplete |
 | G4 Academic Language and Coherence | PASS | Global editorial condensation of all five chapters, abstract and appendices completed; independent examiner review remains separate |
 | G5 Figures, Tables and Mathematics | BLOCKED | Historical numerical tables verified; final full equation and figure review remains open |
 | G6 Academic Integrity and Reproducibility | BLOCKED | Revision-pinned historical evidence recovery passes; current implementation reproducibility and unresolved provenance remain open |
 | G7 LaTeX Compilation | PASS | Latest verified release build passes document checks |
-| G8 PDF Visual Inspection | PASS | All 56 final pages covered by readable-scale inspection or exact pixel equality to individually inspected pages |
+| G8 PDF Visual Inspection | PARTIAL | Current 59-page build rendered; new diagrams and selected changed pages inspected; complete final review pending |
 | G9 Independent Review | BLOCKED | Separate scientific examiner review not completed |
 
 ## Build separation
@@ -41,3 +41,7 @@ All five chapters and the abstract have been rewritten. The release build exited
 ## Global condensation checkpoint
 
 Release build PASS, 56 pages, 5 chapters, 4 appendices. G0/G1/G4/G7/G8 pass within documentation scope. G2/G3/G5/G6/G9 remain blocked for the stated scientific and independent-review limitations. No submission readiness, physical evaluation or current-runtime accuracy claim.
+
+## Field-oriented checkpoint
+
+Mathematical reference calculations pass independently; current Dart execution remains pending. All historical numerical tables moved into Appendix B, and the historical evidence verification passes unchanged. G8 is scoped to the current 59-page revision; the previous 56-page acceptance is historical. Physical evaluation and independent scientific review remain outstanding.

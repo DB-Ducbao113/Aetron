@@ -8,17 +8,17 @@ The historical research evidence is recorded in [the consolidated report](https:
 | 2. DSRM/FEDS | Chapter 1; Chapter 4 | Peffers 2007, Hevner 2004, Venable 2016; study-specific episode mapping |
 | 3. Literature/rationale | Chapter 2 | Selected original publications and native API contracts |
 | 4. Selected algorithm table | Chapters 2–3; Appendix A | Historical configurations and current P02 default distinguished |
-| 5. Architecture | Chapter 3; figures 1–2 | Activity/environment/source separation, single arbiter, Record, ledger, persistence and worker |
+| 5. Architecture | Chapter 3; figures 3.1–3.6 | Activity/environment/source separation, single arbiter, Record, ledger, persistence and worker |
 | 6. Equations/parameters | Chapter 3; Appendix A | Current Chapter 3 equations and historical Appendix A registry; adaptations labeled |
 | 7. Sources/licenses | Chapter 2; Appendix D | Registry/author audit, article/code/data rights separated |
-| 8. Algorithm/code map | Chapter 3 | Executable paths; source hashes in snapshot |
+| 8. Algorithm/code map | Chapters 3–4 | Four pinned Dart excerpts and independently calculated reference cases; final Dart execution pending |
 | 9. Adaptations | Chapter 3 | Current EKF/P02 and historical IIR comparator; temporal rules, supported fallback and optional refinement |
 | 10. Iteration/calibration method | Chapter 4; Appendix B | Original configuration, bounded search, common support and guards |
 | 11. Software verification | Chapter 4; companion evidence ledger | Corrected runtime/build/check receipts; overlapping suites not summed |
 | 12. Dataset/metric matrix | Chapter 4; Appendix B | Final admission and historical registries; unsupported cells explicit |
-| 13. Formative results | Chapter 4; generated formative table | Walking sensitivity, temporal default FIT/venue validation and historical Running-model development; all exposed |
-| 14. Frozen System Benchmark | Chapter 4; generated distance/environment/confusion tables | Corrected `9c7800d2` sealed run; all support and failures retained |
-| 15. Comparison and PRE boundary | Chapter 4; generated comparison table | Corrected versus preceding Full Thesis under `1.2.0`; older PRE pair retained under its own `1.1.0` identity |
+| 13. Formative results | Appendix B; generated formative table | Walking sensitivity, temporal default FIT/venue validation and historical Running-model development; all exposed |
+| 14. Frozen System Benchmark | Appendix B; generated distance/environment/confusion tables | Corrected `9c7800d2` sealed run; all support and failures retained |
+| 15. Comparison and PRE boundary | Appendix B; generated comparison table | Corrected versus preceding Full Thesis under `1.2.0`; older PRE pair retained under its own `1.1.0` identity |
 | 16. Field method/results | Chapter 4; Appendix C | Android/iOS independent wheel/footfall/crossing protocol; NOT_TESTED |
 | 17. Limitations | Chapters 4–5; Appendix B | Exposed/correlated recordings, abstention, unsupported references and absent physical evidence |
 | 18. Conclusions | Chapter 5 | Scoped answers to RQ1–RQ5, including unanswered physical efficacy |
@@ -79,7 +79,7 @@ The four organizing directions are editorial groupings, not replacement objectiv
 | RO5 | RQ4, answered within historical scope | Frozen benchmark identities 9c7800d2 and 3cbc3333, November report-only comparison; no equivalent b30d0fa2 evaluation |
 | RO6 | RQ5, unanswered | Physical Field Evaluation NOT_TESTED |
 
-Chapter 5 and Abstract preserve the six objectives and five questions, with no new empirical claims. Chapter 4 remains the numerical evidence authority.
+Chapter 5 and Abstract preserve the six objectives and five questions, with no new empirical claims. Appendix B now contains the seven historical tables; Chapter 4 specifies mathematical and physical verification.
 
 ## Condensed manuscript mapping — 8 December 2026
 

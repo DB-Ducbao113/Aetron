@@ -1,25 +1,34 @@
+
 \chapter{Physical Field Evaluation Protocol}
 \label{app:C-field}
-The final Android/iOS evaluation is \stNotTested. Before collection, freeze the installed build, measurement configuration, personal/device profiles and trial manifest. Record device and operating system, placement, route, activity, available sensors, capture support and reference uncertainty~\cite{aetron2026finalfield}.
+All trials are prospective and currently \stNotTested. The protocol prioritizes repeated use of three measured paths and automated Record export rather than separate large dataset campaigns. Freeze the installed revision, device/OS, placement, sensor permissions, profile and configuration after a short pilot. Pilot data are not final results.
 
-\paragraph{Independent references.}
-Measure the exact path with a measuring wheel; record its resolution, model, known-length pre/post checks and repeated readings. Count Walking/Running footfalls independently, manually or from reviewed video over the same interval. Mark environmental boundaries and record crossing direction, time and clock uncertainty independently of application output. Retain actual source decisions, captured intervals and raw observations.
-
-Calibration and pilots must be separate from final sessions. Native counts and independent footfalls remain distinct for any personal calibration. Declare trial membership and repetitions in advance. If evaluation informs tuning, designate those sessions formative and collect new trials after refreezing.
-
-\begingroup\small\singlespacing
-\begin{longtable}{@{}L{.34\textwidth}L{.56\textwidth}@{}}
-\caption[Physical trial groups and reference evidence]{Required field scope on both platforms. Every group is currently unperformed. Cycling has no indoor/pedestrian-distance trial.}
-\label{tab:ch4-field}\\
+\section{Minimal trial matrix}
+\begin{table}[htbp]
+\centering\small
+\caption{Proposed compact field assessment. Route lengths are planning values; record the actual measured lengths.}
+\label{tab:ch4-field}
+\begin{tabularx}{\textwidth}{@{}L{.27\textwidth}Xrr@{}}
 \toprule
-Trial group & Assessment and required evidence \\
-\midrule\endfirsthead
-\toprule Trial group & Assessment and required evidence \\
-\midrule\endhead\bottomrule\endfoot
-Outdoor Walking, Running and Cycling & Wheel distance, live/final metrics, raw support and failure cases. \\
-Indoor Walking and Running & Wheel distance, independent footfalls, native metres or calibrated fallback availability. \\
-Mixed pedestrian routes in both directions & Independent crossings, confusion/Uncertain, misses, latency and source ownership. \\
-Weak GNSS, interruption/recovery, stationary, handset shaking and slow movement & False metres/steps, gaps, anchors, source availability and coverage. \\
-Pause/resume, background and screen lock & Captured/received timing, continuity and missing intervals under actual lifecycle conditions. \\
-Offline save/reconnect and synchronization & Live, completed local, reopened Isar, worker and History consistency. \\
-\end{longtable}\endgroup
+Route & Activity & Nominal m & Repeats each\\
+\midrule
+Outdoor & Walking, Running, Cycling & 500 & 3\\
+Indoor & Walking, Running & 100 & 3\\
+Mixed, both directions & Walking, Running & 200--300 & 3\\
+Stationary & Walking mode & 0 & 3\\
+Handset manipulation & Walking mode & 0 & 3\\
+\bottomrule
+\end{tabularx}
+\end{table}
+This gives 27 trial occasions, including 21 movement trials. Co-carry Android and iOS where practical to produce paired device records. Maintain comparable placement and identify each device. Before final collection, verify that both paths and the mixed-route dwell time are sufficient. Use one predeclared repetition for lifecycle stress per relevant group only if the remaining uninterrupted trials are reported separately; add a targeted trial if an important endpoint is not exercised. Do not label an unobserved fallback or recovery as passed.
+
+\section{Reference procedure}
+Measure each path using a checked wheel and repeated readings; preserve its physical markers and exact traversed line. Record Google Maps distance separately for outdoor routes when available. Count footfalls independently with video or an observer. At each marked doorway, capture the actual crossing using a synchronized video or a manual timestamp independent of the prediction. A manual marker is an operator annotation with timing uncertainty, not an automatic ground-truth sensor.
+
+\section{Record and export}
+The inspected implementation includes an experiment display, manual ground-truth labels and CSV/JSON export. These are source-level capabilities, not confirmed installed-device results. The existing dedicated field build is non-release, requires real sensors/authentication and an isolated private-network backend. The experiment prediction archive must be checked against the actual recording-controller decisions; a telemetry prediction alone is insufficient to establish the source selected by Record.
+
+The minimum export contains trial/session identifiers, revision and device identity; capture and receipt times; actual Record environment and selected distance source changes; raw GNSS and native-step observations; credited interval source, support and metres; and the terminal local and synchronized totals. Ground-truth events carry separate timestamps and labels, never alter the measurement policy, and are aligned with video when available. Preserve export completeness, missed transitions, unavailable intervals and failed synchronization.
+
+\section{Scoring}
+Use Equation~\eqref{eq:ch4-errors} for distance and count errors. Retain zero-motion false credit separately. Resample actual and reference environment timelines onto a common time basis without inventing missing predictions. Report overall accuracy, Macro F1, decision coverage, abstention, false transitions, missed transitions and signed detection latency with timing uncertainty. Apply the prospective sustained-state and observation-horizon rules in Section~\ref{ch4:field}. Report source changes separately with interval ownership and final distance agreement. Freeze all scoring rules before the final trials. Retain failures rather than retuning on final data.

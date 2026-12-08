@@ -1,0 +1,18 @@
+
+\begin{tikzpicture}[font=\small,participant/.style={draw=aetronblue,fill=aetronblue!8,rounded corners=2pt,align=center,minimum width=2.5cm,minimum height=.7cm},msg/.style={-{Stealth[length=2mm]},draw=aetronblue,thick},ret/.style={msg,dashed}]
+\node[participant] (r) at (0,0) {Recording\\controller};
+\node[participant] (f) at (4,0) {Finalizer};
+\node[participant] (l) at (8,0) {Local store\\and repository};
+\node[participant] (b) at (12,0) {Backend\\and worker};
+\foreach \x in {0,4,8,12}{\draw[dashed,gray] (\x,-.5)--(\x,-7.6);}
+\draw[msg] (0,-1)--node[above]{Freeze terminal state}(4,-1);
+\draw[ret] (4,-2)--node[above]{Canonical snapshot}(0,-2);
+\draw[msg] (0,-3)--node[above]{Persist completed record}(8,-3);
+\draw[ret] (8,-4)--node[above]{Local write completed}(0,-4);
+\node[align=left,anchor=east,font=\footnotesize] at (0,-4.65) {};
+\node[fill=white,align=center,font=\footnotesize] at (0,-4.7){Finished};
+\draw[msg] (8,-5.2)--node[above,font=\footnotesize]{Upload summary/raw}(12,-5.2);
+\draw[msg] (8,-6.1)--node[above,font=\footnotesize]{Request processing}(12,-6.1);
+\draw[ret] (12,-7.05)--node[above,font=\footnotesize]{Acknowledgement}(8,-7.05);
+\node[align=center,font=\footnotesize,anchor=north] at (8,-7.7){Mark synced only if\\snapshot matches};
+\end{tikzpicture}
