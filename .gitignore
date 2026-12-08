@@ -103,6 +103,7 @@ exports/
 # Local tools and benchmark datasets
 tool/
 /tooling/*
+!/tooling/architecture/
 !/tooling/train_cap_alstm_iod.py
 !/tooling/benchmark/
 /tooling/benchmark/*
