@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:fitness_exercise_application/features/auth/presentation/screens/login_screen.dart';
+import 'package:fitness_exercise_application/features/auth/presentation/screens/auth_wrapper.dart';
 import 'package:fitness_exercise_application/features/history/presentation/widgets/kinetic_workout_history_card.dart';
 import 'package:fitness_exercise_application/features/shell/presentation/screens/main_shell.dart';
 import 'package:fitness_exercise_application/features/workout/data/local/local_db.dart';
@@ -80,10 +81,11 @@ void main() {
 
     try {
       app.main();
+      // A reused simulator can restore a session that routes to onboarding or
+      // password upgrade. Establish the synthetic account precondition through
+      // normal signout before asserting the recording flow.
       await until(
-        () =>
-            find.byType(TextFormField).evaluate().length == 2 ||
-            find.byType(MainShell).evaluate().isNotEmpty,
+        () => find.byType(AuthWrapper).evaluate().isNotEmpty,
         'Application bootstrap',
       );
       if (Supabase.instance.client.auth.currentSession != null) {
